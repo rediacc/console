@@ -53,7 +53,7 @@ Each opt-in is the local half of one decision: an agent acts only where its opt-
 | `REDIACC_SKIP_FILE_WRITE_GUARD` | Disables the repo-context file-write guard. Tutorial/test infra only. |
 | `REDIACC_YES` | Assume-yes prompt bypass (mirror of `--yes`). |
 | `REDIACC_NO_DAEMON` | Forces the direct execution path (no executor daemon). |
-| `REDIACC_SECRET_STORE` | `file` keeps the config-storage device key in `secure-keys.json` (mode 0600) in the state directory instead of the native secret store of the OS (selection order below). Unset, the native store is required and the CLI refuses when it cannot be used. No other value is accepted. |
+| `REDIACC_SECRET_STORE` | `file` keeps the config-storage device key in `secure-keys.json` (mode 0600) in the state directory instead of the native secret store of the OS (selection order below). Unset, the native store is required and the CLI refuses when it cannot be used. With `file`, a remote config is also not sealed (the key would rest in plaintext beside it): writes proceed in the current mode with one stderr notice, and `rdc config seal on` exits 2. No other value is accepted. |
 | `REDIACC_DISABLE_AUTOUPDATE` | Disables the background auto-updater. |
 | `REDIACC_UPDATE_INTERVAL_HOURS` | Auto-update check cooldown. |
 | `REDIACC_SSH_LINGER_MS` | SSH connection-pool idle linger. |

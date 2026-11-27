@@ -426,13 +426,26 @@ A push is two requests under one token lease: `POST /configs/session` returns th
 
 ### Pull
 
-A pull is one request: `GET /configs/:id` returns the rotated token, the store's `server_secret`, the SDK key of the stored epoch, the blob and the envelope. The CLI rebuilds the AAD from its own pointer, opens both layers, refuses a version below its high-water mark, and updates its encrypted read cache.
+A pull is one request: `GET /configs/:id` returns the rotated token, the store's `server_secret`, the SDK key of the stored epoch, the blob and the envelope. The CLI rebuilds the AAD from its own pointer, opens both layers, refuses a version below its high-water mark, and updates its sealed local cache.
 
 Heads ride on the notice bell's poll: `GET /portal/notices/unread-count` also returns `configHeads`, a list of `{ configId, teamId, version, lastModified, updatedBy }` for the configs the caller may read, with no config token minted. A portal tab that is unlocked and sees a head above its loaded version pulls the newer copy by itself and shows a toast naming the version, the author, the age and the first changed pointers. A locked tab only says the config changed. An editor with unsaved changes keeps its draft, shows that a newer version exists and merges on save. The CLI does not poll: its push 409 is the check, and `rdc vault status` lists the store's configs once to show the server head.
 
 ### Offline
 
-A remote config keeps an encrypted-at-rest read cache. When the server is unreachable, reads are served from it with a staleness warning; writes fail closed, with no offline queue. The server's current version is unknown while offline, and the warning and `rdc vault status` say so.
+A remote config keeps a read cache that is sealed at rest under an OS-keyring key (see *Sealed local cache*). When the server is unreachable, reads are served from it with a staleness warning; writes fail closed, with no offline queue. The server's current version is unknown while offline, and the warning and `rdc vault status` say so.
+
+## Sealed local cache
+
+A remote-enabled config is sealed on disk by default. The config file is the read cache, and every secret it holds (credentials, SSH keys, passwords) is stored as ciphertext. Public fields (machine lists, repository names) stay readable, so listing and `config show` need no key and never touch the keyring.
+
+- **Modes.** `encryption.mode` is one of `plaintext`, `master-password` (the earlier local-only mode), `keyring` or `keyring+master-password`. The two keyring modes are the sealed state of a remote config. The mode, the keyring entry name (`keyringId`), the KDF parameters and the opt-out flag live under `/encryption`, which is device-local and never syncs.
+- **Key source.** A random 32-byte key is kept in the secure store (the table under *Client-side secure storage*) under `keyringId`. With a master password stacked on top, the field key is derived from both the keyring key and a PBKDF2-SHA256 (600000 iterations) key of the password. Each sealed field is an AES-256-GCM blob whose authenticated data names its pointer and `keyringId`, so a blob cannot be moved to another field or another key.
+- **Sealing on the next write.** A remote config in `plaintext` or `master-password` mode is upgraded on its next write, a cache refresh included. The new key is stored in the secure store before the file is renamed into place, and the `.bak` copy is overwritten with the sealed bytes, so no plaintext copy stays behind. A local-only config is never sealed this way.
+- **Opt-out.** `rdc config seal off` keeps a config unsealed and sets `sealOptOut`; `rdc config seal on` clears it and seals at once. `rdc config seal status` shows the state. `rdc config master-password set|change|remove` manages the optional password.
+- **Key loss.** The keyring entry can disappear (a keyctl reboot, a cleared keyring) or no longer authenticate the blobs. The CLI then pulls the config from the store, drops every sealed leaf of the old file, mints a new key, seals the fresh copy and prints one notice. Every sealed leaf is restorable because no device-local pointer is sealed. Offline, public reads still work and a secret read fails with a message naming `rdc vault refresh`. When the passkey slot secret is gone too, the re-enroll message applies and the re-enroll seals under a new key.
+- **File store refusal.** With `REDIACC_SECRET_STORE=file` the key would rest in plaintext beside the config, so the CLI does not seal. The write proceeds in the current mode, one line on stderr gives the reason, and `rdc config seal on` exits 2.
+- **Token files.** The config token file (`.tokens/<name>.json`) seals the token, `fckSalt`, `configKey` and `policyContext` under a key derived from the slot secret, so the token stays usable for the re-pull after a key loss. The anti-rollback counters (`highWater`, `envelopeVersion`, `cekGeneration`, `policyHighWater`) stay plaintext: they are not secret, and sealing them would let a key loss reset them. For a sealed config, `api-token-<name>.json` keeps `serverUrl` in plaintext and seals `token` under a key derived from the keyring key; after a key loss, `rdc subscription login` mints a new one. `REDIACC_TOKEN` is unaffected.
+- **Lifecycle.** `vault disable` unseals the config (to `master-password` when stacked, else `plaintext`) and deletes the keyring entry; `config delete` deletes it too.
 
 ## Config tokens
 
@@ -444,7 +457,8 @@ The CLI keeps its device secret in platform-native secure storage, never in the 
 
 | Platform | Mechanism | Persists reboot | Protection |
 |---|---|---|---|
-| Linux | Kernel keyring (`keyctl`, user keyring `@u`) | No | Kernel memory, per user, no expiry set |
+| Linux, with a session bus | Secret Service (`secret-tool`; GNOME Keyring or KWallet) | Yes | Encrypted by the keyring, unlocked with the login session |
+| Linux, otherwise | Kernel keyring (`keyctl`, user keyring `@u`) | No | Kernel memory, per user, no expiry set |
 | macOS | Keychain (`security`) | Yes | OS encryption, optional Touch ID |
 | Windows | DPAPI (`CurrentUser`) | Yes | Tied to the Windows account |
 | Opt-in `REDIACC_SECRET_STORE=file` | `secure-keys.json` in the state directory (0o600) | Yes | File permissions only |
