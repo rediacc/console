@@ -70,6 +70,13 @@ function beat(source: string, at: number, state = 'green') {
   return { source, state, detail: '4 jobs ok', at: new Date(at).toISOString() };
 }
 
+/** Every region and bench cron source the shipped config must expect: 3 regions x (prod, bench) x 3 jobs. */
+function cronSources(): string[] {
+  const scopes = ['eu', 'us', 'asia'].flatMap((region) => [region, `bench-${region}`]);
+  const jobs = ['hourly', 'daily', 'detect'];
+  return scopes.flatMap((scope) => jobs.map((job) => `cron-${scope}-${job}`));
+}
+
 describe('ingestExpected', () => {
   const config: OpsHealthConfig = {
     ...CONFIG,
@@ -85,10 +92,7 @@ describe('ingestExpected', () => {
   });
 
   it('the shipped config expects every region, bench and company cron job, each with its own age limit', () => {
-    const scopes = ['eu', 'us', 'asia'].flatMap((region) => [region, `bench-${region}`]);
-    const sources = scopes.flatMap((scope) =>
-      ['hourly', 'daily', 'detect'].map((job) => `cron-${scope}-${job}`)
-    );
+    const sources = cronSources();
     expect(sources).toHaveLength(18);
     for (const source of sources) {
       expect(ingestExpected(source)).toBe('exact');
