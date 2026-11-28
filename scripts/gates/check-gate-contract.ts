@@ -9,7 +9,7 @@
  *   2. A REUSE KIND. `input` for a carriable gate, else the `kind` of its `.ci/policy/carry-exempt.json` row (`clock|network|history|cache`, input-hash.ts `EXEMPT_KINDS`). Every exempt row names a kind, and every gate with an `env` entry (which input-hash.ts never carries) has an exempt row, so the reason it never carries is written down rather than implied.
  *   3. A TIME BUDGET. A fast gate inherits the 10 s tier (check-gate-manifest.ts `BUDGET_MS`) and may not declare its own; a `slow: true` gate declares `budgetS`. A gate whose CI step p90 (`.ci/config/lane-durations.json` `gate_step_p90_seconds`) is over its budget is a finding, held in the same baseline file under `overBudget`, shrink-only the same way.
  *
- * THE TRACE HALF. Declared paths are only worth carrying while they name everything the gate reads. scripts/ci-runner/path-trace.ts derives them from a strace run and records every verdict in scripts/ci-runner/trace-ledger.ts, and scripts/ci-runner/trace-honest.ts re-traces a gate and fails a read outside its paths. This gate holds the ledger and the lock together: a `pathsOrigin: 'traced'` entry must have a `paths` ledger row, and a whole-tree baseline row whose gate the ledger traced as scoped is stale (apply the trace). `--selftest` drives trace-honest's own `traceFindings` on a fixture read outside the declared paths, so the honesty judgement this contract leans on is proven to fire.
+ * THE TRACE HALF. Declared paths are only worth carrying while they name everything the gate reads. scripts/ci-runner/path-trace.ts derives them from a strace run and records every verdict in scripts/ci-runner/trace-ledger.ts, and scripts/ci-runner/trace-honest.ts re-traces a gate and fails a read outside its paths. This gate holds the ledger and the lock together: a `pathsOrigin: 'traced'` entry must have a `paths` ledger row, and a whole-tree baseline row whose gate the ledger traced as scoped is stale (apply the trace). `--selftest` drives trace-honest's own `traceFindings` (from scripts/ci-runner/trace-judge.ts, its pure module) on a fixture read outside the declared paths, so the honesty judgement this contract leans on is proven to fire.
  *
  * The p90 is read from the committed CI timing only, never the local `.ci/cache/gate-durations.json`: a budget verdict that moved with an untracked cache would make this gate's own reuse kind `cache`, and a baseline seeded on one machine would red on the next. Gates with no CI step timing are counted as unjudged in the summary line.
  *
@@ -478,8 +478,8 @@ async function selftest(): Promise<number> {
       serialiseBaseline({ schema: 1, wholeTree: { b: 'x', a: 'y' }, overBudget: {} }).indexOf('"b"')
   );
 
-  // THE TRACE CONTROL, through trace-honest's own judgement: a fixture gate reading a file outside its paths is red, and the same gate reading only its declared file is not.
-  const th = await import('../ci-runner/trace-honest');
+  // THE TRACE CONTROL, through trace-honest's own judgement (trace-judge.ts, the pure module trace-honest.ts runs): a fixture gate reading a file outside its paths is red, and the same gate reading only its declared file is not. Imported from trace-judge.ts, never trace-honest.ts, so this gate's reach holds no tracer and none of its tree writes or record reads.
+  const th = await import('../ci-runner/trace-judge');
   const attr = (reads: string[]) => ({
     reads: new Set(reads),
     gitlinkReads: new Set<string>(),
@@ -505,7 +505,7 @@ async function selftest(): Promise<number> {
     new Set()
   );
   check(
-    'TRACE: a fixture gate reading a file outside its paths is red through trace-honest',
+    'TRACE: a fixture gate reading a file outside its paths is red through trace-honest traceFindings',
     outside.some((f) => f.what.includes('src/b.ts')),
     JSON.stringify(outside)
   );

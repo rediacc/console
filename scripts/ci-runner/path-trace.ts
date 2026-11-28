@@ -47,6 +47,7 @@ import {
   matchGlob,
   nameInputProblem,
 } from './input-hash.js';
+import { type Attribution, type LockEntry, uncoveredBuildOutput } from './trace-judge.js';
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const MANIFEST_REL = 'scripts/ci-runner/manifest.ts';
@@ -528,34 +529,6 @@ export function repoView(root: string): RepoView {
       gitDirs.add(path.resolve(realRoot, r.stdout.trim()));
   }
   return { root: realRoot, files, gitlinks, gitDirs: [...gitDirs], records: readRecordGlobs(root) };
-}
-
-export interface Attribution {
-  reads: Set<string>;
-  gitlinkReads: Set<string>;
-  /** Tracked directories listed, and the nearest tracked directory above a lookup that found nothing (a new file there would be found); '' is the repository root. */
-  listed: Set<string>;
-  /** Evidence that the verdict depends on git HISTORY no named ref pins (objects, refs, a history subcommand): every such exec and read, deduplicated, with no cap, so a pinned exec beside an unpinned one can never hide it (F2 B5). */
-  gitHistory: string[];
-  /** Evidence that the gate enumerates the tracked file list through the index (`git ls-files` and kin). */
-  gitIndex: string[];
-  /** Evidence that the gate reads what tracked files hold through the index (`git ls-files -s` and kin). A content use also counts as an index use, so gitIndex is never empty when this is not; gitIndex keeps at most 3 entries, so a content use after three index uses is shown here alone. Optional so an Attribution built by hand (trace-honest.ts selftest) needs no change. */
-  gitContent?: string[];
-  /** Network peers the gate connected to (neither loopback nor a unix socket), sorted. Optional for the same reason. */
-  network?: string[];
-  /** Evidence that the gate reads the tracked NAME set through `git ls-files` with name-only flags: `names: ['**']`, not whole-tree. Optional for the same reason. */
-  gitNames?: string[];
-  /** The `names` globs those scans fold to: `**` for a scan with no pathspec, the pathspec globs otherwise (F2 B3). Optional for the same reason: a hand-built Attribution with gitNames and no globs reads as `['**']`. */
-  gitNameGlobs?: string[];
-  /** Content globs read through git (`ls-files -s -- <pathspec>`, `git diff --quiet <tracked file>`, `git diff REV -- <pathspec>`): the lock entry's `paths` must cover them (F2 B3, B4). Optional for the same reason. */
-  gitContentGlobs?: string[];
-  /** The plain ref names every history exec was pinned to (F2 B5): the lock entry's `refs`. A history exec no ref pins is in gitHistory instead. Optional for the same reason. */
-  gitRefs?: string[];
-  ignored: Map<string, number>;
-  /** Existing untracked files or directories read outside the dependency and toolchain trees: build output, a few examples. */
-  buildOutput: string[];
-  /** Untracked state under .ci/cache read outside the toolchain: the verdict can move with cache contents. */
-  cacheState: string[];
 }
 
 /** Untracked trees a gate may read without making its verdict depend on anything but tracked inputs and the toolchain salt. */
@@ -1441,21 +1414,6 @@ function cleanDir(p: string): string {
   return d === '.' ? '' : d;
 }
 
-/**
- * Untracked build output a manifest node produces, by the prefix it writes under. A read of build output under no row here has no producer node, so no needs edge can cover it and the gate stays whole-tree: the safe direction for a row this table lacks. A row naming the wrong node would be unsound, so each one is the node whose own command writes that directory (package.json build:packages, build:cli, build:www).
- */
-export const BUILD_PRODUCERS: ReadonlyArray<{ prefix: string; node: string }> = [
-  { prefix: 'packages/shared/dist/', node: 'build:packages' },
-  { prefix: 'packages/provisioning/dist/', node: 'build:packages' },
-  { prefix: 'packages/cli/dist/', node: 'build:cli' },
-  { prefix: 'packages/www/dist/', node: 'build:www' },
-];
-
-/** The manifest node that writes `rel` (a file under its output, or the output directory itself), or undefined when none does. */
-export function producerOf(rel: string): string | undefined {
-  return BUILD_PRODUCERS.find((x) => rel.startsWith(x.prefix) || `${rel}/` === x.prefix)?.node;
-}
-
 /** Every node `id` reaches through `needs`, transitively: a gate needing build:cli also runs after build:packages, whose hash its own then includes. */
 export function needsClosure(id: string, byId: ReadonlyMap<string, LockEntry>): Set<string> {
   const out = new Set<string>();
@@ -1465,20 +1423,6 @@ export function needsClosure(id: string, byId: ReadonlyMap<string, LockEntry>): 
     if (out.has(n)) continue;
     out.add(n);
     queue.push(...(byId.get(n)?.needs ?? []));
-  }
-  return out;
-}
-
-/** The build-output reads whose producer is not among `closure`, each with that producer or the fact that none exists. */
-export function uncoveredBuildOutput(
-  buildOutput: readonly string[],
-  closure: ReadonlySet<string>
-): string[] {
-  const out: string[] = [];
-  for (const b of buildOutput) {
-    const node = producerOf(b);
-    if (node === undefined) out.push(`${b} (no manifest node builds it)`);
-    else if (!closure.has(node)) out.push(`${b} (built by ${node})`);
   }
   return out;
 }
@@ -1977,26 +1921,6 @@ async function traceIn(
 // ---------------------------------------------------------------------------
 // the lock, the manifest literal and the ledger (pure text edits)
 // ---------------------------------------------------------------------------
-
-export interface LockEntry {
-  id: string;
-  run: string;
-  gate: boolean;
-  paths?: string[];
-  /** W2.4 (gate-spec.ts): tracked directories whose listing the gate reads, '' the root. */
-  lists?: string[];
-  /** W2.4 (gate-spec.ts): globs whose matching tracked names the gate reads. */
-  names?: string[];
-  /** W2.4 (gate-spec.ts): ref names whose commit the gate's verdict depends on; a trace writes them for pinned history reads (F2 B5). */
-  refs?: string[];
-  pathsOrigin?: string;
-  leaves?: string[];
-  needs?: string[];
-  mutex?: string[];
-  slow?: boolean;
-  ciOnly?: string;
-  [k: string]: unknown;
-}
 
 export function readLock(root: string): LockEntry[] {
   return JSON.parse(fs.readFileSync(path.join(root, LOCK_REL), 'utf8')) as LockEntry[];
