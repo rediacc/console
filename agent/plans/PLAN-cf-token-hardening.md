@@ -46,6 +46,12 @@ C. Global key: both fallbacks (`private/account/scripts/rotation/lib/credentials
 
 B1's global-key mint, B3, each `rotation-admin` write toggle, B7, B8, the IPv6 prefix length and whether the IPv4 address is static, and any `rotation-cf-turnstile` creation.
 
+## Findings (2026-11-28)
+
+- The `rotation-admin` project id is not an operator input. `bws project list` with `~/.config/rediacc/bws-rotation-token` returns exactly one project, `rotation-admin` (`dabba09c-...`), so `rotate rotation-cf` resolves it by name and keeps `ROTATION_ADMIN_PROJECT_ID` only as an override (worklist #7c1155dd). The operator step in B3 is the `rotation-admin` write toggle alone; the IPv4 address for the token's IP condition is read from the machine's egress.
+- The `rotation-admin` token was granted write on 2026-11-26T09:43Z for copying the admin keys and released back to read-only after 09:44Z, so B3 needs a fresh write toggle.
+- `cf-cd` was rotated on 2026-11-28 after its token reached a session transcript (console d9de386e58, account 75c317bd). The run needed `CF_BREAK_GLASS=1` because B3 has not run. The manifest had drifted: the token bws served, `rediacc-cd-20261113T072636Z`, was never recorded, and two older cd tokens the manifest listed as inactive were live. All three were revoked. `rotation check` does not list live tokens the manifest does not know (worklist #2069bbcb), and the cd consumer push has no read-back.
+
 ## Risks
 
 A token that creates tokens is as strong as the account; the IP condition, the expiry and the read-only store are the real controls. A changed home IP locks `rotation-cf` out until break-glass. GitHub-hosted runners cannot be IP-filtered, so CI tokens get least privilege and expiry only. Holding both credentials doubles exposure until B7 and B8, so both get dates.
