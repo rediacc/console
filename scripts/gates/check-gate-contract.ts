@@ -44,6 +44,8 @@ export const FAST_BUDGET_S = 10;
 const MIN_GATES = 100;
 /** A whole-tree reason shorter than this says nothing a reader can check. */
 const MIN_REASON = 40;
+/** Code-unit order, spelled out so a sort is not a locale question. */
+const byteOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 export interface LockEntry {
   id: string;
@@ -110,7 +112,7 @@ export function violators(inp: Inputs): { wholeTree: string[]; overBudget: strin
       return b !== null && typeof p === 'number' && p > b;
     })
     .map((e) => e.id);
-  return { wholeTree: wholeTree.sort(), overBudget: overBudget.sort() };
+  return { wholeTree: wholeTree.sort(byteOrder), overBudget: overBudget.sort(byteOrder) };
 }
 
 const fixTrace = (id: string): string =>
@@ -260,7 +262,11 @@ export function drain(inp: Inputs): { next: Baseline; added: string[]; removed: 
   const v = violators(inp);
   const added: string[] = [];
   const removed: string[] = [];
-  const pick = (cur: string[], old: Record<string, string>, key: string): Record<string, string> => {
+  const pick = (
+    cur: string[],
+    old: Record<string, string>,
+    key: string
+  ): Record<string, string> => {
     const out: Record<string, string> = {};
     for (const id of cur) {
       if (old[id] === undefined) added.push(`${key}:${id}`);
@@ -281,14 +287,20 @@ export function drain(inp: Inputs): { next: Baseline; added: string[]; removed: 
 export function parseBaseline(text: string): Baseline {
   const doc = JSON.parse(text) as Partial<Baseline>;
   if (doc.schema !== 1 || typeof doc.wholeTree !== 'object' || typeof doc.overBudget !== 'object') {
-    throw new Error(`${BASELINE_REL}: expected {"schema": 1, "wholeTree": {...}, "overBudget": {...}}`);
+    throw new Error(
+      `${BASELINE_REL}: expected {"schema": 1, "wholeTree": {...}, "overBudget": {...}}`
+    );
   }
   return doc as Baseline;
 }
 
 export function serialiseBaseline(b: Baseline): string {
   const sorted = (r: Record<string, string>): Record<string, string> =>
-    Object.fromEntries(Object.keys(r).sort().map((k) => [k, r[k]]));
+    Object.fromEntries(
+      Object.keys(r)
+        .sort(byteOrder)
+        .map((k) => [k, r[k]])
+    );
   return `${JSON.stringify(
     {
       schema: 1,
@@ -303,7 +315,9 @@ export function serialiseBaseline(b: Baseline): string {
 
 function readInputs(root: string): Inputs {
   const read = (rel: string): string => fs.readFileSync(path.join(root, rel), 'utf8');
-  const durations = JSON.parse(read(DURATIONS_REL)) as { gate_step_p90_seconds?: Record<string, number> };
+  const durations = JSON.parse(read(DURATIONS_REL)) as {
+    gate_step_p90_seconds?: Record<string, number>;
+  };
   return {
     lock: JSON.parse(read(LOCK_REL)) as LockEntry[],
     exempt: exemptRowsOf(read(EXEMPT_REL)),
@@ -348,7 +362,11 @@ async function selftest(): Promise<number> {
   const parts = (inp: Inputs): string[] => contractFindings(inp).map((f) => `${f.part}:${f.id}`);
   const sw = (lock: LockEntry[]): LockEntry[] => lock;
 
-  check('CONTROL: a complete fixture estate has no finding', parts(base()).length === 0, parts(base()).join(' '));
+  check(
+    'CONTROL: a complete fixture estate has no finding',
+    parts(base()).length === 0,
+    parts(base()).join(' ')
+  );
 
   // One red per missing field.
   check(
@@ -357,7 +375,14 @@ async function selftest(): Promise<number> {
   );
   check(
     'a gate whose exempt row names no kind reds on kind',
-    parts(base({ exempt: new Map([['g:env', 'network'], ['g:scoped', null]]) })).includes('kind:g:scoped')
+    parts(
+      base({
+        exempt: new Map([
+          ['g:env', 'network'],
+          ['g:scoped', null],
+        ]),
+      })
+    ).includes('kind:g:scoped')
   );
   check(
     'a gate with an env entry and no exempt row reds on kind',
@@ -377,9 +402,9 @@ async function selftest(): Promise<number> {
   );
   check(
     'a fast gate declaring budgetS reds on budget',
-    parts(base({ lock: good.map((e) => (e.id === 'g:scoped' ? { ...e, budgetS: 30 } : e)) })).includes(
-      'budget:g:scoped'
-    )
+    parts(
+      base({ lock: good.map((e) => (e.id === 'g:scoped' ? { ...e, budgetS: 30 } : e)) })
+    ).includes('budget:g:scoped')
   );
   check(
     'a gate whose p90 is over its budget reds on budget',
@@ -391,21 +416,28 @@ async function selftest(): Promise<number> {
     !parts(
       base({
         p90: { 'g:scoped': 11, 'g:slow': 40 },
-        baseline: { ...base().baseline, overBudget: { 'g:scoped': 'BLOCKER: measured over, fix tracked' } },
+        baseline: {
+          ...base().baseline,
+          overBudget: { 'g:scoped': 'BLOCKER: measured over, fix tracked' },
+        },
       })
     ).includes('budget:g:scoped')
   );
   check(
     'a baselined whole-tree gate that now declares inputs reds until drained',
     parts(
-      base({ lock: good.map((e) => (e.id === 'g:whole' ? { ...e, paths: ['x'], pathsOrigin: 'declared' } : e)) })
+      base({
+        lock: good.map((e) =>
+          e.id === 'g:whole' ? { ...e, paths: ['x'], pathsOrigin: 'declared' } : e
+        ),
+      })
     ).includes('baseline:g:whole')
   );
   check(
     'a whole-tree row without a BLOCKER reason reds',
-    parts(base({ baseline: { schema: 1, wholeTree: { 'g:whole': 'because' }, overBudget: {} } })).includes(
-      'baseline:g:whole'
-    )
+    parts(
+      base({ baseline: { schema: 1, wholeTree: { 'g:whole': 'because' }, overBudget: {} } })
+    ).includes('baseline:g:whole')
   );
   check(
     "a pathsOrigin 'traced' gate with no paths ledger row reds on trace",
@@ -413,9 +445,9 @@ async function selftest(): Promise<number> {
   );
   check(
     'a whole-tree gate the ledger traced as scoped reds on trace',
-    parts(base({ ledger: { 'g:slow': { verdict: 'paths' }, 'g:whole': { verdict: 'paths' } } })).includes(
-      'trace:g:whole'
-    )
+    parts(
+      base({ ledger: { 'g:slow': { verdict: 'paths' }, 'g:whole': { verdict: 'paths' } } })
+    ).includes('trace:g:whole')
   );
 
   // The shrink-only drain: never adds.
@@ -423,22 +455,27 @@ async function selftest(): Promise<number> {
   const d1 = drain(grown);
   check(
     'a drain that would ADD an id reports it (and main refuses to write)',
-    d1.added.includes('wholeTree:g:new') && d1.next.wholeTree['g:new'] === undefined,
+    d1.added.includes('wholeTree:g:new') && !('g:new' in d1.next.wholeTree),
     JSON.stringify(d1.added)
   );
   const fixed = base({
-    lock: good.map((e) => (e.id === 'g:whole' ? { ...e, paths: ['x'], pathsOrigin: 'declared' } : e)),
+    lock: good.map((e) =>
+      e.id === 'g:whole' ? { ...e, paths: ['x'], pathsOrigin: 'declared' } : e
+    ),
   });
   const d2 = drain(fixed);
   check(
     'CONTROL: a pure drain removes the fixed id and adds nothing',
-    d2.added.length === 0 && d2.removed.includes('wholeTree:g:whole') && !('g:whole' in d2.next.wholeTree)
+    d2.added.length === 0 &&
+      d2.removed.includes('wholeTree:g:whole') &&
+      !('g:whole' in d2.next.wholeTree)
   );
   check(
     'the baseline round-trips through its serialiser with sorted keys',
-    serialiseBaseline(parseBaseline(serialiseBaseline({ schema: 1, wholeTree: { b: 'x', a: 'y' }, overBudget: {} }))).indexOf(
-      '"a"'
-    ) < serialiseBaseline({ schema: 1, wholeTree: { b: 'x', a: 'y' }, overBudget: {} }).indexOf('"b"')
+    serialiseBaseline(
+      parseBaseline(serialiseBaseline({ schema: 1, wholeTree: { b: 'x', a: 'y' }, overBudget: {} }))
+    ).indexOf('"a"') <
+      serialiseBaseline({ schema: 1, wholeTree: { b: 'x', a: 'y' }, overBudget: {} }).indexOf('"b"')
   );
 
   // THE TRACE CONTROL, through trace-honest's own judgement: a fixture gate reading a file outside its paths is red, and the same gate reading only its declared file is not.
@@ -453,15 +490,31 @@ async function selftest(): Promise<number> {
     buildOutput: [],
     cacheState: [],
   });
-  const fixture = { id: 'g:fixture', run: 'x', gate: true, paths: ['src/a.ts'], pathsOrigin: 'traced', leaves: [] };
-  const outside = th.traceFindings(fixture as never, attr(['src/a.ts', 'src/b.ts']) as never, 0, new Set());
+  const fixture = {
+    id: 'g:fixture',
+    run: 'x',
+    gate: true,
+    paths: ['src/a.ts'],
+    pathsOrigin: 'traced',
+    leaves: [],
+  };
+  const outside = th.traceFindings(
+    fixture as never,
+    attr(['src/a.ts', 'src/b.ts']) as never,
+    0,
+    new Set()
+  );
   check(
     'TRACE: a fixture gate reading a file outside its paths is red through trace-honest',
     outside.some((f) => f.what.includes('src/b.ts')),
     JSON.stringify(outside)
   );
   const inside = th.traceFindings(fixture as never, attr(['src/a.ts']) as never, 0, new Set());
-  check('TRACE CONTROL: the same gate reading only its declared file is green', inside.length === 0, JSON.stringify(inside));
+  check(
+    'TRACE CONTROL: the same gate reading only its declared file is green',
+    inside.length === 0,
+    JSON.stringify(inside)
+  );
 
   // THE REAL TREE, read the way main reads it.
   const real = readInputs(REPO);
@@ -469,7 +522,10 @@ async function selftest(): Promise<number> {
   check(
     `the real lock (${real.lock.filter((e) => e.gate).length} gates) carries no contract finding today`,
     findings.length === 0,
-    findings.slice(0, 5).map((f) => `${f.id}: ${f.what}`).join('; ')
+    findings
+      .slice(0, 5)
+      .map((f) => `${f.id}: ${f.what}`)
+      .join('; ')
   );
   return fail === 0 ? 0 : 1;
 }
@@ -520,16 +576,19 @@ async function main(argv: string[]): Promise<number> {
   const shape =
     `${gates.length} gates: ${gates.length - v.wholeTree.length} declare inputs, ${v.wholeTree.length} whole-tree (baseline ${Object.keys(inp.baseline.wholeTree).length}); ` +
     `reuse ${Object.entries(kinds)
-      .sort()
+      .sort((a, b) => byteOrder(a[0], b[0]))
       .map(([k, n]) => `${k}=${n}`)
       .join(' ')}; ` +
     `budgets: ${gates.filter((e) => e.slow === true).length} slow declared, ${judged} judged by CI p90, ${gates.length - judged} unjudged, ${v.overBudget.length} over (baseline ${Object.keys(inp.baseline.overBudget).length})`;
   if (argv.includes('--json')) {
-    console.log(JSON.stringify({ findings, wholeTree: v.wholeTree, overBudget: v.overBudget, kinds }, null, 2));
+    console.log(
+      JSON.stringify({ findings, wholeTree: v.wholeTree, overBudget: v.overBudget, kinds }, null, 2)
+    );
   }
   if (findings.length > 0) {
     console.error(`✗ gate-contract: ${findings.length} finding(s). ${shape}`);
-    for (const f of findings) console.error(`    [${f.part}] ${f.id}: ${f.what}\n        fix: ${f.fix}`);
+    for (const f of findings)
+      console.error(`    [${f.part}] ${f.id}: ${f.what}\n        fix: ${f.fix}`);
     console.error(
       '  The contract: agent/plans/PLAN-ciquick-gate-contract.md (Design), and .claude/agents/gate-author.md (Wiring).'
     );
