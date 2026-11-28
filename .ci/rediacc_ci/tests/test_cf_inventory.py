@@ -142,6 +142,29 @@ def test_a_config_carried_name_writes_no_row_and_an_uncarried_one_is_refused_bef
     assert len(calls) == 1
 
 
+def test_a_config_carries_a_name_only_as_a_binding_of_that_kind(scratch, tmp_path):
+    """Review 0d383cfd.2: any string of the config used to pass, so a var or a D1 database of the same name counted as the config carrying a bucket."""
+    cfg = tmp_path / "wrangler.bench-y.toml"
+    cfg.write_text(
+        'name = "account-bench-y"\n'
+        '[vars]\nSTRAY = "stray-bucket"\n'
+        '[[d1_databases]]\nbinding = "DB"\ndatabase_name = "shared-name"\n'
+        '[[r2_buckets]]\nbinding = "B"\nbucket_name = "configs-bench-y"\n'
+        '[env.eu]\nname = "account-bench-y-eu"\n'
+        '[[env.eu.r2_buckets]]\nbinding = "B"\nbucket_name = "configs-bench-y-eu"\n',
+        encoding="utf-8",
+    )
+    calls: list[list[str]] = []
+    claim = inv.Claim("bench_preflight.py", "bench bucket", carried_by="config:%s" % cfg)
+    for name in ("stray-bucket", "shared-name", "account-bench-y"):
+        with pytest.raises(inv.InventoryError, match="does not name it"):
+            inv.create("bucket", name, claim, run=calls.append)
+    assert calls == []
+    inv.create("bucket", "configs-bench-y-eu", claim, run=calls.append)
+    assert len(calls) == 1
+    assert _rows(scratch) == []
+
+
 def test_a_registry_carried_name_needs_a_covering_row(scratch):
     inv.register(
         "d1",
@@ -217,6 +240,49 @@ def test_expire_and_forget(scratch):
         inv.forget("queue", "q1")
 
 
+def test_forget_by_row_id_drops_the_row_and_never_prints_its_name(scratch, capsys):
+    """Review 42d98193.1: the gate's forget hint masks a company-shaped name, so the hint names the row by its id, and the verb takes that id."""
+    inv.register("queue", "account-secretco", owner="x.py", purpose="p", ttl_hours=1, cls="lab")
+    inv.register("queue", "q2", owner="x.py", purpose="p", ttl_hours=1, cls="lab")
+    rid = inv.row_id("queue", "account-secretco")
+    assert len(rid) == 16
+    assert "secretco" not in rid
+    assert inv.main(["forget", "queue", "--id", inv.row_id("queue", "q9")]) == 1
+    assert inv.main(["forget", "bucket", "--id", rid]) == 1
+    assert inv.main(["forget", "queue", "--id", rid]) == 0
+    assert [r["name"] for r in _rows(scratch)] == ["q2"]
+    captured = capsys.readouterr()
+    assert "secretco" not in captured.out + captured.err
+    assert "queue row %s forgotten" % rid in captured.out
+    assert inv.main(["forget", "queue"]) == 2
+    assert inv.main(["forget", "queue", "q2", "--id", rid]) == 2
+
+
+def test_an_unquoted_workflow_cron_is_read(tmp_path):
+    """Review d925dc9a.2: `- cron: 0 3 * * *` is valid YAML and was invisible to the coverage check."""
+    wf = tmp_path / ".github" / "workflows" / "nightly.yml"
+    wf.parent.mkdir(parents=True)
+    wf.write_text(
+        "on:\n"
+        "  schedule:\n"
+        "    - cron: 0 3 * * *\n"
+        "    - cron: '15 4 * * 1'  # weekly\n"
+        '    - cron: "30 5 * * *"\n'
+        "    - cron: 45 6 * * *   # trailing comment\n"
+        "  workflow_dispatch:\n"
+        "jobs: {}\n",
+        encoding="utf-8",
+    )
+    rel = ".github/workflows/nightly.yml"
+    assert inv.workflow_crons(tmp_path, rel) == [
+        "0 3 * * *",
+        "15 4 * * 1",
+        "30 5 * * *",
+        "45 6 * * *",
+    ]
+    assert inv.scheduled_workflows(tmp_path) == [rel]
+
+
 @pytest.mark.usefixtures("scratch")
 def test_the_verbs_exit_codes(capsys):
     base = ["--owner", "x.py", "--purpose", "p", "--class", "test", "--ttl-hours"]
@@ -248,21 +314,67 @@ def test_the_tracked_registry_loads_and_carries_the_preview_families():
     assert inv.covering(doc, "d1", "control-bench-asia") is not None
 
 
-def test_only_the_helper_and_the_production_deploy_files_spell_a_create():
-    """The `git grep` of the box: every test, drill and lab create runs through `cf_inventory.create`."""
+# The two spellings of a create: the prose of a docstring or shell line, and the argv list (`"d1", "create"`) the Python call sites build.
+CREATE_PROSE = "d1 create|r2 bucket create|queues create"
+_Q = "[\"']"
+CREATE_ARGV = "|".join(
+    ",[[:space:]]*".join(_Q + word + _Q for word in words)
+    for words in (("d1", "create"), ("r2", "bucket", "create"), ("queues", "create"))
+)
+CREATE_ALLOWED = {
+    ".ci/rediacc_ci/housekeeping/cf_inventory.py",
+    ".ci/rediacc_ci/deploy/deploy_www.py",
+    ".ci/rediacc_ci/ops/d1_relocate.py",
+}
+
+
+def _grep_create(pattern: str, *where: str) -> set[str]:
     done = subprocess.run(
-        ["git", "grep", "-lE", "d1 create|r2 bucket create|queues create", "--", ".ci/rediacc_ci"],
+        ["git", "grep", "-lE", pattern, "--", *where],
         cwd=paths.repo_root(),
         capture_output=True,
         text=True,
         check=False,
     )
     assert done.returncode in (0, 1), done.stderr
-    files = {f for f in done.stdout.split() if not f.startswith(".ci/rediacc_ci/tests/")}
-    allowed = {
-        ".ci/rediacc_ci/housekeeping/cf_inventory.py",
-        ".ci/rediacc_ci/deploy/deploy_www.py",
-        ".ci/rediacc_ci/ops/d1_relocate.py",
+    return set(done.stdout.split())
+
+
+def test_only_the_helper_and_the_production_deploy_files_spell_a_create():
+    """The `git grep` of the box: every test, drill and lab create runs through `cf_inventory.create`, in prose or in argv-list form."""
+    files = {
+        f
+        for f in _grep_create("%s|%s" % (CREATE_PROSE, CREATE_ARGV), ".ci/rediacc_ci")
+        if not f.startswith(".ci/rediacc_ci/tests/")
     }
-    assert files <= allowed, sorted(files - allowed)
-    assert ".ci/rediacc_ci/deploy/deploy_www.py" in files  # the grep is live, not empty
+    assert files <= CREATE_ALLOWED, sorted(files - CREATE_ALLOWED)
+    # Review 0d383cfd.3: the argv half is live on its own, so a list-form create is seen without a docstring beside it.
+    argv_hits = _grep_create(
+        CREATE_ARGV, ".ci/rediacc_ci/deploy/deploy_www.py", ".ci/rediacc_ci/ops/d1_relocate.py"
+    )
+    assert argv_hits == {".ci/rediacc_ci/deploy/deploy_www.py", ".ci/rediacc_ci/ops/d1_relocate.py"}
+
+
+def test_the_create_grep_sees_the_argv_list_form(tmp_path):
+    """The control of the grep above: a list-form create that the prose pattern alone misses."""
+    planted = tmp_path / "planted.py"
+    planted.write_text(
+        'argv = [*wrangler.ARGV, "d1", "create", name]\n'
+        "argv = [*wrangler.ARGV, 'r2', 'bucket', 'create', name]\n"
+        'argv = [*wrangler.ARGV, "queues",  "create", name]\n',
+        encoding="utf-8",
+    )
+
+    def hits(pattern: str) -> int:
+        done = subprocess.run(
+            ["git", "grep", "--no-index", "-cE", pattern, "--", planted.name],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert done.returncode in (0, 1), done.stderr
+        return int(done.stdout.rsplit(":", 1)[-1]) if done.stdout.strip() else 0
+
+    assert hits(CREATE_PROSE) == 0
+    assert hits(CREATE_ARGV) == 3

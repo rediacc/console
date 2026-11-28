@@ -4,7 +4,7 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory register KIND NAME --owner PATH --purpose TEXT --ttl-hours N|permanent --class CLASS
     PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory register KIND --pattern PATTERN --owner PATH --purpose TEXT --ttl-hours N|permanent --class CLASS
     PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory expire KIND NAME
-    PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory forget KIND NAME
+    PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory forget KIND NAME|--id ROW_ID
     PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-workers -- \\
       python3 -m rediacc_ci.housekeeping.cf_inventory reap [--write] [--only NAME ...] [--unmasked]
 
@@ -12,9 +12,9 @@ THE FILE. `.ci/config/cloud-inventory.json` is tracked and read at a tree, so a 
 
 A ROW. `kind` (script, d1, bucket, queue, container, do, pages), `name` or `pattern` (a name family: `<n>` digits, `<w>` a lowercase word, `<region>` a regions.json id, `<run>` and `<attempt>` digits, `<sha8>` eight hex digits), `owner` (the repository path or plan that creates it), `purpose`, `created_at` (UTC, `%Y-%m-%dT%H:%M:%SZ`), `ttl_hours` (a positive integer, or `permanent`), `class` (`test`, `drill`, `preview`, `lab`, or `infra` for a permanent resource no deploy config carries), and `expired_at` once `expire` has run. An exact row expires at `created_at + ttl_hours` (or at `expired_at`); a pattern row never expires as a whole, because its instances are judged by their owner (the PR reaper for `pr-<n>`).
 
-THE CREATE HELPER. `create(kind, name, claim, run=...)` registers first and creates second, so a crash between the two leaves a registered row the reaper can expire, never an unregistered resource. A name a pattern or exact row already covers is not registered again. A `Claim` whose `carried_by` is `config:<rel>` is a name a deploy config carries (the bench buckets bench_preflight creates): the helper checks the config names it and writes no row, because the config is the row. `carried_by="registry"` is a name an existing row or pattern must already cover (a control database, a migration-test clone): nothing is written, and an uncovered name is refused before the create runs. `carried_by="control-d1"` is an Enterprise company resource the control database accounts for: no row is written and the name is never printed, because a company name must not reach a tracked file. `company_claim` picks between a lab row (a bench company labelled `proof-*` or the fake `acme`) and `control-d1`.
+THE CREATE HELPER. `create(kind, name, claim, run=...)` registers first and creates second, so a crash between the two leaves a registered row the reaper can expire, never an unregistered resource. A name a pattern or exact row already covers is not registered again. A `Claim` whose `carried_by` is `config:<rel>` is a name a deploy config carries (the bench buckets bench_preflight creates): the helper checks the config binds it as an object of that kind (`config_objects`: a bucket binding for a bucket, not a var or a D1 database of the same name) and writes no row, because the config is the row. `carried_by="registry"` is a name an existing row or pattern must already cover (a control database, a migration-test clone): nothing is written, and an uncovered name is refused before the create runs. `carried_by="control-d1"` is an Enterprise company resource the control database accounts for: no row is written and the name is never printed, because a company name must not reach a tracked file. `company_claim` picks between a lab row (a bench company labelled `proof-*` or the fake `acme`) and `control-d1`.
 
-The argv is built here (`create_argv`) so the create commands of test, drill and lab code live in one file: `git grep -nE 'd1 create|r2 bucket create|queues create' -- .ci/rediacc_ci` names this file and the production deploy files only (deploy_www.py and d1_relocate.py), and test_cf_inventory.py asserts it.
+The argv is built here (`create_argv`) so the create commands of test, drill and lab code live in one file: a `git grep` for both spellings of a create, the prose `d1 create|r2 bucket create|queues create` and the argv list `"d1", "create"` (and its bucket and queue twins), over `.ci/rediacc_ci` names this file and the production deploy files only (deploy_www.py and d1_relocate.py), and test_cf_inventory.py asserts it.
 
 THE DEPLOY INVENTORY (DI1). The same file holds `targets`, one row per deploy target, and `matrix`, the capability matrix of the plan's *Deploy inventory and capability matrix* as data (per capability: the target kinds that require it, who supplies it, the consumer that must read it, its parameters). A target row carries `id` (derived from its kind and reference, so a second row for one thing collides), `kind` (shared-region, bench, enterprise-company, ring-canary, preview, test-resource, global-service, dev, cron), `ref` (WHERE its names come from: a regions.json id or bench block, the control-database company family, a ring of rings.COMPANY_RINGS, a registry pattern or class, a wrangler config, a cron string of a config or a workflow, or a duty stamp with the writer that names it), `configs` (the wrangler configs the row owns), `owner`, `purpose` and `capabilities` (each declared with its parameters). A row never copies a name: one carrying a regions.json object or host name is refused, and `targets()` resolves every owned object at read time (regions.json fields, the configs' Workers, D1, buckets, queues, Durable Object namespaces, containers and crons, the registry rows, and the companies the caller reads from the control databases, keyed by a sha256 of the opaque id). Rows are written through `target add|set` and `matrix set`, validated against the tree on every write, and every read checks that each regions.json id and bench block has its row. A config in an unpopulated `private/` submodule is left unchecked.
 
@@ -23,7 +23,7 @@ THE DEPLOY INVENTORY (DI1). The same file holds `targets`, one row per deploy ta
     PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory target list [--json]
     PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory matrix set CAPABILITY --kinds K1,K2 --supplied-by TEXT [--consumer PATH] [--params P1,P2]
 
-THE REAPER (INV3). `reap` takes the exact rows of class test, drill, lab or preview whose TTL has passed and deletes each through cf_retire's delete path (`cf_retire.run_action`, in cf_retire's order). DRY RUN IS THE DEFAULT: without `--write` it sends GETs only and lists what it would delete. It refuses, and under `--write` deletes nothing while any refusal stands: a name a deploy config carries (`cf_leftovers.configured` and `declared`), a company-shaped name on a row that is not test or lab (printed masked), a name `--only` asks for that no expired row carries (printed masked), an object still bound by a Worker outside the reap, and a Durable Object namespace (it goes with its Worker). A row is forgotten only after a fresh listing no longer holds its object; an object already absent is forgotten without a delete. A pattern row is never reaped, because its owner judges its instances.
+THE REAPER (INV3). `reap` takes the exact rows of class test, drill, lab or preview whose TTL has passed and deletes each through cf_retire's delete path (`cf_retire.run_action`, in cf_retire's order). DRY RUN IS THE DEFAULT: without `--write` it sends GETs only and lists what it would delete. It refuses, and under `--write` deletes nothing while any refusal stands: a name a deploy config carries (`cf_leftovers.configured` and `declared`), a company-shaped name on a row that is not test or lab (printed masked), a name `--only` asks for that no expired row carries (printed masked), an object still bound by a Worker outside the reap (a Worker whose Durable Object namespace another Worker binds included, since its forced delete takes the namespace), and a Durable Object namespace row (it goes with its Worker). Every refusal is printed through the masker. A row is forgotten only after a fresh listing no longer holds its object; an object already absent is forgotten without a delete. A pattern row is never reaped, because its owner judges its instances.
 
 Exit status: 0 done, 1 a refused row or an unreadable file, 2 bad usage. The verbs read and write the registry of the tree this module is in.
 """
@@ -414,10 +414,25 @@ def expire(
     return row
 
 
-def forget(kind: str, name: str, *, path: pathlib.Path | None = None) -> Row:
-    """Drop a row (the reaper does it once the delete reads back as absent)."""
+def row_id(kind: str, label: str) -> str:
+    """A row's id: the first 16 hex digits of sha256(kind NUL label), so a printed hint names a company-shaped row without its name."""
+    return hashlib.sha256(("%s\0%s" % (kind, label)).encode("utf-8")).hexdigest()[:16]
+
+
+def forget(kind: str, name: str, *, path: pathlib.Path | None = None, by_id: bool = False) -> Row:
+    """Drop a row (the reaper does it once the delete reads back as absent); under BY_ID, NAME is the row's `row_id`."""
     with editing(path) as doc:
-        i = _index(doc, kind, name)
+        if by_id:
+            hits = [
+                i
+                for i, r in enumerate(resources(doc))
+                if r.kind == kind and row_id(kind, r.label) == name
+            ]
+            if not hits:
+                raise InventoryError("no %s row has id %s" % (kind, name))
+            i = hits[0]
+        else:
+            i = _index(doc, kind, name)
         row = resources(doc)[i]
         del doc["resources"][i]
     return row
@@ -454,30 +469,6 @@ def create_argv(kind: str, name: str, extra: Sequence[str] = ()) -> list[str]:
     return [*wrangler.ARGV, *noun, "create", name, *extra]
 
 
-def _config_strings(rel: str, root: pathlib.Path) -> set[str]:
-    path = pathlib.Path(rel)
-    if not path.is_absolute():
-        path = root / rel
-    try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as exc:
-        raise InventoryError("the carrying config %s cannot be read: %s" % (rel, exc)) from None
-    out: set[str] = set()
-
-    def walk(node: object) -> None:
-        if isinstance(node, str):
-            out.add(node)
-        elif isinstance(node, dict):
-            for value in node.values():
-                walk(value)
-        elif isinstance(node, list):
-            for value in node:
-                walk(value)
-
-    walk(data)
-    return out
-
-
 def claim_for(
     kind: str,
     name: str,
@@ -500,7 +491,8 @@ def claim_for(
         return row
     if claim.carried_by.startswith("config:"):
         rel = claim.carried_by[len("config:") :]
-        if name not in _config_strings(rel, root or paths.repo_root()):
+        objects, _crons = config_objects(root or paths.repo_root(), rel)
+        if (kind, name) not in objects:
             raise InventoryError(
                 "%s %s is claimed as carried by %s, which does not name it" % (kind, name, rel)
             )
@@ -601,7 +593,10 @@ COMPANY_RESOURCES = (
     ("queue", "backup-replicate-%s-dlq"),
     ("queue", "forensics-compact-%s"),
 )
-_CRON_LINE = re.compile(r"""^\s*-\s*cron:\s*['"]([^'"]+)['"]""")
+# `- cron: '<x>'`, `- cron: "<x>"` or the unquoted `- cron: <x>` (valid YAML), with an optional trailing comment.
+_CRON_LINE = re.compile(
+    r"""^\s*-\s*cron:\s*(?:'([^']+)'|"([^"]+)"|([^\s'"#][^#]*?))\s*(?:\#.*)?$"""
+)
 
 
 def _walk_strings(node: object, out: list[str]) -> None:
@@ -704,7 +699,7 @@ def config_objects(root: pathlib.Path, rel: str) -> tuple[set[tuple[str, str]], 
 
 
 def workflow_crons(root: pathlib.Path, rel: str) -> list[str]:
-    """The `- cron: '<x>'` entries under a workflow's `schedule:` key."""
+    """The `- cron: <x>` entries (quoted or not) under a workflow's `schedule:` key."""
     try:
         lines = (root / rel).read_text(encoding="utf-8").splitlines()
     except OSError as exc:
@@ -724,7 +719,7 @@ def workflow_crons(root: pathlib.Path, rel: str) -> list[str]:
             inside = False
         m = _CRON_LINE.match(line) if inside else None
         if m:
-            out.append(m.group(1))
+            out.append(next(g for g in m.groups() if g))
     return out
 
 
@@ -1149,7 +1144,7 @@ def matrix_set(
 
 # --- the reaper (INV3) ----------------------------------------------------------------------------
 
-# The cf_retire step that deletes each kind, in cf_retire's order (Workers before what they bind). A Durable Object namespace has no delete of its own: it goes with its Worker (`?force=true`).
+# The cf_retire step that deletes each kind, in cf_retire's order (Workers before what they bind). A Durable Object namespace has no delete of its own: the Worker's delete runs with `?force=true`, which takes the Worker's own namespaces with it, so a namespace another Worker binds (`durable_object` in `Inventory.bound`) holds the Worker as a foreign binder.
 REAP_STEPS = {
     "script": "worker",
     "container": "container",
@@ -1205,6 +1200,7 @@ def _holders(row: Row, found: dict[str, Any], bound: dict) -> set[tuple[str, str
     holders = set(bound.get((key, target), set()))
     if row.kind == "script":
         holders |= bound.get(("service", row.name), set())
+        holders |= bound.get(("durable_object", row.name), set())
     return holders
 
 
@@ -1301,7 +1297,7 @@ def reap(
     for item in items:
         shown = "%-9s %s" % (item.row.kind, masker.mask(item.row.name))
         if item.refusals:
-            print("REFUSED %s: %s" % (shown, "; ".join(item.refusals)))
+            print("REFUSED %s: %s" % (shown, masker.mask("; ".join(item.refusals))))
         elif item.action is None:
             print(
                 "ABSENT  %s: not in the account; %s the row"
@@ -1320,6 +1316,7 @@ def reap(
         print("cf_inventory reap: a refusal stands, so nothing is deleted", file=sys.stderr)
         return 1
     failed = 0
+    raised: set[tuple[str, str]] = set()
     for item in items:
         if item.action is None:
             continue
@@ -1330,10 +1327,13 @@ def reap(
                 "FAILED  %s %s: %s"
                 % (item.row.kind, masker.mask(item.row.name), masker.mask(str(exc)))
             )
+            raised.add((item.row.kind, item.row.name))
             failed += 1
     after = live_index(cfl.read_inventory(account, "", get))
     forgotten = 0
     for item in items:
+        if (item.row.kind, item.row.name) in raised:
+            continue
         if (item.row.kind, item.row.name) in after:
             print(
                 "PRESENT %s %s: still listed after the delete; the row stays"
@@ -1406,10 +1406,13 @@ def parser() -> argparse.ArgumentParser:
     rp.add_argument("--write", action="store_true")
     rp.add_argument("--only", nargs="+", default=[])
     rp.add_argument("--unmasked", action="store_true")
-    for verb in ("expire", "forget"):
-        v = sub.add_parser(verb)
-        v.add_argument("kind", choices=KINDS)
-        v.add_argument("name")
+    ex = sub.add_parser("expire")
+    ex.add_argument("kind", choices=KINDS)
+    ex.add_argument("name")
+    fg = sub.add_parser("forget")
+    fg.add_argument("kind", choices=KINDS)
+    fg.add_argument("name", nargs="?", default="")
+    fg.add_argument("--id", dest="row_id", default="")
     return p
 
 
@@ -1560,6 +1563,13 @@ def main(argv: list[str]) -> int:
             print("cf_inventory: %s %s expired at %s" % (row.kind, row.label, row.expired_at))
             return 0
         if args.verb == "forget":
+            if bool(args.name) == bool(args.row_id):
+                print("cf_inventory: give exactly one of NAME and --id", file=sys.stderr)
+                return 2
+            if args.row_id:
+                row = forget(args.kind, args.row_id, by_id=True)
+                print("cf_inventory: %s row %s forgotten" % (row.kind, args.row_id))
+                return 0
             row = forget(args.kind, args.name)
             print("cf_inventory: %s %s forgotten" % (row.kind, row.label))
             return 0
