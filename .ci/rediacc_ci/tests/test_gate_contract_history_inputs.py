@@ -5,6 +5,7 @@ A gate whose input hash moves on every commit re-runs on every commit, however s
 The TS hasher is driven for real (`input-hash.ts --print-corpus <tree>`) on trees built from HEAD with one blob changed in a scratch index; nothing is mocked. For each gate: an unrelated one-file change leaves its input hash unchanged, and a change to a file it reads moves it.
 """
 
+import concurrent.futures
 import json
 import os
 import shutil
@@ -19,10 +20,6 @@ ROOT = paths.repo_root()
 # The commit the trees are built from. A candidate is judged by building a commit-tree object and pointing this constant at it in a scratch copy; reading it from the environment would be an undeclared input (check:ci-env-registry).
 BASE = "HEAD"
 
-needs_node = pytest.mark.skipif(
-    shutil.which("npx") is None or shutil.which("node") is None,
-    reason="npx/node not installed: the TS hasher cannot run",
-)
 
 UNRELATED = "docs/agent-reference/TRAPS.md"
 RECORD = ".ci/config/carried-reds.json"
@@ -32,19 +29,24 @@ CASES = {
     "check:test-cli": (UNRELATED, "packages/shared/package.json"),
     "check:ci-i18n-ledger-growth": (UNRELATED, "packages/www/src/i18n/translations/en.json"),
     "check:ci-i18n-locale-only": (UNRELATED, "packages/www/src/i18n/translations/en.json"),
+    # The two producers whose paths R2 rewrote: an undeclared input there moves every dependent gate's artifact hash.
+    "build:packages": (UNRELATED, "packages/shared/src/index.ts"),
+    "build:cli": (UNRELATED, "packages/cli/src/cli.ts"),
 }
 
 
 def _git(*args, env=None, stdin=None):
-    return subprocess.run(
+    r = subprocess.run(
         ["git", *args],
         cwd=ROOT,
-        check=True,
+        check=False,
         capture_output=True,
         text=True,
         env=env,
         input=stdin,
-    ).stdout.strip()
+    )
+    assert r.returncode == 0, "git %s rc=%d\n%s" % (" ".join(args), r.returncode, r.stderr)
+    return r.stdout.strip()
 
 
 def _tree_with_change(rel):
@@ -55,13 +57,17 @@ def _tree_with_change(rel):
     mode = _git("ls-tree", BASE, "--", rel).split()[0]
     with tempfile.TemporaryDirectory() as tmp:
         index = os.path.join(tmp, "index")
+        # The scratch index is named through GIT_INDEX_FILE, never `--index-output`: that flag still takes the checkout's own index.lock while it writes, so two xdist workers (or a commit running beside the suite) collided on it and read-tree died with rc=128.
         env = {**os.environ, "GIT_INDEX_FILE": index}
-        _git("read-tree", "--index-output=%s" % index, BASE)
+        _git("read-tree", BASE, env=env)
         _git("update-index", "--cacheinfo", "%s,%s,%s" % (mode, blob, rel), env=env)
         return _git("write-tree", env=env)
 
 
 def _corpus(tree):
+    # A missing node fails the module, never skips it: a skip would report the history-inputs check green with zero assertions run.
+    assert shutil.which("npx"), "npx not installed: the TS hasher cannot run"
+    assert shutil.which("node"), "node not installed: the TS hasher cannot run"
     r = subprocess.run(
         ["npx", "tsx", "scripts/ci-runner/input-hash.ts", "--print-corpus", tree],
         cwd=ROOT,
@@ -80,10 +86,12 @@ def corpora():
         for rel in (unrelated, read):
             if rel not in trees:
                 trees[rel] = _tree_with_change(rel)
-    return {k: _corpus(t) for k, t in trees.items()}
+    # One hasher process per tree, run side by side: each is seconds of tsx start-up and hashing, and they share nothing.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(trees)) as pool:
+        done = {k: pool.submit(_corpus, t) for k, t in trees.items()}
+        return {k: f.result() for k, f in done.items()}
 
 
-@needs_node
 @pytest.mark.parametrize("gate", sorted(CASES))
 def test_history_inputs_unrelated_commit_keeps_hash(corpora, gate):
     unrelated, _read = CASES[gate]
@@ -97,10 +105,14 @@ def test_history_inputs_unrelated_commit_keeps_hash(corpora, gate):
     )
 
 
-@needs_node
 @pytest.mark.parametrize("gate", sorted(CASES))
 def test_history_inputs_read_file_moves_hash(corpora, gate):
     _unrelated, read = CASES[gate]
-    assert corpora[read][gate]["inputHash"] != corpora["head"][gate]["inputHash"], (
+    before = corpora["head"][gate]["inputHash"]
+    assert before is not None, "%s is uncarriable at HEAD (%s)" % (
+        gate,
+        corpora["head"][gate]["reason"],
+    )
+    assert corpora[read][gate]["inputHash"] != before, (
         "%s: a change to %s, which it reads, left its input hash unchanged" % (gate, read)
     )
