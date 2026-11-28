@@ -855,12 +855,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 9,
+      "open": 7,
+      "done": 11,
       "open_sigs": [
-        "0b134fe1",
         "2742b6e8",
-        "346cbab8",
         "80a08587",
         "89758ebc",
         "96f0cbb0",
@@ -869,6 +867,8 @@
         "e97052b2"
       ],
       "done_sigs": [
+        "0b134fe1",
+        "346cbab8",
         "5a5054ef",
         "604cee2e",
         "704a83d7",
@@ -953,24 +953,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 30,
-      "done": 0,
+      "open": 24,
+      "done": 6,
       "open_sigs": [
-        "005bd8b5",
         "04a463e2",
         "0a8a38ee",
-        "0baf6019",
-        "23eaa14e",
         "247309a5",
         "316dc100",
         "32662b29",
-        "410a37f2",
         "4ae8ba84",
         "4da3b9ed",
         "61140d80",
         "715093e8",
         "7bfd8b7e",
-        "7f1a9769",
         "853303a1",
         "8cc2d096",
         "927f6333",
@@ -983,11 +978,17 @@
         "e479e0c4",
         "e783b2d6",
         "e89e0405",
-        "e94864f8",
         "ec81ebea",
         "fa0e72fd"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "005bd8b5",
+        "0baf6019",
+        "23eaa14e",
+        "410a37f2",
+        "7f1a9769",
+        "e94864f8"
+      ]
     },
     "agent/plans/PLAN-cloudflare-proxy.md": {
       "status": "approved",
