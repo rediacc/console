@@ -73,7 +73,7 @@
         "block_compacted_plan_edit": 281,
         "block_destructive_git_restore": 1096,
         "block_edit_of_running_script": 119,
-        "block_gate_contract_edit": 164,
+        "block_gate_contract_edit": 165,
         "block_gate_contract_shell_write": 109,
         "block_git_amend": 136,
         "block_git_empty_commit": 163,

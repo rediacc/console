@@ -272,7 +272,7 @@ def _is_json(text: str) -> bool:
 
 
 def failure_reason(proc: subprocess.CompletedProcess) -> str:
-    """Why an rdc call failed: the JSON envelope's `errors[]` (`code: message`) rdc writes to stdout, else the stderr tail (which is usually only the wrapper's startup noise)."""
+    """Why an rdc call failed: the `errors[]` (`code: message`) of the JSON envelope on stdout, else the stderr tail (which is usually only the wrapper's startup noise)."""
     try:
         doc = json.loads(proc.stdout or "")
     except (json.JSONDecodeError, TypeError):
