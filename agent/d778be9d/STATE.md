@@ -1,21 +1,26 @@
-## SESSION d778be9d 2026-11-28T17:58:00Z
+## SESSION d778be9d 2026-11-28T20:46:56Z
 
 ## Next action
-1. Land X2 (lease d778be9d-20; 29 console commits on 5075094f09, 11 private/renet, 6 private/account): `./run.sh worktree land d778be9d-20`, cherry-pick submodules first (renet, account), then console with the generated-doc loop (gen-docs --write; stage .ci/policy/README.md, docs/ci-overhaul/07-port-brief.md, scripts/data/doc-registry.md; cherry-pick --continue), then the two gitlink commits. Spot-check: run.ts --selftest (CI_RUNNER_SELFTEST_FORCE=1), test-block_unverified_push.py (427), the 8 xdist files at -n4, test_enterprise_add.py.
-2. Mark the findings X2 judged wrong (list in its report: renet 00cb6525.1 etc., account 2a1865bf.1/.2, 396265ee.1, ae1df678.2, console 2d898cd1.2, e68fc08b.3, 4e58e902.4, 6a9b9cc1.3, c73432e7.1/.2) with --review-mark not-a-bug + evidence; triage ad7191e0.1 (subscription maxRepoLicenseIssuancesPerMonth) with worklist.py --triage; fix e68fc08b.1/.2 in manifest.ts; check:ci-record-paths undeclared readers for check:ci-gate-contract.
-3. Then vm:check --changed and one ci:quick (commit review records first), push. Inventory wave 2: DI2, DI6/DI7, DI9 duty-stamps, #3c0d6aac bench heartbeat source.
+1. Read ci:quick (/tmp/m/ciquick-night3.out, task b37m1zj2c): on reds fix and rerun; on green run `npm run vm:check -- --changed` (account and renet changed: heartbeat env, subscription limits, quota readers, renet errors.AsType), then `worklist.py --review-commit d778be9d` and push 1121-1.
+2. Live steps owed after the push: #08f105d3 (deploy ops-health Worker, deploy_bench, enterprise add per company for the derived ingest token), #6bca19c3 (regenerate signed license blobs of the repaired rows), #2bc19666 (rotation-cf project lookup by name), #f7658802 (enumeration-vacuity Math.floor).
+3. Then the inventory wave 2 (DI2, DI6/DI7, DI9 duty stamps) and the ci:quick plan (K1, K7, K8, M1).
 
 ## Overnight
-- Production RESTORED ~17:00Z (release run 8; record 43928080). Landed after: W6, W7, DI5, DI9, R, DI10, traefik (bd45bb4a/e1ccf7d8), X1 (d8277c5e..90ffe554); fixes 42d98193, cc6e6c0d, 4d071ed5/fdb00ba3. Ticked gate-contract C2 R2 C3 D1 R1 R3 K2 K3 K4 K4b R4 K5 K6; inventory INV1 INV2 INV3 DI1 DI4 DI5 DI10.
+- Token exposure: the deploy Cloudflare token reached the transcript through a test; rotated (cf-cd 574e33d3), the untracked leaked token and two stale cd tokens revoked, test path closed (autouse guard + W5 repo-wide conftest guard, f64e53a1). Rulings ASKED:2026-11-28T18:14Z recorded on the items.
+- PLAN-cf-token-hardening: B3 (rotation-cf minted with the Global API Key, IP-limited, in rotation-admin, bound by the rotation profile) and B4 (cf-r2-media account-owned) ticked; rotation check rc 0 on CF_ROTATION_TOKEN alone; four leftover rotation-management tokens revoked; ephemeral tokens now expire in 1 h; check reports untracked live tokens.
+- Subscription issuance limits (ad7191e0.1): code 509886f3 plus D1 repair bench then eu 9 / us 7 / asia 4 with bookmarks (agent/d778be9d/issuance-repair-20261128.md); storage quota readers and the admin form fixed (078e12b9, faeb14b7).
+- Heartbeat: bench and company sources, ops-health stale alarm, per-company derived tokens (W2); env.ts declares the keys (cc2537ff).
+- Inventory gate runs in CI on its own read-only token cf-inventory-read (minted, GREEN).
+- 14 ci:quick reds of the landed batch fixed by R-A/R-B/R-C and inline (a4224f41, 54dc4356cc..049ee30b4b, 0adc8a1199, e9eb10b3a8).
 
 ## Big pieces
-X2 landing, vm:check, push; inventory wave 2.
+Push; live steps; inventory wave 2.
 
 ## Owed ticks
-PLAN-ciquick-gate-contract C1, K1, K7, K8, M1; PLAN-cloud-inventory DI2, DI6-DI9, DI11-DI22, INV4, D2.
+PLAN-ciquick-gate-contract C1, K1, K7, K8, M1; PLAN-cloud-inventory DI2, DI6-DI9, DI11-DI22, INV4, D2; PLAN-cf-token-hardening B1, B2, B5-B8.
 
 ## Armed
 #0f42f15e rotation NOT-BEFORE 2026-12-01T00:00Z.
 
 ## Delegated
-none running (X2 finished; its lease d778be9d-20 holds the unlanded commits).
+none running; ci:quick task b37m1zj2c.
