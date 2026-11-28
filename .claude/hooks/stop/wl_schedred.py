@@ -183,6 +183,8 @@ def _run_row(wf, run, in_flight=False):
             "url": None,
             "failed_jobs": [],
             "red": False,
+            "stale": False,
+            "stale_why": "",
             "in_flight": bool(in_flight),
         }
     )
@@ -204,6 +206,59 @@ def _run_row(wf, run, in_flight=False):
 def is_red(conclusion):
     """THE RED PREDICATE. Only `success` is green; a completed run with any other conclusion (cancelled included) is red. None (never ran, or still running) is not a verdict."""
     return conclusion is not None and conclusion != "success"
+
+
+STALE_GRACE_S = 3600
+
+
+def stale_window_s(crons):
+    """Twice the longest gap between firings of `crons`, plus STALE_GRACE_S (PLAN-cloud-inventory DI9). None when no cron parses: a schedule the judge cannot read is `bad-cron` in the freshness advisory, not a stale row here."""
+    try:
+        gap = wl_gh.import_ci("rediacc_ci.ops.sched_freshness").max_gap_s(crons)
+    except (ValueError, ImportError):
+        return None
+    return 2 * gap + STALE_GRACE_S
+
+
+def _first_seen_epoch(root, file, ref=None):
+    """When `file` first landed on `ref` (epoch), or None when git cannot say."""
+    out = _git_out(
+        root,
+        [
+            "log",
+            ref or FRESH_REF,
+            "--diff-filter=A",
+            "--format=%ct",
+            "--",
+            "%s/%s" % (WORKFLOW_DIR, file),
+        ],
+    )
+    nums = [ln for ln in (out or b"").decode("utf-8", "replace").split() if ln.isdigit()]
+    return float(nums[-1]) if nums else None
+
+
+def judge_stale(crons, last_created, now, first_seen=None):
+    """(stale, why). A schedule that stops firing is reported, not silent: the newest scheduled run (in flight included) older than `stale_window_s`, or no run at all once the workflow has been on main longer than that window. `last_created` is an ISO stamp or None; `first_seen` an epoch or None (unknown reads as long ago, so a never-run workflow is stale)."""
+    window = stale_window_s(crons)
+    if window is None:
+        return False, ""
+    last = None
+    if last_created:
+        try:
+            last = datetime.datetime.fromisoformat(str(last_created)).timestamp()
+        except ValueError:
+            last = None
+    if last is None:
+        if first_seen is not None and now - first_seen <= window:
+            return False, ""
+        return True, "no scheduled run on record; one was due within %d h" % (window // 3600)
+    age = now - last
+    if age > window:
+        return True, "newest scheduled run is %d h old, past its %d h window" % (
+            age // 3600,
+            window // 3600,
+        )
+    return False, ""
 
 
 def _newest(runs):
@@ -284,7 +339,7 @@ def undeclared_rows(by_file, declared_files):
     return out
 
 
-def _fetch(root, owner, name, workflows, jobs_cache):
+def _fetch(root, owner, name, workflows, jobs_cache, now=None):
     """(rows, error, jobs_cache, undeclared). An error string means the verdict could not be read at all."""
     data, err = wl_gh.call(
         [
@@ -300,6 +355,7 @@ def _fetch(root, owner, name, workflows, jobs_cache):
         if run.get("event") not in (None, "schedule"):
             continue
         by_file.setdefault(_file_of(run), []).append(run)
+    now = time.time() if now is None else now
     rows = []
     new_jobs = {}
     registered = None
@@ -345,6 +401,12 @@ def _fetch(root, owner, name, workflows, jobs_cache):
             for r in runs
         )
         row = _run_row(wf, newest, in_flight)
+        # The newest run of ANY status counts as the scheduler firing; the red verdict still comes from the newest completed one.
+        fired = [str(r.get("created_at")) for r in [*runs, *done] if r.get("created_at")]
+        last_fired = max(fired) if fired else None
+        first_seen = None if last_fired else _first_seen_epoch(root, wf["file"])
+        row["stale"], row["stale_why"] = judge_stale(wf["crons"], last_fired, now, first_seen)
+        row["last_fired_at"] = last_fired
         if row["red"] and row["run_id"]:
             key = "%s:%s" % (row["run_id"], row["attempt"])
             if key in jobs_cache:
@@ -506,7 +568,7 @@ def refresh(root, worklist, force=False, now=None):
         if not isinstance(jobs_cache, dict):
             jobs_cache = {}
         rows, err, jobs, undeclared = (
-            _fetch(root, owner, name, workflows, jobs_cache) if workflows else ([], "", {}, [])
+            _fetch(root, owner, name, workflows, jobs_cache, now) if workflows else ([], "", {}, [])
         )
         if err:
             doc = {
@@ -756,6 +818,11 @@ def add_text(row):
             root_text(row),
         )
         return text.replace("'", "")
+    if _is_stale_only(row):
+        return (
+            "sched:%s -- %s schedule stale on main: %s"
+            % (row.get("stem"), row.get("name"), row.get("stale_why"))
+        ).replace("'", "")
     text = "sched:%s run:%s -- %s red on main since %s; failed: %s" % (
         row.get("stem"),
         row.get("run_id"),
@@ -766,6 +833,11 @@ def add_text(row):
     return text.replace("'", "")
 
 
+def _is_stale_only(row):
+    """A row owed because its schedule stopped firing, not because its newest run failed."""
+    return bool(row.get("stale")) and not row.get("red")
+
+
 def fields(row, me8="<me>"):
     """The keyed fields every scheduled-red message renders from."""
     return {
@@ -774,9 +846,11 @@ def fields(row, me8="<me>"):
         "file": row.get("file") or "?",
         "run": row.get("run_id") or "?",
         "attempt": row.get("attempt") or "?",
-        "conclusion": row.get("conclusion") or "?",
+        "conclusion": "stale (%s)" % row.get("stale_why")
+        if _is_stale_only(row)
+        else row.get("conclusion") or "?",
         "age": _age_text(row),
-        "jobs": jobs_text(row),
+        "jobs": (row.get("stale_why") or "?") if _is_stale_only(row) else jobs_text(row),
         "blocks": _BLOCKS_PUSH
         if is_push(row)
         else _BLOCKS.get(row.get("stem") or "", _BLOCKS_DEFAULT),
@@ -806,9 +880,10 @@ def assess(worklist, items, session_id, doc, now=None):
     if isinstance(doc.get("push"), dict) and not doc.get("push_error"):
         rows.append(doc["push"])
     for row in rows:
-        if not row.get("run_id"):
+        stale = bool(row.get("stale"))
+        if not row.get("run_id") and not stale:
             continue
-        if not row.get("red"):
+        if not row.get("red") and not stale:
             if row.get("conclusion") == "success":
                 for it in items or ():
                     if (
@@ -839,7 +914,12 @@ def assess(worklist, items, session_id, doc, now=None):
             else:
                 out["peer"].append((row, str(bad.get("owner") or "?")[:8]))
             continue
-        holder = claim(worklist, row.get("stem"), row.get("run_id"), me8, now=now)
+        sig = (
+            row.get("run_id")
+            if row.get("red")
+            else "stale:%s" % (row.get("last_fired_at") or "never")
+        )
+        holder = claim(worklist, row.get("stem"), sig, me8, now=now)
         if holder and holder == me8:
             out["block"].append(row)
         else:

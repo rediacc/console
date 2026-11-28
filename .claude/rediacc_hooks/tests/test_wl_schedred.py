@@ -59,7 +59,14 @@ def _no_retry_pause(monkeypatch):
     monkeypatch.setattr(GH, "GH_READ_PAUSE_S", 0)
 
 
-def run(rid, file="ci.yml", conclusion="failure", attempt=1, created="2026-10-03T06:02:45Z", **kw):
+def hours_ago(hours, now=None):
+    """An ISO `created_at` stamp `hours` before `now` (default: the real clock), so a fixture run is fresh for the staleness judge whatever day the suite runs."""
+    when = (time.time() if now is None else now) - hours * 3600
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(when))
+
+
+def run(rid, file="ci.yml", conclusion="failure", attempt=1, created=None, **kw):
+    created = created or hours_ago(2)
     doc = {
         "id": rid,
         "name": "Console CI",
@@ -436,7 +443,7 @@ def test_an_in_flight_rerun_is_reported_without_becoming_the_verdict(repo, tmp_p
     serve(
         gh,
         [
-            run(RED_RUN + 1, status="in_progress", conclusion=None, created="2026-10-04T06:00:00Z"),
+            run(RED_RUN + 1, status="in_progress", conclusion=None, created=hours_ago(1)),
             run(RED_RUN),
             run(5, file="housekeeping.yml", conclusion="success"),
         ],
@@ -814,9 +821,9 @@ def test_the_stop_blocks_the_claimant_then_goes_quiet_after_add(wl):
     shim, env = _stop_world(wl)
     first = wl.run(env)
     assert "SCHEDULED RED ON MAIN, UNTRACKED" in first.out, first.out[:2000]
-    add = (
-        "sched:ci run:%d -- Console CI red on main since 2026-10-03; failed: Quality / Pytest (3/3)"
-        % RED_RUN
+    add = "sched:ci run:%d -- Console CI red on main since %s; failed: Quality / Pytest (3/3)" % (
+        RED_RUN,
+        hours_ago(2)[:10],
     )
     assert "worklist.py --add deadbeef '%s'" % add in first.out
     assert "ci-trace.py --run %d --why" % RED_RUN in first.out
@@ -1424,8 +1431,9 @@ def _stop_world_fresh(fix, hk_age_s):
 
 def test_the_stop_names_a_scheduled_workflow_github_stopped_firing(wl):
     """Review 10b4ed2b.1: refresh_freshness ran only from the manual --freshness path, so a cron GitHub stopped firing reached no session. The Stop hook now reads it and queues the advisory."""
-    shim, env = _stop_world_fresh(wl, 49 * 3600)
+    shim, env = _stop_world_fresh(wl, int(48.5 * 3600))
     got = wl.run(env)
+    # 48.5 h: past the freshness advisory's 48 h window, inside the owed-stale window (2 x 24 h + 1 h, DI9), so only the advisory speaks here.
     assert "SCHEDULED WORKFLOWS NOT FIRING" in got.out, got.out[:2500]
     assert "STALE: Housekeeping (housekeeping.yml), cron 0 3 * * *" in got.out
     assert "worklist.py --add deadbeef 'sched-stale:housekeeping" in got.out
@@ -1440,3 +1448,77 @@ def test_the_stop_is_silent_when_every_scheduled_workflow_fired(wl):
     assert "SCHEDULED-RUN FRESHNESS" not in got.out
     assert "scheduled-freshness check failed" not in got.out
     assert shim.calls("actions/workflows?per_page=100"), "the read ran and judged both fresh"
+
+
+# --------------------------------------------------------------------------- DI9: a schedule that stops firing is stale (PLAN-cloud-inventory)
+
+WEEKLY_YML = """name: Weekly
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+jobs: {}
+"""
+
+
+def stale_of(repo, tmp_path, gh, hours, runs=None, now=None):
+    """The `stale` verdict of the one scheduled workflow after a refresh whose newest run is `hours` old (no run at all when `hours` is None)."""
+    now = time.time() if now is None else now
+    wf_runs = (
+        runs
+        if runs is not None
+        else (
+            [] if hours is None else [run(7, conclusion="success", created=hours_ago(hours, now))]
+        )
+    )
+    serve(gh, wf_runs)
+    doc = SR.refresh(repo, tmp_path / "wl.md", force=True, now=now)
+    return doc, row_of(doc, "ci")
+
+
+def test_a_daily_schedule_three_days_silent_is_stale_and_two_hours_is_not(tmp_path, gh):
+    repo = make_repo(tmp_path / "r", workflows={"ci.yml": CI_YML})
+    _doc, old = stale_of(repo, tmp_path, gh, 72)
+    assert (old["stale"], old["red"]) == (True, False)
+    assert "72 h old" in old["stale_why"]
+    # Controls: the same workflow two hours after its newest run, and 20 h (inside 2 x 24 h + 1 h), are fresh; 50 h is not.
+    assert stale_of(repo, tmp_path, gh, 2)[1]["stale"] is False
+    assert stale_of(repo, tmp_path, gh, 20)[1]["stale"] is False
+    assert stale_of(repo, tmp_path, gh, 50)[1]["stale"] is True
+
+
+def test_a_weekly_schedule_five_days_old_is_fresh(tmp_path, gh):
+    repo = make_repo(
+        tmp_path / "r", workflows={"ci.yml": WEEKLY_YML.replace("Weekly", "Console CI")}
+    )
+    assert stale_of(repo, tmp_path, gh, 5 * 24)[1]["stale"] is False
+    # Control: past twice the weekly period plus an hour it is stale.
+    assert stale_of(repo, tmp_path, gh, 14 * 24 + 2)[1]["stale"] is True
+
+
+def test_a_scheduled_workflow_with_no_run_is_stale_once_it_is_older_than_its_window(tmp_path, gh):
+    repo = make_repo(tmp_path / "r", workflows={"ci.yml": CI_YML})
+    # The file landed just now: its first firing is not overdue, so no verdict yet.
+    assert stale_of(repo, tmp_path, gh, None)[1]["stale"] is False
+    # A month later with still no run, it is stale.
+    _doc, row = stale_of(repo, tmp_path, gh, None, now=time.time() + 30 * 86400)
+    assert row["stale"] is True
+    assert "no scheduled run on record" in row["stale_why"]
+    assert row["run_id"] is None
+
+
+def test_a_stale_row_is_owed_like_a_red_and_a_fresh_one_is_not(tmp_path, gh):
+    repo = make_repo(tmp_path / "r", workflows={"ci.yml": CI_YML})
+    wlp = tmp_path / "wl.md"
+    doc, _row = stale_of(repo, tmp_path, gh, 72)
+    got = SR.assess(wlp, [], "aaaaaaaa-1", doc)
+    assert [r["stem"] for r in got["block"]] == ["ci"]
+    f = SR.fields(got["block"][0], "aaaaaaaa")
+    assert f["add"].startswith("sched:ci -- Console CI schedule stale on main")
+    assert "stale" in f["conclusion"]
+    # Control: the same workflow 2 h after its run owes nothing, and a tracking item takes the claim's place.
+    fresh_doc, _r = stale_of(repo, tmp_path, gh, 2)
+    assert SR.assess(tmp_path / "wl2.md", [], "aaaaaaaa-1", fresh_doc)["block"] == []
+    item = {"state": " ", "owner": "bbbbbbbb", "text": f["add"], "id": "x1"}
+    peer = SR.assess(tmp_path / "wl3.md", [item], "aaaaaaaa-1", doc)
+    assert peer["block"] == []
+    assert [r["stem"] for r, _o in peer["peer"]] == ["ci"]
