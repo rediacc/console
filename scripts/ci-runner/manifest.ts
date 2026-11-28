@@ -5079,8 +5079,14 @@ export const GATES: readonly GateSpec[] = [
   },
   {
     // PLAN-cloud-inventory INV2: every Cloudflare object is a deploy target or a registry row of .ci/config/cloud-inventory.json (both directions, held by the shrink-only .ci/policy/cf-leftovers-baseline.json), and no registered row of a reapable class is past its TTL. One listing of the production account per run.
-    // The credentials come from the `deploy-workers` bws profile, which the gate hydrates itself when the environment lacks them; with no bws token or CLI it exits 77 (blocked, counted), never 0.
+    // Locally the gate hydrates its credentials itself when the environment lacks them, from the `cf-inventory` bws profile (the read-only cf-inventory-read token), else `deploy-workers`; with no bws token or CLI it exits 77 (blocked, counted), never 0.
+    // In CI (operator ruling ASKED:2026-11-28T18:14Z) it runs in quality-security on push and schedule only, with the inventory token the job's own bws-secrets step fetches; the token is release-only in .ci/config/bws-pr-path.json, so a pull request neither fetches it nor runs this step.
     id: 'check:ci-cf-inventory',
+    env: {
+      CLOUDFLARE_API_TOKEN: '${{ env.BWS_CLOUDFLARE_INVENTORY_TOKEN }}',
+      CLOUDFLARE_ACCOUNT_ID: '${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}',
+    },
+    when: "github.event_name != 'pull_request'",
     run: 'npm run check:ci-cf-inventory',
     slow: true, // ~41 s measured 2026-11-28 (24 scripts, 31 buckets, 23 queues, the two control databases)
     budgetS: 90,
@@ -5089,9 +5095,10 @@ export const GATES: readonly GateSpec[] = [
     pathsOrigin: 'declared',
     leaves: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
     ci: {
-      kind: 'local-only',
-      blocker:
-        'BLOCKER: the gate lists the production Cloudflare account with the deploy-workers token, and CI quality lanes carry generated throwaway keys only, never production credentials (docs/agent-reference/ci-gates.md "Secrets in CI vs CD"). Locally the bws token file and CLI exist and the gate hydrates its own credentials; where they do not, it exits 77 (blocked, counted in the receipt).',
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-security',
+      step: 'Cloudflare inventory',
     },
   },
   {

@@ -71,7 +71,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-bws-step-scope | quality-security / Bitwarden step-scoped secrets | yes | no |
 | check:ci-captcha-recovery | quality-www-build / Captcha recovery | yes | no |
 | check:ci-ceph-image-pin | quality-code / Ceph image pin freshness | yes | no |
-| check:ci-cf-inventory | local-only | yes | yes |
+| check:ci-cf-inventory | quality-security / Cloudflare inventory | yes | yes |
 | check:ci-changed-selection | quality-code / Changed-file selection contract | yes | no |
 | check:ci-checkout-cone | quality-static / Checkout cone covers what steps run | yes | no |
 | check:ci-cli-contract | quality-packages / CLI contract | yes | no |
@@ -1124,7 +1124,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 |---|---|---|
 | .ci/breakpoint/.breakpoint-drift-accept | 1 | prose only (no live entry) |
 | .ci/config/actions-vars.json | 1 | JSON value |
-| .ci/config/bws-pr-path.json | 191 | JSON value |
+| .ci/config/bws-pr-path.json | 192 | JSON value |
 | .ci/config/bws-step-scoped.json | 5 | JSON value |
 | .ci/config/carried-reds.json | 1 | JSON value |
 | .ci/config/directive-quotes-allowlist.txt | 2 | prose only (no live entry) |
@@ -1163,7 +1163,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | knip.jsonc | 34 | // comment |
 | package.json | 22 | JSON value |
 | pyproject.toml | 66 | # comment |
-| scripts/ci-runner/gates.lock.json | 36 | JSON value |
+| scripts/ci-runner/gates.lock.json | 35 | JSON value |
 | scripts/data/shape-duplication-seed-advisory.json | 47 | JSON value |
 | scripts/data/shape-duplication-seed.json | 8 | JSON value |
 

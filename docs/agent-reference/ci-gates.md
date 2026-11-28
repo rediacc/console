@@ -640,7 +640,7 @@ cd /path/to/console && git add -A && git commit -m "fix: ..." && git push
 
 ### Secrets in CI vs CD
 
-- **CI workflows** (`ci.yml`, `ci-quality.yml`, `ct-tests.yml`): Use **generated throwaway keys** via `rediacc_ci.infra.ci_env`. Never pass production secrets.
+- **CI workflows** (`ci.yml`, `ci-quality.yml`, `ct-tests.yml`): Use **generated throwaway keys** via `rediacc_ci.infra.ci_env`. Never pass production secrets. One exception (operator ruling ASKED:2026-11-28T18:14Z): `quality-security` fetches the read-only `CLOUDFLARE_INVENTORY_TOKEN` for `check:ci-cf-inventory` on push and schedule only, never on a pull request (release-only in `.ci/config/bws-pr-path.json`).
 - **Release workflows** (`cd-release-edge.yml`, `cd-release-stable.yml`) and the local entry (`release:local`, through `bws_env exec --profile release-local`): Use **real production credentials**, pulled from
 **Bitwarden** (the workflows by `./.github/actions/bws-secrets`), not from GitHub's org secret store. That store is unused: `gh api orgs/rediacc/actions/secrets` returns `{"total_count":0,"secrets":[]}`. The only repository secrets are `BWS_ACCESS_TOKEN`, which unlocks Bitwarden, and `BREAKPOINT_TUNNEL_TOKEN`. Corrected 2026-09-06; the previous wording sent readers to an empty store and made a
 live pipeline look broken.

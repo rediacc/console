@@ -332,6 +332,10 @@
       "class": "release-only",
       "reason": "BLOCKER: a production Cloudflare credential; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
+    "CLOUDFLARE_INVENTORY_TOKEN": {
+      "class": "release-only",
+      "reason": "BLOCKER: read-only on the production account, but it lists every company Worker and reads the control databases' company rows, which the public repository masks; ci-quality.yml fetches it on push and schedule only, never on a pull request"
+    },
     "CLOUDFLARE_R2_ACCESS_KEY_ID": {
       "class": "release-only",
       "reason": "BLOCKER: half of the R2 key pair that writes the release and staging buckets; with its secret a holder replaces published artifacts"

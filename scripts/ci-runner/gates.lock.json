@@ -5403,6 +5403,11 @@
   },
   {
     "id": "check:ci-cf-inventory",
+    "env": {
+      "CLOUDFLARE_API_TOKEN": "${{ env.BWS_CLOUDFLARE_INVENTORY_TOKEN }}",
+      "CLOUDFLARE_ACCOUNT_ID": "${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}"
+    },
+    "when": "github.event_name != 'pull_request'",
     "run": "npm run check:ci-cf-inventory",
     "slow": true,
     "budgetS": 90,
@@ -5415,8 +5420,10 @@
       ".ci/rediacc_ci/housekeeping/cf_leftovers.py"
     ],
     "ci": {
-      "kind": "local-only",
-      "blocker": "BLOCKER: the gate lists the production Cloudflare account with the deploy-workers token, and CI quality lanes carry generated throwaway keys only, never production credentials (docs/agent-reference/ci-gates.md \"Secrets in CI vs CD\"). Locally the bws token file and CLI exist and the gate hydrates its own credentials; where they do not, it exits 77 (blocked, counted in the receipt)."
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-security",
+      "step": "Cloudflare inventory"
     }
   },
   {
