@@ -267,6 +267,11 @@
       "kind": "network"
     },
     {
+      "id": "check:ci-cf-inventory",
+      "reason": "Lists the live production Cloudflare account and the control databases' companies, so a Worker, bucket or queue created or deleted in the dashboard flips its verdict while every tracked input stays byte-identical.",
+      "kind": "network"
+    },
+    {
       "id": "check:ci-external-links",
       "reason": "Carries a GITHUB_TOKEN env entry and fetches external link targets over the network, so a target that moves or dies flips its verdict at an identical tree (input-hash.ts never carries an env entry; this row names why).",
       "kind": "network"

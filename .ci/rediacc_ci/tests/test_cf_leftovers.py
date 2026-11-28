@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from rediacc_ci.core import bws_env
 from rediacc_ci.housekeeping import cf_inventory as inv
 from rediacc_ci.housekeeping import cf_leftovers as cfl
 
@@ -207,10 +208,63 @@ def test_a_baseline_without_directions_seeds_the_declared_direction_once(tree, c
     assert gate(tree, undeployed) == 0
 
 
-def test_a_missing_token_is_unchecked_never_green(tree, monkeypatch, capsys):
+def check_with(tree, hydrate):
+    return cfl.main(["--check"], get=listing(), root=tree, now=T0, companies=list, hydrate=hydrate)
+
+
+def test_a_missing_token_the_store_does_not_supply_is_unchecked_never_green(
+    tree, monkeypatch, capsys
+):
     seed(tree)
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
-    assert gate(tree, listing()) == 2
+    assert check_with(tree, dict) == 2
+    assert "UNCHECKED" in capsys.readouterr().err
+
+
+def test_a_missing_token_is_hydrated_from_the_deploy_workers_profile(tree, monkeypatch):
+    seed(tree)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
+    asked = []
+
+    def hydrate():
+        asked.append(cfl.CREDENTIAL_PROFILE)
+        return {"CLOUDFLARE_API_TOKEN": TOKEN, "CLOUDFLARE_ACCOUNT_ID": "other"}
+
+    assert check_with(tree, hydrate) == 0
+    assert asked == ["deploy-workers"]
+    # The shell wins: the account id already set is never replaced by the store's.
+    assert cfl.credentials() == (TOKEN, "acct")
+
+
+def test_set_credentials_never_ask_the_store(tree):
+    seed(tree)
+
+    def hydrate():
+        raise AssertionError("the store was asked with both credentials set")
+
+    assert check_with(tree, hydrate) == 0
+
+
+@pytest.mark.parametrize("which", ["NO_TOKEN", "NO_BINARY"])
+def test_no_store_to_ask_cannot_run_and_is_never_green(tree, monkeypatch, capsys, which):
+    seed(tree)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
+
+    def hydrate():
+        raise bws_env.RefusalError(list(getattr(bws_env, which)))
+
+    assert check_with(tree, hydrate) == cfl.CANNOT_RUN == 77
+    assert "CANNOT RUN" in capsys.readouterr().err
+
+
+def test_a_store_that_refuses_is_unchecked(tree, monkeypatch, capsys):
+    seed(tree)
+    monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID")
+
+    def hydrate():
+        raise bws_env.RefusalError(list(bws_env.LIST_FAILED))
+
+    assert check_with(tree, hydrate) == 2
     assert "UNCHECKED" in capsys.readouterr().err
 
 

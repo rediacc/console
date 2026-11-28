@@ -97,7 +97,7 @@ Scans: every tracked file in the policy directory, against `POLICY_FILES` in bot
 | `.runner-advice-allowlist` | name per line | 0 | 1 | both |
 | `.unverified-download-allowlist` | name per line | 4 | 4 | both |
 | `carry-exempt.json` | JSON table | - | 0 | both |
-| `cf-leftovers-baseline.json` | JSON table | - | 1 | NEITHER |
+| `cf-leftovers-baseline.json` | JSON table | - | 1 | both |
 | `deps-major-exceptions.json` | JSON table | - | 0 | both |
 | `fixed-widths.json` | JSON table | - | 0 | both |
 | `gate-contract-baseline.json` | JSON table | - | 109 | both |

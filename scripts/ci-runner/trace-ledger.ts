@@ -436,6 +436,17 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 1.9,
   },
+  'check:ci-cf-inventory': {
+    tracedAt: '2026-11-28T17:31Z',
+    tree: '84e0e1bef031899a08ac809ff5ccabe4961c737d',
+    verdict: 'whole-tree',
+    reason:
+      'its traced set names record paths (.ci/config/carried-reds.json, .ci/config/plan-boxes.json), and manifest.ts citing them makes every gate that reads the manifest a reader of those records, so a record-only commit could no longer advance a receipt (record-paths.json); whole-tree until it reads no record',
+    reads: 167,
+    listed: 20,
+    coveragePct: 1.1,
+    seconds: 60.2,
+  },
   'check:ci-changed-selection': {
     tracedAt: '2026-11-24T09:19Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',

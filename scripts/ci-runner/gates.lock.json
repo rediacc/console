@@ -5402,6 +5402,23 @@
     }
   },
   {
+    "id": "check:ci-cf-inventory",
+    "run": "npm run check:ci-cf-inventory",
+    "slow": true,
+    "budgetS": 90,
+    "gate": true,
+    "paths": [
+      ".ci/rediacc_ci/housekeeping/cf_leftovers.py"
+    ],
+    "leaves": [
+      ".ci/rediacc_ci/housekeeping/cf_leftovers.py"
+    ],
+    "ci": {
+      "kind": "local-only",
+      "blocker": "BLOCKER: the gate lists the production Cloudflare account with the deploy-workers token, and CI quality lanes carry generated throwaway keys only, never production credentials (docs/agent-reference/ci-gates.md \"Secrets in CI vs CD\"). Locally the bws token file and CLI exist and the gate hydrates its own credentials; where they do not, it exits 77 (blocked, counted in the receipt)."
+    }
+  },
+  {
     "id": "check:ci-bws-map-live",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.bws_map_live",
     "gate": true,

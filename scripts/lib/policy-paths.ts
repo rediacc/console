@@ -110,6 +110,8 @@ const POLICY_FILES = Object.freeze([
   'reggate-debt-legacy.json',
   // 2026-11-28. The shrink-only gate-contract baseline (PLAN-ciquick-gate-contract C1): whole-tree gates and over-budget gates, each with a `BLOCKER:` reason. Read by scripts/gates/check-gate-contract.ts and .claude/hooks/stop/wl_gatecontract.py.
   'gate-contract-baseline.json',
+  // 2026-11-28. The shrink-only Cloudflare leftovers baseline (PLAN-cloud-inventory INV2): ids hashed on kind and name, one held set per direction, which a name-per-line dotfile could not carry; drained only by INV4. Read by .ci/rediacc_ci/housekeeping/cf_leftovers.py.
+  'cf-leftovers-baseline.json',
 ] as const);
 
 type PolicyFileName = (typeof POLICY_FILES)[number];

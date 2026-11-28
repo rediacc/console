@@ -20,7 +20,9 @@ THE CARRYING SET IS THE DEPLOY INVENTORY (agent/plans/PLAN-cloud-inventory.md, D
 
 THE OWNER REGISTRY (agent/plans/PLAN-cloud-inventory.md, INV2). An object a row of `.ci/config/cloud-inventory.json` carries (an exact name, or a name family such as `pr-<n>`) is owned and no leftover; a Worker the registry carries owns its container applications and Durable Object namespaces, as a configured one does.
 
-THE GATE, `--check` (check:ci-cf-inventory). Both directions, judged against the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` (ids hash kind and name, so the file names nothing; `directions` lists the rule directions it holds): red on a finding of a held direction the baseline does not hold, on a held id that is gone (drain it with `--check --write-baseline`, which never adds an id to a held direction and seeds a direction only on its first write), on a direction no baseline holds yet, and on an exact registry row of a reapable class past its TTL (reap it, or `cf_inventory forget` it when the object is gone). An unreadable listing, inventory, company listing or baseline, or missing credentials, is UNCHECKED, exit 2; a listing with no Worker is CANNOT RUN, exit 1; neither is ever green.
+THE GATE, `--check` (check:ci-cf-inventory). Both directions, judged against the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` (ids hash kind and name, so the file names nothing; `directions` lists the rule directions it holds): red on a finding of a held direction the baseline does not hold, on a held id that is gone (drain it with `--check --write-baseline`, which never adds an id to a held direction and seeds a direction only on its first write), on a direction no baseline holds yet, and on an exact registry row of a reapable class past its TTL (reap it, or `cf_inventory forget` it when the object is gone). An unreadable listing, inventory, company listing or baseline, or credentials the store cannot supply, is UNCHECKED, exit 2; a listing with no Worker is CANNOT RUN, exit 1; neither is ever green.
+
+WHERE THE CREDENTIALS COME FROM UNDER `--check`. The environment first; when either is unset, the gate hydrates itself from the `deploy-workers` profile of `rediacc_ci.core.bws_env` (the profile the accept run uses), because the ci-runner passes a gate no secret and a `${{ }}` env entry never reaches a local run. A machine with no bws token or no bws CLI cannot judge anything, so that one case is CANNOT RUN, exit 77, which the runner counts as blocked (scripts/ci-runner/pool.ts CANNOT_RUN) rather than red: an exit 2 there would stop every token-less ci:quick at the network preflight. A token the store refuses, or a profile that leaves a name unset, stays exit 2.
 
 Exit status of the report: 0 whatever was found (a finding is a report line, never a failure). 1 when a listing could not be read or the environment is incomplete: an unreadable listing printed as "nothing found" is the vacuity this report must not have. The gate: 0 green, 1 red, 2 unchecked.
 
@@ -48,7 +50,7 @@ import urllib.error
 import urllib.parse
 from typing import TYPE_CHECKING
 
-from rediacc_ci import paths
+from rediacc_ci import paths, policy_paths
 from rediacc_ci.core import https
 from rediacc_ci.deploy import preview_name
 from rediacc_ci.housekeeping import cf_inventory
@@ -734,7 +736,7 @@ def declared_not_deployed(
     return out
 
 
-BASELINE_REL = ".ci/policy/cf-leftovers-baseline.json"
+BASELINE_REL = policy_paths.policy_rel("cf-leftovers-baseline.json")
 DIRECTIONS = ("leftover", "declared")
 GATE = "check:ci-cf-inventory"
 BASELINE_REASON = (
@@ -841,7 +843,7 @@ def check(
     companies=live_companies,
 ) -> int:
     """check:ci-cf-inventory, both directions. 0 green; 1 red (a finding the baseline does not hold, a held id that is gone, a registered row past its TTL, a direction with no baseline, a baseline write that would add an id to a held direction, or a listing with no Worker); 2 UNCHECKED (an unreadable listing, inventory, company listing or baseline)."""
-    baseline_path = baseline_path or (root / BASELINE_REL)
+    baseline_path = baseline_path or policy_paths.policy_path("cf-leftovers-baseline.json", root)
     now = now or cf_inventory.utc_now()
     try:
         if not cf_inventory.inventory_path(root).exists():
@@ -963,12 +965,54 @@ def credentials() -> tuple[str, str]:
     return os.environ.get("CLOUDFLARE_API_TOKEN", ""), os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
 
 
+CREDENTIAL_PROFILE = "deploy-workers"
+CANNOT_RUN = 77
+
+
+def hydrate_credentials() -> dict[str, str]:
+    """The environment `bws_env exec --profile deploy-workers` would hand a child. Raises `bws_env.RefusalError`."""
+    bws_env = importlib.import_module("rediacc_ci.core.bws_env")
+    child, _carried = bws_env.hydrate([CREDENTIAL_PROFILE])
+    return child
+
+
+def _gate_credentials(hydrate) -> int | None:
+    """Fill CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID for `--check` when the environment lacks either. None when both are set; else the exit status (77 no store to ask, 2 a store that could not supply them)."""
+    token, account = credentials()
+    if token and account:
+        return None
+    bws_env = importlib.import_module("rediacc_ci.core.bws_env")
+    try:
+        child = hydrate()
+    except bws_env.RefusalError as refusal:
+        lines = list(refusal.lines)
+        for line in lines:
+            print(line, file=sys.stderr)
+        if lines in (bws_env.NO_TOKEN, bws_env.NO_BINARY):
+            print(
+                "%s: CANNOT RUN: no Cloudflare credentials and no bws store to fetch them from; never green"
+                % GATE,
+                file=sys.stderr,
+            )
+            return CANNOT_RUN
+        print(
+            "%s: UNCHECKED: the %s profile cannot be hydrated" % (GATE, CREDENTIAL_PROFILE),
+            file=sys.stderr,
+        )
+        return 2
+    for name in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"):
+        if child.get(name) and not os.environ.get(name):
+            os.environ[name] = child[name]
+    return None
+
+
 def main(
     argv: list[str],
     get=fetch,
     root=None,
     now: datetime.datetime | None = None,
     companies=None,
+    hydrate=hydrate_credentials,
 ) -> int:
     """The report, or the gate under `--check`. COMPANIES lists the control databases' companies: the gate reads them live (`live_companies`) unless a caller passes a list; the report expands the company family only when given one, and otherwise prints company objects as masked leftovers, so it stays a Cloudflare-only read."""
     args = list(argv)
@@ -986,6 +1030,10 @@ def main(
     if drain and not gate:
         print("cf_leftovers: --write-baseline belongs to --check", file=sys.stderr)
         return 2
+    if gate:
+        held = _gate_credentials(hydrate)
+        if held is not None:
+            return held
     token, account = credentials()
     if not token or not account:
         print("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required", file=sys.stderr)

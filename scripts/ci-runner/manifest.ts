@@ -5078,6 +5078,22 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    // PLAN-cloud-inventory INV2: every Cloudflare object is a deploy target or a registry row of .ci/config/cloud-inventory.json (both directions, held by the shrink-only .ci/policy/cf-leftovers-baseline.json), and no registered row of a reapable class is past its TTL. One listing of the production account per run.
+    // The credentials come from the `deploy-workers` bws profile, which the gate hydrates itself when the environment lacks them; with no bws token or CLI it exits 77 (blocked, counted), never 0.
+    id: 'check:ci-cf-inventory',
+    run: 'npm run check:ci-cf-inventory',
+    slow: true, // ~41 s measured 2026-11-28 (24 scripts, 31 buckets, 23 queues, the two control databases)
+    budgetS: 90,
+    gate: true,
+    paths: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
+    leaves: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
+    ci: {
+      kind: 'local-only',
+      blocker:
+        'BLOCKER: the gate lists the production Cloudflare account with the deploy-workers token, and CI quality lanes carry generated throwaway keys only, never production credentials (docs/agent-reference/ci-gates.md "Secrets in CI vs CD"). Locally the bws token file and CLI exist and the gate hydrates its own credentials; where they do not, it exits 77 (blocked, counted in the receipt).',
+    },
+  },
+  {
     // The LIVE half that check:ci-bws-map declines by design: every name in .ci/config/bws-secret-map.json (and every stored-kind exemption in bws-unrequested.json) must still be a secret in the live `ci-shared` project, at its mapped UUID. Names and ids only; the listing is scripts/ops/bws-map-refresh.py's own `list_live`, which projects away the value before returning.
     // NO `paths:` DELIBERATELY. A secret is deleted in the Bitwarden web vault, never in a diff, so the one change this gate exists to catch touches no file; an entry without paths is always selected.
     id: 'check:ci-bws-map-live',
