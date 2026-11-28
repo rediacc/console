@@ -32,7 +32,7 @@ def git(root, *args):
 
 
 def put(root, doc):
-    path = root / GC.BASELINE_REL
+    path = root / GC.baseline_rel()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 

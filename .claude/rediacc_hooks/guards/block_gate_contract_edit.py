@@ -18,8 +18,9 @@ THIS GUARD HAS NO BASH TWIN (`OWN_SUITE = True`), so it is judged against `test-
 import json
 import pathlib
 import re
+import sys
 
-from rediacc_hooks import hookio
+from rediacc_hooks import hookio, syspath
 from rediacc_hooks.guards import _write_rules
 
 CHAIN = "pre-edit"
@@ -31,7 +32,7 @@ DEFECT = ("            if not _scoped(fields):", "            if False:")
 
 MANIFEST = "scripts/ci-runner/manifest.ts"
 LOCK = "scripts/ci-runner/gates.lock.json"
-EXEMPT = ".ci/policy/carry-exempt.json"
+EXEMPT = "carry-exempt.json"
 
 MESSAGE = (
     "BLOCKED: this %s would %s.\n"
@@ -72,13 +73,25 @@ def _scoped(fields):
     return bool(fields & {"paths", "lists", "names"})
 
 
+def _policy_path(name, root):
+    """`rediacc_ci.policy_paths.policy_path(name, root)`, the one seam that knows where a policy file lives (check:ci-policy-inventory), imported from this checkout's `.ci` with the insert scoped and removed, the shape block_host_toolchain_run uses."""
+    cipath = str(hookio.repo_root() / ".ci")
+    inserted = syspath.on_sys_path(cipath)
+    try:
+        from rediacc_ci.policy_paths import policy_path
+    finally:
+        if inserted and cipath in sys.path:
+            sys.path.remove(cipath)
+    return policy_path(name, root)
+
+
 def _exempt_kinds(path):
     """id -> kind from the carry-exempt file of the checkout holding `path`, or {} when it cannot be read."""
     root = path.parent.parent.parent
     try:
-        doc = json.loads((root / EXEMPT).read_text(encoding="utf-8"))
+        doc = json.loads(_policy_path(EXEMPT, root).read_text(encoding="utf-8"))
         return {r.get("id"): r.get("kind") for r in doc.get("exempt", []) if isinstance(r, dict)}
-    except (OSError, ValueError, AttributeError):
+    except (OSError, ValueError, AttributeError, ImportError, RuntimeError):
         return {}
 
 

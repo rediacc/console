@@ -819,7 +819,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/guard_cases/block_git_force_push.py | (none) | via .claude/rediacc_hooks/commit_policy.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_git_hook_bypass.py | (none) | via .claude/rediacc_hooks/commit_policy.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_guarded_path_edit.py | (none) | via .claude/rediacc_hooks/guards/__init__.py | py |
-| .claude/rediacc_hooks/tests/guard_cases/block_host_toolchain_run.py | (none) | via .claude/rediacc_hooks/guards/block_host_toolchain_run.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_host_toolchain_run.py | (none) | via .claude/rediacc_hooks/guards/block_gate_contract_edit.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_inline_python.py | (none) | via .claude/rediacc_hooks/guards/block_inline_python.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_inline_workflow_run.py | (none) | via .claude/rediacc_hooks/guards/block_inline_workflow_run.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_issue_create.py | (none) | via .claude/rediacc_hooks/guards/block_issue_create.py | py |
@@ -1568,7 +1568,7 @@ Scans: every tracked `.json`/`.jsonc` file in the four homes the driver contract
 | `.ci/policy/carry-exempt.json` | .ci/policy | code: `.claude/rediacc_hooks/guards/block_gate_contract_edit.py` | no -- hardcoded in `.claude/rediacc_hooks/guards/block_gate_contract_edit.py` |
 | `.ci/policy/deps-major-exceptions.json` | .ci/policy | code: `.ci/rediacc_ci/policy_paths.py` | no -- hardcoded in `.ci/rediacc_ci/policy_paths.py` |
 | `.ci/policy/fixed-widths.json` | .ci/policy | code: `.ci/rediacc_ci/policy_paths.py` | no -- hardcoded in `.ci/rediacc_ci/policy_paths.py` |
-| `.ci/policy/gate-contract-baseline.json` | .ci/policy | code: `.claude/hooks/stop/wl_gatecontract.py` | no -- hardcoded in `.claude/hooks/stop/wl_gatecontract.py` |
+| `.ci/policy/gate-contract-baseline.json` | .ci/policy | code: `.ci/rediacc_ci/policy_paths.py` | no -- hardcoded in `.ci/rediacc_ci/policy_paths.py` |
 | `.ci/policy/hook-exec-baseline.json` | .ci/policy | code: `.ci/rediacc_ci/quality/hook_exec_baseline.py` | no -- hardcoded in `.ci/rediacc_ci/quality/hook_exec_baseline.py` |
 | `.ci/policy/pytest-impact.json` | .ci/policy | code: `.ci/rediacc_ci/policy_paths.py` | no -- hardcoded in `.ci/rediacc_ci/policy_paths.py` |
 | `.ci/policy/pytest-slow-allow.json` | .ci/policy | code: `.ci/rediacc_ci/quality/pytest_slow_ratchet.py` | no -- hardcoded in `.ci/rediacc_ci/quality/pytest_slow_ratchet.py` |

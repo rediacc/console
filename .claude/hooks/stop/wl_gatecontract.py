@@ -16,7 +16,18 @@ import subprocess
 import wl_effort
 
 KEY = "gate-contract"
-BASELINE_REL = ".ci/policy/gate-contract-baseline.json"
+_BASELINE_REL: list[str] = []
+
+
+def baseline_rel():
+    """`.ci/policy/gate-contract-baseline.json` through rediacc_ci.policy_paths (check:ci-policy-inventory), resolved on first use and cached; lazy for the reason wl_reggate.legacy_rel gives."""
+    if not _BASELINE_REL:
+        from rediacc_ci.policy_paths import policy_rel
+
+        _BASELINE_REL.append(policy_rel("gate-contract-baseline.json"))
+    return _BASELINE_REL[0]
+
+
 BASE_REFS = ("origin/main", "main")
 SECTIONS = ("wholeTree", "overBudget")
 MAX_LISTED = 8
@@ -67,9 +78,9 @@ def grown(root, base=None):
     base = base or merge_base(root)
     if not base:
         return {}
-    then = _ids(_git(root, "show", "%s:%s" % (base, BASELINE_REL)))
+    then = _ids(_git(root, "show", "%s:%s" % (base, baseline_rel())))
     try:
-        now = _ids((root / BASELINE_REL).read_text(encoding="utf-8"))
+        now = _ids((root / baseline_rel()).read_text(encoding="utf-8"))
     except OSError:
         now = None
     if then is None or now is None:
@@ -94,7 +105,7 @@ def text(root, base=None):
             " (+%d more)" % (len(ids) - MAX_LISTED) if len(ids) > MAX_LISTED else ""
         )
         lines.append("  %s +%d: %s" % (s, len(ids), shown))
-    return V_GATE_CONTRACT % (BASELINE_REL, (base or "?")[:10], "\n".join(lines))
+    return V_GATE_CONTRACT % (baseline_rel(), (base or "?")[:10], "\n".join(lines))
 
 
 def verdict(root, level, table=None, base=None):
