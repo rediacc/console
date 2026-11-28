@@ -497,12 +497,12 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ci-trace-no-pr-branch.md` | compacted | 38 | 0 | 0 | 2480 |
 | `agent/plans/PLAN-ci-vm-image-followups.md` | approved | 27 | 2 | 0 | 3849 |
 | `agent/plans/PLAN-ciquick-cpu.md` | approved | 218 | 8 | 30 | 39906 |
-| `agent/plans/PLAN-ciquick-gate-contract.md` | approved | 77 | 7 | 11 | 21969 |
+| `agent/plans/PLAN-ciquick-gate-contract.md` | approved | 79 | 5 | 13 | 22298 |
 | `agent/plans/PLAN-ciquick-green-then-batch.md` | approved | 35 | 0 | 7 | 7950 |
 | `agent/plans/PLAN-ciquick-reds-1023-1.md` | executing | 50 | 0 | 12 | 11811 |
 | `agent/plans/PLAN-citation-fragility.md` | compacted | 49 | 0 | 6 | 5260 |
 | `agent/plans/PLAN-cli-em-dash-lint-gate.md` | compacted | 57 | 0 | 0 | 4340 |
-| `agent/plans/PLAN-cloud-inventory.md` | approved | 157 | 24 | 6 | 44925 |
+| `agent/plans/PLAN-cloud-inventory.md` | approved | 158 | 23 | 7 | 45152 |
 | `agent/plans/PLAN-cloudflare-proxy.md` | approved | 458 | 0 | 29 | 66476 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 61 | 6 | 1 | 14866 |
 | `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 73 | 15 | 1 | 20326 |
