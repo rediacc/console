@@ -723,19 +723,20 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 0,
+      "open": 6,
+      "done": 2,
       "open_sigs": [
-        "02ec9199",
         "2c527385",
         "5b9f392c",
         "68c3e4cb",
         "6f38eb52",
         "b7f42c74",
-        "e9be8b6d",
         "f118e1ab"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "02ec9199",
+        "e9be8b6d"
+      ]
     },
     "agent/plans/PLAN-chunk-store-browse-DECISION.md": {
       "status": "compacted",
