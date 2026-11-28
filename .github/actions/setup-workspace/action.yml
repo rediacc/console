@@ -90,13 +90,21 @@ runs:
     # step 'Baseline key semantics', the first run this lane ever had. The
     # workspace and each submodule path from .gitmodules are added to the
     # container's global safe.directory; the container is discarded with the job.
+    # git exits 1 for no submodule path (or no .gitmodules); any other failure
+    # (an unparsable file) fails the step. A PR can edit .gitmodules, so a path
+    # that is absolute or holds a `..` segment is refused, never trusted.
+    # Run under test by test_setup_workspace_safe_directory.py.
     - if: inputs.node-from-image == 'true'
+      id: safe-directory
       shell: bash
       run: |
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        subs=$(git config -f "$GITHUB_WORKSPACE/.gitmodules" --get-regexp '^submodule\..*\.path$') || [ $? -eq 1 ] || { echo "::error::.gitmodules cannot be read"; exit 1; }
         while read -r _ sub; do
+          [ -n "$sub" ] || continue
+          case "/$sub/" in //* | */../*) echo "::error::submodule path '$sub' leaves the workspace"; exit 1 ;; esac
           git config --global --add safe.directory "$GITHUB_WORKSPACE/$sub"
-        done < <(git config -f "$GITHUB_WORKSPACE/.gitmodules" --get-regexp '^submodule\..*\.path$' || true)
+        done <<<"$subs"
         git -C "$GITHUB_WORKSPACE" rev-parse --is-inside-work-tree >/dev/null
 
     # Node plus the pinned npm 11. Node alone would install with its bundled npm.
