@@ -804,11 +804,11 @@
         },
         {
           "id": "check:ci-paths-origin",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         },
         {
           "id": "check:ci-runner-selftest",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         }
       ]
     },
@@ -1068,11 +1068,11 @@
         },
         {
           "id": "check:ci-paths-origin",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         },
         {
           "id": "check:ci-runner-selftest",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         }
       ]
     },
@@ -1581,11 +1581,11 @@
         },
         {
           "id": "check:ci-paths-origin",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         },
         {
           "id": "check:ci-runner-selftest",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         }
       ]
     },
@@ -1813,11 +1813,11 @@
         },
         {
           "id": "check:ci-paths-origin",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         },
         {
           "id": "check:ci-runner-selftest",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         }
       ]
     },
@@ -2243,11 +2243,11 @@
         },
         {
           "id": "check:ci-paths-origin",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         },
         {
           "id": "check:ci-runner-selftest",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         }
       ]
     },
@@ -2458,11 +2458,11 @@
         },
         {
           "id": "check:ci-paths-origin",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         },
         {
           "id": "check:ci-runner-selftest",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         }
       ]
     },
@@ -2673,11 +2673,11 @@
         },
         {
           "id": "check:ci-paths-origin",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         },
         {
           "id": "check:ci-runner-selftest",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         }
       ]
     },
@@ -2924,11 +2924,11 @@
         },
         {
           "id": "check:ci-paths-origin",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         },
         {
           "id": "check:ci-runner-selftest",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         }
       ]
     },
@@ -3175,11 +3175,11 @@
         },
         {
           "id": "check:ci-paths-origin",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         },
         {
           "id": "check:ci-runner-selftest",
-          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data loaded by run.ts --selftest, scripts/ci-runner/run.ts:6347) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+          "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
         }
       ]
     },
