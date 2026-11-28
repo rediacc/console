@@ -15,10 +15,12 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 import subprocess
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.infra import obs_ceph_autobump as ab
 
 OLD = "19.2.3-lp160.2.1"
@@ -129,6 +131,31 @@ def test_parse_bump_reads_the_three_verdicts() -> None:
         ab.parse_bump(1, "os:opensuse-16.0-ceph: %s -> %s\ngates: rc=1\n" % (OLD, NEW))
     with pytest.raises(ab.AutobumpError):
         ab.parse_bump(0, "os:opensuse-16.0-ceph: %s -> 20.1.0;rm\n" % OLD)
+
+
+PINS_TS = "scripts/pins/pins.ts"
+# The `current` branch of the pins writer's refusal, and the line shape every refusal is printed in, read from the writer's own source.
+CURRENT_WHY_RE = re.compile(r"v\.state === 'current'\)\s*why = `([^`]*)`;")
+REFUSAL_LINE = "w.err.push(`REFUSED ${r.id}: ${r.why}`);"
+
+
+def _writer_current_refusal(evr: str) -> str:
+    source = paths.from_root(PINS_TS).read_text(encoding="utf-8")
+    assert REFUSAL_LINE in source, (
+        "%s no longer prints a refusal as `REFUSED <id>: <why>`" % PINS_TS
+    )
+    m = CURRENT_WHY_RE.search(source)
+    assert m, "%s no longer words the already-current refusal where this test reads it" % PINS_TS
+    why = re.sub(r"\$\{[^}]*\}", evr, m.group(1))
+    return "REFUSED %s: %s\n" % (ab.ENTRY_ID, why)
+
+
+def test_parse_bump_reads_the_pins_writers_own_already_current_wording() -> None:
+    """Review fb371fc9.1: the already-current refusal is rendered from scripts/pins/pins.ts itself, so a rewording there (as 791745ccfb did) fails here instead of turning a quiet day into an autobump failure. Control: the same line with other words is a refusal, not `none`."""
+    line = _writer_current_refusal("20.1.0")
+    assert ab.parse_bump(1, "nothing written.\n" + line) == ab.Plan("none")
+    with pytest.raises(ab.AutobumpError):
+        ab.parse_bump(1, line.replace("already current", "up to date"))
 
 
 def _plan_tree(tmp_path: pathlib.Path, evr: str) -> pathlib.Path:
