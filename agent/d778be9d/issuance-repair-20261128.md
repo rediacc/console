@@ -1,6 +1,6 @@
 # Issuance override repair, 2026-11-28
 
-Operator ruling ASKED:2026-11-28T18:14Z ("Fix now. You can directly edit d1 records"). Script private/account/scripts/repair-issuance-overrides.ts (account 509886f3). Bench applied first (bench-eu 38, bench-us 13, bench-asia 6 cleared; a rerun clears 0).
+Operator ruling ASKED:2026-11-28T18:14Z: fix now, with direct D1 record edits allowed. Script private/account/scripts/repair-issuance-overrides.ts (account 509886f3). Bench applied first (bench-eu 38, bench-us 13, bench-asia 6 cleared; a rerun clears 0).
 
 | Region | D1 | Bookmark before the write (restore target) | Cleared | Kept overrides |
 |---|---|---|---|---|
