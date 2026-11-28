@@ -968,6 +968,8 @@ class Resolved:
     patterns: set[tuple[str, str]] = dataclasses.field(default_factory=set)
     crons: list[str] = dataclasses.field(default_factory=list)
     company: bool = False
+    # A company target's printable name of each object: the company label replaced by `<company:<key>>`, so a report or a baseline id never carries the label.
+    aliases: dict[tuple[str, str], str] = dataclasses.field(default_factory=dict)
 
 
 def _region_objects(entry: dict[str, Any], bench: bool) -> set[tuple[str, str]]:
@@ -1049,6 +1051,8 @@ def targets(
                     company=True,
                 )
                 one.resources = {(k, fmt % name) for k, fmt in COMPANY_RESOURCES}
+                alias = "<company:%s>" % company_id_key(cid)
+                one.aliases = {(k, fmt % name): fmt % alias for k, fmt in COMPANY_RESOURCES}
                 out.append(one)
             continue
         out.append(res)

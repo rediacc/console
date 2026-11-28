@@ -1,6 +1,6 @@
 """check:ci-cf-inventory: `rediacc_ci.housekeeping.cf_leftovers --check` against fixture listings (agent/plans/PLAN-cloud-inventory.md, INV2).
 
-A scratch tree holds one wrangler config, a registry and (when a test wants one) a baseline; the Cloudflare listings are a fake `get`, so nothing reaches the network.
+A scratch tree holds one wrangler config owned by one shared-region row, a registry and (when a test wants one) a baseline; the Cloudflare listings are a fake `get`, so nothing reaches the network. The default listing deploys everything the row declares, so only the planted object is a finding.
 """
 
 from __future__ import annotations
@@ -19,10 +19,13 @@ if TYPE_CHECKING:
 
 T0 = datetime.datetime(2026, 11, 28, 12, 0, tzinfo=datetime.UTC)
 TOKEN = "tok-SECRET-42"
+DEPLOYED_SCRIPTS = ("account-test",)
+DEPLOYED_BUCKETS = ("configs-test",)
 
 
-def listing(scripts=("account-test",), buckets=(), queues=(), d1=()):
-    """A read-only fake of every listing `read_inventory` makes."""
+def listing(scripts=DEPLOYED_SCRIPTS, buckets=(), queues=(), d1=(), deployed=DEPLOYED_BUCKETS):
+    """A read-only fake of every listing `read_inventory` makes; BUCKETS are listed beside DEPLOYED."""
+    every_bucket = (*deployed, *buckets)
 
     def get(path, token, jurisdiction=None):
         assert token == TOKEN
@@ -30,7 +33,7 @@ def listing(scripts=("account-test",), buckets=(), queues=(), d1=()):
         if base.endswith("/settings"):
             return {"success": True, "result": {"bindings": []}}
         if base.endswith("/r2/buckets"):
-            names = [{"name": b} for b in buckets] if jurisdiction is None else []
+            names = [{"name": b} for b in every_bucket] if jurisdiction is None else []
             return {"success": True, "result": {"buckets": names}, "result_info": {}}
         if base.endswith("/containers/applications"):
             return {"success": True, "result": [], "result_info": {"total_pages": 1}}
@@ -54,9 +57,20 @@ def tree(tmp_path, monkeypatch) -> pathlib.Path:
         encoding="utf-8",
     )
     (tmp_path / "regions.json").write_text(json.dumps({"regions": [{"id": "eu"}]}), "utf-8")
+    doc = inv.empty_doc()
+    doc["targets"] = [
+        {
+            "id": "shared-region:eu",
+            "kind": "shared-region",
+            "ref": {"region": "eu"},
+            "configs": ["workers/account/wrangler.test.toml"],
+            "owner": "regions.json",
+            "purpose": "the scratch region",
+        }
+    ]
     reg = inv.inventory_path(tmp_path)
     reg.parent.mkdir(parents=True)
-    reg.write_text(inv.dump(inv.empty_doc()), encoding="utf-8")
+    reg.write_text(inv.dump(doc), encoding="utf-8")
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", TOKEN)
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct")
     monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
@@ -65,16 +79,20 @@ def tree(tmp_path, monkeypatch) -> pathlib.Path:
 
 
 def gate(tree, get, *extra):
-    return cfl.main(["--check", *extra], get=get, root=tree, now=T0)
+    return cfl.main(["--check", *extra], get=get, root=tree, now=T0, companies=list)
 
 
 def seed(tree, *ids_kinds):
-    cfl.write_baseline(tree / cfl.BASELINE_REL, dict(ids_kinds))
+    cfl.write_baseline(tree / cfl.BASELINE_REL, cfl.Baseline(dict(ids_kinds), list(cfl.DIRECTIONS)))
+
+
+def held(tree) -> dict[str, str]:
+    return cfl.read_baseline(tree / cfl.BASELINE_REL).ids
 
 
 def test_an_unregistered_bucket_is_red(tree, capsys):
     seed(tree)
-    assert gate(tree, listing(buckets=["configs-test", "stray-bucket"])) == 1
+    assert gate(tree, listing(buckets=["stray-bucket"])) == 1
     out = capsys.readouterr().out
     assert "RED leftover bucket    stray-bucket" in out
     assert "configs-test" not in out.split("RED", 1)[1]
@@ -86,7 +104,7 @@ def test_the_same_bucket_registered_is_green(tree, capsys):
     inv.register(
         "bucket", "stray-bucket", owner="x.py", purpose="p", ttl_hours=48, cls="test", now=T0
     )
-    assert gate(tree, listing(buckets=["configs-test", "stray-bucket"])) == 0
+    assert gate(tree, listing(buckets=["stray-bucket"])) == 0
     assert "check:ci-cf-inventory: GREEN" in capsys.readouterr().out
 
 
@@ -125,28 +143,41 @@ def test_a_baselined_id_is_green_and_a_new_id_beside_it_is_red(tree, capsys):
 def test_a_held_id_that_is_gone_is_red_until_drained(tree, capsys):
     seed(tree, (cfl.leftover_id("bucket", "old-bucket"), "bucket"))
     assert gate(tree, listing()) == 1
-    assert "is gone from the account" in capsys.readouterr().out
+    assert "is gone" in capsys.readouterr().out
     assert gate(tree, listing(), "--write-baseline") == 0
-    assert cfl.read_baseline(tree / cfl.BASELINE_REL) == {}
+    assert held(tree) == {}
     assert gate(tree, listing()) == 0
 
 
-def test_a_baseline_write_never_adds_an_id(tree, capsys):
+def test_a_baseline_write_never_adds_an_id_to_a_held_direction(tree, capsys):
     seed(tree, (cfl.leftover_id("bucket", "old-bucket"), "bucket"))
     assert gate(tree, listing(buckets=["old-bucket", "new-bucket"]), "--write-baseline") == 1
-    assert "a baseline only shrinks" in capsys.readouterr().out
-    assert set(cfl.read_baseline(tree / cfl.BASELINE_REL)) == {
-        cfl.leftover_id("bucket", "old-bucket")
-    }
+    assert "a held direction only shrinks" in capsys.readouterr().out
+    assert set(held(tree)) == {cfl.leftover_id("bucket", "old-bucket")}
 
 
 def test_a_missing_baseline_is_red_and_seeding_writes_every_current_id(tree, capsys):
     assert gate(tree, listing(buckets=["a-bucket"])) == 1
-    assert "no baseline" in capsys.readouterr().err
+    assert "no baseline holds the leftover direction" in capsys.readouterr().err
     assert gate(tree, listing(buckets=["a-bucket"]), "--write-baseline") == 0
-    held = cfl.read_baseline(tree / cfl.BASELINE_REL)
-    assert held == {cfl.leftover_id("bucket", "a-bucket"): "bucket"}
+    assert held(tree) == {cfl.leftover_id("bucket", "a-bucket"): "bucket"}
     assert "a-bucket" not in (tree / cfl.BASELINE_REL).read_text(encoding="utf-8")
+
+
+def test_a_baseline_without_directions_seeds_the_declared_direction_once(tree, capsys):
+    """INV2's seed carried no `directions`: it holds leftovers only. The first write seeds the declared direction (DI4), and after that the direction only shrinks."""
+    path = tree / cfl.BASELINE_REL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"ids": []}), encoding="utf-8")
+    assert gate(tree, listing()) == 0
+    undeployed = listing(deployed=())
+    capsys.readouterr()
+    assert gate(tree, undeployed) == 1
+    assert "no baseline holds the declared direction" in capsys.readouterr().err
+    assert gate(tree, undeployed, "--write-baseline") == 0
+    assert cfl.read_baseline(path).directions == ["leftover", "declared"]
+    assert set(held(tree).values()) == {"declared:bucket"}
+    assert gate(tree, undeployed) == 0
 
 
 def test_a_missing_token_is_unchecked_never_green(tree, monkeypatch, capsys):
@@ -159,16 +190,16 @@ def test_a_missing_token_is_unchecked_never_green(tree, monkeypatch, capsys):
 def test_an_unreadable_listing_is_unchecked(tree, capsys):
     seed(tree)
 
-    def broken(path, _token, _jurisdiction=None):
+    def broken(path, *_args, **_kwargs):
         raise cfl.CfError("GET %s: HTTP 500" % path, 500)
 
     assert gate(tree, broken) == 2
     assert "UNCHECKED" in capsys.readouterr().err
 
 
-def test_a_listing_with_no_worker_cannot_run(tree, capsys):
+def test_an_empty_listing_cannot_run_and_is_never_green(tree, capsys):
     seed(tree)
-    assert gate(tree, listing(scripts=())) == 2
+    assert gate(tree, listing(scripts=(), deployed=())) == 1
     assert "CANNOT RUN" in capsys.readouterr().err
 
 
@@ -187,10 +218,10 @@ def test_a_company_shaped_leftover_is_printed_masked(tree, capsys):
     assert "configs-<company-1>" in out
 
 
-def test_the_report_mode_is_unchanged_and_exits_zero_with_findings(tree, capsys):
-    assert cfl.main([], get=listing(buckets=["stray-bucket"]), root=tree) == 0
+def test_the_report_mode_exits_zero_with_findings(tree, capsys):
+    assert cfl.main([], get=listing(buckets=["stray-bucket"]), root=tree, companies=list) == 0
     assert "LEFTOVER bucket stray-bucket" in capsys.readouterr().out
 
 
 def test_write_baseline_outside_check_is_usage(tree):
-    assert cfl.main(["--write-baseline"], get=listing(), root=tree) == 2
+    assert cfl.main(["--write-baseline"], get=listing(), root=tree, companies=list) == 2

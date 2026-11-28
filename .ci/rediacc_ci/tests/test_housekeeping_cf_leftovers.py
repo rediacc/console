@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import email.message
 import io
+import json
 import urllib.error
 from urllib.parse import urlsplit
 
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.housekeeping import cf_leftovers as cfl
 from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN, APEX_DOMAIN, PUBLIC_DATA_BUCKET
 
@@ -64,6 +66,32 @@ def fake_api(scripts, d1, routes, domains=(), calls=None, extra=None):
 
 
 CONFIGURED = "account-eu"  # workers/account/wrangler.eu.toml
+
+
+def no_companies() -> list[dict]:
+    """The company listing of a run that reads no control database."""
+    return []
+
+
+def scratch_inventory(root, config_rel: str) -> None:
+    """A scratch tree's minimal deploy inventory (PLAN-cloud-inventory DI4): one region, one shared-region row owning CONFIG_REL. The carrying set is the inventory's targets, so a scratch config carries nothing without its row."""
+    (root / "regions.json").write_text(json.dumps({"regions": [{"id": "t"}]}), encoding="utf-8")
+    doc = cf_inventory.empty_doc()
+    doc["targets"] = [
+        {
+            "id": "shared-region:t",
+            "kind": "shared-region",
+            "ref": {"region": "t"},
+            "configs": [config_rel],
+            "owner": "regions.json",
+            "purpose": "a scratch region",
+        }
+    ]
+    path = cf_inventory.inventory_path(root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(cf_inventory.dump(doc), encoding="utf-8")
+
+
 BOUND_DB = "account-bench"  # workers/account/wrangler.bench-eu.toml
 
 
@@ -121,6 +149,7 @@ def test_the_bound_jurisdictional_bench_database_is_not_a_leftover(tmp_path):
         'name = "account-test"\n[[d1_databases]]\nbinding = "DB"\n'
         'database_name = "account-bench-j"\n'
     )
+    scratch_inventory(tmp_path, "workers/account/wrangler.test.toml")
     found = cfl.find_leftovers(
         tmp_path,
         "acct",
@@ -136,6 +165,7 @@ def test_a_bound_edge_database_is_not_a_leftover(tmp_path):
     (tmp_path / "workers" / "account" / "wrangler.test.toml").write_text(
         'name = "account-test"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "edge-bound"\n'
     )
+    scratch_inventory(tmp_path, "workers/account/wrangler.test.toml")
     found = cfl.find_leftovers(
         tmp_path, "acct", TOKEN, fake_api(["account-test"], ["edge-bound", "edge-stray"], [])
     )
@@ -168,7 +198,7 @@ def test_dangling_custom_domain_listed():
 def test_main_exits_zero_with_findings_prints_them_and_never_the_token(monkeypatch, capsys):
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", TOKEN)
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct")
-    rc = cfl.main([], get=fake_api(["stray-worker"], ["x-bench"], []))
+    rc = cfl.main([], get=fake_api(["stray-worker"], ["x-bench"], []), companies=no_companies)
     out = capsys.readouterr()
     assert rc == 0
     assert "LEFTOVER script" in out.out
@@ -184,13 +214,13 @@ def test_unreadable_listing_is_an_error_not_an_empty_report(monkeypatch, capsys)
     def get(path, _token, **_kw):
         raise cfl.CfError("GET %s: denied" % path)
 
-    assert cfl.main([], get=get) == 1
+    assert cfl.main([], get=get, companies=no_companies) == 1
     assert TOKEN not in capsys.readouterr().err
 
 
 def test_missing_env_is_an_error(monkeypatch):
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
-    assert cfl.main([], get=fake_api([], [], [])) == 1
+    assert cfl.main([], get=fake_api([], [], []), companies=no_companies) == 1
 
 
 def test_only_get_listings_are_requested():
@@ -286,7 +316,9 @@ def test_report_states_how_many_items_were_scanned(monkeypatch, capsys):
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", TOKEN)
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct")
     cfl.main(
-        [], get=fake_api([CONFIGURED, "pr-1"], [BOUND_DB], [{"pattern": "p", "script": CONFIGURED}])
+        [],
+        get=fake_api([CONFIGURED, "pr-1"], [BOUND_DB], [{"pattern": "p", "script": CONFIGURED}]),
+        companies=no_companies,
     )
     assert (
         "scanned 2 scripts, 1 d1, 1 routes, 0 domains, 0 buckets, 0 queues, 0 containers, 0 do, 0 pages"

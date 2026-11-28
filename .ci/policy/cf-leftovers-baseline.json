@@ -2,26 +2,20 @@
   "reason": "BLOCKER: the Cloudflare leftovers that existed when check:ci-cf-inventory landed (agent/plans/PLAN-cloud-inventory.md INV2); INV4 triages each one, deletes the test ones through the reaper and registers the real ones, which drains this file to empty.",
   "_comment": [
     "Shrink-only baseline of check:ci-cf-inventory (rediacc_ci.housekeeping.cf_leftovers --check;",
-    "agent/plans/PLAN-cloud-inventory.md INV2). Each id is the first 16 hex digits of",
-    "sha256(kind NUL name) of a leftover the gate held on the day it was seeded, so no name is",
-    "written here. A new leftover beside these is red; a held one that is gone is red until",
-    "`--check --write-baseline` drains it, and that write refuses to add an id. INV4 drains it to empty."
+    "agent/plans/PLAN-cloud-inventory.md INV2 and DI4). Each id is the first 16 hex digits of",
+    "sha256(kind NUL name): a leftover's kind, or `declared:<kind>` for an object a deploy target owns",
+    "that the account lacks (a company object hashed by its alias, never its name), so no name is",
+    "written here. `directions` lists the rule directions this file holds. A new id of a held direction",
+    "is red; a held id that is gone is red until `--check --write-baseline` drains it, and that write",
+    "adds ids only for a direction the file does not hold yet (its first run seeds it). INV4 drains it."
+  ],
+  "directions": [
+    "leftover",
+    "declared"
   ],
   "ids": [
     {
       "id": "08cc58f85476d26e",
-      "kind": "bucket"
-    },
-    {
-      "id": "209edaa63cb14adf",
-      "kind": "bucket"
-    },
-    {
-      "id": "37d55315fee524c0",
-      "kind": "bucket"
-    },
-    {
-      "id": "3ea04252b23cf185",
       "kind": "bucket"
     },
     {
@@ -41,10 +35,6 @@
       "kind": "bucket"
     },
     {
-      "id": "a838ecb2abdd2fd1",
-      "kind": "bucket"
-    },
-    {
       "id": "ac243e13759b3baa",
       "kind": "bucket"
     },
@@ -53,16 +43,8 @@
       "kind": "bucket"
     },
     {
-      "id": "d635d188eb8f2c0c",
-      "kind": "bucket"
-    },
-    {
       "id": "e46f21278486f083",
       "kind": "bucket"
-    },
-    {
-      "id": "eb72c9b4d7cab1a0",
-      "kind": "container"
     },
     {
       "id": "08d0dff8c26905ee",
@@ -89,68 +71,84 @@
       "kind": "d1"
     },
     {
-      "id": "0d18293829356d5b",
-      "kind": "do"
+      "id": "134b98869d8df232",
+      "kind": "declared:bucket"
     },
     {
-      "id": "44762241ee9871c9",
-      "kind": "do"
+      "id": "555daea2640007f7",
+      "kind": "declared:bucket"
     },
     {
-      "id": "bf0fcc55f3a340d9",
-      "kind": "do"
+      "id": "7e49e5687f562f15",
+      "kind": "declared:bucket"
     },
     {
-      "id": "13005b75ba692699",
-      "kind": "queue"
+      "id": "7e90fe3018fdf750",
+      "kind": "declared:bucket"
     },
     {
-      "id": "84334b72095b6294",
-      "kind": "queue"
+      "id": "c1956b514dbe8e77",
+      "kind": "declared:bucket"
     },
     {
-      "id": "94d3840e3d018b8f",
-      "kind": "queue"
+      "id": "dd7a095019d28470",
+      "kind": "declared:bucket"
     },
     {
-      "id": "cd376c6f9f797cd6",
-      "kind": "queue"
+      "id": "f6d2403c93ecbdd5",
+      "kind": "declared:bucket"
     },
     {
-      "id": "e52255f57651c260",
-      "kind": "queue"
+      "id": "066c628ed96f7cee",
+      "kind": "declared:do"
     },
     {
-      "id": "177312b0bc4fe871",
-      "kind": "script"
+      "id": "1074de91c98a7c18",
+      "kind": "declared:do"
     },
     {
-      "id": "61b4f1b783286fb1",
-      "kind": "script"
+      "id": "6bd903c3fa7dd8dc",
+      "kind": "declared:do"
     },
     {
-      "id": "7637159ac5ac7e24",
-      "kind": "script"
+      "id": "76e5cdfaef2c4ed7",
+      "kind": "declared:do"
     },
     {
-      "id": "8edd14f5ec472acc",
-      "kind": "script"
+      "id": "f613641a750bc23a",
+      "kind": "declared:do"
     },
     {
-      "id": "c1a402deae8b0bea",
-      "kind": "script"
+      "id": "371b7faa4063dd89",
+      "kind": "declared:queue"
     },
     {
-      "id": "c8465b56bbbb3ae6",
-      "kind": "script"
+      "id": "1e3263ab16bd9996",
+      "kind": "declared:script"
     },
     {
-      "id": "d2506fe2229cae80",
-      "kind": "script"
+      "id": "33db0fd61ce88664",
+      "kind": "declared:script"
     },
     {
-      "id": "ef92ee1f9e9c7700",
-      "kind": "script"
+      "id": "3dab4eb76823f4a3",
+      "kind": "declared:script"
+    },
+    {
+      "id": "76d4aa13052fe56a",
+      "kind": "declared:script"
+    },
+    {
+      "id": "d3b437dbacf09658",
+      "kind": "declared:script"
+    },
+    {
+      "id": "e6ee96b12c7570e6",
+      "kind": "declared:script"
+    },
+    {
+      "id": "f78c98cbc3c4cc57",
+      "kind": "declared:script"
     }
   ]
 }

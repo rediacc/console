@@ -2,23 +2,25 @@
 
 PLAN-cloudflare-spend-guard T7, widened for PLAN-product-domain-rename L11. Every listing is a GET, nothing is deleted or changed:
 
-  script     a Workers script named by no `workers/*/wrangler*.toml` (nor `private/account/wrangler.toml`) and not a PR preview (`pr-<n>`, or the word-named `pv-<w>-<w>-<w>` and its `-signer`, which the PR-close cleanup and `cleanup_versions` Phase 5b own)
-  d1         a D1 database matching `edge-*`, `*-bench` or the jurisdictional `*-bench-j` that no config binds as `database_name`
+  script     a Workers script no deploy target owns and not a PR preview (`pr-<n>`, or the word-named `pv-<w>-<w>-<w>` and its `-signer`, which the PR-close cleanup and `cleanup_versions` Phase 5b own)
+  d1         a D1 database matching `edge-*`, `*-bench` or the jurisdictional `*-bench-j` that no deploy target owns
   route      a Workers route in any zone whose script is absent from the account, or that names no script
   domain     a Workers custom domain whose service is absent from the account
-  bucket     an R2 bucket, in the default jurisdiction or in `eu`, whose name no wrangler config or regions.json carries
-  queue      a Queue whose name no wrangler config carries
-  container  a container application whose Durable Object namespace belongs to no configured Worker, or to no Worker at all
-  do         a Durable Object namespace whose Worker no wrangler config names
-  pages      a Pages project whose name no wrangler config or regions.json carries
+  bucket     an R2 bucket, in the default jurisdiction or in `eu`, that no deploy target owns
+  queue      a Queue no deploy target owns
+  container  a container application whose Durable Object namespace belongs to no owned Worker, or to no Worker at all
+  do         a Durable Object namespace whose Worker no deploy target owns
+  pages      a Pages project no deploy target owns
 
 Each row carries the object's id, `referenced:` (the tracked config files that still name it: `workers/*/wrangler*.toml`, `private/account/wrangler*.toml`, regions.json and `.ci/config/**`, the retired-terms record excepted, since naming a retired name is its job) and `bound:` (the custom domains, routes, service, D1, R2 and queue bindings of other Workers, and the queue producers and consumers that still point at it). A referenced or bound leftover is not safe to delete as it stands; `rediacc_ci.housekeeping.cf_retire` is the path that deletes, and it refuses both.
 
 Masking (agent/plans/PLAN-enterprise-isolation.md, N2): the housekeeping log is public, and an Enterprise company's Workers, routes and hosts carry its name and are named by no tracked config, so every one of them would print here as a leftover. Each printed line goes through `rediacc_ci.quality.enterprise_leak.Masker`, which turns a company label into `<company-N>` and leaves every public name as it is; a company-shaped leftover says so in its line, since the control database, not a wrangler config, accounts for it. `--unmasked` prints real names for a local run and is refused under `GITHUB_ACTIONS`; a masker that cannot be built is exit 1, the same as an unreadable listing.
 
+THE CARRYING SET IS THE DEPLOY INVENTORY (agent/plans/PLAN-cloud-inventory.md, DI4). An object is carried when a target of `.ci/config/cloud-inventory.json` owns it, as `cf_inventory.targets()` resolves it: the regions.json fields of each shared region and bench, the Workers, D1, buckets, queues, Durable Object namespaces and containers of the wrangler configs each row names, and, for the gate and the report, every company of the production and bench control databases (`live_companies`, read through enterprise.registry; removed companies excluded). A config no row names carries nothing. The reverse direction is judged too: an object a target owns that the account lacks is `declared, not deployed` (a `dev` target excepted, since it never deploys there), printed and hashed by its alias for a company object, so no company label is printed or hashed.
+
 THE OWNER REGISTRY (agent/plans/PLAN-cloud-inventory.md, INV2). An object a row of `.ci/config/cloud-inventory.json` carries (an exact name, or a name family such as `pr-<n>`) is owned and no leftover; a Worker the registry carries owns its container applications and Durable Object namespaces, as a configured one does.
 
-THE GATE, `--check` (check:ci-cf-inventory). The same read, judged against the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` (ids hash kind and name, so the file names nothing): red on a leftover the baseline does not hold, on a held id that is gone (drain it with `--check --write-baseline`, which refuses to add an id and seeds only a missing baseline), and on an exact registry row of a reapable class past its TTL (reap it, or `cf_inventory forget` it when the object is gone). An unreadable listing, registry or baseline, missing credentials, or a scan that saw no Worker is UNCHECKED, exit 2, never green.
+THE GATE, `--check` (check:ci-cf-inventory). Both directions, judged against the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` (ids hash kind and name, so the file names nothing; `directions` lists the rule directions it holds): red on a finding of a held direction the baseline does not hold, on a held id that is gone (drain it with `--check --write-baseline`, which never adds an id to a held direction and seeds a direction only on its first write), on a direction no baseline holds yet, and on an exact registry row of a reapable class past its TTL (reap it, or `cf_inventory forget` it when the object is gone). An unreadable listing, inventory, company listing or baseline, or missing credentials, is UNCHECKED, exit 2; a listing with no Worker is CANNOT RUN, exit 1; neither is ever green.
 
 Exit status of the report: 0 whatever was found (a finding is a report line, never a failure). 1 when a listing could not be read or the environment is incomplete: an unreadable listing printed as "nothing found" is the vacuity this report must not have. The gate: 0 green, 1 red, 2 unchecked.
 
@@ -32,6 +34,7 @@ from __future__ import annotations
 import dataclasses
 import fnmatch
 import hashlib
+import importlib
 import json
 import math
 import os
@@ -561,6 +564,18 @@ def _registered(rows: list[cf_inventory.Row], kind: str, name: str) -> bool:
     return any(row.matches(kind, name) for row in rows)
 
 
+def resolved_targets(root, companies=None) -> list[cf_inventory.Resolved]:
+    """The deploy inventory's targets with their owned objects (`cf_inventory.targets`), the carrying set of both directions; an inventory that cannot be read or resolved raises CfError."""
+    try:
+        return cf_inventory.targets(root, companies=companies)
+    except cf_inventory.InventoryError as exc:
+        raise CfError("the deploy inventory cannot be resolved: %s" % exc) from None
+
+
+def carried_objects(resolved: list[cf_inventory.Resolved]) -> set[tuple[str, str]]:
+    return {obj for t in resolved for obj in t.resources}
+
+
 def find_leftovers(
     root,
     account: str,
@@ -569,10 +584,13 @@ def find_leftovers(
     scanned: dict | None = None,
     registry: list[cf_inventory.Row] | None = None,
     inventory: Inventory | None = None,
+    targets: list[cf_inventory.Resolved] | None = None,
 ) -> list[tuple[str, str, str]]:
-    """Every (kind, name, detail) leftover: an object neither a deploy config nor a row of the owner registry carries (agent/plans/PLAN-cloud-inventory.md, INV2). Raises CfError when any listing cannot be read."""
-    known_scripts, known_dbs = configured(root)
-    names = declared(root)
+    """Every (kind, name, detail) leftover: an object neither a resolved deploy target (`cf_inventory.targets()`, which reads regions.json, the wrangler configs each row names and, when the caller expanded it, the company family) nor a row of the owner registry carries (agent/plans/PLAN-cloud-inventory.md, INV2 and DI4). Raises CfError when any listing cannot be read."""
+    carried = carried_objects(resolved_targets(root) if targets is None else targets)
+    known_scripts = {n for k, n in carried if k == "script"}
+    known_dbs = {n for k, n in carried if k == "d1"}
+    names = {n for k, n in carried if k in ("bucket", "queue", "pages")}
     texts = reference_texts(root)
     rows = registry_rows(root) if registry is None else registry
     inv = inventory if inventory is not None else read_inventory(account, token, get)
@@ -697,7 +715,27 @@ def find_leftovers(
     return out
 
 
+# A `dev` target's config never reaches the production account (workers/proxy/wrangler.dev.toml, private/account/wrangler.toml), so its objects being absent there is no finding; a dev object that IS live is still carried.
+NEVER_DEPLOYED = frozenset({"dev"})
+
+
+def declared_not_deployed(
+    resolved: list[cf_inventory.Resolved], inv: Inventory
+) -> list[tuple[str, str, str, str]]:
+    """Every (target id, kind, shown name) a resolved target owns that the account does not hold: the inventory-to-live direction (DI4). A company object is shown, and hashed into a baseline id, by its alias (`<company:<key>>` in place of the label), never by its name."""
+    from_live = live_objects(inv)
+    out: list[tuple[str, str, str]] = []
+    for target in resolved:
+        if target.kind in NEVER_DEPLOYED:
+            continue
+        for kind, name in sorted(target.resources):
+            if (kind, name) not in from_live:
+                out.append((target.id, kind, target.aliases.get((kind, name), name)))
+    return out
+
+
 BASELINE_REL = ".ci/policy/cf-leftovers-baseline.json"
+DIRECTIONS = ("leftover", "declared")
 GATE = "check:ci-cf-inventory"
 BASELINE_REASON = (
     "BLOCKER: the Cloudflare leftovers that existed when check:ci-cf-inventory landed "
@@ -706,15 +744,17 @@ BASELINE_REASON = (
 )
 BASELINE_COMMENT = [
     "Shrink-only baseline of check:ci-cf-inventory (rediacc_ci.housekeeping.cf_leftovers --check;",
-    "agent/plans/PLAN-cloud-inventory.md INV2). Each id is the first 16 hex digits of",
-    "sha256(kind NUL name) of a leftover the gate held on the day it was seeded, so no name is",
-    "written here. A new leftover beside these is red; a held one that is gone is red until",
-    "`--check --write-baseline` drains it, and that write refuses to add an id. INV4 drains it to empty.",
+    "agent/plans/PLAN-cloud-inventory.md INV2 and DI4). Each id is the first 16 hex digits of",
+    "sha256(kind NUL name): a leftover's kind, or `declared:<kind>` for an object a deploy target owns",
+    "that the account lacks (a company object hashed by its alias, never its name), so no name is",
+    "written here. `directions` lists the rule directions this file holds. A new id of a held direction",
+    "is red; a held id that is gone is red until `--check --write-baseline` drains it, and that write",
+    "adds ids only for a direction the file does not hold yet (its first run seeds it). INV4 drains it.",
 ]
 
 
 def leftover_id(kind: str, name: str) -> str:
-    """The baseline id of a leftover: a hash of its kind and name, so the tracked baseline names nothing."""
+    """The baseline id of a finding: a hash of its kind and name, so the tracked baseline names nothing."""
     return hashlib.sha256(("%s\0%s" % (kind, name)).encode("utf-8")).hexdigest()[:16]
 
 
@@ -730,24 +770,39 @@ def live_objects(inv: Inventory) -> set[tuple[str, str]]:
     return out
 
 
-def read_baseline(path) -> dict[str, str] | None:
-    """{id: kind} of the baseline at PATH, or None when there is none yet."""
+@dataclasses.dataclass
+class Baseline:
+    """{id: kind} of the held findings, and the rule directions the file holds."""
+
+    ids: dict[str, str]
+    directions: list[str]
+
+
+def direction_of(kind: str) -> str:
+    return "declared" if kind.startswith("declared:") else "leftover"
+
+
+def read_baseline(path) -> Baseline | None:
+    """The baseline at PATH, or None when there is none yet. A file without `directions` holds the leftover direction (INV2's seed)."""
     if not path.exists():
         return None
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
-        entries = doc["ids"]
-        return {str(e["id"]): str(e["kind"]) for e in entries}
+        ids = {str(e["id"]): str(e["kind"]) for e in doc["ids"]}
+        directions = [str(d) for d in doc.get("directions", ["leftover"])]
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise CfError("%s cannot be read: %s" % (path, exc)) from None
+    return Baseline(ids, directions)
 
 
-def write_baseline(path, entries: dict[str, str]) -> None:
+def write_baseline(path, baseline: Baseline) -> None:
     doc = {
         "reason": BASELINE_REASON,
         "_comment": BASELINE_COMMENT,
+        "directions": sorted(baseline.directions, key=DIRECTIONS.index),
         "ids": [
-            {"id": i, "kind": k} for i, k in sorted(entries.items(), key=lambda e: (e[1], e[0]))
+            {"id": i, "kind": k}
+            for i, k in sorted(baseline.ids.items(), key=lambda e: (e[1], e[0]))
         ],
     }
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -757,6 +812,20 @@ def write_baseline(path, entries: dict[str, str]) -> None:
 def expired_rows(rows: list[cf_inventory.Row], now: datetime.datetime) -> list[cf_inventory.Row]:
     """The exact registry rows of a reapable class whose TTL has passed."""
     return [r for r in rows if r.name and r.cls in cf_inventory.REAP_CLASSES and r.expired(now)]
+
+
+def live_companies() -> list[dict]:
+    """Every company not removed, of the production and the bench control databases (enterprise.registry over control_db's transport); an unreachable region raises CfError."""
+    registry = importlib.import_module("rediacc_ci.enterprise.registry")
+    control_db = importlib.import_module("rediacc_ci.enterprise.control_db")
+    out: list[dict] = []
+    for bench in (False, True):
+        try:
+            rows = registry.Registry(control_db.transport(), bench=bench).companies()
+        except (registry.RegistryUnreachableError, RuntimeError, OSError) as exc:
+            raise CfError("the company listing cannot be read: %s" % exc) from None
+        out.extend(r for r in rows if r.get("state") != "removed")
+    return out
 
 
 def check(
@@ -769,8 +838,9 @@ def check(
     baseline_path=None,
     now: datetime.datetime | None = None,
     drain: bool = False,
+    companies=live_companies,
 ) -> int:
-    """check:ci-cf-inventory. 0 green; 1 red (a leftover not in the baseline, a held id that is gone, a registered row past its TTL, or a baseline write that would add an id); 2 UNCHECKED (an unreadable listing, registry or baseline, or a scan that saw no Worker)."""
+    """check:ci-cf-inventory, both directions. 0 green; 1 red (a finding the baseline does not hold, a held id that is gone, a registered row past its TTL, a direction with no baseline, a baseline write that would add an id to a held direction, or a listing with no Worker); 2 UNCHECKED (an unreadable listing, inventory, company listing or baseline)."""
     baseline_path = baseline_path or (root / BASELINE_REL)
     now = now or cf_inventory.utc_now()
     try:
@@ -778,69 +848,84 @@ def check(
             raise CfError("%s does not exist" % cf_inventory.INVENTORY_REL)
         rows = registry_rows(root)
         baseline = read_baseline(baseline_path)
+        resolved = resolved_targets(root, companies)
         inv = read_inventory(account, token, get)
         scanned: dict = {}
-        found = find_leftovers(root, account, token, get, scanned, registry=rows, inventory=inv)
+        found = find_leftovers(
+            root, account, token, get, scanned, registry=rows, inventory=inv, targets=resolved
+        )
     except CfError as exc:
         print("%s: UNCHECKED: %s" % (GATE, masker.mask(str(exc))), file=sys.stderr)
         return 2
     if not scanned.get("scripts"):
         print(
-            "%s: CANNOT RUN: the listing holds no Worker, so nothing was judged" % GATE,
+            "%s: CANNOT RUN: the listing holds no Worker, so nothing was judged; never green"
+            % GATE,
             file=sys.stderr,
         )
-        return 2
-    current = {leftover_id(k, n): (k, n, d) for k, n, d in found}
-    held = baseline or {}
-    new = sorted(i for i in current if i not in held)
+        return 1
+    current: dict[str, tuple[str, str, str]] = {}
+    for kind, name, detail in found:
+        shown = masker.mask(name)
+        why = masker.mask(detail) + ("" if shown == name else "; company-shaped name, masked")
+        current[leftover_id(kind, name)] = (kind, shown, why)
+    missing = declared_not_deployed(resolved, inv)
+    for target_id, kind, shown in missing:
+        current[leftover_id("declared:" + kind, shown)] = (
+            "declared:" + kind,
+            masker.mask(shown),
+            "declared by %s, not deployed" % target_id,
+        )
+    held = baseline.ids if baseline else {}
+    directions = baseline.directions if baseline else []
+    new = sorted(i for i in current if i not in held and direction_of(current[i][0]) in directions)
+    unseeded = sorted({direction_of(v[0]) for v in current.values()} - set(directions))
     gone = sorted(i for i in held if i not in current)
     live = live_objects(inv)
     stale_rows = expired_rows(rows, now)
+    companies_judged = sum(1 for t in resolved if t.company)
     print("%s: scanned %s" % (GATE, ", ".join("%d %s" % (v, k) for k, v in scanned.items())))
     print(
-        "%s: %d registry row(s), %d leftover(s), %d held by the baseline, %d new, %d held and gone, %d row(s) past TTL"
+        "%s: %d target(s) (%d company), %d registry row(s); %d leftover(s), %d declared not deployed; %d held, %d new, %d held and gone, %d row(s) past TTL"
         % (
             GATE,
+            len(resolved),
+            companies_judged,
             len(rows),
-            len(current),
-            len(current) - len(new),
+            len(found),
+            len(missing),
+            sum(1 for i in current if i in held),
             len(new),
             len(gone),
             len(stale_rows),
         )
     )
     if drain:
-        if baseline is not None and new:
+        if new:
             for i in new:
-                kind, name, _detail = current[i]
+                kind, shown, _why = current[i]
                 print(
-                    "RED would add %s %s (id %s): a baseline only shrinks"
-                    % (kind, masker.mask(name), i)
+                    "RED would add %s %s (id %s): a held direction only shrinks" % (kind, shown, i)
                 )
             print("%s: the baseline was not written" % GATE, file=sys.stderr)
             return 1
-        kept = {i: current[i][0] for i in current if baseline is None or i in held}
-        write_baseline(baseline_path, kept)
+        kept = {i: k for i, k in held.items() if i in current}
+        kept.update({i: v[0] for i, v in current.items() if direction_of(v[0]) in unseeded})
+        write_baseline(baseline_path, Baseline(kept, sorted(set(directions) | set(unseeded))))
         print(
-            "%s: baseline %s with %d id(s) (%d drained)"
-            % (
-                GATE,
-                "seeded" if baseline is None else "written",
-                len(kept),
-                len(held) - len(kept) if baseline else 0,
-            )
+            "%s: baseline written with %d id(s): %d drained, direction(s) seeded: %s"
+            % (GATE, len(kept), len(set(held) - set(kept)), ", ".join(unseeded) or "none")
         )
         return 0
     red = 0
     for i in new:
-        kind, name, detail = current[i]
-        shown = masker.mask(name)
-        why = masker.mask(detail) + ("" if shown == name else "; company-shaped name, masked")
-        print("RED leftover %-9s %s (id %s): %s" % (kind, shown, i, why))
+        kind, shown, why = current[i]
+        label = "declared" if kind.startswith("declared:") else "leftover"
+        print("RED %s %-9s %s (id %s): %s" % (label, kind.removeprefix("declared:"), shown, i, why))
         red += 1
     for i in gone:
         print(
-            "RED held %-9s id %s is gone from the account: drain the baseline with `--check --write-baseline`"
+            "RED held %-18s id %s is gone: drain the baseline with `--check --write-baseline`"
             % (held[i], i)
         )
         red += 1
@@ -861,10 +946,11 @@ def check(
             )
         )
         red += 1
-    if baseline is None:
+    for direction in unseeded:
+        count = sum(1 for v in current.values() if direction_of(v[0]) == direction)
         print(
-            "%s: no baseline at %s; seed it with `--check --write-baseline`"
-            % (GATE, baseline_path),
+            "%s: no baseline holds the %s direction (%d finding(s)); seed it with `--check --write-baseline`"
+            % (GATE, direction, count),
             file=sys.stderr,
         )
         red += 1
@@ -872,7 +958,14 @@ def check(
     return 1 if red else 0
 
 
-def main(argv: list[str], get=fetch, root=None, now: datetime.datetime | None = None) -> int:
+def main(
+    argv: list[str],
+    get=fetch,
+    root=None,
+    now: datetime.datetime | None = None,
+    companies=None,
+) -> int:
+    """The report, or the gate under `--check`. COMPANIES lists the control databases' companies: the gate reads them live (`live_companies`) unless a caller passes a list; the report expands the company family only when given one, and otherwise prints company objects as masked leftovers, so it stays a Cloudflare-only read."""
     args = list(argv)
     gate = "--check" in args
     drain = "--write-baseline" in args
@@ -907,11 +1000,21 @@ def main(argv: list[str], get=fetch, root=None, now: datetime.datetime | None = 
     root = root or paths.repo_root()
     if gate:
         return check(
-            root, account, token, masker, get=get, baseline_path=baseline_path, now=now, drain=drain
+            root,
+            account,
+            token,
+            masker,
+            get=get,
+            baseline_path=baseline_path,
+            now=now,
+            drain=drain,
+            companies=companies or live_companies,
         )
     try:
         scanned: dict = {}
-        found = find_leftovers(root, account, token, get, scanned)
+        found = find_leftovers(
+            root, account, token, get, scanned, targets=resolved_targets(root, companies)
+        )
     except CfError as exc:
         print("cf_leftovers: cannot read: %s" % exc, file=sys.stderr)
         return 1
