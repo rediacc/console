@@ -27,6 +27,8 @@ atexit.register(shutil.rmtree, str(BARE), True)
 
 NORTH = "workers/account/wrangler.north.toml"
 NIGHTLY = ".github/workflows/nightly.yml"
+BROKEN = "workers/account/wrangler.broken.toml"
+BROKEN_TEXT = 'name = [\n[triggers]\ncrons = ["17 * * * *"]\n'
 NORTH_TEXT = 'name = "acct-n"\n\n[triggers]\ncrons = ["17 * * * *"]\n'
 NIGHTLY_TEXT = "name: Nightly\non:\n  schedule:\n    - cron: '0 1 * * *'\njobs: {}\n"
 MATRIX = {
@@ -77,6 +79,7 @@ def build(root, targets):
         NORTH: NORTH_TEXT,
         NIGHTLY: NIGHTLY_TEXT,
         "workers/account/enterprise.template.toml": 'name = "account-__COMPANY__"\n',
+        BROKEN: BROKEN_TEXT,
         "tools/owner.py": "# owner\n",
         "run.sh": "#!/bin/sh\n",
         ".ci/config/cloud-inventory.json": json.dumps(
@@ -134,6 +137,17 @@ CASES = [
         ),
         True,
     ),
+    # review 7e3a3bcd.2: a text that does not parse is scanned, never skipped.
+    (
+        "an edit leaving a config unparseable while adding a cron",
+        write(NORTH, BROKEN_TEXT.replace('"17 * * * *"]', '"17 * * * *", "0 4 * * *"]')),
+        True,
+    ),
+    (
+        "a cron added to a config already unparseable on disk",
+        edit(BROKEN, 'crons = ["17 * * * *"]', 'crons = ["17 * * * *", "0 5 * * *"]'),
+        True,
+    ),
     # --- allowed ---
     (
         "an edit keeping the config's carried cron",
@@ -162,6 +176,11 @@ CASES = [
     ),
     ("an unrelated edit", write("tools/notes.md", "x\n"), False),
     ("a config whose text does not parse", write(NORTH, "name = [\n"), False),
+    (
+        "an unparseable config keeping only its carried cron",
+        write(NORTH, BROKEN_TEXT),
+        False,
+    ),
     ("an Edit whose old_string is absent", edit(NORTH, "no such text", "x"), False),
 ]
 

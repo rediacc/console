@@ -5,7 +5,7 @@ WHY (agent/plans/PLAN-cloud-inventory.md, The hook; operator order ASKED:2026-11
 WHAT IS JUDGED. The file the write lands on, under the nearest checkout holding .ci/config/cloud-inventory.json:
   - `workers/*/wrangler*.toml` or `private/account/wrangler*.toml`, not a `.template.` one: a write that CREATES the file needs a target row naming it (`configs`, or the `ref.config` of a global-service or dev row); any write is refused for a cron string the text after the edit holds and the text before did not, with no cron row for that config and cron.
   - `.github/workflows/*.yml`: a `- cron:` entry under `schedule:` that the text after the edit holds and the text before did not, with no cron row for that workflow and cron.
-A text that does not parse, an inventory that cannot be read, and a file outside a checkout with an inventory are judged by nothing and pass; the gate still judges the tree.
+A config text that does not parse is scanned textually for quoted cron strings; an inventory that cannot be read and a file outside a checkout with an inventory are judged by nothing and pass; the gate still judges the tree.
 
 THE ORDER THE INVENTORY ACCEPTS. `cf_inventory target add` validates a row against the tree, so the row cannot come first; the refusal names the one-command shape (the write and the verb in one Bash call) that the shell half admits.
 
@@ -40,11 +40,14 @@ MESSAGE = (
 
 
 def missing_crons(kind, rel, before, after, refs):
-    """The cron strings AFTER adds over BEFORE that no cron row of REL carries; [] when either text does not parse."""
+    """The cron strings AFTER adds over BEFORE that no cron row of REL carries; a text that does not parse is scanned for cron strings instead."""
     now = rows.crons_of(kind, after)
     then = rows.crons_of(kind, before) if before else set()
-    if now is None or then is None:
-        return []
+    # A text that does not parse is read textually (every quoted five-field cron string), never skipped: an edit that broke the config must not let the next one add an uncarried cron (review 7e3a3bcd.2).
+    if now is None:
+        now = rows.cron_strings(after)
+    if then is None:
+        then = rows.cron_strings(before)
     added = now - then
     return [c for c in sorted(added) if (rel, c) not in refs]
 
