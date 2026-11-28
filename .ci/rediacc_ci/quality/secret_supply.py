@@ -485,7 +485,11 @@ def evaluate_consumers(spec, vault: set[str]) -> list[str]:
                     continue
                 store, local = parsed
                 total += 1
-                if store not in vault:
+                # A profile with its own token_file reads another Bitwarden project (rotation-admin), which the
+                # ci-shared map cannot see; only its optional names (CF_ROTATION_TOKEN) are exempt, its required ones
+                # still have to resolve until they leave ci-shared.
+                other_store = bool(body.get("token_file")) and half == "optional"
+                if store not in vault and not other_store:
                     findings.append(
                         "UNRESOLVED SPEC %s: %s -- %s does not hold %s, so `exec --profile %s` "
                         "would refuse or bind nothing." % (profile, line, MAP_REL, store, profile)
@@ -1034,12 +1038,31 @@ def selftest() -> bool:
             any(f.startswith("STRAY ALIAS FIX_HELD") for f in _findings(root)),
         )
 
+    fixture_file_name = (
+        "fix-profile-file"  # a file name under ~/.config/rediacc, never a credential
+    )
     with tempfile.TemporaryDirectory() as tmp:
         bad = copy.deepcopy(_SPEC)
         bad["consumers"]["fix-profile"]["required"].append("FIX_NOT_IN_VAULT > FIX_X")
         root = _fixture(tmp, spec=bad)
         check(
             "CONTROL: a profile spec naming a store entry the map lacks reds",
+            any(f.startswith("UNRESOLVED SPEC fix-profile") for f in _findings(root)),
+        )
+        own = copy.deepcopy(_SPEC)
+        own["consumers"]["fix-profile"].update(token_file=fixture_file_name)
+        own["consumers"]["fix-profile"]["optional"].append("FIX_OTHER_PROJECT")
+        root = _fixture(tmp + "/t1", spec=own)
+        check(
+            "ANTI-SILENCER: an optional name of a token_file profile (another project) is not judged by the ci-shared map",
+            not any(f.startswith("UNRESOLVED SPEC fix-profile") for f in _findings(root)),
+        )
+        own = copy.deepcopy(_SPEC)
+        own["consumers"]["fix-profile"].update(token_file=fixture_file_name)
+        own["consumers"]["fix-profile"]["required"].append("FIX_NOT_IN_VAULT > FIX_X")
+        root = _fixture(tmp + "/t2", spec=own)
+        check(
+            "CONTROL: a required name of a token_file profile the map lacks still reds",
             any(f.startswith("UNRESOLVED SPEC fix-profile") for f in _findings(root)),
         )
         bad = copy.deepcopy(_SPEC)
