@@ -520,6 +520,12 @@ export function repoView(root: string): RepoView {
     if (rec.startsWith('160000 ')) gitlinks.push(p);
     else files.push(p);
   }
+  // A root that lists no tracked file is a lost corpus, not an empty repository: every gate verdict judged against it would pass for want of a subject.
+  if (files.length === 0) {
+    throw new Error(
+      `VACUOUS: git ls-files listed no tracked file in ${root}; refusing a view with no subject`
+    );
+  }
   const gitDirs = new Set<string>();
   // A relative --git-common-dir is relative to the cwd, and strace reports realpaths: resolve against the real root.
   const realRoot = fs.realpathSync(root);

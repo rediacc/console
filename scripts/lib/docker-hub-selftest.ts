@@ -99,8 +99,12 @@ export async function hubReaderCases(): Promise<Array<{ label: string; ok: boole
         'two readers (two gates) over one cache directory fetch a URL once between them, and both get the answer',
         hub.gets(A) === 1 && r1.ok && r2.ok && g1.stats.disk + g2.stats.disk === 1
       );
-      const left = readdirSync(dir).filter((f) => f.endsWith('.lock') || f.endsWith('.tmp'));
-      check('no lock or temp file is left behind', left.length === 0);
+      const present = readdirSync(dir);
+      const left = present.filter((f) => f.endsWith('.lock') || f.endsWith('.tmp'));
+      check(
+        'no lock or temp file is left behind (VACUOUS when the cache directory is empty)',
+        present.length > 0 && left.length === 0
+      );
       // A fresh cached value is reused without the network.
       const g3 = reader({ fetch: hub.fetchImpl, cacheDir: dir, now: k.now, sleep: k.sleep });
       const r3 = await g3.read(A);

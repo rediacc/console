@@ -502,6 +502,12 @@ function main() {
     }
   }
   result.filesScanned = seenFiles.size;
+  if (seenFiles.size === 0) {
+    console.error(
+      `FATAL: VACUOUS: the ${SCAN_GLOBS.length} scan globs matched no file under ${repoRoot}`
+    );
+    process.exit(2);
+  }
 
   // Track per-file fallback notice (one INFO line per non-EU language file).
   const fallbackFiles = new Map<string, ContentLang>();

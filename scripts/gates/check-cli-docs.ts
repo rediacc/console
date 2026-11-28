@@ -381,7 +381,13 @@ function checkI18nCommandExamples(out: Violation[]): void {
   }
 
   // Every other locale: parity with English.
-  for (const locale of fs.readdirSync(localesDir).sort()) {
+  const locales = fs.readdirSync(localesDir).sort();
+  if (!locales.includes('en') || locales.length < 2) {
+    throw new Error(
+      `VACUOUS: ${localesDir} lists ${locales.length} locale(s); parity with English has nothing to compare`
+    );
+  }
+  for (const locale of locales) {
     if (locale === 'en') continue;
     const file = path.join(localesDir, locale, 'cli.json');
     if (!fs.existsSync(file)) continue;

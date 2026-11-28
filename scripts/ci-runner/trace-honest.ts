@@ -840,6 +840,10 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const view = repoView(args.root);
+  if (view.files.length === 0) {
+    console.error(`trace-honest: VACUOUS: ${args.root} lists no tracked file; refusing a verdict`);
+    return 1;
+  }
   const findings: Finding[] = [];
   let traced = 0;
   let sparsed = 0;
