@@ -3,7 +3,7 @@
     "THE RECORD-ONLY ADVANCE PARITY CORPUS (PLAN-ciquick-gate-contract R1). One case list, one expected verdict per case,",
     "driven against both halves of the decision: scripts/ci-runner/run.ts planAdvance (its --selftest) and",
     ".claude/rediacc_hooks/guards/block_unverified_push.py plan_advance",
-    "(.claude/rediacc_hooks/tests/test_unverified_push_advance_parity.py). A change to either half that the other does not",
+    "(.claude/rediacc_hooks/guards/test-block_unverified_push.py, PARITY cases). A change to either half that the other does not",
     "make fails one of them. The token <carried-reds> stands for the carry file path (CARRIED_REL on both sides). `policy` is the record policy document (null: the tree has none), `paths` the diff",
     "(null: git cannot list it), `known` the manifest ids, `entries` each tree's ls-tree rows [mode, type, oid, path],",
     "`carried` each tree's carry file (a document, or raw text). `expect` is {kind: full, code} or",

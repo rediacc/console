@@ -993,6 +993,14 @@ def carry_from_raw(text, tree):
     return (carried, patterns), None
 
 
+def _carried_at_tree(root, tree):
+    """((`parse_carried` map, patterns), None) for carried-reds.json as committed in `tree`, or (None, why)."""
+    text, why = _carry_raw_at(root, tree)
+    if why is not None:
+        return None, why
+    return carry_from_raw(text, tree)
+
+
 def carry_step_problem(paths, old, new, judged):
     """(kind, detail) for why a step touching carried-reds.json is not a SHRINK of it, else None. PURE: `old`/`new` are `carry_from_raw` results, so the guard's step rule and the advance plan judge one thing. Kinds: `alone` (detail: the other paths), `unjudged` (why), `widened` (phrases), `removed` (phrases)."""
     others = sorted(p for p in paths if p != CARRIED_REL)
@@ -1042,10 +1050,10 @@ def _tree_chain(root, frm, to):
     return tree_chain_between(proc.stdout.split(), frm, to)
 
 
-def carry_range_problem(paths, frm, to, chain, diff, carried_at, judged):
+def carry_range_problem(paths, frm, to, chain, diff, carry_of, judged):
     """`carry_step_problem` judged COMMIT BY COMMIT over a range (worklist #9b7a2e2d), as (kind, detail) or None.
 
-    A carried-reds.json-only commit followed by a review-record commit is two record-only commits, each admissible alone; the `alone` rule is about a commit that mixes the carry file with anything else, never about a range that does. `chain` is the range's tree chain (`tree_chain_between`): each consecutive pair is diffed with `diff(a, b)` and every pair touching the carry file must be a shrink of it alone. With no usable chain, or a pair git cannot diff, the whole range is judged as one step (the stricter answer). `carried_at(tree)` is the carry file's text at a tree (None when absent). PURE over its callables; the twin is scripts/ci-runner/advance-carry.ts `carryRangeProblem`.
+    A carried-reds.json-only commit followed by a review-record commit is two record-only commits, each admissible alone; the `alone` rule is about a commit that mixes the carry file with anything else, never about a range that does. `chain` is the range's tree chain (`tree_chain_between`): each consecutive pair is diffed with `diff(a, b)` and every pair touching the carry file must be a shrink of it alone. With no usable chain, or a pair git cannot diff, the whole range is judged as one step (the stricter answer). `carry_of(tree)` is the carry file at a tree as `carry_from_raw` gives it, so a refusal keeps the reader's own why (a blob that is not UTF-8 says so). PURE over its callables; the twin is scripts/ci-runner/advance-carry.ts `carryRangeProblem`.
     """
     steps = [(frm, to, paths)]
     if chain is not None and len(chain) > 2 and chain[0] == frm and chain[-1] == to:
@@ -1060,9 +1068,7 @@ def carry_range_problem(paths, frm, to, chain, diff, carried_at, judged):
     for a, b, p in steps:
         if CARRIED_REL not in p:
             continue
-        problem = carry_step_problem(
-            p, carry_from_raw(carried_at(a), a), carry_from_raw(carried_at(b), b), judged
-        )
+        problem = carry_step_problem(p, carry_of(a), carry_of(b), judged)
         if problem is not None:
             return problem
     return None
@@ -1079,7 +1085,7 @@ def carried_shrink_refusal(root, frm, to, paths, judged):
         to,
         _tree_chain(root, frm, to),
         lambda a, b: _diff_names(root, a, b),
-        lambda t: _carry_raw_at(root, t)[0],
+        lambda t: _carried_at_tree(root, t),
         judged,
     )
     if problem is None:
@@ -1387,7 +1393,7 @@ def plan_advance(
             head_tree,
             chain_at(frm, head_tree) if chain_at is not None else None,
             diff,
-            carried_at or (lambda _t: None),
+            lambda t: carry_from_raw((carried_at or (lambda _t: None))(t), t),
             judged,
         )
         if problem is not None:
