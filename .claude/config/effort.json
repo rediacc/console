@@ -217,6 +217,10 @@
       "block": "smart",
       "advise": "low"
     },
+    "gate-contract": {
+      "block": "smart",
+      "advise": "low"
+    },
     "unstated": {
       "block": "smart",
       "advise": "low"

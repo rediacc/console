@@ -7461,6 +7461,15 @@ def _stop_ci_waiting(ns):
         _phantom = wl_judge.phantom_gate_claims(last_msg, root)
         if _phantom:
             vadd("phantom-gate", False, wl_judge.V_PHANTOM_GATE % ", ".join(_phantom))
+    # THE GATE-CONTRACT DUTY (PLAN-ciquick-gate-contract.md C3): the branch grew .ci/policy/gate-contract-baseline.json, so a gate shipped without its contract. See wl_gatecontract.text.
+    with contextlib.suppress(
+        Exception
+    ):  # a missing module or unreadable baseline must never wedge a stop
+        import wl_gatecontract
+
+        _gc = wl_gatecontract.text(root)
+        if _gc:
+            vadd("gate-contract", False, _gc)
     if re.search(
         r"^[ \t>*_#-]{0,6}found,?[ \t]+not[ \t]+fixed\b",
         last_msg or "",
