@@ -562,6 +562,18 @@ def _roots_first(names):
 
 
 def refresh(root, worklist, force=False, now=None):
+    """The scheduled-run verdict (`_refresh_runs`), plus the deploy inventory's duty-stamp rows (`duties`, judged by stamp age) and its cron rows whose workflow no longer declares them (`inventory_orphans`), both read from the tree on every call and never cached, since they cost no network. Never raises."""
+    doc = dict(_refresh_runs(root, worklist, force, now))
+    try:
+        doc["duties"] = duty_rows(root, now)
+        doc["inventory_orphans"] = orphan_rows(root)
+    except Exception as exc:
+        doc["duties"], doc["inventory_orphans"] = [], []
+        doc["inventory_error"] = "%s: %s" % (type(exc).__name__, str(exc)[:160])
+    return doc
+
+
+def _refresh_runs(root, worklist, force=False, now=None):
     """The scheduled-run verdict, from the shared cache inside its TTL, else from GitHub (and the cache rewritten). `force` bypasses the TTL. Never raises."""
     now = time.time() if now is None else now
     root = pathlib.Path(root)
@@ -884,11 +896,43 @@ def assess(worklist, items, session_id, doc, now=None):
     - tick: reds a tick of THIS session claims to have ended without evidence while the newest run is still red.
     - peer: reds owned elsewhere (a peer's item, a peer's bad tick, a peer's claim); one advisory each.
     - green: this session's open items tracking a workflow whose newest scheduled run is now green; the tick command is owed.
+    - duty: stale duty stamps of the deploy inventory (DI9) this session holds the claim on, rendered with V_DUTY_STALE (`duty_text`).
+    - duty_peer: stale duty stamps owned elsewhere, as (row, owner).
+    - orphan: inventory cron rows whose workflow no longer declares their cron (`orphan_advisory`).
     """
     me8 = (session_id or "")[:8]
-    out: dict[str, list] = {"block": [], "tick": [], "peer": [], "green": []}
+    out: dict[str, list] = {
+        "block": [],
+        "tick": [],
+        "peer": [],
+        "green": [],
+        "duty": [],
+        "duty_peer": [],
+        "orphan": [],
+    }
     if not doc:
         return out
+    # The inventory's rows (DI9) are judged apart from the runs: a stale duty stamp is owed like a stale schedule (same tracking tokens, same claim), and lands in `duty` so its own wording names the stamp and its writer rather than a workflow; an orphaned cron row is reported in `orphan`.
+    out["orphan"] = list(doc.get("inventory_orphans") or [])
+    for row in doc.get("duties") or []:
+        if not row.get("stale"):
+            continue
+        open_items = tracking_items(items, row)
+        if open_items:
+            if not any(C.owned_by_me(it.get("owner"), session_id) for it in open_items):
+                out["duty_peer"].append((row, str(open_items[0].get("owner") or "?")[:8]))
+            continue
+        holder = claim(
+            worklist,
+            row.get("stem"),
+            "stale:%s" % (row.get("last_fired_at") or "never"),
+            me8,
+            now=now,
+        )
+        if holder and holder == me8:
+            out["duty"].append(row)
+        else:
+            out["duty_peer"].append((row, holder or "?"))
     rows = list(doc.get("workflows") or []) if doc.get("state") == "ok" else []
     # The push row is judged on its own read: a scheduled-runs outage does not hide a red main, and an unreadable push read blocks nothing.
     if isinstance(doc.get("push"), dict) and not doc.get("push_error"):
@@ -939,6 +983,162 @@ def assess(worklist, items, session_id, doc, now=None):
         else:
             out["peer"].append((row, holder or "?"))
     return out
+
+
+# --------------------------------------------------------------------------- the deploy inventory's cron rows (PLAN-cloud-inventory DI9)
+# The inventory (.ci/config/cloud-inventory.json) holds one `cron` row per scheduled workflow cron and per Stop-hook duty stamp. Two things only it can say: a duty stamp's age (a duty runs from a Stop hook, so no workflow run exists to judge), and a cron row whose workflow no longer declares it (a schedule deleted from the tree leaves the row, and the row is what the matrix judges).
+
+INVENTORY_REL = pathlib.Path(".ci") / "config" / "cloud-inventory.json"
+# A duty stamp older than this many UTC days is stale when its row declares no `stale-alarm` max_age: a daily duty that missed one day may simply have had no stop yet; two days behind means it is not running.
+DUTY_MAX_DAYS = 2
+_AGE = re.compile(r"\A\s*(\d+)\s*([hd])\s*\Z")
+
+
+def inventory_cron_rows(root):
+    """The `cron` target rows of the inventory at `root`, or [] when it cannot be read."""
+    try:
+        doc = json.loads((pathlib.Path(root) / INVENTORY_REL).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    rows = doc.get("targets") if isinstance(doc, dict) else None
+    return [
+        r
+        for r in rows or []
+        if isinstance(r, dict) and r.get("kind") == "cron" and isinstance(r.get("ref"), dict)
+    ]
+
+
+def _max_age_days(row):
+    """The row's declared `stale-alarm` max_age in days (`<n>h` or `<n>d`), else DUTY_MAX_DAYS."""
+    spec = (row.get("capabilities") or {}).get("stale-alarm") or {}
+    m = _AGE.match(str(spec.get("max_age") or "")) if isinstance(spec, dict) else None
+    if not m:
+        return DUTY_MAX_DAYS
+    n = int(m.group(1))
+    return max(1, n if m.group(2) == "d" else -(-n // 24))
+
+
+def judge_stamp(doc, now, max_days=DUTY_MAX_DAYS):
+    """(stale, why) for a duty stamp document: its `day` (YYYY-MM-DD, UTC) `max_days` or more UTC days behind `now`'s is stale, and so is a stamp whose day cannot be read (its age is unknown)."""
+    today = datetime.datetime.fromtimestamp(now, datetime.UTC).date()
+    try:
+        day = datetime.date.fromisoformat(str((doc or {}).get("day")))
+    except ValueError:
+        return True, "the duty stamp names no readable day (%r), so its age is unknown" % (
+            str((doc or {}).get("day"))[:20],
+        )
+    behind = (today - day).days
+    if behind >= max_days:
+        return True, "the duty last ran on %s, %d UTC day(s) ago, past its %d-day window" % (
+            day,
+            behind,
+            max_days,
+        )
+    return False, ""
+
+
+def duty_rows(root, now=None):
+    """One row per inventory duty-stamp row whose stamp exists in this tree, judged by its age. A stamp absent here is a duty that never ran in this tree (a landing tree, a lease, a fresh checkout), which is no verdict; a lease never judges, since its stamps are copies."""
+    root = pathlib.Path(root)
+    if "/.claude/worktrees/" in str(root.resolve()).replace(os.sep, "/"):
+        return []
+    now = time.time() if now is None else now
+    out = []
+    for row in inventory_cron_rows(root):
+        ref = row["ref"]
+        stamp = ref.get("stamp")
+        if not stamp:
+            continue
+        path = root / stamp
+        if not path.exists():
+            continue
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            doc = {}
+        stale, why = judge_stamp(doc if isinstance(doc, dict) else {}, now, _max_age_days(row))
+        writer = str(ref.get("writer") or row.get("owner") or "?")
+        out.append(
+            {
+                "stem": "duty-%s" % pathlib.PurePosixPath(writer).stem,
+                "file": stamp,
+                "name": "the duty of %s" % writer,
+                "writer": writer,
+                "inventory_id": row.get("id"),
+                "duty": True,
+                "red": False,
+                "run_id": None,
+                "stale": stale,
+                "stale_why": why,
+                "last_fired_at": str(doc.get("day"))
+                if isinstance(doc, dict) and doc.get("day")
+                else None,
+            }
+        )
+    return out
+
+
+def orphan_rows(root, workflows=None):
+    """One row per inventory cron row naming a workflow cron the tree no longer declares (the file gone, or the cron dropped from its `schedule:`): reported, never ignored; check:ci-deploy-inventory reds the same row (M3) until it is dropped."""
+    declared = {
+        wf["file"]: set(wf["crons"])
+        for wf in (workflows if workflows is not None else scheduled_workflows(root))
+    }
+    out = []
+    for row in inventory_cron_rows(root):
+        ref = row["ref"]
+        rel = ref.get("workflow")
+        if not rel:
+            continue
+        file = pathlib.PurePosixPath(rel).name
+        if ref.get("cron") in declared.get(file, set()):
+            continue
+        out.append(
+            {
+                "stem": pathlib.PurePosixPath(file).stem,
+                "file": file,
+                "cron": ref.get("cron"),
+                "inventory_id": row.get("id"),
+                "inventory_orphan": True,
+                "why": "the inventory row %s names the cron %r, which %s no longer declares"
+                % (row.get("id"), ref.get("cron"), rel),
+            }
+        )
+    return out
+
+
+V_DUTY_STALE = (
+    "DUTY STALE, UNTRACKED, and this session holds its claim: %(name)s (stamp %(file)s): %(why)s.\n"
+    "A duty runs from a Stop hook, so no workflow run goes red when it stops; only its stamp ages. Track it, "
+    "then find why %(writer)s stopped writing the stamp:\n"
+    "    .claude/hooks/stop/worklist.py --add %(me)s '%(add)s'"
+)
+V_INVENTORY_ORPHAN = (
+    "INVENTORY CRON ROW WITHOUT ITS SCHEDULE: %s. Each is reported until the row goes or the schedule "
+    "returns; npm run check:ci-deploy-inventory names the same row (M3)."
+)
+
+
+def duty_text(row, me8="<me>"):
+    """The owed-work text of one stale duty row."""
+    add = (
+        "sched:%s -- %s stale: %s" % (row.get("stem"), row.get("name"), row.get("stale_why"))
+    ).replace("'", "")
+    return V_DUTY_STALE % {
+        "name": row.get("name") or "?",
+        "file": row.get("file") or "?",
+        "why": row.get("stale_why") or "?",
+        "writer": row.get("writer") or "?",
+        "me": me8,
+        "add": add,
+    }
+
+
+def orphan_advisory(rows):
+    """One advisory line over every orphaned inventory cron row, or None when there is none."""
+    if not rows:
+        return None
+    return V_INVENTORY_ORPHAN % "; ".join(str(r.get("why")) for r in rows)
 
 
 # --------------------------------------------------------------------------- freshness

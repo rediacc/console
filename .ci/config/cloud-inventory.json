@@ -338,7 +338,13 @@
         "writer": ".claude/hooks/stop/wl_soakedpins.py"
       },
       "owner": ".claude/hooks/stop/wl_soakedpins.py",
-      "purpose": "the daily local pins apply-soaked duty the Stop hook claims"
+      "purpose": "the daily local pins apply-soaked duty the Stop hook claims",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "2d"
+        }
+      }
     },
     {
       "id": "cron:.github/workflows/ci-obs-mirror.yml#23 */6 * * *",
@@ -348,7 +354,13 @@
         "cron": "23 */6 * * *"
       },
       "owner": ".github/workflows/ci-obs-mirror.yml",
-      "purpose": "the scheduled run of ci-obs-mirror.yml"
+      "purpose": "the scheduled run of ci-obs-mirror.yml",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "13h"
+        }
+      }
     },
     {
       "id": "cron:.github/workflows/ci-vm-bake.yml#17 3 * * *",
@@ -358,7 +370,13 @@
         "cron": "17 3 * * *"
       },
       "owner": ".github/workflows/ci-vm-bake.yml",
-      "purpose": "the scheduled run of ci-vm-bake.yml"
+      "purpose": "the scheduled run of ci-vm-bake.yml",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "49h"
+        }
+      }
     },
     {
       "id": "cron:.github/workflows/ci.yml#0 1 * * 0",
@@ -368,7 +386,13 @@
         "cron": "0 1 * * 0"
       },
       "owner": ".github/workflows/ci.yml",
-      "purpose": "the scheduled run of ci.yml"
+      "purpose": "the scheduled run of ci.yml",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "337h"
+        }
+      }
     },
     {
       "id": "cron:.github/workflows/ct-backup-perf.yml#30 2 * * 6",
@@ -378,7 +402,13 @@
         "cron": "30 2 * * 6"
       },
       "owner": ".github/workflows/ct-backup-perf.yml",
-      "purpose": "the scheduled run of ct-backup-perf.yml"
+      "purpose": "the scheduled run of ct-backup-perf.yml",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "337h"
+        }
+      }
     },
     {
       "id": "cron:.github/workflows/ops-cf-usage-report.yml#23 6 * * 1",
@@ -388,7 +418,13 @@
         "cron": "23 6 * * 1"
       },
       "owner": ".github/workflows/ops-cf-usage-report.yml",
-      "purpose": "the scheduled run of ops-cf-usage-report.yml"
+      "purpose": "the scheduled run of ops-cf-usage-report.yml",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "337h"
+        }
+      }
     },
     {
       "id": "cron:.github/workflows/ops-d1-size-report.yml#41 5 * * *",
@@ -398,7 +434,13 @@
         "cron": "41 5 * * *"
       },
       "owner": ".github/workflows/ops-d1-size-report.yml",
-      "purpose": "the scheduled run of ops-d1-size-report.yml"
+      "purpose": "the scheduled run of ops-d1-size-report.yml",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "49h"
+        }
+      }
     },
     {
       "id": "cron:.github/workflows/ops-housekeeping.yml#0 3 * * *",
@@ -408,7 +450,13 @@
         "cron": "0 3 * * *"
       },
       "owner": ".github/workflows/ops-housekeeping.yml",
-      "purpose": "the scheduled run of ops-housekeeping.yml"
+      "purpose": "the scheduled run of ops-housekeeping.yml",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "49h"
+        }
+      }
     },
     {
       "id": "cron:.github/workflows/ops-pins-soaked.yml#30 0 * * *",
@@ -418,7 +466,13 @@
         "cron": "30 0 * * *"
       },
       "owner": ".github/workflows/ops-pins-soaked.yml",
-      "purpose": "the scheduled run of ops-pins-soaked.yml"
+      "purpose": "the scheduled run of ops-pins-soaked.yml",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "49h"
+        }
+      }
     },
     {
       "id": "cron:.github/workflows/ops-telemetry-probe.yml#17 */6 * * *",
@@ -428,7 +482,13 @@
         "cron": "17 */6 * * *"
       },
       "owner": ".github/workflows/ops-telemetry-probe.yml",
-      "purpose": "the scheduled run of ops-telemetry-probe.yml"
+      "purpose": "the scheduled run of ops-telemetry-probe.yml",
+      "capabilities": {
+        "stale-alarm": {
+          "stale_by": ".claude/hooks/stop/wl_schedred.py",
+          "max_age": "13h"
+        }
+      }
     },
     {
       "id": "cron:private/account/wrangler.toml#*/5 * * * *",
@@ -764,6 +824,7 @@
         "cron"
       ],
       "supplied_by": "DI9 (scheduled workflows, duty stamps), DI10 and DI11 (Worker crons through the ops-health ingest), ops_health.py off-box read (the ops-health cron)",
+      "consumer": ".claude/hooks/stop/wl_schedred.py",
       "params": [
         "stale_by",
         "max_age"

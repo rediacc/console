@@ -642,7 +642,8 @@ def test_a_tracking_item_moves_ownership_to_its_owner(tmp_path):
     }
     mine = SR.assess(wlp, [item], "aaaaaaaa-1", doc)
     theirs = SR.assess(wlp, [item], "bbbbbbbb-2", doc)
-    assert mine == {"block": [], "tick": [], "peer": [], "green": []}, "open-items holds the owner"
+    assert {k: v for k, v in mine.items() if v} == {}, "open-items holds the owner"
+    assert set(mine) >= {"block", "tick", "peer", "green"}
     assert theirs["block"] == []
     assert theirs["peer"][0][1] == "aaaaaaaa"
     assert not SR.claim_path(wlp, "ci").exists(), "a tracked red never takes a claim"
@@ -1587,3 +1588,142 @@ def test_the_stale_texts_render_from_a_stale_row_without_a_run():
         )
     # Control: the red wording does print the run line, which is what the stale wording must not.
     assert "--run ? --why" in M.V_SCHEDULED_RED % f
+
+
+# --------------------------------------------------------------------------- the deploy inventory's cron rows (PLAN-cloud-inventory DI9)
+STAMP = ".ci/cache/pins-soaked/last-run.json"
+WRITER = ".claude/hooks/stop/wl_soakedpins.py"
+
+
+def inventory_root(tmp_path, rows, workflows=None):
+    root = tmp_path / "inv"
+    (root / ".ci" / "config").mkdir(parents=True, exist_ok=True)
+    (root / ".ci" / "config" / "cloud-inventory.json").write_text(
+        json.dumps({"schema": 1, "targets": rows}), encoding="utf-8"
+    )
+    for name, text in (workflows or {}).items():
+        wdir = root / ".github" / "workflows"
+        wdir.mkdir(parents=True, exist_ok=True)
+        (wdir / name).write_text(text, encoding="utf-8")
+    return root
+
+
+def duty_row(**caps):
+    row = {
+        "id": "cron:%s#daily" % STAMP,
+        "kind": "cron",
+        "ref": {"stamp": STAMP, "writer": WRITER},
+        "owner": WRITER,
+        "purpose": "the daily pins duty",
+    }
+    if caps:
+        row["capabilities"] = {"stale-alarm": caps}
+    return row
+
+
+def stamp_day(root, days_ago, now=NOW):
+    path = root / STAMP
+    path.parent.mkdir(parents=True, exist_ok=True)
+    day = time.strftime("%Y-%m-%d", time.gmtime(now - days_ago * 86400))
+    path.write_text(json.dumps({"day": day, "state": "done", "rc": 0}), encoding="utf-8")
+
+
+def test_a_duty_stamp_two_days_old_is_stale_and_one_day_old_is_not(tmp_path):
+    root = inventory_root(tmp_path, [duty_row()])
+    stamp_day(root, 2)
+    [row] = SR.duty_rows(root, NOW)
+    assert (row["stale"], row["duty"], row["file"]) == (True, True, STAMP)
+    assert "2 UTC day(s) ago" in row["stale_why"]
+    # Control: yesterday's stamp (no stop yet today) is fresh.
+    stamp_day(root, 1)
+    assert SR.duty_rows(root, NOW)[0]["stale"] is False
+
+
+def test_a_duty_row_reads_its_declared_max_age(tmp_path):
+    root = inventory_root(tmp_path, [duty_row(stale_by="wl_schedred", max_age="96h")])
+    stamp_day(root, 3)
+    assert SR.duty_rows(root, NOW)[0]["stale"] is False
+    stamp_day(root, 4)
+    assert SR.duty_rows(root, NOW)[0]["stale"] is True
+
+
+def test_a_duty_stamp_with_no_readable_day_is_stale_and_an_absent_one_is_no_verdict(tmp_path):
+    root = inventory_root(tmp_path, [duty_row()])
+    assert SR.duty_rows(root, NOW) == [], "a duty that never ran in this tree owes nothing"
+    (root / STAMP).parent.mkdir(parents=True)
+    (root / STAMP).write_text("{not json", encoding="utf-8")
+    [row] = SR.duty_rows(root, NOW)
+    assert row["stale"] is True
+    assert "no readable day" in row["stale_why"]
+
+
+def test_a_stale_duty_is_owed_in_its_own_list_and_a_fresh_one_is_not(tmp_path):
+    root = inventory_root(tmp_path, [duty_row()])
+    stamp_day(root, 3, now=time.time())
+    doc = {"state": "ok", "workflows": [], "duties": SR.duty_rows(root), "inventory_orphans": []}
+    got = SR.assess(tmp_path / "wl.md", [], "aaaaaaaa-1", doc)
+    assert [r["stem"] for r in got["duty"]] == ["duty-wl_soakedpins"]
+    assert got["block"] == []
+    assert got["peer"] == []
+    text = SR.duty_text(got["duty"][0], "aaaaaaaa")
+    assert STAMP in text
+    assert WRITER in text
+    assert "worklist.py --add aaaaaaaa 'sched:duty-wl_soakedpins" in text
+    # Control: a fresh stamp owes nothing.
+    stamp_day(root, 0, now=time.time())
+    doc["duties"] = SR.duty_rows(root)
+    assert SR.assess(tmp_path / "wl2.md", [], "aaaaaaaa-1", doc)["duty"] == []
+
+
+def test_a_cron_row_the_workflow_no_longer_declares_is_reported(tmp_path):
+    rows = [
+        {
+            "id": "cron:.github/workflows/hk.yml#0 3 * * *",
+            "kind": "cron",
+            "ref": {"workflow": ".github/workflows/hk.yml", "cron": "0 3 * * *"},
+        },
+        {
+            "id": "cron:.github/workflows/hk.yml#0 9 * * *",
+            "kind": "cron",
+            "ref": {"workflow": ".github/workflows/hk.yml", "cron": "0 9 * * *"},
+        },
+        {
+            "id": "cron:.github/workflows/gone.yml#0 2 * * *",
+            "kind": "cron",
+            "ref": {"workflow": ".github/workflows/gone.yml", "cron": "0 2 * * *"},
+        },
+    ]
+    root = inventory_root(tmp_path, rows, {"hk.yml": HK_YML})
+    orphans = SR.orphan_rows(root)
+    assert sorted(o["inventory_id"] for o in orphans) == [
+        "cron:.github/workflows/gone.yml#0 2 * * *",
+        "cron:.github/workflows/hk.yml#0 9 * * *",
+    ], "the declared cron is not reported; the dropped cron and the deleted workflow are"
+    got = SR.assess(
+        tmp_path / "wl.md",
+        [],
+        "aaaaaaaa-1",
+        {"state": "ok", "workflows": [], "inventory_orphans": orphans},
+    )
+    assert len(got["orphan"]) == 2
+    advisory = SR.orphan_advisory(got["orphan"])
+    assert "no longer declares" in advisory
+    assert "gone.yml" in advisory
+    assert SR.orphan_advisory([]) is None
+
+
+def test_refresh_carries_the_inventory_rows_with_no_origin(tmp_path):
+    rows = [
+        duty_row(),
+        {
+            "id": "cron:.github/workflows/hk.yml#0 9 * * *",
+            "kind": "cron",
+            "ref": {"workflow": ".github/workflows/hk.yml", "cron": "0 9 * * *"},
+        },
+    ]
+    root = inventory_root(tmp_path, rows, {"hk.yml": HK_YML})
+    stamp_day(root, 5, now=time.time())
+    doc = SR.refresh(root, tmp_path / "wl.md", force=True)
+    assert doc["state"] == "unset"
+    assert [r["stale"] for r in doc["duties"]] == [True]
+    assert [o["cron"] for o in doc["inventory_orphans"]] == ["0 9 * * *"]

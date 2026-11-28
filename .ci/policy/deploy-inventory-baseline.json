@@ -73,76 +73,6 @@
       "company": false
     },
     {
-      "id": "1d45efd788c411c4",
-      "rule": "M1",
-      "row": "cron:.ci/cache/pins-soaked/last-run.json#daily",
-      "capability": "stale-alarm",
-      "company": false
-    },
-    {
-      "id": "a706ec8f6ddbbf5d",
-      "rule": "M1",
-      "row": "cron:.github/workflows/ci-obs-mirror.yml#23 */6 * * *",
-      "capability": "stale-alarm",
-      "company": false
-    },
-    {
-      "id": "15844a004cc98cec",
-      "rule": "M1",
-      "row": "cron:.github/workflows/ci-vm-bake.yml#17 3 * * *",
-      "capability": "stale-alarm",
-      "company": false
-    },
-    {
-      "id": "eaf05f0d0b45a7b6",
-      "rule": "M1",
-      "row": "cron:.github/workflows/ci.yml#0 1 * * 0",
-      "capability": "stale-alarm",
-      "company": false
-    },
-    {
-      "id": "3b3cd08cb8a4277c",
-      "rule": "M1",
-      "row": "cron:.github/workflows/ct-backup-perf.yml#30 2 * * 6",
-      "capability": "stale-alarm",
-      "company": false
-    },
-    {
-      "id": "4c361ee84c6f6263",
-      "rule": "M1",
-      "row": "cron:.github/workflows/ops-cf-usage-report.yml#23 6 * * 1",
-      "capability": "stale-alarm",
-      "company": false
-    },
-    {
-      "id": "41d850207489e69b",
-      "rule": "M1",
-      "row": "cron:.github/workflows/ops-d1-size-report.yml#41 5 * * *",
-      "capability": "stale-alarm",
-      "company": false
-    },
-    {
-      "id": "e8ecab7d62db951a",
-      "rule": "M1",
-      "row": "cron:.github/workflows/ops-housekeeping.yml#0 3 * * *",
-      "capability": "stale-alarm",
-      "company": false
-    },
-    {
-      "id": "6f49e355135b065f",
-      "rule": "M1",
-      "row": "cron:.github/workflows/ops-pins-soaked.yml#30 0 * * *",
-      "capability": "stale-alarm",
-      "company": false
-    },
-    {
-      "id": "bb463ef6aefe7bd5",
-      "rule": "M1",
-      "row": "cron:.github/workflows/ops-telemetry-probe.yml#17 */6 * * *",
-      "capability": "stale-alarm",
-      "company": false
-    },
-    {
       "id": "0274f8141ccbb37c",
       "rule": "M1",
       "row": "cron:private/account/wrangler.toml#*/5 * * * *",
@@ -672,13 +602,6 @@
       "rule": "M2",
       "row": "matrix",
       "capability": "release-smoke",
-      "company": false
-    },
-    {
-      "id": "fad6b938c337ec43",
-      "rule": "M2",
-      "row": "matrix",
-      "capability": "stale-alarm",
       "company": false
     }
   ]
