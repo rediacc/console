@@ -8,6 +8,7 @@ from __future__ import annotations
 import importlib
 import json
 import re
+import subprocess
 from typing import TYPE_CHECKING
 
 import pytest
@@ -138,3 +139,22 @@ def test_live_tier_region_check_reads_the_row_tree(tmp_path, monkeypatch):
     assert not any("region 'oc'" in p for p in problems)
     bad = live_tier.validate_row({"region": "zz"}, checks={})
     assert any("region 'zz' is not null or one of eu, us, asia, oc" in p for p in bad)
+
+
+def test_live_tier_region_check_reads_the_row_tree_not_the_checkout(tmp_path, monkeypatch):
+    """With `root`, the region list comes from the row's own tree (`at.regions()`), never the checkout's (review 7938d3d6.2).
+
+    The row names HEAD of the real repository, whose regions.json has no `oc`; the checkout (ROOT_ENV) is the fixture that adds it. A check that read the checkout would accept `oc`; the row's tree must refuse it. The no-root call beside it is the control that the checkout really does carry `oc`.
+    """
+    repo = paths.repo_root()
+
+    def rev(spec):
+        return subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", spec], capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    row = {"region": "oc", "head": rev("HEAD"), "tree": rev("HEAD^{tree}")}
+    monkeypatch.setenv(paths.ROOT_ENV, str(fixture_root(tmp_path)))
+    assert not any("region 'oc'" in p for p in live_tier.validate_row(dict(row), checks={}))
+    at_tree = live_tier.validate_row(dict(row), checks={}, root=repo)
+    assert any("region 'oc' is not null or one of eu, us, asia" in p for p in at_tree), at_tree
