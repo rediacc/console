@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from typing import Any
 
 import pytest
 
@@ -17,7 +18,7 @@ GC = wlfix.import_wl("wl_gatecontract")
 
 # The row C3 asks for in .claude/config/effort.json, given here so the verdict does not depend on whether the table already carries it.
 TABLE = {"checks": {"gate-contract": {"block": "smart", "advise": "low"}}}
-BASE_DOC = {
+BASE_DOC: dict[str, Any] = {
     "schema": 1,
     "wholeTree": {"check:ci-old": "BLOCKER: reads every tracked file by design"},
     "overBudget": {},

@@ -5410,6 +5410,7 @@
     "paths": [
       ".ci/rediacc_ci/housekeeping/cf_leftovers.py"
     ],
+    "pathsOrigin": "declared",
     "leaves": [
       ".ci/rediacc_ci/housekeeping/cf_leftovers.py"
     ],

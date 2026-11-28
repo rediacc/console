@@ -17,6 +17,8 @@ from rediacc_hooks.guards import _edit_suite
 _SPEC = importlib.util.spec_from_file_location(
     "gate_contract_edit_suite", pathlib.Path(__file__).with_name("test-block_gate_contract_edit.py")
 )
+if _SPEC is None or _SPEC.loader is None:
+    raise ImportError("test-block_gate_contract_edit.py cannot be loaded beside this suite")
 EDIT_SUITE = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(EDIT_SUITE)
 _ = _hookpath

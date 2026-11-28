@@ -780,6 +780,8 @@ def validate_row(
     at = None if root is None else _row_sources(row, root, successor_of)
     if row.get("region") is not None:
         try:
+            if isinstance(at, RegistryError):
+                raise at
             known = region_reader.region_ids(None if at is None else at.regions())
         except (RegistryError, OSError, ValueError, LookupError, TypeError) as exc:
             known = None

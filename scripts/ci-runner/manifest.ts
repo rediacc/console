@@ -5086,6 +5086,7 @@ export const GATES: readonly GateSpec[] = [
     budgetS: 90,
     gate: true,
     paths: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
+    pathsOrigin: 'declared',
     leaves: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
     ci: {
       kind: 'local-only',

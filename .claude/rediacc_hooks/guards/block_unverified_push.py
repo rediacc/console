@@ -1027,7 +1027,7 @@ def tree_chain_between(newest_first, frm, to):
         bottom = newest_first.index(frm, top + 1)
     except ValueError:
         return None
-    out = []
+    out: list[str] = []
     for t in reversed(newest_first[top : bottom + 1]):
         if not out or out[-1] != t:
             out.append(t)

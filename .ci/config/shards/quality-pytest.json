@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 6,
-  "generatedAt": "2026-11-28T17:34:30.707Z",
+  "generatedAt": "2026-11-28T20:05:29.233Z",
   "legs": [
     {
       "index": 1,
@@ -152,6 +152,7 @@
         "pytest:.ci/rediacc_ci/tests/test_setup_inotify.py",
         "pytest:.ci/rediacc_ci/tests/test_setup_install_deps.py",
         "pytest:.ci/rediacc_ci/tests/test_setup_tools.py",
+        "pytest:.ci/rediacc_ci/tests/test_setup_workspace_safe_directory.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_linux_packages.py",
         "pytest:.ci/rediacc_ci/tests/test_workflow_local_release_assist_admit.py",
         "pytest:.ci/rediacc_ci/tests/test_workflow_start_account_tree.py",
