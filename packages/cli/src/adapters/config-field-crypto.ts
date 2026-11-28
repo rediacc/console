@@ -258,7 +258,7 @@ async function openOrExplain(
   blob: EncryptedBlob,
   fieldKey: () => Promise<CryptoKey>,
   password: string | undefined,
-  opened: number
+  v2Opened: number
 ): Promise<string> {
   try {
     return await openBlob(config, pointer, blob, fieldKey, password);
@@ -267,7 +267,7 @@ async function openOrExplain(
     const blobs = config.encryption?.encryptedFields ?? {};
     if (
       keyLoss &&
-      (await damagedUnderGoodKey(config, pointer, blobs, fieldKey, password, opened))
+      (await damagedUnderGoodKey(config, pointer, blobs, fieldKey, password, v2Opened))
     ) {
       throw new Error(
         `sealed field ${pointer} is damaged: the seal key opens the other fields but not this one`
@@ -285,16 +285,16 @@ function hasBlobShape(data: string): boolean {
   );
 }
 
-/** An auth failure under a keyring key is key loss only when the key opens nothing: if it opens another v2 blob of this config, the key is right and the failing blob is damaged. */
+/** An auth failure under a keyring key is key loss only when the key opens nothing: if it opens another v2 blob of this config, the key is right and the failing blob is damaged. `v2Opened` counts only the v2 blobs this call already opened; a legacy blob opens under the password alone and says nothing about the keyring key. */
 async function damagedUnderGoodKey(
   config: RdcConfig,
   failed: string,
   blobs: Blobs,
   fieldKey: () => Promise<CryptoKey>,
   password: string | undefined,
-  alreadyOpened: number
+  v2Opened: number
 ): Promise<boolean> {
-  if (alreadyOpened > 0) return true;
+  if (v2Opened > 0) return true;
   for (const [pointer, blob] of Object.entries(blobs)) {
     if (pointer === failed || blob.v !== 2) continue;
     try {
@@ -331,10 +331,10 @@ export async function decryptConfigFields(
   const fieldKey = () => (derived ??= deriveFieldKey(config, password));
 
   let result: RdcConfig = config;
-  let opened = 0;
+  let v2Opened = 0;
   for (const [pointer, blob] of Object.entries(encryptedFields)) {
-    const json = await openOrExplain(config, pointer, blob, fieldKey, password, opened);
-    opened++;
+    const json = await openOrExplain(config, pointer, blob, fieldKey, password, v2Opened);
+    if (blob.v === 2) v2Opened++;
     result = setByPointer(result, pointer, JSON.parse(json)) as RdcConfig;
   }
 

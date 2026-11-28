@@ -238,6 +238,32 @@ describe('master-password and stacked modes', () => {
     };
     await expect(decryptConfigFields(otherKey, PASSWORD)).rejects.toBeInstanceOf(SealKeyLostError);
   });
+
+  it('a legacy blob the password opens does not vouch for the keyring key: a v2 failure after it is still key loss', async () => {
+    const keyringId = await mintKey();
+    const sealed = await encryptConfigFields(
+      fixture({ mode: 'keyring+master-password', keyringId }),
+      PASSWORD
+    );
+    const fields = sealed.encryption!.encryptedFields!;
+    const legacyData = await nodeCryptoProvider.encrypt(JSON.stringify(DNS_TOKEN), PASSWORD);
+    const other = await mintKey();
+    const lostKey: RdcConfig = {
+      ...sealed,
+      encryption: {
+        ...sealed.encryption!,
+        keyringId: other,
+        // The legacy blob comes first, so it is opened before the v2 one fails.
+        encryptedFields: {
+          '/credentials/cfDnsApiToken': { data: legacyData },
+          '/credentials/ssh/privateKey': fields['/credentials/ssh/privateKey'],
+        },
+      },
+    } as RdcConfig;
+    const error = await decryptConfigFields(lostKey, PASSWORD).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(SealKeyLostError);
+    expect((error as SealKeyLostError).reason).toBe('auth');
+  });
 });
 
 describe('nodeCryptoProvider.deriveKey', () => {
