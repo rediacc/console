@@ -32,6 +32,7 @@ atexit.register(shutil.rmtree, SCRATCH, True)
 TABLE = {"checks": {"deploy-inventory": {"block": "high", "advise": "low"}}}
 HELD_KEY = "1a2b3c4d"
 NEW_KEY = "5e6f7a8b"
+PLANTED = "zqplantedco"
 
 
 class Tally:
@@ -126,6 +127,42 @@ def main():
     check(
         "no company label reaches the report",
         GATE.COVERED["name"] not in (t_high or "") and GATE.UNCOVERED["name"] not in (t_high or ""),
+    )
+
+    # 3b. a company label planted in every free-text field of a cache cell is masked (review 236536d4.1)
+    leak = wl_gh.import_ci("rediacc_ci.quality.enterprise_leak")
+    host = "%s.%s" % (PLANTED, leak.well_known.PRODUCT_DOMAIN)
+    root = tree("planted")
+    cell = company_cell(NEW_KEY, False)
+    cell["closes"] = (
+        "redeploy account-%s and proxy-%s, probe %s, then cf_inventory target set enterprise-company:control-d1"
+        % (PLANTED, PLANTED, host)
+    )
+    cell["detail"] = "account-%s answered 500" % PLANTED
+    cache(root, [cell])
+    _v, t = D.verdict(root, "high", TABLE, GATE)
+    check(
+        "a company label planted in closes and detail never prints",
+        PLANTED not in (t or ""),
+        t or "",
+    )
+    check("the planted label prints as a masked token", "account-<company-" in (t or ""), t or "")
+    check("the family id stays readable", "enterprise-company:control-d1" in (t or ""), t or "")
+    # The control's other half: with no masker the same text is withheld, never printed raw.
+    real = wl_gh.import_ci
+    wl_gh.import_ci = lambda name: (
+        (_ for _ in ()).throw(ImportError("planted"))
+        if name.endswith("enterprise_leak")
+        else real(name)
+    )
+    try:
+        _v, t = D.verdict(root, "high", TABLE, GATE)
+    finally:
+        wl_gh.import_ci = real
+    check(
+        "an unbuildable masker withholds the text",
+        PLANTED not in (t or "") and "withheld" in (t or ""),
+        t or "",
     )
 
     # 4. no cache: the static half alone, said so

@@ -93,7 +93,7 @@ def findings(root, gate=None):
     )
 
 
-def _row_lines(found):
+def _row_lines(found, mask):
     by_row: dict[str, list[dict]] = {}
     for f in found:
         by_row.setdefault(str(f.get("row") or "?"), []).append(f)
@@ -102,13 +102,19 @@ def _row_lines(found):
         :MAX_ROWS
     ]:
         cells = by_row[row]
-        lines.append("  %s:" % row)
+        lines.append("  %s:" % mask(row))
         for f in cells[:MAX_CELLS]:
             cap = f.get("capability") or f.get("rule")
             mark = "held" if f.get("baselined") else "NEW"
             lines.append(
                 "    %s %s %s: %s; closes with: %s"
-                % (mark, f.get("rule"), cap, f.get("detail"), f.get("closes"))
+                % (
+                    mark,
+                    f.get("rule"),
+                    mask(str(cap)),
+                    mask(str(f.get("detail"))),
+                    mask(str(f.get("closes"))),
+                )
             )
         if len(cells) > MAX_CELLS:
             lines.append("    (+%d more)" % (len(cells) - MAX_CELLS))
@@ -117,17 +123,32 @@ def _row_lines(found):
     return lines
 
 
+def masker(gate=None):
+    """The mask every printed field goes through: the gate's company masker (rediacc_ci.quality.enterprise_leak.Masker, the one check:ci-cf-inventory prints through), with the company family's own id kept public. When it cannot be built, a mask that withholds the text, so a label never prints unmasked (review 236536d4.1)."""
+    try:
+        leak = wl_gh.import_ci("rediacc_ci.quality.enterprise_leak")
+        m = leak.Masker.for_tree()
+        family = (gate or gate_module()).cf_inventory.COMPANY_FAMILY
+        m.public_names = m.public_names | {family}
+        return m.mask
+    except Exception as exc:  # an unbuildable masker withholds, never leaks
+        why = "%s: %s" % (type(exc).__name__, str(exc)[:80])
+        return lambda s: "(withheld: the company masker cannot be built, %s)" % why if s else s
+
+
 def text(root, gate=None):
     """(text, has_new), or (None, False) when nothing is missing or nothing could be read."""
     found, source, error = findings(root, gate)
     if error:
-        return V_DEPLOY_INVENTORY_CANNOT % error, True
+        return V_DEPLOY_INVENTORY_CANNOT % masker(gate)(error), True
     if not found:
         return None, False
     new = [f for f in found if not f.get("baselined")]
     held = [f for f in found if f.get("baselined")]
+    mask = masker(gate)
     return (
-        V_DEPLOY_INVENTORY % (len(new), len(held), source, "\n".join(_row_lines(new + held))),
+        V_DEPLOY_INVENTORY
+        % (len(new), len(held), mask(source), "\n".join(_row_lines(new + held, mask))),
         bool(new),
     )
 
