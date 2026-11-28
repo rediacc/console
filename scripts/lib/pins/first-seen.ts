@@ -10,8 +10,10 @@
  * appears today is deferred; one whose recorded first sight is past the window is stale.
  *
  * The ledger is `.ci/cache/pins/first-seen.json` (gitignored scratch), so a gate run never writes the
- * tracked tree. A lost ledger (a fresh CI checkout) re-dates the version to today, which only defers
- * it further and so fails closed.
+ * tracked tree. A checkout with no ledger file (every fresh CI checkout) has no history, decided once
+ * when the ledger is opened: for that whole run every version it has never seen ages by its build
+ * date, so a stale pin still fails there (review 10b1d669.1), and the sightings the run records are
+ * the history the next run on that checkout reads.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -80,7 +82,7 @@ export function indexedAtMs(
   if (buildMs === null) return null;
   let seen = ledger.get(key);
   if (seen === null) {
-    // No history at all (a fresh checkout, CI): age by the build date, so the gate can still fail there. With history, the version is first seen now.
+    // No history when the ledger was opened (a fresh checkout, CI): age by the build date for the whole run, even after an earlier key's record() created the file, so the gate can still fail there. With history, the version is first seen now.
     const history = ledger.known();
     ledger.record(key, nowMs);
     if (!history) return buildMs;
