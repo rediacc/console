@@ -4158,55 +4158,102 @@ CARRIED_REDS_REL = pathlib.Path(".ci") / "config" / "carried-reds.json"
 CARRIED_REASON_MIN, CARRIED_STAR_REASON_MIN = 80, 160
 
 
+def _carry_pattern_re(glob):
+    """A carried finding-key pattern as an anchored regex, the twin of block_unverified_push.carry_pattern_re: `*` matches any run of characters, every other character (`?` and `[` included) is literal."""
+    return re.compile(
+        "^%s$" % "".join(".*" if ch == "*" else re.escape(ch) for ch in glob), re.DOTALL
+    )
+
+
+#: Receipt verdicts of a gate that did not run here; the guard does not read a carry of one as stale (block_unverified_push.NOT_RUN_VERDICTS).
+CARRIED_NOT_RUN_VERDICTS = ("deferred", "ciOnly", "blocked")
+
+
 def carried_only(doc, carried_doc, today=None):
-    """Whether receipt `doc` is red only on gates carried-reds.json (`carried_doc`, parsed) carries, the way the push guard reads it (block_unverified_push.carried_verdict) and ci:quick's follow pass does (quick-clone.ts carriedOnly): something failed and every failed gate is carried whole (`*`), or each finding key the receipt recorded for it is named by a keyed entry or matched by an unexpired pattern entry, by an entry whose reason clears the guard's bar. Since R3 (PLAN-ciquick-gate-contract) a carried key the run did not report only warns, so it does not refuse here either; a carried GATE that is not red, an expired or match-all pattern, and a red with no recorded key still refuse. Pure (#68452957)."""
+    """Whether receipt `doc` is red only on gates carried-reds.json (`carried_doc`, parsed) carries, the way the push guard reads it (block_unverified_push.carried_verdict) and ci:quick's follow pass does (quick-clone.ts carriedOnly, the twin judged by the same rules): something failed and every failed gate is carried whole (`*`, for a gate that recorded no key list), or each string finding key the receipt recorded for it is named by a keyed entry or matched by a live pattern (only `*` is special), by an entry whose reason clears the guard's bar.
+
+    It refuses wherever the guard refuses: a schema error (no `version: 2`, an entry with no gate, an empty key list, a pattern with no `expires` or one matching every key, one gate carried both by `*` and by keys), a keyed or `*` carry of a gate that is neither red nor recorded as not run, a red with no recorded key under a keyed or pattern carry, a key nothing covers. A carried key the run did not report, and a gate carried only by patterns that is not red, only warn at the guard and do not refuse here (#68452957, R3). It is STRICTER than the guard in one place: every pattern entry's own `expires` refuses once past, under the reason bar too and beside a later entry for the same glob, which the guard skips or merges away; an extra refusal only costs a follow. Pure given `today` (`YYYY-MM-DD`); with none it reads the UTC day."""
     import datetime as _dt
-    import fnmatch as _fn
 
     failed = doc.get("failed") if isinstance(doc, dict) else None
+    failed = [g for g in failed if isinstance(g, str)] if isinstance(failed, list) else []
     # A gate that could not run here (`blocked`) is admitted by the guard as it is, so it does not decide this either.
-    if not isinstance(failed, list) or not failed:
+    if not failed:
         return False
     day = today or _dt.datetime.now(_dt.UTC).strftime("%Y-%m-%d")
-    entries = carried_doc.get("carried") if isinstance(carried_doc, dict) else None
-    keyed: dict[object, set[str]] = {}
-    star: set[object] = set()
-    patterns: dict[object, list[str]] = {}
-    for e in entries or []:
-        if not isinstance(e, dict):
-            continue
+    if not isinstance(carried_doc, dict) or carried_doc.get("version") != 2:
+        return False
+    entries = carried_doc.get("carried")
+    if not isinstance(entries, list):
+        return False
+    keyed: dict[str, set[str]] = {}
+    star: set[str] = set()
+    patterns: dict[str, list[str]] = {}
+    shapes: dict[str, str] = {}
+    for e in entries:
+        gate = e.get("gate") if isinstance(e, dict) else None
+        if not isinstance(gate, str) or not gate:
+            return False
         raw_reason = e.get("reason")
         reason = raw_reason if isinstance(raw_reason, str) else ""
-        gate = e.get("gate")
-        pats = e.get("patterns")
-        if isinstance(pats, list):
-            expires = e.get("expires")
-            if not isinstance(expires, str) or expires < day:
-                return False  # a pattern with no expiry, or past it, blocks at the guard
-            if any(not isinstance(p, str) or set(p) <= {"*"} for p in pats):
-                return False  # a match-all pattern is a schema error at the guard
-            if len(reason) >= CARRIED_REASON_MIN:
-                patterns.setdefault(gate, []).extend(pats)
-            continue
         findings = e.get("findings")
-        if len(reason) < (CARRIED_STAR_REASON_MIN if findings == "*" else CARRIED_REASON_MIN):
+        pats = e.get("patterns")
+        if pats is not None:
+            if findings is not None or not isinstance(pats, list) or not pats:
+                return False
+            if any(not isinstance(p, str) or not p or set(p) == {"*"} for p in pats):
+                return False  # an empty or match-all pattern is a schema error at the guard
+            expires = e.get("expires")
+            if not isinstance(expires, str) or not re.match(r"^\d{4}-\d{2}-\d{2}$", expires):
+                return False  # a pattern with no expiry is a schema error at the guard
+            if expires < day:
+                return False  # past its expiry, before the reason bar: the strict side
+            shape = "keys"
+        elif findings == "*":
+            shape = "*"
+        elif (
+            isinstance(findings, list)
+            and findings
+            and all(isinstance(k, str) and k for k in findings)
+        ):
+            shape = "keys"
+        else:
+            return False
+        if shapes.setdefault(gate, shape) != shape:
+            return False
+        if len(reason) < (CARRIED_STAR_REASON_MIN if shape == "*" else CARRIED_REASON_MIN):
             continue
-        if findings == "*":
+        if pats is not None:
+            patterns.setdefault(gate, []).extend(pats)
+        elif shape == "*":
             star.add(gate)
-        elif isinstance(findings, list):
+        else:
             keyed.setdefault(gate, set()).update(findings)
     recorded = doc.get("findings") if isinstance(doc.get("findings"), dict) else {}
-    if any(gate not in failed for gate in set(keyed) | star):
-        return False  # a carried gate that is not red is stale, and the guard refuses it
+    gates = doc.get("gates") if isinstance(doc.get("gates"), dict) else {}
+    not_run = {
+        g
+        for g, v in gates.items()
+        if isinstance(v, dict) and v.get("verdict") in CARRIED_NOT_RUN_VERDICTS
+    }
+    if any(gate not in failed and gate not in not_run for gate in set(keyed) | star):
+        return (
+            False  # a keyed or `*` carried gate that is not red is stale, and the guard refuses it
+        )
     for gate in failed:
+        raw = recorded.get(gate)
         if gate in star:
+            if isinstance(raw, list):
+                return False  # the guard refuses `*` for a gate that records keys
             continue
-        keys = recorded.get(gate)
-        if not isinstance(keys, list) or not keys:
+        if gate not in keyed and gate not in patterns:
+            return False
+        keys = [k for k in raw if isinstance(k, str)] if isinstance(raw, list) else []
+        if not keys:
             return False  # a red naming no finding is not covered by a keyed or pattern carry
         named = keyed.get(gate, set())
-        pats = patterns.get(gate, [])
-        if not all(k in named or any(_fn.fnmatchcase(k, p) for p in pats) for k in keys):
+        res = [_carry_pattern_re(p) for p in patterns.get(gate, [])]
+        if not all(k in named or any(r.match(k) for r in res) for k in keys):
             return False
     return True
 

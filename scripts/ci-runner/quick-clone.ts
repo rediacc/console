@@ -23,7 +23,6 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
-import type { CarriedEntry } from './report.js';
 
 const RECEIPT_REL = path.join('.ci', 'cache', 'prepush-receipt.json');
 /** Where a pinned run's runner writes its receipt. Removed before each pinned run, so the runner never advances an earlier pinned receipt and always leaves a whole one to archive. */
@@ -840,99 +839,105 @@ function carryPatternRe(glob: string): RegExp {
   return new RegExp(`^${body}$`, 's');
 }
 
-/** carried-reds.json as the push guard's parse_carry_doc reads it, for what `carriedOnly` needs: the keyed and whole-gate entries over the reason bar (block_unverified_push REASON_MIN 80, STAR_REASON_MIN 160 for `*`; an entry under it carries nothing), the pattern entries over REASON_MIN grouped by gate with their expiry, and whether the text is usable at all. A pattern entry with no `expires` date is a schema error, which the guard refuses, so it makes the whole file unusable here too. Unparseable text is unusable. */
-function readCarry(text: string | undefined):
-  | {
-      entries: CarriedEntry[];
-      patterns: Map<string, Map<string, string>>;
-      carrying: Map<string, Map<string, string>>;
-    }
+/** The receipt verdicts of a gate that did not run here; the guard does not read a carry of one as stale (block_unverified_push.NOT_RUN_VERDICTS). */
+const NOT_RUN_VERDICTS: ReadonlySet<string> = new Set(['deferred', 'ciOnly', 'blocked']);
+
+/** A non-empty list of non-empty strings. */
+const isKeyList = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.length > 0 && v.every((k) => typeof k === 'string' && k !== '');
+
+/**
+ * carried-reds.json as the push guard's parse_carry_doc reads it, for what `carriedOnly` needs: the whole-gate (`*`) gates, the keyed gates with their keys unioned across entries, and the pattern globs by gate, each from an entry whose reason clears the bar (block_unverified_push REASON_MIN 80, STAR_REASON_MIN 160 for `*`; an entry under it carries nothing). Undefined (nothing carried) on whatever the guard reads as a schema error: unparseable text, no `version: 2`, no `carried` list, an entry with no gate, an empty key list, a pattern entry beside `findings`, with an empty or match-all glob or with no `expires` date, one gate carried both by `*` and by keys. Also undefined, on the strict side of the guard, when any pattern entry is past its `expires` on `today`: read per entry, before the reason bar, so neither an under-bar entry nor a later entry for the same glob hides it (the guard skips the first and merges the second away); an extra refusal only costs a follow.
+ */
+function readCarry(
+  text: string | undefined,
+  today: string
+):
+  | { star: Set<string>; keyed: Map<string, Set<string>>; patterns: Map<string, string[]> }
   | undefined {
   if (text === undefined) return undefined;
+  let parsed: unknown;
   try {
-    const doc = JSON.parse(text) as { carried?: unknown };
-    if (!Array.isArray(doc.carried)) return undefined;
-    const entries: CarriedEntry[] = [];
-    const patterns = new Map<string, Map<string, string>>();
-    const carrying = new Map<string, Map<string, string>>();
-    for (const e of doc.carried) {
-      const x = e as {
-        gate?: unknown;
-        findings?: unknown;
-        patterns?: unknown;
-        reason?: unknown;
-        expires?: unknown;
-      };
-      if (typeof x.gate !== 'string') return undefined;
-      const reason = typeof x.reason === 'string' ? x.reason : '';
-      if (x.patterns !== undefined) {
-        const globs = x.patterns;
-        if (
-          x.findings !== undefined ||
-          !Array.isArray(globs) ||
-          globs.length === 0 ||
-          !globs.every((g) => typeof g === 'string' && g !== '') ||
-          typeof x.expires !== 'string' ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(x.expires)
-        )
-          return undefined;
-        const mine = patterns.get(x.gate) ?? new Map<string, string>();
-        // The expiry is read before the reason bar: an expired pattern refuses whatever its reason, and `carrying` holds only the globs whose reason clears the bar, the ones that may cover a key.
-        for (const g of globs as string[]) {
-          const was = mine.get(g) ?? '';
-          mine.set(g, x.expires > was ? x.expires : was);
-          if (reason.length >= 80) {
-            const live = carrying.get(x.gate) ?? new Map<string, string>();
-            live.set(g, mine.get(g) ?? x.expires);
-            carrying.set(x.gate, live);
-          }
-        }
-        patterns.set(x.gate, mine);
-        continue;
-      }
-      if (x.findings === '*') {
-        if (reason.length >= 160) entries.push({ gate: x.gate, findings: '*' });
-      } else if (Array.isArray(x.findings) && x.findings.every((k) => typeof k === 'string')) {
-        if (reason.length >= 80) entries.push({ gate: x.gate, findings: x.findings as string[] });
-      } else return undefined;
-    }
-    return { entries, patterns, carrying };
+    parsed = JSON.parse(text);
   } catch {
     return undefined;
   }
+  if (parsed === null || typeof parsed !== 'object') return undefined;
+  const doc = parsed as { version?: unknown; carried?: unknown };
+  if (doc.version !== 2) return undefined;
+  if (!Array.isArray(doc.carried)) return undefined;
+  const star = new Set<string>();
+  const keyed = new Map<string, Set<string>>();
+  const patterns = new Map<string, string[]>();
+  const shapes = new Map<string, 'keys' | '*'>();
+  for (const e of doc.carried) {
+    const x = (e ?? {}) as {
+      gate?: unknown;
+      findings?: unknown;
+      patterns?: unknown;
+      reason?: unknown;
+      expires?: unknown;
+    };
+    if (typeof x.gate !== 'string' || x.gate === '') return undefined;
+    const reason = typeof x.reason === 'string' ? x.reason : '';
+    let shape: 'keys' | '*';
+    if (x.patterns !== undefined && x.patterns !== null) {
+      if (x.findings !== undefined && x.findings !== null) return undefined;
+      if (!isKeyList(x.patterns) || x.patterns.some((g) => /^\*+$/.test(g))) return undefined;
+      if (typeof x.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.expires)) return undefined;
+      if (x.expires < today) return undefined;
+      shape = 'keys';
+    } else if (x.findings === '*') shape = '*';
+    else if (isKeyList(x.findings)) shape = 'keys';
+    else return undefined;
+    if ((shapes.get(x.gate) ?? shape) !== shape) return undefined;
+    shapes.set(x.gate, shape);
+    if (reason.length < (shape === '*' ? 160 : 80)) continue;
+    if (isKeyList(x.patterns))
+      patterns.set(x.gate, [...(patterns.get(x.gate) ?? []), ...x.patterns]);
+    else if (shape === '*') star.add(x.gate);
+    else {
+      const keys = keyed.get(x.gate) ?? new Set<string>();
+      for (const k of x.findings as string[]) keys.add(k);
+      keyed.set(x.gate, keys);
+    }
+  }
+  return { star, keyed, patterns };
 }
 
-/** Whether a RED receipt is red only on gates `.ci/config/carried-reds.json` carries, the way the push guard reads it (block_unverified_push.carried_verdict): something failed and every failed gate is carried whole (`*`), or every key the receipt recorded for it is a carried key or matches a pattern still inside its `expires` day (`today`, UTC `YYYY-MM-DD`).
- * Such a run is not green, and its exit stays 1, but it may still be carried forward to HEAD, because the push guard would admit it there (#68452957). Like the guard it WARNS and does not refuse on a carried key the run did not report (flapping findings), refuses on any key nothing carries, refuses on a pattern past its expiry anywhere in the file, and refuses on a keyed or whole-gate carry of a gate that is not failing. Pure. */
+/** Whether a RED receipt is red only on gates `.ci/config/carried-reds.json` carries, the way the push guard reads it (block_unverified_push.carried_verdict): something failed and every failed gate is carried whole (`*`, for a gate that recorded no key list), or every string key the receipt recorded for it is a carried key or matches a live pattern (only `*` is special). The twin of wl_review.py `carried_only`, judged by the same rules.
+ * Such a run is not green, and its exit stays 1, but it may still be carried forward to HEAD, because the push guard would admit it there (#68452957). Like the guard it WARNS and does not refuse on a carried key the run did not report (flapping findings) or on a gate carried only by patterns that is not red; it refuses on a schema error (`readCarry`), on a key nothing covers, on a red that recorded no key under a keyed or pattern carry, and on a keyed or `*` carry of a gate that is neither red nor recorded as not run. Stricter than the guard in one place: any pattern entry past its `expires` refuses (`readCarry`). Pure given `today` (UTC `YYYY-MM-DD`); its default reads the clock. */
 export function carriedOnly(
   receipt: ReceiptShape | undefined,
   carriedText: string | undefined,
   today: string = new Date().toISOString().slice(0, 10)
 ): boolean {
   if (receipt === undefined || receipt.whole !== true) return false;
-  const failed = receipt.failed ?? [];
+  const failed = (receipt.failed ?? []).filter((g): g is string => typeof g === 'string');
   // A gate that could not run here (`blocked`) is admitted by the guard as it is, so it does not decide this either.
   if (failed.length === 0) return false;
-  const carry = readCarry(carriedText);
+  const carry = readCarry(carriedText, today);
   if (carry === undefined) return false;
-  const live = new Map<string, RegExp[]>();
-  for (const globs of carry.patterns.values())
-    for (const expires of globs.values()) if (expires < today) return false;
-  for (const [gate, globs] of carry.carrying)
-    for (const glob of globs.keys())
-      live.set(gate, [...(live.get(gate) ?? []), carryPatternRe(glob)]);
-  // A keyed or whole-gate carry of a gate that is not red is stale: the guard refuses it. A gate carried only by patterns that did not fail is a warning there.
-  if (carry.entries.some((c) => !failed.includes(c.gate))) return false;
+  const notRun = new Set(
+    Object.entries(receipt.gates ?? {})
+      .filter(([, g]) => NOT_RUN_VERDICTS.has(g?.verdict ?? ''))
+      .map(([id]) => id)
+  );
+  // A keyed or whole-gate carry of a gate that is neither red nor recorded as not run is stale: the guard refuses it. A gate carried only by patterns that did not fail is a warning there.
+  for (const gate of [...carry.star, ...carry.keyed.keys()])
+    if (!failed.includes(gate) && !notRun.has(gate)) return false;
   return failed.every((id) => {
-    const keys = receipt.findings?.[id] ?? null;
-    const entry = carry.entries.find((c) => c.gate === id);
-    const res = live.get(id) ?? [];
-    if (entry === undefined && res.length === 0) return false;
-    if (entry?.findings === '*') return true;
+    const raw: unknown = receipt.findings?.[id];
+    // The guard refuses `*` for a gate that records a key list, an empty one included.
+    if (carry.star.has(id)) return !Array.isArray(raw);
+    const named = carry.keyed.get(id);
+    const globs = carry.patterns.get(id) ?? [];
+    if (named === undefined && globs.length === 0) return false;
+    const keys = Array.isArray(raw) ? raw.filter((k): k is string => typeof k === 'string') : [];
     // A red that names no key is not covered by a keyed or pattern carry: `every` on an empty list would pass it.
-    if (keys === null || keys.length === 0) return false;
-    const set = new Set(entry?.findings ?? []);
-    return keys.every((k) => set.has(k) || res.some((re) => re.test(k)));
+    if (keys.length === 0) return false;
+    const res = globs.map(carryPatternRe);
+    return keys.every((k) => named?.has(k) === true || res.some((re) => re.test(k)));
   });
 }
 
@@ -2518,8 +2523,82 @@ export async function quickCloneSelftest(
           patDoc('2026-12-01', 'pytest-slow:*'),
           '2026-11-28'
         ) &&
-        carriedOnly(redOn(['a'], { a: [] }), doc(star)),
-      'R3 review: a red naming no key is not carried by a keyed or pattern carry, and a whole-gate carry still is'
+        carriedOnly(redOn(['a']), doc(star)) &&
+        !carriedOnly(redOn(['a'], { a: [] }), doc(star)),
+      'R3 review: a red naming no key is not carried by a keyed or pattern carry; a whole-gate carry is, for a gate that recorded no key list (the guard refuses `*` beside a recorded list, even an empty one)'
+    );
+    // The twin of wl_review.carried_only, judged by the same rules (test-review-mark.py holds the Python cases against the guard itself).
+    const raw = (carried: unknown[], extra: Record<string, unknown> = { version: 2 }): string =>
+      JSON.stringify({ ...extra, carried });
+    const LONG = 'r'.repeat(200);
+    const livePat = { gate: 'p', patterns: ['pytest-slow:*'], reason: LONG, expires: '2999-01-01' };
+    const keyedB = { gate: 'b', findings: ['k1', 'k2'], reason: LONG };
+    const day = '2026-11-28';
+    check(
+      !carriedOnly(slow, raw([{ ...livePat, patterns: ['**'] }]), day) &&
+        !carriedOnly(slow, raw([livePat], {}), day) &&
+        !carriedOnly(
+          redOn(['b'], { b: ['k1'] }),
+          raw([keyedB, { ...keyedB, findings: [] }]),
+          day
+        ) &&
+        !carriedOnly(
+          redOn(['b'], {}),
+          raw([keyedB, { gate: 'b', findings: '*', reason: LONG }]),
+          day
+        ),
+      'schema errors the guard refuses refuse here: a match-all pattern, no version 2, an empty key list, one gate carried by `*` and by keys'
+    );
+    check(
+      carriedOnly(redOn(['b'], { b: ['k1'] }), raw([keyedB, livePat]), day) &&
+        carriedOnly(
+          { ...redOn(['b'], { b: ['k1'] }), gates: { a: { verdict: 'deferred' } } },
+          raw([keyedB, { gate: 'a', findings: '*', reason: LONG }]),
+          day
+        ) &&
+        !carriedOnly(
+          redOn(['b'], { b: ['k1'] }),
+          raw([keyedB, { gate: 'a', findings: '*', reason: LONG }]),
+          day
+        ) &&
+        carriedOnly(
+          redOn(['b'], { b: ['k1', 'k3'] }),
+          raw([keyedB, { gate: 'b', findings: ['k3'], reason: LONG }]),
+          day
+        ),
+      'a pattern-only carry of a gate that is not red is no refusal, a keyed or `*` carry of a gate that did not run is not stale (one that ran green is), and keyed entries for one gate union their keys'
+    );
+    check(
+      carriedOnly(
+        redOn(['p'], { p: ['pytest-slow:a', 5 as unknown as string] }),
+        raw([livePat]),
+        day
+      ) &&
+        !carriedOnly(redOn(['p'], { p: [5 as unknown as string] }), raw([livePat]), day) &&
+        !carriedOnly(
+          redOn(['p'], { p: ['pytest-slow:a'] }),
+          raw([{ ...livePat, patterns: ['pytest-slow:[ab]', 'pytest-slow?a'] }]),
+          day
+        ),
+      'a non-string recorded key is dropped as the guard drops it, and only `*` is special in a pattern'
+    );
+    check(
+      !carriedOnly(
+        redOn(['p'], { p: ['pytest-slow:a'] }),
+        raw([livePat, { ...livePat, expires: '2000-01-01' }]),
+        day
+      ) &&
+        carriedOnly(
+          redOn(['p'], { p: ['pytest-slow:a'] }),
+          raw([{ ...livePat, expires: day }]),
+          day
+        ) &&
+        !carriedOnly(
+          redOn(['p'], { p: ['pytest-slow:a'] }),
+          raw([{ ...livePat, expires: day }]),
+          '2026-11-29'
+        ),
+      'stricter than the guard: an expired pattern entry refuses beside a later entry for the same glob; expiry is read against the given day, through it and not after'
     );
     check(
       !laneOf({ kind: 'clone', pass: ['--only', 'x'], noCarry: false }, false).includes(
