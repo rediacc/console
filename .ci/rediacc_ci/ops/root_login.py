@@ -38,11 +38,12 @@ from typing import NamedTuple
 from urllib.parse import urlsplit
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.ops import login_bench, totp
 
 PROFILE = "root-login"
 TARGETS = ("stable", "edge")
-REGIONS = ("eu", "us", "asia")
+REGIONS = region_reader.Lazy(region_reader.region_ids)
 EMAIL_ENV = "ROOT_EMAIL"
 PW_ENV = "ROOT_PASSWORD"
 SEED_ENV = "ROOT_TOTP_SEED"
@@ -64,10 +65,14 @@ PROBES = {
     "audit": "/admin/activity?type=root_token.session_opened,root_token.call,root_token.ip_bound&pageSize=5",
 }
 CAPTCHA_REFUSAL = "Captcha verification required"
-USAGE = (
-    "usage: root_login --target %s --region %s [--check | --probe %s | --control | --rotate | --password]"
-    % ("|".join(TARGETS), "|".join(REGIONS), "|".join(PROBES))
-)
+
+
+def usage() -> str:
+    return (
+        "usage: root_login --target %s --region %s [--check | --probe %s | --control | --rotate | --password]"
+        % ("|".join(TARGETS), "|".join(REGIONS), "|".join(PROBES))
+    )
+
 
 Runner = Callable[[Sequence[str], Mapping[str, str]], int]
 
@@ -127,18 +132,18 @@ def parse_args(argv: Sequence[str]) -> Options:
             switches.add(flag[2:])
             i += 1
         else:
-            raise RootLoginError("unknown argument %r\n%s" % (flag, USAGE), rc=2)
+            raise RootLoginError("unknown argument %r\n%s" % (flag, usage()), rc=2)
     target, region = found.get("target", ""), found.get("region", "")
     if target not in TARGETS:
-        raise RootLoginError("--target must be one of %s\n%s" % (", ".join(TARGETS), USAGE), rc=2)
+        raise RootLoginError("--target must be one of %s\n%s" % (", ".join(TARGETS), usage()), rc=2)
     if region not in REGIONS:
-        raise RootLoginError("--region must be one of %s\n%s" % (", ".join(REGIONS), USAGE), rc=2)
+        raise RootLoginError("--region must be one of %s\n%s" % (", ".join(REGIONS), usage()), rc=2)
     probe = found.get("probe", "")
     if probe and probe not in PROBES:
-        raise RootLoginError("--probe must be one of %s\n%s" % (", ".join(PROBES), USAGE), rc=2)
+        raise RootLoginError("--probe must be one of %s\n%s" % (", ".join(PROBES), usage()), rc=2)
     if len(switches) + (1 if probe else 0) > 1:
         raise RootLoginError(
-            "--check, --probe, --control, --rotate and --password exclude each other\n%s" % USAGE,
+            "--check, --probe, --control, --rotate and --password exclude each other\n%s" % usage(),
             rc=2,
         )
     return Options(

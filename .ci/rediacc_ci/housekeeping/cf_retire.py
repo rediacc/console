@@ -34,6 +34,7 @@ import sys
 import urllib.parse
 
 from rediacc_ci import paths
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.deploy import r2_promote
 from rediacc_ci.housekeeping import cf_leftovers as cfl
 from rediacc_ci.ops import backup_d1, cf_auth
@@ -43,7 +44,7 @@ from rediacc_ci.well_known import PUBLIC_DATA_BUCKET
 PLAN_NAME = "PLAN-product-domain-rename.md"
 TERMS_PATH = ".ci/config/retired-terms.json"
 RECORD_DIR = ".ci/state/cf-retire"
-REGIONS = ("eu", "us", "asia")
+REGIONS = region_reader.Lazy(region_reader.region_ids)
 OLD_PREFIXES = ("edge-rediacc-", "rediacc-")
 # Operator ruling ASKED:2026-11-13T10:07Z: the public data bucket stays.
 KEEP_NAMES = frozenset({PUBLIC_DATA_BUCKET})

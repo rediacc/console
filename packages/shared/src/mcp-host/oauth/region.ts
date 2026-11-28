@@ -4,8 +4,10 @@
  * A grant id starts `<region>_` (the account's `agentGrantInRegion`), so the id alone says which region's Worker may serve it. A grant presented to another region is refused here, before the grant lookup, the executor and any OAuth state: the answer names the right region's MCP URL when the id carries a known region prefix, and anything else falls through to the bare 401 an unknown grant gets.
  */
 
-/** The regions a grant id may be prefixed with; the bench regions reuse them. */
-export const GRANT_REGIONS: readonly string[] = ['eu', 'us', 'asia'] as const;
+import { BAKED_IN_REGIONS } from '../../regions/index.js';
+
+/** The regions a grant id may be prefixed with, read from regions.json through the shared regions module; the bench regions reuse them. */
+export const GRANT_REGIONS: readonly string[] = BAKED_IN_REGIONS.map((r) => r.id);
 
 /** The grant id a `/g/<id>` path names. */
 const GRANT_PATH = /^\/g\/([A-Za-z0-9_-]{1,64})$/;

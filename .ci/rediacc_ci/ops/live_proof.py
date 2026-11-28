@@ -913,7 +913,9 @@ def _parser() -> argparse.ArgumentParser:
     rec.add_argument("--box", required=True, help="the LP box's signature")
     rec.add_argument("--target", required=True, choices=sorted(S.MAP.live.get("targets") or {}))
     rec.add_argument("--check", required=True)
-    rec.add_argument("--region", default=None, choices=LT.REGIONS)
+    rec.add_argument(
+        "--region", default=None, help="a regions.json region (checked in _validate_request)"
+    )
     rec.add_argument(
         "--machine", default=None, help="narrow a per-machine check to one registry alias"
     )

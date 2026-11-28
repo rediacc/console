@@ -22,6 +22,7 @@ import sys
 import tomllib
 
 from rediacc_ci import paths
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.well_known import (
     BENCH_ORIGIN,
     PROXY_ASIA_HOST,
@@ -67,9 +68,9 @@ CREDITS_BINDING = ("CREDITS", "CreditLedgerGate")
 AI_GATEWAY_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"
 FORBIDDEN_TEXT = "EXECUTOR_TOKEN"
 # Per target, the two vars that bound the executor (PLAN-executor-durable-object-policy.md Design item 2): the caps are decimal strings the Worker parses.
-TARGET_KEYS = ("eu", "us", "asia", "bench-eu", "bench-us", "bench-asia", "dev")
-CAP_BY_TARGET: dict[str, str] = dict.fromkeys(TARGET_KEYS, "25")
-HEAVY_CAP_BY_TARGET: dict[str, str] = dict.fromkeys(TARGET_KEYS, "5")
+TARGET_KEYS = region_reader.Lazy(region_reader.proxy_target_keys)
+CAP = "25"
+HEAVY_CAP = "5"
 EXECUTOR_VARS = ("EXECUTOR_CAP", "EXECUTOR_HEAVY_CAP")
 # The bench config alone may carry the reachability drill's probe redirect (PLAN-org-executor-connect-timeout-relocate box E15); any other target carrying it is refused as a var it may not carry.
 BENCH_OPTIONAL_VARS = frozenset({"EGRESS_DRILL_PROBE"})
@@ -168,9 +169,11 @@ def _region_tokens(regions: list[dict]) -> frozenset[str]:
 
 def executor_vars(key: str) -> tuple[tuple[str, str], ...]:
     """The executor cap vars a target's config carries, from the two per-target tables."""
+    if key not in TARGET_KEYS:
+        raise KeyError(key)
     return (
-        ("EXECUTOR_CAP", CAP_BY_TARGET[key]),
-        ("EXECUTOR_HEAVY_CAP", HEAVY_CAP_BY_TARGET[key]),
+        ("EXECUTOR_CAP", CAP),
+        ("EXECUTOR_HEAVY_CAP", HEAVY_CAP),
     )
 
 

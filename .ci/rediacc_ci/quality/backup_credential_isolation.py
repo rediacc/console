@@ -65,11 +65,12 @@ from dataclasses import dataclass, field
 from rediacc_ci import log, paths, workflows
 from rediacc_ci.controls import Checker, controls_first, plant
 from rediacc_ci.core import bws_env
+from rediacc_ci.core import regions as region_reader
 
 DEPLOY_BENCH_REL = ".ci/rediacc_ci/ops/deploy_bench.py"
 SUPPLY_REL = ".ci/config/secret-supply.json"
 REGIONS_REL = "regions.json"
-BENCH_REGIONS = ("eu", "us", "asia")
+BENCH_REGIONS = region_reader.Lazy(region_reader.bench_region_ids)
 # Per bench region: the environment key, the rotation slug and the account wrangler config whose BACKUP_BUCKET binding the token must scope.
 BENCH_TOML_REL = "workers/account/wrangler.bench-%s.toml"
 SCOPES_REL = "private/account/scripts/rotation/r2-backup-tokens.json"

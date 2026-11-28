@@ -44,6 +44,7 @@ from typing import Protocol
 from urllib.parse import urlsplit
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.core import wrangler
 from rediacc_ci.ops import bench_preflight, deploy_bench, totp
 from rediacc_ci.well_known import BENCH_ORIGIN
@@ -52,7 +53,7 @@ PROFILE_ROLE = "login"
 SERVER = BENCH_ORIGIN
 CONFIG = "eu-bench"
 DEFAULT_REGION = bench_preflight.DEFAULT_REGION
-REGIONS = ("eu", "us", "asia")
+REGIONS = region_reader.Lazy(region_reader.region_ids)
 # One rdc config per bench region; regions.json `bench.config` is the source and a test holds this table to it (hooks import this module and must not read regions.json at import).
 REGION_CONFIGS = {"eu": CONFIG, "us": "us-bench", "asia": "asia-bench"}
 # Every CLI config name that reaches bench, and the one place a consumer reads it from (ops_health's bench hint, the post-bash bench hint `.claude/hooks/stop/wl_benchblock.py`): the three regional configs and rdc.sh's `./rdc.sh --config bench <cmd>`.
@@ -112,7 +113,10 @@ MAIL_QUERY = (
 )
 D1_PROFILE_ROLE = "deploy"
 
-USAGE = "usage: login_bench [--region %s] [--server URL] [--config NAME]" % "|".join(REGIONS)
+
+def usage() -> str:
+    return "usage: login_bench [--region %s] [--server URL] [--config NAME]" % "|".join(REGIONS)
+
 
 # THE LOGIN IS THE AGENT'S OWN STEP (operator order 2026-10-30). When an eu-bench command fails because the login is tied to another network address, the CLI tells a human to type an authenticator code in a terminal; an agent read that as an operator step and asked for the code. This run is the remedy, so callers that drive eu-bench (`rediacc_ci.ops.live_proof`) run it once and retry.
 REMEDY = "npm run login:bench"
@@ -260,7 +264,7 @@ def parse_target(argv: Sequence[str]) -> Target:
         elif arg.startswith(("--server=", "--config=", "--region=")):
             arg, value = arg.split("=", 1)
         else:
-            raise LoginError("%s (unexpected argument %r)" % (USAGE, arg), rc=2)
+            raise LoginError("%s (unexpected argument %r)" % (usage(), arg), rc=2)
         if arg == "--server":
             server = value
         elif arg == "--config":

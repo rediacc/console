@@ -17,17 +17,17 @@ THE PRE-SIGNED URL FILTER IS KEPT. Wrangler prints a pre-signed R2 URL valid for
 from __future__ import annotations
 
 import datetime
-import json
 import shutil
 import subprocess
 import sys
 
 from rediacc_ci import log, paths
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.core import wrangler
 from rediacc_ci.ops import bench_preflight, cf_auth
 
 ACCOUNT_ID = cf_auth.DEFAULT_ACCOUNT_ID
-REGIONS = ("eu", "us", "asia")
+REGIONS = region_reader.Lazy(region_reader.region_ids)
 # The shared set and bench are the live databases; the production and edge prefixes name the databases the rename retired, kept only so each can be archived before it is deleted.
 PROD_DB_PREFIX = "account-db"
 EDGE_DB_PREFIX = "edge-account-db"
@@ -37,9 +37,7 @@ FILTERED = ("r2.cloudflarestorage.com", "valid for one hour")
 
 def shared_databases() -> list[str]:
     """The live database of each region, as regions.json names it (`d1.name`: `account-<r>`, with `-j` once the database was created under a jurisdiction)."""
-    with open(paths.repo_root() / "regions.json", encoding="utf-8") as fh:
-        rows = {r["id"]: r for r in json.load(fh)["regions"]}
-    return [rows[r]["d1"]["name"] for r in REGIONS]
+    return region_reader.database_names()
 
 
 def bench_database() -> str:
