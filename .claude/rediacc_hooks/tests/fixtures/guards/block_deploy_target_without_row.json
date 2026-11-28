@@ -1,0 +1,70 @@
+{
+  "EDGE_CASES": [
+    {
+      "//": "Write calls judged against this checkout's .ci/config/cloud-inventory.json: each diffprobe path is one no row names, so a config or schedule there is a new target."
+    },
+    [
+      "a new wrangler config with no row",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "workers/diffprobe/wrangler.toml",
+          "content": "name = \"diffprobe\"\n"
+        }
+      }
+    ],
+    [
+      "a new workflow schedule with no row",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": ".github/workflows/diffprobe-weekly.yml",
+          "content": "on:\n  schedule:\n    - cron: '7 7 * * 0'\njobs: {}\n"
+        }
+      }
+    ],
+    [
+      "a new private/account config with no row",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "private/account/wrangler.diffprobe.toml",
+          "content": "name = \"diffprobe\"\n"
+        }
+      }
+    ],
+    {
+      "//": "Templates, workflows without a schedule and unrelated files are not deploy targets."
+    },
+    [
+      "a new template config",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "workers/diffprobe/diffprobe.template.toml",
+          "content": "name = \"t\"\n[triggers]\ncrons = [\"1 1 * * *\"]\n"
+        }
+      }
+    ],
+    [
+      "a workflow with no schedule",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": ".github/workflows/diffprobe-plain.yml",
+          "content": "on:\n  push:\njobs: {}\n"
+        }
+      }
+    ],
+    [
+      "an unrelated file",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": "tools/diffprobe-notes.md",
+          "content": "x\n"
+        }
+      }
+    ]
+  ]
+}

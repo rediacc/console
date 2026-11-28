@@ -1,0 +1,35 @@
+{
+  "EDGE_CASES": [
+    [
+      "a heredoc writing a new wrangler config",
+      "cat > workers/diffprobe/wrangler.toml <<'EOF'\nname = \"diffprobe\"\nEOF"
+    ],
+    [
+      "a cp onto a new wrangler config",
+      "cp /tmp/x.toml workers/diffprobe/wrangler.toml"
+    ],
+    [
+      "enterprise add while the family row declares no capability",
+      "./run.sh enterprise add acme --region eu --owner a@b.c --storage-gb 1"
+    ],
+    {
+      "//": "Reads, templates, the proof verb and writes elsewhere are not new targets."
+    },
+    [
+      "cat of a config",
+      "cat workers/account/wrangler.eu.toml"
+    ],
+    [
+      "a heredoc writing a template config",
+      "cat > workers/diffprobe/x.template.toml <<'EOF'\nname = \"t\"\nEOF"
+    ],
+    [
+      "enterprise proof add",
+      "./run.sh enterprise proof add --region eu"
+    ],
+    [
+      "a redirect elsewhere",
+      "echo x > /tmp/deploy-target-other.txt"
+    ]
+  ]
+}
