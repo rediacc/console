@@ -319,6 +319,17 @@ def test_a_rerun_reuses_every_stored_value_and_mints_nothing():
     )
 
 
+def test_a_converge_resume_pushes_the_same_derived_ingest_token_without_store_writes():
+    first_store = full_store()
+    _r, _s, _m, push_a = run(store=first_store)
+    created_before = list(first_store.created)
+    _r, store, _m, push_b = run(store=first_store)
+    assert store.created == created_before
+    token_a = json.loads(push_a.calls[0][1])[es.INGEST_KEY]
+    token_b = json.loads(push_b.calls[0][1])[es.INGEST_KEY]
+    assert token_a == token_b != SHARED[es.INGEST_KEY]
+
+
 def test_the_config_server_key_is_never_regenerated():
     key = es.store_name(CID, "ACCOUNT_CONFIG_SERVER_KEY")
     store = FakeStore({key: "k" * 40})

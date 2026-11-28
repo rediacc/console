@@ -287,6 +287,21 @@ def test_a_drifted_config_runs_configs_and_deploy_again_then_converges():
     assert rec.calls == []
 
 
+def test_a_converge_run_includes_secrets_before_deploy_in_step_order():
+    """2026-11-28 live run: a drifted resume skipped `secrets`, so the derived OPS_HEALTH_INGEST_TOKEN never reached the Worker and the heartbeat sent nothing."""
+    assert "secrets" in onboarding.CONVERGE_STEPS
+    steps = onboarding.CONVERGE_STEPS
+    assert steps.index("secrets") < steps.index("deploy")
+    assert list(steps) == [s for s in onboarding.STEPS if s in steps]
+    world = World()
+    rec = Digests()
+    assert _run(world, _req(), rec).rc == 0
+    rec.calls.clear()
+    rec.digest = "d-2"
+    assert _run(world, _req(), rec).rc == 0
+    assert rec.calls.index("secrets") < rec.calls.index("deploy")
+
+
 def test_a_refused_stop_after_a_drifted_resume_prints_no_rerun_message():
     """Review 0d0ae336.1: the refusal returns with nothing rerun, so the line "configs and deploy run again" must not print."""
     world = World()
@@ -356,7 +371,7 @@ def test_a_drifted_config_on_a_company_with_a_failed_deploy_reruns_from_configs(
     rec.calls.clear()
     out = _run(world, _req(), rec)
     assert out.rc == 0, out.error
-    assert rec.calls[:2] == ["configs", "deploy"]
+    assert rec.calls[:3] == ["configs", "secrets", "deploy"]
 
 
 def test_a_failed_step_is_recorded_and_retried_on_resume():

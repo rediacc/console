@@ -598,6 +598,27 @@ def test_target_sha_mismatch_is_red_with_deploy_command():
     assert ok["rc"] == 0, ok["detail"]
 
 
+def test_the_committed_targets_default_resolves_to_eu_bench_and_an_override_wins():
+    cfg = oh.load_config(oh.repo_root())
+    assert oh.targets_source(cfg, {}) == ("ops@hostinger", "ops-targets.json", "eu-bench")
+    env = {
+        "OPS_HEALTH_TARGETS_REF": "x@y",
+        "OPS_HEALTH_TARGETS_PATH": "p.json",
+        "OPS_HEALTH_TARGETS_CONFIG": "other",
+    }
+    assert oh.targets_source(cfg, env) == ("x@y", "p.json", "other")
+    seen = {}
+
+    def term(argv, _env, _timeout):
+        seen["argv"] = argv
+        return oh.Result(0, "body")
+
+    rc, _why = oh.targets_drift("stale", {}, term, cfg)
+    assert rc == 1
+    assert "eu-bench" in seen["argv"]
+    assert "ops@hostinger" in seen["argv"]
+
+
 def test_offbox_without_targets_ref_does_not_read_the_repo():
     def never(*_a):
         raise AssertionError("no rdc call expected")

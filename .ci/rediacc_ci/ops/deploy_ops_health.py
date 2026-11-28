@@ -271,6 +271,23 @@ def _is_json(text: str) -> bool:
     return True
 
 
+def failure_reason(proc: subprocess.CompletedProcess) -> str:
+    """Why an rdc call failed: the JSON envelope's `errors[]` (`code: message`) rdc writes to stdout, else the stderr tail (which is usually only the wrapper's startup noise)."""
+    try:
+        doc = json.loads(proc.stdout or "")
+    except (json.JSONDecodeError, TypeError):
+        doc = None
+    errors = doc.get("errors") if isinstance(doc, dict) else None
+    reasons = []
+    for err in errors if isinstance(errors, list) else ():
+        if isinstance(err, dict) and err.get("message"):
+            code = err.get("code")
+            reasons.append("%s: %s" % (code, err["message"]) if code else str(err["message"]))
+    if reasons:
+        return "; ".join(reasons)[-300:]
+    return (proc.stderr or "").strip()[-300:]
+
+
 def read_targets(
     root: pathlib.Path,
     ref: str,
@@ -330,9 +347,9 @@ def read_targets(
             path,
             ref,
             first.returncode,
-            first.stderr.strip()[-300:],
+            failure_reason(first),
             second.returncode,
-            second.stderr.strip()[-300:],
+            failure_reason(second),
         )
     )
 

@@ -359,7 +359,7 @@ def ingest_token_for_key(shared_token: str, key: str) -> str:
 
 
 def company_ingest_token(shared_token: str, company_id: str) -> str:
-    """The ops-health ingest bearer of one company's Worker: lowercase hex HMAC-SHA256 keyed with the shared OPS_HEALTH_INGEST_TOKEN over `company-ingest:<key>`, the key being the masked company key its heartbeat source carries (`configs.company_key`). The ops-health Worker derives the same value (workers/ops-health/src/index.ts `companyIngestToken`) and accepts it for `cron-ent-<job>-<key>` only, so a company Worker never holds the shared token and ops-health keeps no per-company list. Rotating the shared token voids every company token until the next `enterprise add` rerun pushes the new one."""
+    """The ops-health ingest bearer of one company's Worker: lowercase hex HMAC-SHA256 keyed with the shared OPS_HEALTH_INGEST_TOKEN over `company-ingest:<key>`, the key being the masked company key its heartbeat source carries (`configs.company_key`). The ops-health Worker derives the same value (workers/ops-health/src/index.ts `companyIngestToken`) and accepts it for `cron-ent-<job>-<key>` only, so a company Worker never holds the shared token and ops-health keeps no per-company list. Rotating the shared token voids every company token until the `secrets` step runs again; a rerun of a finished company does that only when its configs drifted (`onboarding.CONVERGE_STEPS`), since a rotation alone is not drift."""
     if not shared_token:
         raise SecretsError(
             "company %s: no %s to derive its ingest token from" % (company_id, INGEST_KEY)

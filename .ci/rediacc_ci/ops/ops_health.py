@@ -14,7 +14,7 @@ A repo whose `health()` is absent (`level: none`) is reported as "no check", nev
 
 REFRESH (D-local). Runs the checks that are past their TTL (`--force` runs all): `machines`, then telemetry_delivery under bws profile `telemetry-probe`, portal_captcha, cf_usage_report under profile `cf-usage-report`, and dmarc_reports (the unread DMARC reports on the mail repo, judged against .ci/config/dmarc-known-sources.json), and root_grants under profile `root-grants` (the dry-run of the declared root-user grants on every account D1, which applies nothing; an `AMBER` line stays in the detail and the check green), each unchanged as a subprocess keeping its 0/1/2 contract; then the off-box read. It writes `.ci/cache/ops-health/state.json`, appends one row per state transition to agent/ledgers/ops-health.jsonl (an unchanged state appends nothing), and POSTs each fresh local verdict but `local-dmarc` to the Worker's `/v1/ingest` (sources `local-<check>`, and `local-machine-<name>` only when RDC_HEALTH_CONFIGS names the configs, so a default config's dev machines never reach the production alerter). A failed POST is recorded in the cache and never fails the refresh. The Stop hook (.claude/hooks/stop/wl_opshealth.py) spawns it detached, after taking `.ci/cache/ops-health/refresh.lock` with O_EXCL, and passes `--lock-held`; a hand run takes the same lock itself.
 
-OFFBOX AND GATE (D-record, D-gate). `GET <worker_url>/v1/status` with the bearer OPS_HEALTH_READ_TOKEN. Red when the verdict is red or `last_cron_at` is older than the stale limit; unreadable (exit 2) when the status cannot be read or its verdict is `unknown`. `offbox` also compares `targets_sha` with the sha256 of the `ops` repo's target file when OPS_HEALTH_TARGETS_REF is set (finding `ops.targets.drift`, red, naming the deploy command). `gate` is the CI gate's entry (.ci/scripts/quality/check_ops_health.py): the same judgement with no target comparison.
+OFFBOX AND GATE (D-record, D-gate). `GET <worker_url>/v1/status` with the bearer OPS_HEALTH_READ_TOKEN. Red when the verdict is red or `last_cron_at` is older than the stale limit; unreadable (exit 2) when the status cannot be read or its verdict is `unknown`. `offbox` also compares `targets_sha` with the sha256 of the `ops` repo's target file (the `targets` block of the config file, overridden by OPS_HEALTH_TARGETS_REF, _PATH and _CONFIG) (finding `ops.targets.drift`, red, naming the deploy command). `gate` is the CI gate's entry (.ci/scripts/quality/check_ops_health.py): the same judgement with no target comparison.
 
 CONFIG. .ci/config/ops-health.json (D-config) holds the thresholds. `DEFAULTS` below carries the same values for a key the file does not have, so a tree without the file still runs; the file wins wherever it speaks. The Worker's origin is OPS_HEALTH_URL, else `worker_url` there, else the registered WK_OPS_HEALTH_ORIGIN, and is never typed in this source.
 """
@@ -752,15 +752,25 @@ def deploy_command(ref: str, path: str, config: str) -> str:
     )
 
 
-def targets_drift(served_sha: object, env: dict, runner: Runner) -> tuple[int, str]:
-    """(rc, reason) for the `ops.targets.drift` finding. (0, "") when OPS_HEALTH_TARGETS_REF is unset."""
-    ref = env.get(TARGETS_REF_ENV) or ""
+def targets_source(cfg: dict, env: dict) -> tuple[str, str, str]:
+    """(ref, path, config) of the `ops` repo's target file: the env names win, else the committed `targets` block of .ci/config/ops-health.json (not secrets, so never in bws)."""
+    block = cfg.get("targets") or {}
+    return (
+        env.get(TARGETS_REF_ENV) or str(block.get("ref") or ""),
+        env.get(TARGETS_PATH_ENV) or str(block.get("path") or ""),
+        env.get(TARGETS_CONFIG_ENV) or str(block.get("config") or ""),
+    )
+
+
+def targets_drift(
+    served_sha: object, env: dict, runner: Runner, cfg: dict | None = None
+) -> tuple[int, str]:
+    """(rc, reason) for the `ops.targets.drift` finding. (0, "") when no targets ref is configured (env or the `targets` block)."""
+    ref, path, config = targets_source(cfg or {}, env)
     if not ref:
         return 0, ""
-    path = env.get(TARGETS_PATH_ENV) or ""
-    config = env.get(TARGETS_CONFIG_ENV) or ""
     if not path:
-        return 2, "%s is set but %s is not" % (TARGETS_REF_ENV, TARGETS_PATH_ENV)
+        return 2, "a targets ref is set but no targets path (%s)" % TARGETS_PATH_ENV
     cenv = child_env(env)
     res = runner(
         rdc_argv(cenv, config or None, ["term", "connect", ref, "-c", "cat %s" % path]),
@@ -929,7 +939,7 @@ def offbox_check(
     reasons = list(judged["reasons"])
     rc = judged["rc"]
     if with_targets:
-        drc, why = targets_drift(judged.get("targets_sha"), env, runner)
+        drc, why = targets_drift(judged.get("targets_sha"), env, runner, cfg)
         if why:
             reasons.append(why)
         rc = worst_rc([rc, drc])
