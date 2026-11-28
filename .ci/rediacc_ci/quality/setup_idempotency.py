@@ -338,13 +338,23 @@ def tree_snapshot(root: pathlib.Path) -> str:
     return "\n".join(sorted(kept))
 
 
+def porcelain_path(line: str) -> str:
+    """The path of one `git status --porcelain` line: everything after the two status columns and their space, a rename's target (`old -> new`), and the outer quotes git puts around a path holding a space or an unusual byte removed. "" for a line too short to carry one."""
+    rest = line[3:]
+    if " -> " in rest:
+        rest = rest.split(" -> ", 1)[1]
+    if len(rest) >= 2 and rest[0] == rest[-1] == '"':
+        rest = rest[1:-1]
+    return rest
+
+
 def setup_scope(snapshot: str) -> str:
     """The snapshot lines whose path `setup` can write (SETUP_WRITABLE_RE), sorted."""
-    kept = []
-    for line in snapshot.split("\n"):
-        fields = line.split()
-        if fields and SETUP_WRITABLE_RE.search(fields[-1].strip('"')):
-            kept.append(line)
+    kept = [
+        line
+        for line in snapshot.split("\n")
+        if (path := porcelain_path(line)) and SETUP_WRITABLE_RE.search(path)
+    ]
     return "\n".join(sorted(kept))
 
 

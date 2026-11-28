@@ -185,3 +185,28 @@ def test_setup_scope_is_narrow() -> None:
         " M private/account/a",
         "?? x/package-lock.json",
     ]
+
+
+def test_setup_scope_keeps_a_quoted_path_with_a_space_and_a_rename_target() -> None:
+    """Review b8c2ac09.1: git quotes a path holding a space (`?? "private/account/my key.env"`), so the last whitespace token is `key.env"`; the porcelain path, not that token, is matched. A rename is judged on its target."""
+    snap = '?? "private/account/my key.env"\nR  docs/a.md -> private/account/b.md\n M "docs/a b.md"'
+    assert mod.setup_scope(snap).split("\n") == [
+        '?? "private/account/my key.env"',
+        "R  docs/a.md -> private/account/b.md",
+    ]
+
+
+def test_setup_check_writing_a_spaced_in_scope_path_reds_b(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = _repo(tmp_path, "echo x > 'private/account/my key.env'\n")
+    assert _run_b(root, monkeypatch) is False
+
+
+def test_setup_check_writing_outside_the_setup_paths_is_deliberately_not_judged(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review b8c2ac09.2: B is judged on the paths `setup` can write only (SETUP_WRITABLE_RE), so a write elsewhere, even by the command under test, passes B: no setup writer reaches such a path, and a concurrent gate's write there is what R4 stopped counting. Control: the in-scope write above reds B."""
+    root = _repo(tmp_path, "echo changed > packages/shared/src/mcp/tools.generated.json\n")
+    assert _run_b(root, monkeypatch) is True
+    assert (root / "packages/shared/src/mcp/tools.generated.json").read_text() == "changed\n"

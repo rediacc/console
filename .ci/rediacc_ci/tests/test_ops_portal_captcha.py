@@ -387,3 +387,34 @@ def test_a_bundle_larger_than_four_megabytes_still_shows_its_key(monkeypatch):
     monkeypatch.setattr(pc, "_open", lambda _request, _pin: Resp())
     reply = pc.http("GET", "https://eu.example.test/account/assets/index-x.js")
     assert pc.SITEKEY_RE.search(reply.body), "the key past 4 MB was cut off"
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "cap"),
+    [
+        ("GET", "/account/assets/index-x.js", "MAX_BODY_BYTES"),
+        ("GET", "/account/login", "PAGE_BODY_BYTES"),
+        ("POST", "/account/api/v1/auth/login", "PAGE_BODY_BYTES"),
+    ],
+)
+def test_only_the_bundle_get_reads_up_to_the_bundle_cap(monkeypatch, method, path, cap):
+    """Review b8dd2a07.1: the 32 MB cap is for the entry bundle the site key sits in; the login page and the login POST answer stay under the smaller page cap."""
+    asked: list[int] = []
+
+    class Resp:
+        status = 200
+
+        def read(self, n: int = -1) -> bytes:
+            asked.append(n)
+            return b"ok"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(pc, "_open", lambda _request, _pin: Resp())
+    pc.http(method, "https://eu.example.test" + path, {} if method == "POST" else None)
+    assert asked == [getattr(pc, cap)]
+    assert pc.PAGE_BODY_BYTES < pc.MAX_BODY_BYTES

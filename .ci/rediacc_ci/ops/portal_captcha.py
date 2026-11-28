@@ -46,6 +46,8 @@ INDEX_RE = re.compile(r"(/account/assets/index-[^\"'\s<>?#]+\.js)")
 SITEKEY_RE = re.compile(r"0x4AAAAAA[0-9A-Za-z_-]{8,}")
 # The portal bundle the site key sits in grew to 5.46 MB on 2026-11-28 (index-BtXC003Y.js), past the 4 MB read this module used, so the key fell beyond the cut and the smoke reported a bundle "with no site key" that had one, stopping a release mid-region. 32 MB leaves headroom while still bounding a runaway answer.
 MAX_BODY_BYTES = 32_000_000
+# Every other answer (the login page, the login POST) keeps the 4 MB read: only the bundle GET needs the larger cap.
+PAGE_BODY_BYTES = 4_000_000
 CAPTCHA_REQUIRED = "Captcha verification required"
 # Not an account: the captcha middleware refuses before the body is read for credentials.
 DUMMY_LOGIN = {"email": "portal-captcha-probe@rediacc.invalid", "password": "portal-captcha-probe"}
@@ -117,10 +119,12 @@ def http(method: str, url: str, body: dict | None = None) -> Reply:
         headers["Content-Type"] = "application/json"
     request = https.build_request(url, data=data, headers=headers, method=method)
     pin: str | None = None
+    bundle = method == "GET" and bool(INDEX_RE.fullmatch(urllib.parse.urlsplit(url).path))
+    cap = MAX_BODY_BYTES if bundle else PAGE_BODY_BYTES
     while True:
         try:
             with _open(request, pin) as resp:
-                return Reply(resp.status, resp.read(MAX_BODY_BYTES).decode("utf-8", "replace"))
+                return Reply(resp.status, resp.read(cap).decode("utf-8", "replace"))
         except urllib.error.HTTPError as exc:
             try:
                 text = exc.read(65_536).decode("utf-8", "replace")
