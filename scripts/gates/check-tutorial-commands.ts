@@ -36,7 +36,7 @@
  * whose description says it skips a confirmation IS the command saying it prompts. Unconditional
  * ("Skip confirmation prompt") needs the bypass always; batch-only ("... for batch ...") only with --all.
  *
- * The two rules are rows of RULES; `--selftest` plants a defect per rule and requires it to be found.
+ * The two rules are rows of RULES; `--selftest` plants a defect per rule and requires it to be found, and runs each rule over an empty source to require its anti-vacuity floor.
  *
  * ---- gate ----
  * step: Validate tutorial commands against the live CLI and for non-interactive runs
@@ -46,7 +46,8 @@
  * ---- end gate ----
  */
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -80,11 +81,18 @@ interface Result {
   findings: Finding[];
 }
 
+/** Where the rules read: the live tree in a gate run, planted directories in `--selftest`. */
+interface Sources {
+  storyboardDir: string;
+  tutorialDir: string;
+  promptRules: () => PromptRule[];
+}
+
 /** A rule of the gate: a name, the run, and the advice printed under a red. */
 interface TutorialRule {
   name: string;
   advice: string[];
-  run: () => Result;
+  run: (src: Sources) => Result;
 }
 
 interface PromptRule {
@@ -268,18 +276,18 @@ const RULES: TutorialRule[] = [
       'card.commandFull is generated into the account portal first-run flow.',
       'Fix them against `./rdc.sh <cmd> --help`, never from memory.',
     ],
-    run: () => {
-      const files = filesIn(STORYBOARD_DIR, '.json');
+    run: (src) => {
+      const files = filesIn(src.storyboardDir, '.json');
       if (files.length === 0) {
         return vacuous(
-          path.relative(ROOT, STORYBOARD_DIR),
+          path.relative(ROOT, src.storyboardDir),
           'no storyboards found: the directory moved or emptied'
         );
       }
       const r = storyboardFindings(
         files.map((file) => ({
           file,
-          json: JSON.parse(readFileSync(path.join(STORYBOARD_DIR, file), 'utf-8')) as unknown,
+          json: JSON.parse(readFileSync(path.join(src.storyboardDir, file), 'utf-8')) as unknown,
         }))
       );
       // Storyboards exist but expose no runnable command: the field names changed and the walker misses them.
@@ -298,20 +306,23 @@ const RULES: TutorialRule[] = [
       'These run headless inside asciinema. A prompt hangs the recording forever,',
       'and `2>/dev/null || true` hides the question instead of preventing it.',
     ],
-    run: () => {
-      const rules = livePromptRules();
+    run: (src) => {
+      const rules = src.promptRules();
       if (rules.length === 0) {
         return vacuous(
           'command tree',
           'derived ZERO prompting commands: the tree or its i18n keys moved'
         );
       }
-      const files = filesIn(TUTORIAL_DIR, '.sh');
+      const files = filesIn(src.tutorialDir, '.sh');
       if (files.length === 0)
-        return vacuous(path.relative(ROOT, TUTORIAL_DIR), 'no tutorial scripts found');
+        return vacuous(path.relative(ROOT, src.tutorialDir), 'no tutorial scripts found');
       return interactiveFindings(
         rules,
-        files.map((file) => ({ file, text: readFileSync(path.join(TUTORIAL_DIR, file), 'utf-8') }))
+        files.map((file) => ({
+          file,
+          text: readFileSync(path.join(src.tutorialDir, file), 'utf-8'),
+        }))
       );
     },
   },
@@ -363,6 +374,57 @@ function selftest(): number {
     'a comment line is skipped',
     interactiveFindings(prompts, script('# rdc repo delete app')).scanned === 0
   );
+  // The anti-vacuity floors: each rule run over an empty source is one finding, never a clean pass.
+  const [boards, scripts] = RULES as [TutorialRule, TutorialRule];
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'tutorial-commands-'));
+  try {
+    const dir = (name: string, files: Record<string, string>): string => {
+      const d = path.join(tmp, name);
+      mkdirSync(d);
+      for (const [f, body] of Object.entries(files)) writeFileSync(path.join(d, f), body);
+      return d;
+    };
+    const empty = dir('empty', {});
+    const labelsOnly = dir('labels', {
+      'a.json': JSON.stringify({ cards: [{ command: 'rdc repo list' }] }),
+    });
+    const goodBoard = dir('board', {
+      'a.json': JSON.stringify({ cards: [{ commandFull: 'rdc repo list' }] }),
+    });
+    const goodScript = dir('scripts', { 'a.sh': 'rdc repo delete app -y\n' });
+    const src = (over: Partial<Sources>): Sources => ({
+      storyboardDir: goodBoard,
+      tutorialDir: goodScript,
+      promptRules: () => prompts,
+      ...over,
+    });
+    // Matched on the floor's own reason: an empty storyboard directory would otherwise fall through to the zero-runnable floor and still read as one finding.
+    const floor = (r: Result, why: RegExp): boolean =>
+      r.scanned === 0 && r.findings.length === 1 && why.test(r.findings[0]?.why ?? '');
+    const clean = (r: Result): boolean => r.scanned > 0 && r.findings.length === 0;
+    check(
+      'CONTROL: both rules are clean over a planted source with something to scan',
+      clean(boards.run(src({}))) && clean(scripts.run(src({})))
+    );
+    check(
+      'FLOOR: an empty storyboard directory is a finding',
+      floor(boards.run(src({ storyboardDir: empty })), /no storyboards found/)
+    );
+    check(
+      'FLOOR: storyboards with zero runnable commands are a finding',
+      floor(boards.run(src({ storyboardDir: labelsOnly })), /0 runnable/)
+    );
+    check(
+      'FLOOR: zero prompting commands derived from the tree is a finding',
+      floor(scripts.run(src({ promptRules: () => [] })), /ZERO prompting/)
+    );
+    check(
+      'FLOOR: no tutorial scripts is a finding',
+      floor(scripts.run(src({ tutorialDir: empty })), /no tutorial scripts/)
+    );
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
   return bad;
 }
 
@@ -375,8 +437,13 @@ function main(): void {
     return;
   }
   let failed = 0;
+  const live: Sources = {
+    storyboardDir: STORYBOARD_DIR,
+    tutorialDir: TUTORIAL_DIR,
+    promptRules: livePromptRules,
+  };
   for (const rule of RULES) {
-    const r = rule.run();
+    const r = rule.run(live);
     console.log(`Tutorial: ${rule.name}`);
     console.log('='.repeat(60));
     console.log(`Scanned ${r.scanned} command(s).`);
