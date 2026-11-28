@@ -10959,11 +10959,38 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   // A hand entry hopping through package.json, not a header-only one: a header-only .ts gate runs `npx tsx scripts/gates/...` straight from its workflow step, and check:ci-scope-scripts-reachability then requires the file to force full CI (scope-map.cjs classifies it 'reduced'). No `paths`: the gate reads the registry and all 13 locale pages, so it is always selected.
-  // >>> gen-manifest: region 15
   {
     id: 'check:ci-mcp-docs-parity',
     run: 'npm run check:ci-mcp-docs-parity',
     gate: true,
+    paths: [
+      '.npmrc',
+      'package.json',
+      'packages/locales/index.js',
+      'packages/locales/package.json',
+      'packages/shared/src/mcp/tools.generated.json',
+      'packages/www/src/content/docs/ar/ai-agents-mcp.md',
+      'packages/www/src/content/docs/de/ai-agents-mcp.md',
+      'packages/www/src/content/docs/en/ai-agents-mcp.md',
+      'packages/www/src/content/docs/es/ai-agents-mcp.md',
+      'packages/www/src/content/docs/et/ai-agents-mcp.md',
+      'packages/www/src/content/docs/fr/ai-agents-mcp.md',
+      'packages/www/src/content/docs/it/ai-agents-mcp.md',
+      'packages/www/src/content/docs/ja/ai-agents-mcp.md',
+      'packages/www/src/content/docs/ko/ai-agents-mcp.md',
+      'packages/www/src/content/docs/pt/ai-agents-mcp.md',
+      'packages/www/src/content/docs/ru/ai-agents-mcp.md',
+      'packages/www/src/content/docs/tr/ai-agents-mcp.md',
+      'packages/www/src/content/docs/zh/ai-agents-mcp.md',
+      'scripts/gates/check-mcp-docs-parity.ts',
+      'scripts/lib/console.ts',
+      'scripts/lib/controls.ts',
+      'scripts/lib/doc-regions.ts',
+      'scripts/lib/entry-point.ts',
+      'tsconfig.json',
+    ],
+    lists: ['packages/www/src/content/docs', 'scripts', 'scripts/gates', 'scripts/lib'],
+    pathsOrigin: 'traced',
     leaves: ['scripts/gates/check-mcp-docs-parity.ts'],
     ci: {
       kind: 'step',
@@ -10972,7 +10999,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'Check MCP docs parity',
     },
   },
-  // <<< gen-manifest: region 15
   // Each gate's own control proves its detector on a synthetic fixture; this proves the GATE goes red on the real file when the real code regresses (testing-surface-audit F6, PLAN-backup-program A4b). The four backup gates above are copied into a sandbox with their headline defect planted, and an UNSEEN mutant fails the run.
   {
     id: 'check:ci-gate-mutations',
@@ -12701,6 +12727,17 @@ export const GATES: readonly GateSpec[] = [
     // Reads packages/www/dist, which build:www rewrites under the www-dist mutex; without this edge a full local run scheduled it mid-build and it saw "zero routes" (2026-09-27). CI orders it after the build step in quality-www-build already.
     needs: ['build:www'],
     gate: true,
+    paths: [
+      '.ci/rediacc_ci/__init__.py',
+      '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/proc.py',
+      '.ci/rediacc_ci/quality/__init__.py',
+      '.ci/rediacc_ci/quality/gate_args.py',
+      '.ci/rediacc_ci/quality/page_density.py',
+      'package.json',
+    ],
+    lists: ['', '.ci', '.ci/rediacc_ci', '.ci/rediacc_ci/quality'],
+    pathsOrigin: 'traced',
     leaves: ['.ci/rediacc_ci/quality/page_density.py'],
     ci: {
       kind: 'step',
@@ -12790,7 +12827,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Raw translation keys',
     },
   },
-  // >>> gen-manifest: region 16
+  // >>> gen-manifest: region 15
   {
     id: 'check:ci-docker-image-freshness',
     env: {
@@ -12806,7 +12843,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Docker image freshness',
     },
   },
-  // <<< gen-manifest: region 16
+  // <<< gen-manifest: region 15
   {
     id: 'check:ci-baseline-key-semantics',
     run: 'npm run check:ci-baseline-key-semantics',
@@ -14053,7 +14090,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'i18n',
     },
   },
-  // >>> gen-manifest: region 17
+  // >>> gen-manifest: region 16
   {
     id: 'check:ci-em-dash-surfaces',
     run: 'npm run check:ci-em-dash-surfaces',
@@ -14066,7 +14103,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'i18n',
     },
   },
-  // <<< gen-manifest: region 17
+  // <<< gen-manifest: region 16
   {
     id: 'check:ci-locale-config-divergence',
     run: 'tsx scripts/gates/check-locale-config-divergence.ts',
@@ -16394,7 +16431,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python package tests',
     },
   },
-  // >>> gen-manifest: region 18
+  // >>> gen-manifest: region 17
   {
     id: 'check:ci-pathspec-scope',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.pathspec_scope',
@@ -16407,7 +16444,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Pathspec scope',
     },
   },
-  // <<< gen-manifest: region 18
+  // <<< gen-manifest: region 17
   {
     id: 'check:ci-package-key-budget',
     run: 'tsx scripts/gates/check-package-key-budget.ts',
@@ -17219,11 +17256,45 @@ export const GATES: readonly GateSpec[] = [
       step: 'Env registry',
     },
   },
-  // >>> gen-gates: header-declared gates (npm run gen:gates -- --write; do not edit)
   {
+    // A hand entry since PLAN-ciquick-gate-contract K1: path-trace gave it inputs, a hand-only field, so it left the header-declared region.
     id: 'check:ci-bws-pr-path',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.bws_pr_path',
     gate: true,
+    paths: [
+      '.ci/breakpoint/workflow/breakpoint.yml',
+      '.ci/config/bws-pr-path.json',
+      '.ci/config/bws-secret-map.json',
+      '.ci/rediacc_ci/__init__.py',
+      '.ci/rediacc_ci/controls.py',
+      '.ci/rediacc_ci/core/__init__.py',
+      '.ci/rediacc_ci/core/allowlist.py',
+      '.ci/rediacc_ci/core/bws_env.py',
+      '.ci/rediacc_ci/core/env.py',
+      '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/proc.py',
+      '.ci/rediacc_ci/quality/__init__.py',
+      '.ci/rediacc_ci/quality/bws_map.py',
+      '.ci/rediacc_ci/quality/bws_pr_path.py',
+      '.ci/rediacc_ci/quality/bws_step_scope.py',
+      '.ci/rediacc_ci/quality/gate_args.py',
+      '.ci/rediacc_ci/quality/seams.py',
+      '.ci/rediacc_ci/quality/shrink_only.py',
+      '.ci/rediacc_ci/workflows.py',
+      '.github/**/*.yml',
+      '.github/*.yml',
+    ],
+    lists: [
+      '',
+      '.ci',
+      '.ci/breakpoint/workflow',
+      '.ci/rediacc_ci',
+      '.ci/rediacc_ci/core',
+      '.ci/rediacc_ci/quality',
+      '.github/actions',
+      '.github/workflows',
+    ],
+    pathsOrigin: 'traced',
     leaves: ['.ci/rediacc_ci/quality/bws_pr_path.py'],
     ci: {
       kind: 'step',
@@ -17233,9 +17304,24 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    // A hand entry since PLAN-ciquick-gate-contract K1: path-trace gave it inputs, a hand-only field, so it left the header-declared region.
     id: 'check:ci-cli-contract-coverage',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.cli_contract_coverage',
     gate: true,
+    paths: [
+      '.ci/rediacc_ci/__init__.py',
+      '.ci/rediacc_ci/controls.py',
+      '.ci/rediacc_ci/log.py',
+      '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/quality/__init__.py',
+      '.ci/rediacc_ci/quality/cli_contract_coverage.py',
+      '.ci/rediacc_ci/quality/gate_args.py',
+      'packages/shared/src/cli-contract/data/**/*.json',
+      'packages/shared/src/cli-contract/data/*.json',
+      'packages/shared/src/i18n/types.ts',
+    ],
+    lists: ['', '.ci', '.ci/rediacc_ci', '.ci/rediacc_ci/quality'],
+    pathsOrigin: 'traced',
     leaves: ['.ci/rediacc_ci/quality/cli_contract_coverage.py'],
     ci: {
       kind: 'step',
@@ -17244,6 +17330,104 @@ export const GATES: readonly GateSpec[] = [
       step: 'CLI contract coverage',
     },
   },
+  {
+    // A hand entry since PLAN-ciquick-gate-contract K1: path-trace gave it inputs, a hand-only field, so it left the header-declared region.
+    id: 'check:ci-mcp-logging-guard',
+    run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.mcp_logging_guard',
+    gate: true,
+    paths: [
+      '.ci/rediacc_ci/__init__.py',
+      '.ci/rediacc_ci/controls.py',
+      '.ci/rediacc_ci/log.py',
+      '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/quality/__init__.py',
+      '.ci/rediacc_ci/quality/gate_args.py',
+      '.ci/rediacc_ci/quality/mcp_logging_guard.py',
+      'packages/shared/src/mcp-host/**/*.ts',
+      'packages/shared/src/mcp-host/*.ts',
+      'workers/account/enterprise.template.toml',
+      'workers/account/wrangler.asia.toml',
+      'workers/account/wrangler.bench-asia.toml',
+      'workers/account/wrangler.bench-eu.toml',
+      'workers/account/wrangler.bench-us.toml',
+      'workers/account/wrangler.eu.toml',
+      'workers/account/wrangler.us.toml',
+      'workers/mcp/**',
+      'workers/mta-sts/wrangler.toml',
+      'workers/ops-health/wrangler.toml',
+      'workers/proxy/wrangler.asia.toml',
+      'workers/proxy/wrangler.bench-asia.toml',
+      'workers/proxy/wrangler.bench-eu.toml',
+      'workers/proxy/wrangler.bench-us.toml',
+      'workers/proxy/wrangler.dev.toml',
+      'workers/proxy/wrangler.eu.toml',
+      'workers/proxy/wrangler.template.toml',
+      'workers/proxy/wrangler.us.toml',
+      'workers/signer/wrangler.preview.template.toml',
+      'workers/signer/wrangler.template.toml',
+      'workers/www/wrangler.toml',
+    ],
+    lists: ['', '.ci', '.ci/rediacc_ci', '.ci/rediacc_ci/quality'],
+    names: ['packages/shared/src/mcp-host/**', 'workers/**'],
+    pathsOrigin: 'traced',
+    leaves: ['.ci/rediacc_ci/quality/mcp_logging_guard.py'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-security',
+      step: 'MCP credentials never reach a log or a URL',
+    },
+  },
+  {
+    // A hand entry since PLAN-ciquick-gate-contract K1: path-trace gave it inputs, a hand-only field, so it left the header-declared region.
+    id: 'check:ci-step-phase-coverage',
+    run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.step_phase_coverage',
+    gate: true,
+    paths: [
+      '.ci/rediacc_ci/__init__.py',
+      '.ci/rediacc_ci/controls.py',
+      '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/quality/__init__.py',
+      '.ci/rediacc_ci/quality/step_phase_coverage.py',
+      'private/account',
+      'private/renet',
+    ],
+    lists: ['', '.ci', '.ci/rediacc_ci', '.ci/rediacc_ci/quality'],
+    pathsOrigin: 'traced',
+    leaves: ['.ci/rediacc_ci/quality/step_phase_coverage.py'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-code',
+      step: 'Check renet step ids against the console phase map',
+    },
+  },
+  {
+    // A hand entry since PLAN-ciquick-gate-contract K1: path-trace gave it inputs, a hand-only field, so it left the header-declared region.
+    id: 'check:ci-windows-image-expiry',
+    run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.windows_image_expiry',
+    gate: true,
+    paths: [
+      '.ci/config/windows-image.json',
+      '.ci/rediacc_ci/__init__.py',
+      '.ci/rediacc_ci/core/__init__.py',
+      '.ci/rediacc_ci/core/gate_clock.py',
+      '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/quality/__init__.py',
+      '.ci/rediacc_ci/quality/gate_args.py',
+      '.ci/rediacc_ci/quality/windows_image_expiry.py',
+    ],
+    lists: ['', '.ci', '.ci/rediacc_ci', '.ci/rediacc_ci/core', '.ci/rediacc_ci/quality'],
+    pathsOrigin: 'traced',
+    leaves: ['.ci/rediacc_ci/quality/windows_image_expiry.py'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-static',
+      step: 'Windows evaluation image expiry',
+    },
+  },
+  // >>> gen-gates: header-declared gates (npm run gen:gates -- --write; do not edit)
   {
     id: 'check:ci-detect-wasm',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.detect_wasm',
@@ -17269,18 +17453,6 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
-    id: 'check:ci-mcp-logging-guard',
-    run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.mcp_logging_guard',
-    gate: true,
-    leaves: ['.ci/rediacc_ci/quality/mcp_logging_guard.py'],
-    ci: {
-      kind: 'step',
-      workflow: '.github/workflows/ci-quality.yml',
-      job: 'quality-security',
-      step: 'MCP credentials never reach a log or a URL',
-    },
-  },
-  {
     id: 'check:ci-release-note-trailers',
     env: {
       PR_BASE_REF: 'origin/${{ github.event.pull_request.base.ref }}',
@@ -17295,30 +17467,6 @@ export const GATES: readonly GateSpec[] = [
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-submodule-branches',
       step: 'Release-Note trailers',
-    },
-  },
-  {
-    id: 'check:ci-step-phase-coverage',
-    run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.step_phase_coverage',
-    gate: true,
-    leaves: ['.ci/rediacc_ci/quality/step_phase_coverage.py'],
-    ci: {
-      kind: 'step',
-      workflow: '.github/workflows/ci-quality.yml',
-      job: 'quality-code',
-      step: 'Check renet step ids against the console phase map',
-    },
-  },
-  {
-    id: 'check:ci-windows-image-expiry',
-    run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.windows_image_expiry',
-    gate: true,
-    leaves: ['.ci/rediacc_ci/quality/windows_image_expiry.py'],
-    ci: {
-      kind: 'step',
-      workflow: '.github/workflows/ci-quality.yml',
-      job: 'quality-static',
-      step: 'Windows evaluation image expiry',
     },
   },
   // <<< gen-gates

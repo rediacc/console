@@ -99,7 +99,7 @@ Scans: every tracked file in the policy directory, against `POLICY_FILES` in bot
 | `carry-exempt.json` | JSON table | - | 0 | both |
 | `deps-major-exceptions.json` | JSON table | - | 0 | both |
 | `fixed-widths.json` | JSON table | - | 0 | both |
-| `gate-contract-baseline.json` | JSON table | - | 116 | both |
+| `gate-contract-baseline.json` | JSON table | - | 109 | both |
 | `hook-exec-baseline.json` | JSON table | - | 1 | both |
 | `pytest-impact.json` | JSON table | - | 0 | both |
 | `pytest-slow-allow.json` | JSON table | - | 0 | both |
