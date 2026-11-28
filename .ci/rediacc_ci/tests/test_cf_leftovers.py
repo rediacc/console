@@ -86,8 +86,14 @@ def seed(tree, *ids_kinds):
     cfl.write_baseline(tree / cfl.BASELINE_REL, cfl.Baseline(dict(ids_kinds), list(cfl.DIRECTIONS)))
 
 
+def baseline(tree) -> cfl.Baseline:
+    found = cfl.read_baseline(tree / cfl.BASELINE_REL)
+    assert found is not None
+    return found
+
+
 def held(tree) -> dict[str, str]:
-    return cfl.read_baseline(tree / cfl.BASELINE_REL).ids
+    return baseline(tree).ids
 
 
 def test_an_unregistered_bucket_is_red(tree, capsys):
@@ -175,7 +181,7 @@ def test_a_baseline_without_directions_seeds_the_declared_direction_once(tree, c
     assert gate(tree, undeployed) == 1
     assert "no baseline holds the declared direction" in capsys.readouterr().err
     assert gate(tree, undeployed, "--write-baseline") == 0
-    assert cfl.read_baseline(path).directions == ["leftover", "declared"]
+    assert baseline(tree).directions == ["leftover", "declared"]
     assert set(held(tree).values()) == {"declared:bucket"}
     assert gate(tree, undeployed) == 0
 

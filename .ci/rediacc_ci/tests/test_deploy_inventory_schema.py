@@ -70,7 +70,7 @@ def test_a_second_row_for_one_target_is_refused(doc):
     [
         ("purpose", "account-eu"),
         ("configs", ["workers/account/wrangler.eu.toml", "proxy-eu"]),
-        ("capabilities", {"probe": {"route": "/x", "host": "eu.rediacc.cloud"}}),
+        ("capabilities", {"probe": {"route": "/x", "host": regions()[0]["domain"]}}),
     ],
 )
 def test_a_row_carrying_a_copied_regions_name_is_refused(doc, field, value):

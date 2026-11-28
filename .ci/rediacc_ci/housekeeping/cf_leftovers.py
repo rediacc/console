@@ -721,7 +721,7 @@ NEVER_DEPLOYED = frozenset({"dev"})
 
 def declared_not_deployed(
     resolved: list[cf_inventory.Resolved], inv: Inventory
-) -> list[tuple[str, str, str, str]]:
+) -> list[tuple[str, str, str]]:
     """Every (target id, kind, shown name) a resolved target owns that the account does not hold: the inventory-to-live direction (DI4). A company object is shown, and hashed into a baseline id, by its alias (`<company:<key>>` in place of the label), never by its name."""
     from_live = live_objects(inv)
     out: list[tuple[str, str, str]] = []
@@ -938,7 +938,7 @@ def check(
                 masker.mask(row.name),
                 row.cls,
                 row.owner,
-                cf_inventory.stamp(row.expires_at()),
+                cf_inventory.stamp(row.expires_at() or now),
                 "still live; reap it with `cf_inventory reap --write`"
                 if is_live
                 else "absent from the account; drop the row with `cf_inventory forget %s %s`"

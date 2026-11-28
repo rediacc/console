@@ -204,9 +204,13 @@ def test_a_name_a_pattern_covers_is_not_registered_again(scratch):
 
 def test_expire_and_forget(scratch):
     inv.register("queue", "q1", owner="x.py", purpose="p", ttl_hours=48, cls="test", now=T0)
-    assert not inv.covering(inv.load(), "queue", "q1").expired(T0)
+    fresh = inv.covering(inv.load(), "queue", "q1")
+    assert fresh is not None
+    assert not fresh.expired(T0)
     inv.expire("queue", "q1", now=T0)
-    assert inv.covering(inv.load(), "queue", "q1").expired(T0)
+    expired = inv.covering(inv.load(), "queue", "q1")
+    assert expired is not None
+    assert expired.expired(T0)
     inv.forget("queue", "q1")
     assert _rows(scratch) == []
     with pytest.raises(inv.InventoryError, match="no queue row"):

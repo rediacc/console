@@ -193,7 +193,7 @@ class _FakeImportlib:
     def import_module(self, name):
         rows = self.rows
 
-        class Registry:
+        class _Registry:
             def __init__(self, _query, bench=False):
                 self.bench = bench
 
@@ -202,12 +202,11 @@ class _FakeImportlib:
 
         class Mod:
             RegistryUnreachableError = RuntimeError
+            Registry = _Registry
 
             @staticmethod
             def transport():
                 return None
 
-        mod = Mod()
-        mod.Registry = Registry
         del name
-        return mod
+        return Mod()
