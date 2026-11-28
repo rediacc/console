@@ -3,9 +3,9 @@
  *
  * The gate runs `vitest run` over 421 files (tests/integration, tests/pricing, tests/unit of private/account) and took 703-746 s in ci:quick 37/39. Its gate-level input hash moves on every private/account pointer bump, so a one-file change re-ran all of them. The unit here is one test file. Its hash covers the file, the transitive closure of the files it imports by a relative specifier, and the shared package build when the closure names `@rediacc/shared`. `.ci/cache/account-units/passed.json` records the hash each unit last PASSED at; `plan` lists the units whose hash differs and `record` stores the planned hashes after the run exits 0.
  *
- * WHAT STATIC IMPORTS CANNOT SEE. A test that reads files by path (readFileSync of a drizzle migration, a worker config, a source file), spawns a process or resolves from `import.meta.url` depends on files no import names. Such a unit, or one whose closure holds such a file, is WIDE: its hash covers every file under the wide roots (the account tree, workers/, packages/shared) instead of its closure, so it carries only when none of those moved. That is the sound over-approximation; a test reading beyond the wide roots is a gap this module does not close, and ACCOUNT_WIDE_ROOTS is where it would be named.
+ * WHAT STATIC IMPORTS CANNOT SEE. A test that reads files by path (readFileSync of a drizzle migration, a worker config, a source file), spawns a process, resolves from `import.meta.url`, imports a non-literal (`import(x)`) or names an absolute path depends on files no relative import names. A bare package specifier needs no mark: the lockfile is a global input. Such a unit, or one whose closure holds such a file, is WIDE: its hash covers every file under the wide roots (the account tree, workers/, packages/shared) instead of its closure, so it carries only when none of those moved. That is the sound over-approximation; a test reading beyond the wide roots is a gap this module does not close, and ACCOUNT_WIDE_ROOTS is where it would be named.
  *
- * A change to the global inputs (package.json, package-lock.json, vitest.config.ts, tsconfig.json, the globalSetup files, this tool's own version) re-keys the whole store, so every unit re-runs. A failed run records nothing, so a unit that never passed is never carried. CI has no `.ci/cache`, so it runs every unit.
+ * A change to the global inputs (package.json, package-lock.json, vitest.config.ts, tsconfig.json, the globalSetup files, CARRY_VERSION, and the source of this file and unit-enumerators.ts, so an edit to the carry logic counts) re-keys the whole store, so every unit re-runs. A failed run records nothing, so a unit that never passed is never carried. CI has no `.ci/cache`, so it runs every unit.
  *
  * Usage: npx tsx scripts/ci-runner/account-unit-carry.ts plan|record|--selftest
  */
@@ -17,6 +17,11 @@ import { fileURLToPath } from 'node:url';
 import { accountServerUnits } from './unit-enumerators.js';
 
 export const CARRY_VERSION = 1;
+/** The tool's own logic: this file and the unit enumerator. Their content is a global input, so editing either re-keys the store. */
+const TOOL_FILES = [
+  fileURLToPath(import.meta.url),
+  fileURLToPath(new URL('./unit-enumerators.ts', import.meta.url)),
+];
 const ACCOUNT = 'private/account';
 /** Everything a WIDE unit's hash covers, repo-relative. */
 export const ACCOUNT_WIDE_ROOTS = [ACCOUNT, 'workers', 'packages/shared'];
@@ -45,9 +50,36 @@ export const FS_READS: Readonly<Record<string, readonly string[]>> = {
   'src/services/delegation-cert-loader.service.ts': [],
   'src/services/forensics-detect/models-route.ts': [],
   'src/services/pdf/report-fonts.ts': [],
+  // A dynamic import of a variable that always holds `node:zlib`, a builtin: no repo file.
+  'src/services/forensics-detect/forensics-detect.service.ts': [],
 };
-const stripComments = (t: string): string =>
-  t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+/** The source with its comments removed and its string literals kept, so a reader named only in a comment does not make a unit wide and a `//` inside a string ('a//b', a URL) does not hide the code after it. A regex literal is read as code; a quote inside one can only keep more text, the safe direction. */
+export function stripComments(t: string): string {
+  let out = '';
+  let i = 0;
+  while (i < t.length) {
+    const c = t[i] as string;
+    const next = t[i + 1];
+    if (c === '/' && next === '/') {
+      const end = t.indexOf('\n', i);
+      i = end === -1 ? t.length : end;
+    } else if (c === '/' && next === '*') {
+      const end = t.indexOf('*/', i + 2);
+      i = end === -1 ? t.length : end + 2;
+    } else if (c === "'" || c === '"' || c === '`') {
+      let j = i + 1;
+      while (j < t.length && t[j] !== c) j += t[j] === '\\' ? 2 : 1;
+      out += t.slice(i, j + 1);
+      i = j + 1;
+    } else {
+      out += c;
+      i += 1;
+    }
+  }
+  return out;
+}
+/** A dynamic import whose argument is not a string literal: the module it loads is invisible to IMPORT_RE. */
+const DYNAMIC_RE = /(?<![.\w$])import\s*\(\s*(?!['"\s])/;
 
 const sha = (data: string | Buffer): string => createHash('sha256').update(data).digest('hex');
 
@@ -121,10 +153,15 @@ export interface UnitHashes {
 }
 
 /** One hash per unit id (`account-server:<path under private/account>`). */
-export function hashUnits(repoRoot: string, units: readonly { id: string }[]): UnitHashes {
+export function hashUnits(
+  repoRoot: string,
+  units: readonly { id: string }[],
+  toolFiles: readonly string[] = TOOL_FILES
+): UnitHashes {
   const H = new Hasher(repoRoot);
   const acct = path.join(repoRoot, ACCOUNT);
   const gl: string[] = [`v${CARRY_VERSION}`];
+  for (const f of toolFiles) gl.push(`tool\0${fs.existsSync(f) ? H.file(f) : 'absent'}`);
   for (const f of GLOBAL_FILES) {
     const p = path.join(acct, f);
     gl.push(`${f}\0${fs.existsSync(p) ? H.file(p) : 'absent'}`);
@@ -154,13 +191,16 @@ export function hashUnits(repoRoot: string, units: readonly { id: string }[]): U
         pf = { deps: [], marks: [], shared: false, wide: false, reads };
         if (/\.(ts|tsx|js|mjs)$/.test(f)) {
           const text = fs.readFileSync(f, 'utf-8');
-          if (reads === undefined && WIDE_RE.test(stripComments(text))) pf.wide = true;
+          const code = stripComments(text);
+          if (reads === undefined && (WIDE_RE.test(code) || DYNAMIC_RE.test(code))) pf.wide = true;
           for (const spec of importSpecifiers(text)) {
             if (spec.startsWith('.')) {
               const r = resolveRelative(f, spec);
               if (r === null) pf.marks.push(`unresolved\0${spec}`);
               else pf.deps.push(r);
             } else if (spec.startsWith('@rediacc/shared')) pf.shared = true;
+            // An absolute path names a file outside the closure walk; a bare package is covered by the lockfile in the salt.
+            else if (spec.startsWith('/')) pf.wide = true;
           }
         }
         H.parsed.set(f, pf);
@@ -353,6 +393,38 @@ export function accountUnitCarrySelftest(): number {
   check(
     planFrom(hashUnits(root, units), { ...store, salt: 'other' }).run.length === 5,
     'another salt carries nothing'
+  );
+  // Review 2159714a.2/.3: a `//` inside a string is no comment, and a dependency static imports cannot name makes the unit wide.
+  const isWide = (rel: string, body: string): boolean => {
+    w(`${A}${rel}`, body);
+    return hashUnits(root, [{ id: `account-server:${rel}` }]).wide.length === 1;
+  };
+  check(
+    isWide('tests/unit/sl.test.ts', "const s = 'a//b'; readFileSync(p);") &&
+      isWide('tests/unit/tl.test.ts', 'const u = `http://x`; readFileSync(p);'),
+    'a reader after a string holding `//` is still seen, so the unit is wide'
+  );
+  check(
+    !isWide('tests/unit/cm.test.ts', '// readFileSync(p) is described here\nexport const c = 1;'),
+    'CONTROL: a reader named only in a comment does not make the unit wide'
+  );
+  check(
+    isWide('tests/unit/dy.test.ts', 'const m = await import(spec);') &&
+      isWide('tests/unit/ab.test.ts', "import { q } from '/abs/q';"),
+    'a dynamic import of a non-literal, and an absolute specifier, make the unit wide'
+  );
+  check(
+    !isWide('tests/unit/lit.test.ts', "const m = await import('../../src/x');"),
+    'CONTROL: a literal dynamic import is followed, not wide'
+  );
+  // Review 2159714a.1: the tool's own source is a global input, so a change to the carry logic re-keys the store.
+  const tool = path.join(root, 'tool.ts');
+  fs.writeFileSync(tool, 'v1');
+  const saltA = hashUnits(root, units, [tool]).salt;
+  fs.writeFileSync(tool, 'v2');
+  check(
+    hashUnits(root, units, [tool]).salt !== saltA,
+    "a change to the tool's own source re-keys the store"
   );
   fs.rmSync(root, { recursive: true, force: true });
   return bad === 0 ? 0 : 1;
