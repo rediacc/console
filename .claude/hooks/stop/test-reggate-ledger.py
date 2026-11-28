@@ -746,7 +746,7 @@ with tempfile.TemporaryDirectory() as td, scratch_store(td) as wl:
     for sig, (br, ago, art) in known.items():
         debt(br, sig, "known debt " + sig[:4], ago, root, artifact=art)
     debt("1121-1", "5555000055550000", "a fresh live-branch debt, not due", 5, root)
-    # The shape-duplication side file: a dotted stem beside a ledger. It really holds `ask` records only; a `materialize` record is planted in it too (review f71d2ea5.1), so a reader that folded side files would see sig 1111 as already materialized and the once-each check below would fail.
+    # The shape-duplication side file: a dotted stem beside a ledger. In the live tree it holds `ask` records only; this fixture plants a `materialize` record beside its `ask` (review f71d2ea5.1), so a reader that folded side files would see sig 1111 as already materialized and the once-each check below would fail.
     (R.debt_dir() / "1104-1.shapedup-wide.jsonl").write_text(
         json.dumps({"kind": "ask", "sig": "1111000011110000"})
         + "\n"

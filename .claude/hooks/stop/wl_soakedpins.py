@@ -119,7 +119,7 @@ def _write_stamp(root, doc):
 
 
 def run_daily(root, role, now=None, spawn=None):
-    """Claim today's run and start the verb, at most once per UTC day. Returns the claim written, or None when nothing was due. `spawn(root)` starts the detached runner and defaults to this file's `--run`; a test passes a fake. Never raises: the route is housekeeping and must not stop a stop."""
+    """Claim today's run and start the verb, at most once per UTC day. Returns the claim written, or None when nothing started this stop: nothing was due, the spawn failed (the stamp then records `state: spawn-failed` with the error and `failed_day`, which is how a caller tells the two apart), or the stamp could not be written. `spawn(root)` starts the detached runner and defaults to this file's `--run`; a test passes a fake. Never raises: the route is housekeeping and must not stop a stop."""
     try:
         if not due(root, role, now):
             return None
