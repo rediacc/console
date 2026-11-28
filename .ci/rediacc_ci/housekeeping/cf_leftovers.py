@@ -942,7 +942,7 @@ def check(
                 "still live; reap it with `cf_inventory reap --write`"
                 if is_live
                 else "absent from the account; drop the row with `cf_inventory forget %s %s`"
-                % (row.kind, row.name),
+                % (row.kind, masker.mask(row.name)),
             )
         )
         red += 1

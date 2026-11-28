@@ -136,6 +136,27 @@ def test_an_expired_row_whose_object_is_gone_says_forget(tree, capsys):
     assert "cf_inventory forget queue drill-q" in capsys.readouterr().out
 
 
+def test_an_expired_company_row_never_prints_the_company_name(tree, capsys):
+    """Review 79c56ceb.1: the forget hint of an expired row whose object is gone printed row.name raw, so a company-shaped registry name reached the public log."""
+    seed(tree)
+    earlier = T0 - datetime.timedelta(hours=30)
+    inv.register(
+        "queue",
+        "account-secretco",
+        owner="x.py",
+        purpose="p",
+        ttl_hours=24,
+        cls="drill",
+        now=earlier,
+    )
+    assert (
+        cfl.main(["--check"], get=listing(), root=tree, now=T0, companies=lambda: ["secretco"]) == 1
+    )
+    out = capsys.readouterr().out
+    assert "cf_inventory forget queue" in out
+    assert "secretco" not in out
+
+
 def test_a_baselined_id_is_green_and_a_new_id_beside_it_is_red(tree, capsys):
     seed(tree, (cfl.leftover_id("bucket", "old-bucket"), "bucket"))
     assert gate(tree, listing(buckets=["old-bucket"])) == 0
