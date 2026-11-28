@@ -958,6 +958,11 @@ def check(
     return 1 if red else 0
 
 
+def credentials() -> tuple[str, str]:
+    """(CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID), each "" when unset: the one read of the two, which `cf_inventory reap` shares."""
+    return os.environ.get("CLOUDFLARE_API_TOKEN", ""), os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+
+
 def main(
     argv: list[str],
     get=fetch,
@@ -981,8 +986,7 @@ def main(
     if drain and not gate:
         print("cf_leftovers: --write-baseline belongs to --check", file=sys.stderr)
         return 2
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
-    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+    token, account = credentials()
     if not token or not account:
         print("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required", file=sys.stderr)
         if gate:

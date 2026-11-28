@@ -1483,9 +1483,8 @@ def main_reap(args: argparse.Namespace, client: Any = None) -> int:
     """The `reap` verb: credentials, the masker, then `reap` over this tree's registry. 2 when it cannot start or cannot read."""
     cfl, retire = _module("cf_leftovers"), _module("cf_retire")
     leak = importlib.import_module("rediacc_ci.quality.enterprise_leak")
-    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+    token, account = cfl.credentials()
     if client is None:
-        token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
         if not token or not account:
             print(
                 "cf_inventory reap: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required",
