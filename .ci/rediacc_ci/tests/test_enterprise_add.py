@@ -485,8 +485,9 @@ def _ctx(world, details=None, **kw):
 def test_live_d1_step_creates_the_company_database_through_control_db(monkeypatch):
     seen = []
 
-    def ensure(name, region, *, runner):
+    def ensure(name, region, *, runner, claim):
         del runner
+        assert claim is onboarding.control_db.PRECLAIMED_CLAIM
         seen.append((name, region))
         return "11111111-2222-4333-8444-555555555555", True
 
@@ -548,6 +549,51 @@ def test_live_buckets_step_creates_buckets_and_queues():
     assert ["r2", "bucket", "create", "backups-acme", "--jurisdiction", "eu"] in calls
     assert ["queues", "create", "backup-replicate-acme"] in calls
     assert ["queues", "create", "backup-replicate-acme-dlq"] in calls
+
+
+@pytest.mark.parametrize("bench", [True, False])
+def test_every_company_resource_step_claims_lab_or_control_d1(monkeypatch, tmp_path, bench):
+    """Review 0d383cfd.4: the d1, buckets and deploy steps claim every company resource they create, as a lab row for a lab company (bench `acme`) and carried by the control database for any other, so a company name reaches the registry only as a lab row. Control: the two arms differ, so a step wired to the wrong claim fails one of them."""
+    claimed: list[tuple[str, str, str, str]] = []
+
+    def spy(kind, name, claim, **_kw):
+        claimed.append((kind, name, claim.cls, claim.carried_by))
+        if kind == "container":
+            # The deploy step's last claim: stop it here, before any deploy runs.
+            raise onboarding.cf_inventory.InventoryError("planted stop")
+
+    monkeypatch.setattr(onboarding.cf_inventory, "claim_for", spy)
+    monkeypatch.setattr(
+        onboarding.control_db,
+        "ensure_database",
+        lambda *_a, **_k: ("11111111-2222-4333-8444-555555555555", True),
+    )
+    _tree(tmp_path)
+    ctx = _ctx(World(bench=bench), {"d1": "11111111-2222-4333-8444-555555555555"}, bench=bench)
+    actions = onboarding.live_actions(
+        runner=lambda *_a, **_k: Proc(0),
+        out_root=tmp_path,
+        root=tmp_path,
+        ensure_dns=lambda _c: "ok",
+    )
+    actions["d1"](ctx)
+    actions["buckets"](ctx)
+    with pytest.raises(onboarding.OnboardingError, match="container cannot be registered"):
+        actions["deploy"](ctx)
+    assert [(k, n) for k, n, _c, _b in claimed] == [
+        ("d1", "account-acme"),
+        ("bucket", "configs-acme"),
+        ("bucket", "backups-acme"),
+        ("bucket", "audit-acme"),
+        ("queue", "backup-replicate-acme"),
+        ("queue", "backup-replicate-acme-dlq"),
+        ("queue", "forensics-compact-acme"),
+        ("script", "account-acme"),
+        ("script", onboarding.names.proxy_worker("acme")),
+        ("container", onboarding.names.proxy_container_app("acme")),
+    ]
+    want = ("lab", "") if bench else ("infra", onboarding.cf_inventory.CONTROL_D1)
+    assert {(c, b) for _k, _n, c, b in claimed} == {want}
 
 
 def test_live_buckets_step_reuses_what_the_list_shows_and_never_creates_it():

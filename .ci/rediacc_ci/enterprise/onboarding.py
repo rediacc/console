@@ -853,7 +853,9 @@ def live_actions(
                 "company %s: the account database cannot be registered: %s"
                 % (ctx.plan.company_id, control_db.mask_names(str(exc), [ctx.plan.name]))
             ) from None
-        uuid, _created = control_db.ensure_database(name, ctx.plan.region, runner=control)
+        uuid, _created = control_db.ensure_database(
+            name, ctx.plan.region, runner=control, claim=control_db.PRECLAIMED_CLAIM
+        )
         return uuid
 
     def rendered(ctx: Context) -> tuple[str, str]:

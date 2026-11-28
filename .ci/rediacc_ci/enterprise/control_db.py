@@ -292,6 +292,8 @@ CONTROL_CLAIM = cf_inventory.Claim(
     purpose="a region's Enterprise control database",
     carried_by=cf_inventory.REGISTERED,
 )
+# The claim of a name the caller has already claimed through `cf_inventory.claim_for` (onboarding's company database): `create` registers nothing more.
+PRECLAIMED_CLAIM = cf_inventory.Claim(owner="", purpose="", carried_by=cf_inventory.PRECLAIMED)
 
 
 def execute_argv(name: str, *, sql: str | None = None, file: str | None = None) -> list[str]:
@@ -368,9 +370,9 @@ def ensure_database(
     *,
     runner: Runner,
     bench: bool = False,
-    claim: cf_inventory.Claim | None = None,
+    claim: cf_inventory.Claim,
 ) -> tuple[str, bool]:
-    """`(uuid, created)` for the D1 database `name`, created in the region's jurisdiction (else its location) when missing. The create goes through `cf_inventory.create`, which checks or registers CLAIM first (`ensure` passes CONTROL_CLAIM, carried by the control pattern rows); None means the caller has already claimed the name through `cf_inventory.claim_for` (onboarding's company database), so nothing more is registered."""
+    """`(uuid, created)` for the D1 database `name`, created in the region's jurisdiction (else its location) when missing. The create goes through `cf_inventory.create`, which checks or registers CLAIM first (`ensure` passes CONTROL_CLAIM, carried by the control pattern rows). CLAIM has no default: a caller that has already claimed the name through `cf_inventory.claim_for` (onboarding's company database) says so with PRECLAIMED_CLAIM, so the registry guarantee never lapses by omission."""
     known = database_ids(runner)
     if name in known:
         return known[name], False
@@ -379,7 +381,7 @@ def ensure_database(
         done = cf_inventory.create(
             "d1",
             name,
-            claim or cf_inventory.Claim(owner="", purpose="", carried_by=cf_inventory.PRECLAIMED),
+            claim,
             run=lambda argv: _call(runner, argv),
             extra=flags,
         )

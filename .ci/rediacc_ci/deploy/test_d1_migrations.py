@@ -445,13 +445,18 @@ def _one_region(
 
     print("::group::Test migrations against %s (%s)" % (source_db, region))
 
-    status = cf_inventory.create(
-        "d1",
-        db_name,
-        CLONE_CLAIM,
-        run=lambda argv: _run(argv, cwd=wrangler_cwd()),
-        extra=placement_flags(location, jurisdiction),
-    )
+    try:
+        status = cf_inventory.create(
+            "d1",
+            db_name,
+            CLONE_CLAIM,
+            run=lambda argv: _run(argv, cwd=wrangler_cwd()),
+            extra=placement_flags(location, jurisdiction),
+        )
+    except cf_inventory.InventoryError as exc:
+        # The registry refused the clone name before any create: the same exit path as a failed create, so the trap still runs.
+        print("%s: %s cannot be registered: %s" % (SELF, db_name, exc), file=sys.stderr, flush=True)
+        raise BashExitError(1) from None
     if status:
         raise BashExitError(status)
 
