@@ -894,7 +894,13 @@ def _deploy_shape(calls: list[dict]) -> list[dict]:
         # DECLARED DELTA (PLAN-config-server-key K2, PLAN-free-license F2): the port pushes PORT_ONLY_SECRETS, which the retired bash never held. Dropped from the compared body; `test_deploy_bench_matches_bash` asserts each present first.
         if isinstance(call.get("stdin"), dict):
             # DECLARED DELTA (PLAN-enterprise-isolation S4): the account Worker signs through LICENSE_SIGNER and holds no licence private key, so the port stopped pushing ACCOUNT_ED25519_PRIVATE_KEY; the retired bash golden still records it.
-            dropped = {*PORT_ONLY_SECRETS, "ACCOUNT_ED25519_PRIVATE_KEY", *STRIPE_RETIRED}
+            # DECLARED DELTA (PLAN-cloud-inventory DI11, 6897a98b3e): the port pushes OPS_HEALTH_INGEST_TOKEN, empty on bench on purpose; the retired bash never held it.
+            dropped = {
+                *PORT_ONLY_SECRETS,
+                "ACCOUNT_ED25519_PRIVATE_KEY",
+                *STRIPE_RETIRED,
+                "OPS_HEALTH_INGEST_TOKEN",
+            }
             call["stdin"] = {k: v for k, v in call["stdin"].items() if k not in dropped}
             # DECLARED DELTA (71f25f3e8f): the port's bench sender default moved to notify.rediacc.cloud; the retired bash golden records the old sender, mapped forward so every other stdin key still compares verbatim.
             if call["stdin"].get("AWS_SES_FROM") == RETIRED_BENCH_SENDER:
