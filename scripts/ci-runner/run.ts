@@ -3420,7 +3420,7 @@ async function selftest(): Promise<number> {
     fs.rmSync(hungPidFile, { force: true });
     await new Promise((r) => setTimeout(r, 100));
     // `tail -f` dies at once when the host's inotify instances are exhausted, which reads as "the timer did not fire". Name the cause: the fix is a sysctl, not the timer (`./run.sh setup --check` reports the floor).
-    // CONTROL for the matcher: it must fire on the real kernel text and stay quiet on the timer's own message, or the refusal below is unproven.
+    // CONTROL for the matcher: it must fire on tail's limit messages and stay quiet on the timer's own message, or the refusal below is unproven. The two literals are copied from the tail binaries, not invented: uutils tail (the notify crate's "OS file watch limit reached." and its tail-error-backend-cannot-be-used-too-many-files string, read with `strings /usr/lib/cargo/bin/coreutils/tail` on 2026-11-28) and GNU tail's "inotify cannot be used, reverting to polling". They prove the regex against those strings; whether a given host's tail prints them is what the live `tail -f` run below shows.
     const inotifyRe = /file watch limit reached|inotify/i;
     require_(
       inotifyRe.test('tail: OS file watch limit reached') &&
