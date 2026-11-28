@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "resources": [
+    {
+      "kind": "d1",
+      "pattern": "account-db-pr-<n>",
+      "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
+      "purpose": "per-PR preview D1 of the old naming, reaped by cleanup_versions Phase 7",
+      "created_at": "2026-11-28T14:23:44Z",
+      "ttl_hours": 720,
+      "class": "preview"
+    },
+    {
+      "kind": "d1",
+      "pattern": "account-pr-<n>",
+      "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
+      "purpose": "per-PR preview D1 that deploy_www mints, reaped by cleanup_versions Phase 7",
+      "created_at": "2026-11-28T14:23:44Z",
+      "ttl_hours": 720,
+      "class": "preview"
+    },
+    {
+      "kind": "d1",
+      "pattern": "control-<region>",
+      "owner": ".ci/rediacc_ci/enterprise/control_db.py",
+      "purpose": "a region's Enterprise control database, created by control_db ensure",
+      "created_at": "2026-11-28T14:23:44Z",
+      "ttl_hours": "permanent",
+      "class": "infra"
+    },
+    {
+      "kind": "d1",
+      "pattern": "control-bench-<region>",
+      "owner": ".ci/rediacc_ci/enterprise/control_db.py",
+      "purpose": "a bench region's Enterprise control database, created by control_db ensure --bench",
+      "created_at": "2026-11-28T14:23:44Z",
+      "ttl_hours": "permanent",
+      "class": "infra"
+    },
+    {
+      "kind": "d1",
+      "pattern": "migration-test-<region>-<run>-<attempt>",
+      "owner": ".ci/rediacc_ci/deploy/test_d1_migrations.py",
+      "purpose": "clone of a regional account D1 the migration test applies migrations to, deleted by its own exit trap",
+      "created_at": "2026-11-28T14:23:44Z",
+      "ttl_hours": 24,
+      "class": "test"
+    },
+    {
+      "kind": "script",
+      "pattern": "pr-<n>",
+      "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
+      "purpose": "per-PR preview Worker (old naming), reaped by cleanup_versions Phase 5b once its PR closes",
+      "created_at": "2026-11-28T14:23:44Z",
+      "ttl_hours": 720,
+      "class": "preview"
+    },
+    {
+      "kind": "script",
+      "pattern": "pv-<w>-<w>-<w>",
+      "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
+      "purpose": "word-named per-PR preview Worker, reaped by cleanup_versions Phase 5b once no open PR derives it",
+      "created_at": "2026-11-28T14:23:44Z",
+      "ttl_hours": 720,
+      "class": "preview"
+    },
+    {
+      "kind": "script",
+      "pattern": "pv-<w>-<w>-<w>-signer",
+      "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
+      "purpose": "per-PR preview signer Worker, reaped with its preview by cleanup_versions Phase 5b",
+      "created_at": "2026-11-28T14:23:44Z",
+      "ttl_hours": 720,
+      "class": "preview"
+    }
+  ],
+  "targets": [],
+  "matrix": {}
+}

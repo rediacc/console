@@ -1185,7 +1185,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/breakpoint/lib | 2 | .sh 2 |
 | .ci/breakpoint/scripts | 20 | .sh 20 |
 | .ci/breakpoint/workflow | 1 | .yml 1 |
-| .ci/config | 80 | .json 69, .txt 5, .sh 2, .cfg 1, .conf 1, .env 1, .yaml 1 |
+| .ci/config | 81 | .json 70, .txt 5, .sh 2, .cfg 1, .conf 1, .env 1, .yaml 1 |
 | .ci/config/shards | 6 | .json 6 |
 | .ci/docker | 1 | .sh 1 |
 | .ci/docker/ci | 1 | .yml 1 |
@@ -1215,7 +1215,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/enterprise | 13 | .py 13 |
 | .ci/rediacc_ci/env | 2 | .py 2 |
 | .ci/rediacc_ci/feedback | 9 | .py 9 |
-| .ci/rediacc_ci/housekeeping | 9 | .py 9 |
+| .ci/rediacc_ci/housekeeping | 10 | .py 10 |
 | .ci/rediacc_ci/infra | 22 | .py 22 |
 | .ci/rediacc_ci/lab | 3 | .py 3 |
 | .ci/rediacc_ci/legal | 2 | .py 2 |
@@ -1487,6 +1487,7 @@ Scans: every tracked `.json`/`.jsonc` file in the four homes the driver contract
 | `.ci/config/carried-reds.json` | .ci/config | code: `.claude/hooks/stop/wl_ci.py` | no -- hardcoded in `.claude/hooks/stop/wl_ci.py` |
 | `.ci/config/cf-spend-guard.json` | .ci/config | wiring: `.github/workflows/ops-cf-usage-report.yml` | yes -- repoint in `.github/workflows/ops-cf-usage-report.yml` |
 | `.ci/config/cf-waf-rules.json` | .ci/config | code: `.ci/rediacc_ci/ops/apply_cf_waf_rules.py` | no -- hardcoded in `.ci/rediacc_ci/ops/apply_cf_waf_rules.py` |
+| `.ci/config/cloud-inventory.json` | .ci/config | code: `.ci/rediacc_ci/housekeeping/cf_inventory.py` | no -- hardcoded in `.ci/rediacc_ci/housekeeping/cf_inventory.py` |
 | `.ci/config/commit-attributions.json` | .ci/config | code: `scripts/gates/check-pr-task-trailers.ts` | no -- hardcoded in `scripts/gates/check-pr-task-trailers.ts` |
 | `.ci/config/commit-citations-baseline.json` | .ci/config | code: `.ci/scripts/quality/check_commit_citations.py` | no -- hardcoded in `.ci/scripts/quality/check_commit_citations.py` |
 | `.ci/config/commit-identity.json` | .ci/config | code: `.ci/rediacc_ci/quality/commit_identity.py` | no -- hardcoded in `.ci/rediacc_ci/quality/commit_identity.py` |
