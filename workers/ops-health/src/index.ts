@@ -114,6 +114,29 @@ export async function bearerOk(request: Request, expected: string | undefined): 
   return diff === 0;
 }
 
+/** An Enterprise company's heartbeat source (private/account/src/services/cron-heartbeat.ts `heartbeatSource`): the job, then the company's masked key, the first 8 hex digits of sha256 of its opaque id. */
+const COMPANY_SOURCE_RE = /^cron-ent-(?:hourly|daily|detect|all)-([0-9a-f]{8})$/;
+const COMPANY_TOKEN_LABEL = 'company-ingest:';
+
+/**
+ * The ingest bearer one Enterprise company's Worker holds: lowercase hex of HMAC-SHA256 keyed with OPS_HEALTH_INGEST_TOKEN over `company-ingest:<key>`. It authorizes that company's own `cron-ent-<job>-<key>` sources and nothing else, so a company Worker never holds the shared token, and this Worker keeps no per-company list. rediacc_ci.enterprise.secrets `company_ingest_token` derives the same value when it provisions the company.
+ */
+export async function companyIngestToken(sharedToken: string, key: string): Promise<string> {
+  const hmacKey = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(sharedToken),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const mac = await crypto.subtle.sign(
+    'HMAC',
+    hmacKey,
+    new TextEncoder().encode(COMPANY_TOKEN_LABEL + key)
+  );
+  return [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status });
 }
@@ -173,19 +196,42 @@ async function handleStatus(request: Request, env: Env, url: URL, at: string): P
   });
 }
 
-async function handleIngest(request: Request, env: Env, at: string): Promise<Response> {
-  if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
-  if (!(await bearerOk(request, env.OPS_HEALTH_INGEST_TOKEN))) {
-    return json({ error: 'unauthorized' }, 401);
+/** The body of a company-token caller, or null when the token does not authorize it: a company token posts its own company's sources only (companyIngestToken), and nothing about the body is answered before that holds. */
+async function companyEntry(
+  request: Request,
+  shared: string,
+  body: unknown
+): Promise<IngestInput | null> {
+  const entry = parseIngest(body);
+  const match = typeof entry === 'string' ? null : COMPANY_SOURCE_RE.exec(entry.source);
+  if (!match || !(await bearerOk(request, await companyIngestToken(shared, match[1])))) return null;
+  return entry as IngestInput;
+}
+
+/** The authorized ingest entry, or the refusal to answer with. */
+async function readIngest(request: Request, env: Env): Promise<IngestInput | Response> {
+  const unauthorized = json({ error: 'unauthorized' }, 401);
+  const shared = env.OPS_HEALTH_INGEST_TOKEN;
+  if (!shared) return unauthorized;
+  const full = await bearerOk(request, shared);
+  if (!full && !(request.headers.get('authorization') ?? '').startsWith('Bearer ')) {
+    return unauthorized;
   }
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return json({ error: 'the body is not JSON' }, 400);
+    return full ? json({ error: 'the body is not JSON' }, 400) : unauthorized;
   }
+  if (!full) return (await companyEntry(request, shared, body)) ?? unauthorized;
   const entry = parseIngest(body);
-  if (typeof entry === 'string') return json({ error: entry }, 400);
+  return typeof entry === 'string' ? json({ error: entry }, 400) : entry;
+}
+
+async function handleIngest(request: Request, env: Env, at: string): Promise<Response> {
+  if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  const entry = await readIngest(request, env);
+  if (entry instanceof Response) return entry;
   const { transition } = await stateStub(env).ingest(entry, at);
   return json({ ok: true, transition });
 }
