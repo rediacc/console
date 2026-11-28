@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 6,
-  "generatedAt": "2026-11-28T20:05:29.233Z",
+  "generatedAt": "2026-11-28T21:12:22.930Z",
   "legs": [
     {
       "index": 1,
@@ -837,6 +837,7 @@
         "pytest:.ci/rediacc_ci/tests/test_input_hash_global_inputs.py",
         "pytest:.ci/rediacc_ci/tests/test_log.py",
         "pytest:.ci/rediacc_ci/tests/test_mcp_logging_guard.py",
+        "pytest:.ci/rediacc_ci/tests/test_no_real_bws_store.py",
         "pytest:.ci/rediacc_ci/tests/test_onprem_suite_writeback.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_access.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_health_post.py",

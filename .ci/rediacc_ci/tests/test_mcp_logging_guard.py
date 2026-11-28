@@ -10,6 +10,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 
 import pytest
 
@@ -130,3 +131,12 @@ def test_getunredacted_in_the_shared_mcp_host_is_caught() -> None:
         _edit(root, rel, "export ", "void getUnredacted;\nexport ")
         findings = gate.run(root)[0]
     assert [f for f in findings if f.startswith("S1 %s" % rel)], findings
+
+
+def test_two_suffix_splices_after_one_value_parse() -> None:
+    """c3de74a559 put two splices behind one value (`"auto"@@EXTRA_VARS@@@@HEARTBEAT_VARS@@`); both are template text."""
+    text = 'a = "auto"@@EXTRA_VARS@@@@HEARTBEAT_VARS@@\nb = 1\n'
+    stripped, splices = gate.strip_template(text)
+    assert "@@" not in stripped
+    assert splices == 1
+    assert tomllib.loads(stripped) == {"a": "auto", "b": 1}

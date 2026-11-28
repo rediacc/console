@@ -189,6 +189,7 @@
       "CLOUDFLARE_API_TOKEN",
       "CLOUDFLARE_API_TOKEN_PREVIEW",
       "CLOUDFLARE_BREAKPOINT_TUNNEL_TOKEN",
+      "CLOUDFLARE_INVENTORY_TOKEN",
       "CLOUDFLARE_R2_ACCESS_KEY_ID",
       "CLOUDFLARE_R2_ENDPOINT",
       "CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID",
@@ -4502,6 +4503,7 @@
         "THRESHOLD_GB"
       ],
       "conftest.py": [
+        "BWS_ACCESS_TOKEN",
         "TREE_SNAPSHOT"
       ],
       "packages/json/templates/networking/cloud-switch/web/app.py": [
