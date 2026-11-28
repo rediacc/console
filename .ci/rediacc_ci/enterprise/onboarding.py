@@ -245,11 +245,12 @@ def write_control_row(ctx: Context) -> str:
         "VALUES (?, ?, ?, 'onboarding', ?, ?, ?) ON CONFLICT(id) DO NOTHING",
         [plan.company_id, plan.name, plan.region, int(plan.request.unlisted), ctx.now, ctx.now],
     )
+    # `scope.allow_ips` carries the add's `--allow-ip` list, so the control row is the one record of it: `enterprise update` changes it there and `enterprise reapply` renders the configs from it.
     # The regional signer reads `scope` (JOIN companies) before it signs anything for the company, and the company Worker signs the subscription's blob inside the bootstrap call itself. The row is therefore written here, with the subscription id the bootstrap call is told to create under (`scope_limits`); a rerun keeps the row it finds.
     ctx.query(
         plan.database,
-        "INSERT INTO scope (company_id, subscription_id, renewal_host, max_plan, max_machines, max_storage_gb, max_expiry_days) "
-        "VALUES (?, ?, ?, 'ENTERPRISE', ?, ?, ?) ON CONFLICT(company_id) DO NOTHING",
+        "INSERT INTO scope (company_id, subscription_id, renewal_host, max_plan, max_machines, max_storage_gb, max_expiry_days, allow_ips) "
+        "VALUES (?, ?, ?, 'ENTERPRISE', ?, ?, ?, ?) ON CONFLICT(company_id) DO NOTHING",
         [
             plan.company_id,
             str(uuid.uuid4()),
@@ -257,6 +258,7 @@ def write_control_row(ctx: Context) -> str:
             plan.request.max_machines,
             plan.request.max_storage_gb,
             SCOPE_MAX_EXPIRY_DAYS,
+            json.dumps(list(plan.request.allow_ips)),
         ],
     )
     return ""

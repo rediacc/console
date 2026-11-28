@@ -3,6 +3,7 @@
     ./run.sh enterprise add <company> --region <r> --owner <mail> --storage-gb <n>
         --max-machines <n> --max-storage-gb <n> [--allow-ip <ip|cidr>]... [--unlisted] [--lookup-domain <d>] [--bench]
         [--bws-project <id>] [--lookup-namespace-id <id>]
+    ./run.sh enterprise reapply <key> [--bws-project <id>] [--deploy] [--dry-run] [--bench]
     ./run.sh enterprise list [--all] [--bench]
     ./run.sh enterprise update <company> [--max-machines N] [--max-storage-gb N] [--max-expiry-days N]
         [--allow-ip <ip|cidr>]... [--clear-allow-ips] [--ring R --ring-reason T] [--bench]
@@ -17,7 +18,7 @@
     ./run.sh enterprise control ensure [--bench] [--region <r>]
     ./run.sh enterprise dns ensure [--check]
 
-`add` (box C1) is `onboarding.run` over the live steps, after `control_db.ensure_all` has made sure every control database of the environment exists with its schema. `list`, `update`, `suspend`, `export` and `remove` are box C2's `lifecycle` verbs over one `lifecycle.Context`; the context binds the production Exporter and Teardown (`lifecycle_adapters`) lazily, so `list`, `update` and `suspend` need no Cloudflare credentials, while `export` and `remove` read CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (and `--bws-project` for `remove`) from the environment, as `bws_env exec --profile <p>` provides them, and refuse naming the one that is missing. Neither verb needs the shared R2 S3 pair for a company's own buckets (each is read with the company's own key from the store); the pair is read only for a bucket that is none of the company's three. `configs-key` and `audit-key` mint the configs-only and audit-only keys of a company onboarded before `add` minted them. A verb whose module has not landed refuses with `not built yet: <box>` and exit 2, rather than claiming anything.
+`add` (box C1) is `onboarding.run` over the live steps, after `control_db.ensure_all` has made sure every control database of the environment exists with its schema. `reapply` runs an existing company's converge steps again from its stored control row (`reapply.run`), the company named by its opaque id or its masked key (the first 8 hex digits of the sha256 of the id): `secrets` always, `configs` and `deploy` too when the configs drifted or `--deploy` asks; it prints the key only, and needs `--bws-project` unless `--dry-run`. `list`, `update`, `suspend`, `export` and `remove` are box C2's `lifecycle` verbs over one `lifecycle.Context`; the context binds the production Exporter and Teardown (`lifecycle_adapters`) lazily, so `list`, `update` and `suspend` need no Cloudflare credentials, while `export` and `remove` read CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (and `--bws-project` for `remove`) from the environment, as `bws_env exec --profile <p>` provides them, and refuse naming the one that is missing. Neither verb needs the shared R2 S3 pair for a company's own buckets (each is read with the company's own key from the store); the pair is read only for a bucket that is none of the company's three. `configs-key` and `audit-key` mint the configs-only and audit-only keys of a company onboarded before `add` minted them. A verb whose module has not landed refuses with `not built yet: <box>` and exit 2, rather than claiming anything.
 
 EXIT CODES. 0 done; 1 a refusal or a failed step; 2 usage, or a verb not built yet.
 """
@@ -46,6 +47,7 @@ from rediacc_ci.enterprise import (
     names,
     onboarding,
     proof,
+    reapply,
     registry,
     secrets,
 )
@@ -143,6 +145,61 @@ def add_main(argv: Sequence[str], *, add: Add | None = None) -> int:
         max_storage_gb=opts.max_storage_gb,
     )
     outcome = (add or live_add)(req, opts)
+    if outcome.rc != 0:
+        print("%s: %s" % (SELF, outcome.error), file=sys.stderr)
+    return outcome.rc
+
+
+# --- reapply --------------------------------------------------------------------
+
+
+def _reapply_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        prog="./run.sh enterprise reapply",
+        description="run an existing company's converge steps from its stored control row",
+    )
+    ap.add_argument("key", help="the company's opaque id, or the 8-hex key of its id")
+    ap.add_argument("--bench", action="store_true", help="the bench control databases")
+    ap.add_argument("--bws-project", default="", help="the enterprise bws project id")
+    ap.add_argument(
+        "--deploy", action="store_true", help="run configs and deploy even when the configs match"
+    )
+    ap.add_argument(
+        "--dry-run", action="store_true", help="print the steps it would run; write nothing"
+    )
+    return ap
+
+
+def live_reapply(opts: argparse.Namespace) -> onboarding.Outcome:
+    """The production reapply over the live steps; the control databases are read, never created."""
+    provision = onboarding.live_provision(opts.bws_project) if opts.bws_project else None
+    actions = onboarding.live_actions(provision=provision)
+    return reapply.run(
+        opts.key,
+        query=control_db.transport(),
+        actions=actions,
+        bench=opts.bench,
+        deploy=opts.deploy,
+        dry_run=opts.dry_run,
+    )
+
+
+Reapply = Callable[[argparse.Namespace], onboarding.Outcome]
+
+
+def reapply_main(argv: Sequence[str], *, run: Reapply | None = None) -> int:
+    try:
+        opts = _reapply_parser().parse_args(list(argv))
+    except SystemExit as exc:
+        return 0 if exc.code == 0 else EXIT_USAGE
+    if not opts.dry_run and not opts.bws_project:
+        print(
+            "%s: reapply needs --bws-project (the enterprise bws project the secrets step pushes from)"
+            % SELF,
+            file=sys.stderr,
+        )
+        return EXIT_USAGE
+    outcome = (run or live_reapply)(opts)
     if outcome.rc != 0:
         print("%s: %s" % (SELF, outcome.error), file=sys.stderr)
     return outcome.rc
@@ -603,6 +660,8 @@ def _dispatch(argv: Sequence[str], *, add: Add | None, context: Callable[..., An
         return 0
     if verb == "add":
         return add_main(rest, add=add)
+    if verb == "reapply":
+        return reapply_main(rest)
     if verb in LIFECYCLE_VERBS:
         return lifecycle_main(verb, rest, context=context)
     if verb == "configs-key":
