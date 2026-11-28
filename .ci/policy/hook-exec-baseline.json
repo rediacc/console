@@ -72,7 +72,7 @@
         "block_commit_on_main": 603,
         "block_compacted_plan_edit": 281,
         "block_deploy_target_without_row": 89,
-        "block_deploy_target_without_row_shell": 141,
+        "block_deploy_target_without_row_shell": 185,
         "block_destructive_git_restore": 1096,
         "block_edit_of_running_script": 119,
         "block_gate_contract_edit": 165,

@@ -175,6 +175,15 @@ ADD_CRON_ROW = (
     "PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory target add cron --ref config=%s --ref cron='0 4 * * *' --owner tools/owner.py --purpose p"
     % NORTH
 )
+MENTION_ROW = ADD_ROW.replace(
+    "config=workers/west/wrangler.toml", "config=workers/other/wrangler.toml"
+).replace("--purpose west", "--purpose workers/west/wrangler.toml")
+OTHER_CRON_ROW = ADD_CRON_ROW.replace(
+    "config=" + NORTH, "config=workers/account/wrangler.south.toml"
+)
+MENTION_CRON_ROW = ADD_CRON_ROW.replace("--ref cron='0 4 * * *'", "--ref cron='1 1 * * *'").replace(
+    "--purpose p", "--purpose 'cron=0 4 * * *'"
+)
 HEREDOC = "cat > workers/west/wrangler.toml <<'EOF'\nname = \"west\"\nEOF"
 
 SHELL = [
@@ -203,6 +212,22 @@ SHELL = [
     (
         "enterprise add through the module, family row stripped",
         shell("PYTHONPATH=.ci python3 -m rediacc_ci.enterprise.cli add acme", BARE),
+        True,
+    ),
+    # review 7e3a3bcd.1: a row verb that only MENTIONS the path or the cron admits nothing.
+    (
+        "a heredoc whose row verb names the path only in its purpose",
+        shell("cat > workers/west/wrangler.toml <<'EOF' && %s\nname = \"west\"\nEOF" % MENTION_ROW),
+        True,
+    ),
+    (
+        "a cron sed whose row verb adds the cron to another config",
+        shell("sed -i 's/x/\"0 4 * * *\"/' %s && %s" % (NORTH, OTHER_CRON_ROW)),
+        True,
+    ),
+    (
+        "a cron sed whose row verb spells cron= only in its purpose",
+        shell("sed -i 's/x/\"0 4 * * *\"/' %s && %s" % (NORTH, MENTION_CRON_ROW)),
         True,
     ),
     # --- allowed ---

@@ -5,7 +5,7 @@ WHY (agent/plans/PLAN-cloud-inventory.md, The hook). The edit half judges the te
 WHAT COUNTS AS A WRITE is the chain's one walk (`shellscan.event_write_records`: a redirect, `tee`, an in-place `sed`/`perl`, a copier, `truncate`, a Python write call's target), judged where it lands, under the nearest checkout holding .ci/config/cloud-inventory.json:
   - a non-template wrangler config no target row names;
   - a cron string the command's text spells (quoted, or a bare `cron:` value) beside a write landing on a wrangler config or workflow, with no cron row for that file and cron.
-A write is admitted when the same command runs `cf_inventory target add` or `target set` naming the config (or, for a cron, the cron string): `cf_inventory` validates a row against the tree, so the row can only follow its subject, and one command carrying both is the order it accepts.
+A write is admitted when the same command runs `cf_inventory target add` or `target set` whose parsed arguments name exactly that config (`--config PATH`, or an add's `--ref config=PATH`), or, for a cron, a `target add cron` whose `--ref cron=` is that cron and whose `--ref config=`/`--ref workflow=` is that file; a path mentioned in any other argument (a purpose, another row's ref) admits nothing (review 7e3a3bcd.1): `cf_inventory` validates a row against the tree, so the row can only follow its subject, and one command carrying both is the order it accepts.
 
 RESIDUE: a path assembled from parts, and a tracked script edited to write the file and then run, are not read. check:ci-deploy-inventory still judges the tree.
 
@@ -58,14 +58,58 @@ def _cwd(ev):
         return ev.cwd
 
 
-def _adds_row(runs, needle):
-    """True when a run of the command is `cf_inventory target add|set` whose argv names NEEDLE."""
-    for run in runs:
-        argv = list(run.argv)
-        if INVENTORY_MODULE not in argv or "target" not in argv:
+def _row_args(run):
+    """(verb, subject, refs, configs) of a `cf_inventory target add|set` run, read the way its argparse reads them (`--ref KEY=VALUE` and `--config PATH`, spaced or `=`-joined), or None for any other run."""
+    argv = list(run.argv)
+    if INVENTORY_MODULE not in argv:
+        return None
+    rest = argv[argv.index(INVENTORY_MODULE) + 1 :]
+    if len(rest) < 3 or rest[0] != "target" or rest[1] not in ("add", "set"):
+        return None
+    refs, configs = {}, []
+    i = 3
+    while i < len(rest):
+        flag, value, step = rest[i], (rest[i + 1] if i + 1 < len(rest) else None), 2
+        if flag.startswith("--") and "=" in flag:
+            flag, value = flag.split("=", 1)
+            step = 1
+        if not flag.startswith("--"):
+            i += 1
             continue
-        at = argv.index("target")
-        if at + 1 < len(argv) and argv[at + 1] in ("add", "set") and any(needle in a for a in argv):
+        if flag == "--ref" and value and "=" in value:
+            key, _sep, val = value.partition("=")
+            refs[key] = val
+        elif flag == "--config" and value:
+            configs.append(value)
+        i += step
+    return rest[1], rest[2], refs, configs
+
+
+def _adds_config_row(runs, rel):
+    """True when the command runs a `target add` or `target set` that names REL as a config the row owns (`--config REL`, or the `--ref config=REL` of an add)."""
+    for run in runs:
+        got = _row_args(run)
+        if got is None:
+            continue
+        verb, _subject, refs, configs = got
+        if rel in configs or (verb == "add" and refs.get("config") == rel):
+            return True
+    return False
+
+
+def _adds_cron_row(runs, rel, cron):
+    """True when the command runs `target add cron` whose refs name exactly REL (as its config or workflow) and CRON."""
+    for run in runs:
+        got = _row_args(run)
+        if got is None:
+            continue
+        verb, subject, refs, _configs = got
+        if (
+            verb == "add"
+            and subject == "cron"
+            and refs.get("cron") == cron
+            and rel in (refs.get("config"), refs.get("workflow"))
+        ):
             return True
     return False
 
@@ -102,12 +146,12 @@ def _write_finding(cmd, records, runs):
         if (
             kind == "config"
             and rel not in rows.named_configs(inventory)
-            and not _adds_row(runs, rel)
+            and not _adds_config_row(runs, rel)
         ):
             return "the wrangler config %s" % rel, rows.config_verb(rel)
         refs = rows.cron_refs(inventory)
         for cron in sorted(texts):
-            if (rel, cron) not in refs and not _adds_row(runs, "cron=%s" % cron):
+            if (rel, cron) not in refs and not _adds_cron_row(runs, rel, cron):
                 return "the cron %r to %s" % (cron, rel), rows.cron_verb(rel, cron, kind)
     return None, None
 
