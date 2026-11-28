@@ -177,6 +177,8 @@ def account_refusals(
                 "EMAIL_CAPTURE_D1",
                 "ACCOUNT_FORENSICS_S3_BUCKET",
                 "ACCOUNT_FORENSICS_S3_REGION",
+                # The cron heartbeat's ingest (DI10, workers/account/enterprise.template.toml); it posts only once the Worker also holds its OPS_HEALTH_INGEST_TOKEN secret.
+                "OPS_HEALTH_INGEST_URL",
             }
         )
     )
