@@ -70,6 +70,7 @@ lane: quality-account
 from __future__ import annotations
 
 import inspect
+import json
 import os
 import pathlib
 import subprocess
@@ -130,6 +131,53 @@ def _npm(args: list[str]) -> int:
         return 127
 
 
+CARRY_SCRIPT = ("scripts", "ci-runner", "account-unit-carry.ts")
+UNIT_PREFIX = "account-server:"
+
+
+def _carry_plan(root: pathlib.Path) -> dict | None:
+    """The per-unit carry plan (PLAN-ciquick-gate-contract K7), or None for a plain full run.
+
+    None when `CI` is true (CI has no carry store and runs every file), when the planner file is absent (the differential's fixture copies hold only this module), or when the planner fails: each of those is the old behaviour, never a skipped test.
+    """
+    script = root.joinpath(*CARRY_SCRIPT)
+    if os.environ.get("CI", "") == CI_TRUE or not script.is_file():
+        return None
+    done = subprocess.run(
+        ["npx", "tsx", str(script), "plan"], cwd=root, capture_output=True, text=True, check=False
+    )
+    if done.returncode != 0:
+        log.warn(
+            "unit carry plan failed (rc=%d), running every file: %s"
+            % (done.returncode, done.stderr.strip()[-300:])
+        )
+        return None
+    return json.loads(done.stdout.strip().splitlines()[-1])
+
+
+def _run_tests(root: pathlib.Path) -> int:
+    """`npm run test`, narrowed to the units whose hash moved since they last passed."""
+    plan = _carry_plan(root)
+    if plan is None or plan["carried"] == 0:
+        rc = _npm(["run", "test"])
+    elif not plan["run"]:
+        log.step(
+            "All %d account test files carried (nothing they depend on changed)." % plan["total"]
+        )
+        return 0
+    else:
+        log.step(
+            "Running %d of %d account test files; %d carried."
+            % (len(plan["run"]), plan["total"], plan["carried"])
+        )
+        rc = _npm(["run", "test", "--", *[u[len(UNIT_PREFIX) :] for u in plan["run"]]])
+    if rc == 0 and plan is not None:
+        subprocess.run(
+            ["npx", "tsx", str(root.joinpath(*CARRY_SCRIPT)), "record"], cwd=root, check=False
+        )
+    return rc
+
+
 def main(argv: list[str]) -> int:
     stage = stage_of(argv)
     account_dir = console_root() / "private" / "account"
@@ -170,7 +218,7 @@ def main(argv: list[str]) -> int:
     if stage in TEST_STAGES:
         log.step("Running account tests...")
         # `set -e`: npm's own status, unchanged, and nothing added on success.
-        return _npm(["run", "test"])
+        return _run_tests(console_root())
 
     if stage == DEPLOY_STAGE:
         for line in DEPLOY_REFUSAL:

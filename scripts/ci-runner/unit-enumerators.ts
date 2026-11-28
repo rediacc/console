@@ -308,6 +308,29 @@ export async function qualityPytestUnits(repoRoot: string): Promise<Unit[]> {
     });
 }
 
+/**
+ * `check:ci-account-server` (PLAN-ciquick-gate-contract K7). One unit per vitest file the account suite includes (`vitest.config.ts` `include`: tests/integration, tests/pricing, tests/unit under private/account), id `account-server:<path under private/account>`. NOT in LANE_ENUMERATORS: that table is for sharded test lanes and the coverage and budget gates demand a shard manifest of every lane in it; this gate is one step whose units only carry (`account-unit-carry.ts`).
+ */
+export async function accountServerUnits(repoRoot: string): Promise<Unit[]> {
+  const base = path.join(repoRoot, 'private', 'account');
+  const out: string[] = [];
+  const walk = (dir: string): void => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (e.isFile() && e.name.endsWith('.test.ts')) out.push(path.relative(base, full));
+    }
+  };
+  for (const d of ['tests/integration', 'tests/pricing', 'tests/unit']) {
+    if (fs.existsSync(path.join(base, d))) walk(path.join(base, d));
+  }
+  if (out.length === 0)
+    throw new Error(`VACUOUS: accountServerUnits: ${base} holds no vitest file.`);
+  return out
+    .sort((a, b) => Number(a > b) - Number(a < b))
+    .map((rel) => ({ id: `account-server:${rel}` }));
+}
+
 /** The T2.7 test lanes, each to its enumerator. A lane absent here has no enumerator yet. */
 export const LANE_ENUMERATORS: Readonly<Record<string, UnitEnumerator>> = {
   'test-e2e-workers': e2eWorkersUnits,
