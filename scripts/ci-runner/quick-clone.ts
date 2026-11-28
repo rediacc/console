@@ -263,6 +263,11 @@ export function cloneEnv(
     const value = out[key];
     if (value?.includes(live)) out[key] = value.replace(named, clone);
   }
+  // A caller that is not npm (the review-commit hook starts `--advance-only` through tsx directly) has no
+  // node_modules/.bin on PATH, and every bare `tsx ...` gate then exits 127 in the clone; put the clone's tools first.
+  const bin = path.join(clone, 'node_modules', '.bin');
+  const entries = (out.PATH ?? '').split(path.delimiter).filter(Boolean);
+  if (!entries.includes(bin)) out.PATH = [bin, ...entries].join(path.delimiter);
   out.PWD = clone;
   out[IN_CLONE_ENV] = '1';
   if (fresh) out[NO_CARRY_ENV] = '1';
@@ -1553,6 +1558,11 @@ export async function quickCloneSelftest(
     check(
       moved.PATH === '/clone/node_modules/.bin:/usr/bin',
       `PATH must lead to the clone's tools, got ${moved.PATH}`
+    );
+    const bare = cloneEnv({ PATH: '/usr/bin' } as NodeJS.ProcessEnv, '/live/tree', '/clone', true);
+    check(
+      bare.PATH === '/clone/node_modules/.bin:/usr/bin',
+      `a caller without npm's PATH entry must still reach the clone's tools, got ${bare.PATH}`
     );
     check(moved.CLAUDE_PROJECT_DIR === '/clone', 'CLAUDE_PROJECT_DIR must name the clone');
     check(moved.OTHER === '/live/tree-sibling/x', 'CONTROL: a sibling path must not be rewritten');
