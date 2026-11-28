@@ -1524,6 +1524,29 @@ def test_a_stale_row_is_owed_like_a_red_and_a_fresh_one_is_not(tmp_path, gh):
     assert [r["stem"] for r, _o in peer["peer"]] == ["ci"]
 
 
+# judge_stale's two unknowns (review 4433a559): a run stamp that does not parse is a run whose age is unknown, never "no scheduled run on record"; and a workflow git cannot date reads as long on main, so a never-run one is stale, deliberately, and says why.
+DAILY = ["0 3 * * *"]
+NOW = 1_800_000_000.0
+
+
+def test_judge_stale_unparseable_stamp_names_the_stamp_not_a_missing_run():
+    stale, why = SR.judge_stale(DAILY, "not-a-date", NOW, first_seen=NOW - 10)
+    assert stale
+    assert "not-a-date" in why
+    assert "no scheduled run on record" not in why
+
+
+def test_judge_stale_never_run_with_unknown_first_seen_is_stale_and_says_so():
+    stale, why = SR.judge_stale(DAILY, None, NOW, first_seen=None)
+    assert stale
+    assert "git cannot say when" in why
+
+
+def test_judge_stale_never_run_inside_its_window_is_not_stale():
+    # Control for the case above: the same never-run workflow, dated by git as landed an hour ago, is not stale.
+    assert SR.judge_stale(DAILY, None, NOW, first_seen=NOW - 3600) == (False, "")
+
+
 def test_the_stop_words_a_stale_schedule_as_stale_and_names_no_run(wl):
     """DI9 wiring: a stale-only row takes V_SCHEDULED_STALE, which prints no `ci-trace.py --run` line for a run that may not exist; a red row keeps V_SCHEDULED_RED."""
     shim, env = _stop_world_fresh(wl, 72 * 3600)

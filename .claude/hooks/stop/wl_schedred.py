@@ -238,20 +238,34 @@ def _first_seen_epoch(root, file, ref=None):
 
 
 def judge_stale(crons, last_created, now, first_seen=None):
-    """(stale, why). A schedule that stops firing is reported, not silent: the newest scheduled run (in flight included) older than `stale_window_s`, or no run at all once the workflow has been on main longer than that window. `last_created` is an ISO stamp or None; `first_seen` an epoch or None (unknown reads as long ago, so a never-run workflow is stale)."""
+    """(stale, why). A schedule that stops firing is reported, not silent: the newest scheduled run (in flight included) older than `stale_window_s`, or no run at all once the workflow has been on main longer than that window. `last_created` is an ISO stamp or None; `first_seen` an epoch or None.
+
+    Two unknowns read toward reporting, each with its own why: a run whose stamp does not parse is stale with that stamp named (a run exists, its age is unknown), and a never-run workflow git cannot date (`first_seen` None: not on FRESH_REF, or git failed) reads as long on main, so it is stale and the why says git could not date it.
+    """
     window = stale_window_s(crons)
     if window is None:
         return False, ""
-    last = None
     if last_created:
         try:
             last = datetime.datetime.fromisoformat(str(last_created)).timestamp()
         except ValueError:
-            last = None
-    if last is None:
+            return (
+                True,
+                "newest scheduled run's created_at %r does not parse, so its age is unknown"
+                % (str(last_created)[:40],),
+            )
+    else:
         if first_seen is not None and now - first_seen <= window:
             return False, ""
-        return True, "no scheduled run on record; one was due within %d h" % (window // 3600)
+        undated = (
+            ""
+            if first_seen is not None
+            else " (git cannot say when the workflow landed, so it reads as long on main)"
+        )
+        return True, "no scheduled run on record; one was due within %d h%s" % (
+            window // 3600,
+            undated,
+        )
     age = now - last
     if age > window:
         return True, "newest scheduled run is %d h old, past its %d h window" % (
