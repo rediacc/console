@@ -1,0 +1,263 @@
+"""check:ci-deploy-inventory (rediacc_ci.quality.deploy_inventory, PLAN-cloud-inventory DI2): the planted controls, each beside its removal.
+
+Every case builds the gate's own fixture tree (`deploy_inventory._fixture`: two regions, one account config with one cron, a consumer that reads the inventory, a covered inventory) and plants one defect: a shared-region row lacking `probe`, a cron string with no cron row, an uncovered company, a consumer iterating its own list, a region tuple, a baselined cell beside a new one, a drain that would add a row, zero rows. The clean fixture is green, so each red is the plant's.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import TYPE_CHECKING
+
+from rediacc_ci import paths
+from rediacc_ci.housekeeping import cf_inventory
+from rediacc_ci.quality import deploy_inventory as DI
+
+if TYPE_CHECKING:
+    import pathlib
+
+
+def fixture(tmp_path: pathlib.Path, baseline: dict | None = None) -> pathlib.Path:
+    root = tmp_path / "root"
+    DI._fixture(root)
+    DI.write_baseline(root / ".ci/policy" / DI.BASELINE_NAME, baseline or {})
+    return root
+
+
+def edit(root: pathlib.Path, fn) -> None:
+    DI._edit_inventory(root, fn)
+
+
+def test_the_clean_fixture_is_green_and_writes_the_cache(tmp_path):
+    root = fixture(tmp_path)
+    rc, text = DI.run_fixture(root)
+    assert rc == 0, text
+    assert "GREEN" in text
+    cache = json.loads((root / DI.CACHE_REL).read_text(encoding="utf-8"))
+    assert cache["verdict"] == "green"
+    assert cache["shape"]["companies"] == 1
+    assert cache["findings"] == []
+
+
+def test_a_shared_region_row_lacking_probe_is_red_naming_row_and_capability(tmp_path):
+    root = fixture(tmp_path)
+    edit(root, lambda d: d["targets"][0].pop("capabilities"))
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "RED M1 shared-region:north probe: not declared" in text
+    assert "cf_inventory target set shared-region:north --capability probe" in text
+    cache = json.loads((root / DI.CACHE_REL).read_text(encoding="utf-8"))
+    assert [(f["rule"], f["row"], f["capability"], f["baselined"]) for f in cache["findings"]] == [
+        ("M1", "shared-region:north", "probe", False)
+    ]
+
+
+def test_a_declared_capability_missing_a_parameter_is_red(tmp_path):
+    root = fixture(tmp_path)
+    edit(root, lambda d: d["targets"][0]["capabilities"]["probe"].pop("expect"))
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "M1 shared-region:north probe: declared without expect" in text
+
+
+def test_a_cron_string_with_no_cron_row_is_red(tmp_path):
+    root = fixture(tmp_path)
+    (root / "workers/account/wrangler.south.toml").write_text(
+        'name = "acct-s"\n[triggers]\ncrons = ["0 4 * * *"]\n', encoding="utf-8"
+    )
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "M3 cron '0 4 * * *' of workers/account/wrangler.south.toml has no cron row" in text
+
+
+def test_a_row_naming_a_missing_config_is_m3_red(tmp_path):
+    root = fixture(tmp_path)
+    edit(root, lambda d: d["targets"][1].update(configs=["workers/account/wrangler.gone.toml"]))
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "M3 shared-region:south" in text
+    assert "wrangler.gone.toml" in text
+
+
+def test_an_uncovered_company_is_red_and_printed_masked(tmp_path):
+    root = fixture(tmp_path)
+    rc, text = DI.run_fixture(root, companies=(DI.COVERED, DI.UNCOVERED))
+    key = cf_inventory.company_id_key(DI.UNCOVERED["id"])
+    assert rc == 1
+    assert "M1 enterprise-company:%s probe" % key in text
+    assert DI.UNCOVERED["name"] not in text
+    assert DI.UNCOVERED["id"] not in text
+    cache = (root / DI.CACHE_REL).read_text(encoding="utf-8")
+    assert DI.UNCOVERED["name"] not in cache
+    assert DI.UNCOVERED["id"] not in cache
+    # Control: the covered company alone is green.
+    assert DI.run_fixture(fixture(tmp_path / "c"), companies=(DI.COVERED,))[0] == 0
+
+
+def test_a_family_row_without_the_declaration_reds_every_company(tmp_path):
+    root = fixture(tmp_path)
+    edit(root, lambda d: d["targets"][2].pop("capabilities"))
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "M1 enterprise-company:control-d1 probe" in text
+    assert "the company family row does not declare it" in text
+
+
+def test_a_consumer_iterating_its_own_list_is_m2_red(tmp_path):
+    root = fixture(tmp_path)
+    (root / "tools/consumer.py").write_text("TARGETS = ['north', 'south']\n", encoding="utf-8")
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "M2 matrix probe: its consumer tools/consumer.py iterates its own list" in text
+
+
+def test_a_capability_naming_no_consumer_is_m2_red(tmp_path):
+    root = fixture(tmp_path)
+    edit(root, lambda d: d["matrix"]["probe"].pop("consumer"))
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "M2 matrix probe: no consumer reads it from the inventory" in text
+
+
+def test_a_planted_region_tuple_is_m4_red(tmp_path):
+    root = fixture(tmp_path)
+    (root / "scripts/reader.py").write_text('IDS = ("north", "south")\n', encoding="utf-8")
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "M4 scripts/reader.py" in text
+
+
+def test_a_region_tuple_in_a_test_file_or_the_reader_is_not_m4(tmp_path):
+    root = fixture(tmp_path)
+    (root / "scripts/tests").mkdir(parents=True)
+    (root / "scripts/tests/test_x.py").write_text('IDS = ["north", "south"]\n', encoding="utf-8")
+    (root / ".ci/rediacc_ci/core").mkdir(parents=True)
+    (root / ".ci/rediacc_ci/core/regions.py").write_text(
+        'X = ("north", "south")\n', encoding="utf-8"
+    )
+    assert DI.run_fixture(root)[0] == 0
+
+
+def test_the_real_tree_has_no_m4_literal():
+    root = paths.repo_root()
+    ids = [str(r["id"]) for r in cf_inventory.read_regions(root)]
+    assert DI.literal_hits(root, ids) == []
+
+
+def test_a_baselined_cell_is_green_and_a_new_cell_beside_it_red(tmp_path):
+    north = DI.Finding("M1", "shared-region:north", "probe", "", "")
+    root = fixture(tmp_path, {north.id: DI.held_row(north)})
+    edit(root, lambda d: d["targets"][0].pop("capabilities"))
+    rc, text = DI.run_fixture(root)
+    assert rc == 0, text
+    edit(root, lambda d: d["targets"][1].pop("capabilities"))
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "RED M1 shared-region:south probe" in text
+    assert "RED M1 shared-region:north" not in text
+
+
+def test_a_drain_that_adds_a_row_is_refused(tmp_path):
+    north = DI.Finding("M1", "shared-region:north", "probe", "", "")
+    root = fixture(tmp_path, {north.id: DI.held_row(north)})
+    bl = root / ".ci/policy" / DI.BASELINE_NAME
+    edit(root, lambda d: [t.pop("capabilities") for t in d["targets"][:2]])
+    before = bl.read_text(encoding="utf-8")
+    rc, text = DI.run_fixture(root, drain=True)
+    assert rc == 1
+    assert "RED would add M1 shared-region:south probe" in text
+    assert bl.read_text(encoding="utf-8") == before
+
+
+def test_a_held_cell_that_turns_green_is_red_until_drained(tmp_path):
+    north = DI.Finding("M1", "shared-region:north", "probe", "", "")
+    root = fixture(tmp_path, {north.id: DI.held_row(north)})
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "is gone: drain it with `--write-baseline`" in text
+    rc, text = DI.run_fixture(root, drain=True)
+    assert rc == 0, text
+    assert DI.read_baseline(root / ".ci/policy" / DI.BASELINE_NAME) == {}
+    assert DI.run_fixture(root)[0] == 0
+
+
+def test_a_static_run_leaves_held_company_rows_unjudged(tmp_path):
+    held = DI.Finding("M1", "enterprise-company:deadbeef", "probe", "", "", company=True)
+    root = fixture(tmp_path, {held.id: DI.held_row(held)})
+    buf = DI._Buf()
+    assert (
+        DI.check(
+            root, companies=None, baseline_path=root / ".ci/policy" / DI.BASELINE_NAME, out=buf
+        )
+        == 0
+    ), buf.text
+    # Control: with the company half judged, the same held row is gone.
+    assert DI.run_fixture(root)[0] == 1
+
+
+def test_a_write_without_the_company_half_is_refused(tmp_path):
+    root = fixture(tmp_path)
+    buf = DI._Buf()
+    rc = DI.check(
+        root,
+        companies=None,
+        baseline_path=root / ".ci/policy" / DI.BASELINE_NAME,
+        drain=True,
+        out=buf,
+    )
+    assert rc == 2
+    assert "needs the company half judged" in buf.text
+
+
+def test_an_unreadable_company_listing_is_exit_2_after_the_static_verdict(tmp_path):
+    root = fixture(tmp_path)
+
+    def refuse():
+        raise DI.CompanyUnreadableError("the fixture refuses")
+
+    buf = DI._Buf()
+    rc = DI.check(
+        root,
+        companies=refuse,
+        evidence=DI._evidence,
+        baseline_path=root / ".ci/policy" / DI.BASELINE_NAME,
+        out=buf,
+    )
+    assert rc == 2
+    assert "UNCHECKED" in buf.text
+    # A static red still wins: exit 1, not 2.
+    edit(root, lambda d: d["targets"][0].pop("capabilities"))
+    buf = DI._Buf()
+    rc = DI.check(
+        root,
+        companies=refuse,
+        evidence=DI._evidence,
+        baseline_path=root / ".ci/policy" / DI.BASELINE_NAME,
+        out=buf,
+    )
+    assert rc == 1
+
+
+def test_zero_rows_is_cannot_run(tmp_path):
+    root = fixture(tmp_path)
+    edit(root, lambda d: d.update(targets=[]))
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "CANNOT RUN" in text
+    assert "zero target rows" in text
+
+
+def test_zero_capabilities_and_no_baseline_are_never_green(tmp_path):
+    root = fixture(tmp_path)
+    edit(root, lambda d: d.update(matrix={}))
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "zero capabilities" in text
+    root = tmp_path / "nobl"
+    DI._fixture(root)
+    rc, text = DI.run_fixture(root)
+    assert rc == 1
+    assert "no baseline" in text
+
+
+def test_the_selftest_holds():
+    assert DI.selftest() == 0

@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 6,
-  "generatedAt": "2026-11-28T21:12:22.930Z",
+  "generatedAt": "2026-11-28T23:19:50.761Z",
   "legs": [
     {
       "index": 1,
@@ -1000,6 +1000,7 @@
         "pytest:.ci/rediacc_ci/tests/test_deploy_arg_refusal.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_clone_d1.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_deploy_proxy.py",
+        "pytest:.ci/rediacc_ci/tests/test_deploy_inventory_gate.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_inventory_schema.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_preview_account.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_purge_media_cache.py",

@@ -78,6 +78,7 @@
     "check:ci-embed-arch-parity": "tsx scripts/gates/check-embed-arch-parity.ts",
     "check:ci-ceph-image-pin": "tsx scripts/gates/check-ceph-image-pin.ts",
     "check:ci-cf-inventory": "PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers --check",
+    "check:ci-deploy-inventory": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.deploy_inventory --selftest && PYTHONPATH=.ci python3 -m rediacc_ci.quality.deploy_inventory",
     "check:ci-pin-registry": "tsx scripts/gates/check-pin-registry.ts --selftest && tsx scripts/gates/check-pin-registry.ts",
     "check:ci-pin-freshness": "tsx scripts/gates/check-pin-freshness.ts --selftest && tsx scripts/gates/check-pin-freshness.ts",
     "check:ci-standalone-selftests": "tsx scripts/gates/check-standalone-selftests.ts --selftest && tsx scripts/gates/check-standalone-selftests.ts",

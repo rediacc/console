@@ -5102,6 +5102,31 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    // PLAN-cloud-inventory DI2: every deploy target row of .ci/config/cloud-inventory.json carries each capability of the matrix its kind requires (M1, a company judged per company and printed by the sha8 key of its id), every capability's consumer reads the inventory (M2), every reference resolves (M3), and no source keeps a literal of the region list (M4), held by the shrink-only .ci/policy/deploy-inventory-baseline.json.
+    // The static half needs no network; the company half lists the control databases with credentials it hydrates from the bws profiles cf_leftovers names, exits 2 when that listing is unreadable and 77 (blocked, counted) with no bws store. Every run writes .ci/cache/deploy-inventory/last.json for the Stop-hook report wl_deployinv.py.
+    id: 'check:ci-deploy-inventory',
+    run: 'npm run check:ci-deploy-inventory',
+    slow: true, // ~10 s measured 2026-11-29 (static half 0.6 s; the company half reads both control databases)
+    budgetS: 60,
+    gate: true,
+    paths: [
+      '.ci/rediacc_ci/quality/deploy_inventory.py',
+      '.ci/rediacc_ci/housekeeping/cf_inventory.py',
+      '.ci/config/cloud-inventory.json',
+      '.ci/policy/deploy-inventory-baseline.json',
+      'regions.json',
+      'workers/*/wrangler*.toml',
+      '.github/workflows/*.yml',
+    ],
+    pathsOrigin: 'declared',
+    leaves: ['.ci/rediacc_ci/quality/deploy_inventory.py'],
+    ci: {
+      kind: 'local-only',
+      blocker:
+        'BLOCKER: the company half lists the production and bench control databases with the deploy-workers Cloudflare token, and CI quality lanes carry generated throwaway keys only, never production credentials (docs/agent-reference/ci-gates.md "Secrets in CI vs CD"); locally the gate hydrates its own credentials and exits 77 (blocked) where no bws store exists.',
+    },
+  },
+  {
     // The LIVE half that check:ci-bws-map declines by design: every name in .ci/config/bws-secret-map.json (and every stored-kind exemption in bws-unrequested.json) must still be a secret in the live `ci-shared` project, at its mapped UUID. Names and ids only; the listing is scripts/ops/bws-map-refresh.py's own `list_live`, which projects away the value before returning.
     // NO `paths:` DELIBERATELY. A secret is deleted in the Bitwarden web vault, never in a diff, so the one change this gate exists to catch touches no file; an entry without paths is always selected.
     id: 'check:ci-bws-map-live',

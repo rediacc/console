@@ -101,6 +101,8 @@ POLICY_FILES: tuple[str, ...] = (
     "gate-contract-baseline.json",
     # 2026-11-28. The shrink-only Cloudflare leftovers baseline (PLAN-cloud-inventory INV2): ids hashed on kind and name, one held set per direction, which a name-per-line dotfile could not carry; drained only by INV4. Read by .ci/rediacc_ci/housekeeping/cf_leftovers.py.
     "cf-leftovers-baseline.json",
+    # 2026-11-29. The shrink-only deploy-inventory baseline (PLAN-cloud-inventory DI2): one row per missing matrix cell, unbound capability, unresolved reference or region literal, each id a hash of rule, subject and capability, which a name-per-line dotfile could not carry. Read by .ci/rediacc_ci/quality/deploy_inventory.py and .claude/hooks/stop/wl_deployinv.py.
+    "deploy-inventory-baseline.json",
 )
 
 _VALID = frozenset(POLICY_FILES)

@@ -5427,6 +5427,30 @@
     }
   },
   {
+    "id": "check:ci-deploy-inventory",
+    "run": "npm run check:ci-deploy-inventory",
+    "slow": true,
+    "budgetS": 60,
+    "gate": true,
+    "paths": [
+      ".ci/rediacc_ci/quality/deploy_inventory.py",
+      ".ci/rediacc_ci/housekeeping/cf_inventory.py",
+      ".ci/config/cloud-inventory.json",
+      ".ci/policy/deploy-inventory-baseline.json",
+      "regions.json",
+      "workers/*/wrangler*.toml",
+      ".github/workflows/*.yml"
+    ],
+    "pathsOrigin": "declared",
+    "leaves": [
+      ".ci/rediacc_ci/quality/deploy_inventory.py"
+    ],
+    "ci": {
+      "kind": "local-only",
+      "blocker": "BLOCKER: the company half lists the production and bench control databases with the deploy-workers Cloudflare token, and CI quality lanes carry generated throwaway keys only, never production credentials (docs/agent-reference/ci-gates.md \"Secrets in CI vs CD\"); locally the gate hydrates its own credentials and exits 77 (blocked) where no bws store exists."
+    }
+  },
+  {
     "id": "check:ci-bws-map-live",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.bws_map_live",
     "gate": true,

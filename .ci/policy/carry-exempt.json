@@ -272,6 +272,11 @@
       "kind": "network"
     },
     {
+      "id": "check:ci-deploy-inventory",
+      "reason": "Lists the companies of the production and bench control databases, so a company added or removed by enterprise add flips its verdict (a new company's cells go red) while every tracked input stays byte-identical.",
+      "kind": "network"
+    },
+    {
       "id": "check:ci-external-links",
       "reason": "Carries a GITHUB_TOKEN env entry and fetches external link targets over the network, so a target that moves or dies flips its verdict at an identical tree (input-hash.ts never carries an env entry; this row names why).",
       "kind": "network"
