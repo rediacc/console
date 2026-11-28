@@ -32,7 +32,7 @@ from rediacc_ci.deploy import account_secrets_local as local_push
 from rediacc_ci.deploy import proxy_configs
 from rediacc_ci.deploy import set_account_worker_secrets as pusher
 from rediacc_ci.ops import bench_preflight
-from rediacc_ci.well_known import BENCH_RETIRING_ORIGIN, PRODUCT_DOMAIN
+from rediacc_ci.well_known import BENCH_RETIRING_ORIGIN, OPS_HEALTH_ORIGIN, PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
     import pathlib
@@ -100,16 +100,19 @@ BENCH_UNALIASED = (
 )
 # The licence private key stays out of the bench profile in any spelling, aliased or not: the bench account Worker signs through LICENSE_SIGNER (test_gate_region_consistency.py plants it bound and aliased).
 BENCH_FORBIDDEN = ("ACCOUNT_ED25519_PRIVATE_KEY",)
+OPS_HEALTH_INGEST_URL = OPS_HEALTH_ORIGIN + "/v1/ingest"
 # Vars each channel's account toml carries beyond REGION / WEBAUTHN_RP_ID / WEBAUTHN_ORIGIN, with the value where it is fixed.
 CHANNEL_VARS: dict[str, dict[str, str | None]] = {
     # ENVIRONMENT=edge stays on the shared Workers: it picks the CLI's update channel (private/account/src/app.ts:234).
-    SHARED: {"ENVIRONMENT": "edge"},
+    # OPS_HEALTH_INGEST_URL on every account Worker: the cron heartbeat's ingest endpoint (PLAN-cloud-inventory DI10, DI11).
+    SHARED: {"ENVIRONMENT": "edge", "OPS_HEALTH_INGEST_URL": OPS_HEALTH_INGEST_URL},
     # Bench-only switches, each documented in wrangler.bench-eu.toml as "never add to a production config".
     BENCH: {
         "ENVIRONMENT": "bench",
         "ALLOWED_EMAIL_DOMAINS": None,
         "TURNSTILE_ENABLED": "false",
         "EMAIL_CAPTURE_D1": "true",
+        "OPS_HEALTH_INGEST_URL": OPS_HEALTH_INGEST_URL,
     },
 }
 PROXY_ENVIRONMENT = {SHARED: "edge", BENCH: "bench"}

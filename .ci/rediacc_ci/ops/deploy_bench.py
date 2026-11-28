@@ -376,6 +376,8 @@ def secrets_payload(region: str = DEFAULT_REGION) -> dict[str, str]:
         "ALERTS_FROM_EMAIL": os.environ.get("ALERTS_FROM_EMAIL") or DEFAULT_ALERTS_FROM,
         "CONTACT_NOTIFY_EMAIL": os.environ.get("CONTACT_NOTIFY_EMAIL") or DEFAULT_CONTACT_NOTIFY,
         "ALERTS_NOTIFY_EMAIL": os.environ.get("ALERTS_NOTIFY_EMAIL") or DEFAULT_ALERTS_NOTIFY,
+        # The cron heartbeat's ingest bearer (PLAN-cloud-inventory DI10, DI11). No deploy-bench profile binds it, so bench pushes "" and posts no heartbeat: a bench Worker reports REGION eu|us|asia, and its `cron-<region>-*` source would answer for the production Worker of that region.
+        "OPS_HEALTH_INGEST_TOKEN": os.environ.get("OPS_HEALTH_INGEST_TOKEN") or "",
     }
 
 

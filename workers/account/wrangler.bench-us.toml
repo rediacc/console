@@ -21,6 +21,7 @@ routes = [
 [vars]
 REGION = "us"
 ENVIRONMENT = "bench"
+OPS_HEALTH_INGEST_URL = "https://ops-health.rediacc.com/v1/ingest"
 ALLOWED_EMAIL_DOMAINS = "rediacc.com,rediacc.io"
 WEBAUTHN_RP_ID = "bench-us.rediacc.cloud"
 WEBAUTHN_ORIGIN = "https://bench-us.rediacc.cloud"

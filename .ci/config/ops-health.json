@@ -34,6 +34,15 @@
   "ingest": {
     "max_age_h": {
       "ci-weekly": 192,
+      "cron-eu-hourly": 2,
+      "cron-eu-daily": 26,
+      "cron-eu-detect": 1,
+      "cron-us-hourly": 2,
+      "cron-us-daily": 26,
+      "cron-us-detect": 1,
+      "cron-asia-hourly": 2,
+      "cron-asia-daily": 26,
+      "cron-asia-detect": 1,
       "local-*": 24,
       "default": 24
     }

@@ -206,7 +206,7 @@ PORT_ONLY_ADDRESSES = (
 
 
 def _without_config_key(calls: str) -> str:
-    """The recorded call with the document lines the twin never had removed: the free-licence HMAC key, the AE read token, the AI gateway logs token, the Cloudflare account id, the backup store KEK, the config server key, the commercial register's name and the sales-digest recipient, the four contact and alerts addresses and the three forensics store values (the document's last eight keys, so their lines and the comma before them go)."""
+    """The recorded call with the document lines the twin never had removed: the free-licence HMAC key, the AE read token, the AI gateway logs token, the Cloudflare account id, the backup store KEK, the config server key, the commercial register's name and the sales-digest recipient, the four contact and alerts addresses, the ops-health ingest bearer and the three forensics store values (the document's last nine keys, so their lines and the comma before them go)."""
     calls = calls.replace('  "SELLER_REGISTER_NAME": "",\n', "")
     calls = calls.replace('  "FREE_LICENSE_HMAC_KEY": "hm",\n', "")
     calls = calls.replace('  "ACCOUNT_AE_READ_TOKEN": "ae",\n', "")
@@ -214,7 +214,14 @@ def _without_config_key(calls: str) -> str:
     calls = calls.replace('  "CLOUDFLARE_ACCOUNT_ID": "acct",\n', "")
     calls = calls.replace('  "ACCOUNT_BACKUP_STORE_KEK": "%s",\n' % KEK_VALUE, "")
     calls = calls.replace('  "ACCOUNT_CONFIG_SERVER_KEY": "%s",\n' % CONFIG_KEY, "")
-    tail = "|".join(("SALES_NOTIFY_EMAIL", *PORT_ONLY_ADDRESSES, *port.FORENSICS_PREFIXES))
+    tail = "|".join(
+        (
+            "SALES_NOTIFY_EMAIL",
+            *PORT_ONLY_ADDRESSES,
+            "OPS_HEALTH_INGEST_TOKEN",
+            *port.FORENSICS_PREFIXES,
+        )
+    )
     return re.sub(r'(,\n  "(?:%s)": "[^\n]*")+\n\}' % tail, "\n}", calls)
 
 
@@ -638,7 +645,7 @@ def test_the_keys_with_no_plain_source_name_are_the_twelve_the_comment_lists() -
 
 def test_the_three_sibling_scripts_are_not_the_same_script() -> None:
     """THE ASSUMPTION THAT WOULD PORT THIS ONE WRONG, refuted in one place. This is the only member of the family that decides anything, and every difference below is driven by a test above."""
-    assert len(port.KEYS) == 41
+    assert len(port.KEYS) == 42
     assert len(www.KEYS) == 22
     assert len(preview.KEYS) == 12
     assert len(port.REQUIRED_NONEMPTY) == 23

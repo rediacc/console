@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Port of `.ci/scripts/deploy/set-account-worker-secrets.sh`.
 
-Pushes forty runtime secrets into ONE regional account Worker in a single `wrangler secret bulk` call. The twin's header carries the reason the call is bulk and not forty `secret put`s: each `put` mints a new Worker version, and on an assets-bound Worker a new version disassociates the static assets the deploy just uploaded.
+Pushes forty-two runtime secrets into ONE regional account Worker in a single `wrangler secret bulk` call. The twin's header carries the reason the call is bulk and not forty `secret put`s: each `put` mints a new Worker version, and on an assets-bound Worker a new version disassociates the static assets the deploy just uploaded.
 
 THIS IS THE THIRD AND LARGEST MEMBER OF A FAMILY, and the differences from the other two are the whole content of the port. `set-preview-worker-secrets.sh` (15 keys) and `set-www-worker-secrets.sh` (24 keys) MARSHAL: they read a name, they write that name. This one DECIDES, three times over, and every decision is a place a port can be quietly wrong:
 
@@ -203,7 +203,7 @@ GUARD_EXPLANATION: tuple[str, ...] = (
     "  drives, so this refuses to deploy instead. Check the secret store for that name.",
 )
 
-# The forty `--arg <var> <value>` pairs (the twin's at :219-247, plus the port's own additions: the config server key, the register name, the sales-digest recipient the four contact and alerts sender and recipient addresses and the three forensics store values) in the twin's ORDER, which is also the key order of the object it builds (:248-277). ORDER IS OBSERVABLE: it is the byte order of the document on wrangler's stdin, and the differential re-derives this list from the twin's source and compares.
+# The forty-two `--arg <var> <value>` pairs (the twin's at :219-247, plus the port's own additions: the config server key, the register name, the sales-digest recipient, the four contact and alerts sender and recipient addresses, the ops-health ingest bearer and the three forensics store values) in the twin's ORDER, which is also the key order of the object it builds (:248-277). ORDER IS OBSERVABLE: it is the byte order of the document on wrangler's stdin, and the differential re-derives this list from the twin's source and compares.
 #
 # (Worker key, jq variable, environment variable read for it). The third field is EMPTY for the twelve values whose source is not a plain name: nine this script COMPUTES rather than reads, and the three forensics values, which it reads under a CONSTRUCTED name (`<PREFIX>_<SUFFIX>`, `forensics_triple`). Those twelve are the whole difference between this script and its two siblings: `resolve` is where each one is decided. ACCOUNT_BACKUP_S3_BUCKET and the backup key pair come from the channel, so none of the three is read under its own name; ACCOUNT_CONFIG_SERVER_KEY comes from the region and the channel.
 KEYS: tuple[tuple[str, str, str], ...] = (
@@ -245,6 +245,7 @@ KEYS: tuple[tuple[str, str, str], ...] = (
     ("ALERTS_FROM_EMAIL", "alerts_from", "ALERTS_FROM_EMAIL"),
     ("CONTACT_NOTIFY_EMAIL", "contact_notify", "CONTACT_NOTIFY_EMAIL"),
     ("ALERTS_NOTIFY_EMAIL", "alerts_notify", "ALERTS_NOTIFY_EMAIL"),
+    ("OPS_HEALTH_INGEST_TOKEN", "ops_health_ingest", "OPS_HEALTH_INGEST_TOKEN"),
     ("ACCOUNT_FORENSICS_S3_ENDPOINT", "forensics_endpoint", ""),
     ("ACCOUNT_FORENSICS_S3_ACCESS_KEY_ID", "forensics_akid", ""),
     ("ACCOUNT_FORENSICS_S3_SECRET_ACCESS_KEY", "forensics_secret", ""),
@@ -398,6 +399,8 @@ def read_env() -> dict[str, str]:
         "ALERTS_FROM_EMAIL": os.environ.get("ALERTS_FROM_EMAIL", ""),
         "CONTACT_NOTIFY_EMAIL": os.environ.get("CONTACT_NOTIFY_EMAIL", ""),
         "ALERTS_NOTIFY_EMAIL": os.environ.get("ALERTS_NOTIFY_EMAIL", ""),
+        # The bearer of the cron heartbeat to the ops-health ingest (PLAN-cloud-inventory DI10, DI11); optional, the Worker posts nothing while it is empty.
+        "OPS_HEALTH_INGEST_TOKEN": os.environ.get("OPS_HEALTH_INGEST_TOKEN", ""),
     }
     # THE FOUR REGION FAN-INS. The name is constructed, so the registry records
     # the EXPRESSION rather than a literal, exactly as the twin's `${!var}` is
