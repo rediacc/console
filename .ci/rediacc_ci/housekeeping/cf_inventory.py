@@ -16,6 +16,13 @@ THE CREATE HELPER. `create(kind, name, claim, run=...)` registers first and crea
 
 The argv is built here (`create_argv`) so the create commands of test, drill and lab code live in one file: `git grep -nE 'd1 create|r2 bucket create|queues create' -- .ci/rediacc_ci` names this file and the production deploy files only (deploy_www.py and d1_relocate.py), and test_cf_inventory.py asserts it.
 
+THE DEPLOY INVENTORY (DI1). The same file holds `targets`, one row per deploy target, and `matrix`, the capability matrix of the plan's *Deploy inventory and capability matrix* as data (per capability: the target kinds that require it, who supplies it, the consumer that must read it, its parameters). A target row carries `id` (derived from its kind and reference, so a second row for one thing collides), `kind` (shared-region, bench, enterprise-company, ring-canary, preview, test-resource, global-service, dev, cron), `ref` (WHERE its names come from: a regions.json id or bench block, the control-database company family, a ring of rings.COMPANY_RINGS, a registry pattern or class, a wrangler config, a cron string of a config or a workflow, or a duty stamp with the writer that names it), `configs` (the wrangler configs the row owns), `owner`, `purpose` and `capabilities` (each declared with its parameters). A row never copies a name: one carrying a regions.json object or host name is refused, and `targets()` resolves every owned object at read time (regions.json fields, the configs' Workers, D1, buckets, queues, Durable Object namespaces, containers and crons, the registry rows, and the companies the caller reads from the control databases, keyed by a sha256 of the opaque id). Rows are written through `target add|set` and `matrix set`, validated against the tree on every write, and every read checks that each regions.json id and bench block has its row. A config in an unpopulated `private/` submodule is left unchecked.
+
+    PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory target add KIND --ref KEY=VALUE [--ref ...] [--config PATH ...] --owner PATH --purpose TEXT
+    PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory target set ID [--capability NAME --param KEY=VALUE ...] [--drop-capability NAME] [--owner PATH] [--purpose TEXT]
+    PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory target list [--json]
+    PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory matrix set CAPABILITY --kinds K1,K2 --supplied-by TEXT [--consumer PATH] [--params P1,P2]
+
 THE REAPER (INV3). `reap` takes the exact rows of class test, drill, lab or preview whose TTL has passed and deletes each through cf_retire's delete path (`cf_retire.run_action`, in cf_retire's order). DRY RUN IS THE DEFAULT: without `--write` it sends GETs only and lists what it would delete. It refuses, and under `--write` deletes nothing while any refusal stands: a name a deploy config carries (`cf_leftovers.configured` and `declared`), a company-shaped name on a row that is not test or lab (printed masked), a name `--only` asks for that no expired row carries (printed masked), an object still bound by a Worker outside the reap, and a Durable Object namespace (it goes with its Worker). A row is forgotten only after a fresh listing no longer holds its object; an object already absent is forgotten without a delete. A pattern row is never reaped, because its owner judges its instances.
 
 Exit status: 0 done, 1 a refused row or an unreadable file, 2 bad usage. The verbs read and write the registry of the tree this module is in.
@@ -260,6 +267,8 @@ def parse_doc(doc: object, where: str = INVENTORY_REL) -> dict[str, Any]:
     rows = doc.get("resources")
     if not isinstance(rows, list):
         raise InventoryError("%s: 'resources' is not a list" % where)
+    if not isinstance(doc.get("targets", []), list) or not isinstance(doc.get("matrix", {}), dict):
+        raise InventoryError("%s: 'targets' is a list and 'matrix' an object" % where)
     seen: set[tuple[str, str]] = set()
     for i, raw in enumerate(rows):
         row = validate_row(raw, "%s resources[%d]" % (where, i))
@@ -543,6 +552,597 @@ def company_claim(name: str, bench: bool, owner: str, purpose: str) -> Claim:
     return Claim(owner=owner, purpose=purpose, carried_by=CONTROL_D1)
 
 
+# --- the deploy inventory (DI1) -------------------------------------------------------------------
+
+TARGET_KINDS = (
+    "shared-region",
+    "bench",
+    "enterprise-company",
+    "ring-canary",
+    "preview",
+    "test-resource",
+    "global-service",
+    "dev",
+    "cron",
+)
+TARGET_KEYS = frozenset({"id", "kind", "ref", "configs", "owner", "purpose", "capabilities"})
+MATRIX_KEYS = frozenset({"kinds", "supplied_by", "consumer", "params"})
+CONFIG_GLOBS = ("workers/*/wrangler*.toml", "private/account/wrangler*.toml")
+WORKFLOW_GLOB = ".github/workflows/*.yml"
+# The regions.json fields that name a Cloudflare object or host. A target row that carries one of their values copied a name, which the row must reference instead (`ref`).
+REGION_NAME_KEYS = frozenset(
+    {
+        "workerName",
+        "proxyWorkerName",
+        "mcpWorkerName",
+        "signerWorkerName",
+        "name",
+        "controlD1",
+        "forensicsQueue",
+        "queue",
+        "host",
+        "proxyHost",
+        "domain",
+        "dataset",
+    }
+)
+# (field, kind) of each owned object a regions.json row names; a `name` field is read inside its object.
+REGION_SCRIPTS = ("workerName", "proxyWorkerName", "mcpWorkerName", "signerWorkerName")
+REGION_BUCKETS = ("r2", "backupR2", "auditR2", "forensicsR2")
+COMPANY_FAMILY = "control-d1"
+COMPANY_RESOURCES = (
+    ("script", "account-%s"),
+    ("script", "proxy-%s"),
+    ("d1", "account-%s"),
+    ("bucket", "configs-%s"),
+    ("bucket", "backups-%s"),
+    ("bucket", "audit-%s"),
+    ("queue", "backup-replicate-%s"),
+    ("queue", "backup-replicate-%s-dlq"),
+    ("queue", "forensics-compact-%s"),
+)
+_CRON_LINE = re.compile(r"""^\s*-\s*cron:\s*['"]([^'"]+)['"]""")
+
+
+def _walk_strings(node: object, out: list[str]) -> None:
+    if isinstance(node, str):
+        out.append(node)
+    elif isinstance(node, dict):
+        for value in node.values():
+            _walk_strings(value, out)
+    elif isinstance(node, list):
+        for value in node:
+            _walk_strings(value, out)
+
+
+def read_regions(root: pathlib.Path) -> list[dict[str, Any]]:
+    try:
+        data = json.loads((root / "regions.json").read_text(encoding="utf-8"))
+        rows = data["regions"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise InventoryError("regions.json cannot be read: %s" % exc) from None
+    if not isinstance(rows, list) or not rows:
+        raise InventoryError("regions.json names no region")
+    return rows
+
+
+def region_names(regions: list[dict[str, Any]]) -> frozenset[str]:
+    """Every value of a regions.json field that names an object or host (REGION_NAME_KEYS), anywhere in a row."""
+    out: set[str] = set()
+
+    def walk(node: object) -> None:
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key in REGION_NAME_KEYS and isinstance(value, str) and value:
+                    out.add(value)
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(regions)
+    return frozenset(out)
+
+
+def config_files(root: pathlib.Path) -> list[str]:
+    """Every non-template wrangler config of the tree, repo-relative."""
+    return sorted(
+        {
+            p.relative_to(root).as_posix()
+            for g in CONFIG_GLOBS
+            for p in root.glob(g)
+            if ".template." not in p.name
+        }
+    )
+
+
+def _toml(root: pathlib.Path, rel: str) -> dict[str, Any]:
+    try:
+        return tomllib.loads((root / rel).read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        raise InventoryError("%s cannot be read: %s" % (rel, exc)) from None
+
+
+def config_objects(root: pathlib.Path, rel: str) -> tuple[set[tuple[str, str]], list[str]]:
+    """((kind, name) the config deploys: its Worker names, D1 databases, buckets, queues, Durable Object namespaces and container applications; its cron strings)."""
+    doc = _toml(root, rel)
+    blocks = [doc] + [e for e in (doc.get("env") or {}).values() if isinstance(e, dict)]
+    out: set[tuple[str, str]] = set()
+    crons: list[str] = []
+    for block in blocks:
+        script = block.get("name") if isinstance(block.get("name"), str) else doc.get("name")
+        if isinstance(block.get("name"), str):
+            out.add(("script", block["name"]))
+        for db in block.get("d1_databases") or []:
+            if isinstance(db, dict) and isinstance(db.get("database_name"), str):
+                out.add(("d1", db["database_name"]))
+        for b in block.get("r2_buckets") or []:
+            if isinstance(b, dict) and isinstance(b.get("bucket_name"), str):
+                out.add(("bucket", b["bucket_name"]))
+        queues = block.get("queues") or {}
+        for role in ("producers", "consumers"):
+            for q in queues.get(role) or [] if isinstance(queues, dict) else []:
+                if isinstance(q, dict) and isinstance(q.get("queue"), str):
+                    out.add(("queue", q["queue"]))
+                if isinstance(q, dict) and isinstance(q.get("dead_letter_queue"), str):
+                    out.add(("queue", q["dead_letter_queue"]))
+        dos = (block.get("durable_objects") or {}).get("bindings") or []
+        for d in dos:
+            if isinstance(d, dict) and isinstance(script, str) and not d.get("script_name"):
+                out.add(("do", "%s_%s" % (script, d.get("class_name"))))
+        for c in block.get("containers") or []:
+            if (
+                isinstance(c, dict)
+                and isinstance(script, str)
+                and isinstance(c.get("class_name"), str)
+            ):
+                out.add(("container", "%s-%s" % (script, c["class_name"].lower())))
+        crons.extend(
+            c for c in (block.get("triggers") or {}).get("crons") or [] if isinstance(c, str)
+        )
+    return out, crons
+
+
+def workflow_crons(root: pathlib.Path, rel: str) -> list[str]:
+    """The `- cron: '<x>'` entries under a workflow's `schedule:` key."""
+    try:
+        lines = (root / rel).read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        raise InventoryError("%s cannot be read: %s" % (rel, exc)) from None
+    out: list[str] = []
+    inside = False
+    indent = 0
+    for line in lines:
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        lead = len(line) - len(line.lstrip())
+        if stripped == "schedule:":
+            inside, indent = True, lead
+            continue
+        if inside and lead <= indent:
+            inside = False
+        m = _CRON_LINE.match(line) if inside else None
+        if m:
+            out.append(m.group(1))
+    return out
+
+
+def scheduled_workflows(root: pathlib.Path) -> list[str]:
+    return sorted(
+        p.relative_to(root).as_posix()
+        for p in root.glob(WORKFLOW_GLOB)
+        if workflow_crons(root, p.relative_to(root).as_posix())
+    )
+
+
+def company_rings() -> tuple[str, ...]:
+    return tuple(importlib.import_module("rediacc_ci.release.rings").COMPANY_RINGS)
+
+
+def target_id(kind: str, ref: dict[str, Any]) -> str:
+    """The id a row of KIND with REF must carry: one row per thing, so a second row for it collides."""
+    if kind in ("shared-region", "bench"):
+        return "%s:%s" % (kind, ref.get("region") or ref.get("bench"))
+    if kind == "enterprise-company":
+        return "%s:%s" % (kind, ref.get("family"))
+    if kind == "ring-canary":
+        return "%s:%s" % (kind, ref.get("ring"))
+    if kind in ("preview", "test-resource"):
+        if "pattern" in ref:
+            return "%s:%s/%s" % (kind, ref["pattern"][0], ref["pattern"][1])
+        return "%s:class/%s" % (kind, ref.get("class"))
+    if kind in ("global-service", "dev"):
+        return "%s:%s" % (kind, ref.get("config"))
+    where = ref.get("config") or ref.get("workflow") or ref.get("stamp")
+    return "cron:%s#%s" % (where, ref.get("cron", "daily"))
+
+
+def submodule_absent(root: pathlib.Path, rel: str) -> bool:
+    """True when REL lives in a `private/<sm>` submodule that this checkout has not populated (a public clone): its configs cannot be read, so a row naming one is left unchecked rather than refused."""
+    parts = pathlib.PurePosixPath(rel).parts
+    if len(parts) < 3 or parts[0] != "private":
+        return False
+    sub = root / parts[0] / parts[1]
+    return not sub.is_dir() or not any(sub.iterdir())
+
+
+def _owner_resolves(root: pathlib.Path, owner: str) -> bool:
+    return bool(owner) and (root / owner).exists()
+
+
+def validate_target(
+    raw: object,
+    *,
+    root: pathlib.Path,
+    regions: list[dict[str, Any]],
+    rows: list[Row],
+    matrix: dict[str, Any],
+    where: str = "target",
+) -> dict[str, Any]:
+    """The row, or InventoryError naming the first rule it breaks: an unknown key or kind, a missing owner or purpose, an owner that names no path, an id other than the derived one, a reference that resolves to nothing, a template or missing config, a capability the matrix does not define, or a copied regions.json name."""
+    if not isinstance(raw, dict):
+        raise InventoryError("%s is not an object" % where)
+    extra = set(raw) - TARGET_KEYS
+    if extra:
+        raise InventoryError("%s carries unknown key(s) %s" % (where, ", ".join(sorted(extra))))
+    kind = _text(raw, "kind", where)
+    if kind not in TARGET_KINDS:
+        raise InventoryError(
+            "%s: kind %r is not one of %s" % (where, kind, ", ".join(TARGET_KINDS))
+        )
+    owner = _text(raw, "owner", where)
+    _text(raw, "purpose", where)
+    if not _owner_resolves(root, owner) and not submodule_absent(root, owner):
+        raise InventoryError("%s: owner %r names no path in the tree" % (where, owner))
+    ref = raw.get("ref")
+    if not isinstance(ref, dict) or not ref:
+        raise InventoryError("%s: 'ref' is missing" % where)
+    ids = [str(r.get("id")) for r in regions]
+    if kind == "shared-region" and ref.get("region") not in ids:
+        raise InventoryError("%s: region %r is not a regions.json id" % (where, ref.get("region")))
+    if kind == "bench":
+        benched = [str(r.get("id")) for r in regions if isinstance(r.get("bench"), dict)]
+        if ref.get("bench") not in benched:
+            raise InventoryError(
+                "%s: bench %r is no regions.json bench block" % (where, ref.get("bench"))
+            )
+    if kind == "enterprise-company" and ref.get("family") != COMPANY_FAMILY:
+        raise InventoryError("%s: the company family is read from %r" % (where, COMPANY_FAMILY))
+    if kind == "ring-canary" and ref.get("ring") not in company_rings():
+        raise InventoryError("%s: ring %r is not in rings.COMPANY_RINGS" % (where, ref.get("ring")))
+    if kind in ("preview", "test-resource"):
+        if "pattern" in ref:
+            pat = ref["pattern"]
+            if not (isinstance(pat, list) and len(pat) == 2) or not any(
+                r.kind == pat[0] and r.pattern == pat[1] for r in rows
+            ):
+                raise InventoryError("%s: no registry pattern row %r" % (where, pat))
+        elif ref.get("class") not in REAP_CLASSES:
+            raise InventoryError(
+                "%s: a registry reference needs 'pattern' or a reapable 'class'" % where
+            )
+    if (
+        kind in ("global-service", "dev", "cron")
+        and "config" in ref
+        and not submodule_absent(root, ref["config"])
+    ):
+        rel = ref["config"]
+        if rel not in config_files(root):
+            raise InventoryError("%s: config %r is no non-template wrangler config" % (where, rel))
+        if kind == "cron" and ref.get("cron") not in config_objects(root, rel)[1]:
+            raise InventoryError("%s: %s declares no cron %r" % (where, rel, ref.get("cron")))
+    if kind == "cron" and "workflow" in ref:
+        rel = ref["workflow"]
+        if not (root / rel).is_file() or ref.get("cron") not in workflow_crons(root, rel):
+            raise InventoryError(
+                "%s: %s declares no schedule cron %r" % (where, rel, ref.get("cron"))
+            )
+    if kind == "cron" and "stamp" in ref:
+        writer = ref.get("writer", "")
+        if not (root / writer).is_file() or ref["stamp"] not in (root / writer).read_text("utf-8"):
+            raise InventoryError(
+                "%s: writer %r does not name the stamp %r" % (where, writer, ref["stamp"])
+            )
+    if kind == "cron" and not ({"config", "workflow", "stamp"} & set(ref)):
+        raise InventoryError("%s: a cron row references a config, a workflow or a stamp" % where)
+    if kind in ("global-service", "dev") and "config" not in ref:
+        raise InventoryError("%s: a %s row references its config" % (where, kind))
+    for rel in raw.get("configs") or []:
+        if rel not in config_files(root) and not submodule_absent(root, rel):
+            raise InventoryError("%s: config %r is no non-template wrangler config" % (where, rel))
+    if raw.get("id") != target_id(kind, ref):
+        raise InventoryError(
+            "%s: id %r is not the derived %r" % (where, raw.get("id"), target_id(kind, ref))
+        )
+    caps = raw.get("capabilities") or {}
+    if not isinstance(caps, dict) or any(not isinstance(v, dict) for v in caps.values()):
+        raise InventoryError("%s: 'capabilities' maps a capability to its parameters" % where)
+    unknown = sorted(set(caps) - set(matrix))
+    if unknown:
+        raise InventoryError("%s: capability %s is not in the matrix" % (where, ", ".join(unknown)))
+    copied = sorted(set(_strings_of(raw)) & region_names(regions))
+    if copied:
+        raise InventoryError(
+            "%s carries %s, a name regions.json holds; reference it through 'ref' instead"
+            % (where, ", ".join(copied))
+        )
+    return raw
+
+
+def _strings_of(raw: dict[str, Any]) -> list[str]:
+    out: list[str] = []
+    _walk_strings(raw, out)
+    return out
+
+
+def validate_matrix(matrix: object) -> dict[str, Any]:
+    if not isinstance(matrix, dict):
+        raise InventoryError("'matrix' is not an object")
+    for cap, spec in matrix.items():
+        if not isinstance(spec, dict) or set(spec) - MATRIX_KEYS:
+            raise InventoryError("matrix %s: keys are %s" % (cap, ", ".join(sorted(MATRIX_KEYS))))
+        kinds = spec.get("kinds")
+        if not isinstance(kinds, list) or not kinds or set(kinds) - set(TARGET_KINDS):
+            raise InventoryError("matrix %s: 'kinds' is a non-empty list of target kinds" % cap)
+        if not isinstance(spec.get("supplied_by"), str) or not spec["supplied_by"].strip():
+            raise InventoryError("matrix %s: 'supplied_by' is missing" % cap)
+    return matrix
+
+
+def validate_targets(
+    doc: dict[str, Any], root: pathlib.Path | None = None, *, complete: bool = True
+) -> list[dict[str, Any]]:
+    """Every target row validated against the tree and a duplicate id refused; with COMPLETE (every read), every regions.json id and bench block held by a row. A verb writing the inventory row by row validates without COMPLETE."""
+    root = root or CODE_ROOT
+    regions = read_regions(root)
+    rows = resources(doc)
+    matrix = validate_matrix(doc.get("matrix") or {})
+    seen: set[str] = set()
+    out = []
+    for i, raw in enumerate(doc.get("targets") or []):
+        row = validate_target(
+            raw, root=root, regions=regions, rows=rows, matrix=matrix, where="targets[%d]" % i
+        )
+        if row["id"] in seen:
+            raise InventoryError("target %s is declared twice" % row["id"])
+        seen.add(row["id"])
+        out.append(row)
+    if not complete:
+        return out
+    for r in regions:
+        rid = str(r.get("id"))
+        if "shared-region:%s" % rid not in seen:
+            raise InventoryError("regions.json id %r has no shared-region row" % rid)
+        if isinstance(r.get("bench"), dict) and "bench:%s" % rid not in seen:
+            raise InventoryError("the bench block of %r has no bench row" % rid)
+    return out
+
+
+def coverage_gaps(doc: dict[str, Any], root: pathlib.Path | None = None) -> list[str]:
+    """What the inventory leaves without a row: a non-template wrangler config no row names, a cron string or `schedule:` entry with no cron row, a config two rows name."""
+    root = root or CODE_ROOT
+    named: dict[str, int] = {}
+    cron_refs: set[tuple[str, str]] = set()
+    for row in doc.get("targets") or []:
+        for rel in (row.get("configs") or []) + (
+            [row["ref"]["config"]] if row["kind"] in ("global-service", "dev") else []
+        ):
+            named[rel] = named.get(rel, 0) + 1
+        if row["kind"] == "cron":
+            ref = row["ref"]
+            cron_refs.add(
+                (
+                    ref.get("config") or ref.get("workflow") or ref.get("stamp"),
+                    ref.get("cron", "daily"),
+                )
+            )
+    gaps = ["config %s has no row" % rel for rel in config_files(root) if rel not in named]
+    gaps += [
+        "config %s is named by %d rows" % (rel, n) for rel, n in sorted(named.items()) if n > 1
+    ]
+    for rel in config_files(root):
+        gaps += [
+            "cron %r of %s has no cron row" % (c, rel)
+            for c in config_objects(root, rel)[1]
+            if (rel, c) not in cron_refs
+        ]
+    for rel in scheduled_workflows(root):
+        gaps += [
+            "schedule %r of %s has no cron row" % (c, rel)
+            for c in workflow_crons(root, rel)
+            if (rel, c) not in cron_refs
+        ]
+    return gaps
+
+
+@dataclasses.dataclass
+class Resolved:
+    """A target row with its owned objects resolved from their sources at read time."""
+
+    id: str
+    kind: str
+    owner: str
+    capabilities: dict[str, Any]
+    resources: set[tuple[str, str]] = dataclasses.field(default_factory=set)
+    patterns: set[tuple[str, str]] = dataclasses.field(default_factory=set)
+    crons: list[str] = dataclasses.field(default_factory=list)
+    company: bool = False
+
+
+def _region_objects(entry: dict[str, Any], bench: bool) -> set[tuple[str, str]]:
+    out: set[tuple[str, str]] = set()
+    for key in REGION_SCRIPTS:
+        if isinstance(entry.get(key), str):
+            out.add(("script", entry[key]))
+    d1 = entry.get("d1")
+    if isinstance(d1, dict) and isinstance(d1.get("name"), str):
+        out.add(("d1", d1["name"]))
+    for key in REGION_BUCKETS:
+        obj = entry.get(key)
+        if isinstance(obj, dict) and isinstance(obj.get("name"), str):
+            out.add(("bucket", obj["name"]))
+    if isinstance(entry.get("forensicsQueue"), str):
+        out.add(("queue", entry["forensicsQueue"]))
+    if bench:
+        if isinstance(entry.get("controlD1"), str):
+            out.add(("d1", entry["controlD1"]))
+        if isinstance(entry.get("queue"), str):
+            out.add(("queue", entry["queue"]))
+    return out
+
+
+def company_id_key(company_id: str) -> str:
+    """The key a company row carries in a tracked file: the sha256 of its opaque id, first 8 hex digits."""
+    return hashlib.sha256(company_id.encode("utf-8")).hexdigest()[:8]
+
+
+def targets(
+    root: pathlib.Path | None = None,
+    *,
+    doc: dict[str, Any] | None = None,
+    companies: Callable[[], list[dict[str, Any]]] | None = None,
+) -> list[Resolved]:
+    """Every target with its owned objects, resolved from regions.json, the wrangler configs, the registry and, for the company family, COMPANIES (rows with `id` and `name`, read at call time from the control databases through enterprise.registry; None leaves the family unexpanded). Names are never copied into the inventory, so this is the one reader."""
+    root = root or CODE_ROOT
+    doc = doc if doc is not None else load(inventory_path(root))
+    by_id = {str(r["id"]): r for r in read_regions(root)}
+    rows = resources(doc)
+    out: list[Resolved] = []
+    for row in validate_targets(doc, root):
+        kind, ref = row["kind"], row["ref"]
+        res = Resolved(row["id"], kind, row["owner"], dict(row.get("capabilities") or {}))
+        if kind == "shared-region":
+            res.resources |= _region_objects(by_id[ref["region"]], False)
+        elif kind == "bench":
+            res.resources |= _region_objects(by_id[ref["bench"]]["bench"], True)
+        elif kind in ("preview", "test-resource"):
+            if "pattern" in ref:
+                res.patterns.add((ref["pattern"][0], ref["pattern"][1]))
+            else:
+                res.resources |= {
+                    (r.kind, r.name) for r in rows if r.name and r.cls == ref["class"]
+                }
+                res.patterns |= {
+                    (r.kind, r.pattern) for r in rows if r.pattern and r.cls == ref["class"]
+                }
+        elif kind == "cron":
+            res.crons.append(ref.get("cron", "daily"))
+        configs = list(row.get("configs") or [])
+        if kind in ("global-service", "dev"):
+            configs.append(ref["config"])
+        for rel in configs:
+            if submodule_absent(root, rel):
+                continue
+            objs, crons = config_objects(root, rel)
+            res.resources |= objs
+            if kind != "cron":
+                res.crons.extend(crons)
+        if kind == "enterprise-company" and companies is not None:
+            for company in companies():
+                name, cid = str(company["name"]), str(company["id"])
+                one = Resolved(
+                    "enterprise-company:%s" % company_id_key(cid),
+                    kind,
+                    row["owner"],
+                    res.capabilities,
+                    company=True,
+                )
+                one.resources = {(k, fmt % name) for k, fmt in COMPANY_RESOURCES}
+                out.append(one)
+            continue
+        out.append(res)
+    return out
+
+
+def _kv(pairs: Sequence[str]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for pair in pairs:
+        key, sep, value = pair.partition("=")
+        if not sep or not key:
+            raise InventoryError("%r is not key=value" % pair)
+        out[key] = value
+    return out
+
+
+def target_add(
+    kind: str,
+    ref: dict[str, Any],
+    *,
+    owner: str,
+    purpose: str,
+    configs: Sequence[str] = (),
+    path: pathlib.Path | None = None,
+    root: pathlib.Path | None = None,
+) -> dict[str, Any]:
+    """Add a target row; its id is derived from KIND and REF, and the whole inventory is re-validated before it is written."""
+    row: dict[str, Any] = {"id": target_id(kind, ref), "kind": kind, "ref": ref}
+    if configs:
+        row["configs"] = list(configs)
+    row.update(owner=owner, purpose=purpose)
+    with editing(path) as doc:
+        if any(t.get("id") == row["id"] for t in doc["targets"]):
+            raise InventoryError(
+                "target %s already exists; change it with `target set`" % row["id"]
+            )
+        doc["targets"].append(row)
+        doc["targets"].sort(key=lambda t: (TARGET_KINDS.index(t["kind"]), t["id"]))
+        validate_targets(doc, root, complete=False)
+    return row
+
+
+def target_set(
+    target: str,
+    *,
+    owner: str = "",
+    purpose: str = "",
+    configs: Sequence[str] = (),
+    capability: str = "",
+    params: dict[str, Any] | None = None,
+    drop: str = "",
+    path: pathlib.Path | None = None,
+    root: pathlib.Path | None = None,
+) -> dict[str, Any]:
+    """Change a target row: its owner, purpose or configs, declare a capability with its parameters, or drop one."""
+    with editing(path) as doc:
+        match = [t for t in doc["targets"] if t.get("id") == target]
+        if not match:
+            raise InventoryError("no target %s" % target)
+        row = match[0]
+        if owner:
+            row["owner"] = owner
+        if purpose:
+            row["purpose"] = purpose
+        if configs:
+            row["configs"] = list(configs)
+        if capability:
+            row.setdefault("capabilities", {})[capability] = dict(params or {})
+        if drop:
+            (row.get("capabilities") or {}).pop(drop, None)
+        validate_targets(doc, root, complete=False)
+    return row
+
+
+def matrix_set(
+    capability: str,
+    *,
+    kinds: Sequence[str],
+    supplied_by: str,
+    consumer: str = "",
+    params: Sequence[str] = (),
+    path: pathlib.Path | None = None,
+) -> dict[str, Any]:
+    spec: dict[str, Any] = {"kinds": list(kinds), "supplied_by": supplied_by}
+    if consumer:
+        spec["consumer"] = consumer
+    if params:
+        spec["params"] = list(params)
+    with editing(path) as doc:
+        doc["matrix"][capability] = spec
+        validate_matrix(doc["matrix"])
+    return spec
+
+
 # --- the reaper (INV3) ----------------------------------------------------------------------------
 
 # The cf_retire step that deletes each kind, in cf_retire's order (Workers before what they bind). A Durable Object namespace has no delete of its own: it goes with its Worker (`?force=true`).
@@ -770,6 +1370,34 @@ def parser() -> argparse.ArgumentParser:
     reg.add_argument("--purpose", required=True)
     reg.add_argument("--ttl-hours", required=True, type=_ttl)
     reg.add_argument("--class", dest="cls", required=True, choices=CLASSES)
+    tg = sub.add_parser("target")
+    tsub = tg.add_subparsers(dest="target_verb", required=True)
+    ta = tsub.add_parser("add")
+    ta.add_argument("kind", choices=TARGET_KINDS)
+    ta.add_argument(
+        "--ref", action="append", default=[], help="key=value; pattern=<kind>:<pattern>"
+    )
+    ta.add_argument("--config", action="append", default=[])
+    ta.add_argument("--owner", required=True)
+    ta.add_argument("--purpose", required=True)
+    ts = tsub.add_parser("set")
+    ts.add_argument("id")
+    ts.add_argument("--owner", default="")
+    ts.add_argument("--purpose", default="")
+    ts.add_argument("--config", action="append", default=[])
+    ts.add_argument("--capability", default="")
+    ts.add_argument("--param", action="append", default=[])
+    ts.add_argument("--drop-capability", default="")
+    tl = tsub.add_parser("list")
+    tl.add_argument("--json", action="store_true")
+    mx = sub.add_parser("matrix")
+    msub = mx.add_subparsers(dest="matrix_verb", required=True)
+    ms = msub.add_parser("set")
+    ms.add_argument("capability")
+    ms.add_argument("--kinds", required=True)
+    ms.add_argument("--supplied-by", required=True)
+    ms.add_argument("--consumer", default="")
+    ms.add_argument("--params", default="")
     rp = sub.add_parser("reap")
     rp.add_argument("--write", action="store_true")
     rp.add_argument("--only", nargs="+", default=[])
@@ -789,6 +1417,62 @@ def _print_rows(rows: list[Row], now: datetime.datetime) -> None:
             "%-9s %-40s %-7s %s  (%s; owner %s)"
             % (row.kind, row.label, row.cls, state, row.purpose, row.owner)
         )
+
+
+def _ref(pairs: Sequence[str]) -> dict[str, Any]:
+    ref = _kv(pairs)
+    if "pattern" in ref:
+        kind, _sep, pattern = ref["pattern"].partition(":")
+        ref["pattern"] = [kind, pattern]
+    return ref
+
+
+def main_target(args: argparse.Namespace) -> int:
+    if args.target_verb == "add":
+        row = target_add(
+            args.kind, _ref(args.ref), owner=args.owner, purpose=args.purpose, configs=args.config
+        )
+        print("cf_inventory: target %s added" % row["id"])
+        return 0
+    if args.target_verb == "set":
+        row = target_set(
+            args.id,
+            owner=args.owner,
+            purpose=args.purpose,
+            configs=args.config,
+            capability=args.capability,
+            params=_kv(args.param),
+            drop=args.drop_capability,
+        )
+        print("cf_inventory: target %s set" % row["id"])
+        return 0
+    resolved = targets()
+    if args.json:
+        print(
+            json.dumps(
+                [
+                    {
+                        "id": r.id,
+                        "kind": r.kind,
+                        "owner": r.owner,
+                        "capabilities": r.capabilities,
+                        "resources": sorted(r.resources),
+                        "patterns": sorted(r.patterns),
+                        "crons": r.crons,
+                    }
+                    for r in resolved
+                ],
+                indent=2,
+            )
+        )
+    else:
+        for r in resolved:
+            print(
+                "%-50s %3d object(s) %d pattern(s) %d cron(s)"
+                % (r.id, len(r.resources), len(r.patterns), len(r.crons))
+            )
+        print("cf_inventory: %d target row(s)" % len(resolved))
+    return 0
 
 
 def main_reap(args: argparse.Namespace, client: Any = None) -> int:
@@ -851,6 +1535,20 @@ def main(argv: list[str]) -> int:
                 cls=args.cls,
             )
             print("cf_inventory: %s %s registered (class %s)" % (row.kind, row.label, row.cls))
+            return 0
+        if args.verb == "target":
+            return main_target(args)
+        if args.verb == "matrix":
+            spec = matrix_set(
+                args.capability,
+                kinds=[k for k in args.kinds.split(",") if k],
+                supplied_by=args.supplied_by,
+                consumer=args.consumer,
+                params=[p for p in args.params.split(",") if p],
+            )
+            print(
+                "cf_inventory: matrix %s set for %s" % (args.capability, ", ".join(spec["kinds"]))
+            )
             return 0
         if args.verb == "reap":
             return main_reap(args)

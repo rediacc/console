@@ -679,12 +679,26 @@ def unscoped_callers(
 
 
 def signers(*, bench: bool) -> list[str]:
-    keys = (
-        ["bench-%s" % r for r in bench_region_ids(_root(), deployable_only=True)]
-        if bench
-        else load_region_ids(_root())
-    )
-    return [_all_targets()[k].worker for k in keys]
+    """The signer Workers regions.json names (`signerWorkerName` of each production row, or of each deployable bench block), the one inventory of signer names (agent/plans/PLAN-cloud-inventory.md, DI1). A name that disagrees with the target's derived Worker is refused, so the deploy and the inventory cannot drift."""
+    data = json.loads((_root() / "regions.json").read_text(encoding="utf-8"))
+    out: list[str] = []
+    targets_by_key = _all_targets()
+    for row in data["regions"]:
+        region = str(row["id"]).lower()
+        if bench:
+            block = row.get("bench")
+            if not isinstance(block, dict) or not block.get("deployable"):
+                continue
+            name, key = block.get("signerWorkerName"), "bench-%s" % region
+        else:
+            name, key = row.get("signerWorkerName"), region
+        if not isinstance(name, str) or name != targets_by_key[key].worker:
+            raise RefusedError(
+                "regions.json names signer %r for target %s, and the target deploys %r"
+                % (name, key, targets_by_key[key].worker)
+            )
+        out.append(name)
+    return out
 
 
 def bench_company_regions() -> list[str]:

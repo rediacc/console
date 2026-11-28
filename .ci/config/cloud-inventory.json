@@ -74,6 +74,700 @@
       "class": "preview"
     }
   ],
-  "targets": [],
-  "matrix": {}
+  "targets": [
+    {
+      "id": "shared-region:asia",
+      "kind": "shared-region",
+      "ref": {
+        "region": "asia"
+      },
+      "configs": [
+        "workers/account/wrangler.asia.toml",
+        "workers/proxy/wrangler.asia.toml",
+        "workers/mcp/wrangler.asia.toml"
+      ],
+      "owner": ".ci/rediacc_ci/release/local.py",
+      "purpose": "a shared production region: account, proxy, mcp and signer Workers with their data"
+    },
+    {
+      "id": "shared-region:eu",
+      "kind": "shared-region",
+      "ref": {
+        "region": "eu"
+      },
+      "configs": [
+        "workers/account/wrangler.eu.toml",
+        "workers/proxy/wrangler.eu.toml",
+        "workers/mcp/wrangler.eu.toml"
+      ],
+      "owner": ".ci/rediacc_ci/release/local.py",
+      "purpose": "a shared production region: account, proxy, mcp and signer Workers with their data"
+    },
+    {
+      "id": "shared-region:us",
+      "kind": "shared-region",
+      "ref": {
+        "region": "us"
+      },
+      "configs": [
+        "workers/account/wrangler.us.toml",
+        "workers/proxy/wrangler.us.toml",
+        "workers/mcp/wrangler.us.toml"
+      ],
+      "owner": ".ci/rediacc_ci/release/local.py",
+      "purpose": "a shared production region: account, proxy, mcp and signer Workers with their data"
+    },
+    {
+      "id": "bench:asia",
+      "kind": "bench",
+      "ref": {
+        "bench": "asia"
+      },
+      "configs": [
+        "workers/account/wrangler.bench-asia.toml",
+        "workers/proxy/wrangler.bench-asia.toml",
+        "workers/mcp/wrangler.bench-asia.toml"
+      ],
+      "owner": ".ci/rediacc_ci/ops/deploy_bench.py",
+      "purpose": "the bench of a region, deployed by deploy_bench"
+    },
+    {
+      "id": "bench:eu",
+      "kind": "bench",
+      "ref": {
+        "bench": "eu"
+      },
+      "configs": [
+        "workers/account/wrangler.bench-eu.toml",
+        "workers/proxy/wrangler.bench-eu.toml",
+        "workers/mcp/wrangler.bench-eu.toml"
+      ],
+      "owner": ".ci/rediacc_ci/ops/deploy_bench.py",
+      "purpose": "the bench of a region, deployed by deploy_bench"
+    },
+    {
+      "id": "bench:us",
+      "kind": "bench",
+      "ref": {
+        "bench": "us"
+      },
+      "configs": [
+        "workers/account/wrangler.bench-us.toml",
+        "workers/proxy/wrangler.bench-us.toml",
+        "workers/mcp/wrangler.bench-us.toml"
+      ],
+      "owner": ".ci/rediacc_ci/ops/deploy_bench.py",
+      "purpose": "the bench of a region, deployed by deploy_bench"
+    },
+    {
+      "id": "enterprise-company:control-d1",
+      "kind": "enterprise-company",
+      "ref": {
+        "family": "control-d1"
+      },
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "one row per Enterprise company in the control databases, expanded at read time and printed masked"
+    },
+    {
+      "id": "ring-canary:canary",
+      "kind": "ring-canary",
+      "ref": {
+        "ring": "canary"
+      },
+      "owner": ".ci/rediacc_ci/release/rings_run.py",
+      "purpose": "a company release ring of rings.COMPANY_RINGS"
+    },
+    {
+      "id": "ring-canary:large",
+      "kind": "ring-canary",
+      "ref": {
+        "ring": "large"
+      },
+      "owner": ".ci/rediacc_ci/release/rings_run.py",
+      "purpose": "a company release ring of rings.COMPANY_RINGS"
+    },
+    {
+      "id": "ring-canary:medium",
+      "kind": "ring-canary",
+      "ref": {
+        "ring": "medium"
+      },
+      "owner": ".ci/rediacc_ci/release/rings_run.py",
+      "purpose": "a company release ring of rings.COMPANY_RINGS"
+    },
+    {
+      "id": "ring-canary:small",
+      "kind": "ring-canary",
+      "ref": {
+        "ring": "small"
+      },
+      "owner": ".ci/rediacc_ci/release/rings_run.py",
+      "purpose": "a company release ring of rings.COMPANY_RINGS"
+    },
+    {
+      "id": "preview:d1/account-db-pr-<n>",
+      "kind": "preview",
+      "ref": {
+        "pattern": [
+          "d1",
+          "account-db-pr-<n>"
+        ]
+      },
+      "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
+      "purpose": "a per-PR preview family the registry carries"
+    },
+    {
+      "id": "preview:d1/account-pr-<n>",
+      "kind": "preview",
+      "ref": {
+        "pattern": [
+          "d1",
+          "account-pr-<n>"
+        ]
+      },
+      "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
+      "purpose": "a per-PR preview family the registry carries"
+    },
+    {
+      "id": "preview:script/pr-<n>",
+      "kind": "preview",
+      "ref": {
+        "pattern": [
+          "script",
+          "pr-<n>"
+        ]
+      },
+      "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
+      "purpose": "a per-PR preview family the registry carries"
+    },
+    {
+      "id": "preview:script/pv-<w>-<w>-<w>",
+      "kind": "preview",
+      "ref": {
+        "pattern": [
+          "script",
+          "pv-<w>-<w>-<w>"
+        ]
+      },
+      "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
+      "purpose": "a per-PR preview family the registry carries"
+    },
+    {
+      "id": "preview:script/pv-<w>-<w>-<w>-signer",
+      "kind": "preview",
+      "ref": {
+        "pattern": [
+          "script",
+          "pv-<w>-<w>-<w>-signer"
+        ]
+      },
+      "owner": ".ci/rediacc_ci/housekeeping/cleanup_versions.py",
+      "purpose": "a per-PR preview family the registry carries"
+    },
+    {
+      "id": "test-resource:class/lab",
+      "kind": "test-resource",
+      "ref": {
+        "class": "lab"
+      },
+      "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
+      "purpose": "the enterprise lab's companies (proof-* and acme), registered as lab rows"
+    },
+    {
+      "id": "test-resource:d1/migration-test-<region>-<run>-<attempt>",
+      "kind": "test-resource",
+      "ref": {
+        "pattern": [
+          "d1",
+          "migration-test-<region>-<run>-<attempt>"
+        ]
+      },
+      "owner": ".ci/rediacc_ci/deploy/test_d1_migrations.py",
+      "purpose": "the migration test's D1 clones"
+    },
+    {
+      "id": "global-service:workers/mta-sts/wrangler.toml",
+      "kind": "global-service",
+      "ref": {
+        "config": "workers/mta-sts/wrangler.toml"
+      },
+      "owner": "workers/mta-sts/wrangler.toml",
+      "purpose": "the MTA-STS policy Worker"
+    },
+    {
+      "id": "global-service:workers/ops-health/wrangler.toml",
+      "kind": "global-service",
+      "ref": {
+        "config": "workers/ops-health/wrangler.toml"
+      },
+      "owner": ".ci/rediacc_ci/ops/deploy_ops_health.py",
+      "purpose": "the ops-health probe and ingest Worker"
+    },
+    {
+      "id": "global-service:workers/www/wrangler.toml",
+      "kind": "global-service",
+      "ref": {
+        "config": "workers/www/wrangler.toml"
+      },
+      "owner": ".ci/rediacc_ci/deploy/deploy_www.py",
+      "purpose": "the marketing and docs site Worker"
+    },
+    {
+      "id": "dev:private/account/wrangler.toml",
+      "kind": "dev",
+      "ref": {
+        "config": "private/account/wrangler.toml"
+      },
+      "owner": ".ci/rediacc_ci/private/run_account.py",
+      "purpose": "the account server's local development config, never deployed to production"
+    },
+    {
+      "id": "dev:workers/proxy/wrangler.dev.toml",
+      "kind": "dev",
+      "ref": {
+        "config": "workers/proxy/wrangler.dev.toml"
+      },
+      "owner": ".ci/rediacc_ci/deploy/proxy_configs.py",
+      "purpose": "the local proxy development Worker, never deployed to production"
+    },
+    {
+      "id": "cron:.ci/cache/pins-soaked/last-run.json#daily",
+      "kind": "cron",
+      "ref": {
+        "stamp": ".ci/cache/pins-soaked/last-run.json",
+        "writer": ".claude/hooks/stop/wl_soakedpins.py"
+      },
+      "owner": ".claude/hooks/stop/wl_soakedpins.py",
+      "purpose": "the daily local pins apply-soaked duty the Stop hook claims"
+    },
+    {
+      "id": "cron:.github/workflows/ci-obs-mirror.yml#23 */6 * * *",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ci-obs-mirror.yml",
+        "cron": "23 */6 * * *"
+      },
+      "owner": ".github/workflows/ci-obs-mirror.yml",
+      "purpose": "the scheduled run of ci-obs-mirror.yml"
+    },
+    {
+      "id": "cron:.github/workflows/ci-vm-bake.yml#17 3 * * *",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ci-vm-bake.yml",
+        "cron": "17 3 * * *"
+      },
+      "owner": ".github/workflows/ci-vm-bake.yml",
+      "purpose": "the scheduled run of ci-vm-bake.yml"
+    },
+    {
+      "id": "cron:.github/workflows/ci.yml#0 1 * * 0",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ci.yml",
+        "cron": "0 1 * * 0"
+      },
+      "owner": ".github/workflows/ci.yml",
+      "purpose": "the scheduled run of ci.yml"
+    },
+    {
+      "id": "cron:.github/workflows/ct-backup-perf.yml#30 2 * * 6",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ct-backup-perf.yml",
+        "cron": "30 2 * * 6"
+      },
+      "owner": ".github/workflows/ct-backup-perf.yml",
+      "purpose": "the scheduled run of ct-backup-perf.yml"
+    },
+    {
+      "id": "cron:.github/workflows/ops-cf-usage-report.yml#23 6 * * 1",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ops-cf-usage-report.yml",
+        "cron": "23 6 * * 1"
+      },
+      "owner": ".github/workflows/ops-cf-usage-report.yml",
+      "purpose": "the scheduled run of ops-cf-usage-report.yml"
+    },
+    {
+      "id": "cron:.github/workflows/ops-d1-size-report.yml#41 5 * * *",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ops-d1-size-report.yml",
+        "cron": "41 5 * * *"
+      },
+      "owner": ".github/workflows/ops-d1-size-report.yml",
+      "purpose": "the scheduled run of ops-d1-size-report.yml"
+    },
+    {
+      "id": "cron:.github/workflows/ops-housekeeping.yml#0 3 * * *",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ops-housekeeping.yml",
+        "cron": "0 3 * * *"
+      },
+      "owner": ".github/workflows/ops-housekeeping.yml",
+      "purpose": "the scheduled run of ops-housekeeping.yml"
+    },
+    {
+      "id": "cron:.github/workflows/ops-pins-soaked.yml#30 0 * * *",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ops-pins-soaked.yml",
+        "cron": "30 0 * * *"
+      },
+      "owner": ".github/workflows/ops-pins-soaked.yml",
+      "purpose": "the scheduled run of ops-pins-soaked.yml"
+    },
+    {
+      "id": "cron:.github/workflows/ops-telemetry-probe.yml#17 */6 * * *",
+      "kind": "cron",
+      "ref": {
+        "workflow": ".github/workflows/ops-telemetry-probe.yml",
+        "cron": "17 */6 * * *"
+      },
+      "owner": ".github/workflows/ops-telemetry-probe.yml",
+      "purpose": "the scheduled run of ops-telemetry-probe.yml"
+    },
+    {
+      "id": "cron:private/account/wrangler.toml#*/5 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "private/account/wrangler.toml",
+        "cron": "*/5 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's five-minute forensics detector"
+    },
+    {
+      "id": "cron:private/account/wrangler.toml#0 3 * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "private/account/wrangler.toml",
+        "cron": "0 3 * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's 03:00 sweep"
+    },
+    {
+      "id": "cron:private/account/wrangler.toml#17 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "private/account/wrangler.toml",
+        "cron": "17 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's hourly backup and forensics pass"
+    },
+    {
+      "id": "cron:workers/account/wrangler.asia.toml#*/5 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.asia.toml",
+        "cron": "*/5 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's five-minute forensics detector"
+    },
+    {
+      "id": "cron:workers/account/wrangler.asia.toml#0 3 * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.asia.toml",
+        "cron": "0 3 * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's 03:00 sweep"
+    },
+    {
+      "id": "cron:workers/account/wrangler.asia.toml#17 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.asia.toml",
+        "cron": "17 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's hourly backup and forensics pass"
+    },
+    {
+      "id": "cron:workers/account/wrangler.bench-asia.toml#*/5 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.bench-asia.toml",
+        "cron": "*/5 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's five-minute forensics detector"
+    },
+    {
+      "id": "cron:workers/account/wrangler.bench-asia.toml#0 3 * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.bench-asia.toml",
+        "cron": "0 3 * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's 03:00 sweep"
+    },
+    {
+      "id": "cron:workers/account/wrangler.bench-asia.toml#17 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.bench-asia.toml",
+        "cron": "17 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's hourly backup and forensics pass"
+    },
+    {
+      "id": "cron:workers/account/wrangler.bench-eu.toml#*/5 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.bench-eu.toml",
+        "cron": "*/5 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's five-minute forensics detector"
+    },
+    {
+      "id": "cron:workers/account/wrangler.bench-eu.toml#0 3 * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.bench-eu.toml",
+        "cron": "0 3 * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's 03:00 sweep"
+    },
+    {
+      "id": "cron:workers/account/wrangler.bench-eu.toml#17 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.bench-eu.toml",
+        "cron": "17 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's hourly backup and forensics pass"
+    },
+    {
+      "id": "cron:workers/account/wrangler.bench-us.toml#*/5 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.bench-us.toml",
+        "cron": "*/5 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's five-minute forensics detector"
+    },
+    {
+      "id": "cron:workers/account/wrangler.bench-us.toml#0 3 * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.bench-us.toml",
+        "cron": "0 3 * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's 03:00 sweep"
+    },
+    {
+      "id": "cron:workers/account/wrangler.bench-us.toml#17 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.bench-us.toml",
+        "cron": "17 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's hourly backup and forensics pass"
+    },
+    {
+      "id": "cron:workers/account/wrangler.eu.toml#*/5 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.eu.toml",
+        "cron": "*/5 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's five-minute forensics detector"
+    },
+    {
+      "id": "cron:workers/account/wrangler.eu.toml#0 3 * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.eu.toml",
+        "cron": "0 3 * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's 03:00 sweep"
+    },
+    {
+      "id": "cron:workers/account/wrangler.eu.toml#17 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.eu.toml",
+        "cron": "17 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's hourly backup and forensics pass"
+    },
+    {
+      "id": "cron:workers/account/wrangler.us.toml#*/5 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.us.toml",
+        "cron": "*/5 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's five-minute forensics detector"
+    },
+    {
+      "id": "cron:workers/account/wrangler.us.toml#0 3 * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.us.toml",
+        "cron": "0 3 * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's 03:00 sweep"
+    },
+    {
+      "id": "cron:workers/account/wrangler.us.toml#17 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/account/wrangler.us.toml",
+        "cron": "17 * * * *"
+      },
+      "owner": "private/account/src/entry/cloudflare.ts",
+      "purpose": "the account Worker's hourly backup and forensics pass"
+    },
+    {
+      "id": "cron:workers/ops-health/wrangler.toml#*/10 * * * *",
+      "kind": "cron",
+      "ref": {
+        "config": "workers/ops-health/wrangler.toml",
+        "cron": "*/10 * * * *"
+      },
+      "owner": "workers/ops-health/src/index.ts",
+      "purpose": "the ops-health probe round and its alert mail"
+    }
+  ],
+  "matrix": {
+    "owner": {
+      "kinds": [
+        "shared-region",
+        "bench",
+        "enterprise-company",
+        "ring-canary",
+        "preview",
+        "test-resource",
+        "global-service",
+        "dev",
+        "cron"
+      ],
+      "supplied_by": "the row (its owner resolves to a path or a plan)"
+    },
+    "probe": {
+      "kinds": [
+        "shared-region",
+        "bench",
+        "enterprise-company",
+        "global-service"
+      ],
+      "supplied_by": "PLAN-account-api-health.md P1 (regions, bench), DI16 (companies)",
+      "consumer": "workers/ops-health/src/targets.ts",
+      "params": [
+        "route",
+        "expect"
+      ]
+    },
+    "release-smoke": {
+      "kinds": [
+        "shared-region",
+        "bench",
+        "enterprise-company",
+        "ring-canary"
+      ],
+      "supplied_by": "PLAN-account-api-health.md S1 and S2, DI17",
+      "consumer": ".ci/rediacc_ci/deploy/verify_edge_endpoints.py",
+      "params": [
+        "stage"
+      ]
+    },
+    "preview-stage": {
+      "kinds": [
+        "shared-region",
+        "enterprise-company",
+        "ring-canary"
+      ],
+      "supplied_by": "PLAN-preprod-simulation.md P2 and W1, DI17",
+      "params": [
+        "stage"
+      ]
+    },
+    "boot-test": {
+      "kinds": [
+        "shared-region",
+        "enterprise-company"
+      ],
+      "supplied_by": "PLAN-account-api-health.md B1, DI18",
+      "params": [
+        "config"
+      ]
+    },
+    "alert": {
+      "kinds": [
+        "shared-region",
+        "enterprise-company",
+        "ring-canary",
+        "global-service"
+      ],
+      "supplied_by": "PLAN-account-api-health.md A1, DI15",
+      "consumer": "workers/ops-health/src/state.ts",
+      "params": [
+        "class"
+      ]
+    },
+    "config-parity": {
+      "kinds": [
+        "bench"
+      ],
+      "supplied_by": "PLAN-account-api-health.md B2"
+    },
+    "ttl": {
+      "kinds": [
+        "preview",
+        "test-resource"
+      ],
+      "supplied_by": "INV1 (the registry row carries ttl_hours)",
+      "consumer": ".ci/rediacc_ci/housekeeping/cf_inventory.py"
+    },
+    "teardown": {
+      "kinds": [
+        "preview",
+        "test-resource"
+      ],
+      "supplied_by": "INV3, PLAN-preprod-simulation.md P3 and P4",
+      "consumer": ".ci/rediacc_ci/housekeeping/cf_inventory.py",
+      "params": [
+        "by"
+      ]
+    },
+    "purpose": {
+      "kinds": [
+        "dev",
+        "cron"
+      ],
+      "supplied_by": "the row (a non-empty purpose)"
+    },
+    "stale-alarm": {
+      "kinds": [
+        "cron"
+      ],
+      "supplied_by": "DI9 (scheduled workflows, duty stamps), DI10 and DI11 (Worker crons through the ops-health ingest), ops_health.py off-box read (the ops-health cron)",
+      "params": [
+        "stale_by",
+        "max_age"
+      ]
+    }
+  }
 }
