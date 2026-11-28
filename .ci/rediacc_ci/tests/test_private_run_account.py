@@ -28,6 +28,7 @@ import subprocess
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.private import run_account
 from rediacc_ci.tests import frozen
 
 ROOT = paths.repo_root()
@@ -465,3 +466,38 @@ def test_a_planted_install_in_the_wrong_directory_is_caught(tmp_path):
 
     compare(tmp_path / "good", name)
     assert PORT.read_text(encoding="utf-8") == original
+
+
+@pytest.mark.parametrize(
+    "stdout",
+    ["", "not json\n", "[]\n", '{"carried": 1}\n', '{"carried": 1, "total": 2, "run": "x"}\n'],
+)
+def test_a_planner_that_exits_zero_with_an_unusable_plan_falls_back_to_a_full_run(
+    tmp_path, monkeypatch, stdout
+):
+    """Review 2159714a.4: the docstring promises a planner failure runs every file, and an rc=0 planner with empty, non-JSON or wrongly shaped stdout is one."""
+    script = tmp_path.joinpath(*run_account.CARRY_SCRIPT)
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.setattr(
+        run_account.subprocess,
+        "run",
+        lambda argv, **_k: subprocess.CompletedProcess(argv, 0, stdout, ""),
+    )
+    assert run_account._carry_plan(tmp_path) is None
+
+
+def test_a_well_formed_plan_is_returned(tmp_path, monkeypatch):
+    """Control for the fallback cases: a plan of the planner's shape is used, not discarded."""
+    script = tmp_path.joinpath(*run_account.CARRY_SCRIPT)
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    monkeypatch.delenv("CI", raising=False)
+    plan = {"carried": 1, "total": 2, "run": ["account-server:a.test.ts"]}
+    monkeypatch.setattr(
+        run_account.subprocess,
+        "run",
+        lambda argv, **_k: subprocess.CompletedProcess(argv, 0, "noise\n" + json.dumps(plan), ""),
+    )
+    assert run_account._carry_plan(tmp_path) == plan

@@ -152,7 +152,22 @@ def _carry_plan(root: pathlib.Path) -> dict | None:
             % (done.returncode, done.stderr.strip()[-300:])
         )
         return None
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    lines = done.stdout.strip().splitlines()
+    try:
+        plan = json.loads(lines[-1]) if lines else None
+    except ValueError:
+        plan = None
+    if not (
+        isinstance(plan, dict)
+        and isinstance(plan.get("carried"), int)
+        and isinstance(plan.get("total"), int)
+        and isinstance(plan.get("run"), list)
+    ):
+        log.warn(
+            "unit carry plan printed no plan (rc=0), running every file: %r" % done.stdout[-300:]
+        )
+        return None
+    return plan
 
 
 def _run_tests(root: pathlib.Path) -> int:
