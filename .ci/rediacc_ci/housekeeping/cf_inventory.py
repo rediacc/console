@@ -6,7 +6,7 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory expire KIND NAME
     PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory forget KIND NAME|--id ROW_ID
     PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env exec --profile deploy-workers -- \\
-      python3 -m rediacc_ci.housekeeping.cf_inventory reap [--write] [--only NAME ...] [--unmasked]
+      env PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_inventory reap [--write] [--only NAME ...] [--unmasked]
 
 THE FILE. `.ci/config/cloud-inventory.json` is tracked and read at a tree, so a diff shows what was registered and the gate (`cf_leftovers --check`, check:ci-cf-inventory) reads the current set without folding a ledger. It is written only through these verbs (and the `create` helper below), never by hand: `load` refuses a hand-shaped row (an unknown kind or class, a missing owner, purpose, created_at or TTL, a row naming both or neither of `name` and `pattern`).
 

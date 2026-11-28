@@ -55,6 +55,7 @@ from rediacc_ci.core import https
 from rediacc_ci.deploy import preview_name
 from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.quality import enterprise_leak as leak
+from rediacc_ci.quality import shrink_only
 from rediacc_ci.well_known import CF_API_BASE
 
 if TYPE_CHECKING:
@@ -920,8 +921,15 @@ def check(
         )
     )
     if drain:
-        if new:
-            for i in new:
+        # THE ADD DECISION IS `shrink_only`'s, shared by every Python shrink-only baseline. A direction the file does not hold yet is seeded on this first write (`unseeded`), so only the held directions are compared.
+        added = shrink_only.baseline_additions(
+            list(held),
+            [i for i in current if direction_of(current[i][0]) in directions],
+        )
+        if shrink_only.write_verdict(
+            baseline_exists=baseline is not None, first_seed=True, additions=added
+        ):
+            for i in added:
                 kind, shown, _why = current[i]
                 print(
                     "RED would add %s %s (id %s): a held direction only shrinks" % (kind, shown, i)

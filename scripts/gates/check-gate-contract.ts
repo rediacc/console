@@ -32,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { EXEMPT_KINDS, exemptRowsOf } from '../ci-runner/input-hash';
 import { TRACE_LEDGER, type TraceRow } from '../ci-runner/trace-ledger';
 import { policyPath } from '../lib/policy-paths';
+import { renderRefusal, writeBaselineVerdict } from '../lib/shrink-only-baseline';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const LOCK_REL = 'scripts/ci-runner/gates.lock.json';
@@ -552,9 +553,23 @@ async function main(argv: string[]): Promise<number> {
 
   if (argv.includes('--write-baseline')) {
     const d = drain(inp);
-    if (d.added.length > 0) {
+    // THE WRITE DECISION IS the shared guard's; `drain` already computed the growth (`added`), so it is passed as the additions.
+    const verdict = writeBaselineVerdict({
+      baselineExists: true,
+      firstSeedFlag: false,
+      additions: d.added,
+    });
+    if (verdict !== null) {
+      const held =
+        Object.keys(inp.baseline.wholeTree).length + Object.keys(inp.baseline.overBudget).length;
       console.error(
-        `✗ --write-baseline refused: it would ADD ${d.added.length} id(s) to ${BASELINE_REL} (${d.added.join(', ')}). The baseline only shrinks; give each one its contract instead.`
+        `\n\u2717 ${renderRefusal(verdict, {
+          baselineLabel: BASELINE_REL,
+          noun: 'row',
+          previousCount: held,
+          newCount: held - d.removed.length + d.added.length,
+          rekeyHint: false,
+        })}`
       );
       return 1;
     }
