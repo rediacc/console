@@ -254,7 +254,7 @@ export interface RankInput {
   floor?: ReadonlySet<string>;
   /** K3, `--resume`: the newest receipt's `failed` gates (`resumeOf`); they take the pinned slot, so they start first. */
   failedFirst?: readonly string[];
-  /** K3: the selected gates no held receipt judged at this input hash (`resumeOf`); they outrank every other unpinned gate, so they start right after the failed ones and the preflight. */
+  /** K3: every gate about to run that is not in `failedFirst` (`resumeOf`): with carry on, the gates no held receipt judged at this input hash plus the carry-exempt ones; under `--no-carry`, everything else. They outrank every other unpinned gate, so they start right after the failed ones and the preflight. */
   neverRan?: ReadonlySet<string>;
 }
 
@@ -272,7 +272,7 @@ export function reuseFloor(rows: ReadonlyMap<string, string | null>): Set<string
 const NEVER_RAN_BOOST = 1;
 
 /**
- * K3, `--resume`: split what is about to run by what the newest receipt knows. `failed` is that receipt's red list (a red never carries, so every one of them is in `run`); `neverRan` is the rest of `run`: `run` is what the carry plan could not carry, so these are gates with no verdict at this input hash in any held receipt (a gate an older held receipt passed at this hash carries and is not in `run`), plus the carry-exempt gates, which never carry. A failed id outside `run` is dropped: nothing will launch it.
+ * K3, `--resume`: split what is about to run by what the newest receipt knows. `failed` is that receipt's red list (a red never carries, so every one of them is in `run`); `neverRan` is the rest of `run`, and only `run` is read: `run` is what the carry plan could not carry, so with carry on these are gates with no verdict at this input hash in any held receipt (a gate an older held receipt passed at this hash carries and is not in `run`), plus the carry-exempt gates, which never carry. Under `--no-carry` nothing carries, so `neverRan` is every gate about to run except the reds, a gate that passed in a held receipt included. A failed id outside `run` is dropped: nothing will launch it.
  */
 export function resumeOf(
   lastFailed: readonly string[] | undefined,
