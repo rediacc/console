@@ -37,16 +37,25 @@ test.describe
       return json!.data;
     };
 
-    // GUID-named entries already under <datastore>/repositories before this suite creates anything (the fleet's own `vmcheck-base` grand repo, for one). 5b judges only what this suite's migrates could have left behind, and the phase-1 base is a fresh random UUID per migrate, so it is never in this set.
-    const preexisting = new Set<string>();
+    // GUID-named entries already under <datastore>/repositories, per machine, before any test creates a repo (the fleet's own `vmcheck-base` grand repo, for one). The snapshot is taken right after `s.setup()`, which configures the CLI, registers the machines and deletes this suite's own residue, so it creates no GUID-named entry there. 5b judges each machine against its OWN snapshot only: a GUID resident on one machine never excuses the same GUID on the other. The phase-1 base is a fresh random UUID per migrate, so a base this run's migrate leaves behind is never in either set; a base an earlier run left unpruned is, and is not this run's verdict to give.
+    const preexisting = new Map<string, Set<string>>();
     const GUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
     test.beforeAll(async () => {
       await s.setup();
-      for (const runner of [s.w1, s.w2]) {
+      for (const [runner, label] of s.workerPairs()) {
         const res = await runner.executeViaBridge(`sudo ls -1 ${DS}/repositories`);
-        for (const line of res.stdout.split('\n'))
-          if (GUID_RE.test(line.trim())) preexisting.add(line.trim());
+        // A listing that failed would leave the snapshot empty or partial, so 5b would flag the fleet's own GUIDs: refuse here, where the cause is.
+        expect(res.code, `ls repositories on ${label} before the suite: ${res.stderr}`).toBe(0);
+        preexisting.set(
+          label,
+          new Set(
+            res.stdout
+              .split('\n')
+              .map((l) => l.trim())
+              .filter((l) => GUID_RE.test(l))
+          )
+        );
       }
     });
 
@@ -97,18 +106,17 @@ test.describe
     });
 
     test('5b. default migrate left no phase-1 delta base: only live repos remain under <datastore>/repositories', async () => {
-      // The phase-1 base is a GUID-named file beside the repo images. The cutover push asks for it to be pruned, so a GUID that is neither a live repo's nor one already resident before the suite (`preexisting`, e.g. vm:check's vmcheck-base) means the prune never ran.
+      // The phase-1 base is a GUID-named file beside the repo images. The cutover push asks for it to be pruned, so a GUID that is neither a live repo's nor one already resident on THIS machine before the suite (`preexisting`, e.g. vm:check's vmcheck-base) means the prune never ran.
       const live = new Set(Object.values(s.guids));
-      for (const [runner, label] of [
-        [s.w1, M1],
-        [s.w2, M2],
-      ] as const) {
+      for (const [runner, label] of s.workerPairs()) {
+        const before = preexisting.get(label);
+        expect(before, `no pre-suite snapshot for ${label}`).toBeDefined();
         const res = await runner.executeViaBridge(`sudo ls -1 ${DS}/repositories`);
         expect(res.code, `ls repositories on ${label}: ${res.stderr}`).toBe(0);
         const stray = res.stdout
           .split('\n')
           .map((l) => l.trim())
-          .filter((l) => GUID_RE.test(l) && !live.has(l) && !preexisting.has(l));
+          .filter((l) => GUID_RE.test(l) && !live.has(l) && !before!.has(l));
         expect(stray, `surviving non-live GUIDs on ${label}`).toEqual([]);
       }
     });
