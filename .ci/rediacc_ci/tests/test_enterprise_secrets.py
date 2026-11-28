@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import traceback
 from typing import Any
@@ -31,6 +32,7 @@ SHARED = {
     "AWS_SES_FROM": "noreply@notify.example",
     "AWS_SES_CONFIGURATION_SET": "",
     "ROOT_EMAIL": "root@example.test",
+    "OPS_HEALTH_INGEST_TOKEN": "shared-ingest-token-VALUE",
 }
 
 R2_TOKEN_ID = "r2-token-id-VALUE-0001"
@@ -530,6 +532,7 @@ STEP_ENV = {
     "AWS_SES_REGION": "single-env-region",
     "AWS_SES_FROM": "noreply@notify.example",
     "ROOT_EMAIL": "r@example.test",
+    "OPS_HEALTH_INGEST_TOKEN": "shared-ingest-VALUE",
     "FREE_LICENSE_HMAC_KEY": "never-taken",
 }
 
@@ -1108,3 +1111,46 @@ def test_ensure_bucket_key_refuses_a_half_pair_without_minting(entry):
 def test_ensure_bucket_key_refuses_a_worker_key():
     with pytest.raises(es.SecretsError, match="not a bucket-only key"):
         es.ensure_bucket_key(company(), es.BACKUP_ENTRY, store=FakeStore({}), minter=FakeMinter())
+
+
+# --- the per-company ops-health ingest token (operator ruling ASKED:2026-11-28T18:14Z) ---
+
+
+def test_company_ingest_token_matches_the_ops_health_worker_vector():
+    """The pinned vector of workers/ops-health/src/__tests__/ingest-expected.test.ts (the masked key 0a1b2c3d under the shared token `ingest-token`), and the derivation over a real company id spelled the same way."""
+    assert (
+        es.ingest_token_for_key("ingest-token", "0a1b2c3d")
+        == "31609fa3b6cb16419097c972ad8781f9e0c8e02c589938e3f25b94f9b3abeba3"
+    )
+    key = es.configs.company_key(CID)
+    assert (
+        es.company_ingest_token("ingest-token", CID)
+        == hmac.new(
+            b"ingest-token", ("company-ingest:%s" % key).encode(), hashlib.sha256
+        ).hexdigest()
+    )
+
+
+def test_the_worker_gets_its_own_ingest_token_never_the_shared_one():
+    pushed = []
+
+    def push(_argv, stdin):
+        pushed.append(json.loads(stdin))
+        return 0
+
+    es.provision(company(), SHARED, store=FakeStore(), minter=FakeMinter(), push=push)
+    doc = pushed[0]
+    token = doc["OPS_HEALTH_INGEST_TOKEN"]
+    assert token == es.company_ingest_token(SHARED["OPS_HEALTH_INGEST_TOKEN"], CID)
+    assert SHARED["OPS_HEALTH_INGEST_TOKEN"] not in json.dumps(doc)
+    other = es.company_ingest_token(SHARED["OPS_HEALTH_INGEST_TOKEN"], "cfedcba9876543210")
+    assert other != token
+
+
+def test_a_missing_shared_ingest_token_is_refused_before_anything_is_written():
+    store = FakeStore()
+    shared = {k: v for k, v in SHARED.items() if k != "OPS_HEALTH_INGEST_TOKEN"}
+    with pytest.raises(es.SecretsError, match="OPS_HEALTH_INGEST_TOKEN"):
+        es.provision(company(), shared, store=store, minter=FakeMinter(), push=lambda _a, _s: 0)
+    assert store.created == []
+    assert "OPS_HEALTH_INGEST_TOKEN" in es.step_env_names("EU")

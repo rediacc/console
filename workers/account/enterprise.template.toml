@@ -11,16 +11,17 @@ routes = [
   @@ROUTE_ENTRY@@
 ]
 
+# The last [vars] placeholder is the cron heartbeat (private/account/src/services/cron-heartbeat.ts): OPS_HEALTH_INGEST_URL and the
+# masked OPS_HEALTH_COMPANY_KEY for a company on Cloudflare, nothing for a bench company (rediacc_ci.enterprise.configs).
 [vars]
 REGION = "@@REGION@@"
 ENVIRONMENT = "@@ENVIRONMENT@@"
-OPS_HEALTH_INGEST_URL = "https://ops-health.rediacc.com/v1/ingest"
 WEBAUTHN_RP_ID = "@@HOST@@"
 WEBAUTHN_ORIGIN = "https://@@HOST@@"
 # The forensics evidence bucket lives in a separate Cloudflare account, so it is reached over the S3 API and not through a binding
 # (agent/plans/PLAN-forensics-shipping.md D4). The endpoint and the key pair are secrets.
 ACCOUNT_FORENSICS_S3_BUCKET = "forensics-@@COMPANY@@"
-ACCOUNT_FORENSICS_S3_REGION = "auto"@@EXTRA_VARS@@
+ACCOUNT_FORENSICS_S3_REGION = "auto"@@EXTRA_VARS@@@@HEARTBEAT_VARS@@
 
 # The same three schedules as the shared account Workers: the hourly backup and forensics pass, the 03:00 nightly sweep and the five-minute forensics detector
 # (private/account/src/entry/cloudflare.ts dispatches on these three exact strings).

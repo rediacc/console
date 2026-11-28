@@ -1,6 +1,6 @@
 """Company secrets for an Enterprise company's account Worker (agent/plans/PLAN-enterprise-isolation.md D2).
 
-WHAT A COMPANY GETS. Generated per company: the X25519 pair (a shared one would let one breached Worker open another company's captured request tunnel), `ACCOUNT_JWT_SECRET`, `ACCOUNT_CONFIG_SERVER_KEY` (stored durably, because losing it loses layer 3 of the config store), `ACCOUNT_SERVER_API_KEY` and `ACCOUNT_BACKUP_STORE_KEK`. Minted per company: an IAM user on the shared SES sender, allowed `ses:SendEmail` and `ses:SendRawEmail` only, and an R2 token scoped to object read and write on `backups-<company>`, pushed as R2's S3 pair (the token id and sha256 of its value, as rotation's `r2-keypair` shape does); two more R2 tokens, scoped the same way to `configs-<company>` and to `audit-<company>`, are kept in the store only (`BUCKET_KEYS`), since the Worker binds those buckets and only the lifecycle verbs reach them over S3. Shared and handed in by the caller: the Ed25519 PUBLIC key, the Turnstile secret, the region's OTLP credentials, the SES sender, and `ROOT_EMAIL`; the SES region is the region's `sesRegion` from regions.json, the one the IAM user's policy allows. Absent, and refused if offered: the Ed25519 private key (the signer holds it), `FREE_LICENSE_HMAC_KEY` (a company issues no FREE licences), Stripe and every `SELLER_*` (contract billing lives outside). The shared pusher demands the FREE key (`set_account_worker_secrets.REQUIRED_NONEMPTY`), so a company has its own `COMPANY_REQUIRED`.
+WHAT A COMPANY GETS. Generated per company: the X25519 pair (a shared one would let one breached Worker open another company's captured request tunnel), `ACCOUNT_JWT_SECRET`, `ACCOUNT_CONFIG_SERVER_KEY` (stored durably, because losing it loses layer 3 of the config store), `ACCOUNT_SERVER_API_KEY` and `ACCOUNT_BACKUP_STORE_KEK`. Minted per company: an IAM user on the shared SES sender, allowed `ses:SendEmail` and `ses:SendRawEmail` only, and an R2 token scoped to object read and write on `backups-<company>`, pushed as R2's S3 pair (the token id and sha256 of its value, as rotation's `r2-keypair` shape does); two more R2 tokens, scoped the same way to `configs-<company>` and to `audit-<company>`, are kept in the store only (`BUCKET_KEYS`), since the Worker binds those buckets and only the lifecycle verbs reach them over S3. Shared and handed in by the caller: the Ed25519 PUBLIC key, the Turnstile secret, the region's OTLP credentials, the SES sender, `ROOT_EMAIL`, and the shared ops-health ingest token, which is never pushed: the Worker gets its own `OPS_HEALTH_INGEST_TOKEN` derived from it (`company_ingest_token`), good for its own masked heartbeat source only; the SES region is the region's `sesRegion` from regions.json, the one the IAM user's policy allows. Absent, and refused if offered: the Ed25519 private key (the signer holds it), `FREE_LICENSE_HMAC_KEY` (a company issues no FREE licences), Stripe and every `SELLER_*` (contract billing lives outside). The shared pusher demands the FREE key (`set_account_worker_secrets.REQUIRED_NONEMPTY`), so a company has its own `COMPANY_REQUIRED`.
 
 OPAQUE NAMES. A company is known outside its control row by `c<16 hex>`, drawn from the OS's randomness and never derived from the name: a hash of a guessable company name is reversed by a dictionary. Store entries are `<id>_<WORKER KEY>` in the separate enterprise bws project, the Cloudflare tokens are `enterprise-<id>-backups`, `enterprise-<id>-configs` and `enterprise-<id>-audit`, and the IAM user `rediacc-ses-<id>`. The bucket and Worker names carry the label, as the Design's Shape fixes; they appear inside the Worker payload and in wrangler's `--name`, never in a store name.
 
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -26,7 +27,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 from rediacc_ci import paths
 from rediacc_ci.core import awscli, bws_env
 from rediacc_ci.deploy import set_account_worker_secrets
-from rediacc_ci.enterprise import names
+from rediacc_ci.enterprise import configs, names
 from rediacc_ci.ops import cf_auth
 
 if TYPE_CHECKING:
@@ -85,7 +86,11 @@ SHARED: tuple[str, ...] = (
     "AWS_SES_FROM",
     "AWS_SES_CONFIGURATION_SET",
     "ROOT_EMAIL",
+    "OPS_HEALTH_INGEST_TOKEN",
 )
+# The shared ops-health ingest token is handed in but never pushed: the Worker gets its company's own token, derived from it (company_ingest_token).
+INGEST_KEY = "OPS_HEALTH_INGEST_TOKEN"
+INGEST_DERIVATION_LABEL = "company-ingest:"
 # Computed from the company, not secret.
 DERIVED: tuple[str, ...] = ("ACCOUNT_BACKUP_S3_ENDPOINT", "ACCOUNT_BACKUP_S3_BUCKET")
 
@@ -344,6 +349,24 @@ def shared_from_env(
     return out
 
 
+def ingest_token_for_key(shared_token: str, key: str) -> str:
+    """Lowercase hex HMAC-SHA256 keyed with the shared token over `company-ingest:<key>`; workers/ops-health/src/index.ts `companyIngestToken` computes the same, and both tests pin one vector."""
+    return hmac.new(
+        shared_token.encode("utf-8"),
+        (INGEST_DERIVATION_LABEL + key).encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def company_ingest_token(shared_token: str, company_id: str) -> str:
+    """The ops-health ingest bearer of one company's Worker: lowercase hex HMAC-SHA256 keyed with the shared OPS_HEALTH_INGEST_TOKEN over `company-ingest:<key>`, the key being the masked company key its heartbeat source carries (`configs.company_key`). The ops-health Worker derives the same value (workers/ops-health/src/index.ts `companyIngestToken`) and accepts it for `cron-ent-<job>-<key>` only, so a company Worker never holds the shared token and ops-health keeps no per-company list. Rotating the shared token voids every company token until the next `enterprise add` rerun pushes the new one."""
+    if not shared_token:
+        raise SecretsError(
+            "company %s: no %s to derive its ingest token from" % (company_id, INGEST_KEY)
+        )
+    return ingest_token_for_key(shared_token, configs.company_key(_check_id(company_id)))
+
+
 # --- seams -----------------------------------------------------------------------
 
 
@@ -587,6 +610,7 @@ def provision(
     merged = {**values, **base}
     payload = {k: merged[k] for k in PAYLOAD_KEYS}
     check_required(payload, cid)
+    payload[INGEST_KEY] = company_ingest_token(payload[INGEST_KEY], cid)
 
     rc = _step(
         "pushing to the company Worker",
