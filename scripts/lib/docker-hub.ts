@@ -285,10 +285,12 @@ export function createHubReader(o: HubReaderOptions = {}): HubReader {
     const d = ensureDir();
     if (d === null) return fn();
     const lock = path.join(d, `${key}.lock`);
+    // The pid, for the dead-holder test, and a token of this hold, so the release below removes only its own lock.
+    const token = `${process.pid} ${randomBytes(8).toString('hex')}`;
     for (;;) {
       try {
         const fd = openSync(lock, 'wx');
-        writeSync(fd, String(process.pid));
+        writeSync(fd, token);
         closeSync(fd);
         break;
       } catch (e) {
@@ -298,7 +300,7 @@ export function createHubReader(o: HubReaderOptions = {}): HubReader {
       if (got !== null) return got;
       let stale: boolean;
       try {
-        const pid = Number(readFileSync(lock, 'utf8'));
+        const pid = Number(readFileSync(lock, 'utf8').split(' ')[0]);
         stale =
           // The file system's clock, never the injected one: a lock's mtime is a real instant.
           Date.now() - statSync(lock).mtimeMs > LOCK_STALE_MS ||
@@ -321,8 +323,9 @@ export function createHubReader(o: HubReaderOptions = {}): HubReader {
       const got = early();
       return got !== null ? got : await fn();
     } finally {
+      // A lock broken as stale may already be a successor's: it is released only while it still holds this hold's token.
       try {
-        unlinkSync(lock);
+        if (readFileSync(lock, 'utf8') === token) unlinkSync(lock);
       } catch {
         // Broken as stale by a waiter; nothing to release.
       }
