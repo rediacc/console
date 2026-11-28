@@ -65,6 +65,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:deps',
     run: 'python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npm run check:deps',
     slow: true, // ~33 s measured 2026-10-06 (17.8 s before 8edf49524; 86-155 s until the changelog lookups shared the packument cache)
+    budgetS: 90,
     gate: true,
     paths: [
       '.ci/config/deps-major-allow.json',
@@ -198,6 +199,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:i18n',
     run: 'npm run check:i18n',
     slow: true, // 76.3s measured
+    budgetS: 300,
     // gate:false since 2026-09-06. Its 18 constituents are scheduled individually below;
     // NINE of them were already separate gates and therefore ran TWICE per full local run. The body and `leaves` stay byte-identical so the workflow's 'i18n' step still resolves to every child's leaf (R3, check-ci-parity.ts), CI keeps one step, and
     // package.json's check:i18n key needs no edit at all.
@@ -244,6 +246,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:i18n:key-usage',
     // 30.6s FLOOR over 5 runs (median 31.6s): it walks every translation key against every source reference, so its cost is the key count times the corpus and grows with both. The oracle judges the floor rather than the average, so contention cannot manufacture this.
     slow: true,
+    budgetS: 90,
     run: 'npm run check:i18n:key-usage',
     gate: true,
     // check-translation-key-usage.control.ts USED TO write __control_probe__.tsx INTO packages/www/src for the length of its run, and knip (lint:unused) reported it as an unused file (seen 2026-09-02 in a full run), so the two held a `www-src-probe` mutex. The control now plants into a temp mirror through the gate's KEY_USAGE_WWW_SRC seam (check:ci-gate-tree-writes V4), so the mutex is gone from both entries.
@@ -2163,6 +2166,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-typecheck-scope-coverage',
     run: 'npm run check:ci-typecheck-scope-coverage',
     slow: true, // 17.7s: `tsc --showConfig` on all 13 projects, twice (selftest + real run)
+    budgetS: 30,
     gate: true,
     paths: [
       '.ci/rediacc_ci/__init__.py',
@@ -2657,6 +2661,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:types',
     run: 'npm run check:types',
     slow: true, // 51.4s contended (tsc over every workspace)
+    budgetS: 120,
     gate: true,
     mutex: ['build-artifacts'],
     heavy: true,
@@ -2675,6 +2680,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:types:incremental',
     // Slow (2026-11-24): the recorded runs on this host took 20.5-106 s while writers shared the machine; a quiet warm run takes 12 s, so it leaves the pre-push lane.
     slow: true,
+    budgetS: 120,
     // ELASTIC (2026-10-06): its tool sizes itself from the grant (core_lease.granted_cores / lease-client grantedCores). Without a declared range the pool exports a grant rounded from the gate's own measured cpu/wall, about 1, so the tool ran one-wide; check:types:incremental measured 24.4 s at cpu = wall after PLAN-prepush-full-cpu PF3/PF6.
     cores: { min: 1, max: 'all' },
     gate: true,
@@ -2727,6 +2733,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-guard-mutations',
     run: 'npm run check:ci-guard-mutations',
     slow: true, // 557 s measured 2026-11-21 for the hook arm alone (90 declaring guards, 136 plants, 160 suite runs); the CLI arm adds its own vitest runs
+    budgetS: 30,
     gate: true,
     needs: ['build:packages'],
     // NO WIDTH DECLARED (PF5, 2026-10-05): `weight: 2` retired for the measured cpu/wall. Each mutant runs `vitest run` on ONE test file, so a worker knob would buy nothing.
@@ -2806,6 +2813,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:test-cli',
     run: 'VITEST_MAX_WORKERS="$CI_RUNNER_CORES" npm run check:test-cli',
     slow: true, // 38.3s measured
+    budgetS: 240,
     gate: true,
     needs: ['build:packages'],
     // ELASTIC (PF5, 2026-10-05): `weight: 2` retired. vitest takes every core by default, so the old budget of 2 understated it. VITEST_MAX_WORKERS is the knob (vitest 5.0.3 reads it after config resolution and it overrides `maxWorkers`), set from the pool's grant; it travels through npm and the Python proxies, which pass the environment on. Unset (a CI step, where no runner grants) it is empty, and vitest keeps its own default.
@@ -2948,6 +2956,7 @@ export const GATES: readonly GateSpec[] = [
     },
     run: 'npm run check:test:tutorial-player',
     slow: true, // spins up a real astro dev server; measured ~90s+ cold
+    budgetS: 180,
     // heavy: an astro dev server plus headless Chrome, timing-sensitive. Scheduled beside every other gate in a full `npm run ci` (12x parallel), its clicks timed out ("play button click failed at start") on 2026-09-27 while the same tree passed alone and in CI.
     heavy: true,
     ciOnly:
@@ -2977,6 +2986,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:test-workers',
     run: 'npm run check:test-workers',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway
+    budgetS: 60,
     gate: true,
     // build:packages too: the workers import packages/shared/dist (300+ files, seen by path-trace under 64e50145), and no edge named that producer, so its input hash would not have moved when the shared build did.
     needs: ['build:packages', 'build:www'],
@@ -3511,6 +3521,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-pr-task-trailers',
     // Added 2026-09-28: CI step timing measures 43.9s -- the step reads the PR's full commit history rather than a synthetic local scope, which a bare local run does not pay.
     slow: true,
+    budgetS: 150,
     gate: true,
     leaves: ['scripts/gates/check-pr-task-trailers.ts'],
     ci: {
@@ -3940,6 +3951,7 @@ export const GATES: readonly GateSpec[] = [
     // guards are added.
     id: 'check:ci-guard-mention-anchoring',
     slow: true, // 22.2s in the idle pre-push pool, 5.5s alone (parses every guard); 2026-09-26
+    budgetS: 60,
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.guard_mention_anchoring',
     gate: true,
     // The script scans all 3 chains (pre-bash, pre-edit, pre-ask) since the peer's extension on 2026-08-28; this list had stayed pre-bash-only, the exact "half-populated path table" anti-pattern gate-author.md warns against -- a guard added under pre-edit/pre-ask would not have re-selected this gate on --changed. RE-KEYED BY THE W5 CUTOVER, which is invariant 2: the three chain
@@ -3982,6 +3994,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.tree_shape_gate',
     gate: true,
     slow: true, // 20.9s CI step measured 2026-11-11 (check:ci-gate-manifest tier)
+    budgetS: 30,
     leaves: ['.ci/rediacc_ci/quality/tree_shape_gate.py'],
     ci: {
       kind: 'step',
@@ -4196,6 +4209,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-standalone-selftests',
     gate: true,
     slow: true, // 24.5 s CI step p90 (lane-durations refresh 2026-11-01), over the 20 s pre-push ceiling
+    budgetS: 60,
     paths: [
       '.ci/bootstrap.sh',
       '.ci/config/cf-spend-guard.json',
@@ -4383,6 +4397,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-lockfile',
     run: 'npm run check:ci-lockfile',
     slow: true, // 52.3s measured
+    budgetS: 60,
     gate: true,
     // `**/package.json` is not optional: the root manifest carries the `workspaces` array and every workspace manifest feeds the root lockfile's resolution, so a dependency bump
     // with no lockfile edit is exactly what `npm ci --dry-run` exists to catch.
@@ -4442,6 +4457,7 @@ export const GATES: readonly GateSpec[] = [
     },
     run: 'npm run check:ci-budget-freshness',
     slow: true, // network: reads ci.yml and ops-housekeeping.yml runs and artifacts
+    budgetS: 180,
     gate: true,
     leaves: ['.ci/rediacc_ci/ci/freshness.py'],
     ci: {
@@ -4458,6 +4474,7 @@ export const GATES: readonly GateSpec[] = [
     },
     run: 'npm run check:ci-security-audit',
     slow: true, // 60.9s measured
+    budgetS: 60,
     gate: true,
     // check:ci-gate-tree-writes V7: the report paths are relative, so they land at the repo root the runner starts it in.
     mutex: ['tree:repo'],
@@ -4566,6 +4583,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-shell-lint',
     run: 'npm run check:ci-shell-lint',
     slow: true, // 124.0s measured
+    budgetS: 30,
     gate: true,
     // shellcheck.sh enumerates with git ls-files '*.sh' plus untracked. toolchain.env is the only non-.sh input: it pins SHELLCHECK_VERSION, and a different shellcheck emits different findings.
     leaves: ['.ci/rediacc_ci/security/shellcheck.py'],
@@ -4877,6 +4895,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-python-types',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.python_types',
     slow: true, // 34.8s measured COLD, 1.8s warm. CI is always cold: `.ci/cache/mypy` is gitignored and nothing restores it, so the number that matters here is the first one.
+    budgetS: 120,
     // NO `paths`, DELIBERATELY. mypy follows imports, so a change to any .py can move a finding in another one, and the pins file decides which mypy reaches the verdict at all. An entry without `paths` is ALWAYS selected, which is the safe half of that trade; a half-populated table here would make `--changed` drop the gate silently.
     gate: true,
     leaves: ['.ci/rediacc_ci/quality/python_types.py'],
@@ -4966,6 +4985,7 @@ export const GATES: readonly GateSpec[] = [
     // A receipt advances across a record-only commit only when every reader of those records is declared; a fixed parallel width must be a listed I/O fan-out (PLAN-prepush-full-cpu PF23, PF9).
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.record_paths',
     slow: true, // its CI step measured 40.5 s (lane-durations, 2026-10-05); memoised import closures cut it from 27 s to 13 s locally, still over the 10 s pre-push budget
+    budgetS: 60,
     gate: true,
     leaves: ['.ci/rediacc_ci/quality/record_paths.py'],
     ci: {
@@ -5204,6 +5224,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-plan-housekeeping',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.plan_housekeeping',
     slow: true, // 20.2s measured in CI (run 36545832497)
+    budgetS: 90,
     gate: true,
     paths: [
       'agent/plans/**',
@@ -5746,6 +5767,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.dead_python',
     gate: true,
     slow: true, // 20.3s CI step measured 2026-11-11 (check:ci-gate-manifest tier)
+    budgetS: 30,
     leaves: ['.ci/rediacc_ci/quality/dead_python.py'],
     ci: {
       kind: 'step',
@@ -5795,6 +5817,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-plan-implementation',
     gate: true,
     slow: true, // 296.6s measured in CI (lane-durations refresh b9e561ec9)
+    budgetS: 210,
     // ONE LEAF, not two, and the config is deliberately absent. check:ci-parity asserts `leaves` equals what package.json actually RESOLVES to, so naming `.ci/config/plan-implementation.json` here is a hygiene finding rather than extra safety. The config still cannot be edited unnoticed: this entry declares no `paths`, so it is always selected.
     leaves: ['.ci/rediacc_ci/quality/plan_implementation.py'],
     ci: {
@@ -6142,6 +6165,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-proxy-deploy-dry-run',
     gate: true,
     slow: true, // seven wrangler compiles, about 3 s each, 2026-10-25
+    budgetS: 30,
     leaves: ['.ci/scripts/quality/check_proxy_deploy_dry_run.py'],
     ci: {
       kind: 'step',
@@ -6175,6 +6199,7 @@ export const GATES: readonly GateSpec[] = [
     },
     run: 'npm run check:ci-plan-citations',
     slow: true, // ~30s: resolves every citation added across ~34,000 plan lines
+    budgetS: 120,
     gate: true,
     leaves: ['.ci/rediacc_ci/quality/plan_citations.py'],
     ci: {
@@ -6188,6 +6213,7 @@ export const GATES: readonly GateSpec[] = [
     // The other half of the plan lifetime. check:ci-plan-boxes rules on a plan's boxes; this one rules on a COMPACTED plan's pointer back to its full text, which lives in a git blob and is the only thing standing between a record and an unreachable document that still advertises a recovery command.
     id: 'check:ci-plan-record',
     slow: true, // 40.4s in the idle pre-push pool (walks git history per plan record); first judged 2026-09-26
+    budgetS: 180,
     env: {
       GITHUB_BASE_REF: '${{ github.base_ref }}',
     },
@@ -6209,6 +6235,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-plan-folders',
     gate: true,
     slow: true, // its CI step p90 rose from 18.0 s to 21.0 s in the 2026-10-19 lane-durations refresh (10.5 s on a dev host): it walks all 214 plans and the census, and a diff touching agent/plans/** still selects it through `paths`
+    budgetS: 60,
     paths: [
       'agent/plans/**',
       'agent/INDEX.md',
@@ -6287,6 +6314,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-plan-live-proof',
     gate: true,
     slow: true, // 69.3 s CI step p90 (lane-durations 2026-11-03, 83.2 s on 11-01); LP4 to LP6 walk every commit since the merge-base, so the one later CI sample, 3.0 s on a 23-commit PR (run 41769535457), says little about a long branch, and 1104-1 at 978 commits runs it in 9.0 s locally on 24 cores
+    budgetS: 90,
     leaves: ['.ci/scripts/quality/check_plan_live_proof.py'],
     ci: {
       kind: 'step',
@@ -6840,6 +6868,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-workflow-submodule-deps',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.workflow_submodule_deps',
     slow: true,
+    budgetS: 60,
     gate: true,
     leaves: ['.ci/rediacc_ci/quality/workflow_submodule_deps.py'],
     ci: {
@@ -7959,6 +7988,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-lint-scope-coverage',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.lint_scope_coverage',
     slow: true, // 163.0s measured
+    budgetS: 150,
     gate: true,
     // Its corpus is every tracked js/ts file, so the five extension globs are load-bearing rather than decorative: a NEW source file under a directory no lint root reaches is exactly the failure this gate exists to catch. package.json carries the lint commands whose
     // arguments it inspects; biome.json carries the allowlist and the ignore half.
@@ -7975,6 +8005,7 @@ export const GATES: readonly GateSpec[] = [
     // A formatter command may not narrow its own config's scope. Sibling of lint-scope-coverage: that one proves FILES reach a linter, this proves the COMMAND does not shrink what biome.json declares.
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.format_scope',
     slow: true, // 21.6s contended: three full biome passes over 2426 files (11.2s idle)
+    budgetS: 30,
     gate: true,
     leaves: ['.ci/rediacc_ci/quality/format_scope.py'],
     ci: {
@@ -8419,6 +8450,7 @@ export const GATES: readonly GateSpec[] = [
     // The sibling of check:ci-pool-writer-safety: that gate holds GATE TESTS to "a real-tree writer holds an exclusive tree: claim"; this one holds the GATES themselves to it, through every Python/TS/JS/bash module their leaves reach (imports and cross-language spawns). agent/plans/PLAN-ci-gate-write-taint-scanners.md.
     id: 'check:ci-gate-tree-writes',
     slow: true, // 15.7s in the idle pre-push pool, 4.4s alone; 2026-09-26
+    budgetS: 30,
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.gate_tree_writes',
     gate: true,
     leaves: ['.ci/rediacc_ci/quality/gate_tree_writes.py'],
@@ -10998,6 +11030,7 @@ export const GATES: readonly GateSpec[] = [
     // SLOW AGAIN, and the reversal is the record worth keeping. On 2026-09-06 I dropped `slow: true` on a window of [23.8, 4.6, 19.1, 4.7, 5.0]s, reading the 4.6s floor as the honest cost and the two large samples as contention. A day later the window is [28.4, 25.9, 26.3, 27.5, 26.2]s: a 25.9s FLOOR, so the cheap runs were the outlier and not the rule. The oracle judges the floor
     // precisely so one lucky run cannot argue a gate into the pre-push lane, and it caught my mistake within a day.
     slow: true,
+    budgetS: 30,
     gate: true,
     leaves: ['.ci/scripts/quality/check_editorconfig.py'],
     ci: {
@@ -11011,6 +11044,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-account-portal',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.account_portal',
     slow: true, // 53.7s measured
+    budgetS: 30,
     gate: true,
     // Phases 2 and 3 typecheck the portal and the backend against packages/shared/dist, so a stale dist reds them for the reason check:ci-account-server needs the same edge.
     needs: ['build:packages'],
@@ -11041,6 +11075,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-account-server',
     run: 'VITEST_MAX_WORKERS="$CI_RUNNER_CORES" python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npm run check:ci-account-server',
     slow: true, // 41.5s contended (submodule vitest suite)
+    budgetS: 510,
     gate: true,
     // The account server imports @rediacc/shared through packages/shared/dist. Without this edge ci:quick run 40 started the suite before build:packages and 172 suites failed on a dist that predated FEEDBACK_STATUSES.
     needs: ['build:packages'],
@@ -11172,6 +11207,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-test-account-web',
     run: 'VITEST_MAX_WORKERS="$CI_RUNNER_CORES" npm run check:ci-test-account-web',
     slow: true, // 32.6s measured
+    budgetS: 120,
     gate: true,
     needs: ['build:packages'],
     mutex: ['account-vitest'],
@@ -11262,6 +11298,7 @@ export const GATES: readonly GateSpec[] = [
     pathsOrigin: 'declared',
     // 40.4s measured 2026-08-27, and only now: it used to die at exit 127 in format.sh (goimports installed to $(go env GOPATH)/bin, which was on no PATH) about a second in, so its old "fast" tier was the cost of crashing early rather than of running. With that fixed it does the real work -- gofmt, goimports, golangci-lint and govulncheck over the whole module.
     slow: true,
+    budgetS: 720,
     mutex: ['renet-bin'],
     leaves: ['.ci/rediacc_ci/private/run_renet.py'],
     ci: {
@@ -11277,6 +11314,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-renet-govulncheck',
     gate: true,
     slow: true,
+    budgetS: 30,
     mutex: ['renet-bin'],
     leaves: ['.ci/rediacc_ci/private/run_renet.py'],
     ci: {
@@ -11291,6 +11329,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-go-deps',
     gate: true,
     slow: true, // 46.2s CI step measured 2026-10-22 (lane refresh after run 39742633342): go list -u -m -json all resolves every module upstream
+    budgetS: 30,
     leaves: ['.ci/rediacc_ci/quality/go_deps.py'],
     ci: {
       kind: 'step',
@@ -11416,6 +11455,7 @@ export const GATES: readonly GateSpec[] = [
   {
     id: 'check:ci-embed-asset-freshness',
     slow: true, // 30.4 s measured in CI 2026-11-22: it queries every embedded asset's upstream release feed, so its cost is network-bound
+    budgetS: 30,
     env: {
       GITHUB_TOKEN: '${{ github.token }}',
     },
@@ -11718,6 +11758,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-renet-test-map',
     gate: true,
     slow: true, // 73.0 s CI step p90 (lane-durations refresh 2026-11-01), over the 20 s ceiling; check-renet-test-map runs mapped Go tests
+    budgetS: 150,
     leaves: ['scripts/gates/check-renet-test-map.ts'],
     ci: {
       kind: 'step',
@@ -11733,6 +11774,7 @@ export const GATES: readonly GateSpec[] = [
     needs: ['build:packages'],
     // Measured 21s in CI on 2026-11-02, after the backup integrity and critical-tier suites grew it.
     slow: true,
+    budgetS: 150,
     mutex: ['account-vitest'],
     cores: { min: 1, max: 'all' },
     heavy: true,
@@ -11853,6 +11895,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-seo',
     run: 'npm run check:ci-seo',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway
+    budgetS: 300,
     // gate:false since 2026-09-06. Its two constituents (check:ci-seo-core and check:ci-client-bundle-budget) are scheduled individually below; scheduling this as well ran check-client-bundle-budget TWICE per full local run. The body and `leaves` stay byte-identical so the 'SEO' step still resolves to both children's leaves (R3, check-ci-parity.ts) and CI keeps one step.
     gate: false,
     needs: ['build:www'],
@@ -11868,6 +11911,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-seo-core',
     run: 'tsx scripts/gates/check-seo.ts',
     slow: true, // needs build:www; the closure rule (check-gate-manifest.ts) forces it
+    budgetS: 30,
     gate: true,
     needs: ['build:www'],
     paths: [
@@ -12016,6 +12060,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-docs-render-parity',
     run: 'npm run check:ci-docs-render-parity',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway
+    budgetS: 30,
     gate: true,
     needs: ['build:www'],
     paths: [
@@ -12078,6 +12123,7 @@ export const GATES: readonly GateSpec[] = [
     },
     run: 'npm run check:ci-external-links',
     slow: true, // 17.2s measured
+    budgetS: 60,
     gate: true,
     paths: [
       '.ci/docs/**',
@@ -12544,6 +12590,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-redirects',
     run: 'npm run check:ci-redirects',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway
+    budgetS: 300,
     // gate:false since 2026-09-06. Its two constituents (check:ci-redirect-integrity and check:ci-anchor-integrity) are scheduled individually below; scheduling this as well ran check-anchor-integrity TWICE per full local run. Body and `leaves` unchanged so the 'Redirects' step still resolves to both children's leaves and CI keeps one step.
     gate: false,
     needs: ['build:www'],
@@ -12562,6 +12609,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-redirect-integrity',
     run: 'tsx scripts/gates/check-redirect-integrity.ts',
     slow: true, // needs build:www; the closure rule forces it
+    budgetS: 30,
     gate: true,
     needs: ['build:www'],
     paths: [
@@ -12585,6 +12633,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-browser-smoke',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.browser_smoke',
     slow: true, // 20.4s measured
+    budgetS: 90,
     // Reads packages/www/dist, which build:www rewrites under the www-dist mutex; without this edge a full local run scheduled it mid-build and it saw "zero routes" (2026-09-27). CI orders it after the build step in quality-www-build already.
     needs: ['build:www'],
     gate: true,
@@ -12621,6 +12670,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-page-density',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.page_density',
     slow: true, // drives 3 routes x 4 viewports in a container
+    budgetS: 30,
     // Reads packages/www/dist, which build:www rewrites under the www-dist mutex; without this edge a full local run scheduled it mid-build and it saw "zero routes" (2026-09-27). CI orders it after the build step in quality-www-build already.
     needs: ['build:www'],
     gate: true,
@@ -12636,6 +12686,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-landmarks',
     run: 'npm run check:ci-landmarks',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway
+    budgetS: 30,
     gate: true,
     // Reads packages/www/dist, so this is NOT an optimisation: without dist the gate REFUSES ("zero built pages found") rather than self-skipping, and the runner recorded that refusal as a FAILURE on every local lane. Seven sibling gates that read dist already declare this; these two never did.
     needs: ['build:www'],
@@ -12660,6 +12711,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-ssr-locale',
     run: 'npm run check:ci-ssr-locale',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway
+    budgetS: 30,
     gate: true,
     // Same as check:ci-landmarks above: without dist it refuses with "zero probes were comparable", which is correct anti-vacuity behaviour and was being classified as a failure.
     needs: ['build:www'],
@@ -12687,6 +12739,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-dist-raw-translation-keys',
     run: 'npm run check:ci-dist-raw-translation-keys',
     slow: true,
+    budgetS: 30,
     gate: true,
     // Reads packages/www/dist; without it the gate refuses rather than passing over nothing.
     needs: ['build:www'],
@@ -12835,6 +12888,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-cta-bolt',
     run: 'npm run check:ci-cta-bolt',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway
+    budgetS: 30,
     gate: true,
     needs: ['build:www'],
     paths: [
@@ -12895,6 +12949,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-prose-style',
     run: 'npm run check:ci-prose-style',
     slow: true, // 2503 files, 265k prose lines; 19.4s measured 2026-09-16
+    budgetS: 120,
     gate: true,
     leaves: ['.ci/rediacc_ci/quality/prose_style.py'],
     ci: {
@@ -12961,6 +13016,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:cli-examples',
     run: 'npm run check:cli-examples',
     slow: true, // 22.7s measured
+    budgetS: 60,
     gate: true,
     leaves: ['scripts/gen/validate-cli-examples.ts'],
     ci: {
@@ -13134,6 +13190,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-tutorial-card-fonts',
     run: 'npm run check:ci-tutorial-card-fonts',
     slow: true, // 20.7s measured in CI (run 36545832497)
+    budgetS: 30,
     gate: true,
     // Leaves are the scripts the npm key RUNS, not everything it imports. card-fonts.ts is a module this gate reads; listing it here made check:ci-parity red on a leaves-vs-package.json mismatch.
     paths: [
@@ -13531,6 +13588,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-dead-bash',
     run: 'npm run check:ci-dead-bash',
     slow: true, // 141.7s measured
+    budgetS: 30,
     gate: true,
     leaves: ['scripts/gates/check-dead-bash.ts'],
     ci: {
@@ -13614,6 +13672,7 @@ export const GATES: readonly GateSpec[] = [
     },
     run: 'npm run check:ci-pin-freshness',
     slow: true,
+    budgetS: 30,
     gate: true,
     leaves: ['scripts/gates/check-pin-freshness.ts'],
     ci: {
@@ -14054,6 +14113,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-anchor-integrity',
     run: 'tsx scripts/gates/check-anchor-integrity.ts',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway
+    budgetS: 300,
     gate: true,
     needs: ['build:www'],
     leaves: ['scripts/gates/check-anchor-integrity.ts'],
@@ -14068,6 +14128,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-player-css-scope',
     run: 'tsx scripts/gates/check-player-css-scope.ts',
     slow: true, // reads the built dist; needs build:www like its neighbour
+    budgetS: 30,
     gate: true,
     needs: ['build:www'],
     paths: [
@@ -14092,6 +14153,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-client-bundle-budget',
     run: 'tsx scripts/gates/check-client-bundle-budget.ts',
     slow: true, // needs build:www (131.9s); the runner demoted it anyway
+    budgetS: 30,
     gate: true,
     needs: ['build:www'],
     paths: [
@@ -14537,6 +14599,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-source-rules',
     run: 'npm run check:ci-source-rules',
     slow: true, // 31.0s CI step p90 (lane-durations refresh 2026-10-19)
+    budgetS: 60,
     gate: true,
     paths: [
       // RESTORED from the declared set 9a666914 replaced (review 9a666914.1). The gate exits 1 on the tree today (3 real findings in packages/cli/scripts/lib/mcp-registry-build.ts and packages/shared/src/mcp/schema.ts), so its trace and its sparse run are both void: a red run may have stopped before reading everything, and nothing here proves these were unread. Drop them with a re-trace once the gate is green.
@@ -15542,6 +15605,26 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    // PLAN-ciquick-gate-contract C1. Every gate declares inputs (or a BLOCKER-reasoned row in the shrink-only .ci/policy/gate-contract-baseline.json), a reuse kind (input, or its carry-exempt.json kind) and a time budget (the 10 s fast tier, or `budgetS` beside `slow`); the lock and the trace ledger must agree.
+    id: 'check:ci-gate-contract',
+    run: 'npm run check:ci-gate-contract',
+    gate: true,
+    leaves: ['scripts/gates/check-gate-contract.ts'],
+    paths: [
+      '.ci/config/lane-durations.json',
+      '.ci/policy/carry-exempt.json',
+      '.ci/policy/gate-contract-baseline.json',
+      'scripts/gates/check-gate-contract.ts',
+    ],
+    pathsOrigin: 'declared',
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-code',
+      step: 'Gate contract',
+    },
+  },
+  {
     // E1. The shadow ledger (deleted in commit:936280cd35) proved the bash and Python `setup` agreed over five frozen trees and says nothing about tomorrow's, so the phase ORDER is re-derived from both implementations on every run. Order and not just the set: swapping two phases leaves the finding count and the name set identical, so an unordered comparison passes it.
     id: 'check:ci-setup-port-parity',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.setup.port_parity',
@@ -15668,6 +15751,7 @@ export const GATES: readonly GateSpec[] = [
     },
     run: 'python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npm run build:www',
     slow: true, // 131.9s measured
+    budgetS: 120,
     gate: false,
     // check:ci-gate-tree-writes: changelog_data.py writes packages/www/.astro/changelog.generated.json (gitignored) before `astro build`, in place because astro reads it from there.
     mutex: ['www-dist', 'tree:repo'],
@@ -16005,6 +16089,7 @@ export const GATES: readonly GateSpec[] = [
     gate: true,
     // SLOW ON PURPOSE: the gate runs the WHOLE Python suite (21,449 tests and 7,866 test-seconds in the 2026-10-05 junit), and it grows with every port.
     slow: true,
+    budgetS: 870,
     // SIZED FROM THE CORES AT LAUNCH, NEVER A STATIC WORKER COUNT. Operator ruling 2026-10-05 (agent/plans/PLAN-prepush-full-cpu.md): no static worker counts in any local or CI lane; every parallel tool sizes itself from the cores actually available when it starts. That supersedes the 2026-09-07 "STOP AT 2.08x" ruling, which fixed this gate at `-n 8` (823.93s serial to 396s) with a matching `weight: 8`.
     //
     // ELASTIC: the pool grants this gate a core count inside the range at admission and exports it as CI_RUNNER_CORES, and check_pytest.py's `jobs()` passes that grant to `-n` through `core_lease.granted_cores()` (in a CI leg, with no runner, the affinity count of the leg's machine). `min: 2` because one worker is a serial run with xdist overhead on top. `-n` and the budget are one number by construction, which is what the old hand-kept `-n 8`/`weight: 8` pairing was for.
@@ -16317,6 +16402,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-proxy-license-e2e',
     run: 'npm run check:ci-proxy-license-e2e',
     slow: true,
+    budgetS: 300,
     gate: true,
     heavy: true,
     leaves: ['.ci/rediacc_ci/proxies/license_e2e.py'],
@@ -16330,6 +16416,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-proxy-go-unit',
     run: 'npm run check:ci-proxy-go-unit',
     slow: true,
+    budgetS: 90,
     gate: true,
     heavy: true,
     leaves: ['.ci/rediacc_ci/proxies/go_unit.py'],
@@ -16402,6 +16489,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-proxy-docker-prepull',
     run: 'npm run check:ci-proxy-docker-prepull',
     slow: true,
+    budgetS: 30,
     gate: true,
     paths: [
       '.ci/rediacc_ci/__init__.py',
@@ -16623,6 +16711,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-proxy-image-smoke',
     run: '.ci/scripts/quality/check_proxy_image_smoke.py',
     slow: true,
+    budgetS: 60,
     gate: true,
     heavy: true,
     // check:ci-gate-tree-writes V3. The Dockerfile's `COPY workers/proxy/renet/` fixes the build context to the tree, so staging elsewhere needs `docker build --build-context`, a Dockerfile change; until then the stage is declared. Heavy, so serialising costs little locally, and in CI it runs alone in its own job.
@@ -16644,6 +16733,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-proxy-wrangler-dev-e2e',
     run: 'npm run check:ci-proxy-wrangler-dev-e2e',
     slow: true,
+    budgetS: 60,
     gate: true,
     heavy: true,
     // Stages renet exactly as check:ci-proxy-image-smoke does (it calls the same `_stage_renet`), into the same build context, so it holds the same claim; the two would otherwise race on one file.
@@ -16834,6 +16924,21 @@ export const GATES: readonly GateSpec[] = [
       step: 'Turnstile widget drift',
     },
   },
+  {
+    // A hand entry since PLAN-ciquick-gate-contract C1: its header declares `slow`, and a slow gate carries `budgetS`, which has no header spelling (240 s: 1.5x its 159 s local max, rounded up to 30 s; no CI step p90 yet).
+    id: 'check:ci-env-registry',
+    run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.env_registry',
+    slow: true,
+    budgetS: 240,
+    gate: true,
+    leaves: ['.ci/rediacc_ci/quality/env_registry.py'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-static',
+      step: 'Env registry',
+    },
+  },
   // >>> gen-gates: header-declared gates (npm run gen:gates -- --write; do not edit)
   {
     id: 'check:ci-bws-pr-path',
@@ -16869,19 +16974,6 @@ export const GATES: readonly GateSpec[] = [
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-go',
       step: 'Check the detector WASM rebuilds from the renet gitlink',
-    },
-  },
-  {
-    id: 'check:ci-env-registry',
-    run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.env_registry',
-    slow: true,
-    gate: true,
-    leaves: ['.ci/rediacc_ci/quality/env_registry.py'],
-    ci: {
-      kind: 'step',
-      workflow: '.github/workflows/ci-quality.yml',
-      job: 'quality-static',
-      step: 'Env registry',
     },
   },
   {

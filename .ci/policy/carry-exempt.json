@@ -38,7 +38,8 @@
     },
     {
       "id": "check:ci-setup-idempotency",
-      "reason": "Runs ./run.sh setup --check against the live host (docker, node, port block) and diffs git status over the whole working tree, so its verdict tracks machine state, not declared inputs."
+      "reason": "Runs ./run.sh setup --check against the live host (docker, node, port block) and diffs git status over the whole working tree, so its verdict tracks machine state, not declared inputs.",
+      "kind": "cache"
     },
     {
       "id": "check:ci-guard-mention-anchoring",
@@ -52,7 +53,8 @@
     },
     {
       "id": "check:ci-paths-origin",
-      "reason": "Checks every gate's globs against git ls-files over the whole tracked tree and runs derived: commands, so adding or deleting an unrelated file can flip it with its own inputs unchanged."
+      "reason": "Checks every gate's globs against git ls-files over the whole tracked tree and runs derived: commands, so adding or deleting an unrelated file can flip it with its own inputs unchanged.",
+      "kind": "history"
     },
     {
       "id": "check:ci-renet",
@@ -208,6 +210,71 @@
       "id": "check:ci-tutorial-caption-sync",
       "reason": "Fetches each tutorial's words.json from the media CDN (check-tutorial-caption-sync.ts:204; traced 2026-11-24 connecting to the media CDN host on port 443) and compares it with the tracked captions, so a publish to the CDN flips the verdict at an identical tree.",
       "kind": "network"
+    },
+    {
+      "id": "check:test:tutorial-player",
+      "reason": "Carries a PUBLIC_VIDEO_CDN_BASE_URL env entry and drives the tutorial player against media served from that CDN, so a publish to the CDN can flip its verdict at an identical tree (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-budget-freshness",
+      "reason": "Carries a GH_TOKEN env entry and reads CI run timings from the GitHub API to judge budget freshness, so a new workflow run moves its verdict with nothing in the tree moving (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-plan-boxes",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-plan-implementation",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-decision-ids",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-reggate-debt",
+      "reason": "Carries GITHUB_HEAD_REF and GITHUB_BASE_REF env entries: its debt ledger is judged per branch against the target branch, so it depends on git history and the branch name rather than tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-commit-citations",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-plan-citations",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-plan-record",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-plan-live-proof",
+      "reason": "Carries a GITHUB_BASE_REF env entry: its verdict is judged against the merge base with the target branch, so it depends on git history and on how far that branch has moved, not on tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
+    },
+    {
+      "id": "check:ci-ops-health",
+      "reason": "Carries an OPS_HEALTH_READ_TOKEN env entry and reads the live ops-health endpoint, so its verdict moves with the deployed service while every tracked input stays byte-identical (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-external-links",
+      "reason": "Carries a GITHUB_TOKEN env entry and fetches external link targets over the network, so a target that moves or dies flips its verdict at an identical tree (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "network"
+    },
+    {
+      "id": "check:ci-release-note-trailers",
+      "reason": "Carries PR_BASE_REF, PR_HEAD_REF and PR_HEAD_SHA env entries and reads the trailers of the commits between them, so its verdict depends on git history rather than tracked content alone (input-hash.ts never carries an env entry; this row names why).",
+      "kind": "history"
     }
   ]
 }

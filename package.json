@@ -184,6 +184,7 @@
     "check:ci-source-rules": "tsx scripts/gates/check-source-rules.ts --selftest && tsx scripts/gates/check-source-rules.ts",
     "check:ci-changed-selection": "tsx scripts/gates/check-changed-selection.ts --selftest && tsx scripts/gates/check-changed-selection.ts",
     "check:ci-paths-origin": "tsx scripts/gates/check-paths-origin.ts --selftest && tsx scripts/gates/check-paths-origin.ts",
+    "check:ci-gate-contract": "tsx scripts/gates/check-gate-contract.ts --selftest && tsx scripts/gates/check-gate-contract.ts",
     "check:ci-regions-sync": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.regions_sync",
     "check:ci-region-consistency": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.region_consistency --selftest && PYTHONPATH=.ci python3 -m rediacc_ci.quality.region_consistency",
     "check:ci-label-inventory": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.label_inventory",

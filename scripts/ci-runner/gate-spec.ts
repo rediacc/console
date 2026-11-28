@@ -137,6 +137,10 @@ export interface GateSpec {
    */
   slow?: true;
   /**
+   * The time budget of a `slow: true` gate, in whole seconds, above the 10 s fast tier every other gate inherits (agent/plans/PLAN-ciquick-gate-contract.md, the contract's third part). Required beside `slow`, refused without it: `check:ci-gate-contract` reds a slow gate with no budget, a fast gate declaring one, and a gate whose CI step p90 (`.ci/config/lane-durations.json`) is over its budget unless `.ci/policy/gate-contract-baseline.json` `overBudget` holds it. Hand-only in practice: no header spelling, so a slow gate stays a hand entry.
+   */
+  budgetS?: number;
+  /**
    * CI-ONLY: never run by the local pre-push lane, even when the change set touches it, and so never recorded as `droppedTouched` for the push guard. CI still runs it in its own workflow step. The value is the reason, which must say why the gate cannot run reliably beside the rest of ci:quick and where CI runs it. Requires `slow`. Operator ruling 2026-10-06 (/ask) for check:test:tutorial-player.
    */
   ciOnly?: string;

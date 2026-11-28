@@ -97,6 +97,8 @@ POLICY_FILES: tuple[str, ...] = (
     "pytest-impact.json",
     # 2026-11-27. The shrink-only legacy baseline of reggate debt (PLAN-reggate-debt-collection), a JSON object of `sigs` with a `BLOCKER:` reason, which a name-per-line dotfile could not carry. Read by .claude/hooks/stop/wl_reggate.py (legacy_rel) and, through it, .ci/rediacc_ci/quality/reggate_debt.py.
     "reggate-debt-legacy.json",
+    # 2026-11-28. The shrink-only gate-contract baseline (PLAN-ciquick-gate-contract C1): whole-tree gates and over-budget gates, each with a `BLOCKER:` reason. Read by scripts/gates/check-gate-contract.ts and .claude/hooks/stop/wl_gatecontract.py.
+    "gate-contract-baseline.json",
 )
 
 _VALID = frozenset(POLICY_FILES)

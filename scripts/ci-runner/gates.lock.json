@@ -18,6 +18,7 @@
     "id": "check:deps",
     "run": "python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npm run check:deps",
     "slow": true,
+    "budgetS": 90,
     "gate": true,
     "paths": [
       ".ci/config/deps-major-allow.json",
@@ -160,6 +161,7 @@
     "id": "check:i18n",
     "run": "npm run check:i18n",
     "slow": true,
+    "budgetS": 300,
     "gate": false,
     "leaves": [
       "scripts/gates/check-translation-hashes.ts",
@@ -200,6 +202,7 @@
   {
     "id": "check:i18n:key-usage",
     "slow": true,
+    "budgetS": 90,
     "run": "npm run check:i18n:key-usage",
     "gate": true,
     "paths": [
@@ -2278,6 +2281,7 @@
     "id": "check:ci-typecheck-scope-coverage",
     "run": "npm run check:ci-typecheck-scope-coverage",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "paths": [
       ".ci/rediacc_ci/__init__.py",
@@ -2776,6 +2780,7 @@
     "id": "check:types",
     "run": "npm run check:types",
     "slow": true,
+    "budgetS": 120,
     "gate": true,
     "mutex": [
       "build-artifacts"
@@ -2797,6 +2802,7 @@
     "id": "check:types:incremental",
     "run": "npm run check:types:incremental",
     "slow": true,
+    "budgetS": 120,
     "cores": {
       "min": 1,
       "max": "all"
@@ -2857,6 +2863,7 @@
     "id": "check:ci-guard-mutations",
     "run": "npm run check:ci-guard-mutations",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:packages"
@@ -2945,6 +2952,7 @@
     "id": "check:test-cli",
     "run": "VITEST_MAX_WORKERS=\"$CI_RUNNER_CORES\" npm run check:test-cli",
     "slow": true,
+    "budgetS": 240,
     "gate": true,
     "needs": [
       "build:packages"
@@ -3101,6 +3109,7 @@
     },
     "run": "npm run check:test:tutorial-player",
     "slow": true,
+    "budgetS": 180,
     "heavy": true,
     "ciOnly": "operator ruling 2026-10-06 (/ask): an astro dev server plus headless Chrome is timing-sensitive, and beside ci:quick (load 1.7-1.9 per core) it failed 3 of 4 runs (dev boot 171-180 s of its 180 s budget, then click and fullscreen timeouts) while passing alone in 121 s; reserving 4 cores (b213ae7da) did not help, because the rest of the lane oversubscribes the CPU. CI runs it in its own ci-quality.yml step.",
     "gate": true,
@@ -3130,6 +3139,7 @@
     "id": "check:test-workers",
     "run": "npm run check:test-workers",
     "slow": true,
+    "budgetS": 60,
     "gate": true,
     "needs": [
       "build:packages",
@@ -3709,6 +3719,7 @@
     },
     "run": "npm run check:ci-pr-task-trailers",
     "slow": true,
+    "budgetS": 150,
     "gate": true,
     "leaves": [
       "scripts/gates/check-pr-task-trailers.ts"
@@ -4194,6 +4205,7 @@
   {
     "id": "check:ci-guard-mention-anchoring",
     "slow": true,
+    "budgetS": 60,
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.guard_mention_anchoring",
     "gate": true,
     "paths": [
@@ -4235,6 +4247,7 @@
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.tree_shape_gate",
     "gate": true,
     "slow": true,
+    "budgetS": 30,
     "leaves": [
       ".ci/rediacc_ci/quality/tree_shape_gate.py"
     ],
@@ -4477,6 +4490,7 @@
     "run": "npm run check:ci-standalone-selftests",
     "gate": true,
     "slow": true,
+    "budgetS": 60,
     "paths": [
       ".ci/bootstrap.sh",
       ".ci/config/cf-spend-guard.json",
@@ -4676,6 +4690,7 @@
     "id": "check:ci-lockfile",
     "run": "npm run check:ci-lockfile",
     "slow": true,
+    "budgetS": 60,
     "gate": true,
     "paths": [
       "**/package-lock.json",
@@ -4741,6 +4756,7 @@
     },
     "run": "npm run check:ci-budget-freshness",
     "slow": true,
+    "budgetS": 180,
     "gate": true,
     "leaves": [
       ".ci/rediacc_ci/ci/freshness.py"
@@ -4759,6 +4775,7 @@
     },
     "run": "npm run check:ci-security-audit",
     "slow": true,
+    "budgetS": 60,
     "gate": true,
     "mutex": [
       "tree:repo"
@@ -4878,6 +4895,7 @@
     "id": "check:ci-shell-lint",
     "run": "npm run check:ci-shell-lint",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "leaves": [
       ".ci/rediacc_ci/security/shellcheck.py"
@@ -5192,6 +5210,7 @@
     "id": "check:ci-python-types",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.python_types",
     "slow": true,
+    "budgetS": 120,
     "gate": true,
     "leaves": [
       ".ci/rediacc_ci/quality/python_types.py"
@@ -5287,6 +5306,7 @@
     "id": "check:ci-record-paths",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.record_paths",
     "slow": true,
+    "budgetS": 60,
     "gate": true,
     "leaves": [
       ".ci/rediacc_ci/quality/record_paths.py"
@@ -5537,6 +5557,7 @@
     "id": "check:ci-plan-housekeeping",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.plan_housekeeping",
     "slow": true,
+    "budgetS": 90,
     "gate": true,
     "paths": [
       "agent/plans/**",
@@ -6112,6 +6133,7 @@
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.dead_python",
     "gate": true,
     "slow": true,
+    "budgetS": 30,
     "leaves": [
       ".ci/rediacc_ci/quality/dead_python.py"
     ],
@@ -6161,6 +6183,7 @@
     "run": "npm run check:ci-plan-implementation",
     "gate": true,
     "slow": true,
+    "budgetS": 210,
     "leaves": [
       ".ci/rediacc_ci/quality/plan_implementation.py"
     ],
@@ -6538,6 +6561,7 @@
     "run": "npm run check:ci-proxy-deploy-dry-run",
     "gate": true,
     "slow": true,
+    "budgetS": 30,
     "leaves": [
       ".ci/scripts/quality/check_proxy_deploy_dry_run.py"
     ],
@@ -6572,6 +6596,7 @@
     },
     "run": "npm run check:ci-plan-citations",
     "slow": true,
+    "budgetS": 120,
     "gate": true,
     "leaves": [
       ".ci/rediacc_ci/quality/plan_citations.py"
@@ -6586,6 +6611,7 @@
   {
     "id": "check:ci-plan-record",
     "slow": true,
+    "budgetS": 180,
     "env": {
       "GITHUB_BASE_REF": "${{ github.base_ref }}"
     },
@@ -6606,6 +6632,7 @@
     "run": "npm run check:ci-plan-folders",
     "gate": true,
     "slow": true,
+    "budgetS": 60,
     "paths": [
       "agent/plans/**",
       "agent/INDEX.md",
@@ -6684,6 +6711,7 @@
     "run": "npm run check:ci-plan-live-proof",
     "gate": true,
     "slow": true,
+    "budgetS": 90,
     "leaves": [
       ".ci/scripts/quality/check_plan_live_proof.py"
     ],
@@ -7294,6 +7322,7 @@
     "id": "check:ci-workflow-submodule-deps",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.workflow_submodule_deps",
     "slow": true,
+    "budgetS": 60,
     "gate": true,
     "leaves": [
       ".ci/rediacc_ci/quality/workflow_submodule_deps.py"
@@ -8547,6 +8576,7 @@
     "id": "check:ci-lint-scope-coverage",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.lint_scope_coverage",
     "slow": true,
+    "budgetS": 150,
     "gate": true,
     "leaves": [
       ".ci/rediacc_ci/quality/lint_scope_coverage.py"
@@ -8562,6 +8592,7 @@
     "id": "check:ci-format-scope",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.format_scope",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "leaves": [
       ".ci/rediacc_ci/quality/format_scope.py"
@@ -9021,6 +9052,7 @@
   {
     "id": "check:ci-gate-tree-writes",
     "slow": true,
+    "budgetS": 30,
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.gate_tree_writes",
     "gate": true,
     "leaves": [
@@ -11817,6 +11849,7 @@
     "id": "check:ci-editorconfig",
     "run": "npm run check:ci-editorconfig",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "leaves": [
       ".ci/scripts/quality/check_editorconfig.py"
@@ -11832,6 +11865,7 @@
     "id": "check:ci-account-portal",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.account_portal",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:packages"
@@ -11863,6 +11897,7 @@
     "id": "check:ci-account-server",
     "run": "VITEST_MAX_WORKERS=\"$CI_RUNNER_CORES\" python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npm run check:ci-account-server",
     "slow": true,
+    "budgetS": 510,
     "gate": true,
     "needs": [
       "build:packages"
@@ -12031,6 +12066,7 @@
     "id": "check:ci-test-account-web",
     "run": "VITEST_MAX_WORKERS=\"$CI_RUNNER_CORES\" npm run check:ci-test-account-web",
     "slow": true,
+    "budgetS": 120,
     "gate": true,
     "needs": [
       "build:packages"
@@ -12131,6 +12167,7 @@
     ],
     "pathsOrigin": "declared",
     "slow": true,
+    "budgetS": 720,
     "mutex": [
       "renet-bin"
     ],
@@ -12149,6 +12186,7 @@
     "run": "npm run check:ci-renet-govulncheck",
     "gate": true,
     "slow": true,
+    "budgetS": 30,
     "mutex": [
       "renet-bin"
     ],
@@ -12167,6 +12205,7 @@
     "run": "npm run check:ci-go-deps",
     "gate": true,
     "slow": true,
+    "budgetS": 30,
     "leaves": [
       ".ci/rediacc_ci/quality/go_deps.py"
     ],
@@ -12311,6 +12350,7 @@
   {
     "id": "check:ci-embed-asset-freshness",
     "slow": true,
+    "budgetS": 30,
     "env": {
       "GITHUB_TOKEN": "${{ github.token }}"
     },
@@ -12645,6 +12685,7 @@
     "run": "npm run check:ci-renet-test-map",
     "gate": true,
     "slow": true,
+    "budgetS": 150,
     "leaves": [
       "scripts/gates/check-renet-test-map.ts"
     ],
@@ -12663,6 +12704,7 @@
       "build:packages"
     ],
     "slow": true,
+    "budgetS": 150,
     "mutex": [
       "account-vitest"
     ],
@@ -12803,6 +12845,7 @@
     "id": "check:ci-seo",
     "run": "npm run check:ci-seo",
     "slow": true,
+    "budgetS": 300,
     "gate": false,
     "needs": [
       "build:www"
@@ -12822,6 +12865,7 @@
     "id": "check:ci-seo-core",
     "run": "tsx scripts/gates/check-seo.ts",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:www"
@@ -12973,6 +13017,7 @@
     "id": "check:ci-docs-render-parity",
     "run": "npm run check:ci-docs-render-parity",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:www"
@@ -13040,6 +13085,7 @@
     },
     "run": "npm run check:ci-external-links",
     "slow": true,
+    "budgetS": 60,
     "gate": true,
     "paths": [
       ".ci/docs/**",
@@ -13534,6 +13580,7 @@
     "id": "check:ci-redirects",
     "run": "npm run check:ci-redirects",
     "slow": true,
+    "budgetS": 300,
     "gate": false,
     "needs": [
       "build:www"
@@ -13553,6 +13600,7 @@
     "id": "check:ci-redirect-integrity",
     "run": "tsx scripts/gates/check-redirect-integrity.ts",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:www"
@@ -13583,6 +13631,7 @@
     "id": "check:ci-browser-smoke",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.browser_smoke",
     "slow": true,
+    "budgetS": 90,
     "needs": [
       "build:www"
     ],
@@ -13627,6 +13676,7 @@
     "id": "check:ci-page-density",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.page_density",
     "slow": true,
+    "budgetS": 30,
     "needs": [
       "build:www"
     ],
@@ -13645,6 +13695,7 @@
     "id": "check:ci-landmarks",
     "run": "npm run check:ci-landmarks",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:www"
@@ -13672,6 +13723,7 @@
     "id": "check:ci-ssr-locale",
     "run": "npm run check:ci-ssr-locale",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:www"
@@ -13706,6 +13758,7 @@
     "id": "check:ci-dist-raw-translation-keys",
     "run": "npm run check:ci-dist-raw-translation-keys",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:www"
@@ -13874,6 +13927,7 @@
     "id": "check:ci-cta-bolt",
     "run": "npm run check:ci-cta-bolt",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:www"
@@ -13941,6 +13995,7 @@
     "id": "check:ci-prose-style",
     "run": "npm run check:ci-prose-style",
     "slow": true,
+    "budgetS": 120,
     "gate": true,
     "leaves": [
       ".ci/rediacc_ci/quality/prose_style.py"
@@ -14011,6 +14066,7 @@
     "id": "check:cli-examples",
     "run": "npm run check:cli-examples",
     "slow": true,
+    "budgetS": 60,
     "gate": true,
     "leaves": [
       "scripts/gen/validate-cli-examples.ts"
@@ -14203,6 +14259,7 @@
     "id": "check:ci-tutorial-card-fonts",
     "run": "npm run check:ci-tutorial-card-fonts",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "paths": [
       ".npmrc",
@@ -14630,6 +14687,7 @@
     "id": "check:ci-dead-bash",
     "run": "npm run check:ci-dead-bash",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "leaves": [
       "scripts/gates/check-dead-bash.ts"
@@ -14717,6 +14775,7 @@
     },
     "run": "npm run check:ci-pin-freshness",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "leaves": [
       "scripts/gates/check-pin-freshness.ts"
@@ -15183,6 +15242,7 @@
     "id": "check:ci-anchor-integrity",
     "run": "tsx scripts/gates/check-anchor-integrity.ts",
     "slow": true,
+    "budgetS": 300,
     "gate": true,
     "needs": [
       "build:www"
@@ -15201,6 +15261,7 @@
     "id": "check:ci-player-css-scope",
     "run": "tsx scripts/gates/check-player-css-scope.ts",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:www"
@@ -15233,6 +15294,7 @@
     "id": "check:ci-client-bundle-budget",
     "run": "tsx scripts/gates/check-client-bundle-budget.ts",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "needs": [
       "build:www"
@@ -15676,6 +15738,7 @@
     "id": "check:ci-source-rules",
     "run": "npm run check:ci-source-rules",
     "slow": true,
+    "budgetS": 60,
     "gate": true,
     "paths": [
       "eslint-rules/**",
@@ -16684,6 +16747,27 @@
     }
   },
   {
+    "id": "check:ci-gate-contract",
+    "run": "npm run check:ci-gate-contract",
+    "gate": true,
+    "leaves": [
+      "scripts/gates/check-gate-contract.ts"
+    ],
+    "paths": [
+      ".ci/config/lane-durations.json",
+      ".ci/policy/carry-exempt.json",
+      ".ci/policy/gate-contract-baseline.json",
+      "scripts/gates/check-gate-contract.ts"
+    ],
+    "pathsOrigin": "declared",
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-code",
+      "step": "Gate contract"
+    }
+  },
+  {
     "id": "check:ci-setup-port-parity",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.setup.port_parity",
     "gate": true,
@@ -16822,6 +16906,7 @@
     },
     "run": "python3 .ci/rediacc_ci/core_lease.py heavy-lock -- npm run build:www",
     "slow": true,
+    "budgetS": 120,
     "gate": false,
     "mutex": [
       "www-dist",
@@ -17156,6 +17241,7 @@
     "run": "npm run check:ci-pytest",
     "gate": true,
     "slow": true,
+    "budgetS": 870,
     "cores": {
       "min": 2,
       "max": "all"
@@ -17491,6 +17577,7 @@
     "id": "check:ci-proxy-license-e2e",
     "run": "npm run check:ci-proxy-license-e2e",
     "slow": true,
+    "budgetS": 300,
     "gate": true,
     "heavy": true,
     "leaves": [
@@ -17505,6 +17592,7 @@
     "id": "check:ci-proxy-go-unit",
     "run": "npm run check:ci-proxy-go-unit",
     "slow": true,
+    "budgetS": 90,
     "gate": true,
     "heavy": true,
     "leaves": [
@@ -17587,6 +17675,7 @@
     "id": "check:ci-proxy-docker-prepull",
     "run": "npm run check:ci-proxy-docker-prepull",
     "slow": true,
+    "budgetS": 30,
     "gate": true,
     "paths": [
       ".ci/rediacc_ci/__init__.py",
@@ -17844,6 +17933,7 @@
     "id": "check:ci-proxy-image-smoke",
     "run": ".ci/scripts/quality/check_proxy_image_smoke.py",
     "slow": true,
+    "budgetS": 60,
     "gate": true,
     "heavy": true,
     "mutex": [
@@ -17864,6 +17954,7 @@
     "id": "check:ci-proxy-wrangler-dev-e2e",
     "run": "npm run check:ci-proxy-wrangler-dev-e2e",
     "slow": true,
+    "budgetS": 60,
     "gate": true,
     "heavy": true,
     "mutex": [
@@ -18069,6 +18160,22 @@
     }
   },
   {
+    "id": "check:ci-env-registry",
+    "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.env_registry",
+    "slow": true,
+    "budgetS": 240,
+    "gate": true,
+    "leaves": [
+      ".ci/rediacc_ci/quality/env_registry.py"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-static",
+      "step": "Env registry"
+    }
+  },
+  {
     "id": "check:ci-bws-pr-path",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.bws_pr_path",
     "gate": true,
@@ -18108,21 +18215,6 @@
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-go",
       "step": "Check the detector WASM rebuilds from the renet gitlink"
-    }
-  },
-  {
-    "id": "check:ci-env-registry",
-    "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.env_registry",
-    "slow": true,
-    "gate": true,
-    "leaves": [
-      ".ci/rediacc_ci/quality/env_registry.py"
-    ],
-    "ci": {
-      "kind": "step",
-      "workflow": ".github/workflows/ci-quality.yml",
-      "job": "quality-static",
-      "step": "Env registry"
     }
   },
   {
