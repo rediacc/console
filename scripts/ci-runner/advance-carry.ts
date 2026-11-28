@@ -263,14 +263,14 @@ export function carryRangeProblem(input: {
   judged: Judged;
 }): string | undefined {
   const { from, to, chain } = input;
-  let steps: Array<[string, string, readonly string[]]> = [[from, to, input.paths]];
+  let steps: [string, string, readonly string[]][] = [[from, to, input.paths]];
   if (
     chain !== undefined &&
     chain.length > 2 &&
     chain[0] === from &&
     chain[chain.length - 1] === to
   ) {
-    const perCommit: Array<[string, string, readonly string[]]> = [];
+    const perCommit: [string, string, readonly string[]][] = [];
     for (let k = 1; k < chain.length; k++) {
       const p = input.diff(chain[k - 1], chain[k]);
       if (p === undefined) break;
