@@ -20,7 +20,7 @@ import tempfile
 
 import pytest
 from rediacc_ci import xdist_groups
-from rediacc_ci.core import tmp_capacity
+from rediacc_ci.core import bws_env, tmp_capacity
 from rediacc_ci.tests import differential, scratch_tmp
 
 # The sweep of basetemps a KILLED run left, for every test in both pytest roots; see that module for why it is a plugin rather than code here.
@@ -338,6 +338,10 @@ def _named_paths_or_exit(config: pytest.Config) -> None:
 
 def pytest_configure(config: pytest.Config) -> None:
     """Drop the harness's project root and AWS_BIN, keep scratch space under the system temp base, refuse a temp filesystem below its floor and a named path that does not exist, then install the write record once per process, rooted at the rootdir."""
+    config.addinivalue_line(
+        "markers",
+        "real_bws_store: the test deliberately reaches the real Bitwarden store (the no_real_bws_store guard stands down)",
+    )
     for name in (*HARNESS_ROOT_ENV, *AWS_BIN_ENV):
         os.environ.pop(name, None)
     scratch_tmp.install(config)
@@ -640,3 +644,79 @@ def pytest_terminal_summary(terminalreporter, config: pytest.Config) -> None:
     """The tripwire's verdict, printed in the summary: `pytest_sessionfinish` above runs inside the terminal reporter's own finish, before this section, and writing from there lands on the progress line."""
     for line in config.stash.get(_TRIPWIRE_LINES, []):
         terminalreporter.write_line(line)
+
+
+def _under_scratch(path: str, basetemp: pathlib.Path) -> bool:
+    """True when `path` resolves inside the system temp base or this run's basetemp, where a test's fake `bws` and scratch roots live."""
+    real = os.path.realpath(path or "")
+    for base in (tempfile.gettempdir(), str(basetemp)):
+        root = os.path.realpath(base)
+        if real == root or real.startswith(root + os.sep):
+            return True
+    return False
+
+
+@pytest.fixture(autouse=True)
+def no_real_bws_store(request, monkeypatch, tmp_path_factory) -> None:
+    """No test in any of the three pytest roots reads or writes the real Bitwarden store.
+
+    THE CHOKE POINTS in `rediacc_ci.core.bws_env`: `listing` (the one function that runs the `bws` binary, reached by `hydrate`, `load` and every verb), `write_secret` (the one writer, `npx tsx` in the account tree) and the two token readers (`read_token`, `read_profile_token`, the bootstrap token on disk). Each refuses unless the path it is handed lives under the temp base, which is where every test's fake `bws`, scratch account tree and token file already is. They are patched on the module object, so `hydrate`'s own later lookups see the guard, unlike a default bound at def time.
+
+    A test that must reach the store marks itself `@pytest.mark.real_bws_store`; one that stubs a seam of its own (a monkeypatched `listing` or `hydrate`) overrides the guard because its patch is applied after this fixture. A child process a test spawns is not covered: it inherits the environment, so its own `BWS_BIN` pin is the guard there.
+    """
+    if request.node.get_closest_marker("real_bws_store"):
+        return
+
+    basetemp = tmp_path_factory.getbasetemp()
+
+    def refuse(what: str, target: str) -> None:
+        raise bws_env.RefusalError(
+            [
+                "no_real_bws_store (conftest.py): a test reached the real Bitwarden store through %s (%s)."
+                % (what, target or "default path"),
+                "  Pin BWS_BIN / BWS_ACCESS_TOKEN_FILE / the account dir under tmp_path, monkeypatch the seam,",
+                "  or mark the test @pytest.mark.real_bws_store if it truly must read the store.",
+            ]
+        )
+
+    real_listing = bws_env.listing
+    real_write = bws_env.write_secret
+    real_read_token = bws_env.read_token
+    real_read_profile = bws_env.read_profile_token
+
+    def listing(bws, *args, **kwargs):
+        if not _under_scratch(bws, basetemp):
+            refuse("bws_env.listing", bws)
+        return real_listing(bws, *args, **kwargs)
+
+    def write_secret(account_dir, *args, **kwargs):
+        if not _under_scratch(account_dir, basetemp):
+            refuse("bws_env.write_secret", account_dir)
+        return real_write(account_dir, *args, **kwargs)
+
+    def read_token(env=None):
+        environ = os.environ if env is None else env
+        path = bws_env.token_path(environ)
+        if not environ.get(bws_env.ACCESS_ENV) and not _under_scratch(path, basetemp):
+            refuse("bws_env.read_token", path)
+        return real_read_token(env)
+
+    def read_profile_token(file_name, env=None):
+        path = bws_env.profile_token_path(file_name, os.environ if env is None else env)
+        if not _under_scratch(path, basetemp):
+            refuse("bws_env.read_profile_token", path)
+        return real_read_profile(file_name, env)
+
+    # The default token file is the operator's real one; a test that reads it through os.environ would hand the real bootstrap token to its fake child. Pin it to a scratch file holding an obvious fake, so the read succeeds without the real file ever being opened.
+    fake_dir = basetemp / "bws-guard"
+    fake_dir.mkdir(mode=0o700, exist_ok=True)
+    fake_dir.chmod(0o700)
+    fake_token = fake_dir / "bws-access-token"
+    fake_token.write_text("not-a-real-bws-token\n", encoding="utf-8")
+    fake_token.chmod(0o600)
+    monkeypatch.setenv(bws_env.BOOTSTRAP_FILE_ENV, str(fake_token))
+
+    monkeypatch.setattr(bws_env, "listing", listing)
+    monkeypatch.setattr(bws_env, "write_secret", write_secret)
+    monkeypatch.setattr(bws_env, "read_token", read_token)
+    monkeypatch.setattr(bws_env, "read_profile_token", read_profile_token)
