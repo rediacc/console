@@ -16,8 +16,8 @@ import pytest
 from rediacc_ci import paths
 
 ROOT = paths.repo_root()
-# The commit the trees are built from; HEAD unless a caller judges an uncommitted candidate (a commit-tree object).
-BASE = os.environ.get("HISTORY_INPUTS_BASE", "HEAD")
+# The commit the trees are built from. A candidate is judged by building a commit-tree object and pointing this constant at it in a scratch copy; reading it from the environment would be an undeclared input (check:ci-env-registry).
+BASE = "HEAD"
 
 needs_node = pytest.mark.skipif(
     shutil.which("npx") is None or shutil.which("node") is None,
