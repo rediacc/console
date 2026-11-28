@@ -159,8 +159,11 @@ def test_a_company_worker_absent_is_declared_not_deployed_and_masked(tree, capsy
     key = inv.company_id_key(COMPANY["id"])
     assert "RED declared script    account-<company:%s>" % key in out
     assert "declared by enterprise-company:%s, not deployed" % key in out
-    baseline_text = json.dumps(cfl.leftover_id("declared:script", "account-<company:%s>" % key))
-    assert baseline_text  # the id hashes the alias, never the label
+    # Review efe4e637.2: the printed id is the hash of the alias, never of the label.
+    alias_id = cfl.leftover_id("declared:script", "account-<company:%s>" % key)
+    label_id = cfl.leftover_id("declared:script", "account-globex")
+    assert "(id %s)" % alias_id in out
+    assert label_id not in out
 
 
 @pytest.mark.usefixtures("tree")

@@ -448,8 +448,9 @@ class Inventory:
     pages: list[dict]
 
     def bound(self) -> dict[tuple[str, str], set[tuple[str, str]]]:
-        """(kind, target) -> {(binder, description)}: `service`, `d1` (uuid), `r2` (bucket), `queue` (name) from Worker bindings, `queue` from producers and consumers, `script` from custom domains and routes. The binder is the Worker that holds the binding, or the empty string for a host."""
+        """(kind, target) -> {(binder, description)}: `service`, `d1` (uuid), `r2` (bucket), `queue` (name) from Worker bindings, `durable_object` (the Worker that owns the class, by `script_name` or by the bound namespace's Worker) from another Worker's Durable Object binding, `queue` from producers and consumers, `script` from custom domains and routes. The binder is the Worker that holds the binding, or the empty string for a host."""
         out: dict[tuple[str, str], set[tuple[str, str]]] = {}
+        ns_script = {n.get("id"): n.get("script") for n in self.namespaces if isinstance(n, dict)}
 
         def add(key: tuple[str, str], text: str, who: str = "") -> None:
             out.setdefault(key, set()).add((who, text))
@@ -465,6 +466,14 @@ class Inventory:
                     add(("r2", b["bucket_name"]), "r2 binding of %s" % script, script)
                 elif kind == "queue" and b.get("queue_name"):
                     add(("queue", b["queue_name"]), "queue binding of %s" % script, script)
+                elif kind == "durable_object_namespace":
+                    owner = b.get("script_name") or ns_script.get(b.get("namespace_id"))
+                    if owner and owner != script:
+                        add(
+                            ("durable_object", owner),
+                            "durable object binding of %s" % script,
+                            script,
+                        )
         for q in self.queues:
             for role in ("producers", "consumers"):
                 for p in q.get(role) or []:
@@ -811,9 +820,16 @@ def write_baseline(path, baseline: Baseline) -> None:
     path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
 
 
-def expired_rows(rows: list[cf_inventory.Row], now: datetime.datetime) -> list[cf_inventory.Row]:
-    """The exact registry rows of a reapable class whose TTL has passed."""
-    return [r for r in rows if r.name and r.cls in cf_inventory.REAP_CLASSES and r.expired(now)]
+def expired_rows(
+    rows: list[cf_inventory.Row], now: datetime.datetime
+) -> list[tuple[cf_inventory.Row, datetime.datetime]]:
+    """(row, when it expired) of each exact registry row of a reapable class whose TTL has passed."""
+    out: list[tuple[cf_inventory.Row, datetime.datetime]] = []
+    for row in rows:
+        at = row.expires_at()
+        if row.name and row.cls in cf_inventory.REAP_CLASSES and at is not None and at <= now:
+            out.append((row, at))
+    return out
 
 
 def live_companies() -> list[dict]:
@@ -881,7 +897,8 @@ def check(
     held = baseline.ids if baseline else {}
     directions = baseline.directions if baseline else []
     new = sorted(i for i in current if i not in held and direction_of(current[i][0]) in directions)
-    unseeded = sorted({direction_of(v[0]) for v in current.values()} - set(directions))
+    # Every direction the file does not hold, a direction with no finding today included: the first write seeds it (empty or not), and from then on it only shrinks.
+    unseeded = [d for d in DIRECTIONS if d not in directions]
     gone = sorted(i for i in held if i not in current)
     live = live_objects(inv)
     stale_rows = expired_rows(rows, now)
@@ -931,20 +948,25 @@ def check(
             % (held[i], i)
         )
         red += 1
-    for row in stale_rows:
+    for row, expired_at in stale_rows:
         is_live = (row.kind, row.name) in live
+        shown = masker.mask(row.name)
+        # A masked name matches no row, so the hint names a company-shaped row by its id (`cf_inventory forget KIND --id ID`).
+        forget_ref = (
+            row.name if shown == row.name else "--id %s" % cf_inventory.row_id(row.kind, row.name)
+        )
         print(
             "RED past TTL %-9s %s (class %s, owner %s, expired %s): %s"
             % (
                 row.kind,
-                masker.mask(row.name),
+                shown,
                 row.cls,
                 row.owner,
-                cf_inventory.stamp(row.expires_at() or now),
+                cf_inventory.stamp(expired_at),
                 "still live; reap it with `cf_inventory reap --write`"
                 if is_live
                 else "absent from the account; drop the row with `cf_inventory forget %s %s`"
-                % (row.kind, masker.mask(row.name)),
+                % (row.kind, forget_ref),
             )
         )
         red += 1
@@ -1014,7 +1036,7 @@ def main(
     root=None,
     now: datetime.datetime | None = None,
     companies=None,
-    hydrate=hydrate_credentials,
+    hydrate=None,
 ) -> int:
     """The report, or the gate under `--check`. COMPANIES lists the control databases' companies: the gate reads them live (`live_companies`) unless a caller passes a list; the report expands the company family only when given one, and otherwise prints company objects as masked leftovers, so it stays a Cloudflare-only read."""
     args = list(argv)
@@ -1033,7 +1055,8 @@ def main(
         print("cf_leftovers: --write-baseline belongs to --check", file=sys.stderr)
         return 2
     if gate:
-        held = _gate_credentials(hydrate)
+        # Resolved at call time, so a test's monkeypatch of hydrate_credentials holds and no test reaches the real store.
+        held = _gate_credentials(hydrate or hydrate_credentials)
         if held is not None:
             return held
     token, account = credentials()

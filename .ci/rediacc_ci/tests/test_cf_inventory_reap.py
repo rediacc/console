@@ -13,6 +13,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.housekeeping import cf_inventory as inv
+from rediacc_ci.housekeeping import cf_leftovers as cfl
 from rediacc_ci.quality import enterprise_leak as leak
 
 if TYPE_CHECKING:
@@ -25,8 +26,9 @@ OLD = T0 - datetime.timedelta(hours=48)
 class FakeClient:
     """The account: Workers, buckets, queues and D1 databases, with the DELETEs that remove them."""
 
-    def __init__(self, scripts=(), buckets=(), queues=(), d1=(), bindings=None):
+    def __init__(self, scripts=(), buckets=(), queues=(), d1=(), bindings=None, namespaces=()):
         self.scripts = set(scripts)
+        self.namespaces = list(namespaces)
         self.buckets = set(buckets)
         self.queues = set(queues)
         self.d1 = set(d1)
@@ -54,6 +56,8 @@ class FakeClient:
             res = [{"name": n, "uuid": "uuid-" + n} for n in sorted(self.d1)]
         elif base.endswith("/queues"):
             res = [{"queue_name": q, "queue_id": "qid-" + q} for q in sorted(self.queues)]
+        elif base.endswith("/durable_objects/namespaces"):
+            res = [n for n in self.namespaces if n["script"] in self.scripts]
         return {"success": True, "result": res, "result_info": {"total_pages": 1}}
 
     def delete(self, path, jurisdiction=None):
@@ -234,6 +238,98 @@ def test_a_worker_reaped_with_the_bucket_it_binds_is_not_a_foreign_binder(tree):
     assert run(tree, client, write=True) == 0
     assert client.deletes[0] == "/accounts/acct/workers/scripts/drill-worker?force=true"
     assert names() == set()
+
+
+def test_a_company_shaped_foreign_binder_is_printed_masked(tree, capsys):
+    """Review bec5450f.1: the refusal named the binding Worker unmasked."""
+    register("drill-bucket")
+    bindings = {"account-globex": [{"type": "r2_bucket", "bucket_name": "drill-bucket"}]}
+    client = FakeClient(
+        scripts=["account-test", "account-globex"], buckets=["drill-bucket"], bindings=bindings
+    )
+    assert run(tree, client, write=True) == 1
+    out = capsys.readouterr().out
+    assert "globex" not in out
+    assert "REFUSED bucket    drill-bucket: still bound by r2 binding of account-<company-1>" in out
+    assert client.deletes == []
+
+
+@pytest.mark.parametrize(
+    "binding",
+    [
+        {"type": "durable_object_namespace", "class_name": "Room", "script_name": "drill-worker"},
+        {"type": "durable_object_namespace", "class_name": "Room", "namespace_id": "ns-room"},
+    ],
+    ids=["by-script-name", "by-namespace-id"],
+)
+def test_a_worker_whose_namespace_another_worker_binds_is_refused(tree, capsys, binding):
+    """Review bec5450f.2: the Worker's delete runs with ?force=true, which takes its Durable Object namespaces with it, so a namespace another Worker binds holds the Worker."""
+    register("drill-worker", kind="script")
+    namespace = {
+        "id": "ns-room",
+        "name": "drill-worker_Room",
+        "script": "drill-worker",
+        "class": "Room",
+    }
+    client = FakeClient(
+        scripts=["account-test", "drill-worker", "other-worker"],
+        bindings={"other-worker": [dict(binding, name="ROOM")]},
+        namespaces=[namespace],
+    )
+    assert run(tree, client, write=True) == 1
+    out = capsys.readouterr().out
+    assert (
+        "REFUSED script    drill-worker: still bound by durable object binding of other-worker"
+        in out
+    )
+    assert client.deletes == []
+
+
+def test_a_worker_reaped_with_its_own_namespace_binding_is_not_refused(tree):
+    """A Worker binding its own class (no script_name) is no foreign binder: the namespace goes with it."""
+    register("drill-worker", kind="script")
+    namespace = {
+        "id": "ns-room",
+        "name": "drill-worker_Room",
+        "script": "drill-worker",
+        "class": "Room",
+    }
+    client = FakeClient(
+        scripts=["account-test", "drill-worker"],
+        bindings={
+            "drill-worker": [
+                {
+                    "type": "durable_object_namespace",
+                    "name": "ROOM",
+                    "class_name": "Room",
+                    "namespace_id": "ns-room",
+                }
+            ]
+        },
+        namespaces=[namespace],
+    )
+    assert run(tree, client, write=True) == 0
+    assert client.deletes == ["/accounts/acct/workers/scripts/drill-worker?force=true"]
+
+
+def test_a_delete_that_raises_is_counted_once_masked_and_keeps_the_row(tree, capsys):
+    """Review bec5450f.3: the FAILED branch, and a failed delete is not counted a second time as still listed."""
+    register("drill-bucket")
+
+    class Failing(FakeClient):
+        def delete(self, path, jurisdiction=None):
+            del jurisdiction
+            self.deletes.append(path)
+            raise cfl.CfError("DELETE %s: HTTP 500 near configs-globex" % path, 500)
+
+    client = Failing(scripts=["account-test"], buckets=["drill-bucket"])
+    assert run(tree, client, write=True) == 1
+    out = capsys.readouterr().out
+    assert "FAILED  bucket drill-bucket: DELETE" in out
+    assert "globex" not in out
+    assert "PRESENT" not in out
+    assert "0 deleted or absent and forgotten, 1 failed" in out
+    assert names() == {"drill-bucket"}
 
 
 @pytest.mark.usefixtures("tree")
