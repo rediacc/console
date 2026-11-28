@@ -15,6 +15,24 @@ export interface TraceRow {
 }
 
 export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
+  'build:cli': {
+    tracedAt: '2026-11-28T13:40Z',
+    tree: '2ad9578af329b79ba10dcf4d76683b3904569eab',
+    verdict: 'paths',
+    reads: 926,
+    listed: 186,
+    coveragePct: 10.6,
+    seconds: 3.4,
+  },
+  'build:packages': {
+    tracedAt: '2026-11-28T13:40Z',
+    tree: '2ad9578af329b79ba10dcf4d76683b3904569eab',
+    verdict: 'paths',
+    reads: 299,
+    listed: 71,
+    coveragePct: 3.1,
+    seconds: 1.7,
+  },
   'check:actions': {
     tracedAt: '2026-11-24T09:16Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
@@ -2880,13 +2898,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 2.8,
   },
   'check:ci-swallowed-failures': {
-    tracedAt: '2026-11-17T15:01Z',
-    tree: 'c113bf9a0ff43eed4a387a4c26bc1f00185d3bbe',
+    tracedAt: '2026-11-28T13:40Z',
+    tree: '2ad9578af329b79ba10dcf4d76683b3904569eab',
     verdict: 'paths',
-    reads: 14,
-    listed: 8,
-    coveragePct: 25.5,
-    seconds: 1.2,
+    reads: 151,
+    listed: 10,
+    coveragePct: 1.2,
+    seconds: 2.1,
   },
   'check:ci-syncpack-reasons': {
     tracedAt: '2026-11-24T09:15Z',
