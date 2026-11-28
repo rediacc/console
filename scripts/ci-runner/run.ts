@@ -45,6 +45,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { accountUnitCarrySelftest } from './account-unit-carry';
 import { CARRIED_REL, carryStepProblem } from './advance-carry';
 import {
   CORES_ENV,
@@ -4724,6 +4725,12 @@ async function selftest(): Promise<number> {
   const learned = await learnedSelftest();
   for (const f of learned.failures) require_(false, `learned: ${f}`);
   for (const row of learned.table) process.stdout.write(`ci-runner: ${row}\n`);
+
+  // THE ACCOUNT PER-UNIT CARRY (PLAN-ciquick-gate-contract K7): one changed vitest file re-runs one unit, an unrelated change carries all. Its controls print their own ok/FAIL lines; a non-zero return is one failure here.
+  require_(
+    accountUnitCarrySelftest() === 0,
+    'account-unit-carry: its selftest failed (FAIL lines above)'
+  );
 
   const timeoutAssertions = gateTimeoutSelftest();
   const proc = await processCheck;

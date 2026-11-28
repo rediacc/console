@@ -244,7 +244,8 @@ export function record(repoRoot: string): number {
   return Object.keys(passed).length;
 }
 
-function selftest(): number {
+/** The per-unit carry controls; run.ts --selftest calls it so the runner selftest covers them (PLAN-ciquick-gate-contract K7). */
+export function accountUnitCarrySelftest(): number {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'acct-carry-'));
   const w = (rel: string, body: string): void => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
@@ -363,7 +364,7 @@ if (
 ) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const cmd = process.argv[2];
-  if (cmd === '--selftest') process.exit(selftest());
+  if (cmd === '--selftest') process.exit(accountUnitCarrySelftest());
   else if (cmd === 'plan') {
     plan(root).then((p) => {
       process.stdout.write(
