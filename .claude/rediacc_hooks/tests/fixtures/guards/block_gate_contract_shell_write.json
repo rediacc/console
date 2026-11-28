@@ -1,0 +1,43 @@
+{
+  "EDGE_CASES": [
+    [
+      "sed -i on the lock",
+      "sed -i 's/a/b/' scripts/ci-runner/gates.lock.json"
+    ],
+    [
+      "a redirect onto the manifest",
+      "echo x > scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "tee onto the manifest",
+      "echo x | tee scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "truncate on the lock",
+      "truncate -s 0 scripts/ci-runner/gates.lock.json"
+    ],
+    [
+      "python -c open for write on the lock",
+      "python3 -c \"open('scripts/ci-runner/gates.lock.json','w').write('x')\""
+    ],
+    {
+      "//": "Reads and the generators name a registry file without writing it by hand."
+    },
+    [
+      "cat reads the manifest",
+      "cat scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "git diff names the lock",
+      "git diff -- scripts/ci-runner/gates.lock.json"
+    ],
+    [
+      "the lock generator",
+      "npm run gen:gates-lock"
+    ],
+    [
+      "a redirect elsewhere",
+      "echo x > /tmp/gate-contract-other.txt"
+    ]
+  ]
+}

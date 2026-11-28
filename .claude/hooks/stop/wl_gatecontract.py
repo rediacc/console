@@ -12,8 +12,8 @@ from __future__ import annotations
 import importlib.util
 import json
 import pathlib
-import subprocess
 
+import wl_core
 import wl_effort
 
 KEY = "gate-contract"
@@ -54,13 +54,11 @@ V_GATE_CONTRACT = (
 
 
 def _git(root, *args):
-    try:
-        done = subprocess.run(
-            ["git", "-C", str(root), *args], capture_output=True, text=True, timeout=15, check=False
-        )
-    except (OSError, subprocess.SubprocessError):
+    """stdout text of `git -C root <args>`, or None when git fails. Through wl_core.git_run, the Stop hook's owned git helper, so `merge-base` and `show` are answered from the HEAD-keyed cache on a warm stop (PLAN-tooling-speed.md SP2, test_wl_stop_speed_git.py)."""
+    got = wl_core.git_run(root, args, timeout=15)
+    if got is None or got[0] != 0:
         return None
-    return done.stdout if done.returncode == 0 else None
+    return wl_core.git_text(got[1])
 
 
 def merge_base(root):

@@ -21,11 +21,12 @@ import re
 import sys
 
 from rediacc_hooks import hookio, syspath
-from rediacc_hooks.guards import _write_rules
+from rediacc_hooks.guards import _write_rules, tables
 
 CHAIN = "pre-edit"
 OWN_SUITE = True
 ORDER = 16
+__getattr__ = tables("block_gate_contract_edit", "EDGE_CASES")
 
 # The new-entry contract is the guard's core: with the field test gone a new gate with no inputs passes.
 DEFECT = ("            if not _scoped(fields):", "            if False:")

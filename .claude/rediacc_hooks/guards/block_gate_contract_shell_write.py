@@ -13,10 +13,12 @@ import os
 import re
 
 from rediacc_hooks import hookio, shellscan
+from rediacc_hooks.guards import tables
 
 CHAIN = "pre-bash"
 OWN_SUITE = True
 ORDER = 74
+__getattr__ = tables("block_gate_contract_shell_write", "EDGE_CASES")
 
 # The landing test is the whole guard: with it gone no record lands on either file.
 DEFECT = ("    return bool(TARGET.search(norm))", "    return False")

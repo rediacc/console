@@ -2655,6 +2655,8 @@ PRIORITY_LADDER = (
                 "uncited",
                 # A pass claimed for a gate id neither the manifest nor package.json defines (wl_judge.phantom_gate_claims): an evidence claim the registry contradicts.
                 "phantom-gate",
+                # A gate-contract baseline the branch grew since its merge base (wl_gatecontract, agent/plans/PLAN-ciquick-gate-contract.md C3): a gate shipped with no inputs, reuse kind or budget is a gate whose green nothing has measured, so it sits with the evidence the registry contradicts.
+                "gate-contract",
                 "unstated",
                 "mislabelled",
                 "loop-died",

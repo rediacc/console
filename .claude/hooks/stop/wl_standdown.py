@@ -117,6 +117,8 @@ _PR_GUARD = frozenset(
         "bg-report",
         # Review Complete is a required check again (operator ruling 2026-10-03): an unanswered PR review or a failed review run holds the merge, so it blocks in the landing tree too.
         "pr-review",
+        # A gate-contract baseline the branch grew since its merge base (wl_gatecontract, agent/plans/PLAN-ciquick-gate-contract.md C3): a gate this PR ships without its contract. C3 is the third of three enforcement points "so another session cannot forget", so neither loop profile parks it.
+        "gate-contract",
     }
 )
 
