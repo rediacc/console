@@ -143,6 +143,28 @@ def test_the_module_reads_the_planted_clock(tmp_path: pathlib.Path) -> None:
     assert REBAKE in late.stderr
 
 
+def _assert_verdict_lines_agree(rc: int, lines: list[str]) -> None:
+    """The code and the verdict line must agree: green prints OK, red prints only RED lines."""
+    assert lines
+    if rc == 0:
+        assert lines[0].startswith("OK:"), lines
+    else:
+        assert rc == 1
+        assert all(line.startswith("RED:") for line in lines), lines
+
+
+@pytest.mark.parametrize(
+    ("days", "iso", "want_rc"), [(60, ISO, 0), (14, ISO, 1), (-3, ISO, 1), (60, "c" * 64, 1)]
+)
+def test_recorded_image_verdict_lines_agree_with_the_code(
+    tmp_path: pathlib.Path, days: float, iso: str, want_rc: int
+) -> None:
+    """The agreement check the committed-record test applies once a real image is recorded, run now on fixture images."""
+    rc, lines = gate.evaluate(record(tmp_path, days=days, iso=iso), NOW)
+    assert rc == want_rc, lines
+    _assert_verdict_lines_agree(rc, lines)
+
+
 def test_committed_record_is_judged() -> None:
     rc, lines = gate.evaluate(paths.repo_root() / gate.RECORD_REL, NOW)
     doc = json.loads((paths.repo_root() / gate.RECORD_REL).read_text())
@@ -150,10 +172,4 @@ def test_committed_record_is_judged() -> None:
         assert rc == 0
         assert "NO WINDOWS IMAGE RECORDED" in lines[0]
     else:
-        assert lines
-        # The code and the verdict line must agree: green prints OK, red prints only RED lines.
-        if rc == 0:
-            assert lines[0].startswith("OK:"), lines
-        else:
-            assert rc == 1
-            assert all(line.startswith("RED:") for line in lines), lines
+        _assert_verdict_lines_agree(rc, lines)
