@@ -6256,13 +6256,21 @@ def _stop_sched_red(ns):
         _sr = wl_schedred.assess(worklist, fold.items, session_id, _sr_doc)
         # A row with event "push" is Console CI's newest push run on main (wl_schedred docstring): the same claim and the same `scheduled-red` key (T_OWED, always tier, I2: the release is the party owed), in its own wording.
         _push = wl_schedred.is_push
+        # A stale-only row (DI9: the schedule stopped firing) takes its own wording, which prints no `ci-trace.py --run` line for a run that may not exist.
+        _stale = wl_schedred._is_stale_only
+
+        def _sr_text(_row, red, stale, push_text):
+            if _push(_row):
+                return push_text
+            return stale if _stale(_row) else red
+
         _sr_texts = [
-            (M.V_MAIN_PUSH_RED if _push(_row) else M.V_SCHEDULED_RED)
+            _sr_text(_row, M.V_SCHEDULED_RED, M.V_SCHEDULED_STALE, M.V_MAIN_PUSH_RED)
             % wl_schedred.fields(_row, me8)
             for _row in _sr["block"]
         ]
         _sr_texts += [
-            (M.V_MAIN_PUSH_RED_TICK if _push(_row) else M.V_SCHEDULED_RED_TICK)
+            _sr_text(_row, M.V_SCHEDULED_RED_TICK, M.V_SCHEDULED_STALE_TICK, M.V_MAIN_PUSH_RED_TICK)
             % dict(wl_schedred.fields(_row, me8), item=_it.get("id"))
             for _row, _it in _sr["tick"]
         ]

@@ -1522,3 +1522,45 @@ def test_a_stale_row_is_owed_like_a_red_and_a_fresh_one_is_not(tmp_path, gh):
     peer = SR.assess(tmp_path / "wl3.md", [item], "aaaaaaaa-1", doc)
     assert peer["block"] == []
     assert [r["stem"] for r, _o in peer["peer"]] == ["ci"]
+
+
+def test_the_stop_words_a_stale_schedule_as_stale_and_names_no_run(wl):
+    """DI9 wiring: a stale-only row takes V_SCHEDULED_STALE, which prints no `ci-trace.py --run` line for a run that may not exist; a red row keeps V_SCHEDULED_RED."""
+    shim, env = _stop_world_fresh(wl, 72 * 3600)
+    got = wl.run(env)
+    assert "SCHEDULED WORKFLOW STALE ON MAIN, UNTRACKED" in got.out, got.out[:2500]
+    assert "Housekeeping (housekeeping.yml) has not fired on schedule" in got.out
+    assert (
+        "worklist.py --add deadbeef 'sched:housekeeping -- Housekeeping schedule stale on main"
+        in got.out
+    )
+    assert "gh workflow view housekeeping.yml" in got.out
+    assert "ci-trace.py --run" not in got.out, "a stale schedule names no run id"
+    assert "SCHEDULED RED ON MAIN" not in got.out
+    assert got.decision == "block"
+    assert shim.calls("actions/runs?event=schedule"), "the read really ran"
+
+
+def test_the_stale_texts_render_from_a_stale_row_without_a_run():
+    """The catalogue strings take the keys `fields` gives a stale-only row whose run is None, and print no run line."""
+    row = {
+        "stem": "housekeeping",
+        "file": "housekeeping.yml",
+        "name": "Housekeeping",
+        "stale": True,
+        "red": False,
+        "run_id": None,
+        "stale_why": "no scheduled run on record",
+    }
+    assert SR._is_stale_only(row)
+    f = SR.fields(row, "deadbeef")
+    block = M.V_SCHEDULED_STALE % f
+    tick = M.V_SCHEDULED_STALE_TICK % dict(f, item="ab12")
+    for text in (block, tick):
+        assert "no scheduled run on record" in text
+        assert "--run" not in text
+        assert (
+            "worklist.py --add deadbeef 'sched:housekeeping -- Housekeeping schedule stale" in text
+        )
+    # Control: the red wording does print the run line, which is what the stale wording must not.
+    assert "--run ? --why" in M.V_SCHEDULED_RED % f

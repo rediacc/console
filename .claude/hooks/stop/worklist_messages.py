@@ -522,6 +522,28 @@ V_SCHEDULED_RED_TICK = (
     "    .ci/scripts/ci/ci-trace.py --run %(run)s --why"
 )
 
+# A STALE schedule (PLAN-cloud-inventory DI9): the workflow stopped firing, so there may be no run at all, and no `ci-trace.py --run` line is printed for a run id that may not exist. `%(jobs)s` carries the row's `stale_why` (its newest run's age, or "no scheduled run on record").
+V_SCHEDULED_STALE = (
+    "SCHEDULED WORKFLOW STALE ON MAIN, UNTRACKED, and this session holds its claim: %(name)s "
+    "(%(file)s) has not fired on schedule: %(jobs)s.\n"
+    "    it blocks: %(blocks)s\n"
+    "A schedule that stops firing is silent: no run goes red, so nothing else notices. Track it, "
+    "then find why it stopped (a disabled workflow, a cron line GitHub dropped, a repository "
+    "inactive for 60 days):\n"
+    "    .claude/hooks/stop/worklist.py --add %(me)s '%(add)s'\n"
+    "    .ci/scripts/ci/ci-trace.py --scheduled\n"
+    "    gh workflow view %(file)s"
+)
+
+V_SCHEDULED_STALE_TICK = (
+    "STALE SCHEDULE TICKED WITHOUT EVIDENCE: #%(item)s closed the stale %(name)s (%(file)s) "
+    "schedule, but it is still stale (%(jobs)s) and the tick names no scheduled run newer than "
+    "the window (a fix commit is not evidence: only the next scheduled run proves it). Reopen "
+    "the tracking with a new item:\n"
+    "    .claude/hooks/stop/worklist.py --add %(me)s '%(add)s'\n"
+    "    .ci/scripts/ci/ci-trace.py --scheduled"
+)
+
 N_SCHEDULED_RED_PEER = (
     "Scheduled red on main owned by session %(owner)s: %(name)s (%(file)s) run %(run)s "
     "(%(conclusion)s, %(age)s ago). Nothing to do here; `.ci/scripts/ci/ci-trace.py "
