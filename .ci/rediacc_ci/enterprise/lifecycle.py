@@ -664,7 +664,7 @@ def cmd_update(ctx: Context, name: str, *, out: Out = print, **changes: Any) -> 
     out("updated: %s" % ", ".join(sorted(result.changes)))
     if result.redeploy_needed:
         out(
-            "the allowlist reaches the Worker on its next deploy: run `enterprise release` for this company"
+            "the allowlist reaches the Worker on its next deploy: run `enterprise reapply <key>` for this company (the change is config drift, so configs, secrets and deploy run)"
         )
     return 0
 
