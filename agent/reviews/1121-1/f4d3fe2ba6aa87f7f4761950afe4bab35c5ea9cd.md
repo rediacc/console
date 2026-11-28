@@ -22,7 +22,7 @@ Body-Sig: feda1b58211c0647
 Anchor: in-diff
 Claim: The new --selftest covers only detection cases; none of the anti-vacuity floors (empty storyboard dir at line 269, zero runnable commands at line 282, zero prompting commands derived at line 299, no tutorial scripts at line 306) is exercised, so a change that makes any of them return clean on an empty scan would still pass the selftest, even though the commit says each rule keeps its floor.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed b5e186e0132ea3a2e07891883bcce72c10b5a46e | d778be9d 2026-11-28T18:04:58Z
 
 ### f4d3fe2b.2 [low] scripts/gates/check-tutorial-commands.ts:1
 Anchor: in-diff
