@@ -14,6 +14,7 @@ routes = [
 [vars]
 REGION = "@@REGION@@"
 ENVIRONMENT = "@@ENVIRONMENT@@"
+OPS_HEALTH_INGEST_URL = "https://ops-health.rediacc.com/v1/ingest"
 WEBAUTHN_RP_ID = "@@HOST@@"
 WEBAUTHN_ORIGIN = "https://@@HOST@@"
 # The forensics evidence bucket lives in a separate Cloudflare account, so it is reached over the S3 API and not through a binding
