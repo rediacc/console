@@ -184,8 +184,11 @@ export function traceFindings(
   const names = entry.names ?? [];
   const scanned = attr.gitNameGlobs ?? ((attr.gitNames ?? []).length > 0 ? ['**'] : []);
   const missingNames = scanned.filter((g) => !globDeclared(g, names));
+  // With folded globs and no recorded command (a hand-built attribution), the finding says so rather than inventing a command line.
   if (missingNames.length > 0)
-    for (const e of (attr.gitNames ?? []).length > 0 ? (attr.gitNames ?? []) : ['git ls-files'])
+    for (const e of (attr.gitNames ?? []).length > 0
+      ? (attr.gitNames ?? [])
+      : ['no scan command recorded'])
       add(
         `reads the tracked name set through the git index (${e}), and names: [${missingNames.map((g) => `'${g}'`).join(', ')}] is not declared`,
         `declare names: [${missingNames.map((g) => `'${g}'`).join(', ')}] on ${entry.id} (re-trace it: npx tsx scripts/ci-runner/path-trace.ts --gate ${entry.id} --write)`

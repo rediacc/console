@@ -136,9 +136,14 @@ class Hasher {
     }
     return h;
   }
-  tree(rels: readonly string[]): string {
+  /** `refuseEmpty` names a walk that must find files: a hash over nothing is VACUOUS (it moves with no change under the roots it claims to cover), so it throws instead. */
+  tree(rels: readonly string[], refuseEmpty?: string): string {
     const all: string[] = [];
     for (const r of rels) walkFiles(path.join(this.root, r), all);
+    if (refuseEmpty !== undefined && all.length === 0)
+      throw new Error(
+        `account-unit-carry: VACUOUS ${refuseEmpty}: the walk of ${rels.join(', ')} under ${this.root} found no file, so a wide unit's hash would cover nothing and carry across any change (a missing submodule or a sparse checkout); refusing to plan`
+      );
     all.sort((a, b) => Number(a > b) - Number(a < b));
     const h = createHash('sha256');
     for (const f of all) h.update(`${path.relative(this.root, f)}\0${this.file(f)}\n`);
@@ -156,7 +161,8 @@ export interface UnitHashes {
 export function hashUnits(
   repoRoot: string,
   units: readonly { id: string }[],
-  toolFiles: readonly string[] = TOOL_FILES
+  toolFiles: readonly string[] = TOOL_FILES,
+  wideRoots: readonly string[] = ACCOUNT_WIDE_ROOTS
 ): UnitHashes {
   const H = new Hasher(repoRoot);
   const acct = path.join(repoRoot, ACCOUNT);
@@ -219,7 +225,7 @@ export function hashUnits(
       parts.push(`shared\0${sharedHash}`);
     }
     if (isWide) {
-      wideHash ??= H.tree(ACCOUNT_WIDE_ROOTS);
+      wideHash ??= H.tree(wideRoots, 'wide roots');
       parts.push(`wide\0${wideHash}`);
       wide.push(unit.id);
     }
@@ -425,6 +431,22 @@ export function accountUnitCarrySelftest(): number {
   check(
     hashUnits(root, units, [tool]).salt !== saltA,
     "a change to the tool's own source re-keys the store"
+  );
+  // The wide roots' walk must find files: an empty one is refused as VACUOUS, never hashed as the empty set.
+  const wideUnit = [{ id: 'account-server:tests/unit/w.test.ts' }];
+  let vacuous = '';
+  try {
+    hashUnits(root, wideUnit, [], ['no-such-root']);
+  } catch (e) {
+    vacuous = String(e);
+  }
+  check(
+    vacuous.includes('VACUOUS'),
+    'a wide unit whose wide roots walk to zero files is refused as VACUOUS'
+  );
+  check(
+    hashUnits(root, wideUnit, []).wide.length === 1,
+    'CONTROL: the same wide unit over the real wide roots hashes'
   );
   fs.rmSync(root, { recursive: true, force: true });
   return bad === 0 ? 0 : 1;
