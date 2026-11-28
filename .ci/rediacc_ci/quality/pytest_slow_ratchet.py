@@ -95,8 +95,8 @@ def wall_seconds(phases: object) -> float | None:
 
 
 def _num(value: object) -> float:
-    """`value` as seconds, 0.0 when absent; a non-number raises TypeError or ValueError like `float`."""
-    if value is None:
+    """`value` as seconds, 0.0 when absent or empty (the pre-K4 `float(x or 0.0)`); a non-number raises TypeError or ValueError like `float`."""
+    if value is None or value == "":
         return 0.0
     if isinstance(value, (int, float, str)):
         return float(value) or 0.0
@@ -124,13 +124,13 @@ class Timing:
     durations: dict[str, float]
     shared: dict[str, float]
     notes: list[str]
-    # Secondary column: each test's wall seconds beside the judged time, and whether the judged time is CPU. Never part of the verdict.
+    # Secondary column: each test's wall seconds beside the judged time (absent when no sample carried a usable wall time), and whether the judged time is CPU. Never part of the verdict.
     wall: dict[str, float] = dataclasses.field(default_factory=dict)
     cpu_judged: set[str] = dataclasses.field(default_factory=set)
 
 
-# One sample per run: (judged seconds, wall seconds, judged on CPU).
-Sample = tuple[float, float, bool]
+# One sample per run: (judged seconds, wall seconds or None when its wall fields are unusable, judged on CPU).
+Sample = tuple[float, float | None, bool]
 
 
 def _read_run(
@@ -164,9 +164,7 @@ def _read_run(
             malformed += 1
         if measured is not None:
             wall = wall_seconds(phases[node])
-            samples.setdefault(node, []).append(
-                (measured[0], measured[0] if wall is None else wall, is_cpu_judged(phases[node]))
-            )
+            samples.setdefault(node, []).append((measured[0], wall, is_cpu_judged(phases[node])))
             shared_samples.setdefault(node, []).append(measured[1])
             continue
         try:
@@ -202,11 +200,19 @@ def read_timing(junits: Iterable[pathlib.Path], confirms: Iterable[pathlib.Path]
     for junit in confirms:
         _read_run(junit, retimed, shared_samples, notes, skip_failed=True)
     durations = {node: statistics.median(t[0] for t in times) for node, times in samples.items()}
-    wall = {node: statistics.median(t[1] for t in times) for node, times in samples.items()}
+    wall = {
+        node: statistics.median(known)
+        for node, times in samples.items()
+        if (known := [t[1] for t in times if t[1] is not None])
+    }
     cpu_judged = {node for node, times in samples.items() if all(t[2] for t in times)}
     for node, times in retimed.items():
         fastest = min(times, key=lambda t: t[0])
-        durations[node], wall[node] = fastest[0], fastest[1]
+        durations[node] = fastest[0]
+        if fastest[1] is None:
+            wall.pop(node, None)
+        else:
+            wall[node] = fastest[1]
         cpu_judged.discard(node)
         if fastest[2]:
             cpu_judged.add(node)
@@ -314,10 +320,14 @@ def confirm_candidates(
 
 
 def describe_time(node: str, timing: Timing) -> str:
-    """`11.0 s CPU (wall 14.0 s)` for a CPU-judged test, `11.0 s wall` for one judged on wall time (an older phase file or junit time)."""
+    """`11.0 s CPU (wall 14.0 s)` for a CPU-judged test (`wall unknown` when no sample carried a usable wall time), `11.0 s wall` for one judged on wall time (an older phase file or junit time)."""
     seconds = timing.durations[node]
     if node in timing.cpu_judged:
-        return "%.1f s CPU (wall %.1f s)" % (seconds, timing.wall.get(node, seconds))
+        wall = timing.wall.get(node)
+        return "%.1f s CPU (%s)" % (
+            seconds,
+            "wall unknown" if wall is None else "wall %.1f s" % wall,
+        )
     return "%.1f s wall" % seconds
 
 

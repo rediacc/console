@@ -507,3 +507,67 @@ def test_a_wall_only_phase_entry_prints_wall_and_says_so(tmp_path, capsys):
     assert "pkg.test_mod::test_slow_wall took 14.0 s wall (> 10 s)" in out.err
     assert "CPU" not in out.err
     assert "(0 on CPU time, 1 on wall time)" in out.out
+
+
+def test_an_empty_string_phase_field_counts_as_zero_as_before():
+    """Review 66d18ab9.1: the pre-K4 reader took `float(x or 0.0)`, so an empty-string field was 0 s; it still is, rather than turning the entry malformed."""
+    split = ratchet.own_seconds({"setup": "", "call": 14.0, "teardown": "", "shared_setup": ""})
+    assert split is not None
+    assert split[0] == pytest.approx(14.0)
+
+
+def test_a_cpu_entry_with_unusable_wall_fields_never_prints_cpu_as_wall(tmp_path, capsys):
+    """Review 66d18ab9.2: the CPU figure is judged, and with no usable wall field the wall column says so instead of repeating the CPU seconds."""
+    junit = _junit(tmp_path / "j.xml", {"test_slow_cpu": 20.0})
+    _phases(
+        junit,
+        {
+            "test_slow_cpu": {
+                "setup": 0.0,
+                "call": "n/a",
+                "teardown": 0.0,
+                "setup_cpu": 0.0,
+                "call_cpu": 12.0,
+                "teardown_cpu": 0.0,
+            }
+        },
+    )
+    rc, out = _run(tmp_path, capsys, [junit], [])
+    assert rc == 1
+    assert "test_slow_cpu took 12.0 s CPU (wall unknown) (> 10 s)" in out.err
+    assert "wall 12.0 s" not in out.err
+
+
+def _cpu_run(path: pathlib.Path, cpu: float, wall: float) -> pathlib.Path:
+    junit = _junit(path, {"test_retimed": wall})
+    _phases(
+        junit,
+        {
+            "test_retimed": {
+                "setup": 0.0,
+                "call": wall,
+                "teardown": 0.0,
+                "setup_cpu": 0.0,
+                "call_cpu": cpu,
+                "teardown_cpu": 0.0,
+            }
+        },
+    )
+    return junit
+
+
+def test_a_cpu_carrying_re_time_reports_the_fastest_samples_cpu_and_its_own_wall(tmp_path):
+    """Review 66d18ab9.3: the re-time path overrides the judged time, the wall column and the basis together, all from the fastest re-time."""
+    parallel = _phased_run(tmp_path / "p.xml", 33.5)
+    retimes = [_cpu_run(tmp_path / "c1.xml", 12.0, 13.0), _cpu_run(tmp_path / "c2.xml", 11.0, 19.0)]
+    timing = ratchet.read_timing([parallel], retimes)
+    node = "pkg.test_mod::test_retimed"
+    assert timing.durations[node] == pytest.approx(11.0)
+    assert timing.wall[node] == pytest.approx(19.0)
+    assert node in timing.cpu_judged
+    assert ratchet.describe_time(node, timing) == "11.0 s CPU (wall 19.0 s)"
+    # Control: a wall-only fastest re-time takes the basis back to wall even when the parallel run was CPU-judged.
+    cpu_parallel = _cpu_run(tmp_path / "pc.xml", 30.0, 33.5)
+    timing = ratchet.read_timing([cpu_parallel], [_phased_run(tmp_path / "w.xml", 5.4)])
+    assert node not in timing.cpu_judged
+    assert ratchet.describe_time(node, timing) == "5.4 s wall"
