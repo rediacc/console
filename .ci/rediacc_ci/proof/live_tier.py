@@ -782,9 +782,9 @@ def validate_row(
         try:
             known = region_reader.region_ids(None if at is None else at.regions())
         except (RegistryError, OSError, ValueError, LookupError, TypeError) as exc:
-            known = []
+            known = None
             out.append(f"{BENCH_REGIONS_REL} cannot be read for the region check ({exc})")
-        if row.get("region") not in known:
+        if known is not None and row.get("region") not in known:
             out.append(f"region {row.get('region')!r} is not null or one of {', '.join(known)}")
     problems, check = _check_problems(row, checks, at)
     out.extend(problems)

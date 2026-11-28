@@ -76,11 +76,18 @@ BENCH_TOML_REL = "workers/account/wrangler.bench-%s.toml"
 SCOPES_REL = "private/account/scripts/rotation/r2-backup-tokens.json"
 SUBMODULE_REL = "private/account"
 
-ENVS = ("STABLE", *("BENCH_" + r.upper() for r in BENCH_REGIONS))
-SLUGS = {
-    "STABLE": "cf-r2-backup-stable",
-    **{"BENCH_" + r.upper(): "cf-r2-backup-bench-" + r for r in BENCH_REGIONS},
-}
+# Built from BENCH_REGIONS on use, never at import, the Lazy's own promise: a fixture root without regions.json can import this module.
+ENVS = region_reader.Lazy(lambda: ("STABLE", *("BENCH_" + r.upper() for r in BENCH_REGIONS)))
+
+
+def slugs() -> dict[str, str]:
+    """Environment key -> rotation slug, read from BENCH_REGIONS on each call."""
+    return {
+        "STABLE": "cf-r2-backup-stable",
+        **{"BENCH_" + r.upper(): "cf-r2-backup-bench-" + r for r in BENCH_REGIONS},
+    }
+
+
 SLUG_PREFIX = "cf-r2-backup-"
 PAIR = ("ACCOUNT_BACKUP_S3_ACCESS_KEY_ID", "ACCOUNT_BACKUP_S3_SECRET_ACCESS_KEY")
 SHARED = "ACCOUNT_BACKUP_S3_ENDPOINT"
@@ -99,11 +106,17 @@ BWS_ACTION = "./.github/actions/bws-secrets"
 BUCKET_PERMS = frozenset(
     {"Workers R2 Storage Bucket Item Read", "Workers R2 Storage Bucket Item Write"}
 )
-PROFILE_CENSUS = {
-    "backup-push-stable": "STABLE",
-    **{"deploy-bench-" + r: "BENCH_" + r.upper() for r in BENCH_REGIONS},
-    **{"backup-push-bench-" + r: "BENCH_" + r.upper() for r in BENCH_REGIONS},
-}
+
+
+def profile_census() -> dict[str, str]:
+    """bws profile -> the one environment whose pair it must bind, read from BENCH_REGIONS on each call."""
+    return {
+        "backup-push-stable": "STABLE",
+        **{"deploy-bench-" + r: "BENCH_" + r.upper() for r in BENCH_REGIONS},
+        **{"backup-push-bench-" + r: "BENCH_" + r.upper() for r in BENCH_REGIONS},
+    }
+
+
 RULES = (
     "bench-no-fallback",
     "profile-source",
@@ -245,7 +258,7 @@ def profile_findings(consumers: dict) -> tuple[list[Finding], int]:
                         % (", ".join(sorted(halves)), env),
                     )
                 )
-        want = PROFILE_CENSUS.get(profile)
+        want = profile_census().get(profile)
         if want and set(envs) != {want}:
             out.append(
                 Finding(
@@ -263,7 +276,7 @@ def profile_findings(consumers: dict) -> tuple[list[Finding], int]:
             "profile %s is missing; the backup pair of %s has no binding the gate can check"
             % (profile, env),
         )
-        for profile, env in PROFILE_CENSUS.items()
+        for profile, env in profile_census().items()
         if profile not in consumers
     )
     return out, binding
@@ -481,13 +494,14 @@ def scope_findings(doc: object, expected: dict[str, set[tuple[str, str]]]) -> li
         return [Finding("rotation-scopes", where, "is not a JSON object")]
     out = _permission_findings(doc)
     table = doc
-    if not any(slug in table for slug in SLUGS.values()):
+    by_env = slugs()
+    if not any(slug in table for slug in by_env.values()):
         # One wrapping key (`tokens`), never a guess deeper than that.
         nested = [
-            v for v in doc.values() if isinstance(v, dict) and any(s in v for s in SLUGS.values())
+            v for v in doc.values() if isinstance(v, dict) and any(s in v for s in by_env.values())
         ]
         table = nested[0] if len(nested) == 1 else table
-    known = set(SLUGS.values())
+    known = set(by_env.values())
     out.extend(
         Finding(
             "rotation-scopes",
@@ -499,7 +513,7 @@ def scope_findings(doc: object, expected: dict[str, set[tuple[str, str]]]) -> li
         if slug.startswith(SLUG_PREFIX) and slug not in known
     )
     owners: dict[str, list[str]] = {}
-    for env, slug in SLUGS.items():
+    for env, slug in by_env.items():
         entry = table.get(slug)
         here = "%s %s" % (where, slug)
         if not isinstance(entry, dict):
@@ -632,7 +646,7 @@ def gather(root: pathlib.Path) -> Report:
         except ValueError as exc:
             raise CannotRunError("%s is not JSON (%s)" % (SCOPES_REL, exc)) from None
         report.findings += scope_findings(doc, expected)
-        report.shape["token scopes"] = len(SLUGS)
+        report.shape["token scopes"] = len(slugs())
     return report
 
 
@@ -751,11 +765,17 @@ FIX_REGIONS: list[dict] = [
     {"id": "eu", "backupR2": {"name": "b-eu"}, "r2Jurisdiction": "eu"},
     {"id": "us", "backupR2": {"name": "b-us"}, "r2Jurisdiction": None},
 ]
-FIX_BENCH_TOMLS = {
-    env: '[[r2_buckets]]\nbinding = "CONFIG_BUCKET"\nbucket_name = "c-%(r)s"\n[[r2_buckets]]\nbinding = "BACKUP_BUCKET"\nbucket_name = "b-%(r)s"\n'
-    % {"r": env.lower().replace("_", "-")}
-    for env in ENVS[1:]
-}
+
+
+def fix_bench_tomls() -> dict[str, str]:
+    """The selftest's bench wrangler configs, one per bench environment of ENVS, built on use like ENVS itself."""
+    return {
+        env: '[[r2_buckets]]\nbinding = "CONFIG_BUCKET"\nbucket_name = "c-%(r)s"\n[[r2_buckets]]\nbinding = "BACKUP_BUCKET"\nbucket_name = "b-%(r)s"\n'
+        % {"r": env.lower().replace("_", "-")}
+        for env in ENVS[1:]
+    }
+
+
 PERMS = '["Workers R2 Storage Bucket Item Read", "Workers R2 Storage Bucket Item Write"]'
 FIX_SCOPES = """{
   "$comment": "fixture: the account-level resource com.cloudflare.api.account named in a comment is not a finding",
@@ -784,7 +804,7 @@ def _rules(findings: list[Finding]) -> set[str]:
 def selftest() -> bool:
     """True when a control failed, which is what `controls_first` expects."""
     check = Checker()
-    expected = expected_buckets(FIX_REGIONS, FIX_BENCH_TOMLS)
+    expected = expected_buckets(FIX_REGIONS, fix_bench_tomls())
 
     # ---- the clean world is clean, rule by rule
     check(

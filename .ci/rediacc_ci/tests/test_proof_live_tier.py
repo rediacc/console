@@ -838,6 +838,8 @@ def test_a_tree_without_regions_json_refuses_a_regional_row_naming_the_file(
     _moved_on(world)
     problems = LT.validate_row(row, root=world.root)
     assert any(f"{LT.BENCH_REGIONS_REL} is not in tree" in p for p in problems), problems
+    # Review 7938d3d6.3: an unread region list says only that; no second "not one of <empty list>" line.
+    assert not any("is not null or one of" in p for p in problems), problems
 
 
 def test_a_tree_without_regions_json_still_passes_a_non_regional_row(world: World) -> None:
