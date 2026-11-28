@@ -112,7 +112,11 @@ def test_plan_new_refusals_write_nothing(wl):
         (NEW, plan_text(drop="Owns"), "Owns: missing"),
         (NEW, plan_text(drop="First-Seen"), "First-Seen: missing"),
         (NEW, plan_text(boxes="Prose only, no task yet.\n"), "has no box"),
-        (NEW, plan_text().replace("Priority: P2 -- fixture", "Priority: bogus"), "Priority:"),
+        (
+            NEW,
+            plan_text().replace("Priority: P2 -- fixture", "Priority: bogus"),
+            "Priority: 'bogus' is not `P0`-`P3`",
+        ),
         ("agent/PLAN-fresh.md", plan_text(), "not a plan path under agent/plans/"),
     ]
     for rel, text, needle in cases:
@@ -188,8 +192,8 @@ def test_plan_tick_investigate_refusals_leave_plan_ledger_and_jsonl_byte_identic
     assert PR.investigation_for(str(wl.proj), NEW, sig) is None
 
 
-def test_plan_tick_investigate_present_still_runs_the_dependency_gate(wl):
-    """4aca69dc.1: the one-call form builds its own `present` row, so the plain dependency refusal does not apply to it; the plain form, with no row, still refuses the same box."""
+def test_plan_tick_investigate_present_ticks_past_the_dependency_gate_the_plain_form_refuses(wl):
+    """4aca69dc.1: the one-call form builds its own `present` row, so the plain dependency refusal does not apply to it and it ticks the box past the unfinished dependency; the plain form, with no row, still refuses the same box."""
     seed(wl)
     root_rel = "agent/plans/PLAN-root.md"
     write_plan(

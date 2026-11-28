@@ -86,12 +86,13 @@ def _policy_path(name, root):
 
 
 def _exempt_kinds(path):
-    """id -> kind from the carry-exempt file of the checkout holding `path`, or {} when it cannot be read."""
+    """id -> kind from the carry-exempt file of the checkout holding `path`, or {} when the file cannot be read. A policy seam that cannot be imported or resolved (ImportError, RuntimeError) propagates, so the caller names it instead of reading it as a missing row."""
     root = path.parent.parent.parent
+    exempt = _policy_path(EXEMPT, root)
     try:
-        doc = json.loads(_policy_path(EXEMPT, root).read_text(encoding="utf-8"))
+        doc = json.loads(exempt.read_text(encoding="utf-8"))
         return {r.get("id"): r.get("kind") for r in doc.get("exempt", []) if isinstance(r, dict)}
-    except (OSError, ValueError, AttributeError, ImportError, RuntimeError):
+    except (OSError, ValueError, AttributeError):
         return {}
 
 
@@ -111,7 +112,13 @@ def _violation(before, after, path):
                 )
             if "env" in fields:
                 if kinds is None:
-                    kinds = _exempt_kinds(path)
+                    try:
+                        kinds = _exempt_kinds(path)
+                    except (ImportError, RuntimeError) as exc:
+                        return (
+                            "add gate %s with an env entry whose reuse kind cannot be checked: the policy seam rediacc_ci.policy_paths failed (%s)"
+                            % (gid, exc)
+                        )
                 if not kinds.get(gid):
                     return (
                         "add gate %s with an env entry and no reuse kind (no %s row with a kind)"

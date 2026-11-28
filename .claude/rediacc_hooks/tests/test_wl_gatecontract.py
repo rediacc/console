@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 
 import pytest
 
@@ -39,7 +40,7 @@ def put(root, doc):
 
 @pytest.fixture
 def repo(tmp_path):
-    git(tmp_path, "init", "-q")
+    git(tmp_path, "init", "-q", "-b", "work")
     put(tmp_path, BASE_DOC)
     git(tmp_path, "add", ".")
     git(tmp_path, "commit", "-qm", "base")
@@ -100,7 +101,7 @@ def test_control_drained_baseline_is_silent(repo):
 
 
 def test_control_base_without_the_file_is_silent(tmp_path):
-    git(tmp_path, "init", "-q")
+    git(tmp_path, "init", "-q", "-b", "work")
     (tmp_path / "README").write_text("x\n", encoding="utf-8")
     git(tmp_path, "add", ".")
     git(tmp_path, "commit", "-qm", "base")
@@ -112,3 +113,33 @@ def test_control_base_without_the_file_is_silent(tmp_path):
 def test_control_no_merge_base_is_silent(tmp_path):
     put(tmp_path, BASE_DOC)
     assert GC.grown(tmp_path) == {}
+
+
+def _grow(repo):
+    put(
+        repo, {**BASE_DOC, "wholeTree": {**BASE_DOC["wholeTree"], "check:ci-new": "BLOCKER: x" * 5}}
+    )
+
+
+def test_default_table_is_read_through_wl_effort(repo, monkeypatch):
+    """Review 4e58e902.2: the production call passes no table, so the verdict comes from the table wl_effort.load reads, not a fixture argument."""
+    _grow(repo)
+    monkeypatch.setattr(GC.wl_effort, "load", lambda _path=None: (TABLE, ""))
+    assert GC.verdict(repo, "low")[0] == "advise"
+    assert GC.verdict(repo, "smart")[0] == "block"
+
+
+def test_default_table_without_the_row_blocks_at_every_level(repo, monkeypatch):
+    """The docstring's fail-closed clause: an effort table that does not carry `gate-contract` blocks even at low."""
+    _grow(repo)
+    monkeypatch.setattr(GC.wl_effort, "load", lambda _path=None: ({"checks": {}}, ""))
+    assert GC.verdict(repo, "low")[0] == "block"
+
+
+def test_control_unimportable_policy_seam_is_silent(repo, monkeypatch):
+    """Review 6a9b9cc1.1: with rediacc_ci not importable the duty is silence ("not measured"), never an ImportError out of the Stop hook."""
+    _grow(repo)
+    monkeypatch.setattr(GC, "_BASELINE_REL", [])
+    monkeypatch.setitem(sys.modules, "rediacc_ci.policy_paths", None)
+    assert GC.grown(repo, head(repo)) == {}
+    assert GC.verdict(repo, "smart", TABLE) == (None, None)

@@ -18,6 +18,7 @@ import tempfile
 import _hookpath
 
 from rediacc_hooks.guards import _edit_suite
+from rediacc_hooks.guards import block_gate_contract_edit as guard
 
 _ = _hookpath
 WORLD = pathlib.Path(tempfile.mkdtemp(prefix="test-gate-contract-"))
@@ -210,8 +211,32 @@ SHELL = [
 ]
 
 
+def seam_failure_is_named():
+    """Review 6a9b9cc1.2: when rediacc_ci.policy_paths cannot be imported, a new env gate is refused naming the broken seam, not misreported as a missing carry-exempt row. 0 on pass, 1 on fail."""
+
+    def broken(_name, _root):
+        raise ImportError("planted: no rediacc_ci")
+
+    real = guard._policy_path
+    guard._policy_path = broken
+    try:
+        after = HEAD.replace(
+            ANCHOR, entry("check:ci-envkind", *SCOPED, "env: { T: 'v' },") + ANCHOR
+        )
+        what = guard._violation(HEAD, after, MANIFEST)
+    finally:
+        guard._policy_path = real
+    ok = "planted: no rediacc_ci" in what and "no carry-exempt.json row" not in what
+    print(
+        "%s  a broken policy seam is named, not read as a missing row: %r"
+        % ("ok  " if ok else "FAIL", what)
+    )
+    return 0 if ok else 1
+
+
 def main():
-    total = _edit_suite.judge(
+    total = seam_failure_is_named()
+    total += _edit_suite.judge(
         "block_gate_contract_edit", CASES, _edit_suite.Style(says="BLOCKED", width=58)
     )
     total += _edit_suite.judge(

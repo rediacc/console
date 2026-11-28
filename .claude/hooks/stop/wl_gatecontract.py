@@ -2,13 +2,14 @@
 
 check:ci-gate-contract (C1) holds every gate to inputs, a reuse kind and a budget, against the shrink-only `.ci/policy/gate-contract-baseline.json`; block_gate_contract_edit (C2) refuses a new gate without its contract at edit time. This duty is the third point: a baseline that GREW since the merge base (an id in `wholeTree` or `overBudget` the base did not hold, which only a hand edit can produce, since `--write-baseline` refuses to add) becomes owed work naming each gate and the C1 fix line, so a session that slipped one past the other two cannot stop without facing it.
 
-The effort row is `gate-contract` in .claude/config/effort.json (block at smart, advise at low, the shape `phantom-gate` uses); `verdict` reads it through wl_effort, so the level decides whether the text holds the stop or rides the advisory queue.
+`verdict` reads the `gate-contract` row of .claude/config/effort.json through wl_effort (with no `table` argument, the table wl_effort.load reads), so the level decides whether the text holds the stop or rides the advisory queue. The row C3 asks for blocks at smart and advises at low, the shape `phantom-gate` uses; a table that does not carry the row blocks at every level, wl_effort's fail-closed rule for an unknown key.
 
-It reads two blobs through git (the baseline at the merge base and at HEAD's working copy) and nothing else. A missing merge base, a base that predates the baseline file, or an unreadable file is silence: "not measured" never becomes a refusal to stop.
+It reads two blobs through git (the baseline at the merge base and at HEAD's working copy) and nothing else. A missing merge base, a base that predates the baseline file, an unreadable file, or a checkout where `rediacc_ci.policy_paths` cannot be imported is silence: "not measured" never becomes a refusal to stop.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import pathlib
 import subprocess
@@ -19,12 +20,23 @@ KEY = "gate-contract"
 _BASELINE_REL: list[str] = []
 
 
-def baseline_rel():
-    """`.ci/policy/gate-contract-baseline.json` through rediacc_ci.policy_paths (check:ci-policy-inventory), resolved on first use and cached; lazy for the reason wl_reggate.legacy_rel gives."""
-    if not _BASELINE_REL:
-        from rediacc_ci.policy_paths import policy_rel
+# The canonical `.claude` hop, loaded BY FILE: this module lives outside the `rediacc_hooks` package (the wl_boxready shape).
+SYSPATH_HOP = pathlib.Path(__file__).resolve().parents[2] / "rediacc_hooks" / "syspath.py"
 
-        _BASELINE_REL.append(policy_rel("gate-contract-baseline.json"))
+
+def baseline_rel():
+    """`.ci/policy/gate-contract-baseline.json` through rediacc_ci.policy_paths (check:ci-policy-inventory), resolved on first use and cached; lazy for the reason wl_reggate.legacy_rel gives. The import goes through SYSPATH_HOP's scoped `.ci` loader, so it does not depend on another module having put `.ci` on sys.path; ImportError when it cannot load."""
+    if not _BASELINE_REL:
+        spec = importlib.util.spec_from_file_location("_wl_gatecontract_syspath", SYSPATH_HOP)
+        if spec is None or spec.loader is None:
+            raise ImportError("no loadable %s" % SYSPATH_HOP)
+        syspath = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(syspath)
+        except OSError as exc:
+            raise ImportError("cannot load %s: %s" % (SYSPATH_HOP, exc)) from exc
+        policy_paths = syspath.import_from_ci("rediacc_ci.policy_paths")
+        _BASELINE_REL.append(policy_paths.policy_rel("gate-contract-baseline.json"))
     return _BASELINE_REL[0]
 
 
@@ -78,9 +90,13 @@ def grown(root, base=None):
     base = base or merge_base(root)
     if not base:
         return {}
-    then = _ids(_git(root, "show", "%s:%s" % (base, baseline_rel())))
     try:
-        now = _ids((root / baseline_rel()).read_text(encoding="utf-8"))
+        rel = baseline_rel()
+    except ImportError:
+        return {}
+    then = _ids(_git(root, "show", "%s:%s" % (base, rel)))
+    try:
+        now = _ids((root / rel).read_text(encoding="utf-8"))
     except OSError:
         now = None
     if then is None or now is None:
