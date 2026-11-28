@@ -1000,9 +1000,11 @@ def _gate_credentials(hydrate) -> int | None:
             file=sys.stderr,
         )
         return 2
-    for name in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"):
-        if child.get(name) and not os.environ.get(name):
-            os.environ[name] = child[name]
+    # One literal per name, never a loop variable: the env registry (check:ci-python-env-registry) records each name at its call site and reads a computed one as `*name`.
+    if child.get("CLOUDFLARE_API_TOKEN") and not os.environ.get("CLOUDFLARE_API_TOKEN"):
+        os.environ["CLOUDFLARE_API_TOKEN"] = child["CLOUDFLARE_API_TOKEN"]
+    if child.get("CLOUDFLARE_ACCOUNT_ID") and not os.environ.get("CLOUDFLARE_ACCOUNT_ID"):
+        os.environ["CLOUDFLARE_ACCOUNT_ID"] = child["CLOUDFLARE_ACCOUNT_ID"]
     return None
 
 
