@@ -485,9 +485,7 @@ def evaluate_consumers(spec, vault: set[str]) -> list[str]:
                     continue
                 store, local = parsed
                 total += 1
-                # A profile with its own token_file reads another Bitwarden project (rotation-admin), which the
-                # ci-shared map cannot see; only its optional names (CF_ROTATION_TOKEN) are exempt, its required ones
-                # still have to resolve until they leave ci-shared.
+                # A profile with its own token_file reads another Bitwarden project (rotation-admin), which the ci-shared map cannot see; only its optional names (CF_ROTATION_TOKEN) are exempt, its required ones still have to resolve until they leave ci-shared.
                 other_store = bool(body.get("token_file")) and half == "optional"
                 if store not in vault and not other_store:
                     findings.append(
