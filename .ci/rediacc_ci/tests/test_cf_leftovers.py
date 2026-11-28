@@ -64,8 +64,8 @@ def listing(
 def no_real_store(monkeypatch):
     """No test reaches the real bws store: a hydration a test does not stub refuses, so a real credential never enters the test process or its output."""
 
-    def refuse():
-        raise bws_env.RefusalError(["test: the real bws store is never read here"])
+    def refuse(profile):
+        raise bws_env.RefusalError(["test: the real bws store is never read here (%s)" % profile])
 
     monkeypatch.setattr(cfl, "hydrate_credentials", refuse)
 
@@ -375,29 +375,62 @@ def test_a_missing_token_the_store_does_not_supply_is_unchecked_never_green(
 ):
     seed(tree)
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
-    assert check_with(tree, dict) == 2
+    assert check_with(tree, lambda _profile: {}) == 2
     assert "UNCHECKED" in capsys.readouterr().err
 
 
-def test_a_missing_token_is_hydrated_from_the_deploy_workers_profile(tree, monkeypatch):
+def test_a_missing_token_is_hydrated_from_the_inventory_profile_first(tree, monkeypatch):
     seed(tree)
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
     asked = []
 
-    def hydrate():
-        asked.append(cfl.CREDENTIAL_PROFILE)
+    def hydrate(profile):
+        asked.append(profile)
         return {"CLOUDFLARE_API_TOKEN": TOKEN, "CLOUDFLARE_ACCOUNT_ID": "other"}
 
     assert check_with(tree, hydrate) == 0
-    assert asked == ["deploy-workers"]
+    assert asked == ["cf-inventory"]
     # The shell wins: the account id already set is never replaced by the store's.
     assert cfl.credentials() == (TOKEN, "acct")
+
+
+def test_a_store_without_the_inventory_token_falls_back_to_deploy_workers(
+    tree, monkeypatch, capsys
+):
+    seed(tree)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
+    asked = []
+
+    def hydrate(profile):
+        asked.append(profile)
+        if profile == "cf-inventory":
+            raise bws_env.RefusalError(["test: CLOUDFLARE_INVENTORY_TOKEN absent in the store"])
+        return {"CLOUDFLARE_API_TOKEN": TOKEN}
+
+    assert check_with(tree, hydrate) == 0
+    assert asked == ["cf-inventory", "deploy-workers"]
+    assert cfl.credentials() == (TOKEN, "acct")
+    assert "trying deploy-workers" in capsys.readouterr().err
+
+
+def test_neither_profile_supplying_is_unchecked(tree, monkeypatch, capsys):
+    seed(tree)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
+    asked = []
+
+    def hydrate(profile):
+        asked.append(profile)
+        raise bws_env.RefusalError(list(bws_env.LIST_FAILED))
+
+    assert check_with(tree, hydrate) == 2
+    assert asked == list(cfl.CREDENTIAL_PROFILES)
+    assert "UNCHECKED" in capsys.readouterr().err
 
 
 def test_set_credentials_never_ask_the_store(tree):
     seed(tree)
 
-    def hydrate():
+    def hydrate(_profile):
         raise AssertionError("the store was asked with both credentials set")
 
     assert check_with(tree, hydrate) == 0
@@ -407,11 +440,15 @@ def test_set_credentials_never_ask_the_store(tree):
 def test_no_store_to_ask_cannot_run_and_is_never_green(tree, monkeypatch, capsys, which):
     seed(tree)
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
+    asked = []
 
-    def hydrate():
+    def hydrate(profile):
+        asked.append(profile)
         raise bws_env.RefusalError(list(getattr(bws_env, which)))
 
     assert check_with(tree, hydrate) == cfl.CANNOT_RUN == 77
+    # No store means no second profile is worth asking.
+    assert asked == ["cf-inventory"]
     assert "CANNOT RUN" in capsys.readouterr().err
 
 
@@ -419,7 +456,7 @@ def test_a_store_that_refuses_is_unchecked(tree, monkeypatch, capsys):
     seed(tree)
     monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID")
 
-    def hydrate():
+    def hydrate(_profile):
         raise bws_env.RefusalError(list(bws_env.LIST_FAILED))
 
     assert check_with(tree, hydrate) == 2
