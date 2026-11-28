@@ -80,9 +80,12 @@ def test_unknown_script_listed_configured_not():
     assert kinds(found) == {("script", "stray-worker")}
 
 
-def test_a_legacy_pr_number_preview_worker_is_a_leftover():
-    """Previews deploy under their pv- word name only (PLAN-preview-signer D5), and the PR-close cleanup deletes that name alone, so a pr-<n> Worker is a leftover the report must name."""
-    found = run([CONFIGURED, "pr-12"], [], [])
+def test_a_legacy_pr_number_preview_worker_is_carried_by_its_registry_row():
+    """Previews deploy under their pv- word name only (PLAN-preview-signer D5); a leftover pr-<n> Worker of the old naming is owned by cleanup_versions Phase 5b through the `pr-<n>` pattern row of the owner registry (PLAN-cloud-inventory INV1), so it is no leftover. Without the registry it is one, which is the control."""
+    assert kinds(run([CONFIGURED, "pr-12"], [], [])) == set()
+    found = cfl.find_leftovers(
+        ROOT, "acct", TOKEN, fake_api([CONFIGURED, "pr-12"], [], []), registry=[]
+    )
     assert kinds(found) == {("script", "pr-12")}
 
 

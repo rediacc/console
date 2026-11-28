@@ -16,9 +16,14 @@ Each row carries the object's id, `referenced:` (the tracked config files that s
 
 Masking (agent/plans/PLAN-enterprise-isolation.md, N2): the housekeeping log is public, and an Enterprise company's Workers, routes and hosts carry its name and are named by no tracked config, so every one of them would print here as a leftover. Each printed line goes through `rediacc_ci.quality.enterprise_leak.Masker`, which turns a company label into `<company-N>` and leaves every public name as it is; a company-shaped leftover says so in its line, since the control database, not a wrangler config, accounts for it. `--unmasked` prints real names for a local run and is refused under `GITHUB_ACTIONS`; a masker that cannot be built is exit 1, the same as an unreadable listing.
 
-Exit status: 0 whatever was found (a finding is a report line, never a failure). 1 when a listing could not be read or the environment is incomplete: an unreadable listing printed as "nothing found" is the vacuity this report must not have.
+THE OWNER REGISTRY (agent/plans/PLAN-cloud-inventory.md, INV2). An object a row of `.ci/config/cloud-inventory.json` carries (an exact name, or a name family such as `pr-<n>`) is owned and no leftover; a Worker the registry carries owns its container applications and Durable Object namespaces, as a configured one does.
 
-Usage: PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers
+THE GATE, `--check` (check:ci-cf-inventory). The same read, judged against the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` (ids hash kind and name, so the file names nothing): red on a leftover the baseline does not hold, on a held id that is gone (drain it with `--check --write-baseline`, which refuses to add an id and seeds only a missing baseline), and on an exact registry row of a reapable class past its TTL (reap it, or `cf_inventory forget` it when the object is gone). An unreadable listing, registry or baseline, missing credentials, or a scan that saw no Worker is UNCHECKED, exit 2, never green.
+
+Exit status of the report: 0 whatever was found (a finding is a report line, never a failure). 1 when a listing could not be read or the environment is incomplete: an unreadable listing printed as "nothing found" is the vacuity this report must not have. The gate: 0 green, 1 red, 2 unchecked.
+
+Usage: PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers [--unmasked]
+       PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers --check [--write-baseline] [--baseline PATH]
 Environment: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. The token is sent in a header only and never printed.
 """
 
@@ -26,9 +31,11 @@ from __future__ import annotations
 
 import dataclasses
 import fnmatch
+import hashlib
 import json
 import math
 import os
+import pathlib
 import re
 import secrets
 import sys
@@ -36,12 +43,17 @@ import time
 import tomllib
 import urllib.error
 import urllib.parse
+from typing import TYPE_CHECKING
 
 from rediacc_ci import paths
 from rediacc_ci.core import https
 from rediacc_ci.deploy import preview_name
+from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.quality import enterprise_leak as leak
 from rediacc_ci.well_known import CF_API_BASE
+
+if TYPE_CHECKING:
+    import datetime
 
 # `*-bench-j` and `*-bench-*-j` are the bench databases created under a jurisdiction (`account-bench-j`, `control-bench-eu-j`).
 D1_PATTERNS = ("edge-*", "*-bench", "*-bench-j", "*-bench-*-j")
@@ -534,14 +546,38 @@ def _row_detail(base: str, oid, name: str, texts: dict[str, str], bound, kind: s
     )
 
 
+def registry_rows(root) -> list[cf_inventory.Row]:
+    """The owner registry of ROOT (.ci/config/cloud-inventory.json), or no rows when ROOT has none; a registry that exists and does not parse raises CfError."""
+    path = cf_inventory.inventory_path(root)
+    if not path.exists():
+        return []
+    try:
+        return cf_inventory.resources(cf_inventory.load(path))
+    except cf_inventory.InventoryError as exc:
+        raise CfError("the owner registry cannot be read: %s" % exc) from None
+
+
+def _registered(rows: list[cf_inventory.Row], kind: str, name: str) -> bool:
+    return any(row.matches(kind, name) for row in rows)
+
+
 def find_leftovers(
-    root, account: str, token: str, get=fetch, scanned: dict | None = None
+    root,
+    account: str,
+    token: str,
+    get=fetch,
+    scanned: dict | None = None,
+    registry: list[cf_inventory.Row] | None = None,
+    inventory: Inventory | None = None,
 ) -> list[tuple[str, str, str]]:
-    """Every (kind, name, detail) leftover. Raises CfError when any listing cannot be read."""
+    """Every (kind, name, detail) leftover: an object neither a deploy config nor a row of the owner registry carries (agent/plans/PLAN-cloud-inventory.md, INV2). Raises CfError when any listing cannot be read."""
     known_scripts, known_dbs = configured(root)
     names = declared(root)
     texts = reference_texts(root)
-    inv = read_inventory(account, token, get)
+    rows = registry_rows(root) if registry is None else registry
+    inv = inventory if inventory is not None else read_inventory(account, token, get)
+    # A Worker the registry carries owns its container applications and Durable Object namespaces, the same as a configured one.
+    known_scripts = known_scripts | {s for s in inv.scripts if _registered(rows, "script", s)}
     bound = inv.bound()
     live_set = set(inv.scripts)
     counts = {
@@ -575,6 +611,8 @@ def find_leftovers(
 
     for db in inv.d1:
         name = db.get("name", "")
+        if _registered(rows, "d1", name):
+            continue
         if any(fnmatch.fnmatchcase(name, pat) for pat in D1_PATTERNS) and name not in known_dbs:
             out.append(("d1", name, "bound by no wrangler config (uuid %s)" % db.get("uuid", "?")))
 
@@ -592,7 +630,7 @@ def find_leftovers(
             out.append(("domain", dom.get("hostname", "?"), "service %s does not exist" % service))
 
     for b in inv.buckets:
-        if b["name"] not in names:
+        if b["name"] not in names and not _registered(rows, "bucket", b["name"]):
             base = "jurisdiction %s, carried by no deploy config" % b["jurisdiction"]
             out.append(
                 (
@@ -604,7 +642,7 @@ def find_leftovers(
 
     for q in inv.queues:
         name = q.get("queue_name", "?")
-        if name not in names:
+        if name not in names and not _registered(rows, "queue", name):
             out.append(
                 (
                     "queue",
@@ -622,6 +660,8 @@ def find_leftovers(
     ns_script = {n.get("id"): n.get("script") for n in inv.namespaces}
     for app in inv.containers:
         name = app.get("name", "?")
+        if _registered(rows, "container", name):
+            continue
         ns = (app.get("durable_objects") or {}).get("namespace_id")
         script = ns_script.get(ns)
         if script is None:
@@ -634,7 +674,7 @@ def find_leftovers(
 
     for n in inv.namespaces:
         script = n.get("script")
-        if script not in known_scripts:
+        if script not in known_scripts and not _registered(rows, "do", n.get("name", "")):
             base = "class %s of Worker %s, named by no wrangler config" % (n.get("class"), script)
             out.append(
                 (
@@ -646,7 +686,7 @@ def find_leftovers(
 
     for proj in inv.pages:
         name = proj.get("name", "?")
-        if name not in names:
+        if name not in names and not _registered(rows, "pages", name):
             base = "domains %s" % (", ".join(proj.get("domains") or []) or "none")
             out.append(
                 ("pages", name, _row_detail(base, proj.get("id"), name, texts, None, "pages"))
@@ -657,23 +697,221 @@ def find_leftovers(
     return out
 
 
-def main(argv: list[str], get=fetch) -> int:
+BASELINE_REL = ".ci/policy/cf-leftovers-baseline.json"
+GATE = "check:ci-cf-inventory"
+BASELINE_REASON = (
+    "BLOCKER: the Cloudflare leftovers that existed when check:ci-cf-inventory landed "
+    "(agent/plans/PLAN-cloud-inventory.md INV2); INV4 triages each one, deletes the test ones "
+    "through the reaper and registers the real ones, which drains this file to empty."
+)
+BASELINE_COMMENT = [
+    "Shrink-only baseline of check:ci-cf-inventory (rediacc_ci.housekeeping.cf_leftovers --check;",
+    "agent/plans/PLAN-cloud-inventory.md INV2). Each id is the first 16 hex digits of",
+    "sha256(kind NUL name) of a leftover the gate held on the day it was seeded, so no name is",
+    "written here. A new leftover beside these is red; a held one that is gone is red until",
+    "`--check --write-baseline` drains it, and that write refuses to add an id. INV4 drains it to empty.",
+]
+
+
+def leftover_id(kind: str, name: str) -> str:
+    """The baseline id of a leftover: a hash of its kind and name, so the tracked baseline names nothing."""
+    return hashlib.sha256(("%s\0%s" % (kind, name)).encode("utf-8")).hexdigest()[:16]
+
+
+def live_objects(inv: Inventory) -> set[tuple[str, str]]:
+    """Every (kind, name) the account holds, in the registry's kinds."""
+    out: set[tuple[str, str]] = {("script", s) for s in inv.scripts}
+    out |= {("d1", d.get("name", "")) for d in inv.d1}
+    out |= {("bucket", b["name"]) for b in inv.buckets}
+    out |= {("queue", q.get("queue_name", "")) for q in inv.queues}
+    out |= {("container", c.get("name", "")) for c in inv.containers}
+    out |= {("do", n.get("name", "")) for n in inv.namespaces}
+    out |= {("pages", p.get("name", "")) for p in inv.pages}
+    return out
+
+
+def read_baseline(path) -> dict[str, str] | None:
+    """{id: kind} of the baseline at PATH, or None when there is none yet."""
+    if not path.exists():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        entries = doc["ids"]
+        return {str(e["id"]): str(e["kind"]) for e in entries}
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise CfError("%s cannot be read: %s" % (path, exc)) from None
+
+
+def write_baseline(path, entries: dict[str, str]) -> None:
+    doc = {
+        "reason": BASELINE_REASON,
+        "_comment": BASELINE_COMMENT,
+        "ids": [
+            {"id": i, "kind": k} for i, k in sorted(entries.items(), key=lambda e: (e[1], e[0]))
+        ],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+
+def expired_rows(rows: list[cf_inventory.Row], now: datetime.datetime) -> list[cf_inventory.Row]:
+    """The exact registry rows of a reapable class whose TTL has passed."""
+    return [r for r in rows if r.name and r.cls in cf_inventory.REAP_CLASSES and r.expired(now)]
+
+
+def check(
+    root,
+    account: str,
+    token: str,
+    masker,
+    *,
+    get=fetch,
+    baseline_path=None,
+    now: datetime.datetime | None = None,
+    drain: bool = False,
+) -> int:
+    """check:ci-cf-inventory. 0 green; 1 red (a leftover not in the baseline, a held id that is gone, a registered row past its TTL, or a baseline write that would add an id); 2 UNCHECKED (an unreadable listing, registry or baseline, or a scan that saw no Worker)."""
+    baseline_path = baseline_path or (root / BASELINE_REL)
+    now = now or cf_inventory.utc_now()
+    try:
+        if not cf_inventory.inventory_path(root).exists():
+            raise CfError("%s does not exist" % cf_inventory.INVENTORY_REL)
+        rows = registry_rows(root)
+        baseline = read_baseline(baseline_path)
+        inv = read_inventory(account, token, get)
+        scanned: dict = {}
+        found = find_leftovers(root, account, token, get, scanned, registry=rows, inventory=inv)
+    except CfError as exc:
+        print("%s: UNCHECKED: %s" % (GATE, masker.mask(str(exc))), file=sys.stderr)
+        return 2
+    if not scanned.get("scripts"):
+        print(
+            "%s: CANNOT RUN: the listing holds no Worker, so nothing was judged" % GATE,
+            file=sys.stderr,
+        )
+        return 2
+    current = {leftover_id(k, n): (k, n, d) for k, n, d in found}
+    held = baseline or {}
+    new = sorted(i for i in current if i not in held)
+    gone = sorted(i for i in held if i not in current)
+    live = live_objects(inv)
+    stale_rows = expired_rows(rows, now)
+    print("%s: scanned %s" % (GATE, ", ".join("%d %s" % (v, k) for k, v in scanned.items())))
+    print(
+        "%s: %d registry row(s), %d leftover(s), %d held by the baseline, %d new, %d held and gone, %d row(s) past TTL"
+        % (
+            GATE,
+            len(rows),
+            len(current),
+            len(current) - len(new),
+            len(new),
+            len(gone),
+            len(stale_rows),
+        )
+    )
+    if drain:
+        if baseline is not None and new:
+            for i in new:
+                kind, name, _detail = current[i]
+                print(
+                    "RED would add %s %s (id %s): a baseline only shrinks"
+                    % (kind, masker.mask(name), i)
+                )
+            print("%s: the baseline was not written" % GATE, file=sys.stderr)
+            return 1
+        kept = {i: current[i][0] for i in current if baseline is None or i in held}
+        write_baseline(baseline_path, kept)
+        print(
+            "%s: baseline %s with %d id(s) (%d drained)"
+            % (
+                GATE,
+                "seeded" if baseline is None else "written",
+                len(kept),
+                len(held) - len(kept) if baseline else 0,
+            )
+        )
+        return 0
+    red = 0
+    for i in new:
+        kind, name, detail = current[i]
+        shown = masker.mask(name)
+        why = masker.mask(detail) + ("" if shown == name else "; company-shaped name, masked")
+        print("RED leftover %-9s %s (id %s): %s" % (kind, shown, i, why))
+        red += 1
+    for i in gone:
+        print(
+            "RED held %-9s id %s is gone from the account: drain the baseline with `--check --write-baseline`"
+            % (held[i], i)
+        )
+        red += 1
+    for row in stale_rows:
+        is_live = (row.kind, row.name) in live
+        print(
+            "RED past TTL %-9s %s (class %s, owner %s, expired %s): %s"
+            % (
+                row.kind,
+                masker.mask(row.name),
+                row.cls,
+                row.owner,
+                cf_inventory.stamp(row.expires_at()),
+                "still live; reap it with `cf_inventory reap --write`"
+                if is_live
+                else "absent from the account; drop the row with `cf_inventory forget %s %s`"
+                % (row.kind, row.name),
+            )
+        )
+        red += 1
+    if baseline is None:
+        print(
+            "%s: no baseline at %s; seed it with `--check --write-baseline`"
+            % (GATE, baseline_path),
+            file=sys.stderr,
+        )
+        red += 1
+    print("%s: %s" % (GATE, "RED, %d finding(s)" % red if red else "GREEN"))
+    return 1 if red else 0
+
+
+def main(argv: list[str], get=fetch, root=None, now: datetime.datetime | None = None) -> int:
+    args = list(argv)
+    gate = "--check" in args
+    drain = "--write-baseline" in args
+    baseline_path = None
+    if "--baseline" in args:
+        at = args.index("--baseline")
+        if at + 1 >= len(args):
+            print("cf_leftovers: --baseline needs a path", file=sys.stderr)
+            return 2
+        baseline_path = pathlib.Path(args[at + 1])
+        del args[at : at + 2]
+    args = [a for a in args if a not in ("--check", "--write-baseline")]
+    if drain and not gate:
+        print("cf_leftovers: --write-baseline belongs to --check", file=sys.stderr)
+        return 2
     token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
     account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
     if not token or not account:
         print("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required", file=sys.stderr)
+        if gate:
+            print("%s: UNCHECKED: no Cloudflare credentials" % GATE, file=sys.stderr)
+            return 2
         return 1
     try:
-        masker, refusal = leak.report_masker(list(argv), os.environ, "cf_leftovers")
+        masker, refusal = leak.report_masker(args, os.environ, "cf_leftovers")
     except leak.LeakSetupError as exc:
         print("cf_leftovers: names cannot be masked: %s" % exc, file=sys.stderr)
-        return 1
+        return 2 if gate else 1
     if masker is None:
         print(refusal, file=sys.stderr)
-        return 1
+        return 2 if gate else 1
+    root = root or paths.repo_root()
+    if gate:
+        return check(
+            root, account, token, masker, get=get, baseline_path=baseline_path, now=now, drain=drain
+        )
     try:
         scanned: dict = {}
-        found = find_leftovers(paths.repo_root(), account, token, get, scanned)
+        found = find_leftovers(root, account, token, get, scanned)
     except CfError as exc:
         print("cf_leftovers: cannot read: %s" % exc, file=sys.stderr)
         return 1

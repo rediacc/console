@@ -1,0 +1,196 @@
+"""check:ci-cf-inventory: `rediacc_ci.housekeeping.cf_leftovers --check` against fixture listings (agent/plans/PLAN-cloud-inventory.md, INV2).
+
+A scratch tree holds one wrangler config, a registry and (when a test wants one) a baseline; the Cloudflare listings are a fake `get`, so nothing reaches the network.
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+from typing import TYPE_CHECKING
+
+import pytest
+
+from rediacc_ci.housekeeping import cf_inventory as inv
+from rediacc_ci.housekeeping import cf_leftovers as cfl
+
+if TYPE_CHECKING:
+    import pathlib
+
+T0 = datetime.datetime(2026, 11, 28, 12, 0, tzinfo=datetime.UTC)
+TOKEN = "tok-SECRET-42"
+
+
+def listing(scripts=("account-test",), buckets=(), queues=(), d1=()):
+    """A read-only fake of every listing `read_inventory` makes."""
+
+    def get(path, token, jurisdiction=None):
+        assert token == TOKEN
+        base = path.split("?")[0]
+        if base.endswith("/settings"):
+            return {"success": True, "result": {"bindings": []}}
+        if base.endswith("/r2/buckets"):
+            names = [{"name": b} for b in buckets] if jurisdiction is None else []
+            return {"success": True, "result": {"buckets": names}, "result_info": {}}
+        if base.endswith("/containers/applications"):
+            return {"success": True, "result": [], "result_info": {"total_pages": 1}}
+        res: list = []
+        if base.endswith("/workers/scripts"):
+            res = [{"id": s} for s in scripts]
+        elif base.endswith("/d1/database"):
+            res = [{"name": n, "uuid": "u-" + n} for n in d1]
+        elif base.endswith("/queues"):
+            res = [{"queue_name": q, "queue_id": "q-" + q} for q in queues]
+        return {"success": True, "result": res, "result_info": {"total_pages": 1}}
+
+    return get
+
+
+@pytest.fixture
+def tree(tmp_path, monkeypatch) -> pathlib.Path:
+    (tmp_path / "workers" / "account").mkdir(parents=True)
+    (tmp_path / "workers" / "account" / "wrangler.test.toml").write_text(
+        'name = "account-test"\n[[r2_buckets]]\nbinding = "B"\nbucket_name = "configs-test"\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "regions.json").write_text(json.dumps({"regions": [{"id": "eu"}]}), "utf-8")
+    reg = inv.inventory_path(tmp_path)
+    reg.parent.mkdir(parents=True)
+    reg.write_text(inv.dump(inv.empty_doc()), encoding="utf-8")
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", TOKEN)
+    monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "acct")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.setattr(inv, "CODE_ROOT", tmp_path)
+    return tmp_path
+
+
+def gate(tree, get, *extra):
+    return cfl.main(["--check", *extra], get=get, root=tree, now=T0)
+
+
+def seed(tree, *ids_kinds):
+    cfl.write_baseline(tree / cfl.BASELINE_REL, dict(ids_kinds))
+
+
+def test_an_unregistered_bucket_is_red(tree, capsys):
+    seed(tree)
+    assert gate(tree, listing(buckets=["configs-test", "stray-bucket"])) == 1
+    out = capsys.readouterr().out
+    assert "RED leftover bucket    stray-bucket" in out
+    assert "configs-test" not in out.split("RED", 1)[1]
+    assert TOKEN not in out
+
+
+def test_the_same_bucket_registered_is_green(tree, capsys):
+    seed(tree)
+    inv.register(
+        "bucket", "stray-bucket", owner="x.py", purpose="p", ttl_hours=48, cls="test", now=T0
+    )
+    assert gate(tree, listing(buckets=["configs-test", "stray-bucket"])) == 0
+    assert "check:ci-cf-inventory: GREEN" in capsys.readouterr().out
+
+
+def test_a_registered_row_past_its_ttl_is_red(tree, capsys):
+    seed(tree)
+    earlier = T0 - datetime.timedelta(hours=30)
+    inv.register(
+        "queue", "drill-q", owner="x.py", purpose="p", ttl_hours=24, cls="drill", now=earlier
+    )
+    assert gate(tree, listing(queues=["drill-q"])) == 1
+    out = capsys.readouterr().out
+    assert "RED past TTL queue     drill-q" in out
+    assert "reap it" in out
+
+
+def test_an_expired_row_whose_object_is_gone_says_forget(tree, capsys):
+    seed(tree)
+    earlier = T0 - datetime.timedelta(hours=30)
+    inv.register(
+        "queue", "drill-q", owner="x.py", purpose="p", ttl_hours=24, cls="drill", now=earlier
+    )
+    assert gate(tree, listing()) == 1
+    assert "cf_inventory forget queue drill-q" in capsys.readouterr().out
+
+
+def test_a_baselined_id_is_green_and_a_new_id_beside_it_is_red(tree, capsys):
+    seed(tree, (cfl.leftover_id("bucket", "old-bucket"), "bucket"))
+    assert gate(tree, listing(buckets=["old-bucket"])) == 0
+    capsys.readouterr()
+    assert gate(tree, listing(buckets=["old-bucket", "new-bucket"])) == 1
+    out = capsys.readouterr().out
+    assert "new-bucket" in out
+    assert "old-bucket" not in out
+
+
+def test_a_held_id_that_is_gone_is_red_until_drained(tree, capsys):
+    seed(tree, (cfl.leftover_id("bucket", "old-bucket"), "bucket"))
+    assert gate(tree, listing()) == 1
+    assert "is gone from the account" in capsys.readouterr().out
+    assert gate(tree, listing(), "--write-baseline") == 0
+    assert cfl.read_baseline(tree / cfl.BASELINE_REL) == {}
+    assert gate(tree, listing()) == 0
+
+
+def test_a_baseline_write_never_adds_an_id(tree, capsys):
+    seed(tree, (cfl.leftover_id("bucket", "old-bucket"), "bucket"))
+    assert gate(tree, listing(buckets=["old-bucket", "new-bucket"]), "--write-baseline") == 1
+    assert "a baseline only shrinks" in capsys.readouterr().out
+    assert set(cfl.read_baseline(tree / cfl.BASELINE_REL)) == {
+        cfl.leftover_id("bucket", "old-bucket")
+    }
+
+
+def test_a_missing_baseline_is_red_and_seeding_writes_every_current_id(tree, capsys):
+    assert gate(tree, listing(buckets=["a-bucket"])) == 1
+    assert "no baseline" in capsys.readouterr().err
+    assert gate(tree, listing(buckets=["a-bucket"]), "--write-baseline") == 0
+    held = cfl.read_baseline(tree / cfl.BASELINE_REL)
+    assert held == {cfl.leftover_id("bucket", "a-bucket"): "bucket"}
+    assert "a-bucket" not in (tree / cfl.BASELINE_REL).read_text(encoding="utf-8")
+
+
+def test_a_missing_token_is_unchecked_never_green(tree, monkeypatch, capsys):
+    seed(tree)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
+    assert gate(tree, listing()) == 2
+    assert "UNCHECKED" in capsys.readouterr().err
+
+
+def test_an_unreadable_listing_is_unchecked(tree, capsys):
+    seed(tree)
+
+    def broken(path, _token, _jurisdiction=None):
+        raise cfl.CfError("GET %s: HTTP 500" % path, 500)
+
+    assert gate(tree, broken) == 2
+    assert "UNCHECKED" in capsys.readouterr().err
+
+
+def test_a_listing_with_no_worker_cannot_run(tree, capsys):
+    seed(tree)
+    assert gate(tree, listing(scripts=())) == 2
+    assert "CANNOT RUN" in capsys.readouterr().err
+
+
+def test_a_missing_registry_is_unchecked(tree, capsys):
+    seed(tree)
+    inv.inventory_path(tree).unlink()
+    assert gate(tree, listing()) == 2
+    assert "cloud-inventory.json does not exist" in capsys.readouterr().err
+
+
+def test_a_company_shaped_leftover_is_printed_masked(tree, capsys):
+    seed(tree)
+    assert gate(tree, listing(buckets=["configs-globex"])) == 1
+    out = capsys.readouterr().out
+    assert "globex" not in out
+    assert "configs-<company-1>" in out
+
+
+def test_the_report_mode_is_unchanged_and_exits_zero_with_findings(tree, capsys):
+    assert cfl.main([], get=listing(buckets=["stray-bucket"]), root=tree) == 0
+    assert "LEFTOVER bucket stray-bucket" in capsys.readouterr().out
+
+
+def test_write_baseline_outside_check_is_usage(tree):
+    assert cfl.main(["--write-baseline"], get=listing(), root=tree) == 2

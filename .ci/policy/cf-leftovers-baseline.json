@@ -1,0 +1,156 @@
+{
+  "reason": "BLOCKER: the Cloudflare leftovers that existed when check:ci-cf-inventory landed (agent/plans/PLAN-cloud-inventory.md INV2); INV4 triages each one, deletes the test ones through the reaper and registers the real ones, which drains this file to empty.",
+  "_comment": [
+    "Shrink-only baseline of check:ci-cf-inventory (rediacc_ci.housekeeping.cf_leftovers --check;",
+    "agent/plans/PLAN-cloud-inventory.md INV2). Each id is the first 16 hex digits of",
+    "sha256(kind NUL name) of a leftover the gate held on the day it was seeded, so no name is",
+    "written here. A new leftover beside these is red; a held one that is gone is red until",
+    "`--check --write-baseline` drains it, and that write refuses to add an id. INV4 drains it to empty."
+  ],
+  "ids": [
+    {
+      "id": "08cc58f85476d26e",
+      "kind": "bucket"
+    },
+    {
+      "id": "209edaa63cb14adf",
+      "kind": "bucket"
+    },
+    {
+      "id": "37d55315fee524c0",
+      "kind": "bucket"
+    },
+    {
+      "id": "3ea04252b23cf185",
+      "kind": "bucket"
+    },
+    {
+      "id": "3ffed8c28a1096e4",
+      "kind": "bucket"
+    },
+    {
+      "id": "753e00a088659f3e",
+      "kind": "bucket"
+    },
+    {
+      "id": "771e9f37cb769af4",
+      "kind": "bucket"
+    },
+    {
+      "id": "87c15b796eecf272",
+      "kind": "bucket"
+    },
+    {
+      "id": "a838ecb2abdd2fd1",
+      "kind": "bucket"
+    },
+    {
+      "id": "ac243e13759b3baa",
+      "kind": "bucket"
+    },
+    {
+      "id": "bf65007877fce7e3",
+      "kind": "bucket"
+    },
+    {
+      "id": "d635d188eb8f2c0c",
+      "kind": "bucket"
+    },
+    {
+      "id": "e46f21278486f083",
+      "kind": "bucket"
+    },
+    {
+      "id": "eb72c9b4d7cab1a0",
+      "kind": "container"
+    },
+    {
+      "id": "08d0dff8c26905ee",
+      "kind": "d1"
+    },
+    {
+      "id": "3557dc8274ad8cbc",
+      "kind": "d1"
+    },
+    {
+      "id": "5ab65b1152bef134",
+      "kind": "d1"
+    },
+    {
+      "id": "72d2fa34e9179019",
+      "kind": "d1"
+    },
+    {
+      "id": "7dbaac74386ee854",
+      "kind": "d1"
+    },
+    {
+      "id": "f064be3df67c9125",
+      "kind": "d1"
+    },
+    {
+      "id": "0d18293829356d5b",
+      "kind": "do"
+    },
+    {
+      "id": "44762241ee9871c9",
+      "kind": "do"
+    },
+    {
+      "id": "bf0fcc55f3a340d9",
+      "kind": "do"
+    },
+    {
+      "id": "13005b75ba692699",
+      "kind": "queue"
+    },
+    {
+      "id": "84334b72095b6294",
+      "kind": "queue"
+    },
+    {
+      "id": "94d3840e3d018b8f",
+      "kind": "queue"
+    },
+    {
+      "id": "cd376c6f9f797cd6",
+      "kind": "queue"
+    },
+    {
+      "id": "e52255f57651c260",
+      "kind": "queue"
+    },
+    {
+      "id": "177312b0bc4fe871",
+      "kind": "script"
+    },
+    {
+      "id": "61b4f1b783286fb1",
+      "kind": "script"
+    },
+    {
+      "id": "7637159ac5ac7e24",
+      "kind": "script"
+    },
+    {
+      "id": "8edd14f5ec472acc",
+      "kind": "script"
+    },
+    {
+      "id": "c1a402deae8b0bea",
+      "kind": "script"
+    },
+    {
+      "id": "c8465b56bbbb3ae6",
+      "kind": "script"
+    },
+    {
+      "id": "d2506fe2229cae80",
+      "kind": "script"
+    },
+    {
+      "id": "ef92ee1f9e9c7700",
+      "kind": "script"
+    }
+  ]
+}
