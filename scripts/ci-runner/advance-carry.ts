@@ -223,3 +223,65 @@ export function carryStepProblem(
     return `carried-reds.json drops excuses that still cover reds: ${red.join('; ')}.`;
   return undefined;
 }
+
+/**
+ * The first-parent tree chain from `from` to `to`, oldest first, read off `newestFirst` (the `%T` lines of
+ * `git log --first-parent HEAD`). Consecutive repeats (an empty commit) collapse. Undefined when the list holds no
+ * `to` with a `from` below it, and the caller then judges the range as one step. Pure; the twin is
+ * block_unverified_push `tree_chain_between`.
+ */
+export function treeChainBetween(
+  newestFirst: readonly string[],
+  from: string,
+  to: string
+): string[] | undefined {
+  const top = newestFirst.indexOf(to);
+  if (top < 0) return undefined;
+  const bottom = newestFirst.indexOf(from, top + 1);
+  if (bottom < 0) return undefined;
+  const out: string[] = [];
+  for (const t of newestFirst.slice(top, bottom + 1).reverse())
+    if (out[out.length - 1] !== t) out.push(t);
+  return out;
+}
+
+/**
+ * `carryStepProblem` judged COMMIT BY COMMIT over a range (worklist #9b7a2e2d): a carried-reds.json-only commit followed
+ * by a review-record commit is two record-only commits, each admissible alone, and the "alone" rule is about a commit
+ * that mixes the carry file with anything else, never about a range that does. `chain` is the range's tree chain
+ * (`treeChainBetween`); each consecutive pair is diffed and every pair touching the carry file must be a shrink of it
+ * alone. With no usable chain, or a pair git cannot diff, the whole range is judged as one step (the stricter answer).
+ * Pure; the twin is block_unverified_push `carry_range_problem`.
+ */
+export function carryRangeProblem(input: {
+  paths: readonly string[];
+  from: string;
+  to: string;
+  chain: readonly string[] | undefined;
+  diff: (from: string, to: string) => readonly string[] | undefined;
+  textAt: (tree: string) => string | undefined;
+  judged: Judged;
+}): string | undefined {
+  const { from, to, chain } = input;
+  let steps: Array<[string, string, readonly string[]]> = [[from, to, input.paths]];
+  if (
+    chain !== undefined &&
+    chain.length > 2 &&
+    chain[0] === from &&
+    chain[chain.length - 1] === to
+  ) {
+    const perCommit: Array<[string, string, readonly string[]]> = [];
+    for (let k = 1; k < chain.length; k++) {
+      const p = input.diff(chain[k - 1], chain[k]);
+      if (p === undefined) break;
+      perCommit.push([chain[k - 1], chain[k], p]);
+    }
+    if (perCommit.length === chain.length - 1) steps = perCommit;
+  }
+  for (const [a, b, p] of steps) {
+    if (!p.includes(CARRIED_REL)) continue;
+    const problem = carryStepProblem(p, a, b, input.textAt, input.judged);
+    if (problem !== undefined) return problem;
+  }
+  return undefined;
+}

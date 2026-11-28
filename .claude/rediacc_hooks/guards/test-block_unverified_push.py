@@ -1431,6 +1431,46 @@ cases.append(
     )
 )
 
+# G3-7b. ADMITTED (worklist #9b7a2e2d): the same two halves as G3-7 in TWO commits, the carry shrink first and the review record after, behind ONE advance step over both. Each commit is judged on its own diff (`carry_range_problem`), so the step is a shrink of the carry file alone followed by a record-only commit; G3-7 above is the control that one commit touching both still refuses.
+w, t0 = adv_world("carry-then-review", carried_doc=carry_doc(keyed(K1, K2)), policy=CARRY_POLICY)
+carry_commit(w, carry_doc(keyed(K1)))
+t2 = adv_commit(w, REVIEW)
+adv_receipt(
+    w,
+    t0,
+    [step(t0, t2, dict(CARRY_READER, **BOTH_REVIEW_READERS), paths=(GM.CARRIED_REL, REVIEW))],
+    exitCode=1,
+    failed=[TRAILERS],
+    findings={TRAILERS: [K1]},
+)
+CARRY_WORLDS.append(("G3: a carry-shrink commit then a review commit advance as one step", 0, w))
+# The hint (no advance recorded yet) is the same predicate: it must say the runner will advance, not run the lane.
+w, t0 = adv_world(
+    "carry-then-review-no-advance", carried_doc=carry_doc(keyed(K1, K2)), policy=CARRY_POLICY
+)
+carry_commit(w, carry_doc(keyed(K1)))
+adv_commit(w, REVIEW)
+adv_receipt(w, t0, None, exitCode=1, failed=[TRAILERS], findings={TRAILERS: [K1]})
+_err = drive(w, ADV_PUSH)[1]
+cases.append(
+    (
+        True,
+        "ci:quick will advance (record-only)." in _err and "changed together" not in _err,
+        "#9b7a2e2d: a carry-shrink commit then a review commit, with no advance, says advance",
+    )
+)
+cases.extend(
+    [
+        (
+            ["a", "b", "c"],
+            GM.tree_chain_between(["c", "c", "b", "a", "z"], "a", "c"),
+            "chain: oldest first, an empty commit collapses",
+        ),
+        (None, GM.tree_chain_between(["c", "b"], "a", "c"), "chain: no `from` below `to` is None"),
+        (None, GM.tree_chain_between(["b", "a"], "a", "c"), "chain: no `to` is None"),
+    ]
+)
+
 # G3-8. REFUSED: K2 removed while the receipt still emits it. carried_verdict would refuse too (a NEW finding); the message proves the step rule named it first.
 w, t0, t1 = carry_world(
     "carry-remove-still-red",
@@ -3589,10 +3629,11 @@ def parity_cases():
             case["receipt"],
             case["headTree"],
             records,
-            lambda _a, _b: case["paths"],
+            lambda a, b: case.get("diffs", {}).get("%s..%s" % (a, b), case["paths"]),
             known=set(case["known"]) if "known" in case else None,
             entries_at=lambda t: [tuple(e) for e in entries[t]] if t in entries else None,
             carried_at=carried_at,
+            chain_at=lambda _a, _b: case.get("chain"),
         )
         if got["kind"] == "full":
             return {"kind": "full", "code": got["code"]}

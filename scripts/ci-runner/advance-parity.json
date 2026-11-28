@@ -7,6 +7,7 @@
     "make fails one of them. The token <carried-reds> stands for the carry file path (CARRIED_REL on both sides). `policy` is the record policy document (null: the tree has none), `paths` the diff",
     "(null: git cannot list it), `known` the manifest ids, `entries` each tree's ls-tree rows [mode, type, oid, path],",
     "`carried` each tree's carry file (a document, or raw text). `expect` is {kind: full, code} or",
+    "`chain` (optional) is the range's first-parent tree chain, oldest first, and `diffs` the per-commit diff keyed \"<a>..<b>\"; with a chain each carry-file commit is judged on its own diff (worklist #9b7a2e2d), without one the range is one step.",
     "{kind: advance, readers, refresh}."
   ],
   "cases": [
@@ -2475,6 +2476,440 @@
             }
           ]
         }
+      }
+    },
+    {
+      "name": "a carry-file commit then a review commit advances: each commit is judged alone (worklist #9b7a2e2d)",
+      "receipt": {
+        "schema": 2,
+        "whole": true,
+        "headTree": "T0",
+        "exitCode": 0,
+        "failed": [],
+        "advances": [],
+        "gates": {}
+      },
+      "headTree": "T2",
+      "policy": {
+        "version": 1,
+        "records": [
+          {
+            "glob": "agent/reviews/**",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:plan",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/worklist/*.jsonl",
+            "except": [
+              "agent/worklist/x.jsonl"
+            ],
+            "readers": [
+              {
+                "id": "g:tree",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/r?v.md",
+            "except": [],
+            "readers": []
+          },
+          {
+            "glob": "agent/**/STATE.md",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:state",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/d778/STATE.md",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:plan",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "<carried-reds>",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:carry",
+                "evidence": "fixture"
+              }
+            ]
+          }
+        ]
+      },
+      "paths": [
+        "<carried-reds>",
+        "agent/reviews/a"
+      ],
+      "expect": {
+        "kind": "advance",
+        "readers": [
+          "g:carry",
+          "g:plan"
+        ],
+        "refresh": []
+      },
+      "known": [
+        "g:plan",
+        "g:tree",
+        "g:state",
+        "g:carry",
+        "g:other"
+      ],
+      "carried": {
+        "T0": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": [
+                "k1",
+                "k2"
+              ],
+              "reason": "Fixture reason, written long enough to clear the eighty character substance bar of the carry file."
+            }
+          ]
+        },
+        "T1": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": [
+                "k1"
+              ],
+              "reason": "Fixture reason, written long enough to clear the eighty character substance bar of the carry file."
+            }
+          ]
+        },
+        "T2": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": [
+                "k1"
+              ],
+              "reason": "Fixture reason, written long enough to clear the eighty character substance bar of the carry file."
+            }
+          ]
+        }
+      },
+      "chain": [
+        "T0",
+        "T1",
+        "T2"
+      ],
+      "diffs": {
+        "T0..T1": [
+          "<carried-reds>"
+        ],
+        "T1..T2": [
+          "agent/reviews/a"
+        ]
+      }
+    },
+    {
+      "name": "one commit of a chain touching the carry file and a review runs the lane",
+      "receipt": {
+        "schema": 2,
+        "whole": true,
+        "headTree": "T0",
+        "exitCode": 0,
+        "failed": [],
+        "advances": [],
+        "gates": {}
+      },
+      "headTree": "T2",
+      "policy": {
+        "version": 1,
+        "records": [
+          {
+            "glob": "agent/reviews/**",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:plan",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/worklist/*.jsonl",
+            "except": [
+              "agent/worklist/x.jsonl"
+            ],
+            "readers": [
+              {
+                "id": "g:tree",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/r?v.md",
+            "except": [],
+            "readers": []
+          },
+          {
+            "glob": "agent/**/STATE.md",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:state",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/d778/STATE.md",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:plan",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "<carried-reds>",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:carry",
+                "evidence": "fixture"
+              }
+            ]
+          }
+        ]
+      },
+      "paths": [
+        "<carried-reds>",
+        "agent/reviews/a",
+        "agent/reviews/b"
+      ],
+      "expect": {
+        "kind": "full",
+        "code": "carry-file"
+      },
+      "known": [
+        "g:plan",
+        "g:tree",
+        "g:state",
+        "g:carry",
+        "g:other"
+      ],
+      "carried": {
+        "T0": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": [
+                "k1",
+                "k2"
+              ],
+              "reason": "Fixture reason, written long enough to clear the eighty character substance bar of the carry file."
+            }
+          ]
+        },
+        "T1": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": [
+                "k1",
+                "k2"
+              ],
+              "reason": "Fixture reason, written long enough to clear the eighty character substance bar of the carry file."
+            }
+          ]
+        },
+        "T2": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": [
+                "k1"
+              ],
+              "reason": "Fixture reason, written long enough to clear the eighty character substance bar of the carry file."
+            }
+          ]
+        }
+      },
+      "chain": [
+        "T0",
+        "T1",
+        "T2"
+      ],
+      "diffs": {
+        "T0..T1": [
+          "agent/reviews/b"
+        ],
+        "T1..T2": [
+          "<carried-reds>",
+          "agent/reviews/a"
+        ]
+      }
+    },
+    {
+      "name": "a widening carry-file commit behind a later shrink runs the lane, though the range as a whole shrinks",
+      "receipt": {
+        "schema": 2,
+        "whole": true,
+        "headTree": "T0",
+        "exitCode": 0,
+        "failed": [],
+        "advances": [],
+        "gates": {}
+      },
+      "headTree": "T2",
+      "policy": {
+        "version": 1,
+        "records": [
+          {
+            "glob": "agent/reviews/**",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:plan",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/worklist/*.jsonl",
+            "except": [
+              "agent/worklist/x.jsonl"
+            ],
+            "readers": [
+              {
+                "id": "g:tree",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/r?v.md",
+            "except": [],
+            "readers": []
+          },
+          {
+            "glob": "agent/**/STATE.md",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:state",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/d778/STATE.md",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:plan",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "<carried-reds>",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:carry",
+                "evidence": "fixture"
+              }
+            ]
+          }
+        ]
+      },
+      "paths": [
+        "<carried-reds>"
+      ],
+      "expect": {
+        "kind": "full",
+        "code": "carry-file"
+      },
+      "known": [
+        "g:plan",
+        "g:tree",
+        "g:state",
+        "g:carry",
+        "g:other"
+      ],
+      "carried": {
+        "T0": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": [
+                "k1",
+                "k2"
+              ],
+              "reason": "Fixture reason, written long enough to clear the eighty character substance bar of the carry file."
+            }
+          ]
+        },
+        "T1": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": [
+                "k1",
+                "k2",
+                "k3"
+              ],
+              "reason": "Fixture reason, written long enough to clear the eighty character substance bar of the carry file."
+            }
+          ]
+        },
+        "T2": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": [
+                "k1"
+              ],
+              "reason": "Fixture reason, written long enough to clear the eighty character substance bar of the carry file."
+            }
+          ]
+        }
+      },
+      "chain": [
+        "T0",
+        "T1",
+        "T2"
+      ],
+      "diffs": {
+        "T0..T1": [
+          "<carried-reds>"
+        ],
+        "T1..T2": [
+          "<carried-reds>"
+        ]
       }
     },
     {

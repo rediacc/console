@@ -36,6 +36,7 @@ WHAT THIS GUARD USED TO INHERIT FROM `shellscan.target_root`: the TAB-after-`-C`
 
 import datetime
 import hashlib
+import itertools
 import json
 import os
 import pathlib
@@ -992,14 +993,6 @@ def carry_from_raw(text, tree):
     return (carried, patterns), None
 
 
-def _carried_at_tree(root, tree):
-    """((`parse_carried` map, patterns), None) for carried-reds.json as committed in `tree`, or (None, why)."""
-    text, why = _carry_raw_at(root, tree)
-    if why is not None:
-        return None, why
-    return carry_from_raw(text, tree)
-
-
 def carry_step_problem(paths, old, new, judged):
     """(kind, detail) for why a step touching carried-reds.json is not a SHRINK of it, else None. PURE: `old`/`new` are `carry_from_raw` results, so the guard's step rule and the advance plan judge one thing. Kinds: `alone` (detail: the other paths), `unjudged` (why), `widened` (phrases), `removed` (phrases)."""
     others = sorted(p for p in paths if p != CARRIED_REL)
@@ -1019,13 +1012,75 @@ def carry_step_problem(paths, old, new, judged):
     return None
 
 
+def tree_chain_between(newest_first, frm, to):
+    """The first-parent tree chain from `frm` to `to`, oldest first, read off `newest_first` (the `%T` lines of `git log --first-parent HEAD`); consecutive repeats (an empty commit) collapse. None when the list holds no `to` with a `frm` below it, and the caller then judges the range as one step. PURE; the twin is scripts/ci-runner/advance-carry.ts `treeChainBetween`."""
+    try:
+        top = newest_first.index(to)
+        bottom = newest_first.index(frm, top + 1)
+    except ValueError:
+        return None
+    out = []
+    for t in reversed(newest_first[top : bottom + 1]):
+        if not out or out[-1] != t:
+            out.append(t)
+    return out
+
+
+def _tree_chain(root, frm, to):
+    """`tree_chain_between` over this checkout's first-parent history from HEAD, or None when git cannot list it."""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", root, "log", "--first-parent", "--format=%T", "-n", "2000", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError:
+        return None
+    if proc.returncode != 0:
+        return None
+    return tree_chain_between(proc.stdout.split(), frm, to)
+
+
+def carry_range_problem(paths, frm, to, chain, diff, carried_at, judged):
+    """`carry_step_problem` judged COMMIT BY COMMIT over a range (worklist #9b7a2e2d), as (kind, detail) or None.
+
+    A carried-reds.json-only commit followed by a review-record commit is two record-only commits, each admissible alone; the `alone` rule is about a commit that mixes the carry file with anything else, never about a range that does. `chain` is the range's tree chain (`tree_chain_between`): each consecutive pair is diffed with `diff(a, b)` and every pair touching the carry file must be a shrink of it alone. With no usable chain, or a pair git cannot diff, the whole range is judged as one step (the stricter answer). `carried_at(tree)` is the carry file's text at a tree (None when absent). PURE over its callables; the twin is scripts/ci-runner/advance-carry.ts `carryRangeProblem`.
+    """
+    steps = [(frm, to, paths)]
+    if chain is not None and len(chain) > 2 and chain[0] == frm and chain[-1] == to:
+        per_commit = []
+        for a, b in itertools.pairwise(chain):
+            p = diff(a, b)
+            if p is None:
+                break
+            per_commit.append((a, b, p))
+        if len(per_commit) == len(chain) - 1:
+            steps = per_commit
+    for a, b, p in steps:
+        if CARRIED_REL not in p:
+            continue
+        problem = carry_step_problem(
+            p, carry_from_raw(carried_at(a), a), carry_from_raw(carried_at(b), b), judged
+        )
+        if problem is not None:
+            return problem
+    return None
+
+
 def carried_shrink_refusal(root, frm, to, paths, judged):
     """Why a step touching carried-reds.json is not a SHRINK of it, else None (G3, agent/plans/PLAN-ciquick-green-then-batch.md).
 
     The file is a record (.ci/policy/record-paths.json) only for a commit that can make the push verdict stricter and never laxer: the step touches that file and nothing else, both trees carry a well-formed file, read here from git rather than from any claim in the step, `new` excuses nothing `old` did not (`carried_widening`), and no excuse it drops still covers a red in the receipt (`removed_still_red`; carried_verdict would refuse that push anyway, and here it is named at the step). This rule holds whatever the record policy says, so a policy edit cannot turn the carry file into a plain record.
     """
-    problem = carry_step_problem(
-        paths, _carried_at_tree(root, frm), _carried_at_tree(root, to), judged
+    problem = carry_range_problem(
+        paths,
+        frm,
+        to,
+        _tree_chain(root, frm, to),
+        lambda a, b: _diff_names(root, a, b),
+        lambda t: _carry_raw_at(root, t)[0],
+        judged,
     )
     if problem is None:
         return None
@@ -1230,10 +1285,12 @@ def carried_over_paths(gates, paths, frm, to, entries_at):
     return sorted(out)
 
 
-def plan_advance(receipt, head_tree, records, diff, known=None, entries_at=None, carried_at=None):
+def plan_advance(
+    receipt, head_tree, records, diff, known=None, entries_at=None, carried_at=None, chain_at=None
+):
     """THE RECORD-ONLY DECISION, shared with scripts/ci-runner/run.ts `planAdvance` (PLAN-ciquick-gate-contract R1). PURE over its callables.
 
-    `records` is the parsed record policy, a string saying why it cannot be used, or None when the tree has none. `diff(frm, to)` lists the changed paths (None when git cannot), `known` the manifest gate ids (None skips that check), `entries_at(tree)` a tree's ls-tree entries (for carried `lists`/`names` inputs), and `carried_at(tree)` carried-reds.json text at a tree (None when absent).
+    `records` is the parsed record policy, a string saying why it cannot be used, or None when the tree has none. `diff(frm, to)` lists the changed paths (None when git cannot), `known` the manifest gate ids (None skips that check), `entries_at(tree)` a tree's ls-tree entries (for carried `lists`/`names` inputs), `carried_at(tree)` carried-reds.json text at a tree (None when absent), and `chain_at(frm, to)` the first-parent tree chain of the range (`tree_chain_between`; None judges the range as one step), so a carry-file commit is judged on its own diff.
 
     Returns `{"kind": "full", "code", "why"}` or `{"kind": "advance", "from", "to", "paths", "readers", "refresh"}`. `readers` are the gates the touched records list; `refresh` the carried verdicts whose inputs the step touched. An advance runs both sets and nothing else: a carried verdict whose inputs moved only through record paths is re-run alone, never the lane (on 2026-11-28 this guard said "advance" and the runner ran the whole lane four times over three such carried gates).
 
@@ -1324,11 +1381,13 @@ def plan_advance(receipt, head_tree, records, diff, known=None, entries_at=None,
     if CARRIED_REL in paths:
         rf = r.get("findings")
         judged = {"failed": set(failed), "findings": rf if isinstance(rf, dict) else {}}
-        fetch = carried_at or (lambda _t: None)
-        problem = carry_step_problem(
+        problem = carry_range_problem(
             paths,
-            carry_from_raw(fetch(frm), frm),
-            carry_from_raw(fetch(head_tree), head_tree),
+            frm,
+            head_tree,
+            chain_at(frm, head_tree) if chain_at is not None else None,
+            diff,
+            carried_at or (lambda _t: None),
             judged,
         )
         if problem is not None:
@@ -1382,6 +1441,7 @@ def no_advance_hint(root, receipt, tree):
         known=None,
         entries_at=entries_at,
         carried_at=lambda t: _carry_raw_at(root, t)[0] if TREE_RE.match(t or "") else None,
+        chain_at=lambda a, b: _tree_chain(root, a, b),
     )
     if plan["kind"] == "full":
         return "  %s\n  %s" % (plan["why"], WHOLE_LANE)

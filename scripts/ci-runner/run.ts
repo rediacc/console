@@ -46,7 +46,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { accountUnitCarrySelftest } from './account-unit-carry';
-import { CARRIED_REL, carryStepProblem } from './advance-carry';
+import { CARRIED_REL, carryRangeProblem, treeChainBetween } from './advance-carry';
 import {
   CORES_ENV,
   type ExecOutcome,
@@ -4628,6 +4628,8 @@ async function selftest(): Promise<number> {
           headTree: string;
           policy: unknown;
           paths: string[] | null;
+          chain?: string[];
+          diffs?: Record<string, string[]>;
           known?: string[];
           entries?: Record<string, [string, string, string, string][]>;
           carried?: Record<string, unknown>;
@@ -4639,7 +4641,8 @@ async function selftest(): Promise<number> {
           receipt: c.receipt,
           headTree: c.headTree,
           policy: c.policy === null ? undefined : parseRecordPolicy(JSON.stringify(c.policy)),
-          diff: () => c.paths ?? undefined,
+          diff: (a, b) => c.diffs?.[`${a}..${b}`] ?? c.paths ?? undefined,
+          chainAt: () => c.chain,
           known: c.known === undefined ? undefined : new Set(c.known),
           entriesAt: (t) =>
             c.entries?.[t]?.map(([mode, type, oid, p]) => ({ mode, type, oid, path: p })),
@@ -4667,6 +4670,13 @@ async function selftest(): Promise<number> {
               `${c.name}: got ${JSON.stringify(verdictOf(c))}, want ${JSON.stringify(c.expect)}`
           )
           .join('; ')}`
+      );
+      // block_unverified_push tree_chain_between is the twin (test-block_unverified_push.py, the same three cases).
+      require_(
+        treeChainBetween(['c', 'c', 'b', 'a', 'z'], 'a', 'c')?.join() === 'a,b,c' &&
+          treeChainBetween(['c', 'b'], 'a', 'c') === undefined &&
+          treeChainBetween(['b', 'a'], 'a', 'c') === undefined,
+        'treeChainBetween: oldest first, an empty commit collapses, a missing end is undefined'
       );
     }
     require_(
@@ -6475,6 +6485,8 @@ function planAdvance(input: {
   entriesAt?: (tree: string) => readonly LsEntry[] | undefined;
   /** carried-reds.json text at a tree, undefined when absent; read only when the step touches that file. */
   carriedAt?: (tree: string) => string | undefined;
+  /** The first-parent tree chain from the step's start to HEAD^{tree}, oldest first (`treeChainBetween`), so a carry-file commit is judged on its own diff; undefined judges the range as one step. */
+  chainAt?: (from: string, to: string) => readonly string[] | undefined;
 }): AdvancePlan {
   const full = (code: AdvanceRefusal, why: string): AdvancePlan => ({ kind: 'full', code, why });
   const r = input.receipt as Partial<Receipt> | null | undefined;
@@ -6544,21 +6556,23 @@ function planAdvance(input: {
       'red-reader',
       `the receipt is red on ${redReaders.join(', ')}, which read(s) the changed record path(s); the lane must judge them again`
     );
-  // A CARRY-FILE STEP: the push guard admits it only as a shrink of that file alone (`carried_shrink_refusal`), so an advance over anything else would be written here and refused there.
+  // A CARRY-FILE COMMIT: the push guard admits it only as a shrink of that file alone (`carried_shrink_refusal`), judged per commit of the range on both sides (`carryRangeProblem`), so an advance over anything else would be written here and refused there.
   if (paths.includes(CARRIED_REL)) {
-    const problem = carryStepProblem(
+    const problem = carryRangeProblem({
       paths,
-      start,
-      input.headTree,
-      input.carriedAt ?? (() => undefined),
-      {
+      from: start,
+      to: input.headTree,
+      chain: input.chainAt?.(start, input.headTree),
+      diff: input.diff,
+      textAt: input.carriedAt ?? (() => undefined),
+      judged: {
         failed: new Set(failed),
         findings:
           r.findings !== null && typeof r.findings === 'object'
             ? (r.findings as Record<string, unknown>)
             : {},
-      }
-    );
+      },
+    });
     if (problem !== undefined) return full('carry-file', problem);
   }
   // A CARRIED VERDICT OVER A TOUCHED INPUT (`carriedOverPaths`): the push guard recomputes it at the pushed tree, so the step re-runs it beside the readers and refreshes its entry. A carried RED over a touched input falls under the red rule.
@@ -7192,6 +7206,10 @@ async function main(): Promise<number> {
         gitTry(['diff', '--name-only', '--no-renames', from, to])?.split('\n').filter(Boolean),
       known: new Set(specs.map((spec) => spec.id)),
       carriedAt: (tree) => gitTry(['show', `${tree}:${CARRIED_REL}`]),
+      chainAt: (from, to) => {
+        const log = gitTry(['log', '--first-parent', '--format=%T', '-n', '2000', 'HEAD']);
+        return log === undefined ? undefined : treeChainBetween(log.split('\n'), from, to);
+      },
       entriesAt: (() => {
         const memo = new Map<string, LsEntry[] | undefined>();
         return (tree: string) => {
