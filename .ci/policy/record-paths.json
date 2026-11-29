@@ -1422,6 +1422,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:test-workers",
+          "evidence": "scripts/ci-runner/gates.lock.json:3383 (declared) lists .ci/config"
         }
       ],
       "notReaders": [
@@ -2223,6 +2227,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:test-workers",
+          "evidence": "scripts/ci-runner/gates.lock.json:3383 (declared) lists .ci/config"
         }
       ],
       "notReaders": [

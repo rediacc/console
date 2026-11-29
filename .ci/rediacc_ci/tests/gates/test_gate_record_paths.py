@@ -168,6 +168,7 @@ PLAN_RECORDS = (
 #: 2026-11-29 (PLAN-ciquick-gate-contract K1): 59 -> 68. Nine whole-tree gates were narrowed to traced inputs: their source sweeps skip agent/ (rediacc_ci/record_dirs.py), so they no longer cite records by listing them, and their lock entries now declare inputs where none stood. Through those declarations check:ci-domain-partition and check:ci-gate-tree-writes read every record (`names: ['**']`: a whole-name-set `git ls-files` each runs), and env-file-adoption, label-refs, locale-sources, npmrc, python-gate-deps, shell-lint and shell-size read plan-boxes.json (`lists` holds `.ci/config`, the parent of that record). Before, all nine were whole-tree, so each ran on every commit.
 #: 2026-11-29 (0b0b722b8a skip-constructs gate): 68 -> 69. check:ci-skip-constructs runs a name-only `git ls-files` over the whole tree (`names: ['**']`), so a new record file changes the name set it reads and it joins the readers of every record, like check:ci-domain-partition. It reads nothing under agent/ (EXCLUDED_PREFIXES), but a `:(exclude)` pathspec reaches the trace as the whole name set (record_dirs.py), so the declaration cannot be narrowed.
 #: 2026-11-29 (68a83e1325 and 7b14bcfe49): 69 -> 71. check:ci-deploy-inventory-static's declared set was replaced by its trace, which folds to `names: ['**']` (a whole-name-set listing), so it joins the readers of every record like check:ci-domain-partition. check:ci-gate-paths-honest became a gate whose leaf is trace-honest.ts, and its import closure reaches path-trace.ts, which cites agent/reviews/**, agent/worklist/*.jsonl and .ci/config/plan-boxes.json, globs `agent/**` and `*.md`: it re-traces gates whose inputs include the records, so it is a reader on the over-count rule.
+#: 2026-11-30 (ci:quick run 9, the cold-cache re-trace of check:test-workers): 71 -> 72. Traced on a cold vitest module cache, the state a CI checkout starts in, check:test-workers probes .ci/config/package.json (Node's nearest-package.json lookup for the ops-health.json that workers/ops-health/src/config.ts imports), which path-trace folds to `lists: ['.ci/config']`, so it joins the readers of .ci/config/plan-boxes.json (and carried-reds.json) like check:ci-actionlint. It reads no agent/ record, so a plan commit re-runs it only when that commit touches plan-boxes.json.
 PLAN_READERS = frozenset(
     {
         "check:ci-account-env-retired",
@@ -241,6 +242,7 @@ PLAN_READERS = frozenset(
         "check:ci-typecheck-scope-coverage",
         "check:ci-unverified-downloads",
         "check:cli-examples",
+        "check:test-workers",
     }
 )
 #: The gates whose subject is the plan files. Each must be derived for the plan glob itself, whatever else moves.
@@ -355,8 +357,8 @@ def test_the_plan_records_have_exactly_the_measured_readers(real_derivation):
         readers |= set(derived[glob]) - set(by_glob[glob]["notReaders"])
         declared |= set(by_glob[glob]["readers"])
     assert readers == PLAN_READERS, (sorted(readers - PLAN_READERS), sorted(PLAN_READERS - readers))
-    # The dated comments above are the decision record and say 69; the literal is the set they count.
-    assert len(PLAN_READERS) == 71, "PLAN_READERS holds %d; update the dated comments" % len(
+    # The dated comments above are the decision record and say 72; the literal is the set they count.
+    assert len(PLAN_READERS) == 72, "PLAN_READERS holds %d; update the dated comments" % len(
         PLAN_READERS
     )
     assert declared == PLAN_READERS, sorted(declared ^ PLAN_READERS)
