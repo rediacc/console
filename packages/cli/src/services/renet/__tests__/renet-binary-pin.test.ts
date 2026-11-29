@@ -1,5 +1,6 @@
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import * as fs from 'node:fs';
+import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -97,6 +98,24 @@ describe('deltaSyncBinary host-key pinning', () => {
   });
 });
 
+/** Resolve once 127.0.0.1:port accepts a TCP connection, polling every 50 ms; reject after `timeoutMs`. */
+async function waitForListen(port: number, timeoutMs: number): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const open = await new Promise<boolean>((resolve) => {
+      const sock = net.connect({ host: '127.0.0.1', port }, () => {
+        sock.destroy();
+        resolve(true);
+      });
+      sock.on('error', () => resolve(false));
+    });
+    if (open) return;
+    if (Date.now() > deadline)
+      throw new Error(`sshd did not listen on ${port} within ${timeoutMs} ms`);
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
+
 const haveOpenSsh = fs.existsSync('/usr/sbin/sshd') && fs.existsSync('/usr/bin/ssh-keygen');
 
 describe.skipIf(!haveOpenSsh)('real OpenSSH with the built options', () => {
@@ -129,7 +148,8 @@ describe.skipIf(!haveOpenSsh)('real OpenSSH with the built options', () => {
       sshd = spawn('/usr/sbin/sshd', ['-D', '-e', '-f', path.join(dir, 'sshd_config')], {
         stdio: 'ignore',
       });
-      await new Promise((r) => setTimeout(r, 800));
+      // sshd listens when it is ready, not after a fixed sleep: a loaded machine (ci:quick beside other gates) took over 800 ms.
+      await waitForListen(port, 10_000);
       const line = (n: string) => {
         const [algo, key] = fs.readFileSync(path.join(dir, `${n}.pub`), 'utf8').split(' ');
         return `[127.0.0.1]:${port} ${algo} ${key}\n`;
