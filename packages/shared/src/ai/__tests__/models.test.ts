@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { WK_CLAUDE_HAIKU_MODEL } from '../../config/well-known.generated.js';
 import { CLAUDE_MODELS, fallbackModels, getPreset, mergeModelLists } from '../index.js';
 
 describe('fallbackModels', () => {
@@ -8,7 +9,7 @@ describe('fallbackModels', () => {
       'claude-fable-5-2',
       'claude-opus-5-5',
       'claude-sonnet-5-5',
-      'claude-haiku-5-5',
+      WK_CLAUDE_HAIKU_MODEL,
     ]);
     expect(
       fallbackModels({ preset: 'anthropic', format: 'anthropic-messages' }).map((m) => m.id)

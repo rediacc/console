@@ -8,6 +8,7 @@
  * merges that list with the fallback below, so the model field always offers something when the
  * listing is unavailable. The model stays free text either way.
  */
+import { WK_CLAUDE_HAIKU_MODEL } from '../config/well-known.generated.js';
 import type { ProfileFormat } from './profile.js';
 
 /** One model a profile may name. */
@@ -39,7 +40,7 @@ export const CLAUDE_MODELS: readonly ModelEntry[] = [
   { id: 'claude-fable-5-2', displayName: 'Claude Fable 5.2' },
   { id: 'claude-opus-5-5', displayName: 'Claude Opus 5.5' },
   { id: 'claude-sonnet-5-5', displayName: 'Claude Sonnet 5.5' },
-  { id: 'claude-haiku-5-5', displayName: 'Claude Haiku 5.5' },
+  { id: WK_CLAUDE_HAIKU_MODEL, displayName: 'Claude Haiku 5.5' },
 ];
 
 /** The model an Anthropic profile starts with. */

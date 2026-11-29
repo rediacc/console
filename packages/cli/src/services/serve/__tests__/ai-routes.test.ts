@@ -27,7 +27,10 @@ await vi.hoisted(async () => {
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
 });
 
-import { WK_ANTHROPIC_API_BASE } from '@rediacc/shared/config/well-known.generated';
+import {
+  WK_ANTHROPIC_API_BASE,
+  WK_OPENAI_API_BASE,
+} from '@rediacc/shared/config/well-known.generated';
 import {
   AI_APPROVAL_COMMAND_MISMATCH,
   AI_APPROVAL_UNKNOWN,
@@ -917,7 +920,7 @@ describe('POST /v1/ai/models', () => {
             ...profileOf('gpt-4.1'),
             format: 'openai-chat',
             authScheme: 'bearer',
-            baseURL: 'https://api.openai.com/v1',
+            baseURL: WK_OPENAI_API_BASE,
           },
         },
         default: 'main',
@@ -929,7 +932,7 @@ describe('POST /v1/ai/models', () => {
       models: [{ id: 'gpt-4.1', createdAt: new Date(1_744_000_000_000).toISOString() }],
     });
     expect(seen).toHaveLength(1);
-    expect(seen[0].url).toBe('https://api.openai.com/v1/models');
+    expect(seen[0].url).toBe(`${WK_OPENAI_API_BASE}/models`);
     expect(seen[0].headers.authorization).toBe('Bearer sk-test');
     expect(seen[0].headers['anthropic-version']).toBeUndefined();
   });
