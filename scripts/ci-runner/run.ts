@@ -4085,13 +4085,17 @@ async function selftest(): Promise<number> {
           pollMs?: number;
           batch?: { abandoned: boolean };
         } = {}
-      ): Promise<{ startedAt: number[]; said: string[]; ok: boolean }> => {
+      ): Promise<{ startedAt: number[]; said: string[]; ok: boolean; reads: number }> => {
         const clock = opts.clock ?? virtualClock();
         const t1 = clock.now();
         const startedAt: number[] = [];
         const said: string[] = [];
+        let reads = 0;
         const load: LoadGate = {
-          read: () => (opts.batch?.abandoned === true ? undefined : read(clock.now() - t1)),
+          read: () => {
+            reads += 1;
+            return opts.batch?.abandoned === true ? undefined : read(clock.now() - t1);
+          },
           cores: 4,
           maxWaitMs: opts.maxWaitMs ?? LOAD_WAIT_MAX_MS,
           pollMs: opts.pollMs ?? LOAD_POLL_MS,
@@ -4111,13 +4115,20 @@ async function selftest(): Promise<number> {
             return { code: 0, stdout: '', stderr: '', ms: 1 };
           },
         });
-        return { startedAt, said, ok: out.every((r) => r.status === 'ok') };
+        return { startedAt, said, ok: out.every((r) => r.status === 'ok'), reads };
       };
-      // ISOLATION: the simulated runs below see a real host load of 1000 (os.loadavg patched for their duration) and race a real 10 s timer. A pool that read the real load or slept on a real timer would hold `calm`, or need 120 s of wall for `high`, and fail here.
+      // ISOLATION: the real load reader is poisoned for the simulated runs (os.loadavg reports 1000 and counts its callers) and they race a real 10 s timer. The poison is first shown to reach the production reader (loadGateFor's), then the simulated runs must call it zero times while their injected readers are called: a pool that read the real load fails on the count (and on `calm`), and one that slept on a real timer needs 120 s of wall for `high` and fails on the race.
       const STALL_MS = 60;
       const realLoadavg = os.loadavg;
       const wallStart = Date.now();
-      os.loadavg = () => [1000, 1000, 1000];
+      let realReads = 0;
+      os.loadavg = () => {
+        realReads += 1;
+        return [1000, 1000, 1000];
+      };
+      const poisonSeen = loadGateFor(undefined, false)?.read();
+      const poisonReads = realReads;
+      realReads = 0;
       let simulated:
         | {
             high: Awaited<ReturnType<typeof loadRun>>;
@@ -4128,8 +4139,9 @@ async function selftest(): Promise<number> {
             fired: number;
           }
         | 'real-timer';
+      let realTimer: NodeJS.Timeout | undefined;
+      let leakedReads = 0;
       try {
-        let realTimer: NodeJS.Timeout | undefined;
         simulated = await Promise.race([
           (async () => {
             const counted = virtualClock();
@@ -4154,10 +4166,19 @@ async function selftest(): Promise<number> {
             realTimer = setTimeout(() => resolve('real-timer'), 10_000);
           }),
         ]);
-        clearTimeout(realTimer);
       } finally {
+        clearTimeout(realTimer);
+        leakedReads = realReads;
         os.loadavg = realLoadavg;
       }
+      require_(
+        poisonSeen === 1000 && poisonReads === 1,
+        `CONTROL: the poisoned os.loadavg must reach the production load reader, or the zero-reads check below proves nothing, got ${poisonSeen} after ${poisonReads} read(s)`
+      );
+      require_(
+        leakedReads === 0,
+        `the simulated load runs must read only their injected readers, but the real load reader (os.loadavg) was called ${leakedReads} time(s)`
+      );
       batch.abandoned = simulated === 'real-timer';
       const wallMs = Date.now() - wallStart;
       require_(
@@ -4172,6 +4193,7 @@ async function selftest(): Promise<number> {
             high.startedAt[0] >= LOAD_WAIT_MAX_MS &&
             high.startedAt[0] <= LOAD_WAIT_MAX_MS + LOAD_POLL_MS &&
             high.said.length === 2 &&
+            high.reads >= LOAD_WAIT_MAX_MS / LOAD_POLL_MS &&
             /holding gate starts for up to 120 s/.test(high.said[0]) &&
             /starting gates anyway/.test(high.said[1]) &&
             fired >= LOAD_WAIT_MAX_MS / LOAD_POLL_MS,
