@@ -285,7 +285,7 @@ V_BG_ORPHAN = (
     "tree. A declared task is not excused: a pure wait loop does no work (the harness already "
     "notifies when a task ends), one waiter per target is enough, and a finished sub-agent's "
     "shell has nobody left to read it; a stdin-starved shell (a process blocked reading the "
-    "harness's own stdin with no CPU) can never finish: its kill line is `TaskStop <task id>`. "
+    "harness's own stdin with no CPU) can never finish: its kill line is `TaskStop <task id>` when its output names a task, else the group or pid kill the row prints. "
     "Exempt by command shape: the wake timer (wl_wake.py), "
     "ci-trace --wait, wl_prreview --wait, wl_wait.py, renders and test runs. Run each kill "
     "command; this check kills nothing itself, and `worklist.py --reap` retires bookkeeping "

@@ -541,6 +541,18 @@ ck(
     [(f.kind, B.kill_command(f)) for f in got] == [(B.STDIN_STARVED, "kill -- -2")],
     got,
 )
+# Review ba79b18f.1: TaskStop ends the whole task, so a busy sibling of the blocked cat keeps the task alive and no stdin-starved finding is made.
+busy_rows = [*STARVE_ROWS, (5, 3, "node build.mjs", 600 * 60)]
+got = run13(busy_rows, STARVE_OUT, {"bstarve"}, **starve_kw)
+ck(
+    "control: a busy sibling beside the blocked cat means the task is not starved",
+    all(f.kind != B.STDIN_STARVED for f in got),
+    got,
+)
+ck(
+    "control: the same rows without the busy sibling are starved",
+    kinds(run13(STARVE_ROWS, STARVE_OUT, {"bstarve"}, **starve_kw)) == [(2, B.STDIN_STARVED)],
+)
 ck(
     "control: CPU spent, not starved",
     run13(
@@ -593,6 +605,17 @@ if os.path.isdir("/proc"):
             ck(
                 "real control: fd 0 = /dev/null is not starved",
                 B._stdin_blocked(on_null.pid) is None,
+            )
+            # Review ba79b18f.3: a write-only descriptor of the same kind does not make the read ambiguous; a read one does.
+            wr = os.open(os.devnull, os.O_WRONLY)
+            ck("real: a write-only fd is not a reader", B._fd_reads(os.getpid(), wr) is False)
+            os.close(wr)
+            rd = os.open(os.devnull, os.O_RDONLY)
+            ck("real control: a read-only fd is a reader", B._fd_reads(os.getpid(), rd) is True)
+            os.close(rd)
+            ck(
+                "real control: an unreadable fdinfo counts as a reader",
+                B._fd_reads(2**22 + 7, 0) is True,
             )
             ck("real control: fd 0 = a file is not starved", B._stdin_blocked(on_file.pid) is None)
             ck(
@@ -679,6 +702,26 @@ with tempfile.TemporaryDirectory() as d:
         saved.get("bstall:2") == {"cpu": 9, "since": NOW},
         saved,
     )
+    # Review ba79b18f.2: a sample of a task this stop skipped survives while its pid lives; a dead pid's sample is dropped.
+    with open(st, "w") as fh:
+        _json.dump(
+            {
+                "bstall:2": {"cpu": 9, "since": NOW},
+                "kept:%d" % os.getpid(): {"cpu": 1, "since": NOW - 5},
+                "gone:%d" % (2**22 + 7): {"cpu": 1, "since": NOW - 5},
+            },
+            fh,
+        )
+    run13(STALL_ROWS, STALL_OUT, {"bstall"}, out_mtime=quiet_out, cpu_of=busy, cpu_state=st)
+    with open(st) as fh:
+        saved = _json.load(fh)
+    ck(
+        "a skipped task's live sample is kept and a dead pid's is dropped",
+        "kept:%d" % os.getpid() in saved
+        and "gone:%d" % (2**22 + 7) not in saved
+        and "bstall:2" in saved,
+        saved,
+    )
     with open(st, "w") as fh:
         _json.dump({"bstall:2": {"cpu": 9, "since": NOW - 61 * 60}}, fh)
     got = run13(STALL_ROWS, STALL_OUT, {"bstall"}, out_mtime=quiet_out, cpu_of=busy, cpu_state=st)
@@ -712,6 +755,22 @@ with tempfile.TemporaryDirectory() as d:
             cpu_state=st,
         )
         ck("control: an exempt %s is not stalled" % name, got == [], got)
+    # Review ba79b18f.6: a symlink planted at the old predictable temp name is never written through.
+    victim = os.path.join(d, "victim")
+    with open(victim, "w") as fh:
+        fh.write("keep")
+    plant_path = os.path.join(d, "plant.json")
+    os.symlink(victim, "%s.%d.tmp" % (plant_path, os.getpid()))
+    B._save_state(plant_path, {"k": {"cpu": 1, "since": 2}})
+    with open(victim) as fh:
+        victim_text = fh.read()
+    with open(plant_path) as fh:
+        plant_saved = _json.load(fh)
+    ck(
+        "a planted symlink at the old temp name is not written through",
+        victim_text == "keep" and plant_saved == {"k": {"cpu": 1, "since": 2}},
+        (victim_text, plant_saved),
+    )
     blocked_dir = os.path.join(d, "afile")
     with open(blocked_dir, "w") as fh:
         fh.write("x")

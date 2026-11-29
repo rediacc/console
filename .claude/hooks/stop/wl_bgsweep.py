@@ -31,11 +31,11 @@ NOTIFICATION, NOT ACTION. No code here calls `os.kill`/`terminate()` against a d
 A FINISHED LEASE IS THE ONE EXCEPTION (operator ruling 2026-11-26, agent/plans/PLAN-host-temp-disposal.md D8): the detached `host_temp sweep` the Stop segment `host-temp` (wl_hosttemp) starts kills a lease's leftover processes 30 minutes after its agent finished; this module still kills nothing, and `sweep()` lists live-work shells too, so its rows are never kill targets (`is_kill_order` decides that).
 """
 
+import contextlib
 import json
 import os
 import platform
 import re
-import stat as _stat
 import tempfile
 import time
 from typing import Any, NamedTuple
@@ -277,11 +277,23 @@ def _stdin_blocked(pid):
             if fd == "0":
                 continue
             path = "/proc/%d/fd/%s" % (pid, fd)
-            if os.readlink(path).startswith(kind + ":") and os.lstat(path).st_mode & _stat.S_IRUSR:
+            if os.readlink(path).startswith(kind + ":") and _fd_reads(pid, fd):
                 return None
     except OSError:
         return None
     return fd0
+
+
+def _fd_reads(pid, fd):
+    """True unless `/proc/<pid>/fdinfo/<fd>` shows the descriptor was opened write-only. The link's own mode (`lstat` on `/proc/<pid>/fd/<n>`) says nothing about how the descriptor was opened, so the open flags are read; an unreadable fdinfo counts as readable, the side that reports nothing."""
+    try:
+        with open("/proc/%d/fdinfo/%s" % (pid, fd), encoding="ascii", errors="replace") as f:
+            for line in f:
+                if line.startswith("flags:"):
+                    return int(line.split()[1], 8) & os.O_ACCMODE != os.O_WRONLY
+    except (OSError, ValueError, IndexError):
+        pass
+    return True
 
 
 def _cpu_ticks(pid):
@@ -316,6 +328,15 @@ def cpu_state_path():
     )
 
 
+def _sample_pid_alive(key):
+    """False when the pid a `<task>:<pid>` sample key names has no `/proc` entry; True when it cannot be told."""
+    try:
+        pid = int(key.rsplit(":", 1)[-1])
+    except ValueError:
+        return False
+    return os.path.isdir("/proc/%d" % pid) if os.path.isdir("/proc") else True
+
+
 def _load_state(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -329,10 +350,16 @@ def _save_state(path, data):
     """Write the samples atomically; a failed write loses one sample, never the stop."""
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        tmp = "%s.%d.tmp" % (path, os.getpid())
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(data, f)
-        os.replace(tmp, path)
+        # mkstemp opens a fresh 0600 file with O_EXCL: a predictable name in the shared temp dir could be a symlink planted to redirect the write (review ba79b18f.6).
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".bgsweep-cpu-", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(data, f)
+            os.replace(tmp, path)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                os.unlink(tmp)
+            raise
     except OSError:
         pass
 
@@ -344,7 +371,7 @@ class Finding(NamedTuple):
     cmd: str  # the command as typed (the harness wrapper peeled off)
     kind: str  # ORPHAN, WAIT_LOOP, DUPLICATE_WAIT, FINISHED_AGENT, LIVE_WORK, STDIN_STARVED or STALLED
     target: str  # the polled probe for the two wait kinds, the owning agent id for FINISHED_AGENT, the live descendant's command for LIVE_WORK, what blocks for STDIN_STARVED
-    note: str  # the target file's state, or the agent's quiet time; for LIVE_WORK, why the shell would otherwise have been reported; for STALLED, how long nothing moved; "" when nothing is known
+    note: str  # the target file's state, or the agent's quiet time; for LIVE_WORK, why the shell would otherwise have been reported; for STALLED, "" (the `target` text carries how long nothing moved); "" when nothing is known
     origin: str = ""  # for LIVE_WORK, the kind the shell alone would have had (ORPHAN or FINISHED_AGENT); "" otherwise
     task: str = ""  # the harness task id whose output the shell writes, when one maps ("" otherwise): the TaskStop target
 
@@ -702,6 +729,10 @@ def findings(
             fd0,
             int(age / 60),
         )
+        # LIVE WORK IS NEVER A KILL ORDER: TaskStop ends the whole task, so a busy sibling of the blocked process (everything under the report row except it and its own children) keeps the task alive and the finding is not made (review ba79b18f.1).
+        blocked_tree = {pid, *(r[0] for r in descendants(pid, rows))}
+        if live_command([r for r in rows if r[0] not in blocked_tree], report):
+            continue
         starved_cover.add(report)
         starved_cover.update(r[0] for r in descendants(report, rows))
         emit(report, row_of[report][3], row_of[report][2], STDIN_STARVED, what, "", task or "")
@@ -810,7 +841,13 @@ def findings(
                 task,
             )
     if state is not None:
-        _save_state(cpu_state or cpu_state_path(), fresh)
+        # The file holds the last sample of every task tree, so a task this stop skipped (output recently written, under the threshold) keeps its sample for the next stop; only a tree whose pid is gone is dropped (review ba79b18f.2).
+        kept = {
+            k: v
+            for k, v in state.items()
+            if k not in fresh and isinstance(v, dict) and _sample_pid_alive(k)
+        }
+        _save_state(cpu_state or cpu_state_path(), {**kept, **fresh})
     newest: dict[str, float] = {}
     for _pid, age, _c, target in waits:
         if age is not None and (target not in newest or age < newest[target]):
