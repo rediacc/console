@@ -130,7 +130,7 @@ async function main(): Promise<void> {
     // over-counts life on purpose), so an unused CONFIG_STORAGE_CHILDREN would still "link" the wizard.
     plant(
       path.join(hidden, 'private/account/web/src/lib/nav-config.ts'),
-      "  item('configRotateKey', `${A}/config-storage/rotate-key`, RefreshCw, { requires: ['orgOwner'] }),\n",
+      "  item('configRotateKey', `${A}/config-storage/rotate-key`, RefreshCw, { requires: ['orgAdmin'] }),\n",
       ''
     );
     const ex = JSON.parse(fs.readFileSync(EXEMPTIONS, 'utf8')) as { entries: unknown[] };
