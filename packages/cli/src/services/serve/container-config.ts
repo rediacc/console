@@ -152,7 +152,7 @@ export function createContainerConfigLoader(
 
     const key = storeKey(sessionId, principal.teamId);
     const cached = stores.get(key);
-    if (cached) {
+    if (cached !== undefined) {
       // A warm store is checked against the store's current version first; a push from another device re-pulls here.
       return (await cached).revalidate();
     }
