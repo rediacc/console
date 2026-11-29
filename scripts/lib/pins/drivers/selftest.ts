@@ -44,6 +44,7 @@ import {
   overrideDrift,
   overrideTarget,
   type Packument,
+  readPlan,
   stepsOf,
 } from './npm.js';
 import { osCephHostDriver } from './os.js';
@@ -1716,6 +1717,46 @@ async function allCases(mutant?: T8Mutant) {
     ...biomeSchemaCases(),
     ...fileDependentCases(),
     ...(await npmOverrideCases()),
+    ...planReadCases(),
+  ];
+}
+
+// ---- npm: an empty --plan-json answer is retried once and names its cause ---------------------
+
+function planReadCases(): Array<{ name: string; ok: boolean; detail?: string }> {
+  const good = `PLAN-JSON ${JSON.stringify({ nowMs: 1, minReleaseAgeMs: 0, steps: [], majors: [], tooNew: [], manifests: ['.'] })}`;
+  let calls = 0;
+  const flaky = readPlan(() => {
+    calls++;
+    return calls === 1
+      ? { status: 0, stdout: 'Checking dependency versions...\n', stderr: '' }
+      : { status: 0, stdout: `${good}\n`, stderr: '' };
+  });
+  let msg = '';
+  let emptyCalls = 0;
+  try {
+    readPlan(() => {
+      emptyCalls++;
+      return {
+        status: 0,
+        stdout: 'Checking dependency versions...\n',
+        stderr: 'boom: registry gone\n',
+      };
+    });
+  } catch (e) {
+    msg = (e as Error).message;
+  }
+  return [
+    {
+      name: 'npm plan read: one empty --plan-json answer is retried and the second answer is used',
+      ok: calls === 2 && flaky.manifests.length === 1,
+      detail: `calls=${calls}`,
+    },
+    {
+      name: 'npm plan read: two empty answers throw naming the child stderr cause (not only stdout)',
+      ok: emptyCalls === 2 && msg.includes('stderr: boom: registry gone') && msg.includes('twice'),
+      detail: msg,
+    },
   ];
 }
 

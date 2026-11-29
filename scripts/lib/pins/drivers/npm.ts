@@ -119,6 +119,29 @@ const HELPER = path.join(REPO_ROOT, 'scripts/lib/pins/drivers/npm-steps.ts');
 
 const cache = new WeakMap<DriverContext, Map<string, NpmPlanJson>>();
 
+/** What one `check-deps --plan-json` child answered. */
+export interface PlanRun {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+/**
+ * Read the one PLAN-JSON line of a `check-deps --plan-json` run, retrying ONCE when the answer carries none (an empty answer was seen intermittently, and an immediate retry succeeded). A second empty answer throws naming the child's stderr first, the cause, then the tail of its stdout. `run` is the seam the selftest plants the empty path through.
+ */
+export function readPlan(run: () => PlanRun): NpmPlanJson {
+  let last: PlanRun | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    last = run();
+    const line = last.stdout.split('\n').find((l) => l.startsWith('PLAN-JSON '));
+    if (line) return JSON.parse(line.slice('PLAN-JSON '.length)) as NpmPlanJson;
+  }
+  const tail = (t: string): string => t.trim().split('\n').slice(-8).join(' | ');
+  throw new Error(
+    `check-deps --plan-json answered no plan twice (rc=${last?.status}); stderr: ${tail(last?.stderr ?? '') || '(empty)'}; stdout: ${tail(last?.stdout ?? '') || '(empty)'}`
+  );
+}
+
 /** Run `check-deps.ts --plan-json` against the context's root and parse its one PLAN-JSON line. */
 function loadPlan(ctx: DriverContext, flags: string[]): NpmPlanJson {
   const memo = cache.get(ctx) ?? new Map<string, NpmPlanJson>();
@@ -128,17 +151,14 @@ function loadPlan(ctx: DriverContext, flags: string[]): NpmPlanJson {
   if (hit) return hit;
   const env: NodeJS.ProcessEnv = { ...process.env };
   if (path.resolve(ctx.root) !== path.resolve(REPO_ROOT)) env.CHECK_DEPS_ROOT = ctx.root;
-  const r = spawnSync(
-    process.execPath,
-    [...process.execArgv, CHECK_DEPS, '--plan-json', ...flags],
-    { cwd: ctx.root, env, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }
-  );
-  const line = (r.stdout ?? '').split('\n').find((l) => l.startsWith('PLAN-JSON '));
-  if (!line)
-    throw new Error(
-      `check-deps --plan-json answered no plan (rc=${r.status}): ${`${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n').slice(-8).join(' | ')}`
+  const plan = readPlan(() => {
+    const r = spawnSync(
+      process.execPath,
+      [...process.execArgv, CHECK_DEPS, '--plan-json', ...flags],
+      { cwd: ctx.root, env, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 }
     );
-  const plan = JSON.parse(line.slice('PLAN-JSON '.length)) as NpmPlanJson;
+    return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
+  });
   memo.set(k, plan);
   return plan;
 }
