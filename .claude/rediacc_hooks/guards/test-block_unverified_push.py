@@ -3833,6 +3833,25 @@ def star_ruling_cases():
             "RULING PURE: the same minute on ANOTHER gate admits nothing here",
         )
     )
+    # Review 47a87f86.1: an origin-held minute must not carry a fabricated new minute in the same reason.
+    mixed = {
+        "version": 2,
+        "carried": [keyed("*", reason=STAR_REASON + " Also ASKED:2026-11-28T09:00Z.")],
+    }
+    cases.append(
+        (
+            [(TRAILERS, ["2026-11-28T09:00"])],
+            GM.unproven_star_rulings(mixed, [head], lambda _r: False),
+            "RULING PURE: a fabricated new minute beside an origin-held one is unproven",
+        )
+    )
+    cases.append(
+        (
+            [],
+            GM.unproven_star_rulings(mixed, [head], lambda r: "2026-11-28T09:00" in r),
+            "RULING PURE CONTROL: the new minute, proven on its own, is admitted",
+        )
+    )
     # Review ba5e3593.1: Python's \d matches every Unicode digit, the TypeScript twins' only ASCII.
     arabic = STAR_REASON.replace("2026-11-27T15:26Z", "\u0662\u0660\u0662\u0666-11-27T15:26Z")
     cases.append(
