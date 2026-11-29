@@ -22,6 +22,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.core import https
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.deploy import deploy_signer
 from rediacc_ci.enterprise import cli, lab, onboarding, proof, registry
 from rediacc_ci.housekeeping import cf_leftovers
@@ -1228,7 +1229,11 @@ def test_a_config_that_does_not_parse_is_a_lab_error(tmp_path):
 def test_the_tracked_tree_reads(tmp_path):
     del tmp_path
     hosts = lab.declared_hosts()
-    assert hosts["bench.%s" % D_ROUTING] == "account-bench"
+    # Each bench region's own host (regions.json `bench.host`) is declared for its account Worker; the host is read, never spelled, so a retired name (bench.<domain>, M4) cannot linger here.
+    benches = [r["bench"] for r in region_reader.rows() if r.get("bench")]
+    assert benches
+    for bench in benches:
+        assert hosts[bench["host"]] == bench["workerName"]
     assert lab.region_hosts(bench=True) == sorted(
         h for h, w in hosts.items() if w in lab.bench_workers(deployable_only=True)
     )
