@@ -166,6 +166,7 @@ PLAN_RECORDS = (
 #: Left the derivation: dead-service-methods, git-history-depth, jq-boolean-default, merge-method-prose, no-inline-python, python-gate-deps, retired-commands, schema-call-sites and tracked-sidecars.
 #: 2026-11-24 (after the 9a66691457 re-trace): 59 -> 59. Those nine leave the six plan records' declared readers too, and check:ci-source-rules leaves both sets: its traced `names` no longer reach agent/. check:ci-pipefail-grep-q joins every record through the `names: ['**']` its traced lock entry carries. A gate that re-trace narrowed and a later re-trace widens back is named by record_paths as an UNDECLARED READER, so the drop cannot go stale silently. check:ci-pipefail-grep-q is in the set by classification, not by measurement: its `**` is a path-trace widening the tracer does not model, so it reads no plan file itself and leaves the set the day the tracer stops widening.
 #: 2026-11-29 (PLAN-ciquick-gate-contract K1): 59 -> 68. Nine whole-tree gates were narrowed to traced inputs: their source sweeps skip agent/ (rediacc_ci/record_dirs.py), so they no longer cite records by listing them, and their lock entries now declare inputs where none stood. Through those declarations check:ci-domain-partition and check:ci-gate-tree-writes read every record (`names: ['**']`: a whole-name-set `git ls-files` each runs), and env-file-adoption, label-refs, locale-sources, npmrc, python-gate-deps, shell-lint and shell-size read plan-boxes.json (`lists` holds `.ci/config`, the parent of that record). Before, all nine were whole-tree, so each ran on every commit.
+#: 2026-11-29 (0b0b722b8a skip-constructs gate): 68 -> 69. check:ci-skip-constructs runs a name-only `git ls-files` over the whole tree (`names: ['**']`), so a new record file changes the name set it reads and it joins the readers of every record, like check:ci-domain-partition. It reads nothing under agent/ (EXCLUDED_PREFIXES), but a `:(exclude)` pathspec reaches the trace as the whole name set (record_dirs.py), so the declaration cannot be narrowed.
 PLAN_READERS = frozenset(
     {
         "check:ci-account-env-retired",
@@ -230,6 +231,7 @@ PLAN_READERS = frozenset(
         "check:ci-shell-format",
         "check:ci-shell-lint",
         "check:ci-shell-size",
+        "check:ci-skip-constructs",
         "check:ci-standalone-selftests",
         "check:ci-trap-registry",
         "check:ci-tree-shape",
@@ -351,7 +353,7 @@ def test_the_plan_records_have_exactly_the_measured_readers(real_derivation):
         declared |= set(by_glob[glob]["readers"])
     assert readers == PLAN_READERS, (sorted(readers - PLAN_READERS), sorted(PLAN_READERS - readers))
     # The dated comment above is the decision record and says 68; the literal is the set it counts.
-    assert len(PLAN_READERS) == 68, "PLAN_READERS holds %d; update the dated comments" % len(
+    assert len(PLAN_READERS) == 69, "PLAN_READERS holds %d; update the dated comments" % len(
         PLAN_READERS
     )
     assert declared == PLAN_READERS, sorted(declared ^ PLAN_READERS)
