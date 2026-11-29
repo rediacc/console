@@ -1,0 +1,608 @@
+{
+  "reason": "BLOCKER: the deploy-inventory cells, bindings, references and region literals that were missing when check:ci-deploy-inventory landed (agent/plans/PLAN-cloud-inventory.md DI2); DI12 to DI18 bind the capabilities and DI20 drains the company rows, each drain through `--write-baseline`, which never adds a row.",
+  "_comment": [
+    "Shrink-only baseline of check:ci-deploy-inventory (rediacc_ci.quality.deploy_inventory;",
+    "agent/plans/PLAN-cloud-inventory.md DI2). Each id is the first 16 hex digits of",
+    "sha256(rule NUL subject NUL capability); `row` and `capability` repeat the subject in clear",
+    "(a company by the sha8 key of its opaque id, never its label), and `company` marks the rows",
+    "only the company half judges. A new finding is red; a held id that is gone is red until",
+    "`--write-baseline` drains it, and that write never adds an id once this file exists."
+  ],
+  "ids": [
+    {
+      "id": "002a377a42c15e38",
+      "rule": "M1",
+      "row": "bench:asia",
+      "capability": "config-parity",
+      "company": false
+    },
+    {
+      "id": "f3dc407eef28b124",
+      "rule": "M1",
+      "row": "bench:asia",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "30b6e93adfff54d3",
+      "rule": "M1",
+      "row": "bench:asia",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "fd0b8c000d5e0dbf",
+      "rule": "M1",
+      "row": "bench:eu",
+      "capability": "config-parity",
+      "company": false
+    },
+    {
+      "id": "40e3e68c1b066a6b",
+      "rule": "M1",
+      "row": "bench:eu",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "00e025718445822f",
+      "rule": "M1",
+      "row": "bench:eu",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "29ca78cd5a1abcc8",
+      "rule": "M1",
+      "row": "bench:us",
+      "capability": "config-parity",
+      "company": false
+    },
+    {
+      "id": "d1d4a972f7f6e11e",
+      "rule": "M1",
+      "row": "bench:us",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "acff6b9a9656cdd0",
+      "rule": "M1",
+      "row": "bench:us",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "0274f8141ccbb37c",
+      "rule": "M1",
+      "row": "cron:private/account/wrangler.toml#*/5 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "285cebce79b0efcf",
+      "rule": "M1",
+      "row": "cron:private/account/wrangler.toml#0 3 * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "3f1cb73fea690f3f",
+      "rule": "M1",
+      "row": "cron:private/account/wrangler.toml#17 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "c8b831bf276dad5e",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.asia.toml#*/5 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "d718bfc6ccc31144",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.asia.toml#0 3 * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "793d6d4840b7e631",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.asia.toml#17 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "b6ac1059d583708f",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.bench-asia.toml#*/5 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "494658d8b1f907b1",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.bench-asia.toml#0 3 * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "cff0082ae42e6d76",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.bench-asia.toml#17 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "e077472016509002",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.bench-eu.toml#*/5 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "6f6b503dd51666ad",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.bench-eu.toml#0 3 * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "aa3d9f3b443d46a5",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.bench-eu.toml#17 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "121b7663359909a3",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.bench-us.toml#*/5 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "8e5cd8aae2657100",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.bench-us.toml#0 3 * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "d8e705d017fdf162",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.bench-us.toml#17 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "93138de13af7b89b",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.eu.toml#*/5 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "63c28662d272e434",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.eu.toml#0 3 * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "ce5bbc246c6d756e",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.eu.toml#17 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "a6900413ebfb0a3e",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.us.toml#*/5 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "3252e389785618e2",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.us.toml#0 3 * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "8be9ddb79864378b",
+      "rule": "M1",
+      "row": "cron:workers/account/wrangler.us.toml#17 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "cb722d337754cd83",
+      "rule": "M1",
+      "row": "cron:workers/ops-health/wrangler.toml#*/10 * * * *",
+      "capability": "stale-alarm",
+      "company": false
+    },
+    {
+      "id": "f4ab03709e93e607",
+      "rule": "M1",
+      "row": "enterprise-company:0b125cf9",
+      "capability": "alert",
+      "company": true
+    },
+    {
+      "id": "0fb7892109e4d85b",
+      "rule": "M1",
+      "row": "enterprise-company:0b125cf9",
+      "capability": "boot-test",
+      "company": true
+    },
+    {
+      "id": "bb701fd33d13c15c",
+      "rule": "M1",
+      "row": "enterprise-company:0b125cf9",
+      "capability": "preview-stage",
+      "company": true
+    },
+    {
+      "id": "1c70a34dc7e2b95d",
+      "rule": "M1",
+      "row": "enterprise-company:0b125cf9",
+      "capability": "probe",
+      "company": true
+    },
+    {
+      "id": "9f34fa9b5556eeba",
+      "rule": "M1",
+      "row": "enterprise-company:0b125cf9",
+      "capability": "release-smoke",
+      "company": true
+    },
+    {
+      "id": "4d56c0c4fbefe176",
+      "rule": "M1",
+      "row": "enterprise-company:c45b2a02",
+      "capability": "alert",
+      "company": true
+    },
+    {
+      "id": "cb9c8c9204c41807",
+      "rule": "M1",
+      "row": "enterprise-company:c45b2a02",
+      "capability": "boot-test",
+      "company": true
+    },
+    {
+      "id": "8fbacc89485f3d32",
+      "rule": "M1",
+      "row": "enterprise-company:c45b2a02",
+      "capability": "preview-stage",
+      "company": true
+    },
+    {
+      "id": "b0b8f4d433852764",
+      "rule": "M1",
+      "row": "enterprise-company:c45b2a02",
+      "capability": "probe",
+      "company": true
+    },
+    {
+      "id": "9a2ee6abf7f621d4",
+      "rule": "M1",
+      "row": "enterprise-company:c45b2a02",
+      "capability": "release-smoke",
+      "company": true
+    },
+    {
+      "id": "a023d9703a577602",
+      "rule": "M1",
+      "row": "enterprise-company:control-d1",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "e3970c3e7cc226f3",
+      "rule": "M1",
+      "row": "enterprise-company:control-d1",
+      "capability": "boot-test",
+      "company": false
+    },
+    {
+      "id": "59bc29799e40373c",
+      "rule": "M1",
+      "row": "enterprise-company:control-d1",
+      "capability": "preview-stage",
+      "company": false
+    },
+    {
+      "id": "a5e21217e1c948fa",
+      "rule": "M1",
+      "row": "enterprise-company:control-d1",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "d40b1c1851c9950e",
+      "rule": "M1",
+      "row": "enterprise-company:control-d1",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "659101a2ebbbe119",
+      "rule": "M1",
+      "row": "global-service:workers/mta-sts/wrangler.toml",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "6c27c2a2e347a855",
+      "rule": "M1",
+      "row": "global-service:workers/mta-sts/wrangler.toml",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "d385f3f1cf402968",
+      "rule": "M1",
+      "row": "global-service:workers/ops-health/wrangler.toml",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "337ae212975ec0e9",
+      "rule": "M1",
+      "row": "global-service:workers/ops-health/wrangler.toml",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "6ff58c8c71536e4c",
+      "rule": "M1",
+      "row": "global-service:workers/www/wrangler.toml",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "fbaee6a7f465c0b1",
+      "rule": "M1",
+      "row": "global-service:workers/www/wrangler.toml",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "c6fdb7eb3fad81c5",
+      "rule": "M1",
+      "row": "ring-canary:canary",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "308a9842b796e1a5",
+      "rule": "M1",
+      "row": "ring-canary:canary",
+      "capability": "preview-stage",
+      "company": false
+    },
+    {
+      "id": "b85efa339b849bc3",
+      "rule": "M1",
+      "row": "ring-canary:canary",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "2574f19f99bef378",
+      "rule": "M1",
+      "row": "ring-canary:large",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "c0eedc0afc3c2702",
+      "rule": "M1",
+      "row": "ring-canary:large",
+      "capability": "preview-stage",
+      "company": false
+    },
+    {
+      "id": "a8d5509c4f2439f3",
+      "rule": "M1",
+      "row": "ring-canary:large",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "462228972ec1c1c9",
+      "rule": "M1",
+      "row": "ring-canary:medium",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "d7448f829f1b3485",
+      "rule": "M1",
+      "row": "ring-canary:medium",
+      "capability": "preview-stage",
+      "company": false
+    },
+    {
+      "id": "1ceb4803836e1de0",
+      "rule": "M1",
+      "row": "ring-canary:medium",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "6ddb98ac76497b21",
+      "rule": "M1",
+      "row": "ring-canary:small",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "bf09dd72abfc8de3",
+      "rule": "M1",
+      "row": "ring-canary:small",
+      "capability": "preview-stage",
+      "company": false
+    },
+    {
+      "id": "4de90c3da839331a",
+      "rule": "M1",
+      "row": "ring-canary:small",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "3689d4937c0b2c17",
+      "rule": "M1",
+      "row": "shared-region:asia",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "f314b8ccfc048657",
+      "rule": "M1",
+      "row": "shared-region:asia",
+      "capability": "boot-test",
+      "company": false
+    },
+    {
+      "id": "f39afac711146a4f",
+      "rule": "M1",
+      "row": "shared-region:asia",
+      "capability": "preview-stage",
+      "company": false
+    },
+    {
+      "id": "5c26892003df9b96",
+      "rule": "M1",
+      "row": "shared-region:asia",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "590da10f34b1ba2a",
+      "rule": "M1",
+      "row": "shared-region:asia",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "ec6b7fc474142c05",
+      "rule": "M1",
+      "row": "shared-region:eu",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "0127a6a5dda3a9db",
+      "rule": "M1",
+      "row": "shared-region:eu",
+      "capability": "boot-test",
+      "company": false
+    },
+    {
+      "id": "19c0629538ef6ffd",
+      "rule": "M1",
+      "row": "shared-region:eu",
+      "capability": "preview-stage",
+      "company": false
+    },
+    {
+      "id": "e73094b115d8dc8d",
+      "rule": "M1",
+      "row": "shared-region:eu",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "3247ef5e6627721c",
+      "rule": "M1",
+      "row": "shared-region:eu",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "a59840e93a8aa644",
+      "rule": "M1",
+      "row": "shared-region:us",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "d707b90c50c278af",
+      "rule": "M1",
+      "row": "shared-region:us",
+      "capability": "boot-test",
+      "company": false
+    },
+    {
+      "id": "ddacf401fc574ebd",
+      "rule": "M1",
+      "row": "shared-region:us",
+      "capability": "preview-stage",
+      "company": false
+    },
+    {
+      "id": "e8dd567b8590c1bf",
+      "rule": "M1",
+      "row": "shared-region:us",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "15576f48263c25e2",
+      "rule": "M1",
+      "row": "shared-region:us",
+      "capability": "release-smoke",
+      "company": false
+    },
+    {
+      "id": "90bd5d8f7c8d349a",
+      "rule": "M2",
+      "row": "matrix",
+      "capability": "alert",
+      "company": false
+    },
+    {
+      "id": "6b590c0f86d1e251",
+      "rule": "M2",
+      "row": "matrix",
+      "capability": "boot-test",
+      "company": false
+    },
+    {
+      "id": "125b627758bdd9ef",
+      "rule": "M2",
+      "row": "matrix",
+      "capability": "config-parity",
+      "company": false
+    },
+    {
+      "id": "66fe019cc44cc581",
+      "rule": "M2",
+      "row": "matrix",
+      "capability": "preview-stage",
+      "company": false
+    },
+    {
+      "id": "1594c3831a791d49",
+      "rule": "M2",
+      "row": "matrix",
+      "capability": "probe",
+      "company": false
+    },
+    {
+      "id": "55d10c579fbf2033",
+      "rule": "M2",
+      "row": "matrix",
+      "capability": "release-smoke",
+      "company": false
+    }
+  ]
+}

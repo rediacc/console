@@ -30,6 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
+import { excludeArgs } from '../lib/record-dirs.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -190,7 +191,17 @@ function checkDeclarationMatchesSource(root: string): string[] {
 function trackedFiles(root: string): string[] {
   const out = execFileSync(
     'git',
-    ['ls-files', '--cached', '--others', '--exclude-standard', '*.ts', '*.js', '*.tsx', '*.mjs'],
+    [
+      'ls-files',
+      '--cached',
+      '--others',
+      '--exclude-standard',
+      ...excludeArgs(),
+      '*.ts',
+      '*.js',
+      '*.tsx',
+      '*.mjs',
+    ],
     { cwd: root, encoding: 'utf-8', maxBuffer: 32 * 1024 * 1024 }
   );
   return out

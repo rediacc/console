@@ -158,14 +158,19 @@ export async function generateKeyPair(): Promise<{
   publicKey: string;
   privateKey: string;
 }> {
-  const keyPair = await crypto.subtle.generateKey(
+  const keyPair = (await crypto.subtle.generateKey(
     { name: 'Ed25519' },
     true, // extractable
     ['sign', 'verify']
-  );
+    // Cast: workers-types types generateKey as CryptoKey | CryptoKeyPair; Ed25519 is always a pair.
+  )) as CryptoKeyPair;
 
-  const publicKeyBuffer = await crypto.subtle.exportKey('spki', keyPair.publicKey);
-  const privateKeyBuffer = await crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
+  // Cast: workers-types types exportKey as ArrayBuffer | JsonWebKey; spki and pkcs8 are always an ArrayBuffer.
+  const publicKeyBuffer = (await crypto.subtle.exportKey('spki', keyPair.publicKey)) as ArrayBuffer;
+  const privateKeyBuffer = (await crypto.subtle.exportKey(
+    'pkcs8',
+    keyPair.privateKey
+  )) as ArrayBuffer;
 
   return {
     publicKey: btoa(String.fromCharCode(...new Uint8Array(publicKeyBuffer))),

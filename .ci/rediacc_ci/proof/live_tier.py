@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 
 from rediacc_ci import paths
 from rediacc_ci import well_known as WK
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
 
@@ -51,7 +52,8 @@ EXPECT_STALE_BINARY_EMPTY = "stale-binary-empty"
 EXPECT_RENET_HASH = "renet-hash"
 EXPECTS = (EXPECT_RC, EXPECT_STALE_BINARY_EMPTY, EXPECT_RENET_HASH)
 LIVE_KEYS = ("id", "at", "by", "plan", "box", "target", "region", "deploy", "check", "ladder")
-REGIONS = ("eu", "us", "asia")
+# The checkout's regions, for a request (`live_proof --region`); a receipt row is checked against the regions of its own tree in `validate_row`.
+REGIONS = region_reader.Lazy(region_reader.region_ids)
 BENCH_TARGET = "bench"
 BENCH_REGIONS_REL = "regions.json"
 MACHINE = "machine"
@@ -775,9 +777,17 @@ def validate_row(
         out.append(f"status is {row.get('status')!r}; the ledger holds VERIFIED rows only")
     if row.get("id") != R.row_id(row):
         out.append("id does not hash to the row")
-    if row.get("region") is not None and row.get("region") not in REGIONS:
-        out.append(f"region {row.get('region')!r} is not null or one of {', '.join(REGIONS)}")
     at = None if root is None else _row_sources(row, root, successor_of)
+    if row.get("region") is not None:
+        try:
+            if isinstance(at, RegistryError):
+                raise at
+            known = region_reader.region_ids(None if at is None else at.regions())
+        except (RegistryError, OSError, ValueError, LookupError, TypeError) as exc:
+            known = None
+            out.append(f"{BENCH_REGIONS_REL} cannot be read for the region check ({exc})")
+        if known is not None and row.get("region") not in known:
+            out.append(f"region {row.get('region')!r} is not null or one of {', '.join(known)}")
     problems, check = _check_problems(row, checks, at)
     out.extend(problems)
     out.extend(_deploy_problems(row, check))

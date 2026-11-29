@@ -22,6 +22,7 @@ import sys
 import tomllib
 
 from rediacc_ci import paths
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.well_known import (
     BENCH_ORIGIN,
     PROXY_ASIA_HOST,
@@ -61,11 +62,15 @@ MAX_EXECUTOR_CAP = 25
 MAX_EXECUTOR_HEAVY_CAP = 5
 ACCOUNT_BINDING = ("ACCOUNT", "CloudflareInternal")
 ISSUER_BINDING = ("ISSUER", "ExecutorIssuer")
+# The credit ledger entrypoint AiEgress reserves and commits through (workers/account/src/credit-ledger.ts, PLAN-console-ai-credits.md D4).
+CREDITS_BINDING = ("CREDITS", "CreditLedgerGate")
+# The Cloudflare account that owns the AI Gateways of .ci/config/ai-gateway.json (the same account cf_auth defaults to).
+AI_GATEWAY_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"
 FORBIDDEN_TEXT = "EXECUTOR_TOKEN"
 # Per target, the two vars that bound the executor (PLAN-executor-durable-object-policy.md Design item 2): the caps are decimal strings the Worker parses.
-TARGET_KEYS = ("eu", "us", "asia", "bench-eu", "bench-us", "bench-asia", "dev")
-CAP_BY_TARGET: dict[str, str] = dict.fromkeys(TARGET_KEYS, "25")
-HEAVY_CAP_BY_TARGET: dict[str, str] = dict.fromkeys(TARGET_KEYS, "5")
+TARGET_KEYS = region_reader.Lazy(region_reader.proxy_target_keys)
+CAP = "25"
+HEAVY_CAP = "5"
 EXECUTOR_VARS = ("EXECUTOR_CAP", "EXECUTOR_HEAVY_CAP")
 # The bench config alone may carry the reachability drill's probe redirect (PLAN-org-executor-connect-timeout-relocate box E15); any other target carrying it is refused as a var it may not carry.
 BENCH_OPTIONAL_VARS = frozenset({"EGRESS_DRILL_PROBE"})
@@ -164,10 +169,17 @@ def _region_tokens(regions: list[dict]) -> frozenset[str]:
 
 def executor_vars(key: str) -> tuple[tuple[str, str], ...]:
     """The executor cap vars a target's config carries, from the two per-target tables."""
+    if key not in TARGET_KEYS:
+        raise KeyError(key)
     return (
-        ("EXECUTOR_CAP", CAP_BY_TARGET[key]),
-        ("EXECUTOR_HEAVY_CAP", HEAVY_CAP_BY_TARGET[key]),
+        ("EXECUTOR_CAP", CAP),
+        ("EXECUTOR_HEAVY_CAP", HEAVY_CAP),
     )
+
+
+def ai_variables(rid: str) -> tuple[tuple[str, str], ...]:
+    """The AI Gateway vars of a target serving region `rid`: the owning account and the region's gateway (`rediacc-<region>` in .ci/config/ai-gateway.json)."""
+    return (("AI_GATEWAY_ACCOUNT_ID", AI_GATEWAY_ACCOUNT_ID), ("AI_GATEWAY_ID", "rediacc-%s" % rid))
 
 
 def bench_key(rid: str) -> str:
@@ -202,10 +214,16 @@ def _bench_target(region: dict) -> Target:
         name=name,
         routes=(proxy_host, *RETIRING_BENCH_PROXY_HOSTS.get(rid, ())),
         account_url=account_url,
-        variables=(("ACCOUNT_URL", account_url), ("REGION", rid), ("ENVIRONMENT", "bench")),
+        variables=(
+            ("ACCOUNT_URL", account_url),
+            ("REGION", rid),
+            ("ENVIRONMENT", "bench"),
+            *ai_variables(rid),
+        ),
         services=(
             (ACCOUNT_BINDING[0], account, ACCOUNT_BINDING[1]),
             (ISSUER_BINDING[0], account, ISSUER_BINDING[1]),
+            (CREDITS_BINDING[0], account, CREDITS_BINDING[1]),
         ),
         destinations=("otlp-%s-logs" % otlp, "otlp-%s-traces" % otlp),
         version_metadata=True,
@@ -240,10 +258,12 @@ def targets(regions: list[dict]) -> dict[str, Target]:
                 ("ACCOUNT_URL", account_url),
                 ("REGION", rid),
                 ("ENVIRONMENT", SHARED_ENVIRONMENT),
+                *ai_variables(rid),
             ),
             services=(
                 (ACCOUNT_BINDING[0], account, ACCOUNT_BINDING[1]),
                 (ISSUER_BINDING[0], account, ISSUER_BINDING[1]),
+                (CREDITS_BINDING[0], account, CREDITS_BINDING[1]),
             ),
             destinations=("otlp-%s-logs" % rid, "otlp-%s-traces" % rid),
             version_metadata=True,
@@ -306,10 +326,12 @@ def company_target(company: str, region_id: str, regions: list[dict], domain: st
             ("ACCOUNT_URL", account_url),
             ("REGION", region_id),
             ("ENVIRONMENT", COMPANY_ENVIRONMENT),
+            *ai_variables(region_id),
         ),
         services=(
             (ACCOUNT_BINDING[0], account, ACCOUNT_BINDING[1]),
             (ISSUER_BINDING[0], account, ISSUER_BINDING[1]),
+            (CREDITS_BINDING[0], account, CREDITS_BINDING[1]),
         ),
         destinations=("otlp-%s-logs" % region_id, "otlp-%s-traces" % region_id),
         version_metadata=True,
@@ -341,6 +363,8 @@ def render(template: str, target: Target, extra_vars: tuple[tuple[str, str], ...
         "ACCOUNT_URL": target.account_url,
         "REGION": dict(target.variables)["REGION"],
         "ENVIRONMENT": dict(target.variables)["ENVIRONMENT"],
+        "AI_GATEWAY_ACCOUNT_ID": dict(target.variables)["AI_GATEWAY_ACCOUNT_ID"],
+        "AI_GATEWAY_ID": dict(target.variables)["AI_GATEWAY_ID"],
         "ACCOUNT_SERVICE": account,
         "OTLP_LOGS": target.destinations[0],
         "OTLP_TRACES": target.destinations[1],

@@ -23,7 +23,6 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
-import { coveredByCarried, parseCarried } from './report.js';
 
 const RECEIPT_REL = path.join('.ci', 'cache', 'prepush-receipt.json');
 /** Where a pinned run's runner writes its receipt. Removed before each pinned run, so the runner never advances an earlier pinned receipt and always leaves a whole one to archive. */
@@ -40,7 +39,7 @@ export const NO_CARRY_ENV = 'CI_QUICK_NO_CARRY';
 /** How long a second session waits for the clone before it runs in the shared checkout instead. */
 const LOCK_WAIT_MS = 90 * 60_000;
 const LOCK_POLL_MS = 2_000;
-/** Linked with `ln -sfn` when the live tree has them: pinned tool installs, far too big to copy and addressed by version. */
+/** Linked with `ln -sfn` when the live tree has them: pinned tool installs, far too big to copy and addressed by version, plus `.ci/cache/registry` (Docker Hub tag listings, which change upstream and are shared so every tree reads one listing). */
 const LINKED_CACHES = ['.ci/cache/toolchain', '.ci/cache/bin', '.ci/cache/registry', '.venv'];
 /** Copied once, when the clone has none: seeds its own measurement history. */
 const SEEDED_FILES = ['.ci/cache/gate-durations.json'];
@@ -264,6 +263,11 @@ export function cloneEnv(
     const value = out[key];
     if (value?.includes(live)) out[key] = value.replace(named, clone);
   }
+  // A caller that is not npm (the review-commit hook starts `--advance-only` through tsx directly) has no
+  // node_modules/.bin on PATH, and every bare `tsx ...` gate then exits 127 in the clone; put the clone's tools first.
+  const bin = path.join(clone, 'node_modules', '.bin');
+  const entries = (out.PATH ?? '').split(path.delimiter).filter(Boolean);
+  if (!entries.includes(bin)) out.PATH = [bin, ...entries].join(path.delimiter);
   out.PWD = clone;
   out[IN_CLONE_ENV] = '1';
   if (fresh) out[NO_CARRY_ENV] = '1';
@@ -831,43 +835,114 @@ export function headCarriedText(live: string): string | undefined {
   return shTry('git', ['show', 'HEAD:.ci/config/carried-reds.json'], live);
 }
 
-/** carried-reds.json text without the entries whose reason is under the push guard's bar (block_unverified_push REASON_MIN 80, STAR_REASON_MIN 160 for `*`): the guard reads such an entry as carrying nothing. Unparseable text passes through for parseCarried to reject. */
-function withReasonBar(text: string | undefined): string | undefined {
-  if (text === undefined) return undefined;
-  try {
-    const doc = JSON.parse(text) as { carried?: unknown };
-    if (!Array.isArray(doc.carried)) return text;
-    doc.carried = doc.carried.filter((e) => {
-      const entry = e as { findings?: unknown; reason?: unknown };
-      const reason = typeof entry.reason === 'string' ? entry.reason : '';
-      return reason.length >= (entry.findings === '*' ? 160 : 80);
-    });
-    return JSON.stringify(doc);
-  } catch {
-    return text;
-  }
+/** A carried finding-key pattern as an anchored regex: `*` matches any run of characters, every other character is literal. The twin of block_unverified_push.carry_pattern_re. */
+function carryPatternRe(glob: string): RegExp {
+  const body = glob
+    .split('*')
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('.*');
+  return new RegExp(`^${body}$`, 's');
 }
 
-/** Whether a RED receipt is red only on gates `.ci/config/carried-reds.json` carries, the way the push guard reads it (block_unverified_push.carried_verdict): something failed and every failed gate is carried whole (`*`) or on exactly the keys the receipt recorded for it. Such a run is not green, and its exit stays 1, but it may still be carried forward to HEAD, because the push guard would admit it there (#68452957). Pure. */
+/** The receipt verdicts of a gate that did not run here; the guard does not read a carry of one as stale (block_unverified_push.NOT_RUN_VERDICTS). */
+const NOT_RUN_VERDICTS: ReadonlySet<string> = new Set(['deferred', 'ciOnly', 'blocked']);
+
+/** A non-empty list of non-empty strings. */
+const isKeyList = (v: unknown): v is string[] =>
+  Array.isArray(v) && v.length > 0 && v.every((k) => typeof k === 'string' && k !== '');
+
+/**
+ * carried-reds.json as the push guard's parse_carry_doc reads it, for what `carriedOnly` needs: the whole-gate (`*`) gates, the keyed gates with their keys unioned across entries, and the pattern globs by gate, each from an entry whose reason clears the bar (block_unverified_push REASON_MIN 80, STAR_REASON_MIN 160 for `*`; an entry under it carries nothing). Undefined (nothing carried) on whatever the guard reads as a schema error: unparseable text, no `version: 2`, no `carried` list, an entry with no gate, an empty key list, a pattern entry beside `findings`, with an empty or match-all glob or with no `expires` date, one gate carried both by `*` and by keys. Also undefined, on the strict side of the guard, when any pattern entry is past its `expires` on `today`: read per entry, before the reason bar, so neither an under-bar entry nor a later entry for the same glob hides it (the guard skips the first and merges the second away); an extra refusal only costs a follow.
+ */
+function readCarry(
+  text: string | undefined,
+  today: string
+):
+  | { star: Set<string>; keyed: Map<string, Set<string>>; patterns: Map<string, string[]> }
+  | undefined {
+  if (text === undefined) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (parsed === null || typeof parsed !== 'object') return undefined;
+  const doc = parsed as { version?: unknown; carried?: unknown };
+  if (doc.version !== 2) return undefined;
+  if (!Array.isArray(doc.carried)) return undefined;
+  const star = new Set<string>();
+  const keyed = new Map<string, Set<string>>();
+  const patterns = new Map<string, string[]>();
+  const shapes = new Map<string, 'keys' | '*'>();
+  for (const e of doc.carried) {
+    const x = (e ?? {}) as {
+      gate?: unknown;
+      findings?: unknown;
+      patterns?: unknown;
+      reason?: unknown;
+      expires?: unknown;
+    };
+    if (typeof x.gate !== 'string' || x.gate === '') return undefined;
+    const reason = typeof x.reason === 'string' ? x.reason : '';
+    let shape: 'keys' | '*';
+    if (x.patterns !== undefined && x.patterns !== null) {
+      if (x.findings !== undefined && x.findings !== null) return undefined;
+      if (!isKeyList(x.patterns) || x.patterns.some((g) => /^\*+$/.test(g))) return undefined;
+      if (typeof x.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.expires)) return undefined;
+      if (x.expires < today) return undefined;
+      shape = 'keys';
+    } else if (x.findings === '*') shape = '*';
+    else if (isKeyList(x.findings)) shape = 'keys';
+    else return undefined;
+    if ((shapes.get(x.gate) ?? shape) !== shape) return undefined;
+    shapes.set(x.gate, shape);
+    if (reason.length < (shape === '*' ? 160 : 80)) continue;
+    if (isKeyList(x.patterns))
+      patterns.set(x.gate, [...(patterns.get(x.gate) ?? []), ...x.patterns]);
+    else if (shape === '*') star.add(x.gate);
+    else {
+      const keys = keyed.get(x.gate) ?? new Set<string>();
+      for (const k of x.findings as string[]) keys.add(k);
+      keyed.set(x.gate, keys);
+    }
+  }
+  return { star, keyed, patterns };
+}
+
+/** Whether a RED receipt is red only on gates `.ci/config/carried-reds.json` carries, the way the push guard reads it (block_unverified_push.carried_verdict): something failed and every failed gate is carried whole (`*`, for a gate that recorded no key list), or every string key the receipt recorded for it is a carried key or matches a live pattern (only `*` is special). The twin of wl_review.py `carried_only`, judged by the same rules.
+ * Such a run is not green, and its exit stays 1, but it may still be carried forward to HEAD, because the push guard would admit it there (#68452957). Like the guard it WARNS and does not refuse on a carried key the run did not report (flapping findings) or on a gate carried only by patterns that is not red; it refuses on a schema error (`readCarry`), on a key nothing covers, on a red that recorded no key under a keyed or pattern carry, and on a keyed or `*` carry of a gate that is neither red nor recorded as not run. Stricter than the guard in one place: any pattern entry past its `expires` refuses (`readCarry`). Pure given `today` (UTC `YYYY-MM-DD`); its default reads the clock. */
 export function carriedOnly(
   receipt: ReceiptShape | undefined,
-  carriedText: string | undefined
+  carriedText: string | undefined,
+  today: string = new Date().toISOString().slice(0, 10)
 ): boolean {
   if (receipt === undefined || receipt.whole !== true) return false;
-  const failed = receipt.failed ?? [];
+  const failed = (receipt.failed ?? []).filter((g): g is string => typeof g === 'string');
   // A gate that could not run here (`blocked`) is admitted by the guard as it is, so it does not decide this either.
   if (failed.length === 0) return false;
-  const carried = parseCarried(withReasonBar(carriedText));
-  // A carried gate that is not red is stale, and so is a carried key the gate no longer prints: the guard refuses both.
-  if (carried.some((c) => !failed.includes(c.gate))) return false;
+  const carry = readCarry(carriedText, today);
+  if (carry === undefined) return false;
+  const notRun = new Set(
+    Object.entries(receipt.gates ?? {})
+      .filter(([, g]) => NOT_RUN_VERDICTS.has(g?.verdict ?? ''))
+      .map(([id]) => id)
+  );
+  // A keyed or whole-gate carry of a gate that is neither red nor recorded as not run is stale: the guard refuses it. A gate carried only by patterns that did not fail is a warning there.
+  for (const gate of [...carry.star, ...carry.keyed.keys()])
+    if (!failed.includes(gate) && !notRun.has(gate)) return false;
   return failed.every((id) => {
-    const keys = receipt.findings?.[id] ?? null;
-    if (!coveredByCarried(id, keys, carried)) return false;
-    const entry = carried.find((c) => c.gate === id);
-    return (
-      entry?.findings === '*' ||
-      (keys !== null && new Set(keys).size === new Set(entry?.findings).size)
-    );
+    const raw: unknown = receipt.findings?.[id];
+    // The guard refuses `*` for a gate that records a key list, an empty one included.
+    if (carry.star.has(id)) return !Array.isArray(raw);
+    const named = carry.keyed.get(id);
+    const globs = carry.patterns.get(id) ?? [];
+    if (named === undefined && globs.length === 0) return false;
+    const keys = Array.isArray(raw) ? raw.filter((k): k is string => typeof k === 'string') : [];
+    // A red that names no key is not covered by a keyed or pattern carry: `every` on an empty list would pass it.
+    if (keys.length === 0) return false;
+    const res = globs.map(carryPatternRe);
+    return keys.every((k) => named?.has(k) === true || res.some((re) => re.test(k)));
   });
 }
 
@@ -1077,14 +1152,32 @@ function finishWhole(
   return exit;
 }
 
-export async function quickMain(args: readonly string[], seams: QuickSeams): Promise<number> {
+/** K2: the flag a whole-lane run in the kept clone passes the runner, so a red in the preflight (the carry-exempt clock and network gates, the learned leaders) ends the run within about a minute with exit 3 and no receipt. `--keep-going` is the escape that runs the whole lane for every red. */
+export const STOP_ON_PREFLIGHT = '--stop-on-stage-red=preflight';
+
+/** The runner arguments of a lane: `--quick`, the pass-through flags, and the preflight stop on a whole-lane clone run (not an advance, which runs no lane, and not under `--keep-going`). */
+export function laneOf(route: Exclude<Route, { kind: 'refused' }>, keepGoing: boolean): string[] {
+  // Whole-lane only: every pass-through flag is one routeOf lets a clone run keep, so a gate selection (`--only`, `--skip`, `--narrow`) never gets the stop even if a caller builds such a route by hand.
+  const whole = route.pass.every(
+    (arg, i, all) =>
+      PASS_THROUGH_FLAGS.has(arg) ||
+      PASS_THROUGH_VALUE_FLAGS.has(arg) ||
+      PASS_THROUGH_VALUE_FLAGS.has(all[i - 1] ?? '')
+  );
+  const stop = route.kind === 'clone' && whole && !keepGoing && route.advanceOnly !== true;
+  return ['--quick', ...route.pass, ...(stop ? [STOP_ON_PREFLIGHT] : [])];
+}
+
+export async function quickMain(rawArgs: readonly string[], seams: QuickSeams): Promise<number> {
   const startedAt = seams.now();
+  const keepGoing = rawArgs.includes('--keep-going');
+  const args = rawArgs.filter((arg) => arg !== '--keep-going');
   const route = routeOf(args, seams.env, seams.live);
   if (route.kind === 'refused') {
     seams.log(`ci:quick: REFUSED: ${route.why}\n`);
     return 1;
   }
-  const lane = ['--quick', ...route.pass];
+  const lane = laneOf(route, keepGoing);
   if (route.kind === 'here') {
     const whole = route.pass.length === 0;
     seams.log(`ci:quick: running in this checkout, ${seams.live} (${route.why})\n`);
@@ -1465,6 +1558,11 @@ export async function quickCloneSelftest(
     check(
       moved.PATH === '/clone/node_modules/.bin:/usr/bin',
       `PATH must lead to the clone's tools, got ${moved.PATH}`
+    );
+    const bare = cloneEnv({ PATH: '/usr/bin' } as NodeJS.ProcessEnv, '/live/tree', '/clone', true);
+    check(
+      bare.PATH === '/clone/node_modules/.bin:/usr/bin',
+      `a caller without npm's PATH entry must still reach the clone's tools, got ${bare.PATH}`
     );
     check(moved.CLAUDE_PROJECT_DIR === '/clone', 'CLAUDE_PROJECT_DIR must name the clone');
     check(moved.OTHER === '/live/tree-sibling/x', 'CONTROL: a sibling path must not be rewritten');
@@ -2001,6 +2099,44 @@ export async function quickCloneSelftest(
         routed.log.includes('in the kept clean clone'),
       `the summary line must give the counts and the place, got: ${routed.log}`
     );
+    // K2: the clone lane stops on a preflight red; --keep-going is the escape; a preflight red (runner exit 3, no receipt) is the run's exit, not a follow pass.
+    check(
+      routed.calls[1].args.includes(STOP_ON_PREFLIGHT),
+      `K2: a whole-lane clone run must pass ${STOP_ON_PREFLIGHT}, got ${JSON.stringify(routed.calls[1].args)}`
+    );
+    const keptGoing = await drive({ receipt: greenAtTree, args: ['--keep-going'] });
+    check(
+      keptGoing.calls.length === 2 &&
+        !keptGoing.calls[1].args.some((arg) => arg.startsWith('--stop-on-stage-red')) &&
+        !keptGoing.calls[1].args.includes('--keep-going'),
+      `K2 CONTROL: --keep-going must run the whole lane, and the runner never sees the flag, got ${JSON.stringify(keptGoing.calls)}`
+    );
+    check(
+      !laneOf({ kind: 'clone', pass: [], noCarry: false, advanceOnly: true }, false).includes(
+        STOP_ON_PREFLIGHT
+      ) && !laneOf({ kind: 'here', why: 'x', pass: [] }, false).includes(STOP_ON_PREFLIGHT),
+      'K2 CONTROL: an advance and a shared-checkout run never take the stop'
+    );
+    const stopped = await quickMain([], {
+      live: fs.mkdtempSync(path.join(root, 'stop-')),
+      env: { HOME: root } as NodeJS.ProcessEnv,
+      log: () => undefined,
+      prepare: (input) => ({
+        clone: input.clone,
+        head: 'H',
+        tree: 'T',
+        branch: 'topic',
+        fresh: false,
+        notes: [],
+      }),
+      runner: (_cwd, runArgs) => Promise.resolve(runArgs[0] === '--selftest' ? 0 : 3),
+      acquire: () => Promise.resolve(true),
+      now: () => Date.now() - 1000,
+    });
+    check(
+      stopped === 3,
+      `K2: a preflight stop (runner exit 3, no receipt) must be the run's exit, got ${stopped}`
+    );
     const fellBack = await drive({
       prepare: () => {
         throw new Error('no disk');
@@ -2333,13 +2469,161 @@ export async function quickCloneSelftest(
         !carriedOnly(redOn(['a', 'c']), doc(star)) &&
         carriedOnly({ ...redOn(['a']), blocked: ['x'] }, doc(star)) &&
         !carriedOnly(redOn(['b'], { b: ['k1', 'k9'] }), doc(keyed)) &&
-        !carriedOnly(redOn(['b'], { b: ['k1'] }), doc(keyed)) &&
+        carriedOnly(redOn(['b'], { b: ['k1'] }), doc(keyed)) &&
         !carriedOnly(redOn(['b']), doc(keyed)) &&
         !carriedOnly(redOn(['a']), doc(star, keyed)) &&
         !carriedOnly({ whole: true, exitCode: 0, failed: [] }, doc(star)) &&
         !carriedOnly(redOn(['a']), undefined) &&
         !carriedOnly(redOn(['a']), doc({ ...star, reason: 'r'.repeat(159) })),
-      'carriedOnly mirrors the push guard: red only on gates carried whole or on exactly their recorded keys; a gate that could not run does not count against it; an uncarried gate, a new or stale key, a keyless red, a stale carried gate, a green receipt, a missing file or an entry under the reason bar is not'
+      'carriedOnly mirrors the push guard: red only on gates carried whole or on carried keys; a gate that could not run does not count against it; an uncarried gate, a new key, a keyless red, a stale carried gate, a green receipt, a missing file or an entry under the reason bar is not'
+    );
+    // R3: a carried key the run did not report is a warning in the guard, not a refusal; a pattern carries the keys it matches until its expiry day; a new red is still not carried.
+    const patDoc = (expires: string | undefined, ...globs: string[]): string =>
+      JSON.stringify({
+        version: 2,
+        carried: [
+          {
+            gate: 'p',
+            patterns: globs,
+            reason: 'r'.repeat(80),
+            ...(expires === undefined ? {} : { expires }),
+          },
+        ],
+      });
+    const slow = redOn(['p'], { p: ['pytest-slow:tests/a.py::t1', 'pytest-slow:tests/b.py::t2'] });
+    check(
+      carriedOnly(redOn(['b'], { b: ['k1'] }), doc(keyed)),
+      'R3: a carried key the run did not report (stale key) is carried'
+    );
+    check(
+      carriedOnly(slow, patDoc('2026-12-01', 'pytest-slow:*'), '2026-11-28') &&
+        carriedOnly(slow, patDoc('2026-11-28', 'pytest-slow:*'), '2026-11-28'),
+      'R3: keys an unexpired pattern matches are carried, through the expiry day'
+    );
+    check(
+      !carriedOnly(slow, patDoc('2026-11-27', 'pytest-slow:*'), '2026-11-28'),
+      'R3 CONTROL: an expired pattern carries nothing'
+    );
+    check(
+      !carriedOnly(
+        redOn(['p'], { p: ['pytest-slow:tests/a.py::t1', 'other:new'] }),
+        patDoc('2026-12-01', 'pytest-slow:*'),
+        '2026-11-28'
+      ) && !carriedOnly(redOn(['b'], { b: ['k1', 'k9'] }), doc(keyed)),
+      'R3 CONTROL: a new red no key or pattern covers is not carried'
+    );
+    // Review findings: expiry is read before the reason bar, an empty key list is no cover, and the stop is whole-lane only.
+    const shortPat = JSON.stringify({
+      version: 2,
+      carried: [{ gate: 'p', patterns: ['pytest-slow:*'], reason: 'short', expires: '2026-11-27' }],
+    });
+    check(
+      !carriedOnly(slow, shortPat, '2026-11-28') &&
+        !carriedOnly(
+          slow,
+          patDoc('2026-12-01', 'pytest-slow:*').replace('r'.repeat(80), 'short'),
+          '2026-11-28'
+        ),
+      'R3 review: an under-bar pattern past its expiry refuses, and an unexpired under-bar pattern carries nothing'
+    );
+    check(
+      !carriedOnly(redOn(['b'], { b: [] }), doc(keyed)) &&
+        !carriedOnly(
+          redOn(['p'], { p: [] }),
+          patDoc('2026-12-01', 'pytest-slow:*'),
+          '2026-11-28'
+        ) &&
+        carriedOnly(redOn(['a']), doc(star)) &&
+        !carriedOnly(redOn(['a'], { a: [] }), doc(star)),
+      'R3 review: a red naming no key is not carried by a keyed or pattern carry; a whole-gate carry is, for a gate that recorded no key list (the guard refuses `*` beside a recorded list, even an empty one)'
+    );
+    // The twin of wl_review.carried_only, judged by the same rules (test-review-mark.py holds the Python cases against the guard itself).
+    const raw = (carried: unknown[], extra: Record<string, unknown> = { version: 2 }): string =>
+      JSON.stringify({ ...extra, carried });
+    const LONG = 'r'.repeat(200);
+    const livePat = { gate: 'p', patterns: ['pytest-slow:*'], reason: LONG, expires: '2999-01-01' };
+    const keyedB = { gate: 'b', findings: ['k1', 'k2'], reason: LONG };
+    const day = '2026-11-28';
+    check(
+      !carriedOnly(slow, raw([{ ...livePat, patterns: ['**'] }]), day) &&
+        !carriedOnly(slow, raw([livePat], {}), day) &&
+        !carriedOnly(
+          redOn(['b'], { b: ['k1'] }),
+          raw([keyedB, { ...keyedB, findings: [] }]),
+          day
+        ) &&
+        !carriedOnly(
+          redOn(['b'], {}),
+          raw([keyedB, { gate: 'b', findings: '*', reason: LONG }]),
+          day
+        ),
+      'schema errors the guard refuses refuse here: a match-all pattern, no version 2, an empty key list, one gate carried by `*` and by keys'
+    );
+    check(
+      carriedOnly(redOn(['b'], { b: ['k1'] }), raw([keyedB, livePat]), day) &&
+        carriedOnly(
+          { ...redOn(['b'], { b: ['k1'] }), gates: { a: { verdict: 'deferred' } } },
+          raw([keyedB, { gate: 'a', findings: '*', reason: LONG }]),
+          day
+        ) &&
+        !carriedOnly(
+          redOn(['b'], { b: ['k1'] }),
+          raw([keyedB, { gate: 'a', findings: '*', reason: LONG }]),
+          day
+        ) &&
+        carriedOnly(
+          redOn(['b'], { b: ['k1', 'k3'] }),
+          raw([keyedB, { gate: 'b', findings: ['k3'], reason: LONG }]),
+          day
+        ),
+      'a pattern-only carry of a gate that is not red is no refusal, a keyed or `*` carry of a gate that did not run is not stale (one that ran green is), and keyed entries for one gate union their keys'
+    );
+    check(
+      carriedOnly(
+        redOn(['p'], { p: ['pytest-slow:a', 5 as unknown as string] }),
+        raw([livePat]),
+        day
+      ) &&
+        !carriedOnly(redOn(['p'], { p: [5 as unknown as string] }), raw([livePat]), day) &&
+        !carriedOnly(
+          redOn(['p'], { p: ['pytest-slow:a'] }),
+          raw([{ ...livePat, patterns: ['pytest-slow:[ab]', 'pytest-slow?a'] }]),
+          day
+        ),
+      'a non-string recorded key is dropped as the guard drops it, and only `*` is special in a pattern'
+    );
+    check(
+      !carriedOnly(
+        redOn(['p'], { p: ['pytest-slow:a'] }),
+        raw([livePat, { ...livePat, expires: '2000-01-01' }]),
+        day
+      ) &&
+        carriedOnly(
+          redOn(['p'], { p: ['pytest-slow:a'] }),
+          raw([{ ...livePat, expires: day }]),
+          day
+        ) &&
+        !carriedOnly(
+          redOn(['p'], { p: ['pytest-slow:a'] }),
+          raw([{ ...livePat, expires: day }]),
+          '2026-11-29'
+        ),
+      'stricter than the guard: an expired pattern entry refuses beside a later entry for the same glob; expiry is read against the given day, through it and not after'
+    );
+    check(
+      !laneOf({ kind: 'clone', pass: ['--only', 'x'], noCarry: false }, false).includes(
+        STOP_ON_PREFLIGHT
+      ) &&
+        laneOf(
+          { kind: 'clone', pass: ['--jobs', '4', '--verbose'], noCarry: false },
+          false
+        ).includes(STOP_ON_PREFLIGHT),
+      'the preflight stop is for a whole-lane run: a gate selection never gets it, the pass-through flags still do'
+    );
+    check(
+      !carriedOnly(slow, patDoc(undefined, 'pytest-slow:*'), '2026-11-28') &&
+        !carriedOnly(redOn(['p']), patDoc('2026-12-01', 'pytest-slow:*'), '2026-11-28'),
+      'R3 CONTROL: a pattern with no expires is a schema error, and a keyless red is not covered by a pattern'
     );
     {
       const repo = fs.mkdtempSync(path.join(root, 'head-carried-'));

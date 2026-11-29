@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 
-import { CONFIG, ingestMaxAgeHours, type OpsHealthConfig } from './config';
+import { CONFIG, ingestExpected, ingestMaxAgeHours, type OpsHealthConfig } from './config';
 import type { Env } from './env';
 import type { ProbeResult } from './probes';
 import type { TriState } from './targets';
@@ -199,6 +199,44 @@ function ingestFresh(
   return !Number.isNaN(at) && now - at <= ingestMaxAgeHours(source, config) * HOUR_MS;
 }
 
+const DETAIL_MAX = 2000;
+
+export interface IngestView {
+  state: TriState;
+  detail: string;
+  at: string;
+  /** An expected source whose last heartbeat is older than its `max_age_h`. */
+  stale: boolean;
+}
+
+/**
+ * One ingest record as the alerter judges it at `now`. A source `ingest.expected` covers is red once its last heartbeat is older than its `max_age_h`, whatever that heartbeat said, because a cron that stopped cannot report that it stopped; the row then carries `now` as its `at`, so a reader that judges freshness by `at` (rediacc_ci.ops.ops_health `recompute_verdict`) counts the stale red too. Every other record is shown as it was posted.
+ */
+export function ingestView(
+  source: string,
+  record: IngestRecord,
+  now: number,
+  config: OpsHealthConfig = CONFIG
+): IngestView {
+  if (ingestExpected(source, config) === null || ingestFresh(source, record, now, config)) {
+    return { state: record.state, detail: record.detail, at: record.at, stale: false };
+  }
+  const limit = ingestMaxAgeHours(source, config);
+  const detail = `stale: no heartbeat since ${record.at} (limit ${limit}h); it last said ${record.state}: ${record.detail}`;
+  return {
+    state: 'red',
+    detail: detail.slice(0, DETAIL_MAX),
+    at: new Date(now).toISOString(),
+    stale: true,
+  };
+}
+
+/** Whether a record counts red at `now`: stale and expected, or red and still fresh. */
+function ingestRed(source: string, record: IngestRecord, now: number, config: OpsHealthConfig) {
+  const view = ingestView(source, record, now, config);
+  return view.stale || (record.state === 'red' && ingestFresh(source, record, now, config));
+}
+
 export class OpsStateCore {
   private chain: Promise<unknown> = Promise.resolve();
 
@@ -239,8 +277,29 @@ export class OpsStateCore {
         probe_count: input.targets.probe_count,
         loaded_at: input.at,
       });
-      return this.due(alerts, await this.ingestDoc(), Date.parse(input.at));
+      const ingest = await this.ingestDoc();
+      if (this.retire(ingest, Date.parse(input.at))) await this.storage.put('ingest', ingest);
+      return this.due(alerts, ingest, Date.parse(input.at));
     });
+  }
+
+  /** Drops each record that only a `<prefix>*` key of `ingest.expected` covers and that has been silent for `ingest.retire_h`: a removed company's heartbeat stops alerting after that window. Answers whether anything was dropped. */
+  private retire(ingest: IngestDoc, now: number): boolean {
+    const hours = this.config.ingest.retire_h;
+    if (hours === undefined) return false;
+    let dropped = false;
+    for (const [source, record] of Object.entries(ingest)) {
+      const at = Date.parse(record.at);
+      if (
+        ingestExpected(source, this.config) === 'pattern' &&
+        !Number.isNaN(at) &&
+        now - at > hours * HOUR_MS
+      ) {
+        delete ingest[source];
+        dropped = true;
+      }
+    }
+    return dropped;
   }
 
   private due(alerts: AlertsDoc, ingest: IngestDoc, now: number): DueItem[] {
@@ -257,9 +316,11 @@ export class OpsStateCore {
         out.push({ origin: 'probe', id, state: record.state, reason, detail: record.detail });
     }
     for (const [source, record] of Object.entries(ingest)) {
-      if (record.state === 'red' && !ingestFresh(source, record, now, this.config)) continue;
+      const view = ingestView(source, record, now, this.config);
+      if (!view.stale && record.state === 'red' && !ingestFresh(source, record, now, this.config))
+        continue;
       const reason = dueReason(
-        record.state,
+        view.state,
         record.mailed_state,
         record.last_mailed_at,
         now,
@@ -269,9 +330,9 @@ export class OpsStateCore {
         out.push({
           origin: 'ingest',
           id: source,
-          state: record.state,
+          state: view.state,
           reason,
-          detail: record.detail,
+          detail: view.detail,
         });
     }
     return out;
@@ -357,7 +418,10 @@ export class OpsStateCore {
         }));
       const ingestRows = Object.entries(ingest)
         .sort(([a], [b]) => a.localeCompare(b))
-        .map(([source, r]) => ({ source, state: r.state, at: r.at, detail: r.detail }));
+        .map(([source, r]) => {
+          const v = ingestView(source, r, now, this.config);
+          return { source, state: v.state, at: v.at, detail: v.detail };
+        });
       const view: StatusView = {
         last_cron_at: alerts.last_cron_at,
         targets_sha: targets?.sha ?? null,
@@ -373,15 +437,11 @@ export class OpsStateCore {
     });
   }
 
-  /** Red when any probe is red or a fresh ingest entry is red; unknown when no cron has run, the last one is stale, or any probe is unknown; green otherwise. */
+  /** Red when any probe is red, a fresh ingest entry is red, or an expected source has gone stale; unknown when no cron has run, the last one is stale, or any probe is unknown; green otherwise. */
   private verdict(alerts: AlertsDoc, ingest: IngestDoc, now: number): TriState {
     const records = Object.values(alerts.probes);
     if (records.some((r) => r.state === 'red')) return 'red';
-    if (
-      Object.entries(ingest).some(
-        ([s, r]) => r.state === 'red' && ingestFresh(s, r, now, this.config)
-      )
-    ) {
+    if (Object.entries(ingest).some(([s, r]) => ingestRed(s, r, now, this.config))) {
       return 'red';
     }
     if (!alerts.last_cron_at) return 'unknown';

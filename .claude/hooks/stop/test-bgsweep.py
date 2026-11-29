@@ -452,6 +452,328 @@ with tempfile.TemporaryDirectory() as d:
     finally:
         R.load_metas, R.session_subagents_dir, R.proven_finished = saved
 
+print("== 12. sweep() ROWS ARE NEVER KILL TARGETS (review f493c5be.2) ==")
+os.environ["WORKLIST_HARNESS_PID"] = "1"
+LIVE_TABLE = [
+    (1, 0, "claude", 0),
+    (2, 1, WRAP % "tail -f /dev/null", LIM * 2),
+    (3, 2, "python3 -m rediacc_ci.housekeeping.cf_retire archive media", LIM * 2),
+]
+LIVE_ANCHORS = [(p, pp, c) for p, pp, c, _a in LIVE_TABLE]
+swept = B.sweep(LIVE_TABLE, LIVE_ANCHORS)
+ck("sweep() lists an undeclared shell carrying live work", [r[0] for r in swept] == [2], swept)
+live_f = [f for f in B.findings(LIVE_TABLE, LIVE_ANCHORS, pgid_of=lambda _p: 2) if f.pid == 2]
+ck(
+    "the same shell is live work, never a kill order, and gets no kill command",
+    len(live_f) == 1
+    and live_f[0].kind == B.LIVE_WORK
+    and not B.is_kill_order(live_f[0])
+    and B.kill_command(live_f[0]) == "",
+    live_f,
+)
+idle_f = B.findings(LIVE_TABLE[:2], LIVE_ANCHORS[:2], pgid_of=lambda _p: 2)
+ck(
+    "control: without the live descendant the shell is an orphan with a kill command",
+    [(f.kind, B.kill_command(f)) for f in idle_f] == [(B.ORPHAN, "kill -- -2")],
+    idle_f,
+)
+os.environ.pop("WORKLIST_HARNESS_PID", None)
+
+print("== 13. STDIN-STARVED AND STALLED SHELLS (operator ruling 2026-11-29T05:00Z) ==")
+os.environ["WORKLIST_HARNESS_PID"] = "1"
+NOW = 2_000_000_000.0
+
+
+def run13(rows, stdout, live, **kw):
+    table = [(1, 0, "claude", 0), *rows]
+    kw.setdefault("stdin_blocked", lambda _p: None)
+    kw.setdefault("fd0_of", lambda _p: None)
+    kw.setdefault("cpu_of", lambda _p: None)
+    kw.setdefault("out_mtime", lambda _p: None)
+    return B.findings(
+        table,
+        [(p, pp, c) for p, pp, c, _a in table],
+        live_ids=live,
+        stdout_task=stdout.get,
+        pgid_of=lambda p: p,
+        target_note=lambda _t: "",
+        now=NOW,
+        **kw,
+    )
+
+
+# b6vztq9yn's shape: bashcov-sup -> bash (writes the task output) -> cat (fd 1 a file, fd 0 the harness socket).
+STARVE_ROWS = [
+    (2, 1, "bashcov-sup -- /bin/bash -B -c " + WRAP % "cat > /tmp/m/e.ts; npx vitest", 600 * 60),
+    (3, 2, "/bin/bash -B -c " + WRAP % "cat > /tmp/m/e.ts; npx vitest", 600 * 60),
+    (4, 3, "cat ", 600 * 60),
+]
+STARVE_OUT = {2: "bstarve", 3: "bstarve"}
+SOCK = {2: "socket:[9]", 3: "socket:[9]", 4: "socket:[9]"}
+starve_kw = {"stdin_blocked": {4: "socket:[9]"}.get, "fd0_of": SOCK.get, "cpu_of": {4: 0}.get}
+for live13, label in (({"bstarve"}, "declared"), (None, "undeclared")):
+    got = run13(STARVE_ROWS, STARVE_OUT, live13, **starve_kw)
+    ck(
+        "a %s starved cat is one stdin-starved finding at the task's top" % label,
+        kinds(got) == [(2, B.STDIN_STARVED)],
+        got,
+    )
+    fnd = got[0] if got else None
+    ck(
+        "%s: it is a kill order whose move is TaskStop on the task" % label,
+        fnd is not None and B.is_kill_order(fnd) and B.kill_command(fnd) == "TaskStop bstarve",
+        fnd and B.kill_command(fnd),
+    )
+    ck(
+        "%s: it names the blocked cat, its shell and the harness stdin" % label,
+        fnd is not None
+        and "`cat` (pid 4, under shell 3)" in fnd.target
+        and "socket:[9]" in fnd.target,
+        fnd and B.describe(fnd),
+    )
+ck(
+    "RED CONTROL: without the stdin read the declared starved shell is not reported (the 2026-11-29 gap)",
+    run13(STARVE_ROWS, STARVE_OUT, {"bstarve"}, fd0_of=SOCK.get, cpu_of={4: 0}.get) == [],
+)
+got = run13(STARVE_ROWS, {}, None, **starve_kw)
+ck(
+    "no task maps: the kill falls back to the group",
+    [(f.kind, B.kill_command(f)) for f in got] == [(B.STDIN_STARVED, "kill -- -2")],
+    got,
+)
+ck(
+    "control: CPU spent, not starved",
+    run13(
+        STARVE_ROWS,
+        STARVE_OUT,
+        {"bstarve"},
+        stdin_blocked={4: "socket:[9]"}.get,
+        fd0_of=SOCK.get,
+        cpu_of={4: 3}.get,
+    )
+    == [],
+)
+ck(
+    "control: a pipe the command built itself (`producer | cat`) is not the harness stdin",
+    run13(
+        STARVE_ROWS,
+        STARVE_OUT,
+        {"bstarve"},
+        stdin_blocked={4: "pipe:[5]"}.get,
+        fd0_of={**SOCK, 4: "pipe:[5]"}.get,
+        cpu_of={4: 0}.get,
+    )
+    == [],
+)
+young = [(p, pp, c, LIM - 60) for p, pp, c, _a in STARVE_ROWS]
+ck(
+    "control: under the threshold, not starved",
+    run13(young, STARVE_OUT, {"bstarve"}, **starve_kw) == [],
+)
+
+# The real reader against real processes: a cat blocked on a pipe is starved; a sleeper on /dev/null or a file is not.
+NAP = ["sleep", "1" + "9"]
+if os.path.isdir("/proc"):
+    blocked = subprocess.Popen(["cat"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
+    with tempfile.NamedTemporaryFile() as tf, open(tf.name, "rb") as tfh:
+        on_null = subprocess.Popen(NAP, stdin=subprocess.DEVNULL)
+        on_file = subprocess.Popen(NAP, stdin=tfh)
+        try:
+            hit = None
+            for _ in range(40):
+                hit = B._stdin_blocked(blocked.pid)
+                if hit:
+                    break
+                time.sleep(0.05)
+            ck(
+                "real: cat blocked reading a pipe on fd 0 is read as blocked",
+                isinstance(hit, str) and hit.startswith("pipe:"),
+                hit,
+            )
+            ck(
+                "real control: fd 0 = /dev/null is not starved",
+                B._stdin_blocked(on_null.pid) is None,
+            )
+            ck("real control: fd 0 = a file is not starved", B._stdin_blocked(on_file.pid) is None)
+            ck(
+                "real: a fresh cat has spent no CPU",
+                B._cpu_ticks(blocked.pid) == 0,
+                B._cpu_ticks(blocked.pid),
+            )
+            ck(
+                "real: a vanished pid answers nothing",
+                B._stdin_blocked(2**22 + 7) is None and B._cpu_ticks(2**22 + 7) is None,
+            )
+            got = run13(
+                [(2, 1, "bash -c x", LIM * 3), (blocked.pid, 2, "cat", LIM * 3)],
+                {},
+                None,
+                stdin_blocked=B._stdin_blocked,
+                fd0_of=lambda _p: B._fd0(blocked.pid),
+                cpu_of=B._cpu_ticks,
+            )
+            ck(
+                "real: the sweep reports the blocked cat as stdin-starved",
+                kinds(got) == [(2, B.STDIN_STARVED)],
+                got,
+            )
+            got = run13(
+                [(2, 1, "bash -c x", LIM * 3), (on_null.pid, 2, " ".join(NAP), LIM * 3)],
+                {},
+                None,
+                stdin_blocked=B._stdin_blocked,
+                fd0_of=lambda _p: "/dev/null",
+                cpu_of=B._cpu_ticks,
+            )
+            ck(
+                "real control: the /dev/null sleeper stays an orphan, never starved",
+                kinds(got) == [(2, B.ORPHAN)],
+                got,
+            )
+        finally:
+            for pr in (blocked, on_null, on_file):
+                pr.kill()
+                pr.wait()
+
+STALL_AGE = 150 * 60
+STALL_ROWS = [(2, 1, WRAP % "node serve.mjs", STALL_AGE), (3, 2, "node serve.mjs", STALL_AGE)]
+STALL_OUT = {2: "bstall", 3: "bstall"}
+quiet_out = {2: NOW - 70 * 60}.get
+zero_cpu = {2: 0, 3: 0}.get
+with tempfile.TemporaryDirectory() as d:
+    import json as _json
+
+    st = os.path.join(d, "cpu.json")
+    got = run13(
+        STALL_ROWS, STALL_OUT, {"bstall"}, out_mtime=quiet_out, cpu_of=zero_cpu, cpu_state=st
+    )
+    ck(
+        "a declared task with a still output and a zero-CPU tree is stalled",
+        kinds(got) == [(2, B.STALLED)],
+        got,
+    )
+    stall_f = got[0] if got else None
+    ck(
+        "stalled is advice, never a kill order",
+        stall_f is not None and not B.is_kill_order(stall_f) and B.kill_command(stall_f) == "",
+    )
+    rep = B.live_work_report(got)
+    ck(
+        "it rides the bg-live-work report, naming the task and its age",
+        "STALLED" in rep and "bstall" in rep and "2 h old" in rep,
+        rep,
+    )
+    ck(
+        "RED CONTROL: without the output and CPU reads, nothing is reported",
+        run13(STALL_ROWS, STALL_OUT, {"bstall"}, cpu_state=st) == [],
+    )
+    with open(st, "w") as fh:
+        _json.dump({"bstall:2": {"cpu": 5, "since": NOW - 2 * 3600}}, fh)
+    busy = {2: 4, 3: 5}.get
+    got = run13(STALL_ROWS, STALL_OUT, {"bstall"}, out_mtime=quiet_out, cpu_of=busy, cpu_state=st)
+    ck("control: a tree that spent CPU since the last sample is not stalled", got == [], got)
+    with open(st) as fh:
+        saved = _json.load(fh)
+    ck(
+        "the new sample is persisted, dated now",
+        saved.get("bstall:2") == {"cpu": 9, "since": NOW},
+        saved,
+    )
+    with open(st, "w") as fh:
+        _json.dump({"bstall:2": {"cpu": 9, "since": NOW - 61 * 60}}, fh)
+    got = run13(STALL_ROWS, STALL_OUT, {"bstall"}, out_mtime=quiet_out, cpu_of=busy, cpu_state=st)
+    ck(
+        "a tree whose CPU has not moved since a sample 61 min old is stalled",
+        kinds(got) == [(2, B.STALLED)],
+        got,
+    )
+    got = run13(
+        STALL_ROWS,
+        STALL_OUT,
+        {"bstall"},
+        out_mtime={2: NOW - 10 * 60}.get,
+        cpu_of=zero_cpu,
+        cpu_state=st,
+    )
+    ck("control: output written 10 min ago, not stalled", got == [], got)
+    young = [(p, pp, c, 100 * 60) for p, pp, c, _a in STALL_ROWS]
+    got = run13(young, STALL_OUT, {"bstall"}, out_mtime=quiet_out, cpu_of=zero_cpu, cpu_state=st)
+    ck("control: 100 min old, not stalled", got == [], got)
+    for cmd, name in (
+        ("python3 .ci/scripts/ci-trace.py 123 --wait", "ci-trace --wait"),
+        ("python3 .claude/hooks/stop/wl_wake.py d778be9d --minutes 30", "wake timer"),
+    ):
+        got = run13(
+            [(2, 1, WRAP % cmd, STALL_AGE)],
+            {2: "bex"},
+            {"bex"},
+            out_mtime=quiet_out,
+            cpu_of={2: 0}.get,
+            cpu_state=st,
+        )
+        ck("control: an exempt %s is not stalled" % name, got == [], got)
+    blocked_dir = os.path.join(d, "afile")
+    with open(blocked_dir, "w") as fh:
+        fh.write("x")
+    got = run13(
+        STALL_ROWS,
+        STALL_OUT,
+        {"bstall"},
+        out_mtime=quiet_out,
+        cpu_of=zero_cpu,
+        cpu_state=os.path.join(blocked_dir, "cpu.json"),
+    )
+    ck(
+        "an unwritable sample file fails soft and still judges from process start",
+        kinds(got) == [(2, B.STALLED)],
+        got,
+    )
+os.environ.pop("WORKLIST_HARNESS_PID", None)
+
+SWEEP_CALL_RE = r"\b%s\.sweep\("
+
+
+def sweep_callers(paths):
+    """Every non-test module that imports wl_bgsweep and calls its sweep(): such a caller could read live work as a kill target."""
+    import re as _re
+
+    hits = []
+    for path in paths:
+        name = path.name
+        if name.startswith(("test-", "test_")) or "tests" in path.parts:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for m in _re.finditer(r"^\s*import wl_bgsweep(?: as (\w+))?", text, _re.MULTILINE):
+            alias = m.group(1) or "wl_bgsweep"
+            if _re.search(SWEEP_CALL_RE % _re.escape(alias), text):
+                hits.append(str(path))
+    return hits
+
+
+HOOKS = pathlib.Path(__file__).resolve().parents[1]
+REPO = HOOKS.parents[1]
+scanned = [*HOOKS.rglob("*.py"), *(REPO / ".claude" / "rediacc_hooks").rglob("*.py")]
+ck(
+    "no module of the hook tree calls wl_bgsweep.sweep(), so none reads its rows as kill targets",
+    sweep_callers(scanned) == [],
+    sweep_callers(scanned),
+)
+checks_src = (HOOKS / "stop" / "wl_checks.py").read_text(encoding="utf-8")
+ck(
+    "the Stop hook's kill rows pass through is_kill_order",
+    "wl_bgsweep.is_kill_order(" in checks_src,
+)
+with tempfile.TemporaryDirectory() as d:
+    planted = pathlib.Path(d) / "wl_planted.py"
+    planted.write_text("import wl_bgsweep as BG\nfor pid, _a, _c in BG.sweep():\n    pass\n")
+    ck(
+        "control: a planted module that kills from sweep() rows is caught",
+        sweep_callers([planted]) == [str(planted)],
+    )
+
 print()
 if Tally.count < 60:
     print("VACUOUS: only %d checks ran; this suite has 60+" % Tally.count)

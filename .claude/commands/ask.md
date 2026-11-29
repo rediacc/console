@@ -40,6 +40,10 @@ If nothing survives the filter, say so in one line and stop. That is a valid, co
 
 ### 3. Ask with AskUserQuestion
 
+- **Write every question for someone meeting the topic for the first time.** The operator reads the question
+alone, often on a phone, without this session's context. Open with one or two plain sentences of background: what the thing is and what it does for the product or the operator, before any change or choice. Name the effect in everyday terms (who is affected, what they would notice, what could go wrong), not in internal names.
+Gate ids, file paths, review-finding ids, plan box ids and words like "traceable", "whole-tree", "baseline" or "carried" stay out of the question unless the background sentence explains them first. Then ask the choice in one sentence.
+On 2026-11-28 and 2026-11-29 two questions that skipped this background came back unanswered, as not understood.
 - Batch up to 4 per call; if more remain, ask the next batch after these are
 answered rather than dumping everything.
 - **Recommended option FIRST, labelled `(Recommended)`.** Silence should land on

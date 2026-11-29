@@ -588,3 +588,21 @@ def test_the_local_only_fake_refuses_without_a_pinned_install(tmp_path) -> None:
     proc, _calls_log = _run(root, FAKE_NPX_LOCAL_ONLY="1")
     assert proc.returncode != 0
     assert "npx canceled due to missing packages" in proc.stdout + proc.stderr
+
+
+def test_an_unregistrable_clone_name_takes_the_scripts_exit_path(
+    tmp_path, monkeypatch, capsys
+) -> None:
+    """Review 0d383cfd.5: an InventoryError from the registry claim becomes a printed reason and BashExitError(1), the path `main` turns into the cleanup trap and an exit status, never an uncaught traceback. The clone name is already queued for the cleanup."""
+    root = fixture(tmp_path)
+
+    def refuse(*_a, **_k):
+        raise port.cf_inventory.InventoryError("d1 migration-test-eu-1-1 is not covered")
+
+    monkeypatch.setattr(port.cf_inventory, "create", refuse)
+    cleanup: list[str] = []
+    with pytest.raises(port.BashExitError) as err:
+        port._one_region(str(root), "account-eu", str(root), "1", "1", cleanup)
+    assert err.value.code == 1
+    assert cleanup == ["migration-test-eu-1-1"]
+    assert "is not covered" in capsys.readouterr().err

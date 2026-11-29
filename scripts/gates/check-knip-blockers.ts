@@ -138,43 +138,49 @@ export function parseKnipSuppressions(configPath: string): ParsedSuppression[] {
  * In-code knip exceptions use `@public` JSDoc tags (knip skips @public-tagged
  * exports). The convention requires the BLOCKER reason on the same line:
  *   `@public BLOCKER: <reason>`. Scans the console tree and the
- * private/account submodule (git grep does not descend into submodules).
+ * private/account submodule (a submodule's files are listed from its own index).
+ *
+ * The tracked `*.ts`/`*.tsx` names come from a name-only `git ls-files` and each
+ * file is read here, line by line, which is what `git grep -n -e @public` printed
+ * (`.gitattributes` marks both suffixes `text`, so git never took one as binary).
+ * A `git grep` reads the index for what files hold, and path-trace judges that
+ * whole-tree; a name list plus the reads it sees is traceable
+ * (PLAN-ciquick-gate-contract.md K1).
  */
 export function collectPublicTagEntries(repoRoot: string): BlockeredEntry[] {
   const entries: BlockeredEntry[] = [];
   const scanRoots = [repoRoot, path.join(repoRoot, 'private/account')];
+  // This validator's own source mentions @public in patterns and docs.
+  const self = 'scripts/gates/check-knip-blockers.ts';
   for (const root of scanRoots) {
     if (!fs.existsSync(path.join(root, '.git'))) continue;
-    let out = '';
+    let listed = '';
     try {
-      out = execFileSync(
-        'git',
-        [
-          'grep',
-          '-n',
-          '-e',
-          '@public',
-          '--',
-          '*.ts',
-          '*.tsx',
-          // This validator's own source mentions @public in patterns and docs.
-          ':(exclude)scripts/gates/check-knip-blockers.ts',
-        ],
-        { cwd: root, encoding: 'utf-8' }
-      );
+      listed = execFileSync('git', ['ls-files', '-z', '--', '*.ts', '*.tsx'], {
+        cwd: root,
+        encoding: 'utf-8',
+        maxBuffer: 64 * 1024 * 1024,
+      });
     } catch {
-      continue; // git grep exits 1 when there are no matches
+      continue;
     }
-    for (const line of out.split('\n')) {
-      if (!line) continue;
-      const [file, lineNo, ...rest] = line.split(':');
-      const text = rest.join(':');
-      const blockerMatch = text.match(/@public\s+BLOCKER:\s*(.+?)(?:\s*\*\/)?\s*$/);
-      const rel = path.relative(repoRoot, path.join(root, file ?? ''));
-      entries.push({
-        entry: `@public tag at ${rel}:${lineNo}`,
-        blocker: blockerMatch ? (blockerMatch[1] as string).trim() : '',
-        line: Number(lineNo),
+    for (const file of listed.split('\0')) {
+      if (!file || (root === repoRoot && file === self)) continue;
+      let text: string;
+      try {
+        text = fs.readFileSync(path.join(root, file), 'utf-8');
+      } catch {
+        continue; // deleted from the worktree but still in the index: git grep skipped it too
+      }
+      const rel = path.relative(repoRoot, path.join(root, file));
+      text.split('\n').forEach((line, i) => {
+        if (!line.includes('@public')) return;
+        const blockerMatch = line.match(/@public\s+BLOCKER:\s*(.+?)(?:\s*\*\/)?\s*$/);
+        entries.push({
+          entry: `@public tag at ${rel}:${i + 1}`,
+          blocker: blockerMatch ? (blockerMatch[1] as string).trim() : '',
+          line: i + 1,
+        });
       });
     }
   }

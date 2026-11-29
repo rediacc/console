@@ -1,0 +1,473 @@
+/**
+ * PLAN-ciquick-gate-contract K7: per-unit carry for check:ci-account-server.
+ *
+ * The gate runs `vitest run` over 421 files (tests/integration, tests/pricing, tests/unit of private/account) and took 703-746 s in ci:quick 37/39. Its gate-level input hash moves on every private/account pointer bump, so a one-file change re-ran all of them. The unit here is one test file. Its hash covers the file, the transitive closure of the files it imports by a relative specifier, and the shared package build when the closure names `@rediacc/shared`. `.ci/cache/account-units/passed.json` records the hash each unit last PASSED at; `plan` lists the units whose hash differs and `record` stores the planned hashes after the run exits 0.
+ *
+ * WHAT STATIC IMPORTS CANNOT SEE. A test that reads files by path (readFileSync of a drizzle migration, a worker config, a source file), spawns a process, resolves from `import.meta.url`, imports a non-literal (`import(x)`) or names an absolute path depends on files no relative import names. A bare package specifier needs no mark: the lockfile is a global input. Such a unit, or one whose closure holds such a file, is WIDE: its hash covers every file under the wide roots (the account tree, workers/, packages/shared) instead of its closure, so it carries only when none of those moved. That is the sound over-approximation; a test reading beyond the wide roots is a gap this module does not close, and ACCOUNT_WIDE_ROOTS is where it would be named.
+ *
+ * A change to the global inputs (package.json, package-lock.json, vitest.config.ts, tsconfig.json, the globalSetup files, CARRY_VERSION, and the source of this file and unit-enumerators.ts, so an edit to the carry logic counts) re-keys the whole store, so every unit re-runs. A failed run records nothing, so a unit that never passed is never carried. CI has no `.ci/cache`, so it runs every unit.
+ *
+ * Usage: npx tsx scripts/ci-runner/account-unit-carry.ts plan|record|--selftest
+ */
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { accountServerUnits } from './unit-enumerators.js';
+
+export const CARRY_VERSION = 1;
+/** The tool's own logic: this file and the unit enumerator. Their content is a global input, so editing either re-keys the store. */
+const TOOL_FILES = [
+  fileURLToPath(import.meta.url),
+  fileURLToPath(new URL('./unit-enumerators.ts', import.meta.url)),
+];
+const ACCOUNT = 'private/account';
+/** Everything a WIDE unit's hash covers, repo-relative. */
+export const ACCOUNT_WIDE_ROOTS = [ACCOUNT, 'workers', 'packages/shared'];
+const SKIP_DIRS = new Set(['node_modules', '.git', 'test-results', 'coverage', '.turbo']);
+const GLOBAL_FILES = ['package.json', 'package-lock.json', 'vitest.config.ts', 'tsconfig.json'];
+const GLOBAL_DIRS = ['tests/integration/setup'];
+const SHARED_DIST = 'packages/shared/dist';
+
+const IMPORT_RE =
+  /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\bmock\s*\(\s*|\brequire\s*\(\s*|\bdoMock\s*\(\s*)['"]([^'"]+)['"]/g;
+const WIDE_RE =
+  /\b(readFileSync|readdirSync|readFile|readdir|statSync|existsSync|globSync|execFileSync|execSync|spawnSync|spawn|execFile)\s*\(|import\.meta\.url|__dirname|__filename|process\.cwd\(/;
+/**
+ * Source files that touch the filesystem with a KNOWN, bounded reach: their units hash those directories (relative to private/account) instead of going wide. A file reading by path that is not listed here makes its dependents wide, so a new reader is over-approximated until it is declared.
+ */
+export const FS_READS: Readonly<Record<string, readonly string[]>> = {
+  'src/db/migrate.ts': ['drizzle'],
+  'src/data/exam-bank.ts': ['src/data'],
+  'src/services/forensics-detect/detect-wasm-node.ts': ['src/services/forensics-detect/wasm'],
+  'tests/integration/helpers/test-db.ts': ['drizzle'],
+  'tests/integration/helpers/config-helpers.ts': ['drizzle'],
+  // These read only a path their caller passes in (a test's own temp dir or fixture, which a test that names a repo path reaches through its own wide trigger), so they add no repo directory.
+  'src/services/cert-auto-renew.service.ts': [],
+  'src/services/cert-inbox.service.ts': [],
+  'src/services/delegation-cert-apply.service.ts': [],
+  'src/services/delegation-cert-loader.service.ts': [],
+  'src/services/forensics-detect/models-route.ts': [],
+  'src/services/pdf/report-fonts.ts': [],
+  // A dynamic import of a variable that always holds `node:zlib`, a builtin: no repo file.
+  'src/services/forensics-detect/forensics-detect.service.ts': [],
+};
+/** The source with its comments removed and its string literals kept, so a reader named only in a comment does not make a unit wide and a `//` inside a string ('a//b', a URL) does not hide the code after it. A regex literal is read as code; a quote inside one can only keep more text, the safe direction. */
+export function stripComments(t: string): string {
+  let out = '';
+  let i = 0;
+  while (i < t.length) {
+    const c = t[i] as string;
+    const next = t[i + 1];
+    if (c === '/' && next === '/') {
+      const end = t.indexOf('\n', i);
+      i = end === -1 ? t.length : end;
+    } else if (c === '/' && next === '*') {
+      const end = t.indexOf('*/', i + 2);
+      i = end === -1 ? t.length : end + 2;
+    } else if (c === "'" || c === '"' || c === '`') {
+      let j = i + 1;
+      while (j < t.length && t[j] !== c) j += t[j] === '\\' ? 2 : 1;
+      out += t.slice(i, j + 1);
+      i = j + 1;
+    } else {
+      out += c;
+      i += 1;
+    }
+  }
+  return out;
+}
+/** A dynamic import whose argument is not a string literal: the module it loads is invisible to IMPORT_RE. */
+const DYNAMIC_RE = /(?<![.\w$])import\s*\(\s*(?!['"\s])/;
+
+const sha = (data: string | Buffer): string => createHash('sha256').update(data).digest('hex');
+
+export function importSpecifiers(text: string): string[] {
+  return [...text.matchAll(IMPORT_RE)].map((m) => m[1] as string);
+}
+
+function resolveRelative(fromFile: string, spec: string): string | null {
+  const base = path.resolve(path.dirname(fromFile), spec);
+  const stem = base.replace(/\.(js|mjs)$/, '');
+  const tries = [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}.js`,
+    `${base}.json`,
+    `${stem}.ts`,
+    `${stem}.tsx`,
+  ];
+  tries.push(path.join(base, 'index.ts'), path.join(base, 'index.js'));
+  for (const t of tries) {
+    if (fs.existsSync(t) && fs.statSync(t).isFile()) return t;
+  }
+  return null;
+}
+
+function walkFiles(dir: string, out: string[]): void {
+  if (!fs.existsSync(dir)) return;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (e.isDirectory()) {
+      if (!SKIP_DIRS.has(e.name)) walkFiles(path.join(dir, e.name), out);
+    } else if (e.isFile()) out.push(path.join(dir, e.name));
+  }
+}
+
+interface Parsed {
+  /** Resolved relative imports, `unresolved\0<spec>` markers and whether the file names `@rediacc/shared`. */
+  deps: string[];
+  marks: string[];
+  shared: boolean;
+  wide: boolean;
+  reads: readonly string[] | undefined;
+}
+
+class Hasher {
+  private readonly files = new Map<string, string>();
+  readonly parsed = new Map<string, Parsed>();
+  constructor(readonly root: string) {}
+  file(abs: string): string {
+    let h = this.files.get(abs);
+    if (h === undefined) {
+      h = sha(fs.readFileSync(abs));
+      this.files.set(abs, h);
+    }
+    return h;
+  }
+  /** `refuseEmpty` names a walk that must find files: a hash over nothing is VACUOUS (it moves with no change under the roots it claims to cover), so it throws instead. */
+  tree(rels: readonly string[], refuseEmpty?: string): string {
+    const all: string[] = [];
+    for (const r of rels) walkFiles(path.join(this.root, r), all);
+    if (refuseEmpty !== undefined && all.length === 0)
+      throw new Error(
+        `account-unit-carry: VACUOUS ${refuseEmpty}: the walk of ${rels.join(', ')} under ${this.root} found no file, so a wide unit's hash would cover nothing and carry across any change (a missing submodule or a sparse checkout); refusing to plan`
+      );
+    all.sort((a, b) => Number(a > b) - Number(a < b));
+    const h = createHash('sha256');
+    for (const f of all) h.update(`${path.relative(this.root, f)}\0${this.file(f)}\n`);
+    return h.digest('hex');
+  }
+}
+
+export interface UnitHashes {
+  salt: string;
+  hashes: Map<string, string>;
+  wide: string[];
+}
+
+/** One hash per unit id (`account-server:<path under private/account>`). */
+export function hashUnits(
+  repoRoot: string,
+  units: readonly { id: string }[],
+  toolFiles: readonly string[] = TOOL_FILES,
+  wideRoots: readonly string[] = ACCOUNT_WIDE_ROOTS
+): UnitHashes {
+  const H = new Hasher(repoRoot);
+  const acct = path.join(repoRoot, ACCOUNT);
+  const gl: string[] = [`v${CARRY_VERSION}`];
+  for (const f of toolFiles) gl.push(`tool\0${fs.existsSync(f) ? H.file(f) : 'absent'}`);
+  for (const f of GLOBAL_FILES) {
+    const p = path.join(acct, f);
+    gl.push(`${f}\0${fs.existsSync(p) ? H.file(p) : 'absent'}`);
+  }
+  for (const d of GLOBAL_DIRS) gl.push(`${d}\0${H.tree([path.join(ACCOUNT, d)])}`);
+  const salt = sha(gl.join('\n'));
+  let wideHash: string | undefined;
+  let sharedHash: string | undefined;
+  const hashes = new Map<string, string>();
+  const wide: string[] = [];
+  for (const unit of units) {
+    const rel = unit.id.replace(/^account-server:/, '');
+    const entry = path.join(acct, rel);
+    const seen = new Set<string>();
+    const stack = [entry];
+    let isWide = false;
+    let usesShared = false;
+    const parts: string[] = [];
+    while (stack.length > 0) {
+      const f = stack.pop() as string;
+      if (seen.has(f)) continue;
+      seen.add(f);
+      parts.push(`${path.relative(repoRoot, f)}\0${H.file(f)}`);
+      let pf = H.parsed.get(f);
+      if (pf === undefined) {
+        const reads = FS_READS[path.relative(acct, f)];
+        pf = { deps: [], marks: [], shared: false, wide: false, reads };
+        if (/\.(ts|tsx|js|mjs)$/.test(f)) {
+          const text = fs.readFileSync(f, 'utf-8');
+          const code = stripComments(text);
+          if (reads === undefined && (WIDE_RE.test(code) || DYNAMIC_RE.test(code))) pf.wide = true;
+          for (const spec of importSpecifiers(text)) {
+            if (spec.startsWith('.')) {
+              const r = resolveRelative(f, spec);
+              if (r === null) pf.marks.push(`unresolved\0${spec}`);
+              else pf.deps.push(r);
+            } else if (spec.startsWith('@rediacc/shared')) pf.shared = true;
+            // An absolute path names a file outside the closure walk; a bare package is covered by the lockfile in the salt.
+            else if (spec.startsWith('/')) pf.wide = true;
+          }
+        }
+        H.parsed.set(f, pf);
+      }
+      if (pf.reads !== undefined) {
+        for (const d of pf.reads) parts.push(`reads\0${d}\0${H.tree([path.join(ACCOUNT, d)])}`);
+      }
+      if (pf.wide) isWide = true;
+      if (pf.shared) usesShared = true;
+      parts.push(...pf.marks);
+      stack.push(...pf.deps);
+    }
+    parts.sort((a, b) => Number(a > b) - Number(a < b));
+    if (usesShared) {
+      sharedHash ??= H.tree([SHARED_DIST]);
+      parts.push(`shared\0${sharedHash}`);
+    }
+    if (isWide) {
+      wideHash ??= H.tree(wideRoots, 'wide roots');
+      parts.push(`wide\0${wideHash}`);
+      wide.push(unit.id);
+    }
+    hashes.set(unit.id, sha(parts.join('\n')));
+  }
+  return { salt, hashes, wide };
+}
+
+interface Store {
+  salt: string;
+  passed: Record<string, string>;
+}
+
+const cacheDir = (root: string): string => path.join(root, '.ci', 'cache', 'account-units');
+
+function readStore(root: string): Store | null {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(cacheDir(root), 'passed.json'), 'utf-8')) as Store;
+  } catch {
+    return null;
+  }
+}
+
+export interface Plan {
+  run: string[];
+  carried: string[];
+  salt: string;
+  hashes: Record<string, string>;
+}
+
+export function planFrom(current: UnitHashes, store: Store | null): Plan {
+  const usable = store !== null && store.salt === current.salt ? store.passed : {};
+  const run: string[] = [];
+  const carried: string[] = [];
+  for (const [id, h] of current.hashes) (usable[id] === h ? carried : run).push(id);
+  return { run, carried, salt: current.salt, hashes: Object.fromEntries(current.hashes) };
+}
+
+export async function plan(repoRoot: string): Promise<Plan> {
+  const units = await accountServerUnits(repoRoot);
+  const p = planFrom(hashUnits(repoRoot, units), readStore(repoRoot));
+  fs.mkdirSync(cacheDir(repoRoot), { recursive: true });
+  fs.writeFileSync(path.join(cacheDir(repoRoot), 'pending.json'), JSON.stringify(p));
+  return p;
+}
+
+/** Merge the units the last `plan` ran into the passed store; call only after the run exited 0. */
+export function record(repoRoot: string): number {
+  const pending = JSON.parse(
+    fs.readFileSync(path.join(cacheDir(repoRoot), 'pending.json'), 'utf-8')
+  ) as Plan;
+  const old = readStore(repoRoot);
+  const base = old !== null && old.salt === pending.salt ? old.passed : {};
+  const live = new Set(Object.keys(pending.hashes));
+  const passed: Record<string, string> = {};
+  for (const [id, h] of Object.entries(base)) if (live.has(id)) passed[id] = h;
+  for (const id of pending.run) passed[id] = pending.hashes[id] as string;
+  fs.writeFileSync(
+    path.join(cacheDir(repoRoot), 'passed.json'),
+    JSON.stringify({ salt: pending.salt, passed })
+  );
+  return Object.keys(passed).length;
+}
+
+/** The per-unit carry controls; run.ts --selftest calls it so the runner selftest covers them (PLAN-ciquick-gate-contract K7). */
+export function accountUnitCarrySelftest(): number {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'acct-carry-'));
+  const w = (rel: string, body: string): void => {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), body);
+  };
+  let bad = 0;
+  const check = (ok: boolean, what: string): void => {
+    process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${what}\n`);
+    if (!ok) bad++;
+  };
+  const A = `${ACCOUNT}/`;
+  w(`${A}package.json`, '{}');
+  w(`${A}package-lock.json`, '{}');
+  w(`${A}vitest.config.ts`, 'x');
+  w(`${A}tests/integration/setup/global-setup.ts`, 'g');
+  w(`${A}src/x.ts`, 'export const x = 1;');
+  w(`${A}src/y.ts`, "import { z } from './z'; export const y = z;");
+  w(`${A}src/z.ts`, 'export const z = 2;');
+  w(`${A}tests/unit/a.test.ts`, "import { x } from '../../src/x'; test('a', () => x);");
+  w(`${A}tests/unit/b.test.ts`, "import { y } from '../../src/y'; test('b', () => y);");
+  w(`${A}tests/unit/s.test.ts`, "import { q } from '@rediacc/shared'; test('s', () => q);");
+  w(
+    `${A}tests/unit/w.test.ts`,
+    "import { readFileSync } from 'node:fs'; test('w', () => readFileSync('x'));"
+  );
+  w('workers/account/wrangler.toml', 'a');
+  w(`${A}src/db/migrate.ts`, "export const m = () => process.cwd() + '/drizzle';");
+  w(`${A}drizzle/0001.sql`, 'create table t;');
+  w(`${A}tests/unit/m.test.ts`, "import { m } from '../../src/db/migrate'; test('m', () => m);");
+  w('packages/shared/dist/index.js', 's1');
+  const units = [
+    { id: 'account-server:tests/unit/a.test.ts' },
+    { id: 'account-server:tests/unit/b.test.ts' },
+    { id: 'account-server:tests/unit/s.test.ts' },
+    { id: 'account-server:tests/unit/w.test.ts' },
+    { id: 'account-server:tests/unit/m.test.ts' },
+  ];
+  const short = (id: string): string => path.basename(id, '.test.ts');
+  const moved = (before: UnitHashes, after: UnitHashes): string =>
+    units
+      .filter((u) => before.hashes.get(u.id) !== after.hashes.get(u.id))
+      .map((u) => short(u.id))
+      .join(',');
+  // The wide unit `w` covers the whole account tree, so it moves with any change under it by design; the claims below name the OTHER units.
+  const base = hashUnits(root, units);
+  check(
+    base.wide.length === 1 && base.wide[0]?.endsWith('w.test.ts') === true,
+    'only the fs-reading unit is wide'
+  );
+  check(moved(base, hashUnits(root, units)) === '', 'CONTROL: no change, no hash moves');
+  w(`${A}tests/unit/a.test.ts`, "import { x } from '../../src/x'; test('a2', () => x);");
+  const c1 = hashUnits(root, units);
+  check(
+    moved(base, c1) === 'a,w',
+    'touching one test file moves only that unit (and the wide one)'
+  );
+  w(`${A}src/z.ts`, 'export const z = 3;');
+  const c2 = hashUnits(root, units);
+  check(
+    moved(c1, c2) === 'b,w',
+    'a transitive source file (z, behind y) moves only its dependent b'
+  );
+  w(`${A}src/x.ts`, 'export const x = 9;');
+  const c3 = hashUnits(root, units);
+  check(moved(c2, c3) === 'a,w', 'a source file moves every unit that imports it');
+  w('packages/shared/dist/index.js', 's2');
+  const c4 = hashUnits(root, units);
+  check(
+    moved(c3, c4) === 's,w',
+    'a shared build change moves the shared importer and the wide unit'
+  );
+  w('workers/account/wrangler.toml', 'b');
+  const c5 = hashUnits(root, units);
+  check(moved(c4, c5) === 'w', 'a file outside every closure moves only the wide unit');
+  w(`${A}drizzle/0001.sql`, 'create table t2;');
+  const c6 = hashUnits(root, units);
+  check(
+    moved(c5, c6) === 'w,m',
+    'a declared reader (migrate.ts -> drizzle) moves with its directory, not wide'
+  );
+  check(
+    !c6.wide.some((id) => id.endsWith('m.test.ts')),
+    'a unit behind a declared reader is not wide'
+  );
+  w(`${A}package-lock.json`, '{"a":1}');
+  check(hashUnits(root, units).salt !== c6.salt, 'a global input re-keys the store');
+  const cur = hashUnits(root, units);
+  const store = { salt: cur.salt, passed: Object.fromEntries(cur.hashes) };
+  const p1 = planFrom(cur, store);
+  check(
+    p1.run.length === 0 && p1.carried.length === 5,
+    'CONTROL: an unchanged tree carries all units'
+  );
+  w('unrelated/readme.md', 'x');
+  check(
+    planFrom(hashUnits(root, units), store).run.length === 0,
+    'an unrelated file carries all units'
+  );
+  w(`${A}tests/unit/b.test.ts`, "import { y } from '../../src/y'; test('b3', () => y);");
+  const p2 = planFrom(hashUnits(root, units), store);
+  check(
+    p2.run.map(short).join() === 'b,w' && p2.carried.length === 3,
+    'one changed test file re-runs it and the wide unit, carries the rest'
+  );
+  check(
+    planFrom(hashUnits(root, units), { ...store, salt: 'other' }).run.length === 5,
+    'another salt carries nothing'
+  );
+  // Review 2159714a.2/.3: a `//` inside a string is no comment, and a dependency static imports cannot name makes the unit wide.
+  const isWide = (rel: string, body: string): boolean => {
+    w(`${A}${rel}`, body);
+    return hashUnits(root, [{ id: `account-server:${rel}` }]).wide.length === 1;
+  };
+  check(
+    isWide('tests/unit/sl.test.ts', "const s = 'a//b'; readFileSync(p);") &&
+      isWide('tests/unit/tl.test.ts', 'const u = `http://x`; readFileSync(p);'),
+    'a reader after a string holding `//` is still seen, so the unit is wide'
+  );
+  check(
+    !isWide('tests/unit/cm.test.ts', '// readFileSync(p) is described here\nexport const c = 1;'),
+    'CONTROL: a reader named only in a comment does not make the unit wide'
+  );
+  check(
+    isWide('tests/unit/dy.test.ts', 'const m = await import(spec);') &&
+      isWide('tests/unit/ab.test.ts', "import { q } from '/abs/q';"),
+    'a dynamic import of a non-literal, and an absolute specifier, make the unit wide'
+  );
+  check(
+    !isWide('tests/unit/lit.test.ts', "const m = await import('../../src/x');"),
+    'CONTROL: a literal dynamic import is followed, not wide'
+  );
+  // Review 2159714a.1: the tool's own source is a global input, so a change to the carry logic re-keys the store.
+  const tool = path.join(root, 'tool.ts');
+  fs.writeFileSync(tool, 'v1');
+  const saltA = hashUnits(root, units, [tool]).salt;
+  fs.writeFileSync(tool, 'v2');
+  check(
+    hashUnits(root, units, [tool]).salt !== saltA,
+    "a change to the tool's own source re-keys the store"
+  );
+  // The wide roots' walk must find files: an empty one is refused as VACUOUS, never hashed as the empty set.
+  const wideUnit = [{ id: 'account-server:tests/unit/w.test.ts' }];
+  let vacuous = '';
+  try {
+    hashUnits(root, wideUnit, [], ['no-such-root']);
+  } catch (e) {
+    vacuous = String(e);
+  }
+  check(
+    vacuous.includes('VACUOUS'),
+    'a wide unit whose wide roots walk to zero files is refused as VACUOUS'
+  );
+  check(
+    hashUnits(root, wideUnit, []).wide.length === 1,
+    'CONTROL: the same wide unit over the real wide roots hashes'
+  );
+  fs.rmSync(root, { recursive: true, force: true });
+  return bad === 0 ? 0 : 1;
+}
+
+if (
+  process.argv[1] !== undefined &&
+  fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
+) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const cmd = process.argv[2];
+  if (cmd === '--selftest') process.exit(accountUnitCarrySelftest());
+  else if (cmd === 'plan') {
+    plan(root).then((p) => {
+      process.stdout.write(
+        `${JSON.stringify({ run: p.run, carried: p.carried.length, total: p.run.length + p.carried.length })}\n`
+      );
+    });
+  } else if (cmd === 'record') process.stdout.write(`recorded ${record(root)} unit(s)\n`);
+  else {
+    process.stderr.write('usage: account-unit-carry.ts plan|record|--selftest\n');
+    process.exit(2);
+  }
+}

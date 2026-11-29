@@ -6,7 +6,7 @@ VALIDATION RUNS EVERY TIME, before any step: the name (`names.check`), the regio
 
 RESUMABLE. A company already registered under the name is resumed under its own opaque id: each step recorded `done` is skipped, a `failed` step runs again, and the details recorded by earlier steps (the D1 id) reach the later ones. A rerun of a finished add runs nothing and reports nothing changed. `stop_after` ends the run after the named step with rc 1, which is how the proof's killed run is made; a `stop_after` that names no step, or a step the company already finished, is refused, since a run that skips the step does not stop there.
 
-CONFIGS CONVERGE. The `configs` step records a digest of the two config texts it wrote. When the actions carry `CONFIGS_DIGEST` (`live_actions` does), every resume of a company whose `configs` step is done renders both texts again and compares the digest. One that differs (a template, a config rule or this module changed since, the request's `--allow-ips` differs from the first add's, or the company was added before the digest was recorded) runs `configs` and `deploy` again, so the deployed Workers carry what a fresh add would deploy; the rerun after that changes nothing.
+CONFIGS CONVERGE. The `configs` step records a digest of the two config texts it wrote. When the actions carry `CONFIGS_DIGEST` (`live_actions` does), every resume of a company whose `configs` step is done renders both texts again and compares the digest. One that differs (a template, a config rule or this module changed since, the request's `--allow-ips` differs from the first add's, or the company was added before the digest was recorded) runs `configs`, `secrets` and `deploy` again, so the deployed Workers carry what a fresh add would deploy; the rerun after that changes nothing.
 
 BENCH. `--bench` selects `control-bench-<region>` (each deployable bench region of regions.json), the signer `signer-bench-<region>` and `ENVIRONMENT = "bench"` in the account config, so the bench mail capture applies.
 
@@ -40,6 +40,7 @@ from rediacc_ci.core import https, wrangler
 from rediacc_ci.deploy import console_executor
 from rediacc_ci.deploy import proxy_configs as pc
 from rediacc_ci.enterprise import configs, control_db, dns, names, proof, registry, secrets
+from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.ops import cf_auth, enterprise_lookup
 from rediacc_ci.well_known import PRODUCT_DOMAIN
 
@@ -61,9 +62,11 @@ STEPS: tuple[str, ...] = (
 ACTOR = "enterprise add"
 # The key of `run`'s actions whose action returns the digest the `configs` step would record now (`live_actions` carries it); without it a resume never checks the configs for drift.
 CONFIGS_DIGEST = "configs-digest"
-# What a drifted config runs again, in step order: the files, then the Workers that carry them.
-CONVERGE_STEPS: tuple[str, ...] = ("configs", "deploy")
+# What a drifted config runs again, in step order: the files, the secrets push (it carries the derived OPS_HEALTH_INGEST_TOKEN, and `provision` reuses the stored entries), then the Workers that carry them.
+CONVERGE_STEPS: tuple[str, ...] = ("configs", "secrets", "deploy")
 BENCH_ENVIRONMENT = "bench"
+# The owner a lab company's registry rows name (.ci/config/cloud-inventory.json).
+INVENTORY_OWNER = ".ci/rediacc_ci/enterprise/onboarding.py"
 OWNER_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 HTTP_SERVER_ERROR = 500
 CF_ACCOUNT_ID = "fa51e4a18d553c30e1633288e9733d04"  # ops.cf_auth.DEFAULT_ACCOUNT_ID
@@ -242,11 +245,12 @@ def write_control_row(ctx: Context) -> str:
         "VALUES (?, ?, ?, 'onboarding', ?, ?, ?) ON CONFLICT(id) DO NOTHING",
         [plan.company_id, plan.name, plan.region, int(plan.request.unlisted), ctx.now, ctx.now],
     )
+    # `scope.allow_ips` carries the add's `--allow-ip` list, so the control row is the one record of it: `enterprise update` changes it there and `enterprise reapply` renders the configs from it.
     # The regional signer reads `scope` (JOIN companies) before it signs anything for the company, and the company Worker signs the subscription's blob inside the bootstrap call itself. The row is therefore written here, with the subscription id the bootstrap call is told to create under (`scope_limits`); a rerun keeps the row it finds.
     ctx.query(
         plan.database,
-        "INSERT INTO scope (company_id, subscription_id, renewal_host, max_plan, max_machines, max_storage_gb, max_expiry_days) "
-        "VALUES (?, ?, ?, 'ENTERPRISE', ?, ?, ?) ON CONFLICT(company_id) DO NOTHING",
+        "INSERT INTO scope (company_id, subscription_id, renewal_host, max_plan, max_machines, max_storage_gb, max_expiry_days, allow_ips) "
+        "VALUES (?, ?, ?, 'ENTERPRISE', ?, ?, ?, ?) ON CONFLICT(company_id) DO NOTHING",
         [
             plan.company_id,
             str(uuid.uuid4()),
@@ -254,6 +258,7 @@ def write_control_row(ctx: Context) -> str:
             plan.request.max_machines,
             plan.request.max_storage_gb,
             SCOPE_MAX_EXPIRY_DAYS,
+            json.dumps(list(plan.request.allow_ips)),
         ],
     )
     return ""
@@ -378,7 +383,7 @@ def run(
     if drifted:
         out(
             "company %s: its configs differ from the ones last written; %s run again"
-            % (cid, " and ".join(CONVERGE_STEPS))
+            % (cid, ", ".join(CONVERGE_STEPS))
         )
     changed: list[str] = []
     for step in STEPS:
@@ -834,9 +839,24 @@ def live_actions(
             base().joinpath(*pc.ACCOUNT_REL) / leaf,
         )
 
+    def claim(plan: Plan, purpose: str) -> cf_inventory.Claim:
+        """The registry claim of a company resource: a lab row for a lab company (bench, `proof-*` or `acme`), else carried by the control database, so a company name never reaches the tracked registry."""
+        return cf_inventory.company_claim(plan.name, plan.request.bench, INVENTORY_OWNER, purpose)
+
     def d1(ctx: Context) -> str:
+        name = "account-%s" % ctx.plan.name
+        # Claimed here, before `ensure_database` creates it (which then registers nothing more).
+        try:
+            cf_inventory.claim_for(
+                "d1", name, claim(ctx.plan, "Enterprise lab company account database")
+            )
+        except cf_inventory.InventoryError as exc:
+            raise OnboardingError(
+                "company %s: the account database cannot be registered: %s"
+                % (ctx.plan.company_id, control_db.mask_names(str(exc), [ctx.plan.name]))
+            ) from None
         uuid, _created = control_db.ensure_database(
-            "account-%s" % ctx.plan.name, ctx.plan.region, runner=control
+            name, ctx.plan.region, runner=control, claim=control_db.PRECLAIMED_CLAIM
         )
         return uuid
 
@@ -905,16 +925,18 @@ def live_actions(
         plan = ctx.plan
         jurisdiction = region_entry(plan.region).get("r2Jurisdiction")
         flag = ["--jurisdiction", str(jurisdiction)] if jurisdiction else []
-        # Each resource is looked up in its list first, so one the company already owns (left by an earlier run) is reused; `create` is never run to find out.
-        work: tuple[tuple[str, list[str], str, list[str]], ...] = (
-            ("configs bucket", ["r2", "bucket"], "configs-%s" % plan.name, flag),
-            ("backups bucket", ["r2", "bucket"], "backups-%s" % plan.name, flag),
-            ("backup queue", ["queues"], "backup-replicate-%s" % plan.name, []),
-            ("dead-letter queue", ["queues"], "backup-replicate-%s-dlq" % plan.name, []),
+        # Each resource is looked up in its list first, so one the company already owns (left by an earlier run) is reused; `create` is never run to find out. The create goes through `cf_inventory.create`, which registers a lab company's resource first.
+        work: tuple[tuple[str, str, list[str], str, list[str]], ...] = (
+            ("configs bucket", "bucket", ["r2", "bucket"], "configs-%s" % plan.name, flag),
+            ("backups bucket", "bucket", ["r2", "bucket"], "backups-%s" % plan.name, flag),
+            ("audit bucket", "bucket", ["r2", "bucket"], "audit-%s" % plan.name, flag),
+            ("backup queue", "queue", ["queues"], "backup-replicate-%s" % plan.name, []),
+            ("dead-letter queue", "queue", ["queues"], "backup-replicate-%s-dlq" % plan.name, []),
+            ("forensics queue", "queue", ["queues"], "forensics-compact-%s" % plan.name, []),
         )
         # From the account worker directory, never `cwd=None`: `run_captured` turns None into an empty temporary directory, where `npx --no-install` finds no pinned wrangler ("npx canceled due to missing packages", finding e69747ea). That directory holds no default wrangler.toml, and these calls name no config.
         cwd = base().joinpath(*pc.ACCOUNT_REL)
-        for what, noun, name, extra in work:
+        for what, kind, noun, name, extra in work:
             listing = run_cmd([*wrangler.ARGV, *noun, "list", *extra], cwd=cwd)
             if listing.returncode != 0:
                 raise OnboardingError(
@@ -923,7 +945,19 @@ def live_actions(
                 )
             if _listed(listing, name):
                 continue
-            done = run_cmd([*wrangler.ARGV, *noun, "create", name, *extra], cwd=cwd)
+            try:
+                done = cf_inventory.create(
+                    kind,
+                    name,
+                    claim(plan, "Enterprise lab company %s" % what),
+                    run=lambda argv: run_cmd(argv, cwd=cwd),
+                    extra=extra,
+                )
+            except cf_inventory.InventoryError as exc:
+                raise OnboardingError(
+                    "company %s: the %s cannot be registered: %s"
+                    % (plan.company_id, what, control_db.mask_names(str(exc), [plan.name]))
+                ) from None
             if done.returncode != 0:
                 raise OnboardingError(
                     "company %s: creating the %s failed (wrangler exited %d)%s"
@@ -970,6 +1004,19 @@ def live_actions(
             )
         proxy_path, account_path = files(plan)
         tree = root if root is not None else paths.repo_root()
+        # A lab company's Workers and container application are registered before the deploy creates them, so the reaper can take them once expired (agent/plans/PLAN-cloud-inventory.md, INV1); every other company's are carried by the control database.
+        for kind, made in (
+            ("script", "account-%s" % plan.name),
+            ("script", names.proxy_worker(plan.name)),
+            ("container", names.proxy_container_app(plan.name)),
+        ):
+            try:
+                cf_inventory.claim_for(kind, made, claim(plan, "Enterprise lab company %s" % kind))
+            except cf_inventory.InventoryError as exc:
+                raise OnboardingError(
+                    "company %s: the %s cannot be registered: %s"
+                    % (plan.company_id, kind, control_db.mask_names(str(exc), [plan.name]))
+                ) from None
 
         def target(**config: pathlib.Path) -> console_executor.CompanyTarget:
             return console_executor.company_target(

@@ -8,14 +8,16 @@
  * check:ci-docker-image-freshness runs these with its own controls (every run, before it reads
  * the tree); `npx tsx scripts/lib/docker-hub-selftest.ts` runs them alone.
  */
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import {
   createHubReader,
   type HubReaderOptions,
+  HUB_WAIT_BUDGET_MS,
   jwtExpiryMs,
+  LOCK_STALE_MS,
   limitClearsAt,
 } from './docker-hub.js';
 import { isEntryPoint } from './entry-point.js';
@@ -97,8 +99,12 @@ export async function hubReaderCases(): Promise<Array<{ label: string; ok: boole
         'two readers (two gates) over one cache directory fetch a URL once between them, and both get the answer',
         hub.gets(A) === 1 && r1.ok && r2.ok && g1.stats.disk + g2.stats.disk === 1
       );
-      const left = readdirSync(dir).filter((f) => f.endsWith('.lock') || f.endsWith('.tmp'));
-      check('no lock or temp file is left behind', left.length === 0);
+      const present = readdirSync(dir);
+      const left = present.filter((f) => f.endsWith('.lock') || f.endsWith('.tmp'));
+      check(
+        'no lock or temp file is left behind (VACUOUS when the cache directory is empty)',
+        present.length > 0 && left.length === 0
+      );
       // A fresh cached value is reused without the network.
       const g3 = reader({ fetch: hub.fetchImpl, cacheDir: dir, now: k.now, sleep: k.sleep });
       const r3 = await g3.read(A);
@@ -372,6 +378,32 @@ export async function hubReaderCases(): Promise<Array<{ label: string; ok: boole
     check(
       'a JWT `exp` is read, and a token with none reads null',
       jwtExpiryMs(jwt(100)) === 100_000 && jwtExpiryMs('opaque') === null
+    );
+    // A holder whose lock was broken as stale and taken by a successor releases only its own lock (review a2414d8b.2): unlinking by name would delete the successor's, letting a third reader fetch beside it.
+    {
+      const hub = fakeHub({ [A]: ok200({ results: [] }) });
+      const dir = tmp();
+      const k = clock();
+      const SUCCESSOR = '1 successor-token';
+      const stolen = (async (input: string | URL | Request, init?: RequestInit) => {
+        for (const f of readdirSync(dir).filter((n) => n.endsWith('.lock')))
+          writeFileSync(path.join(dir, f), SUCCESSOR);
+        return hub.fetchImpl(input, init);
+      }) as typeof fetch;
+      const g = reader({ fetch: stolen, cacheDir: dir, now: k.now, sleep: k.sleep });
+      const r = await g.read(A);
+      const locks = readdirSync(dir).filter((f) => f.endsWith('.lock'));
+      check(
+        "a holder whose lock a successor took leaves the successor's lock in place",
+        r.ok &&
+          locks.length === 1 &&
+          readFileSync(path.join(dir, locks[0] as string), 'utf8') === SUCCESSOR
+      );
+    }
+    // A live holder can sleep the whole wait budget and then spend three 15 s request timeouts, so a lock younger than that is never a dead holder's (review 0b9643fc.3). The literals are the bound's own inputs, spelled out so a later edit back to a smaller number goes red.
+    check(
+      "a lock goes stale only after a live holder's worst case: the wait budget plus three request timeouts",
+      LOCK_STALE_MS > HUB_WAIT_BUDGET_MS + 3 * 15_000 && LOCK_STALE_MS > 90_000
     );
   } finally {
     for (const d of dirs) rmSync(d, { recursive: true, force: true });

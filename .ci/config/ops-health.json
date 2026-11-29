@@ -3,7 +3,9 @@
     "The one generic ops-health config (agent/plans/PLAN-health-checks-local.md D-config). Thresholds and limits only: no host name, no IP and no target list.",
     "The off-box Worker (workers/ops-health) bundles this file at build time and the Python side (rediacc_ci.ops) reads it, so no threshold is written twice.",
     "Targets reach the Worker as the OPS_HEALTH_TARGETS secret at deploy time (rediacc_ci.ops.deploy_ops_health); per-service thresholds live in each repo's own health().",
-    "github_mentions: GitHub logins or org/team slugs, without the leading @, mentioned by scripts/ci/report-budget-check.cjs (D-alerts)."
+    "ingest.expected: the sources that must keep reporting once they have posted; a heartbeat older than its max_age_h is red (workers/ops-health/src/state.ts ingestView). cron-ent-<job>-<key> is an Enterprise company Worker on Cloudflare, named by the masked key of its opaque id; a self-hosted install posts nothing (operator ruling ASKED:2026-11-28T18:14Z). retire_h drops a stale source only a <prefix>* key covers, so a removed company stops alerting after a week.",
+    "targets: where the offbox check reads the ops repo's target file for the ops.targets.drift comparison (the same ref, config and path rediacc_ci.ops.deploy_ops_health is run with); OPS_HEALTH_TARGETS_REF, _PATH and _CONFIG override each. Config is eu-bench because the operator's eu-remote token is IP-bound.",
+    "github_mentions: empty by operator ruling 4 (2026-11-16, agent/plans/PLAN-retire-nightlies-and-mentions.md): nothing @mentions anyone and no reader remains."
   ],
   "version": 1,
   "tls": {
@@ -33,11 +35,55 @@
   },
   "ingest": {
     "max_age_h": {
-      "drift": 36,
       "ci-weekly": 192,
+      "cron-eu-hourly": 2,
+      "cron-eu-daily": 26,
+      "cron-eu-detect": 1,
+      "cron-us-hourly": 2,
+      "cron-us-daily": 26,
+      "cron-us-detect": 1,
+      "cron-asia-hourly": 2,
+      "cron-asia-daily": 26,
+      "cron-asia-detect": 1,
+      "cron-bench-eu-hourly": 2,
+      "cron-bench-eu-daily": 26,
+      "cron-bench-eu-detect": 1,
+      "cron-bench-us-hourly": 2,
+      "cron-bench-us-daily": 26,
+      "cron-bench-us-detect": 1,
+      "cron-bench-asia-hourly": 2,
+      "cron-bench-asia-daily": 26,
+      "cron-bench-asia-detect": 1,
+      "cron-ent-hourly-*": 2,
+      "cron-ent-daily-*": 26,
+      "cron-ent-detect-*": 1,
       "local-*": 24,
       "default": 24
-    }
+    },
+    "expected": [
+      "cron-eu-hourly",
+      "cron-eu-daily",
+      "cron-eu-detect",
+      "cron-us-hourly",
+      "cron-us-daily",
+      "cron-us-detect",
+      "cron-asia-hourly",
+      "cron-asia-daily",
+      "cron-asia-detect",
+      "cron-bench-eu-hourly",
+      "cron-bench-eu-daily",
+      "cron-bench-eu-detect",
+      "cron-bench-us-hourly",
+      "cron-bench-us-daily",
+      "cron-bench-us-detect",
+      "cron-bench-asia-hourly",
+      "cron-bench-asia-daily",
+      "cron-bench-asia-detect",
+      "cron-ent-hourly-*",
+      "cron-ent-daily-*",
+      "cron-ent-detect-*"
+    ],
+    "retire_h": 168
   },
   "auto_repair": {
     "classes": ["auto-safe"],
@@ -53,5 +99,10 @@
       "hour_utc": 6
     }
   },
-  "github_mentions": ["mfbayraktar"]
+  "targets": {
+    "ref": "ops@hostinger",
+    "config": "eu-bench",
+    "path": "ops-targets.json"
+  },
+  "github_mentions": []
 }

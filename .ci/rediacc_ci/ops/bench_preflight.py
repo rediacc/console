@@ -18,6 +18,7 @@ import tomllib
 
 from rediacc_ci import paths
 from rediacc_ci.core import wrangler
+from rediacc_ci.housekeeping import cf_inventory
 
 BENCH_CONFIG_DIR = ("workers", "account")
 # The region a bare invocation means. Every region, this one included, carries its id in its names (`wrangler.bench-eu.toml`, `bench-eu.json`, `deploy-bench-eu`).
@@ -108,6 +109,9 @@ class BenchNames:
     config_jurisdiction: str
     backup_bucket: str
     backup_jurisdiction: str
+    # The AUDIT_BUCKET binding (PLAN-console-audit-r2 AU3): console audit objects, wiped with the config bucket by reset_bench.
+    audit_bucket: str = ""
+    audit_jurisdiction: str = ""
 
 
 def bench_names(config=None, region: str = DEFAULT_REGION) -> BenchNames:
@@ -119,6 +123,7 @@ def bench_names(config=None, region: str = DEFAULT_REGION) -> BenchNames:
     buckets = {b.get("binding"): b for b in doc.get("r2_buckets") or []}
     db = dbs.get("DB") or {}
     config_b, backup_b = buckets.get("CONFIG_BUCKET") or {}, buckets.get("BACKUP_BUCKET") or {}
+    audit_b = buckets.get("AUDIT_BUCKET") or {}
     names = BenchNames(
         db.get("database_name") or "",
         db.get("database_id") or "",
@@ -126,6 +131,8 @@ def bench_names(config=None, region: str = DEFAULT_REGION) -> BenchNames:
         config_b.get("jurisdiction") or "",
         backup_b.get("bucket_name") or "",
         backup_b.get("jurisdiction") or "",
+        audit_b.get("bucket_name") or "",
+        audit_b.get("jurisdiction") or "",
     )
     if not names.database_name:
         raise ValueError("%s binds no DB database with a database_name" % path)
@@ -258,10 +265,24 @@ def buckets(config):
             "→ creating R2 bucket %s%s (bound in %s, absent)"
             % (bucket, " in jurisdiction " + jurisdiction if jurisdiction else "", config)
         )
-        argv = [*wrangler.ARGV, "r2", "bucket", "create", bucket]
-        if jurisdiction:
-            argv += ["--jurisdiction", jurisdiction]
-        made = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, check=False)
+        # Through the registry's create helper (agent/plans/PLAN-cloud-inventory.md, INV1): the bench config carries the name, so no row is written, and a name the config does not carry is refused.
+        try:
+            made = cf_inventory.create(
+                "bucket",
+                bucket,
+                cf_inventory.Claim(
+                    owner=".ci/rediacc_ci/ops/bench_preflight.py",
+                    purpose="a bucket the bench account config binds",
+                    carried_by="config:%s" % config,
+                ),
+                run=lambda argv: subprocess.run(
+                    argv, cwd=cwd, capture_output=True, text=True, check=False
+                ),
+                extra=["--jurisdiction", jurisdiction] if jurisdiction else [],
+            )
+        except cf_inventory.InventoryError as exc:
+            print("✗ %s" % exc, file=sys.stderr)
+            return 1
         if made.returncode != 0:
             print("✗ creating %s failed: %s" % (bucket, made.stderr.strip()[:300]), file=sys.stderr)
             return 1

@@ -5,6 +5,7 @@ CONTROL FIRST. The unplanted generation must carry no refusal, so a refusal on a
 
 from __future__ import annotations
 
+import hashlib
 import tomllib
 
 import pytest
@@ -55,10 +56,18 @@ def test_company_account_has_no_refusal_and_names_its_own_things():
     assert cfg["routes"] == [{"pattern": "acme.%s/*" % PRODUCT_DOMAIN, "zone_name": PRODUCT_DOMAIN}]
     assert cfg["d1_databases"][0]["database_name"] == "account-acme"
     assert cfg["d1_databases"][0]["database_id"] == D1_ID
-    assert [b["bucket_name"] for b in cfg["r2_buckets"]] == ["configs-acme", "backups-acme"]
+    assert [b["bucket_name"] for b in cfg["r2_buckets"]] == [
+        "configs-acme",
+        "backups-acme",
+        "audit-acme",
+    ]
     assert cfg["r2_buckets"][0]["jurisdiction"] == "eu"
     assert cfg["services"][0] == {"binding": "EXECUTOR", "service": "proxy-acme"}
-    assert [s["binding"] for s in cfg["services"]] == ["EXECUTOR", "LICENSE_SIGNER"]
+    assert [s["binding"] for s in cfg["services"]] == [
+        "EXECUTOR",
+        "AGENT_GRANT_REVOKER",
+        "LICENSE_SIGNER",
+    ]
     assert cfg["vars"]["WEBAUTHN_RP_ID"] == "acme.%s" % PRODUCT_DOMAIN
     assert "@@" not in out.account
 
@@ -311,3 +320,65 @@ def test_a_non_bench_company_account_config_refuses_the_mail_capture_switch():
         'ENVIRONMENT = "stable"', 'ENVIRONMENT = "stable"\nEMAIL_CAPTURE_D1 = "true"'
     )
     assert any("outside a bench company" in r for r in _refusals(text, False))
+
+
+# --- the cron heartbeat (operator ruling ASKED:2026-11-28T18:14Z) -------------------
+
+
+def test_a_company_on_cloudflare_reports_its_crons_under_a_masked_key():
+    variables = tomllib.loads(_gen().account)["vars"]
+    key = hashlib.sha256(COMPANY_ID.encode()).hexdigest()[:8]
+    assert variables["OPS_HEALTH_INGEST_URL"] == configs.OPS_HEALTH_INGEST_URL
+    assert configs.OPS_HEALTH_INGEST_URL.endswith("/v1/ingest")
+    assert variables["OPS_HEALTH_COMPANY_KEY"] == key == configs.company_key(COMPANY_ID)
+    # The key is the deploy inventory's company key, and nothing in the heartbeat names the company.
+    assert "acme" not in variables["OPS_HEALTH_COMPANY_KEY"]
+    assert COMPANY_ID not in _gen().account.split("[[services]]")[0]
+
+
+def test_a_bench_company_carries_no_heartbeat():
+    text = _bench_account("true")
+    variables = tomllib.loads(text)["vars"]
+    assert not set(configs.HEARTBEAT_VARS) & set(variables)
+    assert _refusals(text, True) == []
+
+
+@pytest.mark.parametrize(
+    ("edit", "bench", "needle"),
+    [
+        (
+            lambda t: t.replace("OPS_HEALTH_COMPANY_KEY", "OPS_HEALTH_COMPANY_KEX"),
+            False,
+            "OPS_HEALTH_COMPANY_KEY is missing",
+        ),
+        (
+            lambda t: t.replace(
+                configs.OPS_HEALTH_INGEST_URL, "https://elsewhere.example/v1/ingest"
+            ),
+            False,
+            "OPS_HEALTH_INGEST_URL is",
+        ),
+        (
+            lambda t: t.replace(configs.company_key(COMPANY_ID), "deadbeef"),
+            False,
+            "not the masked key",
+        ),
+        (
+            lambda t: t.replace(configs.company_key(COMPANY_ID), "acme0001"),
+            False,
+            "8 lowercase hex",
+        ),
+        (
+            lambda t: t.replace(
+                'ENVIRONMENT = "stable"', 'ENVIRONMENT = "bench"\nEMAIL_CAPTURE_D1 = "true"'
+            ),
+            True,
+            "set on a bench company",
+        ),
+    ],
+)
+def test_heartbeat_plants_are_refused_by_name(edit, bench, needle):
+    """Control first: the generated config is clean, then each plant is refused for its own reason."""
+    assert _refusals(_gen().account, False) == []
+    reasons = _refusals(edit(_gen().account), bench)
+    assert any(needle in r for r in reasons), reasons

@@ -287,6 +287,21 @@ def test_a_drifted_config_runs_configs_and_deploy_again_then_converges():
     assert rec.calls == []
 
 
+def test_a_converge_run_includes_secrets_before_deploy_in_step_order():
+    """2026-11-28 live run: a drifted resume skipped `secrets`, so the derived OPS_HEALTH_INGEST_TOKEN never reached the Worker and the heartbeat sent nothing."""
+    assert "secrets" in onboarding.CONVERGE_STEPS
+    steps = onboarding.CONVERGE_STEPS
+    assert steps.index("secrets") < steps.index("deploy")
+    assert list(steps) == [s for s in onboarding.STEPS if s in steps]
+    world = World()
+    rec = Digests()
+    assert _run(world, _req(), rec).rc == 0
+    rec.calls.clear()
+    rec.digest = "d-2"
+    assert _run(world, _req(), rec).rc == 0
+    assert rec.calls.index("secrets") < rec.calls.index("deploy")
+
+
 def test_a_refused_stop_after_a_drifted_resume_prints_no_rerun_message():
     """Review 0d0ae336.1: the refusal returns with nothing rerun, so the line "configs and deploy run again" must not print."""
     world = World()
@@ -356,7 +371,7 @@ def test_a_drifted_config_on_a_company_with_a_failed_deploy_reruns_from_configs(
     rec.calls.clear()
     out = _run(world, _req(), rec)
     assert out.rc == 0, out.error
-    assert rec.calls[:2] == ["configs", "deploy"]
+    assert rec.calls[:3] == ["configs", "secrets", "deploy"]
 
 
 def test_a_failed_step_is_recorded_and_retried_on_resume():
@@ -485,8 +500,9 @@ def _ctx(world, details=None, **kw):
 def test_live_d1_step_creates_the_company_database_through_control_db(monkeypatch):
     seen = []
 
-    def ensure(name, region, *, runner):
+    def ensure(name, region, *, runner, claim):
         del runner
+        assert claim is onboarding.control_db.PRECLAIMED_CLAIM
         seen.append((name, region))
         return "11111111-2222-4333-8444-555555555555", True
 
@@ -550,6 +566,51 @@ def test_live_buckets_step_creates_buckets_and_queues():
     assert ["queues", "create", "backup-replicate-acme-dlq"] in calls
 
 
+@pytest.mark.parametrize("bench", [True, False])
+def test_every_company_resource_step_claims_lab_or_control_d1(monkeypatch, tmp_path, bench):
+    """Review 0d383cfd.4: the d1, buckets and deploy steps claim every company resource they create, as a lab row for a lab company (bench `acme`) and carried by the control database for any other, so a company name reaches the registry only as a lab row. Control: the two arms differ, so a step wired to the wrong claim fails one of them."""
+    claimed: list[tuple[str, str, str, str]] = []
+
+    def spy(kind, name, claim, **_kw):
+        claimed.append((kind, name, claim.cls, claim.carried_by))
+        if kind == "container":
+            # The deploy step's last claim: stop it here, before any deploy runs.
+            raise onboarding.cf_inventory.InventoryError("planted stop")
+
+    monkeypatch.setattr(onboarding.cf_inventory, "claim_for", spy)
+    monkeypatch.setattr(
+        onboarding.control_db,
+        "ensure_database",
+        lambda *_a, **_k: ("11111111-2222-4333-8444-555555555555", True),
+    )
+    _tree(tmp_path)
+    ctx = _ctx(World(bench=bench), {"d1": "11111111-2222-4333-8444-555555555555"}, bench=bench)
+    actions = onboarding.live_actions(
+        runner=lambda *_a, **_k: Proc(0),
+        out_root=tmp_path,
+        root=tmp_path,
+        ensure_dns=lambda _c: "ok",
+    )
+    actions["d1"](ctx)
+    actions["buckets"](ctx)
+    with pytest.raises(onboarding.OnboardingError, match="container cannot be registered"):
+        actions["deploy"](ctx)
+    assert [(k, n) for k, n, _c, _b in claimed] == [
+        ("d1", "account-acme"),
+        ("bucket", "configs-acme"),
+        ("bucket", "backups-acme"),
+        ("bucket", "audit-acme"),
+        ("queue", "backup-replicate-acme"),
+        ("queue", "backup-replicate-acme-dlq"),
+        ("queue", "forensics-compact-acme"),
+        ("script", "account-acme"),
+        ("script", onboarding.names.proxy_worker("acme")),
+        ("container", onboarding.names.proxy_container_app("acme")),
+    ]
+    want = ("lab", "") if bench else ("infra", onboarding.cf_inventory.CONTROL_D1)
+    assert {(c, b) for _k, _n, c, b in claimed} == {want}
+
+
 def test_live_buckets_step_reuses_what_the_list_shows_and_never_creates_it():
     calls = []
 
@@ -558,15 +619,18 @@ def test_live_buckets_step_reuses_what_the_list_shows_and_never_creates_it():
         args = argv[len(wrangler.ARGV) :]
         calls.append(args)
         if "list" in args and args[0] == "r2":
-            return Proc(0, "name: configs-acme\nname: backups-acme\n")
+            return Proc(0, "name: configs-acme\nname: backups-acme\nname: audit-acme\n")
         if "list" in args:
             return Proc(0, "backup-replicate-acme-dlq\n")
         return Proc(0)
 
     onboarding.live_actions(runner=runner)["buckets"](_ctx(World()))
     created = [c for c in calls if "create" in c]
-    # only the queue is created: its -dlq sibling is listed, and must not match it
-    assert created == [["queues", "create", "backup-replicate-acme"]]
+    # only the queues are created: the -dlq sibling is listed, and must not match the backup queue
+    assert created == [
+        ["queues", "create", "backup-replicate-acme"],
+        ["queues", "create", "forensics-compact-acme"],
+    ]
 
 
 def test_live_buckets_step_control_creates_when_the_list_is_empty():
@@ -579,7 +643,7 @@ def test_live_buckets_step_control_creates_when_the_list_is_empty():
         return Proc(0)
 
     onboarding.live_actions(runner=runner)["buckets"](_ctx(World()))
-    assert len([c for c in calls if "create" in c]) == 4
+    assert len([c for c in calls if "create" in c]) == 6
 
 
 def test_live_buckets_step_does_not_read_exists_from_a_create_error():

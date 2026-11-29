@@ -639,9 +639,11 @@ control(
 KEYED_ENTRIES = [{"gate": "g", "findings": ["k1", "k2"], "reason": LONG}]
 KEYED = {"version": 2, "carried": KEYED_ENTRIES}
 SHORT = {"version": 2, "carried": [{"gate": "fast:red", "findings": "*", "reason": "too short"}]}
+LIVE_PAT_P = {"gate": "p", "patterns": ["slow:*"], "expires": "2999-01-01", "reason": LONG}
 for label, carried_receipt, doc, want in (
     ("keyed exact", {"failed": ["g"], "findings": {"g": ["k1", "k2"]}}, KEYED, True),
-    ("keyed with a stale carried key", {"failed": ["g"], "findings": {"g": ["k1"]}}, KEYED, False),
+    # R3: a carried key the run did not report only warns at the guard, so it carries here too.
+    ("keyed with a stale carried key", {"failed": ["g"], "findings": {"g": ["k1"]}}, KEYED, True),
     (
         "a stale carried gate",
         {"failed": ["fast:red"], "findings": {}},
@@ -659,6 +661,117 @@ for label, carried_receipt, doc, want in (
         True,
     ),
     ("star under the reason bar", {"failed": ["fast:red"], "findings": {}}, SHORT, False),
+    (
+        "a live pattern covers the recorded keys",
+        {"failed": ["g"], "findings": {"g": ["slow:a", "slow:b"]}},
+        {
+            "version": 2,
+            "carried": [
+                {"gate": "g", "patterns": ["slow:*"], "expires": "2999-01-01", "reason": LONG}
+            ],
+        },
+        True,
+    ),
+    (
+        "an expired pattern",
+        {"failed": ["g"], "findings": {"g": ["slow:a"]}},
+        {
+            "version": 2,
+            "carried": [
+                {"gate": "g", "patterns": ["slow:*"], "expires": "2000-01-01", "reason": LONG}
+            ],
+        },
+        False,
+    ),
+    ("keyed, recorded keys empty", {"failed": ["g"], "findings": {"g": []}}, KEYED, False),
+    # Review cc6e6c0d.4: a match-all pattern is a schema error at the guard.
+    (
+        "a match-all pattern",
+        {"failed": ["g"], "findings": {"g": ["slow:a"]}},
+        {
+            "version": 2,
+            "carried": [{"gate": "g", "patterns": ["**"], "expires": "2999-01-01", "reason": LONG}],
+        },
+        False,
+    ),
+    # Review cc6e6c0d.1/.4: a gate carried only by patterns that is not red is a warning at the guard, not a refusal.
+    (
+        "a live pattern on a gate that is not red",
+        {"failed": ["g"], "findings": {"g": ["k1"]}},
+        {"version": 2, "carried": [*KEYED_ENTRIES, LIVE_PAT_P]},
+        True,
+    ),
+    # Review cc6e6c0d.3: a key that is not a string is dropped as the guard drops it, never a crash.
+    (
+        "a non-string key beside a covered one",
+        {"failed": ["p"], "findings": {"p": ["slow:a", 5]}},
+        {"version": 2, "carried": [LIVE_PAT_P]},
+        True,
+    ),
+    (
+        "only non-string keys",
+        {"failed": ["p"], "findings": {"p": [5]}},
+        {"version": 2, "carried": [LIVE_PAT_P]},
+        False,
+    ),
+    # Only `*` is special in a carried pattern (carry_pattern_re); `[` and `?` are literal.
+    (
+        "a pattern's [ and ? are literal",
+        {"failed": ["p"], "findings": {"p": ["slow:a"]}},
+        {
+            "version": 2,
+            "carried": [
+                {
+                    "gate": "p",
+                    "patterns": ["slow:[ab]", "slow?a"],
+                    "expires": "2999-01-01",
+                    "reason": LONG,
+                }
+            ],
+        },
+        False,
+    ),
+    (
+        "a * carry of a gate that recorded a key list",
+        {"failed": ["fast:red"], "findings": {"fast:red": []}},
+        CARRY_STAR,
+        False,
+    ),
+    (
+        "a keyed carry of a gate that did not run is not stale",
+        {
+            "failed": ["g"],
+            "findings": {"g": ["k1"]},
+            "gates": {"fast:red": {"verdict": "deferred"}},
+        },
+        {"version": 2, "carried": STAR_ENTRIES + KEYED_ENTRIES},
+        True,
+    ),
+    (
+        "two keyed entries for one gate union their keys",
+        {"failed": ["g"], "findings": {"g": ["k1", "k3"]}},
+        {
+            "version": 2,
+            "carried": [*KEYED_ENTRIES, {"gate": "g", "findings": ["k3"], "reason": LONG}],
+        },
+        True,
+    ),
+    ("no version 2", {"failed": ["fast:red"], "findings": {}}, {"carried": STAR_ENTRIES}, False),
+    (
+        "a keyed entry with no keys",
+        {"failed": ["g"], "findings": {"g": ["k1"]}},
+        {"version": 2, "carried": [*KEYED_ENTRIES, {"gate": "g", "findings": [], "reason": LONG}]},
+        False,
+    ),
+    (
+        "one gate carried both by * and by keys",
+        {"failed": ["g"], "findings": {}},
+        {
+            "version": 2,
+            "carried": [*KEYED_ENTRIES, {"gate": "g", "findings": "*", "reason": LONG * 2}],
+        },
+        False,
+    ),
 ):
     full = dict(GREEN, exitCode=1, **carried_receipt)
     refusal, _notes = GUARD.carried_verdict(full, doc)
@@ -667,6 +780,38 @@ for label, carried_receipt, doc, want in (
         (R.carried_only(full, doc), refusal is None),
         (want, want),
     )
+
+# Where carried_only is deliberately STRICTER than the guard (an extra refusal only costs ci:quick a follow, never admits what the guard refuses): every pattern entry's own expiry counts, under the reason bar too and beside a later entry for the same glob, which the guard skips or merges away.
+SLOW_A = dict(GREEN, exitCode=1, failed=["p"], findings={"p": ["slow:a"]})
+for label, entries in (
+    (
+        "an expired pattern under the reason bar",
+        [
+            LIVE_PAT_P,
+            {"gate": "p", "patterns": ["slow:x*"], "expires": "2000-01-01", "reason": "short"},
+        ],
+    ),
+    (
+        "an expired pattern beside a live entry for the same glob",
+        [LIVE_PAT_P, dict(LIVE_PAT_P, expires="2000-01-01")],
+    ),
+):
+    doc = {"version": 2, "carried": entries}
+    control(
+        "carried_only refuses where the guard admits: %s" % label,
+        (R.carried_only(SLOW_A, doc), GUARD.carried_verdict(SLOW_A, doc)[0] is None),
+        (False, True),
+    )
+# `today` is the clock; with none the UTC day is read, so the verdict is a function of (receipt, doc, today).
+DATED = {"version": 2, "carried": [dict(LIVE_PAT_P, expires="2026-11-28")]}
+control(
+    "carried_only reads expiry against the given day: through it, and not after",
+    (
+        R.carried_only(SLOW_A, DATED, today="2026-11-28"),
+        R.carried_only(SLOW_A, DATED, today="2026-11-29"),
+    ),
+    (True, False),
+)
 
 print("%d control(s), %d failed" % (Tally.count, Tally.fails))
 sys.exit(1 if Tally.fails else 0)

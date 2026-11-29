@@ -118,6 +118,24 @@ def test_a_second_write_with_an_unchanged_file_reports_zero_changes(capsys):
     assert "0 changes" in capsys.readouterr().out
 
 
+def test_a_failed_targets_read_reports_the_json_envelope_error_not_the_stderr_noise():
+    envelope = json.dumps(
+        {"success": False, "errors": [{"code": "AUTH", "message": "token is IP-bound"}]}
+    )
+
+    def run(argv, **_kw):
+        return subprocess.CompletedProcess(argv, 1, envelope, "rdc.sh: starting up")
+
+    with pytest.raises(d.ReadFailedError) as raised:
+        d.read_targets(pathlib.Path("/r"), "ops@h", "eu-bench", "ops-targets.json", run, {})
+    text = str(raised.value)
+    assert "AUTH: token is IP-bound" in text
+    assert "starting up" not in text.partition("sync download")[0]
+    # control: no JSON on stdout falls back to the stderr tail
+    plain = subprocess.CompletedProcess([], 1, "not json", "boom on stderr")
+    assert d.failure_reason(plain) == "boom on stderr"
+
+
 def test_an_invalid_target_file_exits_2_before_any_deploy(capsys):
     world = FakeWorld(
         json.dumps({"version": 1, "probes": [{"id": "Bad Id", "kind": "tls", "host": "h.test"}]})

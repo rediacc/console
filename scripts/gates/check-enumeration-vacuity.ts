@@ -179,7 +179,8 @@ export const stripComments = (src: string): string => {
 export const hasVacuityGuard = (src: string): boolean =>
   /\bMIN_[A-Z][A-Z0-9_]*\b/.test(src) ||
   /VACUOUS|vacuous/.test(src) ||
-  /\bfloor\b/.test(src) ||
+  // `floor` as a word, but not the rounding call: `Math.floor(x)`, `math.floor(x)` and `floor(x)` are arithmetic, not a corpus floor.
+  /(?<![.\w])floor\b(?!\s*\()/.test(src) ||
   // `refuseIfEmpty` from scripts/lib/controls.ts. Added 2026-09-06 with the six conversions it exists for. This is a NARROWING of trust rather than a widening: the helper's only behaviour is to refuse an empty corpus, so a call to it cannot be a guard that does nothing, which is more than the three patterns above can promise. `MIN_X` satisfies the first line whether or not
   // anything compares it, and this file's own output says so under "Blind spot".
   /\brefuseIfEmpty\s*\(/.test(src) ||
@@ -291,6 +292,14 @@ function selftest(): number {
     hasVacuityGuard("console.error('Refusing to run: no tracked files to scan.');")
   );
 
+  check(
+    'CONTROL: Math.floor is arithmetic, not a vacuity guard',
+    !hasVacuityGuard('const n = Math.floor(x / 2);') && !hasVacuityGuard('n = math.floor(x)')
+  );
+  check(
+    'the word floor as a name or in a message still counts',
+    hasVacuityGuard('const floor = 40;') && hasVacuityGuard('console.error("below the floor")')
+  );
   check('a MIN_ floor is a guard', hasVacuityGuard('MIN_MANIFESTS = 8'));
   check('the word VACUOUS is a guard', hasVacuityGuard('print("VACUOUS INPUT: ...")'));
   check(

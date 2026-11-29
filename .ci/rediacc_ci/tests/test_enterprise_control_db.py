@@ -5,11 +5,14 @@ from __future__ import annotations
 import json
 import pathlib
 import sqlite3
+from typing import Any
 
 import pytest
 
 from rediacc_ci.core import wrangler
 from rediacc_ci.enterprise import control_db, registry
+
+CLAIM = control_db.CONTROL_CLAIM
 
 
 @pytest.fixture(autouse=True)
@@ -187,10 +190,10 @@ def test_a_jurisdictional_region_creates_its_control_database_with_the_jurisdict
     root = _jurisdictional_root(tmp_path)
     monkeypatch.setattr(control_db.paths, "repo_root", lambda: root)
     fake = FakeWrangler()
-    control_db.ensure_database("control-eu", "eu", runner=fake)
+    control_db.ensure_database("control-eu", "eu", runner=fake, claim=CLAIM)
     assert [*wrangler.ARGV, "d1", "create", "control-eu", "--jurisdiction", "eu"] in fake.calls
     bench = FakeWrangler()
-    control_db.ensure_database("control-bench-eu", "eu", runner=bench, bench=True)
+    control_db.ensure_database("control-bench-eu", "eu", runner=bench, bench=True, claim=CLAIM)
     assert [
         *wrangler.ARGV,
         "d1",
@@ -201,7 +204,7 @@ def test_a_jurisdictional_region_creates_its_control_database_with_the_jurisdict
     ] in bench.calls
     # Per region (PLAN-multi-region-bench Q1): the us bench copies production placement, a location hint and no jurisdiction.
     us = FakeWrangler()
-    control_db.ensure_database("control-bench-us", "us", runner=us, bench=True)
+    control_db.ensure_database("control-bench-us", "us", runner=us, bench=True, claim=CLAIM)
     assert [*wrangler.ARGV, "d1", "create", "control-bench-us", "--location", "enam"] in us.calls
     assert not any("--jurisdiction" in c for c in us.calls)
 
@@ -251,7 +254,7 @@ def test_a_failed_create_is_named_with_its_stderr_and_never_its_stdout():
         return control_db.Completed(1, "stdout-secret-ish", "token rejected")
 
     with pytest.raises(control_db.ControlDbError) as err:
-        control_db.ensure_database("control-eu", "eu", runner=runner)
+        control_db.ensure_database("control-eu", "eu", runner=runner, claim=CLAIM)
     assert "control-eu" in str(err.value)
     assert "token rejected" in str(err.value)
     assert "secret-ish" not in str(err.value)
@@ -265,7 +268,7 @@ def test_a_create_that_lists_nothing_afterwards_is_refused():
         return control_db.Completed(0, "ok", "")
 
     with pytest.raises(control_db.ControlDbError, match="not listed"):
-        control_db.ensure_database("control-eu", "eu", runner=runner)
+        control_db.ensure_database("control-eu", "eu", runner=runner, claim=CLAIM)
 
 
 def test_query_returns_rows_and_the_transport_feeds_the_registry():
@@ -431,7 +434,7 @@ def test_a_failed_create_carries_the_stderr_tail():
         return control_db.Completed(1, "", "quota exceeded")
 
     with pytest.raises(control_db.ControlDbError, match="quota exceeded"):
-        control_db.ensure_database("control-eu", "eu", runner=run)
+        control_db.ensure_database("control-eu", "eu", runner=run, claim=CLAIM)
 
 
 def test_a_silent_failure_keeps_the_bare_message():
@@ -618,3 +621,12 @@ def test_a_fresh_database_needs_no_rebuild_and_ensure_is_a_noop_on_it():
     _insert(conn, "cbbb2", "x-co", "active")
     with pytest.raises(sqlite3.IntegrityError, match="UNIQUE"):
         _insert(conn, "cccc3", "x-co", "active")
+
+
+def test_ensure_database_has_no_default_claim():
+    """Review 0d383cfd.1: a caller that names no claim is refused before any wrangler call, so a D1 database is never created with no registry row or coverage check by omission."""
+    fake = FakeWrangler()
+    unchecked: Any = control_db.ensure_database
+    with pytest.raises(TypeError, match="claim"):
+        unchecked("control-eu", "eu", runner=fake)
+    assert fake.calls == []

@@ -65,6 +65,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { underRecordDir } from '../lib/record-dirs.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
@@ -89,6 +90,7 @@ const BUILDERS: { file: string; floor: number }[] = [
   { file: '.ci/rediacc_ci/deploy/set_account_worker_secrets.py', floor: 20 },
   { file: '.ci/rediacc_ci/deploy/set_www_worker_secrets.py', floor: 15 },
   { file: '.ci/rediacc_ci/deploy/set_preview_worker_secrets.py', floor: 10 },
+  { file: '.ci/rediacc_ci/deploy/preview_keys.py', floor: 2 },
   { file: '.ci/rediacc_ci/ops/deploy_bench.py', floor: 20 },
 ];
 
@@ -357,7 +359,8 @@ try {
     maxBuffer: 64 * 1024 * 1024,
   })
     .split('\0')
-    .filter(Boolean);
+    // The record directories are left out: the `.py` files the effort tuner commits under agent/<session>/ are proposals, never a payload builder. Filtered here rather than by a `:(exclude)` pathspec, which the path trace can only read as the whole tracked name set.
+    .filter((f) => f && !underRecordDir(f));
 } catch (err) {
   console.error(
     `✗ could not list tracked shell and Python sources: \`git ls-files\` failed (${err instanceof Error ? err.message : String(err)}).\n` +

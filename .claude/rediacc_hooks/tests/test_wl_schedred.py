@@ -59,7 +59,14 @@ def _no_retry_pause(monkeypatch):
     monkeypatch.setattr(GH, "GH_READ_PAUSE_S", 0)
 
 
-def run(rid, file="ci.yml", conclusion="failure", attempt=1, created="2026-10-03T06:02:45Z", **kw):
+def hours_ago(hours, now=None):
+    """An ISO `created_at` stamp `hours` before `now` (default: the real clock), so a fixture run is fresh for the staleness judge whatever day the suite runs."""
+    when = (time.time() if now is None else now) - hours * 3600
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(when))
+
+
+def run(rid, file="ci.yml", conclusion="failure", attempt=1, created=None, **kw):
+    created = created or hours_ago(2)
     doc = {
         "id": rid,
         "name": "Console CI",
@@ -200,26 +207,26 @@ def test_discovery_reads_uncommented_schedules_only(tmp_path):
     assert "was-nightly" in [w["stem"] for w in SR.scheduled_workflows(root)]
 
 
+KEPT_SCHEDULED_STEMS = {
+    "ci",
+    "ops-housekeeping",
+    "ci-obs-mirror",
+    "ci-vm-bake",
+    "ct-backup-perf",
+    "ops-pins-soaked",
+    "ops-cf-usage-report",
+    "ops-telemetry-probe",
+    "ops-d1-size-report",
+}
+
+
 def test_discovery_pins_this_repos_scheduled_workflows():
     """The list is discovered, never hardcoded; this pin says which workflows that discovery finds today, so a schedule silently dropping out of the watch fails here."""
     root = wlfix.STOP_DIR.parents[2]
     stems = {w["stem"] for w in SR.scheduled_workflows(root)}
-    assert stems == {
-        "ci",
-        "ops-housekeeping",
-        "cd-release-stable",
-        "ci-obs-mirror",
-        "ci-vm-bake",
-        "ct-backup-perf",
-        "ops-pins-soaked",
-        "ops-cf-usage-report",
-        "ops-telemetry-probe",
-        "ops-d1-size-report",
-        # The weekly drift run, which took over ci.yml's old schedule.
-        "ci-drift",
-        # The nightly backup suite run.
-        "ct-backup-nightly",
-    }
+    # Exact, no subtraction (review d9f8a401.1): box S1 of PLAN-retire-nightlies-and-mentions deleted ci-drift.yml and cd-release-stable.yml's schedule, so either one coming back is a new scheduled workflow this pin must name.
+    assert stems == KEPT_SCHEDULED_STEMS
+    assert len(KEPT_SCHEDULED_STEMS) == 9
 
 
 # --------------------------------------------------------------------------- the verdict
@@ -238,6 +245,39 @@ def test_newest_scheduled_run_and_its_latest_attempt_decide(repo, tmp_path, gh):
     # Control: the newest run is the red one, so the verdict turns red.
     serve(gh, [run(RED_RUN, created="2026-10-04T06:00:00Z"), *runs[1:]])
     assert row_of(SR.refresh(repo, tmp_path / "wl.md", force=True), "ci")["red"] is True
+
+
+GONE_RUN = 70000001
+
+
+def test_a_scheduled_run_of_a_workflow_with_no_schedule_in_the_tree_is_an_undeclared_row(
+    repo, tmp_path, gh
+):
+    """A schedule deleted from the tree leaves its runs on main; the verdict names the absence as one `undeclared` row, never a red."""
+    gone = run(
+        GONE_RUN,
+        file="retired.yml",
+        conclusion="failure",
+        created="2026-10-04T06:00:00Z",
+        name="Retired",
+    )
+    older = run(
+        GONE_RUN - 1, file="retired.yml", conclusion="success", created="2026-10-02T06:00:00Z"
+    )
+    hk = run(1, file="housekeeping.yml", conclusion="success")
+    serve(gh, [run(RED_RUN, conclusion="success"), gone, older, hk])
+    doc = SR.refresh(repo, tmp_path / "wl.md", force=True)
+    assert doc["state"] == "ok", doc
+    assert [(r["stem"], r["run_id"], r["undeclared"], r["red"]) for r in doc["undeclared"]] == [
+        ("retired", GONE_RUN, True, False)
+    ]
+    # Control, the other direction: the declared workflows are never undeclared rows, and the retired one is not a declared row.
+    assert {r["stem"] for r in doc["undeclared"]}.isdisjoint({w["stem"] for w in doc["workflows"]})
+    # A red undeclared run blocks nobody: assess() reads only the declared rows.
+    assert SR.assess(tmp_path / "wl.md", [], "s" * 8, doc)["block"] == []
+    # Control: with no stray run on the page there is no undeclared row.
+    serve(gh, [run(RED_RUN, conclusion="success"), hk])
+    assert SR.refresh(repo, tmp_path / "wl2.md", force=True)["undeclared"] == []
 
 
 def test_a_green_dispatch_run_never_clears_a_scheduled_red(repo, tmp_path, gh):
@@ -403,7 +443,7 @@ def test_an_in_flight_rerun_is_reported_without_becoming_the_verdict(repo, tmp_p
     serve(
         gh,
         [
-            run(RED_RUN + 1, status="in_progress", conclusion=None, created="2026-10-04T06:00:00Z"),
+            run(RED_RUN + 1, status="in_progress", conclusion=None, created=hours_ago(1)),
             run(RED_RUN),
             run(5, file="housekeeping.yml", conclusion="success"),
         ],
@@ -602,7 +642,8 @@ def test_a_tracking_item_moves_ownership_to_its_owner(tmp_path):
     }
     mine = SR.assess(wlp, [item], "aaaaaaaa-1", doc)
     theirs = SR.assess(wlp, [item], "bbbbbbbb-2", doc)
-    assert mine == {"block": [], "tick": [], "peer": [], "green": []}, "open-items holds the owner"
+    assert {k: v for k, v in mine.items() if v} == {}, "open-items holds the owner"
+    assert set(mine) >= {"block", "tick", "peer", "green"}
     assert theirs["block"] == []
     assert theirs["peer"][0][1] == "aaaaaaaa"
     assert not SR.claim_path(wlp, "ci").exists(), "a tracked red never takes a claim"
@@ -725,7 +766,44 @@ def test_session_start_line_reads_the_cache_only(tmp_path, gh, monkeypatch):
     assert SR.session_start_line(wlp) == ""
 
 
+@pytest.mark.usefixtures("gh")
+def test_session_start_line_says_tracking_unknown_when_the_worklist_is_unreadable(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(tmp_path / "store"))
+    wlp = tmp_path / "wl.md"
+    wlp.write_text("", encoding="utf-8")
+    GH.cache_write(SR.cache_path(wlp), dict(red_doc(), jobs={}))
+
+    def boom(*_args, **_kwargs):
+        raise OSError("store locked")
+
+    monkeypatch.setattr(S, "load", boom)
+    line = SR.session_start_line(wlp)
+    assert "tracking unknown (worklist unreadable: OSError: store locked)" in line, line
+    assert "untracked" not in line, line
+
+
+@pytest.mark.usefixtures("gh")
+def test_session_start_line_control_a_readable_empty_worklist_is_untracked(tmp_path, monkeypatch):
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(tmp_path / "store"))
+    wlp = tmp_path / "wl.md"
+    wlp.write_text("", encoding="utf-8")
+    GH.cache_write(SR.cache_path(wlp), dict(red_doc(), jobs={}))
+    line = SR.session_start_line(wlp)
+    assert "untracked" in line, line
+    assert "tracking unknown" not in line, line
+
+
 # --------------------------------------------------------------------------- the Stop hook wiring
+
+
+def fresh_routes(gh):
+    """The two reads the Stop hook's freshness check adds beside a refresh (wl_checks SCHEDULED-RUN FRESHNESS): the repo's Actions switch and the workflow registry. Appended after `serve`, whose needles match neither."""
+    gh.route("actions/permissions", {"enabled": True})
+    gh.route(
+        "actions/workflows?per_page=100", {"total_count": len(REGISTRY), "workflows": REGISTRY}
+    )
 
 
 def _stop_world(fix):
@@ -735,6 +813,7 @@ def _stop_world(fix):
     make_repo(fix.proj, workflows={"ci.yml": CI_YML})
     shim = Gh(fix.base)
     serve(shim, [run(RED_RUN)], jobs=[{"name": "Quality / Pytest (3/3)", "conclusion": "failure"}])
+    fresh_routes(shim)
     env = {"PATH": "%s%s%s" % (shim.bindir, os.pathsep, fix.env.get("PATH", ""))}
     return shim, env
 
@@ -743,9 +822,9 @@ def test_the_stop_blocks_the_claimant_then_goes_quiet_after_add(wl):
     shim, env = _stop_world(wl)
     first = wl.run(env)
     assert "SCHEDULED RED ON MAIN, UNTRACKED" in first.out, first.out[:2000]
-    add = (
-        "sched:ci run:%d -- Console CI red on main since 2026-10-03; failed: Quality / Pytest (3/3)"
-        % RED_RUN
+    add = "sched:ci run:%d -- Console CI red on main since %s; failed: Quality / Pytest (3/3)" % (
+        RED_RUN,
+        hours_ago(2)[:10],
     )
     assert "worklist.py --add deadbeef '%s'" % add in first.out
     assert "ci-trace.py --run %d --why" % RED_RUN in first.out
@@ -1045,6 +1124,7 @@ def _stop_world_main_red(fix):
     make_repo(fix.proj, workflows={"ci.yml": CI_YML})
     shim = Gh(fix.base)
     serve_main_red(shim)
+    fresh_routes(shim)
     env = {
         "PATH": "%s%s%s" % (shim.bindir, os.pathsep, fix.env.get("PATH", "")),
         "XDG_CACHE_HOME": str(fix.base / "xdg"),
@@ -1161,3 +1241,489 @@ def test_failed_jobs_refuses_a_short_page_below_the_total(monkeypatch):
     names, err = SR._failed_jobs(".", "o", "r", 7)
     assert names == []
     assert "short at 1 of 141" in err
+
+
+# --------------------------------------------------------------------------- freshness (operator ruling 2026-11-21, worklist #5eb28959)
+
+
+def iso_ago(seconds):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - seconds))
+
+
+REGISTRY = [
+    {
+        "id": 100,
+        "path": ".github/workflows/ci.yml",
+        "state": "active",
+        "created_at": "2025-01-01T00:00:00Z",
+    },
+    {
+        "id": 101,
+        "path": ".github/workflows/housekeeping.yml",
+        "state": "active",
+        "created_at": "2025-01-01T00:00:00Z",
+    },
+]
+
+
+def serve_fresh(gh, runs, enabled=True):
+    """Routes for one freshness read: the permissions read, the per-workflow fallback, the scheduled runs page, then the registry (most specific first)."""
+    gh.reset()
+    gh.route("actions/permissions", {"enabled": enabled})
+    gh.route("/runs?event=schedule&per_page=1", {"workflow_runs": []})
+    gh.route("actions/runs?event=schedule", {"workflow_runs": runs})
+    gh.route(
+        "actions/workflows?per_page=100", {"total_count": len(REGISTRY), "workflows": REGISTRY}
+    )
+
+
+def test_freshness_discovery_reads_main_not_the_working_tree(tmp_path):
+    root = make_repo(tmp_path / "r")
+    # The branch moves housekeeping to weekly and adds a scheduled workflow main does not have.
+    wdir = root / ".github" / "workflows"
+    (wdir / "housekeeping.yml").write_text(
+        HK_YML.replace("0 3 * * *", "0 3 * * 0"), encoding="utf-8"
+    )
+    (wdir / "branch-only.yml").write_text(
+        HK_YML.replace("Housekeeping", "Branch Only"), encoding="utf-8"
+    )
+    got, source = SR.main_scheduled_workflows(root)
+    assert source == "origin/main"
+    assert [(w["file"], w["crons"], w["dispatchable"]) for w in got] == [
+        ("ci.yml", ["0 1 * * *"], True),
+        ("housekeeping.yml", ["0 3 * * *"], False),
+    ]
+    # Control: with no origin/main ref the working tree stands in, and the source says so.
+    bare = make_repo(tmp_path / "b", origin=False)
+    (bare / ".github" / "workflows" / "housekeeping.yml").write_text(
+        HK_YML.replace("0 3 * * *", "0 3 * * 0"), encoding="utf-8"
+    )
+    got, source = SR.main_scheduled_workflows(bare)
+    assert source.startswith("working tree")
+    assert {w["file"]: w["crons"] for w in got}["housekeeping.yml"] == ["0 3 * * 0"]
+
+
+def test_freshness_with_no_origin_or_no_schedule_makes_zero_calls(tmp_path, gh):
+    bare = make_repo(tmp_path / "b", origin=False)
+    assert SR.refresh_freshness(bare, tmp_path / "wl.md", force=True)["state"] == "unset"
+    plain = make_repo(tmp_path / "p", workflows={"plain.yml": PLAIN_YML})
+    doc = SR.refresh_freshness(plain, tmp_path / "wl.md", force=True)
+    assert (doc["state"], doc["rows"]) == ("ok", [])
+    assert gh.calls() == []
+    # Control: a scheduled workflow on main makes the read.
+    serve_fresh(gh, [])
+    SR.refresh_freshness(make_repo(tmp_path / "r"), tmp_path / "wl.md", force=True)
+    assert gh.calls("actions/workflows?per_page=100")
+
+
+def test_freshness_fresh_is_silent_and_cached(repo, tmp_path, gh):
+    wlp = tmp_path / "wl.md"
+    serve_fresh(
+        gh,
+        [
+            run(1, created=iso_ago(5 * 3600)),
+            run(2, file="housekeeping.yml", created=iso_ago(20 * 3600)),
+        ],
+    )
+    doc = SR.refresh_freshness(repo, wlp)
+    assert doc["state"] == "ok"
+    assert doc["discovered"] == 2
+    assert {r["file"]: r["verdict"] for r in doc["rows"]} == {
+        "ci.yml": "fresh",
+        "housekeeping.yml": "fresh",
+    }
+    assert SR.freshness_advisory(doc) == ""
+    page = "actions/runs?event=schedule"
+    assert len(gh.calls(page)) == 1
+    SR.refresh_freshness(repo, wlp)
+    assert len(gh.calls(page)) == 1, "inside the TTL every session reads the cache"
+    SR.refresh_freshness(repo, wlp, force=True)
+    assert len(gh.calls(page)) == 2
+
+
+def test_freshness_49h_stale_names_the_workflow_and_the_fix(repo, tmp_path, gh):
+    serve_fresh(
+        gh,
+        [
+            run(1, created=iso_ago(5 * 3600)),
+            run(2, file="housekeeping.yml", created=iso_ago(49 * 3600)),
+        ],
+    )
+    doc = SR.refresh_freshness(repo, tmp_path / "wl.md", force=True)
+    text = SR.freshness_advisory(doc, "deadbeef")
+    assert "STALE: Housekeeping (housekeeping.yml), cron 0 3 * * *" in text, text
+    assert "gh workflow enable housekeeping.yml --repo fake/repo" in text
+    # HK_YML declares no workflow_dispatch, so no dispatch line; ci.yml is fresh and unnamed.
+    assert "gh workflow run" not in text
+    assert "Console CI" not in text
+    assert "worklist.py --add deadbeef 'sched-stale:housekeeping" in text
+    assert gh.calls("actions/permissions"), "an actionable row reads the repo's Actions switch"
+    # Control: 47 h is inside the window, so the same read is silent.
+    serve_fresh(
+        gh,
+        [
+            run(1, created=iso_ago(5 * 3600)),
+            run(2, file="housekeeping.yml", created=iso_ago(47 * 3600)),
+        ],
+    )
+    assert SR.freshness_advisory(SR.refresh_freshness(repo, tmp_path / "wl.md", force=True)) == ""
+
+
+def test_freshness_unreadable_is_named_not_fresh(repo, tmp_path, gh):
+    gh.reset()
+    gh.route("actions/workflows?per_page=100", rc=1, err="gh: Not Found (HTTP 404)")
+    doc = SR.refresh_freshness(repo, tmp_path / "wl.md", force=True)
+    assert doc["state"] == "unreadable"
+    assert "UNCHECKED, not fine" in SR.freshness_advisory(doc)
+
+
+def test_session_start_shows_the_cached_freshness_with_zero_calls(tmp_path, gh, monkeypatch):
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(tmp_path / "store"))
+    wlp = tmp_path / "wl.md"
+    wlp.write_text("", encoding="utf-8")
+    stale_row = {
+        "file": "housekeeping.yml",
+        "stem": "housekeeping",
+        "name": "Housekeeping",
+        "crons": ["0 3 * * *"],
+        "dispatchable": True,
+        "state": "active",
+        "verdict": "stale",
+        "last_run_at": iso_ago(3 * 86400),
+        "last_run_id": 7,
+        "age_s": 3 * 86400,
+        "window_s": 48 * 3600,
+        "why": "",
+    }
+    doc = {
+        "state": "ok",
+        "error": "",
+        "at": time.time(),
+        "slug": "fake/repo",
+        "rows": [stale_row],
+        "actions_enabled": True,
+    }
+    GH.cache_write(SR.freshness_path(wlp), doc)
+    line = SR.session_start_line(wlp)
+    assert "STALE: Housekeeping (housekeeping.yml)" in line, line
+    assert gh.calls() == [], "SessionStart makes zero gh calls"
+    # Control: the same row fresh says nothing.
+    GH.cache_write(SR.freshness_path(wlp), dict(doc, rows=[dict(stale_row, verdict="fresh")]))
+    assert SR.session_start_line(wlp) == ""
+
+
+def _stop_world_fresh(fix, hk_age_s):
+    """A Stop world whose scheduled runs on main are all green, Console CI 5 h ago and Housekeeping `hk_age_s` ago, so only the freshness check can speak."""
+    fix.setup()
+    fix.brief_now()
+    make_repo(fix.proj)
+    shim = Gh(fix.base)
+    serve(
+        shim,
+        [
+            run(GREEN_RUN, conclusion="success", created=iso_ago(5 * 3600)),
+            run(2, file="housekeeping.yml", conclusion="success", created=iso_ago(hk_age_s)),
+        ],
+    )
+    fresh_routes(shim)
+    env = {"PATH": "%s%s%s" % (shim.bindir, os.pathsep, fix.env.get("PATH", ""))}
+    return shim, env
+
+
+def test_the_stop_names_a_scheduled_workflow_github_stopped_firing(wl):
+    """Review 10b4ed2b.1: refresh_freshness ran only from the manual --freshness path, so a cron GitHub stopped firing reached no session. The Stop hook now reads it and queues the advisory."""
+    shim, env = _stop_world_fresh(wl, int(48.5 * 3600))
+    got = wl.run(env)
+    # 48.5 h: past the freshness advisory's 48 h window, inside the owed-stale window (2 x 24 h + 1 h, DI9), so only the advisory speaks here.
+    assert "SCHEDULED WORKFLOWS NOT FIRING" in got.out, got.out[:2500]
+    assert "STALE: Housekeeping (housekeeping.yml), cron 0 3 * * *" in got.out
+    assert "worklist.py --add deadbeef 'sched-stale:housekeeping" in got.out
+    assert "SCHEDULED RED" not in got.out, "both runs are green; only freshness speaks"
+    assert shim.calls("actions/workflows?per_page=100"), "the freshness read really ran"
+    assert SR.read_freshness(wl.wl) is not None, "the stop caches the document for SessionStart"
+
+
+def test_the_stop_is_silent_when_every_scheduled_workflow_fired(wl):
+    shim, env = _stop_world_fresh(wl, 20 * 3600)
+    got = wl.check_quiet("SCHEDULED WORKFLOWS NOT FIRING", result=wl.run(env))
+    assert "SCHEDULED-RUN FRESHNESS" not in got.out
+    assert "scheduled-freshness check failed" not in got.out
+    assert shim.calls("actions/workflows?per_page=100"), "the read ran and judged both fresh"
+
+
+# --------------------------------------------------------------------------- DI9: a schedule that stops firing is stale (PLAN-cloud-inventory)
+
+WEEKLY_YML = """name: Weekly
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+jobs: {}
+"""
+
+
+def stale_of(repo, tmp_path, gh, hours, runs=None, now=None):
+    """The `stale` verdict of the one scheduled workflow after a refresh whose newest run is `hours` old (no run at all when `hours` is None)."""
+    now = time.time() if now is None else now
+    wf_runs = (
+        runs
+        if runs is not None
+        else (
+            [] if hours is None else [run(7, conclusion="success", created=hours_ago(hours, now))]
+        )
+    )
+    serve(gh, wf_runs)
+    doc = SR.refresh(repo, tmp_path / "wl.md", force=True, now=now)
+    return doc, row_of(doc, "ci")
+
+
+def test_a_daily_schedule_three_days_silent_is_stale_and_two_hours_is_not(tmp_path, gh):
+    repo = make_repo(tmp_path / "r", workflows={"ci.yml": CI_YML})
+    _doc, old = stale_of(repo, tmp_path, gh, 72)
+    assert (old["stale"], old["red"]) == (True, False)
+    assert "72 h old" in old["stale_why"]
+    # Controls: the same workflow two hours after its newest run, and 20 h (inside 2 x 24 h + 1 h), are fresh; 50 h is not.
+    assert stale_of(repo, tmp_path, gh, 2)[1]["stale"] is False
+    assert stale_of(repo, tmp_path, gh, 20)[1]["stale"] is False
+    assert stale_of(repo, tmp_path, gh, 50)[1]["stale"] is True
+
+
+def test_a_weekly_schedule_five_days_old_is_fresh(tmp_path, gh):
+    repo = make_repo(
+        tmp_path / "r", workflows={"ci.yml": WEEKLY_YML.replace("Weekly", "Console CI")}
+    )
+    assert stale_of(repo, tmp_path, gh, 5 * 24)[1]["stale"] is False
+    # Control: past twice the weekly period plus an hour it is stale.
+    assert stale_of(repo, tmp_path, gh, 14 * 24 + 2)[1]["stale"] is True
+
+
+def test_a_scheduled_workflow_with_no_run_is_stale_once_it_is_older_than_its_window(tmp_path, gh):
+    repo = make_repo(tmp_path / "r", workflows={"ci.yml": CI_YML})
+    # The file landed just now: its first firing is not overdue, so no verdict yet.
+    assert stale_of(repo, tmp_path, gh, None)[1]["stale"] is False
+    # A month later with still no run, it is stale.
+    _doc, row = stale_of(repo, tmp_path, gh, None, now=time.time() + 30 * 86400)
+    assert row["stale"] is True
+    assert "no scheduled run on record" in row["stale_why"]
+    assert row["run_id"] is None
+
+
+def test_a_stale_row_is_owed_like_a_red_and_a_fresh_one_is_not(tmp_path, gh):
+    repo = make_repo(tmp_path / "r", workflows={"ci.yml": CI_YML})
+    wlp = tmp_path / "wl.md"
+    doc, _row = stale_of(repo, tmp_path, gh, 72)
+    got = SR.assess(wlp, [], "aaaaaaaa-1", doc)
+    assert [r["stem"] for r in got["block"]] == ["ci"]
+    f = SR.fields(got["block"][0], "aaaaaaaa")
+    assert f["add"].startswith("sched:ci -- Console CI schedule stale on main")
+    assert "stale" in f["conclusion"]
+    # Control: the same workflow 2 h after its run owes nothing, and a tracking item takes the claim's place.
+    fresh_doc, _r = stale_of(repo, tmp_path, gh, 2)
+    assert SR.assess(tmp_path / "wl2.md", [], "aaaaaaaa-1", fresh_doc)["block"] == []
+    item = {"state": " ", "owner": "bbbbbbbb", "text": f["add"], "id": "x1"}
+    peer = SR.assess(tmp_path / "wl3.md", [item], "aaaaaaaa-1", doc)
+    assert peer["block"] == []
+    assert [r["stem"] for r, _o in peer["peer"]] == ["ci"]
+
+
+# judge_stale's two unknowns (review 4433a559): a run stamp that does not parse is a run whose age is unknown, never "no scheduled run on record"; and a workflow git cannot date reads as long on main, so a never-run one is stale, deliberately, and says why.
+DAILY = ["0 3 * * *"]
+NOW = 1_800_000_000.0
+
+
+def test_judge_stale_unparseable_stamp_names_the_stamp_not_a_missing_run():
+    stale, why = SR.judge_stale(DAILY, "not-a-date", NOW, first_seen=NOW - 10)
+    assert stale
+    assert "not-a-date" in why
+    assert "no scheduled run on record" not in why
+
+
+def test_judge_stale_never_run_with_unknown_first_seen_is_stale_and_says_so():
+    stale, why = SR.judge_stale(DAILY, None, NOW, first_seen=None)
+    assert stale
+    assert "git cannot say when" in why
+
+
+def test_judge_stale_never_run_inside_its_window_is_not_stale():
+    # Control for the case above: the same never-run workflow, dated by git as landed an hour ago, is not stale.
+    assert SR.judge_stale(DAILY, None, NOW, first_seen=NOW - 3600) == (False, "")
+
+
+def test_the_stop_words_a_stale_schedule_as_stale_and_names_no_run(wl):
+    """DI9 wiring: a stale-only row takes V_SCHEDULED_STALE, which prints no `ci-trace.py --run` line for a run that may not exist; a red row keeps V_SCHEDULED_RED."""
+    shim, env = _stop_world_fresh(wl, 72 * 3600)
+    got = wl.run(env)
+    assert "SCHEDULED WORKFLOW STALE ON MAIN, UNTRACKED" in got.out, got.out[:2500]
+    assert "Housekeeping (housekeeping.yml) has not fired on schedule" in got.out
+    assert (
+        "worklist.py --add deadbeef 'sched:housekeeping -- Housekeeping schedule stale on main"
+        in got.out
+    )
+    assert "gh workflow view housekeeping.yml" in got.out
+    assert "ci-trace.py --run" not in got.out, "a stale schedule names no run id"
+    assert "SCHEDULED RED ON MAIN" not in got.out
+    assert got.decision == "block"
+    assert shim.calls("actions/runs?event=schedule"), "the read really ran"
+
+
+def test_the_stale_texts_render_from_a_stale_row_without_a_run():
+    """The catalogue strings take the keys `fields` gives a stale-only row whose run is None, and print no run line."""
+    row = {
+        "stem": "housekeeping",
+        "file": "housekeeping.yml",
+        "name": "Housekeeping",
+        "stale": True,
+        "red": False,
+        "run_id": None,
+        "stale_why": "no scheduled run on record",
+    }
+    assert SR._is_stale_only(row)
+    f = SR.fields(row, "deadbeef")
+    block = M.V_SCHEDULED_STALE % f
+    tick = M.V_SCHEDULED_STALE_TICK % dict(f, item="ab12")
+    for text in (block, tick):
+        assert "no scheduled run on record" in text
+        assert "--run" not in text
+        assert (
+            "worklist.py --add deadbeef 'sched:housekeeping -- Housekeeping schedule stale" in text
+        )
+    # Control: the red wording does print the run line, which is what the stale wording must not.
+    assert "--run ? --why" in M.V_SCHEDULED_RED % f
+
+
+# --------------------------------------------------------------------------- the deploy inventory's cron rows (PLAN-cloud-inventory DI9)
+STAMP = ".ci/cache/pins-soaked/last-run.json"
+WRITER = ".claude/hooks/stop/wl_soakedpins.py"
+
+
+def inventory_root(tmp_path, rows, workflows=None):
+    root = tmp_path / "inv"
+    (root / ".ci" / "config").mkdir(parents=True, exist_ok=True)
+    (root / ".ci" / "config" / "cloud-inventory.json").write_text(
+        json.dumps({"schema": 1, "targets": rows}), encoding="utf-8"
+    )
+    for name, text in (workflows or {}).items():
+        wdir = root / ".github" / "workflows"
+        wdir.mkdir(parents=True, exist_ok=True)
+        (wdir / name).write_text(text, encoding="utf-8")
+    return root
+
+
+def duty_row(**caps):
+    row = {
+        "id": "cron:%s#daily" % STAMP,
+        "kind": "cron",
+        "ref": {"stamp": STAMP, "writer": WRITER},
+        "owner": WRITER,
+        "purpose": "the daily pins duty",
+    }
+    if caps:
+        row["capabilities"] = {"stale-alarm": caps}
+    return row
+
+
+def stamp_day(root, days_ago, now=NOW):
+    path = root / STAMP
+    path.parent.mkdir(parents=True, exist_ok=True)
+    day = time.strftime("%Y-%m-%d", time.gmtime(now - days_ago * 86400))
+    path.write_text(json.dumps({"day": day, "state": "done", "rc": 0}), encoding="utf-8")
+
+
+def test_a_duty_stamp_two_days_old_is_stale_and_one_day_old_is_not(tmp_path):
+    root = inventory_root(tmp_path, [duty_row()])
+    stamp_day(root, 2)
+    [row] = SR.duty_rows(root, NOW)
+    assert (row["stale"], row["duty"], row["file"]) == (True, True, STAMP)
+    assert "2 UTC day(s) ago" in row["stale_why"]
+    # Control: yesterday's stamp (no stop yet today) is fresh.
+    stamp_day(root, 1)
+    assert SR.duty_rows(root, NOW)[0]["stale"] is False
+
+
+def test_a_duty_row_reads_its_declared_max_age(tmp_path):
+    root = inventory_root(tmp_path, [duty_row(stale_by="wl_schedred", max_age="96h")])
+    stamp_day(root, 3)
+    assert SR.duty_rows(root, NOW)[0]["stale"] is False
+    stamp_day(root, 4)
+    assert SR.duty_rows(root, NOW)[0]["stale"] is True
+
+
+def test_a_duty_stamp_with_no_readable_day_is_stale_and_an_absent_one_is_no_verdict(tmp_path):
+    root = inventory_root(tmp_path, [duty_row()])
+    assert SR.duty_rows(root, NOW) == [], "a duty that never ran in this tree owes nothing"
+    (root / STAMP).parent.mkdir(parents=True)
+    (root / STAMP).write_text("{not json", encoding="utf-8")
+    [row] = SR.duty_rows(root, NOW)
+    assert row["stale"] is True
+    assert "no readable day" in row["stale_why"]
+
+
+def test_a_stale_duty_is_owed_in_its_own_list_and_a_fresh_one_is_not(tmp_path):
+    root = inventory_root(tmp_path, [duty_row()])
+    stamp_day(root, 3, now=time.time())
+    doc = {"state": "ok", "workflows": [], "duties": SR.duty_rows(root), "inventory_orphans": []}
+    got = SR.assess(tmp_path / "wl.md", [], "aaaaaaaa-1", doc)
+    assert [r["stem"] for r in got["duty"]] == ["duty-wl_soakedpins"]
+    assert got["block"] == []
+    assert got["peer"] == []
+    text = SR.duty_text(got["duty"][0], "aaaaaaaa")
+    assert STAMP in text
+    assert WRITER in text
+    assert "worklist.py --add aaaaaaaa 'sched:duty-wl_soakedpins" in text
+    # Control: a fresh stamp owes nothing.
+    stamp_day(root, 0, now=time.time())
+    doc["duties"] = SR.duty_rows(root)
+    assert SR.assess(tmp_path / "wl2.md", [], "aaaaaaaa-1", doc)["duty"] == []
+
+
+def test_a_cron_row_the_workflow_no_longer_declares_is_reported(tmp_path):
+    rows = [
+        {
+            "id": "cron:.github/workflows/hk.yml#0 3 * * *",
+            "kind": "cron",
+            "ref": {"workflow": ".github/workflows/hk.yml", "cron": "0 3 * * *"},
+        },
+        {
+            "id": "cron:.github/workflows/hk.yml#0 9 * * *",
+            "kind": "cron",
+            "ref": {"workflow": ".github/workflows/hk.yml", "cron": "0 9 * * *"},
+        },
+        {
+            "id": "cron:.github/workflows/gone.yml#0 2 * * *",
+            "kind": "cron",
+            "ref": {"workflow": ".github/workflows/gone.yml", "cron": "0 2 * * *"},
+        },
+    ]
+    root = inventory_root(tmp_path, rows, {"hk.yml": HK_YML})
+    orphans = SR.orphan_rows(root)
+    assert sorted(o["inventory_id"] for o in orphans) == [
+        "cron:.github/workflows/gone.yml#0 2 * * *",
+        "cron:.github/workflows/hk.yml#0 9 * * *",
+    ], "the declared cron is not reported; the dropped cron and the deleted workflow are"
+    got = SR.assess(
+        tmp_path / "wl.md",
+        [],
+        "aaaaaaaa-1",
+        {"state": "ok", "workflows": [], "inventory_orphans": orphans},
+    )
+    assert len(got["orphan"]) == 2
+    advisory = SR.orphan_advisory(got["orphan"])
+    assert "no longer declares" in advisory
+    assert "gone.yml" in advisory
+    assert SR.orphan_advisory([]) is None
+
+
+def test_refresh_carries_the_inventory_rows_with_no_origin(tmp_path):
+    rows = [
+        duty_row(),
+        {
+            "id": "cron:.github/workflows/hk.yml#0 9 * * *",
+            "kind": "cron",
+            "ref": {"workflow": ".github/workflows/hk.yml", "cron": "0 9 * * *"},
+        },
+    ]
+    root = inventory_root(tmp_path, rows, {"hk.yml": HK_YML})
+    stamp_day(root, 5, now=time.time())
+    doc = SR.refresh(root, tmp_path / "wl.md", force=True)
+    assert doc["state"] == "unset"
+    assert [r["stale"] for r in doc["duties"]] == [True]
+    assert [o["cron"] for o in doc["inventory_orphans"]] == ["0 9 * * *"]

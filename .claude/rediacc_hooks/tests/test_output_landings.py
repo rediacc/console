@@ -2,7 +2,7 @@
 
 THE DEFECT. block_review_file_shell_write read redirects, `tee`, in-place editors, copiers, `truncate`, `dd of=` and interpreter programs, so `sort -o <file>`, `curl -o <file>`, `git diff --output=<file>`, `find -fprint <file>`, `sed 'w <file>'`, `uniq <in> <file>` and `touch <file>` each wrote a review record and were allowed (rc 0, 2026-10-13). The reading is a table of NON-writers: a listed command writes only through the spellings its row names, and an unlisted one is read as writing any word it names.
 
-Each rule below is pinned in both directions: the pair it must yield, and a control beside it that must yield nothing (a plain reader, the same option naming another file, a fed word that is only read). The guard's verdicts over the same shapes are rows of `test-block_review_file_edit.py` and `hookcases.py`.
+Each rule below is pinned in both directions: the pair it must yield, and a control beside it that must yield nothing (a plain reader, the same option naming another file, a fed word that is only read). The guard's verdicts over the same shapes are rows of `_review_file_suite.py` and `hookcases.py`.
 """
 
 from __future__ import annotations
@@ -51,7 +51,7 @@ OPTION_FORMS = [
         "awk",
         [("tee %s" % R, "option"), ("tee", "option"), (R, "option"), A],
     ),
-    # Review fd4eda1a.1: a program that redirects into a literal elsewhere still lands on the operand it reads, since the rule does not follow where a print goes. The guard refuses it over a review file and allows it over any other (rows of test-block_review_file_edit.py).
+    # Review fd4eda1a.1: a program that redirects into a literal elsewhere still lands on the operand it reads, since the rule does not follow where a print goes. The guard refuses it over a review file and allows it over any other (rows of _review_file_suite.py).
     (
         "an awk redirect elsewhere, reading a record",
         "awk '{print > \"x\"}' %s" % R,
@@ -188,7 +188,7 @@ UNREAD_FORMS = [
     ("an attached value", "curl -o%s https://e.x/a" % R, "curl", (R, "unread")),
     ("a bundle's tail", "tar -cf%s /tmp/a" % R, "tar", (R, "unread")),
     ("after the first =", "pandoc /tmp/a.md --output=%s" % R, "pandoc", (R, "unread")),
-    ("after --", "prettier --write -- %s" % R, "prettier", (R, "unread")),
+    ("after --", "mdformat --write -- %s" % R, "mdformat", (R, "unread")),
 ]
 
 
@@ -353,8 +353,34 @@ def test_a_command_another_reading_judges_yields_nothing(_label, cmd, name):
 
 def test_what_a_skipped_launcher_starts_is_still_read():
     """The control for the skip above: `npx` yields nothing because the command it starts is a run of its own, and a shell with no `-c` is an unlisted command."""
-    assert (R, "unread") in _landings("npx prettier --write %s" % R, "prettier")
+    assert (R, "unread") in _landings("npx mdformat --write %s" % R, "mdformat")
     assert (R, "unread") in _landings("bash /tmp/s.sh %s" % R, "bash")
+
+
+@pytest.mark.parametrize(
+    ("cmd", "name", "writes"),
+    [
+        ("biome format %s", "biome", False),
+        ("biome check %s", "biome", False),
+        ("biome format --write %s", "biome", True),
+        ("biome check --fix %s", "biome", True),
+        ("biome lint --apply %s", "biome", True),
+        ("prettier --check %s", "prettier", False),
+        ("prettier -w %s", "prettier", True),
+        ("ruff check %s", "ruff", False),
+        ("ruff check --fix %s", "ruff", True),
+        ("ruff format --check %s", "ruff", False),
+        ("ruff format --diff %s", "ruff", False),
+        ("ruff format %s", "ruff", True),
+        ("ruff --config pyproject.toml format %s", "ruff", True),
+        ("ruff --config=pyproject.toml format %s", "ruff", True),
+        ("ruff --config pyproject.toml check %s", "ruff", False),
+        ("ruff --config pyproject.toml format --check %s", "ruff", False),
+    ],
+)
+def test_a_formatter_writes_only_under_its_write_flags(cmd, name, writes):
+    """#bc060130: an unlisted biome read every word of `biome format <file>` as a file it may write."""
+    assert ((R, "option") in _landings(cmd % R, name)) is writes
 
 
 def test_the_table_lists_every_command_the_rows_above_call_a_reader():

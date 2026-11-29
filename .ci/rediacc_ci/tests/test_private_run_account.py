@@ -3,7 +3,7 @@
 THE TWIN HAS BEEN DELETED. While both copies existed this file ran `.ci/scripts/private/run-account.sh` and the port over one fixture tree apiece and compared four channels: the exit code, stdout, stderr and the recorded argv of every `npm` call. Every case now compares against `goldens/run-account/`, which holds the twin's OWN recorded bytes; each golden's provenance header
 carries the blob sha, so `git cat-file -p <sha>` still yields the program that produced them.
 
-THE LEDGER IS `.ci/shadow/w7p4b-run-account.observations.jsonl`, TEN rows over ten distinct trees, every one EQUIVALENT. The older `w7p6-run-account` file exists with five rows and is deliberately not the citation: the w7p4b rows are the ones whose recorded `old.cmd` names this bash path and whose `new.cmd` names the module spec that replaced it.
+THE LEDGER IS the ledger (deleted in commit:936280cd35), TEN rows over ten distinct trees, every one EQUIVALENT. The older `w7p6-run-account` file exists with five rows and is deliberately not the citation: the w7p4b rows are the ones whose recorded `old.cmd` names this bash path and whose `new.cmd` names the module spec that replaced it.
 
 NO REAL `npm` IS EVER INVOKED. `npm ci` in `private/account` is a full clean install of that submodule's dependency tree and `npm run test` is its whole vitest suite; a case that shelled out to either would take minutes, would need the network, and would SKIP on a checkout without the submodule, which is the exact failure the CI arm exists to prevent. `npm` is a recording fake on a
 scratch PATH: it appends its cwd and full argv to a log, writes canned bytes to BOTH streams, and exits with a status chosen per subcommand.
@@ -28,6 +28,7 @@ import subprocess
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.private import run_account
 from rediacc_ci.tests import frozen
 
 ROOT = paths.repo_root()
@@ -306,9 +307,18 @@ def recorded(name: str) -> dict[str, object]:
     }
 
 
+# DELIBERATE DEPARTURES FROM THE TWIN, on the command line only. The twin dropped every argument after the stage, and a flag in the stage's place was run as a stage name; the port's `__main__` now refuses both with exit 2 before anything runs (check:ci-gate-argv), so a typo cannot read as the gate it meant. The goldens stay as the twin's record; these cases assert the refusal instead of the twin's output.
+REFUSED_AT_THE_ARGV = ("extra-arguments-are-dropped", "a-flag-is-just-an-unknown-stage")
+
+
 def compare(tmp_path: pathlib.Path, name: str) -> dict[str, object]:
-    want = recorded(name)
     got = run(tmp_path, name)
+    if name in REFUSED_AT_THE_ARGV:
+        assert got["exit"] == 2, "%s: exit %r, wanted the argv refusal" % (name, got["exit"])
+        assert "run_account.py" in str(got["stderr"]), got["stderr"]
+        assert not got["calls"], "%s ran %r after refusing" % (name, got["calls"])
+        return got
+    want = recorded(name)
     for field in ("exit", "stdout", "stderr", "calls"):
         assert got[field] == want[field], "%s: %s diverged:\n twin: %r\n port: %r" % (
             name,
@@ -456,3 +466,38 @@ def test_a_planted_install_in_the_wrong_directory_is_caught(tmp_path):
 
     compare(tmp_path / "good", name)
     assert PORT.read_text(encoding="utf-8") == original
+
+
+@pytest.mark.parametrize(
+    "stdout",
+    ["", "not json\n", "[]\n", '{"carried": 1}\n', '{"carried": 1, "total": 2, "run": "x"}\n'],
+)
+def test_a_planner_that_exits_zero_with_an_unusable_plan_falls_back_to_a_full_run(
+    tmp_path, monkeypatch, stdout
+):
+    """Review 2159714a.4: the docstring promises a planner failure runs every file, and an rc=0 planner with empty, non-JSON or wrongly shaped stdout is one."""
+    script = tmp_path.joinpath(*run_account.CARRY_SCRIPT)
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    monkeypatch.delenv("CI", raising=False)
+    monkeypatch.setattr(
+        run_account.subprocess,
+        "run",
+        lambda argv, **_k: subprocess.CompletedProcess(argv, 0, stdout, ""),
+    )
+    assert run_account._carry_plan(tmp_path) is None
+
+
+def test_a_well_formed_plan_is_returned(tmp_path, monkeypatch):
+    """Control for the fallback cases: a plan of the planner's shape is used, not discarded."""
+    script = tmp_path.joinpath(*run_account.CARRY_SCRIPT)
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    monkeypatch.delenv("CI", raising=False)
+    plan = {"carried": 1, "total": 2, "run": ["account-server:a.test.ts"]}
+    monkeypatch.setattr(
+        run_account.subprocess,
+        "run",
+        lambda argv, **_k: subprocess.CompletedProcess(argv, 0, "noise\n" + json.dumps(plan), ""),
+    )
+    assert run_account._carry_plan(tmp_path) == plan

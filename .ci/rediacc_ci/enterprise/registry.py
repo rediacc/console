@@ -7,13 +7,13 @@ The transport is injected: `Query(database, sql, params) -> rows`, which raises 
 
 from __future__ import annotations
 
-import json
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from rediacc_ci import paths
+from rediacc_ci.core import regions as region_reader
 
 Query = Callable[[str, str, list], list[dict]]
 
@@ -37,18 +37,12 @@ def control_database(region: str, bench: bool = False) -> str:
 
 
 def region_ids() -> list[str]:
-    data = json.loads((paths.repo_root() / "regions.json").read_text())
-    return [str(r["id"]) for r in data["regions"]]
+    return region_reader.region_ids()
 
 
 def bench_region_ids() -> list[str]:
     """The regions whose bench is deployable (regions.json `bench.deployable`): a bench whose objects do not exist has no control database to read or create, so a company cannot be placed there yet."""
-    data = json.loads((paths.repo_root() / "regions.json").read_text())
-    return [
-        str(r["id"])
-        for r in data["regions"]
-        if isinstance(r.get("bench"), dict) and r["bench"].get("deployable")
-    ]
+    return region_reader.deployable()
 
 
 def databases(bench: bool = False) -> dict[str, str]:

@@ -2,23 +2,32 @@
 
 PLAN-cloudflare-spend-guard T7, widened for PLAN-product-domain-rename L11. Every listing is a GET, nothing is deleted or changed:
 
-  script     a Workers script named by no `workers/*/wrangler*.toml` (nor `private/account/wrangler.toml`) and not a PR preview (`pr-<n>`, which the PR-close cleanup owns)
-  d1         a D1 database matching `edge-*`, `*-bench` or the jurisdictional `*-bench-j` that no config binds as `database_name`
+  script     a Workers script no deploy target owns and not a PR preview (`pr-<n>`, or the word-named `pv-<w>-<w>-<w>` and its `-signer`, which the PR-close cleanup and `cleanup_versions` Phase 5b own)
+  d1         a D1 database matching `edge-*`, `*-bench` or the jurisdictional `*-bench-j` that no deploy target owns
   route      a Workers route in any zone whose script is absent from the account, or that names no script
   domain     a Workers custom domain whose service is absent from the account
-  bucket     an R2 bucket, in the default jurisdiction or in `eu`, whose name no wrangler config or regions.json carries
-  queue      a Queue whose name no wrangler config carries
-  container  a container application whose Durable Object namespace belongs to no configured Worker, or to no Worker at all
-  do         a Durable Object namespace whose Worker no wrangler config names
-  pages      a Pages project whose name no wrangler config or regions.json carries
+  bucket     an R2 bucket, in the default jurisdiction or in `eu`, that no deploy target owns
+  queue      a Queue no deploy target owns
+  container  a container application whose Durable Object namespace belongs to no owned Worker, or to no Worker at all
+  do         a Durable Object namespace whose Worker no deploy target owns
+  pages      a Pages project no deploy target owns
 
 Each row carries the object's id, `referenced:` (the tracked config files that still name it: `workers/*/wrangler*.toml`, `private/account/wrangler*.toml`, regions.json and `.ci/config/**`, the retired-terms record excepted, since naming a retired name is its job) and `bound:` (the custom domains, routes, service, D1, R2 and queue bindings of other Workers, and the queue producers and consumers that still point at it). A referenced or bound leftover is not safe to delete as it stands; `rediacc_ci.housekeeping.cf_retire` is the path that deletes, and it refuses both.
 
 Masking (agent/plans/PLAN-enterprise-isolation.md, N2): the housekeeping log is public, and an Enterprise company's Workers, routes and hosts carry its name and are named by no tracked config, so every one of them would print here as a leftover. Each printed line goes through `rediacc_ci.quality.enterprise_leak.Masker`, which turns a company label into `<company-N>` and leaves every public name as it is; a company-shaped leftover says so in its line, since the control database, not a wrangler config, accounts for it. `--unmasked` prints real names for a local run and is refused under `GITHUB_ACTIONS`; a masker that cannot be built is exit 1, the same as an unreadable listing.
 
-Exit status: 0 whatever was found (a finding is a report line, never a failure). 1 when a listing could not be read or the environment is incomplete: an unreadable listing printed as "nothing found" is the vacuity this report must not have.
+THE CARRYING SET IS THE DEPLOY INVENTORY (agent/plans/PLAN-cloud-inventory.md, DI4). An object is carried when a target of `.ci/config/cloud-inventory.json` owns it, as `cf_inventory.targets()` resolves it: the regions.json fields of each shared region and bench, the Workers, D1, buckets, queues, Durable Object namespaces and containers of the wrangler configs each row names, and, for the gate and the report, every company of the production and bench control databases (`live_companies`, read through enterprise.registry; removed companies excluded). A config no row names carries nothing. The reverse direction is judged too: an object a target owns that the account lacks is `declared, not deployed` (a `dev` target excepted, since it never deploys there), printed and hashed by its alias for a company object, so no company label is printed or hashed.
 
-Usage: PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers
+THE OWNER REGISTRY (agent/plans/PLAN-cloud-inventory.md, INV2). An object a row of `.ci/config/cloud-inventory.json` carries (an exact name, or a name family such as `pr-<n>`) is owned and no leftover; a Worker the registry carries owns its container applications and Durable Object namespaces, as a configured one does.
+
+THE GATE, `--check` (check:ci-cf-inventory). Both directions, judged against the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` (ids hash kind and name, so the file names nothing; `directions` lists the rule directions it holds): red on a finding of a held direction the baseline does not hold, on a held id that is gone (drain it with `--check --write-baseline`, which never adds an id to a held direction and seeds a direction only on its first write), on a direction no baseline holds yet, and on an exact registry row of a reapable class past its TTL (reap it, or `cf_inventory forget` it when the object is gone). An unreadable listing, inventory, company listing or baseline, or credentials the store cannot supply, is UNCHECKED, exit 2; a listing with no Worker is CANNOT RUN, exit 1; neither is ever green.
+
+WHERE THE CREDENTIALS COME FROM UNDER `--check`. The environment first; when either is unset, the gate hydrates itself through `rediacc_ci.core.bws_env` from the `cf-inventory` profile (the read-only CLOUDFLARE_INVENTORY_TOKEN the rotation tool mints as `cf-inventory-read`, bound as CLOUDFLARE_API_TOKEN), and from `deploy-workers` when the store cannot supply that one, because the ci-runner passes a gate no secret and a `${{ }}` env entry never reaches a local run. A machine with no bws token or no bws CLI cannot judge anything, so that one case is CANNOT RUN, exit 77, which the runner counts as blocked (scripts/ci-runner/pool.ts CANNOT_RUN) rather than red: an exit 2 there would stop every token-less ci:quick at the network preflight. A token the store refuses, or neither profile supplying both names, stays exit 2. In CI (ci-quality.yml, quality-security, push and schedule only: the token is release-only in .ci/config/bws-pr-path.json) the step's environment carries the inventory token from bws-secrets and no store is asked.
+
+Exit status of the report: 0 whatever was found (a finding is a report line, never a failure). 1 when a listing could not be read or the environment is incomplete: an unreadable listing printed as "nothing found" is the vacuity this report must not have. The gate: 0 green, 1 red, 2 unchecked.
+
+Usage: PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers [--unmasked]
+       PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers --check [--write-baseline] [--baseline PATH]
 Environment: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. The token is sent in a header only and never printed.
 """
 
@@ -26,9 +35,12 @@ from __future__ import annotations
 
 import dataclasses
 import fnmatch
+import hashlib
+import importlib
 import json
 import math
 import os
+import pathlib
 import re
 import secrets
 import sys
@@ -36,13 +48,19 @@ import time
 import tomllib
 import urllib.error
 import urllib.parse
+from typing import TYPE_CHECKING
 
-from rediacc_ci import paths
+from rediacc_ci import paths, policy_paths
 from rediacc_ci.core import https
+from rediacc_ci.deploy import preview_name
+from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.quality import enterprise_leak as leak
+from rediacc_ci.quality import shrink_only
 from rediacc_ci.well_known import CF_API_BASE
 
-PR_SCRIPT_RE = re.compile(r"^pr-[0-9]+$")
+if TYPE_CHECKING:
+    import datetime
+
 # `*-bench-j` and `*-bench-*-j` are the bench databases created under a jurisdiction (`account-bench-j`, `control-bench-eu-j`).
 D1_PATTERNS = ("edge-*", "*-bench", "*-bench-j", "*-bench-*-j")
 CONFIG_GLOBS = ("workers/*/wrangler*.toml", "private/account/wrangler*.toml")
@@ -295,13 +313,61 @@ def referenced_by(name: str, texts: dict[str, str], kind: str = "") -> list[str]
     return [rel for rel, text in texts.items() if pat.search(text)]
 
 
-def _total_pages(body: dict) -> int | None:
-    """The page count a listing names: `result_info.total_pages`, else `total_count` over `per_page`, else None."""
-    info = body.get("result_info") or {}
-    total = info.get("total_pages")
-    if total is None and info.get("total_count") and info.get("per_page"):
+_CURSOR_KEYS = frozenset({"next_page_token", "page_token", "cursor"})
+_CONTINUATION_KEYS = _CURSOR_KEYS | {"next_cursor", "next", "next_page"}
+
+
+def _is_zero(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value == 0
+
+
+def _total_pages(body: dict, path: str = "listing") -> int:
+    """The page count a listing names: `result_info.total_pages`, else `total_count` over `per_page`. A body with no `result_info` is the whole listing on one page (1); a `result_info` that names no usable count raises."""
+    info = body.get("result_info")
+    if info is None:
+        return 1
+    total = info.get("total_pages") if isinstance(info, dict) else None
+    # An empty listing says so with a zero count (`total_pages: 0` or `total_count: 0`): one page, with nothing on it. A JSON `false` equals 0 in Python and is a malformed count, not an empty listing.
+    if _is_zero(total) or (
+        isinstance(info, dict) and total is None and _is_zero(info.get("total_count"))
+    ):
+        return 1
+    # An unpaginated endpoint (no per_page, no page count, no continuation field) whose every stated item count (`count`, `total_count`) equals the number of items returned is a complete list.
+    if (
+        total is None
+        and isinstance(info, dict)
+        and "per_page" not in info
+        and "page" not in info
+        and not info.keys() & _CONTINUATION_KEYS
+        and isinstance(body.get("result"), list)
+    ):
+        stated = [info[k] for k in ("count", "total_count") if info.get(k) is not None]
+        if stated and all(
+            isinstance(n, int) and not isinstance(n, bool) and n == len(body["result"])
+            for n in stated
+        ):
+            return 1
+    if (
+        total is None
+        and isinstance(info, dict)
+        and info.get("total_count")
+        and info.get("per_page")
+    ):
         total = math.ceil(info["total_count"] / info["per_page"])
+    if not isinstance(total, int) or isinstance(total, bool) or total < 1:
+        raise CfError(
+            "%s: result_info carries no usable total_pages, so the listing's end is unknown" % path
+        )
     return total
+
+
+def _is_cursor_info(info) -> bool:
+    """A `result_info` object that is cursor pagination: it carries none of the count fields (`total_pages`, `total_count`, `count`, `page`) and is either empty (the end of the list, observed live) or names a cursor key (`next_page_token`, `page_token`, `cursor`). A bare `{"per_page": 20}` is neither, so `_total_pages` refuses it."""
+    return (
+        isinstance(info, dict)
+        and not info.keys() & {"total_pages", "total_count", "count", "page"}
+        and (not info or bool(info.keys() & _CURSOR_KEYS))
+    )
 
 
 def listing_by_page(path: str, token: str, get=fetch) -> list:
@@ -311,29 +377,34 @@ def listing_by_page(path: str, token: str, get=fetch) -> list:
     page = 1
     while True:
         body = get("%s%spage=%d" % (path, sep, page), token)
-        chunk = body.get("result") or []
-        items.extend(chunk)
-        total = _total_pages(body)
-        if total is None:
-            if chunk:
-                raise CfError("%s: listing carries no total_pages, so its end is unknown" % path)
-            return items
-        if page >= total:
+        items.extend(body.get("result") or [])
+        if page >= _total_pages(body, path):
             return items
         page += 1
 
 
 def followed(path: str, token: str, get=fetch) -> list:
-    """Every `result` item of a path read plainly first (the containers listing documents no paging parameters): when its `result_info` says more pages remain, they are read with `page` alone."""
+    """Every `result` item of a path read plainly first (the containers listing documents no paging parameters): when its `result_info` says more pages remain, they are read with `page` alone. A body without `result_info` is the whole listing."""
     body = get(path, token)
     items = list(body.get("result") or [])
-    total = _total_pages(body)
-    if total is None:
-        if items:
-            raise CfError("%s: listing carries no total_pages, so its end is unknown" % path)
-        return items
     sep = "&" if "?" in path else "?"
-    for page in range(2, total + 1):
+    if _is_cursor_info(body.get("result_info")):
+        # Cursor pagination (the containers applications listing: `next_page_token` / `page_token` / `per_page`, and a bare `{}` observed live 2026-11-26): the listing ends where the response names no next token.
+        seen: set = set()
+        while True:
+            token_next = body["result_info"].get("next_page_token")
+            if not token_next:
+                return items
+            if not isinstance(token_next, str) or token_next in seen:
+                raise CfError("%s: result_info.next_page_token repeats or is malformed" % path)
+            seen.add(token_next)
+            body = get(
+                "%s%spage_token=%s" % (path, sep, urllib.parse.quote(token_next, safe="")), token
+            )
+            items.extend(body.get("result") or [])
+            if not _is_cursor_info(body.get("result_info")):
+                raise CfError("%s: a cursor page answered without cursor result_info" % path)
+    for page in range(2, _total_pages(body, path) + 1):
         items.extend(get("%s%spage=%d" % (path, sep, page), token).get("result") or [])
     return items
 
@@ -378,8 +449,9 @@ class Inventory:
     pages: list[dict]
 
     def bound(self) -> dict[tuple[str, str], set[tuple[str, str]]]:
-        """(kind, target) -> {(binder, description)}: `service`, `d1` (uuid), `r2` (bucket), `queue` (name) from Worker bindings, `queue` from producers and consumers, `script` from custom domains and routes. The binder is the Worker that holds the binding, or the empty string for a host."""
+        """(kind, target) -> {(binder, description)}: `service`, `d1` (uuid), `r2` (bucket), `queue` (name) from Worker bindings, `durable_object` (the Worker that owns the class, by `script_name` or by the bound namespace's Worker) from another Worker's Durable Object binding, `queue` from producers and consumers, `script` from custom domains and routes. The binder is the Worker that holds the binding, or the empty string for a host."""
         out: dict[tuple[str, str], set[tuple[str, str]]] = {}
+        ns_script = {n.get("id"): n.get("script") for n in self.namespaces if isinstance(n, dict)}
 
         def add(key: tuple[str, str], text: str, who: str = "") -> None:
             out.setdefault(key, set()).add((who, text))
@@ -395,6 +467,14 @@ class Inventory:
                     add(("r2", b["bucket_name"]), "r2 binding of %s" % script, script)
                 elif kind == "queue" and b.get("queue_name"):
                     add(("queue", b["queue_name"]), "queue binding of %s" % script, script)
+                elif kind == "durable_object_namespace":
+                    owner = b.get("script_name") or ns_script.get(b.get("namespace_id"))
+                    if owner and owner != script:
+                        add(
+                            ("durable_object", owner),
+                            "durable object binding of %s" % script,
+                            script,
+                        )
         for q in self.queues:
             for role in ("producers", "consumers"):
                 for p in q.get(role) or []:
@@ -413,6 +493,11 @@ class Inventory:
         return out
 
 
+def _worker_gone(exc: CfError) -> bool:
+    """True when Cloudflare answered code 10007 ("This Worker does not exist") for a settings read."""
+    return '"code": 10007' in str(exc)
+
+
 def read_inventory(account: str, token: str, get=fetch, with_bindings: bool = True) -> Inventory:
     """Read every object class. Raises CfError when any listing cannot be read."""
     scripts = sorted(
@@ -423,11 +508,20 @@ def read_inventory(account: str, token: str, get=fetch, with_bindings: bool = Tr
         }
     )
     bindings: dict[str, list[dict]] = {}
+    gone: set[str] = set()
     if with_bindings:
         for name in scripts:
-            body = get("/accounts/%s/workers/scripts/%s/settings" % (account, name), token)
+            try:
+                body = get("/accounts/%s/workers/scripts/%s/settings" % (account, name), token)
+            except CfError as exc:
+                if _worker_gone(exc):
+                    # Deleted between the list and the read: it has no bindings to hide, and is no longer a Worker.
+                    gone.add(name)
+                    continue
+                raise
             items = (body.get("result") or {}).get("bindings") or []
             bindings[name] = [b for b in items if isinstance(b, dict)]
+    scripts = [n for n in scripts if n not in gone]
     routes: list[tuple[str, str, dict]] = []
     # Only this account's zones: a route in another account's zone may name a script that lives here and is not a leftover of this account.
     for zone in listing("/zones?account.id=%s" % account, token, get):
@@ -467,14 +561,53 @@ def _row_detail(base: str, oid, name: str, texts: dict[str, str], bound, kind: s
     )
 
 
+def registry_rows(root) -> list[cf_inventory.Row]:
+    """The owner registry of ROOT (.ci/config/cloud-inventory.json), or no rows when ROOT has none; a registry that exists and does not parse raises CfError."""
+    path = cf_inventory.inventory_path(root)
+    if not path.exists():
+        return []
+    try:
+        return cf_inventory.resources(cf_inventory.load(path))
+    except cf_inventory.InventoryError as exc:
+        raise CfError("the owner registry cannot be read: %s" % exc) from None
+
+
+def _registered(rows: list[cf_inventory.Row], kind: str, name: str) -> bool:
+    return any(row.matches(kind, name) for row in rows)
+
+
+def resolved_targets(root, companies=None) -> list[cf_inventory.Resolved]:
+    """The deploy inventory's targets with their owned objects (`cf_inventory.targets`), the carrying set of both directions; an inventory that cannot be read or resolved raises CfError."""
+    try:
+        return cf_inventory.targets(root, companies=companies)
+    except cf_inventory.InventoryError as exc:
+        raise CfError("the deploy inventory cannot be resolved: %s" % exc) from None
+
+
+def carried_objects(resolved: list[cf_inventory.Resolved]) -> set[tuple[str, str]]:
+    return {obj for t in resolved for obj in t.resources}
+
+
 def find_leftovers(
-    root, account: str, token: str, get=fetch, scanned: dict | None = None
+    root,
+    account: str,
+    token: str,
+    get=fetch,
+    scanned: dict | None = None,
+    registry: list[cf_inventory.Row] | None = None,
+    inventory: Inventory | None = None,
+    targets: list[cf_inventory.Resolved] | None = None,
 ) -> list[tuple[str, str, str]]:
-    """Every (kind, name, detail) leftover. Raises CfError when any listing cannot be read."""
-    known_scripts, known_dbs = configured(root)
-    names = declared(root)
+    """Every (kind, name, detail) leftover: an object neither a resolved deploy target (`cf_inventory.targets()`, which reads regions.json, the wrangler configs each row names and, when the caller expanded it, the company family) nor a row of the owner registry carries (agent/plans/PLAN-cloud-inventory.md, INV2 and DI4). Raises CfError when any listing cannot be read."""
+    carried = carried_objects(resolved_targets(root) if targets is None else targets)
+    known_scripts = {n for k, n in carried if k == "script"}
+    known_dbs = {n for k, n in carried if k == "d1"}
+    names = {n for k, n in carried if k in ("bucket", "queue", "pages")}
     texts = reference_texts(root)
-    inv = read_inventory(account, token, get)
+    rows = registry_rows(root) if registry is None else registry
+    inv = inventory if inventory is not None else read_inventory(account, token, get)
+    # A Worker the registry carries owns its container applications and Durable Object namespaces, the same as a configured one.
+    known_scripts = known_scripts | {s for s in inv.scripts if _registered(rows, "script", s)}
     bound = inv.bound()
     live_set = set(inv.scripts)
     counts = {
@@ -503,11 +636,13 @@ def find_leftovers(
             ),
         )
         for name in sorted(live_set)
-        if name not in known_scripts and not PR_SCRIPT_RE.match(name)
+        if name not in known_scripts and not preview_name.is_preview_worker(name)
     )
 
     for db in inv.d1:
         name = db.get("name", "")
+        if _registered(rows, "d1", name):
+            continue
         if any(fnmatch.fnmatchcase(name, pat) for pat in D1_PATTERNS) and name not in known_dbs:
             out.append(("d1", name, "bound by no wrangler config (uuid %s)" % db.get("uuid", "?")))
 
@@ -525,7 +660,7 @@ def find_leftovers(
             out.append(("domain", dom.get("hostname", "?"), "service %s does not exist" % service))
 
     for b in inv.buckets:
-        if b["name"] not in names:
+        if b["name"] not in names and not _registered(rows, "bucket", b["name"]):
             base = "jurisdiction %s, carried by no deploy config" % b["jurisdiction"]
             out.append(
                 (
@@ -537,7 +672,7 @@ def find_leftovers(
 
     for q in inv.queues:
         name = q.get("queue_name", "?")
-        if name not in names:
+        if name not in names and not _registered(rows, "queue", name):
             out.append(
                 (
                     "queue",
@@ -555,6 +690,8 @@ def find_leftovers(
     ns_script = {n.get("id"): n.get("script") for n in inv.namespaces}
     for app in inv.containers:
         name = app.get("name", "?")
+        if _registered(rows, "container", name):
+            continue
         ns = (app.get("durable_objects") or {}).get("namespace_id")
         script = ns_script.get(ns)
         if script is None:
@@ -567,7 +704,7 @@ def find_leftovers(
 
     for n in inv.namespaces:
         script = n.get("script")
-        if script not in known_scripts:
+        if script not in known_scripts and not _registered(rows, "do", n.get("name", "")):
             base = "class %s of Worker %s, named by no wrangler config" % (n.get("class"), script)
             out.append(
                 (
@@ -579,7 +716,7 @@ def find_leftovers(
 
     for proj in inv.pages:
         name = proj.get("name", "?")
-        if name not in names:
+        if name not in names and not _registered(rows, "pages", name):
             base = "domains %s" % (", ".join(proj.get("domains") or []) or "none")
             out.append(
                 ("pages", name, _row_detail(base, proj.get("id"), name, texts, None, "pages"))
@@ -590,23 +727,391 @@ def find_leftovers(
     return out
 
 
-def main(argv: list[str], get=fetch) -> int:
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
-    account = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+# A `dev` target's config never reaches the production account (workers/proxy/wrangler.dev.toml, private/account/wrangler.toml), so its objects being absent there is no finding; a dev object that IS live is still carried.
+NEVER_DEPLOYED = frozenset({"dev"})
+
+
+def declared_not_deployed(
+    resolved: list[cf_inventory.Resolved], inv: Inventory
+) -> list[tuple[str, str, str]]:
+    """Every (target id, kind, shown name) a resolved target owns that the account does not hold: the inventory-to-live direction (DI4). A company object is shown, and hashed into a baseline id, by its alias (`<company:<key>>` in place of the label), never by its name."""
+    from_live = live_objects(inv)
+    out: list[tuple[str, str, str]] = []
+    for target in resolved:
+        if target.kind in NEVER_DEPLOYED:
+            continue
+        for kind, name in sorted(target.resources):
+            if (kind, name) not in from_live:
+                out.append((target.id, kind, target.aliases.get((kind, name), name)))
+    return out
+
+
+BASELINE_REL = policy_paths.policy_rel("cf-leftovers-baseline.json")
+DIRECTIONS = ("leftover", "declared")
+GATE = "check:ci-cf-inventory"
+BASELINE_REASON = (
+    "BLOCKER: the Cloudflare leftovers that existed when check:ci-cf-inventory landed "
+    "(agent/plans/PLAN-cloud-inventory.md INV2); INV4 triages each one, deletes the test ones "
+    "through the reaper and registers the real ones, which drains this file to empty."
+)
+BASELINE_COMMENT = [
+    "Shrink-only baseline of check:ci-cf-inventory (rediacc_ci.housekeeping.cf_leftovers --check;",
+    "agent/plans/PLAN-cloud-inventory.md INV2 and DI4). Each id is the first 16 hex digits of",
+    "sha256(kind NUL name): a leftover's kind, or `declared:<kind>` for an object a deploy target owns",
+    "that the account lacks (a company object hashed by its alias, never its name), so no name is",
+    "written here. `directions` lists the rule directions this file holds. A new id of a held direction",
+    "is red; a held id that is gone is red until `--check --write-baseline` drains it, and that write",
+    "adds ids only for a direction the file does not hold yet (its first run seeds it). INV4 drains it.",
+]
+
+
+def leftover_id(kind: str, name: str) -> str:
+    """The baseline id of a finding: a hash of its kind and name, so the tracked baseline names nothing."""
+    return hashlib.sha256(("%s\0%s" % (kind, name)).encode("utf-8")).hexdigest()[:16]
+
+
+def live_objects(inv: Inventory) -> set[tuple[str, str]]:
+    """Every (kind, name) the account holds, in the registry's kinds."""
+    out: set[tuple[str, str]] = {("script", s) for s in inv.scripts}
+    out |= {("d1", d.get("name", "")) for d in inv.d1}
+    out |= {("bucket", b["name"]) for b in inv.buckets}
+    out |= {("queue", q.get("queue_name", "")) for q in inv.queues}
+    out |= {("container", c.get("name", "")) for c in inv.containers}
+    out |= {("do", n.get("name", "")) for n in inv.namespaces}
+    out |= {("pages", p.get("name", "")) for p in inv.pages}
+    return out
+
+
+@dataclasses.dataclass
+class Baseline:
+    """{id: kind} of the held findings, and the rule directions the file holds."""
+
+    ids: dict[str, str]
+    directions: list[str]
+
+
+def direction_of(kind: str) -> str:
+    return "declared" if kind.startswith("declared:") else "leftover"
+
+
+def read_baseline(path) -> Baseline | None:
+    """The baseline at PATH, or None when there is none yet. A file without `directions` holds the leftover direction (INV2's seed)."""
+    if not path.exists():
+        return None
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        ids = {str(e["id"]): str(e["kind"]) for e in doc["ids"]}
+        directions = [str(d) for d in doc.get("directions", ["leftover"])]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise CfError("%s cannot be read: %s" % (path, exc)) from None
+    return Baseline(ids, directions)
+
+
+def write_baseline(path, baseline: Baseline) -> None:
+    doc = {
+        "reason": BASELINE_REASON,
+        "_comment": BASELINE_COMMENT,
+        "directions": sorted(baseline.directions, key=DIRECTIONS.index),
+        "ids": [
+            {"id": i, "kind": k}
+            for i, k in sorted(baseline.ids.items(), key=lambda e: (e[1], e[0]))
+        ],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+
+def expired_rows(
+    rows: list[cf_inventory.Row], now: datetime.datetime
+) -> list[tuple[cf_inventory.Row, datetime.datetime]]:
+    """(row, when it expired) of each exact registry row of a reapable class whose TTL has passed."""
+    out: list[tuple[cf_inventory.Row, datetime.datetime]] = []
+    for row in rows:
+        at = row.expires_at()
+        if row.name and row.cls in cf_inventory.REAP_CLASSES and at is not None and at <= now:
+            out.append((row, at))
+    return out
+
+
+def live_companies() -> list[dict]:
+    """Every company not removed, of the production and the bench control databases (enterprise.registry over control_db's transport); an unreachable region raises CfError."""
+    registry = importlib.import_module("rediacc_ci.enterprise.registry")
+    control_db = importlib.import_module("rediacc_ci.enterprise.control_db")
+    out: list[dict] = []
+    for bench in (False, True):
+        try:
+            rows = registry.Registry(control_db.transport(), bench=bench).companies()
+        except (registry.RegistryUnreachableError, RuntimeError, OSError) as exc:
+            raise CfError("the company listing cannot be read: %s" % exc) from None
+        out.extend(r for r in rows if r.get("state") != "removed")
+    return out
+
+
+def check(
+    root,
+    account: str,
+    token: str,
+    masker,
+    *,
+    get=fetch,
+    baseline_path=None,
+    now: datetime.datetime | None = None,
+    drain: bool = False,
+    companies=live_companies,
+) -> int:
+    """check:ci-cf-inventory, both directions. 0 green; 1 red (a finding the baseline does not hold, a held id that is gone, a registered row past its TTL, a direction with no baseline, a baseline write that would add an id to a held direction, or a listing with no Worker); 2 UNCHECKED (an unreadable listing, inventory, company listing or baseline)."""
+    baseline_path = baseline_path or policy_paths.policy_path("cf-leftovers-baseline.json", root)
+    now = now or cf_inventory.utc_now()
+    try:
+        if not cf_inventory.inventory_path(root).exists():
+            raise CfError("%s does not exist" % cf_inventory.INVENTORY_REL)
+        rows = registry_rows(root)
+        baseline = read_baseline(baseline_path)
+        resolved = resolved_targets(root, companies)
+        inv = read_inventory(account, token, get)
+        scanned: dict = {}
+        found = find_leftovers(
+            root, account, token, get, scanned, registry=rows, inventory=inv, targets=resolved
+        )
+    except CfError as exc:
+        print("%s: UNCHECKED: %s" % (GATE, masker.mask(str(exc))), file=sys.stderr)
+        return 2
+    if not scanned.get("scripts"):
+        print(
+            "%s: CANNOT RUN: the listing holds no Worker, so nothing was judged; never green"
+            % GATE,
+            file=sys.stderr,
+        )
+        return 1
+    current: dict[str, tuple[str, str, str]] = {}
+    for kind, name, detail in found:
+        shown = masker.mask(name)
+        why = masker.mask(detail) + ("" if shown == name else "; company-shaped name, masked")
+        current[leftover_id(kind, name)] = (kind, shown, why)
+    missing = declared_not_deployed(resolved, inv)
+    for target_id, kind, shown in missing:
+        current[leftover_id("declared:" + kind, shown)] = (
+            "declared:" + kind,
+            masker.mask(shown),
+            "declared by %s, not deployed" % target_id,
+        )
+    held = baseline.ids if baseline else {}
+    directions = baseline.directions if baseline else []
+    new = sorted(i for i in current if i not in held and direction_of(current[i][0]) in directions)
+    # Every direction the file does not hold, a direction with no finding today included: the first write seeds it (empty or not), and from then on it only shrinks.
+    unseeded = [d for d in DIRECTIONS if d not in directions]
+    gone = sorted(i for i in held if i not in current)
+    live = live_objects(inv)
+    stale_rows = expired_rows(rows, now)
+    companies_judged = sum(1 for t in resolved if t.company)
+    print("%s: scanned %s" % (GATE, ", ".join("%d %s" % (v, k) for k, v in scanned.items())))
+    print(
+        "%s: %d target(s) (%d company), %d registry row(s); %d leftover(s), %d declared not deployed; %d held, %d new, %d held and gone, %d row(s) past TTL"
+        % (
+            GATE,
+            len(resolved),
+            companies_judged,
+            len(rows),
+            len(found),
+            len(missing),
+            sum(1 for i in current if i in held),
+            len(new),
+            len(gone),
+            len(stale_rows),
+        )
+    )
+    if drain:
+        # THE ADD DECISION IS `shrink_only`'s, shared by every Python shrink-only baseline. A direction the file does not hold yet is seeded on this first write (`unseeded`), so only the held directions are compared.
+        added = shrink_only.baseline_additions(
+            list(held),
+            [i for i in current if direction_of(current[i][0]) in directions],
+        )
+        if shrink_only.write_verdict(
+            baseline_exists=baseline is not None, first_seed=True, additions=added
+        ):
+            for i in added:
+                kind, shown, _why = current[i]
+                print(
+                    "RED would add %s %s (id %s): a held direction only shrinks" % (kind, shown, i)
+                )
+            print("%s: the baseline was not written" % GATE, file=sys.stderr)
+            return 1
+        kept = {i: k for i, k in held.items() if i in current}
+        kept.update({i: v[0] for i, v in current.items() if direction_of(v[0]) in unseeded})
+        write_baseline(baseline_path, Baseline(kept, sorted(set(directions) | set(unseeded))))
+        print(
+            "%s: baseline written with %d id(s): %d drained, direction(s) seeded: %s"
+            % (GATE, len(kept), len(set(held) - set(kept)), ", ".join(unseeded) or "none")
+        )
+        return 0
+    red = 0
+    for i in new:
+        kind, shown, why = current[i]
+        label = "declared" if kind.startswith("declared:") else "leftover"
+        print("RED %s %-9s %s (id %s): %s" % (label, kind.removeprefix("declared:"), shown, i, why))
+        red += 1
+    for i in gone:
+        print(
+            "RED held %-18s id %s is gone: drain the baseline with `--check --write-baseline`"
+            % (held[i], i)
+        )
+        red += 1
+    for row, expired_at in stale_rows:
+        is_live = (row.kind, row.name) in live
+        shown = masker.mask(row.name)
+        # A masked name matches no row, so the hint names a company-shaped row by its id (`cf_inventory forget KIND --id ID`).
+        forget_ref = (
+            row.name if shown == row.name else "--id %s" % cf_inventory.row_id(row.kind, row.name)
+        )
+        print(
+            "RED past TTL %-9s %s (class %s, owner %s, expired %s): %s"
+            % (
+                row.kind,
+                shown,
+                row.cls,
+                row.owner,
+                cf_inventory.stamp(expired_at),
+                "still live; reap it with `cf_inventory reap --write`"
+                if is_live
+                else "absent from the account; drop the row with `cf_inventory forget %s %s`"
+                % (row.kind, forget_ref),
+            )
+        )
+        red += 1
+    for direction in unseeded:
+        count = sum(1 for v in current.values() if direction_of(v[0]) == direction)
+        print(
+            "%s: no baseline holds the %s direction (%d finding(s)); seed it with `--check --write-baseline`"
+            % (GATE, direction, count),
+            file=sys.stderr,
+        )
+        red += 1
+    print("%s: %s" % (GATE, "RED, %d finding(s)" % red if red else "GREEN"))
+    return 1 if red else 0
+
+
+def credentials() -> tuple[str, str]:
+    """(CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID), each "" when unset: the one read of the two, which `cf_inventory reap` shares."""
+    return os.environ.get("CLOUDFLARE_API_TOKEN", ""), os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+
+
+# The read-only inventory token first (`cf-inventory` binds CLOUDFLARE_INVENTORY_TOKEN as CLOUDFLARE_API_TOKEN; minted by `./run.sh rotation rotate cf-inventory-read`), then the deploy-workers token, for a store or a tree that does not carry the first yet.
+CREDENTIAL_PROFILES = ("cf-inventory", "deploy-workers")
+CANNOT_RUN = 77
+
+
+def hydrate_credentials(profile: str) -> dict[str, str]:
+    """The environment `bws_env exec --profile <profile>` would hand a child. Raises `bws_env.RefusalError`."""
+    bws_env = importlib.import_module("rediacc_ci.core.bws_env")
+    child, _carried = bws_env.hydrate([profile])
+    return child
+
+
+def _gate_credentials(hydrate) -> int | None:
+    """Fill CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID for `--check` when the environment lacks either, from the first of CREDENTIAL_PROFILES the store can supply. None when both are set or once filled; else the exit status (77 no store to ask, 2 no profile the store could supply)."""
+    token, account = credentials()
+    if token and account:
+        return None
+    bws_env = importlib.import_module("rediacc_ci.core.bws_env")
+    child: dict[str, str] = {}
+    for at, profile in enumerate(CREDENTIAL_PROFILES):
+        try:
+            child = hydrate(profile)
+            break
+        except bws_env.RefusalError as refusal:
+            lines = list(refusal.lines)
+            for line in lines:
+                print(line, file=sys.stderr)
+            if lines in (bws_env.NO_TOKEN, bws_env.NO_BINARY):
+                print(
+                    "%s: CANNOT RUN: no Cloudflare credentials and no bws store to fetch them from; never green"
+                    % GATE,
+                    file=sys.stderr,
+                )
+                return CANNOT_RUN
+            if at + 1 < len(CREDENTIAL_PROFILES):
+                print(
+                    "%s: the %s profile cannot be hydrated; trying %s"
+                    % (GATE, profile, CREDENTIAL_PROFILES[at + 1]),
+                    file=sys.stderr,
+                )
+                continue
+            print(
+                "%s: UNCHECKED: none of the %s profiles can be hydrated"
+                % (GATE, ", ".join(CREDENTIAL_PROFILES)),
+                file=sys.stderr,
+            )
+            return 2
+    # One literal per name, never a loop variable: the env registry (check:ci-python-env-registry) records each name at its call site and reads a computed one as `*name`.
+    if child.get("CLOUDFLARE_API_TOKEN") and not os.environ.get("CLOUDFLARE_API_TOKEN"):
+        os.environ["CLOUDFLARE_API_TOKEN"] = child["CLOUDFLARE_API_TOKEN"]
+    if child.get("CLOUDFLARE_ACCOUNT_ID") and not os.environ.get("CLOUDFLARE_ACCOUNT_ID"):
+        os.environ["CLOUDFLARE_ACCOUNT_ID"] = child["CLOUDFLARE_ACCOUNT_ID"]
+    return None
+
+
+def main(
+    argv: list[str],
+    get=fetch,
+    root=None,
+    now: datetime.datetime | None = None,
+    companies=None,
+    hydrate=None,
+) -> int:
+    """The report, or the gate under `--check`. COMPANIES lists the control databases' companies: the gate reads them live (`live_companies`) unless a caller passes a list; the report expands the company family only when given one, and otherwise prints company objects as masked leftovers, so it stays a Cloudflare-only read."""
+    args = list(argv)
+    gate = "--check" in args
+    drain = "--write-baseline" in args
+    baseline_path = None
+    if "--baseline" in args:
+        at = args.index("--baseline")
+        if at + 1 >= len(args):
+            print("cf_leftovers: --baseline needs a path", file=sys.stderr)
+            return 2
+        baseline_path = pathlib.Path(args[at + 1])
+        del args[at : at + 2]
+    args = [a for a in args if a not in ("--check", "--write-baseline")]
+    if drain and not gate:
+        print("cf_leftovers: --write-baseline belongs to --check", file=sys.stderr)
+        return 2
+    if gate:
+        # Resolved at call time, so a test's monkeypatch of hydrate_credentials holds and no test reaches the real store.
+        held = _gate_credentials(hydrate or hydrate_credentials)
+        if held is not None:
+            return held
+    token, account = credentials()
     if not token or not account:
         print("CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are required", file=sys.stderr)
+        if gate:
+            print("%s: UNCHECKED: no Cloudflare credentials" % GATE, file=sys.stderr)
+            return 2
         return 1
     try:
-        masker, refusal = leak.report_masker(list(argv), os.environ, "cf_leftovers")
+        masker, refusal = leak.report_masker(args, os.environ, "cf_leftovers")
     except leak.LeakSetupError as exc:
         print("cf_leftovers: names cannot be masked: %s" % exc, file=sys.stderr)
-        return 1
+        return 2 if gate else 1
     if masker is None:
         print(refusal, file=sys.stderr)
-        return 1
+        return 2 if gate else 1
+    root = root or paths.repo_root()
+    if gate:
+        return check(
+            root,
+            account,
+            token,
+            masker,
+            get=get,
+            baseline_path=baseline_path,
+            now=now,
+            drain=drain,
+            companies=companies or live_companies,
+        )
     try:
         scanned: dict = {}
-        found = find_leftovers(paths.repo_root(), account, token, get, scanned)
+        found = find_leftovers(
+            root, account, token, get, scanned, targets=resolved_targets(root, companies)
+        )
     except CfError as exc:
         print("cf_leftovers: cannot read: %s" % exc, file=sys.stderr)
         return 1
@@ -623,4 +1128,12 @@ def main(argv: list[str], get=fetch) -> int:
 
 
 if __name__ == "__main__":
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse(
+        "cf_leftovers.py",
+        sys.argv[1:],
+        switches=("--check", "--write-baseline", "--unmasked"),
+        valued=("--baseline",),
+    )
     raise SystemExit(main(sys.argv[1:]))

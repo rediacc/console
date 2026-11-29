@@ -10,7 +10,7 @@ written to disk months ago, silently.
     out="$(PYTHONPATH=.ci python3 -m rediacc_ci.core.env export "$f")" || exit 1
     eval "$out"
 
-THE BASH SHIM IS GONE (W7P5-c). `scripts/lib/env-file.sh` wrapped exactly that call as a function; its last bash caller was `scripts/lib/well-known.sh`, which went with it when its three consumers moved to `.ci/config/well-known.generated.sh` (equivalence: `.ci/shadow/w7p5c-well-known-projection.observations.jsonl`). The ADOPTED-SITES check that used to re-run each adopted bash site's own `env_file_load` line went too: it needed the shim's function to exist, and its list was already empty: every adopted site (the bench deploy, `start-local-plane.sh`, `.ci/lib/account.sh`) had been ported to Python and reads the file through `rediacc_ci.core.env` directly. A bash site that comes back needs no list to be held to the rule, because CHECK A refuses its `set -a` wherever it is.
+THE BASH SHIM IS GONE (W7P5-c). `scripts/lib/env-file.sh` wrapped exactly that call as a function; its last bash caller was `scripts/lib/well-known.sh`, which went with it when its three consumers moved to `.ci/config/well-known.generated.sh` (equivalence: the ledger (deleted in commit:936280cd35)). The ADOPTED-SITES check that used to re-run each adopted bash site's own `env_file_load` line went too: it needed the shim's function to exist, and its list was already empty: every adopted site (the bench deploy, `start-local-plane.sh`, `.ci/lib/account.sh`) had been ported to Python and reads the file through `rediacc_ci.core.env` directly. A bash site that comes back needs no list to be held to the rule, because CHECK A refuses its `set -a` wherever it is.
 
 TWO CHECKS, because one of them can pass while the thing is broken:
 
@@ -36,6 +36,20 @@ TWO CHECKS, because one of them can pass while the thing is broken:
 
 ONE EXEMPTION DISAPPEARED IN THE PORT, and it is worth saying why rather than letting the list quietly shrink by one. The bash predecessor had to exempt ITSELF: it wrote `set -a` fixtures to prove its own matcher fired on all three spellings, and the sweep read those literals in its own source. This module has the same fixtures and needs no exemption, because the sweep scans `*.sh`
 and this is not one. That is a real reduction in exempted surface, not an accounting change -- the alternative the predecessor named was obfuscating the literal so the sweep could not see it, which would have disarmed the control that keeps the matcher honest.
+
+---- gate ----
+step: Env file adoption
+needs: none
+lane: quality-static
+selftest: true
+why: `set -a; source <envfile>` both EXECUTES the file and lets it overwrite the
+     shell, and the files it is used on hold ACCOUNT_ED25519_PRIVATE_KEY and
+     ACCOUNT_JWT_SECRET. The replacement is rediacc_ci.core.env; this sweeps for
+     the pattern coming back, proves the module's export verb lets a planted shell
+     value win, and drives a real `set -a; source` on the same fixture demanding
+     the opposite answer so that proof cannot pass against a loader that reads
+     nothing
+---- end gate ----
 """
 
 from __future__ import annotations
@@ -48,7 +62,7 @@ import stat
 import subprocess
 import tempfile
 
-from rediacc_ci import log, paths, runtmp
+from rediacc_ci import log, paths, record_dirs, runtmp
 from rediacc_ci.controls import Controls, controls_first, git_isolated
 
 # The remedy every finding names: the module that parses an env file without executing it, and the bash spelling of a call to it.
@@ -88,7 +102,8 @@ EXEMPT = (
 SET_A_RE = re.compile(r"(?:^|[;&|(]|&&)\s*set -a(?=\s|[;&|)]|$)")
 COMMENT_RE = re.compile(r"^\s*#")
 
-SCAN_GLOBS = (".ci/**/*.sh", "scripts/**/*.sh", "programs/**/*.sh", "*.sh")
+# One pathspec, because a git pathspec `*` crosses `/`: `*.sh` already names every shell file in the tree, so the `.ci/**/*.sh`, `scripts/**/*.sh` and `programs/**/*.sh` that stood beside it listed nothing more, and their `**` shape made the path trace read this gate as listing the whole tracked name set (records included, 2026-11-29).
+SCAN_GLOBS = ("*.sh",)
 
 
 class RefusalError(Exception):
@@ -133,9 +148,11 @@ def _scan_set(root):
     """Tracked AND untracked-not-ignored shell files.
 
     `git ls-files` alone would leave a brand new script invisible to this sweep until somebody committed it, which is exactly the window in which a `set -a` gets written. `--others --exclude-standard` adds the new files without dragging in node_modules or anything else .gitignore already refuses.
+
+    THE TRACKED HALF KEEPS agent/; ONLY THE UNTRACKED WALK SKIPS IT (review 6cfea69e.1). A shell file under agent/ is swept the moment it is added to the index, so `git commit` cannot carry a `set -a` there past this gate, and CI, which never sees untracked files, sweeps every committed one. What the untracked walk gives up is a pre-commit warning on agent/ session scratch, which holds no shell today (`git ls-files agent | grep '\\.sh$'` was empty on 2026-11-29). Walking it back in cannot stay traceable: any listing at or below agent/ cites the `agent/*/STATE.md` record (its literal prefix is `agent`), so scripts/ci-runner/path-trace.ts would judge this gate whole-tree and every record-only commit would re-run it. Selftest controls 8 and 9 hold both halves.
     """
     seen = set()
-    for extra in ([], ["--others", "--exclude-standard"]):
+    for extra in ([], ["--others", "--exclude-standard", *record_dirs.exclude_args()]):
         proc = subprocess.run(
             ["git", "ls-files", *extra, *SCAN_GLOBS],
             capture_output=True,
@@ -221,7 +238,7 @@ def _write_fixture(d):
 @git_isolated
 def selftest():
     """Both directions on fixtures, before the real tree is touched."""
-    c = Controls("env file adoption", 7)
+    c = Controls("env file adoption", 9)
     root = paths.repo_root()
     tmp = pathlib.Path(tempfile.mkdtemp(dir=runtmp.shared("env-file-adoption-")))
     try:
@@ -307,6 +324,30 @@ def selftest():
             refused = True
         c.truthy("VACUITY: a tree with zero shell files is a REFUSAL, not a pass", refused)
 
+        # 8. A TRACKED shell file under agent/ is swept: the record-directory exclude prunes only the untracked walk (review 6cfea69e.1), so a committed agent/ script cannot carry `set -a` past the gate.
+        # 9. CONTROL for 8: an UNTRACKED shell file outside agent/ is swept too, so the untracked half still sees a script before its first commit.
+        planted = 'set -a; . "$f"; set +a\n'
+        fx = tmp / "agent-fixture"
+        (fx / "agent" / "s1").mkdir(parents=True)
+        (fx / "scripts").mkdir()
+        subprocess.run(["git", "init", "-q", str(fx)], capture_output=True, check=False)
+        (fx / "agent" / "s1" / "tracked.sh").write_text(planted, encoding="utf-8")
+        (fx / "scripts" / "new.sh").write_text(planted, encoding="utf-8")
+        subprocess.run(
+            ["git", "-C", str(fx), "add", "--", "agent/s1/tracked.sh"],
+            capture_output=True,
+            check=False,
+        )
+        fx_findings, _n = check_sweep(fx)
+        c.truthy(
+            "a TRACKED agent/ shell file running `set -a` is a finding",
+            any(f.startswith("agent/s1/tracked.sh:1 ") for f in fx_findings),
+        )
+        c.truthy(
+            "CONTROL: an UNTRACKED shell file outside agent/ running `set -a` is a finding",
+            any(f.startswith("scripts/new.sh:1 ") for f in fx_findings),
+        )
+
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return not c.report()
@@ -361,4 +402,7 @@ def main(argv=None):
 if __name__ == "__main__":
     import sys
 
+    from rediacc_ci.quality import gate_args
+
+    gate_args.parse("check_env_file_adoption.py", sys.argv[1:], switches=("--selftest",))
     raise SystemExit(main(sys.argv[1:]))

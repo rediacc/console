@@ -96,7 +96,7 @@ const MAJOR_EXCEPTIONS_REL = path
   .relative(CONSOLE_ROOT, MAJOR_EXCEPTIONS_FILE)
   .split(path.sep)
   .join('/');
-// The selftest's mutant seam: `ignore-clock` skips the held-major clock, so the selftest can prove its 91-day control goes green WITHOUT the clock (i.e. the control depends on it); `split-update` restores the pre-2026-10-02 planner, one `npm update` per manifest instead of one per lockfile, so the selftest can prove its lockstep case goes red without the grouping; `update-first` restores the pre-2026-10-08 step order, every lockfile's `npm update` before its out-of-range `npm install` steps, so the selftest can prove its exact-pinned-sibling case goes red without the reorder; `skip-pin-sync` skips the .syncpackrc.json pinVersion rewrite after an upgrade (worklist #3b831146), so the selftest can prove its syncpack-style check finds the group left behind; `ambient-npm` makes the pins npm driver plan its commands for the ambient `npm` instead of `npx -y npm@<NPM_VERSION>`, so the selftest can prove its pinned-npm case goes red without the pin; `peer-split` restores the pre-2026-10-22 planner, an in-range sibling of an installing package waiting for the later `npm update`, so the selftest can prove its peer-family case goes red with ERESOLVE. Honoured only under CHECK_DEPS_ROOT; on a real tree it is refused loudly, so it can never weaken a real run.
+// The selftest's mutant seam: `ignore-clock` skips the held-major clock, so the selftest can prove its 91-day control goes green WITHOUT the clock (i.e. the control depends on it); `split-update` restores the pre-2026-10-02 planner, one `npm update` per manifest instead of one per lockfile, so the selftest can prove its lockstep case goes red without the grouping; `update-first` restores the pre-2026-10-08 step order, every lockfile's `npm update` before its out-of-range `npm install` steps, so the selftest can prove its exact-pinned-sibling case goes red without the reorder; `skip-pin-sync` skips the .syncpackrc.json pinVersion rewrite after an upgrade (worklist #3b831146), so the selftest can prove its syncpack-style check finds the group left behind; `ambient-npm` makes the pins npm driver plan its commands for the ambient `npm` instead of `npx -y npm@<NPM_VERSION>`, so the selftest can prove its pinned-npm case goes red without the pin; `hang-registry` makes every fixture registry read never settle, so the selftest can prove the run ends non-zero naming the cause instead of exiting 0 with no output; `peer-split` restores the pre-2026-10-22 planner, an in-range sibling of an installing package waiting for the later `npm update`, so the selftest can prove its peer-family case goes red with ERESOLVE. Honoured only under CHECK_DEPS_ROOT; on a real tree it is refused loudly, so it can never weaken a real run.
 const MUTANTS = [
   'ignore-clock',
   'split-update',
@@ -104,6 +104,7 @@ const MUTANTS = [
   'skip-pin-sync',
   'ambient-npm',
   'peer-split',
+  'hang-registry',
 ];
 /** A blocklisted major fails at this age, measured from the first release of the first line past `current`. */
 const HOLD_DEADLINE_DAYS = 90;
@@ -181,6 +182,11 @@ function categorizePackages(
     const latest = info.latest;
 
     if (!current || current === 'undefined' || !latest || current === latest) continue;
+    // A PRE-RELEASE current AHEAD of `latest` (a pre-release of the next major, miniflare 5.x-beta while `latest` is 4.x) is not outdated: proposing `latest` would be a downgrade. Only two parsed versions are compared; an unparseable one keeps the breaking path below.
+    // A STABLE current ahead of `latest` is not skipped and falls through to the breaking path: that is a registry or dist-tag anomaly worth reading.
+    const parsedCurrent = parseVersion(current);
+    if (parsedCurrent?.prerelease && parseVersion(latest) && compareVersions(latest, current) < 0)
+      continue;
 
     // SCOPED ENTRIES, `<dir>:<package>`, and the reason they had to exist. private/account is under an operator freeze, so seven of its dependencies cannot be upgraded here. Blocking them by bare name was the obvious move and is WRONG: this list is keyed on the package name alone, and FOUR of those seven -- @biomejs/biome, typescript, vitest, hono -- are also console's own
     // dependencies. A bare entry would have silently stopped this gate ever reporting them for the console tree again, which is weakening a live check to record a constraint in a different repository.
@@ -744,6 +750,7 @@ function fetchPackument(name: string): Promise<Packument | null> {
   const loaded = FIXTURE_ROOT
     ? withRegistrySlot(async () => {
         // A fixture still goes through the pool, with a tick of latency, so the selftest drives the same concurrency path a real run does.
+        if (MUTANT === 'hang-registry') return new Promise<Packument | null>(() => undefined);
         await new Promise((r) => setTimeout(r, 2));
         return readFixturePackument(name);
       })
@@ -756,6 +763,10 @@ function fetchPackument(name: string): Promise<Packument | null> {
               res.on('data', (chunk: Buffer) => {
                 chunks.push(chunk);
               });
+              // A response that dies mid-body ends with 'error'/'aborted'/'close' and never 'end'; left unsettled the event loop drains and the process exits 0 with no verdict (the intermittent `pins bump npm` "no plan (rc=0)" refusal). resolve is idempotent, so the late events are harmless.
+              res.on('error', () => resolve(null));
+              res.on('aborted', () => resolve(null));
+              res.on('close', () => resolve(null));
               res.on('end', () => {
                 try {
                   const json = JSON.parse(Buffer.concat(chunks).toString('utf-8')) as unknown;
@@ -1351,7 +1362,9 @@ async function checkDependencies(): Promise<void> {
               ? `${YELLOW}MUTANT ambient-npm: the pins npm driver plans the ambient npm for this fixture run${NC}\n`
               : MUTANT === 'peer-split'
                 ? `${YELLOW}MUTANT peer-split: an in-range peer sibling is left to the later npm update for this fixture run${NC}\n`
-                : `${YELLOW}MUTANT update-first: every npm update runs before the npm install steps for this fixture run${NC}\n`
+                : MUTANT === 'hang-registry'
+                  ? `${YELLOW}MUTANT hang-registry: every fixture registry read never settles for this fixture run${NC}\n`
+                  : `${YELLOW}MUTANT update-first: every npm update runs before the npm install steps for this fixture run${NC}\n`
     );
   }
   const clockOff = MUTANT === 'ignore-clock' || planJson;
@@ -1937,6 +1950,7 @@ function preparePinsFixture(root: string): void {
     submodules: { scanned: ['private/account'], unscanned: [] },
     entries: real.entries.filter((e) => e.driver === 'npm'),
     ignores: [],
+    lines: {},
   };
   w('.ci/config/pins.json', `${JSON.stringify(reg, null, 2)}\n`);
   w(
@@ -2140,6 +2154,37 @@ async function selftest(): Promise<void> {
   for (const [c, l, want] of bumps) {
     expect(`isBreakingBump(${c}, ${l}) === ${want}`, isBreakingBump(c, l) === want);
   }
+
+  // 2b. A current ahead of `latest` is never proposed: the pre-release of the next major is neither must-upgrade nor a held major.
+  const ahead = categorizePackages(
+    {
+      miniflare: { current: '5.20261119.0-beta', latest: '4.20260730.0' },
+      wrangler: { current: '4.166.0', latest: '4.168.0' },
+    },
+    new Map<string, BlocklistEntry>()
+  );
+  expect(
+    'a pre-release ahead of latest is not offered as a downgrade',
+    !ahead.heldMajor.some((p) => p.name === 'miniflare') &&
+      !ahead.mustUpgrade.some((p) => p.name === 'miniflare')
+  );
+  const stableAhead = categorizePackages(
+    {
+      stablepkg: { current: '5.0.0', latest: '4.9.0' },
+      unparsedcur: { current: 'git+https://x/y', latest: '4.9.0' },
+      unparsedlatest: { current: '5.0.0', latest: 'next' },
+    },
+    new Map<string, BlocklistEntry>()
+  );
+  const reported = (n: string) =>
+    [...stableAhead.heldMajor, ...stableAhead.mustUpgrade].some((p) => p.name === n);
+  expect('a STABLE current ahead of latest is still reported', reported('stablepkg'));
+  expect('an unparseable current keeps the breaking path', reported('unparsedcur'));
+  expect('an unparseable latest keeps the breaking path', reported('unparsedlatest'));
+  expect(
+    'CONTROL: a plain minor behind latest is still must-upgrade',
+    ahead.mustUpgrade.some((p) => p.name === 'wrangler')
+  );
 
   // 3. ONE RULE IN EVERY MANIFEST, on the pure categoriser. The fixture mirrors 2026-09-26: majors in private/account/web beside a minor.
   const webOutdated: Record<string, OutdatedPackageInfo> = {
@@ -3536,6 +3581,58 @@ async function selftest(): Promise<void> {
     `${realMutant.stdout}${realMutant.stderr}`
   );
 
+  // Test 7b: a run whose registry read never settles must end non-zero naming the cause, on the --plan-json path the pins driver consumes (before this guard it exited 0 with no PLAN-JSON line).
+  {
+    const viteHold0 = { vite: { current: '6.4.2', wanted: '6.4.2', latest: '8.3.1' } };
+    const fx = buildFixture({
+      outdated: { '': viteHold0, 'private/account': {}, 'private/account/web': {} },
+      locks: {
+        '': { 'node_modules/vite': { version: '6.4.2' } },
+        'private/account': {},
+        'private/account/web': {},
+      },
+      blocklist:
+        'vite  # BLOCKER: vite 8 changes the bundler, so the build migrates as one dedicated change\n',
+      registry: { vite: doc('8.3.1', { '6.4.2': { daysAgo: 600 }, '8.3.1': { daysAgo: 4 } }) },
+      files: { '.ci/config/release-age.json': '{"minimum_release_age_minutes": 1440}\n' },
+    });
+    try {
+      const hangEnv: NodeJS.ProcessEnv = { ...fx.env, CHECK_DEPS_MUTANT: 'hang-registry' };
+      const hung = spawnSync(
+        process.execPath,
+        [...process.execArgv, process.argv[1], '--plan-json'],
+        {
+          cwd: fx.root,
+          encoding: 'utf-8',
+          env: hangEnv,
+        }
+      );
+      expect(
+        'plan-json: an unsettled registry read exits non-zero naming the cause, never rc=0 with no PLAN-JSON line',
+        hung.status === 1 &&
+          !(hung.stdout ?? '').includes('PLAN-JSON ') &&
+          `${hung.stdout}${hung.stderr}`.includes('ended without a verdict'),
+        `${hung.status} ${hung.stdout}${hung.stderr}`
+      );
+      const okRun = spawnSync(
+        process.execPath,
+        [...process.execArgv, process.argv[1], '--plan-json'],
+        {
+          cwd: fx.root,
+          encoding: 'utf-8',
+          env: fx.env,
+        }
+      );
+      expect(
+        'plan-json: CONTROL: the same fixture without the hang prints PLAN-JSON and exits 0',
+        okRun.status === 0 && (okRun.stdout ?? '').includes('PLAN-JSON '),
+        `${okRun.status} ${okRun.stdout}${okRun.stderr}`
+      );
+    } finally {
+      fs.rmSync(fx.root, { recursive: true, force: true });
+    }
+  }
+
   // Test 8: scope. A scoped exception does not reach the root's hold of the same package; a bare one excuses both.
   const viteDoc = doc('8.3.1', {
     '6.4.2': { daysAgo: 600 },
@@ -4649,6 +4746,15 @@ async function selftest(): Promise<void> {
   );
   process.exit(0);
 }
+
+// Every path through checkDependencies ends in process.exit with a verdict. If the event loop drains first, a promise never settled (a registry read that neither ended nor errored): that is a run that did not finish, never a pass, so it is named and refused instead of leaving rc=0 with no plan line.
+process.on('beforeExit', () => {
+  if (process.argv.includes('--selftest')) return;
+  console.error(
+    `${RED}✗${NC} check-deps ended without a verdict: the event loop drained with a registry or npm read still unsettled. Refusing to report a plan or a pass from a run that did not finish; re-run it.`
+  );
+  process.exit(1);
+});
 
 // Run the check
 if (process.argv.includes('--selftest')) {

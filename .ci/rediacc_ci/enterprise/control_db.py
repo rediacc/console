@@ -31,6 +31,7 @@ from typing import NamedTuple
 from rediacc_ci import paths
 from rediacc_ci.core import wrangler
 from rediacc_ci.enterprise import registry
+from rediacc_ci.housekeeping import cf_inventory
 from rediacc_ci.ops import bench_preflight
 
 SELF = "rediacc_ci.enterprise.control_db"
@@ -275,11 +276,24 @@ def list_argv() -> list[str]:
     return [*wrangler.ARGV, "d1", "list", "--json"]
 
 
+def placement_flags(where: str, jurisdiction: str = "") -> list[str]:
+    """`--jurisdiction <j>` when the region has one (the location hint is ignored then), else `--location <where>`."""
+    return ["--jurisdiction", jurisdiction] if jurisdiction else ["--location", where]
+
+
 def create_argv(name: str, where: str, jurisdiction: str = "") -> list[str]:
-    """`wrangler d1 create`: `--jurisdiction <j>` when the region has one (the location hint is ignored then), else `--location <where>`."""
-    if jurisdiction:
-        return [*wrangler.ARGV, "d1", "create", name, "--jurisdiction", jurisdiction]
-    return [*wrangler.ARGV, "d1", "create", name, "--location", where]
+    """The D1 create argv `cf_inventory.create_argv` builds, with `placement_flags`."""
+    return cf_inventory.create_argv("d1", name, placement_flags(where, jurisdiction))
+
+
+# A control database is permanent infrastructure the `control-<region>` and `control-bench-<region>` pattern rows of .ci/config/cloud-inventory.json carry (agent/plans/PLAN-cloud-inventory.md, INV1).
+CONTROL_CLAIM = cf_inventory.Claim(
+    owner=".ci/rediacc_ci/enterprise/control_db.py",
+    purpose="a region's Enterprise control database",
+    carried_by=cf_inventory.REGISTERED,
+)
+# The claim of a name the caller has already claimed through `cf_inventory.claim_for` (onboarding's company database): `create` registers nothing more.
+PRECLAIMED_CLAIM = cf_inventory.Claim(owner="", purpose="", carried_by=cf_inventory.PRECLAIMED)
 
 
 def execute_argv(name: str, *, sql: str | None = None, file: str | None = None) -> list[str]:
@@ -351,15 +365,32 @@ def database_ids(runner: Runner) -> dict[str, str]:
 
 
 def ensure_database(
-    name: str, region: str, *, runner: Runner, bench: bool = False
+    name: str,
+    region: str,
+    *,
+    runner: Runner,
+    bench: bool = False,
+    claim: cf_inventory.Claim,
 ) -> tuple[str, bool]:
-    """`(uuid, created)` for the D1 database `name`, created in the region's jurisdiction (else its location) when missing."""
+    """`(uuid, created)` for the D1 database `name`, created in the region's jurisdiction (else its location) when missing. The create goes through `cf_inventory.create`, which checks or registers CLAIM first (`ensure` passes CONTROL_CLAIM, carried by the control pattern rows). CLAIM has no default: a caller that has already claimed the name through `cf_inventory.claim_for` (onboarding's company database) says so with PRECLAIMED_CLAIM, so the registry guarantee never lapses by omission."""
     known = database_ids(runner)
     if name in known:
         return known[name], False
-    done = _call(runner, create_argv(name, location(region), jurisdiction(region, bench=bench)))
+    flags = placement_flags(location(region), jurisdiction(region, bench=bench))
+    try:
+        done = cf_inventory.create(
+            "d1",
+            name,
+            claim,
+            run=lambda argv: _call(runner, argv),
+            extra=flags,
+        )
+    except cf_inventory.InventoryError as exc:
+        raise ControlDbError(
+            "the D1 database cannot be registered: %s" % mask_names(str(exc), [name])
+        ) from None
     if done.rc != 0:
-        raise _failure("wrangler d1 create %s" % name, done)
+        raise _failure("creating the D1 database %s" % name, done)
     uuid = database_ids(runner).get(name)
     if not uuid:
         raise ControlDbError("%s was created but is not listed afterwards" % name)
@@ -406,7 +437,9 @@ def ensure(region: str, *, bench: bool, runner: Runner = run_wrangler) -> Ensure
     if runner is run_wrangler:
         require_token()
     database = registry.control_database(region, bench)
-    uuid, created = ensure_database(database, region, runner=runner, bench=bench)
+    uuid, created = ensure_database(
+        database, region, runner=runner, bench=bench, claim=CONTROL_CLAIM
+    )
     applied = False
     if not migrated(database, runner=runner):
         apply_migration(database, runner=runner)

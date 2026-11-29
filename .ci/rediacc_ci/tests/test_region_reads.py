@@ -1,0 +1,160 @@
+"""DI5: regions.json is the one source of every region list in the CI tooling.
+
+Two halves. A fixture regions.json with a fourth region must reach every call site that used to hand-copy `("eu", "us", "asia")`, and a scan for a literal region tuple in non-test source must name only the two exempt files. The scan has a control: a planted tuple in a fixture file makes it fail.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import re
+import subprocess
+from typing import TYPE_CHECKING
+
+import pytest
+
+from rediacc_ci import paths
+from rediacc_ci.core import regions as region_reader
+from rediacc_ci.enterprise import registry
+from rediacc_ci.proof import live_tier
+
+if TYPE_CHECKING:
+    import pathlib
+
+# A literal of the three shared regions in any bracket and quote style.
+LITERAL = re.compile(r"""[(\[]\s*(["'])eu\1\s*,\s*(["'])us\2\s*,\s*(["'])asia\3\s*[,)\]]""")
+SCAN_ROOTS = (".ci/rediacc_ci", ".ci/scripts", ".claude/hooks", ".claude/rediacc_hooks")
+# control_db.py keeps the SQL CHECK under its BLOCKER exemption; region_consistency_controls.py plants the literal on purpose.
+EXEMPT = {
+    ".ci/rediacc_ci/enterprise/control_db.py",
+    ".ci/rediacc_ci/quality/region_consistency_controls.py",
+}
+
+
+def literal_hits(root: pathlib.Path, roots: tuple[str, ...] = SCAN_ROOTS) -> list[str]:
+    hits = []
+    for sub in roots:
+        base = root / sub
+        if not base.is_dir():
+            continue
+        for path in sorted(base.rglob("*.py")):
+            rel = path.relative_to(root).as_posix()
+            parts = path.relative_to(base).parts
+            if rel in EXEMPT or "tests" in parts or path.name.startswith(("test_", "test-")):
+                continue
+            if LITERAL.search(path.read_text(encoding="utf-8", errors="replace")):
+                hits.append(rel)
+    return hits
+
+
+def fixture_root(tmp_path: pathlib.Path) -> pathlib.Path:
+    """A repo root whose regions.json is the real one plus a fourth region, `oc`, with a bench."""
+    doc = json.loads(paths.from_root("regions.json").read_text(encoding="utf-8"))
+    extra = json.loads(json.dumps(doc["regions"][0]))
+    extra["id"] = "oc"
+    extra["default"] = False
+    extra["d1"]["name"] = "account-oc"
+    extra["bench"]["deployable"] = True
+    doc["regions"].append(extra)
+    root = tmp_path / "root"
+    root.mkdir()
+    (root / "regions.json").write_text(json.dumps(doc), encoding="utf-8")
+    return root
+
+
+def test_real_tree_has_no_literal_region_tuple():
+    assert literal_hits(paths.repo_root()) == []
+
+
+def test_control_planted_tuple_is_found(tmp_path):
+    planted = tmp_path / ".ci" / "rediacc_ci" / "ops"
+    planted.mkdir(parents=True)
+    (planted / "hand_copied.py").write_text('REGIONS = ("eu", "us", "asia")\n', encoding="utf-8")
+    (planted / "listy.py").write_text("R = ['eu', 'us', 'asia']\n", encoding="utf-8")
+    assert literal_hits(tmp_path) == [
+        ".ci/rediacc_ci/ops/hand_copied.py",
+        ".ci/rediacc_ci/ops/listy.py",
+    ]
+    # the exempt files and test files stay unflagged
+    exempt = tmp_path / ".ci/rediacc_ci/enterprise"
+    exempt.mkdir(parents=True)
+    (exempt / "control_db.py").write_text('X = ("eu", "us", "asia")\n', encoding="utf-8")
+    (planted / "test_x.py").write_text('X = ("eu", "us", "asia")\n', encoding="utf-8")
+    assert len(literal_hits(tmp_path)) == 2
+
+
+def test_reader_matches_the_real_file():
+    ids = region_reader.region_ids()
+    assert ids[:3] == ["eu", "us", "asia"]
+    assert region_reader.deployable() == [
+        r["id"] for r in region_reader.rows() if r.get("bench", {}).get("deployable")
+    ]
+    assert region_reader.proxy_target_keys()[-1] == "dev"
+
+
+def test_fourth_region_reaches_the_reader(tmp_path):
+    text = (fixture_root(tmp_path) / "regions.json").read_text(encoding="utf-8")
+    assert region_reader.region_ids(text)[-1] == "oc"
+    assert "oc" in region_reader.deployable(text)
+    assert "account-oc" in region_reader.database_names(text)
+    assert "bench-oc" in region_reader.proxy_target_keys(text)
+
+
+CALL_SITES = (
+    ("rediacc_ci.ops.login_bench", "REGIONS"),
+    ("rediacc_ci.ops.root_login", "REGIONS"),
+    ("rediacc_ci.ops.backup_d1", "REGIONS"),
+    ("rediacc_ci.housekeeping.cf_retire", "REGIONS"),
+    ("rediacc_ci.quality.backup_credential_isolation", "BENCH_REGIONS"),
+    ("rediacc_ci.deploy.proxy_configs", "TARGET_KEYS"),
+)
+
+
+@pytest.mark.parametrize(("module", "name"), CALL_SITES)
+def test_fourth_region_reaches_call_site(tmp_path, monkeypatch, module, name):
+    root = fixture_root(tmp_path)
+    mod = importlib.import_module(module)
+    before = tuple(getattr(mod, name))
+    monkeypatch.setenv(paths.ROOT_ENV, str(root))
+    try:
+        importlib.reload(mod)
+        assert "oc" in getattr(mod, name) or "bench-oc" in getattr(mod, name)
+    finally:
+        monkeypatch.delenv(paths.ROOT_ENV)
+        importlib.reload(mod)
+    assert tuple(getattr(mod, name)) == before
+
+
+def test_registry_readers_follow_the_fixture(tmp_path, monkeypatch):
+    monkeypatch.setenv(paths.ROOT_ENV, str(fixture_root(tmp_path)))
+    assert registry.region_ids()[-1] == "oc"
+    assert "oc" in registry.bench_region_ids()
+    assert "oc" in registry.databases()
+    assert "oc" in registry.databases(bench=True)
+
+
+def test_live_tier_region_check_reads_the_row_tree(tmp_path, monkeypatch):
+    monkeypatch.setenv(paths.ROOT_ENV, str(fixture_root(tmp_path)))
+    problems = live_tier.validate_row({"region": "oc"}, checks={})
+    assert not any("region 'oc'" in p for p in problems)
+    bad = live_tier.validate_row({"region": "zz"}, checks={})
+    assert any("region 'zz' is not null or one of eu, us, asia, oc" in p for p in bad)
+
+
+def test_live_tier_region_check_reads_the_row_tree_not_the_checkout(tmp_path, monkeypatch):
+    """With `root`, the region list comes from the row's own tree (`at.regions()`), never the checkout's (review 7938d3d6.2).
+
+    The row names HEAD of the real repository, whose regions.json has no `oc`; the checkout (ROOT_ENV) is the fixture that adds it. A check that read the checkout would accept `oc`; the row's tree must refuse it. The no-root call beside it is the control that the checkout really does carry `oc`.
+    """
+    repo = paths.repo_root()
+
+    def rev(spec):
+        return subprocess.run(
+            ["git", "-C", str(repo), "rev-parse", spec], capture_output=True, text=True, check=True
+        ).stdout.strip()
+
+    row = {"region": "oc", "head": rev("HEAD"), "tree": rev("HEAD^{tree}")}
+    monkeypatch.setenv(paths.ROOT_ENV, str(fixture_root(tmp_path)))
+    assert not any("region 'oc'" in p for p in live_tier.validate_row(dict(row), checks={}))
+    at_tree = live_tier.validate_row(dict(row), checks={}, root=repo)
+    assert any("region 'oc' is not null or one of eu, us, asia" in p for p in at_tree), at_tree

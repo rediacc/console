@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import traceback
 from typing import Any
@@ -31,6 +32,7 @@ SHARED = {
     "AWS_SES_FROM": "noreply@notify.example",
     "AWS_SES_CONFIGURATION_SET": "",
     "ROOT_EMAIL": "root@example.test",
+    "OPS_HEALTH_INGEST_TOKEN": "shared-ingest-token-VALUE",
 }
 
 R2_TOKEN_ID = "r2-token-id-VALUE-0001"
@@ -217,6 +219,10 @@ def test_provision_generates_stores_mints_and_pushes():
             es.configs_token_name(company()),
             "com.cloudflare.edge.r2.bucket.%s_eu_configs-acme" % CF_ACCOUNT,
         ),
+        (
+            es.audit_token_name(company()),
+            "com.cloudflare.edge.r2.bucket.%s_eu_audit-acme" % CF_ACCOUNT,
+        ),
     ]
     assert minter.ses_calls == [es.ses_user_name(company())]
     assert len(push.calls) == 1
@@ -313,6 +319,17 @@ def test_a_rerun_reuses_every_stored_value_and_mints_nothing():
     )
 
 
+def test_a_converge_resume_pushes_the_same_derived_ingest_token_without_store_writes():
+    first_store = full_store()
+    _r, _s, _m, push_a = run(store=first_store)
+    created_before = list(first_store.created)
+    _r, store, _m, push_b = run(store=first_store)
+    assert store.created == created_before
+    token_a = json.loads(push_a.calls[0][1])[es.INGEST_KEY]
+    token_b = json.loads(push_b.calls[0][1])[es.INGEST_KEY]
+    assert token_a == token_b != SHARED[es.INGEST_KEY]
+
+
 def test_the_config_server_key_is_never_regenerated():
     key = es.store_name(CID, "ACCOUNT_CONFIG_SERVER_KEY")
     store = FakeStore({key: "k" * 40})
@@ -367,7 +384,7 @@ def test_each_pair_is_one_store_entry_holding_both_halves():
     _r, store, _m, push = run()
     doc = json.loads(push.calls[0][1])
     for entry, halves in es.PAIRS.items():
-        if entry == es.CONFIGS_ENTRY:
+        if entry in es.BUCKET_KEYS:
             continue
         assert json.loads(store.data[es.store_name(CID, entry)]) == {k: doc[k] for k in halves}
         for half in halves:
@@ -526,6 +543,7 @@ STEP_ENV = {
     "AWS_SES_REGION": "single-env-region",
     "AWS_SES_FROM": "noreply@notify.example",
     "ROOT_EMAIL": "r@example.test",
+    "OPS_HEALTH_INGEST_TOKEN": "shared-ingest-VALUE",
     "FREE_LICENSE_HMAC_KEY": "never-taken",
 }
 
@@ -726,6 +744,7 @@ def test_iam_minter_creates_a_send_only_user_with_no_secret_in_argv():
     verbs = [c[2] for c in calls]
     assert verbs == [
         "get-user",
+        "get-caller-identity",
         "create-user",
         "put-user-policy",
         "list-access-keys",
@@ -733,6 +752,10 @@ def test_iam_minter_creates_a_send_only_user_with_no_secret_in_argv():
     ]
     for argv in calls:
         assert "iam-secret-VALUE" not in "\0".join(argv)
+    create = calls[verbs.index("create-user")]
+    assert create[create.index("--permissions-boundary") + 1] == (
+        "arn:aws:iam::%s:policy/rediacc/rediacc-ses-send-boundary" % FakeIam.ACCOUNT
+    )
     put = calls[verbs.index("put-user-policy")]
     policy = json.loads(put[put.index("--policy-document") + 1])
     stmt = policy["Statement"][0]
@@ -795,7 +818,9 @@ def test_a_failing_seam_leaves_no_cause_no_context_and_no_value_in_the_traceback
 
 
 class FakeIam:
-    """A stateful `aws iam` transport: users and their access keys survive between runs."""
+    """A stateful `aws iam` transport: users and their access keys survive between runs. `aws sts get-caller-identity` answers ACCOUNT."""
+
+    ACCOUNT = "123456789012"
 
     def __init__(self, fail_verb=None):
         self.users: dict[str, list[str]] = {}
@@ -806,14 +831,19 @@ class FakeIam:
     def __call__(self, args):
         self.calls.append(list(args))
         verb = args[2]
-        user = args[args.index("--user-name") + 1]
         if verb == self.fail_verb:
             return 254, "boom"
+        if args[1] == "sts" and verb == "get-caller-identity":
+            return 0, json.dumps(
+                {"Account": self.ACCOUNT, "Arn": "arn:aws:iam::%s:user/x" % self.ACCOUNT}
+            )
+        user = args[args.index("--user-name") + 1]
         if verb == "get-user":
             if user not in self.users:
                 return 254, "NoSuchEntity"
             return 0, json.dumps({"User": {"UserName": user}})
         if verb == "create-user":
+            assert "--permissions-boundary" in args, "a rediacc-ses-* user is created bounded"
             if user in self.users:
                 return 254, "EntityAlreadyExists"
             self.users[user] = []
@@ -971,6 +1001,19 @@ def test_a_malformed_otlp_value_mints_and_writes_nothing(otlp):
     assert push.calls == []
 
 
+def test_iam_minter_refuses_an_unexpected_caller_identity_before_create_user():
+    iam = FakeIam()
+
+    def aws(args):
+        if args[1] == "sts":
+            return 0, json.dumps({"Arn": "no-account"})
+        return iam(args)
+
+    with pytest.raises(es.SecretsError, match="get-caller-identity"):
+        es.IamMinter(aws=aws, ses_region="eu-central-1", from_domain="d").ses_user("rediacc-ses-x")
+    assert "create-user" not in [c[2] for c in iam.calls]
+
+
 def test_iam_minter_names_the_get_user_ambiguity_when_create_user_fails():
     iam = FakeIam(fail_verb="create-user")
     minter = es.IamMinter(aws=iam, ses_region="eu-central-1", from_domain="notify.example")
@@ -1015,25 +1058,110 @@ def test_provision_over_a_company_with_only_the_backups_key_mints_just_the_confi
     assert es.CONFIGS_ENTRY in report.created
 
 
-def test_ensure_configs_key_mints_once_and_touches_nothing_else():
+def test_the_audit_key_is_stored_but_never_pushed_and_scoped_to_the_audit_bucket():
+    _r, store, minter, push = run()
+    held = json.loads(store.data[es.store_name(CID, es.AUDIT_ENTRY)])
+    assert set(held) == set(es.AUDIT_PAIR)
+    doc = json.loads(push.calls[0][1])
+    assert not set(es.AUDIT_PAIR) & set(doc)
+    resources = dict(minter.r2_calls)
+    assert resources[es.audit_token_name(company())].endswith("_audit-acme")
+    # control: three distinct tokens, one per bucket
+    assert (
+        len(
+            {
+                es.r2_token_name(company()),
+                *(k.token_name(company()) for k in es.BUCKET_KEYS.values()),
+            }
+        )
+        == 3
+    )
+
+
+def test_provision_over_a_company_without_the_audit_key_mints_just_the_audit_key():
     _r, first, _m, _p = run()
-    legacy = {n: v for n, v in first.data.items() if not n.endswith(es.CONFIGS_ENTRY)}
+    legacy = {n: v for n, v in first.data.items() if not n.endswith(es.AUDIT_ENTRY)}
+    report, store, minter, _push = run(store=FakeStore(legacy))
+    assert store.created == [es.store_name(CID, es.AUDIT_ENTRY)]
+    assert [name for name, _r in minter.r2_calls] == [es.audit_token_name(company())]
+    assert es.AUDIT_ENTRY in report.created
+
+
+@pytest.mark.parametrize(
+    ("entry", "token_name", "resource"),
+    [
+        (es.CONFIGS_ENTRY, es.configs_token_name, "configs_resource"),
+        (es.AUDIT_ENTRY, es.audit_token_name, "audit_resource"),
+    ],
+)
+def test_ensure_bucket_key_mints_once_and_touches_nothing_else(entry, token_name, resource):
+    _r, first, _m, _p = run()
+    legacy = {n: v for n, v in first.data.items() if not n.endswith(entry)}
     store, minter = FakeStore(legacy), FakeMinter()
-    assert es.ensure_configs_key(company(), store=store, minter=minter) is True
-    assert store.created == [es.store_name(CID, es.CONFIGS_ENTRY)]
-    assert minter.r2_calls == [(es.configs_token_name(company()), company().configs_resource)]
+    assert es.ensure_bucket_key(company(), entry, store=store, minter=minter) is True
+    assert store.created == [es.store_name(CID, entry)]
+    assert minter.r2_calls == [(token_name(company()), getattr(company(), resource))]
     assert minter.ses_calls == []
     # control: a second run finds the key and mints nothing
     again = FakeMinter()
-    assert es.ensure_configs_key(company(), store=store, minter=again) is False
+    assert es.ensure_bucket_key(company(), entry, store=store, minter=again) is False
     assert again.r2_calls == []
     assert len(store.created) == 1
 
 
-def test_ensure_configs_key_refuses_a_half_pair_without_minting():
-    name = es.store_name(CID, es.CONFIGS_ENTRY)
-    store = FakeStore({name: json.dumps({es.CONFIGS_PAIR[0]: "id-only"})})
+@pytest.mark.parametrize("entry", [es.CONFIGS_ENTRY, es.AUDIT_ENTRY])
+def test_ensure_bucket_key_refuses_a_half_pair_without_minting(entry):
+    name = es.store_name(CID, entry)
+    store = FakeStore({name: json.dumps({es.PAIRS[entry][0]: "id-only"})})
     minter = FakeMinter()
-    with pytest.raises(es.SecretsError, match=es.CONFIGS_ENTRY):
-        es.ensure_configs_key(company(), store=store, minter=minter)
+    with pytest.raises(es.SecretsError, match=entry):
+        es.ensure_bucket_key(company(), entry, store=store, minter=minter)
     assert minter.r2_calls == []
+
+
+def test_ensure_bucket_key_refuses_a_worker_key():
+    with pytest.raises(es.SecretsError, match="not a bucket-only key"):
+        es.ensure_bucket_key(company(), es.BACKUP_ENTRY, store=FakeStore({}), minter=FakeMinter())
+
+
+# --- the per-company ops-health ingest token (operator ruling ASKED:2026-11-28T18:14Z) ---
+
+
+def test_company_ingest_token_matches_the_ops_health_worker_vector():
+    """The pinned vector of workers/ops-health/src/__tests__/ingest-expected.test.ts (the masked key 0a1b2c3d under the shared token `ingest-token`), and the derivation over a real company id spelled the same way."""
+    assert (
+        es.ingest_token_for_key("ingest-token", "0a1b2c3d")
+        == "31609fa3b6cb16419097c972ad8781f9e0c8e02c589938e3f25b94f9b3abeba3"
+    )
+    key = es.configs.company_key(CID)
+    assert (
+        es.company_ingest_token("ingest-token", CID)
+        == hmac.new(
+            b"ingest-token", ("company-ingest:%s" % key).encode(), hashlib.sha256
+        ).hexdigest()
+    )
+
+
+def test_the_worker_gets_its_own_ingest_token_never_the_shared_one():
+    pushed = []
+
+    def push(_argv, stdin):
+        pushed.append(json.loads(stdin))
+        return 0
+
+    es.provision(company(), SHARED, store=FakeStore(), minter=FakeMinter(), push=push)
+    doc = pushed[0]
+    token = doc["OPS_HEALTH_INGEST_TOKEN"]
+    assert token == es.company_ingest_token(SHARED["OPS_HEALTH_INGEST_TOKEN"], CID)
+    assert SHARED["OPS_HEALTH_INGEST_TOKEN"] not in json.dumps(doc)
+    other = es.company_ingest_token(SHARED["OPS_HEALTH_INGEST_TOKEN"], "cfedcba9876543210")
+    assert other != token
+
+
+def test_a_missing_shared_ingest_token_is_refused_before_anything_is_written():
+    store = FakeStore()
+    shared = {k: v for k, v in SHARED.items() if k != "OPS_HEALTH_INGEST_TOKEN"}
+    with pytest.raises(es.SecretsError, match="OPS_HEALTH_INGEST_TOKEN"):
+        es.provision(company(), shared, store=store, minter=FakeMinter(), push=lambda _a, _s: 0)
+    assert store.created == []
+    assert "OPS_HEALTH_INGEST_TOKEN" in es.step_env_names("EU")

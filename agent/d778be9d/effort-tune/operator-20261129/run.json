@@ -1,0 +1,82 @@
+{
+ "session": "d778be9d",
+ "epoch": 0,
+ "at": "2026-11-29T05:00:42Z",
+ "window_days": 0,
+ "rows": 0,
+ "gate": [],
+ "replay": [],
+ "dead": [],
+ "review_due": [],
+ "judge_rules": [],
+ "changes": [
+  {
+   "key": "bg-orphan",
+   "direction": "promote",
+   "from": {
+    "block": "smart",
+    "advise": "smart"
+   },
+   "to": {
+    "block": "quiet",
+    "advise": "quiet"
+   },
+   "reason": "operator ruling 2026-11-29T05:00Z: a lead background shell ran over 9 hours unreported at effort quiet; n=283 rows",
+   "ids": [
+    "eo-d8118643",
+    "eo-1eeb0b1e"
+   ],
+   "precision": 1.0
+  },
+  {
+   "key": "stuck-shell",
+   "direction": "promote",
+   "from": {
+    "block": "low",
+    "advise": "quiet"
+   },
+   "to": {
+    "block": "quiet",
+    "advise": "quiet"
+   },
+   "reason": "operator ruling 2026-11-29T05:00Z: stuck shells must block from quiet; n=14 rows",
+   "ids": [
+    "eo-78d5db02",
+    "eo-e54417b5"
+   ],
+   "precision": 1.0
+  },
+  {
+   "key": "bg-live-work",
+   "direction": "promote",
+   "from": {
+    "advise": "low"
+   },
+   "to": {
+    "advise": "quiet"
+   },
+   "reason": "operator ruling 2026-11-29T05:00Z: owned long shells must be reported from quiet; n=4 rows",
+   "ids": [
+    "eo-92dd5c9d",
+    "eo-2ad3a94c"
+   ],
+   "precision": 1.0
+  },
+  {
+   "key": "stuck-shell-live",
+   "direction": "promote",
+   "from": {
+    "advise": "low"
+   },
+   "to": {
+    "advise": "quiet"
+   },
+   "reason": "operator ruling 2026-11-29T05:00Z: owned stuck shells must be reported from quiet; n=8 rows",
+   "ids": [
+    "eo-2dffea06",
+    "eo-042eeaa4"
+   ],
+   "precision": 1.0
+  }
+ ]
+}
