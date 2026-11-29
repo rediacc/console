@@ -3263,6 +3263,10 @@
           "forensicsAnomaly": {
             "live": "{{detector}}이(가) {{date}}에 {{repo}}에서 이상 징후를 감지했습니다. 타임라인: {{path}}",
             "delayed": "{{detector}}이(가) {{date}}에 {{repo}}에서 이상 징후를 감지했습니다. 알림이 늦게 도착했습니다. 타임라인: {{path}}"
+          },
+          "configRecoveryUnlock": {
+            "other": "{{who}} 님이 {{date}}에 복구 코드로 설정 저장소를 잠금 해제했습니다.",
+            "self": "{{date}}에 내 복구 코드로 설정 저장소가 잠금 해제되어 이 코드는 이제 사용된 상태입니다. {{url}}을(를) 열고 새 복구 키트를 저장해 교체하세요."
           }
         }
       }

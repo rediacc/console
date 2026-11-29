@@ -3263,6 +3263,10 @@
           "forensicsAnomaly": {
             "live": "{{detector}} ha rilevato un'anomalia su {{repo}} il {{date}}. Cronologia: {{path}}",
             "delayed": "{{detector}} ha rilevato un'anomalia su {{repo}} il {{date}}; l'avviso è arrivato in ritardo. Cronologia: {{path}}"
+          },
+          "configRecoveryUnlock": {
+            "other": "{{who}} ha sbloccato l'archivio di configurazione con un codice di ripristino il {{date}}.",
+            "self": "Il tuo codice di ripristino ha sbloccato l'archivio di configurazione il {{date}} ed è ormai usato. Sostituiscilo: apri {{url}} e salva un nuovo kit di ripristino."
           }
         }
       }

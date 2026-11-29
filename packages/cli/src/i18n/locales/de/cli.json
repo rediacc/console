@@ -3263,6 +3263,10 @@
           "forensicsAnomaly": {
             "live": "{{detector}} hat auf {{repo}} am {{date}} eine Anomalie erkannt. Zeitachse: {{path}}",
             "delayed": "{{detector}} hat auf {{repo}} am {{date}} eine Anomalie erkannt; die Meldung kam verspätet an. Zeitachse: {{path}}"
+          },
+          "configRecoveryUnlock": {
+            "other": "{{who}} hat den Konfigurationsspeicher am {{date}} mit einem Wiederherstellungscode entsperrt.",
+            "self": "Ihr Wiederherstellungscode hat den Konfigurationsspeicher am {{date}} entsperrt und ist damit verbraucht. Ersetzen Sie ihn: Öffnen Sie {{url}} und speichern Sie ein neues Wiederherstellungs-Kit."
           }
         }
       }

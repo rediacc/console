@@ -2478,6 +2478,8 @@
   "commands.subscription.notices.optionUnread": "Solo gli avvisi non ancora letti",
   "commands.subscription.notices.summary.backupHealth": "{{count}} elemento/i sullo stato dei backup",
   "commands.subscription.notices.summary.certExpiry": "Il certificato {{track}} {{number}} scade il {{date}}",
+  "commands.subscription.notices.summary.configRecoveryUnlock.other": "{{who}} ha sbloccato l'archivio di configurazione con un codice di ripristino il {{date}}.",
+  "commands.subscription.notices.summary.configRecoveryUnlock.self": "Il tuo codice di ripristino ha sbloccato l'archivio di configurazione il {{date}} ed è ormai usato. Sostituiscilo: apri {{url}} e salva un nuovo kit di ripristino.",
   "commands.subscription.notices.summary.evalExpiry": "La prova di {{planCode}} termina il {{date}}",
   "commands.subscription.notices.summary.forensicsAnomaly.delayed": "{{detector}} ha rilevato un'anomalia su {{repo}} il {{date}}; l'avviso è arrivato in ritardo. Cronologia: {{path}}",
   "commands.subscription.notices.summary.forensicsAnomaly.live": "{{detector}} ha rilevato un'anomalia su {{repo}} il {{date}}. Cronologia: {{path}}",

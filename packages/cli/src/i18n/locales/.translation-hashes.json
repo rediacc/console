@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3370,
-    "sourceCommit": "acab59308143c6235ffcd5939de26d113baf09dc"
+    "keyCount": 3372,
+    "sourceCommit": "4d65781eacd1869043ca49586916e455c1e6de45"
   },
   "hashes": {
     "cli.description": "201cb399",
@@ -2486,6 +2486,8 @@
     "commands.subscription.notices.optionUnread": "a81cae93",
     "commands.subscription.notices.summary.backupHealth": "1d526fab",
     "commands.subscription.notices.summary.certExpiry": "48a22f6d",
+    "commands.subscription.notices.summary.configRecoveryUnlock.other": "ca97c6f0",
+    "commands.subscription.notices.summary.configRecoveryUnlock.self": "0c63b800",
     "commands.subscription.notices.summary.evalExpiry": "64a3c2fb",
     "commands.subscription.notices.summary.forensicsAnomaly.delayed": "41e09457",
     "commands.subscription.notices.summary.forensicsAnomaly.live": "5ad4400f",

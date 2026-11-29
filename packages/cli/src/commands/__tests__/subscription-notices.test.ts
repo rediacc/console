@@ -23,7 +23,12 @@ vi.mock('../../services/core/output.js', () => ({
 
 const tokenKind = vi.hoisted(() => ({ value: 'ready' }));
 vi.mock('../../services/account/subscription-auth.js', () => ({
-  getSubscriptionTokenState: () => ({ kind: tokenKind.value, token: {} }),
+  getSubscriptionTokenState: () => ({
+    kind: tokenKind.value,
+    token: {},
+    serverUrl: 'https://portal.example/',
+  }),
+  normalizeServerUrl: (url: string) => url.replace(/\/+$/, ''),
   getSubscriptionScopeMismatch: () => null,
   getSubscriptionServerUrl: () => 'http://localhost',
 }));
@@ -324,6 +329,42 @@ describe('subscription notices', () => {
         '/account/console/forensics?repo=aaaaaaaa-1111-4111-8111-111111111111&from=2026-11-25T09%3A00%3A00.000Z&to=2026-11-25T11%3A00%3A00.000Z';
       expect(printedRows()[0].summary).toBe(
         `commands.subscription.notices.summary.forensicsAnomaly.${key}:${JSON.stringify({ detector: 'spike', repo: 'aaaaaaaa', date: '2026-11-25', path })}`
+      );
+    }
+  );
+
+  it.each([
+    [
+      true,
+      'self',
+      { date: '2026-11-29', url: 'https://portal.example/account/config-storage/keys' },
+    ],
+    [false, 'other', { who: 'owner@example.com', date: '2026-11-29' }],
+  ] as const)(
+    'summarizes a config_recovery_unlock notice (self=%s): the actor is told to replace the code',
+    async (self, key, shown) => {
+      respondWith([
+        {
+          notices: [
+            notice('r1', 1, {
+              kind: 'config_recovery_unlock',
+              severity: 'warning',
+              payload: {
+                storeId: 's1',
+                actorUserId: 'u1',
+                actorEmail: 'owner@example.com',
+                startedAt: '2026-11-29T17:30:00.000Z',
+                confirmedAt: null,
+                self,
+              },
+            }),
+          ],
+          nextCursor: null,
+        },
+      ]);
+      await executeSubscriptionNotices();
+      expect(printedRows()[0].summary).toBe(
+        `commands.subscription.notices.summary.configRecoveryUnlock.${key}:${JSON.stringify(shown)}`
       );
     }
   );

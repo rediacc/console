@@ -3263,6 +3263,10 @@
           "forensicsAnomaly": {
             "live": "{{detector}}, {{repo}} üzerinde {{date}} tarihinde bir anomali tespit etti. Zaman çizelgesi: {{path}}",
             "delayed": "{{detector}}, {{repo}} üzerinde {{date}} tarihinde bir anomali tespit etti; uyarı gecikmeli ulaştı. Zaman çizelgesi: {{path}}"
+          },
+          "configRecoveryUnlock": {
+            "other": "{{who}}, {{date}} tarihinde yapılandırma deposunun kilidini bir kurtarma koduyla açtı.",
+            "self": "Kurtarma kodunuz {{date}} tarihinde yapılandırma deposunun kilidini açtı ve artık kullanılmış sayılıyor. Yenilemek için {{url}} adresini açıp yeni bir kurtarma kiti kaydedin."
           }
         }
       }

@@ -3263,6 +3263,10 @@
           "forensicsAnomaly": {
             "live": "{{detector}} tuvastas hoidlas {{repo}} anomaalia kuupäeval {{date}}. Ajajoon: {{path}}",
             "delayed": "{{detector}} tuvastas hoidlas {{repo}} anomaalia kuupäeval {{date}}; hoiatus jõudis hilinemisega kohale. Ajajoon: {{path}}"
+          },
+          "configRecoveryUnlock": {
+            "other": "{{who}} avas konfiguratsioonihoidla taastekoodiga ({{date}}).",
+            "self": "Sinu taastekoodiga avati konfiguratsioonihoidla ({{date}}) ja kood on nüüd ära kasutatud. Asenda see: ava {{url}} ja salvesta uus taastekomplekt."
           }
         }
       }

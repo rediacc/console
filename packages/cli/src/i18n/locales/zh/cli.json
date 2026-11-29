@@ -3263,6 +3263,10 @@
           "forensicsAnomaly": {
             "live": "{{detector}} 于 {{date}} 在 {{repo}} 上检测到异常。时间线：{{path}}",
             "delayed": "{{detector}} 于 {{date}} 在 {{repo}} 上检测到异常，告警延迟送达。时间线：{{path}}"
+          },
+          "configRecoveryUnlock": {
+            "other": "{{who}} 于 {{date}} 使用恢复代码解锁了配置存储。",
+            "self": "你的恢复代码于 {{date}} 解锁了配置存储，现已作废。请打开 {{url}} 保存新的恢复套件以完成更换。"
           }
         }
       }

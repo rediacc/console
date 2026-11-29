@@ -21,6 +21,8 @@ This section describes the system as built. Where an older section below says mo
 
 Confidentiality rests on one key, the CEK. The server holds the other two layers' keys: the org passphrase (layer 3, stored server-recoverable under the per-Worker `ACCOUNT_CONFIG_SERVER_KEY`, see [The layer-3 server key](#the-layer-3-server-key)) and `sdkMaster` (layer 1). Layer 2 is the CEK, wrapped per slot under `HKDF(slotSecret ‖ serverSecret)`; the slot secret stays on the device (the OS keyring for the CLI, RAM in the portal).
 
+**What `serverSecret` protects.** It is stored as plain base64 in D1 (`config_stores.server_secret`), not under the org passphrase, and every member reads it (`GET /configs/store-secret`, `POST /configs/bootstrap-session`). It is the server's half of each wrapping key, so a device's own copies (the slot secret in its keyring and the wrapped CEK in its token file) open nothing without one more fetch the server gates on membership. It is not a revocation control, since a member who read it once keeps it, and it adds nothing against a D1 reader, who holds it next to every wrapped CEK: there the slot secret's 160 or more bits carry confidentiality alone.
+
 ### What the server can and cannot learn or do
 
 | Area | The server can | The server cannot |
@@ -687,6 +689,12 @@ A passkey slot needs an authenticator that supports the PRF extension: a FIDO2 s
 
 Every enrollment generates a recovery code (`RC1-`, 160 random bits) in the client and blocks until the kit is saved, with a save check on the last 4 characters or a QR scan. There is no decline path and no organization switch. The server refuses a slot deletion, member removal or member self-leave that would leave the store with fewer than two key holders and no recovery slot (`CONFIG_SAFETY_NET`). A key holder is a distinct user with a passkey or recovery slot at the current `cekGeneration`; machine secrets and agent grants do not count. Headless machines enroll with a generated machine secret (`RM1-`, 160 random bits), held outside the slot table.
 
+### Recovery-code unlock alert
+
+A recovery-code unlock spends the code (decision D39). When `POST /configs/bootstrap-session` hands out a member's recovery slot material, the server stamps `config_key_slots.replace_required_at` and every member of the store gets a `config_recovery_unlock` notice and a mandatory security mail naming who and when, once per stamp. The portal then posts `POST /configs/recovery-unlock` after the unwrap succeeds, which adds `confirmedAt` to the same notices; without that answer the portal refuses the unlock (`recovery-unconfirmed`). Before any portal surface acts on the key, a dialog that cannot be dismissed shows a new recovery kit and writes the new slot, which replaces the old one. While the stamp stands, every unlock by that member, a passkey unlock included, requires the replacement; writing a new recovery slot clears it. A member with no passkey slot is pointed at the key slots page. `rdc subscription notices` prints the same requirement with the portal URL, since the new slot is written by a 2FA, elevated portal session.
+
+The limits are these. The stamp is the server's own observation of the material leaving, so no client can skip the alert, but it also fires on a mistyped code, since the server cannot tell a failed unwrap from a good one. A modified client can withhold the confirmation and skip the replacement dialog; the notice then still names the fetch, and the stamp keeps the requirement on every later portal unlock. A client that kept the recovery slot's wrapped CEK and `serverSecret` from an earlier fetch can unwrap again offline with the code and the server sees nothing; only a CEK rotation ends that. Mail delivery is best effort per member and is not retried; the notice row is the durable record.
+
 ## Recovery
 
 | Scenario | Recovery Path |
@@ -753,7 +761,7 @@ New tables in `private/account/drizzle/`:
 CREATE TABLE config_stores (
   id TEXT PRIMARY KEY,
   orgId TEXT NOT NULL REFERENCES organizations(id),
-  serverSecret TEXT NOT NULL,          -- encrypt(orgPassphrase, random_256_bit)
+  serverSecret TEXT NOT NULL,          -- random_256_bit, plain base64, served to every member
   sdkMaster TEXT NOT NULL,             -- Master SDK (never transmitted, used for HKDF derivation only)
   sdkWindowSeconds INTEGER NOT NULL DEFAULT 300, -- time window for key derivation (5 min default)
   createdAt INTEGER NOT NULL,

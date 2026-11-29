@@ -3263,6 +3263,10 @@
           "forensicsAnomaly": {
             "live": "{{detector}} detetou uma anomalia em {{repo}} em {{date}}. Cronologia: {{path}}",
             "delayed": "{{detector}} detetou uma anomalia em {{repo}} em {{date}}; o alerta chegou atrasado. Cronologia: {{path}}"
+          },
+          "configRecoveryUnlock": {
+            "other": "{{who}} desbloqueou o armazenamento de configuração com um código de recuperação em {{date}}.",
+            "self": "O seu código de recuperação desbloqueou o armazenamento de configuração em {{date}} e já foi gasto. Substitua-o: abra {{url}} e guarde um novo kit de recuperação."
           }
         }
       }

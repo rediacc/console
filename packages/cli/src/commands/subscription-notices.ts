@@ -11,7 +11,10 @@ import { forensicsTimelinePath } from '@rediacc/shared/forensics/links';
 import { t } from '../i18n/index.js';
 import { accountServerFetch } from '../services/account/account-client.js';
 import { licenceDisplayName, readRepoNames } from '../services/account/license-retire.js';
-import { getSubscriptionTokenState } from '../services/account/subscription-auth.js';
+import {
+  getSubscriptionTokenState,
+  normalizeServerUrl,
+} from '../services/account/subscription-auth.js';
 import { outputService } from '../services/core/output.js';
 import { formatAge } from '../services/jobs/duration.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
@@ -190,8 +193,27 @@ function securityIncidentSummary(p: Record<string, unknown>): string {
   return t(SECURITY_INCIDENT_STAGE_KEYS[stage], { date: day(p.publishedAt) });
 }
 
+/**
+ * A recovery-code unlock of the config store (worklist #59196015). Every member's copy names who
+ * and when; the actor's own copy (`self`) says the code is spent and names the portal page that
+ * replaces it. Replacing a recovery code needs the browser: the new slot is written by a 2FA,
+ * elevated portal session, so the CLI points there rather than doing it.
+ */
+function configRecoveryUnlockSummary(p: Record<string, unknown>, portal: string): string {
+  if (p.self === true) {
+    return t('commands.subscription.notices.summary.configRecoveryUnlock.self', {
+      date: day(p.startedAt),
+      url: `${portal}/account/config-storage/keys`,
+    });
+  }
+  return t('commands.subscription.notices.summary.configRecoveryUnlock.other', {
+    who: text(p.actorEmail),
+    date: day(p.startedAt),
+  });
+}
+
 /** The one line a table row carries for a notice. A kind this CLI does not know prints as its own name. */
-function summarize(notice: NoticeWire, names: Map<string, RepoNameEntry>): string {
+function summarize(notice: NoticeWire, names: Map<string, RepoNameEntry>, portal: string): string {
   const p = notice.payload;
   switch (notice.kind) {
     case 'repo_licence':
@@ -227,6 +249,8 @@ function summarize(notice: NoticeWire, names: Map<string, RepoNameEntry>): strin
       return securityIncidentSummary(p);
     case 'forensics_anomaly':
       return forensicsAnomalySummary(p);
+    case 'config_recovery_unlock':
+      return configRecoveryUnlockSummary(p, portal);
     default:
       return notice.kind;
   }
@@ -257,6 +281,7 @@ export async function executeSubscriptionNotices(
   const listed = options.unread ? all.filter((n) => n.readAt === null) : all;
   const names = await readRepoNames();
   const format = getOutputFormat();
+  const portal = normalizeServerUrl(tokenState.serverUrl);
 
   if (format !== 'table') {
     outputService.print(
@@ -271,7 +296,7 @@ export async function executeSubscriptionNotices(
         age: formatAge(n.updatedAt, now),
         kind: n.kind,
         severity: n.severity,
-        summary: summarize(n, names),
+        summary: summarize(n, names, portal),
       })),
       format
     );

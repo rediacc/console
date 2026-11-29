@@ -2478,6 +2478,8 @@
   "commands.subscription.notices.optionUnread": "未読のお知らせのみ",
   "commands.subscription.notices.summary.backupHealth": "バックアップの状態に関する項目 {{count}} 件",
   "commands.subscription.notices.summary.certExpiry": "{{track}} 証明書 {{number}} は {{date}} に失効します",
+  "commands.subscription.notices.summary.configRecoveryUnlock.other": "{{who}} が {{date}} にリカバリーコードで設定ストレージのロックを解除しました。",
+  "commands.subscription.notices.summary.configRecoveryUnlock.self": "{{date}} にあなたのリカバリーコードで設定ストレージのロックが解除され、このコードは使用済みになりました。{{url}} を開いて新しいリカバリーキットを保存し、コードを交換してください。",
   "commands.subscription.notices.summary.evalExpiry": "{{planCode}} の試用は {{date}} に終了します",
   "commands.subscription.notices.summary.forensicsAnomaly.delayed": "{{detector}} が {{date}} に {{repo}} で異常を検出しました。通知は遅れて届きました。タイムライン: {{path}}",
   "commands.subscription.notices.summary.forensicsAnomaly.live": "{{detector}} が {{date}} に {{repo}} で異常を検出しました。タイムライン: {{path}}",

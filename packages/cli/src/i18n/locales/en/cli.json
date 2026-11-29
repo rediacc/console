@@ -2843,6 +2843,10 @@
           "forensicsAnomaly": {
             "live": "{{detector}} detected an anomaly on {{repo}} on {{date}}. Timeline: {{path}}",
             "delayed": "{{detector}} detected an anomaly on {{repo}} on {{date}} and was delivered late. Timeline: {{path}}"
+          },
+          "configRecoveryUnlock": {
+            "other": "{{who}} unlocked config storage with a recovery code on {{date}}.",
+            "self": "Your recovery code unlocked config storage on {{date}} and is now spent. Replace it: open {{url}} and save a new recovery kit."
           }
         }
       }
