@@ -2957,56 +2957,111 @@ async function selftest(): Promise<number> {
     }
     {
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'selftest-key-'));
-      fs.mkdirSync(path.join(dir, 'scripts/ci-runner'), { recursive: true });
-      fs.mkdirSync(path.join(dir, 'scripts/lib'), { recursive: true });
-      fs.writeFileSync(path.join(dir, 'package.json'), '{}');
-      fs.writeFileSync(path.join(dir, 'scripts/ci-runner/a.ts'), 'one');
+      const put = (rel: string, body: string): void => {
+        fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+        fs.writeFileSync(path.join(dir, rel), body);
+      };
+      put('package.json', '{}');
+      put('scripts/ci-runner/a.ts', 'one');
+      put('.ci/config/gate-costs.json', '{}');
+      put('.ci/rediacc_ci/core/m.py', 'x = 1');
+      put('.ci/rediacc_ci/tests/test_m.py', 'x = 1');
       const k1 = selftestKey(dir);
-      fs.writeFileSync(path.join(dir, 'scripts/ci-runner/a.ts'), 'two');
-      const k2 = selftestKey(dir);
-      require_(k1 !== k2, 'a runner source edit must change the selftest key');
-      fs.writeFileSync(path.join(dir, 'scripts/ci-runner/a.ts'), 'one');
+      put('scripts/ci-runner/a.ts', 'two');
+      require_(selftestKey(dir) !== k1, 'a runner source edit must change the selftest key');
+      put('scripts/ci-runner/a.ts', 'one');
       require_(selftestKey(dir) === k1, 'CONTROL: restoring the source restores the key');
+      // #5b659137: the selftest reads config and python outside the runner tree; a key blind to them let an old marker skip a run that would now fail.
+      put('.ci/config/gate-costs.json', '{"x":1}');
+      require_(
+        selftestKey(dir) !== k1,
+        'an edit to a CI config the selftest reads must change the key'
+      );
+      put('.ci/config/gate-costs.json', '{}');
+      put('.ci/rediacc_ci/core/m.py', 'x = 2');
+      require_(
+        selftestKey(dir) !== k1,
+        'an edit to rediacc_ci python the selftest imports must change the key'
+      );
+      put('.ci/rediacc_ci/core/m.py', 'x = 1');
+      put('.ci/rediacc_ci/tests/test_m.py', 'x = 2');
+      require_(selftestKey(dir) === k1, 'CONTROL: a rediacc_ci test file is not a selftest input');
+      put('.ci/rediacc_ci/core/__pycache__/m.cpython-314.pyc', 'junk');
+      require_(selftestKey(dir) === k1, 'CONTROL: a python cache is not a selftest input');
       fs.rmSync(dir, { recursive: true, force: true });
     }
     {
-      // selftestCached (review be935e63.3): skip only in a lease, record only a pass, and let the override re-run.
+      // selftestCached (review be935e63.3, worklist #5b659137): skip only in a lease, record only an unforced top-level pass over unchanged inputs, and let a red erase the pass.
       const passDir = fs.mkdtempSync(path.join(os.tmpdir(), 'selftest-pass-'));
       try {
         let ran = 0;
-        const drive = (inLease: boolean, force: boolean, rc: number): Promise<number> =>
-          selftestCached({
+        const logged: string[] = [];
+        const drive = (
+          inLease: boolean,
+          force: boolean,
+          rc: number,
+          keys: readonly string[] = ['K']
+        ): Promise<number> => {
+          let n = 0;
+          return selftestCached({
             inLease,
             force,
             passDir,
-            key: () => 'K',
+            key: () => keys[Math.min(n++, keys.length - 1)] ?? 'K',
             run: async () => {
               ran++;
               return rc;
             },
+            log: (t) => logged.push(t),
           });
+        };
+        const has = (k: string): boolean => fs.existsSync(path.join(passDir, k));
         await drive(false, false, 0);
         require_(
-          ran === 1 && !fs.existsSync(path.join(passDir, 'K')),
+          ran === 1 && !has('K'),
           'outside a lease the selftest always runs and records no pass'
         );
         await drive(true, false, 1);
-        require_(
-          ran === 2 && !fs.existsSync(path.join(passDir, 'K')),
-          'a failing selftest in a lease records no pass marker'
-        );
+        require_(ran === 2 && !has('K'), 'a failing selftest in a lease records no pass marker');
         await drive(true, false, 0);
-        require_(
-          ran === 3 && fs.existsSync(path.join(passDir, 'K')),
-          'a passing selftest in a lease records the marker'
-        );
+        require_(ran === 3 && has('K'), 'a passing selftest in a lease records the marker');
         const skipped = await drive(true, false, 1);
         require_(
-          ran === 3 && skipped === 0,
-          'a lease with a marker for this key skips the run and reports 0'
+          ran === 3 && skipped === 0 && logged.some((t) => t.includes('skipped')),
+          'a lease with a marker for this key skips the run, says so, and reports 0'
         );
+        // The #5b659137 shape: a forced run goes red on content that holds a marker. The red must erase it, or the next unforced run skips on a pass the forced run just disproved.
+        const red = await drive(true, true, 1);
+        require_(
+          ran === 4 && red === 1 && !has('K'),
+          'a forced red deletes the marker for its key'
+        );
+        await drive(true, false, 1);
+        require_(ran === 5, 'after a red erased the marker, the unforced run really runs');
         await drive(true, true, 0);
-        require_(ran === 4, 'CI_RUNNER_SELFTEST_FORCE re-runs despite the marker');
+        require_(ran === 6 && !has('K'), 'a forced pass runs and writes no marker');
+        await drive(true, false, 0, ['K1', 'K2']);
+        require_(
+          ran === 7 &&
+            !has('K1') &&
+            !has('K2') &&
+            logged.some((t) => t.includes('changed while it ran')),
+          'a pass whose inputs changed mid-run records no marker for either content'
+        );
+        await drive(true, false, 0, ['K1', 'K1']);
+        require_(
+          ran === 8 && has('K1'),
+          'CONTROL: the same pass over unchanged inputs records the marker'
+        );
+        const seen: (string | undefined)[] = [];
+        const prior = process.env.CI_RUNNER_SELFTEST_FORCE;
+        await forcingDescendants(async () => {
+          seen.push(process.env.CI_RUNNER_SELFTEST_FORCE);
+        });
+        require_(
+          seen[0] === '1' && process.env.CI_RUNNER_SELFTEST_FORCE === prior,
+          'a top-level selftest forces every runner it starts (so none writes a marker) and restores the variable after'
+        );
       } finally {
         fs.rmSync(passDir, { recursive: true, force: true });
       }
@@ -6934,33 +6989,67 @@ export function narrowReceipt(
   }
 }
 
-/** The runner's own sources and the inputs its `--selftest` reads: any edit to one changes the key. */
-const SELFTEST_KEY_ROOTS = ['scripts/ci-runner', 'scripts/lib', 'package.json'];
+/**
+ * The runner's own sources and every other in-tree input its `--selftest` reads: any edit to one changes the key. The non-runner roots come from an strace of a forced selftest (2026-11-29, worklist #5b659137): it reads the CI config and shards, the quality workflow, the rediacc_ci python it imports, the resource sampler hooks, the TypeScript and npm configs and .gitmodules. A key that missed one let a marker written for an older value of that input skip a run that would now fail. A `filter` narrows a root to the files that can be an input (the python package's sources, never its tests or caches).
+ */
+const SELFTEST_KEY_ROOTS: readonly { rel: string; filter?: (rel: string) => boolean }[] = [
+  { rel: 'scripts/ci-runner' },
+  { rel: 'scripts/lib' },
+  { rel: 'package.json' },
+  { rel: 'scripts/package.json' },
+  { rel: 'tsconfig.json' },
+  { rel: '.npmrc' },
+  { rel: '.gitmodules' },
+  { rel: '.ci/config' },
+  { rel: '.github/workflows' },
+  {
+    rel: '.ci/rediacc_ci',
+    filter: (rel) => rel.endsWith('.py') && !rel.split(path.sep).includes('tests'),
+  },
+  { rel: '.claude/hooks/stop/wl_ressample.py' },
+  { rel: '.claude/hooks/stop/wl_resprofile.py' },
+  { rel: '.claude/rediacc_hooks/syspath.py' },
+];
 
-/** SHA-256 over every file under the key roots (path and bytes, sorted), every directory named `node_modules` skipped and `__tests__` included: a test edit changes what the selftest drives. Pure over `root`. */
+/** SHA-256 over every file under the key roots (path and bytes, sorted), every directory named `node_modules` or `__pycache__` skipped and `__tests__` included: a test edit changes what the selftest drives. Pure over `root`. */
 export function selftestKey(root: string): string {
   const hash = createHash('sha256');
-  const walk = (rel: string): void => {
+  const walk = (rel: string, filter: ((rel: string) => boolean) | undefined): void => {
     const abs = path.join(root, rel);
     const stat = fs.statSync(abs, { throwIfNoEntry: false });
     if (stat === undefined) return;
     if (stat.isDirectory()) {
       for (const name of fs.readdirSync(abs).sort())
-        if (name !== 'node_modules') walk(path.join(rel, name));
+        if (name !== 'node_modules' && name !== '__pycache__') walk(path.join(rel, name), filter);
       return;
     }
+    if (filter !== undefined && !filter(rel)) return;
     hash.update(`${rel}\0`);
     hash.update(fs.readFileSync(abs));
   };
-  for (const rel of SELFTEST_KEY_ROOTS) walk(rel);
+  for (const r of SELFTEST_KEY_ROOTS) walk(r.rel, r.filter);
   return hash.digest('hex');
 }
 
 /** Where a lease's selftest pass is recorded: under the home directory, outside every tree, one empty file per source key. */
 const SELFTEST_PASS_DIR = path.join(os.homedir(), '.cache', 'rediacc-selftest-pass');
 
+/** Runs `fn` with CI_RUNNER_SELFTEST_FORCE=1 in the environment and restores the prior value after: every runner `fn` starts, in-process or as a child, then runs its selftest for real and writes no pass marker. */
+export async function forcingDescendants<T>(fn: () => Promise<T>): Promise<T> {
+  const prior = process.env.CI_RUNNER_SELFTEST_FORCE;
+  process.env.CI_RUNNER_SELFTEST_FORCE = '1';
+  try {
+    return await fn();
+  } finally {
+    if (prior === undefined) delete process.env.CI_RUNNER_SELFTEST_FORCE;
+    else process.env.CI_RUNNER_SELFTEST_FORCE = prior;
+  }
+}
+
 /**
- * `--selftest`, skipped in a lease when the same runner sources already passed it. The 17 s preflight of `npm run ci -- --narrow` re-proved an unchanged runner on every call (PLAN-drain-throughput DT7). Only a lease takes the shortcut: the main checkout and CI always run it, because the receipt is minted only by a runner that proved it can fail. A pass is recorded only by a real run that returned 0, and the key covers every runner source, so a runner edit in the lease runs the selftest again.
+ * `--selftest`, skipped in a lease when the same runner inputs already passed it. The 17 s preflight of `npm run ci -- --narrow` re-proved an unchanged runner on every call (PLAN-drain-throughput DT7). Only a lease takes the shortcut: the main checkout and CI always run it, because the receipt is minted only by a runner that proved it can fail.
+ *
+ * A marker means "a top-level, unforced run passed with exactly this content" (worklist #5b659137, where a lease skipped right after two red runs). A forced run (`CI_RUNNER_SELFTEST_FORCE=1`) never writes one, and a run sets that variable for everything it starts, so a runner nested under a selftest, in-process or as a child, runs and records nothing. The key is taken before AND after the run and the marker is written only when both agree, so an edit landing mid-run records nothing. A real run that fails, the forced one included, deletes the marker for its key: a red on that content proves the old pass no longer holds.
  */
 async function selftestCached(
   io: {
@@ -6969,27 +7058,43 @@ async function selftestCached(
     passDir: string;
     key: () => string;
     run: () => Promise<number>;
+    log: (text: string) => void;
   } = {
     inLease: leaseMainOf(REPO_ROOT) !== undefined,
     force: process.env.CI_RUNNER_SELFTEST_FORCE === '1',
     passDir: SELFTEST_PASS_DIR,
     key: () => selftestKey(REPO_ROOT),
-    run: selftest,
+    run: () => forcingDescendants(selftest),
+    log: (text) => process.stderr.write(text),
   }
 ): Promise<number> {
-  if (!io.inLease || io.force) return io.run();
-  const marker = path.join(io.passDir, io.key());
-  if (fs.existsSync(marker)) {
-    process.stderr.write('ci-runner: --selftest skipped: these runner sources already passed it\n');
+  if (!io.inLease) return io.run();
+  const before = io.key();
+  const marker = path.join(io.passDir, before);
+  if (!io.force && fs.existsSync(marker)) {
+    io.log(
+      `ci-runner: --selftest skipped: these runner inputs already passed it (key ${before.slice(0, 12)}; CI_RUNNER_SELFTEST_FORCE=1 re-runs it)\n`
+    );
     return 0;
   }
   const code = await io.run();
-  if (code === 0) {
+  const after = io.key();
+  if (code !== 0) {
     // tree-write: safe the pass marker sits under the home directory (the selftest passes a temp dir), outside every tree
-    fs.mkdirSync(io.passDir, { recursive: true });
-    // tree-write: safe the pass marker sits under the home directory (the selftest passes a temp dir), outside every tree
-    fs.writeFileSync(marker, '');
+    for (const k of new Set([before, after])) fs.rmSync(path.join(io.passDir, k), { force: true });
+    return code;
   }
+  if (io.force) return code;
+  if (after !== before) {
+    io.log(
+      'ci-runner: --selftest passed, but its inputs changed while it ran; no pass marker recorded\n'
+    );
+    return code;
+  }
+  // tree-write: safe the pass marker sits under the home directory (the selftest passes a temp dir), outside every tree
+  fs.mkdirSync(io.passDir, { recursive: true });
+  // tree-write: safe the pass marker sits under the home directory (the selftest passes a temp dir), outside every tree
+  fs.writeFileSync(marker, '');
   return code;
 }
 
