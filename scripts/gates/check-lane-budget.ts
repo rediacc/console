@@ -1034,10 +1034,13 @@ export function keySlug(subject: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-/** `<check>:<subject slug>`, the key of a finding with a stable subject; a slug that would pass the 200-character key bound is cut and suffixed with a hash of the whole subject, so two long subjects never share a key. Pure. */
+/**
+ * `<check>:<subject slug>`, the key of a finding with a stable subject. INJECTIVE (review fbdaa1bc.2): `keySlug` is lossy, so `Windows / Windows lane` and `Windows/Windows lane` share a slug, and a carry written for one call site excused the other. So the bare slug is the key only when it IS the subject (nothing folded, nothing dropped) and the subject holds no `#`; any other subject, and one whose key would pass the 200-character bound, gets `#` and 12 hex of sha256 over the whole subject, the slug cut to fit. A bare key then never holds `#` and a hashed one always does, so the two kinds cannot meet, and two hashed keys meet only on a sha256 prefix collision. Pure.
+ */
 export function findingKey(check: string, subject: string): string {
-  const key = `${check}:${keySlug(subject)}`;
-  if (key.length <= KEY_MAX) return key;
+  const slug = keySlug(subject);
+  const key = `${check}:${slug}`;
+  if (slug === subject && !subject.includes('#') && key.length <= KEY_MAX) return key;
   const hash = createHash('sha256').update(subject).digest('hex').slice(0, 12);
   return `${key.slice(0, KEY_MAX - hash.length - 1)}#${hash}`;
 }
@@ -1048,7 +1051,7 @@ export function textFindingKey(check: string, text: string): string {
   return `${check}:${createHash('sha256').update(masked).digest('hex').slice(0, 12)}`;
 }
 
-/** The key of one UNCHECKED call site: `unchecked:<job id>@<display name slug>`, so `windows-lane (Windows / Windows lane)` is `unchecked:windows-lane@Windows/Windows-lane`. Pure. */
+/** The key of one UNCHECKED call site: `unchecked:<job id>@<display name slug>#<hash>`, so `windows-lane (Windows / Windows lane)` is `unchecked:windows-lane@Windows/Windows-lane#ae054ca97596`; the hash is `findingKey`'s, there because the slug folded the display name. Pure. */
 export function uncheckedKey(site: Pick<CallSite, 'id' | 'site'>): string {
   return findingKey('unchecked', `${site.id}@${site.site}`);
 }
@@ -3521,11 +3524,9 @@ async function selftest(): Promise<number> {
           () => {}
         )['check:ci-lane-budget'];
         return (
-          JSON.stringify(keys) ===
-            JSON.stringify([
-              'unchecked:windows-lane@Windows/Windows-lane',
-              'unchecked:mac-lane@Mac/Mac-lane',
-            ]) &&
+          keys.length === 2 &&
+          /^unchecked:windows-lane@Windows\/Windows-lane#[0-9a-f]{12}$/.test(keys[0] ?? '') &&
+          /^unchecked:mac-lane@Mac\/Mac-lane#[0-9a-f]{12}$/.test(keys[1] ?? '') &&
           part.unchecked.length === part.uncheckedSites.length &&
           JSON.stringify(parsed) ===
             JSON.stringify([...keys].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)))
@@ -3549,6 +3550,36 @@ async function selftest(): Promise<number> {
           findingKey('no-manifest', 'quality-code') === 'no-manifest:quality-code' &&
           keySlug('Build (Devcontainer) / Server Docker (${{ matrix.variant }} amd64)') ===
             'Build-Devcontainer/Server-Docker-matrix.variant-amd64'
+        );
+      })(),
+    },
+    {
+      name: 'KEYS ARE INJECTIVE (review fbdaa1bc.2): two subjects one slug folds together get two keys, so a carry for one call site never excuses another',
+      ok: (() => {
+        // Every pair below shares a slug; keySlug alone handed each pair one key.
+        const pairs: [string, string][] = [
+          ['windows-lane@Windows / Windows lane', 'windows-lane@Windows/Windows lane'],
+          ['lane a', 'lane-a'],
+          ['lane  a', 'lane a'],
+          ['Q (1)', 'Q-1'],
+          ['Q / R', 'Q/R'],
+        ];
+        const folded = pairs.every(([a, b]) => keySlug(a) === keySlug(b));
+        const distinct = pairs.every(
+          ([a, b]) => findingKey('unchecked', a) !== findingKey('unchecked', b)
+        );
+        // A bare key never holds `#`, a hashed one always does, so a subject that spells a hashed key is hashed itself.
+        const hashed = findingKey('unchecked', 'lane a');
+        const spoof = hashed.slice('unchecked:'.length);
+        const stable =
+          findingKey('unchecked', 'windows-lane@Windows / Windows lane') ===
+          findingKey('unchecked', 'windows-lane@Windows / Windows lane');
+        return (
+          folded &&
+          distinct &&
+          stable &&
+          findingKey('unchecked', spoof) !== hashed &&
+          findingKey('no-manifest', 'quality-code') === 'no-manifest:quality-code'
         );
       })(),
     },
