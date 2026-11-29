@@ -2103,8 +2103,26 @@ export function manifestWithPaths(
     ),
     `    pathsOrigin: ${q(TRACED_ORIGIN)},`
   );
-  const spliced = [...lines.slice(0, a), ...kept, ...lines.slice(b + 1)];
-  return reemitRegions(spliced, idLine);
+  return reemitRegions(outOfGenGates(lines, a, b, kept), idLine);
+}
+
+const GEN_GATES_BEGIN_RE = /^ {2}\/\/ >>> gen-gates\b/;
+const GEN_GATES_END_RE = /^ {2}\/\/ <<< gen-gates$/;
+
+/**
+ * `lines` with the span `a..b` replaced by `kept`. A span inside the `gen-gates` region (header-declared gates, gen-manifest.ts GBEGIN) is moved to just before that region's opening marker: `gen:gates --write` re-derives the region from the headers alone and would erase the traced inputs, while a hand entry carrying the id is left alone whatever its header says, so the inputs survive it (#ff4c741f).
+ */
+export function outOfGenGates(
+  lines: readonly string[],
+  a: number,
+  b: number,
+  kept: readonly string[]
+): string[] {
+  const gb = lines.findIndex((l) => GEN_GATES_BEGIN_RE.test(l));
+  const ge = lines.findIndex((l) => GEN_GATES_END_RE.test(l));
+  if (gb < 0 || ge < gb || a < gb || b > ge)
+    return [...lines.slice(0, a), ...kept, ...lines.slice(b + 1)];
+  return [...lines.slice(0, gb), ...kept, ...lines.slice(gb, a), ...lines.slice(b + 1)];
 }
 
 /**
@@ -4321,6 +4339,49 @@ async function selftest(): Promise<number> {
       !m3.includes("'c/**'") &&
       m3.split("pathsOrigin: 'traced'").length === 2,
     'a re-trace replaces the earlier traced paths, never stacks them'
+  );
+  // #ff4c741f: `gen:gates --write` re-derives the gen-gates region from the headers, so traced inputs written inside it were erased by the next run. The traced entry leaves the region, landing before its opening marker, where gen-manifest reads it as a hand entry and emits no header twin.
+  const genGates = manifest
+    .replace(
+      '];',
+      [
+        '  // >>> gen-gates: header-declared gates (npm run gen:gates -- --write; do not edit)',
+        '  {',
+        "    id: 'g:e',",
+        "    run: 'python3 -m e',",
+        '    gate: true,',
+        "    leaves: ['e.py'],",
+        '  },',
+        '  {',
+        "    id: 'g:f',",
+        "    run: 'python3 -m f',",
+        '    gate: true,',
+        "    leaves: ['f.py'],",
+        '  },',
+        '  // <<< gen-gates',
+        '];',
+      ].join('\n')
+    )
+    .split('\n');
+  const mg = manifestWithPaths(genGates.join('\n'), 'g:e', ['a/one.txt']).split('\n');
+  const gBegin = mg.findIndex((l) => l.startsWith('  // >>> gen-gates'));
+  const gEnd = mg.indexOf('  // <<< gen-gates');
+  const eAt = mg.indexOf("    id: 'g:e',");
+  const region = mg.slice(gBegin + 1, gEnd);
+  check(
+    eAt >= 0 &&
+      eAt < gBegin &&
+      mg.slice(eAt, gBegin).includes("    paths: ['a/one.txt'],") &&
+      !region.includes("    id: 'g:e',") &&
+      region.includes("    id: 'g:f',") &&
+      mg.length === genGates.length + 2,
+    'a traced entry inside the gen-gates region leaves it for the hand text just above, so gen:gates --write keeps its inputs; its neighbour stays generated (#ff4c741f)'
+  );
+  const mgD = manifestWithPaths(genGates.join('\n'), 'g:b', ['a/one.txt']).split('\n');
+  check(
+    mgD.slice(mgD.findIndex((l) => l.startsWith('  // >>> gen-gates'))).join('\n') ===
+      genGates.slice(genGates.findIndex((l) => l.startsWith('  // >>> gen-gates'))).join('\n'),
+    'CONTROL: a traced entry outside the gen-gates region leaves the region byte for byte'
   );
   const tracedManifest = manifestWithPaths(manifest, 'g:b', ['a/one.txt']);
   const unTraced = manifestWithoutTracedPaths(tracedManifest, 'g:b');
