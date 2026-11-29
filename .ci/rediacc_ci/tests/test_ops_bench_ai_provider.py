@@ -1,51 +1,156 @@
-"""rediacc_ci.ops.bench_ai_provider with a fake rdc: sets once, idempotent, bench-only, the key only on stdin."""
+"""rediacc_ci.ops.bench_ai_provider with a fake rdc: the API key preferred over the sign-in token, a placeholder never seeded, replaced on a change and left alone when unchanged, bench-only, the credential only on stdin; and the smoke verb over a fake transport."""
 
+import hashlib
 import json
+import subprocess
 
 import pytest
 
 from rediacc_ci.ops import bench_ai_provider as sut
 from rediacc_ci.ops import login_bench
 
+API_KEY = "sk-ant-api03-SECRET-KEY-VALUE-0123456789"
 TOKEN = "sk-ant-oat01-SECRET-VALUE-0123456789"
 
 
 class FakeRdc:
-    def __init__(self, present=()):
-        self.present = set(present)
+    """`config field get --digest` and `config field set` over an in-memory map of pointer -> value."""
+
+    def __init__(self, stored=None):
+        self.stored = dict(stored or {})
         self.calls = []
 
     def __call__(self, argv, env, stdin):
         self.calls.append((list(argv), dict(env), stdin))
         pointer = argv[argv.index("--pointer") + 1]
         if "get" in argv:
-            return (0 if pointer in self.present else sut.POINTER_ABSENT_RC), ""
-        self.present.add(pointer)
+            if pointer not in self.stored:
+                return sut.POINTER_ABSENT_RC, ""
+            body = {"data": {"pointer": pointer, "digest": sut.digest(self.stored[pointer])}}
+            return 0, json.dumps(body)
+        new = argv[argv.index("--new") + 1]
+        self.stored[pointer] = json.loads(stdin) if new == "-" else new
         return 0, ""
+
+    def writes(self):
+        return [c for c in self.calls if "set" in c[0]]
 
 
 def _env(**extra):
-    return {"PATH": "/usr/bin", sut.CREDENTIAL_ENV: TOKEN, "RDC_DEV": "1", **extra}
+    return {"PATH": "/usr/bin", sut.API_KEY_ENV: API_KEY, "RDC_DEV": "1", **extra}
 
 
-def test_sets_provider_once_with_the_key_on_stdin_only():
+def _assert_no_secret_outside_stdin(rdc, *secrets):
+    for argv, env, _ in rdc.calls:
+        for secret in secrets:
+            assert secret not in " ".join(argv)
+            assert secret not in env.values()
+        assert "RDC_DEV" not in env
+        assert sut.API_KEY_ENV not in env
+        assert sut.SIGN_IN_ENV not in env
+
+
+def test_the_api_key_is_preferred_and_sent_as_x_api_key_on_stdin_only():
     rdc = FakeRdc()
-    target = login_bench.target_for("eu")
-    assert sut.seed(target, _env(), rdc) == "created"
-    writes = [c for c in rdc.calls if "set" in c[0]]
+    assert (
+        sut.seed(login_bench.target_for("eu"), _env(**{sut.SIGN_IN_ENV: TOKEN}), rdc) == "created"
+    )
+    writes = rdc.writes()
     assert [w[0][w[0].index("--pointer") + 1] for w in writes] == [
         sut.PROVIDER_POINTER,
         sut.DEFAULT_POINTER,
     ]
     sent = json.loads(writes[0][2])
+    assert sent["key"] == API_KEY
+    assert sent["authScheme"] == "x-api-key"
+    assert "headers" not in sent
+    assert writes[0][0][-2:] == ["--new", "-"]
+    assert all(w[0][2] == "eu-bench" for w in writes)
+    _assert_no_secret_outside_stdin(rdc, API_KEY, TOKEN)
+
+
+@pytest.mark.parametrize("placeholder", sorted(sut.PLACEHOLDERS))
+def test_a_placeholder_key_falls_back_to_the_token_with_a_warning(placeholder, capsys):
+    rdc = FakeRdc()
+    env = _env(**{sut.API_KEY_ENV: placeholder, sut.SIGN_IN_ENV: TOKEN})
+    assert sut.seed(login_bench.target_for("eu"), env, rdc) == "created"
+    sent = json.loads(rdc.writes()[0][2])
     assert sent["key"] == TOKEN
     assert sent["authScheme"] == "bearer"
-    assert writes[0][0][-2:] == ["--new", "-"]
-    for argv, env, _ in rdc.calls:
-        assert TOKEN not in " ".join(argv)
-        assert TOKEN not in env.values()
-        assert "RDC_DEV" not in env
-    assert all(w[0][2] == "eu-bench" for w in writes)
+    assert sent["headers"] == {"anthropic-beta": sut.OAUTH_BETA}
+    err = capsys.readouterr().err
+    assert sut.API_KEY_ENV in err
+    assert "falling back" in err
+    assert placeholder not in json.dumps(sent)
+
+
+def test_the_placeholders_include_login_benchs_own():
+    assert login_bench.PLACEHOLDER in sut.PLACEHOLDERS
+
+
+def test_an_absent_key_falls_back_to_the_token():
+    rdc = FakeRdc()
+    env = {"PATH": "/usr/bin", sut.SIGN_IN_ENV: TOKEN}
+    sut.seed(login_bench.target_for("eu"), env, rdc)
+    assert json.loads(rdc.writes()[0][2])["authScheme"] == "bearer"
+
+
+def test_both_unset_or_placeholders_skip():
+    rdc = FakeRdc()
+    target = login_bench.target_for("eu")
+    assert sut.seed(target, {"PATH": "/usr/bin"}, rdc) == "skipped"
+    both = {sut.API_KEY_ENV: login_bench.PLACEHOLDER, sut.SIGN_IN_ENV: login_bench.PLACEHOLDER}
+    assert sut.seed(target, {"PATH": "/usr/bin", **both}, rdc) == "skipped"
+    assert rdc.calls == []
+
+
+def test_a_changed_credential_replaces_the_stored_profile():
+    """The bench config holds the sign-in-token profile; the store now holds an API key."""
+    rdc = FakeRdc(
+        stored={
+            sut.PROVIDER_POINTER: sut.profile(TOKEN, "bearer"),
+            sut.DEFAULT_POINTER: sut.PROVIDER_NAME,
+        }
+    )
+    assert sut.seed(login_bench.target_for("eu"), _env(), rdc) == "replaced"
+    writes = rdc.writes()
+    assert len(writes) == 1
+    assert writes[0][0][writes[0][0].index("--pointer") + 1] == sut.PROVIDER_POINTER
+    assert rdc.stored[sut.PROVIDER_POINTER] == sut.profile(API_KEY)
+    _assert_no_secret_outside_stdin(rdc, API_KEY, TOKEN)
+
+
+def test_a_rotated_key_replaces_and_an_unchanged_one_writes_nothing():
+    target = login_bench.target_for("us")
+    rdc = FakeRdc()
+    assert sut.seed(target, _env(), rdc) == "created"
+    rdc.calls.clear()
+    assert sut.seed(target, _env(), rdc) == "unchanged"
+    assert rdc.writes() == []
+    rotated = API_KEY + "-ROTATED"
+    assert sut.seed(target, _env(**{sut.API_KEY_ENV: rotated}), rdc) == "replaced"
+    assert rdc.stored[sut.PROVIDER_POINTER]["key"] == rotated
+    assert all(w[0][2] == "us-bench" for w in rdc.writes())
+
+
+def test_the_digest_matches_the_cli_canonical_form():
+    """The value packages/cli `config field get --digest` printed for this profile (measured 2026-11-29 on a scratch config)."""
+    probe = {
+        "format": "anthropic-messages",
+        "baseURL": "https://x/v1",
+        "key": "K",
+        "authScheme": "x-api-key",
+        "model": "m",
+        "capabilities": {
+            "tools": True,
+            "streaming": True,
+            "parallelToolCalls": True,
+            "vision": True,
+        },
+    }
+    assert sut.digest(probe) == "1750a046b4ed3ec8c4435a4083471b9a0e0300ed600d1bcad479ee3ae14fc1c8"
+    assert sut.digest("FAKE-TWO") == hashlib.sha256(b'"FAKE-TWO"').hexdigest()
+    assert sut.canonical_json(None) == "@null"
 
 
 def test_a_failed_read_is_never_taken_for_an_absent_provider():
@@ -58,47 +163,146 @@ def test_a_failed_read_is_never_taken_for_an_absent_provider():
                 return 6, ""
             return super().__call__(argv, env, stdin)
 
-    rdc = Flaky(present={sut.PROVIDER_POINTER})
+    rdc = Flaky(stored={sut.PROVIDER_POINTER: sut.profile(TOKEN, "bearer")})
     with pytest.raises(login_bench.LoginError, match=r"reading .* failed"):
         sut.seed(login_bench.target_for("eu"), _env(), rdc)
-    assert not [c for c in rdc.calls if "set" in c[0]]
+    assert rdc.writes() == []
 
 
-def test_second_run_is_a_no_op():
-    rdc = FakeRdc()
-    target = login_bench.target_for("eu")
-    sut.seed(target, _env(), rdc)
-    rdc.calls.clear()
-    assert sut.seed(target, _env(), rdc) == "exists"
-    assert not [c for c in rdc.calls if "set" in c[0]]
+def test_a_read_with_no_digest_writes_nothing():
+    def garbled(argv, _env, _stdin):
+        return (0, "not json") if "get" in argv else (0, "")
+
+    with pytest.raises(login_bench.LoginError, match="no digest"):
+        sut.seed(login_bench.target_for("eu"), _env(), garbled)
 
 
 @pytest.mark.parametrize(
     "server",
     ["https://account.rediacc.com", "https://eu.rediacc.cloud", "https://bench.rediacc.cloud"],
 )
-def test_refuses_a_non_bench_target(server):
+def test_production_and_other_targets_are_refused(server):
     rdc = FakeRdc()
     bad = login_bench.Target("eu", server, "rediacc", None, None)
     with pytest.raises(login_bench.LoginError) as err:
         sut.seed(bad, _env(), rdc)
     assert err.value.rc == 2
+    with pytest.raises(login_bench.LoginError) as smoke_err:
+        sut.smoke(bad, _env(), rdc)
+    assert smoke_err.value.rc == 2
     assert rdc.calls == []
-    assert TOKEN not in str(err.value)
+    assert API_KEY not in str(err.value)
 
 
-def test_unset_or_placeholder_token_skips():
-    rdc = FakeRdc()
-    target = login_bench.target_for("eu")
-    assert sut.seed(target, {"PATH": "/usr/bin"}, rdc) == "skipped"
-    assert sut.seed(target, _env(**{sut.CREDENTIAL_ENV: login_bench.PLACEHOLDER}), rdc) == "skipped"
-    assert rdc.calls == []
+@pytest.mark.parametrize(
+    "argv", [["--server", "https://eu.rediacc.cloud"], ["--config", "rediacc"]]
+)
+def test_main_refuses_a_production_target_before_any_read(argv, monkeypatch):
+    monkeypatch.setattr(sut, "_reexec", lambda *_: pytest.fail("re-exec before the refusal"))
+    assert sut.main(argv) == 2
+    assert sut.main(["smoke", *argv]) == 2
 
 
-def test_a_failed_write_names_no_secret():
+def test_a_failed_write_names_no_secret(capsys):
     def failing(argv, _env, _stdin):
-        return (1, "") if "get" in argv else (3, TOKEN)
+        return (sut.POINTER_ABSENT_RC, "") if "get" in argv else (3, API_KEY)
 
     with pytest.raises(login_bench.LoginError) as err:
         sut.seed(login_bench.target_for("eu"), _env(), failing)
-    assert TOKEN not in str(err.value)
+    assert API_KEY not in str(err.value)
+    assert API_KEY not in capsys.readouterr().err
+
+
+# The smoke verb.
+
+
+def _verdict(**fields):
+    base = {
+        "ok": True,
+        "latencyMs": 812,
+        "observed": {"tools": True, "streaming": True},
+        "profile": "anthropic",
+        "model": sut.MODEL,
+        "authScheme": "x-api-key",
+    }
+    return json.dumps({**base, **fields})
+
+
+class FakeSmoke:
+    def __init__(self, rc, out):
+        self.rc, self.out, self.calls = rc, out, []
+
+    def __call__(self, argv, env, stdin):
+        self.calls.append((list(argv), dict(env), stdin))
+        return self.rc, self.out
+
+
+def test_smoke_pass_prints_status_latency_and_capability(capsys):
+    fake = FakeSmoke(0, "noise\n" + _verdict())
+    assert sut.smoke(login_bench.target_for("eu"), _env(**{sut.SIGN_IN_ENV: TOKEN}), fake) == 0
+    err = capsys.readouterr().err
+    assert "PASS" in err
+    assert "812 ms" in err
+    assert "tools yes" in err
+    assert "streaming yes" in err
+    argv, env, stdin = fake.calls[0]
+    assert argv[-1].endswith("bench-ai-smoke.ts")
+    assert env["REDIACC_CONFIG"] == "eu-bench"
+    assert stdin is None
+    assert sut.API_KEY_ENV not in env
+    assert sut.SIGN_IN_ENV not in env
+    assert "RDC_DEV" not in env
+    assert API_KEY not in err
+
+
+def test_smoke_auth_error_is_reported_with_its_status_and_redacted(capsys):
+    """A provider message that quoted the key (a fake that misbehaves on purpose) still prints no key."""
+    out = _verdict(
+        ok=False,
+        reason="provider-error",
+        status=401,
+        message="invalid x-api-key " + API_KEY,
+        observed={"tools": False, "streaming": False},
+    )
+    assert sut.smoke(login_bench.target_for("eu"), _env(), FakeSmoke(1, out)) == 1
+    err = capsys.readouterr().err
+    assert "FAIL" in err
+    assert "HTTP 401" in err
+    assert "provider-error" in err
+    assert "invalid x-api-key" in err
+    assert API_KEY not in err
+    assert "<redacted>" in err
+
+
+def test_smoke_rate_limit_names_429(capsys):
+    out = _verdict(ok=False, reason="provider-error", status=429, message="rate_limit_error")
+    assert sut.smoke(login_bench.target_for("eu"), _env(), FakeSmoke(1, out)) == 1
+    assert "HTTP 429" in capsys.readouterr().err
+
+
+def test_smoke_with_no_profile_says_so():
+    out = json.dumps({"ok": False, "reason": "no-profile", "profile": None})
+    with pytest.raises(login_bench.LoginError, match="holds no AI profile"):
+        sut.smoke(login_bench.target_for("eu"), _env(), FakeSmoke(2, out))
+
+
+def test_a_crashed_smoke_is_a_clean_error_with_a_redacted_tail():
+    out = "\n" + sut.STDERR_MARK + "TypeError: boom near " + API_KEY
+    with pytest.raises(login_bench.LoginError) as err:
+        sut.smoke(login_bench.target_for("eu"), _env(), FakeSmoke(3, out))
+    assert "no verdict (exit 3)" in str(err.value)
+    assert "boom" in str(err.value)
+    assert API_KEY not in str(err.value)
+
+
+def test_smoke_exec_relays_stderr_only_on_a_crash(monkeypatch):
+    def fake_run(argv, **_kwargs):
+        rc = int(argv[-1])
+        return subprocess.CompletedProcess(argv, rc, stdout="{}", stderr="the sdk dump")
+
+    monkeypatch.setattr(sut.subprocess, "run", fake_run)
+    assert sut._smoke_exec(["x", "1"], {}, None) == (1, "{}")
+    rc, out = sut._smoke_exec(["x", "3"], {}, None)
+    assert rc == 3
+    assert sut.STDERR_MARK in out
+    assert "the sdk dump" in out
