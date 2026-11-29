@@ -3266,7 +3266,7 @@
           },
           "configRecoveryUnlock": {
             "other": "{{who}} hat den Konfigurationsspeicher am {{date}} mit einem Wiederherstellungscode entsperrt.",
-            "self": "Ihr Wiederherstellungscode hat den Konfigurationsspeicher am {{date}} entsperrt und ist damit verbraucht. Ersetzen Sie ihn: Öffnen Sie {{url}} und speichern Sie ein neues Wiederherstellungs-Kit."
+            "self": "Ihr Wiederherstellungscode hat den Konfigurationsspeicher am {{date}} entsperrt. Der Code funktioniert weiterhin. Falls Sie das nicht waren, ersetzen Sie ihn jetzt: Öffnen Sie {{url}} und speichern Sie ein neues Wiederherstellungs-Kit."
           }
         }
       }

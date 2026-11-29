@@ -2846,7 +2846,7 @@
           },
           "configRecoveryUnlock": {
             "other": "{{who}} unlocked config storage with a recovery code on {{date}}.",
-            "self": "Your recovery code unlocked config storage on {{date}} and is now spent. Replace it: open {{url}} and save a new recovery kit."
+            "self": "Your recovery code unlocked config storage on {{date}}. It still works. If it wasn't you, replace it now: open {{url}} and save a new recovery kit."
           }
         }
       }

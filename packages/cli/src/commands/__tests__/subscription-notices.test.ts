@@ -345,7 +345,7 @@ describe('subscription notices', () => {
     ],
     [false, 'other', { who: 'owner@example.com', date: '2026-11-29' }],
   ] as const)(
-    'summarizes a config_recovery_unlock notice (self=%s): the actor is told to replace the code',
+    'summarizes a config_recovery_unlock notice (self=%s): the actor gets the page that replaces the code',
     async (self, key, shown) => {
       respondWith([
         {

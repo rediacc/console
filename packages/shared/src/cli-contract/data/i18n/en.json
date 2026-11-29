@@ -2479,7 +2479,7 @@
   "commands.subscription.notices.summary.backupHealth": "{{count}} backup health item(s)",
   "commands.subscription.notices.summary.certExpiry": "{{track}} certificate {{number}} expires on {{date}}",
   "commands.subscription.notices.summary.configRecoveryUnlock.other": "{{who}} unlocked config storage with a recovery code on {{date}}.",
-  "commands.subscription.notices.summary.configRecoveryUnlock.self": "Your recovery code unlocked config storage on {{date}} and is now spent. Replace it: open {{url}} and save a new recovery kit.",
+  "commands.subscription.notices.summary.configRecoveryUnlock.self": "Your recovery code unlocked config storage on {{date}}. It still works. If it wasn't you, replace it now: open {{url}} and save a new recovery kit.",
   "commands.subscription.notices.summary.evalExpiry": "{{planCode}} evaluation expires on {{date}}",
   "commands.subscription.notices.summary.forensicsAnomaly.delayed": "{{detector}} detected an anomaly on {{repo}} on {{date}} and was delivered late. Timeline: {{path}}",
   "commands.subscription.notices.summary.forensicsAnomaly.live": "{{detector}} detected an anomaly on {{repo}} on {{date}}. Timeline: {{path}}",

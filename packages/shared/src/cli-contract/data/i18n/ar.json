@@ -2479,7 +2479,7 @@
   "commands.subscription.notices.summary.backupHealth": "{{count}} من بنود سلامة النسخ الاحتياطي",
   "commands.subscription.notices.summary.certExpiry": "تنتهي شهادة {{track}} رقم {{number}} في {{date}}",
   "commands.subscription.notices.summary.configRecoveryUnlock.other": "فتح {{who}} تخزين التكوين برمز استرداد في {{date}}.",
-  "commands.subscription.notices.summary.configRecoveryUnlock.self": "فتح رمز الاسترداد الخاص بك تخزين التكوين في {{date}} وأصبح الآن مستهلكًا. استبدله: افتح {{url}} واحفظ طقم استرداد جديدًا.",
+  "commands.subscription.notices.summary.configRecoveryUnlock.self": "فتح رمز الاسترداد الخاص بك تخزين التكوين في {{date}}. لا يزال الرمز صالحًا. إن لم تكن أنت، فاستبدله الآن: افتح {{url}} واحفظ طقم استرداد جديدًا.",
   "commands.subscription.notices.summary.evalExpiry": "تنتهي فترة تجربة {{planCode}} في {{date}}",
   "commands.subscription.notices.summary.forensicsAnomaly.delayed": "اكتشف {{detector}} شذوذًا في {{repo}} بتاريخ {{date}}، ووصل التنبيه متأخرًا. الجدول الزمني: {{path}}",
   "commands.subscription.notices.summary.forensicsAnomaly.live": "اكتشف {{detector}} شذوذًا في {{repo}} بتاريخ {{date}}. الجدول الزمني: {{path}}",

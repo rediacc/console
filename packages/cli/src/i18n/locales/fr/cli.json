@@ -3266,7 +3266,7 @@
           },
           "configRecoveryUnlock": {
             "other": "{{who}} a déverrouillé le stockage de configuration avec un code de récupération le {{date}}.",
-            "self": "Votre code de récupération a déverrouillé le stockage de configuration le {{date}} et il est désormais utilisé. Remplacez-le : ouvrez {{url}} et enregistrez un nouveau kit de récupération."
+            "self": "Votre code de récupération a déverrouillé le stockage de configuration le {{date}}. Il fonctionne toujours. Si ce n'était pas vous, remplacez-le dès maintenant : ouvrez {{url}} et enregistrez un nouveau kit de récupération."
           }
         }
       }

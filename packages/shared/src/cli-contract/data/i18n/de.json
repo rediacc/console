@@ -2479,7 +2479,7 @@
   "commands.subscription.notices.summary.backupHealth": "{{count}} Backup-Zustandsmeldung(en)",
   "commands.subscription.notices.summary.certExpiry": "Das {{track}}-Zertifikat {{number}} läuft am {{date}} ab",
   "commands.subscription.notices.summary.configRecoveryUnlock.other": "{{who}} hat den Konfigurationsspeicher am {{date}} mit einem Wiederherstellungscode entsperrt.",
-  "commands.subscription.notices.summary.configRecoveryUnlock.self": "Ihr Wiederherstellungscode hat den Konfigurationsspeicher am {{date}} entsperrt und ist damit verbraucht. Ersetzen Sie ihn: Öffnen Sie {{url}} und speichern Sie ein neues Wiederherstellungs-Kit.",
+  "commands.subscription.notices.summary.configRecoveryUnlock.self": "Ihr Wiederherstellungscode hat den Konfigurationsspeicher am {{date}} entsperrt. Der Code funktioniert weiterhin. Falls Sie das nicht waren, ersetzen Sie ihn jetzt: Öffnen Sie {{url}} und speichern Sie ein neues Wiederherstellungs-Kit.",
   "commands.subscription.notices.summary.evalExpiry": "Die Testphase von {{planCode}} endet am {{date}}",
   "commands.subscription.notices.summary.forensicsAnomaly.delayed": "{{detector}} hat auf {{repo}} am {{date}} eine Anomalie erkannt; die Meldung kam verspätet an. Zeitachse: {{path}}",
   "commands.subscription.notices.summary.forensicsAnomaly.live": "{{detector}} hat auf {{repo}} am {{date}} eine Anomalie erkannt. Zeitachse: {{path}}",

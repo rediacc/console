@@ -195,8 +195,8 @@ function securityIncidentSummary(p: Record<string, unknown>): string {
 
 /**
  * A recovery-code unlock of the config store (worklist #59196015). Every member's copy names who
- * and when; the actor's own copy (`self`) says the code is spent and names the portal page that
- * replaces it. Replacing a recovery code needs the browser: the new slot is written by a 2FA,
+ * and when; the actor's own copy (`self`) says the code still works and names the portal page
+ * that replaces it, for a use that was not theirs. Replacing a recovery code needs the browser: the new slot is written by a 2FA,
  * elevated portal session, so the CLI points there rather than doing it.
  */
 function configRecoveryUnlockSummary(p: Record<string, unknown>, portal: string): string {

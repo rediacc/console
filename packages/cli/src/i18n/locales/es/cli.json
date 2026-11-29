@@ -3266,7 +3266,7 @@
           },
           "configRecoveryUnlock": {
             "other": "{{who}} desbloqueó el almacenamiento de configuración con un código de recuperación el {{date}}.",
-            "self": "Tu código de recuperación desbloqueó el almacenamiento de configuración el {{date}} y ya está gastado. Sustitúyelo: abre {{url}} y guarda un kit de recuperación nuevo."
+            "self": "Tu código de recuperación desbloqueó el almacenamiento de configuración el {{date}}. Sigue funcionando. Si no fuiste tú, sustitúyelo ahora: abre {{url}} y guarda un kit de recuperación nuevo."
           }
         }
       }

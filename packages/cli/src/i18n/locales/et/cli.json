@@ -3266,7 +3266,7 @@
           },
           "configRecoveryUnlock": {
             "other": "{{who}} avas konfiguratsioonihoidla taastekoodiga ({{date}}).",
-            "self": "Sinu taastekoodiga avati konfiguratsioonihoidla ({{date}}) ja kood on nüüd ära kasutatud. Asenda see: ava {{url}} ja salvesta uus taastekomplekt."
+            "self": "Sinu taastekoodiga avati konfiguratsioonihoidla ({{date}}). Kood töötab edasi. Kui see polnud sina, asenda see kohe: ava {{url}} ja salvesta uus taastekomplekt."
           }
         }
       }
