@@ -511,23 +511,25 @@ STARVE_ROWS = [
 STARVE_OUT = {2: "bstarve", 3: "bstarve"}
 SOCK = {2: "socket:[9]", 3: "socket:[9]", 4: "socket:[9]"}
 starve_kw = {"stdin_blocked": {4: "socket:[9]"}.get, "fd0_of": SOCK.get, "cpu_of": {4: 0}.get}
-for live, label in (({"bstarve"}, "declared"), (None, "undeclared")):
-    got = run13(STARVE_ROWS, STARVE_OUT, live, **starve_kw)
+for live13, label in (({"bstarve"}, "declared"), (None, "undeclared")):
+    got = run13(STARVE_ROWS, STARVE_OUT, live13, **starve_kw)
     ck(
         "a %s starved cat is one stdin-starved finding at the task's top" % label,
         kinds(got) == [(2, B.STDIN_STARVED)],
         got,
     )
-    f = got[0] if got else None
+    fnd = got[0] if got else None
     ck(
         "%s: it is a kill order whose move is TaskStop on the task" % label,
-        f is not None and B.is_kill_order(f) and B.kill_command(f) == "TaskStop bstarve",
-        f and B.kill_command(f),
+        fnd is not None and B.is_kill_order(fnd) and B.kill_command(fnd) == "TaskStop bstarve",
+        fnd and B.kill_command(fnd),
     )
     ck(
         "%s: it names the blocked cat, its shell and the harness stdin" % label,
-        f is not None and "`cat` (pid 4, under shell 3)" in f.target and "socket:[9]" in f.target,
-        f and B.describe(f),
+        fnd is not None
+        and "`cat` (pid 4, under shell 3)" in fnd.target
+        and "socket:[9]" in fnd.target,
+        fnd and B.describe(fnd),
     )
 ck(
     "RED CONTROL: without the stdin read the declared starved shell is not reported (the 2026-11-29 gap)",
@@ -585,7 +587,7 @@ if os.path.isdir("/proc"):
                 time.sleep(0.05)
             ck(
                 "real: cat blocked reading a pipe on fd 0 is read as blocked",
-                bool(hit) and hit.startswith("pipe:"),
+                isinstance(hit, str) and hit.startswith("pipe:"),
                 hit,
             )
             ck(
@@ -650,10 +652,10 @@ with tempfile.TemporaryDirectory() as d:
         kinds(got) == [(2, B.STALLED)],
         got,
     )
-    f = got[0] if got else None
+    stall_f = got[0] if got else None
     ck(
         "stalled is advice, never a kill order",
-        f is not None and not B.is_kill_order(f) and B.kill_command(f) == "",
+        stall_f is not None and not B.is_kill_order(stall_f) and B.kill_command(stall_f) == "",
     )
     rep = B.live_work_report(got)
     ck(

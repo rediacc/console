@@ -1381,6 +1381,8 @@
       "WORKLIST_ALWAYS_FULL_MAX",
       "WORKLIST_ARCHIVE_HOURS",
       "WORKLIST_BGSWEEP_AGE_MIN",
+      "WORKLIST_BGSWEEP_STALL_AGE_MIN",
+      "WORKLIST_BGSWEEP_STALL_QUIET_MIN",
       "WORKLIST_BG_OUTPUT_DIR",
       "WORKLIST_BG_REPORT_MIN",
       "WORKLIST_BG_STALE_MIN",
@@ -4052,7 +4054,10 @@
       ],
       ".claude/hooks/stop/wl_bgsweep.py": [
         "CLAUDE_PID",
+        "TMPDIR",
         "WORKLIST_BGSWEEP_AGE_MIN",
+        "WORKLIST_BGSWEEP_STALL_AGE_MIN",
+        "WORKLIST_BGSWEEP_STALL_QUIET_MIN",
         "WORKLIST_HARNESS_PID"
       ],
       ".claude/hooks/stop/wl_boxaudit.py": [
@@ -4668,6 +4673,20 @@
         "class": "harness",
         "defaults": [
           "'20'"
+        ]
+      },
+      "WORKLIST_BGSWEEP_STALL_AGE_MIN": {
+        "kind": "tuning",
+        "class": "harness",
+        "defaults": [
+          "'120'"
+        ]
+      },
+      "WORKLIST_BGSWEEP_STALL_QUIET_MIN": {
+        "kind": "tuning",
+        "class": "harness",
+        "defaults": [
+          "'60'"
         ]
       },
       "WORKLIST_BG_OUTPUT_DIR": {
