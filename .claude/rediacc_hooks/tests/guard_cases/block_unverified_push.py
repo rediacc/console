@@ -393,7 +393,7 @@ FIXTURES = {
             },
         },
     ),
-    # A whole-gate carry: `"*"` over a gate whose receipt entry is null (it emits no `::finding::` lines), with a reason past the stricter 160-character bar.
+    # A whole-gate carry: `"*"` over a gate whose receipt entry is null (it emits no `::finding::` lines), with a reason past the stricter 160-character bar that names an operator ruling (ASKED:<minute>Z).
     "push-red-carried": lambda p: _repo_with_receipt(
         p,
         {
@@ -414,6 +414,7 @@ FIXTURES = {
                         "A reason of at least one hundred and sixty characters, because a whole-gate "
                         "carry is only for a gate that emits no finding keys yet, and the bar for "
                         "carrying everything it will ever report is higher than for carrying one key."
+                        " Operator ruling ASKED:2026-11-27T15:26Z."
                     ),
                 }
             ],

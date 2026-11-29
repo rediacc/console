@@ -363,7 +363,7 @@ check("a key carried under another gate stays `trouble`", st, "trouble")
 # "*" cannot be told from the gate's own crash.
 st, det, _f = trouble(
     [BRANCH],
-    carry_doc([{"gate": GATE, "findings": "*", "reason": "y" * 170}]),
+    carry_doc([{"gate": GATE, "findings": "*", "reason": "y" * 170 + " ASKED:2026-11-27T15:26Z"}]),
     {"112766678846": job(112766678846)},
     {"112766678846": step_log(GATE, [KEY])},
 )
