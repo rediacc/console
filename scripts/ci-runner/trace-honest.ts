@@ -49,6 +49,7 @@ import {
   LOCK_REL,
   liveGroupCount,
   logCapCases,
+  moduleCacheRefusal,
   needsClosure,
   pidRunning,
   REPO_ROOT,
@@ -995,6 +996,12 @@ async function main(argv: string[]): Promise<number> {
     console.error(`trace-honest: VACUOUS: ${args.root} lists no tracked file; refusing a verdict`);
     return 1;
   }
+  const cacheRefusal =
+    args.mode !== 'sparse' ? moduleCacheRefusal(view.root, view.files, view.gitlinks) : undefined;
+  if (cacheRefusal !== undefined) {
+    console.error(`trace-honest: REFUSED. ${cacheRefusal}`);
+    return 1;
+  }
   const findings: Finding[] = [];
   let traced = 0;
   let sparsed = 0;
@@ -1580,7 +1587,8 @@ async function selftest(): Promise<number> {
     const lockRows: LockEntry[] = [
       {
         id: 'g:honest',
-        run: 'cat a.txt >/dev/null',
+        // Red when its env turns the vitest module cache on: the cold-cache control below runs it under VITEST_FS_MODULE_CACHE=1.
+        run: 'test "${VITEST_FS_MODULE_CACHE:-0}" = 0 && cat a.txt >/dev/null',
         gate: true,
         paths: ['a.txt'],
         pathsOrigin: 'traced',
@@ -1678,6 +1686,28 @@ async function selftest(): Promise<number> {
         `${mode} mode fails the undeclared-read fixture (rc=${liar.status})`
       );
     }
+    // The trace forces the vitest module cache off whatever the caller exports, so a warm cache never decides a verdict (PR-TASK 79b7e92e).
+    const warmEnv = spawnSync(tsx, [self, '--root', dir, '--mode', 'trace', '--gate', 'g:honest'], {
+      encoding: 'utf8',
+      env: { ...process.env, VITEST_FS_MODULE_CACHE: '1' },
+    });
+    check(
+      warmEnv.status === 0,
+      `a caller exporting VITEST_FS_MODULE_CACHE=1 still traces the gate with the cache off (rc=${warmEnv.status}) ${warmEnv.status === 0 ? '' : warmEnv.stderr.slice(-400)}`
+    );
+    // A tracked config setting fsModuleCache would beat that env: the trace refuses, and passes again once it is gone.
+    const cachePlant = path.join(dir, 'vitest.config.ts');
+    fs.writeFileSync(cachePlant, 'export default { test: { fsModuleCache: true } };\n');
+    spawnSync('git', ['add', '--', 'vitest.config.ts'], { cwd: dir, env });
+    const planted = run('--mode', 'trace', '--gate', 'g:honest');
+    spawnSync('git', ['rm', '-q', '-f', '--', 'vitest.config.ts'], { cwd: dir, env });
+    const unplanted = run('--mode', 'trace', '--gate', 'g:honest');
+    check(
+      planted.status === 1 &&
+        planted.err.includes('vitest.config.ts sets fsModuleCache') &&
+        unplanted.status === 0,
+      `a tracked config setting fsModuleCache is refused, and the plant removed passes (rc=${planted.status}, then ${unplanted.status})`
+    );
     const py = run('--mode', 'trace', '--gate', 'g:py');
     check(
       py.status === 0,

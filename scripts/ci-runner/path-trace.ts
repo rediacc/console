@@ -1803,6 +1803,49 @@ export interface TraceRun {
   logBytes: number;
 }
 
+/**
+ * Every traced command runs with the vitest module cache OFF, so a trace records the cold read set a fresh CI checkout sees, never the smaller set a warm dev clone reads (PR-TASK 79b7e92e). On a cache miss vitest transforms each module again and reads each tsconfig.json on the way and the sources a workspace dist's source maps name; on a hit it reads neither, so one gate traced PASS warm and FAIL cold on the same tree (check:test-provisioning, 2026-11-30, 4 tsconfig.json reads).
+ * vitest 5 honours VITEST_FS_MODULE_CACHE only while no config sets `fsModuleCache` (index chunk: "the config and the CLI take priority over the environment"); moduleCacheOverrides names any config that would silently defeat it.
+ */
+export const COLD_CACHE_ENV: Readonly<Record<string, string>> = { VITEST_FS_MODULE_CACHE: '0' };
+
+/** The tracked vitest configs (vitest.config.* / vite.config.*) whose text sets `fsModuleCache` itself, which would override COLD_CACHE_ENV and let a warm cache shrink a trace again. `fsModuleCachePath` is only a location and is not matched. */
+export function moduleCacheOverrides(files: readonly { rel: string; text: string }[]): string[] {
+  return files
+    .filter(({ rel }) => /(^|\/)vite(st)?\.config\.[cm]?[jt]s$/.test(rel))
+    .filter(({ text }) => /\bfsModuleCache\b(?!Path)\s*[:=]/.test(text))
+    .map(({ rel }) => rel);
+}
+
+/** The refusal when a tracked vitest config overrides COLD_CACHE_ENV, or undefined. A submodule's own tracked configs count too: its vitest runs under the same env. */
+export function moduleCacheRefusal(
+  root: string,
+  tracked: readonly string[],
+  gitlinks: readonly string[] = []
+): string | undefined {
+  const inSubmodules = gitlinks.flatMap((sm) => {
+    const r = spawnSync('git', ['-C', path.join(root, sm), 'ls-files', '-z'], { encoding: 'utf8' });
+    return r.status === 0
+      ? r.stdout
+          .split('\0')
+          .filter(Boolean)
+          .map((f) => `${sm}/${f}`)
+      : [];
+  });
+  const files = [...tracked, ...inSubmodules]
+    .filter((rel) => /(^|\/)vite(st)?\.config\.[cm]?[jt]s$/.test(rel))
+    .flatMap((rel) => {
+      try {
+        return [{ rel, text: fs.readFileSync(path.join(root, rel), 'utf8') }];
+      } catch {
+        return [];
+      }
+    });
+  const over = moduleCacheOverrides(files);
+  if (over.length === 0) return undefined;
+  return `${over.join(', ')} set${over.length === 1 ? 's' : ''} fsModuleCache in config, which beats the VITEST_FS_MODULE_CACHE=0 every trace exports, so a warm module cache would shrink the traced read set below what a cold CI checkout reads. Remove the setting (a cold trace needs the env to win).`;
+}
+
 /** The default `--max-log-mb` (PLAN-host-temp-disposal D4): one traced run wrote 27 GB in an hour before the limit. */
 export const DEFAULT_MAX_LOG_MB = 8192;
 /** The strace exit status of a trace the log limit killed; 125 is timeout(1)'s own "the command could not run" slot, distinct from 124 (timeout) and 127. */
@@ -1930,7 +1973,7 @@ async function traceIn(
   const outFd = fs.openSync(outFile, 'w');
   const straceErrFile = path.join(dir, 'strace-stderr.txt');
   const straceErrFd = fs.openSync(straceErrFile, 'w');
-  const env = { ...(opts.env ?? process.env), UV_USE_IO_URING: '0' };
+  const env = { ...(opts.env ?? process.env), UV_USE_IO_URING: '0', ...COLD_CACHE_ENV };
   let capped = false;
   const exit = await new Promise<number>((resolve) => {
     // Its own group (a timeout kills the whole tree) carrying the runner-death watch: a SIGKILLed path-trace runs no handler, and strace plus its tracees would otherwise outlive it.
@@ -2792,7 +2835,10 @@ async function main(argv: string[]): Promise<number> {
     );
     return 2;
   }
-  const refusal = traceRefusal({ noSeccomp: args.noSeccomp });
+  const rootView = repoView(args.root);
+  const refusal =
+    traceRefusal({ noSeccomp: args.noSeccomp }) ??
+    moduleCacheRefusal(args.root, rootView.files, rootView.gitlinks);
   if (refusal !== undefined) {
     console.error(`path-trace: REFUSED. ${refusal}`);
     return 1;
@@ -2828,7 +2874,7 @@ async function main(argv: string[]): Promise<number> {
       else if (why !== 'declares paths already') untraced.set(e.id, why);
     }
   }
-  const view = repoView(args.root);
+  const view = rootView;
   if (view.files.length === 0) {
     console.error(
       `path-trace: ${args.root} tracks ZERO files; a fold against nothing means nothing.`
@@ -3887,6 +3933,40 @@ async function selftest(): Promise<number> {
     vraw.kind === 'whole-tree' && vraw.reason.startsWith('network'),
     'the raw record keeps the network peers, so --refold re-derives the network verdict'
   );
+  // A config that sets fsModuleCache beats the env every trace exports; only that key in a vitest or vite config is refused.
+  check(
+    moduleCacheOverrides([
+      { rel: 'packages/x/vitest.config.ts', text: 'test: { fsModuleCache: true }' },
+      { rel: 'w/vite.config.mjs', text: 'cfg.test.fsModuleCache = true' },
+    ]).join() === 'packages/x/vitest.config.ts,w/vite.config.mjs',
+    'a vitest or vite config setting fsModuleCache is named as overriding the cold-cache env'
+  );
+  check(
+    moduleCacheOverrides([
+      { rel: 'packages/x/vitest.config.ts', text: 'test: { fsModuleCachePath: "/c" }' },
+      { rel: 'scripts/notes.ts', text: 'fsModuleCache: true' },
+      { rel: 'packages/x/vitest.config.ts.bak', text: 'fsModuleCache: true' },
+    ]).length === 0,
+    'CONTROL: fsModuleCachePath, and fsModuleCache outside a config file, are not overrides'
+  );
+  {
+    const cdir = fs.mkdtempSync(path.join(runRoot('path-trace-'), 'cache-'));
+    try {
+      fs.writeFileSync(path.join(cdir, 'vitest.config.ts'), 'export default { test: {} };\n');
+      const clean = moduleCacheRefusal(cdir, ['vitest.config.ts']);
+      fs.writeFileSync(
+        path.join(cdir, 'vitest.config.ts'),
+        'export default { test: { fsModuleCache: true } };\n'
+      );
+      const planted = moduleCacheRefusal(cdir, ['vitest.config.ts']);
+      check(
+        clean === undefined && planted?.startsWith('vitest.config.ts sets fsModuleCache') === true,
+        `moduleCacheRefusal refuses a planted fsModuleCache config and passes it once removed (${planted ?? 'no refusal'})`
+      );
+    } finally {
+      fs.rmSync(cdir, { recursive: true, force: true });
+    }
+  }
   check(
     straceArgv('/x/t', 'true').includes(`trace=${TRACE_SYSCALLS}`) &&
       TRACE_SYSCALLS.split(',').includes('connect') &&
@@ -4810,6 +4890,14 @@ async function selftest(): Promise<number> {
     );
     const rr = await traceCommand('exit 3', dir);
     check(rr.exit === 3, 'CONTROL: the traced command exit code survives strace');
+    // A caller env that turns the vitest module cache on is overridden: the traced gate always sees it off, so a warm cache cannot shrink its read set (PR-TASK 79b7e92e).
+    const cold = await traceCommand('test "$VITEST_FS_MODULE_CACHE" = 0', dir, {
+      env: { ...process.env, VITEST_FS_MODULE_CACHE: '1' },
+    });
+    check(
+      cold.exit === 0,
+      `a trace runs its gate with VITEST_FS_MODULE_CACHE=0 even when the caller exports 1 (exit ${cold.exit})`
+    );
     const ns = await traceCommand('cat in/a.txt >/dev/null', dir, { noSeccomp: true });
     check(
       ns.exit === 0 && ns.access.files.has(`${real}/in/a.txt`),
