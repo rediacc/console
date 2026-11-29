@@ -15,6 +15,19 @@
  * Usage:
  *   tsx scripts/ci-runner/trace-honest.ts [--mode trace|sparse|both] [--quick [--base <ref>]] [--rotation <i>/<n>|auto] [--gate <id> ...] [--origin declared|traced] [--sparse-top N] [--jobs N] [--max-log-mb N] [--list]
  *   tsx scripts/ci-runner/trace-honest.ts --selftest
+ *
+ * AS A GATE (check:ci-gate-paths-honest, PLAN-ciquick-cpu.md W3.3). Locally `--quick --mode trace` judges the gates a push changed against the push base. In CI the quality-i18n step installs strace, builds the CLI and passes `--base origin/${GITHUB_BASE_REF:-main}`, since a workflow checkout is detached and no push base resolves from a branch; that lane checks out full history, which the merge-base needs. The full rotation is `--rotation auto --mode both --sparse-top 10`; it has no scheduled CI home yet (ci-drift.yml, which the plan named, was retired, and one 15-minute lane cannot hold the union of setups a third of the estate needs), so it runs by hand.
+ *
+ * ---- gate ----
+ * id: check:ci-gate-paths-honest
+ * step: Gate paths are honest
+ * run: npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace
+ * lane: quality-i18n
+ * needs: node
+ * emit: false
+ * blocker: BLOCKER: the step installs strace, builds the CLI and passes a --base derived from GITHUB_BASE_REF before the gate runs; an emitted step carries one command line, so it would run with no strace and no base and refuse every push.
+ * why: carry is sound only while a gate's declared inputs name everything it reads; a glob that misses one input keeps a green across a change to that input.
+ * ---- end gate ----
  */
 import { type ChildProcess, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -59,6 +72,7 @@ import {
   type LockEntry,
   traceFindings,
 } from './trace-judge.js';
+import { TRACE_LEDGER } from './trace-ledger.js';
 
 /** Read-only toolchain caches the sparse directory links rather than copies (quick-clone.ts LINKED_CACHES). */
 const LINKED_CACHES = ['.ci/cache/toolchain', '.ci/cache/bin', '.venv'];
@@ -711,6 +725,18 @@ function costOf(root: string): (id: string) => number {
   return (id) => d[id]?.ewma ?? UNPRICED_MS;
 }
 
+/**
+ * The cost a rotation deals by: each gate's traced seconds in the TRACKED trace ledger. NOT the gate-durations cache: that file is rewritten by every ci:quick run on the machine, so `--rotation 1/3` and `--rotation 3/3` taken an hour apart dealt from different costs and overlapped, while gates fell between them (2026-11-29: check:ci-guard-mutations sat in bucket 1 and bucket 3 of one tree). From the ledger, one tree always gives the same three buckets.
+ */
+export function ledgerCost(
+  ledger: Readonly<Record<string, { seconds?: number }>>
+): (id: string) => number {
+  return (id) => {
+    const s = ledger[id]?.seconds;
+    return typeof s === 'number' && Number.isFinite(s) && s > 0 ? s * 1000 : UNPRICED_MS;
+  };
+}
+
 async function pool<T>(
   items: readonly T[],
   jobs: number,
@@ -811,7 +837,7 @@ async function main(argv: string[]): Promise<number> {
     scope = `quick: ${changed.size} changed file(s) since ${via} (${mergeBase.slice(0, 10)})`;
   } else if (args.rotation !== undefined) {
     const { index, of } = rotationIndex(args.rotation, new Date());
-    selected = rotation([...byId.keys()], costOf(args.root), index, of).map((id) => ({
+    selected = rotation([...byId.keys()], ledgerCost(TRACE_LEDGER), index, of).map((id) => ({
       id,
       why: `rotation ${index}/${of}`,
     }));
@@ -1225,6 +1251,21 @@ async function selftest(): Promise<number> {
     r1.join() === 'a,d' && r2.join() === 'b,c',
     'rotation deals longest first onto the lightest bucket, and the buckets partition the set'
   );
+  const ledger = { a: { seconds: 10 }, b: { seconds: 9 }, c: { seconds: 2 }, d: { seconds: 1 } };
+  const ids = ['a', 'b', 'c', 'd'];
+  const lc = ledgerCost(ledger);
+  const dealt = [1, 2].map((i) => rotation(ids, lc, i, 2).join());
+  check(
+    dealt.join('|') === 'a,d|b,c' && lc('zzz') === UNPRICED_MS && lc('a') === 10_000,
+    'a rotation dealt from the tracked trace ledger gives the same buckets as its seconds say, and an unledgered gate is priced at the default'
+  );
+  // CONTROL: the volatile cost the rotation used to read. A cache that re-priced d between two bucket runs moved d into the other bucket, so 1/2 then 2/2 judged d twice or never.
+  const before = rotation(ids, cost, 1, 2).join();
+  const after = rotation(ids, (id) => (id === 'd' ? 50 : cost(id)), 1, 2).join();
+  check(
+    before !== after && rotation(ids, ledgerCost(ledger), 1, 2).join() === dealt[0],
+    'CONTROL: re-pricing one gate in a mutable cost source moves the buckets, which is why the rotation reads the tracked ledger'
+  );
   check(
     rotationIndex('auto', new Date(Date.UTC(2026, 0, 1))).index === 1 &&
       rotationIndex('auto', new Date(Date.UTC(2026, 0, 2))).index === 2,
@@ -1419,6 +1460,32 @@ async function selftest(): Promise<number> {
     check(
       full.status === 0 && full.err.includes('selected (rotation 1/7)'),
       `CONTROL: a non-empty rotation bucket still lists and exits 0 (rc=${full.status})`
+    );
+    // WIRING: main deals the rotation from the tracked ledger, so re-pricing every candidate in the root's gate-durations cache moves no gate between buckets. Against the old cost source this fails: the cache below inverts the order.
+    const listed = (): string =>
+      spawnSync(tsx, [self, '--root', dir, '--rotation', '1/2', '--list'], { encoding: 'utf8' })
+        .stdout;
+    const durRel = path.join(dir, DURATIONS_REL);
+    fs.mkdirSync(path.dirname(durRel), { recursive: true });
+    const lockIds = (
+      JSON.parse(fs.readFileSync(path.join(dir, LOCK_REL), 'utf8')) as LockEntry[]
+    ).map((e) => e.id);
+    fs.writeFileSync(
+      durRel,
+      JSON.stringify(Object.fromEntries(lockIds.map((id, i) => [id, { ewma: (i + 1) * 1000 }])))
+    );
+    const cheapFirst = listed();
+    fs.writeFileSync(
+      durRel,
+      JSON.stringify(
+        Object.fromEntries(lockIds.map((id, i) => [id, { ewma: (lockIds.length - i) * 7919 }]))
+      )
+    );
+    const dearFirst = listed();
+    fs.rmSync(durRel, { force: true });
+    check(
+      cheapFirst !== '' && cheapFirst === dearFirst,
+      'a rotation bucket is the same set whatever the gate-durations cache says, since it deals from the tracked trace ledger'
     );
     const tmpSparse = (): number => fs.readdirSync(runRoot('trace-honest-')).length;
     const sparseBefore = tmpSparse();

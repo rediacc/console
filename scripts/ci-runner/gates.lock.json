@@ -24879,6 +24879,34 @@
     }
   },
   {
+    "id": "check:ci-gate-paths-honest",
+    "run": "npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace",
+    "gate": true,
+    "needs": [
+      "build:packages",
+      "build:cli"
+    ],
+    "heavy": true,
+    "mutex": [
+      "tree:repo"
+    ],
+    "writesTree": "re-runs the selected gates in the checkout under strace, and gates that write gitignored caches or build output write them there",
+    "paths": [
+      ".ci/policy/carry-exempt.json",
+      "scripts/ci-runner/trace-honest.ts"
+    ],
+    "pathsOrigin": "declared",
+    "leaves": [
+      "scripts/ci-runner/trace-honest.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-i18n",
+      "step": "Gate paths are honest"
+    }
+  },
+  {
     "id": "check:ci-setup-port-parity",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.setup.port_parity",
     "gate": true,

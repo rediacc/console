@@ -290,6 +290,11 @@
       "id": "check:ci-release-note-trailers",
       "reason": "Carries PR_BASE_REF, PR_HEAD_REF and PR_HEAD_SHA env entries and reads the trailers of the commits between them, so its verdict depends on git history rather than tracked content alone (input-hash.ts never carries an env entry; this row names why).",
       "kind": "history"
+    },
+    {
+      "id": "check:ci-gate-paths-honest",
+      "reason": "Selects the gates to re-trace from the change set between HEAD and its push base (the merge-base with origin/main or the upstream, quick-select.ts resolvePushBase), so its verdict moves as the base advances while every tracked input it reads stays byte-identical.",
+      "kind": "history"
     }
   ]
 }

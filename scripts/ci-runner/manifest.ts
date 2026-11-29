@@ -23605,6 +23605,29 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    // PLAN-ciquick-cpu A3, W3.3. Carry is sound only while every gate's declared inputs name what it reads: this re-traces, under strace, each paths-bearing gate whose lock entry or leaf closure changed since the push base, and reds on a read, listing or index scan its paths, lists and names do not declare.
+    id: 'check:ci-gate-paths-honest',
+    run: 'npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace',
+    gate: true,
+    // A traced gate reads the shared and CLI build output (path-trace's needs edges), so both producers run first and the trace sees what the gate sees in its own lane.
+    needs: ['build:packages', 'build:cli'],
+    heavy: true,
+    // check:ci-gate-tree-writes: it runs the selected gates in the real checkout, and some of those write their own gitignored output there.
+    mutex: ['tree:repo'],
+    writesTree:
+      're-runs the selected gates in the checkout under strace, and gates that write gitignored caches or build output write them there',
+    // DECLARED, NOT TRACED: path-trace cannot trace a gate that itself runs strace (a traced process may not ptrace; the nested run refuses), so this names what it reads before it selects anything, beside the lock under scripts/ci-runner/** (a global input). The gates it re-runs are judged against their own inputs, and as a carry-exempt history reader it always runs, so these paths never carry a verdict.
+    paths: ['.ci/policy/carry-exempt.json', 'scripts/ci-runner/trace-honest.ts'],
+    pathsOrigin: 'declared',
+    leaves: ['scripts/ci-runner/trace-honest.ts'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-i18n',
+      step: 'Gate paths are honest',
+    },
+  },
+  {
     // E1. The shadow ledger (deleted in commit:936280cd35) proved the bash and Python `setup` agreed over five frozen trees and says nothing about tomorrow's, so the phase ORDER is re-derived from both implementations on every run. Order and not just the set: swapping two phases leaves the finding count and the name set identical, so an unordered comparison passes it.
     id: 'check:ci-setup-port-parity',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.setup.port_parity',

@@ -146,6 +146,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-gate-contract | quality-code / Gate contract | yes | no |
 | check:ci-gate-cwd-independence | quality-code / Gate cwd independence | yes | no |
 | check:ci-gate-mutations | quality-code / Gate mutations | yes | no |
+| check:ci-gate-paths-honest | quality-i18n / Gate paths are honest | yes | no |
 | check:ci-gate-prerequisites | quality-code / Gate prerequisites | yes | no |
 | check:ci-gate-reachability-coverage | quality-static / Gate-reachability probe agrees with registrations | yes | no |
 | check:ci-gate-test-real-file-plants | quality-code / Gate-test real-file plants | yes | no |

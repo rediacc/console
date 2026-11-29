@@ -329,7 +329,7 @@ Scans: scripts/ci-runner/gates.lock.json, folded to one row per CI lane.
 | step / quality-code | 106 | 106 | 14 |
 | step / quality-content | 49 | 49 | 4 |
 | step / quality-go | 16 | 16 | 4 |
-| step / quality-i18n | 39 | 38 | 3 |
+| step / quality-i18n | 40 | 39 | 3 |
 | step / quality-packages | 14 | 14 | 5 |
 | step / quality-pytest | 1 | 1 | 1 |
 | step / quality-renet | 1 | 1 | 1 |
