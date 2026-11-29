@@ -309,6 +309,8 @@ def static_half(root: pathlib.Path, *, literals: bool = True) -> Static:
                     "fix the row with `cf_inventory target set`, or the tree it names (%s)" % PLAN,
                 )
             )
+            # A refused row still EXISTS: the region checks below must not also report its id as having no row.
+            seen.add(rid)
             continue
         if rid in seen:
             findings.append(
@@ -360,7 +362,7 @@ def static_half(root: pathlib.Path, *, literals: bool = True) -> Static:
             gap,
             "",
             "no inventory row carries it",
-            "cf_inventory target add ... (%s, The hook)" % PLAN,
+            "cf_inventory target add ... (%s)" % PLAN,
         )
         for gap in gaps
     )

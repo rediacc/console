@@ -8,8 +8,11 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING
 
+import pytest
+
 from rediacc_ci import paths
-from rediacc_ci.housekeeping import cf_inventory
+from rediacc_ci.core import bws_env
+from rediacc_ci.housekeeping import cf_inventory, cf_leftovers
 from rediacc_ci.quality import deploy_inventory as DI
 
 if TYPE_CHECKING:
@@ -273,3 +276,91 @@ def test_zero_capabilities_and_no_baseline_are_never_green(tmp_path):
 
 def test_the_selftest_holds():
     assert DI.selftest() == 0
+
+
+def test_a_refused_shared_region_row_is_not_also_reported_as_missing(tmp_path):
+    """Review f90b52f7.2: a row validate_target refuses exists, so the region check must not add a misleading 'a regions.json id with no row' beside its own M3."""
+    root = fixture(tmp_path)
+
+    def refuse(doc):
+        row = next(t for t in doc["targets"] if str(t.get("id", "")).startswith("shared-region:"))
+        row["kind"] = "no-such-kind"
+
+    edit(root, refuse)
+    buf = DI._Buf()
+    assert DI.check(root, baseline_path=root / ".ci/policy" / DI.BASELINE_NAME, out=buf) == 1
+    assert "a regions.json id with no row" not in buf.text
+    assert "RED M3 shared-region:" in buf.text
+
+
+def test_the_coverage_gap_message_names_the_verb_and_the_plan_only(tmp_path, monkeypatch):
+    """Review f90b52f7.6: the closing text of a coverage gap read `(PLAN-cloud-inventory, The hook)`."""
+    root = fixture(tmp_path)
+    monkeypatch.setattr(cf_inventory, "coverage_gaps", lambda _doc, _root: ["worker:orphan"])
+    buf = DI._Buf()
+    DI.check(root, baseline_path=root / ".ci/policy" / DI.BASELINE_NAME, out=buf)
+    assert "cf_inventory target add ... (%s)" % DI.PLAN in buf.text
+    assert "The hook" not in buf.text
+
+
+class _Store:
+    """The bws seams `_hydrate` reaches, as the module names them."""
+
+    def __init__(self, monkeypatch, refusal):
+        self.bws_env = bws_env
+        monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+        monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
+        self.asked = []
+
+        def hydrate(profile):
+            self.asked.append(profile)
+            if refusal is None:
+                return {"CLOUDFLARE_API_TOKEN": "t", "CLOUDFLARE_ACCOUNT_ID": "a"}
+            raise bws_env.RefusalError(list(refusal))
+
+        monkeypatch.setattr(cf_leftovers, "hydrate_credentials", hydrate)
+
+
+def test_hydrate_with_no_bws_store_is_cannot_run(monkeypatch):
+    """Review f90b52f7.4: no token or no binary is exit 77, never a refusal that reads as unchecked."""
+    for which in (bws_env.NO_TOKEN, bws_env.NO_BINARY):
+        _Store(monkeypatch, which)
+        assert DI._hydrate() == DI.CANNOT_RUN_EXIT
+
+
+def test_hydrate_refused_by_every_profile_is_2_and_a_filled_one_is_none(monkeypatch):
+    store = _Store(monkeypatch, bws_env.LIST_FAILED)
+    assert DI._hydrate() == 2
+    assert len(store.asked) >= 1
+    _Store(monkeypatch, None)
+    assert DI._hydrate() is None
+    assert DI.os.environ["CLOUDFLARE_API_TOKEN"] == "t"
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
+    monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID")
+
+
+@pytest.mark.parametrize(
+    ("hydrated", "static_red", "want"),
+    [(DI.CANNOT_RUN_EXIT, False, DI.CANNOT_RUN_EXIT), (DI.CANNOT_RUN_EXIT, True, 1), (2, False, 2)],
+)
+def test_main_exit_codes_for_the_company_half_that_cannot_run(
+    tmp_path, monkeypatch, hydrated, static_red, want
+):
+    """Review f90b52f7.4: no store is 77 (blocked), an unhydratable store is 2 (unchecked), and a static red wins with 1."""
+    root = fixture(tmp_path)
+    if static_red:
+        edit(root, lambda d: d["targets"][0].pop("capabilities"))
+    monkeypatch.setattr(DI.paths, "repo_root", lambda: root)
+    monkeypatch.setattr(DI, "_hydrate", lambda: hydrated)
+    assert DI.main([]) == want
+
+
+def test_main_static_never_asks_the_store(tmp_path, monkeypatch):
+    root = fixture(tmp_path)
+    monkeypatch.setattr(DI.paths, "repo_root", lambda: root)
+
+    def forbidden():
+        raise AssertionError("--static asked the bws store")
+
+    monkeypatch.setattr(DI, "_hydrate", forbidden)
+    assert DI.main(["--static"]) == 0
