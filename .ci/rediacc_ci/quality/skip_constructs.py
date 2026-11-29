@@ -386,7 +386,8 @@ def py_skips(path: str, text: str) -> list[Construct]:
         kind = _py_kind(node, names)
         if not kind:
             continue
-        index = node.lineno - 1
+        lineno: int = getattr(node, "lineno", 0)
+        index = lineno - 1
         admitted = ""
         if asked_at(lines, index):
             admitted = "asked"
@@ -410,7 +411,7 @@ def py_skips(path: str, text: str) -> list[Construct]:
                     condition = holder.test
             if py_is_platform(condition):
                 admitted = "platform"
-        found.append(Construct("py-skip", path, node.lineno, normalize(lines[index]), admitted))
+        found.append(Construct("py-skip", path, lineno, normalize(lines[index]), admitted))
     return sorted(found, key=lambda c: c.line)
 
 
@@ -699,7 +700,7 @@ def report(root: pathlib.Path, constructs: list[Construct], summary: list[str]) 
         )
     current = keys_for(constructs)
     new, gone = judge(baseline, current)
-    by_line = {}
+    by_line: dict[tuple[str, str, str], list[int]] = {}
     for item in constructs:
         if not item.admitted:
             by_line.setdefault((item.cls, item.path, item.text), []).append(item.line)
@@ -776,7 +777,9 @@ GO_TEST = "go" + " test"
 
 
 def selftest() -> int:
-    cases: list[tuple[str, int, int]] = []  # (name, expected unadmitted, got)
+    cases: list[
+        tuple[str, tuple[int, int], tuple[int, int]]
+    ] = []  # (name, expected (unadmitted, admitted), got)
 
     def expect(name: str, found: list[Construct], unadmitted: int, admitted: int = 0) -> None:
         got_u = sum(1 for c in found if not c.admitted)
@@ -1095,9 +1098,10 @@ def selftest() -> int:
             % (RED, name, want, got, NC),
             file=sys.stderr,
         )
-    for path, want, got in route_fail:
+    for path, want_classes, got_classes in route_fail:
         print(
-            "%s✗ selftest routing: %s: want %s, got %s%s" % (RED, path, want, got, NC),
+            "%s✗ selftest routing: %s: want %s, got %s%s"
+            % (RED, path, want_classes, got_classes, NC),
             file=sys.stderr,
         )
     if not key_ok:

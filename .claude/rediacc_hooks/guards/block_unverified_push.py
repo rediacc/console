@@ -371,9 +371,10 @@ def star_rulings(doc):
         if not isinstance(entry, dict) or entry.get("findings") != "*":
             continue
         gate = entry.get("gate")
-        if carried.get(gate) != "*":
+        if not isinstance(gate, str) or carried.get(gate) != "*":
             continue
-        reason = entry.get("reason") if isinstance(entry.get("reason"), str) else ""
+        raw_reason = entry.get("reason")
+        reason = raw_reason if isinstance(raw_reason, str) else ""
         minutes = {m.group(0)[len("ASKED:") : -1] for m in STAR_ASKED_RE.finditer(reason)}
         if minutes:
             out.setdefault(gate, []).append((reason, minutes))
