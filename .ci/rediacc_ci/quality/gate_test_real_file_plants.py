@@ -552,6 +552,12 @@ def controls() -> None:
         if got["test_tracked_local_probe.py"][3] != "tracked":
             _fail("a never-read LOCAL probe on a TRACKED path must reclassify as a clobber")
 
+        # 7c. A file listed and then removed before it is read (another gate's selftest plants and removes probes under the scanned tree) is skipped, not a crash and not a finding.
+        if scan([d / "test_removed_between_listing_and_read.py"]):
+            _fail(
+                "a path that no longer exists produced a finding; the FileNotFoundError skip broke"
+            )
+
         # 8. A FIFTH shape: `shutil.copy2(mutated, X)` plants by COPYING a doctored file ONTO the real path, not by calling a write method on it. `X` is an argument, not a receiver, so the attribute-call scan above cannot see it -- `reads_existing()` already knew to check `COPY_FUNCS` for a
         #    SOURCE argument; this is the same functions checked as a DESTINATION.
         copied = _fixture(

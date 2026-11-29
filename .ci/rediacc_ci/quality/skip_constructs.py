@@ -14,7 +14,7 @@ WHAT COUNTS, by class (the class name is the first field of every baseline key):
   local-only  a `kind: 'local-only'` ci entry in scripts/ci-runner/manifest.ts, keyed on the entry's id: a gate CI never runs.
 
 NOT HERE, AND WHY: a blanket (`"findings": "*"`) entry in `.ci/config/carried-reds.json`. That file is a RECORD (`.ci/policy/record-paths.json`), and a gate whose traced inputs name a record is whole-tree under the gate contract, because manifest.ts citing it would make every manifest reader a reader of the record and a record-only commit could no longer advance a receipt. The one parser of that file is
-`.claude/rediacc_hooks/guards/block_unverified_push.py` (`STAR_REASON_MIN` sits beside the rule an ASKED requirement would join), so that is where a blanket carry's ruling belongs. Nothing under `agent/` is read either: it is records and scratch, never a CI-tested tree.
+`.claude/rediacc_hooks/guards/block_unverified_push.py` (`STAR_REASON_MIN` sits beside the rule an ASKED requirement would join), so that is where a blanket carry's ruling belongs. Nothing under the console's own `agent/` is read either: it is records and scratch, never a CI-tested tree. A submodule's `agent/` directory is read like any other path of that repository.
 
 `continue-on-error` is NOT here: check:ci-workflows already bans it, and a second copy of a ban drifts from the first.
 

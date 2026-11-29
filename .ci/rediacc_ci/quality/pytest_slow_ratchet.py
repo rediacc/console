@@ -124,7 +124,7 @@ class Timing:
     durations: dict[str, float]
     shared: dict[str, float]
     notes: list[str]
-    # Secondary column: each test's wall seconds beside the judged time (absent when no sample carried a usable wall time), and whether the judged time is CPU. Never part of the verdict.
+    # Secondary column: each test's wall seconds beside the judged time (absent when no sample the judged time rests on carried a usable wall time: every parallel sample, or, for a re-timed test, the fastest re-time alone), and whether the judged time is CPU. Never part of the verdict.
     wall: dict[str, float] = dataclasses.field(default_factory=dict)
     cpu_judged: set[str] = dataclasses.field(default_factory=set)
 
@@ -320,7 +320,7 @@ def confirm_candidates(
 
 
 def describe_time(node: str, timing: Timing) -> str:
-    """`11.0 s CPU (wall 14.0 s)` for a CPU-judged test (`wall unknown` when no sample carried a usable wall time), `11.0 s wall` for one judged on wall time (an older phase file or junit time)."""
+    """`11.0 s CPU (wall 14.0 s)` for a CPU-judged test (`wall unknown` when no sample the judged time rests on carried a usable wall time, which for a re-timed test means the fastest re-time alone), `11.0 s wall` for one judged on wall time (an older phase file or junit time)."""
     seconds = timing.durations[node]
     if node in timing.cpu_judged:
         wall = timing.wall.get(node)

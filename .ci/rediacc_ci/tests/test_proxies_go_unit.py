@@ -146,14 +146,18 @@ def _prewarm_gocache(work: pathlib.Path) -> None:
         'package warm\n\nimport "testing"\n\nfunc TestWarm(t *testing.T) {}\n', encoding="utf-8"
     )
     env = {**os.environ, "GOCACHE": _GOCACHE["dir"], "GOFLAGS": "-mod=mod", "HOME": str(work)}
-    subprocess.run(
-        ["go", "test", "-count=1", "./..."],
-        cwd=work,
-        env=env,
-        capture_output=True,
-        check=False,
-        timeout=600,
-    )
+    try:
+        subprocess.run(
+            ["go", "test", "-count=1", "./..."],
+            cwd=work,
+            env=env,
+            capture_output=True,
+            check=False,
+            timeout=600,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        # A hung or unlaunchable warm-up is the same "changes nothing" as a failed one: the session autouse fixture must not error every case in the module.
+        return
 
 
 def _env(fixture: pathlib.Path, path: str | None = None) -> dict[str, str]:
@@ -840,3 +844,15 @@ def test_the_real_tree_runs_the_chunk_store_tests() -> None:
     assert report
     assert "in the subset" in report[0]
     assert int(report[0].split(", ")[1].split()[0]) > 0
+
+
+def test_a_hung_warmup_changes_nothing(tmp_path, monkeypatch):
+    """Review 3a601865.1: `_prewarm_gocache` swallows a warm-up timeout, so the session fixture does not error every case."""
+
+    def hang(*_args, **_kwargs):
+        raise subprocess.TimeoutExpired(cmd="go", timeout=600)
+
+    monkeypatch.setattr(shutil, "which", lambda _name: "/usr/bin/go")
+    monkeypatch.setattr(subprocess, "run", hang)
+    monkeypatch.setitem(_GOCACHE, "dir", str(tmp_path / "cache"))
+    _prewarm_gocache(tmp_path)

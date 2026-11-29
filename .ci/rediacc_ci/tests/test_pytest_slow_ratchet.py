@@ -571,3 +571,46 @@ def test_a_cpu_carrying_re_time_reports_the_fastest_samples_cpu_and_its_own_wall
     timing = ratchet.read_timing([cpu_parallel], [_phased_run(tmp_path / "w.xml", 5.4)])
     assert node not in timing.cpu_judged
     assert ratchet.describe_time(node, timing) == "5.4 s wall"
+
+
+def _cpu_run_unusable_wall(path: pathlib.Path, cpu: float) -> pathlib.Path:
+    junit = _junit(path, {"test_retimed": cpu})
+    _phases(
+        junit,
+        {
+            "test_retimed": {
+                "setup": 0.0,
+                "call": "n/a",
+                "teardown": 0.0,
+                "setup_cpu": 0.0,
+                "call_cpu": cpu,
+                "teardown_cpu": 0.0,
+            }
+        },
+    )
+    return junit
+
+
+def test_a_fastest_re_time_without_a_usable_wall_drops_the_wall_column(tmp_path):
+    """Review 299dd470.3: the fastest re-time decides the judged time AND the wall column, so a parallel sample's wall is not kept beside a CPU figure it did not produce."""
+    node = "pkg.test_mod::test_retimed"
+    parallel = _cpu_run(tmp_path / "p.xml", 30.0, 33.5)
+    timing = ratchet.read_timing(
+        [parallel],
+        [
+            _cpu_run(tmp_path / "c1.xml", 12.0, 13.0),
+            _cpu_run_unusable_wall(tmp_path / "c2.xml", 11.0),
+        ],
+    )
+    assert timing.durations[node] == pytest.approx(11.0)
+    assert node not in timing.wall
+    assert ratchet.describe_time(node, timing) == "11.0 s CPU (wall unknown)"
+
+
+def test_the_wall_median_covers_only_the_samples_that_carry_a_wall(tmp_path):
+    """Review 299dd470.3: a sample with an unusable wall is left out of the wall median instead of poisoning it."""
+    node = "pkg.test_mod::test_retimed"
+    timing = ratchet.read_timing(
+        [_cpu_run(tmp_path / "a.xml", 12.0, 19.0), _cpu_run_unusable_wall(tmp_path / "b.xml", 12.0)]
+    )
+    assert timing.wall[node] == pytest.approx(19.0)
