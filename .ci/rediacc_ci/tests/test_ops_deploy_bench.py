@@ -525,6 +525,17 @@ def test_the_payload_carries_the_four_sender_defaults_and_an_explicit_value_wins
     }
 
 
+def test_the_bench_payload_never_carries_the_production_ingest_token(monkeypatch):
+    """Review 6897a98b.1/.2: bench pushes an empty OPS_HEALTH_INGEST_TOKEN even when a job-level env exports the production bearer, so its `cron-<region>-*` source cannot answer for the production Worker."""
+    _bench_env(monkeypatch)
+    monkeypatch.delenv("OPS_HEALTH_INGEST_TOKEN", raising=False)
+    assert deploy_bench.secrets_payload()["OPS_HEALTH_INGEST_TOKEN"] == ""
+    monkeypatch.setenv("OPS_HEALTH_INGEST_TOKEN", "production-bearer")
+    payload = deploy_bench.secrets_payload()
+    assert payload["OPS_HEALTH_INGEST_TOKEN"] == ""
+    assert "production-bearer" not in json.dumps(payload)
+
+
 def test_the_payload_carries_the_backup_store_kek(monkeypatch):
     """The bench KEK reaches the Worker under its Worker name, and an empty one refuses the push."""
     _bench_env(monkeypatch)
