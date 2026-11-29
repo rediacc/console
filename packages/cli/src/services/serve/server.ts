@@ -45,26 +45,20 @@ import {
   createRequestConfigScope,
   runInRequestContext,
 } from '../core/request-context.js';
-import { InvalidJobIdError } from '../executor/job-client.js';
 import { traceProxyRequest } from '../executor/proxy-trace.js';
 import { type AiChatRecording, registerAiRoutes } from './ai-routes.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import { AuthError, type AuthVerifier } from './auth.js';
 import { createBusyCounter } from './busy.js';
-import { CommandRejected, dispatchCommand, prepareCommand } from './command-dispatch.js';
+import { dispatchCommand, prepareCommand } from './command-dispatch.js';
 import { cekGenerationOf } from './config-writeback.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { createEgressReporter, EGRESS_UNREACHABLE_CODE, egressGuidance } from './egress-report.js';
+import { statusFor } from './error-status.js';
 import { CekHandoffBlobSchema } from './handoff-schema.js';
 import { type JobRouteHelpers, registerJobRoutes } from './job-routes.js';
 import { registerMcpCallRoute } from './mcp-call-route.js';
-import {
-  clusterSubjectOf,
-  isReadOnlyCommand,
-  PolicyDenied,
-  resolveExecutorTarget,
-} from './policy.js';
-import { ConfigStoreError, SessionError } from './sessions.js';
+import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
 
 /**
  * Names the session whose granted key a command should run under.
@@ -76,40 +70,6 @@ import { ConfigStoreError, SessionError } from './sessions.js';
  * friends) untouched, no regen.
  */
 const CONFIG_SESSION_HEADER = 'x-config-session';
-
-/** A refusal's reason followed by the step past it, when the decision names one (D21). */
-function decisionMessage(error: PolicyDenied): string {
-  const { next } = error.decision;
-  if (next?.run) return `${error.message} Next step: ${next.run}`;
-  if (next?.confirm) {
-    return `${error.message} Retry with ${next.confirm.argument}="${next.confirm.value}" to confirm.`;
-  }
-  return error.message;
-}
-
-/** Turn any thrown value into an HTTP status plus a message worth reading. */
-function statusFor(error: unknown): {
-  status: 400 | 401 | 403 | 404 | 500 | 502;
-  message: string;
-  code?: string;
-} {
-  if (error instanceof AuthError) return { status: error.status, message: error.message };
-  if (error instanceof PolicyDenied) {
-    return { status: 403, message: decisionMessage(error), code: error.decision.code };
-  }
-  // Before SessionError, which it extends: a refusal from the account server is not a missing session.
-  if (error instanceof ConfigStoreError) return { status: 502, message: error.message };
-  if (error instanceof SessionError) {
-    return { status: 404, message: error.message, ...(error.code ? { code: error.code } : {}) };
-  }
-  if (error instanceof CommandRejected) return { status: 400, message: error.message };
-  // A job id the machine (or an untrusted re-attach client) made up: refused before it reaches a shell, and reported as a bad request, not a server fault.
-  if (error instanceof InvalidJobIdError) return { status: 400, message: error.message };
-  return {
-    status: 500,
-    message: error instanceof Error ? error.message : 'The executor failed to run this command.',
-  };
-}
 
 /** Seconds between heartbeat lines on a quiet attach window. */
 const HEARTBEAT_INTERVAL_MS = 10_000;

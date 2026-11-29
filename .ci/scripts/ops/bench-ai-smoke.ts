@@ -5,7 +5,7 @@
  *
  * It runs the very smoke the portal's test on save runs (packages/cli/src/services/ai/smoke.ts
  * `runSmoke`, reached through POST /console/ai/test and the executor's /v1/ai/test route in
- * packages/cli/src/services/serve/ai-routes.ts), on the same model builder (`createProviderModel`)
+ * packages/cli/src/services/serve/ai-profile-routes.ts), on the same model builder (`createProviderModel`)
  * and the same profile: the config's `ai.providers.<profile>`, `ai.default` when none is named. The
  * executor decrypts that config with a CEK the browser grants; here the CLI's own config service
  * reads it with the device's enrolled key. Session plumbing is the only difference.

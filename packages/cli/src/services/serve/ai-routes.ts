@@ -38,11 +38,6 @@
  * the account's approval route answers only in a conversation whose row they created, and the
  * reply is posted once the turn ends. A grant-bound chat belongs to no user and is not recorded.
  *
- * `POST /v1/ai/transcribe?profile=<name>` takes one recording the account relays unread (AI10, D12)
- * and answers `{ text }` from the resolved profile's OpenAI-compatible transcription endpoint. An
- * Anthropic Messages or Rediacc tier profile has none and is refused with
- * `AI_TRANSCRIBE_UNSUPPORTED`; the audio is held only for the one provider call.
- *
  * `POST /v1/ai/tasks` starts the chat body as a background task (AX6, D5): the same turn on the
  * conversation's mode and gate, run detached from the request and recorded as an `ai.task` plan-4
  * run, one task per conversation and two live per user (`AI_TASK_LIMIT` past that). A held command
@@ -50,12 +45,8 @@
  * and a session whose key expired ends it `failed`. `GET /v1/ai/tasks` lists the caller's tasks,
  * `GET /v1/ai/tasks/:conversationId` reads one with its events, and `POST .../cancel` stops one.
  *
- * `POST /v1/ai/test` runs the tool-calling smoke of the resolved profile (D12) and answers its
- * verdict as JSON; nothing is stored.
- *
- * `POST /v1/ai/models` asks the resolved profile's provider for its model list
- * (services/ai/models.ts) with the key the profile holds, and answers it as JSON; the settings page
- * offers the ids in its model field, so the key stays here.
+ * The per-profile routes (`/v1/ai/transcribe`, `/v1/ai/test`, `/v1/ai/models`) live in
+ * ai-profile-routes.ts.
  */
 
 import { type AiConfigs, type Profile, resolveProfile } from '@rediacc/shared/ai';
@@ -78,13 +69,11 @@ import {
   runJudge,
 } from '../ai/judge.js';
 import { runAiTurn } from '../ai/loop.js';
-import { listProviderModels } from '../ai/models.js';
 import {
   createProviderModel,
   type ProviderModelOptions,
   ProviderProfileError,
 } from '../ai/provider.js';
-import { runSmoke } from '../ai/smoke.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
 import { outputService } from '../core/output.js';
 import { ForensicsTicket } from '../forensics/client.js';
@@ -106,13 +95,13 @@ import {
   NO_GRANT_OVERRIDES,
   type OpenedChat,
   openGrant,
-  refusedSmoke,
   replyFold,
   type StartedJob,
   type TurnRecord,
   toolRequestId,
   turnRecordOf,
 } from './ai-chat-tools.js';
+import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js';
 import { type ChatRequest, ChatRequestSchema, TestRequestSchema } from './ai-request-schemas.js';
 import {
   AI_MODE_DISABLED,
@@ -127,7 +116,6 @@ import {
   registerTaskRoutes,
   resumeMessageFor,
 } from './ai-task-routes.js';
-import { readRecording, transcription } from './ai-transcribe-route.js';
 import { createBusyCounter } from './busy.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { cancelOnMachine, type JobRouteHelpers } from './job-routes.js';
@@ -141,9 +129,7 @@ export const AI_ROUTES = {
   mode: '/v1/ai/mode',
   approval: '/v1/ai/approval',
   chat: PROXY_ROUTES.aiChat,
-  test: PROXY_ROUTES.aiTest,
-  transcribe: '/v1/ai/transcribe',
-  models: '/v1/ai/models',
+  ...AI_PROFILE_ROUTES,
   ...AI_TASK_ROUTES,
 } as const;
 
@@ -578,67 +564,14 @@ export function registerAiRoutes(
 
   const tasks = registerTaskRoutes(app, { deps, helpers, refusal, prepare: prepareTask });
 
-  app.post(AI_ROUTES.transcribe, async (c) => {
-    try {
-      const principal = await helpers.authenticate(c.req.header('authorization'));
-      const recording = await readRecording(c);
-      if ('refusal' in recording) return c.json(recording.refusal, recording.status);
-      const { config, configSessionId } = await sessionOf(c, principal);
-      const sources = await profileSources(principal, config, configSessionId);
-      const resolved = resolveProfile(sources, recording.profile);
-      if (!resolved.ok) {
-        return c.json({ error: resolved.message, code: AI_PROFILE_UNRESOLVED }, 404);
-      }
-      const answer = await transcription(
-        resolved.profile,
-        recording,
-        c.req.raw.signal,
-        ai.chat?.transcribeFetch
-      );
-      return c.json(answer.body, answer.status, { 'Cache-Control': 'no-store' });
-    } catch (error) {
-      return refusal(c, error);
-    }
-  });
-
-  app.post(AI_ROUTES.test, async (c) => {
-    try {
-      const { principal, body, config, configSessionId } = await admit(c, TestRequestSchema);
-      const sources = await profileSources(principal, config, configSessionId);
-      const resolved = resolveProfile(sources, body.profile);
-      if (!resolved.ok) {
-        return c.json({ error: resolved.message, code: AI_PROFILE_UNRESOLVED }, 404);
-      }
-      try {
-        return c.json(
-          await runSmoke(modelOf(resolved.profile, rediaccOf(principal, 'smoke-test')), {
-            abortSignal: c.req.raw.signal,
-          })
-        );
-      } catch (error) {
-        if (!(error instanceof ProviderProfileError)) throw error;
-        return c.json(refusedSmoke(error));
-      }
-    } catch (error) {
-      return refusal(c, error);
-    }
-  });
-
-  app.post(AI_ROUTES.models, async (c) => {
-    try {
-      const { principal, body, config, configSessionId } = await admit(c, TestRequestSchema);
-      const sources = await profileSources(principal, config, configSessionId);
-      const resolved = resolveProfile(sources, body.profile);
-      if (!resolved.ok) {
-        return c.json({ error: resolved.message, code: AI_PROFILE_UNRESOLVED }, 404);
-      }
-      const listed = await listProviderModels(resolved.profile, {
-        abortSignal: c.req.raw.signal,
-        ...(ai.chat?.modelsFetch ? { fetch: ai.chat.modelsFetch } : {}),
-      });
-      return c.json(listed, 200, { 'Cache-Control': 'no-store' });
-    } catch (error) {
-      return refusal(c, error);
-    }
+  registerProfileRoutes(app, {
+    helpers,
+    ai,
+    admit: (c) => admit(c, TestRequestSchema),
+    sessionOf,
+    profileSources,
+    modelOf,
+    rediaccOf,
+    refusal,
   });
 }
