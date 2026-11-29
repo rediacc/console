@@ -162,8 +162,15 @@ def _read(config: str, pointer: str, env: Mapping[str, str], run: Exec) -> str |
             "reading %s on %s answered no digest; nothing was written" % (pointer, config), rc=1
         )
     raise login_bench.LoginError(
-        "reading %s on %s failed (exit %d); nothing was written" % (pointer, config, rc), rc=1
+        "reading %s on %s failed (exit %d); nothing was written%s"
+        % (pointer, config, rc, _remedy_hint(out)),
+        rc=1,
     )
+
+
+def _remedy_hint(text: str) -> str:
+    """`; run <REMEDY_ALL>` when `text` is the CLI saying the login is tied to another address or absent (a new IP is registered for all three benches at once, operator ruling 2026-11-29); empty otherwise."""
+    return "; run `%s`" % login_bench.REMEDY_ALL if login_bench.login_needed(text) else ""
 
 
 def refusal(target: login_bench.Target) -> login_bench.LoginError:
@@ -219,14 +226,16 @@ def seed(target: login_bench.Target, env: Mapping[str, str], run: Exec = _exec) 
             "%s the Anthropic AI provider on %s (%s, config field set, key on stdin)"
             % ("Setting" if stored is None else "Replacing", config, wanted["authScheme"])
         )
-        rc, _ = run(
+        rc, set_out = run(
             _field(config, "set", "--pointer", PROVIDER_POINTER, "--new", "-"),
             child,
             json.dumps(wanted),
         )
         if rc != 0:
             raise login_bench.LoginError(
-                "setting %s on %s failed (exit %d)" % (PROVIDER_POINTER, config, rc), rc=1
+                "setting %s on %s failed (exit %d)%s"
+                % (PROVIDER_POINTER, config, rc, _remedy_hint(set_out)),
+                rc=1,
             )
     if _read(config, DEFAULT_POINTER, child, run) is None:
         rc, _ = run(
@@ -294,8 +303,13 @@ def smoke(target: login_bench.Target, env: Mapping[str, str], run: Exec = _smoke
     if not isinstance(result, dict):
         tail = out.split(STDERR_MARK, 1)[-1].strip().splitlines()[-5:]
         raise login_bench.LoginError(
-            "the provider test on %s answered no verdict (exit %d)%s"
-            % (target.config, rc, (": " + " | ".join(tail)) if tail else ""),
+            "the provider test on %s answered no verdict (exit %d)%s%s"
+            % (
+                target.config,
+                rc,
+                (": " + " | ".join(tail)) if tail else "",
+                _remedy_hint(out),
+            ),
             rc=1,
         )
     if result.get("reason") == "no-profile":

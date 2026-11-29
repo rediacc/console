@@ -343,3 +343,45 @@ def test_a_target_from_login_bench_run_as_main_is_still_a_bench():
         sut._require_bench(
             twin_cls(**{**dataclasses.asdict(real), "server": "https://us.rediacc.cloud"})
         )
+
+
+MISMATCH = "Error: this device's login is tied to another network address"
+
+
+def test_an_ip_mismatch_on_the_read_names_the_all_regions_remedy():
+    def run(*_args):
+        return 1, MISMATCH
+
+    with pytest.raises(login_bench.LoginError) as err:
+        sut.seed(login_bench.target_for("us"), _env(), run)
+    assert login_bench.REMEDY_ALL in str(err.value)
+
+
+def test_an_ip_mismatch_on_the_write_names_the_all_regions_remedy():
+    class Rdc(FakeRdc):
+        def __call__(self, argv, env, stdin):
+            if "set" in argv:
+                return 1, MISMATCH
+            return super().__call__(argv, env, stdin)
+
+    with pytest.raises(login_bench.LoginError) as err:
+        sut.seed(login_bench.target_for("asia"), _env(), Rdc())
+    assert login_bench.REMEDY_ALL in str(err.value)
+
+
+def test_an_ip_mismatch_in_the_smoke_names_the_all_regions_remedy():
+    def run(*_args):
+        return 1, MISMATCH
+
+    with pytest.raises(login_bench.LoginError) as err:
+        sut.smoke(login_bench.target_for("us"), _env(), run)
+    assert login_bench.REMEDY_ALL in str(err.value)
+
+
+def test_an_unrelated_failure_gets_no_remedy_hint():
+    def run(*_args):
+        return 1, "boom"
+
+    with pytest.raises(login_bench.LoginError) as err:
+        sut.seed(login_bench.target_for("us"), _env(), run)
+    assert login_bench.REMEDY_ALL not in str(err.value)
