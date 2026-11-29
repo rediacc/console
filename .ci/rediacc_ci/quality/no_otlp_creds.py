@@ -104,6 +104,20 @@ NO_RENET_HINT = (
 )
 
 
+def _is_executable(path: str) -> bool:
+    """True for an ELF file or a file with an exec bit.
+
+    The release dir also holds data files named `renet-*` (`renet-go-licenses.csv`), which `go version -m` rejects; they carry no build info to inspect, so they are skipped rather than counted as a failed inspection.
+    """
+    if os.access(path, os.X_OK):
+        return True
+    try:
+        with open(path, "rb") as handle:
+            return handle.read(4) == b"\x7fELF"
+    except OSError:
+        return False
+
+
 def renet_binaries(root: pathlib.Path) -> list[pathlib.Path]:
     """Every renet binary the twin would inspect, in the twin's order.
 
@@ -120,7 +134,9 @@ def renet_binaries(root: pathlib.Path) -> list[pathlib.Path]:
             found.extend(
                 pathlib.Path(entry.path)
                 for entry in entries
-                if entry.name.startswith(RELEASE_PREFIX) and entry.is_file()
+                if entry.name.startswith(RELEASE_PREFIX)
+                and entry.is_file()
+                and _is_executable(entry.path)
             )
     return found
 

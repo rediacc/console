@@ -56,11 +56,26 @@ def test_renet_binaries_finds_both_locations(tmp_path: pathlib.Path) -> None:
     (tmp_path / "private" / "renet" / "bin").mkdir(parents=True)
     (tmp_path / "private" / "renet" / "bin" / "renet").write_text("x", encoding="utf-8")
     (tmp_path / "private" / "bin").mkdir(parents=True)
-    (tmp_path / "private" / "bin" / "renet-linux-amd64").write_text("x", encoding="utf-8")
+    (tmp_path / "private" / "bin" / "renet-linux-amd64").write_bytes(b"\x7fELF")
     # MIRROR: `-name 'renet-*'` is a glob on the basename, so a neighbour with a different prefix is not a renet binary.
     (tmp_path / "private" / "bin" / "middleware").write_text("x", encoding="utf-8")
     names = sorted(p.name for p in gate.renet_binaries(tmp_path))
     assert names == ["renet", "renet-linux-amd64"]
+
+
+def test_renet_binaries_skips_data_files_and_keeps_binaries(tmp_path: pathlib.Path) -> None:
+    release = tmp_path / "private" / "bin"
+    release.mkdir(parents=True)
+    (release / "renet-go-licenses.csv").write_text("name,license\n", encoding="utf-8")
+    (release / "renet-notes.txt").write_text("x", encoding="utf-8")
+    elf = release / "renet-linux-amd64"
+    elf.write_bytes(b"\x7fELF" + b"\0" * 16)
+    elf.chmod(0o644)
+    execbit = release / "renet-linux-arm64"
+    execbit.write_text("#!/bin/sh\n", encoding="utf-8")
+    execbit.chmod(0o755)
+    names = sorted(p.name for p in gate.renet_binaries(tmp_path))
+    assert names == ["renet-linux-amd64", "renet-linux-arm64"]
 
 
 def test_renet_binaries_is_empty_when_nothing_is_built(tmp_path: pathlib.Path) -> None:
