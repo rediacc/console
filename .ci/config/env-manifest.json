@@ -2670,6 +2670,10 @@
         "DECISION_IDS_ROOT",
         "GITHUB_BASE_REF"
       ],
+      ".ci/rediacc_ci/quality/deploy_inventory.py": [
+        "CLOUDFLARE_ACCOUNT_ID",
+        "CLOUDFLARE_API_TOKEN"
+      ],
       ".ci/rediacc_ci/quality/devbox_exec.py": [
         "REDIACC_CI_ROOT"
       ],

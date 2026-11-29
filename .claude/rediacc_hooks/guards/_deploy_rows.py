@@ -60,7 +60,7 @@ def subject(rel):
 
 
 def named_configs(doc):
-    out = set()
+    out: set[str] = set()
     for row in doc.get("targets") or []:
         if not isinstance(row, dict):
             continue
@@ -90,16 +90,17 @@ def toml_crons(text):
     except (tomllib.TOMLDecodeError, TypeError):
         return None
     blocks = [doc] + [e for e in (doc.get("env") or {}).values() if isinstance(e, dict)]
-    found = set()
+    found: set[str] = set()
     for block in blocks:
-        triggers = block.get("triggers") if isinstance(block.get("triggers"), dict) else {}
+        raw = block.get("triggers")
+        triggers: dict = raw if isinstance(raw, dict) else {}
         found.update(c for c in triggers.get("crons") or [] if isinstance(c, str))
     return found
 
 
 def schedule_crons(text):
     """The `- cron:` entries under a workflow's `schedule:` key."""
-    found = set()
+    found: set[str] = set()
     depth = None
     for line in text.splitlines():
         bare = line.strip()

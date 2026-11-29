@@ -22,6 +22,7 @@ import pathlib
 import shutil
 import sys
 import tempfile
+from typing import Any
 
 import wl_deployinv as D
 import wl_gh
@@ -150,15 +151,18 @@ def main():
     check("the family id stays readable", "enterprise-company:control-d1" in (t or ""), t or "")
     # The control's other half: with no masker the same text is withheld, never printed raw.
     real = wl_gh.import_ci
-    wl_gh.import_ci = lambda name: (
-        (_ for _ in ()).throw(ImportError("planted"))
-        if name.endswith("enterprise_leak")
-        else real(name)
-    )
+
+    def _no_masker(name: str) -> Any:
+        if name.endswith("enterprise_leak"):
+            raise ImportError("planted")
+        return real(name)
+
+    gh: Any = wl_gh  # the cached import_ci is swapped for one control run, so the module is typed loosely here
+    gh.import_ci = _no_masker
     try:
         _v, t = D.verdict(root, "high", TABLE, GATE)
     finally:
-        wl_gh.import_ci = real
+        gh.import_ci = real
     check(
         "an unbuildable masker withholds the text",
         PLANTED not in (t or "") and "withheld" in (t or ""),

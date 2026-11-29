@@ -776,15 +776,19 @@ export interface CouldHit {
  * THE INDEX THE COMMIT HOOK WILL SEE. Providers enumerate `git ls-files`, so an untracked provider input (a new
  * `.claude/rediacc_hooks/tests/guard_cases/*.py`) is invisible to a bare `--check` and the commit-policy hook finds the
  * drift only once the file is staged. This points `GIT_INDEX_FILE` at a throwaway copy of the index with every untracked
- * path that `couldAffect` calls an input added, so `--check` and `--write` judge the same rows the hook will. Paths no
+ * path that `couldAffect` calls an input added, so `--check` judges the same rows the hook will once they are staged (`--write` does not use it). Paths no
  * provider reads stay out, which keeps another session's scratch files from reading as drift. Returns the staged paths
  * and a restore function; with nothing to stage it changes nothing.
  */
 function viewUntrackedInputsAsStaged(root: string): { staged: string[]; restore: () => void } {
-  const others = execFileSync('git', ['-C', root, 'ls-files', '-z', '--others', '--exclude-standard'], {
-    encoding: 'utf-8',
-    maxBuffer: 64 * 1024 * 1024,
-  })
+  const others = execFileSync(
+    'git',
+    ['-C', root, 'ls-files', '-z', '--others', '--exclude-standard'],
+    {
+      encoding: 'utf-8',
+      maxBuffer: 64 * 1024 * 1024,
+    }
+  )
     .split('\0')
     .filter((f) => f !== '');
   const staged = couldAffect(root, others)
@@ -793,9 +797,13 @@ function viewUntrackedInputsAsStaged(root: string): { staged: string[]; restore:
   if (staged.length === 0) return { staged, restore: () => undefined };
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gen-docs-index-'));
   const index = path.join(tmp, 'index');
-  const real = execFileSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-path', 'index'], {
-    encoding: 'utf-8',
-  }).trim();
+  const real = execFileSync(
+    'git',
+    ['-C', root, 'rev-parse', '--path-format=absolute', '--git-path', 'index'],
+    {
+      encoding: 'utf-8',
+    }
+  ).trim();
   fs.copyFileSync(real, index);
   const previous = process.env.GIT_INDEX_FILE;
   execFileSync('git', ['-C', root, 'add', '--', ...staged.map((f) => `:(literal)${f}`)], {
@@ -1477,13 +1485,20 @@ function selftest(): number {
     fs.rmSync(untracked, { force: true });
   }
   // An untracked provider input must turn `--check` red, as the commit hook does once it is staged (finding 28650e21).
-  const plant = path.join(ROOT, '.claude/rediacc_hooks/tests/guard_cases/zz_selftest_plant_probe.py');
+  const plant = path.join(
+    ROOT,
+    '.claude/rediacc_hooks/tests/guard_cases/zz_selftest_plant_probe.py'
+  );
   fs.writeFileSync(plant, 'x = 1\n');
   try {
-    const planted = spawnSync(process.execPath, [path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--check'], {
-      cwd: ROOT,
-      encoding: 'utf-8',
-    });
+    const planted = spawnSync(
+      process.execPath,
+      [path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--check'],
+      {
+        cwd: ROOT,
+        encoding: 'utf-8',
+      }
+    );
     ck(
       'CONTROL: an untracked provider input makes --check red, judged as if staged',
       planted.status === 1 &&
@@ -1640,7 +1655,11 @@ function main(argv: string[]): number {
     return vacuous === 0 ? 0 : 1;
   }
 
-  const view = viewUntrackedInputsAsStaged(ROOT);
+  // Only a check judges the untracked inputs as staged: --write writes what this commit will hold, which is what the commit
+  // hook re-derives, so an untracked file another session left behind must not move a written region (2026-11-29, 83 vs 81).
+  const view = argv.includes('--write')
+    ? { staged: [] as string[], restore: () => undefined }
+    : viewUntrackedInputsAsStaged(ROOT);
   if (view.staged.length > 0) {
     console.log(
       `note: judging as if ${view.staged.length} untracked provider input(s) were staged (the commit hook sees them once they are): ${view.staged.slice(0, 5).join(', ')}${view.staged.length > 5 ? ', ...' : ''}`

@@ -247,7 +247,7 @@ def source_files(root: pathlib.Path) -> list[str]:
         got = None
     if got is not None and got.returncode == 0 and (root / ".git").exists():
         return sorted(f for f in got.stdout.decode("utf-8", "replace").split("\0") if f)
-    out = []
+    out: list[str] = []
     for top in SCAN_DIRS:
         base = root / top
         if base.is_dir():
@@ -921,13 +921,12 @@ def selftest() -> int:
             and len(read_baseline(bl) or {}) == 1,
             text,
         )
-        _edit_inventory(
-            root,
-            lambda d: [
+
+        def _declare_probe(d: dict[str, Any]) -> None:
+            for t in d["targets"][:2]:
                 t.setdefault("capabilities", {}).update(probe={"route": "/", "expect": "200"})
-                for t in d["targets"][:2]
-            ],
-        )
+
+        _edit_inventory(root, _declare_probe)
         rc, text = run_fixture(root)
         expect(
             "a held cell that turned green is red until drained",
