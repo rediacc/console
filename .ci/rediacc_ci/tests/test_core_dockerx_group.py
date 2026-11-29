@@ -31,6 +31,23 @@ def _bin(tmp_path: pathlib.Path, *names: str) -> str:
     return str(folder)
 
 
+def _system_path_without_sg(tmp_path: pathlib.Path) -> str:
+    """The real PATH's tools minus `sg`: `group_command` prefers `sg` when it is on PATH (CI runners ship it), and these tests pin the sudo route."""
+    folder = tmp_path / "sysbin"
+    folder.mkdir(exist_ok=True)
+    for entry in os.environ["PATH"].split(os.pathsep):
+        if not entry or not os.path.isdir(entry):
+            continue
+        for name in os.listdir(entry):
+            link = folder / name
+            full = os.path.join(entry, name)
+            if name == "sg" or link.exists() or link.is_symlink():
+                continue
+            if os.access(full, os.X_OK) and os.path.isfile(full):
+                link.symlink_to(full)
+    return str(folder)
+
+
 class _ExecError(Exception):
     def __init__(self, argv: list[str]) -> None:
         super().__init__("exec")
@@ -120,7 +137,7 @@ def test_child_sees_the_environment_and_removes_the_file(tmp_path: pathlib.Path)
     """The bash half of the argv, run for real: the child reads a value with spaces and quotes from the file, the file is gone before `command` runs, and `command` sees no positional parameter."""
     value = 'it\'s a "token" $HOME `x`'
     env = {
-        "PATH": _bin(tmp_path, "sudo") + os.pathsep + os.environ["PATH"],
+        "PATH": _bin(tmp_path, "sudo") + os.pathsep + _system_path_without_sg(tmp_path),
         "HOME": "/h",
         "TOK": value,
     }
@@ -245,7 +262,10 @@ def test_no_route_returns(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatc
 def test_an_unreadable_environment_file_stops_the_command(tmp_path: pathlib.Path) -> None:
     """Review bf87bfa2.1: when sourcing the file fails the command must not run without its environment; the child exits 126 and the file is gone."""
     marker = tmp_path / "ran"
-    env = {"PATH": _bin(tmp_path, "sudo") + os.pathsep + os.environ["PATH"], "HOME": "/h"}
+    env = {
+        "PATH": _bin(tmp_path, "sudo") + os.pathsep + _system_path_without_sg(tmp_path),
+        "HOME": "/h",
+    }
     argv = dockerx.group_command("touch %s" % marker, user="u", env=env, extra_env={"G": "1"})
     assert argv is not None
     child = argv[argv.index("bash") :]

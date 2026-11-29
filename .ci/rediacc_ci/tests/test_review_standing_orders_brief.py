@@ -349,7 +349,7 @@ def test_state_age_missing_is_really_reported() -> None:
     assert "^ SUSPECT: agent/ holds 3 session dir(s) and" in new.stdout
 
 
-def test_the_real_worklist_answers_the_same_two_verbs() -> None:
+def test_the_real_worklist_answers_the_same_two_verbs(tmp_path: pathlib.Path) -> None:
     """ANTI-VACUITY for the canned stand-in: the two argument vectors the brief uses must still be answered by the REAL tracked `worklist.py`, or the fixture would be standing in for something that no longer exists."""
     assert REAL_WORKLIST.is_file(), "the brief's worklist target is gone: %s" % REAL_WORKLIST
     # WORKLIST_SESSION_ID IS DECLARED RATHER THAN THE PREFIX GUESSED. Driven: `worklist.py --list --open zzzzzzzz` under this session exits 1 with
@@ -357,8 +357,11 @@ def test_the_real_worklist_answers_the_same_two_verbs() -> None:
     # because reading as one identity while writing as another gives a session two identities. The brief itself never trips this -- it derives the prefix
     # from the very variable the store checks -- but a probe with a synthetic
     # prefix has to say so. Every verb here is READ-ONLY.
+    # THE STORE IS A TMP DIR: a bare run as this synthetic session creates agent/worklist/zzzzzzzz.jsonl in the real tree.
+    store = str(tmp_path / "wl-store")
     env = dict(os.environ)
     env["WORKLIST_SESSION_ID"] = "zzzzzzzz-0000-0000-0000-000000000000"
+    env["WORKLIST_STORE_DIR"] = store
     for args in (
         ["--list", "--open"],
         ["--list", "--open", "zzzzzzzz"],

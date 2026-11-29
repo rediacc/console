@@ -442,6 +442,8 @@ class Fixture:
         self.gha = ""
         for knob in RESET_KNOBS:
             self.env.pop(knob, None)
+        # Same pin for every direct hook/CLI call (python()), not only stop_env().
+        self.env["GITHUB_ACTIONS"] = self.gha
 
         if self.base.exists():
             shutil.rmtree(self.base)
