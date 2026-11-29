@@ -199,6 +199,47 @@ def main():
     control("an inventory with zero rows blocks at high", v, "block")
     check("the report carries the CANNOT RUN reason", "zero target rows" in (t or ""), t or "")
 
+    # 7. a tree with no inventory file is not measured: silence, never a CANNOT RUN block (every Stop fixture is such a tree)
+    bare = SCRATCH / "bare"
+    bare.mkdir()
+    control(
+        "a tree with no inventory is silent", D.verdict(bare, "high", TABLE, GATE), (None, None)
+    )
+
+    # 8. the DI8 wiring: the shipped effort table carries the key (block at high, advise at low), wl_checks raises it and the advisory twin, and neither loop profile parks it
+    import wl_effort
+    import wl_standdown
+
+    shipped = wl_effort.load()[0]
+    control(
+        "the shipped effort table blocks deploy-inventory at high",
+        wl_effort.verdict(D.KEY, "high", shipped),
+        "block",
+    )
+    control(
+        "the shipped effort table advises deploy-inventory at low",
+        wl_effort.verdict(D.KEY, "low", shipped),
+        "advise",
+    )
+    control(
+        "the shipped effort table advises inventory-orphan at low",
+        wl_effort.advises("inventory-orphan", "low", shipped),
+        True,
+    )
+    checks_src = (pathlib.Path(D.__file__).with_name("wl_checks.py")).read_text(encoding="utf-8")
+    check(
+        "wl_checks raises deploy-inventory from wl_deployinv.text",
+        "wl_deployinv.text(root)" in checks_src
+        and 'vadd("deploy-inventory", False, _di)' in checks_src,
+    )
+    check(
+        "wl_checks renders the stale duties and the orphans",
+        "wl_schedred.duty_text(" in checks_src and '"inventory-orphan"' in checks_src,
+    )
+    check(
+        "neither loop profile parks deploy-inventory", "deploy-inventory" in wl_standdown._PR_GUARD
+    )
+
     print("%d control(s), %d failed" % (Tally.count, Tally.fails))
     return 1 if Tally.fails else 0
 

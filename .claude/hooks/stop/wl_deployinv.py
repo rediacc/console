@@ -19,6 +19,7 @@ import wl_gh
 
 KEY = "deploy-inventory"
 CACHE_REL = ".ci/cache/deploy-inventory/last.json"
+INVENTORY_REL = ".ci/config/cloud-inventory.json"
 MAX_ROWS = 8
 MAX_CELLS = 4
 
@@ -49,11 +50,14 @@ def read_cache(root):
 
 def static_findings(root, gate=None):
     """([finding dict, ...], error): the static half of this tree against its baseline, each with `baselined`; ([], reason) when the gate cannot run, (None, "") when the module cannot be imported."""
+    root = pathlib.Path(root)
+    # A tree with no inventory file (every Stop fixture, a checkout before INV1) is not measured, which is silence, never a CANNOT RUN block.
+    if not (root / INVENTORY_REL).is_file():
+        return None, ""
     try:
         gate = gate or gate_module()
     except ImportError:
         return None, ""
-    root = pathlib.Path(root)
     try:
         static = gate.static_half(root, literals=False)
         held = gate.read_baseline(gate.policy_paths.policy_path(gate.BASELINE_NAME, root)) or {}

@@ -119,6 +119,8 @@ _PR_GUARD = frozenset(
         "pr-review",
         # A gate-contract baseline the branch grew since its merge base (wl_gatecontract, agent/plans/PLAN-ciquick-gate-contract.md C3): a gate this PR ships without its contract. C3 is the third of three enforcement points "so another session cannot forget", so neither loop profile parks it.
         "gate-contract",
+        # A deploy target row missing a capability the baseline does not hold (wl_deployinv, agent/plans/PLAN-cloud-inventory.md DI7): the inventory's fourth enforcement point beside the gate and the two guards, so neither loop profile parks it.
+        "deploy-inventory",
     }
 )
 

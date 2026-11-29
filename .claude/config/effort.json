@@ -221,6 +221,10 @@
       "block": "smart",
       "advise": "low"
     },
+    "deploy-inventory": {
+      "block": "high",
+      "advise": "low"
+    },
     "unstated": {
       "block": "smart",
       "advise": "low"
@@ -462,6 +466,9 @@
     },
     "scheduled-stale-bug": {
       "advise": "smart"
+    },
+    "inventory-orphan": {
+      "advise": "low"
     },
     "ops-health-peer": {
       "advise": "smart"

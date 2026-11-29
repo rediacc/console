@@ -2657,6 +2657,8 @@ PRIORITY_LADDER = (
                 "phantom-gate",
                 # A gate-contract baseline the branch grew since its merge base (wl_gatecontract, agent/plans/PLAN-ciquick-gate-contract.md C3): a gate shipped with no inputs, reuse kind or budget is a gate whose green nothing has measured, so it sits with the evidence the registry contradicts.
                 "gate-contract",
+                # A deploy target row missing a capability its kind requires, which the baseline does not hold (wl_deployinv, agent/plans/PLAN-cloud-inventory.md DI7): a coverage claim the inventory contradicts, beside gate-contract.
+                "deploy-inventory",
                 "unstated",
                 "mislabelled",
                 "loop-died",
@@ -6276,8 +6278,14 @@ def _stop_sched_red(ns):
             % dict(wl_schedred.fields(_row, me8), item=_it.get("id"))
             for _row, _it in _sr["tick"]
         ]
+        # A stale duty stamp of the deploy inventory (DI9) is owed like a stale schedule, under the same key and claim, in its own wording (it names the stamp and its writer, never a workflow run).
+        _sr_texts += [wl_schedred.duty_text(_row, me8) for _row in _sr.get("duty") or []]
         if _sr_texts:
             vadd("scheduled-red", True, "\n\n".join(_sr_texts))
+        # An inventory cron row whose workflow no longer declares its cron (DI9): reported, never ignored; check:ci-deploy-inventory reds the same row (M3).
+        _orph = wl_schedred.orphan_advisory(_sr.get("orphan"))
+        if _orph:
+            outq_add(worklist, session_id, state_doc, "inventory-orphan", _orph, 2, refresh_min=360)
         if _sr["peer"]:
             outq_add(
                 worklist,
@@ -7480,6 +7488,17 @@ def _stop_ci_waiting(ns):
         _gc = wl_gatecontract.text(root)
         if _gc:
             vadd("gate-contract", False, _gc)
+    # THE DEPLOY-INVENTORY REPORT (agent/plans/PLAN-cloud-inventory.md DI7, DI8): the missing matrix cells of the deploy inventory, from the gate's static half and its cached company half, never the network. A cell the baseline does not hold is a violation (`deploy-inventory`: block at high, advise at low); a report of held cells only rides the advisory queue and never blocks. See wl_deployinv.text.
+    with contextlib.suppress(
+        Exception
+    ):  # a missing module or unreadable cache must never wedge a stop
+        import wl_deployinv
+
+        _di, _di_new = wl_deployinv.text(root)
+        if _di and _di_new:
+            vadd("deploy-inventory", False, _di)
+        elif _di:
+            outq_add(worklist, session_id, state_doc, "deploy-inventory", _di, 2, refresh_min=360)
     if re.search(
         r"^[ \t>*_#-]{0,6}found,?[ \t]+not[ \t]+fixed\b",
         last_msg or "",
