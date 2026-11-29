@@ -148,6 +148,9 @@ def _quote_open_at_line_starts(text):
             line_start = True
         elif quote is None:
             if ch == "\\":
+                line_start = (
+                    text[i + 1 : i + 2] == "\n"
+                )  # a backslash-newline still starts a physical line
                 i += 1
             elif ch in "\"'":
                 quote = ch
@@ -155,6 +158,7 @@ def _quote_open_at_line_starts(text):
                 end = text.find("\n", i)
                 i = len(text) if end == -1 else end - 1
         elif ch == "\\" and quote == '"':
+            line_start = text[i + 1 : i + 2] == "\n"
             i += 1
         elif ch == quote:
             quote = None

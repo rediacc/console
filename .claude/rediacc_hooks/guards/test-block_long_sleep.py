@@ -209,6 +209,35 @@ CASES = [
         False,
         True,
     ),
+    # Review 2b1a29af.1: the stream rule is an allowlist; a file= that is not sys.stdout/sys.stderr keeps the literal, and getattr/__builtins__/_io reach files by no named executor.
+    (
+        "python -c print into a file opened through getattr of builtins, then run",
+        "python3 -c \"print('"
+        + S
+        + " 900', file=getattr(__builtins__,'open')('/tmp/x.sh','w'))\"; bash /tmp/x.sh",
+        False,
+        True,
+    ),
+    (
+        "python -c print into a file opened through _io, then run",
+        "python3 -c \"import _io; print('"
+        + S
+        + " 900', file=_io.open('/tmp/x.sh','w'))\"; bash /tmp/x.sh",
+        False,
+        True,
+    ),
+    (
+        "python -c print to an unknown file object keeps the literal",
+        "python3 -c \"print('" + S + " 900', file=f)\"",
+        False,
+        True,
+    ),
+    (
+        "python -c print to sys.stderr by file= is admitted",
+        "python3 -c \"import sys; print('" + S + " 900', file=sys.stderr)\"",
+        False,
+        False,
+    ),
     (
         "python -c printing a pause piped into bash",
         "python3 -c \"print('" + S + " 900')\" | bash",

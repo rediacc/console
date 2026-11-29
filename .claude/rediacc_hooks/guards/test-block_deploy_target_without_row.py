@@ -237,6 +237,7 @@ MENTION_CRON_ROW = ADD_CRON_ROW.replace("--ref cron='0 4 * * *'", "--ref cron='1
 )
 DASHED_ROW = ADD_ROW.replace(" --ref config=", " -- x --ref config=")
 MULTILINE_QUOTE = 'printf "a\n# x"; printf "    - cron: \'30 7 * * 1\'\\n" >> %s' % NIGHTLY
+BACKSLASH_LINES = 'echo \\\n"a\n# x"; printf "    - cron: \'30 7 * * 1\'\\n" >> %s' % NIGHTLY
 HEREDOC = "cat > workers/west/wrangler.toml <<'EOF'\nname = \"west\"\nEOF"
 
 SHELL = [
@@ -307,6 +308,12 @@ SHELL = [
     (
         "enterprise add in a bare directory after one with no inventory",
         shell("cd /tmp && ./run.sh enterprise add a; cd %s && ./run.sh enterprise add b" % BARE),
+        True,
+    ),
+    # review 3e16e7cc.1: a backslash-newline outside quotes still starts a physical line, so the state of the later lines stays aligned.
+    (
+        "an appended schedule entry after a backslash-newline and a quoted hash",
+        shell(BACKSLASH_LINES),
         True,
     ),
     # --- allowed ---

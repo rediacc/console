@@ -117,6 +117,7 @@ _EXECUTORS = frozenset(
         "asyncio", "create_subprocess_shell", "create_subprocess_exec", "ctypes", "multiprocessing",
         "pexpect", "sh", "plumbum", "fabric", "paramiko", "shlex",
         "open", "io", "pathlib", "Path", "tempfile", "redirect_stdout", "redirect_stderr",
+        "getattr", "setattr", "__builtins__", "builtins", "_io", "globals", "locals", "vars",
     )
 )  # fmt: skip
 
@@ -179,6 +180,22 @@ def _stdout_escapes(cmd):
     return _STDOUT_ESCAPES.search(cmd) is not None
 
 
+def _file_is_std(call):
+    """True when the call names no `file=`, or `file=sys.stdout` / `file=sys.stderr` exactly: any other target may be a file a later command runs, so its literals stay (review 2b1a29af.1)."""
+    for kw in call.keywords:
+        if kw.arg == "file" or kw.arg is None:
+            v = kw.value
+            if not (
+                kw.arg == "file"
+                and isinstance(v, ast.Attribute)
+                and v.attr in ("stdout", "stderr")
+                and isinstance(v.value, ast.Name)
+                and v.value.id == "sys"
+            ):
+                return False
+    return True
+
+
 def _unprinted(text):
     """A Python program's text without the string literals handed DIRECTLY to `print`, `sys.stdout.write`, `sys.stderr.write` or a logger call (`logging.info`, `logger.info`, `self.logger.info`): such a literal names a pause, it does not run one (2026-11-29:
     `python3 -c "print('<pause> 30')"` was refused).
@@ -193,7 +210,7 @@ def _unprinted(text):
         return text
     direct = set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Call) and _is_printer(node.func):
+        if isinstance(node, ast.Call) and _is_printer(node.func) and _file_is_std(node):
             for arg in list(node.args) + [kw.value for kw in node.keywords]:
                 if isinstance(arg, ast.Constant):
                     direct.add(id(arg))

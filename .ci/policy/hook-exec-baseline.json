@@ -89,7 +89,7 @@
         "block_landing_one_way": 334,
         "block_lease_boundary": 167,
         "block_live_proof_ledger_shell_write": 882,
-        "block_long_sleep": 258,
+        "block_long_sleep": 275,
         "block_merge_with_unpushed": 198,
         "block_missing_npm_script": 239,
         "block_no_review_ineligible": 83,
