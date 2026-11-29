@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-11-29T01:56:44.719Z",
+  "generatedAt": "2026-11-29T04:10:14.701Z",
   "legs": [
     {
       "index": 1,
@@ -924,6 +924,7 @@
         "pytest:.ci/rediacc_ci/tests/test_quality_no_otlp_creds.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_page_density.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_prose_duplication.py",
+        "pytest:.ci/rediacc_ci/tests/test_record_dirs.py",
         "pytest:.ci/rediacc_ci/tests/test_release_assert_edge_tag_exists.py",
         "pytest:.ci/rediacc_ci/tests/test_release_changelog_data.py",
         "pytest:.ci/rediacc_ci/tests/test_release_check_soak_period.py",

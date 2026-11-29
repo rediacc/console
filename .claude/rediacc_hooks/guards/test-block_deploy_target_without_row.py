@@ -246,6 +246,12 @@ SHELL = [
         shell("printf \"    - cron: '30 5 * * 1'\\n\" >> %s" % NIGHTLY),
         True,
     ),
+    # review fc514171.1: an escaped quote before a mid-line hash hides nothing either.
+    (
+        "an appended schedule entry behind an escaped quote and a hash",
+        shell('printf "a\\" # b"; printf "    - cron: \'30 7 * * 1\'\\n" >> %s' % NIGHTLY),
+        True,
+    ),
     # review 29dddd17.1: a `#` inside a quoted word before the entry is not a comment and hides nothing.
     (
         "an appended schedule entry behind a quoted hash",

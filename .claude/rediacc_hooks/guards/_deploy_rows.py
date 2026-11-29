@@ -130,17 +130,8 @@ def crons_of(kind, text):
 
 
 def _commented(prefix):
-    """True when PREFIX ends inside a YAML comment: a `#` at the line start or after whitespace, outside any quote. A `#` inside a quoted string or a word (a URL fragment, `#!`) does not hide what follows (review finding 29dddd17.1)."""
-    quote = ""
-    for i, ch in enumerate(prefix):
-        if quote:
-            if ch == quote:
-                quote = ""
-        elif ch in "'\"":
-            quote = ch
-        elif ch == "#" and (i == 0 or prefix[i - 1].isspace()):
-            return True
-    return False
+    """True only when the line before the entry is nothing but a comment start (`#` as its first non-blank character). An inline `x # - cron: ...` counts as an entry: tracking shell and YAML quoting and escapes to find a mid-line comment let `printf "a\\" # b"; ...` hide a real entry (review findings 29dddd17.1, fc514171.1), and refusing a commented example is the safe side."""
+    return prefix.lstrip().startswith("#")
 
 
 def cron_strings(text, kind="config"):
