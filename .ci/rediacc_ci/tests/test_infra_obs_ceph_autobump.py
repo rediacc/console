@@ -136,6 +136,7 @@ def test_parse_bump_reads_the_three_verdicts() -> None:
 PINS_TS = "scripts/pins/pins.ts"
 # The `current` branch of the pins writer's refusal, and the line shape every refusal is printed in, read from the writer's own source.
 CURRENT_WHY_RE = re.compile(r"v\.state === 'current'\)\s*why = `([^`]*)`;")
+CURRENT_PLACEHOLDER = "${v.current ?? 'no version'}"
 REFUSAL_LINE = "w.err.push(`REFUSED ${r.id}: ${r.why}`);"
 
 
@@ -146,7 +147,13 @@ def _writer_current_refusal(evr: str) -> str:
     )
     m = CURRENT_WHY_RE.search(source)
     assert m, "%s no longer words the already-current refusal where this test reads it" % PINS_TS
-    why = re.sub(r"\$\{[^}]*\}", evr, m.group(1))
+    # Only the pinned-version placeholder is rendered. Any other interpolation the writer grows would make this fixture diverge from its real output, so it fails here instead.
+    placeholders = set(re.findall(r"\$\{[^}]*\}", m.group(1)))
+    assert placeholders == {CURRENT_PLACEHOLDER}, (
+        "%s interpolates %s into the already-current refusal; render each one here"
+        % (PINS_TS, sorted(placeholders))
+    )
+    why = m.group(1).replace(CURRENT_PLACEHOLDER, evr)
     return "REFUSED %s: %s\n" % (ab.ENTRY_ID, why)
 
 
@@ -154,7 +161,7 @@ def test_parse_bump_reads_the_pins_writers_own_already_current_wording() -> None
     """Review fb371fc9.1: the already-current refusal is rendered from scripts/pins/pins.ts itself, so a rewording there (as 791745ccfb did) fails here instead of turning a quiet day into an autobump failure. Control: the same line with other words is a refusal, not `none`."""
     line = _writer_current_refusal("20.1.0")
     assert ab.parse_bump(1, "nothing written.\n" + line) == ab.Plan("none")
-    with pytest.raises(ab.AutobumpError):
+    with pytest.raises(ab.AutobumpError, match="exited 1"):
         ab.parse_bump(1, line.replace("already current", "up to date"))
 
 

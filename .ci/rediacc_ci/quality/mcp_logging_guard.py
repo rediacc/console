@@ -129,6 +129,7 @@ ROUTE_CREDENTIAL_RE = re.compile(
 # A bare VALUE placeholder (`x = @@X@@`) is quoted.
 SPLICE_LINE_RE = re.compile(r"^[ \t]*@@\w+@@[ \t]*,?[ \t]*$", re.MULTILINE)
 SPLICE_SUFFIX_RE = re.compile(r"([\"'\]}])(?:@@\w+@@)+[ \t]*$", re.MULTILINE)
+SPLICE_NAME_RE = re.compile(r"@@\w+@@")
 BARE_PLACEHOLDER_RE = re.compile(r"([=\[,{][ \t]*)@@(\w+)@@(?=[ \t]*(?:[,\]}#]|$))", re.MULTILINE)
 
 
@@ -181,7 +182,15 @@ def source_files(files: list[str]) -> list[str]:
 def strip_template(text: str) -> tuple[str, int]:
     """The template with its splices dropped and bare value placeholders quoted, and the splice count."""
     text, lines = SPLICE_LINE_RE.subn("", text)
-    text, suffixes = SPLICE_SUFFIX_RE.subn(r"\1", text)
+    suffixes = 0
+
+    def drop_suffix(match: re.Match[str]) -> str:
+        nonlocal suffixes
+        # One splice per placeholder: `"auto"@@EXTRA_VARS@@@@HEARTBEAT_VARS@@` carries two.
+        suffixes += len(SPLICE_NAME_RE.findall(match.group(0)))
+        return match.group(1)
+
+    text = SPLICE_SUFFIX_RE.sub(drop_suffix, text)
     return BARE_PLACEHOLDER_RE.sub(r'\1"@@\2@@"', text), lines + suffixes
 
 

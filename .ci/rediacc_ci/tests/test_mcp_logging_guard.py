@@ -138,5 +138,5 @@ def test_two_suffix_splices_after_one_value_parse() -> None:
     text = 'a = "auto"@@EXTRA_VARS@@@@HEARTBEAT_VARS@@\nb = 1\n'
     stripped, splices = gate.strip_template(text)
     assert "@@" not in stripped
-    assert splices == 1
+    assert splices == 2, "each placeholder is one splice, so two dropped placeholders count two"
     assert tomllib.loads(stripped) == {"a": "auto", "b": 1}
