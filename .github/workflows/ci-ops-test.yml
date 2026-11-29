@@ -304,6 +304,11 @@ jobs:
         # (`ops down` after the wipe), which see secure_path, not GITHUB_PATH.
         run: sudo ln -sf "$RENET_BINARY" /usr/local/bin/renet
 
+      # TestEBPF_NetauditBudget* shell out to iperf3, so a runner without it would
+      # skip or fail them; install it here instead of excluding the tests.
+      - name: Install iperf3 for the netaudit budget tests
+        run: command -v iperf3 >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq iperf3; }
+
       # eBPF socket-isolation behavioral tests. These load the production
       # BPF objects, attach to a fresh test cgroup, and exercise real
       # bind/connect rewrites. Loading cgroup_sock_addr programs requires
@@ -313,11 +318,6 @@ jobs:
       # (private/renet/docs/NETWORK_ISOLATION.md): TestEBPF_Bind6DualStackReachableFromV4
       # fails if a future change re-introduces a [::] -> specific-v6
       # rewrite that breaks v4 healthchecks.
-      # TestEBPF_NetauditBudget* shell out to iperf3, so a runner without it would
-      # skip or fail them; install it here instead of excluding the tests.
-      - name: Install iperf3 for the netaudit budget tests
-        run: command -v iperf3 >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq iperf3; }
-
       - name: "Test: eBPF socket-isolation behavior"
         run: |
           cd private/renet

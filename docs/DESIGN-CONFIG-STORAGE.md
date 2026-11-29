@@ -754,7 +754,7 @@ For D1's `batch()` limitation on token rotation: write new token + new wrapped p
 
 ## Database Schema (Account Server)
 
-New tables in `private/account/drizzle/`:
+New tables in `private/account/drizzle/`. Column names below are camelCase for reading; the deployed D1 columns are snake_case (`serverSecret` is `config_stores.server_secret`, in `drizzle/0012_config_storage.sql`).
 
 ```sql
 -- Per-org config encryption setup

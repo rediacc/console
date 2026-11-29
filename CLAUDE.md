@@ -306,7 +306,7 @@ the quick fix for each gate, CI failure triage, the fix cycle, watchdog and auto
 - **[docs/agent-reference/TRAPS.md](docs/agent-reference/TRAPS.md)** — ways a session gets FOOLED rather
 than blocked: a check that cannot fail, a ruling taken on faith, a comment that invites the deletion of the line it guards, an error that was only ever hiding the next one. **Read it when a result looks clean and the question of what it would look like if the check had not run is still unasked.**
 
-- **Every gate carries a contract**: inputs (`paths`, `lists` or `names`, traced by `path-trace.ts --gate <id> --write`), a reuse kind and a budget; `check:ci-gate-contract`, the `block_gate_contract_edit` guard and the Stop hook's `gate-contract` duty enforce it, and `.ci/policy/gate-contract-baseline.json` only shrinks (agent/plans/PLAN-ciquick-gate-contract.md).
+- **Every gate carries a contract**: inputs (`paths`, `lists` or `names`, traced by `path-trace.ts --gate <id> --write`), a reuse kind and a budget; `check:ci-gate-contract` and the `block_gate_contract_edit` guard enforce it on every gate, the Stop hook's `gate-contract` duty raises when the baseline grew since the merge base, and `.ci/policy/gate-contract-baseline.json` only shrinks (agent/plans/PLAN-ciquick-gate-contract.md).
 
 ### The shape of the gate estate
 
