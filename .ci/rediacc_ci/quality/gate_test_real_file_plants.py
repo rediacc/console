@@ -355,6 +355,10 @@ def scan(
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         except SyntaxError:
             continue
+        except FileNotFoundError:
+            # a probe another gate's selftest planted and removed between the listing and this read (2026-11-29, gen-docs);
+            # a file that no longer exists cannot clobber anything
+            continue
         real, roots, rels = real_path_constants(tree)
         hit = None
         if real:
