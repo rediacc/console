@@ -64,6 +64,10 @@
           "evidence": ".ci/rediacc_ci/quality/trap_registry.py:761 (glob) *.md"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -90,6 +94,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4642 (cite) agent/reviews/**"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -361,6 +369,10 @@
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -387,6 +399,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4866 (cite) agent/worklist/*.jsonl"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -633,6 +649,10 @@
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -655,6 +675,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4864 (glob) agent/**"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -893,6 +917,10 @@
           "evidence": ".claude/hooks/stop/wl_boxaudit.py:452 (cite) agent/ledgers/live-proof.jsonl"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -919,6 +947,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4864 (glob) agent/**"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -1168,6 +1200,10 @@
           "evidence": ".claude/hooks/stop/wl_ci.py:801 (cite) .ci/config/carried-reds.json"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -1190,6 +1226,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4830 (cite) .ci/config/carried-reds.json"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -1458,6 +1498,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:52 (cite) agent/plans"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -1484,6 +1528,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:3472 (glob) *.md"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -1726,6 +1774,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:79 (cite) agent/INDEX.md"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -1748,6 +1800,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:3472 (glob) *.md"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -1969,6 +2025,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:78 (cite) .ci/config/plan-boxes.json"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -1991,6 +2051,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4867 (cite) .ci/config/plan-boxes.json"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -2224,6 +2288,10 @@
           "evidence": ".claude/hooks/stop/wl_boxaudit.py:449 (cite) agent/ledgers/plan-investigation.jsonl"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -2250,6 +2318,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4864 (glob) agent/**"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -2451,6 +2523,10 @@
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -2477,6 +2553,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4864 (glob) agent/**"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -2678,6 +2758,10 @@
           "evidence": ".claude/hooks/stop/wl_boxaudit.py:452 (cite) agent/ledgers/live-proof.jsonl"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -2704,6 +2788,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4864 (glob) agent/**"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -2917,6 +3005,10 @@
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -2943,6 +3035,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4864 (glob) agent/**"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -3180,6 +3276,10 @@
           "evidence": ".claude/hooks/stop/wl_checks.py:2946 (glob) *.jsonl"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -3206,6 +3306,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4864 (glob) agent/**"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
@@ -3455,6 +3559,10 @@
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:51 (cite) agent"
         },
         {
+          "id": "check:ci-deploy-inventory-static",
+          "evidence": "scripts/ci-runner/gates.lock.json:8179 (declared) names **"
+        },
+        {
           "id": "check:ci-docker-npm-pins",
           "evidence": "scripts/ci-runner/gates.lock.json:16929 (declared) names **"
         },
@@ -3481,6 +3589,10 @@
         {
           "id": "check:ci-fetch-retry",
           "evidence": "scripts/ci-runner/gates.lock.json:1364 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-paths-honest",
+          "evidence": "scripts/ci-runner/path-trace.ts:4642 (cite) agent/reviews/**"
         },
         {
           "id": "check:ci-gate-reachability-coverage",
