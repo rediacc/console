@@ -71,6 +71,9 @@ from rediacc_ci import log
 BPFFS_MOUNTPOINT = "/sys/fs/bpf"
 BPFFS_TYPE = "bpf_fs"
 
+# The netaudit budget tests (`TestEBPF_Netaudit*`) need iperf3 and a quiet perf host, so only the ops-VM run (ci-ops-test.yml) executes them; a shared CI runner skips them.
+NETAUDIT_BUDGET_SKIP = "TestEBPF_Netaudit"
+
 # U+2014, written as an escape so no em dash is typed into a file under `.ci/rediacc_ci`, which `check:ci-em-dash-surfaces` scans. The CHARACTER still has to reach stdout, because the twin prints it and this port's whole claim is byte-identical output.
 _EM_DASH = "\u2014"
 
@@ -167,6 +170,8 @@ def main(argv: list[str]) -> int:
         "ebpf_e2e",
         "-run",
         "TestEBPF_",
+        "-skip",
+        NETAUDIT_BUDGET_SKIP,
         "./pkg/ebpf/",
         "-v",
         "-count=1",
