@@ -797,27 +797,31 @@ function viewUntrackedInputsAsStaged(root: string): { staged: string[]; restore:
   if (staged.length === 0) return { staged, restore: () => undefined };
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gen-docs-index-'));
   const index = path.join(tmp, 'index');
-  const real = execFileSync(
-    'git',
-    ['-C', root, 'rev-parse', '--path-format=absolute', '--git-path', 'index'],
-    {
-      encoding: 'utf-8',
-    }
-  ).trim();
-  fs.copyFileSync(real, index);
   const previous = process.env.GIT_INDEX_FILE;
-  execFileSync('git', ['-C', root, 'add', '--', ...staged.map((f) => `:(literal)${f}`)], {
-    env: { ...process.env, GIT_INDEX_FILE: index },
-  });
-  process.env.GIT_INDEX_FILE = index;
-  return {
-    staged,
-    restore: () => {
-      if (previous === undefined) delete process.env.GIT_INDEX_FILE;
-      else process.env.GIT_INDEX_FILE = previous;
-      fs.rmSync(tmp, { recursive: true, force: true });
-    },
+  const restore = (): void => {
+    if (previous === undefined) delete process.env.GIT_INDEX_FILE;
+    else process.env.GIT_INDEX_FILE = previous;
+    fs.rmSync(tmp, { recursive: true, force: true });
   };
+  // Review 7e682a29.1: a throw between the mkdtemp and the return would leave the directory behind, so the failure path removes it.
+  try {
+    const real = execFileSync(
+      'git',
+      ['-C', root, 'rev-parse', '--path-format=absolute', '--git-path', 'index'],
+      {
+        encoding: 'utf-8',
+      }
+    ).trim();
+    fs.copyFileSync(real, index);
+    execFileSync('git', ['-C', root, 'add', '--', ...staged.map((f) => `:(literal)${f}`)], {
+      env: { ...process.env, GIT_INDEX_FILE: index },
+    });
+    process.env.GIT_INDEX_FILE = index;
+  } catch (err) {
+    restore();
+    throw err;
+  }
+  return { staged, restore };
 }
 
 /**
@@ -1506,6 +1510,28 @@ function selftest(): number {
         !planted.stderr.includes('DRIFT'),
       { status: planted.status, stderr: planted.stderr.slice(0, 300) }
     );
+    // Review 7e682a29.2: the note counts what any untracked input would move, so the planted file itself is shown to be the one the view stages (the printed list is cut at five).
+    const view = viewUntrackedInputsAsStaged(ROOT);
+    view.restore();
+    ck(
+      'CONTROL: the untracked-input view stages the planted file, not just some other untracked input',
+      view.staged.includes('.claude/rediacc_hooks/tests/guard_cases/zz_selftest_plant_probe.py'),
+      view.staged
+    );
+    // Review 002e779c.1 / 4c5449ca.1: `--write` judges the committed tree too. Had it judged the plant, its rows would differ from the ones `--check` just accepted and it would print `wrote`.
+    // Only over a tree `--check` accepted: on a drifted one `--write` would legitimately write, and a selftest must not rewrite documents to find that out.
+    if (planted.status === 0) {
+      const written = spawnSync(
+        process.execPath,
+        [path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--write'],
+        { cwd: ROOT, encoding: 'utf-8' }
+      );
+      ck(
+        'CONTROL: --write does not rewrite a region for an untracked provider input',
+        written.status === 0 && !written.stdout.includes('wrote'),
+        { status: written.status, stdout: written.stdout.slice(0, 300) }
+      );
+    }
   } finally {
     fs.rmSync(plant, { force: true });
   }
