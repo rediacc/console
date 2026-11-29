@@ -741,6 +741,34 @@ def test_gate_unreadable_status_exits_2():
     assert gate(Web(status_doc(verdict="unknown"))) == 2
 
 
+def test_gate_prints_one_finding_key_per_red_row(capsys):
+    probe = {"probe": "tls-x", "state": "red", "since": "2026-11-06T10:00:00Z", "detail": "6 days"}
+    ingest = {"source": "local-machine-l1vm", "state": "red", "at": "2026-11-29T05:23:04Z"}
+    doc = status_doc(verdict="red", probes=[probe])
+    doc["ingest"] = [ingest, {"source": "ci-drift", "state": "green"}]
+    assert gate(Web(doc)) == 1
+    keys = [
+        line[len("::finding::") :]
+        for line in capsys.readouterr().err.splitlines()
+        if line.startswith("::finding::")
+    ]
+    assert keys == ["probe:tls-x", "ingest:local-machine-l1vm"]
+
+
+def test_gate_stale_cron_and_unreadable_status_print_keys(capsys):
+    assert gate(Web(status_doc(cron_age_min=31))) == 1
+    assert "::finding::stale:last-cron" in capsys.readouterr().err
+    assert gate(Web(status_doc(verdict="unknown"))) == 2
+    assert "::finding::verdict:unknown" in capsys.readouterr().err
+    assert gate(Web(None, status_code=503)) == 2
+    assert "::finding::status:unreadable" in capsys.readouterr().err
+
+
+def test_gate_green_prints_no_finding(capsys):
+    assert gate(Web(status_doc())) == 0
+    assert "::finding::" not in capsys.readouterr().err
+
+
 def test_gate_with_no_env_or_config_origin_reads_the_registered_origin(monkeypatch):
     env = {k: v for k, v in ENV.items() if k != "OPS_HEALTH_URL"}
     monkeypatch.setattr(oh, "load_config", lambda _root: {})
@@ -1030,6 +1058,15 @@ def test_health_rc1_with_no_json_is_red_not_unreadable():
 def test_health_rc0_with_no_json_stays_unreadable():
     out = machines(Fleet(health=(0, None)))
     assert out["rows"][0]["rc"] == 2
+
+
+def test_unreadable_listing_names_its_cause():
+    out = machines(Fleet(listing=None))
+    row = out["rows"][0]
+    assert row["rc"] == 2
+    (why,) = row["unreadable"]
+    assert "printed no listing" in why
+    assert "rc 0" in why
 
 
 def test_a_machine_two_configs_share_keeps_both_verdicts_in_the_sources():

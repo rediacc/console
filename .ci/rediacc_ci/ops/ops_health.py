@@ -39,7 +39,7 @@ import time
 import urllib.error
 from collections.abc import Callable
 
-from rediacc_ci import well_known
+from rediacc_ci import log, well_known
 from rediacc_ci.core import bws_env, https, jsonl_append
 from rediacc_ci.core.common import repo_root
 from rediacc_ci.ops import bench_access, login_bench
@@ -448,7 +448,15 @@ def check_machine(config: str | None, machine: str, runner: Runner, env: dict, c
         res = call("listing", ["machine", "status", machine, "-o", "json"])
         listing = envelope_data(res.stdout) if not res.timed_out else None
         if not isinstance(listing, dict):
-            unreadable.append("machine status -o json printed no listing for the coverage check")
+            unreadable.append(
+                "machine status -o json rc %s printed no listing for the coverage check: %s"
+                % (
+                    "timeout" if res.timed_out else res.rc,
+                    "timed out after %ds" % RDC_TIMEOUT_S
+                    if res.timed_out
+                    else failure_text(res, config=config, default="no output"),
+                )
+            )
             listing = None
     if listing is not None:
         row["problems"] += coverage_problems(
@@ -672,17 +680,29 @@ def http(method: str, url: str, headers: dict, body: dict | None = None) -> Repl
         return Reply(0, "", type(exc).__name__)
 
 
+def _key_part(value: object) -> str:
+    """One finding-key segment: the value with every character outside the key alphabet turned into `_`."""
+    return re.sub(r"[^A-Za-z0-9._@#-]", "_", str(value or "unnamed"))[:120]
+
+
 def judge_status(doc: object, now: datetime.datetime, limit_min: float) -> dict:
     """{rc, reasons, last_cron_at, cron_age_min, verdict} for one `/v1/status` answer."""
     if not isinstance(doc, dict):
-        return {"rc": 2, "reasons": ["status is not a JSON object"], "verdict": None}
+        return {
+            "rc": 2,
+            "reasons": ["status is not a JSON object"],
+            "keys": ["status:not-json"],
+            "verdict": None,
+        }
     verdict = doc.get("verdict")
     last = parse_iso(doc.get("last_cron_at"))
     reasons: list[str] = []
+    keys: list[str] = []
     rc = 0
     age = None
     if last is None:
         reasons.append("last_cron_at is absent or unparseable")
+        keys.append("status:last-cron-missing")
         rc = 2
     else:
         age = (now - last).total_seconds() / 60.0
@@ -691,9 +711,20 @@ def judge_status(doc: object, now: datetime.datetime, limit_min: float) -> dict:
                 "last_cron_at %s is %.0f min old (limit %.0f): the alerter is not running"
                 % (iso(last), age, limit_min)
             )
+            keys.append("stale:last-cron")
             rc = 1
     if verdict == "red":
         rc = 1
+        keys.extend(
+            "probe:%s" % _key_part(p.get("probe"))
+            for p in doc.get("probes") or []
+            if isinstance(p, dict) and p.get("state") == "red"
+        )
+        keys.extend(
+            "ingest:%s" % _key_part(e.get("source"))
+            for e in doc.get("ingest") or []
+            if isinstance(e, dict) and e.get("state") == "red"
+        )
         reasons.extend(
             "probe %s red since %s: %s"
             % (p.get("probe"), p.get("since") or "?", _trim(str(p.get("detail") or ""), 160))
@@ -708,14 +739,17 @@ def judge_status(doc: object, now: datetime.datetime, limit_min: float) -> dict:
         )
         if not any(r.startswith(("probe ", "ingest ")) for r in reasons):
             reasons.append("verdict red")
+            keys.append("verdict:red")
     elif verdict == "green":
         pass
     else:
         reasons.append("verdict %r is not green or red" % verdict)
+        keys.append("verdict:%s" % _key_part(verdict))
         rc = 1 if rc == 1 else 2
     return {
         "rc": rc,
         "reasons": reasons,
+        "keys": keys,
         "verdict": verdict,
         "last_cron_at": iso(last) if last else None,
         "cron_age_min": round(age, 1) if age is not None else None,
@@ -932,21 +966,31 @@ def offbox_check(
     """{rc, state, detail, last_cron_at, verdict, stale, read_at}."""
     doc, error = read_status(worker_url(cfg, env), env.get(READ_CREDENTIAL_ENV) or "", fetch)
     if error:
-        return {"rc": 2, "state": UNKNOWN, "detail": error, "read_at": iso(now), "stale": False}
+        return {
+            "rc": 2,
+            "state": UNKNOWN,
+            "detail": error,
+            "keys": ["status:unreadable"],
+            "read_at": iso(now),
+            "stale": False,
+        }
     if isinstance(doc, dict):
         refresh_tls_probes(doc, cfg, now, handshake)
     judged = judge_status(doc, now, stale_min(cfg))
     reasons = list(judged["reasons"])
+    keys = list(judged["keys"])
     rc = judged["rc"]
     if with_targets:
         drc, why = targets_drift(judged.get("targets_sha"), env, runner, cfg)
         if why:
             reasons.append(why)
+            keys.append("drift:targets")
         rc = worst_rc([rc, drc])
     return {
         "rc": rc,
         "state": state_of(rc),
         "detail": "\n".join(reasons) or "green",
+        "keys": keys,
         "verdict": judged.get("verdict"),
         "last_cron_at": judged.get("last_cron_at"),
         "cron_age_min": judged.get("cron_age_min"),
@@ -1470,6 +1514,8 @@ def gate_main(*, fetch: Http = http, env: dict | None = None, now=None) -> int:
     print("✗ ops-health %s:" % word, file=sys.stderr)
     for line in str(entry.get("detail") or "").splitlines():
         print("    %s" % line, file=sys.stderr)
+    for key in entry.get("keys") or ["status:unspecified"]:
+        log.emit_finding(key)
     return entry["rc"]
 
 

@@ -132,14 +132,18 @@ def test_committed_record_shape() -> None:
 
 
 def test_go_pins_equal_recorded_inputs() -> None:
-    """Once WL3's `opsconfig/windows.go` exists and the record has inputs, the Go file pins the same two hashes."""
+    """Current state: the record holds no inputs yet (PLAN-windows-lane WL28 uploads the ISOs) and the Go file pins both hashes.
+
+    Red the day inputs are recorded: replace this with the equality check `want <= pins` against `doc["inputs"]`.
+    """
     doc = wi.load_record(paths.repo_root() / wi.RECORD_REL)
     pins = wi.go_pins(paths.repo_root() / GO_FILE)
-    if pins is None or doc["inputs"] is None:
-        pytest.skip("opsconfig/windows.go or the recorded inputs do not exist yet")
-    assert pins is not None
-    want = {doc["inputs"]["iso"]["sha256"], doc["inputs"]["virtio"]["sha256"]}
-    assert want <= pins, "windows.go pins %s, the record holds %s" % (sorted(pins), sorted(want))
+    assert pins is not None, "opsconfig/windows.go carries no ISO pins"
+    assert len(pins) == 2, "windows.go pins %s, expected the ISO and virtio hashes" % sorted(pins)
+    assert doc["inputs"] is None, (
+        "windows-image.json now records inputs: assert the Go pins equal them "
+        "(%s) instead of this placeholder" % sorted(pins)
+    )
 
 
 def test_go_pins_reader(tmp_path: pathlib.Path) -> None:
