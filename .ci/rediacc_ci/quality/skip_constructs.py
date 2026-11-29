@@ -386,7 +386,10 @@ def py_skips(path: str, text: str) -> list[Construct]:
         kind = _py_kind(node, names)
         if not kind:
             continue
-        lineno: int = getattr(node, "lineno", 0)
+        lineno = getattr(node, "lineno", None)
+        if not isinstance(lineno, int) or lineno < 1:
+            # Review 74ddc5f6.1: a fallback of 0 made lines[-1] read the file's last line; a kind on a node with no line is a detector defect, so it fails loudly.
+            raise ValueError("skip construct %r has no line number" % kind)
         index = lineno - 1
         admitted = ""
         if asked_at(lines, index):
