@@ -44,13 +44,12 @@ LANDING = "landing"
 DEVELOPMENT = "development"
 # The checks a tree reports instead of blocking on (`tree_parks`): the queue's arms in the landing tree, the PR's babysit arms in the development tree. wl_checks holds `ci-red` before its block budget is spent (wl_ci.ci_trouble `hold`) and moves the others to the advisory queue under their own key.
 LANDING_PARKS = frozenset({"idle-capacity", "queue-slot"})
-DEVELOPMENT_PARKS = frozenset({"ci-red", "pr-review", "pr-finish"})
+# ci-red is NOT parked in the development tree (operator ruling 2026-11-29T05:00Z): the landing tree sits idle on main most of the
+# time, so a red run on the head this tree pushed belonged to nobody and went unblocked for hours. Red only on carried findings
+# still takes the one-line carried advisory, never a block.
+DEVELOPMENT_PARKS = frozenset({"pr-review", "pr-finish"})
 TREE_PARK_NOTE = (
     "Reported, not blocking: the %s tree parks `%s` (agent/plans/PLAN-two-track-merge-dev.md LT5)."
-)
-DRAFT_CI_NOTE = (
-    "CI on PR #%s is red on %d job(s): %s. Reported, not blocking: this is the development "
-    "tree's draft PR, and the landing tree's stop babysits the PR being landed."
 )
 # `loop_state`'s `landing` default: read the record through commit_policy.
 _READ = object()
@@ -626,7 +625,6 @@ __all__ = [
     "CI_RED",
     "DEVELOPMENT",
     "DEVELOPMENT_PARKS",
-    "DRAFT_CI_NOTE",
     "KINDS",
     "LANDING",
     "LANDING_PARKS",

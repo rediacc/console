@@ -6032,14 +6032,7 @@ def _stop_ci_queue(ns):
         _histkind, _hist = wl_histfirst.apply_verdict(root, _rows, None)
         if _histkind == "fire":
             _txt = "%s\n\n%s" % (_txt, _hist)
-        if cistate == "trouble" and "ci-red" in _tree_parks:
-            # The development tree's draft PR: one report line on every stop while the red stands, never a block (wl_prscope.DRAFT_CI_NOTE).
-            ci_report = wl_prscope.DRAFT_CI_NOTE % (
-                _pr,
-                len(cidetail["hard"]),
-                wl_ci.ci_rows_line(cidetail["hard"]),
-            )
-        elif cistate == "trouble":
+        if cistate == "trouble":
             vadd(
                 "ci-red",
                 True,

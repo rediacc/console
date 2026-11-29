@@ -266,11 +266,11 @@
       "advise": "low"
     },
     "stuck-shell": {
-      "block": "low",
+      "block": "quiet",
       "advise": "quiet"
     },
     "stuck-shell-live": {
-      "advise": "low"
+      "advise": "quiet"
     },
     "plan-adopted": {
       "block": "smart",
@@ -353,11 +353,11 @@
       "advise": "smart"
     },
     "bg-orphan": {
-      "block": "smart",
-      "advise": "smart"
+      "block": "quiet",
+      "advise": "quiet"
     },
     "bg-live-work": {
-      "advise": "low"
+      "advise": "quiet"
     },
     "ci-report": {
       "advise": "low"
@@ -600,12 +600,12 @@
     "bg-orphan": {
       "direction": "promote",
       "from": {
-        "block": "high",
+        "block": "smart",
         "advise": "smart"
       },
-      "tuned_at": "2026-11-06T14:23:19Z",
-      "review_after": "2026-11-20T14:23:19Z",
-      "evidence": "eo-9ab70ff1, eo-379a4415, eo-42efd5b4, eo-78895369, eo-2f9f7bf5, eo-02484451, eo-2a20f586, eo-6bd1980b, eo-0ca1c93d, eo-fd8c1ec3, eo-6051c7be, eo-57c989aa"
+      "tuned_at": "2026-11-29T05:00:43Z",
+      "review_after": "2026-12-13T05:00:43Z",
+      "evidence": "eo-d8118643, eo-1eeb0b1e"
     },
     "bigpieces": {
       "direction": "promote",
@@ -701,6 +701,34 @@
       "tuned_at": "2026-11-06T14:26:11Z",
       "review_after": "2026-11-20T14:26:11Z",
       "evidence": "eo-f5c470ec, eo-a90fd65f, eo-f839d387, eo-18ee6d54, eo-79f1e507, eo-bc8bc913, eo-f25187cf, eo-6a651a46, eo-6cbfee0e, eo-103661a5, eo-d87e9bc3, eo-e1790bf4"
+    },
+    "stuck-shell": {
+      "direction": "promote",
+      "from": {
+        "block": "low",
+        "advise": "quiet"
+      },
+      "tuned_at": "2026-11-29T05:00:43Z",
+      "review_after": "2026-12-13T05:00:43Z",
+      "evidence": "eo-78d5db02, eo-e54417b5"
+    },
+    "bg-live-work": {
+      "direction": "promote",
+      "from": {
+        "advise": "low"
+      },
+      "tuned_at": "2026-11-29T05:00:43Z",
+      "review_after": "2026-12-13T05:00:43Z",
+      "evidence": "eo-92dd5c9d, eo-2ad3a94c"
+    },
+    "stuck-shell-live": {
+      "direction": "promote",
+      "from": {
+        "advise": "low"
+      },
+      "tuned_at": "2026-11-29T05:00:43Z",
+      "review_after": "2026-12-13T05:00:43Z",
+      "evidence": "eo-2dffea06, eo-042eeaa4"
     }
   }
 }

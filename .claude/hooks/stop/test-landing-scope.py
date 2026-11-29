@@ -310,7 +310,8 @@ def control_scope_and_parks(wl_prscope, wl_checks):
         list(inspect.signature(wl_prscope.tree_parks).parameters),
         ["state"],
     )
-    check("development parks ci-red", "ci-red" in wl_prscope.DEVELOPMENT_PARKS, True)
+    # operator ruling 2026-11-29T05:00Z: a red run on the head the development tree pushed blocks there too.
+    check("development does not park ci-red", "ci-red" in wl_prscope.DEVELOPMENT_PARKS, False)
 
     advised = []
     violations = [
@@ -525,15 +526,19 @@ def control_real_hook(tmp):
     red = "CI IS RED ON PR #543"
     got = stop(None)
     check("CONTROL no record: the red blocks", (red in got.out, got.decision), (True, "block"))
-    got = stop(landing)
-    check("development: the draft's red is no block", red in got.out, False)
-    check(
-        "development: the draft's red is reported",
-        "this is the development tree's draft PR" in got.out,
-        True,
-    )
     got = stop(landing, landing)
     check("landing: the PR's red blocks", (red in got.out, got.decision), (True, "block"))
+    # operator ruling 2026-11-29T05:00Z: the development tree blocks on the red of the head it pushed too (it ran after the landing
+    # stop here because the two share the per-head CI block budget, WORKLIST_CI_MAX_BLOCKS=2).
+    got = stop(landing)
+    check(
+        "development: the pushed head's red blocks", (red in got.out, got.decision), (True, "block")
+    )
+    check(
+        "development: no 'draft PR, reported only' wording any more",
+        "this is the development tree's draft PR" in got.out,
+        False,
+    )
 
     # An open item added on the landing branch, CI green: it blocks only where it is in scope.
     (fix.base / "ci-rollup.json").write_text(
