@@ -5,10 +5,10 @@
  *
  * WHY THIS EXISTS. Operator, 2026-11-29: the config-storage key-slots page worked when its URL was pasted and
  * could not be found again from any other page; there were more like it. The 2026-11-29 survey found eight
- * routes no click reached: /account/config-storage/rotate-key, /account/eval-licenses (only an email linked it),
- * /account/admin/contact/submissions, /account/admin/newsletter/subscribers and
- * /account/admin/newsletter/lead-magnets (dropped from the menu with no button left on their overview pages), and
- * the key-slots, members and machine-secrets pages that only a chain of in-page buttons reached. The sidebar
+ * routes with no menu entry. Five had no click path at all: /account/config-storage/rotate-key, /account/eval-licenses
+ * (only an email linked it), /account/admin/contact/submissions, /account/admin/newsletter/subscribers and
+ * /account/admin/newsletter/lead-magnets (dropped from the menu with no button left on their overview pages). Three,
+ * the key-slots, members and machine-secrets pages, had a click path only as a chain of in-page buttons. The sidebar
  * redesign (PLAN-account-sidebar-redesign) moved every label into lib/nav-config.ts, so nothing compared the
  * route table with the menu any more.
  *

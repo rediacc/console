@@ -27,10 +27,11 @@
 
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
-import { refuseIfEmpty } from '../lib/controls.js';
 import { fileURLToPath } from 'node:url';
 import { type BlockeredEntry, verifyAllBlockers } from '../lib/blocker-validator.js';
+import { refuseIfEmpty } from '../lib/controls.js';
 
 const SUPPRESSION_KEYS = new Set([
   'ignore',
@@ -160,9 +161,13 @@ export function collectPublicTagEntries(repoRoot: string): BlockeredEntry[] {
         cwd: root,
         encoding: 'utf-8',
         maxBuffer: 64 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'pipe'],
       });
-    } catch {
-      continue;
+    } catch (err) {
+      // A checked-out root whose file list cannot be read is never skipped: its `@public BLOCKER` entries would vanish and the gate would pass without scanning them (review 8c6afadd.1). Only an absent root (no `.git`, above) is a legitimate skip.
+      throw new Error(
+        `check-knip-blockers: git ls-files failed in ${root}, so its @public tags cannot be scanned: ${(err as Error).message.split('\n')[0]}`
+      );
     }
     for (const file of listed.split('\0')) {
       if (!file || (root === repoRoot && file === self)) continue;
@@ -187,7 +192,59 @@ export function collectPublicTagEntries(repoRoot: string): BlockeredEntry[] {
   return entries;
 }
 
+/**
+ * Controls for collectPublicTagEntries, run on every invocation (review 8c6afadd.3 / .1): a throwaway repository drives the line parsing, the self-skip and the refusal on an unreadable file list, so a regression in any of them fails the gate itself.
+ */
+function publicTagControls(): void {
+  const fail = (what: string): never => {
+    console.error(`check-knip-blockers: CONTROL FAILED: ${what}`);
+    process.exit(1);
+  };
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'knip-blockers-ctl-'));
+  try {
+    const git = (...args: string[]): void => {
+      execFileSync('git', args, { cwd: tmp, stdio: 'ignore' });
+    };
+    git('init', '-q');
+    fs.mkdirSync(path.join(tmp, 'scripts/gates'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmp, 'scripts/gates/check-knip-blockers.ts'),
+      '// @public BLOCKER: this file is skipped as the validator itself\n'
+    );
+    fs.writeFileSync(
+      path.join(tmp, 'a.ts'),
+      'export const a = 1;\n/** @public BLOCKER: consumed by the plugin loader at runtime */\nexport const b = 2;\n'
+    );
+    fs.writeFileSync(path.join(tmp, 'b.tsx'), '/** @public */\nexport const c = 3;\n');
+    git('add', '.');
+    const got = collectPublicTagEntries(tmp);
+    const a = got.find((e) => e.entry.includes('a.ts:2'));
+    const b = got.find((e) => e.entry.includes('b.tsx:1'));
+    if (got.length !== 2) fail(`expected 2 tagged entries (self skipped), got ${got.length}`);
+    if (a?.blocker !== 'consumed by the plugin loader at runtime')
+      fail(`a BLOCKER reason was not parsed (got ${JSON.stringify(a?.blocker)})`);
+    if (b === undefined || b.blocker !== '') fail('a bare @public was not reported with no reason');
+    // An unreadable index: the root exists with a .git, and the list cannot be read.
+    const broken = fs.mkdtempSync(path.join(os.tmpdir(), 'knip-blockers-broken-'));
+    try {
+      fs.mkdirSync(path.join(broken, '.git'));
+      let threw = false;
+      try {
+        collectPublicTagEntries(broken);
+      } catch {
+        threw = true;
+      }
+      if (!threw) fail('an unreadable file list was skipped instead of refused');
+    } finally {
+      fs.rmSync(broken, { recursive: true, force: true });
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 function main(): void {
+  publicTagControls();
   const configPath = resolveConfigPath();
   if (!fs.existsSync(configPath)) {
     console.error(`check-knip-blockers: config not found: ${configPath}`);

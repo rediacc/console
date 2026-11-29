@@ -506,7 +506,7 @@ async function selftest(): Promise<number> {
     new Set()
   );
   check(
-    'TRACE: a fixture gate reading a file outside its paths is red through trace-honest traceFindings',
+    'TRACE: a fixture gate reading a file outside its paths is red through trace-judge traceFindings (the judgement trace-honest runs)',
     outside.some((f) => f.what.includes('src/b.ts')),
     JSON.stringify(outside)
   );
@@ -515,6 +515,21 @@ async function selftest(): Promise<number> {
     'TRACE CONTROL: the same gate reading only its declared file is green',
     inside.length === 0,
     JSON.stringify(inside)
+  );
+
+  // Review 049ee30b.1: a hand-built attribution with folded name globs and no recorded scan command says so, and never prints an invented `git ls-files` line.
+  const folded = th.traceFindings(
+    fixture as never,
+    { ...attr(['src/a.ts']), gitNameGlobs: ['docs/**'] } as never,
+    0,
+    new Set()
+  );
+  check(
+    'TRACE: folded name globs with no recorded scan command are named as such, with no invented command',
+    folded.length === 1 &&
+      folded[0]?.what.includes('(no scan command recorded)') === true &&
+      !folded[0]?.what.includes('git ls-files'),
+    JSON.stringify(folded)
   );
 
   // THE REAL TREE, read the way main reads it.

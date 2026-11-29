@@ -3571,9 +3571,10 @@ async function selftest(): Promise<number> {
         // A bare key never holds `#`, a hashed one always does, so a subject that spells a hashed key is hashed itself.
         const hashed = findingKey('unchecked', 'lane a');
         const spoof = hashed.slice('unchecked:'.length);
+        // Review 65d6a230.2: pinned to the literal key `.ci/config/carried-reds.json` carries, so a changed derivation (the hash input, its length, the slug) fails here instead of silently orphaning the carry. A self-comparison of a deterministic function cannot fail.
         const stable =
           findingKey('unchecked', 'windows-lane@Windows / Windows lane') ===
-          findingKey('unchecked', 'windows-lane@Windows / Windows lane');
+          'unchecked:windows-lane@Windows/Windows-lane#ae054ca97596';
         return (
           folded &&
           distinct &&

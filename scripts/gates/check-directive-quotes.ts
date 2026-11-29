@@ -466,7 +466,36 @@ function verifyQuote(
 
 // --------------------------------------------------------------------------- Main ---------------------------------------------------------------------------
 
+/** The refusal of a scan that matched no file: a pass over nothing proves nothing. Throws the message, so main exits on it and the control below can see it fire. */
+function assertScanNonEmpty(matched: number, globs: number, root: string): void {
+  if (matched === 0)
+    throw new Error(`VACUOUS: the ${globs} scan globs matched no file under ${root}`);
+}
+
+/** Runs on every invocation (review a33009c0.3): the refusal fires on an empty scan and stays quiet on a non-empty one, so deleting the guard or inverting it fails the gate itself. */
+function vacuityControl(): void {
+  let fired = false;
+  try {
+    assertScanNonEmpty(0, 1, '<control>');
+  } catch {
+    fired = true;
+  }
+  let quiet = true;
+  try {
+    assertScanNonEmpty(1, 1, '<control>');
+  } catch {
+    quiet = false;
+  }
+  if (!fired || !quiet) {
+    console.error(
+      'FATAL: the empty-scan refusal does not behave (it must refuse 0 files and admit 1)'
+    );
+    process.exit(2);
+  }
+}
+
 function main() {
+  vacuityControl();
   // Validate allowlist BLOCKER reasons (fail-closed if anyone forgets).
   let allowlistedPaths = new Set<string>();
   if (fs.existsSync(ALLOWLIST_PATH)) {
@@ -502,10 +531,10 @@ function main() {
     }
   }
   result.filesScanned = seenFiles.size;
-  if (seenFiles.size === 0) {
-    console.error(
-      `FATAL: VACUOUS: the ${SCAN_GLOBS.length} scan globs matched no file under ${repoRoot}`
-    );
+  try {
+    assertScanNonEmpty(seenFiles.size, SCAN_GLOBS.length, repoRoot);
+  } catch (e) {
+    console.error(`FATAL: ${(e as Error).message}`);
     process.exit(2);
   }
 

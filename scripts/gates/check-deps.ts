@@ -41,6 +41,7 @@
 
 import { exec, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import http from 'node:http';
 import https from 'node:https';
 import os from 'node:os';
 import path from 'node:path';
@@ -744,6 +745,50 @@ async function withRegistrySlot<T>(task: () => Promise<T>): Promise<T> {
   }
 }
 
+/**
+ * One packument read over `get` (https in production, http against the selftest's local server). Settles on every ending: 'end' parses the body, and a response that dies mid-body ends with 'error'/'aborted'/'close' and never 'end'; left unsettled the event loop drains and the process exits 0 with no verdict (the intermittent `pins bump npm` "no plan (rc=0)" refusal). resolve is idempotent, so the late events are harmless. A mid-body death says so on stderr (review 87b3e22b.2): it resolves null like a non-object body, and the run output must still show which read failed.
+ */
+function readPackumentOver(
+  url: string,
+  get: typeof https.get,
+  timeoutMs = 5000
+): Promise<Packument | null> {
+  return new Promise<Packument | null>((resolve) => {
+    const died = (how: string): void => {
+      console.error(`check-deps: registry read of ${url} ended early (${how}); read as no answer`);
+      resolve(null);
+    };
+    const req = get(url, { timeout: timeoutMs }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (chunk: Buffer) => {
+        chunks.push(chunk);
+      });
+      res.on('error', () => died('response error'));
+      res.on('aborted', () => died('aborted'));
+      res.on('close', () => {
+        if (!res.complete) died('closed before the body ended');
+      });
+      res.on('end', () => {
+        try {
+          const json = JSON.parse(Buffer.concat(chunks).toString('utf-8')) as unknown;
+          resolve(
+            typeof json === 'object' && json !== null && !Array.isArray(json)
+              ? (json as Packument)
+              : null
+          );
+        } catch {
+          resolve(null);
+        }
+      });
+    });
+    req.on('error', () => resolve(null));
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(null);
+    });
+  });
+}
+
 function fetchPackument(name: string): Promise<Packument | null> {
   const cached = packumentCache.get(name);
   if (cached !== undefined) return cached;
@@ -754,38 +799,8 @@ function fetchPackument(name: string): Promise<Packument | null> {
         await new Promise((r) => setTimeout(r, 2));
         return readFixturePackument(name);
       })
-    : withRegistrySlot(
-        () =>
-          new Promise<Packument | null>((resolve) => {
-            const url = `https://registry.npmjs.org/${encodeURIComponent(name)}`;
-            const req = https.get(url, { timeout: 5000 }, (res) => {
-              const chunks: Buffer[] = [];
-              res.on('data', (chunk: Buffer) => {
-                chunks.push(chunk);
-              });
-              // A response that dies mid-body ends with 'error'/'aborted'/'close' and never 'end'; left unsettled the event loop drains and the process exits 0 with no verdict (the intermittent `pins bump npm` "no plan (rc=0)" refusal). resolve is idempotent, so the late events are harmless.
-              res.on('error', () => resolve(null));
-              res.on('aborted', () => resolve(null));
-              res.on('close', () => resolve(null));
-              res.on('end', () => {
-                try {
-                  const json = JSON.parse(Buffer.concat(chunks).toString('utf-8')) as unknown;
-                  resolve(
-                    typeof json === 'object' && json !== null && !Array.isArray(json)
-                      ? (json as Packument)
-                      : null
-                  );
-                } catch {
-                  resolve(null);
-                }
-              });
-            });
-            req.on('error', () => resolve(null));
-            req.on('timeout', () => {
-              req.destroy();
-              resolve(null);
-            });
-          })
+    : withRegistrySlot(() =>
+        readPackumentOver(`https://registry.npmjs.org/${encodeURIComponent(name)}`, https.get)
       );
   packumentCache.set(name, loaded);
   return loaded;
@@ -3633,6 +3648,52 @@ async function selftest(): Promise<void> {
     }
   }
 
+  // Review 87b3e22b.1/.3: the settle listeners of the real read path, driven against a local server whose response dies mid-body, and the drained-loop guard on the selftest entry.
+  {
+    const server = http.createServer((_req, res) => {
+      res.writeHead(200, { 'content-type': 'application/json', 'content-length': '1000' });
+      res.write('{"name":"x"');
+      setTimeout(() => res.destroy(), 20);
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    const addr = server.address();
+    const port = typeof addr === 'object' && addr !== null ? addr.port : 0;
+    const quietErr = console.error;
+    const noted: string[] = [];
+    console.error = (...a: unknown[]) => {
+      noted.push(a.join(' '));
+    };
+    let outcome: Packument | null | 'unsettled';
+    try {
+      outcome = await Promise.race([
+        readPackumentOver(`http://127.0.0.1:${port}/x`, http.get as unknown as typeof https.get),
+        new Promise<'unsettled'>((r) => setTimeout(() => r('unsettled'), 3000)),
+      ]);
+    } finally {
+      console.error = quietErr;
+      server.close();
+    }
+    expect(
+      'registry read: a response that dies mid-body settles null and names the early end, never an unsettled promise',
+      outcome === null && noted.some((l) => l.includes('ended early')),
+      `${String(outcome)} ${noted.join(' | ')}`
+    );
+    const drained = spawnSync(
+      process.execPath,
+      [...process.execArgv, process.argv[1], '--selftest'],
+      {
+        encoding: 'utf-8',
+        env: { ...process.env, CHECK_DEPS_DRAIN_PROBE: '1' },
+      }
+    );
+    expect(
+      'selftest entry: a drained event loop exits 1 naming the missing verdict, never rc=0',
+      drained.status === 1 &&
+        `${drained.stdout}${drained.stderr}`.includes('ended without a verdict'),
+      `${drained.status} ${drained.stdout}${drained.stderr}`
+    );
+  }
+
   // Test 8: scope. A scoped exception does not reach the root's hold of the same package; a bare one excuses both.
   const viteDoc = doc('8.3.1', {
     '6.4.2': { daysAgo: 600 },
@@ -4749,7 +4810,6 @@ async function selftest(): Promise<void> {
 
 // Every path through checkDependencies ends in process.exit with a verdict. If the event loop drains first, a promise never settled (a registry read that neither ended nor errored): that is a run that did not finish, never a pass, so it is named and refused instead of leaving rc=0 with no plan line.
 process.on('beforeExit', () => {
-  if (process.argv.includes('--selftest')) return;
   console.error(
     `${RED}✗${NC} check-deps ended without a verdict: the event loop drained with a registry or npm read still unsettled. Refusing to report a plan or a pass from a run that did not finish; re-run it.`
   );
@@ -4757,7 +4817,9 @@ process.on('beforeExit', () => {
 });
 
 // Run the check
-if (process.argv.includes('--selftest')) {
+if (process.argv.includes('--selftest') && process.env.CHECK_DEPS_DRAIN_PROBE === '1') {
+  // Review 87b3e22b.3: the selftest's own child that starts nothing and lets the loop drain, to prove the guard above refuses the selftest entry as it does a real run.
+} else if (process.argv.includes('--selftest')) {
   selftest().catch((error: unknown) => {
     console.error(
       `${RED}✗${NC} selftest crashed: ${error instanceof Error ? error.stack : String(error)}`

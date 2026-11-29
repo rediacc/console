@@ -14,8 +14,8 @@ import path from 'node:path';
 import process from 'node:process';
 import {
   createHubReader,
-  type HubReaderOptions,
   HUB_WAIT_BUDGET_MS,
+  type HubReaderOptions,
   jwtExpiryMs,
   LOCK_STALE_MS,
   limitClearsAt,
@@ -99,12 +99,27 @@ export async function hubReaderCases(): Promise<Array<{ label: string; ok: boole
         'two readers (two gates) over one cache directory fetch a URL once between them, and both get the answer',
         hub.gets(A) === 1 && r1.ok && r2.ok && g1.stats.disk + g2.stats.disk === 1
       );
-      const present = readdirSync(dir);
-      const left = present.filter((f) => f.endsWith('.lock') || f.endsWith('.tmp'));
+      // Review a33009c0.1: the judgement is a function the controls below drive, so the non-empty guard is exercised by logic and not named in a label.
+      const cleanAndNonEmpty = (d: string): boolean => {
+        const present = readdirSync(d);
+        return (
+          present.length > 0 &&
+          present.filter((f) => f.endsWith('.lock') || f.endsWith('.tmp')).length === 0
+        );
+      };
       check(
-        'no lock or temp file is left behind (VACUOUS when the cache directory is empty)',
-        present.length > 0 && left.length === 0
+        'no lock or temp file is left behind in a non-empty cache directory',
+        cleanAndNonEmpty(dir)
       );
+      const emptyDir = tmp();
+      check(
+        'CONTROL: an empty cache directory is refused as a vacuous scan, not passed as clean',
+        !cleanAndNonEmpty(emptyDir)
+      );
+      const dirtyDir = tmp();
+      writeFileSync(path.join(dirtyDir, 'k.json'), '{}');
+      writeFileSync(path.join(dirtyDir, 'k.lock'), 'x');
+      check('CONTROL: a leftover lock file is refused', !cleanAndNonEmpty(dirtyDir));
       // A fresh cached value is reused without the network.
       const g3 = reader({ fetch: hub.fetchImpl, cacheDir: dir, now: k.now, sleep: k.sleep });
       const r3 = await g3.read(A);

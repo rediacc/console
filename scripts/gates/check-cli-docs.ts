@@ -363,6 +363,15 @@ function invocationShapes(value: string): string[] {
   return shapes.sort((a, b) => Number(a > b) - Number(a < b));
 }
 
+/** The refusal of a locale directory with no English or no other locale: parity with English would compare nothing. Throws the message. */
+function assertParityCorpus(locales: readonly string[], localesDir: string): void {
+  if (!locales.includes('en') || locales.length < 2) {
+    throw new Error(
+      `VACUOUS: ${localesDir} lists ${locales.length} locale(s); parity with English has nothing to compare`
+    );
+  }
+}
+
 function checkI18nCommandExamples(out: Violation[]): void {
   const localesDir = path.join(ROOT, 'packages/cli/src/i18n/locales');
   const englishFile = path.join(localesDir, 'en', 'cli.json');
@@ -382,11 +391,7 @@ function checkI18nCommandExamples(out: Violation[]): void {
 
   // Every other locale: parity with English.
   const locales = fs.readdirSync(localesDir).sort();
-  if (!locales.includes('en') || locales.length < 2) {
-    throw new Error(
-      `VACUOUS: ${localesDir} lists ${locales.length} locale(s); parity with English has nothing to compare`
-    );
-  }
+  assertParityCorpus(locales, localesDir);
   for (const locale of locales) {
     if (locale === 'en') continue;
     const file = path.join(localesDir, locale, 'cli.json');
@@ -832,6 +837,20 @@ function selftest(): boolean {
   };
 
   for (const c of sharedSelftestCases()) check(c.name, c.ok, c.detail ?? '');
+
+  // Review a33009c0.3: the empty-corpus refusal fires on no English and on a lone locale, and admits en plus another.
+  const refuses = (locales: string[]): boolean => {
+    try {
+      assertParityCorpus(locales, '<control>');
+      return false;
+    } catch (err) {
+      return String(err).includes('VACUOUS');
+    }
+  };
+  check(
+    'CONTROL: the parity corpus is refused with no English or no second locale, and admitted with both',
+    refuses([]) && refuses(['en']) && refuses(['de', 'fr']) && !refuses(['en', 'de'])
+  );
 
   const p7 = path.resolve(__dirname, '../../packages/www/scripts/lib/p7-backlog.js');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cli-docs-backlog-'));
