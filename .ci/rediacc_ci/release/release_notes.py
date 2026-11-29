@@ -488,9 +488,11 @@ def _commits(
     config: dict[str, Any],
 ) -> list[CommitNote]:
     """Every non-merge commit of `rev_range` in the repository at `repo_root`, oldest first, with its verdict."""
+    # `--ignore-submodules=none` names every gitlink change as the default does (.gitmodules sets no `ignore`) without git loading the submodule config out of the index, the read that made path-trace judge check:ci-release-note-trailers whole-tree (PLAN-ciquick-gate-contract.md K1).
     proc = _git(
         repo_root,
         "log",
+        "--ignore-submodules=none",
         "--no-merges",
         "--reverse",
         "--no-renames",

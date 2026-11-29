@@ -129,6 +129,110 @@
     "id": "check:ci-knip-blockers",
     "run": "npm run check:ci-knip-blockers",
     "gate": true,
+    "paths": [
+      ".ci/rediacc_ci/__init__.py",
+      ".ci/rediacc_ci/core/__init__.py",
+      ".ci/rediacc_ci/core/allowlist.py",
+      ".ci/rediacc_ci/paths.py",
+      ".ci/scripts/test/smoke-test-preview.ts",
+      ".npmrc",
+      "knip.jsonc",
+      "package.json",
+      "packages/cli/**/*.ts",
+      "packages/cli/*.ts",
+      "packages/e2e-tests/**/*.ts",
+      "packages/e2e-tests/*.ts",
+      "packages/locales/index.d.ts",
+      "packages/provisioning/**/*.ts",
+      "packages/provisioning/*.ts",
+      "packages/shared/**/*.ts",
+      "packages/shared/*.ts",
+      "packages/www/scripts/**/*.ts",
+      "packages/www/scripts/*.ts",
+      "packages/www/src/__tests__/react-compiler-runtime-alias.test.ts",
+      "packages/www/src/components/AccountCta.tsx",
+      "packages/www/src/components/BlogStickyBar.tsx",
+      "packages/www/src/components/CaptchaField.tsx",
+      "packages/www/src/components/ContactForm.tsx",
+      "packages/www/src/components/ContactModal.tsx",
+      "packages/www/src/components/DocsSearchMount.tsx",
+      "packages/www/src/components/DownloadsList.tsx",
+      "packages/www/src/components/Footer.tsx",
+      "packages/www/src/components/InstallMethods.tsx",
+      "packages/www/src/components/LanguageMenu.tsx",
+      "packages/www/src/components/LeadMagnetModal.tsx",
+      "packages/www/src/components/LearnMenu.tsx",
+      "packages/www/src/components/NavCtaMenu.tsx",
+      "packages/www/src/components/Navigation.tsx",
+      "packages/www/src/components/NewsletterReturnPopup.tsx",
+      "packages/www/src/components/NewsletterSignup.tsx",
+      "packages/www/src/components/Overlay.tsx",
+      "packages/www/src/components/PartnerApplicationForm.tsx",
+      "packages/www/src/components/PersonaMegaMenu.tsx",
+      "packages/www/src/components/PlatformTabs.tsx",
+      "packages/www/src/components/RegionPickerModal.tsx",
+      "packages/www/src/components/SearchModal.tsx",
+      "packages/www/src/components/Sentences.tsx",
+      "packages/www/src/components/Sidebar.tsx",
+      "packages/www/src/components/TutorialVideoPlayer.tsx",
+      "packages/www/src/components/__tests__/RegionPickerModal.test.tsx",
+      "packages/www/src/components/__tests__/pricing-no-checkout.test.ts",
+      "packages/www/src/components/icons/ClipboardIcons.tsx",
+      "packages/www/src/components/icons/PlatformIcons.tsx",
+      "packages/www/src/components/pricing-plans.ts",
+      "packages/www/src/components/region-picker/geo.ts",
+      "packages/www/src/components/region-picker/regionStore.ts",
+      "packages/www/src/components/solution-pages/LeadMagnetButton.tsx",
+      "packages/www/src/components/solution-pages/SPCostCalculator.tsx",
+      "packages/www/src/components/solution-pages/SPRoiCalculator.tsx",
+      "packages/www/src/components/solution-pages/category-pdf-map.ts",
+      "packages/www/src/components/solution-pages/constellation.ts",
+      "packages/www/src/components/solution-pages/cost-presets.ts",
+      "packages/www/src/components/solution-pages/icons.ts",
+      "packages/www/src/components/solution-pages/roi-compute.ts",
+      "packages/www/src/components/solution-pages/slider-configs.ts",
+      "packages/www/src/components/tutorial-video/preferences.ts",
+      "packages/www/src/config/**/*.ts",
+      "packages/www/src/config/*.ts",
+      "packages/www/src/content.config.ts",
+      "packages/www/src/hooks/useCaptchaGuard.ts",
+      "packages/www/src/hooks/useLanguage.ts",
+      "packages/www/src/i18n/**/*.ts",
+      "packages/www/src/i18n/*.ts",
+      "packages/www/src/integrations/json-generator.ts",
+      "packages/www/src/integrations/route-manifest-generator.ts",
+      "packages/www/src/lib/__tests__/legal-pages.test.ts",
+      "packages/www/src/lib/legal-pages.ts",
+      "packages/www/src/pages/**/*.ts",
+      "packages/www/src/pages/*.ts",
+      "packages/www/src/plugins/**/*.ts",
+      "packages/www/src/plugins/*.ts",
+      "packages/www/src/scripts/**/*.ts",
+      "packages/www/src/scripts/*.ts",
+      "packages/www/src/types/globals.d.ts",
+      "packages/www/src/utils/**/*.ts",
+      "packages/www/src/utils/*.ts",
+      "packages/www/vitest.config.ts",
+      "private/account",
+      "scripts/**/*.ts",
+      "scripts/*.ts",
+      "tsconfig.json",
+      "workers/**"
+    ],
+    "lists": [
+      "",
+      ".ci",
+      ".ci/rediacc_ci",
+      ".ci/rediacc_ci/core",
+      "scripts",
+      "scripts/gates",
+      "scripts/lib"
+    ],
+    "names": [
+      "**/*.ts",
+      "**/*.tsx"
+    ],
+    "pathsOrigin": "traced",
     "leaves": [
       "scripts/gates/check-knip-blockers.ts"
     ],
@@ -12346,6 +12450,29 @@
     "id": "check:ci-renet-types",
     "run": "npm run check:ci-renet-types",
     "gate": true,
+    "paths": [
+      ".ci/rediacc_ci/__init__.py",
+      ".ci/rediacc_ci/controls.py",
+      ".ci/rediacc_ci/log.py",
+      ".ci/rediacc_ci/paths.py",
+      ".ci/rediacc_ci/quality/__init__.py",
+      ".ci/rediacc_ci/quality/gate_args.py",
+      ".ci/rediacc_ci/quality/renet_types.py",
+      ".ci/rediacc_ci/quality/seams.py",
+      ".ci/rediacc_ci/runtmp.py",
+      ".npmrc",
+      "package.json",
+      "packages/shared/src/renet-contract/data/**",
+      "private/renet"
+    ],
+    "lists": [
+      "",
+      ".ci",
+      ".ci/rediacc_ci",
+      ".ci/rediacc_ci/quality",
+      "private"
+    ],
+    "pathsOrigin": "traced",
     "leaves": [
       ".ci/rediacc_ci/quality/renet_types.py"
     ],
@@ -18754,6 +18881,61 @@
     }
   },
   {
+    "id": "check:ci-release-note-trailers",
+    "env": {
+      "PR_BASE_REF": "origin/${{ github.event.pull_request.base.ref }}",
+      "PR_HEAD_REF": "${{ github.event.pull_request.head.ref || github.ref_name }}",
+      "PR_HEAD_SHA": "${{ github.event.pull_request.head.sha }}"
+    },
+    "run": ".ci/scripts/quality/check_release_note_trailers.py",
+    "gate": true,
+    "paths": [
+      ".ci/config/prose-style-rules.json",
+      ".ci/config/release-notes.json",
+      ".ci/policy/record-paths.json",
+      ".ci/rediacc_ci/__init__.py",
+      ".ci/rediacc_ci/controls.py",
+      ".ci/rediacc_ci/gitx.py",
+      ".ci/rediacc_ci/log.py",
+      ".ci/rediacc_ci/paths.py",
+      ".ci/rediacc_ci/policy_paths.py",
+      ".ci/rediacc_ci/proc.py",
+      ".ci/rediacc_ci/quality/__init__.py",
+      ".ci/rediacc_ci/quality/gate_args.py",
+      ".ci/rediacc_ci/quality/prose_style.py",
+      ".ci/rediacc_ci/quality/shrink_only.py",
+      ".ci/rediacc_ci/release/__init__.py",
+      ".ci/rediacc_ci/release/release_notes.py",
+      ".ci/scripts/quality/_cipath.py",
+      ".ci/scripts/quality/_gate_args.py",
+      ".ci/scripts/quality/check_release_note_trailers.py",
+      "private/account",
+      "private/renet"
+    ],
+    "lists": [
+      "",
+      ".ci",
+      ".ci/rediacc_ci",
+      ".ci/rediacc_ci/quality",
+      ".ci/rediacc_ci/release",
+      ".ci/scripts/quality"
+    ],
+    "refs": [
+      "HEAD",
+      "origin/main"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      ".ci/scripts/quality/check_release_note_trailers.py"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-submodule-branches",
+      "step": "Release-Note trailers"
+    }
+  },
+  {
     "id": "check:ci-detect-wasm",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.detect_wasm",
     "gate": true,
@@ -18779,25 +18961,6 @@
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-code",
       "step": "Gate declarations agree"
-    }
-  },
-  {
-    "id": "check:ci-release-note-trailers",
-    "env": {
-      "PR_BASE_REF": "origin/${{ github.event.pull_request.base.ref }}",
-      "PR_HEAD_REF": "${{ github.event.pull_request.head.ref || github.ref_name }}",
-      "PR_HEAD_SHA": "${{ github.event.pull_request.head.sha }}"
-    },
-    "run": ".ci/scripts/quality/check_release_note_trailers.py",
-    "gate": true,
-    "leaves": [
-      ".ci/scripts/quality/check_release_note_trailers.py"
-    ],
-    "ci": {
-      "kind": "step",
-      "workflow": ".github/workflows/ci-quality.yml",
-      "job": "quality-submodule-branches",
-      "step": "Release-Note trailers"
     }
   }
 ]

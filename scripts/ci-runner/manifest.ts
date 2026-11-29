@@ -167,11 +167,111 @@ export const GATES: readonly GateSpec[] = [
       step: 'Unused exports (knip)',
     },
   },
-  // >>> gen-manifest: region 1
   {
     id: 'check:ci-knip-blockers',
     run: 'npm run check:ci-knip-blockers',
     gate: true,
+    paths: [
+      '.ci/rediacc_ci/__init__.py',
+      '.ci/rediacc_ci/core/__init__.py',
+      '.ci/rediacc_ci/core/allowlist.py',
+      '.ci/rediacc_ci/paths.py',
+      '.ci/scripts/test/smoke-test-preview.ts',
+      '.npmrc',
+      'knip.jsonc',
+      'package.json',
+      'packages/cli/**/*.ts',
+      'packages/cli/*.ts',
+      'packages/e2e-tests/**/*.ts',
+      'packages/e2e-tests/*.ts',
+      'packages/locales/index.d.ts',
+      'packages/provisioning/**/*.ts',
+      'packages/provisioning/*.ts',
+      'packages/shared/**/*.ts',
+      'packages/shared/*.ts',
+      'packages/www/scripts/**/*.ts',
+      'packages/www/scripts/*.ts',
+      'packages/www/src/__tests__/react-compiler-runtime-alias.test.ts',
+      'packages/www/src/components/AccountCta.tsx',
+      'packages/www/src/components/BlogStickyBar.tsx',
+      'packages/www/src/components/CaptchaField.tsx',
+      'packages/www/src/components/ContactForm.tsx',
+      'packages/www/src/components/ContactModal.tsx',
+      'packages/www/src/components/DocsSearchMount.tsx',
+      'packages/www/src/components/DownloadsList.tsx',
+      'packages/www/src/components/Footer.tsx',
+      'packages/www/src/components/InstallMethods.tsx',
+      'packages/www/src/components/LanguageMenu.tsx',
+      'packages/www/src/components/LeadMagnetModal.tsx',
+      'packages/www/src/components/LearnMenu.tsx',
+      'packages/www/src/components/NavCtaMenu.tsx',
+      'packages/www/src/components/Navigation.tsx',
+      'packages/www/src/components/NewsletterReturnPopup.tsx',
+      'packages/www/src/components/NewsletterSignup.tsx',
+      'packages/www/src/components/Overlay.tsx',
+      'packages/www/src/components/PartnerApplicationForm.tsx',
+      'packages/www/src/components/PersonaMegaMenu.tsx',
+      'packages/www/src/components/PlatformTabs.tsx',
+      'packages/www/src/components/RegionPickerModal.tsx',
+      'packages/www/src/components/SearchModal.tsx',
+      'packages/www/src/components/Sentences.tsx',
+      'packages/www/src/components/Sidebar.tsx',
+      'packages/www/src/components/TutorialVideoPlayer.tsx',
+      'packages/www/src/components/__tests__/RegionPickerModal.test.tsx',
+      'packages/www/src/components/__tests__/pricing-no-checkout.test.ts',
+      'packages/www/src/components/icons/ClipboardIcons.tsx',
+      'packages/www/src/components/icons/PlatformIcons.tsx',
+      'packages/www/src/components/pricing-plans.ts',
+      'packages/www/src/components/region-picker/geo.ts',
+      'packages/www/src/components/region-picker/regionStore.ts',
+      'packages/www/src/components/solution-pages/LeadMagnetButton.tsx',
+      'packages/www/src/components/solution-pages/SPCostCalculator.tsx',
+      'packages/www/src/components/solution-pages/SPRoiCalculator.tsx',
+      'packages/www/src/components/solution-pages/category-pdf-map.ts',
+      'packages/www/src/components/solution-pages/constellation.ts',
+      'packages/www/src/components/solution-pages/cost-presets.ts',
+      'packages/www/src/components/solution-pages/icons.ts',
+      'packages/www/src/components/solution-pages/roi-compute.ts',
+      'packages/www/src/components/solution-pages/slider-configs.ts',
+      'packages/www/src/components/tutorial-video/preferences.ts',
+      'packages/www/src/config/**/*.ts',
+      'packages/www/src/config/*.ts',
+      'packages/www/src/content.config.ts',
+      'packages/www/src/hooks/useCaptchaGuard.ts',
+      'packages/www/src/hooks/useLanguage.ts',
+      'packages/www/src/i18n/**/*.ts',
+      'packages/www/src/i18n/*.ts',
+      'packages/www/src/integrations/json-generator.ts',
+      'packages/www/src/integrations/route-manifest-generator.ts',
+      'packages/www/src/lib/__tests__/legal-pages.test.ts',
+      'packages/www/src/lib/legal-pages.ts',
+      'packages/www/src/pages/**/*.ts',
+      'packages/www/src/pages/*.ts',
+      'packages/www/src/plugins/**/*.ts',
+      'packages/www/src/plugins/*.ts',
+      'packages/www/src/scripts/**/*.ts',
+      'packages/www/src/scripts/*.ts',
+      'packages/www/src/types/globals.d.ts',
+      'packages/www/src/utils/**/*.ts',
+      'packages/www/src/utils/*.ts',
+      'packages/www/vitest.config.ts',
+      'private/account',
+      'scripts/**/*.ts',
+      'scripts/*.ts',
+      'tsconfig.json',
+      'workers/**',
+    ],
+    lists: [
+      '',
+      '.ci',
+      '.ci/rediacc_ci',
+      '.ci/rediacc_ci/core',
+      'scripts',
+      'scripts/gates',
+      'scripts/lib',
+    ],
+    names: ['**/*.ts', '**/*.tsx'],
+    pathsOrigin: 'traced',
     leaves: ['scripts/gates/check-knip-blockers.ts'],
     ci: {
       kind: 'step',
@@ -180,7 +280,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'knip BLOCKER reasons',
     },
   },
-  // <<< gen-manifest: region 1
   {
     id: 'check:format',
     run: 'RAYON_NUM_THREADS="$CI_RUNNER_CORES" npm run check:format',
@@ -3021,7 +3120,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Worker unit tests (workers/www, proxy, ops-health, mcp)',
     },
   },
-  // >>> gen-manifest: region 2
+  // >>> gen-manifest: region 1
   {
     id: 'check:ci-install-sh-config',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.release.install_sh_config_check',
@@ -3034,7 +3133,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'install.sh config tests',
     },
   },
-  // <<< gen-manifest: region 2
+  // <<< gen-manifest: region 1
   {
     id: 'check:ci-rdc-sh-env',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.security.rdc_sh_env_check',
@@ -4217,7 +4316,7 @@ export const GATES: readonly GateSpec[] = [
       step: "CLI docs stay in sync with their scripts' real flags",
     },
   },
-  // >>> gen-manifest: region 3
+  // >>> gen-manifest: region 2
   {
     id: 'check:ci-pin-registry',
     run: 'npm run check:ci-pin-registry',
@@ -4230,7 +4329,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Pin registry covers every pin',
     },
   },
-  // <<< gen-manifest: region 3
+  // <<< gen-manifest: region 2
   {
     id: 'check:ci-standalone-selftests',
     run: 'npm run check:ci-standalone-selftests',
@@ -4336,7 +4435,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Standalone selftests',
     },
   },
-  // >>> gen-manifest: region 4
+  // >>> gen-manifest: region 3
   {
     id: 'check:ci-selftest-reachability',
     run: 'npm run check:ci-selftest-reachability',
@@ -4349,7 +4448,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Selftest entry points are CI-reachable',
     },
   },
-  // <<< gen-manifest: region 4
+  // <<< gen-manifest: region 3
   {
     id: 'check:ci-ceph-image-pin',
     run: 'npm run check:ci-ceph-image-pin',
@@ -4904,7 +5003,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Shell format',
     },
   },
-  // >>> gen-manifest: region 5
+  // >>> gen-manifest: region 4
   {
     id: 'check:ci-python-lint',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.lint_config_liveness',
@@ -4917,7 +5016,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python lint + format (ruff)',
     },
   },
-  // <<< gen-manifest: region 5
+  // <<< gen-manifest: region 4
   {
     id: 'check:ci-python-types',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.python_types',
@@ -4955,7 +5054,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python control plants',
     },
   },
-  // >>> gen-manifest: region 6
+  // >>> gen-manifest: region 5
   {
     id: 'check:ci-bws-map',
     run: 'npm run check:ci-bws-map',
@@ -4968,7 +5067,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Bitwarden secret map',
     },
   },
-  // <<< gen-manifest: region 6
+  // <<< gen-manifest: region 5
   {
     id: 'check:ci-actions-vars',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.actions_vars',
@@ -6776,7 +6875,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Release key canonical',
     },
   },
-  // >>> gen-manifest: region 7
+  // >>> gen-manifest: region 6
   {
     id: 'check:ci-staging-tag-guard',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.staging_tag_guard',
@@ -6789,7 +6888,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Staging tag guard',
     },
   },
-  // <<< gen-manifest: region 7
+  // <<< gen-manifest: region 6
   {
     id: 'check:ci-release-signing-coverage',
     run: 'npm run check:ci-release-signing-coverage',
@@ -6815,7 +6914,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Release signing coverage',
     },
   },
-  // >>> gen-manifest: region 8
+  // >>> gen-manifest: region 7
   {
     id: 'check:ci-tracked-credentials',
     run: 'tsx scripts/gates/check-tracked-credentials.ts',
@@ -6828,7 +6927,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Tracked credentials',
     },
   },
-  // <<< gen-manifest: region 8
+  // <<< gen-manifest: region 7
   {
     id: 'check:ci-scope-completeness',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.scope_completeness',
@@ -6958,7 +7057,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Workflow submodule deps',
     },
   },
-  // >>> gen-manifest: region 9
+  // >>> gen-manifest: region 8
   {
     id: 'check:ci-python-gate-deps',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.python_gate_deps',
@@ -6971,7 +7070,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python gate deps',
     },
   },
-  // <<< gen-manifest: region 9
+  // <<< gen-manifest: region 8
   {
     id: 'check:ci-tutorial-cli-validity',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.tutorial_cli_validity',
@@ -7481,7 +7580,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'No inline Python in JS/TS',
     },
   },
-  // >>> gen-manifest: region 10
+  // >>> gen-manifest: region 9
   {
     id: 'check:ci-inline-suppressions',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.inline_suppressions',
@@ -7494,7 +7593,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Inline suppression markers',
     },
   },
-  // <<< gen-manifest: region 10
+  // <<< gen-manifest: region 9
   {
     id: 'check:ci-model-invocable-commands',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.model_invocable_commands',
@@ -8001,7 +8100,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Sentence wrapping',
     },
   },
-  // >>> gen-manifest: region 11
+  // >>> gen-manifest: region 10
   {
     id: 'check:ci-test-file-orphans',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.test_file_orphans',
@@ -8014,7 +8113,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Test-file orphan check',
     },
   },
-  // <<< gen-manifest: region 11
+  // <<< gen-manifest: region 10
   // Hand-registered rather than folded into a gen-manifest region: agent/plans/PLAN-haiku-model-routing.md section 4. Every agent declaring a non-opus model must be named, by filename, with a reason, in docs/agent-reference/model-routing.md, in the same commit -- the same bargain check-naturalization-model-policy.ts already makes for the naturalization ledger.
   {
     id: 'check:ci-agent-model-roster',
@@ -9173,7 +9272,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Compose env',
     },
   },
-  // >>> gen-manifest: region 12
+  // >>> gen-manifest: region 11
   {
     id: 'check:ci-e2e-coverage',
     run: 'npm run check:ci-e2e-coverage',
@@ -9186,7 +9285,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Check E2E test coverage for all renet functions',
     },
   },
-  // <<< gen-manifest: region 12
+  // <<< gen-manifest: region 11
   {
     id: 'check:ci-e2e-skip-hygiene',
     run: 'npm run check:ci-e2e-skip-hygiene',
@@ -10488,7 +10587,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Locale German contamination',
     },
   },
-  // >>> gen-manifest: region 13
+  // >>> gen-manifest: region 12
   {
     id: 'check:ci-locale-sources',
     run: 'npm run check:ci-locale-sources',
@@ -10501,7 +10600,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Locale sources',
     },
   },
-  // <<< gen-manifest: region 13
+  // <<< gen-manifest: region 12
   {
     id: 'check:ci-config-migrations',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.config_migrations',
@@ -10869,7 +10968,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'AWS credential bridge',
     },
   },
-  // >>> gen-manifest: region 14
+  // >>> gen-manifest: region 13
   {
     id: 'check:ci-worker-secret-names',
     run: 'tsx scripts/gates/check-worker-secret-names.ts',
@@ -10882,7 +10981,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Worker secret names',
     },
   },
-  // <<< gen-manifest: region 14
+  // <<< gen-manifest: region 13
   {
     id: 'check:ci-builder-env-contract',
     run: 'tsx scripts/gates/check-builder-env-contract.ts',
@@ -11466,6 +11565,23 @@ export const GATES: readonly GateSpec[] = [
     // 1.4s measured. It shells out to `go build`, so a COLD Go build cache costs more than this -- but that is a once-per-tree cost, not the steady-state one the lane is sized against.
     gate: true,
     // Builds into the gate's own scratch directory (`-tags nolicense`), so it writes nothing shared: no `renet-bin` mutex and no `writesTree`. It used to build bin/renet in place, which planted a keyless binary that the next deploy shipped.
+    paths: [
+      '.ci/rediacc_ci/__init__.py',
+      '.ci/rediacc_ci/controls.py',
+      '.ci/rediacc_ci/log.py',
+      '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/quality/__init__.py',
+      '.ci/rediacc_ci/quality/gate_args.py',
+      '.ci/rediacc_ci/quality/renet_types.py',
+      '.ci/rediacc_ci/quality/seams.py',
+      '.ci/rediacc_ci/runtmp.py',
+      '.npmrc',
+      'package.json',
+      'packages/shared/src/renet-contract/data/**',
+      'private/renet',
+    ],
+    lists: ['', '.ci', '.ci/rediacc_ci', '.ci/rediacc_ci/quality', 'private'],
+    pathsOrigin: 'traced',
     leaves: ['.ci/rediacc_ci/quality/renet_types.py'],
     ci: {
       kind: 'step',
@@ -12880,7 +12996,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Raw translation keys',
     },
   },
-  // >>> gen-manifest: region 15
+  // >>> gen-manifest: region 14
   {
     id: 'check:ci-docker-image-freshness',
     env: {
@@ -12896,7 +13012,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Docker image freshness',
     },
   },
-  // <<< gen-manifest: region 15
+  // <<< gen-manifest: region 14
   {
     id: 'check:ci-baseline-key-semantics',
     run: 'npm run check:ci-baseline-key-semantics',
@@ -14143,7 +14259,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'i18n',
     },
   },
-  // >>> gen-manifest: region 16
+  // >>> gen-manifest: region 15
   {
     id: 'check:ci-em-dash-surfaces',
     run: 'npm run check:ci-em-dash-surfaces',
@@ -14156,7 +14272,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'i18n',
     },
   },
-  // <<< gen-manifest: region 16
+  // <<< gen-manifest: region 15
   {
     id: 'check:ci-locale-config-divergence',
     run: 'tsx scripts/gates/check-locale-config-divergence.ts',
@@ -16484,7 +16600,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python package tests',
     },
   },
-  // >>> gen-manifest: region 17
+  // >>> gen-manifest: region 16
   {
     id: 'check:ci-pathspec-scope',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.pathspec_scope',
@@ -16497,7 +16613,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Pathspec scope',
     },
   },
-  // <<< gen-manifest: region 17
+  // <<< gen-manifest: region 16
   {
     id: 'check:ci-package-key-budget',
     run: 'tsx scripts/gates/check-package-key-budget.ts',
@@ -17480,6 +17596,56 @@ export const GATES: readonly GateSpec[] = [
       step: 'Windows evaluation image expiry',
     },
   },
+  {
+    id: 'check:ci-release-note-trailers',
+    env: {
+      PR_BASE_REF: 'origin/${{ github.event.pull_request.base.ref }}',
+      PR_HEAD_REF: '${{ github.event.pull_request.head.ref || github.ref_name }}',
+      PR_HEAD_SHA: '${{ github.event.pull_request.head.sha }}',
+    },
+    run: '.ci/scripts/quality/check_release_note_trailers.py',
+    gate: true,
+    paths: [
+      '.ci/config/prose-style-rules.json',
+      '.ci/config/release-notes.json',
+      '.ci/policy/record-paths.json',
+      '.ci/rediacc_ci/__init__.py',
+      '.ci/rediacc_ci/controls.py',
+      '.ci/rediacc_ci/gitx.py',
+      '.ci/rediacc_ci/log.py',
+      '.ci/rediacc_ci/paths.py',
+      '.ci/rediacc_ci/policy_paths.py',
+      '.ci/rediacc_ci/proc.py',
+      '.ci/rediacc_ci/quality/__init__.py',
+      '.ci/rediacc_ci/quality/gate_args.py',
+      '.ci/rediacc_ci/quality/prose_style.py',
+      '.ci/rediacc_ci/quality/shrink_only.py',
+      '.ci/rediacc_ci/release/__init__.py',
+      '.ci/rediacc_ci/release/release_notes.py',
+      '.ci/scripts/quality/_cipath.py',
+      '.ci/scripts/quality/_gate_args.py',
+      '.ci/scripts/quality/check_release_note_trailers.py',
+      'private/account',
+      'private/renet',
+    ],
+    lists: [
+      '',
+      '.ci',
+      '.ci/rediacc_ci',
+      '.ci/rediacc_ci/quality',
+      '.ci/rediacc_ci/release',
+      '.ci/scripts/quality',
+    ],
+    refs: ['HEAD', 'origin/main'],
+    pathsOrigin: 'traced',
+    leaves: ['.ci/scripts/quality/check_release_note_trailers.py'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-submodule-branches',
+      step: 'Release-Note trailers',
+    },
+  },
   // >>> gen-gates: header-declared gates (npm run gen:gates -- --write; do not edit)
   {
     id: 'check:ci-detect-wasm',
@@ -17503,23 +17669,6 @@ export const GATES: readonly GateSpec[] = [
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-code',
       step: 'Gate declarations agree',
-    },
-  },
-  {
-    id: 'check:ci-release-note-trailers',
-    env: {
-      PR_BASE_REF: 'origin/${{ github.event.pull_request.base.ref }}',
-      PR_HEAD_REF: '${{ github.event.pull_request.head.ref || github.ref_name }}',
-      PR_HEAD_SHA: '${{ github.event.pull_request.head.sha }}',
-    },
-    run: '.ci/scripts/quality/check_release_note_trailers.py',
-    gate: true,
-    leaves: ['.ci/scripts/quality/check_release_note_trailers.py'],
-    ci: {
-      kind: 'step',
-      workflow: '.github/workflows/ci-quality.yml',
-      job: 'quality-submodule-branches',
-      step: 'Release-Note trailers',
     },
   },
   // <<< gen-gates

@@ -161,8 +161,9 @@ def main(argv: list[str] | None = None) -> int:
         scratch_bin = temp_dir / "build" / "renet"
         log.step("Building renet into a scratch directory...")
         try:
+            # `-buildvcs=false`: go otherwise stamps the binary from `git status --porcelain` in the submodule, an index read path-trace judges whole-tree, and the generator never reads that stamp (renet calls no debug.ReadBuildInfo; PLAN-ciquick-gate-contract.md K1).
             built = subprocess.run(
-                ["go", "build", "-o", str(scratch_bin), "./cmd/renet"],
+                ["go", "build", "-buildvcs=false", "-o", str(scratch_bin), "./cmd/renet"],
                 cwd=str(renet_dir),
                 check=False,
             )

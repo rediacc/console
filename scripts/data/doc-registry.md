@@ -1165,7 +1165,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/policy/.unverified-download-allowlist | 4 | # comment |
 | .ci/policy/cf-leftovers-baseline.json | 1 | JSON value |
 | .ci/policy/deploy-inventory-baseline.json | 1 | JSON value |
-| .ci/policy/gate-contract-baseline.json | 109 | JSON value |
+| .ci/policy/gate-contract-baseline.json | 106 | JSON value |
 | .ci/policy/hook-exec-baseline.json | 1 | JSON value |
 | .ci/policy/reggate-debt-legacy.json | 1 | JSON value |
 | .hadolint.yaml | 1 | # comment |
