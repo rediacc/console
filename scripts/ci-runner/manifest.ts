@@ -22585,7 +22585,14 @@ export const GATES: readonly GateSpec[] = [
       'scripts/gates',
       'scripts/lib',
     ],
-    names: ['.ci/**', '.github/actions/**', 'eslint-rules/**', 'packages/**', 'scripts/**', 'workers/**'],
+    names: [
+      '.ci/**',
+      '.github/actions/**',
+      'eslint-rules/**',
+      'packages/**',
+      'scripts/**',
+      'workers/**',
+    ],
     pathsOrigin: 'declared',
     leaves: ['scripts/gates/check-source-rules.ts'],
     ci: {

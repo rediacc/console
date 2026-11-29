@@ -54,6 +54,7 @@
     }
   },
   "files": {
+    "maxSize": 4194304,
     "includes": [
       "scripts/**/*.js",
       "scripts/**/*.cjs",
