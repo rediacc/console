@@ -592,10 +592,12 @@ def test_target_sha_mismatch_is_red_with_deploy_command():
     red = oh.offbox_check(CFG, env, Web(status_doc(sha="stale")), term, NOW, with_targets=True)
     assert red["rc"] == 1
     assert "ops.targets.drift" in red["detail"]
+    assert "drift:targets" in red["keys"]
     assert "rediacc_ci.ops.deploy_ops_health --targets-ref ops@box" in red["detail"]
     assert "--targets-path targets.json --write" in red["detail"]
     ok = oh.offbox_check(CFG, env, Web(status_doc(sha=good)), term, NOW, with_targets=True)
     assert ok["rc"] == 0, ok["detail"]
+    assert "drift:targets" not in ok["keys"]
 
 
 def test_the_committed_targets_default_resolves_to_eu_bench_and_an_override_wins():
