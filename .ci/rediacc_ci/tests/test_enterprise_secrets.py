@@ -42,7 +42,7 @@ SES_SECRET = "ses-secret-access-key-VALUE-0004"
 
 
 def company(**over):
-    fields = {
+    fields: dict[str, Any] = {
         "id": CID,
         "name": NAME,
         "region": "eu",

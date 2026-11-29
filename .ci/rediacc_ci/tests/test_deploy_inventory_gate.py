@@ -310,7 +310,7 @@ class _Store:
         self.bws_env = bws_env
         monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
         monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
-        self.asked = []
+        self.asked: list[str] = []
 
         def hydrate(profile):
             self.asked.append(profile)

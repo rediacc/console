@@ -156,11 +156,12 @@ def _login(runner, argv=(), env=None, api=None, linked=None):
 def test_a_login_seeds_the_bench_ai_provider_and_a_failed_seed_fails_the_login(monkeypatch):
     """Review f01bc005.3: `login` ends by seeding the AI provider, so its LoginError reaches the caller and its success is the control."""
     seeded = []
-    monkeypatch.setattr(
-        login_bench.bench_ai_provider,
-        "seed",
-        lambda target, env, *_a, **_k: seeded.append((target, dict(env))) or "created",
-    )
+
+    def seed(target, env, *_a, **_k):
+        seeded.append((target, dict(env)))
+        return "created"
+
+    monkeypatch.setattr(login_bench.bench_ai_provider, "seed", seed)
     _login(FakeRunner())
     assert len(seeded) == 1
     assert seeded[0][0] == login_bench.target_for("eu")

@@ -13,11 +13,8 @@ GC = wlfix.import_wl("wl_gatecontract")
 DI = wlfix.import_wl("wl_deployinv")
 GATE = DI.wl_gh.import_ci("rediacc_ci.quality.deploy_inventory")
 
-BASE_DOC = {
-    "schema": 1,
-    "wholeTree": {"check:ci-old": "BLOCKER: reads every tracked file by design"},
-    "overBudget": {},
-}
+BASE_WHOLE_TREE = {"check:ci-old": "BLOCKER: reads every tracked file by design"}
+BASE_DOC = {"schema": 1, "wholeTree": BASE_WHOLE_TREE, "overBudget": {}}
 
 
 def _put_baseline(root, doc):
@@ -40,7 +37,7 @@ def _gate_contract_world(tmp_path, grown):
     if grown:
         _put_baseline(
             fix.proj,
-            dict(BASE_DOC, wholeTree={**BASE_DOC["wholeTree"], "check:ci-new": "BLOCKER: planted"}),
+            dict(BASE_DOC, wholeTree={**BASE_WHOLE_TREE, "check:ci-new": "BLOCKER: planted"}),
         )
     return fix
 

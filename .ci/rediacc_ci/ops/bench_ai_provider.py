@@ -302,13 +302,13 @@ def smoke(target: login_bench.Target, env: Mapping[str, str], run: Exec = _smoke
                 continue
             break
     if not isinstance(result, dict):
-        tail = out.split(STDERR_MARK, 1)[-1].strip().splitlines()[-5:]
+        last_lines = out.split(STDERR_MARK, 1)[-1].strip().splitlines()[-5:]
         raise login_bench.LoginError(
             "the provider test on %s answered no verdict (exit %d)%s%s"
             % (
                 target.config,
                 rc,
-                (": " + " | ".join(tail)) if tail else "",
+                (": " + " | ".join(last_lines)) if last_lines else "",
                 _remedy_hint(out),
             ),
             rc=1,

@@ -1572,7 +1572,9 @@ def test_the_stop_words_a_ticked_stale_schedule_as_a_stale_tick(wl):
     add = "sched:housekeeping -- Housekeeping schedule stale on main"
     made = wl.cli("--add", "deadbeef", add)
     assert made.rc == 0, made.err
-    item = re.search(r"#([0-9a-f]{8})", made.out).group(1)
+    found = re.search(r"#([0-9a-f]{8})", made.out)
+    assert found, made.out
+    item = found.group(1)
     ticked = wl.cli("--tick", "deadbeef", item, "checked the workflow, exit 0 nocommit:research")
     assert ticked.rc == 0, ticked.out + ticked.err
     got = wl.run(env)
