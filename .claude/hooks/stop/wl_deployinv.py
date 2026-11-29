@@ -136,7 +136,8 @@ def masker(gate=None):
         m.public_names = m.public_names | {family}
         return m.mask
     except Exception as exc:  # an unbuildable masker withholds, never leaks
-        why = "%s: %s" % (type(exc).__name__, str(exc)[:80])
+        # The exception TEXT is not printed: it can carry a path or a label the masker would have hidden (review 42222539.1); the type names the fault.
+        why = type(exc).__name__
         return lambda s: "(withheld: the company masker cannot be built, %s)" % why if s else s
 
 

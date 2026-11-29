@@ -557,6 +557,11 @@ N_SCHEDULED_UNREADABLE = (
     "`.ci/scripts/ci/ci-trace.py --scheduled` reads them by hand."
 )
 
+N_INVENTORY_UNREADABLE = (
+    "The deploy inventory could not be read (%(error)s), so no stale duty stamp or orphaned cron row "
+    "is judged this stop. Nothing blocks on it; `check:ci-deploy-inventory` names the file's fault."
+)
+
 N_SCHEDULED_GREEN = (
     "SCHEDULED GREEN: %(name)s (%(file)s) ran green on main in scheduled run %(run)s, so #%(item)s "
     "can close on that evidence:\n"

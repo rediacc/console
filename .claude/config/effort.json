@@ -470,6 +470,9 @@
     "inventory-orphan": {
       "advise": "low"
     },
+    "inventory-unreadable": {
+      "advise": "low"
+    },
     "ops-health-peer": {
       "advise": "smart"
     },

@@ -449,6 +449,26 @@ def landing_record(repo_root):
 '''
 
 
+# A carried-only red, planted in the hook COPY's wl_ci: `ci_trouble` answers the `carried` state (the PR's red is only on findings .ci/config/carried-reds.json carries) when TEST_FORCE_CARRIED is set, so the real hook's handling of that state in each tree is driven end to end.
+CARRIED_STAND_IN = """
+
+_REAL_CI_TROUBLE = ci_trouble
+
+
+def ci_trouble(*args, **kwargs):
+    state, detail = _REAL_CI_TROUBLE(*args, **kwargs)
+    if os.environ.get("TEST_FORCE_CARRIED") and state != "ok":
+        info = dict((detail or {}).get("info") or {})
+        info.setdefault("pr", 543)
+        return "carried", {
+            "info": info,
+            "carried": [{"name": "Quality / Static", "carry": {"keys": ["K-1"]}}],
+            "live": False,
+        }
+    return state, detail
+"""
+
+
 def control_real_hook(tmp):
     """The real Stop hook with CI red on the PR: the development tree reports it, the landing tree and a checkout with no record block on it."""
     import json
@@ -472,6 +492,9 @@ def control_real_hook(tmp):
         with policy.open("a", encoding="utf-8") as fh:
             fh.write(LANDING_STAND_IN)
     (hooks.parents[1] / ".ci").symlink_to(wlfix.STOP_DIR.parents[2] / ".ci")
+    ci_copy = hooks / "stop" / "wl_ci.py"
+    with ci_copy.open("a", encoding="utf-8") as fh:
+        fh.write(CARRIED_STAND_IN)
     fix.hook = hooks / "stop" / "worklist.py"
 
     fix.git("init", "-q", "-b", "main")
@@ -495,7 +518,7 @@ def control_real_hook(tmp):
     if added.returncode != 0:
         raise SystemExit("fixture: the landing tree: %s" % added.stderr)
 
-    def stop(landing_path, tree=None):
+    def stop(landing_path, tree=None, extra=None):
         tree = tree or fix.proj
         if landing_path is None:
             record.unlink(missing_ok=True)
@@ -523,6 +546,7 @@ def control_real_hook(tmp):
             # three stops judge one red head (control, landing, development); the default budget of 2 would allow the third
             WORKLIST_CI_MAX_BLOCKS="10",
         )
+        env.update(extra or {})
         return fix.python([], stdin=payload, env=env)
 
     red = "CI IS RED ON PR #543"
@@ -536,10 +560,30 @@ def control_real_hook(tmp):
     check(
         "development: the pushed head's red blocks", (red in got.out, got.decision), (True, "block")
     )
+    # The negative twin of the block above, against a wording that still exists: a development stop that re-parked ci-red would say so.
     check(
-        "development: no 'draft PR, reported only' wording any more",
-        "this is the development tree's draft PR" in got.out,
+        "development: ci-red is not a parked check",
+        "parks `ci-red`" in got.out,
         False,
+    )
+    # bb126f89.2: a red only on carried findings is a one-line advisory in the development tree, never a block; the same stop with the red uncarried (above) blocks.
+    carried = {"TEST_FORCE_CARRIED": "1"}
+    got = stop(landing, extra=carried)
+    check(
+        "development: a carried-only red never blocks",
+        (got.decision, "CI IS RED ON PR #543" in got.out),
+        ("allow", False),
+    )
+    check(
+        "development: a carried-only red takes the one-line advisory",
+        "red only on carried finding(s) K-1" in got.out,
+        True,
+    )
+    got = stop(None, extra=carried)
+    check(
+        "CONTROL no record: a carried-only red does not block either",
+        (got.decision, "CI IS RED ON PR #543" in got.out),
+        ("allow", False),
     )
 
     # An open item added on the landing branch, CI green: it blocks only where it is in scope.

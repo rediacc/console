@@ -782,6 +782,29 @@ for label, carried_receipt, doc, want in (
         {"version": 2, "carried": STAR_ENTRIES + KEYED_ENTRIES},
         True,
     ),
+    # Review 256ccc52.3: a KEYED carry of a gate that did not run, which the case above does not exercise (it carries the whole gate).
+    (
+        "a keyed carry of another gate that did not run is not stale",
+        {
+            "failed": ["g"],
+            "findings": {"g": ["k1"]},
+            "gates": {"h": {"verdict": "deferred"}},
+        },
+        {
+            "version": 2,
+            "carried": [*KEYED_ENTRIES, {"gate": "h", "findings": ["x"], "reason": LONG}],
+        },
+        True,
+    ),
+    (
+        "a keyed carry of another gate that is neither red nor not-run is stale",
+        {"failed": ["g"], "findings": {"g": ["k1"]}},
+        {
+            "version": 2,
+            "carried": [*KEYED_ENTRIES, {"gate": "h", "findings": ["x"], "reason": LONG}],
+        },
+        False,
+    ),
     (
         "two keyed entries for one gate union their keys",
         {"failed": ["g"], "findings": {"g": ["k1", "k3"]}},
@@ -815,6 +838,20 @@ for label, carried_receipt, doc, want in (
         (R.carried_only(full, doc), refusal is None),
         (want, want),
     )
+# Review 256ccc52.2: a non-string in `failed` is a damaged receipt (the push guard refuses it before it reads the carry: `failed` must equal the gates with verdict fail), so no carried gate vouches for it.
+_DAMAGED_CARRY = {"version": 2, "carried": KEYED_ENTRIES}
+control(
+    "carried_only: a failed list with a non-string is not carried-only",
+    R.carried_only(
+        dict(GREEN, exitCode=1, failed=["g", 5], findings={"g": ["k1"]}), _DAMAGED_CARRY
+    ),
+    False,
+)
+control(
+    "carried_only CONTROL: the same receipt without the odd item is carried-only",
+    R.carried_only(dict(GREEN, exitCode=1, failed=["g"], findings={"g": ["k1"]}), _DAMAGED_CARRY),
+    True,
+)
 
 # Where carried_only is deliberately STRICTER than the guard (an extra refusal only costs ci:quick a follow, never admits what the guard refuses): every pattern entry's own expiry counts, under the reason bar too and beside a later entry for the same glob, which the guard skips or merges away.
 SLOW_A = dict(GREEN, exitCode=1, failed=["p"], findings={"p": ["slow:a"]})

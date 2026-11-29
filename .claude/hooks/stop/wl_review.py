@@ -4179,7 +4179,9 @@ def carried_only(doc, carried_doc, today=None):
     import datetime as _dt
 
     failed = doc.get("failed") if isinstance(doc, dict) else None
-    failed = [g for g in failed if isinstance(g, str)] if isinstance(failed, list) else []
+    # A `failed` that is not a list of gate names is a malformed receipt, which the guard refuses whole (block_unverified_push.py: `failed` must be all strings); dropping the odd item would let the carried gates vouch a tree whose red gate nothing covers (review 256ccc52.2).
+    if not isinstance(failed, list) or not all(isinstance(g, str) for g in failed):
+        return False
     # A gate that could not run here (`blocked`) is admitted by the guard as it is, so it does not decide this either.
     if not failed:
         return False

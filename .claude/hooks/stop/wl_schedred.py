@@ -995,11 +995,14 @@ _AGE = re.compile(r"\A\s*(\d+)\s*([hd])\s*\Z")
 
 
 def inventory_cron_rows(root):
-    """The `cron` target rows of the inventory at `root`, or [] when it cannot be read."""
-    try:
-        doc = json.loads((pathlib.Path(root) / INVENTORY_REL).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    """The `cron` target rows of the inventory at `root`: [] when the tree has no inventory file, and a ValueError when the file is there but cannot be read or parsed, so `refresh` records `inventory_error` and the stop names it instead of dropping every stale-duty alarm and orphan report in silence (review dcfa498c.2)."""
+    path = pathlib.Path(root) / INVENTORY_REL
+    if not path.exists():
         return []
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError("%s is unreadable: %s" % (INVENTORY_REL, exc)) from exc
     rows = doc.get("targets") if isinstance(doc, dict) else None
     return [
         r
@@ -1015,6 +1018,9 @@ def _max_age_days(row):
     if not m:
         return DUTY_MAX_DAYS
     n = int(m.group(1))
+    # The stamp carries a UTC DAY, so a window under one day cannot be judged: yesterday's stamp may have been written an hour ago. It takes the default window instead of rounding up to a day that calls it stale at midnight (review dcfa498c.3).
+    if m.group(2) == "h" and n < 24:
+        return DUTY_MAX_DAYS
     return max(1, n if m.group(2) == "d" else -(-n // 24))
 
 

@@ -256,8 +256,13 @@ def test_08_index_atomicity_under_fifty_concurrent_writers(sc):
         "        finally:\n"
         "            os._exit(code)\n"
         "    pids.append(pid)\n"
+        "bad = 0\n"
         "for pid in pids:\n"
-        "    os.waitpid(pid, 0)\n"
+        "    _pid, status = os.waitpid(pid, 0)\n"
+        "    if not (os.WIFEXITED(status) and os.WEXITSTATUS(status) == 0):\n"
+        "        bad += 1\n"
+        "        sys.stderr.write('child %%d ended with wait status %%d\\n' %% (pid, status))\n"
+        "sys.exit(1 if bad else 0)\n"
     ) % str(HERE)
     subprocess.run(
         [sys.executable, "-c", harness],

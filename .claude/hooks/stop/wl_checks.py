@@ -6250,6 +6250,17 @@ def _stop_sched_red(ns):
                 2,
                 refresh_min=60,
             )
+        # An inventory that is there but cannot be read drops every stale-duty alarm and orphan report below; say so (review dcfa498c.2).
+        if _sr_doc.get("inventory_error"):
+            outq_add(
+                worklist,
+                session_id,
+                state_doc,
+                "inventory-unreadable",
+                M.N_INVENTORY_UNREADABLE % {"error": _sr_doc.get("inventory_error")},
+                2,
+                refresh_min=60,
+            )
         _sr = wl_schedred.assess(worklist, fold.items, session_id, _sr_doc)
         # A row with event "push" is Console CI's newest push run on main (wl_schedred docstring): the same claim and the same `scheduled-red` key (T_OWED, always tier, I2: the release is the party owed), in its own wording.
         _push = wl_schedred.is_push

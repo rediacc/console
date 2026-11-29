@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -1565,6 +1566,22 @@ def test_the_stop_words_a_stale_schedule_as_stale_and_names_no_run(wl):
     assert shim.calls("actions/runs?event=schedule"), "the read really ran"
 
 
+def test_the_stop_words_a_ticked_stale_schedule_as_a_stale_tick(wl):
+    """Review 11611275.1: the tick branch picks V_SCHEDULED_STALE_TICK for a stale-only row through `_sr_text`; the whole hook is driven to it, so swapping the tick arguments or dropping the stale one turns this red."""
+    _shim, env = _stop_world_fresh(wl, 72 * 3600)
+    add = "sched:housekeeping -- Housekeeping schedule stale on main"
+    made = wl.cli("--add", "deadbeef", add)
+    assert made.rc == 0, made.err
+    item = re.search(r"#([0-9a-f]{8})", made.out).group(1)
+    ticked = wl.cli("--tick", "deadbeef", item, "checked the workflow, exit 0 nocommit:research")
+    assert ticked.rc == 0, ticked.out + ticked.err
+    got = wl.run(env)
+    assert "STALE SCHEDULE TICKED WITHOUT EVIDENCE" in got.out, got.out[:2500]
+    assert "ci-trace.py --scheduled" in got.out
+    assert "SCHEDULED RED TICKED" not in got.out, "a stale row never takes the red-tick wording"
+    assert "ci-trace.py --run" not in got.out, "a stale schedule names no run id"
+
+
 def test_the_stale_texts_render_from_a_stale_row_without_a_run():
     """The catalogue strings take the keys `fields` gives a stale-only row whose run is None, and print no run line."""
     row = {
@@ -1727,3 +1744,111 @@ def test_refresh_carries_the_inventory_rows_with_no_origin(tmp_path):
     assert doc["state"] == "unset"
     assert [r["stale"] for r in doc["duties"]] == [True]
     assert [o["cron"] for o in doc["inventory_orphans"]] == ["0 9 * * *"]
+
+
+def test_a_duty_declared_under_a_day_takes_the_default_window(tmp_path):
+    """Review dcfa498c.3: the stamp is a UTC day, so `12h` cannot be judged; it must not make yesterday's stamp stale."""
+    root = inventory_root(tmp_path, [duty_row(stale_by="wl_schedred", max_age="12h")])
+    stamp_day(root, 1)
+    assert SR.duty_rows(root, NOW)[0]["stale"] is False, "yesterday's day stamp is not stale at 12h"
+    stamp_day(root, 2)
+    assert SR.duty_rows(root, NOW)[0]["stale"] is True, "two days behind is stale at the default"
+    # Control: a declared whole-day window still applies as written.
+    assert SR._max_age_days(duty_row(stale_by="wl_schedred", max_age="3d")) == 3
+    assert SR._max_age_days(duty_row(stale_by="wl_schedred", max_age="48h")) == 2
+
+
+def test_an_unreadable_inventory_is_an_error_not_an_empty_list(tmp_path):
+    """Review dcfa498c.2: an inventory file that is there but corrupt is named in `inventory_error`; an absent one is no verdict."""
+    root = inventory_root(tmp_path, [duty_row()])
+    stamp_day(root, 5, now=time.time())
+    (root / ".ci" / "config" / "cloud-inventory.json").write_text("{not json", encoding="utf-8")
+    doc = SR.refresh(root, tmp_path / "wl.md", force=True)
+    assert "unreadable" in doc.get("inventory_error", ""), doc
+    assert doc["duties"] == []
+    assert doc["inventory_orphans"] == []
+    # Control: no inventory file at all is silent.
+    bare = tmp_path / "bare"
+    bare.mkdir()
+    assert "inventory_error" not in SR.refresh(bare, tmp_path / "wl2.md", force=True)
+
+
+# The Stop hook runs the pins duty itself and re-stamps `STAMP` every stop, so the stale duty driven through the hook is a second, unrun one.
+OTHER_STAMP = ".ci/cache/other-duty/last-run.json"
+
+
+def _other_duty_row():
+    row = duty_row()
+    row["id"] = "cron:%s#daily" % OTHER_STAMP
+    row["ref"] = {"stamp": OTHER_STAMP, "writer": WRITER}
+    return row
+
+
+def _inventory_stop_world(fix, rows, stamp_days=None):
+    """A Stop world whose tree is the deploy-inventory gate's own fixture (so its report stays quiet) plus `rows`."""
+    gate = wlfix.import_wl("wl_deployinv").wl_gh.import_ci("rediacc_ci.quality.deploy_inventory")
+    fix.setup()
+    fix.brief_now()
+    root = make_repo(fix.proj, origin=False, workflows={"hk.yml": HK_YML})
+    gate._fixture(root)
+    gate.write_baseline(root / ".ci/policy" / gate.BASELINE_NAME, {})
+    (root / WRITER).parent.mkdir(parents=True, exist_ok=True)
+    (root / WRITER).write_text("# writes %s and %s\n" % (STAMP, OTHER_STAMP), encoding="utf-8")
+    owned = [
+        {**r, "owner": r.get("owner") or WRITER, "purpose": r.get("purpose") or "p"} for r in rows
+    ]
+    # The schedule the workflow really declares gets its own row, so the gate's report stays quiet and only the duty and the orphan under test speak.
+    owned.append(
+        {
+            "id": "cron:.github/workflows/hk.yml#0 3 * * *",
+            "kind": "cron",
+            "ref": {"workflow": ".github/workflows/hk.yml", "cron": "0 3 * * *"},
+            "owner": ".github/workflows/hk.yml",
+            "purpose": "daily",
+        }
+    )
+    gate._edit_inventory(root, lambda d: d["targets"].extend(owned))
+    if stamp_days is not None:
+        _stamp(root, OTHER_STAMP, stamp_days)
+    return root
+
+
+def _stamp(root, rel, days_ago):
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    day = time.strftime("%Y-%m-%d", time.gmtime(time.time() - days_ago * 86400))
+    path.write_text(json.dumps({"day": day, "state": "done", "rc": 0}), encoding="utf-8")
+
+
+def test_the_stop_owes_a_stale_duty(wl):
+    """Review 63610d40.3: the stale-duty block is reached through the real hook, not through grep of wl_checks; a fresh stamp owes nothing."""
+    root = _inventory_stop_world(wl, [_other_duty_row()], stamp_days=5)
+    got = wl.run()
+    assert "DUTY STALE, UNTRACKED" in got.out, got.out[:3500]
+    assert OTHER_STAMP in got.out
+    assert got.decision == "block"
+    # Control: the same tree with a fresh stamp owes nothing.
+    _stamp(root, OTHER_STAMP, 0)
+    assert "DUTY STALE" not in wl.run().out
+
+
+def test_the_stop_reports_an_orphan_cron_row(wl, tmp_path):
+    """Review 63610d40.3: the orphan advisory is reached through the real hook; a tree with no orphan row prints none."""
+    orphan = {
+        "id": "cron:.github/workflows/hk.yml#0 9 * * *",
+        "kind": "cron",
+        "ref": {"workflow": ".github/workflows/hk.yml", "cron": "0 9 * * *"},
+    }
+    _inventory_stop_world(wl, [orphan])
+    assert "INVENTORY CRON ROW WITHOUT ITS SCHEDULE" in wl.run().out
+    other = wlfix.Fixture(tmp_path / "ctl")
+    _inventory_stop_world(other, [])
+    assert "INVENTORY CRON ROW WITHOUT ITS SCHEDULE" not in other.run().out
+
+
+def test_the_stop_names_an_unreadable_inventory(wl):
+    """Review dcfa498c.2: the stop prints the unreadable-inventory advisory."""
+    root = _inventory_stop_world(wl, [duty_row()], stamp_days=5)
+    (root / ".ci" / "config" / "cloud-inventory.json").write_text("{not json", encoding="utf-8")
+    got = wl.run()
+    assert "The deploy inventory could not be read" in got.out, got.out[:2500]

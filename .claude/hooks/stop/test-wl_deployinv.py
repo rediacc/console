@@ -154,7 +154,7 @@ def main():
 
     def _no_masker(name: str) -> Any:
         if name.endswith("enterprise_leak"):
-            raise ImportError("planted")
+            raise ImportError("planted %s" % PLANTED)
         return real(name)
 
     gh: Any = wl_gh  # the cached import_ci is swapped for one control run, so the module is typed loosely here
@@ -230,16 +230,7 @@ def main():
         wl_effort.advises("inventory-orphan", "low", shipped),
         True,
     )
-    checks_src = (pathlib.Path(D.__file__).with_name("wl_checks.py")).read_text(encoding="utf-8")
-    check(
-        "wl_checks raises deploy-inventory from wl_deployinv.text",
-        "wl_deployinv.text(root)" in checks_src
-        and 'vadd("deploy-inventory", False, _di)' in checks_src,
-    )
-    check(
-        "wl_checks renders the stale duties and the orphans",
-        "wl_schedred.duty_text(" in checks_src and '"inventory-orphan"' in checks_src,
-    )
+    # Whether wl_checks RAISES these reports is judged through the real hook, not by grepping its source: test_wl_checks_duty_reach.py (deploy-inventory) and test_wl_schedred.py (stale duty, orphan row, unreadable inventory).
     check(
         "neither loop profile parks deploy-inventory", "deploy-inventory" in wl_standdown._PR_GUARD
     )

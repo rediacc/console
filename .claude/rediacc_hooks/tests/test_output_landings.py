@@ -383,6 +383,18 @@ def test_a_formatter_writes_only_under_its_write_flags(cmd, name, writes):
     assert ((R, "option") in _landings(cmd % R, name)) is writes
 
 
+@pytest.mark.parametrize("cmd", ["ruff", "ruff --version", "ruff -h"])
+def test_a_ruff_run_with_no_verb_and_no_operand_lands_nowhere(cmd):
+    """Review e17aea89.1: a verb-less ruff counts as writing (`_ruff_verb` is None, so the verb is undeterminable), which can only matter for a word it is handed; with no operand it names no landing, so `ruff --version` and `ruff -h` stay admitted."""
+    assert _landings(cmd, "ruff") == []
+
+
+def test_a_ruff_run_with_no_verb_but_an_operand_is_read_as_writing():
+    """Review e17aea89.1: the same verb-less shape handed a file is undeterminable and is read as writing it, the side the commit chose; a known read-only verb with the same operand is not."""
+    assert (R, "option") in _landings("ruff %s" % R, "ruff")
+    assert (R, "option") not in _landings("ruff check %s" % R, "ruff")
+
+
 def test_the_table_lists_every_command_the_rows_above_call_a_reader():
     """A reader dropped from the table turns its row above from [] into unread words; this names the table as the cause when one does."""
     readers = {name for _label, _cmd, name in OPTION_CONTROLS}
