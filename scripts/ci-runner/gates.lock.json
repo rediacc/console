@@ -24975,6 +24975,9 @@
     ],
     "slow": true,
     "budgetS": 900,
+    "env": {
+      "GITHUB_TOKEN": "${{ github.token }}"
+    },
     "heavy": true,
     "mutex": [
       "tree:repo"

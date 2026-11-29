@@ -23700,6 +23700,10 @@ export const GATES: readonly GateSpec[] = [
     // Slow: its needs closure reaches build:www, and it re-runs every selected gate under strace. The budget is the quality-i18n lane's 15 minutes.
     slow: true,
     budgetS: 900,
+    // The build:www it runs fetches the latest release from the GitHub API, which an unauthenticated runner hits at the shared 60/hour cap.
+    env: {
+      GITHUB_TOKEN: '${{ github.token }}',
+    },
     heavy: true,
     // check:ci-gate-tree-writes: it runs the selected gates in the real checkout, and some of those write their own gitignored output there.
     mutex: ['tree:repo'],
