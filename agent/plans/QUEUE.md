@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 2743 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 2828 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 1 live (session d778be9d): worker:a5542a647bc5f6a24.
-- Leased items: 7: #08f2aa8a (worker:bz7hkbl3x, d778be9d), #13d8ea9a (worker:brsuz4es4, d778be9d), #1e50223f (worker:562931, d778be9d), #8786e784 (worker:bw91np302, d778be9d), #c935685d (worker:bz7hkbl3x, d778be9d), #cac16822 (worker:bouaan1q5, d778be9d), #e6a0b425 (worker:a5542a647bc5f6a24, d778be9d).
+- Writers: 1 live (session d778be9d): worker:ac92d40b0ee5f6cd6.
+- Leased items: 8: #08f2aa8a (worker:bz7hkbl3x, d778be9d), #13d8ea9a (worker:brsuz4es4, d778be9d), #1e50223f (worker:3055344, d778be9d), #8786e784 (worker:bw91np302, d778be9d), #bae7a3bf (worker:ac92d40b0ee5f6cd6, d778be9d), #c935685d (worker:bz7hkbl3x, d778be9d), #cac16822 (worker:bouaan1q5, d778be9d), #d2956d07 (worker:a626796ce93376fa1, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 12 of 128 plans done, 1663 of 2203 boxes done (75%).
+Promoted: 12 of 129 plans done, 1663 of 2213 boxes done (75%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -189,6 +189,7 @@ Promoted: 12 of 128 plans done, 1663 of 2203 boxes done (75%).
 | 126 | PLAN-cloud-inventory.md | 12/30 | 18 open |
 | 127 | PLAN-preprod-simulation.md | 0/11 | 11 open |
 | 128 | PLAN-ciquick-gate-contract.md | 13/18 | 5 open |
+| 129 | PLAN-netaudit-cost.md | 0/10 | 10 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -319,6 +320,7 @@ Promoted: 12 of 128 plans done, 1663 of 2203 boxes done (75%).
 126. agent/plans/PLAN-cloud-inventory.md -- pulled in as an unfinished prerequisite of PLAN-preprod-simulation.md (Depends-On), 2026-11-28
 127. agent/plans/PLAN-preprod-simulation.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
 128. agent/plans/PLAN-ciquick-gate-contract.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
+129. agent/plans/PLAN-netaudit-cost.md -- operator /ask ASKED:2026-11-29T09:59Z "Make the feature cheaper": the renet netaudit capture is over its D14 budget (3% network, 5% file open/close) on every machine measured with the honest method (renet fd309215); make it cheaper, limits unchanged, no skip
 
 ## Generated
 
