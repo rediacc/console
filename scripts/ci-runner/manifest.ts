@@ -5109,6 +5109,9 @@ export const GATES: readonly GateSpec[] = [
     slow: true, // ~10 s measured 2026-11-29 (static half 0.6 s; the company half reads both control databases)
     budgetS: 60,
     gate: true,
+    // check:ci-gate-tree-writes: every run writes the gitignored cache the Stop hook's wl_deployinv reads; a per-user cache outside the repo is the real fix.
+    mutex: ['tree:repo'],
+    writesTree: 'writes .ci/cache/deploy-inventory/last.json (gitignored), the per-company cells wl_deployinv reports',
     paths: [
       '.ci/rediacc_ci/quality/deploy_inventory.py',
       '.ci/rediacc_ci/housekeeping/cf_inventory.py',

@@ -1484,7 +1484,7 @@ function selftest(): number {
   } finally {
     fs.rmSync(untracked, { force: true });
   }
-  // An untracked provider input must turn `--check` red, as the commit hook does once it is staged (finding 28650e21).
+  // An untracked provider input is named in a note and never turns `--check` red (finding 28650e21, revised 2026-11-29).
   const plant = path.join(
     ROOT,
     '.claude/rediacc_hooks/tests/guard_cases/zz_selftest_plant_probe.py'
@@ -1500,10 +1500,10 @@ function selftest(): number {
       }
     );
     ck(
-      'CONTROL: an untracked provider input makes --check red, judged as if staged',
-      planted.status === 1 &&
-        planted.stdout.includes('untracked provider input(s)') &&
-        planted.stderr.includes('DRIFT'),
+      'CONTROL: an untracked provider input is named in the note and not judged as drift',
+      planted.status === 0 &&
+        planted.stdout.includes('untracked provider input(s) would move') &&
+        !planted.stderr.includes('DRIFT'),
       { status: planted.status, stderr: planted.stderr.slice(0, 300) }
     );
   } finally {
@@ -1655,22 +1655,17 @@ function main(argv: string[]): number {
     return vacuous === 0 ? 0 : 1;
   }
 
-  // Only a check judges the untracked inputs as staged: --write writes what this commit will hold, which is what the commit
-  // hook re-derives, so an untracked file another session left behind must not move a written region (2026-11-29, 83 vs 81).
-  const view = argv.includes('--write')
-    ? { staged: [] as string[], restore: () => undefined }
-    : viewUntrackedInputsAsStaged(ROOT);
+  // Untracked provider inputs are NAMED, never judged: the verdict is the committed tree's (what the commit hook re-derives), and another
+  // session's untracked file must not turn a check or a write red (2026-11-29: two untracked .ci/config baselines made it 83 vs 81, and
+  // test_gate_docs_gen asserts an untracked file under a provider scope is not drift). The note says what would drift once staged.
+  const view = viewUntrackedInputsAsStaged(ROOT);
+  view.restore();
   if (view.staged.length > 0) {
     console.log(
-      `note: judging as if ${view.staged.length} untracked provider input(s) were staged (the commit hook sees them once they are): ${view.staged.slice(0, 5).join(', ')}${view.staged.length > 5 ? ', ...' : ''}`
+      `note: ${view.staged.length} untracked provider input(s) would move a generated region once staged (not judged here): ${view.staged.slice(0, 5).join(', ')}${view.staged.length > 5 ? ', ...' : ''}`
     );
   }
-  let built: ReturnType<typeof build>;
-  try {
-    built = build(ROOT);
-  } finally {
-    view.restore();
-  }
+  const built = build(ROOT);
   if ('errors' in built) {
     for (const e of built.errors) console.error(`${RED}✗${NC} ${e}`);
     return 1;
