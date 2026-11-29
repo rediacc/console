@@ -2479,7 +2479,7 @@
   "commands.subscription.notices.summary.backupHealth": "записей о состоянии резервных копий: {{count}}",
   "commands.subscription.notices.summary.certExpiry": "Сертификат {{track}} {{number}} истекает {{date}}",
   "commands.subscription.notices.summary.configRecoveryUnlock.other": "{{who}} разблокировал(а) хранилище конфигурации кодом восстановления {{date}}.",
-  "commands.subscription.notices.summary.configRecoveryUnlock.self": "Ваш код восстановления разблокировал хранилище конфигурации {{date}} и теперь израсходован. Замените его: откройте {{url}} и сохраните новый набор восстановления.",
+  "commands.subscription.notices.summary.configRecoveryUnlock.self": "Ваш код восстановления разблокировал хранилище конфигурации {{date}}. Код продолжает работать. Если это были не вы, замените его прямо сейчас: откройте {{url}} и сохраните новый набор восстановления.",
   "commands.subscription.notices.summary.evalExpiry": "Пробный период {{planCode}} заканчивается {{date}}",
   "commands.subscription.notices.summary.forensicsAnomaly.delayed": "{{detector}} обнаружил аномалию в {{repo}}: {{date}}. Оповещение пришло с опозданием. Хронология: {{path}}",
   "commands.subscription.notices.summary.forensicsAnomaly.live": "{{detector}} обнаружил аномалию в {{repo}}: {{date}}. Хронология: {{path}}",

@@ -2479,7 +2479,7 @@
   "commands.subscription.notices.summary.backupHealth": "{{count}} yedekleme durumu öğesi",
   "commands.subscription.notices.summary.certExpiry": "{{track}} sertifikası {{number}} {{date}} tarihinde sona erer",
   "commands.subscription.notices.summary.configRecoveryUnlock.other": "{{who}}, {{date}} tarihinde yapılandırma deposunun kilidini bir kurtarma koduyla açtı.",
-  "commands.subscription.notices.summary.configRecoveryUnlock.self": "Kurtarma kodunuz {{date}} tarihinde yapılandırma deposunun kilidini açtı ve artık kullanılmış sayılıyor. Yenilemek için {{url}} adresini açıp yeni bir kurtarma kiti kaydedin.",
+  "commands.subscription.notices.summary.configRecoveryUnlock.self": "Kurtarma kodunuz {{date}} tarihinde yapılandırma deposunun kilidini açtı. Kod çalışmaya devam ediyor. Bu siz değilseniz hemen yenileyin: {{url}} adresini açıp yeni bir kurtarma kiti kaydedin.",
   "commands.subscription.notices.summary.evalExpiry": "{{planCode}} deneme süresi {{date}} tarihinde biter",
   "commands.subscription.notices.summary.forensicsAnomaly.delayed": "{{detector}}, {{repo}} üzerinde {{date}} tarihinde bir anomali tespit etti; uyarı gecikmeli ulaştı. Zaman çizelgesi: {{path}}",
   "commands.subscription.notices.summary.forensicsAnomaly.live": "{{detector}}, {{repo}} üzerinde {{date}} tarihinde bir anomali tespit etti. Zaman çizelgesi: {{path}}",

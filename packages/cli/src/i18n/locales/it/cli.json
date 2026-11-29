@@ -3266,7 +3266,7 @@
           },
           "configRecoveryUnlock": {
             "other": "{{who}} ha sbloccato l'archivio di configurazione con un codice di ripristino il {{date}}.",
-            "self": "Il tuo codice di ripristino ha sbloccato l'archivio di configurazione il {{date}} ed è ormai usato. Sostituiscilo: apri {{url}} e salva un nuovo kit di ripristino."
+            "self": "Il tuo codice di ripristino ha sbloccato l'archivio di configurazione il {{date}}. Funziona ancora. Se non sei stato tu, sostituiscilo subito: apri {{url}} e salva un nuovo kit di ripristino."
           }
         }
       }

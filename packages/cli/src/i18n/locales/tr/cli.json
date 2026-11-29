@@ -3266,7 +3266,7 @@
           },
           "configRecoveryUnlock": {
             "other": "{{who}}, {{date}} tarihinde yapılandırma deposunun kilidini bir kurtarma koduyla açtı.",
-            "self": "Kurtarma kodunuz {{date}} tarihinde yapılandırma deposunun kilidini açtı ve artık kullanılmış sayılıyor. Yenilemek için {{url}} adresini açıp yeni bir kurtarma kiti kaydedin."
+            "self": "Kurtarma kodunuz {{date}} tarihinde yapılandırma deposunun kilidini açtı. Kod çalışmaya devam ediyor. Bu siz değilseniz hemen yenileyin: {{url}} adresini açıp yeni bir kurtarma kiti kaydedin."
           }
         }
       }

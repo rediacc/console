@@ -2479,7 +2479,7 @@
   "commands.subscription.notices.summary.backupHealth": "{{count}} 项备份状况",
   "commands.subscription.notices.summary.certExpiry": "{{track}} 证书 {{number}} 将于 {{date}} 到期",
   "commands.subscription.notices.summary.configRecoveryUnlock.other": "{{who}} 于 {{date}} 使用恢复代码解锁了配置存储。",
-  "commands.subscription.notices.summary.configRecoveryUnlock.self": "你的恢复代码于 {{date}} 解锁了配置存储，现已作废。请打开 {{url}} 保存新的恢复套件以完成更换。",
+  "commands.subscription.notices.summary.configRecoveryUnlock.self": "你的恢复代码于 {{date}} 解锁了配置存储。该代码仍然有效。如果不是你本人操作，请立即打开 {{url}} 保存新的恢复套件以完成更换。",
   "commands.subscription.notices.summary.evalExpiry": "{{planCode}} 试用将于 {{date}} 结束",
   "commands.subscription.notices.summary.forensicsAnomaly.delayed": "{{detector}} 于 {{date}} 在 {{repo}} 上检测到异常，告警延迟送达。时间线：{{path}}",
   "commands.subscription.notices.summary.forensicsAnomaly.live": "{{detector}} 于 {{date}} 在 {{repo}} 上检测到异常。时间线：{{path}}",

@@ -2479,7 +2479,7 @@
   "commands.subscription.notices.summary.backupHealth": "{{count}} item(ns) de estado dos backups",
   "commands.subscription.notices.summary.certExpiry": "O certificado {{track}} {{number}} expira em {{date}}",
   "commands.subscription.notices.summary.configRecoveryUnlock.other": "{{who}} desbloqueou o armazenamento de configuração com um código de recuperação em {{date}}.",
-  "commands.subscription.notices.summary.configRecoveryUnlock.self": "O seu código de recuperação desbloqueou o armazenamento de configuração em {{date}} e já foi gasto. Substitua-o: abra {{url}} e guarde um novo kit de recuperação.",
+  "commands.subscription.notices.summary.configRecoveryUnlock.self": "O seu código de recuperação desbloqueou o armazenamento de configuração em {{date}}. Continua a funcionar. Se não foi você, substitua-o já: abra {{url}} e guarde um novo kit de recuperação.",
   "commands.subscription.notices.summary.evalExpiry": "A avaliação de {{planCode}} termina em {{date}}",
   "commands.subscription.notices.summary.forensicsAnomaly.delayed": "{{detector}} detetou uma anomalia em {{repo}} em {{date}}; o alerta chegou atrasado. Cronologia: {{path}}",
   "commands.subscription.notices.summary.forensicsAnomaly.live": "{{detector}} detetou uma anomalia em {{repo}} em {{date}}. Cronologia: {{path}}",
