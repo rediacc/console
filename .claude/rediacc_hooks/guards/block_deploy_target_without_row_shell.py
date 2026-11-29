@@ -73,6 +73,8 @@ def _row_args(run):
         if flag.startswith("--") and "=" in flag:
             flag, value = flag.split("=", 1)
             step = 1
+        if flag == "--":
+            break  # argparse reads every later word as a positional, so no `--ref` or `--config` after it is an option
         if not flag.startswith("--"):
             i += 1
             continue
@@ -182,14 +184,14 @@ def run(ev):
         root = rows.find_root(os.path.join(base, "run.sh"))
         inventory = rows.load(root) if root else None
         if inventory is None:
-            return hookio.ALLOW
+            continue
         gaps = rows.family_gaps(inventory)
         if gaps is None:
             why = "the inventory holds no company family row"
         elif gaps:
             why = "its family row declares none of: %s" % ", ".join(gaps)
         else:
-            return hookio.ALLOW
+            continue
         ev.warn_raw(ENTERPRISE % (why, rows.FAMILY_ID, rows.PLAN, rows.VERB, rows.FAMILY_ID))
         return hookio.DENY
     return hookio.ALLOW

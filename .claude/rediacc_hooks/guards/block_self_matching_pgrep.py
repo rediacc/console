@@ -228,6 +228,11 @@ def _full_pattern(base, argv):
     return full, (argv[k] if k < len(argv) else "")
 
 
+def _has_bracket_class(pat):
+    """True when PAT holds a bracket class with a member before its first `]` (the old regex test, without an unanchored regex constant); an empty `[]` or `[]]` holds none."""
+    return any(pat.find("]", i + 1) > i + 1 for i, c in enumerate(pat) if c == "[")
+
+
 def _judge_used(ev, cmd):
     """The 2026-09-24 widening: a self-matching `pgrep -f` whose result is USED, and every self-matching `pkill -f`. See SCOPE in the module docstring."""
     # A pkill that `find -exec` or `npx -c` starts still kills the shell whose command line names its pattern (#503f0ba8), so the walk is `shellscan.every_run`.
@@ -250,7 +255,7 @@ def _judge_used(ev, cmd):
         else:
             use = "its exit status is used, so it always reads as found"
         note = ""
-        if "[" in pat and "]" in pat.split("[", 1)[1]:
+        if _has_bracket_class(pat):
             found = re.search(pat, cmd)
             if found:
                 note = BRACKETED_NOTE % found.group(0)

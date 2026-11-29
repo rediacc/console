@@ -29,6 +29,8 @@ NORTH = "workers/account/wrangler.north.toml"
 NIGHTLY = ".github/workflows/nightly.yml"
 BROKEN = "workers/account/wrangler.broken.toml"
 BROKEN_TEXT = 'name = [\n[triggers]\ncrons = ["17 * * * *"]\n'
+NOTED = "workers/account/wrangler.noted.toml"
+NOTED_TEXT = 'name = "n"\nlabel = "9 9 9 9 9"\n\n[triggers]\ncrons = ["17 * * * *"]\n'
 NORTH_TEXT = 'name = "acct-n"\n\n[triggers]\ncrons = ["17 * * * *"]\n'
 NIGHTLY_TEXT = "name: Nightly\non:\n  schedule:\n    - cron: '0 1 * * *'\njobs: {}\n"
 MATRIX = {
@@ -80,6 +82,7 @@ def build(root, targets):
         NIGHTLY: NIGHTLY_TEXT,
         "workers/account/enterprise.template.toml": 'name = "account-__COMPANY__"\n',
         BROKEN: BROKEN_TEXT,
+        NOTED: NOTED_TEXT,
         "tools/owner.py": "# owner\n",
         "run.sh": "#!/bin/sh\n",
         ".ci/config/cloud-inventory.json": json.dumps(
@@ -181,6 +184,12 @@ CASES = [
         write(NORTH, BROKEN_TEXT),
         False,
     ),
+    # review 8ae913ed.1: a quoted five-field string that is no trigger is not "added" by an edit that only breaks the syntax.
+    (
+        "a parsed config broken without adding a trigger",
+        edit(NOTED, 'name = "n"', 'name = [\n"n"'),
+        False,
+    ),
     ("an Edit whose old_string is absent", edit(NORTH, "no such text", "x"), False),
     # finding 8f0fa13c: only a real `schedule:` entry is a schedule; a comment or prose is not.
     (
@@ -226,6 +235,8 @@ OTHER_CRON_ROW = ADD_CRON_ROW.replace(
 MENTION_CRON_ROW = ADD_CRON_ROW.replace("--ref cron='0 4 * * *'", "--ref cron='1 1 * * *'").replace(
     "--purpose p", "--purpose 'cron=0 4 * * *'"
 )
+DASHED_ROW = ADD_ROW.replace(" --ref config=", " -- x --ref config=")
+MULTILINE_QUOTE = 'printf "a\n# x"; printf "    - cron: \'30 7 * * 1\'\\n" >> %s' % NIGHTLY
 HEREDOC = "cat > workers/west/wrangler.toml <<'EOF'\nname = \"west\"\nEOF"
 
 SHELL = [
@@ -282,6 +293,20 @@ SHELL = [
     (
         "a cron sed whose row verb spells cron= only in its purpose",
         shell("sed -i 's/x/\"0 4 * * *\"/' %s && %s" % (NORTH, MENTION_CRON_ROW)),
+        True,
+    ),
+    # review 516b667f.1: after `--` argparse reads `--ref config=X` as a positional, so no row is recorded.
+    (
+        "a heredoc whose row verb hides its refs behind `--`",
+        shell("cat > workers/west/wrangler.toml <<'EOF' && %s\nname = \"west\"\nEOF" % DASHED_ROW),
+        True,
+    ),
+    # review 05b350db.1: a `#` at the start of a line inside an open quote is text, not a comment.
+    ("an appended schedule entry behind a quoted multi-line hash", shell(MULTILINE_QUOTE), True),
+    # review 7e3a3bcd.3: a run with no readable inventory does not end the judging of the later runs.
+    (
+        "enterprise add in a bare directory after one with no inventory",
+        shell("cd /tmp && ./run.sh enterprise add a; cd %s && ./run.sh enterprise add b" % BARE),
         True,
     ),
     # --- allowed ---

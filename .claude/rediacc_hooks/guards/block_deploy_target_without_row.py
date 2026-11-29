@@ -43,11 +43,10 @@ def missing_crons(kind, rel, before, after, refs):
     """The cron strings AFTER adds over BEFORE that no cron row of REL carries; a text that does not parse is scanned for cron strings instead."""
     now = rows.crons_of(kind, after)
     then = rows.crons_of(kind, before) if before else set()
-    # A text that does not parse is read textually (every quoted five-field cron string), never skipped: an edit that broke the config must not let the next one add an uncarried cron (review 7e3a3bcd.2).
-    if now is None:
-        now = rows.cron_strings(after)
-    if then is None:
-        then = rows.cron_strings(before)
+    # A text that does not parse is read textually (every quoted five-field cron string), never skipped: an edit that broke the config must not let the next one add an uncarried cron (review 7e3a3bcd.2). When either side needs the textual read BOTH get it, so a quoted string the parsed side never counted as a trigger is not "added" by an edit that merely broke the syntax (review 8ae913ed.1).
+    if now is None or then is None:
+        now = rows.cron_strings(after, kind)
+        then = rows.cron_strings(before, kind)
     added = now - then
     return [c for c in sorted(added) if (rel, c) not in refs]
 

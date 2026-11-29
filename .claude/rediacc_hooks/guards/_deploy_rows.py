@@ -134,20 +134,48 @@ def _commented(prefix):
     return prefix.lstrip().startswith("#")
 
 
+def _quote_open_at_line_starts(text):
+    """One bool per line of TEXT: True when that line begins inside a quoted word (a `"` or `'` an earlier line opened and nothing closed), so a `#` at its start is quoted text and not a comment. A `#` at a word start outside quotes ends the line's reading, as in a shell."""
+    states, quote, i, line_start = [], None, 0, True
+    while i <= len(text):
+        if line_start:
+            states.append(quote is not None)
+            line_start = False
+        if i == len(text):
+            break
+        ch = text[i]
+        if ch == "\n":
+            line_start = True
+        elif quote is None:
+            if ch == "\\":
+                i += 1
+            elif ch in "\"'":
+                quote = ch
+            elif ch == "#" and (i == 0 or text[i - 1] in " \t\n"):
+                end = text.find("\n", i)
+                i = len(text) if end == -1 else end - 1
+        elif ch == "\\" and quote == '"':
+            i += 1
+        elif ch == quote:
+            quote = None
+        i += 1
+    return states
+
+
 def cron_strings(text, kind="config"):
-    """The cron strings a command's text spells as a schedule: for a workflow only `- cron: <expr>` entries outside a comment, for a config every quoted five-field string whose fields are cron tokens. Free text and comments are never read."""
+    """The cron strings a command's text spells as a schedule: for a workflow only `- cron: <expr>` entries outside a comment, for a config every quoted five-field string whose fields are cron tokens. Free text and comments are never read; a line that starts with `#` inside a quoted word of the command is text, not a comment (review 05b350db.1)."""
     found: set[str] = set()
-    if kind == "workflow":
-        for line in text.splitlines():
+    lines = text.splitlines()
+    inside = _quote_open_at_line_starts(text)
+    for n, line in enumerate(lines):
+        quoted = n < len(inside) and inside[n]
+        if kind == "workflow":
             for hit in _ENTRY_TEXT.finditer(line):
-                if _commented(line[: hit.start()]):
+                if not quoted and _commented(line[: hit.start()]):
                     continue
                 found.add(next(g for g in hit.groups() if g).strip())
-        return found
-    for line in text.splitlines():
-        if line.lstrip().startswith("#"):
-            continue
-        found.update(m.strip() for m in _QUOTED_CRON.findall(line))
+        elif quoted or not line.lstrip().startswith("#"):
+            found.update(m.strip() for m in _QUOTED_CRON.findall(line))
     return found
 
 
