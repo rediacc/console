@@ -393,11 +393,14 @@ def unproven_star_rulings(head_doc, base_docs, proven):
                 admitted.setdefault(gate, set()).update(minutes)
     out = []
     for gate, rows in sorted(star_rulings(head_doc).items()):
-        for reason, minutes in rows:
-            if minutes & admitted.get(gate, set()):
+        for _reason, minutes in rows:
+            # Review 47a87f86.1: one origin-held minute must not carry a fabricated new one, so every minute origin does not hold is proven on its own.
+            new = minutes - admitted.get(gate, set())
+            if not new:
                 continue
-            if not proven(reason):
-                out.append((gate, sorted(minutes)))
+            unproven = sorted(m for m in new if not proven("ASKED:%sZ" % m))
+            if unproven:
+                out.append((gate, unproven))
     return out
 
 
