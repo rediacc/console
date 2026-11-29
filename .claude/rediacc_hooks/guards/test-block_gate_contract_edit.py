@@ -208,6 +208,68 @@ SHELL = [
         shell("jq . scripts/ci-runner/gates.lock.json > /tmp/lock.json"),
         False,
     ),
+    (
+        "npx biome format of the manifest reads",
+        shell("npx biome format scripts/ci-runner/manifest.ts"),
+        False,
+    ),
+    (
+        "biome format piped to grep reads",
+        shell("npx biome format scripts/ci-runner/manifest.ts | grep -c x"),
+        False,
+    ),
+    (
+        "biome lint of the lock reads",
+        shell("npx biome lint scripts/ci-runner/gates.lock.json"),
+        False,
+    ),
+    (
+        "biome check without a write flag reads",
+        shell("npx biome check scripts/ci-runner/manifest.ts"),
+        False,
+    ),
+    (
+        "prettier --check of the manifest reads",
+        shell("npx prettier --check scripts/ci-runner/manifest.ts"),
+        False,
+    ),
+    (
+        "ruff format --check of the manifest reads",
+        shell("ruff format --check scripts/ci-runner/manifest.ts"),
+        False,
+    ),
+    ("ruff check without --fix reads", shell("ruff check scripts/ci-runner/manifest.ts"), False),
+    (
+        "biome format --write on the manifest",
+        shell("npx biome format --write scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "biome check --write on the manifest",
+        shell("npx biome check --write scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "biome check --fix on the lock",
+        shell("npx biome check --fix scripts/ci-runner/gates.lock.json"),
+        True,
+    ),
+    (
+        "biome lint --apply on the manifest",
+        shell("npx biome lint --apply scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "prettier --write on the manifest",
+        shell("npx prettier --write scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    ("ruff format on the manifest", shell("ruff format scripts/ci-runner/manifest.ts"), True),
+    (
+        "ruff check --fix on the manifest",
+        shell("ruff check --fix scripts/ci-runner/manifest.ts"),
+        True,
+    ),
 ]
 
 

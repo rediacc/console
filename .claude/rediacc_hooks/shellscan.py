@@ -4922,6 +4922,9 @@ _NON_WRITERS: dict[str, _Writes] = {
     "find": _Writes(longs=("fprint", "fprint0", "fprintf", "fls", "delete"), rule="find"),
     "sed": _SED,
     "gsed": _SED,
+    "biome": _Writes(longs=("log-path",), rule="biome"),
+    "prettier": _Writes(rule="prettier"),
+    "ruff": _Writes(longs=("output-file",), rule="ruff"),
     "awk": _AWK,
     "gawk": _AWK,
     "mawk": _AWK,
@@ -5243,6 +5246,25 @@ def _awk_landings(argv, valued):
     return [w for w in out if w], in_place
 
 
+# A formatter or linter rewrites the files it is handed only under its own write flags (measured: `biome format|check|lint`, `prettier` and `ruff check` print a diff or a verdict without them). Left unlisted, every word of a read-only run counted as a file it may write, and `npx biome format scripts/ci-runner/manifest.ts` was refused as a hand write (#bc060130). The flags are matched as whole words with an attached `=value` split off; `ruff format` is the one that writes by default and reads only under `--check` or `--diff`.
+_FORMATTER_WRITE_FLAGS = {
+    "biome": frozenset(("--write", "--fix", "--apply", "--apply-unsafe", "--fix-unsafe")),
+    "prettier": frozenset(("--write", "-w")),
+    "ruff": frozenset(("--fix", "--fix-only", "--unsafe-fixes", "--add-noqa")),
+}
+
+
+def _formatter_writes(rule, argv):
+    """Whether a biome, prettier or ruff argv rewrites the files it names."""
+    flags = {w.partition("=")[0] for w in argv if w.startswith("-")}
+    if flags & _FORMATTER_WRITE_FLAGS[rule]:
+        return True
+    if rule == "ruff":
+        verbs = [w for w in argv if not w.startswith("-")]
+        return bool(verbs) and verbs[0] == "format" and not flags & {"--check", "--diff"}
+    return False
+
+
 def _listed_landings(spec, argv):
     """`(landings, fed_too)` for the argv of a listed command: every file its row says it writes, and whether a word xargs appends to this argv is one more (a write option left waiting for its value, a rule that counts or takes operands, an awk editing in place)."""
     rule = spec.rule
@@ -5264,6 +5286,10 @@ def _listed_landings(spec, argv):
         )
         if given:
             out = [w for w in argv if not w.startswith("-")]
+            fed_too = True
+    elif rule in _FORMATTER_WRITE_FLAGS:
+        if _formatter_writes(rule, argv):
+            out.extend(w for w in argv if not w.startswith("-"))
             fed_too = True
     elif rule == "sed":
         for script in _sed_in_place(argv)[1]:

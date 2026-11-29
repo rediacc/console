@@ -38,6 +38,49 @@
     [
       "a redirect elsewhere",
       "echo x > /tmp/gate-contract-other.txt"
+    ],
+    {
+      "//": "A formatter or linter writes only under its own write flags (#bc060130)."
+    },
+    [
+      "npx biome format reads the manifest",
+      "npx biome format scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "biome format piped to grep reads",
+      "npx biome format scripts/ci-runner/manifest.ts | grep -c x"
+    ],
+    [
+      "biome check without a write flag reads",
+      "npx biome check scripts/ci-runner/gates.lock.json"
+    ],
+    [
+      "prettier --check reads the manifest",
+      "npx prettier --check scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "ruff format --check reads the manifest",
+      "ruff format --check scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "biome format --write on the manifest",
+      "npx biome format --write scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "biome check --fix on the lock",
+      "npx biome check --fix scripts/ci-runner/gates.lock.json"
+    ],
+    [
+      "biome lint --apply on the manifest",
+      "npx biome lint --apply scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "prettier --write on the manifest",
+      "npx prettier --write scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "ruff format writes the manifest",
+      "ruff format scripts/ci-runner/manifest.ts"
     ]
   ]
 }
