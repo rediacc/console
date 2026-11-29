@@ -105,7 +105,18 @@ def _program_texts(cmd, cwd):
     return out
 
 
-_PRINTERS = frozenset(("print", "write", "writelines", "info", "debug", "warning", "error", "log"))
+_LOGGER_METHODS = frozenset(("debug", "info", "warning", "error", "critical", "exception", "log"))
+# Any mention of one of these means the program can start a process or a shell, so nothing in it is dropped (review c90f8612.1, .2).
+_EXECUTORS = frozenset(
+    (
+        "os", "subprocess", "system", "popen", "popen2", "popen3", "Popen", "pty", "spawn", "posix_spawn",
+        "execv", "execve", "execvp", "execl", "execle", "execlp", "execlpe", "execvpe",
+        "spawnl", "spawnv", "spawnlp", "spawnvp", "run", "call", "check_call", "check_output",
+        "getoutput", "getstatusoutput", "exec", "eval", "compile", "__import__", "importlib",
+        "asyncio", "create_subprocess_shell", "create_subprocess_exec", "ctypes", "multiprocessing",
+        "pexpect", "sh", "plumbum", "fabric", "paramiko", "shlex",
+    )
+)  # fmt: skip
 
 
 def _is_python(run_):
@@ -113,25 +124,61 @@ def _is_python(run_):
     return run_.name.rsplit("/", 1)[-1].startswith("python")
 
 
+def _reaches_a_process(tree):
+    """Whether any name, attribute, import or call in the program could start a process or shell. When in doubt: yes."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name) and node.id in _EXECUTORS:
+            return True
+        if isinstance(node, ast.Attribute) and node.attr in _EXECUTORS:
+            return True
+        if isinstance(node, ast.Import) and any(
+            a.name.split(".")[0] in _EXECUTORS for a in node.names
+        ):
+            return True
+        if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] in _EXECUTORS:
+            return True
+    return False
+
+
+def _is_printer(func):
+    """`print(...)`, `sys.stdout.write(...)`, `sys.stderr.write(...)` or a `logging`/`logger`/`log` method: a call that only emits its argument."""
+    if isinstance(func, ast.Name):
+        return func.id == "print"
+    if not isinstance(func, ast.Attribute):
+        return False
+    base = func.value
+    if func.attr == "write":
+        return (
+            isinstance(base, ast.Attribute)
+            and base.attr in ("stdout", "stderr")
+            and isinstance(base.value, ast.Name)
+            and base.value.id == "sys"
+        )
+    return (
+        func.attr in _LOGGER_METHODS
+        and isinstance(base, ast.Name)
+        and base.id in ("logging", "logger", "log", "LOG", "LOGGER")
+    )
+
+
 def _unprinted(text):
-    """A Python program's text without the string literals that only reach `print`/`write`/a logger: such a literal names a pause, it does not run one (2026-11-29: `python3 -c "print('<pause> 30')"` was refused). A literal handed to anything else (`os.system`, `subprocess.run`, a variable) stays, so a pause that RUNS is still read. Unparseable text is returned whole, the old text rule."""
+    """A Python program's text without the string literals handed DIRECTLY to `print`, `sys.stdout.write`, `sys.stderr.write` or a logger call: such a literal names a pause, it does not run one (2026-11-29: `python3 -c "print('<pause> 30')"` was refused). Dropped only when nothing in the program can reach a process (`os`, `subprocess`, `exec*`, `eval`, a shell and the like): one such mention keeps every literal, so `print(os.system('<pause> 900'))` and a literal written to a shell's stdin are still read. A literal nested in an argument expression, a variable, and unparseable text all stay (review c90f8612.1-.3)."""
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError):
         return text
-    printed = set()
+    if _reaches_a_process(tree):
+        return text
+    direct = set()
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        func = node.func
-        name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
-        if name in _PRINTERS:
+        if isinstance(node, ast.Call) and _is_printer(node.func):
             for arg in list(node.args) + [kw.value for kw in node.keywords]:
-                printed.update(id(sub) for sub in ast.walk(arg))
+                if isinstance(arg, ast.Constant):
+                    direct.add(id(arg))
     kept = [
         n.value
         for n in ast.walk(tree)
-        if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in printed
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in direct
     ]
     return "\n".join(kept)
 

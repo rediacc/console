@@ -141,6 +141,57 @@ CASES = [
         False,
         True,
     ),
+    # Review c90f8612: a pause that runs inside a print argument, or written to a shell's stdin, must still refuse (.1, .2); the rows below are those bypasses and their siblings (.4).
+    (
+        "python -c pause run inside a print argument",
+        "python3 -c \"import os; print(os.system('" + S + " 900'))\"",
+        False,
+        True,
+    ),
+    (
+        "python -c pause written to a shell's stdin",
+        "python3 -c \"import subprocess as s; s.Popen(['bash'], stdin=s.PIPE).stdin.write(b'"
+        + S
+        + " 900\\n')\"",
+        False,
+        True,
+    ),
+    (
+        "python -c pause via from-import run in a print",
+        "python3 -c \"from subprocess import run; print(run('" + S + " 900', shell=True))\"",
+        False,
+        True,
+    ),
+    (
+        "python -c pause held in a variable then run",
+        "python3 -c \"import os; c='" + S + " 900'; print('x'); os.system(c)\"",
+        False,
+        True,
+    ),
+    (
+        "python -c pause nested in a print expression",
+        "python3 -c \"print('a' + '" + S + " 900')\"",
+        False,
+        True,
+    ),
+    (
+        "python -c sys.stderr.write of a pause literal is admitted",
+        "python3 -c \"import sys; sys.stderr.write('" + S + " 900')\"",
+        False,
+        False,
+    ),
+    (
+        "python -c logger call of a pause literal is admitted",
+        "python3 -c \"import logging; logging.info('" + S + " 900')\"",
+        False,
+        False,
+    ),
+    (
+        "python -c file write of a pause literal is refused",
+        "python3 -c \"open('f','w').write('" + S + " 900')\"",
+        False,
+        True,
+    ),
     (
         "python -c running a short pause",
         "python3 -c 'import os; os.system(\"" + S + " 5\")'",
