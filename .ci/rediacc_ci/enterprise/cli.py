@@ -3,7 +3,7 @@
     ./run.sh enterprise add <company> --region <r> --owner <mail> --storage-gb <n>
         --max-machines <n> --max-storage-gb <n> [--allow-ip <ip|cidr>]... [--unlisted] [--lookup-domain <d>] [--bench]
         [--bws-project <id>] [--lookup-namespace-id <id>]
-    ./run.sh enterprise reapply <key> [--bws-project <id>] [--deploy] [--dry-run] [--bench]
+    ./run.sh enterprise reapply <key> [--bws-project <id>] [--deploy] [--dry-run] [--empty-allowlist] [--bench]
     ./run.sh enterprise list [--all] [--bench]
     ./run.sh enterprise update <company> [--max-machines N] [--max-storage-gb N] [--max-expiry-days N]
         [--allow-ip <ip|cidr>]... [--clear-allow-ips] [--ring R --ring-reason T] [--bench]
@@ -167,6 +167,11 @@ def _reapply_parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--dry-run", action="store_true", help="print the steps it would run; write nothing"
     )
+    ap.add_argument(
+        "--empty-allowlist",
+        action="store_true",
+        help="confirm the company has no --allow-ip list when a configs run would redeploy with an empty one",
+    )
     return ap
 
 
@@ -181,6 +186,7 @@ def live_reapply(opts: argparse.Namespace) -> onboarding.Outcome:
         bench=opts.bench,
         deploy=opts.deploy,
         dry_run=opts.dry_run,
+        empty_allowlist=opts.empty_allowlist,
     )
 
 

@@ -84,6 +84,7 @@ def run(
     bench: bool = False,
     deploy: bool = False,
     dry_run: bool = False,
+    empty_allowlist: bool = False,
     now: Callable[[], str] = onboarding.utc_now,
     out: Callable[[str], None] = print,
 ) -> onboarding.Outcome:
@@ -150,6 +151,15 @@ def run(
             )
         drifted = want != details.get("configs", "")
     steps = onboarding.CONVERGE_STEPS if drifted or deploy else SECRETS_ONLY
+    # A company added before `enterprise add` stored its --allow-ip list (a886702713) reads back an empty allowlist, and a
+    # configs redeploy from that row would drop the Worker's IP restriction. An empty list plus a configs run is refused
+    # unless the operator confirms the company really has no allowlist (review finding ac2f54ca.1).
+    if "configs" in steps and not allow_ips and not empty_allowlist:
+        return refuse(
+            "company %s: its stored allowlist is empty and this run would redeploy its configs (%s); if the company had an "
+            "--allow-ip list, restore it first with `enterprise update <company> --allow-ip ...`, or pass --empty-allowlist "
+            "to confirm it has none" % (label, "configs drifted" if drifted else "--deploy asked")
+        )
     why = "configs drifted" if drifted else ("--deploy asked" if deploy else "configs unchanged")
     if dry_run:
         out(

@@ -312,3 +312,47 @@ def test_the_add_records_its_allowlist_in_the_scope_row():
         "203.0.113.7",
         "198.51.100.0/24",
     )
+
+
+# --- an empty stored allowlist (review finding ac2f54ca.1) -----------------------
+
+
+def test_an_empty_allowlist_with_drifted_configs_is_refused_and_runs_nothing():
+    """A company added before the add stored --allow-ip reads back [], and a configs redeploy would drop its restriction."""
+    world = World()
+    world.seed(digest="d-old", allow_ips="[]")
+    rec = Recorder(digest="d-new")
+    outcome, _ = _run(world, rec)
+    assert outcome.rc == 1
+    assert "stored allowlist is empty" in outcome.error
+    assert "--empty-allowlist" in outcome.error
+    assert rec.calls == []
+    _no_identity(outcome.error)
+
+
+def test_an_empty_allowlist_with_deploy_asked_is_refused():
+    world = World()
+    world.seed(allow_ips="[]")
+    rec = Recorder()
+    outcome, _ = _run(world, rec, deploy=True)
+    assert outcome.rc == 1
+    assert rec.calls == []
+
+
+def test_an_empty_allowlist_confirmed_runs_the_converge_steps():
+    world = World()
+    world.seed(digest="d-old", allow_ips="[]")
+    rec = Recorder(digest="d-new")
+    outcome, _ = _run(world, rec, empty_allowlist=True)
+    assert outcome.rc == 0, outcome.error
+    assert rec.calls == list(onboarding.CONVERGE_STEPS)
+
+
+def test_an_empty_allowlist_without_a_configs_run_still_pushes_secrets():
+    """No drift and no --deploy: only secrets run, so nothing is redeployed and the empty list changes nothing."""
+    world = World()
+    world.seed(allow_ips="[]")
+    rec = Recorder()
+    outcome, _ = _run(world, rec)
+    assert outcome.rc == 0, outcome.error
+    assert rec.calls == ["secrets"]
