@@ -1655,9 +1655,8 @@ function main(argv: string[]): number {
     return vacuous === 0 ? 0 : 1;
   }
 
-  // Untracked provider inputs are NAMED, never judged: the verdict is the committed tree's (what the commit hook re-derives), and another
-  // session's untracked file must not turn a check or a write red (2026-11-29: two untracked .ci/config baselines made it 83 vs 81, and
-  // test_gate_docs_gen asserts an untracked file under a provider scope is not drift). The note says what would drift once staged.
+  // Untracked provider inputs are NAMED, never judged: the verdict is the committed tree's (what the commit hook re-derives), and another session's untracked file must not turn a check or a write red (2026-11-29: two untracked .ci/config baselines made it 83 vs 81, and test_gate_docs_gen asserts an untracked file under a provider scope is not drift).
+  // The note says what would drift once staged.
   const view = viewUntrackedInputsAsStaged(ROOT);
   view.restore();
   if (view.staged.length > 0) {
