@@ -295,6 +295,16 @@
       "id": "check:ci-gate-paths-honest",
       "reason": "Selects the gates to re-trace from the change set between HEAD and its push base (the merge-base with origin/main or the upstream, quick-select.ts resolvePushBase), so its verdict moves as the base advances while every tracked input it reads stays byte-identical.",
       "kind": "history"
+    },
+    {
+      "id": "check:ci-i18n-media",
+      "reason": "validate-tutorial-audio.js asserts that every narration .mp3 a timeline references exists under packages/www/public/assets/tutorials/audio, a gitignored cache restored from R2 in quality-i18n and partial in dev trees; no manifest node builds it, so the verdict moves with R2 and local cache contents while every tracked input stays byte-identical (trace-honest 2026-11-29: 13 undeclared reads with the dev cache planted in a clean lease, none without).",
+      "kind": "cache"
+    },
+    {
+      "id": "check:ci-guard-mutations",
+      "reason": "Its hook arm runs the guard suites against the real repository, and the guards read git history no named ref pins (git status --porcelain --ignored, symbolic-ref HEAD, rev-parse HEAD, for-each-ref refs/remotes/; 4,163 unpinned history reads under trace-honest 2026-11-29), so the verdict can move with refs and commits while its declared paths stay byte-identical.",
+      "kind": "history"
     }
   ]
 }
