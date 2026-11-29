@@ -663,6 +663,7 @@
     "gate-seam": [
       "ABAD_KEPT",
       "ABAD_NEW",
+      "ACCOUNT_PAGE_REACHABILITY_EXEMPTIONS",
       "ACCOUNT_RAW_KEY_ALLOWLIST",
       "ACTIONS_ALLOWLIST_MIN",
       "ACTIONS_ALLOWLIST_ROOT",
@@ -685,6 +686,7 @@
       "CAPTURE_NIGHT",
       "CD_WORKFLOW_FILE",
       "CEPH_IMAGE_PIN_ROOT",
+      "CHECK_DEPS_DRAIN_PROBE",
       "CHECK_DEPS_FORCE_PROBE_FAILURE",
       "CHECK_DEPS_MUTANT",
       "CHECK_DEPS_ROOT",
@@ -3589,6 +3591,9 @@
       ],
       ".ci/rediacc_ci/tests/test_deploy_executor_artifacts.py": [
         "PATH"
+      ],
+      ".ci/rediacc_ci/tests/test_deploy_inventory_gate.py": [
+        "CLOUDFLARE_API_TOKEN"
       ],
       ".ci/rediacc_ci/tests/test_deploy_mirror_third_party_src.py": [
         "PATH"
