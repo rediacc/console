@@ -2650,7 +2650,7 @@ jobs:
   # 24 min, well over the plan's 12-min-per-job budget. `qualityPytestUnits`
   # (`scripts/ci-runner/unit-enumerators.ts`), the enumerator T2.7/T2.8 already
   # named for this lane, lists one unit per `test_*.py` file (520 today); the
-  # committed `.ci/config/shards/quality-pytest.json` balances them into 6 legs
+  # committed `.ci/config/shards/quality-pytest.json` balances them into 7 legs
   # by LONGEST-PROCESSING-TIME-FIRST over each file's measured duration: the
   # mean of its recorded lane-duration p90 and its median over recent runs, both
   # from the per-leg junit XML the legs upload (rebalanced 2026-09-28; the
