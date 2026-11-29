@@ -26,7 +26,7 @@ The levels, each a superset of the one before:
 No writer limit (operator ruling #3ca908ee, PLAN-unlimited-writers.md): no guard, Stop-hook check or lease-tool count caps live writers at any effort level; the harness concurrent-subagent ceiling is the only bound, and file ownership (`block_plan_concurrency`) still decides who edits what.
 
 ```stop-hook
-effort: quiet
+effort: smart
 ```
 
 ## In flight
@@ -34,7 +34,7 @@ effort: quiet
 What the loop is working on now, rendered between the markers by `.claude/hooks/stop/wl_planqueue.py` (`refresh_inflight`) on every stop and on every `worklist.py --queue-set` or `--phase`. It is runtime state: rewritten only when it changes, never compared by `npm run check:ci-plan-record`, and a committed copy is a snapshot from its commit.
 
 <!-- queue:inflight:begin -->
-- Mode: effort quiet; judge off; cadence on; agent_hint off; agent_pushback off.
+- Mode: effort smart; judge core; cadence on; agent_hint on; agent_pushback on.
 - Branch: 1121-1, PR #607 open.
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 2862 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 2864 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 1 live (session d778be9d): worker:a2f262b2c12065205.
-- Leased items: 9: #08f2aa8a (worker:bz7hkbl3x, d778be9d), #13d8ea9a (worker:brsuz4es4, d778be9d), #1e50223f (worker:3055344, d778be9d), #8786e784 (worker:bw91np302, d778be9d), #90e2f037 (worker:bpe4pqcou, d778be9d), #c935685d (worker:bz7hkbl3x, d778be9d), #cac16822 (worker:bouaan1q5, d778be9d), #d2956d07 (worker:a2f262b2c12065205, d778be9d), #ec660f3a (worker:bpe4pqcou, d778be9d).
+- Writers: 0 live (session d778be9d).
+- Leased items: 7: #08f2aa8a (worker:bz7hkbl3x, d778be9d), #13d8ea9a (worker:brsuz4es4, d778be9d), #1e50223f (worker:3055344, d778be9d), #8786e784 (worker:bw91np302, d778be9d), #90e2f037 (worker:bpe4pqcou, d778be9d), #c935685d (worker:bz7hkbl3x, d778be9d), #cac16822 (worker:bouaan1q5, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 12 of 129 plans done, 1667 of 2214 boxes done (75%).
+Promoted: 12 of 129 plans done, 1668 of 2214 boxes done (75%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -189,7 +189,7 @@ Promoted: 12 of 129 plans done, 1667 of 2214 boxes done (75%).
 | 126 | PLAN-cloud-inventory.md | 12/30 | 18 open |
 | 127 | PLAN-preprod-simulation.md | 0/11 | 11 open |
 | 128 | PLAN-ciquick-gate-contract.md | 13/18 | 5 open |
-| 129 | PLAN-netaudit-cost.md | 4/11 | 7 open |
+| 129 | PLAN-netaudit-cost.md | 5/11 | 6 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
