@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-11-29T18:52:20.450Z",
+  "generatedAt": "2026-11-29T20:57:18.856Z",
   "legs": [
     {
       "index": 1,
@@ -1116,6 +1116,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_bgsweep_livework.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_boxaudit.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_cadence.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_checks_duty_reach.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_effort_tune.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_epic_plan.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_handover.py",
