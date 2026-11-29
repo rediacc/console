@@ -25,6 +25,7 @@ from collections.abc import Callable, Mapping, Sequence
 
 from rediacc_ci import log, paths
 from rediacc_ci.ops import bench_preflight, login_bench
+from rediacc_ci.well_known import ANTHROPIC_API_BASE
 
 # login_bench imports this module, so nothing of it is read at import time (its PROFILE_ROLE is "login").
 PROFILE_ROLE = "login"
@@ -37,8 +38,8 @@ SMOKE_SCRIPT = (".ci", "scripts", "ops", "bench-ai-smoke.ts")
 PROVIDER_NAME = "anthropic"
 PROVIDER_POINTER = "/ai/providers/" + PROVIDER_NAME
 DEFAULT_POINTER = "/ai/default"
-# packages/shared/src/config/well-known.generated.ts WK_ANTHROPIC_API_BASE and the `anthropic` preset of packages/shared/src/ai/presets.ts.
-BASE_URL = "https://api.anthropic.com/v1"
+# WK_ANTHROPIC_API_BASE, the value the `anthropic` preset of packages/shared/src/ai/presets.ts also reads.
+BASE_URL = ANTHROPIC_API_BASE
 MODEL = "claude-sonnet-5-5"
 OAUTH_BETA = "oauth-2025-04-20"
 

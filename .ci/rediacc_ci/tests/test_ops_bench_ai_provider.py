@@ -7,8 +7,10 @@ import subprocess
 
 import pytest
 
+from rediacc_ci.core import regions as region_reader
 from rediacc_ci.ops import bench_ai_provider as sut
 from rediacc_ci.ops import login_bench
+from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN
 
 API_KEY = "sk-ant-api03-SECRET-KEY-VALUE-0123456789"
 TOKEN = "sk-ant-oat01-SECRET-VALUE-0123456789"
@@ -35,6 +37,11 @@ class FakeRdc:
 
     def writes(self):
         return [c for c in self.calls if "set" in c[0]]
+
+
+def _production_origin(region):
+    """A region's production origin, read from regions.json rather than spelled here."""
+    return "https://" + next(r["domain"] for r in region_reader.rows() if r["id"] == region)
 
 
 def _env(**extra):
@@ -180,7 +187,7 @@ def test_a_read_with_no_digest_writes_nothing():
 
 @pytest.mark.parametrize(
     "server",
-    ["https://account.rediacc.com", "https://eu.rediacc.cloud", "https://bench.rediacc.cloud"],
+    ["https://account.rediacc.com", ACCOUNT_DEFAULT_ORIGIN, "https://bench.rediacc.cloud"],
 )
 def test_production_and_other_targets_are_refused(server):
     rdc = FakeRdc()
@@ -195,9 +202,7 @@ def test_production_and_other_targets_are_refused(server):
     assert API_KEY not in str(err.value)
 
 
-@pytest.mark.parametrize(
-    "argv", [["--server", "https://eu.rediacc.cloud"], ["--config", "rediacc"]]
-)
+@pytest.mark.parametrize("argv", [["--server", ACCOUNT_DEFAULT_ORIGIN], ["--config", "rediacc"]])
 def test_main_refuses_a_production_target_before_any_read(argv, monkeypatch):
     monkeypatch.setattr(sut, "_reexec", lambda *_: pytest.fail("re-exec before the refusal"))
     assert sut.main(argv) == 2
@@ -341,7 +346,7 @@ def test_a_target_from_login_bench_run_as_main_is_still_a_bench():
     sut._require_bench(twin)
     with pytest.raises(login_bench.LoginError, match="refuses"):
         sut._require_bench(
-            twin_cls(**{**dataclasses.asdict(real), "server": "https://us.rediacc.cloud"})
+            twin_cls(**{**dataclasses.asdict(real), "server": _production_origin("us")})
         )
 
 
