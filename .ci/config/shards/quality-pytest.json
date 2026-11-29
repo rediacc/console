@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-11-29T08:26:41.257Z",
+  "generatedAt": "2026-11-29T18:52:20.450Z",
   "legs": [
     {
       "index": 1,
@@ -560,6 +560,7 @@
         "pytest:.ci/rediacc_ci/tests/test_infra_renet_pkg_matrix.py",
         "pytest:.ci/rediacc_ci/tests/test_legal_entity.py",
         "pytest:.ci/rediacc_ci/tests/test_onprem_suite_local_mcp.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_bench_ai_provider.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_dns.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_deploy_bench_region.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_derive_shadow_pass_list.py",
