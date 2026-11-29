@@ -1175,6 +1175,7 @@
       "BAKED_IMAGE_KEY",
       "BASHCOV_CALL",
       "BENCH_LOCK_WAIT_S",
+      "BENCH_LOGIN_NO_FANOUT",
       "BP_ACCESS_EMAILS",
       "BP_ACTOR",
       "BP_DESKTOP",
@@ -2464,6 +2465,7 @@
         "WORKLIST_SESSION_ID"
       ],
       ".ci/rediacc_ci/ops/login_bench.py": [
+        "BENCH_LOGIN_NO_FANOUT",
         "CF_EMAIL",
         "CF_GLOBAL_API_KEY",
         "REDIACC_BWS_PROFILES",
