@@ -12,7 +12,7 @@ import type { AiConfig, Profile } from '@rediacc/shared/ai';
 import { AiEventSchema } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { PolicyDocument } from '@rediacc/shared/policy';
-import { simulateReadableStream } from 'ai';
+import { APICallError, simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { Hono } from 'hono';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -134,6 +134,8 @@ interface AppOptions {
   modes?: AiConversationStore;
   executor?: ServeDeps['executor'];
   audit?: ServeDeps['audit'];
+  /** A store holding the executor sessions a request's X-Config-Session may name. */
+  sessions?: SessionStore;
 }
 
 function app(config: RdcConfig, options: AppOptions = {}): Hono {
@@ -144,7 +146,7 @@ function app(config: RdcConfig, options: AppOptions = {}): Hono {
       executorToken: 'rdt_executor',
       fetchImpl: fakeAccount,
     }),
-    sessions: new SessionStore(),
+    sessions: options.sessions ?? new SessionStore(),
     crypto: serveCrypto,
     executor: options.executor ?? {
       execute: () => Promise.reject(new Error('the approval route runs nothing')),
@@ -751,6 +753,115 @@ describe('POST /v1/ai/test', () => {
     expect(answer.body).toMatchObject({ ok: false, reason: 'no-tool-call' });
     const none = await post(app(fleetConfig()), AI_ROUTES.test, {});
     expect(none.status).toBe(404);
+  });
+});
+
+describe('POST /v1/ai/test, provider failures (operator order 2026-11-29: a bare 429)', () => {
+  const failing = (statusCode: number, message: string) =>
+    new MockLanguageModelV4({
+      doStream: () => {
+        throw new APICallError({
+          message,
+          url: 'https://api.anthropic.example/v1/messages',
+          requestBodyValues: {},
+          statusCode,
+          isRetryable: statusCode === 429,
+        });
+      },
+    });
+
+  it('tells 429, 401 and success apart and carries the provider message to the page', async () => {
+    const rateLimited = await post(
+      app(withAi('m'), {
+        chat: { createModel: () => failing(429, 'Rate limit reached: 50 requests per minute') },
+      }),
+      AI_ROUTES.test,
+      {}
+    );
+    expect(rateLimited.status).toBe(200);
+    expect(rateLimited.body).toMatchObject({
+      ok: false,
+      reason: 'provider-error',
+      status: 429,
+      message: 'Rate limit reached: 50 requests per minute',
+    });
+
+    const unauthorized = await post(
+      app(withAi('m'), { chat: { createModel: () => failing(401, 'invalid x-api-key') } }),
+      AI_ROUTES.test,
+      {}
+    );
+    expect(unauthorized.body).toMatchObject({
+      ok: false,
+      reason: 'provider-error',
+      status: 401,
+      message: 'invalid x-api-key',
+    });
+
+    // Control: a model that echoes the nonce and answers passes, with no status field.
+    let calls = 0;
+    const good = new MockLanguageModelV4({
+      doStream: (options) => {
+        calls += 1;
+        if (calls > 1) return Promise.resolve(textStep('Nonce echoed.'));
+        const nonce = /n-[0-9a-f]{16}/.exec(JSON.stringify(options.prompt))?.[0] ?? '';
+        return Promise.resolve(toolCallStep('echo_nonce', { nonce }));
+      },
+    });
+    const passed = await post(
+      app(withAi('m'), { chat: { createModel: () => good } }),
+      AI_ROUTES.test,
+      {}
+    );
+    expect(passed.body).toMatchObject({ ok: true });
+    expect(passed.body).not.toHaveProperty('status');
+  });
+});
+
+describe('POST /v1/ai/chat with an X-Config-Session header', () => {
+  it('resolves the profile through the session and streams the scripted provider reply', async () => {
+    const seen: (string | undefined)[] = [];
+    const mock = new MockLanguageModelV4({ doStream: [textStep('Scripted reply')] });
+    const sessions = new SessionStore();
+    const { sessionId } = await sessions.open(
+      {
+        orgId: 'org-1',
+        teamId: null,
+        userId: 'user-owner',
+        userEmail: 'owner@example.com',
+        orgRole: 'owner',
+      },
+      serveCrypto.generateEphemeralKeyPair,
+      serveCrypto.exportPublicKey
+    );
+    const hono = app(fleetConfig(), {
+      sessions,
+      chat: {
+        aiConfigs: (_principal, _config, configSessionId) => {
+          seen.push(configSessionId);
+          return Promise.resolve({ team: aiOf('session-model') });
+        },
+        createModel: (profile) => {
+          expect(profile.model).toBe('session-model');
+          return mock;
+        },
+      },
+    });
+    const response = await chat(hono, CHAT, {
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${OWNER_TOKEN}`,
+        'X-Config-Session': sessionId,
+      },
+    });
+    expect(response.status).toBe(200);
+    const all = await lines(response);
+    expect(seen).toEqual([sessionId]);
+    const deltas = aiEvents(all)
+      .filter((e) => e.type === 'text_delta')
+      .map((e) => e.text ?? e.delta);
+    expect(deltas.join('')).toBe('Scripted reply');
+    expect(aiEvents(all).at(-1)).toMatchObject({ type: 'finish' });
   });
 });
 
