@@ -162,6 +162,8 @@ describe('a remote config whose server is unreachable', () => {
   const saved = { ...process.env };
   beforeEach(() => {
     process.env.REDIACC_CONFIG = CONFIG;
+    // Hermetic: a host without keyctl or a session bus must not decide these tests.
+    process.env.REDIACC_SECRET_STORE = 'file';
     process.env.REDIACC_TELEMETRY_DISABLED = '1';
     process.env.REDIACC_DEFAULT_OUTPUT = 'table';
     delete process.env.REDIACC_TOKEN;
