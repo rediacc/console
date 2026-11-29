@@ -393,7 +393,7 @@ FIXTURES = {
             },
         },
     ),
-    # A whole-gate carry: `"*"` over a gate whose receipt entry is null (it emits no `::finding::` lines), with a reason past the stricter 160-character bar that names an operator ruling (ASKED:<minute>Z).
+    # A whole-gate carry: `"*"` over a gate whose receipt entry is null (it emits no `::finding::` lines), with a reason past the stricter 160-character bar that names an operator ruling (ASKED:<YYYY-MM-DDTHH:MM>Z).
     "push-red-carried": lambda p: _repo_with_receipt(
         p,
         {
