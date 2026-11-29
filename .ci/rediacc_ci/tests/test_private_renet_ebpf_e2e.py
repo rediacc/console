@@ -352,8 +352,6 @@ def test_port_and_twin_agree(tmp_path, binder_kw, fixture_kw):
 
     old = _twin_answer(tmp_path, root, binder, ["agree"], argv=argv)
     new = _run(PORT_REL, root, tmp_path, binder, argv=argv)
-    # The frozen twin predates `-skip`; the port's one intended argv difference is removed here and pinned by test_the_netaudit_budget_tests_are_skipped.
-    new["calls"] = [c.replace("\t-skip\tTestEBPF_Netaudit", "") for c in new["calls"]]
 
     for field in ("exit", "stdout", "stderr", "calls"):
         assert new[field] == old[field], "%s diverged:\n twin: %r\n port: %r" % (
@@ -388,8 +386,6 @@ def test_every_fake_is_actually_reached(tmp_path):
         "ebpf_e2e",
         "-run",
         "TestEBPF_",
-        "-skip",
-        "TestEBPF_Netaudit",
         "./pkg/ebpf/",
         "-v",
         "-count=1",
@@ -397,16 +393,6 @@ def test_every_fake_is_actually_reached(tmp_path):
         "300s",
     ], "go argv was %r" % (go[2:],)
     assert out["exit"] == 0, "the happy path must succeed: %r" % out
-
-
-def test_the_netaudit_budget_tests_are_skipped(tmp_path):
-    """The ops-VM budget tests (iperf3, quiet perf) must not run on the CI runner: `-run TestEBPF_` matches them, so `-skip` has to follow it."""
-    root = _fixture(tmp_path)
-    out = _run(PORT_REL, root, tmp_path, _binder(tmp_path))
-    go = out["calls"][2].split("\t")[2:]
-    assert go[go.index("-skip") + 1] == "TestEBPF_Netaudit", go
-    assert go.index("-run") < go.index("-skip")
-    assert go[go.index("-run") + 1] == "TestEBPF_", go
 
 
 def test_an_already_mounted_bpffs_is_not_mounted_again(tmp_path):
