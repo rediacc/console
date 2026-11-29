@@ -3081,9 +3081,22 @@ jobs:
       - name: Create the rediacc OS user
         run: PYTHONPATH=.ci python3 -m rediacc_ci.ci.ensure_rediacc_user
 
+      # TestBuildSeedISORealTool and TestWindowsVirtInstallArgsDryRun skip when
+      # xorriso or virt-install is absent, so a bare runner turned two tests into
+      # a warning on a green job. Install the tools and refuse to continue
+      # without them, so the skip arms cannot be reached from CI.
+      - name: Install xorriso and virt-install for the renet unit tests
+        run: |
+          if ! command -v xorrisofs >/dev/null || ! command -v virt-install >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq xorriso virtinst libvirt-daemon-system
+          fi
+          for t in xorrisofs virt-install; do command -v "$t" >/dev/null || { echo "::error::$t is missing, so a renet unit test would be skipped"; exit 1; }; done
+
       # Unit tests
       - name: Run renet tests
         env:
+          # Opts TestWindowsVirtInstallArgsDryRun in (it skips otherwise).
+          RENET_VIRT_INSTALL_DRYRUN: "1"
           # Leg 1 holds ACCOUNT_SERVER_URL, ACCOUNT_SERVER_API_KEY and
           # ACCOUNT_ED25519_PUBLIC_KEY from the steps above, so run-tests.sh runs
           # the subscription system tests there; it fails, never skips, when
