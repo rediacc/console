@@ -306,3 +306,24 @@ def test_smoke_exec_relays_stderr_only_on_a_crash(monkeypatch):
     assert rc == 3
     assert sut.STDERR_MARK in out
     assert "the sdk dump" in out
+
+
+def test_a_key_straddling_the_stderr_cut_leaves_no_fragment():
+    """Review 4323c938.1: the capture is redacted before its tail is cut, so a cut never leaves a key fragment too short to match."""
+    filler = "x" * (2000 - 10)
+    out = "\n" + sut.STDERR_MARK + "dump " + API_KEY + filler
+    with pytest.raises(login_bench.LoginError) as err:
+        sut.smoke(login_bench.target_for("eu"), _env(), FakeSmoke(3, out))
+    for size in range(8, len(API_KEY)):
+        assert API_KEY[-size:] not in str(err.value)
+
+
+def test_smoke_exec_hands_back_the_whole_stderr_for_redaction(monkeypatch):
+    big = "y" * 5000
+
+    def fake_run(argv, **_kwargs):
+        return subprocess.CompletedProcess(argv, 3, stdout="", stderr=big)
+
+    monkeypatch.setattr(sut.subprocess, "run", fake_run)
+    _rc, out = sut._smoke_exec(["x"], {}, None)
+    assert out.endswith(big)

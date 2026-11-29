@@ -261,7 +261,7 @@ def _smoke_exec(argv: Sequence[str], env: Mapping[str, str], stdin: str | None) 
     )
     out = proc.stdout or ""
     if proc.returncode not in (0, 1, 2):
-        out += "\n" + STDERR_MARK + (proc.stderr or "")[-2000:]
+        out += "\n" + STDERR_MARK + (proc.stderr or "")
     return proc.returncode, out
 
 
@@ -273,7 +273,11 @@ def smoke(target: login_bench.Target, env: Mapping[str, str], run: Exec = _smoke
     script = str(paths.repo_root().joinpath(*SMOKE_SCRIPT))
     tsx = str(paths.repo_root() / "node_modules" / ".bin" / "tsx")
     rc, out = run([tsx, script], child, None)
+    # Redact the whole capture before any cut, so a cut never splits a credential into a fragment the redaction cannot match.
     out = _redact(out, env)
+    if STDERR_MARK in out:
+        head, tail = out.split(STDERR_MARK, 1)
+        out = head + STDERR_MARK + tail[-2000:]
     result = None
     for line in reversed(out.splitlines()):
         if line.startswith("{"):
