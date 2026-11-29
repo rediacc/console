@@ -70,6 +70,8 @@ export const FOLD_MIN_FILES = 4;
 export const WHOLE_TREE_FRACTION = 0.3;
 /** Paths a traced process reads for a reason that is not the gate's: each one named, counted and printed, never silently dropped. */
 export const GIT_DISCOVERY = 'git discovery';
+/** The `ignored` label for a tracked `.gitignore` that only an untracked-name scan read (ignoreRulesUntrackedOnly). */
+export const GIT_UNTRACKED_RULES = 'git ignore rules of untracked names';
 export const IGNORED_PREFIXES: ReadonlyArray<{ prefix: string; why: string }> = [
   {
     prefix: GIT_DISCOVERY,
@@ -226,6 +228,8 @@ const FORKS = /^(clone|clone3|fork|vfork)$/;
 /** A path that may be a git index, ref, object or log file: below a `.git` component, or shaped like one under a bare git directory. Over-inclusive on purpose: `attribute` keeps only the paths inside the view's own git directories. */
 const GIT_SHAPED =
   /(^|\/)\.git(\/|$)|(^|\/)(index|sharedindex\.[^/]*|packed-refs|shallow|[A-Z_]*HEAD)$|\/(objects|refs|logs)(\/|$)/;
+/** A per-directory ignore file. Its readers are kept in gitReaders beside the git-shaped paths, so `attribute` can tell git's own consultation of it during an untracked-name scan from a gate reading what it holds. */
+const IGNORE_RULES_FILE = /(^|\/)\.gitignore$/;
 
 /**
  * The stateful line parser, so a large log streams in chunks with each process's cwd intact. The cwd is PER PID: a `chdir` or `fchdir` moves only the process that made it, and a successful clone, clone3, fork or vfork gives the new pid the cwd its parent had at that moment. `line(l, pid)` takes the pid from the argument (a `-ff` log, whose file name holds it) or from the line's own prefix (a `-f` log). For `-ff`, feed the logs in ascending pid order so a parent's fork is seen before its child's lines; a child seen first starts from the root cwd, and its start is corrected when the fork arrives, for every relative path it had not yet resolved.
@@ -246,7 +250,7 @@ export function straceParser(
   };
   /** A git-shaped path a process named or listed: its pid, and whether the syscall found it, so `attribute` can judge whether the git command that explains it (a name-only `git ls-files`, a history command whose refs are known) is the process that made it, and whether a probe found state or its absence. */
   const addGit = (st: ProcState, p: string, found: boolean): void => {
-    if (!GIT_SHAPED.test(p)) return;
+    if (!GIT_SHAPED.test(p) && !IGNORE_RULES_FILE.test(p)) return;
     into.gitReaders ??= new Map();
     // Kept beside gitReaders from the first git path on, so a trace whose every git lookup failed says so instead of reading as "all found".
     into.gitFound ??= new Set();
@@ -793,6 +797,29 @@ export function lsFilesRead(rest: readonly string[]): LsFilesRead {
   return { use: content ? 'content' : unknown ? 'index' : 'names', pathspecs, recurse, unknown };
 }
 
+/**
+ * Whether a `git ls-files` argv applies the ignore rules to untracked names alone: it lists others (`-o`) and does not also ask which TRACKED names are ignored (`-i` beside `-c`), and it asks nothing else (`-k`). git opens a directory's `.gitignore` during that scan only when the directory holds untracked entries, so the read moves with local untracked state (hook runtime files, a kept clone's leftovers) while what it shapes, untracked names, is outside every input hash.
+ */
+export function ignoreRulesUntrackedOnly(rest: readonly string[]): boolean {
+  let others = false;
+  let ignored = false;
+  let cached = false;
+  for (const a of rest) {
+    if (a === '--') break;
+    if (a === '-o' || a === '--others') others = true;
+    else if (a === '-i' || a === '--ignored') ignored = true;
+    else if (a === '-c' || a === '--cached') cached = true;
+    else if (a === '-k' || a === '--killed') return false;
+    else if (/^-[a-zA-Z]{2,}$/.test(a)) {
+      if (a.includes('o')) others = true;
+      if (a.includes('i')) ignored = true;
+      if (a.includes('c')) cached = true;
+      if (a.includes('k')) return false;
+    }
+  }
+  return others && !(ignored && cached);
+}
+
 /** One `git diff` argv: its positionals before `--`, its pathspecs after, and whether a flag brings a revision in. */
 export interface DiffRead {
   positionals: string[];
@@ -1216,12 +1243,21 @@ export function attribute(access: Access, view: RepoView): Attribution {
   const evidence = (list: string[] | undefined, shown: string): void => {
     if (list !== undefined && list.length < 3) list.push(shown);
   };
+  /** The processes that ran an untracked-name `git ls-files` (ignoreRulesUntrackedOnly): a tracked `.gitignore` only they read is not a content input. */
+  const untrackedScanPids = new Set<number>();
   for (const ex of access.execs) {
     // Only a git command aimed at THIS repository says anything about its history: a selftest's `git init /tmp/x` or `git -C /tmp/x log` reads another one.
     if (!targetsRepo(ex, view)) continue;
     const argv = ex.argv;
     const use = classifyGitArgv(argv);
     if (use === 'discovery') continue;
+    const scanCmd = gitCommand(argv, ex.cwd);
+    if (
+      scanCmd.sub === 'ls-files' &&
+      ex.pid !== undefined &&
+      ignoreRulesUntrackedOnly(scanCmd.rest)
+    )
+      untrackedScanPids.add(ex.pid);
     // A remote URL in a git argv, bare (git remote-https origin <url>) or after an option prefix (-c remote.origin.url=<url>), is shown as <url>: it can carry credentials, and the ledger is committed.
     const shown = argv
       .slice(0, 6)
@@ -1359,6 +1395,17 @@ export function attribute(access: Access, view: RepoView): Attribution {
     const ig = ignoredBy(rel);
     if (ig !== undefined) {
       res.ignored.set(ig, (res.ignored.get(ig) ?? 0) + 1);
+      continue;
+    }
+    // A tracked `.gitignore` read only by untracked-name scans: git consulted it because the directory held untracked entries, and the rules shape only names outside every input hash. Any other reader, or none on record (a raw record from before these reads were kept), keeps it a read.
+    const ruleReaders = IGNORE_RULES_FILE.test(rel) ? access.gitReaders?.get(abs) : undefined;
+    if (
+      tracked.has(rel) &&
+      ruleReaders !== undefined &&
+      ruleReaders.size > 0 &&
+      [...ruleReaders].every((pid) => untrackedScanPids.has(pid))
+    ) {
+      res.ignored.set(GIT_UNTRACKED_RULES, (res.ignored.get(GIT_UNTRACKED_RULES) ?? 0) + 1);
       continue;
     }
     if (tracked.has(rel)) res.reads.add(rel);
@@ -3125,6 +3172,56 @@ async function selftest(): Promise<number> {
       JSON.stringify(v4d.refs) === '["HEAD"]',
     `HEAD read as a revision by argv is pinned to refs ['HEAD'] (F2 B5; got ${v4d.kind === 'paths' ? JSON.stringify(v4d.refs) : v4d.reason})`
   );
+  // A tracked .gitignore git consulted during an untracked-name scan: read in a kept clone that held hook runtime files beside it, absent from the same trace in a clean lease (check:ci-shell-size and four kin, ci:quick run 9).
+  {
+    const igView: RepoView = { ...view, files: [...view.files, 'g/.gitignore', 'g/keep.sh'] };
+    const scan = ['git', 'ls-files', '--others', '--exclude-standard', '*.sh'];
+    const igAccess = (readers: number[] | undefined, argv: string[] = scan): Access => {
+      const a = mk(['a/one.txt', 'g/.gitignore']);
+      a.execs.push({ argv, cwd: '/r', pid: 7 });
+      a.gitReaders = new Map(readers === undefined ? [] : [['/r/g/.gitignore', new Set(readers)]]);
+      return a;
+    };
+    const own = attribute(igAccess([7]), igView);
+    check(
+      !own.reads.has('g/.gitignore') &&
+        own.reads.has('a/one.txt') &&
+        own.ignored.get(GIT_UNTRACKED_RULES) === 1,
+      `a tracked .gitignore only an untracked-name ls-files read is no content read (got reads ${[...own.reads].join(',')})`
+    );
+    check(
+      attribute(igAccess([3, 7]), igView).reads.has('g/.gitignore'),
+      'CONTROL: the same .gitignore also read by the gate itself stays a read'
+    );
+    check(
+      attribute(
+        igAccess([7], ['git', 'ls-files', '-i', '-c', '--exclude-standard']),
+        igView
+      ).reads.has('g/.gitignore'),
+      'CONTROL: an ls-files asking which TRACKED names are ignored (-i -c) keeps the .gitignore a read'
+    );
+    check(
+      attribute(igAccess(undefined), igView).reads.has('g/.gitignore'),
+      'CONTROL: a .gitignore read with no reader pid on record stays a read'
+    );
+    check(
+      ignoreRulesUntrackedOnly(['-z', '--others', '--exclude-standard', '--', '-k']) &&
+        ignoreRulesUntrackedOnly(['-zo']) &&
+        !ignoreRulesUntrackedOnly(['-co', '-i']) &&
+        !ignoreRulesUntrackedOnly(['-o', '-k']) &&
+        !ignoreRulesUntrackedOnly(['--cached', '--exclude-standard']),
+      'ignoreRulesUntrackedOnly: -o alone or combined is untracked-only; -i with -c, -k, or no -o is not; a word after -- is a pathspec'
+    );
+    const igParser = straceParser('/r');
+    igParser.line(
+      'openat(AT_FDCWD</r>, "g/.gitignore", O_RDONLY|O_CLOEXEC) = 3</r/g/.gitignore>',
+      7
+    );
+    check(
+      [...(igParser.end().gitReaders?.get('/r/g/.gitignore') ?? [])].join(',') === '7',
+      'the parser keeps the pid that opened a .gitignore'
+    );
+  }
   check(
     classifyUntracked('node_modules/x/index.js', undefined, 0, false) === 'deps' &&
       classifyUntracked('.ci/cache/toolchain/uv/bin/ruff', { mtimeMs: 1, dir: false }, 5, false) ===
