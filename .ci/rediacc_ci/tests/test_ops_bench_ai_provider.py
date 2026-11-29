@@ -1,5 +1,6 @@
 """rediacc_ci.ops.bench_ai_provider with a fake rdc: the API key preferred over the sign-in token, a placeholder never seeded, replaced on a change and left alone when unchanged, bench-only, the credential only on stdin; and the smoke verb over a fake transport."""
 
+import dataclasses
 import hashlib
 import json
 import subprocess
@@ -327,3 +328,18 @@ def test_smoke_exec_hands_back_the_whole_stderr_for_redaction(monkeypatch):
     monkeypatch.setattr(sut.subprocess, "run", fake_run)
     _rc, out = sut._smoke_exec(["x"], {}, None)
     assert out.endswith(big)
+
+
+def test_a_target_from_login_bench_run_as_main_is_still_a_bench():
+    """login:bench runs login_bench as __main__, so its Target is a second class; the bench check compares fields (us and asia refused on 2026-11-29)."""
+    real = login_bench.target_for("us")
+    twin_cls = dataclasses.make_dataclass(
+        "Target", [f.name for f in dataclasses.fields(real)], frozen=True
+    )
+    twin = twin_cls(**dataclasses.asdict(real))
+    assert twin != real
+    sut._require_bench(twin)
+    with pytest.raises(login_bench.LoginError, match="refuses"):
+        sut._require_bench(
+            twin_cls(**{**dataclasses.asdict(real), "server": "https://us.rediacc.cloud"})
+        )

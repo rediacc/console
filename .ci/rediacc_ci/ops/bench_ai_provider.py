@@ -174,8 +174,13 @@ def refusal(target: login_bench.Target) -> login_bench.LoginError:
     )
 
 
+def _key(target: login_bench.Target) -> tuple[str, str, str]:
+    return (target.region, target.server, target.config)
+
+
 def _require_bench(target: login_bench.Target) -> None:
-    if target not in {login_bench.target_for(r) for r in login_bench.REGION_CONFIGS}:
+    # Fields, not dataclass equality: `python3 -m rediacc_ci.ops.login_bench` runs that module as __main__, so the Target it passes is a different class from the imported module's and never compares equal.
+    if _key(target) not in {_key(login_bench.target_for(r)) for r in login_bench.REGION_CONFIGS}:
         raise refusal(target)
 
 
