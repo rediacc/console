@@ -11,6 +11,8 @@ export const CARRIED_REL = '.ci/config/carried-reds.json';
 /** block_unverified_push REASON_MIN / STAR_REASON_MIN: an entry whose reason is shorter carries nothing. */
 const REASON_MIN = 80;
 const STAR_REASON_MIN = 160;
+/** block_unverified_push STAR_ASKED_RE: a `"*"` entry carries only when its reason names an operator ruling (operator ruling 2026-11-29). */
+export const STAR_ASKED_RE = /ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z/;
 const EXPIRES_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The effective carry: keyed and whole-gate entries, and each gate's finding patterns with their expiry. */
@@ -86,6 +88,8 @@ export function parseCarryDoc(text: string): CarryDoc | string {
     const reason = typeof e.reason === 'string' ? e.reason : '';
     // Code points, as Python's len() counts them.
     if ([...reason].length < (shape === '*' ? STAR_REASON_MIN : REASON_MIN)) continue;
+    // A whole-gate carry with no operator ruling is well-formed and carries nothing (block_unverified_push STAR_ASKED_RE).
+    if (shape === '*' && !STAR_ASKED_RE.test(reason)) continue;
     if (globs !== undefined && globs !== null) {
       const mine = (patterns[gate] ??= {});
       for (const g of globs as string[]) {

@@ -575,7 +575,9 @@ control(
 
 # A receipt red only on carried gates is carried forward the way the push guard admits it (#68452957).
 LONG = "carried because the live state it reads is off-box and cannot be fixed in code; " * 3
-STAR_ENTRIES = [{"gate": "fast:red", "findings": "*", "reason": LONG}]
+# A whole-gate carry needs an operator ruling in its reason as well as the 160-character bar (block_unverified_push.STAR_ASKED_RE, operator ruling 2026-11-29).
+LONG_ASKED = LONG + "Operator ruling ASKED:2026-11-27T15:26Z."
+STAR_ENTRIES = [{"gate": "fast:red", "findings": "*", "reason": LONG_ASKED}]
 CARRY_STAR = {"version": 2, "carried": STAR_ENTRIES}
 RED_CARRIED = dict(GREEN, exitCode=1, failed=["fast:red"])
 rc, text, committed, calls = verb_with("carried-only", RED_CARRIED, CARRY_STAR)
@@ -588,7 +590,7 @@ control(
 rc, text, committed, calls = verb_with(
     "carried-other",
     RED_CARRIED,
-    {"version": 2, "carried": [{"gate": "fast:other", "findings": "*", "reason": LONG}]},
+    {"version": 2, "carried": [{"gate": "fast:other", "findings": "*", "reason": LONG_ASKED}]},
 )
 control("CONTROL: a red the carried-reds file does not cover starts nothing", calls, [])
 
@@ -661,6 +663,23 @@ for label, carried_receipt, doc, want in (
         True,
     ),
     ("star under the reason bar", {"failed": ["fast:red"], "findings": {}}, SHORT, False),
+    (
+        "star past the length bar with no ASKED: ruling",
+        {"failed": ["fast:red"], "findings": {}},
+        {"version": 2, "carried": [{"gate": "fast:red", "findings": "*", "reason": LONG}]},
+        False,
+    ),
+    (
+        "star with a malformed ASKED: ruling (one-digit day)",
+        {"failed": ["fast:red"], "findings": {}},
+        {
+            "version": 2,
+            "carried": [
+                {"gate": "fast:red", "findings": "*", "reason": LONG + "ASKED:2026-11-2T15:26Z"}
+            ],
+        },
+        False,
+    ),
     (
         "a live pattern covers the recorded keys",
         {"failed": ["g"], "findings": {"g": ["slow:a", "slow:b"]}},

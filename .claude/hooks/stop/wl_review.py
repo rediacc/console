@@ -4156,6 +4156,8 @@ def _vouched_tree(receipt):
 CARRIED_REDS_REL = pathlib.Path(".ci") / "config" / "carried-reds.json"
 # The push guard's bars (block_unverified_push.REASON_MIN, STAR_REASON_MIN): an entry whose reason is shorter carries nothing.
 CARRIED_REASON_MIN, CARRIED_STAR_REASON_MIN = 80, 160
+# block_unverified_push.STAR_ASKED_RE: a `"*"` entry carries only when its reason names an operator ruling (operator ruling 2026-11-29).
+CARRIED_STAR_ASKED_RE = re.compile(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z")
 
 
 def _carry_pattern_re(glob):
@@ -4170,7 +4172,7 @@ CARRIED_NOT_RUN_VERDICTS = ("deferred", "ciOnly", "blocked")
 
 
 def carried_only(doc, carried_doc, today=None):
-    """Whether receipt `doc` is red only on gates carried-reds.json (`carried_doc`, parsed) carries, the way the push guard reads it (block_unverified_push.carried_verdict) and ci:quick's follow pass does (quick-clone.ts carriedOnly, the twin judged by the same rules): something failed and every failed gate is carried whole (`*`, for a gate that recorded no key list), or each string finding key the receipt recorded for it is named by a keyed entry or matched by a live pattern (only `*` is special), by an entry whose reason clears the guard's bar.
+    """Whether receipt `doc` is red only on gates carried-reds.json (`carried_doc`, parsed) carries, the way the push guard reads it (block_unverified_push.carried_verdict) and ci:quick's follow pass does (quick-clone.ts carriedOnly, the twin judged by the same rules): something failed and every failed gate is carried whole (`*`, for a gate that recorded no key list), or each string finding key the receipt recorded for it is named by a keyed entry or matched by a live pattern (only `*` is special), by an entry whose reason clears the guard's bar (for `*`, 160 characters and an operator ruling `ASKED:<YYYY-MM-DDTHH:MM>Z`).
 
     It refuses wherever the guard refuses: a schema error (no `version: 2`, an entry with no gate, an empty key list, a pattern with no `expires` or one matching every key, one gate carried both by `*` and by keys), a keyed or `*` carry of a gate that is neither red nor recorded as not run, a red with no recorded key under a keyed or pattern carry, a key nothing covers.
     A carried key the run did not report, and a gate carried only by patterns that is not red, only warn at the guard and do not refuse here (#68452957, R3). It is STRICTER than the guard in one place: every pattern entry's own `expires` refuses once past, under the reason bar too and beside a later entry for the same glob, which the guard skips or merges away; an extra refusal only costs a follow. Pure given `today` (`YYYY-MM-DD`); with none it reads the UTC day."""
@@ -4224,6 +4226,8 @@ def carried_only(doc, carried_doc, today=None):
             return False
         if len(reason) < (CARRIED_STAR_REASON_MIN if shape == "*" else CARRIED_REASON_MIN):
             continue
+        if shape == "*" and not CARRIED_STAR_ASKED_RE.search(reason):
+            continue  # a whole-gate carry with no operator ruling carries nothing
         if pats is not None:
             patterns.setdefault(gate, []).extend(pats)
         elif shape == "*":

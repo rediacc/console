@@ -852,7 +852,7 @@ const isKeyList = (v: unknown): v is string[] =>
   Array.isArray(v) && v.length > 0 && v.every((k) => typeof k === 'string' && k !== '');
 
 /**
- * carried-reds.json as the push guard's parse_carry_doc reads it, for what `carriedOnly` needs: the whole-gate (`*`) gates, the keyed gates with their keys unioned across entries, and the pattern globs by gate, each from an entry whose reason clears the bar (block_unverified_push REASON_MIN 80, STAR_REASON_MIN 160 for `*`; an entry under it carries nothing). Undefined (nothing carried) on whatever the guard reads as a schema error: unparseable text, no `version: 2`, no `carried` list, an entry with no gate, an empty key list, a pattern entry beside `findings`, with an empty or match-all glob or with no `expires` date, one gate carried both by `*` and by keys. Also undefined, on the strict side of the guard, when any pattern entry is past its `expires` on `today`: read per entry, before the reason bar, so neither an under-bar entry nor a later entry for the same glob hides it (the guard skips the first and merges the second away); an extra refusal only costs a follow.
+ * carried-reds.json as the push guard's parse_carry_doc reads it, for what `carriedOnly` needs: the whole-gate (`*`) gates, the keyed gates with their keys unioned across entries, and the pattern globs by gate, each from an entry whose reason clears the bar (block_unverified_push REASON_MIN 80, STAR_REASON_MIN 160 for `*`, and for `*` an operator ruling `ASKED:<YYYY-MM-DDTHH:MM>Z` too; an entry under it carries nothing). Undefined (nothing carried) on whatever the guard reads as a schema error: unparseable text, no `version: 2`, no `carried` list, an entry with no gate, an empty key list, a pattern entry beside `findings`, with an empty or match-all glob or with no `expires` date, one gate carried both by `*` and by keys. Also undefined, on the strict side of the guard, when any pattern entry is past its `expires` on `today`: read per entry, before the reason bar, so neither an under-bar entry nor a later entry for the same glob hides it (the guard skips the first and merges the second away); an extra refusal only costs a follow.
  */
 function readCarry(
   text: string | undefined,
@@ -898,6 +898,8 @@ function readCarry(
     if ((shapes.get(x.gate) ?? shape) !== shape) return undefined;
     shapes.set(x.gate, shape);
     if (reason.length < (shape === '*' ? 160 : 80)) continue;
+    // A whole-gate carry with no operator ruling carries nothing (block_unverified_push STAR_ASKED_RE, operator ruling 2026-11-29).
+    if (shape === '*' && !/ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z/.test(reason)) continue;
     if (isKeyList(x.patterns))
       patterns.set(x.gate, [...(patterns.get(x.gate) ?? []), ...x.patterns]);
     else if (shape === '*') star.add(x.gate);
@@ -2450,7 +2452,11 @@ export async function quickCloneSelftest(
     ): string =>
       JSON.stringify({
         version: 2,
-        carried: entries.map((e) => ({ reason: 'r'.repeat(e.findings === '*' ? 160 : 80), ...e })),
+        carried: entries.map((e) => ({
+          reason:
+            e.findings === '*' ? `${'r'.repeat(160)} ASKED:2026-11-27T15:26Z` : 'r'.repeat(80),
+          ...e,
+        })),
       });
     const redOn = (
       failed: string[],
@@ -2474,8 +2480,13 @@ export async function quickCloneSelftest(
         !carriedOnly(redOn(['a']), doc(star, keyed)) &&
         !carriedOnly({ whole: true, exitCode: 0, failed: [] }, doc(star)) &&
         !carriedOnly(redOn(['a']), undefined) &&
-        !carriedOnly(redOn(['a']), doc({ ...star, reason: 'r'.repeat(159) })),
-      'carriedOnly mirrors the push guard: red only on gates carried whole or on carried keys; a gate that could not run does not count against it; an uncarried gate, a new key, a keyless red, a stale carried gate, a green receipt, a missing file or an entry under the reason bar is not'
+        !carriedOnly(redOn(['a']), doc({ ...star, reason: 'r'.repeat(159) })) &&
+        !carriedOnly(redOn(['a']), doc({ ...star, reason: 'r'.repeat(200) })) &&
+        !carriedOnly(
+          redOn(['a']),
+          doc({ ...star, reason: `${'r'.repeat(200)} ASKED:2026-11-2T15:26Z` })
+        ),
+      'carriedOnly mirrors the push guard: red only on gates carried whole or on carried keys; a gate that could not run does not count against it; an uncarried gate, a new key, a keyless red, a stale carried gate, a green receipt, a missing file, an entry under the reason bar, or a "*" entry with no well-formed ASKED: ruling however long is not'
     );
     // R3: a carried key the run did not report is a warning in the guard, not a refusal; a pattern carries the keys it matches until its expiry day; a new red is still not carried.
     const patDoc = (expires: string | undefined, ...globs: string[]): string =>
@@ -2541,6 +2552,8 @@ export async function quickCloneSelftest(
     const raw = (carried: unknown[], extra: Record<string, unknown> = { version: 2 }): string =>
       JSON.stringify({ ...extra, carried });
     const LONG = 'r'.repeat(200);
+    // A `*` entry carries only with an operator ruling in its reason (block_unverified_push STAR_ASKED_RE).
+    const STAR_LONG = `${LONG} ASKED:2026-11-27T15:26Z`;
     const livePat = { gate: 'p', patterns: ['pytest-slow:*'], reason: LONG, expires: '2999-01-01' };
     const keyedB = { gate: 'b', findings: ['k1', 'k2'], reason: LONG };
     const day = '2026-11-28';
@@ -2563,12 +2576,12 @@ export async function quickCloneSelftest(
       carriedOnly(redOn(['b'], { b: ['k1'] }), raw([keyedB, livePat]), day) &&
         carriedOnly(
           { ...redOn(['b'], { b: ['k1'] }), gates: { a: { verdict: 'deferred' } } },
-          raw([keyedB, { gate: 'a', findings: '*', reason: LONG }]),
+          raw([keyedB, { gate: 'a', findings: '*', reason: STAR_LONG }]),
           day
         ) &&
         !carriedOnly(
           redOn(['b'], { b: ['k1'] }),
-          raw([keyedB, { gate: 'a', findings: '*', reason: LONG }]),
+          raw([keyedB, { gate: 'a', findings: '*', reason: STAR_LONG }]),
           day
         ) &&
         carriedOnly(
