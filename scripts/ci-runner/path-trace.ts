@@ -709,8 +709,16 @@ export function classifyGitArgv(argv: readonly string[]): GitUse {
       : 'history';
   if (sub === 'diff') return diffUse(rest);
   if (sub === 'ls-files') return lsFilesRead(rest).use;
+  // `check-ignore --no-index` never opens the index (strace, git 2.53): it judges the argv or stdin paths against info/exclude, config and the .gitignore files, which are discovery reads and traced file reads (found or ENOENT), so no tracked name or content is read. Plain `check-ignore` opens the index to skip tracked paths, and stays an index use.
+  if (sub === 'check-ignore' && checkIgnoreNoIndex(rest)) return 'discovery';
   if (GIT_INDEX_CMDS.has(sub)) return 'index';
   return 'history';
+}
+
+/** Whether a `git check-ignore` argv carries `--no-index` as an option: before `--`, since after it the word is a path. */
+export function checkIgnoreNoIndex(rest: readonly string[]): boolean {
+  const end = rest.indexOf('--');
+  return (end < 0 ? rest : rest.slice(0, end)).includes('--no-index');
 }
 
 /** `--format` atoms that print only what `names` hashes (`name\t<mode>\t<path>`): the mode and the path. Any other atom (objectname, stage, eolinfo) prints what a file holds. `%%` and `%xNN` are literal text. */
@@ -3181,6 +3189,24 @@ async function selftest(): Promise<number> {
       classifyGitArgv(['git', 'frobnicate']) === 'history' &&
       classifyGitArgv(['node', 'x']) === 'discovery',
     'git argv classes: locate, names, index, history, unknown-is-history, not-git'
+  );
+  check(
+    classifyGitArgv(['git', '-C', '/r', 'check-ignore', '--no-index', '-v', '--', 'a/x']) ===
+      'discovery' &&
+      classifyGitArgv(['git', 'check-ignore', '-v', '--no-index', '--stdin']) === 'discovery' &&
+      classifyGitArgv(['git', 'check-ignore', '--stdin']) === 'index' &&
+      classifyGitArgv(['git', 'check-ignore', '-v', '--', '--no-index']) === 'index',
+    'check-ignore --no-index opens no index (strace) and is discovery; plain check-ignore, or --no-index only as a path after --, stays an index use (#f61c5c6b)'
+  );
+  const ciNoIdx = mk(['a/one.txt', '.git/info/exclude']);
+  ciNoIdx.execs.push({
+    argv: ['git', 'check-ignore', '--no-index', '-v', '--', 'a/one.txt'],
+    cwd: '/r',
+  });
+  const vCiNoIdx = fold(attribute(ciNoIdx, view), view);
+  check(
+    vCiNoIdx.kind === 'paths' && vCiNoIdx.paths.join(',') === 'a/one.txt',
+    `a gate whose only git exec is check-ignore --no-index keeps its paths (got ${vCiNoIdx.kind})`
   );
   const v5 = fold(attribute(mk(['a/one.txt'], ['']), view), view);
   check(

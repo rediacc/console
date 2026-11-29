@@ -873,15 +873,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 1.8,
   },
   'check:ci-durable-paths-tracked': {
-    tracedAt: '2026-11-24T18:33Z',
-    tree: '04f5ed160c160aad282092bd54fd156e88db8ea2',
+    tracedAt: '2026-11-29T03:14Z',
+    tree: 'f7a5ab585cc002aebab22f86d1a8d0379ff10df4',
     verdict: 'whole-tree',
     reason:
-      'enumerates the tracked file list through the git index (git check-ignore --no-index -v; git check-ignore --no-index -v; git check-ignore --no-index -v), so a new file anywhere can change its verdict',
+      'its traced set names record paths (agent/*/STATE.md, agent/ledgers/effort-*.jsonl, agent/plans/**/*.md, agent/reviews/**, agent/worklist/*.jsonl), and manifest.ts citing them makes every gate that reads the manifest a reader of those records, so a record-only commit could no longer advance a receipt (record-paths.json); whole-tree until it reads no record',
     reads: 6,
     listed: 11,
-    coveragePct: 100,
-    seconds: 1.6,
+    coveragePct: 0,
+    seconds: 0.2,
   },
   'check:ci-e2e-case-blind': {
     tracedAt: '2026-11-24T09:06Z',
@@ -2611,15 +2611,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 1.9,
   },
   'check:ci-scans-tracked-paths': {
-    tracedAt: '2026-11-24T09:09Z',
-    tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
+    tracedAt: '2026-11-29T03:14Z',
+    tree: 'f7a5ab585cc002aebab22f86d1a8d0379ff10df4',
     verdict: 'whole-tree',
     reason:
       'enumerates the tracked file list through the git index (git check-ignore --stdin; <gitdir>/index), so a new file anywhere can change its verdict',
-    reads: 311,
+    reads: 312,
     listed: 34,
     coveragePct: 100,
-    seconds: 2.7,
+    seconds: 0.4,
   },
   'check:ci-schema-call-sites': {
     tracedAt: '2026-11-24T09:21Z',
