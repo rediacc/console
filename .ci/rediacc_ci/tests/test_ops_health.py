@@ -1478,3 +1478,16 @@ def test_ledger_states_reads_the_newest_transition_per_source(tmp_path):
     )
     assert oh.ledger_states(tmp_path) == {"a": "green", "b": "unknown"}
     assert oh.ledger_states(tmp_path / "nowhere") == {}
+
+
+def test_a_long_envelope_error_keeps_its_code_and_cause():
+    """An envelope error leads with its cause; the 2026-11-29 l1vm row showed only "...So will a stale" because the tail was kept."""
+    message = "Host key mismatch for 192.168.111.11. " + "x" * 400 + " So will a stale pin."
+    stdout = json.dumps(
+        {"success": False, "errors": [{"code": "LOCAL_EXECUTION_FAILED", "message": message}]}
+    )
+    text = oh.failure_text(oh.Result(1, stdout, ""), limit=120)
+    assert text.startswith("LOCAL_EXECUTION_FAILED: Host key mismatch"), text
+    assert text.endswith("...")
+    tail = oh.failure_text(oh.Result(1, "", "progress\n" * 50 + "fatal: the real cause"), limit=40)
+    assert tail.endswith("fatal: the real cause"), tail

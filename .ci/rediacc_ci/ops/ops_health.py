@@ -323,11 +323,13 @@ def failure_text(
     """Why a failed rdc call failed: the stdout envelope's errors first, else the stderr tail, else (with `stdout_tail`) the stdout tail, else `default`. A caller that already read stdout as its JSON reply passes `stdout_tail=False` for that case only, so a plain-text stdout still reports (review dcd1a513.3).
 
     A 403 from a bench `config` LEADS with `BENCH_403_HINT` and keeps the error in parentheses, so a reader cut to the first line's head still sees the fix."""
-    text = (
-        envelope_errors(res.stdout) or res.stderr or (res.stdout if stdout_tail else "") or default
-    )
+    envelope = envelope_errors(res.stdout)
+    text = envelope or res.stderr or (res.stdout if stdout_tail else "") or default
     hint = bench_hint(config, text)
-    trimmed = _trim(text, limit)
+    # An envelope error leads with its code and cause ("LOCAL_EXECUTION_FAILED: Host key mismatch for ..."), so it is cut at the tail; a stderr dump ends with its cause, so it keeps the tail. On 2026-11-29 the tail cut hid "Host key mismatch" behind "...So will a stale".
+    trimmed = (
+        (text[:limit] + "..." if len(text) > limit else text) if envelope else _trim(text, limit)
+    )
     return "%s (%s)" % (hint, trimmed) if hint else trimmed
 
 
