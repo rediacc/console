@@ -4,7 +4,7 @@ WHY (agent/plans/PLAN-cloud-inventory.md, The hook). The edit half judges the te
 
 WHAT COUNTS AS A WRITE is the chain's one walk (`shellscan.event_write_records`: a redirect, `tee`, an in-place `sed`/`perl`, a copier, `truncate`, a Python write call's target), judged where it lands, under the nearest checkout holding .ci/config/cloud-inventory.json:
   - a non-template wrangler config no target row names;
-  - a cron string the command's text spells (quoted, or a bare `cron:` value) beside a write landing on a wrangler config or workflow, with no cron row for that file and cron.
+  - a cron the command's text spells as a schedule, beside a write landing on a wrangler config or workflow, that the file does not already hold and no cron row carries for that file: in a workflow only a `- cron: <expr>` entry outside a comment, in a config a quoted five-field string whose fields are cron tokens. Prose and comments that merely contain five words are no schedule.
 A write is admitted when the same command runs `cf_inventory target add` or `target set` whose parsed arguments name exactly that config (`--config PATH`, or an add's `--ref config=PATH`), or, for a cron, a `target add cron` whose `--ref cron=` is that cron and whose `--ref config=`/`--ref workflow=` is that file; a path mentioned in any other argument (a purpose, another row's ref) admits nothing (review 7e3a3bcd.1): `cf_inventory` validates a row against the tree, so the row can only follow its subject, and one command carrying both is the order it accepts.
 
 RESIDUE: a path assembled from parts, and a tracked script edited to write the file and then run, are not read. check:ci-deploy-inventory still judges the tree.
@@ -125,9 +125,19 @@ def _is_enterprise_add(run):
     return False
 
 
+def _carried(path, kind):
+    """The crons the file at PATH already holds: a command that only respells one adds nothing."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+    except (OSError, UnicodeDecodeError):
+        return set()
+    found = rows.crons_of(kind, text)
+    return rows.cron_strings(text, kind) if found is None else found
+
+
 def _write_finding(cmd, records, runs):
     """(what, verb) for the first write that lands on a target the inventory does not carry, or (None, None)."""
-    texts = rows.cron_strings(cmd)
     for write in records:
         if write.how not in _WRITES or not write.path or "\0" in write.path:
             continue
@@ -150,7 +160,7 @@ def _write_finding(cmd, records, runs):
         ):
             return "the wrangler config %s" % rel, rows.config_verb(rel)
         refs = rows.cron_refs(inventory)
-        for cron in sorted(texts):
+        for cron in sorted(rows.cron_strings(cmd, kind) - _carried(write.path, kind)):
             if (rel, cron) not in refs and not _adds_cron_row(runs, rel, cron):
                 return "the cron %r to %s" % (cron, rel), rows.cron_verb(rel, cron, kind)
     return None, None

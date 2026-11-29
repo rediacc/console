@@ -182,6 +182,29 @@ CASES = [
         False,
     ),
     ("an Edit whose old_string is absent", edit(NORTH, "no such text", "x"), False),
+    # finding 8f0fa13c: only a real `schedule:` entry is a schedule; a comment or prose is not.
+    (
+        "a comment-only edit of a scheduled workflow",
+        edit(NIGHTLY, "name: Nightly", "# balances them into 6 legs\nname: Nightly"),
+        False,
+    ),
+    (
+        "a comment spelling a cron entry",
+        edit(NIGHTLY, "jobs: {}", "# - cron: '5 5 * * 5'\njobs: {}"),
+        False,
+    ),
+    (
+        "the carried cron moved to another place in the same workflow",
+        write(
+            NIGHTLY, 'name: Nightly\non:\n  push:\n  schedule:\n    - cron: "0 1 * * *"\njobs: {}\n'
+        ),
+        False,
+    ),
+    (
+        "a carried cron moved to another workflow with no row",
+        write(".github/workflows/moved.yml", NIGHTLY_TEXT),
+        True,
+    ),
 ]
 
 
@@ -283,6 +306,26 @@ SHELL = [
     (
         "enterprise proof add is not enterprise add",
         shell("./run.sh enterprise proof add --region north", BARE),
+        False,
+    ),
+    (
+        "a prose sed on a scheduled workflow (finding 8f0fa13c)",
+        shell("sed -i 's/^jobs:/# balances them into 6 legs\\njobs:/' %s" % NIGHTLY),
+        False,
+    ),
+    (
+        "a heredoc comment spelling a cron entry",
+        shell("cat >> %s <<'EOF'\n# - cron: '5 5 * * 5'\nEOF" % NIGHTLY),
+        False,
+    ),
+    (
+        "a quoted five-word phrase appended to a config",
+        shell("echo '# \"balances them into 6 legs\"' >> %s" % NORTH),
+        False,
+    ),
+    (
+        "the carried schedule entry respelled",
+        shell("printf \"    - cron: '0 1 * * *'\\n\" >> %s" % NIGHTLY),
         False,
     ),
     ("cat of a config", shell("cat %s" % NORTH), False),

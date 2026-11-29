@@ -30,6 +30,21 @@
     [
       "a redirect elsewhere",
       "echo x > /tmp/deploy-target-other.txt"
+    ],
+    {
+      "//": "finding 8f0fa13c: only a real schedule entry is a schedule; prose and comments are not."
+    },
+    [
+      "a heredoc writing a new workflow with a schedule and no row",
+      "cat > .github/workflows/diffprobe-weekly.yml <<'EOF'\non:\n  schedule:\n    - cron: '7 7 * * 0'\nEOF"
+    ],
+    [
+      "a heredoc writing a new workflow whose only cron text is a comment",
+      "cat > .github/workflows/diffprobe-note.yml <<'EOF'\n# balances them into 6 legs\n# - cron: '7 7 * * 0'\non:\n  push:\nEOF"
+    ],
+    [
+      "a quoted five-word phrase appended to a workflow",
+      "echo '# \"balances them into 6 legs\"' >> .github/workflows/diffprobe-note.yml"
     ]
   ]
 }

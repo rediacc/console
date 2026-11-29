@@ -65,6 +65,19 @@
           "content": "x\n"
         }
       }
+    ],
+    {
+      "//": "finding 8f0fa13c: a comment in a workflow is no schedule entry."
+    },
+    [
+      "a new workflow whose only cron text is a comment",
+      {
+        "tool_name": "Write",
+        "tool_input": {
+          "file_path": ".github/workflows/diffprobe-note.yml",
+          "content": "# balances them into 6 legs\n# - cron: '7 7 * * 0'\non:\n  push:\njobs: {}\n"
+        }
+      }
     ]
   ]
 }

@@ -19,10 +19,17 @@ CONFIG = re.compile(
 WORKFLOW = re.compile(r"\A\.github/workflows/[^/]+\.ya?ml\Z")
 FAMILY_ID = "enterprise-company:control-d1"
 ROW_FIELD_CAPS = frozenset({"owner", "purpose"})
-# A five-field cron string as a config or a workflow spells it: quoted, or the unquoted value of a `cron:` key.
-_QUOTED_CRON = re.compile(r"""["']([0-9*/,?A-Za-z-]+(?:[ \t]+[0-9*/,?A-Za-z#-]+){4})["']""")
-_BARE_CRON = re.compile(
-    r"""\bcron:[ \t]*([0-9*/,?-]+(?:[ \t]+[0-9*/,?A-Za-z#-]+){4})[ \t]*(?:#.*)?$""", re.MULTILINE
+# One field of a cron string: digits, `*`, `?`, `/`, `,`, `-`, and the month and weekday names a cron may spell. Prose ("balances them into 6 legs") is five words but never five of these.
+_NAME = "(?:sun|mon|tue|wed|thu|fri|sat|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)"
+_FIELD = r"(?:[0-9*?/,-]|%s)+" % _NAME
+_CRON = r"%s(?:[ \t]+%s){4}" % (_FIELD, _FIELD)
+# A quoted five-field cron string, as a wrangler config spells it.
+_QUOTED_CRON = re.compile(r"""["'](%s)["']""" % _CRON, re.IGNORECASE)
+# A workflow's `- cron: <expr>` entry: quoted or bare, never a comment's text.
+_ENTRY_TEXT = re.compile(
+    r"""-[ \t]*cron:[ \t]*(?:'(%s)'|"(%s)"|(%s)(?=[ \t]*(?:#|\\n|["']|$)))"""
+    % (_CRON, _CRON, _CRON),
+    re.IGNORECASE,
 )
 _SCHEDULE_ENTRY = re.compile(
     r"""^\s*-\s*cron:\s*(?:'([^']+)'|"([^"]+)"|([^\s'"#][^#\n]*?))\s*(?:#.*)?$"""
@@ -122,9 +129,21 @@ def crons_of(kind, text):
     return toml_crons(text) if kind == "config" else schedule_crons(text)
 
 
-def cron_strings(text):
-    """Every five-field cron string a command's text spells, quoted or as a bare `cron:` value."""
-    return set(_QUOTED_CRON.findall(text)) | {m.strip() for m in _BARE_CRON.findall(text)}
+def cron_strings(text, kind="config"):
+    """The cron strings a command's text spells as a schedule: for a workflow only `- cron: <expr>` entries outside a comment, for a config every quoted five-field string whose fields are cron tokens. Free text and comments are never read."""
+    found: set[str] = set()
+    if kind == "workflow":
+        for line in text.splitlines():
+            for hit in _ENTRY_TEXT.finditer(line):
+                if "#" in line[: hit.start()]:
+                    continue
+                found.add(next(g for g in hit.groups() if g).strip())
+        return found
+    for line in text.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        found.update(m.strip() for m in _QUOTED_CRON.findall(line))
+    return found
 
 
 def family_gaps(doc):
