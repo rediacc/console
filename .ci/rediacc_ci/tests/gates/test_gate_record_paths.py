@@ -352,7 +352,7 @@ def test_the_plan_records_have_exactly_the_measured_readers(real_derivation):
         readers |= set(derived[glob]) - set(by_glob[glob]["notReaders"])
         declared |= set(by_glob[glob]["readers"])
     assert readers == PLAN_READERS, (sorted(readers - PLAN_READERS), sorted(PLAN_READERS - readers))
-    # The dated comment above is the decision record and says 68; the literal is the set it counts.
+    # The dated comments above are the decision record and say 69; the literal is the set they count.
     assert len(PLAN_READERS) == 69, "PLAN_READERS holds %d; update the dated comments" % len(
         PLAN_READERS
     )
