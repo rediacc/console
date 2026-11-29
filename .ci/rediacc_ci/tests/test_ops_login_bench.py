@@ -52,6 +52,18 @@ class FakeRunner:
         return self.enable
 
 
+@pytest.fixture(autouse=True)
+def _no_ip_detection(tmp_path, monkeypatch):
+    """`main` reads the public IP and a state file; no test reaches the network or the repo's cache."""
+    monkeypatch.setenv("BENCH_LOGIN_NO_FANOUT", "1")
+    monkeypatch.setattr(
+        login_bench.bench_access, "detect_public_ips", lambda *_a, **_k: ["192.0.2.1"]
+    )
+    monkeypatch.setattr(
+        login_bench, "ip_state_path", lambda: str(tmp_path / "ip-state" / "ip.json")
+    )
+
+
 def _env(**overrides):
     env = {
         "PATH": "/usr/bin",
@@ -1365,3 +1377,120 @@ def test_the_d1_reader_prefers_the_bearer_token_over_the_key_pair(monkeypatch):
     assert seen["CLOUDFLARE_API_TOKEN"] == "tok"
     assert "CLOUDFLARE_API_KEY" not in seen
     assert "CLOUDFLARE_EMAIL" not in seen
+
+
+# ---- all regions and the IP-change fan-out (operator ruling 2026-11-29) -------------
+
+
+class RegionRunner:
+    """Records every child; `fail` maps a region to its exit status."""
+
+    def __init__(self, fail: dict[str, int] | None = None):
+        self.fail = fail or {}
+        self.children: list[str] = []
+        self.envs: list[dict[str, str]] = []
+
+    def __call__(self, argv, env):
+        argv = list(argv)
+        if "--profile" in argv:  # the re-execution under the login profile
+            self.children.append(argv[-1])
+            self.envs.append(dict(env))
+            return self.fail.get(argv[-1], 0)
+        region = argv[argv.index("--region") + 1]
+        self.children.append(region)
+        self.envs.append(dict(env))
+        return self.fail.get(region, 0)
+
+
+def _ips(tmp_path, recorded):
+    path = tmp_path / "bench-login" / "ip.json"
+    if recorded is not None:
+        path.parent.mkdir()
+        path.write_text(json.dumps({"ips": recorded}))
+    return path
+
+
+def _main(args, runner, tmp_path, recorded, current):
+    path = _ips(tmp_path, recorded)
+    rc = login_bench.main(args, runner, lambda: list(current), lambda: str(path))
+    return rc, path
+
+
+def test_all_regions_runs_eu_us_and_asia_and_records_the_ip(tmp_path):
+    runner = RegionRunner()
+    rc, path = _main(["--all-regions"], runner, tmp_path, None, ["198.51.100.7"])
+    assert rc == 0
+    assert runner.children == ["eu", "us", "asia"]
+    assert all(e.get("BENCH_LOGIN_NO_FANOUT") == "1" for e in runner.envs)
+    assert json.loads(path.read_text()) == {"ips": ["198.51.100.7"]}
+
+
+def test_all_regions_continues_past_a_failure_and_names_it(tmp_path, capsys):
+    runner = RegionRunner(fail={"us": 1})
+    rc, path = _main(["--all-regions"], runner, tmp_path, ["203.0.113.1"], ["198.51.100.7"])
+    assert rc == 1
+    assert runner.children == ["eu", "us", "asia"]
+    assert "us (exit 1)" in capsys.readouterr().err
+    # The address stays unrecorded, so a rerun repeats the fan-out.
+    assert json.loads(path.read_text()) == {"ips": ["203.0.113.1"]}
+
+
+def test_all_regions_takes_no_other_argument(tmp_path):
+    runner = RegionRunner()
+    rc, _ = _main(["--all-regions", "--region", "us"], runner, tmp_path, None, ["198.51.100.7"])
+    assert rc == 2
+    assert runner.children == []
+
+
+def test_a_changed_ip_logs_the_other_two_regions_in(tmp_path, monkeypatch):
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", "bench-login-us")
+    monkeypatch.delenv("BENCH_LOGIN_NO_FANOUT", raising=False)
+    monkeypatch.setattr(login_bench, "login", lambda *_a, **_k: None)
+    runner = RegionRunner()
+    rc, path = _main(["--region", "us"], runner, tmp_path, ["203.0.113.1"], ["198.51.100.7"])
+    assert rc == 0
+    assert runner.children == ["eu", "asia"]
+    assert json.loads(path.read_text()) == {"ips": ["198.51.100.7"]}
+
+
+def test_an_unchanged_ip_logs_only_the_asked_region_in(tmp_path, monkeypatch):
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", "bench-login-us")
+    monkeypatch.delenv("BENCH_LOGIN_NO_FANOUT", raising=False)
+    monkeypatch.setattr(login_bench, "login", lambda *_a, **_k: None)
+    runner = RegionRunner()
+    rc, _ = _main(["--region", "us"], runner, tmp_path, ["198.51.100.7"], ["198.51.100.7"])
+    assert rc == 0
+    assert runner.children == []
+
+
+def test_no_record_means_no_fan_out_and_the_ip_is_recorded(tmp_path, monkeypatch):
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", "bench-login-us")
+    monkeypatch.delenv("BENCH_LOGIN_NO_FANOUT", raising=False)
+    monkeypatch.setattr(login_bench, "login", lambda *_a, **_k: None)
+    runner = RegionRunner()
+    rc, path = _main(["--region", "us"], runner, tmp_path, None, ["198.51.100.7"])
+    assert rc == 0
+    assert runner.children == []
+    assert json.loads(path.read_text()) == {"ips": ["198.51.100.7"]}
+
+
+def test_a_failed_fan_out_region_fails_the_run_and_keeps_the_old_record(tmp_path, monkeypatch):
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", "bench-login-us")
+    monkeypatch.delenv("BENCH_LOGIN_NO_FANOUT", raising=False)
+    monkeypatch.setattr(login_bench, "login", lambda *_a, **_k: None)
+    runner = RegionRunner(fail={"eu": 1})
+    rc, path = _main(["--region", "us"], runner, tmp_path, ["203.0.113.1"], ["198.51.100.7"])
+    assert rc == 1
+    assert runner.children == ["eu", "asia"]
+    assert json.loads(path.read_text()) == {"ips": ["203.0.113.1"]}
+
+
+def test_a_child_never_fans_out(tmp_path, monkeypatch):
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", "bench-login-us")
+    monkeypatch.setenv("BENCH_LOGIN_NO_FANOUT", "1")
+    monkeypatch.setattr(login_bench, "login", lambda *_a, **_k: None)
+    runner = RegionRunner()
+    rc, path = _main(["--region", "us"], runner, tmp_path, ["203.0.113.1"], ["198.51.100.7"])
+    assert rc == 0
+    assert runner.children == []
+    assert json.loads(path.read_text()) == {"ips": ["203.0.113.1"]}

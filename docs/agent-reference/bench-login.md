@@ -17,6 +17,10 @@ The same holds for a production config (`eu-remote`, `eu-edge`) whose token answ
 
 The operator's door is narrower: a value still holding `PLACEHOLDER-operator-fills`, or a dead `bws` machine token (see `.ci/config/bws-rotation-notice.txt`).
 
+## All three regions at once
+
+The operator is the only admin and user of the bench (ruling 2026-11-29), so a new public IP is registered for eu, us and asia together. `npm run login:bench -- --all-regions` logs the three in, each as its own child under its own `bench-login-<region>` profile, continues past a failed region, and exits 1 naming every region that failed. It takes no other argument. A single-region `npm run login:bench -- --region <r>` compares the public IP with the one the last fully successful run recorded in `.ci/cache/bench-login/ip.json` (addresses only, untracked, one file per tree) and, when it changed, logs the other two regions in as well; the new address is recorded only when all of them succeeded, so a failed rerun repeats the fan-out. With no record there is nothing to compare. `RemoteTokenRefreshError: ... tied to another network address` on any bench config is answered by `npm run login:bench -- --all-regions`. Edge, stable and production configs keep human login.
+
 ## What it does
 
 `rediacc_ci.ops.login_bench` runs these steps in order and stops at the first one that fails, naming it (exit 1):

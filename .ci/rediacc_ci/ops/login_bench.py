@@ -4,6 +4,8 @@
     npm run login:bench -- --region us       # the us bench (host and D1 name from regions.json `bench`, config us-bench)
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.login_bench [--region eu|us|asia] [--server URL] [--config NAME]
 
+    npm run login:bench -- --all-regions     # eu, us and asia in one run (the one action after an IP change)
+
 `--region` picks the bench; `--server` and `--config` may only repeat that region's own values. The store entry each bench config attaches to is named by the scope of that bench's machine secret, never by `--config-id` (the CLI refuses the two together).
 
 BENCH ONLY (operator order 2026-10-27). The run refuses, with a named error and exit 2, any server other than the selected region's bench origin and any rdc config other than that region's, before it reads a credential. The one exception is the internal `--mail-token` child entry, which the re-enrolment starts under its bench's deploy profile (`deploy-bench-<region>`, `deploy-bench-<region>`): it reads the Cloudflare keys to query that bench's D1 and prints one reauth token. Edge and stable keep human login; no profile binds an account for them.
@@ -22,6 +24,8 @@ THE STEPS, in order:
   4b. Before the subscription login, run `./rdc.sh config init <config> --server <origin>` when the region's rdc config file does not exist yet.
   5c. When the config's `remote.apiUrl` names another origin (for instance the retired `https://bench.rediacc.cloud`, which no longer answers), run `config remote disable --local -y` before step 5 and add `--force` to it: the store's copy replaces the local file (kept as `.bak`), never the reverse.
   6. Print `./rdc.sh --config eu-bench config remote status`.
+
+ALL REGIONS (operator ruling 2026-11-29: the operator is the only admin and user of the bench, so a new IP is registered for all three at once). `--all-regions` runs the login of eu, us and asia in turn, each as its own child (so each enters its own `bench-login-<region>` profile), continues past a failed region, and exits 1 naming every failed region. It takes no other argument. A single-region login also compares this machine's public IP (`bench_access.detect_public_ips`) with the one recorded by the last successful run in `.ci/cache/bench-login/ip.json` (untracked build state, one file per tree, addresses only, never a secret); when they differ, it logs in the other two regions as well, and records the new address only when every one of them succeeded, so a failed rerun repeats the fan-out. With no record there is nothing to compare, so no fan-out. The children run with `BENCH_LOGIN_NO_FANOUT=1`, which skips this comparison, so the fan-out never recurses.
 
 WHOSE STEP IT IS. Running this is an agent's own step, never an operator one: when an eu-bench command answers that its login is "tied to another network address", that the IP address changed, or "Not logged in", the remedy is `npm run login:bench` and a rerun, not a request for an authenticator code. `rediacc_ci.ops.live_proof` does that itself (`login_needed`, `targets_config`, `REMEDY_ARGV`). A changed IP alone needs no login at all: `./rdc.sh` exports `REDIACC_IP_REBIND_CODE_COMMAND` for a bench config, so the CLI moves the token with the code `rediacc_ci.ops.rebind_code` derives from this bench's seed and the command continues.
 
@@ -46,7 +50,7 @@ from urllib.parse import urlsplit
 from rediacc_ci import log, paths
 from rediacc_ci.core import regions as region_reader
 from rediacc_ci.core import wrangler
-from rediacc_ci.ops import bench_ai_provider, bench_preflight, deploy_bench, totp
+from rediacc_ci.ops import bench_access, bench_ai_provider, bench_preflight, deploy_bench, totp
 from rediacc_ci.well_known import BENCH_ORIGIN
 
 PROFILE_ROLE = "login"
@@ -114,8 +118,17 @@ MAIL_QUERY = (
 D1_PROFILE_ROLE = "deploy"
 
 
+ALL_REGIONS_FLAG = "--all-regions"
+NO_FANOUT_ENV = "BENCH_LOGIN_NO_FANOUT"
+IP_STATE_PARTS = (".ci", "cache", "bench-login", "ip.json")
+REMEDY_ALL = "npm run login:bench -- --all-regions"
+
+
 def usage() -> str:
-    return "usage: login_bench [--region %s] [--server URL] [--config NAME]" % "|".join(REGIONS)
+    return (
+        "usage: login_bench [--region %s] [--server URL] [--config NAME] | --all-regions"
+        % "|".join(REGIONS)
+    )
 
 
 # THE LOGIN IS THE AGENT'S OWN STEP (operator order 2026-10-30). When an eu-bench command fails because the login is tied to another network address, the CLI tells a human to type an authenticator code in a terminal; an agent read that as an operator step and asked for the code. This run is the remedy, so callers that drive eu-bench (`rediacc_ci.ops.live_proof`) run it once and retry.
@@ -920,9 +933,9 @@ def _reexec_under_profile(
         )
     if profile in bound:
         return None
-    env = dict(os.environ)
-    ci = str(paths.repo_root() / ".ci")
-    env["PYTHONPATH"] = ci + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    env = _with_ci_path(os.environ)
+    # The outer run owns the IP comparison and the fan-out; the inner one only logs this region in.
+    env[NO_FANOUT_ENV] = "1"
     return run(
         [
             sys.executable,
@@ -941,7 +954,55 @@ def _reexec_under_profile(
     )
 
 
-def main(argv: Sequence[str] | None = None, run: Runner = _subprocess_runner) -> int:
+def ip_state_path() -> str:
+    return str(paths.repo_root().joinpath(*IP_STATE_PARTS))
+
+
+def read_recorded_ips(path: str) -> list[str] | None:
+    """The addresses the last fully successful login recorded; None when there is no usable record."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            ips = json.load(handle)["ips"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return sorted(ips) if isinstance(ips, list) and all(isinstance(i, str) for i in ips) else None
+
+
+def write_recorded_ips(path: str, ips: Sequence[str]) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump({"ips": sorted(ips)}, handle)
+        handle.write("\n")
+
+
+def _login_child(region: str, run: Runner) -> int:
+    env = _with_ci_path(os.environ)
+    env[NO_FANOUT_ENV] = "1"
+    return run([sys.executable, "-m", "rediacc_ci.ops.login_bench", "--region", region], env)
+
+
+def login_regions(regions: Sequence[str], run: Runner) -> list[str]:
+    """Log each region in as its own child, continuing past a failure; the regions whose login did not exit 0, as `<region> (exit N)`."""
+    failed: list[str] = []
+    for region in regions:
+        log.step("Logging in the %s bench (%s)" % (region, ", ".join(regions)))
+        rc = _login_child(region, run)
+        if rc != 0:
+            log.error("login of the %s bench exited %d; continuing with the others" % (region, rc))
+            failed.append("%s (exit %d)" % (region, rc))
+    return failed
+
+
+def _failed_message(failed: Sequence[str]) -> str:
+    return "login:bench failed for: %s; rerun `%s`" % (", ".join(failed), REMEDY_ALL)
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    run: Runner = _subprocess_runner,
+    detect_ips: Callable[[], list[str]] = bench_access.detect_public_ips,
+    state_path: Callable[[], str] = ip_state_path,
+) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
     if len(args) in (2, 3) and args[0] == MAIL_MODE:
         email = os.environ.get(EMAIL_ENV) or ""
@@ -949,17 +1010,70 @@ def main(argv: Sequence[str] | None = None, run: Runner = _subprocess_runner) ->
     if args and args[0] in ("-h", "--help"):
         print((__doc__ or "").strip())
         return 0
+    if ALL_REGIONS_FLAG in args:
+        if args != [ALL_REGIONS_FLAG]:
+            log.error("%s (%s takes no other argument)" % (usage(), ALL_REGIONS_FLAG))
+            return 2
+        failed = login_regions(list(REGIONS), run)
+        if failed:
+            log.error(_failed_message(failed))
+            return 1
+        _record_ip(detect_ips, state_path)
+        return 0
     try:
         # The bench-only refusal runs before the profile is entered, so a wrong target never reads a credential.
         target = parse_target(args)
+        fan_out = not os.environ.get(NO_FANOUT_ENV)
+        changed, current = _ip_changed(detect_ips, state_path) if fan_out else (False, None)
         rebound = _reexec_under_profile(args, run, target.region)
-        if rebound is not None:
-            return rebound
-        login(args, os.environ, run)
+        rc = rebound if rebound is not None else _login_in_place(args, run)
+        if rc != 0 or not fan_out:
+            return rc
+        if changed:
+            log.step(
+                "This machine's public IP changed since the last bench login: logging in the "
+                "other regions too (operator ruling 2026-11-29)"
+            )
+            failed = login_regions([r for r in REGIONS if r != target.region], run)
+            if failed:
+                log.error(_failed_message(failed))
+                return 1
+        if current is not None:
+            write_recorded_ips(state_path(), current)
     except LoginError as exc:
         log.error(str(exc))
         return exc.rc
     return 0
+
+
+def _login_in_place(args: Sequence[str], run: Runner) -> int:
+    login(args, os.environ, run)
+    return 0
+
+
+def _current_ips(detect_ips: Callable[[], list[str]]) -> list[str] | None:
+    try:
+        return sorted(detect_ips())
+    except bench_access.AccessError as exc:
+        log.warn("the public IP is unreadable (%s); the IP-change fan-out is skipped" % exc)
+        return None
+
+
+def _ip_changed(
+    detect_ips: Callable[[], list[str]], state_path: Callable[[], str]
+) -> tuple[bool, list[str] | None]:
+    """(changed, current): changed only when a record exists and differs from the current addresses."""
+    current = _current_ips(detect_ips)
+    if current is None:
+        return False, None
+    recorded = read_recorded_ips(state_path())
+    return recorded is not None and recorded != current, current
+
+
+def _record_ip(detect_ips: Callable[[], list[str]], state_path: Callable[[], str]) -> None:
+    current = _current_ips(detect_ips)
+    if current is not None:
+        write_recorded_ips(state_path(), current)
 
 
 if __name__ == "__main__":
