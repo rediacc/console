@@ -28,4 +28,4 @@ Resolution: fixed b5e186e0132ea3a2e07891883bcce72c10b5a46e | d778be9d 2026-11-28
 Anchor: in-diff
 Claim: The `#!/usr/bin/env node` shebang was removed from the file, so the script can no longer be executed directly; it only works through tsx, which package.json already uses.
 Class: other
-Resolution: open
+Resolution: not-a-bug | the file is mode 100644 (git ls-files -s), so the shebang never made it executable; 146 of 149 check-*.ts are non-executable and run via tsx (scripts/gates/check-deps.ts:1) | d778be9d 2026-11-29T18:51:53Z

@@ -22,4 +22,4 @@ Body-Sig: f3e993861b05e802
 Anchor: in-diff
 Claim: The commit removes the fixed time.Sleep(cacheSettle) before the second reading and relies on the new helper, which returns after 60 ms of stillness; slow-path runs that arrive later (for example a delayed ACK) are then missed, so slow is undercounted and the slow*10 >= fast bound can pass falsely.
 Class: other
-Resolution: open
+Resolution: not-a-bug | private/renet/pkg/ebpf/netaudit_recordend_root_test.go:231 three readings 20 ms apart cover the 40 ms delayed ACK; late runs on a cached socket are fast-path | d778be9d 2026-11-29T18:50:34Z

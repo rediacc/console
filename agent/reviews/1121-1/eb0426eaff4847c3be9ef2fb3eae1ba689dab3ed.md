@@ -22,10 +22,10 @@ Body-Sig: cd4bf904409c3aa7
 Anchor: in-diff
 Claim: readCarry drops a pattern entry with a reason under 80 characters (`if (reason.length < 80) continue;`) before its `expires` reaches the `expires < today` check in carriedOnly, so an expired under-bar pattern does not make carriedOnly refuse, although carriedOnly's doc says it refuses on a pattern past its expiry anywhere in the file.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: not-a-bug | a4438d5150 readCarry checks expires < today before the reason bar | d778be9d 2026-11-29T18:51:54Z
 
 ### eb0426ea.2 [medium] scripts/ci-runner/quick-clone.ts:922
 Anchor: in-diff
 Claim: When a failed gate's receipt records an empty key list (`[]`, not null), `keys.every(...)` returns true, so a keyed carry or a pattern-only carry admits that red; the old Set-size equality refused it, and the commit message says a keyless red under a keyed carry is still refused. This holds only if a receipt can hold an empty list for a failed gate, which the diff does not show.
 Class: other
-Resolution: open
+Resolution: not-a-bug | a4438d5150 carriedOnly returns false on an empty key list | d778be9d 2026-11-29T18:51:55Z

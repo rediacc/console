@@ -22,10 +22,10 @@ Body-Sig: 506d64545974849c
 Anchor: in-diff
 Claim: The module doc says 'Nothing under `agent/` is read either', but this commit makes classes_for read submodule agent/ directories (scan calls classes_for(name, console=not rel)), so the comment is wrong for submodule paths.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 0c6f1a635f2e089db19e14e91faa0ce23e4c56fa | d778be9d 2026-11-29T19:17:25Z
 
 ### b0f6dfac.2 [medium] .ci/rediacc_ci/quality/skip_constructs.py:517
 Anchor: in-diff
 Claim: With console=False the whole EXCLUDED_PREFIXES tuple stops applying to submodule paths, not only agent/ as the commit message and new docstring say, so any other excluded prefix inside a submodule is now scanned; selftest pins only the agent/ route.
 Class: other
-Resolution: open
+Resolution: not-a-bug | .ci/rediacc_ci/quality/skip_constructs.py:517 `EXCLUDED_PREFIXES = ("agent/",)` (`skip_constructs.py:65`), so `agent/` is the only excluded prefix | d778be9d 2026-11-29T19:17:51Z

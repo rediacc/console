@@ -22,4 +22,4 @@ Body-Sig: 8e18044dcb208693
 Anchor: in-diff
 Claim: The second assertion in TestE2EIperfRunLength (got < ramp + 2*windows) is implied by the pinned formula, since e2eIperfRunLength adds a further 10s; any change that breaks it also breaks the line-74 pin, so it adds no independent control.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | private/renet/pkg/ebpf/netaudit_budget_iperf_test.go:74 the second assertion guards intent when the pinned formula is updated, independent of the first | d778be9d 2026-11-29T18:50:27Z

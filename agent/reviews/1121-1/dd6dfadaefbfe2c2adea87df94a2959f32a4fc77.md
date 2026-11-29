@@ -22,4 +22,4 @@ Body-Sig: 34fec65e35d4bd78
 Anchor: in-diff
 Claim: The new catch around runForensicsAlert changes behaviour (a failed alert is logged instead of becoming an unhandled rejection), but this diff adds or changes no test that exercises that catch; the commit message cites an intake test that does not appear in the STAT list, so the claim that it pins the catch cannot be checked from this commit.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | 3a212b21 forensics-alert-intake.test.ts:331-352 checks both entries catch and log the intake failure | d778be9d 2026-11-29T19:07:43Z

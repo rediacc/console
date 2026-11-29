@@ -22,16 +22,16 @@ Body-Sig: 9c4d603546ed0f4b
 Anchor: in-diff
 Claim: N0 is ticked [x] although its accept requires `.ci/scripts/ci/ci-trace.py --scheduled` to name the scheduled run on main, and the box text says only the schedule event produces that evidence; the tick instead rests on a local `ci:quick 26` run on 575d8906ec.
 Class: other
-Resolution: open
+Resolution: fixed 959da4d45ae6eddd7254263836ebed4843f07d50 | d778be9d 2026-11-29T18:43:46Z
 
 ### c21ab28a.2 [low] agent/plans/PLAN-nightly-green.md:59
 Anchor: in-diff
 Claim: V6 is ticked [x] on a local `obs_ceph_autobump plan` run, but its accept says `ci-trace.py --scheduled` (or `--run <id>`) must report the newest OBS Ceph Autobump run green, and the box is marked GitHub-only; the accept is not run as written.
 Class: other
-Resolution: open
+Resolution: fixed 959da4d45ae6eddd7254263836ebed4843f07d50 | d778be9d 2026-11-29T18:43:47Z
 
 ### c21ab28a.3 [low] agent/plans/PLAN-multi-region-bench.md:337
 Anchor: in-diff
 Claim: C1 is ticked [x] with the figures placed in a correction line, but the accept asks for the measured figures to be recorded beside the model, and no model comparison appears next to them in the box.
 Class: other
-Resolution: open
+Resolution: fixed 959da4d45ae6eddd7254263836ebed4843f07d50 | d778be9d 2026-11-29T18:43:47Z
