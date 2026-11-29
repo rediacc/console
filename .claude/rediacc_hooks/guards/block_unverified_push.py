@@ -218,8 +218,10 @@ def _read_json(path):
 REASON_MIN = 80
 #: The stricter bar for `"findings": "*"`, a whole-gate carry. It is only for a gate that does not speak the `::finding::` protocol yet, so it must say more.
 STAR_REASON_MIN = 160
-#: A whole-gate carry also needs an operator ruling in its reason (operator ruling 2026-11-29, worklist #aa29e6ca: "CI tests EVERYTHING ... Never carry it silently"). `"*"` excuses every finding the gate will ever print, so no length of prose stands in for the operator having been asked; an entry without the token is well-formed and carries nothing, like a short reason. `.ci/rediacc_ci/quality/skip_constructs.py` ASKED_RE is the same shape.
-STAR_ASKED_RE = re.compile(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z")
+#: A whole-gate carry also needs an operator ruling in its reason (operator ruling 2026-11-29, worklist #aa29e6ca: "CI tests EVERYTHING ... Never carry it silently"). `"*"` excuses every finding the gate will ever print, so no length of prose stands in for the operator having been asked; an entry without the token is well-formed and carries nothing, like a short reason. `.ci/rediacc_ci/quality/skip_constructs.py` ASKED_RE is the same shape. `[0-9]`, never `\d`: Python's `\d` matches every Unicode digit while the TypeScript twins' matches ASCII only, so `\d` here carried a ruling written in other digits that the runner refused (review ba5e3593.1).
+#:
+#: THE SHAPE IS ALL A READER OF THE COMMITTED FILE CAN CHECK; THE MINUTE IS PROVEN AT THE PUSH THAT INTRODUCES IT (review d9aed0b5.1). A made-up minute has the right shape, so the shape alone admitted it. The proof needs the harness's record of the operator answering, the AskUserQuestion tool_result in a session transcript, which only a hook running in that session can read: CI, the runner's advance plan (scripts/ci-runner/advance-carry.ts), the push clone (quick-clone.ts) and the stop hook's reader (wl_review.py) have none. So `unproven_star_rulings` runs here, in the guard every agent push to origin crosses: a whole-gate carry whose ruling minute origin does not already carry (on main or on the pushed branch) is admitted only when that minute matches an AskUserQuestion answer in this session's transcript within 300 s (`wl_checks._asked_in_transcript`, imported, the proof block_unasked_release and block_vm_unverified_push use). An entry origin already carries crossed this proof when it was pushed, so a later session pushing the same branch is not asked to re-prove an answer it never saw.
+STAR_ASKED_RE = re.compile(r"ASKED:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z")
 CARRIED_VERSION = 2
 
 
@@ -357,6 +359,111 @@ def parse_carry_doc(doc):
             keys = carried[gate] = set()
         keys.update(findings)
     return carried, patterns, None
+
+
+def star_rulings(doc):
+    """`{gate: [(reason, {minutes})]}` for every `"*"` entry of carried-reds.json `doc` that CARRIES (it clears STAR_REASON_MIN and names a ruling), each with the `YYYY-MM-DDTHH:MM` minutes its reason names. A doc with a schema error gives `{}`: `carried_verdict` refuses it first. PURE."""
+    carried, _patterns, error = parse_carry_doc(doc)
+    if error is not None:
+        return {}
+    out: dict[str, list[tuple[str, set[str]]]] = {}
+    for entry in (doc.get("carried") or []) if isinstance(doc, dict) else []:
+        if not isinstance(entry, dict) or entry.get("findings") != "*":
+            continue
+        gate = entry.get("gate")
+        if carried.get(gate) != "*":
+            continue
+        reason = entry.get("reason") if isinstance(entry.get("reason"), str) else ""
+        minutes = {m.group(0)[len("ASKED:") : -1] for m in STAR_ASKED_RE.finditer(reason)}
+        if minutes:
+            out.setdefault(gate, []).append((reason, minutes))
+    return out
+
+
+def unproven_star_rulings(head_doc, base_docs, proven):
+    """`[(gate, sorted minutes)]` for each whole-gate carry at HEAD that is new to every base and whose ruling `proven(reason)` cannot show the operator gave. PURE over its arguments.
+
+    NEW means no base doc carries `"*"` for the same gate under any of the same ruling minutes: a reworded reason that keeps its minute names the ruling origin already admitted, while a new minute, or the first carry of a gate, is a new claim that the operator was asked. `base_docs` are the parsed carry files of origin's main and of the pushed branch; an empty list means origin carries nothing, so every whole-gate carry is new.
+    """
+    admitted: dict[str, set[str]] = {}
+    for doc in base_docs:
+        for gate, rows in star_rulings(doc).items():
+            for _reason, minutes in rows:
+                admitted.setdefault(gate, set()).update(minutes)
+    out = []
+    for gate, rows in sorted(star_rulings(head_doc).items()):
+        for reason, minutes in rows:
+            if minutes & admitted.get(gate, set()):
+                continue
+            if not proven(reason):
+                out.append((gate, sorted(minutes)))
+    return out
+
+
+def _star_ruling_bases(root, cmd):
+    """(the parsed carry files origin already holds, on main and on each branch this push names; None when the repository has no `origin` remote). A ref the clone has never fetched is simply absent, so its entries count as new and are proven, which fails closed."""
+    if hookio.git_out(["-C", root, "remote", "get-url", BASE_REMOTE], want_rc=True) is None:
+        return None
+    refs = ["refs/remotes/%s/%s" % (BASE_REMOTE, BASE)]
+    refs += [
+        "refs/remotes/%s/%s" % (BASE_REMOTE, branch)
+        for _sha, branch in live_pushes(cmd, root, any_branch=True)
+    ]
+    docs = []
+    for ref in dict.fromkeys(refs):
+        if hookio.git_out(["-C", root, "rev-parse", "-q", "--verify", ref], want_rc=True) is None:
+            continue
+        text, why = _carry_raw_at(root, ref)
+        if why is not None or text is None:
+            continue
+        try:
+            docs.append(json.loads(text))
+        except ValueError:
+            continue
+    return docs
+
+
+def _asked_proven(ev, reason):
+    """True when an `ASKED:` minute in `reason` matches an AskUserQuestion answer in the payload's transcript (`wl_checks._asked_in_transcript`, imported, never copied)."""
+    transcript = ev.field("transcript_path")
+    if not transcript:
+        return False
+    inserted = syspath.on_sys_path(syspath.STOP_DIR)
+    try:
+        import wl_checks
+    except ImportError as exc:
+        ev.warn(
+            "block-unverified-push: wl_checks could not import (%s), so no ASKED: minute can"
+            " be proven." % exc
+        )
+        return False
+    finally:
+        if inserted and str(syspath.STOP_DIR) in sys.path:
+            sys.path.remove(str(syspath.STOP_DIR))
+    return bool(wl_checks._asked_in_transcript(reason, transcript))
+
+
+def star_ruling_refusal(ev, root, cmd, head_doc):
+    """The refusal for whole-gate carries whose ruling minute is new to origin and unproven in this session's transcript, or None. No `origin` remote means nothing to compare with and no CI to trigger, so it judges nothing, the line `behind_base_refusal` draws."""
+    if not star_rulings(head_doc):
+        return None
+    bases = _star_ruling_bases(root, cmd)
+    if bases is None:
+        return None
+    unproven = unproven_star_rulings(head_doc, bases, lambda reason: _asked_proven(ev, reason))
+    if not unproven:
+        return None
+    return (
+        "these whole-gate carries in .ci/config/carried-reds.json name an operator ruling that"
+        " origin does not carry yet and this session's transcript does not prove:\n%s\n"
+        '  A whole-gate (`"*"`) carry excuses everything the gate will ever print, so its'
+        " ASKED:<YYYY-MM-DDTHH:MM>Z must be the minute of a real AskUserQuestion answer in this"
+        " session (within 300 s). Ask the operator and put the answer's minute in the reason,"
+        " or carry the gate by finding key instead."
+        % "\n".join(
+            "    %s  ASKED:%s" % (g, ", ".join("%sZ" % m for m in ms)) for g, ms in unproven
+        )
+    )
 
 
 def live_patterns(patterns, today):
@@ -2404,7 +2511,10 @@ def run(ev):
         #
         # READ FROM THE TREE BEING PUSHED, not the worktree. The receipt is keyed on HEAD^{tree}, so the excuses that clear it must come from the same tree. Reading the worktree let another writer's uncommitted edit to this file change the verdict on a push that does not contain that edit (2026-09-24: a working copy that dropped one entry refused a push whose HEAD still carried it). An absent file at HEAD means nothing is carried.
         carry_warnings: list[str] = []
-        refusal, notes = carried_verdict(receipt, _carried_at_head(root), warnings=carry_warnings)
+        head_doc = _carried_at_head(root)
+        refusal, notes = carried_verdict(receipt, head_doc, warnings=carry_warnings)
+        if refusal is None:
+            refusal = star_ruling_refusal(ev, root, cmd, head_doc)
         if refusal is not None:
             return _refuse(ev, refusal)
         _warn_carry(ev, carry_warnings)

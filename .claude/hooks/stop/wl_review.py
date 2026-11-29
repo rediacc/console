@@ -4156,8 +4156,8 @@ def _vouched_tree(receipt):
 CARRIED_REDS_REL = pathlib.Path(".ci") / "config" / "carried-reds.json"
 # The push guard's bars (block_unverified_push.REASON_MIN, STAR_REASON_MIN): an entry whose reason is shorter carries nothing.
 CARRIED_REASON_MIN, CARRIED_STAR_REASON_MIN = 80, 160
-# block_unverified_push.STAR_ASKED_RE: a `"*"` entry carries only when its reason names an operator ruling (operator ruling 2026-11-29).
-CARRIED_STAR_ASKED_RE = re.compile(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z")
+# block_unverified_push.STAR_ASKED_RE: a `"*"` entry carries only when its reason names an operator ruling (operator ruling 2026-11-29). `[0-9]`, never `\d`, which in Python matches every Unicode digit and so carried a ruling the ASCII-only TypeScript twins refused (review ba5e3593.1). The SHAPE only: this reader judges a committed file and proves no minute; the push guard proves each ruling minute origin does not carry yet against the transcript of the session that pushes it (block_unverified_push.unproven_star_rulings, review d9aed0b5.1).
+CARRIED_STAR_ASKED_RE = re.compile(r"ASKED:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z")
 
 
 def _carry_pattern_re(glob):

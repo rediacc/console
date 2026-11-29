@@ -11,8 +11,10 @@ export const CARRIED_REL = '.ci/config/carried-reds.json';
 /** block_unverified_push REASON_MIN / STAR_REASON_MIN: an entry whose reason is shorter carries nothing. */
 const REASON_MIN = 80;
 const STAR_REASON_MIN = 160;
-/** block_unverified_push STAR_ASKED_RE: a `"*"` entry carries only when its reason names an operator ruling (operator ruling 2026-11-29). */
-export const STAR_ASKED_RE = /ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z/;
+/**
+ * block_unverified_push STAR_ASKED_RE: a `"*"` entry carries only when its reason names an operator ruling (operator ruling 2026-11-29). ASCII digits only, as the Python twin's `[0-9]` (a JavaScript `\d` without the `u` flag is `[0-9]`; review ba5e3593.1). The SHAPE only: the advance plan reads a committed file with no session transcript, so it proves no minute; the push guard proves each ruling minute origin does not carry yet (block_unverified_push.unproven_star_rulings, review d9aed0b5.1), and advance-parity.json pins both twins to the same shape.
+ */
+export const STAR_ASKED_RE = /ASKED:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z/;
 const EXPIRES_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The effective carry: keyed and whole-gate entries, and each gate's finding patterns with their expiry. */

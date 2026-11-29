@@ -4335,6 +4335,120 @@
       }
     },
     {
+      "name": "a carry-file step that adds a \"*\" ruling written in non-ASCII digits carries nothing new and advances (both twins read ASCII digits only, review ba5e3593.1)",
+      "receipt": {
+        "schema": 2,
+        "whole": true,
+        "headTree": "T0",
+        "exitCode": 0,
+        "failed": [],
+        "advances": [],
+        "gates": {}
+      },
+      "headTree": "T1",
+      "policy": {
+        "version": 1,
+        "records": [
+          {
+            "glob": "agent/reviews/**",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:plan",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/worklist/*.jsonl",
+            "except": [
+              "agent/worklist/x.jsonl"
+            ],
+            "readers": [
+              {
+                "id": "g:tree",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/r?v.md",
+            "except": [],
+            "readers": []
+          },
+          {
+            "glob": "agent/**/STATE.md",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:state",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "agent/d778/STATE.md",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:plan",
+                "evidence": "fixture"
+              }
+            ]
+          },
+          {
+            "glob": "<carried-reds>",
+            "except": [],
+            "readers": [
+              {
+                "id": "g:carry",
+                "evidence": "fixture"
+              }
+            ]
+          }
+        ]
+      },
+      "paths": [
+        "<carried-reds>"
+      ],
+      "expect": {
+        "kind": "advance",
+        "readers": [
+          "g:carry"
+        ],
+        "refresh": []
+      },
+      "known": [
+        "g:plan",
+        "g:tree",
+        "g:state",
+        "g:carry",
+        "g:other"
+      ],
+      "carried": {
+        "T0": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": "*",
+              "reason": "Fixture reason for a whole-gate carry, written long enough to clear the one hundred and sixty character bar a whole-gate carry must clear, for a gate that emits no finding keys yet."
+            }
+          ]
+        },
+        "T1": {
+          "version": 2,
+          "carried": [
+            {
+              "gate": "g:other",
+              "findings": "*",
+              "reason": "Fixture reason for a whole-gate carry, written long enough to clear the one hundred and sixty character bar a whole-gate carry must clear, for a gate that emits no finding keys yet. Operator ruling ASKED:\u0662\u0660\u0662\u0666-\u0661\u0661-\u0662\u0667T\u0661\u0665:\u0662\u0666Z."
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "a carry-file step that drops the ASKED: ruling from a \"*\" entry of a green gate shrinks it and advances",
       "receipt": {
         "schema": 2,

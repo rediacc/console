@@ -680,6 +680,22 @@ for label, carried_receipt, doc, want in (
         },
         False,
     ),
+    # Review ba5e3593.1: Python's \d matched Arabic-Indic digits, which the TypeScript twins refuse.
+    (
+        "star with an ASKED: ruling in non-ASCII digits",
+        {"failed": ["fast:red"], "findings": {}},
+        {
+            "version": 2,
+            "carried": [
+                {
+                    "gate": "fast:red",
+                    "findings": "*",
+                    "reason": LONG + "ASKED:٢٠٢٦-11-27T15:26Z",
+                }
+            ],
+        },
+        False,
+    ),
     (
         "a live pattern covers the recorded keys",
         {"failed": ["g"], "findings": {"g": ["slow:a", "slow:b"]}},

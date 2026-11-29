@@ -898,8 +898,9 @@ function readCarry(
     if ((shapes.get(x.gate) ?? shape) !== shape) return undefined;
     shapes.set(x.gate, shape);
     if (reason.length < (shape === '*' ? 160 : 80)) continue;
-    // A whole-gate carry with no operator ruling carries nothing (block_unverified_push STAR_ASKED_RE, operator ruling 2026-11-29).
-    if (shape === '*' && !/ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z/.test(reason)) continue;
+    // A whole-gate carry with no operator ruling carries nothing (block_unverified_push STAR_ASKED_RE, operator ruling 2026-11-29). ASCII digits, as the Python twin (review ba5e3593.1). The shape only: the push clone has no session transcript, and the push guard proves each ruling minute origin does not carry yet (unproven_star_rulings, review d9aed0b5.1).
+    if (shape === '*' && !/ASKED:[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}Z/.test(reason))
+      continue;
     if (isKeyList(x.patterns))
       patterns.set(x.gate, [...(patterns.get(x.gate) ?? []), ...x.patterns]);
     else if (shape === '*') star.add(x.gate);

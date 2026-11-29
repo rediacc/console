@@ -36,6 +36,8 @@ syspath = importlib.util.module_from_spec(_SYSPATH)
 _SYSPATH.loader.exec_module(syspath)
 syspath.on_sys_path(syspath.CLAUDE_DIR)
 GM: Any = importlib.import_module("rediacc_hooks.guards.block_unverified_push")
+# The shared AskUserQuestion transcript builder the push and release suites use, for the whole-gate ruling cases.
+_edit_suite: Any = importlib.import_module("rediacc_hooks.guards._edit_suite")
 
 # `rediacc_ci.runtmp`, loaded BY FILE rather than through a `sys.path` hop (test_canonical_sys_path_hop.py freezes those): a pid-stamped run directory, removed at exit and swept by the next run when this one was killed before `atexit` could fire, which is how /tmp hit its inode cap on 2026-09-24.
 _RUNTMP = importlib.util.spec_from_file_location(
@@ -3702,6 +3704,147 @@ def parity_cases():
         )
     )
 
+
+# --- a whole-gate ruling must be a real operator answer (review d9aed0b5.1) -------------------------------------------- STAR_ASKED_RE checks a shape, so a made-up `ASKED:<YYYY-MM-DDTHH:MM>Z` passed it. A `"*"` carry whose ruling minute origin does not carry yet is admitted only when that minute matches an AskUserQuestion answer in this session's transcript. A bare origin on local paths, so no case touches the network.
+def star_ruling_cases():
+    sw = pathlib.Path(tempfile.mkdtemp(dir=RUN_TMP))
+    sorigin, swork, branch = sw / "origin.git", sw / "work", "1129-1"
+    subprocess.run(
+        ["git", "init", "-q", "--bare", "-b", "main", str(sorigin)], check=True, capture_output=True
+    )
+    subprocess.run(["git", "init", "-q", "-b", "main", str(swork)], check=True, capture_output=True)
+    g(swork, "config", "user.email", "p@example.invalid")
+    g(swork, "config", "user.name", "p")
+    g(swork, "remote", "add", "origin", str(sorigin))
+    (swork / "base.txt").write_text("base\n", encoding="utf-8")
+    GM._write_fixture_lock(swork)
+    g(swork, "add", "-A")
+    g(swork, "commit", "-qm", "base")
+    g(swork, "push", "-q", "origin", "main")
+    g(swork, "fetch", "-q", "origin")
+    g(swork, "checkout", "-qb", branch)
+    carried_path = swork / ".ci" / "config" / "carried-reds.json"
+
+    def star_carry(reason):
+        carried_path.parent.mkdir(parents=True, exist_ok=True)
+        carried_path.write_text(
+            json.dumps({"version": 2, "carried": [keyed("*", reason=reason)]}), encoding="utf-8"
+        )
+        g(swork, "add", "--", str(carried_path))
+        g(swork, "commit", "-q", "--allow-empty", "-m", "carry")
+        receipt = swork / ".ci" / "cache" / "prepush-receipt.json"
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        receipt.write_text(
+            json.dumps(
+                GM._v2_body(
+                    {
+                        "headTree": g(swork, "rev-parse", "HEAD^{tree}"),
+                        "whole": True,
+                        "exitCode": 1,
+                        "failed": [TRAILERS],
+                        "findings": {TRAILERS: None},
+                        "droppedTouched": [],
+                    }
+                )
+            ),
+            encoding="utf-8",
+        )
+
+    def push(transcript=None):
+        doc: dict[str, Any] = {"tool_input": {"command": "git push origin %s" % branch}}
+        if transcript:
+            doc["transcript_path"] = transcript
+        proc = subprocess.run(
+            GUARD_ARGV,
+            input=json.dumps(doc),
+            capture_output=True,
+            text=True,
+            cwd=str(swork),
+            env=dict(os.environ, CLAUDE_PROJECT_DIR=str(swork)),
+            check=False,
+        )
+        return proc.returncode, proc.stderr
+
+    # STAR_REASON names ASKED:2026-11-27T15:26Z.
+    answered = _edit_suite.transcript("2026-11-27T15:26:30Z", RUN_TMP)
+    elsewhere = _edit_suite.transcript("2026-11-27T17:26:30Z", RUN_TMP)
+    star_carry(STAR_REASON)
+    rc, err = push()
+    cases.append(
+        (2, rc, "RULING: a new '*' carry with no transcript to prove its minute is refused")
+    )
+    cases.append(
+        (
+            True,
+            "%s  ASKED:2026-11-27T15:26Z" % TRAILERS in err and "does not prove" in err,
+            "RULING: the refusal names the gate and the unproven minute",
+        )
+    )
+    rc, _err = push(elsewhere)
+    cases.append((2, rc, "RULING: a transcript whose only answer is two hours off proves nothing"))
+    rc, err = push(answered)
+    cases.append(
+        (
+            0,
+            rc,
+            "RULING CONTROL: the same carry with the operator's answer at that minute is admitted",
+        )
+    )
+    cases.append((True, "CARRIED reds" in err, "RULING CONTROL: and is noted as a carried push"))
+    # Once origin carries the entry, a later push (another session, no such answer in its transcript) is not asked to re-prove it.
+    g(swork, "push", "-q", "origin", branch)
+    rc, _err = push()
+    cases.append((0, rc, "RULING: a '*' carry origin's branch already holds needs no new proof"))
+    star_carry(STAR_REASON.replace("It emits", "The gate emits"))
+    rc, _err = push()
+    cases.append((0, rc, "RULING: a reworded reason keeping origin's minute needs no new proof"))
+    star_carry(STAR_REASON.replace("2026-11-27T15:26Z", "2026-11-28T09:00Z"))
+    rc, _err = push(answered)
+    cases.append((2, rc, "RULING: a new minute on an already-carried gate must be proven again"))
+
+    # PURE: the decision, with the proof injected.
+    head = {"version": 2, "carried": [keyed("*", reason=STAR_REASON)]}
+    cases.append(
+        (
+            [(TRAILERS, ["2026-11-27T15:26"])],
+            GM.unproven_star_rulings(head, [], lambda _r: False),
+            "RULING PURE: a '*' carry new to origin with no proof is unproven",
+        )
+    )
+    cases.append(
+        (
+            [],
+            GM.unproven_star_rulings(head, [head], lambda _r: False),
+            "RULING PURE: one origin carries is admitted",
+        )
+    )
+    cases.append(
+        (
+            [],
+            GM.unproven_star_rulings(head, [], lambda _r: True),
+            "RULING PURE CONTROL: a proven minute is admitted",
+        )
+    )
+    other_gate = {"version": 2, "carried": [keyed("*", gate="check:other", reason=STAR_REASON)]}
+    cases.append(
+        (
+            [(TRAILERS, ["2026-11-27T15:26"])],
+            GM.unproven_star_rulings(head, [other_gate], lambda _r: False),
+            "RULING PURE: the same minute on ANOTHER gate admits nothing here",
+        )
+    )
+    # Review ba5e3593.1: Python's \d matches every Unicode digit, the TypeScript twins' only ASCII.
+    arabic = STAR_REASON.replace("2026-11-27T15:26Z", "\u0662\u0660\u0662\u0666-11-27T15:26Z")
+    cases.append(
+        (
+            ({}, None),
+            GM.parse_carried({"version": 2, "carried": [keyed("*", reason=arabic)]}),
+            "RULING: a ruling written in non-ASCII digits is no ruling, as in the TypeScript twins",
+        )
+    )
+
+
+star_ruling_cases()
 
 parity_cases()
 
