@@ -112,10 +112,32 @@ CASES = [
     ),
     ("a direct script behind timeout (review 05c4df4d.3)", "timeout 5 %s" % DIRECT, False, True),
     ("a direct script behind nohup (review 05c4df4d.3)", "nohup %s" % DIRECT, False, True),
-    # Review 6623b83f.2: the text rule does not ask whether the pause RUNS, the same trade the heredoc body makes (operator ruling 2026-08-25), so a program that only prints the words is refused too.
+    # 2026-11-29: a Python program that only PRINTS the words runs no pause, so it is admitted; a literal handed to anything that executes it (os.system, subprocess) is still read. A heredoc body stays scanned (operator ruling 2026-08-25).
     (
-        "python -c only printing a long pause is refused by the text rule",
+        "python -c only printing a long pause is admitted",
         "python3 -c 'print(\"" + S + " 900\")'",
+        False,
+        False,
+    ),
+    (
+        "python -c printing a long pause with single quotes in double quotes",
+        "python3 -c \"print('" + S + " 30')\"",
+        False,
+        False,
+    ),
+    (
+        "python -c printing one pause and running another",
+        "python3 -c 'import os; print(\"" + S + ' 5"); os.system("' + S + " 900\")'",
+        False,
+        True,
+    ),
+    (
+        "python -c subprocess running a long pause",
+        "python3 -c 'import subprocess; subprocess.run([\""
+        + S
+        + '", "900"]); subprocess.run("'
+        + S
+        + " 900\", shell=True)'",
         False,
         True,
     ),

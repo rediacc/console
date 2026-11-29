@@ -29,6 +29,7 @@ RE-CONFIRMED 2026-08-27. Nine sibling guards were routed through lib/command-sca
 A LEADING ZERO IS DECIMAL. `024` is twenty-four seconds, which is how `sleep` itself reads it, so it is judged against the cap as twenty-four. (The bash this guard replaced first read it as octal; PLAN-retire-bash-oracles A4 dropped the note that carried that history once no twin was left to agree with.)
 """
 
+import ast
 import math
 import re
 
@@ -100,8 +101,39 @@ def _program_texts(cmd, cwd):
     for run_ in shellscan.every_run(cmd):
         text, kind = shellscan.interpreter_program(run_, cmd, cwd)
         if kind in ("inline", "file") and text:
-            out.append(text)
+            out.append(_unprinted(text) if _is_python(run_) else text)
     return out
+
+
+_PRINTERS = frozenset(("print", "write", "writelines", "info", "debug", "warning", "error", "log"))
+
+
+def _is_python(run_):
+    """Whether the run's interpreter is Python (its program text can be parsed)."""
+    return run_.name.rsplit("/", 1)[-1].startswith("python")
+
+
+def _unprinted(text):
+    """A Python program's text without the string literals that only reach `print`/`write`/a logger: such a literal names a pause, it does not run one (2026-11-29: `python3 -c "print('<pause> 30')"` was refused). A literal handed to anything else (`os.system`, `subprocess.run`, a variable) stays, so a pause that RUNS is still read. Unparseable text is returned whole, the old text rule."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return text
+    printed = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        name = func.id if isinstance(func, ast.Name) else getattr(func, "attr", "")
+        if name in _PRINTERS:
+            for arg in list(node.args) + [kw.value for kw in node.keywords]:
+                printed.update(id(sub) for sub in ast.walk(arg))
+    kept = [
+        n.value
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in printed
+    ]
+    return "\n".join(kept)
 
 
 def _sleeps(cmd, cwd=None):

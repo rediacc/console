@@ -115,6 +115,20 @@ A one-shot listing (`pgrep -af X`, `pgrep -cf X`) is not refused, but it
 shows this shell too.
 """
 
+# 2026-11-29: a writer followed the bracket advice above and was refused again, because the command also carried the unbracketed text (`iperf3 -c ...` launched in the same command). The verdict was right, the message was not: it recommended what the writer had already done. This note is added when the pattern already holds a bracket class.
+BRACKETED_NOTE = """
+THIS PATTERN IS ALREADY BRACKETED, and the bracket is not what is refused. The
+same command carries text the pattern matches elsewhere:
+
+  matched text: %s
+
+The Bash wrapper's command line holds that text too. Bracket it where it
+appears as well, build it from parts, or move it into a script file, so the only
+literal left in this command is the bracketed one. A pattern that matches no
+other part of the command is admitted.
+"""
+_BRACKET_CLASS = re.compile(r"\[[^\]]+\]")
+
 # `pgrep`/`pkill` options that take a VALUE, so the next word (or the rest of the cluster) is that value and not the pattern.
 VALUE_SHORT = frozenset("dgGPstuUF")
 VALUE_LONG = frozenset(
@@ -236,6 +250,11 @@ def _judge_used(ev, cmd):
             use = "its pids feed a kill, which would kill that shell"
         else:
             use = "its exit status is used, so it always reads as found"
-        ev.warn_raw(USED_MESSAGE % (base, use, pat, base))
+        note = ""
+        if _BRACKET_CLASS.search(pat):
+            found = re.search(pat, cmd)
+            if found:
+                note = BRACKETED_NOTE % found.group(0)
+        ev.warn_raw(USED_MESSAGE % (base, use, pat, base) + note)
         return hookio.DENY
     return hookio.ALLOW
