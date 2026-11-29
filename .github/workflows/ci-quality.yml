@@ -2467,10 +2467,10 @@ jobs:
 
       - name: Fetch the Cloudflare inventory token from Bitwarden
         # check:ci-cf-inventory (the gate-bind step "Cloudflare inventory" below) lists the production
-        # account with the read-only cf-inventory-read token. Never on a pull request: the token reads the
-        # company Workers and the control databases' company rows, so it is release-only in
-        # .ci/config/bws-pr-path.json, and the gate's own step carries the same condition.
-        if: github.event_name != 'pull_request'
+        # account with the read-only cf-inventory-read token. On a pull request only from this repository
+        # (operator ruling ASKED:2026-11-29T09:59Z): the token is same-repo in .ci/config/bws-pr-path.json,
+        # which check:ci-bws-pr-path holds to this guard being false on a fork's pull request.
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         uses: ./.github/actions/bws-secrets
         with:
           access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
@@ -2501,7 +2501,7 @@ jobs:
       # (rediacc_ci.enterprise.control_db.wrangler_env finds it under workers/signer or workers/account);
       # workers/signer's lockfile is the smaller of the two. Same event condition as the token fetch above.
       - name: Install the signer Worker's dependencies
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name != 'pull_request' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
         run: npm ci --prefix workers/signer
       # Hand-registered (a manifest.ts entry, no gate header: it carries paths and a budget, which no header can
       # express). Exit 77 (no credentials) is never green here: the token fetch above supplies both names.
@@ -2511,6 +2511,14 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_INVENTORY_TOKEN }}
         run: npm run check:ci-cf-inventory
+      # The pull-request variant: the same judgement with every write refused and company names masked, for a
+      # pull request from this repository only (the full gate above, with its local reading and deletion, skips pull requests).
+      - name: Cloudflare inventory (read-only)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_INVENTORY_TOKEN }}
+        run: npm run check:ci-cf-inventory-readonly
       # Hand-registered (a manifest.ts entry). The static half of check:ci-deploy-inventory: no network, no credentials, so
       # it runs on every event; the company half reads production databases and stays local-only.
       - name: Deploy inventory (static half)

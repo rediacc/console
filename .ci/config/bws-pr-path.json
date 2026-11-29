@@ -333,8 +333,8 @@
       "reason": "BLOCKER: a production Cloudflare credential; no pull-request job requests it, and classing it release-only keeps a future PR-path fetch of it a finding rather than a silent grant"
     },
     "CLOUDFLARE_INVENTORY_TOKEN": {
-      "class": "release-only",
-      "reason": "BLOCKER: read-only on the production account, but it lists every company Worker and reads the control databases' company rows, which the public repository masks; ci-quality.yml fetches it on push and schedule only, never on a pull request"
+      "class": "same-repo",
+      "reason": "read-only on the production account (operator ruling ASKED:2026-11-29T09:59Z: read-only on pull requests, reading and deletion stay local); ci-quality.yml fetches it on push, schedule and a same-repository pull request only, and the PR step runs cf_leftovers --check --read-only, which refuses every write and masks every company name"
     },
     "CLOUDFLARE_R2_ACCESS_KEY_ID": {
       "class": "release-only",

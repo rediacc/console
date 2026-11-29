@@ -241,3 +241,80 @@ def test_an_exemption_reason_without_blocker_is_refused(tmp_path: pathlib.Path) 
     res = _evaluate_copy(root, cfg)
     assert res.rc == 1
     assert "must be a string starting with 'BLOCKER:'" in "\n".join(res.stderr)
+
+
+def _same_repo_run(tmp: pathlib.Path, guard: str) -> gate.Outcome:
+    """FIXED_CI plus a job fetching a same-repo name behind GUARD (an `if:` line, or none)."""
+    ci = gate.FIXED_CI + (
+        "  inventory:\n"
+        "    runs-on: ubuntu-latest\n"
+        "    steps:\n"
+        "      - name: Fetch the inventory token\n"
+        + guard
+        + "        uses: ./.github/actions/bws-secrets\n"
+        "        with:\n"
+        "          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}\n"
+        "          secrets: |\n"
+        "            INVENTORY_TOKEN > BWS_INVENTORY_TOKEN\n"
+    )
+    cfg = json.loads(json.dumps(gate.FIXTURE_CONFIG))
+    cfg["names"]["INVENTORY_TOKEN"] = {
+        "class": gate.SAME_REPO,
+        "reason": "read-only listing token (operator ruling ASKED:2026-11-29T09:59Z)",
+    }
+    wf = tmp / "workflows"
+    wf.mkdir(parents=True, exist_ok=True)
+    (wf / "ci.yml").write_text(ci, encoding="utf-8")
+    (wf / "stage.yml").write_text(gate.FIXED_STAGE, encoding="utf-8")
+    (tmp / "config.json").write_text(json.dumps(cfg), encoding="utf-8")
+    fmap = json.loads(json.dumps(gate.FIXTURE_MAP))
+    fmap["secrets"]["INVENTORY_TOKEN"] = {"id": "0"}
+    (tmp / "map.json").write_text(json.dumps(fmap), encoding="utf-8")
+    return gate.evaluate_tree(
+        tmp, workflow_dir=wf, config_path=tmp / "config.json", map_path=tmp / "map.json", min_jobs=1
+    )
+
+
+SAME_REPO_GUARD = (
+    "        if: github.event_name != 'pull_request' || "
+    "github.event.pull_request.head.repo.full_name == github.repository\n"
+)
+
+
+def test_a_same_repo_name_behind_the_same_repo_guard_is_green(tmp_path: pathlib.Path) -> None:
+    res = _same_repo_run(tmp_path, SAME_REPO_GUARD)
+    assert res.rc == 0, res.stderr
+
+
+def test_a_same_repo_name_with_no_guard_is_red_for_a_fork(tmp_path: pathlib.Path) -> None:
+    res = _same_repo_run(tmp_path, "")
+    assert res.rc == 1
+    assert "same-repo" in "\n".join(res.stderr)
+
+
+def test_a_same_repo_name_guarded_on_something_else_is_red_for_a_fork(
+    tmp_path: pathlib.Path,
+) -> None:
+    res = _same_repo_run(tmp_path, "        if: github.actor != 'nobody'\n")
+    assert res.rc == 1
+
+
+def test_a_same_repo_reason_must_cite_the_ruling(tmp_path: pathlib.Path) -> None:
+    cfg = tmp_path / "c.json"
+    cfg.write_text(
+        json.dumps(
+            {
+                "names": {
+                    "X": {"class": gate.SAME_REPO, "reason": "a read-only token for listing things"}
+                },
+                "baseline": {"ids": []},
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert any("ASKED" in p for p in gate.load_config(cfg, "c.json").problems)
+
+
+def test_the_inventory_token_is_same_repo_classed_on_the_real_tree() -> None:
+    names = json.loads((ROOT / gate.CONFIG_REL).read_text(encoding="utf-8"))["names"]
+    assert names["CLOUDFLARE_INVENTORY_TOKEN"]["class"] == gate.SAME_REPO

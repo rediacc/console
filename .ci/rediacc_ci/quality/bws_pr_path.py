@@ -60,7 +60,11 @@ REUSABLE_PREFIX = "./.github/workflows/"
 
 PR_SAFE = "pr-safe"
 RELEASE_ONLY = "release-only"
-CLASSES = (PR_SAFE, RELEASE_ONLY)
+# A name a pull request may fetch only from its own repository: a step that fetches it must be definitely false on a fork's pull request (operator ruling ASKED:2026-11-29T09:59Z).
+SAME_REPO = "same-repo"
+CLASSES = (PR_SAFE, RELEASE_ONLY, SAME_REPO)
+FORK_HEAD = "fork-owner/repo"
+BASE_REPO = "base-owner/repo"
 
 # Jobs reachable on a pull request when the gate landed, counted on the tree: lower it only when PR jobs are deleted.
 MIN_PR_JOBS = 40
@@ -152,6 +156,8 @@ class Context:
 
     event: str
     inputs: dict[str, object] | None  # None for a root workflow: its `inputs` are UNKNOWN
+    # The fork pass: the pull request's head repository is another repository than the base, so a same-repo test is false.
+    fork: bool = False
 
     def ref(self, path: str) -> object:
         low = path.lower()
@@ -159,6 +165,10 @@ class Context:
             return self.event
         if low == "github.ref":
             return PULL_REF
+        if self.fork and low == "github.event.pull_request.head.repo.full_name":
+            return FORK_HEAD
+        if self.fork and low == "github.repository":
+            return BASE_REPO
         if low.startswith("inputs."):
             if self.inputs is None:
                 return UNKNOWN
@@ -403,6 +413,8 @@ class Scan:
     fetch_steps: int = 0
     fetches: list[Fetch] = field(default_factory=list)
     grants: list[Grant] = field(default_factory=list)
+    # The fetches still reachable when the pull request's head is a fork: what a same-repo name must never appear in.
+    fork_fetches: list[Fetch] = field(default_factory=list)
 
 
 def _triggers(doc: dict) -> list[str]:
@@ -460,7 +472,10 @@ def _callee_inputs(callee_doc: dict, given: dict[str, object]) -> dict[str, obje
 
 
 class Walker:
-    def __init__(self, workflow_dir: pathlib.Path, rel_base: pathlib.Path) -> None:
+    def __init__(
+        self, workflow_dir: pathlib.Path, rel_base: pathlib.Path, fork: bool = False
+    ) -> None:
+        self.fork = fork
         self.dir = workflow_dir
         self.rel_base = rel_base
         self.cache: dict[str, tuple[dict, str, dict]] = {}
@@ -500,7 +515,7 @@ class Walker:
         if event is None:
             return
         self.scan.roots.append(self.label(path))
-        self.walk(path, Context(event, None), "", 0)
+        self.walk(path, Context(event, None, self.fork), "", 0)
 
     def walk(self, path: pathlib.Path, ctx: Context, prefix: str, depth: int) -> None:
         if depth > MAX_CALL_DEPTH:
@@ -560,7 +575,7 @@ class Walker:
                 given = {k: interpolate(v, ctx) for k, v in (body.get("with") or {}).items()}
                 self.walk(
                     callee,
-                    Context(ctx.event, _callee_inputs(callee_doc, given)),
+                    Context(ctx.event, _callee_inputs(callee_doc, given), ctx.fork),
                     chain + " > ",
                     depth + 1,
                 )
@@ -580,8 +595,11 @@ class Walker:
 
 def reach(workflow_dir: pathlib.Path, rel_base: pathlib.Path) -> Scan:
     w = Walker(workflow_dir, rel_base)
+    forked = Walker(workflow_dir, rel_base, fork=True)
     for path in sorted(workflow_dir.glob("*.yml")):
         w.walk_root(path)
+        forked.walk_root(path)
+    w.scan.fork_fetches = forked.scan.fetches
     return w.scan
 
 
@@ -650,6 +668,12 @@ def load_config(path: pathlib.Path, label: str) -> Config:
             problems.append("%s: %s has no `reason`" % (label, name))
             continue
         body = reason
+        if cls == SAME_REPO and "ASKED:" not in reason:
+            problems.append(
+                "%s: %s is same-repo and its reason must cite the operator ruling as ASKED:<ISO minute>Z"
+                % (label, name)
+            )
+            continue
         if cls == RELEASE_ONLY:
             if not reason.startswith("BLOCKER:"):
                 problems.append(
@@ -735,6 +759,20 @@ def findings(scan: Scan, classes: dict[str, str]) -> list[Finding]:
             "rule (i) [%s] %s:%d job %s: the step %r fetches %s, which %s classes release-only, on a pull-request "
             "run. Fix: guard the fetch on the event (or the caller's input) so a PR run never reaches it, and give the PR "
             "path a throwaway credential instead."
+            % (fid, f.file, f.line, f.chain, f.step, f.name, CONFIG_REL),
+        )
+    for f in scan.fork_fetches:
+        if classes.get(f.name) != SAME_REPO:
+            continue
+        fid = finding_id("i", f.chain, f.name)
+        if fid in out:
+            continue
+        out[fid] = Finding(
+            "i",
+            fid,
+            "rule (i) [%s] %s:%d job %s: the step %r fetches %s, which %s classes same-repo, and a fork's pull request "
+            "reaches it. Fix: guard the step on `github.event.pull_request.head.repo.full_name == github.repository` "
+            "(or on a non-pull-request event)."
             % (fid, f.file, f.line, f.chain, f.step, f.name, CONFIG_REL),
         )
     for g in scan.grants:
@@ -1283,6 +1321,19 @@ def selftest() -> bool:
             "pull_request_target checking out the PR head is a PR root (i)",
             "i" in fired_rules(res.stderr),
         )
+
+    same_repo = "github.event.pull_request.head.repo.full_name == github.repository"
+    fork = Context("pull_request", None, True)
+    check("the same-repo test is UNKNOWN on a plain PR pass", ev(same_repo).truth is None)
+    check("the same-repo test is false on a fork's PR", ev(same_repo, fork).truth is False)
+    check(
+        "a push-or-same-repo guard is false on a fork's PR",
+        ev("github.event_name != 'pull_request' || " + same_repo, fork).truth is False,
+    )
+    check(
+        "a push-or-same-repo guard is kept on a plain PR pass",
+        ev("github.event_name != 'pull_request' || " + same_repo).truth is not False,
+    )
 
     check(
         "parse_requests is check_bws_map's",

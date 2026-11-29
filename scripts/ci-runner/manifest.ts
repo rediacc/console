@@ -7614,7 +7614,7 @@ export const GATES: readonly GateSpec[] = [
   {
     // PLAN-cloud-inventory INV2: every Cloudflare object is a deploy target or a registry row of .ci/config/cloud-inventory.json (both directions, held by the shrink-only .ci/policy/cf-leftovers-baseline.json), and no registered row of a reapable class is past its TTL. One listing of the production account per run.
     // Locally the gate hydrates its credentials itself when the environment lacks them, from the `cf-inventory` bws profile (the read-only cf-inventory-read token), else `deploy-workers`; with no bws token or CLI it exits 77 (blocked, counted), never 0.
-    // In CI (operator ruling ASKED:2026-11-28T18:14Z) it runs in quality-security on push and schedule only, with the inventory token the job's own bws-secrets step fetches; the token is release-only in .ci/config/bws-pr-path.json, so a pull request neither fetches it nor runs this step.
+    // In CI (operator ruling ASKED:2026-11-28T18:14Z) it runs in quality-security on push and schedule only, with the inventory token the job's own bws-secrets step fetches; a pull request runs the read-only variant check:ci-cf-inventory-readonly instead (the token is same-repo in .ci/config/bws-pr-path.json), so reading with write paths and deletion stay local and on main.
     id: 'check:ci-cf-inventory',
     env: {
       CLOUDFLARE_API_TOKEN: '${{ env.BWS_CLOUDFLARE_INVENTORY_TOKEN }}',
@@ -7633,6 +7633,28 @@ export const GATES: readonly GateSpec[] = [
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-security',
       step: 'Cloudflare inventory',
+    },
+  },
+  {
+    // The pull-request variant of check:ci-cf-inventory (operator ruling ASKED:2026-11-29T09:59Z: "keep it local for reading & deletion and make it readonly on prs"). `--check --read-only` judges the same two directions with the read-only inventory token, refuses --write-baseline and --unmasked, hydrates only the cf-inventory profile, refuses every non-GET request, and masks every company name. It runs on a pull request from this repository only; the token is same-repo in .ci/config/bws-pr-path.json.
+    id: 'check:ci-cf-inventory-readonly',
+    env: {
+      CLOUDFLARE_API_TOKEN: '${{ env.BWS_CLOUDFLARE_INVENTORY_TOKEN }}',
+      CLOUDFLARE_ACCOUNT_ID: '${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}',
+    },
+    when: "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository",
+    run: 'npm run check:ci-cf-inventory-readonly',
+    slow: true, // the same one listing as check:ci-cf-inventory, ~41 s measured 2026-11-28
+    budgetS: 90,
+    gate: true,
+    paths: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
+    pathsOrigin: 'declared',
+    leaves: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-security',
+      step: 'Cloudflare inventory (read-only)',
     },
   },
   {

@@ -213,3 +213,69 @@ class _FakeImportlib:
 
         del name
         return Mod()
+
+
+def read_only(tree, get, companies=list):
+    return cfl.main(["--check", "--read-only"], get=get, root=tree, now=T0, companies=companies)
+
+
+def test_read_only_run_is_green_on_a_carried_tree(tree, capsys):
+    assert read_only(tree, listing()) == 0
+    assert "0 leftover(s), 0 declared not deployed" in capsys.readouterr().out
+
+
+def test_read_only_run_never_prints_a_planted_company_name(tree, capsys):
+    """Control: a planted company with live and missing objects is judged, and its name reaches neither stream."""
+    objs = company_objects("globex")
+    get = listing(
+        scripts=("account-test", "proxy-globex", "account-initech"),
+        d1=("test-account-db", *objs["d1"]),
+        buckets=("configs-test", *objs["bucket"]),
+        queues=tuple(objs["queue"]),
+    )
+    assert read_only(tree, get, companies=lambda: [COMPANY]) == 1
+    seen = capsys.readouterr()
+    assert "RED" in seen.out
+    for stream in (seen.out, seen.err):
+        assert "globex" not in stream
+        assert "initech" not in stream
+
+
+def test_read_only_refuses_to_combine_with_a_write_or_unmasking(tree, capsys):
+    for flag in ("--write-baseline", "--unmasked"):
+        assert cfl.main(["--check", "--read-only", flag], get=listing(), root=tree, now=T0) == 2
+        assert "refuses" in capsys.readouterr().err
+    assert cfl.main(["--read-only"], get=listing(), root=tree, now=T0) == 2
+
+
+def test_read_only_run_refuses_every_non_get_request_and_restores_afterwards(tree, monkeypatch):
+    opened = []
+    monkeypatch.setattr(cfl.https, "urlopen", lambda *a, **_k: opened.append(a))
+
+    def probe(method):
+        with pytest.raises(cfl.CfError, match="read-only"):
+            cfl._request_once(method, "/accounts/acct/workers/scripts/x", TOKEN)
+
+    def seen_get(path, token, jurisdiction=None):
+        probe("DELETE")
+        probe("PUT")
+        probe("POST")
+        return listing()(path, token, jurisdiction)
+
+    cfl.main(["--check", "--read-only"], get=seen_get, root=tree, now=T0, companies=list)
+    assert opened == []
+    assert cfl._RUN["read_only"] is False
+
+
+def test_read_only_run_hydrates_only_the_read_only_profile(tree, monkeypatch):
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
+    asked = []
+
+    def hydrate(profile):
+        asked.append(profile)
+        raise cfl.importlib.import_module("rediacc_ci.core.bws_env").RefusalError(["no"])
+
+    assert (
+        cfl.main(["--check", "--read-only"], get=listing(), root=tree, now=T0, hydrate=hydrate) == 2
+    )
+    assert asked == ["cf-inventory"]

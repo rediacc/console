@@ -7972,6 +7972,31 @@
     }
   },
   {
+    "id": "check:ci-cf-inventory-readonly",
+    "env": {
+      "CLOUDFLARE_API_TOKEN": "${{ env.BWS_CLOUDFLARE_INVENTORY_TOKEN }}",
+      "CLOUDFLARE_ACCOUNT_ID": "${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}"
+    },
+    "when": "github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository",
+    "run": "npm run check:ci-cf-inventory-readonly",
+    "slow": true,
+    "budgetS": 90,
+    "gate": true,
+    "paths": [
+      ".ci/rediacc_ci/housekeeping/cf_leftovers.py"
+    ],
+    "pathsOrigin": "declared",
+    "leaves": [
+      ".ci/rediacc_ci/housekeeping/cf_leftovers.py"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-security",
+      "step": "Cloudflare inventory (read-only)"
+    }
+  },
+  {
     "id": "check:ci-deploy-inventory",
     "run": "npm run check:ci-deploy-inventory",
     "slow": true,

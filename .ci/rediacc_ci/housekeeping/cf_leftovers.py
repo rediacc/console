@@ -28,6 +28,9 @@ Exit status of the report: 0 whatever was found (a finding is a report line, nev
 
 Usage: PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers [--unmasked]
        PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers --check [--write-baseline] [--baseline PATH]
+       PYTHONPATH=.ci python3 -m rediacc_ci.housekeeping.cf_leftovers --check --read-only [--baseline PATH]
+
+THE READ-ONLY VARIANT, `--check --read-only` (check:ci-cf-inventory-readonly, the pull-request step; operator ruling ASKED:2026-11-29T09:59Z "keep it local for reading & deletion and make it readonly on prs"). It judges the same two directions with the read-only inventory token and nothing else: it refuses `--write-baseline` and `--unmasked`, hydrates only the `cf-inventory` profile (never the write-capable deploy-workers token), and while it runs every request other than a GET raises, so no delete or prune path is reachable. Company names stay masked, as under every `--check`.
 Environment: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID. The token is sent in a header only and never printed.
 """
 
@@ -134,8 +137,14 @@ def request(method: str, path: str, token: str, jurisdiction: str | None = None)
         raise
 
 
+# Set by `main` for the length of a `--check --read-only` run: every request that is not a GET then raises before any socket is opened.
+_RUN = {"read_only": False}
+
+
 def _request_once(method: str, path: str, token: str, jurisdiction: str | None = None) -> dict:
     """One API call, returning the decoded body (a synthetic `{"success": True, "result": None}` for a Worker custom-domain DELETE that answers 2xx with an empty body) and raising CfError on any failure. The only network call here; `cf_retire` sends its DELETEs through it. `jurisdiction` sets the `cf-r2-jurisdiction` header an R2 call needs to see an `eu` bucket."""
+    if _RUN["read_only"] and method != "GET":
+        raise CfError("%s %s: refused, this run is read-only" % (method, path))
     retry_after = None
     headers = {"Authorization": "Bearer " + token}
     if jurisdiction is not None:
@@ -998,6 +1007,8 @@ def credentials() -> tuple[str, str]:
 # The read-only inventory token first (`cf-inventory` binds CLOUDFLARE_INVENTORY_TOKEN as CLOUDFLARE_API_TOKEN; minted by `./run.sh rotation rotate cf-inventory-read`), then the deploy-workers token, for a store or a tree that does not carry the first yet.
 CREDENTIAL_PROFILES = ("cf-inventory", "deploy-workers")
 CANNOT_RUN = 77
+# The only profile a read-only run hydrates: the deploy-workers token can write.
+READ_ONLY_PROFILES = CREDENTIAL_PROFILES[:1]
 
 
 def hydrate_credentials(profile: str) -> dict[str, str]:
@@ -1007,14 +1018,14 @@ def hydrate_credentials(profile: str) -> dict[str, str]:
     return child
 
 
-def _gate_credentials(hydrate) -> int | None:
+def _gate_credentials(hydrate, profiles: tuple[str, ...] = CREDENTIAL_PROFILES) -> int | None:
     """Fill CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID for `--check` when the environment lacks either, from the first of CREDENTIAL_PROFILES the store can supply. None when both are set or once filled; else the exit status (77 no store to ask, 2 no profile the store could supply)."""
     token, account = credentials()
     if token and account:
         return None
     bws_env = importlib.import_module("rediacc_ci.core.bws_env")
     child: dict[str, str] = {}
-    for at, profile in enumerate(CREDENTIAL_PROFILES):
+    for at, profile in enumerate(profiles):
         try:
             child = hydrate(profile)
             break
@@ -1029,16 +1040,16 @@ def _gate_credentials(hydrate) -> int | None:
                     file=sys.stderr,
                 )
                 return CANNOT_RUN
-            if at + 1 < len(CREDENTIAL_PROFILES):
+            if at + 1 < len(profiles):
                 print(
                     "%s: the %s profile cannot be hydrated; trying %s"
-                    % (GATE, profile, CREDENTIAL_PROFILES[at + 1]),
+                    % (GATE, profile, profiles[at + 1]),
                     file=sys.stderr,
                 )
                 continue
             print(
                 "%s: UNCHECKED: none of the %s profiles can be hydrated"
-                % (GATE, ", ".join(CREDENTIAL_PROFILES)),
+                % (GATE, ", ".join(profiles)),
                 file=sys.stderr,
             )
             return 2
@@ -1050,6 +1061,23 @@ def _gate_credentials(hydrate) -> int | None:
     return None
 
 
+def _read_only_main(args, get, root, now, companies, hydrate) -> int:
+    """`main`'s `--check` with every non-GET request refused for its whole length, and only the read-only credential profile hydrated."""
+    _RUN["read_only"] = True
+    try:
+        return main(
+            args,
+            get=get,
+            root=root,
+            now=now,
+            companies=companies,
+            hydrate=hydrate,
+            profiles=READ_ONLY_PROFILES,
+        )
+    finally:
+        _RUN["read_only"] = False
+
+
 def main(
     argv: list[str],
     get=fetch,
@@ -1057,6 +1085,7 @@ def main(
     now: datetime.datetime | None = None,
     companies=None,
     hydrate=None,
+    profiles: tuple[str, ...] = CREDENTIAL_PROFILES,
 ) -> int:
     """The report, or the gate under `--check`. COMPANIES lists the control databases' companies: the gate reads them live (`live_companies`) unless a caller passes a list; the report expands the company family only when given one, and otherwise prints company objects as masked leftovers, so it stays a Cloudflare-only read."""
     args = list(argv)
@@ -1070,13 +1099,24 @@ def main(
             return 2
         baseline_path = pathlib.Path(args[at + 1])
         del args[at : at + 2]
-    args = [a for a in args if a not in ("--check", "--write-baseline")]
+    readonly = "--read-only" in args
+    args = [a for a in args if a not in ("--check", "--write-baseline", "--read-only")]
+    if readonly and (not gate or drain or "--unmasked" in args):
+        print(
+            "cf_leftovers: --read-only belongs to --check alone and refuses --write-baseline and --unmasked",
+            file=sys.stderr,
+        )
+        return 2
+    if readonly:
+        return _read_only_main(
+            [a for a in argv if a != "--read-only"], get, root, now, companies, hydrate
+        )
     if drain and not gate:
         print("cf_leftovers: --write-baseline belongs to --check", file=sys.stderr)
         return 2
     if gate:
         # Resolved at call time, so a test's monkeypatch of hydrate_credentials holds and no test reaches the real store.
-        held = _gate_credentials(hydrate or hydrate_credentials)
+        held = _gate_credentials(hydrate or hydrate_credentials, profiles)
         if held is not None:
             return held
     token, account = credentials()
@@ -1133,7 +1173,7 @@ if __name__ == "__main__":
     gate_args.parse(
         "cf_leftovers.py",
         sys.argv[1:],
-        switches=("--check", "--write-baseline", "--unmasked"),
+        switches=("--check", "--write-baseline", "--unmasked", "--read-only"),
         valued=("--baseline",),
     )
     raise SystemExit(main(sys.argv[1:]))
