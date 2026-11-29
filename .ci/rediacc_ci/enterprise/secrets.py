@@ -162,6 +162,8 @@ class Company:
     region: str
     cf_account_id: str
     r2_jurisdiction: str | None = None
+    # A bench company is not watched (operator ruling ASKED:2026-11-28T18:14Z), so its Worker is pushed an EMPTY ingest token instead of a derived one the ops-health Worker would accept.
+    bench: bool = False
 
     def __post_init__(self) -> None:
         _check_id(self.id)
@@ -610,7 +612,7 @@ def provision(
     merged = {**values, **base}
     payload = {k: merged[k] for k in PAYLOAD_KEYS}
     check_required(payload, cid)
-    payload[INGEST_KEY] = company_ingest_token(payload[INGEST_KEY], cid)
+    payload[INGEST_KEY] = "" if company.bench else company_ingest_token(payload[INGEST_KEY], cid)
 
     rc = _step(
         "pushing to the company Worker",

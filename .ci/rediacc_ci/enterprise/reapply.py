@@ -53,7 +53,9 @@ def resolve(reg: registry.Registry, key: str) -> dict:
         )
     if not live:
         if rows:
-            raise ReapplyError("company %s is removed; there is nothing to reapply" % wanted)
+            raise ReapplyError(
+                "company %s is removed; there is nothing to reapply" % key_of(str(rows[0]["id"]))
+            )
         raise ReapplyError("no company matches key %s" % wanted)
     return live[0]
 
@@ -88,7 +90,9 @@ def run(
     now: Callable[[], str] = onboarding.utc_now,
     out: Callable[[str], None] = print,
 ) -> onboarding.Outcome:
-    """Resolve `key`, read the stored row, and run `secrets` (with `configs` and `deploy` when drifted or asked); the Outcome names the key, never the id."""
+    """Resolve `key`, read the stored row, and run `secrets` (with `configs` and `deploy` when drifted or asked); the Outcome names the key, never the id.
+
+    A run that would redeploy the configs (drifted, or `deploy`) of a company whose stored allowlist is empty is refused with rc 1 before any step unless `empty_allowlist` confirms it, and that refusal comes BEFORE the `dry_run` branch, so a dry run of such a run is refused too rather than printing a plan it could not run."""
     try:
         row = resolve(registry.Registry(query, bench=bench), key)
     except (ReapplyError, registry.RegistryUnreachableError) as exc:

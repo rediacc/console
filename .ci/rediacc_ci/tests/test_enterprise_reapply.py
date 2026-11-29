@@ -187,6 +187,16 @@ def test_an_ambiguous_key_is_refused(monkeypatch):
     assert not [w for w in world.writes if "audit" in w or "onboarding" in w]
 
 
+def test_a_removed_company_named_by_its_full_id_is_refused_without_echoing_the_id():
+    """Review ac2f54ca.3: the removed-company refusal echoed the full id the operator typed."""
+    world = World()
+    world.seed(state="removed")
+    outcome, _ = _run(world, Recorder(), key=CID)
+    assert outcome.rc == 1
+    assert "is removed" in outcome.error
+    _no_identity(outcome.error)
+
+
 def test_a_removed_or_onboarding_company_is_refused():
     world = World()
     world.seed(state="removed")
@@ -337,6 +347,22 @@ def test_an_empty_allowlist_with_deploy_asked_is_refused():
     outcome, _ = _run(world, rec, deploy=True)
     assert outcome.rc == 1
     assert rec.calls == []
+
+
+def test_an_empty_allowlist_refusal_comes_before_the_dry_run_plan():
+    """Review 5b7e2f4d.2: the refusal sits before the dry-run branch, so a dry run of a run that could not go ahead is refused (rc 1, no plan printed)."""
+    world = World()
+    world.seed(digest="d-old", allow_ips="[]")
+    rec = Recorder(digest="d-new")
+    outcome, lines = _run(world, rec, dry_run=True)
+    assert outcome.rc == 1
+    assert "stored allowlist is empty" in outcome.error
+    assert lines == []
+    assert rec.calls == []
+    # control: confirmed, the same dry run prints its plan and writes nothing
+    outcome, lines = _run(world, Recorder(digest="d-new"), dry_run=True, empty_allowlist=True)
+    assert outcome.rc == 0
+    assert any("would run" in line for line in lines)
 
 
 def test_an_empty_allowlist_confirmed_runs_the_converge_steps():

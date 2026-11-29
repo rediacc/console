@@ -978,6 +978,7 @@ def live_actions(
             region=plan.region,
             cf_account_id=CF_ACCOUNT_ID,
             r2_jurisdiction=region_entry(plan.region).get("r2Jurisdiction"),
+            bench=plan.request.bench,
         )
         report = provision(company)
         return "%d created, %d reused, %d pushed" % (

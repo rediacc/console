@@ -1158,10 +1158,26 @@ def test_the_worker_gets_its_own_ingest_token_never_the_shared_one():
     assert other != token
 
 
+def test_a_bench_company_is_pushed_an_empty_ingest_token():
+    """Review c3de74a5.1: a bench company is not watched, so its Worker holds no token ops-health would accept."""
+    pushed = []
+
+    def push(_argv, stdin):
+        pushed.append(json.loads(stdin))
+        return 0
+
+    es.provision(company(bench=True), SHARED, store=FakeStore(), minter=FakeMinter(), push=push)
+    assert pushed[0]["OPS_HEALTH_INGEST_TOKEN"] == ""
+    assert SHARED["OPS_HEALTH_INGEST_TOKEN"] not in json.dumps(pushed[0])
+
+
 def test_a_missing_shared_ingest_token_is_refused_before_anything_is_written():
     store = FakeStore()
+    minter = FakeMinter()
     shared = {k: v for k, v in SHARED.items() if k != "OPS_HEALTH_INGEST_TOKEN"}
     with pytest.raises(es.SecretsError, match="OPS_HEALTH_INGEST_TOKEN"):
-        es.provision(company(), shared, store=store, minter=FakeMinter(), push=lambda _a, _s: 0)
+        es.provision(company(), shared, store=store, minter=minter, push=lambda _a, _s: 0)
     assert store.created == []
+    assert minter.r2_calls == []
+    assert minter.ses_calls == []
     assert "OPS_HEALTH_INGEST_TOKEN" in es.step_env_names("EU")
