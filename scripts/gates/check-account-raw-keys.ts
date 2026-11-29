@@ -58,7 +58,7 @@ import { pathToFileURL } from 'node:url';
 import { globSync } from 'glob';
 import { type BlockerValidationFailure, validateBlockerQuality } from '../lib/blocker-validator.js';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { type ControlCase, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { refuseFindings } from '../lib/findings-report.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
@@ -539,11 +539,7 @@ function loadLocales(dir: string): Map<string, Catalogs> {
 }
 
 async function main(): Promise<void> {
-  console.log('account-raw-keys controls');
-  if (summarizeControls(controls()) !== 0) {
-    console.error('controls failed; the gate cannot be trusted');
-    process.exit(1);
-  }
+  requireControls('account-raw-keys controls', controls());
   // `--selftest` adds the three-layer harness that used to be registered ahead of this gate (PLAN-tooling-code-reduction.md D4).
   if (foldedControl(() => import('../__tests__/check-account-raw-keys.control.ts'))) return;
 

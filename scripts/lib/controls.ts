@@ -110,6 +110,14 @@ export function summarizeControls(cases: ControlCase[], opts: RunControlsOptions
 }
 
 /**
+ * Print the gate's controls heading, run and summarize the cases, and exit 1 when any failed: the step every gate takes before it trusts its own verdict. The three account gates (i18n-key-usage, page-reachability, raw-keys) carried these five lines verbatim until check:ci-shape-duplication counted the third copy (2026-11-29).
+ */
+export function requireControls(heading: string, cases: ControlCase[]): void {
+  console.log(heading);
+  if (summarizeControls(cases) !== 0) refuse('controls failed; the gate cannot be trusted');
+}
+
+/**
  * Refuse: print a diagnostic to stderr and exit 1, never returning.
  *
  * WHY THIS EXISTS. `check:ci-shape-duplication` found the same ~5-line span in three

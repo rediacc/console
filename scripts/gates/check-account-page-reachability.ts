@@ -47,7 +47,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
-import { type ControlCase, summarizeControls } from '../lib/controls.js';
+import { type ControlCase, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
@@ -414,11 +414,7 @@ function controls(): ControlCase[] {
 // ---------------------------------------------------------------- main
 
 function main(): void {
-  console.log('account-page-reachability controls');
-  if (summarizeControls(controls()) !== 0) {
-    console.error('controls failed; the gate cannot be trusted');
-    process.exit(1);
-  }
+  requireControls('account-page-reachability controls', controls());
   if (foldedControl(() => import('../__tests__/check-account-page-reachability.control.ts')))
     return;
 
