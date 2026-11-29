@@ -1955,11 +1955,30 @@ async function traceIn(
     access,
     seconds: Math.round((Date.now() - started) / 100) / 10,
     logFiles: logCount,
-    outputTail: output.split('\n').slice(-15).join('\n'),
+    outputTail: outputTailOf(output),
     straceNotes,
     capped,
     logBytes,
   };
+}
+
+/** A line that names what failed: a vitest or pytest FAIL row, a cross mark, an assertion. */
+const FAILURE_LINE = /(^|\s)(FAIL|FAILED|×|✗)\s|AssertionError|^\s*Error: /;
+
+/**
+ * What a red gate's output shows under the trace: the lines naming what failed (at most 12, in order), then the last 15 lines. The last 15 alone ended inside npm's lifecycle error for a red check:test-cli (2026-11-29, PR-TASK 79b7e92e), so the failing test was never named and the red could not be told from a flake.
+ */
+export function outputTailOf(output: string): string {
+  const lines = output.split('\n');
+  const tail = lines.slice(-15);
+  const head = lines.slice(0, -15).filter((l) => FAILURE_LINE.test(l));
+  if (head.length === 0) return tail.join('\n');
+  return [
+    ...head.slice(0, 12),
+    ...(head.length > 12 ? [`... and ${head.length - 12} more failure line(s)`] : []),
+    '...',
+    ...tail,
+  ].join('\n');
 }
 
 // ---------------------------------------------------------------------------
@@ -3133,6 +3152,23 @@ async function selftest(): Promise<number> {
     vb.kind === 'whole-tree' && vb.reason.includes('no needs edge'),
     'build output read with no needs edge is whole-tree'
   );
+  {
+    const filler = Array.from({ length: 30 }, (_v, i) => `line ${i}`);
+    const red = [
+      ' ✓ src/a.test.ts (3 tests)',
+      ' FAIL  src/services/__tests__/b.test.ts > b > times out',
+      ...filler,
+    ].join('\n');
+    const shown = outputTailOf(red);
+    const plain = outputTailOf(filler.join('\n'));
+    check(
+      shown.includes('FAIL  src/services/__tests__/b.test.ts') &&
+        !shown.includes('src/a.test.ts') &&
+        shown.includes('line 29') &&
+        plain === filler.slice(-15).join('\n'),
+      'a red gate shows the line naming what failed before its last 15 lines; CONTROL: output with no failure line is the last 15 alone'
+    );
+  }
   const vbn = fold(buildAttr, view, ['build:www']);
   check(
     vbn.kind === 'paths' && vbn.paths.join(',') === 'a/one.txt',

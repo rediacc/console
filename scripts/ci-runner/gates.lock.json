@@ -12415,6 +12415,9 @@
     "slow": true,
     "budgetS": 60,
     "gate": true,
+    "needs": [
+      "build:www"
+    ],
     "paths": [
       ".ci/bootstrap.sh",
       ".ci/breakpoint/**/*.sh",

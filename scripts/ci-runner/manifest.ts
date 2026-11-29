@@ -11923,6 +11923,8 @@ export const GATES: readonly GateSpec[] = [
     slow: true,
     budgetS: 60,
     gate: true,
+    // Its package sweep reads packages/www/.astro/types.d.ts when the site is built (trace-honest, 2026-11-29): its GENERATED pattern skips dist and kin, not .astro. The edge holds until that pattern names .astro.
+    needs: ['build:www'],
     paths: [
       '.ci/bootstrap.sh',
       '.ci/breakpoint/**/*.sh',
