@@ -2470,6 +2470,9 @@
     "slow": true,
     "budgetS": 30,
     "gate": true,
+    "needs": [
+      "build:www"
+    ],
     "paths": [
       ".ci/rediacc_ci/__init__.py",
       ".ci/rediacc_ci/core/__init__.py",
@@ -3177,20 +3180,36 @@
     },
     "heavy": true,
     "paths": [
+      ".ci/config/mcp-surface.json",
       ".claude/skills/rdc/reference.md",
+      ".gitignore",
       ".npmrc",
+      "biome-plugins/**",
+      "biome.json",
       "package.json",
       "packages/cli/**",
       "packages/e2e-tests/package.json",
       "packages/json/package.json",
       "packages/locales/index.js",
       "packages/locales/package.json",
-      "packages/provisioning/**",
+      "packages/provisioning/package.json",
       "packages/shared/**",
       "packages/www/package.json",
+      "private/account",
       "private/renet",
       "rdc.sh",
-      "tsconfig.json"
+      "scripts/lib/runtmp.ts",
+      "scripts/lib/vitest-run-tmp.ts",
+      "tsconfig.json",
+      "workers/proxy/package.json",
+      "workers/proxy/src/org-executor-mcp.ts"
+    ],
+    "lists": [
+      "",
+      "packages",
+      "scripts",
+      "scripts/lib",
+      "workers/proxy/src"
     ],
     "pathsOrigin": "traced",
     "leaves": [
@@ -7039,6 +7058,7 @@
       ".ci/scripts/housekeeping",
       ".ci/scripts/infra",
       ".ci/scripts/lib",
+      ".ci/scripts/ops",
       ".ci/scripts/private",
       ".ci/scripts/private/license-mint",
       ".ci/scripts/quality",
@@ -23829,7 +23849,7 @@
       "packages/www/src/plugins/**",
       "scripts/**",
       ".ci/rediacc_ci/runtmp.py",
-      ".ci/scripts/test/smoke-test-preview.ts",
+      ".ci/scripts/**/*.ts",
       ".github/actions/profiler/index.js",
       ".npmrc",
       "eslint-rules/**/*.js",

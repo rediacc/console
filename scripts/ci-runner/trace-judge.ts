@@ -61,6 +61,8 @@ export const BUILD_PRODUCERS: ReadonlyArray<{ prefix: string; node: string }> = 
   { prefix: 'packages/provisioning/dist/', node: 'build:packages' },
   { prefix: 'packages/cli/dist/', node: 'build:cli' },
   { prefix: 'packages/www/dist/', node: 'build:www' },
+  // `astro build` (packages/www build) writes its generated types under .astro beside dist.
+  { prefix: 'packages/www/.astro/', node: 'build:www' },
 ];
 
 /** The manifest node that writes `rel` (a file under its output, or the output directory itself), or undefined when none does. */

@@ -1514,6 +1514,21 @@ async function selftest(): Promise<number> {
       `claimPool never overlaps a tree writer or two account-vitest gates, and still runs plain ones together (overlaps ${overlaps.join(' ') || 'none'}, peak ${peak})`
     );
   }
+  check(
+    traceFindings(
+      { ...entry, needs: ['build:www'] },
+      attr([], [], { buildOutput: ['packages/www/.astro/types.d.ts', 'packages/www/.astro'] }),
+      0,
+      new Set()
+    ).length === 0 &&
+      traceFindings(
+        entry,
+        attr([], [], { buildOutput: ['packages/www/.astro/types.d.ts'] }),
+        0,
+        new Set()
+      ).length === 1,
+    'astro build writes packages/www/.astro, so build:www covers a read or listing of it; CONTROL: without that needs edge it fails'
+  );
   // Setup: a gate whose producer this run did not build, or whose output is absent, is untraced, never judged.
   const own = new Set(['build:packages', 'build:cli']);
   const unbuilt = missingProducers(new Set(['build:packages', 'build:www']), own, () => true);
