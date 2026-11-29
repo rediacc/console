@@ -978,13 +978,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 2.2,
   },
   'check:ci-env-file-adoption': {
-    tracedAt: '2026-11-29T03:43Z',
-    tree: 'aceca2d7c6b15ec0496bca920f0787c8c7aa3931',
+    tracedAt: '2026-11-29T03:47Z',
+    tree: 'd0294835c42e5fee02439364bc17ff18a26dc3c3',
     verdict: 'paths',
     reads: 116,
     listed: 764,
     coveragePct: 1.3,
-    seconds: 0.6,
+    seconds: 0.4,
   },
   'check:ci-env-registry': {
     tracedAt: '2026-11-28T13:49Z',

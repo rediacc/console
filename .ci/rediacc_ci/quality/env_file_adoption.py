@@ -148,6 +148,8 @@ def _scan_set(root):
     """Tracked AND untracked-not-ignored shell files.
 
     `git ls-files` alone would leave a brand new script invisible to this sweep until somebody committed it, which is exactly the window in which a `set -a` gets written. `--others --exclude-standard` adds the new files without dragging in node_modules or anything else .gitignore already refuses.
+
+    THE TRACKED HALF KEEPS agent/; ONLY THE UNTRACKED WALK SKIPS IT (review 6cfea69e.1). A shell file under agent/ is swept the moment it is added to the index, so `git commit` cannot carry a `set -a` there past this gate, and CI, which never sees untracked files, sweeps every committed one. What the untracked walk gives up is a pre-commit warning on agent/ session scratch, which holds no shell today (`git ls-files agent | grep '\\.sh$'` was empty on 2026-11-29). Walking it back in cannot stay traceable: any listing at or below agent/ cites the `agent/*/STATE.md` record (its literal prefix is `agent`), so scripts/ci-runner/path-trace.ts would judge this gate whole-tree and every record-only commit would re-run it. Selftest controls 8 and 9 hold both halves.
     """
     seen = set()
     for extra in ([], ["--others", "--exclude-standard", *record_dirs.exclude_args()]):
@@ -236,7 +238,7 @@ def _write_fixture(d):
 @git_isolated
 def selftest():
     """Both directions on fixtures, before the real tree is touched."""
-    c = Controls("env file adoption", 7)
+    c = Controls("env file adoption", 9)
     root = paths.repo_root()
     tmp = pathlib.Path(tempfile.mkdtemp(dir=runtmp.shared("env-file-adoption-")))
     try:
@@ -321,6 +323,30 @@ def selftest():
         except RefusalError:
             refused = True
         c.truthy("VACUITY: a tree with zero shell files is a REFUSAL, not a pass", refused)
+
+        # 8. A TRACKED shell file under agent/ is swept: the record-directory exclude prunes only the untracked walk (review 6cfea69e.1), so a committed agent/ script cannot carry `set -a` past the gate.
+        # 9. CONTROL for 8: an UNTRACKED shell file outside agent/ is swept too, so the untracked half still sees a script before its first commit.
+        planted = 'set -a; . "$f"; set +a\n'
+        fx = tmp / "agent-fixture"
+        (fx / "agent" / "s1").mkdir(parents=True)
+        (fx / "scripts").mkdir()
+        subprocess.run(["git", "init", "-q", str(fx)], capture_output=True, check=False)
+        (fx / "agent" / "s1" / "tracked.sh").write_text(planted, encoding="utf-8")
+        (fx / "scripts" / "new.sh").write_text(planted, encoding="utf-8")
+        subprocess.run(
+            ["git", "-C", str(fx), "add", "--", "agent/s1/tracked.sh"],
+            capture_output=True,
+            check=False,
+        )
+        fx_findings, _n = check_sweep(fx)
+        c.truthy(
+            "a TRACKED agent/ shell file running `set -a` is a finding",
+            any(f.startswith("agent/s1/tracked.sh:1 ") for f in fx_findings),
+        )
+        c.truthy(
+            "CONTROL: an UNTRACKED shell file outside agent/ running `set -a` is a finding",
+            any(f.startswith("scripts/new.sh:1 ") for f in fx_findings),
+        )
 
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
