@@ -22,7 +22,7 @@ THE OWNER REGISTRY (agent/plans/PLAN-cloud-inventory.md, INV2). An object a row 
 
 THE GATE, `--check` (check:ci-cf-inventory). Both directions, judged against the shrink-only baseline `.ci/policy/cf-leftovers-baseline.json` (ids hash kind and name, so the file names nothing; `directions` lists the rule directions it holds): red on a finding of a held direction the baseline does not hold, on a held id that is gone (drain it with `--check --write-baseline`, which never adds an id to a held direction and seeds a direction only on its first write), on a direction no baseline holds yet, and on an exact registry row of a reapable class past its TTL (reap it, or `cf_inventory forget` it when the object is gone). An unreadable listing, inventory, company listing or baseline, or credentials the store cannot supply, is UNCHECKED, exit 2; a listing with no Worker is CANNOT RUN, exit 1; neither is ever green.
 
-WHERE THE CREDENTIALS COME FROM UNDER `--check`. The environment first; when either is unset, the gate hydrates itself through `rediacc_ci.core.bws_env` from the `cf-inventory` profile (the read-only CLOUDFLARE_INVENTORY_TOKEN the rotation tool mints as `cf-inventory-read`, bound as CLOUDFLARE_API_TOKEN), and from `deploy-workers` when the store cannot supply that one, because the ci-runner passes a gate no secret and a `${{ }}` env entry never reaches a local run. A machine with no bws token or no bws CLI cannot judge anything, so that one case is CANNOT RUN, exit 77, which the runner counts as blocked (scripts/ci-runner/pool.ts CANNOT_RUN) rather than red: an exit 2 there would stop every token-less ci:quick at the network preflight. A token the store refuses, or neither profile supplying both names, stays exit 2. In CI (ci-quality.yml, quality-security, push and schedule only: the token is release-only in .ci/config/bws-pr-path.json) the step's environment carries the inventory token from bws-secrets and no store is asked.
+WHERE THE CREDENTIALS COME FROM UNDER `--check`. The environment first; when either is unset, the gate hydrates itself through `rediacc_ci.core.bws_env` from the `cf-inventory` profile (the read-only CLOUDFLARE_INVENTORY_TOKEN the rotation tool mints as `cf-inventory-read`, bound as CLOUDFLARE_API_TOKEN), and from `deploy-workers` when the store cannot supply that one, because the ci-runner passes a gate no secret and a `${{ }}` env entry never reaches a local run. A machine with no bws token or no bws CLI cannot judge anything, so that one case is CANNOT RUN, exit 77, which the runner counts as blocked (scripts/ci-runner/pool.ts CANNOT_RUN) rather than red: an exit 2 there would stop every token-less ci:quick at the network preflight. A token the store refuses, or neither profile supplying both names, stays exit 2. In CI (ci-quality.yml, quality-security: the full gate on push and schedule, the read-only variant on a pull request from this repository; the token is same-repo in .ci/config/bws-pr-path.json) the step's environment carries the inventory token from bws-secrets and no store is asked.
 
 Exit status of the report: 0 whatever was found (a finding is a report line, never a failure). 1 when a listing could not be read or the environment is incomplete: an unreadable listing printed as "nothing found" is the vacuity this report must not have. The gate: 0 green, 1 red, 2 unchecked.
 
@@ -1019,16 +1019,16 @@ def hydrate_credentials(profile: str) -> dict[str, str]:
 
 
 def _gate_credentials(hydrate, profiles: tuple[str, ...] = CREDENTIAL_PROFILES) -> int | None:
-    """Fill CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID for `--check` when the environment lacks either, from the first of CREDENTIAL_PROFILES the store can supply. None when both are set or once filled; else the exit status (77 no store to ask, 2 no profile the store could supply)."""
-    token, account = credentials()
-    if token and account:
+    """Fill CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID for `--check` when the environment lacks either, trying each of CREDENTIAL_PROFILES in turn until both names are set.
+
+    Returns an exit status only for the two refusals decided here: 77 when there is no store to ask, 2 when no profile could be hydrated. None otherwise, including when a profile hydrated and the names are STILL unset: the caller's own `credentials()` check then produces the exit 2, so None never means "both are set".
+    """
+    if all(credentials()):
         return None
     bws_env = importlib.import_module("rediacc_ci.core.bws_env")
-    child: dict[str, str] = {}
     for at, profile in enumerate(profiles):
         try:
             child = hydrate(profile)
-            break
         except bws_env.RefusalError as refusal:
             lines = list(refusal.lines)
             for line in lines:
@@ -1053,11 +1053,13 @@ def _gate_credentials(hydrate, profiles: tuple[str, ...] = CREDENTIAL_PROFILES) 
                 file=sys.stderr,
             )
             return 2
-    # One literal per name, never a loop variable: the env registry (check:ci-python-env-registry) records each name at its call site and reads a computed one as `*name`.
-    if child.get("CLOUDFLARE_API_TOKEN") and not os.environ.get("CLOUDFLARE_API_TOKEN"):
-        os.environ["CLOUDFLARE_API_TOKEN"] = child["CLOUDFLARE_API_TOKEN"]
-    if child.get("CLOUDFLARE_ACCOUNT_ID") and not os.environ.get("CLOUDFLARE_ACCOUNT_ID"):
-        os.environ["CLOUDFLARE_ACCOUNT_ID"] = child["CLOUDFLARE_ACCOUNT_ID"]
+        # One literal per name, never a loop variable: the env registry (check:ci-env-registry) records each name at its call site and reads a computed one as `*name`.
+        if child.get("CLOUDFLARE_API_TOKEN") and not os.environ.get("CLOUDFLARE_API_TOKEN"):
+            os.environ["CLOUDFLARE_API_TOKEN"] = child["CLOUDFLARE_API_TOKEN"]
+        if child.get("CLOUDFLARE_ACCOUNT_ID") and not os.environ.get("CLOUDFLARE_ACCOUNT_ID"):
+            os.environ["CLOUDFLARE_ACCOUNT_ID"] = child["CLOUDFLARE_ACCOUNT_ID"]
+        if all(credentials()):
+            break
     return None
 
 

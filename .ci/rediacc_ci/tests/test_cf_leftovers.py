@@ -413,6 +413,23 @@ def test_a_store_without_the_inventory_token_falls_back_to_deploy_workers(
     assert "trying deploy-workers" in capsys.readouterr().err
 
 
+def test_a_profile_that_hydrates_without_the_token_falls_through_to_deploy_workers(
+    tree, monkeypatch
+):
+    """Review f7a31299.1: a profile that hydrated but left the token unset ended the loop, so deploy-workers was never tried."""
+    seed(tree)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
+    asked = []
+
+    def hydrate(profile):
+        asked.append(profile)
+        return {} if profile == "cf-inventory" else {"CLOUDFLARE_API_TOKEN": TOKEN}
+
+    assert check_with(tree, hydrate) == 0
+    assert asked == ["cf-inventory", "deploy-workers"]
+    assert cfl.credentials() == (TOKEN, "acct")
+
+
 def test_neither_profile_supplying_is_unchecked(tree, monkeypatch, capsys):
     seed(tree)
     monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
