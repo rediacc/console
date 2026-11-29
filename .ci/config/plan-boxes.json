@@ -2847,21 +2847,22 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 10,
-      "done": 0,
+      "open": 6,
+      "done": 4,
       "open_sigs": [
         "03822076",
         "0e3725c2",
-        "1e383f2b",
         "490a43e9",
-        "5ef9241c",
-        "6a561cf2",
         "6e6e5335",
         "a2c23333",
-        "cd813da5",
         "d87ceb08"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "1e383f2b",
+        "5ef9241c",
+        "6a561cf2",
+        "cd813da5"
+      ]
     },
     "agent/plans/PLAN-nightly-green.md": {
       "status": "proposed",
