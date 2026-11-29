@@ -1,5 +1,11 @@
 {
-  "description": "Account portal routes that no menu entry or in-app link reaches, each with the reason it is legitimate. Read by scripts/gates/check-account-page-reachability.ts. Shrink-only: the gate holds a ceiling equal to the entry count, so a new entry also needs that ceiling raised in the gate's code, where review sees it. A hidden page is fixed by linking it (lib/nav-config.ts or a button on its parent page), never by an entry here. Kinds: entry (an email, the CLI, an OAuth client or a shared link brings the user from outside the portal; the reason names that source, and the route seeds the walk because the user really does land there), redirect (the element is <Navigate>, a legacy alias whose target is checked as its own route), fallback (the catch-all not-found page).",
+  "description": [
+    "Account portal routes that no menu entry or in-app link reaches, each with the reason it is legitimate.",
+    "Read by scripts/gates/check-account-page-reachability.ts.",
+    "Shrink-only: the gate holds a ceiling equal to the entry count, so a new entry also needs that ceiling raised in the gate's code, where review sees it.",
+    "A hidden page is fixed by linking it (lib/nav-config.ts or a button on its parent page), never by an entry here.",
+    "Kinds: entry (an email, the CLI, an OAuth client or a shared link brings the user from outside the portal; the reason names that source, and the route seeds the walk because the user really does land there), redirect (the element is <Navigate>, a legacy alias whose target is checked as its own route), fallback (the catch-all not-found page)."
+  ],
   "entries": [
     {
       "route": "/account/magic-link/verify",

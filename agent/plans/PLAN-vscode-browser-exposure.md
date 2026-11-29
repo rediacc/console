@@ -50,6 +50,7 @@ Today `rdc vscode connect --browser` serves code-server from inside the repo san
   Accept: the signer Worker and account test files for the new method rc 0, and `npx tsc --noEmit -p private/account/tsconfig.json` rc 0
   After: V1
     (ticked) 2026-11-27T10:53:29Z by d778be9d: commit:51e6d3472b (account 69e56e3e7a gitlink, renet 5a4a9c0723); landed-tree: vitest vscode-token-signer+license-signer-scope 154 passed rc 0, go test ./pkg/router -run Gate rc 0, tsc workers/signer rc 0
+    (corrected 2026-11-29, review 3820926b.1) `npx tsc --noEmit -p private/account/tsconfig.json` rc 0 was run on the account commit b8962075 (the private/account gitlink at 51e6d3472b; its message records it, with the whole account suite at 441 files and 6087 tests rc 0).
 - [x] V4 [writer] account: `POST /console/repos/:guid/vscode-token` minting the Design 1 token behind the console plan and role gate, the "Open in VS Code" action on RepoDetail and the 60 s heartbeat; integration test for allowed, plan-refused and role-refused callers. Accept: `cd private/account && npm test -- console-vscode` rc 0
     (ticked) 2026-11-27T13:42:24Z by d778be9d: commit:2a3cf03258; V4 route+portal button (account 9fc81ad9); account console-vscode + web repo-detail-vscode rc 0 landed
 - [ ] V5 [writer] e2e on the VM fleet: expose, admit with a fresh token, refuse a stale one, idle reaper stops the container. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --test tests/vscode-expose.test.ts --fail-on-skip` rc 0

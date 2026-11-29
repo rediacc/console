@@ -43,4 +43,6 @@ The 07:13Z release served 500 on every /account/api/v1 route in eu, us and asia 
 | us | proxy | 20d3f151-64cb-4d28-b35d-51d0fe75ef22 | b5dbbb65-fa78-442e-93e2-1a3d99b392d7 |
 | asia | proxy | 2f0319d2-368e-4271-b1e5-b6baa18afa31 | edab1f8f-f4ef-40b9-b2c9-97dfd8c718a3 |
 
+(corrected 2026-11-29) The www rollback target differs per release: `9ae4e478-36f5-44d2-9061-936317cb9f2c` (rollback command above) is the version before the first 2026-11-28 release and its After is `1159ac52-a289-4119-8858-63bd42d0e186`; run 8's table lists `10cedd32-052a-4e9c-b676-6f4782221ea7`, the www version live immediately before run 8, so a rollback of run 8 uses `10cedd32-052a-4e9c-b676-6f4782221ea7` (`wrangler rollback 10cedd32-052a-4e9c-b676-6f4782221ea7 --config wrangler.toml` from workers/www) and each other Before id in the run 8 table, while the rollback line above applies only to the first release.
+
 D1 Time Travel bookmarks taken before run 8's migrations: account-eu `00000c21-00000000-00005131-50851c5a3052ba0a69bbe96ed8554867`, account-us `000002c2-00000000-00005131-fb5bdb4c50a3a8b03bc13fee1b7a0a57`, account-asia `000002d1-00000000-00005131-44e713e52476dee069846fff49f6a12e`. Rollback commands follow the pattern above (operator-run).

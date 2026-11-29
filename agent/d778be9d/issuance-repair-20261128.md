@@ -36,11 +36,15 @@ Ruling ASKED:2026-11-29T04:00Z (worklist #8ad00bb2). Candidates: rows whose over
 | us | 0 | 0 | 0 |
 | asia | 0 | 0 | 0 |
 
+(corrected 2026-11-29) 'Mismatches after' is counted against `resolveEffectiveLimits` at the account HEAD gitlink, which the deployed Workers predate; the 5 bench-eu blobs match the deployed rules (2000) and are the 5 mismatches against the undeployed ones, so the count stays 5 until the bench account deploy and a second re-sign.
+
 No production write, so no Time Travel bookmark was taken. `PUT /admin/subscriptions/:id {"maxRepoLicenseIssuancesPerMonth": null}` answered 400 Validation error on bench-eu: the deployed Worker predates account 5541323b, which made that field nullable (nothing was written). The bench-eu re-sign used `PUT {"maxActivations": <current value>}` (5 -> 5, plan unchanged, override absent), which sets licenseVisibleChanged in the deployed code. Each blob moved from sequence 1 to 2 and still carries 2000, because the deployed shared package predates ef2354f360, which scales issuance per licence. The five blobs match the deployed rules and differ only from the undeployed ones. Re-signing them is needed again after the bench account deploy that carries ef2354f360 and 5541323b.
 
 Exposure under the deployed (unscaled) rules: rows with a NULL override, a per-licence plan and more than 1 licence now resolve to the plan base until that deploy. eu 2 (BUSINESS active, 20 licences), us 4 (1 BUSINESS active, 40 licences; 3 PROFESSIONAL inactive), asia 2 (PROFESSIONAL inactive), bench-eu 6. None has a signed blob in production; the live issuance cap is the affected value.
 
 Production health after: eu 200, us 200, asia 200.
+
+(corrected 2026-11-29) This health reading follows the signed-blob regeneration, which wrote nothing in production. The commit message of the overrides-restore record (309072d838) cites eu 200, us 200, asia 200 as the result after the overrides restore below; this file holds that one reading and the overrides section records no separate health check, so the reading is not dated to the restore.
 
 ## Overrides restored under the deployed resolver (2026-11-29 ~04:20Z)
 

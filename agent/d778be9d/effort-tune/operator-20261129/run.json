@@ -78,5 +78,6 @@
    ],
    "precision": 1.0
   }
- ]
+ ],
+ "note": "2026-11-29 correction: this run is an operator ruling written by hand, not a ledger replay, so `rows` and `window_days` are 0 (no window was scanned). The n= counts in each change's reason are the per-key row counts in agent/ledgers/effort-outcomes.jsonl when the ruling was recorded."
 }
