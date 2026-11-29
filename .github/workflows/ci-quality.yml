@@ -2167,6 +2167,9 @@ jobs:
           npm run build:cli
           npm run build:www
           npx tsx scripts/ci-runner/trace-honest.ts --quick --mode trace --base "origin/${GITHUB_BASE_REF:-main}"
+        env:
+          # REQUIRED: the build:www above fetches the latest release from the GitHub API and throws when unauthenticated calls hit the shared 60/hour per-IP cap (see the "Build www (produces dist/route-manifest.json)" step). `github.token` is injected automatically and is read-only.
+          GITHUB_TOKEN: ${{ github.token }}
 
       # check:ci-i18n-media -> validate:content-media -> validate:tutorial-audio
       # asserts that every narration .mp3 referenced by a tutorial timeline
