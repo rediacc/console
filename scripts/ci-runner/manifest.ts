@@ -7665,6 +7665,35 @@ export const GATES: readonly GateSpec[] = [
     },
   },
   {
+    // The static half of check:ci-deploy-inventory (M1 to M4 over the rows, the configs, the workflows and the sources; no network, no credentials) so CI runs what it can ("CI tests EVERYTHING", operator ruling 2026-11-29). The company half stays local-only on check:ci-deploy-inventory.
+    // `--static` leaves the held company rows unjudged and never hydrates credentials; it still writes the gitignored cache.
+    id: 'check:ci-deploy-inventory-static',
+    run: 'npm run check:ci-deploy-inventory-static',
+    slow: true,
+    budgetS: 30,
+    gate: true,
+    // check:ci-gate-tree-writes: every run writes the gitignored cache the Stop hook's wl_deployinv reads.
+    mutex: ['tree:repo'],
+    writesTree: 'writes .ci/cache/deploy-inventory/last.json (gitignored), the cache wl_deployinv reports',
+    paths: [
+      '.ci/rediacc_ci/quality/deploy_inventory.py',
+      '.ci/rediacc_ci/housekeeping/cf_inventory.py',
+      '.ci/config/cloud-inventory.json',
+      '.ci/policy/deploy-inventory-baseline.json',
+      'regions.json',
+      'workers/*/wrangler*.toml',
+      '.github/workflows/*.yml',
+    ],
+    pathsOrigin: 'declared',
+    leaves: ['.ci/rediacc_ci/quality/deploy_inventory.py'],
+    ci: {
+      kind: 'step',
+      workflow: '.github/workflows/ci-quality.yml',
+      job: 'quality-security',
+      step: 'Deploy inventory (static half)',
+    },
+  },
+  {
     // The LIVE half that check:ci-bws-map declines by design: every name in .ci/config/bws-secret-map.json (and every stored-kind exemption in bws-unrequested.json) must still be a secret in the live `ci-shared` project, at its mapped UUID. Names and ids only; the listing is scripts/ops/bws-map-refresh.py's own `list_live`, which projects away the value before returning.
     // NO `paths:` DELIBERATELY. A secret is deleted in the Bitwarden web vault, never in a diff, so the one change this gate exists to catch touches no file; an entry without paths is always selected.
     id: 'check:ci-bws-map-live',

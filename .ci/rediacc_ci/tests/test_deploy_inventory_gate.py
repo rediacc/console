@@ -194,6 +194,18 @@ def test_a_static_run_leaves_held_company_rows_unjudged(tmp_path):
     assert DI.run_fixture(root)[0] == 1
 
 
+def test_the_static_half_alone_is_red_on_a_planted_defect(tmp_path):
+    """The CI half (check:ci-deploy-inventory-static, `--static`, no network): a planted M1 defect is red with no company listing, and the clean fixture is green."""
+    root = fixture(tmp_path)
+    baseline = root / ".ci/policy" / DI.BASELINE_NAME
+    buf = DI._Buf()
+    assert DI.check(root, companies=None, baseline_path=baseline, out=buf) == 0, buf.text
+    edit(root, lambda d: d["targets"][0].pop("capabilities"))
+    buf = DI._Buf()
+    assert DI.check(root, companies=None, baseline_path=baseline, out=buf) == 1
+    assert "RED M1 shared-region:north probe: not declared" in buf.text
+
+
 def test_a_write_without_the_company_half_is_refused(tmp_path):
     root = fixture(tmp_path)
     buf = DI._Buf()
