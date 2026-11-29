@@ -236,6 +236,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
+        },
+        {
           "id": "check:ci-source-rules",
           "evidence": "scripts/ci-runner/gates.lock.json:11754 (declared) names **"
         },
@@ -517,6 +521,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
+        },
+        {
           "id": "check:ci-source-rules",
           "evidence": "scripts/ci-runner/gates.lock.json:11754 (declared) names **"
         },
@@ -777,6 +785,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
+        },
+        {
           "id": "check:ci-source-rules",
           "evidence": "scripts/ci-runner/gates.lock.json:11754 (declared) names **"
         },
@@ -1031,6 +1043,10 @@
         {
           "id": "check:ci-shape-duplication",
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
+        },
+        {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-source-rules",
@@ -1340,6 +1356,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:4690 (declared) lists .ci/config"
         },
         {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
+        },
+        {
           "id": "check:ci-source-rules",
           "evidence": "scripts/ci-runner/gates.lock.json:11754 (declared) names **"
         },
@@ -1594,6 +1614,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
+        },
+        {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
         },
@@ -1840,6 +1864,10 @@
         {
           "id": "check:ci-shape-duplication",
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
+        },
+        {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-standalone-selftests",
@@ -2109,6 +2137,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:4690 (declared) lists .ci/config"
         },
         {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
+        },
+        {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
         },
@@ -2314,6 +2346,10 @@
         {
           "id": "check:ci-shape-duplication",
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
+        },
+        {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-standalone-selftests",
@@ -2539,6 +2575,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
+        },
+        {
           "id": "check:ci-standalone-selftests",
           "evidence": "scripts/ci-runner/gates.lock.json:4156 (declared) names **"
         },
@@ -2760,6 +2800,10 @@
         {
           "id": "check:ci-shape-duplication",
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
+        },
+        {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-standalone-selftests",
@@ -3029,6 +3073,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
         },
         {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
+        },
+        {
           "id": "check:ci-source-rules",
           "evidence": "scripts/ci-runner/gates.lock.json:11754 (declared) names **"
         },
@@ -3286,6 +3334,10 @@
         {
           "id": "check:ci-shape-duplication",
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
+        },
+        {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-source-rules",
@@ -3629,6 +3681,10 @@
         {
           "id": "check:ci-shape-duplication",
           "evidence": "scripts/ci-runner/gates.lock.json:1316 (declared) names **"
+        },
+        {
+          "id": "check:ci-skip-constructs",
+          "evidence": "scripts/ci-runner/gates.lock.json:13374 (declared) names **"
         },
         {
           "id": "check:ci-source-rules",

@@ -32,6 +32,7 @@
     "check:ci-workflow-gates": ".ci/scripts/security/check_workflow_gates.py",
     "check:ci-content-quality": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.content_quality",
     "check:ci-prose-style": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.prose_style",
+    "check:ci-skip-constructs": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.skip_constructs",
     "check:ci-editorconfig": ".ci/scripts/quality/check_editorconfig.py",
     "check:ci-cli-contract": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.cli_contract",
     "check:ci-command-planes": "tsx packages/cli/scripts/check-command-planes.ts",

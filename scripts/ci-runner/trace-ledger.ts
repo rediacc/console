@@ -2863,6 +2863,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.3,
     seconds: 3.3,
   },
+  'check:ci-skip-constructs': {
+    tracedAt: '2026-11-29T08:20Z',
+    tree: '92b8ec659c08d963eaeaff6f5619c596504b8f6b',
+    verdict: 'paths',
+    reads: 3123,
+    listed: 4,
+    coveragePct: 27.1,
+    seconds: 5.3,
+  },
   'check:ci-solution-video-engine': {
     tracedAt: '2026-11-24T09:15Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',

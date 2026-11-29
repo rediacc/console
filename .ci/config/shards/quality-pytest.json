@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-11-29T04:10:14.701Z",
+  "generatedAt": "2026-11-29T08:26:41.257Z",
   "legs": [
     {
       "index": 1,
@@ -995,6 +995,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_record_paths.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_scope_mirrors.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_scrub_sentinel_empty.py",
+        "pytest:.ci/rediacc_ci/tests/gates/test_gate_skip_constructs.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_skip_plan_reconcile.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_skip_release_channel_pointer.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_stage_artifacts_channel.py",
