@@ -292,13 +292,20 @@ export function record(repoRoot: string): number {
 
 /** The per-unit carry controls; run.ts --selftest calls it so the runner selftest covers them (PLAN-ciquick-gate-contract K7). */
 export function accountUnitCarrySelftest(): number {
+  return accountUnitCarryCounted().failures === 0 ? 0 : 1;
+}
+
+/** The same controls with their tallies, so run.ts counts every assertion in its own total (review 90ffe554.1). */
+export function accountUnitCarryCounted(): { failures: number; assertions: number } {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'acct-carry-'));
   const w = (rel: string, body: string): void => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), body);
   };
   let bad = 0;
+  let assertions = 0;
   const check = (ok: boolean, what: string): void => {
+    assertions++;
     process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${what}\n`);
     if (!ok) bad++;
   };
@@ -449,7 +456,7 @@ export function accountUnitCarrySelftest(): number {
     'CONTROL: the same wide unit over the real wide roots hashes'
   );
   fs.rmSync(root, { recursive: true, force: true });
-  return bad === 0 ? 0 : 1;
+  return { failures: bad, assertions };
 }
 
 if (

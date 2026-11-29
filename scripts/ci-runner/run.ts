@@ -45,7 +45,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { accountUnitCarrySelftest } from './account-unit-carry';
+import { accountUnitCarryCounted } from './account-unit-carry';
 import { CARRIED_REL, carryRangeProblem, treeChainBetween } from './advance-carry';
 import {
   CORES_ENV,
@@ -3029,6 +3029,15 @@ async function selftest(): Promise<number> {
         require_(ran === 2 && !has('K'), 'a failing selftest in a lease records no pass marker');
         await drive(true, false, 0);
         require_(ran === 3 && has('K'), 'a passing selftest in a lease records the marker');
+        // Review 89e3db64.1: a red outside a lease erases the marker a lease left for the same content.
+        const mainRed = await drive(false, false, 1);
+        require_(
+          ran === 4 && mainRed === 1 && !has('K'),
+          'a failing selftest outside a lease deletes the marker for its key'
+        );
+        await drive(true, false, 0);
+        require_(ran === 5 && has('K'), 'CONTROL: the marker is back before the next assertions');
+        ran = 3;
         const skipped = await drive(true, false, 1);
         require_(
           ran === 3 && skipped === 0 && logged.some((t) => t.includes('skipped')),
@@ -4122,12 +4131,16 @@ async function selftest(): Promise<number> {
       const realLoadavg = os.loadavg;
       const wallStart = Date.now();
       let realReads = 0;
-      os.loadavg = () => {
+      const poisonedLoadavg = (): number[] => {
         realReads += 1;
         return [1000, 1000, 1000];
       };
+      const unpoisonLoadavg = (): void => {
+        os.loadavg = realLoadavg;
+      };
+      os.loadavg = poisonedLoadavg;
       // Review c84337dc.1: this call runs before the try whose finally restores os.loadavg, so a throw here restores it itself rather than leaving the poison installed.
-      // Review fbee353e.1: the restore-on-throw path is a helper the selftest drives directly, so it cannot regress unnoticed.
+      // Review fbee353e.1, eb61b045.1/.2: the restore-on-throw path is a helper the selftest drives directly, and it is driven with the production closure (`unpoisonLoadavg`, the one the guarded call below passes) so a no-op restore there fails the selftest.
       const restoreOnThrow = <T>(fn: () => T, restore: () => void): T => {
         try {
           return fn();
@@ -4154,11 +4167,23 @@ async function selftest(): Promise<number> {
         restoredOnThrow && rethrown,
         'restoreOnThrow must run its restore and rethrow when the guarded call throws'
       );
+      // The production restore closure itself: a throw while the poison is installed must leave the real os.loadavg back, then the poison goes in again for the real call.
+      let realRestored = false;
+      try {
+        restoreOnThrow(() => {
+          throw new Error('planted');
+        }, unpoisonLoadavg);
+      } catch {
+        realRestored = os.loadavg === realLoadavg;
+      }
+      require_(
+        realRestored,
+        'the production restore closure puts the real os.loadavg back when the guarded call throws'
+      );
+      os.loadavg = poisonedLoadavg;
       const poisonSeen = restoreOnThrow(
         () => loadGateFor(undefined, false)?.read(),
-        () => {
-          os.loadavg = realLoadavg;
-        }
+        unpoisonLoadavg
       );
       const poisonReads = realReads;
       realReads = 0;
@@ -4952,8 +4977,9 @@ async function selftest(): Promise<number> {
   for (const row of learned.table) process.stdout.write(`ci-runner: ${row}\n`);
 
   // THE ACCOUNT PER-UNIT CARRY (PLAN-ciquick-gate-contract K7): one changed vitest file re-runs one unit, an unrelated change carries all. Its controls print their own ok/FAIL lines; a non-zero return is one failure here.
+  const accountCarry = accountUnitCarryCounted();
   require_(
-    accountUnitCarrySelftest() === 0,
+    accountCarry.failures === 0,
     'account-unit-carry: its selftest failed (FAIL lines above)'
   );
 
@@ -4976,7 +5002,7 @@ async function selftest(): Promise<number> {
     ledgerCheck,
     streamCheck,
     learned,
-  ].reduce((n, r) => n + r.assertions, timeoutAssertions);
+  ].reduce((n, r) => n + r.assertions, timeoutAssertions + accountCarry.assertions);
   const total = requireCount + subAssertions;
   const ownCount = requireCount;
   // Sub-selftests alone count above the total floor, so require_ has its own: 188 calls counted when this was written.
@@ -7228,7 +7254,14 @@ async function selftestCached(
     log: (text) => process.stderr.write(text),
   }
 ): Promise<number> {
-  if (!io.inLease) return io.run();
+  if (!io.inLease) {
+    const rc = await io.run();
+    // A red here disproves a lease's earlier pass over the same content just as a red in the lease does: the marker is keyed by content, not by tree, so a main-checkout red erases it. The key is read only on a red, the cost of the hash is not paid by a pass.
+    if (rc !== 0)
+      // tree-write: safe the pass marker sits under the home directory (the selftest passes a temp dir), outside every tree
+      fs.rmSync(path.join(io.passDir, io.key()), { force: true });
+    return rc;
+  }
   const before = io.key();
   const marker = path.join(io.passDir, before);
   if (!io.force && fs.existsSync(marker)) {

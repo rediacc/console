@@ -921,7 +921,10 @@ export function carriedOnly(
   today: string = new Date().toISOString().slice(0, 10)
 ): boolean {
   if (receipt === undefined || receipt.whole !== true) return false;
-  const failed = (receipt.failed ?? []).filter((g): g is string => typeof g === 'string');
+  const rawFailed: unknown = receipt.failed ?? [];
+  // A `failed` that is not a list of gate ids is a damaged receipt, which the guard refuses (block_unverified_push `failed-damaged`): a non-string entry is never dropped to let the strings beside it decide.
+  if (!Array.isArray(rawFailed) || !rawFailed.every((g) => typeof g === 'string')) return false;
+  const failed = rawFailed as string[];
   // A gate that could not run here (`blocked`) is admitted by the guard as it is, so it does not decide this either.
   if (failed.length === 0) return false;
   const carry = readCarry(carriedText, today);
@@ -2481,6 +2484,7 @@ export async function quickCloneSelftest(
         !carriedOnly(redOn(['a']), doc(star, keyed)) &&
         !carriedOnly({ whole: true, exitCode: 0, failed: [] }, doc(star)) &&
         !carriedOnly(redOn(['a']), undefined) &&
+        !carriedOnly({ ...redOn(['a']), failed: ['a', 5] as unknown as string[] }, doc(star)) &&
         !carriedOnly(redOn(['a']), doc({ ...star, reason: 'r'.repeat(159) })) &&
         !carriedOnly(redOn(['a']), doc({ ...star, reason: 'r'.repeat(200) })) &&
         !carriedOnly(

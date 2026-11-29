@@ -4903,6 +4903,42 @@ async function selftest(): Promise<number> {
     `temp: a throw inside traceCommand leaves no log dir (threw ${threw}, leaked ${fs.readdirSync(runRoot('path-trace-')).length - before})`
   );
 
+  // Review a33009c0.3: repoView refuses a root with no tracked file (a lost corpus), and still reads one that has a tracked file.
+  {
+    const vac = fs.mkdtempSync(path.join(os.tmpdir(), 'repoview-vacuous-'));
+    try {
+      spawnSync('git', ['init', '-q'], { cwd: vac });
+      let refused = '';
+      try {
+        repoView(vac);
+      } catch (e) {
+        refused = String(e);
+      }
+      check(
+        refused.includes('VACUOUS'),
+        'repoView: a git root with no tracked file is refused as VACUOUS, not read as an empty view'
+      );
+      // The record set is read by the same call; an empty one (left untracked) lets the view build.
+      const policyFile = policyPath('record-paths.json', vac);
+      fs.mkdirSync(path.dirname(policyFile), { recursive: true });
+      fs.writeFileSync(policyFile, '{"records":[]}');
+      fs.writeFileSync(path.join(vac, 'f.txt'), 'x');
+      spawnSync('git', ['add', 'f.txt'], { cwd: vac });
+      let files: string[] = [];
+      try {
+        files = repoView(vac).files;
+      } catch {
+        /* the check below reports it */
+      }
+      check(
+        files.length === 1 && files[0] === 'f.txt',
+        'CONTROL: the same root with one tracked file yields a view of exactly that file'
+      );
+    } finally {
+      fs.rmSync(vac, { recursive: true, force: true });
+    }
+  }
+
   console.log(`path-trace selftest: ${n - bad}/${n} passed`);
   return bad === 0 ? 0 : 1;
 }
