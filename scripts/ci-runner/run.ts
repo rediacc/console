@@ -128,11 +128,15 @@ import {
   DEFAULT_SCHED,
   type GateCost,
   type GateResult,
+  LOAD_POLL_MS,
+  LOAD_WAIT_MAX_MS,
   type LoadGate,
   type LoadWaitState,
   loadVerdict,
+  type PoolClock,
   type PoolLease,
   planAdmission,
+  realClock,
   releasedGrant,
   runPool,
   type Sched,
@@ -187,7 +191,7 @@ import {
   selectSelftest,
 } from './select';
 import { legIds, parseShardManifest, shardManifestPath } from './shard-manifest';
-import { predictMakespan, reclaimLoopSelftest, schedulerSelftest } from './sim';
+import { predictMakespan, reclaimLoopSelftest, schedulerSelftest, virtualClock } from './sim';
 import { cacheDirFor } from './typecheck-cache-dir';
 import { unitsFrom } from './unit-enumerators';
 
@@ -4069,16 +4073,30 @@ async function selftest(): Promise<number> {
       mine === 0,
       `the lone gate's tokens must be released when the pool drains, ${mine} held`
     );
-    // LOAD-AWARE ADMISSION (L1, pool.ts LoadGate): a fake load of 2C starts no gate while it lasts, prints the wait message once, and the bound ends the wait; a fake 0.5C starts the gates at once; a load that falls ends the wait early.
+    // LOAD-AWARE ADMISSION (L1, pool.ts LoadGate): a fake load of 2C starts no gate while it lasts, prints the wait message once, and the bound ends the wait; a fake 0.5C starts the gates at once; a load that falls ends the wait early. Every run here is on a virtual clock (sim.ts virtualClock) with an injected load reader and core count, at the production bound and poll (LOAD_WAIT_MAX_MS, LOAD_POLL_MS), so no wall time, timer or host load reaches a verdict: on 2026-11-29 the real-time version went red under ci:quick on a host at load 20-60, when a 50 ms event-loop stall between two 10 ms polls read as a silent gap, restarted the hold clock and printed the wait message twice.
     {
+      // Set when the runs lose the race to the real timer: every reader then reports no load, so an abandoned pool starts its gate on its next poll and the failure ends the process promptly instead of holding it for the leaked real waits.
+      const batch = { abandoned: false };
       const loadRun = async (
-        read: () => number | undefined,
-        maxWaitMs: number
-      ): Promise<{ startedAt: number[]; said: string[]; ms: number; ok: boolean }> => {
-        const t1 = Date.now();
+        read: (now: number) => number | undefined,
+        opts: {
+          clock?: PoolClock;
+          maxWaitMs?: number;
+          pollMs?: number;
+          batch?: { abandoned: boolean };
+        } = {}
+      ): Promise<{ startedAt: number[]; said: string[]; ok: boolean }> => {
+        const clock = opts.clock ?? virtualClock();
+        const t1 = clock.now();
         const startedAt: number[] = [];
         const said: string[] = [];
-        const load: LoadGate = { read, cores: 4, maxWaitMs, pollMs: 10, say: (m) => said.push(m) };
+        const load: LoadGate = {
+          read: () => (opts.batch?.abandoned === true ? undefined : read(clock.now() - t1)),
+          cores: 4,
+          maxWaitMs: opts.maxWaitMs ?? LOAD_WAIT_MAX_MS,
+          pollMs: opts.pollMs ?? LOAD_POLL_MS,
+          say: (m) => said.push(m),
+        };
         const out = await runPool([syntheticSpec('selftest:load-a', 'true')], {
           jobs: 4,
           heavyLimit: 1,
@@ -4087,47 +4105,134 @@ async function selftest(): Promise<number> {
           sched: 'cores',
           budget: { cores: 4, epsilon: 0, maxProcs: 8, memMb: 64 * 1024 },
           load,
+          clock,
           exec: async () => {
-            startedAt.push(Date.now() - t1);
+            startedAt.push(clock.now() - t1);
             return { code: 0, stdout: '', stderr: '', ms: 1 };
           },
         });
-        return { startedAt, said, ms: Date.now() - t1, ok: out.every((r) => r.status === 'ok') };
+        return { startedAt, said, ok: out.every((r) => r.status === 'ok') };
       };
-      const high = await loadRun(() => 8, 150);
+      // ISOLATION: the simulated runs below see a real host load of 1000 (os.loadavg patched for their duration) and race a real 10 s timer. A pool that read the real load or slept on a real timer would hold `calm`, or need 120 s of wall for `high`, and fail here.
+      const STALL_MS = 60;
+      const realLoadavg = os.loadavg;
+      const wallStart = Date.now();
+      os.loadavg = () => [1000, 1000, 1000];
+      let simulated:
+        | {
+            high: Awaited<ReturnType<typeof loadRun>>;
+            calm: Awaited<ReturnType<typeof loadRun>>;
+            falling: Awaited<ReturnType<typeof loadRun>>;
+            unread: Awaited<ReturnType<typeof loadRun>>;
+            stalled: Awaited<ReturnType<typeof loadRun>>;
+            fired: number;
+          }
+        | 'real-timer';
+      try {
+        let realTimer: NodeJS.Timeout | undefined;
+        simulated = await Promise.race([
+          (async () => {
+            const counted = virtualClock();
+            const high = await loadRun(() => 8, { clock: counted, batch });
+            const calm = await loadRun(() => 2, { batch });
+            const falling = await loadRun((t) => (t < 6_000 ? 8 : 1), { batch });
+            const unread = await loadRun(() => undefined, { batch });
+            // A reader that blocks the real event loop for STALL_MS on every poll, past the 50 ms silent-gap line of a 10 ms poll: real time passes, virtual time does not, so the hold stays one wait.
+            const stalled = await loadRun(
+              () => {
+                const until = Date.now() + STALL_MS;
+                while (Date.now() < until) {
+                  /* a real stall, the stressor of the 2026-11-29 flake */
+                }
+                return 8;
+              },
+              { maxWaitMs: 150, pollMs: 10, batch }
+            );
+            return { high, calm, falling, unread, stalled, fired: counted.fired };
+          })(),
+          new Promise<'real-timer'>((resolve) => {
+            realTimer = setTimeout(() => resolve('real-timer'), 10_000);
+          }),
+        ]);
+        clearTimeout(realTimer);
+      } finally {
+        os.loadavg = realLoadavg;
+      }
+      batch.abandoned = simulated === 'real-timer';
+      const wallMs = Date.now() - wallStart;
       require_(
-        high.ok &&
-          high.startedAt.length === 1 &&
-          high.startedAt[0] >= 150 &&
-          high.said.length === 2 &&
-          /holding gate starts/.test(high.said[0]) &&
-          /starting gates anyway/.test(high.said[1]),
-        `a load of 2C must hold every start until the bound, print the wait message and the bound message once each, then start the gate, got ${JSON.stringify(high)}`
+        simulated !== 'real-timer',
+        `the simulated load runs must finish on virtual time, but 10 s of wall passed (a real timer or a real-time wait leaked into the pool)`
       );
-      const calm = await loadRun(() => 2, 150);
-      require_(
-        calm.ok && calm.startedAt.length === 1 && calm.startedAt[0] < 100 && calm.said.length === 0,
-        `a load of 0.5C must start the gate at once and print nothing, got ${JSON.stringify(calm)}`
-      );
-      const t2 = Date.now();
-      const falling = await loadRun(() => (Date.now() - t2 < 60 ? 8 : 1), 5_000);
-      require_(
-        falling.ok &&
-          falling.startedAt[0] >= 50 &&
-          falling.startedAt[0] < 1_000 &&
-          falling.said.length === 1,
-        `a load that falls must end the wait before the bound, got ${JSON.stringify(falling)}`
-      );
+      if (simulated !== 'real-timer') {
+        const { high, calm, falling, unread, stalled, fired } = simulated;
+        require_(
+          high.ok &&
+            high.startedAt.length === 1 &&
+            high.startedAt[0] >= LOAD_WAIT_MAX_MS &&
+            high.startedAt[0] <= LOAD_WAIT_MAX_MS + LOAD_POLL_MS &&
+            high.said.length === 2 &&
+            /holding gate starts for up to 120 s/.test(high.said[0]) &&
+            /starting gates anyway/.test(high.said[1]) &&
+            fired >= LOAD_WAIT_MAX_MS / LOAD_POLL_MS,
+          `a load of 2C must hold every start until the bound, print the wait message and the bound message once each, then start the gate, got ${JSON.stringify({ ...high, fired })}`
+        );
+        require_(
+          calm.ok &&
+            calm.startedAt.length === 1 &&
+            calm.startedAt[0] === 0 &&
+            calm.said.length === 0,
+          `a load of 0.5C must start the gate at once and print nothing, whatever the real host's load, got ${JSON.stringify(calm)}`
+        );
+        require_(
+          falling.ok &&
+            falling.startedAt[0] >= 6_000 &&
+            falling.startedAt[0] <= 6_000 + LOAD_POLL_MS &&
+            falling.said.length === 1,
+          `a load that falls must end the wait before the bound, at the first poll after it falls, got ${JSON.stringify(falling)}`
+        );
+        require_(
+          unread.ok && unread.startedAt[0] === 0 && unread.said.length === 0,
+          `a machine that reports no load must never hold, got ${JSON.stringify(unread)}`
+        );
+        require_(
+          stalled.ok &&
+            stalled.said.length === 2 &&
+            stalled.startedAt[0] >= 150 &&
+            stalled.startedAt[0] <= 160,
+          `a reader that stalls the real event loop must not split a simulated hold, got ${JSON.stringify(stalled)}`
+        );
+        require_(
+          wallMs < 10_000,
+          `the simulated load runs took ${wallMs} ms of wall; virtual time must not wait on real time`
+        );
+      }
+      // CONTROL for the stall: the same STALL_MS stall on the REAL clock, three times, splits the hold into a fresh wait per stall (the 2026-11-29 shape), so the stressor above is one that the virtual clock is shown to absorb, not one that never mattered.
+      {
+        let stalls = 3;
+        const real = await loadRun(
+          () => {
+            if (stalls > 0) {
+              stalls -= 1;
+              const until = Date.now() + STALL_MS;
+              while (Date.now() < until) {
+                /* a real stall */
+              }
+            }
+            return 8;
+          },
+          { clock: realClock, maxWaitMs: 150, pollMs: 10 }
+        );
+        require_(
+          real.ok && real.said.filter((m) => /holding gate starts/.test(m)).length >= 2,
+          `CONTROL: on the real clock a ${STALL_MS} ms stall per poll must restart the hold (the flake's shape); it did not, so the stall control proves nothing, got ${JSON.stringify(real)}`
+        );
+      }
       require_(
         loadGateFor(undefined, false) !== undefined &&
           loadGateFor(2, false) === undefined &&
           loadGateFor(undefined, true) === undefined,
         'the load gate is built only for a run with no --jobs and no inherited grant'
-      );
-      const unread = await loadRun(() => undefined, 150);
-      require_(
-        unread.ok && unread.startedAt[0] < 100 && unread.said.length === 0,
-        `a machine that reports no load must never hold, got ${JSON.stringify(unread)}`
       );
       // A hold clock left armed across a gap with no reading must restart, not end the next wait at once (review c2c50947.1).
       const gate: LoadGate = { read: () => 8, cores: 4, maxWaitMs: 120_000, pollMs: 2_000 };

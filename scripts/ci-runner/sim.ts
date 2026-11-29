@@ -22,6 +22,7 @@ import {
   type GateCost,
   type IdleReader,
   LEASE_POLL_MS,
+  type PoolClock,
   type PoolOptions,
   planAdmission,
   RECLAIM_HEADROOM,
@@ -34,6 +35,47 @@ import {
   SETTLE_MS,
 } from './pool';
 import { type CpuTick, idleCoreMsBetween } from './report';
+
+/**
+ * A SIMULATED CLOCK for runPool (PoolClock). Time starts at `start` and moves only when the process has nothing else to do: once the microtasks drain (one setImmediate turn), it jumps straight to the earliest pending timer and fires it. So a pool whose gates resolve without real I/O runs a 120 s load hold in a few ms of wall time, and no event-loop stall, host load or wall clock can change what it observes: on 2026-11-29 a real-time selftest on a host at load 20-60 saw a 50 ms stall between two polls, read it as a silent gap, restarted its hold clock and printed the wait message twice. `fired` counts the timers it has fired, for a test that asserts the wait went through it.
+ */
+export function virtualClock(start = 0): PoolClock & { readonly fired: number } {
+  let t = start;
+  let seq = 0;
+  let fired = 0;
+  let pumping = false;
+  const timers: { at: number; seq: number; fire: () => void }[] = [];
+  const pump = (): void => {
+    pumping = false;
+    timers.sort((a, b) => a.at - b.at || a.seq - b.seq);
+    const next = timers.shift();
+    if (next === undefined) return;
+    t = Math.max(t, next.at);
+    fired += 1;
+    next.fire();
+    schedule();
+  };
+  const schedule = (): void => {
+    if (pumping || timers.length === 0) return;
+    pumping = true;
+    setImmediate(pump);
+  };
+  return {
+    now: () => t,
+    setTimer: (ms, fire) => {
+      const entry = { at: t + Math.max(0, ms), seq: seq++, fire };
+      timers.push(entry);
+      schedule();
+      return () => {
+        const i = timers.indexOf(entry);
+        if (i >= 0) timers.splice(i, 1);
+      };
+    },
+    get fired() {
+      return fired;
+    },
+  };
+}
 
 interface SimGate {
   id: string;

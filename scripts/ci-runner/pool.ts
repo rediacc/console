@@ -222,7 +222,28 @@ export interface PoolOptions {
   releasePollMs?: number;
   /** Load-aware admission (LoadGate). Absent means the budget and the lease alone decide, as before it existed. */
   load?: LoadGate;
+  /** The pool's clock and timers (PoolClock). Absent means the real ones (realClock); the selftest passes a virtual clock (sim.ts virtualClock) so no wall time or host load can reach its verdict. */
+  clock?: PoolClock;
 }
+
+/**
+ * WHERE THE POOL READS TIME. Every timestamp the pool takes (readyAt, startAt, endAt, the load hold clock, a lease hold) and every wait it sleeps goes through this, so a test can run the pool on simulated time. A timestamp compared against a lease's `openedAt` must share the clock's base, which the real clock and a real lease do.
+ */
+export interface PoolClock {
+  /** Milliseconds on this clock's base (epoch ms for the real clock). */
+  now(): number;
+  /** Call `fire` once `ms` have passed on this clock; the returned function cancels it. */
+  setTimer(ms: number, fire: () => void): () => void;
+}
+
+/** The real clock: Date.now and setTimeout. */
+export const realClock: PoolClock = {
+  now: () => Date.now(),
+  setTimer: (ms, fire) => {
+    const timer = setTimeout(fire, ms);
+    return () => clearTimeout(timer);
+  },
+};
 
 /**
  * THE LEARNED ORDER as the pool reads it (agent/plans/PLAN-gate-scheduling-learned.md section 5, built by rank.ts). Two keys over today's priority: pinned gates first, by today's priority; then preflight, in its admission order; then every other gate by `value` (p_red / wall), highest first, today's priority breaking ties. Ordering only: admission, budgets and claims are untouched.
@@ -1349,6 +1370,7 @@ export async function runPool(
   opts: PoolOptions
 ): Promise<GateResult[]> {
   const byId = indexById(specs);
+  const clock = opts.clock ?? realClock;
   const results = new Map<string, GateResult>();
   const unstarted = new Set(specs.map((spec) => spec.id));
   const running = new Map<string, Promise<{ id: string; outcome: ExecOutcome; endAt: number }>>();
@@ -1456,7 +1478,7 @@ export async function runPool(
       const fit = fitToLease(gate, held - before);
       if (fit === undefined) {
         await lease.reconcile(before);
-        holdForLease(spec.id, Date.now());
+        holdForLease(spec.id, clock.now());
         return false;
       }
       if (fit.gate.cores + FIT_TOLERANCE < gate.cores)
@@ -1465,7 +1487,7 @@ export async function runPool(
       if (fit.over !== undefined) overLease.set(spec.id, fit.over);
     }
     unstarted.delete(spec.id);
-    const now = Date.now();
+    const now = clock.now();
     inFlight.set(spec.id, { gate, endsAt: now + gate.estMs });
     startAt.set(spec.id, now);
     if (gate.borrowed !== undefined) borrows.set(spec.id, { from: now, cores: gate.borrowed });
@@ -1476,7 +1498,7 @@ export async function runPool(
       spec.id,
       opts
         .exec(spec, { cores: grant, leaseHeld: lease?.held === true })
-        .then((outcome) => ({ id: spec.id, outcome, endAt: Date.now() }))
+        .then((outcome) => ({ id: spec.id, outcome, endAt: clock.now() }))
     );
     return true;
   };
@@ -1508,7 +1530,7 @@ export async function runPool(
       .filter((spec) => (spec.needs ?? []).every((need) => results.get(need)?.status === 'ok'))
       .sort(rank);
 
-    const now = Date.now();
+    const now = clock.now();
     for (const spec of ready) if (!readyAt.has(spec.id)) readyAt.set(spec.id, now);
 
     // Released cores go back to the lease before it is read, so this pass and every neighbour see them free.
@@ -1567,14 +1589,14 @@ export async function runPool(
           1,
           Math.min(
             loadHeld ? (opts.load?.pollMs ?? LOAD_POLL_MS) : pollMs,
-            (pass.wakeAt ?? Number.POSITIVE_INFINITY) - Date.now()
+            (pass.wakeAt ?? Number.POSITIVE_INFINITY) - clock.now()
           )
         )
       : undefined;
 
     if (running.size === 0 && unstarted.size > 0 && ready.length > 0) {
       if (nap !== undefined) {
-        await new Promise((resolve) => setTimeout(resolve, nap));
+        await new Promise<void>((resolve) => clock.setTimer(nap, resolve));
         continue;
       }
       // admit() already ran the progress guarantee, and the lease holds nothing here, so work outstanding with nothing in flight means no ready gate was admissible even alone.
@@ -1596,18 +1618,18 @@ export async function runPool(
     let tick = nap;
     if (reclaiming) tick = Math.min(tick ?? Number.POSITIVE_INFINITY, reclaimPollMs);
     if (releasing) tick = Math.min(tick ?? Number.POSITIVE_INFINITY, releasePollMs);
-    let timer: NodeJS.Timeout | undefined;
+    let cancelTick: (() => void) | undefined;
     const settledOrTick = await Promise.race([
       ...running.values(),
       ...(tick === undefined
         ? []
         : [
             new Promise<undefined>((resolve) => {
-              timer = setTimeout(() => resolve(undefined), tick);
+              cancelTick = clock.setTimer(tick, () => resolve(undefined));
             }),
           ]),
     ]);
-    if (timer !== undefined) clearTimeout(timer);
+    cancelTick?.();
     if (settledOrTick === undefined) continue;
     const { id, outcome, endAt } = settledOrTick;
     const spec = mustGet(byId, id);
