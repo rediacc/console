@@ -175,6 +175,8 @@ describe('per-company ingest tokens', () => {
     }
     expect(await post(env, beat(`cron-ent-hourly-${OTHER}`, T0), T0, KEY_TOKEN)).toBe(401);
     expect(await post(env, beat('cron-eu-hourly', T0), T0, KEY_TOKEN)).toBe(401);
+    // The catch-all job `all` has no expected row, so a company token cannot store it (it would never alert).
+    expect(await post(env, beat(`cron-ent-all-${KEY}`, T0), T0, KEY_TOKEN)).toBe(401);
     expect(await post(env, beat(`cron-ent-hourly-${KEY}x`, T0), T0, KEY_TOKEN)).toBe(401);
     // Nothing about the body is answered before a company caller is authorized.
     expect(await post(env, null, T0, KEY_TOKEN, 'not json')).toBe(401);
