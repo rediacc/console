@@ -544,6 +544,10 @@
       "kind": "no-github-twin",
       "reason": "The asia bench config store's recovery code (the slot added 2026-11-24 before migration 0095 deleted the password slot), read by agents through the bench-login-asia profile (secret-supply.json binds it as BENCH_STORE_RECOVERY_CODE) to mint a machine secret; no workflow fetches it."
     },
+    "ANTHROPIC_API_KEY_BENCH": {
+      "kind": "no-github-twin",
+      "reason": "The bench orgs' Anthropic API key (operator order 2026-11-29), read by agents through the optional binding of the three bench-login-<region> profiles in secret-supply.json, where rediacc_ci.ops.bench_ai_provider seeds it into the bench config's AI provider. No workflow fetches it and no GitHub secret of that name exists."
+    },
     "BENCH_WIPE_R2_ACCESS_KEY_ID": {
       "kind": "no-github-twin",
       "reason": "The wipe-only R2 key id (rotation slug cf-r2-bench-wipe) that rediacc_ci.ops.reset_bench signs the bench bucket listing and deletes with, read through the reset-bench-eu profile of secret-supply.json; no workflow fetches it."
