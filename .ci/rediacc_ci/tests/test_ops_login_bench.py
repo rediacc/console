@@ -141,6 +141,28 @@ def _login(runner, argv=(), env=None, api=None, linked=None):
     )
 
 
+def test_a_login_seeds_the_bench_ai_provider_and_a_failed_seed_fails_the_login(monkeypatch):
+    """Review f01bc005.3: `login` ends by seeding the AI provider, so its LoginError reaches the caller and its success is the control."""
+    seeded = []
+    monkeypatch.setattr(
+        login_bench.bench_ai_provider,
+        "seed",
+        lambda target, env, *_a, **_k: seeded.append((target, dict(env))) or "created",
+    )
+    _login(FakeRunner())
+    assert len(seeded) == 1
+    assert seeded[0][0] == login_bench.target_for("eu")
+
+    def refuse(*_a, **_k):
+        raise login_bench.LoginError(
+            "setting /ai/providers/anthropic on eu-bench failed (exit 1)", rc=1
+        )
+
+    monkeypatch.setattr(login_bench.bench_ai_provider, "seed", refuse)
+    with pytest.raises(login_bench.LoginError, match="/ai/providers/anthropic"):
+        _login(FakeRunner())
+
+
 def _secrets(env) -> list[str]:
     code = totp.code(SEED, at=FIXED_NOW)
     return [*VALUES.values(), MS_SECRET, code, env.get("REDIACC_TOKEN", "")]

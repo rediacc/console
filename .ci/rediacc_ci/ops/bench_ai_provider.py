@@ -87,10 +87,20 @@ def _field(config: str, *args: str) -> list[str]:
     ]
 
 
+# `rdc config field get` exits 0 with the value, and 2 (INVALID_ARGUMENTS, packages/cli/src/types/index.ts EXIT_CODES) for a pointer the config does not hold. Any other exit is a failed read, not an absent value.
+POINTER_ABSENT_RC = 2
+
+
 def _present(config: str, pointer: str, env: Mapping[str, str], run: Exec) -> bool:
-    """True when the config already holds a value at POINTER (the CLI redacts a secret leaf, and a missing pointer exits non-zero)."""
+    """True when the config already holds a value at POINTER (the CLI redacts a secret leaf). False only for the CLI's own "pointer not found" exit; any other failure raises, so a transient read error never reads as absent and overwrites an existing provider."""
     rc, _ = run(_field(config, "get", "--pointer", pointer), env, None)
-    return rc == 0
+    if rc == 0:
+        return True
+    if rc == POINTER_ABSENT_RC:
+        return False
+    raise login_bench.LoginError(
+        "reading %s on %s failed (exit %d); nothing was written" % (pointer, config, rc), rc=1
+    )
 
 
 def refusal(target: login_bench.Target) -> login_bench.LoginError:

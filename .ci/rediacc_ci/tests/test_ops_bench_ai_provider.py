@@ -19,7 +19,7 @@ class FakeRdc:
         self.calls.append((list(argv), dict(env), stdin))
         pointer = argv[argv.index("--pointer") + 1]
         if "get" in argv:
-            return (0 if pointer in self.present else 1), ""
+            return (0 if pointer in self.present else sut.POINTER_ABSENT_RC), ""
         self.present.add(pointer)
         return 0, ""
 
@@ -46,6 +46,22 @@ def test_sets_provider_once_with_the_key_on_stdin_only():
         assert TOKEN not in env.values()
         assert "RDC_DEV" not in env
     assert all(w[0][2] == "eu-bench" for w in writes)
+
+
+def test_a_failed_read_is_never_taken_for_an_absent_provider():
+    """Review f01bc005.1: a get that fails for another reason (network, auth) must not make seed overwrite a provider the config already holds."""
+
+    class Flaky(FakeRdc):
+        def __call__(self, argv, env, stdin):
+            if "get" in argv:
+                self.calls.append((list(argv), dict(env), stdin))
+                return 6, ""
+            return super().__call__(argv, env, stdin)
+
+    rdc = Flaky(present={sut.PROVIDER_POINTER})
+    with pytest.raises(login_bench.LoginError, match=r"reading .* failed"):
+        sut.seed(login_bench.target_for("eu"), _env(), rdc)
+    assert not [c for c in rdc.calls if "set" in c[0]]
 
 
 def test_second_run_is_a_no_op():

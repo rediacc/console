@@ -823,7 +823,7 @@
       "kinds": [
         "cron"
       ],
-      "supplied_by": "DI9 (scheduled workflows, duty stamps), DI10 and DI11 (Worker crons through the ops-health ingest), ops_health.py off-box read (the ops-health cron)",
+      "supplied_by": "DI9 (scheduled workflows, duty stamps), DI10 and DI11 (Worker crons through the ops-health ingest), ops_health.py off-box read (the ops-health cron). READ BY wl_schedred.py: only the `max_age` of a duty-stamp row (one whose ref carries `stamp`); the `max_age` of a scheduled-workflow row is declared tolerance that wl_schedred does not yet judge, since it reads that row for its cron and schedule only",
       "consumer": ".claude/hooks/stop/wl_schedred.py",
       "params": [
         "stale_by",
