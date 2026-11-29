@@ -101,7 +101,7 @@ def _program_texts(cmd, cwd):
     for run_ in shellscan.every_run(cmd):
         text, kind = shellscan.interpreter_program(run_, cmd, cwd)
         if kind in ("inline", "file") and text:
-            out.append(_unprinted(text) if _is_python(run_) else text)
+            out.append(_unprinted(text) if _is_python(run_) and not _stdout_escapes(cmd) else text)
     return out
 
 
@@ -154,15 +154,25 @@ def _is_printer(func):
             and isinstance(base.value, ast.Name)
             and base.value.id == "sys"
         )
-    return (
-        func.attr in _LOGGER_METHODS
-        and isinstance(base, ast.Name)
-        and base.id in ("logging", "logger", "log", "LOG", "LOGGER")
-    )
+    if func.attr not in _LOGGER_METHODS:
+        return False
+    # A logger receiver is a bare name (`logging`, `logger`, `log`, any case) or an attribute of that name (`self.logger`).
+    name = base.id if isinstance(base, ast.Name) else getattr(base, "attr", "")
+    return name.lower() in _LOGGER_NAMES
+
+
+_LOGGER_NAMES = frozenset(("logging", "logger", "log"))
+# Where a program's stdout can go and be RUN: a pipe (`| bash`, `| xargs`), a command or process substitution, or a file written for a later `bash f` (review 7eedcd63.1). A `||` is not a pipe. When in doubt the command counts as feeding something, so its printed literals are read.
+_STDOUT_ESCAPES = re.compile(r"(?<!\|)\|(?!\|)|\$\(|`|<\(|>\(|>")
+
+
+def _stdout_escapes(cmd):
+    """Whether the command could hand a program's printed output to anything: the program must be the last stage of its pipeline, with its output neither captured nor redirected, before a printed literal is dropped."""
+    return _STDOUT_ESCAPES.search(cmd) is not None
 
 
 def _unprinted(text):
-    """A Python program's text without the string literals handed DIRECTLY to `print`, `sys.stdout.write`, `sys.stderr.write` or a logger call: such a literal names a pause, it does not run one (2026-11-29: `python3 -c "print('<pause> 30')"` was refused). Dropped only when nothing in the program can reach a process (`os`, `subprocess`, `exec*`, `eval`, a shell and the like): one such mention keeps every literal, so `print(os.system('<pause> 900'))` and a literal written to a shell's stdin are still read. A literal nested in an argument expression, a variable, and unparseable text all stay (review c90f8612.1-.3)."""
+    """A Python program's text without the string literals handed DIRECTLY to `print`, `sys.stdout.write`, `sys.stderr.write` or a logger call (`logging.info`, `logger.info`, `self.logger.info`): such a literal names a pause, it does not run one (2026-11-29: `python3 -c "print('<pause> 30')"` was refused). Dropped only when nothing in the program can reach a process (`os`, `subprocess`, `exec*`, `eval`, a shell and the like): one such mention keeps every literal, so `print(os.system('<pause> 900'))` and a literal written to a shell's stdin are still read. A literal nested in an argument expression, a variable, and unparseable text all stay (review c90f8612.1-.3). The caller also keeps every literal when the command pipes, captures or redirects output (`_stdout_escapes`): what a program prints can be run by the shell that reads it."""
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError):

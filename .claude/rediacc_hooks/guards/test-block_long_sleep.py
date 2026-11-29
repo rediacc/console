@@ -193,6 +193,62 @@ CASES = [
         True,
     ),
     (
+        "python -c printing a pause piped into bash",
+        "python3 -c \"print('" + S + " 900')\" | bash",
+        False,
+        True,
+    ),
+    (
+        "python -c printing a pause piped into xargs",
+        "python3 -c \"print('" + S + " 900')\" | xargs -I{} sh -c {}",
+        False,
+        True,
+    ),
+    (
+        "python -c printing a pause into a command substitution",
+        'bash -c "$(python3 -c "print(\'' + S + ' 900\')")"',
+        False,
+        True,
+    ),
+    (
+        "python -c printing a pause into a process substitution",
+        "bash <(python3 -c \"print('" + S + " 900')\")",
+        False,
+        True,
+    ),
+    (
+        "python -c printing a pause into a file that is run",
+        "python3 -c \"print('" + S + " 900')\" > /tmp/x.sh; bash /tmp/x.sh",
+        False,
+        True,
+    ),
+    (
+        "python -c printing a pause as the last stage after a pipe",
+        "echo a | python3 -c \"print('" + S + " 900')\"",
+        False,
+        True,
+    ),
+    (
+        "python -c printing a pause, then an unrelated || fallback",
+        "python3 -c \"print('" + S + " 900')\" || true",
+        False,
+        False,
+    ),
+    (
+        "python -c sys.stdout.write of a pause literal is admitted",
+        "python3 -c \"import sys; sys.stdout.write('" + S + " 900')\"",
+        False,
+        False,
+    ),
+    (
+        "python -c self.logger call of a pause literal is admitted",
+        "python3 -c \"import logging\nclass A:\n  logger = logging.getLogger()\n  def f(self): self.logger.info('"
+        + S
+        + " 900')\"",
+        False,
+        False,
+    ),
+    (
         "python -c running a short pause",
         "python3 -c 'import os; os.system(\"" + S + " 5\")'",
         False,
