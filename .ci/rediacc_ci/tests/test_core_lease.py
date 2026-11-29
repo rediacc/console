@@ -305,25 +305,28 @@ def load_module(path: pathlib.Path) -> LeaseModule:
     return typing.cast("LeaseModule", mod)
 
 
-def scenario_probe_race(lease: Lease) -> list[str]:
-    """`free` probes running beside an acquirer never make it come back short: every whole-pool acquire over a free pool gets the whole pool."""
+def scenario_probe_race(lease: Lease, prober: str = PROBER, ready_s: float = ANSWER_S) -> list[str]:
+    """`free` probes running beside an acquirer never make it come back short: every whole-pool acquire over a free pool gets the whole pool. `prober` and `ready_s` are seams for the test of the readiness check; the scenario table runs the defaults."""
     mod = load_module(lease.module)
     pool = mod.Pool(lease.pool, RACE_TOKENS)
     pool.ensure()
     race_args = [str(RACE_TOKENS), str(RACE_S + 1.0)]
     probers = [
         subprocess.Popen(
-            [sys.executable, "-c", PROBER, str(lease.module), str(lease.pool), *race_args],
+            [sys.executable, "-c", prober, str(lease.module), str(lease.pool), *race_args],
             stdout=subprocess.PIPE,
             text=True,
         )
         for _ in range(RACE_PROBERS)
     ]
     try:
-        # Every prober says `ready` once it has loaded the module and probed once, so the window below is probed from its first acquire on a host of any load; a fixed sleep left the window's start unprobed when interpreter startup outran it.
-        late = [p.pid for p in probers if readline(p, ANSWER_S) != "ready"]
+        # Every prober says `ready` once it has loaded the module and probed once, and the race starts only after all of them have, so a window that runs at all is probed from its first acquire. They start together and share one `ready_s` (ANSWER_S) deadline: a prober slower than that, or one that exits silently, turns the scenario red rather than letting the window start unprobed, which a fixed sleep allowed whenever interpreter startup outran it.
+        deadline = time.monotonic() + ready_s
+        late = [
+            p.pid for p in probers if readline(p, max(0.0, deadline - time.monotonic())) != "ready"
+        ]
         if late:
-            return ["prober(s) %s never reported ready: the race had no probers" % late]
+            return ["prober(s) %s never reported ready: the race would have run unprobed" % late]
         short = tries = 0
         end = time.monotonic() + RACE_S
         # The first short acquire is the verdict, so a planted defect ends the race at once instead of spinning five processes for the whole window (11 s of CPU in 2.3 s of wall, which tripped the slow ratchet); a green module still runs the whole window.
@@ -512,6 +515,29 @@ def test_planted_defect_turns_its_scenario_red(
         name,
     )
     assert time.monotonic() - started < 6 * ANSWER_S
+
+
+# Probers that never say `ready`: one exits at once (EOF on its stdout), one stays alive and silent past the readiness bound.
+SILENT_PROBERS = {
+    "exits": "import sys\nsys.exit(0)\n",
+    "hangs": "import time\ntime.sleep(60)\n",
+}
+
+
+@pytest.mark.parametrize("kind", sorted(SILENT_PROBERS))
+def test_a_prober_that_never_reports_ready_turns_the_race_red(
+    kind: str, tmp_path: pathlib.Path
+) -> None:
+    lease = Lease(MODULE, tmp_path / "pool")
+    started = time.monotonic()
+    try:
+        fails = scenario_probe_race(lease, prober=SILENT_PROBERS[kind], ready_s=0.5)
+    finally:
+        lease.close()
+    assert len(fails) == 1, fails
+    assert "never reported ready" in fails[0], fails
+    # Red at the readiness check, before any race: one shared 0.5 s deadline, while a race that ran would take the whole RACE_S window.
+    assert time.monotonic() - started < RACE_S
 
 
 def test_every_defect_has_a_control() -> None:
