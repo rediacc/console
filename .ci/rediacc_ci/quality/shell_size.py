@@ -73,7 +73,7 @@ import subprocess
 import sys
 import tempfile
 
-from rediacc_ci import paths
+from rediacc_ci import paths, record_dirs
 from rediacc_ci.controls import Controls
 
 # The escapes, assigned unconditionally exactly as the twin assigns them. See the port notes: this is deliberate fidelity, not an oversight.
@@ -146,7 +146,7 @@ def discover(root: pathlib.Path) -> list[str]:
     out: set[str] = set()
     for args in (
         ["ls-files", "*.sh"],
-        ["ls-files", "--others", "--exclude-standard", "*.sh"],
+        ["ls-files", "--others", "--exclude-standard", *record_dirs.exclude_args(), "*.sh"],
     ):
         proc = subprocess.run(
             ["git", "-C", str(root), *args],

@@ -1587,7 +1587,13 @@ export function fold(
       }
     }
     const t = total.get(d) ?? 0;
-    if (t >= FOLD_MIN_FILES && r / t > FOLD_DIR_FRACTION) addDir(d);
+    // A `D/**` fold that would reach a record (record-paths.json) the gate never read is not taken: the fold is a convenience, and citing a record it only reaches by width would make the whole gate whole-tree (the cite check below). Deeper directories then fold on their own, and every read file stays covered, so the set only narrows toward what was read. A record the gate DID read still cites through its own file glob.
+    if (
+      t >= FOLD_MIN_FILES &&
+      r / t > FOLD_DIR_FRACTION &&
+      recordCitations([`${d}/**`], view.records ?? []).length === 0
+    )
+      addDir(d);
   }
   for (const f of files) {
     if (covered(f, true)) continue;
@@ -4724,6 +4730,43 @@ async function selftest(): Promise<number> {
       recV.coveragePct < 100 &&
       recV.listed === 1,
     `a listing under agent/reviews is whole-tree with the record named and the coverage it measured (got ${recV.kind === 'whole-tree' ? `${recV.coveragePct}% ${recV.reason}` : 'paths'})`
+  );
+  // A wide fold must not cite a record the gate never read: `.ci/**` reaching the carried-reds probe made five .ci-sweeping gates whole-tree (K1, 2026-11-29). The reads under `.ci/x` fold there instead, and the record stays uncited.
+  const wideView: RepoView = {
+    ...view,
+    files: [
+      ...view.files,
+      '.ci/x/a.py',
+      '.ci/x/b.py',
+      '.ci/x/c.py',
+      '.ci/x/d.py',
+      '.ci/config/carried-reds.json',
+    ],
+    records: [
+      {
+        glob: '.ci/config/carried-reds.json',
+        prefix: recordPrefix('.ci/config/carried-reds.json'),
+        probes: ['.ci/config/carried-reds.json'],
+        except: [],
+      },
+    ],
+  };
+  const wideReads = ['.ci/x/a.py', '.ci/x/b.py', '.ci/x/c.py', '.ci/x/d.py'];
+  const wideAcc = mk(wideReads);
+  const wideV = fold(attribute(wideAcc, wideView), wideView);
+  check(
+    wideV.kind === 'paths' &&
+      !wideV.paths.includes('.ci/**') &&
+      wideV.paths.some((g) => g.startsWith('.ci/x/')),
+    `a dir fold reaching an unread record is not taken; the reads fold one level down (got ${wideV.kind === 'paths' ? JSON.stringify(wideV.paths) : wideV.reason})`
+  );
+  const wideReadV = fold(
+    attribute(mk([...wideReads, '.ci/config/carried-reds.json']), wideView),
+    wideView
+  );
+  check(
+    wideReadV.kind === 'whole-tree' && wideReadV.reason.includes('.ci/config/carried-reds.json'),
+    'CONTROL: a gate that reads the record itself still cites it'
   );
   const plainV = fold(attribute(recAcc, { ...recView, records: [] }), { ...recView, records: [] });
   check(

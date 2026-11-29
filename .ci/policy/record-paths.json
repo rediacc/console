@@ -72,6 +72,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:37 (cite) agent/reviews/<branch>/"
         },
@@ -94,6 +98,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -357,6 +365,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:41 (cite) agent/worklist/"
         },
@@ -379,6 +391,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -617,6 +633,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -635,6 +655,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -865,6 +889,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (cite) agent/ledgers/"
         },
@@ -887,6 +915,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -1128,6 +1160,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
+          "id": "check:ci-env-file-adoption",
+          "evidence": "scripts/ci-runner/gates.lock.json:8151 (declared) lists .ci/config"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
@@ -1142,6 +1182,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -1180,8 +1224,16 @@
           "evidence": "scripts/ci-runner/gates.lock.json:11281 (declared) names **"
         },
         {
+          "id": "check:ci-label-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:21313 (declared) lists .ci/config"
+        },
+        {
           "id": "check:ci-lint-rule-liveness",
           "evidence": "scripts/ci-runner/gates.lock.json:7600 (declared) names **"
+        },
+        {
+          "id": "check:ci-locale-sources",
+          "evidence": "scripts/ci-runner/gates.lock.json:16790 (declared) lists .ci/config"
         },
         {
           "id": "check:ci-max-lines",
@@ -1198,6 +1250,10 @@
         {
           "id": "check:ci-no-inline-python",
           "evidence": "scripts/ci-runner/gates.lock.json:6182 (declared) names **"
+        },
+        {
+          "id": "check:ci-npmrc",
+          "evidence": "scripts/ci-runner/gates.lock.json:3615 (declared) lists .ci/config"
         },
         {
           "id": "check:ci-paths-origin",
@@ -1274,6 +1330,14 @@
         {
           "id": "check:ci-shell-format",
           "evidence": "scripts/ci-runner/gates.lock.json:3406 (declared) lists .ci/config"
+        },
+        {
+          "id": "check:ci-shell-lint",
+          "evidence": "scripts/ci-runner/gates.lock.json:6543 (declared) lists .ci/config"
+        },
+        {
+          "id": "check:ci-shell-size",
+          "evidence": "scripts/ci-runner/gates.lock.json:4690 (declared) lists .ci/config"
         },
         {
           "id": "check:ci-source-rules",
@@ -1382,6 +1446,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:42 (cite) agent/plans/"
         },
@@ -1404,6 +1472,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -1638,6 +1710,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-env-registry",
           "evidence": ".ci/rediacc_ci/quality/worklist_env_registry.py:733 (root) agent/"
         },
@@ -1656,6 +1732,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -1869,6 +1949,14 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
+          "id": "check:ci-env-file-adoption",
+          "evidence": "scripts/ci-runner/gates.lock.json:8151 (declared) lists .ci/config"
+        },
+        {
           "id": "check:ci-fetch-integrity",
           "evidence": "scripts/ci-runner/gates.lock.json:8878 (declared) names **"
         },
@@ -1883,6 +1971,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -1913,8 +2005,16 @@
           "evidence": ".ci/rediacc_ci/quality/inner_timeout_reachable.py:356 (root) .ci/"
         },
         {
+          "id": "check:ci-label-refs",
+          "evidence": "scripts/ci-runner/gates.lock.json:21313 (declared) lists .ci/config"
+        },
+        {
           "id": "check:ci-lint-rule-liveness",
           "evidence": "scripts/ci-runner/gates.lock.json:7600 (declared) names **"
+        },
+        {
+          "id": "check:ci-locale-sources",
+          "evidence": "scripts/ci-runner/gates.lock.json:16790 (declared) lists .ci/config"
         },
         {
           "id": "check:ci-max-lines",
@@ -1923,6 +2023,10 @@
         {
           "id": "check:ci-model-invocable-commands",
           "evidence": "scripts/ci-runner/gates.lock.json:7529 (declared) names **"
+        },
+        {
+          "id": "check:ci-npmrc",
+          "evidence": "scripts/ci-runner/gates.lock.json:3615 (declared) lists .ci/config"
         },
         {
           "id": "check:ci-pipefail-grep-q",
@@ -1969,6 +2073,10 @@
           "evidence": ".ci/rediacc_ci/drills/backup_check_trigger.py:613 (glob) *.json"
         },
         {
+          "id": "check:ci-python-gate-deps",
+          "evidence": "scripts/ci-runner/gates.lock.json:12528 (declared) lists .ci/config"
+        },
+        {
           "id": "check:ci-retired-terms",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:78 (cite) .ci/config/plan-boxes.json"
         },
@@ -1991,6 +2099,14 @@
         {
           "id": "check:ci-shell-format",
           "evidence": "scripts/ci-runner/gates.lock.json:3406 (declared) lists .ci/config"
+        },
+        {
+          "id": "check:ci-shell-lint",
+          "evidence": "scripts/ci-runner/gates.lock.json:6543 (declared) lists .ci/config"
+        },
+        {
+          "id": "check:ci-shell-size",
+          "evidence": "scripts/ci-runner/gates.lock.json:4690 (declared) lists .ci/config"
         },
         {
           "id": "check:ci-standalone-selftests",
@@ -2084,6 +2200,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
@@ -2106,6 +2226,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -2299,6 +2423,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
@@ -2321,6 +2449,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -2514,6 +2646,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
@@ -2536,6 +2672,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -2741,6 +2881,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
@@ -2763,6 +2907,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -2992,6 +3140,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:43 (root) agent/ledgers/"
         },
@@ -3014,6 +3166,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -3255,6 +3411,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:5718 (declared) names **"
         },
         {
+          "id": "check:ci-domain-partition",
+          "evidence": "scripts/ci-runner/gates.lock.json:9481 (declared) names **"
+        },
+        {
           "id": "check:ci-durable-paths-tracked",
           "evidence": ".ci/rediacc_ci/quality/durable_paths_tracked.py:30 (cite) agent/programs/<slug>/state/reports/"
         },
@@ -3277,6 +3437,10 @@
         {
           "id": "check:ci-gate-test-real-file-plants",
           "evidence": "scripts/ci-runner/gates.lock.json:4103 (declared) names **"
+        },
+        {
+          "id": "check:ci-gate-tree-writes",
+          "evidence": "scripts/ci-runner/gates.lock.json:14373 (declared) names **"
         },
         {
           "id": "check:ci-gen-gates",
@@ -3505,8 +3669,24 @@
       ],
       "notReaders": [
         {
+          "id": "check:ci-env-file-adoption",
+          "reason": "Its only citation of agent/ is rediacc_ci/record_dirs.py TOP_LEVEL, the record directory its source sweep SKIPS (a `git ls-files --exclude=/agent/`, a `:(exclude,top)agent/` pathspec or a walk that prunes agent/ before it stats it), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
+        },
+        {
+          "id": "check:ci-label-refs",
+          "reason": "Its only citation of agent/ is rediacc_ci/record_dirs.py TOP_LEVEL, the record directory its source sweep SKIPS (a `git ls-files --exclude=/agent/`, a `:(exclude,top)agent/` pathspec or a walk that prunes agent/ before it stats it), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
+        },
+        {
+          "id": "check:ci-locale-sources",
+          "reason": "Its only citation of agent/ is scripts/lib/record-dirs.ts TOP_LEVEL (the TS twin of rediacc_ci/record_dirs.py), the record directory its `git ls-files` sweep SKIPS (`--exclude=/agent/` or a `:(exclude,top)agent/` pathspec), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
+        },
+        {
           "id": "check:ci-mcp-docs-parity",
           "reason": "Its only citation the derivation finds is the string 'agent' in RETIRED_FAMILIES (scripts/gates/check-mcp-docs-parity.ts), an MCP tool family name; the gate reads the MCP registry and the docs pages under packages/www, and no file under agent/."
+        },
+        {
+          "id": "check:ci-npmrc",
+          "reason": "Its only citation of agent/ is rediacc_ci/record_dirs.py TOP_LEVEL, the record directory its source sweep SKIPS (a `git ls-files --exclude=/agent/`, a `:(exclude,top)agent/` pathspec or a walk that prunes agent/ before it stats it), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
         },
         {
           "id": "check:ci-pin-freshness",
@@ -3523,6 +3703,22 @@
         {
           "id": "check:ci-release-note-trailers",
           "reason": "The commit-range gate reads `git log` over the PR range and each submodule's gitlink delta, and reaches .ci/rediacc_ci/release/release_notes.py only for `.ci/config/release-notes.json`; the derivation reads the `agent/**` there as a read of every agent/ record, but that glob is an `internal` pattern a commit path is matched against to decide whether it owes a Release-Note trailer, and no file under agent/ is opened. Its verdict is computed from commit messages and changed paths, never from a record's content."
+        },
+        {
+          "id": "check:ci-shell-lint",
+          "reason": "Its only citation of agent/ is rediacc_ci/record_dirs.py TOP_LEVEL, the record directory its source sweep SKIPS (a `git ls-files --exclude=/agent/`, a `:(exclude,top)agent/` pathspec or a walk that prunes agent/ before it stats it), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
+        },
+        {
+          "id": "check:ci-shell-size",
+          "reason": "Its only citation of agent/ is rediacc_ci/record_dirs.py TOP_LEVEL, the record directory its source sweep SKIPS (a `git ls-files --exclude=/agent/`, a `:(exclude,top)agent/` pathspec or a walk that prunes agent/ before it stats it), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
+        },
+        {
+          "id": "check:ci-worker-secret-names",
+          "reason": "Its only citation of agent/ is scripts/lib/record-dirs.ts TOP_LEVEL (the TS twin of rediacc_ci/record_dirs.py), the record directory its `git ls-files` sweep SKIPS (`--exclude=/agent/` or a `:(exclude,top)agent/` pathspec), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
+        },
+        {
+          "id": "check:ci-workflow-submodule-deps",
+          "reason": "Its only citation of agent/ is rediacc_ci/record_dirs.py TOP_LEVEL, the record directory its source sweep SKIPS (a `git ls-files --exclude=/agent/`, a `:(exclude,top)agent/` pathspec or a walk that prunes agent/ before it stats it), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."
         }
       ]
     }

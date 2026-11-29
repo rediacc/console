@@ -165,6 +165,7 @@ PLAN_RECORDS = (
 #: Joined: the nine gates whose lock entry names `**` and that dcee36e930 declared as readers of the record set (agent-browser-exit, docker-npm-pins, go-module-sync, lint-rule-liveness, model-invocable-commands, plant-proofs, secret-supply, standalone-selftests, unverified-downloads), and check:ci-max-lines through plan-boxes.json alone.
 #: Left the derivation: dead-service-methods, git-history-depth, jq-boolean-default, merge-method-prose, no-inline-python, python-gate-deps, retired-commands, schema-call-sites and tracked-sidecars.
 #: 2026-11-24 (after the 9a66691457 re-trace): 59 -> 59. Those nine leave the six plan records' declared readers too, and check:ci-source-rules leaves both sets: its traced `names` no longer reach agent/. check:ci-pipefail-grep-q joins every record through the `names: ['**']` its traced lock entry carries. A gate that re-trace narrowed and a later re-trace widens back is named by record_paths as an UNDECLARED READER, so the drop cannot go stale silently. check:ci-pipefail-grep-q is in the set by classification, not by measurement: its `**` is a path-trace widening the tracer does not model, so it reads no plan file itself and leaves the set the day the tracer stops widening.
+#: 2026-11-29 (PLAN-ciquick-gate-contract K1): 59 -> 68. Nine whole-tree gates were narrowed to traced inputs: their source sweeps skip agent/ (rediacc_ci/record_dirs.py), so they no longer cite records by listing them, and their lock entries now declare inputs where none stood. Through those declarations check:ci-domain-partition and check:ci-gate-tree-writes read every record (`names: ['**']`: a whole-name-set `git ls-files` each runs), and env-file-adoption, label-refs, locale-sources, npmrc, python-gate-deps, shell-lint and shell-size read plan-boxes.json (`lists` holds `.ci/config`, the parent of that record). Before, all nine were whole-tree, so each ran on every commit.
 PLAN_READERS = frozenset(
     {
         "check:ci-account-env-retired",
@@ -180,12 +181,15 @@ PLAN_READERS = frozenset(
         "check:ci-decision-ids",
         "check:ci-docker-npm-pins",
         "check:ci-dockerfile-mirror-resilience",
+        "check:ci-domain-partition",
         "check:ci-durable-paths-tracked",
+        "check:ci-env-file-adoption",
         "check:ci-env-registry",
         "check:ci-fetch-integrity",
         "check:ci-fetch-retry",
         "check:ci-gate-reachability-coverage",
         "check:ci-gate-test-real-file-plants",
+        "check:ci-gate-tree-writes",
         "check:ci-gen-gates",
         "check:ci-generated-artifacts",
         "check:ci-gh-retry-reads",
@@ -194,10 +198,14 @@ PLAN_READERS = frozenset(
         "check:ci-i18n-cli-key-usage",
         "check:ci-i18n-value-types",
         "check:ci-inner-timeout-reachable",
+        "check:ci-label-refs",
         "check:ci-lint-rule-liveness",
         "check:ci-literal-sources",
+        "check:ci-locale-sources",
         "check:ci-max-lines",
         "check:ci-model-invocable-commands",
+        "check:ci-npmrc",
+        "check:ci-pipefail-grep-q",
         "check:ci-plan-bindings",
         "check:ci-plan-boxes",
         "check:ci-plan-citations",
@@ -208,10 +216,10 @@ PLAN_READERS = frozenset(
         "check:ci-plan-implementation",
         "check:ci-plan-live-proof",
         "check:ci-plan-record",
-        "check:ci-pipefail-grep-q",
         "check:ci-plant-proofs",
         "check:ci-portal-sitekey-guard",
         "check:ci-prose-style",
+        "check:ci-python-gate-deps",
         "check:ci-retired-terms",
         "check:ci-review-resolutions",
         "check:ci-scope-mirrors",
@@ -220,6 +228,8 @@ PLAN_READERS = frozenset(
         "check:ci-shape-duplication",
         "check:ci-shell-commands",
         "check:ci-shell-format",
+        "check:ci-shell-lint",
+        "check:ci-shell-size",
         "check:ci-standalone-selftests",
         "check:ci-trap-registry",
         "check:ci-tree-shape",
@@ -340,8 +350,8 @@ def test_the_plan_records_have_exactly_the_measured_readers(real_derivation):
         readers |= set(derived[glob]) - set(by_glob[glob]["notReaders"])
         declared |= set(by_glob[glob]["readers"])
     assert readers == PLAN_READERS, (sorted(readers - PLAN_READERS), sorted(PLAN_READERS - readers))
-    # The dated comment above is the decision record and says 59; the literal is the set it counts.
-    assert len(PLAN_READERS) == 59, "PLAN_READERS holds %d; update the dated comments" % len(
+    # The dated comment above is the decision record and says 68; the literal is the set it counts.
+    assert len(PLAN_READERS) == 68, "PLAN_READERS holds %d; update the dated comments" % len(
         PLAN_READERS
     )
     assert declared == PLAN_READERS, sorted(declared ^ PLAN_READERS)

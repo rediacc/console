@@ -55,7 +55,7 @@ import sys
 import tempfile
 import tokenize
 
-from rediacc_ci import log, paths
+from rediacc_ci import log, paths, record_dirs
 from rediacc_ci.quality import pool_writer_safety
 from rediacc_ci.quality.gate_tree_writes_py import Analyzer, Site, load_mutators
 
@@ -184,21 +184,25 @@ def run_helper(
 
 
 def tool_configs(root: pathlib.Path, tool: str) -> list[str]:
-    """Every config module `tool` loads, as repo-relative paths: the TOOL_CONFIGS names at the root and one or two directories down, `node_modules` and dot directories skipped."""
+    """Every config module `tool` loads, as repo-relative paths: the TOOL_CONFIGS names at the root and one or two directories down, `node_modules`, dot directories and the record directories (`record_dirs.TOP_LEVEL`: no tool config lives among plans and reviews, and listing them made the path trace cite records) skipped."""
     names = TOOL_CONFIGS.get(tool, ())
 
-    def subdirs(d: pathlib.Path) -> list[pathlib.Path]:
+    def subdirs(d: pathlib.Path, skip: tuple[str, ...] = ()) -> list[pathlib.Path]:
+        # The names are judged before `is_dir`, so a skipped directory is never even stat'ed.
         try:
             return sorted(
                 p
                 for p in d.iterdir()
-                if p.is_dir() and p.name != "node_modules" and not p.name.startswith(".")
+                if p.name != "node_modules"
+                and not p.name.startswith(".")
+                and p.name not in skip
+                and p.is_dir()
             )
         except OSError:
             return []
 
     dirs = [root]
-    for first in subdirs(root):
+    for first in subdirs(root, record_dirs.TOP_LEVEL):
         dirs.append(first)
         dirs.extend(subdirs(first))
     return [(d / n).relative_to(root).as_posix() for d in dirs for n in names if (d / n).is_file()]
@@ -227,7 +231,7 @@ def exclusive_tree(entry: dict) -> bool:
 
 
 def _py_files(root: pathlib.Path) -> list[str]:
-    """Every Python file of the judged tree, repo-relative: `git ls-files` when the tree is a checkout (so sibling worktrees under `.claude/worktrees/` never count), else a walk that skips `.git` and `node_modules`. An empty answer is an error, never a pass."""
+    """Every Python file of the judged tree, repo-relative: `git ls-files` when the tree is a checkout (so sibling worktrees under `.claude/worktrees/` never count), else a walk that skips `.git` and `node_modules`. The record directories (record_dirs.TOP_LEVEL) are left out either way: the `.py` files there are effort-tuner proposals no gate runs. An empty answer is an error, never a pass."""
     try:
         proc = subprocess.run(
             ["git", "-C", str(root), "ls-files", "-z", "--", "*.py"],
@@ -236,7 +240,12 @@ def _py_files(root: pathlib.Path) -> list[str]:
             check=False,
             timeout=120,
         )
-        listed = [f for f in proc.stdout.split("\0") if f] if proc.returncode == 0 else []
+        # Filtered here rather than by a `:(exclude)` pathspec, which the path trace can only read as the whole tracked name set.
+        listed = (
+            [f for f in proc.stdout.split("\0") if f and not record_dirs.under(f)]
+            if proc.returncode == 0
+            else []
+        )
     except (OSError, subprocess.TimeoutExpired):
         listed = []
     if not listed:
@@ -244,6 +253,7 @@ def _py_files(root: pathlib.Path) -> list[str]:
             p.relative_to(root).as_posix()
             for p in root.rglob("*.py")
             if not {".git", "node_modules"} & set(p.relative_to(root).parts)
+            and not record_dirs.under(p.relative_to(root).as_posix())
         )
     if not listed:
         raise RuntimeError("no Python file found under %s: the caller scan would be vacuous" % root)

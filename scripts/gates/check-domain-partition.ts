@@ -66,6 +66,7 @@ import {
   type DomainRule,
   loadPartition,
 } from '../lib/domains.js';
+import { excludeArgs } from '../lib/record-dirs.js';
 import { envRoot } from '../lib/repo-root.js';
 import { commitBaseline, sharedSelftestCases } from '../lib/shrink-only-baseline.js';
 
@@ -98,7 +99,7 @@ const MIN_SCOPE = 120;
 export function scopeOf(root: string): string[] {
   const out = execFileSync(
     'git',
-    ['ls-files', '--cached', '--others', '--exclude-standard', 'scripts'],
+    ['ls-files', '--cached', '--others', '--exclude-standard', ...excludeArgs(), 'scripts'],
     { cwd: root, encoding: 'utf-8' }
   )
     .split('\n')
@@ -108,10 +109,14 @@ export function scopeOf(root: string): string[] {
 
 /** Everything the incoming-* rules point at, which lives outside `scripts/` until P2 runs. */
 export function incomingOf(root: string, partition: DomainPartition): string[] {
-  const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
-    cwd: root,
-    encoding: 'utf-8',
-  })
+  const tracked = execFileSync(
+    'git',
+    ['ls-files', '--cached', '--others', '--exclude-standard', ...excludeArgs()],
+    {
+      cwd: root,
+      encoding: 'utf-8',
+    }
+  )
     .split('\n')
     .filter(Boolean);
   const out = new Set<string>();

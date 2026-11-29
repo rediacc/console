@@ -89,7 +89,7 @@ import shutil
 import sys
 import tempfile
 
-from rediacc_ci import gitx, log, paths
+from rediacc_ci import gitx, log, paths, record_dirs
 from rediacc_ci.controls import Controls, plant
 
 # The file, relative to the repository root. The twin `cd`s to the root and writes a bare `.npmrc`; this is the same fact with the cd removed.
@@ -281,6 +281,7 @@ def tree_paths(root: pathlib.Path) -> list[str] | None:
         root=root,
         untracked=True,
         existing=True,
+        untracked_excludes=record_dirs.UNTRACKED_EXCLUDES,
     )
     subs = [sub.path.rstrip("/") + "/" for sub in gitx.submodules(root)]
     return [p for p in listed if not any(p.startswith(s) for s in subs)]

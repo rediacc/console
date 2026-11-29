@@ -29,6 +29,7 @@ import tempfile
 import yaml
 
 from rediacc_ci import paths as ci_paths
+from rediacc_ci import record_dirs
 
 
 def _pyyaml_pin():
@@ -106,8 +107,10 @@ def _root_names(script: pathlib.Path, depth) -> set[str]:
         return set()
     if not root.is_dir():
         return set()
+    # A record directory at the repository root (record_dirs.TOP_LEVEL) is never probed: it holds no package, and the probe of its `__init__.py` made the path trace cite the records under it.
+    skip = set(record_dirs.TOP_LEVEL) if root == REPO else set()
     return {p.stem for p in root.glob("*.py")} | {
-        d.name for d in root.iterdir() if (d / "__init__.py").is_file()
+        d.name for d in root.iterdir() if d.name not in skip and (d / "__init__.py").is_file()
     }
 
 

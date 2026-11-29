@@ -30,6 +30,8 @@ from collections.abc import Iterable
 
 import yaml
 
+from rediacc_ci import record_dirs
+
 REPO = pathlib.Path(__file__).resolve().parents[3]
 WORKFLOWS = REPO / ".github" / "workflows"
 
@@ -203,10 +205,14 @@ def _referenced(text: str, repo: pathlib.Path | None = None) -> list[tuple[str, 
     """`(token as written, its location in the repo)` for every script path named in a command that exists on disk with its LOCATION inside the repository."""
     root = repo or REPO
     out: list[tuple[str, pathlib.Path]] = []
-    for token in re.findall(r"[\w./-]+\.(?:sh|ts|tsx|js|mjs|cjs|py)", text):
+    # The lookahead ends the extension at a word boundary: without it `epics.jsonl`, `record-paths.json` and `x.pyc` were read as `epics.js`, `record-paths.js` and `x.py`, and each phantom was stat'ed (the path trace read the agent/ ones as this gate citing records, 2026-11-29).
+    for token in re.findall(r"[\w./-]+\.(?:sh|ts|tsx|js|mjs|cjs|py)(?![\w])", text):
         # NOT lstrip("./"): that strips a CHARACTER SET, so ".ci/scripts/x.sh" became "ci/scripts/x.sh", resolved to nothing, and the whole reachability walk stopped at the step text. The gate then passed a replay of the very bug it was written for.
         rel = token.removeprefix("./")
         if GENERATED.search(rel):
+            continue
+        # A path under a record directory (record_dirs.TOP_LEVEL) is never a script a job runs; it is a plan, a review or a fixture string naming one, and probing it made the path trace cite the records.
+        if record_dirs.under(os.path.normpath(rel)):
             continue
         location = pathlib.Path(os.path.normpath(root / rel))
         if location.is_relative_to(root) and location.is_file():

@@ -157,11 +157,13 @@ def _files(root: pathlib.Path, base: pathlib.Path, pattern: str) -> list[pathlib
     """`base.rglob(pattern)`, sorted, from the git index when `root` is a work tree.
 
     A root that is itself a work tree is listed with `git ls-files` (tracked, present on disk), so gitignored state such as `.ci/cache` is not an input of this gate. A root that is not a work tree (a test's tmp dir) has no index and falls back to the rglob. A listing that comes back empty for a directory that exists also falls back, so a broken listing cannot read as a clean tree.
+
+    The pathspec carries the pattern (`<base>/*.sh`: a git `*` crosses `/`, as `rglob` does), so `existing` stats only the files the pattern keeps; the whole-directory listing stat'ed every file under `.ci`, the record files under .ci/config among them, and the path trace read that as this gate citing them.
     """
     top = gitx.toplevel(root)
     if top is not None and top.resolve() == root.resolve():
         rel = base.relative_to(root).as_posix()
-        listed = gitx.ls_files(rel, root=root, existing=True)
+        listed = gitx.ls_files("%s/%s" % (rel, pattern), root=root, existing=True)
         if listed:
             return [root / r for r in listed if pathlib.PurePosixPath(r).match(pattern)]
     return sorted(base.rglob(pattern))

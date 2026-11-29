@@ -90,7 +90,7 @@ import re
 import sys
 import tempfile
 
-from rediacc_ci import log, paths
+from rediacc_ci import log, paths, record_dirs
 from rediacc_ci.controls import Controls
 
 # The environment seams, spelled as the twin spells them. The test drives all three; the defaults are the real surfaces.
@@ -206,7 +206,11 @@ def walk_text(root: pathlib.Path, *, apply_excludes: bool = True):
             candidates.extend(pathlib.Path(dirpath) / name for name in filenames)
     else:
         return
+    records = record_dirs.record_file_paths(paths.repo_root())
     for path in candidates:
+        # A single-file record (the carry ledger, the plan-box table) is recorded state too, and is skipped before it is stat'ed, so the path trace never sees this gate read one (record_dirs.record_files).
+        if os.path.abspath(path) in records:
+            continue
         if path.is_symlink() or not path.is_file():
             continue
         if apply_excludes and path.name in GREP_EXCLUDES:

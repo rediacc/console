@@ -115,7 +115,7 @@ import re
 import subprocess
 import sys
 
-from rediacc_ci import gitx, paths
+from rediacc_ci import gitx, paths, record_dirs
 from rediacc_ci.core import toolchain
 
 # -e SC1090 can't follow non-constant source, -e SC1091 not following sourced files (both dynamic sourcing), -e SC2034 "appears unused" (false positive for exported constants), -S warning fail on warnings or errors only.
@@ -238,7 +238,7 @@ def shell_files() -> list[str]:
     where `sort -u` under `LC_ALL=C` sorts by byte. Every one of this tree's 620
     paths is ASCII, so the two agree today and would not agree over a path that is not.
     """
-    return gitx.ls_files("*.sh", untracked=True)
+    return gitx.ls_files("*.sh", untracked=True, untracked_excludes=record_dirs.UNTRACKED_EXCLUDES)
 
 
 def missing_files(files: list[str]) -> list[str]:

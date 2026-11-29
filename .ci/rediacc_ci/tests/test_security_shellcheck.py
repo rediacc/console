@@ -78,6 +78,8 @@ COPIED = (
     ".ci/rediacc_ci/paths.py",
     ".ci/rediacc_ci/proc.py",
     ".ci/rediacc_ci/gitx.py",
+    ".ci/rediacc_ci/record_dirs.py",
+    ".ci/rediacc_ci/policy_paths.py",
     ".ci/rediacc_ci/core/__init__.py",
     ".ci/rediacc_ci/core/toolchain.py",
     ".ci/rediacc_ci/security/__init__.py",

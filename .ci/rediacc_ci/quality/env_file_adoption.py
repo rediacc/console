@@ -62,7 +62,7 @@ import stat
 import subprocess
 import tempfile
 
-from rediacc_ci import log, paths, runtmp
+from rediacc_ci import log, paths, record_dirs, runtmp
 from rediacc_ci.controls import Controls, controls_first, git_isolated
 
 # The remedy every finding names: the module that parses an env file without executing it, and the bash spelling of a call to it.
@@ -102,7 +102,8 @@ EXEMPT = (
 SET_A_RE = re.compile(r"(?:^|[;&|(]|&&)\s*set -a(?=\s|[;&|)]|$)")
 COMMENT_RE = re.compile(r"^\s*#")
 
-SCAN_GLOBS = (".ci/**/*.sh", "scripts/**/*.sh", "programs/**/*.sh", "*.sh")
+# One pathspec, because a git pathspec `*` crosses `/`: `*.sh` already names every shell file in the tree, so the `.ci/**/*.sh`, `scripts/**/*.sh` and `programs/**/*.sh` that stood beside it listed nothing more, and their `**` shape made the path trace read this gate as listing the whole tracked name set (records included, 2026-11-29).
+SCAN_GLOBS = ("*.sh",)
 
 
 class RefusalError(Exception):
@@ -149,7 +150,7 @@ def _scan_set(root):
     `git ls-files` alone would leave a brand new script invisible to this sweep until somebody committed it, which is exactly the window in which a `set -a` gets written. `--others --exclude-standard` adds the new files without dragging in node_modules or anything else .gitignore already refuses.
     """
     seen = set()
-    for extra in ([], ["--others", "--exclude-standard"]):
+    for extra in ([], ["--others", "--exclude-standard", *record_dirs.exclude_args()]):
         proc = subprocess.run(
             ["git", "ls-files", *extra, *SCAN_GLOBS],
             capture_output=True,

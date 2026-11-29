@@ -204,10 +204,16 @@ def _scan_files(root: pathlib.Path, scan_dir: str, base: pathlib.Path) -> list[p
     """The files under one scan directory, sorted.
 
     A root that is itself a git work tree is listed with `git ls-files` (tracked, and present on disk), so gitignored state such as `.ci/cache` is not an input of this gate. A root that is not a work tree (a test's `tmp_path`) has no index to list and falls back to the rglob. A work tree that lists NOTHING under a directory that exists is not silently accepted as empty: it falls back to the walk, so a broken listing cannot read as a clean tree.
+
+    The listing is narrowed to the suffixes `grep_hits` reads (`<dir>/*.sh`; a git `*` crosses `/`), so `existing` stats only those; the whole-directory listing stat'ed every file under `.ci`, the record files under .ci/config among them, and the path trace read that as this gate citing them.
     """
     top = gitx.toplevel(root)
     if top is not None and top.resolve() == root.resolve():
-        listed = gitx.ls_files(scan_dir, root=root, existing=True)
+        listed = gitx.ls_files(
+            *("%s/*%s" % (scan_dir, s) for s in (*SCAN_SUFFIXES, PY_SUFFIX)),
+            root=root,
+            existing=True,
+        )
         if listed:
             return [root / rel for rel in listed]
     return sorted(base.rglob("*"))

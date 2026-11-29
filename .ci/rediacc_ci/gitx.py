@@ -73,6 +73,7 @@ nobody is watching, and the symptom is a CI job that hangs to its own cap having
 import os
 import pathlib
 import re
+from collections.abc import Iterable
 
 from rediacc_ci import proc
 
@@ -320,6 +321,7 @@ def ls_files(
     untracked: bool = False,
     existing: bool = False,
     recurse_submodules: bool = False,
+    untracked_excludes: Iterable[str] = (),
 ) -> list[str]:
     """Repo-relative paths from `git ls-files`. TRAPS 1 and 2.
 
@@ -333,6 +335,8 @@ def ls_files(
 
     `recurse_submodules` cannot be combined with `untracked`: git itself rejects `--others` with `--recurse-submodules`, and the error it gives names neither option clearly, so it is refused here with a sentence instead.
 
+    `untracked_excludes` adds one `--exclude=<pattern>` per entry, which git applies to the untracked half only; `rediacc_ci.record_dirs.UNTRACKED_EXCLUDES` keeps the `--others` walk out of agent/.
+
     RETURNS A SORTED, DEDUPLICATED LIST. `--cached` and `--others` are one invocation so nothing is double-listed, but a pathspec set can still overlap, and a caller comparing two enumerations wants a stable order rather than git's.
     """
     if recurse_submodules and untracked:
@@ -343,6 +347,7 @@ def ls_files(
     args = ["ls-files", "-z"]
     if untracked:
         args += ["--cached", "--others", "--exclude-standard"]
+        args += ["--exclude=" + pattern for pattern in untracked_excludes]
     if recurse_submodules:
         args.append("--recurse-submodules")
     if pathspecs:
