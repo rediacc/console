@@ -372,6 +372,10 @@ def test_what_a_skipped_launcher_starts_is_still_read():
         ("ruff format --check %s", "ruff", False),
         ("ruff format --diff %s", "ruff", False),
         ("ruff format %s", "ruff", True),
+        ("ruff --config pyproject.toml format %s", "ruff", True),
+        ("ruff --config=pyproject.toml format %s", "ruff", True),
+        ("ruff --config pyproject.toml check %s", "ruff", False),
+        ("ruff --config pyproject.toml format --check %s", "ruff", False),
     ],
 )
 def test_a_formatter_writes_only_under_its_write_flags(cmd, name, writes):

@@ -81,6 +81,41 @@
     [
       "ruff format writes the manifest",
       "ruff format scripts/ci-runner/manifest.ts"
+    ],
+    {
+      "//": "A value-taking option before the verb hides nothing (review 64a9890c.1)."
+    },
+    [
+      "ruff --config before format writes",
+      "ruff --config pyproject.toml format scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "ruff --config=X before format writes",
+      "ruff --config=pyproject.toml format scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "ruff -o before check --fix writes",
+      "ruff -o /tmp/o check --fix scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "biome --config-path before format --write",
+      "npx biome --config-path /tmp/b format --write scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "prettier --config before --write",
+      "npx prettier --config /tmp/p.json --write scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "ruff --config before check reads",
+      "ruff --config pyproject.toml check scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "ruff --config before format --check reads",
+      "ruff --config pyproject.toml format --check scripts/ci-runner/manifest.ts"
+    ],
+    [
+      "biome --config-path before format reads",
+      "npx biome --config-path /tmp/b format scripts/ci-runner/manifest.ts"
     ]
   ]
 }

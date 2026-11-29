@@ -5260,9 +5260,55 @@ def _formatter_writes(rule, argv):
     if flags & _FORMATTER_WRITE_FLAGS[rule]:
         return True
     if rule == "ruff":
-        verbs = [w for w in argv if not w.startswith("-")]
-        return bool(verbs) and verbs[0] == "format" and not flags & {"--check", "--diff"}
+        verb = _ruff_verb(argv)
+        if verb == "format":
+            return not flags & {"--check", "--diff"}
+        return verb not in _RUFF_READ_VERBS
     return False
+
+
+# The ruff options that take a separate value word, so the word after one is its value and never the verb (review 64a9890c.1: `ruff --config pyproject.toml format <file>` read `pyproject.toml` as the verb). A verb outside `_RUFF_READ_VERBS` and `format`, or none, is undeterminable and read as writing.
+_RUFF_VALUE_OPTIONS = frozenset(
+    (
+        "--config",
+        "--cache-dir",
+        "--output-format",
+        "--target-version",
+        "--line-length",
+        "--extension",
+        "--output-file",
+        "-o",
+        "--select",
+        "--ignore",
+        "--extend-select",
+        "--extend-ignore",
+        "--exclude",
+        "--extend-exclude",
+        "--per-file-ignores",
+        "--stdin-filename",
+        "--range",
+        "--preview-features",
+        "--color",
+        "--python",
+    )
+)
+_RUFF_READ_VERBS = frozenset(
+    ("check", "rule", "config", "linter", "clean", "server", "analyze", "version", "help")
+)
+
+
+def _ruff_verb(argv):
+    """The ruff subcommand: the first word that is neither an option nor the value of a value-taking one, or None."""
+    k = 0
+    while k < len(argv):
+        arg = argv[k]
+        if arg in _RUFF_VALUE_OPTIONS:
+            k += 2
+        elif arg.startswith("-"):
+            k += 1
+        else:
+            return arg
+    return None
 
 
 def _listed_landings(spec, argv):

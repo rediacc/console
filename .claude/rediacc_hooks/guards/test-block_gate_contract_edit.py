@@ -270,6 +270,62 @@ SHELL = [
         shell("ruff check --fix scripts/ci-runner/manifest.ts"),
         True,
     ),
+    (
+        "ruff --config before format writes",
+        shell("ruff --config pyproject.toml format scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "ruff --config=X before format writes",
+        shell("ruff --config=pyproject.toml format scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "ruff --cache-dir before format writes",
+        shell("ruff --cache-dir /tmp/c format scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "ruff -o before check --fix writes",
+        shell("ruff -o /tmp/o check --fix scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    ("ruff with an unreadable verb writes", shell("ruff $V scripts/ci-runner/manifest.ts"), True),
+    (
+        "biome --config-path before format --write",
+        shell("npx biome --config-path /tmp/b format --write scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "prettier --config before --write",
+        shell("npx prettier --config /tmp/p.json --write scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "prettier --plugin before -w",
+        shell("npx prettier --plugin x -w scripts/ci-runner/manifest.ts"),
+        True,
+    ),
+    (
+        "ruff --config before check reads",
+        shell("ruff --config pyproject.toml check scripts/ci-runner/manifest.ts"),
+        False,
+    ),
+    (
+        "ruff --config before format --check reads",
+        shell("ruff --config pyproject.toml format --check scripts/ci-runner/manifest.ts"),
+        False,
+    ),
+    (
+        "biome --config-path before format reads",
+        shell("npx biome --config-path /tmp/b format scripts/ci-runner/manifest.ts"),
+        False,
+    ),
+    (
+        "prettier --config before --check reads",
+        shell("npx prettier --config /tmp/p.json --check scripts/ci-runner/manifest.ts"),
+        False,
+    ),
 ]
 
 
