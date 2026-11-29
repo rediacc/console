@@ -7526,7 +7526,7 @@ def _stop_ci_waiting(ns):
         _deflect_fired, _deflect_text = False, ""
     if _deflect_fired:
         vadd("deflected-finding", False, M.V_DEFLECTED_FINDING % _deflect_text)
-    # BACKGROUND SHELL HYGIENE (wl_bgsweep.findings): undeclared orphans, plus the declared shells no declaration excuses -- pure wait loops past BGSWEEP_AGE_MIN, duplicate waiters on one target, and shells a finished sub-agent left running. Kept by the PR loop's and the landing tree's stand-down (wl_standdown._LOOP_DUTIES): hygiene of this session's own process tree is not plan scope.
+    # BACKGROUND SHELL HYGIENE (wl_bgsweep.findings): undeclared orphans, plus the declared shells no declaration excuses -- pure wait loops past BGSWEEP_AGE_MIN, duplicate waiters on one target, shells a finished sub-agent left running, and stdin-starved shells (blocked reading the harness stdin, no CPU), declared or not; stalled declared tasks ride the bg-live-work advisory. Kept by the PR loop's and the landing tree's stand-down (wl_standdown._LOOP_DUTIES): hygiene of this session's own process tree is not plan scope.
     try:
         _bg_find = wl_bgsweep.findings(
             live_ids={str(b.get("id")) for b in live_bg},

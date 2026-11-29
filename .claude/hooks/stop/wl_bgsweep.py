@@ -20,14 +20,23 @@ DECLARED IS NOT THE SAME AS NEEDED (2026-10-24). The paragraph above once read "
 
 LIVE WORK IS NEVER A KILL ORDER (2026-11-26). An orphan or a finished agent's shell is judged by its DESCENDANTS too: pid 701267, a finished runner's shell, had the child `python3 -m rediacc_ci.housekeeping.cf_retire archive rediacc-www-media --to-bucket media` 27+ minutes into a sha256 verify of 8,422 objects, and the check ordered `kill -- -701267` on every stop. A descendant that is not a wait command (`sleep`, a poll probe such as `grep`/`test`/`ls`/`tail`, a shell layer, the wake timer) makes the finding `live-work`: reported once, age-free (`live_work_report`), as "unowned live work: <command>, adopt or let finish", with no kill command. A shell with no descendant keeps its old verdict, and the wait-loop and duplicate-wait kinds are never reclassified.
 
+A SHELL THAT CAN NEVER FINISH, OR HAS STOPPED MOVING (operator ruling 2026-11-29T05:00Z). Harness task b6vztq9yn ran over 9 hours and no stop said so: its command held a stray `cat > /tmp/m/ephem.test.ts` with no heredoc, so the leaf `cat` (pid 214764) sat in `unix_stream_read_generic` on fd 0, the harness's own stdin socket, with utime=stime=0 for 10 hours and a 0-byte task output. It was declared and not a wait loop, so no shape judged it. Two shapes close that, for declared and undeclared shells alike:
+
+  stdin-starved   a descendant blocked reading fd 0, where fd 0 is a socket or pipe the task inherited from the harness (the same object as the task's top row's fd 0, so a pipeline's own `producer | cat` never counts), with zero CPU and at least BGSWEEP_AGE_MIN old. Nobody will ever write to it, so it is a kill order (bg-orphan, blocking), and the move is TaskStop on the task when the output file names one (`_stdin_blocked`: `/proc/<pid>/syscall` when readable, else the wchan matched to fd 0's kind with no other readable fd of that kind).
+  stalled         a declared task at least STALL_AGE_MIN old whose output file has not changed for STALL_QUIET_MIN and whose whole process tree used no CPU in that window (the last tree sample per task persists in `<TMP>/claude-worklist/bgsweep-cpu.json`; a tree first seen at zero CPU is dated from its start). It might still be waiting on something real, so it is advice (bg-live-work), never a kill order. LONG_WORK, wait loops and the wake timer are not judged.
+
 EXEMPT BY COMMAND SHAPE (`LONG_WORK`): the session's wake timer (`wl_wake.py`, split out of the declared set by the hook, so it used to be reported as an orphan once 20 minutes old), `ci-trace --wait`, `wl_prreview --wait`, `wl_wait.py`, renders and test runs. None of those is a shell loop, so they never classify as a wait loop; the list keeps them out of `finished-agent`, and the wake timer out of every kind.
 
 NOTIFICATION, NOT ACTION. No code here calls `os.kill`/`terminate()` against a discovered process. `worklist.py --reap` is the existing "retire a roster entry" verb and it only ever mutates bookkeeping; a future, separate `--reap-pid` verb is where a kill step would plug in, requiring an explicit operator invocation and a fresh re-resolution of the anchor at the moment of the kill (a TOCTOU guard, since the pid could have been reaped and reused between notify and act).
 A FINISHED LEASE IS THE ONE EXCEPTION (operator ruling 2026-11-26, agent/plans/PLAN-host-temp-disposal.md D8): the detached `host_temp sweep` the Stop segment `host-temp` (wl_hosttemp) starts kills a lease's leftover processes 30 minutes after its agent finished; this module still kills nothing, and `sweep()` lists live-work shells too, so its rows are never kill targets (`is_kill_order` decides that).
 """
 
+import json
 import os
+import platform
 import re
+import stat as _stat
+import tempfile
 import time
 from typing import Any, NamedTuple
 
@@ -37,6 +46,9 @@ import wl_wake
 
 #: Raw wall age since process start, independent of BG_STALE_MIN's output-quiescence question -- see this module's own docstring for why the two are not merged.
 BGSWEEP_AGE_MIN = int(os.environ.get("WORKLIST_BGSWEEP_AGE_MIN", "20"))
+#: A declared task this old (minutes) whose output and CPU stood still for STALL_QUIET_MIN is reported as stalled (advice only).
+STALL_AGE_MIN = int(os.environ.get("WORKLIST_BGSWEEP_STALL_AGE_MIN", "120"))
+STALL_QUIET_MIN = int(os.environ.get("WORKLIST_BGSWEEP_STALL_QUIET_MIN", "60"))
 
 
 def _read_comm(pid):
@@ -206,13 +218,123 @@ def bookkept(rows, live_ids, stdout_task=_stdout_task):
     return {pid for pid, _pp, _c, _a in rows if is_owned(pid)}
 
 
-ORPHAN, WAIT_LOOP, DUPLICATE_WAIT, FINISHED_AGENT, LIVE_WORK = (
+ORPHAN, WAIT_LOOP, DUPLICATE_WAIT, FINISHED_AGENT, LIVE_WORK, STDIN_STARVED, STALLED = (
     "orphan",
     "wait-loop",
     "duplicate-wait",
     "finished-agent",
     "live-work",
+    "stdin-starved",
+    "stalled",
 )
+
+# The syscalls whose first argument is the fd being read, per machine, for `/proc/<pid>/syscall` (first field): read, readv, pread64, splice, copy_file_range (a `cat` from a pipe blocks in splice, measured 2026-11-29). An unknown machine skips that read and falls back to wchan.
+_GENERIC_READS = frozenset({"63", "65", "67", "76", "285"})
+_READ_NR = {
+    "x86_64": frozenset({"0", "19", "17", "275", "326"}),
+    "aarch64": _GENERIC_READS,
+    "arm64": _GENERIC_READS,
+    "riscv64": _GENERIC_READS,
+}
+# Kernel wait channels of a blocked read, per fd kind.
+_READ_WCHAN = {
+    "socket": frozenset({"unix_stream_read_generic", "unix_stream_data_wait", "sk_wait_data"}),
+    "pipe": frozenset({"pipe_read", "pipe_wait", "pipe_wait_readable"}),
+}
+
+
+def _fd0(pid):
+    """The link target of `pid`'s fd 0 (`socket:[N]`, `pipe:[N]`, `/dev/null`, a path), or None. Never raises."""
+    try:
+        return os.readlink("/proc/%d/fd/0" % pid)
+    except OSError:
+        return None
+
+
+def _stdin_blocked(pid):
+    """fd 0's target when `pid` is blocked reading fd 0 and fd 0 is a socket or pipe, else None. Linux /proc only; any failed read answers None.
+
+    `/proc/<pid>/syscall` names the syscall and its fd exactly, but needs ptrace access (Yama's ptrace_scope refuses it for a non-child, measured 2026-11-29). Without it the wait channel must be a read on fd 0's kind, and no other fd open for reading may be of that kind, so the blocked read can only be fd 0's."""
+    fd0 = _fd0(pid)
+    if not fd0 or not fd0.startswith(("socket:", "pipe:")):
+        return None
+    kind = fd0.split(":", 1)[0]
+    nr = _READ_NR.get(platform.machine())
+    if nr is not None:
+        try:
+            with open("/proc/%d/syscall" % pid, encoding="ascii", errors="replace") as f:
+                parts = f.read().split()
+            if parts and parts[0] != "running":
+                return fd0 if parts[0] in nr and int(parts[1], 16) == 0 else None
+        except (OSError, ValueError, IndexError):
+            pass
+    try:
+        with open("/proc/%d/wchan" % pid, encoding="ascii", errors="replace") as f:
+            wchan = f.read().strip()
+        if wchan not in _READ_WCHAN[kind]:
+            return None
+        for fd in os.listdir("/proc/%d/fd" % pid):
+            if fd == "0":
+                continue
+            path = "/proc/%d/fd/%s" % (pid, fd)
+            if os.readlink(path).startswith(kind + ":") and os.lstat(path).st_mode & _stat.S_IRUSR:
+                return None
+    except OSError:
+        return None
+    return fd0
+
+
+def _cpu_ticks(pid):
+    """utime+stime of `pid` in clock ticks, or None. Never raises."""
+    try:
+        with open("/proc/%d/stat" % pid, "rb") as f:
+            after = f.read().decode("utf-8", "replace").rsplit(")", 1)[-1].split()
+        return int(after[11]) + int(after[12])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def _out_mtime(pid):
+    """The mtime of the `tasks/<id>.output` file `pid` writes (fd 1 or 2), or None."""
+    for fd in (1, 2):
+        try:
+            target = os.readlink("/proc/%d/fd/%d" % (pid, fd))
+        except OSError:
+            continue
+        if _TASK_OUTPUT.search(target):
+            try:
+                return os.stat(target).st_mtime
+            except OSError:
+                return None
+    return None
+
+
+def cpu_state_path():
+    """`<TMP>/claude-worklist/bgsweep-cpu.json`: the last CPU sample per declared task tree, the temp root the worklist uses."""
+    return os.path.join(
+        os.environ.get("TMPDIR") or tempfile.gettempdir(), "claude-worklist", "bgsweep-cpu.json"
+    )
+
+
+def _load_state(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_state(path, data):
+    """Write the samples atomically; a failed write loses one sample, never the stop."""
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = "%s.%d.tmp" % (path, os.getpid())
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        os.replace(tmp, path)
+    except OSError:
+        pass
 
 
 class Finding(NamedTuple):
@@ -220,10 +342,11 @@ class Finding(NamedTuple):
     pgid: int | None
     age_min: float | None
     cmd: str  # the command as typed (the harness wrapper peeled off)
-    kind: str  # ORPHAN, WAIT_LOOP, DUPLICATE_WAIT, FINISHED_AGENT or LIVE_WORK
-    target: str  # the polled probe for the two wait kinds, the owning agent id for FINISHED_AGENT, the live descendant's command for LIVE_WORK
-    note: str  # the target file's state, or the agent's quiet time; for LIVE_WORK, why the shell would otherwise have been reported; "" when nothing is known
+    kind: str  # ORPHAN, WAIT_LOOP, DUPLICATE_WAIT, FINISHED_AGENT, LIVE_WORK, STDIN_STARVED or STALLED
+    target: str  # the polled probe for the two wait kinds, the owning agent id for FINISHED_AGENT, the live descendant's command for LIVE_WORK, what blocks for STDIN_STARVED
+    note: str  # the target file's state, or the agent's quiet time; for LIVE_WORK, why the shell would otherwise have been reported; for STALLED, how long nothing moved; "" when nothing is known
     origin: str = ""  # for LIVE_WORK, the kind the shell alone would have had (ORPHAN or FINISHED_AGENT); "" otherwise
+    task: str = ""  # the harness task id whose output the shell writes, when one maps ("" otherwise): the TaskStop target
 
 
 class Findings(list):
@@ -412,13 +535,15 @@ def _pgid(pid):
 
 def is_kill_order(f):
     """True when finding `f` is a shell to kill; False for live work, which is adopted or left to finish."""
-    return f.kind != LIVE_WORK
+    return f.kind not in (LIVE_WORK, STALLED)
 
 
 def kill_command(f):
-    """The exact command that ends finding `f`: the whole group when the row leads its own group (a harness task is started with setsid, so the group is the task and nothing else), else the pid. "" for live work, which is never a kill order."""
+    """The exact command that ends finding `f`: TaskStop on the task for a stdin-starved shell whose output names one; else the whole group when the row leads its own group (a harness task is started with setsid, so the group is the task and nothing else), else the pid. "" for live work, which is never a kill order."""
     if not is_kill_order(f):
         return ""
+    if f.kind == STDIN_STARVED and f.task:
+        return "TaskStop %s" % f.task
     if f.pgid is not None and f.pgid == f.pid:
         return "kill -- -%d" % f.pid
     return "kill %d" % f.pid
@@ -434,24 +559,41 @@ def describe(f):
         why = "launched by sub-agent %s, which has finished" % f.target
     elif f.kind == LIVE_WORK:
         why = "unowned live work: %s, adopt or let finish" % f.target
+    elif f.kind == STDIN_STARVED:
+        why = "can never finish: %s" % f.target
+    elif f.kind == STALLED:
+        why = "stalled: task %s, %s" % (f.task or "?", f.target)
     else:
         why = "undeclared: no running task owns it"
     return "%s (%s)" % (why, f.note) if f.note else why
 
 
 def live_work_report(found):
-    """The once-only advisory body for the LIVE_WORK findings in `found`, or "" when there is none. Age-free on purpose: an unchanged set renders the same text every stop, so the advisory queue shows it once."""
+    """The once-only advisory body for the LIVE_WORK and STALLED findings in `found`, or "" when there is none. Age-free on purpose: an unchanged set renders the same text every stop, so the advisory queue shows it once (a stalled task's age is in whole hours, so it returns at most hourly)."""
     rows = [
         "    pid %d: %s\n        %s\n" % (f.pid, describe(f), f.cmd[:160])
         for f in sorted((f for f in found if f.kind == LIVE_WORK), key=lambda f: f.pid)
     ]
-    if not rows:
-        return ""
-    return (
-        "%d UNOWNED LIVE WORK SHELL(S) UNDER THIS SESSION'S OWN HARNESS (no kill order):\n%s"
-        "Each shell has a descendant doing real work, so it is not killed. Adopt it (read its "
-        "output when it ends) or let it finish.\n" % (len(rows), "".join(rows))
-    )
+    stalled = [
+        "    pid %d: %s\n        %s\n" % (f.pid, describe(f), f.cmd[:160])
+        for f in sorted((f for f in found if f.kind == STALLED), key=lambda f: f.pid)
+    ]
+    body = ""
+    if rows:
+        body += (
+            "%d UNOWNED LIVE WORK SHELL(S) UNDER THIS SESSION'S OWN HARNESS (no kill order):\n%s"
+            "Each shell has a descendant doing real work, so it is not killed. Adopt it (read its "
+            "output when it ends) or let it finish.\n" % (len(rows), "".join(rows))
+        )
+    if stalled:
+        body += (
+            "%d STALLED BACKGROUND TASK(S) UNDER THIS SESSION'S OWN HARNESS (no kill order):\n%s"
+            "Each declared task is past %d min, its output has not changed for %d min and its whole "
+            "process tree used no CPU in that time. Read what it waits on; stop it with TaskStop if "
+            "nothing will ever answer.\n"
+            % (len(stalled), "".join(stalled), STALL_AGE_MIN, STALL_QUIET_MIN)
+        )
+    return body
 
 
 def findings(
@@ -462,8 +604,14 @@ def findings(
     owners=None,
     pgid_of=_pgid,
     target_note=_target_note,
+    stdin_blocked=_stdin_blocked,
+    fd0_of=_fd0,
+    cpu_of=_cpu_ticks,
+    out_mtime=_out_mtime,
+    cpu_state=None,
+    now=None,
 ):
-    """Findings ([Finding]) for this session's harness: undeclared orphans, and the declared shapes no declaration excuses (module docstring). Empty when the anchor cannot be resolved (a refusal, by design); empty with `unread` set when the process table cannot be read, and `unread` names a failed owner read while the other findings stand.
+    """Findings ([Finding]) for this session's harness: undeclared orphans, stdin-starved shells declared or not, and the declared shapes no declaration excuses (module docstring). The /proc readers (`stdin_blocked`, `fd0_of`, `cpu_of`, `out_mtime`) are injectable for the suite; `cpu_state` is the sample file's path (default `cpu_state_path()`). Empty when the anchor cannot be resolved (a refusal, by design); empty with `unread` set when the process table cannot be read, and `unread` names a failed owner read while the other findings stand.
 
     `owners` is a callable `owners({task id: age seconds}) -> ({task id: agent id}, {finished agent ids}, {agent id: quiet minutes})`, `owner_context` bound to the event in the hook. It is called only when a declared, non-loop, non-LONG_WORK task is old enough to matter, so a quiet stop reads no transcript. A row with age=None (unreadable start time) is an orphan "age unknown" when undeclared, never treated as 0 or as infinite; the declared kinds need a known age.
     """
@@ -486,8 +634,9 @@ def findings(
     rows = descendants(anchor, table_with_age)
     owned = bookkept(rows, set(live_ids or ()), stdout_task)
     out: list[Finding] = []
+    now = time.time() if now is None else now
 
-    def emit(pid, age, cmdline, kind, target="", note=""):
+    def emit(pid, age, cmdline, kind, target="", note="", task=""):
         # An orphan or a finished agent's shell with a working descendant is live work: the reason it was reported rides the note, and no kill command is ordered. The note drops the agent's quiet time, which changes every stop, so the once-only advisory stays once-only.
         origin = ""
         if kind in (ORPHAN, FINISHED_AGENT):
@@ -505,8 +654,57 @@ def findings(
                 target,
                 note,
                 origin,
+                task or "",
             )
         )
+
+    # STDIN-STARVED, declared or not: a descendant blocked reading the harness's own stdin (the task's top row's fd 0, so a pipe the command built itself never counts) with no CPU. Reported once per task, at the task's top row, naming the blocked process and its shell.
+    parent = {pid: ppid for pid, ppid, _c, _a in rows}
+    row_of = {r[0]: r for r in rows}
+    task_memo: dict[int, Any] = {}
+
+    def task_at(pid):
+        if pid not in task_memo:
+            task_memo[pid] = stdout_task(pid)
+        return task_memo[pid]
+
+    def chain(pid):
+        cur = pid
+        while cur in row_of:
+            yield cur
+            cur = parent[cur]
+
+    starved_cover: set[int] = set()
+    for pid, _pp, cmdline, age in rows:
+        if age is None or age < limit or any(p in starved_cover for p in chain(pid)):
+            continue
+        fd0 = stdin_blocked(pid)
+        if not fd0:
+            continue
+        top = list(chain(pid))[-1]
+        if top == pid or fd0_of(top) != fd0 or cpu_of(pid) != 0:
+            continue
+        task = next((t for t in (task_at(p) for p in chain(pid)) if t), None)
+        report = top
+        if task:
+            report = next(p for p in chain(pid) if task_at(p) == task)
+            for p in chain(report):
+                if task_at(p) == task:
+                    report = p
+        shell = next(
+            (p for p in list(chain(pid))[1:] if _program(row_of[p][2]) in _SHELL_PROGS),
+            None,
+        )
+        what = "`%s` (pid %d%s) blocks reading the harness stdin %s, no CPU in %d min" % (
+            _program(inner_command(cmdline)) or "?",
+            pid,
+            (", under shell %d" % shell) if shell is not None else "",
+            fd0,
+            int(age / 60),
+        )
+        starved_cover.add(report)
+        starved_cover.update(r[0] for r in descendants(report, rows))
+        emit(report, row_of[report][3], row_of[report][2], STDIN_STARVED, what, "", task or "")
 
     # UNDECLARED: every unowned row old enough, collapsed to the top of each flagged subtree (one kill ends the rest). The wake timer is split out of the declared set by the hook itself, so it is excused here by shape.
     # LONG_WORK is excused here as well, with its whole subtree: an undeclared `ci-trace --wait` or render is a long run by shape, and its `sleep` child must not be reported on its own.
@@ -525,7 +723,10 @@ def findings(
     flagged = {
         pid
         for pid, _pp, _cmd, age in rows
-        if pid not in owned and (age is None or age >= limit) and pid not in exempt
+        if pid not in owned
+        and (age is None or age >= limit)
+        and pid not in exempt
+        and pid not in starved_cover
     }
     for pid, ppid, cmd, age in rows:
         if pid in flagged and ppid not in flagged:
@@ -538,7 +739,7 @@ def findings(
     candidates = []
     for pid, _pp, cmdline, age in tops:
         cmd = inner_command(cmdline)
-        if wl_wake.WAKER_RE.search(cmd):
+        if wl_wake.WAKER_RE.search(cmd) or pid in starved_cover:
             continue
         target = wait_target(cmd)
         if target:
@@ -547,6 +748,7 @@ def findings(
         task = task_of.get(pid)
         if task and age is not None and age >= limit and not long_work(cmd):
             candidates.append((pid, age, cmdline, task))
+    judged: set[int] = set()
     unread = ""
     if candidates and owners is not None:
         try:
@@ -562,6 +764,7 @@ def findings(
             agent = (owner_of or {}).get(task)
             if agent and agent in (finished or ()):
                 q = (quiet or {}).get(agent)
+                judged.add(pid)
                 emit(
                     pid,
                     age,
@@ -570,6 +773,44 @@ def findings(
                     agent,
                     ("agent quiet %d min" % q) if q is not None else "",
                 )
+    # STALLED: a declared task past STALL_AGE_MIN whose output and whole tree stood still for STALL_QUIET_MIN. Advice only; the samples persist per task so the next stop can date a tree that stopped spending CPU.
+    quiet_s = STALL_QUIET_MIN * 60
+    state = None
+    fresh: dict[str, Any] = {}
+    for pid, age, cmdline, task in candidates:
+        if pid in judged or age < STALL_AGE_MIN * 60:
+            continue
+        mt = out_mtime(pid)
+        if mt is None or now - mt < quiet_s:
+            continue
+        ticks = [cpu_of(p) for p in [pid, *(r[0] for r in descendants(pid, rows))]]
+        if ticks[0] is None:
+            continue
+        total = sum(t for t in ticks if t is not None)
+        if state is None:
+            state = _load_state(cpu_state or cpu_state_path())
+        key = "%s:%d" % (task, pid)
+        prev = state.get(key) if isinstance(state.get(key), dict) else None
+        if prev is not None and prev.get("cpu") == total:
+            since = float(prev.get("since") or now)
+        elif prev is None and total == 0:
+            since = now - age
+        else:
+            since = now
+        fresh[key] = {"cpu": total, "since": since}
+        if now - since >= quiet_s:
+            emit(
+                pid,
+                age,
+                cmdline,
+                STALLED,
+                "%d h old, output unchanged and no CPU for over %d h"
+                % (int(age / 3600), int(min(now - mt, now - since) / 3600)),
+                "",
+                task,
+            )
+    if state is not None:
+        _save_state(cpu_state or cpu_state_path(), fresh)
     newest: dict[str, float] = {}
     for _pid, age, _c, target in waits:
         if age is not None and (target not in newest or age < newest[target]):
