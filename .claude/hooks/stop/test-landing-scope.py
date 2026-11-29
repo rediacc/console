@@ -520,6 +520,8 @@ def control_real_hook(tmp):
             WORKLIST_PUBLISH_REF="pub",
             WORKLIST_JUDGE="off",
             GITHUB_ACTIONS="",
+            # three stops judge one red head (control, landing, development); the default budget of 2 would allow the third
+            WORKLIST_CI_MAX_BLOCKS="10",
         )
         return fix.python([], stdin=payload, env=env)
 
