@@ -22,16 +22,20 @@ vi.mock('../../services/core/output.js', () => ({
 }));
 
 const tokenKind = vi.hoisted(() => ({ value: 'ready' }));
-vi.mock('../../services/account/subscription-auth.js', () => ({
-  getSubscriptionTokenState: () => ({
-    kind: tokenKind.value,
-    token: {},
-    serverUrl: 'https://portal.example/',
-  }),
-  normalizeServerUrl: (url: string) => url.replace(/\/+$/, ''),
-  getSubscriptionScopeMismatch: () => null,
-  getSubscriptionServerUrl: () => 'http://localhost',
-}));
+// The real normalizeServerUrl stays (review f59196fc.2): the portal URL under test is built by it, so a change to it fails here.
+vi.mock('../../services/account/subscription-auth.js', async (importActual) => {
+  const actual = await importActual<typeof import('../../services/account/subscription-auth.js')>();
+  return {
+    normalizeServerUrl: actual.normalizeServerUrl,
+    getSubscriptionTokenState: () => ({
+      kind: tokenKind.value,
+      token: {},
+      serverUrl: 'https://portal.example/',
+    }),
+    getSubscriptionScopeMismatch: () => null,
+    getSubscriptionServerUrl: () => 'http://localhost',
+  };
+});
 const mockConfig = vi.hoisted(() => ({ value: null as unknown }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
