@@ -42,7 +42,7 @@ interface Admitted {
 export interface JobRouteHelpers {
   authenticate: (header: string | undefined) => Promise<Principal>;
   statusFor: (error: unknown) => {
-    status: 400 | 401 | 403 | 404 | 500;
+    status: 400 | 401 | 403 | 404 | 500 | 502;
     message: string;
     code?: string;
   };

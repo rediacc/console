@@ -151,19 +151,28 @@ export function createContainerConfigLoader(
     const cek = sessions.requireCek(sessionId);
 
     const key = storeKey(sessionId, principal.teamId);
-    const cached = stores.get(key);
-    if (cached !== undefined) {
-      // A warm store is checked against the store's current version first; a push from another device re-pulls here.
-      return (await cached).revalidate();
+    try {
+      const cached = stores.get(key);
+      if (cached !== undefined) {
+        // A warm store is checked against the store's current version first; a push from another device re-pulls here.
+        return await (await cached).revalidate();
+      }
+      const store = openStore(principal, sessionId, cek);
+      stores.set(key, store);
+      // A failed open is not cached: the next request tries again.
+      store.catch(() => {
+        if (stores.get(key) === store) stores.delete(key);
+      });
+      // The store's current document, bound to its writeback: a request scope built around it pushes its writes back to config storage.
+      return (await store).config;
+    } catch (error) {
+      // The account server no longer grants this session (its grant lapsed or its grantor was revoked): the key is dropped with its configs, as a refused grant record drops it (server.ts), and the coded 404 sends the client to grant a new session.
+      if (error instanceof SessionError && error.code) {
+        sessions.close(sessionId);
+        pruneDeadSessions();
+      }
+      throw error;
     }
-    const store = openStore(principal, sessionId, cek);
-    stores.set(key, store);
-    // A failed open is not cached: the next request tries again.
-    store.catch(() => {
-      if (stores.get(key) === store) stores.delete(key);
-    });
-    // The store's current document, bound to its writeback: a request scope built around it pushes its writes back to config storage.
-    return (await store).config;
   };
 }
 

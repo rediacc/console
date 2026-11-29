@@ -57,13 +57,26 @@ import {
 } from '../core/config-write-errors.js';
 import { bindConfigWriteback, type ConfigWriteback } from '../core/request-context.js';
 import { deadlineFetch, describeFetchError } from './account-fetch.js';
-import { SessionError } from './sessions.js';
+import { ConfigStoreError, SESSION_UNKNOWN_CODE, SessionError } from './sessions.js';
 
 /** Version conflicts a write replays before it fails with CONFIG_CONFLICT: the first push plus three replays. */
 export const MAX_CONFLICT_REPLAYS = 3;
 
-/** The 401 reasons a fresh mint cures: the token was spent, expired, or is unknown to the store. */
-const REMINT_REASONS = new Set(['token_exhausted', 'token_expired', 'invalid_token']);
+/**
+ * The 401 reasons a fresh mint cures: the token was spent, expired, or is unknown to the store, or
+ * the grant it was minted under has ended. One chain serves every session of a user and team
+ * (container-config.ts chainFor), so its token may name another session's grant; the re-mint asks
+ * under the requesting session's own grant, and a refused one means that grant has ended too.
+ */
+const REMINT_REASONS = new Set([
+  'token_exhausted',
+  'token_expired',
+  'invalid_token',
+  'executor_grant_revoked',
+]);
+
+/** The code the account server gives a mint refused because no live grant names the session. */
+const GRANT_NOT_LIVE_CODE = 'executor_grant_not_live';
 
 /** What the account server hands an executor for one session: a config token and the configs it may reach. */
 export interface ExecutorGrant {
@@ -160,7 +173,15 @@ export class ConfigChain {
       body: JSON.stringify({ userId: this.options.userId, sessionId, write: true }),
     });
     if (!response.ok) {
-      throw new SessionError(await describe(response, 'could not obtain a config token'));
+      const body = await response.text().catch(() => '');
+      const message = describeBody(response.status, body, 'could not obtain a config token');
+      // The grant lapsed or its grantor was revoked: the key this session holds serves nothing
+      // more, so the client is told the session is unknown and grants a new one (the console does
+      // that transparently once, web/src/lib/ai/config-session.ts).
+      if (response.status === 403 && codeOf(body) === GRANT_NOT_LIVE_CODE) {
+        throw new SessionError(message, SESSION_UNKNOWN_CODE);
+      }
+      throw new ConfigStoreError(message);
     }
     const grant = (await response.json()) as ExecutorGrant;
     this.token = grant.token;
@@ -275,10 +296,16 @@ export class SessionConfigStore implements ConfigWriteback {
     try {
       refused = await store.pull(op);
     } catch (error) {
-      refused = error instanceof Error ? error.message : String(error);
+      // A session the account server no longer grants keeps its code, so the client re-grants.
+      if (error instanceof SessionError && error.code) throw error;
+      const reason = error instanceof Error ? error.message : String(error);
+      const message = `The executor could not fetch the config: ${reason.replace(/\.$/, '')}.`;
+      throw error instanceof ConfigStoreError || error instanceof ChainExhaustedError
+        ? new ConfigStoreError(message)
+        : new SessionError(message);
     }
     if (refused) {
-      throw new SessionError(
+      throw new ConfigStoreError(
         `The executor could not fetch the config: ${refused.replace(/\.$/, '')}.`
       );
     }
@@ -309,10 +336,10 @@ export class SessionConfigStore implements ConfigWriteback {
         return await this.revalidateUnlocked();
       } catch (error) {
         if (error instanceof SessionError) throw error;
-        // A spent chain, a refused re-mint or an unanswered request: refused like a failed first pull, before any host call.
+        // A spent chain or an unanswered request: refused like a failed first pull, before any host call.
         const reason =
           error instanceof ChainExhaustedError ? error.message : describeFetchError(error);
-        throw new SessionError(`The executor could not check the config version: ${reason}.`);
+        throw new ConfigStoreError(`The executor could not check the config version: ${reason}.`);
       }
     });
   }
@@ -322,7 +349,7 @@ export class SessionConfigStore implements ConfigWriteback {
     const { chain, target } = this.options;
     const listing = await chain.request('/account/api/v1/configs', {}, op);
     if (listing.status >= 400) {
-      throw new SessionError(
+      throw new ConfigStoreError(
         `The executor could not check the config version: ${storeReason(listing, 'the config listing')}.`
       );
     }
@@ -340,7 +367,7 @@ export class SessionConfigStore implements ConfigWriteback {
     if (current.version === this.storedVersion) return this.document;
     const refused = await this.pull(op);
     if (refused) {
-      throw new SessionError(`The executor could not fetch the config: ${refused}.`);
+      throw new ConfigStoreError(`The executor could not fetch the config: ${refused}.`);
     }
     return this.document;
   }
@@ -526,8 +553,17 @@ function storeReason(answer: StoreAnswer, what: string): string {
   return `${what} was refused with HTTP ${answer.status}${error ? `: ${error}` : ''}${code}`;
 }
 
-async function describe(response: Response, what: string): Promise<string> {
-  const body = await response.text().catch(() => '');
+/** An account server refusal in its own words: the status and the start of its body. */
+function describeBody(status: number, body: string, what: string): string {
   const detail = body.slice(0, 200);
-  return `The executor ${what} from the account server (${response.status})${detail ? `: ${detail}` : ''}.`;
+  return `The executor ${what} from the account server (${status})${detail ? `: ${detail}` : ''}.`;
+}
+
+/** The `code` of a JSON error body, or undefined. */
+function codeOf(body: string): unknown {
+  try {
+    return (JSON.parse(body) as { code?: unknown } | null)?.code;
+  } catch {
+    return undefined;
+  }
 }

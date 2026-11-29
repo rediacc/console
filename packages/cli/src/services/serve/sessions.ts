@@ -353,3 +353,16 @@ export class SessionError extends Error {
     this.name = 'SessionError';
   }
 }
+
+/**
+ * The account server's config store refused, or did not answer, a request the session's config
+ * needed. The session and its key are still held, so this is a gateway failure (502), not the 404
+ * of a missing session: the store's own status stays in the message, and the answer's status no
+ * longer claims the session is unknown when the store said something else.
+ */
+export class ConfigStoreError extends SessionError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ConfigStoreError';
+  }
+}

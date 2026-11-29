@@ -64,7 +64,7 @@ import {
   PolicyDenied,
   resolveExecutorTarget,
 } from './policy.js';
-import { SessionError } from './sessions.js';
+import { ConfigStoreError, SessionError } from './sessions.js';
 
 /**
  * Names the session whose granted key a command should run under.
@@ -89,7 +89,7 @@ function decisionMessage(error: PolicyDenied): string {
 
 /** Turn any thrown value into an HTTP status plus a message worth reading. */
 function statusFor(error: unknown): {
-  status: 400 | 401 | 403 | 404 | 500;
+  status: 400 | 401 | 403 | 404 | 500 | 502;
   message: string;
   code?: string;
 } {
@@ -97,6 +97,8 @@ function statusFor(error: unknown): {
   if (error instanceof PolicyDenied) {
     return { status: 403, message: decisionMessage(error), code: error.decision.code };
   }
+  // Before SessionError, which it extends: a refusal from the account server is not a missing session.
+  if (error instanceof ConfigStoreError) return { status: 502, message: error.message };
   if (error instanceof SessionError) {
     return { status: 404, message: error.message, ...(error.code ? { code: error.code } : {}) };
   }
