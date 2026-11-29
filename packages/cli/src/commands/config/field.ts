@@ -37,6 +37,7 @@ import {
 import { outputService } from '../../services/core/output.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
+import { readStdinValue } from '../../utils/stdin.js';
 
 function configDir(): string {
   // configFileStorage exposes the directory via a private method indirectly ,
@@ -169,7 +170,8 @@ export function registerFieldCommands(parent: Command, _program: Command): void 
         const config = await configService.getCurrent();
         if (!config) throw new ValidationError(t('errors.config.noActiveConfig'));
 
-        const newValue = parseValue(options.new);
+        // `--new -` reads the value from stdin, which keeps a secret off argv (utils/stdin.ts).
+        const newValue = parseValue(options.new === '-' ? await readStdinValue() : options.new);
         const previousValue = getByPointer(config, pointer);
 
         const knowledge: Record<string, string> = {};

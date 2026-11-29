@@ -46,7 +46,7 @@ from urllib.parse import urlsplit
 from rediacc_ci import log, paths
 from rediacc_ci.core import regions as region_reader
 from rediacc_ci.core import wrangler
-from rediacc_ci.ops import bench_preflight, deploy_bench, totp
+from rediacc_ci.ops import bench_ai_provider, bench_preflight, deploy_bench, totp
 from rediacc_ci.well_known import BENCH_ORIGIN
 
 PROFILE_ROLE = "login"
@@ -900,6 +900,8 @@ def login(
         dict(clean),
     )
     log.success("%s is logged in to %s" % (config, server))
+    # The bench's AI provider is part of the seeded account (bench_ai_provider); an unset token only warns.
+    bench_ai_provider.seed(target, env)
 
 
 def _reexec_under_profile(

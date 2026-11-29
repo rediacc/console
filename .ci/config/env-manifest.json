@@ -2357,6 +2357,9 @@
         "REDIACC_BWS_PROFILES",
         "WSL_DISTRO_NAME"
       ],
+      ".ci/rediacc_ci/ops/bench_ai_provider.py": [
+        "REDIACC_BWS_PROFILES"
+      ],
       ".ci/rediacc_ci/ops/build_server.py": [
         "ACCOUNT_ED25519_PUBLIC_KEY"
       ],
