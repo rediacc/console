@@ -172,14 +172,14 @@ def run_driver(side: str, scenario: str) -> tuple[int, str, str]:
     return (proc.returncode, proc.stdout, proc.stderr)
 
 
-def new_transcript(scenario: str) -> str:
+def new_transcript(scenario: str, through: str | None = None) -> str:
     """The port side IN PROCESS, which is what makes a monkeypatched plant visible.
 
     The subprocess form cannot see a plant, because a `monkeypatch` lives in this interpreter and the driver runs in another. The two agree by construction: this calls the same entry the subprocess calls, and `test_the_in_process_transcript_is_the_subprocess_one` pins that.
     """
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
-        driver.run_side("new", scenario, paths.repo_root())
+        driver.run_side("new", scenario, paths.repo_root(), through)
     return buffer.getvalue()
 
 
@@ -193,14 +193,14 @@ def _patch_surface() -> tuple[int, ...]:
     ) + tuple(id(value) for value in driver.STUB_SCENARIOS.values())
 
 
-def unplanted_transcript(scenario: str) -> str:
+def unplanted_transcript(scenario: str, through: str | None = None) -> str:
     """`new_transcript` for a case that plants nothing, run once per process: `up-create` is 17 `up` runs over a stub docker (about 750 spawns, 4.7 s), and four cases only read it.
 
     The cache key carries `_patch_surface`, so a call made while anything is patched misses and runs fresh, and the pristine entry is never overwritten by a plant.
     """
-    key = (scenario, _patch_surface())
+    key = (scenario, through, _patch_surface())
     if key not in _UNPLANTED:
-        _UNPLANTED[key] = new_transcript(scenario)
+        _UNPLANTED[key] = new_transcript(scenario, through)
     return _UNPLANTED[key]
 
 
@@ -1127,11 +1127,11 @@ def test_up_drops_what_the_host_does_not_have(monkeypatch) -> None:
     This is also what proves the driver's pins are the ONLY way those words reach the argv: it runs on whatever host the suite is on, and the recording machine has all four.
     """
     # CONTROL: the same step as the recording host saw it carries every run, once. `_without_run` asserts that.
-    expected = _first_run(unplanted_transcript("up-create"), "ok")
+    expected = _first_run(unplanted_transcript("up-create", "ok"), "ok")
     for words in HOST_ONLY_RUNS:
         expected = _without_run(expected, words)
     monkeypatch.setattr(driver, "GoldenHostDevbox", BareHostDevbox)
-    bare = _first_run(new_transcript("up-create"), "ok")
+    bare = _first_run(new_transcript("up-create", "ok"), "ok")
     assert bare == expected
     # The docker group's gid is the stub farm's getent answer, not a host probe: it stays.
     assert bare.count("--group-add") == 1
@@ -1471,14 +1471,14 @@ def test_the_run_image_is_the_pin_and_never_a_floating_tag() -> None:
 
 
 def test_every_container_carries_the_runner_image_variable_equal_to_the_pin() -> None:
-    run = _first_run(unplanted_transcript("up-create"), "ok")
+    run = _first_run(unplanted_transcript("up-create", "ok"), "ok")
     pairs = [run[at : at + 2] for at in range(len(run) - 1)]
     assert ["-e", "CI_RUNNER_IMAGE=%s" % devbox.DEVBOX_IMAGE] in pairs
     assert devbox.RUNNER_IMAGE_ENV == "CI_RUNNER_IMAGE"
 
 
 def test_the_quick_clone_root_is_bound_at_the_same_path() -> None:
-    run = _first_run(unplanted_transcript("up-create"), "ok")
+    run = _first_run(unplanted_transcript("up-create", "ok"), "ok")
     binds = [run[at + 1] for at in range(len(run) - 1) if run[at] == "-v"]
     clones = [b for b in binds if b.split(":")[0].endswith("/rediacc/ci-quick-clones")]
     assert len(clones) == 1

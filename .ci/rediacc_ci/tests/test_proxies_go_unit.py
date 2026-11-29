@@ -130,7 +130,30 @@ _GOCACHE: dict[str, str] = {}
 
 @pytest.fixture(scope="session", autouse=True)
 def _shared_gocache(tmp_path_factory: pytest.TempPathFactory) -> None:
-    _GOCACHE["dir"] = str(tmp_path_factory.mktemp("gocache"))
+    # A cache directory kept under `.ci/cache` (ignored by git) outlives the session, so a second run starts warm; it holds compiled packages keyed by their content, which is what makes sharing it safe. A fresh checkout starts cold and the warm-up below pays once.
+    cache = ROOT / ".ci" / "cache" / "proxies-go-unit-gocache"
+    cache.mkdir(parents=True, exist_ok=True)
+    _GOCACHE["dir"] = str(cache)
+    _prewarm_gocache(tmp_path_factory.mktemp("gowarm"))
+
+
+def _prewarm_gocache(work: pathlib.Path) -> None:
+    """Compile the standard library packages `go test` pulls in ONCE, here, in the session's shared setup. Measured 2026-11-29: the first fixture case over a cold cache cost 18 s of CPU in `go test` (parallel compiles of `testing` and its dependencies), and the next ones 2 s; the cost belongs to the cache, not to whichever case ran first. A failed warm-up changes nothing: the cases then build for themselves."""
+    if shutil.which("go") is None:
+        return
+    (work / "go.mod").write_text("module warm\n\ngo 1.21\n", encoding="utf-8")
+    (work / "warm_test.go").write_text(
+        'package warm\n\nimport "testing"\n\nfunc TestWarm(t *testing.T) {}\n', encoding="utf-8"
+    )
+    env = {**os.environ, "GOCACHE": _GOCACHE["dir"], "GOFLAGS": "-mod=mod", "HOME": str(work)}
+    subprocess.run(
+        ["go", "test", "-count=1", "./..."],
+        cwd=work,
+        env=env,
+        capture_output=True,
+        check=False,
+        timeout=600,
+    )
 
 
 def _env(fixture: pathlib.Path, path: str | None = None) -> dict[str, str]:

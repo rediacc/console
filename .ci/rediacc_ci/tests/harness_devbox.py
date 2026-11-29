@@ -2182,13 +2182,17 @@ def work_dir(scenario: str):
             shutil.rmtree(work, ignore_errors=True)
 
 
-def run_side(side: str, scenario: str, repo: pathlib.Path) -> int:
-    """Build everything, then drive the port, printing its observations to stdout."""
+def run_side(side: str, scenario: str, repo: pathlib.Path, through: str | None = None) -> int:
+    """Build everything, then drive the port, printing its observations to stdout.
+
+    `through` stops a stub scenario after the step with that label: a prefix keeps every step's table and state index, and a case that reads one early step skips the rest of the spawns."""
     if side != "new":
         raise RefusalError("the bash side is retired: its answers are the golden lib.devbox.jsonl")
     with work_dir(scenario) as work:
         if scenario in STUB_SCENARIOS:
             env, steps = prepare_stub(work, repo, scenario)
+            if through is not None:
+                steps = steps[: [step.label for step in steps].index(through) + 1]
             with StubServer(work / "stub"):
                 return run_stub_new(work, repo, env, steps, Printer(work, repo, env["HOME"]))
         build_fixtures(work, scenario)

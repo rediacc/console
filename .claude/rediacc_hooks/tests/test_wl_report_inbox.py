@@ -224,9 +224,8 @@ def test_08_index_atomicity_under_fifty_concurrent_writers(sc):
 
     The counter must vary within the LAST 12 characters: `short_id` is the id's TAIL (a leading truncation would collide on same-named teammates), so ids differing only in a prefix would all fold to one id and 49 of these would be dropped as duplicates, which is what the first draft of this case did, and it looked exactly like a lost-append bug.
     """
-    procs = []
-    for index in range(50):
-        payload = json.dumps(
+    payloads = [
+        json.dumps(
             {
                 "agent_id": "aconc-%016d" % index,
                 "agent_type": "conc",
@@ -237,22 +236,37 @@ def test_08_index_atomicity_under_fifty_concurrent_writers(sc):
                 % (index, BIG),
             }
         )
-        procs.append(
-            subprocess.Popen(
-                [sys.executable, str(HERE / "wl_report.py"), "--subagent-stop"],
-                stdin=subprocess.PIPE,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                env=dict(sc.env),
-                text=True,
-            )
-        )
-        stdin = procs[-1].stdin
-        assert stdin is not None, "Popen(stdin=PIPE) always opens a pipe"
-        stdin.write(payload)
-        stdin.close()
-    for proc in procs:
-        proc.wait()
+        for index in range(50)
+    ]
+    # ONE interpreter imports the hook, then forks fifty children that each run `main` on their own stdin and append at once. Fifty fresh interpreters spent 10.6 s of CPU, nearly all of it importing the same modules (measured 2026-11-29); the appends under test are the children's, as separate processes sharing one index file, so the concurrency is the same. The environment is the case's for every child, which is what each fresh interpreter had.
+    harness = (
+        "import io, json, os, sys\n"
+        "sys.path.insert(0, %r)\n"
+        "import wl_report\n"
+        "pids = []\n"
+        "for payload in json.load(sys.stdin):\n"
+        "    pid = os.fork()\n"
+        "    if pid == 0:\n"
+        "        code = 70\n"
+        "        try:\n"
+        "            sys.stdin = io.StringIO(payload)\n"
+        "            os.dup2(os.open(os.devnull, os.O_WRONLY), 1)\n"
+        "            os.dup2(os.open(os.devnull, os.O_WRONLY), 2)\n"
+        "            code = wl_report.main(['--subagent-stop']) or 0\n"
+        "        finally:\n"
+        "            os._exit(code)\n"
+        "    pids.append(pid)\n"
+        "for pid in pids:\n"
+        "    os.waitpid(pid, 0)\n"
+    ) % str(HERE)
+    subprocess.run(
+        [sys.executable, "-c", harness],
+        input=json.dumps(payloads),
+        env=dict(sc.env),
+        text=True,
+        check=True,
+        timeout=120,
+    )
     lines = sc.index_lines()
     assert len(lines) == 50, "all 50 lines present, got %d" % len(lines)
     parseable = 0
