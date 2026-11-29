@@ -60,6 +60,7 @@ REUSABLE_PREFIX = "./.github/workflows/"
 
 PR_SAFE = "pr-safe"
 RELEASE_ONLY = "release-only"
+ASKED_MINUTE_RE = re.compile(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z")
 # A name a pull request may fetch only from its own repository: a step that fetches it must be definitely false on a fork's pull request (operator ruling ASKED:2026-11-29T09:59Z).
 SAME_REPO = "same-repo"
 CLASSES = (PR_SAFE, RELEASE_ONLY, SAME_REPO)
@@ -668,7 +669,7 @@ def load_config(path: pathlib.Path, label: str) -> Config:
             problems.append("%s: %s has no `reason`" % (label, name))
             continue
         body = reason
-        if cls == SAME_REPO and "ASKED:" not in reason:
+        if cls == SAME_REPO and not ASKED_MINUTE_RE.search(reason):
             problems.append(
                 "%s: %s is same-repo and its reason must cite the operator ruling as ASKED:<ISO minute>Z"
                 % (label, name)

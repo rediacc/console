@@ -843,6 +843,20 @@ def test_a_tree_without_regions_json_refuses_a_regional_row_naming_the_file(
     assert not any("is not null or one of" in p for p in problems), problems
 
 
+def test_a_tree_whose_registry_map_is_gone_reports_the_region_read_instead_of_crashing(
+    world: World,
+) -> None:
+    """Review 7b72f06f.1: when the sources at the judged tree cannot be read at all, a regional row reports the region read as the problem; the branch used to be an AttributeError on `at.regions()`."""
+    (world.root / S.MAP_REL).unlink()
+    _commit(world.root, "the tree lacks the registry map")
+    row = _account_row_here(world, _today_argv("us"), region="us")
+    _moved_on(world)
+    problems = LT.validate_row(row, root=world.root)
+    assert any(
+        f"{LT.BENCH_REGIONS_REL} cannot be read for the region check" in p for p in problems
+    ), problems
+
+
 def test_a_tree_without_regions_json_still_passes_a_non_regional_row(world: World) -> None:
     """Control for 70771fff.1: a row with no region never reads regions.json, so the same tree judges it clean."""
     (world.root / LT.BENCH_REGIONS_REL).unlink()

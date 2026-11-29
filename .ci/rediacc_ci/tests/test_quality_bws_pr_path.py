@@ -243,7 +243,10 @@ def test_an_exemption_reason_without_blocker_is_refused(tmp_path: pathlib.Path) 
     assert "must be a string starting with 'BLOCKER:'" in "\n".join(res.stderr)
 
 
-def _same_repo_run(tmp: pathlib.Path, guard: str) -> gate.Outcome:
+SAME_REPO_REASON = "read-only listing token (operator ruling ASKED:2026-11-29T09:59Z)"
+
+
+def _same_repo_run(tmp: pathlib.Path, guard: str, reason: str = SAME_REPO_REASON) -> gate.Outcome:
     """FIXED_CI plus a job fetching a same-repo name behind GUARD (an `if:` line, or none)."""
     ci = gate.FIXED_CI + (
         "  inventory:\n"
@@ -260,7 +263,7 @@ def _same_repo_run(tmp: pathlib.Path, guard: str) -> gate.Outcome:
     cfg = json.loads(json.dumps(gate.FIXTURE_CONFIG))
     cfg["names"]["INVENTORY_TOKEN"] = {
         "class": gate.SAME_REPO,
-        "reason": "read-only listing token (operator ruling ASKED:2026-11-29T09:59Z)",
+        "reason": reason,
     }
     wf = tmp / "workflows"
     wf.mkdir(parents=True, exist_ok=True)
@@ -284,6 +287,16 @@ SAME_REPO_GUARD = (
 def test_a_same_repo_name_behind_the_same_repo_guard_is_green(tmp_path: pathlib.Path) -> None:
     res = _same_repo_run(tmp_path, SAME_REPO_GUARD)
     assert res.rc == 0, res.stderr
+
+
+@pytest.mark.parametrize("reason", ["ASKED:x", "operator ruling ASKED: yes", "ASKED:2026-11-29"])
+def test_a_same_repo_reason_without_an_iso_minute_is_refused(
+    tmp_path: pathlib.Path, reason: str
+) -> None:
+    """Review e2d7770b.3: the reason must carry `ASKED:<ISO minute>Z`, not just the word."""
+    res = _same_repo_run(tmp_path, SAME_REPO_GUARD, reason)
+    assert res.rc == 1
+    assert "ASKED:<ISO minute>Z" in "\n".join(res.stderr)
 
 
 def test_a_same_repo_name_with_no_guard_is_red_for_a_fork(tmp_path: pathlib.Path) -> None:
