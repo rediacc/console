@@ -116,6 +116,30 @@ interface StoreAnswer {
   body: Record<string, unknown>;
 }
 
+/**
+ * A config-store fault that is not the session's: a request the account server never answered (a
+ * raw fetch rejection, the deadline included) or a store refusal read outside the main answer. Not
+ * a SessionError, so the write path still retries it; a failed first pull answers it as a
+ * ConfigStoreError (502), never as an unknown session.
+ */
+class StoreFaultError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'StoreFaultError';
+  }
+}
+
+/** `fetchImpl` whose rejection (an unanswered request) is a StoreFaultError naming its cause. */
+function storeFetch(fetchImpl: typeof globalThis.fetch): typeof globalThis.fetch {
+  return async (input, init) => {
+    try {
+      return await fetchImpl(input, init);
+    } catch (error) {
+      throw new StoreFaultError(describeFetchError(error));
+    }
+  };
+}
+
 /** A chain the store refused again after its one re-mint. */
 class ChainExhaustedError extends Error {
   constructor(readonly reason: string) {
@@ -145,7 +169,7 @@ export class ConfigChain {
 
   constructor(private readonly options: ConfigChainOptions) {
     this.accountUrl = options.accountUrl.replace(/\/+$/, '');
-    this.fetch = deadlineFetch(options.fetchImpl);
+    this.fetch = storeFetch(deadlineFetch(options.fetchImpl));
   }
 
   /**
@@ -298,9 +322,11 @@ export class SessionConfigStore implements ConfigWriteback {
       if (error instanceof SessionError && error.code) throw error;
       const reason = error instanceof Error ? error.message : String(error);
       const message = `The executor could not fetch the config: ${reason.replace(/\.$/, '')}.`;
-      throw error instanceof ConfigStoreError || error instanceof ChainExhaustedError
-        ? new ConfigStoreError(message)
-        : new SessionError(message);
+      const storeFault =
+        error instanceof ConfigStoreError ||
+        error instanceof ChainExhaustedError ||
+        error instanceof StoreFaultError;
+      throw storeFault ? new ConfigStoreError(message) : new SessionError(message);
     }
     if (refused) {
       throw new ConfigStoreError(
@@ -507,7 +533,9 @@ export class SessionConfigStore implements ConfigWriteback {
       op
     );
     if (answer.status === 404 && answer.body.code === 'policy_not_found') return null;
-    if (answer.status >= 400) throw new Error(storeReason(answer, 'the policy record read'));
+    if (answer.status >= 400) {
+      throw new StoreFaultError(storeReason(answer, 'the policy record read'));
+    }
     const { version, cekGeneration, blob } = answer.body;
     return parsePolicyRecordField({ version, cekGeneration, blob });
   }

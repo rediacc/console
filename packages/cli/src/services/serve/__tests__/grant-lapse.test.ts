@@ -78,6 +78,10 @@ interface AccountState {
   revokedListings: number;
   /** A status every listing answers instead (an unavailable store), or undefined. */
   listingStatus?: number;
+  /** The config pull is never answered: the fetch rejects the way undici does for a refused connection. */
+  pullUnanswered?: boolean;
+  /** A status the policy record read answers instead of policy_not_found, or undefined. */
+  policyStatus?: number;
   mints: number;
 }
 
@@ -115,14 +119,22 @@ async function fakeAccount(cek: CryptoKey, state: AccountState) {
     let answer: Response;
     if (href.endsWith('/configs/executor-token')) answer = mintAnswer(state, listed);
     else if (href.endsWith('/configs')) answer = listingAnswer(state, listed);
-    else if (new URL(href).pathname.endsWith('/policy')) {
-      answer = Response.json(
-        { code: 'policy_not_found', error: 'no policy record' },
-        { status: 404 }
+    else if (new URL(href).pathname.endsWith('/policy')) answer = policyAnswer(state);
+    else if (state.pullUnanswered) {
+      return Promise.reject(
+        Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } })
       );
     } else answer = Response.json(pulled);
     return Promise.resolve(answer);
   }) as typeof fetch;
+}
+
+/** GET /configs/:id/policy: no record saved, or the status of a store that refuses the read. */
+function policyAnswer(state: AccountState): Response {
+  if (state.policyStatus) {
+    return Response.json({ error: 'unavailable' }, { status: state.policyStatus });
+  }
+  return Response.json({ code: 'policy_not_found', error: 'no policy record' }, { status: 404 });
 }
 
 /** POST /configs/executor-token: a grant while one is live, else the coded refusal the account server gives. */
@@ -245,6 +257,28 @@ describe('a session whose grant has ended', () => {
   });
 });
 
+describe('a first pull the store did not serve', () => {
+  it('answers an unanswered pull as a store error naming the cause, not an unknown session', async () => {
+    const { sessions, sessionId, load } = await setup({ pullUnanswered: true });
+    const refusal = await load(OWNER, sessionId).catch((error: unknown) => error);
+
+    expect(refusal).toBeInstanceOf(ConfigStoreError);
+    expect((refusal as SessionError).code).toBeUndefined();
+    expect((refusal as Error).message).toMatch(
+      /could not fetch the config: fetch failed \(ECONNREFUSED\)/
+    );
+    expect(sessions.size()).toBe(1);
+  });
+
+  it('answers a refused policy record read as a store error with the store status', async () => {
+    const { sessionId, load } = await setup({ policyStatus: 500 });
+    const refusal = await load(OWNER, sessionId).catch((error: unknown) => error);
+
+    expect(refusal).toBeInstanceOf(ConfigStoreError);
+    expect((refusal as Error).message).toMatch(/the policy record read was refused with HTTP 500/);
+  });
+});
+
 describe('the status the executor answers for a config refusal', () => {
   let server: ReturnType<typeof serve> | undefined;
   let executed: ExecuteOptions[] = [];
@@ -323,6 +357,18 @@ describe('the status the executor answers for a config refusal', () => {
     expect(response.status).toBe(502);
     expect(body.code).toBeUndefined();
     expect(body.error).toMatch(/the config listing was refused with HTTP 503/);
+    expect(executed).toHaveLength(0);
+  });
+
+  it('answers an unanswered first pull 502, not an uncoded 404', async () => {
+    const { exec } = await boot({ pullUnanswered: true });
+
+    const response = await exec();
+    const body = (await response.json()) as { error: string; code?: string };
+
+    expect(response.status).toBe(502);
+    expect(body.code).toBeUndefined();
+    expect(body.error).toMatch(/fetch failed \(ECONNREFUSED\)/);
     expect(executed).toHaveLength(0);
   });
 });
