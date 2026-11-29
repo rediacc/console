@@ -201,6 +201,16 @@ class RefusalError(Exception):
 # --------------------------------------------------------------------------- pure helpers, exported so the controls can drive them without a filesystem ---------------------------------------------------------------------------
 
 
+def why_text(value: object) -> str:
+    """The stated reason of an entry or profile, as one stripped string.
+
+    A `why` is a string, or a list of strings when a long reason is wrapped one sentence run per element (the array form R18 asks of JSON prose). A list of blanks is as unreasoned as a blank string, so the elements are joined before the emptiness test rather than the list's own repr being tested.
+    """
+    if isinstance(value, list):
+        return " ".join(str(part) for part in value).strip()
+    return str(value or "").strip()
+
+
 def dotenv_names(text: str) -> set[str]:
     """The names an env file ASSIGNS. Values are not captured, ever.
 
@@ -282,7 +292,7 @@ def evaluate_residue(spec, residue: set[str], vault: set[str]) -> list[str]:
                 "A kind nobody defined is a classification nobody agreed to."
                 % (name, kind, ", ".join(sorted(kinds)))
             )
-        if not str(entry.get("why", "")).strip():
+        if not why_text(entry.get("why")):
             findings.append(
                 "NO REASON %s: every entry states why its supply is what it is. An "
                 "unreasoned classification is the shape a suppression takes when nobody "
@@ -449,7 +459,7 @@ def evaluate_consumers(spec, vault: set[str]) -> list[str]:
         if not isinstance(body, dict):
             findings.append("MALFORMED PROFILE %s: not an object." % profile)
             continue
-        if not str(body.get("why", "")).strip():
+        if not why_text(body.get("why")):
             findings.append(
                 "NO REASON PROFILE %s: every profile states which command runs under it "
                 "and why it needs what it binds." % profile
@@ -1076,6 +1086,20 @@ def selftest() -> bool:
         check(
             "CONTROL: a profile with no reason reds",
             any(f.startswith("NO REASON PROFILE fix-profile") for f in _findings(root)),
+        )
+        bad = copy.deepcopy(_SPEC)
+        bad["consumers"]["fix-profile"]["why"] = [" ", ""]
+        root = _fixture(tmp + "/c2", spec=bad)
+        check(
+            "CONTROL: a profile whose wrapped reason is all blanks reds",
+            any(f.startswith("NO REASON PROFILE fix-profile") for f in _findings(root)),
+        )
+        good = copy.deepcopy(_SPEC)
+        good["consumers"]["fix-profile"]["why"] = ["the fixture's one", "consumer."]
+        root = _fixture(tmp + "/c3", spec=good)
+        check(
+            "CONTROL: a profile with a reason wrapped across elements is silent",
+            not any(f.startswith("NO REASON PROFILE fix-profile") for f in _findings(root)),
         )
         bad = copy.deepcopy(_SPEC)
         bad["consumers"]["fix-profile"]["optional"].append("FIX_HELD")
