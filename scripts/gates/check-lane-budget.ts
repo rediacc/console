@@ -118,6 +118,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 
+import { emitFinding, receiptFindings } from '../ci-runner/findings.js';
 import {
   laneCapabilities,
   lanePricesMs,
@@ -995,18 +996,61 @@ export function checkTwoPartition(
   callSites: readonly CallSite[],
   priced: ReadonlySet<string>,
   samplesFor: (site: CallSite) => JobSample[]
-): { judged: JobSample[]; unchecked: string[]; neverRun: string[] } {
+): { judged: JobSample[]; unchecked: string[]; uncheckedSites: CallSite[]; neverRun: string[] } {
   const judged: JobSample[] = [];
   const unchecked: string[] = [];
+  const uncheckedSites: CallSite[] = [];
   const neverRun: string[] = [];
   for (const cs of callSites) {
     if (priced.has(cs.id)) continue;
     const samples = samplesFor(cs);
     if (samples.length > 0) judged.push(...samples);
     else if (cs.neverRuns !== undefined) neverRun.push(`${cs.id} (${cs.site}): ${cs.neverRuns}`);
-    else unchecked.push(`${cs.id} (${cs.site})`);
+    else {
+      unchecked.push(`${cs.id} (${cs.site})`);
+      uncheckedSites.push(cs);
+    }
   }
-  return { judged, unchecked, neverRun };
+  return { judged, unchecked, uncheckedSites, neverRun };
+}
+
+/** One red the gate reports: its prose, and the `::finding::` key(s) it is carried by (scripts/ci-runner/findings.ts). */
+export interface Finding {
+  keys: string[];
+  text: string;
+}
+
+/** The finding-key alphabet (scripts/ci-runner/findings.ts KEY_RE), negated: every run of other characters becomes one `-`. */
+const KEY_OUTSIDE_RE = /[^A-Za-z0-9._:/@#-]+/g;
+const KEY_MAX = 200;
+
+/** A subject (a lane, a call site, a unit path) as key text: ` / ` folds to `/` (and so does a `-` beside a `/`), every run outside the key alphabet to `-`, no leading, trailing or doubled `-`. Pure. */
+export function keySlug(subject: string): string {
+  return subject
+    .replace(/\s*\/\s*/g, '/')
+    .replace(KEY_OUTSIDE_RE, '-')
+    .replace(/-*\/-*/g, '/')
+    .replace(/-{2,}/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** `<check>:<subject slug>`, the key of a finding with a stable subject; a slug that would pass the 200-character key bound is cut and suffixed with a hash of the whole subject, so two long subjects never share a key. Pure. */
+export function findingKey(check: string, subject: string): string {
+  const key = `${check}:${keySlug(subject)}`;
+  if (key.length <= KEY_MAX) return key;
+  const hash = createHash('sha256').update(subject).digest('hex').slice(0, 12);
+  return `${key.slice(0, KEY_MAX - hash.length - 1)}#${hash}`;
+}
+
+/** `<check>:<hash>` for a helper's free-text finding: sha256 of the text with every decimal (a minute figure that moves on each refresh) masked, first 12 hex. Whole numbers stay, since a leg index or a leg count is identity. Pure. */
+export function textFindingKey(check: string, text: string): string {
+  const masked = text.replace(/\d+\.\d+/g, '#');
+  return `${check}:${createHash('sha256').update(masked).digest('hex').slice(0, 12)}`;
+}
+
+/** The key of one UNCHECKED call site: `unchecked:<job id>@<display name slug>`, so `windows-lane (Windows / Windows lane)` is `unchecked:windows-lane@Windows/Windows-lane`. Pure. */
+export function uncheckedKey(site: Pick<CallSite, 'id' | 'site'>): string {
+  return findingKey('unchecked', `${site.id}@${site.site}`);
 }
 
 /** The matrix leg index a display name carries: "(3/3)", "(ubuntu-24.04, 2/8)", "(1)". 1 when there is none (an unsharded job is a leg of one). */
@@ -2530,7 +2574,15 @@ async function main(): Promise<number> {
   const qualityLanes = [...laneCapabilities(qualityText).keys()];
   const allLanes = new Set<string>([...qualityLanes, ...Object.keys(TEST_LANE_WORKFLOWS)]);
 
-  const findings: string[] = [...freshnessFindings(durations, new Date())];
+  // Every finding carries its `::finding::` key(s), so a carry names the red it excuses and a NEW red beside it still refuses the push (PLAN-carried-red-finding-keys). `add` keys a helper's free text by `textFindingKey`; a finding with a stable subject is keyed on it.
+  const findings: Finding[] = [];
+  const add = (check: string, texts: readonly string[]): void => {
+    for (const text of texts) findings.push({ keys: [textFindingKey(check, text)], text });
+  };
+  const addKeyed = (key: string, text: string): void => {
+    findings.push({ keys: [key], text });
+  };
+  add('stale-durations', freshnessFindings(durations, new Date()));
   const worstLegPerLane: number[] = [];
   const priced = new Set<string>();
   const inert: string[] = [];
@@ -2555,8 +2607,9 @@ async function main(): Promise<number> {
     parallel: LegParallelism | undefined,
     units: Readonly<Record<string, number>> = durations.units
   ): number => {
-    findings.push(
-      ...legFindings(lane, index, of, ids, fixedMinutes, units, defaultUnitMs, parallel)
+    add(
+      'leg-over-budget',
+      legFindings(lane, index, of, ids, fixedMinutes, units, defaultUnitMs, parallel)
     );
     const { perUnit } = legCostMs(ids, units, defaultUnitMs);
     legCount += 1;
@@ -2593,7 +2646,8 @@ async function main(): Promise<number> {
     const variants = durations.variantCosts?.[lane];
     if (variants === undefined) {
       if (VARIANT_PRICED_LANES.includes(lane)) {
-        findings.push(
+        addKeyed(
+          findingKey('no-variant-costs', lane),
           `${lane}: ${DURATIONS_PATH} has no variantCosts entry, so its legs are priced with one ` +
             `${fixedMinutes.toFixed(1)}m fixed cost that leaves out the per-variant VM setup. ` +
             'budget_report.py --refresh drops the hand-authored field; restore it from git history ' +
@@ -2607,7 +2661,10 @@ async function main(): Promise<number> {
           priceLeg(lane, leg.index, of, leg.ids, fixedMinutes, defaultUnitMs, parallel, units)
         );
       }
-      findings.push(...indivisibleFindings(lane, allIds, fixedMinutes, units, undefined, parallel));
+      add(
+        'indivisible',
+        indivisibleFindings(lane, allIds, fixedMinutes, units, undefined, parallel)
+      );
       return worst;
     }
     let worst = 0;
@@ -2627,8 +2684,9 @@ async function main(): Promise<number> {
         predictions.push({ lane, job, variant, index: leg.index, of, minutes });
         worst = Math.max(worst, minutes);
       }
-      findings.push(
-        ...indivisibleFindings(
+      add(
+        'indivisible',
+        indivisibleFindings(
           `${lane} (${variant})`,
           allIds,
           cost.fixedMinutes,
@@ -2668,7 +2726,8 @@ async function main(): Promise<number> {
       const top = [...list].sort((x, y) => y.minutes - x.minutes)[0] as JobSample;
       worst = Math.max(worst, top.minutes);
       if (over.length > 0) {
-        findings.push(
+        addKeyed(
+          findingKey('measured-over-budget', `${lane}:${idx}/${of}`),
           `${lane} leg ${idx}/${of}: MEASURED p90 ${top.minutes.toFixed(1)}m ("${top.label}"), ` +
             `over the ${PER_LEG_BUDGET_MIN}m budget` +
             (list.length > 1
@@ -2697,7 +2756,8 @@ async function main(): Promise<number> {
     try {
       parallel = await laneParallelism(lane, durations);
     } catch (e) {
-      findings.push(
+      addKeyed(
+        findingKey('no-parallelism', lane),
         `${lane}: its mutex groups could not be read, so its parallel estimate would be a guess: ${String(e)}`
       );
       continue;
@@ -2718,7 +2778,7 @@ async function main(): Promise<number> {
         );
         priced.add(job);
         if ('error' in pricing) {
-          findings.push(pricing.error);
+          addKeyed(findingKey('unchecked-fixed-cost', lane), pricing.error);
           continue;
         }
         const measuredIds = manifest.legs.flatMap((l) => l.ids.filter((id) => id in stepPrices));
@@ -2758,7 +2818,8 @@ async function main(): Promise<number> {
       const sizesText = readOr(ROOT, contiguous.sizesFile, `${lane}'s shard sizes`);
       const sizes = sizesText === null ? null : parseShardSizes(sizesText);
       if (enumerator === undefined || sizes === null) {
-        findings.push(
+        addKeyed(
+          findingKey('legs-unreadable', lane),
           `${lane}: its legs cannot be read (${enumerator === undefined ? 'no unit enumerator' : `no MEASURED_SHARD_SIZES in ${contiguous.sizesFile}`}), so job ${job} is priced by nothing.`
         );
         continue;
@@ -2771,7 +2832,8 @@ async function main(): Promise<number> {
       continue;
     }
     if (Object.prototype.hasOwnProperty.call(SHARD_COUNTS, lane)) {
-      findings.push(
+      addKeyed(
+        findingKey('no-manifest', lane),
         `${lane} is sharded (SHARD_COUNTS) but has no committed manifest at ` +
           `${shardManifestPath(lane)}. Run \`npx tsx scripts/gate-bind.ts --write\` first.`
       );
@@ -2789,8 +2851,9 @@ async function main(): Promise<number> {
         measuredLegFindings(lane, 1, soloLeg)
       )
     );
-    findings.push(
-      ...indivisibleFindings(lane, laneIds, fixedMinutes, durations.units, undefined, parallel)
+    add(
+      'indivisible',
+      indivisibleFindings(lane, laneIds, fixedMinutes, durations.units, undefined, parallel)
     );
   }
 
@@ -2801,14 +2864,17 @@ async function main(): Promise<number> {
     try {
       const { result } = await rebalanceLane(lane, durations);
       for (const v of result.violations)
-        findings.push(`${lane}: the committed plan breaks a rebalanceConstraints rule: ${v}`);
+        add('rebalance-rule', [
+          `${lane}: the committed plan breaks a rebalanceConstraints rule: ${v}`,
+        ]);
       if (result.gainMinutes !== null && result.gainMinutes > REBALANCE_ADVISORY_MIN)
         rebalanceNotes.push(
           `rebalance available: ${lane}, ${result.gainMinutes.toFixed(2)} min (npx tsx scripts/gates/check-lane-budget.ts --rebalance ${lane})`
         );
     } catch (e) {
       if (e instanceof RebalanceError && e.kind === 'unknown') continue;
-      findings.push(
+      addKeyed(
+        findingKey('rebalance-error', lane),
         `${lane}: --rebalance cannot plan it: ${e instanceof Error ? e.message : String(e)}`
       );
     }
@@ -2826,6 +2892,7 @@ async function main(): Promise<number> {
   const {
     judged: judgedSamples,
     unchecked,
+    uncheckedSites,
     neverRun,
   } = checkTwoPartition(sites, priced, samplesForCallSite);
   for (const n of neverRun)
@@ -2833,15 +2900,18 @@ async function main(): Promise<number> {
   const judgedSiteCount = sites.filter(
     (x) => !priced.has(x.id) && judgedSamples.some((j) => x.pattern.test(j.label))
   ).length;
-  findings.push(...judgeJobSamples(judgedSamples));
+  add('job-over-budget', judgeJobSamples(judgedSamples));
   if (unchecked.length > 0) {
     const shown = [...unchecked].sort((a, b) => Number(a > b) - Number(a < b));
-    findings.push(
-      `check 2: ${unchecked.length} call site(s) in ${CI_WORKFLOW} and its callees are UNCHECKED: no ` +
+    // One key per UNCHECKED call site, so carrying one unmeasured site never carries a second one that joins it.
+    findings.push({
+      keys: uncheckedSites.map(uncheckedKey),
+      text:
+        `check 2: ${unchecked.length} call site(s) in ${CI_WORKFLOW} and its callees are UNCHECKED: no ` +
         `job_p90_minutes entry in ${DURATIONS_PATH} matches their display name (judged per call site, so a measured sibling call site of the same job does not cover them). A job that ` +
         'never ran successfully in the sampled runs has no p90, and unknown is not within ' +
-        `budget: ${shown.join(', ')}.`
-    );
+        `budget: ${shown.join(', ')}.`,
+    });
   }
   const unmatched = Object.keys(measured).filter((l) => !matchedLabels.has(l));
 
@@ -2849,24 +2919,30 @@ async function main(): Promise<number> {
   const jobSet = runnerJobSet;
   for (const e of LANE_BUDGET_EXEMPTIONS) {
     if (!existsSync(path.join(ROOT, 'packages', 'e2e-tests', 'tests', e.unit))) {
-      findings.push(
+      addKeyed(
+        findingKey('stale-exemption', e.unit),
         `LANE_BUDGET_EXEMPTIONS names ${e.unit}, which no longer exists under ` +
           'packages/e2e-tests/tests. Delete the entry.'
       );
     }
     if (!jobSet.has(e.job)) {
-      findings.push(
+      addKeyed(
+        findingKey('exemption-no-job', `${e.unit}@${e.job}`),
         `LANE_BUDGET_EXEMPTIONS places ${e.unit} in job ${e.job}, which no workflow defines.`
       );
     }
   }
   for (const c of JOB_BUDGET_CAPS) {
     if (!jobSet.has(c.job)) {
-      findings.push(`JOB_BUDGET_CAPS names job ${c.job}, which no workflow defines. Delete it.`);
+      addKeyed(
+        findingKey('stale-cap', c.job),
+        `JOB_BUDGET_CAPS names job ${c.job}, which no workflow defines. Delete it.`
+      );
     }
   }
-  findings.push(
-    ...staleSeedFindings(
+  add(
+    'stale-seed',
+    staleSeedFindings(
       JOB_P90_SEEDS,
       measured,
       sites.map((x) => x.pattern)
@@ -2874,10 +2950,10 @@ async function main(): Promise<number> {
   );
 
   const timeoutList = [...timeoutSites.values()];
-  if (CHECK7_ENABLED) findings.push(...timeoutFindings(timeoutList));
+  if (CHECK7_ENABLED) add('timeout', timeoutFindings(timeoutList));
 
   const embedSites = [...walkedTexts].flatMap(([file, text]) => embedCacheSites(file, text));
-  findings.push(...embedStagingFindings(embedSites));
+  add('embed-staging', embedStagingFindings(embedSites));
   const embedRestoring = embedSites.filter((s) => s.restores).length;
 
   // The model against reality: each variant leg's prediction beside the p90 measured under the same variant, leg and leg count. Advisory; `--table` prints every row.
@@ -2916,7 +2992,7 @@ async function main(): Promise<number> {
     `pipeline estimate (advisory, worst-leg-per-lane approximation -- see file header): ` +
     `${pipelineMinutes.toFixed(1)}m against a ${PIPELINE_BUDGET_MIN}m target`;
   if (PIPELINE_ENFORCED && pipelineMinutes > PIPELINE_BUDGET_MIN) {
-    findings.push(`${pipelineNote}, over budget`);
+    addKeyed('pipeline-over-budget', `${pipelineNote}, over budget`);
   }
 
   const shape =
@@ -2941,7 +3017,13 @@ async function main(): Promise<number> {
   console.error(
     `${RED}✗${NC} lane-budget: ${findings.length} finding(s); ${shape}. ${pipelineNote}`
   );
-  for (const f of findings) console.error(`  ${f}`);
+  for (const f of findings) console.error(`  ${f.text}`);
+  // The keys after the prose, one `::finding::` line each: the runner records them in the receipt and the push guard compares them with carried-reds.json. Never zero lines on a red: every Finding is built with at least one key.
+  const keys = [...new Set(findings.flatMap((f) => f.keys))].sort((a, b) =>
+    a < b ? -1 : a > b ? 1 : 0
+  );
+  for (const k of keys) emitFinding(k);
+  console.error(`  ${keys.length} finding key(s): ${keys.join(', ')}`);
   return 1;
 }
 
@@ -3408,6 +3490,65 @@ async function selftest(): Promise<number> {
           JSON.stringify(part.unchecked) === JSON.stringify(['never-ran (Never Ran)']) &&
           f.length === 1 &&
           (f[0] ?? '').includes('test-e2e-ceph ("Tests + Infra / E2E Ceph")')
+        );
+      })(),
+    },
+    // --- finding keys: what a carry in .ci/config/carried-reds.json names ---------
+    {
+      name: 'KEYS: each UNCHECKED call site gets its own key (the live Windows lane shape), a measured site gets none, and the keys round-trip through the receipt parser',
+      ok: (() => {
+        const mk = (id: string, chain: string[], name: string): CallSite => ({
+          id,
+          site: [...chain, name].join(' / '),
+          pattern: displayNamePattern(chain, name, false),
+        });
+        const sites = [
+          mk('windows-lane', ['Windows'], 'Windows lane'),
+          mk('mac-lane', ['Mac'], 'Mac lane'),
+          mk('measured', ['Q'], 'Measured'),
+        ];
+        const part = checkTwoPartition(sites, new Set(), (cs) =>
+          samplesForSite(cs, { 'Q / Measured': 1 })
+        );
+        const keys = part.uncheckedSites.map(uncheckedKey);
+        let out = '';
+        for (const k of keys)
+          emitFinding(k, (t) => {
+            out += t;
+          });
+        const parsed = receiptFindings(
+          [{ id: 'check:ci-lane-budget', status: 'fail', stdout: '', stderr: out }],
+          () => {}
+        )['check:ci-lane-budget'];
+        return (
+          JSON.stringify(keys) ===
+            JSON.stringify([
+              'unchecked:windows-lane@Windows/Windows-lane',
+              'unchecked:mac-lane@Mac/Mac-lane',
+            ]) &&
+          part.unchecked.length === part.uncheckedSites.length &&
+          JSON.stringify(parsed) ===
+            JSON.stringify([...keys].sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)))
+        );
+      })(),
+    },
+    {
+      name: 'KEYS: a free-text key survives a moved minute figure but not a different leg, and a long subject stays inside the 200-character key alphabet',
+      ok: (() => {
+        const a = textFindingKey('leg-over-budget', 'lane-a leg 1/2: estimated 12.1m');
+        const b = textFindingKey('leg-over-budget', 'lane-a leg 1/2: estimated 13.4m');
+        const c = textFindingKey('leg-over-budget', 'lane-a leg 2/2: estimated 12.1m');
+        const long1 = findingKey('stale-exemption', `${'x/'.repeat(150)}a.spec.ts`);
+        const long2 = findingKey('stale-exemption', `${'x/'.repeat(150)}b.spec.ts`);
+        const alphabet = /^[A-Za-z0-9._:/@#-]{1,200}$/;
+        return (
+          a === b &&
+          a !== c &&
+          long1 !== long2 &&
+          [a, c, long1, long2].every((k) => alphabet.test(k)) &&
+          findingKey('no-manifest', 'quality-code') === 'no-manifest:quality-code' &&
+          keySlug('Build (Devcontainer) / Server Docker (${{ matrix.variant }} amd64)') ===
+            'Build-Devcontainer/Server-Docker-matrix.variant-amd64'
         );
       })(),
     },

@@ -10,7 +10,8 @@
     "gate's keys under `findings` in .ci/cache/prepush-receipt.json, and an entry",
     "copies them: {\"gate\", \"findings\": [keys], \"reason\"}. `\"findings\": \"*\"`",
     "carries a whole gate, only for a gate that emits no keys yet, and needs a",
-    "reason of at least 160 characters.",
+    "reason of at least 160 characters that names an operator ruling",
+    "`ASKED:<YYYY-MM-DDTHH:MM>Z` (operator ruling 2026-11-29); without one it carries nothing.",
     "",
     ".claude/rediacc_hooks/guards/block_unverified_push.py reads this file from",
     "HEAD and refuses the push when:",
@@ -30,7 +31,8 @@
     "  5. a keyed gate reported no parsable keys, or a '*' gate does emit keys;",
     "  6. an entry is malformed (no version 2, no findings, an empty list, '*'",
     "     beside keys for one gate) -- a schema error, never skipped silently; a pattern entry with no `expires` or beside `findings`.",
-    "An entry whose reason is under 80 characters (160 for '*') carries nothing:",
+    "An entry whose reason is under 80 characters (160 for '*'), or a '*' entry",
+    "with no ASKED: ruling, carries nothing:",
     "the same bar .dead-bash-allowlist applies and test_gate_dead_bash.py proves.",
     "",
     "A narrowed run (--only/--skip) is refused before any of this is consulted,",
@@ -47,8 +49,10 @@
     },
     {
       "gate": "check:ci-lane-budget",
-      "findings": "*",
-      "reason": "The Windows lane (ci-windows.yml, PLAN-windows-lane) has never run on CI, so the gate reports it UNCHECKED with no job p90, and the 2026-09-29 ruling (#5a954657) forbids seeding an unmeasured number. Only a push lets the job run once and be measured. Operator ruling ASKED:2026-11-27T15:26Z: carry it. Lift: drop this entry once windows-lane has run green and budget_report --refresh has recorded its p90."
+      "findings": [
+        "unchecked:windows-lane@Windows/Windows-lane"
+      ],
+      "reason": "The Windows lane (ci-windows.yml, PLAN-windows-lane) has never run on CI, so check 2 reports its one call site `windows-lane (Windows / Windows lane)` UNCHECKED with no job p90 (CI job 141251111354), and the 2026-09-29 ruling (#5a954657) forbids seeding an unmeasured number. Only a push lets the job run once and be measured. Operator ruling ASKED:2026-11-27T15:26Z: carry it. Only that key is carried: any other lane-budget finding is new and fails the push. Lift: the carry lifts after the Windows lane runs green once and budget_report --refresh records its p90; drop this entry then."
     }
   ]
 }
