@@ -68,6 +68,9 @@ export function producerOf(rel: string): string | undefined {
   return BUILD_PRODUCERS.find((x) => rel.startsWith(x.prefix) || `${rel}/` === x.prefix)?.node;
 }
 
+/** The suffix uncoveredBuildOutput gives a read no manifest node builds. */
+const UNPRODUCED_SUFFIX = ' (no manifest node builds it)';
+
 /** The build-output reads whose producer is not among `closure`, each with that producer or the fact that none exists. */
 export function uncoveredBuildOutput(
   buildOutput: readonly string[],
@@ -76,7 +79,7 @@ export function uncoveredBuildOutput(
   const out: string[] = [];
   for (const b of buildOutput) {
     const node = producerOf(b);
-    if (node === undefined) out.push(`${b} (no manifest node builds it)`);
+    if (node === undefined) out.push(`${b}${UNPRODUCED_SUFFIX}`);
     else if (!closure.has(node)) out.push(`${b} (built by ${node})`);
   }
   return out;
@@ -208,10 +211,13 @@ export function traceFindings(
       `drop its paths, or add it to ${CARRY_EXEMPT_REL} with the reason`
     );
   // Each build-output read needs ITS producer among the gate's needs: an unrelated edge covers nothing.
+  // Output no manifest node builds has no needs edge to add, and no paths or whole-tree hash covers an untracked file: the fix is the file (local state a clean checkout never has) or a carry exemption (output CI has too).
   for (const b of uncoveredBuildOutput(attr.buildOutput, closure))
     add(
       `reads untracked build output ${b} with no needs edge naming its producer, so no input hash moves when that output does`,
-      `add the producer to the needs of ${entry.id} in scripts/ci-runner/manifest.ts`
+      b.endsWith(UNPRODUCED_SUFFIX)
+        ? `nothing builds it, so no needs edge or paths can cover it: delete it if it is local state a clean checkout never has (or judge the gate in a clean lease tree), or, when CI has it too, add ${entry.id} to ${CARRY_EXEMPT_REL} with kind cache`
+        : `add the producer to the needs of ${entry.id} in scripts/ci-runner/manifest.ts`
     );
   const globs = declaredGlobs(entry);
   const reads = [...attr.reads].filter((p) => !isDeclared(p, globs, leafFiles)).sort(byteOrder);

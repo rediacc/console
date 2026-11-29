@@ -47,7 +47,12 @@ import {
   matchGlob,
   nameInputProblem,
 } from './input-hash.js';
-import { type Attribution, type LockEntry, uncoveredBuildOutput } from './trace-judge.js';
+import {
+  type Attribution,
+  type LockEntry,
+  producerOf,
+  uncoveredBuildOutput,
+} from './trace-judge.js';
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const MANIFEST_REL = 'scripts/ci-runner/manifest.ts';
@@ -1412,7 +1417,15 @@ export type Verdict =
       listed: number;
       coveragePct: number;
     }
-  | { kind: 'whole-tree'; reason: string; reads: number; listed: number; coveragePct: number };
+  | {
+      kind: 'whole-tree';
+      reason: string;
+      /** Set when the ONLY reason is untracked output no manifest node builds: no needs edge, `paths` or whole-tree hash covers an untracked file, so the verdict buys nothing and writeResult keeps an earlier traced set rather than strip it. */
+      unproduced?: string[];
+      reads: number;
+      listed: number;
+      coveragePct: number;
+    };
 
 /** Code-unit order, spelled out so the sort is not a locale question. */
 const byteOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
@@ -1478,7 +1491,7 @@ export function fold(
   const closure = new Set(needs);
   const counts = { reads: attr.reads.size, listed: attr.listed.size };
   const viewDirs = [view.root, ...view.gitDirs];
-  const whole = (reason: string, coveragePct = 100): Verdict => ({
+  const whole = (reason: string, coveragePct = 100): Extract<Verdict, { kind: 'whole-tree' }> => ({
     kind: 'whole-tree',
     reason,
     ...counts,
@@ -1516,10 +1529,21 @@ export function fold(
       `reads untracked cache state (${attr.cacheState.join(', ')}), so its verdict can move with no tracked input moving; a carry-exempt.json candidate`
     );
   const uncovered = uncoveredBuildOutput(attr.buildOutput, closure);
-  if (uncovered.length > 0)
+  if (uncovered.length > 0) {
+    const shown = `${uncovered.slice(0, 3).join(', ')}${uncovered.length > 3 ? `, and ${uncovered.length - 3} more` : ''}`;
+    const unproduced = attr.buildOutput.filter((b) => producerOf(b) === undefined);
+    // Every uncovered read has no producer: a whole-tree hash covers tracked files only, so it would not move with them either. Local state a clean checkout never has (a dev tree's stray directories, a restored media cache) is the usual cause, and a lease is the clean tree to trace in.
+    if (unproduced.length === uncovered.length)
+      return {
+        ...whole(
+          `reads untracked files no manifest node builds (${shown}); no needs edge, paths or whole-tree hash covers an untracked file, so this verdict is not a fix. Local state a clean checkout never has: delete it, or re-trace in a lease (./run.sh worktree lease). Output CI has too: add the gate to ${CARRY_EXEMPT_REL} with kind cache`
+        ),
+        unproduced,
+      };
     return whole(
-      `reads untracked build output with no needs edge naming its producer (${uncovered.slice(0, 3).join(', ')}${uncovered.length > 3 ? `, and ${uncovered.length - 3} more` : ''}), so no input hash would move when that output does; add the producer to needs, then re-trace`
+      `reads untracked build output with no needs edge naming its producer (${shown}), so no input hash would move when that output does; add the producer to needs, then re-trace`
     );
+  }
   const isGlobal = (f: string): boolean => GLOBAL_INPUTS.some((g) => matchGlob(g, f));
   const files = [...attr.reads].filter((f) => !isGlobal(f));
   const dirGlobs = new Set<string>();
@@ -2487,14 +2511,14 @@ function utcMinute(ms: number = Date.now()): string {
   return `${new Date(ms).toISOString().slice(0, 16)}Z`;
 }
 
-/** Writes one result into the manifest, the lock and the ledger under `root`. `replaceDeclared` lets the result replace a hand-declared set (`--replace-declared`); without it a declared set is refused or left alone. */
+/** Writes one result into the manifest, the lock and the ledger under `root`. `replaceDeclared` lets the result replace a hand-declared set (`--replace-declared`); without it a declared set is refused or left alone. Returns false when it REFUSED to write (an unproduced-output verdict over a traced set), which the caller reports as a failure. */
 export function writeResult(
   root: string,
   r: GateResult,
   tree: string,
   tracedMs?: number,
   opts: { replaceDeclared?: boolean } = {}
-): void {
+): boolean {
   const ledgerPath = path.join(root, LEDGER_REL);
   const rows = fs.existsSync(ledgerPath) ? parseLedger(fs.readFileSync(ledgerPath, 'utf8')) : {};
   const row: LedgerRow = {
@@ -2515,7 +2539,14 @@ export function writeResult(
       console.error(
         `path-trace: ${r.id} exited ${r.exit}; its traced paths and ledger row are kept, a red run is no evidence against them`
       );
-      return;
+      return true;
+    }
+    // Stripping a traced set for reads of untracked files nothing builds turns a scoped gate whole-tree for no gain (whole-tree hashes tracked files only), and check:ci-gate-contract then refuses it: 2026-11-29 a re-trace in a dev tree full of stray directories collapsed six gates this way and was reverted by hand (PR-TASK 79b7e92e).
+    if (r.verdict.unproduced !== undefined && rows[r.id]?.verdict === 'paths') {
+      console.error(
+        `path-trace: REFUSED to write ${r.id}: ${r.verdict.reason}. Its traced paths and ledger row are kept.`
+      );
+      return false;
     }
     row.reason = r.verdict.reason;
     // A whole-tree re-trace must not leave the earlier traced globs behind: the gate would keep carrying on a read set the new trace no longer vouches for. A declared set is never touched.
@@ -2549,6 +2580,7 @@ export function writeResult(
   }
   rows[r.id] = row;
   fs.writeFileSync(ledgerPath, renderLedger(rows));
+  return true;
 }
 
 /** One stdout line per gate with paths: `<id>\t<paths space-joined>`, then `\tlists=<json>`, `\tnames=<json>`, `\trefs=<json>` and `\twaived=<json>` when present (JSON, so the root's '' stays visible). */
@@ -2659,6 +2691,7 @@ export function applyResults(
   const lock = new Map(readLock(root).map((e) => [e.id, e]));
   let paths = 0;
   let whole = 0;
+  let refused = 0;
   for (const r of last.values()) {
     const e = lock.get(r.id);
     if (e === undefined) {
@@ -2671,14 +2704,14 @@ export function applyResults(
       );
       continue;
     }
-    writeResult(root, r, r.tree, undefined, opts);
-    if (r.verdict.kind === 'paths') paths++;
+    if (!writeResult(root, r, r.tree, undefined, opts)) refused++;
+    else if (r.verdict.kind === 'paths') paths++;
     else whole++;
   }
   console.error(
-    `path-trace: applied ${last.size} result(s) from ${file}: ${paths} with paths, ${whole} whole-tree`
+    `path-trace: applied ${last.size} result(s) from ${file}: ${paths} with paths, ${whole} whole-tree, ${refused} refused`
   );
-  return 0;
+  return refused > 0 ? 1 : 0;
 }
 
 async function main(argv: string[]): Promise<number> {
@@ -2744,6 +2777,7 @@ async function main(argv: string[]): Promise<number> {
   // The runner's own exclusion, kept: two gates sharing a mutex group never overlap, and a `tree:` claimant runs with nothing else beside it, since it may write what another gate reads.
   const pending = [...todo];
   const results: GateResult[] = [];
+  let refused = 0;
   const onDone = (r: GateResult): void => {
     results.push(r);
     const v = r.verdict;
@@ -2763,8 +2797,11 @@ async function main(argv: string[]): Promise<number> {
     const prior = todo.find((e) => e.id === r.id)?.paths ?? [];
     for (const line of droppedNotes(args.write && args.replaceDeclared, v, prior, view.files))
       console.error(line);
-    if (args.write)
-      writeResult(args.root, r, tree, undefined, { replaceDeclared: args.replaceDeclared });
+    if (
+      args.write &&
+      !writeResult(args.root, r, tree, undefined, { replaceDeclared: args.replaceDeclared })
+    )
+      refused++;
     if (args.out !== undefined)
       fs.appendFileSync(
         args.out,
@@ -2838,6 +2875,12 @@ async function main(argv: string[]): Promise<number> {
   if (results.length === 0) {
     console.error(
       'path-trace: traced ZERO gates; that is a selection that saw nothing, not a result.'
+    );
+    return 1;
+  }
+  if (refused > 0) {
+    console.error(
+      `path-trace: ${refused} result(s) REFUSED (named above); nothing was written for them, so this run is not a success.`
     );
     return 1;
   }
@@ -3122,6 +3165,22 @@ async function selftest(): Promise<number> {
   check(
     vj.kind === 'whole-tree' && vj.reason.includes('no manifest node builds it'),
     'build output no manifest node builds is never covered'
+  );
+  const vjm = fold(
+    {
+      ...attribute(mk(['a/one.txt']), view),
+      buildOutput: ['packages/json/dist/x.json', 'packages/www/dist/index.html'],
+    },
+    view,
+    []
+  );
+  check(
+    vj.kind === 'whole-tree' &&
+      vj.unproduced?.join(',') === 'packages/json/dist/x.json' &&
+      vj.reason.includes('lease') &&
+      vjm.kind === 'whole-tree' &&
+      vjm.unproduced === undefined,
+    'a verdict whose only reason is unproduced untracked output names it as unproduced and points at a clean tree; CONTROL: one that a missing needs edge also explains does not'
   );
   const vc = fold(
     { ...attribute(mk(['a/one.txt']), view), cacheState: ['.ci/cache/x.json'] },
@@ -4307,9 +4366,30 @@ async function selftest(): Promise<number> {
       'a red run over a traced entry leaves its paths and ledger row alone'
     );
     seed();
-    writeResult(rroot, whole(0), 't1');
+    const unproducedRun = {
+      ...whole(0),
+      verdict: {
+        kind: 'whole-tree',
+        reason: 'reads untracked files no manifest node builds (.ci/.ci)',
+        unproduced: ['.ci/.ci'],
+        reads: 0,
+        listed: 0,
+        coveragePct: 100,
+      },
+    } as unknown as GateResult;
+    const wroteUnproduced = writeResult(rroot, unproducedRun, 't1');
     check(
-      fs.readFileSync(path.join(rroot, MANIFEST_REL), 'utf8') !== traced &&
+      !wroteUnproduced &&
+        fs.readFileSync(path.join(rroot, MANIFEST_REL), 'utf8') === traced &&
+        ledgerRow(fs.readFileSync(path.join(rroot, LEDGER_REL), 'utf8'), 'g:b')?.verdict ===
+          'paths',
+      'a green whole-tree verdict caused only by unproduced untracked files is REFUSED over a traced entry: its paths and ledger row stay, and the writer reports false'
+    );
+    seed();
+    const wroteWhole = writeResult(rroot, whole(0), 't1');
+    check(
+      wroteWhole &&
+        fs.readFileSync(path.join(rroot, MANIFEST_REL), 'utf8') !== traced &&
         ledgerRow(fs.readFileSync(path.join(rroot, LEDGER_REL), 'utf8'), 'g:b')?.verdict ===
           'whole-tree',
       'CONTROL: the same whole-tree verdict from a green run strips the paths and records it'

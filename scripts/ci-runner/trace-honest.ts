@@ -64,6 +64,7 @@ import {
 } from './path-trace.js';
 import { leafClosure, resolvePushBase } from './quick-select.js';
 import {
+  BUILD_PRODUCERS,
   declaredGlobs,
   type Finding,
   fixFor,
@@ -737,17 +738,141 @@ export function ledgerCost(
   };
 }
 
-async function pool<T>(
+/**
+ * The claims one trace takes on the shared checkout. Every trace runs in the real tree, so two gates the runner keeps apart must be kept apart here too: `mutex` is an exclusive claim and `reads` a shared one (the pool.ts isolation contract). A gate that declares a tree write (`writesTree`, or an exclusive `tree:` claim) traces ALONE, since what it writes mid-run lands in every concurrent trace: as build output in its attribution, or as files another gate's runner collects. Measured 2026-11-29 (PR-TASK 79b7e92e): check:test-cli was red under the trace beside check:ci-guard-mutations, whose sandbox sits inside packages/cli, and green run alone; check:ci-account-raw-keys read 95 undeclared files beside check:ci-test-account-web (both `mutex: ['account-vitest']`) and 35 declared ones alone.
+ */
+export interface TraceClaims {
+  alone: boolean;
+  exclusive: readonly string[];
+  shared: readonly string[];
+}
+
+export function traceClaims(e: LockEntry): TraceClaims {
+  const exclusive = Array.isArray(e.mutex) ? e.mutex : [];
+  const shared = Array.isArray(e.reads) ? (e.reads as unknown[]).map(String) : [];
+  const alone =
+    (typeof e.writesTree === 'string' && e.writesTree !== '') ||
+    exclusive.some((m) => m.startsWith('tree:'));
+  return { alone, exclusive, shared };
+}
+
+/** Whether `c` may start beside the traces in `running`: nothing starts beside an alone trace, an alone trace starts only on an idle tree, and otherwise an exclusive claim conflicts with any claim on the same resource. */
+export function mayStart(c: TraceClaims, running: readonly TraceClaims[]): boolean {
+  if (running.length === 0) return true;
+  if (c.alone || running.some((r) => r.alone)) return false;
+  const conflicts = (a: TraceClaims, b: TraceClaims): boolean =>
+    a.exclusive.some((x) => b.exclusive.includes(x) || b.shared.includes(x));
+  return running.every((r) => !conflicts(c, r) && !conflicts(r, c));
+}
+
+/**
+ * The indices of `pending` to start now, in order, given the traces running and the free slots. A pending item that conflicts is skipped and a later one may start, except an ALONE item: once one is next in line, nothing after it is admitted, so the tree drains for it and it cannot starve behind a stream of small traces.
+ */
+export function startable(
+  pending: readonly TraceClaims[],
+  running: readonly TraceClaims[],
+  slots: number
+): number[] {
+  const out: number[] = [];
+  const now = [...running];
+  for (let i = 0; i < pending.length && out.length < slots; i++) {
+    const c = pending[i];
+    if (mayStart(c, now)) {
+      out.push(i);
+      now.push(c);
+      if (c.alone) break;
+    } else if (c.alone) break;
+  }
+  return out;
+}
+
+/** A pool of `jobs` workers that starts an item only when its claims allow it (startable), so the traces of conflicting gates never overlap. */
+export async function claimPool<T>(
   items: readonly T[],
   jobs: number,
+  claimsOf: (t: T) => TraceClaims,
   fn: (t: T) => Promise<void>
 ): Promise<void> {
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.max(1, jobs) }, async () => {
-      while (next < items.length) await fn(items[next++]);
-    })
-  );
+  const pending = [...items];
+  const running = new Map<T, TraceClaims>();
+  await new Promise<void>((resolve, reject) => {
+    let failed = false;
+    const pump = (): void => {
+      if (failed) return;
+      if (pending.length === 0 && running.size === 0) {
+        resolve();
+        return;
+      }
+      const picks = startable(
+        pending.map(claimsOf),
+        [...running.values()],
+        Math.max(1, jobs) - running.size
+      );
+      // Spliced from the highest index down, so the earlier indices stay valid.
+      const started = picks.map((i) => pending[i]);
+      for (const i of [...picks].reverse()) pending.splice(i, 1);
+      for (const t of started) {
+        running.set(t, claimsOf(t));
+        fn(t).then(
+          () => {
+            running.delete(t);
+            pump();
+          },
+          (err: unknown) => {
+            failed = true;
+            reject(err);
+          }
+        );
+      }
+      if (running.size === 0 && pending.length > 0) {
+        failed = true;
+        reject(new Error('claimPool: nothing running and nothing startable; the claims deadlock'));
+      }
+    };
+    pump();
+  });
+}
+
+/** This gate's own lock id: its needs closure is what the run that invokes it has built. */
+export const SELF_ID = 'check:ci-gate-paths-honest';
+
+/** One producer a selected gate needs and this run cannot vouch was built for it. */
+export interface MissingProducer {
+  node: string;
+  what: string;
+  fix: string;
+}
+
+/**
+ * The producers in a gate's needs closure that this trace cannot stand on: one outside `ownClosure` (the run that invokes this gate builds only its own needs, so nothing built it), or one whose output is absent from the tree. A trace without its build output is red, or reads elsewhere (a missed lookup of the output climbs to a listing of its parent), for want of setup rather than for anything the gate declares, so it is reported as untraced, never judged and never passed. Measured 2026-11-29 (PR-TASK 79b7e92e): nine gates needing build:www were red under the trace in a tree with no packages/www/dist, each also reporting a listing of packages/www/ that was only the missed lookup.
+ */
+export function missingProducers(
+  gateClosure: ReadonlySet<string>,
+  ownClosure: ReadonlySet<string>,
+  outputPresent: (node: string) => boolean
+): MissingProducer[] {
+  const out: MissingProducer[] = [];
+  for (const node of [...gateClosure].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))) {
+    if (!ownClosure.has(node))
+      out.push({
+        node,
+        what: `not traced: it needs ${node}, which ${SELF_ID} does not need, so no run of this gate builds it`,
+        fix: `add ${node} to the needs of ${SELF_ID} in scripts/ci-runner/manifest.ts (then npm run gen:gates-lock), and build it in the CI step that runs this gate`,
+      });
+    else if (!outputPresent(node))
+      out.push({
+        node,
+        what: `not traced: it needs ${node}, and that output is absent from the tree`,
+        fix: `run npm run ${node}, then re-run this gate`,
+      });
+  }
+  return out;
+}
+
+/** Whether a producer's output exists under `root`: any BUILD_PRODUCERS directory it writes. A producer with no row writes nothing this judgement reads, so it counts as present. */
+export function producerOutputPresent(root: string, node: string): boolean {
+  const rows = BUILD_PRODUCERS.filter((x) => x.node === node);
+  return rows.length === 0 || rows.some((x) => fs.existsSync(path.join(root, x.prefix)));
 }
 
 /** The broker main opened, closed by the entry point so a live broker never holds the event loop (or its tokens) past the run. */
@@ -881,44 +1006,61 @@ async function main(argv: string[]): Promise<number> {
   console.error(`trace-honest: ${openedLease.note}`);
   const cores = new GateCores(openedLease, args.jobs, { warn });
   if (args.mode !== 'sparse') {
-    await pool(selected, args.jobs, async ({ id, why }) => {
-      const e = byId.get(id) as LockEntry;
-      // Wait for room for every parallel trace's logs before each one starts; refuse rather than fill the disk.
-      const space = await waitForFreeSpace(
-        runRoot('path-trace-'),
-        requiredFreeBytes(args.jobs, args.maxLogMb)
-      );
-      if (!space.ok) {
-        traced++;
-        findings.push({
-          id,
-          mode: 'trace',
-          what: `not traced: free space on the log filesystem stayed at ${Math.round(space.free / GIB)} GiB for ${Math.round(space.waitedMs / 60_000)} min, below the ${Math.round(requiredFreeBytes(args.jobs, args.maxLogMb) / GIB)} GiB (jobs x --max-log-mb + 20 GiB) a trace needs`,
-          fix: 'free disk space (the host-temp sweep, or remove old path-trace-* run dirs) or lower --jobs or --max-log-mb, then re-run',
-        });
-        console.error(`  trace  FAIL  ${id} (refused: free space)`);
-        return;
-      }
-      const grant = await cores.take(id);
-      const run = await traceCommand(e.run, view.root, traceOptionsFor(id, args, grant)).finally(
-        () => cores.give(grant)
-      );
-      const f = run.capped
-        ? capFindings(id, run, args.maxLogMb)
-        : traceFindings(
-            e,
-            attribute(run.access, view),
-            run.exit,
-            leafFilesOf(e),
-            needsClosure(e.id, lockById)
+    const ownClosure = needsClosure(SELF_ID, lockById);
+    await claimPool(
+      selected,
+      args.jobs,
+      ({ id }) => traceClaims(byId.get(id) as LockEntry),
+      async ({ id, why }) => {
+        const e = byId.get(id) as LockEntry;
+        const setup = missingProducers(needsClosure(e.id, lockById), ownClosure, (node) =>
+          producerOutputPresent(view.root, node)
+        );
+        if (setup.length > 0) {
+          traced++;
+          for (const what of setup) findings.push({ id, mode: 'trace', ...what });
+          console.error(
+            `  trace  FAIL  ${id} (not traced: ${setup.map((x) => x.node).join(', ')} not built for it)`
           );
-      traced++;
-      findings.push(...f);
-      console.error(
-        `  trace  ${f.length === 0 ? 'PASS' : 'FAIL'}  ${id} (${why}; ${run.seconds}s, ${e.paths?.length ?? 0} glob(s), ${e.lists?.length ?? 0} list(s), ${e.names?.length ?? 0} names glob(s))`
-      );
-      if (run.exit !== 0) console.error(run.outputTail.replace(/^/gm, '      | '));
-    });
+          return;
+        }
+        // Wait for room for every parallel trace's logs before each one starts; refuse rather than fill the disk.
+        const space = await waitForFreeSpace(
+          runRoot('path-trace-'),
+          requiredFreeBytes(args.jobs, args.maxLogMb)
+        );
+        if (!space.ok) {
+          traced++;
+          findings.push({
+            id,
+            mode: 'trace',
+            what: `not traced: free space on the log filesystem stayed at ${Math.round(space.free / GIB)} GiB for ${Math.round(space.waitedMs / 60_000)} min, below the ${Math.round(requiredFreeBytes(args.jobs, args.maxLogMb) / GIB)} GiB (jobs x --max-log-mb + 20 GiB) a trace needs`,
+            fix: 'free disk space (the host-temp sweep, or remove old path-trace-* run dirs) or lower --jobs or --max-log-mb, then re-run',
+          });
+          console.error(`  trace  FAIL  ${id} (refused: free space)`);
+          return;
+        }
+        const grant = await cores.take(id);
+        const run = await traceCommand(e.run, view.root, traceOptionsFor(id, args, grant)).finally(
+          () => cores.give(grant)
+        );
+        const f = run.capped
+          ? capFindings(id, run, args.maxLogMb)
+          : traceFindings(
+              e,
+              attribute(run.access, view),
+              run.exit,
+              leafFilesOf(e),
+              needsClosure(e.id, lockById)
+            );
+        traced++;
+        findings.push(...f);
+        console.error(
+          `  trace  ${f.length === 0 ? 'PASS' : 'FAIL'}  ${id} (${why}; ${run.seconds}s, ${e.paths?.length ?? 0} glob(s), ${e.lists?.length ?? 0} list(s), ${e.names?.length ?? 0} names glob(s))`
+        );
+        if (run.exit !== 0) console.error(run.outputTail.replace(/^/gm, '      | '));
+      }
+    );
   }
   if (args.mode !== 'trace') {
     const cost = costOf(args.root);
@@ -1098,6 +1240,26 @@ async function selftest(): Promise<number> {
     ).length === 1,
     'an unrelated needs entry does not cover build output another node produces'
   );
+  {
+    const unproducedFix = traceFindings(
+      entry,
+      attr([], [], { buildOutput: ['.ci/state/x.json'] }),
+      0,
+      new Set()
+    )[0]?.fix;
+    const producedFix = traceFindings(
+      entry,
+      attr([], [], { buildOutput: ['packages/www/dist/x.html'] }),
+      0,
+      new Set()
+    )[0]?.fix;
+    check(
+      unproducedFix?.includes('carry-exempt.json') === true &&
+        !unproducedFix.includes('add the producer') &&
+        producedFix?.includes('add the producer') === true,
+      'output no node builds is fixed by deleting it or a carry exemption, never by a needs edge; CONTROL: output a node builds still names the needs edge'
+    );
+  }
   check(
     traceFindings(entry, attr([], [], { cacheState: ['.ci/cache/x.json'] }), 0, new Set())
       .length === 1,
@@ -1295,6 +1457,92 @@ async function selftest(): Promise<number> {
       .length === 0,
     'CONTROL: an untouched entry is not selected'
   );
+
+  // Claims: the traces of gates the runner keeps apart never overlap (PR-TASK 79b7e92e).
+  const plainC = traceClaims(entry);
+  const writer = traceClaims({ ...entry, id: 'w', mutex: ['tree:repo'], writesTree: 'x' });
+  const vit = traceClaims({ ...entry, id: 'v', mutex: ['account-vitest'] });
+  check(
+    !plainC.alone && writer.alone && traceClaims({ ...entry, writesTree: 'y' }).alone,
+    'a tree writer (writesTree, or a tree: mutex) traces alone; CONTROL: a plain gate does not'
+  );
+  check(
+    !mayStart(plainC, [writer]) && !mayStart(writer, [plainC]) && mayStart(writer, []),
+    'nothing starts beside an alone trace, and an alone trace starts only on an idle tree'
+  );
+  check(
+    !mayStart(vit, [vit]) &&
+      !mayStart(traceClaims({ ...entry, reads: ['account-vitest'] }), [vit]) &&
+      mayStart(plainC, [vit]) &&
+      mayStart(plainC, [plainC]),
+    'an exclusive mutex conflicts with the same claim, exclusive or shared; CONTROL: plain gates overlap'
+  );
+  check(
+    startable([plainC, writer, plainC], [plainC], 4).join(',') === '0' &&
+      startable([vit, plainC], [vit], 4).join(',') === '1',
+    'an alone trace next in line admits nothing after it; a mutex conflict is skipped for a later item'
+  );
+  {
+    // The pool itself, with timers: a tree writer and two account-vitest gates among plain ones, four slots.
+    const items: Array<{ id: string; c: TraceClaims }> = [
+      { id: 'p1', c: plainC },
+      { id: 'v1', c: vit },
+      { id: 'v2', c: vit },
+      { id: 'w', c: writer },
+      { id: 'p2', c: plainC },
+      { id: 'p3', c: plainC },
+    ];
+    const live = new Set<string>();
+    const overlaps: string[] = [];
+    let peak = 0;
+    await claimPool(
+      items,
+      4,
+      (t) => t.c,
+      async (t) => {
+        for (const o of live)
+          if ((t.id === 'w' || o === 'w') && o !== t.id) overlaps.push(`${t.id}+${o}`);
+          else if (t.id.startsWith('v') && o.startsWith('v')) overlaps.push(`${t.id}+${o}`);
+        live.add(t.id);
+        peak = Math.max(peak, live.size);
+        await new Promise((r) => setTimeout(r, 15));
+        live.delete(t.id);
+      }
+    );
+    check(
+      overlaps.length === 0 && peak >= 2 && peak <= 4,
+      `claimPool never overlaps a tree writer or two account-vitest gates, and still runs plain ones together (overlaps ${overlaps.join(' ') || 'none'}, peak ${peak})`
+    );
+  }
+  // Setup: a gate whose producer this run did not build, or whose output is absent, is untraced, never judged.
+  const own = new Set(['build:packages', 'build:cli']);
+  const unbuilt = missingProducers(new Set(['build:packages', 'build:www']), own, () => true);
+  check(
+    unbuilt.length === 1 && unbuilt[0].node === 'build:www' && unbuilt[0].fix.includes(SELF_ID),
+    'a needs producer outside the own needs closure of this run is reported, naming the fix'
+  );
+  check(
+    missingProducers(new Set(['build:cli']), own, (n) => n !== 'build:cli')[0]?.node ===
+      'build:cli',
+    'a producer in the closure whose output is absent is reported'
+  );
+  check(
+    missingProducers(new Set(['build:packages', 'build:cli']), own, () => true).length === 0,
+    'CONTROL: a gate whose producers are all built and present is traced'
+  );
+  {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-prod-'));
+    try {
+      const before = producerOutputPresent(tmp, 'build:www');
+      fs.mkdirSync(path.join(tmp, 'packages/www/dist'), { recursive: true });
+      check(
+        !before && producerOutputPresent(tmp, 'build:www') && producerOutputPresent(tmp, 'zz'),
+        'producer output is absent before packages/www/dist exists and present after; a producer with no output row counts as present'
+      );
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }
 
   // Both modes against a fixture repository with one honest and one lying gate.
   const refusal = traceRefusal();
