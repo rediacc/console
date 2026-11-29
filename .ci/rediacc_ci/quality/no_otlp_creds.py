@@ -104,22 +104,37 @@ NO_RENET_HINT = (
 )
 
 
-def _is_executable(path: str) -> bool:
-    """True for an ELF file or a file with an exec bit.
+# The first bytes of a native executable: ELF, PE (`MZ`), Mach-O (both byte orders and widths) and a universal Mach-O.
+_EXECUTABLE_MAGICS = (
+    b"\x7fELF",
+    b"MZ",
+    b"\xfe\xed\xfa\xce",
+    b"\xfe\xed\xfa\xcf",
+    b"\xce\xfa\xed\xfe",
+    b"\xcf\xfa\xed\xfe",
+    b"\xca\xfe\xba\xbe",
+)
 
-    The release dir also holds data files named `renet-*` (`renet-go-licenses.csv`), which `go version -m` rejects; they carry no build info to inspect, so they are skipped rather than counted as a failed inspection.
+
+def _is_executable(path: str) -> bool:
+    """True for a native executable (ELF, PE or Mach-O by magic) or a file with an exec bit.
+
+    The release dir also holds data files named `renet-*` (`renet-go-licenses.csv`), which `go version -m` rejects; they carry no build info to inspect, so they are skipped rather than counted as a failed inspection. A file that cannot be read is NOT skipped: it is kept so its inspection fails loudly instead of the file dropping out of the leak scan.
     """
     if os.access(path, os.X_OK):
         return True
     try:
         with open(path, "rb") as handle:
-            return handle.read(4) == b"\x7fELF"
+            head = handle.read(4)
     except OSError:
-        return False
+        return True
+    return any(head.startswith(magic) for magic in _EXECUTABLE_MAGICS)
 
 
 def renet_binaries(root: pathlib.Path) -> list[pathlib.Path]:
-    """Every renet binary the twin would inspect, in the twin's order.
+    """Every renet binary the twin would inspect, in the twin's order, minus the data files it would only reject.
+
+    A strict subset of `find private/bin -maxdepth 1 -type f -name 'renet-*'`: a `renet-*` file that is neither a native executable nor executable by mode (`renet-go-licenses.csv`) is dropped, since `go version -m` has no build info to read in it.
 
     `private/renet/bin/renet` first when it is a regular file, then `find private/bin -maxdepth 1 -type f -name 'renet-*'` in readdir order. Not sorted; see the port notes.
     """

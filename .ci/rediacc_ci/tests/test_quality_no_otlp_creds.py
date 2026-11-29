@@ -78,6 +78,38 @@ def test_renet_binaries_skips_data_files_and_keeps_binaries(tmp_path: pathlib.Pa
     assert names == ["renet-linux-amd64", "renet-linux-arm64"]
 
 
+def test_renet_binaries_keeps_pe_and_macho_builds_without_an_exec_bit(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Review d0777aa1.2: an artifact round trip strips the exec bit, and a Mach-O or PE build must still be inspected."""
+    release = tmp_path / "private" / "bin"
+    release.mkdir(parents=True)
+    for name, magic in (
+        ("renet-darwin-arm64", b"\xcf\xfa\xed\xfe"),
+        ("renet-darwin-universal", b"\xca\xfe\xba\xbe"),
+        ("renet-windows-amd64.exe", b"MZ\x90\x00"),
+    ):
+        path = release / name
+        path.write_bytes(magic + b"\0" * 16)
+        path.chmod(0o644)
+    (release / "renet-go-licenses.csv").write_text("name,license\n", encoding="utf-8")
+    names = sorted(p.name for p in gate.renet_binaries(tmp_path))
+    assert names == ["renet-darwin-arm64", "renet-darwin-universal", "renet-windows-amd64.exe"]
+
+
+def test_an_unreadable_renet_file_is_kept_for_the_scan_not_dropped(tmp_path: pathlib.Path) -> None:
+    """Review d0777aa1.1: a `renet-*` file that cannot be opened must reach the inspection, which then fails, instead of silently leaving the leak scan."""
+    release = tmp_path / "private" / "bin"
+    release.mkdir(parents=True)
+    path = release / "renet-linux-amd64"
+    path.write_bytes(b"\x7fELF")
+    path.chmod(0o000)
+    try:
+        assert [p.name for p in gate.renet_binaries(tmp_path)] == ["renet-linux-amd64"]
+    finally:
+        path.chmod(0o644)
+
+
 def test_renet_binaries_is_empty_when_nothing_is_built(tmp_path: pathlib.Path) -> None:
     assert gate.renet_binaries(tmp_path) == []
 
