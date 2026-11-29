@@ -33,6 +33,8 @@ PTR_A = "b" * 40
 UUID = "6b822ba9-1111-4222-8333-444455556666"
 CLI_ARGV = [["./rdc.sh", "--config", "eu-bench", "subscription", "status"]]
 
+RETIRED_BENCH_ORIGIN = "https://bench.rediacc.cloud"  # the origin WK_BENCH_ORIGIN named before PLAN-multi-region-bench M1; retired in M4
+
 
 def _raw_live() -> dict[str, Any]:
     return copy.deepcopy(json.loads(S.MAP_PATH.read_text(encoding="utf-8"))["tiers"]["live"])
@@ -734,11 +736,11 @@ def _moved_on(world: World) -> None:
 def test_a_receipt_recorded_before_the_origin_moved_is_judged_at_its_own_tree(
     world: World,
 ) -> None:
-    """PLAN-multi-region-bench M1: a receipt recorded while WK_BENCH_ORIGIN named the retiring host stays valid after the origin moved, because its argv was the registry's argv at its own tree."""
-    assert WK.BENCH_RETIRING_ORIGIN != WK.BENCH_ORIGIN, "the fixture needs two origins"
-    _set_origin(world, WK.BENCH_RETIRING_ORIGIN)
+    """PLAN-multi-region-bench M1: a receipt recorded while WK_BENCH_ORIGIN named the since-retired host stays valid after the origin moved, because its argv was the registry's argv at its own tree."""
+    assert RETIRED_BENCH_ORIGIN != WK.BENCH_ORIGIN, "the fixture needs two origins"
+    _set_origin(world, RETIRED_BENCH_ORIGIN)
     _commit(world.root, "the registry names the retiring host")
-    row = _account_row_here(world, _argv_with(WK.BENCH_ORIGIN, WK.BENCH_RETIRING_ORIGIN))
+    row = _account_row_here(world, _argv_with(WK.BENCH_ORIGIN, RETIRED_BENCH_ORIGIN))
     _moved_on(world)
     assert _git_head(world) != row["head"], "the judge runs at a later HEAD"
     assert any("check.argv is not the registry's argv" in p for p in LT.validate_row(row)), (
@@ -749,7 +751,7 @@ def test_a_receipt_recorded_before_the_origin_moved_is_judged_at_its_own_tree(
 
 def test_a_receipt_whose_argv_was_not_its_own_trees_is_refused(world: World) -> None:
     """Control: the same tree, the argv of a registry the tree did NOT hold (today's origin)."""
-    _set_origin(world, WK.BENCH_RETIRING_ORIGIN)
+    _set_origin(world, RETIRED_BENCH_ORIGIN)
     tree_commit = _commit(world.root, "the registry names the retiring host")
     row = _account_row_here(world, _today_argv())
     _moved_on(world)

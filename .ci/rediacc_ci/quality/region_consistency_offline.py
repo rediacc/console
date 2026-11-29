@@ -32,7 +32,7 @@ from rediacc_ci.deploy import account_secrets_local as local_push
 from rediacc_ci.deploy import proxy_configs
 from rediacc_ci.deploy import set_account_worker_secrets as pusher
 from rediacc_ci.ops import bench_preflight
-from rediacc_ci.well_known import BENCH_RETIRING_ORIGIN, OPS_HEALTH_ORIGIN, PRODUCT_DOMAIN
+from rediacc_ci.well_known import OPS_HEALTH_ORIGIN, PRODUCT_DOMAIN
 
 if TYPE_CHECKING:
     import pathlib
@@ -488,15 +488,6 @@ def account_shape(doc: dict) -> dict[str, object]:
     }
 
 
-def retiring_hosts(t: Target, proxy: bool = False) -> list[str]:
-    """The pre-rename hosts a target's Workers still route beside its own: the home bench's, until PLAN-multi-region-bench M4 (`proxy_configs.RETIRING_BENCH_PROXY_HOSTS` for the proxy, `WK_BENCH_RETIRING_ORIGIN` for the account)."""
-    if t.id != bench_key(LIVE_UNSUFFIXED_REGION):
-        return []
-    if proxy:
-        return list(proxy_configs.RETIRING_BENCH_PROXY_HOSTS.get(LIVE_UNSUFFIXED_REGION, ()))
-    return [BENCH_RETIRING_ORIGIN.removeprefix("https://")]
-
-
 def _routes(doc: dict) -> list[tuple[object, object]]:
     return [
         (r.get("pattern"), r.get("custom_domain"))
@@ -541,7 +532,7 @@ def check_account(t: Target, doc: dict, ref: dict[str, object]) -> list[Finding]
 
     if doc.get("name") != t.account_worker:
         bad("name %r, expected %r" % (doc.get("name"), t.account_worker))
-    want_routes = [(t.domain, True)] + [(h, True) for h in retiring_hosts(t)]
+    want_routes = [(t.domain, True)]
     if _routes(doc) != want_routes:
         bad("routes %r, expected the custom domains %r" % (_routes(doc), want_routes))
     db = blocks(doc, "d1_databases").get("DB", {})
@@ -613,7 +604,7 @@ def check_proxy(t: Target, doc: dict) -> list[Finding]:
 
     if doc.get("name") != t.proxy_worker:
         bad("name %r, expected %r" % (doc.get("name"), t.proxy_worker))
-    want_routes = [("proxy." + t.domain, True)] + [(h, True) for h in retiring_hosts(t, proxy=True)]
+    want_routes = [("proxy." + t.domain, True)]
     if _routes(doc) != want_routes:
         bad("routes %r, expected the custom domains %r" % (_routes(doc), want_routes))
     services = blocks(doc, "services")

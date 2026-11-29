@@ -6,7 +6,7 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.mirror_config_store --from eu --to bench --store <id> --apply --i-understand-bench-write
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.mirror_config_store --from eu --to bench --store <id> [--dry-run | --apply --i-understand-bench-write]
 
-THE TARGET. `bench` (bench.rediacc.cloud): its D1, CONFIG_BUCKET, Worker name, REGION and WebAuthn RP ID are read from workers/account/wrangler.bench-eu.toml, since regions.json does not list it, and its REGION must be the source's. The output names the target by its channel, `bench`. `--i-understand-bench-write` acknowledges the write.
+THE TARGET. `bench` (bench-eu.rediacc.cloud): its D1, CONFIG_BUCKET, Worker name, REGION and WebAuthn RP ID are read from workers/account/wrangler.bench-eu.toml, since regions.json does not list it, and its REGION must be the source's. The output names the target by its channel, `bench`. `--i-understand-bench-write` acknowledges the write.
 
 WHY IT WORKS. A key slot wraps the CEK under `deriveWrappingKey(slotSecret, serverSecret)` (packages/shared/src/config-crypto/cek.ts, slots.ts), and `serverSecret` is the store's own `config_stores.server_secret`. Copying the store row and the slot rows byte for byte therefore lets the same master password or recovery code unlock the bench copy. The blobs are copied by their recorded `r2_key`, and the envelope v3 AAD binds `(storeId, configId, teamId, version, sdkEpoch)`, so those ids are kept; the operator's user id may be remapped.
 
@@ -74,7 +74,7 @@ EVENT_SOURCE = "ops-mirror-config-store"
 STORE_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}\Z")
 SQL_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,128}\Z")
 END_NAME = re.compile(r"^([a-z]+)\Z")
-# bench.rediacc.cloud: one non-regional target, named by itself; its region is the REGION var of its wrangler config.
+# bench-eu.rediacc.cloud: one non-regional target, named by itself; its region is the REGION var of its wrangler config.
 BENCH_END = "bench"
 # The channels a mirror may write; the label each one carries in the output is the channel itself.
 TARGET_CHANNELS = (target_mod.BENCH_TARGET,)

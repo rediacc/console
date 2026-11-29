@@ -16,7 +16,7 @@ from rediacc_ci import paths
 from rediacc_ci.deploy import proxy_configs
 from rediacc_ci.quality import region_consistency_offline as rco
 from rediacc_ci.tests.gates import harness
-from rediacc_ci.well_known import BENCH_ORIGIN, BENCH_RETIRING_ORIGIN, PROXY_BENCH_RETIRING_HOST
+from rediacc_ci.well_known import BENCH_ORIGIN
 
 ROOT = paths.repo_root()
 GATE = paths.from_root(".ci", "scripts", "quality", "check_region_consistency.py")
@@ -526,19 +526,11 @@ def test_the_eu_bench_is_not_held_to_production_eu_placement() -> None:
     assert _judge(inputs, targets, found) == []
 
 
-def test_only_the_home_bench_routes_a_retiring_host() -> None:
-    _inputs, targets, _found = _loaded()
-    by_id = {t.id: t for t in targets}
-    assert rco.retiring_hosts(by_id["bench-eu"]) == [BENCH_RETIRING_ORIGIN.removeprefix("https://")]
-    assert rco.retiring_hosts(by_id["bench-eu"], proxy=True) == [PROXY_BENCH_RETIRING_HOST]
-    assert rco.retiring_hosts(by_id["eu"]) == []
-
-
 @pytest.mark.parametrize("proxy", [False, True])
-def test_a_regional_bench_routing_the_retiring_host_fires(proxy: bool) -> None:
-    """Control: the same extra route on the home bench is the migration state and stays silent (the real-tree test)."""
+def test_a_bench_routing_the_retired_host_fires(proxy: bool) -> None:
+    """Control: the retired bench.rediacc.cloud hosts are routed by no target, so the extra route is a finding."""
     inputs, targets, found = _loaded()
-    extra = PROXY_BENCH_RETIRING_HOST if proxy else BENCH_RETIRING_ORIGIN.removeprefix("https://")
+    extra = "proxy.bench.rediacc.cloud" if proxy else "bench.rediacc.cloud"
 
     def mutate(i, f):
         entry = _extra(i, "bench-us")

@@ -31,7 +31,6 @@ from rediacc_ci.tests.test_proof_surfaces import World, _commit, _write
 from rediacc_ci.well_known import (
     BENCH_ORIGIN,
     PROXY_BENCH_HOST,
-    PROXY_BENCH_RETIRING_HOST,
     PROXY_US_HOST,
 )
 
@@ -418,7 +417,7 @@ def test_every_real_config_passes_the_gate_it_is_deployed_through() -> None:
         assert spec.config == config
     spec, _text = port.select(ROOT, "bench", None)
     assert spec.config == "wrangler.bench-eu.toml"
-    assert spec.routes == (PROXY_BENCH_HOST, PROXY_BENCH_RETIRING_HOST)
+    assert spec.routes == (PROXY_BENCH_HOST,)
 
 
 @pytest.mark.parametrize("region", ["us", "asia"])

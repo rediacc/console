@@ -1,12 +1,12 @@
 import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
-  WK_BENCH_RETIRING_ORIGIN,
+  WK_BENCH_ORIGIN,
   WK_DATASTORE_PATH,
 } from '@rediacc/shared/config/well-known.generated';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const EU = WK_ACCOUNT_DEFAULT_ORIGIN;
-const BENCH = WK_BENCH_RETIRING_ORIGIN;
+const BENCH = WK_BENCH_ORIGIN;
 
 beforeAll(async () => {
   await import('../backup-schedule.js');

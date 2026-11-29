@@ -15,11 +15,8 @@ compatibility_date = "2026-01-20"
 compatibility_flags = ["nodejs_compat"]
 upload_source_maps = true
 
-# bench.rediacc.cloud is the host the eu bench had before the 2026-11-13 naming ruling; it is served beside
-# bench-eu until every licence names bench-eu (PLAN-multi-region-bench M3) and is dropped in M4.
 routes = [
-  { pattern = "bench-eu.rediacc.cloud", custom_domain = true },
-  { pattern = "bench.rediacc.cloud", custom_domain = true }
+  { pattern = "bench-eu.rediacc.cloud", custom_domain = true }
 ]
 
 [vars]
