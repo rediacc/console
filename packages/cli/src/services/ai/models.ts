@@ -21,7 +21,7 @@ import { guardedFetch, ProviderProfileError } from './provider.js';
 type FetchFunction = typeof globalThis.fetch;
 
 /** The Anthropic API version the listing asks for; the SDK the chat runs on sends the same. */
-export const ANTHROPIC_VERSION = '2023-06-01';
+const ANTHROPIC_VERSION = '2023-06-01';
 
 /** Models per Anthropic page (the endpoint's maximum is 1000). */
 const ANTHROPIC_PAGE_LIMIT = 1000;
