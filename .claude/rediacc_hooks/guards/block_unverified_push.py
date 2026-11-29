@@ -218,6 +218,8 @@ def _read_json(path):
 REASON_MIN = 80
 #: The stricter bar for `"findings": "*"`, a whole-gate carry. It is only for a gate that does not speak the `::finding::` protocol yet, so it must say more.
 STAR_REASON_MIN = 160
+#: A whole-gate carry also needs an operator ruling in its reason (operator ruling 2026-11-29, worklist #aa29e6ca: "CI tests EVERYTHING ... Never carry it silently"). `"*"` excuses every finding the gate will ever print, so no length of prose stands in for the operator having been asked; an entry without the token is well-formed and carries nothing, like a short reason. `.ci/rediacc_ci/quality/skip_constructs.py` ASKED_RE is the same shape.
+STAR_ASKED_RE = re.compile(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z")
 CARRIED_VERSION = 2
 
 
@@ -226,7 +228,7 @@ def parse_carried(doc):
 
     SCHEMA ERRORS REFUSE, they are never skipped: a v1 entry (`{gate, reason}` with no `findings`), an empty `findings`, a missing `version: 2`, `"*"` beside keyed entries for one gate, or a pattern entry with no `expires`. A malformed entry skipped silently is how a carry file quietly stops carrying what its author thinks it carries.
 
-    An entry whose reason is under its bar (REASON_MIN, or STAR_REASON_MIN for `"*"`) is well-formed but carries nothing, so its gate then refuses as unnamed. Several keyed entries for one gate union their keys.
+    An entry whose reason is under its bar (REASON_MIN, or STAR_REASON_MIN for `"*"`) is well-formed but carries nothing, so its gate then refuses as unnamed. So is a `"*"` entry whose reason names no operator ruling (`STAR_ASKED_RE`, `ASKED:<YYYY-MM-DDTHH:MM>Z`). Several keyed entries for one gate union their keys.
     """
     carried, _patterns, error = parse_carry_doc(doc)
     return carried, error
@@ -237,7 +239,7 @@ EXPIRES_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def carry_pattern_re(glob):
-    """A carried finding-key pattern as an anchored regex: `*` matches any run of characters (a key's `:` and `/` included), every other character is literal. scripts/ci-runner/run.ts `carryPatternRe` is its twin."""
+    """A carried finding-key pattern as an anchored regex: `*` matches any run of characters (a key's `:` and `/` included), every other character is literal. scripts/ci-runner/advance-carry.ts `carryPatternRe` is its twin."""
     return re.compile(
         "^%s$" % "".join(".*" if ch == "*" else re.escape(ch) for ch in glob), re.DOTALL
     )
@@ -246,7 +248,7 @@ def carry_pattern_re(glob):
 def parse_carry_doc(doc):
     """carried-reds.json v2 -> (`{gate: set(keys) | "*"}`, `{gate: {glob: expires}}`, schema_error or None).
 
-    A PATTERN ENTRY (PLAN-ciquick-gate-contract R3) is `{"gate", "patterns": [globs], "reason", "expires": "YYYY-MM-DD"}`: it carries every finding key of that gate a glob matches (`carry_pattern_re`), for a gate whose keys flap from run to run (the pytest-slow ratchet names a different set of slow tests each run). It needs an `expires` date, so a pattern cannot become a standing hole: one without it, one beside `findings` in the same entry, or one beside a `"*"` carry for the gate is a schema error, which refuses. Past its expiry a pattern refuses the push (`carried_verdict`). The reason bar is REASON_MIN. Two entries naming one glob keep the later expiry. scripts/ci-runner/run.ts `parseCarryDoc` is the twin the runner's advance plan reads, pinned by scripts/ci-runner/advance-parity.json.
+    A PATTERN ENTRY (PLAN-ciquick-gate-contract R3) is `{"gate", "patterns": [globs], "reason", "expires": "YYYY-MM-DD"}`: it carries every finding key of that gate a glob matches (`carry_pattern_re`), for a gate whose keys flap from run to run (the pytest-slow ratchet names a different set of slow tests each run). It needs an `expires` date, so a pattern cannot become a standing hole: one without it, one beside `findings` in the same entry, or one beside a `"*"` carry for the gate is a schema error, which refuses. Past its expiry a pattern refuses the push (`carried_verdict`). The reason bar is REASON_MIN. Two entries naming one glob keep the later expiry. A `"*"` entry carries only when its reason clears STAR_REASON_MIN AND carries an operator ruling (`STAR_ASKED_RE`); without one it is well-formed and carries nothing. scripts/ci-runner/advance-carry.ts `parseCarryDoc` is the twin the runner's advance plan reads, pinned by scripts/ci-runner/advance-parity.json.
     """
     if doc is None:
         return {}, {}, None
@@ -339,6 +341,8 @@ def parse_carry_doc(doc):
         reason = entry.get("reason")
         reason = reason if isinstance(reason, str) else ""
         if len(reason) < (STAR_REASON_MIN if shape == "*" else REASON_MIN):
+            continue
+        if shape == "*" and not STAR_ASKED_RE.search(reason):
             continue
         if globs is not None:
             mine = patterns.setdefault(gate, {})

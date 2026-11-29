@@ -105,12 +105,15 @@ GOOD_REASON = (
     "so it belongs to the operator rather than this session."
 )
 
-# The stricter bar a `"*"` (whole-gate) carry must clear: at least 160 characters.
-STAR_REASON = GOOD_REASON + (
+# The stricter bar a `"*"` (whole-gate) carry must clear: at least 160 characters AND an operator ruling, `ASKED:<YYYY-MM-DDTHH:MM>Z` (STAR_ASKED_RE, operator ruling 2026-11-29). STAR_REASON_UNASKED clears the length bar alone, so case 5b proves the ruling is what decides.
+STAR_REASON_UNASKED = GOOD_REASON + (
     " It emits no finding keys yet, so the whole gate is carried until it does."
 )
-if not (80 <= len(GOOD_REASON) < 160 <= len(STAR_REASON)):
+STAR_REASON = STAR_REASON_UNASKED + " Operator ruling ASKED:2026-11-27T15:26Z."
+if not (80 <= len(GOOD_REASON) < 160 <= len(STAR_REASON_UNASKED)):
     raise SystemExit("fixture reasons no longer straddle the 80/160 bars the cases below test")
+if "ASKED:" in STAR_REASON_UNASKED or "ASKED:" not in STAR_REASON:
+    raise SystemExit("fixture reasons no longer split on the operator-ruling token case 5b tests")
 TRAILERS = "check:ci-pr-task-trailers"
 K1 = "P-A2:no-row:agent/plans/PLAN-a.md#0a1b2c3d"
 K2 = "P-A2:no-row:agent/plans/_done/PLAN-b.md#4e5f6a7b"
@@ -596,6 +599,30 @@ carry(keyed("*", reason=GOOD_REASON))
 cases.append((2, run(PUSH), "5: '*' with a reason under 160 characters carries nothing"))
 carry(keyed("*", reason=STAR_REASON))
 cases.append((0, run(PUSH), "5 CONTROL: the same '*' with 160+ characters is allowed"))
+
+# 5b. "*" WITHOUT AN OPERATOR RULING: 160+ characters with no ASKED:<minute> carries nothing (operator ruling 2026-11-29, #aa29e6ca).
+carry(keyed("*", reason=STAR_REASON_UNASKED))
+cases.append((2, run(PUSH), "5b: '*' with 160+ characters but no ASKED: ruling carries nothing"))
+cases.append(
+    (
+        True,
+        GM.parse_carried({"version": 2, "carried": [keyed("*", reason=STAR_REASON_UNASKED)]})
+        == ({}, None),
+        "5b PURE: parse_carried reads an unasked '*' as well-formed and carrying nothing",
+    )
+)
+carry(keyed("*", reason=STAR_REASON_UNASKED.replace("yet,", "yet (ASKED:2026-11-2T15:26Z),")))
+cases.append((2, run(PUSH), "5b: a malformed ASKED token (one-digit day) is no ruling"))
+carry(keyed("*", reason=STAR_REASON))
+cases.append((0, run(PUSH), "5b CONTROL: the same '*' with an ASKED: ruling carries"))
+cases.append(
+    (
+        True,
+        GM.parse_carried({"version": 2, "carried": [keyed("*", reason=STAR_REASON)]})
+        == ({TRAILERS: "*"}, None),
+        "5b PURE CONTROL: parse_carried reads an asked '*' as the whole gate",
+    )
+)
 
 # 6. OLD RECEIPT: no `findings` field at all reads as null for every gate, so a keyed carry fails closed.
 put(exitCode=1, failed=[TRAILERS])
