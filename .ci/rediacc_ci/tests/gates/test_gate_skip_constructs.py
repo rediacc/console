@@ -311,3 +311,58 @@ def test_a_drain_over_a_blind_tree_is_refused(gate, tree):
         (tree / SC.BASELINE_REL).read_bytes(), before, "baseline bytes after the refused drain"
     )
     gate.log_pass("a blind drain writes nothing")
+
+
+# --------------------------------------------------------------------------- review 0b0b722b: one end-to-end control per finding
+
+REVIEW_PLANTS = [
+    (
+        "0b0b722b.1 a platform check in the test body is not the skip's predicate",
+        ".",
+        "packages/cli/tests/body.test.ts",
+        "it.skip('x', () => { if (process.platform === 'win32') return; });\n",
+        "body.test.ts:1",
+    ),
+    (
+        "0b0b722b.2 a bitwise | beside the platform probe is a compound predicate",
+        ".",
+        "packages/cli/tests/bitwise.test.ts",
+        "it.skipIf(process.platform === 'win32' | !hasTool)('x', () => {});\n",
+        "bitwise.test.ts:1",
+    ),
+    (
+        "0b0b722b.3 a wrapper tokenize cannot read still reports its -skip",
+        ".",
+        ".ci/rediacc_ci/private/broken.py",
+        'CMD = ["go", "test", "-skip", "TestX"]\nbroken = """never closed\n',
+        "broken.py:1",
+    ),
+    (
+        "0b0b722b.4 a submodule's own agent/ directory is read",
+        "private/renet",
+        "agent/tools/x_test.go",
+        'package tools\n\nfunc TestA(t *testing.T) {\n\tt.Skip("no tool")\n}\n',
+        "private/renet/agent/tools/x_test.go:4",
+    ),
+    (
+        "0b0b722b.5 an aliased pytest skip is a skip",
+        ".",
+        ".ci/rediacc_ci/tests/test_alias.py",
+        "import pytest as pt\n\n\ndef test_a():\n    pt.skip('x')\n",
+        "test_alias.py:5",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("label", "repo", "rel", "body", "needle"),
+    REVIEW_PLANTS,
+    ids=[p[0][:10] for p in REVIEW_PLANTS],
+)
+def test_review_findings_are_red(gate, tree, label, repo, rel, body, needle):
+    _write(tree / repo, rel, body)
+    stage(tree)
+    result = run_gate(tree)
+    gate.assert_exit(1, result, label)
+    gate.assert_contains(result.err, needle, "names the planted construct")
+    gate.log_pass(label)

@@ -20,7 +20,7 @@ NOT HERE, AND WHY: a blanket (`"findings": "*"`) entry in `.ci/config/carried-re
 
 HOW A NEW ONE IS ADMITTED. `ASKED:<YYYY-MM-DDTHH:MM>Z` on the construct's own line, or on a comment line directly above it. Nothing else, except the platform shape below. The format is checked; whether the operator really answered at that minute is not (this gate reads no clock and no transcript), and the minute is there to be audited in review.
 
-PLATFORM GUARDS ARE ALLOWLISTED BY SHAPE, EVERYTHING ELSE IS NOT, and that is the decision this gate makes. A skip whose ONLY condition is a literal OS-identity probe (`process.platform`, `os.platform()`, `sys.platform`, `os.name`, `platform.system()`, `runtime.GOOS`), compared to a string, with no `&&`/`||`/`and`/`or`, is admitted with no minute: the OS is a fixed property of the lane, and the test runs on the lane whose OS it names. The probe must be LITERAL and sit
+PLATFORM GUARDS ARE ALLOWLISTED BY SHAPE, EVERYTHING ELSE IS NOT, and that is the decision this gate makes. A skip whose ONLY condition is a literal OS-identity probe (`process.platform`, `os.platform()`, `sys.platform`, `os.name`, `platform.system()`, `runtime.GOOS`), compared to a string, with nothing else in the predicate (it must match that shape whole, so no `&&`, `||`, `|`, `^`, ternary or Go init statement can ride along), is admitted with no minute: the OS is a fixed property of the lane, and the test runs on the lane whose OS it names. The probe must be LITERAL and sit
 in the construct's own predicate (the skipIf argument, the skipif condition) or in the `if` directly around it; an alias (`!isLinux`, `posixIt`) is not admitted, because a name can say "linux" while its value says "the tool is installed". NOT admitted, on purpose:
   * a missing-tool or missing-module skip (`shutil.which`, `exec.LookPath`, `importorskip`, `HAS_STRACE`): in CI the tool is supposed to be THERE, so a skip on its absence turns a broken runner image into a green run. That is the class the ruling targets.
   * a root or non-root check (`os.geteuid()`): the CI runner is one user, so a skip keyed on the user is a test CI either always or never runs, and "never" is a hidden red.
@@ -30,7 +30,7 @@ Every construct that predates the gate, of every shape, is in the baseline inste
 
 THE BASELINE (.ci/config/skip-constructs-baseline.json) is shrink-only and generated. A key is `<class>|<file>|<normalized line text>|#<n>`: whitespace-collapsed text of the construct's line (for a Python argv, the flag and the token after it), and n its occurrence index among identical unadmitted constructs in that file. No line number, so a move does not re-key an entry; an edit to the line does, and that is when a human should look again. A NEW key is red. A baselined key that is gone is red too, until `--write-baseline` drains it, which refuses to add (`shrink_only.write_verdict`). After a drain, diff old and new: the added side must be empty.
 
-WHAT IT CANNOT SEE. A skip in a helper outside the test-ish paths above (a JS/Python helper module named like source), a skip computed at runtime (`test.skip(gate.skip)` where `gate` comes from elsewhere is keyed but its predicate is opaque), a swap (one baselined construct removed and an identical one added in the same file keeps its key), a CI step that is deleted outright, and a forged ASKED minute. It does not run tests either: check:ci-pytest's runtime skip keys are the other half.
+WHAT IT CANNOT SEE. A skip reached through `from pytest import *` or a re-exporting helper module (direct `import pytest as pt` and `from unittest import skip` aliases ARE resolved), a skip in a helper outside the test-ish paths above (a JS/Python helper module named like source), a skip computed at runtime (`test.skip(gate.skip)` where `gate` comes from elsewhere is keyed but its predicate is opaque), a swap (one baselined construct removed and an identical one added in the same file keeps its key), a CI step that is deleted outright, and a forged ASKED minute. It does not run tests either: check:ci-pytest's runtime skip keys are the other half.
 
 ---- gate ----
 step: Test skip constructs need an operator ruling
@@ -102,9 +102,16 @@ PY_TESTISH_RE = re.compile(r"(?:^|/)(?:test_[^/]*|[^/]*_test|conftest)\.py$|(?:^
 LOCAL_ONLY_RE = re.compile(r"kind:\s*'local-only'")
 MANIFEST_ID_RE = re.compile(r"^\s*id:\s*'([^']+)'")
 
-JS_PLATFORM_RE = re.compile(r"\bprocess\.platform\b|\bos\.platform\(\)")
-GO_PLATFORM_RE = re.compile(r"\bruntime\.GOOS\b")
-CONNECTIVE_RE = re.compile(r"&&|\|\||\?\?")
+# A platform predicate is a POSITIVE shape, matched whole after string literals are blanked to "": one literal OS probe compared to one string, optionally parenthesised, optionally negated, and nothing else. A blacklist of connectives missed `|`, `^` and a ternary (review 0b0b722b.2); a whole-string match leaves no room for a second operand of any spelling.
+_JS_PROBE = r"(?:process\.platform|os\.platform\(\))"
+_JS_CMP = r"(?:===|!==|==|!=)"
+JS_PLATFORM_ONLY_RE = re.compile(
+    r'^\s*!?\s*\(?\s*(?:%s\s*%s\s*""|""\s*%s\s*%s)\s*\)?\s*$'
+    % (_JS_PROBE, _JS_CMP, _JS_CMP, _JS_PROBE)
+)
+GO_PLATFORM_ONLY_RE = re.compile(
+    r'^\s*\(?\s*(?:runtime\.GOOS\s*(?:==|!=)\s*""|""\s*(?:==|!=)\s*runtime\.GOOS)\s*\)?\s*$'
+)
 STRING_LIT_RE = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|`(?:\\.|[^`\\])*`")
 
 PY_MARK_ATTRS = frozenset(("skip", "skipif", "xfail"))
@@ -150,26 +157,50 @@ def is_comment_line(line: str, openers: tuple[str, ...]) -> bool:
     return line.strip().startswith(openers)
 
 
-def paren_group(text: str, start: int) -> str:
-    """The text of the first balanced (...) at or after `start` on this line, or the rest of the line when it does not close here."""
-    open_at = text.find("(", start)
-    if open_at < 0:
-        return ""
+def first_argument(text: str, start: int) -> str | None:
+    """The first top-level argument of the call whose `(` IMMEDIATELY follows `start` (whitespace allowed), or None when no call opens there.
+
+    Only that group: a later `(...)` on the line is the test body, not the predicate (review 0b0b722b.1 found `it.skip('x', () => { if (process.platform === 'win32') return; })` admitted because the old helper took the first group anywhere). A call that does not close on this line returns what it has, and a `,`, `)` or end inside a string literal or a nested bracket does not end the argument.
+    """
+    match = re.compile(r"\s*\(").match(text, start)
+    if not match:
+        return None
     depth = 0
-    for pos in range(open_at, len(text)):
-        if text[pos] == "(":
+    quote = ""
+    out = []
+    pos = match.end()
+    while pos < len(text):
+        ch = text[pos]
+        if quote:
+            out.append(ch)
+            if ch == "\\" and pos + 1 < len(text):
+                out.append(text[pos + 1])
+                pos += 2
+                continue
+            if ch == quote:
+                quote = ""
+        elif ch in "'\"`":
+            quote = ch
+            out.append(ch)
+        elif ch in "([{":
             depth += 1
-        elif text[pos] == ")":
-            depth -= 1
+            out.append(ch)
+        elif ch in ")]}":
             if depth == 0:
-                return text[open_at + 1 : pos]
-    return text[open_at + 1 :]
+                break
+            depth -= 1
+            out.append(ch)
+        elif ch == "," and depth == 0:
+            break
+        else:
+            out.append(ch)
+        pos += 1
+    return "".join(out)
 
 
-def text_predicate_is_platform(predicate: str, probe: re.Pattern[str]) -> bool:
-    """A literal OS probe and no boolean connective, judged with string literals blanked (a reason saying "a and b" is not a connective)."""
-    code = STRING_LIT_RE.sub('""', predicate)
-    return bool(probe.search(code)) and not CONNECTIVE_RE.search(code)
+def text_predicate_is_platform(predicate: str, shape: re.Pattern[str]) -> bool:
+    """The whole predicate, string literals blanked, matches the platform-only shape: nothing else may sit beside the probe."""
+    return bool(shape.match(STRING_LIT_RE.sub('""', predicate)))
 
 
 def enclosing_if(lines: list[str], index: int) -> str:
@@ -201,7 +232,7 @@ def go_skips(path: str, text: str) -> list[Construct]:
             else:
                 same = re.search(r"\bif\s+(.*?)\s*\{", line[: match.start()])
                 cond = same.group(1) if same else enclosing_if(lines, index)
-                if cond and text_predicate_is_platform(cond, GO_PLATFORM_RE):
+                if cond and text_predicate_is_platform(cond, GO_PLATFORM_ONLY_RE):
                     admitted = "platform"
             found.append(Construct("go-skip", path, index + 1, normalize(line), admitted))
     return found
@@ -220,10 +251,11 @@ def js_skips(path: str, text: str) -> list[Construct]:
             if asked_at(lines, index):
                 admitted = "asked"
             else:
-                predicate = paren_group(line, match.end())
-                if not predicate.strip():
+                predicate = first_argument(line, match.end())
+                if predicate is not None and not predicate.strip():
+                    # `test.skip()` / `ctx.skip()` with no argument: its guard is the `if` around it.
                     predicate = enclosing_if(lines, index)
-                if predicate and text_predicate_is_platform(predicate, JS_PLATFORM_RE):
+                if predicate and text_predicate_is_platform(predicate, JS_PLATFORM_ONLY_RE):
                     admitted = "platform"
             found.append(Construct("js-skip", path, index + 1, normalize(line), admitted))
     return found
@@ -272,16 +304,55 @@ def py_is_platform(expr: ast.AST | None) -> bool:
     return False
 
 
-def _py_kind(node: ast.Attribute) -> str:
-    """The construct an Attribute node names, or ''."""
+class PyNames(NamedTuple):
+    """What this file's imports call pytest, unittest and pytest.mark, plus the bare names bound to a skip (review 0b0b722b.5: `import pytest as pt; pt.skip()` and `from unittest import skip` were invisible)."""
+
+    pytest: frozenset[str]
+    unittest: frozenset[str]
+    mark: frozenset[str]
+    bare: dict[str, str]
+
+
+def py_names(tree: ast.AST) -> PyNames:
+    pytest_names, unittest_names, mark_names = {"pytest"}, {"unittest"}, {"mark"}
+    bare: dict[str, str] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "pytest":
+                    pytest_names.add(alias.asname or "pytest")
+                elif alias.name == "unittest":
+                    unittest_names.add(alias.asname or "unittest")
+        elif isinstance(node, ast.ImportFrom) and node.module in (
+            "pytest",
+            "unittest",
+            "_pytest.mark",
+        ):
+            for alias in node.names:
+                local = alias.asname or alias.name
+                if node.module == "unittest" and alias.name in PY_UNITTEST_ATTRS:
+                    bare[local] = "unittest." + alias.name
+                elif node.module != "unittest" and alias.name == "mark":
+                    mark_names.add(local)
+                elif node.module == "pytest" and alias.name in PY_PYTEST_CALLS:
+                    bare[local] = "pytest." + alias.name
+    return PyNames(frozenset(pytest_names), frozenset(unittest_names), frozenset(mark_names), bare)
+
+
+def _py_kind(node: ast.AST, names: PyNames) -> str:
+    """The construct an Attribute or a bare Name node names, or ''."""
+    if isinstance(node, ast.Name):
+        return names.bare.get(node.id, "") if isinstance(node.ctx, ast.Load) else ""
+    if not isinstance(node, ast.Attribute):
+        return ""
     owner = _dotted(node.value)
-    if node.attr in PY_MARK_ATTRS and (owner == "mark" or owner.endswith(".mark")):
+    if node.attr in PY_MARK_ATTRS and (owner in names.mark or owner.endswith(".mark")):
         return "mark." + node.attr
-    if node.attr in PY_PYTEST_CALLS and owner == "pytest":
+    if node.attr in PY_PYTEST_CALLS and owner in names.pytest:
         return "pytest." + node.attr
     if node.attr == "skipTest":
         return "skipTest"
-    if node.attr in PY_UNITTEST_ATTRS and owner == "unittest":
+    if node.attr in PY_UNITTEST_ATTRS and owner in names.unittest:
         return "unittest." + node.attr
     return ""
 
@@ -294,8 +365,9 @@ def py_skips(path: str, text: str) -> list[Construct]:
         tree = ast.parse(text)
     except (SyntaxError, ValueError):
         # Over-count, the safe direction: an unparsable test file is scanned as text.
+        # Any skip-family word, owner or alias unknown, since an unparsable file names no imports.
         rough = re.compile(
-            r"mark\.(?:skip|skipif|xfail)\b|pytest\.(?:skip|xfail|importorskip)\(|\.skipTest\("
+            r"\b(?:skip|skipif|xfail|importorskip|skipTest|skipIf|skipUnless|expectedFailure)\b"
         )
         return [
             Construct(
@@ -308,11 +380,10 @@ def py_skips(path: str, text: str) -> list[Construct]:
     for parent in ast.walk(tree):
         for child in ast.iter_child_nodes(parent):
             parents[child] = parent
+    names = py_names(tree)
     found = []
     for node in ast.walk(tree):
-        if not isinstance(node, ast.Attribute):
-            continue
-        kind = _py_kind(node)
+        kind = _py_kind(node, names)
         if not kind:
             continue
         index = node.lineno - 1
@@ -380,8 +451,9 @@ def go_flags(path: str, text: str) -> list[Construct]:
                     tokenize.DEDENT,
                 )
             ]
-        except (tokenize.TokenError, SyntaxError):
-            tokens = []
+        except (tokenize.TokenError, SyntaxError, IndentationError):
+            # FAIL CLOSED (review 0b0b722b.3): a wrapper tokenize cannot read is scanned as plain lines below, which over-counts (a flag inside a docstring then counts too). Returning nothing here was the one path on which a `-skip` could hide.
+            return _go_flag_lines(path, lines, ("#",))
         for pos, tok in enumerate(tokens):
             if tok.type != tokenize.STRING or tok.start[0] in docstrings:
                 continue
@@ -400,6 +472,12 @@ def go_flags(path: str, text: str) -> list[Construct]:
                 found.append(Construct("go-flag", path, line_no, text_key, admitted))
         return found
     openers = ("//", "/*", "*") if path.endswith((".ts", ".js", ".mjs")) else ("#",)
+    return _go_flag_lines(path, lines, openers)
+
+
+def _go_flag_lines(path: str, lines: list[str], openers: tuple[str, ...]) -> list[Construct]:
+    """The line-based go-flag scan: every flag outside a comment line (and, for `#` comments, outside a trailing one)."""
+    found = []
     for index, line in enumerate(lines):
         if is_comment_line(line, openers):
             continue
@@ -430,10 +508,13 @@ def local_only_entries(path: str, text: str) -> list[Construct]:
 # --------------------------------------------------------------------------- routing and keys
 
 
-def classes_for(path: str) -> list[str]:
-    """Which detectors read this console-relative path. Pure, so the selftest pins the routing."""
+def classes_for(path: str, *, console: bool = True) -> list[str]:
+    """Which detectors read this path, relative to its own repository. Pure, so the selftest pins the routing.
+
+    `agent/` is console's records and scratch; a submodule's own `agent/` directory is ordinary code and is read (review 0b0b722b.4).
+    """
     out: list[str] = []
-    if path.startswith(EXCLUDED_PREFIXES):
+    if console and path.startswith(EXCLUDED_PREFIXES):
         return out
     if path.endswith(".go"):
         out.append("go-skip")
@@ -475,6 +556,14 @@ def keys_for(constructs: list[Construct]) -> list[str]:
     return keys
 
 
+def split_key(key: str) -> tuple[str, str, str]:
+    """(class, path, text) of a key. The TEXT may itself hold `|` (a `go test ... | tee` line), so the class and path come off the left and the occurrence off the right; a plain split cut such a line short and printed its location as line 0."""
+    cls, _, rest = key.partition("|")
+    path, _, rest = rest.partition("|")
+    text = rest.rsplit("|", 1)[0] if "|#" in rest else rest
+    return cls, path, text
+
+
 def judge(baseline: list[str], current: list[str]) -> tuple[list[str], list[str]]:
     """(new, gone): keys not in the baseline, and baselined keys no longer found."""
     known = set(current)
@@ -513,7 +602,7 @@ def scan(root: pathlib.Path) -> tuple[list[Construct], collections.Counter[str],
         for name in listed:
             full_rel = "%s/%s" % (rel, name) if rel else name
             # A submodule path is routed on its own repo-relative name, and only the language detectors apply there: the wrapper and manifest classes are console's.
-            classes = classes_for(name)
+            classes = classes_for(name, console=not rel)
             if rel:
                 classes = [c for c in classes if c in ("go-skip", "js-skip", "py-skip")]
             if not classes:
@@ -638,7 +727,7 @@ def report(root: pathlib.Path, constructs: list[Construct], summary: list[str]) 
             file=sys.stderr,
         )
         for key in new:
-            cls, path, text, _ = key.split("|", 3) if key.count("|") >= 3 else (key, "", "", "")
+            cls, path, text = split_key(key)
             lines = by_line.get((cls, path, text), [0])
             print(
                 "  %s:%s [%s] %s" % (path, ",".join(map(str, lines)), cls, text[:200]),
@@ -647,7 +736,7 @@ def report(root: pathlib.Path, constructs: list[Construct], summary: list[str]) 
         print(
             "  Fix the test so it runs in CI, or, when the operator ruled the skip, put ASKED:<YYYY-MM-DDTHH:MM>Z on "
             "that line or the comment line directly above it. "
-            "A platform skip is admitted only as a literal OS probe with no &&/||. Do not add it to the baseline.",
+            "A platform skip is admitted only as one literal OS probe compared to one string, and nothing else. Do not add it to the baseline.",
             file=sys.stderr,
         )
     if gone:
@@ -869,6 +958,103 @@ def selftest() -> int:
         0,
     )
 
+    # Review 0b0b722b, one control per finding.
+    expect(
+        ".1 a platform check inside the test body does not admit it.skip",
+        js_skips(
+            "a.test.ts", "it.skip('x', () => { if (process.platform === 'win32') return; });\n"
+        ),
+        1,
+    )
+    expect(
+        ".1 a skipIf whose platform check sits in the body does not admit",
+        js_skips(
+            "a.test.ts",
+            "it.skipIf(!hasTool)('x', () => { if (process.platform === 'win32') return; });\n",
+        ),
+        1,
+    )
+    expect(
+        ".1 a platform test.skip(cond, reason) is admitted",
+        js_skips("a.spec.ts", "test.skip(process.platform === 'win32', 'posix only');\n"),
+        0,
+        1,
+    )
+    expect(
+        ".1 an empty test.skip() inside a platform if is admitted",
+        js_skips("a.spec.ts", "if (process.platform === 'win32') {\n  test.skip();\n}\n"),
+        0,
+        1,
+    )
+    expect(
+        ".2 a bitwise | does not admit a tool skip",
+        js_skips(
+            "a.test.ts", "it.skipIf(process.platform === 'win32' | !hasTool)('x', () => {});\n"
+        ),
+        1,
+    )
+    expect(
+        ".2 a ^ does not admit a tool skip",
+        js_skips(
+            "a.test.ts", "it.skipIf(process.platform === 'win32' ^ hasTool)('x', () => {});\n"
+        ),
+        1,
+    )
+    expect(
+        ".2 a ternary does not admit a tool skip",
+        js_skips(
+            "a.test.ts",
+            "it.skipIf(hasTool ? false : process.platform === 'win32')('x', () => {});\n",
+        ),
+        1,
+    )
+    expect(
+        ".2 a Go | does not admit",
+        go_skips("a_test.go", 'if runtime.GOOS == "windows" | noTool {\n\tt.Skip("x")\n}\n'),
+        1,
+    )
+    expect(
+        ".2 a Go init statement does not admit",
+        go_skips(
+            "a_test.go",
+            'if _, err := exec.LookPath("x"); runtime.GOOS == "linux" {\n\tt.Skip("x")\n}\n',
+        ),
+        1,
+    )
+    expect(
+        ".3 an untokenizable wrapper still reports its -skip",
+        go_flags("w.py", 'CMD = ["go", "test", "-skip", "X"]\nbroken = """never closed\n'),
+        1,
+    )
+    expect(
+        ".5 an aliased pytest skip fires",
+        py_skips("test_a.py", "import pytest as pt\ndef test_a():\n    pt.skip('x')\n"),
+        1,
+    )
+    expect(
+        ".5 a bare skip from unittest fires",
+        py_skips("test_a.py", "from unittest import skip\n@skip('x')\ndef test_a():\n    pass\n"),
+        1,
+    )
+    expect(
+        ".5 a bare importorskip from pytest fires",
+        py_skips("test_a.py", "from pytest import importorskip\nm = importorskip('m')\n"),
+        1,
+    )
+    expect(
+        ".5 an aliased mark fires",
+        py_skips(
+            "test_a.py",
+            "from pytest import mark as m\n@m.skipif(not HAS_X, reason='x')\ndef test_a():\n    pass\n",
+        ),
+        1,
+    )
+    expect(
+        ".5 a local function named skip with no import does not fire",
+        py_skips("test_a.py", "def skip(x):\n    return x\nskip(1)\n"),
+        0,
+    )
+
     routing = [
         ("packages/cli/src/x.test.ts", ["js-skip"]),
         ("packages/cli/src/x.ts", []),
@@ -882,6 +1068,9 @@ def selftest() -> int:
     ]
     failures = [c for c in cases if c[1] != c[2]]
     route_fail = [(p, want, classes_for(p)) for p, want in routing if classes_for(p) != want]
+    sub_route = classes_for("agent/tools/x_test.go", console=False)
+    if sub_route != ["go-skip"]:
+        route_fail.append(("(submodule) agent/tools/x_test.go", ["go-skip"], sub_route))  # .4
 
     keys = keys_for(
         [
@@ -891,6 +1080,12 @@ def selftest() -> int:
         ]
     )
     key_ok = keys == ["js-skip|f|same|#1", "js-skip|f|same|#2"]
+    split_ok = split_key("js-skip|f.test.ts|it.skipIf(a | b)('x')|#2") == (
+        "js-skip",
+        "f.test.ts",
+        "it.skipIf(a | b)('x')",
+    )
+    key_ok = key_ok and split_ok
     new, gone = judge(["a", "b"], ["b", "c"])
     judge_ok = new == ["c"] and gone == ["a"]
 
