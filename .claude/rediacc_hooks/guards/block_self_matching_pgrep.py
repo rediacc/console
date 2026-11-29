@@ -127,7 +127,6 @@ appears as well, build it from parts, or move it into a script file, so the only
 literal left in this command is the bracketed one. A pattern that matches no
 other part of the command is admitted.
 """
-_BRACKET_CLASS = re.compile(r"\[[^\]]+\]")
 
 # `pgrep`/`pkill` options that take a VALUE, so the next word (or the rest of the cluster) is that value and not the pattern.
 VALUE_SHORT = frozenset("dgGPstuUF")
@@ -251,7 +250,7 @@ def _judge_used(ev, cmd):
         else:
             use = "its exit status is used, so it always reads as found"
         note = ""
-        if _BRACKET_CLASS.search(pat):
+        if "[" in pat and "]" in pat.split("[", 1)[1]:
             found = re.search(pat, cmd)
             if found:
                 note = BRACKETED_NOTE % found.group(0)

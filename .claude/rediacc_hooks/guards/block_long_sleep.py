@@ -172,7 +172,11 @@ def _stdout_escapes(cmd):
 
 
 def _unprinted(text):
-    """A Python program's text without the string literals handed DIRECTLY to `print`, `sys.stdout.write`, `sys.stderr.write` or a logger call (`logging.info`, `logger.info`, `self.logger.info`): such a literal names a pause, it does not run one (2026-11-29: `python3 -c "print('<pause> 30')"` was refused). Dropped only when nothing in the program can reach a process (`os`, `subprocess`, `exec*`, `eval`, a shell and the like): one such mention keeps every literal, so `print(os.system('<pause> 900'))` and a literal written to a shell's stdin are still read. A literal nested in an argument expression, a variable, and unparseable text all stay (review c90f8612.1-.3). The caller also keeps every literal when the command pipes, captures or redirects output (`_stdout_escapes`): what a program prints can be run by the shell that reads it."""
+    """A Python program's text without the string literals handed DIRECTLY to `print`, `sys.stdout.write`, `sys.stderr.write` or a logger call (`logging.info`, `logger.info`, `self.logger.info`): such a literal names a pause, it does not run one (2026-11-29:
+    `python3 -c "print('<pause> 30')"` was refused).
+    Dropped only when nothing in the program can reach a process (`os`, `subprocess`, `exec*`, `eval`, a shell and the like): one such mention keeps every literal, so `print(os.system('<pause> 900'))` and a literal written to a shell's stdin are still read.
+    A literal nested in an argument expression, a variable, and unparseable text all stay (review c90f8612.1-.3).
+    The caller also keeps every literal when the command pipes, captures or redirects output (`_stdout_escapes`): what a program prints can be run by the shell that reads it."""
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError):
