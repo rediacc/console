@@ -818,6 +818,163 @@ describe('POST /v1/ai/test, provider failures (operator order 2026-11-29: a bare
   });
 });
 
+describe('POST /v1/ai/models', () => {
+  interface Seen {
+    url: string;
+    headers: Record<string, string>;
+  }
+
+  /** A provider that answers each request from `pages` in turn, recording what it was asked. */
+  function scripted(pages: Response[]) {
+    const seen: Seen[] = [];
+    const fetch = ((input: string | URL, init?: RequestInit) => {
+      const headers: Record<string, string> = {};
+      new Headers(init?.headers).forEach((value, name) => {
+        headers[name] = value;
+      });
+      seen.push({ url: String(input), headers });
+      const next = pages.shift();
+      return next ? Promise.resolve(next) : Promise.reject(new Error('no more pages'));
+    }) as typeof globalThis.fetch;
+    return { fetch, seen };
+  }
+
+  it('pages an Anthropic listing with after_id while has_more holds, under the profile key', async () => {
+    const { fetch, seen } = scripted([
+      Response.json({
+        data: [
+          {
+            type: 'model',
+            id: 'claude-opus-5-5',
+            display_name: 'Claude Opus 5.5',
+            created_at: '2026-10-01T00:00:00Z',
+            lifecycle: 'active',
+          },
+        ],
+        has_more: true,
+        first_id: 'claude-opus-5-5',
+        last_id: 'claude-opus-5-5',
+      }),
+      Response.json({
+        data: [
+          {
+            type: 'model',
+            id: 'claude-sonnet-4-5',
+            display_name: 'Claude Sonnet 4.5',
+            created_at: '2025-09-29T00:00:00Z',
+            lifecycle: 'deprecated',
+          },
+        ],
+        has_more: false,
+        first_id: 'claude-sonnet-4-5',
+        last_id: 'claude-sonnet-4-5',
+      }),
+    ]);
+    const answer = await post(
+      app(withAi('m'), { chat: { modelsFetch: fetch } }),
+      AI_ROUTES.models,
+      {}
+    );
+    expect(answer.status).toBe(200);
+    expect(answer.body).toEqual({
+      ok: true,
+      models: [
+        {
+          id: 'claude-opus-5-5',
+          displayName: 'Claude Opus 5.5',
+          createdAt: '2026-10-01T00:00:00Z',
+        },
+        {
+          id: 'claude-sonnet-4-5',
+          displayName: 'Claude Sonnet 4.5',
+          createdAt: '2025-09-29T00:00:00Z',
+          deprecated: true,
+        },
+      ],
+    });
+    expect(seen).toHaveLength(2);
+    expect(new URL(seen[0].url).pathname).toBe('/v1/models');
+    expect(new URL(seen[0].url).searchParams.get('after_id')).toBeNull();
+    expect(new URL(seen[1].url).searchParams.get('after_id')).toBe('claude-opus-5-5');
+    expect(seen[0].headers['x-api-key']).toBe('sk-test');
+    expect(seen[0].headers['anthropic-version']).toBe('2023-06-01');
+  });
+
+  it('asks an OpenAI-compatible endpoint once, with the bearer key and Unix-second dates', async () => {
+    const { fetch, seen } = scripted([
+      Response.json({
+        object: 'list',
+        data: [{ id: 'gpt-4.1', object: 'model', created: 1_744_000_000, owned_by: 'openai' }],
+        has_more: true,
+        last_id: 'gpt-4.1',
+      }),
+    ]);
+    const openai: RdcConfig = {
+      ...fleetConfig(),
+      ai: {
+        providers: {
+          main: {
+            ...profileOf('gpt-4.1'),
+            format: 'openai-chat',
+            authScheme: 'bearer',
+            baseURL: 'https://api.openai.com/v1',
+          },
+        },
+        default: 'main',
+      },
+    };
+    const answer = await post(app(openai, { chat: { modelsFetch: fetch } }), AI_ROUTES.models, {});
+    expect(answer.body).toEqual({
+      ok: true,
+      models: [{ id: 'gpt-4.1', createdAt: new Date(1_744_000_000_000).toISOString() }],
+    });
+    expect(seen).toHaveLength(1);
+    expect(seen[0].url).toBe('https://api.openai.com/v1/models');
+    expect(seen[0].headers.authorization).toBe('Bearer sk-test');
+    expect(seen[0].headers['anthropic-version']).toBeUndefined();
+  });
+
+  it('surfaces a 401 with the provider status and message, and never the key', async () => {
+    const { fetch } = scripted([
+      Response.json(
+        {
+          type: 'error',
+          error: { type: 'authentication_error', message: 'invalid x-api-key sk-test' },
+        },
+        { status: 401 }
+      ),
+    ]);
+    const answer = await post(
+      app(withAi('m'), { chat: { modelsFetch: fetch } }),
+      AI_ROUTES.models,
+      {}
+    );
+    expect(answer.status).toBe(200);
+    expect(answer.body).toEqual({
+      ok: false,
+      reason: 'provider-error',
+      status: 401,
+      message: 'invalid x-api-key [redacted]',
+    });
+    expect(JSON.stringify(answer.body)).not.toContain('sk-test');
+  });
+
+  it('answers 404 for a profile the config does not hold, and unsupported for a Rediacc tier', async () => {
+    const none = await post(app(fleetConfig()), AI_ROUTES.models, {});
+    expect(none.status).toBe(404);
+    expect(none.body.code).toBe(AI_PROFILE_UNRESOLVED);
+
+    const { fetch, seen } = scripted([]);
+    const tier = await post(
+      app(fleetConfig(), { chat: { modelsFetch: fetch } }),
+      AI_ROUTES.models,
+      { profile: 'rediacc:standard' }
+    );
+    expect(tier.body).toMatchObject({ ok: false, reason: 'unsupported' });
+    expect(seen).toHaveLength(0);
+  });
+});
+
 describe('POST /v1/ai/chat with an X-Config-Session header', () => {
   it('resolves the profile through the session and streams the scripted provider reply', async () => {
     const seen: (string | undefined)[] = [];

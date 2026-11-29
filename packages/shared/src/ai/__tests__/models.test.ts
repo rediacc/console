@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import { CLAUDE_MODELS, fallbackModels, getPreset, mergeModelLists } from '../index.js';
+
+describe('fallbackModels', () => {
+  it('offers the Claude family for the Anthropic preset and any Anthropic Messages endpoint', () => {
+    const ids = CLAUDE_MODELS.map((m) => m.id);
+    expect(ids).toEqual([
+      'claude-fable-5-2',
+      'claude-opus-5-5',
+      'claude-sonnet-5-5',
+      'claude-haiku-5-5',
+    ]);
+    expect(
+      fallbackModels({ preset: 'anthropic', format: 'anthropic-messages' }).map((m) => m.id)
+    ).toEqual(ids);
+    expect(fallbackModels({ format: 'anthropic-messages' }).map((m) => m.id)).toEqual(ids);
+  });
+
+  it('offers only the suggested model of an OpenAI-compatible preset, and nothing without one', () => {
+    expect(
+      fallbackModels({ preset: 'openai', format: 'openai-chat', suggestedModel: 'gpt-4.1' })
+    ).toEqual([{ id: 'gpt-4.1' }]);
+    expect(fallbackModels({ format: 'openai-chat' })).toEqual([]);
+  });
+
+  it('keeps the Anthropic preset suggestion inside the fallback list', () => {
+    const suggested = getPreset('anthropic')?.suggestedModel;
+    expect(CLAUDE_MODELS.some((m) => m.id === suggested)).toBe(true);
+  });
+});
+
+describe('mergeModelLists', () => {
+  it('puts live models first, newest first, then the fallback models the live list lacks', () => {
+    const merged = mergeModelLists(
+      [
+        { id: 'old', createdAt: '2025-01-01T00:00:00Z' },
+        { id: 'undated' },
+        { id: 'new', createdAt: '2026-11-01T00:00:00Z' },
+        { id: 'new' },
+      ],
+      [{ id: 'new' }, { id: 'builtin' }]
+    );
+    expect(merged.map((m) => `${m.source}:${m.model.id}`)).toEqual([
+      'live:new',
+      'live:old',
+      'live:undated',
+      'fallback:builtin',
+    ]);
+  });
+
+  it('keeps the provider order among models without dates', () => {
+    const merged = mergeModelLists([{ id: 'b' }, { id: 'a' }], []);
+    expect(merged.map((m) => m.model.id)).toEqual(['b', 'a']);
+  });
+});

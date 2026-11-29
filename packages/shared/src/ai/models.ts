@@ -1,0 +1,94 @@
+/**
+ * Model catalogue of an AI provider profile: the built-in fallback list and the shapes of a live
+ * listing.
+ *
+ * The provider's own models endpoint is the live source (Anthropic `GET /v1/models`, an
+ * OpenAI-compatible `GET <baseURL>/models`). The executor calls it with the key the profile holds
+ * (packages/cli/src/services/ai/models.ts) and answers a `ModelListResult`; the settings page
+ * merges that list with the fallback below, so the model field always offers something when the
+ * listing is unavailable. The model stays free text either way.
+ */
+import type { ProfileFormat } from './profile.js';
+
+/** One model a profile may name. */
+export interface ModelEntry {
+  id: string;
+  /** The provider's human-readable name, when it gives one. */
+  displayName?: string;
+  /** Release time as an RFC 3339 string, when the provider gives one. */
+  createdAt?: string;
+  /** The provider marks the model deprecated: still callable, headed for retirement. */
+  deprecated?: boolean;
+}
+
+/** Why a live listing gave no list. */
+export type ModelListFailureReason = 'profile-refused' | 'provider-error' | 'unsupported';
+
+export type ModelListResult =
+  | { ok: true; models: ModelEntry[] }
+  | {
+      ok: false;
+      reason: ModelListFailureReason;
+      message: string;
+      /** The provider's HTTP status, on a provider error that carried one. */
+      status?: number;
+    };
+
+/** The current Claude family, newest line first; the fallback of an Anthropic Messages profile. */
+export const CLAUDE_MODELS: readonly ModelEntry[] = [
+  { id: 'claude-fable-5-2', displayName: 'Claude Fable 5.2' },
+  { id: 'claude-opus-5-5', displayName: 'Claude Opus 5.5' },
+  { id: 'claude-sonnet-5-5', displayName: 'Claude Sonnet 5.5' },
+  { id: 'claude-haiku-5-5', displayName: 'Claude Haiku 5.5' },
+];
+
+/** The model an Anthropic profile starts with. */
+export const DEFAULT_CLAUDE_MODEL = 'claude-sonnet-5-5';
+
+/**
+ * The built-in list for a profile: the Claude family for the Anthropic preset or any Anthropic
+ * Messages endpoint, else the preset's suggested model alone (when one is given).
+ */
+export function fallbackModels(input: {
+  preset?: string;
+  format: ProfileFormat;
+  suggestedModel?: string;
+}): ModelEntry[] {
+  if (input.preset === 'anthropic' || input.format === 'anthropic-messages') {
+    return CLAUDE_MODELS.map((model) => ({ ...model }));
+  }
+  return input.suggestedModel ? [{ id: input.suggestedModel }] : [];
+}
+
+/** Release time in milliseconds, or -Infinity for a model without one (sorted last). */
+function releasedAt(model: ModelEntry): number {
+  const ms = model.createdAt ? Date.parse(model.createdAt) : Number.NaN;
+  return Number.isNaN(ms) ? Number.NEGATIVE_INFINITY : ms;
+}
+
+/**
+ * The list the model field offers: live models first, newest first (a stable sort, so a provider's
+ * own order holds among equal or missing dates), then every fallback model the live list lacks,
+ * each id once.
+ */
+export function mergeModelLists(
+  live: readonly ModelEntry[],
+  fallback: readonly ModelEntry[]
+): { model: ModelEntry; source: 'live' | 'fallback' }[] {
+  const seen = new Set<string>();
+  const out: { model: ModelEntry; source: 'live' | 'fallback' }[] = [];
+  const sorted = live
+    .map((model, index) => ({ model, index }))
+    .sort((a, b) => releasedAt(b.model) - releasedAt(a.model) || a.index - b.index);
+  for (const { model } of sorted) {
+    if (seen.has(model.id)) continue;
+    seen.add(model.id);
+    out.push({ model, source: 'live' });
+  }
+  for (const model of fallback) {
+    if (seen.has(model.id)) continue;
+    seen.add(model.id);
+    out.push({ model, source: 'fallback' });
+  }
+  return out;
+}

@@ -98,6 +98,8 @@ export interface AiChatDeps {
   cancelJob?: (machine: string, jobId: string) => Promise<unknown>;
   /** The fetch provider transcription goes out through, behind the profile guard; `fetch` when absent. */
   transcribeFetch?: typeof globalThis.fetch;
+  /** The fetch a provider's model listing goes out through, behind the profile guard; `fetch` when absent. */
+  modelsFetch?: typeof globalThis.fetch;
 }
 
 /** Where a chat's turns are recorded, and the session key each is sealed under. */

@@ -8,6 +8,15 @@ export {
   validateBaseUrl,
 } from './base-url.js';
 export {
+  CLAUDE_MODELS,
+  DEFAULT_CLAUDE_MODEL,
+  fallbackModels,
+  type ModelEntry,
+  type ModelListFailureReason,
+  type ModelListResult,
+  mergeModelLists,
+} from './models.js';
+export {
   buildProfile,
   getPreset,
   PRESETS,

@@ -8,6 +8,7 @@
  * substituted value can never add path, query or credential text.
  */
 import { WK_ANTHROPIC_API_BASE, WK_OPENAI_API_BASE } from '../config/well-known.generated.js';
+import { DEFAULT_CLAUDE_MODEL } from './models.js';
 import type { AuthScheme, Capabilities, Profile, ProfileFormat } from './profile.js';
 import { type ProfileIssue, validateProfile } from './profile.js';
 
@@ -46,7 +47,7 @@ export const PRESETS: readonly Preset[] = [
     authScheme: 'x-api-key',
     baseURLTemplate: WK_ANTHROPIC_API_BASE,
     placeholders: [],
-    suggestedModel: 'claude-sonnet-5-5',
+    suggestedModel: DEFAULT_CLAUDE_MODEL,
     capabilities: ALL,
   },
   {

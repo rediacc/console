@@ -52,6 +52,10 @@
  *
  * `POST /v1/ai/test` runs the tool-calling smoke of the resolved profile (D12) and answers its
  * verdict as JSON; nothing is stored.
+ *
+ * `POST /v1/ai/models` asks the resolved profile's provider for its model list
+ * (services/ai/models.ts) with the key the profile holds, and answers it as JSON; the settings page
+ * offers the ids in its model field, so the key stays here.
  */
 
 import { type AiConfigs, type Profile, resolveProfile } from '@rediacc/shared/ai';
@@ -74,6 +78,7 @@ import {
   runJudge,
 } from '../ai/judge.js';
 import { runAiTurn } from '../ai/loop.js';
+import { listProviderModels } from '../ai/models.js';
 import {
   createProviderModel,
   type ProviderModelOptions,
@@ -138,6 +143,7 @@ export const AI_ROUTES = {
   chat: PROXY_ROUTES.aiChat,
   test: PROXY_ROUTES.aiTest,
   transcribe: '/v1/ai/transcribe',
+  models: '/v1/ai/models',
   ...AI_TASK_ROUTES,
 } as const;
 
@@ -613,6 +619,24 @@ export function registerAiRoutes(
         if (!(error instanceof ProviderProfileError)) throw error;
         return c.json(refusedSmoke(error));
       }
+    } catch (error) {
+      return refusal(c, error);
+    }
+  });
+
+  app.post(AI_ROUTES.models, async (c) => {
+    try {
+      const { principal, body, config, configSessionId } = await admit(c, TestRequestSchema);
+      const sources = await profileSources(principal, config, configSessionId);
+      const resolved = resolveProfile(sources, body.profile);
+      if (!resolved.ok) {
+        return c.json({ error: resolved.message, code: AI_PROFILE_UNRESOLVED }, 404);
+      }
+      const listed = await listProviderModels(resolved.profile, {
+        abortSignal: c.req.raw.signal,
+        ...(ai.chat?.modelsFetch ? { fetch: ai.chat.modelsFetch } : {}),
+      });
+      return c.json(listed, 200, { 'Cache-Control': 'no-store' });
     } catch (error) {
       return refusal(c, error);
     }
