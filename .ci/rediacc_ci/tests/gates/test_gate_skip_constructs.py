@@ -366,3 +366,12 @@ def test_review_findings_are_red(gate, tree, label, repo, rel, body, needle):
     gate.assert_exit(1, result, label)
     gate.assert_contains(result.err, needle, "names the planted construct")
     gate.log_pass(label)
+
+
+def test_a_kind_on_a_node_with_no_line_number_fails_loudly(monkeypatch):
+    """Review 572f4ed4.1: a kind on a node without a line number used to read lines[-1] (the file's last line); it must raise instead."""
+    monkeypatch.setattr(
+        SC, "_py_kind", lambda node, _names: "py-skip" if type(node).__name__ == "Module" else ""
+    )
+    with pytest.raises(ValueError, match="no line number"):
+        SC.py_skips("t/test_x.py", 'import pytest\n\npytest.skip("x")\n')
