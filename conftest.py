@@ -648,7 +648,10 @@ def pytest_terminal_summary(terminalreporter, config: pytest.Config) -> None:
 
 def _under_scratch(path: str, basetemp: pathlib.Path) -> bool:
     """True when `path` resolves inside the system temp base or this run's basetemp, where a test's fake `bws` and scratch roots live."""
-    real = os.path.realpath(path or "")
+    if not path:
+        # An empty or None path would resolve to the current directory, which a test that chdir'd under the temp base makes "scratch".
+        return False
+    real = os.path.realpath(path)
     for base in (tempfile.gettempdir(), str(basetemp)):
         root = os.path.realpath(base)
         if real == root or real.startswith(root + os.sep):

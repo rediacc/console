@@ -30,6 +30,26 @@ def test_the_writer_outside_the_scratch_base_is_refused() -> None:
     assert GUARD in str(caught.value)
 
 
+def test_the_profile_token_default_file_is_refused() -> None:
+    """Review f64e53a1.2: `read_profile_token` is guarded too; an env naming no scratch file points at the operator's real directory."""
+    with pytest.raises(bws_env.RefusalError) as caught:
+        bws_env.read_profile_token("some-profile-token.json", {})
+    assert GUARD in str(caught.value)
+
+
+@pytest.mark.parametrize("empty", ["", None])
+def test_an_empty_path_is_refused_even_when_the_cwd_is_scratch(
+    tmp_path, monkeypatch, empty
+) -> None:
+    """Review f64e53a1.1: an empty path resolves to the cwd, so a test that chdir'd under the temp base must not turn it into an allowed scratch path."""
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(bws_env.RefusalError) as caught:
+        bws_env.listing(empty)
+    assert GUARD in str(caught.value)
+    with pytest.raises(bws_env.RefusalError):
+        bws_env.write_secret(empty, {"op": "edit"}, {})
+
+
 def test_hydrate_without_a_stub_never_reaches_the_store(monkeypatch) -> None:
     """The incident's shape: the real profile table, no token in the environment. The run ends in a refusal and the environment gains no value."""
     monkeypatch.delenv(bws_env.ACCESS_ENV, raising=False)
