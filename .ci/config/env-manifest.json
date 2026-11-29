@@ -548,6 +548,7 @@
       "RENET_TEST_PKGS",
       "RENET_TOKEN",
       "RENET_VERSION",
+      "RENET_VIRT_INSTALL_DRYRUN",
       "REPO_CHANNEL",
       "REQUESTED",
       "REQUIRED_CHECK",
