@@ -10923,7 +10923,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'Release key canonical',
     },
   },
-  // >>> gen-manifest: region 6
   {
     id: 'check:ci-staging-tag-guard',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.staging_tag_guard',
@@ -10961,7 +10960,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'Staging tag guard',
     },
   },
-  // <<< gen-manifest: region 6
   {
     id: 'check:ci-release-signing-coverage',
     run: 'npm run check:ci-release-signing-coverage',
@@ -10987,7 +10985,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Release signing coverage',
     },
   },
-  // >>> gen-manifest: region 7
+  // >>> gen-manifest: region 6
   {
     id: 'check:ci-tracked-credentials',
     run: 'tsx scripts/gates/check-tracked-credentials.ts',
@@ -11000,7 +10998,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Tracked credentials',
     },
   },
-  // <<< gen-manifest: region 7
+  // <<< gen-manifest: region 6
   {
     id: 'check:ci-scope-completeness',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.scope_completeness',
@@ -12146,7 +12144,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'Workflow submodule deps',
     },
   },
-  // >>> gen-manifest: region 8
   {
     id: 'check:ci-python-gate-deps',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.python_gate_deps',
@@ -12277,7 +12274,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python gate deps',
     },
   },
-  // <<< gen-manifest: region 8
   {
     id: 'check:ci-tutorial-cli-validity',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.tutorial_cli_validity',
@@ -12787,7 +12783,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'No inline Python in JS/TS',
     },
   },
-  // >>> gen-manifest: region 9
+  // >>> gen-manifest: region 7
   {
     id: 'check:ci-inline-suppressions',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.inline_suppressions',
@@ -12800,7 +12796,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Inline suppression markers',
     },
   },
-  // <<< gen-manifest: region 9
+  // <<< gen-manifest: region 7
   {
     id: 'check:ci-model-invocable-commands',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.model_invocable_commands',
@@ -13307,7 +13303,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'Sentence wrapping',
     },
   },
-  // >>> gen-manifest: region 10
   {
     id: 'check:ci-test-file-orphans',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.test_file_orphans',
@@ -13323,7 +13318,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'Test-file orphan check',
     },
   },
-  // <<< gen-manifest: region 10
   // Hand-registered rather than folded into a gen-manifest region: agent/plans/PLAN-haiku-model-routing.md section 4. Every agent declaring a non-opus model must be named, by filename, with a reason, in docs/agent-reference/model-routing.md, in the same commit -- the same bargain check-naturalization-model-policy.ts already makes for the naturalization ledger.
   {
     id: 'check:ci-agent-model-roster',
@@ -14796,7 +14790,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Compose env',
     },
   },
-  // >>> gen-manifest: region 11
+  // >>> gen-manifest: region 8
   {
     id: 'check:ci-e2e-coverage',
     run: 'npm run check:ci-e2e-coverage',
@@ -14809,7 +14803,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Check E2E test coverage for all renet functions',
     },
   },
-  // <<< gen-manifest: region 11
+  // <<< gen-manifest: region 8
   {
     id: 'check:ci-e2e-skip-hygiene',
     run: 'npm run check:ci-e2e-skip-hygiene',
@@ -16111,7 +16105,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'Locale German contamination',
     },
   },
-  // >>> gen-manifest: region 12
   {
     id: 'check:ci-locale-sources',
     run: 'npm run check:ci-locale-sources',
@@ -16786,7 +16779,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'Locale sources',
     },
   },
-  // <<< gen-manifest: region 12
   {
     id: 'check:ci-config-migrations',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.config_migrations',
@@ -17154,7 +17146,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'AWS credential bridge',
     },
   },
-  // >>> gen-manifest: region 13
   {
     id: 'check:ci-worker-secret-names',
     run: 'tsx scripts/gates/check-worker-secret-names.ts',
@@ -17215,7 +17206,6 @@ export const GATES: readonly GateSpec[] = [
       step: 'Worker secret names',
     },
   },
-  // <<< gen-manifest: region 13
   {
     id: 'check:ci-builder-env-contract',
     run: 'tsx scripts/gates/check-builder-env-contract.ts',
@@ -19230,7 +19220,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Raw translation keys',
     },
   },
-  // >>> gen-manifest: region 14
+  // >>> gen-manifest: region 9
   {
     id: 'check:ci-docker-image-freshness',
     env: {
@@ -19246,7 +19236,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Docker image freshness',
     },
   },
-  // <<< gen-manifest: region 14
+  // <<< gen-manifest: region 9
   {
     id: 'check:ci-baseline-key-semantics',
     run: 'npm run check:ci-baseline-key-semantics',
@@ -20592,7 +20582,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'i18n',
     },
   },
-  // >>> gen-manifest: region 15
+  // >>> gen-manifest: region 10
   {
     id: 'check:ci-em-dash-surfaces',
     run: 'npm run check:ci-em-dash-surfaces',
@@ -20605,7 +20595,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'i18n',
     },
   },
-  // <<< gen-manifest: region 15
+  // <<< gen-manifest: region 10
   {
     id: 'check:ci-locale-config-divergence',
     run: 'tsx scripts/gates/check-locale-config-divergence.ts',
@@ -22933,7 +22923,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python package tests',
     },
   },
-  // >>> gen-manifest: region 16
+  // >>> gen-manifest: region 11
   {
     id: 'check:ci-pathspec-scope',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.pathspec_scope',
@@ -22946,7 +22936,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Pathspec scope',
     },
   },
-  // <<< gen-manifest: region 16
+  // <<< gen-manifest: region 11
   {
     id: 'check:ci-package-key-budget',
     run: 'tsx scripts/gates/check-package-key-budget.ts',
