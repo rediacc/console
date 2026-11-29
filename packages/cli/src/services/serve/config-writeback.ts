@@ -175,9 +175,7 @@ export class ConfigChain {
     if (!response.ok) {
       const body = await response.text().catch(() => '');
       const message = describeBody(response.status, body, 'could not obtain a config token');
-      // The grant lapsed or its grantor was revoked: the key this session holds serves nothing
-      // more, so the client is told the session is unknown and grants a new one (the console does
-      // that transparently once, web/src/lib/ai/config-session.ts).
+      // The grant lapsed or its grantor was revoked: the key this session holds serves nothing more, so the client is told the session is unknown and grants a new one (the console does that transparently once, web/src/lib/ai/config-session.ts).
       if (response.status === 403 && codeOf(body) === GRANT_NOT_LIVE_CODE) {
         throw new SessionError(message, SESSION_UNKNOWN_CODE);
       }
