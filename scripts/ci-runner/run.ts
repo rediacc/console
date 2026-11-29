@@ -4126,7 +4126,15 @@ async function selftest(): Promise<number> {
         realReads += 1;
         return [1000, 1000, 1000];
       };
-      const poisonSeen = loadGateFor(undefined, false)?.read();
+      // Review c84337dc.1: this call runs before the try whose finally restores os.loadavg, so a throw here restores it itself rather than leaving the poison installed.
+      const poisonSeen = (() => {
+        try {
+          return loadGateFor(undefined, false)?.read();
+        } catch (err) {
+          os.loadavg = realLoadavg;
+          throw err;
+        }
+      })();
       const poisonReads = realReads;
       realReads = 0;
       let simulated:
