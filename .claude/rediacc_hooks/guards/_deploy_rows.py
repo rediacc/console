@@ -129,13 +129,27 @@ def crons_of(kind, text):
     return toml_crons(text) if kind == "config" else schedule_crons(text)
 
 
+def _commented(prefix):
+    """True when PREFIX ends inside a YAML comment: a `#` at the line start or after whitespace, outside any quote. A `#` inside a quoted string or a word (a URL fragment, `#!`) does not hide what follows (review finding 29dddd17.1)."""
+    quote = ""
+    for i, ch in enumerate(prefix):
+        if quote:
+            if ch == quote:
+                quote = ""
+        elif ch in "'\"":
+            quote = ch
+        elif ch == "#" and (i == 0 or prefix[i - 1].isspace()):
+            return True
+    return False
+
+
 def cron_strings(text, kind="config"):
     """The cron strings a command's text spells as a schedule: for a workflow only `- cron: <expr>` entries outside a comment, for a config every quoted five-field string whose fields are cron tokens. Free text and comments are never read."""
     found: set[str] = set()
     if kind == "workflow":
         for line in text.splitlines():
             for hit in _ENTRY_TEXT.finditer(line):
-                if "#" in line[: hit.start()]:
+                if _commented(line[: hit.start()]):
                     continue
                 found.add(next(g for g in hit.groups() if g).strip())
         return found

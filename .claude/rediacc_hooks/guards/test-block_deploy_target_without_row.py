@@ -246,6 +246,12 @@ SHELL = [
         shell("printf \"    - cron: '30 5 * * 1'\\n\" >> %s" % NIGHTLY),
         True,
     ),
+    # review 29dddd17.1: a `#` inside a quoted word before the entry is not a comment and hides nothing.
+    (
+        "an appended schedule entry behind a quoted hash",
+        shell("printf '#!x' >/dev/null; printf \"    - cron: '30 6 * * 1'\\n\" >> %s" % NIGHTLY),
+        True,
+    ),
     (
         "enterprise add with the family row stripped",
         shell("./run.sh enterprise add acme --region north", BARE),
