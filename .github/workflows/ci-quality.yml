@@ -3218,6 +3218,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-no-node-env-routes
 
+      - name: Account pages reachable from the menu or another page
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-account-page-reachability
+
       # J3 (PLAN-backup-program): the backup-* account test files by themselves, so a
       # red backup path names itself in this step instead of hiding inside the
       # whole-suite step below.

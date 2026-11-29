@@ -18666,6 +18666,44 @@
     }
   },
   {
+    "id": "check:ci-account-page-reachability",
+    "run": "npm run check:ci-account-page-reachability",
+    "gate": true,
+    "paths": [
+      ".ci/config/account-page-reachability.json",
+      ".npmrc",
+      "package.json",
+      "private/account",
+      "scripts/__tests__/check-account-page-reachability.control.ts",
+      "scripts/gates/check-account-page-reachability.ts",
+      "scripts/gates/lib/page-reachability.ts",
+      "scripts/gates/lib/run-control.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/controls.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/repo-root.ts",
+      "scripts/lib/submodule-presence.ts",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "scripts",
+      "scripts/__tests__",
+      "scripts/gates",
+      "scripts/gates/lib",
+      "scripts/lib"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      "scripts/gates/check-account-page-reachability.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-account",
+      "step": "Account pages reachable from the menu or another page"
+    }
+  },
+  {
     "id": "check:ci-account-no-admin-role",
     "run": "npm run check:ci-account-no-admin-role",
     "gate": true,
