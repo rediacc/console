@@ -105,6 +105,7 @@ def _program_texts(cmd, cwd):
     return out
 
 
+_STREAMS = frozenset(("stdout", "stderr", "__stdout__", "__stderr__"))
 _LOGGER_METHODS = frozenset(("debug", "info", "warning", "error", "critical", "exception", "log"))
 # Any mention of one of these means the program can start a process or a shell, so nothing in it is dropped (review c90f8612.1, .2).
 _EXECUTORS = frozenset(
@@ -115,6 +116,7 @@ _EXECUTORS = frozenset(
         "getoutput", "getstatusoutput", "exec", "eval", "compile", "__import__", "importlib",
         "asyncio", "create_subprocess_shell", "create_subprocess_exec", "ctypes", "multiprocessing",
         "pexpect", "sh", "plumbum", "fabric", "paramiko", "shlex",
+        "open", "io", "pathlib", "Path", "tempfile", "redirect_stdout", "redirect_stderr",
     )
 )  # fmt: skip
 
@@ -125,8 +127,14 @@ def _is_python(run_):
 
 
 def _reaches_a_process(tree):
-    """Whether any name, attribute, import or call in the program could start a process or shell. When in doubt: yes."""
+    """Whether any name, attribute, import or call in the program could start a process or shell, or send its stdout to a file or another stream a later command runs (`sys.stdout = open(...)`, `redirect_stdout`). When in doubt: yes."""
     for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Attribute)
+            and node.attr in _STREAMS
+            and isinstance(node.ctx, ast.Store)
+        ):
+            return True
         if isinstance(node, ast.Name) and node.id in _EXECUTORS:
             return True
         if isinstance(node, ast.Attribute) and node.attr in _EXECUTORS:
@@ -167,7 +175,7 @@ _STDOUT_ESCAPES = re.compile(r"(?<!\|)\|(?!\|)|\$\(|`|<\(|>\(|>")
 
 
 def _stdout_escapes(cmd):
-    """Whether the command could hand a program's printed output to anything: the program must be the last stage of its pipeline, with its output neither captured nor redirected, before a printed literal is dropped."""
+    """Whether the command could hand a program's printed output to anything: a printed literal is dropped only from a command with no pipe, substitution or redirect at all, whatever stage the program is."""
     return _STDOUT_ESCAPES.search(cmd) is not None
 
 

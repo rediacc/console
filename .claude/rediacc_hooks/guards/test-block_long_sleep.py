@@ -192,6 +192,23 @@ CASES = [
         False,
         True,
     ),
+    # Review 1509f242.1: no pipe or redirect in the command, yet the program rebinds its own stdout to a file a later command runs.
+    (
+        "python -c printing a pause into a file it rebound stdout to, then run",
+        "python3 -c \"import sys; sys.stdout=open('/tmp/x.sh','w'); print('"
+        + S
+        + " 900')\"; bash /tmp/x.sh",
+        False,
+        True,
+    ),
+    (
+        "python -c printing a pause under redirect_stdout of a file",
+        "python3 -c \"import contextlib; f=open('/tmp/x.sh','w')\nwith contextlib.redirect_stdout(f): print('"
+        + S
+        + " 900')\"; bash /tmp/x.sh",
+        False,
+        True,
+    ),
     (
         "python -c printing a pause piped into bash",
         "python3 -c \"print('" + S + " 900')\" | bash",
