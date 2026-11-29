@@ -48,6 +48,13 @@
       "reason": "Off-box state, not code: the ops-health Worker reports the main-branch CI Drift ingest (source `drift`) red since 2026-11-26T11:42Z (pin-freshness, devcontainer-pins, go-deps, deps, embed-asset-freshness, plan-folders, ops-health), which main carries until this branch merges; on 1121-1 those gates run green in ci:quick (run 7). Only `ingest:drift` is carried: any other red row (a probe, another ingest source such as local-machine-l1vm) is a new finding and fails the push. Lift: drop this entry once the first CI Drift run after the merge posts a green ingest."
     },
     {
+      "gate": "check:ci-ops-health",
+      "findings": [
+        "ingest:ci-weekly"
+      ],
+      "reason": "Off-box state from main, not this branch: the weekly Console CI on main (run 46242087025, aa829a19, 2026-11-29T10:13Z) is red on freshness drift (go-mod, npm, pins; all current on 1121-1: check:ci-go-deps, check:deps, check:ci-pin-freshness, check:ci-devcontainer-pins rc 0), the openSUSE ceph pin (1.7 on this branch's renet), two plan-record tests (fixed here) and E2E Ceph oracle-10 (docker.service fails on the stock OL10 image, twice; investigated under worklist #7e1dc3e4). Only `ingest:ci-weekly` is carried. Lift: drop this entry once the oracle-10 cause is fixed and the first weekly run after the merge posts green."
+    },
+    {
       "gate": "check:ci-lane-budget",
       "findings": [
         "unchecked:windows-lane@Windows/Windows-lane#ae054ca97596"
