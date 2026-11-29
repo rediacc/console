@@ -37,11 +37,13 @@ selftest: true
 import os
 import pathlib
 import re
+import shutil
 import socket
 import subprocess
 import sys
 import tempfile
 import time
+import weakref
 
 from rediacc_ci import log, paths
 from rediacc_ci.controls import Controls
@@ -167,12 +169,17 @@ def start_listener(port: int) -> subprocess.Popen:
     """`python3 -m http.server <port> --bind 127.0.0.1`, both streams discarded.
 
     A CHILD PROCESS, not an in-process server. See the port notes: the control is worth something only if it demonstrates a real socket answering real HTTP, and a thread inside this interpreter shares its fate with the code asserting about it.
+
+    IT SERVES AN EMPTY DIRECTORY OF ITS OWN, never the working directory. Started in the checkout, a probe of `/` made http.server list the repository root and stat every entry in it, so the gate's traced reads moved with local untracked files (the kept ci:quick clone's audit-report.json, ci:quick run 9) and the root listing was served on loopback for the probe's lifetime. The directory is removed when the returned process object is collected or the interpreter exits.
     """
-    return subprocess.Popen(
-        [sys.executable, "-c", _LISTENER_BOOT, str(port)],
+    served = tempfile.mkdtemp(prefix="account-probes-listener-")
+    proc = subprocess.Popen(
+        [sys.executable, "-c", _LISTENER_BOOT, str(port), served],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+    weakref.finalize(proc, shutil.rmtree, served, ignore_errors=True)
+    return proc
 
 
 # PR_SET_PDEATHSIG: KILL THIS CHILD WHEN ITS PARENT DIES.
@@ -188,7 +195,7 @@ import contextlib, ctypes, runpy, signal, sys
 # Best effort, never fatal: a platform without libc or without prctl keeps the old behaviour. 1 is PR_SET_PDEATHSIG; Python has no binding for it and the number is part of the kernel ABI.
 with contextlib.suppress(Exception):
     ctypes.CDLL("libc.so.6", use_errno=True).prctl(1, signal.SIGKILL)
-sys.argv = ["http.server", sys.argv[1], "--bind", "127.0.0.1"]
+sys.argv = ["http.server", sys.argv[1], "--bind", "127.0.0.1", "--directory", sys.argv[2]]
 runpy.run_module("http.server", run_name="__main__", alter_sys=True)
 """
 
