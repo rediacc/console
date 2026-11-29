@@ -17,6 +17,7 @@ import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.deploy import proxy_configs as pc
+from rediacc_ci.tests.retired_hosts import RETIRED_BENCH_HOST, RETIRED_PROXY_BENCH_HOST
 from rediacc_ci.well_known import (
     PROXY_ASIA_HOST,
     PROXY_BENCH_HOST,
@@ -567,7 +568,7 @@ def test_a_regional_bench_toml_with_no_bench_object_is_no_known_target(
 def test_the_home_bench_object_must_agree_with_well_known(tmp_path: pathlib.Path) -> None:
     root = copy_tree(tmp_path)
     doc = json.loads((root / pc.REGIONS_REL).read_text(encoding="utf-8"))
-    next(r for r in doc["regions"] if r["id"] == "eu")["bench"]["host"] = "bench.rediacc.cloud"
+    next(r for r in doc["regions"] if r["id"] == "eu")["bench"]["host"] = RETIRED_BENCH_HOST
     (root / pc.REGIONS_REL).write_text(json.dumps(doc), encoding="utf-8")
     out = pc.check(root)
     assert any("WK_BENCH_ORIGIN is" in r for r in out), out
@@ -632,7 +633,7 @@ def test_a_placeholder_database_id_is_allowed_only_while_the_bench_is_not_deploy
     ), out
 
 
-# --- the eu bench routes only its renamed proxy host (PLAN-multi-region-bench M4 retired proxy.bench.rediacc.cloud) ---
+# --- the eu bench routes only its renamed proxy host (PLAN-multi-region-bench M4 retired the second proxy host) ---
 
 
 def test_the_eu_bench_routes_only_the_bench_eu_host() -> None:
@@ -654,14 +655,14 @@ def test_an_eu_bench_config_that_routes_the_retired_host_is_refused() -> None:
     text = plant(
         real("bench-eu"),
         '  { pattern = "%s", custom_domain = true }' % PROXY_BENCH_HOST,
-        '  { pattern = "%s", custom_domain = true },\n  { pattern = "proxy.bench.rediacc.cloud", custom_domain = true }'
-        % PROXY_BENCH_HOST,
+        '  { pattern = "%s", custom_domain = true },\n  { pattern = "%s", custom_domain = true }'
+        % (PROXY_BENCH_HOST, RETIRED_PROXY_BENCH_HOST),
     )
     out = refusals(text, "bench-eu")
     assert any(
         r.startswith("routes are [") and "not exactly [%r]" % PROXY_BENCH_HOST in r for r in out
     ), out
-    assert any("proxy.bench.rediacc.cloud" in r for r in out), out
+    assert any(RETIRED_PROXY_BENCH_HOST in r for r in out), out
 
 
 def test_a_regional_bench_keeps_exactly_one_route() -> None:

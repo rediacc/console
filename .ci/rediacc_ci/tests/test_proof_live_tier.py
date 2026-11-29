@@ -19,6 +19,7 @@ from rediacc_ci.proof import live_tier as LT
 from rediacc_ci.proof import receipt as R
 from rediacc_ci.proof import surfaces as S
 from rediacc_ci.review import successor as SUCC
+from rediacc_ci.tests.retired_hosts import RETIRED_BENCH_ORIGIN
 from rediacc_ci.tests.test_proof_surfaces import REGISTRY_RELS, World, _commit, _write
 from rediacc_ci.well_known import BENCH_ORIGIN
 
@@ -32,8 +33,6 @@ PTR_R = "a" * 40
 PTR_A = "b" * 40
 UUID = "6b822ba9-1111-4222-8333-444455556666"
 CLI_ARGV = [["./rdc.sh", "--config", "eu-bench", "subscription", "status"]]
-
-RETIRED_BENCH_ORIGIN = "https://bench.rediacc.cloud"  # the origin WK_BENCH_ORIGIN named before PLAN-multi-region-bench M1; retired in M4
 
 
 def _raw_live() -> dict[str, Any]:

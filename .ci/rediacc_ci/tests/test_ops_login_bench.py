@@ -7,6 +7,7 @@ from typing import ClassVar
 import pytest
 
 from rediacc_ci.ops import bench_preflight, login_bench, totp
+from rediacc_ci.tests.retired_hosts import RETIRED_BENCH_ORIGIN
 from rediacc_ci.well_known import (
     ACCOUNT_DEFAULT_ORIGIN,
     BENCH_ORIGIN,
@@ -26,9 +27,6 @@ MS_SECRET = "RM1-0123ABCD-4567EFGH-89JKMNPQ-RSTVWXYZ"
 ENROLL = {login_bench.MS_ID_ENV: MS_ID, login_bench.MS_ENV: MS_SECRET}
 NEW_SEED = base64.b32encode(b"enrolled-seed-9876543").decode().rstrip("=")
 FIXED_NOW = 1_800_000_010.0  # 20 s left in the window
-
-# The pre-rename eu bench origin, retired in PLAN-multi-region-bench M4: a config still linked to it takes the unlink-then-force path.
-RETIRED_BENCH_ORIGIN = "https://bench.rediacc.cloud"
 
 
 class FakeRunner:
