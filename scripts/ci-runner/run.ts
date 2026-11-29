@@ -4127,14 +4127,39 @@ async function selftest(): Promise<number> {
         return [1000, 1000, 1000];
       };
       // Review c84337dc.1: this call runs before the try whose finally restores os.loadavg, so a throw here restores it itself rather than leaving the poison installed.
-      const poisonSeen = (() => {
+      // Review fbee353e.1: the restore-on-throw path is a helper the selftest drives directly, so it cannot regress unnoticed.
+      const restoreOnThrow = <T>(fn: () => T, restore: () => void): T => {
         try {
-          return loadGateFor(undefined, false)?.read();
+          return fn();
         } catch (err) {
-          os.loadavg = realLoadavg;
+          restore();
           throw err;
         }
-      })();
+      };
+      let restoredOnThrow = false;
+      let rethrown = false;
+      try {
+        restoreOnThrow(
+          () => {
+            throw new Error('planted');
+          },
+          () => {
+            restoredOnThrow = true;
+          }
+        );
+      } catch {
+        rethrown = true;
+      }
+      require_(
+        restoredOnThrow && rethrown,
+        'restoreOnThrow must run its restore and rethrow when the guarded call throws'
+      );
+      const poisonSeen = restoreOnThrow(
+        () => loadGateFor(undefined, false)?.read(),
+        () => {
+          os.loadavg = realLoadavg;
+        }
+      );
       const poisonReads = realReads;
       realReads = 0;
       let simulated:
