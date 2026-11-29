@@ -276,6 +276,8 @@ mod = importlib.util.module_from_spec(spec)
 sys.modules["probed"] = mod
 spec.loader.exec_module(mod)
 pool = mod.Pool(pathlib.Path(sys.argv[2]), int(sys.argv[3]))
+pool.free_count()
+print("ready", flush=True)
 end = time.monotonic() + float(sys.argv[4])
 while time.monotonic() < end:
     pool.free_count()
@@ -311,15 +313,21 @@ def scenario_probe_race(lease: Lease) -> list[str]:
     race_args = [str(RACE_TOKENS), str(RACE_S + 1.0)]
     probers = [
         subprocess.Popen(
-            [sys.executable, "-c", PROBER, str(lease.module), str(lease.pool), *race_args]
+            [sys.executable, "-c", PROBER, str(lease.module), str(lease.pool), *race_args],
+            stdout=subprocess.PIPE,
+            text=True,
         )
         for _ in range(RACE_PROBERS)
     ]
     try:
-        time.sleep(0.3)
+        # Every prober says `ready` once it has loaded the module and probed once, so the window below is probed from its first acquire on a host of any load; a fixed sleep left the window's start unprobed when interpreter startup outran it.
+        late = [p.pid for p in probers if readline(p, ANSWER_S) != "ready"]
+        if late:
+            return ["prober(s) %s never reported ready: the race had no probers" % late]
         short = tries = 0
         end = time.monotonic() + RACE_S
-        while time.monotonic() < end:
+        # The first short acquire is the verdict, so a planted defect ends the race at once instead of spinning five processes for the whole window (11 s of CPU in 2.3 s of wall, which tripped the slow ratchet); a green module still runs the whole window.
+        while time.monotonic() < end and not short:
             got = pool.try_acquire(1, RACE_TOKENS)
             tries += 1
             short += len(got) != RACE_TOKENS
@@ -328,10 +336,12 @@ def scenario_probe_race(lease: Lease) -> list[str]:
         for proc in probers:
             proc.kill()
             proc.wait(timeout=ANSWER_S)
+            if proc.stdout is not None:
+                proc.stdout.close()
     if tries == 0:
         return ["no acquire ran in %.1fs: the scenario measured nothing" % RACE_S]
     if short:
-        return ["%d of %d whole-pool acquires came back short while `free` probed" % (short, tries)]
+        return ["whole-pool acquire %d came back short while `free` probed" % tries]
     return []
 
 
