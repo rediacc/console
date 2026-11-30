@@ -153,8 +153,8 @@ control(
     True,
 )
 control(
-    "CONTROL: the CamelCase split stays whole tokens (mail-chatter.test.tsx does not test AiChat.tsx)",
-    R.related_test("web/src/__tests__/mail-chatter.test.tsx", "web/src/pages/AiChat.tsx"),
+    "CONTROL: the CamelCase split stays whole tokens (brai-chatter.test.tsx carries ai_chat inside a word and does not test AiChat.tsx)",
+    R.related_test("web/src/__tests__/brai-chatter.test.tsx", "web/src/pages/AiChat.tsx"),
     False,
 )
 control(
