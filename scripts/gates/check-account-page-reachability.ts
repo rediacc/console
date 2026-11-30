@@ -12,6 +12,12 @@
  * redesign (PLAN-account-sidebar-redesign) moved every label into lib/nav-config.ts, so nothing compared the
  * route table with the menu any more.
  *
+ * THE CONSOLE HUB. Operator ruling 2026-11-30 moved the console resource pages (machines, datastores, clusters,
+ * cloud providers, backup strategies) out of the sidebar; the console hub's tiles (pages/console/Console.tsx over
+ * CONSOLE_HUB_PAGES in lib/nav-config.ts), the palette and the breadcrumbs open them. A hub tile is a link on a
+ * reached page, so the walk credits it with no exemption; the selftest's hub fixture holds that, and its control
+ * shows the pages go red when the tiles go.
+ *
  * WHAT IT CHECKS. scripts/gates/lib/page-reachability.ts parses router.tsx's createBrowserRouter table and walks
  * the link graph breadth-first from the post-login home (HOME) and from each exempted entry route. A route is
  * a FINDING when no walk reaches it and it has no exemption.
@@ -321,6 +327,30 @@ function controls(): ControlCase[] {
     'CONTROL: dropping the menu entries turns the family lists into findings',
     paths(menuDrop).includes('/account/alpha') && paths(menuDrop).includes('/account/beta'),
     paths(menuDrop)
+  );
+
+  // The console hub (operator ruling 2026-11-30): resource pages left the menu and are opened by the hub page's
+  // tiles, a .map over a list the menu does not render. The walk reads the hub's links like any reached page's.
+  const hubFixture = (hubBody: string) =>
+    fixture({
+      'lib/nav.ts': `const A = '/account';\nexport const NAV = [\`\${A}/dashboard\`];`,
+      'lib/hub.ts': `export const HUB = [{ slug: 'alpha' }, { slug: 'beta' }];`,
+      'pages/Home.tsx': `import { HUB } from '../lib/hub';\nconst A = '/account';\nexport function Home() { return <>${hubBody}<a href="/account/store/keys" /></>; }`,
+    });
+  const hub = runFixture(
+    hubFixture('{HUB.map((tile) => <a key={tile.slug} href={`${A}/${tile.slug}`} />)}'),
+    ex
+  );
+  add(
+    'SILENT: pages only the hub tiles link (a .map over a list the menu omits) are reached',
+    hub.orphans.length === 0 && hub.problems.length === 0,
+    paths(hub)
+  );
+  const hubDrop = runFixture(hubFixture(''), ex);
+  add(
+    'CONTROL: dropping the hub tiles turns the pages they opened into findings',
+    paths(hubDrop).includes('/account/alpha') && paths(hubDrop).includes('/account/beta'),
+    paths(hubDrop)
   );
 
   const stale = runFixture(
