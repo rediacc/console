@@ -1,3 +1,4 @@
+import { MAX_RUN_ID_CHARS } from '@rediacc/shared/cli-contract/wire';
 /**
  * `POST /v1/mcp/call` (agent/plans/PLAN-rmcp-agent-grants.md box AG-X, #749b6346): the container's handler for one hosted
  * MCP `tools/call`. The serve app is real, the account server is a fake with real ciphertext (agent-grant-harness.ts), and the
@@ -438,6 +439,28 @@ describe('POST /v1/mcp/call', () => {
       }),
     });
     expect(bad.status).toBe(400);
+  });
+
+  it('takes a request id up to the shared 200-character run id bound and refuses a longer one', async () => {
+    const world = await boot([{ grantId: 'g_a', configId: 'cfg-a', machine: 'machine-a' }]);
+    const post = (requestId: string) =>
+      world.app.request('/v1/mcp/call', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          grantId: 'g_a',
+          secret: 's',
+          tool: 'repo_status',
+          args: {},
+          requestId,
+          attachMs: 10,
+        }),
+      });
+    // At the bound the body parses (any later refusal is not the schema's 400 for the id).
+    const atBound = await post('r'.repeat(MAX_RUN_ID_CHARS));
+    expect(await atBound.text()).not.toMatch(/requestId/);
+    const over = await post('r'.repeat(MAX_RUN_ID_CHARS + 1));
+    expect(over.status).toBe(400);
   });
 
   it('refuses a mutating command whose started record cannot be delivered, and runs nothing', async () => {
