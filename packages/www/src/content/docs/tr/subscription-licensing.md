@@ -9,7 +9,7 @@ tags:
 subcategory: account
 order: 7
 language: tr
-sourceHash: "81769dde44831837"
+sourceHash: "e2737639d22f9e8d"
 sourceCommit: "ec096ef1e75f63bf9aa50f634130b12e47cc3052"
 ---
 
@@ -72,7 +72,7 @@ Tavan, sabit kodlanmış bir plan sabitinden değil abonelik kaydından okunur; 
 Düzenleme ile yenileme farklı şekilde uygulanır ve bu fark önemlidir:
 
 - **Yeni bir lisans düzenlemek tavanda engellenir.** Tüm slotlar doluysa istek `MAX_MACHINES_REACHED` ile başarısız olur ve hiçbir şey sağlanmaz.
-- **Mevcut bir lisansı yenilemek asla engellenmez.** Tüm slotlar doluyken yenileme yapan bir makine çalışmaya devam eder ve slotu limit aşımı olarak kaydedilir. Bunu portalda Makineler sayfasında, `rdc plan status` çıktısında ve lisans durumu API'sinin `overLimitCount` alanında görebilirsiniz. Makine yeniden limitin içine girdiğinde işaret kendiliğinden kalkar.
+- **Mevcut bir lisansı yenilemek asla engellenmez.** Tüm slotlar doluyken yenileme yapan bir makine çalışmaya devam eder ve slotu limit aşımı olarak kaydedilir. Bunu portalda Ayarlar > Kullanım > Makine yuvaları bölümünde, `rdc plan status` çıktısında ve lisans durumu API'sinin `overLimitCount` alanında görebilirsiniz. Makine yeniden limitin içine girdiğinde işaret kendiliğinden kalkar.
 
 Yenilemenin daha yumuşak yol olması bilinçlidir. Zaten elinde tuttuğu bir lisansı yenileyen bir makine yeni kapasite anlamına gelmez ve onu reddetmek, bedeli çoktan ödenmiş bir altyapıda yedeklemeleri durdururdu. Engellenmeye devam eden şey kapasite eklemektir.
 

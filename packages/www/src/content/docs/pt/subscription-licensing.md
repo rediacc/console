@@ -9,7 +9,7 @@ tags:
 subcategory: account
 order: 7
 language: pt
-sourceHash: "81769dde44831837"
+sourceHash: "e2737639d22f9e8d"
 sourceCommit: "ec096ef1e75f63bf9aa50f634130b12e47cc3052"
 ---
 
@@ -72,7 +72,7 @@ O teto é lido do registo da assinatura, e não de uma constante fixa do plano, 
 A emissão e a renovação são aplicadas de forma diferente, e essa diferença importa:
 
 - **A emissão de uma nova licença é bloqueada no teto.** Se todos os slots estiverem ocupados, o pedido falha com `MAX_MACHINES_REACHED` e nada é provisionado.
-- **A renovação de uma licença existente nunca é bloqueada.** Uma máquina que renova enquanto todos os slots estão ocupados continua a funcionar e o seu slot fica registado como acima do limite. Pode ver isso no portal, na página Machines, em `rdc plan status` e no campo `overLimitCount` da API de estado de licenças. A marca desaparece sozinha assim que a máquina volta a caber dentro do limite.
+- **A renovação de uma licença existente nunca é bloqueada.** Uma máquina que renova enquanto todos os slots estão ocupados continua a funcionar e o seu slot fica registado como acima do limite. Pode ver isso no portal, em Configurações > Uso > Slots de máquina, em `rdc plan status` e no campo `overLimitCount` da API de estado de licenças. A marca desaparece sozinha assim que a máquina volta a caber dentro do limite.
 
 A renovação é deliberadamente o caminho mais brando. Uma máquina que renova uma licença que já detém não é capacidade nova, e recusá-la pararia backups em infraestrutura que já foi paga. O que continua bloqueado é acrescentar capacidade.
 

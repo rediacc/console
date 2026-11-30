@@ -68,7 +68,7 @@ The ceiling is read from the subscription record, not from a hard-coded plan con
 Issuance and renewal are enforced differently, and the difference matters:
 
 - **Issuing a new license blocks at the ceiling.** If every slot is taken, the request fails with `MAX_MACHINES_REACHED` and nothing is provisioned.
-- **Renewing an existing license never blocks.** A machine that renews while every slot is taken keeps running and its slot is recorded as over limit. You can see this in the portal on the Machines page, in `rdc plan status`, and in the `overLimitCount` field of the license status API. The flag clears itself once the machine is back inside the limit.
+- **Renewing an existing license never blocks.** A machine that renews while every slot is taken keeps running and its slot is recorded as over limit. You can see this in the portal under Settings > Usage > Machine slots, in `rdc plan status`, and in the `overLimitCount` field of the license status API. The flag clears itself once the machine is back inside the limit.
 
 Renewal is deliberately the softer path. A machine renewing a license it already holds is not new capacity, and refusing it would stop backups on infrastructure that was already paid for. What stays blocked is adding capacity.
 

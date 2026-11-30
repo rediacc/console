@@ -9,7 +9,7 @@ tags:
 subcategory: account
 order: 7
 language: es
-sourceHash: "81769dde44831837"
+sourceHash: "e2737639d22f9e8d"
 sourceCommit: "ec096ef1e75f63bf9aa50f634130b12e47cc3052"
 ---
 
@@ -72,7 +72,7 @@ El tope se lee del registro de la suscripción, no de una constante de plan fija
 La emisión y la renovación se aplican de forma distinta, y esa diferencia importa:
 
 - **Emitir una licencia nueva se bloquea en el tope.** Si todas las ranuras están ocupadas, la petición falla con `MAX_MACHINES_REACHED` y no se aprovisiona nada.
-- **Renovar una licencia existente nunca se bloquea.** Una máquina que renueva mientras todas las ranuras están ocupadas sigue funcionando y su ranura queda registrada como por encima del límite. Puedes verlo en el portal, en la página Máquinas, en `rdc plan status` y en el campo `overLimitCount` de la API de estado de licencias. La marca desaparece sola en cuanto la máquina vuelve a estar dentro del límite.
+- **Renovar una licencia existente nunca se bloquea.** Una máquina que renueva mientras todas las ranuras están ocupadas sigue funcionando y su ranura queda registrada como por encima del límite. Puedes verlo en el portal, en Ajustes > Uso > Plazas de máquina, en `rdc plan status` y en el campo `overLimitCount` de la API de estado de licencias. La marca desaparece sola en cuanto la máquina vuelve a estar dentro del límite.
 
 La renovación es deliberadamente el camino más flexible. Una máquina que renueva una licencia que ya tiene no es capacidad nueva, y rechazarla detendría copias de seguridad sobre infraestructura que ya está pagada. Lo que sigue bloqueado es añadir capacidad.
 

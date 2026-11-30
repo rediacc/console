@@ -9,7 +9,7 @@ tags:
 subcategory: account
 order: 7
 language: de
-sourceHash: "81769dde44831837"
+sourceHash: "e2737639d22f9e8d"
 sourceCommit: "ec096ef1e75f63bf9aa50f634130b12e47cc3052"
 ---
 
@@ -72,7 +72,7 @@ Die Obergrenze wird aus dem Abonnementdatensatz gelesen, nicht aus einer fest ei
 Ausstellung und Erneuerung werden unterschiedlich durchgesetzt, und dieser Unterschied ist wichtig:
 
 - **Das Ausstellen einer neuen Lizenz blockiert an der Obergrenze.** Ist jeder Platz belegt, schlägt die Anfrage mit `MAX_MACHINES_REACHED` fehl und es wird nichts bereitgestellt.
-- **Das Erneuern einer bestehenden Lizenz blockiert nie.** Eine Maschine, die erneuert, während jeder Platz belegt ist, läuft weiter, und ihr Platz wird als über dem Limit vermerkt. Sichtbar ist das im Portal auf der Seite Maschinen, in `rdc plan status` und im Feld `overLimitCount` der License-Status-API. Die Markierung verschwindet von selbst, sobald die Maschine wieder innerhalb des Limits liegt.
+- **Das Erneuern einer bestehenden Lizenz blockiert nie.** Eine Maschine, die erneuert, während jeder Platz belegt ist, läuft weiter, und ihr Platz wird als über dem Limit vermerkt. Sichtbar ist das im Portal unter Einstellungen > Nutzung > Maschinenplätze, in `rdc plan status` und im Feld `overLimitCount` der License-Status-API. Die Markierung verschwindet von selbst, sobald die Maschine wieder innerhalb des Limits liegt.
 
 Die Erneuerung ist bewusst der nachsichtigere Weg. Eine Maschine, die eine Lizenz erneuert, die sie ohnehin schon hält, ist keine neue Kapazität, und eine Ablehnung würde Backups auf bereits bezahlter Infrastruktur stoppen. Blockiert bleibt das Hinzufügen von Kapazität.
 

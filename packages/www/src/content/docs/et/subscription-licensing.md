@@ -9,7 +9,7 @@ tags:
 subcategory: account
 order: 7
 language: et
-sourceHash: "81769dde44831837"
+sourceHash: "e2737639d22f9e8d"
 sourceCommit: "ec096ef1e75f63bf9aa50f634130b12e47cc3052"
 ---
 
@@ -72,7 +72,7 @@ Lagi loetakse tellimuse kirjest, mitte koodi kirjutatud plaanikonstandist, nii e
 Väljastamist ja uuendamist jõustatakse erinevalt, ja see vahe on oluline:
 
 - **Uue litsentsi väljastamine peatub lae juures.** Kui kõik kohad on hõivatud, nurjub päring veaga `MAX_MACHINES_REACHED` ja midagi ei valmistata ette.
-- **Olemasoleva litsentsi uuendamine ei blokeeru kunagi.** Masin, mis uuendab litsentsi ajal, mil kõik kohad on hõivatud, töötab edasi ja tema koht märgitakse limiiti ületavaks. Seda näed portaalis Masinate lehel, käsu `rdc plan status` väljundis ja litsentsi oleku API väljal `overLimitCount`. Märgis kaob ise, kui masin on jälle limiidi sees.
+- **Olemasoleva litsentsi uuendamine ei blokeeru kunagi.** Masin, mis uuendab litsentsi ajal, mil kõik kohad on hõivatud, töötab edasi ja tema koht märgitakse limiiti ületavaks. Seda näed portaalis jaotises Seaded > Kasutus > Masinakohad, käsu `rdc plan status` väljundis ja litsentsi oleku API väljal `overLimitCount`. Märgis kaob ise, kui masin on jälle limiidi sees.
 
 Uuendamine on meelega leebem tee. Masin, mis uuendab juba olemasolevat litsentsi, ei lisa uut mahtu, ja sellest keeldumine peataks varundused taristul, mille eest on juba makstud. Blokeeritud jääb just mahu lisamine.
 

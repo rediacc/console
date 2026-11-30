@@ -9,7 +9,7 @@ tags:
 subcategory: account
 order: 7
 language: it
-sourceHash: "81769dde44831837"
+sourceHash: "e2737639d22f9e8d"
 sourceCommit: "ec096ef1e75f63bf9aa50f634130b12e47cc3052"
 ---
 
@@ -72,7 +72,7 @@ Il tetto viene letto dal record dell'abbonamento, non da una costante di piano s
 Emissione e rinnovo vengono applicati in modo diverso, e la differenza conta:
 
 - **L'emissione di una nuova licenza si blocca al tetto.** Se tutti gli slot sono occupati, la richiesta fallisce con `MAX_MACHINES_REACHED` e non viene fatto alcun provisioning.
-- **Il rinnovo di una licenza esistente non si blocca mai.** Una macchina che rinnova mentre tutti gli slot sono occupati continua a funzionare e il suo slot viene registrato come oltre il limite. Lo vedi nel portale nella pagina Macchine, in `rdc plan status` e nel campo `overLimitCount` dell'API di stato delle licenze. Il contrassegno si azzera da solo quando la macchina rientra nel limite.
+- **Il rinnovo di una licenza esistente non si blocca mai.** Una macchina che rinnova mentre tutti gli slot sono occupati continua a funzionare e il suo slot viene registrato come oltre il limite. Lo vedi nel portale in Impostazioni > Utilizzo > Slot macchina, in `rdc plan status` e nel campo `overLimitCount` dell'API di stato delle licenze. Il contrassegno si azzera da solo quando la macchina rientra nel limite.
 
 Il rinnovo è deliberatamente la strada più morbida. Una macchina che rinnova una licenza che già possiede non è nuova capacità, e rifiutarla fermerebbe i backup su un'infrastruttura già pagata. Quello che resta bloccato è l'aggiunta di capacità.
 

@@ -9,7 +9,7 @@ tags:
 subcategory: account
 order: 7
 language: fr
-sourceHash: "81769dde44831837"
+sourceHash: "e2737639d22f9e8d"
 sourceCommit: "ec096ef1e75f63bf9aa50f634130b12e47cc3052"
 ---
 
@@ -72,7 +72,7 @@ Le plafond est lu dans la fiche d'abonnement, et non dans une constante de plan 
 L'émission et le renouvellement ne sont pas appliqués de la même façon, et la différence compte :
 
 - **L'émission d'une nouvelle licence bute sur le plafond.** Si tous les slots sont pris, la requête échoue avec `MAX_MACHINES_REACHED` et rien n'est approvisionné.
-- **Le renouvellement d'une licence existante ne bloque jamais.** Une machine qui se renouvelle alors que tous les slots sont pris continue de fonctionner, et son slot est enregistré comme dépassant la limite. Vous le voyez dans le portail sur la page Machines, dans `rdc plan status` et dans le champ `overLimitCount` de l'API de statut de licence. L'indicateur disparaît de lui-même dès que la machine repasse sous la limite.
+- **Le renouvellement d'une licence existante ne bloque jamais.** Une machine qui se renouvelle alors que tous les slots sont pris continue de fonctionner, et son slot est enregistré comme dépassant la limite. Vous le voyez dans le portail sous Paramètres > Utilisation > Emplacements machine, dans `rdc plan status` et dans le champ `overLimitCount` de l'API de statut de licence. L'indicateur disparaît de lui-même dès que la machine repasse sous la limite.
 
 Le renouvellement est délibérément la voie la plus souple. Une machine qui renouvelle une licence qu'elle détient déjà n'ajoute pas de capacité, et la refuser arrêterait les sauvegardes sur une infrastructure déjà payée. Ce qui reste bloqué, c'est l'ajout de capacité.
 

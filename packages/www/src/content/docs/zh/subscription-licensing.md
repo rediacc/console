@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: zh
-sourceHash: "81769dde44831837"
+sourceHash: "e2737639d22f9e8d"
 sourceCommit: "ec096ef1e75f63bf9aa50f634130b12e47cc3052"
 ---
 
@@ -70,7 +70,7 @@ export REDIACC_ACCOUNT_SERVER="https://www.rediacc.com/account"
 发放和续期的执行方式不同，这个区别很重要：
 
 - **发放新许可证会在上限处被阻止。** 如果所有槽位都已占用，请求会以 `MAX_MACHINES_REACHED` 失败，并且不会配置任何东西。
-- **续期已有许可证永远不会被阻止。** 在所有槽位都已占用时进行续期的机器会继续运行，其槽位会被记录为超出限制。您可以在门户的机器页面、`rdc plan status` 的输出以及许可证状态 API 的 `overLimitCount` 字段中看到这一点。当该机器重新回到限制之内时，该标记会自动清除。
+- **续期已有许可证永远不会被阻止。** 在所有槽位都已占用时进行续期的机器会继续运行，其槽位会被记录为超出限制。您可以在门户的“设置 > 用量 > 机器槽位”、`rdc plan status` 的输出以及许可证状态 API 的 `overLimitCount` 字段中看到这一点。当该机器重新回到限制之内时，该标记会自动清除。
 
 续期被有意设计成较宽松的一条路。续订自己已经持有的许可证的机器并不构成新增容量，拒绝它只会让一套早已付过费的基础设施停止备份。仍然被阻止的是新增容量本身。
 
