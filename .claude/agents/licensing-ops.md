@@ -22,7 +22,7 @@ From `pkg/license/runtime.go`, mapped by `resolveLicenseRecoveryGuidance` in pac
 - `machine_mismatch` (40-day grace), `repository_mismatch`, `sequence_regression`,
 `invalid_signature`, `identity_mismatch`, `cert_expired`, `cert_invalid`: FAIL FAST. `identity_mismatch` is the anti-tamper signal; do not soften it.
 - Renewal refusals arrive as non-2xx with BOTH `code` and `message`
-(SUBSCRIPTION_LAPSED, DELEGATION_CERT_EXPIRED/REVOKED, LICENSE_IDENTITY_MISMATCH, GRACE_PERIOD_ENDED, ...). renet reports 4xx as `refused`, 5xx/transport as `error`; a `refused` renewal is a countdown to a dead license, surfaced as a WARNING in `rdc subscription status` before the blocked-backup marker ever appears.
+(SUBSCRIPTION_LAPSED, DELEGATION_CERT_EXPIRED/REVOKED, LICENSE_IDENTITY_MISMATCH, GRACE_PERIOD_ENDED, ...). renet reports 4xx as `refused`, 5xx/transport as `error`; a `refused` renewal is a countdown to a dead license, surfaced as a WARNING in `rdc plan status` before the blocked-backup marker ever appears.
 - Blocked backups leave `/var/lib/rediacc/license/failed/<guid>.json`; a successful
 `renet license renew` clears it; `rdc machine status --licenses` shows it loudly.
 - `RenewResult.overLimit=false` on non-renewed outcomes means "never checked", not
