@@ -196,6 +196,13 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
     },
   },
   {
+    id: 'machineSlots',
+    portalLabelKey: 'nav:item.machineSlots',
+    portalRoute: `${A}/machine-slots`,
+    cli: { kind: 'cli', path: 'plan status' },
+    note: 'The Slots tab lists the machines holding a licence slot; `plan status` prints the same slot count and machine table.',
+  },
+  {
     id: 'backupStorage',
     portalLabelKey: 'nav:item.backupStorage',
     portalRoute: `${A}/backup-storage`,
