@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "MCP-Server starten (stdio-Transport)",
   "commands.mcp.serve.descriptionShort": "MCP-Server starten (stdio-Transport)",
   "commands.mcp.serve.timeoutOption": "Standard-Befehls-Timeout in Millisekunden",
-  "commands.notices.description": "Listet die Hinweise des Kontos auf: Lizenzablauf, Backup-Zustand, Verlängerungen, Zertifikate und Nutzungsbedingungen.",
+  "commands.notices.description": "Listet die Hinweise des Kontos auf: Lizenzablauf, Backup-Zustand, Verlängerungen, Zertifikate und Nutzungsbedingungen. Zeigt die letzten 30 Tage, sofern --all nicht angegeben ist; --mark-read markiert die aufgelisteten Hinweise als gelesen.",
   "commands.notices.descriptionShort": "Die Hinweise des Kontos auflisten: Lizenzablauf, Backup-Zustand, Verlängerungen, Zertifikate und Nutzungsbedingungen",
   "commands.ops.check.allPassed": "Alle Voraussetzungen erfüllt",
   "commands.ops.check.description": "Virtualisierungsvoraussetzungen überprüfen",

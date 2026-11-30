@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "MCP サーバーを起動する (stdio トランスポート)",
   "commands.mcp.serve.descriptionShort": "MCP サーバーを起動する (stdio トランスポート)",
   "commands.mcp.serve.timeoutOption": "デフォルトのコマンドタイムアウト (ミリ秒単位)",
-  "commands.notices.description": "アカウントの通知を一覧表示します。ライセンスの期限、バックアップの状態、更新、証明書、規約が対象です。",
+  "commands.notices.description": "アカウントの通知を一覧表示します。ライセンスの期限、バックアップの状態、更新、証明書、規約が対象です。--all を指定しない限り直近 30 日分を表示し、--mark-read で一覧の通知を既読にします。",
   "commands.notices.descriptionShort": "アカウントの通知を一覧表示する: ライセンスの期限、バックアップの状態、更新、証明書、規約",
   "commands.ops.check.allPassed": "すべての前提条件を満たしています",
   "commands.ops.check.description": "仮想化の前提条件を確認",

@@ -3425,7 +3425,7 @@
     },
     "notices": {
       "descriptionShort": "List the account's notices: license expiry, backup health, renewals, certificates and Terms",
-      "description": "List the account's notices: license expiry, backup health, renewals, certificates and Terms."
+      "description": "List the account's notices: license expiry, backup health, renewals, certificates and Terms. Covers the last 30 days unless --all is given, and --mark-read marks the listed notices as read."
     },
     "vault": {
       "descriptionShort": "Sync this config through the encrypted vault",

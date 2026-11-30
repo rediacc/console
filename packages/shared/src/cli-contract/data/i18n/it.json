@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "Avvia il server MCP (trasporto stdio)",
   "commands.mcp.serve.descriptionShort": "Avvia il server MCP (trasporto stdio)",
   "commands.mcp.serve.timeoutOption": "Timeout predefinito dei comandi in millisecondi",
-  "commands.notices.description": "Elenca gli avvisi dell'account: scadenza delle licenze, stato dei backup, rinnovi, certificati e Termini.",
+  "commands.notices.description": "Elenca gli avvisi dell'account: scadenza delle licenze, stato dei backup, rinnovi, certificati e Termini. Mostra gli ultimi 30 giorni, a meno di indicare --all; --mark-read segna come letti gli avvisi elencati.",
   "commands.notices.descriptionShort": "Elencare gli avvisi dell'account: scadenza delle licenze, stato dei backup, rinnovi, certificati e Termini",
   "commands.ops.check.allPassed": "Tutti i prerequisiti soddisfatti",
   "commands.ops.check.description": "Verifica i prerequisiti per la virtualizzazione",

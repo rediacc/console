@@ -3359,7 +3359,7 @@
     },
     "notices": {
       "descriptionShort": "Loetle konto teated: litsentside aegumine, varunduste seisund, pikendused, sertifikaadid ja tingimused",
-      "description": "Loetleb konto teated: litsentside aegumine, varunduste seisund, pikendused, sertifikaadid ja tingimused."
+      "description": "Loetleb konto teated: litsentside aegumine, varunduste seisund, pikendused, sertifikaadid ja tingimused. Näitab viimase 30 päeva teateid, kui --all pole antud; --mark-read märgib loetletud teated loetuks."
     },
     "vault": {
       "descriptionShort": "Sünkrooni see konfiguratsioon krüptitud hoidla kaudu",

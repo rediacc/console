@@ -3359,7 +3359,7 @@
     },
     "notices": {
       "descriptionShort": "Hesabın bildirimlerini listele: lisans bitişi, yedekleme durumu, yenilemeler, sertifikalar ve Şartlar",
-      "description": "Hesabın bildirimlerini listeler: lisans bitişi, yedekleme durumu, yenilemeler, sertifikalar ve Şartlar."
+      "description": "Hesabın bildirimlerini listeler: lisans bitişi, yedekleme durumu, yenilemeler, sertifikalar ve Şartlar. --all verilmedikçe son 30 günü gösterir; --mark-read listelenen bildirimleri okundu olarak işaretler."
     },
     "vault": {
       "descriptionShort": "Bu yapılandırmayı şifreli kasa üzerinden eşitle",

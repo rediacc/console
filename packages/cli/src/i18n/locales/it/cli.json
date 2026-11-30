@@ -3359,7 +3359,7 @@
     },
     "notices": {
       "descriptionShort": "Elencare gli avvisi dell'account: scadenza delle licenze, stato dei backup, rinnovi, certificati e Termini",
-      "description": "Elenca gli avvisi dell'account: scadenza delle licenze, stato dei backup, rinnovi, certificati e Termini."
+      "description": "Elenca gli avvisi dell'account: scadenza delle licenze, stato dei backup, rinnovi, certificati e Termini. Mostra gli ultimi 30 giorni, a meno di indicare --all; --mark-read segna come letti gli avvisi elencati."
     },
     "vault": {
       "descriptionShort": "Sincronizzare questa configurazione tramite il vault cifrato",

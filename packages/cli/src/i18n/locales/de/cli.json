@@ -3359,7 +3359,7 @@
     },
     "notices": {
       "descriptionShort": "Die Hinweise des Kontos auflisten: Lizenzablauf, Backup-Zustand, Verlängerungen, Zertifikate und Nutzungsbedingungen",
-      "description": "Listet die Hinweise des Kontos auf: Lizenzablauf, Backup-Zustand, Verlängerungen, Zertifikate und Nutzungsbedingungen."
+      "description": "Listet die Hinweise des Kontos auf: Lizenzablauf, Backup-Zustand, Verlängerungen, Zertifikate und Nutzungsbedingungen. Zeigt die letzten 30 Tage, sofern --all nicht angegeben ist; --mark-read markiert die aufgelisteten Hinweise als gelesen."
     },
     "vault": {
       "descriptionShort": "Diese Konfiguration über den verschlüsselten Tresor synchronisieren",

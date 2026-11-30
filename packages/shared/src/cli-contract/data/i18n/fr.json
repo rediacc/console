@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "Démarrer le serveur MCP (transport stdio)",
   "commands.mcp.serve.descriptionShort": "Démarrer le serveur MCP (transport stdio)",
   "commands.mcp.serve.timeoutOption": "Délai d'expiration par défaut des commandes en millisecondes",
-  "commands.notices.description": "Liste les notifications du compte : expiration des licences, état des sauvegardes, renouvellements, certificats et Conditions.",
+  "commands.notices.description": "Liste les notifications du compte : expiration des licences, état des sauvegardes, renouvellements, certificats et Conditions. Couvre les 30 derniers jours, sauf avec --all ; --mark-read marque les notifications listées comme lues.",
   "commands.notices.descriptionShort": "Lister les notifications du compte : expiration des licences, état des sauvegardes, renouvellements, certificats et Conditions",
   "commands.ops.check.allPassed": "Tous les prérequis sont satisfaits",
   "commands.ops.check.description": "Vérifier les prérequis de virtualisation",

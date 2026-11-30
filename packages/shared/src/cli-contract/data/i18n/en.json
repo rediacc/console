@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "Start MCP server (stdio transport)",
   "commands.mcp.serve.descriptionShort": "Start MCP server (stdio transport)",
   "commands.mcp.serve.timeoutOption": "Default command timeout in milliseconds",
-  "commands.notices.description": "List the account's notices: license expiry, backup health, renewals, certificates and Terms.",
+  "commands.notices.description": "List the account's notices: license expiry, backup health, renewals, certificates and Terms. Covers the last 30 days unless --all is given, and --mark-read marks the listed notices as read.",
   "commands.notices.descriptionShort": "List the account's notices: license expiry, backup health, renewals, certificates and Terms",
   "commands.ops.check.allPassed": "All prerequisites satisfied",
   "commands.ops.check.description": "Verify virtualization prerequisites",

@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "Iniciar servidor MCP (transporte stdio)",
   "commands.mcp.serve.descriptionShort": "Iniciar servidor MCP (transporte stdio)",
   "commands.mcp.serve.timeoutOption": "Tiempo de espera predeterminado de comando en milisegundos",
-  "commands.notices.description": "Lista los avisos de la cuenta: caducidad de licencias, estado de las copias de seguridad, renovaciones, certificados y Condiciones.",
+  "commands.notices.description": "Lista los avisos de la cuenta: caducidad de licencias, estado de las copias de seguridad, renovaciones, certificados y Condiciones. Muestra los últimos 30 días salvo que se indique --all, y --mark-read marca como leídos los avisos listados.",
   "commands.notices.descriptionShort": "Listar los avisos de la cuenta: caducidad de licencias, estado de las copias de seguridad, renovaciones, certificados y Condiciones",
   "commands.ops.check.allPassed": "Todos los prerequisitos satisfechos",
   "commands.ops.check.description": "Verificar prerequisitos de virtualización",

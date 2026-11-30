@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "启动 MCP 服务器（stdio 传输）",
   "commands.mcp.serve.descriptionShort": "启动 MCP 服务器 (stdio 传输)",
   "commands.mcp.serve.timeoutOption": "默认命令超时时间（毫秒）",
-  "commands.notices.description": "列出账户通知：许可证到期、备份状态、续订、证书和条款。",
+  "commands.notices.description": "列出账户通知：许可证到期、备份状态、续订、证书和条款。除非指定 --all，否则只显示最近 30 天的通知；--mark-read 会将列出的通知标为已读。",
   "commands.notices.descriptionShort": "列出账户通知：许可证到期、备份状态、续订、证书和条款",
   "commands.ops.check.allPassed": "所有前置条件均已满足",
   "commands.ops.check.description": "验证虚拟化前置条件",

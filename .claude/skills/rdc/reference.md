@@ -2566,7 +2566,7 @@ Refresh licenses from the account server.
 
 ### rdc notices
 
-List the account's notices: license expiry, backup health, renewals, certificates and Terms.
+List the account's notices: license expiry, backup health, renewals, certificates and Terms. Covers the last 30 days unless --all is given, and --mark-read marks the listed notices as read.
 
 **Options:**
 

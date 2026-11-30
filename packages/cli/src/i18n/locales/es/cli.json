@@ -3359,7 +3359,7 @@
     },
     "notices": {
       "descriptionShort": "Listar los avisos de la cuenta: caducidad de licencias, estado de las copias de seguridad, renovaciones, certificados y Condiciones",
-      "description": "Lista los avisos de la cuenta: caducidad de licencias, estado de las copias de seguridad, renovaciones, certificados y Condiciones."
+      "description": "Lista los avisos de la cuenta: caducidad de licencias, estado de las copias de seguridad, renovaciones, certificados y Condiciones. Muestra los últimos 30 días salvo que se indique --all, y --mark-read marca como leídos los avisos listados."
     },
     "vault": {
       "descriptionShort": "Sincronizar esta configuración mediante la bóveda cifrada",

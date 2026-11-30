@@ -3359,7 +3359,7 @@
     },
     "notices": {
       "descriptionShort": "Listar os avisos da conta: validade das licenças, estado das cópias de segurança, renovações, certificados e Termos",
-      "description": "Lista os avisos da conta: validade das licenças, estado das cópias de segurança, renovações, certificados e Termos."
+      "description": "Lista os avisos da conta: validade das licenças, estado das cópias de segurança, renovações, certificados e Termos. Mostra os últimos 30 dias, salvo se indicar --all; --mark-read marca os avisos listados como lidos."
     },
     "vault": {
       "descriptionShort": "Sincronizar esta configuração através do cofre cifrado",

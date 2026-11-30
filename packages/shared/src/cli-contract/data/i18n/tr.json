@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "MCP sunucusunu başlat (stdio aktarımı)",
   "commands.mcp.serve.descriptionShort": "MCP sunucusunu başlatır (stdio aktarımı)",
   "commands.mcp.serve.timeoutOption": "Milisaniye cinsinden varsayılan komut zaman aşımı",
-  "commands.notices.description": "Hesabın bildirimlerini listeler: lisans bitişi, yedekleme durumu, yenilemeler, sertifikalar ve Şartlar.",
+  "commands.notices.description": "Hesabın bildirimlerini listeler: lisans bitişi, yedekleme durumu, yenilemeler, sertifikalar ve Şartlar. --all verilmedikçe son 30 günü gösterir; --mark-read listelenen bildirimleri okundu olarak işaretler.",
   "commands.notices.descriptionShort": "Hesabın bildirimlerini listele: lisans bitişi, yedekleme durumu, yenilemeler, sertifikalar ve Şartlar",
   "commands.ops.check.allPassed": "Tüm ön koşullar karşılandı",
   "commands.ops.check.description": "Sanallaştırma ön koşullarını doğrula",

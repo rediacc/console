@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "تشغيل خادم MCP (نقل stdio)",
   "commands.mcp.serve.descriptionShort": "تشغيل خادم MCP (نقل stdio)",
   "commands.mcp.serve.timeoutOption": "مهلة الأمر الافتراضية بالميلي ثانية",
-  "commands.notices.description": "يسرد إشعارات الحساب: انتهاء التراخيص وحالة النسخ الاحتياطي والتجديدات والشهادات والشروط.",
+  "commands.notices.description": "يسرد إشعارات الحساب: انتهاء التراخيص وحالة النسخ الاحتياطي والتجديدات والشهادات والشروط. يعرض آخر 30 يومًا ما لم يُحدَّد --all، ويضع --mark-read علامة مقروء على الإشعارات المعروضة.",
   "commands.notices.descriptionShort": "سرد إشعارات الحساب: انتهاء التراخيص وحالة النسخ الاحتياطي والتجديدات والشهادات والشروط",
   "commands.ops.check.allPassed": "جميع المتطلبات الأساسية مستوفاة",
   "commands.ops.check.description": "التحقق من متطلبات المحاكاة الافتراضية",

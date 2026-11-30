@@ -3359,7 +3359,7 @@
     },
     "notices": {
       "descriptionShort": "Lister les notifications du compte : expiration des licences, état des sauvegardes, renouvellements, certificats et Conditions",
-      "description": "Liste les notifications du compte : expiration des licences, état des sauvegardes, renouvellements, certificats et Conditions."
+      "description": "Liste les notifications du compte : expiration des licences, état des sauvegardes, renouvellements, certificats et Conditions. Couvre les 30 derniers jours, sauf avec --all ; --mark-read marque les notifications listées comme lues."
     },
     "vault": {
       "descriptionShort": "Synchroniser cette configuration via le coffre chiffré",

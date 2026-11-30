@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '768595a264bde508';
+export const CLI_CONTRACT_VERSION = 'd7f005e66b366443';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "768595a264bde508",
+  "version": "d7f005e66b366443",
   "languages": [
     "ar",
     "de",
@@ -9705,7 +9705,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.notices.description",
-      "label": "List the account's notices: license expiry, backup health, renewals, certificates and Terms.",
+      "label": "List the account's notices: license expiry, backup health, renewals, certificates and Terms. Covers the last 30 days unless --all is given, and --mark-read marks the listed notices as read.",
       "summaryKey": "commands.notices.descriptionShort",
       "summary": "List the account's notices: license expiry, backup health, renewals, certificates and Terms",
       "severity": "none",

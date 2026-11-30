@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "MCP 서버 시작 (stdio 전송)",
   "commands.mcp.serve.descriptionShort": "MCP 서버를 시작합니다 (stdio 전송)",
   "commands.mcp.serve.timeoutOption": "기본 명령어 타임아웃 (밀리초)",
-  "commands.notices.description": "계정 알림을 나열합니다. 라이선스 만료, 백업 상태, 갱신, 인증서, 약관이 포함됩니다.",
+  "commands.notices.description": "계정 알림을 나열합니다. 라이선스 만료, 백업 상태, 갱신, 인증서, 약관이 포함됩니다. --all을 지정하지 않으면 최근 30일 치를 보여 주며, --mark-read는 나열된 알림을 읽음으로 표시합니다.",
   "commands.notices.descriptionShort": "계정 알림 나열: 라이선스 만료, 백업 상태, 갱신, 인증서, 약관",
   "commands.ops.check.allPassed": "모든 필수 조건이 충족되었습니다",
   "commands.ops.check.description": "가상화 필수 조건을 확인합니다",

@@ -1345,7 +1345,7 @@
   "commands.mcp.serve.description": "Käivitab MCP serveri (stdio transport)",
   "commands.mcp.serve.descriptionShort": "Käivitab MCP serveri (stdio transport)",
   "commands.mcp.serve.timeoutOption": "Vaikimisi komando aegumine millisekundites",
-  "commands.notices.description": "Loetleb konto teated: litsentside aegumine, varunduste seisund, pikendused, sertifikaadid ja tingimused.",
+  "commands.notices.description": "Loetleb konto teated: litsentside aegumine, varunduste seisund, pikendused, sertifikaadid ja tingimused. Näitab viimase 30 päeva teateid, kui --all pole antud; --mark-read märgib loetletud teated loetuks.",
   "commands.notices.descriptionShort": "Loetle konto teated: litsentside aegumine, varunduste seisund, pikendused, sertifikaadid ja tingimused",
   "commands.ops.check.allPassed": "Kõik eeltingimused täidetud",
   "commands.ops.check.description": "Kontrollib virtualiseerimise eeltingimusi",
