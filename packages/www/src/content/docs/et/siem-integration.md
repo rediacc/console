@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 15
 language: et
-sourceHash: "69ec0d3d122d13df"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a67ccb2cb6bc6041"
+sourceCommit: "da4e300d6eaa5d159f4db71202cde10eacff34a2"
 ---
 
 # SIEM-i integratsioon
@@ -103,3 +103,14 @@ Auditi torustik on alus auditilogimise nõuetele, millele Rediacc'i vastavusdoku
 ## Töökindlus
 
 OTLP väljasaatmine on "saada ja unusta" tüüpi: collectori katkestus ei blokeeri ega ebaõnnestuta kunagi ühtegi Rediacc'i API päringut ning iga sündmus salvestatakse igal juhul konto serveri tabelisse `event_log`. Koos collectori pakettide ja kordusloogikaga muudab see torustiku ohutuks paigaldada mis tahes SIEM-i ette.
+
+## Konsooli audit
+
+Leht Audit aadressil **/account/console/audit** on portaalisisene vaade veebikonsooli kaudu tehtud toimingutele, mõeldud omanikele ja administraatoritele. See vastab küsimusele, kes mida käivitas, ning on kiireim kontroll enne samade sündmuste SIEM-iga ühendamist.
+
+Peamised toimingud:
+
+- **Kirjete lugemine.** Käsukäivitused, konfiguratsiooni- ja poliitikasalvestused, step-up'id ja avalikustamised on loetletud uuemad ees koos aja, tüübi, tegutseja, sihtmärgi ja üksikasjadega. Agendi- ja tugitegutsejad on märgitud.
+- **Filtreerimine** sündmuse tüübi või tegutseja kasutaja ID järgi ning vanemate kirjete jaoks **Load more**.
+- **Räsiahela kontrollimine.** Iga päeva juures on näha, kas selle kirjed on terved, katkenud või veel tihendamata, ning loetakse kirjed, mida ei õnnestunud lugeda.
+- **Ligipääsu uuendamine.** Auditita paketiga organisatsioon näeb päevaste kirjete arvu eelvaadet ja linki tellimuse lehele.

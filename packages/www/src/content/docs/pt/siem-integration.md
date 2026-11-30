@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 15
 language: pt
-sourceHash: "69ec0d3d122d13df"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a67ccb2cb6bc6041"
+sourceCommit: "da4e300d6eaa5d159f4db71202cde10eacff34a2"
 ---
 
 # Integração com SIEM
@@ -103,3 +103,14 @@ O pipeline de auditoria é a base dos requisitos de registo de auditoria referen
 ## Fiabilidade
 
 A emissão OTLP é do tipo fire-and-forget -- uma falha do Collector nunca bloqueia nem faz falhar um pedido à API do Rediacc, e cada evento continua a ser persistido na tabela `event_log` do servidor de contas, independentemente disso. Combinado com o batching e o comportamento de repetição do Collector, isto torna o pipeline seguro para colocar à frente de qualquer SIEM.
+
+## Auditoria da Consola
+
+A página Auditoria em **/account/console/audit** é a vista no portal das ações realizadas através da consola web, para proprietários e administradores. Responde a quem executou o quê, e é a verificação mais rápida antes de ligar os mesmos eventos a um SIEM.
+
+Ações principais:
+
+- **Ler os registos.** As execuções de comandos, os guardados de configuração e de políticas, os step-ups e as revelações são listados do mais recente para o mais antigo, com hora, tipo, autor, alvo e detalhe. Os autores de agente e de suporte vêm assinalados.
+- **Filtrar** por tipo de evento ou pelo ID de utilizador do autor, e usar **Carregar mais** para ver registos mais antigos.
+- **Verificar a cadeia de hashes.** Cada dia mostra se os respetivos registos estão íntegros, quebrados ou ainda não compactados, e os registos que não puderam ser lidos são contados.
+- **Atualizar para obter acesso.** Uma organização num plano sem auditoria vê uma pré-visualização das contagens diárias de registos e uma ligação para a página de subscrição.

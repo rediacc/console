@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: de
-sourceHash: "22dc7913377ee413"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "ea1258f1b8a125cb"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc läuft vollständig auf Ihrer Infrastruktur. Während Kloning-, Backup- und Deployment-Operationen verlassen Ihre Daten Ihre Maschinen nie. Sie sind sowohl der Verantwortliche als auch der Auftragsverarbeiter. Kein Drittanbieter-SaaS, kein externer Zugriff.
@@ -58,3 +58,12 @@ Compliance-Verstöße sind teuer. Wirklich teuer. Die Fälle unten zeigen Proble
 ## Wichtiger Hinweis
 
 Diese Seiten erklären, wie Rediacc's Architektur mit Compliance-Anforderungen übereinstimmt. Aber hier ist die Realität: Compliance ist größer als Software. Sie werden Richtlinien, Verfahren, Schulungen und wahrscheinlich Audits durch Dritte benötigen. Rediacc behandelt den Infrastruktur-Teil. Arbeiten Sie mit Ihren Rechts- und Compliance-Teams bei der Bewältigung des Rests zusammen.
+
+## Zustimmung zu den Bedingungen
+
+Die Seite Bedingungen unter **/account/terms** hält fest, dass ein Mitglied den aktuellen Nutzungsbedingungen zugestimmt hat. Sie erscheint, sobald eine neue Version in Kraft tritt, und ein Account, der bereits zugestimmt hat, sieht die akzeptierte Version mit der Schaltfläche **Weiter**.
+
+Wichtigste Aktionen:
+
+- **Akzeptieren und fortfahren** speichert die Zustimmung zur aktuellen Version und führt zur angeforderten Seite zurück.
+- **Ansehen** öffnet die veröffentlichten Nutzungsbedingungen und die Datenschutzerklärung über den Hinweis zu einer Aktualisierung und über die Karte Rechtliches in den Account-Einstellungen. Die Karte listet außerdem jede veröffentlichte Version und das Datum der Zustimmung des Mitglieds.

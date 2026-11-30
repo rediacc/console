@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 15
 language: tr
-sourceHash: "69ec0d3d122d13df"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a67ccb2cb6bc6041"
+sourceCommit: "da4e300d6eaa5d159f4db71202cde10eacff34a2"
 ---
 
 # SIEM Entegrasyonu
@@ -103,3 +103,14 @@ Denetim hattı, Rediacc'ın uyumluluk belgelerinde anılan denetim günlüğü g
 ## Güvenilirlik
 
 OTLP yayımı ateşle-ve-unut şeklindedir -- bir collector kesintisi Rediacc API isteğini hiçbir zaman engellemez veya başarısız kılmaz ve her olay yine de hesap sunucusunun `event_log` tablosunda saklanır. Collector'ın toplu işleme ve yeniden deneme davranışıyla birleştiğinde bu, hattı herhangi bir SIEM'in önünde dağıtmak için güvenli kılar.
+
+## Konsol Denetimi
+
+**/account/console/audit** adresindeki Denetim sayfası, web konsolu üzerinden yapılan eylemlerin portal içi görünümüdür ve sahipler ile yöneticilere yöneliktir. Kimin neyi çalıştırdığını yanıtlar ve aynı olayları bir SIEM'e bağlamadan önce yapılabilecek en hızlı kontroldür.
+
+Başlıca eylemler:
+
+- **Kayıtları okumak.** Komut çalıştırmaları, yapılandırma ve politika kayıtları, step-up doğrulamaları ve gösterimler, en yeniden en eskiye doğru; zaman, tür, aktör, hedef ve ayrıntıyla listelenir. Ajan ve destek aktörleri işaretlenir.
+- **Filtrelemek:** olay türüne veya aktörün kullanıcı kimliğine göre filtrelenir; daha eski kayıtlar için **Daha fazla yükle** kullanılır.
+- **Hash zincirini denetlemek.** Her gün, kayıtlarının sağlam mı, bozuk mu yoksa henüz sıkıştırılmamış mı olduğunu gösterir; okunamayan kayıtlar sayılır.
+- **Erişim için yükseltmek.** Denetimi olmayan bir planda bulunan kuruluş, günlük kayıt sayılarının bir önizlemesini ve abonelik sayfasına giden bir bağlantı görür.

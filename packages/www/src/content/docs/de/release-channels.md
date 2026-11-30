@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: de
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "1f34b526fc38ad13"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc liefert CLI-Updates über zwei Kanäle: **Stable** und **Edge**. Beide nutzen dasselbe Produkt, daher sind Konto, Plan und Limits auf beiden Kanälen identisch. Die Kanäle unterscheiden sich nur darin, wie früh ein Release bei Ihnen ankommt.
@@ -75,3 +75,13 @@ Die CLI verwendet den Kanal, den Sie bei der Installation konfiguriert haben. So
 rdc update --channel edge      # Zu Edge wechseln
 rdc update --channel stable    # Zu Stable wechseln
 ```
+
+## Versionsrichtlinie
+
+Die Seite Versionsrichtlinie unter **/account/admin/version-policy** ist für den Root-Administrator einer Bereitstellung gedacht. Sie legt die ältesten Client-Versionen fest, die der Dienst akzeptiert, sodass eine Bereitstellung ein Release außer Betrieb nehmen kann, ohne auf das Update jeder Installation zu warten. Jeder Client-Typ (CLI, Desktop und Web) hat eine eigene Zeile.
+
+Wichtigste Aktionen:
+
+- **Richtlinie hinzufügen** legt die Zeile für einen Client-Typ an, der noch keine hat.
+- **Bearbeiten** setzt die **Mindestversion**, unterhalb derer der Dienst den Client ablehnt, und die **Warnversion**, unterhalb derer der Client zum Update aufgefordert wird.
+- **Speichern** hält die Änderung mit Zeitpunkt und dem ausführenden Administrator fest.

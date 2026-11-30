@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: es
-sourceHash: "677e95e38761776f"
-sourceCommit: "d1141cb40538b792a1c385b399ef948033e3139a"
+sourceHash: "298273c0b2b06ffe"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Respaldo y Restauración
@@ -803,3 +803,13 @@ La migración transfiere los datos del repositorio cifrado vía rsync en dos fas
 - Establece una política de retención en lugar de podar a mano, para que la ventana que conservas quede escrita
 - Mantén una copia de máquina a máquina además de los snapshots si quieres una copia en hardware que controlas
 - Mantén las credenciales seguras; los respaldos están cifrados pero se requiere la credencial LUKS para restaurar
+
+## Almacenamiento de respaldo alojado
+
+La página Almacenamiento, en **/account/backup-storage**, muestra cuánto de la cuota de respaldo alojado del plan está en uso y qué repositorios la consumen. Las máquinas con una licencia gratuita no tienen respaldo alojado. Al iniciar sesión una máquina en la cuenta, sus respaldos cuentan para la cuota.
+
+Acciones principales:
+
+- **Leer el uso.** La página muestra los bytes físicos almacenados tras la deduplicación frente a la cuota, y los divide en versiones conservadas, que cuentan para la cuota, y datos pendientes de eliminación, que no cuentan y se eliminan tras un periodo de gracia.
+- **Encontrar los repositorios que más usan.** La tabla lista cada repositorio con su tamaño almacenado, su tamaño protegido antes de la deduplicación, su número de chunks y su último respaldo. Los forks comparten almacenamiento, por lo que una familia aparece una sola vez. Los nombres de los repositorios provienen del almacén de configuración y se muestran como ID mientras está bloqueado.
+- **Reducir el uso.** Recortar o acortar la retención en los repositorios con mayor tamaño almacenado ([Retención](#retention)). Al superar la cuota se conservan los respaldos existentes y se bloquean las subidas nuevas hasta que el uso baje o el plan crezca. Un repositorio que confirma con más frecuencia que cada hora se rechaza mientras los datos pendientes de eliminación superen su límite.

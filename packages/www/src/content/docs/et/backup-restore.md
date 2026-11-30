@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: et
-sourceHash: "677e95e38761776f"
-sourceCommit: "d1141cb40538b792a1c385b399ef948033e3139a"
+sourceHash: "298273c0b2b06ffe"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Varundamine ja taastamine
@@ -803,3 +803,13 @@ Migreerimine kannab krüpteeritud repositooriumi andmed üle rsync kaudu kahes f
 - Sea säilituspoliitika käsitsi kärpimise asemel, nii et hoitav aken on kirja pandud
 - Hoia hetktõmmiste kõrval ka masina-masina koopiat, kui soovid koopiat riistvaral, mida sa kontrollid
 - Hoia volitused turvaliselt; varukopiad on krüpteeritud, kuid LUKS-volitus on taastamiseks vajalik
+
+## Hostitud varundushoidla
+
+Leht Storage aadressil **/account/backup-storage** näitab, kui suur osa paketi hostitud varundusmahust on kasutusel ja millised repositooriumid seda kasutavad. Free License'iga masinatel hostitud varundust ei ole. Masina kontole sisselogimine arvestab selle varukoopiad mahu hulka.
+
+Peamised toimingud:
+
+- **Kasutuse lugemine.** Leht näitab pärast dedubleerimist salvestatud füüsilisi baite võrdluses mahuga ja jagab need säilitatavateks versioonideks, mis lähevad mahu hulka, ning eemaldamist ootavateks andmeteks, mis ei lähe ja mis eemaldatakse pärast ajapikendust.
+- **Kõige rohkem kasutavate repositooriumide leidmine.** Tabelis on iga repositooriumi salvestatud maht, kaitstud maht enne dedubleerimist, tükkide arv ja viimane varukoopia. Fork'id jagavad salvestusruumi, seega esineb pere tabelis üks kord. Repositooriumide nimed tulevad konfiguratsioonihoidlast ja on selle lukustatuse ajal nähtavad ID-dena.
+- **Kasutuse vähendamine.** Suurima salvestatud mahuga repositooriumidel tuleks säilitamist kärpida või lühendada ([Säilitamine](#retention)). Mahu ületamisel jäävad olemasolevad varukoopiad alles ja uued üleslaadimised blokeeritakse, kuni kasutus langeb või pakett kasvab. Repositoorium, mis kinnitab muudatusi tihedamini kui kord tunnis, lükatakse tagasi, kui eemaldamist ootavate andmete maht ületab piiri.

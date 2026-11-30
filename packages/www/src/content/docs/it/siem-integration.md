@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 15
 language: it
-sourceHash: "69ec0d3d122d13df"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a67ccb2cb6bc6041"
+sourceCommit: "da4e300d6eaa5d159f4db71202cde10eacff34a2"
 ---
 
 # Integrazione SIEM
@@ -103,3 +103,14 @@ La pipeline di audit è la base dei requisiti di audit logging citati nella docu
 ## Affidabilità
 
 L'emissione OTLP è di tipo fire-and-forget: un'interruzione del collector non bloccherà né farà fallire mai una richiesta API di Rediacc, e ogni evento resta comunque persistito nella tabella `event_log` del server account. Insieme al batching e ai retry del collector, questo rende la pipeline sicura da distribuire davanti a qualsiasi SIEM.
+
+## Audit della console
+
+La pagina Audit, su **/account/console/audit**, è la vista nel portale delle azioni eseguite tramite la console web, per proprietari e amministratori. Risponde alla domanda su chi ha eseguito cosa ed è il controllo più rapido prima di collegare gli stessi eventi a un SIEM.
+
+Azioni principali:
+
+- **Leggere i record.** Esecuzioni di comandi, salvataggi di configurazione e policy, step-up e rivelazioni sono elencati dal più recente, con ora, tipo, attore, destinazione e dettaglio. Gli attori agente e supporto sono contrassegnati.
+- **Filtrare** per tipo di evento o per ID utente dell'attore, e usare **Load more** per i record più vecchi.
+- **Verificare la catena di hash.** Ogni giorno indica se i suoi record sono integri, interrotti o non ancora compattati, e i record illeggibili vengono conteggiati.
+- **Passare a un piano superiore per l'accesso.** Un'organizzazione con un piano senza audit vede un'anteprima dei conteggi giornalieri dei record e un link alla pagina dell'abbonamento.

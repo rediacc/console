@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: pt
-sourceHash: "677e95e38761776f"
-sourceCommit: "d1141cb40538b792a1c385b399ef948033e3139a"
+sourceHash: "298273c0b2b06ffe"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Backup e Restauro
@@ -808,3 +808,13 @@ A migração transfere os dados encriptados do repositório via rsync em duas fa
 - Defina uma política de retenção em vez de podar à mão, para que a janela que mantém fique escrita
 - Mantenha uma cópia máquina a máquina além dos snapshots se quiser uma cópia em hardware que controla
 - Mantenha as credenciais seguras; os backups são encriptados mas a credencial LUKS é necessária para restaurar
+
+## Armazenamento de Backup Alojado
+
+A página Armazenamento em **/account/backup-storage** mostra quanto da quota de backup alojado do plano está em uso e quais repositórios a consomem. As máquinas com licença gratuita não têm backup alojado. Ao iniciar sessão numa máquina na conta, os respetivos backups passam a contar para a quota.
+
+Ações principais:
+
+- **Ler a utilização.** A página mostra os bytes físicos guardados após a deduplicação face à quota e divide-os em versões mantidas, que contam para a quota, e dados à espera de remoção, que não contam e são removidos após um período de tolerância.
+- **Encontrar os repositórios que mais consomem.** A tabela lista cada repositório com o tamanho guardado, o tamanho protegido antes da deduplicação, o número de chunks e o último backup. Os forks partilham o armazenamento, por isso uma família aparece uma só vez. Os nomes dos repositórios vêm do armazenamento de configuração e surgem como IDs enquanto este estiver bloqueado.
+- **Reduzir a utilização.** Aparar ou encurtar a retenção nos repositórios com maior tamanho guardado ([Retenção](#retention)). Acima da quota, os backups existentes são mantidos e os novos envios ficam bloqueados até a utilização baixar ou o plano crescer. Um repositório que faz commit mais de uma vez por hora é recusado enquanto os dados à espera de remoção estiverem acima do respetivo limite.

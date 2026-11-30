@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: ko
-sourceHash: "5ffc0205fecd8950"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9ddbeb186ad1245e"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # 문제 해결
@@ -196,3 +196,13 @@ rdc doctor
 ```
 
 환경, renet 설치, 설정, 인증 상태를 확인합니다. 각 검사는 간단한 설명과 함께 OK, Warning, 또는 Error를 보고합니다.
+
+## 지원팀에 문의하기
+
+위의 해결 방법으로 문제가 풀리지 않으면 **/account/support**의 Support 페이지에서 Rediacc 팀에 메시지를 보낼 수 있습니다. 먼저 `rdc doctor`를 실행하고 그 출력을 함께 첨부하세요.
+
+주요 작업:
+
+- **제목 선택.** General Inquiry, Technical Support, Partnership, Disaster Recovery, Other 중에서 고릅니다.
+- **문제 설명.** 메시지에는 실행한 명령, 오류 텍스트, 관련 머신을 적습니다.
+- **Send Message**는 로그인한 계정으로 요청을 전송합니다. 포털에서 캡차가 활성화된 경우 캡차 확인도 거칩니다. 답변은 48시간 이내에 받을 수 있습니다.

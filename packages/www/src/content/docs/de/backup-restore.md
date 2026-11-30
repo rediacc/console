@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: de
-sourceHash: "677e95e38761776f"
-sourceCommit: "d1141cb40538b792a1c385b399ef948033e3139a"
+sourceHash: "298273c0b2b06ffe"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Backup & Wiederherstellung
@@ -803,3 +803,13 @@ Die Migration überträgt die verschlüsselten Repository-Daten in zwei Phasen p
 - Legen Sie eine Aufbewahrungsrichtlinie fest, statt von Hand zu bereinigen, damit das gehaltene Fenster schriftlich festgehalten ist
 - Bewahren Sie neben Snapshots auch eine Maschine-zu-Maschine-Kopie auf, wenn Sie eine Kopie auf Hardware wollen, die Sie kontrollieren
 - Bewahren Sie Credentials sicher auf; Backups sind verschlüsselt, aber das LUKS-Credential wird zur Wiederherstellung benötigt
+
+## Gehostetes Backup-Storage
+
+Die Storage-Seite unter **/account/backup-storage** zeigt, wie viel des gehosteten Backup-Kontingents des Tarifs belegt ist und welche Repositories es verbrauchen. Maschinen mit einer kostenlosen Lizenz haben kein gehostetes Backup. Sobald eine Maschine im Account angemeldet ist, zählen ihre Backups zum Kontingent.
+
+Wichtigste Aktionen:
+
+- **Nutzung ablesen.** Die Seite zeigt die nach der Deduplizierung physisch gespeicherten Bytes im Verhältnis zum Kontingent und teilt sie auf in aufbewahrte Versionen, die zum Kontingent zählen, und Daten, die auf die Entfernung warten, nicht zählen und nach einer Karenzzeit gelöscht werden.
+- **Die größten Verbraucher finden.** Die Tabelle listet jedes Repository mit gespeicherter Größe, geschützter Größe vor der Deduplizierung, Chunk-Anzahl und letztem Backup. Forks teilen sich den Speicher, daher erscheint eine Familie nur einmal. Repository-Namen stammen aus dem Konfigurationsspeicher und werden als IDs angezeigt, solange er gesperrt ist.
+- **Nutzung senken.** Die Aufbewahrung bei den Repositories mit der größten gespeicherten Größe kürzen oder verkürzen ([Aufbewahrung](#retention)). Über dem Kontingent bleiben vorhandene Backups erhalten, und neue Uploads werden blockiert, bis die Nutzung sinkt oder der Tarif wächst. Ein Repository, das öfter als stündlich committet, wird abgelehnt, solange die auf Entfernung wartenden Daten über ihrem Limit liegen.

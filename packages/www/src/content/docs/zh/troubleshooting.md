@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: zh
-sourceHash: "5ffc0205fecd8950"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9ddbeb186ad1245e"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # 故障排除
@@ -196,3 +196,13 @@ rdc doctor
 ```
 
 此命令检查您的环境、renet 安装、配置和身份验证状态。每项检查会报告 OK、Warning 或 Error，并附带简要说明。
+
+## 联系支持
+
+上述方法仍无法解决问题时，可通过 **/account/support** 的 Support 页面向 Rediacc 团队发送消息。请先运行 `rdc doctor`，并附上其输出。
+
+主要操作：
+
+- **选择主题。** 可选 General Inquiry、Technical Support、Partnership、Disaster Recovery 或 Other。
+- **描述问题。** 在消息中写明所执行的命令、错误文本和涉及的机器。
+- **Send Message** 以当前登录的账户提交请求；如果门户启用了验证码，还需通过验证码校验。预计 48 小时内回复。

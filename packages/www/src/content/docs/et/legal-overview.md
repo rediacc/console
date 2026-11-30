@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: et
-sourceHash: "22dc7913377ee413"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "ea1258f1b8a125cb"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc töötab täielikult teie infrastruktuuril. Keskkonna kloonimise, varundamise ja juurutamise toimingute ajal ei lahku andmed teie masinast. Teie ollete nii andmete kontrollija kui ka töötleja. Kolmandate osapoolte SaaS-teenuseid pole, välist juurdepääsu pole.
@@ -58,3 +58,12 @@ Vastavusrikkumised on väga kulukad. Järgmised juhtumid näitavad probleeme, mi
 ## Oluline teadaanne
 
 Need lehed kirjeldavad, kuidas Rediacc arhitektuur vastavusnõuetega ühtib. Kuid tegelikkus on selline: vastavus on rohkem kui tarkvara. Te vajate poliitikaid, protseduure, koolitust ja tõenäoliselt kolmanda osapoole auditeid. Rediacc käsitleb infrastruktuuri osa. Ülejäänud osaga töötage koos oma juriidilise ja vastavusmeeskonnaga.
+
+## Tingimuste aktsepteerimine
+
+Leht Terms aadressil **/account/terms** registreerib, et liige on nõustunud kehtivate teenusetingimustega. See ilmub uue versiooni jõustumisel ning kontol, mis on juba nõustunud, kuvatakse nõustutud versioon koos juhtelemendiga **Continue**.
+
+Peamised toimingud:
+
+- **Accept and continue** salvestab kehtiva versiooniga nõustumise ja viib tagasi küsitud lehele.
+- **Review** avab avaldatud teenusetingimused ja privaatsuspoliitika uuendusest teavitavast märkusest ning konto seadete kaardilt Legal. Kaardil on ka kõik avaldatud versioonid ja liikme nõustumise kuupäev.

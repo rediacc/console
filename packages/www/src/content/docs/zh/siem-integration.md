@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 15
 language: zh
-sourceHash: "69ec0d3d122d13df"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a67ccb2cb6bc6041"
+sourceCommit: "da4e300d6eaa5d159f4db71202cde10eacff34a2"
 ---
 
 # SIEM 集成
@@ -103,3 +103,14 @@ level: medium
 ## 可靠性
 
 OTLP 发送采用即发即弃方式 -- Collector 故障绝不会阻塞或导致 Rediacc API 请求失败，并且无论如何每个事件都仍会保存在账户服务器的 `event_log` 表中。结合 Collector 的批处理和重试机制，这使得该管道可以安全地部署在任何 SIEM 前面。
+
+## 控制台审计
+
+**/account/console/audit** 的 Audit 页面是在门户内查看 Web 控制台操作记录的视图，供所有者和管理员使用。它能回答谁执行了什么操作，也是把同样的事件接入 SIEM 之前最快的核对方式。
+
+主要操作：
+
+- **查看记录。** 命令运行、配置和策略保存、二次验证与揭示操作按时间从新到旧列出，包含时间、类型、操作者、目标和详情。代理和支持人员的操作者会有标记。
+- **筛选。** 可按事件类型或操作者的用户 ID 筛选，较早的记录通过 **Load more** 加载。
+- **检查哈希链。** 每天的记录会显示为完整、已损坏或尚未压缩，无法读取的记录会被计数。
+- **升级以获得访问权限。** 套餐不含审计功能的组织会看到每日记录数的预览和指向订阅页面的链接。

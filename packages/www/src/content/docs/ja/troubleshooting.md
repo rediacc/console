@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: ja
-sourceHash: "5ffc0205fecd8950"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9ddbeb186ad1245e"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # トラブルシューティング
@@ -196,3 +196,13 @@ rdc doctor
 ```
 
 このコマンドは環境、renetのインストール状況、設定、および認証ステータスをチェックします。各チェックはOK、Warning、またはErrorを簡潔な説明付きで報告します。
+
+## サポートへの問い合わせ
+
+上記の対処法で解決しない場合は、**/account/support**のSupportページからRediaccチームにメッセージを送信できます。事前に`rdc doctor`を実行し、その出力を添えてください。
+
+主な操作:
+
+- **件名を選択する。** General Inquiry、Technical Support、Partnership、Disaster Recovery、Otherから選びます。
+- **問題を説明する。** メッセージには、実行したコマンド、エラーテキスト、対象のマシンを記載します。
+- **Send Message**は、サインイン中のアカウントとしてリクエストを送信します。ポータルでCAPTCHAが有効な場合は、その確認も行われます。返信は48時間以内を目安としています。

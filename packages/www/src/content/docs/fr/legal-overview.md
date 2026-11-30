@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: fr
-sourceHash: "22dc7913377ee413"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "ea1258f1b8a125cb"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc s'exécute entièrement sur votre infrastructure. Lors du clonage, des sauvegardes et des déploiements, vos données restent sur vos machines. Vous êtes à la fois le responsable du traitement et le prestataire de traitement. Aucun SaaS tiers, aucun accès externe.
@@ -58,3 +58,12 @@ Les manquements à la conformité sont coûteux. Vraiment coûteux. Les cas ci-d
 ## Avis important
 
 Ces pages expliquent comment l'architecture de Rediacc s'aligne avec les exigences de conformité. Mais voici la réalité : la conformité est plus vaste que le simple logiciel. Vous aurez besoin de politiques, de procédures, de formation et probablement d'audits tiers. Rediacc gère la partie infrastructure. Travaillez avec vos équipes juridique et de conformité pour le reste.
+
+## Acceptation des conditions
+
+La page Terms, sur **/account/terms**, enregistre qu'un membre a accepté les conditions d'utilisation en vigueur. Elle apparaît lorsqu'une nouvelle version prend effet, et un compte qui a déjà accepté voit la version acceptée avec un bouton **Continue**.
+
+Actions principales :
+
+- **Accept and continue** enregistre l'acceptation de la version en vigueur et renvoie à la page demandée.
+- **Review** ouvre les conditions d'utilisation et la politique de confidentialité publiées, depuis l'avis qui annonce une mise à jour et depuis la carte Legal des paramètres du compte. La carte liste aussi chaque version publiée et la date d'acceptation du membre.

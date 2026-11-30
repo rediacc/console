@@ -9,8 +9,8 @@ tags:
 subcategory: operations
 order: 10
 language: fr
-sourceHash: "5ffc0205fecd8950"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9ddbeb186ad1245e"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Dépannage
@@ -198,3 +198,13 @@ rdc doctor
 ```
 
 Cette commande vérifie votre environnement, l'installation de renet, la configuration et l'état de l'authentification. Chaque vérification signale OK, Warning ou Error avec une brève explication.
+
+## Contacter le support
+
+Lorsque les correctifs ci-dessus ne résolvent pas un problème, la page Support, sur **/account/support**, envoie un message à l'équipe Rediacc. Il convient d'exécuter d'abord `rdc doctor` et d'en joindre la sortie.
+
+Actions principales :
+
+- **Choisir un sujet** parmi General Inquiry, Technical Support, Partnership, Disaster Recovery ou Other.
+- **Décrire le problème** dans le message, avec la commande, le texte de l'erreur et la machine concernée.
+- **Send Message** soumet la demande au nom du compte connecté, avec une vérification captcha là où le portail en active une. Une réponse est attendue sous 48 heures.

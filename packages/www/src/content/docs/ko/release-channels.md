@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: ko
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "1f34b526fc38ad13"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc는 CLI 업데이트를 두 가지 채널로 배포합니다: **Stable**과 **Edge**. 두 채널 모두 같은 제품에 연결되므로 계정, 플랜, 제한이 어느 채널에서나 동일합니다. 채널의 차이는 릴리스가 얼마나 빨리 도착하느냐뿐입니다.
@@ -75,3 +75,13 @@ CLI는 설치 시 구성한 채널을 사용합니다. 전환하려면:
 rdc update --channel edge      # Edge로 전환
 rdc update --channel stable    # Stable로 전환
 ```
+
+## 버전 정책
+
+**/account/admin/version-policy**의 Version Policy 페이지는 배포 환경의 루트 관리자를 위한 화면입니다. 서비스가 허용하는 가장 오래된 클라이언트 버전을 설정하므로, 모든 설치본이 업데이트되기를 기다리지 않고도 릴리스를 폐기할 수 있습니다. 클라이언트 유형(CLI, 데스크톱, 웹)마다 각자의 행이 있습니다.
+
+주요 작업:
+
+- **Add policy**는 아직 행이 없는 클라이언트 유형의 행을 만듭니다.
+- **Edit**에서는 **Min Version**(이보다 낮은 클라이언트는 서비스가 거부합니다)과 **Warn Version**(이보다 낮은 클라이언트에는 업데이트 안내가 표시됩니다)을 설정합니다.
+- **Save**는 변경 사항을 시각 및 변경한 관리자와 함께 기록합니다.

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: et
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "1f34b526fc38ad13"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc toimetab CLI uuendused kahe kanali kaudu: **Stable** ja **Edge**. Mõlemad ühenduvad sama tootega, seega on konto, plaan ja piirangud mõlemal kanalil samad. Kanalid erinevad ainult selle poolest, kui kiiresti väljalase sinuni jõuab.
@@ -75,3 +75,13 @@ CLI kasutab paigaldamisel seadistatud kanalit. Kanali vahetamiseks:
 rdc update --channel edge      # Lülitu Edge'ile
 rdc update --channel stable    # Lülitu Stable'ile
 ```
+
+## Versioonipoliitika
+
+Leht Version Policy aadressil **/account/admin/version-policy** on mõeldud paigalduse juuradministraatorile. See määrab vanimad kliendiversioonid, mida teenus aktsepteerib, nii et paigaldus saab väljalaske kasutuselt kõrvaldada ilma iga installatsiooni uuendamist ootamata. Igal kliendituubil (CLI, töölaud ja veeb) on oma rida.
+
+Peamised toimingud:
+
+- **Add policy** loob rea kliendituübile, millel seda veel ei ole.
+- **Edit** määrab väärtuse **Min Version**, millest vanema kliendi teenus tagasi lükkab, ja väärtuse **Warn Version**, millest vanemale kliendile antakse teada uuendada.
+- **Save** salvestab muudatuse koos ajaga ja administraatoriga, kes selle tegi.

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: fr
-sourceHash: "677e95e38761776f"
-sourceCommit: "d1141cb40538b792a1c385b399ef948033e3139a"
+sourceHash: "298273c0b2b06ffe"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Sauvegarde et restauration
@@ -803,3 +803,13 @@ La migration transfère les données du dépôt chiffré via rsync en deux phase
 - Définir une politique de rétention plutôt que d'élaguer à la main, pour que la fenêtre conservée soit écrite
 - Garder une copie de machine à machine en plus des instantanés si vous voulez une copie sur du matériel que vous contrôlez
 - Garder les identifiants en sécurité ; les sauvegardes sont chiffrées mais l'identifiant LUKS est nécessaire pour la restauration
+
+## Stockage de sauvegarde hébergé
+
+La page Storage, sur **/account/backup-storage**, indique quelle part du quota de sauvegarde hébergée du forfait est utilisée et quels dépôts la consomment. Les machines sous licence Free n'ont pas de sauvegarde hébergée. Connecter une machine au compte fait entrer ses sauvegardes dans le quota.
+
+Actions principales :
+
+- **Lire l'utilisation.** La page affiche les octets physiques stockés après déduplication face au quota, et les répartit entre versions conservées, qui comptent dans le quota, et données en attente de suppression, qui n'y comptent pas et sont supprimées après un délai de grâce.
+- **Repérer les dépôts les plus gourmands.** Le tableau liste chaque dépôt avec sa taille stockée, sa taille protégée avant déduplication, son nombre de chunks et sa dernière sauvegarde. Les forks partagent le stockage, donc une famille n'apparaît qu'une fois. Les noms de dépôts proviennent du stockage de configuration et s'affichent sous forme d'ID tant qu'il est verrouillé.
+- **Réduire l'utilisation.** Élaguer ou raccourcir la rétention des dépôts à la plus grande taille stockée ([Rétention](#retention)). Au-delà du quota, les sauvegardes existantes sont conservées et les nouveaux envois sont bloqués jusqu'à ce que l'utilisation baisse ou que le forfait grandisse. Un dépôt qui valide plus d'une fois par heure est refusé tant que les données en attente de suppression dépassent son plafond.

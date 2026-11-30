@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: zh
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "1f34b526fc38ad13"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc 通过两个通道发布 CLI 更新：**Stable** 和 **Edge**。两个通道连接的是同一个产品，因此账户、计划和限制在两者上完全一致。区别只在于新版本多快到达您手上。
@@ -75,3 +75,13 @@ CLI 使用安装时配置的通道。切换方法：
 rdc update --channel edge      # 切换到 Edge
 rdc update --channel stable    # 切换到 Stable
 ```
+
+## 版本策略
+
+**/account/admin/version-policy** 的 Version Policy 页面供部署的根管理员使用。它设置服务接受的最旧客户端版本，因此部署可以淘汰某个版本，而不必等待所有安装都完成更新。每种客户端类型（CLI、桌面端和 Web）各占一行。
+
+主要操作：
+
+- **Add policy** 为尚无记录的客户端类型创建一行。
+- **Edit** 设置 **Min Version**（低于该版本的客户端会被服务拒绝）和 **Warn Version**（低于该版本的客户端会收到更新提示）。
+- **Save** 记录此次更改，并附上时间和执行更改的管理员。

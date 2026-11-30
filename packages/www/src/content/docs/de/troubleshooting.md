@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: de
-sourceHash: "5ffc0205fecd8950"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9ddbeb186ad1245e"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Fehlerbehebung
@@ -196,3 +196,13 @@ rdc doctor
 ```
 
 Dies überprüft Ihre Umgebung, renet-Installation, Konfiguration und Authentifizierungsstatus. Jede Überprüfung meldet OK, Warnung oder Fehler mit einer kurzen Erklärung.
+
+## Support kontaktieren
+
+Wenn die obigen Lösungen ein Problem nicht beheben, sendet die Support-Seite unter **/account/support** eine Nachricht an das Rediacc-Team. Zuerst `rdc doctor` ausführen und die Ausgabe beifügen.
+
+Wichtigste Aktionen:
+
+- **Betreff wählen** aus Allgemeine Anfrage, Technischer Support, Partnerschaft, Disaster Recovery oder Sonstiges.
+- **Problem beschreiben** in der Nachricht, mit Befehl, Fehlertext und betroffener Maschine.
+- **Nachricht senden** übermittelt die Anfrage im Namen des angemeldeten Accounts, mit einer Captcha-Prüfung, wo das Portal eine aktiviert. Antworten sind innerhalb von 48 Stunden zu erwarten.

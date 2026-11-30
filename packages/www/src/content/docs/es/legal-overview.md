@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: es
-sourceHash: "22dc7913377ee413"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "ea1258f1b8a125cb"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc se ejecuta completamente en tu infraestructura. Durante las operaciones de clonación, respaldo y despliegue, tus datos permanecen en tus máquinas. Eres tanto el controlador como el procesador de datos. Sin SaaS de terceros, sin acceso externo.
@@ -58,3 +58,12 @@ Las fallas de cumplimiento son costosas. Muy costosas. Los casos a continuación
 ## Aviso importante
 
 Estas páginas explican cómo la arquitectura de Rediacc se alinea con los requisitos de cumplimiento. Pero aquí está la realidad: el cumplimiento es más grande que el software. Necesitarás políticas, procedimientos, capacitación y probablemente auditorías de terceros. Rediacc maneja la parte de infraestructura. Trabaja con tus equipos legal y de cumplimiento en el resto.
+
+## Aceptación de los términos
+
+La página Términos, en **/account/terms**, registra que un miembro aceptó las Condiciones del servicio vigentes. Aparece cuando entra en vigor una versión nueva, y una cuenta que ya aceptó ve la versión aceptada con el control **Continuar**.
+
+Acciones principales:
+
+- **Aceptar y continuar** guarda la aceptación de la versión vigente y vuelve a la página solicitada.
+- **Revisar** abre las Condiciones del servicio y la Política de privacidad publicadas, desde el aviso que anuncia una actualización y desde la tarjeta Legal de los ajustes de la cuenta. La tarjeta también lista todas las versiones publicadas y la fecha de aceptación del miembro.

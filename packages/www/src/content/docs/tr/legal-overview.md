@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: tr
-sourceHash: "22dc7913377ee413"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "ea1258f1b8a125cb"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc tamamen sizin altyapınızda çalışır. Klonlama, yedekleme ve dağıtım işlemleri sırasında verileriniz makinelerinizi asla terk etmez. Hem veri denetleyicisi hem de veri işleyeni siz olmaya devam edersiniz. Hiçbir üçüncü taraf SaaS hizmeti veya dış erişim yoktur.
@@ -58,3 +58,12 @@ Uyumluluk başarısızlıkları maliyetlidir. Çok maliyetlidir. Aşağıdaki va
 ## Önemli Uyarı
 
 Bu sayfalar, Rediacc'ın mimarisinin uyumluluk gereksinimleriyle nasıl hizalandığını açıklamaktadır. Ancak gerçek şu: uyumluluk yazılımdan daha geniş bir konsepttir. Politikalar, prosedürler, eğitim ve muhtemelen üçüncü taraf denetimlerine ihtiyacınız olacak. Rediacc altyapı kısmını yönetir. Geri kalan konularda hukuk ve uyumluluk ekiplerinizle çalışın.
+
+## Şartların Kabulü
+
+**/account/terms** adresindeki Şartlar sayfası, bir üyenin güncel Hizmet Şartları'nı kabul ettiğini kaydeder. Yeni bir sürüm yürürlüğe girdiğinde görünür; şartları zaten kabul etmiş bir hesap, kabul edilen sürümü bir **Devam** düğmesiyle görür.
+
+Başlıca eylemler:
+
+- **Kabul et ve devam et** güncel sürümün kabulünü kaydeder ve istenen sayfaya geri döner.
+- **İncele** yayımlanmış Hizmet Şartları'nı ve Gizlilik Politikası'nı, güncellemeyi duyuran bildirimden ve hesap ayarlarındaki Yasal kartından açar. Kart ayrıca yayımlanmış tüm sürümleri ve üyenin kabul tarihini listeler.

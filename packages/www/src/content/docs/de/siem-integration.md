@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 15
 language: de
-sourceHash: "69ec0d3d122d13df"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a67ccb2cb6bc6041"
+sourceCommit: "da4e300d6eaa5d159f4db71202cde10eacff34a2"
 ---
 
 # SIEM-Integration
@@ -103,3 +103,14 @@ Die Audit-Pipeline ist die Grundlage für die Anforderungen an die Audit-Protoko
 ## Zuverlässigkeit
 
 Die OTLP-Ausgabe ist Fire-and-Forget: Ein Ausfall des Collectors blockiert oder scheitert nie eine Rediacc-API-Anfrage, und jedes Ereignis wird unabhängig davon weiterhin in der Tabelle `event_log` des Account-Servers gespeichert. Zusammen mit dem Batching und den Wiederholungen des Collectors macht das die Pipeline sicher einsetzbar vor jedem SIEM.
+
+## Konsolen-Audit
+
+Die Audit-Seite unter **/account/console/audit** ist die Ansicht im Portal für die Aktionen, die über die Web-Konsole ausgeführt wurden, für Owner und Admins. Sie beantwortet, wer was ausgeführt hat, und ist die schnellste Prüfung, bevor dieselben Ereignisse an ein SIEM angebunden werden.
+
+Wichtigste Aktionen:
+
+- **Einträge lesen.** Befehlsausführungen, Speichern von Konfigurationen und Richtlinien, Step-ups und Offenlegungen werden neueste zuerst aufgelistet, mit Zeit, Typ, Akteur, Ziel und Detail. Agent- und Support-Akteure sind markiert.
+- **Filtern** nach Ereignistyp oder nach der Benutzer-ID des Akteurs, und mit **Mehr laden** ältere Einträge abrufen.
+- **Hash-Kette prüfen.** Jeder Tag zeigt, ob seine Einträge intakt, unterbrochen oder noch nicht verdichtet sind, und nicht lesbare Einträge werden gezählt.
+- **Upgrade für den Zugriff.** Eine Organisation mit einem Tarif ohne Audit sieht eine Vorschau der täglichen Eintragszahlen und einen Link zur Abonnementseite.

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: ja
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "1f34b526fc38ad13"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 RediaccはCLIの更新を2つのチャネルで提供します：**Stable**と**Edge**。どちらも同じプロダクトに接続するため、アカウント、プラン、制限はどちらのチャネルでも同じです。違いは、リリースが手元に届くまでの早さだけです。
@@ -75,3 +75,13 @@ CLIはインストール時に設定されたチャネルを使用します。�
 rdc update --channel edge      # Edgeに切り替える
 rdc update --channel stable    # Stableに切り替える
 ```
+
+## バージョンポリシー
+
+**/account/admin/version-policy**のVersion Policyページは、デプロイメントのルート管理者向けです。サービスが受け入れる最も古いクライアントバージョンを設定するため、すべてのインストールが更新されるのを待たずにリリースを廃止できます。クライアントの種類(CLI、デスクトップ、Web)ごとに専用の行があります。
+
+主な操作:
+
+- **Add policy**は、まだ行のないクライアント種別の行を作成します。
+- **Edit**では、**Min Version**(これより古いクライアントはサービスが拒否します)と**Warn Version**(これより古いクライアントには更新が促されます)を設定します。
+- **Save**は、変更を時刻と変更した管理者とともに記録します。

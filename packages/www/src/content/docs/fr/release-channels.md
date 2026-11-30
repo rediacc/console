@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: fr
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "1f34b526fc38ad13"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc livre les mises à jour de la CLI via deux canaux : **Stable** et **Edge**. Les deux se connectent au même produit : le compte, le plan et les limites sont donc identiques sur l'un comme sur l'autre. Les canaux ne diffèrent que par la rapidité avec laquelle une version vous parvient.
@@ -75,3 +75,13 @@ La CLI utilise le canal configuré lors de l'installation. Pour changer :
 rdc update --channel edge      # Basculer vers Edge
 rdc update --channel stable    # Basculer vers Stable
 ```
+
+## Politique de versions
+
+La page Version Policy, sur **/account/admin/version-policy**, s'adresse à l'administrateur racine d'un déploiement. Elle fixe les plus anciennes versions de client que le service accepte, ce qui permet à un déploiement de retirer une version sans attendre la mise à jour de toutes les installations. Chaque type de client (CLI, bureau et web) a sa propre ligne.
+
+Actions principales :
+
+- **Add policy** crée la ligne d'un type de client qui n'en a pas.
+- **Edit** définit la **Min Version**, en dessous de laquelle le service refuse le client, et la **Warn Version**, en dessous de laquelle le client est invité à se mettre à jour.
+- **Save** enregistre la modification avec l'heure et l'administrateur qui l'a faite.

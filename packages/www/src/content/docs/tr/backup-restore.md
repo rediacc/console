@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: tr
-sourceHash: "677e95e38761776f"
-sourceCommit: "d1141cb40538b792a1c385b399ef948033e3139a"
+sourceHash: "298273c0b2b06ffe"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Yedekleme ve Geri Yükleme
@@ -804,3 +804,13 @@ Taşıma, şifreli depo verisini rsync üzerinden iki aşamada aktarır: depo ç
 - Elle budamak yerine bir saklama politikası ayarlayın; böylece tuttuğunuz pencere yazılı olsun
 - Kontrolünüzdeki donanımda bir kopya istiyorsanız, anlık görüntülere ek olarak makineler arası bir kopya da tutun
 - Kimlik bilgilerini güvende tutun; yedekler şifrelidir ama geri yüklemek için LUKS kimlik bilgisi gerekir
+
+## Barındırılan Yedek Depolama
+
+**/account/backup-storage** adresindeki Depolama sayfası, planın barındırılan yedek kotasının ne kadarının kullanıldığını ve hangi depoların bu kotayı kullandığını gösterir. Ücretsiz lisanslı makinelerin barındırılan yedeği yoktur. Bir makine hesaba giriş yaptığında, yedekleri kotaya sayılmaya başlar.
+
+Başlıca eylemler:
+
+- **Kullanımı okumak.** Sayfa, tekilleştirme sonrasında saklanan fiziksel bayt sayısını kotayla karşılaştırarak gösterir ve bunu, kotaya sayılan tutulan sürümler ile kotaya sayılmayan ve bir ek süre sonunda silinen silinmeyi bekleyen veriler olarak ayırır.
+- **En çok yer kaplayan depoları bulmak.** Tablo her depoyu saklanan boyutu, tekilleştirme öncesi korunan boyutu, parça sayısı ve son yedeğiyle listeler. Fork'lar depolamayı paylaşır, bu yüzden bir aile yalnızca bir kez görünür. Depo adları yapılandırma depolamasından gelir ve depolamanın kilidi kapalıyken kimlik numarası olarak görünür.
+- **Kullanımı azaltmak.** Saklanan boyutu en büyük olan depolarda saklamayı budamak veya kısaltmak ([Saklama](#retention)). Kota aşıldığında mevcut yedekler korunur, kullanım düşene veya plan büyüyene kadar yeni yüklemeler engellenir. Saatte birden sık commit yapan bir depo, silinmeyi bekleyen veriler üst sınırının üzerindeyken reddedilir.

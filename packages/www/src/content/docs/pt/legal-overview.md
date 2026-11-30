@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: pt
-sourceHash: "22dc7913377ee413"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "ea1258f1b8a125cb"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 A Rediacc funciona inteiramente na sua infraestrutura. Durante clonagem, backup e implementação, os seus dados ficam nas suas máquinas. Você é simultaneamente o responsável pelo tratamento e o processador dos dados. Nenhum SaaS de terceiros, nenhum acesso externo.
@@ -58,3 +58,12 @@ Os incumprimentos em matéria de conformidade são dispendiosos. Muito dispendio
 ## Aviso Importante
 
 Estas páginas explicam como a arquitetura da Rediacc se alinha com os requisitos de conformidade. Mas aqui está a realidade: conformidade é mais do que software. Você precisará de políticas, procedimentos, formação e, provavelmente, auditorias de terceiros. A Rediacc lida com a parte infraestrutural. Trabalhe com as suas equipas de assuntos jurídicos e de conformidade para o resto.
+
+## Aceitação dos Termos
+
+A página Termos em **/account/terms** regista que um membro aceitou os Termos de Serviço em vigor. Aparece quando entra em vigor uma nova versão, e uma conta que já aceitou vê a versão aceite com um botão **Continuar**.
+
+Ações principais:
+
+- **Aceitar e continuar** guarda a aceitação da versão atual e regressa à página que tinha sido pedida.
+- **Rever** abre os Termos de Serviço e a Política de Privacidade publicados, a partir do aviso que anuncia uma atualização e do cartão Legal nas definições da conta. O cartão lista ainda todas as versões publicadas e a data de aceitação do membro.

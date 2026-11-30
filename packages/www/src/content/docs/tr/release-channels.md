@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 2
 language: tr
-sourceHash: "29d62173c5cf044a"
-sourceCommit: "abc292b1b7ca5096423e098c12a9b23bdabda16b"
+sourceHash: "1f34b526fc38ad13"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 Rediacc, CLI güncellemelerini iki kanal üzerinden yayınlar: **Stable** ve **Edge**. İkisi de aynı ürüne bağlanır, bu yüzden hesap, plan ve limitler her iki kanalda da aynıdır. Kanallar yalnızca bir sürümün size ne kadar çabuk ulaştığı konusunda ayrılır.
@@ -75,3 +75,13 @@ CLI, kurulum sırasında yapılandırdığınız kanalı kullanır. Kanal deği�
 rdc update --channel edge      # Edge'e geç
 rdc update --channel stable    # Stable'a geç
 ```
+
+## Sürüm Politikası
+
+**/account/admin/version-policy** adresindeki Sürüm Politikası sayfası, bir dağıtımın kök yöneticisine yöneliktir. Hizmetin kabul ettiği en eski istemci sürümlerini belirler; böylece bir dağıtım, tüm kurulumların güncellenmesini beklemeden bir sürümü emekliye ayırabilir. Her istemci türünün (CLI, masaüstü ve web) kendi satırı vardır.
+
+Başlıca eylemler:
+
+- **Politika ekle** henüz politikası olmayan bir istemci türü için satır oluşturur.
+- **Düzenle** hizmetin istemciyi reddettiği **Asgari Sürüm**'ü ve istemciye güncelleme uyarısı verilen **Uyarı Sürümü**'nü belirler.
+- **Kaydet** değişikliği zamanı ve değişikliği yapan yönetici ile birlikte kaydeder.

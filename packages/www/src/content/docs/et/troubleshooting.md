@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: et
-sourceHash: "5ffc0205fecd8950"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9ddbeb186ad1245e"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Probleemide lahendamine
@@ -196,3 +196,13 @@ rdc doctor
 ```
 
 See kontrollib sinu keskkonda, renet paigaldust, konfiguratsiooni ja autentimise staatust. Iga kontroll teatab OK, Hoiatus või Viga lühikese selgitusega.
+
+## Toega ühenduse võtmine
+
+Kui ülaltoodud lahendused probleemi ei kõrvalda, saadab leht Support aadressil **/account/support** sõnumi Rediacc'i meeskonnale. Kõigepealt tuleks käivitada `rdc doctor` ja lisada selle väljund.
+
+Peamised toimingud:
+
+- **Teema valimine** valikutest General Inquiry, Technical Support, Partnership, Disaster Recovery või Other.
+- **Probleemi kirjeldamine** sõnumis koos käsu, veateksti ja asjaomase masinaga.
+- **Send Message** esitab päringu sisselogitud konto nimel ning kontrollib captchaga, kui portaal seda nõuab. Vastust oodatakse 48 tunni jooksul.

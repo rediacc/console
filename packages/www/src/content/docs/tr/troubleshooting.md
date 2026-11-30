@@ -7,8 +7,8 @@ tags:
 subcategory: operations
 order: 10
 language: tr
-sourceHash: "5ffc0205fecd8950"
-sourceCommit: "75e184930a3bbce02a1994f3d222c70f87d48f97"
+sourceHash: "9ddbeb186ad1245e"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Sorun Giderme
@@ -196,3 +196,13 @@ rdc doctor
 ```
 
 Bu, ortamınız, renet kurulumu, yapılandırması ve kimlik doğrulama durumunu kontrol eder. Her kontrol kısa bir açıklama ile OK, Uyarı veya Hata rapor eder.
+
+## Destekle İletişime Geçme
+
+Yukarıdaki çözümler sorunu gidermediğinde, **/account/support** adresindeki Destek sayfası Rediacc ekibine bir mesaj gönderir. Önce `rdc doctor` çalıştırılıp çıktısının eklenmesi önerilir.
+
+Başlıca eylemler:
+
+- **Bir konu seçmek:** Genel Soru, Teknik Destek, Ortaklık, Felaket Kurtarma veya Diğer.
+- **Sorunu anlatmak:** mesajda komut, hata metni ve ilgili makine belirtilir.
+- **Mesaj gönder** talebi oturum açmış hesap adına iletir; portalın etkinleştirdiği yerlerde captcha doğrulaması yapılır. Yanıtların 48 saat içinde verilmesi beklenir.

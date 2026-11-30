@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7
 language: it
-sourceHash: "677e95e38761776f"
-sourceCommit: "d1141cb40538b792a1c385b399ef948033e3139a"
+sourceHash: "298273c0b2b06ffe"
+sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
 ---
 
 # Backup e Ripristino
@@ -803,3 +803,13 @@ La migrazione trasferisce i dati del repository cifrato tramite rsync in due fas
 - Imposta una politica di conservazione invece di potare a mano, così la finestra che mantieni è scritta
 - Mantieni una copia da macchina a macchina oltre agli snapshot se vuoi una copia su hardware che controlli
 - Tieni le credenziali al sicuro; i backup sono cifrati ma la credenziale LUKS è necessaria per il ripristino
+
+## Archiviazione di backup ospitata
+
+La pagina Storage, su **/account/backup-storage**, mostra quanta parte della quota di backup ospitato del piano è in uso e quali repository la consumano. Le macchine con una Free License non hanno backup ospitato. Collegare una macchina all'account fa rientrare i suoi backup nella quota.
+
+Azioni principali:
+
+- **Leggere l'utilizzo.** La pagina mostra i byte fisici archiviati dopo la deduplicazione rispetto alla quota e li suddivide in versioni conservate, che contano nella quota, e dati in attesa di rimozione, che non contano e vengono rimossi dopo un periodo di tolleranza.
+- **Individuare i repository che consumano di più.** La tabella elenca ogni repository con la dimensione archiviata, la dimensione protetta prima della deduplicazione, il numero di chunk e l'ultimo backup. I fork condividono lo spazio, quindi una famiglia compare una sola volta. I nomi dei repository provengono dal config storage e appaiono come ID finché è bloccato.
+- **Ridurre l'utilizzo.** Sfoltire o accorciare la conservazione sui repository con la dimensione archiviata maggiore ([Conservazione](#retention)). Oltre la quota, i backup esistenti vengono mantenuti e i nuovi caricamenti sono bloccati finché l'utilizzo non scende o il piano non cresce. Un repository che esegue commit più spesso di una volta all'ora viene rifiutato finché i dati in attesa di rimozione superano il suo limite.

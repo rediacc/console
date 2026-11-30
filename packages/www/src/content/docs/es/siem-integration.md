@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 15
 language: es
-sourceHash: "69ec0d3d122d13df"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a67ccb2cb6bc6041"
+sourceCommit: "da4e300d6eaa5d159f4db71202cde10eacff34a2"
 ---
 
 # Integración con SIEM
@@ -103,3 +103,14 @@ La canalización de auditoría es la base de los requisitos de registro de audit
 ## Fiabilidad
 
 La emisión OTLP es de tipo «disparar y olvidar»: una caída del collector nunca bloquea ni hace fallar una petición a la API de Rediacc, y cada evento se sigue guardando en la tabla `event_log` del servidor de cuentas en cualquier caso. Junto con el procesamiento por lotes y los reintentos del collector, esto hace que la canalización se pueda desplegar con seguridad delante de cualquier SIEM.
+
+## Auditoría de la consola
+
+La página Auditoría, en **/account/console/audit**, es la vista dentro del portal de las acciones realizadas a través de la consola web, para propietarios y administradores. Responde a quién ejecutó qué, y es la comprobación más rápida antes de conectar esos mismos eventos a un SIEM.
+
+Acciones principales:
+
+- **Leer los registros.** Las ejecuciones de comandos, los guardados de configuración y políticas, las verificaciones adicionales y las revelaciones se listan de más reciente a más antiguo, con hora, tipo, actor, destino y detalle. Los actores de agente y de soporte aparecen marcados.
+- **Filtrar** por tipo de evento o por el ID de usuario del actor, y usar **Cargar más** para registros anteriores.
+- **Comprobar la cadena de hashes.** Cada día indica si sus registros están íntegros, rotos o aún sin compactar, y se cuentan los registros que no se pudieron leer.
+- **Mejorar el plan para acceder.** Una organización con un plan sin auditoría ve una vista previa de los recuentos diarios de registros y un enlace a la página de suscripción.

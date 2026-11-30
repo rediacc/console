@@ -8,8 +8,8 @@ tags:
 subcategory: operations
 order: 15
 language: fr
-sourceHash: "69ec0d3d122d13df"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a67ccb2cb6bc6041"
+sourceCommit: "da4e300d6eaa5d159f4db71202cde10eacff34a2"
 ---
 
 # Intégration SIEM
@@ -103,3 +103,14 @@ Le pipeline d'audit est le socle des exigences de journalisation d'audit mention
 ## Fiabilité
 
 L'émission OTLP est de type « fire-and-forget » : une panne du collector ne bloquera ni ne fera jamais échouer une requête API Rediacc, et chaque événement reste persisté dans la table `event_log` du serveur de compte quoi qu'il arrive. Combiné au traitement par lots et aux nouvelles tentatives du collector, cela permet de déployer le pipeline en amont de n'importe quel SIEM en toute sécurité.
+
+## Audit de la console
+
+La page Audit, sur **/account/console/audit**, est la vue intégrée au portail des actions effectuées via la console web, réservée aux propriétaires et aux administrateurs. Elle répond à la question de savoir qui a exécuté quoi, et c'est le contrôle le plus rapide avant de brancher les mêmes événements sur un SIEM.
+
+Actions principales :
+
+- **Lire les enregistrements.** Les exécutions de commandes, les sauvegardes de configuration et de politique, les step-ups et les révélations sont listés du plus récent au plus ancien, avec l'heure, le type, l'acteur, la cible et le détail. Les acteurs agent et support sont signalés.
+- **Filtrer** par type d'événement ou par ID utilisateur de l'acteur, et utiliser **Load more** pour les enregistrements plus anciens.
+- **Vérifier la chaîne de hachage.** Chaque jour indique si ses enregistrements sont intacts, rompus ou pas encore compactés, et les enregistrements illisibles sont comptés.
+- **Passer à l'offre supérieure pour y accéder.** Une organisation dont l'offre n'inclut pas l'audit voit un aperçu du nombre d'enregistrements par jour et un lien vers la page d'abonnement.
