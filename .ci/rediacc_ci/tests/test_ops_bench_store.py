@@ -1,0 +1,530 @@
+"""rediacc_ci.ops.bench_store with a fake account, fake bws and fake Playwright edges: the code is never printed, a dry run writes nothing, an existing store is never touched or deleted, and status only reads."""
+
+import base64
+import json
+import os
+import shutil
+import subprocess
+
+import pytest
+
+from rediacc_ci.ops import bench_store, login_bench
+
+SEED = base64.b32encode(b"bench-seed-0123456789").decode().rstrip("=")
+CODE = "RC1-0123ABCD-4567EFGH-89JKMNPQ-RSTVWXYZ"
+NEW_CODE = "RC1-ZZZZZZZZ-YYYYYYYY-XXXXXXXX-WWWWWWWW"
+ENV = {
+    login_bench.EMAIL_ENV: "operator@example.invalid",
+    login_bench.PW_ENV: "pw-Secret-31337",
+    login_bench.TOTP_SEED_ENV: SEED,
+    bench_store.CODE_ENV: CODE,
+}
+OPERATOR_ORG = "11111111-aaaa-4aaa-8aaa-000000000001"
+OPERATOR_STORE = "22222222-bbbb-4bbb-8bbb-000000000002"
+AGENT_ORG = "33333333-cccc-4ccc-8ccc-000000000003"
+NEW_ORG = "44444444-dddd-4ddd-8ddd-000000000004"
+NEW_STORE = "55555555-eeee-4eee-8eee-000000000005"
+FIXED_NOW = 1_800_000_010.0
+READ_POSTS = {"login", "2fa/verify"}
+
+
+class FakeAccount:
+    """The bench account's routes as `login_bench.Poster` sees them; every request is recorded."""
+
+    def __init__(self, orgs=None, stores=None, slots=None, totp=True, create_status=201):
+        self.orgs = (
+            orgs
+            if orgs is not None
+            else [{"id": OPERATOR_ORG, "name": "operator@example.invalid", "role": "owner"}]
+        )
+        self.stores = dict(stores if stores is not None else {OPERATOR_ORG: OPERATOR_STORE})
+        self.slots = slots if slots is not None else {OPERATOR_STORE: ["passkey", "recovery"]}
+        self.totp = totp
+        self.create_status = create_status
+        self.requests: list[tuple[str, str, dict | None]] = []
+        self.cookies = {"access_token": "at-xyz", "refresh_token": "rt-xyz"}
+
+    def post(self, route, body=None):
+        self.requests.append(("POST", route, body))
+        if route == "login":
+            return 200, ({"requiresTwoFactor": True, "challengeToken": "ch"} if self.totp else {})
+        if route == "2fa/verify":
+            return 200, {}
+        if route.endswith("/bootstrap-session"):
+            return 200, {"serverSecret": "c2", "kdfParams": {"salt": "c2FsdA=="}, "wrappedCek": "x"}
+        if route.endswith("/org/create"):
+            if self.create_status != 201:
+                return self.create_status, {}
+            self.orgs.append({"id": NEW_ORG, "name": body["name"], "role": "owner"})
+            return 201, {"id": NEW_ORG, "name": body["name"]}
+        if route.endswith("/terms/accept"):
+            return 201, {}
+        return 404, {}
+
+    def get(self, route):
+        self.requests.append(("GET", route, None))
+        if route.endswith("/org/list"):
+            return 200, {"organizations": list(self.orgs)}
+        if "/store-info?orgId=" in route:
+            org = route.split("orgId=", 1)[1]
+            store = self.stores.get(org)
+            return 200, ({"configured": True, "storeId": store} if store else {"configured": False})
+        if "/slots?storeId=" in route:
+            store = route.split("storeId=", 1)[1]
+            return 200, {"slots": [{"method": m} for m in self.slots.get(store, [])]}
+        if route.endswith("/portal/terms"):
+            return 200, {"satisfied": True}
+        return 404, {}
+
+    def posts(self):
+        return [r for m, r, _ in self.requests if m == "POST"]
+
+
+class Edges:
+    def __init__(self, setup_outcome=None, bws_rc=0):
+        self.captured: list[tuple[list[str], dict]] = []
+        self.ran: list[list[str]] = []
+        self.setups: list[tuple] = []
+        self.setup_outcome = setup_outcome
+        self.bws_rc = bws_rc
+        self.out_dir = None
+
+    def capture(self, argv, env):
+        self.captured.append((list(argv), dict(env)))
+        return self.bws_rc, "BENCH_STORE_RECOVERY_CODE_EU MATCH\n"
+
+    def run(self, argv, _env):
+        self.ran.append(list(argv))
+        return 0
+
+    def setup(self, origin, org_id, cookies, out, _env):
+        self.setups.append((origin, org_id, cookies, out))
+        self.out_dir = os.path.dirname(out)
+        assert oct(os.stat(self.out_dir).st_mode & 0o777) == "0o700"
+        if self.setup_outcome is not None:
+            fd = os.open(out, os.O_WRONLY | os.O_CREAT, 0o600)
+            with os.fdopen(fd, "w") as fh:
+                json.dump(self.setup_outcome, fh)
+        return 0
+
+
+@pytest.fixture(autouse=True, name="no_elevation")
+def _no_elevation(monkeypatch):
+    calls = []
+    monkeypatch.setattr(login_bench, "elevate", lambda *a, **_k: calls.append(a))
+    return calls
+
+
+def _never_unwrap(_material, _code):
+    raise AssertionError("the unlock probe ran")
+
+
+def _kw(**extra):
+    return {"now": lambda: FIXED_NOW, "sleep": lambda _s: None, **extra}
+
+
+def _assert_no_code(text, *codes):
+    for code in codes or (CODE, NEW_CODE):
+        assert code not in text
+        assert code.replace("-", "") not in text
+
+
+# ── the code ─────────────────────────────────────────────────────────────
+
+
+def test_canonical_code_folds_like_slots_ts():
+    assert bench_store.canonical_code("rc1 0123abcd 4567efgh 89jkmnpq rstvwxyz") == CODE
+    assert bench_store.canonical_code("0123ABCD4567EFGH89JKMNPQRSTVWXYZ") == CODE
+    assert bench_store.canonical_code("RC1-" + CODE[4:].replace("0", "O").replace("1", "l")) == CODE
+
+
+@pytest.mark.parametrize("bad", ["RC1-SHORT", CODE + "A", CODE.replace("Z", "U")])
+def test_canonical_code_refuses_without_echoing(bad):
+    with pytest.raises(ValueError, match="recovery code") as err:
+        bench_store.canonical_code(bad)
+    assert bad not in str(err.value)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_node_unwrap_opens_a_real_wrap_and_refuses_another_code():
+    """The local unwrap against a wrap made the way slots.ts makes one, with node's own crypto."""
+    make = r"""
+const { hkdfSync, createCipheriv, randomBytes } = require('node:crypto');
+const code = process.argv[1];
+const salt = randomBytes(16), server = randomBytes(32), iv = randomBytes(12), cek = randomBytes(32);
+const slot = Buffer.from(hkdfSync('sha256', Buffer.from(code), salt, 'rediacc-recovery-slot-v1', 32));
+const key = Buffer.from(hkdfSync('sha256', Buffer.concat([slot, server]),
+  Buffer.from('rediacc-wrapping-salt-v1'), 'rediacc-config-wrapping-key-v1', 32));
+const c = createCipheriv('aes-256-gcm', key, iv);
+const ct = Buffer.concat([c.update(cek), c.final()]);
+process.stdout.write(JSON.stringify({ kdfParams: { salt: salt.toString('base64') },
+  serverSecret: server.toString('base64'),
+  wrappedCek: Buffer.concat([iv, ct, c.getAuthTag()]).toString('base64') }));
+"""
+    done = subprocess.run(
+        ["node", "-e", make, CODE], capture_output=True, text=True, check=True, timeout=30
+    )
+    material = json.loads(done.stdout)
+    assert bench_store.node_unwrap(material, CODE) is True
+    assert bench_store.node_unwrap(material, NEW_CODE) is False
+
+
+# ── status ───────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(("opens", "rc"), [(True, 0), (False, 1)])
+def test_status_reads_only_and_never_prints_the_code(tmp_path, capsys, opens, rc):
+    account = FakeAccount()
+    seen = []
+    result = bench_store.status(
+        "eu",
+        ENV,
+        **_kw(
+            api=account,
+            unwrap=lambda _m, c: seen.append(c) or opens,
+            directory=str(tmp_path),
+        ),
+    )
+    assert result == rc
+    assert seen == [CODE]
+    # Only the sign-in and the one unlock probe are POSTs; everything else is a GET.
+    assert set(account.posts()) == READ_POSTS | {"/account/api/v1/configs/bootstrap-session"}
+    assert all(m in ("GET", "POST") for m, _, _ in account.requests)
+    assert not list(tmp_path.iterdir())
+    out = capsys.readouterr()
+    _assert_no_code(out.out + out.err)
+    # The operator org's name is an address; output carries no org name but an agent one.
+    assert "example.invalid" not in out.out + out.err
+
+
+def test_status_without_a_code_probes_nothing(tmp_path):
+    account = FakeAccount()
+    env = {k: v for k, v in ENV.items() if k != bench_store.CODE_ENV}
+    rc = bench_store.status(
+        "eu", env, **_kw(api=account, unwrap=_never_unwrap, directory=str(tmp_path))
+    )
+    assert rc == 1
+    assert set(account.posts()) == READ_POSTS
+
+
+def test_status_skips_a_store_with_no_recovery_slot(tmp_path):
+    account = FakeAccount(slots={OPERATOR_STORE: ["passkey"]})
+    rc = bench_store.status(
+        "eu", ENV, **_kw(api=account, unwrap=_never_unwrap, directory=str(tmp_path))
+    )
+    assert rc == 1
+    assert set(account.posts()) == READ_POSTS
+
+
+def test_status_probes_only_the_recorded_store(tmp_path):
+    bench_store.write_state("eu", str(tmp_path), {"orgId": AGENT_ORG, "orgName": "Agent bench"})
+    account = FakeAccount(
+        orgs=[
+            {"id": OPERATOR_ORG, "name": "x", "role": "owner"},
+            {"id": AGENT_ORG, "name": "Agent bench", "role": "owner"},
+        ],
+        stores={OPERATOR_ORG: OPERATOR_STORE, AGENT_ORG: NEW_STORE},
+        slots={OPERATOR_STORE: ["recovery"], NEW_STORE: ["recovery"]},
+    )
+    assert (
+        bench_store.status(
+            "eu", ENV, **_kw(api=account, unwrap=lambda _m, _c: True, directory=str(tmp_path))
+        )
+        == 0
+    )
+    reads = [r for m, r, _ in account.requests if m == "GET"]
+    assert not any(OPERATOR_ORG in r or OPERATOR_STORE in r for r in reads)
+
+
+def test_totp_off_is_refused_with_the_login_remedy(tmp_path):
+    with pytest.raises(login_bench.LoginError, match="login:bench"):
+        bench_store.status(
+            "eu",
+            ENV,
+            **_kw(api=FakeAccount(totp=False), unwrap=_never_unwrap, directory=str(tmp_path)),
+        )
+
+
+# ── provision ────────────────────────────────────────────────────────────
+
+
+def test_dry_run_writes_nothing(tmp_path, capsys, no_elevation):
+    account = FakeAccount()
+    edges = Edges(setup_outcome={"code": NEW_CODE, "setupComplete": True})
+    rc = bench_store.provision(
+        "eu",
+        ENV,
+        dry_run=True,
+        **_kw(
+            api=account,
+            unwrap=_never_unwrap,
+            capture=edges.capture,
+            run=edges.run,
+            setup=edges.setup,
+            directory=str(tmp_path),
+        ),
+    )
+    assert rc == 0
+    assert set(account.posts()) == READ_POSTS
+    assert edges.captured == []
+    assert edges.ran == []
+    assert edges.setups == []
+    assert no_elevation == []
+    assert not list(tmp_path.iterdir())
+    out = capsys.readouterr()
+    assert "Agent bench" in out.out + out.err
+    _assert_no_code(out.out + out.err)
+
+
+def test_provision_stops_when_the_code_already_opens(tmp_path):
+    account = FakeAccount()
+    edges = Edges()
+    rc = bench_store.provision(
+        "eu",
+        ENV,
+        **_kw(
+            api=account,
+            unwrap=lambda _m, _c: True,
+            capture=edges.capture,
+            run=edges.run,
+            setup=edges.setup,
+            directory=str(tmp_path),
+        ),
+    )
+    assert rc == 0
+    assert edges.setups == []
+    assert edges.captured == []
+    assert not any(r.endswith("/org/create") for r in account.posts())
+
+
+def test_provision_creates_a_new_store_and_never_touches_an_existing_one(
+    tmp_path, capsys, no_elevation
+):
+    # An agent org that already holds a store is skipped, so the next name is created.
+    account = FakeAccount(
+        orgs=[
+            {"id": OPERATOR_ORG, "name": "operator@example.invalid", "role": "owner"},
+            {"id": AGENT_ORG, "name": "Agent bench", "role": "owner"},
+        ],
+        stores={OPERATOR_ORG: OPERATOR_STORE, AGENT_ORG: "66666666-ffff-4fff-8fff-000000000006"},
+        slots={OPERATOR_STORE: ["passkey", "recovery"]},
+    )
+    edges = Edges(
+        setup_outcome={
+            "code": NEW_CODE,
+            "setupComplete": True,
+            "storeId": NEW_STORE,
+            "seeded": True,
+        }
+    )
+    rc = bench_store.provision(
+        "eu",
+        ENV,
+        **_kw(
+            api=account,
+            unwrap=lambda _m, _c: False,
+            capture=edges.capture,
+            run=edges.run,
+            setup=edges.setup,
+            directory=str(tmp_path),
+        ),
+    )
+    assert rc == 0
+    creates = [b for m, r, b in account.requests if r.endswith("/org/create")]
+    assert creates == [{"name": "Agent bench 2"}]
+    # No request names an existing store except the read-only slots read and the probe.
+    for method, route, body in account.requests:
+        assert method in ("GET", "POST")
+        if method == "POST" and not route.endswith("/bootstrap-session"):
+            assert OPERATOR_STORE not in json.dumps(body or {})
+    assert edges.setups[0][1] == NEW_ORG
+    assert edges.setups[0][2] == "access_token=at-xyz; refresh_token=rt-xyz"
+    assert len(no_elevation) == 1
+    # The temp directory the code passed through is gone.
+    assert edges.out_dir
+    assert not os.path.exists(edges.out_dir)
+    # The code reaches bws through the environment only.
+    ((argv, env),) = edges.captured
+    assert argv[-2:] == [
+        "store-from-env",
+        "BENCH_STORE_RECOVERY_CODE_EU > BENCH_STORE_RECOVERY_CODE_NEW",
+    ]
+    assert env[bench_store.CODE_NEW_ENV] == NEW_CODE
+    _assert_no_code(" ".join(argv))
+    # The old code and the login secrets do not ride the writer's environment.
+    assert bench_store.CODE_ENV not in env
+    assert login_bench.PW_ENV not in env
+    state = json.loads((tmp_path / "eu.json").read_text())
+    assert state["orgId"] == NEW_ORG
+    assert state["store"] == NEW_STORE[:8]
+    assert state["origin"] == login_bench.target_for("eu").server
+    assert NEW_CODE not in json.dumps(state)
+    out = capsys.readouterr()
+    _assert_no_code(out.out + out.err)
+    assert "example.invalid" not in out.out + out.err
+
+
+def test_provision_reuses_an_agent_org_without_a_store(tmp_path):
+    account = FakeAccount(
+        orgs=[{"id": AGENT_ORG, "name": "Agent bench", "role": "owner"}],
+        stores={},
+    )
+    edges = Edges(
+        setup_outcome={
+            "code": NEW_CODE,
+            "setupComplete": True,
+            "storeId": NEW_STORE,
+            "seeded": True,
+        }
+    )
+    rc = bench_store.provision(
+        "eu",
+        ENV,
+        **_kw(
+            api=account,
+            unwrap=_never_unwrap,
+            capture=edges.capture,
+            run=edges.run,
+            setup=edges.setup,
+            directory=str(tmp_path),
+        ),
+    )
+    assert rc == 0
+    assert not any(r.endswith("/org/create") for r in account.posts())
+    assert edges.setups[0][1] == AGENT_ORG
+
+
+def test_an_incomplete_setup_writes_no_code(tmp_path):
+    account = FakeAccount(stores={}, slots={})
+    edges = Edges(setup_outcome={"code": NEW_CODE, "setupComplete": False})
+    with pytest.raises(login_bench.LoginError, match="did not complete"):
+        bench_store.provision(
+            "eu",
+            ENV,
+            **_kw(
+                api=account,
+                unwrap=_never_unwrap,
+                capture=edges.capture,
+                run=edges.run,
+                setup=edges.setup,
+                directory=str(tmp_path),
+            ),
+        )
+    assert edges.captured == []
+    assert not (tmp_path / "eu.json").exists()
+    assert edges.out_dir
+    assert not os.path.exists(edges.out_dir)
+
+
+def test_an_unseeded_store_still_keeps_its_code(tmp_path):
+    account = FakeAccount(stores={}, slots={})
+    edges = Edges(
+        setup_outcome={
+            "code": NEW_CODE,
+            "setupComplete": True,
+            "storeId": NEW_STORE,
+            "seeded": False,
+        }
+    )
+    rc = bench_store.provision(
+        "eu",
+        ENV,
+        **_kw(
+            api=account,
+            unwrap=_never_unwrap,
+            capture=edges.capture,
+            run=edges.run,
+            setup=edges.setup,
+            directory=str(tmp_path),
+        ),
+    )
+    assert rc == 1
+    assert len(edges.captured) == 1
+    assert json.loads((tmp_path / "eu.json").read_text())["seeded"] is False
+
+
+def test_a_refused_org_create_names_the_slot(tmp_path):
+    account = FakeAccount(stores={}, slots={}, create_status=403)
+    edges = Edges()
+    with pytest.raises(login_bench.LoginError, match="no org slot left") as err:
+        bench_store.provision(
+            "eu",
+            ENV,
+            **_kw(
+                api=account,
+                unwrap=_never_unwrap,
+                capture=edges.capture,
+                run=edges.run,
+                setup=edges.setup,
+                directory=str(tmp_path),
+            ),
+        )
+    assert err.value.rc == 3
+    assert edges.setups == []
+
+
+def test_a_failed_bws_write_records_no_state(tmp_path):
+    account = FakeAccount(stores={}, slots={})
+    edges = Edges(
+        setup_outcome={
+            "code": NEW_CODE,
+            "setupComplete": True,
+            "storeId": NEW_STORE,
+            "seeded": True,
+        },
+        bws_rc=1,
+    )
+    with pytest.raises(login_bench.LoginError, match="Bitwarden") as err:
+        bench_store.provision(
+            "eu",
+            ENV,
+            **_kw(
+                api=account,
+                unwrap=_never_unwrap,
+                capture=edges.capture,
+                run=edges.run,
+                setup=edges.setup,
+                directory=str(tmp_path),
+            ),
+        )
+    _assert_no_code(str(err.value))
+    assert not (tmp_path / "eu.json").exists()
+
+
+# ── arguments ────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        [],
+        ["delete"],
+        ["status", "--dry-run"],
+        ["status", "--region", "mars"],
+        ["provision", "--yes"],
+    ],
+)
+def test_bad_arguments_exit_2_before_any_credential(argv, monkeypatch):
+    ran = []
+    monkeypatch.delenv("REDIACC_BWS_PROFILES", raising=False)
+    assert bench_store.main(argv, run=lambda a, _e: ran.append(a) or 0) == 2
+    assert ran == []
+
+
+def test_main_reexecutes_under_the_region_login_profile(monkeypatch):
+    ran = []
+    monkeypatch.delenv("REDIACC_BWS_PROFILES", raising=False)
+    assert (
+        bench_store.main(
+            ["provision", "--region", "us", "--dry-run"], run=lambda a, _e: ran.append(a) or 0
+        )
+        == 0
+    )
+    (argv,) = ran
+    assert argv[argv.index("--profile") + 1] == "bench-login-us"
+    assert argv[-4:] == ["provision", "--region", "us", "--dry-run"]
+
+
+def test_main_refuses_another_bench_login_profile(monkeypatch):
+    monkeypatch.setenv("REDIACC_BWS_PROFILES", "bench-login-eu")
+    assert bench_store.main(["status", "--region", "us"], run=lambda _a, _e: 0) == 2

@@ -63,6 +63,16 @@ Each profile also binds its store's recovery code (`BENCH_STORE_RECOVERY_CODE_<R
 
 `PYTHONPATH=.ci python3 -m rediacc_ci.ops.totp` runs the RFC 6238 Appendix B self-check and, with `BENCH_ROOT_TOTP_SEED` set, confirms the seed decodes. It prints only `ok` lines, never the seed or a code.
 
+## A store the agent can open (`bench_store`)
+
+Config storage opens only with a slot secret, so no root or admin token opens a store, and a stale `BENCH_STORE_RECOVERY_CODE_<R>` leaves the UI crawl and every agent looking at locked config pages (operator ask 2026-11-30: bench needs no operator step to unlock). `rediacc_ci.ops.bench_store` closes that gap without touching any existing store:
+
+- `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_store status --region eu` signs in as the bench login user and reports whether the stored code opens a store that user reaches: the one a provision recorded, else every store holding a recovery slot for the user. The probe is `POST /configs/bootstrap-session` (`method: recovery`) and a local unwrap in a `node` child that reads the code on stdin. The server records each probe as a recovery-code use and notifies the store's members once; nothing else changes. Exit 0 opens, exit 1 does not (or no code is bound).
+- `... bench_store provision --region eu [--dry-run]` stops at exit 0 when the code already opens a store. Otherwise it picks the first owned org named `Agent bench` (then `Agent bench 2`, ...) with no store, or creates the next one (a refused create exits 3: no org slot left), elevates the session through the reauth mail, runs the portal's own setup in Chromium with the PRF virtual authenticator (`private/account/e2e/scripts/bench-store-setup.ts`), seeds the console fixture config through the recovery slot, and writes the kit's code to `BENCH_STORE_RECOVERY_CODE_<R>` with `bws_env store-from-env`. The code passes only through a 0600 file in a 0700 temp directory that is deleted, then the writer's environment. An org that already holds a store is never reused, and no store is rotated or deleted.
+- The provision records the org in `.ci/cache/bench-store/<region>.json` (untracked, one per tree: the org id in full, which the crawl selects the org by, and the store id cut to 8 characters). `private/account/e2e/tests/30-crawl/playwright.crawl-live.config.ts` reads it and starts the browser in that org, where the `BENCH_STORE_RECOVERY_CODE` the `bench-login-<r>` profile binds opens the store.
+- `--dry-run` signs in and reads only: no allowlist change, no Terms acceptance, no recovery probe, no org, store, Bitwarden write or state file.
+- `npm run login:bench` is unchanged: `vault enable` keeps enrolling the `eu-bench` config with the machine secret scoped to its existing store, which holds the hostinger backup config. Moving that config to the agent store would need a machine secret minted there and is not done.
+
 ## Bench carries hostinger production data: reset guard, pins, escrow
 
 Hostinger, a production machine, backs up through the eu bench, so the bench holds the only off-site copy of its repositories once the first bench snapshot commits (`agent/plans/PLAN-hostinger-to-bench.md`). Four controls keep a bench wipe, an allowlist expiry or a lost config from costing that copy.
