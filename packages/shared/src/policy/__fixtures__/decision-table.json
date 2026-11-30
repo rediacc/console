@@ -3480,6 +3480,269 @@
         "verdict": "allow",
         "code": "ALLOWED"
       }
+    },
+    {
+      "id": "create-agent-no-optin",
+      "note": "an agent creating a grand repo needs a human-set opt-in",
+      "principal": {
+        "kind": "agent",
+        "userEmail": "dev@example.com",
+        "orgRole": "owner"
+      },
+      "command": {
+        "pathKey": "repo create",
+        "destructive": true,
+        "createsGrand": true
+      },
+      "target": {
+        "machine": "m1",
+        "repo": {
+          "name": "shop",
+          "state": "unresolved"
+        },
+        "isOpsVm": false
+      },
+      "policy": null,
+      "overrides": {
+        "grandRepos": null,
+        "clusterOps": null,
+        "source": "none"
+      },
+      "confirmation": {
+        "granted": false
+      },
+      "expect": {
+        "verdict": "deny",
+        "code": "AGENT_OPT_IN_MISSING"
+      }
+    },
+    {
+      "id": "create-agent-optin-other-repo",
+      "note": "an opt-in naming another repo does not cover the new one",
+      "principal": {
+        "kind": "agent",
+        "userEmail": "dev@example.com",
+        "orgRole": "owner"
+      },
+      "command": {
+        "pathKey": "repo create",
+        "destructive": true,
+        "createsGrand": true
+      },
+      "target": {
+        "machine": "m1",
+        "repo": {
+          "name": "shop",
+          "state": "unresolved"
+        },
+        "isOpsVm": false
+      },
+      "policy": null,
+      "overrides": {
+        "grandRepos": ["mail"],
+        "clusterOps": null,
+        "source": "env"
+      },
+      "confirmation": {
+        "granted": false
+      },
+      "expect": {
+        "verdict": "deny",
+        "code": "AGENT_OPT_IN_MISSING"
+      }
+    },
+    {
+      "id": "create-agent-named-optin",
+      "note": "an opt-in naming the new repo admits the create, with no confirmation step",
+      "principal": {
+        "kind": "agent",
+        "userEmail": "dev@example.com",
+        "orgRole": "owner"
+      },
+      "command": {
+        "pathKey": "repo create",
+        "destructive": true,
+        "createsGrand": true
+      },
+      "target": {
+        "machine": "m1",
+        "repo": {
+          "name": "shop",
+          "state": "unresolved"
+        },
+        "isOpsVm": false
+      },
+      "policy": null,
+      "overrides": {
+        "grandRepos": ["shop"],
+        "clusterOps": null,
+        "source": "env"
+      },
+      "confirmation": {
+        "granted": false
+      },
+      "expect": {
+        "verdict": "allow",
+        "code": "ALLOWED"
+      }
+    },
+    {
+      "id": "create-agent-wildcard-optin",
+      "note": "a wildcard grant opt-in admits the create",
+      "principal": {
+        "kind": "agent",
+        "userEmail": "dev@example.com",
+        "orgRole": "owner"
+      },
+      "command": {
+        "pathKey": "repo create",
+        "destructive": true,
+        "createsGrand": true
+      },
+      "target": {
+        "machine": "m1",
+        "repo": {
+          "name": "shop",
+          "state": "unresolved"
+        },
+        "isOpsVm": false
+      },
+      "policy": null,
+      "overrides": {
+        "grandRepos": "*",
+        "clusterOps": null,
+        "source": "grant"
+      },
+      "confirmation": {
+        "granted": false
+      },
+      "expect": {
+        "verdict": "allow",
+        "code": "ALLOWED"
+      }
+    },
+    {
+      "id": "create-agent-opsvm",
+      "note": "an ops-VM placement skips the create rule",
+      "principal": {
+        "kind": "agent",
+        "userEmail": "dev@example.com",
+        "orgRole": "owner"
+      },
+      "command": {
+        "pathKey": "repo create",
+        "destructive": true,
+        "createsGrand": true
+      },
+      "target": {
+        "machine": "m1",
+        "repo": {
+          "name": "shop",
+          "state": "unresolved"
+        },
+        "isOpsVm": true
+      },
+      "policy": null,
+      "overrides": {
+        "grandRepos": null,
+        "clusterOps": null,
+        "source": "none"
+      },
+      "confirmation": {
+        "granted": false
+      },
+      "expect": {
+        "verdict": "allow",
+        "code": "ALLOWED"
+      }
+    },
+    {
+      "id": "create-agent-ceiling-denies",
+      "note": "a policy without allowGrandRepos refuses an agent's create even with an opt-in",
+      "principal": {
+        "kind": "agent",
+        "userEmail": "dev@example.com",
+        "orgRole": "owner"
+      },
+      "command": {
+        "pathKey": "repo create",
+        "destructive": true,
+        "createsGrand": true
+      },
+      "target": {
+        "machine": "m1",
+        "repo": {
+          "name": "shop",
+          "state": "unresolved"
+        },
+        "isOpsVm": false
+      },
+      "policy": {
+        "org": {
+          "version": 1,
+          "defaults": {
+            "commands": {
+              "allow": ["*"]
+            }
+          }
+        }
+      },
+      "overrides": {
+        "grandRepos": "*",
+        "clusterOps": null,
+        "source": "grant"
+      },
+      "confirmation": {
+        "granted": false
+      },
+      "expect": {
+        "verdict": "deny",
+        "code": "GRAND_REPO_DENIED"
+      }
+    },
+    {
+      "id": "create-human-no-grand-switch",
+      "note": "a human is not bound by the create rule, even under a policy without allowGrandRepos",
+      "principal": {
+        "kind": "human",
+        "userEmail": "dev@example.com",
+        "orgRole": "owner"
+      },
+      "command": {
+        "pathKey": "repo create",
+        "destructive": true,
+        "createsGrand": true
+      },
+      "target": {
+        "machine": "m1",
+        "repo": {
+          "name": "shop",
+          "state": "unresolved"
+        },
+        "isOpsVm": false
+      },
+      "policy": {
+        "org": {
+          "version": 1,
+          "defaults": {
+            "commands": {
+              "allow": ["*"]
+            }
+          }
+        }
+      },
+      "overrides": {
+        "grandRepos": null,
+        "clusterOps": null,
+        "source": "none"
+      },
+      "confirmation": {
+        "granted": false
+      },
+      "expect": {
+        "verdict": "allow",
+        "code": "ALLOWED"
+      }
     }
   ],
   "controls": [

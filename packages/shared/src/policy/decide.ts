@@ -21,6 +21,10 @@
  *    this rule, and only this rule.
  * 6. An agent cleared by rule 5 for a destructive command gets `needs_confirmation` until the
  *    caller retries with `confirmation.granted`.
+ * 7. A `createsGrand` command (`repo create`) makes a new grand repo under the name the target
+ *    carries. An agent needs the policy's `allowGrandRepos` and a grand-repo opt-in naming that
+ *    repo (or `*`); a human is not bound, since a new repo changes nothing that exists. An ops-VM
+ *    placement skips this rule, and nothing destroys data, so no confirmation step follows.
  *
  * Dispatchability (whether the command exists and may be dispatched at all) stays the caller's
  * first check and never reaches this function.
@@ -49,6 +53,11 @@ export interface DecisionCommand {
   destructive?: boolean;
   /** The command changes the repo it names, so a grand target needs an opt-in. */
   grandGuard?: boolean;
+  /**
+   * The command makes a new grand repo under the name the target carries (rule 7), so an agent
+   * needs a grand-repo opt-in naming it.
+   */
+  createsGrand?: boolean;
   /** The command does not apply to a fork. */
   forkBlocked?: boolean;
   /** The command is withheld from agents (the cluster family can be opted into). */
@@ -206,6 +215,35 @@ function grandRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | n
   return null;
 }
 
+/**
+ * Rule 7: an agent making a new grand repo needs the policy's `allowGrandRepos` and a grand-repo
+ * opt-in naming the new repo. A command that names no repo is covered only by a `*` opt-in.
+ */
+function createRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | null {
+  if (!ctx.command.createsGrand || ctx.principal.kind !== 'agent' || ctx.target.isOpsVm) {
+    return null;
+  }
+  const repoName = ctx.target.repo?.name;
+  const label = repoName ?? POLICY_DEFAULTS.UNNAMED_REPO;
+  const ceiling = evaluateEffectivePolicy(ctx.policy ?? noPolicy, {
+    ...policyCtx,
+    isGrandRepo: true,
+  });
+  if (!ceiling.allowed) {
+    return deny(
+      'GRAND_REPO_DENIED',
+      `"rdc ${ctx.command.pathKey}" would create ${label}, a new grand repo (not a fork). ${ceiling.reason}`
+    );
+  }
+  if (!overrideCovers(ctx.overrides.grandRepos, repoName)) {
+    return deny(
+      'AGENT_OPT_IN_MISSING',
+      `"rdc ${ctx.command.pathKey}" would create ${label}, a new grand repo (not a fork), and no grand-repo opt-in set by a human covers it.`
+    );
+  }
+  return null;
+}
+
 /** The policy context of the command itself, with the grand and cluster switches left to rules 4-5. */
 function policyContextOf({ principal, command, target }: DecisionContext): PolicyContext {
   return {
@@ -246,7 +284,8 @@ export function decide(ctx: DecisionContext): Decision {
   const refusal =
     agentCommandRule(ctx) ??
     (isClusterLifecycleCommand(ctx.command) ? clusterRule(ctx, policyCtx) : null) ??
-    (targetsGrand(ctx) ? grandRule(ctx, policyCtx) : null);
+    (targetsGrand(ctx) ? grandRule(ctx, policyCtx) : null) ??
+    createRule(ctx, policyCtx);
   if (refusal) return refusal;
 
   return { verdict: 'allow', code: 'ALLOWED', reason: base.reason };
