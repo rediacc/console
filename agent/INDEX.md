@@ -473,7 +473,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-agent-hints-in-stop-hook.md` | compacted | 51 | 0 | 0 | 3640 |
 | `agent/plans/PLAN-agent-tree-lifecycle.md` | mostly-done | 74 | 1 | 6 | 12129 |
 | `agent/plans/PLAN-ai-composer.md` | approved | 36 | 3 | 4 | 7084 |
-| `agent/plans/PLAN-ai-context-feedback.md` | approved | 66 | 13 | 0 | 19332 |
+| `agent/plans/PLAN-ai-context-feedback.md` | approved | 68 | 11 | 2 | 19715 |
 | `agent/plans/PLAN-armed-actions.md` | approved | 107 | 0 | 6 | 29622 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 800 | 2 | 49 | 116356 |
@@ -588,7 +588,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-nightly-retry-and-watchdog-noise.md` | compacted | 39 | 0 | 0 | 2744 |
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 80 | 2 | 11 | 13942 |
-| `agent/plans/PLAN-page-docs.md` | approved | 111 | 18 | 0 | 17600 |
+| `agent/plans/PLAN-page-docs.md` | approved | 114 | 15 | 3 | 18266 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 85 | 13 | 0 | 17839 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 35 | 3 | 0 | 3779 |
 | `agent/plans/PLAN-portal-analytics.md` | proposed | 62 | 10 | 0 | 13797 |

@@ -163,15 +163,13 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 13,
-      "done": 0,
+      "open": 11,
+      "done": 2,
       "open_sigs": [
         "0758309a",
         "0dc0b7d1",
         "0f09f138",
         "295084a0",
-        "3f1ad6eb",
-        "57e5d995",
         "69b8a5ac",
         "75ed6594",
         "864d1694",
@@ -180,7 +178,10 @@
         "b890cc02",
         "e91893b9"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "3f1ad6eb",
+        "57e5d995"
+      ]
     },
     "agent/plans/PLAN-armed-actions.md": {
       "status": "approved",
@@ -3012,8 +3013,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 18,
-      "done": 0,
+      "open": 15,
+      "done": 3,
       "open_sigs": [
         "00501d2c",
         "0688df9d",
@@ -3024,17 +3025,18 @@
         "7d9308a5",
         "81a54669",
         "8515108d",
-        "a0d6db29",
         "a555b1a3",
         "aec3fc44",
         "c99b2f09",
         "dacb49c1",
-        "e3579223",
         "e50a4872",
-        "ee00344d",
-        "f110e1e0"
+        "ee00344d"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "a0d6db29",
+        "e3579223",
+        "f110e1e0"
+      ]
     },
     "agent/plans/PLAN-partner-sales-track.md": {
       "status": "proposed",
