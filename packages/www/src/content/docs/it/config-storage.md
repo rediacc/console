@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "3972742d77ac9e63"
-sourceCommit: "45ae253620c97f781ac426d3a84bca6b9a8bc528"
+sourceHash: "585ac2591e438eac"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 # Archivio di Configurazione
@@ -157,6 +157,16 @@ L'archivio di configurazione ha scope per organizzazione. I membri vengono gesti
 Le protezioni di sicurezza impediscono di rimuovere l'ultimo membro attivo o di rimuovere se stessi.
 
 Le configurazioni nell'archivio sono inoltre delimitate per team, ma questa delimitazione è un **controllo di accesso lato server, non un isolamento crittografico**: un'unica CEK a livello di organizzazione cifra le configurazioni di tutti i team, ed è il server a imporre quali team un membro può leggere.
+
+## Segreti macchina
+
+La pagina Segreti macchina, su **/account/config-storage/machine-secrets**, serve a dare a una macchina senza interfaccia, come un server, un runner CI o un demone esecutore, l'accesso all'archivio di configurazione senza passkey. Un segreto macchina agisce come il membro che lo ha creato.
+
+Azioni principali:
+
+- **Crea segreto macchina** richiede un'etichetta come `build-server-1`. L'archivio deve prima essere sbloccato, perché il browser incapsula la chiave sotto il nuovo segreto. Il segreto `RM1-` e il comando di registrazione `rdc vault enable --machine-secret <id>` vengono mostrati una sola volta, e il segreto viene passato alla macchina tramite stdin o in `REDIACC_MACHINE_SECRET`, mai sulla riga di comando.
+- **Leggere l'elenco.** Proprietari e amministratori vedono tutti i segreti macchina dell'archivio, gli altri membri vedono i propri, ciascuno con l'ultimo utilizzo e lo stato attivo o revocato.
+- **Revoca** termina un segreto e i token di configurazione creati da esso.
 
 ## Sicurezza
 

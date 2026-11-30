@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 7
 language: it
-sourceHash: "36da38e23dfb328e"
-sourceCommit: "2f630895edfbf73850a44cde4788fa69c28688c1"
+sourceHash: "ea897ae74bc54cd3"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 # Abbonamento e licenze
@@ -375,3 +375,9 @@ Non include:
 - repository non tracciati rifiutati prima dell'emissione
 
 Se hai bisogno di una vista rivolta al cliente dell'utilizzo e della cronologia recente delle emissioni di licenze repo, utilizza il portale account. Se hai bisogno dell'ispezione lato macchina, utilizza `rdc subscription status -m` e `rdc subscription status -m`.
+
+## Licenze di valutazione
+
+La scheda Prove delle impostazioni dell'account, su **/account/eval-licenses**, elenca le licenze di valutazione emesse per l'organizzazione, di solito da un partner Rediacc che conduce una proof of concept. Una licenza di valutazione è una licenza a tempo per una edizione, così un team può provare quell'edizione prima di acquistare un abbonamento.
+
+Ogni riga mostra l'edizione, la data di emissione, la data di scadenza con i giorni rimanenti e lo stato. **Scarica** salva il file di licenza di una valutazione attiva, e il pulsante è disattivato quando la licenza è scaduta. La data di scadenza è un limite rigido, e gli avvisi di scadenza arrivano via e-mail quando è attiva la preferenza sulla scadenza delle valutazioni (vedi [Avvisi del portale e notifiche e-mail](/it/docs/portal-notifications)). Un'organizzazione senza valutazioni mostra un elenco vuoto.

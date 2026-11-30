@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: ko
-sourceHash: d84a733762750312
-sourceCommit: 23543669cd22bce3f14d69a0886bac8a12061412
+sourceHash: "ef3c0da300d67d52"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 ### 조직
@@ -85,6 +85,8 @@ Professional과 Business는 셀프 서비스 요금제이며 각각 머신 1대�
 계정이 Edge 채널에 있는 경우 포털 사이드바에 "Edge" 배지가 표시됩니다. Edge 계정은 Community 한도의 2배를 제공하지만 유료 플랜에는 접근할 수 없습니다. Edge와 Stable의 차이점은 [릴리스 채널](/en/docs/release-channels)을 참조하세요.
 
 ### 위임 인증서
+
+위임 인증서는 구독 한도 안에서 온프레미스 설치가 자체 키로 라이선스에 서명할 수 있도록 허용하여, Rediacc 계정 서버에 접근할 수 없는 네트워크의 머신도 유효한 라이선스를 받을 수 있게 합니다. 온프레미스 또는 에어갭 배포를 운영하는 조직에는 필요하며, 머신이 계정 서버에 접근할 수 있는 조직에는 필요하지 않습니다.
 
 온프레미스 및 에어갭 배포의 경우 **/account/delegation-certs** 고객 포털에서 위임 인증서를 직접 관리할 수 있습니다. 이 페이지는 플랜 등급에 관계없이 모든 고객에게 표시되며, 등급별 유효 기간 기본값만 다릅니다.
 

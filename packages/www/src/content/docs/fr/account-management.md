@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: fr
-sourceHash: d84a733762750312
-sourceCommit: 23543669cd22bce3f14d69a0886bac8a12061412
+sourceHash: "ef3c0da300d67d52"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 ### Organisations
@@ -85,6 +85,8 @@ Votre compte est stocké dans la région de données que vous avez sélectionné
 Si votre compte est sur le canal Edge, un badge « Edge » s'affiche dans la barre latérale du portail. Les comptes Edge disposent de 2X les limites Community mais n'ont pas accès aux plans payants. Voir [Canaux de publication](/fr/docs/release-channels) pour les différences entre Edge et Stable.
 
 ### Certificats de délégation
+
+Un certificat de délégation autorise une installation on-premise à signer des licences avec sa propre clé, dans les limites de l'abonnement, afin que les machines d'un réseau qui ne joint pas le serveur de comptes Rediacc reçoivent tout de même des licences valides. Les organisations qui exploitent des déploiements on-premise ou en réseau isolé en ont besoin ; celles dont les machines joignent le serveur de comptes n'en ont pas besoin.
 
 Pour les déploiements on-premise et en réseau isolé, vous pouvez gérer vos propres certificats de délégation depuis le portail client à **/account/delegation-certs**. La page est visible par tous les clients quel que soit leur plan ; seules les validités par défaut par palier diffèrent.
 

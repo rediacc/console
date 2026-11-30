@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: fr
-sourceHash: "b7d7781263ab1386"
-sourceCommit: "29bdc2aca2ed2b968e47005622ff9cfbbb66e56a"
+sourceHash: "5cf84ed503b63c29"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 ### Authentification
@@ -122,3 +122,19 @@ rdc update --status            # Afficher le canal actuel
 Les agents de codage qui invoquent `rdc` constituent une vraie surface d'attaque, et nous les traitons donc comme un principal distinct. Chaque invocation de `rdc` est classée au démarrage comme **humaine** ou **agent** sur la base de signaux d'environnement (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) et d'un parcours de l'arborescence `/proc` sous Linux. La détection est au mieux-effort. Un wrapper déterminé peut usurper les variables d'environnement, d'où l'importance du parcours de l'arborescence. Les agents bénéficient d'un ensemble de permissions réduit : les mutations de configuration sensibles nécessitent la barrière de connaissance (`--current <ancienne-valeur>`), `rdc config edit` (interactif, `--apply`, `--reveal`) est refusé sans aucune dérogation, et `--reveal` sur toute commande d'affichage est bloqué. Un agent n'agit que là où une adhésion explicite de l'humain et le plafond de politique l'autorisent tous deux ([Sécurité des agents IA](/fr/docs/ai-agents-safety)). Chaque décision (autoriser, refuser ou accorder `--reveal`) écrit une ligne JSONL chaînée par hachage dans `~/.config/rediacc/audit.log.jsonl`. Exécutez `rdc config audit verify` pour vérifier l'intégrité de la chaîne.
 
 Voir [Sûreté et garde-fous des agents IA](/fr/docs/ai-agents-safety) pour la matrice complète de ce que les agents peuvent et ne peuvent pas faire, des exemples de la barrière de connaissance et la mécanique de dérogation de portée.
+
+### Activité et sessions
+
+La page Activité, à l'adresse **/account/activity**, indique qui a fait quoi sur le compte et d'où. Elle liste les sessions ouvertes avec leur adresse IP et leur appareil, chacune avec un bouton **Révoquer**, ainsi que **Révoquer les autres sessions** pour toutes sauf la session en cours. Sous les sessions se trouve l'historique des événements, avec le filtre par type, la source et l'acteur de chaque événement, et **Voir les détails** pour l'enregistrement complet.
+
+L'historique est personnel ou organisationnel. La vue personnelle n'affiche que les événements du membre. La vue organisation affiche les événements de tous les membres pour les propriétaires et les administrateurs, et un sélecteur de portée la restreint à l'équipe en cours ou à toutes les équipes.
+
+### Paramètres du compte
+
+L'onglet Compte de la boîte de dialogue des paramètres, à l'adresse **/account/settings**, contient les informations de connexion propres au membre. Un résumé de sécurité indique le nombre de sessions actives et le dernier événement de sécurité, avec un lien vers Activité. La page couvre ensuite :
+
+- **Profil.** Le nom de l'entreprise et l'e-mail du compte, les changements d'e-mail étant vérifiés par message.
+- **Nom d'affichage.** Un changement est soumis avec un motif et prend effet une fois approuvé par un administrateur. Une demande en attente ou rejetée s'affiche avec sa note.
+- **Mot de passe.** Changer le mot de passe actuel, ou en définir un sur un compte qui se connecte uniquement par lien magique.
+- **Authentification à deux facteurs.** Activer une application d'authentification, ou la désactiver en confirmant un code de vérification.
+- **Rapports de retour.** Indique si les rapports d'échec envoyés depuis la CLI sont partagés avec les administrateurs de l'organisation, et si la console propose d'envoyer un rapport de bogue lorsqu'un problème de Rediacc provoque un échec.

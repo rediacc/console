@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: it
-sourceHash: "b7d7781263ab1386"
-sourceCommit: "29bdc2aca2ed2b968e47005622ff9cfbbb66e56a"
+sourceHash: "5cf84ed503b63c29"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 ### Autenticazione
@@ -122,3 +122,19 @@ rdc update --status            # Mostra il canale corrente
 Gli agenti di programmazione che invocano `rdc` sono una superficie di minaccia reale, quindi li trattiamo come un principal separato. Ogni invocazione di `rdc` viene classificata all'avvio come **human** o **agent** in base ai segnali dell'ambiente (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) più un'analisi della catena di antenati Linux `/proc`. Il rilevamento è best-effort. Un wrapper determinato può falsificare le variabili d'ambiente, ecco perché la catena di antenati è importante. Gli agenti ricevono un insieme ridotto di permessi: le mutazioni sensibili alla configurazione richiedono il knowledge-gate (`--current <old>`), `rdc config edit` (interattivo, `--apply`, `--reveal`) viene rifiutato senza alcun override, e `--reveal` su qualsiasi comando di visualizzazione è bloccato. Un agente agisce solo dove l'adesione esplicita di un umano e il limite della policy lo consentono entrambi ([Sicurezza degli agenti AI](/it/docs/ai-agents-safety)). Ogni decisione (consenti, rifiuta, o concedi `--reveal`) scrive una riga JSONL con hash in catena in `~/.config/rediacc/audit.log.jsonl`. Esegui `rdc config audit verify` per controllare l'integrità della catena.
 
 Consulta [Sicurezza e guardrail per agenti AI](/en/docs/ai-agents-safety) per la matrice completa di ciò che gli agenti possono e non possono fare, esempi pratici del knowledge-gate e la meccanica degli scope-override.
+
+### Attività e sessioni
+
+La pagina Attività, su **/account/activity**, risponde alla domanda su chi ha fatto cosa sull'account e da dove. Elenca le sessioni attive con indirizzo IP e dispositivo, ciascuna con un controllo **Revoca**, e **Revoca le altre sessioni** per tutte tranne quella corrente. Sotto le sessioni c'è la cronologia degli eventi, con il filtro per tipo, l'origine e l'attore di ogni evento e **Visualizza dettagli** per il record completo.
+
+La cronologia è personale oppure dell'organizzazione. La vista personale mostra solo gli eventi del membro. La vista organizzazione mostra gli eventi di tutti i membri a proprietari e amministratori, e un selettore di ambito la restringe al team corrente o a tutti i team.
+
+### Impostazioni dell'account
+
+La scheda Account della finestra delle impostazioni, su **/account/settings**, contiene i dati di accesso del membro. Un riepilogo di sicurezza mostra il numero di sessioni attive e l'ultimo evento di sicurezza, con un link ad Attività. La pagina comprende poi:
+
+- **Profilo.** Il nome dell'azienda e l'e-mail dell'account, con le modifiche all'e-mail verificate tramite messaggio.
+- **Nome visualizzato.** Una modifica viene inviata con un motivo e ha effetto dopo l'approvazione di un amministratore. Una richiesta in sospeso o rifiutata viene mostrata con la sua nota.
+- **Password.** Cambia la password attuale, oppure impostane una su un account che accede solo con magic link.
+- **Autenticazione a due fattori.** Attiva un'app di autenticazione, oppure disattivala confermando un codice di verifica.
+- **Report di feedback.** Indica se i report di errore inviati dalla CLI sono condivisi con gli amministratori dell'organizzazione e se la console propone di inviare una segnalazione di bug quando un problema di Rediacc causa un errore.

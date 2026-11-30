@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 12
 language: it
-sourceHash: d84a733762750312
-sourceCommit: 23543669cd22bce3f14d69a0886bac8a12061412
+sourceHash: "ef3c0da300d67d52"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 ### Organizzazioni
@@ -87,6 +87,8 @@ Il tuo account è archiviato nella regione dati selezionata durante la registraz
 Se il tuo account è sul canale Edge, vedrai un badge "Edge" nella barra laterale del portale. Gli account Edge hanno limiti 2X rispetto a Community ma non hanno accesso ai piani a pagamento. Consulta [Canali di rilascio](/en/docs/release-channels) per le differenze tra Edge e Stable.
 
 ### Certificati di delegazione
+
+Un certificato di delega autorizza un'installazione on-premise a firmare licenze con la propria chiave, entro i limiti dell'abbonamento, così le macchine di una rete che non raggiunge il server account Rediacc ricevono comunque licenze valide. Servono alle organizzazioni che usano distribuzioni on-premise o air-gapped, mentre non servono a quelle le cui macchine raggiungono il server account.
 
 Per le distribuzioni on-premise e air-gapped, puoi gestire i tuoi certificati di delegazione dal portale clienti su **/account/delegation-certs**. La pagina è visibile a tutti i clienti indipendentemente dal piano; solo le scadenze predefinite per livello differiscono.
 

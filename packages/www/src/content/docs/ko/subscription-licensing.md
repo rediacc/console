@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ko
-sourceHash: "36da38e23dfb328e"
-sourceCommit: "2f630895edfbf73850a44cde4788fa69c28688c1"
+sourceHash: "ea897ae74bc54cd3"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 # 구독 및 라이선싱
@@ -373,3 +373,9 @@ rdc machine status <machine> --licenses
 - 발급 전에 거부된 추적되지 않는 저장소
 
 사용량과 최근 저장소 라이선스 발급 이력의 고객용 보기가 필요하면 account 포털을 사용하십시오. 머신 측 검사가 필요하면 `rdc subscription status -m` 및 `rdc subscription status -m`을 사용하십시오.
+
+## 평가 라이선스
+
+계정 설정의 체험판 탭에 있는 **/account/eval-licenses**에는 조직에 발급된 평가 라이선스가 나열되며, 대개 개념 증명을 진행하는 Rediacc 파트너가 발급한 것입니다. 평가 라이선스는 하나의 에디션에 대한 기간 한정 라이선스로, 팀이 구독을 구매하기 전에 해당 에디션을 사용해 볼 수 있게 합니다.
+
+각 행에는 에디션, 발급일, 남은 일수가 포함된 만료일, 상태가 표시됩니다. **다운로드**는 활성 평가의 라이선스 파일을 저장하며, 라이선스가 만료되면 버튼이 비활성화됩니다. 만료일은 엄격한 기한이며, 평가 만료 알림 설정이 켜져 있으면 만료 경고가 이메일로 도착합니다([포털 알림과 이메일 알림](/ko/docs/portal-notifications) 참조). 평가가 없는 조직에는 빈 목록이 표시됩니다.

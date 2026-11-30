@@ -10,8 +10,8 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "3972742d77ac9e63"
-sourceCommit: "45ae253620c97f781ac426d3a84bca6b9a8bc528"
+sourceHash: "585ac2591e438eac"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 # Stockage de configuration
@@ -159,6 +159,16 @@ Le stockage de configuration est limité par organisation. Les membres sont gér
 Les protections de sécurité empêchent la suppression du dernier membre actif ou de vous-même.
 
 Les configurations du store sont en outre limitées par équipe, mais cette limitation relève du **contrôle d'accès côté serveur, pas d'un isolement cryptographique** : une seule CEK à l'échelle de l'organisation chiffre les configurations de toutes les équipes, et c'est le serveur qui impose quelles équipes un membre peut lire.
+
+## Secrets machine
+
+La page Secrets machine, à l'adresse **/account/config-storage/machine-secrets**, sert à donner à une machine sans interface, comme un serveur, un runner CI ou un démon d'exécution, l'accès au stockage de configuration sans passkey. Un secret machine agit comme le membre qui l'a créé.
+
+Actions principales :
+
+- **Créer un secret machine** demande une étiquette comme `build-server-1`. Le stockage doit d'abord être déverrouillé, car le navigateur enveloppe la clé sous le nouveau secret. Le secret `RM1-` et la commande d'enrôlement `rdc vault enable --machine-secret <id>` ne sont affichés qu'une fois, et le secret est transmis à la machine par l'entrée standard ou dans `REDIACC_MACHINE_SECRET`, jamais sur la ligne de commande.
+- **Lire la liste.** Les propriétaires et les administrateurs voient tous les secrets machine du stockage, les autres membres voient les leurs, chacun avec sa dernière utilisation et son état actif ou révoqué.
+- **Révoquer** met fin à un secret et aux tokens de configuration créés à partir de lui.
 
 ## Sécurité
 

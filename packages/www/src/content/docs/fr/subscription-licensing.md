@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 7
 language: fr
-sourceHash: "36da38e23dfb328e"
-sourceCommit: "2f630895edfbf73850a44cde4788fa69c28688c1"
+sourceHash: "ea897ae74bc54cd3"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 # Abonnement et licences
@@ -375,3 +375,9 @@ Elle n'inclut pas :
 - les dépôts non suivis rejetés avant l'émission
 
 Si vous avez besoin d'une vue de l'utilisation et de l'historique récent d'émission de licences de dépôt orientée client, utilisez le portail de comptes. Si vous avez besoin d'une inspection côté machine, utilisez `rdc subscription status -m` et `rdc subscription status -m`.
+
+## Licences d'évaluation
+
+L'onglet Essais des paramètres du compte, à l'adresse **/account/eval-licenses**, liste les licences d'évaluation émises pour l'organisation, en général par un partenaire Rediacc qui mène une preuve de concept. Une licence d'évaluation est une licence limitée dans le temps pour une édition, afin qu'une équipe puisse essayer cette édition avant de souscrire un abonnement.
+
+Chaque ligne indique l'édition, la date d'émission, la date d'expiration avec le nombre de jours restants, et le statut. **Télécharger** enregistre le fichier de licence d'une évaluation active, et le bouton est désactivé une fois la licence expirée. La date d'expiration est une limite stricte, et des alertes d'expiration arrivent par e-mail lorsque la préférence d'expiration des évaluations est activée (voir [Avis du portail et notifications par e-mail](/fr/docs/portal-notifications)). Une organisation sans évaluation affiche une liste vide.
