@@ -34,12 +34,15 @@
  * abort is cancelled as soon as it is announced, so it may run for that moment.
  *
  * A chat on the caller's own session is recorded (services/ai/recorder.ts `AiTranscripts`): the
- * turn's new messages are sealed under the session key and posted before the model runs, because
- * the account's approval route answers only in a conversation whose row they created, and the
- * reply is posted once the turn ends. A grant-bound chat belongs to no user and is not recorded.
- * A turn of a chat that should be recorded and was not (no session key, a refusal, an unreachable
- * account server) says so on its own stream, as a warning `present` status card, so the page never
- * believes a conversation is saved when it is not.
+ * turn's new messages are sealed under the session key and posted before the model runs, so a
+ * page that reloads mid-turn finds the turn's question stored, and the reply is posted once the
+ * turn ends. The account's approval route does not need the conversation row: it refuses only
+ * another user's or a deleted conversation, so an unrecorded chat still has its held calls
+ * approved. A grant-bound chat belongs to no user and is not recorded. A turn of a chat that
+ * should be recorded and was not (no session key, a refusal such as a rotated config key or a full
+ * share, an unreachable account server) says so on its own stream, as a warning `present` status
+ * card carrying the account's own sentence, so the page never believes a conversation is saved
+ * when it is not.
  *
  * `POST /v1/ai/tasks` starts the chat body as a background task (AX6, D5): the same turn on the
  * conversation's mode and gate, run detached from the request and recorded as an `ai.task` plan-4
@@ -456,7 +459,7 @@ export function registerAiRoutes(
     const { built, session, body, record } = turn;
     const { model, profile } = built;
     const maxOutputTokens = profile.maxOutputTokens ?? ai.chat?.maxOutputTokens;
-    // Before the model runs: a held call is approvable only in a conversation the store holds.
+    // Before the model runs, so a page that reloads mid-turn finds the question stored.
     if (!io.resume) await record.opening();
     const warned = warnUnrecorded(turn, io.emit, 0);
     const reply = replyFold();
