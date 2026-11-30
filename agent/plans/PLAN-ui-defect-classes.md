@@ -64,6 +64,8 @@ Earlier fixes of the same family fold in: the page reachability gate (C1 reuses 
 - [x] D6 [writer] Dismissable overlays (operator 2026-11-30: the header "Recovery code" inline input could not be cancelled; Escape, a second toggle click and a Cancel all did nothing): one shared `useDismissable` (Escape, outside click, visible Cancel, focus return, closed on navigation) marks its container `data-dismissable`; every popover, inline form and dialog in `web/src` uses it; C1 opens each one it finds and asserts Escape closes it and focus returns. Accept: `cd private/account/web && npx vitest run src/hooks/__tests__/use-dismissable.test.tsx`
     (ticked) 2026-11-30T14:10:54Z by d778be9d: D6 landed commit:8f1db434e5; web rc=0. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
 - [ ] C2 [live] The C1 crawl against bench-eu with each role's credentials records zero findings. Accept: the JSON summary in the round log.
+- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench and record the account smoke receipt for the crawl fixes.
+  Accept: live-proof bench account-smoke
 - [x] L1 [lead] `npm run gen:gates -- --write` for U2, U7, T3; `npm run shard:place -- test-account-e2e` for the crawl units; document the gates in docs/agent-reference/ci-gates.md and the "Web Console" section of private/account/CLAUDE.md (`DataTable` and `actionHref` are the only paths).
     (ticked) 2026-11-30T13:59:43Z by d778be9d: L1 docs landed af0293d8 + account 790131a4; gen:gates --check rc=0 commit:af0293d85f. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
 

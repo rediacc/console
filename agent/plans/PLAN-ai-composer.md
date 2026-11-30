@@ -36,3 +36,4 @@ Operator 2026-11-30: the in-page AI bar has no general menu and differs from cla
 - [x] C6 [writer] e2e 27-10, 27-11 and 27-40 rewritten for the new controls, the panel and Mod+J. Accept: `cd private/account/e2e && npx playwright test tests/27-console/27-1 tests/27-console/27-4 --project=chromium`
     (ticked) 2026-11-30T14:16:05Z by d778be9d: C6 landed commit:2453bd57b1; accept rc=0. DEPS-WAIVED: the prerequisites' open boxes are live proofs these tests do not read
 - [ ] LP-bench [live] On the eu bench: ask from a machine page and see the panel with the machine chip, Escape closes it, Mod+J reopens it, pin a chat and see it at the top of the history section, and the model control follows the org setting. Accept: screenshots and `live_proof record`
+  Accept: live-proof bench account-smoke

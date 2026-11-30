@@ -131,4 +131,4 @@ M1 (renet b37ca722, e2e binary sha256 c97ab733...0eb9; dev host, 24 CPU, cycles 
 - floor loopback -0.36% CI<=1.08, floor host 1.45% CI<=1.74, floor open-close 1.13% CI<=1.96 (not judged)
 - NETAUDIT_E2E_CONTROL=aa at load 8-12: rc 0, all six series within [-0.92%, 0.47%]; an earlier A/A run at load 15.8-18.5 failed two series with zero capture, so a contended host can fail a run on its own.
 
-M2 (rediacc11) failed on the harness, not the cost: Ubuntu 24.04 iperf3 3.16 exits 1 on SIGINT after a complete report, which e2eIperfStopErr (pkg/ebpf/netaudit_budget_iperf_test.go:169) treats as failure; re-run after the fix. M3 pending on the PR head CI.
+M2 (rediacc11) failed on the harness, not the cost: Ubuntu 24.04 iperf3 3.16 exits 1 on SIGINT after a complete report, which e2eIperfStopErr (private/renet/pkg/ebpf/netaudit_budget_iperf_test.go:169) treats as failure; re-run after the fix. M3 pending on the PR head CI.
