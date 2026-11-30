@@ -88,6 +88,37 @@ export interface AiRecorderOptions {
   onUsageFailure?: (reason: string, report: { conversationId: string; calls: number }) => void;
 }
 
+/**
+ * What to do about a refusal whose account sentence names no action, by the account's error code;
+ * the chat's warning card shows it after that sentence (serve/ai-turn-record.ts).
+ */
+const REFUSAL_HINTS: Readonly<Record<string, string>> = {
+  AI_STALE_CEK_GENERATION:
+    'Unlock the config again to save this conversation under the current key.',
+};
+
+/**
+ * Why the account server did not take a message, as a sentence for the chat's warning card: the
+ * account's own `error` sentence, a hint for a refusal the page can act on, and the code, rather
+ * than the raw response body. A body that is not the account's JSON error shape is quoted, cut.
+ */
+function refusalReason(status: number, detail: string): string {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(detail);
+  } catch {
+    parsed = undefined;
+  }
+  const { error, code } = (parsed ?? {}) as { error?: unknown; code?: unknown };
+  if (typeof error !== 'string' || typeof code !== 'string') {
+    return `the account server answered ${status}${detail ? `: ${detail.slice(0, 200)}` : ''}`;
+  }
+  const hint = REFUSAL_HINTS[code];
+  const said = error.slice(0, 300).trimEnd();
+  const sentence = said.endsWith('.') ? said : `${said}.`;
+  return `${sentence}${hint ? ` ${hint}` : ''} (${code}, HTTP ${status})`;
+}
+
 interface AttemptFailure {
   reason: string;
   retry: boolean;
@@ -157,7 +188,7 @@ export function createAiRecorder(options: AiRecorderOptions): AiRecorder {
       if (response.ok) return undefined;
       const detail = await response.text().catch(() => '');
       return {
-        reason: `the account server answered ${response.status}${detail ? `: ${detail.slice(0, 200)}` : ''}`,
+        reason: refusalReason(response.status, detail),
         retry: response.status >= 500 || response.status === 429,
       };
     } catch (error) {

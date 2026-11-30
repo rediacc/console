@@ -1629,17 +1629,18 @@ describe('the approval token, end to end', () => {
   });
 
   /** A recording whose account server answers every message as the bench proxy egress refused it (2026-11-30). */
-  function refusedStore(status = 403) {
+  function refusedStore(
+    status = 403,
+    body: Record<string, unknown> = {
+      error: 'refused by the executor egress',
+      reason: 'route-not-allowed',
+    }
+  ) {
     const posted: string[] = [];
     const usagePosted: string[] = [];
     const fetchImpl = ((url: string | URL) => {
       (String(url).endsWith('/console/ai/usage') ? usagePosted : posted).push(String(url));
-      return Promise.resolve(
-        Response.json(
-          { error: 'refused by the executor egress', reason: 'route-not-allowed' },
-          { status }
-        )
-      );
+      return Promise.resolve(Response.json(body, { status }));
     }) as typeof fetch;
     const recording: AiChatRecording = {
       transcripts: new AiTranscripts(
@@ -1675,6 +1676,36 @@ describe('the approval token, end to end', () => {
     // Each event still parses as the wire contract the page reads.
     for (const card of cards) expect(AiEventSchema.safeParse(card).success).toBe(true);
   });
+
+  it.each([
+    [
+      'AI_STALE_CEK_GENERATION',
+      'The message was sealed under CEK generation 1, but the store is at generation 2: the config key was rotated',
+      'The message was sealed under CEK generation 1, but the store is at generation 2: the config key was rotated. Unlock the config again to save this conversation under the current key. (AI_STALE_CEK_GENERATION, HTTP 409)',
+    ],
+    [
+      'AI_USER_STORAGE_FULL',
+      "This user holds their share of the organization's stored AI messages; delete a conversation or wait for idle ones to expire",
+      "This user holds their share of the organization's stored AI messages; delete a conversation or wait for idle ones to expire. (AI_USER_STORAGE_FULL, HTTP 409)",
+    ],
+    [
+      'AI_ORG_STORAGE_FULL',
+      'The organization holds its maximum of stored AI messages; delete a conversation or wait for idle ones to expire',
+      'The organization holds its maximum of stored AI messages; delete a conversation or wait for idle ones to expire. (AI_ORG_STORAGE_FULL, HTTP 409)',
+    ],
+  ])(
+    'tells the page in plain words when the store refuses the turn with %s',
+    async (code, error, text) => {
+      toolOf = { name: 'repo_list', input: {} };
+      const { posted, recording } = refusedStore(409, { error, code });
+      const { hono } = flow(OPEN, { chat: { recording } });
+      const cards = unsavedCards(await turnEvents(hono));
+      expect(posted.length).toBeGreaterThan(0);
+      // One card, the account's sentence: the reply's refusal repeats the reason already told.
+      expect(cards.map((c) => c.card.text)).toEqual([text]);
+      for (const card of cards) expect(AiEventSchema.safeParse(card).success).toBe(true);
+    }
+  );
 
   it('tells the page when the session holds no key to seal the turn under', async () => {
     toolOf = { name: 'repo_list', input: {} };
