@@ -25,9 +25,10 @@ export type ForensicsFetch = <T>(
 const BASE = '/account/api/v1/console';
 /** The public report routes: no session, an IP rate limit only. */
 const PUBLIC_REPORTS = '/account/api/v1/reports';
-const PAGE_LIMIT = 500;
+/** The account list contract's page cap (private/account/src/utils/list-page.ts LIST_MAX_LIMIT). */
+const PAGE_LIMIT = 100;
 /** A timeline that never ends is a server fault: stop after this many pages. */
-const MAX_PAGES = 200;
+const MAX_PAGES = 1000;
 
 type ScopeKind = 'repo' | 'machine';
 
@@ -394,10 +395,10 @@ export class ForensicsClient {
       const paging = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
       const read = await this.call<{
         rows: TimelineRow[];
-        nextCursor?: string;
+        nextCursor?: string | null;
         unreadable: number;
       }>(
-        `/forensics/investigations/${encodeURIComponent(investigationId)}/timeline?${windowQuery(window)}&limit=${PAGE_LIMIT}${paging}`
+        `/forensics/investigations/${encodeURIComponent(investigationId)}/timeline?${windowQuery(window)}&sort=ts:asc&limit=${PAGE_LIMIT}${paging}`
       );
       rows.push(...read.rows);
       unreadable += read.unreadable;
