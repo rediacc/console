@@ -87,7 +87,7 @@ export async function authorizeSubscriptionViaDeviceCode(
     method: 'POST',
     noAuth: true,
     serverUrl,
-    // The config's device key: this login replaces the config's previous token on the server.
+    // The config's device key: this login replaces the config's previous token on the server. The server sets a device-code token's lifetime itself (api-token.service.ts LOGIN_TOKEN_IDLE_MS and LOGIN_TOKEN_ABSOLUTE_MS), so no expiresInDays is sent here.
     body: { deviceKey: loginDeviceKey() },
   });
 

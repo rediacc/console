@@ -265,6 +265,9 @@ describe('loginDeviceKey', () => {
     expect(loginDeviceKey('one', dir)).toBe(one);
     expect(loginDeviceKey('two', dir)).not.toBe(one);
     expect(one).not.toContain('cfg-1');
+    // Only the id and the token file feed the key: rewriting every other field leaves it as it was.
+    writeFileSync(join(dir, 'one.json'), JSON.stringify({ id: 'cfg-1', secret: 'another-secret' }));
+    expect(loginDeviceKey('one', dir)).toBe(one);
     // The same id under another config name writes another token file, so it is another key.
     writeFileSync(join(dir, 'three.json'), JSON.stringify({ id: 'cfg-1' }));
     expect(loginDeviceKey('three', dir)).not.toBe(one);

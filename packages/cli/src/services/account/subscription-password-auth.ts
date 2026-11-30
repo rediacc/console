@@ -50,7 +50,7 @@ export function loginDeviceKey(
     };
     if (typeof parsed.id === 'string') configId = parsed.id;
   } catch {
-    // No config file yet: the token file still names the slot the login fills.
+    // No config file yet, or one that is unreadable, malformed or without an id: the token file still names the slot the login fills.
   }
   const tokenFile = getSubscriptionTokenFile(configName, configDir);
   return createHash('sha256').update(`rdc-login-device-v1|${configId}|${tokenFile}`).digest('hex');

@@ -220,7 +220,7 @@ describe('a remote config whose server is unreachable', () => {
     expect(run.stdout).not.toContain('cached-box');
   });
 
-  // Review df48a12a.1: a read-only workstation verb skips the session; a mutating one is judged by the kept member policy, and refused when none was kept.
+  // Review df48a12a.1: a read-only workstation verb skips the session; a mutating one is judged by the kept member policy, and refused when none was kept (the bare config init control below). The ops VM verbs are the exception (LOCAL_VM_COMMANDS, next).
   it('runs the read-only config current with no session kept, never asking the server', async () => {
     writeTokenFile(undefined);
     const run = await rdc('config', 'current');
@@ -232,6 +232,7 @@ describe('a remote config whose server is unreachable', () => {
   it('runs ops up offline with a kept member session, never asking the server or its member policy', async () => {
     writeTokenFile(MEMBER_CONTEXT);
     const run = await rdc('ops', 'up');
+    expect(run.code).toBe(0);
     expect(run.errors).not.toContain('POLICY_DENIED');
     expect(run.errors).not.toContain('POLICY_UNJUDGED');
     expect(runOps).toHaveBeenCalled();
@@ -241,6 +242,7 @@ describe('a remote config whose server is unreachable', () => {
   it('runs ops up offline with no session kept, never asking the server', async () => {
     writeTokenFile(undefined);
     const run = await rdc('ops', 'up');
+    expect(run.code).toBe(0);
     expect(run.errors).not.toContain('POLICY_UNJUDGED');
     expect(runOps).toHaveBeenCalled();
     expect(serverFetch).not.toHaveBeenCalled();

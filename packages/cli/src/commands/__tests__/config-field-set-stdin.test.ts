@@ -72,5 +72,8 @@ describe('config field set --new', () => {
     await fieldSet('-x');
     expect(readStdinValue).not.toHaveBeenCalled();
     expect(languageOf(state.applied[0])).toBe('-x');
+    await fieldSet('--');
+    expect(readStdinValue).not.toHaveBeenCalled();
+    expect(languageOf(state.applied[1])).toBe('--');
   });
 });
