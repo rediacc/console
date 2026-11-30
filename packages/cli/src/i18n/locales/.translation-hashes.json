@@ -3,7 +3,7 @@
     "algorithm": "crc32",
     "sourceLanguage": "en",
     "keyCount": 3395,
-    "sourceCommit": "c7c0ac71844735a3f7c7bb0ddcaad2d367fa5cd0"
+    "sourceCommit": "9b742b0fca4748aa721e353abe719e81f3ca02a3"
   },
   "hashes": {
     "cli.description": "201cb399",
@@ -1353,7 +1353,7 @@
     "commands.mcp.serve.description": "979de622",
     "commands.mcp.serve.descriptionShort": "979de622",
     "commands.mcp.serve.timeoutOption": "8682b4e2",
-    "commands.notices.description": "c0a5747e",
+    "commands.notices.description": "fe4d0954",
     "commands.notices.descriptionShort": "1072a377",
     "commands.ops.check.allPassed": "6fe17cd3",
     "commands.ops.check.description": "3bcbbb08",

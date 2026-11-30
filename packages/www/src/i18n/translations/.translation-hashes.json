@@ -3,7 +3,7 @@
     "algorithm": "crc32",
     "sourceLanguage": "en",
     "keyCount": 6074,
-    "sourceCommit": "2f630895edfbf73850a44cde4788fa69c28688c1"
+    "sourceCommit": "2b386c690defed5aa1367af86c7b5b4c4281ceaf"
   },
   "hashes": {
     "announcement.link": "767605c6",
@@ -5812,7 +5812,7 @@
     "pages.telemetryPolicy.toc.title": "952e560c",
     "pages.termsOfService.contact.description": "02163328",
     "pages.termsOfService.contact.title": "dd0a3b6f",
-    "pages.termsOfService.hero.effectiveDate": "546fd6f1",
+    "pages.termsOfService.hero.effectiveDate": "b03dda38",
     "pages.termsOfService.hero.title": "53539c70",
     "pages.termsOfService.meta.description": "b061e69a",
     "pages.termsOfService.meta.keywords": "2d67fdcb",
