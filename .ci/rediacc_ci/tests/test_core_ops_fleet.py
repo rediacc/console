@@ -88,9 +88,9 @@ def bare_ops_remedies(root: pathlib.Path) -> list[str]:
     texts = [p for d, g in TEXT_GLOBS for p in sorted((root / d).glob(g))]
     texts += [root / f for f in TEXT_FILES if (root / f).is_file()]
     for path in texts:
-        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            if BARE_OPS.search(line):
-                found.append("%s:%d: %s" % (path.relative_to(root), n, line.strip()[:120]))
+        for n, row in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if BARE_OPS.search(row):
+                found.append("%s:%d: %s" % (path.relative_to(root), n, row.strip()[:120]))
     return found
 
 

@@ -92,6 +92,9 @@ class _Export:
     def get(self, _route):
         return 200, {"items": self.items}
 
+    def post(self, _route, _body):
+        raise AssertionError("export never posts")
+
 
 def _export_item(**extra):
     return {
@@ -177,7 +180,9 @@ def test_a_note_is_never_given_a_reproduction_order():
 
 def test_note_classification_round_trips_through_the_triage_note():
     cls = classify.parse_reply(_reply(), _note())
-    back, extra = classify.classification_from_note(classify.note_for(cls, "x clause"))
+    decoded = classify.classification_from_note(classify.note_for(cls, "x clause"))
+    assert decoded is not None
+    back, extra = decoded
     assert back == cls
     assert extra == ["x clause"]
 
@@ -316,6 +321,7 @@ def test_note_target_names_the_one_doc_or_command_description(tree):
         "packages/www/src/content/docs/en/backup-guide.md"
     )
     target = plangen.note_target(_note(cites="repo up"), tree)
+    assert target is not None
     assert "rdc repo up" in target
     assert "command-docs.ts" in target
     assert "cli.json" in target

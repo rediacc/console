@@ -5,10 +5,14 @@ import json
 import os
 import shutil
 import subprocess
+from typing import TYPE_CHECKING
 
 import pytest
 
 from rediacc_ci.ops import bench_store, login_bench
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 SEED = base64.b32encode(b"bench-seed-0123456789").decode().rstrip("=")
 CODE = "RC1-0123ABCD-4567EFGH-89JKMNPQ-RSTVWXYZ"
@@ -119,6 +123,12 @@ def _never_unwrap(_material, _code):
     raise AssertionError("the unlock probe ran")
 
 
+def _record(sink, value, result):
+    """Append `value` to `sink` and answer `result`: a recording fake in one lambda."""
+    sink.append(value)
+    return result
+
+
 def _kw(**extra):
     return {"now": lambda: FIXED_NOW, "sleep": lambda _s: None, **extra}
 
@@ -188,13 +198,13 @@ def test_node_unwrap_raises_on_a_malformed_answer_instead_of_reading_it_as_a_wro
 @pytest.mark.parametrize(("opens", "rc"), [(True, 0), (False, 1)])
 def test_status_reads_only_and_never_prints_the_code(tmp_path, capsys, opens, rc):
     account = FakeAccount()
-    seen = []
+    seen: list[str] = []
     result = bench_store.status(
         "eu",
         ENV,
         **_kw(
             api=account,
-            unwrap=lambda _m, c: seen.append(c) or opens,
+            unwrap=lambda _m, c: _record(seen, c, opens),
             directory=str(tmp_path),
         ),
     )
@@ -518,18 +528,18 @@ def test_a_failed_bws_write_records_no_state(tmp_path):
     ],
 )
 def test_bad_arguments_exit_2_before_any_credential(argv, monkeypatch):
-    ran = []
+    ran: list[Sequence[str]] = []
     monkeypatch.delenv("REDIACC_BWS_PROFILES", raising=False)
-    assert bench_store.main(argv, run=lambda a, _e: ran.append(a) or 0) == 2
+    assert bench_store.main(argv, run=lambda a, _e: _record(ran, a, 0)) == 2
     assert ran == []
 
 
 def test_main_reexecutes_under_the_region_login_profile(monkeypatch):
-    ran = []
+    ran: list[Sequence[str]] = []
     monkeypatch.delenv("REDIACC_BWS_PROFILES", raising=False)
     assert (
         bench_store.main(
-            ["provision", "--region", "us", "--dry-run"], run=lambda a, _e: ran.append(a) or 0
+            ["provision", "--region", "us", "--dry-run"], run=lambda a, _e: _record(ran, a, 0)
         )
         == 0
     )
