@@ -2937,16 +2937,16 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 6,
+      "open": 4,
+      "done": 7,
       "open_sigs": [
         "03822076",
-        "0e3725c2",
         "490a43e9",
         "6e6e5335",
         "a2c23333"
       ],
       "done_sigs": [
+        "0e3725c2",
         "1e383f2b",
         "5ef9241c",
         "6a561cf2",

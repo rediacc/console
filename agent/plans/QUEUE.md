@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 12 of 134 plans done, 1736 of 2283 boxes done (76%).
+Promoted: 12 of 134 plans done, 1737 of 2283 boxes done (76%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -189,7 +189,7 @@ Promoted: 12 of 134 plans done, 1736 of 2283 boxes done (76%).
 | 126 | PLAN-cloud-inventory.md | 12/30 | 18 open |
 | 127 | PLAN-preprod-simulation.md | 0/11 | 11 open |
 | 128 | PLAN-ciquick-gate-contract.md | 13/18 | 5 open |
-| 129 | PLAN-netaudit-cost.md | 6/11 | 5 open |
+| 129 | PLAN-netaudit-cost.md | 7/11 | 4 open |
 | 130 | PLAN-ui-defect-classes.md | 15/16 | 1 open |
 | 131 | PLAN-cli-vocabulary.md | 13/15 | 2 open |
 | 132 | PLAN-ai-composer.md | 6/7 | 1 open |
