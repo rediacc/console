@@ -511,10 +511,10 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 201 | 9 | 1 | 24541 |
-| `agent/plans/PLAN-console-ai-assistant.md` | approved | 164 | 3 | 14 | 34487 |
+| `agent/plans/PLAN-console-ai-assistant.md` | approved | 166 | 1 | 16 | 34892 |
 | `agent/plans/PLAN-console-ai-credits.md` | approved | 140 | 4 | 11 | 26570 |
 | `agent/plans/PLAN-console-ai-feedback.md` | approved | 102 | 1 | 8 | 17778 |
-| `agent/plans/PLAN-console-ai-in-pages.md` | approved | 103 | 2 | 8 | 17443 |
+| `agent/plans/PLAN-console-ai-in-pages.md` | approved | 104 | 1 | 9 | 17588 |
 | `agent/plans/PLAN-console-ai-providers.md` | approved | 149 | 2 | 13 | 26107 |
 | `agent/plans/PLAN-console-animations.md` | approved | 99 | 2 | 7 | 14357 |
 | `agent/plans/PLAN-console-audit-r2.md` | approved | 129 | 2 | 11 | 22460 |

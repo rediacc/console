@@ -949,6 +949,32 @@
       "open_sigs": [],
       "done_sigs": []
     },
+    "agent/plans/PLAN-cli-vocabulary.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 15,
+      "done": 0,
+      "open_sigs": [
+        "0b3ac46a",
+        "224aaf47",
+        "35e344a1",
+        "44bc4f8c",
+        "458a12c2",
+        "6341d2f5",
+        "7b6bc466",
+        "87beb290",
+        "8cc08fdb",
+        "98989793",
+        "dc065423",
+        "e361f90e",
+        "e7798c73",
+        "f65305b1",
+        "ffeeadb0"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-cloud-inventory.md": {
       "status": "approved",
       "owner": "d778be9d",
@@ -1141,12 +1167,10 @@
       "owner": "9b22c347",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 14,
+      "open": 1,
+      "done": 16,
       "open_sigs": [
-        "4a23af14",
-        "62309d70",
-        "e85200b3"
+        "4a23af14"
       ],
       "done_sigs": [
         "141ac6df",
@@ -1154,6 +1178,7 @@
         "2f931b8c",
         "3e3d0041",
         "436b5f1b",
+        "62309d70",
         "6ea5827d",
         "aa4f5836",
         "ab8e1842",
@@ -1162,7 +1187,8 @@
         "c28073e0",
         "c308f2d8",
         "c9e75130",
-        "ce5d6b97"
+        "ce5d6b97",
+        "e85200b3"
       ]
     },
     "agent/plans/PLAN-console-ai-credits.md": {
@@ -1218,15 +1244,15 @@
       "owner": "9b22c347",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 8,
+      "open": 1,
+      "done": 9,
       "open_sigs": [
-        "4a23af14",
-        "4cd2161d"
+        "4a23af14"
       ],
       "done_sigs": [
         "03415e93",
         "1e013e21",
+        "4cd2161d",
         "83ca5876",
         "84d33d0b",
         "8a3d3128",

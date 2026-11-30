@@ -97,10 +97,11 @@ D13. **Accessibility.** `aria-live="polite"` announces each finished message onc
   Accept: `(cd packages/shared && npx vitest run src/config-crypto/__tests__/ai-conversation.test.ts)` rc 0 with an AAD-swap control that fails to open; `(cd packages/cli && npx vitest run src/services/ai/__tests__/conversation-store.test.ts)` rc 0, including an unreachable account route that never fails the turn.
     (ticked) 2026-11-25T16:37:46Z by d778be9d: AI5 executor half: sealed conversation store, recorder, mode and approval routes recheck grand and step-up; server.ts registration owed by AP7; landed 0795985db5. DEPS-WAIVED: used prerequisites landed, wiring owed by its own box
     (corrected 2026-11-27T07:36Z, review f247b1d6.2) the review cites ce5d6b97, a lease-side sha that the cherry-pick rewrote; the landed sha in the tick above resolves on this tree (`git cat-file -t` prints commit) and ce5d6b97 does not, so the tick names the right commit
-- [ ] AI6 [writer] The sealed conversation store, account half, and the AI routes: the `ai_conversations`, `ai_messages` and `user_ai_preferences` tables on the tenant shard, the executor-token message write, session reads of conversations and branches, mode change, approval submit with plan 2's server step-up for destructive and grand commands, transcription relay and preferences.
+- [x] AI6 [writer] The sealed conversation store, account half, and the AI routes: the `ai_conversations`, `ai_messages` and `user_ai_preferences` tables on the tenant shard, the executor-token message write, session reads of conversations and branches, mode change, approval submit with plan 2's server step-up for destructive and grand commands, transcription relay and preferences.
   Owns: private/account/src/routes/console-ai.ts, private/account/src/db/schema.ts, private/account/src/db/scope-registry.ts, private/account/drizzle/*_ai_console.sql, private/account/src/services/ai-conversation.service.ts, private/account/tests/integration/console-ai-conversations.test.ts
   Depends on: PLAN-console-ai-providers.md#AP9, PLAN-console-run-index.md#RI1, PLAN-console-confirm-stepup.md#CF3.
   Accept: `(cd private/account && npx vitest run tests/integration/console-ai-conversations.test.ts)` rc 0, with a cross-org read refused, a body with a plaintext field refused, and a destructive approval without step-up refused; `npm run check:ci-account-scope-audit` rc 0.
+    (ticked) 2026-11-30T09:16:07Z by d778be9d: AI6 store: 0109 tables, executor write :543, session reads :618/:636, mode :667, approvals :690, transcription :757, preferences :920; R2 bodies 881519ee..253d336b; history UI 25984f0e commit:253d336bf2
 - [x] AI7 [writer] The timeline components: run card, plan checklist, command rows with collapsible output, table, status and choice-chip result cards, the batch approve card and the hand-off to plan 2's dialogs, registered as a block kind in plan 4's stream, with English strings in `aiTimeline.json`.
   Owns: private/account/web/src/components/ai/timeline/**, private/account/web/src/components/console/runs/** (the AI block-kind registration only), private/account/web/src/i18n/locales/en/aiTimeline.json
   Depends on: AI6, PLAN-console-run-index.md#RI8, PLAN-console-confirm-stepup.md#CF4.
@@ -132,11 +133,12 @@ D13. **Accessibility.** `aria-live="polite"` announces each finished message onc
   Depends on: AI3, AI4, PLAN-console-audit-r2.md#AU1, PLAN-console-audit-r2.md#AU5.
   Accept: `(cd packages/cli && npx vitest run src/services/ai/__tests__/approval-audit.test.ts)` rc 0, with a sensitive option value absent from every emitted event; `npm run check:ci-audit-coverage` rc 0.
     (ticked) 2026-11-26T12:22:07Z by d778be9d: AI12 approval, judge, refusal and mode events emitted by approval-audit.ts and mapped to console.ai.* (approval-audit 6 passed, check:ci-audit-coverage rc 0); judge join now asserts the held tool call id, ai-routes+approval-audit 44 passed on the merged tree commit:50195438d5 plan:agent/plans/PLAN-console-ai-assistant.md
-- [ ] AI13 [writer] Playwright keyboard and IME contract specs: Enter, Shift+Enter, Esc stop, a CDP composition that does not send, the approval card keyboard flow, jump-to-latest focus, and the simple-view switch.
+- [x] AI13 [writer] Playwright keyboard and IME contract specs: Enter, Shift+Enter, Esc stop, a CDP composition that does not send, the approval card keyboard flow, jump-to-latest focus, and the simple-view switch.
   (corrected 2026-11-23, ruling C42) This spec runs against the scripted provider of PLAN-console-ai-providers.md#AP13 under TEST_MODE; no real provider key reaches CI.
   Owns: private/account/e2e/tests/27-console/27-1*-ai-*.test.ts
   Depends on: AI7, AI8, AI9, AI15.
   Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-10-ai-keyboard.test.ts --project=chromium)` rc 0.
+    (ticked) 2026-11-30T09:16:09Z by d778be9d: AI13 keyboard and IME specs in 27-10 and 27-11, passing after the chat rebuild (25984f0e) commit:25984f0e44
 - [x] AI14 [writer] The credits chip for enterprise orgs on Rediacc-provided AI, reading plan 10's ledger balance beside the token chip.
   Owns: private/account/web/src/components/ai/chat/CreditsChip.tsx, private/account/web/src/components/ai/chat/__tests__/credits-chip.test.tsx
   Depends on: AI8, PLAN-console-ai-credits.md#AC10.

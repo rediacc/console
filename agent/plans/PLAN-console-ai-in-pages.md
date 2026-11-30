@@ -88,11 +88,12 @@ D6. **Strings** live in an `aiPages` namespace in all 13 locales.
   Accept: `npm run check:i18n` and `npm run check:ci-i18n-account-key-usage` rc 0.
     (ticked) 2026-11-25T22:11:41Z by d778be9d: AX8 present: aiPages fully translated in 12 locales, check:i18n rc 0, web typecheck rc 0. DEPS-WAIVED: AX7 landed
     (corrected 2026-11-27T04:16Z by CL-W-AGENT-2) npm run check:ci-i18n-account-key-usage rc 0 (review d5f57e15.1)
-- [ ] AX9 [writer] Playwright spec: the bar on a machine page opens the chat with the machine chip, a routed failed `backup status` row shows a suggestion, Dismiss hides it across a reload, and a background task's result card appears after navigating away, all keyboard-operable.
+- [x] AX9 [writer] Playwright spec: the bar on a machine page opens the chat with the machine chip, a routed failed `backup status` row shows a suggestion, Dismiss hides it across a reload, and a background task's result card appears after navigating away, all keyboard-operable.
   (corrected 2026-11-23, ruling C42) This spec runs against the scripted provider of PLAN-console-ai-providers.md#AP13 under TEST_MODE; no real provider key reaches CI.
   Owns: private/account/e2e/tests/27-console/27-4*-ai-pages.test.ts
   Depends on: AX2, AX6, AX7.
   Accept: `(cd private/account/e2e && npx playwright test tests/27-console/27-40-ai-pages.test.ts --project=chromium)` rc 0.
+    (ticked) 2026-11-30T09:16:10Z by d778be9d: AX9 spec in 27-40 (:139,:180,:232) and 27-41 (:113), passing in the CHT-1 lease commit:25984f0e44
 - [ ] LP-bench [live] Deploy the branch's account and proxy Workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), break one bench backup strategy so its next run fails, see the suggestion on the machine page, run Diagnose as a background task on the BWS Anthropic key (C41), close the tab, and find the result card on return; proxy-ready runs as additional verification.
   Accept: live-proof bench account-smoke
 
