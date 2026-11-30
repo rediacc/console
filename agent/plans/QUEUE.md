@@ -338,21 +338,22 @@ Promoted: 12 of 129 plans done, 1673 of 2214 boxes done (75%).
 11. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
 12. agent/plans/PLAN-family-loop-migrate.md -- P3, proposed, in progress (1 of 10 boxes ticked), dep-blocked
 13. agent/plans/PLAN-zot-manifest-list-commit.md -- P3, proposed, in progress (1 of 9 boxes ticked), dep-blocked
-14. agent/plans/PLAN-cli-vocabulary.md -- P1, approved, not started
-15. agent/plans/PLAN-console-private.md -- P1, proposed, not started
-16. agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md -- P1, executing, not started
-17. agent/plans/PLAN-stop-hook-retro-20261117.md -- P1, ready, not started
-18. agent/plans/PLAN-terms-region-notice.md -- P1, proposed, not started
-19. agent/plans/PLAN-ui-defect-classes.md -- P1, draft, not started, dep-blocked
-20. agent/plans/PLAN-ghcr-registry-cleanup.md -- P2, proposed, not started
-21. agent/plans/PLAN-multicluster-local-suite.md -- P2, proposed, not started, dep-blocked
-22. agent/plans/PLAN-portal-analytics.md -- P2, proposed, not started
-23. agent/plans/PLAN-stop-hook-retro-20261122.md -- P2, ready, not started
-24. agent/plans/PLAN-tutorial-recorder-licence.md -- P2, proposed, not started
-25. agent/plans/PLAN-www-funnel-truthfulness.md -- P2, proposed, not started
-26. agent/plans/PLAN-cncf-conformance.md -- P3, approved, not started
-27. agent/plans/PLAN-partner-sales-track.md -- P3, proposed, not started
-28. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
-29. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked
-30. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, not started, dep-blocked
+14. agent/plans/PLAN-ai-composer.md -- P1, approved, not started, dep-blocked
+15. agent/plans/PLAN-cli-vocabulary.md -- P1, approved, not started
+16. agent/plans/PLAN-console-private.md -- P1, proposed, not started
+17. agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md -- P1, executing, not started
+18. agent/plans/PLAN-stop-hook-retro-20261117.md -- P1, ready, not started
+19. agent/plans/PLAN-terms-region-notice.md -- P1, proposed, not started
+20. agent/plans/PLAN-ui-defect-classes.md -- P1, draft, not started, dep-blocked
+21. agent/plans/PLAN-ghcr-registry-cleanup.md -- P2, proposed, not started
+22. agent/plans/PLAN-multicluster-local-suite.md -- P2, proposed, not started, dep-blocked
+23. agent/plans/PLAN-portal-analytics.md -- P2, proposed, not started
+24. agent/plans/PLAN-stop-hook-retro-20261122.md -- P2, ready, not started
+25. agent/plans/PLAN-tutorial-recorder-licence.md -- P2, proposed, not started
+26. agent/plans/PLAN-www-funnel-truthfulness.md -- P2, proposed, not started
+27. agent/plans/PLAN-cncf-conformance.md -- P3, approved, not started
+28. agent/plans/PLAN-partner-sales-track.md -- P3, proposed, not started
+29. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
+30. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked
+31. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, not started, dep-blocked
 <!-- queue:generated:end -->
