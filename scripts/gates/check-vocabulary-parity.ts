@@ -72,6 +72,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { parseSync } from 'oxc-parser';
@@ -1147,12 +1148,69 @@ function debtControls(add: (name: string, ok: boolean, detail?: unknown) => void
   );
 }
 
+/** --write-baseline's two refusals, driven through the real writeBaseline with console.error captured. */
+function writeBaselineControls(add: (name: string, ok: boolean, detail?: unknown) => void): void {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vocab-wb-'));
+  const entry: DebtEntry = { path: 'a.md', count: 1, box: 'W1', blocker: 'BLOCKER: x' };
+  const run = (abs: string, drain?: typeof drainDebt): { rc: number; err: string } => {
+    const lines: string[] = [];
+    const real = console.error;
+    console.error = (...a: unknown[]) => void lines.push(a.join(' '));
+    try {
+      const rc = writeBaseline(
+        abs,
+        { entries: [entry] },
+        { entries: [entry], problems: [] },
+        new Map([['a.md', [] as RetiredHit[]]]),
+        new Map(),
+        drain
+      );
+      return { rc, err: lines.join('\n') };
+    } finally {
+      console.error = real;
+    }
+  };
+  try {
+    const missing = run(path.join(dir, 'absent.json'));
+    add(
+      'CONTROL: --write-baseline refuses a missing debt file and does not say the drain only removes',
+      missing.rc === 1 &&
+        missing.err.includes('does not exist') &&
+        !missing.err.includes('The drain only removes'),
+      missing
+    );
+    const present = path.join(dir, 'debt.json');
+    fs.writeFileSync(present, '{"entries":[]}\n');
+    const grow = run(present, (debt) => ({
+      next: [...debt, { ...entry, path: 'new.md' }],
+      removed: [],
+      lowered: [],
+      added: ['new.md'],
+    }));
+    add(
+      'CONTROL: --write-baseline refuses growth, names the added entry and says the drain only removes',
+      grow.rc === 1 &&
+        grow.err.includes('new.md') &&
+        grow.err.includes('GAIN 1') &&
+        grow.err.includes('The drain only removes'),
+      grow
+    );
+    add(
+      'CONTROL: a refused --write-baseline leaves the debt file untouched',
+      fs.readFileSync(present, 'utf8') === '{"entries":[]}\n'
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function controls(): ControlCase[] {
   const out: ControlCase[] = [];
   const add = (name: string, ok: boolean, detail?: unknown): void => {
     out.push({ name, ok, detail: ok ? undefined : JSON.stringify(detail ?? '').slice(0, 600) });
   };
   matcherControls(add);
+  writeBaselineControls(add);
   tableControls(add);
   debtControls(add);
   return out;
@@ -1263,12 +1321,13 @@ function navProblems(): { count: number; problems: string[] } {
   };
 }
 
-function writeBaseline(
+export function writeBaseline(
   debtAbs: string,
   debtRaw: Record<string, unknown>,
   debt: { entries: DebtEntry[]; problems: string[] },
   counts: ReadonlyMap<string, RetiredHit[]>,
-  present: ReadonlyMap<string, boolean>
+  present: ReadonlyMap<string, boolean>,
+  drain: typeof drainDebt = drainDebt
 ): number {
   if ([...present.values()].some((v) => !v)) {
     console.error(
@@ -1280,7 +1339,7 @@ function writeBaseline(
     for (const p of debt.problems) console.error(`${RED}✗${NC} ${p}`);
     return 1;
   }
-  const d = drainDebt(debt.entries, counts);
+  const d = drain(debt.entries, counts);
   const verdict = writeBaselineVerdict({
     baselineExists: fs.existsSync(debtAbs),
     firstSeedFlag: false,
@@ -1293,7 +1352,7 @@ function writeBaseline(
         noun: 'retired-path debt entry',
         previousCount: debt.entries.length,
         newCount: d.next.length,
-      })}\n  The drain only removes; rename the command instead.`
+      })}${verdict.kind === 'would-grow' ? '\n  The drain only removes; rename the command instead.' : ''}`
     );
     return 1;
   }
