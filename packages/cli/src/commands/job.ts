@@ -341,9 +341,8 @@ async function runJobLogs(jobId: string, options: MachineJobOptions): Promise<vo
         await replayJobLogs(conn, jobId, followOptions, cursor);
         return;
       }
-      // Under a machine-readable -o the replayed events ARE the answer, one per spool line, so a reader counts them as
-      // `--since-line` counts lines (the console's job page resumes on that count). The terminal renderer printed step
-      // text to stderr and dropped info logs, which left the job page with no log and no steps (bench-eu 2026-11-30).
+      // Under a machine-readable -o the replayed events ARE the answer, one per spool line, so a reader counts them as `--since-line` counts lines (the console's job page resumes on that count).
+      // The terminal renderer printed step text to stderr and dropped info logs, which left the job page with no log and no steps (bench-eu 2026-11-30).
       const events: RenetEvent[] = [];
       await replayJobLogs(
         conn,
