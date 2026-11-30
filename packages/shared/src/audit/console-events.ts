@@ -168,28 +168,55 @@ const aiMode = z.strictObject({
   }),
 });
 
+/** An AI context note's shape in an audit object (PLAN-ai-context-feedback Design 11): never its text. */
+const aiContextNoteShape = {
+  category: z.enum(['docs', 'commands', 'tools', 'errors', 'other']),
+  citeCount: z.number().int().min(0).max(8),
+};
+
+// A sent bug report: the console send path (PLAN-console-ai-feedback D6) or the CLI-token path, which carries only the id.
+const bugReportSent = z.strictObject({
+  feedbackId: z.string().min(1).max(100),
+  runId: z.string().min(1).max(128).optional(),
+  pathKey: z.string().min(1).max(200).optional(),
+  fingerprint: z.string().min(1).max(128).optional(),
+  messageLength: z.number().int().min(0).optional(),
+  digest: digest.optional(),
+});
+
+// A named AI context note: the row it filed, its digest and its shape.
+const namedNoteSent = z.strictObject({
+  source: z.literal('ai-context'),
+  feedbackId: z.string().min(1).max(100),
+  fingerprint: z.string().min(1).max(128),
+  digest,
+  ...aiContextNoteShape,
+});
+
+// An anonymous AI context note: the actor (the envelope) and the note's shape only, never an id or digest that would join the actor to the row.
+const anonymousNoteSent = z.strictObject({
+  source: z.literal('ai-context'),
+  anonymous: z.literal(true),
+  ...aiContextNoteShape,
+});
+
 const feedbackSent = z.strictObject({
   ...envelope,
   type: z.literal('console.feedback.sent'),
-  data: z.strictObject({
-    feedbackId: z.string().min(1).max(100),
-    /** The console send path (PLAN-console-ai-feedback D6); the CLI-token path carries only the id. */
-    runId: z.string().min(1).max(128).optional(),
-    pathKey: z.string().min(1).max(200).optional(),
-    fingerprint: z.string().min(1).max(128).optional(),
-    messageLength: z.number().int().min(0).optional(),
-    digest: digest.optional(),
-  }),
+  data: z.union([bugReportSent, namedNoteSent, anonymousNoteSent]),
 });
 
-// A declined offer: who and which run; the decline request carries no draft, so there is no text to leave out.
+// A declined offer: who, and which run for a bug report or `source: 'ai-context'` for a note; a decline carries no draft, so there is no text to leave out.
 const feedbackDeclined = z.strictObject({
   ...envelope,
   type: z.literal('console.feedback.declined'),
-  data: z.strictObject({
-    runId: z.string().min(1).max(128),
-    pathKey: z.string().min(1).max(200),
-  }),
+  data: z.union([
+    z.strictObject({
+      runId: z.string().min(1).max(128),
+      pathKey: z.string().min(1).max(200),
+    }),
+    z.strictObject({ source: z.literal('ai-context') }),
+  ]),
 });
 
 const isoWindow = {
