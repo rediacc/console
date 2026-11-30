@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { WK_BENCH_ORIGIN } from '../../../../packages/shared/src/config/well-known.generated.js';
 
 /**
  * The domain root answers the two icon paths clients probe (/favicon.ico, /apple-touch-icon.png)
@@ -41,7 +42,7 @@ describe('root icon routes', () => {
   ])('%s answers 200 from %s', async (path, asset) => {
     const seen: string[] = [];
     const res = await worker.fetch(
-      new Request(`https://bench-eu.rediacc.cloud${path}`),
+      new Request(`${WK_BENCH_ORIGIN}${path}`),
       envWithAssets(seen),
       {} as ExecutionContext
     );
@@ -52,18 +53,18 @@ describe('root icon routes', () => {
   it('keeps redirecting the bare root to the portal', async () => {
     const seen: string[] = [];
     const res = await worker.fetch(
-      new Request('https://bench-eu.rediacc.cloud/'),
+      new Request(`${WK_BENCH_ORIGIN}/`),
       envWithAssets(seen),
       {} as ExecutionContext
     );
     expect(res.status).toBe(302);
-    expect(res.headers.get('location')).toBe('https://bench-eu.rediacc.cloud/account/');
+    expect(res.headers.get('location')).toBe(`${WK_BENCH_ORIGIN}/account/`);
     expect(seen).toEqual([]);
   });
 
   it('still answers 404 for other root paths', async () => {
     const res = await worker.fetch(
-      new Request('https://bench-eu.rediacc.cloud/other.png'),
+      new Request(`${WK_BENCH_ORIGIN}/other.png`),
       envWithAssets([]),
       {} as ExecutionContext
     );
