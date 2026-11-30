@@ -114,25 +114,35 @@ function check(name: string, ok: boolean, r: Run): void {
  * closure, and an ordinary shared helper with the same shape stays in (so the pruning is the two named files only).
  */
 function pruningControls(): void {
-  const [table] = [...LOOKUP_TABLE_FILES];
+  const tables = [...LOOKUP_TABLE_FILES];
+  if (tables.length === 0) {
+    console.error(
+      `${RED}✗${NC} LOOKUP_TABLE_FILES is empty; the pruning controls would pass vacuously.`
+    );
+    process.exit(1);
+  }
   const deps: Record<string, string[]> = {
-    'a.tsx': [table as string, 'lib/helper.ts', 'b.tsx'],
-    [table as string]: ['only-via-table.tsx'],
+    'a.tsx': [...tables, 'lib/helper.ts', 'b.tsx'],
     'lib/helper.ts': ['only-via-helper.tsx'],
     'b.tsx': [],
-    'only-via-table.tsx': [],
     'only-via-helper.tsx': [],
   };
+  for (const [i, table] of tables.entries()) {
+    deps[table] = [`only-via-table-${i}.tsx`];
+    deps[`only-via-table-${i}.tsx`] = [];
+  }
   const project = {
     module: (f: string) => (f in deps ? { deps: deps[f] } : undefined),
   } as unknown as Project;
   const reached = closure(project, 'a.tsx', new Set());
   const none: Run = { rc: null, out: JSON.stringify(reached) };
-  check(
-    'CONTROL: a lookup table and the modules only it imports are pruned from a route closure',
-    !reached.includes(table as string) && !reached.includes('only-via-table.tsx'),
-    none
-  );
+  for (const [i, table] of tables.entries()) {
+    check(
+      `CONTROL: lookup table ${table} and the modules only it imports are pruned from a route closure`,
+      !reached.includes(table) && !reached.includes(`only-via-table-${i}.tsx`),
+      none
+    );
+  }
   check(
     'CONTROL: an ordinary shared helper and its imports stay in the closure',
     reached.includes('lib/helper.ts') && reached.includes('only-via-helper.tsx'),
