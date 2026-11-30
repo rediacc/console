@@ -482,7 +482,7 @@
           "deploy": "tree",
           "what": "the CLI built from the clean head tree reads its subscription from the bench account server through the target's rdc config (eu-bench, or the us-bench or asia-bench config for a `--region` run)",
           "steps": [
-            {"id": "subscription", "argv": ["./rdc.sh", "--config", "{config}", "subscription", "status"]}
+            {"id": "subscription", "argv": ["./rdc.sh", "--config", "{config}", "plan", "status"]}
           ]
         },
         "www-smoke": {

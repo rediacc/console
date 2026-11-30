@@ -111,6 +111,10 @@ class Fake:
             return "deploy_proxy"
         if "rediacc_ci.enterprise.proof" in argv:
             return "enterprise"
+        if list(argv[-2:]) == ["plan", "status"]:
+            return (
+                "subscription"  # the cli-bench step keeps its id; the command is `rdc plan status`
+            )
         for word in ("subscription", "status", "--version"):
             if word in argv:
                 return word.lstrip("-")
