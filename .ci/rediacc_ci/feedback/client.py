@@ -35,6 +35,9 @@ VERDICT_BATCH_MAX = 100
 TRIAGE_NOTE_MAX = 1024
 # PLAN-rdc-feedback R12; the account's FEEDBACK_STATUSES (packages/shared/src/feedback/schema.ts).
 STATUSES = ("new", "screening", "quarantined", "confirmed", "planned", "fixed", "rejected")
+# The export's `source` (PLAN-ai-context-feedback D14): an item from an older account carries none and reads as `cli`.
+SOURCES = ("cli", "console", "ai-context")
+DEFAULT_SOURCE = "cli"
 VERDICT_KEYS = ("status", "fixedIn", "planRef", "category", "triageNote")
 FINGERPRINT = re.compile(r"^[0-9a-f]{64}$")
 # The `since` the account accepts (zod `datetime()`: UTC, `Z`, optional fraction).
@@ -108,11 +111,12 @@ def export(
             and isinstance(item.get("lastSeenAt"), str)
             and ISO_INSTANT.match(item["lastSeenAt"])
             and _window_counts_ok(item)
+            and item.setdefault("source", DEFAULT_SOURCE) in SOURCES
         ):
             bad += 1
     if bad:
         raise FeedbackError(
-            "GET %s answered %d malformed item(s) of %d: no fingerprint, status or lastSeenAt "
+            "GET %s answered %d malformed item(s) of %d: no fingerprint, status, lastSeenAt or source "
             "of the expected shape, or a 24 h count (%s) that is not a non-negative integer "
             "pair" % (EXPORT_ROUTE, bad, len(items), ", ".join(WINDOW_COUNT_FIELDS))
         )

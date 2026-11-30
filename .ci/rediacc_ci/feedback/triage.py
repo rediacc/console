@@ -278,10 +278,31 @@ def _low_count(item: Mapping[str, Any]) -> bool:
     )
 
 
-def stage2(result: RegionResult, verdicts: Verdicts, complete: Callable[[str], str] | None) -> None:
-    """Classify each unclassified `new` or `screening` survivor. An unavailable classifier stops the stage; a pending reply skips only its report."""
+NOTE_NOT_MEANINGFUL = "not-meaningful"
+NOTE_CITE_UNRESOLVED = "cite-unresolved"
+
+
+def note_decision(
+    item: Mapping[str, Any], cls: classify.Classification, root: Path
+) -> tuple[str, str]:
+    """(status, extra clause) of an AI context note, decided without reproduction (PLAN-ai-context-feedback D15): `confirmed` when the reply is meaningful, not suspicious and every citation resolves on the tree under `root`; otherwise `rejected`, the clause naming why."""
+    if not cls.meaningful or cls.suspicious:
+        return "rejected", NOTE_NOT_MEANINGFUL
+    if not classify.cites_resolve(classify.cites_of(item), root):
+        return "rejected", NOTE_CITE_UNRESOLVED
+    return "confirmed", ""
+
+
+def stage2(
+    result: RegionResult,
+    verdicts: Verdicts,
+    complete: Callable[[str], str] | None,
+    root: Path | None = None,
+) -> None:
+    """Classify each unclassified `new` or `screening` survivor. An unavailable classifier stops the stage; a pending reply skips only its report. `root` is the tree an AI context note's citations resolve on (default the repository)."""
     if complete is None:
         return
+    root = root or paths.repo_root()
     for item in result.survivors:
         if item["status"] not in SCREENABLE or item.get("category"):
             continue
@@ -305,8 +326,11 @@ def stage2(result: RegionResult, verdicts: Verdicts, complete: Callable[[str], s
                 fields["category"] = cls.category
             verdicts.set(fp, **fields)
             continue
-        status = "rejected" if not cls.meaningful and _low_count(item) else "screening"
-        extra = "not meaningful, low count" if status == "rejected" else ""
+        if classify.is_ai_context(item):
+            status, extra = note_decision(item, cls, root)
+        else:
+            status = "rejected" if not cls.meaningful and _low_count(item) else "screening"
+            extra = "not meaningful, low count" if status == "rejected" else ""
         verdicts.set(
             fp, status=status, category=cls.category, triageNote=classify.note_for(cls, extra)
         )
@@ -437,6 +461,9 @@ def stage5(
                 % (result.region, fp[:SHORT_FP])
             )
             continue
+        if classify.is_ai_context(item):
+            _note_plan(result, item, parsed[0], (verdicts, opts, deps, now, root))
+            continue
         try:
             written = plangen.write(
                 root, item, parsed[0], now, opts.me or plangen.DEFAULT_OWNER, opts.dry_run
@@ -451,6 +478,50 @@ def stage5(
             "%s %s planned %s%s"
             % (result.region, fp[:SHORT_FP], written.rel, "" if written.created else " (existing)")
         )
+
+
+def _note_plan(
+    result: RegionResult,
+    item: Mapping[str, Any],
+    cls: classify.Classification,
+    ctx: tuple[Verdicts, Options | ReproOptions, Deps, datetime, Path],
+) -> None:
+    """Stage 5 for a confirmed AI context note (PLAN-ai-context-feedback D16): a worklist item under `--me` when it cites exactly one resolvable target, otherwise a box in the ongoing PLAN-feedback-ai-context.md. Without `--me`, or on a dry run, a worklist item is named and not filed."""
+    verdicts, opts, deps, now, root = ctx
+    fp = item["fingerprint"]
+    short = fp[:SHORT_FP]
+    try:
+        target = plangen.note_target(item, root)
+        if target is None:
+            written = plangen.write_note_box(
+                root, item, cls, now, opts.me or plangen.DEFAULT_OWNER, opts.dry_run
+            )
+            result.plans.append(written)
+            verdicts.set(fp, status="planned", planRef=written.name)
+            deps.out(
+                "%s %s planned %s%s"
+                % (result.region, short, written.rel, "" if written.created else " (existing)")
+            )
+            return
+        if opts.dry_run or not opts.me:
+            deps.out(
+                "%s %s note worklist item not filed (%s)"
+                % (result.region, short, "dry run" if opts.dry_run else "no --me")
+            )
+            return
+        text = plangen.note_item_text(item, cls, opts.me, target)
+    except plangen.PlanError as exc:
+        log.error("%s %s: %s" % (result.region, short, exc))
+        result.plan_errors.append(fp)
+        return
+    rc, out = deps.capture([*critical.worklist_cmd(), "--add", opts.me, text])
+    match = critical.ADDED_ID.search(out or "")
+    if rc != 0 or match is None:
+        log.error("%s %s: worklist --add exited %d" % (result.region, short, rc))
+        result.plan_errors.append(fp)
+        return
+    verdicts.set(fp, status="planned", planRef="worklist-%s" % match.group(1))
+    deps.out("%s %s planned worklist #%s" % (result.region, short, match.group(1)))
 
 
 def _complete_for(opts: Options, deps: Deps) -> Callable[[str], str] | None:
@@ -547,7 +618,7 @@ def run_region(region: str, opts: Options, cursor: Path, deps: Deps) -> RegionRe
     now = deps.now()
     result = decide(region, items)
     verdicts = Verdicts(result.verdicts)
-    stage2(result, verdicts, complete)
+    stage2(result, verdicts, complete, opts.plans_root)
     if complete is None:
         # `--no-classify`: a survivor still open with no category was never classified, and a cursor moved past it would keep it from every later run (review 23cc895b.1).
         result.unclassified = sum(
