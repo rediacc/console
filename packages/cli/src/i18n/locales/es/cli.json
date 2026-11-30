@@ -31,7 +31,7 @@
       },
       "description": "Gestionar estrategias de copia de seguridad, sus ejecuciones programadas y los artefactos que producen: declarar una estrategia para un repositorio, ejecutarla o restaurarla a demanda, e inspeccionar los archivos que escribió en un endpoint de almacenamiento.",
       "descriptionShort": "Gestionar copias de seguridad",
-      "drNudge": "El almacenamiento de configuración no está habilitado: las credenciales de tu repositorio (frases de contraseña LUKS) solo existen en este host, así que una restauración bare-metal no puede recuperarlas. Habilítalo con \"rdc config remote enable\" para sincronizarlas dentro del blob de configuración cifrado.",
+      "drNudge": "El almacenamiento de configuración no está habilitado: las credenciales de tu repositorio (frases de contraseña LUKS) solo existen en este host, así que una restauración bare-metal no puede recuperarlas. Habilítalo con \"rdc vault enable\" para sincronizarlas dentro del blob de configuración cifrado.",
       "list": {
         "descriptionShort": "Listar artefactos de copia de seguridad en una máquina",
         "description": "Listar artefactos de copia de seguridad en una máquina.",
@@ -734,7 +734,7 @@
         },
         "push": {
           "merged": "{{count}} certificado(s) con mayor vigencia fusionado(s) en {{machine}}",
-          "noCache": "No se encontró caché de certificados. Ejecutar 'rdc machine infra cert pull <machine>' primero",
+          "noCache": "No se encontró caché de certificados. Ejecutar 'rdc machine infra tls pull <machine>' primero",
           "uploaded": "{{count}} certificado(s) subido(s) a {{machine}}",
           "uploading": "Subiendo certificados en caché a {{machine}}...",
           "upToDate": "Los certificados en {{machine}} están actualizados"
@@ -909,7 +909,6 @@
       "remote": {
         "conflictRetryExhausted": "La configuración \"{{config}}\" sigue en conflicto con otro dispositivo tras 3 intentos. Vuelve a ejecutar el comando.",
         "preconditionFailed": "Configuración \"{{config}}\": el servidor rechazó un cambio que elimina {{paths}}, porque este dispositivo no pudo demostrar que había visto los valores guardados. Actualiza con \"{{cmd}}\" y vuelve a ejecutar el comando.",
-        "description": "Gestionar conexión de almacenamiento remoto de configuración",
         "disable": {
           "descriptionShort": "Desconectar del almacenamiento remoto y guardar configuración localmente",
           "description": "Desconectar del almacenamiento remoto y guardar configuración localmente",
@@ -1056,7 +1055,7 @@
         "restore": {
           "descriptionShort": "Publicar una versión anterior de esta configuración como su versión más reciente",
           "description": "Publicar una versión anterior de esta configuración como su versión más reciente",
-          "argVersion": "Versión que se restaurará (consulta rdc config remote versions)",
+          "argVersion": "Versión que se restaurará (consulta rdc vault versions)",
           "confirm": "¿Publicar el contenido de la versión {{version}} de la configuración \"{{config}}\" como una versión nueva sobre la versión {{current}}? Cada dispositivo lo recibirá en su próxima descarga.",
           "invalidVersion": "La versión debe ser un número entero positivo; se recibió \"{{version}}\".",
           "alreadyCurrent": "La versión {{version}} ya es la versión actual de la configuración \"{{config}}\"; no hay nada que restaurar.",
@@ -1143,7 +1142,7 @@
       "embeddedTitle": "Binarios integrados (transportados por renet):",
       "gplHeader": "Disponibilidad de fuente GPL:",
       "header": "Rediacc es software propietario distribuido bajo la licencia de Rediacc; los siguientes componentes de terceros se distribuyen junto con él bajo sus propias licencias.\n\nComponentes de terceros incluidos con rdc:",
-      "licensesUnavailable": "El texto completo de THIRD_PARTY_LICENSES se genera en el momento de la compilación y solo se incluye con las compilaciones de lanzamiento. En modo de desarrollo, ejecuta la compilación de la CLI para generarlo, o consulta las atribuciones por componente con: rdc credits"
+      "licensesUnavailable": "El texto completo de THIRD_PARTY_LICENSES se genera en el momento de la compilación y solo se incluye con las compilaciones de lanzamiento. En modo de desarrollo, ejecuta la compilación de la CLI para generarlo, o consulta las atribuciones por componente con: rdc legal credits"
     },
     "datastore": {
       "attach": {
@@ -1607,7 +1606,7 @@
         "list": {
           "descriptionShort": "Listar proveedores de nube configurados",
           "description": "Listar proveedores de nube configurados",
-          "noProviders": "No hay proveedores de nube configurados. Agrega con: rdc machine provider add <name>"
+          "noProviders": "No hay proveedores de nube configurados. Agrega con: rdc provider add <name>"
         },
         "remove": {
           "descriptionShort": "Eliminar configuración de proveedor de nube",
@@ -1629,11 +1628,11 @@
         "optionBaseDomain": "Dominio base para infraestructura (ej. example.com). Implica --infra",
         "optionImage": "Anular imagen de SO predeterminada",
         "optionNoInfra": "Omitir configuración de infraestructura (proxy + DNS)",
-        "optionProvider": "Nombre del proveedor de nube (de machine provider add)",
+        "optionProvider": "Nombre del proveedor de nube (de provider add)",
         "optionRegion": "Anular región predeterminada",
         "optionSshUser": "Nombre de usuario SSH para la nueva VM (predeterminado: root)",
         "optionType": "Anular tipo de instancia predeterminado",
-        "providerRequired": "Proveedor de nube \"{{name}}\" no encontrado. Agregar con: rdc machine provider add <name>",
+        "providerRequired": "Proveedor de nube \"{{name}}\" no encontrado. Agregar con: rdc provider add <name>",
         "provisioning": "Aprovisionando {{name}} en {{provider}} ({{region}})...",
         "settingUp": "Ejecutando configuración de la máquina...",
         "sshReady": "Conexión SSH establecida",
@@ -1757,7 +1756,7 @@
         "fetching": "Obteniendo estado de {{machine}}...",
         "healthCheck": "Modo de verificación de salud - sale con código 2 si hay algún no saludable",
         "infrastructure": "Infraestructura",
-        "licenseBackupBlocked": "\nCOPIAS DE SEGURIDAD BLOQUEADAS: {{repositoryGuid}} ha sido rechazado por el sistema de licencias desde {{at}} ({{reason}}). {{message}}\nLas copias de seguridad programadas para este repositorio no se están ejecutando. Vuelve a emitir con: rdc subscription refresh",
+        "licenseBackupBlocked": "\nCOPIAS DE SEGURIDAD BLOQUEADAS: {{repositoryGuid}} ha sido rechazado por el sistema de licencias desde {{at}} ({{reason}}). {{message}}\nLas copias de seguridad programadas para este repositorio no se están ejecutando. Vuelve a emitir con: rdc plan refresh",
         "servicesAllStable": "Todos los servicios están estables",
         "servicesUnstableFound": "{{count}} servicio(s) inestable(s) encontrado(s)",
         "stabilityCheck": "Modo de verificación de estabilidad - sale con código 2 si hay algún fallido/reiniciando",
@@ -1912,7 +1911,7 @@
         "leavePending": "La vista previa {{name}} sigue activa hasta que todos los servidores hayan vuelto: {{machines}}. Ejecute `rdc preview leave` de nuevo cuando estén accesibles.",
         "licenceNotIssued": "el servidor de cuentas no emitió ninguna licencia",
         "licenceRefused": "{{repo}} en {{machine}} no se licenció desde {{server}}: {{reason}}. Sigue en ejecución y se puede detener e iniciar; el crecimiento se rechaza hasta que el plan lo admita.",
-        "licencesFailed": "Las licencias de {{machine}} no se movieron a la cuenta real: {{detail}}. Ejecute: rdc subscription refresh -m {{machine}} --adopt-origin",
+        "licencesFailed": "Las licencias de {{machine}} no se movieron a la cuenta real: {{detail}}. Ejecute: rdc plan refresh -m {{machine}} --adopt-origin",
         "licencesRelicensed": "{{machine}}: licenciado de nuevo desde {{server}}: {{repos}}.",
         "notActive": "Esta configuración no está en una vista previa.",
         "reprovisionFailed": "la ranura de renet fijada es {{slot}} y falló el reaprovisionamiento: {{detail}}",
@@ -2797,7 +2796,7 @@
         "optionTlsCert": "Archivo de certificado en formato PEM (con --tls byo) que cubra ambos dominios",
         "optionTlsKey": "Archivo de la clave privada de ese certificado (con --tls byo)",
         "optionTlsCa": "Certificado de CA del que depende el certificado del servidor, usado para la comprobación de estado",
-        "optionLicence": "auto (predeterminado): un certificado de delegación de la cuenta registrada con sesión iniciada. free se rechaza: un servidor local necesita una cuenta registrada (rdc subscription login)",
+        "optionLicence": "auto (predeterminado): un certificado de delegación de la cuenta registrada con sesión iniciada. free se rechaza: un servidor local necesita una cuenta registrada (rdc auth login)",
         "optionCert": "Archivo de certificado de delegación para una instalación sin conexión; debe nombrar la clave generada en la máquina",
         "optionImage": "Imagen del servidor que ejecutar (por defecto: ghcr.io/rediacc/server:latest)",
         "optionImageFile": "Archivo de imagen guardado (docker save) que se envía en lugar de descargarla",
@@ -2807,7 +2806,7 @@
         "optionBwsProject": "Copiar además las claves generadas a este proyecto de Bitwarden Secrets Manager; sin esta opción ninguna clave sale de la máquina",
         "optionRotate": "Con --bws-project, reemplazar un valor almacenado que difiera en lugar de rechazarlo",
         "optionYes": "No preguntar nada: usar los valores por defecto y rechazar un valor que falte",
-        "help": "Pasos, en orden (cada uno queda registrado, así que una nueva ejecución omite lo ya hecho):\n  preflight  sudo -n, arquitectura, puertos 80 y 443, espacio en disco y desfase del reloj\n  setup      rdc machine setup, cuando falta renet\n  dns        mostrar los registros A y AAAA y esperar hasta que ambos dominios se resuelvan a la máquina\n  tls        Let's Encrypt, Cloudflare DNS-01 o un certificado existente\n  repo       crear el repositorio y aplicar la plantilla elite\n  keys       generar todas las claves en la máquina, en el secrets.env del repositorio\n  licence    --cert; si no, un certificado de la cuenta registrada con sesión iniciada\n  image      descargar la imagen en la máquina o enviar --image-file\n  up         iniciar el servidor y esperar a https://<domain>/health\n  owner      crear la cuenta del propietario\n\nUna instalación necesita una cuenta registrada: inicie sesión con rdc subscription login (Community o superior) antes de ejecutarla, o pase --cert. La licencia gratuita anónima no puede ejecutar un servidor local, así que una instalación sin ninguna de las dos se rechaza antes de tocar la máquina.\nCrear el repositorio requiere aceptar los Términos del servicio: en una ejecución desatendida, pase la opción raíz --accept-terms (o defina RDC_ACCEPT_TERMS=1).\nUna máquina aún no registrada se añade con --ip y --user. Una VM en la nube se crea antes con rdc machine provision.\nLos registros DNS se muestran y nunca se escriben en la zona de un cliente.\nEn un terminal la instalación termina con un paquete de recuperación de un solo uso. Guárdelo en un lugar seguro: nunca se registra ni forma parte de --output json, y rdc server backup lo muestra de nuevo más adelante.",
+        "help": "Pasos, en orden (cada uno queda registrado, así que una nueva ejecución omite lo ya hecho):\n  preflight  sudo -n, arquitectura, puertos 80 y 443, espacio en disco y desfase del reloj\n  setup      rdc machine setup, cuando falta renet\n  dns        mostrar los registros A y AAAA y esperar hasta que ambos dominios se resuelvan a la máquina\n  tls        Let's Encrypt, Cloudflare DNS-01 o un certificado existente\n  repo       crear el repositorio y aplicar la plantilla elite\n  keys       generar todas las claves en la máquina, en el secrets.env del repositorio\n  licence    --cert; si no, un certificado de la cuenta registrada con sesión iniciada\n  image      descargar la imagen en la máquina o enviar --image-file\n  up         iniciar el servidor y esperar a https://<domain>/health\n  owner      crear la cuenta del propietario\n\nUna instalación necesita una cuenta registrada: inicie sesión con rdc auth login (Community o superior) antes de ejecutarla, o pase --cert. La licencia gratuita anónima no puede ejecutar un servidor local, así que una instalación sin ninguna de las dos se rechaza antes de tocar la máquina.\nCrear el repositorio requiere aceptar los Términos del servicio: en una ejecución desatendida, pase la opción raíz --accept-terms (o defina RDC_ACCEPT_TERMS=1).\nUna máquina aún no registrada se añade con --ip y --user. Una VM en la nube se crea antes con rdc machine provision.\nLos registros DNS se muestran y nunca se escriben en la zona de un cliente.\nEn un terminal la instalación termina con un paquete de recuperación de un solo uso. Guárdelo en un lugar seguro: nunca se registra ni forma parte de --output json, y rdc server backup lo muestra de nuevo más adelante.",
         "step": "Paso: {{step}}",
         "skipped": "Paso {{step}}: ya completado, omitido",
         "done": "El servidor de cuentas se está ejecutando en https://{{domain}}",
@@ -2820,15 +2819,15 @@
         "optionBundle": "Directorio del paquete sin conexión escrito por 'rdc server bundle'",
         "optionSigner": "Huella que imprimió 'rdc server bundle'; el bundle debe estar firmado con esa clave",
         "optionOffline": "Instalar sin conexión desde --bundle: sin llamadas a upstream, al registro ni al gestor de paquetes",
-        "helpOffline": "Entorno aislado: cree el bundle con conexión mediante rdc server bundle --out <dir>. rdc server install --offline --bundle <dir> lo verifica, carga la imagen del proxy, configura la máquina sin conexión y no llama a nada externo. La instalación se detiene en el paso de licencia y escribe una solicitud: emita un certificado con conexión (rdc server licence mint) y vuelva a ejecutar con --cert."
+        "helpOffline": "Entorno aislado: cree el bundle con conexión mediante rdc server bundle --out <dir>. rdc server install --offline --bundle <dir> lo verifica, carga la imagen del proxy, configura la máquina sin conexión y no llama a nada externo. La instalación se detiene en el paso de licencia y escribe una solicitud: emita un certificado con conexión (rdc server cert mint) y vuelva a ejecutar con --cert."
       },
       "status": {
         "descriptionShort": "Mostrar el estado, el nivel, el certificado y la imagen de un servidor instalado",
         "description": "Mostrar el estado, el nivel, el certificado y la imagen de un servidor instalado",
         "certRefused": "RECHAZADO ({{reason}}) el {{at}}",
-        "certRefusedRun": "ejecute: rdc server licence {{domain}}",
-        "certExpired": "El certificado de licencia ha caducado: no se emiten nuevas licencias de repositorio, pero los servicios en ejecución siguen funcionando. Instale un certificado nuevo (rdc server licence).",
-        "certExpiring": "El certificado de licencia caduca en {{days}} días; renuévelo (rdc server licence)"
+        "certRefusedRun": "ejecute: rdc server cert apply {{domain}}",
+        "certExpired": "El certificado de licencia ha caducado: no se emiten nuevas licencias de repositorio, pero los servicios en ejecución siguen funcionando. Instale un certificado nuevo (rdc server cert apply).",
+        "certExpiring": "El certificado de licencia caduca en {{days}} días; renuévelo (rdc server cert apply)"
       },
       "backup": {
         "descriptionShort": "Mostrar el paquete de recuperación (las claves) de un servidor instalado o escribirlo en un archivo",
@@ -2863,8 +2862,8 @@
         "keyMismatch": "{{file}} se emitió para una clave distinta de la generada en la máquina. Emita un certificado para la clave de la máquina.",
         "issuedKeyMismatch": "El servidor de cuentas emitió un certificado para una clave distinta de la generada en la máquina",
         "otherKey": "La suscripción ya tiene un certificado de delegación activo para otra clave ({{certId}}). Revóquelo en el portal y vuelva a ejecutar la instalación. {{error}}",
-        "missingScope": "Esta sesión no puede emitir un certificado de delegación. Ejecute `rdc subscription login` de nuevo como propietario o administrador con 2FA.",
-        "noCertForUpgrade": "No hay ningún certificado de delegación disponible: inicie sesión con `rdc subscription login` como propietario o administrador con 2FA, o indique --cert <file>",
+        "missingScope": "Esta sesión no puede emitir un certificado de delegación. Ejecute `rdc auth login` de nuevo como propietario o administrador con 2FA.",
+        "noCertForUpgrade": "No hay ningún certificado de delegación disponible: inicie sesión con `rdc auth login` como propietario o administrador con 2FA, o indique --cert <file>",
         "viaInbox": "El servidor aplicó el certificado desde su bandeja de certificados; no hizo falta reiniciar",
         "alreadyCurrent": "El servidor ya tiene este certificado ({{certId}}); no hay nada que aplicar",
         "rejected": "El servidor rechazó el certificado ({{reason}}): {{detail}}",
@@ -3011,18 +3010,18 @@
         "boxScriptFailed": "El comando en {{machine}} terminó con {{code}}: {{detail}}",
         "rdcFailed": "{{command}} falló (código de salida {{code}})",
         "rdcFailedDetail": "{{command}} falló (código de salida {{code}}): {{detail}}",
-        "accountRequired": "Un servidor local necesita una cuenta registrada y esta configuración no tiene ninguna sesión, así que no se cambió nada en la máquina. Inicie sesión con `rdc subscription login` (una cuenta registrada empieza en Community o superior) y vuelva a ejecutar esta instalación.",
-        "licenceFreeRefused": "--licence free se rechaza: un servidor local necesita una cuenta registrada, nunca la licencia gratuita anónima. Inicie sesión con `rdc subscription login` (Community o superior) y vuelva a ejecutar esta instalación sin --licence free.",
-        "freeTierInstalled": "{{domain}} se instaló con el nivel gratuito anónimo, que ya no ejecuta un servidor local. Licéncielo con `rdc server licence {{domain}}` después de iniciar sesión con `rdc subscription login`."
+        "accountRequired": "Un servidor local necesita una cuenta registrada y esta configuración no tiene ninguna sesión, así que no se cambió nada en la máquina. Inicie sesión con `rdc auth login` (una cuenta registrada empieza en Community o superior) y vuelva a ejecutar esta instalación.",
+        "licenceFreeRefused": "--licence free se rechaza: un servidor local necesita una cuenta registrada, nunca la licencia gratuita anónima. Inicie sesión con `rdc auth login` (Community o superior) y vuelva a ejecutar esta instalación sin --licence free.",
+        "freeTierInstalled": "{{domain}} se instaló con el nivel gratuito anónimo, que ya no ejecuta un servidor local. Licéncielo con `rdc server cert apply {{domain}}` después de iniciar sesión con `rdc auth login`."
       },
       "offline": {
         "archMismatch": "La máquina es {{box}}, pero el paquete es para {{bundle}}",
-        "awaitingCert": "Esperando un certificado de licencia. Lleve {{file}} a una máquina con conexión y ejecute: rdc server licence mint --request <file> --out cert.json. Después repita esta instalación con --cert cert.json (dominio {{domain}}).",
+        "awaitingCert": "Esperando un certificado de licencia. Lleve {{file}} a una máquina con conexión y ejecute: rdc server cert mint --request <file> --out cert.json. Después repita esta instalación con --cert cert.json (dominio {{domain}}).",
         "bundleNeedsOffline": "--bundle requiere --offline",
         "imageFromBundle": "--image, --image-file y --local-image son incompatibles con --bundle: la imagen del servidor viene del paquete",
         "loadFailed": "Falló la carga de {{image}} en el Docker de la máquina: {{detail}}",
         "loadingProxy": "Cargando la imagen del proxy {{image}} en el Docker de la máquina",
-        "mintNoLogin": "Emitir un certificado requiere una configuración con sesión iniciada (rdc subscription login)",
+        "mintNoLogin": "Emitir un certificado requiere una configuración con sesión iniciada (rdc auth login)",
         "missingEssentials": "Falta en la máquina (la configuración sin conexión no puede instalarlo): {{missing}}",
         "needsBundle": "--offline requiere --bundle <dir>",
         "needsSigner": "Un bundle necesita --signer <fingerprint>, la huella que imprimió 'rdc server bundle'",
@@ -3031,6 +3030,10 @@
         "noProxyImage": "El paquete no contiene la imagen del proxy {{ref}}",
         "requestInvalid": "{{file}} no es una solicitud de delegación escrita por una instalación sin conexión",
         "tlsByoOnly": "--tls {{tls}} necesita internet; use --tls byo con --tls-cert y --tls-key (--tls-ca para una CA privada)"
+      },
+      "cert": {
+        "descriptionShort": "Aplicar o generar el certificado de delegación de un servidor autoalojado",
+        "description": "Aplica un certificado de delegación a un servidor de cuentas autoalojado, desde la cuenta con sesión iniciada o con --cert, o genera uno sin conexión a partir de una solicitud de certificado."
       }
     },
     "shortcuts": {
@@ -3062,8 +3065,6 @@
           "unavailable": "  Activación: no se pudo consultar el estado de la cuenta"
         }
       },
-      "description": "Gestionar licencias y tokens de suscripción. Inicia sesión con login, inspecciona con status, reemite licencias con refresh.",
-      "descriptionShort": "Gestionar licencias de máquina y suscripción",
       "login": {
         "descriptionShort": "Autenticarse con un token API del portal web",
         "backupNeedsTwoFactor": "Sesión iniciada sin gestión del almacenamiento de copias de seguridad. Activa la autenticación en dos pasos en Ajustes, en {{url}}, y vuelve a iniciar sesión.",
@@ -3138,7 +3139,7 @@
         "success": "Licencia renovada e instalada",
         "adoptOrigin": "Reemite desde el servidor de cuenta de esta configuración las licencias que emitió otro servidor de cuenta, trasladándolas. Sin esta opción, esas licencias se dejan intactas.",
         "adoptOriginNeedsTarget": "--adopt-origin traslada las licencias de una máquina entera: pásalo junto con -m <machine>.",
-        "adoptOriginNeedsLogin": "--adopt-origin reemite las licencias desde el servidor de cuenta de esta configuración, lo que requiere iniciar sesión: ejecuta antes \"rdc subscription login\".",
+        "adoptOriginNeedsLogin": "--adopt-origin reemite las licencias desde el servidor de cuenta de esta configuración, lo que requiere iniciar sesión: ejecuta antes \"rdc auth login\".",
         "targetExclusive": "Pasa como máximo uno de -m o --repo. --repo ya deriva su propia máquina de la referencia.",
         "noLogin": {
           "renewing": "Renovando licencias con sus propias credenciales...",
@@ -3149,13 +3150,13 @@
           "repoNeedsLogin": "{{repositoryGuid}}: omitida, requiere inicio de sesión ({{detail}})",
           "repoFailed": "{{repositoryGuid}}: no se pudo renovar ({{detail}})",
           "failed": "No se pudo renovar {{count}} licencia(s); consulte las líneas anteriores. Iniciar sesión no cambia esto.",
-          "paidNote": "Sin iniciar sesión solo se renuevan las licencias que se renuevan por sí solas (licencias FREE); las licencias de pago requieren \"rdc subscription login\"."
+          "paidNote": "Sin iniciar sesión solo se renuevan las licencias que se renuevan por sí solas (licencias FREE); las licencias de pago requieren \"rdc auth login\"."
         }
       },
       "repo": {
         "status": {
           "blockedBackup": "  ! {{repositoryGuid}}: las copias de seguridad están BLOQUEADAS por el sistema de licencias desde {{at}} ({{reason}}). {{message}}",
-          "blockedBackupRemedy": "  Ejecuta 'rdc subscription refresh -m {{machineName}}' para volver a emitir la licencia; la marca se borra en la siguiente renovación exitosa.",
+          "blockedBackupRemedy": "  Ejecuta 'rdc plan refresh -m {{machineName}}' para volver a emitir la licencia; la marca se borra en la siguiente renovación exitosa.",
           "datastoreSuffix": " [almacén de datos {{datastoreId}}]",
           "empty": "  No hay licencias de repositorios instaladas",
           "entry": "  - {{repositoryGuid}}: {{freshness}}{{hardExpirySuffix}}",
@@ -3193,13 +3194,13 @@
         "elsewhereAbsent": "{{count}} no están en esta configuración ({{state}})",
         "elsewhereDeleted": "{{count}} eliminadas ({{state}})",
         "elsewhereSummary": "En otros sitios: {{items}}",
-        "listHint": "Para verlas: rdc subscription status --all",
+        "listHint": "Para verlas: rdc plan status --all",
         "noLiveLicences": "  Ningún repositorio de esta configuración tiene licencia todavía.",
         "optionAll": "Incluye también las licencias de repositorios eliminados y de los que no están en esta configuración",
         "othersHeader": "  Licencias eliminadas y desconocidas:",
         "overLimitCell": "SOBRE EL LÍMITE",
-        "refreshHint": "Renueva con: rdc subscription refresh",
-        "retireHint": "Lista las caducadas del todo para retirarlas: rdc subscription retire --expired (--apply las retira)",
+        "refreshHint": "Renueva con: rdc plan refresh",
+        "retireHint": "Lista las caducadas del todo para retirarlas: rdc plan retire --expired (--apply las retira)",
         "whereAbsent": "no está en esta configuración",
         "whereDeleted": "eliminado",
         "whereGone": "ya no está en {{machine}}"
@@ -3221,7 +3222,7 @@
         "description": "Retira la licencia de un repositorio que ya no existe, para que salga de los recuentos de licencias y de los avisos.",
         "argGuid": "GUID del repositorio, o al menos 8 caracteres de una licencia del informe de la cuenta",
         "optionForce": "Retira una licencia cuyo repositorio sigue en esta configuración y no ha caducado del todo",
-        "expiredDryRun": "Simulación: no se retiró nada. Para retirarlas: rdc subscription retire --expired --apply",
+        "expiredDryRun": "Simulación: no se retiró nada. Para retirarlas: rdc plan retire --expired --apply",
         "expiredFailed": "No se pudo retirar {{name}}: {{error}}",
         "expiredList": "{{count}} licencias caducadas del todo de repositorios que ya no existen:",
         "expiredNeedsConfig": "Esta configuración no tiene repositorios, así que --expired no puede saber qué licencias sobran. Elige la configuración con --config.",
@@ -3235,8 +3236,6 @@
         "optionApply": "Con --expired: retira las licencias listadas (sin esta opción, --expired solo las lista)"
       },
       "notices": {
-        "descriptionShort": "Lista los avisos de la cuenta: caducidad de licencias, estado de las copias de seguridad, renovaciones, certificados y términos",
-        "description": "Lista los avisos de la cuenta: caducidad de licencias, estado de las copias de seguridad, renovaciones, certificados y términos.",
         "optionAll": "Incluye los avisos descartados y todas las páginas, no solo los últimos 30 días",
         "optionUnread": "Solo los avisos sin leer",
         "optionMarkRead": "Marca como leídos los avisos listados",
@@ -3516,13 +3515,15 @@
       "acceptedUnreachable": "Aceptado: desconocido (servidor inaccesible)",
       "binding": "vinculante",
       "credits": "Avisos de terceros: {{command}}",
-      "description": "Muestra los enlaces de los documentos legales en su idioma junto con los enlaces vinculantes en inglés, la versión vigente de los Términos del Servicio con su suma de verificación y la URL del archivo, la aceptación registrada (del servidor de cuentas con la sesión iniciada, de esta configuración sin ella) y la entidad contratante. Los avisos de terceros están en rdc credits --licenses.",
+      "description": "Muestra los enlaces de los documentos legales en su idioma junto con los enlaces vinculantes en inglés, la versión vigente de los Términos del Servicio con su suma de verificación y la URL del archivo, la aceptación registrada (del servidor de cuentas con la sesión iniciada, de esta configuración sin ella) y la entidad contratante. Los avisos de terceros están en rdc legal credits --licenses.",
       "descriptionShort": "Mostrar los documentos legales, la versión de los Términos y su aceptación",
       "documentsTitle": "Documentos legales:",
       "entity": "Entidad contratante: {{name}}, {{register}} {{code}}, IVA {{vat}}, {{address}}",
       "notAccepted": "Aceptado: no aceptado",
       "terms": "Términos del Servicio: versión {{version}}, en vigor desde {{effective}}",
-      "upcoming": "La próxima versión {{version}} entra en vigor el {{effective}}"
+      "upcoming": "La próxima versión {{version}} entra en vigor el {{effective}}",
+      "groupDescriptionShort": "Mostrar los términos legales y los créditos de terceros",
+      "groupDescription": "Muestra con terms los documentos legales y las Condiciones del Servicio vigentes, y con credits los componentes de terceros incluidos en rdc."
     },
     "proxyBlocked": {
       "backupChurn": "un bucle de sondeos del lado del cliente que puede durar horas y debe olvidar su base al terminar",
@@ -3545,6 +3546,38 @@
       "serverCertMint": "Emite el certificado con el inicio de sesión de quien llama y lo escribe en el archivo de quien llama; un ejecutor remoto no tiene ninguno de los dos. Ejecútalo sin --proxy.",
       "serverStatus": "Localiza el servidor a través del registro de instalación local de quien llama; un ejecutor remoto no tiene ninguno. Ejecútalo sin --proxy.",
       "serverUpgrade": "Dirige comandos hijos y el registro de instalación local de quien llama (y con --local-image, el Docker de quien llama); un ejecutor remoto actuaría desde el suyo. Ejecútalo sin --proxy."
+    },
+    "auth": {
+      "descriptionShort": "Iniciar sesión de este dispositivo en el servidor de cuentas",
+      "description": "Inicia y cierra la sesión de este dispositivo en el servidor de cuentas. login y register comienzan el inicio de sesión, status muestra la identidad, el servidor y el token en uso, token genera un token de proxy de corta duración y logout elimina el token guardado.",
+      "status": {
+        "descriptionShort": "Mostrar la identidad, el servidor de cuentas y el token de este dispositivo",
+        "description": "Muestra con qué identidad ha iniciado sesión este dispositivo: la configuración, el servidor de cuentas, la organización, el equipo y la suscripción del token, y de dónde procede el token. Se lee en local; el plan y sus licencias están en rdc plan status.",
+        "none": "(ninguno)",
+        "config": "Configuración: {{config}}",
+        "server": "Servidor: {{server}}",
+        "organization": "Organización: {{organization}}",
+        "team": "Equipo: {{team}}",
+        "subscription": "Suscripción: {{subscription}}",
+        "tokenFromEnv": "Token: {{preview}} (de {{location}})",
+        "tokenFromFile": "Token: {{preview}} (guardado en {{location}})"
+      }
+    },
+    "plan": {
+      "descriptionShort": "Mostrar el plan y gestionar las licencias de máquinas y repositorios",
+      "description": "Muestra el plan, sus plazas de máquina y las licencias de los repositorios, vuelve a emitir licencias con refresh y retira las de los repositorios que ya no existen."
+    },
+    "notices": {
+      "descriptionShort": "Listar los avisos de la cuenta: caducidad de licencias, estado de las copias de seguridad, renovaciones, certificados y Condiciones",
+      "description": "Lista los avisos de la cuenta: caducidad de licencias, estado de las copias de seguridad, renovaciones, certificados y Condiciones."
+    },
+    "vault": {
+      "descriptionShort": "Sincronizar esta configuración mediante la bóveda cifrada",
+      "description": "Guarda esta configuración en la bóveda cifrada del servidor de cuentas y la mantiene sincronizada: activa y desactiva el vínculo, muestra su estado, lista y restaura versiones, actualiza la copia local y rota la clave de la organización."
+    },
+    "provider": {
+      "descriptionShort": "Gestionar los proveedores de nube para aprovisionar máquinas",
+      "description": "Gestiona los proveedores de nube que usa el aprovisionamiento de máquinas: añade uno con la variable de su token de API, lista los existentes o elimina uno."
     },
     "incident": {
       "description": "Declara, lee y cierra un incidente de la organización: el registro de la cuenta con sus relojes de plazos, el fork forense y la captura Full del repositorio, y la ventana de evidencias. Las lecturas requieren el ámbito forensics:read y declarar y cerrar requieren incident:manage; un inicio de sesión de la CLI incluye ambos para propietarios y administradores tras una aprobación elevada en el navegador, con un plan de pago.",
@@ -3717,7 +3750,7 @@
       "limitsGrantBlocked": "Los agentes no pueden cambiar los límites de recursos del repositorio grand \"{{name}}\": un tope más bajo puede terminar sus contenedores por OOM.\n\nUsuario: para permitirlo, defina REDIACC_ALLOW_GRAND_REPO={{name}} (o * para todos los repos) en su terminal antes de iniciar la sesión del agente. Un fork no necesita ninguna excepción.",
       "limitsGrantOverride": "No se aceptan excepciones iniciadas por un agente para un cambio de límites en el repositorio grand \"{{name}}\".\n\nNo intente definir REDIACC_ALLOW_GRAND_REPO. Solo el usuario puede autorizarlo antes de que se inicie el agente.",
       "policyDenied": "La política vigente no permite \"rdc {{command}}\". Los detalles indican la regla que lo rechazó.",
-      "policyUnjudged": "\"rdc {{command}}\" debe pasar por la política de la configuración \"{{name}}\", pero no se pudo abrir su sesión y este dispositivo no guarda ninguna evaluación de una sesión anterior, así que no se ejecutó nada: {{error}}\n\nRecupera el acceso (rdc subscription login, o rdc config remote status) y vuelve a ejecutarlo.",
+      "policyUnjudged": "\"rdc {{command}}\" debe pasar por la política de la configuración \"{{name}}\", pero no se pudo abrir su sesión y este dispositivo no guarda ninguna evaluación de una sesión anterior, así que no se ejecutó nada: {{error}}\n\nRecupera el acceso (rdc auth login, o rdc vault status) y vuelve a ejecutarlo.",
       "grandRepoDenied": "\"rdc {{command}}\" modificaría \"{{name}}\", un repositorio grand (producción), y la política vigente no permite cambios en repositorios grand.\n\nTrabaja en un fork:\n  rdc repo fork {{name}} --tag <tag-name>",
       "clusterOpsDenied": "\"rdc {{command}}\" es una operación de clúster, y la política vigente no permite operaciones de clúster.",
       "confirmationRequired": "\"rdc {{command}}\" es destructivo y modificaría \"{{name}}\", un repositorio grand (producción).\n\nPide confirmación al usuario y vuelve a ejecutar el mismo comando con {{flag}} {{value}}.",
@@ -3726,7 +3759,7 @@
       "confirmStale": "Esta confirmación ya no corresponde a la llamada. Vuelve a llamar a la herramienta para que se pida de nuevo.",
       "confirmByArgument": "Para continuar, pregunta al usuario y luego vuelve a llamar a {{tool}} con los mismos argumentos y confirm con el valor \"{{value}}\"."
     },
-    "authRequired": "Se requiere autenticación. Ejecute: rdc subscription login",
+    "authRequired": "Se requiere autenticación. Ejecute: rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend debe ser local o ceph",
       "countInvalid": "--count debe ser un entero no negativo",
@@ -3776,11 +3809,11 @@
       "backupStoreMismatch": "Rechazado: el repositorio \"{{repo}}\" en {{machine}} tiene una licencia emitida por {{installed}}, así que este comando de copia de seguridad usaría el almacén de copias de esa cuenta y no el de {{expected}}, el servidor de cuentas de la configuración \"{{config}}\". Ejecútalo con la configuración cuyo servidor de cuentas es {{installed}}.",
       "backupStoreUnreadable": "Rechazado: no se pudieron leer las licencias instaladas para el repositorio \"{{repo}}\" en {{machine}}, así que no se sabe qué almacén de copias de qué cuenta usaría este comando de copia de seguridad. Comprueba que sudo sin contraseña funciona en {{machine}} y vuelve a intentarlo.",
       "partialPlacement": "La colocación se detuvo a medio camino: {{placed}} máquina(s) completadas ({{placedNames}}) y {{remaining}} nunca se iniciaron ({{remainingNames}}). No se revirtió nada, así que las máquinas completadas conservan sus repositorios y sus puestos. Libera un puesto o aumenta el límite y vuelve a ejecutar: {{command}}",
-      "preflightTokenNotReady": "El token de suscripción no está listo. Ejecute: rdc subscription login. Despliegue en {{machine}} omitido.",
+      "preflightTokenNotReady": "El token de suscripción no está listo. Ejecute: rdc auth login. Despliegue en {{machine}} omitido.",
       "recoveryFailedNoKnownRepos": "Se encontraron repositorios en {{machine}} pero ninguno está registrado en tu configuración local. Lista tus repositorios rastreados con `rdc repo list`, luego reintenta.",
       "foreignOriginSkipped": "omitida: la emitió {{licenseOrigin}}, no el servidor de cuenta {{configOrigin}} de esta configuración (--adopt-origin la traslada)",
-      "recoveryFailedServerRejected": "El servidor de cuenta rechazó la emisión de licencia para el repositorio en \"{{machine}}\". Primer error: {{error}}. Ejecuta: rdc subscription refresh --repo <repo-ref> para más detalles.",
-      "recoveryFailedTokenNotReady": "Tu token de suscripción no está listo. Ejecuta: rdc subscription login, luego reintenta."
+      "recoveryFailedServerRejected": "El servidor de cuenta rechazó la emisión de licencia para el repositorio en \"{{machine}}\". Primer error: {{error}}. Ejecuta: rdc plan refresh --repo <repo-ref> para más detalles.",
+      "recoveryFailedTokenNotReady": "Tu token de suscripción no está listo. Ejecuta: rdc auth login, luego reintenta."
     },
     "freeLicense": {
       "offerPrompt": "Este comando necesita una licencia y no hay ninguna sesión iniciada. ¿Iniciar sesión o seguir con una licencia gratuita?",
@@ -3848,24 +3881,24 @@
     },
     "subscription": {
       "activationFailed": "Error en la activación de la máquina. Asegúrese de que su suscripción esté activa y que la ranura de máquina esté disponible.",
-      "notLoggedIn": "No ha iniciado sesión. Si trabaja de forma manual, ejecute `rdc subscription login`. En automatización, ejecute `rdc subscription login --token <token>` o defina `REDIACC_TOKEN`.",
-      "tokenRequired": "Se requiere token de suscripción. Establezca la variable de entorno REDIACC_TOKEN o ejecute `rdc subscription login` en su terminal.",
-      "tokenWarning": "No se encontró token de suscripción. Los comandos que requieren licencia (repo create, repo fork) fallarán. Establezca la variable de entorno REDIACC_TOKEN o ejecute `rdc subscription login` en su terminal.",
+      "notLoggedIn": "No ha iniciado sesión. Si trabaja de forma manual, ejecute `rdc auth login`. En automatización, ejecute `rdc auth login --token <token>` o defina `REDIACC_TOKEN`.",
+      "tokenRequired": "Se requiere token de suscripción. Establezca la variable de entorno REDIACC_TOKEN o ejecute `rdc auth login` en su terminal.",
+      "tokenWarning": "No se encontró token de suscripción. Los comandos que requieren licencia (repo create, repo fork) fallarán. Establezca la variable de entorno REDIACC_TOKEN o ejecute `rdc auth login` en su terminal.",
       "ipRebind": {
         "prompt": "Tu dirección IP ha cambiado. Introduce el código de 6 dígitos de tu app de autenticación para trasladar este inicio de sesión aquí:",
         "moved": "Este inicio de sesión ya funciona desde {{ip}}.",
         "wrongCode": "El código no es correcto. Te quedan {{remaining}} intentos antes de que se bloquee el traslado de este inicio de sesión.",
         "replayed": "Ese código ya se usó. Espera al siguiente código de tu app de autenticación e introdúcelo.",
-        "locked": "Demasiados códigos incorrectos. El traslado de este inicio de sesión a una nueva dirección IP queda bloqueado durante {{minutes}} min. Vuelve a intentarlo más tarde o ejecuta `rdc subscription login`.",
-        "disabled": "Demasiados códigos incorrectos: el traslado de este inicio de sesión a una nueva dirección IP queda desactivado para este token. Ejecuta `rdc subscription login` para volver a iniciar sesión.",
-        "reloginOnly": "Tu dirección IP ha cambiado y este inicio de sesión solo funciona desde la anterior. La autenticación en dos pasos está desactivada en esta cuenta, así que no se puede trasladar: ejecuta `rdc subscription login` para volver a iniciar sesión. Si activas la autenticación en dos pasos, la próxima vez bastará con un código de tu app de autenticación.",
+        "locked": "Demasiados códigos incorrectos. El traslado de este inicio de sesión a una nueva dirección IP queda bloqueado durante {{minutes}} min. Vuelve a intentarlo más tarde o ejecuta `rdc auth login`.",
+        "disabled": "Demasiados códigos incorrectos: el traslado de este inicio de sesión a una nueva dirección IP queda desactivado para este token. Ejecuta `rdc auth login` para volver a iniciar sesión.",
+        "reloginOnly": "Tu dirección IP ha cambiado y este inicio de sesión solo funciona desde la anterior. La autenticación en dos pasos está desactivada en esta cuenta, así que no se puede trasladar: ejecuta `rdc auth login` para volver a iniciar sesión. Si activas la autenticación en dos pasos, la próxima vez bastará con un código de tu app de autenticación.",
         "notFirstUse": "Este token no está ligado a la dirección IP desde la que se usó por primera vez, así que no se puede trasladar a otra. Revisa la vinculación de IP del token en el portal web.",
-        "nonInteractive": "Tu dirección IP ha cambiado y este inicio de sesión solo funciona desde la anterior. Para trasladarlo aquí, introduce el código de tu app de autenticación: ejecuta cualquier comando de rdc en una terminal interactiva (por ejemplo, `rdc subscription status`) o asigna a `REDIACC_IP_REBIND_CODE` el código actual de 6 dígitos y vuelve a ejecutar el comando. O ejecuta `rdc subscription login` para volver a iniciar sesión.",
+        "nonInteractive": "Tu dirección IP ha cambiado y este inicio de sesión solo funciona desde la anterior. Para trasladarlo aquí, introduce el código de tu app de autenticación: ejecuta cualquier comando de rdc en una terminal interactiva (por ejemplo, `rdc plan status`) o asigna a `REDIACC_IP_REBIND_CODE` el código actual de 6 dígitos y vuelve a ejecutar el comando. O ejecuta `rdc auth login` para volver a iniciar sesión.",
         "envCodeMalformed": "`REDIACC_IP_REBIND_CODE` debe ser el código de 6 dígitos de tu app de autenticación.",
-        "codeCommandFailed": "El programa de `REDIACC_IP_REBIND_CODE_COMMAND` ({{command}}) no devolvió ningún código de autenticación ({{detail}}), así que este inicio de sesión no se pudo trasladar a la nueva dirección IP. Corrige el programa, define `REDIACC_IP_REBIND_CODE` con el código actual de 6 dígitos o vuelve a iniciar sesión con `rdc subscription login`.",
+        "codeCommandFailed": "El programa de `REDIACC_IP_REBIND_CODE_COMMAND` ({{command}}) no devolvió ningún código de autenticación ({{detail}}), así que este inicio de sesión no se pudo trasladar a la nueva dirección IP. Corrige el programa, define `REDIACC_IP_REBIND_CODE` con el código actual de 6 dígitos o vuelve a iniciar sesión con `rdc auth login`.",
         "codeCommandMalformed": "imprimió algo distinto de un código de 6 dígitos",
-        "stillMismatched": "El servidor de cuentas sigue viendo otra dirección IP después del traslado. Puede que tu conexión alterne entre direcciones (por ejemplo, IPv4 e IPv6). Vuelve a ejecutar el comando o ejecuta `rdc subscription login`.",
-        "attemptsExhausted": "Tres códigos incorrectos seguidos. Vuelve a ejecutar el comando para intentarlo de nuevo, o ejecuta `rdc subscription login` para volver a iniciar sesión."
+        "stillMismatched": "El servidor de cuentas sigue viendo otra dirección IP después del traslado. Puede que tu conexión alterne entre direcciones (por ejemplo, IPv4 e IPv6). Vuelve a ejecutar el comando o ejecuta `rdc auth login`.",
+        "attemptsExhausted": "Tres códigos incorrectos seguidos. Vuelve a ejecutar el comando para intentarlo de nuevo, o ejecuta `rdc auth login` para volver a iniciar sesión."
       }
     },
     "sync": {
@@ -3993,7 +4026,7 @@
       "holderOther": "otro job",
       "orStopIt": "  O deténgalo: rdc job cancel {{id}} -m {{machine}}"
     },
-    "delegationCertRefused": "El certificado de licencia del servidor está rechazado ({{code}}); pida al operador que ejecute: rdc server licence",
+    "delegationCertRefused": "El certificado de licencia del servidor está rechazado ({{code}}); pida al operador que ejecute: rdc server cert apply",
     "preview": {
       "invalidName": "«{{name}}» no es un nombre de vista previa. Un nombre de vista previa es pv- seguido de tres palabras en minúsculas, por ejemplo pv-amber-river-stone.",
       "alreadyActive": "Esta configuración ya usa la vista previa {{name}}. Salga primero de esa vista previa.",
@@ -4307,8 +4340,8 @@
   },
   "warnings": {
     "licenseSignatureRefreshed": "Se actualizaron {{count}} licencia(s) de repositorio con firmas inválidas después de la actualización de renet",
-    "licenseSignatureRefreshFailed": "{{count}} licencia(s) de repositorio tienen firmas inválidas después de la actualización de renet. Ejecute: rdc subscription refresh -m <machine>",
-    "licenseForeignOriginSkipped": "La licencia de {{repo}} en {{machine}} se ha dejado intacta: la emitió {{licenseOrigin}}, y el servidor de cuenta de esta configuración es {{configOrigin}}. Sobrescribirla desde aquí rompe su cadena de renovación. Para mover las licencias de la máquina a {{configOrigin}}, ejecuta: rdc subscription refresh -m {{machine}} --adopt-origin",
+    "licenseSignatureRefreshFailed": "{{count}} licencia(s) de repositorio tienen firmas inválidas después de la actualización de renet. Ejecute: rdc plan refresh -m <machine>",
+    "licenseForeignOriginSkipped": "La licencia de {{repo}} en {{machine}} se ha dejado intacta: la emitió {{licenseOrigin}}, y el servidor de cuenta de esta configuración es {{configOrigin}}. Sobrescribirla desde aquí rompe su cadena de renovación. Para mover las licencias de la máquina a {{configOrigin}}, ejecuta: rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "El secreto {{name}} no tiene un nombre válido de variable de entorno; la sesión se inicia sin él."
   }
 }

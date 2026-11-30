@@ -487,7 +487,7 @@ describe('localExecutorService first-use onboarding', () => {
 
     expect(result.success).toBe(false);
     expect(result.errorCode).toBe('REPO_LICENSE_ISSUANCE_REQUIRED');
-    expect(result.error).toContain('rdc subscription login');
+    expect(result.error).toContain('rdc auth login');
   });
 
   it('reports no_known_repos guidance when recovery cannot match repos to local config', async () => {

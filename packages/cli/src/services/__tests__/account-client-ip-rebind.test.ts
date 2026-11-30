@@ -227,8 +227,8 @@ describe('accountServerFetch TOKEN_IP_MISMATCH rebind', () => {
     expect(mockAskInput).not.toHaveBeenCalled();
     expect(sent).toHaveLength(1);
     const message = (failure as Error).message;
-    expect(message).toContain('rdc subscription status');
-    expect(message).toContain('rdc subscription login');
+    expect(message).toContain('rdc plan status');
+    expect(message).toContain('rdc auth login');
     expect(failure).toMatchObject({ status: 403, code: 'TOKEN_IP_MISMATCH' });
   });
 
@@ -248,7 +248,7 @@ describe('accountServerFetch TOKEN_IP_MISMATCH rebind', () => {
     expect(mockAskInput).not.toHaveBeenCalled();
     expect(sent).toHaveLength(1);
     expect((failure as Error).message).toMatch(/Two-factor authentication is off/);
-    expect((failure as Error).message).toContain('rdc subscription login');
+    expect((failure as Error).message).toContain('rdc auth login');
     expect(failure).toMatchObject({ status: 403, code: 'TOKEN_IP_MISMATCH' });
   });
 

@@ -31,7 +31,7 @@
       },
       "description": "バックアップ戦略、そのスケジュール実行、および生成されるアーティファクトを管理する: リポジトリに対して戦略を宣言し、必要に応じて実行・復元し、ストレージエンドポイントに書き出されたアーカイブを確認する",
       "descriptionShort": "バックアップを管理する",
-      "drNudge": "Config-Storageが未設定です: リポジトリの認証情報（LUKSパスフレーズ）はこのホストにのみ存在するため、ベアメタル復元では復元できません。\"rdc config remote enable\" で設定し、暗号化されたconfig blob内に同期してください。",
+      "drNudge": "Config-Storageが未設定です: リポジトリの認証情報（LUKSパスフレーズ）はこのホストにのみ存在するため、ベアメタル復元では復元できません。\"rdc vault enable\" で設定し、暗号化されたconfig blob内に同期してください。",
       "list": {
         "descriptionShort": "マシン上のバックアップ成果物を一覧表示する",
         "description": "マシン上のバックアップアーティファクトを一覧表示する",
@@ -734,7 +734,7 @@
         },
         "push": {
           "merged": "より長い有効期限の証明書 {{count}} 件を {{machine}} にマージしました",
-          "noCache": "証明書キャッシュが見つかりません。先に 'rdc machine infra cert pull <machine>' を実行してください",
+          "noCache": "証明書キャッシュが見つかりません。先に 'rdc machine infra tls pull <machine>' を実行してください",
           "uploaded": "{{count}} 件の証明書を {{machine}} にアップロードしました",
           "uploading": "キャッシュされた証明書を {{machine}} にアップロード中...",
           "upToDate": "{{machine}} の証明書は最新です"
@@ -909,7 +909,6 @@
       "remote": {
         "conflictRetryExhausted": "設定 \"{{config}}\" は3回試行しても他のデバイスとの競合が解消されません。コマンドを再実行してください。",
         "preconditionFailed": "構成「{{config}}」: {{paths}} を削除する変更をサーバーが拒否しました。保存済みの値を確認したことを、このデバイスが証明できなかったためです。「{{cmd}}」で更新してから、コマンドを再実行してください。",
-        "description": "リモート設定ストレージ接続を管理",
         "disable": {
           "descriptionShort": "リモートストレージとの接続を解除し、設定をローカルに保存する",
           "description": "リモートストレージから切断し、設定をローカルに保存",
@@ -1056,7 +1055,7 @@
         "restore": {
           "descriptionShort": "この設定の過去のバージョンを最新バージョンとして公開する",
           "description": "この設定の過去のバージョンを最新バージョンとして公開",
-          "argVersion": "復元するバージョン (rdc config remote versions を参照)",
+          "argVersion": "復元するバージョン (rdc vault versions を参照)",
           "confirm": "設定 \"{{config}}\" のバージョン {{version}} の内容を、バージョン {{current}} の上に新しいバージョンとして公開しますか? すべてのデバイスが次回の取得時にこれを受け取ります。",
           "invalidVersion": "バージョンは正の整数で指定してください。指定された値: \"{{version}}\"",
           "alreadyCurrent": "バージョン {{version}} はすでに設定 \"{{config}}\" の現在のバージョンです。復元するものはありません。",
@@ -1143,7 +1142,7 @@
       "embeddedTitle": "組み込みバイナリ（renet が配布）:",
       "gplHeader": "GPL ソースの入手方法:",
       "header": "Rediacc は Rediacc ライセンスの下で配布されるプロプライエタリソフトウェアです。以下のサードパーティコンポーネントは、それぞれ独自のライセンスの下で同梱配布されています。\n\nrdc に同梱されているサードパーティコンポーネント:",
-      "licensesUnavailable": "THIRD_PARTY_LICENSES の全文はビルド時に生成され、リリースビルドにのみ同梱されます。開発モードでは、CLI のビルドを実行して生成するか、次のコマンドでコンポーネントごとのクレジットを表示してください: rdc credits"
+      "licensesUnavailable": "THIRD_PARTY_LICENSES の全文はビルド時に生成され、リリースビルドにのみ同梱されます。開発モードでは、CLI のビルドを実行して生成するか、次のコマンドでコンポーネントごとのクレジットを表示してください: rdc legal credits"
     },
     "datastore": {
       "attach": {
@@ -1607,7 +1606,7 @@
         "list": {
           "descriptionShort": "設定済みのクラウドプロバイダーを一覧表示する",
           "description": "設定済みクラウドプロバイダーをリスト表示する",
-          "noProviders": "クラウドプロバイダーが設定されていません。次のコマンドで追加してください: rdc machine provider add <name>"
+          "noProviders": "クラウドプロバイダーが設定されていません。次のコマンドで追加してください: rdc provider add <name>"
         },
         "remove": {
           "descriptionShort": "クラウドプロバイダーの設定を削除する",
@@ -1629,11 +1628,11 @@
         "optionBaseDomain": "インフラストラクチャのベースドメイン（例: example.com）。--infra を含む",
         "optionImage": "デフォルトOSイメージを上書き",
         "optionNoInfra": "インフラ設定をスキップ（プロキシ + DNS）",
-        "optionProvider": "クラウドプロバイダー名（machine provider addから）",
+        "optionProvider": "クラウドプロバイダー名（provider addから）",
         "optionRegion": "デフォルトリージョンを上書き",
         "optionSshUser": "新しいVMのSSHユーザー名（デフォルト: root）",
         "optionType": "デフォルトインスタンスタイプを上書き",
-        "providerRequired": "クラウドプロバイダー \"{{name}}\" が見つかりません。追加: rdc machine provider add <name>",
+        "providerRequired": "クラウドプロバイダー \"{{name}}\" が見つかりません。追加: rdc provider add <name>",
         "provisioning": "{{provider}} ({{region}}) で {{name}} をプロビジョニング中...",
         "settingUp": "マシンセットアップを実行中...",
         "sshReady": "SSH接続が確立されました",
@@ -1757,7 +1756,7 @@
         "fetching": "{{machine}} からステータスを取得中...",
         "healthCheck": "健全性チェックモード - 不健全なものがある場合はコード2で終了します",
         "infrastructure": "インフラストラクチャ",
-        "licenseBackupBlocked": "\nバックアップがブロックされています: {{repositoryGuid}} は {{at}} からライセンス認証によって拒否されています（{{reason}}）。{{message}}\nこのリポジトリのスケジュールされたバックアップは実行されていません。次のコマンドで再発行してください: rdc subscription refresh",
+        "licenseBackupBlocked": "\nバックアップがブロックされています: {{repositoryGuid}} は {{at}} からライセンス認証によって拒否されています（{{reason}}）。{{message}}\nこのリポジトリのスケジュールされたバックアップは実行されていません。次のコマンドで再発行してください: rdc plan refresh",
         "servicesAllStable": "すべてのサービスが安定しています",
         "servicesUnstableFound": "{{count}} 個の不安定なサービスが見つかりました",
         "stabilityCheck": "安定性チェックモード - 失敗/再起動中のものがある場合はコード2で終了します",
@@ -1912,7 +1911,7 @@
         "leavePending": "すべてのサーバーが戻るまで、プレビュー {{name}} は有効のままです: {{machines}}。到達できるようになったら、もう一度 `rdc preview leave` を実行してください。",
         "licenceNotIssued": "アカウントサーバーがライセンスを発行しませんでした",
         "licenceRefused": "{{machine}} 上の {{repo}} は {{server}} からライセンスされませんでした: {{reason}}。実行は続き、停止と起動もできますが、プランが認めるまで増強は拒否されます。",
-        "licencesFailed": "{{machine}} のライセンスを本来のアカウントに移せませんでした: {{detail}}。次を実行してください: rdc subscription refresh -m {{machine}} --adopt-origin",
+        "licencesFailed": "{{machine}} のライセンスを本来のアカウントに移せませんでした: {{detail}}。次を実行してください: rdc plan refresh -m {{machine}} --adopt-origin",
         "licencesRelicensed": "{{machine}}: {{server}} から再ライセンスしました: {{repos}}。",
         "notActive": "この設定はプレビューを使用していません。",
         "reprovisionFailed": "固定された renet スロットは {{slot}} で、再プロビジョニングに失敗しました: {{detail}}",
@@ -2797,7 +2796,7 @@
         "optionTlsCert": "PEM 形式の証明書ファイル (--tls byo 指定時)。両方のドメインをカバーすること",
         "optionTlsKey": "その証明書の秘密鍵ファイル (--tls byo 指定時)",
         "optionTlsCa": "サーバー証明書のチェーン先の CA 証明書。ヘルスチェックに使用",
-        "optionLicence": "auto (既定): ログイン中の登録済みアカウントの委任証明書。free は拒否されます。オンプレミスサーバーには登録済みアカウントが必要です (rdc subscription login)",
+        "optionLicence": "auto (既定): ログイン中の登録済みアカウントの委任証明書。free は拒否されます。オンプレミスサーバーには登録済みアカウントが必要です (rdc auth login)",
         "optionCert": "オフラインインストール用の委任証明書ファイル。マシン上で生成したキーを指定している必要があります",
         "optionImage": "実行するサーバーイメージ (既定: ghcr.io/rediacc/server:latest)",
         "optionImageFile": "pull せずに転送する保存済みイメージアーカイブ (docker save)",
@@ -2807,7 +2806,7 @@
         "optionBwsProject": "生成したキーをこの Bitwarden Secrets Manager プロジェクトにもコピーする。指定しなければキーはマシンの外に出ません",
         "optionRotate": "--bws-project と併用し、値が異なる保存済みの項目を拒否せず置き換える",
         "optionYes": "何も尋ねない: 既定値を使い、不足している値は拒否する",
-        "help": "ステップ (順番どおり。各ステップは記録されるため、再実行では完了済みがスキップされます):\n  preflight  sudo -n、アーキテクチャ、ポート 80 と 443、ディスク容量、時計のずれ\n  setup      renet がない場合の rdc machine setup\n  dns        A と AAAA レコードを表示し、両ドメインがマシンに解決されるまで待機\n  tls        Let's Encrypt、Cloudflare DNS-01、または既存の証明書\n  repo       リポジトリを作成し、elite テンプレートを適用\n  keys       すべてのキーをマシン上で生成し、リポジトリの secrets.env に保存\n  licence    --cert、なければログイン中の登録済みアカウントの証明書\n  image      マシン上でイメージを pull、または --image-file を転送\n  up         サーバーを起動し、https://<domain>/health を待機\n  owner      オーナーアカウントを作成\n\nインストールには登録済みアカウントが必要です。実行前に rdc subscription login でログインする (Community 以上) か、--cert を渡してください。匿名の無料ライセンスではオンプレミスサーバーを動かせないため、どちらもないインストールはマシンに触れる前に拒否されます。\nリポジトリの作成には利用規約への同意が必要です。無人実行ではルートオプション --accept-terms を渡してください (または RDC_ACCEPT_TERMS=1 を設定)。\n未登録のマシンは --ip と --user で追加します。クラウド VM は先に rdc machine provision で作成します。\nDNS レコードは表示のみで、お客様のゾーンには書き込みません。\nターミナルでは、インストールの最後にワンタイムのリカバリーバンドルが表示されます。安全な場所に保管してください。ログには残らず、--output json にも含まれません。後から rdc server backup で再表示できます。",
+        "help": "ステップ (順番どおり。各ステップは記録されるため、再実行では完了済みがスキップされます):\n  preflight  sudo -n、アーキテクチャ、ポート 80 と 443、ディスク容量、時計のずれ\n  setup      renet がない場合の rdc machine setup\n  dns        A と AAAA レコードを表示し、両ドメインがマシンに解決されるまで待機\n  tls        Let's Encrypt、Cloudflare DNS-01、または既存の証明書\n  repo       リポジトリを作成し、elite テンプレートを適用\n  keys       すべてのキーをマシン上で生成し、リポジトリの secrets.env に保存\n  licence    --cert、なければログイン中の登録済みアカウントの証明書\n  image      マシン上でイメージを pull、または --image-file を転送\n  up         サーバーを起動し、https://<domain>/health を待機\n  owner      オーナーアカウントを作成\n\nインストールには登録済みアカウントが必要です。実行前に rdc auth login でログインする (Community 以上) か、--cert を渡してください。匿名の無料ライセンスではオンプレミスサーバーを動かせないため、どちらもないインストールはマシンに触れる前に拒否されます。\nリポジトリの作成には利用規約への同意が必要です。無人実行ではルートオプション --accept-terms を渡してください (または RDC_ACCEPT_TERMS=1 を設定)。\n未登録のマシンは --ip と --user で追加します。クラウド VM は先に rdc machine provision で作成します。\nDNS レコードは表示のみで、お客様のゾーンには書き込みません。\nターミナルでは、インストールの最後にワンタイムのリカバリーバンドルが表示されます。安全な場所に保管してください。ログには残らず、--output json にも含まれません。後から rdc server backup で再表示できます。",
         "step": "ステップ: {{step}}",
         "skipped": "ステップ {{step}}: 以前に完了済みのためスキップ",
         "done": "アカウントサーバーが https://{{domain}} で稼働しています",
@@ -2820,15 +2819,15 @@
         "optionBundle": "'rdc server bundle' が書き出したオフラインバンドルのディレクトリ",
         "optionSigner": "'rdc server bundle' が表示したフィンガープリント。バンドルはその鍵で署名されている必要があります",
         "optionOffline": "--bundle からエアギャップ環境にインストールする: アップストリーム、レジストリ、パッケージの呼び出しは行わない",
-        "helpOffline": "エアギャップ環境: オンラインの環境で rdc server bundle --out <dir> を実行してバンドルを作成します。rdc server install --offline --bundle <dir> はバンドルを検証し、プロキシイメージを読み込み、オフラインでセットアップして、外部には一切接続しません。インストールはライセンスの手順で止まり、リクエストを書き出します。オンラインの環境で rdc server licence mint により証明書を発行し、--cert を付けて再実行してください。"
+        "helpOffline": "エアギャップ環境: オンラインの環境で rdc server bundle --out <dir> を実行してバンドルを作成します。rdc server install --offline --bundle <dir> はバンドルを検証し、プロキシイメージを読み込み、オフラインでセットアップして、外部には一切接続しません。インストールはライセンスの手順で止まり、リクエストを書き出します。オンラインの環境で rdc server cert mint により証明書を発行し、--cert を付けて再実行してください。"
       },
       "status": {
         "descriptionShort": "インストール済みサーバーのヘルス、ティア、証明書、イメージを表示する",
         "description": "インストール済みサーバーのヘルス、プラン、証明書、イメージを表示する",
         "certRefused": "拒否 ({{reason}}) {{at}}",
-        "certRefusedRun": "実行: rdc server licence {{domain}}",
-        "certExpired": "ライセンス証明書の有効期限が切れています: 新しいリポジトリのライセンスは発行されませんが、稼働中のサービスは動作し続けます。新しい証明書をインストールしてください (rdc server licence)。",
-        "certExpiring": "ライセンス証明書は {{days}} 日後に期限切れになります。更新してください (rdc server licence)"
+        "certRefusedRun": "実行: rdc server cert apply {{domain}}",
+        "certExpired": "ライセンス証明書の有効期限が切れています: 新しいリポジトリのライセンスは発行されませんが、稼働中のサービスは動作し続けます。新しい証明書をインストールしてください (rdc server cert apply)。",
+        "certExpiring": "ライセンス証明書は {{days}} 日後に期限切れになります。更新してください (rdc server cert apply)"
       },
       "backup": {
         "descriptionShort": "インストール済みサーバーのリカバリーバンドル (キー) を出力する。ファイルへの書き出しも可能",
@@ -2863,8 +2862,8 @@
         "keyMismatch": "{{file}} は、マシン上で生成されたキーとは別のキー用に発行されています。マシンのキー用の証明書を発行してください。",
         "issuedKeyMismatch": "アカウントサーバーが、マシン上で生成されたキーとは別のキー用の証明書を発行しました",
         "otherKey": "このサブスクリプションには、別のキー用の有効な委任証明書 ({{certId}}) がすでにあります。ポータルで失効させてから、インストールを再実行してください。{{error}}",
-        "missingScope": "このログインでは委任証明書を発行できません。オーナーまたは管理者として 2FA で `rdc subscription login` をやり直してください。",
-        "noCertForUpgrade": "利用できる委任証明書がありません: オーナーまたは管理者として 2FA で `rdc subscription login` にログインするか、--cert <file> を指定してください",
+        "missingScope": "このログインでは委任証明書を発行できません。オーナーまたは管理者として 2FA で `rdc auth login` をやり直してください。",
+        "noCertForUpgrade": "利用できる委任証明書がありません: オーナーまたは管理者として 2FA で `rdc auth login` にログインするか、--cert <file> を指定してください",
         "viaInbox": "サーバーが証明書の受け取りフォルダーから証明書を適用しました。再起動は不要でした",
         "alreadyCurrent": "サーバーはすでにこの証明書 ({{certId}}) を保持しています。適用するものはありません",
         "rejected": "サーバーが証明書を拒否しました ({{reason}}): {{detail}}",
@@ -3011,18 +3010,18 @@
         "boxScriptFailed": "{{machine}} 上のコマンドが {{code}} で終了しました: {{detail}}",
         "rdcFailed": "{{command}} に失敗しました (終了コード {{code}})",
         "rdcFailedDetail": "{{command}} に失敗しました (終了コード {{code}}): {{detail}}",
-        "accountRequired": "オンプレミスサーバーには登録済みアカウントが必要ですが、この設定にはログインがないため、マシンには何も変更を加えていません。`rdc subscription login` でログインし (登録済みアカウントは Community 以上から)、このインストールを再実行してください。",
-        "licenceFreeRefused": "--licence free は拒否されました。オンプレミスサーバーに必要なのは登録済みアカウントで、匿名の無料ライセンスは使えません。`rdc subscription login` でログインし (Community 以上)、--licence free を付けずにこのインストールを再実行してください。",
-        "freeTierInstalled": "{{domain}} は匿名の無料プランでインストールされました。このプランではオンプレミスサーバーを動かせなくなっています。`rdc subscription login` でログインしたあと、`rdc server licence {{domain}}` でライセンスを付与してください。"
+        "accountRequired": "オンプレミスサーバーには登録済みアカウントが必要ですが、この設定にはログインがないため、マシンには何も変更を加えていません。`rdc auth login` でログインし (登録済みアカウントは Community 以上から)、このインストールを再実行してください。",
+        "licenceFreeRefused": "--licence free は拒否されました。オンプレミスサーバーに必要なのは登録済みアカウントで、匿名の無料ライセンスは使えません。`rdc auth login` でログインし (Community 以上)、--licence free を付けずにこのインストールを再実行してください。",
+        "freeTierInstalled": "{{domain}} は匿名の無料プランでインストールされました。このプランではオンプレミスサーバーを動かせなくなっています。`rdc auth login` でログインしたあと、`rdc server cert apply {{domain}}` でライセンスを付与してください。"
       },
       "offline": {
         "archMismatch": "マシンは {{box}} ですが、バンドルは {{bundle}} 用です",
-        "awaitingCert": "ライセンス証明書を待っています。{{file}} をオンラインのマシンに持ち込み、次を実行してください: rdc server licence mint --request <file> --out cert.json。その後、--cert cert.json を付けてこのインストールを再実行してください (ドメイン {{domain}})。",
+        "awaitingCert": "ライセンス証明書を待っています。{{file}} をオンラインのマシンに持ち込み、次を実行してください: rdc server cert mint --request <file> --out cert.json。その後、--cert cert.json を付けてこのインストールを再実行してください (ドメイン {{domain}})。",
         "bundleNeedsOffline": "--bundle には --offline が必要です",
         "imageFromBundle": "--image、--image-file、--local-image は --bundle と併用できません。サーバーイメージはバンドルから取得されます",
         "loadFailed": "{{image}} をマシンの Docker に読み込めませんでした: {{detail}}",
         "loadingProxy": "プロキシイメージ {{image}} をマシンの Docker に読み込んでいます",
-        "mintNoLogin": "発行にはログイン済みの設定が必要です (rdc subscription login)",
+        "mintNoLogin": "発行にはログイン済みの設定が必要です (rdc auth login)",
         "missingEssentials": "マシンに不足しています (オフラインセットアップではインストールできません): {{missing}}",
         "needsBundle": "--offline には --bundle <dir> が必要です",
         "needsSigner": "バンドルには --signer <fingerprint> が必要です。'rdc server bundle' が表示したフィンガープリントを指定してください",
@@ -3031,6 +3030,10 @@
         "noProxyImage": "バンドルにプロキシイメージ {{ref}} が含まれていません",
         "requestInvalid": "{{file}} はオフラインインストールが書き出した委任リクエストではありません",
         "tlsByoOnly": "--tls {{tls}} にはインターネット接続が必要です。--tls byo と --tls-cert、--tls-key を使ってください (プライベート CA の場合は --tls-ca)"
+      },
+      "cert": {
+        "descriptionShort": "セルフホストサーバーの委任証明書を適用または発行する",
+        "description": "セルフホストのアカウントサーバーに委任証明書を適用します。サインイン中のアカウントまたは --cert から適用するか、証明書リクエストからオフラインで発行します。"
       }
     },
     "shortcuts": {
@@ -3062,8 +3065,6 @@
           "unavailable": "  アクティベーション: アカウント状態を照会できませんでした"
         }
       },
-      "description": "ライセンスとサブスクリプショントークンを管理する。login でサインインし、status で確認し、refresh でライセンスを再発行する",
-      "descriptionShort": "マシンライセンスとサブスクリプションの管理",
       "login": {
         "descriptionShort": "ブラウザーまたは API トークンで認証する",
         "backupNeedsTwoFactor": "バックアップストレージの管理権限なしでサインインしました。{{url}} の設定で二要素認証を有効にしてから、もう一度サインインしてください。",
@@ -3138,7 +3139,7 @@
         "success": "ライセンスが更新・インストールされました",
         "adoptOrigin": "別のアカウントサーバーが発行したライセンスを、この設定のアカウントサーバーから再発行して移行します。指定しない場合、そうしたライセンスは変更されません",
         "adoptOriginNeedsTarget": "--adopt-origin はマシン全体のライセンスを移行します。-m <machine> と一緒に指定してください",
-        "adoptOriginNeedsLogin": "--adopt-origin はこの設定のアカウントサーバーからライセンスを再発行するため、ログインが必要です。先に \"rdc subscription login\" を実行してください",
+        "adoptOriginNeedsLogin": "--adopt-origin はこの設定のアカウントサーバーからライセンスを再発行するため、ログインが必要です。先に \"rdc auth login\" を実行してください",
         "targetExclusive": "-m または --repo のどちらか一方のみを指定してください。--repo は ref から自動的にマシンを決定します",
         "noLogin": {
           "renewing": "ライセンス自身の認証情報で更新しています...",
@@ -3149,13 +3150,13 @@
           "repoNeedsLogin": "{{repositoryGuid}}: スキップしました。ログインが必要です ({{detail}})",
           "repoFailed": "{{repositoryGuid}}: 更新できませんでした ({{detail}})",
           "failed": "{{count}} 件のライセンスを更新できませんでした。上の行を確認してください。ログインしても結果は変わりません。",
-          "paidNote": "ログインなしで更新されるのは自己更新できるライセンス (FREE ライセンス) のみです。有料ライセンスには \"rdc subscription login\" が必要です。"
+          "paidNote": "ログインなしで更新されるのは自己更新できるライセンス (FREE ライセンス) のみです。有料ライセンスには \"rdc auth login\" が必要です。"
         }
       },
       "repo": {
         "status": {
           "blockedBackup": "  ! {{repositoryGuid}}: バックアップは {{at}} からライセンス認証によってブロックされています（{{reason}}）。{{message}}",
-          "blockedBackupRemedy": "  再発行するには 'rdc subscription refresh -m {{machineName}}' を実行してください。マーカーは次回の更新が成功すると解除されます。",
+          "blockedBackupRemedy": "  再発行するには 'rdc plan refresh -m {{machineName}}' を実行してください。マーカーは次回の更新が成功すると解除されます。",
           "datastoreSuffix": " [データストア {{datastoreId}}]",
           "empty": "  インストール済みのリポジトリライセンスはありません",
           "entry": "  - {{repositoryGuid}}: {{freshness}}{{hardExpirySuffix}}",
@@ -3193,13 +3194,13 @@
         "elsewhereAbsent": "この構成にないもの {{count}} 件({{state}})",
         "elsewhereDeleted": "削除済み {{count}} 件({{state}})",
         "elsewhereSummary": "その他: {{items}}",
-        "listHint": "一覧を表示: rdc subscription status --all",
+        "listHint": "一覧を表示: rdc plan status --all",
         "noLiveLicences": "  この構成のリポジトリには、まだライセンスがありません。",
         "optionAll": "削除済みのリポジトリと、この構成にないリポジトリのライセンスも表示します",
         "othersHeader": "  削除済みと不明のライセンス:",
         "overLimitCell": "上限超過",
-        "refreshHint": "更新するには: rdc subscription refresh",
-        "retireHint": "返却対象の完全に失効したものを一覧表示: rdc subscription retire --expired (--apply で返却)",
+        "refreshHint": "更新するには: rdc plan refresh",
+        "retireHint": "返却対象の完全に失効したものを一覧表示: rdc plan retire --expired (--apply で返却)",
         "whereAbsent": "この構成にはありません",
         "whereDeleted": "削除済み",
         "whereGone": "{{machine}} 上にない"
@@ -3221,7 +3222,7 @@
         "description": "存在しなくなったリポジトリのライセンスを返却し、ライセンス数とお知らせから外します。",
         "argGuid": "リポジトリの GUID、またはアカウントレポートにあるライセンスの先頭 8 文字以上",
         "optionForce": "リポジトリがこの構成に残っていて、完全失効していないライセンスも返却します",
-        "expiredDryRun": "ドライラン: 何も返却していません。返却するには: rdc subscription retire --expired --apply",
+        "expiredDryRun": "ドライラン: 何も返却していません。返却するには: rdc plan retire --expired --apply",
         "expiredFailed": "{{name}} を返却できませんでした: {{error}}",
         "expiredList": "存在しなくなったリポジトリで完全に失効したライセンス {{count}} 件:",
         "expiredNeedsConfig": "この構成にはリポジトリがないため、--expired では不要なライセンスを判別できません。--config で構成を選んでください。",
@@ -3235,8 +3236,6 @@
         "optionApply": "--expired と併用: 一覧にあるライセンスを返却します(指定しない場合、--expired は一覧表示のみ)"
       },
       "notices": {
-        "descriptionShort": "アカウントの通知を一覧表示する (ライセンスの有効期限、バックアップの状態、更新、証明書、利用規約)",
-        "description": "アカウントのお知らせを一覧表示します。ライセンスの期限、バックアップの状態、更新、証明書、利用規約が対象です。",
         "optionAll": "非表示にしたお知らせと全ページを含めます(既定は直近 30 日分のみ)",
         "optionUnread": "未読のお知らせのみ",
         "optionMarkRead": "一覧に出したお知らせを既読にします",
@@ -3516,13 +3515,15 @@
       "acceptedUnreachable": "承諾済み: 不明（サーバーに接続できません）",
       "binding": "正本",
       "credits": "サードパーティの通知: {{command}}",
-      "description": "各言語の法的文書へのリンクと、拘束力のある英語版のリンク、現行の利用規約のバージョン（チェックサムとアーカイブ URL 付き）、記録済みの承諾（ログイン時はアカウントサーバー、未ログイン時はこの設定から）、契約当事者を表示します。サードパーティの通知は rdc credits --licenses にあります。",
+      "description": "各言語の法的文書へのリンクと、拘束力のある英語版のリンク、現行の利用規約のバージョン（チェックサムとアーカイブ URL 付き）、記録済みの承諾（ログイン時はアカウントサーバー、未ログイン時はこの設定から）、契約当事者を表示します。サードパーティの通知は rdc legal credits --licenses にあります。",
       "descriptionShort": "法的文書、利用規約のバージョン、承諾状況を表示します",
       "documentsTitle": "法的文書:",
       "entity": "契約当事者: {{name}}、{{register}} {{code}}、VAT {{vat}}、{{address}}",
       "notAccepted": "承諾済み: 未承諾",
       "terms": "利用規約: バージョン {{version}}、{{effective}} から有効",
-      "upcoming": "次のバージョン {{version}} は {{effective}} に発効します"
+      "upcoming": "次のバージョン {{version}} は {{effective}} に発効します",
+      "groupDescriptionShort": "法的条項とサードパーティのクレジットを表示する",
+      "groupDescription": "terms で法的文書と有効な利用規約を、credits で rdc に同梱されているサードパーティコンポーネントを表示します。"
     },
     "proxyBlocked": {
       "backupChurn": "数時間かかることもあるクライアント側のプローブのループで、終了時にベースを破棄する必要があります",
@@ -3545,6 +3546,38 @@
       "serverCertMint": "呼び出し元のログインで証明書を発行し、呼び出し元のファイルに書き込みます。リモート実行側はどちらも持っていません。--proxy なしで実行してください。",
       "serverStatus": "呼び出し元のローカルのインストール記録を通じてサーバーを探します。リモート実行側にはそれがありません。--proxy なしで実行してください。",
       "serverUpgrade": "子コマンドと呼び出し元のローカルのインストール記録 (および --local-image では呼び出し元の Docker) を操作します。リモート実行側は自分の環境で動作してしまいます。--proxy なしで実行してください。"
+    },
+    "auth": {
+      "descriptionShort": "このデバイスをアカウントサーバーにサインインする",
+      "description": "このデバイスをアカウントサーバーにサインインさせ、サインアウトします。login と register でサインインを開始し、status で使用中の ID・サーバー・トークンを表示し、token で短命のプロキシトークンを発行し、logout で保存済みトークンを削除します。",
+      "status": {
+        "descriptionShort": "このデバイスの ID、アカウントサーバー、トークンを表示する",
+        "description": "このデバイスがどの ID でサインインしているかを表示します。設定、アカウントサーバー、トークンの組織・チーム・サブスクリプション、トークンの取得元が対象です。ローカルで読み取ります。プランとそのライセンスは rdc plan status で確認できます。",
+        "none": "（なし）",
+        "config": "設定: {{config}}",
+        "server": "サーバー: {{server}}",
+        "organization": "組織: {{organization}}",
+        "team": "チーム: {{team}}",
+        "subscription": "サブスクリプション: {{subscription}}",
+        "tokenFromEnv": "トークン: {{preview}}（取得元: {{location}}）",
+        "tokenFromFile": "トークン: {{preview}}（保存先: {{location}}）"
+      }
+    },
+    "plan": {
+      "descriptionShort": "プランを表示し、マシンとリポジトリのライセンスを管理する",
+      "description": "プラン、マシンのスロット、リポジトリのライセンスを表示し、refresh でライセンスを再発行し、不要になったリポジトリのライセンスを破棄します。"
+    },
+    "notices": {
+      "descriptionShort": "アカウントの通知を一覧表示する: ライセンスの期限、バックアップの状態、更新、証明書、規約",
+      "description": "アカウントの通知を一覧表示します。ライセンスの期限、バックアップの状態、更新、証明書、規約が対象です。"
+    },
+    "vault": {
+      "descriptionShort": "暗号化ボールト経由でこの設定を同期する",
+      "description": "この設定をアカウントサーバー上の暗号化ボールトに保存し、同期を保ちます。リンクの有効化と無効化、状態の表示、バージョンの一覧と復元、ローカルコピーの更新、組織キーのローテーションができます。"
+    },
+    "provider": {
+      "descriptionShort": "マシンのプロビジョニング用クラウドプロバイダーを管理する",
+      "description": "マシンのプロビジョニングで使うクラウドプロバイダーを管理します。API トークンの環境変数を指定した追加、一覧表示、削除ができます。"
     },
     "incident": {
       "description": "組織のインシデントを宣言、参照、クローズします。対象はアカウント側の記録と期限カウントダウン、リポジトリのフォレンジック用フォークと full レベルのキャプチャ、そして証拠の対象期間です。参照には forensics:read スコープ、宣言とクローズには incident:manage スコープが必要で、オーナーと管理者の CLI ログインにはブラウザーでの昇格承認後に両方が付与されます。有料プランが必要です。",
@@ -3717,7 +3750,7 @@
       "limitsGrantBlocked": "エージェントはグランドリポジトリ「{{name}}」のリソース制限を変更できません。上限を下げるとそのコンテナが OOM で終了する可能性があります。\n\nユーザー: 許可するには、エージェントのセッションを開始する前にターミナルで REDIACC_ALLOW_GRAND_REPO={{name}}（すべてのリポジトリなら *）を設定してください。フォークには不要です。",
       "limitsGrantOverride": "グランドリポジトリ「{{name}}」の制限変更では、エージェントが設定した上書きは受け付けません。\n\nREDIACC_ALLOW_GRAND_REPO を設定しようとしないでください。許可できるのは、エージェントの起動前のユーザーだけです。",
       "policyDenied": "現在のポリシーでは「rdc {{command}}」は許可されていません。拒否したルールは詳細に示されています。",
-      "policyUnjudged": "「rdc {{command}}」は構成「{{name}}」のポリシーで判定する必要がありますが、セッションを開けず、このデバイスには以前のセッションの判定も残っていないため、何も実行していません: {{error}}\n\nアクセスを回復してから（rdc subscription login または rdc config remote status）、もう一度実行してください。",
+      "policyUnjudged": "「rdc {{command}}」は構成「{{name}}」のポリシーで判定する必要がありますが、セッションを開けず、このデバイスには以前のセッションの判定も残っていないため、何も実行していません: {{error}}\n\nアクセスを回復してから（rdc auth login または rdc vault status）、もう一度実行してください。",
       "grandRepoDenied": "「rdc {{command}}」は grand（本番）リポジトリ「{{name}}」を変更しますが、現在のポリシーでは grand リポジトリの変更は許可されていません。\n\n代わりにフォークで作業してください:\n  rdc repo fork {{name}} --tag <tag-name>",
       "clusterOpsDenied": "「rdc {{command}}」はクラスター操作ですが、現在のポリシーではクラスター操作は許可されていません。",
       "confirmationRequired": "「rdc {{command}}」は破壊的なコマンドで、grand（本番）リポジトリ「{{name}}」を変更します。\n\nユーザーに確認を求めてから、同じコマンドを {{flag}} {{value}} を付けて再実行してください。",
@@ -3726,7 +3759,7 @@
       "confirmStale": "この確認は呼び出しと一致しなくなりました。もう一度確認を求めるには、ツールを再度呼び出してください。",
       "confirmByArgument": "続行するには、ユーザーに確認したうえで、同じ引数のまま confirm を \"{{value}}\" にして {{tool}} を再度呼び出してください。"
     },
-    "authRequired": "認証が必要です。実行してください: rdc subscription login",
+    "authRequired": "認証が必要です。実行してください: rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend には local または ceph を指定してください",
       "countInvalid": "--count は 0 以上の整数を指定してください",
@@ -3776,11 +3809,11 @@
       "backupStoreMismatch": "拒否されました: {{machine}} 上のリポジトリ \"{{repo}}\" のライセンスは {{installed}} が発行したものです。このバックアップコマンドはそのアカウントのバックアップストアを使うことになり、構成 \"{{config}}\" のアカウントサーバー {{expected}} のストアは使いません。アカウントサーバーが {{installed}} の構成で実行してください。",
       "backupStoreUnreadable": "拒否されました: {{machine}} 上のリポジトリ \"{{repo}}\" にインストールされているライセンスを読み取れなかったため、このバックアップコマンドがどのアカウントのバックアップストアを使うのか判断できません。{{machine}} でパスワードなしの sudo が使えることを確認してから、再試行してください。",
       "partialPlacement": "配置は途中で停止しました: {{placed}} 台のマシンが完了し（{{placedNames}}）、{{remaining}} 台は開始されませんでした（{{remainingNames}}）。ロールバックは行われていないため、完了したマシンはそのリポジトリとスロットを保持します。スロットを解放するか上限を引き上げてから、再実行してください: {{command}}",
-      "preflightTokenNotReady": "サブスクリプショントークンの準備ができていません。実行してください: rdc subscription login。{{machine}} へのデプロイはスキップされました。",
+      "preflightTokenNotReady": "サブスクリプショントークンの準備ができていません。実行してください: rdc auth login。{{machine}} へのデプロイはスキップされました。",
       "recoveryFailedNoKnownRepos": "{{machine}} でリポジトリが見つかりましたが、ローカル設定で追跡されているものはありません。追跡中のリポジトリを確認するには `rdc repo list` を実行してから再試行してください。",
       "foreignOriginSkipped": "スキップしました: 発行元は {{licenseOrigin}} で、この設定のアカウントサーバー {{configOrigin}} ではありません (--adopt-origin で移行できます)",
-      "recoveryFailedServerRejected": "アカウントサーバーが \"{{machine}}\" 上のリポジトリのライセンス発行を拒否しました。最初のエラー: {{error}}。詳細は次を実行してください: rdc subscription refresh --repo <repo-ref>",
-      "recoveryFailedTokenNotReady": "サブスクリプショントークンが準備できていません。実行してください: rdc subscription login、その後再試行してください。"
+      "recoveryFailedServerRejected": "アカウントサーバーが \"{{machine}}\" 上のリポジトリのライセンス発行を拒否しました。最初のエラー: {{error}}。詳細は次を実行してください: rdc plan refresh --repo <repo-ref>",
+      "recoveryFailedTokenNotReady": "サブスクリプショントークンが準備できていません。実行してください: rdc auth login、その後再試行してください。"
     },
     "freeLicense": {
       "offerPrompt": "このコマンドにはライセンスが必要ですが、ログインしていません。ログインしますか、それとも無料ライセンスで続けますか？",
@@ -3848,24 +3881,24 @@
     },
     "subscription": {
       "activationFailed": "マシンの有効化に失敗しました。サブスクリプションがアクティブで、マシンスロットが利用可能であることを確認してください。",
-      "notLoggedIn": "ログインしていません。手動で操作する場合は `rdc subscription login` を実行してください。自動化では `rdc subscription login --token <token>` を実行するか、`REDIACC_TOKEN` を設定してください。",
-      "tokenRequired": "サブスクリプショントークンが必要です。環境変数 REDIACC_TOKEN を設定するか、ターミナルで `rdc subscription login` を実行してください。",
-      "tokenWarning": "サブスクリプショントークンが見つかりません。ライセンスが必要なコマンド (repo create、repo fork) は失敗します。環境変数 REDIACC_TOKEN を設定するか、ターミナルで `rdc subscription login` を実行してください。",
+      "notLoggedIn": "ログインしていません。手動で操作する場合は `rdc auth login` を実行してください。自動化では `rdc auth login --token <token>` を実行するか、`REDIACC_TOKEN` を設定してください。",
+      "tokenRequired": "サブスクリプショントークンが必要です。環境変数 REDIACC_TOKEN を設定するか、ターミナルで `rdc auth login` を実行してください。",
+      "tokenWarning": "サブスクリプショントークンが見つかりません。ライセンスが必要なコマンド (repo create、repo fork) は失敗します。環境変数 REDIACC_TOKEN を設定するか、ターミナルで `rdc auth login` を実行してください。",
       "ipRebind": {
         "prompt": "IP アドレスが変わりました。このログインをここへ移すには、認証アプリに表示される 6 桁のコードを入力してください:",
         "moved": "このログインは {{ip}} から使えるようになりました。",
         "wrongCode": "コードが正しくありません。このログインの移動がロックされるまで、あと {{remaining}} 回試せます。",
         "replayed": "このコードはすでに使われています。認証アプリに次のコードが表示されるのを待ってから入力してください。",
-        "locked": "間違ったコードが多すぎます。このログインを新しい IP アドレスへ移す操作は {{minutes}} 分間ロックされています。しばらくしてからやり直すか、`rdc subscription login` を実行してください。",
-        "disabled": "間違ったコードが多すぎたため、このトークンではログインを新しい IP アドレスへ移す操作が無効になりました。`rdc subscription login` を実行してログインし直してください。",
-        "reloginOnly": "IP アドレスが変わりましたが、このログインは以前のアドレスからしか使えません。このアカウントでは二要素認証がオフのため、ログインを移すことはできません。`rdc subscription login` を実行してログインし直してください。二要素認証をオンにしておけば、次回からは認証アプリのコードだけで済みます。",
+        "locked": "間違ったコードが多すぎます。このログインを新しい IP アドレスへ移す操作は {{minutes}} 分間ロックされています。しばらくしてからやり直すか、`rdc auth login` を実行してください。",
+        "disabled": "間違ったコードが多すぎたため、このトークンではログインを新しい IP アドレスへ移す操作が無効になりました。`rdc auth login` を実行してログインし直してください。",
+        "reloginOnly": "IP アドレスが変わりましたが、このログインは以前のアドレスからしか使えません。このアカウントでは二要素認証がオフのため、ログインを移すことはできません。`rdc auth login` を実行してログインし直してください。二要素認証をオンにしておけば、次回からは認証アプリのコードだけで済みます。",
         "notFirstUse": "このトークンは最初に使われた IP アドレスに紐づくタイプではないため、別のアドレスへ移せません。Web ポータルでトークンの IP バインド設定を確認してください。",
-        "nonInteractive": "IP アドレスが変わりましたが、このログインは以前のアドレスからしか使えません。ここへ移すには、認証アプリのコードを渡してください。対話型ターミナルで任意の rdc コマンド (例: `rdc subscription status`) を実行するか、`REDIACC_IP_REBIND_CODE` に現在の 6 桁のコードを設定してコマンドを再実行します。または `rdc subscription login` を実行してログインし直してください。",
+        "nonInteractive": "IP アドレスが変わりましたが、このログインは以前のアドレスからしか使えません。ここへ移すには、認証アプリのコードを渡してください。対話型ターミナルで任意の rdc コマンド (例: `rdc plan status`) を実行するか、`REDIACC_IP_REBIND_CODE` に現在の 6 桁のコードを設定してコマンドを再実行します。または `rdc auth login` を実行してログインし直してください。",
         "envCodeMalformed": "`REDIACC_IP_REBIND_CODE` には認証アプリの 6 桁のコードを設定してください。",
-        "codeCommandFailed": "`REDIACC_IP_REBIND_CODE_COMMAND` に指定されたプログラム ({{command}}) が認証コードを返さなかったため ({{detail}})、このログインを新しい IP アドレスへ移せませんでした。プログラムを修正するか、`REDIACC_IP_REBIND_CODE` に現在の 6 桁のコードを設定するか、`rdc subscription login` でログインし直してください。",
+        "codeCommandFailed": "`REDIACC_IP_REBIND_CODE_COMMAND` に指定されたプログラム ({{command}}) が認証コードを返さなかったため ({{detail}})、このログインを新しい IP アドレスへ移せませんでした。プログラムを修正するか、`REDIACC_IP_REBIND_CODE` に現在の 6 桁のコードを設定するか、`rdc auth login` でログインし直してください。",
         "codeCommandMalformed": "6 桁のコード以外のものを出力しました",
-        "stillMismatched": "移動したあとも、アカウントサーバーには別の IP アドレスが見えています。接続が複数のアドレス (IPv4 と IPv6 など) を行き来している可能性があります。コマンドをもう一度実行するか、`rdc subscription login` を実行してください。",
-        "attemptsExhausted": "3 回続けてコードが間違っていました。やり直すにはコマンドをもう一度実行するか、`rdc subscription login` を実行してログインし直してください。"
+        "stillMismatched": "移動したあとも、アカウントサーバーには別の IP アドレスが見えています。接続が複数のアドレス (IPv4 と IPv6 など) を行き来している可能性があります。コマンドをもう一度実行するか、`rdc auth login` を実行してください。",
+        "attemptsExhausted": "3 回続けてコードが間違っていました。やり直すにはコマンドをもう一度実行するか、`rdc auth login` を実行してログインし直してください。"
       }
     },
     "sync": {
@@ -3993,7 +4026,7 @@
       "holderOther": "別のジョブ",
       "orStopIt": "  停止するには: rdc job cancel {{id}} -m {{machine}}"
     },
-    "delegationCertRefused": "サーバーのライセンス証明書が拒否されています ({{code}})。運用担当者に次のコマンドの実行を依頼してください: rdc server licence",
+    "delegationCertRefused": "サーバーのライセンス証明書が拒否されています ({{code}})。運用担当者に次のコマンドの実行を依頼してください: rdc server cert apply",
     "preview": {
       "invalidName": "「{{name}}」はプレビュー名ではありません。プレビュー名は pv- に小文字の単語3つが続く形式です。例: pv-amber-river-stone",
       "alreadyActive": "この設定はすでにプレビュー {{name}} を使用しています。先にそのプレビューを終了してください。",
@@ -4307,8 +4340,8 @@
   },
   "warnings": {
     "licenseSignatureRefreshed": "renet更新後、無効な署名を持つ{{count}}個のリポジトリライセンスを更新しました",
-    "licenseSignatureRefreshFailed": "renet更新後、{{count}}個のリポジトリライセンスの署名が無効です。実行してください: rdc subscription refresh -m <machine>",
-    "licenseForeignOriginSkipped": "{{machine}} 上の {{repo}} のライセンスは変更していません。発行元は {{licenseOrigin}} ですが、この設定のアカウントサーバーは {{configOrigin}} です。ここで上書きすると更新の連鎖が壊れます。このマシンのライセンスを {{configOrigin}} に移すには、次を実行してください: rdc subscription refresh -m {{machine}} --adopt-origin",
+    "licenseSignatureRefreshFailed": "renet更新後、{{count}}個のリポジトリライセンスの署名が無効です。実行してください: rdc plan refresh -m <machine>",
+    "licenseForeignOriginSkipped": "{{machine}} 上の {{repo}} のライセンスは変更していません。発行元は {{licenseOrigin}} ですが、この設定のアカウントサーバーは {{configOrigin}} です。ここで上書きすると更新の連鎖が壊れます。このマシンのライセンスを {{configOrigin}} に移すには、次を実行してください: rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "シークレット {{name}} は環境変数名として無効なため、このシークレットなしでセッションを開始します。"
   }
 }

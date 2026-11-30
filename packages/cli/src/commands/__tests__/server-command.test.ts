@@ -183,14 +183,14 @@ describe('rdc server', () => {
     for (const text of [install.help, install.optionLicence, install.description]) {
       expect(text).not.toMatch(/free tier|start on the free/i);
     }
-    expect(install.help).toContain('rdc subscription login');
+    expect(install.help).toContain('rdc auth login');
     expect(install.optionLicence).toMatch(/free is refused/);
     expect(licence.missingScope).not.toContain('--licence free');
     for (const gone of ['freeTier', 'offerFree', 'noLogin', 'planDisallows']) {
       expect(install[gone] ?? licence[gone]).toBeUndefined();
     }
-    expect(errors.accountRequired).toContain('rdc subscription login');
-    expect(errors.licenceFreeRefused).toContain('rdc subscription login');
+    expect(errors.accountRequired).toContain('rdc auth login');
+    expect(errors.licenceFreeRefused).toContain('rdc auth login');
   });
 
   it('sets exit 1 BEFORE printing an unhealthy status, so its JSON envelope says success:false', async () => {

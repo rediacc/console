@@ -31,7 +31,7 @@
       },
       "description": "Halda varundusstrateegiaid, nende plaanitud käivitusi ja tekkivaid artefakte: deklareeri hoidlale strateegia, käivita või taasta see nõudmisel ning uuri arhiive, mille see salvestuse lõpp-punkti kirjutas.",
       "descriptionShort": "Halda varukoopiaid",
-      "drNudge": "Config-hoidla ei ole seadistatud: sinu hoidla mandaadid (LUKS-paroolifraasid) asuvad ainult siin masinas, seega bare-metal taastamine ei suuda neid taastada. Seadista see käsuga \"rdc config remote enable\", et sünkroonida need krüpteeritud config-blobi sisse.",
+      "drNudge": "Config-hoidla ei ole seadistatud: sinu hoidla mandaadid (LUKS-paroolifraasid) asuvad ainult siin masinas, seega bare-metal taastamine ei suuda neid taastada. Seadista see käsuga \"rdc vault enable\", et sünkroonida need krüpteeritud config-blobi sisse.",
       "list": {
         "descriptionShort": "Loetle varukoopia artefaktid masinal",
         "description": "Loetle varukoopia artefaktid masinal.",
@@ -734,7 +734,7 @@
         },
         "push": {
           "merged": "Ühendati {{count}} pikema kehtivusajaga sertifikaat(i) masinaga {{machine}}",
-          "noCache": "Sertifikaadi vahemälu ei leitud. Käivita kõigepealt 'rdc machine infra cert pull <machine>'",
+          "noCache": "Sertifikaadi vahemälu ei leitud. Käivita kõigepealt 'rdc machine infra tls pull <machine>'",
           "uploaded": "Üles laaditud {{count}} sertifikaat(i) masinale {{machine}}",
           "uploading": "Vahemällu salvestatud sertifikaatide üleslaadimine masinale {{machine}}...",
           "upToDate": "Masina {{machine}} sertifikaadid on ajakohased"
@@ -909,7 +909,6 @@
       "remote": {
         "conflictRetryExhausted": "Konfiguratsioon \"{{config}}\" on 3 katse järel endiselt konfliktis teise seadmega. Käivita käsk uuesti.",
         "preconditionFailed": "Konfiguratsioon „{{config}}“: server lükkas tagasi muudatuse, mis eemaldab {{paths}}, sest see seade ei suutnud tõestada, et nägi salvestatud väärtusi. Värskendage käsuga „{{cmd}}“ ja käivitage käsk uuesti.",
-        "description": "Halda kaugsalvestuse konfiguratsiooniühendust",
         "disable": {
           "descriptionShort": "Katkesta ühendus kaugsalvestusega ja salvesta konfiguratsioon kohalikult",
           "description": "Katkesta ühendus kaugsalvestusega ja salvesta konfiguratsioon kohalikult",
@@ -1056,7 +1055,7 @@
         "restore": {
           "descriptionShort": "Avalda selle konfiguratsiooni varasem versioon selle uusima versioonina",
           "description": "Avalda selle konfiguratsiooni varasem versioon selle uusima versioonina",
-          "argVersion": "Taastatav versioon (vaata rdc config remote versions)",
+          "argVersion": "Taastatav versioon (vaata rdc vault versions)",
           "confirm": "Kas avaldada konfiguratsiooni \"{{config}}\" versiooni {{version}} sisu uue versioonina versiooni {{current}} peale? Iga seade saab selle järgmisel allalaadimisel.",
           "invalidVersion": "Versioon peab olema positiivne täisarv, saadi \"{{version}}\".",
           "alreadyCurrent": "Versioon {{version}} on juba konfiguratsiooni \"{{config}}\" praegune versioon; taastada pole midagi.",
@@ -1143,7 +1142,7 @@
       "embeddedTitle": "Põimitud binaarid (renet-i poolt edastatud):",
       "gplHeader": "GPL lähtekoodi saadavus:",
       "header": "Rediacc on omandiõiguslik tarkvara, mida levitatakse Rediacci litsentsi alusel; järgmised kolmandate osapoolte komponendid levitatakse koos sellega nende endi litsentside alusel.\n\nrdc-ga kaasas olevad kolmandate osapoolte komponendid:",
-      "licensesUnavailable": "Täielik THIRD_PARTY_LICENSES tekst genereeritakse ehitusajal ja see on kaasas ainult väljalaske ehitistega. Arendusrežiimis käivita selle genereerimiseks CLI ehitus või vaata komponendipõhist autorlust käsuga: rdc credits"
+      "licensesUnavailable": "Täielik THIRD_PARTY_LICENSES tekst genereeritakse ehitusajal ja see on kaasas ainult väljalaske ehitistega. Arendusrežiimis käivita selle genereerimiseks CLI ehitus või vaata komponendipõhist autorlust käsuga: rdc legal credits"
     },
     "datastore": {
       "attach": {
@@ -1607,7 +1606,7 @@
         "list": {
           "descriptionShort": "Loetle seadistatud pilveteenusepakkujad",
           "description": "Loetle seadistatud pilveteenusepakkujad",
-          "noProviders": "Pilveteenusepakkujaid ei ole seadistatud. Lisa käsuga: rdc machine provider add <name>"
+          "noProviders": "Pilveteenusepakkujaid ei ole seadistatud. Lisa käsuga: rdc provider add <name>"
         },
         "remove": {
           "descriptionShort": "Eemalda pilveteenusepakkuja konfiguratsioon",
@@ -1629,11 +1628,11 @@
         "optionBaseDomain": "Infrastruktuuri baasdomeen (nt example.com). Eeldab --infra",
         "optionImage": "Tühistab vaikimisi OS-pildi",
         "optionNoInfra": "Jätab infrastruktuuri konfiguratsiooni vahele (puhverserver + DNS)",
-        "optionProvider": "Pilvepakkuja nimi (käsust machine provider add)",
+        "optionProvider": "Pilvepakkuja nimi (käsust provider add)",
         "optionRegion": "Tühistab vaikimisi piirkonna",
         "optionSshUser": "SSH-kasutajanimi uuele VM-ile (vaikimisi: root)",
         "optionType": "Tühistab vaikimisi eksemplari tüübi",
-        "providerRequired": "Pilvepakkujat \"{{name}}\" ei leitud. Lisa käsuga: rdc machine provider add <name>",
+        "providerRequired": "Pilvepakkujat \"{{name}}\" ei leitud. Lisa käsuga: rdc provider add <name>",
         "provisioning": "{{name}} ettevalmistamine asupakkujal {{provider}} ({{region}})...",
         "settingUp": "Masina seadistamine...",
         "sshReady": "SSH-ühendus loodud",
@@ -1757,7 +1756,7 @@
         "fetching": "Staatust laaditakse masinast {{machine}}...",
         "healthCheck": "Seisundikontrolli režiim - väljub koodiga 2, kui mõni on ebaterve",
         "infrastructure": "Infrastruktuur",
-        "licenseBackupBlocked": "\nVARUNDUS BLOKEERITUD: {{repositoryGuid}} on litsentsimise poolt tagasi lükatud alates {{at}} ({{reason}}). {{message}}\nSelle repositooriumi plaanitud varundused ei tööta. Väljasta uuesti käsuga: rdc subscription refresh",
+        "licenseBackupBlocked": "\nVARUNDUS BLOKEERITUD: {{repositoryGuid}} on litsentsimise poolt tagasi lükatud alates {{at}} ({{reason}}). {{message}}\nSelle repositooriumi plaanitud varundused ei tööta. Väljasta uuesti käsuga: rdc plan refresh",
         "servicesAllStable": "Kõik teenused on stabiilsed",
         "servicesUnstableFound": "Leitud {{count}} ebastabiilset teenust",
         "stabilityCheck": "Stabiilsuse kontrolli režiim - väljub koodiga 2, kui mõni on ebaõnnestunud/taaskäivitav",
@@ -1912,7 +1911,7 @@
         "leavePending": "Eelvaade {{name}} jääb aktiivseks, kuni kõik serverid on tagasi: {{machines}}. Käivita `rdc preview leave` uuesti, kui need on kättesaadavad.",
         "licenceNotIssued": "konto server ei väljastanud litsentsi",
         "licenceRefused": "{{repo}} masinas {{machine}} ei litsentsitud serverist {{server}}: {{reason}}. See töötab edasi ning seda saab peatada ja käivitada; kasv lükatakse tagasi, kuni pakett seda lubab.",
-        "licencesFailed": "Masina {{machine}} litsentse ei viidud üle päris kontole: {{detail}}. Käivita: rdc subscription refresh -m {{machine}} --adopt-origin",
+        "licencesFailed": "Masina {{machine}} litsentse ei viidud üle päris kontole: {{detail}}. Käivita: rdc plan refresh -m {{machine}} --adopt-origin",
         "licencesRelicensed": "{{machine}}: litsentsitud uuesti serverist {{server}}: {{repos}}.",
         "notActive": "See konfiguratsioon ei ole eelvaatel.",
         "reprovisionFailed": "kinnitatud renet'i pesa on {{slot}} ja uuesti ettevalmistamine ebaõnnestus: {{detail}}",
@@ -2797,7 +2796,7 @@
         "optionTlsCert": "PEM-vormingus sertifikaadifail (koos --tls byo), mis katab mõlemad domeenid",
         "optionTlsKey": "Selle sertifikaadi privaatvõtme fail (koos --tls byo)",
         "optionTlsCa": "CA sertifikaat, millega serveri sertifikaat aheldub, kasutatakse tervisekontrollis",
-        "optionLicence": "auto (vaikimisi): sisseloginud registreeritud konto delegeerimissertifikaat. free lükatakse tagasi: kohapealne server vajab registreeritud kontot (rdc subscription login)",
+        "optionLicence": "auto (vaikimisi): sisseloginud registreeritud konto delegeerimissertifikaat. free lükatakse tagasi: kohapealne server vajab registreeritud kontot (rdc auth login)",
         "optionCert": "Delegeerimissertifikaadi fail võrguta paigalduseks; selles peab olema nimetatud masinas genereeritud võti",
         "optionImage": "Käivitatav serveri kujutis (vaikimisi: ghcr.io/rediacc/server:latest)",
         "optionImageFile": "Salvestatud kujutise arhiiv (docker save), mis saadetakse tõmbamise asemel",
@@ -2807,7 +2806,7 @@
         "optionBwsProject": "Kopeeri genereeritud võtmed ka sellesse Bitwarden Secrets Manageri projekti; ilma selleta ei lahku ükski võti masinast",
         "optionRotate": "Koos --bws-project asenda erinev salvestatud väärtus keeldumise asemel",
         "optionYes": "Ära küsi midagi: võta vaikeväärtused ja keeldu puuduvast väärtusest",
-        "help": "Sammud järjekorras (iga samm salvestatakse, nii et uuesti käivitamine jätab tehtu vahele):\n  preflight  sudo -n, arhitektuur, pordid 80 ja 443, kettaruum ja kella nihe\n  setup      rdc machine setup, kui renet puudub\n  dns        prindib A- ja AAAA-kirjed, seejärel ootab, kuni mõlemad domeenid lahenduvad masinale\n  tls        Let's Encrypt, Cloudflare DNS-01 või olemasolev sertifikaat\n  repo       loob hoidla ja rakendab elite malli\n  keys       genereerib kõik võtmed masinas hoidla secrets.env faili\n  licence    --cert, muidu sisseloginud registreeritud konto sertifikaat\n  image      tõmbab kujutise masinas või saadab --image-file\n  up         käivitab serveri ja ootab vastust aadressilt https://<domain>/health\n  owner      loob omaniku konto\n\nPaigaldus vajab registreeritud kontot: logi enne käivitamist sisse käsuga rdc subscription login (Community või kõrgem) või anna --cert. Anonüümne tasuta litsents ei saa kohapealset serverit käitada, seega lükatakse paigaldus ilma kummagita tagasi enne, kui masinat puudutatakse.\nHoidla loomiseks peavad kasutustingimused olema vastu võetud: järelevalveta käivitamisel anna juurvalik --accept-terms (või sea RDC_ACCEPT_TERMS=1).\nVeel registreerimata masin lisatakse valikutega --ip ja --user. Pilve-VM luuakse enne käsuga rdc machine provision.\nDNS-kirjeid prinditakse, kuid kunagi ei kirjutata kliendi tsooni.\nTerminalis lõpeb paigaldus ühekordse taastepaketiga. Hoia seda turvalises kohas: seda ei logita kunagi ja see ei kuulu valiku --output json väljundisse, kuid rdc server backup prindib selle hiljem uuesti.",
+        "help": "Sammud järjekorras (iga samm salvestatakse, nii et uuesti käivitamine jätab tehtu vahele):\n  preflight  sudo -n, arhitektuur, pordid 80 ja 443, kettaruum ja kella nihe\n  setup      rdc machine setup, kui renet puudub\n  dns        prindib A- ja AAAA-kirjed, seejärel ootab, kuni mõlemad domeenid lahenduvad masinale\n  tls        Let's Encrypt, Cloudflare DNS-01 või olemasolev sertifikaat\n  repo       loob hoidla ja rakendab elite malli\n  keys       genereerib kõik võtmed masinas hoidla secrets.env faili\n  licence    --cert, muidu sisseloginud registreeritud konto sertifikaat\n  image      tõmbab kujutise masinas või saadab --image-file\n  up         käivitab serveri ja ootab vastust aadressilt https://<domain>/health\n  owner      loob omaniku konto\n\nPaigaldus vajab registreeritud kontot: logi enne käivitamist sisse käsuga rdc auth login (Community või kõrgem) või anna --cert. Anonüümne tasuta litsents ei saa kohapealset serverit käitada, seega lükatakse paigaldus ilma kummagita tagasi enne, kui masinat puudutatakse.\nHoidla loomiseks peavad kasutustingimused olema vastu võetud: järelevalveta käivitamisel anna juurvalik --accept-terms (või sea RDC_ACCEPT_TERMS=1).\nVeel registreerimata masin lisatakse valikutega --ip ja --user. Pilve-VM luuakse enne käsuga rdc machine provision.\nDNS-kirjeid prinditakse, kuid kunagi ei kirjutata kliendi tsooni.\nTerminalis lõpeb paigaldus ühekordse taastepaketiga. Hoia seda turvalises kohas: seda ei logita kunagi ja see ei kuulu valiku --output json väljundisse, kuid rdc server backup prindib selle hiljem uuesti.",
         "step": "Samm: {{step}}",
         "skipped": "Samm {{step}}: tehtud varem, jäetud vahele",
         "done": "Kontoserver töötab aadressil https://{{domain}}",
@@ -2820,15 +2819,15 @@
         "optionBundle": "Võrguta komplekti kaust, mille kirjutas 'rdc server bundle'",
         "optionSigner": "Sõrmejälg, mille 'rdc server bundle' välja trükkis; pakett peab olema selle võtmega allkirjastatud",
         "optionOffline": "Paigalda võrguta valikust --bundle: ühtegi päringut ülesvoolu, registrisse ega paketihaldurisse ei tehta",
-        "helpOffline": "Võrguühenduseta keskkond: koosta pakett võrgus käsuga rdc server bundle --out <dir>. rdc server install --offline --bundle <dir> kontrollib paketti, laadib proxy kujutise, seadistab masina ilma võrguta ega pöördu millegi välise poole. Paigaldus peatub litsentsi sammu juures ja kirjutab päringu: väljasta sertifikaat võrgus (käsk rdc server licence mint) ja käivita siis uuesti võtmega --cert."
+        "helpOffline": "Võrguühenduseta keskkond: koosta pakett võrgus käsuga rdc server bundle --out <dir>. rdc server install --offline --bundle <dir> kontrollib paketti, laadib proxy kujutise, seadistab masina ilma võrguta ega pöördu millegi välise poole. Paigaldus peatub litsentsi sammu juures ja kirjutab päringu: väljasta sertifikaat võrgus (käsk rdc server cert mint) ja käivita siis uuesti võtmega --cert."
       },
       "status": {
         "descriptionShort": "Näita paigaldatud serveri tervist, taset, sertifikaati ja kujutist",
         "description": "Näita paigaldatud serveri tervist, taset, sertifikaati ja kujutist",
         "certRefused": "KEELATUD ({{reason}}) kell {{at}}",
-        "certRefusedRun": "käivita: rdc server licence {{domain}}",
-        "certExpired": "Litsentsisertifikaat on aegunud: uusi hoidlalitsentse ei anta välja, töötavad teenused jätkavad tööd. Paigalda uus sertifikaat (rdc server licence).",
-        "certExpiring": "Litsentsisertifikaat aegub {{days}} päeva pärast; uuenda seda (rdc server licence)"
+        "certRefusedRun": "käivita: rdc server cert apply {{domain}}",
+        "certExpired": "Litsentsisertifikaat on aegunud: uusi hoidlalitsentse ei anta välja, töötavad teenused jätkavad tööd. Paigalda uus sertifikaat (rdc server cert apply).",
+        "certExpiring": "Litsentsisertifikaat aegub {{days}} päeva pärast; uuenda seda (rdc server cert apply)"
       },
       "backup": {
         "descriptionShort": "Prindi paigaldatud serveri taastepakett (võtmed) või kirjuta see faili",
@@ -2863,8 +2862,8 @@
         "keyMismatch": "{{file}} on välja antud muule võtmele kui masinas genereeritud võti. Anna välja sertifikaat masina võtmele.",
         "issuedKeyMismatch": "Kontoserver andis sertifikaadi välja muule võtmele kui masinas genereeritud võti",
         "otherKey": "Tellimusel on juba aktiivne delegeerimissertifikaat teisele võtmele ({{certId}}). Tühista see portaalis ja käivita paigaldus uuesti. {{error}}",
-        "missingScope": "See sisselogimine ei saa delegeerimissertifikaati välja anda. Käivita `rdc subscription login` uuesti omaniku või administraatorina koos 2FA-ga.",
-        "noCertForUpgrade": "Delegeerimissertifikaati pole saadaval: logi sisse käsuga `rdc subscription login` omaniku või administraatorina koos 2FA-ga või anna --cert <file>",
+        "missingScope": "See sisselogimine ei saa delegeerimissertifikaati välja anda. Käivita `rdc auth login` uuesti omaniku või administraatorina koos 2FA-ga.",
+        "noCertForUpgrade": "Delegeerimissertifikaati pole saadaval: logi sisse käsuga `rdc auth login` omaniku või administraatorina koos 2FA-ga või anna --cert <file>",
         "viaInbox": "Server võttis sertifikaadi kasutusele oma sertifikaatide sisendkaustast; taaskäivitust polnud vaja",
         "alreadyCurrent": "Serveril on see sertifikaat juba olemas ({{certId}}); midagi pole rakendada",
         "rejected": "Server lükkas sertifikaadi tagasi ({{reason}}): {{detail}}",
@@ -3011,18 +3010,18 @@
         "boxScriptFailed": "Käsk masinas {{machine}} lõppes koodiga {{code}}: {{detail}}",
         "rdcFailed": "{{command}} nurjus (väljumiskood {{code}})",
         "rdcFailedDetail": "{{command}} nurjus (väljumiskood {{code}}): {{detail}}",
-        "accountRequired": "Kohapealne server vajab registreeritud kontot ja selles konfiguratsioonis pole sisselogimist, seega ei muudetud masinas midagi. Logi sisse käsuga `rdc subscription login` (registreeritud konto algab tasemelt Community või kõrgemalt) ja käivita see paigaldus uuesti.",
-        "licenceFreeRefused": "--licence free lükatakse tagasi: kohapealne server vajab registreeritud kontot, mitte anonüümset tasuta litsentsi. Logi sisse käsuga `rdc subscription login` (Community või kõrgem) ja käivita see paigaldus uuesti ilma --licence free.",
-        "freeTierInstalled": "{{domain}} paigaldati anonüümsele tasuta tasemele, mis ei käita enam kohapealset serverit. Pärast käsuga `rdc subscription login` sisselogimist litsentsi see käsuga `rdc server licence {{domain}}`."
+        "accountRequired": "Kohapealne server vajab registreeritud kontot ja selles konfiguratsioonis pole sisselogimist, seega ei muudetud masinas midagi. Logi sisse käsuga `rdc auth login` (registreeritud konto algab tasemelt Community või kõrgemalt) ja käivita see paigaldus uuesti.",
+        "licenceFreeRefused": "--licence free lükatakse tagasi: kohapealne server vajab registreeritud kontot, mitte anonüümset tasuta litsentsi. Logi sisse käsuga `rdc auth login` (Community või kõrgem) ja käivita see paigaldus uuesti ilma --licence free.",
+        "freeTierInstalled": "{{domain}} paigaldati anonüümsele tasuta tasemele, mis ei käita enam kohapealset serverit. Pärast käsuga `rdc auth login` sisselogimist litsentsi see käsuga `rdc server cert apply {{domain}}`."
       },
       "offline": {
         "archMismatch": "Masin on {{box}}, aga komplekt on mõeldud arhitektuurile {{bundle}}",
-        "awaitingCert": "Ootan litsentsisertifikaati. Vii {{file}} võrgus olevasse masinasse ja käivita: rdc server licence mint --request <file> --out cert.json. Seejärel korda seda paigaldust valikuga --cert cert.json (domeen {{domain}}).",
+        "awaitingCert": "Ootan litsentsisertifikaati. Vii {{file}} võrgus olevasse masinasse ja käivita: rdc server cert mint --request <file> --out cert.json. Seejärel korda seda paigaldust valikuga --cert cert.json (domeen {{domain}}).",
         "bundleNeedsOffline": "--bundle nõuab valikut --offline",
         "imageFromBundle": "--image, --image-file ja --local-image on valikuga --bundle vastuolus: serveri kujutis tuleb komplektist",
         "loadFailed": "Kujutise {{image}} laadimine masina Dockerisse ebaõnnestus: {{detail}}",
         "loadingProxy": "Laadin puhverserveri kujutist {{image}} masina Dockerisse",
-        "mintNoLogin": "Väljaandmiseks on vaja sisse logitud konfiguratsiooni (rdc subscription login)",
+        "mintNoLogin": "Väljaandmiseks on vaja sisse logitud konfiguratsiooni (rdc auth login)",
         "missingEssentials": "Masinas puudub (võrguta seadistus ei saa seda paigaldada): {{missing}}",
         "needsBundle": "--offline nõuab valikut --bundle <dir>",
         "needsSigner": "Pakett vajab võtit --signer <fingerprint>, milleks on 'rdc server bundle' väljastatud sõrmejälg",
@@ -3031,6 +3030,10 @@
         "noProxyImage": "Komplektis puudub puhverserveri kujutis {{ref}}",
         "requestInvalid": "{{file}} ei ole võrguta paigalduse kirjutatud delegeerimispäring",
         "tlsByoOnly": "--tls {{tls}} vajab internetti; kasuta --tls byo koos valikutega --tls-cert ja --tls-key (privaatse CA jaoks --tls-ca)"
+      },
+      "cert": {
+        "descriptionShort": "Rakenda või loo ise majutatava serveri delegeerimissertifikaat",
+        "description": "Rakendab delegeerimissertifikaadi ise majutatavale kontoserverile sisselogitud kontolt või võtmega --cert või loob selle võrguühenduseta sertifikaadi päringu põhjal."
       }
     },
     "shortcuts": {
@@ -3062,8 +3065,6 @@
           "unavailable": "  Aktiveerimine: konto olekut ei õnnestunud pärida"
         }
       },
-      "description": "Halda litsentsimist ja tellimuse tokeneid. Logi sisse käsuga login, uuri olekut käsuga status, väljasta litsentsid uuesti käsuga refresh.",
-      "descriptionShort": "Haldab masina litsentsimist ja tellimust",
       "login": {
         "descriptionShort": "Autentimine brauseri või API tokeni kaudu",
         "backupNeedsTwoFactor": "Sisse logitud ilma varundusruumi haldamiseta. Lülita seadetes aadressil {{url}} sisse kaheastmeline autentimine ja logi uuesti sisse.",
@@ -3138,7 +3139,7 @@
         "success": "Repositooriumi litsentsid töödeldud",
         "adoptOrigin": "Väljasta teise kontoserveri antud litsentsid uuesti selle konfiguratsiooni kontoserverist ja vii need sinna üle. Ilma selle valikuta jäävad sellised litsentsid puutumata.",
         "adoptOriginNeedsTarget": "--adopt-origin viib üle terve masina litsentsid: lisa -m <machine>.",
-        "adoptOriginNeedsLogin": "--adopt-origin väljastab litsentsid uuesti selle konfiguratsiooni kontoserverist, mis nõuab sisselogimist: käivita esmalt \"rdc subscription login\".",
+        "adoptOriginNeedsLogin": "--adopt-origin väljastab litsentsid uuesti selle konfiguratsiooni kontoserverist, mis nõuab sisselogimist: käivita esmalt \"rdc auth login\".",
         "targetExclusive": "Anna kõige rohkem üks: -m või --repo. --repo tuletab oma masina viitest.",
         "noLogin": {
           "renewing": "Litsentse uuendatakse nende enda mandaatidega...",
@@ -3149,13 +3150,13 @@
           "repoNeedsLogin": "{{repositoryGuid}}: vahele jäetud, vaja on sisselogimist ({{detail}})",
           "repoFailed": "{{repositoryGuid}}: uuendamine ebaõnnestus ({{detail}})",
           "failed": "{{count}} litsentsi uuendamine ebaõnnestus; vaata ülaltoodud ridu. Sisselogimine seda ei muuda.",
-          "paidNote": "Ilma sisselogimiseta uuendatakse ainult litsentse, mis uuenevad ise (FREE litsentsid); tasulised litsentsid nõuavad käsku \"rdc subscription login\"."
+          "paidNote": "Ilma sisselogimiseta uuendatakse ainult litsentse, mis uuenevad ise (FREE litsentsid); tasulised litsentsid nõuavad käsku \"rdc auth login\"."
         }
       },
       "repo": {
         "status": {
           "blockedBackup": "  ! {{repositoryGuid}}: varundus on litsentsimise poolt BLOKEERITUD alates {{at}} ({{reason}}). {{message}}",
-          "blockedBackupRemedy": "  Käivita uuesti väljastamiseks 'rdc subscription refresh -m {{machineName}}'; märge kustub järgmisel õnnestunud uuendamisel.",
+          "blockedBackupRemedy": "  Käivita uuesti väljastamiseks 'rdc plan refresh -m {{machineName}}'; märge kustub järgmisel õnnestunud uuendamisel.",
           "datastoreSuffix": " [andmehoidla {{datastoreId}}]",
           "empty": "  Repositooriumi litsentsid puuduvad",
           "entry": "  - {{repositoryGuid}}: {{freshness}}{{hardExpirySuffix}}",
@@ -3193,13 +3194,13 @@
         "elsewhereAbsent": "{{count}} pole selles konfiguratsioonis ({{state}})",
         "elsewhereDeleted": "{{count}} kustutatud ({{state}})",
         "elsewhereSummary": "Mujal: {{items}}",
-        "listHint": "Nende kuvamiseks: rdc subscription status --all",
+        "listHint": "Nende kuvamiseks: rdc plan status --all",
         "noLiveLicences": "  Selle konfiguratsiooni hoidlatel pole veel litsentsi.",
         "optionAll": "Näitab ka kustutatud hoidlate ja selles konfiguratsioonis puuduvate hoidlate litsentse",
         "othersHeader": "  Kustutatud ja tundmatud litsentsid:",
         "overLimitCell": "ÜLE PIIRI",
-        "refreshHint": "Uuendamiseks: rdc subscription refresh",
-        "retireHint": "Lõplikult aegunute loetlemiseks tagastamise eel: rdc subscription retire --expired (--apply tagastab need)",
+        "refreshHint": "Uuendamiseks: rdc plan refresh",
+        "retireHint": "Lõplikult aegunute loetlemiseks tagastamise eel: rdc plan retire --expired (--apply tagastab need)",
         "whereAbsent": "pole selles konfiguratsioonis",
         "whereDeleted": "kustutatud",
         "whereGone": "pole enam masinas {{machine}}"
@@ -3221,7 +3222,7 @@
         "description": "Tagastab kadunud hoidla litsentsi, et see kaoks litsentside kogusummast ja teadetest.",
         "argGuid": "Hoidla GUID või vähemalt 8 märki konto aruandes olevast litsentsist",
         "optionForce": "Tagastab litsentsi, mille hoidla on selles konfiguratsioonis alles ja mis pole lõplikult aegunud",
-        "expiredDryRun": "Proovikäivitus: midagi ei tagastatud. Tagastamiseks: rdc subscription retire --expired --apply",
+        "expiredDryRun": "Proovikäivitus: midagi ei tagastatud. Tagastamiseks: rdc plan retire --expired --apply",
         "expiredFailed": "{{name}} tagastamine ebaõnnestus: {{error}}",
         "expiredList": "{{count}} lõplikult aegunud litsentsi hoidlatelt, mida enam pole:",
         "expiredNeedsConfig": "Selles konfiguratsioonis pole ühtegi hoidlat, nii et --expired ei saa teada, millised litsentsid on üleliigsed. Vali konfiguratsioon valikuga --config.",
@@ -3235,8 +3236,6 @@
         "optionApply": "Koos --expired: tagastab loetletud litsentsid (ilma selleta ainult loetleb --expired neid)"
       },
       "notices": {
-        "descriptionShort": "Näitab konto teateid: litsentside aegumine, varukoopiate seisukord, pikendused, sertifikaadid ja tingimused",
-        "description": "Näitab konto teateid: litsentside aegumine, varukoopiate seisukord, pikendused, sertifikaadid ja tingimused.",
         "optionAll": "Kaasab suletud teated ja kõik leheküljed, mitte ainult viimased 30 päeva",
         "optionUnread": "Ainult lugemata teated",
         "optionMarkRead": "Märgib loetletud teated loetuks",
@@ -3516,13 +3515,15 @@
       "acceptedUnreachable": "Nõustutud: teadmata (server pole kättesaadav)",
       "binding": "siduv",
       "credits": "Kolmandate osapoolte teated: {{command}}",
-      "description": "Prindib õigusdokumentide lingid sinu keeles koos siduvate ingliskeelsete linkidega, kehtiva kasutustingimuste versiooni koos kontrollsumma ja arhiivi URL-iga, registreeritud nõusoleku (sisselogituna konto serverist, muidu sellest konfiguratsioonist) ja lepingupoole. Kolmandate osapoolte teated on käsu rdc credits --licenses all.",
+      "description": "Prindib õigusdokumentide lingid sinu keeles koos siduvate ingliskeelsete linkidega, kehtiva kasutustingimuste versiooni koos kontrollsumma ja arhiivi URL-iga, registreeritud nõusoleku (sisselogituna konto serverist, muidu sellest konfiguratsioonist) ja lepingupoole. Kolmandate osapoolte teated on käsu rdc legal credits --licenses all.",
       "descriptionShort": "Näita õigusdokumente, kasutustingimuste versiooni ja sinu nõusolekut",
       "documentsTitle": "Õigusdokumendid:",
       "entity": "Lepingupool: {{name}}, {{register}} {{code}}, KMKR {{vat}}, {{address}}",
       "notAccepted": "Nõustutud: ei ole nõustutud",
       "terms": "Kasutustingimused: versioon {{version}}, kehtib alates {{effective}}",
-      "upcoming": "Tulev versioon {{version}} jõustub {{effective}}"
+      "upcoming": "Tulev versioon {{version}} jõustub {{effective}}",
+      "groupDescriptionShort": "Näita õiguslikke tingimusi ja kolmanda osapoole tunnustusi",
+      "groupDescription": "Näitab käsuga terms õigusdokumente ja kehtivaid kasutustingimusi ning käsuga credits rdc-sse koondatud kolmanda osapoole komponente."
     },
     "proxyBlocked": {
       "backupChurn": "kliendipoolne uuringute tsükkel, mis võib kesta tunde ja peab lõppedes oma baasi unustama",
@@ -3545,6 +3546,38 @@
       "serverCertMint": "Väljastab sertifikaadi kutsuja sisselogimisega ja kirjutab selle kutsuja faili; kaugtäitjal pole ei üht ega teist. Käivita see ilma valikuta --proxy.",
       "serverStatus": "Leiab serveri kutsuja kohaliku paigaldusjärjendi kaudu; kaugtäitjal seda pole. Käivita see ilma valikuta --proxy.",
       "serverUpgrade": "Juhib alamkäske ja kutsuja kohalikku paigaldusjärjendit (ning valikuga --local-image kutsuja Dockerit); kaugtäitja tegutseks enda omadest. Käivita see ilma valikuta --proxy."
+    },
+    "auth": {
+      "descriptionShort": "Logi see seade kontoserverisse sisse",
+      "description": "Logib selle seadme kontoserverisse sisse ja välja. login ja register alustavad sisselogimist, status näitab kasutusel olevat identiteeti, serverit ja tokenit, token loob lühiajalise puhverserveri tokeni ning logout eemaldab salvestatud tokeni.",
+      "status": {
+        "descriptionShort": "Näita selle seadme identiteeti, kontoserverit ja tokenit",
+        "description": "Näitab, kelle nime all on see seade sisse logitud: konfiguratsioon, kontoserver, tokeni organisatsioon, meeskond ja tellimus ning tokeni päritolu. Loetakse lokaalselt; pakett ja selle litsentsid on käsu rdc plan status all.",
+        "none": "(puudub)",
+        "config": "Konfiguratsioon: {{config}}",
+        "server": "Kontoserver: {{server}}",
+        "organization": "Organisatsioon: {{organization}}",
+        "team": "Meeskond: {{team}}",
+        "subscription": "Tellimus: {{subscription}}",
+        "tokenFromEnv": "Token: {{preview}} (allikas {{location}})",
+        "tokenFromFile": "Token: {{preview}} (salvestatud: {{location}})"
+      }
+    },
+    "plan": {
+      "descriptionShort": "Näita paketti ja halda masinate ning hoidlate litsentse",
+      "description": "Näitab paketti, selle masinakohti ja hoidlate litsentse, väljastab litsentsid käsuga refresh uuesti ja eemaldab kadunud hoidlate litsentsid."
+    },
+    "notices": {
+      "descriptionShort": "Loetle konto teated: litsentside aegumine, varunduste seisund, pikendused, sertifikaadid ja tingimused",
+      "description": "Loetleb konto teated: litsentside aegumine, varunduste seisund, pikendused, sertifikaadid ja tingimused."
+    },
+    "vault": {
+      "descriptionShort": "Sünkrooni see konfiguratsioon krüptitud hoidla kaudu",
+      "description": "Salvestab selle konfiguratsiooni kontoserveri krüptitud hoidlasse ja hoiab selle sünkroonis: lingi lubamine ja keelamine, olek, versioonide loetlemine ja taastamine, kohaliku koopia värskendamine ning organisatsiooni võtme vahetamine."
+    },
+    "provider": {
+      "descriptionShort": "Halda masinate loomise pilveteenuse pakkujaid",
+      "description": "Haldab pilveteenuse pakkujaid, keda masinate loomine kasutab: lisa üks selle API tokeni muutujaga, loetle need või eemalda üks."
     },
     "incident": {
       "description": "Deklareerib organisatsiooni intsidendi, loeb ja sulgeb selle: konto kirje koos tähtaja kelladega, hoidla kohtuekspertiisi fork ja Full-jäädvustus ning tõendite ajaaken. Lugemine nõuab õigust forensics:read, deklareerimine ja sulgemine õigust incident:manage; CLI sisselogimine annab mõlemad omanikele ja administraatoritele pärast brauseris antud kõrgendatud kinnitust, tasulise plaani korral.",
@@ -3717,7 +3750,7 @@
       "limitsGrantBlocked": "Agendid ei saa muuta põhihoidla \"{{name}}\" ressursipiiranguid: madalam piir võib selle konteinerid OOM-iga lõpetada.\n\nKasutaja: lubamiseks sea enne agendi seansi alustamist terminalis REDIACC_ALLOW_GRAND_REPO={{name}} (või * kõigi hoidlate jaoks). Haru jaoks pole seda vaja.",
       "limitsGrantOverride": "Põhihoidla \"{{name}}\" piirangumuudatuse jaoks ei aktsepteerita agendi algatatud erandeid.\n\nÄra proovi seada REDIACC_ALLOW_GRAND_REPO. Seda saab lubada ainult kasutaja enne agendi käivitamist.",
       "policyDenied": "Kehtiv poliitika ei luba käsku \"rdc {{command}}\". Üksikasjad nimetavad reegli, mis selle keelas.",
-      "policyUnjudged": "Käsku \"rdc {{command}}\" peab hindama konfiguratsiooni \"{{name}}\" poliitika, kuid seanssi ei õnnestunud avada ja sellel seadmel pole varasemast seansist salvestatud hinnangut, seega midagi ei käivitatud: {{error}}\n\nTaasta juurdepääs (rdc subscription login, või rdc config remote status) ja käivita käsk uuesti.",
+      "policyUnjudged": "Käsku \"rdc {{command}}\" peab hindama konfiguratsiooni \"{{name}}\" poliitika, kuid seanssi ei õnnestunud avada ja sellel seadmel pole varasemast seansist salvestatud hinnangut, seega midagi ei käivitatud: {{error}}\n\nTaasta juurdepääs (rdc auth login, või rdc vault status) ja käivita käsk uuesti.",
       "grandRepoDenied": "\"rdc {{command}}\" muudaks hoidlat \"{{name}}\", mis on grand-hoidla (toodang), ja kehtiv poliitika ei luba grand-hoidlaid muuta.\n\nTööta selle asemel forgiga:\n  rdc repo fork {{name}} --tag <tag-name>",
       "clusterOpsDenied": "\"rdc {{command}}\" on klastritoiming ja kehtiv poliitika ei luba klastritoiminguid.",
       "confirmationRequired": "\"rdc {{command}}\" on hävitav käsk ja muudaks hoidlat \"{{name}}\", mis on grand-hoidla (toodang).\n\nKüsi kasutajalt kinnitust ja käivita sama käsk uuesti koos {{flag}} {{value}}.",
@@ -3726,7 +3759,7 @@
       "confirmStale": "See kinnitus ei vasta enam päringule. Kutsu tööriist uuesti välja, et kinnitust uuesti küsitaks.",
       "confirmByArgument": "Jätkamiseks küsi kasutajalt luba ja kutsu siis {{tool}} samade argumentidega uuesti välja, määrates confirm väärtuseks \"{{value}}\"."
     },
-    "authRequired": "Autentimine on nõutud. Käivita: rdc subscription login",
+    "authRequired": "Autentimine on nõutud. Käivita: rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend peab olema local või ceph",
       "countInvalid": "--count peab olema mittenegatiivne täisarv",
@@ -3776,11 +3809,11 @@
       "backupStoreMismatch": "Keeldutud: masinas {{machine}} oleval repositooriumil \"{{repo}}\" on litsents, mille väljastas {{installed}}, seega kasutaks see varundamiskäsk selle konto varunduste salvestust, mitte konfiguratsiooni \"{{config}}\" kontoserveri {{expected}} oma. Käivitage see konfiguratsiooniga, mille kontoserver on {{installed}}.",
       "backupStoreUnreadable": "Keeldutud: masinas {{machine}} oleva repositooriumi \"{{repo}}\" paigaldatud litsentse ei õnnestunud lugeda, seega pole teada, millise konto varunduste salvestust see varundamiskäsk kasutaks. Kontrollige, et paroolita sudo töötab masinas {{machine}}, ja proovige siis uuesti.",
       "partialPlacement": "Paigutus katkes poole peal: {{placed}} masin(at) lõpetatud ({{placedNames}}) ja {{remaining}} jäi käivitamata ({{remainingNames}}). Midagi ei võetud tagasi, seega lõpetatud masinad säilitavad oma repositooriumid ja kohad. Vabasta koht või tõsta limiiti ning käivita uuesti: {{command}}",
-      "preflightTokenNotReady": "Sinu tellimuse token ei ole valmis. Käivita: rdc subscription login. Juurutamine masinale {{machine}} jäeti vahele.",
+      "preflightTokenNotReady": "Sinu tellimuse token ei ole valmis. Käivita: rdc auth login. Juurutamine masinale {{machine}} jäeti vahele.",
       "recoveryFailedNoKnownRepos": "Masinal {{machine}} leiti hoidlaid, kuid ükski neist ei ole sinu kohalikus konfiguratsioonis jälgitud. Kuva jälgitavad hoidlad käsuga `rdc repo list`, seejärel proovi uuesti.",
       "foreignOriginSkipped": "vahele jäetud: väljastas {{licenseOrigin}}, mitte selle konfiguratsiooni kontoserver {{configOrigin}} (--adopt-origin viib selle üle)",
-      "recoveryFailedServerRejected": "Kontoserver lükkas hoidla litsentsi väljastamise tagasi masinal \"{{machine}}\". Esimene viga: {{error}}. Käivita: rdc subscription refresh --repo <repo-ref> üksikasjade saamiseks.",
-      "recoveryFailedTokenNotReady": "Sinu tellimuse token ei ole valmis. Käivita: rdc subscription login, seejärel proovi uuesti."
+      "recoveryFailedServerRejected": "Kontoserver lükkas hoidla litsentsi väljastamise tagasi masinal \"{{machine}}\". Esimene viga: {{error}}. Käivita: rdc plan refresh --repo <repo-ref> üksikasjade saamiseks.",
+      "recoveryFailedTokenNotReady": "Sinu tellimuse token ei ole valmis. Käivita: rdc auth login, seejärel proovi uuesti."
     },
     "freeLicense": {
       "offerPrompt": "See käsk vajab litsentsi, kuid sisselogimist ei leitud. Kas logida sisse või jätkata tasuta litsentsiga?",
@@ -3848,24 +3881,24 @@
     },
     "subscription": {
       "activationFailed": "Litsentsi väljastamine ebaõnnestus. Veendu, et su tellimus on aktiivne ja masina slot on saadaval.",
-      "notLoggedIn": "Pole sisse logitud. Inimesed peaksid käivitama `rdc subscription login`. Automatiseerimine peaks käivitama `rdc subscription login --token <token>` või seadistama `REDIACC_TOKEN`.",
-      "tokenRequired": "Tellimuse token on nõutud. Kas seadista REDIACC_TOKEN keskkonna muutuja või käivita `rdc subscription login` oma terminalis.",
-      "tokenWarning": "Tellimuse tokenit ei leitud. Litsentsi nõudvad käsud (repo create, repo fork) ebaõnnestuvad. Seadista REDIACC_TOKEN keskkonna muutuja või käivita `rdc subscription login` oma terminalis.",
+      "notLoggedIn": "Pole sisse logitud. Inimesed peaksid käivitama `rdc auth login`. Automatiseerimine peaks käivitama `rdc auth login --token <token>` või seadistama `REDIACC_TOKEN`.",
+      "tokenRequired": "Tellimuse token on nõutud. Kas seadista REDIACC_TOKEN keskkonna muutuja või käivita `rdc auth login` oma terminalis.",
+      "tokenWarning": "Tellimuse tokenit ei leitud. Litsentsi nõudvad käsud (repo create, repo fork) ebaõnnestuvad. Seadista REDIACC_TOKEN keskkonna muutuja või käivita `rdc auth login` oma terminalis.",
       "ipRebind": {
         "prompt": "Sinu IP-aadress muutus. Selle sisselogimise siia tõstmiseks sisesta autentimisrakenduse 6-kohaline kood:",
         "moved": "See sisselogimine töötab nüüd aadressilt {{ip}}.",
         "wrongCode": "Kood ei ole õige. Enne kui selle sisselogimise tõstmine lukustub, on jäänud katseid: {{remaining}}.",
         "replayed": "Seda koodi on juba kasutatud. Oota autentimisrakenduses järgmist koodi ja sisesta see.",
-        "locked": "Liiga palju valesid koode. Selle sisselogimise tõstmine uuele IP-aadressile on {{minutes}} min lukus. Proovi hiljem uuesti või käivita `rdc subscription login`.",
-        "disabled": "Liiga palju valesid koode, seega on selle tokeni puhul sisselogimise tõstmine uuele IP-aadressile välja lülitatud. Uuesti sisselogimiseks käivita `rdc subscription login`.",
-        "reloginOnly": "Sinu IP-aadress muutus ja see sisselogimine töötab ainult vanalt aadressilt. Selle konto kaheastmeline autentimine on välja lülitatud, seega sisselogimist tõsta ei saa: uuesti sisselogimiseks käivita `rdc subscription login`. Kui lülitad kaheastmelise autentimise sisse, piisab järgmisel korral autentimisrakenduse koodist.",
+        "locked": "Liiga palju valesid koode. Selle sisselogimise tõstmine uuele IP-aadressile on {{minutes}} min lukus. Proovi hiljem uuesti või käivita `rdc auth login`.",
+        "disabled": "Liiga palju valesid koode, seega on selle tokeni puhul sisselogimise tõstmine uuele IP-aadressile välja lülitatud. Uuesti sisselogimiseks käivita `rdc auth login`.",
+        "reloginOnly": "Sinu IP-aadress muutus ja see sisselogimine töötab ainult vanalt aadressilt. Selle konto kaheastmeline autentimine on välja lülitatud, seega sisselogimist tõsta ei saa: uuesti sisselogimiseks käivita `rdc auth login`. Kui lülitad kaheastmelise autentimise sisse, piisab järgmisel korral autentimisrakenduse koodist.",
         "notFirstUse": "See token ei ole seotud IP-aadressiga, kust seda esimest korda kasutati, seega ei saa seda teisele aadressile tõsta. Kontrolli tokeni IP-sidumist veebiportaalis.",
-        "nonInteractive": "Sinu IP-aadress muutus ja see sisselogimine töötab ainult vanalt aadressilt. Selle siia tõstmiseks anna autentimisrakenduse kood: käivita interaktiivses terminalis mis tahes rdc käsk (näiteks `rdc subscription status`) või määra `REDIACC_IP_REBIND_CODE` väärtuseks praegune 6-kohaline kood ja käivita käsk uuesti. Või käivita uuesti sisselogimiseks `rdc subscription login`.",
+        "nonInteractive": "Sinu IP-aadress muutus ja see sisselogimine töötab ainult vanalt aadressilt. Selle siia tõstmiseks anna autentimisrakenduse kood: käivita interaktiivses terminalis mis tahes rdc käsk (näiteks `rdc plan status`) või määra `REDIACC_IP_REBIND_CODE` väärtuseks praegune 6-kohaline kood ja käivita käsk uuesti. Või käivita uuesti sisselogimiseks `rdc auth login`.",
         "envCodeMalformed": "`REDIACC_IP_REBIND_CODE` peab olema autentimisrakenduse 6-kohaline kood.",
-        "codeCommandFailed": "Programm muutujas `REDIACC_IP_REBIND_CODE_COMMAND` ({{command}}) ei andnud autentimiskoodi ({{detail}}), seega ei saanud seda sisselogimist uuele IP-aadressile üle viia. Paranda programm, määra `REDIACC_IP_REBIND_CODE` praegusele 6-kohalisele koodile või logi uuesti sisse käsuga `rdc subscription login`.",
+        "codeCommandFailed": "Programm muutujas `REDIACC_IP_REBIND_CODE_COMMAND` ({{command}}) ei andnud autentimiskoodi ({{detail}}), seega ei saanud seda sisselogimist uuele IP-aadressile üle viia. Paranda programm, määra `REDIACC_IP_REBIND_CODE` praegusele 6-kohalisele koodile või logi uuesti sisse käsuga `rdc auth login`.",
         "codeCommandMalformed": "see väljastas midagi muud kui 6-kohalise koodi",
-        "stillMismatched": "Kontoserver näeb pärast tõstmist endiselt teist IP-aadressi. Sinu ühendus võib vahetada aadresse (näiteks IPv4 ja IPv6 vahel). Käivita käsk uuesti või käivita `rdc subscription login`.",
-        "attemptsExhausted": "Kolm valet koodi järjest. Uuesti proovimiseks käivita käsk uuesti või logi `rdc subscription login` abil uuesti sisse."
+        "stillMismatched": "Kontoserver näeb pärast tõstmist endiselt teist IP-aadressi. Sinu ühendus võib vahetada aadresse (näiteks IPv4 ja IPv6 vahel). Käivita käsk uuesti või käivita `rdc auth login`.",
+        "attemptsExhausted": "Kolm valet koodi järjest. Uuesti proovimiseks käivita käsk uuesti või logi `rdc auth login` abil uuesti sisse."
       }
     },
     "sync": {
@@ -3993,7 +4026,7 @@
       "holderOther": "teine töö",
       "orStopIt": "  Või peata see: rdc job cancel {{id}} -m {{machine}}"
     },
-    "delegationCertRefused": "Serveri litsentsisertifikaat on keelatud ({{code}}); palu operaatoril käivitada: rdc server licence",
+    "delegationCertRefused": "Serveri litsentsisertifikaat on keelatud ({{code}}); palu operaatoril käivitada: rdc server cert apply",
     "preview": {
       "invalidName": "„{{name}}“ ei ole eelvaate nimi. Eelvaate nimi on pv- ja kolm väiketähelist sõna, näiteks pv-amber-river-stone.",
       "alreadyActive": "See konfiguratsioon kasutab juba eelvaadet {{name}}. Lahku kõigepealt sellest eelvaatest.",
@@ -4307,8 +4340,8 @@
   },
   "warnings": {
     "licenseSignatureRefreshed": "Uuendati {{count}} hoidla litsentsi(de) kehtetud allkirjad pärast reneti uuendamist",
-    "licenseSignatureRefreshFailed": "{{count}} hoidla litsentsil(-itsentsidel) on pärast reneti uuendamist kehtetud allkirjad. Käivita: rdc subscription refresh -m <machine>",
-    "licenseForeignOriginSkipped": "Masina {{machine}} hoidla {{repo}} litsents jäi puutumata: selle väljastas {{licenseOrigin}}, aga selle konfiguratsiooni kontoserver on {{configOrigin}}. Siit ülekirjutamine katkestab litsentsi uuendusahela. Masina litsentside üleviimiseks serverisse {{configOrigin}} käivita: rdc subscription refresh -m {{machine}} --adopt-origin",
+    "licenseSignatureRefreshFailed": "{{count}} hoidla litsentsil(-itsentsidel) on pärast reneti uuendamist kehtetud allkirjad. Käivita: rdc plan refresh -m <machine>",
+    "licenseForeignOriginSkipped": "Masina {{machine}} hoidla {{repo}} litsents jäi puutumata: selle väljastas {{licenseOrigin}}, aga selle konfiguratsiooni kontoserver on {{configOrigin}}. Siit ülekirjutamine katkestab litsentsi uuendusahela. Masina litsentside üleviimiseks serverisse {{configOrigin}} käivita: rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "Saladuse {{name}} nimi ei ole kehtiv keskkonnamuutuja nimi; seanss algab ilma selleta."
   }
 }

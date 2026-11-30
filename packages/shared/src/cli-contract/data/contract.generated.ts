@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'd341a93b02c19ee2';
+export const CLI_CONTRACT_VERSION = '5e45f2ab4e1fa458';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "d341a93b02c19ee2",
+  "version": "5e45f2ab4e1fa458",
   "languages": [
     "ar",
     "de",
@@ -7627,7 +7627,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "TOOLS",
       "plane": "other",
       "descriptionKey": "commands.legal.description",
-      "label": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc credits --licenses.",
+      "label": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.",
       "summaryKey": "commands.legal.descriptionShort",
       "summary": "Show the legal documents, the Terms version and the acceptance on record",
       "severity": "none",
@@ -8778,7 +8778,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.machine.provision.optionProvider",
-          "label": "Cloud provider name (from machine provider add)"
+          "label": "Cloud provider name (from provider add)"
         },
         {
           "flags": "--region <region>",
@@ -9704,7 +9704,7 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "notices",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.subscription.notices.description",
+      "descriptionKey": "commands.notices.description",
       "label": "List the account's notices: license expiry, backup health, renewals, certificates and Terms.",
       "summaryKey": "commands.notices.descriptionShort",
       "summary": "List the account's notices: license expiry, backup health, renewals, certificates and Terms",
@@ -17484,7 +17484,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.server.install.optionLicence",
-          "label": "auto (the default): a delegation certificate from the logged-in registered account. free is refused: an on-premise server needs a registered account (rdc subscription login)"
+          "label": "auto (the default): a delegation certificate from the logged-in registered account. free is refused: an on-premise server needs a registered account (rdc auth login)"
         },
         {
           "flags": "--cert <file>",
@@ -18348,7 +18348,7 @@ export const CLI_CONTRACT: CliContract = {
           "required": true,
           "variadic": false,
           "descriptionKey": "commands.config.remote.restore.argVersion",
-          "label": "Version to restore (see rdc config remote versions)"
+          "label": "Version to restore (see rdc vault versions)"
         }
       ],
       "hasSubcommands": false,

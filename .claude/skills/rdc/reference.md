@@ -203,7 +203,7 @@ Provision a new machine on a cloud provider using OpenTofu
 
 **Options:**
 
-- `--provider <name>`: Cloud provider name (from machine provider add)
+- `--provider <name>`: Cloud provider name (from provider add)
 - `--region <region>`: Override default region
 - `--type <type>`: Override default instance type
 - `--image <image>`: Override default OS image
@@ -2247,7 +2247,7 @@ Run diagnostic checks on the CLI environment: Node.js version, renet binary avai
 
 ### rdc legal terms
 
-Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc credits --licenses.
+Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.
 
 **Options:**
 
@@ -2620,7 +2620,7 @@ Install the self-hosted account server on an existing machine: check the machine
 - `--tls-cert <file>`: Certificate file in PEM form (with --tls byo), covering both domains
 - `--tls-key <file>`: Private key file of that certificate (with --tls byo)
 - `--tls-ca <file>`: CA certificate the server's certificate chains to, used for the health check
-- `--licence <mode>`: auto (the default): a delegation certificate from the logged-in registered account. free is refused: an on-premise server needs a registered account (rdc subscription login)
+- `--licence <mode>`: auto (the default): a delegation certificate from the logged-in registered account. free is refused: an on-premise server needs a registered account (rdc auth login)
 - `--cert <file>`: Delegation certificate file for an offline install; it must name the key generated on the machine
 - `--image <ref>`: Server image to run (default: ghcr.io/rediacc/server:latest)
 - `--image-file <tar>`: Saved image archive (docker save) to ship instead of pulling

@@ -31,7 +31,7 @@
       },
       "description": "管理备份策略、其计划运行以及产生的产物：为仓库声明策略，按需运行或恢复，并查看写入存储端点的归档。",
       "descriptionShort": "管理备份",
-      "drNudge": "配置存储未启用：您的仓库凭据（LUKS 密码短语）仅存在于此主机上，因此裸机恢复无法找回它们。请使用 \"rdc config remote enable\" 启用，将它们同步到加密的配置数据块中。",
+      "drNudge": "配置存储未启用：您的仓库凭据（LUKS 密码短语）仅存在于此主机上，因此裸机恢复无法找回它们。请使用 \"rdc vault enable\" 启用，将它们同步到加密的配置数据块中。",
       "list": {
         "descriptionShort": "列出机器上的备份产物",
         "description": "列出机器上的备份产物。",
@@ -734,7 +734,7 @@
         },
         "push": {
           "merged": "已将 {{count}} 个有效期更长的证书合并到 {{machine}}",
-          "noCache": "未找到证书缓存。请先运行 'rdc machine infra cert pull <machine>'",
+          "noCache": "未找到证书缓存。请先运行 'rdc machine infra tls pull <machine>'",
           "uploaded": "已上传 {{count}} 个证书到 {{machine}}",
           "uploading": "正在将缓存的证书上传到 {{machine}}...",
           "upToDate": "{{machine}} 上的证书已是最新"
@@ -909,7 +909,6 @@
       "remote": {
         "conflictRetryExhausted": "配置 \"{{config}}\" 在 3 次尝试后仍与另一台设备冲突。请重新运行该命令。",
         "preconditionFailed": "配置“{{config}}”：服务器拒绝了删除 {{paths}} 的更改，因为此设备无法证明它见过已存储的值。请用“{{cmd}}”刷新后重新运行该命令。",
-        "description": "管理远程配置存储连接",
         "disable": {
           "descriptionShort": "断开与远程存储的连接，并将配置保存到本地",
           "description": "断开远程存储连接并将配置保存到本地",
@@ -1056,7 +1055,7 @@
         "restore": {
           "descriptionShort": "将此配置的某个历史版本发布为最新版本",
           "description": "将此配置的某个早期版本发布为最新版本",
-          "argVersion": "要恢复的版本（参见 rdc config remote versions）",
+          "argVersion": "要恢复的版本（参见 rdc vault versions）",
           "confirm": "要将配置 \"{{config}}\" 版本 {{version}} 的内容作为新版本发布在版本 {{current}} 之上吗？每台设备都会在下次拉取时获得它。",
           "invalidVersion": "版本必须是正整数，收到的是 \"{{version}}\"。",
           "alreadyCurrent": "版本 {{version}} 已是配置 \"{{config}}\" 的当前版本，无需恢复。",
@@ -1143,7 +1142,7 @@
       "embeddedTitle": "内嵌二进制文件（由 renet 传递）：",
       "gplHeader": "GPL 源码可获取性：",
       "header": "Rediacc 是根据 Rediacc 许可分发的专有软件；以下第三方组件依据其各自的许可证与之一同分发。\n\n随 rdc 打包的第三方组件：",
-      "licensesUnavailable": "完整的 THIRD_PARTY_LICENSES 文本在构建时生成，仅随发行版打包。在开发模式下，运行 CLI 构建即可生成该文本，或使用以下命令查看各组件的归属信息：rdc credits"
+      "licensesUnavailable": "完整的 THIRD_PARTY_LICENSES 文本在构建时生成，仅随发行版打包。在开发模式下，运行 CLI 构建即可生成该文本，或使用以下命令查看各组件的归属信息：rdc legal credits"
     },
     "datastore": {
       "attach": {
@@ -1607,7 +1606,7 @@
         "list": {
           "descriptionShort": "列出已配置的云服务商",
           "description": "列出已配置的云服务提供商",
-          "noProviders": "未配置云提供商。使用以下命令添加：rdc machine provider add <name>"
+          "noProviders": "未配置云提供商。使用以下命令添加：rdc provider add <name>"
         },
         "remove": {
           "descriptionShort": "移除云服务商配置",
@@ -1629,11 +1628,11 @@
         "optionBaseDomain": "基础设施的基础域名（例如 example.com）。隐含 --infra",
         "optionImage": "覆盖默认操作系统镜像",
         "optionNoInfra": "跳过基础设施配置（代理 + DNS）",
-        "optionProvider": "云提供商名称（来自 machine provider add）",
+        "optionProvider": "云提供商名称（来自 provider add）",
         "optionRegion": "覆盖默认区域",
         "optionSshUser": "新虚拟机的SSH用户名（默认：root）",
         "optionType": "覆盖默认实例类型",
-        "providerRequired": "未找到云提供商 \"{{name}}\"。使用以下命令添加：rdc machine provider add <name>",
+        "providerRequired": "未找到云提供商 \"{{name}}\"。使用以下命令添加：rdc provider add <name>",
         "provisioning": "正在 {{provider}} ({{region}}) 上配置 {{name}}...",
         "settingUp": "正在运行机器设置...",
         "sshReady": "SSH连接已建立",
@@ -1757,7 +1756,7 @@
         "fetching": "正在从 {{machine}} 获取状态...",
         "healthCheck": "健康检查模式 - 如果有不健康的容器，将以代码 2 退出",
         "infrastructure": "基础设施",
-        "licenseBackupBlocked": "\n备份已阻止：{{repositoryGuid}} 自 {{at}} 起被许可系统拒绝（{{reason}}）。{{message}}\n该仓库的计划备份未在运行。请使用以下命令重新签发：rdc subscription refresh",
+        "licenseBackupBlocked": "\n备份已阻止：{{repositoryGuid}} 自 {{at}} 起被许可系统拒绝（{{reason}}）。{{message}}\n该仓库的计划备份未在运行。请使用以下命令重新签发：rdc plan refresh",
         "servicesAllStable": "所有服务都稳定",
         "servicesUnstableFound": "找到 {{count}} 个不稳定的服务",
         "stabilityCheck": "稳定性检查模式 - 如果有失败/重启的服务，将以代码 2 退出",
@@ -1912,7 +1911,7 @@
         "leavePending": "在所有服务器切回之前，预览 {{name}} 会保持启用：{{machines}}。待它们可连接后，请再次运行 `rdc preview leave`。",
         "licenceNotIssued": "账户服务器未签发许可证",
         "licenceRefused": "{{machine}} 上的 {{repo}} 未能通过 {{server}} 授权：{{reason}}。它会继续运行，也可以停止和启动；在套餐允许之前，扩容会被拒绝。",
-        "licencesFailed": "{{machine}} 上的许可证未能转移到真实账户：{{detail}}。请运行：rdc subscription refresh -m {{machine}} --adopt-origin",
+        "licencesFailed": "{{machine}} 上的许可证未能转移到真实账户：{{detail}}。请运行：rdc plan refresh -m {{machine}} --adopt-origin",
         "licencesRelicensed": "{{machine}}：已通过 {{server}} 重新授权：{{repos}}。",
         "notActive": "此配置当前没有使用预览。",
         "reprovisionFailed": "固定的 renet 槽位为 {{slot}}，重新配置失败：{{detail}}",
@@ -2797,7 +2796,7 @@
         "optionTlsCert": "PEM 格式的证书文件（配合 --tls byo），需覆盖两个域名",
         "optionTlsKey": "该证书的私钥文件（配合 --tls byo）",
         "optionTlsCa": "服务器证书所链接的 CA 证书，用于健康检查",
-        "optionLicence": "auto（默认）：已登录注册账户的委托证书。free 会被拒绝：本地部署的服务器需要注册账户（rdc subscription login）",
+        "optionLicence": "auto（默认）：已登录注册账户的委托证书。free 会被拒绝：本地部署的服务器需要注册账户（rdc auth login）",
         "optionCert": "用于离线安装的委托证书文件，必须指明机器上生成的密钥",
         "optionImage": "要运行的服务器镜像（默认：ghcr.io/rediacc/server:latest）",
         "optionImageFile": "已保存的镜像归档（docker save），用于传输而不是拉取",
@@ -2807,7 +2806,7 @@
         "optionBwsProject": "同时将生成的密钥复制到此 Bitwarden Secrets Manager 项目；不指定则密钥不会离开机器",
         "optionRotate": "配合 --bws-project，替换值不同的已存储项，而不是拒绝",
         "optionYes": "不询问任何内容：采用默认值，缺失的值直接拒绝",
-        "help": "步骤，按顺序（每一步都会被记录，重新运行时会跳过已完成的步骤）：\n  preflight  sudo -n、架构、80 和 443 端口、磁盘空间和时钟偏差\n  setup      缺少 renet 时执行 rdc machine setup\n  dns        打印 A 和 AAAA 记录，然后等待两个域名都解析到该机器\n  tls        Let's Encrypt、Cloudflare DNS-01 或现有证书\n  repo       创建仓库并应用 elite 模板\n  keys       在机器上生成所有密钥，写入仓库的 secrets.env\n  licence    --cert，否则使用已登录注册账户的证书\n  image      在机器上拉取镜像，或传输 --image-file\n  up         启动服务器并等待 https://<domain>/health\n  owner      创建所有者账户\n\n安装需要注册账户：运行前请先用 rdc subscription login 登录（Community 或更高版本），或传入 --cert。匿名免费许可无法运行本地部署的服务器，因此两者都没有的安装会在触及机器之前被拒绝。\n创建仓库需要已接受服务条款：无人值守运行时请传入根选项 --accept-terms（或设置 RDC_ACCEPT_TERMS=1）。\n尚未注册的机器可用 --ip 和 --user 添加。云 VM 需先用 rdc machine provision 创建。\nDNS 记录只会打印，绝不会写入客户的区域。\n在终端中，安装结束时会显示一次性的恢复包。请妥善保存：它不会被记录到日志，也不会出现在 --output json 中，之后可用 rdc server backup 再次打印。",
+        "help": "步骤，按顺序（每一步都会被记录，重新运行时会跳过已完成的步骤）：\n  preflight  sudo -n、架构、80 和 443 端口、磁盘空间和时钟偏差\n  setup      缺少 renet 时执行 rdc machine setup\n  dns        打印 A 和 AAAA 记录，然后等待两个域名都解析到该机器\n  tls        Let's Encrypt、Cloudflare DNS-01 或现有证书\n  repo       创建仓库并应用 elite 模板\n  keys       在机器上生成所有密钥，写入仓库的 secrets.env\n  licence    --cert，否则使用已登录注册账户的证书\n  image      在机器上拉取镜像，或传输 --image-file\n  up         启动服务器并等待 https://<domain>/health\n  owner      创建所有者账户\n\n安装需要注册账户：运行前请先用 rdc auth login 登录（Community 或更高版本），或传入 --cert。匿名免费许可无法运行本地部署的服务器，因此两者都没有的安装会在触及机器之前被拒绝。\n创建仓库需要已接受服务条款：无人值守运行时请传入根选项 --accept-terms（或设置 RDC_ACCEPT_TERMS=1）。\n尚未注册的机器可用 --ip 和 --user 添加。云 VM 需先用 rdc machine provision 创建。\nDNS 记录只会打印，绝不会写入客户的区域。\n在终端中，安装结束时会显示一次性的恢复包。请妥善保存：它不会被记录到日志，也不会出现在 --output json 中，之后可用 rdc server backup 再次打印。",
         "step": "步骤：{{step}}",
         "skipped": "步骤 {{step}}：此前已完成，已跳过",
         "done": "账户服务器已在 https://{{domain}} 运行",
@@ -2820,15 +2819,15 @@
         "optionBundle": "由 'rdc server bundle' 生成的离线安装包目录",
         "optionSigner": "'rdc server bundle' 输出的指纹；离线包必须由该密钥签名",
         "optionOffline": "通过 --bundle 离线安装：不访问上游、镜像仓库或包管理器",
-        "helpOffline": "离线（气隙）环境：先在联网环境用 rdc server bundle --out <dir> 生成离线包。rdc server install --offline --bundle <dir> 会校验离线包、加载代理镜像、以离线方式配置机器，并且不访问任何外部服务。安装会在许可证步骤停下并写出一个请求文件：请在联网环境用 rdc server licence mint 签发证书，然后加上 --cert 重新运行。"
+        "helpOffline": "离线（气隙）环境：先在联网环境用 rdc server bundle --out <dir> 生成离线包。rdc server install --offline --bundle <dir> 会校验离线包、加载代理镜像、以离线方式配置机器，并且不访问任何外部服务。安装会在许可证步骤停下并写出一个请求文件：请在联网环境用 rdc server cert mint 签发证书，然后加上 --cert 重新运行。"
       },
       "status": {
         "descriptionShort": "显示已安装服务器的健康状况、层级、证书和镜像",
         "description": "显示已安装服务器的健康状况、版本等级、证书和镜像",
         "certRefused": "已拒绝 ({{reason}})，时间 {{at}}",
-        "certRefusedRun": "请运行：rdc server licence {{domain}}",
-        "certExpired": "许可证书已过期：不再签发新的仓库许可，运行中的服务不受影响。请安装新证书（rdc server licence）。",
-        "certExpiring": "许可证书将在 {{days}} 天后到期；请续期（rdc server licence）"
+        "certRefusedRun": "请运行：rdc server cert apply {{domain}}",
+        "certExpired": "许可证书已过期：不再签发新的仓库许可，运行中的服务不受影响。请安装新证书（rdc server cert apply）。",
+        "certExpiring": "许可证书将在 {{days}} 天后到期；请续期（rdc server cert apply）"
       },
       "backup": {
         "descriptionShort": "输出已安装服务器的恢复包 (密钥)，或将其写入文件",
@@ -2863,8 +2862,8 @@
         "keyMismatch": "{{file}} 是为另一个密钥签发的，并非机器上生成的密钥。请为该机器的密钥签发证书。",
         "issuedKeyMismatch": "账户服务器签发的证书对应另一个密钥，并非机器上生成的密钥",
         "otherKey": "该订阅已持有针对另一个密钥的有效委托证书（{{certId}}）。请在门户中吊销，然后重新运行安装。{{error}}",
-        "missingScope": "此登录无法签发委托证书。请以所有者或管理员身份并通过 2FA 重新运行 `rdc subscription login`。",
-        "noCertForUpgrade": "没有可用的委托证书：请以所有者或管理员身份并通过 2FA 使用 `rdc subscription login` 登录，或传入 --cert <file>",
+        "missingScope": "此登录无法签发委托证书。请以所有者或管理员身份并通过 2FA 重新运行 `rdc auth login`。",
+        "noCertForUpgrade": "没有可用的委托证书：请以所有者或管理员身份并通过 2FA 使用 `rdc auth login` 登录，或传入 --cert <file>",
         "viaInbox": "服务器已从证书收件目录应用该证书，无需重启",
         "alreadyCurrent": "服务器已持有此证书（{{certId}}），无需应用",
         "rejected": "服务器拒绝了该证书（{{reason}}）：{{detail}}",
@@ -3011,18 +3010,18 @@
         "boxScriptFailed": "{{machine}} 上的命令退出码为 {{code}}：{{detail}}",
         "rdcFailed": "{{command}} 失败（退出码 {{code}}）",
         "rdcFailedDetail": "{{command}} 失败（退出码 {{code}}）：{{detail}}",
-        "accountRequired": "本地部署的服务器需要注册账户，而此配置中没有登录信息，因此机器上没有任何改动。请用 `rdc subscription login` 登录（注册账户从 Community 或更高版本起），然后重新运行此安装。",
-        "licenceFreeRefused": "--licence free 会被拒绝：本地部署的服务器需要注册账户，匿名免费许可不行。请用 `rdc subscription login` 登录（Community 或更高版本），然后去掉 --licence free 重新运行此安装。",
-        "freeTierInstalled": "{{domain}} 是以匿名免费版安装的，该版本已不再运行本地部署的服务器。请先用 `rdc subscription login` 登录，再运行 `rdc server licence {{domain}}` 为其授权。"
+        "accountRequired": "本地部署的服务器需要注册账户，而此配置中没有登录信息，因此机器上没有任何改动。请用 `rdc auth login` 登录（注册账户从 Community 或更高版本起），然后重新运行此安装。",
+        "licenceFreeRefused": "--licence free 会被拒绝：本地部署的服务器需要注册账户，匿名免费许可不行。请用 `rdc auth login` 登录（Community 或更高版本），然后去掉 --licence free 重新运行此安装。",
+        "freeTierInstalled": "{{domain}} 是以匿名免费版安装的，该版本已不再运行本地部署的服务器。请先用 `rdc auth login` 登录，再运行 `rdc server cert apply {{domain}}` 为其授权。"
       },
       "offline": {
         "archMismatch": "该机器为 {{box}}，但安装包适用于 {{bundle}}",
-        "awaitingCert": "正在等待许可证书。请将 {{file}} 带到联网机器并运行：rdc server licence mint --request <file> --out cert.json。然后使用 --cert cert.json 重新运行此安装（域名 {{domain}}）。",
+        "awaitingCert": "正在等待许可证书。请将 {{file}} 带到联网机器并运行：rdc server cert mint --request <file> --out cert.json。然后使用 --cert cert.json 重新运行此安装（域名 {{domain}}）。",
         "bundleNeedsOffline": "--bundle 需要同时指定 --offline",
         "imageFromBundle": "--image、--image-file 和 --local-image 与 --bundle 冲突：服务器镜像来自安装包",
         "loadFailed": "将 {{image}} 加载到机器的 Docker 失败：{{detail}}",
         "loadingProxy": "正在将代理镜像 {{image}} 加载到机器的 Docker",
-        "mintNoLogin": "签发证书需要已登录的配置（rdc subscription login）",
+        "mintNoLogin": "签发证书需要已登录的配置（rdc auth login）",
         "missingEssentials": "机器上缺少以下内容（离线设置无法安装）：{{missing}}",
         "needsBundle": "--offline 需要同时指定 --bundle <dir>",
         "needsSigner": "离线包需要 --signer <fingerprint>，即 'rdc server bundle' 输出的指纹",
@@ -3031,6 +3030,10 @@
         "noProxyImage": "安装包中不包含代理镜像 {{ref}}",
         "requestInvalid": "{{file}} 不是离线安装生成的委托请求",
         "tlsByoOnly": "--tls {{tls}} 需要联网；请使用 --tls byo 并配合 --tls-cert 和 --tls-key（私有 CA 再加 --tls-ca）"
+      },
+      "cert": {
+        "descriptionShort": "应用或签发自托管服务器的委派证书",
+        "description": "将委派证书应用到自托管的账户服务器，来源可以是已登录的账户或 --cert，也可以根据证书请求离线签发。"
       }
     },
     "shortcuts": {
@@ -3062,8 +3065,6 @@
           "unavailable": "  激活：无法查询账户状态"
         }
       },
-      "description": "管理许可证和订阅令牌。使用 login 登录，使用 status 查看，使用 refresh 重新签发许可证。",
-      "descriptionShort": "管理机器许可证和订阅",
       "login": {
         "descriptionShort": "通过浏览器或 API 令牌进行身份验证",
         "backupNeedsTwoFactor": "已登录，但没有备份存储管理权限。请在 {{url}} 的设置中开启双重身份验证，然后重新登录。",
@@ -3138,7 +3139,7 @@
         "success": "许可证已刷新并安装",
         "adoptOrigin": "由此配置的账户服务器重新签发其他账户服务器签发的许可证，并将其迁移过来。不使用该选项时，这类许可证保持不变。",
         "adoptOriginNeedsTarget": "--adopt-origin 会迁移整台机器的许可证：请与 -m <machine> 一起使用。",
-        "adoptOriginNeedsLogin": "--adopt-origin 通过此配置的账户服务器重新签发许可证，需要先登录：请先运行 \"rdc subscription login\"。",
+        "adoptOriginNeedsLogin": "--adopt-origin 通过此配置的账户服务器重新签发许可证，需要先登录：请先运行 \"rdc auth login\"。",
         "targetExclusive": "最多只能传入 -m 或 --repo 中的一个。--repo 会从引用中自行推导出所在机器。",
         "noLogin": {
           "renewing": "正在使用许可证自带的凭据续期...",
@@ -3149,13 +3150,13 @@
           "repoNeedsLogin": "{{repositoryGuid}}：已跳过，需要登录 ({{detail}})",
           "repoFailed": "{{repositoryGuid}}：无法续期（{{detail}}）",
           "failed": "有 {{count}} 个许可证无法续期，请查看上方各行。登录也无法解决此问题。",
-          "paidNote": "未登录时只会续期可自行续期的许可证（FREE 许可证）；付费许可证需要先运行 \"rdc subscription login\"。"
+          "paidNote": "未登录时只会续期可自行续期的许可证（FREE 许可证）；付费许可证需要先运行 \"rdc auth login\"。"
         }
       },
       "repo": {
         "status": {
           "blockedBackup": "  ! {{repositoryGuid}}：备份自 {{at}} 起被许可系统阻止（{{reason}}）。{{message}}",
-          "blockedBackupRemedy": "  运行 'rdc subscription refresh -m {{machineName}}' 重新签发；下一次续期成功后标记会自动清除。",
+          "blockedBackupRemedy": "  运行 'rdc plan refresh -m {{machineName}}' 重新签发；下一次续期成功后标记会自动清除。",
           "datastoreSuffix": " [数据存储 {{datastoreId}}]",
           "empty": "  未安装仓库许可证",
           "entry": "  - {{repositoryGuid}}：{{freshness}}{{hardExpirySuffix}}",
@@ -3193,13 +3194,13 @@
         "elsewhereAbsent": "不在此配置中 {{count}} 个({{state}})",
         "elsewhereDeleted": "已删除 {{count}} 个({{state}})",
         "elsewhereSummary": "其他:{{items}}",
-        "listHint": "查看列表:rdc subscription status --all",
+        "listHint": "查看列表:rdc plan status --all",
         "noLiveLicences": "  此配置中的仓库还没有许可证。",
         "optionAll": "同时列出已删除仓库和不在此配置中的仓库的许可证",
         "othersHeader": "  已删除和未知的许可证:",
         "overLimitCell": "超出上限",
-        "refreshHint": "刷新请用:rdc subscription refresh",
-        "retireHint": "列出待退还的已彻底过期许可证:rdc subscription retire --expired (--apply 执行退还)",
+        "refreshHint": "刷新请用:rdc plan refresh",
+        "retireHint": "列出待退还的已彻底过期许可证:rdc plan retire --expired (--apply 执行退还)",
         "whereAbsent": "不在此配置中",
         "whereDeleted": "已删除",
         "whereGone": "已不在 {{machine}} 上"
@@ -3221,7 +3222,7 @@
         "description": "退还已不存在的仓库的许可证,使其从许可证统计和通知中消失。",
         "argGuid": "仓库 GUID,或账户报告中某个许可证的至少前 8 个字符",
         "optionForce": "退还其仓库仍在此配置中且尚未彻底过期的许可证",
-        "expiredDryRun": "试运行:没有退还任何许可证。退还请运行:rdc subscription retire --expired --apply",
+        "expiredDryRun": "试运行:没有退还任何许可证。退还请运行:rdc plan retire --expired --apply",
         "expiredFailed": "无法退还 {{name}}:{{error}}",
         "expiredList": "已不存在的仓库的 {{count}} 个已彻底过期的许可证:",
         "expiredNeedsConfig": "此配置中没有任何仓库,--expired 无法判断哪些许可证已无用。请用 --config 选择配置。",
@@ -3235,8 +3236,6 @@
         "optionApply": "与 --expired 搭配:退还列出的许可证(不加此选项时 --expired 只列出)"
       },
       "notices": {
-        "descriptionShort": "列出账户的通知: 许可证到期、备份健康、续订、证书和条款",
-        "description": "列出账户通知:许可证到期、备份状况、续期、证书和条款。",
         "optionAll": "包含已关闭的通知和所有分页,而不只是最近 30 天",
         "optionUnread": "仅显示未读通知",
         "optionMarkRead": "将列出的通知标为已读",
@@ -3516,13 +3515,15 @@
       "acceptedUnreachable": "已接受：未知（服务器无法连接）",
       "binding": "具约束力",
       "credits": "第三方声明：{{command}}",
-      "description": "输出您所用语言的法律文件链接及具有约束力的英文链接、当前服务条款版本（含校验和与存档 URL）、已记录的接受情况（已登录时来自账户服务器，匿名时来自当前配置）以及合同主体。第三方声明请运行 rdc credits --licenses 查看。",
+      "description": "输出您所用语言的法律文件链接及具有约束力的英文链接、当前服务条款版本（含校验和与存档 URL）、已记录的接受情况（已登录时来自账户服务器，匿名时来自当前配置）以及合同主体。第三方声明请运行 rdc legal credits --licenses 查看。",
       "descriptionShort": "显示法律文件、服务条款版本及您的接受情况",
       "documentsTitle": "法律文件：",
       "entity": "合同主体：{{name}}，{{register}} {{code}}，增值税号 {{vat}}，{{address}}",
       "notAccepted": "已接受：尚未接受",
       "terms": "服务条款：版本 {{version}}，自 {{effective}} 起生效",
-      "upcoming": "下一版本 {{version}} 将于 {{effective}} 生效"
+      "upcoming": "下一版本 {{version}} 将于 {{effective}} 生效",
+      "groupDescriptionShort": "显示法律条款和第三方致谢",
+      "groupDescription": "用 terms 显示法律文件和当前生效的服务条款，用 credits 显示 rdc 内置的第三方组件。"
     },
     "proxyBlocked": {
       "backupChurn": "这是客户端侧的一轮探测，可能持续数小时，结束时还必须丢弃其基准",
@@ -3545,6 +3546,38 @@
       "serverCertMint": "使用调用方的登录状态签发证书，并写入调用方的文件；远程执行端两者都没有。请不要加 --proxy 运行。",
       "serverStatus": "通过调用方本地的安装记录查找服务器；远程执行端没有这份记录。请不要加 --proxy 运行。",
       "serverUpgrade": "驱动子命令和调用方本地的安装记录 (使用 --local-image 时还有调用方的 Docker)；远程执行端会从它自己的环境执行。请不要加 --proxy 运行。"
+    },
+    "auth": {
+      "descriptionShort": "让此设备登录账户服务器",
+      "description": "让此设备登录和退出账户服务器。login 和 register 开始登录，status 显示当前使用的身份、服务器和令牌，token 签发短期代理令牌，logout 删除已保存的令牌。",
+      "status": {
+        "descriptionShort": "显示此设备的身份、账户服务器和令牌",
+        "description": "显示此设备以何种身份登录：配置、账户服务器、令牌所属的组织、团队和订阅，以及令牌的来源。仅读取本地数据；套餐及其许可证请见 rdc plan status。",
+        "none": "（无）",
+        "config": "配置：{{config}}",
+        "server": "服务器：{{server}}",
+        "organization": "组织：{{organization}}",
+        "team": "团队：{{team}}",
+        "subscription": "订阅：{{subscription}}",
+        "tokenFromEnv": "令牌：{{preview}}（来自 {{location}}）",
+        "tokenFromFile": "令牌：{{preview}}（保存在 {{location}}）"
+      }
+    },
+    "plan": {
+      "descriptionShort": "显示套餐并管理机器和仓库许可证",
+      "description": "显示套餐、其机器名额和仓库许可证，用 refresh 重新签发许可证，并注销已不存在的仓库的许可证。"
+    },
+    "notices": {
+      "descriptionShort": "列出账户通知：许可证到期、备份状态、续订、证书和条款",
+      "description": "列出账户通知：许可证到期、备份状态、续订、证书和条款。"
+    },
+    "vault": {
+      "descriptionShort": "通过加密保险库同步此配置",
+      "description": "把此配置存入账户服务器上的加密保险库并保持同步：启用和停用链接、查看状态、列出和恢复版本、刷新本地副本，以及轮换组织密钥。"
+    },
+    "provider": {
+      "descriptionShort": "管理用于机器预配的云提供商",
+      "description": "管理机器预配所使用的云提供商：可添加提供商（需指定其 API 令牌变量）、列出或删除提供商。"
     },
     "incident": {
       "description": "声明、查看并关闭组织的某起事件：包含各项期限倒计时的账户记录、仓库的取证分支和 Full 完整捕获，以及证据时间窗口。读取需要 forensics:read 权限范围，声明和关闭需要 incident:manage；所有者和管理员通过 CLI 登录并在浏览器中完成提权批准后即可同时获得二者，需要付费套餐。",
@@ -3717,7 +3750,7 @@
       "limitsGrantBlocked": "代理无法更改主仓库 “{{name}}” 的资源限制：更低的上限可能导致其容器因 OOM 被终止。\n\n用户：如需允许，请在启动代理会话之前在终端中设置 REDIACC_ALLOW_GRAND_REPO={{name}}（或用 * 表示所有仓库）。分叉无需此设置。",
       "limitsGrantOverride": "对于主仓库 “{{name}}” 的限制更改，不接受由代理发起的覆盖。\n\n请勿尝试设置 REDIACC_ALLOW_GRAND_REPO。只有用户可以在代理启动前授权。",
       "policyDenied": "当前策略不允许“rdc {{command}}”。拒绝它的规则见详细信息。",
-      "policyUnjudged": "“rdc {{command}}”须由配置“{{name}}”的策略判定，但无法打开其会话，且本设备没有保存先前会话的判定，因此未执行任何操作：{{error}}\n\n请先恢复访问（rdc subscription login 或 rdc config remote status），再重新运行。",
+      "policyUnjudged": "“rdc {{command}}”须由配置“{{name}}”的策略判定，但无法打开其会话，且本设备没有保存先前会话的判定，因此未执行任何操作：{{error}}\n\n请先恢复访问（rdc auth login 或 rdc vault status），再重新运行。",
       "grandRepoDenied": "“rdc {{command}}”会更改 grand（生产）仓库“{{name}}”，而当前策略不允许更改 grand 仓库。\n\n请改为在分叉上操作：\n  rdc repo fork {{name}} --tag <tag-name>",
       "clusterOpsDenied": "“rdc {{command}}”是集群操作，而当前策略不允许集群操作。",
       "confirmationRequired": "“rdc {{command}}”是破坏性命令，会更改 grand（生产）仓库“{{name}}”。\n\n请先征得用户确认，然后加上 {{flag}} {{value}} 再次运行同一命令。",
@@ -3726,7 +3759,7 @@
       "confirmStale": "此确认已与本次调用不符。请重新调用该工具，以便再次请求确认。",
       "confirmByArgument": "如需继续，请先征得用户同意，然后使用相同参数并将 confirm 设为 \"{{value}}\"，再次调用 {{tool}}。"
     },
-    "authRequired": "需要身份验证。运行：rdc subscription login",
+    "authRequired": "需要身份验证。运行：rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend 必须是 local 或 ceph",
       "countInvalid": "--count 必须是非负整数",
@@ -3776,11 +3809,11 @@
       "backupStoreMismatch": "已拒绝：{{machine}} 上的仓库 \"{{repo}}\" 持有 {{installed}} 签发的许可证，因此该备份命令会使用那个账户的备份存储，而不是配置 \"{{config}}\" 的账户服务器 {{expected}} 的存储。请改用账户服务器为 {{installed}} 的配置运行。",
       "backupStoreUnreadable": "已拒绝：无法读取 {{machine}} 上仓库 \"{{repo}}\" 已安装的许可证，因此不清楚该备份命令会使用哪个账户的备份存储。请检查 {{machine}} 上的免密码 sudo 是否可用，然后重试。",
       "partialPlacement": "部署中途停止：已完成 {{placed}} 台机器（{{placedNames}}），{{remaining}} 台从未启动（{{remainingNames}}）。没有执行任何回滚，因此已完成的机器保留其仓库和名额。请释放名额或提高限制，然后重新运行：{{command}}",
-      "preflightTokenNotReady": "订阅令牌尚未就绪。请运行：rdc subscription login。已跳过部署到 {{machine}}。",
+      "preflightTokenNotReady": "订阅令牌尚未就绪。请运行：rdc auth login。已跳过部署到 {{machine}}。",
       "recoveryFailedNoKnownRepos": "在 {{machine}} 上发现了仓库，但本地配置中未追踪任何仓库。请运行 `rdc repo list` 列出已追踪的仓库，然后重试。",
       "foreignOriginSkipped": "已跳过：由 {{licenseOrigin}} 签发，而非此配置的账户服务器 {{configOrigin}}（--adopt-origin 可迁移）",
-      "recoveryFailedServerRejected": "账户服务器拒绝为 \"{{machine}}\" 上的仓库签发许可证。首个错误：{{error}}。请运行：rdc subscription refresh --repo <repo-ref> 获取详情。",
-      "recoveryFailedTokenNotReady": "订阅令牌尚未就绪。请运行：rdc subscription login，然后重试。"
+      "recoveryFailedServerRejected": "账户服务器拒绝为 \"{{machine}}\" 上的仓库签发许可证。首个错误：{{error}}。请运行：rdc plan refresh --repo <repo-ref> 获取详情。",
+      "recoveryFailedTokenNotReady": "订阅令牌尚未就绪。请运行：rdc auth login，然后重试。"
     },
     "freeLicense": {
       "offerPrompt": "此命令需要许可证，但尚未登录。要登录，还是使用免费许可证继续？",
@@ -3848,24 +3881,24 @@
     },
     "subscription": {
       "activationFailed": "机器激活失败。请确保您的订阅处于活动状态且机器插槽可用。",
-      "notLoggedIn": "未登录。手动操作请运行 `rdc subscription login`。自动化场景请运行 `rdc subscription login --token <token>`，或设置 `REDIACC_TOKEN`。",
-      "tokenRequired": "需要订阅令牌。请设置环境变量 REDIACC_TOKEN，或在终端中运行 `rdc subscription login`。",
-      "tokenWarning": "未找到订阅令牌。需要许可证的命令 (repo create、repo fork) 将失败。请设置环境变量 REDIACC_TOKEN 或在终端中运行 `rdc subscription login`。",
+      "notLoggedIn": "未登录。手动操作请运行 `rdc auth login`。自动化场景请运行 `rdc auth login --token <token>`，或设置 `REDIACC_TOKEN`。",
+      "tokenRequired": "需要订阅令牌。请设置环境变量 REDIACC_TOKEN，或在终端中运行 `rdc auth login`。",
+      "tokenWarning": "未找到订阅令牌。需要许可证的命令 (repo create、repo fork) 将失败。请设置环境变量 REDIACC_TOKEN 或在终端中运行 `rdc auth login`。",
       "ipRebind": {
         "prompt": "你的 IP 地址已变化。输入身份验证器应用中的 6 位验证码，即可把此登录迁移到这里：",
         "moved": "此登录现在可以从 {{ip}} 使用了。",
         "wrongCode": "验证码不正确。再错 {{remaining}} 次，此登录的迁移就会被锁定。",
         "replayed": "该验证码已经用过。请等身份验证器应用显示下一个验证码后再输入。",
-        "locked": "错误的验证码太多。此登录迁移到新 IP 地址的操作已锁定 {{minutes}} 分钟。请稍后重试，或运行 `rdc subscription login`。",
-        "disabled": "错误的验证码太多，此令牌已无法再把登录迁移到新 IP 地址。请运行 `rdc subscription login` 重新登录。",
-        "reloginOnly": "你的 IP 地址已变化，而此登录只能从原来的地址使用。该账户未开启双重身份验证，因此无法迁移此登录：请运行 `rdc subscription login` 重新登录。开启双重身份验证后，下次只需输入身份验证器应用中的验证码即可。",
+        "locked": "错误的验证码太多。此登录迁移到新 IP 地址的操作已锁定 {{minutes}} 分钟。请稍后重试，或运行 `rdc auth login`。",
+        "disabled": "错误的验证码太多，此令牌已无法再把登录迁移到新 IP 地址。请运行 `rdc auth login` 重新登录。",
+        "reloginOnly": "你的 IP 地址已变化，而此登录只能从原来的地址使用。该账户未开启双重身份验证，因此无法迁移此登录：请运行 `rdc auth login` 重新登录。开启双重身份验证后，下次只需输入身份验证器应用中的验证码即可。",
         "notFirstUse": "此令牌并未绑定到首次使用时的 IP 地址，因此无法迁移到其他地址。请在网页门户中检查该令牌的 IP 绑定设置。",
-        "nonInteractive": "你的 IP 地址已变化，而此登录只能从原来的地址使用。要把它迁移到这里，请提供身份验证器应用中的验证码：在交互式终端中运行任意 rdc 命令（例如 `rdc subscription status`），或将 `REDIACC_IP_REBIND_CODE` 设为当前的 6 位验证码后重新运行命令。也可以运行 `rdc subscription login` 重新登录。",
+        "nonInteractive": "你的 IP 地址已变化，而此登录只能从原来的地址使用。要把它迁移到这里，请提供身份验证器应用中的验证码：在交互式终端中运行任意 rdc 命令（例如 `rdc plan status`），或将 `REDIACC_IP_REBIND_CODE` 设为当前的 6 位验证码后重新运行命令。也可以运行 `rdc auth login` 重新登录。",
         "envCodeMalformed": "`REDIACC_IP_REBIND_CODE` 必须是身份验证器应用中的 6 位验证码。",
-        "codeCommandFailed": "`REDIACC_IP_REBIND_CODE_COMMAND` 中的程序（{{command}}）没有提供身份验证码（{{detail}}），因此无法将此登录迁移到新的 IP 地址。请修复该程序，或将 `REDIACC_IP_REBIND_CODE` 设为当前的 6 位验证码，或使用 `rdc subscription login` 重新登录。",
+        "codeCommandFailed": "`REDIACC_IP_REBIND_CODE_COMMAND` 中的程序（{{command}}）没有提供身份验证码（{{detail}}），因此无法将此登录迁移到新的 IP 地址。请修复该程序，或将 `REDIACC_IP_REBIND_CODE` 设为当前的 6 位验证码，或使用 `rdc auth login` 重新登录。",
         "codeCommandMalformed": "它输出的不是 6 位验证码",
-        "stillMismatched": "迁移之后，账户服务器看到的仍是另一个 IP 地址。你的连接可能在多个地址之间切换（例如 IPv4 和 IPv6）。请再次运行该命令，或运行 `rdc subscription login`。",
-        "attemptsExhausted": "连续三次输入了错误的验证码。要重试，请再次运行该命令，或运行 `rdc subscription login` 重新登录。"
+        "stillMismatched": "迁移之后，账户服务器看到的仍是另一个 IP 地址。你的连接可能在多个地址之间切换（例如 IPv4 和 IPv6）。请再次运行该命令，或运行 `rdc auth login`。",
+        "attemptsExhausted": "连续三次输入了错误的验证码。要重试，请再次运行该命令，或运行 `rdc auth login` 重新登录。"
       }
     },
     "sync": {
@@ -3993,7 +4026,7 @@
       "holderOther": "另一个作业",
       "orStopIt": "  或停止它:rdc job cancel {{id}} -m {{machine}}"
     },
-    "delegationCertRefused": "服务器的许可证书被拒绝 ({{code}})；请让运维人员运行：rdc server licence",
+    "delegationCertRefused": "服务器的许可证书被拒绝 ({{code}})；请让运维人员运行：rdc server cert apply",
     "preview": {
       "invalidName": "“{{name}}”不是预览名称。预览名称为 pv- 加三个小写单词，例如 pv-amber-river-stone。",
       "alreadyActive": "此配置已在预览 {{name}} 上。请先退出该预览。",
@@ -4307,8 +4340,8 @@
   },
   "warnings": {
     "licenseSignatureRefreshed": "renet 更新后，已刷新 {{count}} 个签名无效的仓库许可证",
-    "licenseSignatureRefreshFailed": "renet 更新后，{{count}} 个仓库许可证签名无效。请运行：rdc subscription refresh -m <machine>",
-    "licenseForeignOriginSkipped": "{{machine}} 上 {{repo}} 的许可证保持不变：它由 {{licenseOrigin}} 签发，而此配置的账户服务器是 {{configOrigin}}。从这里覆盖会破坏其续期链。要把该机器的许可证迁移到 {{configOrigin}}，请运行：rdc subscription refresh -m {{machine}} --adopt-origin",
+    "licenseSignatureRefreshFailed": "renet 更新后，{{count}} 个仓库许可证签名无效。请运行：rdc plan refresh -m <machine>",
+    "licenseForeignOriginSkipped": "{{machine}} 上 {{repo}} 的许可证保持不变：它由 {{licenseOrigin}} 签发，而此配置的账户服务器是 {{configOrigin}}。从这里覆盖会破坏其续期链。要把该机器的许可证迁移到 {{configOrigin}}，请运行：rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "密钥 {{name}} 不是有效的环境变量名，会话将在没有它的情况下启动。"
   }
 }

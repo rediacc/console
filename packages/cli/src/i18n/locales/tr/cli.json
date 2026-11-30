@@ -31,7 +31,7 @@
       },
       "description": "Yedekleme stratejilerini, zamanlanmış çalıştırmalarını ve oluşturdukları artefaktları yönet: bir depo için strateji tanımla, istediğin an çalıştır veya geri yükle, ve depolama uç noktasına yazdığı arşivleri incele.",
       "descriptionShort": "Yedeklemeleri yönet",
-      "drNudge": "Config deposu kayıtlı değil: depo kimlik bilgileriniz (LUKS parola ifadeleri) yalnızca bu makinede bulunur, bu yüzden bare-metal geri yükleme onları kurtaramaz. Şifreli config blob içinde senkronlamak için \"rdc config remote enable\" ile kaydedin.",
+      "drNudge": "Config deposu kayıtlı değil: depo kimlik bilgileriniz (LUKS parola ifadeleri) yalnızca bu makinede bulunur, bu yüzden bare-metal geri yükleme onları kurtaramaz. Şifreli config blob içinde senkronlamak için \"rdc vault enable\" ile kaydedin.",
       "list": {
         "descriptionShort": "Bir makinedeki yedek çıktılarını listeler",
         "description": "Bir makine üzerindeki yedek artefaktlarını listele.",
@@ -734,7 +734,7 @@
         },
         "push": {
           "merged": "Daha uzun süreli {{count}} sertifika {{machine}} ile birleştirildi",
-          "noCache": "Sertifika önbelleği bulunamadı. Önce 'rdc machine infra cert pull <machine>' çalıştırın",
+          "noCache": "Sertifika önbelleği bulunamadı. Önce 'rdc machine infra tls pull <machine>' çalıştırın",
           "uploaded": "{{count}} sertifika {{machine}} adresine yüklendi",
           "uploading": "Önbelleğe alınmış sertifikalar {{machine}} adresine yükleniyor...",
           "upToDate": "{{machine}} üzerindeki sertifikalar güncel"
@@ -909,7 +909,6 @@
       "remote": {
         "conflictRetryExhausted": "\"{{config}}\" yapılandırması 3 denemeden sonra hâlâ başka bir cihazla çakışıyor. Komutu yeniden çalıştırın.",
         "preconditionFailed": "\"{{config}}\" yapılandırması: sunucu {{paths}} öğesini kaldıran bir değişikliği reddetti, çünkü bu cihaz kayıtlı değerleri gördüğünü kanıtlayamadı. \"{{cmd}}\" ile yenileyip komutu tekrar çalıştırın.",
-        "description": "Uzak yapılandırma depolama bağlantısını yönet",
         "disable": {
           "descriptionShort": "Uzak depolamayla bağlantıyı keser ve yapılandırmayı yerel olarak kaydeder",
           "description": "Uzak depolamadan bağlantıyı kes ve yapılandırmayı yerel olarak kaydet",
@@ -1056,7 +1055,7 @@
         "restore": {
           "descriptionShort": "Bu yapılandırmanın önceki bir sürümünü en yeni sürüm olarak yayımlar",
           "description": "Bu yapılandırmanın önceki bir sürümünü en yeni sürümü olarak yayımlar",
-          "argVersion": "Geri yüklenecek sürüm (bkz. rdc config remote versions)",
+          "argVersion": "Geri yüklenecek sürüm (bkz. rdc vault versions)",
           "confirm": "\"{{config}}\" yapılandırmasının {{version}} sürümünün içeriği, {{current}} sürümünün üzerine yeni bir sürüm olarak yayımlansın mı? Her cihaz bunu bir sonraki çekişinde alır.",
           "invalidVersion": "Sürüm pozitif bir tam sayı olmalı, girilen: \"{{version}}\".",
           "alreadyCurrent": "{{version}} sürümü zaten \"{{config}}\" yapılandırmasının güncel sürümü; geri yüklenecek bir şey yok.",
@@ -1143,7 +1142,7 @@
       "embeddedTitle": "Gömülü ikili dosyalar (renet tarafından taşınır):",
       "gplHeader": "GPL kaynak kodu erişilebilirliği:",
       "header": "Rediacc, Rediacc lisansı altında dağıtılan özel mülk yazılımdır; aşağıdaki üçüncü taraf bileşenler kendi lisansları altında onunla birlikte dağıtılır.\n\nrdc ile birlikte paketlenen üçüncü taraf bileşenler:",
-      "licensesUnavailable": "Tam THIRD_PARTY_LICENSES metni derleme sırasında üretilir ve yalnızca sürüm derlemeleriyle paketlenir. Geliştirme modunda, üretmek için CLI derlemesini çalıştırın veya bileşen başına atıfları şununla görüntüleyin: rdc credits"
+      "licensesUnavailable": "Tam THIRD_PARTY_LICENSES metni derleme sırasında üretilir ve yalnızca sürüm derlemeleriyle paketlenir. Geliştirme modunda, üretmek için CLI derlemesini çalıştırın veya bileşen başına atıfları şununla görüntüleyin: rdc legal credits"
     },
     "datastore": {
       "attach": {
@@ -1607,7 +1606,7 @@
         "list": {
           "descriptionShort": "Yapılandırılmış bulut sağlayıcılarını listeler",
           "description": "Yapılandırılmış bulut sağlayıcıları listele",
-          "noProviders": "Yapılandırılmış bulut sağlayıcısı yok. Şu komutla ekleyin: rdc machine provider add <name>"
+          "noProviders": "Yapılandırılmış bulut sağlayıcısı yok. Şu komutla ekleyin: rdc provider add <name>"
         },
         "remove": {
           "descriptionShort": "Bir bulut sağlayıcısının yapılandırmasını kaldırır",
@@ -1629,11 +1628,11 @@
         "optionBaseDomain": "Altyapı için temel alan adı (ör. example.com). --infra'yı içerir",
         "optionImage": "Varsayılan işletim sistemi imajını geçersiz kıl",
         "optionNoInfra": "Altyapı yapılandırmasını atla (proxy + DNS)",
-        "optionProvider": "Bulut sağlayıcı adı (machine provider add'dan)",
+        "optionProvider": "Bulut sağlayıcı adı (provider add'dan)",
         "optionRegion": "Varsayılan bölgeyi geçersiz kıl",
         "optionSshUser": "Yeni VM için SSH kullanıcı adı (varsayılan: root)",
         "optionType": "Varsayılan örnek türünü geçersiz kıl",
-        "providerRequired": "Bulut sağlayıcı \"{{name}}\" bulunamadı. Eklemek için: rdc machine provider add <name>",
+        "providerRequired": "Bulut sağlayıcı \"{{name}}\" bulunamadı. Eklemek için: rdc provider add <name>",
         "provisioning": "{{provider}} ({{region}}) üzerinde {{name}} oluşturuluyor...",
         "settingUp": "Makine kurulumu çalıştırılıyor...",
         "sshReady": "SSH bağlantısı kuruldu",
@@ -1757,7 +1756,7 @@
         "fetching": "{{machine}} durumu alınıyor...",
         "healthCheck": "Sağlık kontrolü modu - sağlıksız varsa kod 2 ile çıkar",
         "infrastructure": "Altyapı",
-        "licenseBackupBlocked": "\nYEDEKLEMELER ENGELLENDİ: {{repositoryGuid}}, {{at}} tarihinden beri lisanslama tarafından reddediliyor ({{reason}}). {{message}}\nBu depo için zamanlanmış yedeklemeler çalışmıyor. Şununla yeniden verin: rdc subscription refresh",
+        "licenseBackupBlocked": "\nYEDEKLEMELER ENGELLENDİ: {{repositoryGuid}}, {{at}} tarihinden beri lisanslama tarafından reddediliyor ({{reason}}). {{message}}\nBu depo için zamanlanmış yedeklemeler çalışmıyor. Şununla yeniden verin: rdc plan refresh",
         "servicesAllStable": "Tüm servisler kararlı",
         "servicesUnstableFound": "{{count}} kararsız servis bulundu",
         "stabilityCheck": "Kararlılık kontrolü modu - başarısız/yeniden başlayan varsa kod 2 ile çıkar",
@@ -1912,7 +1911,7 @@
         "leavePending": "{{name}} önizlemesi, tüm sunucular geri dönene kadar etkin kalır: {{machines}}. Erişilebilir olduklarında `rdc preview leave` komutunu yeniden çalıştırın.",
         "licenceNotIssued": "hesap sunucusu lisans vermedi",
         "licenceRefused": "{{machine}} üzerindeki {{repo}}, {{server}} üzerinden lisanslanmadı: {{reason}}. Çalışmaya devam eder, durdurulup başlatılabilir; plan izin verene kadar büyümesi reddedilir.",
-        "licencesFailed": "{{machine}} üzerindeki lisanslar gerçek hesaba taşınmadı: {{detail}}. Şunu çalıştırın: rdc subscription refresh -m {{machine}} --adopt-origin",
+        "licencesFailed": "{{machine}} üzerindeki lisanslar gerçek hesaba taşınmadı: {{detail}}. Şunu çalıştırın: rdc plan refresh -m {{machine}} --adopt-origin",
         "licencesRelicensed": "{{machine}}: {{server}} üzerinden yeniden lisanslandı: {{repos}}.",
         "notActive": "Bu yapılandırma bir önizlemede değil.",
         "reprovisionFailed": "sabitlenmiş renet yuvası {{slot}} ve yeniden hazırlama başarısız oldu: {{detail}}",
@@ -2797,7 +2796,7 @@
         "optionTlsCert": "PEM biçiminde sertifika dosyası (--tls byo ile), her iki alan adını da kapsamalıdır",
         "optionTlsKey": "O sertifikanın özel anahtar dosyası (--tls byo ile)",
         "optionTlsCa": "Sunucu sertifikasının zincirlendiği CA sertifikası, sağlık denetiminde kullanılır",
-        "optionLicence": "auto (varsayılan): oturum açmış kayıtlı hesabın yetki devri sertifikası. free reddedilir: şirket içi bir sunucu kayıtlı bir hesap gerektirir (rdc subscription login)",
+        "optionLicence": "auto (varsayılan): oturum açmış kayıtlı hesabın yetki devri sertifikası. free reddedilir: şirket içi bir sunucu kayıtlı bir hesap gerektirir (rdc auth login)",
         "optionCert": "Çevrimdışı kurulum için yetki devri sertifikası dosyası; makinede üretilen anahtarı belirtmelidir",
         "optionImage": "Çalıştırılacak sunucu imajı (varsayılan: ghcr.io/rediacc/server:latest)",
         "optionImageFile": "Çekmek yerine gönderilecek kayıtlı imaj arşivi (docker save)",
@@ -2807,7 +2806,7 @@
         "optionBwsProject": "Üretilen anahtarları ayrıca bu Bitwarden Secrets Manager projesine kopyala; bu olmadan hiçbir anahtar makineden çıkmaz",
         "optionRotate": "--bws-project ile, farklı olan kayıtlı bir değeri reddetmek yerine değiştir",
         "optionYes": "Hiçbir şey sorma: varsayılanları al ve eksik değeri reddet",
-        "help": "Adımlar, sırayla (her biri kaydedilir, bu yüzden yeniden çalıştırma tamamlananları atlar):\n  preflight  sudo -n, mimari, 80 ve 443 numaralı bağlantı noktaları, disk alanı ve saat kayması\n  setup      renet eksikse rdc machine setup\n  dns        A ve AAAA kayıtlarını yazdırır, ardından her iki alan adı da makineye çözümlenene kadar bekler\n  tls        Let's Encrypt, Cloudflare DNS-01 veya mevcut bir sertifika\n  repo       depoyu oluşturur ve elite şablonunu uygular\n  keys       tüm anahtarları makinede, deponun secrets.env dosyasına üretir\n  licence    --cert, yoksa oturum açmış kayıtlı hesabın bir sertifikası\n  image      imajı makinede çeker veya --image-file gönderir\n  up         sunucuyu başlatır ve https://<domain>/health yanıtını bekler\n  owner      sahip hesabını oluşturur\n\nKurulum için kayıtlı bir hesap gerekir: çalıştırmadan önce oturum açın (rdc subscription login ile, Community veya üzeri) ya da --cert verin. Anonim ücretsiz lisans şirket içi bir sunucuyu çalıştıramaz; bu yüzden ikisi de olmayan bir kurulum makineye dokunulmadan reddedilir.\nDepoyu oluşturmak için Hizmet Şartları'nın kabul edilmiş olması gerekir: gözetimsiz bir çalıştırmada kök seçenek --accept-terms'i verin (veya RDC_ACCEPT_TERMS=1 ayarlayın).\nHenüz kaydedilmemiş bir makine --ip ve --user ile eklenir. Bulut VM'si önce rdc machine provision ile oluşturulur.\nDNS kayıtları yazdırılır, hiçbir zaman müşteri bölgesine yazılmaz.\nTerminalde kurulum, tek seferlik bir kurtarma paketiyle biter. Güvenli bir yerde saklayın: günlüğe hiç yazılmaz, --output json çıktısına girmez ve rdc server backup onu daha sonra yeniden yazdırır.",
+        "help": "Adımlar, sırayla (her biri kaydedilir, bu yüzden yeniden çalıştırma tamamlananları atlar):\n  preflight  sudo -n, mimari, 80 ve 443 numaralı bağlantı noktaları, disk alanı ve saat kayması\n  setup      renet eksikse rdc machine setup\n  dns        A ve AAAA kayıtlarını yazdırır, ardından her iki alan adı da makineye çözümlenene kadar bekler\n  tls        Let's Encrypt, Cloudflare DNS-01 veya mevcut bir sertifika\n  repo       depoyu oluşturur ve elite şablonunu uygular\n  keys       tüm anahtarları makinede, deponun secrets.env dosyasına üretir\n  licence    --cert, yoksa oturum açmış kayıtlı hesabın bir sertifikası\n  image      imajı makinede çeker veya --image-file gönderir\n  up         sunucuyu başlatır ve https://<domain>/health yanıtını bekler\n  owner      sahip hesabını oluşturur\n\nKurulum için kayıtlı bir hesap gerekir: çalıştırmadan önce oturum açın (rdc auth login ile, Community veya üzeri) ya da --cert verin. Anonim ücretsiz lisans şirket içi bir sunucuyu çalıştıramaz; bu yüzden ikisi de olmayan bir kurulum makineye dokunulmadan reddedilir.\nDepoyu oluşturmak için Hizmet Şartları'nın kabul edilmiş olması gerekir: gözetimsiz bir çalıştırmada kök seçenek --accept-terms'i verin (veya RDC_ACCEPT_TERMS=1 ayarlayın).\nHenüz kaydedilmemiş bir makine --ip ve --user ile eklenir. Bulut VM'si önce rdc machine provision ile oluşturulur.\nDNS kayıtları yazdırılır, hiçbir zaman müşteri bölgesine yazılmaz.\nTerminalde kurulum, tek seferlik bir kurtarma paketiyle biter. Güvenli bir yerde saklayın: günlüğe hiç yazılmaz, --output json çıktısına girmez ve rdc server backup onu daha sonra yeniden yazdırır.",
         "step": "Adım: {{step}}",
         "skipped": "Adım {{step}}: daha önce tamamlandı, atlandı",
         "done": "Hesap sunucusu https://{{domain}} adresinde çalışıyor",
@@ -2820,15 +2819,15 @@
         "optionBundle": "'rdc server bundle' ile oluşturulan çevrimdışı paket dizini",
         "optionSigner": "'rdc server bundle' komutunun yazdırdığı parmak izi; paket bu anahtarla imzalanmış olmalı",
         "optionOffline": "--bundle ile ağsız kur: üst kaynak, kayıt defteri veya paket yöneticisi çağrısı yapılmaz",
-        "helpOffline": "İzole ağ: paketi internet erişimi olan bir makinede rdc server bundle --out <dir> ile oluşturun. rdc server install --offline --bundle <dir> paketi doğrular, proxy imajını yükler, makineyi çevrimdışı kurar ve dışarıya hiçbir çağrı yapmaz. Kurulum lisans adımında durup bir istek dosyası yazar: çevrimiçi bir sertifika üretin (rdc server licence mint), ardından --cert ile yeniden çalıştırın."
+        "helpOffline": "İzole ağ: paketi internet erişimi olan bir makinede rdc server bundle --out <dir> ile oluşturun. rdc server install --offline --bundle <dir> paketi doğrular, proxy imajını yükler, makineyi çevrimdışı kurar ve dışarıya hiçbir çağrı yapmaz. Kurulum lisans adımında durup bir istek dosyası yazar: çevrimiçi bir sertifika üretin (rdc server cert mint), ardından --cert ile yeniden çalıştırın."
       },
       "status": {
         "descriptionShort": "Kurulu bir sunucunun sağlığını, katmanını, sertifikasını ve imajını gösterir",
         "description": "Kurulu bir sunucunun sağlığını, katmanını, sertifikasını ve imajını göster",
         "certRefused": "REDDEDİLDİ ({{reason}}) {{at}}",
-        "certRefusedRun": "çalıştırın: rdc server licence {{domain}}",
-        "certExpired": "Lisans sertifikasının süresi doldu: yeni depo lisansı verilmez, çalışan hizmetler çalışmaya devam eder. Yeni bir sertifika kurun (rdc server licence).",
-        "certExpiring": "Lisans sertifikasının süresi {{days}} gün içinde doluyor; yenileyin (rdc server licence)"
+        "certRefusedRun": "çalıştırın: rdc server cert apply {{domain}}",
+        "certExpired": "Lisans sertifikasının süresi doldu: yeni depo lisansı verilmez, çalışan hizmetler çalışmaya devam eder. Yeni bir sertifika kurun (rdc server cert apply).",
+        "certExpiring": "Lisans sertifikasının süresi {{days}} gün içinde doluyor; yenileyin (rdc server cert apply)"
       },
       "backup": {
         "descriptionShort": "Kurulu bir sunucunun kurtarma paketini (anahtarları) yazdırır veya bir dosyaya yazar",
@@ -2863,8 +2862,8 @@
         "keyMismatch": "{{file}}, makinede üretilen anahtardan farklı bir anahtar için verilmiş. Makinenin anahtarı için bir sertifika alın.",
         "issuedKeyMismatch": "Hesap sunucusu, makinede üretilen anahtardan farklı bir anahtar için sertifika verdi",
         "otherKey": "Abonelikte başka bir anahtar ({{certId}}) için etkin bir yetki devri sertifikası zaten var. Portalda iptal edin, sonra kurulumu yeniden çalıştırın. {{error}}",
-        "missingScope": "Bu oturum bir yetki devri sertifikası veremez. `rdc subscription login` komutunu 2FA'lı bir sahip veya yönetici olarak yeniden çalıştırın.",
-        "noCertForUpgrade": "Kullanılabilir yetki devri sertifikası yok: `rdc subscription login` ile 2FA'lı bir sahip veya yönetici olarak oturum açın ya da --cert <file> verin",
+        "missingScope": "Bu oturum bir yetki devri sertifikası veremez. `rdc auth login` komutunu 2FA'lı bir sahip veya yönetici olarak yeniden çalıştırın.",
+        "noCertForUpgrade": "Kullanılabilir yetki devri sertifikası yok: `rdc auth login` ile 2FA'lı bir sahip veya yönetici olarak oturum açın ya da --cert <file> verin",
         "viaInbox": "Sunucu sertifikayı sertifika gelen kutusundan uyguladı; yeniden başlatma gerekmedi",
         "alreadyCurrent": "Sunucuda bu sertifika zaten var ({{certId}}); uygulanacak bir şey yok",
         "rejected": "Sunucu sertifikayı reddetti ({{reason}}): {{detail}}",
@@ -3011,18 +3010,18 @@
         "boxScriptFailed": "{{machine}} üzerindeki komut {{code}} koduyla çıktı: {{detail}}",
         "rdcFailed": "{{command}} başarısız oldu (çıkış kodu {{code}})",
         "rdcFailedDetail": "{{command}} başarısız oldu (çıkış kodu {{code}}): {{detail}}",
-        "accountRequired": "Şirket içi bir sunucu kayıtlı bir hesap gerektirir ve bu yapılandırmada oturum yok; bu yüzden makinede hiçbir şey değişmedi. `rdc subscription login` ile oturum açın (kayıtlı bir hesap Community veya üzerinden başlar), ardından bu kurulumu yeniden çalıştırın.",
-        "licenceFreeRefused": "--licence free reddedildi: şirket içi bir sunucu kayıtlı bir hesap gerektirir, anonim ücretsiz lisans asla yeterli olmaz. `rdc subscription login` ile oturum açın (Community veya üzeri), ardından bu kurulumu --licence free olmadan yeniden çalıştırın.",
-        "freeTierInstalled": "{{domain}} anonim ücretsiz katmanda kuruldu; bu katman artık şirket içi sunucu çalıştırmıyor. `rdc subscription login` ile oturum açtıktan sonra `rdc server licence {{domain}}` komutuyla lisanslayın."
+        "accountRequired": "Şirket içi bir sunucu kayıtlı bir hesap gerektirir ve bu yapılandırmada oturum yok; bu yüzden makinede hiçbir şey değişmedi. `rdc auth login` ile oturum açın (kayıtlı bir hesap Community veya üzerinden başlar), ardından bu kurulumu yeniden çalıştırın.",
+        "licenceFreeRefused": "--licence free reddedildi: şirket içi bir sunucu kayıtlı bir hesap gerektirir, anonim ücretsiz lisans asla yeterli olmaz. `rdc auth login` ile oturum açın (Community veya üzeri), ardından bu kurulumu --licence free olmadan yeniden çalıştırın.",
+        "freeTierInstalled": "{{domain}} anonim ücretsiz katmanda kuruldu; bu katman artık şirket içi sunucu çalıştırmıyor. `rdc auth login` ile oturum açtıktan sonra `rdc server cert apply {{domain}}` komutuyla lisanslayın."
       },
       "offline": {
         "archMismatch": "Makine {{box}}, ancak paket {{bundle}} için",
-        "awaitingCert": "Lisans sertifikası bekleniyor. {{file}} dosyasını çevrimiçi bir makineye taşıyıp şunu çalıştırın: rdc server licence mint --request <file> --out cert.json. Ardından bu kurulumu --cert cert.json ile yeniden çalıştırın (alan adı {{domain}}).",
+        "awaitingCert": "Lisans sertifikası bekleniyor. {{file}} dosyasını çevrimiçi bir makineye taşıyıp şunu çalıştırın: rdc server cert mint --request <file> --out cert.json. Ardından bu kurulumu --cert cert.json ile yeniden çalıştırın (alan adı {{domain}}).",
         "bundleNeedsOffline": "--bundle için --offline gerekir",
         "imageFromBundle": "--image, --image-file ve --local-image, --bundle ile çakışır: sunucu imajı paketten gelir",
         "loadFailed": "{{image}} makinenin Docker'ına yüklenemedi: {{detail}}",
         "loadingProxy": "{{image}} proxy imajı makinenin Docker'ına yükleniyor",
-        "mintNoLogin": "Sertifika üretmek için oturum açılmış bir yapılandırma gerekir (rdc subscription login)",
+        "mintNoLogin": "Sertifika üretmek için oturum açılmış bir yapılandırma gerekir (rdc auth login)",
         "missingEssentials": "Makinede eksik olanlar (çevrimdışı kurulum bunları yükleyemez): {{missing}}",
         "needsBundle": "--offline için --bundle <dir> gerekir",
         "needsSigner": "Paket için --signer <fingerprint> gerekir; 'rdc server bundle' çıktısındaki parmak izi",
@@ -3031,6 +3030,10 @@
         "noProxyImage": "Paket {{ref}} proxy imajını içermiyor",
         "requestInvalid": "{{file}}, çevrimdışı bir kurulumun yazdığı yetki devri isteği değil",
         "tlsByoOnly": "--tls {{tls}} internet gerektirir; --tls-cert ve --tls-key ile --tls byo kullanın (özel CA için --tls-ca)"
+      },
+      "cert": {
+        "descriptionShort": "Kendi barındırdığınız sunucunun yetki devri sertifikasını uygula veya üret",
+        "description": "Kendi sunucunuzda barındırılan bir hesap sunucusuna, oturum açılmış hesaptan veya --cert ile bir yetki devri sertifikası uygular ya da bir sertifika isteğinden çevrimdışı olarak yenisini üretir."
       }
     },
     "shortcuts": {
@@ -3062,8 +3065,6 @@
           "unavailable": "  Etkinleştirme: hesap durumu sorgulanamadı"
         }
       },
-      "description": "Lisanslama ve abonelik jetonlarını yönet. login ile giriş yapın, status ile inceleyin, refresh ile lisansları yeniden verin.",
-      "descriptionShort": "Makine lisanslama ve abonelik yönetimi",
       "login": {
         "descriptionShort": "Tarayıcı veya API token'ı ile kimlik doğrular",
         "backupNeedsTwoFactor": "Yedekleme depolama yönetimi olmadan oturum açıldı. {{url}} adresindeki Ayarlar'dan iki adımlı doğrulamayı açın, ardından yeniden oturum açın.",
@@ -3138,7 +3139,7 @@
         "success": "Lisans yenilendi ve yüklendi",
         "adoptOrigin": "Başka bir hesap sunucusunun verdiği lisansları bu yapılandırmanın hesap sunucusundan yeniden verip taşır. Bu seçenek olmadan bu lisanslara dokunulmaz.",
         "adoptOriginNeedsTarget": "--adopt-origin bir makinenin tüm lisanslarını taşır: -m <machine> ile birlikte verin.",
-        "adoptOriginNeedsLogin": "--adopt-origin lisansları bu yapılandırmanın hesap sunucusundan yeniden verir, bunun için oturum açmak gerekir: önce \"rdc subscription login\" komutunu çalıştırın.",
+        "adoptOriginNeedsLogin": "--adopt-origin lisansları bu yapılandırmanın hesap sunucusundan yeniden verir, bunun için oturum açmak gerekir: önce \"rdc auth login\" komutunu çalıştırın.",
         "targetExclusive": "-m veya --repo seçeneklerinden en fazla birini geçirin. --repo kendi makinesini referanstan kendisi belirler.",
         "noLogin": {
           "renewing": "Lisanslar kendi kimlik bilgileriyle yenileniyor...",
@@ -3149,13 +3150,13 @@
           "repoNeedsLogin": "{{repositoryGuid}}: atlandı, oturum açmak gerekiyor ({{detail}})",
           "repoFailed": "{{repositoryGuid}}: yenilenemedi ({{detail}})",
           "failed": "{{count}} lisans yenilenemedi; yukarıdaki satırlara bakın. Oturum açmak bunu değiştirmez.",
-          "paidNote": "Oturum açılmadan yalnızca kendi kendine yenilenen lisanslar (FREE lisanslar) yenilenir; ücretli lisanslar için \"rdc subscription login\" gerekir."
+          "paidNote": "Oturum açılmadan yalnızca kendi kendine yenilenen lisanslar (FREE lisanslar) yenilenir; ücretli lisanslar için \"rdc auth login\" gerekir."
         }
       },
       "repo": {
         "status": {
           "blockedBackup": "  ! {{repositoryGuid}}: yedeklemeler {{at}} tarihinden beri lisanslama tarafından ENGELLENDİ ({{reason}}). {{message}}",
-          "blockedBackupRemedy": "  Yeniden vermek için 'rdc subscription refresh -m {{machineName}}' komutunu çalıştırın; işaret bir sonraki başarılı yenilemede kalkar.",
+          "blockedBackupRemedy": "  Yeniden vermek için 'rdc plan refresh -m {{machineName}}' komutunu çalıştırın; işaret bir sonraki başarılı yenilemede kalkar.",
           "datastoreSuffix": " [veri deposu {{datastoreId}}]",
           "empty": "  Yüklü depo lisansı yok",
           "entry": "  - {{repositoryGuid}}: {{freshness}}{{hardExpirySuffix}}",
@@ -3193,13 +3194,13 @@
         "elsewhereAbsent": "{{count}} bu yapılandırmada yok ({{state}})",
         "elsewhereDeleted": "{{count}} silinmiş ({{state}})",
         "elsewhereSummary": "Diğerleri: {{items}}",
-        "listHint": "Listelemek için: rdc subscription status --all",
+        "listHint": "Listelemek için: rdc plan status --all",
         "noLiveLicences": "  Bu yapılandırmadaki hiçbir deponun henüz lisansı yok.",
         "optionAll": "Silinmiş depoların ve bu yapılandırmada olmayan depoların lisanslarını da listeler",
         "othersHeader": "  Silinmiş ve bilinmeyen lisanslar:",
         "overLimitCell": "LİMİT AŞILDI",
-        "refreshHint": "Yenilemek için: rdc subscription refresh",
-        "retireHint": "İade edilecek kesin süresi dolmuş lisansları listelemek için: rdc subscription retire --expired (--apply iade eder)",
+        "refreshHint": "Yenilemek için: rdc plan refresh",
+        "retireHint": "İade edilecek kesin süresi dolmuş lisansları listelemek için: rdc plan retire --expired (--apply iade eder)",
         "whereAbsent": "bu yapılandırmada yok",
         "whereDeleted": "silinmiş",
         "whereGone": "artık {{machine}} üzerinde değil"
@@ -3221,7 +3222,7 @@
         "description": "Artık var olmayan bir deponun lisansını iade eder; lisans sayımlarından ve bildirimlerden çıkar.",
         "argGuid": "Deponun GUID değeri ya da hesap raporundaki bir lisansın en az 8 karakteri",
         "optionForce": "Deposu hâlâ bu yapılandırmada olan ve kesin olarak süresi dolmamış bir lisansı iade eder",
-        "expiredDryRun": "Deneme çalıştırması: hiçbir şey iade edilmedi. İade etmek için: rdc subscription retire --expired --apply",
+        "expiredDryRun": "Deneme çalıştırması: hiçbir şey iade edilmedi. İade etmek için: rdc plan retire --expired --apply",
         "expiredFailed": "{{name}} iade edilemedi: {{error}}",
         "expiredList": "Artık var olmayan depolara ait, kesin olarak süresi dolmuş {{count}} lisans:",
         "expiredNeedsConfig": "Bu yapılandırmada hiç depo yok, bu yüzden --expired hangi lisansların artık gereksiz olduğunu anlayamaz. Yapılandırmayı --config ile seçin.",
@@ -3235,8 +3236,6 @@
         "optionApply": "--expired ile: listelenen lisansları iade eder (bu seçenek olmadan --expired yalnızca listeler)"
       },
       "notices": {
-        "descriptionShort": "Hesabın bildirimlerini listeler: lisans süresi, yedek sağlığı, yenilemeler, sertifikalar ve Şartlar",
-        "description": "Hesabın bildirimlerini listeler: lisans süreleri, yedekleme durumu, yenilemeler, sertifikalar ve koşullar.",
         "optionAll": "Kapatılan bildirimleri ve tüm sayfaları dahil eder, yalnızca son 30 günü değil",
         "optionUnread": "Yalnızca henüz okunmamış bildirimler",
         "optionMarkRead": "Listelenen bildirimleri okundu olarak işaretler",
@@ -3516,13 +3515,15 @@
       "acceptedUnreachable": "Kabul edildi: bilinmiyor (sunucuya ulaşılamıyor)",
       "binding": "esas alınan",
       "credits": "Üçüncü taraf bildirimleri: {{command}}",
-      "description": "Yasal belgelerin bağlantılarını kendi dilinizde ve esas alınan İngilizce bağlantılarla, güncel Hizmet Şartları sürümünü sağlama toplamı ve arşiv URL'siyle, kayıtlı kabulü (oturum açıksa hesap sunucusundan, değilse bu yapılandırmadan) ve sözleşme tarafını yazdırır. Üçüncü taraf bildirimleri rdc credits --licenses altındadır.",
+      "description": "Yasal belgelerin bağlantılarını kendi dilinizde ve esas alınan İngilizce bağlantılarla, güncel Hizmet Şartları sürümünü sağlama toplamı ve arşiv URL'siyle, kayıtlı kabulü (oturum açıksa hesap sunucusundan, değilse bu yapılandırmadan) ve sözleşme tarafını yazdırır. Üçüncü taraf bildirimleri rdc legal credits --licenses altındadır.",
       "descriptionShort": "Yasal belgeleri, Şartlar sürümünü ve kabulünüzü göster",
       "documentsTitle": "Yasal belgeler:",
       "entity": "Sözleşme tarafı: {{name}}, {{register}} {{code}}, KDV {{vat}}, {{address}}",
       "notAccepted": "Kabul edildi: kabul edilmedi",
       "terms": "Hizmet Şartları: sürüm {{version}}, {{effective}} tarihinden beri yürürlükte",
-      "upcoming": "Gelecek sürüm {{version}}, {{effective}} tarihinde yürürlüğe girer"
+      "upcoming": "Gelecek sürüm {{version}}, {{effective}} tarihinde yürürlüğe girer",
+      "groupDescriptionShort": "Hukuki şartları ve üçüncü taraf bildirimlerini göster",
+      "groupDescription": "terms ile hukuki belgeleri ve geçerli Hizmet Şartları'nı, credits ile rdc içinde paketlenen üçüncü taraf bileşenlerini gösterir."
     },
     "proxyBlocked": {
       "backupChurn": "saatler sürebilen istemci tarafı bir yoklama döngüsüdür ve bittiğinde tabanını unutması gerekir",
@@ -3545,6 +3546,38 @@
       "serverCertMint": "Sertifikayı çağıranın oturumuyla üretir ve çağıranın dosyasına yazar; uzak bir yürütücüde ikisi de yoktur. --proxy olmadan çalıştırın.",
       "serverStatus": "Sunucuyu çağıranın yerel kurulum kaydı üzerinden bulur; uzak bir yürütücüde böyle bir kayıt yoktur. --proxy olmadan çalıştırın.",
       "serverUpgrade": "Alt komutları ve çağıranın yerel kurulum kaydını (ve --local-image ile çağıranın Docker'ını) yönetir; uzak bir yürütücü kendi ortamından hareket ederdi. --proxy olmadan çalıştırın."
+    },
+    "auth": {
+      "descriptionShort": "Bu cihazda hesap sunucusunda oturum aç",
+      "description": "Bu cihazı hesap sunucusunda oturum açtırır ve oturumunu kapatır. login ve register girişi başlatır, status kullanılan kimliği, sunucuyu ve belirteci gösterir, token kısa ömürlü bir proxy belirteci üretir, logout kayıtlı belirteci siler.",
+      "status": {
+        "descriptionShort": "Bu cihazın kimliğini, hesap sunucusunu ve belirtecini göster",
+        "description": "Bu cihazın hangi kimlikle oturum açtığını gösterir: yapılandırma, hesap sunucusu, belirtecin kurumu, ekibi ve aboneliği ile belirtecin kaynağı. Yerelden okunur; plan ve lisansları rdc plan status altındadır.",
+        "none": "(yok)",
+        "config": "Yapılandırma: {{config}}",
+        "server": "Sunucu: {{server}}",
+        "organization": "Kurum: {{organization}}",
+        "team": "Ekip: {{team}}",
+        "subscription": "Abonelik: {{subscription}}",
+        "tokenFromEnv": "Belirteç: {{preview}} ({{location}} kaynağından)",
+        "tokenFromFile": "Belirteç: {{preview}} ({{location}} içinde saklı)"
+      }
+    },
+    "plan": {
+      "descriptionShort": "Planı göster, makine ve depo lisanslarını yönet",
+      "description": "Planı, makine yuvalarını ve depo lisanslarını gösterir, refresh ile lisansları yeniden düzenler ve artık var olmayan depoların lisanslarını kaldırır."
+    },
+    "notices": {
+      "descriptionShort": "Hesabın bildirimlerini listele: lisans bitişi, yedekleme durumu, yenilemeler, sertifikalar ve Şartlar",
+      "description": "Hesabın bildirimlerini listeler: lisans bitişi, yedekleme durumu, yenilemeler, sertifikalar ve Şartlar."
+    },
+    "vault": {
+      "descriptionShort": "Bu yapılandırmayı şifreli kasa üzerinden eşitle",
+      "description": "Bu yapılandırmayı hesap sunucusundaki şifreli kasada saklar ve eşitler: bağlantıyı açıp kapatır, durumunu gösterir, sürümleri listeler ve geri yükler, yerel kopyayı yeniler ve kurum anahtarını değiştirir."
+    },
+    "provider": {
+      "descriptionShort": "Makine sağlama için bulut sağlayıcılarını yönet",
+      "description": "Makine sağlamanın kullandığı bulut sağlayıcılarını yönetir: API belirteci değişkeniyle bir sağlayıcı ekleyin, listeleyin veya kaldırın."
     },
     "incident": {
       "description": "Kuruluşun bir olayını bildirir, okur ve kapatır: hesaptaki kayıt ve süre sayaçları, deponun adli çatalı ile Full yakalaması ve kanıt penceresi. Okumalar forensics:read kapsamını, bildirme ve kapatma incident:manage kapsamını gerektirir; CLI girişi bu kapsamların ikisini de sahiplere ve yöneticilere tarayıcıda yükseltilmiş onaydan sonra verir, ücretli planda.",
@@ -3717,7 +3750,7 @@
       "limitsGrantBlocked": "Ajanlar ana depo \"{{name}}\" kaynak sınırlarını değiştiremez: daha düşük bir üst sınır kapsayıcılarının OOM ile sonlandırılmasına yol açabilir.\n\nKullanıcı: izin vermek için ajan oturumunu başlatmadan önce terminalinizde REDIACC_ALLOW_GRAND_REPO={{name}} (tüm depolar için *) ayarlayın. Bir çatal için gerekmez.",
       "limitsGrantOverride": "Ana depo \"{{name}}\" üzerindeki bir sınır değişikliği için ajanın başlattığı istisnalar kabul edilmez.\n\nREDIACC_ALLOW_GRAND_REPO ayarlamaya çalışmayın. Buna yalnızca kullanıcı, ajan başlamadan önce izin verebilir.",
       "policyDenied": "Geçerli politika \"rdc {{command}}\" komutuna izin vermiyor. Ayrıntılar, komutu reddeden kuralı belirtir.",
-      "policyUnjudged": "\"rdc {{command}}\" komutunun \"{{name}}\" yapılandırmasının politikasıyla değerlendirilmesi gerekiyor, ancak oturum açılamadı ve bu cihazda önceki bir oturumdan kalan bir değerlendirme yok; bu yüzden hiçbir şey çalıştırılmadı: {{error}}\n\nErişimi geri kazanın (rdc subscription login, veya rdc config remote status), ardından komutu yeniden çalıştırın.",
+      "policyUnjudged": "\"rdc {{command}}\" komutunun \"{{name}}\" yapılandırmasının politikasıyla değerlendirilmesi gerekiyor, ancak oturum açılamadı ve bu cihazda önceki bir oturumdan kalan bir değerlendirme yok; bu yüzden hiçbir şey çalıştırılmadı: {{error}}\n\nErişimi geri kazanın (rdc auth login, veya rdc vault status), ardından komutu yeniden çalıştırın.",
       "grandRepoDenied": "\"rdc {{command}}\", bir grand (üretim) deposu olan \"{{name}}\" deposunu değiştirir ve geçerli politika grand depolarında değişikliğe izin vermiyor.\n\nBunun yerine bir fork üzerinde çalışın:\n  rdc repo fork {{name}} --tag <tag-name>",
       "clusterOpsDenied": "\"rdc {{command}}\" bir küme işlemidir ve geçerli politika küme işlemlerine izin vermiyor.",
       "confirmationRequired": "\"rdc {{command}}\" yıkıcı bir komuttur ve bir grand (üretim) deposu olan \"{{name}}\" deposunu değiştirir.\n\nKullanıcıdan onay isteyin, ardından aynı komutu {{flag}} {{value}} ile yeniden çalıştırın.",
@@ -3726,7 +3759,7 @@
       "confirmStale": "Bu onay artık çağrıyla eşleşmiyor. Onayın yeniden sorulması için aracı tekrar çağırın.",
       "confirmByArgument": "Devam etmek için önce kullanıcıya sorun, ardından {{tool}} aracını aynı argümanlarla ve confirm değerini \"{{value}}\" yaparak yeniden çağırın."
     },
-    "authRequired": "Kimlik doğrulama gerekli. Çalıştırın: rdc subscription login",
+    "authRequired": "Kimlik doğrulama gerekli. Çalıştırın: rdc auth login",
     "cluster": {
       "controlDsBackendInvalid": "--control-ds-backend local veya ceph olmalıdır",
       "countInvalid": "--count negatif olmayan bir tam sayı olmalıdır",
@@ -3776,11 +3809,11 @@
       "backupStoreMismatch": "Reddedildi: {{machine}} üzerindeki \"{{repo}}\" deposunun lisansı {{installed}} tarafından verilmiş. Bu yedekleme komutu bu yüzden o hesabın yedek deposunu kullanırdı; \"{{config}}\" yapılandırmasının hesap sunucusu olan {{expected}} deposunu değil. Komutu, hesap sunucusu {{installed}} olan yapılandırmayla çalıştırın.",
       "backupStoreUnreadable": "Reddedildi: {{machine}} üzerindeki \"{{repo}}\" deposu için kurulu lisanslar okunamadı, bu yüzden bu yedekleme komutunun hangi hesabın yedek deposunu kullanacağı bilinmiyor. {{machine}} üzerinde parolasız sudo'nun çalıştığını kontrol edin, ardından yeniden deneyin.",
       "partialPlacement": "Yerleştirme yarıda durdu: {{placed}} makine tamamlandı ({{placedNames}}) ve {{remaining}} makine hiç başlatılmadı ({{remainingNames}}). Hiçbir şey geri alınmadı, bu yüzden tamamlanan makineler depolarını ve slotlarını korur. Bir slot boşaltın veya sınırı artırın, ardından yeniden çalıştırın: {{command}}",
-      "preflightTokenNotReady": "Abonelik jetonu hazır değil. Çalıştırın: rdc subscription login. {{machine}} üzerindeki dağıtım atlandı.",
+      "preflightTokenNotReady": "Abonelik jetonu hazır değil. Çalıştırın: rdc auth login. {{machine}} üzerindeki dağıtım atlandı.",
       "recoveryFailedNoKnownRepos": "{{machine}} üzerinde depolar bulundu ancak hiçbiri yerel yapılandırmanızda kayıtlı değil. İzlenen depolarınızı `rdc repo list` ile listeleyin, ardından yeniden deneyin.",
       "foreignOriginSkipped": "atlandı: lisansı veren {{licenseOrigin}}, bu yapılandırmanın hesap sunucusu ({{configOrigin}}) değil (--adopt-origin taşır)",
-      "recoveryFailedServerRejected": "Hesap sunucusu \"{{machine}}\" üzerindeki depo için lisans verilmesini reddetti. İlk hata: {{error}}. Ayrıntılar için çalıştırın: rdc subscription refresh --repo <repo-ref>",
-      "recoveryFailedTokenNotReady": "Abonelik jetonunuz hazır değil. Çalıştırın: rdc subscription login, ardından yeniden deneyin."
+      "recoveryFailedServerRejected": "Hesap sunucusu \"{{machine}}\" üzerindeki depo için lisans verilmesini reddetti. İlk hata: {{error}}. Ayrıntılar için çalıştırın: rdc plan refresh --repo <repo-ref>",
+      "recoveryFailedTokenNotReady": "Abonelik jetonunuz hazır değil. Çalıştırın: rdc auth login, ardından yeniden deneyin."
     },
     "freeLicense": {
       "offerPrompt": "Bu komut bir lisans gerektiriyor ve oturum açılmamış. Oturum açmak mı, yoksa ücretsiz bir lisansla devam etmek mi?",
@@ -3848,24 +3881,24 @@
     },
     "subscription": {
       "activationFailed": "Makine etkinleştirme başarısız. Aboneliğinizin aktif olduğundan ve makine yuvasının mevcut olduğundan emin olun.",
-      "notLoggedIn": "Giriş yapılmamış. Elle çalışıyorsanız `rdc subscription login` komutunu çalıştırın. Otomasyonda `rdc subscription login --token <token>` komutunu çalıştırın veya `REDIACC_TOKEN` değişkenini ayarlayın.",
-      "tokenRequired": "Abonelik jetonu gerekli. REDIACC_TOKEN ortam değişkenini ayarlayın veya terminalinizde `rdc subscription login` çalıştırın.",
-      "tokenWarning": "Abonelik jetonu bulunamadı. Lisans gerektiren komutlar (repo create, repo fork) başarısız olacak. REDIACC_TOKEN ortam değişkenini ayarlayın veya terminalinizde `rdc subscription login` çalıştırın.",
+      "notLoggedIn": "Giriş yapılmamış. Elle çalışıyorsanız `rdc auth login` komutunu çalıştırın. Otomasyonda `rdc auth login --token <token>` komutunu çalıştırın veya `REDIACC_TOKEN` değişkenini ayarlayın.",
+      "tokenRequired": "Abonelik jetonu gerekli. REDIACC_TOKEN ortam değişkenini ayarlayın veya terminalinizde `rdc auth login` çalıştırın.",
+      "tokenWarning": "Abonelik jetonu bulunamadı. Lisans gerektiren komutlar (repo create, repo fork) başarısız olacak. REDIACC_TOKEN ortam değişkenini ayarlayın veya terminalinizde `rdc auth login` çalıştırın.",
       "ipRebind": {
         "prompt": "IP adresiniz değişti. Bu oturumu buraya taşımak için kimlik doğrulama uygulamanızdaki 6 haneli kodu girin:",
         "moved": "Bu oturum artık {{ip}} adresinden çalışıyor.",
         "wrongCode": "Kod yanlış. Bu oturumun taşınması kilitlenmeden önce kalan deneme hakkı: {{remaining}}.",
         "replayed": "Bu kod zaten kullanıldı. Kimlik doğrulama uygulamanızda bir sonraki kodun çıkmasını bekleyip onu girin.",
-        "locked": "Çok fazla yanlış kod girildi. Bu oturumun yeni bir IP adresine taşınması {{minutes}} dk boyunca kilitli. Daha sonra yeniden deneyin ya da `rdc subscription login` çalıştırın.",
-        "disabled": "Çok fazla yanlış kod girildi, bu yüzden bu belirteç için oturumu yeni bir IP adresine taşıma kapatıldı. Yeniden giriş yapmak için `rdc subscription login` çalıştırın.",
-        "reloginOnly": "IP adresiniz değişti ve bu oturum yalnızca eski adresten çalışıyor. Bu hesapta iki adımlı doğrulama kapalı olduğu için oturum taşınamaz: yeniden giriş yapmak için `rdc subscription login` çalıştırın. İki adımlı doğrulamayı açarsanız bir dahaki sefere kimlik doğrulama uygulamasındaki kod yeterli olur.",
+        "locked": "Çok fazla yanlış kod girildi. Bu oturumun yeni bir IP adresine taşınması {{minutes}} dk boyunca kilitli. Daha sonra yeniden deneyin ya da `rdc auth login` çalıştırın.",
+        "disabled": "Çok fazla yanlış kod girildi, bu yüzden bu belirteç için oturumu yeni bir IP adresine taşıma kapatıldı. Yeniden giriş yapmak için `rdc auth login` çalıştırın.",
+        "reloginOnly": "IP adresiniz değişti ve bu oturum yalnızca eski adresten çalışıyor. Bu hesapta iki adımlı doğrulama kapalı olduğu için oturum taşınamaz: yeniden giriş yapmak için `rdc auth login` çalıştırın. İki adımlı doğrulamayı açarsanız bir dahaki sefere kimlik doğrulama uygulamasındaki kod yeterli olur.",
         "notFirstUse": "Bu belirteç ilk kullanıldığı IP adresine bağlı değil, bu yüzden başka bir adrese taşınamaz. Belirtecin IP bağlamasını web portalından kontrol edin.",
-        "nonInteractive": "IP adresiniz değişti ve bu oturum yalnızca eski adresten çalışıyor. Oturumu buraya taşımak için kimlik doğrulama uygulamanızdaki kodu verin: etkileşimli bir terminalde herhangi bir rdc komutu çalıştırın (örneğin `rdc subscription status`) ya da `REDIACC_IP_REBIND_CODE` değişkenine güncel 6 haneli kodu atayıp komutu yeniden çalıştırın. Ya da yeniden giriş yapmak için `rdc subscription login` çalıştırın.",
+        "nonInteractive": "IP adresiniz değişti ve bu oturum yalnızca eski adresten çalışıyor. Oturumu buraya taşımak için kimlik doğrulama uygulamanızdaki kodu verin: etkileşimli bir terminalde herhangi bir rdc komutu çalıştırın (örneğin `rdc plan status`) ya da `REDIACC_IP_REBIND_CODE` değişkenine güncel 6 haneli kodu atayıp komutu yeniden çalıştırın. Ya da yeniden giriş yapmak için `rdc auth login` çalıştırın.",
         "envCodeMalformed": "`REDIACC_IP_REBIND_CODE`, kimlik doğrulama uygulamanızdaki 6 haneli kod olmalıdır.",
-        "codeCommandFailed": "`REDIACC_IP_REBIND_CODE_COMMAND` içindeki program ({{command}}) bir doğrulama kodu vermedi ({{detail}}); bu yüzden bu oturum yeni IP adresine taşınamadı. Programı düzeltin, `REDIACC_IP_REBIND_CODE` değişkenine güncel 6 haneli kodu yazın ya da `rdc subscription login` ile yeniden oturum açın.",
+        "codeCommandFailed": "`REDIACC_IP_REBIND_CODE_COMMAND` içindeki program ({{command}}) bir doğrulama kodu vermedi ({{detail}}); bu yüzden bu oturum yeni IP adresine taşınamadı. Programı düzeltin, `REDIACC_IP_REBIND_CODE` değişkenine güncel 6 haneli kodu yazın ya da `rdc auth login` ile yeniden oturum açın.",
         "codeCommandMalformed": "6 haneli bir kod yerine başka bir çıktı verdi",
-        "stillMismatched": "Taşımadan sonra hesap sunucusu hâlâ farklı bir IP adresi görüyor. Bağlantınız adresler arasında gidip geliyor olabilir (örneğin IPv4 ile IPv6). Komutu yeniden çalıştırın ya da `rdc subscription login` çalıştırın.",
-        "attemptsExhausted": "Art arda üç yanlış kod girildi. Yeniden denemek için komutu tekrar çalıştırın ya da yeniden giriş yapmak için `rdc subscription login` çalıştırın."
+        "stillMismatched": "Taşımadan sonra hesap sunucusu hâlâ farklı bir IP adresi görüyor. Bağlantınız adresler arasında gidip geliyor olabilir (örneğin IPv4 ile IPv6). Komutu yeniden çalıştırın ya da `rdc auth login` çalıştırın.",
+        "attemptsExhausted": "Art arda üç yanlış kod girildi. Yeniden denemek için komutu tekrar çalıştırın ya da yeniden giriş yapmak için `rdc auth login` çalıştırın."
       }
     },
     "sync": {
@@ -3993,7 +4026,7 @@
       "holderOther": "başka bir iş",
       "orStopIt": "  Ya da durdurun: rdc job cancel {{id}} -m {{machine}}"
     },
-    "delegationCertRefused": "Sunucunun lisans sertifikası reddedildi ({{code}}); operatörden şunu çalıştırmasını isteyin: rdc server licence",
+    "delegationCertRefused": "Sunucunun lisans sertifikası reddedildi ({{code}}); operatörden şunu çalıştırmasını isteyin: rdc server cert apply",
     "preview": {
       "invalidName": "\"{{name}}\" bir önizleme adı değil. Önizleme adı, pv- ve ardından küçük harfli üç sözcükten oluşur, örneğin pv-amber-river-stone.",
       "alreadyActive": "Bu yapılandırma zaten {{name}} önizlemesinde. Önce o önizlemeden çıkın.",
@@ -4307,8 +4340,8 @@
   },
   "warnings": {
     "licenseSignatureRefreshed": "renet güncellemesinden sonra geçersiz imzalı {{count}} depo lisansı yenilendi",
-    "licenseSignatureRefreshFailed": "renet güncellemesinden sonra {{count}} depo lisansının imzası geçersiz. Çalıştırın: rdc subscription refresh -m <machine>",
-    "licenseForeignOriginSkipped": "{{machine}} üzerindeki {{repo}} lisansına dokunulmadı: lisansı {{licenseOrigin}} verdi, bu yapılandırmanın hesap sunucusu ise {{configOrigin}}. Buradan üzerine yazmak yenileme zincirini bozar. Makinenin lisanslarını {{configOrigin}} hesap sunucusuna taşımak için şunu çalıştırın: rdc subscription refresh -m {{machine}} --adopt-origin",
+    "licenseSignatureRefreshFailed": "renet güncellemesinden sonra {{count}} depo lisansının imzası geçersiz. Çalıştırın: rdc plan refresh -m <machine>",
+    "licenseForeignOriginSkipped": "{{machine}} üzerindeki {{repo}} lisansına dokunulmadı: lisansı {{licenseOrigin}} verdi, bu yapılandırmanın hesap sunucusu ise {{configOrigin}}. Buradan üzerine yazmak yenileme zincirini bozar. Makinenin lisanslarını {{configOrigin}} hesap sunucusuna taşımak için şunu çalıştırın: rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "{{name}} gizli değerinin adı geçerli bir ortam değişkeni adı değil; oturum onsuz başlıyor."
   }
 }

@@ -1123,7 +1123,7 @@
   },
   {
     "name": "legal_credits",
-    "description": "Show the remaining credit balance for this account.",
+    "description": "Show the third-party components bundled with rdc, with their versions, licenses and source archive URLs.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1143,7 +1143,7 @@
   },
   {
     "name": "legal_terms",
-    "description": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc credits --licenses.",
+    "description": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc legal credits --licenses.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1420,7 +1420,7 @@
         },
         "provider": {
           "type": "string",
-          "description": "Cloud provider name (from machine provider add)"
+          "description": "Cloud provider name (from provider add)"
         },
         "region": {
           "type": "string",
