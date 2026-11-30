@@ -204,6 +204,31 @@ Even at ~200 KB/tenant a regional D1 holds ~50,000 tenants. Options, not designe
 
 The Phase C questions were answered, and PLAN-d1-scaling carries the work. Q1: no pins, the reap protects a lineage while a lease or session is in use. Q2: telemetry types move to Analytics Engine. Q3: the nightly sweep only, with no config-token predecessor delete. Q4: config envelopes go to R2 per version, keeping 9 months and at least 100 versions. Q5: compact `backup_waiting_chunks` rows. Q6: a rate-limit binding caps per-tenant writes. Q7: one D1 per region until the size report alerts. Q8: 10,000 new tenants a month.
 
+## Review entries
+
+Each entry reviews one change against the per-tenant budget in `private/account/CLAUDE.md` (*Schema: per-tenant budget*): 100 KB and 500 writes a day for a typical tenant, 1 MB and 5,000 for a heavy one.
+
+### Review: list-page indexes (2026-11-30, migration 0138)
+
+What changed: `private/account/drizzle/0138_list_page_indexes.sql` gives every list route an index on (owner, sort column, id), so `WHERE <owner> = ? ORDER BY <sort> DESC, id DESC LIMIT n` walks one index from the first matching row and stops at the page. Before it, each list read every row of the tenant through the single-column owner index and sorted them in a temporary B-tree, and D1 bills each of those rows read: the 2,000-token API tokens page read 2,000 rows to show 25. The admin lists get (sort column, id), so their page read stops at LIMIT too; their `total` is still a `COUNT` over the table, which stays root-only and global.
+
+Write cost per tenant, by table:
+
+| Table | Indexes before / after | Extra index rows per insert | Write rate per tenant | Extra writes a day, typical / heavy |
+|---|---|---|---|---|
+| `event_log` | 7 / 7: customer, user and timestamp indexes replaced by (customer, timestamp, id), (user, timestamp, id), (timestamp, id) | 0 | 60 / 230 | 0 / 0 |
+| `api_tokens`, `invoices`, `org_invitations`, `delegation_certs`, `config_machine_secrets`, `account_notices`, `partner_applications`, `partner_invitations`, `partner_customers` | unchanged count: the owner index replaced by the composite that starts with it | 0 | | 0 / 0 |
+| `config_agent_grants` | 4 / 5: (store, user) widened to (store, user, created, id), (store, created, id) added | 1 | < 1 grant a day | < 1 / < 5 |
+| `team_memberships`, `partner_members`, `partner_offers`, `partner_eval_licenses`, `partner_certificates`, `deal_registrations` | one (owner, sort, id) added each; deal registrations, eval licences and certificates also get the admin (sort, id) | 1 to 2 | < 1 row a day each | < 2 / < 10 |
+| `subscriptions` | 3 / 5: (org_id) and (created_at, id) | 2 | check-in updates do not touch either column | 0 / 0 after insert |
+| admin-only tables (`partner_profiles`, `offer_quotes`, `exam_questions`, `catalog_versions`, `name_change_requests`, `newsletter_subscribers`, `lead_magnet_downloads`, `security_incidents`) | one (created or issued, id) added each | 1 | global, not per tenant | n/a |
+
+SQLite writes an index row on INSERT and on an UPDATE that changes an indexed column. None of the sort columns changes after insert except `account_notices.updated_at`, whose index already carried it, so the replaced indexes cost nothing and the added ones cost one row per insert on tables that grow by under one row a day per tenant. Storage: a composite entry of two 36-character ids and a 24-character ISO stamp is about 100 B; at the findings-table row counts that is under 5 KB per typical tenant, inside the 100 KB budget.
+
+Read effect: rows read for a default list page drop from every row of the owner to `limit + 1` (measured locally by EXPLAIN QUERY PLAN on the planted 2,000-row tables). `tests/integration/list-pagination.test.ts` and `tests/integration/admin-list-pagination.test.ts` assert each list's default page plan: no SCAN of any table, no SEARCH by an automatic index, no temporary B-tree for ORDER BY; before the migration the same assertion failed on all 11 customer routes and on 25 admin and partner routes. Two plans are admitted with a reason: the customer eval-licence list sorts the org's own trial rows after an indexed SEARCH (its filter is the subscription's org, a column of the joined table), and the admin feedback groups sort by an aggregate.
+
+Not covered: a sort the client picks other than the default (for example API tokens by name) still sorts the owner's rows in a temporary B-tree; an index per sortable column would multiply write cost for a rarely used order.
+
 ## Phase C: questions
 
 The operator rulings above supersede the (rec) marks below; Q1-Q8 are answered.
