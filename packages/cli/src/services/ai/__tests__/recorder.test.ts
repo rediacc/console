@@ -187,6 +187,7 @@ describe('AI conversation recorder', () => {
     await expect(recorder.record(message({ messageId: 'm-1' }))).resolves.toEqual({
       messageId: 'm-1',
       delivered: false,
+      reason: 'fetch failed',
     });
     expect(calls).toBe(AI_MESSAGE_ATTEMPTS);
     expect(failures).toEqual(['fetch failed']);
@@ -383,5 +384,35 @@ describe('AI transcripts', () => {
     await transcripts.opening(opening);
     await transcripts.opening(opening);
     expect(posted.map((p) => p.seq)).toEqual([0, 0]);
+  });
+
+  it('reports each undelivered message of a turn through reporting(), sharing one delivered map', async () => {
+    const statuses = [403, 403, 200, 200];
+    const { posted, fetchImpl } = capture(() =>
+      Response.json({ reason: 'route-not-allowed' }, { status: statuses.shift() ?? 200 })
+    );
+    const base = new AiTranscripts(recorderOn(fetchImpl));
+    const told: string[] = [];
+    const reported = base.reporting((reason) => told.push(reason));
+    const opening = turn([{ role: 'user', content: 'hi' }]);
+    await reported.opening(opening);
+    await reported.reply(opening, 'hello', undefined);
+    expect(told).toHaveLength(2);
+    expect(told[0]).toContain('403');
+    expect(told[0]).toContain('route-not-allowed');
+    // The base shares the delivered map, so a later turn on it still posts the undelivered message.
+    await base.opening(opening);
+    expect(posted.map((p) => p.seq)).toEqual([0, 1, 0]);
+    expect(told).toHaveLength(2);
+  });
+
+  it('control: a delivered turn reports nothing', async () => {
+    const { fetchImpl } = capture();
+    const told: string[] = [];
+    const reported = new AiTranscripts(recorderOn(fetchImpl)).reporting((r) => told.push(r));
+    const opening = turn([{ role: 'user', content: 'hi' }]);
+    await reported.opening(opening);
+    await reported.reply(opening, 'hello', undefined);
+    expect(told).toEqual([]);
   });
 });

@@ -59,6 +59,7 @@ import {
   type AiChatRecording,
   type AiMode,
   registerAiRoutes,
+  UNRECORDED_CARD_ID,
 } from '../ai-routes.js';
 import { AuthError, AuthVerifier } from '../auth.js';
 import { CommandRejected } from '../command-dispatch.js';
@@ -1615,6 +1616,72 @@ describe('the approval token, end to end', () => {
       [0, null],
       [1, stored[0]?.messageId],
     ]);
+  });
+
+  /** A recording whose account server answers every message as the bench proxy egress refused it (2026-11-30). */
+  function refusedStore(status = 403) {
+    const posted: string[] = [];
+    const fetchImpl = ((url: string | URL) => {
+      posted.push(String(url));
+      return Promise.resolve(
+        Response.json(
+          { error: 'refused by the executor egress', reason: 'route-not-allowed' },
+          { status }
+        )
+      );
+    }) as typeof fetch;
+    const recording: AiChatRecording = {
+      transcripts: new AiTranscripts(
+        createAiRecorder({
+          accountUrl: 'https://account.test',
+          executorToken: 'rdt_executor',
+          fetchImpl,
+        })
+      ),
+      keyOf: () => ({ cekGeneration: 1, cek: () => Promise.resolve(new Uint8Array(32).fill(7)) }),
+    };
+    return { posted, recording };
+  }
+
+  /** The warning cards a turn emitted about going unrecorded. */
+  function unsavedCards(events: Record<string, unknown>[]) {
+    return events.filter(
+      (e) => e.type === 'present' && String(e.toolCallId).startsWith(UNRECORDED_CARD_ID)
+    ) as { toolCallId: string; card: { type: string; tone: string; text: string } }[];
+  }
+
+  it('tells the page when the account server refuses the turn messages (the 2026-11-30 bench chat)', async () => {
+    toolOf = { name: 'repo_list', input: {} };
+    const { posted, recording } = refusedStore();
+    const { hono } = flow(OPEN, { chat: { recording } });
+    const events = await turnEvents(hono);
+    expect(posted.length).toBeGreaterThan(0);
+    const cards = unsavedCards(events);
+    expect(cards.length).toBeGreaterThan(0);
+    expect(cards[0]?.card).toMatchObject({ type: 'status', tone: 'warn' });
+    expect(cards[0]?.card.text).toContain('403');
+    expect(cards[0]?.card.text).toContain('route-not-allowed');
+    // Each event still parses as the wire contract the page reads.
+    for (const card of cards) expect(AiEventSchema.safeParse(card).success).toBe(true);
+  });
+
+  it('tells the page when the session holds no key to seal the turn under', async () => {
+    toolOf = { name: 'repo_list', input: {} };
+    const { posted, recording } = refusedStore();
+    const keyless: AiChatRecording = { ...recording, keyOf: () => 'no CEK generation named' };
+    const { hono } = flow(OPEN, { chat: { recording: keyless } });
+    const cards = unsavedCards(await turnEvents(hono));
+    expect(posted).toEqual([]);
+    expect(cards.map((c) => c.card.text)).toEqual(['no CEK generation named']);
+  });
+
+  it('control: a turn the account server stores emits no warning card', async () => {
+    toolOf = { name: 'repo_list', input: {} };
+    const { rows, recording } = accountStore();
+    const { hono } = flow(OPEN, { chat: { recording } });
+    const events = await turnEvents(hono);
+    expect(rows.get(CHAT.conversationId)?.length).toBeGreaterThan(0);
+    expect(unsavedCards(events)).toEqual([]);
   });
 
   it('cancels the machine job of a running tool call when the client aborts', async () => {

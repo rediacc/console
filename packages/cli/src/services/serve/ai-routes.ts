@@ -37,6 +37,9 @@
  * turn's new messages are sealed under the session key and posted before the model runs, because
  * the account's approval route answers only in a conversation whose row they created, and the
  * reply is posted once the turn ends. A grant-bound chat belongs to no user and is not recorded.
+ * A turn of a chat that should be recorded and was not (no session key, a refusal, an unreachable
+ * account server) says so on its own stream, as a warning `present` status card, so the page never
+ * believes a conversation is saved when it is not.
  *
  * `POST /v1/ai/tasks` starts the chat body as a background task (AX6, D5): the same turn on the
  * conversation's mode and gate, run detached from the request and recorded as an `ai.task` plan-4
@@ -106,6 +109,7 @@ import { type ChatRequest, ChatRequestSchema, TestRequestSchema } from './ai-req
 import {
   AI_MODE_DISABLED,
   AI_PROFILE_UNRESOLVED,
+  type AiChatRecording,
   type AiRouteDeps,
   ApprovalRequestSchema,
   ModeRequestSchema,
@@ -123,6 +127,23 @@ import type { SessionPrincipal } from './sessions.js';
 
 /** The issue text when the schema names none. */
 const UNNAMED_ISSUE = 'invalid';
+
+/** The id prefix of the warning card a turn emits when it went unrecorded; numbered per card. */
+export const UNRECORDED_CARD_ID = 'conversation-not-saved';
+/** The warning card's title. */
+const UNRECORDED_TITLE = 'This conversation is not being saved';
+/** The card's text bound, the status card's own limit (AiPresentCardSchema). */
+const UNRECORDED_TEXT_MAX = 4000;
+
+/** One turn as run: its model, session, request, record, and why it went unrecorded so far. */
+interface RecordedTurn {
+  built: BuiltModel;
+  session: ChatSession;
+  body: ChatRequest;
+  record: TurnRecord;
+  /** The distinct reasons a message of this turn was not recorded, in order. */
+  unrecorded: string[];
+}
 
 /** Route paths; the account Worker's `AI_EXECUTOR_ROUTES` names the same two. */
 export const AI_ROUTES = {
@@ -433,9 +454,59 @@ export function registerAiRoutes(
     },
   });
 
+  /**
+   * The turn's record, with every reason it went unrecorded collected in `unrecorded`: the
+   * recording's own refusal (no key to seal under) and each message the account server did not take.
+   */
+  function recordedTurn(
+    principal: SessionPrincipal,
+    config: RdcConfig,
+    body: ChatRequest,
+    configSessionId: string | undefined
+  ): Pick<RecordedTurn, 'record' | 'unrecorded'> {
+    const unrecorded: string[] = [];
+    const base = ai.chat?.recording;
+    const note = (reason: string): void => {
+      if (!unrecorded.includes(reason)) unrecorded.push(reason);
+    };
+    const recording: AiChatRecording | undefined = base && {
+      ...base,
+      transcripts: base.transcripts.reporting(note),
+      onUnrecorded: (reason, conversationId) => {
+        base.onUnrecorded?.(reason, conversationId);
+        note(reason);
+      },
+    };
+    return {
+      record: turnRecordOf(recording, principal, config, body, configSessionId),
+      unrecorded,
+    };
+  }
+
+  /** Emit the reasons past `from` that the turn went unrecorded as one warning card; returns how many are now told. */
+  function warnUnrecorded(
+    turn: RecordedTurn,
+    emit: (event: AiEvent) => void,
+    from: number
+  ): number {
+    const fresh = turn.unrecorded.slice(from);
+    if (fresh.length === 0) return from;
+    emit({
+      type: 'present',
+      toolCallId: `${UNRECORDED_CARD_ID}-${from}`,
+      card: {
+        type: 'status',
+        tone: 'warn',
+        title: UNRECORDED_TITLE,
+        text: fresh.join('\n').slice(0, UNRECORDED_TEXT_MAX),
+      },
+    });
+    return turn.unrecorded.length;
+  }
+
   /** One turn of a chat or a task: recorded, gated and run, its events handed to `emit`. */
   async function runTurn(
-    turn: { built: BuiltModel; session: ChatSession; body: ChatRequest; record: TurnRecord },
+    turn: RecordedTurn,
     io: {
       signal: AbortSignal;
       emit: (event: AiEvent) => void;
@@ -449,6 +520,7 @@ export function registerAiRoutes(
     const maxOutputTokens = profile.maxOutputTokens ?? ai.chat?.maxOutputTokens;
     // Before the model runs: a held call is approvable only in a conversation the store holds.
     if (!io.resume) await record.opening();
+    const warned = warnUnrecorded(turn, io.emit, 0);
     const reply = replyFold();
     const messages = messagesOf(body);
     if (io.resume) messages.push({ role: 'user', content: io.resume });
@@ -474,6 +546,7 @@ export function registerAiRoutes(
         ai.approvals.issue(session.handle.principal, body.conversationId, toolCallId, command),
     });
     await record.reply(reply.text(), profile.model);
+    warnUnrecorded(turn, io.emit, warned);
   }
 
   /** Stream one turn as NDJSON; the client leaving aborts the provider stream and the running tools. */
@@ -523,8 +596,12 @@ export function registerAiRoutes(
         rediaccOf(principal, body.conversationId)
       );
       if ('refusal' in built) return c.json(built.refusal, built.status);
-      const record = turnRecordOf(ai.chat?.recording, principal, config, body, configSessionId);
-      return streamChat(c, { built, session, body, record });
+      return streamChat(c, {
+        built,
+        session,
+        body,
+        ...recordedTurn(principal, config, body, configSessionId),
+      });
     } catch (error) {
       return refusal(c, error);
     }
@@ -546,7 +623,7 @@ export function registerAiRoutes(
       built,
       session,
       body,
-      record: turnRecordOf(ai.chat?.recording, principal, config, body, configSessionId),
+      ...recordedTurn(principal, config, body, configSessionId),
     };
     return {
       principal,

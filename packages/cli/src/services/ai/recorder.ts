@@ -58,6 +58,8 @@ interface AiRecordOutcome {
   messageId: string;
   /** Whether the account server accepted the message. */
   delivered: boolean;
+  /** Why it was not delivered; absent once delivered. */
+  reason?: string;
 }
 
 export interface AiRecorder {
@@ -182,7 +184,7 @@ export function createAiRecorder(options: AiRecorderOptions): AiRecorder {
     const sealed = await seal(message, messageId);
     if (typeof sealed === 'string') {
       report(sealed, message.conversationId, messageId);
-      return { messageId, delivered: false };
+      return { messageId, delivered: false, reason: sealed };
     }
     const body = JSON.stringify(sealed);
     let failed: AttemptFailure | undefined;
@@ -190,8 +192,9 @@ export function createAiRecorder(options: AiRecorderOptions): AiRecorder {
       failed = await attempt(body);
       if (!failed?.retry) break;
     }
-    if (failed) report(failed.reason, message.conversationId, messageId);
-    return { messageId, delivered: !failed };
+    if (!failed) return { messageId, delivered: true };
+    report(failed.reason, message.conversationId, messageId);
+    return { messageId, delivered: false, reason: failed.reason };
   }
 
   return {
@@ -208,8 +211,9 @@ export function createAiRecorder(options: AiRecorderOptions): AiRecorder {
       };
       next.then(settle, settle);
       return next.catch((error: unknown) => {
-        report(describeFetchError(error), message.conversationId, messageId);
-        return { messageId, delivered: false };
+        const reason = describeFetchError(error);
+        report(reason, message.conversationId, messageId);
+        return { messageId, delivered: false, reason };
       });
     },
   };
@@ -254,13 +258,28 @@ function titleOf(text: string): string {
  * and the store answers each replay as a no-op.
  */
 export class AiTranscripts {
-  /** `${orgId}\0${userId}\0${conversationId}` -> leading messages known delivered. */
-  private readonly delivered = new Map<string, number>();
-
   constructor(
     private readonly recorder: AiRecorder,
-    private readonly remembered = REMEMBERED_CONVERSATIONS
+    private readonly remembered = REMEMBERED_CONVERSATIONS,
+    /** `${orgId}\0${userId}\0${conversationId}` -> leading messages known delivered. */
+    private readonly delivered = new Map<string, number>(),
+    /** Told why a message of a turn was not delivered, so the turn can say so to its page. */
+    private readonly onUndelivered?: (reason: string) => void
   ) {}
+
+  /** The same transcripts (one delivered-length map) with every undelivered message of a turn reported to `report`. */
+  reporting(report: (reason: string) => void): AiTranscripts {
+    return new AiTranscripts(this.recorder, this.remembered, this.delivered, report);
+  }
+
+  private undelivered(outcome: AiRecordOutcome): void {
+    if (outcome.delivered) return;
+    try {
+      this.onUndelivered?.(outcome.reason ?? 'the message was not delivered');
+    } catch {
+      // A reporter that throws must not reach the turn.
+    }
+  }
 
   private keyOf(turn: TranscriptTurn): string {
     return `${turn.principal.orgId}\u0000${turn.principal.userId}\u0000${turn.conversationId}`;
@@ -316,6 +335,8 @@ export class AiTranscripts {
       );
     const outcomes = await Promise.all(pending);
     const failed = outcomes.findIndex((outcome) => !outcome.delivered);
+    const refused = outcomes[failed];
+    if (refused) this.undelivered(refused);
     this.advance(turn, failed === -1 ? turn.messages.length : from + failed);
   }
 
@@ -329,6 +350,7 @@ export class AiTranscripts {
       { role: 'assistant', text, ...(model ? { model } : {}) },
       undefined
     );
+    this.undelivered(outcome);
     if (outcome.delivered && this.known(turn) >= index) this.advance(turn, index + 1);
   }
 }
