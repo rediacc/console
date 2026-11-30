@@ -86,6 +86,8 @@ Se a sua conta estiver no canal Edge, verá um emblema "Edge" na barra lateral d
 
 ### Certificados de Delegação
 
+Um certificado de delegação autoriza uma instalação on-premise a assinar licenças com a sua própria chave, dentro dos limites da subscrição, para que as máquinas numa rede sem acesso ao servidor de contas do Rediacc continuem a receber licenças válidas. Precisam dele as organizações com implementações on-premise ou air-gapped, e não precisam as organizações cujas máquinas alcançam o servidor de contas.
+
 Para implementações on-premise e air-gapped, pode gerir os seus próprios certificados de delegação a partir do portal do cliente em **/account/delegation-certs**. A página é visível para todos os clientes independentemente do plano; apenas os valores de validade padrão por nível diferem.
 
 #### Controlo por função

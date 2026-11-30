@@ -158,6 +158,16 @@ Güvenlik korumaları, son aktif üyeyi kaldırmayı veya kendinizi kaldırmayı
 
 Depodaki yapılandırmalar ayrıca ekip bazında da kapsamlıdır, ancak bu kapsam **sunucu tarafı erişim denetimidir, kriptografik izolasyon değildir**: organizasyon genelinde tek bir CEK tüm ekiplerin yapılandırmalarını şifreler ve bir üyenin hangi ekipleri okuyabileceğini sunucu belirler.
 
+## Makine Sırları
+
+**/account/config-storage/machine-secrets** adresindeki Makine sırları sayfası, bir sunucu, CI çalıştırıcısı veya yürütücü hizmeti gibi arayüzsüz bir makineye, passkey olmadan yapılandırma depolamasına erişim vermek içindir. Makine sırrı, onu üreten üye adına çalışır.
+
+Başlıca eylemler:
+
+- **Makine sırrı üret** `build-server-1` gibi bir etiket ister. Depolamanın kilidi önceden açılmış olmalıdır, çünkü tarayıcı anahtarı yeni sırla sarmalar. `RM1-` sırrı ve `rdc vault enable --machine-secret <id>` kayıt komutu yalnızca bir kez gösterilir; sır makineye stdin üzerinden veya `REDIACC_MACHINE_SECRET` içinde verilir, komut satırında asla.
+- **Listeyi okumak.** Sahipler ve yöneticiler depolamanın tüm makine sırlarını görür, diğer üyeler kendilerininkini görür; her biri son kullanımı ve etkin veya iptal edilmiş durumuyla gösterilir.
+- **İptal et** bir sırrı ve ondan üretilen yapılandırma jetonlarını sona erdirir.
+
 ## Güvenlik
 
 **Neyin korunduğu.** Depolanan yapılandırmalar, sunucunun depolamasının ele geçirilmesine ve pasif bir operatöre karşı gizlidir. Her blob kendi deposuna, yapılandırmasına, ekibine ve sürümüne bağlıdır; bu yüzden sunucu bir yapılandırmanın blob'unu başka birininkiyle değiştiremez veya fark edilmeden değiştiremez.

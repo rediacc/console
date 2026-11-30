@@ -375,3 +375,10 @@ Não inclui:
 - repositórios rastreados rejeitados antes da emissão
 
 Se você precisar de uma visualização de uso voltada para o cliente e histórico recente de emissão de licenças de repositório, use o portal de conta. Se você precisar de inspeção do lado da máquina, use `rdc subscription status -m` e `rdc subscription status -m`.
+
+
+## Licenças de Avaliação
+
+O separador Avaliações das definições da conta, em **/account/eval-licenses**, lista as licenças de avaliação emitidas à organização, normalmente por um parceiro do Rediacc que conduz uma prova de conceito. Uma licença de avaliação é uma licença com prazo limitado para uma edição, para que uma equipa possa experimentar essa edição antes de comprar uma subscrição.
+
+Cada linha mostra a edição, a data de emissão, a data de expiração com os dias restantes e o estado. **Descarregar** guarda o ficheiro de licença de uma avaliação ativa, e o botão fica desativado quando a licença expira. A data de expiração é um limite rígido, e os alertas de expiração chegam por e-mail quando a preferência de expiração de avaliação está ativada (consulte [Avisos do Portal e Notificações por E-mail](/pt/docs/portal-notifications)). Uma organização sem avaliações mostra uma lista vazia.

@@ -86,6 +86,8 @@ Hesabınız Edge kanalındaysa, portal kenar çubuğunda "Edge" rozeti görünü
 
 ### Delegasyon Sertifikaları
 
+Yetki devri sertifikası, bir şirket içi kurulumun lisansları abonelik sınırları içinde kendi anahtarıyla imzalamasına izin verir; böylece Rediacc hesap sunucusuna ulaşamayan bir ağdaki makineler de geçerli lisans almaya devam eder. Şirket içi veya hava boşluklu dağıtım çalıştıran kuruluşların buna ihtiyacı vardır, makineleri hesap sunucusuna ulaşabilen kuruluşların ihtiyacı yoktur.
+
 Şirket içi ve hava boşluklu dağıtımlar için müşteri portalındaki **/account/delegation-certs** sayfasından kendi delegasyon sertifikalarınızı yönetebilirsiniz. Bu sayfa, plan düzeyinden bağımsız olarak tüm müşterilere görünür; yalnızca katman başına geçerlilik varsayılanları farklılık gösterir.
 
 #### Rol Kısıtlamaları

@@ -122,3 +122,20 @@ rdc update --status            # Geçerli kanalı göster
 `rdc`'yi çağıran kodlama ajanları gerçek bir tehdit yüzeyi; bu yüzden onlara ayrı bir özne gibi davranıyoruz. Her `rdc` çağrısı başlangıçta ortam sinyallerine (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) ve bir Linux `/proc` soy ağacı yürüyüşüne göre **insan** veya **ajan** olarak sınıflandırılır. Tespit yöntem olarak en iyiyi amaçlar. Kararlı bir sarmalayıcı ortam değişkenlerini sahte gösterebilir; bu yüzden soy ağacı önemlidir. Ajanlar azaltılmış bir izin kümesi alır: hassas yapılandırma mutasyonları bilgi kapısı gerektirir (`--current <eski>`), `rdc config edit` (etkileşimli, `--apply`, `--reveal`) hiçbir geçersiz kılma olmadan reddedilir ve herhangi bir görüntüleme komutundaki `--reveal` engellenir. Bir ajan yalnızca bir insanın açık onayının ve ilke tavanının ikisinin birden izin verdiği yerde eylem yapar ([AI Ajan Güvenliği](/tr/docs/ai-agents-safety)). Her karar (izin ver, reddet veya `--reveal` ver) `~/.config/rediacc/audit.log.jsonl` dosyasına hash zincirine bağlı bir JSONL satırı yazar. Zincir bütünlüğünü kontrol etmek için `rdc config audit verify` çalıştırın.
 
 Ajanların yapabilecekleri ve yapamadıklarının tam matrisi, bilgi kapısı örnekleri ve kapsam geçersiz kılma mekanizmaları için bkz. [Yapay Zeka Ajanı Güvenliği ve Korumalar](/tr/docs/ai-agents-safety).
+
+
+### Etkinlik ve Oturumlar
+
+**/account/activity** adresindeki Etkinlik sayfası, hesapta kimin neyi nereden yaptığını yanıtlar. Açık oturumları IP adresi ve cihazıyla listeler; her birinde bir **İptal et** denetimi vardır, **Diğer oturumları iptal et** ise geçerli olan dışındakilerin hepsini kapatır. Oturumların altında olay geçmişi yer alır: tür süzgeci, her olayın kaynağı ve işlemi yapanı ve tam kayıt için **Ayrıntıları gör**.
+
+Geçmiş kişisel veya kuruluş geneli olabilir. Kişisel geçmiş yalnızca üyenin kendi olaylarını gösterir. Kuruluş geçmişi, sahipler ve yöneticiler için tüm üyelerin olaylarını gösterir; kapsam seçici bunu geçerli ekibe veya tüm ekiplere daraltır.
+
+### Hesap Ayarları
+
+Ayarlar penceresinin Hesap sekmesi, **/account/settings** adresinde, üyenin kendi oturum açma bilgilerini barındırır. Bir güvenlik özeti etkin oturum sayısını ve en son güvenlik olayını gösterir, Etkinlik sayfasına bir bağlantı sunar. Sayfa ardından şunları kapsar:
+
+- **Profil.** Şirket adı ve hesap e-postası; e-posta değişiklikleri posta ile doğrulanır.
+- **Görünen ad.** Değişiklik bir gerekçeyle gönderilir ve bir yönetici onayladıktan sonra geçerli olur. Bekleyen veya reddedilmiş bir talep notuyla birlikte gösterilir.
+- **Parola.** Geçerli parolayı değiştirin ya da yalnızca sihirli bağlantılarla oturum açan bir hesap için parola belirleyin.
+- **İki adımlı doğrulama.** Bir kimlik doğrulayıcı uygulamasını etkinleştirin veya bir doğrulama kodunu onaylayarak devre dışı bırakın.
+- **Geri bildirim raporları.** CLI'dan gönderilen hata raporlarının kuruluşun yöneticileriyle paylaşılıp paylaşılmayacağı ve bir Rediacc sorunu hataya yol açtığında konsolun hata raporu göndermeyi önerip önermeyeceği.

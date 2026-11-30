@@ -375,3 +375,10 @@ Bu metrik, mevcut UTC takvim ayında başarılı hesap destekli depo lisansı d�
 - düzenlemeden önce reddedilen izlenmeyen depolar
 
 Kullanım ve son depo lisansı düzenleme geçmişinin müşteri görünümüne ihtiyaç duyuyorsanız hesap portalını kullanın. Makine tarafında incelemeye ihtiyaç duyuyorsanız `rdc subscription status -m` ve `rdc subscription status -m` komutlarını kullanın.
+
+
+## Değerlendirme Lisansları
+
+Hesap ayarlarının Denemeler sekmesi, **/account/eval-licenses** adresinde, kuruluşa genellikle bir kavram kanıtı yürüten Rediacc iş ortağı tarafından verilen değerlendirme lisanslarını listeler. Değerlendirme lisansı, bir ekibin abonelik satın almadan önce o sürümü deneyebilmesi için tek bir sürüme ait, süreli bir lisanstır.
+
+Her satır sürümü, veriliş tarihini, kalan günlerle birlikte sona erme tarihini ve durumu gösterir. **İndir** etkin bir değerlendirmenin lisans dosyasını kaydeder; lisansın süresi dolunca düğme devre dışı kalır. Sona erme tarihi kesin bir sınırdır ve değerlendirme sona erme tercihi açıksa sona erme uyarıları e-postayla gelir (bkz. [Portal Bildirimleri ve E-posta Bildirimleri](/tr/docs/portal-notifications)). Değerlendirmesi olmayan bir kuruluşta liste boş görünür.

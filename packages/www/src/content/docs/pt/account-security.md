@@ -122,3 +122,20 @@ rdc update --status            # Mostrar canal atual
 Os agentes de codificação que invocam o `rdc` são uma superfície de ameaça real, pelo que os tratamos como um principal separado. Cada invocação do `rdc` é classificada no arranque como **human** ou **agent** com base em sinais de ambiente (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) e uma travessia da árvore de processos `/proc` do Linux. A deteção é de melhor esforço. Um wrapper determinado pode falsificar variáveis de ambiente, razão pela qual a ancestralidade importa. Os agentes recebem um conjunto de permissões reduzido: as mutações de configuração sensíveis requerem o knowledge-gate (`--current <old>`), `rdc config edit` (interativo, `--apply`, `--reveal`) é recusado sem qualquer substituição, e `--reveal` em qualquer comando de exibição está bloqueado. Um agente só age onde a adesão explícita de um humano e o teto de política o permitem ambos ([Segurança de Agentes de IA](/pt/docs/ai-agents-safety)). Cada decisão (permitir, recusar ou conceder `--reveal`) escreve uma linha JSONL encadeada por hash em `~/.config/rediacc/audit.log.jsonl`. Execute `rdc config audit verify` para verificar a integridade da cadeia.
 
 Consulte [Segurança e Salvaguardas de Agentes de IA](/en/docs/ai-agents-safety) para a matriz completa do que os agentes podem e não podem fazer, exemplos práticos do knowledge-gate e a mecânica de substituição de âmbito.
+
+
+### Atividade e Sessões
+
+A página Atividade em **/account/activity** responde a quem fez o quê na conta e a partir de onde. Lista as sessões iniciadas com o respetivo endereço IP e dispositivo, cada uma com um controlo **Revogar**, e **Revogar outras sessões** para todas menos a atual. Abaixo das sessões está o histórico de eventos, com o filtro de tipo, a origem e o autor de cada evento e **Ver detalhes** para o registo completo.
+
+O histórico é pessoal ou organizacional. O pessoal mostra apenas os eventos do próprio membro. O da organização mostra os eventos de todos os membros para proprietários e administradores, e um seletor de âmbito restringe-o à equipa atual ou a todas as equipas.
+
+### Definições da Conta
+
+O separador Conta da caixa de definições, em **/account/settings**, contém os dados de início de sessão do próprio membro. Um resumo de segurança mostra o número de sessões ativas e o evento de segurança mais recente, com uma ligação para a Atividade. A página abrange depois:
+
+- **Perfil.** O nome da empresa e o e-mail da conta, com as alterações de e-mail verificadas por correio.
+- **Nome a apresentar.** Uma alteração é submetida com um motivo e só produz efeito depois de um administrador a aprovar. Um pedido pendente ou rejeitado é mostrado com a respetiva nota.
+- **Palavra-passe.** Altere a palavra-passe atual ou defina uma numa conta que só inicia sessão com ligações mágicas.
+- **Autenticação de dois fatores.** Ative uma aplicação de autenticação ou desative-a confirmando um código de verificação.
+- **Relatórios de feedback.** Se os relatórios de falhas enviados pela CLI são partilhados com os administradores da organização e se a consola se oferece para enviar um relatório de erro quando um problema do Rediacc causa uma falha.

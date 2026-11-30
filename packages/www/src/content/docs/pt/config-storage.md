@@ -158,6 +158,16 @@ As proteções de segurança impedem a remoção do último membro ativo ou a re
 
 As configurações no armazenamento têm ainda âmbito por equipa, mas esse âmbito é **controlo de acesso do lado do servidor, não isolamento criptográfico**: uma única CEK à escala da organização encripta as configurações de todas as equipas, e o servidor impõe quais as equipas que um membro pode ler.
 
+## Segredos de Máquina
+
+A página Segredos de máquina em **/account/config-storage/machine-secrets** serve para dar a uma máquina sem interface, como um servidor, um runner de CI ou um daemon executor, acesso ao armazenamento de configuração sem uma passkey. Um segredo de máquina atua como o membro que o criou.
+
+Ações principais:
+
+- **Criar segredo de máquina** pede uma etiqueta como `build-server-1`. O armazenamento tem de estar desbloqueado primeiro, porque o browser cifra a chave com o novo segredo. O segredo `RM1-` e o comando de inscrição `rdc vault enable --machine-secret <id>` são mostrados uma só vez, e o segredo é entregue à máquina por stdin ou em `REDIACC_MACHINE_SECRET`, nunca na linha de comandos.
+- **Ler a lista.** Os proprietários e administradores veem todos os segredos de máquina do armazenamento, os outros membros veem os seus, cada um com a última utilização e o estado ativo ou revogado.
+- **Revogar** termina um segredo e os tokens de configuração criados a partir dele.
+
 ## Segurança
 
 **O que está protegido.** As configurações armazenadas são confidenciais perante um comprometimento do armazenamento do servidor e perante um operador passivo. Cada blob está vinculado ao seu armazenamento, configuração, equipa e versão, pelo que o servidor não pode trocar o blob de uma configuração pelo de outra nem alterá-lo sem ser detetado.
