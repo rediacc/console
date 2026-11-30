@@ -664,6 +664,9 @@
     "gate-seam": [
       "ABAD_KEPT",
       "ABAD_NEW",
+      "ACCOUNT_PAGE_DOCS_CONTENT",
+      "ACCOUNT_PAGE_DOCS_EXEMPTIONS",
+      "ACCOUNT_PAGE_DOCS_WWW",
       "ACCOUNT_PAGE_REACHABILITY_EXEMPTIONS",
       "ACCOUNT_RAW_KEY_ALLOWLIST",
       "ACTIONS_ALLOWLIST_MIN",
@@ -916,6 +919,7 @@
       "TUTORIAL_PLAYER_GATE_PORT",
       "UNVERIFIED_DOWNLOAD_ALLOWLIST",
       "VENDORED_BLOCKER_ROOT",
+      "VOCABULARY_PARITY_ROOT",
       "WFG_PROBE",
       "WL_WORKTREES_TEST_CLAUDE",
       "WORKFLOW_ACTIONS_DIR",
@@ -2362,6 +2366,9 @@
         "WSL_DISTRO_NAME"
       ],
       ".ci/rediacc_ci/ops/bench_ai_provider.py": [
+        "REDIACC_BWS_PROFILES"
+      ],
+      ".ci/rediacc_ci/ops/bench_store.py": [
         "REDIACC_BWS_PROFILES"
       ],
       ".ci/rediacc_ci/ops/build_server.py": [
