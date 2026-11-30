@@ -1,22 +1,19 @@
-## SESSION d778be9d 2026-11-30T15:03:59Z
+## SESSION d778be9d 2026-11-30T19:56:03Z
 
 ## Next action
-1. Land each writer as it reports (spot-check, cherry-pick account first, .translation-hashes.json conflict: take :3 then `npm run i18n:generate-hashes` from the console root; renumber colliding drizzle migrations; run tests on the landed tree; gitlink commit; tick with the LANDED sha; gc), then deploy the eu bench (deploy_bench; deploy_proxy when CLI serve changed) and verify in the operator's Chrome tab 1138112940 before saying fixed. Live writers: a518e8aa527843016 lease -132 (#cf04059*, stored replies lose tool step blocks + panel argv after navigation; no context-note card leaving a chat for Home), a3d1dcc404b7c38a9 lease -131 (#a5251e8*, AI agent may run `repo create` in Auto/Skip: move the agent create rule into decide(), tests in tools and ai-routes).
-2. Open boxes: ui-defect C2 (re-run unlocked bench crawl: `bws_env exec --profile bench-login-eu -- bash -c 'cd private/account/e2e && CRAWL_ORIGIN=https://bench-eu.rediacc.cloud npx playwright test -c tests/30-crawl/playwright.crawl-live.config.ts'`; agent store org 5bea9645 'Agent bench' store dc140240, BUSINESS on bench, bookmark 00001073-00000754-00005133-4282b459...); cli-vocabulary T1 (casts, VM fleet), LH (after hostinger renet release); LP-bench boxes of ai-composer, page-docs LP1, ai-context-feedback; console-animations AN-L1 (offered the operator a bench fork/down recording, awaiting answer).
-3. Items: #f7886733 console empty-state pages lack PageHeader; #2d1ecd98 chat runs missing from console_runs on bench; #81a9c3e9 D4 popup grand override unbuilt; #52f90f70 T3 findings; #6169260e lane-budget windows-lane unchecked (PR red).
-4. Push PR #607: diagnose CI red set (run 46231864876), fresh ci:quick, vm:check under the dev config, worklist.py --review-commit, push.
-
-## Overnight
-Landed today (bench eu account 954b1992 / proxy 639ccadf): sign-in hardening, AI composer C1-C6 + model policy, AI page asks (sidebar splitter, rename, title header, used-in-session panel), AI flow fixes (one unlock, durable failed turns + Retry, run records so the model no longer disowns earlier facts, verified in browser), AI context notes CN1-CN12, every customer/admin/partner/console list on DataTable with keyset paging + indexes 0138/0139, page-docs complete (115/115 pages, 13 locales), CLI vocabulary (debt 247->1, check:i18n green), account gates raw-fetch/live-state/bounded-lists/page-docs/vocabulary, bench_store (agent-owned bench store, no operator step), 171 review findings resolved.
+1. Land each live agent as it reports (spot-check, cherry-pick account first then console, hashes conflict: take :3 then `npm run i18n:generate-hashes -- --surface account-web` from root, suites on the landed tree, gitlink commit, tick with the landed sha, gc --id, deploy bench, close review findings). Operator is AWAY (AWK 2026-11-30): drain PLAN-ciquick-gate-contract, PLAN-netaudit-cost, PLAN-ui-defect-classes, PLAN-cli-vocabulary, PLAN-ai-composer, PLAN-page-docs, PLAN-ai-context-feedback, and babysit PR #607 (draft, head 1121-1 = this main checkout; landing tree idle on main).
+Live: a6189be96df97053f -136 ciquick C1 K1 K7 K8 (#c935685*); a6e98417ac80ef823 -137 cli-vocabulary T1 tutorials (#d921740*); a2bb4f134825e17e0 main bench LP runner ui-defect C2, ai-composer, page-docs LP1, ai-context-feedback (#29bb465*, lead ticks via --plan-tick after reading evidence); a364156149e5ccd83 main netaudit M1 M2 LP-hostinger NC6 trigger (#515b183*); a7e21f0fc98ca3cc4 pr-babysitter #607 diagnosis + fixes in a lease (#80559fa*).
+2. After the batch: fresh ci:quick, vm:check under the dev config, `worklist.py --review-commit`, push 1121-1.
+Waiting by design: netaudit M3 (GitHub CI on PR head), cli-vocabulary LH (after hostinger renet release), ciquick M1 (measure after K boxes).
 
 ## Big pieces
-Push PR #607; the remaining live boxes.
+The seven AWK plans above; PLAN-config-editor C6 (bench proof), C7 (version history), C8 (ai.default ref); docs help (#f6c2634f) and chat sharing (#984b8384) still need plans.
 
 ## Owed ticks
-none outstanding beyond step 2.
+`worklist.py --box-audit d778be9d` lists 32 older owed boxes outside the AWK scope: live-owed in PLAN-vscode-browser-exposure, health-checks-local, cf-token-hardening, tooling-speed, windows-lane (4), release-notes (5), enterprise-tenants, pr-path-ephemeral-credentials (2), native-host-rdc-feedback, proxied-licence-tunnel-auth-fix, executor-account-routes, rmcp-config-edit-removal, rmcp-executor-hardening (4), config-sealed-local (2), datastore-migrate-correctness (3), rmcp-docs (3), release-credits-compliance, ciquick-cpu, rmcp-decide; tickable-now: windows-lane#daf84eca, pr-path-ephemeral-credentials#9cafb158, rmcp-config-edit-removal#0482cc11, rmcp-docs#830c6e6c.
+
+## Overnight
+Landed 2026-11-30 (bench eu account 977bbc8b, proxy f59769df): AI chat fixes (repo-create guard in decide(), fork without card, approval resume, remembered approvals one/several/all repos with migration 0140, consent-first context note, thinking-signature fix, fork output, CLI-form commands with Run/Open in console, author names), console reads settle at result line + job page, unlock opens header panel + one ConfigLockedNotice, machine slots in Settings Usage, config editor outline+detail pane with schema coverage gate. Hostinger mail:anim1-4 deleted per ruling.
 
 ## Armed
 #0f42f15e NOT-BEFORE 2026-12-01T00:00Z.
-
-## Delegated
-see step 1.
