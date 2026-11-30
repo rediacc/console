@@ -14,6 +14,7 @@ import {
   targetFloor,
 } from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
+import { isMachineReadable } from '../services/core/output-format.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { requestNetworkIdAuto } from '../services/executor/executor-factory.js';
 import type { ExecuteOptions } from '../services/executor/types.js';
@@ -28,7 +29,7 @@ import { outstandingSteps } from '../services/jobs/run-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slug-collision.js';
 import { notFound, stateMismatch } from '../utils/cli-exit-error.js';
-import { handleError, ValidationError } from '../utils/errors.js';
+import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { generateSSHKeyPair } from '../utils/ssh-keygen.js';
 import { assertMachineExists } from './_validate.js';
@@ -120,12 +121,23 @@ async function runCreateJob(
   // From here the repo exists on the machine (or the job still runs): nothing below may reach the caller's rollback.
   try {
     settleCreateOutcome(name, outcome);
+    if (outcome.kind !== 'pending') printCreateResult(name, guid, machine);
   } catch (error) {
     outputService.warn(
       `repo create: ${name} was created, but finishing it failed: ${error instanceof Error ? error.message : String(error)}`
     );
     setExitCode(1);
   }
+}
+
+/**
+ * The created repository as data on stdout under a machine-readable `-o`: what a served `repo create` answers
+ * with (the executor runs every command with `--output json`). A terminal keeps the human timeline.
+ */
+function printCreateResult(name: string, guid: string, machine: string): void {
+  const format = getOutputFormat();
+  if (!isMachineReadable(format)) return;
+  outputService.print({ repository: name, repositoryGuid: guid, machine }, format);
 }
 
 /** Render the pending or succeeded create, and name the success-side steps that did not finish. */

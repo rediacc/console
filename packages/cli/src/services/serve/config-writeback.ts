@@ -277,6 +277,23 @@ function storedEnvelopeOf(envelope: EncryptedConfigPayload['envelope']): StoredE
  */
 const cekGenerations = new WeakMap<RdcConfig, number>();
 
+/**
+ * The session store that served each document, keyed by the very object. A caller that holds a document
+ * across several commands (an AI chat turn takes its config once and runs every tool call of the turn on
+ * it) reads the store's newest copy through {@link currentSessionConfig}, so a repo one command registered
+ * is seen by name by the next command of the same session.
+ */
+const servedBy = new WeakMap<RdcConfig, SessionConfigStore>();
+
+/**
+ * The newest document of the session store that served `config`: the one its last pull or push left,
+ * which is never older than `config` itself. A config no session store served (a daemon's enrolled file,
+ * an agent grant's document) is answered as it is.
+ */
+export function currentSessionConfig(config: RdcConfig): RdcConfig {
+  return servedBy.get(config)?.config ?? config;
+}
+
 /** The CEK generation the store's copy of `config` is wrapped under; undefined when no store named one. */
 export function cekGenerationOf(config: RdcConfig): number | undefined {
   return cekGenerations.get(config);
@@ -548,6 +565,7 @@ export class SessionConfigStore implements ConfigWriteback {
     this.document = config;
     this.storedVersion = version;
     this.stored = stored;
+    servedBy.set(config, this);
     bindConfigWriteback(config, this);
     bindEffectivePolicy(config, this.effective);
     const generation = stored.configKey?.cekGeneration;

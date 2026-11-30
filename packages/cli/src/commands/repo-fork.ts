@@ -61,6 +61,7 @@ import { type ForkKeyState, registerFork, rollbackFork } from './repo-fork-regis
 import {
   createForkEventHandler,
   finishTimeline,
+  printForkResult,
   recordTicketStepTimings,
   startIdentityRefresh,
 } from './repo-fork-timeline.js';
@@ -362,6 +363,7 @@ async function orchestrateFork(plan: ForkPlan): Promise<void> {
   const { result } = outcome;
   if (result.success) {
     finishTimeline(plan, orchestrated, renetSteps, [result]);
+    printForkResult(plan);
     return;
   }
 
@@ -385,6 +387,7 @@ async function orchestrateFork(plan: ForkPlan): Promise<void> {
     );
   }
   finishTimeline(plan, orchestrated, renetSteps, [result, retried]);
+  printForkResult(plan);
   for (const step of options.extraSteps ?? []) {
     const handler = await resolveStepHandler(step.name);
     await handler({ jobId: '', machine: options.machine, params: step.params, state: 'succeeded' });

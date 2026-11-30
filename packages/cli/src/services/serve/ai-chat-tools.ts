@@ -31,6 +31,7 @@ import {
   AgentSessionUnavailable,
 } from './agent-grant-session.js';
 import { type BusyCounter } from './busy.js';
+import { currentSessionConfig } from './config-writeback.js';
 import type { ServeDeps } from './deps.js';
 import { dispatcher, HandedBack } from './mcp-call-dispatch.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
@@ -217,7 +218,13 @@ async function runChatTool(
   const command = getCommand(entry.command);
   if (!command) return await runAiTool(unrunnable(host), entry, input, call);
   const request = requestOf(entry, command, input);
-  const outside = await globRefusal(handle.scope, command, request, handle.config);
+  // The session's newest config: an earlier call of this turn may have registered the repo this one names.
+  const outside = await globRefusal(
+    handle.scope,
+    command,
+    request,
+    currentSessionConfig(handle.config)
+  );
   if (outside) return { status: 'refused', code: 'POLICY_DENIED', reason: outside };
   const jobs = new ToolCallJobs(call.abortSignal, host.cancelJob);
   const dispatch = dispatcher(
@@ -264,7 +271,7 @@ function unrunnable(host: ChatToolHost): AiToolContext {
   return {
     results: host.results ?? chatResultsOf(host.session, host.conversationId),
     principal: handle.principal,
-    config: handle.config,
+    config: currentSessionConfig(handle.config),
     // The agent principal: set here from the verified session, never from the request body.
     agentGrant: handle.overrides,
     authorize: host.deps.authorize,

@@ -5,12 +5,14 @@
 
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
+import { isMachineReadable } from '../services/core/output-format.js';
 import { writeProgress } from '../services/core/progress-output.js';
 import { writeStderr } from '../services/core/request-context.js';
 import { type ExecuteResult, type RenetEvent } from '../services/executor/executor-factory.js';
 import { localExecutorService } from '../services/executor/local-executor.js';
 import { CLAIM_TIMING, type StepRunReport } from '../services/jobs/run-job.js';
 import { debugEnabled } from '../utils/debug.js';
+import { getOutputFormat } from '../utils/errors.js';
 import {
   buildTimingSummary,
   formatStepDuration,
@@ -136,6 +138,26 @@ export function finishTimeline(
       })
     );
   }
+}
+
+/**
+ * The fork's own result as data, printed on stdout under a machine-readable `-o` (json, yaml, csv): the
+ * new repository's name, GUID and machine and the parent it was forked from. The executor runs every
+ * command with `--output json`, so this document is what a served fork answers with, and what an AI chat
+ * reads back as the tool call's output. A terminal keeps the human timeline and prints no table.
+ */
+export function printForkResult(plan: ForkPlan): void {
+  const format = getOutputFormat();
+  if (!isMachineReadable(format)) return;
+  outputService.print(
+    {
+      repository: plan.forkKey,
+      repositoryGuid: plan.repositoryGuid,
+      machine: plan.options.machine,
+      parent: plan.parent,
+    },
+    format
+  );
 }
 
 /** The timeline name of a ticket step: the existing phase name where one exists, else the step's own. */

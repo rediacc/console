@@ -59,6 +59,7 @@ import {
   type TelemetryCaller,
 } from '../telemetry/request-telemetry.js';
 import { telemetryService } from '../telemetry/telemetry.js';
+import { currentSessionConfig } from './config-writeback.js';
 
 /** A request the executor refuses before running anything. Answered as a 400. */
 export class CommandRejected extends Error {
@@ -390,6 +391,14 @@ const IMAGE_MAKING_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_fork',
 ]);
 
+/** How a machine call ranks for the dispatch's record of what the command ran (see dispatchCommand). */
+const CALL_RANK = { none: 0, probe: 1, call: 2, image: 3 } as const;
+
+function callRankOf(options: { functionName: string; probe?: boolean }): number {
+  if (IMAGE_MAKING_FUNCTIONS.has(options.functionName)) return CALL_RANK.image;
+  return options.probe === true ? CALL_RANK.probe : CALL_RANK.call;
+}
+
 /** A container dispatch (the one the container tier hands a config) acts for its caller's token on licence calls. */
 function withContainerPrincipal<T>(args: DispatchArgs, fn: () => T): T {
   if (!args.config) return fn();
@@ -404,12 +413,14 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   configFileStorage.clearCache();
   configService.resetResourceView();
 
-  // The result of the LAST machine call the command made. A command can make several (fork then up); the caller cares about how the command as a whole ended, which is the final one, or a failure at any point.
+  // The result of the LAST machine call the command made. A command can make several (fork then up); the caller cares about how the command as a whole ended, which is the final one, or a failure at any point. A probe (a read the command makes for its own next step, ExecuteOptions.probe) never displaces a real call: the licence identity refresh after a fork runs a `license-scan` probe, and taking that as the command's result handed the caller a table of every repository licence on the machine in place of the fork's own result.
   let lastResult: ExecuteResult | undefined;
+  let lastResultFromProbe = false;
   let functionName: string | undefined;
   let machineName: string | undefined;
   let functionParams: Record<string, unknown> | undefined;
-  let madeImage = false;
+  // What the recorded call is, ranked: an image-making call outranks a plain call, which outranks a probe. A later call is recorded only when it ranks at least as high, so the audit names the fork, not the licence scan after it.
+  let recordedRank: number = CALL_RANK.none;
 
   // Every machine call a served command makes is one job, attached for the window the executor seam sets and handed back as a ticket when it outlives it: the executor cannot assume the client's connection outlives the work. `onJobStarted` fires once per job so the route can announce the job line. A client-supplied request id is the invocation id: each call of the command mints `<id>:<machine>:<seq>` from it, so a retried POST attaches to the jobs the first one started and a second call of the same command is its own job.
   const minter = args.requestId ? new RequestIdMinter(args.requestId) : undefined;
@@ -418,12 +429,12 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   const recordingExecutor: Executor = {
     async execute(options) {
       // An image-making call (create, fork) is what the audit event traces an orphaned image back to, so a later call of the same command (fork then up) does not displace it. The event's success and exit code stay the command's own (a failing `up` after a good fork is a failed `repo fork`), and its `commandPath` names the command, so the function here says which image was made, not which call failed.
-      const makesImage = IMAGE_MAKING_FUNCTIONS.has(options.functionName);
-      if (makesImage || !madeImage) {
+      const rank = callRankOf(options);
+      if (rank >= recordedRank) {
         functionName = options.functionName;
         machineName = options.machineName;
         functionParams = options.params;
-        madeImage = makesImage;
+        recordedRank = rank;
       }
       let result: ExecuteResult;
       try {
@@ -446,7 +457,11 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
         if (held) refusedOverlaps = held;
         throw error;
       }
-      lastResult = result;
+      const probe = options.probe === true;
+      if (!probe || lastResult === undefined || lastResultFromProbe) {
+        lastResult = result;
+        lastResultFromProbe = probe;
+      }
       return result;
     },
   };
@@ -458,7 +473,8 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     onEvent: args.onEvent,
     executor: recordingExecutor,
     ...(args.background ? { background: true } : {}),
-    ...(args.config ? { config: createRequestConfigScope(args.config) } : {}),
+    // The session store's newest document, not the snapshot the caller holds: a chat turn passes the config it loaded at the turn's start to every tool call, so a fork registered by one call was missing from the next call's `repo list` (bench-eu 2026-11-30).
+    ...(args.config ? { config: createRequestConfigScope(currentSessionConfig(args.config)) } : {}),
   };
 
   const parse = async () => {
