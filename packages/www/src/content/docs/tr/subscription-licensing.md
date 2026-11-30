@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 7
 language: tr
-sourceHash: "9584c3ddf5db2d56"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "81769dde44831837"
+sourceCommit: "ec096ef1e75f63bf9aa50f634130b12e47cc3052"
 ---
 
 # Abonelik ve Lisanslama
