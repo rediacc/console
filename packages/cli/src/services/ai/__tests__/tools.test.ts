@@ -228,7 +228,7 @@ function modeGate(mode: AiMode) {
   };
 }
 
-const MODES: readonly AiMode[] = ['ask', 'auto', 'skip'];
+const MODES = ['ask', 'auto', 'skip'] as const satisfies readonly AiMode[];
 
 describe('a grand-repo create by the agent (decide() rule 7)', () => {
   const CREATE = { name: 'billing', machine: 'm1', size: '1G' };

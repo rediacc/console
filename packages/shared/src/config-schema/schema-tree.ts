@@ -417,6 +417,9 @@ function describeNumber(base: NodeBase, def: DefLike): NumberNode {
   return node;
 }
 
+/** Zod's own handling of unknown keys on an object with no catchall. */
+const ZOD_DEFAULT_EXTRA: ObjectNode['extra'] = 'strip';
+
 const CATCHALL_EXTRA: Record<string, ObjectNode['extra']> = {
   unknown: 'loose',
   any: 'loose',
@@ -424,11 +427,11 @@ const CATCHALL_EXTRA: Record<string, ObjectNode['extra']> = {
 };
 
 function objectExtra(def: DefLike, path: string[], ctx: Ctx): ObjectNode['extra'] {
-  if (def.catchall === undefined) return 'strip';
+  if (def.catchall === undefined) return ZOD_DEFAULT_EXTRA;
   const catchType = defOf(unwrap(def.catchall).inner).type;
   const extra = CATCHALL_EXTRA[catchType];
   if (extra === undefined) gap(ctx, path, 'object', 'catchall', `catchall of type ${catchType}`);
-  return extra ?? 'strip';
+  return extra ?? ZOD_DEFAULT_EXTRA;
 }
 
 function describeObject(base: NodeBase, def: DefLike, path: string[], ctx: Ctx): ObjectNode {

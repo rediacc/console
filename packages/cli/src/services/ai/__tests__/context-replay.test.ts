@@ -175,9 +175,8 @@ async function replayLegacy(): Promise<number[]> {
       stopWhen: [isStepCount(12)],
       maxRetries: 0,
     });
-    for await (const _part of result.fullStream) {
-      // Drained for its requests.
-    }
+    // Drained for its requests.
+    await result.consumeStream();
     perTurn.push(tokensSent(mock));
     history.push({ role: 'assistant', content: turn.reply });
   }

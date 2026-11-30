@@ -77,7 +77,7 @@ export function modelOutputOf(output: unknown): ToolResultOutput {
   if (typeof output !== 'object' || output === null) {
     return { type: 'json', value: (output ?? null) as never };
   }
-  const { raw: _raw, ...rest } = output as Record<string, unknown>;
+  const rest = Object.fromEntries(Object.entries(output).filter(([key]) => key !== 'raw'));
   return { type: 'json', value: rest as never };
 }
 

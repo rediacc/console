@@ -37,6 +37,9 @@ import { type AiUsageReport, createAiUsageReporter } from './usage.js';
 /** Why a message cannot be sealed when the session's config holds no key. */
 const NO_CONFIG_KEY = 'the session holds no config key, so the message cannot be sealed';
 
+/** The undelivered reason reported when the outcome carries none. */
+const UNDELIVERED_REASON = 'the message was not delivered';
+
 /** Where the executor posts sealed messages, relative to the account server. */
 const AI_MESSAGES_PATH = '/account/api/v1/console/ai/messages';
 
@@ -436,7 +439,7 @@ export class AiTranscripts {
   private undelivered(outcome: AiRecordOutcome): void {
     if (outcome.delivered) return;
     try {
-      this.onUndelivered?.(outcome.reason ?? 'the message was not delivered');
+      this.onUndelivered?.(outcome.reason ?? UNDELIVERED_REASON);
     } catch {
       // A reporter that throws must not reach the turn.
     }

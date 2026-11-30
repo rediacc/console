@@ -33,7 +33,10 @@ export interface ResultView {
 }
 
 /** The envelope keys `rdc --output json` wraps every answer in. */
-const ENVELOPE_KEYS = ['success', 'command', 'data'];
+const ENVELOPE_KEYS = ['success', 'command', 'data'] as const;
+
+/** The header label of a table whose caller names none. */
+const DEFAULT_ROWS_LABEL = 'rows';
 
 /** Keys whose values are long locators or counters a reader rarely needs first. */
 const NOISY_KEY = /(^|_)(path|guid|uuid|usec|id)$|^(image_path|mount_path|name_source)$/;
@@ -189,7 +192,7 @@ function capped(names: readonly string[]): string {
 }
 
 function headerOf(shape: TableShape, label: string | undefined): string[] {
-  const header = [`${label ?? 'rows'}: ${shape.rows.length}`];
+  const header = [`${label ?? DEFAULT_ROWS_LABEL}: ${shape.rows.length}`];
   if (shape.shared.length > 0) {
     header.push(`same in every row: ${capped(shape.shared.map(([k, v]) => `${k}=${v}`))}`);
   }

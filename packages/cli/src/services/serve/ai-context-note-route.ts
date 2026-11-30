@@ -20,6 +20,9 @@ import type { ProfileRouteContext } from './ai-profile-routes.js';
 import { AI_PROFILE_UNRESOLVED } from './ai-route-types.js';
 import type { SessionPrincipal } from './sessions.js';
 
+/** The issue text of a malformed request whose validator named none. */
+const UNNAMED_ISSUE = 'invalid';
+
 export const CONTEXT_NOTE_ROUTE = { contextNote: PROXY_ROUTES.aiContextNote } as const;
 
 /** The parsed body, or a BadAiRequest naming the first issue. */
@@ -28,7 +31,7 @@ async function bodyOf(c: Context): Promise<AiContextDraftRequest> {
   if (parsed.success) return parsed.data;
   const issue = parsed.error.issues[0];
   const where = issue?.path.length ? `${issue.path.join('.')}: ` : '';
-  throw new BadAiRequest(`Malformed AI request: ${where}${issue?.message ?? 'invalid'}`);
+  throw new BadAiRequest(`Malformed AI request: ${where}${issue?.message ?? UNNAMED_ISSUE}`);
 }
 
 type Refused = { refusal: { error: string; code: string }; status: 404 | 422 };

@@ -37,7 +37,7 @@ export function clearedStub(handle: string | undefined, facts: ClearedFacts = {}
     facts.exitCode === undefined ? undefined : `exit ${facts.exitCode}`,
     facts.rows === undefined ? undefined : `${facts.rows} rows`,
   ].filter((part): part is string => part !== undefined);
-  const head = `[result of ${facts.tool ?? 'the tool call'}${said.length > 0 ? `: ${said.join(', ')}` : ''}`;
+  const head = `[result of ${facts.tool ?? UNNAMED_TOOL}${said.length > 0 ? `: ${said.join(', ')}` : ''}`;
   const tail = handle
     ? `; query it with result_query handle ${handle}]`
     : '; run the command again for its rows]';
@@ -71,6 +71,9 @@ export interface RanCommand {
   ok?: boolean;
   rows?: number;
 }
+
+/** How a stored result names a call whose tool name was not recorded. */
+const UNNAMED_TOOL = 'the tool call';
 
 /** The opening of a run record, which the system prompt names so the model never writes one. */
 export const RUN_RECORD_PREFIX = '[Executor record: this reply ran';

@@ -60,6 +60,15 @@ export const RESULT_QUERY_DESCRIPTION = [
   'For a text result, grep keeps the lines containing a substring, and lines picks a range.',
 ].join(' ');
 
+/** Lines a text page returns when the query names no limit. */
+const TEXT_PAGE_LINES = 200;
+
+/** Rows a table page returns when the query names no limit (the schema's own maximum). */
+const TABLE_PAGE_ROWS = 500;
+
+/** The answer when a result has no list to page and the query named no path. */
+const NO_MAIN_LIST = 'The result holds no list; name one with path.';
+
 const FORBIDDEN_SEGMENTS = new Set(['__proto__', 'prototype', 'constructor']);
 
 /** One step of a path: an own key of an object, or an index of an array. */
@@ -141,7 +150,7 @@ function textQuery(raw: string, input: Query, budget: number): QueryAnswer {
   }
   if (input.count) return { ok: true, text: `lines: ${lines.length}`, rows: lines.length };
   const offset = input.offset ?? 0;
-  const page = lines.slice(offset, offset + (input.limit ?? 200));
+  const page = lines.slice(offset, offset + (input.limit ?? TEXT_PAGE_LINES));
   const out: string[] = [];
   let used = 0;
   for (const { line, number } of page) {
@@ -164,7 +173,7 @@ function listOf(json: Json, path: string | undefined): { list: Json[]; label: st
   const { body } = unwrapEnvelope(json);
   if (path === undefined) {
     const main = mainList(body);
-    return main ?? 'The result holds no list; name one with path.';
+    return main ?? NO_MAIN_LIST;
   }
   const picked = valueAt(json, path) ?? valueAt(body, path);
   if (picked === undefined) return `Nothing at path "${path}".`;
@@ -245,7 +254,7 @@ function rowsAnswer(
 ): QueryAnswer {
   const total = rows.length;
   const offset = input.offset ?? 0;
-  const page = sortRows(rows, input.sort).slice(offset, offset + (input.limit ?? 500));
+  const page = sortRows(rows, input.sort).slice(offset, offset + (input.limit ?? TABLE_PAGE_ROWS));
   const shape = tableShape(input.select ? project(page, input.select) : page);
   if (input.select) {
     // A projection keeps the asked order and every asked field, shared or not.

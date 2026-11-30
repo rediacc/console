@@ -17,7 +17,7 @@ const USAGE = {
   outputTokens: { total: 1, text: 1, reasoning: undefined },
 };
 
-const NAMES = ['hostinger', 'mail', 'gitlab'];
+const NAMES = ['hostinger', 'mail', 'gitlab'] as const;
 const INVENTED = 'You have 17 repositories on hostinger: mail, gitlab and nextcloud are running.';
 
 function step(chunks: unknown[]) {
@@ -82,7 +82,7 @@ describe('statesResourceFacts', () => {
     expect(statesResourceFacts('A fork shares its parent data through a reflink.', NAMES)).toBe(
       false
     );
-    expect(statesResourceFacts('Run rdc repo list to see them.', NAMES)).toBe(false);
+    expect(statesResourceFacts('To see them, run rdc repo list.', NAMES)).toBe(false);
     // A configured name with no status word, and a status word with no configured name.
     expect(statesResourceFacts('Ask me about mail.', NAMES)).toBe(false);
     expect(statesResourceFacts('A stopped repository keeps its data.', NAMES)).toBe(false);
