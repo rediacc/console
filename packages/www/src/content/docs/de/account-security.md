@@ -122,3 +122,19 @@ rdc update --status            # Aktuellen Kanal anzeigen
 Coding-Agenten, die `rdc` aufrufen, sind eine echte Angriffsfläche, deshalb behandeln wir sie als separaten Principal. Jeder `rdc`-Aufruf wird beim Start als **Mensch** oder **Agent** klassifiziert, basierend auf Umgebungssignalen (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) plus einem Linux-`/proc`-Abstammungs-Walk. Die Erkennung ist bestmöglich. Ein entschlossener Wrapper kann Umgebungsvariablen fälschen, weshalb die Abstammung wichtig ist. Agenten erhalten ein reduziertes Berechtigungsset: sensible Konfigurations-Mutationen erfordern das Knowledge-Gate (`--current <alt>`), `rdc config edit` (interaktiv, `--apply`, `--reveal`) wird ohne Override verweigert, und `--reveal` bei jedem Anzeigebefehl ist gesperrt. Ein Agent handelt nur dort, wo ein Opt-in des Menschen und die Richtlinien-Obergrenze beide es erlauben ([KI-Agent-Sicherheit](/de/docs/ai-agents-safety)). Jede Entscheidung (erlauben, verweigern oder `--reveal` gewähren) schreibt eine hash-verkettete JSONL-Zeile in `~/.config/rediacc/audit.log.jsonl`. Führen Sie `rdc config audit verify` aus, um die Kettenintegrität zu prüfen.
 
 Siehe [Sicherheit und Schutzmechanismen für KI-Agenten](/de/docs/ai-agents-safety) für die vollständige Matrix dessen, was Agenten tun und nicht tun können, mit Beispielen zum Knowledge-Gate und Scope-Override-Mechaniken.
+
+### Aktivität und Sitzungen
+
+Die Seite Aktivität unter **/account/activity** beantwortet, wer was im Konto getan hat und von wo. Sie listet die angemeldeten Sitzungen mit IP-Adresse und Gerät, jeweils mit einer Schaltfläche **Widerrufen**, und **Andere Sitzungen widerrufen** beendet alle außer der aktuellen. Unter den Sitzungen folgt der Ereignisverlauf, mit Typfilter, Quelle und Akteur jedes Ereignisses und **Details anzeigen** für den vollständigen Eintrag.
+
+Der Verlauf ist persönlich oder organisationsweit. „Persönlich“ zeigt nur die eigenen Ereignisse des Mitglieds. „Organisation“ zeigt Owners und Admins die Ereignisse aller Mitglieder, und eine Bereichsauswahl schränkt auf das aktuelle Team oder alle Teams ein.
+
+### Kontoeinstellungen
+
+Der Tab „Konto“ des Einstellungsdialogs unter **/account/settings** enthält die eigenen Anmeldedaten des Mitglieds. Eine Sicherheitsübersicht zeigt die Zahl der aktiven Sitzungen und das jüngste Sicherheitsereignis, mit einem Link zur Aktivität. Danach umfasst die Seite:
+
+- **Profil.** Firmenname und Konto-E-Mail, wobei E-Mail-Änderungen per Mail bestätigt werden.
+- **Anzeigename.** Eine Änderung wird mit einer Begründung eingereicht und wirkt, sobald ein Administrator sie genehmigt. Eine ausstehende oder abgelehnte Anfrage wird mit ihrer Notiz angezeigt.
+- **Passwort.** Ändern Sie das aktuelle Passwort oder legen Sie eines für ein Konto fest, das sich nur per Magic Link anmeldet.
+- **Zwei-Faktor-Authentifizierung.** Aktivieren Sie eine Authenticator-App oder deaktivieren Sie sie durch Bestätigung eines Verifizierungscodes.
+- **Feedback-Meldungen.** Ob aus der CLI gesendete Fehlermeldungen mit den Admins der Organisation geteilt werden und ob die Konsole anbietet, einen Fehlerbericht zu senden, wenn ein Rediacc-Problem einen Fehler verursacht.

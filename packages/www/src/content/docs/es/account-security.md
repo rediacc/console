@@ -122,3 +122,19 @@ rdc update --status            # Mostrar canal actual
 Los agentes de código que invocan `rdc` son una superficie de amenaza real, por lo que los tratamos como un principal separado. Cada invocación de `rdc` se clasifica al inicio como **humano** o **agente** según señales del entorno (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) más un recorrido de ascendencia Linux `/proc`. La detección es de mejor esfuerzo. Un wrapper determinado puede falsificar variables de entorno, por eso importa la ascendencia. Los agentes obtienen un conjunto de permisos reducido: las mutaciones de configuración sensibles requieren la compuerta de conocimiento (`--current <antiguo>`), `rdc config edit` (interactivo, `--apply`, `--reveal`) se rechaza sin ninguna anulación, y `--reveal` en cualquier comando de visualización está bloqueado. Un agente solo actúa donde la aceptación explícita de un humano y el techo de política lo permiten ambos ([Seguridad de agentes de IA](/es/docs/ai-agents-safety)). Cada decisión (permitir, rechazar o conceder `--reveal`) escribe una línea JSONL encadenada por hash en `~/.config/rediacc/audit.log.jsonl`. Ejecuta `rdc config audit verify` para comprobar la integridad de la cadena.
 
 Consulta [Seguridad y salvaguardas de agentes de IA](/es/docs/ai-agents-safety) para la matriz completa de lo que los agentes pueden y no pueden hacer, ejemplos de la compuerta de conocimiento y la mecánica de anulación de alcance.
+
+### Actividad y sesiones
+
+La página Actividad, en **/account/activity**, responde a quién hizo qué en la cuenta y desde dónde. Enumera las sesiones iniciadas con su dirección IP y dispositivo, cada una con un control **Revocar**, y **Revocar las demás sesiones** cierra todas menos la actual. Debajo de las sesiones está el historial de eventos, con el filtro por tipo, el origen y el actor de cada evento y **Ver detalles** para el registro completo.
+
+El historial es personal o de la organización. El personal muestra solo los eventos del propio miembro. El de la organización muestra los eventos de todos los miembros a propietarios y administradores, y un selector de ámbito lo reduce al equipo actual o a todos los equipos.
+
+### Ajustes de la cuenta
+
+La pestaña Cuenta del cuadro de ajustes, en **/account/settings**, reúne los datos de acceso del propio miembro. Un resumen de seguridad muestra el número de sesiones activas y el último evento de seguridad, con un enlace a Actividad. Después, la página cubre:
+
+- **Perfil.** El nombre de la empresa y el correo de la cuenta; los cambios de correo se verifican por correo.
+- **Nombre visible.** Un cambio se envía con un motivo y surte efecto cuando un administrador lo aprueba. Una solicitud pendiente o rechazada se muestra con su nota.
+- **Contraseña.** Cambie la contraseña actual o establezca una en una cuenta que solo inicia sesión con enlaces mágicos.
+- **Autenticación en dos pasos.** Active una aplicación de autenticación o desactívela confirmando un código de verificación.
+- **Informes de fallos.** Si los informes de fallos enviados desde la CLI se comparten con los administradores de la organización, y si la consola ofrece enviar un informe de error cuando un problema de Rediacc provoca un fallo.

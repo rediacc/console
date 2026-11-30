@@ -160,6 +160,16 @@ Las protecciones de seguridad impiden eliminar al último miembro activo o elimi
 
 Las configuraciones del almacén también están delimitadas por equipo, pero esa delimitación es **control de acceso del lado del servidor, no aislamiento criptográfico**: una única CEK a nivel de organización cifra las configuraciones de todos los equipos, y es el servidor quien aplica qué equipos puede leer cada miembro.
 
+## Secretos de máquina
+
+La página Secretos de máquina, en **/account/config-storage/machine-secrets**, sirve para dar a una máquina sin interfaz, como un servidor, un runner de CI o un daemon ejecutor, acceso al almacén de configuración sin passkey. Un secreto de máquina actúa como el miembro que lo creó.
+
+Acciones principales:
+
+- **Crear secreto de máquina** pide una etiqueta como `build-server-1`. El almacén debe estar desbloqueado antes, porque el navegador envuelve la clave con el nuevo secreto. El secreto `RM1-` y el comando de registro `rdc vault enable --machine-secret <id>` se muestran una sola vez, y el secreto se entrega a la máquina por stdin o en `REDIACC_MACHINE_SECRET`, nunca en la línea de comandos.
+- **Leer la lista.** Propietarios y administradores ven todos los secretos de máquina del almacén, los demás miembros ven los suyos, cada uno con su último uso y su estado, activo o revocado.
+- **Revocar** pone fin a un secreto y a los tokens de configuración creados a partir de él.
+
 ## Seguridad
 
 **Qué está protegido.** Las configuraciones almacenadas son confidenciales frente a una vulneración del almacenamiento del servidor y frente a un operador pasivo. Cada blob está vinculado a su almacén, configuración, equipo y versión, de modo que el servidor no puede intercambiar el blob de una configuración por el de otra ni alterarlo sin que se detecte.

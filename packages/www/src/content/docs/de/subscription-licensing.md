@@ -374,4 +374,10 @@ Nicht dazu gehören:
 - Fehlgeschlagene Ausstellungsversuche
 - Nicht verfolgte Repositories, die vor der Ausstellung abgelehnt wurden
 
-Wenn Sie eine kundenseitige Ansicht der Nutzung und des Repo-Lizenz-Ausstellungsverlaufs benötigen, verwenden Sie das Account-Portal. Wenn Sie maschinenseitige Inspektion benötigen, verwenden Sie `rdc plan status -m` und `rdc plan status -m`.
+Wenn Sie eine kundenseitige Ansicht der Nutzung und des Repo-Lizenz-Ausstellungsverlaufs benötigen, verwenden Sie das Account-Portal. Wenn Sie maschinenseitige Inspektion benötigen, verwenden Sie `rdc plan status -m`.
+
+## Evaluierungslizenzen
+
+Der Tab „Tests“ der Kontoeinstellungen unter **/account/eval-licenses** listet die für die Organisation ausgestellten Evaluierungslizenzen, meist von einem Rediacc-Partner, der einen Proof of Concept durchführt. Eine Evaluierungslizenz ist eine befristete Lizenz für eine Edition, damit ein Team diese Edition vor dem Kauf eines Abonnements ausprobieren kann.
+
+Jede Zeile zeigt Edition, Ausstellungsdatum, Ablaufdatum mit den verbleibenden Tagen und den Status. **Herunterladen** speichert die Lizenzdatei einer aktiven Evaluierung, und die Schaltfläche ist deaktiviert, sobald die Lizenz abgelaufen ist. Das Ablaufdatum ist eine harte Grenze, und Ablaufwarnungen kommen per E-Mail, wenn die Einstellung für den Ablauf von Evaluierungen aktiviert ist (siehe [Portal-Hinweise und E-Mail-Benachrichtigungen](/de/docs/portal-notifications)). Eine Organisation ohne Evaluierung zeigt eine leere Liste.

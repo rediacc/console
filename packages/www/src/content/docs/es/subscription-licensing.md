@@ -374,4 +374,10 @@ No incluye:
 - intentos fallidos de issuance
 - repositorios no rastreados rechazados antes de la issuance
 
-Si necesitas una vista con datos del cliente de uso e historial de issuance de licencia de repositorio reciente, usa el portal de account. Si necesitas inspección del lado de la máquina, usa `rdc plan status -m` y `rdc plan status -m`.
+Si necesitas una vista con datos del cliente de uso e historial de issuance de licencia de repositorio reciente, usa el portal de account. Si necesitas inspección del lado de la máquina, usa `rdc plan status -m`.
+
+## Licencias de evaluación
+
+La pestaña Pruebas de los ajustes de la cuenta, en **/account/eval-licenses**, enumera las licencias de evaluación emitidas a la organización, normalmente por un socio de Rediacc que realiza una prueba de concepto. Una licencia de evaluación es una licencia con límite de tiempo para una edición, para que un equipo pruebe esa edición antes de comprar una suscripción.
+
+Cada fila muestra la edición, la fecha de emisión, la fecha de caducidad con los días restantes y el estado. **Descargar** guarda el archivo de licencia de una evaluación activa, y el botón queda desactivado cuando la licencia ha caducado. La fecha de caducidad es un límite firme, y los avisos de caducidad llegan por correo cuando la preferencia de caducidad de evaluaciones está activada (consulte [Avisos del portal y notificaciones por correo](/es/docs/portal-notifications)). Una organización sin evaluaciones muestra una lista vacía.

@@ -158,6 +158,16 @@ Turvamehhanismid takistavad viimase aktiivse liikme eemaldamist või enda eemald
 
 Salves olevad konfiguratsioonid on lisaks piiritletud meeskonna kaupa, kuid see piiritlus on **serveripoolne juurdepääsukontroll, mitte krüptograafiline isolatsioon**: üks organisatsiooniülene CEK krüpteerib kõigi meeskondade konfiguratsioonid ning server jõustab, milliseid meeskondi liige tohib lugeda.
 
+## Masinasaladused
+
+Masinasaladuste leht aadressil **/account/config-storage/machine-secrets** on selleks, et anda peata masinale, näiteks serverile, CI töötajale või täitja deemonile, ligipääs konfiguratsioonisalve juurde ilma pääsuvõtmeta (passkey). Masinasaladus tegutseb selle liikmena, kes selle lõi.
+
+Peamised toimingud:
+
+- **Loo masinasaladus** küsib sildi, näiteks `build-server-1`. Salv peab enne olema lukustamata, sest brauser mähib võtme uue saladuse alla. `RM1-` saladus ja registreerimiskäsk `rdc vault enable --machine-secret <id>` kuvatakse üks kord ning saladus antakse masinale üle stdin kaudu või muutujas `REDIACC_MACHINE_SECRET`, mitte kunagi käsureal.
+- **Loe loendit.** Omanikud ja administraatorid näevad kõiki salve masinasaladusi, teised liikmed oma omi, igaühel viimane kasutus ning aktiivne või tühistatud olek.
+- **Tühista** lõpetab saladuse ja sellest loodud konfiguratsioonimärgendid.
+
 ## Turvalisus
 
 **Mis on kaitstud.** Salvestatud konfiguratsioonid on konfidentsiaalsed serveri salvestuse kompromiteerimise ja passiivse operaatori vastu. Iga blob on seotud oma salve, konfiguratsiooni, meeskonna ja versiooniga, seega ei saa server vahetada ühe konfiguratsiooni blobi teise vastu ega muuta seda avastamatult.

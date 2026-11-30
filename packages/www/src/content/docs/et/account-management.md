@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: et
-sourceHash: d84a733762750312
-sourceCommit: 23543669cd22bce3f14d69a0886bac8a12061412
+sourceHash: "ef3c0da300d67d52"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 ### Organisatsioonid
@@ -85,6 +85,8 @@ Teie konto on salvestatud andmeregiooni, mille valisite registreerimisel (EL, US
 Kui teie konto on Edge-kanalil, näete portaali külgribal märgist "Edge". Edge-kontodel on 2-kordne Community piirang, kuid juurdepääs tasuliste plaanideni puudub. Vaadake Edge'i ja Stable'i erinevusi jaotisest [Väljalaskekanalid](/et/docs/release-channels).
 
 ### Delegeerimissertifikaadid
+
+Delegeerimissertifikaat annab kohapealsele paigaldusele loa allkirjastada litsentse oma võtmega tellimuse piirides, nii et masinad võrgus, mis Rediacci kontoserverini ei ulatu, saavad ikka kehtivad litsentsid. Neid vajavad organisatsioonid, kes kasutavad kohapealseid või võrgust eraldatud paigaldusi, ning mitte need, kelle masinad kontoserverini ulatuvad.
 
 Kohapealsete ja õhulõhe juurutuste jaoks saate oma delegeerimissertifikaate hallata kliendiportaalis aadressil **/account/delegation-certs**. Leht on nähtav kõigile klientidele sõltumata plaani tasemest; ainult plaanispetsiifilised vaikimisi kehtivusajad erinevad.
 

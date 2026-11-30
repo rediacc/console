@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 12
 language: de
-sourceHash: d84a733762750312
-sourceCommit: 23543669cd22bce3f14d69a0886bac8a12061412
+sourceHash: "ef3c0da300d67d52"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 ### Organisationen
@@ -87,6 +87,8 @@ Ihr Konto wird in der Datenregion gespeichert, die Sie bei der Registrierung aus
 Wenn Ihr Konto sich im Edge-Kanal befindet, wird im Portal-Seitenmenü ein "Edge"-Badge angezeigt. Edge-Konten haben 2-fache Community-Limits, aber keinen Zugang zu kostenpflichtigen Plänen. Siehe [Release-Kanäle](/en/docs/release-channels) für die Unterschiede zwischen Edge und Stable.
 
 ### Delegierungszertifikate
+
+Ein Delegierungszertifikat berechtigt eine On-Premise-Installation, Lizenzen mit ihrem eigenen Schlüssel zu signieren, innerhalb der Grenzen des Abonnements. So erhalten auch Maschinen in einem Netzwerk, das den Rediacc-Account-Server nicht erreicht, gültige Lizenzen. Organisationen mit On-Premise- oder Air-Gapped-Betrieb brauchen eines, Organisationen, deren Maschinen den Account-Server erreichen, nicht.
 
 Für On-Premise- und Air-Gapped-Deployments können Sie Ihre Delegierungszertifikate im Kundenportal unter **/account/delegation-certs** verwalten. Die Seite ist für alle Kunden unabhängig vom Plan sichtbar; nur die Standard-Gültigkeitsdauern unterscheiden sich je nach Plan.
 

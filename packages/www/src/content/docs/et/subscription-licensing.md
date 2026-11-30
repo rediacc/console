@@ -374,4 +374,10 @@ See ei sisalda:
 - ebaõnnestunud väljastamiskatseid
 - jälgimata repositooriume, mis lükati tagasi enne väljastamist
 
-Kui vajad kliendile suunatud kasutuse ja hiljutiste repositooriumilitsentside väljastamise ajaloo vaadet, kasuta account-portaali. Kui vajad masina poolset kontrollimist, kasuta käske `rdc plan status -m` ja `rdc plan status -m`.
+Kui vajad kliendile suunatud kasutuse ja hiljutiste repositooriumilitsentside väljastamise ajaloo vaadet, kasuta account-portaali. Kui vajad masina poolset kontrollimist, kasuta käske `rdc plan status -m`.
+
+## Hindamislitsentsid
+
+Konto sätete vahekaart Prooviperioodid, aadressil **/account/eval-licenses**, loetleb organisatsioonile väljastatud hindamislitsentsid, tavaliselt Rediacci partnerilt, kes viib läbi kontseptsiooni tõestust. Hindamislitsents on ajaliselt piiratud litsents ühele väljaandele, et tiim saaks seda väljaannet enne tellimuse ostmist proovida.
+
+Iga rida näitab väljaannet, väljastuskuupäeva, aegumiskuupäeva koos allesjäänud päevadega ning olekut. **Laadi alla** salvestab aktiivse hindamise litsentsifaili ja nupp on keelatud, kui litsents on aegunud. Aegumiskuupäev on kõva piir ning aegumishoiatused saabuvad e-postiga, kui hindamise aegumise eelistus on sisse lülitatud (vaata [Portaali teated ja e-posti teavitused](/et/docs/portal-notifications)). Organisatsioon, kellel hindamisi pole, näitab tühja loendit.

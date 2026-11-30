@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 12
 language: es
-sourceHash: d84a733762750312
-sourceCommit: 23543669cd22bce3f14d69a0886bac8a12061412
+sourceHash: "ef3c0da300d67d52"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 ### Organizaciones
@@ -85,6 +85,8 @@ Tu cuenta se almacena en la región de datos que seleccionaste al registrarte (E
 Si tu cuenta está en el canal Edge, verás un distintivo "Edge" en la barra lateral del portal. Las cuentas Edge tienen el doble de los límites de Community pero sin acceso a planes de pago. Consulta [Canales de lanzamiento](/es/docs/release-channels) para conocer las diferencias entre Edge y Stable.
 
 ### Certificados de delegación
+
+Un certificado de delegación autoriza a una instalación local a firmar licencias con su propia clave, dentro de los límites de la suscripción, de modo que las máquinas de una red que no llega al servidor de cuentas de Rediacc sigan recibiendo licencias válidas. Lo necesitan las organizaciones con despliegues locales o aislados de la red, y no las organizaciones cuyas máquinas sí alcanzan el servidor de cuentas.
 
 Para implementaciones on-premise y air-gapped, puedes gestionar tus propios certificados de delegación desde el portal de cliente en **/account/delegation-certs**. La página es visible para todos los clientes independientemente del nivel de plan; solo difieren los valores predeterminados de validez por nivel.
 

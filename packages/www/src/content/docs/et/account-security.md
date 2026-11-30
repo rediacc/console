@@ -122,3 +122,19 @@ rdc update --status            # Kuva praegune kanal
 Koodiagendid, kes käivitavad `rdc`, on tõeline ohupind, seega käsitleme neid eraldi põhimõttena. Iga `rdc` käivitamine klassifitseeritakse käivitamisel **inimeseks** või **agendiks** keskkonnasignaalide põhjal (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) koos Linuxi `/proc` esivanemate läbimisega. Tuvastamine on parimate jõupingutuste põhine. Sihikindel ümbris saab keskkonna muutujaid võltsida, mis on põhjus, miks esivanem on oluline. Agendid saavad vähendatud lubade komplekti: tundlikud konfiguratsioonide muutmised nõuavad teadmiseväravat (`--current <vana>`), `rdc config edit` (interaktiivne, `--apply`, `--reveal`) lükatakse tagasi ilma ühegi ülekatteta ja `--reveal` mis tahes kuvamiskäsul on blokeeritud. Agent tegutseb ainult seal, kus inimese sõnaselge nõusolek ja poliitika lagi mõlemad seda lubavad ([AI agendi ohutus](/et/docs/ai-agents-safety)). Iga otsus (lubamine, keeldumine või `--reveal` andmine) kirjutab ühe räsiaheldatud JSONL-rea faili `~/.config/rediacc/audit.log.jsonl`. Käivitage `rdc config audit verify`, et kontrollida ahela terviklust.
 
 Vaadake AI-agentide täielikku maatriksit jaotisest [AI-agendi turvalisus ja kaitsemehhanismid](/et/docs/ai-agents-safety), sealhulgas teadmisevärava töönäidiseid ja ulatuse alistamise mehhanisme.
+
+### Tegevus ja seansid
+
+Tegevuse leht aadressil **/account/activity** vastab küsimusele, kes mida kontol tegi ja kust. See loetleb sisselogitud seansid koos IP-aadressi ja seadmega, igaühel juhtelement **Tühista**, ning **Tühista teised seansid** lõpetab kõik peale praeguse. Seansside all on sündmuste ajalugu, koos tüübifiltri, iga sündmuse allika ja tegutsejaga ning **Vaata üksikasju** täieliku kirje jaoks.
+
+Ajalugu on isiklik või organisatsiooni oma. Isiklik näitab ainult liikme enda sündmusi. Organisatsiooni ajalugu näitab omanikele ja administraatoritele kõigi liikmete sündmusi ning ulatuse valija kitsendab selle praegusele tiimile või kõigile tiimidele.
+
+### Konto sätted
+
+Sätete dialoogi vahekaart Konto, aadressil **/account/settings**, sisaldab liikme enda sisselogimisandmeid. Turvakokkuvõte näitab aktiivsete seansside arvu ja viimast turvasündmust, koos lingiga Tegevusele. Seejärel hõlmab leht järgmist:
+
+- **Profiil.** Ettevõtte nimi ja konto e-post, kusjuures e-posti muutmine kinnitatakse kirjaga.
+- **Kuvatav nimi.** Muudatus esitatakse põhjusega ja jõustub, kui administraator selle kinnitab. Ootel või tagasi lükatud taotlus kuvatakse koos märkusega.
+- **Parool.** Muuda praegust parooli või määra see kontole, mis logib sisse ainult võluslinkidega.
+- **Kaheastmeline autentimine.** Lülita sisse autentimisrakendus või lülita see välja, kinnitades kontrollkoodi.
+- **Tagasisidearuanded.** Kas CLI-st saadetud tõrkearuandeid jagatakse organisatsiooni administraatoritega ja kas konsool pakub veaaruande saatmist, kui Rediacci probleem põhjustab tõrke.

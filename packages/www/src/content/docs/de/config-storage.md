@@ -158,6 +158,16 @@ Sicherheitsvorkehrungen verhindern das Entfernen des letzten aktiven Mitglieds o
 
 Konfigurationen im Speicher sind zusätzlich pro Team begrenzt, aber diese Begrenzung ist **serverseitige Zugriffskontrolle, keine kryptografische Isolierung**: Eine organisationsweite CEK verschlüsselt die Konfigurationen aller Teams, und der Server setzt durch, welche Teams ein Mitglied lesen darf.
 
+## Maschinen-Secrets
+
+Die Seite Maschinen-Secrets unter **/account/config-storage/machine-secrets** dient dazu, einer Maschine ohne Oberfläche, etwa einem Server, einem CI-Runner oder einem Executor-Daemon, Zugriff auf den Konfigurationsspeicher ohne Passkey zu geben. Ein Maschinen-Secret handelt als das Mitglied, das es erstellt hat.
+
+Wichtigste Aktionen:
+
+- **Maschinen-Secret erstellen** verlangt eine Bezeichnung wie `build-server-1`. Der Speicher muss zuerst entsperrt sein, weil der Browser den Schlüssel unter dem neuen Secret verpackt. Das `RM1-`-Secret und der Registrierungsbefehl `rdc vault enable --machine-secret <id>` werden einmalig angezeigt, und das Secret wird der Maschine über stdin oder in `REDIACC_MACHINE_SECRET` übergeben, nie auf der Kommandozeile.
+- **Liste lesen.** Owners und Admins sehen alle Maschinen-Secrets des Speichers, andere Mitglieder ihre eigenen, jeweils mit letzter Nutzung und Zustand aktiv oder widerrufen.
+- **Widerrufen** beendet ein Secret und die daraus erzeugten Konfigurations-Token.
+
 ## Sicherheit
 
 **Was geschützt ist.** Gespeicherte Konfigurationen sind vertraulich gegenüber einer Kompromittierung des Server-Speichers und gegenüber einem passiven Betreiber. Jeder Blob ist an seinen Speicher, seine Konfiguration, sein Team und seine Version gebunden, sodass der Server den Blob einer Konfiguration nicht gegen den einer anderen austauschen oder unbemerkt verändern kann.
