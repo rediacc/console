@@ -362,7 +362,12 @@ const ALLOWED_IDENTICAL = new Set([
  * "1. Definitions" and every other numbered title is still reported.
  */
 const ALLOWED_IDENTICAL_BY_LOCALE: Readonly<Record<string, ReadonlySet<string>>> = {
-  fr: new Set(['1. Introduction']),
+  // 'Assistant' and 'Notifications' are the French words themselves (the settings dialog's Notifications tab and the
+  // sidebar's Assistant item, 2026-11-30); in any other locale the same value is an untranslated label.
+  fr: new Set(['1. Introduction', 'Assistant', 'Notifications']),
+  // 'Account' is the established Italian UI word (the settings dialog's Account tab, 2026-11-30); Italian portal
+  // copy already says "account" in running text.
+  it: new Set(['Account']),
 };
 
 // Patterns for strings that should not be translated (placeholders, format strings)
