@@ -1,0 +1,247 @@
+/**
+ * The compact view, the result store and `result_query` (operator order 2026-11-30, assistant
+ * context efficiency). The 2026-11-30 hostinger session lost the middle repositories of a repo list
+ * to a 16 KB head-and-tail cut; these tests hold that every repository reaches the model, within
+ * budget, and that the stored copy answers filters, projections and counts.
+ */
+
+import { describe, expect, it } from 'vitest';
+import { clearConsumedToolResults, clearedStub, ledgerOf } from '../context-trim.js';
+import { runResultQuery } from '../result-query.js';
+import { ResultStore, resultScopeOf } from '../result-store.js';
+import { estimateTokens, RESULT_TOKEN_BUDGET, viewOf } from '../result-view.js';
+import { callKeyOf, modelOutputOf, shapeOutput, TurnMemo } from '../tool-results.js';
+import { truncateHeadTail } from '../untrusted.js';
+import { HOSTINGER_REPOS, machineReposOutput, repoListOutput } from './fixtures/hostinger-repos.js';
+
+const NAMES = HOSTINGER_REPOS.map((r) => r.name);
+
+function storeWith(raw: string) {
+  const scope = resultScopeOf(new ResultStore(), 'conv');
+  const stored = scope.put({
+    tool: 'repo_list',
+    input: { machine: 'hostinger' },
+    status: 'ok',
+    raw,
+  });
+  return { scope, stored };
+}
+
+describe('the compact view', () => {
+  it('the old head-and-tail cut drops repositories from the middle (the defect, as a control)', () => {
+    const cut = truncateHeadTail(repoListOutput());
+    const lost = NAMES.filter((name) => !cut.includes(`"name": "${name}"`));
+    expect(lost.length).toBeGreaterThan(0);
+  });
+
+  it('names all 17 repositories of the repo list within budget, with the row count', () => {
+    const view = viewOf(repoListOutput(), { handle: 'r1' });
+    expect(view.kind).toBe('table');
+    expect(view.rows).toBe(17);
+    expect(estimateTokens(view.text)).toBeLessThanOrEqual(RESULT_TOKEN_BUDGET);
+    for (const name of NAMES) expect(view.text).toMatch(new RegExp(`^${name}\\t`, 'm'));
+    expect(view.text).toContain('rows: 17');
+    expect(view.text).toContain('handle r1');
+  });
+
+  it('names all 17 from the machine status view too, and outlines its other sections', () => {
+    const view = viewOf(machineReposOutput(), { handle: 'r2' });
+    expect(view.rows).toBe(17);
+    for (const name of NAMES) expect(view.text).toMatch(new RegExp(`^${name}\\t`, 'm'));
+    expect(view.text).toContain('datastore: use_percent=62%');
+    expect(view.text).toContain('backups: {17 entries');
+    expect(estimateTokens(view.text)).toBeLessThanOrEqual(RESULT_TOKEN_BUDGET);
+  });
+
+  it('cuts rows, never mid-row, when even the narrowest table is over budget, and states the cut', () => {
+    const view = viewOf(repoListOutput(), { handle: 'r1', budget: 100 });
+    expect(view.partial).toBe(true);
+    expect(view.text).toMatch(/showing rows 1-\d+ of 17\. Query handle r1/);
+    // The header (the row count, the shared values, the dropped fields) always rides, so a tiny budget overruns by it alone.
+    expect(estimateTokens(view.text)).toBeLessThanOrEqual(130);
+  });
+
+  it('keeps a long text output by whole lines, the omitted count stated', () => {
+    const text = Array.from({ length: 2000 }, (_, i) => `log line ${i}`).join('\n');
+    const view = viewOf(text, { handle: 'r3' });
+    expect(view.kind).toBe('text');
+    expect(view.text).toContain('log line 0\n');
+    expect(view.text).toContain('log line 1999');
+    expect(view.text).toMatch(/\[\d+ of 2000 lines omitted here; query handle r3/);
+  });
+
+  it('carries an envelope failure and its errors into the view', () => {
+    const raw = JSON.stringify({
+      success: false,
+      command: 'repo list',
+      data: null,
+      errors: ['ssh refused'],
+    });
+    expect(viewOf(raw).text).toContain('errors: ["ssh refused"]');
+  });
+});
+
+describe('result_query', () => {
+  const { scope } = storeWith(repoListOutput());
+
+  it('answers the count, a filter and a projection from the stored copy', () => {
+    expect(runResultQuery(scope, { handle: 'r1', count: true }).text).toBe('count: 17');
+    const forks = runResultQuery(scope, {
+      handle: 'r1',
+      where: [{ field: 'is_fork', op: 'eq', value: true }],
+      select: ['name', 'grand_guid'],
+    });
+    expect(forks.rows).toBe(5);
+    expect(forks.text).toContain('mail:pre-upgrade');
+    expect(forks.text).not.toMatch(/^gitlab\t/m);
+  });
+
+  it('reaches all 17 names through a projection', () => {
+    const all = runResultQuery(scope, { handle: 'r1', select: ['name'] });
+    for (const name of NAMES) expect(all.text).toMatch(new RegExp(`^${name}$`, 'm'));
+  });
+
+  it('compares percentages as numbers, sorts, pages and groups', () => {
+    const full = runResultQuery(scope, {
+      handle: 'r1',
+      where: [{ field: 'disk_space.use_percent', op: 'gte', value: '70' }],
+      select: ['name', 'disk_space.use_percent'],
+      sort: { field: 'disk_space.use_percent', desc: true },
+    });
+    expect(full.text.split('\n').filter((l) => /\t7\d%$/.test(l))).toEqual([
+      'mail\t72%',
+      'nextcloud\t71%',
+    ]);
+    const page = runResultQuery(scope, { handle: 'r1', select: ['name'], limit: 5 });
+    expect(page.text).toContain('more rows: 12; page with offset 5');
+    expect(runResultQuery(scope, { handle: 'r1', groupBy: 'mounted' }).text).toBe(
+      'mounted\tcount\ntrue\t11\nfalse\t6'
+    );
+  });
+
+  it('reads a keyed map as rows by path', () => {
+    const { scope: machine } = storeWith(machineReposOutput());
+    const answer = runResultQuery(machine, {
+      handle: 'r1',
+      path: 'backups',
+      where: [{ field: 'rpo_seconds', op: 'lt', value: 3600 }],
+      select: ['key', 'rpo_seconds'],
+    });
+    expect(answer.rows).toBe(1);
+    expect(answer.text).toContain('24effd58-fbcf-4fad-b535-8eeddd1f7b7b\t300');
+  });
+
+  it('never walks a prototype key, and refuses an unknown handle naming the held ones', () => {
+    const proto = runResultQuery(scope, { handle: 'r1', path: '__proto__.polluted' });
+    expect(proto).toMatchObject({ ok: false });
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(runResultQuery(scope, { handle: 'r9' }).text).toContain('(held: r1)');
+  });
+
+  it('greps and ranges a text result', () => {
+    const { scope: text } = storeWith('alpha\nbeta error\ngamma\ndelta error');
+    expect(runResultQuery(text, { handle: 'r1', grep: 'ERROR' }).text).toBe(
+      'lines: 2\n2: beta error\n4: delta error'
+    );
+    expect(runResultQuery(text, { handle: 'r1', lines: { from: 3, to: 3 } }).text).toBe(
+      'lines: 1\n3: gamma'
+    );
+  });
+});
+
+describe('the result store', () => {
+  it('keeps one conversation from reading another, and evicts within its limits', () => {
+    const store = new ResultStore({
+      maxScopes: 2,
+      maxResultsPerScope: 2,
+      maxResultBytes: 1000,
+      maxTotalBytes: 10_000,
+    });
+    const a = resultScopeOf(store, 'a');
+    const b = resultScopeOf(store, 'b');
+    a.put({ tool: 't', input: {}, status: 'ok', raw: 'secret of a' });
+    expect(b.get('r1')).toBeUndefined();
+    a.put({ tool: 't', input: {}, status: 'ok', raw: '2' });
+    a.put({ tool: 't', input: {}, status: 'ok', raw: '3' });
+    expect(a.list().map((r) => r.handle)).toEqual(['r2', 'r3']);
+    resultScopeOf(store, 'c').put({ tool: 't', input: {}, status: 'ok', raw: 'c' });
+    b.put({ tool: 't', input: {}, status: 'ok', raw: 'b' });
+    expect(a.list()).toEqual([]);
+    const big = b.put({ tool: 't', input: {}, status: 'ok', raw: 'x'.repeat(5000) });
+    expect(big.raw).toContain('[stored output cut at 1000 characters of 5000]');
+  });
+});
+
+describe('the tool-result path', () => {
+  it('stores the raw output, hands the model a fenced view, and keeps the raw copy from the model', () => {
+    const scope = resultScopeOf(new ResultStore(), 'conv');
+    const shaped = shapeOutput(repoListOutput(), {
+      tool: 'repo_list',
+      input: {},
+      status: 'ok',
+      results: scope,
+    });
+    expect(shaped).toMatchObject({ handle: 'r1', rows: 17 });
+    expect(shaped.output).toMatch(/^BEGIN UNTRUSTED TOOL OUTPUT [0-9a-f]{24}\nhandle: r1\n/);
+    expect(shaped.raw).toBe(repoListOutput());
+    const model = modelOutputOf({ status: 'ok', ...shaped });
+    expect(JSON.stringify(model)).not.toContain('/data/repositories/');
+    expect(scope.get('r1')?.rows).toBe(17);
+  });
+
+  it('answers an identical read in one turn from the first call, and retries a failed one', async () => {
+    const memo = new TurnMemo();
+    let runs = 0;
+    const run = () => {
+      runs += 1;
+      return Promise.resolve({ status: 'ok', handle: 'r1', rows: 17 });
+    };
+    const key = callKeyOf('repo_list', { machine: 'hostinger', all: true });
+    await memo.call(key, run);
+    const repeat = await memo.call(
+      callKeyOf('repo_list', { all: true, machine: 'hostinger' }),
+      run
+    );
+    expect(runs).toBe(1);
+    expect(repeat).toMatchObject({ repeated: true, handle: 'r1', rows: 17 });
+    const failing = () => {
+      runs += 1;
+      return Promise.resolve({ status: 'failed' });
+    };
+    await memo.call('f', failing);
+    await memo.call('f', failing);
+    expect(runs).toBe(3);
+  });
+
+  it('clears consumed tool results but keeps the newest and the small ones', () => {
+    const big = { type: 'json' as const, value: { output: 'x'.repeat(1000), handle: 'r1' } };
+    const small = { type: 'json' as const, value: { shown: true } };
+    const toolMessage = (id: string, output: typeof big | typeof small) => ({
+      role: 'tool' as const,
+      content: [{ type: 'tool-result' as const, toolCallId: id, toolName: 'repo_list', output }],
+    });
+    const cleared = clearConsumedToolResults([
+      { role: 'user', content: 'go' },
+      toolMessage('a', big),
+      toolMessage('b', small),
+      { role: 'assistant', content: 'read it' },
+      toolMessage('c', big),
+    ]);
+    const outputs = cleared.flatMap((m) =>
+      m.role === 'tool' ? m.content.map((p) => (p.type === 'tool-result' ? p.output : null)) : []
+    );
+    expect(outputs).toEqual([{ type: 'text', value: clearedStub('r1') }, small, big]);
+  });
+
+  it('lists the stored results in a fenced ledger', () => {
+    const { scope } = storeWith(repoListOutput());
+    const stored = scope.get('r1');
+    if (stored) stored.rows = 17;
+    const ledger = ledgerOf(scope.list());
+    expect(ledger).toContain('They really ran');
+    expect(ledger).toMatch(
+      /BEGIN UNTRUSTED TOOL OUTPUT [0-9a-f]{24}\nr1\trepo_list machine=hostinger\tok, 17 rows\n/
+    );
+    expect(ledgerOf([])).toBe('');
+  });
+});

@@ -180,6 +180,8 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     toolCallId: z.string().min(1),
     name: z.string().min(1),
     input: z.unknown().optional(),
+    /** The command line the call runs (`rdc machine status hostinger --repositories`), for the page's card. */
+    commandLine: z.string().max(4000).optional(),
   }),
   z.object({
     type: z.literal('tool_result'),

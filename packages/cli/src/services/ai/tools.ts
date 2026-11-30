@@ -26,8 +26,8 @@
  * The only confirmation a call here claims is the grant an approved token left
  * for exactly its argv, consumed by that one call.
  *
- * Command output is untrusted (untrusted.ts): stripped, truncated and fenced
- * before the model reads it.
+ * Command output is untrusted (untrusted.ts): stripped and stored whole under a handle, and the
+ * model reads a fenced compact view of it within a token budget (tool-results.ts).
  */
 
 import { isPreviewRun } from '@rediacc/shared/auth';
@@ -53,7 +53,8 @@ import {
 } from '../serve/policy.js';
 import type { SessionPrincipal } from '../serve/sessions.js';
 import { riskOf } from './autonomy.js';
-import { fenceUntrusted } from './untrusted.js';
+import type { ResultScope } from './result-store.js';
+import { modelOutputOf, shapeOutput } from './tool-results.js';
 
 /** The tool input field that asks for `--background`; not a contract option. */
 const BACKGROUND_FIELD = 'background';
@@ -98,6 +99,8 @@ export interface AiToolContext {
   onEvent?: (toolCallId: string, event: RenetEvent) => void;
   /** The chat's autonomy gate and approval grants (autonomy.ts, approvals.ts); absent: `decide()` alone. */
   gate?: AiToolGate;
+  /** The conversation's stored results (result-store.ts); absent: views carry no handle. */
+  results?: ResultScope;
 }
 
 /** One call `decide()` allowed, as the autonomy gate reads it. */
@@ -124,8 +127,14 @@ export type AiToolResult =
       status: 'ok' | 'failed';
       exitCode: number;
       errorCode?: string;
-      /** The command's printed output, fenced (untrusted.ts). */
+      /** The compact view of the command's printed output, fenced (tool-results.ts). */
       output: string;
+      /** The stored result's handle, for `result_query`. */
+      handle?: string;
+      /** Row count of the main table, or line count of a text output. */
+      rows?: number;
+      /** The raw printed output, for the page only: {@link modelOutputOf} keeps it from the model. */
+      raw?: string;
     }
   | {
       /** `decide()` refused it, or `prepareCommand` did (`COMMAND_REJECTED`); nothing ran. */
@@ -374,11 +383,17 @@ export async function runAiTool(
     ...(call.abortSignal ? { abortSignal: call.abortSignal } : {}),
   });
   const { result } = outcome;
+  const status = result.success ? 'ok' : 'failed';
   return {
-    status: result.success ? 'ok' : 'failed',
+    status,
     exitCode: result.exitCode,
     ...(result.errorCode ? { errorCode: result.errorCode } : {}),
-    output: fenceUntrusted(printedOutput(outcome)).text,
+    ...shapeOutput(printedOutput(outcome), {
+      tool: spec.name,
+      input,
+      status,
+      ...(ctx.results ? { results: ctx.results } : {}),
+    }),
   };
 }
 
@@ -399,6 +414,7 @@ export function buildAiTools(ctx: AiToolContext): ToolSet {
           toolCallId: options.toolCallId,
           ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
         }),
+      toModelOutput: ({ output }) => modelOutputOf(output),
     });
   }
   return tools;

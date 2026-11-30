@@ -24,6 +24,7 @@ import {
   streamText,
   type ToolSet,
 } from 'ai';
+import { clearConsumedToolResults } from './context-trim.js';
 import { decideFeedbackOffer, type FeedbackOfferDeps } from './feedback-offer.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
 import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js';
@@ -54,6 +55,9 @@ const SYSTEM_PROMPT = [
   'You operate infrastructure for the user through the tools offered, which run CLI commands.',
   'Call a tool only when the request needs it, and keep answers short.',
   'Before several commands, call plan with the steps; for a table, a status or a choice, call present.',
+  'Run read-only commands without asking first.',
+  'A command result arrives as a compact table with a row count and a handle; the full output stays stored, so when a field, a row or a count is not shown, query the handle with result_query rather than running the command again, and never guess the missing rows.',
+  'State facts about machines and repositories only from tool results of this conversation.',
   TOOL_OUTPUT_RULE,
 ].join(' ');
 
@@ -72,6 +76,10 @@ export interface AiTurnInput {
   feedback?: AiFeedbackHost;
   /** Mints the single-use token of one held tool call, bound by the host to its principal and conversation. */
   issueApproval: (request: { toolCallId: string; command: AiApprovalCommand }) => string;
+  /** Appended to the system prompt: the conversation's stored-result ledger (context-trim.ts). */
+  context?: string;
+  /** The command line a page shows for one tool call; absent or undefined: the page names the tool. */
+  commandLineOf?: (name: string, input: unknown) => string | undefined;
 }
 
 function errorEvent(error: unknown): AiEvent {
@@ -97,6 +105,8 @@ class TurnFold {
   lastStepReason = '';
   aborted = false;
   failed = false;
+  /** Whether any text streamed yet, so a later text block starts on its own paragraph. */
+  private readonly wrote = new Set<true>();
   /** The offer decisions of failed runs, settled by {@link settled} once the stream ends. */
   private readonly offers: Promise<void>[] = [];
 
@@ -105,19 +115,25 @@ class TurnFold {
   part(part: StreamPart): void {
     const { emit } = this.input;
     switch (part.type) {
-      case 'text-delta':
-        emit({ type: 'text_delta', text: String(part.text) });
+      case 'text-start':
+        this.textStart();
         break;
-      case 'tool-call':
+      case 'text-delta':
+        this.textDelta(String(part.text));
+        break;
+      case 'tool-call': {
         // A UI tool's call streams as its own event once its result arrives.
         if (UI_TOOL_NAMES.has(String(part.toolName))) break;
+        const commandLine = this.input.commandLineOf?.(String(part.toolName), part.input);
         emit({
           type: 'tool_call',
           toolCallId: String(part.toolCallId),
           name: String(part.toolName),
           input: part.input,
+          ...(commandLine ? { commandLine } : {}),
         });
         break;
+      }
       case 'tool-result':
         this.toolResult(part);
         break;
@@ -150,6 +166,16 @@ class TurnFold {
       default:
         break;
     }
+  }
+
+  /** Two text blocks of one turn (before and after a tool step) used to run together mid-sentence. */
+  private textStart(): void {
+    if (this.wrote.size > 0) this.input.emit({ type: 'text_delta', text: '\n\n' });
+  }
+
+  private textDelta(text: string): void {
+    if (text !== '') this.wrote.add(true);
+    this.input.emit({ type: 'text_delta', text });
   }
 
   private toolResult(part: StreamPart): void {
@@ -221,8 +247,10 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
   try {
     const result = streamText({
       model: input.model,
-      system: SYSTEM_PROMPT,
+      system: input.context ? `${SYSTEM_PROMPT}\n\n${input.context}` : SYSTEM_PROMPT,
       messages: input.messages,
+      // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
+      prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages) }),
       // The registry tools win a name clash; none is called plan or present (ui-tools.test.ts).
       tools: { ...uiTools(), ...input.tools },
       stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval],

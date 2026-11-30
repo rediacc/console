@@ -1,0 +1,382 @@
+/**
+ * The compact view of one tool result (operator order 2026-11-30, assistant context efficiency).
+ *
+ * A command's printed output used to reach the model whole, cut to 16 KB as a head and a tail, so
+ * a 43 KB `repo list` lost its middle rows and the model guessed the rest. The view replaces that:
+ * a JSON output becomes a table of the fields that tell rows apart, with the row count, the fields
+ * every row shares written once, and the dropped fields named; a text output keeps its head and
+ * tail by whole lines with the omitted line count. Every view fits a token budget, and anything it
+ * leaves out stays reachable through the stored result's handle (result-store.ts) and the
+ * `result_query` tool (result-query.ts). Nothing here fences: the caller fences the view.
+ */
+
+/** The default per-result budget, in estimated tokens. */
+export const RESULT_TOKEN_BUDGET = 1500;
+
+/** Estimated tokens of `text`: four characters a token, the usual English and JSON average. */
+export function estimateTokens(text: string): number {
+  return Math.ceil(text.length / 4);
+}
+
+/** A JSON value parsed from a tool output. */
+export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+
+/** What a view says about its result, besides the text. */
+export interface ResultView {
+  kind: 'table' | 'json' | 'text';
+  /** The view text the model reads (unfenced). */
+  text: string;
+  /** Row count of the main table, or line count of a text output. */
+  rows?: number;
+  /** Whether the view left anything out that the handle still holds. */
+  partial: boolean;
+}
+
+/** The envelope keys `rdc --output json` wraps every answer in. */
+const ENVELOPE_KEYS = ['success', 'command', 'data'];
+
+/** Keys whose values are long locators or counters a reader rarely needs first. */
+const NOISY_KEY = /(^|_)(path|guid|uuid|usec|id)$|^(image_path|mount_path|name_source)$/;
+
+/** Keys that name a row, kept first and never dropped. */
+const NAME_KEY = /^(name|repo|repository|machine|id|title|key)$/;
+
+/** Keys that say a row's state, kept right after the name. */
+const STATE_KEY = /(status|state|running|mounted|health|enabled|error|fork)/;
+
+/** Keys that size or count a row, kept after the state. */
+const MEASURE_KEY = /(size_human|_count$|percent|^count$|^total$|free|used$)/;
+
+/** The most columns a first view shows: a concise answer first, the rest a query away. */
+export const VIEW_MAX_COLUMNS = 10;
+
+/** An object with more keys than this, or object-valued keys, is outlined by its size, not its values. */
+const OUTLINE_MAX_KEYS = 8;
+
+function isObject(value: Json | undefined): value is { [key: string]: Json } {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** The parsed JSON of `text`, or undefined when it is not one JSON document. */
+export function parseJson(text: string): Json | undefined {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return undefined;
+  try {
+    return JSON.parse(trimmed) as Json;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The body of an `rdc` JSON envelope, or the value itself when it carries none. */
+export function unwrapEnvelope(value: Json): { body: Json; notes: string[] } {
+  if (!isObject(value) || !ENVELOPE_KEYS.every((key) => Object.hasOwn(value, key))) {
+    return { body: value, notes: [] };
+  }
+  const notes: string[] = [];
+  if (value.success === false) notes.push('success: false');
+  for (const key of ['errors', 'warnings']) {
+    const list = value[key];
+    if (Array.isArray(list) && list.length > 0) notes.push(`${key}: ${JSON.stringify(list)}`);
+  }
+  return { body: value.data ?? null, notes };
+}
+
+/** The scalar fields of one nested object under `prefix.`; deeper objects and arrays are left out. */
+function flattenInner(
+  prefix: string,
+  value: { [key: string]: Json },
+  into: Record<string, string>
+) {
+  for (const [inner, innerValue] of Object.entries(value)) {
+    if (!isObject(innerValue) && !Array.isArray(innerValue)) {
+      into[`${prefix}.${inner}`] = cell(innerValue);
+    }
+  }
+}
+
+/** A row flattened one level: `disk_space.use_percent`; arrays become their length. */
+export function flattenRow(row: Json): Record<string, string> {
+  if (!isObject(row)) return { value: cell(row) };
+  const flat: Record<string, string> = {};
+  for (const [key, value] of Object.entries(row)) {
+    if (isObject(value)) flattenInner(key, value, flat);
+    else if (Array.isArray(value)) flat[key] = value.length === 0 ? '' : `[${value.length}]`;
+    else flat[key] = cell(value);
+  }
+  return flat;
+}
+
+/** One cell's text: no tabs or newlines, so a row stays one TSV line. */
+function cell(value: Json | undefined): string {
+  if (value === null || value === undefined) return '';
+  const text = typeof value === 'string' ? value : JSON.stringify(value);
+  return text.replaceAll(/[\t\r\n]+/g, ' ');
+}
+
+function columnRank(key: string, all: ReadonlySet<string>): number {
+  if (NAME_KEY.test(key)) return 0;
+  if (STATE_KEY.test(key)) return 1;
+  // A raw number with a `_human` twin is the twin's duplicate.
+  if (all.has(`${key}_human`)) return 5;
+  if (MEASURE_KEY.test(key)) return 2;
+  if (NOISY_KEY.test(key) || key.includes('.')) return 4;
+  return 3;
+}
+
+/** The table of an array of rows: columns in rank order, the shared values apart. */
+export interface TableShape {
+  rows: Record<string, string>[];
+  columns: string[];
+  shared: [string, string][];
+}
+
+/** Every key of `rows`, in first-seen order. */
+function keysOf(rows: readonly Record<string, string>[]): string[] {
+  const all = new Set<string>();
+  for (const row of rows) for (const key of Object.keys(row)) all.add(key);
+  return [...all];
+}
+
+export function tableShape(list: readonly Json[]): TableShape {
+  const rows = list.map(flattenRow);
+  const seen = keysOf(rows);
+  const all = new Set(seen);
+  const shared: [string, string][] = [];
+  const varying: string[] = [];
+  for (const key of seen) {
+    const first = rows[0]?.[key] ?? '';
+    const constant = rows.length > 1 && rows.every((row) => (row[key] ?? '') === first);
+    if (constant) shared.push([key, first]);
+    else varying.push(key);
+  }
+  const order = varying
+    .map((key, index) => ({ key, index, rank: columnRank(key, all) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map((entry) => entry.key);
+  return { rows, columns: order, shared };
+}
+
+function tsv(columns: readonly string[], rows: readonly Record<string, string>[]): string {
+  return [
+    columns.join('\t'),
+    ...rows.map((row) => columns.map((c) => row[c] ?? '').join('\t')),
+  ].join('\n');
+}
+
+/** How the rendered table steers the model to the rest. */
+function queryHint(handle: string | undefined): string {
+  return handle
+    ? `Query handle ${handle} with result_query for other fields, rows or counts.`
+    : 'Run the command again with narrower options for the rest.';
+}
+
+interface RenderOptions {
+  budget: number;
+  handle?: string;
+  label?: string;
+  offset?: number;
+  maxColumns?: number;
+}
+
+/** At most eight names of a list, the rest counted. */
+function capped(names: readonly string[]): string {
+  const more = names.length > 8 ? `, (+${names.length - 8} more)` : '';
+  return `${names.slice(0, 8).join(', ')}${more}`;
+}
+
+function headerOf(shape: TableShape, label: string | undefined): string[] {
+  const header = [`${label ?? 'rows'}: ${shape.rows.length}`];
+  if (shape.shared.length > 0) {
+    header.push(`same in every row: ${capped(shape.shared.map(([k, v]) => `${k}=${v}`))}`);
+  }
+  return header;
+}
+
+function droppedNote(shape: TableShape, columns: readonly string[]): string[] {
+  const dropped = shape.columns.filter((c) => !columns.includes(c));
+  return dropped.length > 0 ? [`fields not shown: ${capped(dropped)}`] : [];
+}
+
+/** The widest column set whose full table fits, or null when even the narrowest does not. */
+function fittingColumns(shape: TableShape, header: string[], options: RenderOptions) {
+  let columns = shape.columns.slice(0, options.maxColumns ?? shape.columns.length);
+  const floor = Math.max(2, columns.filter((c) => NAME_KEY.test(c)).length);
+  for (;;) {
+    const text = [...header, ...droppedNote(shape, columns), tsv(columns, shape.rows)].join('\n');
+    if (estimateTokens(text) <= options.budget) return { columns, text };
+    if (columns.length <= floor) return { columns, text: null };
+    columns = columns.slice(0, -1);
+  }
+}
+
+/**
+ * The table text within `budget` tokens: every row when the name-and-state columns fit, columns
+ * dropped from the least useful end first, then rows cut, each cut stated with its count.
+ */
+export function renderTable(
+  shape: TableShape,
+  options: RenderOptions
+): { text: string; partial: boolean } {
+  const header = headerOf(shape, options.label);
+  const { columns, text } = fittingColumns(shape, header, options);
+  const note = droppedNote(shape, columns);
+  if (text !== null) {
+    const partial = note.length > 0;
+    return { text: partial ? `${text}\n${queryHint(options.handle)}` : text, partial };
+  }
+  // Even the narrowest table is over budget: cut rows, never mid-row.
+  const lines: string[] = [];
+  for (const row of shape.rows) {
+    const line = columns.map((c) => row[c] ?? '').join('\t');
+    const candidate = [...header, columns.join('\t'), ...lines, line].join('\n');
+    // The range line and the hint after the rows take about 40 tokens.
+    if (estimateTokens(candidate) > options.budget - 40 && lines.length > 0) break;
+    lines.push(line);
+  }
+  const start = options.offset ?? 0;
+  const range = `showing rows ${start + 1}-${start + lines.length} of ${start + shape.rows.length}.`;
+  return {
+    text: [
+      ...header,
+      ...note,
+      columns.join('\t'),
+      ...lines,
+      `${range} ${queryHint(options.handle)}`,
+    ].join('\n'),
+    partial: true,
+  };
+}
+
+/** The main row list of a JSON body: the body itself, or its largest array of objects. */
+export function mainList(body: Json): { list: Json[]; label: string } | null {
+  if (Array.isArray(body)) return { list: body, label: 'rows' };
+  if (!isObject(body)) return null;
+  let best: { list: Json[]; label: string } | null = null;
+  for (const [key, value] of Object.entries(body)) {
+    if (Array.isArray(value) && value.some(isObject)) {
+      if (!best || value.length > best.list.length) best = { list: value, label: key };
+    }
+  }
+  return best;
+}
+
+/** One outline line of a nested object: its values when small and flat, its size otherwise. */
+function outlineObject(key: string, value: { [key: string]: Json }): string {
+  const keys = Object.keys(value);
+  if (keys.length > OUTLINE_MAX_KEYS || Object.values(value).some(isObject)) {
+    const more = keys.length > 3 ? ', ...' : '';
+    return `${key}: {${keys.length} entries: ${keys.slice(0, 3).join(', ')}${more}} (query path ${key})`;
+  }
+  const flat = Object.entries(flattenRow(value)).map(([k, v]) => `${k}=${v}`);
+  return `${key}: ${flat.join(', ')}`;
+}
+
+/** The scalar fields of an object body, one `key: value` line each, nested objects summarized. */
+function outline(body: { [key: string]: Json }, skip: string | undefined): string[] {
+  const lines: string[] = [];
+  for (const [key, value] of Object.entries(body)) {
+    if (key === skip) continue;
+    if (Array.isArray(value)) lines.push(`${key}: [${value.length} items]`);
+    else if (isObject(value)) lines.push(outlineObject(key, value));
+    else lines.push(`${key}: ${cell(value)}`);
+  }
+  return lines;
+}
+
+/** Head and tail lines within `room` characters, the head taking two lines for each tail line. */
+function headAndTail(lines: readonly string[], room: number): { head: string[]; tail: string[] } {
+  const head: string[] = [];
+  const tail: string[] = [];
+  let used = 0;
+  let i = 0;
+  let j = lines.length - 1;
+  while (i <= j) {
+    const takeHead = head.length <= tail.length * 2;
+    const line = lines[takeHead ? i : j].slice(0, 500);
+    if (used + line.length + 1 > room) break;
+    used += line.length + 1;
+    if (takeHead) head.push(line);
+    else tail.unshift(line);
+    if (takeHead) i += 1;
+    else j -= 1;
+  }
+  return { head, tail };
+}
+
+/** Whole lines from the head and the tail of `lines` within `budget`, the omitted count stated. */
+function headTailLines(lines: readonly string[], budget: number, handle?: string): ResultView {
+  const all = lines.join('\n');
+  if (estimateTokens(all) <= budget) {
+    return { kind: 'text', text: all, rows: lines.length, partial: false };
+  }
+  const { head, tail } = headAndTail(lines, budget * 4 - 200);
+  const omitted = lines.length - head.length - tail.length;
+  const hint = handle
+    ? `query handle ${handle} with result_query (grep or lines) for the rest`
+    : 'narrow the command for the rest';
+  const marker = `[${omitted} of ${lines.length} lines omitted here; ${hint}]`;
+  return {
+    kind: 'text',
+    text: [...head, marker, ...tail].join('\n'),
+    rows: lines.length,
+    partial: true,
+  };
+}
+
+/** The view of a body that holds a row list: its other fields outlined, then the table. */
+function tableView(
+  body: Json,
+  main: { list: Json[]; label: string },
+  budget: number,
+  prefix: string,
+  handle?: string
+): ResultView {
+  const rest = isObject(body) ? outline(body, main.label) : [];
+  const restText = rest.length > 0 ? `${rest.join('\n')}\n` : '';
+  const table = renderTable(tableShape(main.list), {
+    budget: Math.max(Math.min(budget, 200), budget - estimateTokens(prefix + restText)),
+    label: main.label,
+    maxColumns: VIEW_MAX_COLUMNS,
+    ...(handle ? { handle } : {}),
+  });
+  return {
+    kind: 'table',
+    text: `${prefix}${restText}${table.text}`,
+    rows: main.list.length,
+    partial: table.partial,
+  };
+}
+
+/** A JSON body within budget: as a table when it holds one, else compact JSON or an outline. */
+export function viewOfJson(
+  body: Json,
+  budget: number,
+  handle?: string,
+  notes: string[] = []
+): ResultView {
+  const main = mainList(body);
+  const prefix = notes.length > 0 ? `${notes.join('\n')}\n` : '';
+  if (main && main.list.length > 0) return tableView(body, main, budget, prefix, handle);
+  const compact = JSON.stringify(body);
+  if (estimateTokens(prefix + compact) <= budget) {
+    return { kind: 'json', text: prefix + compact, partial: false };
+  }
+  if (isObject(body)) {
+    const view = headTailLines(outline(body, undefined), budget, handle);
+    return { ...view, kind: 'json', text: prefix + view.text, partial: true };
+  }
+  return { ...headTailLines(compact.split(','), budget, handle), kind: 'json' };
+}
+
+/** The view of one printed tool output within `budget` estimated tokens. */
+export function viewOf(
+  output: string,
+  options: { budget?: number; handle?: string } = {}
+): ResultView {
+  const budget = options.budget ?? RESULT_TOKEN_BUDGET;
+  const parsed = parseJson(output);
+  if (parsed === undefined) return headTailLines(output.split('\n'), budget, options.handle);
+  const { body, notes } = unwrapEnvelope(parsed);
+  return viewOfJson(body, budget, options.handle, notes);
+}

@@ -14,7 +14,14 @@ import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, type LanguageModel, type ModelMessage, type ToolSet, tool } from 'ai';
 import { ProviderProfileError } from '../ai/provider.js';
 import type { TranscriptTurn } from '../ai/recorder.js';
+import {
+  chatResultStore,
+  type ResultScope,
+  resultScopeOf,
+  scopeKeyOf,
+} from '../ai/result-store.js';
 import { type SmokeResult } from '../ai/smoke.js';
+import { modelOutputOf, resultQueryTool, withTurnMemo } from '../ai/tool-results.js';
 import {
   type AiToolContext,
   type AiToolGate,
@@ -181,6 +188,27 @@ export interface ChatToolHost {
   cancelJob: (job: StartedJob) => void;
   /** The turn's single-use forensics read ticket, shared by every tool call of the turn (D8). */
   forensicsTicket?: ForensicsTicket;
+  /** The conversation's stored results; {@link chatResultsOf} of the session when absent. */
+  results?: ResultScope;
+}
+
+/** The stored tool results of one principal's conversation, in the executor's shared store. */
+export function chatResultsOf(session: ChatSession, conversationId: string): ResultScope {
+  return resultScopeOf(chatResultStore, scopeKeyOf(session.handle.principal, conversationId));
+}
+
+/** The command line a page shows for one registry tool call: the contract path, positionals, flags. */
+export function commandLineOf(name: string, input: unknown): string | undefined {
+  const entry = listProxyTools().find((e) => e.name === name);
+  const command = entry ? getCommand(entry.command) : undefined;
+  if (!entry || !command) return undefined;
+  const request = requestOf(entry, command, (input ?? {}) as Record<string, unknown>);
+  const words = judgeArgvOf({
+    pathKey: command.pathKey,
+    params: request.params,
+    positionals: request.positionals,
+  });
+  return `rdc ${words.join(' ')}`;
 }
 
 /** The argv the judge reads: the path, the positionals in order, then each option as `--name value`. */
@@ -251,6 +279,7 @@ async function runChatTool(
 function unrunnable(host: ChatToolHost): AiToolContext {
   const { handle } = host.session;
   return {
+    results: host.results ?? chatResultsOf(host.session, host.conversationId),
     principal: handle.principal,
     config: handle.config,
     // The agent principal: set here from the verified session, never from the request body.
@@ -262,22 +291,37 @@ function unrunnable(host: ChatToolHost): AiToolContext {
   };
 }
 
-/** The AI SDK tool set of one chat: the proxy-surface registry tools the session's scope admits. */
+/** Whether a repeat of this tool's identical call in one turn may reuse the first answer: reads only. */
+function memoizable(entry: RegistryTool): boolean {
+  const command = getCommand(entry.command);
+  return command !== undefined && command.severity === 'none' && command.destructive !== true;
+}
+
+/**
+ * The AI SDK tool set of one chat turn: the proxy-surface registry tools the session's scope
+ * admits, and `result_query` over the conversation's stored results. A read-only call repeated
+ * with the same input in the turn is answered from its first call.
+ */
 export function chatTools(host: ChatToolHost): ToolSet {
-  const tools: ToolSet = {};
+  const results = host.results ?? chatResultsOf(host.session, host.conversationId);
+  const turnHost = { ...host, results };
+  const tools: ToolSet = { ...resultQueryTool(results) };
+  const reads = new Set<string>();
   for (const entry of listProxyTools()) {
     if (!scopeAdmitsTool(host.session.handle.scope, entry)) continue;
+    if (memoizable(entry)) reads.add(entry.name);
     tools[entry.name] = tool({
       description: entry.description,
       inputSchema: jsonSchema<Record<string, unknown>>(entry.inputSchema),
       execute: (input, options) =>
-        runChatTool(host, entry, input, {
+        runChatTool(turnHost, entry, input, {
           toolCallId: options.toolCallId,
           ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
         }),
+      toModelOutput: ({ output }) => modelOutputOf(output),
     });
   }
-  return tools;
+  return withTurnMemo(tools, (name) => reads.has(name));
 }
 
 export function messagesOf(body: {

@@ -62,6 +62,7 @@ import { streamText } from 'hono/streaming';
 import { z } from 'zod';
 import { auditJudgment, auditModeChange, auditRefusal } from '../ai/approval-audit.js';
 import { autonomyHold, effectiveMode } from '../ai/autonomy.js';
+import { ledgerOf } from '../ai/context-trim.js';
 import {
   buildJudgeInput,
   createJudgeTally,
@@ -92,7 +93,9 @@ import {
   type BuiltModel,
   type ChatSession,
   type ChatToolHost,
+  chatResultsOf,
   chatTools,
+  commandLineOf,
   judgeArgvOf,
   messagesOf,
   NO_GRANT_OVERRIDES,
@@ -536,6 +539,8 @@ export function registerAiRoutes(
         )
       ),
       messages,
+      context: ledgerOf(chatResultsOf(session, body.conversationId).list()),
+      commandLineOf,
       ...(maxOutputTokens ? { maxOutputTokens } : {}),
       abortSignal: io.signal,
       emit: (event) => {
