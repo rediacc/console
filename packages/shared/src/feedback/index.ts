@@ -1,3 +1,4 @@
+export * from './ai-context.js';
 export * from './fingerprint.js';
 export * from './schema.js';
 export * from './scrub.js';

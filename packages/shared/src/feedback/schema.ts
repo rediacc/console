@@ -24,7 +24,8 @@ export const FEEDBACK_LIMITS = {
   arch: 32,
 } as const;
 
-export const FEEDBACK_SOURCES = ['cli', 'console'] as const;
+/** `ai-context` is a note an AI session drafted on what slowed it down (ai-context.ts). */
+export const FEEDBACK_SOURCES = ['cli', 'console', 'ai-context'] as const;
 
 export const feedbackKindSchema = z.enum(FEEDBACK_KINDS);
 export const feedbackStatusSchema = z.enum(FEEDBACK_STATUSES);
@@ -91,6 +92,12 @@ export const feedbackSettingsSchema = z.object({
    * truthiness; the account routes (AF3) store and return it once the column exists (AF2).
    */
   offerBugReports: z.boolean().optional(),
+  /**
+   * Whether the console may offer an AI context note when a used conversation loses focus
+   * (agent/plans/PLAN-ai-context-feedback.md Design 10). Absent means the default, on, read as
+   * `!== false` like `offerBugReports`.
+   */
+  offerContextNotes: z.boolean().optional(),
 });
 type FeedbackSettings = z.infer<typeof feedbackSettingsSchema>;
 
