@@ -120,9 +120,10 @@ export interface ServeDeps {
   agentGrants?: AgentGrantSessions;
   /**
    * Seals and posts each AI chat message to the account server's conversation store
-   * (services/ai/recorder.ts). The store's conversation row is what the account's approval route
-   * looks up, so a chat this executor does not record cannot have a held call approved from the
-   * page. Absent in a harness that does not want the account round trips.
+   * (services/ai/recorder.ts). The account's approval route does not depend on a stored
+   * conversation (it refuses only one held by another user or deleted), so an unrecorded chat or
+   * a full store still has its held calls approved. Absent in a harness that does not want the
+   * account round trips.
    */
   aiRecorder?: AiRecorder;
   /**
