@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 import {
   DEFAULT_DATASTORE_PATH,
+  DEFAULT_NETWORK_ID,
   TEST_PASSWORD,
   TEST_TEAM,
   TEST_USER,
-  DEFAULT_NETWORK_ID,
 } from '../src/constants';
 import {
   chunkVerbs,
@@ -92,7 +92,7 @@ const verdict: PrerequisiteVerdict = resolvePrerequisites({
     {
       name: 'VM_WORKERS (at least one worker VM)',
       satisfied: workers.length >= 1,
-      how: 'bring the fleet up: `./rdc.sh ops up --basic` (or `VM_WORKERS="11 12" ./rdc.sh ops up`)',
+      how: 'bring the fleet up: `./rdc.sh --config dev ops up --basic` (or `VM_WORKERS="11 12" ./rdc.sh --config dev ops up`)',
     },
   ],
 });

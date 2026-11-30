@@ -48,7 +48,7 @@ tiny `ex11-base`, not 10's repo) — standalone, any order. The cluster is the O
 - Modes: `--example NN-x | --track N | --ci-set docker|k8s|ceph | --all`; flags
 `--continue` (default fail-fast), `--keep`, `--reset`, `--ops-up`.
 - Does: rdc resolution (PATH rdc → `RDC` env → repo-local `./rdc.sh`); `go vet && go build`
-for every examples app (NO Go gate reaches examples/ otherwise); ssh preflight of needed VMs (exit 2 with "run ./rdc.sh ops up [--basic]" hint — never boots VMs implicitly; `--ops-up` opts in); guardrail-env warnings; per-example logs under `reports/examples/<ts>/` + summary table with timings; teardown-verify; **flock so concurrent invocations serialize VM access**.
+for every examples app (NO Go gate reaches examples/ otherwise); ssh preflight of needed VMs (exit 2 with "run ./rdc.sh --config dev ops up [--basic]" hint — never boots VMs implicitly; `--ops-up` opts in); guardrail-env warnings; per-example logs under `reports/examples/<ts>/` + summary table with timings; teardown-verify; **flock so concurrent invocations serialize VM access**.
 - `--reset` removes ONLY `~/.config/rediacc/examples.json` + prunes orphaned `exNN-` repos.
 Examples never `rm` any config file.
 

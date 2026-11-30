@@ -48,7 +48,7 @@ accepts optional `maxActivations` (int 1..10000, default 5): seed a cap of 1 to 
 - The e2e battery: `PYTHONPATH=.ci python3 -m rediacc_ci.private.license_e2e` (24+ scenarios, runs 3x:
 the one enforcing build must pass, and wrong-key builds must fail at pinned points). Mint tool `.ci/scripts/private/license-mint/` crafts expired/delegated/forged/ sequence fixtures offline (imports the real pkg/license via replace directive). The battery talks to NO account server; account-chain e2e lives in rediacc_ci.testrun.account_e2e.
 - Drills: `./run.sh drill universe|transfer|license` (rediacc_ci.drills). license needs ops
-VMs (`./rdc.sh ops up`, basic=2 VMs for legs b-e, full 6 incl. Ceph for leg a) and a dev gateway it restarts itself. Every drill has `--selftest` (plants one failure, must exit non-zero) and `--keep-work` (preserves the temp dir for diagnosis).
+VMs (`./rdc.sh --config dev ops up`, basic=2 VMs for legs b-e, full 6 incl. Ceph for leg a) and a dev gateway it restarts itself. Every drill has `--selftest` (plants one failure, must exit non-zero) and `--keep-work` (preserves the temp dir for diagnosis).
 
 ## Gates that guard all this
 

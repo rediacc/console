@@ -25,7 +25,7 @@ import typing
 import pytest
 
 from rediacc_ci import paths, well_known
-from rediacc_ci.core import run_verbs
+from rediacc_ci.core import ops_fleet, run_verbs
 from rediacc_ci.drills import backup, lib, vm_ssh, wire
 from rediacc_ci.drills import license as license_drill
 from rediacc_ci.tests import differential as diff
@@ -146,6 +146,8 @@ def _norm(text: str) -> str:
     text = text.replace(backup.LOCAL_BUCKET, "rediacc-backups")
     # The tools line differs on purpose (Rule T 1/2: the port needs neither curl nor node).
     text = re.sub(r"   curl [^\n]*\n", "   <TOOLS>\n", text)
+    # The port's ops VM remedies name the dev config (`rediacc_ci.core.ops_fleet`, 2026-11-30); the bash twin printed the bare production form.
+    text = text.replace(ops_fleet.rdc_ops(), "./rdc.sh ops")
     # `--seed-repo` is a port-only flag (Rule T 7), so the usage line the bash twin prints lacks it.
     text = text.replace(" [--seed-repo]", "")
     # Legs n to u are port-only: the bash twin retired into a golden before they existed, so every leg list it prints ends at m. The port's list is the bash's plus `n` to `s` as whole tokens at the END of a list (`DEFAULT_LEGS`), and `n` to `u` in the lists that name every leg (`KNOWN_LEGS`, usage); `t` and `u` are opt-in and never in the default list. Anchored to that, so a list that loses n or o, or a longer token that merely starts with `n`, still differs. When the bash list changes, the golden is re-recorded and this line goes with the port-only legs (review dfc10e27.1-.3).

@@ -77,7 +77,7 @@ const browseAtVerdict: PrerequisiteVerdict = resolvePrerequisites({
     {
       name: 'VM_WORKERS (one worker VM)',
       satisfied: workers.length >= 1,
-      how: 'bring the fleet up: `./rdc.sh ops up --basic`',
+      how: 'bring the fleet up: `./rdc.sh --config dev ops up --basic`',
     },
     {
       name: `the local renet registers \`${chunkVerbs().run}\``,

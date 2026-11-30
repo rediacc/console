@@ -15,6 +15,7 @@ import types
 
 import pytest
 
+from rediacc_ci.core import ops_fleet
 from rediacc_ci.testrun import onprem_stack as mod
 
 TOKEN_VALUE = "rdc_secret_token_value"
@@ -449,18 +450,19 @@ def test_the_vm_machines_are_recorded_and_undone_on_down(layout: mod.Layout) -> 
     """Review b7004c9a.3: `--machines vm` records the VMs before `ops up`, so down runs `ops down`."""
     rt = FakeRuntime()
     assert _up(layout, rt, "--machines", "vm") == 0
-    assert any(a[1:3] == ["ops", "up"] for a, _ in rt.runs)
+    # The VM verbs name the dev config, never the production default an unflagged ./rdc.sh reads.
+    assert any(a[1:] == ops_fleet.ops_argv("up", "--basic") for a, _ in rt.runs)
     assert json.loads(layout.state_file.read_text())["vms"] == ["ops-basic"]
     down_rt = FakeRuntime()
     assert mod.main(["down"], runtime=down_rt, root=layout.root) == 0
-    assert any(a[1:3] == ["ops", "down"] for a, _ in down_rt.runs)
+    assert any(a[1:] == ops_fleet.ops_argv("down") for a, _ in down_rt.runs)
     assert not layout.state_file.exists()
 
 
 def test_a_failed_ops_up_still_undoes_the_vms(layout: mod.Layout) -> None:
     rt = FakeRuntime(fail="ops up")
     assert _up(layout, rt, "--machines", "vm") == 1
-    assert any(a[1:3] == ["ops", "down"] for a, _ in rt.runs)
+    assert any(a[1:] == ops_fleet.ops_argv("down") for a, _ in rt.runs)
 
 
 def test_exited_reports_a_started_leader_and_none_for_a_stranger() -> None:

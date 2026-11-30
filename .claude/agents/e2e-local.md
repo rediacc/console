@@ -13,7 +13,7 @@ A wave spent four CI rounds fixing four one-line test bugs, one per round, becau
 
 ## The recipe
 
-The fleet must be up first (see `ops-vms`): `./rdc.sh ops up --basic` gives the bridge `.1` + worker `.11`; `ops up` adds `.12`, which the worker suite wants. `virsh list --all` is the fastest honest check - VMs persist across sessions, so they are usually already running.
+The fleet must be up first (see `ops-vms`): `./rdc.sh --config dev ops up --basic` gives the bridge `.1` + worker `.11`; `ops up` adds `.12`, which the worker suite wants. `virsh list --all` is the fastest honest check - VMs persist across sessions, so they are usually already running.
 
 ```bash
 # 1. env file describing the fleet (regenerate whenever the fleet changes)
@@ -90,6 +90,6 @@ The push proof for VM-facing changes is documented once, in `ops-vms.md` (*vm:ch
 
 ## Standing rules
 
-- Teardown is `./rdc.sh ops down`, and it is not automatic. VMs persist.
+- Teardown is `./rdc.sh --config dev ops down`, and it is not automatic. VMs persist.
 - Do not `git checkout`/`restore`/`stash` to undo a mistake in this tree.
 - `packages/e2e-tests/.env` is local scaffolding; keep it out of commits.

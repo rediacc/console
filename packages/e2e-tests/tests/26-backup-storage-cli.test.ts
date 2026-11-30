@@ -169,7 +169,7 @@ const engineVerdict: PrerequisiteVerdict = resolvePrerequisites({
     {
       name: 'VM_WORKERS (two worker VMs)',
       satisfied: workers.length >= 2,
-      how: 'bring the fleet up with two workers: `VM_WORKERS="11 12" ./rdc.sh ops up`',
+      how: 'bring the fleet up with two workers: `VM_WORKERS="11 12" ./rdc.sh --config dev ops up`',
     },
     {
       name: `the local renet registers \`${chunkVerbs().run}\``,
@@ -205,7 +205,7 @@ const restoreVerdict: PrerequisiteVerdict = resolvePrerequisites({
     {
       name: 'VM_WORKERS (two worker VMs)',
       satisfied: workers.length >= 2,
-      how: 'bring the fleet up with two workers: `VM_WORKERS="11 12" ./rdc.sh ops up`',
+      how: 'bring the fleet up with two workers: `VM_WORKERS="11 12" ./rdc.sh --config dev ops up`',
     },
     {
       name: 'E2E_CHUNK_RESTORE_VERB (the download path, which renet now has)',

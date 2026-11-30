@@ -109,7 +109,7 @@
       "areas_about": [
         "agent/plans/PLAN-renet-change-test-triggers.md Design item 3, the one area map.",
         "An area names renet globs (inside the renet surface), the legs that prove a change there, the e2e suites that exercise it and the CI VM jobs that run them.",
-        "vm:check computes the touched areas from the same diff as its sides; it RUNS a `vmcheck` leg (step ids of its own battery on its worker fleet), JUDGES a `receipt` leg by the named receipt, and RUNS an `external` leg (an e2e suite on a fleet of its own) after the base battery: it tears its forks down, reuses the fleet when every ip runs or brings it up from `up` (only the `[VAR=value ...] ./rdc.sh ops up [flags]` shape is runnable; a prose recipe is NOT_VERIFIED), runs `cmd` from the console root, judges the last command by its exit code and per-test results, and recreates the vmcheck-base grand when the suite's setup removed it.",
+        "vm:check computes the touched areas from the same diff as its sides; it RUNS a `vmcheck` leg (step ids of its own battery on its worker fleet), JUDGES a `receipt` leg by the named receipt, and RUNS an `external` leg (an e2e suite on a fleet of its own) after the base battery: it tears its forks down, reuses the fleet when every ip runs or brings it up from `up` (only the `[VAR=value ...] ./rdc.sh --config <name> ops up [flags]` shape is runnable; a prose recipe is NOT_VERIFIED), runs `cmd` from the console root, judges the last command by its exit code and per-test results, and recreates the vmcheck-base grand when the suite's setup removed it.",
         "A failed test of an external leg makes the run FAILED; any other leg not proven makes it NOT_VERIFIED `area-not-verified`, naming its fleet and its exact commands. A renet runtime path in no area gets the renet base battery alone.",
         ".ci/scripts/ci/scope-map.cjs reads `globs`, `ci_jobs` and the top-level `exclude`: an expanded renet path selects only its areas' VM jobs, and the bare gitlink or a renet path in no area selects them all.",
         "The `exclude` list (test files, docs) is the VM tier's: a test-only renet change needs no VM proof and no CI VM job, and its Go tests are the renet test map's receipt (.ci/config/renet-test-map.json), not this file's."
@@ -117,33 +117,33 @@
       "fleets": {
         "worker": {
           "ips": ["192.168.111.1", "192.168.111.11"],
-          "up": "VM_DSK=48 ./rdc.sh ops up --basic"
+          "up": "VM_DSK=48 ./rdc.sh --config dev ops up --basic"
         },
         "two-workers": {
           "ips": ["192.168.111.1", "192.168.111.11", "192.168.111.12"],
-          "up": "VM_DSK=48 ./rdc.sh ops up"
+          "up": "VM_DSK=48 ./rdc.sh --config dev ops up"
         },
         "ceph": {
           "ips": ["192.168.111.1", "192.168.111.21", "192.168.111.22", "192.168.111.23"],
-          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh ops up"
+          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh --config dev ops up"
         },
         "ceph-workers": {
           "ips": ["192.168.111.1", "192.168.111.11", "192.168.111.12", "192.168.111.21", "192.168.111.22"],
-          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh ops up"
+          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh --config dev ops up"
         },
         "k3s-ceph": {
           "ips": ["192.168.111.1", "192.168.111.11", "192.168.111.12", "192.168.111.21", "192.168.111.22", "192.168.111.23"],
-          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh ops up"
+          "up": "VM_DSK=48 VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh --config dev ops up"
         },
         "windows-client": {
           "ips": ["192.168.111.1", "192.168.111.11", "192.168.111.31"],
-          "up": "VM_WINDOWS=31 ./rdc.sh ops up --basic"
+          "up": "VM_WINDOWS=31 ./rdc.sh --config dev ops up --basic"
         },
         "second-group": {
           "ips": ["192.168.111.1", "192.168.111.11", "192.168.112.5", "192.168.112.51"],
-          "up": "VM_DSK=48 ./rdc.sh ops up --basic",
+          "up": "VM_DSK=48 ./rdc.sh --config dev ops up --basic",
           "also_up": [
-            "VM_NET=renet12 VM_NET_BASE=192.168.112 VM_NET_OFFSET=0 VM_BRIDGE=5 VM_WORKERS=51 VM_CEPH_NODES='' PROVISION_CEPH_CLUSTER=false ./rdc.sh ops up --force --parallel"
+            "VM_NET=renet12 VM_NET_BASE=192.168.112 VM_NET_OFFSET=0 VM_BRIDGE=5 VM_WORKERS=51 VM_CEPH_NODES='' PROVISION_CEPH_CLUSTER=false ./rdc.sh --config dev ops up --force --parallel"
           ]
         }
       },
@@ -358,7 +358,7 @@
               "id": "backup-large-2g",
               "kind": "external",
               "fleet": "worker",
-              "what": "suite 31 at a 2 GiB seed: the incremental byte, no-rehash and proportional time budget, and the anchor-deleted control that must breach it (VM_DSK=48 in the fleet's up keeps FREE_GIB_NEEDED=17 true for a fleet this run brings up; a fleet already running with a smaller disk fails the suite's free-space assertion, which names VM_DSK, rather than running weaker, so `./rdc.sh ops down` first. The disks are thin, the preflight counts a fill ratio of the virtual size)",
+              "what": "suite 31 at a 2 GiB seed: the incremental byte, no-rehash and proportional time budget, and the anchor-deleted control that must breach it (VM_DSK=48 in the fleet's up keeps FREE_GIB_NEEDED=17 true for a fleet this run brings up; a fleet already running with a smaller disk fails the suite's free-space assertion, which names VM_DSK, rather than running weaker, so `./rdc.sh --config dev ops down` first. The disks are thin, the preflight counts a fill ratio of the virtual size)",
               "cmd": [
                 "PYTHONPATH=.ci python3 -m rediacc_ci.env.create_e2e_env --renet-path \"$PWD/private/renet/bin/renet\" --output packages/e2e-tests/.env --vm-workers \"11\"",
                 "K10_SEED_GB=2 BACKUP_LARGE_REPO_SUITE=1 BRIDGE_TEST_SKIP_RESET=1 PYTHONPATH=.ci python3 -m rediacc_ci.testrun.start_backup_plane -- python3 -m rediacc_ci.testrun.e2e --workers 1 --test 31-backup-large-repo --fail-on-skip"

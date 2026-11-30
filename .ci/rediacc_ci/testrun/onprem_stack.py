@@ -9,7 +9,7 @@
   1. RustFS (`account_lifecycle.start_rustfs`), the config blob store. A RustFS that already answers is refused: `down` stops what `up` started, and a store this run did not start is not its to stop.
   2. The account server on the ON-PREMISE entry, as the `rediacc-server-onprem:dev` image (default; `rediacc_ci.ops.build_server onprem` builds it) or from source with `--from-source` (`tsx src/entry/on-premise.ts`, for fast iteration), with `TEST_MODE` on. The on-premise route factory mounts the `/test/*` seams under TEST_MODE (`private/account/src/routes/test-mount.ts`), so step 3 seeds the on-premise entry itself; `--entry node --from-source` runs the full-route entry (`src/entry/node.ts`) instead, for comparing the two. Seeding against a server that 404s a seam (an image built before the seams were mounted) is refused naming the seam.
   3. Seeding through the TEST_MODE seams `start_account` already drives (`/test/ensure-login`, `/test/ensure-subscription`, a minted API token) plus `/test/seed-config-store` with `emptyStore`, which returns the machine secret that enrolls a headless host (D46). Three tokens come out: the daemon's own `proxy:exec` token, an enrolment token, and the `proxy:exec` token of a second org, which the `daemon` suite presents to the daemon to prove the org pin refuses it. The machine secret is written beside them (a suite that needs a second device enrols it with the same secret) and the env file names its id, its file and the state file.
-  4. The machines: `--machines container` runs one sshd container (alpine, a throwaway key pair, published on 127.0.0.1 only), `--machines vm` runs `./rdc.sh ops up --basic` and names the bridge address and worker.
+  4. The machines: `--machines container` runs one sshd container (alpine, a throwaway key pair, published on 127.0.0.1 only), `--machines vm` runs `./rdc.sh --config dev ops up --basic` (`rediacc_ci.core.ops_fleet`) and names the bridge address and worker.
   5. The daemon's config: a named local config with the stack's machine added, enrolled with `rdc config remote enable --machine-secret <id>` (the secret travels in `REDIACC_MACHINE_SECRET`, never argv), which seeds the empty store from that config.
   6. `rdc serve --mode daemon` on 127.0.0.1 (Design 9) with the executor token, answering `/v1/server-info` as `daemon`.
 
@@ -38,6 +38,7 @@ import urllib.parse
 
 from rediacc_ci import log, paths
 from rediacc_ci.core import account, account_lifecycle
+from rediacc_ci.core.ops_fleet import ops_argv, rdc_ops
 from rediacc_ci.testrun import start_account
 
 SELF = "rediacc_ci.testrun.onprem_stack"
@@ -423,7 +424,7 @@ class Stack:
                 left_compose.insert(0, services)
         left_vms: list[str] = []
         for name in reversed(self.state["vms"]):
-            done = self.rt.run([str(self.layout.root / "rdc.sh"), "ops", "down"], timeout=1800)
+            done = self.rt.run([str(self.layout.root / "rdc.sh"), *ops_argv("down")], timeout=1800)
             if done.returncode != 0:
                 failures.append("ops VMs: %s" % done.stderr.strip()[-300:])
                 left_vms.insert(0, name)
@@ -638,10 +639,10 @@ class Stack:
 
     def start_machine(self, opts: Options) -> dict[str, str]:
         if opts.machines == "vm":
-            log.step("Bringing up the ops VMs (./rdc.sh ops up --basic)...")
+            log.step("Bringing up the ops VMs (%s)..." % rdc_ops("up", "--basic"))
             rdc = str(self.layout.root / "rdc.sh")
             self.record_vms()
-            done = self.rt.run([rdc, "ops", "up", "--basic"], timeout=3600)
+            done = self.rt.run([rdc, *ops_argv("up", "--basic")], timeout=3600)
             if done.returncode != 0:
                 raise StackError(
                     "ops up --basic exited %d: %s" % (done.returncode, done.stderr.strip()[-300:])

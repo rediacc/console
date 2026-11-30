@@ -5,7 +5,7 @@
     npm run vm:check -- [--changed] --dry-run [--paths <path>[,...]]
     ./run.sh drill vmcheck [same flags]
 
-AREAS. `.ci/config/proof-tiers.json` `tiers.vm.areas` (agent/plans/PLAN-renet-change-test-triggers.md Design item 3) splits the renet surface into license, functions, migrate, multi-vm, ceph, kube and backup. The areas a change touches are read from the same diff as the sides, with or without `--changed` (a full run cannot be the way past an area); an unresolved push base selects every area. A `vmcheck` leg names steps of this battery and runs on its worker fleet (the license area's A0 and A2.3 run even when the account side is not required). A `receipt` leg is judged by that receipt (the backup area by the backup-check receipt). An `external` leg (an e2e suite on a fleet of its own) runs after the base battery, under the same fleet lock, and only when the battery has no finding (`_external_legs`): this run's forks are torn down first, because an e2e global setup can recreate the VMs; the leg's fleet is reused when every ip runs, else brought up with its `up` recipe (`fleet_up_plan` admits only `[VAR=value ...] ./rdc.sh ops up [flags]`, so a prose recipe is NOT_VERIFIED, never skipped); a running worker whose recipe sets VM_DSK=<N> must have a root disk of N GiB or more (`_undersized`, one ssh per VM), else the leg is NOT_VERIFIED `fleet-disk-too-small` naming `ops down` and the recipe, since `ops up` leaves a running VM alone and, like P3's `fleet-os-mismatch`, nothing here tears a running fleet down; A0 has already made sure the dev gateway answers, which the e2e setup licenses against through .account-state; the leg's commands run from the console root under the suites' scrubbed environment, the last judged by `classify_e2e` from its exit code and TextFileReporter's per-test lines, and the outcome is one `X.<leg id>` row (a failed test is a failed assertion, a fleet, setup or empty run is NOT_VERIFIED). Then XR proves the parent grand is still on the worker and recreates it when the e2e setup removed it. After the run each leg is judged (`judge_areas`, recorded as the receipt's `areas`), and any leg not proven turns a VERIFIED run into NOT_VERIFIED `area-not-verified`, naming the leg, its fleet and the exact commands. A renet path in no area gets the base battery alone.
+AREAS. `.ci/config/proof-tiers.json` `tiers.vm.areas` (agent/plans/PLAN-renet-change-test-triggers.md Design item 3) splits the renet surface into license, functions, migrate, multi-vm, ceph, kube and backup. The areas a change touches are read from the same diff as the sides, with or without `--changed` (a full run cannot be the way past an area); an unresolved push base selects every area. A `vmcheck` leg names steps of this battery and runs on its worker fleet (the license area's A0 and A2.3 run even when the account side is not required). A `receipt` leg is judged by that receipt (the backup area by the backup-check receipt). An `external` leg (an e2e suite on a fleet of its own) runs after the base battery, under the same fleet lock, and only when the battery has no finding (`_external_legs`): this run's forks are torn down first, because an e2e global setup can recreate the VMs; the leg's fleet is reused when every ip runs, else brought up with its `up` recipe (`fleet_up_plan` admits only `[VAR=value ...] ./rdc.sh [--config <name>] ops up [flags]`, and every mapped recipe names the dev config (`rediacc_ci.core.ops_fleet`), so a prose recipe is NOT_VERIFIED, never skipped); a running worker whose recipe sets VM_DSK=<N> must have a root disk of N GiB or more (`_undersized`, one ssh per VM), else the leg is NOT_VERIFIED `fleet-disk-too-small` naming `ops down` and the recipe, since `ops up` leaves a running VM alone and, like P3's `fleet-os-mismatch`, nothing here tears a running fleet down; A0 has already made sure the dev gateway answers, which the e2e setup licenses against through .account-state; the leg's commands run from the console root under the suites' scrubbed environment, the last judged by `classify_e2e` from its exit code and TextFileReporter's per-test lines, and the outcome is one `X.<leg id>` row (a failed test is a failed assertion, a fleet, setup or empty run is NOT_VERIFIED). Then XR proves the parent grand is still on the worker and recreates it when the e2e setup removed it. After the run each leg is judged (`judge_areas`, recorded as the receipt's `areas`), and any leg not proven turns a VERIFIED run into NOT_VERIFIED `area-not-verified`, naming the leg, its fleet and the exact commands. A renet path in no area gets the base battery alone.
 
 TIER B. `--windows-client <ip>` (agent/plans/PLAN-windows-lane.md D14) routes P3's `machine scan-keys`, V1.5's sync round trip, V1.6's `vscode connect --url-only`, `term connect -c` and `doctor` through a Windows client VM as extra `WC-` rows beside the Linux rows, with `rdc.exe` from `--rdc-exe <path>` or the staged bundle on `node`; it makes the renet phase required and does not combine with `--changed` or `--only`. The seam, its staging, its verdicts and its teardown are in `rediacc_ci.drills.vm_check_winclient`; the hooks here are the client's preflight at the top of `_battery`, WC-P3 after P3, the other rows after V1.7, `complete` at the end of `_battery`, and the client's teardown in `_release_forks`.
 
@@ -69,6 +69,7 @@ from typing import TYPE_CHECKING, Any, ClassVar, Protocol
 
 from rediacc_ci import log, paths, runtmp
 from rediacc_ci.core import host_slots, prepare_lock
+from rediacc_ci.core.ops_fleet import ops_argv, rdc_ops
 from rediacc_ci.drills import (
     backup_check_trigger,
     converge_preflight,
@@ -368,7 +369,7 @@ def plan_ips(
 
 
 def recipe_plan(recipe: str) -> tuple[dict[str, str], list[str]] | None:
-    """(environment, `./rdc.sh` argv) of a fleet's `up` recipe, or None when the recipe is not the machine-runnable shape `[VAR=value ...] ./rdc.sh ops up [flags]` (`test_every_mapped_fleet_is_runnable` holds the live map to it)."""
+    """(environment, `./rdc.sh` argv) of a fleet's `up` recipe, or None when the recipe is not the machine-runnable shape `[VAR=value ...] ./rdc.sh [--config <name>] ops up [flags]` (`test_every_mapped_fleet_is_runnable` holds the live map to it, and `test_ops_remedies` holds every mapped recipe to naming its config)."""
     try:
         words = shlex.split(recipe)
     except ValueError:
@@ -379,10 +380,13 @@ def recipe_plan(recipe: str) -> tuple[dict[str, str], list[str]] | None:
         if match is None:
             return None
         env[match.group(1)] = match.group(2)
-    if words[:3] != ["./rdc.sh", "ops", "up"]:
+    if words[:1] != ["./rdc.sh"]:
+        return None
+    lead = 3 if words[1:2] == ["--config"] and len(words) > 2 else 1
+    if words[lead : lead + 2] != ["ops", "up"]:
         return None
     args = words[1:]
-    rest = words[3:]
+    rest = words[lead + 2 :]
     while rest:
         flag = rest.pop(0)
         if flag in OPS_UP_VALUE_FLAGS and rest and not rest[0].startswith("-"):
@@ -492,7 +496,7 @@ def disk_preflight(
         return ""
     return (
         "Refusing to start: VM disk directory %s has %.1f GiB free, and the VM disks `ops up --force` replaces free %.1f GiB more, but %s/%s needs about %.1f GiB (short by %.1f GiB)."
-        " Free space there (`./rdc.sh ops down`, delete stale rediacc VM disks and images) or set REDIACC_VM_DISK_DIR to a larger disk-backed directory; the leg's e2e setup would refuse the same way after the earlier phases had run."
+        " Free space there (`%s`, delete stale rediacc VM disks and images) or set REDIACC_VM_DISK_DIR to a larger disk-backed directory; the leg's e2e setup would refuse the same way after the earlier phases had run."
         % (
             disk_dir,
             free / GIB,
@@ -501,6 +505,7 @@ def disk_preflight(
             leg.id,
             need / GIB,
             (need - free - credit) / GIB,
+            rdc_ops("down"),
         )
     )
 
@@ -2603,7 +2608,7 @@ class VmCheck:
         if plans is None:
             return (
                 "fleet %s needs %s, which do not run, and its up recipe is not the machine-runnable"
-                " shape `[VAR=value ...] ./rdc.sh ops up [flags]`, so vm:check cannot bring it up: %s"
+                " shape `[VAR=value ...] ./rdc.sh --config <name> ops up [flags]`, so vm:check cannot bring it up: %s"
                 % (fleet.name, " ".join(missing), fleet.up),
                 "",
             )
@@ -2672,11 +2677,14 @@ class VmCheck:
             return ""
         commands: list[str] = []
         if plans is None:
-            commands = ["./rdc.sh ops down", fleet.up]
+            commands = [rdc_ops("down"), fleet.up]
         else:
             for index in down:
                 env, args = plans[index]
-                commands += [spell_recipe(env, ["ops", "down"]), spell_recipe(env, args)]
+                commands += [
+                    spell_recipe(env, [*args[: args.index("ops")], "ops", "down"]),
+                    spell_recipe(env, args),
+                ]
         # The row's evidence is clipped to EVIDENCE_MAX bytes, so the commands come first and the reasoning goes to the run's output.
         self.say(
             "        fleet %s is not reused: `ops up` leaves a running VM alone and vm:check never tears a running fleet down"
@@ -2934,7 +2942,7 @@ class VmCheck:
 
     def _cold_start(self) -> None:
         image = self.opts.os_image or self.environ.get("VM_IMAGE") or ""
-        args = ["ops", "up", "--basic"] + (["--os", image] if image else [])
+        args = ops_argv("up", "--basic", *(["--os", image] if image else []))
         # Set before the call, so an interrupt mid-boot still brings the half-started fleet down; a refusal started nothing.
         self.fleet_started = True
         try:
@@ -3193,7 +3201,7 @@ class VmCheck:
                         OPS_VM_NETWORK,
                         ", ".join(grands) or "none",
                         # A cold run boots fresh VMs and `ops down` removes them, so its worker can never hold the grand (2026-10-15T00:27Z); the fleet comes up first, then the grand is created on it.
-                        "./rdc.sh ops up --basic, then " if self.fleet_started else "",
+                        rdc_ops("up", "--basic") + ", then " if self.fleet_started else "",
                         self.opts.parent,
                         self.machine,
                         GRAND_SIZE,
@@ -4259,7 +4267,7 @@ class VmCheck:
         leftovers: list[str] = list(self.release_leftovers)
         leftovers.extend(self._release_forks())
         if self.fleet_mode == COLD and self.fleet_started:
-            res = self.rdc("ops", "down", refuse=False, timeout=600)
+            res = self.rdc(*ops_argv("down"), refuse=False, timeout=600)
             if res.rc != 0:
                 leftovers.append("cold fleet still up (ops down rc=%d)" % res.rc)
         return leftovers

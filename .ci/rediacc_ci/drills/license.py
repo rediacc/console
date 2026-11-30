@@ -41,6 +41,7 @@ import uuid
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log
+from rediacc_ci.core.ops_fleet import rdc_ops
 from rediacc_ci.drills import lib, vm_check, vm_ssh, wire
 from rediacc_ci.release import renet_key_gate
 
@@ -292,17 +293,24 @@ class License:
         base = self.o.net_base
         self.d.out.write(
             "\n  This drill runs against the ops VM cluster. It does NOT provision anything.\n\n"
-            "    legs b,c,d,e   need the BASIC cluster   ./rdc.sh ops up --basic\n"
+            "    legs b,c,d,e   need the BASIC cluster   %(basic)s\n"
             "                   2 VMs: %(b)s.1 (bridge) + %(b)s.11 (worker)\n"
             "                   about 4 GB RAM and 16 GB disk each\n\n"
-            "    leg  a         needs the FULL cluster   ./rdc.sh ops up\n"
+            "    leg  a         needs the FULL cluster   %(full)s\n"
             "                   6 VMs including the three Ceph nodes %(b)s.21/.22/.23\n"
             "                   about 24 GB RAM and ~190 GB disk in total\n"
             "                   (a datastore fork is RBD-only; a local-backend fork is\n"
             "                    refused outright, so leg a cannot run without Ceph)\n\n"
             "    leg  f         needs no VM at all: it is an HTTP-boundary assertion\n\n"
-            "  VMs persist across sessions and are torn down only by ./rdc.sh ops down.\n"
-            "  Selected legs: %(legs)s\n\n" % {"b": base, "legs": self.o.legs}
+            "  VMs persist across sessions and are torn down only by %(down)s.\n"
+            "  Selected legs: %(legs)s\n\n"
+            % {
+                "b": base,
+                "legs": self.o.legs,
+                "basic": rdc_ops("up", "--basic"),
+                "full": rdc_ops("up"),
+                "down": rdc_ops("down"),
+            }
         )
         self.d.out.flush()
 
@@ -513,14 +521,14 @@ class License:
         d.note("running VMs: %s" % (" ".join(running) or "<none>"))
         if o.needs_vm() and o.vm_ip not in running:
             log.error("Worker VM %s is not running, and legs a-e need it." % o.vm_ip)
-            log.error("Provision it first:  ./rdc.sh ops up --basic")
+            log.error("Provision it first:  %s" % rdc_ops("up", "--basic"))
             log.error("Or run only the VM-less leg:  ./run.sh drill license --legs f")
             raise SystemExit(1)
         if o.enabled("b") and o.vm2_ip not in running:
             log.error(
                 "Leg b (migration) needs a SECOND machine at %s, which is not running." % o.vm2_ip
             )
-            log.error("Provision the full cluster:  ./rdc.sh ops up")
+            log.error("Provision the full cluster:  %s" % rdc_ops("up"))
             raise SystemExit(1)
         # The Ceph VMs being up is necessary, not sufficient: `preflight_ceph` asks the workers, after the ssh preflight has proved the key.
         self.ceph_vms_running = ("%s.21" % o.net_base) in running
@@ -532,7 +540,7 @@ class License:
             log.error(
                 "A local-backend datastore fork is refused by design, so this leg cannot be faked."
             )
-            log.error("Provision the full cluster:  ./rdc.sh ops up")
+            log.error("Provision the full cluster:  %s" % rdc_ops("up"))
             log.error("Or drop the leg:            ./run.sh drill license --legs b,c,d,e,f")
             raise SystemExit(1)
         if not self.ceph_vms_running:
@@ -569,7 +577,7 @@ class License:
                 "Provision Ceph with its client distribution (a stray PROVISION_CEPH_CLUSTER=false"
             )
             log.error("in a parent .env otherwise wins):")
-            log.error("    PROVISION_CEPH_CLUSTER=1 VM_CEPH_NODES='21 22 23' ./rdc.sh ops up")
+            log.error("    PROVISION_CEPH_CLUSTER=1 VM_CEPH_NODES='21 22 23' %s" % rdc_ops("up"))
             log.error("Or drop the leg:            ./run.sh drill license --legs b,c,d,e,f")
             raise SystemExit(1)
         d.note("ceph available: no (%s)" % "; ".join("%s: %s" % (host, gap) for host, gap in gaps))
@@ -595,7 +603,7 @@ class License:
         if not host:
             log.error("No interface on the %s.0/24 VM network, so no address the" % o.net_base)
             log.error("machines could reach this gateway at. The ops bridge (renet<N>) is created")
-            log.error("by ./rdc.sh ops up; without it leg c cannot be honest about renewal.")
+            log.error("by %s; without it leg c cannot be honest about renewal." % rdc_ops("up"))
             raise SystemExit(1)
         d.host = host
         d.note("gateway advertised at %s (reachable from the VMs and from here)" % d.host)

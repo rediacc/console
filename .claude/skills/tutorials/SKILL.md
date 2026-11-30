@@ -40,10 +40,10 @@ public/assets/tutorials/*.mp4
 ## Prerequisites
 
 ```bash
-./rdc.sh ops check      # host readiness (kvm, virsh, libvirtd, groups)
-./rdc.sh ops status     # what is running
-./rdc.sh ops up         # provision (record does this itself)
-./rdc.sh ops down       # destroy
+./rdc.sh --config dev ops check      # host readiness (kvm, virsh, libvirtd, groups)
+./rdc.sh --config dev ops status     # what is running
+./rdc.sh --config dev ops up         # provision (record does this itself)
+./rdc.sh --config dev ops down       # destroy
 ```
 
 **`REDIACC_ALLOW_GRAND_REPO=*` must be exported BEFORE starting an AI-agent session.** The recorder refuses otherwise (`run.sh` checks `CLAUDECODE`). It cannot be set from inside the session — that is the point of the guard.
@@ -176,7 +176,7 @@ Commit the regenerated `video-manifest.json`, timelines and `.recording-hashes`.
 Local (cluster must be up; second worker + RustFS needed for the full set):
 
 ```bash
-VM_CEPH_NODES= ./rdc.sh ops up            # bridge + 2 workers
+VM_CEPH_NODES= ./rdc.sh --config dev ops up            # bridge + 2 workers
 ./private/renet/bin/renet ops rustfs start
 ./private/renet/bin/renet ops rustfs create-bucket rediacc-test
 HOME=<scratch> TUTORIAL_RDC_CMD=$PWD/rdc.sh \

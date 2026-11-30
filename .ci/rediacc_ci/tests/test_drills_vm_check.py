@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING, Any, cast
 import pytest
 
 from rediacc_ci import paths, runtmp, well_known
-from rediacc_ci.core import prepare_lock, run_verbs
+from rediacc_ci.core import ops_fleet, prepare_lock, run_verbs
 from rediacc_ci.drills import vm_check
 from rediacc_ci.proof import vm_tier as receipt_mod
 from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN, DATASTORE_PATH
@@ -200,6 +200,11 @@ MUTANTS = {
         "        renet = True\n",
     ),
 }
+
+
+def strip_config(args: list[str]) -> list[str]:
+    """`args` without a leading `--config <name>`, as the CLI reads the verb after it."""
+    return args[2:] if args[:1] == ["--config"] and len(args) > 1 else list(args)
 
 
 class World(vm_check.Host):
@@ -485,6 +490,7 @@ class World(vm_check.Host):
 
     def _rdc(self, args: list[str], env: dict[str, str]) -> vm_check.Result:
         ok = vm_check.Result(0)
+        args = strip_config(args)
         head = tuple(args[:2])
         if args == ["--version"]:
             if self.rebuild_fixes:
@@ -877,6 +883,10 @@ class World(vm_check.Host):
     # ------------------------------------------------------------------ views
 
     def rdc_calls(self) -> list[list[str]]:
+        """Every `./rdc.sh` argv with a leading `--config <name>` removed, so an absence check (`c[:2] == ["ops", "up"]`) still sees a configured call; `raw_rdc_calls` keeps it."""
+        return [strip_config(c) for c in self.raw_rdc_calls()]
+
+    def raw_rdc_calls(self) -> list[list[str]]:
         return [c[1:] for c in self.calls if c[0] == self.rdc_path]
 
     def suite_calls(self) -> list[tuple[list[str], dict[str, str]]]:
@@ -2027,6 +2037,10 @@ def test_a_cold_fleet_is_started_with_the_image_and_brought_down(tmp_path: pathl
     assert receipt["fleet"]["mode"] == vm_check.COLD
     calls = world.rdc_calls()
     assert ["ops", "up", "--basic", "--os", "ubuntu-24.04"] in calls
+    # The fleet verbs name the dev config, never the production default an unflagged ./rdc.sh reads.
+    raw = world.raw_rdc_calls()
+    assert ops_fleet.ops_argv("up", "--basic", "--os", "ubuntu-24.04") in raw
+    assert raw[-1] == ops_fleet.ops_argv("down")
     assert calls[-1] == ["ops", "down"]
     assert world.running == []
 
@@ -4012,7 +4026,7 @@ def test_a_fleet_that_cannot_be_brought_up_is_a_real_not_verified(
     leg = _leg(receipt, "multi-vm", "multi-machine-11")
     assert leg["status"] == "not-verified", leg
     assert "the fleet could not be brought up" in leg["detail"]
-    assert "./rdc.sh ops up rc=1" in leg["detail"]
+    assert "./rdc.sh --config dev ops up rc=1" in leg["detail"]
     assert "domain failed to start" in leg["detail"]
     assert world.bash_cmds == []
     assert receipt["phases"]["renet"]["ran"] is True

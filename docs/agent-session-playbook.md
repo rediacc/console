@@ -79,7 +79,7 @@ cd private/renet && go build ./... && go vet ./... && go fmt ./...
 # Close-out
 cd packages/www && node scripts/generate-search-index.js --write-public   # after any www content edit
 npm run ci                                                  # full local gate suite
-./rdc.sh ops down                                           # tear down lab: ONLY at the very end
+./rdc.sh --config dev ops down                                           # tear down lab: ONLY at the very end
 ```
 
 ## Lab quick facts

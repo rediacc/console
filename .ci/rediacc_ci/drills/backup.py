@@ -45,6 +45,7 @@ from typing import TYPE_CHECKING
 
 from rediacc_ci import log
 from rediacc_ci.core import dockerx
+from rediacc_ci.core.ops_fleet import rdc_ops
 from rediacc_ci.drills import (
     backup_check_trigger,
     backup_local_plane,
@@ -555,9 +556,9 @@ class Backup:
             "                        bucket %s, under this run's own tenant prefix.\n"
             "    leg  g              the LOCAL renet binary and a throwaway datastore\n"
             "                        directory in the work dir. No server, no store.\n"
-            "    leg  i              OPT-IN, needs a machine with a repo (./rdc.sh ops up --basic\n"
+            "    leg  i              OPT-IN, needs a machine with a repo (%s\n"
             "                        plus a licensed repo). Not selected by default.\n\n"
-            "  Selected legs: %s\n\n" % (port, self.bucket, self.o.legs)
+            "  Selected legs: %s\n\n" % (port, self.bucket, rdc_ops("up", "--basic"), self.o.legs)
         )
         self.d.out.flush()
 
@@ -613,13 +614,13 @@ class Backup:
         )
         if proc.returncode != 0:
             log.error("Could not read ops status, and leg i needs a machine.")
-            log.error("Provision one:  ./rdc.sh ops up --basic     Or drop the leg.")
+            log.error("Provision one:  %s     Or drop the leg." % rdc_ops("up", "--basic"))
             raise SystemExit(1)
         running = lib.running_ips(proc.stdout)
         d.note("running VMs: %s" % (" ".join(running) or "<none>"))
         if o.vm_ip not in running:
             log.error("Leg i needs the worker VM %s, which is not running." % o.vm_ip)
-            log.error("Provision it:  ./rdc.sh ops up --basic")
+            log.error("Provision it:  %s" % rdc_ops("up", "--basic"))
             log.error(
                 "Or run the machine-less legs:  ./run.sh drill backup --legs a,b,c,d,e,f,g,h,j,k"
             )
