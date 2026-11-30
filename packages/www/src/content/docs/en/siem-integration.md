@@ -144,4 +144,4 @@ Main actions:
 - **Read the records.** Command runs, config and policy saves, step-ups and reveals are listed newest first with time, type, actor, target and detail. Agent and support actors are marked.
 - **Filter** by event type or by the actor's user ID, and use **Load more** for older records.
 - **Check the hash chain.** Each day shows whether its records are intact, broken or not compacted yet, and records that could not be read are counted.
-- **Upgrade for access.** An organization on a plan without audit sees a preview of the daily record counts and an **Upgrade your plan** link.
+- **Upgrade for access.** An organization on a plan without audit sees a preview of the daily record counts and a link to the subscription page.
