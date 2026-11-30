@@ -627,12 +627,24 @@ def enrolled_allowed(w, entry: dict, tag: str) -> tuple[bool, str]:
         w.reset(head)
 
 
+def _without_npm(repo: pathlib.Path, argv: list[str]) -> list[str]:
+    """`npm run <key> [-- args]` as the command npm would exec, when the script is one file in the tree: the npm start-up (about 0.6 s of CPU) is no part of what the case proves, and any other generator runs unchanged."""
+    if argv[:2] != ["npm", "run"] or len(argv) < 3:
+        return argv
+    script = json.loads((repo / "package.json").read_text(encoding="utf-8"))["scripts"].get(argv[2])
+    parts = shlex.split(script) if script else []
+    if len(parts) != 1 or not (repo / parts[0]).is_file():
+        return argv
+    rest = argv[3:]
+    return [str(repo / parts[0]), *(rest[1:] if rest[:1] == ["--"] else rest)]
+
+
 def _enrolled_allowed(w, entry: dict, tag: str) -> tuple[bool, str]:
     """The same control, then the entry's own generator, then the commit of both. When the doc-region check refuses first, because the artifact is itself a provider input (the gate lock is), the regions are regenerated and the commit is made again with them."""
     head = w.head()
     rel = _plant(w, entry)
     made = subprocess.run(
-        shlex.split(entry["generator"]),
+        _without_npm(w.repo, shlex.split(entry["generator"])),
         cwd=w.repo,
         capture_output=True,
         text=True,

@@ -1865,7 +1865,9 @@ const HOLE = '\uE000';
 const jsonTokens = (text: string): RegExp[] => {
   const out: RegExp[] = [];
   const seen = new Set<string>();
-  for (const m of text.matchAll(/[\w.$/*{}%@-]*\.jsonc?\b/g)) {
+  // The pattern's leading class has no anchor, so on a long word-character run with no `.json` after it every start position rescans the run (1.3 s of the 5 s gen-docs run). No match crosses a line, and each needs a literal `.json`, so only the lines holding one are scanned.
+  const lines = text.split('\n').filter((line) => line.includes('.json'));
+  for (const m of lines.flatMap((line) => [...line.matchAll(/[\w.$/*{}%@-]*\.jsonc?\b/g)])) {
     // A LEADING `./` IS NOISE, AND DROPPING IT IS NOT COSMETIC. `.vscode/settings.json`
     // writes `./css-custom-data.json`; without this line the anchored pattern could never
     // match the repo-relative `css-custom-data.json`, and the row fell through to a code

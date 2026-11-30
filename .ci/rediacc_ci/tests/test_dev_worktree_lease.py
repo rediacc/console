@@ -609,10 +609,15 @@ def run_pin_verb(cwd, *args):
 
 
 @pytest.fixture
-def pinned(tmp_path):
+def pinned(tmp_path, monkeypatch):
+    # The lease is made in this process before the real hooks go live, and without the dependency seed and its verify: a pin reads none of them, and the two tree adds ran the hooks for about 1.7 s each.
+    monkeypatch.setattr(lease, "_run_seed", lambda *_args: None)
+    monkeypatch.setattr(lease, "_verify", lambda *_args: None)
     repo = make_repo(tmp_path.resolve())
+    tree = pathlib.Path(lease.make_lease(repo.root, name=PIN_ID))
+    age_record(repo.root, PIN_ID)
     real_hooks(repo)
-    return Pinned(repo, make_tree(repo, PIN_ID))
+    return Pinned(repo, tree)
 
 
 def test_pin_shim_is_an_executable_copy_of_its_siblings():
@@ -691,7 +696,8 @@ def test_pin_commit_in_the_main_checkout_moves_nothing(pinned):
     console = spike.must(repo.root, "for-each-ref", refs_of, spike.PIN_SPACE)
     assert console == "%s %s" % (PIN_REF, held)
     committed(repo.root, "main.txt")
-    spike.must(live_sub, "switch", "-q", "-c", BRANCH)
+    # Setup, not the claim: the branch is cut with the hooks off, so the one commit below is the only hooked step in the module store.
+    spike.must(live_sub, "-c", "core.hooksPath=/dev/null", "switch", "-q", "-c", BRANCH)
     committed(live_sub, "main-sub.txt")
     assert spike.must(repo.root, "for-each-ref", refs_of, spike.PIN_SPACE) == console
     assert spike.must(live_sub, "for-each-ref", refs_of, spike.PIN_SPACE) == ""

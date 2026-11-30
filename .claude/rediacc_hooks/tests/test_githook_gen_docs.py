@@ -193,8 +193,8 @@ class World:
         return _git(self.repo, "rev-parse", "HEAD").stdout.strip()
 
     def reset(self, sha: str) -> None:
-        """Back to `sha`, index and files, in the fixture only."""
-        _git(self.repo, "reset", "-q", "--hard", sha)
+        """Back to `sha`, index and files, in the fixture only. The hooks are off for it: a reset is housekeeping between cases, and each of the eight `reference-transaction` runs it fired cost 0.15 s."""
+        _git(self.repo, "-c", "core.hooksPath=/dev/null", "reset", "-q", "--hard", sha)
 
     def commit(self, *paths: str, label: str, **extra: str) -> subprocess.CompletedProcess:
         msg = self.base / "msg"
