@@ -135,6 +135,7 @@ import {
   SCOPE_ENV,
   type TxnResult,
   takeLock,
+  uncommittedRuns,
 } from '../lib/pins/txn.js';
 import { getMinReleaseAgeMs, isWithinFreshnessWindow } from '../lib/release-age.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
@@ -835,6 +836,11 @@ function apply(
     else {
       for (const r of s.refused) w.err.push(`REFUSED ${r.id}: ${r.why}`);
       noteNotChecked(w, s);
+      // An earlier finished run's uncommitted writes are named, so a moved lockfile is never read as this run's doing (finding #c1a663ab, 2026-11-30).
+      for (const u of uncommittedRuns(w.root))
+        w.err.push(
+          `UNCOMMITTED ${u.stamp}: an earlier finished pins run's writes are still uncommitted (${u.files.join(', ')}); this run wrote none of them. Commit them with ${u.drafts.join(', ') || 'its drafted message'}`
+        );
       w.out.push(s.refused.length ? 'nothing written.' : 'nothing to bump.');
     }
     return s.refused.length ? 1 : 0;
