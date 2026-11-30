@@ -110,7 +110,6 @@ vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: mockDeployKey,
 }));
 vi.mock('../../utils/agent-guard.js', () => ({
-  assertAgentRepoCreate: vi.fn().mockResolvedValue(undefined),
   isAgentEnvironment: () => true,
 }));
 vi.mock('../../utils/command-policy.js', () => ({

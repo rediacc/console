@@ -65,9 +65,6 @@ vi.mock('../repo-backup-list.js', () => ({
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: vi.fn().mockResolvedValue(undefined),
 }));
-vi.mock('../../utils/agent-guard.js', () => ({
-  assertAgentRepoCreate: vi.fn().mockResolvedValue(undefined),
-}));
 vi.mock('../../utils/command-policy.js', () => ({
   enforceResolvedTarget: vi.fn().mockResolvedValue(undefined),
   CMD: new Proxy({}, { get: (_t, p) => String(p) }),

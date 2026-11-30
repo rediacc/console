@@ -106,7 +106,6 @@ vi.mock('../../services/core/output.js', () => ({
     setTimelineRendered: vi.fn(),
   },
 }));
-vi.mock('../../utils/agent-guard.js', () => ({ assertAgentRepoCreate: vi.fn() }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn().mockResolvedValue(undefined) }));
 // `repo checkout` forks through the shared pooled connection and deploys the new fork's key; neither is under test.
 vi.mock('../../services/machine/machine-connection.js', () => ({

@@ -69,9 +69,9 @@ export default async ({ sourceRuleTester, runCases }) => {
           code: "import { enforce } from './enforce.js';\nexport const f = (a) => enforce(a);\n",
           filename: 'packages/cli/src/services/limits/check.ts',
         },
-        // A guard the plan keeps (repo create) is not retired.
+        // A guard the plan keeps (machine-level access) is not retired.
         {
-          code: "import { assertAgentRepoCreate } from '../utils/agent-guard.js';\nexport const g = (n) => assertAgentRepoCreate(n, undefined);\n",
+          code: "import { assertAgentMachineAccess } from '../utils/agent-guard.js';\nexport const g = (n) => assertAgentMachineAccess(n);\n",
           filename: COMMAND_FILE,
         },
       ],
@@ -84,6 +84,12 @@ export default async ({ sourceRuleTester, runCases }) => {
         {
           code: "import { assertOrphanDeletePolicy } from '../utils/command-policy.js';\n",
           filename: 'packages/cli/src/commands/repo-admin-orphan.ts',
+          errors: [{ messageId: 'retiredGuard' }],
+        },
+        // The repo create-gate retired for decide()'s create rule.
+        {
+          code: "import { assertAgentRepoCreate } from '../utils/agent-guard.js';\nexport const g = (n) => assertAgentRepoCreate(n, undefined);\n",
+          filename: COMMAND_FILE,
           errors: [{ messageId: 'retiredGuard' }],
         },
         {

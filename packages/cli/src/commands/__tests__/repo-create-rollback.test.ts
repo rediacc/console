@@ -50,7 +50,6 @@ vi.mock('../../services/core/output.js', () => ({
     setTimelineRendered: vi.fn(),
   },
 }));
-vi.mock('../../utils/agent-guard.js', () => ({ assertAgentRepoCreate: vi.fn() }));
 vi.mock('../_validate.js', () => ({ assertMachineExists: vi.fn(() => Promise.resolve()) }));
 vi.mock('../../utils/ssh-keygen.js', () => ({
   generateSSHKeyPair: () => ({ privateKey: 'priv', publicKey: 'pub' }),

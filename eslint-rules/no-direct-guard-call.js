@@ -7,7 +7,7 @@
  * question three ways. This rule refuses the three shapes that reopen that:
  *
  * 1. importing a retired guard (`assertCommandPolicy`, `assertOrphanDeletePolicy`,
- *    `resolveGrandRepoMutation`) from anywhere;
+ *    `resolveGrandRepoMutation`, `assertAgentRepoCreate`) from anywhere;
  * 2. calling the policy evaluator (`evaluatePolicy`, `evaluateEffectivePolicy`) outside the
  *    decision function and the evaluator's own composer, so no caller judges the policy beside
  *    `decide`;
@@ -24,6 +24,8 @@ const RETIRED_GUARDS = new Set([
   'assertCommandPolicy',
   'assertOrphanDeletePolicy',
   'resolveGrandRepoMutation',
+  // The repo create-gate keyed on process ancestry, retired for decide()'s create rule (rule 7, `createsGrand`).
+  'assertAgentRepoCreate',
 ]);
 
 const EVALUATORS = new Set(['evaluatePolicy', 'evaluateEffectivePolicy']);

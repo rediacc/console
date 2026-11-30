@@ -84,7 +84,7 @@ export interface UploadDeps {
   signal?: AbortSignal;
   /** Absolute datastore path on the machine; defaults to the named mount or the default datastore. */
   datastorePath?(machine: string, datastore?: string): Promise<string>;
-  /** The agent create-gate for the target name. */
+  /** The decision on the target name (the grand guard, with the ops-VM exemption). */
   assertCreate?(name: string, machine: string): Promise<void>;
   /** `--up`: start the registered repo. */
   deploy?(name: string, machine: string): Promise<void>;
