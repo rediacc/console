@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 7
 language: et
-sourceHash: "90a9091e8a541c75"
-sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
+sourceHash: "9584c3ddf5db2d56"
+sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
 ---
 
 # Tellimus ja litsentsid
