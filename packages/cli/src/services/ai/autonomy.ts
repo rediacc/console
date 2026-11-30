@@ -4,7 +4,7 @@
  * `decide()` answers first, for an agent principal, and its refusal or confirmation always wins.
  * When it allows, the conversation's mode decides whether the command still waits for the user:
  *
- *   - a read (severity `none`) runs in every mode;
+ *   - a read (severity `none`) and a `readsGrandOnly` command (a fork) run in every mode;
  *   - a grand-repo target and a destructive command wait in every mode, Skip included;
  *   - a `caution` command waits in Ask, runs in Skip, and in Auto runs only on the judge's allow
  *     (judge.ts), a judge failure being a block;
@@ -49,14 +49,17 @@ export function isGrandTarget(target: DecisionTarget): boolean {
 /**
  * The risk of a command as the approval surfaces show it. `destructive` is the contract's own
  * severity with a preview run excluded by the caller; a changing command on a grand target is
- * `grand` whatever its severity.
+ * `grand` whatever its severity. A command that only reads the repo it names and writes a new one
+ * (`readsGrandOnly`, a fork) never changes that repo, so it is `safe` on any target (operator
+ * ruling 2026-11-30).
  */
 export function riskOf(args: {
   severity: 'none' | 'caution' | 'destructive';
   preview: boolean;
   target: DecisionTarget;
+  readsGrandOnly?: boolean;
 }): AiApprovalRisk {
-  if (args.severity === 'none' || args.preview) return 'safe';
+  if (args.severity === 'none' || args.preview || args.readsGrandOnly) return 'safe';
   if (isGrandTarget(args.target)) return 'grand';
   return args.severity === 'destructive' ? 'destructive' : 'caution';
 }

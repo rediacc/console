@@ -55,6 +55,10 @@ export interface CommandMeta {
   forkBlocked?: boolean;
   /** Absolute agent block, command is fundamentally incompatible with agent usage. No override. */
   agentBlocked?: boolean;
+  /**
+   * Only reads the repo it names and writes a new one (a fork); the named repo is never changed, so the AI chat's grand-repo hold does not apply and the command runs without an approval card.
+   */
+  readsGrandOnly?: boolean;
   /** MCP tool metadata. If present, auto-derive an MCP tool from Commander. */
   mcp?: McpMeta;
   /** Where the MCP tool is served; required beside every `mcp` entry (the coverage test refuses one without it). */
@@ -387,7 +391,9 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
 
+  // Reads the parent and writes a new fork; the parent is never changed (operator ruling 2026-11-30: forking a grand repo needs no approval).
   'repo fork': {
+    readsGrandOnly: true,
     mcpSurface: PROXY,
     mcp: {
       destructive: true,

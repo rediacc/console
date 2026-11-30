@@ -440,6 +440,7 @@ const commands: ContractCommand[] = walked.map((w) => {
     ...(meta?.createsGrand ? { createsGrand: meta.createsGrand } : {}),
     ...(meta?.forkBlocked ? { forkBlocked: true } : {}),
     ...(meta?.agentBlocked ? { agentBlocked: true } : {}),
+    ...(meta?.readsGrandOnly ? { readsGrandOnly: true } : {}),
     ...(meta?.mcpExcludeReason ? { mcpExcludeReason: meta.mcpExcludeReason } : {}),
 
     interactive,

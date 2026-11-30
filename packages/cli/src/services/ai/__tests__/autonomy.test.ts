@@ -52,6 +52,16 @@ describe('riskOf', () => {
     expect(riskOf({ severity: 'caution', preview: false, target: unresolved })).toBe('grand');
     expect(riskOf({ severity: 'caution', preview: false, target: opsGrand })).toBe('caution');
   });
+
+  it('reads a fork of the grand as safe: it never changes the grand (operator ruling 2026-11-30)', () => {
+    for (const target of [grand, unresolved, fork]) {
+      expect(riskOf({ severity: 'caution', preview: false, target, readsGrandOnly: true })).toBe(
+        'safe'
+      );
+    }
+    // Control: the same call without the contract flag is still held as a grand change.
+    expect(riskOf({ severity: 'caution', preview: false, target: grand })).toBe('grand');
+  });
 });
 
 describe('autonomyHold', () => {

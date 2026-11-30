@@ -357,6 +357,7 @@ async function decideCall(
     severity: entry.severity,
     preview: isPreviewRun(entry, params),
     target,
+    readsGrandOnly: entry.readsGrandOnly === true,
   });
   const held = (code: string, reason: string, next?: DecisionNext): AiToolResult => ({
     status: 'approval_required',

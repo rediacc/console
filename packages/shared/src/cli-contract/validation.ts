@@ -157,6 +157,7 @@ export const ContractCommandSchema = z.object({
   createsGrand: z.object({ namePositional: z.string().min(1) }).optional(),
   forkBlocked: z.boolean().optional(),
   agentBlocked: z.boolean().optional(),
+  readsGrandOnly: z.boolean().optional(),
   mcpExcludeReason: z.string().optional(),
 
   interactive: z.boolean(),

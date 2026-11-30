@@ -369,6 +369,11 @@ export interface ContractCommand {
   forkBlocked?: boolean;
   /** Never available to an agent, with no override. */
   agentBlocked?: boolean;
+  /**
+   * Only reads the repo it names and writes a new one (a fork): the named repo is never changed,
+   * so the AI chat runs it without the grand-repo approval.
+   */
+  readsGrandOnly?: boolean;
   /** Why this command is not exposed over MCP. */
   mcpExcludeReason?: string;
 

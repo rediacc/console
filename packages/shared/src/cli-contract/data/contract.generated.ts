@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '951468146423f55e';
+export const CLI_CONTRACT_VERSION = '768595a264bde508';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "951468146423f55e",
+  "version": "768595a264bde508",
   "languages": [
     "ar",
     "de",
@@ -13235,6 +13235,7 @@ export const CLI_CONTRACT: CliContract = {
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
+      "readsGrandOnly": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,

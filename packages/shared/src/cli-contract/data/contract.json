@@ -1,5 +1,5 @@
 {
-  "version": "951468146423f55e",
+  "version": "768595a264bde508",
   "languages": [
     "ar",
     "de",
@@ -13227,6 +13227,7 @@
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
+      "readsGrandOnly": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,

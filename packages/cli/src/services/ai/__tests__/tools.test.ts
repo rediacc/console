@@ -678,3 +678,46 @@ describe('untrusted.ts', () => {
     expect(payload).toContain('bytes of tool output cut');
   });
 });
+
+describe('a fork of a grand repo (operator ruling 2026-11-30)', () => {
+  /** The executor's real gate for one mode: autonomyHold over the risk tools.ts computed. */
+  const gateOf = (mode: 'ask' | 'auto' | 'skip', holds: string[]) => ({
+    hold: async (call: { risk: AiApprovalRisk; command: { pathKey: string } }) => {
+      holds.push(call.risk);
+      return autonomyHold({
+        mode,
+        risk: call.risk,
+        pathKey: call.command.pathKey,
+        exactlyAllowed: false,
+        judge: () => Promise.resolve(false),
+      });
+    },
+    takeGrant: () => false,
+  });
+
+  it('runs repo_fork on the grand in Ask, Auto and Skip with no approval', async () => {
+    for (const mode of ['ask', 'auto', 'skip'] as const) {
+      const { runs, run } = recorder();
+      const holds: string[] = [];
+      const ctx = contextOf({ run, gate: gateOf(mode, holds) });
+      const result = await runAiTool(ctx, spec('repo_fork'), { ref: 'shop', tag: 't1' }, CALL);
+      expect(result).toMatchObject({ status: 'ok' });
+      expect(holds).toEqual(['safe']);
+      expect(runs.map((r) => r.prepared.argv.slice(3, 6))).toEqual([['repo', 'fork', 'shop']]);
+    }
+  });
+
+  it('still refuses repo_up on the grand, and the contract flag is what makes the fork safe (controls)', async () => {
+    const { runs, run } = recorder();
+    for (const mode of ['ask', 'auto', 'skip'] as const) {
+      const ctx = contextOf({ run, gate: gateOf(mode, []) });
+      expect(await runAiTool(ctx, spec('repo_up'), { ref: 'shop' }, CALL)).toMatchObject({
+        status: 'refused',
+        code: 'AGENT_OPT_IN_MISSING',
+      });
+    }
+    expect(runs).toHaveLength(0);
+    expect(getCommand('repo fork')?.readsGrandOnly).toBe(true);
+    expect(getCommand('repo up')?.readsGrandOnly).toBeUndefined();
+  });
+});
