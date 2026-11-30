@@ -22,4 +22,4 @@ Body-Sig: b6ba4038a23a177e
 Anchor: in-diff
 Claim: The docstring says each AI table 'carries `org_id` only', but the test never checks the column set; a table that also carried a team or other scope column would still pass, so the docstring states a property the assertions do not verify.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed f658b855a6ac1a554603aadeaa2e03a2debd1c10 | d778be9d 2026-11-30T22:31:48Z
