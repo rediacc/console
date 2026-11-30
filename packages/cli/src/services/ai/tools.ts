@@ -38,6 +38,7 @@ import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry'
 import type { DecisionNext, DecisionTarget } from '@rediacc/shared/policy';
 import { jsonSchema, type StopCondition, type ToolSet, tool } from 'ai';
 import type { RenetEvent } from '../executor/types.js';
+import type { TargetRef } from '../policy/target.js';
 import {
   CommandRejected,
   type DispatchOutcome,
@@ -282,6 +283,29 @@ function prepareCall(
   }
 }
 
+/**
+ * The target a call names, by flag or positional. A command that makes a new grand repo
+ * (`repo create`) names it by its own positional, which decide()'s create rule reads, and its
+ * `--datastore` carries the ops-VM test when no machine is named.
+ */
+function callTargetRef(
+  entry: ContractCommand,
+  { params, positionals }: ReturnType<typeof requestOf>,
+  machine: string | undefined
+): TargetRef {
+  const created = entry.createsGrand?.namePositional ?? null;
+  const ref =
+    targetFrom(entry.repoOption, entry.repoPositional, params, positionals) ??
+    targetFrom(null, created, params, positionals);
+  const datastore = entry.createsGrand ? targetFrom('datastore', null, params, {}) : undefined;
+  return {
+    ...(ref ? { ref } : {}),
+    ...(machine ? { machine } : {}),
+    subject: clusterSubjectOf(entry, positionals),
+    ...(datastore ? { datastore } : {}),
+  };
+}
+
 /** authorize() for one call; null on `allow`, the `PolicyDenied` decision otherwise. */
 function policyAnswer(
   ctx: AiToolContext,
@@ -325,11 +349,7 @@ async function decideCall(
   const machineName = targetFrom(entry.machineOption, entry.machinePositional, params, positionals);
   const target = await resolveExecutorTarget(
     entry,
-    {
-      ref: targetFrom(entry.repoOption, entry.repoPositional, params, positionals),
-      machine: machineName,
-      subject: clusterSubjectOf(entry, positionals),
-    },
+    callTargetRef(entry, request, machineName),
     ctx.config
   );
   const command: AiApprovalCommand = { pathKey: entry.pathKey, params, positionals };

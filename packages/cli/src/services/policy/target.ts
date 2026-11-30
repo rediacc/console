@@ -7,8 +7,9 @@
  * another repository. A ref that does not parse, or that the config does not name, comes back as
  * `unresolved` rather than absent, and `decide` treats it as grand (fail closed).
  *
- * The ops-VM test is the placement's (`isOpsVmPlacement`) for a repo the config names, and the
- * machine's (`isOpsVmMachine`) otherwise: the ref's `@place`, else the machine the caller passes.
+ * The ops-VM test is the placement's (`isOpsVmPlacement`) for a repo the config names, and
+ * otherwise the machine's (`isOpsVmMachine`): the ref's `@place`, else the machine the caller
+ * passes, else the machine the named datastore is attached to (a repo created on a datastore).
  *
  * The lookups read the active config; the executor runs this inside its request context so they
  * read the request's config instead.
@@ -27,6 +28,11 @@ export interface TargetRef {
   machine?: string;
   /** The cluster or datastore name a cluster opt-in must cover. */
   subject?: string;
+  /**
+   * The datastore a new repo is placed on (`repo create --datastore`), read only for the ops-VM
+   * test of a repo the config does not name yet and only when no machine is named.
+   */
+  datastore?: string;
   /**
    * A repo the caller identified without the config: an orphan image addressed by GUID, whose fork
    * state the machine's own marker reports. It takes the place of `ref`, and the ops-VM test is the
@@ -53,6 +59,12 @@ function repoState(repo: { grandGuid?: string; repositoryGuid: string }): RepoSt
   return repo.grandGuid && repo.grandGuid !== repo.repositoryGuid ? 'fork' : 'grand';
 }
 
+/** The ops-VM test of a target the config names no repo for: its machine, else its datastore's. */
+function unnamedIsOpsVm(machine: string | undefined, datastore: string | undefined) {
+  if (machine === undefined && datastore !== undefined) return isOpsVmPlacement({ datastore });
+  return isOpsVmMachine(machine);
+}
+
 /** Resolve a typed target into the plain data `decide` reads. */
 export async function resolveTarget(input: TargetRef): Promise<DecisionTarget> {
   const { ref } = input;
@@ -65,7 +77,7 @@ export async function resolveTarget(input: TargetRef): Promise<DecisionTarget> {
   if (input.identified) {
     return { ...base, repo: input.identified, isOpsVm: await isOpsVmMachine(machine) };
   }
-  if (!ref) return { ...base, isOpsVm: await isOpsVmMachine(machine) };
+  if (!ref) return { ...base, isOpsVm: await unnamedIsOpsVm(machine, input.datastore) };
 
   // The policy's `repos` globs and the opt-in lists name a repo without its `@place`.
   const key = parsed ? repoKey(parsed) : ref;
@@ -74,7 +86,7 @@ export async function resolveTarget(input: TargetRef): Promise<DecisionTarget> {
     return {
       ...base,
       repo: { name: key, state: 'unresolved' },
-      isOpsVm: await isOpsVmMachine(machine),
+      isOpsVm: await unnamedIsOpsVm(machine, input.datastore),
     };
   }
   return {

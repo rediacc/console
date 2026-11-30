@@ -154,6 +154,7 @@ export const ContractCommandSchema = z.object({
   timeoutMs: z.number().int().positive().optional(),
   repoArg: z.string().optional(),
   grandGuard: z.boolean().optional(),
+  createsGrand: z.object({ namePositional: z.string().min(1) }).optional(),
   forkBlocked: z.boolean().optional(),
   agentBlocked: z.boolean().optional(),
   mcpExcludeReason: z.string().optional(),
@@ -419,6 +420,12 @@ function checkPositionalBindings(cmd: ContractCommand): string[] {
   if (cmd.repoPositional !== null && byName.get(cmd.repoPositional)?.kind !== 'repo-ref') {
     problems.push(
       `${cmd.pathKey}: repoPositional "${cmd.repoPositional}" is not a repo-ref positional`
+    );
+  }
+  // A create rule bound to no positional names no repo, so only a `*` opt-in would ever admit it.
+  if (cmd.createsGrand && !byName.has(cmd.createsGrand.namePositional)) {
+    problems.push(
+      `${cmd.pathKey}: createsGrand.namePositional "${cmd.createsGrand.namePositional}" names no positional`
     );
   }
   if (cmd.machinePositional !== null && byName.get(cmd.machinePositional)?.kind !== 'machine') {

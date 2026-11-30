@@ -59,7 +59,6 @@ import { opsExecutorService } from '../services/executor/ops-executor.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { REMOTE_RENET_PATH } from '../services/renet/renet-provisioner.js';
 import { ERROR_CODES } from '../types/errors.js';
-import { assertAgentRepoCreate } from '../utils/agent-guard.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { assertResourceName, compositeKey } from '../utils/config-schema.js';
@@ -417,12 +416,12 @@ export async function realUploadDeps(
     signal,
     datastorePath: (machine, datastore) => machineDatastorePath(machine, datastore),
     assertCreate: async (name, machine) => {
+      // The ops-VM test reads the machine, else the datastore the image lands on.
       await enforceResolvedTarget(CMD.BACKUP_UPLOAD, {
         ref: name,
         ...(machine ? { machine } : {}),
+        ...(opts.datastore ? { datastore: opts.datastore } : {}),
       });
-      const placement: Placement = opts.datastore ? { datastore: opts.datastore } : { machine };
-      await assertAgentRepoCreate(name, placement);
     },
     deploy: (name, machine) => postPushDeploy(name, machine, { debug: opts.debug }),
   };

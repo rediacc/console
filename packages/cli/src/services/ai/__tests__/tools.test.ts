@@ -12,7 +12,11 @@
  */
 
 import { getCommand } from '@rediacc/shared/cli-contract';
-import { type AiEvent, AiEventSchema } from '@rediacc/shared/cli-contract/wire';
+import {
+  type AiApprovalRisk,
+  type AiEvent,
+  AiEventSchema,
+} from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
@@ -20,9 +24,11 @@ import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import { CUSTOM_TOOLS } from '../../../commands/mcp/custom-tools.js';
+import type { AiMode } from '../../serve/ai-routes.js';
 import { buildArgv, type DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { AgentGrantOverrides } from '../../serve/policy.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
+import { autonomyHold } from '../autonomy.js';
 import { runAiTurn } from '../loop.js';
 import {
   type AiToolContext,
@@ -203,6 +209,80 @@ describe('a grand-repo mutation by the agent', () => {
     expect(runs.map((r) => [r.prepared.argv.slice(3), r.background])).toEqual([
       [['repo', 'up', 'shop:trial'], false],
       [['repo', 'replicate', 'shop'], true],
+    ]);
+  });
+});
+
+/** A gate holding each allowed call as the conversation mode does (autonomy.ts); Auto's judge allows. */
+function modeGate(mode: AiMode) {
+  return {
+    hold: async (call: { risk: AiApprovalRisk; command: { pathKey: string } }) =>
+      autonomyHold({
+        mode,
+        risk: call.risk,
+        pathKey: call.command.pathKey,
+        exactlyAllowed: false,
+        judge: () => Promise.resolve(true),
+      }),
+    takeGrant: () => false,
+  };
+}
+
+const MODES: readonly AiMode[] = ['ask', 'auto', 'skip'];
+
+describe('a grand-repo create by the agent (decide() rule 7)', () => {
+  const CREATE = { name: 'billing', machine: 'm1', size: '1G' };
+
+  it('is refused in Ask, Auto and Skip with no grant, and nothing is dispatched', async () => {
+    const { runs, run } = recorder();
+    for (const mode of MODES) {
+      const result = await runAiTool(
+        contextOf({ run, gate: modeGate(mode) }),
+        spec('repo_create'),
+        CREATE,
+        CALL
+      );
+      expect(result, mode).toMatchObject({ status: 'refused', code: 'AGENT_OPT_IN_MISSING' });
+    }
+    expect(runs).toHaveLength(0);
+  });
+
+  it('is refused under a grant naming another repo', async () => {
+    const { runs, run } = recorder();
+    const ctx = contextOf({ run, agentGrant: grant(['shop']), gate: modeGate('skip') });
+    expect(await runAiTool(ctx, spec('repo_create'), CREATE, CALL)).toMatchObject({
+      status: 'refused',
+      code: 'AGENT_OPT_IN_MISSING',
+    });
+    expect(runs).toHaveLength(0);
+  });
+
+  it('under a grant naming the new repo, still takes an approval in every mode as a grand target', async () => {
+    const { runs, run } = recorder();
+    for (const mode of MODES) {
+      const ctx = contextOf({ run, agentGrant: grant(['billing']), gate: modeGate(mode) });
+      expect(await runAiTool(ctx, spec('repo_create'), CREATE, CALL), mode).toMatchObject({
+        status: 'approval_required',
+        code: 'AI_HOLD_GRAND',
+        risk: 'grand',
+      });
+    }
+    expect(runs).toHaveLength(0);
+  });
+
+  it('control: on an ops-VM machine Skip mode runs it with no grant', async () => {
+    const { runs, run } = recorder();
+    const config = configWith(GRAND_OK);
+    config.resources.machines = {
+      ...config.resources.machines,
+      'ops-1': { ip: '192.168.111.11', user: 'dev', port: 22 },
+    };
+    const ctx = contextOf({ run, config, gate: modeGate('skip') });
+    expect(
+      await runAiTool(ctx, spec('repo_create'), { ...CREATE, machine: 'ops-1' }, CALL)
+    ).toMatchObject({ status: 'ok' });
+    expect(runs.map((r) => r.prepared.argv.slice(3))).toEqual([
+      ['repo', 'create', 'billing', '--machine', 'ops-1', '--size', '1G'],
     ]);
   });
 });

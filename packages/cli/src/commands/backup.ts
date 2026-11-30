@@ -12,7 +12,6 @@ import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
-import { assertAgentRepoCreate } from '../utils/agent-guard.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { assertResourceName, compositeKey } from '../utils/config-schema.js';
 import { handleError, ValidationError } from '../utils/errors.js';
@@ -112,7 +111,7 @@ export interface RestoreOptions {
 }
 
 /**
- * The placement a restore asks for, read from the flags alone for the agent create-gate (its ops VM exemption): no state lookup and no validation.
+ * The placement a restore asks for, read from the flags alone for the decision target's ops-VM exemption: no state lookup and no validation.
  * Both flags, or neither, is no placement, so the gate keeps its refusal and resolveRestoreMachine reports the flag error to a human.
  */
 function restorePlacementOf(options: RestoreOptions): Placement | undefined {
@@ -120,6 +119,17 @@ function restorePlacementOf(options: RestoreOptions): Placement | undefined {
   if (options.machine) return { machine: options.machine };
   if (options.datastore) return { datastore: options.datastore };
   return undefined;
+}
+
+/** A restore placement as the decision target's machine or datastore (the ops-VM test). */
+function placementTarget(placement: Placement | undefined): {
+  machine?: string;
+  datastore?: string;
+} {
+  if (!placement) return {};
+  return 'machine' in placement
+    ? { machine: placement.machine }
+    : { datastore: placement.datastore };
 }
 
 /** Resolve which machine a restored repo lands on. */
@@ -374,11 +384,10 @@ function restoredIdentity(lineage: string): { repositoryGuid: string; grandGuid?
  * Validate a restore's artifact ref and resolve the source repo record.
  *
  * The ORDER here is load-bearing and unchanged from when this lived inline:
- * the decision (`enforceResolvedTarget`) runs before the target-exists check, and
- * the agent create-gate runs after it, so a restore that registers a brand-new
- * grand repo clears the same gate `repo create` has to clear. The decision counts
- * a repo not yet in config as grand (fail closed); the create-gate is the one
- * whose message names repo creation.
+ * the decision (`enforceResolvedTarget`) runs before the target-exists check. It
+ * counts a repo not yet in config as grand (fail closed), so an agent needs a
+ * grand-repo opt-in naming the restored repo, and the placement it is given
+ * carries the ops-VM exemption the old agent create-gate gave.
  *
  * `place` is asserted non-optional in the return type so the caller keeps the
  * narrowing the inline version got from the guard below.
@@ -398,13 +407,15 @@ async function resolveRestoreTarget(
     throw new ValidationError(t('commands.backup.restore.placeRequired'));
   }
   const targetName = options.as ?? ref.name;
-  await enforceResolvedTarget(CMD.BACKUP_RESTORE, { ref: targetName });
+  await enforceResolvedTarget(CMD.BACKUP_RESTORE, {
+    ref: targetName,
+    ...placementTarget(restorePlacementOf(options)),
+  });
 
   const existing = await configService.getRepository(targetName);
   if (existing) {
     throw new ValidationError(t('commands.backup.restore.targetExists', { name: targetName }));
   }
-  await assertAgentRepoCreate(targetName, restorePlacementOf(options));
 
   // The artifact carries its source repo's identity; the pushed copy on <place>
   // is that repo under its GUID (06 §6.5). Look it up to learn the GUID we pull, then register the restored name as a fresh live record.

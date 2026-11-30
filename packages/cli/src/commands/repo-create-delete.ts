@@ -27,7 +27,6 @@ import {
 import { outstandingSteps } from '../services/jobs/run-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slug-collision.js';
-import { assertAgentRepoCreate } from '../utils/agent-guard.js';
 import { notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
@@ -269,7 +268,6 @@ async function handleRepoCreateOnMachine(
 ): Promise<void> {
   let createdGuid: string | undefined;
   try {
-    await assertAgentRepoCreate(name, { machine: options.machine });
     await assertMachineExists(options.machine);
 
     // R2-F12: a repo on a cluster machine needs a datastore, not --machine.
@@ -354,7 +352,6 @@ async function handleRepoCreateOnDatastore(
 ): Promise<void> {
   let createdGuid: string | undefined;
   try {
-    await assertAgentRepoCreate(name, { datastore: options.datastore });
     const placement = await resolveDatastorePlacement(options.datastore);
     const isK8s = placement.kubeCluster !== undefined;
 
@@ -433,6 +430,10 @@ async function handleRepoCreateOnDatastore(
  * Handle the repo create action body: the R2-F1 placement union (spec 03 §5.4).
  * Exactly one of `--machine` (docker, implicit default datastore) or
  * `--datastore` (named datastore, docker tiering, or the only kubernetes form).
+ *
+ * An agent's create of a grand repo is judged before this runs, by decide()'s create rule
+ * (`createsGrand` in command-metadata.ts): the root hook for a local run, the executor for a
+ * console, AI or MCP call.
  */
 export function handleRepoCreate(
   name: string,

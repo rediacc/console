@@ -529,7 +529,7 @@ describe('POST /v1/ai/chat', () => {
     expect(seen[0]?.principal.userId).toBe('user-owner');
     expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
       ok: false,
-      output: { status: 'refused' },
+      output: { status: 'refused', code: 'AGENT_OPT_IN_MISSING' },
     });
   });
 
@@ -1424,6 +1424,30 @@ describe('the approval token, end to end', () => {
     const held = await pendingApproval(hono);
     expect(held.risk).toBe('destructive');
     expect(started()).toBe(1);
+  });
+
+  it("refuses the agent's create of a grand repo in Skip mode, and dispatches nothing", async () => {
+    // A policy that admits grand repos leaves only the agent opt-in to refuse; one that does not refuses at the ceiling.
+    const GRAND_OK: PolicyDocument = {
+      ...OPEN,
+      defaults: { ...OPEN.defaults, allowGrandRepos: true },
+    };
+    const cases = [
+      { policy: GRAND_OK, code: 'AGENT_OPT_IN_MISSING' },
+      { policy: OPEN, code: 'GRAND_REPO_DENIED' },
+    ];
+    for (const { policy, code } of cases) {
+      const { hono, store, started } = flow(policy);
+      store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+      toolOf = { name: 'repo_create', input: { name: 'billing', machine: 'm1', size: '1G' } };
+      const events = await turnEvents(hono);
+      expect(events.map((e) => e.type)).not.toContain('approval_required');
+      expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
+        ok: false,
+        output: { status: 'refused', code },
+      });
+      expect(started()).toBe(0);
+    }
   });
 
   it('reads a mode the policy disabled as Ask', async () => {

@@ -1,8 +1,7 @@
-import type { Placement } from '@rediacc/shared/config-schema';
 import { t } from '../i18n/index.js';
 import { ValidationError } from './errors.js';
-import { isGrandEnvWildcard, isRepoAllowedByGrandEnv } from './grand-env.js';
-import { isOpsVmMachine, isOpsVmPlacement } from './ops-vm.js';
+import { isGrandEnvWildcard } from './grand-env.js';
+import { isOpsVmMachine } from './ops-vm.js';
 import {
   _resetAncestryCache,
   isAgentByAncestry,
@@ -84,30 +83,6 @@ export async function assertAgentMachineAccess(machineName: string): Promise<voi
     throw new ValidationError(t(errorKey, { machine: machineName, platform: process.platform }));
   }
   throw new ValidationError(t('errors.agent.machineGuard', { machine: machineName }));
-}
-
-/**
- * Assert that the current agent is allowed to create a new repository.
- * Agents operate in fork-only mode, creating a grand repo is blocked because the agent
- * can't operate on it afterwards. Use `repo fork` instead.
- * Throws ValidationError unless the user authorized this repo by name (or `*`)
- * via REDIACC_ALLOW_GRAND_REPO, set before the agent started, or the placement the
- * repo is created on executes on the development-only ops VM network (ops-vm.ts).
- */
-export async function assertAgentRepoCreate(
-  repoName: string,
-  placement: Placement | undefined
-): Promise<void> {
-  if (!isAgentEnvironment()) return;
-  if (await isOpsVmPlacement(placement)) return;
-  if (isRepoAllowedByGrandEnv(repoName)) {
-    if (isOverrideAllowed()) return;
-    const errorKey = isAncestryVerificationAvailable()
-      ? 'errors.agent.createGuardOverride'
-      : 'errors.agent.createGuardOverrideNonLinux';
-    throw new ValidationError(t(errorKey, { name: repoName, platform: process.platform }));
-  }
-  throw new ValidationError(t('errors.agent.createGuard', { name: repoName }));
 }
 
 /** Reset cached state (for testing only). */

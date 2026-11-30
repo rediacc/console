@@ -45,6 +45,12 @@ const PROXY: McpSurface = { kind: 'proxy' };
 export interface CommandMeta {
   /** Block grand (non-fork) repos in agent mode. Override: REDIACC_ALLOW_GRAND_REPO */
   grandGuard?: boolean;
+  /**
+   * The command makes a new grand repo named by `namePositional`, so an agent needs a grand-repo
+   * opt-in naming it (decide.ts rule 7). Override: REDIACC_ALLOW_GRAND_REPO, or a grant's
+   * `allowGrandRepos`; an ops-VM placement is exempt.
+   */
+  createsGrand?: { namePositional: string };
   /** Block fork repos, command is nonsensical on interim fork environments */
   forkBlocked?: boolean;
   /** Absolute agent block, command is fundamentally incompatible with agent usage. No override. */
@@ -309,6 +315,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
 
   'repo create': {
     mcpSurface: PROXY,
+    createsGrand: { namePositional: 'name' },
     mcp: {
       destructive: true,
       idempotent: false,

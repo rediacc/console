@@ -437,6 +437,7 @@ const commands: ContractCommand[] = walked.map((w) => {
     ...(mcp ? { timeoutMs: mcp.timeout === 'write' ? WRITE_TIMEOUT : READ_TIMEOUT } : {}),
     ...(mcp?.repoArg ? { repoArg: mcp.repoArg } : {}),
     ...(meta?.grandGuard ? { grandGuard: true } : {}),
+    ...(meta?.createsGrand ? { createsGrand: meta.createsGrand } : {}),
     ...(meta?.forkBlocked ? { forkBlocked: true } : {}),
     ...(meta?.agentBlocked ? { agentBlocked: true } : {}),
     ...(meta?.mcpExcludeReason ? { mcpExcludeReason: meta.mcpExcludeReason } : {}),

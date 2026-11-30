@@ -111,7 +111,7 @@ export const CMD = {
   VSCODE_CONNECT: 'vscode connect',
   RUN: 'run',
   BACKUP_RESTORE: 'backup restore',
-  // Client-side image transfers (PLAN-backup-local-image): download only reads a reflink snapshot, upload registers a NEW repo behind the agent create-gate.
+  // Client-side image transfers (PLAN-backup-local-image): download only reads a reflink snapshot, upload registers a NEW repo, judged by the grand guard on the name it creates.
   BACKUP_DOWNLOAD: 'backup download',
   BACKUP_UPLOAD: 'backup upload',
   // Deletes a grand repository's whole backup lineage from the chunk store; the repository itself is kept.
@@ -504,13 +504,19 @@ function decisionCommandOf(
   entry: ContractCommand | undefined
 ): DecisionCommand {
   const meta = COMMAND_METADATA[commandPath] as
-    | { grandGuard?: boolean; forkBlocked?: boolean; agentBlocked?: boolean }
+    | {
+        grandGuard?: boolean;
+        createsGrand?: { namePositional: string };
+        forkBlocked?: boolean;
+        agentBlocked?: boolean;
+      }
     | undefined;
   const source = entry ?? meta;
   return {
     pathKey: commandPath,
     destructive: entry?.destructive === true,
     grandGuard: source?.grandGuard === true,
+    createsGrand: source?.createsGrand !== undefined,
     forkBlocked: source?.forkBlocked === true,
     agentBlocked: source?.agentBlocked === true,
   };
@@ -546,6 +552,25 @@ function grandOptInMessage(name: string): string {
   return t('errors.agent.grandGuard', { name });
 }
 
+/** The create-gate refusal for an agent, naming an opt-in the agent set itself when there is one. */
+function createOptInMessage(name: string): string {
+  if (isRepoAllowedByGrandEnv(name) && !isOverrideLegitimate(OVERRIDE_VAR_GRAND)) {
+    const key = isAncestryVerificationAvailable()
+      ? 'errors.agent.createGuardOverride'
+      : 'errors.agent.createGuardOverrideNonLinux';
+    return t(key, { name, platform: process.platform });
+  }
+  return t('errors.agent.createGuard', { name });
+}
+
+/** The agent opt-in refusal: the cluster, create or grand-repo text by the command's kind. */
+function optInMessage(command: DecisionCommand, name: string): string {
+  if (isClusterLifecycleCommand(command)) {
+    return t('errors.agent.clusterOpBlocked', { command: command.pathKey });
+  }
+  return command.createsGrand ? createOptInMessage(name) : grandOptInMessage(name);
+}
+
 /** The translated message of a refusal, chosen by its stable code. */
 function decisionMessage(
   decision: Decision,
@@ -559,9 +584,7 @@ function decisionMessage(
     case 'FORK_BLOCKED':
       return t('errors.agent.forkBlocked', { command: command.pathKey });
     case 'AGENT_OPT_IN_MISSING':
-      return isClusterLifecycleCommand(command)
-        ? t('errors.agent.clusterOpBlocked', { command: command.pathKey })
-        : grandOptInMessage(name);
+      return optInMessage(command, name);
     case 'POLICY_DENIED':
       return t('errors.agent.policyDenied', { command: command.pathKey });
     case 'GRAND_REPO_DENIED':
@@ -668,21 +691,27 @@ const SUBJECT_KINDS: ReadonlySet<string> = new Set(['cluster', 'datastore-ref'])
 
 /**
  * The repo ref, machine and cluster subject an action names, through the contract's positional or
- * flag bindings. A command that names no repo leaves the ref absent, and `decide` counts an absent
- * repo as grand (fail closed).
+ * flag bindings. A command that makes a new repo (`createsGrand`) names it by its own positional,
+ * and its `--datastore` value carries the ops-VM test when no machine is named. A command that
+ * names no repo leaves the ref absent, and `decide` counts an absent repo as grand (fail closed).
  */
 function targetOf(entry: ContractCommand, actionCommand: Command): TargetRef {
   const params = paramsFromCommand(entry, actionCommand);
   const positionals = positionalsFromCommand(entry, actionCommand);
-  const ref = boundValue(positionals, entry.repoPositional) ?? boundValue(params, entry.repoOption);
+  const ref =
+    boundValue(positionals, entry.repoPositional) ??
+    boundValue(params, entry.repoOption) ??
+    boundValue(positionals, entry.createsGrand?.namePositional ?? null);
   const machine =
     boundValue(positionals, entry.machinePositional) ?? boundValue(params, entry.machineOption);
   const subjectPositional = entry.positionals.find((p) => SUBJECT_KINDS.has(p.kind));
   const subject = subjectPositional ? refValue(positionals[subjectPositional.name]) : undefined;
+  const datastore = entry.createsGrand ? boundValue(params, 'datastore') : undefined;
   return {
     ...(ref ? { ref } : {}),
     ...(machine ? { machine } : {}),
     ...(subject ? { subject } : {}),
+    ...(datastore ? { datastore } : {}),
   };
 }
 

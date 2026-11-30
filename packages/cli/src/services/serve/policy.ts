@@ -195,6 +195,7 @@ function decisionCommandOf(entry: ContractCommand): DecisionCommand {
     pathKey: entry.pathKey,
     ...(entry.destructive ? { destructive: true } : {}),
     ...(entry.grandGuard ? { grandGuard: true } : {}),
+    ...(entry.createsGrand ? { createsGrand: true } : {}),
     ...(entry.forkBlocked ? { forkBlocked: true } : {}),
     ...(entry.agentBlocked ? { agentBlocked: true } : {}),
   };
