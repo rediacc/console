@@ -68,6 +68,15 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
     cli: { kind: 'cli', path: 'machine' },
   },
   {
+    id: 'consoleMachines',
+    portalLabelKey: 'nav:item.consoleMachines',
+    portalRoute: `${C}/machines`,
+    cli: {
+      kind: 'portal-only',
+      reason: 'The console hub tile for machines; the `machine` noun binds to the Machines page.',
+    },
+  },
+  {
     id: 'repositories',
     portalLabelKey: 'console:navRepos',
     portalRoute: C,
@@ -164,6 +173,16 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
     portalRoute: `${C}/forensics`,
     cli: { kind: 'cli', path: 'forensics' },
     note: 'Kept: `incident` and `forensics` are the precise CLI words for the Investigate page.',
+  },
+  {
+    id: 'assistant',
+    portalLabelKey: 'nav:item.assistant',
+    portalRoute: `${C}/ai`,
+    cli: {
+      kind: 'portal-only',
+      reason:
+        'The AI chat runs in the browser; a local agent reaches the same tools through `rdc mcp`.',
+    },
   },
 
   // ── Usage ───────────────────────────────────────────────────────────
@@ -284,6 +303,47 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
     portalLabelKey: 'nav:item.notices',
     portalRoute: `${A}/notices`,
     cli: { kind: 'cli', path: 'notices' },
+  },
+  {
+    id: 'support',
+    portalLabelKey: 'nav:item.support',
+    portalRoute: `${A}/support`,
+    cli: {
+      kind: 'portal-only',
+      reason:
+        'Support conversations with the Rediacc team; `rdc feedback` sends a report from the CLI instead.',
+    },
+  },
+
+  // ── Personal settings (the settings dialog) ─────────────────────────
+  {
+    id: 'account',
+    portalLabelKey: 'nav:item.account',
+    portalRoute: `${A}/settings`,
+    cli: {
+      kind: 'portal-only',
+      reason: 'The profile and sign-in settings of a person; a device signs in with `rdc auth`.',
+    },
+  },
+  {
+    id: 'language',
+    portalLabelKey: 'nav:user.language',
+    portalRoute: `${A}/settings/language`,
+    cli: {
+      kind: 'portal-only',
+      reason:
+        'The portal display language; `rdc` takes its own from `--lang`, REDIACC_LANG or the system locale.',
+    },
+  },
+  {
+    id: 'notifications',
+    portalLabelKey: 'nav:item.notifications',
+    portalRoute: `${A}/notifications`,
+    cli: {
+      kind: 'portal-only',
+      reason:
+        'Email and in-app notification preferences of a person; nothing on a machine reads them.',
+    },
   },
 
   // ── CLI nouns with no portal page ───────────────────────────────────
