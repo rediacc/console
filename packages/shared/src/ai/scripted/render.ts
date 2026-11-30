@@ -54,15 +54,39 @@ function partLines(part: ScriptPart): { lines: StreamLine[]; ends: boolean } {
   };
 }
 
-/** The lines of every step up to an approval request, with the token totals and finish reason. */
-function stepLines(steps: ScriptStep[]) {
+/**
+ * The lines of every step up to an approval request, with the token totals and finish reason.
+ * A resume turn (`resumed` names the approved held calls) starts after the held call, as the
+ * executor's resume does: the held call runs as a tool call and result, then the rest follows.
+ */
+function stepLines(steps: ScriptStep[], resumed: ReadonlySet<string> = new Set()) {
   const lines: StreamLine[] = [];
   let inputTokens = 0;
   let outputTokens = 0;
+  let skipping = resumed.size > 0;
   for (const step of steps) {
     inputTokens += step.usage.inputTokens;
     outputTokens += step.usage.outputTokens;
     for (const part of step.parts) {
+      if (
+        part.type === 'tool-call' &&
+        part.outcome.kind === 'approval' &&
+        resumed.has(part.toolCallId)
+      ) {
+        const { toolCallId, toolName: name, input } = part;
+        lines.push(
+          aiLine({ type: 'tool_call', toolCallId, name, input }),
+          aiLine({
+            type: 'tool_result',
+            toolCallId,
+            ok: true,
+            output: 'scripted: approved and ran',
+          })
+        );
+        skipping = false;
+        continue;
+      }
+      if (skipping) continue;
       const rendered = partLines(part);
       lines.push(...rendered.lines);
       if (rendered.ends) return { lines, inputTokens, outputTokens, reason: 'approval_required' };
@@ -76,7 +100,10 @@ function stepLines(steps: ScriptStep[]) {
  * results, an approval request that ends the turn, one usage total and a finish line. A provider
  * error yields an `error` line and a finish with reason `error`.
  */
-export function scriptStreamLines(script: AiScript): StreamLine[] {
+export function scriptStreamLines(
+  script: AiScript,
+  resumed: ReadonlySet<string> = new Set()
+): StreamLine[] {
   if (script.error) {
     return [
       aiLine({
@@ -87,7 +114,7 @@ export function scriptStreamLines(script: AiScript): StreamLine[] {
       aiLine({ type: 'finish', reason: 'error' }),
     ];
   }
-  const { lines, inputTokens, outputTokens, reason } = stepLines(script.steps);
+  const { lines, inputTokens, outputTokens, reason } = stepLines(script.steps, resumed);
   return [
     ...lines,
     aiLine({ type: 'usage', inputTokens, outputTokens }),
@@ -96,8 +123,8 @@ export function scriptStreamLines(script: AiScript): StreamLine[] {
 }
 
 /** The NDJSON body of a scripted turn, one JSON line per stream line. */
-export function scriptNdjson(script: AiScript): string {
-  return scriptStreamLines(script)
+export function scriptNdjson(script: AiScript, resumed?: ReadonlySet<string>): string {
+  return scriptStreamLines(script, resumed)
     .map((line) => `${JSON.stringify(line)}\n`)
     .join('');
 }

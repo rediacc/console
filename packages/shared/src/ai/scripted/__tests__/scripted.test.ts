@@ -76,6 +76,27 @@ describe('scripted AI provider', () => {
     }
   );
 
+  it('resumes after an approved held call: the call runs once and the reply goes on, nothing replayed', () => {
+    const script = getScript('approval');
+    const first = scriptStreamLines(script);
+    const held = first.find((l) => l.kind === 'ai' && l.ai.type === 'approval_required');
+    const heldId = held && held.kind === 'ai' && 'toolCallId' in held.ai ? held.ai.toolCallId : '';
+    const resumed = scriptStreamLines(script, new Set([heldId]));
+    const ais = resumed.flatMap((l) => (l.kind === 'ai' ? [l.ai] : []));
+    expect(ais.filter((a) => a.type === 'approval_required')).toHaveLength(0);
+    expect(ais.filter((a) => a.type === 'tool_call' && a.toolCallId === heldId)).toHaveLength(1);
+    expect(ais.some((a) => a.type === 'tool_result' && a.toolCallId === heldId)).toBe(true);
+    // Text streamed before the hold is not replayed on the resume turn.
+    const firstText = first.flatMap((l) =>
+      l.kind === 'ai' && l.ai.type === 'text_delta' ? [l.ai.text] : []
+    );
+    const resumedText = ais.flatMap((a) => (a.type === 'text_delta' ? [a.text] : []));
+    expect(firstText.join('') === '' || !resumedText.join('').startsWith(firstText.join(''))).toBe(
+      true
+    );
+    for (const line of resumed) expect(StreamLineSchema.safeParse(line).success).toBe(true);
+  });
+
   it('ends the turn at an approval request without a tool result', () => {
     const lines = scriptStreamLines(getScript('approval'));
     const types = lines.map((line) => (line.kind === 'ai' ? line.ai.type : line.kind));
