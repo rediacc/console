@@ -27,7 +27,7 @@ await vi.hoisted(async () => {
 import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import type { ExecuteResult, Executor } from '../../executor/types.js';
-import { createRunIndex } from '../run-index.js';
+import { createRunIndex, type RunIndex } from '../run-index.js';
 import {
   bootContainerExecutor,
   type ContainerExecutor,
@@ -177,5 +177,51 @@ describe('the run recorder inside the serve app', () => {
     await expect(
       openRunTail(new Uint8Array(32), 'org-1', RUN_ID, tail as string)
     ).rejects.toThrow();
+  });
+
+  it('hands the recorder a follow that reads the live session and stops once the session is gone (operator report 2026-11-30)', async () => {
+    const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
+    const begun: Parameters<RunIndex['begin']>[0][] = [];
+    const runIndex: RunIndex = {
+      begin(run) {
+        begun.push(run);
+        return {
+          runId: run.runId ?? 'r',
+          step: () => undefined,
+          job: () => undefined,
+          end: () => Promise.resolve(),
+        };
+      },
+      endJob: () => Promise.resolve(),
+    };
+    executor = await bootContainerExecutor(
+      store,
+      { execute: () => Promise.resolve({ success: true, exitCode: 0, durationMs: 1 }) },
+      { runIndex }
+    );
+    const sessionId = await executor.grantKey();
+    const response = await fetch(`${executor.baseUrl}${PROXY_ROUTES.command}`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${OWNER_TOKEN}`,
+        'content-type': 'application/json',
+        'x-config-session': sessionId,
+      },
+      body: JSON.stringify({
+        contractVersion: CLI_CONTRACT_VERSION,
+        pathKey: 'repo list',
+        params: { machine: 'm1' },
+        positionals: {},
+        requestId: RUN_ID,
+      }),
+    });
+    await response.text();
+    const followJob = begun[0]?.followJob;
+    expect(followJob).toBeTypeOf('function');
+    // A job with no machine cannot be read.
+    await expect(followJob?.('j1', undefined)).resolves.toBe('unfollowable');
+    // The session closes (its TTL, a redeploy): the follow ends instead of holding the config.
+    executor.sessions.close(sessionId);
+    await expect(followJob?.('j1', 'm1')).resolves.toBe('unfollowable');
   });
 });

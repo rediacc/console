@@ -225,6 +225,20 @@ async function pollAndParse(machine: string, jobId: string, sinceLine: number, m
   };
 }
 
+/**
+ * The executor's own read of a job it handed back (run-index.ts `followJob`): one status-only poll,
+ * so a detached run ends in the run index whether or not its client keeps polling. Run inside the
+ * request's config scope, as the poll route does.
+ */
+export async function pollJobStatus(
+  machine: string,
+  rawId: string
+): Promise<{ state: string; exitCode?: number }> {
+  const jobId = assertJobId(rawId);
+  const { status } = JobPollResponseSchema.parse(await pollOnce(machine, jobId, 0, 1));
+  return { state: status.state, ...(status.exitCode == null ? {} : { exitCode: status.exitCode }) };
+}
+
 /** One `renet job logs --with-status` exec, parsed into a poll body. */
 async function pollOnce(machine: string, jobId: string, sinceLine: number, maxLines: number) {
   const conn = await connectForJobs(machine, 'read-only');

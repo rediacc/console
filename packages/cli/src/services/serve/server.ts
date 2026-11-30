@@ -56,9 +56,10 @@ import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { createEgressReporter, EGRESS_UNREACHABLE_CODE, egressGuidance } from './egress-report.js';
 import { statusFor } from './error-status.js';
 import { CekHandoffBlobSchema } from './handoff-schema.js';
-import { type JobRouteHelpers, registerJobRoutes } from './job-routes.js';
+import { type JobRouteHelpers, pollJobStatus, registerJobRoutes } from './job-routes.js';
 import { registerMcpCallRoute } from './mcp-call-route.js';
 import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
+import type { JobFollow } from './run-index.js';
 
 /**
  * Names the session whose granted key a command should run under.
@@ -291,6 +292,9 @@ export function createServeApp(deps: ServeDeps): Hono {
       ...optionalRepo(
         targetFrom(entry.repoOption, entry.repoPositional, request.params, request.positionals)
       ),
+      // The executor follows a job it handed back itself, so the run ends without a client poll. The config is re-read per follow from the live session and never held; a session that is gone ends the follow, and the run's lease lapses to `lost`.
+      followJob: (jobId, machine) =>
+        followHandedBackJob(deps, principal, configSessionId, jobId, machine),
       // Read at sealing time, so the recorder never holds key material.
       cek: () => {
         try {
@@ -613,6 +617,31 @@ function withNotices(stderr: string, notices: (string | undefined)[]): string {
  * something the client asserts, so a caller cannot dodge a scoped rule by
  * renaming a field.
  */
+/** One read of a handed-back job for the run index (run-index.ts JobFollow). */
+async function followHandedBackJob(
+  deps: ServeDeps,
+  principal: Awaited<ReturnType<AuthVerifier['verify']>>,
+  configSessionId: string | undefined,
+  jobId: string,
+  machine: string | undefined
+): Promise<JobFollow> {
+  if (!machine) return 'unfollowable';
+  let config: RdcConfig;
+  try {
+    if (configSessionId) deps.sessions.sessionForExec(principal, configSessionId);
+    config = await deps.loadConfig(principal, configSessionId);
+  } catch {
+    return 'unfollowable';
+  }
+  const { state, exitCode } = await withRequestConfig(requestScopedConfig(deps, config), () =>
+    pollJobStatus(machine, jobId)
+  );
+  if (state === 'succeeded' || state === 'failed' || state === 'cancelled') {
+    return { state, ...(exitCode === undefined ? {} : { exitCode }) };
+  }
+  return { state: 'running' };
+}
+
 /** The run index state a finished dispatch ends in. */
 function runStateOf(
   result: { state?: string; success: boolean },

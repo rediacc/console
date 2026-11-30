@@ -8,9 +8,17 @@
  * delivered in order and carry a rising `seq`; the route keeps the highest. Delivery retries twice
  * and never fails or delays the command: every failure is reported to `onFailure` and dropped.
  *
- * A detached run's row stays `detached` until a terminal poll observes the job: `endJob` posts
- * the end for a run this process still remembers. A run of a previous process (the container
- * slept) is not remembered, and its row stays `detached` until the panel re-attaches it.
+ * Every live run renews its row (a heartbeat, {@link RUN_HEARTBEAT_MS}): the account server
+ * believes a `running` or `detached` row only under that lease and shows a row whose renewals
+ * stopped as `lost` (private/account/src/services/lease.ts CONSOLE_RUN_LEASE, 10 minutes). So a
+ * run of a process that died (the container restarted on a proxy deploy) closes by itself.
+ *
+ * A detached run is followed by this process, not only by the client: `followJob` reads the job
+ * every {@link FOLLOW_INTERVAL_MS} and posts its end once it is terminal, so a run whose client left
+ * still ends (operator report 2026-11-30: three `machine status` runs stayed `detached` for five
+ * days). A terminal client poll (`endJob`) ends it the same way, once. A run that cannot be
+ * followed any more (its session is gone) or that outlives {@link MAX_FOLLOW_MS} stops renewing,
+ * and its lease lapses to `lost`.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -30,6 +38,22 @@ export const RUN_EVENT_ATTEMPTS = 3;
 /** Detached runs remembered for a terminal poll. */
 const MAX_DETACHED = 1000;
 
+/** How often a live run renews its row; the account lease (10 min) holds ten of these. */
+export const RUN_HEARTBEAT_MS = 60_000;
+
+/** How often this process reads a detached run's job. */
+export const FOLLOW_INTERVAL_MS = 15_000;
+
+/** How long this process follows one detached run before it lets the lease lapse. */
+export const MAX_FOLLOW_MS = 6 * 60 * 60_000;
+
+/** What one read of a detached run's job found. */
+export type JobFollow =
+  | { state: 'running' }
+  | { state: 'succeeded' | 'failed' | 'cancelled'; exitCode?: number }
+  /** The job can no longer be read by this process (its session is gone). */
+  | 'unfollowable';
+
 type RunState = 'running' | 'detached' | 'succeeded' | 'failed' | 'cancelled';
 
 interface RunBegin {
@@ -41,6 +65,8 @@ interface RunBegin {
   repo?: string;
   /** The session CEK, read when the tail is sealed (never held by the recorder). */
   cek?: () => Promise<Uint8Array | undefined>;
+  /** Read the job a detached run handed off to; absent, only a client poll ends the run. A throw is a transient failure. */
+  followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
 }
 
 interface RunOutcome {
@@ -77,6 +103,9 @@ export interface RunIndexOptions {
   fetchImpl?: typeof globalThis.fetch;
   now?: () => number;
   progressIntervalMs?: number;
+  heartbeatMs?: number;
+  followIntervalMs?: number;
+  maxFollowMs?: number;
   /** Called for an event that was not delivered. */
   onFailure?: (reason: string, event: { runId: string; state: RunState; seq: number }) => void;
 }
@@ -159,19 +188,85 @@ class Run implements RunHandle {
   private lastStepSent: string | undefined;
   private pendingStep: string | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
-  private phase: 'live' | 'ended' = 'live';
+  private phase: 'live' | 'detached' | 'ended' = 'live';
   private jobId: string | undefined;
+  private heartbeat: ReturnType<typeof setInterval> | undefined;
+  private follower: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly shipper: Shipper,
     private readonly base: EventBase,
     private readonly begun: RunBegin,
-    private readonly clock: { now: () => number; interval: number },
-    private readonly onDetached: (jobId: string, run: Run) => void
+    private readonly clock: RunClock,
+    private readonly registry: {
+      remember: (jobId: string, run: Run) => void;
+      forget: (jobId: string, run: Run) => void;
+    }
   ) {
     this.runId = base.runId;
     this.lastProgressAt = clock.now();
     void this.post('running');
+    this.heartbeat = setInterval(() => this.renew(), clock.heartbeat);
+    this.heartbeat.unref?.();
+  }
+
+  /** Renew the row's lease with the state it holds; no new fields. */
+  private renew(): void {
+    if (this.phase === 'ended') return this.stopRenewing();
+    void this.post(this.phase === 'detached' ? 'detached' : 'running');
+  }
+
+  private stopRenewing(): void {
+    if (this.heartbeat) clearInterval(this.heartbeat);
+    if (this.follower) clearTimeout(this.follower);
+    this.heartbeat = undefined;
+    this.follower = undefined;
+  }
+
+  /** Stop renewing and following: the account lease lapses the row to `lost`. */
+  abandon(): void {
+    this.stopRenewing();
+    this.phase = 'ended';
+    if (this.jobId) this.registry.forget(this.jobId, this);
+  }
+
+  /** Read the job until it is terminal, the follow budget runs out or it cannot be read. */
+  private follow(jobId: string, since: number): void {
+    if (!this.begun.followJob) return;
+    const tick = async () => {
+      this.follower = undefined;
+      if (this.phase !== 'detached') return;
+      if (this.clock.now() - since > this.clock.maxFollow) return this.abandon();
+      if (await this.settle(jobId, await this.readJob(jobId))) return;
+      schedule();
+    };
+    const schedule = () => {
+      this.follower = setTimeout(() => void tick(), this.clock.follow);
+      this.follower.unref?.();
+    };
+    schedule();
+  }
+
+  /** Act on one read; true once the follow is over (ended elsewhere, ended here, or abandoned). */
+  private async settle(jobId: string, seen: JobFollow | undefined): Promise<boolean> {
+    if (this.phase !== 'detached') return true;
+    if (seen === 'unfollowable') {
+      this.abandon();
+      return true;
+    }
+    if (!seen || seen.state === 'running') return false;
+    this.registry.forget(jobId, this);
+    await this.endFromPoll(seen);
+    return true;
+  }
+
+  /** One read of the job; undefined for a transient failure, read again next tick. */
+  private async readJob(jobId: string): Promise<JobFollow | undefined> {
+    try {
+      return await this.begun.followJob?.(jobId, this.base.machine);
+    } catch {
+      return undefined;
+    }
   }
 
   /** Queue one event behind the run's earlier ones; the sequence number is taken here, in order. */
@@ -182,7 +277,7 @@ class Run implements RunHandle {
   }
 
   step(name: string): void {
-    if (this.phase === 'ended' || name === this.lastStepSent) return;
+    if (this.phase !== 'live' || name === this.lastStepSent) return;
     this.pendingStep = name;
     const wait = this.lastProgressAt + this.clock.interval - this.clock.now();
     if (wait <= 0) {
@@ -197,7 +292,7 @@ class Run implements RunHandle {
     // A step that flushes overdue progress while its timer is still pending must cancel that timer, or it later posts a second progress event inside the interval.
     if (this.timer) clearTimeout(this.timer);
     this.timer = undefined;
-    if (this.phase === 'ended' || this.pendingStep === undefined) return;
+    if (this.phase !== 'live' || this.pendingStep === undefined) return;
     this.lastStepSent = this.pendingStep;
     this.pendingStep = undefined;
     this.lastProgressAt = this.clock.now();
@@ -205,7 +300,7 @@ class Run implements RunHandle {
   }
 
   job(id: string, machine?: string): void {
-    if (this.phase === 'ended') return;
+    if (this.phase !== 'live') return;
     this.jobId = id;
     this.base.jobId = id;
     if (machine) this.base.machine = machine;
@@ -224,9 +319,18 @@ class Run implements RunHandle {
   }
 
   async end(outcome: RunOutcome): Promise<void> {
-    if (this.phase === 'ended') return;
+    if (this.phase !== 'live') return;
     const terminal = outcome.state !== 'detached';
-    if (terminal) this.phase = 'ended';
+    if (terminal) {
+      this.phase = 'ended';
+      this.stopRenewing();
+    } else if (this.jobId) {
+      this.phase = 'detached';
+    } else {
+      // Detached with no job to follow or poll: nothing can end it, so the lease is left to lapse.
+      this.phase = 'ended';
+      this.stopRenewing();
+    }
     this.stopProgress();
     const tail = await this.sealedTail(outcome);
     const sent = this.post(outcome.state, {
@@ -234,13 +338,17 @@ class Run implements RunHandle {
       ...(terminal ? { endedAt: new Date(this.clock.now()).toISOString() } : {}),
       ...(tail ? { tail } : {}),
     });
-    if (!terminal && this.jobId) this.onDetached(this.jobId, this);
+    if (this.phase === 'detached' && this.jobId) {
+      this.registry.remember(this.jobId, this);
+      this.follow(this.jobId, this.clock.now());
+    }
     await sent;
   }
 
-  /** The terminal poll's end for a detached run. */
+  /** The terminal poll's end for a detached run, from a client poll or this process's own follow. */
   endFromPoll(outcome: Pick<RunOutcome, 'state' | 'exitCode' | 'errorCode'>): Promise<void> {
     this.phase = 'ended';
+    this.stopRenewing();
     return this.post(outcome.state, {
       ...closing(outcome),
       endedAt: new Date(this.clock.now()).toISOString(),
@@ -254,6 +362,15 @@ class Run implements RunHandle {
   }
 }
 
+interface RunClock {
+  now: () => number;
+  /** The least time between two progress events. */
+  interval: number;
+  heartbeat: number;
+  follow: number;
+  maxFollow: number;
+}
+
 /** The exit and error code an event carries, when known. */
 function closing(outcome: Pick<RunOutcome, 'exitCode' | 'errorCode'>): Partial<RunEvent> {
   return {
@@ -265,15 +382,30 @@ function closing(outcome: Pick<RunOutcome, 'exitCode' | 'errorCode'>): Partial<R
 export function createRunIndex(options: RunIndexOptions): RunIndex {
   const shipper = new Shipper(options);
   const now = options.now ?? Date.now;
-  const clock = { now, interval: options.progressIntervalMs ?? PROGRESS_INTERVAL_MS };
+  const clock: RunClock = {
+    now,
+    interval: options.progressIntervalMs ?? PROGRESS_INTERVAL_MS,
+    heartbeat: options.heartbeatMs ?? RUN_HEARTBEAT_MS,
+    follow: options.followIntervalMs ?? FOLLOW_INTERVAL_MS,
+    maxFollow: options.maxFollowMs ?? MAX_FOLLOW_MS,
+  };
   const detached = new Map<string, Run>();
 
-  const remember = (jobId: string, run: Run): void => {
-    if (detached.size >= MAX_DETACHED) {
-      const oldest = detached.keys().next().value;
-      if (oldest !== undefined) detached.delete(oldest);
-    }
-    detached.set(jobId, run);
+  const registry = {
+    remember(jobId: string, run: Run): void {
+      if (detached.size >= MAX_DETACHED) {
+        const oldest = detached.entries().next().value;
+        if (oldest !== undefined) {
+          detached.delete(oldest[0]);
+          // An evicted run is no longer followed or renewed; its lease lapses to `lost`.
+          oldest[1].abandon();
+        }
+      }
+      detached.set(jobId, run);
+    },
+    forget(jobId: string, run: Run): void {
+      if (detached.get(jobId) === run) detached.delete(jobId);
+    },
   };
 
   return {
@@ -286,7 +418,7 @@ export function createRunIndex(options: RunIndexOptions): RunIndex {
         ...(run.repo ? { repo: run.repo } : {}),
         ...(run.principal.tokenId ? { onBehalfOfTokenId: run.principal.tokenId } : {}),
       };
-      return new Run(shipper, base, run, clock, remember);
+      return new Run(shipper, base, run, clock, registry);
     },
     async endJob(jobId, outcome) {
       const run = detached.get(jobId);
