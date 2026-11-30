@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 3102 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 3119 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 12 live (session d778be9d): worker:a99da6e8bcf56a0f3, worker:ad605e05b0bd57671, worker:a134da6151ffa03c6, worker:aec7939bc611fc3d9, worker:a66237aa30c10889f, worker:afb0a2546775bc36f, worker:a7fa6d39a5388c9ec, worker:aa0a27de10d16cd5c, worker:adf046a7f6943df9e, worker:ae0c536d28903f60b, worker:affe6544695e5e4d7, worker:a83145ddcec612d38.
-- Leased items: 10: #20dd5051 (worker:affe6544695e5e4d7, d778be9d), #38639d8e (worker:adc32739d1fb65c21, d778be9d), #44d10b30 (worker:aec7939bc611fc3d9, d778be9d), #61657c14 (worker:a0bce219d6d2e1e4f, d778be9d), #735aee38 (worker:a66237aa30c10889f, d778be9d), #80fb7d72 (worker:afb0a2546775bc36f, d778be9d), #a200dc39 (worker:a7fa6d39a5388c9ec, d778be9d), #c1c7bd05 (worker:ad605e05b0bd57671, d778be9d), #cf442cec (worker:a134da6151ffa03c6, d778be9d), #e3a027f2 (worker:a99da6e8bcf56a0f3, d778be9d).
+- Writers: 4 live (session d778be9d): worker:afe1a4a843847cbdc, worker:a6d0b05bc0ca28c76, worker:a391c97b5d83aabe9, worker:a77b497345eb4c2b6.
+- Leased items: 6: #38639d8e (worker:adc32739d1fb65c21, d778be9d), #50e29fb1 (worker:a6d0b05bc0ca28c76, d778be9d), #61657c14 (worker:a0bce219d6d2e1e4f, d778be9d), #61954ca6 (worker:afe1a4a843847cbdc, d778be9d), #89bf5010 (worker:a77b497345eb4c2b6, d778be9d), #e569fd1f (worker:a391c97b5d83aabe9, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 12 of 134 plans done, 1729 of 2283 boxes done (75%).
+Promoted: 12 of 134 plans done, 1731 of 2283 boxes done (75%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -190,10 +190,10 @@ Promoted: 12 of 134 plans done, 1729 of 2283 boxes done (75%).
 | 127 | PLAN-preprod-simulation.md | 0/11 | 11 open |
 | 128 | PLAN-ciquick-gate-contract.md | 13/18 | 5 open |
 | 129 | PLAN-netaudit-cost.md | 6/11 | 5 open |
-| 130 | PLAN-ui-defect-classes.md | 14/16 | 2 open |
+| 130 | PLAN-ui-defect-classes.md | 15/16 | 1 open |
 | 131 | PLAN-cli-vocabulary.md | 13/15 | 2 open |
 | 132 | PLAN-ai-composer.md | 4/7 | 3 open |
-| 133 | PLAN-page-docs.md | 16/18 | 2 open |
+| 133 | PLAN-page-docs.md | 17/18 | 1 open |
 | 134 | PLAN-ai-context-feedback.md | 9/13 | 4 open |
 <!-- queue:progress:end -->
 
