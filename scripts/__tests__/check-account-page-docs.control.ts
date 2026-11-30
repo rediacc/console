@@ -29,6 +29,7 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { GREEN, NC, RED } from '../lib/console.js';
+import { refuseIfEmpty } from '../lib/controls.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 
 const GATE = 'scripts/gates/check-account-page-docs.ts';
@@ -66,7 +67,12 @@ function mirror(): string {
 /** A docs collection of symlinks to the real locale dirs, except `locale`, which lacks `file`. */
 function contentWithout(locale: string, file: string): string {
   const root = tmp('page-docs-content-');
-  for (const l of fs.readdirSync(CONTENT)) {
+  const locales = refuseIfEmpty(
+    fs.readdirSync(CONTENT),
+    CONTENT,
+    'the docs collection holds no locale directory, so the missing-locale-file plant would test nothing'
+  );
+  for (const l of locales) {
     const src = path.join(CONTENT, l);
     if (!fs.statSync(src).isDirectory()) continue;
     if (l !== locale) {
@@ -122,6 +128,7 @@ function plant(root: string, rel: string, find: string, replace: string): void {
     throw new Error(
       `plant anchor found ${n} time(s) in ${rel}: ${JSON.stringify(find.slice(0, 60))}`
     );
+  // tree-write: safe root is always a mirror() result, a mkdtemp directory under os.tmpdir() holding a copied (not symlinked) web/src
   fs.writeFileSync(file, text.replace(find, replace));
 }
 

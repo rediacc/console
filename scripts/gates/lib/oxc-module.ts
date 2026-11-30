@@ -28,10 +28,15 @@ export function lineAt(src: string, offset: number): number {
   return line;
 }
 
-/** Every `.ts`/`.tsx` file under `dir` (no `.d.ts`, no node_modules), `base`-relative with forward slashes. */
+/**
+ * Every `.ts`/`.tsx` file under `dir` (no `.d.ts`, no node_modules), `base`-relative with forward slashes. A missing
+ * `dir` throws as VACUOUS rather than answering an empty list: every caller names a portal directory that exists, so
+ * a missing one means the tree moved and the caller would judge nothing while printing a pass.
+ */
 export function sourceFiles(dir: string, base: string): string[] {
   const out: string[] = [];
-  if (!fs.existsSync(dir)) return out;
+  if (!fs.existsSync(dir))
+    throw new Error(`VACUOUS: ${dir} does not exist, so there are no source files to scan under it`);
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const abs = path.join(dir, ent.name);
     if (ent.isDirectory()) {

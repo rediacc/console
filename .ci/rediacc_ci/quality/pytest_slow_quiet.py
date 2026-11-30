@@ -184,6 +184,7 @@ def write_load(junit: pathlib.Path, others: float | None, limit: float | None, w
         "waited_s": round(wait.waited_s, 3),
         "quiet_before": wait.quiet,
     }
+    # tree-write: callers .ci/rediacc_ci/check_pytest.py the one caller passes a junit under its tempfile.TemporaryDirectory scratch (pytest-slow-confirm-)
     load_path(junit).write_text(json.dumps(doc, sort_keys=True), encoding="utf-8")
 
 

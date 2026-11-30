@@ -34,6 +34,7 @@ import {
   SUBMODULE_ROOTS,
 } from '../gates/check-vocabulary-parity.ts';
 import { GREEN, NC, RED } from '../lib/console.js';
+import { refuseIfEmpty } from '../lib/controls.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 
 const GATE = 'scripts/gates/check-vocabulary-parity.ts';
@@ -53,7 +54,12 @@ function git(dir: string, ...args: string[]): string {
   return r.stdout;
 }
 
-const tracked = (dir: string): string[] => git(dir, 'ls-files', '-z').split('\0').filter(Boolean);
+const tracked = (dir: string): string[] =>
+  refuseIfEmpty(
+    git(dir, 'ls-files', '-z').split('\0').filter(Boolean),
+    `git ls-files in ${dir}`,
+    'an empty listing would build a fixture of nothing; check that the checkout (and its submodules) is populated'
+  );
 
 function copy(rel: string, root: string): void {
   const dst = path.join(root, rel);
@@ -167,6 +173,7 @@ function plant(file: string, find: string, replace: string): void {
     throw new Error(
       `plant anchor found ${n} time(s) in ${file}: ${JSON.stringify(find.slice(0, 60))}`
     );
+  // tree-write: safe file is joined onto a fixture root; every fixture root is a mkdtemp directory fixture() made under os.tmpdir()
   fs.writeFileSync(file, text.replace(find, replace));
 }
 
@@ -209,7 +216,9 @@ async function main(): Promise<void> {
     );
 
     const probe = 'docs/zz-planted-probe.md';
+    // tree-write: safe doc is a fixture root; every fixture root is a mkdtemp directory fixture() made under os.tmpdir()
     fs.mkdirSync(path.join(doc, 'docs'), { recursive: true });
+    // tree-write: safe doc is a fixture root; every fixture root is a mkdtemp directory fixture() made under os.tmpdir()
     fs.writeFileSync(
       path.join(doc, probe),
       '# Probe\n\nSign in first:\n\n```bash\nrdc subscription login\n```\n'
@@ -223,6 +232,7 @@ async function main(): Promise<void> {
       path: ['subscription', 'login'],
       pathKey: 'subscription login',
     });
+    // tree-write: safe cAbs is under the contract fixture root; every fixture root is a mkdtemp directory fixture() made under os.tmpdir()
     fs.writeFileSync(cAbs, JSON.stringify(c));
 
     // The first console file the debt lists, with every retired command in it renamed.
@@ -234,6 +244,7 @@ async function main(): Promise<void> {
     const target = debt.find((e) => !e.path.startsWith('private/'))?.path;
     if (target) {
       const abs = path.join(stale, target);
+      // tree-write: safe abs is under the stale fixture root; every fixture root is a mkdtemp directory fixture() made under os.tmpdir()
       fs.writeFileSync(
         abs,
         fs
@@ -281,6 +292,7 @@ async function main(): Promise<void> {
         '  (no console file in the debt file: the STALE plant has nothing to rename; its pure control still runs)'
       );
   } finally {
+    // tree-write: safe roots holds only fixture() results; every fixture root is a mkdtemp directory fixture() made under os.tmpdir()
     for (const r of roots) fs.rmSync(r, { recursive: true, force: true });
   }
   if (failures > 0) {
