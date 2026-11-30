@@ -997,26 +997,26 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 12,
-      "done": 3,
+      "open": 10,
+      "done": 5,
       "open_sigs": [
         "0b3ac46a",
         "224aaf47",
         "458a12c2",
         "6341d2f5",
-        "7b6bc466",
         "87beb290",
         "8cc08fdb",
         "98989793",
         "dc065423",
         "e361f90e",
-        "f65305b1",
         "ffeeadb0"
       ],
       "done_sigs": [
         "35e344a1",
         "44bc4f8c",
-        "e7798c73"
+        "7b6bc466",
+        "e7798c73",
+        "f65305b1"
       ]
     },
     "agent/plans/PLAN-cloud-inventory.md": {
