@@ -1,0 +1,30 @@
+{
+  "ceiling": 4,
+  "expected": [
+    {
+      "route": "/account",
+      "request": "GET /account",
+      "status": [
+        404
+      ],
+      "reason": "The local dev gateway answers 404 for the bare /account document (no trailing slash) and the SPA still renders; bench answers 200. Dev-gateway defect reported by the C1 crawl, 2026-11-30."
+    }
+  ],
+  "skip": [
+    {
+      "route": "/account/confirm-email",
+      "reason": "Entry page opened from the verification email with its token; a bare visit renders the missing-token state by design (bench crawl 2026-11-30)."
+    },
+    {
+      "route": "/account/mcp/authorize",
+      "reason": "Entry page an AI client opens with its OAuth parameters; a bare visit renders the incomplete-link state by design (bench crawl 2026-11-30)."
+    }
+  ],
+  "alerts": [
+    {
+      "route": "/account/config-storage/rotate-key",
+      "text": "^.{0,40}This affects everyone in the organization",
+      "reason": "The key-rotation wizard warns in destructive style before a step that locks every other member out; the warning is the point of the page, not an error."
+    }
+  ]
+}
