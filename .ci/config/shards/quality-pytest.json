@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-11-29T20:57:18.856Z",
+  "generatedAt": "2026-11-30T14:29:23.193Z",
   "legs": [
     {
       "index": 1,
@@ -366,6 +366,7 @@
         "pytest:.ci/rediacc_ci/tests/test_core_bws_env_token_file.py",
         "pytest:.ci/rediacc_ci/tests/test_core_devbox.py",
         "pytest:.ci/rediacc_ci/tests/test_core_local_common_renet_paused.py",
+        "pytest:.ci/rediacc_ci/tests/test_core_ops_fleet.py",
         "pytest:.ci/rediacc_ci/tests/test_core_release_age.py",
         "pytest:.ci/rediacc_ci/tests/test_core_run_verbs.py",
         "pytest:.ci/rediacc_ci/tests/test_d1_size_report.py",
@@ -561,6 +562,7 @@
         "pytest:.ci/rediacc_ci/tests/test_legal_entity.py",
         "pytest:.ci/rediacc_ci/tests/test_onprem_suite_local_mcp.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_ai_provider.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_bench_store.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_cf_dns.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_deploy_bench_region.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_derive_shadow_pass_list.py",
@@ -886,6 +888,7 @@
         "pytest:.ci/rediacc_ci/tests/test_enterprise_cli_errors.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_lifecycle_adapters.py",
         "pytest:.ci/rediacc_ci/tests/test_env_create_e2e_env.py",
+        "pytest:.ci/rediacc_ci/tests/test_feedback_ai_context.py",
         "pytest:.ci/rediacc_ci/tests/test_housekeeping_cf_retire.py",
         "pytest:.ci/rediacc_ci/tests/test_housekeeping_cleanup_github_deployments.py",
         "pytest:.ci/rediacc_ci/tests/test_infra_apt_retry.py",
