@@ -228,21 +228,22 @@ describe('a remote config whose server is unreachable', () => {
     expect(serverFetch).not.toHaveBeenCalled();
   });
 
-  it('judges ops up offline as the kept member, so the policy refuses it before it runs', async () => {
+  // Operator ruling 2026-11-30 (bench-only development): the ops VM verbs act only on this workstation's libvirt VMs, so they never open the active config's session (LOCAL_VM_COMMANDS).
+  it('runs ops up offline with a kept member session, never asking the server or its member policy', async () => {
     writeTokenFile(MEMBER_CONTEXT);
     const run = await rdc('ops', 'up');
-    expect(run.code).not.toBe(0);
-    expect(run.errors).toContain('POLICY_DENIED');
-    expect(runOps).not.toHaveBeenCalled();
+    expect(run.errors).not.toContain('POLICY_DENIED');
+    expect(run.errors).not.toContain('POLICY_UNJUDGED');
+    expect(runOps).toHaveBeenCalled();
+    expect(serverFetch).not.toHaveBeenCalled();
   });
 
-  it('control: ops up offline with no session kept fails closed, naming the unreachable server', async () => {
+  it('runs ops up offline with no session kept, never asking the server', async () => {
     writeTokenFile(undefined);
     const run = await rdc('ops', 'up');
-    expect(run.code).not.toBe(0);
-    expect(run.errors).toContain('POLICY_UNJUDGED');
-    expect(run.errors).toContain(`Config server ${SERVER} is unreachable`);
-    expect(runOps).not.toHaveBeenCalled();
+    expect(run.errors).not.toContain('POLICY_UNJUDGED');
+    expect(runOps).toHaveBeenCalled();
+    expect(serverFetch).not.toHaveBeenCalled();
   });
 
   // vm:check 2026-11-27 (item #e7bba8d5): `config init e2e-cli` under a remote active config with no judgement kept failed POLICY_UNJUDGED and wrote nothing, so the e2e harness died with ENOENT on the new file.
