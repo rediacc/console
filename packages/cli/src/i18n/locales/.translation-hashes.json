@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3391,
-    "sourceCommit": "fe8578c51b582e00120871288439d4ef6f6feaf9"
+    "keyCount": 3393,
+    "sourceCommit": "b9549fbdc668f3216a99009fee729c80654e7ec3"
   },
   "hashes": {
     "cli.description": "201cb399",
@@ -2473,6 +2473,8 @@
     "commands.subscription.login.openBrowser": "06885e18",
     "commands.subscription.login.optionPasswordStdin": "fb476428",
     "commands.subscription.login.orgChosen": "f1fcadaf",
+    "commands.subscription.login.pairingCode": "ae5af1cb",
+    "commands.subscription.login.pairingNumber": "bc773eef",
     "commands.subscription.login.passwordMissing": "9d1ea4fd",
     "commands.subscription.login.passwordRefused": "81e8c312",
     "commands.subscription.login.passwordSignedIn": "dd738cf4",

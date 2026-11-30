@@ -3079,6 +3079,8 @@
         "noSubscription": "La cuenta no tiene ninguna suscripción para la que emitir un token de CLI.",
         "orgChosen": "Varias organizaciones en esta cuenta: se usa \"{{org}}\", la primera con una suscripción activa.",
         "openBrowser": "Visite esta URL para autorizar:",
+        "pairingCode": "Código de inicio de sesión: {{code}}",
+        "pairingNumber": "La página ofrece tres números: elija {{number}}. No apruebe nunca un inicio de sesión que no se haya iniciado aquí.",
         "optionPasswordStdin": "Iniciar sesión sin navegador con la contraseña de la cuenta leída desde stdin (requiere REDIACC_LOGIN_EMAIL)",
         "passwordMissing": "El inicio de sesión sin navegador necesita {{field}}.",
         "passwordRefused": "Inicio de sesión sin navegador rechazado en {{step}} (HTTP {{status}}): {{error}}",

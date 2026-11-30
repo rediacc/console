@@ -2652,6 +2652,8 @@
         "plan": "Plan: {{plan}}",
         "machines": "Machines: {{active}}/{{max}}",
         "openBrowser": "Visit this URL to authorize:",
+        "pairingCode": "Login code: {{code}}",
+        "pairingNumber": "The page offers three numbers: pick {{number}}. Never approve a sign-in that was not started here.",
         "waitingApproval": "Waiting for browser authorization...",
         "polling": "Waiting for approval (press Ctrl+C to cancel)...",
         "expired": "Authorization timed out. Please try again.",

@@ -3079,6 +3079,8 @@
         "noSubscription": "该账户没有可用于签发 CLI 令牌的订阅。",
         "orgChosen": "此账户有多个组织：使用第一个拥有有效订阅的组织“{{org}}”。",
         "openBrowser": "请访问此链接进行授权：",
+        "pairingCode": "登录码：{{code}}",
+        "pairingNumber": "页面会显示三个数字：请选择 {{number}}。切勿批准不是在此处发起的登录。",
         "optionPasswordStdin": "使用从 stdin 读取的账户密码免浏览器登录（需要 REDIACC_LOGIN_EMAIL）",
         "passwordMissing": "免浏览器登录需要 {{field}}。",
         "passwordRefused": "免浏览器登录在 {{step}} 步骤被拒绝（HTTP {{status}}）：{{error}}",

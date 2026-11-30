@@ -2465,6 +2465,8 @@
   "commands.subscription.login.openBrowser": "Autoriseerimiseks külasta seda URL-i:",
   "commands.subscription.login.optionPasswordStdin": "Logi sisse ilma brauserita, lugedes konto parooli stdin-ist (vajalik on REDIACC_LOGIN_EMAIL)",
   "commands.subscription.login.orgChosen": "Kontol on mitu organisatsiooni: kasutatakse \"{{org}}\", esimest aktiivse tellimusega.",
+  "commands.subscription.login.pairingCode": "Sisselogimiskood: {{code}}",
+  "commands.subscription.login.pairingNumber": "Leht pakub kolme numbrit: valige {{number}}. Ärge kunagi kinnitage sisselogimist, mida siin ei alustatud.",
   "commands.subscription.login.passwordMissing": "Brauserita sisselogimiseks on vaja väärtust {{field}}.",
   "commands.subscription.login.passwordRefused": "Brauserita sisselogimine lükati sammus {{step}} tagasi (HTTP {{status}}): {{error}}",
   "commands.subscription.login.passwordSignedIn": "Sisse logitud",

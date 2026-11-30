@@ -2465,6 +2465,8 @@
   "commands.subscription.login.openBrowser": "Visite este URL para autorizar:",
   "commands.subscription.login.optionPasswordStdin": "Entrar sem navegador com a senha da conta lida de stdin (exige REDIACC_LOGIN_EMAIL)",
   "commands.subscription.login.orgChosen": "Várias organizações nesta conta: usando \"{{org}}\", a primeira com uma assinatura ativa.",
+  "commands.subscription.login.pairingCode": "Código de início de sessão: {{code}}",
+  "commands.subscription.login.pairingNumber": "A página oferece três números: escolha {{number}}. Nunca aprove um início de sessão que não tenha sido iniciado aqui.",
   "commands.subscription.login.passwordMissing": "O login sem navegador precisa de {{field}}.",
   "commands.subscription.login.passwordRefused": "Login sem navegador recusado na etapa {{step}} (HTTP {{status}}): {{error}}",
   "commands.subscription.login.passwordSignedIn": "Login concluído",

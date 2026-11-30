@@ -3079,6 +3079,8 @@
         "noSubscription": "Das Konto hat kein Abonnement, für das ein CLI-Token ausgestellt werden könnte.",
         "orgChosen": "Mehrere Organisationen in diesem Konto: \"{{org}}\" wird verwendet, die erste mit aktivem Abonnement.",
         "openBrowser": "Besuchen Sie diese URL zur Autorisierung:",
+        "pairingCode": "Anmeldecode: {{code}}",
+        "pairingNumber": "Die Seite bietet drei Zahlen an: Wählen Sie {{number}}. Genehmigen Sie niemals eine Anmeldung, die nicht hier gestartet wurde.",
         "optionPasswordStdin": "Headless mit dem Kontopasswort anmelden, das von stdin gelesen wird (REDIACC_LOGIN_EMAIL erforderlich)",
         "passwordMissing": "Für die Headless-Anmeldung wird {{field}} benötigt.",
         "passwordRefused": "Headless-Anmeldung bei {{step}} abgelehnt (HTTP {{status}}): {{error}}",

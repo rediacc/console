@@ -2465,6 +2465,8 @@
   "commands.subscription.login.openBrowser": "Besuchen Sie diese URL zur Autorisierung:",
   "commands.subscription.login.optionPasswordStdin": "Headless mit dem Kontopasswort anmelden, das von stdin gelesen wird (REDIACC_LOGIN_EMAIL erforderlich)",
   "commands.subscription.login.orgChosen": "Mehrere Organisationen in diesem Konto: \"{{org}}\" wird verwendet, die erste mit aktivem Abonnement.",
+  "commands.subscription.login.pairingCode": "Anmeldecode: {{code}}",
+  "commands.subscription.login.pairingNumber": "Die Seite bietet drei Zahlen an: Wählen Sie {{number}}. Genehmigen Sie niemals eine Anmeldung, die nicht hier gestartet wurde.",
   "commands.subscription.login.passwordMissing": "Für die Headless-Anmeldung wird {{field}} benötigt.",
   "commands.subscription.login.passwordRefused": "Headless-Anmeldung bei {{step}} abgelehnt (HTTP {{status}}): {{error}}",
   "commands.subscription.login.passwordSignedIn": "Angemeldet",

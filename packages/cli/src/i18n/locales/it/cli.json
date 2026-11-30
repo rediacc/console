@@ -3079,6 +3079,8 @@
         "noSubscription": "L'account non ha alcun abbonamento per cui emettere un token CLI.",
         "orgChosen": "Più organizzazioni in questo account: viene usata \"{{org}}\", la prima con un abbonamento attivo.",
         "openBrowser": "Visita questo URL per autorizzare:",
+        "pairingCode": "Codice di accesso: {{code}}",
+        "pairingNumber": "La pagina offre tre numeri: scegli {{number}}. Non approvare mai un accesso che non è stato avviato da qui.",
         "optionPasswordStdin": "Accedere senza browser con la password dell'account letta da stdin (richiede REDIACC_LOGIN_EMAIL)",
         "passwordMissing": "L'accesso senza browser richiede {{field}}.",
         "passwordRefused": "Accesso senza browser rifiutato al passaggio {{step}} (HTTP {{status}}): {{error}}",

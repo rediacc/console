@@ -1,6 +1,7 @@
 import { t } from '../../i18n/index.js';
 import { authorizationExpired, CliExitError } from '../../utils/cli-exit-error.js';
 import { ValidationError } from '../../utils/errors.js';
+import { VERSION } from '../../version.js';
 import { rdcCommand } from '../config/config-name.js';
 import { outputService } from '../core/output.js';
 import { accountServerFetch } from './account-client.js';
@@ -57,6 +58,14 @@ interface DeviceCodeLoginOptions {
   email?: string;
 }
 
+/**
+ * The name the approval page shows for this client: the CLI's version and platform. The page labels it as the
+ * client's own claim; the address the server saw is shown beside it.
+ */
+export function deviceClientName(): string {
+  return `rdc ${VERSION} (${process.platform} ${process.arch})`;
+}
+
 /** The verification URL with the registration email pre-filled (URL-encoded); the portal never trusts it as verified. */
 export function withEmailPrefill(verificationUrl: string, email: string | undefined): string {
   if (!email) return verificationUrl;
@@ -80,6 +89,9 @@ export async function authorizeSubscriptionViaDeviceCode(
 
   const initResult = await accountServerFetch<{
     deviceCode: string;
+    userCode: string;
+    /** The number the approval page must be answered with; absent from an older server. */
+    matchNumber?: number;
     verificationUrl: string;
     interval: number;
     expiresIn: number;
@@ -88,10 +100,10 @@ export async function authorizeSubscriptionViaDeviceCode(
     noAuth: true,
     serverUrl,
     // The config's device key: this login replaces the config's previous token on the server. The server sets a device-code token's lifetime itself (api-token.service.ts LOGIN_TOKEN_IDLE_MS and LOGIN_TOKEN_ABSOLUTE_MS), so no expiresInDays is sent here.
-    body: { deviceKey: loginDeviceKey() },
+    body: { deviceKey: loginDeviceKey(), clientName: deviceClientName() },
   });
 
-  const { deviceCode, verificationUrl, interval, expiresIn } = initResult;
+  const { deviceCode, userCode, matchNumber, verificationUrl, interval, expiresIn } = initResult;
 
   if (options.announceIntro) {
     outputService.warn(t('commands.subscription.login.waitingApproval'));
@@ -99,6 +111,13 @@ export async function authorizeSubscriptionViaDeviceCode(
   outputService.info('');
   outputService.info(t('commands.subscription.login.openBrowser'));
   outputService.info(`  ${withEmailPrefill(verificationUrl, options.email)}`);
+  outputService.info('');
+  // The pairing (operator ruling 2026-11-30): the page approves only with the number shown here, picked out of
+  // three, or with this code typed by hand. A page reached from anywhere else cannot know either.
+  outputService.info(t('commands.subscription.login.pairingCode', { code: userCode }));
+  if (typeof matchNumber === 'number') {
+    outputService.info(t('commands.subscription.login.pairingNumber', { number: matchNumber }));
+  }
   outputService.info('');
 
   const interactive = options.interactive ?? (process.stdin.isTTY && process.stdout.isTTY);

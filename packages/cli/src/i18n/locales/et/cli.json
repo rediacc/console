@@ -3079,6 +3079,8 @@
         "noSubscription": "Kontol pole tellimust, mille jaoks CLI tokenit välja anda.",
         "orgChosen": "Kontol on mitu organisatsiooni: kasutatakse \"{{org}}\", esimest aktiivse tellimusega.",
         "openBrowser": "Autoriseerimiseks külasta seda URL-i:",
+        "pairingCode": "Sisselogimiskood: {{code}}",
+        "pairingNumber": "Leht pakub kolme numbrit: valige {{number}}. Ärge kunagi kinnitage sisselogimist, mida siin ei alustatud.",
         "optionPasswordStdin": "Logi sisse ilma brauserita, lugedes konto parooli stdin-ist (vajalik on REDIACC_LOGIN_EMAIL)",
         "passwordMissing": "Brauserita sisselogimiseks on vaja väärtust {{field}}.",
         "passwordRefused": "Brauserita sisselogimine lükati sammus {{step}} tagasi (HTTP {{status}}): {{error}}",
