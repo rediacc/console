@@ -81,6 +81,7 @@ import {
   COMMAND_POLICIES,
   enforceResolvedTarget,
   enforceRootCommand,
+  LOCAL_VM_COMMANDS,
   SESSION_OPTIONAL_COMMANDS,
   SESSION_RECOVERY_COMMANDS,
   setConfirmGrand,
@@ -388,6 +389,73 @@ describe('a remote config, judged as the session names its member (D2)', () => {
     ).rejects.toBe(refusal);
   });
 
+  // Operator 2026-11-30 (item #79b7e92e): `ops up --basic` under the production default config, whose login was tied to another address, failed POLICY_UNJUDGED and brought no VM up.
+  describe('a local ops VM verb', () => {
+    const REMOTE = { remote: { storeId: 's', configId: 'c', apiUrl: 'https://acct.example' } };
+    const unrenewable = () =>
+      new RemoteTokenRefreshError('login_ip_mismatch', 'tied to another address');
+    const run = (commandPath: string) =>
+      enforceRootCommand(commandPath, undefined, { opts: () => ({}) } as unknown as Command);
+
+    beforeEach(() => {
+      mockIsAgent.mockReturnValue(false);
+      state.config = REMOTE;
+    });
+
+    it.each(['ops status', ...LOCAL_VM_COMMANDS])(
+      'runs %s on a remote config whose session cannot be opened, never asking it',
+      async (commandPath) => {
+        const policyContext = vi.fn(() => Promise.reject(unrenewable()));
+        const cachedPolicyContext = vi.fn(() => Promise.resolve(undefined));
+        state.adapter = { policyContext, cachedPolicyContext };
+        await expect(run(commandPath)).resolves.toBeUndefined();
+        expect(policyContext).not.toHaveBeenCalled();
+        expect(cachedPolicyContext).not.toHaveBeenCalled();
+      }
+    );
+
+    it.each([...LOCAL_VM_COMMANDS])(
+      'is not refused by the member policy of the active config (%s)',
+      async (commandPath) => {
+        const denying = {
+          org: { version: 1, defaults: { commands: { allow: ['*'], deny: [commandPath] } } },
+        };
+        const policyContext = vi.fn(() =>
+          Promise.resolve({ principal: { orgRole: 'member', userEmail: 'm@x' }, policy: denying })
+        );
+        state.adapter = { policyContext };
+        await expect(run(commandPath)).resolves.toBeUndefined();
+        expect(policyContext).not.toHaveBeenCalled();
+      }
+    );
+
+    it('runs for an agent too, which meets only the agent rules', async () => {
+      mockIsAgent.mockReturnValue(true);
+      state.adapter = { policyContext: () => Promise.reject(unrenewable()) };
+      await expect(run('ops up')).resolves.toBeUndefined();
+    });
+
+    it.each(['machine list', 'machine setup', 'repo list'])(
+      'control: the machine command %s under the same config still opens the session and is refused',
+      async (commandPath) => {
+        const refusal = unrenewable();
+        const policyContext = vi.fn(() => Promise.reject(refusal));
+        state.adapter = { policyContext };
+        await expect(run(commandPath)).rejects.toBe(refusal);
+        expect(policyContext).toHaveBeenCalledTimes(1);
+      }
+    );
+
+    it('names only live ops commands, none of them session-optional', () => {
+      const live = new Set(CLI_CONTRACT.commands.map((c) => c.pathKey));
+      for (const path of LOCAL_VM_COMMANDS) {
+        expect(live).toContain(path);
+        expect(path.startsWith('ops ')).toBe(true);
+        expect(SESSION_OPTIONAL_COMMANDS).not.toContain(path);
+      }
+    });
+  });
+
   it('names only live commands as workstation-only', () => {
     const live = new Set(CLI_CONTRACT.commands.map((c) => c.pathKey));
     for (const path of WORKSTATION_ONLY_COMMANDS) expect(live).toContain(path);
@@ -401,7 +469,7 @@ describe('a remote config, judged as the session names its member (D2)', () => {
     const MEMBER = { orgRole: 'member', userEmail: 'm@example.com' };
     const allowing = { org: { version: 1, defaults: { commands: { allow: ['*'] } } } };
     const denying = {
-      org: { version: 1, defaults: { commands: { allow: ['*'], deny: ['ops up'] } } },
+      org: { version: 1, defaults: { commands: { allow: ['*'], deny: ['feedback report'] } } },
     };
     const unrenewable = () =>
       new RemoteTokenRefreshError('login_ip_mismatch', 'tied to another address');
@@ -432,31 +500,31 @@ describe('a remote config, judged as the session names its member (D2)', () => {
       }
     );
 
-    it('runs ops up with an unrenewable token when the recorded member policy allows it', async () => {
+    it('runs feedback report with an unrenewable token when the recorded member policy allows it', async () => {
       const { cachedPolicyContext } = offline(unrenewable(), {
         principal: MEMBER,
         policy: allowing,
       });
-      await expect(run('ops up')).resolves.toBeUndefined();
+      await expect(run('feedback report')).resolves.toBeUndefined();
       expect(cachedPolicyContext).toHaveBeenCalledTimes(1);
     });
 
-    it('refuses ops up with an unrenewable token when the recorded member policy denies it', async () => {
+    it('refuses feedback report with an unrenewable token when the recorded member policy denies it', async () => {
       offline(unrenewable(), { principal: MEMBER, policy: denying });
-      expect(await refusalCode(run('ops up'))).toBe('POLICY_DENIED');
+      expect(await refusalCode(run('feedback report'))).toBe('POLICY_DENIED');
     });
 
-    it('refuses ops up on an unreachable server when the recorded member policy denies it', async () => {
+    it('refuses feedback report on an unreachable server when the recorded member policy denies it', async () => {
       offline(new RemoteUnreachableError('https://acct.example', new TypeError('fetch failed')), {
         principal: MEMBER,
         policy: denying,
       });
-      expect(await refusalCode(run('ops up'))).toBe('POLICY_DENIED');
+      expect(await refusalCode(run('feedback report'))).toBe('POLICY_DENIED');
     });
 
-    it('fails closed for ops up with an unrenewable token and no recorded judgement', async () => {
+    it('fails closed for feedback report with an unrenewable token and no recorded judgement', async () => {
       offline(unrenewable(), undefined);
-      const error = await run('ops up').catch((e: unknown) => e);
+      const error = await run('feedback report').catch((e: unknown) => e);
       expect(error).toBeInstanceOf(CliExitError);
       expect((error as CliExitError).details?.[0]).toBe('POLICY_UNJUDGED');
       expect((error as Error).message).toContain('errors.agent.policyUnjudged');
@@ -466,14 +534,14 @@ describe('a remote config, judged as the session names its member (D2)', () => {
     it('never stands the record in for an account the server says left the store', async () => {
       const left = new RemoteTokenRefreshError('not_store_member', 'not a member');
       const { cachedPolicyContext } = offline(left, { principal: MEMBER, policy: allowing });
-      await expect(run('ops up')).rejects.toBe(left);
+      await expect(run('feedback report')).rejects.toBe(left);
       expect(cachedPolicyContext).not.toHaveBeenCalled();
     });
 
     it('never stands the record in for a failure that is not a session outage', async () => {
       const broken = new Error('The config server named no org role');
       offline(broken, { principal: MEMBER, policy: allowing });
-      await expect(run('ops up')).rejects.toBe(broken);
+      await expect(run('feedback report')).rejects.toBe(broken);
     });
 
     // vm:check 2026-11-27 (item #e7bba8d5): `config init e2e-cli` under a remote default config whose token was tied to another address failed POLICY_UNJUDGED and wrote nothing.

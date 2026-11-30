@@ -267,20 +267,32 @@ export const WORKSTATION_ONLY_COMMANDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Workstation commands that CHANGE something or reach machines, so a remote config's member
- * policy still judges them, though their work never reads the config store. The session is tried
- * first; when it cannot be opened for a reason short of a closed server path (an unreachable
- * server, a token that cannot be renewed) the run is judged with the member policy the last
- * opened session recorded on this device (RemoteConfigAdapter.cachedPolicyContext). With no such
- * record the run is refused, naming the session error. `ops down|setup|up|ssh` drive and enter the
- * local VMs, the bare `config init` re-initializes the active config, and `feedback report` sends
- * the error ring. `config init <name>` is not judged here (`createsConfig`).
+ * Commands that act only on this workstation's local KVM ops VMs (packages/cli/src/commands/ops):
+ * they create, start, stop, prepare and enter the development VMs of the local libvirt host, and
+ * reach no machine or repo of any config. The active config's member policy governs that config's
+ * machines, never these VMs, so they never open its session either: judged as the local owner with
+ * no ceiling, like WORKSTATION_ONLY_COMMANDS; an agent still meets the agent rules. Before
+ * 2026-11-30 they were session-optional, and `ops up --basic` under a production default config
+ * whose login was tied to another address failed POLICY_UNJUDGED and brought no VM up.
  */
-export const SESSION_OPTIONAL_COMMANDS: ReadonlySet<string> = new Set([
+export const LOCAL_VM_COMMANDS: ReadonlySet<string> = new Set([
   'ops down',
   'ops setup',
   'ops ssh',
   'ops up',
+]);
+
+/**
+ * Workstation commands that CHANGE something a config owns, so a remote config's member policy
+ * still judges them, though their work never reads the config store. The session is tried first;
+ * when it cannot be opened for a reason short of a closed server path (an unreachable server, a
+ * token that cannot be renewed) the run is judged with the member policy the last opened session
+ * recorded on this device (RemoteConfigAdapter.cachedPolicyContext). With no such record the run
+ * is refused, naming the session error. The bare `config init` re-initializes the active config,
+ * and `feedback report` sends the error ring. `config init <name>` is not judged here
+ * (`createsConfig`), and the local ops VM verbs are LOCAL_VM_COMMANDS.
+ */
+export const SESSION_OPTIONAL_COMMANDS: ReadonlySet<string> = new Set([
   'config init',
   'feedback report',
 ]);
@@ -289,9 +301,9 @@ export const SESSION_OPTIONAL_COMMANDS: ReadonlySet<string> = new Set([
  * Which session failures leave a run unjudged: `none` refuses every one, `any` admits every one
  * (SESSION_RECOVERY_COMMANDS), and `closed-server-path` admits only a definitive answer that the
  * server path is closed for good, by `closedServerPath`, the same test that names `--local` in the
- * server-backed refusal. `never-open` (WORKSTATION_ONLY_COMMANDS) does not open the session at all,
- * and `cached` (SESSION_OPTIONAL_COMMANDS) judges with this device's recorded member policy when
- * the session cannot be opened.
+ * server-backed refusal. `never-open` (WORKSTATION_ONLY_COMMANDS, LOCAL_VM_COMMANDS) does not
+ * open the session at all, and `cached` (SESSION_OPTIONAL_COMMANDS) judges with this device's
+ * recorded member policy when the session cannot be opened.
  */
 type SessionRecovery =
   | 'none'
@@ -319,7 +331,9 @@ function createsConfig(commandPath: string, actionCommand: Command): boolean {
 function sessionRecoveryOf(commandPath: string, actionCommand: Command): SessionRecovery {
   if (createsConfig(commandPath, actionCommand)) return 'creates-config';
   if (SESSION_RECOVERY_COMMANDS.has(commandPath)) return 'any';
-  if (WORKSTATION_ONLY_COMMANDS.has(commandPath)) return 'never-open';
+  if (WORKSTATION_ONLY_COMMANDS.has(commandPath) || LOCAL_VM_COMMANDS.has(commandPath)) {
+    return 'never-open';
+  }
   if (SESSION_OPTIONAL_COMMANDS.has(commandPath)) return 'cached';
   if (!LOCAL_FORM_RECOVERY_COMMANDS.has(commandPath)) return 'none';
   return (actionCommand.opts() as { local?: unknown }).local === true
