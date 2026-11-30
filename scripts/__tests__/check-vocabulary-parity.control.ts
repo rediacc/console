@@ -88,6 +88,14 @@ function fixtureFiles(): { console: string[]; submodules: Map<string, string[]> 
     if (!sample) throw new Error(`no clean sample file under scan root ${r}`);
     out.add(sample);
   }
+  for (const x of EXCLUDED.filter(
+    (e) => !SUBMODULE_ROOTS.some((sm) => e.prefix.startsWith(`${sm}/`))
+  )) {
+    const one = all.find(
+      (f) => f.startsWith(x.prefix) && fs.lstatSync(path.join(REPO_ROOT, f)).isFile()
+    );
+    if (one) out.add(one);
+  }
   const submodules = new Map<string, string[]>();
   for (const sm of SUBMODULE_ROOTS) {
     const files = debt.filter((p) => p.startsWith(`${sm}/`));

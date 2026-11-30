@@ -46,7 +46,7 @@
  * which lowers counts, removes entries that reached zero, lowers DEBT_CEILING in this file to match, and refuses to
  * add or raise anything (it diffs the old and new sets and aborts when the added side is not empty: the
  * composition trap). DEBT_CEILING equals the entry count; a longer list is red, a shorter one red until the ceiling
- * is lowered. EXCLUDED drops a prefix with a BLOCKER (applied migrations, which never change), printed on every
+ * is lowered. EXCLUDED drops a prefix with a BLOCKER and a kind (`applied` migrations, which never change, or `historical` dated records that keep the words of their day), printed on every
  * run, and an excluded prefix that matches no file is red, so an exclusion cannot outlive what it excuses.
  *
  * WHAT IT CANNOT SEE, said out loud: a command spelled through a variable (`rdc ${noun} login`), a retired path
@@ -94,7 +94,7 @@ export const DEBT_REL = '.ci/config/vocabulary-retired-paths.json';
 export const NAV_REL = 'private/account/web/src/lib/nav-config.ts';
 export const CONTRACT_REL = 'packages/shared/src/cli-contract/data/contract.json';
 /** Shrink-only: the number of entries in DEBT_REL. `--write-baseline` lowers it; never raise it to absorb a finding. */
-export const DEBT_CEILING = 83;
+export const DEBT_CEILING = 1;
 /** A one-sided row's reason shorter than this says nothing a reader can check. */
 export const MIN_REASON = 20;
 /** The plan boxes that clear debt, and `none` for a file no box owns yet. */
@@ -204,11 +204,41 @@ export const NOT_SCANNED: ReadonlyArray<{ prefix: string; why: string }> = [
 ];
 
 /** Prefixes dropped from the scan with a BLOCKER, printed on every run. A prefix matching no file is red. */
-export const EXCLUDED: ReadonlyArray<{ prefix: string; blocker: string }> = [
+export const EXCLUDED: ReadonlyArray<{
+  prefix: string;
+  /** `applied`: a file that cannot change. `historical`: a dated record that must keep the words of its day. */
+  kind: 'applied' | 'historical';
+  blocker: string;
+}> = [
   {
     prefix: 'private/account/drizzle/',
+    kind: 'applied',
     blocker:
       'BLOCKER: applied drizzle migrations are append-only and their SQL comments keep the command name of the day they shipped; a rewrite would change an applied migration',
+  },
+  {
+    prefix: 'docs/design/',
+    kind: 'historical',
+    blocker:
+      'BLOCKER: docs/design holds the dated design records of the CLI reshape and its contracts; they describe the commands as they were named when decided, and rewriting them would erase the record of what changed',
+  },
+  {
+    prefix: 'docs/ci-overhaul/',
+    kind: 'historical',
+    blocker:
+      'BLOCKER: docs/ci-overhaul holds the dated records of the CI overhaul and keeps the command names of the day it was written; a rewrite would falsify the history',
+  },
+  {
+    prefix: 'packages/www/public/assets/tutorials/tutorial-backup-restore.cast',
+    kind: 'historical',
+    blocker:
+      'BLOCKER: a recorded terminal capture holds the output of the CLI build that was recorded, and re-recording needs the VM fleet and the narration pipeline, so the capture is replaced only when its tutorial is re-recorded',
+  },
+  {
+    prefix: 'packages/www/public/assets/tutorials/tutorial-monitoring.cast',
+    kind: 'historical',
+    blocker:
+      'BLOCKER: a recorded terminal capture holds the output of the CLI build that was recorded, and re-recording needs the VM fleet and the narration pipeline, so the capture is replaced only when its tutorial is re-recorded',
   },
 ];
 
@@ -1365,7 +1395,8 @@ function main(): number {
     );
   for (const d of debt.entries.filter((e) => e.box === 'none'))
     console.log(`${YELLOW}!${NC} debt with no box: ${d.path} (${d.count})`);
-  for (const x of EXCLUDED) console.log(`${YELLOW}!${NC} excluded: ${x.prefix} (${x.blocker})`);
+  for (const x of EXCLUDED)
+    console.log(`${YELLOW}!${NC} excluded (${x.kind}): ${x.prefix} (${x.blocker})`);
 
   const sms = [...present].filter(([, p]) => p).map(([s]) => s);
   const shape = `${VOCABULARY.length} rows, ${RESERVED_NOUNS.length} reserved nouns; ${navCount} portal entries; ${new Set(pathKeys.map((k) => k.split(' ')[0])).size} CLI nouns over ${pathKeys.length} commands; ${scan.read} file(s) scanned (${scan.files} under ${SCAN_ROOTS.length} roots, ${scan.submoduleFiles} in ${sms.join(' and ') || 'no submodule'}), ${scan.excluded} excluded, ${scan.counts.size} holding a retired command, ${v.skipped} debt entr${v.skipped === 1 ? 'y' : 'ies'} skipped`;
