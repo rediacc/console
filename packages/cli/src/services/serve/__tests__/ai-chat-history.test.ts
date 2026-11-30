@@ -127,6 +127,38 @@ describe('replyFold', () => {
   });
 });
 
+describe('replyFold on a held call', () => {
+  const held: AiEvent = {
+    type: 'approval_required',
+    toolCallId: 'h1',
+    name: 'repo_down',
+    input: {},
+    approvalToken: 'tok',
+    command: { pathKey: 'repo down', params: {}, positionals: {} },
+    risk: 'caution',
+  };
+
+  it('carries no runs for a text-less turn that stopped on a held call, which its resume records', () => {
+    const fold = replyFold('conv-1');
+    fold.take({ type: 'tool_call', toolCallId: 'c1', name: 'repo_list', input: {} });
+    fold.take({ type: 'tool_result', toolCallId: 'c1', ok: true, output: { rows: 2 } });
+    fold.take(held);
+    expect(fold.text()).toBe('');
+    expect(fold.extras()).toEqual({});
+  });
+
+  it('control: a held turn that also wrote text keeps its runs', () => {
+    const fold = replyFold('conv-1');
+    fold.take({ type: 'tool_call', toolCallId: 'c1', name: 'repo_list', input: {} });
+    fold.take({ type: 'tool_result', toolCallId: 'c1', ok: true, output: { rows: 2 } });
+    fold.take({ type: 'text_delta', text: 'Two repos; stopping mail needs an approval.' });
+    fold.take(held);
+    expect(fold.extras().runs).toEqual([
+      { toolCallId: 'c1', runId: 'conv-1:c1', pathKey: 'repo list', ok: true, rows: 2 },
+    ]);
+  });
+});
+
 describe('messagesOf', () => {
   it('puts the run record in front of a reply that ran commands and the failure note after a failed one', () => {
     const messages = messagesOf({

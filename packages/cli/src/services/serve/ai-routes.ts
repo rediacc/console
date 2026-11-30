@@ -38,7 +38,8 @@
  * A chat on the caller's own session is recorded (services/ai/recorder.ts `AiTranscripts`): the
  * turn's new messages are sealed under the session key and posted before the model runs, so a
  * page that reloads mid-turn finds the turn's question stored, and the reply is posted once the
- * turn ends. The account's approval route does not need the conversation row: it refuses only
+ * turn ends, a turn the page left included: the client leaving ends the turn, and its reply keeps
+ * the text and the finished commands so far, so the reopened conversation shows what ran. The account's approval route does not need the conversation row: it refuses only
  * another user's or a deleted conversation, so an unrecorded chat still has its held calls
  * approved. A grant-bound chat belongs to no user and is not recorded. A turn of a chat that
  * should be recorded and was not (no session key, a refusal such as a rotated config key or a full

@@ -455,6 +455,58 @@ describe('AI transcripts', () => {
     expect(posted[2]?.parentId).toBe(failed?.messageId);
   });
 
+  // Bench report 2026-11-30: the page left a new chat in the middle of a fork, the turn ended on
+  // the abort before any text, and the conversation reopened with the question alone.
+  it('records a stopped reply with no text once a command of it finished, and chains the next turn through it', async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const asked = turn([{ role: 'user', content: 'Fork mail on hostinger with the tag anim1' }]);
+    await transcripts.opening(asked);
+    const runs = [
+      {
+        toolCallId: 'f1',
+        runId: 'conv-1:f1',
+        pathKey: 'repo fork',
+        commandLine: 'rdc repo fork mail@hostinger --tag anim1',
+        ok: true,
+      },
+      { toolCallId: 'l1', runId: 'conv-1:l1', pathKey: 'repo list', ok: true, rows: 3 },
+    ];
+    await transcripts.reply(asked, '', 'model-a', { runs });
+    expect(posted).toHaveLength(2);
+    const ctx = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
+    const stopped = posted[1];
+    expect(
+      await openAiMessage(
+        CEK,
+        ctx,
+        { messageId: stopped?.messageId as string, parentId: posted[0]?.messageId ?? null, seq: 1 },
+        stopped?.body as string
+      )
+    ).toEqual({ role: 'assistant', text: '', model: 'model-a', runs });
+    // The page sends the stopped reply back with its runs: the next question chains under it.
+    await transcripts.opening(
+      turn([
+        { role: 'user', content: 'Fork mail on hostinger with the tag anim1' },
+        { role: 'assistant', content: '' },
+        { role: 'user', content: 'did it work?' },
+      ])
+    );
+    expect(posted).toHaveLength(3);
+    expect(posted[2]?.parentId).toBe(stopped?.messageId);
+  });
+
+  it('control: a stopped reply whose only command never finished records nothing', async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const asked = turn([{ role: 'user', content: 'fork mail' }]);
+    await transcripts.opening(asked);
+    await transcripts.reply(asked, '', 'model-a', {
+      runs: [{ toolCallId: 'f1', runId: 'conv-1:f1', pathKey: 'repo fork' }],
+    });
+    expect(posted).toHaveLength(1);
+  });
+
   it('control: a stopped reply with no text and no error records nothing', async () => {
     const { posted, fetchImpl } = capture();
     const transcripts = new AiTranscripts(recorderOn(fetchImpl));

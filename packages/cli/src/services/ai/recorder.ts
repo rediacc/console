@@ -493,8 +493,9 @@ export class AiTranscripts {
 
   /**
    * Record the assistant's reply after the turn's messages; never rejects. A reply with no text is
-   * recorded only when it failed, so the failure is still on screen after a reload; a stopped turn
-   * with no text records nothing.
+   * recorded when it failed or when a command of it finished, so the failure or the run (a fork the
+   * page left in the middle of, bench report 2026-11-30) is still on screen after a reload; a
+   * stopped turn with no text and no finished command records nothing.
    */
   async reply(
     turn: TranscriptTurn,
@@ -502,7 +503,8 @@ export class AiTranscripts {
     model: string | undefined,
     extras: ReplyExtras = {}
   ): Promise<void> {
-    if (text === '' && !extras.error) return;
+    const ran = extras.runs?.some((run) => run.ok !== undefined) === true;
+    if (text === '' && !extras.error && !ran) return;
     const idKey = await this.idKeyOf(turn);
     if (!idKey) return;
     const parentId = transcriptIds(turn, idKey).at(-1) ?? null;

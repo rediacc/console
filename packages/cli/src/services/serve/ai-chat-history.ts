@@ -133,6 +133,8 @@ class ReplyFold {
   /** Holds `true` once the guard's card streamed (a set, so the linter reads it as mutable state). */
   private readonly unverified = new Set<true>();
   private readonly runs = new Map<string, RunRef>();
+  /** Holds `true` once a call was held for an approval; its resume turn records the reply. */
+  private readonly held = new Set<true>();
 
   constructor(private readonly conversationId: string) {}
 
@@ -142,6 +144,7 @@ class ReplyFold {
       this.called(event.toolCallId, event.name, event.commandLine);
     } else if (event.type === 'tool_result')
       this.answered(event.toolCallId, event.ok, event.output);
+    else if (event.type === 'approval_required') this.held.add(true);
     else if (event.type === 'present' && event.toolCallId === UNVERIFIED_CARD_ID) {
       this.unverified.add(true);
     } else if (event.type === 'error') {
@@ -178,10 +181,15 @@ class ReplyFold {
     return this.textSoFar;
   }
 
-  /** The runs, failure and mark the stored reply carries. */
+  /**
+   * The runs, failure and mark the stored reply carries. A turn that stopped on a held call with no
+   * text carries no runs, so it records nothing: the resume turn the approval opens records the
+   * reply, and a text-less sibling beside it would only clutter the tree.
+   */
   extras(): ReplyExtras {
+    const heldBare = this.held.size > 0 && this.textSoFar === '' && !this.error;
     return {
-      ...(this.runs.size > 0 ? { runs: [...this.runs.values()] } : {}),
+      ...(this.runs.size > 0 && !heldBare ? { runs: [...this.runs.values()] } : {}),
       ...(this.error ? { error: this.error } : {}),
       ...(this.unverified.size > 0 ? { unverified: true as const } : {}),
     };
