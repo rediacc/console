@@ -28,6 +28,7 @@ import {
   DEBT_REL,
   EXCLUDED,
   findRetired,
+  isExcluded,
   NAV_REL,
   NOT_SCANNED_UNDER_ROOTS,
   SCAN_ROOTS,
@@ -98,7 +99,7 @@ function fixtureFiles(): { console: string[]; submodules: Map<string, string[]> 
     (e) => !SUBMODULE_ROOTS.some((sm) => e.prefix.startsWith(`${sm}/`))
   )) {
     const one = all.find(
-      (f) => f.startsWith(x.prefix) && fs.lstatSync(path.join(REPO_ROOT, f)).isFile()
+      (f) => isExcluded(f, [x]) && fs.lstatSync(path.join(REPO_ROOT, f)).isFile()
     );
     if (one) out.add(one);
   }
@@ -110,7 +111,7 @@ function fixtureFiles(): { console: string[]; submodules: Map<string, string[]> 
       files.push(NAV_REL, ...NAV_SIBLINGS.map((f) => `${lib}/${f}`));
     }
     for (const x of EXCLUDED.filter((e) => e.prefix.startsWith(`${sm}/`))) {
-      const one = tracked(path.join(REPO_ROOT, sm)).find((f) => `${sm}/${f}`.startsWith(x.prefix));
+      const one = tracked(path.join(REPO_ROOT, sm)).find((f) => isExcluded(`${sm}/${f}`, [x]));
       if (one) files.push(`${sm}/${one}`);
     }
     if (files.length === 0) files.push(`${sm}/${tracked(path.join(REPO_ROOT, sm))[0]}`);

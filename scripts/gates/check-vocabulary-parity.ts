@@ -46,7 +46,7 @@
  * which lowers counts, removes entries that reached zero, lowers DEBT_CEILING in this file to match, and refuses to
  * add or raise anything (it diffs the old and new sets and aborts when the added side is not empty: the
  * composition trap). DEBT_CEILING equals the entry count; a longer list is red, a shorter one red until the ceiling
- * is lowered. EXCLUDED drops a prefix with a BLOCKER and a kind (`applied` migrations, which never change, or `historical` dated records that keep the words of their day), printed on every
+ * is lowered. EXCLUDED drops a directory (an entry ending in `/`) or one exact file with a BLOCKER and a kind (`applied` migrations, which never change, or `historical` dated records that keep the words of their day), printed on every
  * run, and an excluded prefix that matches no file is red, so an exclusion cannot outlive what it excuses.
  *
  * WHAT IT CANNOT SEE, said out loud: a command spelled through a variable (`rdc ${noun} login`), a retired path
@@ -205,7 +205,7 @@ export const NOT_SCANNED: ReadonlyArray<{ prefix: string; why: string }> = [
   ...NOT_SCANNED_UNDER_ROOTS,
 ];
 
-/** Prefixes dropped from the scan with a BLOCKER, printed on every run. A prefix matching no file is red. */
+/** Directories (ending in `/`) and single files dropped from the scan with a BLOCKER, printed on every run. An entry matching no file is red. */
 export const EXCLUDED: ReadonlyArray<{
   prefix: string;
   /** `applied`: a file that cannot change. `historical`: a dated record that must keep the words of its day. */
@@ -219,16 +219,10 @@ export const EXCLUDED: ReadonlyArray<{
       'BLOCKER: applied drizzle migrations are append-only and their SQL comments keep the command name of the day they shipped; a rewrite would change an applied migration',
   },
   {
-    prefix: 'docs/design/',
+    prefix: 'docs/design/spec/03-cli-contracts.md',
     kind: 'historical',
     blocker:
-      'BLOCKER: docs/design holds the dated design records of the CLI reshape and its contracts; they describe the commands as they were named when decided, and rewriting them would erase the record of what changed',
-  },
-  {
-    prefix: 'docs/ci-overhaul/',
-    kind: 'historical',
-    blocker:
-      'BLOCKER: docs/ci-overhaul holds the dated records of the CI overhaul and keeps the command names of the day it was written; a rewrite would falsify the history',
+      'BLOCKER: the P0 CLI contract record maps each pre-reshape command to its replacement, so it names the retired paths it retired; rewriting them would erase the record of what changed',
   },
   {
     prefix: 'packages/www/public/assets/tutorials/tutorial-backup-restore.cast',
@@ -243,6 +237,13 @@ export const EXCLUDED: ReadonlyArray<{
       'BLOCKER: a recorded terminal capture holds the output of the CLI build that was recorded, and re-recording needs the VM fleet and the narration pipeline, so the capture is replaced only when its tutorial is re-recorded',
   },
 ];
+
+/** Whether EXCLUDED drops `rel`: an entry ending in `/` drops its directory, any other entry that one file exactly. */
+export function isExcluded(rel: string, entries: ReadonlyArray<{ prefix: string }> = EXCLUDED) {
+  return entries.some((x) =>
+    x.prefix.endsWith('/') ? rel.startsWith(x.prefix) : rel === x.prefix
+  );
+}
 
 // ---------------------------------------------------------------- retired-path matching (pure)
 
@@ -1204,12 +1205,39 @@ function writeBaselineControls(add: (name: string, ok: boolean, detail?: unknown
   }
 }
 
+function exclusionControls(add: (name: string, ok: boolean, detail?: unknown) => void): void {
+  const historical = (prefix: string) => ({ prefix, kind: 'historical' as const, blocker: 'x' });
+  const dir = [historical('docs/old/')];
+  const file = [historical('docs/old/record.md')];
+  add('SILENT: a directory exclusion drops a file under it', isExcluded('docs/old/a/b.md', dir));
+  add(
+    'CONTROL: a file exclusion drops that file only, not a sibling sharing its name as a prefix',
+    isExcluded('docs/old/record.md', file) && !isExcluded('docs/old/record.md.bak', file)
+  );
+  add(
+    'CONTROL: a file exclusion leaves the rest of its directory scanned',
+    !isExcluded('docs/old/other.md', file)
+  );
+  add(
+    'CONTROL: no docs/design file other than the dated CLI contract record is excluded',
+    !isExcluded('docs/design/06-cli-reshape.md') &&
+      !isExcluded('docs/design/spec/12-carried-debt.md') &&
+      isExcluded('docs/design/spec/03-cli-contracts.md')
+  );
+  add(
+    'CONTROL: every EXCLUDED entry is a single file or a directory ending in /',
+    EXCLUDED.every((x) => x.prefix.endsWith('/') || path.extname(x.prefix) !== ''),
+    EXCLUDED.map((x) => x.prefix)
+  );
+}
+
 function controls(): ControlCase[] {
   const out: ControlCase[] = [];
   const add = (name: string, ok: boolean, detail?: unknown): void => {
     out.push({ name, ok, detail: ok ? undefined : JSON.stringify(detail ?? '').slice(0, 600) });
   };
   matcherControls(add);
+  exclusionControls(add);
   writeBaselineControls(add);
   tableControls(add);
   debtControls(add);
@@ -1273,7 +1301,7 @@ export function scanRetired(root: string, present: ReadonlyMap<string, boolean>)
   const all = [...files, ...submoduleFiles];
   for (const x of EXCLUDED) {
     const sm = SUBMODULE_ROOTS.find((s) => x.prefix.startsWith(`${s}/`));
-    if ((sm === undefined || present.get(sm)) && !all.some((f) => f.startsWith(x.prefix)))
+    if ((sm === undefined || present.get(sm)) && !all.some((f) => isExcluded(f, [x])))
       problems.push(
         `excluded prefix \`${x.prefix}\` matches no file; delete it from EXCLUDED in ${GATE_REL}`
       );
@@ -1282,7 +1310,7 @@ export function scanRetired(root: string, present: ReadonlyMap<string, boolean>)
   let read = 0;
   let excluded = 0;
   for (const rel of all) {
-    if (EXCLUDED.some((x) => rel.startsWith(x.prefix))) {
+    if (isExcluded(rel)) {
       excluded++;
       continue;
     }
