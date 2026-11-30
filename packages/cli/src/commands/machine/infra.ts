@@ -158,9 +158,9 @@ function registerInfraCore(infra: Command, program: Command): void {
     });
 }
 
-/** `machine infra cert pull|push|status|clear`. */
+/** `machine infra tls pull|push|status|clear`: the cached TLS certificates of the infra proxy. */
 function registerCertCache(infra: Command, program: Command): void {
-  const cert = infra.command('cert').description(t('commands.machine.infra.cert.description'));
+  const cert = infra.command('tls').description(t('commands.machine.infra.cert.description'));
 
   cert
     .command('pull')
@@ -268,7 +268,7 @@ function registerCertCache(infra: Command, program: Command): void {
     });
 }
 
-/** Register `machine infra {set,show,push}` + `machine infra cert {pull,push,status,clear}`. */
+/** Register `machine infra {set,show,push}` + `machine infra tls {pull,push,status,clear}`. */
 export function registerInfraCommands(machine: Command, program: Command): void {
   const infra = machine.command('infra').description(t('commands.machine.infra.description'));
   registerInfraCore(infra, program);

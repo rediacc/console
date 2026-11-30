@@ -56,7 +56,7 @@ let inflight: Promise<OtlpCredentials | null> | undefined;
  * Fetch the current OTLP credentials from the account server.
  *
  * `serverUrl` is the server the running command names (`config init --server`,
- * `subscription login --server`); without one, the server the active config
+ * `auth login --server`); without one, the server the active config
  * universe names (getConfiguredServerUrl).
  *
  * Returns `null` when:
@@ -94,7 +94,7 @@ export function fetchOtlpCredentials(serverUrl?: string): Promise<OtlpCredential
 
 /**
  * The OTLP credentials for the command about to run, as the CLI's preAction hook fetches them: from
- * the server the command names with `--server` (`config init`, `subscription login`), else from the
+ * the server the command names with `--server` (`config init`, `auth login`), else from the
  * server the config names. The command's arguments, anonymized by telemetry.ts, then go to the
  * OTLP endpoint that server hands out: the operator named that server for this command, and a dev
  * universe's telemetry stays off production.

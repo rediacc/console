@@ -49,9 +49,7 @@ function proxyClientFor(url: string): ProxyClient {
       const state = getSubscriptionTokenState();
       if (state.kind !== 'ready') {
         return Promise.reject(
-          new Error(
-            'Following a proxied job needs an account login. Run "rdc subscription login" first.'
-          )
+          new Error('Following a proxied job needs an account login. Run "rdc auth login" first.')
         );
       }
       return Promise.resolve(state.token.token);

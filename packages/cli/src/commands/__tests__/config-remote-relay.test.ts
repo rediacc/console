@@ -117,7 +117,7 @@ vi.mock('../../utils/errors.js', async (importOriginal) => ({
 }));
 
 const relay = await import('../config-remote-relay.js');
-const { registerRemoteCommands, rotateCek } = await import('../config-remote.js');
+const { registerVaultCommands, rotateCek } = await import('../config-remote.js');
 
 // ─── helpers ──────────────────────────────────────────────────────────────
 
@@ -224,8 +224,8 @@ async function drive<T>(p: Promise<T>, stepMs = 1000): Promise<T> {
 async function runEnable() {
   const program = new Command();
   program.exitOverride();
-  registerRemoteCommands(program.command('config'));
-  await program.parseAsync(['node', 'rdc', 'config', 'remote', 'enable']);
+  registerVaultCommands(program);
+  await program.parseAsync(['node', 'rdc', 'vault', 'enable']);
 }
 
 const errorText = () => errors.map((e) => (e instanceof Error ? e.message : String(e))).join('\n');
@@ -299,7 +299,7 @@ describe('relay link', () => {
 
 // ─── the whole enable over the relay ──────────────────────────────────────
 
-describe('config remote enable over the relay', () => {
+describe('vault enable over the relay', () => {
   it('prints the pairing code derived from the link key', async () => {
     server(() => Promise.reject(httpError(404)));
     await drive(runEnable());
@@ -482,7 +482,7 @@ describe('claim loop', () => {
     expect(error).toMatchObject({
       code: 'AUTH_REQUIRED',
       retryable: true,
-      guidance: expect.stringContaining('rdc config remote enable'),
+      guidance: expect.stringContaining('rdc vault enable'),
     });
   });
 
@@ -582,7 +582,7 @@ describe('Ctrl+C during the wait', () => {
 
 // ─── rotate-cek ───────────────────────────────────────────────────────────
 
-describe('config rotate-cek', () => {
+describe('vault rotate-key', () => {
   it('re-links over the relay helpers, not a loopback server', async () => {
     loaded.remote = { apiUrl: API, storeId: 's', configId: 'c', storageKeyId: 'k' };
     mockConfirm.mockResolvedValue(true);

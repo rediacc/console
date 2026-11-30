@@ -55,7 +55,7 @@ const {
   mockGetSubscriptionServerUrl: vi.fn(() => `http://localhost:${WK_ACCOUNT_DEV_PORT}`),
   mockGetSubscriptionScopeMismatch: vi.fn((token, configTeamName) => {
     if (configTeamName && token.teamName && configTeamName !== token.teamName) {
-      return `Stored subscription token is bound to team "${token.teamName}", but the current config team is "${configTeamName}". Run "rdc subscription login" again after selecting the correct team.`;
+      return `Stored subscription token is bound to team "${token.teamName}", but the current config team is "${configTeamName}". Run "rdc auth login" again after selecting the correct team.`;
     }
     return null;
   }),
@@ -168,7 +168,7 @@ const {
   executeMachineRefresh,
   executeRepoLicenseRefresh,
   resolveLoginToken,
-  registerSubscriptionCommands,
+  registerAuthCommands,
 } = await import('../subscription.js');
 const { Command } = await import('commander');
 
@@ -296,7 +296,7 @@ describe('subscription command helpers', () => {
     expect(mockReadMachineActivationStatus).not.toHaveBeenCalled();
   });
 
-  // Regression (2026-08-26): the account view's entire output IS the remote report, so a swallowed fetch error made `subscription status` exit 0 having printed nothing at all -- hiding a real, actionable server reason such as "Token is bound to a different IP address" on a token minted elsewhere.
+  // Regression (2026-08-26): the account view's entire output IS the remote report, so a swallowed fetch error made `plan status` exit 0 having printed nothing at all -- hiding a real, actionable server reason such as "Token is bound to a different IP address" on a token minted elsewhere.
   it('status surfaces the account server error instead of exiting silently', async () => {
     mockFetchLicenseReportOrThrow.mockRejectedValue(
       new Error('Token is bound to a different IP address')
@@ -923,9 +923,9 @@ describe('subscription command helpers', () => {
         if (stdin !== undefined) mockReadStdinValue.mockResolvedValue(stdin);
         const program = new Command();
         program.exitOverride();
-        registerSubscriptionCommands(program);
+        registerAuthCommands(program);
 
-        await program.parseAsync(['subscription', 'login', ...argv], { from: 'user' });
+        await program.parseAsync(['auth', 'login', ...argv], { from: 'user' });
 
         expect(mockHandleError).toHaveBeenCalledTimes(1);
         expect(String(mockHandleError.mock.calls[0][0])).toContain(

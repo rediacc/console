@@ -78,7 +78,7 @@ export class ServerE2eKeyUnavailableError extends Error {
     const remedy =
       reason === 'no-key'
         ? 'the server is misconfigured; check its X25519 key'
-        : `run "rdc subscription login --server ${serverUrl}" once the server answers`;
+        : `run "rdc auth login --server ${serverUrl}" once the server answers`;
     super(
       `No E2E key for account server ${serverUrl}: the active config holds none for it and ${why}. The baked-in key belongs to the production regions only; ${remedy}.`,
       options
@@ -119,7 +119,7 @@ const discoveredKeys = new Map<string, { keyId: string; publicKeySpki: string }>
  *    ServerE2eKeyUnavailableError.
  *
  * Nothing resolved from the config is cached in the process. A process-wide cache once let a
- * concurrent telemetry call pin a stale key before `subscription login` saved the right one, so
+ * concurrent telemetry call pin a stale key before `auth login` saved the right one, so
  * the login itself then sealed with the stale key.
  */
 export async function getServerKeyMaterial(serverUrl: string): Promise<ServerKeyMaterial> {

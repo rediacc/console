@@ -246,9 +246,9 @@ describe('a remote config, judged as the session names its member (D2)', () => {
     'config access add',
     'config delete',
     'config import-machine',
-    'config remote restore',
-    'config remote disable',
-    'subscription retire',
+    'vault restore',
+    'vault disable',
+    'plan retire',
   ] as const;
 
   it.each(REFUSED_WITHOUT_SESSION)(
@@ -267,9 +267,9 @@ describe('a remote config, judged as the session names its member (D2)', () => {
     for (const path of REFUSED_WITHOUT_SESSION) expect(live).toContain(path);
   });
 
-  /** `config remote disable --local` as Commander parses it from the contract's own option flags. */
+  /** `vault disable --local` as Commander parses it from the contract's own option flags. */
   function disableLocal(): Command {
-    const entry = getCommand('config remote disable');
+    const entry = getCommand('vault disable');
     const command = new Command('disable').exitOverride();
     for (const option of entry?.options ?? []) command.option(option.flags);
     return command.parse(['--local'], { from: 'user' });
@@ -303,13 +303,13 @@ describe('a remote config, judged as the session names its member (D2)', () => {
   ];
 
   it.each(SESSION_NOT_ANSWERED)(
-    "refuses a member's config remote disable --local on %s",
+    "refuses a member's vault disable --local on %s",
     async (_label, failure) => {
       mockIsAgent.mockReturnValue(false);
       state.adapter = { policyContext: () => Promise.reject(failure) };
-      await expect(
-        enforceRootCommand('config remote disable', undefined, disableLocal())
-      ).rejects.toBe(failure);
+      await expect(enforceRootCommand('vault disable', undefined, disableLocal())).rejects.toBe(
+        failure
+      );
     }
   );
 
@@ -329,12 +329,12 @@ describe('a remote config, judged as the session names its member (D2)', () => {
   ];
 
   it.each(SERVER_PATH_CLOSED)(
-    'leaves config remote disable --local unjudged when %s',
+    'leaves vault disable --local unjudged when %s',
     async (_label, failure) => {
       mockIsAgent.mockReturnValue(false);
       state.adapter = { policyContext: () => Promise.reject(failure) };
       await expect(
-        enforceRootCommand('config remote disable', undefined, disableLocal())
+        enforceRootCommand('vault disable', undefined, disableLocal())
       ).resolves.toBeUndefined();
     }
   );
@@ -601,11 +601,11 @@ describe('a remote config, judged as the session names its member (D2)', () => {
     });
   });
 
-  it('names only live commands as recovery commands, re-enrollment and subscription login among them', () => {
+  it('names only live commands as recovery commands, re-enrollment and auth login among them', () => {
     const live = new Set(CLI_CONTRACT.commands.map((c) => c.pathKey));
     for (const path of SESSION_RECOVERY_COMMANDS) expect(live).toContain(path);
-    expect(SESSION_RECOVERY_COMMANDS).toContain('config remote enable');
-    expect(SESSION_RECOVERY_COMMANDS).toContain('subscription login');
+    expect(SESSION_RECOVERY_COMMANDS).toContain('vault enable');
+    expect(SESSION_RECOVERY_COMMANDS).toContain('auth login');
   });
 });
 

@@ -163,7 +163,7 @@ function mintRefusal(outcome: Exclude<IssueOutcome, { kind: 'issued' }>): string
   }
 }
 
-/** `rdc server licence mint --request <f> --out <f>`, run online: the request's key becomes a signed cert file `--cert` accepts. */
+/** `rdc server cert mint --request <f> --out <f>`, run online: the request's key becomes a signed cert file `--cert` accepts. */
 export async function licenceMint(
   deps: ServerDeps,
   requestPath: string,

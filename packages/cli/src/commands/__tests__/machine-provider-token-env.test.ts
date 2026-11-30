@@ -20,16 +20,15 @@ import { registerProviderCommands } from '../machine/provider.js';
 async function add(args: string[]) {
   const program = new Command();
   program.exitOverride();
-  const machine = program.command('machine');
-  registerProviderCommands(machine, program);
-  machine.commands.forEach((c) => {
+  registerProviderCommands(program);
+  program.commands.forEach((c) => {
     c.exitOverride();
     c.commands.forEach((cc) => cc.exitOverride());
   });
-  await program.parseAsync(['machine', 'provider', 'add', ...args], { from: 'user' });
+  await program.parseAsync(['provider', 'add', ...args], { from: 'user' });
 }
 
-describe('machine provider add --token-env', () => {
+describe('provider add --token-env', () => {
   beforeEach(() => addCloudProvider.mockReset());
   afterEach(() => {
     delete process.env.TEST_PROVIDER_TOKEN;

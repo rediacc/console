@@ -1,5 +1,5 @@
 /**
- * A device-code login nobody approved in time is a retryable AUTH_REQUIRED that names `rdc subscription login`.
+ * A device-code login nobody approved in time is a retryable AUTH_REQUIRED that names `rdc auth login`.
  * Before 2026-09-26 it surfaced as VALIDATION_ERROR, not retryable, with the "Check command usage with --help"
  * guidance, although nothing about the command was wrong.
  */
@@ -54,7 +54,7 @@ describe('device-code login expiry', () => {
     expect(error).toMatchObject({
       code: 'AUTH_REQUIRED',
       retryable: true,
-      guidance: expect.stringContaining('rdc subscription login'),
+      guidance: expect.stringContaining('rdc auth login'),
     });
   });
 

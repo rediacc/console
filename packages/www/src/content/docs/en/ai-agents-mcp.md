@@ -168,7 +168,6 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `config_prune` | yes | Remove dead weight from the local config file at ~/.config/rediacc/&lt;config&gt;.json. |
 | `config_reconcile` | no | Rebuild the local state bucket from machine truth (renet list all). |
 | `config_show` | no | Show current config details |
-| `credits` | no | Show the remaining credit balance for this account. |
 | `datastore_list` | no | List named datastores, where they are attached, and what they hold. |
 | `datastore_snapshot_list` | no | List a datastore's snapshots. |
 | `datastore_status` | no | Show one datastore: its backend, attachment, usage, repositories and snapshots. |
@@ -183,7 +182,8 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `job_logs` | no | Replay or follow a detached job's event log |
 | `job_status` | no | Show a detached job's status |
 | `job_wait` | no | Wait up to 50 s for a job to finish. |
-| `legal` | no | Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. |
+| `legal_credits` | no | Show the remaining credit balance for this account. |
+| `legal_terms` | no | Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. |
 | `machine_access_show` | no | Show the access keys bound to a machine and the ranges each resolves to there |
 | `machine_add` | no | Register an existing machine you can reach over SSH. |
 | `machine_containers` | no | List Docker containers on a machine. |
@@ -193,9 +193,6 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `machine_health` | no | Check machine health for CI/CD pipelines. |
 | `machine_infra_show` | no | Show infrastructure configuration for a machine (base domain, public IPs, ports), shared TLS settings (cert email, CF DNS token), and Cloudflare zone ID |
 | `machine_list` | no | List machines |
-| `machine_provider_add` | no | Add a cloud provider |
-| `machine_provider_list` | no | List configured cloud providers for machine provisioning |
-| `machine_provider_remove` | yes | Remove a cloud provider configuration |
 | `machine_provision` | yes | Provision a new machine on a cloud provider using OpenTofu. |
 | `machine_prune` | yes | Remove orphaned datastore resources and stale snapshots from a machine. |
 | `machine_remove` | yes | Remove a machine from the config. |
@@ -205,6 +202,9 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `machine_services` | no | List rediacc-managed systemd services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid) |
 | `machine_setup` | no | Finish onboarding a machine: install renet and prepare it to host repositories. |
 | `machine_status` | no | Get connection details (ip, user, port, datastore), system info, containers (repository resolved to name, original in repository_guid, domain, autoRoute), services (repository resolved to name), repositories (name resolved from GUID, original in guid), and resource usage for a machine. |
+| `provider_add` | no | Add a cloud provider |
+| `provider_list` | no | List configured cloud providers for machine provisioning |
+| `provider_remove` | yes | Remove a cloud provider configuration |
 | `repo_admin_fsck` | no | Validate config refs (branches/HEAD) against the objects present on a machine; report dangling refs and orphan commits. |
 | `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |
 | `repo_checkout` | yes | Reflink-clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |
@@ -253,7 +253,7 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` only the loca
 | `config_list` | no | List all config files |
 | `forensics_verify` | no | Recompute the audit day-file hash chain and the signed forensics batch chains of an evidence directory (an rdc incident export directory) and list every gap and edit. |
 | `incident_export` | no | Write the incident's window to a directory: the incident record with its clocks, the merged timeline, the bytes-out aggregates, the raw chain manifest and the raw files it lists under their manifest keys. |
-| `machine_infra_cert_status` | no | Show cached certificate inventory |
+| `machine_infra_tls_status` | no | Show cached certificate inventory |
 | `server_status` | no | Show the health, tier, certificate and image of an installed server |
 | `version` | no | Print the CLI version, platform, update channel and the active license: the plan when logged in, "anonymous (FREE per repository)" without a login, and "unknown (server unreachable)" when the account server cannot be reached. |
 

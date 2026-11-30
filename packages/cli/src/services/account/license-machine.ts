@@ -148,7 +148,7 @@ export async function measureRepoSizeGb(
  *
  * renet passes `--all-datastores` on both reads, and that is a correctness fix rather than a convenience:
  * without it a scan sees only the machine's primary datastore, so every repo living in a NAMED datastore was
- * invisible to `subscription refresh` and to the license table. Those repos still expire, still block backups,
+ * invisible to `plan refresh` and to the license table. Those repos still expire, still block backups,
  * and still need renewal; they were simply never looked at. renet folds the primary and every attached named
  * datastore into one array, tagging each entry with the datastore it came from.
  */

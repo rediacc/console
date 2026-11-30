@@ -91,7 +91,7 @@ function noCredentialError(): CliExitError {
     next: {
       summary: t('feedback.noCredentialSummary'),
       options: [
-        { description: t('feedback.optionLogin'), run: 'rdc subscription login' },
+        { description: t('feedback.optionLogin'), run: 'rdc auth login' },
         { description: t('feedback.optionFree'), run: 'rdc repo create --help' },
       ],
     },

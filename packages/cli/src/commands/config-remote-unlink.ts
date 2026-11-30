@@ -1,5 +1,5 @@
 /**
- * `rdc config remote disable --local`: unlink a config on THIS device without the server, and the
+ * `rdc vault disable --local`: unlink a config on THIS device without the server, and the
  * guidance that leads there.
  *
  * `disable` is server-only by ruling: it pulls the newest server copy first, so a disable from a
@@ -56,7 +56,7 @@ export function storeCopyGone(configName: string, remote: RemoteConfig): Validat
       name: configName,
       configId: remote.configId,
       storeId: remote.storeId,
-      cmd: rdcCommand('config remote disable --local', configName),
+      cmd: rdcCommand('vault disable --local', configName),
     })
   );
 }
@@ -94,7 +94,7 @@ export function closedServerPath(
       t('commands.config.remote.disable.accessLost', {
         name: configName,
         error: error.message,
-        cmd: rdcCommand('config remote disable --local', configName),
+        cmd: rdcCommand('vault disable --local', configName),
       })
     );
   }
@@ -106,7 +106,7 @@ export function closedServerPath(
     t('commands.config.remote.disable.accessLost', {
       name: configName,
       error: error.message,
-      cmd: rdcCommand('config remote disable --local', configName),
+      cmd: rdcCommand('vault disable --local', configName),
     })
   );
 }
@@ -131,7 +131,7 @@ async function removeSlotSecret(storageKeyId: string, configName: string): Promi
   }
 }
 
-/** `config remote disable --local`. See the module doc for the contract. */
+/** `vault disable --local`. See the module doc for the contract. */
 export async function disableLocal(configName: string, opts: { yes?: boolean }): Promise<void> {
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
   const linked = await configFileStorage.load(configName);
@@ -145,7 +145,7 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
     throw new ValidationError(
       t('commands.config.remote.disable.localNoCache', {
         name: configName,
-        cmd: rdcCommand('config remote enable', configName),
+        cmd: rdcCommand('vault enable', configName),
       })
     );
   }

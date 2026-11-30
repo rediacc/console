@@ -76,8 +76,8 @@ function checkMachineSlots(checks: CheckResult[], report: LicenseReport): void {
   });
 }
 
-const REFRESH_HINT = 'rdc subscription refresh -m <machine>';
-const RETIRE_HINT = 'rdc subscription retire --expired (lists them; --apply retires)';
+const REFRESH_HINT = 'rdc plan refresh -m <machine>';
+const RETIRE_HINT = 'rdc plan retire --expired (lists them; --apply retires)';
 
 type LiveRow = { guid: string; machine: string | null };
 
@@ -143,7 +143,7 @@ async function scanForeignOnMachine(
 /**
  * The repo-licence row. A hard-expired licence of a repository this config holds fails: that repository needs a
  * refresh. One of a repository that is gone (deleted, or never in this config) only warns, and the hint names the
- * one command that clears it from the account's counts: `subscription refresh` re-issues licences of repositories
+ * one command that clears it from the account's counts: `plan refresh` re-issues licences of repositories
  * on a machine and never touches a deleted one. A licence another account server issued is never counted here: that
  * server keeps it alive, and an info row names it.
  */
@@ -161,7 +161,7 @@ function checkRepoLicenses(
       name,
       value: `info: ${foreign.size} expired, issued by another account server (${origins}), not counted`,
       status: 'ok',
-      hint: 'That server keeps them alive. `rdc subscription refresh -m <machine> --adopt-origin` moves them to this config deliberately',
+      hint: 'That server keeps them alive. `rdc plan refresh -m <machine> --adopt-origin` moves them to this config deliberately',
     });
   }
 }
@@ -220,7 +220,7 @@ export async function checkSubscription(): Promise<CheckSection> {
       name: t('commands.doctor.checks.subscriptionToken'),
       value: t('commands.doctor.notLoggedIn'),
       status: 'warn',
-      hint: 'Run: rdc subscription login',
+      hint: 'Run: rdc auth login',
     });
     return { title: t('commands.doctor.sections.subscription'), checks };
   }

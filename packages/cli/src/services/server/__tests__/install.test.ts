@@ -418,7 +418,7 @@ describe('a registered account (operator ruling 2026-11-23)', () => {
     expect(out.tier).toBe('licensed');
   });
 
-  it('a finished free-tier install is pointed at rdc server licence', async () => {
+  it('a finished free-tier install is pointed at rdc server cert apply', async () => {
     ensureStateDir();
     writeFileSync(
       recordFile(BASE.domain),

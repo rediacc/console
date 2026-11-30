@@ -56,7 +56,7 @@ export class RemoteLocalEditConflictError extends Error {
             cached: String(cachedVersion),
             server: String(serverVersion),
             changes,
-            cmd: rdcCommand('config remote refresh', configName),
+            cmd: rdcCommand('vault refresh', configName),
           })
         : t('commands.config.remote.localEditsUnverifiable', {
             config: configName,
@@ -64,7 +64,7 @@ export class RemoteLocalEditConflictError extends Error {
             server: String(serverVersion),
             changes,
             reason,
-            cmd: rdcCommand('config remote refresh', configName),
+            cmd: rdcCommand('vault refresh', configName),
           })
     );
     this.name = 'RemoteLocalEditConflictError';
@@ -217,7 +217,7 @@ async function refuseIfEditedSince(
 
 /**
  * The pointers at which the local file differs from the cache of `pulled`, or null when it does
- * not: what `config remote refresh` is about to discard, named before it does.
+ * not: what `vault refresh` is about to discard, named before it does.
  */
 export function localEditsAgainst(local: RdcConfig, pulled: PullResult): string | null {
   if (local.remote?.cachedVersion === undefined) return null;

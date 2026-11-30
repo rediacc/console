@@ -168,7 +168,7 @@ describe('CLI contract', () => {
     //
     // 89 -> 90: `rdc job wait` landed (PLAN-detached-jobs J5). It follows a machine job over SSH like the other `job *` verbs, which are proxy-capable and never detachable (they read the spool).
     //
-    // 90 -> 93: `repo permission grant`, `repo permission revoke` and `repo permission show` landed. Each runs a repository_permission_* renet function on the machine that holds the repository and is non-interactive, so all three are proxy-capable and detachable like `repo gpu grant`.
+    // 90 -> 93: `repo privilege grant`, `repo privilege revoke` and `repo privilege show` landed. Each runs a repository_permission_* renet function on the machine that holds the repository and is non-interactive, so all three are proxy-capable and detachable like `repo gpu grant`.
     //
     // 93 -> 94: `repo health` (PLAN-health-checks-local G3) runs repository_health on the machine that holds the repository, non-interactive, so proxy-capable and detachable like `repo status`.
     //
@@ -201,7 +201,7 @@ describe('CLI contract', () => {
       'repo sync upload',
       'repo sync download',
       'repo sync status',
-      'machine infra cert pull',
+      'machine infra tls pull',
       'cluster kubeconfig',
     ];
     // Rewrites the machine's authorized_keys, including the executor's own key's line: an executor never changes its own access (PLAN-ssh-key-source-ranges C1).
@@ -211,7 +211,7 @@ describe('CLI contract', () => {
     // The operator's credential or token drives them: the listing key, the passphrase checks and the repair's account calls (PLAN-backup-integrity C3 to C5, S2).
     excluded.push('backup churn');
     // `rdc server` finds the box through the caller's install record, drives child commands and prints the server's keys; `server install` is interactive (PLAN-enterprise-tenants C7).
-    excluded.push('server status', 'server upgrade', 'server backup', 'server licence');
+    excluded.push('server status', 'server upgrade', 'server backup', 'server cert apply');
     // Judged against every config the caller can read: an executor would judge against its own configs and could delete an image the caller's config names.
     excluded.push('repo admin orphan list', 'repo admin orphan delete');
 
@@ -284,13 +284,13 @@ describe('CLI contract', () => {
       'datastore create --backend=local|rbd',
       'datastore fork --writes=local|ceph',
       'machine converge --policy=epoch|always',
-      // A4 .choices() sweep: machine list --sort, machine provider add --ssh-key-format, repo migrate/pull/push --strategy, and the three vscode --server-provider commands are the eight enums added this wave.
+      // A4 .choices() sweep: machine list --sort, provider add --ssh-key-format, repo migrate/pull/push --strategy, and the three vscode --server-provider commands are the eight enums added this wave.
       'machine list --sort=name|ip|user|port|datastore',
-      'machine provider add --ssh-key-format=inline_list|resource_id',
       'ops down --backend=kvm|qemu|hyperv',
       'ops ssh --backend=kvm|qemu|hyperv',
       'ops status --backend=kvm|qemu|hyperv',
       'ops up --backend=kvm|qemu|hyperv',
+      'provider add --ssh-key-format=inline_list|resource_id',
       'repo merge --resolve=ours|theirs',
       'repo migrate --strategy=auto|physical|shared',
       'repo policy set --auto-grow=true|false',
@@ -386,7 +386,7 @@ describe('CLI contract', () => {
       'cluster destroy',
       'datastore list',
       'machine deprovision',
-      'machine infra cert push',
+      'machine infra tls push',
       'machine scan-keys',
       'vscode serve status',
       'vscode serve stop',

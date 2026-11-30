@@ -135,7 +135,7 @@ export function classifyDecryptFailure(
     t('commands.config.remote.undecryptableSession', {
       configId,
       detail,
-      cmd: rdcCommand('config remote enable', configName),
+      cmd: rdcCommand('vault enable', configName),
     })
   );
 }

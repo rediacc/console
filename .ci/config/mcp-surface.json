@@ -44,7 +44,7 @@
       "basis": "caller-disk",
       "reason": "Writes the incident's evidence directory to the caller's own disk."
     },
-    "machine infra cert status": {
+    "machine infra tls status": {
       "plane": "config",
       "verdict": "local",
       "basis": "caller-disk",

@@ -9,7 +9,7 @@ import {
   registerCompletionCommand,
 } from './commands/completion.js';
 import { registerConfigCommands } from './commands/config.js';
-import { registerCreditsCommand } from './commands/credits.js';
+import { registerVaultCommands } from './commands/config-remote.js';
 import { registerDatastoreCommands } from './commands/datastore.js';
 import { registerDoctorCommand } from './commands/doctor.js';
 import { registerExecutorDaemonCommands } from './commands/executor-daemon.js';
@@ -19,6 +19,7 @@ import { registerIncidentCommand } from './commands/incident.js';
 import { registerJobCommands } from './commands/job.js';
 import { registerLegalCommand } from './commands/legal.js';
 import { registerMachineCommands } from './commands/machine/index.js';
+import { registerProviderCommands } from './commands/machine/provider.js';
 import { registerMcpCommands } from './commands/mcp/index.js';
 import { registerOpsCommands } from './commands/ops/index.js';
 import { printPreviewBanner, registerPreviewCommand } from './commands/preview.js';
@@ -26,7 +27,11 @@ import { registerRepoCommands } from './commands/repo.js';
 import { registerServeCommand } from './commands/serve.js';
 import { registerServerCommands } from './commands/server.js';
 import { registerShortcuts } from './commands/shortcuts.js';
-import { registerSubscriptionCommands } from './commands/subscription.js';
+import {
+  registerAuthCommands,
+  registerNoticesCommand,
+  registerPlanCommands,
+} from './commands/subscription.js';
 import { registerTermCommands } from './commands/term.js';
 import { registerToolsCommands } from './commands/tools.js';
 import { registerUpdateCommand } from './commands/update.js';
@@ -340,9 +345,7 @@ export function createCli(): Command {
           getToken: () => {
             const state = getSubscriptionTokenState();
             if (state.kind !== 'ready') {
-              throw new Error(
-                'Proxy mode needs an account login. Run "rdc subscription login" first.'
-              );
+              throw new Error('Proxy mode needs an account login. Run "rdc auth login" first.');
             }
             return Promise.resolve(state.token.token);
           },
@@ -446,11 +449,12 @@ export function createCli(): Command {
   // Register all command groups
   registerJobCommands(cli);
   registerMachineCommands(cli);
+  registerProviderCommands(cli);
   registerBackupCommands(cli);
   registerRepoCommands(cli);
   registerConfigCommands(cli);
+  registerVaultCommands(cli);
   registerDoctorCommand(cli);
-  registerCreditsCommand(cli);
   registerLegalCommand(cli);
   registerFeedbackCommand(cli);
   registerIncidentCommand(cli);
@@ -465,7 +469,9 @@ export function createCli(): Command {
   registerPreviewCommand(cli);
   registerOpsCommands(cli);
   registerDatastoreCommands(cli);
-  registerSubscriptionCommands(cli);
+  registerAuthCommands(cli);
+  registerPlanCommands(cli);
+  registerNoticesCommand(cli);
   registerMcpCommands(cli);
   registerServeCommand(cli);
   registerServerCommands(cli);

@@ -121,7 +121,7 @@ function licenceDeps(restoredCli: string, names: Map<string, string>): LicenceDe
       const result = await runCli(restoredCli, [
         '--config',
         getEffectiveConfigName(),
-        'subscription',
+        'plan',
         'refresh',
         '--repo',
         `${repo}@${machine}`,

@@ -1,5 +1,5 @@
 /**
- * Enable/seed flow for `config remote enable` (split from config-remote.ts;
+ * Enable/seed flow for `vault enable` (split from config-remote.ts;
  * the one transport, the server relay, lives in config-remote-relay.ts).
  *
  * Validate the enrollment by pulling, seed a fresh store, and turn the local
@@ -57,7 +57,7 @@ export function requireLoginToken(apiUrl: string): string {
     throw new ValidationError(
       t('commands.config.remote.enable.loginRequired', {
         apiUrl: normalizeServerUrl(apiUrl),
-        cmd: rdcCommand('subscription login'),
+        cmd: rdcCommand('auth login'),
       })
     );
   }
@@ -114,7 +114,7 @@ export async function checkEnablePrerequisites(apiUrl: string): Promise<EnablePr
           t('commands.config.remote.enable.prereqMissing', { email: reqs.email }),
           ...missing.map((line) => `  - ${line}`),
           t('commands.config.remote.enable.prereqRetry', {
-            cmd: rdcCommand('config remote enable'),
+            cmd: rdcCommand('vault enable'),
           }),
         ].join('\n')
       );

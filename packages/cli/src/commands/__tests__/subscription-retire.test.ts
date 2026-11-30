@@ -1,5 +1,5 @@
 /**
- * `subscription retire <guid>`: the confirm gate, the prefix match, the in-config refusal, and the one
+ * `plan retire <guid>`: the confirm gate, the prefix match, the in-config refusal, and the one
  * retire route `repo delete` shares. `--expired`: lists by default, retires with `--apply`, and retires
  * only what the machines' listings prove gone.
  */
@@ -78,7 +78,7 @@ function setTty(value: boolean | undefined): void {
   Object.defineProperty(process.stdin, 'isTTY', { value, configurable: true });
 }
 
-describe('subscription retire', () => {
+describe('plan retire', () => {
   const originalTty = process.stdin.isTTY;
 
   beforeEach(() => {
@@ -234,7 +234,7 @@ describe('subscription retire', () => {
   });
 });
 
-describe('subscription retire --expired', () => {
+describe('plan retire --expired', () => {
   const LIVE_EXPIRED = '55555555-ffff-4fff-8fff-000000000005';
   const originalTty = process.stdin.isTTY;
   const opts = { expired: true };

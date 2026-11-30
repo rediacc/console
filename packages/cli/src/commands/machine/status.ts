@@ -354,7 +354,7 @@ function getSections(
  * renewal is failing but not why, and the why is what decides the next move: a
  * lapsed subscription is a billing problem, a revoked delegation cert is an
  * on-prem problem. The server's `code` is the stable identifier for that, so it
- * rides in the cell; the prose stays in `subscription status -m <machine>`.
+ * rides in the cell; the prose stays in `plan status -m <machine>`.
  */
 function formatRenewalOutcome(renewal: RuntimeRepoLicenseStatus['lastRenewal']): string {
   if (!renewal) return '-';

@@ -1,5 +1,5 @@
 /**
- * `subscription notices`: the account's notices store (licence expiry, backup health, renewals,
+ * `notices`: the account's notices store (licence expiry, backup health, renewals,
  * certificates, evaluations, Terms), read through the API-token route every CLI login can use.
  *
  * The server holds GUIDs and dates only. Names are joined here from the local config, and a GUID

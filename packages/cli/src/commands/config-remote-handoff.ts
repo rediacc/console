@@ -1,6 +1,6 @@
 /**
- * Handoff payload contract + X25519 helpers for `config remote enable` and
- * `config rotate-cek`.
+ * Handoff payload contract + X25519 helpers for `vault enable` and
+ * `vault rotate-key`.
  *
  * Lives in its own module so the round-trip contract test can import the
  * payload shape and decrypt path without dragging in commander. The portal

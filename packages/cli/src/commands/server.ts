@@ -1,5 +1,5 @@
 /**
- * `rdc server install|status|upgrade|backup|licence`: the self-hosted Rediacc account server
+ * `rdc server install|status|upgrade|backup|cert`: the self-hosted Rediacc account server
  * (Elite) as a repo on one machine. The engine lives in services/server; this file only parses.
  *
  * Not to be confused with `rdc serve` (commands/serve.ts), which runs this process as an executor.
@@ -230,11 +230,15 @@ function registerUpgrade(server: Command): void {
   );
 }
 
-function registerLicence(server: Command): void {
-  // `rdc server licence <domain>` applies a cert; `mint` is the one word that is a subcommand instead.
-  const licence = locatorOptions(
-    server
-      .command('licence')
+function registerCert(server: Command): void {
+  // `rdc server cert apply <domain>` applies a delegation certificate; `rdc server cert mint` issues one offline.
+  const cert = server
+    .command('cert')
+    .summary(t('commands.server.cert.descriptionShort'))
+    .description(t('commands.server.cert.description'));
+  locatorOptions(
+    cert
+      .command('apply')
       .summary(t('commands.server.licence.descriptionShort'))
       .description(t('commands.server.licence.description'))
       .argument('<domain>', t('commands.server.domainArgument'))
@@ -253,7 +257,7 @@ function registerLicence(server: Command): void {
       handleError(error);
     }
   });
-  licence
+  cert
     .command('mint')
     .summary(t('commands.server.licence.mint.descriptionShort'))
     .description(t('commands.server.licence.mint.description'))
@@ -317,7 +321,7 @@ export function registerServerCommands(program: Command): void {
   registerStatus(server);
   registerUpgrade(server);
   registerBackup(server);
-  registerLicence(server);
+  registerCert(server);
   registerBundle(server);
   program.addCommand(server);
 }

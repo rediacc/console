@@ -1,7 +1,7 @@
 /**
  * `refreshRepoLicenseIdentity` and a licence issued by another account server.
  *
- * `subscription refresh --repo <ref>` always reissued, so a config pointed at another server wrote its blob over the
+ * `plan refresh --repo <ref>` always reissued, so a config pointed at another server wrote its blob over the
  * repo's licence with a lower sequence and renet refused the repo as `sequence_regression` (the 2026-11-11 hostinger
  * incident, the sibling of the batch path). The real function runs; only the executor, the account server and the
  * subscription state are faked.

@@ -82,15 +82,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** Drive the real command tree, as `rdc subscription proxy-token ...` would. */
+/** Drive the real command tree, as `rdc auth token ...` would. */
 async function run(...args: string[]): Promise<void> {
-  const { registerSubscriptionCommands } = await import('../subscription.js');
+  const { registerAuthCommands } = await import('../subscription.js');
   const program = new Command().exitOverride();
-  registerSubscriptionCommands(program);
-  await program.parseAsync(['node', 'rdc', 'subscription', 'proxy-token', ...args]);
+  registerAuthCommands(program);
+  await program.parseAsync(['node', 'rdc', 'auth', 'token', ...args]);
 }
 
-describe('rdc subscription proxy-token', () => {
+describe('rdc auth token', () => {
   it('writes the minted token, and nothing else, to stdout', async () => {
     await run();
     expect(handleError).not.toHaveBeenCalled();

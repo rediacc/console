@@ -1,4 +1,4 @@
-/** The order of the "elsewhere" summary line of `subscription status --all`: deleted first, then most urgent. */
+/** The order of the "elsewhere" summary line of `plan status --all`: deleted first, then most urgent. */
 
 import { describe, expect, it, vi } from 'vitest';
 import type { LicenceRow } from '../../services/account/license-retire.js';

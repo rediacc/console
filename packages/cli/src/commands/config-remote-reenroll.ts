@@ -1,9 +1,9 @@
 /**
- * Re-enrollment of THIS device for a config that is already linked (`config remote enable` on a
+ * Re-enrollment of THIS device for a config that is already linked (`vault enable` on a
  * linked config).
  *
  * A linked config whose device credentials stopped working had no way back: every error of that
- * family names `rdc config remote enable`, which refused a linked config and named `disable`, and
+ * family names `rdc vault enable`, which refused a linked config and named `disable`, and
  * `disable` is server-only, so it needs the very credentials that are gone. The slot secret is the
  * usual casualty: the Linux kernel keyring that holds it does not outlive a reboot.
  *
@@ -266,7 +266,7 @@ function linkedApiUrl(linked: RemoteConfig, configName: string, requested?: stri
 }
 
 /**
- * `config remote enable` on a linked config whose enrollment is lost: obtain fresh credentials
+ * `vault enable` on a linked config whose enrollment is lost: obtain fresh credentials
  * the way a first enable does (the portal handoff, or a machine secret with `--machine-secret`) and
  * apply them with `reenrollDevice`.
  */

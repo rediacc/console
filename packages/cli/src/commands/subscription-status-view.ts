@@ -1,7 +1,7 @@
 /**
- * The human view of `subscription status`: a table of the repositories this config holds, one line
+ * The human view of `plan status`: a table of the repositories this config holds, one line
  * summarising every other licence the account tracks, and the `--all` table of those others, which
- * `subscription retire --expired` lists too.
+ * `plan retire --expired` lists too.
  */
 
 import { shortGuid } from '@rediacc/shared/config-schema';

@@ -1,5 +1,5 @@
 /**
- * `rdc config remote disable --local`, and where the server-backed commands name it.
+ * `rdc vault disable --local`, and where the server-backed commands name it.
  *
  * The dead end this file pins (operator ruling 2026-10-13): `disable` is server-only, so a linked
  * config whose store copy is gone, or whose account left the store, could never be unlinked. The
@@ -127,7 +127,7 @@ import { remoteTokenStorage } from '../../adapters/remote-token-storage.js';
 import { ConfigServerError } from '../../services/config/config-server-client.js';
 import { RemoteTokenRefreshError } from '../../services/config/device-token-refresh.js';
 import { mergeRemoteIntoCache } from '../../services/config/remote-cache.js';
-import { registerRemoteCommands } from '../config-remote.js';
+import { registerVaultCommands } from '../config-remote.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────
 
@@ -136,7 +136,7 @@ const STORE_ID = '11111111-1111-4111-8111-111111111111';
 const CONFIG_ID = '22222222-2222-4222-8222-222222222222';
 const KEY_ID = 'rdc:pk:02cb65bf-0000-4000-8000-000000000001';
 // The hint targets the config the failure is about (`--config <name>`), so a user who runs it as printed unlinks that config and not the default one.
-const unlink = () => `rdc --config ${active.name} config remote disable --local`;
+const unlink = () => `rdc --config ${active.name} vault disable --local`;
 
 let sequence = 0;
 
@@ -211,8 +211,8 @@ async function expectUntouched(before: string): Promise<void> {
 async function rdc(...args: string[]): Promise<void> {
   const program = new Command();
   program.exitOverride();
-  registerRemoteCommands(program);
-  await program.parseAsync(['node', 'rdc', 'remote', ...args]);
+  registerVaultCommands(program);
+  await program.parseAsync(['node', 'rdc', 'vault', ...args]);
 }
 
 async function refusal(...args: string[]): Promise<Error> {
@@ -221,7 +221,7 @@ async function refusal(...args: string[]): Promise<Error> {
     (e: unknown) => e
   );
   if (!(error instanceof Error)) {
-    throw new Error(`rdc config remote ${args.join(' ')} did not fail`);
+    throw new Error(`rdc vault ${args.join(' ')} did not fail`);
   }
   return error;
 }
@@ -258,7 +258,7 @@ afterEach(() => {
 
 // ─── Controls: the server-backed disable is unchanged ────────────────────
 
-describe('config remote disable with a healthy server (control)', () => {
+describe('vault disable with a healthy server (control)', () => {
   it('pulls, writes the server copy with every host-local section, and asks nothing', async () => {
     await linkedDevice();
     server.config = { ...pulledAtV5(), machines: { m2: { ip: '10.0.0.2', user: 'root' } } };
@@ -303,7 +303,7 @@ describe('config remote disable with a healthy server (control)', () => {
 
 // ─── The closed server path names the unlink ─────────────────────────────
 
-describe('config remote disable when the server path is closed for good', () => {
+describe('vault disable when the server path is closed for good', () => {
   const CLOSED: readonly (readonly [string, () => Error])[] = [
     ['the store no longer holds the config (404)', gone],
     ['the server forbids this account (403)', () => new ConfigServerError('Forbidden', 403)],
@@ -343,7 +343,7 @@ describe('config remote disable when the server path is closed for good', () => 
 
 // ─── The local-only unlink ───────────────────────────────────────────────
 
-describe('config remote disable --local', () => {
+describe('vault disable --local', () => {
   it('writes what the server-backed disable writes when the server holds the cached version', async () => {
     // Control: the server-backed disable, against a server that still holds version 5.
     await linkedDevice();
@@ -510,7 +510,7 @@ describe('config remote disable --local', () => {
 
 // ─── No secure storage: refused before any ceremony ──────────────────────
 
-describe('config remote on a device with no usable secure storage', () => {
+describe('vault on a device with no usable secure storage', () => {
   it('enable refuses before any portal link is produced', async () => {
     await writeConfigFile(unlinkedConfig());
     secureDown.message = 'set REDIACC_SECRET_STORE=file';

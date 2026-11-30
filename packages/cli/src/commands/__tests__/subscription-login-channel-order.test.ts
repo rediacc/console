@@ -49,12 +49,12 @@ vi.mock('../../utils/errors.js', async (orig) => ({
   },
 }));
 
-import { registerSubscriptionCommands } from '../subscription.js';
+import { registerAuthCommands } from '../subscription.js';
 
 async function runCommand(...args: string[]): Promise<void> {
   const program = new Command();
-  registerSubscriptionCommands(program);
-  await program.parseAsync(['node', 'rdc', 'subscription', ...args]);
+  registerAuthCommands(program);
+  await program.parseAsync(['node', 'rdc', 'auth', ...args]);
 }
 
 const runLogin = () => runCommand('login');
@@ -64,7 +64,7 @@ function channelAnnouncements(): number {
     .length;
 }
 
-describe('subscription login: the update channel is written after the new token', () => {
+describe('auth login: the update channel is written after the new token', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     h.events.length = 0;

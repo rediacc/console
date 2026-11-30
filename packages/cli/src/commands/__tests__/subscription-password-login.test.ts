@@ -1,5 +1,5 @@
 /**
- * Headless account login (`rdc subscription login` with REDIACC_LOGIN_EMAIL + REDIACC_LOGIN_PASSWORD
+ * Headless account login (`rdc auth login` with REDIACC_LOGIN_EMAIL + REDIACC_LOGIN_PASSWORD
  * or --password-stdin): the secrets come from the environment or stdin, and no secret appears in anything
  * printed.
  */
@@ -84,7 +84,7 @@ function stubServer(opts: Opts) {
   return calls;
 }
 
-describe('headless subscription login', () => {
+describe('headless auth login', () => {
   const saved: Record<string, string | undefined> = {};
   beforeEach(() => {
     vi.clearAllMocks();

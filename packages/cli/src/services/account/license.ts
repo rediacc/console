@@ -39,7 +39,7 @@ export type {
 /**
  * Fetch the account license report, propagating the server's own failure.
  *
- * The account view of `subscription status` renders nothing BUT this report, so
+ * The account view of `plan status` renders nothing BUT this report, so
  * a swallowed error there is indistinguishable from success: the verb exits 0
  * having printed nothing, and a real, actionable reason ("Token is bound to a
  * different IP address" on a token minted on another machine) is lost. Callers
@@ -330,7 +330,7 @@ export function refreshRepoLicenseIdentity(
     datastoreMount?: string;
     /**
      * Reissue even when the installed licence names another account server than this config's. Only the explicit
-     * moves set it (`subscription refresh --repo --adopt-origin`, a migration); without it such a licence is refused.
+     * moves set it (`plan refresh --repo --adopt-origin`, a migration); without it such a licence is refused.
      */
     adoptOrigin?: boolean;
   },

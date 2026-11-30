@@ -73,7 +73,7 @@ async function statusRow() {
   return section.checks.find((c) => c.value.toString().startsWith('PROFESSIONAL'));
 }
 
-describe('the doctor subscription status check', () => {
+describe('the doctor plan status check', () => {
   beforeEach(() => {
     report.current = base('ACTIVE');
   });
@@ -160,8 +160,8 @@ describe('the doctor repo-licence check', () => {
     const row = await licenceRow();
     expect(row?.status).toBe('warn');
     expect(row?.value).toContain('1 expired (none in this config)');
-    expect(row?.hint).toContain('rdc subscription retire --expired');
-    expect(row?.hint).not.toContain('subscription refresh');
+    expect(row?.hint).toContain('rdc plan retire --expired');
+    expect(row?.hint).not.toContain('plan refresh');
   });
 
   it('CONTROL: an expired licence of a repository this config holds still fails, naming both commands', async () => {
@@ -172,8 +172,8 @@ describe('the doctor repo-licence check', () => {
     const row = await licenceRow();
     expect(row?.status).toBe('fail');
     expect(row?.value).toContain('2 expired (1 in this config)');
-    expect(row?.hint).toContain('rdc subscription refresh -m <machine>');
-    expect(row?.hint).toContain('rdc subscription retire --expired');
+    expect(row?.hint).toContain('rdc plan refresh -m <machine>');
+    expect(row?.hint).toContain('rdc plan retire --expired');
   });
 
   it('an unreadable config keeps an expired licence failing instead of reading it as "none in this config"', async () => {
@@ -182,7 +182,7 @@ describe('the doctor repo-licence check', () => {
     try {
       const row = await licenceRow();
       expect(row?.status).toBe('fail');
-      expect(row?.hint).toContain('rdc subscription refresh -m <machine>');
+      expect(row?.hint).toContain('rdc plan refresh -m <machine>');
     } finally {
       config.unreadable = false;
     }
@@ -200,8 +200,8 @@ describe('the doctor repo-licence check', () => {
     };
     const row = await licenceRow();
     expect(row?.status).toBe('fail');
-    expect(row?.hint).toContain('rdc subscription refresh -m <machine>');
-    expect(row?.hint).toContain('rdc subscription retire --expired');
+    expect(row?.hint).toContain('rdc plan refresh -m <machine>');
+    expect(row?.hint).toContain('rdc plan retire --expired');
   });
 });
 

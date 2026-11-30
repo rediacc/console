@@ -25,9 +25,9 @@ describe('generate-skill-reference option defaults', () => {
       maxBuffer: 32 * 1024 * 1024,
     });
     const headings = out.split('\n').filter((line) => line.startsWith('### rdc '));
-    // `server licence <domain>` is invocable beside `server licence mint`: dropping the parent would hide its flags.
-    expect(headings).toContain('### rdc server licence <domain>');
-    expect(headings).toContain('### rdc server licence mint');
+    // `server cert apply <domain>` is invocable beside `server cert mint`: dropping the parent would hide its flags.
+    expect(headings).toContain('### rdc server cert apply <domain>');
+    expect(headings).toContain('### rdc server cert mint');
     // Control: a group with no action of its own (`server`, `config`) still has no section.
     expect(headings).not.toContain('### rdc server');
     expect(headings).not.toContain('### rdc config');

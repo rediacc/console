@@ -279,44 +279,6 @@ Roll the renet daemons that still run a replaced binary onto the installed one, 
 
 > MCP tool
 
-### rdc machine provider add <name>
-
-Add a cloud provider
-
-**Options:**
-
-- `--provider <source>`: Known provider source (e.g., linode/linode, hetznercloud/hcloud)
-- `--source <source>`: Custom OpenTofu provider source (e.g., vultr/vultr)
-- `--token-env <var>`: Name of the environment variable holding the provider API token; the token itself never goes on the command line
-- `--region <region>`: Default region for new machines
-- `--type <type>`: Default instance type/size
-- `--image <image>`: Default OS image
-- `--ssh-user <user>`: SSH username for new VMs (default: root)
-- `--resource <type>`: Custom: OpenTofu resource type for VM
-- `--label-attr <attr>`: Custom: attribute name for VM label
-- `--region-attr <attr>`: Custom: attribute name for region
-- `--size-attr <attr>`: Custom: attribute name for instance type
-- `--image-attr <attr>`: Custom: attribute name for OS image
-- `--ipv4-output <attr>`: Custom: output attribute for IPv4 address
-- `--ipv6-output <attr>`: Custom: output attribute for IPv6 address
-- `--ssh-key-attr <attr>`: Custom: attribute name for SSH keys
-- `--ssh-key-format <format>`: Custom: SSH key format (inline_list or resource_id)
-- `--ssh-key-resource <type>`: Custom: OpenTofu resource type for SSH keys
-
-> MCP tool
-
-### rdc machine provider remove <name>
-
-Remove a cloud provider configuration
-
-> MCP tool
-
-### rdc machine provider list
-
-List configured cloud providers
-
-> MCP tool
-
 ### rdc machine infra set <machine>
 
 Set infrastructure configuration for a machine (machine-specific: IPs, domain, ports; shared: cert email, CF DNS token)
@@ -349,7 +311,7 @@ Push infrastructure config to machine (Traefik proxy, router, Cloudflare DNS). R
 
 > MCP excluded: Applies the infra block to the machine: provisions cloud resources, public DNS and TLS. It spends real money and changes what the world can reach.
 
-### rdc machine infra cert pull <machine>
+### rdc machine infra tls pull <machine>
 
 Download and cache TLS certificates from a machine
 
@@ -360,7 +322,7 @@ Download and cache TLS certificates from a machine
 
 > MCP excluded: Moves TLS key material into the local cert cache. Key material is not agent surface.
 
-### rdc machine infra cert push <machine>
+### rdc machine infra tls push <machine>
 
 Upload cached TLS certificates to a machine
 
@@ -370,13 +332,13 @@ Upload cached TLS certificates to a machine
 
 > MCP excluded: Moves TLS key material onto the machine. Key material is not agent surface.
 
-### rdc machine infra cert status
+### rdc machine infra tls status
 
 Show cached certificate inventory
 
 > MCP tool
 
-### rdc machine infra cert clear
+### rdc machine infra tls clear
 
 Remove the certificate cache
 
@@ -420,6 +382,44 @@ Write the access keys bound to a machine into its authorized_keys, adopting an e
 - `--dry-run`: Show the changes without writing
 
 > MCP excluded: Rewrites the machine's authorized_keys from the config's access bindings. Who can log in is an operator decision.
+
+### rdc provider add <name>
+
+Add a cloud provider
+
+**Options:**
+
+- `--provider <source>`: Known provider source (e.g., linode/linode, hetznercloud/hcloud)
+- `--source <source>`: Custom OpenTofu provider source (e.g., vultr/vultr)
+- `--token-env <var>`: Name of the environment variable holding the provider API token; the token itself never goes on the command line
+- `--region <region>`: Default region for new machines
+- `--type <type>`: Default instance type/size
+- `--image <image>`: Default OS image
+- `--ssh-user <user>`: SSH username for new VMs (default: root)
+- `--resource <type>`: Custom: OpenTofu resource type for VM
+- `--label-attr <attr>`: Custom: attribute name for VM label
+- `--region-attr <attr>`: Custom: attribute name for region
+- `--size-attr <attr>`: Custom: attribute name for instance type
+- `--image-attr <attr>`: Custom: attribute name for OS image
+- `--ipv4-output <attr>`: Custom: output attribute for IPv4 address
+- `--ipv6-output <attr>`: Custom: output attribute for IPv6 address
+- `--ssh-key-attr <attr>`: Custom: attribute name for SSH keys
+- `--ssh-key-format <format>`: Custom: SSH key format (inline_list or resource_id)
+- `--ssh-key-resource <type>`: Custom: OpenTofu resource type for SSH keys
+
+> MCP tool
+
+### rdc provider remove <name>
+
+Remove a cloud provider configuration
+
+> MCP tool
+
+### rdc provider list
+
+List configured cloud providers
+
+> MCP tool
 
 ### rdc backup strategy set <strategy>
 
@@ -1905,7 +1905,7 @@ Withdraw a CDI device from the repository's containers. Containers that already 
 - `--device <cdi-name>`: Fully qualified CDI device name (e.g. nvidia.com/gpu=all)
 - `--debug`: Enable debug output
 
-### rdc repo permission grant <ref>
+### rdc repo privilege grant <ref>
 
 Let the repository's Rediaccfile up() and down() reach a path, or run as root. --root is refused to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started.
 
@@ -1915,7 +1915,7 @@ Let the repository's Rediaccfile up() and down() reach a path, or run as root. -
 - `--path <path>`: Absolute path up() and down() may reach, PATH[:ro|:rw] (read-only by default)
 - `--debug`: Enable debug output
 
-### rdc repo permission revoke <ref>
+### rdc repo privilege revoke <ref>
 
 Withdraw a lifecycle path grant, or the root grant, from the repository. The next up() and down() run with what remains.
 
@@ -1925,7 +1925,7 @@ Withdraw a lifecycle path grant, or the root grant, from the repository. The nex
 - `--path <path>`: Absolute path to withdraw
 - `--debug`: Enable debug output
 
-### rdc repo permission show <ref>
+### rdc repo privilege show <ref>
 
 Show whether the repository's up() and down() run as root, and which paths they may reach.
 
@@ -2027,16 +2027,6 @@ Rebuild runtime state from machine truth. Fixes stale attach and routing data.
 
 > MCP tool
 
-### rdc config rotate-cek
-
-Rotate the organization config-encryption key
-
-**Options:**
-
-- `--api-url <url>`: Account server URL
-
-> MCP excluded: Rotates the org config-encryption key; destructive and human-driven (portal wizard).
-
 ### rdc config ssh set
 
 Set SSH key for the current config
@@ -2092,50 +2082,6 @@ Set the source ranges every access key uses unless the key or its machine bindin
 List the config's access keys
 
 > MCP tool
-
-### rdc config remote enable
-
-Link this config to remote encrypted storage
-
-**Options:**
-
-- `--machine-secret <id>`: Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line
-- `--api-url <url>`: Account server URL
-- `--force`: Replace differing local content with the server copy without confirmation
-- `--config-id <id>`: Attach to this existing config of the store instead of creating a new entry
-
-### rdc config remote disable
-
-Disconnect from remote storage and save config locally
-
-**Options:**
-
-- `--local`: Unlink on this device only, from the cached copy, without contacting the server
-- `-y, --yes`: Skip confirmation prompt
-
-### rdc config remote status
-
-Show remote connection status
-
-### rdc config remote versions
-
-List the earlier versions of this config kept on the server
-
-**Options:**
-
-- `--explain`: Show the JSON pointers each version changed, from the versions the server kept
-
-### rdc config remote restore <version>
-
-Publish an earlier version of this config as its newest version
-
-**Options:**
-
-- `-y, --yes`: Skip confirmation prompt
-
-### rdc config remote refresh
-
-Force re-fetch config from remote storage
 
 ### rdc config field get
 
@@ -2235,6 +2181,60 @@ Copy one machine from another config into the active config: the machine entry w
 
 > MCP excluded: Copies a machine and its repositories between named configs; config mutation, use CLI directly
 
+### rdc vault enable
+
+Link this config to remote encrypted storage
+
+**Options:**
+
+- `--machine-secret <id>`: Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line
+- `--api-url <url>`: Account server URL
+- `--force`: Replace differing local content with the server copy without confirmation
+- `--config-id <id>`: Attach to this existing config of the store instead of creating a new entry
+
+### rdc vault disable
+
+Disconnect from remote storage and save config locally
+
+**Options:**
+
+- `--local`: Unlink on this device only, from the cached copy, without contacting the server
+- `-y, --yes`: Skip confirmation prompt
+
+### rdc vault status
+
+Show remote connection status
+
+### rdc vault versions
+
+List the earlier versions of this config kept on the server
+
+**Options:**
+
+- `--explain`: Show the JSON pointers each version changed, from the versions the server kept
+
+### rdc vault restore <version>
+
+Publish an earlier version of this config as its newest version
+
+**Options:**
+
+- `-y, --yes`: Skip confirmation prompt
+
+### rdc vault refresh
+
+Force re-fetch config from remote storage
+
+### rdc vault rotate-key
+
+Rotate the organization config-encryption key
+
+**Options:**
+
+- `--api-url <url>`: Account server URL
+
+> MCP excluded: Rotates the org config-encryption key; destructive and human-driven (portal wizard).
+
 ### rdc doctor
 
 Run diagnostic checks on the CLI environment: Node.js version, renet binary availability, config file validity, SSH key status, and network connectivity. Outputs a structured health report with pass/fail indicators.
@@ -2245,7 +2245,17 @@ Run diagnostic checks on the CLI environment: Node.js version, renet binary avai
 
 > MCP excluded: Diagnoses local CLI installation, not a remote operation
 
-### rdc credits
+### rdc legal terms
+
+Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc credits --licenses.
+
+**Options:**
+
+- `--json`: Print machine-readable JSON
+
+> MCP tool
+
+### rdc legal credits
 
 Print the third-party components bundled with rdc: the binaries renet embeds and conveys (CRIU, rsync), the embedded Node.js runtime, and the bundled npm dependencies. Shows versions, SPDX license identifiers, and the exact-version source archive URLs required for GPL compliance. Use --licenses to print the full THIRD_PARTY_LICENSES text bundled with release builds.
 
@@ -2253,16 +2263,6 @@ Print the third-party components bundled with rdc: the binaries renet embeds and
 
 - `--licenses`: Print the full THIRD_PARTY_LICENSES text bundled with release builds
 - `--output <format>`: Output format (json)
-
-> MCP tool
-
-### rdc legal
-
-Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc credits --licenses.
-
-**Options:**
-
-- `--json`: Print machine-readable JSON
 
 > MCP tool
 
@@ -2500,7 +2500,7 @@ List the servers that run the preview's renet, ask, and switch exactly those bac
 
 Show the active preview, its licence end date, the servers on its renet and the way back.
 
-### rdc subscription login
+### rdc auth login
 
 Authenticate via browser or API token
 
@@ -2510,7 +2510,7 @@ Authenticate via browser or API token
 - `--password-stdin`: Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)
 - `--server <url>`: Account server URL
 
-### rdc subscription register
+### rdc auth register
 
 Create an account in the browser (email pre-filled) and log in
 
@@ -2519,11 +2519,11 @@ Create an account in the browser (email pre-filled) and log in
 - `--email <address>`: Email address to pre-fill on the sign-up page
 - `--server <url>`: Account server URL
 
-### rdc subscription logout
+### rdc auth logout
 
 Clear stored subscription token
 
-### rdc subscription proxy-token
+### rdc auth token
 
 Mint a short-lived proxy:exec token from this device's login, for --proxy
 
@@ -2531,7 +2531,11 @@ Mint a short-lived proxy:exec token from this device's login, for --proxy
 
 - `--json`: Print JSON with the token and its expiresAt
 
-### rdc subscription status
+### rdc auth status
+
+Show who this device is signed in as: the config, the account server, the organization, team and subscription of the token, and where the token comes from. Read locally; the plan and its licenses are under rdc plan status.
+
+### rdc plan status
 
 Show subscription, and license state for a machine.
 
@@ -2540,17 +2544,7 @@ Show subscription, and license state for a machine.
 - `-m, --machine <name>`: Machine name
 - `--all`: Also list the licenses of deleted repositories and of repositories not in this config
 
-### rdc subscription notices
-
-List the account's notices: license expiry, backup health, renewals, certificates and Terms.
-
-**Options:**
-
-- `--all`: Include dismissed notices and every page, not only the last 30 days
-- `--unread`: Only notices not yet read
-- `--mark-read`: Mark the listed notices as read
-
-### rdc subscription retire [guid]
+### rdc plan retire [guid]
 
 Retire the license of a repository that is gone, so it leaves the license counts and notices.
 
@@ -2560,7 +2554,7 @@ Retire the license of a repository that is gone, so it leaves the license counts
 - `--expired`: List every hard-expired license of a repository that is gone: deleted, not in this config, or absent from its machine
 - `--apply`: With --expired: retire the listed licenses (without it, --expired only lists them)
 
-### rdc subscription refresh
+### rdc plan refresh
 
 Refresh licenses from the account server.
 
@@ -2569,6 +2563,18 @@ Refresh licenses from the account server.
 - `-m, --machine <name>`: Machine name
 - `--repo <ref>`: Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)
 - `--adopt-origin`: Reissue licenses another account server issued from this config's account server, moving them over. Without it such licenses are left untouched.
+
+### rdc notices
+
+List the account's notices: license expiry, backup health, renewals, certificates and Terms.
+
+**Options:**
+
+- `--all`: Include dismissed notices and every page, not only the last 30 days
+- `--unread`: Only notices not yet read
+- `--mark-read`: Mark the listed notices as read
+
+> MCP excluded: Account notices of this sign-in; local concern.
 
 ### rdc mcp serve
 
@@ -2670,7 +2676,7 @@ Print the recovery bundle (the keys) of an installed server, or write it to a fi
 
 > MCP excluded: Prints the server's private keys; they must not land in an agent transcript.
 
-### rdc server licence <domain>
+### rdc server cert apply <domain>
 
 Move a free-tier server to a delegation certificate from the logged-in account, or from --cert
 
@@ -2682,7 +2688,7 @@ Move a free-tier server to a delegation certificate from the logged-in account, 
 
 > MCP excluded: Mints a delegation certificate and restarts the account server; use the CLI.
 
-### rdc server licence mint
+### rdc server cert mint
 
 Mint a licence certificate for an offline box's request (run online, logged in)
 

@@ -187,7 +187,7 @@ describe('rdc feedback report', () => {
       (e: unknown) => e as { next: { options: { run: string }[] } }
     );
     expect(error.next.options.map((o) => o.run)).toEqual([
-      'rdc subscription login',
+      'rdc auth login',
       'rdc repo create --help',
     ]);
   });

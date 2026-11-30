@@ -66,8 +66,8 @@ const badPreviewFlags = (cmds: Cmd[], prev: Prev): string[] =>
     .map(([k]) => k);
 
 describe('command safety table', () => {
-  it('walks 241 commands', () => {
-    expect(COMMANDS.length).toBe(241);
+  it('walks 242 commands', () => {
+    expect(COMMANDS.length).toBe(242);
   });
 
   it('has a severity for every command, and the check names a missing one', () => {
@@ -140,11 +140,11 @@ describe('command safety table', () => {
     expect(COMMAND_SEVERITY['repo prune']).toBe('destructive');
     expect(COMMAND_PREVIEW['repo prune']).toEqual({ flag: 'apply', polarity: 'default' });
     expect(COMMAND_PREVIEW['repo gc']).toEqual({ flag: 'apply', polarity: 'default' });
-    expect(COMMAND_SEVERITY['subscription retire']).toBe('destructive');
-    expect(COMMAND_PREVIEW['subscription retire']).toEqual({ flag: 'apply', polarity: 'default' });
+    expect(COMMAND_SEVERITY['plan retire']).toBe('destructive');
+    expect(COMMAND_PREVIEW['plan retire']).toEqual({ flag: 'apply', polarity: 'default' });
   });
 
-  it('previews every --dry-run command: 22 opt-in rows plus repo gc, repo prune and subscription retire', () => {
+  it('previews every --dry-run command: 22 opt-in rows plus repo gc, repo prune and plan retire', () => {
     expect(Object.keys(COMMAND_PREVIEW).length).toBe(25);
     expect(COMMANDS.filter((c) => c.longs.includes('dry-run')).length).toBe(22);
     expect(dryRunProblems(COMMANDS, COMMAND_PREVIEW)).toEqual([]);

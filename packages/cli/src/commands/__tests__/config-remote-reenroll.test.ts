@@ -1,9 +1,9 @@
 /**
- * `rdc config remote enable` on a config that is ALREADY linked.
+ * `rdc vault enable` on a config that is ALREADY linked.
  *
  * The dead end this file pins (operator, 2026-10-13): the slot secret lives in the Linux kernel
  * keyring, which a reboot empties. Every command then failed with "re-authenticate with
- * `rdc config remote enable`", enable refused a linked config and named `disable`, and `disable`
+ * `rdc vault enable`", enable refused a linked config and named `disable`, and `disable`
  * needs the same missing secret. Enable now enrolls THIS device again for the same store when its
  * credentials are lost, and still refuses while they work.
  *
@@ -202,7 +202,7 @@ import {
 import { remoteTokenStorage } from '../../adapters/remote-token-storage.js';
 import { RemoteTokenRefreshError } from '../../services/config/device-token-refresh.js';
 import { outputService } from '../../services/core/output.js';
-import { registerRemoteCommands } from '../config-remote.js';
+import { registerVaultCommands } from '../config-remote.js';
 
 // ─── Fixtures ────────────────────────────────────────────────────────────
 
@@ -301,8 +301,8 @@ function reboot(): void {
 async function rdc(...args: string[]): Promise<void> {
   const program = new Command();
   program.exitOverride();
-  registerRemoteCommands(program);
-  await program.parseAsync(['node', 'rdc', 'remote', ...args]);
+  registerVaultCommands(program);
+  await program.parseAsync(['node', 'rdc', 'vault', ...args]);
 }
 
 async function refusal(...args: string[]): Promise<Error> {
@@ -310,8 +310,7 @@ async function refusal(...args: string[]): Promise<Error> {
     () => undefined,
     (e: unknown) => e
   );
-  if (!(error instanceof Error))
-    throw new Error(`rdc config remote ${args.join(' ')} did not fail`);
+  if (!(error instanceof Error)) throw new Error(`rdc vault ${args.join(' ')} did not fail`);
   return error;
 }
 
@@ -345,7 +344,7 @@ beforeEach(async () => {
 
 // ─── Controls: what must hold with or without the re-enrollment ──────────
 
-describe('config remote enable on a linked config: controls', () => {
+describe('vault enable on a linked config: controls', () => {
   it('reads through a working enrollment (the harness answers like the server)', async () => {
     await enrolledDevice();
     await rdc('refresh');
@@ -369,7 +368,7 @@ describe('config remote enable on a linked config: controls', () => {
 
     expect(relay.runs).toBe(0);
     expect(account.enrollCalls).toBe(0);
-    const named = /rdc (?:--config \S+ )?config remote (\w+)/.exec(error.message)?.[1];
+    const named = /rdc (?:--config \S+ )?vault (\w+)/.exec(error.message)?.[1];
     expect(named).toBe('disable');
     await rdc(named as string);
     expect((await readConfigFile()).remote).toBeUndefined();
@@ -378,7 +377,7 @@ describe('config remote enable on a linked config: controls', () => {
 
 // ─── The way back ────────────────────────────────────────────────────────
 
-describe('config remote enable on a linked config whose slot secret is gone', () => {
+describe('vault enable on a linked config whose slot secret is gone', () => {
   it('enrolls this device again for the same store, and the next pull succeeds', async () => {
     await enrolledDevice();
     reboot();
@@ -414,7 +413,7 @@ describe('config remote enable on a linked config whose slot secret is gone', ()
     relay.payload = handoff();
 
     const error = await refusal('refresh');
-    const named = /rdc (?:--config \S+ )?config remote (\w+)/.exec(error.message)?.[1];
+    const named = /rdc (?:--config \S+ )?vault (\w+)/.exec(error.message)?.[1];
     expect(named).toBeDefined();
 
     await rdc(named as string);
@@ -488,7 +487,7 @@ describe('config remote enable on a linked config whose slot secret is gone', ()
 
     const error = await refusal('enable');
     expect(error.message).toContain(CONFIG_ID);
-    expect(error.message).toContain(`rdc --config ${active.name} config remote disable --local`);
+    expect(error.message).toContain(`rdc --config ${active.name} vault disable --local`);
     expect(pushSpy).not.toHaveBeenCalled();
     expect(secureMem.size).toBe(0);
   });
@@ -505,7 +504,7 @@ describe('config remote enable on a linked config whose slot secret is gone', ()
   });
 });
 
-describe('config remote enable --machine-secret on a linked config whose slot secret is gone', () => {
+describe('vault enable --machine-secret on a linked config whose slot secret is gone', () => {
   const SECRET = generateMachineSecret();
   const SECRET_ID = '55555555-5555-4555-8555-555555555555';
 
@@ -574,7 +573,7 @@ describe('config remote enable --machine-secret on a linked config whose slot se
   });
 });
 
-describe('config remote enable on a linked config: other lost and not-lost enrollments', () => {
+describe('vault enable on a linked config: other lost and not-lost enrollments', () => {
   it('enrolls again when the token file is gone', async () => {
     await enrolledDevice();
     await remoteTokenStorage.delete(active.name);
@@ -664,7 +663,7 @@ describe('config remote enable on a linked config: other lost and not-lost enrol
     relay.payload = handoff();
 
     const error = await refusal('enable');
-    expect(error.message).toContain(`rdc --config ${active.name} config remote disable --local`);
+    expect(error.message).toContain(`rdc --config ${active.name} vault disable --local`);
     expect(error.message).toContain(CONFIG_ID);
     expect(error.message).toContain(STORE_ID);
     expect(error.message).not.toBe('Config not found');
@@ -674,9 +673,9 @@ describe('config remote enable on a linked config: other lost and not-lost enrol
   });
 });
 
-// ─── `config remote status` reports whether this device can open the store ──
+// ─── `vault status` reports whether this device can open the store ──
 
-describe('config remote status: can this device open the store', () => {
+describe('vault status: can this device open the store', () => {
   const printed = () => {
     const calls = vi.mocked(outputService.print).mock.calls;
     return calls[calls.length - 1][0] as Record<string, unknown>;
@@ -690,7 +689,7 @@ describe('config remote status: can this device open the store', () => {
     await enrolledDevice();
     await rdc('status');
     expect(printed()).toMatchObject({ status: 'connected', deviceCanOpen: true });
-    expect(messages.join('\n')).not.toContain('config remote enable');
+    expect(messages.join('\n')).not.toContain('vault enable');
   });
 
   it('reads device-key-missing with deviceCanOpen false, and names enable, once the keyring is empty', async () => {
@@ -703,7 +702,7 @@ describe('config remote status: can this device open the store', () => {
       deviceCanOpen: false,
       storeId: STORE_ID,
     });
-    expect(messages.join('\n')).toContain(`rdc --config ${active.name} config remote enable`);
+    expect(messages.join('\n')).toContain(`rdc --config ${active.name} vault enable`);
     expect(messages.join('\n')).toContain('its key is gone');
   });
 
@@ -720,7 +719,7 @@ describe('config remote status: can this device open the store', () => {
     const text = messages.join('\n');
     expect(text).toContain('has not enrolled this config');
     expect(text).not.toContain('its key is gone');
-    expect(text).toContain(`rdc --config ${active.name} config remote enable`);
+    expect(text).toContain(`rdc --config ${active.name} vault enable`);
   });
 
   // A healthy local key says nothing about the server, so "connected" still needs the session probe.
@@ -749,7 +748,7 @@ describe('config remote status: can this device open the store', () => {
     await rdc('status');
     expect(printed()).toMatchObject({ status: 'device-cannot-open', deviceCanOpen: false });
     const text = messages.join('\n');
-    expect(text).toContain(`rdc --config ${active.name} config remote enable`);
+    expect(text).toContain(`rdc --config ${active.name} vault enable`);
     expect(text).not.toContain('key is gone');
   });
 

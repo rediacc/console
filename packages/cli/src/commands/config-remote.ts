@@ -181,7 +181,7 @@ async function showStatus(configName: string, format: OutputFormat): Promise<voi
     const enrolledHere = await remoteTokenStorage.enrolledHere(configName);
     outputService.warn(
       t(accessLossKey(accessLoss, enrolledHere), {
-        cmd: rdcCommand('config remote enable', configName),
+        cmd: rdcCommand('vault enable', configName),
       })
     );
   }
@@ -323,7 +323,7 @@ async function restoreVersion(
  * organization, so the server gates it behind a 2FA-backed, freshly
  * re-authenticated (elevated) portal session, and the CLI holds config tokens,
  * never a portal session. So this command drives the browser, exactly as
- * `config remote enable` already does for the other session-gated config steps.
+ * `vault enable` already does for the other session-gated config steps.
  *
  * Two browser trips, and both are load-bearing:
  *   1. The wizard, which performs the rotation.
@@ -332,7 +332,7 @@ async function restoreVersion(
  *      Without step 2 the local config still holds the OLD key and every
  *      subsequent pull would fail to decrypt.
  */
-/** How long `rotate-cek` waits for the browser wizard, and how often it asks the server. */
+/** How long `vault rotate-key` waits for the browser wizard, and how often it asks the server. */
 const ROTATION_WAIT_MS = 30 * 60 * 1000;
 const ROTATION_POLL_MS = 5000;
 
@@ -399,7 +399,7 @@ export async function rotateCek(configName: string, apiUrl: string): Promise<voi
     throw new ValidationError(t('commands.config.rotateCek.timedOut'));
   }
 
-  // The rotation revoked this device's key. Re-acquire it over the same relay `config remote enable` uses; the pointer file is already correct, so only the stored token + wrapped CEK are replaced.
+  // The rotation revoked this device's key. Re-acquire it over the same relay `vault enable` uses; the pointer file is already correct, so only the stored token + wrapped CEK are replaced.
   outputService.info(t('commands.config.rotateCek.resync'));
   const payload = await runRelayHandoff(apiUrl, loginToken, undefined);
   const stored = await storeHandoffCredentials(payload, configName);
@@ -459,13 +459,15 @@ async function enableFirst(
   }
 }
 
-export function registerRemoteCommands(configCommand: Command): void {
-  const remote = configCommand
-    .command('remote')
-    .description(t('commands.config.remote.description'));
+/** `rdc vault enable|disable|status|versions|restore|refresh|rotate-key`: the encrypted config store synced through the account server. */
+export function registerVaultCommands(program: Command): void {
+  const vault = program
+    .command('vault')
+    .summary(t('commands.vault.descriptionShort'))
+    .description(t('commands.vault.description'));
 
-  // remote enable
-  remote
+  // vault enable
+  vault
     .command('enable')
     .summary(t('commands.config.remote.enable.descriptionShort'))
     .description(t('commands.config.remote.enable.description'))
@@ -496,7 +498,7 @@ export function registerRemoteCommands(configCommand: Command): void {
             throw new ValidationError(
               t('commands.config.remote.enable.alreadyEnabled', {
                 name: configName,
-                cmd: rdcCommand('config remote disable', configName),
+                cmd: rdcCommand('vault disable', configName),
               })
             );
           }
@@ -514,8 +516,8 @@ export function registerRemoteCommands(configCommand: Command): void {
       }
     });
 
-  // remote disable
-  remote
+  // vault disable
+  vault
     .command('disable')
     .summary(t('commands.config.remote.disable.descriptionShort'))
     .description(t('commands.config.remote.disable.description'))
@@ -535,24 +537,23 @@ export function registerRemoteCommands(configCommand: Command): void {
       }
     });
 
-  // remote status
-  remote
+  // vault status
+  vault
     .command('status')
     .summary(t('commands.config.remote.status.descriptionShort'))
     .description(t('commands.config.remote.status.description'))
     .action(async () => {
       try {
         const configName = configService.getEffectiveConfigName();
-        const program = configCommand.parent;
-        const format = (program?.opts().output ?? DEFAULT_OUTPUT_FORMAT) as OutputFormat;
+        const format = (program.opts().output ?? DEFAULT_OUTPUT_FORMAT) as OutputFormat;
         await showStatus(configName, format);
       } catch (error) {
         handleError(error);
       }
     });
 
-  // remote versions
-  remote
+  // vault versions
+  vault
     .command('versions')
     .summary(t('commands.config.remote.versions.descriptionShort'))
     .description(t('commands.config.remote.versions.description'))
@@ -560,16 +561,15 @@ export function registerRemoteCommands(configCommand: Command): void {
     .action(async (options: { explain?: boolean }) => {
       try {
         const configName = configService.getEffectiveConfigName();
-        const program = configCommand.parent;
-        const format = (program?.opts().output ?? DEFAULT_OUTPUT_FORMAT) as OutputFormat;
+        const format = (program.opts().output ?? DEFAULT_OUTPUT_FORMAT) as OutputFormat;
         await showVersions(configName, format, options.explain === true);
       } catch (error) {
         handleError(error);
       }
     });
 
-  // remote restore
-  remote
+  // vault restore
+  vault
     .command('restore')
     .summary(t('commands.config.remote.restore.descriptionShort'))
     .description(t('commands.config.remote.restore.description'))
@@ -584,8 +584,8 @@ export function registerRemoteCommands(configCommand: Command): void {
       }
     });
 
-  // remote refresh
-  remote
+  // vault refresh
+  vault
     .command('refresh')
     .summary(t('commands.config.remote.refresh.descriptionShort'))
     .description(t('commands.config.remote.refresh.description'))
@@ -593,6 +593,22 @@ export function registerRemoteCommands(configCommand: Command): void {
       try {
         const configName = configService.getEffectiveConfigName();
         await refreshRemote(configName);
+      } catch (error) {
+        handleError(error);
+      }
+    });
+
+  // vault rotate-key, destructive, org-wide (Q3): it rotates the ORGANIZATION's key, not this device's link.
+  vault
+    .command('rotate-key')
+    .summary(t('commands.config.rotateCek.descriptionShort'))
+    .description(t('commands.config.rotateCek.description'))
+    .option('--api-url <url>', t('commands.config.rotateCek.optionApiUrl'))
+    .action(async (options: { apiUrl?: string }) => {
+      try {
+        const configName = configService.getEffectiveConfigName();
+        const apiUrl = options.apiUrl ?? getSubscriptionServerUrl();
+        await rotateCek(configName, apiUrl);
       } catch (error) {
         handleError(error);
       }

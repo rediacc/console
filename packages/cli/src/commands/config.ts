@@ -1,10 +1,7 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { Command } from 'commander';
 import { t } from '../i18n/index.js';
-import {
-  getSubscriptionServerUrl,
-  normalizeServerUrl,
-} from '../services/account/subscription-auth.js';
+import { normalizeServerUrl } from '../services/account/subscription-auth.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
@@ -18,7 +15,6 @@ import { registerAccessCommands } from './config-access.js';
 import { registerImportMachineCommand } from './config-import-machine.js';
 import { registerPruneCommand as registerConfigPruneCommand } from './config-prune-cmd.js';
 import { type ReconcileCliOptions, runReconcile } from './config-reconcile.js';
-import { registerRemoteCommands, rotateCek } from './config-remote.js';
 import { registerSSHCommands } from './config-ssh.js';
 
 /** Build display data for a self-hosted config. */
@@ -525,26 +521,9 @@ ${t('help.examples')}
     .option('--accept-observed', t('commands.config.reconcile.optionAcceptObserved'))
     .action((options: ReconcileCliOptions) => runReconcile(options));
 
-  // config rotate-cek, destructive, org-wide (Q3): registered here, not under `config remote`, because it rotates the ORGANIZATION's key, not this device's link. The impl still lives in config-remote.ts alongside the store internals.
-  config
-    .command('rotate-cek')
-    .summary(t('commands.config.rotateCek.descriptionShort'))
-    .description(t('commands.config.rotateCek.description'))
-    .option('--api-url <url>', t('commands.config.rotateCek.optionApiUrl'))
-    .action(async (options: { apiUrl?: string }) => {
-      try {
-        const configName = configService.getEffectiveConfigName();
-        const apiUrl = options.apiUrl ?? getSubscriptionServerUrl();
-        await rotateCek(configName, apiUrl);
-      } catch (error) {
-        handleError(error);
-      }
-    });
-
   // Register nested sub-command groups
   registerSSHCommands(config, program);
   registerAccessCommands(config, program);
-  registerRemoteCommands(config);
   registerFieldCommands(config, program);
   registerEditCommands(config, program);
   registerAuditCommands(config, program);

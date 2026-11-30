@@ -133,7 +133,7 @@ async function handlePermissionVerb(
     readOnly: verb === 'show',
   });
   if (kubeCluster) {
-    throw new ValidationError(t('errors.cluster.dockerOnlyVerb', { verb: `permission ${verb}` }));
+    throw new ValidationError(t('errors.cluster.dockerOnlyVerb', { verb: `privilege ${verb}` }));
   }
   if (verb !== 'show') await assertGrantChangeAllowed(verb, name, repoKey, options);
   await assertMachineExists(machineName);
@@ -154,7 +154,7 @@ async function handlePermissionVerb(
     {
       debug: options.debug,
       captureOutput: true,
-      job: { verb: `repo permission ${verb}`, steps },
+      job: { verb: `repo privilege ${verb}`, steps },
     },
     {
       starting: VERB_TEXT[verb].starting({ repository: name, machine: machineName }),
@@ -184,10 +184,10 @@ bindStepHandler('renderPermissionShow', async ({ output, params }) => {
   );
 });
 
-/** Register `repo permission grant|revoke|show`: what a repository's Rediaccfile up() and down() may reach (the machine's grant store enforces it). */
+/** Register `repo privilege grant|revoke|show`: what a repository's Rediaccfile up() and down() may reach (the machine's grant store enforces it). */
 export function registerRepoPermissionCommands(repo: Command): void {
   const permission = repo
-    .command('permission')
+    .command('privilege')
     .summary(t('commands.repo.permission.descriptionShort'))
     .description(t('commands.repo.permission.description'));
 

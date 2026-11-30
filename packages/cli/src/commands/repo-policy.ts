@@ -252,7 +252,7 @@ function hasSizeFlags(options: PolicySetOptions): boolean {
 
 /**
  * Refuse a limit change on a grand repository to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the
- * agent started: the ancestry check `repo permission grant --path` makes. A limit decrease can OOM-kill the
+ * agent started: the ancestry check `repo privilege grant --path` makes. A limit decrease can OOM-kill the
  * repository's containers. A fork stays free.
  */
 function assertLimitsChangeAllowed(repo: PolicyRepo): void {

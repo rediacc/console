@@ -1,5 +1,5 @@
 /**
- * Headless enrollment by a machine secret (`rdc config remote enable --machine-secret <id>`, D46).
+ * Headless enrollment by a machine secret (`rdc vault enable --machine-secret <id>`, D46).
  *
  * The crypto is REAL: a genuine machine secret wraps a real CEK (HKDF-derived wrapping secret +
  * serverSecret), a genuine encrypted config stands behind the probe pull, and the enroll flow
@@ -140,7 +140,7 @@ import {
 import { buildConfigPushPayload } from '@rediacc/shared/config-schema';
 import { RemoteStaleSlotError } from '../../adapters/remote-config-adapter.js';
 import type { RdcConfig } from '../../types/index.js';
-import { registerRemoteCommands } from '../config-remote.js';
+import { registerVaultCommands } from '../config-remote.js';
 import {
   enableMachineSecret,
   MACHINE_SECRET_ENV,
@@ -226,7 +226,7 @@ function wireConfigApi(session: unknown, config: unknown) {
   });
 }
 
-describe('config remote enable --machine-secret', () => {
+describe('vault enable --machine-secret', () => {
   const realIsTTY = Object.getOwnPropertyDescriptor(process.stdin, 'isTTY');
   const setTTY = (value: boolean | undefined) =>
     Object.defineProperty(process.stdin, 'isTTY', { value, configurable: true, writable: true });
@@ -403,11 +403,11 @@ describe('config remote enable --machine-secret', () => {
 
 describe('the enable command surface', () => {
   function enableCommand(): Command {
-    const root = new Command('config');
-    registerRemoteCommands(root);
-    const remote = root.commands.find((c) => c.name() === 'remote');
+    const root = new Command('rdc');
+    registerVaultCommands(root);
+    const remote = root.commands.find((c) => c.name() === 'vault');
     const enable = remote?.commands.find((c) => c.name() === 'enable');
-    if (!enable) throw new Error('config remote enable is not registered');
+    if (!enable) throw new Error('vault enable is not registered');
     return enable;
   }
 
@@ -440,10 +440,10 @@ describe('the enable command surface', () => {
     }
   });
 
-  it('registers no master-password subcommand under config remote', () => {
-    const root = new Command('config');
-    registerRemoteCommands(root);
-    const remote = root.commands.find((c) => c.name() === 'remote');
+  it('registers no master-password subcommand under vault', () => {
+    const root = new Command('rdc');
+    registerVaultCommands(root);
+    const remote = root.commands.find((c) => c.name() === 'vault');
     expect(remote?.commands.map((c) => c.name())).not.toContain('master-password');
   });
 

@@ -42,7 +42,7 @@ export async function nextPreEnableBackupName(configPath: string, now: Date): Pr
 }
 
 /**
- * Copy the config file as it stands before `config remote enable` rewrites it, to
+ * Copy the config file as it stands before `vault enable` rewrites it, to
  * `<file>.pre-enable.<UTC stamp>.bak`, and return the copy's path (null when the file does not exist yet,
  * so there is nothing to keep). The copy is never overwritten: the generic `.bak` that every save writes is
  * last-save-wins by design, so a second enable replaced the first one's only record of the pre-enable

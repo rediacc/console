@@ -144,7 +144,7 @@ async function attemptDeviceCodePoll(
     if (result.status === 'expired') {
       throw authorizationExpired(
         t('commands.subscription.login.expired'),
-        rdcCommand('subscription login')
+        rdcCommand('auth login')
       );
     }
   } catch (error) {
@@ -169,10 +169,7 @@ async function pollForDeviceCodeToken(
     if (claim) return claim;
   }
 
-  throw authorizationExpired(
-    t('commands.subscription.login.expired'),
-    rdcCommand('subscription login')
-  );
+  throw authorizationExpired(t('commands.subscription.login.expired'), rdcCommand('auth login'));
 }
 
 function fetchLicenseStatus(serverUrl: string, token: string): Promise<LicenseStatusResponse> {

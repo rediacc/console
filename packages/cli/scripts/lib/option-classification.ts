@@ -82,7 +82,7 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   'repo admin template apply --grand': ['repo'],
 
   // ── Waivers: the long is in the noun set, the option binds no resource ──
-  'machine provider add --provider': {
+  'provider add --provider': {
     waived:
       'names the upstream registry source of a NEW provider being added (e.g. linode/linode), not a configured cloudProviders entry',
   },

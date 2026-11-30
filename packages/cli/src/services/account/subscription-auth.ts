@@ -159,7 +159,7 @@ function loadStoredTokenFile(): StoredTokenFile | null {
 /**
  * The stored token of the active config, unsealed. A sealed token whose seal key is gone
  * (SealKeyLostError), or that the key does not open, reads as no token: the remedy is
- * `rdc subscription login` either way, and the config's key-loss recovery names it
+ * `rdc auth login` either way, and the config's key-loss recovery names it
  * (services/config/seal-recovery.ts).
  */
 function loadStoredSubscriptionToken(): StoredSubscriptionToken | null {
@@ -255,11 +255,11 @@ export function getSubscriptionScopeMismatch(
   }
 
   if (!normalizedTokenTeam) {
-    return `Stored subscription token is missing team metadata for config team "${normalizedConfigTeam}". Run "rdc subscription login" again.`;
+    return `Stored subscription token is missing team metadata for config team "${normalizedConfigTeam}". Run "rdc auth login" again.`;
   }
 
   if (normalizedConfigTeam !== normalizedTokenTeam) {
-    return `Stored subscription token is bound to team "${normalizedTokenTeam}", but the current config team is "${normalizedConfigTeam}". Run "rdc subscription login" again after selecting the correct team.`;
+    return `Stored subscription token is bound to team "${normalizedTokenTeam}", but the current config team is "${normalizedConfigTeam}". Run "rdc auth login" again after selecting the correct team.`;
   }
 
   return null;

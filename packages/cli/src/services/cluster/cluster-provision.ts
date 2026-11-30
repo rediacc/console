@@ -113,7 +113,7 @@ async function provisionCloud(
   const providerConfig = current?.resources?.cloudProviders?.[cluster.provider];
   if (!providerConfig) {
     throw new Error(
-      `Cluster "${clusterName}" references cloud provider "${cluster.provider}", which is not configured. Add it with: rdc machine provider add`
+      `Cluster "${clusterName}" references cloud provider "${cluster.provider}", which is not configured. Add it with: rdc provider add`
     );
   }
 

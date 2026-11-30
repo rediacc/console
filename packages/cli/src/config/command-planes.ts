@@ -52,12 +52,13 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
   // schedule/run/status/cancel/list/restore all reach a machine (systemd timers, renet, SSH). Only the `strategy` subgroup is config-only (see below).
   backup: { plane: 'machine' },
   config: { plane: 'config' },
-  // login/logout/status are account-server HTTPS; the -m subcommands are not.
-  subscription: { plane: 'other' },
+  // auth login/logout/register/token are account-server HTTPS, and auth status reads the local token; the plan -m forms are not (below).
+  auth: { plane: 'other' },
+  plan: { plane: 'other' },
+  notices: { plane: 'other' },
   // Local KVM/QEMU dev VMs, driven by spawning the *local* renet binary (services/executor/ops-executor). Never uses the machine-plane services.
   ops: { plane: 'other' },
   doctor: { plane: 'other' },
-  credits: { plane: 'other' },
   legal: { plane: 'other' },
   feedback: { plane: 'other' },
   // The forensics reads are account-server HTTPS (the investigation API); `forensics verify` reads a local evidence directory.
@@ -76,19 +77,19 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
   'preview leave': { plane: 'machine', interactive: true },
   mcp: { plane: 'other' },
 
-  // ── machine: config-CRUD leaves only touch the config file ───────────── add/remove/list write or read the config record; provider add/remove/list register cloud-provider credentials in the config; `infra set`/`show` edit the machine's infra block in the config; `infra cert status`/`clear` read and clear the LOCAL cert cache. All would produce the CALLER's answer, so they must
-  // stay config-plane inside a machine-default domain (spec/03 §4.9). `setup`, `scan-keys`, `infra push`, `infra cert pull`/`push`, provision, deprovision, prune, health, status all reach the machine via the default.
+  // ── machine: config-CRUD leaves only touch the config file ───────────── add/remove/list write or read the config record; provider add/remove/list register cloud-provider credentials in the config; `infra set`/`show` edit the machine's infra block in the config; `infra tls status`/`clear` read and clear the LOCAL cert cache. All would produce the CALLER's answer, so they must
+  // stay config-plane inside a machine-default domain (spec/03 §4.9). `setup`, `scan-keys`, `infra push`, `infra tls pull`/`push`, provision, deprovision, prune, health, status all reach the machine via the default.
   'machine list': { plane: 'config' },
   'machine add': { plane: 'config' },
   'machine remove': { plane: 'config' },
-  'machine provider': { plane: 'config' },
+  provider: { plane: 'config' },
   'machine infra set': { plane: 'config' },
   'machine infra show': { plane: 'config' },
   'machine access set': { plane: 'config' },
   'machine access remove': { plane: 'config' },
   'machine access show': { plane: 'config' },
-  'machine infra cert status': { plane: 'config' },
-  'machine infra cert clear': { plane: 'config' },
+  'machine infra tls status': { plane: 'config' },
+  'machine infra tls clear': { plane: 'config' },
 
   // ── backup: named strategy records are config-only; the rest reach a machine ─ `backup strategy set/remove/list/show` edit strategy records in the config (backup-strategy.ts imports no executor or SSH).
   'backup strategy': { plane: 'config' },
@@ -139,11 +140,11 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
   // from the proxy (PROXY_EXCLUSIONS) because its effect is the CALLER's state.
   'config reconcile': { plane: 'machine' },
   // Rotates the ORGANIZATION's config-encryption key via the account server (HTTPS), not a machine.
-  'config rotate-cek': { plane: 'other' },
+  'vault rotate-key': { plane: 'other' },
   // The zero-knowledge config store on the account server (HTTPS), not a machine.
-  'config remote': { plane: 'other' },
+  vault: { plane: 'other' },
   // Opens a browser and blocks polling the server relay until the handoff arrives or the code expires.
-  'config remote enable': { interactive: true },
+  'vault enable': { interactive: true },
   // $EDITOR round-trip on the decrypted config (unless --dump/--apply).
   'config edit': { interactive: true },
   // Hard-refuses a non-TTY stdin before re-wrapping field keys.
@@ -164,8 +165,8 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
   // ── subscription: the -m forms push license contracts over SSH ───────── Each SFTPs renet to the machine and runs `renet repository license-*` on it, so they are machine-plane even though the domain default is `other`. w2b flattened `activation status` / `repo status` into `status -m`, and
   // `refresh {activation,repos,repo}` into `refresh [-m] [--repo]`, so `status`
   // is now a machine-plane exception too (the account-only form was not).
-  'subscription status': { plane: 'machine' },
-  'subscription refresh': { plane: 'machine' },
+  'plan status': { plane: 'machine' },
+  'plan refresh': { plane: 'machine' },
 
   // ── ops ─────────────────────────────────────────────────────────────── Spawns `ssh` with stdio inherited into a local dev VM.
   'ops ssh': { interactive: true },
@@ -174,12 +175,12 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
   // would ask the executor to start another one.
   serve: { plane: 'machine', interactive: true },
 
-  // ── server ──────────────────────────────────────────────────────────── The self-hosted account server as a repo: every verb except `bundle` and `licence mint` (plane `other`, below) reaches the machine over SSH (services/server/box.ts); `status` also probes the server's HTTPS health endpoint, and `licence <domain>` gets its cert from the account server (`delegation/issue`) or `--cert` and applies it on the machine, with `repo up` run as a child `rdc`. `install` is interactive: it asks for missing values on a TTY, prints the one-time recovery bundle only there, and drives child `rdc` and local `docker`, none of which an executor could do on the caller's behalf.
+  // ── server ──────────────────────────────────────────────────────────── The self-hosted account server as a repo: every verb except `bundle` and `cert mint` (plane `other`, below) reaches the machine over SSH (services/server/box.ts); `status` also probes the server's HTTPS health endpoint, and `cert apply <domain>` gets its cert from the account server (`delegation/issue`) or `--cert` and applies it on the machine, with `repo up` run as a child `rdc`. `install` is interactive: it asks for missing values on a TTY, prints the one-time recovery bundle only there, and drives child `rdc` and local `docker`, none of which an executor could do on the caller's behalf.
   server: { plane: 'machine' },
   'server install': { plane: 'machine', interactive: true },
   // bundle runs local docker and writes local files; mint calls the account server under the caller's login: neither reaches a machine.
   'server bundle': { plane: 'other' },
-  'server licence mint': { plane: 'other' },
+  'server cert mint': { plane: 'other' },
 };
 
 /** Indexed for lookup: a Map.get() is honestly optional, a Record index is not. */

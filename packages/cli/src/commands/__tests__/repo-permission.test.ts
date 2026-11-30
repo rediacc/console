@@ -53,7 +53,7 @@ async function run(argv: string[]): Promise<void> {
   const program = new Command();
   program.exitOverride();
   registerRepoPermissionCommands(program.command('repo'));
-  await program.parseAsync(['repo', 'permission', ...argv], { from: 'user' });
+  await program.parseAsync(['repo', 'privilege', ...argv], { from: 'user' });
   await settleJobSteps();
 }
 
@@ -93,7 +93,7 @@ beforeEach(() => {
   mocks.executeRepoFunction.mockResolvedValue({ success: true, stdout: GRANT_STDOUT });
 });
 
-describe('rdc repo permission grant|revoke|show', () => {
+describe('rdc repo privilege grant|revoke|show', () => {
   it('grant dispatches repository_permission_grant with root and path', async () => {
     await run(['grant', 'app', '--root', '--path', '/srv/b:rw']);
     const [fn, repoKey, machine, params] = mocks.executeRepoFunction.mock.calls[0];

@@ -1,9 +1,9 @@
 /**
- * `rdc subscription proxy-token`: trade this device's login token for a short-lived proxy:exec token.
+ * `rdc auth token`: trade this device's login token for a short-lived proxy:exec token.
  *
  * The login grant carries no proxy:exec (operator ruling 2026-10-23, the login stays least-privilege),
  * so `rdc --proxy` takes a token minted by POST /proxy/cli-token:
- * `REDIACC_TOKEN=$(rdc subscription proxy-token) rdc --proxy <url> ...`. Stdout carries the minted
+ * `REDIACC_TOKEN=$(rdc auth token) rdc --proxy <url> ...`. Stdout carries the minted
  * token and nothing else, so the command substitution captures exactly the token; `--json` adds its
  * expiry. The token never reaches argv: the login token travels in the encrypted tunnel's header.
  */

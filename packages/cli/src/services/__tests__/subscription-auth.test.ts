@@ -298,7 +298,7 @@ describe('subscription-auth', () => {
           {},
           'Platform'
         )
-      ).toContain('Run "rdc subscription login" again');
+      ).toContain('Run "rdc auth login" again');
     });
   });
 });

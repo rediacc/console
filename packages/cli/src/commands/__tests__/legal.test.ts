@@ -1,5 +1,5 @@
 /**
- * PLAN-terms-acceptance C3: `rdc legal`. The Terms version comes from the shared manifest, the
+ * PLAN-terms-acceptance C3: `rdc legal terms`. The Terms version comes from the shared manifest, the
  * acceptance from the account server when logged in and from the config state when anonymous.
  */
 
@@ -54,7 +54,7 @@ import { collectLegalInfo, registerLegalCommand, renderLegal } from '../legal.js
 async function run(args: string[]): Promise<void> {
   const program = new Command().option('-o, --output <format>', 'format', 'table');
   registerLegalCommand(program);
-  await program.parseAsync(['node', 'rdc', 'legal', ...args]);
+  await program.parseAsync(['node', 'rdc', 'legal', 'terms', ...args]);
 }
 
 const realExit = process.exit;
@@ -79,7 +79,7 @@ afterAll(() => {
   expect(process.exit).toBe(realExit);
 });
 
-describe('rdc legal --json', () => {
+describe('rdc legal terms --json', () => {
   it('terms.version equals the manifest and accepted comes from state when anonymous', async () => {
     m.getCurrent.mockResolvedValue({
       state: {
@@ -185,7 +185,7 @@ describe('the legal command, human-readable output', () => {
     const out = renderLegal(await collectLegalInfo());
     expect(out).toContain(LEGAL_ENTITY.legalName);
     expect(out).toContain(LEGAL_ENTITY.registryCode);
-    expect(out).toContain('rdc credits --licenses');
+    expect(out).toContain('rdc legal credits --licenses');
     expect(out).not.toMatch(/licensor/i);
     expect(out).toContain('commands.legal.notAccepted');
   });

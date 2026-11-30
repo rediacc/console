@@ -140,9 +140,9 @@ describe('assertProxyCapable', () => {
 describe('proxyUrlFor', () => {
   const URL = 'https://proxy.example.test';
 
-  it('never routes `subscription proxy-token` through the proxy, from the env or the flag', () => {
-    expect(proxyUrlFor('subscription proxy-token', undefined, URL)).toBeUndefined();
-    expect(proxyUrlFor('subscription proxy-token', URL, URL)).toBeUndefined();
+  it('never routes `auth token` through the proxy, from the env or the flag', () => {
+    expect(proxyUrlFor('auth token', undefined, URL)).toBeUndefined();
+    expect(proxyUrlFor('auth token', URL, URL)).toBeUndefined();
   });
 
   it('routes every other command by the flag first, then the env', () => {

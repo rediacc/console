@@ -72,7 +72,7 @@ describe('handleExecutionResult', () => {
       success: false,
       error: 'repo license refresh required',
       errorCode: 'REPO_LICENSE_REFRESH_REQUIRED',
-      errorGuidance: 'Run: rdc subscription refresh -m hostinger',
+      errorGuidance: 'Run: rdc plan refresh -m hostinger',
       exitCode: 10,
     });
 
@@ -85,7 +85,7 @@ describe('handleExecutionResult', () => {
     expect(payload.errors[0]).toEqual({
       code: 'REPO_LICENSE_REFRESH_REQUIRED',
       message: 'repo license refresh required',
-      guidance: 'Run: rdc subscription refresh -m hostinger',
+      guidance: 'Run: rdc plan refresh -m hostinger',
       retryable: false,
     });
     expect(process.exitCode).toBe(10);

@@ -37,6 +37,8 @@ export const COMMAND_REGISTRY: readonly CommandDef[] = [
   { name: 'datastore', domain: 'INFRASTRUCTURE' },
   { name: 'backup', domain: 'INFRASTRUCTURE' },
   { name: 'cluster', domain: 'INFRASTRUCTURE' },
+  // Cloud providers machine provisioning draws on (`ai provider` is held for AI providers).
+  { name: 'provider', domain: 'INFRASTRUCTURE' },
 
   // ── Repositories ────────────────────────────────────────────────────
   { name: 'repo', domain: 'REPOSITORIES' },
@@ -50,8 +52,13 @@ export const COMMAND_REGISTRY: readonly CommandDef[] = [
   // Detached jobs: started by any long command, outlive the connection.
   { name: 'job', domain: 'EXECUTION' },
 
-  // ── Licensing ──────────────────────────────────────────────────────
-  { name: 'subscription', domain: 'TOOLS' },
+  // ── Account ────────────────────────────────────────────────────────
+  // Sign-in of this device, the plan and its licences, and the account notices (PLAN-cli-vocabulary).
+  { name: 'auth', domain: 'TOOLS' },
+  { name: 'plan', domain: 'TOOLS' },
+  { name: 'notices', domain: 'TOOLS' },
+  // The encrypted config store synced through the account server; `config` is the local file.
+  { name: 'vault', domain: 'TOOLS' },
 
   // ── Tools ───────────────────────────────────────────────────────────
   { name: 'config', domain: 'TOOLS' },
@@ -61,7 +68,6 @@ export const COMMAND_REGISTRY: readonly CommandDef[] = [
   { name: 'preview', domain: 'TOOLS' },
   { name: 'vscode', domain: 'TOOLS' },
   { name: 'mcp', domain: 'TOOLS' },
-  { name: 'credits', domain: 'TOOLS' },
   { name: 'version', domain: 'TOOLS' },
   // Shell completion scripts; the hidden `__complete` lookup is answered outside the tree (cli.ts).
   { name: 'completion', domain: 'TOOLS' },

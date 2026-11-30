@@ -16,7 +16,8 @@ describe('config/command-registry', () => {
 
     it('has no leftover cloud-era commands', () => {
       for (const name of [
-        'auth',
+        'subscription',
+        'credits',
         'team',
         'region',
         'bridge',

@@ -1,5 +1,5 @@
 /**
- * `subscription refresh -m <machine>` without a login, split out of subscription-actions.ts to stay within max-lines.
+ * `plan refresh -m <machine>` without a login, split out of subscription-actions.ts to stay within max-lines.
  */
 
 import { t } from '../i18n/index.js';
@@ -10,7 +10,7 @@ import { withSpinner } from '../utils/spinner.js';
 import type { SubscriptionCommandContext } from './subscription-actions.js';
 
 /**
- * `subscription refresh -m <machine>` with no login: renet renews each installed blob that is due, the blob itself being the credential (the same renewal `renewWithoutToken` runs for an expired licence). One line per repo. A blob the server will not renew without an account (a paid licence) is reported as needing login, and a run that renewed nothing for that reason still fails with the login message.
+ * `plan refresh -m <machine>` with no login: renet renews each installed blob that is due, the blob itself being the credential (the same renewal `renewWithoutToken` runs for an expired licence). One line per repo. A blob the server will not renew without an account (a paid licence) is reported as needing login, and a run that renewed nothing for that reason still fails with the login message.
  */
 export async function executeTokenFreeMachineRefresh(
   context: SubscriptionCommandContext

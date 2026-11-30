@@ -167,7 +167,7 @@ function requiredRepoErrorSample(
 export interface RepoBatchRefreshOptions {
   /**
    * Reissue licences whose `renewalUrl` names another account server from this config's server, moving them over.
-   * Only `subscription refresh --adopt-origin` sets it; every other batch leaves such a licence untouched and warns.
+   * Only `plan refresh --adopt-origin` sets it; every other batch leaves such a licence untouched and warns.
    */
   adoptOrigin?: boolean;
 }
@@ -330,7 +330,7 @@ function forceReissueSet(
  * (key, subscription, repo): a bench blob written over a production one carries a lower sequence and renet then refuses
  * the repository as `sequence_regression` (2026-11-11: eleven hostinger licences, mail backups refused for two hours,
  * written by the background refresh of a health read under `--config eu-bench`). Moving licences between account
- * servers is `subscription refresh --adopt-origin`, never a side effect.
+ * servers is `plan refresh --adopt-origin`, never a side effect.
  */
 function skipForeignOrigin<T extends RemoteRepoLicenseScanEntry>(
   machineName: string,
@@ -461,7 +461,7 @@ function remoteScan(
  * Scan, batch-refresh and install repo licenses over an established connection.
  * With `requiredGuid` (the repo renet refused) the batch only counts as a
  * recovery when THAT repo came back licensed; without it any licensed repo does.
- * `scanned` is a `license-scan` answer the caller already holds (the `subscription refresh` job's output), which
+ * `scanned` is a `license-scan` answer the caller already holds (the `plan refresh` job's output), which
  * spares a second scan job.
  */
 async function runRepoLicenseBatch(

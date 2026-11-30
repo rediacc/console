@@ -27,10 +27,10 @@
  *
  * A REGISTERED ACCOUNT, before anything else: an on-premise server never runs on the anonymous FREE
  * licence (operator ruling 2026-11-23). Without `--cert` or `--offline`, a config with no account
- * login is refused before the machine is touched, naming `rdc subscription login` (a registered
+ * login is refused before the machine is touched, naming `rdc auth login` (a registered
  * account holds COMMUNITY or higher); `--licence free` is refused the same way. A rerun of an
  * unfinished install recorded on the free tier redoes its licence step; a finished one is pointed
- * at `rdc server licence <domain>`.
+ * at `rdc server cert apply <domain>`.
  *   settings   the domains, the image ref, ROOT_EMAIL and ON_PREMISE_MODE into secrets.env.
  *   image      pull inside the repo's daemon, or ship `--image-file` into images/.
  *   up         `repo up`.
@@ -44,7 +44,7 @@
  * architecture and the tools renet's offline setup assumes; setup loads the proxy image into the
  * machine's Docker, then runs `machine setup --offline`; dns prints the LAN records and never waits;
  * tls is `byo` only; licence stops after writing the box's request (AwaitingCert) and a rerun with
- * `--cert` (minted online by `rdc server licence mint`) resumes; settings add ELITE_OFFLINE=1; image
+ * `--cert` (minted online by `rdc server cert mint`) resumes; settings add ELITE_OFFLINE=1; image
  * ships the bundle's tars through repo sync.
  *
  * On a terminal the one-time recovery bundle is printed at the end; it is never logged and never

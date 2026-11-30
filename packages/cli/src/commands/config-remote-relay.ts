@@ -1,5 +1,5 @@
 /**
- * The server relay: the one way config keys reach the CLI (`config remote enable`, `config rotate-cek`).
+ * The server relay: the one way config keys reach the CLI (`vault enable`, `vault rotate-key`).
  *
  * CLI, account server and browser; the browser never talks to the CLI directly:
  *   1. The CLI mints an ephemeral X25519 key pair, a nonce N and a poll secret S, and creates a
@@ -114,7 +114,7 @@ export function parseHandoff(raw: string): CekHandoffBlob {
   } catch {
     throw new ValidationError(
       t('commands.config.remote.enable.handoffUnreadable', {
-        cmd: rdcCommand('config remote enable'),
+        cmd: rdcCommand('vault enable'),
       })
     );
   }
@@ -212,7 +212,7 @@ function classifyClaimError(error: unknown, relay: RelayHandoff, failures: numbe
   if (status === 404 || status === 410) {
     throw authorizationExpired(
       t('commands.config.remote.enable.expired'),
-      rdcCommand('config remote enable')
+      rdcCommand('vault enable')
     );
   }
   if (status === 429) {
@@ -245,7 +245,7 @@ async function claimOnce(
   if (res.status === 'expired') {
     throw authorizationExpired(
       t('commands.config.remote.enable.expired'),
-      rdcCommand('config remote enable')
+      rdcCommand('vault enable')
     );
   }
   if (res.status === 'complete' && res.configHandoff) {
@@ -263,7 +263,7 @@ async function claimUntilDeadline(apiUrl: string, relay: RelayHandoff): Promise<
     if (remaining <= 0)
       throw authorizationExpired(
         t('commands.config.remote.enable.expired'),
-        rdcCommand('config remote enable')
+        rdcCommand('vault enable')
       );
     await sleep(Math.min(waitMs, remaining));
     const step = await claimOnce(apiUrl, relay, failures);

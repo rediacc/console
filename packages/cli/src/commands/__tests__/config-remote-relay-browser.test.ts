@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { tryOpenBrowser } from '../config-remote-relay.js';
 
-// A launcher such as xdg-open hands the URL to a browser that keeps running and inherits the launcher's stdout and stderr. A piped child then holds the CLI's event loop open until the browser quits (config remote enable never returned, 2026-11-25).
+// A launcher such as xdg-open hands the URL to a browser that keeps running and inherits the launcher's stdout and stderr. A piped child then holds the CLI's event loop open until the browser quits (vault enable never returned, 2026-11-25).
 describe.skipIf(process.platform === 'win32')('tryOpenBrowser', () => {
   const originalPath = process.env.PATH;
   let dir = '';

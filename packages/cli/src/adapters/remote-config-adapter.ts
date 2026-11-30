@@ -240,7 +240,7 @@ export class RemoteConfigAdapter {
   }
 
   /**
-   * The configs of this store visible to this device (GET /configs): what `config remote enable`
+   * The configs of this store visible to this device (GET /configs): what `vault enable`
    * offers to attach to. Needs no configId, so a pointer that has not chosen one can call it.
    */
   listConfigs(): Promise<RemoteConfigEntry[]> {
@@ -564,7 +564,7 @@ export class RemoteConfigAdapter {
   }
 
   /**
-   * The store's current CEK generation, from `/session` (T10). `rdc config rotate-cek` reads it before opening
+   * The store's current CEK generation, from `/session` (T10). `rdc vault rotate-key` reads it before opening
    * the wizard and polls it afterwards, so the CLI learns the rotation finished from the server instead of asking.
    */
   storeGeneration(): Promise<number | undefined> {

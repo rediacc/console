@@ -2,7 +2,7 @@
  * Third-party credits / license-compliance surface for rdc.
  *
  * Loads the attribution inventory (data/third-party-credits.json) and the
- * build-generated THIRD_PARTY_LICENSES text, and renders them for `rdc credits`.
+ * build-generated THIRD_PARTY_LICENSES text, and renders them for `rdc legal credits`.
  *
  * Data source: in a release SEA build the inventory and the license text are
  * embedded as SEA assets (prepare-cli-assets.sh); in dev the inventory is the

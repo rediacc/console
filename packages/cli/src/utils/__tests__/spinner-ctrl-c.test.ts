@@ -1,7 +1,7 @@
 /**
  * Ctrl-C must stop a spinner. ora's default `discardStdin: true` puts stdin in RAW mode and listens for 0x03 with
  * `prependListener('data')`, which never starts a stream that has not flowed yet, so the byte was swallowed and
- * `rdc config remote enable` could only be killed by closing the terminal (2026-09-25). Reproduced in a pty against
+ * `rdc vault enable` could only be killed by closing the terminal (2026-09-25). Reproduced in a pty against
  * the built bundle: without the option the CLI survived Ctrl-C for 8s, with it the CLI exits at once.
  */
 import { readFileSync } from 'node:fs';

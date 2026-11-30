@@ -32,6 +32,7 @@ import { handleError, setOutputFormat, ValidationError } from '../utils/errors.j
 import { promptRegionSelection } from '../utils/region-prompt.js';
 import { withSpinner } from '../utils/spinner.js';
 import { readStdinValue } from '../utils/stdin.js';
+import { executeAuthStatus } from './auth-status.js';
 import {
   executeMachineStatus,
   executeSubscriptionRefresh,
@@ -159,7 +160,7 @@ async function promptRegionIfNeeded(): Promise<void> {
  * update channel is NOT written here: the returned `applyChannel` writes it, and the caller picks
  * the moment. A synced channel write of a remote config pulls the store with the stored login
  * token, which an IP change has turned into the "enter the 6-digit code" prompt; a fresh login
- * must not run that prompt, so `subscription login` and `register` call `applyChannel` only after
+ * must not run that prompt, so `auth login` and `register` call `applyChannel` only after
  * the new token is stored.
  */
 async function resolveServerDeferringChannel(options: {
@@ -289,7 +290,7 @@ export async function resolveLoginToken(option: string): Promise<string> {
   return token;
 }
 
-/** `subscription login --token`: validate the token against the server, check its scope against the current team, store it and report the plan. */
+/** `auth login --token`: validate the token against the server, check its scope against the current team, store it and report the plan. */
 async function loginWithToken(token: string, serverUrl: string): Promise<void> {
   const status = await withSpinner(
     t('commands.subscription.login.validating'),
@@ -347,14 +348,15 @@ function readPasswordLoginInput(options: {
   return resolvePasswordLoginInput(stdin);
 }
 
-export function registerSubscriptionCommands(program: Command): void {
-  const sub = program
-    .command('subscription')
-    .summary(t('commands.subscription.descriptionShort'))
-    .description(t('commands.subscription.description'));
+/** `rdc auth login|register|logout|token|status`: this device's sign-in to the account server. */
+export function registerAuthCommands(program: Command): void {
+  const auth = program
+    .command('auth')
+    .summary(t('commands.auth.descriptionShort'))
+    .description(t('commands.auth.description'));
 
-  // subscription login
-  sub
+  // auth login
+  auth
     .command('login')
     .summary(t('commands.subscription.login.descriptionShort'))
     .description(t('commands.subscription.login.description'))
@@ -405,8 +407,8 @@ export function registerSubscriptionCommands(program: Command): void {
       }
     });
 
-  // subscription register --email <addr>
-  sub
+  // auth register --email <addr>
+  auth
     .command('register')
     .summary(t('commands.subscription.register.descriptionShort'))
     .description(t('commands.subscription.register.description'))
@@ -442,8 +444,8 @@ export function registerSubscriptionCommands(program: Command): void {
       }
     });
 
-  // subscription logout
-  sub
+  // auth logout
+  auth
     .command('logout')
     .summary(t('commands.subscription.logout.descriptionShort'))
     .description(t('commands.subscription.logout.description'))
@@ -470,11 +472,11 @@ export function registerSubscriptionCommands(program: Command): void {
       }
     });
 
-  // subscription proxy-token [--json]
+  // auth token [--json]
   // Mints a short-lived proxy:exec token from this device's login, for `rdc --proxy`. Stdout carries
   // only the token (with --json, the token and its expiresAt), so `$(...)` captures it whole.
-  sub
-    .command('proxy-token')
+  auth
+    .command('token')
     .summary(t('commands.subscription.proxyToken.descriptionShort'))
     .description(t('commands.subscription.proxyToken.description'))
     .option('--json', t('commands.subscription.proxyToken.jsonOption'))
@@ -488,10 +490,31 @@ export function registerSubscriptionCommands(program: Command): void {
       }
     });
 
-  // subscription status [-m <machine>]
+  // auth status: identity, server and token, read locally.
+  auth
+    .command('status')
+    .summary(t('commands.auth.status.descriptionShort'))
+    .description(t('commands.auth.status.description'))
+    .action(async () => {
+      try {
+        await executeAuthStatus();
+      } catch (error) {
+        handleError(error);
+      }
+    });
+}
+
+/** `rdc plan status|refresh|retire`: the plan, its machine slots and the repository licences. */
+export function registerPlanCommands(program: Command): void {
+  const plan = program
+    .command('plan')
+    .summary(t('commands.plan.descriptionShort'))
+    .description(t('commands.plan.description'));
+
+  // plan status [-m <machine>]
   // No -m = the account view. With -m = that machine's activation state plus its
   // per-repo license table (what `activation status` and `repo status` used to be).
-  sub
+  plan
     .command('status')
     .summary(t('commands.subscription.status.descriptionShort'))
     .description(t('commands.subscription.status.description'))
@@ -509,24 +532,8 @@ export function registerSubscriptionCommands(program: Command): void {
       }
     });
 
-  // subscription notices [--all] [--unread] [--mark-read]
-  sub
-    .command('notices')
-    .summary(t('commands.subscription.notices.descriptionShort'))
-    .description(t('commands.subscription.notices.description'))
-    .option('--all', t('commands.subscription.notices.optionAll'))
-    .option('--unread', t('commands.subscription.notices.optionUnread'))
-    .option('--mark-read', t('commands.subscription.notices.optionMarkRead'))
-    .action(async (options) => {
-      try {
-        await executeSubscriptionNotices(options);
-      } catch (error) {
-        handleError(error);
-      }
-    });
-
-  // subscription retire <guid> [--force] | --expired [--apply]; -y/--yes is the global option (the single-GUID prompt).
-  sub
+  // plan retire <guid> [--force] | --expired [--apply]; -y/--yes is the global option (the single-GUID prompt).
+  plan
     .command('retire')
     .summary(t('commands.subscription.retire.descriptionShort'))
     .description(t('commands.subscription.retire.description'))
@@ -542,11 +549,11 @@ export function registerSubscriptionCommands(program: Command): void {
       }
     });
 
-  // subscription refresh [-m <machine>] [--repo <ref>]
+  // plan refresh [-m <machine>] [--repo <ref>]
   //
   // A PLAIN LEAF: it carries an .action() and MUST NOT grow subcommands. It used to be an actionable parent (an .action() plus `activation`/`repos`/`repo` children) with a .requiredOption('-m'), and Commander walks the parent chain in _checkForMissingMandatoryOptions(), so that required flag fired for every child too and bound to the parent even when typed after the subcommand.
   // Scope is chosen by flags now: none = account, -m = machine, --repo = one repo.
-  sub
+  plan
     .command('refresh')
     .summary(t('commands.subscription.refresh.descriptionShort'))
     .description(t('commands.subscription.refresh.description'))
@@ -556,6 +563,25 @@ export function registerSubscriptionCommands(program: Command): void {
     .action(async (options) => {
       try {
         await executeSubscriptionRefresh(options);
+      } catch (error) {
+        handleError(error);
+      }
+    });
+}
+
+/** `rdc notices`: the account notices addressed to this sign-in. */
+export function registerNoticesCommand(program: Command): void {
+  // notices [--all] [--unread] [--mark-read]
+  program
+    .command('notices')
+    .summary(t('commands.notices.descriptionShort'))
+    .description(t('commands.notices.description'))
+    .option('--all', t('commands.subscription.notices.optionAll'))
+    .option('--unread', t('commands.subscription.notices.optionUnread'))
+    .option('--mark-read', t('commands.subscription.notices.optionMarkRead'))
+    .action(async (options) => {
+      try {
+        await executeSubscriptionNotices(options);
       } catch (error) {
         handleError(error);
       }

@@ -154,7 +154,7 @@ describe('licence calls in a container dispatch', () => {
     expect(urls.every((u) => !u.endsWith(`/licenses/repos/${GUID}/retire`))).toBe(true);
   });
 
-  it('subscription status reads the licence report (fetchSubscriptionLicenseReportOrThrow)', async () => {
+  it('plan status reads the licence report (fetchSubscriptionLicenseReportOrThrow)', async () => {
     answers.push(json({ subscriptionId: 's', planCode: 'p', status: 'active', recent: [] }));
     await inDispatch(() => fetchSubscriptionLicenseReportOrThrow());
     expect(expectExecutorRequest('GET', 'licenses/report')).toBeUndefined();

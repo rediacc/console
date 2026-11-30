@@ -60,6 +60,6 @@ describe('licence expiry guidance on a preview (D11)', () => {
     const g = resolveLicenseRecoveryGuidance(failure('cert_expired'), 'vm1');
     expect(g.failFastMessage).toContain('on-prem');
     const expired = resolveLicenseRecoveryGuidance(failure('expired'), 'vm1');
-    expect(expired.recoveryFailedMessage).toContain('rdc subscription refresh -m vm1');
+    expect(expired.recoveryFailedMessage).toContain('rdc plan refresh -m vm1');
   });
 });

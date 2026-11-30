@@ -317,7 +317,7 @@ export const MACHINE_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
   },
 
   // J20: subscription verbs.
-  'subscription refresh': {
+  'plan refresh': {
     form: 'compound',
     lock: 'machine-exclusive',
     lockGap: { runs: 'license-refresh', overlap: 'read' },
@@ -326,7 +326,7 @@ export const MACHINE_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     steps: ['renderSubscriptionRefresh'],
     note: 'a machine read, an account HTTP issue, then a machine write: a job, a client step and a successor job (J0b finding 3); --repo is repo-exclusive',
   },
-  'subscription status': {
+  'plan status': {
     form: 'command-kind',
     lock: 'read',
     lockFrom: 'license-status',

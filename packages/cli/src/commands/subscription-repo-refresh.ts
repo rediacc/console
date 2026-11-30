@@ -1,5 +1,5 @@
 /**
- * `subscription refresh --repo <ref>`, split out of subscription-actions.ts to stay within max-lines.
+ * `plan refresh --repo <ref>`, split out of subscription-actions.ts to stay within max-lines.
  */
 
 import { t } from '../i18n/index.js';
@@ -13,7 +13,7 @@ import { resolveRepoRef } from '../utils/repo-target.js';
 import { withSpinner } from '../utils/spinner.js';
 
 /**
- * `subscription refresh --repo <ref>`: reissue one repo's license. The machine
+ * `plan refresh --repo <ref>`: reissue one repo's license. The machine
  * is derived from the ref (spec/03 §2.3), so this verb never takes `-m`.
  */
 export async function executeRepoLicenseRefresh(

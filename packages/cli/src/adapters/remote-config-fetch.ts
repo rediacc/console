@@ -25,7 +25,7 @@ export interface RemoteAdapterTransport
   extends Pick<ConfigServerFetchOptions, 'fetchImpl' | 'serverKey'> {
   /**
    * The login token this device holds for `remote.apiUrl`. Production reads the stored
-   * `rdc subscription login` token (loginTokenFor); a harness device supplies its own.
+   * `rdc auth login` token (loginTokenFor); a harness device supplies its own.
    */
   loginToken?: () => string | undefined;
 }
@@ -110,8 +110,8 @@ export class LeasedConfigFetch {
     if (!loginToken) {
       refusal.message = `${refusal.message}\n${t('commands.config.remote.tokenRefresh.noLogin', {
         apiUrl: this.remote.apiUrl,
-        loginCmd: rdcCommand('subscription login', this.configName),
-        cmd: rdcCommand('config remote enable', this.configName),
+        loginCmd: rdcCommand('auth login', this.configName),
+        cmd: rdcCommand('vault enable', this.configName),
       })}`;
       throw refusal;
     }

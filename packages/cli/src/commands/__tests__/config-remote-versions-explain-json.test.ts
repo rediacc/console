@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// R2 review: `config remote versions --explain -o json` keeps `changes` null and the raw
+// R2 review: `vault versions --explain -o json` keeps `changes` null and the raw
 // `unreadable` reason; the localized placeholders belong to the table only.
 
 const { printed, mockService } = vi.hoisted(() => ({
@@ -25,7 +25,7 @@ vi.mock('../../services/core/output.js', () => ({
 }));
 
 const { Command } = await import('commander');
-const { registerConfigCommands } = await import('../config.js');
+const { registerVaultCommands } = await import('../config-remote.js');
 
 const docs: Record<number, unknown> = {
   1: { schemaVersion: 3, resources: { machines: { a: { ip: '1' } } } },
@@ -35,11 +35,11 @@ const docs: Record<number, unknown> = {
 async function run(...argv: string[]) {
   const program = new Command();
   program.option('-o, --output <format>', 'format', 'table');
-  registerConfigCommands(program);
+  registerVaultCommands(program);
   await program.parseAsync(argv, { from: 'user' });
 }
 
-describe('config remote versions --explain output', () => {
+describe('vault versions --explain output', () => {
   beforeEach(() => {
     printed.length = 0;
     mockService.getActiveRemoteAdapter.mockResolvedValue({
@@ -57,7 +57,7 @@ describe('config remote versions --explain output', () => {
   });
 
   it('json keeps changes null and the raw unreadable reason', async () => {
-    await run('-o', 'json', 'config', 'remote', 'versions', '--explain');
+    await run('-o', 'json', 'vault', 'versions', '--explain');
     expect(printed).toHaveLength(1);
     expect(printed[0].rows).toMatchObject([
       { version: 3, changes: '/resources/machines/a/ip' },
@@ -67,7 +67,7 @@ describe('config remote versions --explain output', () => {
   });
 
   it('table swaps in a sentence and drops the raw field', async () => {
-    await run('config', 'remote', 'versions', '--explain');
+    await run('vault', 'versions', '--explain');
     const rows = printed[0].rows as Record<string, unknown>[];
     expect(rows[1]).not.toHaveProperty('unreadable');
     expect(typeof rows[1].changes).toBe('string');

@@ -3354,6 +3354,10 @@
         "noProxyImage": "The bundle does not hold the proxy image {{ref}}",
         "requestInvalid": "{{file}} is not a delegation request written by an offline install",
         "tlsByoOnly": "--tls {{tls}} needs the internet; use --tls byo with --tls-cert and --tls-key (--tls-ca for a private CA)"
+      },
+      "cert": {
+        "descriptionShort": "Apply or mint the delegation certificate of a self-hosted server",
+        "description": "Apply a delegation certificate to a self-hosted account server, from the signed-in account or from --cert, or mint one offline from a certificate request."
       }
     },
     "job": {
@@ -3588,7 +3592,9 @@
       "entity": "Contracting entity: {{name}}, {{register}} {{code}}, VAT {{vat}}, {{address}}",
       "notAccepted": "Accepted: not accepted",
       "terms": "Terms of Service: version {{version}}, in force from {{effective}}",
-      "upcoming": "Upcoming version {{version}} takes effect on {{effective}}"
+      "upcoming": "Upcoming version {{version}} takes effect on {{effective}}",
+      "groupDescriptionShort": "Show the legal terms and the third-party credits",
+      "groupDescription": "Show the legal documents and the Terms of Service on record with terms, and the third-party components bundled with rdc with credits."
     },
     "proxyBlocked": {
       "backupChurn": "a client-side loop of probes that can run for hours, and it must forget its base when it ends",
@@ -3599,7 +3605,7 @@
       "clusterKubeconfig": "Caches the kubeconfig to a local 0600 file and prints that path; a remote executor would write the file onto its own disk. Run it without --proxy.",
       "interactive": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
       "machineAccessPush": "Rewrites who may log in to the machine from the CALLER's access keys; an executor never rewrites the access it connects with, and it would push its own config's keys. Run it without --proxy.",
-      "machineInfraCertPull": "Its effect is writing the machine's acme.json into the caller's local config; a remote executor would write it into its own. Run it without --proxy.",
+      "machineInfraTlsPull": "Its effect is writing the machine's acme.json into the caller's local config; a remote executor would write it into its own. Run it without --proxy.",
       "repoAdminOrphanDelete": "Refuses a GUID any config the CALLER can read still names; a remote executor would check its own configs and could delete an image the caller's config names. Run it without --proxy.",
       "repoAdminOrphanList": "Judges each image against every config the CALLER can read; a remote executor would judge against its own configs and report the caller's repositories as orphans. Run it without --proxy.",
       "repoSyncDownload": "Downloads to the local filesystem with rsync/SFTP; a remote executor would write the files onto its own disk. Run it without --proxy.",
@@ -3607,10 +3613,42 @@
       "repoSyncUpload": "Uploads from the local filesystem with rsync/SFTP; a remote executor cannot see the source paths. Run it without --proxy.",
       "serverBackup": "Writes the recovery bundle (the server's keys) to the caller's terminal or file; through an executor the keys would cross another machine. Run it without --proxy.",
       "serverBundle": "Runs the caller's local docker (pull and save) and writes the bundle to the caller's disk; a remote executor would write it to its own. Run it without --proxy.",
-      "serverLicence": "Mints the certificate with the caller's login and records it in the caller's local install record; a remote executor holds neither. Run it without --proxy.",
-      "serverLicenceMint": "Mints the certificate with the caller's login and writes it to the caller's file; a remote executor holds neither. Run it without --proxy.",
+      "serverCertApply": "Mints the certificate with the caller's login and records it in the caller's local install record; a remote executor holds neither. Run it without --proxy.",
+      "serverCertMint": "Mints the certificate with the caller's login and writes it to the caller's file; a remote executor holds neither. Run it without --proxy.",
       "serverStatus": "Finds the server through the caller's local install record; a remote executor holds none. Run it without --proxy.",
       "serverUpgrade": "Drives child commands and the caller's local install record (and --local-image, the caller's Docker); a remote executor would act from its own. Run it without --proxy."
+    },
+    "auth": {
+      "descriptionShort": "Sign this device in to the account server",
+      "description": "Sign this device in to the account server and out again. login and register start the sign-in, status shows the identity, server and token in use, token mints a short-lived proxy token, logout removes the stored token.",
+      "status": {
+        "descriptionShort": "Show the identity, account server and token of this device",
+        "description": "Show who this device is signed in as: the config, the account server, the organization, team and subscription of the token, and where the token comes from. Read locally; the plan and its licenses are under rdc plan status.",
+        "none": "(none)",
+        "config": "Config: {{config}}",
+        "server": "Server: {{server}}",
+        "organization": "Organization: {{organization}}",
+        "team": "Team: {{team}}",
+        "subscription": "Subscription: {{subscription}}",
+        "tokenFromEnv": "Token: {{preview}} (from {{location}})",
+        "tokenFromFile": "Token: {{preview}} (stored in {{location}})"
+      }
+    },
+    "plan": {
+      "descriptionShort": "Show the plan and manage machine and repository licenses",
+      "description": "Show the plan, its machine slots and the repository licenses, reissue licenses with refresh, and retire the licenses of repositories that are gone."
+    },
+    "notices": {
+      "descriptionShort": "List the account's notices: license expiry, backup health, renewals, certificates and Terms",
+      "description": "List the account's notices: license expiry, backup health, renewals, certificates and Terms."
+    },
+    "vault": {
+      "descriptionShort": "Sync this config through the encrypted vault",
+      "description": "Store this config in the encrypted vault on the account server and keep it in sync: enable and disable the link, show its status, list and restore versions, refresh the local copy, and rotate the organization key."
+    },
+    "provider": {
+      "descriptionShort": "Manage cloud providers for machine provisioning",
+      "description": "Manage the cloud providers machine provisioning draws on: add one with its API token variable, list them, remove one."
     }
   },
   "help": {

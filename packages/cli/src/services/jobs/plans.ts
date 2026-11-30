@@ -73,8 +73,8 @@ export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
     'local tofu or KVM teardown and HTTP only, with no SSH leg (section 24 tofu row)',
   'cluster kubeconfig': NO_RENET,
   'machine access push': NO_RENET,
-  'machine infra cert pull': NO_RENET,
-  'machine infra cert push':
+  'machine infra tls pull': NO_RENET,
+  'machine infra tls push':
     'one raw write of a local file with no renet call (J0b, proposed; the alternative is a cert-write allow-list entry)',
   'machine deprovision': 'local tofu destroy and config removal, with no SSH leg (J0b finding 6)',
   'machine scan-keys':
@@ -90,7 +90,7 @@ export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'server status': 'reads the box over SSH and HTTPS, with no renet call',
   'server backup': 'reads the recovery bundle over SSH, with no renet call',
   'server upgrade': SERVER_STEPS,
-  'server licence': SERVER_STEPS,
+  'server cert apply': SERVER_STEPS,
 };
 
 /**
@@ -121,9 +121,9 @@ export const CONVERTED: ReadonlySet<string> = new Set<string>([
   'repo diff',
   'repo gpu grant',
   'repo gpu revoke',
-  'repo permission grant',
-  'repo permission revoke',
-  'repo permission show',
+  'repo privilege grant',
+  'repo privilege revoke',
+  'repo privilege show',
   'repo list',
   'repo policy get',
   'repo policy set',
@@ -182,9 +182,9 @@ export const CONVERTED: ReadonlySet<string> = new Set<string>([
   'machine restart-services',
   'machine setup',
   'machine status',
-  // J20: subscription status -m is one license-status job and subscription refresh -m one license-scan job; the activation section, the license table and the account call with the license writes are their steps.
-  'subscription refresh',
-  'subscription status',
+  // J20: plan status -m is one license-status job and plan refresh -m one license-scan job; the activation section, the license table and the account call with the license writes are their steps.
+  'plan refresh',
+  'plan status',
   // J19: datastore verbs are one job each (attach relocation, fork --attach-to and delete on an attached datastore chain
   // their later phases as steps); each cluster verb is one job per phase, one ticket per phase; a phase that touches every member (the ceph prerequisites of cluster create) starts one job per member under one ticket group (job-group.ts).
   'cluster create',

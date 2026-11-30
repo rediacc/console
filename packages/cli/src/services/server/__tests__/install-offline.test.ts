@@ -1,5 +1,5 @@
 /**
- * `rdc server install --offline --bundle <dir>` and `rdc server licence mint`
+ * `rdc server install --offline --bundle <dir>` and `rdc server cert mint`
  * (PLAN-enterprise-tenants C11) against a scripted box: the verified bundle, the offline
  * preflight, the proxy image, no upstream call, the stop at the licence request and the resume
  * with the minted cert.

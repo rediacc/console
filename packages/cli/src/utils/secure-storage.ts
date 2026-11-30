@@ -169,7 +169,7 @@ class KeyctlStorage extends Backend {
     } catch (error) {
       throw toolFailure('keyctl', error);
     }
-    // No timeout is set, and the key still does NOT outlive a restart: `@u` is the kernel's per-UID user keyring, held in kernel memory, so a reboot (on WSL, a restart of the VM) empties it, and the kernel may also free it once the user's last process exits. deriveCek() then finds no secret, and `rdc config remote enable` enrolls the device again (config-remote-reenroll.ts). That is why the Secret Service goes first where a session bus offers one (operator ruling 2026-11-25); this backend serves the sessions with none, and no plaintext file is ever the default.
+    // No timeout is set, and the key still does NOT outlive a restart: `@u` is the kernel's per-UID user keyring, held in kernel memory, so a reboot (on WSL, a restart of the VM) empties it, and the kernel may also free it once the user's last process exits. deriveCek() then finds no secret, and `rdc vault enable` enrolls the device again (config-remote-reenroll.ts). That is why the Secret Service goes first where a session bus offers one (operator ruling 2026-11-25); this backend serves the sessions with none, and no plaintext file is ever the default.
   }
 
   remove(key: string): void {

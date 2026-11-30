@@ -20,13 +20,13 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-// `subscription proxy-token` mints the token `--proxy` needs, so the root hook runs it here even when the environment names a proxy.
-describe('the root hook and `subscription proxy-token`', () => {
+// `auth token` mints the token `--proxy` needs, so the root hook runs it here even when the environment names a proxy.
+describe('the root hook and `auth token`', () => {
   it('runs the command locally when REDIACC_PROXY_URL is set, instead of sending it through the proxy', async () => {
     process.env.REDIACC_PROXY_URL = 'https://executor.test';
     m.proxyToken.mockResolvedValue(undefined);
 
-    await createCli().parseAsync(['node', 'rdc', 'subscription', 'proxy-token']);
+    await createCli().parseAsync(['node', 'rdc', 'auth', 'token']);
 
     expect(m.throughProxy).not.toHaveBeenCalled();
     expect(m.proxyToken).toHaveBeenCalledOnce();

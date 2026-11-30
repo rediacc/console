@@ -1,5 +1,5 @@
 /**
- * `subscription notices`: the listing window, paging, the names joined from the local config, the
+ * `notices`: the listing window, paging, the names joined from the local config, the
  * read marks, and the no-token refusal.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -107,7 +107,7 @@ function printedRows(): Record<string, unknown>[] {
   return mockPrint.mock.calls[0][0] as Record<string, unknown>[];
 }
 
-describe('subscription notices', () => {
+describe('notices', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);

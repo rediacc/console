@@ -171,7 +171,7 @@ function validNetworkId(value: unknown): number | undefined {
 
 /**
  * Every repository GUID (lowercase) one datastore of the machine holds: one `repository_list` call. Unlike the
- * probes above this THROWS when the listing cannot be read, because its caller (`subscription retire --expired`)
+ * probes above this THROWS when the listing cannot be read, because its caller (`plan retire --expired`)
  * treats an absent GUID as proof the repository is gone and must never read a failed probe as an empty machine.
  */
 export async function listRepoGuids(

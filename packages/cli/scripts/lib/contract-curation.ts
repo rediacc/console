@@ -43,7 +43,7 @@ export const PROXY_EXCLUSIONS: Record<string, string> = {
     'a client-side loop of probes that can run for hours, and it must forget its base when it ends',
 
   // ── Local effect ──────────────────────────────────────────────────────
-  'machine infra cert pull':
+  'machine infra tls pull':
     "Its effect is writing the machine's acme.json into the caller's local config; a remote executor would write it into its own. Run it without --proxy.",
   'cluster kubeconfig':
     'Caches the kubeconfig to a local 0600 file and prints that path; a remote executor would write the file onto its own disk. Run it without --proxy.',
@@ -59,9 +59,9 @@ export const PROXY_EXCLUSIONS: Record<string, string> = {
     "Writes the recovery bundle (the server's keys) to the caller's terminal or file; through an executor the keys would cross another machine. Run it without --proxy.",
   'server bundle':
     "Runs the caller's local docker (pull and save) and writes the bundle to the caller's disk; a remote executor would write it to its own. Run it without --proxy.",
-  'server licence mint':
+  'server cert mint':
     "Mints the certificate with the caller's login and writes it to the caller's file; a remote executor holds neither. Run it without --proxy.",
-  'server licence':
+  'server cert apply':
     "Mints the certificate with the caller's login and records it in the caller's local install record; a remote executor holds neither. Run it without --proxy.",
 
   // ── The caller's config set ───────────────────────────────────────────
@@ -101,7 +101,8 @@ export const EXECUTOR_SERVED: Record<string, string> = {
     'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
   'config show':
     'Reads the session config held by the request scope, never another config on the executor.',
-  credits: "Prints the credits bundled with the CLI build; nothing of the caller's is read.",
+  'legal credits':
+    "Prints the credits bundled with the CLI build; nothing of the caller's is read.",
   'feedback list':
     'Calls the account server with the session token the executor holds for the grant.',
   'feedback report':
@@ -110,7 +111,7 @@ export const EXECUTOR_SERVED: Record<string, string> = {
     'Calls the account server with the session token the executor holds for the grant.',
   'incident status':
     'Calls the account server with the single-use forensics read ticket the dispatch carries (PLAN-forensics-investigation D8); without one it refuses.',
-  legal:
+  'legal terms':
     'Prints the bundled legal documents and reads the accepted terms from the account server with the session token.',
   'machine access show':
     'Reads the session config held by the request scope, never another config on the executor.',
@@ -120,11 +121,11 @@ export const EXECUTOR_SERVED: Record<string, string> = {
     'Reads the session config held by the request scope, never another config on the executor.',
   'machine list':
     'Reads the session config held by the request scope, never another config on the executor.',
-  'machine provider add':
+  'provider add':
     'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
-  'machine provider list':
+  'provider list':
     'Reads the session config held by the request scope, never another config on the executor.',
-  'machine provider remove':
+  'provider remove':
     'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
   'machine remove':
     'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
@@ -166,7 +167,7 @@ export const DETACH_EXCLUSIONS: Record<string, string> = {
     'Reads the local config and state only and makes no machine call, so there is no machine job to detach. Run it without --background.',
   'machine deprovision':
     'Destroys the machine with local OpenTofu and has no SSH leg, so there is no machine job to detach. Run it without --background.',
-  'machine infra cert push':
+  'machine infra tls push':
     'Writes the local certificate cache to the machine in one raw file write, with no renet call to run as a job. Run it without --background.',
   'vscode serve status':
     'Runs a script as the repository user, not as root, so it cannot run as a root job unit. Run it without --background.',
@@ -215,20 +216,16 @@ const DEFAULT_POSITIONAL_KIND: PositionalKind = 'plain';
  * picker. Everything else on the `machine` domain named `name` references an
  * existing machine (see `classifyPositional`).
  */
-const MACHINE_NAME_CREATORS = new Set<string>([
-  'machine add',
-  'machine provision',
-  'machine provider add',
-]);
+const MACHINE_NAME_CREATORS = new Set<string>(['machine add', 'machine provision', 'provider add']);
 
 export function classifyPositional(pathKey: string, domain: string, name: string): PositionalKind {
   // `rdc job status <job-id>` and `rdc job logs <job-id>` name the job; an `id`
   // argument on the `job` domain is the same thing under an older spelling.
   if (domain === 'job' && (name === 'id' || name === 'job-id')) return 'job-id';
-  // `machine provider remove <name>` names an EXISTING configured provider, so the console can bind its provider picker to it. Path-aware on purpose: `machine provider add <name>` and `machine provision <name>` name NEW resources, so there is nothing to pick and they stay plain.
-  if (pathKey === 'machine provider remove' && name === 'name') return 'provider';
-  // A machine verb's `<name>` positional names an EXISTING configured machine (`machine status`, `health`, `deprovision`, `prune`, `remove`, `setup`, `scan-keys`), so the console can bind its machine picker to it and its container discovery / context / policy layers can resolve the machine from the ref. Same path-aware carve-out as `machine provider remove` above: the commands
-  // below name a machine (or provider) that does NOT exist yet, so there is nothing to pick and they stay plain: `machine add` registers a brand-new machine under this name, `machine provision` provisions a brand-new cloud machine under this name, `machine provider add` names a new cloud PROVIDER, not a machine.
+  // `provider remove <name>` names an EXISTING configured provider, so the console can bind its provider picker to it. Path-aware on purpose: `provider add <name>` and `machine provision <name>` name NEW resources, so there is nothing to pick and they stay plain.
+  if (pathKey === 'provider remove' && name === 'name') return 'provider';
+  // A machine verb's `<name>` positional names an EXISTING configured machine (`machine status`, `health`, `deprovision`, `prune`, `remove`, `setup`, `scan-keys`), so the console can bind its machine picker to it and its container discovery / context / policy layers can resolve the machine from the ref. Same path-aware carve-out as `provider remove` above: the commands
+  // below name a machine (or provider) that does NOT exist yet, so there is nothing to pick and they stay plain: `machine add` registers a brand-new machine under this name, `machine provision` provisions a brand-new cloud machine under this name, `provider add` names a new cloud PROVIDER, not a machine.
   if (domain === 'machine' && name === 'name' && !MACHINE_NAME_CREATORS.has(pathKey)) {
     return 'machine';
   }

@@ -567,7 +567,7 @@ function withoutGeneration(sync: SyncRecord): SyncRecord {
 
 function missingTokenFile(configName: string): Error {
   return new Error(
-    `No token file for config "${configName}". Run: ${rdcCommand('config remote enable', configName)}`
+    `No token file for config "${configName}". Run: ${rdcCommand('vault enable', configName)}`
   );
 }
 

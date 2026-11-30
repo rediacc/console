@@ -349,7 +349,7 @@ describe('getServerKeyMaterial tiers', () => {
     expect(spkiOf(material.key)).toBe(VALID_SPKI);
   });
 
-  it('reads the saved key on every call, so a key saved mid-process (subscription login) replaces the one an earlier call used', async () => {
+  it('reads the saved key on every call, so a key saved mid-process (auth login) replaces the one an earlier call used', async () => {
     const server = devServer();
     const staleKey = freshSpki();
     const savedKey = freshSpki();

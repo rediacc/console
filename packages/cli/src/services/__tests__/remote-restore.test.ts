@@ -34,7 +34,7 @@ function adapterWith(old: RdcConfig) {
   };
 }
 
-describe('config remote restore (T16)', () => {
+describe('vault restore (T16)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });

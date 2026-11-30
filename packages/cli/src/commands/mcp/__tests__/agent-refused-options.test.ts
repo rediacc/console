@@ -41,8 +41,8 @@ const CLASSIFIED: Record<string, Site> = {
   'repo-permission.ts': {
     sites: 2,
     refuses: [
-      { command: 'repo permission grant', option: 'root' },
-      { command: 'repo permission grant', option: 'path' },
+      { command: 'repo privilege grant', option: 'root' },
+      { command: 'repo privilege grant', option: 'path' },
     ],
   },
   'repo-prune.ts': { sites: 1, refuses: [{ command: 'repo prune', option: 'offline' }] },
@@ -119,7 +119,7 @@ describe('agent-refused options', () => {
   const NOT_MCP_TOOLS = [
     'config edit',
     'config field get',
-    'repo permission grant',
+    'repo privilege grant',
     'repo prune',
   ] as const;
 

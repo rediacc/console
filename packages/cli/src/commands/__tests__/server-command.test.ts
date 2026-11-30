@@ -83,14 +83,14 @@ beforeEach(() => {
 });
 
 describe('rdc server', () => {
-  it('registers install, status, upgrade, backup and licence', () => {
+  it('registers install, status, upgrade, backup and cert', () => {
     const server = program().commands.find((c) => c.name() === 'server');
     expect(server?.commands.map((c) => c.name())).toEqual([
       'install',
       'status',
       'upgrade',
       'backup',
-      'licence',
+      'cert',
       'bundle',
     ]);
   });
@@ -270,10 +270,13 @@ describe('rdc server', () => {
     expect(out).toBe('b.json');
   });
 
-  it('licence hands the domain and --cert to the verb', async () => {
-    await program().parseAsync(['server', 'licence', 'acme.example.com', '--cert', 'c.json'], {
-      from: 'user',
-    });
+  it('cert apply hands the domain and --cert to the verb', async () => {
+    await program().parseAsync(
+      ['server', 'cert', 'apply', 'acme.example.com', '--cert', 'c.json'],
+      {
+        from: 'user',
+      }
+    );
     expect(m.licence).toHaveBeenCalledTimes(1);
     const [, loc, cert] = m.licence.mock.calls[0];
     expect(loc).toMatchObject({ domain: 'acme.example.com' });
@@ -281,20 +284,20 @@ describe('rdc server', () => {
     expect(m.print).toHaveBeenCalledWith({ subscriptionId: 'sub-1' }, 'json');
   });
 
-  it('licence mint is its own word and takes --request and --out', async () => {
+  it('cert mint takes --request and --out', async () => {
     m.mint.mockResolvedValue({ subscriptionId: 'sub-1', validUntil: '2027-11-12T00:00:00Z' });
     await program().parseAsync(
-      ['server', 'licence', 'mint', '--request', 'r.json', '--out', 'c.json'],
+      ['server', 'cert', 'mint', '--request', 'r.json', '--out', 'c.json'],
       { from: 'user' }
     );
     expect(m.mint).toHaveBeenCalledWith(expect.anything(), 'r.json', 'c.json');
     expect(m.licence).not.toHaveBeenCalled();
   });
 
-  it('declares --request and --out of licence mint, and --out of bundle, as required', () => {
+  it('declares --request and --out of cert mint, and --out of bundle, as required', () => {
     const server = program().commands.find((c) => c.name() === 'server');
     const mint = server?.commands
-      .find((c) => c.name() === 'licence')
+      .find((c) => c.name() === 'cert')
       ?.commands.find((c) => c.name() === 'mint');
     const bundle = server?.commands.find((c) => c.name() === 'bundle');
     const required = (cmd: Command | undefined) =>

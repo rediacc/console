@@ -235,7 +235,7 @@ export const GLOBAL_OPTION_LONGS = new Set(['--output', '--lang', '--version', '
  * `run` is the deliberate one: the Rediaccfile-function escape hatch, an absolute
  * agent block, and not a shape the contract can describe.
  *
- * Pruned in P4: `login`/`logout` (now `subscription login`/`logout`), and
+ * Pruned in P4: `login`/`logout` (now `auth login`/`logout`), and
  * `trace`/`cancel`/`retry`, none of which are commands.
  */
 // `run` and `executor-daemon` are real commands held out of the generated contract (and therefore MCP/docs/planes): `run` is the debug escape hatch, `executor-daemon` is the hidden internal control surface of the auto-spawned executor daemon.

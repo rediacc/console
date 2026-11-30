@@ -27,12 +27,12 @@ import type { RenetEvent } from './types.js';
 
 /**
  * Commands that talk to the account server directly and never take the proxy branch, whatever
- * `--proxy` or REDIACC_PROXY_URL say. `subscription proxy-token` mints the credential the proxy
- * itself needs: with REDIACC_PROXY_URL exported, `REDIACC_TOKEN=$(rdc subscription proxy-token)`
+ * `--proxy` or REDIACC_PROXY_URL say. `auth token` mints the credential the proxy
+ * itself needs: with REDIACC_PROXY_URL exported, `REDIACC_TOKEN=$(rdc auth token)`
  * used to hit the proxy branch, print its refusal envelope on stdout, and hand that JSON to the next
  * call as a token (bench, 2026-11-05).
  */
-const ACCOUNT_DIRECT_COMMANDS: ReadonlySet<string> = new Set(['subscription proxy-token']);
+const ACCOUNT_DIRECT_COMMANDS: ReadonlySet<string> = new Set(['auth token']);
 
 /** The proxy URL a command runs through, or undefined when it runs here. */
 export function proxyUrlFor(
@@ -250,7 +250,7 @@ export interface ProxyRunContext {
 }
 
 /**
- * This device's config key, unwrapped from its `config remote` enrollment.
+ * This device's config key, unwrapped from its `vault` enrollment.
  *
  * Only a container executor asks for it (ProxyClient.ensureSession), and it is
  * sealed to that executor's session key before it leaves this process. Reads
@@ -265,7 +265,7 @@ async function loadEnrolledCek(): Promise<CryptoKey> {
   if (!hasRemoteConfig(config)) {
     throw new Error(
       `This executor runs in a container, and it can open your config only with the config key from config storage. ` +
-        `Config "${name}" is not in config storage yet: run "${rdcCommand('config remote enable', name)}", then retry.`
+        `Config "${name}" is not in config storage yet: run "${rdcCommand('vault enable', name)}", then retry.`
     );
   }
   const { RemoteConfigAdapter } = await import('../../adapters/remote-config-adapter.js');

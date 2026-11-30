@@ -221,27 +221,27 @@ export function setConfirmGrand(value: string | undefined): void {
  * included, is refused with the session error. When the session opens they are judged like any
  * other command.
  *
- * - `config remote enable` re-enrolls a linked config whose device credentials are gone
+ * - `vault enable` re-enrolls a linked config whose device credentials are gone
  *   (config-remote-reenroll.ts) and links a config for the first time.
- * - `config remote status` reports whether this device can open the store.
- * - `subscription login` and `subscription refresh` renew the token the session is opened with.
+ * - `vault status` reports whether this device can open the store.
+ * - `auth login` and `plan refresh` renew the token the session is opened with.
  */
 export const SESSION_RECOVERY_COMMANDS: ReadonlySet<string> = new Set([
-  'config remote enable',
-  'config remote status',
-  'subscription login',
-  'subscription refresh',
+  'vault enable',
+  'vault status',
+  'auth login',
+  'plan refresh',
 ]);
 
 /**
  * Recovery commands exempt only in one form, and only for one kind of session failure.
- * `config remote disable --local` is the refusal's own way out when the server path is closed for
+ * `vault disable --local` is the refusal's own way out when the server path is closed for
  * good (config-remote-unlink.ts): the store no longer holds the config, or the server refuses this
  * account. An unreachable server, a timeout or a 5xx is not that, so the unlink is refused with the
  * session error; otherwise a member could unlink during an outage and then run as the owner of the
  * now-local config. The server-backed form needs the session anyway, so it stays judged.
  */
-const LOCAL_FORM_RECOVERY_COMMANDS: ReadonlySet<string> = new Set(['config remote disable']);
+const LOCAL_FORM_RECOVERY_COMMANDS: ReadonlySet<string> = new Set(['vault disable']);
 
 /**
  * Commands that only READ this workstation's state and never the config store: opening the remote

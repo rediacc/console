@@ -36,7 +36,7 @@ export const REFRESHABLE_AUTH_REASONS: ReadonlySet<string> = new Set([
   'invalid_token',
 ]);
 
-/** The login token stored for `apiUrl` (`rdc subscription login`, or REDIACC_TOKEN), if any. */
+/** The login token stored for `apiUrl` (`rdc auth login`, or REDIACC_TOKEN), if any. */
 export function loginTokenFor(apiUrl: string): string | undefined {
   const state = getSubscriptionTokenState();
   if (state.kind !== 'ready') return undefined;
@@ -106,8 +106,8 @@ function refusalFor(error: unknown, remote: RemoteConfig, configName: string): u
   const refused = (code: string, message: string) =>
     new RemoteTokenRefreshError(code, message, { cause: error });
   // The commands the hints name are aimed at this config, never at the default one.
-  const loginCmd = rdcCommand('subscription login', configName);
-  const enrollCmd = rdcCommand('config remote enable', configName);
+  const loginCmd = rdcCommand('auth login', configName);
+  const enrollCmd = rdcCommand('vault enable', configName);
 
   if (e.status === 401) {
     return refused(

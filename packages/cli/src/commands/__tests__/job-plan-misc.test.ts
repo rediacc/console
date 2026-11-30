@@ -1,8 +1,8 @@
 /**
  * PLAN-detached-jobs J20: the subscription verbs.
  *
- * `subscription status` without `-m` is the account view and starts no job: it asks the account server and prints, so no
- * machine is involved. `subscription status -m` is one `license-status` job and `subscription refresh -m` one
+ * `plan status` without `-m` is the account view and starts no job: it asks the account server and prints, so no
+ * machine is involved. `plan status -m` is one `license-status` job and `plan refresh -m` one
  * `license-scan` job, each with the rest of the verb (the activation section and the license table, or the account call
  * and the license writes) as its ticket step. `vscode serve status` and `vscode serve stop` stay JOB_EXCEPTIONS: their
  * script runs as the repo user and a job is a root unit (J0b finding 9). The executor is a recording fake behind the
@@ -332,7 +332,7 @@ describe('subscription verbs (J20)', () => {
   });
 
   it('the two machine verbs are converted, and the two vscode serve verbs stay exceptions with their reason', () => {
-    for (const verb of ['subscription status', 'subscription refresh']) {
+    for (const verb of ['plan status', 'plan refresh']) {
       expect(JOB_PLANS[verb].box, verb).toBe('J20');
       expect(CONVERTED.has(verb), verb).toBe(true);
     }

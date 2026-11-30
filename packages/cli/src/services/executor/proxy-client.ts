@@ -140,7 +140,7 @@ export class ProxyClient {
    * A container starts with no key and answers every command "This session has
    * no config key yet" until the caller grants one. So: ask the executor what it
    * is; if it is a container, open a session (it mints an X25519 keypair and
-   * returns the public half), unwrap the local CEK from the `config remote`
+   * returns the public half), unwrap the local CEK from the `vault`
    * enrollment, seal it to that public key, and post the sealed blob. The key
    * never crosses the wire in the clear, and a daemon, which derives its own
    * key, is never sent it at all.

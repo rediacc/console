@@ -1,10 +1,10 @@
 /**
- * `subscription retire <guid>`: retire the license of a repository that is gone, so it leaves the
+ * `plan retire <guid>`: retire the license of a repository that is gone, so it leaves the
  * license counts and the notices. Retirement is sticky (a renewal does not bring the repository
  * back), so a repository the config still holds is refused unless its license is hard-expired or
  * `--force` is given.
  *
- * `subscription retire --expired [--apply]`: the reconcile of licences whose repository is gone
+ * `plan retire --expired [--apply]`: the reconcile of licences whose repository is gone
  * (deleted, unknown to this config, or absent from the machine the config places it on). It lists
  * by default and retires only with `--apply`; goneExpiredLicences decides, from the machines'
  * listings, which ones are provably gone.
@@ -124,7 +124,7 @@ export async function executeSubscriptionRetire(
   await retireOne(guidArg ?? '', recent, options);
 }
 
-/** `subscription retire <guid>`: one licence, refused while its repository is live unless forced. */
+/** `plan retire <guid>`: one licence, refused while its repository is live unless forced. */
 async function retireOne(
   guidArg: string,
   recent: Parameters<typeof licenceRows>[0],
@@ -205,7 +205,7 @@ async function findGoneLicences(
 }
 
 /**
- * `subscription retire --expired`: every hard-expired licence whose repository is provably gone (deleted, unknown to
+ * `plan retire --expired`: every hard-expired licence whose repository is provably gone (deleted, unknown to
  * this config, or absent from the listing of the place the config records for it), never one a listing still shows.
  * Lists and stops by default; `--apply` retires. A failed retire sets a non-zero exit after the rest were tried.
  */

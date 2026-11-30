@@ -1,6 +1,6 @@
 /**
  * Restore an earlier version of a remote config (PLAN-config-sync-hardening T16, operator ruling
- * D1 "plus versioning"): `rdc config remote versions` and `rdc config remote restore <version>`.
+ * D1 "plus versioning"): `rdc vault versions` and `rdc vault restore <version>`.
  *
  * A restore never moves the server backwards. The old version is read and decrypted
  * (`GET /configs/:id/versions/:v`), then pushed as a NEW version on top of the current one through

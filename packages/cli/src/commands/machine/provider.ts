@@ -60,11 +60,12 @@ function buildProviderConfig(
   return config;
 }
 
-/** Register `machine provider add/remove/list`. */
-export function registerProviderCommands(machine: Command, program: Command): void {
-  const provider = machine
+/** Register `provider add/remove/list`: the cloud providers machine provisioning draws on. */
+export function registerProviderCommands(program: Command): void {
+  const provider = program
     .command('provider')
-    .description(t('commands.machine.provider.description'));
+    .summary(t('commands.provider.descriptionShort'))
+    .description(t('commands.provider.description'));
 
   provider
     .command('add')

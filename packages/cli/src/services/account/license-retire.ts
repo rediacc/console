@@ -2,8 +2,8 @@
  * Retiring a repository's license on the account server, and reading the names a GUID resolves to.
  *
  * Shared by every path that deletes a repository image (`settleDeletedRepoLicense`: `repo delete`,
- * `repo admin orphan delete`, `machine prune`, the restore-test copy), `subscription retire` and the
- * account view of `subscription status`. The server stores GUIDs only; names come from the local config.
+ * `repo admin orphan delete`, `machine prune`, the restore-test copy), `plan retire` and the
+ * account view of `plan status`. The server stores GUIDs only; names come from the local config.
  */
 
 import { type RepoNameEntry, repoNamesByGuid, shortGuid } from '@rediacc/shared/config-schema';
@@ -69,7 +69,7 @@ export function licenceDisplayName(guid: string, names: Map<string, RepoNameEntr
   return entry.machine ? `${entry.ref}@${entry.machine}` : entry.ref;
 }
 
-/** The i18n key naming each freshness state, shared by `subscription status` and `subscription retire`. */
+/** The i18n key naming each freshness state, shared by `plan status` and `plan retire`. */
 export const LICENCE_STATE_KEYS = {
   valid: 'commands.subscription.licenceState.valid',
   refresh_recommended: 'commands.subscription.licenceState.refreshRecommended',
@@ -85,7 +85,7 @@ export interface ReportedLicence {
   hardExpiresAt?: string;
 }
 
-/** A licence joined to the local config: what `subscription status` prints and `-o json` carries. */
+/** A licence joined to the local config: what `plan status` prints and `-o json` carries. */
 export interface LicenceRow {
   guid: string;
   /** `ref` from the config, or null when this config does not know the GUID. */
@@ -98,7 +98,7 @@ export interface LicenceRow {
   /**
    * Live in this config, archived as deleted, or unknown to it. `gone` is a config entry whose image the
    * listing of its recorded place does not hold (deleted on the machine behind the config's back); only
-   * `subscription retire --expired` sets it, after reading that listing (goneExpiredLicences).
+   * `plan retire --expired` sets it, after reading that listing (goneExpiredLicences).
    */
   presence: 'config' | 'deleted' | 'absent' | 'gone';
   /** The exact command that settles a non-valid licence, or null when no local command does. */
@@ -113,9 +113,9 @@ export interface LicenceRow {
  */
 function licenceFix(licence: ReportedLicence, entry: RepoNameEntry | undefined): string | null {
   if (licence.freshness === 'valid') return null;
-  if (entry && !entry.deleted) return `rdc subscription refresh --repo ${entry.ref}`;
+  if (entry && !entry.deleted) return `rdc plan refresh --repo ${entry.ref}`;
   if (licence.freshness === 'hard_expired') {
-    return `rdc subscription retire ${shortGuid(licence.repositoryGuid)}`;
+    return `rdc plan retire ${shortGuid(licence.repositoryGuid)}`;
   }
   return null;
 }
@@ -158,7 +158,7 @@ export interface RepoPlace {
 /** The repository GUIDs (lowercase) one place holds. Throws when the listing cannot be read. */
 export type PlaceLister = (place: RepoPlace) => Promise<Set<string>>;
 
-/** What `subscription retire --expired` decided about the hard-expired licences. */
+/** What `plan retire --expired` decided about the hard-expired licences. */
 export interface GoneLicences {
   /** Provably gone: retire these, most urgent first. */
   targets: LicenceRow[];
@@ -236,7 +236,7 @@ async function isGoneFromPlace(
 }
 
 /**
- * Which hard-expired licences `subscription retire --expired` may retire. Nothing here retires a licence whose
+ * Which hard-expired licences `plan retire --expired` may retire. Nothing here retires a licence whose
  * repository image a listing still shows:
  * - a deleted or unknown repository is retired unless some listed place still holds its GUID;
  * - a repository the config still holds is retired only when the listing of the place the config records for it

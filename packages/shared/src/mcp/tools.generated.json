@@ -1057,32 +1057,6 @@
       "attachWindow": false
     },
     {
-      "name": "credits",
-      "command": "credits",
-      "description": "Show the remaining credit balance for this account.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "licenses": {
-            "type": "boolean",
-            "description": "Print the full THIRD_PARTY_LICENSES text bundled with release builds"
-          }
-        },
-        "additionalProperties": false
-      },
-      "annotations": {
-        "destructiveHint": false,
-        "readOnlyHint": true,
-        "idempotentHint": true,
-        "openWorldHint": true
-      },
-      "surface": "proxy",
-      "localBasis": null,
-      "localReason": null,
-      "timeoutClass": "read",
-      "attachWindow": false
-    },
-    {
       "name": "datastore_list",
       "command": "datastore list",
       "description": "List named datastores, where they are attached, and what they hold.",
@@ -1606,8 +1580,34 @@
       "attachWindow": false
     },
     {
-      "name": "legal",
-      "command": "legal",
+      "name": "legal_credits",
+      "command": "legal credits",
+      "description": "Show the remaining credit balance for this account.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "licenses": {
+            "type": "boolean",
+            "description": "Print the full THIRD_PARTY_LICENSES text bundled with release builds"
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "read",
+      "attachWindow": false
+    },
+    {
+      "name": "legal_terms",
+      "command": "legal terms",
       "description": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc credits --licenses.",
       "inputSchema": {
         "type": "object",
@@ -1870,27 +1870,6 @@
       "attachWindow": true
     },
     {
-      "name": "machine_infra_cert_status",
-      "command": "machine infra cert status",
-      "description": "Show cached certificate inventory",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "annotations": {
-        "destructiveHint": false,
-        "readOnlyHint": true,
-        "idempotentHint": true,
-        "openWorldHint": true
-      },
-      "surface": "local",
-      "localBasis": "caller-disk",
-      "localReason": "Reports the certificate cache files under the caller's own config directory; the executor holds no such cache.",
-      "timeoutClass": "read",
-      "attachWindow": false
-    },
-    {
       "name": "machine_infra_show",
       "command": "machine infra show",
       "description": "Show infrastructure configuration for a machine (base domain, public IPs, ports), shared TLS settings (cert email, CF DNS token), and Cloudflare zone ID",
@@ -1914,6 +1893,27 @@
       "surface": "proxy",
       "localBasis": null,
       "localReason": null,
+      "timeoutClass": "read",
+      "attachWindow": false
+    },
+    {
+      "name": "machine_infra_tls_status",
+      "command": "machine infra tls status",
+      "description": "Show cached certificate inventory",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "local",
+      "localBasis": "caller-disk",
+      "localReason": "Reports the certificate cache files under the caller's own config directory; the executor holds no such cache.",
       "timeoutClass": "read",
       "attachWindow": false
     },
@@ -1950,150 +1950,6 @@
       "localBasis": null,
       "localReason": null,
       "timeoutClass": "read",
-      "attachWindow": false
-    },
-    {
-      "name": "machine_provider_add",
-      "command": "machine provider add",
-      "description": "Add a cloud provider",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Resource name"
-          },
-          "provider": {
-            "type": "string",
-            "description": "Known provider source (e.g., linode/linode, hetznercloud/hcloud)"
-          },
-          "source": {
-            "type": "string",
-            "description": "Custom OpenTofu provider source (e.g., vultr/vultr)"
-          },
-          "token_env": {
-            "type": "string",
-            "description": "Name of the environment variable holding the provider API token; the token itself never goes on the command line"
-          },
-          "region": {
-            "type": "string",
-            "description": "Default region for new machines"
-          },
-          "type": {
-            "type": "string",
-            "description": "Default instance type/size"
-          },
-          "image": {
-            "type": "string",
-            "description": "Default OS image"
-          },
-          "ssh_user": {
-            "type": "string",
-            "description": "SSH username for new VMs (default: root)"
-          },
-          "resource": {
-            "type": "string",
-            "description": "Custom: OpenTofu resource type for VM"
-          },
-          "label_attr": {
-            "type": "string",
-            "description": "Custom: attribute name for VM label"
-          },
-          "region_attr": {
-            "type": "string",
-            "description": "Custom: attribute name for region"
-          },
-          "size_attr": {
-            "type": "string",
-            "description": "Custom: attribute name for instance type"
-          },
-          "image_attr": {
-            "type": "string",
-            "description": "Custom: attribute name for OS image"
-          },
-          "ipv4_output": {
-            "type": "string",
-            "description": "Custom: output attribute for IPv4 address"
-          },
-          "ipv6_output": {
-            "type": "string",
-            "description": "Custom: output attribute for IPv6 address"
-          },
-          "ssh_key_attr": {
-            "type": "string",
-            "description": "Custom: attribute name for SSH keys"
-          },
-          "ssh_key_format": {
-            "type": "string",
-            "enum": ["inline_list", "resource_id"],
-            "description": "Custom: SSH key format (inline_list or resource_id)"
-          },
-          "ssh_key_resource": {
-            "type": "string",
-            "description": "Custom: OpenTofu resource type for SSH keys"
-          }
-        },
-        "required": ["name", "token_env"],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "destructiveHint": false,
-        "readOnlyHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      },
-      "surface": "proxy",
-      "localBasis": null,
-      "localReason": null,
-      "timeoutClass": "write",
-      "attachWindow": false
-    },
-    {
-      "name": "machine_provider_list",
-      "command": "machine provider list",
-      "description": "List configured cloud providers for machine provisioning",
-      "inputSchema": {
-        "type": "object",
-        "properties": {},
-        "additionalProperties": false
-      },
-      "annotations": {
-        "destructiveHint": false,
-        "readOnlyHint": true,
-        "idempotentHint": true,
-        "openWorldHint": true
-      },
-      "surface": "proxy",
-      "localBasis": null,
-      "localReason": null,
-      "timeoutClass": "read",
-      "attachWindow": false
-    },
-    {
-      "name": "machine_provider_remove",
-      "command": "machine provider remove",
-      "description": "Remove a cloud provider configuration",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Resource name"
-          }
-        },
-        "required": ["name"],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "destructiveHint": true,
-        "readOnlyHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true
-      },
-      "surface": "proxy",
-      "localBasis": null,
-      "localReason": null,
-      "timeoutClass": "write",
       "attachWindow": false
     },
     {
@@ -2448,6 +2304,150 @@
       "localReason": null,
       "timeoutClass": "read",
       "attachWindow": true
+    },
+    {
+      "name": "provider_add",
+      "command": "provider add",
+      "description": "Add a cloud provider",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Resource name"
+          },
+          "provider": {
+            "type": "string",
+            "description": "Known provider source (e.g., linode/linode, hetznercloud/hcloud)"
+          },
+          "source": {
+            "type": "string",
+            "description": "Custom OpenTofu provider source (e.g., vultr/vultr)"
+          },
+          "token_env": {
+            "type": "string",
+            "description": "Name of the environment variable holding the provider API token; the token itself never goes on the command line"
+          },
+          "region": {
+            "type": "string",
+            "description": "Default region for new machines"
+          },
+          "type": {
+            "type": "string",
+            "description": "Default instance type/size"
+          },
+          "image": {
+            "type": "string",
+            "description": "Default OS image"
+          },
+          "ssh_user": {
+            "type": "string",
+            "description": "SSH username for new VMs (default: root)"
+          },
+          "resource": {
+            "type": "string",
+            "description": "Custom: OpenTofu resource type for VM"
+          },
+          "label_attr": {
+            "type": "string",
+            "description": "Custom: attribute name for VM label"
+          },
+          "region_attr": {
+            "type": "string",
+            "description": "Custom: attribute name for region"
+          },
+          "size_attr": {
+            "type": "string",
+            "description": "Custom: attribute name for instance type"
+          },
+          "image_attr": {
+            "type": "string",
+            "description": "Custom: attribute name for OS image"
+          },
+          "ipv4_output": {
+            "type": "string",
+            "description": "Custom: output attribute for IPv4 address"
+          },
+          "ipv6_output": {
+            "type": "string",
+            "description": "Custom: output attribute for IPv6 address"
+          },
+          "ssh_key_attr": {
+            "type": "string",
+            "description": "Custom: attribute name for SSH keys"
+          },
+          "ssh_key_format": {
+            "type": "string",
+            "enum": ["inline_list", "resource_id"],
+            "description": "Custom: SSH key format (inline_list or resource_id)"
+          },
+          "ssh_key_resource": {
+            "type": "string",
+            "description": "Custom: OpenTofu resource type for SSH keys"
+          }
+        },
+        "required": ["name", "token_env"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "write",
+      "attachWindow": false
+    },
+    {
+      "name": "provider_list",
+      "command": "provider list",
+      "description": "List configured cloud providers for machine provisioning",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "read",
+      "attachWindow": false
+    },
+    {
+      "name": "provider_remove",
+      "command": "provider remove",
+      "description": "Remove a cloud provider configuration",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Resource name"
+          }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": true,
+        "readOnlyHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "write",
+      "attachWindow": false
     },
     {
       "name": "repo_admin_fsck",

@@ -14,10 +14,11 @@ import { getSubscriptionTokenState } from '../services/account/subscription-auth
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { handleError } from '../utils/errors.js';
+import { registerCreditsCommand } from './credits.js';
 
 const TERMS_STATUS_PATH = '/account/api/v1/terms/status';
-/** Where third-party notices live; `rdc legal` only points at it. */
-const CREDITS_COMMAND = 'rdc credits --licenses';
+/** Where third-party notices live; `rdc legal terms` only points at it. */
+const CREDITS_COMMAND = 'rdc legal credits --licenses';
 
 interface AcceptedTerms {
   version: string;
@@ -185,9 +186,16 @@ export function renderLegal(info: LegalInfo): string {
   return lines.join('\n');
 }
 
+/** `rdc legal terms|credits`: the bundled legal documents and the third-party credits. */
 export function registerLegalCommand(program: Command): void {
-  program
+  const legal = program
     .command('legal')
+    .summary(t('commands.legal.groupDescriptionShort'))
+    .description(t('commands.legal.groupDescription'));
+
+  // legal terms [--json]
+  legal
+    .command('terms')
     .summary(t('commands.legal.descriptionShort'))
     .description(t('commands.legal.description'))
     .option('--json', t('options.json'))
@@ -200,4 +208,6 @@ export function registerLegalCommand(program: Command): void {
         handleError(error);
       }
     });
+
+  registerCreditsCommand(legal, program);
 }

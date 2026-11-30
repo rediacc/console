@@ -1,5 +1,5 @@
 /**
- * `subscription status` splits the server's repo license counts by membership in the
+ * `plan status` splits the server's repo license counts by membership in the
  * current config, and `repo delete` tells the server the license is retired.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -67,7 +67,7 @@ const recent = [
   { repositoryGuid: 'd', freshness: 'refresh_recommended' },
 ];
 
-describe('subscription status reconcile view', () => {
+describe('plan status reconcile view', () => {
   beforeEach(() => {
     infos.length = 0;
     reports.length = 0;

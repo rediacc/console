@@ -133,7 +133,7 @@ async function resolveSubscriptionCommandContext(
 }
 
 /**
- * `subscription status` with no `-m`: the account view. No token is a failure, not a status:
+ * `plan status` with no `-m`: the account view. No token is a failure, not a status:
  * the verb exited 0 printing "Not logged in" (empty stdout under `-o json`), so automation read
  * an absent token as a valid one, and the next `repo create` refused with tokenRequired (vm:check P4, 2026-10-15).
  */
@@ -340,14 +340,14 @@ function licenseJobFailure(
 }
 
 /**
- * `subscription status -m <machine>`: one `license-status` job on the machine. The activation section and the
+ * `plan status -m <machine>`: one `license-status` job on the machine. The activation section and the
  * per-repo license table are its `renderSubscriptionStatus` step, so a ticket handed back early prints nothing
  * half-done. The step is best-effort for the activation part, as the section always was.
  */
 export async function executeMachineStatus(machineName: string): Promise<void> {
   const machine = await configService.getLocalMachine(machineName);
   const outcome = await runCommandJob(
-    'subscription status',
+    'plan status',
     {
       functionName: 'license-status',
       machineName,
@@ -432,7 +432,7 @@ function runRepoBatchRefresh(
 }
 
 /**
- * `subscription refresh`, routed by its flags: none = account, -m = machine, --repo = one repo. `--adopt-origin` moves a
+ * `plan refresh`, routed by its flags: none = account, -m = machine, --repo = one repo. `--adopt-origin` moves a
  * machine's licences in one batch (-m) or reissues one repo's (--repo); a plain refresh refuses a foreign origin either way.
  */
 export async function executeSubscriptionRefresh(options: {
@@ -459,7 +459,7 @@ export async function executeSubscriptionRefresh(options: {
   await executeAccountRefresh();
 }
 
-/** `subscription refresh` with no flags: re-read the account state from the server. */
+/** `plan refresh` with no flags: re-read the account state from the server. */
 export async function executeAccountRefresh(): Promise<void> {
   const tokenState = getSubscriptionTokenState();
   if (tokenState.kind !== 'ready') {
@@ -479,7 +479,7 @@ export async function executeAccountRefresh(): Promise<void> {
 }
 
 /**
- * `subscription refresh -m <machine>`: reissue every repo license on the machine. The token gate and the renet upload
+ * `plan refresh -m <machine>`: reissue every repo license on the machine. The token gate and the renet upload
  * come first, outside the job. The machine read is one `license-scan` job; the account call and the license writes are
  * its `renderSubscriptionRefresh` step, so a ticket handed back early issues nothing.
  */
@@ -499,7 +499,7 @@ export async function executeMachineRefresh(
   }
   const context = await resolveSubscriptionCommandContext(machineName);
   const outcome = await runCommandJob(
-    'subscription refresh',
+    'plan refresh',
     {
       functionName: 'license-scan',
       machineName,

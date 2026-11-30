@@ -17,17 +17,17 @@ describe('rdcCommand', () => {
 
   it('names the bare command for the default config', () => {
     expect(getEffectiveConfigName()).toBe('rediacc');
-    expect(rdcCommand('config remote enable')).toBe('rdc config remote enable');
+    expect(rdcCommand('vault enable')).toBe('rdc vault enable');
   });
 
   it('targets the --config override when one is active', () => {
     setConfigNameOverride('eu-remote');
-    expect(rdcCommand('subscription status')).toBe('rdc --config eu-remote subscription status');
+    expect(rdcCommand('plan status')).toBe('rdc --config eu-remote plan status');
   });
 
   it('targets the REDIACC_CONFIG config when no flag is given', () => {
     process.env.REDIACC_CONFIG = 'eu-bench';
-    expect(rdcCommand('config remote enable')).toBe('rdc --config eu-bench config remote enable');
+    expect(rdcCommand('vault enable')).toBe('rdc --config eu-bench vault enable');
   });
 
   it('prefers the --config flag over REDIACC_CONFIG', () => {
@@ -38,10 +38,10 @@ describe('rdcCommand', () => {
 
   it('an explicit config name wins over the active one, and the default name stays bare', () => {
     setConfigNameOverride('eu-remote');
-    expect(rdcCommand('config remote enable', 'other')).toBe(
-      'rdc --config other config remote enable'
+    expect(rdcCommand('vault enable', 'other')).toBe(
+      'rdc --config other vault enable'
     );
-    expect(rdcCommand('config remote enable', 'rediacc')).toBe('rdc config remote enable');
+    expect(rdcCommand('vault enable', 'rediacc')).toBe('rdc vault enable');
   });
 
   it('shell-quotes a name with characters the shell would split or expand', () => {

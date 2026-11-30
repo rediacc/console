@@ -23,7 +23,7 @@
  * chain race each other and the loser's copy dies. A browser could absorb that
  * and re-bootstrap silently, but the CLI could not, bootstrap-session is
  * 2FA-gated, so a CLI whose config token died would need a human at a browser to
- * get its own `config remote` access back. Lending the executor the client's
+ * get its own `vault` access back. Lending the executor the client's
  * token would break the client as a side effect of using --proxy. Separate,
  * independently-rotating tokens keep the two apart.
  */

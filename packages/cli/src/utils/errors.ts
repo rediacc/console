@@ -98,7 +98,7 @@ export function namedFailureOf(error: unknown): NamedFailure | undefined {
 function getGuidance(error: CliError): string | undefined {
   if (error.guidance) return error.guidance;
   const map: Record<number, string> = {
-    [EXIT_CODES.AUTH_REQUIRED]: 'Run "rdc subscription login" or set REDIACC_MASTER_PASSWORD',
+    [EXIT_CODES.AUTH_REQUIRED]: 'Run "rdc auth login" or set REDIACC_MASTER_PASSWORD',
     [EXIT_CODES.PERMISSION_DENIED]: 'Check team permissions or contact admin',
     [EXIT_CODES.NOT_FOUND]: 'Verify the resource name with "rdc machine status" or "rdc repo list"',
     [EXIT_CODES.NETWORK_ERROR]: 'Check network connectivity and retry',
@@ -283,7 +283,7 @@ function remoteConfigError(error: unknown): CliError | undefined {
     message,
     exitCode: EXIT_CODES[remote.code],
     retryable: remote.retryable,
-    // The message already names the remedy (`rdc config remote enable`, `rdc subscription login`, ...); the exit code's generic guidance would contradict it.
+    // The message already names the remedy (`rdc vault enable`, `rdc auth login`, ...); the exit code's generic guidance would contradict it.
     guidance: message,
   };
 }

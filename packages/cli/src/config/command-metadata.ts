@@ -483,7 +483,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
 
-  'machine provider add': {
+  'provider add': {
     mcpSurface: PROXY,
     mcp: {
       destructive: false,
@@ -492,7 +492,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
 
-  'machine provider remove': {
+  'provider remove': {
     mcpSurface: PROXY,
     mcp: {
       destructive: true,
@@ -501,7 +501,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
 
-  'machine provider list': {
+  'provider list': {
     mcpSurface: PROXY,
     mcp: {
       destructive: false,
@@ -565,14 +565,14 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   // ★ OPERATOR-RULED: the cert cache is KEY MATERIAL. `clear` DESTROYS it. Only `status`, which returns no material, is agent surface. (These are #61's trio: they were declared destructive precisely so the console would confirm them; that is not a licence to also hand them to an agent.)
-  'machine infra cert pull': {
+  'machine infra tls pull': {
     mcpExcludeReason:
       'Moves TLS key material into the local cert cache. Key material is not agent surface.',
   },
-  'machine infra cert push': {
+  'machine infra tls push': {
     mcpExcludeReason: 'Moves TLS key material onto the machine. Key material is not agent surface.',
   },
-  'machine infra cert status': {
+  'machine infra tls status': {
     mcpSurface: {
       kind: 'local',
       basis: 'caller-disk',
@@ -581,7 +581,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
-  'machine infra cert clear': {
+  'machine infra tls clear': {
     mcpExcludeReason: 'Destroys cached TLS key material. Irreversible, and it is key material.',
   },
 
@@ -730,7 +730,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason: 'Reads and rewraps secret field values: key material, not agent surface.',
   },
 
-  credits: {
+  'legal credits': {
     mcpSurface: PROXY,
     mcp: {
       destructive: false,
@@ -748,7 +748,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
-  legal: {
+  'legal terms': {
     mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
@@ -850,11 +850,11 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason:
       'Pulls and saves several GB of images with the local Docker and writes them to disk; use the CLI.',
   },
-  'server licence mint': {
+  'server cert mint': {
     mcpExcludeReason:
       "Mints a delegation certificate under the caller's login for a box's key; use the CLI.",
   },
-  'server licence': {
+  'server cert apply': {
     mcpExcludeReason:
       'Mints a delegation certificate and restarts the account server; use the CLI.',
   },
@@ -882,14 +882,14 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason:
       'Copies a machine and its repositories between named configs; config mutation, use CLI directly',
   },
-  'config rotate-cek': {
+  'vault rotate-key': {
     mcpExcludeReason:
       'Rotates the org config-encryption key; destructive and human-driven (portal wizard).',
   },
   'config ssh': {
     mcpExcludeReason: 'SSH key management: writes key material to config, use CLI directly',
   },
-  'config remote': {
+  vault: {
     mcpExcludeReason: 'Remote config management: interactive browser flow, use CLI directly',
   },
 
@@ -1100,7 +1100,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason: 'Device grants widen host access for a repository. Use CLI directly',
   },
   // A lifecycle grant widens what a repository's Rediaccfile may reach on the host (a path, or root with no privilege drop), so it is the operator's call, CLI-only; `--root`, and `--path` on a grand repository, are further refused to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started.
-  'repo permission': {
+  'repo privilege': {
     mcpExcludeReason: 'Lifecycle grants widen host access for a repository. Use CLI directly',
   },
   // Gate B on the REPO arm of each connect leaf (the place arm is a machine shell,
@@ -1157,7 +1157,9 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason:
       "Replaces the installed CLI and the machines' renet; an operator switch, not an agent operation",
   },
-  subscription: { mcpExcludeReason: 'License management; local concern.' },
+  auth: { mcpExcludeReason: 'Sign-in of this device; local concern.' },
+  plan: { mcpExcludeReason: 'License management; local concern.' },
+  notices: { mcpExcludeReason: 'Account notices of this sign-in; local concern.' },
   mcp: { mcpExcludeReason: 'The MCP server itself, which cannot recurse' },
 
   // ── Sync requires local filesystem ────────────────────────────────

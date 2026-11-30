@@ -6,7 +6,6 @@ import { registerConvergeCommand } from './converge.js';
 import { registerGpuCommands } from './gpu.js';
 import { registerHealthCommand } from './health.js';
 import { registerInfraCommands } from './infra.js';
-import { registerProviderCommands } from './provider.js';
 import { registerCloudCommands } from './provision.js';
 import { registerPruneCommand } from './prune.js';
 import { registerMachineRegistrationCommands } from './register.js';
@@ -30,7 +29,6 @@ export function registerMachineCommands(program: Command): void {
   registerGpuCommands(machine);
   registerConvergeCommand(machine);
   registerRestartServicesCommand(machine);
-  registerProviderCommands(machine, program);
   registerInfraCommands(machine, program);
   registerAccessCommands(machine, program);
 

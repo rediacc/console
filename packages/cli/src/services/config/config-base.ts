@@ -245,7 +245,7 @@ export class ConfigServiceBase {
           t('commands.config.remote.offlineNoCache', {
             server: error.apiUrl,
             config: configName,
-            cmd: rdcCommand('config remote refresh', configName),
+            cmd: rdcCommand('vault refresh', configName),
           }),
           { cause: error }
         );
@@ -284,7 +284,7 @@ export class ConfigServiceBase {
 
   /**
    * The adapter every read and write of the active config goes through, for a command that talks
-   * to its store directly (`config remote versions`, `config remote restore`). Null when the
+   * to its store directly (`vault versions`, `vault restore`). Null when the
    * active config is not a remote config.
    */
   async getActiveRemoteAdapter(): Promise<RemoteConfigAdapter | null> {
@@ -375,7 +375,7 @@ export class ConfigServiceBase {
 
   /**
    * The active config's LOCAL file, never a pull; undefined when it is missing or unreadable. For the
-   * account/preference reads the startup hook, telemetry context and `subscription login` make before
+   * account/preference reads the startup hook, telemetry context and `auth login` make before
    * any command runs: a pull there made a remote config whose token needed renewing fail every command,
    * the login that renews it included (2026-09-26). The cache carries the last pulled values.
    */

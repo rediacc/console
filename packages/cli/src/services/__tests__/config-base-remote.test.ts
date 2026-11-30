@@ -149,7 +149,7 @@ describe('ConfigServiceBase remote integration', () => {
   // ─── startup and login reads ──────────────────────────────────────
 
   describe('account and preference reads', () => {
-    // The preAction hook, the telemetry context and `subscription login` read these before any command runs. A pull there made a remote config whose token could not be renewed fail every command, the login that renews it included (2026-09-26), so they read the local file and never reach the adapter.
+    // The preAction hook, the telemetry context and `auth login` read these before any command runs. A pull there made a remote config whose token could not be renewed fail every command, the login that renews it included (2026-09-26), so they read the local file and never reach the adapter.
     it('serve the cached file and never pull, even when the pull would fail', async () => {
       // The default config is read through getOrCreateDefault(), which creates it on first use; neither path pulls.
       mockConfigFileStorage.getOrCreateDefault.mockResolvedValue({
@@ -275,7 +275,7 @@ describe('ConfigServiceBase remote integration', () => {
       mockConfigFileStorage.loadDecrypted.mockResolvedValue(bare);
       mockAdapterInstance.pull.mockRejectedValue(await unreachable());
 
-      await expect(service.getCurrent()).rejects.toThrow(/config remote refresh/);
+      await expect(service.getCurrent()).rejects.toThrow(/vault refresh/);
     });
 
     it('aims the refresh hint at the active config, not the default one', async () => {
@@ -287,7 +287,7 @@ describe('ConfigServiceBase remote integration', () => {
       service.setRuntimeConfig('eu-remote');
 
       await expect(service.getCurrent()).rejects.toThrow(
-        'Run "rdc --config eu-remote config remote refresh"'
+        'Run "rdc --config eu-remote vault refresh"'
       );
     });
 

@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '47920543720b6a36';
+export const CLI_CONTRACT_VERSION = 'd341a93b02c19ee2';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "47920543720b6a36",
+  "version": "d341a93b02c19ee2",
   "languages": [
     "ar",
     "de",
@@ -24,6 +24,214 @@ export const CLI_CONTRACT: CliContract = {
     "zh"
   ],
   "commands": [
+    {
+      "path": [
+        "auth",
+        "login"
+      ],
+      "pathKey": "auth login",
+      "domain": "auth",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.subscription.login.descriptionShort",
+      "label": "Authenticate via browser or API token",
+      "summaryKey": "commands.subscription.login.descriptionShort",
+      "summary": "Authenticate via browser or API token",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-t, --token <token>",
+          "long": "token",
+          "short": "t",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "sensitive": true,
+          "descriptionKey": "options.apiToken",
+          "label": "API token (rdt_...). Pass `-` to read it from stdin (keeps it out of the process list)."
+        },
+        {
+          "flags": "--password-stdin",
+          "long": "password-stdin",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.login.optionPasswordStdin",
+          "label": "Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)"
+        },
+        {
+          "flags": "--server <url>",
+          "long": "server",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "url",
+          "tier": "advanced",
+          "descriptionKey": "options.serverUrl",
+          "label": "Account server URL"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "auth",
+        "logout"
+      ],
+      "pathKey": "auth logout",
+      "domain": "auth",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.subscription.logout.descriptionShort",
+      "label": "Clear stored subscription token",
+      "summaryKey": "commands.subscription.logout.descriptionShort",
+      "summary": "Clear stored subscription token",
+      "severity": "destructive",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "auth",
+        "register"
+      ],
+      "pathKey": "auth register",
+      "domain": "auth",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.subscription.register.descriptionShort",
+      "label": "Create an account in the browser (email pre-filled) and log in",
+      "summaryKey": "commands.subscription.register.descriptionShort",
+      "summary": "Create an account in the browser (email pre-filled) and log in",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--email <address>",
+          "long": "email",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.subscription.register.optionEmail",
+          "label": "Email address to pre-fill on the sign-up page"
+        },
+        {
+          "flags": "--server <url>",
+          "long": "server",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "url",
+          "tier": "advanced",
+          "descriptionKey": "options.serverUrl",
+          "label": "Account server URL"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "auth",
+        "status"
+      ],
+      "pathKey": "auth status",
+      "domain": "auth",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.auth.status.description",
+      "label": "Show who this device is signed in as: the config, the account server, the organization, team and subscription of the token, and where the token comes from. Read locally; the plan and its licenses are under rdc plan status.",
+      "summaryKey": "commands.auth.status.descriptionShort",
+      "summary": "Show the identity, account server and token of this device",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "auth",
+        "token"
+      ],
+      "pathKey": "auth token",
+      "domain": "auth",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.subscription.proxyToken.descriptionShort",
+      "label": "Mint a short-lived proxy:exec token from this device's login, for --proxy",
+      "summaryKey": "commands.subscription.proxyToken.descriptionShort",
+      "summary": "Mint a short-lived proxy:exec token from this device's login, for --proxy",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--json",
+          "long": "json",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.proxyToken.jsonOption",
+          "label": "Print JSON with the token and its expiresAt"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
     {
       "path": [
         "backup",
@@ -5173,319 +5381,6 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "config",
-        "remote",
-        "disable"
-      ],
-      "pathKey": "config remote disable",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.disable.descriptionShort",
-      "label": "Disconnect from remote storage and save config locally",
-      "summaryKey": "commands.config.remote.disable.descriptionShort",
-      "summary": "Disconnect from remote storage and save config locally",
-      "severity": "destructive",
-      "options": [
-        {
-          "flags": "--local",
-          "long": "local",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.disable.optionLocal",
-          "label": "Unlink on this device only, from the cached copy, without contacting the server"
-        },
-        {
-          "flags": "-y, --yes",
-          "long": "yes",
-          "short": "y",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.yes",
-          "label": "Skip confirmation prompt"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "remote",
-        "enable"
-      ],
-      "pathKey": "config remote enable",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.enable.descriptionShort",
-      "label": "Link this config to remote encrypted storage",
-      "summaryKey": "commands.config.remote.enable.descriptionShort",
-      "summary": "Link this config to remote encrypted storage",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--machine-secret <id>",
-          "long": "machine-secret",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.enable.optionMachineSecret",
-          "label": "Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line"
-        },
-        {
-          "flags": "--api-url <url>",
-          "long": "api-url",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "url",
-          "tier": "advanced",
-          "descriptionKey": "options.serverUrl",
-          "label": "Account server URL"
-        },
-        {
-          "flags": "--force",
-          "long": "force",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.enable.optionForce",
-          "label": "Replace differing local content with the server copy without confirmation"
-        },
-        {
-          "flags": "--config-id <id>",
-          "long": "config-id",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.enable.optionConfigId",
-          "label": "Attach to this existing config of the store instead of creating a new entry"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": true,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "remote",
-        "refresh"
-      ],
-      "pathKey": "config remote refresh",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.refresh.descriptionShort",
-      "label": "Force re-fetch config from remote storage",
-      "summaryKey": "commands.config.remote.refresh.descriptionShort",
-      "summary": "Force re-fetch config from remote storage",
-      "severity": "caution",
-      "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "remote",
-        "restore"
-      ],
-      "pathKey": "config remote restore",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.restore.descriptionShort",
-      "label": "Publish an earlier version of this config as its newest version",
-      "summaryKey": "commands.config.remote.restore.descriptionShort",
-      "summary": "Publish an earlier version of this config as its newest version",
-      "severity": "destructive",
-      "options": [
-        {
-          "flags": "-y, --yes",
-          "long": "yes",
-          "short": "y",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.yes",
-          "label": "Skip confirmation prompt"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "version",
-          "kind": "plain",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "commands.config.remote.restore.argVersion",
-          "label": "Version to restore (see rdc config remote versions)"
-        }
-      ],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "remote",
-        "status"
-      ],
-      "pathKey": "config remote status",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.status.descriptionShort",
-      "label": "Show remote connection status",
-      "summaryKey": "commands.config.remote.status.descriptionShort",
-      "summary": "Show remote connection status",
-      "severity": "none",
-      "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "remote",
-        "versions"
-      ],
-      "pathKey": "config remote versions",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.remote.versions.descriptionShort",
-      "label": "List the earlier versions of this config kept on the server",
-      "summaryKey": "commands.config.remote.versions.descriptionShort",
-      "summary": "List the earlier versions of this config kept on the server",
-      "severity": "none",
-      "options": [
-        {
-          "flags": "--explain",
-          "long": "explain",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.config.remote.versions.optionExplain",
-          "label": "Show the JSON pointers each version changed, from the versions the server kept"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
-        "rotate-cek"
-      ],
-      "pathKey": "config rotate-cek",
-      "domain": "config",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.config.rotateCek.descriptionShort",
-      "label": "Rotate the organization config-encryption key",
-      "summaryKey": "commands.config.rotateCek.descriptionShort",
-      "summary": "Rotate the organization config-encryption key",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--api-url <url>",
-          "long": "api-url",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "url",
-          "tier": "advanced",
-          "descriptionKey": "options.serverUrl",
-          "label": "Account server URL"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "mcpExcludeReason": "Rotates the org config-encryption key; destructive and human-driven (portal wizard).",
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "config",
         "set"
       ],
       "pathKey": "config set",
@@ -5673,47 +5568,6 @@ export const CLI_CONTRACT: CliContract = {
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
       "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
       "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "credits"
-      ],
-      "pathKey": "credits",
-      "domain": "credits",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.credits.description",
-      "label": "Print the third-party components bundled with rdc: the binaries renet embeds and conveys (CRIU, rsync), the embedded Node.js runtime, and the bundled npm dependencies. Shows versions, SPDX license identifiers, and the exact-version source archive URLs required for GPL compliance. Use --licenses to print the full THIRD_PARTY_LICENSES text bundled with release builds.",
-      "summaryKey": "commands.credits.descriptionShort",
-      "summary": "Show third-party attributions and license compliance info",
-      "severity": "none",
-      "options": [
-        {
-          "flags": "--licenses",
-          "long": "licenses",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.licenses",
-          "label": "Print the full THIRD_PARTY_LICENSES text bundled with release builds"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "destructive": false,
-      "idempotent": true,
-      "timeout": "read",
-      "timeoutMs": 120000,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": false,
-      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -7723,9 +7577,52 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "path": [
-        "legal"
+        "legal",
+        "credits"
       ],
-      "pathKey": "legal",
+      "pathKey": "legal credits",
+      "domain": "legal",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.credits.description",
+      "label": "Print the third-party components bundled with rdc: the binaries renet embeds and conveys (CRIU, rsync), the embedded Node.js runtime, and the bundled npm dependencies. Shows versions, SPDX license identifiers, and the exact-version source archive URLs required for GPL compliance. Use --licenses to print the full THIRD_PARTY_LICENSES text bundled with release builds.",
+      "summaryKey": "commands.credits.descriptionShort",
+      "summary": "Show third-party attributions and license compliance info",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--licenses",
+          "long": "licenses",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.licenses",
+          "label": "Print the full THIRD_PARTY_LICENSES text bundled with release builds"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "legal",
+        "terms"
+      ],
+      "pathKey": "legal terms",
       "domain": "legal",
       "group": "TOOLS",
       "plane": "other",
@@ -8371,181 +8268,6 @@ export const CLI_CONTRACT: CliContract = {
       "path": [
         "machine",
         "infra",
-        "cert",
-        "clear"
-      ],
-      "pathKey": "machine infra cert clear",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "config",
-      "descriptionKey": "commands.machine.infra.cert.clear.descriptionShort",
-      "label": "Remove the certificate cache",
-      "summaryKey": "commands.machine.infra.cert.clear.descriptionShort",
-      "summary": "Remove the certificate cache",
-      "severity": "caution",
-      "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "mcpExcludeReason": "Destroys cached TLS key material. Irreversible, and it is key material.",
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "infra",
-        "cert",
-        "pull"
-      ],
-      "pathKey": "machine infra cert pull",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "machine",
-      "descriptionKey": "commands.machine.infra.cert.pull.descriptionShort",
-      "label": "Download and cache TLS certificates from a machine",
-      "summaryKey": "commands.machine.infra.cert.pull.descriptionShort",
-      "summary": "Download and cache TLS certificates from a machine",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--no-prune",
-          "long": "no-prune",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.infra.cert.pull.optionNoPrune",
-          "label": "Skip pruning stale network-ID certificates"
-        },
-        {
-          "flags": "--debug",
-          "long": "debug",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.debug",
-          "label": "Enable debug output"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "machine",
-          "kind": "machine",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.machine",
-          "label": "Machine name"
-        }
-      ],
-      "hasSubcommands": false,
-      "mcpExcludeReason": "Moves TLS key material into the local cert cache. Key material is not agent surface.",
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Its effect is writing the machine's acme.json into the caller's local config; a remote executor would write it into its own. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.machineInfraCertPull",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": "machine",
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "infra",
-        "cert",
-        "push"
-      ],
-      "pathKey": "machine infra cert push",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "machine",
-      "descriptionKey": "commands.machine.infra.cert.push.descriptionShort",
-      "label": "Upload cached TLS certificates to a machine",
-      "summaryKey": "commands.machine.infra.cert.push.descriptionShort",
-      "summary": "Upload cached TLS certificates to a machine",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--debug",
-          "long": "debug",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.debug",
-          "label": "Enable debug output"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "machine",
-          "kind": "machine",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.machine",
-          "label": "Machine name"
-        }
-      ],
-      "hasSubcommands": false,
-      "mcpExcludeReason": "Moves TLS key material onto the machine. Key material is not agent surface.",
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": false,
-      "detachBlockedReason": "Writes the local certificate cache to the machine in one raw file write, with no renet call to run as a job. Run it without --background.",
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": "machine",
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "infra",
-        "cert",
-        "status"
-      ],
-      "pathKey": "machine infra cert status",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "config",
-      "descriptionKey": "commands.machine.infra.cert.status.descriptionShort",
-      "label": "Show cached certificate inventory",
-      "summaryKey": "commands.machine.infra.cert.status.descriptionShort",
-      "summary": "Show cached certificate inventory",
-      "severity": "none",
-      "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "destructive": false,
-      "idempotent": true,
-      "timeout": "read",
-      "timeoutMs": 120000,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "infra",
         "push"
       ],
       "pathKey": "machine infra push",
@@ -8753,6 +8475,181 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "machine",
+        "infra",
+        "tls",
+        "clear"
+      ],
+      "pathKey": "machine infra tls clear",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.machine.infra.cert.clear.descriptionShort",
+      "label": "Remove the certificate cache",
+      "summaryKey": "commands.machine.infra.cert.clear.descriptionShort",
+      "summary": "Remove the certificate cache",
+      "severity": "caution",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "Destroys cached TLS key material. Irreversible, and it is key material.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
+        "infra",
+        "tls",
+        "pull"
+      ],
+      "pathKey": "machine infra tls pull",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "machine",
+      "descriptionKey": "commands.machine.infra.cert.pull.descriptionShort",
+      "label": "Download and cache TLS certificates from a machine",
+      "summaryKey": "commands.machine.infra.cert.pull.descriptionShort",
+      "summary": "Download and cache TLS certificates from a machine",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--no-prune",
+          "long": "no-prune",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.infra.cert.pull.optionNoPrune",
+          "label": "Skip pruning stale network-ID certificates"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.machine",
+          "label": "Machine name"
+        }
+      ],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "Moves TLS key material into the local cert cache. Key material is not agent surface.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Its effect is writing the machine's acme.json into the caller's local config; a remote executor would write it into its own. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.machineInfraTlsPull",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
+        "infra",
+        "tls",
+        "push"
+      ],
+      "pathKey": "machine infra tls push",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "machine",
+      "descriptionKey": "commands.machine.infra.cert.push.descriptionShort",
+      "label": "Upload cached TLS certificates to a machine",
+      "summaryKey": "commands.machine.infra.cert.push.descriptionShort",
+      "summary": "Upload cached TLS certificates to a machine",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "machine",
+          "kind": "machine",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.machine",
+          "label": "Machine name"
+        }
+      ],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "Moves TLS key material onto the machine. Key material is not agent surface.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Writes the local certificate cache to the machine in one raw file write, with no renet call to run as a job. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": "machine",
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
+        "infra",
+        "tls",
+        "status"
+      ],
+      "pathKey": "machine infra tls status",
+      "domain": "machine",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.machine.infra.cert.status.descriptionShort",
+      "label": "Show cached certificate inventory",
+      "summaryKey": "commands.machine.infra.cert.status.descriptionShort",
+      "summary": "Show cached certificate inventory",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "machine",
         "list"
       ],
       "pathKey": "machine list",
@@ -8845,319 +8742,6 @@ export const CLI_CONTRACT: CliContract = {
       "idempotent": true,
       "timeout": "read",
       "timeoutMs": 120000,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": false,
-      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "provider",
-        "add"
-      ],
-      "pathKey": "machine provider add",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "config",
-      "descriptionKey": "commands.machine.provider.add.descriptionShort",
-      "label": "Add a cloud provider",
-      "summaryKey": "commands.machine.provider.add.descriptionShort",
-      "summary": "Add a cloud provider",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--provider <source>",
-          "long": "provider",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionProvider",
-          "label": "Known provider source (e.g., linode/linode, hetznercloud/hcloud)"
-        },
-        {
-          "flags": "--source <source>",
-          "long": "source",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSource",
-          "label": "Custom OpenTofu provider source (e.g., vultr/vultr)"
-        },
-        {
-          "flags": "--token-env <var>",
-          "long": "token-env",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": true,
-          "defaultValue": null,
-          "tier": "common",
-          "descriptionKey": "commands.machine.provider.add.optionTokenEnv",
-          "label": "Name of the environment variable holding the provider API token; the token itself never goes on the command line"
-        },
-        {
-          "flags": "--region <region>",
-          "long": "region",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionRegion",
-          "label": "Default region for new machines"
-        },
-        {
-          "flags": "--type <type>",
-          "long": "type",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionInstanceType",
-          "label": "Default instance type/size"
-        },
-        {
-          "flags": "--image <image>",
-          "long": "image",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionImage",
-          "label": "Default OS image"
-        },
-        {
-          "flags": "--ssh-user <user>",
-          "long": "ssh-user",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSshUser",
-          "label": "SSH username for new VMs (default: root)"
-        },
-        {
-          "flags": "--resource <type>",
-          "long": "resource",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionResource",
-          "label": "Custom: OpenTofu resource type for VM"
-        },
-        {
-          "flags": "--label-attr <attr>",
-          "long": "label-attr",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionLabelAttr",
-          "label": "Custom: attribute name for VM label"
-        },
-        {
-          "flags": "--region-attr <attr>",
-          "long": "region-attr",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionRegionAttr",
-          "label": "Custom: attribute name for region"
-        },
-        {
-          "flags": "--size-attr <attr>",
-          "long": "size-attr",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSizeAttr",
-          "label": "Custom: attribute name for instance type"
-        },
-        {
-          "flags": "--image-attr <attr>",
-          "long": "image-attr",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionImageAttr",
-          "label": "Custom: attribute name for OS image"
-        },
-        {
-          "flags": "--ipv4-output <attr>",
-          "long": "ipv4-output",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionIpv4Output",
-          "label": "Custom: output attribute for IPv4 address"
-        },
-        {
-          "flags": "--ipv6-output <attr>",
-          "long": "ipv6-output",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionIpv6Output",
-          "label": "Custom: output attribute for IPv6 address"
-        },
-        {
-          "flags": "--ssh-key-attr <attr>",
-          "long": "ssh-key-attr",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSshKeyAttr",
-          "label": "Custom: attribute name for SSH keys"
-        },
-        {
-          "flags": "--ssh-key-format <format>",
-          "long": "ssh-key-format",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "choices": [
-            "inline_list",
-            "resource_id"
-          ],
-          "tier": "common",
-          "descriptionKey": "commands.machine.provider.add.optionSshKeyFormat",
-          "label": "Custom: SSH key format (inline_list or resource_id)"
-        },
-        {
-          "flags": "--ssh-key-resource <type>",
-          "long": "ssh-key-resource",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSshKeyResource",
-          "label": "Custom: OpenTofu resource type for SSH keys"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "name",
-          "kind": "plain",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.name",
-          "label": "Resource name"
-        }
-      ],
-      "hasSubcommands": false,
-      "destructive": false,
-      "idempotent": true,
-      "timeout": "write",
-      "timeoutMs": 300000,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": false,
-      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "provider",
-        "list"
-      ],
-      "pathKey": "machine provider list",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "config",
-      "descriptionKey": "commands.machine.provider.list.descriptionShort",
-      "label": "List configured cloud providers",
-      "summaryKey": "commands.machine.provider.list.descriptionShort",
-      "summary": "List configured cloud providers",
-      "severity": "none",
-      "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "output": {
-        "primaryKey": "name",
-        "columns": [
-          "name",
-          "provider",
-          "region",
-          "instanceType",
-          "sshUser"
-        ]
-      },
-      "destructive": false,
-      "idempotent": true,
-      "timeout": "read",
-      "timeoutMs": 120000,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": false,
-      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "machine",
-        "provider",
-        "remove"
-      ],
-      "pathKey": "machine provider remove",
-      "domain": "machine",
-      "group": "INFRASTRUCTURE",
-      "plane": "config",
-      "descriptionKey": "commands.machine.provider.remove.descriptionShort",
-      "label": "Remove a cloud provider configuration",
-      "summaryKey": "commands.machine.provider.remove.descriptionShort",
-      "summary": "Remove a cloud provider configuration",
-      "severity": "destructive",
-      "options": [],
-      "positionals": [
-        {
-          "name": "name",
-          "kind": "provider",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.name",
-          "label": "Resource name"
-        }
-      ],
-      "hasSubcommands": false,
-      "destructive": true,
-      "idempotent": true,
-      "timeout": "write",
-      "timeoutMs": 300000,
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -10114,6 +9698,67 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "path": [
+        "notices"
+      ],
+      "pathKey": "notices",
+      "domain": "notices",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.subscription.notices.description",
+      "label": "List the account's notices: license expiry, backup health, renewals, certificates and Terms.",
+      "summaryKey": "commands.notices.descriptionShort",
+      "summary": "List the account's notices: license expiry, backup health, renewals, certificates and Terms",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--all",
+          "long": "all",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.notices.optionAll",
+          "label": "Include dismissed notices and every page, not only the last 30 days"
+        },
+        {
+          "flags": "--unread",
+          "long": "unread",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.notices.optionUnread",
+          "label": "Only notices not yet read"
+        },
+        {
+          "flags": "--mark-read",
+          "long": "mark-read",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.notices.optionMarkRead",
+          "label": "Mark the listed notices as read"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "Account notices of this sign-in; local concern.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
         "ops",
         "check"
       ],
@@ -10490,6 +10135,198 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "path": [
+        "plan",
+        "refresh"
+      ],
+      "pathKey": "plan refresh",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.subscription.refresh.description",
+      "label": "Refresh licenses from the account server.",
+      "summaryKey": "commands.subscription.refresh.descriptionShort",
+      "summary": "Refresh licenses from the account server",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "options.machine",
+          "label": "Machine name"
+        },
+        {
+          "flags": "--repo <ref>",
+          "long": "repo",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "repo"
+          ],
+          "tier": "common",
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        },
+        {
+          "flags": "--adopt-origin",
+          "long": "adopt-origin",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.refresh.adoptOrigin",
+          "label": "Reissue licenses another account server issued from this config's account server, moving them over. Without it such licenses are left untouched."
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": "machine",
+      "repoOption": "repo",
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "retire"
+      ],
+      "pathKey": "plan retire",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.subscription.retire.description",
+      "label": "Retire the license of a repository that is gone, so it leaves the license counts and notices.",
+      "summaryKey": "commands.subscription.retire.descriptionShort",
+      "summary": "Retire the license of a repository that is gone, so it leaves the license counts and notices",
+      "severity": "destructive",
+      "preview": {
+        "flag": "apply",
+        "polarity": "default"
+      },
+      "options": [
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.retire.optionForce",
+          "label": "Retire a license whose repository is still in this config and not hard-expired"
+        },
+        {
+          "flags": "--expired",
+          "long": "expired",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.retire.optionExpired",
+          "label": "List every hard-expired license of a repository that is gone: deleted, not in this config, or absent from its machine"
+        },
+        {
+          "flags": "--apply",
+          "long": "apply",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.retire.optionApply",
+          "label": "With --expired: retire the listed licenses (without it, --expired only lists them)"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "guid",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "commands.subscription.retire.argGuid",
+          "label": "Repository GUID, or at least 8 characters of one license in the account report"
+        }
+      ],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "status"
+      ],
+      "pathKey": "plan status",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.subscription.status.description",
+      "label": "Show subscription, and license state for a machine.",
+      "summaryKey": "commands.subscription.status.descriptionShort",
+      "summary": "Show subscription, and license state for a machine",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "options.machine",
+          "label": "Machine name"
+        },
+        {
+          "flags": "--all",
+          "long": "all",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.subscription.status.optionAll",
+          "label": "Also list the licenses of deleted repositories and of repositories not in this config"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
         "preview",
         "leave"
       ],
@@ -10600,6 +10437,316 @@ export const CLI_CONTRACT: CliContract = {
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
       "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
       "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "provider",
+        "add"
+      ],
+      "pathKey": "provider add",
+      "domain": "provider",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.machine.provider.add.descriptionShort",
+      "label": "Add a cloud provider",
+      "summaryKey": "commands.machine.provider.add.descriptionShort",
+      "summary": "Add a cloud provider",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--provider <source>",
+          "long": "provider",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionProvider",
+          "label": "Known provider source (e.g., linode/linode, hetznercloud/hcloud)"
+        },
+        {
+          "flags": "--source <source>",
+          "long": "source",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionSource",
+          "label": "Custom OpenTofu provider source (e.g., vultr/vultr)"
+        },
+        {
+          "flags": "--token-env <var>",
+          "long": "token-env",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.machine.provider.add.optionTokenEnv",
+          "label": "Name of the environment variable holding the provider API token; the token itself never goes on the command line"
+        },
+        {
+          "flags": "--region <region>",
+          "long": "region",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionRegion",
+          "label": "Default region for new machines"
+        },
+        {
+          "flags": "--type <type>",
+          "long": "type",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionInstanceType",
+          "label": "Default instance type/size"
+        },
+        {
+          "flags": "--image <image>",
+          "long": "image",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionImage",
+          "label": "Default OS image"
+        },
+        {
+          "flags": "--ssh-user <user>",
+          "long": "ssh-user",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionSshUser",
+          "label": "SSH username for new VMs (default: root)"
+        },
+        {
+          "flags": "--resource <type>",
+          "long": "resource",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionResource",
+          "label": "Custom: OpenTofu resource type for VM"
+        },
+        {
+          "flags": "--label-attr <attr>",
+          "long": "label-attr",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionLabelAttr",
+          "label": "Custom: attribute name for VM label"
+        },
+        {
+          "flags": "--region-attr <attr>",
+          "long": "region-attr",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionRegionAttr",
+          "label": "Custom: attribute name for region"
+        },
+        {
+          "flags": "--size-attr <attr>",
+          "long": "size-attr",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionSizeAttr",
+          "label": "Custom: attribute name for instance type"
+        },
+        {
+          "flags": "--image-attr <attr>",
+          "long": "image-attr",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionImageAttr",
+          "label": "Custom: attribute name for OS image"
+        },
+        {
+          "flags": "--ipv4-output <attr>",
+          "long": "ipv4-output",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionIpv4Output",
+          "label": "Custom: output attribute for IPv4 address"
+        },
+        {
+          "flags": "--ipv6-output <attr>",
+          "long": "ipv6-output",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionIpv6Output",
+          "label": "Custom: output attribute for IPv6 address"
+        },
+        {
+          "flags": "--ssh-key-attr <attr>",
+          "long": "ssh-key-attr",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionSshKeyAttr",
+          "label": "Custom: attribute name for SSH keys"
+        },
+        {
+          "flags": "--ssh-key-format <format>",
+          "long": "ssh-key-format",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "inline_list",
+            "resource_id"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.machine.provider.add.optionSshKeyFormat",
+          "label": "Custom: SSH key format (inline_list or resource_id)"
+        },
+        {
+          "flags": "--ssh-key-resource <type>",
+          "long": "ssh-key-resource",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.provider.add.optionSshKeyResource",
+          "label": "Custom: OpenTofu resource type for SSH keys"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": false,
+      "idempotent": true,
+      "timeout": "write",
+      "timeoutMs": 300000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "provider",
+        "list"
+      ],
+      "pathKey": "provider list",
+      "domain": "provider",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.machine.provider.list.descriptionShort",
+      "label": "List configured cloud providers",
+      "summaryKey": "commands.machine.provider.list.descriptionShort",
+      "summary": "List configured cloud providers",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "output": {
+        "primaryKey": "name",
+        "columns": [
+          "name",
+          "provider",
+          "region",
+          "instanceType",
+          "sshUser"
+        ]
+      },
+      "destructive": false,
+      "idempotent": true,
+      "timeout": "read",
+      "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "provider",
+        "remove"
+      ],
+      "pathKey": "provider remove",
+      "domain": "provider",
+      "group": "INFRASTRUCTURE",
+      "plane": "config",
+      "descriptionKey": "commands.machine.provider.remove.descriptionShort",
+      "label": "Remove a cloud provider configuration",
+      "summaryKey": "commands.machine.provider.remove.descriptionShort",
+      "summary": "Remove a cloud provider configuration",
+      "severity": "destructive",
+      "options": [],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "provider",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "destructive": true,
+      "idempotent": true,
+      "timeout": "write",
+      "timeoutMs": 300000,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
@@ -13999,193 +14146,6 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "repo",
-        "permission",
-        "grant"
-      ],
-      "pathKey": "repo permission grant",
-      "domain": "repo",
-      "group": "REPOSITORIES",
-      "plane": "machine",
-      "descriptionKey": "commands.repo.permission.grant.description",
-      "label": "Let the repository's Rediaccfile up() and down() reach a path, or run as root. --root is refused to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started.",
-      "summaryKey": "commands.repo.permission.grant.descriptionShort",
-      "summary": "Give a repository's up() and down() more reach",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--root",
-          "long": "root",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.grant.rootOption",
-          "label": "Run up() and down() as root, with no privilege drop"
-        },
-        {
-          "flags": "--path <path>",
-          "long": "path",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "path",
-          "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.grant.pathOption",
-          "label": "Absolute path up() and down() may reach, PATH[:ro|:rw] (read-only by default)"
-        },
-        {
-          "flags": "--debug",
-          "long": "debug",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.debug",
-          "label": "Enable debug output"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "ref",
-          "kind": "repo-ref",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.repoRef",
-          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
-        }
-      ],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": true,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": "ref"
-    },
-    {
-      "path": [
-        "repo",
-        "permission",
-        "revoke"
-      ],
-      "pathKey": "repo permission revoke",
-      "domain": "repo",
-      "group": "REPOSITORIES",
-      "plane": "machine",
-      "descriptionKey": "commands.repo.permission.revoke.description",
-      "label": "Withdraw a lifecycle path grant, or the root grant, from the repository. The next up() and down() run with what remains.",
-      "summaryKey": "commands.repo.permission.revoke.descriptionShort",
-      "summary": "Withdraw a path or root grant from a repository",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--root",
-          "long": "root",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.revoke.rootOption",
-          "label": "Withdraw the root grant"
-        },
-        {
-          "flags": "--path <path>",
-          "long": "path",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "path",
-          "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.revoke.pathOption",
-          "label": "Absolute path to withdraw"
-        },
-        {
-          "flags": "--debug",
-          "long": "debug",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.debug",
-          "label": "Enable debug output"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "ref",
-          "kind": "repo-ref",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.repoRef",
-          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
-        }
-      ],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": true,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": "ref"
-    },
-    {
-      "path": [
-        "repo",
-        "permission",
-        "show"
-      ],
-      "pathKey": "repo permission show",
-      "domain": "repo",
-      "group": "REPOSITORIES",
-      "plane": "machine",
-      "descriptionKey": "commands.repo.permission.show.description",
-      "label": "Show whether the repository's up() and down() run as root, and which paths they may reach.",
-      "summaryKey": "commands.repo.permission.show.descriptionShort",
-      "summary": "Show a repository's lifecycle grant",
-      "severity": "none",
-      "options": [
-        {
-          "flags": "--debug",
-          "long": "debug",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "options.debug",
-          "label": "Enable debug output"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "ref",
-          "kind": "repo-ref",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "options.repoRef",
-          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
-        }
-      ],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": true,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": "ref"
-    },
-    {
-      "path": [
-        "repo",
         "policy",
         "get"
       ],
@@ -14479,6 +14439,193 @@ export const CLI_CONTRACT: CliContract = {
       "proxyCapable": true,
       "detachable": true,
       "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "privilege",
+        "grant"
+      ],
+      "pathKey": "repo privilege grant",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.permission.grant.description",
+      "label": "Let the repository's Rediaccfile up() and down() reach a path, or run as root. --root is refused to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started.",
+      "summaryKey": "commands.repo.permission.grant.descriptionShort",
+      "summary": "Give a repository's up() and down() more reach",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--root",
+          "long": "root",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.permission.grant.rootOption",
+          "label": "Run up() and down() as root, with no privilege drop"
+        },
+        {
+          "flags": "--path <path>",
+          "long": "path",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.permission.grant.pathOption",
+          "label": "Absolute path up() and down() may reach, PATH[:ro|:rw] (read-only by default)"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "privilege",
+        "revoke"
+      ],
+      "pathKey": "repo privilege revoke",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.permission.revoke.description",
+      "label": "Withdraw a lifecycle path grant, or the root grant, from the repository. The next up() and down() run with what remains.",
+      "summaryKey": "commands.repo.permission.revoke.descriptionShort",
+      "summary": "Withdraw a path or root grant from a repository",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--root",
+          "long": "root",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.permission.revoke.rootOption",
+          "label": "Withdraw the root grant"
+        },
+        {
+          "flags": "--path <path>",
+          "long": "path",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.permission.revoke.pathOption",
+          "label": "Absolute path to withdraw"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "privilege",
+        "show"
+      ],
+      "pathKey": "repo privilege show",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.permission.show.description",
+      "label": "Show whether the repository's up() and down() run as root, and which paths they may reach.",
+      "summaryKey": "commands.repo.permission.show.descriptionShort",
+      "summary": "Show a repository's lifecycle grant",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": "ref"
@@ -17006,6 +17153,137 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "server",
+        "cert",
+        "apply"
+      ],
+      "pathKey": "server cert apply",
+      "domain": "server",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.server.licence.descriptionShort",
+      "label": "Move a free-tier server to a delegation certificate from the logged-in account, or from --cert",
+      "summaryKey": "commands.server.licence.descriptionShort",
+      "summary": "Move a free-tier server to a delegation certificate from the logged-in account, or from --cert",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--cert <file>",
+          "long": "cert",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.server.install.optionCert",
+          "label": "Delegation certificate file for an offline install; it must name the key generated on the machine"
+        },
+        {
+          "flags": "-m, --machine <name>",
+          "long": "machine",
+          "short": "m",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "machine"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.server.optionMachine",
+          "label": "Machine the server runs on, when this device holds no install record for the domain"
+        },
+        {
+          "flags": "--repo <name>",
+          "long": "repo",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "kinds": [
+            "repo"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.server.optionRepo",
+          "label": "Repository the server runs in (default: elite)"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "domain",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.server.domainArgument",
+          "label": "Public domain of the installed server"
+        }
+      ],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "Mints a delegation certificate and restarts the account server; use the CLI.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Mints the certificate with the caller's login and records it in the caller's local install record; a remote executor holds neither. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.serverCertApply",
+      "detachable": false,
+      "machineOption": "machine",
+      "repoOption": "repo",
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "server",
+        "cert",
+        "mint"
+      ],
+      "pathKey": "server cert mint",
+      "domain": "server",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.server.licence.mint.descriptionShort",
+      "label": "Mint a licence certificate for an offline box's request (run online, logged in)",
+      "summaryKey": "commands.server.licence.mint.descriptionShort",
+      "summary": "Mint a licence certificate for an offline box's request (run online, logged in)",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--request <file>",
+          "long": "request",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.server.licence.mint.optionRequest",
+          "label": "The delegation request file the offline install wrote"
+        },
+        {
+          "flags": "--out <file>",
+          "long": "out",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "tier": "common",
+          "descriptionKey": "commands.server.licence.mint.optionOut",
+          "label": "File to write the certificate to"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "Mints a delegation certificate under the caller's login for a box's key; use the CLI.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Mints the certificate with the caller's login and writes it to the caller's file; a remote executor holds neither. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.serverCertMint",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "server",
         "install"
       ],
       "pathKey": "server install",
@@ -17401,136 +17679,6 @@ export const CLI_CONTRACT: CliContract = {
     {
       "path": [
         "server",
-        "licence"
-      ],
-      "pathKey": "server licence",
-      "domain": "server",
-      "group": "TOOLS",
-      "plane": "machine",
-      "descriptionKey": "commands.server.licence.descriptionShort",
-      "label": "Move a free-tier server to a delegation certificate from the logged-in account, or from --cert",
-      "summaryKey": "commands.server.licence.descriptionShort",
-      "summary": "Move a free-tier server to a delegation certificate from the logged-in account, or from --cert",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--cert <file>",
-          "long": "cert",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.server.install.optionCert",
-          "label": "Delegation certificate file for an offline install; it must name the key generated on the machine"
-        },
-        {
-          "flags": "-m, --machine <name>",
-          "long": "machine",
-          "short": "m",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "machine"
-          ],
-          "tier": "common",
-          "descriptionKey": "commands.server.optionMachine",
-          "label": "Machine the server runs on, when this device holds no install record for the domain"
-        },
-        {
-          "flags": "--repo <name>",
-          "long": "repo",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "repo"
-          ],
-          "tier": "common",
-          "descriptionKey": "commands.server.optionRepo",
-          "label": "Repository the server runs in (default: elite)"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "domain",
-          "kind": "plain",
-          "required": true,
-          "variadic": false,
-          "descriptionKey": "commands.server.domainArgument",
-          "label": "Public domain of the installed server"
-        }
-      ],
-      "hasSubcommands": true,
-      "mcpExcludeReason": "Mints a delegation certificate and restarts the account server; use the CLI.",
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Mints the certificate with the caller's login and records it in the caller's local install record; a remote executor holds neither. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.serverLicence",
-      "detachable": false,
-      "machineOption": "machine",
-      "repoOption": "repo",
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "server",
-        "licence",
-        "mint"
-      ],
-      "pathKey": "server licence mint",
-      "domain": "server",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.server.licence.mint.descriptionShort",
-      "label": "Mint a licence certificate for an offline box's request (run online, logged in)",
-      "summaryKey": "commands.server.licence.mint.descriptionShort",
-      "summary": "Mint a licence certificate for an offline box's request (run online, logged in)",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--request <file>",
-          "long": "request",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": true,
-          "defaultValue": null,
-          "tier": "common",
-          "descriptionKey": "commands.server.licence.mint.optionRequest",
-          "label": "The delegation request file the offline install wrote"
-        },
-        {
-          "flags": "--out <file>",
-          "long": "out",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": true,
-          "defaultValue": null,
-          "tier": "common",
-          "descriptionKey": "commands.server.licence.mint.optionOut",
-          "label": "File to write the certificate to"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "mcpExcludeReason": "Mints a delegation certificate under the caller's login for a box's key; use the CLI.",
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Mints the certificate with the caller's login and writes it to the caller's file; a remote executor holds neither. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.serverLicenceMint",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "server",
         "status"
       ],
       "pathKey": "server status",
@@ -17740,440 +17888,6 @@ export const CLI_CONTRACT: CliContract = {
       "detachable": false,
       "machineOption": "machine",
       "repoOption": "repo",
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "login"
-      ],
-      "pathKey": "subscription login",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.subscription.login.descriptionShort",
-      "label": "Authenticate via browser or API token",
-      "summaryKey": "commands.subscription.login.descriptionShort",
-      "summary": "Authenticate via browser or API token",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "-t, --token <token>",
-          "long": "token",
-          "short": "t",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "sensitive": true,
-          "descriptionKey": "options.apiToken",
-          "label": "API token (rdt_...). Pass `-` to read it from stdin (keeps it out of the process list)."
-        },
-        {
-          "flags": "--password-stdin",
-          "long": "password-stdin",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.login.optionPasswordStdin",
-          "label": "Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)"
-        },
-        {
-          "flags": "--server <url>",
-          "long": "server",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "url",
-          "tier": "advanced",
-          "descriptionKey": "options.serverUrl",
-          "label": "Account server URL"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "logout"
-      ],
-      "pathKey": "subscription logout",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.subscription.logout.descriptionShort",
-      "label": "Clear stored subscription token",
-      "summaryKey": "commands.subscription.logout.descriptionShort",
-      "summary": "Clear stored subscription token",
-      "severity": "destructive",
-      "options": [],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "notices"
-      ],
-      "pathKey": "subscription notices",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.subscription.notices.description",
-      "label": "List the account's notices: license expiry, backup health, renewals, certificates and Terms.",
-      "summaryKey": "commands.subscription.notices.descriptionShort",
-      "summary": "List the account's notices: license expiry, backup health, renewals, certificates and Terms",
-      "severity": "none",
-      "options": [
-        {
-          "flags": "--all",
-          "long": "all",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.notices.optionAll",
-          "label": "Include dismissed notices and every page, not only the last 30 days"
-        },
-        {
-          "flags": "--unread",
-          "long": "unread",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.notices.optionUnread",
-          "label": "Only notices not yet read"
-        },
-        {
-          "flags": "--mark-read",
-          "long": "mark-read",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.notices.optionMarkRead",
-          "label": "Mark the listed notices as read"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "proxy-token"
-      ],
-      "pathKey": "subscription proxy-token",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.subscription.proxyToken.descriptionShort",
-      "label": "Mint a short-lived proxy:exec token from this device's login, for --proxy",
-      "summaryKey": "commands.subscription.proxyToken.descriptionShort",
-      "summary": "Mint a short-lived proxy:exec token from this device's login, for --proxy",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--json",
-          "long": "json",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.proxyToken.jsonOption",
-          "label": "Print JSON with the token and its expiresAt"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "refresh"
-      ],
-      "pathKey": "subscription refresh",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "machine",
-      "descriptionKey": "commands.subscription.refresh.description",
-      "label": "Refresh licenses from the account server.",
-      "summaryKey": "commands.subscription.refresh.descriptionShort",
-      "summary": "Refresh licenses from the account server",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "-m, --machine <name>",
-          "long": "machine",
-          "short": "m",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "machine"
-          ],
-          "tier": "common",
-          "descriptionKey": "options.machine",
-          "label": "Machine name"
-        },
-        {
-          "flags": "--repo <ref>",
-          "long": "repo",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "repo"
-          ],
-          "tier": "common",
-          "descriptionKey": "options.repoRef",
-          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
-        },
-        {
-          "flags": "--adopt-origin",
-          "long": "adopt-origin",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.refresh.adoptOrigin",
-          "label": "Reissue licenses another account server issued from this config's account server, moving them over. Without it such licenses are left untouched."
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": true,
-      "machineOption": "machine",
-      "repoOption": "repo",
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "register"
-      ],
-      "pathKey": "subscription register",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.subscription.register.descriptionShort",
-      "label": "Create an account in the browser (email pre-filled) and log in",
-      "summaryKey": "commands.subscription.register.descriptionShort",
-      "summary": "Create an account in the browser (email pre-filled) and log in",
-      "severity": "caution",
-      "options": [
-        {
-          "flags": "--email <address>",
-          "long": "email",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": true,
-          "defaultValue": null,
-          "tier": "common",
-          "descriptionKey": "commands.subscription.register.optionEmail",
-          "label": "Email address to pre-fill on the sign-up page"
-        },
-        {
-          "flags": "--server <url>",
-          "long": "server",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "format": "url",
-          "tier": "advanced",
-          "descriptionKey": "options.serverUrl",
-          "label": "Account server URL"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "retire"
-      ],
-      "pathKey": "subscription retire",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "other",
-      "descriptionKey": "commands.subscription.retire.description",
-      "label": "Retire the license of a repository that is gone, so it leaves the license counts and notices.",
-      "summaryKey": "commands.subscription.retire.descriptionShort",
-      "summary": "Retire the license of a repository that is gone, so it leaves the license counts and notices",
-      "severity": "destructive",
-      "preview": {
-        "flag": "apply",
-        "polarity": "default"
-      },
-      "options": [
-        {
-          "flags": "--force",
-          "long": "force",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.retire.optionForce",
-          "label": "Retire a license whose repository is still in this config and not hard-expired"
-        },
-        {
-          "flags": "--expired",
-          "long": "expired",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.retire.optionExpired",
-          "label": "List every hard-expired license of a repository that is gone: deleted, not in this config, or absent from its machine"
-        },
-        {
-          "flags": "--apply",
-          "long": "apply",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.retire.optionApply",
-          "label": "With --expired: retire the listed licenses (without it, --expired only lists them)"
-        }
-      ],
-      "positionals": [
-        {
-          "name": "guid",
-          "kind": "plain",
-          "required": false,
-          "variadic": false,
-          "descriptionKey": "commands.subscription.retire.argGuid",
-          "label": "Repository GUID, or at least 8 characters of one license in the account report"
-        }
-      ],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": false,
-      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
-      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
-      "detachable": false,
-      "machineOption": null,
-      "repoOption": null,
-      "machinePositional": null,
-      "repoPositional": null
-    },
-    {
-      "path": [
-        "subscription",
-        "status"
-      ],
-      "pathKey": "subscription status",
-      "domain": "subscription",
-      "group": "TOOLS",
-      "plane": "machine",
-      "descriptionKey": "commands.subscription.status.description",
-      "label": "Show subscription, and license state for a machine.",
-      "summaryKey": "commands.subscription.status.descriptionShort",
-      "summary": "Show subscription, and license state for a machine",
-      "severity": "none",
-      "options": [
-        {
-          "flags": "-m, --machine <name>",
-          "long": "machine",
-          "short": "m",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "machine"
-          ],
-          "tier": "common",
-          "descriptionKey": "options.machine",
-          "label": "Machine name"
-        },
-        {
-          "flags": "--all",
-          "long": "all",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.subscription.status.optionAll",
-          "label": "Also list the licenses of deleted repositories and of repositories not in this config"
-        }
-      ],
-      "positionals": [],
-      "hasSubcommands": false,
-      "interactive": false,
-      "proxyCapable": true,
-      "detachable": true,
-      "machineOption": "machine",
-      "repoOption": null,
       "machinePositional": null,
       "repoPositional": null
     },
@@ -18438,6 +18152,313 @@ export const CLI_CONTRACT: CliContract = {
         "self-update"
       ],
       "mcpExcludeReason": "CLI self-update, not a remote operation",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "disable"
+      ],
+      "pathKey": "vault disable",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.config.remote.disable.descriptionShort",
+      "label": "Disconnect from remote storage and save config locally",
+      "summaryKey": "commands.config.remote.disable.descriptionShort",
+      "summary": "Disconnect from remote storage and save config locally",
+      "severity": "destructive",
+      "options": [
+        {
+          "flags": "--local",
+          "long": "local",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.config.remote.disable.optionLocal",
+          "label": "Unlink on this device only, from the cached copy, without contacting the server"
+        },
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "enable"
+      ],
+      "pathKey": "vault enable",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.config.remote.enable.descriptionShort",
+      "label": "Link this config to remote encrypted storage",
+      "summaryKey": "commands.config.remote.enable.descriptionShort",
+      "summary": "Link this config to remote encrypted storage",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--machine-secret <id>",
+          "long": "machine-secret",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.config.remote.enable.optionMachineSecret",
+          "label": "Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line"
+        },
+        {
+          "flags": "--api-url <url>",
+          "long": "api-url",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "url",
+          "tier": "advanced",
+          "descriptionKey": "options.serverUrl",
+          "label": "Account server URL"
+        },
+        {
+          "flags": "--force",
+          "long": "force",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.config.remote.enable.optionForce",
+          "label": "Replace differing local content with the server copy without confirmation"
+        },
+        {
+          "flags": "--config-id <id>",
+          "long": "config-id",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.config.remote.enable.optionConfigId",
+          "label": "Attach to this existing config of the store instead of creating a new entry"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": true,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Needs a terminal or never returns on its own (interactive shell, editor, tunnel, stream, or daemon), so a headless executor cannot run it. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.interactive",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "refresh"
+      ],
+      "pathKey": "vault refresh",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.config.remote.refresh.descriptionShort",
+      "label": "Force re-fetch config from remote storage",
+      "summaryKey": "commands.config.remote.refresh.descriptionShort",
+      "summary": "Force re-fetch config from remote storage",
+      "severity": "caution",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "restore"
+      ],
+      "pathKey": "vault restore",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.config.remote.restore.descriptionShort",
+      "label": "Publish an earlier version of this config as its newest version",
+      "summaryKey": "commands.config.remote.restore.descriptionShort",
+      "summary": "Publish an earlier version of this config as its newest version",
+      "severity": "destructive",
+      "options": [
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "version",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.config.remote.restore.argVersion",
+          "label": "Version to restore (see rdc config remote versions)"
+        }
+      ],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "rotate-key"
+      ],
+      "pathKey": "vault rotate-key",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.config.rotateCek.descriptionShort",
+      "label": "Rotate the organization config-encryption key",
+      "summaryKey": "commands.config.rotateCek.descriptionShort",
+      "summary": "Rotate the organization config-encryption key",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--api-url <url>",
+          "long": "api-url",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "url",
+          "tier": "advanced",
+          "descriptionKey": "options.serverUrl",
+          "label": "Account server URL"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "Rotates the org config-encryption key; destructive and human-driven (portal wizard).",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "status"
+      ],
+      "pathKey": "vault status",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.config.remote.status.descriptionShort",
+      "label": "Show remote connection status",
+      "summaryKey": "commands.config.remote.status.descriptionShort",
+      "summary": "Show remote connection status",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "vault",
+        "versions"
+      ],
+      "pathKey": "vault versions",
+      "domain": "vault",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.config.remote.versions.descriptionShort",
+      "label": "List the earlier versions of this config kept on the server",
+      "summaryKey": "commands.config.remote.versions.descriptionShort",
+      "summary": "List the earlier versions of this config kept on the server",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--explain",
+          "long": "explain",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.config.remote.versions.optionExplain",
+          "label": "Show the JSON pointers each version changed, from the versions the server kept"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",

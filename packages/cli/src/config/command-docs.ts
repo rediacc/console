@@ -485,7 +485,7 @@ export const COMMAND_OUTPUT_HINTS: Record<string, CommandOutputHintDef> = {
     primaryKey: 'name',
     columns: ['name', 'ip', 'user', 'port', 'datastore'],
   },
-  'machine provider list': {
+  'provider list': {
     primaryKey: 'name',
     columns: ['name', 'provider', 'region', 'instanceType', 'sshUser'],
   },

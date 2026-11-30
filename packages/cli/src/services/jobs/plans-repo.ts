@@ -282,7 +282,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J16',
     steps: ['mirrorGpuGrants'],
   },
-  'repo permission grant': {
+  'repo privilege grant': {
     form: 'precondition',
     fn: 'repository_permission_grant',
     lock: 'repo-exclusive',
@@ -290,7 +290,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J16',
     steps: ['mirrorLifecycleGrants'],
   },
-  'repo permission revoke': {
+  'repo privilege revoke': {
     form: 'precondition',
     fn: 'repository_permission_revoke',
     lock: 'repo-exclusive',
@@ -298,7 +298,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J16',
     steps: ['mirrorLifecycleGrants'],
   },
-  'repo permission show': {
+  'repo privilege show': {
     form: 'single',
     fn: 'repository_permission_show',
     lock: 'read',

@@ -359,7 +359,7 @@ describe('RemoteConfigAdapter', () => {
       expect(err).toBeInstanceOf(RemoteTokenIpMismatchError);
       expect(err).not.toBeInstanceOf(RemoteTokenExpiredError);
       expect((err as RemoteAuthError).reason).toBe('ip_mismatch');
-      expect((err as Error).message).toContain(`rdc --config ${CONFIG_NAME} config remote enable`);
+      expect((err as Error).message).toContain(`rdc --config ${CONFIG_NAME} vault enable`);
       expect((err as Error).message).not.toBe(new RemoteTokenExpiredError().message);
     });
 
@@ -409,7 +409,7 @@ describe('RemoteConfigAdapter', () => {
       const err = await adapter.pull().catch((e: unknown) => e);
       expect(err).toBeInstanceOf(RemotePasskeySecretMissingError);
       expect((err as RemotePasskeySecretMissingError).configName).toBe(CONFIG_NAME);
-      expect((err as Error).message).toContain(`rdc --config ${CONFIG_NAME} config remote enable`);
+      expect((err as Error).message).toContain(`rdc --config ${CONFIG_NAME} vault enable`);
     });
 
     it('says the key is gone, likely after a restart, when this device enrolled the config', async () => {
@@ -420,7 +420,7 @@ describe('RemoteConfigAdapter', () => {
       const err = await adapter.pull().catch((e: unknown) => e);
       expect(err).toBeInstanceOf(RemotePasskeySecretMissingError);
       expect((err as Error).message).toContain('no longer holds its key');
-      expect((err as Error).message).toContain(`rdc --config ${CONFIG_NAME} config remote enable`);
+      expect((err as Error).message).toContain(`rdc --config ${CONFIG_NAME} vault enable`);
     });
 
     it('says the config is not enrolled on this device when it never was (a config copied here)', async () => {
@@ -432,7 +432,7 @@ describe('RemoteConfigAdapter', () => {
       expect(err).toBeInstanceOf(RemotePasskeySecretMissingError);
       expect((err as Error).message).toContain('is not enrolled for config storage on this device');
       expect((err as Error).message).not.toContain('no longer holds');
-      expect((err as Error).message).toContain(`rdc --config ${CONFIG_NAME} config remote enable`);
+      expect((err as Error).message).toContain(`rdc --config ${CONFIG_NAME} vault enable`);
     });
 
     it('should throw RemoteTokenExpiredError when token storage is empty', async () => {

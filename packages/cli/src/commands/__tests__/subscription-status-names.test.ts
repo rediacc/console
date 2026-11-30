@@ -1,5 +1,5 @@
 /**
- * `subscription status` (account view): a table of the repositories this config holds sorted by
+ * `plan status` (account view): a table of the repositories this config holds sorted by
  * urgency, one summary line for every other licence, `--all` for those others, and `-o json` with
  * every row and its presence.
  */
@@ -151,7 +151,7 @@ function summaryItem(kind: 'Deleted' | 'Absent', state: string): string {
   return `elsewhere${kind}:{"count":1,"state":"commands.subscription.licenceState.${state}"}`;
 }
 
-describe('subscription status view', () => {
+describe('plan status view', () => {
   beforeEach(() => {
     reports.length = 0;
     tables.length = 0;
@@ -309,11 +309,11 @@ describe('subscription status view', () => {
     expect(byGuid.get(GRAND)).toMatchObject({
       name: 'web',
       machine: 'box',
-      fix: 'rdc subscription refresh --repo web',
+      fix: 'rdc plan refresh --repo web',
     });
     expect(byGuid.get(DELETED)).toMatchObject({
       name: 'old:main',
-      fix: 'rdc subscription retire 33333333',
+      fix: 'rdc plan retire 33333333',
     });
     expect(byGuid.get(VALID)?.fix).toBeNull();
   });

@@ -65,12 +65,12 @@ vi.mock('../../utils/errors.js', async (orig) => ({
   },
 }));
 
-import { registerSubscriptionCommands } from '../subscription.js';
+import { registerAuthCommands } from '../subscription.js';
 
 async function run(...args: string[]): Promise<void> {
   const program = new Command();
-  registerSubscriptionCommands(program);
-  await program.parseAsync(['node', 'rdc', 'subscription', ...args]);
+  registerAuthCommands(program);
+  await program.parseAsync(['node', 'rdc', 'auth', ...args]);
 }
 
 const ASIA_REGION = BAKED_IN_REGIONS.find((r) => r.id === 'asia');
@@ -78,7 +78,7 @@ if (!ASIA_REGION) throw new Error('regions.json has no asia region');
 const ASIA = { region: { label: ASIA_REGION.label }, domain: ASIA_REGION.domain };
 const ASIA_ORIGIN = `https://${ASIA_REGION.domain}`;
 
-describe('subscription login/register on a config that does not exist', () => {
+describe('auth login/register on a config that does not exist', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     h.configName = 'eu-edge-asia';

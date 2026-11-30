@@ -768,26 +768,6 @@
     }
   },
   {
-    "name": "credits",
-    "description": "Show the remaining credit balance for this account.",
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "licenses": {
-          "type": "boolean",
-          "description": "Print the full THIRD_PARTY_LICENSES text bundled with release builds"
-        }
-      }
-    },
-    "annotations": {
-      "readOnlyHint": true,
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": true
-    }
-  },
-  {
     "name": "datastore_list",
     "description": "List named datastores, where they are attached, and what they hold.",
     "inputSchema": {
@@ -1142,7 +1122,27 @@
     }
   },
   {
-    "name": "legal",
+    "name": "legal_credits",
+    "description": "Show the remaining credit balance for this account.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "licenses": {
+          "type": "boolean",
+          "description": "Print the full THIRD_PARTY_LICENSES text bundled with release builds"
+        }
+      }
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "legal_terms",
     "description": "Print the legal document links in the CLI language with the binding English links, the current Terms of Service version with its checksum and archive URL, the acceptance on record (from the account server when logged in, from this config when anonymous), and the contracting entity. Third-party notices are under rdc credits --licenses.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1403,132 +1403,6 @@
     "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": true
-    }
-  },
-  {
-    "name": "machine_provider_add",
-    "description": "Add a cloud provider",
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "Resource name"
-        },
-        "provider": {
-          "type": "string",
-          "description": "Known provider source (e.g., linode/linode, hetznercloud/hcloud)"
-        },
-        "source": {
-          "type": "string",
-          "description": "Custom OpenTofu provider source (e.g., vultr/vultr)"
-        },
-        "token_env": {
-          "type": "string",
-          "description": "Name of the environment variable holding the provider API token; the token itself never goes on the command line"
-        },
-        "region": {
-          "type": "string",
-          "description": "Default region for new machines"
-        },
-        "type": {
-          "type": "string",
-          "description": "Default instance type/size"
-        },
-        "image": {
-          "type": "string",
-          "description": "Default OS image"
-        },
-        "ssh_user": {
-          "type": "string",
-          "description": "SSH username for new VMs (default: root)"
-        },
-        "resource": {
-          "type": "string",
-          "description": "Custom: OpenTofu resource type for VM"
-        },
-        "label_attr": {
-          "type": "string",
-          "description": "Custom: attribute name for VM label"
-        },
-        "region_attr": {
-          "type": "string",
-          "description": "Custom: attribute name for region"
-        },
-        "size_attr": {
-          "type": "string",
-          "description": "Custom: attribute name for instance type"
-        },
-        "image_attr": {
-          "type": "string",
-          "description": "Custom: attribute name for OS image"
-        },
-        "ipv4_output": {
-          "type": "string",
-          "description": "Custom: output attribute for IPv4 address"
-        },
-        "ipv6_output": {
-          "type": "string",
-          "description": "Custom: output attribute for IPv6 address"
-        },
-        "ssh_key_attr": {
-          "type": "string",
-          "description": "Custom: attribute name for SSH keys"
-        },
-        "ssh_key_format": {
-          "type": "string",
-          "enum": ["inline_list", "resource_id"],
-          "description": "Custom: SSH key format (inline_list or resource_id)"
-        },
-        "ssh_key_resource": {
-          "type": "string",
-          "description": "Custom: OpenTofu resource type for SSH keys"
-        }
-      },
-      "required": ["name", "token_env"]
-    },
-    "annotations": {
-      "readOnlyHint": false,
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": true
-    }
-  },
-  {
-    "name": "machine_provider_list",
-    "description": "List configured cloud providers for machine provisioning",
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {}
-    },
-    "annotations": {
-      "readOnlyHint": true,
-      "destructiveHint": false,
-      "idempotentHint": true,
-      "openWorldHint": true
-    }
-  },
-  {
-    "name": "machine_provider_remove",
-    "description": "Remove a cloud provider configuration",
-    "inputSchema": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "Resource name"
-        }
-      },
-      "required": ["name"]
-    },
-    "annotations": {
-      "readOnlyHint": false,
-      "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
     }
@@ -1828,6 +1702,132 @@
     "annotations": {
       "readOnlyHint": true,
       "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "provider_add",
+    "description": "Add a cloud provider",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Resource name"
+        },
+        "provider": {
+          "type": "string",
+          "description": "Known provider source (e.g., linode/linode, hetznercloud/hcloud)"
+        },
+        "source": {
+          "type": "string",
+          "description": "Custom OpenTofu provider source (e.g., vultr/vultr)"
+        },
+        "token_env": {
+          "type": "string",
+          "description": "Name of the environment variable holding the provider API token; the token itself never goes on the command line"
+        },
+        "region": {
+          "type": "string",
+          "description": "Default region for new machines"
+        },
+        "type": {
+          "type": "string",
+          "description": "Default instance type/size"
+        },
+        "image": {
+          "type": "string",
+          "description": "Default OS image"
+        },
+        "ssh_user": {
+          "type": "string",
+          "description": "SSH username for new VMs (default: root)"
+        },
+        "resource": {
+          "type": "string",
+          "description": "Custom: OpenTofu resource type for VM"
+        },
+        "label_attr": {
+          "type": "string",
+          "description": "Custom: attribute name for VM label"
+        },
+        "region_attr": {
+          "type": "string",
+          "description": "Custom: attribute name for region"
+        },
+        "size_attr": {
+          "type": "string",
+          "description": "Custom: attribute name for instance type"
+        },
+        "image_attr": {
+          "type": "string",
+          "description": "Custom: attribute name for OS image"
+        },
+        "ipv4_output": {
+          "type": "string",
+          "description": "Custom: output attribute for IPv4 address"
+        },
+        "ipv6_output": {
+          "type": "string",
+          "description": "Custom: output attribute for IPv6 address"
+        },
+        "ssh_key_attr": {
+          "type": "string",
+          "description": "Custom: attribute name for SSH keys"
+        },
+        "ssh_key_format": {
+          "type": "string",
+          "enum": ["inline_list", "resource_id"],
+          "description": "Custom: SSH key format (inline_list or resource_id)"
+        },
+        "ssh_key_resource": {
+          "type": "string",
+          "description": "Custom: OpenTofu resource type for SSH keys"
+        }
+      },
+      "required": ["name", "token_env"]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "provider_list",
+    "description": "List configured cloud providers for machine provisioning",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
+    "name": "provider_remove",
+    "description": "Remove a cloud provider configuration",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Resource name"
+        }
+      },
+      "required": ["name"]
+    },
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
       "idempotentHint": true,
       "openWorldHint": true
     }
