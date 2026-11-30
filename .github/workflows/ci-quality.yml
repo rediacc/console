@@ -3240,6 +3240,14 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-page-reachability
 
+      - name: Account portal requests go through deadlineFetch
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-account-no-raw-fetch
+
+      - name: Account live states carry a lease and a reconciler
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-account-live-state-leases
+
       # J3 (PLAN-backup-program): the backup-* account test files by themselves, so a
       # red backup path names itself in this step instead of hiding inside the
       # whole-suite step below.

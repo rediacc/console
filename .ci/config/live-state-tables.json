@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "table": "name_change_requests",
+      "column": "status",
+      "kind": "human",
+      "reason": "BLOCKER: a name change request waits on root approving or rejecting it in the admin queue; no process holds it, so a lapsed writer cannot strand it and nothing shows it as working"
+    },
+    {
+      "table": "org_invitations",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: an organization invitation waits on the invitee clicking the emailed link, and expires_at ends the wait for every reader of the invitation"
+    },
+    {
+      "table": "partner_invitations",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a partner invitation waits on the invitee clicking the emailed link, and expires_at ends the wait for every reader of the invitation"
+    },
+    {
+      "table": "device_codes",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a device code waits on the user approving it in the portal while the CLI polls, and expires_at ends the wait for the poll and every reader"
+    },
+    {
+      "table": "newsletter_subscribers",
+      "column": "status",
+      "kind": "human",
+      "reason": "BLOCKER: a newsletter subscription waits on the subscriber clicking the double opt-in link; a pending subscriber is simply never mailed, so no reader shows it as working"
+    },
+    {
+      "table": "config_cek_rotations",
+      "column": "status",
+      "kind": "expiry",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a CEK rotation is a two-phase client job, and ConfigService.getLiveRotation aborts a pending rotation past expires_at on read, so a client that died mid-rotation never holds the store"
+    }
+  ]
+}

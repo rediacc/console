@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "file": "pages/McpAuthorize.tsx",
+      "arg": "`${base}/authorize/request?authRequest=${encodeURIComponent(authRequest)}`",
+      "kind": "debt",
+      "reason": "BLOCKER: the MCP consent page loads its client details from the MCP worker with no deadline, so a worker that never answers leaves the page blank (the D1 class itself); the change is deadlineFetch with the same URL and { credentials: 'omit' }, in private/account/web/src, which the gate writer of PLAN-ui-defect-classes U2 does not own"
+    },
+    {
+      "file": "pages/console/RepoDetail.tsx",
+      "arg": "`${origin}/healthz?rdc_vscode_hb=${encodeURIComponent(heartbeat.token)}`",
+      "kind": "debt",
+      "reason": "BLOCKER: the VS Code heartbeat beacon is awaited inside a setInterval tick, so a gate that never answers piles up hung beats one per tick; the change is deadlineFetch with the same no-cors init, in private/account/web/src, which the gate writer of PLAN-ui-defect-classes U2 does not own"
+    },
+    {
+      "file": "pages/console/AiChat.tsx",
+      "arg": "CHAT_URL",
+      "kind": "debt",
+      "reason": "BLOCKER: CHAT_URL is the AI chat stream that STREAMS_WITHOUT_TIMEOUT names, so deadlineFetch passes it through unchanged and only the caller signal ends it; the change is deadlineFetch(CHAT_URL, init) with no behaviour change, in private/account/web/src, which the gate writer of PLAN-ui-defect-classes U2 does not own"
+    }
+  ]
+}

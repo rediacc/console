@@ -80,6 +80,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 37,
     seconds: 23.6,
   },
+  'check:ci-account-live-state-leases': {
+    tracedAt: '2026-11-30T09:32Z',
+    tree: '3532534a53d5405154dec548774025cc2de3c875',
+    verdict: 'paths',
+    reads: 18,
+    listed: 8,
+    coveragePct: 0.1,
+    seconds: 3.1,
+  },
   'check:ci-account-no-admin-role': {
     tracedAt: '2026-11-24T09:10Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
@@ -97,6 +106,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     listed: 3,
     coveragePct: 0.1,
     seconds: 2.4,
+  },
+  'check:ci-account-no-raw-fetch': {
+    tracedAt: '2026-11-30T09:32Z',
+    tree: '3532534a53d5405154dec548774025cc2de3c875',
+    verdict: 'paths',
+    reads: 18,
+    listed: 8,
+    coveragePct: 0.1,
+    seconds: 3.6,
   },
   'check:ci-account-onboarding': {
     tracedAt: '2026-11-24T09:15Z',
