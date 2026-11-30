@@ -565,6 +565,26 @@ describe('POST /v1/ai/chat', () => {
     expect(DEFAULT_MAX_OUTPUT_TOKENS).toBe(8192);
   });
 
+  it("hands the chat's effort, else the profile's, to the model as provider options", async () => {
+    const withEffort: RdcConfig = {
+      ...fleetConfig(),
+      ai: { providers: { main: { ...profileOf('m'), effort: 'high' } }, default: 'main' },
+    };
+    const asked = async (config: RdcConfig, body: Record<string, unknown>) => {
+      const model = new MockLanguageModelV4({
+        provider: 'anthropic.messages',
+        doStream: [textStep('hi')],
+      });
+      await (
+        await chat(app(config, { chat: { createModel: () => model } }), { ...CHAT, ...body })
+      ).text();
+      return model.doStreamCalls[0]?.providerOptions;
+    };
+    expect(await asked(withEffort, { effort: 'low' })).toEqual({ anthropic: { effort: 'low' } });
+    expect(await asked(withEffort, {})).toEqual({ anthropic: { effort: 'high' } });
+    expect(await asked(withAi('m'), {})).toBeUndefined();
+  });
+
   it('answers 404 with a code when no profile is configured, and 401 without a token', async () => {
     const hono = app(fleetConfig());
     const none = await chat(hono);
@@ -937,8 +957,33 @@ describe('POST /v1/ai/models', () => {
     });
     expect(seen).toHaveLength(1);
     expect(seen[0].url).toBe(`${WK_OPENAI_API_BASE}/models`);
+    expect(new URL(seen[0].url).pathname).toBe('/v1/models');
     expect(seen[0].headers.authorization).toBe('Bearer sk-test');
     expect(seen[0].headers['anthropic-version']).toBeUndefined();
+  });
+
+  it("names the listed profile's own effort beside its model, and none when the profile sets none", async () => {
+    const withEffort: RdcConfig = {
+      ...fleetConfig(),
+      ai: {
+        providers: { main: { ...profileOf('m'), effort: 'high' } },
+        default: 'main',
+      },
+    };
+    const { fetch } = scripted([Response.json({ data: [{ id: 'm' }] })]);
+    const named = await post(
+      app(withEffort, { chat: { modelsFetch: fetch } }),
+      AI_ROUTES.models,
+      {}
+    );
+    expect(named.body).toMatchObject({ ok: true, profileModel: 'm', profileEffort: 'high' });
+    const plain = scripted([Response.json({ data: [{ id: 'm' }] })]);
+    const none = await post(
+      app(withAi('m'), { chat: { modelsFetch: plain.fetch } }),
+      AI_ROUTES.models,
+      {}
+    );
+    expect(none.body).not.toHaveProperty('profileEffort');
   });
 
   it('surfaces a 401 with the provider status and message, and never the key', async () => {

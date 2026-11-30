@@ -3,7 +3,10 @@
  * secret redaction, against a scripted provider fetch.
  */
 import type { Profile } from '@rediacc/shared/ai';
-import { WK_ANTHROPIC_API_BASE } from '@rediacc/shared/config/well-known.generated';
+import {
+  WK_ANTHROPIC_API_BASE,
+  WK_OPENAI_API_BASE,
+} from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import { listProviderModels } from '../models.js';
 
@@ -121,7 +124,7 @@ describe('effort levels from the listing (operator ruling 2026-11-30)', () => {
 
     const ids = { data: [{ id: 'gpt-5-mini' }, { id: 'gpt-4.1' }] };
     const openai = await listProviderModels(
-      { ...deepseek, preset: 'openai' },
+      { ...deepseek, baseURL: WK_OPENAI_API_BASE },
       { fetch: capture(ids, {}) }
     );
     expect(openai.ok && openai.models).toEqual([
@@ -131,5 +134,30 @@ describe('effort levels from the listing (operator ruling 2026-11-30)', () => {
     // Control: the same ids from another OpenAI-compatible host report no effort.
     const other = await listProviderModels(deepseek, { fetch: capture(ids, {}) });
     expect(other.ok && other.models).toEqual([{ id: 'gpt-5-mini' }, { id: 'gpt-4.1' }]);
+    // A preset tag alone does not make another host OpenAI.
+    const tagged = await listProviderModels(
+      { ...deepseek, preset: 'openai' },
+      { fetch: capture(ids, {}) }
+    );
+    expect(tagged.ok && tagged.models).toEqual([{ id: 'gpt-5-mini' }, { id: 'gpt-4.1' }]);
+  });
+
+  it('answers provider-error for a body that fails mid-read and for a JSON null body', async () => {
+    const dropped = await listProviderModels(PROFILE, {
+      fetch: asFetch(() => {
+        const body = new ReadableStream({
+          pull(controller) {
+            controller.error(new Error('connection dropped'));
+          },
+        });
+        return Promise.resolve(new Response(body, { status: 200 }));
+      }),
+    });
+    expect(dropped).toMatchObject({ ok: false, reason: 'provider-error' });
+
+    const nulled = await listProviderModels(PROFILE, {
+      fetch: asFetch(() => Promise.resolve(new Response('null', { status: 200 }))),
+    });
+    expect(nulled).toMatchObject({ ok: false, reason: 'provider-error', status: 200 });
   });
 });

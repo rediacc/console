@@ -69,6 +69,8 @@ export interface AiRecorder {
   record(message: AiMessageRecord): Promise<AiRecordOutcome>;
   /** Conversations with a delivery still in flight; a settled conversation is not counted. */
   pendingConversations(): number;
+  /** The bound on reading a session's config key, in ms (the recorder's `keyTimeoutMs`); the transcript path reads the key under it too. */
+  keyTimeoutMs?: number;
   /** Post one turn's model-call usage (usage.ts); resolves true once delivered, never rejects. */
   usage(report: AiUsageReport, onBehalfOfTokenId: string): Promise<boolean>;
 }
@@ -257,6 +259,7 @@ export function createAiRecorder(options: AiRecorderOptions): AiRecorder {
 
   return {
     pendingConversations: () => chains.size,
+    keyTimeoutMs: options.keyTimeoutMs ?? AI_KEY_TIMEOUT_MS,
     usage: (report, onBehalfOfTokenId) => usageReporter.report(report, onBehalfOfTokenId),
     record(message) {
       const messageId = message.messageId ?? randomUUID();
@@ -444,8 +447,7 @@ export class AiTranscripts {
     });
     const outcomes = await Promise.all(pending);
     const failed = outcomes.findIndex((outcome) => !outcome.delivered);
-    const refused = outcomes[failed];
-    if (refused) this.undelivered(refused);
+    for (const outcome of outcomes) this.undelivered(outcome);
     this.remember(turn, ids.slice(from, failed === -1 ? ids.length : from + failed));
   }
 
@@ -477,7 +479,7 @@ export class AiTranscripts {
 
   /** The turn's transcript id key, or undefined once the reason there is none was reported. */
   private async idKeyOf(turn: TranscriptTurn): Promise<Uint8Array | undefined> {
-    const cek = await readSessionKey(turn.key.cek, AI_KEY_TIMEOUT_MS);
+    const cek = await readSessionKey(turn.key.cek, this.recorder.keyTimeoutMs ?? AI_KEY_TIMEOUT_MS);
     if (typeof cek !== 'string') return transcriptIdKey(cek);
     this.undelivered({ messageId: '', delivered: false, reason: cek });
     return undefined;

@@ -173,10 +173,7 @@ function entryOf(raw: ProviderModel, openaiOverlay: boolean): ModelEntry | null 
 
 /** Whether a profile is OpenAI's own API, the one endpoint the curated overlay speaks for. */
 function isOpenAi(profile: Profile): boolean {
-  return (
-    profile.preset === 'openai' ||
-    new URL(profile.baseURL).hostname === new URL(WK_OPENAI_API_BASE).hostname
-  );
+  return new URL(profile.baseURL).hostname === new URL(WK_OPENAI_API_BASE).hostname;
 }
 
 /** The `<baseURL>/models` URL of a page. */
@@ -210,7 +207,7 @@ function parsePage(text: string, status: number, openaiOverlay: boolean): Page |
       message: 'The provider answered its model list with something other than JSON',
     };
   }
-  if (!Array.isArray(body.data)) {
+  if (!body || typeof body !== 'object' || !Array.isArray(body.data)) {
     return {
       ok: false,
       reason: 'provider-error',
@@ -245,7 +242,13 @@ async function fetchPage(
     const detail = error instanceof Error ? error.message : String(error);
     return { ok: false, reason: 'provider-error', message: redacted(detail, profile) };
   }
-  const text = await response.text();
+  let text: string;
+  try {
+    text = await response.text();
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    return { ok: false, reason: 'provider-error', message: redacted(detail, profile) };
+  }
   if (!response.ok) {
     return {
       ok: false,

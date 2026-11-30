@@ -126,7 +126,13 @@ export class TurnMemo {
     const first = run();
     this.seen.set(key, first);
     // A failed or refused first call is not memoized: the repeat may be a deliberate retry.
-    const result = await first;
+    let result: T;
+    try {
+      result = await first;
+    } catch (error) {
+      this.seen.delete(key);
+      throw error;
+    }
     if ((result as { status?: unknown } | null)?.status !== 'ok') this.seen.delete(key);
     return result;
   }

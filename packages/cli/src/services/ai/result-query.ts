@@ -79,12 +79,19 @@ interface Query extends z.infer<typeof ResultQueryInputSchema> {}
 
 type Where = NonNullable<Query['where']>[number];
 
+/** The number a value is written as in full (`72`, `-3.5`, `72%`), or undefined for any other text. */
+function numberOf(value: Json | undefined): number | undefined {
+  if (typeof value === 'number') return value;
+  const text = String(value).trim();
+  return /^-?\d+(\.\d+)?%?$/.test(text) ? Number.parseFloat(text) : undefined;
+}
+
 function compare(a: Json | undefined, b: Json | undefined): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b;
-  const numA = Number.parseFloat(String(a));
-  const numB = Number.parseFloat(String(b));
-  // "72%" and "71%" compare as numbers; names compare as text.
-  if (!Number.isNaN(numA) && !Number.isNaN(numB) && typeof b !== 'boolean') return numA - numB;
+  const numA = numberOf(a);
+  const numB = numberOf(b);
+  // "72%" and "71%" compare as numbers; names and dates ("2026-11-30 03:53:29") compare as text.
+  if (numA !== undefined && numB !== undefined && typeof b !== 'boolean') return numA - numB;
   return String(a ?? '').localeCompare(String(b ?? ''));
 }
 
@@ -175,14 +182,30 @@ function listOf(json: Json, path: string | undefined): { list: Json[]; label: st
 }
 
 /** Row counts per value of one field. */
-function groupCounts(rows: readonly Json[], field: string, total: number): QueryAnswer {
+function groupCounts(
+  rows: readonly Json[],
+  field: string,
+  total: number,
+  budget: number
+): QueryAnswer {
   const counts = new Map<string, number>();
   for (const row of rows) {
     const key = String(valueAt(row, field) ?? '(none)');
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
-  const lines = [...counts].map(([key, n]) => `${key}\t${n}`);
-  return { ok: true, text: [`${field}\tcount`, ...lines].join('\n'), rows: total };
+  // Most frequent first, cut at the budget: a near-unique field would otherwise answer one line per row.
+  const ranked = [...counts].sort((a, b) => b[1] - a[1]);
+  const lines: string[] = [];
+  let used = field.length + 8;
+  for (const [key, n] of ranked) {
+    const line = `${key.slice(0, 200)}\t${n}`;
+    if (lines.length > 0 && Math.ceil((used + line.length) / 4) > budget) break;
+    lines.push(line);
+    used += line.length + 1;
+  }
+  const more = ranked.length - lines.length;
+  const tail = more > 0 ? [`[${more} more values not shown; narrow with where]`] : [];
+  return { ok: true, text: [`${field}\tcount`, ...lines, ...tail].join('\n'), rows: total };
 }
 
 function sortRows(rows: Json[], sort: Query['sort']): Json[] {
@@ -250,7 +273,7 @@ export function runResultQuery(
   const picked = listOf(stored.json, input.path);
   if (typeof picked === 'string') return { ok: false, text: picked };
   const rows = picked.list.filter((row) => (input.where ?? []).every((c) => matches(row, c)));
-  if (input.groupBy) return groupCounts(rows, input.groupBy, rows.length);
+  if (input.groupBy) return groupCounts(rows, input.groupBy, rows.length, budget);
   if (input.count) return { ok: true, text: `count: ${rows.length}`, rows: rows.length };
   return rowsAnswer(picked, rows, input, budget);
 }

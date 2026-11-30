@@ -63,6 +63,8 @@ export const HANDLE_PATTERN = /^r[0-9]{1,6}$/;
 export class ResultStore {
   private readonly scopes = new Map<string, Scope>();
   private bytes = 0;
+  /** The highest handle number any evicted scope reached: a scope created later counts on from it, so an evicted handle is never re-minted for another result. */
+  private evictedFloor = 0;
 
   constructor(private readonly limits: ResultStoreLimits = DEFAULT_RESULT_STORE_LIMITS) {}
 
@@ -112,7 +114,7 @@ export class ResultStore {
   }
 
   private touch(scope: string): Scope {
-    const held = this.scopes.get(scope) ?? { next: 0, results: new Map() };
+    const held = this.scopes.get(scope) ?? { next: this.evictedFloor, results: new Map() };
     this.scopes.delete(scope);
     this.scopes.set(scope, held);
     return held;
@@ -125,6 +127,7 @@ export class ResultStore {
       }
       if (key === keep) continue;
       for (const result of held.results.values()) this.bytes -= result.raw.length;
+      this.evictedFloor = Math.max(this.evictedFloor, held.next);
       this.scopes.delete(key);
     }
   }

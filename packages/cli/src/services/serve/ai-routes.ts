@@ -461,7 +461,7 @@ export function registerAiRoutes(
     const maxOutputTokens = profile.maxOutputTokens ?? ai.chat?.maxOutputTokens;
     // Before the model runs, so a page that reloads mid-turn finds the question stored.
     if (!io.resume) await record.opening();
-    const warned = warnUnrecorded(turn, io.emit, 0);
+    warnUnrecorded(turn, io.emit);
     const reply = replyFold();
     const messages = messagesOf(body);
     if (io.resume) messages.push({ role: 'user', content: io.resume });
@@ -494,7 +494,7 @@ export function registerAiRoutes(
     // Fire and forget: the usage report never holds the turn.
     ai.chat?.recording?.transcripts.usage(session.handle.principal, usage.report());
     await record.reply(reply.text(), profile.model);
-    warnUnrecorded(turn, io.emit, warned);
+    warnUnrecorded(turn, io.emit);
   }
 
   /** Stream one turn as NDJSON; the client leaving aborts the provider stream and the running tools. */

@@ -61,6 +61,16 @@ describe('the compact view', () => {
     expect(estimateTokens(view.text)).toBeLessThanOrEqual(130);
   });
 
+  it('keeps one row with a very long field within the budget by cutting the cell', () => {
+    const rows = [
+      { name: 'a', note: 'x'.repeat(20_000) },
+      { name: 'b', note: 'y' },
+    ];
+    const view = viewOf(JSON.stringify(rows), { handle: 'r1' });
+    expect(estimateTokens(view.text)).toBeLessThanOrEqual(RESULT_TOKEN_BUDGET);
+    expect(view.text).toContain('Long cells are cut');
+  });
+
   it('keeps a long text output by whole lines, the omitted count stated', () => {
     const text = Array.from({ length: 2000 }, (_, i) => `log line ${i}`).join('\n');
     const view = viewOf(text, { handle: 'r3' });
@@ -119,6 +129,41 @@ describe('result_query', () => {
     );
   });
 
+  it('orders date-like text as text, not by its leading year', () => {
+    const dates = JSON.stringify([
+      { name: 'old', modified: '2026-11-30 03:53:29' },
+      { name: 'new', modified: '2026-12-01 00:00:00' },
+    ]);
+    const { scope: dated } = storeWith(dates);
+    const later = runResultQuery(dated, {
+      handle: 'r1',
+      where: [{ field: 'modified', op: 'gt', value: '2026-12-01' }],
+      select: ['name'],
+    });
+    expect(later.rows).toBe(1);
+    expect(later.text).toContain('new');
+    const sorted = runResultQuery(dated, {
+      handle: 'r1',
+      select: ['name'],
+      sort: { field: 'modified', desc: true },
+    });
+    expect(sorted.text.split('\n').slice(-2)).toEqual(['new', 'old']);
+  });
+
+  it('cuts a groupBy of a near-unique field at the budget', () => {
+    const many = JSON.stringify(
+      Array.from({ length: 3000 }, (_, i) => ({
+        name: `n${i}`,
+        guid: `guid-${i}-${'z'.repeat(30)}`,
+      }))
+    );
+    const { scope: wide } = storeWith(many);
+    const answer = runResultQuery(wide, { handle: 'r1', groupBy: 'guid' });
+    expect(estimateTokens(answer.text)).toBeLessThanOrEqual(RESULT_TOKEN_BUDGET + 40);
+    expect(answer.text).toMatch(/\[\d+ more values not shown/);
+    expect(answer.rows).toBe(3000);
+  });
+
   it('reads a keyed map as rows by path', () => {
     const { scope: machine } = storeWith(machineReposOutput());
     const answer = runResultQuery(machine, {
@@ -172,6 +217,22 @@ describe('the result store', () => {
   });
 });
 
+describe('handles after an eviction', () => {
+  it('never re-mints an evicted handle for another result', () => {
+    const store = new ResultStore({
+      maxScopes: 1,
+      maxResultsPerScope: 5,
+      maxResultBytes: 1000,
+      maxTotalBytes: 10_000,
+    });
+    const a = resultScopeOf(store, 'a');
+    a.put({ tool: 't', input: {}, status: 'ok', raw: 'one' });
+    resultScopeOf(store, 'b').put({ tool: 't', input: {}, status: 'ok', raw: 'b' });
+    expect(a.list()).toEqual([]);
+    expect(a.put({ tool: 't', input: {}, status: 'ok', raw: 'two' }).handle).not.toBe('r1');
+  });
+});
+
 describe('the tool-result path', () => {
   it('stores the raw output, hands the model a fenced view, and keeps the raw copy from the model', () => {
     const scope = resultScopeOf(new ResultStore(), 'conv');
@@ -211,6 +272,14 @@ describe('the tool-result path', () => {
     await memo.call('f', failing);
     await memo.call('f', failing);
     expect(runs).toBe(3);
+    // A tool that throws is not memoized either: the repeat runs again instead of rejecting stale.
+    const throwing = () => {
+      runs += 1;
+      return Promise.reject(new Error('boom'));
+    };
+    await expect(memo.call('t', throwing)).rejects.toThrow('boom');
+    await expect(memo.call('t', throwing)).rejects.toThrow('boom');
+    expect(runs).toBe(5);
   });
 
   it('clears consumed tool results but keeps the newest and the small ones', () => {

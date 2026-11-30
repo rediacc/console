@@ -356,6 +356,27 @@ describe('AI conversation recorder', () => {
 });
 
 describe('AI transcripts', () => {
+  it('bounds the transcript key read by the recorder keyTimeoutMs', async () => {
+    const { fetchImpl } = capture();
+    const recorder = createAiRecorder({
+      accountUrl: 'https://account.test',
+      executorToken: 'rdt_x',
+      fetchImpl,
+      keyTimeoutMs: 20,
+    });
+    const told: string[] = [];
+    const transcripts = new AiTranscripts(recorder).reporting((reason) => told.push(reason));
+    const started = Date.now();
+    await transcripts.opening({
+      principal: PRINCIPAL,
+      conversationId: 'stuck-key',
+      messages: [{ role: 'user', content: 'hi' }],
+      key: { cekGeneration: 1, cek: () => new Promise<Uint8Array>(() => undefined) },
+    });
+    expect(Date.now() - started).toBeLessThan(5000);
+    expect(told[0]).toContain('timed out');
+  });
+
   const key = { cekGeneration: 2, cek: () => Promise.resolve(CEK) };
   const turn = (messages: TranscriptTurn['messages']): TranscriptTurn => ({
     principal: PRINCIPAL,
@@ -531,6 +552,25 @@ describe('AI transcripts', () => {
     await base.opening(opening);
     expect(posted.map((p) => p.seq)).toEqual([0, 1, 0]);
     expect(told).toHaveLength(2);
+  });
+
+  it('reports a later refused message of the opening batch, not only the first', async () => {
+    const answers = [
+      () => Response.json({ reason: 'first-refusal' }, { status: 403 }),
+      () => Response.json({ reason: 'second-refusal' }, { status: 403 }),
+    ];
+    const { fetchImpl } = capture(() => (answers.shift() ?? (() => Response.json({ ok: true })))());
+    const told: string[] = [];
+    const reported = new AiTranscripts(recorderOn(fetchImpl)).reporting((r) => told.push(r));
+    await reported.opening(
+      turn([
+        { role: 'user', content: 'one' },
+        { role: 'assistant', content: 'two' },
+        { role: 'user', content: 'three' },
+      ])
+    );
+    expect(told.join('\n')).toContain('first-refusal');
+    expect(told.join('\n')).toContain('second-refusal');
   });
 
   it('control: a delivered turn reports nothing', async () => {

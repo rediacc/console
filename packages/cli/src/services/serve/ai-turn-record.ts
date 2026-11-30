@@ -30,6 +30,8 @@ export interface RecordedTurn {
   record: TurnRecord;
   /** The distinct reasons a message of this turn was not recorded, in order. */
   unrecorded: string[];
+  /** How many of `unrecorded` the page has been told, so a resumed step never repeats a card. */
+  told?: number;
 }
 
 /**
@@ -61,14 +63,11 @@ export function recordedTurnOf(
   };
 }
 
-/** Emit the reasons past `from` that the turn went unrecorded as one warning card; returns how many are now told. */
-export function warnUnrecorded(
-  turn: RecordedTurn,
-  emit: (event: AiEvent) => void,
-  from: number
-): number {
+/** Emit the reasons the page has not been told that the turn went unrecorded as one warning card, and mark them told on the turn. */
+export function warnUnrecorded(turn: RecordedTurn, emit: (event: AiEvent) => void): void {
+  const from = turn.told ?? 0;
   const fresh = turn.unrecorded.slice(from);
-  if (fresh.length === 0) return from;
+  if (fresh.length === 0) return;
   emit({
     type: 'present',
     toolCallId: `${UNRECORDED_CARD_ID}-${from}`,
@@ -79,5 +78,5 @@ export function warnUnrecorded(
       text: fresh.join('\n').slice(0, UNRECORDED_TEXT_MAX),
     },
   });
-  return turn.unrecorded.length;
+  turn.told = turn.unrecorded.length;
 }

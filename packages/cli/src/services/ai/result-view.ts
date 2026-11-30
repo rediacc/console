@@ -50,6 +50,9 @@ const MEASURE_KEY = /(size_human|_count$|percent|^count$|^total$|free|used$)/;
 /** The most columns a first view shows: a concise answer first, the rest a query away. */
 export const VIEW_MAX_COLUMNS = 10;
 
+/** The longest cell a row-cut table keeps, in characters. */
+const CELL_MAX_CHARS = 100;
+
 /** An object with more keys than this, or object-valued keys, is outlined by its size, not its values. */
 const OUTLINE_MAX_KEYS = 8;
 
@@ -227,15 +230,25 @@ export function renderTable(
   }
   // Even the narrowest table is over budget: cut rows, never mid-row.
   const lines: string[] = [];
+  let clipped = false;
   for (const row of shape.rows) {
-    const line = columns.map((c) => row[c] ?? '').join('\t');
+    // One row with a very long field must not break the budget: cells are cut.
+    const line = columns
+      .map((c) => {
+        const value = row[c] ?? '';
+        if (value.length <= CELL_MAX_CHARS) return value;
+        clipped = true;
+        return `${value.slice(0, CELL_MAX_CHARS)}...`;
+      })
+      .join('\t');
     const candidate = [...header, columns.join('\t'), ...lines, line].join('\n');
     // The range line and the hint after the rows take about 40 tokens.
     if (estimateTokens(candidate) > options.budget - 40 && lines.length > 0) break;
     lines.push(line);
   }
   const start = options.offset ?? 0;
-  const range = `showing rows ${start + 1}-${start + lines.length} of ${start + shape.rows.length}.`;
+  const cut = clipped ? ` Long cells are cut at ${CELL_MAX_CHARS} characters.` : '';
+  const range = `showing rows ${start + 1}-${start + lines.length} of ${start + shape.rows.length}.${cut}`;
   return {
     text: [
       ...header,
