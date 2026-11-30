@@ -149,9 +149,11 @@ function clearedToolMessage(message: ModelMessage): ModelMessage {
  * A thinking block is signed over every message before it, and the provider refuses a later step
  * whose earlier content differs from what the block was signed over ("Invalid `signature` in
  * `thinking` block", bench-eu 2026-11-30). So the current turn (everything after the last user
- * message) clears a tool result only when it is not the newest and no reasoning part follows it:
- * content the model signed a block after is sent byte-identical on every later step. A thinking
- * model's steps all carry reasoning, so within its turn nothing is cleared.
+ * message) clears a tool result when it is not the newest and no reasoning part follows it, and a
+ * result cleared at an earlier step of the turn (`cleared`, kept by the caller for the turn) stays
+ * cleared even once a reasoning part follows it: content the model signed a block after is sent
+ * byte-identical on every later step. A thinking model's steps all carry reasoning, so within its
+ * turn nothing is cleared.
  *
  * An earlier turn's tool results are always cleared, so every step of a turn sends the same prefix,
  * and an earlier turn's assistant message after a cleared result loses its reasoning parts: the

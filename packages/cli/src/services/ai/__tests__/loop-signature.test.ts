@@ -78,9 +78,12 @@ const BIG = {
   }),
 };
 
-async function promptsOf(signed: boolean): Promise<unknown[][]> {
+async function promptsOf(signed: boolean | readonly boolean[]): Promise<unknown[][]> {
+  // One flag per step (each tool call, then the closing text); a single flag covers c1, c2, text.
+  const flags = typeof signed === 'boolean' ? [signed, signed, signed] : signed;
+  const calls = flags.slice(0, -1).map((s, i) => callStep(`c${i + 1}`, s));
   const mock = new MockLanguageModelV4({
-    doStream: [callStep('c1', signed), callStep('c2', signed), textStep(signed)],
+    doStream: [...calls, textStep(flags.at(-1) ?? false)],
   });
   const errors: string[] = [];
   await runAiTurn({
@@ -109,6 +112,18 @@ describe('signed thinking blocks within a turn', () => {
     expect(third).toContain('sig-r-c1');
     expect(third).toContain('sig-r-c2');
     expect(third).not.toContain('[result of big');
+  });
+
+  it('keeps a result cleared at an unsigned step cleared once a later step signs a block', async () => {
+    // c1 and c2 come with no thinking, so the third request clears c1's result; c3 thinks and is
+    // signed over that request, so every later request must still carry c1's result cleared.
+    const prompts = await promptsOf([false, false, true, true]);
+    expect(prompts).toHaveLength(4);
+    expect(JSON.stringify(prompts[2])).toContain('[result of big');
+    for (let i = 3; i < prompts.length; i++) {
+      const before = prompts[i - 1];
+      expect(prompts[i].slice(0, before.length)).toEqual(before);
+    }
   });
 
   it('still clears a consumed result when no signed block follows it', async () => {
