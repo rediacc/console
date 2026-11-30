@@ -4,6 +4,7 @@
  * and an unreachable account route that never fails the turn.
  */
 
+import { createHash } from 'node:crypto';
 import { openAiMessage, openAiTitle } from '@rediacc/shared/ai/seal';
 import { randomBytes } from '@rediacc/shared/config-crypto';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
@@ -15,6 +16,7 @@ import {
   AiTranscripts,
   createAiRecorder,
   type TranscriptTurn,
+  transcriptIdKey,
   transcriptMessageId,
 } from '../recorder.js';
 
@@ -370,10 +372,17 @@ describe('AI transcripts', () => {
     const first = turn([{ role: 'user', content: 'list my machines\nand their repos' }]);
     await transcripts.opening(first);
     await transcripts.reply(first, 'Two machines.', 'model-a');
-    const root = transcriptMessageId('conv-1', null, 'user', 'list my machines\nand their repos');
+    const idKey = transcriptIdKey(CEK);
+    const root = transcriptMessageId(
+      idKey,
+      'conv-1',
+      null,
+      'user',
+      'list my machines\nand their repos'
+    );
     expect(posted.map((p) => [p.messageId, p.parentId, p.seq])).toEqual([
       [root, null, 0],
-      [transcriptMessageId('conv-1', root, 'assistant', 'Two machines.'), root, 1],
+      [transcriptMessageId(idKey, 'conv-1', root, 'assistant', 'Two machines.'), root, 1],
     ]);
     const ctx = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
     expect(await openAiTitle(CEK, ctx, posted[0]?.titleSealed as string)).toBe('list my machines');
@@ -390,6 +399,50 @@ describe('AI transcripts', () => {
       )
     ).toEqual({ role: 'assistant', text: 'Two machines.', model: 'model-a' });
     expect(root).toMatch(/^m[0-9a-f]{32}$/);
+  });
+
+  it('keys each message id under the config key, so a server cannot confirm a guessed text', async () => {
+    const text = 'restart the mail repo on prod-1';
+    const rootUnder = async (cek: Uint8Array) => {
+      const { posted, fetchImpl } = capture();
+      await new AiTranscripts(recorderOn(fetchImpl)).opening({
+        ...turn([{ role: 'user', content: text }]),
+        key: { cekGeneration: 2, cek: () => Promise.resolve(cek) },
+      });
+      return posted[0]?.messageId;
+    };
+    const id = await rootUnder(CEK);
+    // What a server could compute from the clear ids and a guessed text, without the key.
+    const guess = `m${createHash('sha256').update(`conv-1\u0000\u0000user\u0000${text}`).digest('hex').slice(0, 32)}`;
+    expect(id).toMatch(/^m[0-9a-f]{32}$/);
+    expect(id).not.toBe(guess);
+    expect(await rootUnder(randomBytes(32))).not.toBe(id);
+    // Control: the same key gives the same id, so a replay stays a no-op.
+    expect(await rootUnder(CEK)).toBe(id);
+  });
+
+  it('posts an undelivered parent again on the next turn, then the reply recorded under it', async () => {
+    const statuses = [503, 503, 503, 200];
+    const { posted, fetchImpl } = capture(() =>
+      Response.json({ ok: true }, { status: statuses.shift() ?? 200 })
+    );
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const asked = turn([{ role: 'user', content: 'hi' }]);
+    await transcripts.opening(asked);
+    await transcripts.reply(asked, 'hello', undefined);
+    const [question, reply] = [posted[0], posted.at(-1)];
+    await transcripts.opening(
+      turn([
+        { role: 'user', content: 'hi' },
+        { role: 'assistant', content: 'hello' },
+        { role: 'user', content: 'list machines' },
+      ])
+    );
+    expect(posted.slice(-3).map((p) => p.messageId)).toEqual([
+      question?.messageId,
+      reply?.messageId,
+      expect.any(String),
+    ]);
   });
 
   it('records an edited message and everything after it as a new branch under the same parent', async () => {

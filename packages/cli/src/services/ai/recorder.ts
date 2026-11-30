@@ -24,7 +24,7 @@
  * account's approval route does not depend on the row (a full store never blocks an approval).
  */
 
-import { createHash, randomUUID } from 'node:crypto';
+import { createHmac, hkdfSync, randomUUID } from 'node:crypto';
 import { type AiMessageBody, sealAiMessage, sealAiTitle } from '@rediacc/shared/ai/seal';
 import { deadlineFetch, describeFetchError } from '../serve/account-fetch.js';
 import type { SessionPrincipal } from '../serve/sessions.js';
@@ -75,6 +75,28 @@ export interface AiRecorder {
 
 /** How long a delivery waits for the session's config key before it gives up on the message. */
 const AI_KEY_TIMEOUT_MS = 30_000;
+
+/** The session's config key read through `cek` within `timeoutMs`, or why there is none. */
+async function readSessionKey(
+  cek: () => Promise<Uint8Array | undefined>,
+  timeoutMs: number
+): Promise<Uint8Array | string> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    const limit = new Promise<string>((resolve) => {
+      timer = setTimeout(
+        () => resolve('the session config key read timed out, so the message cannot be sealed'),
+        timeoutMs
+      );
+    });
+    const read = cek().then((key) => key ?? NO_CONFIG_KEY);
+    return await Promise.race([read, limit]);
+  } catch (error) {
+    return `the session's config key could not be read: ${describeFetchError(error)}`;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export interface AiRecorderOptions {
   /** Bound on reading the config key, so a stuck key read settles its chain entry. */
@@ -199,22 +221,8 @@ export function createAiRecorder(options: AiRecorderOptions): AiRecorder {
   }
 
   /** The session's config key, or why there is none. */
-  async function readKey(message: AiMessageRecord): Promise<Uint8Array | string> {
-    let timer: NodeJS.Timeout | undefined;
-    try {
-      const limit = new Promise<string>((resolve) => {
-        timer = setTimeout(
-          () => resolve('the session config key read timed out, so the message cannot be sealed'),
-          options.keyTimeoutMs ?? AI_KEY_TIMEOUT_MS
-        );
-      });
-      const read = message.cek().then((key) => key ?? NO_CONFIG_KEY);
-      return await Promise.race([read, limit]);
-    } catch (error) {
-      return `the session's config key could not be read: ${describeFetchError(error)}`;
-    } finally {
-      clearTimeout(timer);
-    }
+  function readKey(message: AiMessageRecord): Promise<Uint8Array | string> {
+    return readSessionKey(message.cek, options.keyTimeoutMs ?? AI_KEY_TIMEOUT_MS);
   }
 
   /** Seal the message; a reason string when it cannot be sealed. */
@@ -291,29 +299,47 @@ const TITLE_CHARS = 120;
 /** Conversations whose delivered messages this executor remembers before it forgets the oldest. */
 const REMEMBERED_CONVERSATIONS = 1000;
 
+/** HKDF info of the transcript id key, so it is never the key a body or title is sealed under. */
+const TRANSCRIPT_ID_INFO = 'rediacc ai transcript message id v1';
+
+/** The key transcript message ids are computed under: an HKDF subkey of the session config key. */
+export function transcriptIdKey(cek: Uint8Array): Uint8Array {
+  return new Uint8Array(hkdfSync('sha256', cek, new Uint8Array(0), TRANSCRIPT_ID_INFO, 32));
+}
+
 /**
- * The id of a transcript message: a digest of its conversation, its parent's id (null for the
- * root), its role and its text. Only what the page sends back is hashed (never the model name), so
- * a reply recorded at the end of one turn has the id the next turn computes for it.
+ * The id of a transcript message: an HMAC, under {@link transcriptIdKey}, of its conversation,
+ * its parent's id (null for the root), its role and its text. Keyed, because the id travels in
+ * the clear: the account server, which never holds the config key, cannot test a guessed text
+ * against it. Only what the page sends back is covered (never the model name), so a reply recorded
+ * at the end of one turn has the id the next turn computes for it. A config key rotation changes
+ * every id, so a transcript recorded again after one starts a new branch from its root.
  */
 export function transcriptMessageId(
+  idKey: Uint8Array,
   conversationId: string,
   parentId: string | null,
   role: 'user' | 'assistant',
   text: string
 ): string {
-  const digest = createHash('sha256')
+  const digest = createHmac('sha256', idKey)
     .update(`${conversationId}\u0000${parentId ?? ''}\u0000${role}\u0000${text}`)
     .digest('hex');
   return `m${digest.slice(0, 32)}`;
 }
 
 /** The ids of a turn's transcript, in order: each chained to the one before it. */
-function transcriptIds(turn: TranscriptTurn): string[] {
+function transcriptIds(turn: TranscriptTurn, idKey: Uint8Array): string[] {
   const ids: string[] = [];
   for (const message of turn.messages) {
     ids.push(
-      transcriptMessageId(turn.conversationId, ids.at(-1) ?? null, message.role, message.content)
+      transcriptMessageId(
+        idKey,
+        turn.conversationId,
+        ids.at(-1) ?? null,
+        message.role,
+        message.content
+      )
     );
   }
   return ids;
@@ -327,8 +353,7 @@ function titleOf(text: string): string {
 /**
  * The transcripts of the chats this executor hosts (see the module doc). It remembers which
  * message ids of each conversation were delivered, so a turn posts only the messages from the
- * first one no previous turn on this executor delivered: since an id chains every message before
- * it, a delivered id means its whole prefix was delivered. A restarted executor replays the whole
+ * first one no previous turn on this executor delivered. A restarted executor replays the whole
  * transcript once, and the store answers each replay as a no-op.
  */
 export class AiTranscripts {
@@ -402,7 +427,9 @@ export class AiTranscripts {
    * each was delivered or given up on; never rejects.
    */
   async opening(turn: TranscriptTurn): Promise<void> {
-    const ids = transcriptIds(turn);
+    const idKey = await this.idKeyOf(turn);
+    if (!idKey) return;
+    const ids = transcriptIds(turn, idKey);
     let from = ids.findIndex((id) => !this.isDelivered(turn, id));
     if (from === -1) from = ids.length;
     const first = turn.messages[0]?.content;
@@ -434,8 +461,10 @@ export class AiTranscripts {
   /** Record the assistant's reply after the turn's messages; never rejects. */
   async reply(turn: TranscriptTurn, text: string, model: string | undefined): Promise<void> {
     if (text === '') return;
-    const parentId = transcriptIds(turn).at(-1) ?? null;
-    const id = transcriptMessageId(turn.conversationId, parentId, 'assistant', text);
+    const idKey = await this.idKeyOf(turn);
+    if (!idKey) return;
+    const parentId = transcriptIds(turn, idKey).at(-1) ?? null;
+    const id = transcriptMessageId(idKey, turn.conversationId, parentId, 'assistant', text);
     const outcome = await this.record(
       turn,
       { id, parentId, seq: turn.messages.length },
@@ -443,9 +472,14 @@ export class AiTranscripts {
       undefined
     );
     this.undelivered(outcome);
-    // Remembered only on top of a delivered prefix, so a later turn never skips an undelivered parent.
-    if (outcome.delivered && (parentId === null || this.isDelivered(turn, parentId))) {
-      this.remember(turn, [id]);
-    }
+    if (outcome.delivered) this.remember(turn, [id]);
+  }
+
+  /** The turn's transcript id key, or undefined once the reason there is none was reported. */
+  private async idKeyOf(turn: TranscriptTurn): Promise<Uint8Array | undefined> {
+    const cek = await readSessionKey(turn.key.cek, AI_KEY_TIMEOUT_MS);
+    if (typeof cek !== 'string') return transcriptIdKey(cek);
+    this.undelivered({ messageId: '', delivered: false, reason: cek });
+    return undefined;
   }
 }
