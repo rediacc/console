@@ -66,7 +66,7 @@ import { type Node, walk } from './lib/page-reachability.js';
 /** The web/src directories whose code must not call fetch itself. */
 export const SCOPES = ['pages', 'components', 'hooks'] as const;
 /** Shrink-only: the number of entries in the exemption file. Lower it as entries go; never raise it to absorb a raw fetch. */
-export const CEILING = 3;
+export const CEILING = 0;
 const KINDS = ['justified', 'debt'] as const;
 type Kind = (typeof KINDS)[number];
 /** The globals whose `.fetch` is the browser's fetch. */
