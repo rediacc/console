@@ -134,7 +134,7 @@ async function runCreateJob(
  * The created repository as data on stdout under a machine-readable `-o`: what a served `repo create` answers
  * with (the executor runs every command with `--output json`). A terminal keeps the human timeline.
  */
-function printCreateResult(name: string, guid: string, machine: string): void {
+export function printCreateResult(name: string, guid: string, machine: string): void {
   const format = getOutputFormat();
   if (!isMachineReadable(format)) return;
   outputService.print({ repository: name, repositoryGuid: guid, machine }, format);
