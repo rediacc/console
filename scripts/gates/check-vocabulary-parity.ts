@@ -86,6 +86,7 @@ import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { envRoot, REPO_ROOT } from '../lib/repo-root.js';
+import { renderRefusal, writeBaselineVerdict } from '../lib/shrink-only-baseline.js';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.js';
 import { foldedControl } from './lib/run-control.js';
 
@@ -1280,9 +1281,19 @@ function writeBaseline(
     return 1;
   }
   const d = drainDebt(debt.entries, counts);
-  if (d.added.length > 0) {
+  const verdict = writeBaselineVerdict({
+    baselineExists: fs.existsSync(debtAbs),
+    firstSeedFlag: false,
+    additions: d.added,
+  });
+  if (verdict) {
     console.error(
-      `${RED}✗${NC} the drain would ADD ${d.added.join(', ')}; it only removes. Rename the command instead.`
+      `${RED}✗${NC} ${renderRefusal(verdict, {
+        baselineLabel: DEBT_REL,
+        noun: 'retired-path debt entry',
+        previousCount: debt.entries.length,
+        newCount: d.next.length,
+      })}\n  The drain only removes; rename the command instead.`
     );
     return 1;
   }
