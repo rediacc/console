@@ -226,9 +226,7 @@ export async function pullOrPurge(
     if (error instanceof RemoteTeamForbiddenError) {
       try {
         await purgeRemoteCache(configName);
-        outputService.warn(
-          t('commands.vault.teamForbiddenCachePurged', { config: configName })
-        );
+        outputService.warn(t('commands.vault.teamForbiddenCachePurged', { config: configName }));
       } catch {
         // The refusal below is what the caller must see; a purge that could not run leaves the
         // cache stamped, and the next read tries again.

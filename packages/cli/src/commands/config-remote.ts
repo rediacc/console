@@ -479,9 +479,7 @@ export function registerVaultCommands(program: Command): void {
       try {
         // The machine secret's scope names the config; a second selector could only disagree with it.
         if (options.machineSecret && options.configId) {
-          throw new ValidationError(
-            t('commands.vault.enable.machineSecretConfigIdConflict')
-          );
+          throw new ValidationError(t('commands.vault.enable.machineSecretConfigIdConflict'));
         }
         const configName = configService.getEffectiveConfigName();
         const { configFileStorage } = await import('../adapters/config-file-storage.js');

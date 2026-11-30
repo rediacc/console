@@ -87,8 +87,7 @@ const VERB_TEXT = {
     rootOption: () => t('commands.repo.privilege.grant.rootOption'),
     pathOption: () => t('commands.repo.privilege.grant.pathOption'),
     starting: (vars: Record<string, string>) => t('commands.repo.privilege.grant.starting', vars),
-    completed: (vars: Record<string, string>) =>
-      t('commands.repo.privilege.grant.completed', vars),
+    completed: (vars: Record<string, string>) => t('commands.repo.privilege.grant.completed', vars),
     failed: () => t('commands.repo.privilege.grant.failed'),
   },
   revoke: {

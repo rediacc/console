@@ -60,9 +60,7 @@ export function refuseRollback(
     );
   }
   if (envelope.envelopeVersion < seen.envelopeVersion) {
-    throw new RemoteRollbackError(
-      t('commands.vault.envelopeDowngrade', { config: configName })
-    );
+    throw new RemoteRollbackError(t('commands.vault.envelopeDowngrade', { config: configName }));
   }
 }
 

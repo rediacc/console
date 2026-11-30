@@ -632,9 +632,7 @@ function fileBackend(): Backend {
   if (!fileNoticeShown) {
     fileNoticeShown = true;
     // stderr and the envelope's `warnings`, never stdout.
-    outputService.warn(
-      t('commands.vault.secretStore.fileNotice', { path: storage.storePath })
-    );
+    outputService.warn(t('commands.vault.secretStore.fileNotice', { path: storage.storePath }));
   }
   return storage;
 }

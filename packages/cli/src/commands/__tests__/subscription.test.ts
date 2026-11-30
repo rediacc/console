@@ -415,9 +415,7 @@ describe('subscription command helpers', () => {
       expect(mockOutputWarn).toHaveBeenCalledWith(
         'commands.plan.refresh.noLogin.repoFailed:guid-e:connection reset'
       );
-      expect(mockOutputInfo).not.toHaveBeenCalledWith(
-        'commands.plan.refresh.noLogin.paidNote'
-      );
+      expect(mockOutputInfo).not.toHaveBeenCalledWith('commands.plan.refresh.noLogin.paidNote');
     });
 
     it('prints no paid-licence note beside a failure whose error says a login does not change it', async () => {
@@ -435,9 +433,7 @@ describe('subscription command helpers', () => {
       expect(mockOutputWarn).toHaveBeenCalledWith(
         'commands.plan.refresh.noLogin.repoNeedsLogin:paid-1:LOGIN_REQUIRED'
       );
-      expect(mockOutputInfo).not.toHaveBeenCalledWith(
-        'commands.plan.refresh.noLogin.paidNote'
-      );
+      expect(mockOutputInfo).not.toHaveBeenCalledWith('commands.plan.refresh.noLogin.paidNote');
     });
 
     it('with a token the batch refresh runs and the token-free renewal does not', async () => {
@@ -700,9 +696,7 @@ describe('subscription command helpers', () => {
   it('refresh with no flags fails when the account report cannot be read', async () => {
     mockFetchLicenseReportOrThrow.mockResolvedValue(null);
 
-    await expect(executeAccountRefresh()).rejects.toThrow(
-      'commands.plan.refresh.account.failed'
-    );
+    await expect(executeAccountRefresh()).rejects.toThrow('commands.plan.refresh.account.failed');
   });
 
   it('refresh -m runs repo batch refresh and prints the summary', async () => {
@@ -790,9 +784,7 @@ describe('subscription command helpers', () => {
       { repositoryGuid: 'repo-guid', grandGuid: 'grand-guid', kind: 'fork' }
     );
     expect(mockRefreshRepoLicensesBatch).not.toHaveBeenCalled();
-    expect(mockOutputSuccess).toHaveBeenCalledWith(
-      'commands.plan.refresh.repo.success:shop:test'
-    );
+    expect(mockOutputSuccess).toHaveBeenCalledWith('commands.plan.refresh.repo.success:shop:test');
   });
 
   // #74. This is the ONLY caller that passes no requestedSizeGb, so it is the one that reaches the size probe inside refreshRepoLicenseIdentity. Without the mount, that probe measures the machine's default datastore for a repo that lives on a named one, finds nothing, and reissues at the 1 GB floor.
@@ -897,17 +889,13 @@ describe('subscription command helpers', () => {
 
     it('refuses an empty stdin rather than logging in with no token', async () => {
       mockReadStdinValue.mockResolvedValue('\n');
-      await expect(resolveLoginToken('-')).rejects.toThrow(
-        'commands.auth.login.emptyToken'
-      );
+      await expect(resolveLoginToken('-')).rejects.toThrow('commands.auth.login.emptyToken');
     });
 
     it('trims a literal --token and refuses one that is only whitespace', async () => {
       await expect(resolveLoginToken('  rdt_literal \t')).resolves.toBe('rdt_literal');
       for (const blank of [' ', '\t\n', '']) {
-        await expect(resolveLoginToken(blank)).rejects.toThrow(
-          'commands.auth.login.emptyToken'
-        );
+        await expect(resolveLoginToken(blank)).rejects.toThrow('commands.auth.login.emptyToken');
       }
       expect(mockReadStdinValue).not.toHaveBeenCalled();
     });

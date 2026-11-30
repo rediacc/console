@@ -161,10 +161,7 @@ async function attemptDeviceCodePoll(
       return { token: result.token, terms: result.terms };
     }
     if (result.status === 'expired') {
-      throw authorizationExpired(
-        t('commands.auth.login.expired'),
-        rdcCommand('auth login')
-      );
+      throw authorizationExpired(t('commands.auth.login.expired'), rdcCommand('auth login'));
     }
   } catch (error) {
     if (error instanceof ValidationError || error instanceof CliExitError) throw error;

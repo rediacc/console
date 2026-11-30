@@ -60,8 +60,7 @@ async function runCommand(...args: string[]): Promise<void> {
 const runLogin = () => runCommand('login');
 
 function channelAnnouncements(): number {
-  return h.info.mock.calls.filter((c) => c[0] === 'commands.auth.login.channelSynced')
-    .length;
+  return h.info.mock.calls.filter((c) => c[0] === 'commands.auth.login.channelSynced').length;
 }
 
 describe('auth login: the update channel is written after the new token', () => {

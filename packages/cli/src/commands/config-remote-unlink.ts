@@ -125,9 +125,7 @@ async function removeSlotSecret(storageKeyId: string, configName: string): Promi
     await getSecureStorage().delete(storageKeyId);
   } catch (error) {
     if (!(error instanceof SecureStorageUnavailableError)) throw error;
-    outputService.warn(
-      t('commands.vault.disable.localSecretLeft', { error: error.message })
-    );
+    outputService.warn(t('commands.vault.disable.localSecretLeft', { error: error.message }));
   }
 }
 
@@ -200,7 +198,5 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
   await remoteTokenStorage.delete(configName);
   await removeSlotSecret(remote.storageKeyId, configName);
 
-  outputService.success(
-    t('commands.vault.disable.localSuccess', { name: configName, version })
-  );
+  outputService.success(t('commands.vault.disable.localSuccess', { name: configName, version }));
 }

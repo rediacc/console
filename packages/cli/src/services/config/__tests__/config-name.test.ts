@@ -38,9 +38,7 @@ describe('rdcCommand', () => {
 
   it('an explicit config name wins over the active one, and the default name stays bare', () => {
     setConfigNameOverride('eu-remote');
-    expect(rdcCommand('vault enable', 'other')).toBe(
-      'rdc --config other vault enable'
-    );
+    expect(rdcCommand('vault enable', 'other')).toBe('rdc --config other vault enable');
     expect(rdcCommand('vault enable', 'rediacc')).toBe('rdc vault enable');
   });
 

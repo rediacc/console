@@ -148,9 +148,7 @@ describe('plan retire', () => {
 
   it('refuses without --yes when stdin is not a terminal, and posts nothing', async () => {
     setTty(undefined);
-    await expect(executeSubscriptionRetire(GONE)).rejects.toThrow(
-      'commands.plan.retire.needsYes'
-    );
+    await expect(executeSubscriptionRetire(GONE)).rejects.toThrow('commands.plan.retire.needsYes');
     expect(mockConfirm).not.toHaveBeenCalled();
     expect(mockFetch).not.toHaveBeenCalled();
   });

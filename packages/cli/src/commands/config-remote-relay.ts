@@ -210,10 +210,7 @@ function classifyClaimError(error: unknown, relay: RelayHandoff, failures: numbe
   if (error instanceof ValidationError || error instanceof CliExitError) throw error;
   const { status, retryAfter, message } = error as FetchError;
   if (status === 404 || status === 410) {
-    throw authorizationExpired(
-      t('commands.vault.enable.expired'),
-      rdcCommand('vault enable')
-    );
+    throw authorizationExpired(t('commands.vault.enable.expired'), rdcCommand('vault enable'));
   }
   if (status === 429) {
     const waitMs = typeof retryAfter === 'number' ? retryAfter * 1000 : MAX_BACKOFF_MS;
@@ -243,10 +240,7 @@ async function claimOnce(
     return classifyClaimError(error, relay, failures);
   }
   if (res.status === 'expired') {
-    throw authorizationExpired(
-      t('commands.vault.enable.expired'),
-      rdcCommand('vault enable')
-    );
+    throw authorizationExpired(t('commands.vault.enable.expired'), rdcCommand('vault enable'));
   }
   if (res.status === 'complete' && res.configHandoff) {
     return { done: parseHandoff(res.configHandoff) };
@@ -261,10 +255,7 @@ async function claimUntilDeadline(apiUrl: string, relay: RelayHandoff): Promise<
   for (;;) {
     const remaining = relay.expiresAt - Date.now();
     if (remaining <= 0)
-      throw authorizationExpired(
-        t('commands.vault.enable.expired'),
-        rdcCommand('vault enable')
-      );
+      throw authorizationExpired(t('commands.vault.enable.expired'), rdcCommand('vault enable'));
     await sleep(Math.min(waitMs, remaining));
     const step = await claimOnce(apiUrl, relay, failures);
     if ('done' in step) return step.done;

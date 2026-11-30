@@ -537,9 +537,7 @@ export async function finalizeEnable(
   if (target) cached.id = target.configId;
   await configFileStorage.save(cached, configName);
   if (preEnableCopy) {
-    outputService.info(
-      t('commands.vault.enable.backupKept', { backupPath: preEnableCopy })
-    );
+    outputService.info(t('commands.vault.enable.backupKept', { backupPath: preEnableCopy }));
   }
 }
 

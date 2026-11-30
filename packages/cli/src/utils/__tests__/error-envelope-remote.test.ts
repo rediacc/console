@@ -67,9 +67,7 @@ describe('error envelope: remote-config errors', () => {
   });
 
   it('a stale key slot is AUTH_REQUIRED, not retryable, and its guidance is its own remedy', () => {
-    const got = envelopeFor(
-      named('RemoteStaleSlotError', 'Re-enroll with: rdc vault enable')
-    );
+    const got = envelopeFor(named('RemoteStaleSlotError', 'Re-enroll with: rdc vault enable'));
     expect(got.code).toBe(ERROR_CODES.AUTH_REQUIRED);
     expect(got.retryable).toBe(false);
     expect(got.guidance).toContain('rdc vault enable');

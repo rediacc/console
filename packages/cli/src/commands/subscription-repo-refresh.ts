@@ -29,9 +29,7 @@ export async function executeRepoLicenseRefresh(
       const machine = await configService.getLocalMachine(machineName);
       const repoConfig = await configService.getRepository(repoKey);
       if (!repoConfig) {
-        throw new ValidationError(
-          t('commands.plan.refresh.repo.notFound', { repoName: repoKey })
-        );
+        throw new ValidationError(t('commands.plan.refresh.repo.notFound', { repoName: repoKey }));
       }
       const sshPrivateKey =
         localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));

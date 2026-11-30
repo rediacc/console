@@ -34,9 +34,7 @@ export async function executeTokenFreeMachineRefresh(
     outputService.info(t('commands.plan.refresh.noLogin.paidNote'));
   }
   if (tally.failed > 0) {
-    throw new ValidationError(
-      t('commands.plan.refresh.noLogin.failed', { count: tally.failed })
-    );
+    throw new ValidationError(t('commands.plan.refresh.noLogin.failed', { count: tally.failed }));
   }
   if (tally.handled === 0) throw new ValidationError(t('errors.subscription.notLoggedIn'));
 }
@@ -63,8 +61,6 @@ function reportTokenFreeRenewal(
   } else {
     // A transport or server failure, or a blob renet cannot renew: a login would not change it.
     tally.failed++;
-    outputService.warn(
-      t('commands.plan.refresh.noLogin.repoFailed', { repositoryGuid, detail })
-    );
+    outputService.warn(t('commands.plan.refresh.noLogin.repoFailed', { repositoryGuid, detail }));
   }
 }

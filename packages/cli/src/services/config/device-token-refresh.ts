@@ -163,14 +163,8 @@ function refusalFor(error: unknown, remote: RemoteConfig, configName: string): u
       );
     case undefined:
       // A bare 403 from the api-token middleware: the login lacks `config:enroll` (a login made before the refresh route existed), or its team is gone.
-      return refused(
-        'login_scope',
-        t('commands.vault.tokenRefresh.loginScope', { cmd: loginCmd })
-      );
+      return refused('login_scope', t('commands.vault.tokenRefresh.loginScope', { cmd: loginCmd }));
     default:
-      return refused(
-        e.code,
-        t('commands.vault.tokenRefresh.refused', { error: serverMessage })
-      );
+      return refused(e.code, t('commands.vault.tokenRefresh.refused', { error: serverMessage }));
   }
 }

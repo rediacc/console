@@ -283,9 +283,7 @@ function outputRemoteStatus(
   // Soft-claim (design decision 2): a renewal never fails for being over the cap, it just flags the row. Nothing else would tell the operator that the fleet has outgrown its plan until the next NEW repository is refused, so the count is called out rather than left to be spotted row by row.
   const overLimitCount = status.machineSlots.machines.filter((m) => m.overLimit).length;
   if (overLimitCount > 0) {
-    outputService.warn(
-      t('commands.plan.status.overLimitSummary', { count: overLimitCount })
-    );
+    outputService.warn(t('commands.plan.status.overLimitSummary', { count: overLimitCount }));
   }
 }
 
