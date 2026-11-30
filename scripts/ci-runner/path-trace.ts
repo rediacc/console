@@ -39,6 +39,8 @@ import { isEntryPoint } from '../lib/entry-point.js';
 import { policyPath } from '../lib/policy-paths.js';
 import { installSignalCleanup, removeTree, shared as runRoot } from '../lib/runtmp.js';
 import { spawnWatched } from './exec.js';
+import { GateCores } from './gate-cores.js';
+import { openLease, type RunnerLease } from './lease-client.js';
 import {
   CARRY_EXEMPT_REL,
   exemptRowsOf,
@@ -2586,9 +2588,12 @@ export async function traceGate(
     maxLogMb?: number;
     /** The gate's carry-exempt kind (F2 B7), which fold waives alone. */
     waive?: string | null;
+    /** The environment of its core grant (GateCores.take), which carries CI_RUNNER_CORES; absent, the caller's own. */
+    env?: NodeJS.ProcessEnv;
   }
 ): Promise<GateResult> {
   const run = await traceCommand(entry.run, view.root, {
+    env: opts.env,
     timeoutS: opts.timeoutS,
     keepLogs: opts.keepLogs,
     label: entry.id,
@@ -2823,8 +2828,20 @@ export function applyResults(
   return refused > 0 ? 1 : 0;
 }
 
+/** The broker main opened, closed by the entry point so a live broker never holds the event loop (or its tokens) past the run. */
+let openedLease: RunnerLease | undefined;
+
 async function main(argv: string[]): Promise<number> {
-  const args = parseArgs(argv);
+  let args: Args;
+  try {
+    args = parseArgs(argv);
+  } catch (e) {
+    // A usage error is one line naming the argument, not a stack trace that reads as a crash.
+    console.error(
+      `path-trace: ${(e as Error).message} (usage: the header of scripts/ci-runner/path-trace.ts)`
+    );
+    return 1;
+  }
   if (args.selftest) return selftest();
   if (args.apply !== undefined)
     return applyResults(args.root, args.apply, { replaceDeclared: args.replaceDeclared });
@@ -2920,6 +2937,13 @@ async function main(argv: string[]): Promise<number> {
         `${JSON.stringify({ id: r.id, exit: r.exit, seconds: r.seconds, tree, verdict: r.verdict, raw: r.raw })}\n`
       );
   };
+  // Every traced gate draws its width from the machine-wide core lease, as trace-honest's do (gate-cores.ts): without a grant `VITEST_MAX_WORKERS="$CI_RUNNER_CORES"` reads empty and each vitest gate takes every core, and on 2026-11-30 check:test-cli went red under the trace on 8 timed-out tests (60-160 s each) that pass inside trace-honest's granted run.
+  const warn = (text: string): void => {
+    process.stderr.write(text);
+  };
+  openedLease = await openLease({ root: REPO_ROOT, warn });
+  console.error(`path-trace: ${openedLease.note}`);
+  const cores = new GateCores(openedLease, args.jobs, { warn });
   const held = new Set<string>();
   let running = 0;
   let soloRunning = false;
@@ -2938,6 +2962,7 @@ async function main(argv: string[]): Promise<number> {
       if (isSolo(e)) soloRunning = true;
       for (const m of e.mutex ?? []) held.add(m);
       try {
+        const grant = await cores.take(e.id);
         onDone(
           await traceGate(e, view, {
             keepLogs: args.keepLogs,
@@ -2946,7 +2971,8 @@ async function main(argv: string[]): Promise<number> {
             noSeccomp: args.noSeccomp,
             maxLogMb: args.maxLogMb,
             waive: exempt.get(e.id),
-          })
+            env: grant.env,
+          }).finally(() => cores.give(grant))
         );
       } finally {
         running--;
@@ -3933,6 +3959,19 @@ async function selftest(): Promise<number> {
     vraw.kind === 'whole-tree' && vraw.reason.startsWith('network'),
     'the raw record keeps the network peers, so --refold re-derives the network verdict'
   );
+  {
+    const usage = spawnSync(
+      path.join(REPO_ROOT, 'node_modules', '.bin', 'tsx'),
+      [import.meta.filename, '--bogus'],
+      { encoding: 'utf8' }
+    );
+    check(
+      usage.status === 1 &&
+        usage.stderr.includes('unknown argument --bogus') &&
+        !usage.stderr.includes(' at '),
+      `an unknown argument is refused in one line with no stack trace (rc=${usage.status})`
+    );
+  }
   // A config that sets fsModuleCache beats the env every trace exports; only that key in a vitest or vite config is refused.
   check(
     moduleCacheOverrides([
@@ -4894,6 +4933,21 @@ async function selftest(): Promise<number> {
     const cold = await traceCommand('test "$VITEST_FS_MODULE_CACHE" = 0', dir, {
       env: { ...process.env, VITEST_FS_MODULE_CACHE: '1' },
     });
+    // traceGate runs the gate under its core grant's env, so `VITEST_MAX_WORKERS="$CI_RUNNER_CORES"` reads the granted width, not empty.
+    const granted = await traceGate(
+      { id: 'g:grant', run: 'test "$CI_RUNNER_CORES" = 3', gate: true } as LockEntry,
+      { root: real, files: [], gitlinks: [], gitDirs: [] },
+      { closure: new Set(), env: { ...process.env, CI_RUNNER_CORES: '3' } }
+    );
+    const ungranted = await traceGate(
+      { id: 'g:grant', run: 'test "$CI_RUNNER_CORES" = 3', gate: true } as LockEntry,
+      { root: real, files: [], gitlinks: [], gitDirs: [] },
+      { closure: new Set(), env: { ...process.env, CI_RUNNER_CORES: '' } }
+    );
+    check(
+      granted.exit === 0 && ungranted.exit === 1,
+      `traceGate runs the gate under its grant's env (granted exit ${granted.exit}; CONTROL: an empty grant exits ${ungranted.exit})`
+    );
     check(
       cold.exit === 0,
       `a trace runs its gate with VITEST_FS_MODULE_CACHE=0 even when the caller exports 1 (exit ${cold.exit})`
@@ -5492,13 +5546,15 @@ export async function tempDisposalCases(
 
 if (isEntryPoint(import.meta.filename)) {
   installEntrySignals();
-  main(process.argv.slice(2)).then(
-    (code) => {
-      process.exitCode = code;
-    },
-    (err: unknown) => {
-      console.error(`path-trace: ${(err as Error).stack ?? String(err)}`);
-      process.exitCode = 1;
-    }
-  );
+  main(process.argv.slice(2))
+    .then(
+      (code) => {
+        process.exitCode = code;
+      },
+      (err: unknown) => {
+        console.error(`path-trace: ${(err as Error).stack ?? String(err)}`);
+        process.exitCode = 1;
+      }
+    )
+    .finally(() => openedLease?.close());
 }

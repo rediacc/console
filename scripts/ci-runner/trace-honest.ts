@@ -880,7 +880,16 @@ export function producerOutputPresent(root: string, node: string): boolean {
 let openedLease: RunnerLease | undefined;
 
 async function main(argv: string[]): Promise<number> {
-  const args = parseArgs(argv);
+  let args: Args;
+  try {
+    args = parseArgs(argv);
+  } catch (e) {
+    // A usage error is one line naming the argument, not a stack trace that reads as a crash.
+    console.error(
+      `trace-honest: ${(e as Error).message} (usage: the header of scripts/ci-runner/trace-honest.ts)`
+    );
+    return 1;
+  }
   if (args.selftest) return selftest();
   const refusal = traceRefusal();
   if (refusal !== undefined && args.mode !== 'sparse') {
@@ -1740,8 +1749,8 @@ async function selftest(): Promise<number> {
     for (const flag of ['--sparse-top', '--jobs']) {
       const bad = run(flag, 'abc', '--mode', 'sparse', '--gate', 'g:honest');
       check(
-        bad.status === 1 && bad.err.includes('takes a whole number'),
-        `a non-numeric ${flag} is refused, not read as NaN and a green on nothing (rc=${bad.status})`
+        bad.status === 1 && bad.err.includes('takes a whole number') && !bad.err.includes(' at '),
+        `a non-numeric ${flag} is refused in one line with no stack, not read as NaN and a green on nothing (rc=${bad.status})`
       );
     }
     const empty = run('--mode', 'trace', '--rotation', '8/8');
