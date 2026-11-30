@@ -20044,8 +20044,7 @@
       "package.json",
       "private/account",
       "scripts/gates/check-account-no-raw-fetch.ts",
-      "scripts/gates/lib/listed-exemptions.ts",
-      "scripts/gates/lib/page-reachability.ts",
+      "scripts/gates/lib/**",
       "scripts/lib/blocker-validator.ts",
       "scripts/lib/console.ts",
       "scripts/lib/controls.ts",
@@ -20061,7 +20060,6 @@
       ".ci/rediacc_ci/core",
       "scripts",
       "scripts/gates",
-      "scripts/gates/lib",
       "scripts/lib"
     ],
     "pathsOrigin": "traced",
@@ -20089,8 +20087,7 @@
       "package.json",
       "private/account",
       "scripts/gates/check-account-live-state-leases.ts",
-      "scripts/gates/lib/listed-exemptions.ts",
-      "scripts/gates/lib/page-reachability.ts",
+      "scripts/gates/lib/**",
       "scripts/lib/blocker-validator.ts",
       "scripts/lib/console.ts",
       "scripts/lib/controls.ts",
@@ -20106,7 +20103,6 @@
       ".ci/rediacc_ci/core",
       "scripts",
       "scripts/gates",
-      "scripts/gates/lib",
       "scripts/lib"
     ],
     "pathsOrigin": "traced",
@@ -27849,6 +27845,48 @@
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-account",
       "step": "Every account page links its docs"
+    }
+  },
+  {
+    "id": "check:ci-account-bounded-lists",
+    "run": "tsx scripts/gates/check-account-bounded-lists.ts --selftest && tsx scripts/gates/check-account-bounded-lists.ts",
+    "gate": true,
+    "paths": [
+      ".ci/config/account-bounded-lists.json",
+      ".ci/rediacc_ci/__init__.py",
+      ".ci/rediacc_ci/core/__init__.py",
+      ".ci/rediacc_ci/core/allowlist.py",
+      ".ci/rediacc_ci/paths.py",
+      "package.json",
+      "private/account",
+      "scripts/gates/check-account-bounded-lists.ts",
+      "scripts/gates/lib/**",
+      "scripts/lib/blocker-validator.ts",
+      "scripts/lib/console.ts",
+      "scripts/lib/controls.ts",
+      "scripts/lib/entry-point.ts",
+      "scripts/lib/repo-root.ts",
+      "scripts/lib/submodule-presence.ts",
+      "tsconfig.json"
+    ],
+    "lists": [
+      "",
+      ".ci",
+      ".ci/rediacc_ci",
+      ".ci/rediacc_ci/core",
+      "scripts",
+      "scripts/gates",
+      "scripts/lib"
+    ],
+    "pathsOrigin": "traced",
+    "leaves": [
+      "scripts/gates/check-account-bounded-lists.ts"
+    ],
+    "ci": {
+      "kind": "step",
+      "workflow": ".github/workflows/ci-quality.yml",
+      "job": "quality-account",
+      "step": "Account pages render fetched lists through DataTable"
     }
   },
   {

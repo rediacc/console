@@ -52,7 +52,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { parseSync } from 'oxc-parser';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, dispatchSelftest, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
@@ -65,6 +64,7 @@ import {
   kindProblem,
   loadListFile,
 } from './lib/listed-exemptions.js';
+import { lineAt, parseModule as parse } from './lib/oxc-module.js';
 import { type Node, walk } from './lib/page-reachability.js';
 
 /** The values that claim a writer is still working on the row. */
@@ -130,21 +130,6 @@ const nameOf = (n: Node | null): string | null =>
 const strOf = (n: Node | null): string | null =>
   n && n.type === 'Literal' && typeof n.value === 'string' ? n.value : null;
 const keyOf = (p: Node): string | null => nameOf(child(p, 'key')) ?? strOf(child(p, 'key'));
-
-function parse(file: string, src: string): Node {
-  const res = parseSync(file, src, { sourceType: 'module' });
-  if (res.errors.length > 0)
-    throw new Error(
-      `${file}: oxc could not parse it (${res.errors[0]?.message ?? 'unknown error'})`
-    );
-  return res.program as unknown as Node;
-}
-
-function lineAt(src: string, offset: number): number {
-  let line = 1;
-  for (let i = 0; i < offset && i < src.length; i++) if (src.charCodeAt(i) === 10) line++;
-  return line;
-}
 
 /** Strip `as const`, `satisfies T`, parentheses. */
 function unwrap(n: Node | null): Node | null {
@@ -1055,13 +1040,23 @@ function main(): void {
     .filter((f) => /schema\.ts$/.test(f) && !f.endsWith('.d.ts'))
     .map((f) => path.join(dbDir, f));
   const unread: string[] = [];
-  const tables = schemaFiles.flatMap((f) =>
-    parseTables(rel(f), fs.readFileSync(f, 'utf8'), unread)
-  );
-  const { specs, problems: leaseProblems } = parseLeasedStates(
-    rel(leaseFile),
-    fs.readFileSync(leaseFile, 'utf8')
-  );
+  // A file oxc cannot parse is a named problem, never a stack trace that reads as flake.
+  const tables = schemaFiles.flatMap((f) => {
+    try {
+      return parseTables(rel(f), fs.readFileSync(f, 'utf8'), unread);
+    } catch (e) {
+      unread.push(e instanceof Error ? e.message : String(e));
+      return [];
+    }
+  });
+  let lease: ReturnType<typeof parseLeasedStates>;
+  try {
+    lease = parseLeasedStates(rel(leaseFile), fs.readFileSync(leaseFile, 'utf8'));
+  } catch (e) {
+    unread.push(e instanceof Error ? e.message : String(e));
+    lease = { specs: [], problems: [] };
+  }
+  const { specs, problems: leaseProblems } = lease;
   // An empty LEASED_STATES is not vacuous by itself: every live column then reports unleased below.
   if (tables.length === 0) {
     console.error(

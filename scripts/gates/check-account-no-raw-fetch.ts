@@ -48,7 +48,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { parseSync } from 'oxc-parser';
 import { GREEN, NC, RED, YELLOW } from '../lib/console.js';
 import { type ControlCase, dispatchSelftest, requireControls } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
@@ -61,6 +60,7 @@ import {
   kindProblem,
   loadListFile,
 } from './lib/listed-exemptions.js';
+import { lineAt, parseModule, sourceFiles } from './lib/oxc-module.js';
 import { type Node, walk } from './lib/page-reachability.js';
 
 /** The web/src directories whose code must not call fetch itself. */
@@ -171,23 +171,12 @@ function bindsFetch(ast: Node): boolean {
 
 const collapse = (s: string): string => s.replace(/\s+/g, ' ').trim();
 
-function lineAt(src: string, offset: number): number {
-  let line = 1;
-  for (let i = 0; i < offset && i < src.length; i++) if (src.charCodeAt(i) === 10) line++;
-  return line;
-}
-
 /**
  * Every raw fetch site in one module. Throws when oxc reports a parse error, so a file the gate cannot read
  * fails the run instead of scanning as clean.
  */
 export function rawFetchSites(file: string, src: string): Site[] {
-  const res = parseSync(file, src, { sourceType: 'module' });
-  if (res.errors.length > 0)
-    throw new Error(
-      `${file}: oxc could not parse it (${res.errors[0]?.message ?? 'unknown error'}), so it was not scanned`
-    );
-  const ast = res.program as unknown as Node;
+  const ast = parseModule(file, src);
   const shadowed = bindsFetch(ast);
   const sites: Site[] = [];
   const calleeNodes = new Set<Node>();
@@ -415,19 +404,6 @@ export function controls(): ControlCase[] {
   return cases;
 }
 
-function filesUnder(dir: string, base: string): string[] {
-  const out: string[] = [];
-  if (!fs.existsSync(dir)) return out;
-  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-    const abs = path.join(dir, ent.name);
-    if (ent.isDirectory()) {
-      if (ent.name !== 'node_modules') out.push(...filesUnder(abs, base));
-    } else if (/\.tsx?$/.test(ent.name) && !ent.name.endsWith('.d.ts'))
-      out.push(path.relative(base, abs).split(path.sep).join('/'));
-  }
-  return out;
-}
-
 function main(): void {
   if (
     dispatchSelftest('check-account-no-raw-fetch', () =>
@@ -459,7 +435,7 @@ function main(): void {
   );
   const { problems: shapeProblems, entries } = readExemptions(raw, exRel);
 
-  const all = SCOPES.flatMap((s) => filesUnder(path.join(webSrc, s), webSrc));
+  const all = SCOPES.flatMap((s) => sourceFiles(path.join(webSrc, s), webSrc));
   const tests = all.filter(isTestFile);
   const files = all.filter((f) => !isTestFile(f));
   if (files.length === 0) {

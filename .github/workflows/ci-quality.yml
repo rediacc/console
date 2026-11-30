@@ -3255,6 +3255,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-live-state-leases
 
+      - name: Account pages render fetched lists through DataTable
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-account-bounded-lists.ts --selftest && npx tsx scripts/gates/check-account-bounded-lists.ts
+
       - name: Portal and CLI share one vocabulary
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-vocabulary-parity
