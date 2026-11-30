@@ -37,6 +37,18 @@ describe('sealed AI messages', () => {
     expect(await openAiMessage(cek, ctx, place, sealed)).toEqual(body);
   });
 
+  it('round-trips a failed reply with its error, run outcomes and unverified mark', async () => {
+    const failed: AiMessageBody = {
+      role: 'assistant',
+      text: '',
+      runs: [{ toolCallId: 'call-2', runId: 'run-2', pathKey: 'repo list', ok: true, rows: 17 }],
+      error: { code: 'AI_PROVIDER_ERROR', message: 'The AI provider answered 429: rate limited' },
+      unverified: true,
+    };
+    const sealed = await sealAiMessage(cek, ctx, place, failed);
+    expect(await openAiMessage(cek, ctx, place, sealed)).toEqual(failed);
+  });
+
   it('fails to open when any AAD field is swapped', async () => {
     const sealed = await sealAiMessage(cek, ctx, place, body);
     await expect(

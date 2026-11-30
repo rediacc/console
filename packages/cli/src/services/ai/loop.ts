@@ -8,7 +8,9 @@
  * (`approval_required`, tools.ts) ends the turn after that step. A provider failure is an `error`
  * event, never a thrown error, so the NDJSON stream always ends with a line the client can read.
  * Each model call is told to `onModelCall` as it ends, with its tokens, latency and outcome, for
- * the usage report (usage.ts); a callback that throws is ignored.
+ * the usage report (usage.ts); a callback that throws is ignored. A turn given `factGuard` ends a
+ * reply that states resource facts no command produced with a "not verified by a command" card
+ * (fact-guard.ts).
  *
  * The turn knows nothing about principals, grants or configs: the route that hosts it builds the
  * tools (tools.ts) from the verified session and passes them in, with `issueApproval`, which mints
@@ -27,7 +29,13 @@ import {
   streamText,
   type ToolSet,
 } from 'ai';
-import { clearConsumedToolResults } from './context-trim.js';
+import { clearConsumedToolResults, RUN_RECORD_PREFIX } from './context-trim.js';
+import {
+  UNVERIFIED_CARD_ID,
+  UNVERIFIED_TEXT,
+  UNVERIFIED_TITLE,
+  unverifiedReply,
+} from './fact-guard.js';
 import { decideFeedbackOffer, type FeedbackOfferDeps } from './feedback-offer.js';
 import { effortProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
@@ -62,7 +70,9 @@ const SYSTEM_PROMPT = [
   'Before several commands, call plan with the steps; for a table, a status or a choice, call present.',
   'Run read-only commands without asking first.',
   'A command result arrives as a compact table with a row count and a handle; the full output stays stored, so when a field, a row or a count is not shown, query the handle with result_query rather than running the command again, and never guess the missing rows.',
-  'State facts about machines and repositories only from tool results of this conversation.',
+  "State facts about the user's machines and repositories (counts, names, statuses) only from tool results of this turn or of earlier turns of this conversation; with no such result, run the command first.",
+  `An earlier reply in the history may open with a record that starts "${RUN_RECORD_PREFIX}": the executor adds it, those commands really ran and their results were real even though their output was trimmed, so never say they did not run, and never write such a record yourself.`,
+  'A tool result shown as cleared from context after use also really ran; query its handle with result_query instead of doubting it.',
   TOOL_OUTPUT_RULE,
 ].join(' ');
 
@@ -89,6 +99,8 @@ export interface AiTurnInput {
   effort?: EffortLevel;
   /** Told each model call as it ends (usage.ts); a call cut short by an abort is not told. */
   onModelCall?: (call: AiModelCall) => void;
+  /** The unverified-facts guard (fact-guard.ts); absent: no guard. */
+  factGuard?: { priorEvidence: boolean; names: readonly string[] };
 }
 
 function errorEvent(error: unknown): AiEvent {
@@ -142,6 +154,10 @@ class TurnFold {
   private callStartedAt = Date.now();
   /** Whether any text streamed yet, so a later text block starts on its own paragraph. */
   private readonly wrote = new Set<true>();
+  /** The reply's text so far, for the unverified-facts guard. */
+  private text = '';
+  /** Whether the turn called a command tool (not a UI tool). */
+  private calledTool = false;
   /** The offer decisions of failed runs, settled by {@link settled} once the stream ends. */
   private readonly offers: Promise<void>[] = [];
 
@@ -162,6 +178,7 @@ class TurnFold {
       case 'tool-call': {
         // A UI tool's call streams as its own event once its result arrives.
         if (UI_TOOL_NAMES.has(String(part.toolName))) break;
+        this.calledTool = true;
         const commandLine = this.input.commandLineOf?.(String(part.toolName), part.input);
         emit({
           type: 'tool_call',
@@ -243,6 +260,7 @@ class TurnFold {
 
   private textDelta(text: string): void {
     if (text !== '') this.wrote.add(true);
+    this.text += text;
     this.input.emit({ type: 'text_delta', text });
   }
 
@@ -294,7 +312,26 @@ class TurnFold {
     await Promise.all(this.offers);
   }
 
+  /** The warning card of a reply that states resource facts no command produced (fact-guard.ts). */
+  private guardFacts(): void {
+    const guard = this.input.factGuard;
+    if (!guard) return;
+    const flagged = unverifiedReply({
+      text: this.text,
+      calledTool: this.calledTool,
+      priorEvidence: guard.priorEvidence,
+      names: guard.names,
+    });
+    if (!flagged) return;
+    this.input.emit({
+      type: 'present',
+      toolCallId: UNVERIFIED_CARD_ID,
+      card: { type: 'status', tone: 'warn', title: UNVERIFIED_TITLE, text: UNVERIFIED_TEXT },
+    });
+  }
+
   private finish(part: StreamPart): void {
+    this.guardFacts();
     const usage = (part.totalUsage ?? {}) as { inputTokens?: unknown; outputTokens?: unknown };
     this.input.emit({
       type: 'usage',

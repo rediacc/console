@@ -22,6 +22,10 @@
  * message after an edit follows on that new branch. The route waits for a turn's opening messages
  * before the model runs, so a page that reloads mid-turn finds the turn's question stored; the
  * account's approval route does not depend on the row (a full store never blocks an approval).
+ * A reply carries the commands it ran (run refs, never output) and, when its turn failed, the
+ * error, so the "Used in this session" panel and the failure both read the same after a reload; a
+ * failed reply is recorded even with no text, and the page sends it back so the next question
+ * chains under it.
  */
 
 import { createHmac, hkdfSync, randomUUID } from 'node:crypto';
@@ -287,13 +291,40 @@ export interface TranscriptKey {
   cek: () => Promise<Uint8Array | undefined>;
 }
 
+/** One message of a turn's transcript; an assistant reply may carry its runs and its failure. */
+export interface TranscriptMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  runs?: AiMessageBody['runs'];
+  error?: AiMessageBody['error'];
+}
+
 /** One chat turn as the route received it. */
 export interface TranscriptTurn {
   principal: SessionPrincipal;
   conversationId: string;
   /** The transcript so far, the user's message last. */
-  messages: readonly { role: 'user' | 'assistant'; content: string }[];
+  messages: readonly TranscriptMessage[];
   key: TranscriptKey;
+}
+
+/** What a reply carries beside its text: the commands it ran, why it failed, the guard's mark. */
+export interface ReplyExtras {
+  runs?: AiMessageBody['runs'];
+  error?: AiMessageBody['error'];
+  unverified?: true;
+}
+
+/** The sealed body of one transcript message: its role and text, and an assistant's runs and failure. */
+function bodyOf(message: TranscriptMessage): AiMessageBody {
+  return {
+    role: message.role,
+    text: message.content,
+    ...(message.role === 'assistant' && message.runs && message.runs.length > 0
+      ? { runs: message.runs }
+      : {}),
+    ...(message.role === 'assistant' && message.error ? { error: message.error } : {}),
+  };
 }
 
 /** The longest title taken from a conversation's first message, in characters. */
@@ -441,7 +472,7 @@ export class AiTranscripts {
       return this.record(
         turn,
         { id: ids[seq] as string, parentId: ids[seq - 1] ?? null, seq },
-        { role: message.role, text: message.content },
+        bodyOf(message),
         first
       );
     });
@@ -460,9 +491,18 @@ export class AiTranscripts {
     void this.recorder.usage(report, principal.tokenId).catch(() => undefined);
   }
 
-  /** Record the assistant's reply after the turn's messages; never rejects. */
-  async reply(turn: TranscriptTurn, text: string, model: string | undefined): Promise<void> {
-    if (text === '') return;
+  /**
+   * Record the assistant's reply after the turn's messages; never rejects. A reply with no text is
+   * recorded only when it failed, so the failure is still on screen after a reload; a stopped turn
+   * with no text records nothing.
+   */
+  async reply(
+    turn: TranscriptTurn,
+    text: string,
+    model: string | undefined,
+    extras: ReplyExtras = {}
+  ): Promise<void> {
+    if (text === '' && !extras.error) return;
     const idKey = await this.idKeyOf(turn);
     if (!idKey) return;
     const parentId = transcriptIds(turn, idKey).at(-1) ?? null;
@@ -470,7 +510,14 @@ export class AiTranscripts {
     const outcome = await this.record(
       turn,
       { id, parentId, seq: turn.messages.length },
-      { role: 'assistant', text, ...(model ? { model } : {}) },
+      {
+        role: 'assistant',
+        text,
+        ...(model ? { model } : {}),
+        ...(extras.runs && extras.runs.length > 0 ? { runs: extras.runs } : {}),
+        ...(extras.error ? { error: extras.error } : {}),
+        ...(extras.unverified ? { unverified: true as const } : {}),
+      },
       undefined
     );
     this.undelivered(outcome);

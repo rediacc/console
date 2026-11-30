@@ -18,12 +18,38 @@ const ProfileNameSchema = z.string().min(1).max(128);
  * `principal`, an `agentGrant`) is dropped before anything reads the body, so none of them can
  * reach the principal the tools run as.
  */
+/**
+ * One command an earlier assistant reply ran, as the page knows it: from the turn it streamed (the
+ * tool name) or from the stored reply (the contract path). The model reads it as a record that the
+ * command really ran, since the history carries text only (context-trim.ts `runRecordOf`).
+ */
+const ChatRunSchema = z.object({
+  toolCallId: z.string().min(1).max(200),
+  pathKey: z.string().min(1).max(200).optional(),
+  tool: z.string().min(1).max(200).optional(),
+  ok: z.boolean().optional(),
+  rows: z.number().int().nonnegative().optional(),
+});
+
+/** Why an earlier assistant reply failed, as its stream's `error` event said. */
+const ChatReplyErrorSchema = z.object({
+  code: z.string().min(1).max(100).optional(),
+  message: z.string().max(2000),
+});
+
+const ChatMessageSchema = z.object({
+  role: z.enum(['user', 'assistant']),
+  content: z.string().max(MAX_MESSAGE_CHARS),
+  /** The commands an assistant reply ran (at most the 12 tool steps of a turn, with headroom). */
+  runs: z.array(ChatRunSchema).max(50).optional(),
+  /** Set on an assistant reply that failed; its content is what streamed before the failure. */
+  error: ChatReplyErrorSchema.optional(),
+});
+
 export const ChatRequestSchema = z.object({
   conversationId: IdSchema,
   messages: z
-    .array(
-      z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(MAX_MESSAGE_CHARS) })
-    )
+    .array(ChatMessageSchema)
     .min(1)
     .max(MAX_MESSAGES)
     .refine((messages) => messages.at(-1)?.role === 'user', {
@@ -51,7 +77,9 @@ export const ChatRequestSchema = z.object({
 });
 
 type ChatRequest = z.infer<typeof ChatRequestSchema>;
+type ChatRequestMessage = ChatRequest['messages'][number];
+type ChatRun = z.infer<typeof ChatRunSchema>;
 
-export type { ChatRequest };
+export type { ChatRequest, ChatRequestMessage, ChatRun };
 
 export const TestRequestSchema = z.object({ profile: ProfileNameSchema.optional() });

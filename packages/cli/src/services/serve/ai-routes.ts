@@ -99,6 +99,7 @@ import {
   recordApproval,
   recordRefusal,
 } from './ai-approval.js';
+import { historyRanCommands, messagesOf, replyFold, resourceNamesOf } from './ai-chat-history.js';
 import {
   type BuiltModel,
   type ChatSession,
@@ -107,11 +108,9 @@ import {
   chatTools,
   commandLineOf,
   judgeArgvOf,
-  messagesOf,
   NO_GRANT_OVERRIDES,
   type OpenedChat,
   openGrant,
-  replyFold,
   type StartedJob,
   ToolRunLog,
   toolRequestId,
@@ -472,11 +471,12 @@ export function registerAiRoutes(
     // Before the model runs, so a page that reloads mid-turn finds the question stored.
     if (!io.resume) await record.opening();
     warnUnrecorded(turn, io.emit);
-    const reply = replyFold();
+    const reply = replyFold(body.conversationId);
     const messages = messagesOf(body);
     if (io.resume) messages.push({ role: 'user', content: io.resume });
     const usage = turnUsage(built.name, profile, body.conversationId);
     const runLog = new ToolRunLog();
+    const stored = chatResultsOf(session, body.conversationId).list();
     await runAiTurn({
       model,
       tools: chatTools(
@@ -498,7 +498,11 @@ export function registerAiRoutes(
         abortSignal: io.signal,
       }),
       messages,
-      context: ledgerOf(chatResultsOf(session, body.conversationId).list()),
+      context: ledgerOf(stored),
+      factGuard: {
+        priorEvidence: stored.length > 0 || historyRanCommands(body),
+        names: resourceNamesOf(session.handle.config),
+      },
       commandLineOf,
       ...turnEffortOf(body, profile),
       ...(maxOutputTokens ? { maxOutputTokens } : {}),
@@ -513,7 +517,7 @@ export function registerAiRoutes(
     });
     // Fire and forget: the usage report never holds the turn.
     ai.chat?.recording?.transcripts.usage(session.handle.principal, usage.report());
-    await record.reply(reply.text(), profile.model);
+    await record.reply(reply.text(), profile.model, reply.extras());
     warnUnrecorded(turn, io.emit);
   }
 

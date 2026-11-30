@@ -422,6 +422,48 @@ describe('AI transcripts', () => {
     expect(root).toMatch(/^m[0-9a-f]{32}$/);
   });
 
+  it('records a failed reply with its error and runs, and chains the next turn through it', async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const asked = turn([{ role: 'user', content: 'what containers are in mail?' }]);
+    await transcripts.opening(asked);
+    const runs = [
+      { toolCallId: 'c1', runId: 'conv-1:c1', pathKey: 'repo list', ok: true, rows: 17 },
+    ];
+    const error = { code: 'AI_PROVIDER_ERROR', message: 'The AI provider answered 429: slow down' };
+    await transcripts.reply(asked, '', 'model-a', { runs, error });
+    expect(posted).toHaveLength(2);
+    const ctx = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
+    const failed = posted[1];
+    expect(
+      await openAiMessage(
+        CEK,
+        ctx,
+        { messageId: failed?.messageId as string, parentId: posted[0]?.messageId ?? null, seq: 1 },
+        failed?.body as string
+      )
+    ).toEqual({ role: 'assistant', text: '', model: 'model-a', runs, error });
+    // The page sends the failed reply back with its empty text: the next question chains under it.
+    await transcripts.opening(
+      turn([
+        { role: 'user', content: 'what containers are in mail?' },
+        { role: 'assistant', content: '', error },
+        { role: 'user', content: 'what containers are in mail?' },
+      ])
+    );
+    expect(posted).toHaveLength(3);
+    expect(posted[2]?.parentId).toBe(failed?.messageId);
+  });
+
+  it('control: a stopped reply with no text and no error records nothing', async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const asked = turn([{ role: 'user', content: 'hi' }]);
+    await transcripts.opening(asked);
+    await transcripts.reply(asked, '', 'model-a', {});
+    expect(posted).toHaveLength(1);
+  });
+
   it('keys each message id under the config key, so a server cannot confirm a guessed text', async () => {
     const text = 'restart the mail repo on prod-1';
     const rootUnder = async (cek: Uint8Array) => {

@@ -23,7 +23,7 @@ import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
-import { clearedStub, ledgerOf } from '../context-trim.js';
+import { ledgerOf } from '../context-trim.js';
 import { runAiTurn } from '../loop.js';
 import { ResultStore, resultScopeOf } from '../result-store.js';
 import { estimateTokens } from '../result-view.js';
@@ -260,9 +260,11 @@ describe('the hostinger session replayed', () => {
   it('clears a consumed result from the later steps of a turn, keeping the newest whole', async () => {
     const { mocks } = await replayCurrent(new ResultStore());
     const third = JSON.stringify(mocks[0].doStreamCalls[2].prompt);
-    expect(third).toContain(clearedStub('r1'));
+    expect(third).toContain('[result of machine_repos: ok, exit 0');
+    expect(third).toContain('query it with result_query handle r1');
+    expect(third).toContain('The command really ran');
     expect(third).toContain('handle: r2');
-    expect(third).not.toContain(clearedStub('r2'));
+    expect(third).not.toContain('result_query handle r2]');
   });
 
   it('starts the text after a tool step on its own paragraph', async () => {

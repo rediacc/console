@@ -283,7 +283,10 @@ describe('the tool-result path', () => {
   });
 
   it('clears consumed tool results but keeps the newest and the small ones', () => {
-    const big = { type: 'json' as const, value: { output: 'x'.repeat(1000), handle: 'r1' } };
+    const big = {
+      type: 'json' as const,
+      value: { status: 'ok', exitCode: 0, rows: 17, output: 'x'.repeat(1000), handle: 'r1' },
+    };
     const small = { type: 'json' as const, value: { shown: true } };
     const toolMessage = (id: string, output: typeof big | typeof small) => ({
       role: 'tool' as const,
@@ -299,7 +302,12 @@ describe('the tool-result path', () => {
     const outputs = cleared.flatMap((m) =>
       m.role === 'tool' ? m.content.map((p) => (p.type === 'tool-result' ? p.output : null)) : []
     );
-    expect(outputs).toEqual([{ type: 'text', value: clearedStub('r1') }, small, big]);
+    const stub = clearedStub('r1', { tool: 'repo_list', status: 'ok', exitCode: 0, rows: 17 });
+    expect(outputs).toEqual([{ type: 'text', value: stub }, small, big]);
+    // The stub keeps what the call proved: the tool, its outcome, its rows, its handle, that it ran.
+    expect(stub).toBe(
+      '[result of repo_list: ok, exit 0, 17 rows. The command really ran; its full output was cleared from context after use to save space; query it with result_query handle r1]'
+    );
   });
 
   it('lists the stored results in a fenced ledger', () => {

@@ -4,16 +4,10 @@
 
 import { type AiConfigs, type EffortLevel, type Profile } from '@rediacc/shared/ai';
 import { getCommand } from '@rediacc/shared/cli-contract';
-import {
-  type AiApprovalCommand,
-  type AiEvent,
-  type StreamLine,
-} from '@rediacc/shared/cli-contract/wire';
-import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { type AiApprovalCommand, type StreamLine } from '@rediacc/shared/cli-contract/wire';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
-import { jsonSchema, type LanguageModel, type ModelMessage, type ToolSet, tool } from 'ai';
+import { jsonSchema, type LanguageModel, type ToolSet, tool } from 'ai';
 import { ProviderProfileError } from '../ai/provider.js';
-import type { TranscriptTurn } from '../ai/recorder.js';
 import {
   chatResultStore,
   type ResultScope,
@@ -36,13 +30,10 @@ import {
   AgentSessionRefused,
   AgentSessionUnavailable,
 } from './agent-grant-session.js';
-import type { ChatRequest } from './ai-request-schemas.js';
-import type { AiChatRecording } from './ai-route-types.js';
 import { type BusyCounter } from './busy.js';
 import type { ServeDeps } from './deps.js';
 import { dispatcher, HandedBack } from './mcp-call-dispatch.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
-import type { SessionPrincipal } from './sessions.js';
 
 /** Refusal code of the chat route when the request's agent grant cannot be opened. */
 export const AI_GRANT_UNAVAILABLE = 'AI_GRANT_UNAVAILABLE';
@@ -85,55 +76,6 @@ function untilAborted<T>(work: Promise<T>, signal: AbortSignal | undefined): Pro
     signal.addEventListener('abort', abort, { once: true });
     work.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
   });
-}
-
-/** How one turn is recorded: its opening messages before the model runs, its reply after; neither rejects. */
-export interface TurnRecord {
-  opening: () => Promise<void>;
-  reply: (text: string, model: string | undefined) => Promise<void>;
-}
-
-/** The record of a turn that is not recorded. */
-const UNRECORDED: TurnRecord = {
-  opening: () => Promise.resolve(),
-  reply: () => Promise.resolve(),
-};
-
-/** How a chat on the caller's own session records its turn; a no-op for one that records none. */
-export function turnRecordOf(
-  recording: AiChatRecording | undefined,
-  principal: SessionPrincipal,
-  config: RdcConfig,
-  body: ChatRequest,
-  configSessionId: string | undefined
-): TurnRecord {
-  if (!recording || body.grant) return UNRECORDED;
-  const key = recording.keyOf(principal, config, configSessionId);
-  if (typeof key === 'string') {
-    recording.onUnrecorded?.(key, body.conversationId);
-    return UNRECORDED;
-  }
-  const turn: TranscriptTurn = {
-    principal,
-    conversationId: body.conversationId,
-    messages: body.messages,
-    key,
-  };
-  return {
-    opening: () => recording.transcripts.opening(turn),
-    reply: (text, model) => recording.transcripts.reply(turn, text, model),
-  };
-}
-
-/** The text an assistant reply streamed, folded from the turn's events. */
-export function replyFold() {
-  let text = '';
-  return {
-    take(event: AiEvent): void {
-      if (event.type === 'text_delta') text += event.text;
-    },
-    text: () => text,
-  };
 }
 
 /** A machine job a tool call started. */
@@ -375,12 +317,6 @@ export function turnEffortOf(
 ): { effort?: EffortLevel } {
   const effort = body.effort ?? profile.effort;
   return effort ? { effort } : {};
-}
-
-export function messagesOf(body: {
-  messages: { role: 'user' | 'assistant'; content: string }[];
-}): ModelMessage[] {
-  return body.messages.map((m) => ({ role: m.role, content: m.content }));
 }
 
 /** The smoke result of a profile the adapter refused to build, in the smoke's own shape. */

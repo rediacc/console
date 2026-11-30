@@ -1,0 +1,249 @@
+/**
+ * A chat's history in and its reply out (ai-chat-history.ts), and the three-turn conversation of
+ * the 2026-11-30 operator report: turn 1 runs repo_list and states the count, turn 2 talks, turn 3
+ * (after a page switch, so the history comes from the stored reply) still sees the executor's
+ * record that the command ran, and the guard does not flag the restated count.
+ */
+
+import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
+import { jsonSchema, type ModelMessage, simulateReadableStream, tool } from 'ai';
+import { MockLanguageModelV4 } from 'ai/test';
+import { describe, expect, it } from 'vitest';
+import { RUN_RECORD_PREFIX } from '../../ai/context-trim.js';
+import { UNVERIFIED_CARD_ID } from '../../ai/fact-guard.js';
+import { runAiTurn } from '../../ai/loop.js';
+import {
+  historyRanCommands,
+  messagesOf,
+  pathKeyOfTool,
+  replyFold,
+  transcriptOf,
+} from '../ai-chat-history.js';
+import type { ChatRequestMessage } from '../ai-request-schemas.js';
+
+const USAGE = {
+  inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },
+  outputTokens: { total: 1, text: 1, reasoning: undefined },
+};
+
+function step(chunks: unknown[]) {
+  return {
+    stream: simulateReadableStream({
+      chunks: [{ type: 'stream-start', warnings: [] }, ...chunks] as never[],
+    }),
+  };
+}
+
+const textStep = (text: string) =>
+  step([
+    { type: 'text-start', id: 't' },
+    { type: 'text-delta', id: 't', delta: text },
+    { type: 'text-end', id: 't' },
+    { type: 'finish', usage: USAGE, finishReason: { unified: 'stop', raw: 'end_turn' } },
+  ]);
+
+const callStep = () =>
+  step([
+    {
+      type: 'tool-call',
+      toolCallId: 'c1',
+      toolName: 'repo_list',
+      input: '{"machine":"hostinger"}',
+    },
+    { type: 'finish', usage: USAGE, finishReason: { unified: 'tool-calls', raw: 'tool_use' } },
+  ]);
+
+const tools = {
+  repo_list: tool({
+    description: 'List repositories',
+    inputSchema: jsonSchema<Record<string, unknown>>({ type: 'object' }),
+    execute: () =>
+      Promise.resolve({ status: 'ok', exitCode: 0, output: '17 rows', rows: 17, handle: 'r1' }),
+  }),
+};
+
+async function turn(
+  history: readonly ChatRequestMessage[],
+  doStream: ReturnType<typeof step>[]
+): Promise<{ mock: MockLanguageModelV4; events: AiEvent[]; fold: ReturnType<typeof replyFold> }> {
+  const mock = new MockLanguageModelV4({ doStream });
+  const events: AiEvent[] = [];
+  const fold = replyFold('conv-1');
+  const body = { messages: history };
+  await runAiTurn({
+    model: mock,
+    tools,
+    messages: messagesOf(body),
+    emit: (event) => {
+      fold.take(event);
+      events.push(event);
+    },
+    issueApproval: () => 'token',
+    factGuard: { priorEvidence: historyRanCommands(body), names: ['hostinger'] },
+  });
+  return { mock, events, fold };
+}
+
+describe('replyFold', () => {
+  it('keeps the commands a reply ran with their outcome, and the failure its stream reported', () => {
+    const fold = replyFold('conv-1');
+    fold.take({ type: 'tool_call', toolCallId: 'c1', name: 'repo_list', input: {} });
+    fold.take({ type: 'tool_result', toolCallId: 'c1', ok: true, output: { rows: 17 } });
+    // A UI tool or the result query names no contract command, so it is no run.
+    fold.take({ type: 'tool_call', toolCallId: 'q1', name: 'result_query', input: {} });
+    fold.take({ type: 'text_delta', text: 'Partial' });
+    fold.take({
+      type: 'error',
+      message: 'The AI provider answered 429: slow down',
+      code: 'AI_PROVIDER_ERROR',
+    });
+    expect(fold.text()).toBe('Partial');
+    expect(fold.extras()).toEqual({
+      runs: [{ toolCallId: 'c1', runId: 'conv-1:c1', pathKey: 'repo list', ok: true, rows: 17 }],
+      error: { code: 'AI_PROVIDER_ERROR', message: 'The AI provider answered 429: slow down' },
+    });
+  });
+});
+
+describe('messagesOf', () => {
+  it('puts the run record in front of a reply that ran commands and the failure note after a failed one', () => {
+    const messages = messagesOf({
+      messages: [
+        { role: 'user', content: 'list' },
+        {
+          role: 'assistant',
+          content: 'There are 17.',
+          runs: [{ toolCallId: 'c1', pathKey: 'repo list', ok: true, rows: 17 }],
+        },
+        { role: 'user', content: 'containers?' },
+        { role: 'assistant', content: '', error: { code: 'AI_PROVIDER_ERROR', message: 'boom' } },
+        { role: 'user', content: 'containers?' },
+      ],
+    });
+    expect(messages[1]).toEqual({
+      role: 'assistant',
+      content: `${RUN_RECORD_PREFIX} rdc repo list (succeeded, 17 rows). These commands really ran and their results were real; their output was trimmed from this context. Query a result through its handle when the stored-results ledger lists it, or run the command again for fresh data.]\n\nThere are 17.`,
+    });
+    expect(messages[3]).toEqual({
+      role: 'assistant',
+      content: '[Executor record: this reply failed before it finished: boom (AI_PROVIDER_ERROR)]',
+    });
+  });
+
+  it('drops an assistant reply with nothing to say, which a provider refuses', () => {
+    const messages = messagesOf({
+      messages: [
+        { role: 'user', content: 'a' },
+        { role: 'assistant', content: '' },
+        { role: 'user', content: 'b' },
+      ],
+    });
+    expect(messages.map((m) => m.role)).toEqual(['user', 'user']);
+  });
+
+  it('reads a run the page streamed (its tool) and a stored one (its path) as the same record', () => {
+    expect(pathKeyOfTool('repo_list')).toBe('repo list');
+    const live = messagesOf({
+      messages: [
+        {
+          role: 'assistant',
+          content: 'x',
+          runs: [{ toolCallId: 'c1', tool: 'repo_list', ok: true, rows: 17 }],
+        },
+      ],
+    });
+    const stored = messagesOf({
+      messages: [
+        {
+          role: 'assistant',
+          content: 'x',
+          runs: [{ toolCallId: 'c1', pathKey: 'repo list', ok: true, rows: 17 }],
+        },
+      ],
+    });
+    expect(live).toEqual(stored);
+  });
+});
+
+describe('transcriptOf', () => {
+  it('names every run by its run index id and keeps a failed reply with its error', () => {
+    const transcript = transcriptOf({
+      conversationId: 'conv-1',
+      messages: [
+        { role: 'user', content: 'q', runs: [{ toolCallId: 'x', tool: 'repo_list' }] },
+        {
+          role: 'assistant',
+          content: '',
+          runs: [{ toolCallId: 'c1', tool: 'repo_list', ok: false }],
+          error: { message: 'boom' },
+        },
+      ],
+    });
+    // A user message carries no runs, whatever the page sent.
+    expect(transcript[0]).toEqual({ role: 'user', content: 'q' });
+    expect(transcript[1]).toEqual({
+      role: 'assistant',
+      content: '',
+      runs: [{ toolCallId: 'c1', runId: 'conv-1:c1', pathKey: 'repo list', ok: false }],
+      error: { message: 'boom' },
+    });
+  });
+});
+
+describe('the three-turn conversation of the operator report', () => {
+  it('keeps the evidence of turn 1 in front of the model on turn 3, read back from the stored reply', async () => {
+    const one = await turn(
+      [{ role: 'user', content: 'list the repos on hostinger' }],
+      [callStep(), textStep('hostinger has 17 repositories.')]
+    );
+    const runs = one.fold.extras().runs ?? [];
+    expect(runs).toEqual([
+      { toolCallId: 'c1', runId: 'conv-1:c1', pathKey: 'repo list', ok: true, rows: 17 },
+    ]);
+
+    // Turn 2 on the same page: the page sends the reply with the run its stream showed.
+    const history2: ChatRequestMessage[] = [
+      { role: 'user', content: 'list the repos on hostinger' },
+      {
+        role: 'assistant',
+        content: one.fold.text(),
+        runs: [{ toolCallId: 'c1', tool: 'repo_list', ok: true, rows: 17 }],
+      },
+      { role: 'user', content: 'thanks, what is a fork?' },
+    ];
+    const two = await turn(history2, [textStep('A fork shares its parent data.')]);
+
+    // Turn 3 after a page switch: the history is the stored conversation, whose reply names its runs by path.
+    const history3: ChatRequestMessage[] = [
+      history2[0] as ChatRequestMessage,
+      {
+        role: 'assistant',
+        content: one.fold.text(),
+        runs: runs.map(({ runId: _r, ...run }) => run),
+      },
+      history2[2] as ChatRequestMessage,
+      { role: 'assistant', content: two.fold.text() },
+      { role: 'user', content: 'where did the 17 come from?' },
+    ];
+    const three = await turn(history3, [
+      textStep('From rdc repo list: hostinger has 17 repositories.'),
+    ]);
+
+    const prompt = three.mock.doStreamCalls[0]?.prompt ?? [];
+    const system = JSON.stringify(prompt.find((m) => m.role === 'system'));
+    expect(system).toContain('never say they did not run');
+    const assistant = prompt.filter((m) => m.role === 'assistant');
+    expect(JSON.stringify(assistant[0])).toContain(
+      `${RUN_RECORD_PREFIX} rdc repo list (succeeded, 17 rows). These commands really ran`
+    );
+    // The same record reached the model on turn 2, from the page's live run.
+    const turnTwo = (two.mock.doStreamCalls[0]?.prompt ?? []) as unknown as ModelMessage[];
+    expect(JSON.stringify(turnTwo.filter((m) => m.role === 'assistant')[0])).toContain(
+      'rdc repo list (succeeded, 17 rows)'
+    );
+    // The restated count has its evidence in the history, so the guard stays silent.
+    expect(
+      three.events.some((e) => e.type === 'present' && e.toolCallId === UNVERIFIED_CARD_ID)
+    ).toBe(false);
+  });
+});

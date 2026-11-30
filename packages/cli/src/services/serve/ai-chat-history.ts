@@ -1,0 +1,225 @@
+/**
+ * A chat turn's history in and its reply out (operator report 2026-11-30).
+ *
+ * In: the page sends the conversation as text, with each earlier assistant reply's commands and
+ * failure beside it. The model reads a reply that ran commands with the executor's run record in
+ * front of it (context-trim.ts `runRecordOf`), and a failed reply as a failure note, so a later
+ * turn never reads its own earlier facts as invented. The recorder reads the same runs and failure
+ * as the stored body of each transcript message.
+ *
+ * Out: {@link replyFold} folds the turn's events into what the stored reply carries: its text, the
+ * commands it ran (each named by its run index id), the failure its `error` event reported, and
+ * the unverified-facts mark (fact-guard.ts).
+ */
+
+import type { AiMessageBody } from '@rediacc/shared/ai/seal';
+import { getCommand } from '@rediacc/shared/cli-contract';
+import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { listProxyTools } from '@rediacc/shared/mcp/registry';
+import type { ModelMessage } from 'ai';
+import { failedReplyNote, type RanCommand, runRecordOf } from '../ai/context-trim.js';
+import { UNVERIFIED_CARD_ID } from '../ai/fact-guard.js';
+import type { ReplyExtras, TranscriptMessage, TranscriptTurn } from '../ai/recorder.js';
+import { toolRequestId } from './ai-chat-tools.js';
+import type { ChatRequest, ChatRequestMessage, ChatRun } from './ai-request-schemas.js';
+import type { AiChatRecording } from './ai-route-types.js';
+import type { SessionPrincipal } from './sessions.js';
+
+/** The longest failure message a stored reply keeps (the sealed body's own bound). */
+const ERROR_MESSAGE_MAX = 2000;
+
+type RunRef = NonNullable<AiMessageBody['runs']>[number];
+
+/** The contract path of one registry tool ("repo_list" -> "repo list"); undefined for any other tool. */
+export function pathKeyOfTool(name: string): string | undefined {
+  const entry = listProxyTools().find((e) => e.name === name);
+  if (!entry) return undefined;
+  return getCommand(entry.command)?.pathKey ?? entry.command;
+}
+
+/** The contract path a page-sent run names, from its path or its tool. */
+function pathKeyOfRun(run: ChatRun): string | undefined {
+  return run.pathKey ?? (run.tool ? pathKeyOfTool(run.tool) : undefined);
+}
+
+/** The commands of one earlier reply the model's run record names. */
+function ranCommandsOf(runs: readonly ChatRun[] | undefined): RanCommand[] {
+  return (runs ?? []).flatMap((run) => {
+    const pathKey = pathKeyOfRun(run);
+    if (!pathKey) return [];
+    return [
+      {
+        pathKey,
+        ...(run.ok === undefined ? {} : { ok: run.ok }),
+        ...(run.rows === undefined ? {} : { rows: run.rows }),
+      },
+    ];
+  });
+}
+
+/**
+ * The model's messages of a turn: each earlier reply with its run record in front and its failure
+ * note after. A reply left with nothing to say (no text, no run, no failure) is dropped, since a
+ * provider refuses an empty assistant message.
+ */
+export function messagesOf(body: { messages: readonly ChatRequestMessage[] }): ModelMessage[] {
+  return body.messages.flatMap((m): ModelMessage[] => {
+    if (m.role === 'user') return [{ role: 'user', content: m.content }];
+    const ran = ranCommandsOf(m.runs);
+    const parts = [
+      ran.length > 0 ? runRecordOf(ran) : '',
+      m.content,
+      m.error ? failedReplyNote(m.error) : '',
+    ].filter((part) => part !== '');
+    return parts.length === 0 ? [] : [{ role: 'assistant', content: parts.join('\n\n') }];
+  });
+}
+
+/** Whether the history already holds a command result: an earlier reply that ran a command. */
+export function historyRanCommands(body: { messages: readonly ChatRequestMessage[] }): boolean {
+  return body.messages.some((m) => m.role === 'assistant' && ranCommandsOf(m.runs).length > 0);
+}
+
+/** The configured machine and repository names, which the unverified-facts guard looks for in a reply. */
+export function resourceNamesOf(config: RdcConfig): string[] {
+  const resources = config.resources;
+  return [...Object.keys(resources?.machines ?? {}), ...Object.keys(resources?.repositories ?? {})];
+}
+
+/** The run refs a stored reply keeps of the page-sent runs: each named by its run index id. */
+function runRefsOf(conversationId: string, runs: readonly ChatRun[] | undefined): RunRef[] {
+  return (runs ?? []).flatMap((run) => {
+    const pathKey = pathKeyOfRun(run);
+    if (!pathKey) return [];
+    return [
+      {
+        toolCallId: run.toolCallId,
+        runId: toolRequestId(conversationId, run.toolCallId),
+        pathKey,
+        ...(run.ok === undefined ? {} : { ok: run.ok }),
+        ...(run.rows === undefined ? {} : { rows: run.rows }),
+      },
+    ];
+  });
+}
+
+/** The transcript the recorder seals: each message with an assistant's runs and failure. */
+export function transcriptOf(body: {
+  conversationId: string;
+  messages: readonly ChatRequestMessage[];
+}): TranscriptMessage[] {
+  return body.messages.map((m) => {
+    const runs = m.role === 'assistant' ? runRefsOf(body.conversationId, m.runs) : [];
+    return {
+      role: m.role,
+      content: m.content,
+      ...(runs.length > 0 ? { runs } : {}),
+      ...(m.role === 'assistant' && m.error ? { error: m.error } : {}),
+    };
+  });
+}
+
+function rowsOf(output: unknown): number | undefined {
+  const rows = (output as { rows?: unknown } | null)?.rows;
+  return typeof rows === 'number' && Number.isInteger(rows) && rows >= 0 ? rows : undefined;
+}
+
+/** What one turn's events say its stored reply carries. */
+class ReplyFold {
+  private textSoFar = '';
+  private error: ReplyExtras['error'];
+  /** Holds `true` once the guard's card streamed (a set, so the linter reads it as mutable state). */
+  private readonly unverified = new Set<true>();
+  private readonly runs = new Map<string, RunRef>();
+
+  constructor(private readonly conversationId: string) {}
+
+  take(event: AiEvent): void {
+    if (event.type === 'text_delta') this.textSoFar += event.text;
+    else if (event.type === 'tool_call') this.called(event.toolCallId, event.name);
+    else if (event.type === 'tool_result') this.answered(event.toolCallId, event.ok, event.output);
+    else if (event.type === 'present' && event.toolCallId === UNVERIFIED_CARD_ID) {
+      this.unverified.add(true);
+    } else if (event.type === 'error') {
+      this.error ??= {
+        ...(event.code ? { code: event.code.slice(0, 100) } : {}),
+        message: event.message.slice(0, ERROR_MESSAGE_MAX),
+      };
+    }
+  }
+
+  /** A registry tool's call is a run; the result query and the UI tools name no contract command. */
+  private called(toolCallId: string, name: string): void {
+    const pathKey = pathKeyOfTool(name);
+    if (!pathKey) return;
+    this.runs.set(toolCallId, {
+      toolCallId,
+      runId: toolRequestId(this.conversationId, toolCallId),
+      pathKey,
+    });
+  }
+
+  private answered(toolCallId: string, ok: boolean, output: unknown): void {
+    const run = this.runs.get(toolCallId);
+    if (!run) return;
+    const rows = rowsOf(output);
+    this.runs.set(toolCallId, { ...run, ok, ...(rows === undefined ? {} : { rows }) });
+  }
+
+  text(): string {
+    return this.textSoFar;
+  }
+
+  /** The runs, failure and mark the stored reply carries. */
+  extras(): ReplyExtras {
+    return {
+      ...(this.runs.size > 0 ? { runs: [...this.runs.values()] } : {}),
+      ...(this.error ? { error: this.error } : {}),
+      ...(this.unverified.size > 0 ? { unverified: true as const } : {}),
+    };
+  }
+}
+
+/** The fold of one turn's events into its stored reply. */
+export function replyFold(conversationId: string): ReplyFold {
+  return new ReplyFold(conversationId);
+}
+
+/** How one turn is recorded: its opening messages before the model runs, its reply after; neither rejects. */
+export interface TurnRecord {
+  opening: () => Promise<void>;
+  reply: (text: string, model: string | undefined, extras?: ReplyExtras) => Promise<void>;
+}
+
+/** The record of a turn that is not recorded. */
+const UNRECORDED: TurnRecord = {
+  opening: () => Promise.resolve(),
+  reply: () => Promise.resolve(),
+};
+
+/** How a chat on the caller's own session records its turn; a no-op for one that records none. */
+export function turnRecordOf(
+  recording: AiChatRecording | undefined,
+  principal: SessionPrincipal,
+  config: RdcConfig,
+  body: ChatRequest,
+  configSessionId: string | undefined
+): TurnRecord {
+  if (!recording || body.grant) return UNRECORDED;
+  const key = recording.keyOf(principal, config, configSessionId);
+  if (typeof key === 'string') {
+    recording.onUnrecorded?.(key, body.conversationId);
+    return UNRECORDED;
+  }
+  const turn: TranscriptTurn = {
+    principal,
+    conversationId: body.conversationId,
+    messages: transcriptOf(body),
+    key,
+  };
+  return {
+    opening: () => recording.transcripts.opening(turn),
+    reply: (text, model, extras) => recording.transcripts.reply(turn, text, model, extras),
+  };
+}

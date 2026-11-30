@@ -58,6 +58,16 @@ const AiRunRefSchema = z.strictObject({
   toolCallId: z.string().min(1),
   runId: z.string().min(1),
   pathKey: z.string().min(1),
+  /** Whether the command succeeded; absent on a ref recorded before the outcome was kept. */
+  ok: z.boolean().optional(),
+  /** The row count of its result view, when it had one. */
+  rows: z.number().int().nonnegative().optional(),
+});
+
+/** Why an assistant reply failed: the executor's `error` event, kept so a reload still shows it. */
+const AiReplyErrorSchema = z.strictObject({
+  code: z.string().min(1).max(100).optional(),
+  message: z.string().max(2000),
 });
 
 /**
@@ -70,6 +80,10 @@ export const AiMessageBodySchema = z.strictObject({
   runs: z.array(AiRunRefSchema).optional(),
   /** The model that wrote an assistant message. */
   model: z.string().min(1).optional(),
+  /** Set on an assistant reply that failed; its text is whatever streamed before the failure. */
+  error: AiReplyErrorSchema.optional(),
+  /** Set on a reply that stated resource facts while the conversation held no command result. */
+  unverified: z.literal(true).optional(),
 });
 type AiMessageBody = z.infer<typeof AiMessageBodySchema>;
 

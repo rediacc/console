@@ -5,12 +5,8 @@
 
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import {
-  type BuiltModel,
-  type ChatSession,
-  type TurnRecord,
-  turnRecordOf,
-} from './ai-chat-tools.js';
+import { type TurnRecord, turnRecordOf } from './ai-chat-history.js';
+import type { BuiltModel, ChatSession } from './ai-chat-tools.js';
 import type { ChatRequest } from './ai-request-schemas.js';
 import type { AiChatRecording } from './ai-route-types.js';
 import type { SessionPrincipal } from './sessions.js';
