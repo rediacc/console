@@ -695,6 +695,28 @@ A recovery-code unlock does not spend the code: the member keeps it or replaces 
 
 The limits are these. The use row is the server's own observation of the material leaving, so no client can skip the alert, but it also fires on a mistyped code, since the server cannot tell a failed unwrap from a good one. A modified client can withhold the confirmation; the use then reads "not confirmed" and the notice still names the fetch. A kept code stays as strong as before, and the use log is the record that it was used and by whom. A client that kept the recovery slot's wrapped CEK and `serverSecret` from an earlier fetch can unwrap again offline with the code and the server sees nothing; only a CEK rotation ends that. Mail delivery is best effort per member and is not retried; the notice row and the use row are the durable record.
 
+### Portal unlock session
+
+The portal holds the unlocked CEK in memory only, and one unlock serves every open portal tab of the same origin (operator ruling 2026-11-30).
+A SharedWorker custodian (`web/src/lib/config-session/hub-core.ts`, run by `config-session.worker.ts`) keeps the CEK as a CryptoKey per scope `<userId>:<storeId>`, so another member or store never receives it.
+
+- **Join.** A tab that opens, or reloads, joins its scope; if the scope is unlocked the custodian posts the CryptoKey over the tab's same-origin MessagePort and the tab is ready with no prompt.
+The joining tab mints a config token chain of its own with `POST /configs/session-token` (session, 2FA, store access, a slot the store admits), which hands out no slot material and so records no recovery use.
+- **Lock.** A lock in any tab locks every tab of the scope. Signing out locks the scope, and a completed CEK rotation locks it because the old key no longer opens the re-encrypted configs.
+- **Idle.** The custodian runs one idle timer per scope; pointer, key, wheel and touch activity in any tab resets it (throttled to one report per 5 seconds), and its expiry locks every tab.
+- **Last tab.** When no tab of the scope is left, the key is kept for a 10 second grace so a reload of the only tab stays unlocked, then dropped.
+The worker is created with `extendedLifetime`, which keeps a Chromium SharedWorker alive across the unload of its last document; a browser without it ends the worker with the last tab, so there a reload of the only tab asks again.
+A tab that vanished without saying so is reaped after 150 seconds of silence; open tabs ping every 15 seconds.
+- **Nothing persists.** No storage API holds the CEK or a key that unwraps it. A SharedWorker is same-origin only.
+- **Fallback.** Where SharedWorker does not exist (Safari on iOS) the same custodian runs inside each tab: every tab and every reload unlocks on its own, and the unlock panel says so.
+- **Pages with their own ceremony.** The key-slot, member, machine-secret, agent-grant and CLI-handoff pages need slot material for their ceremonies, so they still run `unlockCek` when the portal is locked; the result feeds the shared unlock (`hooks/useSharedUnlockBridge.ts`).
+While the portal is unlocked those pages borrow the shared CEK and read `serverSecret` from `GET /configs/store-secret`, so they ask for nothing.
+- **Idle policy.** A member chooses 5 minutes to 4 hours (default 30); an owner or admin sets the organization maximum (`config_stores.max_idle_lock_minutes`, migration 0131, default 240), and a member's choice above it is kept but clamped.
+`GET /configs/session-policy` reports the maximum, the member's choice and the effective value; `PATCH /configs/session-policy` (owner or admin, 2FA, elevated) sets the maximum and `PATCH /configs/session-policy/me` the choice. The portal enforces the effective value, since the server never holds the CEK.
+- **Executor grant.** The idle choice does not change the executor's CEK grant. The executor keeps its own 30 minute sliding TTL (`DEFAULT_TTL_MS` in `packages/cli/src/services/serve/sessions.ts`, `EXECUTOR_GRANT_TTL_MS` in the account server), set where the executor holds the key and independent of any browser policy.
+A 4 hour browser choice must not stretch the executor's custody.
+Each tab grants its own executor session lazily, on its first proxied command, so after a reload the reloaded tab re-grants on its next command. A lock forgets the tab's executor session id; the executor drops the key at its own TTL.
+
 ## Recovery
 
 | Scenario | Recovery Path |
@@ -991,7 +1013,7 @@ Implements the same `StoreAdapter` interface as S3, Bitwarden, Git, etc. Registe
 
 ### Web Portal (Setup + Management)
 - `/account/config-setup` — Initial store setup (passkey + PRF ceremony)
-- `/account/config-storage` — Dashboard (status, activity, passkey info)
+- `/account/config-storage` — Dashboard (status, activity, passkey info, the automatic lock settings)
 - `/account/config-storage/members` — Member management (add via CLI, remove via portal)
 - `/account/admin/config-storage` — Admin overview
 
