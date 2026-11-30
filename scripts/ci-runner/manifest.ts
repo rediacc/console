@@ -16485,6 +16485,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.command_tree',
     gate: true,
     needs: ['build:packages'],
+    // Its own `npm run build:packages` rewrites no dist file once build:packages (its needs, and every consumer's) has run: measured 2026-11-30, 0 of 1048 packages/shared and packages/provisioning dist mtimes moved across a repeat build:packages or a `tsc -b packages/shared packages/provisioning` either way, so the build:packages consumers carry no `reads: ['build-artifacts']`, which would only queue them behind every holder.
     mutex: ['build-artifacts'],
     paths: [
       '.ci/rediacc_ci/__init__.py',
