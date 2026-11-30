@@ -22,34 +22,34 @@ Body-Sig: 64a90fc21e26e87c
 Anchor: in-diff
 Claim: When even the narrowest table is over budget, the first row is pushed unconditionally (the `lines.length > 0` guard) and cell text is never truncated, so one row with a very long field makes the view exceed the 1500-token budget the commit promises for every view.
 Class: other
-Resolution: open
+Resolution: fixed 1ea147454020234e6624acf6b005f4ce69853e22 | d778be9d 2026-11-30T10:36:29Z
 
 ### efc72d4e.2 [medium] packages/cli/src/services/ai/tool-results.ts:129
 Anchor: in-diff
 Claim: The comment says a failed first call is not memoized, but when run() rejects (a thrown tool error), `await first` throws before `this.seen.delete(key)`, so every identical repeat in the same turn rejects with the same stale error instead of retrying.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 1ea147454020234e6624acf6b005f4ce69853e22 | d778be9d 2026-11-30T10:36:29Z
 
 ### efc72d4e.3 [medium] packages/cli/src/services/ai/result-store.ts:116
 Anchor: in-diff
 Claim: touch() resets the handle counter to 0 when a scope was evicted, so after eviction a new result gets handle r1 again; history text still citing the old r1 then reads a different command's output via result_query, contradicting the doc that an evicted handle answers expired.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 1ea147454020234e6624acf6b005f4ce69853e22 | d778be9d 2026-11-30T10:36:29Z
 
 ### efc72d4e.4 [medium] packages/cli/src/services/ai/result-query.ts:85
 Anchor: in-diff
 Claim: compare() parses leading numbers, so date-like text such as modified_human '2026-11-30 03:53:29' compares only by year: sort and gt/lt on such fields give wrong answers (e.g. gt '2026-12-01' matches nothing from 2026).
 Class: other
-Resolution: open
+Resolution: fixed 1ea147454020234e6624acf6b005f4ce69853e22 | d778be9d 2026-11-30T10:36:30Z
 
 ### efc72d4e.5 [medium] packages/cli/src/services/ai/result-query.ts:180
 Anchor: in-diff
 Claim: The header says every answer is rendered within the same token budget, but groupCounts returns one line per distinct value with no budget or paging, so groupBy on a near-unique field (e.g. guid over a large stored list) returns an unbounded answer.
 Class: doc-contradicts-code
-Resolution: open
+Resolution: fixed 1ea147454020234e6624acf6b005f4ce69853e22 | d778be9d 2026-11-30T10:36:30Z
 
 ### efc72d4e.6 [low] packages/cli/src/services/ai/loop.ts:58
 Anchor: in-diff
 Claim: The new system prompt line 'Run read-only commands without asking first' changes what the model does without confirmation; no test covers it and the commit message does not mention it.
 Class: other
-Resolution: open
+Resolution: fixed 1ea147454020234e6624acf6b005f4ce69853e22 | d778be9d 2026-11-30T10:36:30Z

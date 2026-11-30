@@ -158,6 +158,30 @@
         "416a0a83"
       ]
     },
+    "agent/plans/PLAN-ai-context-feedback.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 13,
+      "done": 0,
+      "open_sigs": [
+        "0758309a",
+        "0dc0b7d1",
+        "0f09f138",
+        "295084a0",
+        "3f1ad6eb",
+        "57e5d995",
+        "69b8a5ac",
+        "75ed6594",
+        "864d1694",
+        "9284d859",
+        "a89f953b",
+        "b890cc02",
+        "e91893b9"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-armed-actions.md": {
       "status": "approved",
       "owner": "d778be9d",
