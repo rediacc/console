@@ -355,13 +355,15 @@ function effortOptionsOf(input: AiTurnInput): { providerOptions?: never } {
 /** Run one chat turn, emitting `ai` events; resolves when the turn has ended, however it ended. */
 export async function runAiTurn(input: AiTurnInput): Promise<void> {
   const fold = new TurnFold(input);
+  // The tool messages this turn's steps cleared, so a cleared result is never sent whole again.
+  const cleared = new Set<number>();
   try {
     const result = streamText({
       model: input.model,
       system: input.context ? `${SYSTEM_PROMPT}\n\n${input.context}` : SYSTEM_PROMPT,
       messages: input.messages,
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
-      prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages) }),
+      prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages, cleared) }),
       // The registry tools win a name clash; none is called plan or present (ui-tools.test.ts).
       tools: { ...uiTools(), ...input.tools },
       stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval],

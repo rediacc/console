@@ -187,6 +187,29 @@ describe('signed thinking blocks across turns', () => {
     expect(JSON.stringify(later.at(-1))).not.toContain('[result of big');
   });
 
+  it('keeps a result cleared at one step cleared after a later step signs a block over the stub', () => {
+    const unsignedCall = (id: string): ModelMessage => ({
+      role: 'assistant',
+      content: [{ type: 'tool-call', toolCallId: id, toolName: 'big', input: { id } }],
+    });
+    const turn: ModelMessage[] = [
+      { role: 'user', content: 'fork mail' },
+      unsignedCall('a'),
+      bigResult('a'),
+      unsignedCall('b'),
+      bigResult('b'),
+    ];
+    const cleared = new Set<number>();
+    const stepN = clearConsumedToolResults(turn, cleared);
+    expect(JSON.stringify(stepN[2])).toContain('[result of big');
+    // The next step's model thinks: its block is signed over the request above, stub included.
+    const stepN1 = clearConsumedToolResults([...turn, signedCall('c'), bigResult('c')], cleared);
+    expect(stepN1.slice(0, 3)).toEqual(stepN.slice(0, 3));
+    // Control: without the turn's memory the result would come back whole and alter the prefix.
+    const forgetful = clearConsumedToolResults([...turn, signedCall('c'), bigResult('c')]);
+    expect(JSON.stringify(forgetful[2])).not.toContain('[result of big');
+  });
+
   it('keeps an earlier turn whole when nothing in it was cleared', () => {
     const small: ModelMessage[] = [
       { role: 'user', content: 'hi' },

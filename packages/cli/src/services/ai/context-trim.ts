@@ -157,13 +157,21 @@ function clearedToolMessage(message: ModelMessage): ModelMessage {
  * and an earlier turn's assistant message after a cleared result loses its reasoning parts: the
  * provider accepts history without prior-turn thinking blocks, never one signed over other content.
  */
-export function clearConsumedToolResults(messages: readonly ModelMessage[]): ModelMessage[] {
-  const marks = turnMarksOf(messages);
+export function clearConsumedToolResults(
+  messages: readonly ModelMessage[],
+  cleared: Set<number> = new Set()
+): ModelMessage[] {
+  const marks = { ...turnMarksOf(messages), cleared };
   let altered = false;
   const sent: ModelMessage[] = [];
   for (const [index, message] of messages.entries()) {
     const next = sentAt(message, index, marks, altered);
-    if (message.role === 'tool') altered ||= next !== message;
+    if (message.role === 'tool' && next !== message) {
+      altered = true;
+      // A result cleared once stays cleared for the rest of the turn: a block the model signs at a
+      // later step was signed over the stub, so sending the result whole again would alter it.
+      cleared.add(index);
+    }
     if (next) sent.push(next);
   }
   return sent;
@@ -190,6 +198,8 @@ interface TurnMarks {
   turnStart: number;
   lastTool: number;
   lastSigned: number;
+  /** The input indexes of tool messages an earlier step of this turn already cleared. */
+  cleared?: ReadonlySet<number>;
 }
 
 function turnMarksOf(messages: readonly ModelMessage[]): TurnMarks {
@@ -202,9 +212,9 @@ function turnMarksOf(messages: readonly ModelMessage[]): TurnMarks {
   return marks;
 }
 
-/** An earlier turn's tool message always; the current turn's when not newest nor signed after. */
+/** An earlier turn's tool message always; the current turn's once cleared, or when not newest nor signed after. */
 function clearableAt(index: number, marks: TurnMarks): boolean {
-  if (index < marks.turnStart) return true;
+  if (index < marks.turnStart || marks.cleared?.has(index)) return true;
   return index !== marks.lastTool && index > marks.lastSigned;
 }
 
