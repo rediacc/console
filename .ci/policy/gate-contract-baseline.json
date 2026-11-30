@@ -4,7 +4,6 @@
   "wholeTree": {
     "check:ci-account-env-retired": "BLOCKER: path-trace 2026-11-24T08:58Z at tree dbafcae177 judged it whole-tree: reaches 69.8% of the tracked entries through its content globs, over the 30% line",
     "check:ci-account-layer-isolation": "BLOCKER: path-trace 2026-11-24T09:10Z at tree dbafcae177 judged it whole-tree: reaches 37% of the tracked entries through its content globs, over the 30% line",
-    "check:ci-account-server": "BLOCKER: path-trace 2026-11-24T09:10Z at tree dbafcae177 judged it whole-tree: reads untracked build output with no needs edge naming its producer (workers/proxy/.wrangler (no manifest node builds it), workers/proxy/.wrangler/tmp (no manifest node builds it)), so no input hash would move when that output does; add the producer to needs, then re-trace",
     "check:ci-agent-session-archival": "BLOCKER: path-trace 2026-11-24T09:05Z at tree dbafcae177 judged it whole-tree: reads git history no named ref pins (git branch --show-current)",
     "check:ci-anchor-integrity": "BLOCKER: path-trace 2026-11-18T03:48Z at tree d32c060fd0 judged it whole-tree: exited 1 under the trace, so the read set may be partial; fix the gate or its environment and re-trace",
     "check:ci-browser-smoke": "BLOCKER: path-trace 2026-11-18T03:45Z at tree d32c060fd0 judged it whole-tree: exited 1 under the trace, so the read set may be partial; fix the gate or its environment and re-trace",

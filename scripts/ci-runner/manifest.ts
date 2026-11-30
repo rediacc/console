@@ -19041,6 +19041,16 @@ export const GATES: readonly GateSpec[] = [
     // ELASTIC (PF5, 2026-10-05): `weight: 2` retired. vitest takes every core by default, so the old budget of 2 understated it. VITEST_MAX_WORKERS is the knob (vitest 5.0.3 reads it after config resolution and it overrides `maxWorkers`), set from the pool's grant; it travels through npm and the Python proxies, which pass the environment on. Unset (a CI step, where no runner grants) it is empty, and vitest keeps its own default.
     cores: { min: 1, max: 'all' },
     heavy: true,
+    // DECLARED, not traced (PLAN-ciquick-gate-contract K7): the private/account gitlink (the suite and the sources it tests), plus the wide roots scripts/ci-runner/account-unit-carry.ts ACCOUNT_WIDE_ROOTS hashes for a unit that reads by path (workers/ for the wrangler configs and worker sources the integration tests open, packages/shared for the build the server imports), the heavy-lock wrapper in `run`, and the root package.json whose `check:ci-account-server` script `run` reaches. run_account.py is named for check-gate-manifest's leaf rule, and its imports are the leaf closure. Its 2026-11-24 trace was whole-tree only for workers/proxy/.wrangler, untracked wrangler state a clean checkout never has. The per-file carry inside the gate (account-unit-carry.ts) keys on the same roots, so a change outside them carries both the gate and every unit.
+    paths: [
+      '.ci/rediacc_ci/core_lease.py',
+      '.ci/rediacc_ci/private/run_account.py',
+      'package.json',
+      'packages/shared/**',
+      'private/account',
+      'workers/**',
+    ],
+    pathsOrigin: 'declared',
     leaves: ['.ci/rediacc_ci/private/run_account.py'],
     ci: {
       kind: 'step',

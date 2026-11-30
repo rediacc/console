@@ -19952,6 +19952,15 @@
       "max": "all"
     },
     "heavy": true,
+    "paths": [
+      ".ci/rediacc_ci/core_lease.py",
+      ".ci/rediacc_ci/private/run_account.py",
+      "package.json",
+      "packages/shared/**",
+      "private/account",
+      "workers/**"
+    ],
+    "pathsOrigin": "declared",
     "leaves": [
       ".ci/rediacc_ci/private/run_account.py"
     ],
