@@ -3,7 +3,6 @@
 import base64
 import json
 import os
-import shutil
 import subprocess
 from typing import TYPE_CHECKING
 
@@ -155,7 +154,6 @@ def test_canonical_code_refuses_without_echoing(bad):
     assert bad not in str(err.value)
 
 
-@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 def test_node_unwrap_opens_a_real_wrap_and_refuses_another_code():
     """The local unwrap against a wrap made the way slots.ts makes one, with node's own crypto."""
     make = r"""

@@ -5,6 +5,7 @@ The fixtures write junit files in pytest's own shape, so the 11 s test is a reco
 
 import json
 import pathlib
+import sys
 
 import pytest
 
@@ -705,9 +706,8 @@ def test_control_a_stat_without_an_aggregate_line_or_a_cpu_line_is_unreadable(te
     assert quiet.parse_stat(text) is None
 
 
+@pytest.mark.skipif(sys.platform != "linux", reason="/proc/stat is Linux-only")
 def test_control_the_real_proc_stat_parses_when_present():
-    if not pathlib.Path("/proc/stat").exists():
-        pytest.skip("no /proc/stat on this platform")
     sample = quiet.read_sample()
     assert sample is not None
     assert sample.cpus >= 1

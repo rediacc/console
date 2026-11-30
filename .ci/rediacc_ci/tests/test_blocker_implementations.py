@@ -536,7 +536,6 @@ def _run_require_controls(tmp_path: pathlib.Path, body: str) -> subprocess.Compl
     )
 
 
-@pytest.mark.skipif(not _tsx_available(), reason="tsx is not installed in this tree")
 def test_require_controls_a_failing_case_exits_one_and_names_the_refusal(
     tmp_path: pathlib.Path,
 ) -> None:
@@ -548,7 +547,6 @@ def test_require_controls_a_failing_case_exits_one_and_names_the_refusal(
     assert done.stdout.startswith("probe controls")
 
 
-@pytest.mark.skipif(not _tsx_available(), reason="tsx is not installed in this tree")
 def test_require_controls_control_a_passing_list_exits_zero(tmp_path: pathlib.Path) -> None:
     done = _run_require_controls(
         tmp_path, "requireControls('probe controls', [{ name: 'good', ok: true }]);"
@@ -557,7 +555,6 @@ def test_require_controls_control_a_passing_list_exits_zero(tmp_path: pathlib.Pa
     assert "1 controls passed" in done.stdout
 
 
-@pytest.mark.skipif(not _tsx_available(), reason="tsx is not installed in this tree")
 def test_require_controls_a_thunk_is_built_after_the_heading(tmp_path: pathlib.Path) -> None:
     body = (
         "requireControls('probe heading', () => {\n"
