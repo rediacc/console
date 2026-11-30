@@ -1,23 +1,32 @@
 /**
  * The model's UI tools (AI3 of agent/plans/PLAN-console-ai-assistant.md, D1): `plan` shows the
- * steps the model intends to take as a checklist, and `present` shows a structured answer (a
- * table, a status line, or choice chips). Neither runs anything: the input is validated against
+ * steps the model intends to take as a checklist, `present` shows a structured answer (a
+ * table, a status line, or choice chips), and `suggest` offers next commands as Run and
+ * "Open in console" actions (suggest.ts). None runs anything: the input is validated against
  * the wire schema, the loop turns the call into its own typed `plan` or `present` event in place of
  * a `tool_call`/`tool_result` pair, and the model reads a one-line acknowledgement.
  *
- * The names are reserved: a registry tool can never be called `plan` or `present`, and a test holds
- * that.
+ * The names are reserved: a registry tool can never be called `plan`, `present` or `suggest`, and a test
+ * holds that.
  */
 
+import { AI_PLAN_TOOL, AI_PRESENT_TOOL, AI_SUGGEST_TOOL } from '@rediacc/shared/ai/suggestion';
 import { type AiEvent, AiPresentCardSchema } from '@rediacc/shared/cli-contract/wire';
 import { type ToolSet, tool } from 'ai';
 import { z } from 'zod';
+import {
+  checkSuggestions,
+  SUGGEST_DESCRIPTION,
+  SuggestInputSchema,
+  suggestAnswer,
+} from './suggest.js';
 
-export const PLAN_TOOL = 'plan';
-export const PRESENT_TOOL = 'present';
+export const PLAN_TOOL = AI_PLAN_TOOL;
+export const PRESENT_TOOL = AI_PRESENT_TOOL;
+export const SUGGEST_TOOL = AI_SUGGEST_TOOL;
 
 /** The tool names the loop renders as their own events. */
-export const UI_TOOL_NAMES: ReadonlySet<string> = new Set([PLAN_TOOL, PRESENT_TOOL]);
+export const UI_TOOL_NAMES: ReadonlySet<string> = new Set([PLAN_TOOL, PRESENT_TOOL, SUGGEST_TOOL]);
 
 const PlanInputSchema = z.strictObject({
   steps: z
@@ -31,7 +40,7 @@ const PresentInputSchema = z.strictObject({ card: AiPresentCardSchema });
 /** What a UI tool answers the model: nothing it could read as data from the user. */
 const SHOWN = { shown: true } as const;
 
-/** The `plan` and `present` tools of one chat. */
+/** The `plan`, `present` and `suggest` tools of one chat. */
 export function uiTools(): ToolSet {
   return {
     [PLAN_TOOL]: tool({
@@ -45,6 +54,11 @@ export function uiTools(): ToolSet {
         'Shows the user a structured answer: a table, a status line, or choice chips to pick from. Runs nothing.',
       inputSchema: PresentInputSchema,
       execute: () => Promise.resolve(SHOWN),
+    }),
+    [SUGGEST_TOOL]: tool({
+      description: SUGGEST_DESCRIPTION,
+      inputSchema: SuggestInputSchema,
+      execute: (input) => Promise.resolve(suggestAnswer(input)),
     }),
   };
 }
@@ -67,5 +81,13 @@ export function uiEventOf(part: {
       ? { type: 'present', toolCallId: part.toolCallId, card: parsed.data.card }
       : null;
   }
-  return null;
+  return part.toolName === SUGGEST_TOOL ? suggestEventOf(part.toolCallId, part.input) : null;
+}
+
+/** The `suggest` event of a call: its suggestions the contract accepts, or null when none is. */
+function suggestEventOf(toolCallId: string, input: unknown): AiEvent | null {
+  const parsed = SuggestInputSchema.safeParse(input);
+  if (!parsed.success) return null;
+  const { valid } = checkSuggestions(parsed.data);
+  return valid.length > 0 ? { type: 'suggest', toolCallId, suggestions: valid } : null;
 }

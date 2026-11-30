@@ -1,5 +1,6 @@
 /** The request bodies of the serve AI routes (ai-routes.ts), and the id shape every route body shares. */
 import { EFFORT_LEVELS } from '@rediacc/shared/ai';
+import { AiSuggestionsSchema } from '@rediacc/shared/ai/suggestion';
 import { z } from 'zod';
 
 export const IdSchema = z
@@ -75,6 +76,8 @@ const ChatMessageSchema = z.object({
   runs: z.array(ChatRunSchema).max(50).optional(),
   /** Set on an assistant reply that failed; its content is what streamed before the failure. */
   error: ChatReplyErrorSchema.optional(),
+  /** The next commands an assistant reply offered (its `suggest` event, or its stored body). */
+  suggestions: AiSuggestionsSchema.optional(),
 });
 
 export const ChatRequestSchema = z.object({

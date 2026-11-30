@@ -10,6 +10,7 @@
  * caller fences it, since the rows are still command output.
  */
 
+import { AI_RESULT_QUERY_TOOL } from '@rediacc/shared/ai/suggestion';
 import { z } from 'zod';
 import type { ResultScope } from './result-store.js';
 import {
@@ -21,7 +22,8 @@ import {
   unwrapEnvelope,
 } from './result-view.js';
 
-export const RESULT_QUERY_TOOL = 'result_query';
+/** A helper tool: it runs no command, so the page never shows it as one. */
+export const RESULT_QUERY_TOOL = AI_RESULT_QUERY_TOOL;
 
 const FieldSchema = z.string().min(1).max(200);
 

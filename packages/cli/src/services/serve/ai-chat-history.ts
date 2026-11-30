@@ -8,17 +8,23 @@
  * as the stored body of each transcript message.
  *
  * Out: {@link replyFold} folds the turn's events into what the stored reply carries: its text, the
- * commands it ran (each named by its run index id, with the command line the page showed), the failure its `error` event reported, and
- * the unverified-facts mark (fact-guard.ts).
+ * commands it ran (each named by its run index id, with the command line the page showed), the failure its `error` event reported,
+ * the unverified-facts mark (fact-guard.ts), and the next commands its `suggest` events offered.
  */
 
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
+import { AI_SUGGESTIONS_MAX, type AiSuggestion } from '@rediacc/shared/ai/suggestion';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import type { ModelMessage } from 'ai';
-import { failedReplyNote, type RanCommand, runRecordOf } from '../ai/context-trim.js';
+import {
+  failedReplyNote,
+  type RanCommand,
+  runRecordOf,
+  suggestedReplyNote,
+} from '../ai/context-trim.js';
 import { UNVERIFIED_CARD_ID } from '../ai/fact-guard.js';
 import type { ReplyExtras, TranscriptMessage, TranscriptTurn } from '../ai/recorder.js';
 import { toolRequestId } from './ai-chat-tools.js';
@@ -66,14 +72,23 @@ function ranCommandsOf(runs: readonly ChatRun[] | undefined): RanCommand[] {
 export function messagesOf(body: { messages: readonly ChatRequestMessage[] }): ModelMessage[] {
   return body.messages.flatMap((m): ModelMessage[] => {
     if (m.role === 'user') return [{ role: 'user', content: m.content }];
-    const ran = ranCommandsOf(m.runs);
-    const parts = [
-      ran.length > 0 ? runRecordOf(ran) : '',
-      m.content,
-      m.error ? failedReplyNote(m.error) : '',
-    ].filter((part) => part !== '');
-    return parts.length === 0 ? [] : [{ role: 'assistant', content: parts.join('\n\n') }];
+    const content = assistantContentOf(m);
+    return content === '' ? [] : [{ role: 'assistant', content }];
   });
+}
+
+/** An earlier reply as the model reads it: its run record, its text, its offers, its failure note. */
+function assistantContentOf(m: ChatRequestMessage): string {
+  const ran = ranCommandsOf(m.runs);
+  const offered = (m.suggestions ?? []).map((s) => s.commandLine);
+  return [
+    ran.length > 0 ? runRecordOf(ran) : '',
+    m.content,
+    offered.length > 0 ? suggestedReplyNote(offered) : '',
+    m.error ? failedReplyNote(m.error) : '',
+  ]
+    .filter((part) => part !== '')
+    .join('\n\n');
 }
 
 /** Whether the history already holds a command result: an earlier reply that ran a command. */
@@ -105,7 +120,7 @@ function runRefsOf(conversationId: string, runs: readonly ChatRun[] | undefined)
   });
 }
 
-/** The transcript the recorder seals: each message with an assistant's runs and failure. */
+/** The transcript the recorder seals: each message with an assistant's runs, failure and offers. */
 export function transcriptOf(body: {
   conversationId: string;
   messages: readonly ChatRequestMessage[];
@@ -117,6 +132,7 @@ export function transcriptOf(body: {
       content: m.content,
       ...(runs.length > 0 ? { runs } : {}),
       ...(m.role === 'assistant' && m.error ? { error: m.error } : {}),
+      ...(m.role === 'assistant' && m.suggestions ? { suggestions: m.suggestions } : {}),
     };
   });
 }
@@ -135,6 +151,8 @@ class ReplyFold {
   private readonly runs = new Map<string, RunRef>();
   /** Holds `true` once a call was held for an approval; its resume turn records the reply. */
   private readonly held = new Set<true>();
+  /** The next commands the reply offered, in the order its `suggest` events streamed. */
+  private readonly offered: AiSuggestion[] = [];
 
   constructor(private readonly conversationId: string) {}
 
@@ -147,6 +165,9 @@ class ReplyFold {
     else if (event.type === 'approval_required') this.held.add(true);
     else if (event.type === 'present' && event.toolCallId === UNVERIFIED_CARD_ID) {
       this.unverified.add(true);
+    } else if (event.type === 'suggest') {
+      const room = AI_SUGGESTIONS_MAX - this.offered.length;
+      this.offered.push(...event.suggestions.slice(0, Math.max(0, room)));
     } else if (event.type === 'error') {
       this.error ??= {
         ...(event.code ? { code: event.code.slice(0, 100) } : {}),
@@ -192,6 +213,7 @@ class ReplyFold {
       ...(this.runs.size > 0 && !heldBare ? { runs: [...this.runs.values()] } : {}),
       ...(this.error ? { error: this.error } : {}),
       ...(this.unverified.size > 0 ? { unverified: true as const } : {}),
+      ...(this.offered.length > 0 ? { suggestions: [...this.offered] } : {}),
     };
   }
 }

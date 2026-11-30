@@ -297,6 +297,7 @@ export interface TranscriptMessage {
   content: string;
   runs?: AiMessageBody['runs'];
   error?: AiMessageBody['error'];
+  suggestions?: AiMessageBody['suggestions'];
 }
 
 /** One chat turn as the route received it. */
@@ -308,14 +309,18 @@ export interface TranscriptTurn {
   key: TranscriptKey;
 }
 
-/** What a reply carries beside its text: the commands it ran, why it failed, the guard's mark. */
+/**
+ * What a reply carries beside its text: the commands it ran, why it failed, the guard's mark, and
+ * the next commands it offered.
+ */
 export interface ReplyExtras {
   runs?: AiMessageBody['runs'];
   error?: AiMessageBody['error'];
   unverified?: true;
+  suggestions?: AiMessageBody['suggestions'];
 }
 
-/** The sealed body of one transcript message: its role and text, and an assistant's runs and failure. */
+/** The sealed body of one transcript message: its role and text, and an assistant's runs, failure and offers. */
 function bodyOf(message: TranscriptMessage): AiMessageBody {
   return {
     role: message.role,
@@ -324,6 +329,23 @@ function bodyOf(message: TranscriptMessage): AiMessageBody {
       ? { runs: message.runs }
       : {}),
     ...(message.role === 'assistant' && message.error ? { error: message.error } : {}),
+    ...(message.role === 'assistant' && message.suggestions && message.suggestions.length > 0
+      ? { suggestions: message.suggestions }
+      : {}),
+  };
+}
+
+/** The sealed body of an assistant reply: its text and model, and whichever extras it carries. */
+function replyBody(text: string, model: string | undefined, extras: ReplyExtras): AiMessageBody {
+  const { runs, error, unverified, suggestions } = extras;
+  return {
+    role: 'assistant',
+    text,
+    ...(model ? { model } : {}),
+    ...(runs && runs.length > 0 ? { runs } : {}),
+    ...(error ? { error } : {}),
+    ...(unverified ? { unverified: true as const } : {}),
+    ...(suggestions && suggestions.length > 0 ? { suggestions } : {}),
   };
 }
 
@@ -512,14 +534,7 @@ export class AiTranscripts {
     const outcome = await this.record(
       turn,
       { id, parentId, seq: turn.messages.length },
-      {
-        role: 'assistant',
-        text,
-        ...(model ? { model } : {}),
-        ...(extras.runs && extras.runs.length > 0 ? { runs: extras.runs } : {}),
-        ...(extras.error ? { error: extras.error } : {}),
-        ...(extras.unverified ? { unverified: true as const } : {}),
-      },
+      replyBody(text, model, extras),
       undefined
     );
     this.undelivered(outcome);

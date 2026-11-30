@@ -31,6 +31,7 @@
  */
 
 import { z } from 'zod';
+import { AiSuggestionsSchema } from '../ai/suggestion.js';
 import { FEEDBACK_LIMITS } from '../feedback/schema.js';
 
 /** Header carrying the CLI version, so an executor can reject an incompatible client. */
@@ -217,6 +218,15 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     type: z.literal('present'),
     toolCallId: z.string().min(1),
     card: AiPresentCardSchema,
+  }),
+  /**
+   * The next commands the reply offers (the model's `suggest` tool), each checked against the
+   * contract by the executor; the page renders a Run button and an "Open in console" link per one.
+   */
+  z.object({
+    type: z.literal('suggest'),
+    toolCallId: z.string().min(1),
+    suggestions: AiSuggestionsSchema,
   }),
   z.object({
     type: z.literal('usage'),

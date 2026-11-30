@@ -19,6 +19,7 @@
 import { z } from 'zod';
 import { aesDecryptFromString, aesEncryptToString } from '../config-crypto/aes.js';
 import { hkdfDeriveKey } from '../config-crypto/hkdf.js';
+import { AiSuggestionsSchema } from './suggestion.js';
 
 /** HKDF info string of the conversation subkey. */
 export const AI_CONVERSATION_INFO = 'rediacc/ai-conversation/v1';
@@ -89,6 +90,8 @@ export const AiMessageBodySchema = z.strictObject({
   error: AiReplyErrorSchema.optional(),
   /** Set on a reply that stated resource facts while the conversation held no command result. */
   unverified: z.literal(true).optional(),
+  /** The next commands an assistant reply offered (its `suggest` event), so a reopened reply shows the same actions. */
+  suggestions: AiSuggestionsSchema.optional(),
 });
 type AiMessageBody = z.infer<typeof AiMessageBodySchema>;
 

@@ -94,6 +94,11 @@ export function runRecordOf(runs: readonly RanCommand[]): string {
 }
 
 /** The note in place of, or after, an earlier reply that failed, so the model knows it never finished. */
+/** The note after an earlier reply that offered next commands, so a later "yes, do it" names one. */
+export function suggestedReplyNote(commandLines: readonly string[]): string {
+  return `[Executor record: this reply offered the user these next commands as Run buttons, none of which ran from the offer: ${commandLines.join('; ')}]`;
+}
+
 export function failedReplyNote(error: { code?: string; message: string }): string {
   const code = error.code ? ` (${error.code})` : '';
   return `[Executor record: this reply failed before it finished: ${error.message}${code}]`;

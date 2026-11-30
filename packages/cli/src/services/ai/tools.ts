@@ -30,6 +30,7 @@
  * model reads a fenced compact view of it within a token budget (tool-results.ts).
  */
 
+import { AI_TOOL_VIEWS } from '@rediacc/shared/ai/suggestion';
 import { isPreviewRun } from '@rediacc/shared/auth';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand, AiApprovalRisk, AiEvent } from '@rediacc/shared/cli-contract/wire';
@@ -65,11 +66,12 @@ const BACKGROUND_FIELD = 'background';
  * runs the command with one fixed section switch. A drift test holds this table
  * to the views' own argv.
  */
-export const VIEW_SWITCHES: Readonly<Record<string, Readonly<Record<string, true>>>> = {
-  machine_containers: { containers: true },
-  machine_services: { services: true },
-  machine_repos: { repositories: true },
-};
+export const VIEW_SWITCHES: Readonly<Record<string, Readonly<Record<string, true>>>> =
+  Object.fromEntries(
+    Object.entries(AI_TOOL_VIEWS)
+      .filter(([, view]) => Object.keys(view.switches).length > 0)
+      .map(([name, view]) => [name, view.switches])
+  );
 
 /** One prepared command handed to the loop host's runner. */
 export interface AiToolRun {
@@ -281,6 +283,27 @@ function prepareCall(
     if (!(error instanceof CommandRejected)) throw error;
     return { status: 'refused', code: COMMAND_REJECTED, reason: error.message };
   }
+}
+
+/**
+ * The exact command a tool call names, checked as a call of it would be (the contract, the
+ * declared fields, the target types, `prepareCommand`), or why it would be refused. Nothing runs
+ * and no policy is asked: a suggested command (suggest.ts) is decided only when it is run.
+ */
+export function checkedCommandOf(
+  spec: AiToolSpec,
+  input: Record<string, unknown>
+): { command: AiApprovalCommand } | { reason: string } {
+  const checked = prepareCall(spec, input);
+  if ('status' in checked) return { reason: 'reason' in checked ? checked.reason : checked.status };
+  const { prepared, request } = checked;
+  return {
+    command: {
+      pathKey: prepared.entry.pathKey,
+      params: request.params,
+      positionals: request.positionals,
+    },
+  };
 }
 
 /**

@@ -39,6 +39,7 @@ import {
 import { decideFeedbackOffer, type FeedbackOfferDeps } from './feedback-offer.js';
 import { effortProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
+import { RESULT_QUERY_TOOL } from './result-query.js';
 import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js';
 import { UI_TOOL_NAMES, uiEventOf, uiTools } from './ui-tools.js';
 import { TOOL_OUTPUT_RULE } from './untrusted.js';
@@ -64,10 +65,20 @@ export const STEP_LIMIT_REASON = 'step-limit';
 /** The `error` code of a failure the provider answered with an HTTP status. */
 const AI_PROVIDER_ERROR = 'AI_PROVIDER_ERROR';
 
-const SYSTEM_PROMPT = [
+/** The rule that keeps tool ids out of replies: a command is always named in CLI form. */
+export const CLI_FORM_RULE =
+  'Name a command in CLI form with its arguments, such as `rdc repo up mail:testa@hostinger`, never by a tool id such as repo_up or result_query.';
+
+/** The rule that turns a suggested next step into an action the user can click. */
+export const SUGGEST_RULE =
+  'To offer a next command, call suggest with its tool, input and a short label, and keep the sentence short; never tell the user to run a command without suggesting it.';
+
+export const SYSTEM_PROMPT = [
   'You operate infrastructure for the user through the tools offered, which run CLI commands.',
   'Call a tool only when the request needs it, and keep answers short.',
   'Before several commands, call plan with the steps; for a table, a status or a choice, call present.',
+  CLI_FORM_RULE,
+  SUGGEST_RULE,
   'Run read-only commands without asking first.',
   'A command result arrives as a compact table with a row count and a handle; the full output stays stored, so when a field, a row or a count is not shown, query the handle with result_query rather than running the command again, and never guess the missing rows.',
   "State facts about the user's machines and repositories (counts, names, statuses) only from tool results of this turn or of earlier turns of this conversation; with no such result, run the command first.",
@@ -160,6 +171,8 @@ class TurnFold {
   private calledTool = false;
   /** The offer decisions of failed runs, settled by {@link settled} once the stream ends. */
   private readonly offers: Promise<void>[] = [];
+  /** The ids of this turn's helper tool calls (a stored-result read), which stream no step. */
+  private readonly helperCalls = new Set<string>();
 
   constructor(private readonly input: AiTurnInput) {}
 
@@ -175,24 +188,15 @@ class TurnFold {
       case 'text-delta':
         this.textDelta(String(part.text));
         break;
-      case 'tool-call': {
-        // A UI tool's call streams as its own event once its result arrives.
-        if (UI_TOOL_NAMES.has(String(part.toolName))) break;
-        this.calledTool = true;
-        const commandLine = this.input.commandLineOf?.(String(part.toolName), part.input);
-        emit({
-          type: 'tool_call',
-          toolCallId: String(part.toolCallId),
-          name: String(part.toolName),
-          input: part.input,
-          ...(commandLine ? { commandLine } : {}),
-        });
+      case 'tool-call':
+        this.toolCall(part);
         break;
-      }
       case 'tool-result':
         this.toolResult(part);
         break;
       case 'tool-error':
+        // A helper tool's failure is the model's to read; the page shows no step for it.
+        if (this.isHelper(part)) break;
         // A tool that threw (an audit record that could not be delivered, a cancelled run): the model reads the failure, and so does the client.
         emit({
           type: 'tool_result',
@@ -264,9 +268,36 @@ class TurnFold {
     this.input.emit({ type: 'text_delta', text });
   }
 
+  private toolCall(part: StreamPart): void {
+    // A UI tool's call streams as its own event once its result arrives.
+    if (UI_TOOL_NAMES.has(String(part.toolName))) return;
+    this.calledTool = true;
+    // A stored-result read runs no command, so the page never shows it as one.
+    if (String(part.toolName) === RESULT_QUERY_TOOL) {
+      this.helperCalls.add(String(part.toolCallId));
+      return;
+    }
+    const commandLine = this.input.commandLineOf?.(String(part.toolName), part.input);
+    this.input.emit({
+      type: 'tool_call',
+      toolCallId: String(part.toolCallId),
+      name: String(part.toolName),
+      input: part.input,
+      ...(commandLine ? { commandLine } : {}),
+    });
+  }
+
+  /** Whether a part belongs to a UI or helper tool call, which the page never shows as a command. */
+  private isHelper(part: StreamPart): boolean {
+    return (
+      UI_TOOL_NAMES.has(String(part.toolName)) || this.helperCalls.has(String(part.toolCallId))
+    );
+  }
+
   private toolResult(part: StreamPart): void {
     const toolCallId = String(part.toolCallId);
     const toolName = String(part.toolName);
+    if (this.helperCalls.has(toolCallId)) return;
     if (UI_TOOL_NAMES.has(toolName)) {
       const event = uiEventOf({ toolCallId, toolName, input: part.input });
       if (event) this.input.emit(event);
@@ -364,7 +395,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       messages: input.messages,
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
       prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages, cleared) }),
-      // The registry tools win a name clash; none is called plan or present (ui-tools.test.ts).
+      // The registry tools win a name clash; none is called plan, present or suggest (ui-tools.test.ts).
       tools: { ...uiTools(), ...input.tools },
       stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
