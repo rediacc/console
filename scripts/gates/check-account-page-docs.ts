@@ -78,7 +78,7 @@ const NAV_CONFIG = 'lib/nav-config.ts';
 const SETTINGS_TAB_ROUTE = '/account/settings/:tab';
 
 /** Shrink-only: the number of entries in the exemption file. Lower it as debt is paid; never raise it to absorb a page. */
-export const CEILING = 5;
+export const CEILING = 4;
 const KINDS = ['redirect', 'fallback', 'no-header', 'pending-doc'] as const;
 type Kind = (typeof KINDS)[number];
 const DEBT: Kind[] = ['no-header', 'pending-doc'];
@@ -261,8 +261,9 @@ export function rendersLinkUnconditionally(
   return conditional ? 'conditional' : 'ok';
 }
 
+/** A page header, or a page with its own header (AiChat) that draws the pill itself with <PageDocsLink />. */
 const rendersPageHeader = (src: string | null): boolean =>
-  src !== null && /<PageHeader\b/.test(src);
+  src !== null && /<(?:PageHeader|PageDocsLink)\b/.test(src);
 
 /** Settings tab old route -> slug, from the `tab('<slug>', '<label>', Icon, <route>)` calls in nav-config.ts. */
 export function settingsRoutes(navSrc: string): Map<string, string> {
@@ -670,6 +671,17 @@ function controls(): ControlCase[] {
     only(bare, 'no-header') &&
       bare.findings.some((f) => f.message.startsWith('/account/dashboard')),
     kinds(bare)
+  );
+  const ownHeader = runFixture({
+    files: {
+      'router.tsx': WITH_NEW,
+      'pages/Home.tsx': 'export function Home() { return <h1><PageDocsLink /></h1>; }',
+    },
+  });
+  add(
+    'CONTROL 7d: a page drawing the pill with <PageDocsLink /> in its own header is not reported',
+    !ownHeader.findings.some((f) => f.message.startsWith('/account/dashboard')),
+    kinds(ownHeader)
   );
   const tabBare = runFixture({
     files: {

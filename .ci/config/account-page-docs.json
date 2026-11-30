@@ -25,12 +25,6 @@
       "route": "/*",
       "kind": "fallback",
       "reason": "The catch-all not-found page (and the development-only crawler control pages); it documents nothing and renders no PageHeader."
-    },
-    {
-      "route": "/account/console/ai",
-      "kind": "no-header",
-      "box": "H2",
-      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H2 moves AiChat onto PageHeader after PLAN-ai-composer C2 and C4."
     }
   ]
 }
