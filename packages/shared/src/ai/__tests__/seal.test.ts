@@ -5,6 +5,7 @@ import {
   AI_SEALED_BODY_MAX_BYTES,
   AI_TITLE_MAX_BYTES,
   type AiMessageBody,
+  type AiMessagePlace,
   AiMessageTooLargeError,
   type AiSealContext,
   openAiMessage,
@@ -20,6 +21,7 @@ const ctx: AiSealContext = {
   conversationId: 'conv-1',
   cekGeneration: 3,
 };
+const place: AiMessagePlace = { messageId: 'msg-1', parentId: 'msg-0', seq: 1 };
 const body: AiMessageBody = {
   role: 'assistant',
   text: 'Two machines are listed. é',
@@ -29,51 +31,65 @@ const body: AiMessageBody = {
 
 describe('sealed AI messages', () => {
   it('round-trips a message without the plaintext in the sealed value', async () => {
-    const sealed = await sealAiMessage(cek, ctx, 'msg-1', body);
+    const sealed = await sealAiMessage(cek, ctx, place, body);
     expect(sealed).not.toContain('machines');
     expect(atob(sealed)).not.toContain('machines');
-    expect(await openAiMessage(cek, ctx, 'msg-1', sealed)).toEqual(body);
+    expect(await openAiMessage(cek, ctx, place, sealed)).toEqual(body);
   });
 
   it('fails to open when any AAD field is swapped', async () => {
-    const sealed = await sealAiMessage(cek, ctx, 'msg-1', body);
-    await expect(openAiMessage(cek, ctx, 'msg-2', sealed)).rejects.toThrow();
-    await expect(openAiMessage(cek, { ...ctx, orgId: 'org-2' }, 'msg-1', sealed)).rejects.toThrow();
+    const sealed = await sealAiMessage(cek, ctx, place, body);
     await expect(
-      openAiMessage(cek, { ...ctx, userId: 'user-2' }, 'msg-1', sealed)
+      openAiMessage(cek, ctx, { ...place, messageId: 'msg-2' }, sealed)
     ).rejects.toThrow();
+    await expect(openAiMessage(cek, { ...ctx, orgId: 'org-2' }, place, sealed)).rejects.toThrow();
+    await expect(openAiMessage(cek, { ...ctx, userId: 'user-2' }, place, sealed)).rejects.toThrow();
     await expect(
-      openAiMessage(cek, { ...ctx, conversationId: 'conv-2' }, 'msg-1', sealed)
+      openAiMessage(cek, { ...ctx, conversationId: 'conv-2' }, place, sealed)
     ).rejects.toThrow();
-    await expect(
-      openAiMessage(cek, { ...ctx, cekGeneration: 4 }, 'msg-1', sealed)
-    ).rejects.toThrow();
+    await expect(openAiMessage(cek, { ...ctx, cekGeneration: 4 }, place, sealed)).rejects.toThrow();
   });
 
   it('opens under the identical AAD (control for the swap case)', async () => {
-    const sealed = await sealAiMessage(cek, ctx, 'msg-1', body);
-    await expect(openAiMessage(cek, { ...ctx }, 'msg-1', sealed)).resolves.toEqual(body);
+    const sealed = await sealAiMessage(cek, ctx, place, body);
+    await expect(openAiMessage(cek, { ...ctx }, place, sealed)).resolves.toEqual(body);
+  });
+
+  it('fails to open once a server re-parents or reorders the message', async () => {
+    const sealed = await sealAiMessage(cek, ctx, place, body);
+    await expect(
+      openAiMessage(cek, ctx, { ...place, parentId: 'msg-other' }, sealed)
+    ).rejects.toThrow();
+    await expect(openAiMessage(cek, ctx, { ...place, parentId: null }, sealed)).rejects.toThrow();
+    await expect(openAiMessage(cek, ctx, { ...place, seq: 2 }, sealed)).rejects.toThrow();
+    // Control: the place it was sealed at opens.
+    await expect(openAiMessage(cek, ctx, { ...place }, sealed)).resolves.toEqual(body);
   });
 
   it('keeps (conversation a|b, message c) apart from (conversation a, message b|c)', async () => {
-    const sealed = await sealAiMessage(cek, { ...ctx, conversationId: 'a|b' }, 'c', body);
+    const sealed = await sealAiMessage(
+      cek,
+      { ...ctx, conversationId: 'a|b' },
+      { ...place, messageId: 'c' },
+      body
+    );
     await expect(
-      openAiMessage(cek, { ...ctx, conversationId: 'a' }, 'b|c', sealed)
+      openAiMessage(cek, { ...ctx, conversationId: 'a' }, { ...place, messageId: 'b|c' }, sealed)
     ).rejects.toThrow();
   });
 
   it('fails to open under another config key and on a flipped ciphertext byte', async () => {
-    const sealed = await sealAiMessage(cek, ctx, 'msg-1', body);
-    await expect(openAiMessage(randomBytes(32), ctx, 'msg-1', sealed)).rejects.toThrow();
+    const sealed = await sealAiMessage(cek, ctx, place, body);
+    await expect(openAiMessage(randomBytes(32), ctx, place, sealed)).rejects.toThrow();
     const bytes = fromBase64(sealed);
     bytes[bytes.length - 1] ^= 1;
     const flipped = btoa(String.fromCharCode(...bytes));
-    await expect(openAiMessage(cek, ctx, 'msg-1', flipped)).rejects.toThrow();
+    await expect(openAiMessage(cek, ctx, place, flipped)).rejects.toThrow();
   });
 
   it('refuses a body carrying a field outside the schema, such as command output', async () => {
     const withOutput = { ...body, output: 'root:x:0:0' } as unknown as AiMessageBody;
-    await expect(sealAiMessage(cek, ctx, 'msg-1', withOutput)).rejects.toThrow();
+    await expect(sealAiMessage(cek, ctx, place, withOutput)).rejects.toThrow();
   });
 
   it('refuses a body over the store limit and seals one at the limit within 64 KiB', async () => {
@@ -82,20 +98,25 @@ describe('sealed AI messages', () => {
       role: 'user',
       text: 'x'.repeat(AI_MESSAGE_MAX_BYTES - overhead),
     };
-    const sealed = await sealAiMessage(cek, ctx, 'msg-1', atLimit);
+    const sealed = await sealAiMessage(cek, ctx, place, atLimit);
     expect(fromBase64(sealed).length).toBe(AI_SEALED_BODY_MAX_BYTES);
 
     const over: AiMessageBody = { role: 'user', text: `${atLimit.text}x` };
-    await expect(sealAiMessage(cek, ctx, 'msg-1', over)).rejects.toBeInstanceOf(
+    await expect(sealAiMessage(cek, ctx, place, over)).rejects.toBeInstanceOf(
       AiMessageTooLargeError
     );
   });
 
+  it('refuses a negative or fractional seq', async () => {
+    await expect(sealAiMessage(cek, ctx, { ...place, seq: -1 }, body)).rejects.toThrow(RangeError);
+    await expect(sealAiMessage(cek, ctx, { ...place, seq: 0.5 }, body)).rejects.toThrow(RangeError);
+  });
+
   it('refuses a negative or fractional CEK generation', async () => {
-    await expect(sealAiMessage(cek, { ...ctx, cekGeneration: -1 }, 'm', body)).rejects.toThrow(
+    await expect(sealAiMessage(cek, { ...ctx, cekGeneration: -1 }, place, body)).rejects.toThrow(
       RangeError
     );
-    await expect(sealAiMessage(cek, { ...ctx, cekGeneration: 1.5 }, 'm', body)).rejects.toThrow(
+    await expect(sealAiMessage(cek, { ...ctx, cekGeneration: 1.5 }, place, body)).rejects.toThrow(
       RangeError
     );
   });
@@ -105,7 +126,9 @@ describe('sealed AI titles', () => {
   it('round-trips a title and never opens as a message', async () => {
     const sealed = await sealAiTitle(cek, ctx, 'Disk usage on hostinger');
     expect(await openAiTitle(cek, ctx, sealed)).toBe('Disk usage on hostinger');
-    await expect(openAiMessage(cek, ctx, '', sealed)).rejects.toThrow();
+    await expect(
+      openAiMessage(cek, ctx, { messageId: '', parentId: null, seq: 0 }, sealed)
+    ).rejects.toThrow();
     await expect(openAiTitle(cek, { ...ctx, conversationId: 'conv-2' }, sealed)).rejects.toThrow();
   });
 

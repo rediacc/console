@@ -102,7 +102,9 @@ describe('AI conversation recorder', () => {
       onBehalfOfTokenId: 'tok-1',
     });
     const ctx = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
-    expect(await openAiMessage(CEK, ctx, 'm-1', sent?.body ?? '')).toEqual({
+    expect(
+      await openAiMessage(CEK, ctx, { messageId: 'm-1', parentId: null, seq: 0 }, sent?.body ?? '')
+    ).toEqual({
       role: 'user',
       text: 'list my machines',
     });
@@ -350,7 +352,16 @@ describe('AI transcripts', () => {
     const ctx = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
     expect(await openAiTitle(CEK, ctx, posted[0]?.titleSealed as string)).toBe('list my machines');
     expect(
-      await openAiMessage(CEK, ctx, posted[1]?.messageId as string, posted[1]?.body as string)
+      await openAiMessage(
+        CEK,
+        ctx,
+        {
+          messageId: posted[1]?.messageId as string,
+          parentId: posted[0]?.messageId ?? null,
+          seq: 1,
+        },
+        posted[1]?.body as string
+      )
     ).toEqual({ role: 'assistant', text: 'Two machines.', model: 'model-a' });
     expect(transcriptMessageId('conv-1', 0)).toMatch(/^m[0-9a-f]{32}$/);
   });

@@ -19,8 +19,8 @@
  * the message before it, and its seq is its position. Recording a position again is a replay the
  * store answers as a no-op, so an edited or regenerated message is not stored as a sibling: the
  * store keeps the first message recorded at that position. The route waits for a turn's opening
- * messages before the model runs, because the account's approval route answers a held call only in
- * a conversation whose row the first recorded message created.
+ * messages before the model runs, so a page that reloads mid-turn finds the turn's question stored;
+ * the account's approval route does not depend on the row (a full store never blocks an approval).
  */
 
 import { createHash, randomUUID } from 'node:crypto';
@@ -112,7 +112,12 @@ async function sealedWrite(
     messageId,
     parentId: message.parentId,
     seq: message.seq,
-    body: await sealAiMessage(cek, ctx, messageId, message.body),
+    body: await sealAiMessage(
+      cek,
+      ctx,
+      { messageId, parentId: message.parentId, seq: message.seq },
+      message.body
+    ),
     cekGeneration: message.cekGeneration,
     ...(titleSealed === undefined ? {} : { titleSealed }),
     onBehalfOfTokenId,
@@ -334,8 +339,7 @@ export class AiTranscripts {
 
   /**
    * Record the turn's messages this executor has not delivered yet. Resolves once each was
-   * delivered or given up on, so the conversation row exists before the turn can hold a call for
-   * approval; never rejects.
+   * delivered or given up on; never rejects.
    */
   async opening(turn: TranscriptTurn): Promise<void> {
     const from = Math.min(this.known(turn), turn.messages.length);
