@@ -130,3 +130,47 @@ describe('describeSchema controls: each unsupported shape is a gap at its path',
     expect(gaps).toEqual([]);
   });
 });
+
+describe('schema tree review fixes (5ff74cd0)', () => {
+  it('steps an exclusive bound inward for an integer whatever order the checks came in', () => {
+    const before = describeSchema(z.object({ n: z.number().gt(0).int().lt(10) })).root;
+    const after = describeSchema(z.object({ n: z.number().int().gt(0).lt(10) })).root;
+    for (const root of [before, after]) {
+      const n = (root as { fields: Record<string, { min?: number; max?: number }> }).fields.n;
+      expect(n).toMatchObject({ min: 1, max: 9 });
+    }
+    // Control: a non-integer exclusive bound stays put.
+    const real = describeSchema(z.object({ n: z.number().gt(0) })).root as {
+      fields: Record<string, { min?: number }>;
+    };
+    expect(real.fields.n.min).toBe(0);
+  });
+
+  it('mints a uuid without crypto.randomUUID (a non-secure origin)', () => {
+    const node = describeSchema(z.object({ id: z.uuid() })).root as {
+      fields: Record<string, Parameters<typeof emptyValueFor>[0]>;
+    };
+    const original = globalThis.crypto.randomUUID;
+    Object.defineProperty(globalThis.crypto, 'randomUUID', {
+      value: undefined,
+      configurable: true,
+    });
+    try {
+      expect(emptyValueFor(node.fields.id)).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+      );
+    } finally {
+      Object.defineProperty(globalThis.crypto, 'randomUUID', {
+        value: original,
+        configurable: true,
+      });
+    }
+  });
+
+  it('answers undefined for a pointer naming an inherited Object member', () => {
+    const { root } = describeSchema(z.object({ a: z.string() }));
+    expect(schemaNodeAt(root, {}, '/constructor')).toBeUndefined();
+    expect(schemaNodeAt(root, {}, '/toString')).toBeUndefined();
+    expect(schemaNodeAt(root, {}, '/a')).toBeDefined();
+  });
+});

@@ -143,7 +143,7 @@ export interface NeverNode extends NodeBase {
   message?: string;
 }
 
-/** Only legal as a loose object's catchall; anywhere else it is a gap. */
+/** Kept in the node union for completeness: describeSchema never emits it (a loose catchall becomes `ObjectNode.extra = 'loose'`, a bare unknown is a gap). */
 export interface UnknownNode extends NodeBase {
   kind: 'unknown';
 }
@@ -377,10 +377,13 @@ function describeString(base: NodeBase, def: DefLike): StringNode {
   return applyChecks(node, def, STRING_CHECKS);
 }
 
-/** An exclusive bound moves one step inward for an integer, and stays put otherwise. */
-function bound(cd: DefLike, integer: boolean, direction: 1 | -1): number {
-  const value = cd.value as number;
-  return cd.inclusive || !integer ? value : value + direction;
+/** Which bounds of a number node were exclusive; the integer step is applied after every check. */
+const exclusiveBounds = new WeakMap<NumberNode, { min?: boolean; max?: boolean }>();
+
+function markExclusive(node: NumberNode, side: 'min' | 'max', cd: DefLike): void {
+  const marks = exclusiveBounds.get(node) ?? {};
+  marks[side] = !cd.inclusive;
+  exclusiveBounds.set(node, marks);
 }
 
 const NUMBER_CHECKS: Record<string, CheckHandler<NumberNode>> = {
@@ -388,15 +391,30 @@ const NUMBER_CHECKS: Record<string, CheckHandler<NumberNode>> = {
     if (/int/.test(String(cd.format))) node.integer = true;
   },
   greater_than: (node, cd) => {
-    node.min = bound(cd, node.integer, 1);
+    node.min = cd.value as number;
+    markExclusive(node, 'min', cd);
   },
   less_than: (node, cd) => {
-    node.max = bound(cd, node.integer, -1);
+    node.max = cd.value as number;
+    markExclusive(node, 'max', cd);
   },
 };
 
 function describeNumber(base: NodeBase, def: DefLike): NumberNode {
-  return applyChecks<NumberNode>({ ...base, kind: 'number', integer: false }, def, NUMBER_CHECKS);
+  const node = applyChecks<NumberNode>(
+    { ...base, kind: 'number', integer: false },
+    def,
+    NUMBER_CHECKS
+  );
+  // An exclusive bound steps inward only once the node is known to be an integer, whatever
+  // order the checks came in (`z.number().gt(0).int()` lists the bound before the format).
+  const exclusive = exclusiveBounds.get(node);
+  if (exclusive && node.integer) {
+    if (exclusive.min && node.min !== undefined) node.min += 1;
+    if (exclusive.max && node.max !== undefined) node.max -= 1;
+  }
+  exclusiveBounds.delete(node);
+  return node;
 }
 
 const CATCHALL_EXTRA: Record<string, ObjectNode['extra']> = {
@@ -627,7 +645,8 @@ export function schemaNodeAt(
   const walked: string[] = [];
   for (const segment of segments) {
     const resolved: SchemaNode = resolveNode(node, getByPointer(doc, buildPointer(walked)));
-    if (resolved.kind === 'object') node = resolved.fields[segment];
+    if (resolved.kind === 'object')
+      node = Object.hasOwn(resolved.fields, segment) ? resolved.fields[segment] : undefined;
     else if (resolved.kind === 'record') node = resolved.value;
     else if (resolved.kind === 'array') node = resolved.element;
     else return undefined;
@@ -635,6 +654,20 @@ export function schemaNodeAt(
     walked.push(segment);
   }
   return node;
+}
+
+/**
+ * A v4 UUID: `crypto.randomUUID` where the context offers it, else built from
+ * `crypto.getRandomValues`, which a non-secure origin (plain http on a LAN host) still has.
+ */
+function uuidV4(): string {
+  const c = globalThis.crypto;
+  if (typeof c.randomUUID === 'function') return c.randomUUID();
+  const b = c.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
 /**
@@ -656,7 +689,7 @@ const EMPTY_VALUES: { [K in SchemaNodeKind]: (node: Extract<SchemaNode, { kind: 
     record: () => ({}),
     array: () => [],
     union: (node) => emptyValueFor(node.variants[0].node),
-    string: (node) => (node.format === 'uuid' ? globalThis.crypto.randomUUID() : ''),
+    string: (node) => (node.format === 'uuid' ? uuidV4() : ''),
     number: (node) => node.min ?? 0,
     boolean: () => false,
     enum: (node) => node.values[0],
