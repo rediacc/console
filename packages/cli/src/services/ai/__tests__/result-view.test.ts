@@ -10,7 +10,7 @@ import { clearConsumedToolResults, clearedStub, ledgerOf } from '../context-trim
 import { runResultQuery } from '../result-query.js';
 import { ResultStore, resultScopeOf } from '../result-store.js';
 import { estimateTokens, RESULT_TOKEN_BUDGET, viewOf } from '../result-view.js';
-import { callKeyOf, modelOutputOf, shapeOutput, TurnMemo } from '../tool-results.js';
+import { callKeyOf, modelOutputOf, shapeOutput, TurnMemo, withTurnMemo } from '../tool-results.js';
 import { truncateHeadTail } from '../untrusted.js';
 import { HOSTINGER_REPOS, machineReposOutput, repoListOutput } from './fixtures/hostinger-repos.js';
 
@@ -280,6 +280,34 @@ describe('the tool-result path', () => {
     await expect(memo.call('t', throwing)).rejects.toThrow('boom');
     await expect(memo.call('t', throwing)).rejects.toThrow('boom');
     expect(runs).toBe(5);
+  });
+
+  it('runs a repeated read again after a command that may have changed it ran in the same turn', async () => {
+    let lists = 0;
+    let queries = 0;
+    const opts = { toolCallId: 'x', messages: [] };
+    const tools = withTurnMemo(
+      {
+        repo_list: { execute: () => Promise.resolve({ status: 'ok', rows: 19 + lists++ }) },
+        repo_fork: { execute: () => Promise.resolve({ status: 'ok' }) },
+        result_query: { execute: () => Promise.resolve({ status: 'ok', rows: queries++ }) },
+      } as never,
+      (name) => name === 'repo_list'
+    );
+    type Exec = (input: unknown, o: typeof opts) => Promise<unknown>;
+    const call = (name: string) =>
+      (tools[name] as unknown as { execute: Exec }).execute({ machine: 'hostinger' }, opts);
+    await call('repo_list');
+    await call('repo_list');
+    expect(lists).toBe(1);
+    // result_query only reads stored results: the memo stands.
+    await call('result_query');
+    await call('repo_list');
+    expect(lists).toBe(1);
+    // A fork may change the listing: the next read runs again and sees the new row.
+    await call('repo_fork');
+    expect(await call('repo_list')).toMatchObject({ rows: 20 });
+    expect(lists).toBe(2);
   });
 
   it('clears consumed tool results but keeps the newest and the small ones', () => {

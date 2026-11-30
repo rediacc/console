@@ -136,6 +136,11 @@ export class TurnMemo {
     if ((result as { status?: unknown } | null)?.status !== 'ok') this.seen.delete(key);
     return result;
   }
+
+  /** Forget every answer: a command that may have changed what the reads saw ran in between. */
+  clear(): void {
+    this.seen.clear();
+  }
 }
 
 /** The short answer of a repeated identical call: a pointer to the first result, not its rows again. */
@@ -158,15 +163,33 @@ function repeatOf(first: unknown): Record<string, unknown> {
 
 /**
  * `tools` with one turn's memo: a call of a tool `reads` admits, repeated with the same input,
- * answers from the first call. Build it once per turn.
+ * answers from the first call. Any other command (one that may change what the reads saw, such
+ * as a fork) clears the memo once it ran, so a read after it runs again. `result_query` only reads
+ * stored results and leaves the memo. Build it once per turn.
  */
 export function withTurnMemo(tools: ToolSet, reads: (name: string) => boolean): ToolSet {
   const memo = new TurnMemo();
   const out: ToolSet = {};
   for (const [name, entry] of Object.entries(tools)) {
     const execute = entry.execute;
-    if (!execute || !reads(name)) {
+    if (!execute) {
       out[name] = entry;
+      continue;
+    }
+    if (!reads(name)) {
+      out[name] =
+        name === RESULT_QUERY_TOOL
+          ? entry
+          : ({
+              ...entry,
+              execute: async (input: unknown, options: Parameters<typeof execute>[1]) => {
+                try {
+                  return await execute(input, options);
+                } finally {
+                  memo.clear();
+                }
+              },
+            } as typeof entry);
       continue;
     }
     out[name] = {
