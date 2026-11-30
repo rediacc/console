@@ -87,10 +87,10 @@ const { createDescriptionResolver, loadLocale, walkContractCommands } = await im
  * must state where it is registered so its plane claims can be checked.
  */
 const DOMAIN_MODULES = new Map<string, string>([
+  ['auth', 'commands/subscription.ts'],
   ['backup', 'commands/backup.ts'],
   ['cluster', 'commands/cluster/index.ts'],
   ['config', 'commands/config.ts'],
-  ['credits', 'commands/credits.ts'],
   ['datastore', 'commands/datastore.ts'],
   ['doctor', 'commands/doctor.ts'],
   ['feedback', 'commands/feedback.ts'],
@@ -103,14 +103,17 @@ const DOMAIN_MODULES = new Map<string, string>([
   ['job', 'commands/job.ts'],
   ['machine', 'commands/machine/index.ts'],
   ['mcp', 'commands/mcp/index.ts'],
+  ['notices', 'commands/subscription.ts'],
   ['ops', 'commands/ops/index.ts'],
+  ['plan', 'commands/subscription.ts'],
   ['preview', 'commands/preview.ts'],
+  ['provider', 'commands/machine/provider.ts'],
   ['repo', 'commands/repo.ts'],
   ['serve', 'commands/serve.ts'],
   ['server', 'commands/server.ts'],
-  ['subscription', 'commands/subscription.ts'],
   ['term', 'commands/term.ts'],
   ['update', 'commands/update.ts'],
+  ['vault', 'commands/config-remote.ts'],
   ['vscode', 'commands/vscode.ts'],
 ]);
 
@@ -126,6 +129,28 @@ const OVERRIDES = new Map<
   string,
   { expectMachineTouching: boolean; reason: string; excusedModules?: readonly string[] }
 >([
+  [
+    'auth',
+    {
+      expectMachineTouching: false,
+      reason:
+        'commands/subscription.ts registers three domains, auth, plan and notices, and the graph is module-granular, so ' +
+        'auth inherits the license push (commands/subscription-actions.ts -> services/account/license.ts -> ' +
+        "remote/sftp and services/machine/machine-connection) that only plan's machine-plane commands traverse. auth talks to the account server and the local token store only. Drop this override if " +
+        'the auth registration moves into a module of its own.',
+    },
+  ],
+  [
+    'notices',
+    {
+      expectMachineTouching: false,
+      reason:
+        'commands/subscription.ts registers three domains, auth, plan and notices, and the graph is module-granular, so ' +
+        'notices inherits the license push (commands/subscription-actions.ts -> services/account/license.ts -> ' +
+        "remote/sftp and services/machine/machine-connection) that only plan's machine-plane commands traverse. notices reads the account notices from the account server. Drop this override if " +
+        'the notices registration moves into a module of its own.',
+    },
+  ],
   [
     'tools',
     {
