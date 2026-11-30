@@ -79,6 +79,7 @@ import {
   ProviderProfileError,
 } from '../ai/provider.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
+import { turnUsage } from '../ai/usage.js';
 import { outputService } from '../core/output.js';
 import { ForensicsTicket } from '../forensics/client.js';
 import { type AgentGrantHandle } from './agent-grant-session.js';
@@ -103,17 +104,14 @@ import {
   openGrant,
   replyFold,
   type StartedJob,
-  type TurnRecord,
   toolRequestId,
   turnEffortOf,
-  turnRecordOf,
 } from './ai-chat-tools.js';
 import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js';
 import { type ChatRequest, ChatRequestSchema, TestRequestSchema } from './ai-request-schemas.js';
 import {
   AI_MODE_DISABLED,
   AI_PROFILE_UNRESOLVED,
-  type AiChatRecording,
   type AiRouteDeps,
   ApprovalRequestSchema,
   ModeRequestSchema,
@@ -124,30 +122,16 @@ import {
   registerTaskRoutes,
   resumeMessageFor,
 } from './ai-task-routes.js';
+import { type RecordedTurn, recordedTurnOf, warnUnrecorded } from './ai-turn-record.js';
 import { createBusyCounter } from './busy.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { cancelOnMachine, type JobRouteHelpers } from './job-routes.js';
 import type { SessionPrincipal } from './sessions.js';
 
+export { UNRECORDED_CARD_ID } from './ai-turn-record.js';
+
 /** The issue text when the schema names none. */
 const UNNAMED_ISSUE = 'invalid';
-
-/** The id prefix of the warning card a turn emits when it went unrecorded; numbered per card. */
-export const UNRECORDED_CARD_ID = 'conversation-not-saved';
-/** The warning card's title. */
-const UNRECORDED_TITLE = 'This conversation is not being saved';
-/** The card's text bound, the status card's own limit (AiPresentCardSchema). */
-const UNRECORDED_TEXT_MAX = 4000;
-
-/** One turn as run: its model, session, request, record, and why it went unrecorded so far. */
-interface RecordedTurn {
-  built: BuiltModel;
-  session: ChatSession;
-  body: ChatRequest;
-  record: TurnRecord;
-  /** The distinct reasons a message of this turn was not recorded, in order. */
-  unrecorded: string[];
-}
 
 /** Route paths; the account Worker's `AI_EXECUTOR_ROUTES` names the same two. */
 export const AI_ROUTES = {
@@ -458,56 +442,6 @@ export function registerAiRoutes(
     },
   });
 
-  /**
-   * The turn's record, with every reason it went unrecorded collected in `unrecorded`: the
-   * recording's own refusal (no key to seal under) and each message the account server did not take.
-   */
-  function recordedTurn(
-    principal: SessionPrincipal,
-    config: RdcConfig,
-    body: ChatRequest,
-    configSessionId: string | undefined
-  ): Pick<RecordedTurn, 'record' | 'unrecorded'> {
-    const unrecorded: string[] = [];
-    const base = ai.chat?.recording;
-    const note = (reason: string): void => {
-      if (!unrecorded.includes(reason)) unrecorded.push(reason);
-    };
-    const recording: AiChatRecording | undefined = base && {
-      ...base,
-      transcripts: base.transcripts.reporting(note),
-      onUnrecorded: (reason, conversationId) => {
-        base.onUnrecorded?.(reason, conversationId);
-        note(reason);
-      },
-    };
-    return {
-      record: turnRecordOf(recording, principal, config, body, configSessionId),
-      unrecorded,
-    };
-  }
-
-  /** Emit the reasons past `from` that the turn went unrecorded as one warning card; returns how many are now told. */
-  function warnUnrecorded(
-    turn: RecordedTurn,
-    emit: (event: AiEvent) => void,
-    from: number
-  ): number {
-    const fresh = turn.unrecorded.slice(from);
-    if (fresh.length === 0) return from;
-    emit({
-      type: 'present',
-      toolCallId: `${UNRECORDED_CARD_ID}-${from}`,
-      card: {
-        type: 'status',
-        tone: 'warn',
-        title: UNRECORDED_TITLE,
-        text: fresh.join('\n').slice(0, UNRECORDED_TEXT_MAX),
-      },
-    });
-    return turn.unrecorded.length;
-  }
-
   /** One turn of a chat or a task: recorded, gated and run, its events handed to `emit`. */
   async function runTurn(
     turn: RecordedTurn,
@@ -528,6 +462,7 @@ export function registerAiRoutes(
     const reply = replyFold();
     const messages = messagesOf(body);
     if (io.resume) messages.push({ role: 'user', content: io.resume });
+    const usage = turnUsage(built.name, profile, body.conversationId);
     await runAiTurn({
       model,
       tools: chatTools(
@@ -551,7 +486,10 @@ export function registerAiRoutes(
       },
       issueApproval: ({ toolCallId, command }) =>
         ai.approvals.issue(session.handle.principal, body.conversationId, toolCallId, command),
+      onModelCall: usage.take,
     });
+    // Fire and forget: the usage report never holds the turn.
+    ai.chat?.recording?.transcripts.usage(session.handle.principal, usage.report());
     await record.reply(reply.text(), profile.model);
     warnUnrecorded(turn, io.emit, warned);
   }
@@ -584,7 +522,11 @@ export function registerAiRoutes(
       return { status: 404, refusal: { error: resolved.message, code: AI_PROFILE_UNRESOLVED } };
     }
     try {
-      return { model: modelOf(resolved.profile, options), profile: resolved.profile };
+      return {
+        model: modelOf(resolved.profile, options),
+        profile: resolved.profile,
+        name: resolved.name,
+      };
     } catch (error) {
       if (!(error instanceof ProviderProfileError)) throw error;
       return { status: 422, refusal: { error: error.message, code: AI_PROFILE_UNRESOLVED } };
@@ -607,7 +549,7 @@ export function registerAiRoutes(
         built,
         session,
         body,
-        ...recordedTurn(principal, config, body, configSessionId),
+        ...recordedTurnOf(ai.chat?.recording, principal, config, body, configSessionId),
       });
     } catch (error) {
       return refusal(c, error);
@@ -630,7 +572,7 @@ export function registerAiRoutes(
       built,
       session,
       body,
-      ...recordedTurn(principal, config, body, configSessionId),
+      ...recordedTurnOf(ai.chat?.recording, principal, config, body, configSessionId),
     };
     return {
       principal,

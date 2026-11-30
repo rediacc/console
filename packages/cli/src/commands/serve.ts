@@ -214,6 +214,11 @@ function aiChatDeps(input: {
         `AI message ${message.messageId} of conversation ${message.conversationId} was not recorded: ${reason}`
       );
     },
+    onUsageFailure: (reason, report) => {
+      outputService.warn(
+        `AI usage of ${report.calls} call(s) in conversation ${report.conversationId} was not recorded: ${reason}`
+      );
+    },
   });
   if (input.mode !== 'container') return { aiRecorder };
   return { aiRecorder, aiConfigs: teamOverSharedAiConfigs(input.loadConfig) };

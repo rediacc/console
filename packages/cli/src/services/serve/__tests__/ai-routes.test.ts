@@ -1552,8 +1552,8 @@ describe('the approval token, end to end', () => {
   /** The account's conversation store as `POST /console/ai/messages` keeps it: a row per conversation, replays no-ops. */
   function accountStore() {
     const rows = new Map<string, Record<string, unknown>[]>();
-    const fetchImpl = ((_url: string | URL, init?: RequestInit) => {
-      const write = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+    const usage: Record<string, unknown>[] = [];
+    const storeMessage = (write: Record<string, unknown>) => {
       const id = String(write.conversationId);
       const messages = rows.get(id) ?? [];
       if (messages.some((m) => m.messageId === write.messageId)) {
@@ -1564,6 +1564,13 @@ describe('the approval token, end to end', () => {
       }
       rows.set(id, [...messages, write]);
       return Promise.resolve(Response.json({ ok: true, created: true }));
+    };
+    const fetchImpl = ((url: string | URL, init?: RequestInit) => {
+      const write = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      // The turn's usage report (services/ai/usage.ts) rides the same account server.
+      if (!String(url).endsWith('/console/ai/usage')) return storeMessage(write);
+      usage.push(write);
+      return Promise.resolve(Response.json({ ok: true, recorded: 1 }));
     }) as typeof fetch;
     const recording: AiChatRecording = {
       transcripts: new AiTranscripts(
@@ -1575,7 +1582,7 @@ describe('the approval token, end to end', () => {
       ),
       keyOf: () => ({ cekGeneration: 1, cek: () => Promise.resolve(new Uint8Array(32).fill(7)) }),
     };
-    return { rows, recording };
+    return { rows, usage, recording };
   }
 
   /**
@@ -1624,8 +1631,9 @@ describe('the approval token, end to end', () => {
   /** A recording whose account server answers every message as the bench proxy egress refused it (2026-11-30). */
   function refusedStore(status = 403) {
     const posted: string[] = [];
+    const usagePosted: string[] = [];
     const fetchImpl = ((url: string | URL) => {
-      posted.push(String(url));
+      (String(url).endsWith('/console/ai/usage') ? usagePosted : posted).push(String(url));
       return Promise.resolve(
         Response.json(
           { error: 'refused by the executor egress', reason: 'route-not-allowed' },
@@ -1643,7 +1651,7 @@ describe('the approval token, end to end', () => {
       ),
       keyOf: () => ({ cekGeneration: 1, cek: () => Promise.resolve(new Uint8Array(32).fill(7)) }),
     };
-    return { posted, recording };
+    return { posted, usagePosted, recording };
   }
 
   /** The warning cards a turn emitted about going unrecorded. */
@@ -1670,12 +1678,31 @@ describe('the approval token, end to end', () => {
 
   it('tells the page when the session holds no key to seal the turn under', async () => {
     toolOf = { name: 'repo_list', input: {} };
-    const { posted, recording } = refusedStore();
+    const { posted, usagePosted, recording } = refusedStore();
     const keyless: AiChatRecording = { ...recording, keyOf: () => 'no CEK generation named' };
     const { hono } = flow(OPEN, { chat: { recording: keyless } });
     const cards = unsavedCards(await turnEvents(hono));
     expect(posted).toEqual([]);
     expect(cards.map((c) => c.card.text)).toEqual(['no CEK generation named']);
+    // Usage needs no sealing key: it is reported for a turn that is not recorded, and a refusal of it shows no card.
+    await vi.waitFor(() => expect(usagePosted).toHaveLength(1));
+  });
+
+  it('reports the turn usage once, after the turn, naming the profile and each model call', async () => {
+    toolOf = { name: 'repo_list', input: {} };
+    const { usage, recording } = accountStore();
+    const { hono } = flow(OPEN, { chat: { recording } });
+    await turnEvents(hono);
+    await vi.waitFor(() => expect(usage).toHaveLength(1));
+    expect(usage[0]).toMatchObject({
+      conversationId: CHAT.conversationId,
+      profile: 'main',
+      format: profileOf('m').format,
+      onBehalfOfTokenId: 'tok-owner',
+    });
+    const calls = usage[0]?.calls as { outcome: string }[];
+    expect(calls.map((c) => c.outcome)).toEqual(['ok', 'ok']);
+    expect(JSON.stringify(usage[0])).not.toContain(String(profileOf('m').key));
   });
 
   it('control: a turn the account server stores emits no warning card', async () => {

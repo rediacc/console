@@ -65,6 +65,7 @@ function recording(store: SessionStore) {
   return chatRecording(deps, {
     record: () => Promise.resolve('recorded' as never),
     pendingConversations: () => 0,
+    usage: () => Promise.resolve(true),
   });
 }
 

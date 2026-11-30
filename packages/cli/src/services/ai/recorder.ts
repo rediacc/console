@@ -27,6 +27,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { type AiMessageBody, sealAiMessage, sealAiTitle } from '@rediacc/shared/ai/seal';
 import { deadlineFetch, describeFetchError } from '../serve/account-fetch.js';
 import type { SessionPrincipal } from '../serve/sessions.js';
+import { type AiUsageReport, createAiUsageReporter } from './usage.js';
 
 /** Why a message cannot be sealed when the session's config holds no key. */
 const NO_CONFIG_KEY = 'the session holds no config key, so the message cannot be sealed';
@@ -67,6 +68,8 @@ export interface AiRecorder {
   record(message: AiMessageRecord): Promise<AiRecordOutcome>;
   /** Conversations with a delivery still in flight; a settled conversation is not counted. */
   pendingConversations(): number;
+  /** Post one turn's model-call usage (usage.ts); resolves true once delivered, never rejects. */
+  usage(report: AiUsageReport, onBehalfOfTokenId: string): Promise<boolean>;
 }
 
 /** How long a delivery waits for the session's config key before it gives up on the message. */
@@ -80,6 +83,8 @@ export interface AiRecorderOptions {
   fetchImpl?: typeof globalThis.fetch;
   /** Called for a message that was not delivered, with why. */
   onFailure?: (reason: string, message: { conversationId: string; messageId: string }) => void;
+  /** Called for a usage report that was not delivered, with why. */
+  onUsageFailure?: (reason: string, report: { conversationId: string; calls: number }) => void;
 }
 
 interface AttemptFailure {
@@ -118,6 +123,12 @@ export function createAiRecorder(options: AiRecorderOptions): AiRecorder {
   const fetchImpl = deadlineFetch(options.fetchImpl ?? globalThis.fetch);
   const url = `${options.accountUrl.replace(/\/+$/, '')}${AI_MESSAGES_PATH}`;
   const chains = new Map<string, Promise<unknown>>();
+  const usageReporter = createAiUsageReporter({
+    accountUrl: options.accountUrl,
+    executorToken: options.executorToken,
+    ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
+    ...(options.onUsageFailure ? { onFailure: options.onUsageFailure } : {}),
+  });
 
   const report = (reason: string, conversationId: string, messageId: string): void => {
     try {
@@ -199,6 +210,7 @@ export function createAiRecorder(options: AiRecorderOptions): AiRecorder {
 
   return {
     pendingConversations: () => chains.size,
+    usage: (report, onBehalfOfTokenId) => usageReporter.report(report, onBehalfOfTokenId),
     record(message) {
       const messageId = message.messageId ?? randomUUID();
       const previous = chains.get(message.conversationId) ?? Promise.resolve();
@@ -338,6 +350,15 @@ export class AiTranscripts {
     const refused = outcomes[failed];
     if (refused) this.undelivered(refused);
     this.advance(turn, failed === -1 ? turn.messages.length : from + failed);
+  }
+
+  /**
+   * Post one turn's usage for `principal`, fire and forget: the turn never waits on it, and a
+   * principal with no token id to count the calls on behalf of reports nothing.
+   */
+  usage(principal: SessionPrincipal, report: AiUsageReport | undefined): void {
+    if (!report || !principal.tokenId) return;
+    void this.recorder.usage(report, principal.tokenId).catch(() => undefined);
   }
 
   /** Record the assistant's reply after the turn's messages; never rejects. */

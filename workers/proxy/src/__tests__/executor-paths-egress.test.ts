@@ -69,6 +69,7 @@ const BEARER = [
   '/configs/executor-grant',
   '/configs/executor-token',
   '/console/ai/messages',
+  '/console/ai/usage',
   '/console/runs/events',
   '/licenses/audit-events',
   '/proxy/introspect',

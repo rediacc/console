@@ -62,6 +62,8 @@ export interface ChatSession {
 export interface BuiltModel {
   model: LanguageModel;
   profile: Profile;
+  /** The name the profile resolved under, for the usage report. */
+  name: string;
 }
 
 /** A session, or the refusal that answers the request instead. */

@@ -7,6 +7,8 @@
  * and every running tool when the client disconnects. A tool result that asks for confirmation
  * (`approval_required`, tools.ts) ends the turn after that step. A provider failure is an `error`
  * event, never a thrown error, so the NDJSON stream always ends with a line the client can read.
+ * Each model call is told to `onModelCall` as it ends, with its tokens, latency and outcome, for
+ * the usage report (usage.ts); a callback that throws is ignored.
  *
  * The turn knows nothing about principals, grants or configs: the route that hosts it builds the
  * tools (tools.ts) from the verified session and passes them in, with `issueApproval`, which mints
@@ -32,6 +34,7 @@ import { rediaccErrorEvent } from './rediacc-provider.js';
 import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js';
 import { UI_TOOL_NAMES, uiEventOf, uiTools } from './ui-tools.js';
 import { TOOL_OUTPUT_RULE } from './untrusted.js';
+import type { AiModelCall } from './usage.js';
 
 /** The host's half of the bug-report offer (AF4 of agent/plans/PLAN-console-ai-feedback.md). */
 interface AiFeedbackHost {
@@ -84,6 +87,8 @@ export interface AiTurnInput {
   commandLineOf?: (name: string, input: unknown) => string | undefined;
   /** The effort the turn asks the provider for; the provider's default when absent. */
   effort?: EffortLevel;
+  /** Told each model call as it ends (usage.ts); a call cut short by an abort is not told. */
+  onModelCall?: (call: AiModelCall) => void;
 }
 
 function errorEvent(error: unknown): AiEvent {
@@ -103,12 +108,38 @@ function numberOf(value: unknown): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
+/** The model id a call answered with, else the model the turn asked for. */
+function modelIdOf(part: StreamPart, model: LanguageModel): string {
+  const answered = (part.response as { modelId?: unknown } | undefined)?.modelId;
+  if (typeof answered === 'string' && answered !== '') return answered;
+  return typeof model === 'string' ? model : model.modelId;
+}
+
+/** The usage of one finished step, as the AI SDK reports it. */
+function callUsageOf(part: StreamPart): Omit<AiModelCall, 'model' | 'latencyMs' | 'outcome'> {
+  const usage = (part.usage ?? {}) as {
+    inputTokens?: unknown;
+    outputTokens?: unknown;
+    inputTokenDetails?: { cacheReadTokens?: unknown };
+  };
+  const cached = usage.inputTokenDetails?.cacheReadTokens;
+  return {
+    inputTokens: numberOf(usage.inputTokens),
+    outputTokens: numberOf(usage.outputTokens),
+    ...(typeof cached === 'number' && Number.isFinite(cached) ? { cachedTokens: cached } : {}),
+  };
+}
+
 /** Fold the stream parts of a turn into events, in arrival order. */
 class TurnFold {
   steps = 0;
   lastStepReason = '';
   aborted = false;
   failed = false;
+  /** Failed model calls told to `onModelCall` so far. */
+  private failedCalls = 0;
+  /** When the model call in flight started: the turn's start, then each step's. */
+  private callStartedAt = Date.now();
   /** Whether any text streamed yet, so a later text block starts on its own paragraph. */
   private readonly wrote = new Set<true>();
   /** The offer decisions of failed runs, settled by {@link settled} once the stream ends. */
@@ -119,6 +150,9 @@ class TurnFold {
   part(part: StreamPart): void {
     const { emit } = this.input;
     switch (part.type) {
+      case 'start-step':
+        this.callStartedAt = Date.now();
+        break;
       case 'text-start':
         this.textStart();
         break;
@@ -156,6 +190,7 @@ class TurnFold {
       case 'finish-step':
         this.steps += 1;
         this.lastStepReason = String((part.finishReason as unknown) ?? '');
+        this.modelCall('ok', part);
         break;
       case 'finish':
         this.finish(part);
@@ -165,11 +200,40 @@ class TurnFold {
         break;
       case 'error':
         this.failed = true;
+        this.modelCall('error');
         emit(errorEvent(part.error));
         break;
       default:
         break;
     }
+  }
+
+  /**
+   * Tell `onModelCall` the call in flight ended: a finished step with its usage, or a failure,
+   * which may come before the provider opened a step at all and so carries no tokens.
+   */
+  modelCall(outcome: AiModelCall['outcome'], part?: StreamPart): void {
+    const started = this.callStartedAt;
+    this.callStartedAt = Date.now();
+    if (outcome === 'error') this.failedCalls += 1;
+    if (!this.input.onModelCall) return;
+    const call: AiModelCall = {
+      model: part ? modelIdOf(part, this.input.model) : modelIdOf({ type: '' }, this.input.model),
+      ...(part ? callUsageOf(part) : { inputTokens: 0, outputTokens: 0 }),
+      latencyMs: Math.max(0, Math.round(Date.now() - started)),
+      outcome,
+    };
+    try {
+      this.input.onModelCall(call);
+    } catch {
+      // Usage is a report; a callback that throws never reaches the turn.
+    }
+  }
+
+  /** A turn that threw: the call in flight failed, unless a stream error already told it. */
+  thrown(error: unknown): void {
+    if (this.failedCalls === 0) this.modelCall('error');
+    this.input.emit(errorEvent(error));
   }
 
   /** Two text blocks of one turn (before and after a tool step) used to run together mid-sentence. */
@@ -277,6 +341,6 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
     // A disconnected client does not wait for the offers: the turn ends with the stream.
     if (!input.abortSignal?.aborted) await fold.settled();
   } catch (error) {
-    if (!input.abortSignal?.aborted) input.emit(errorEvent(error));
+    if (!input.abortSignal?.aborted) fold.thrown(error);
   }
 }
