@@ -4,7 +4,9 @@
  *
  * Within a turn, a tool result the model has already answered after is cleared from the messages
  * of later steps: the model's own text stays, and the cleared result leaves a one-line stub with
- * its handle, so the rows are one `result_query` away and not resent on every step.
+ * its handle, so the rows are one `result_query` away and not resent on every step. Content a
+ * signed thinking block follows is never cleared, since the provider refuses a step whose earlier
+ * content differs from what the block was signed over.
  *
  * Across turns, the page sends text only, so the model used to see its earlier claims without the
  * results behind them and disowned them as never run. The ledger closes that gap: the system
@@ -97,37 +99,113 @@ export function failedReplyNote(error: { code?: string; message: string }): stri
   return `[Executor record: this reply failed before it finished: ${error.message}${code}]`;
 }
 
-/**
- * `messages` with every tool result cleared except those of the newest tool message: an older one
- * has an assistant step after it, so the model has read it. Messages are copied, never mutated.
- */
-export function clearConsumedToolResults(messages: readonly ModelMessage[]): ModelMessage[] {
-  let last = -1;
-  for (let i = messages.length - 1; i >= 0; i--) {
-    if (messages[i]?.role === 'tool') {
-      last = i;
-      break;
-    }
-  }
-  return messages.map((message, index) => {
-    if (message.role !== 'tool' || index === last) return message;
+/** A reasoning part or a reasoning file: either one rides a provider signature. */
+function isReasoningPart(part: { type: string }): boolean {
+  return part.type === 'reasoning' || part.type === 'reasoning-file';
+}
+
+/** Whether `message` carries a reasoning part, signed over everything before it. */
+function carriesReasoning(message: ModelMessage): boolean {
+  return (
+    message.role === 'assistant' &&
+    typeof message.content !== 'string' &&
+    message.content.some(isReasoningPart)
+  );
+}
+
+/** `message` without its reasoning parts; undefined when nothing else is left. */
+function withoutReasoning(message: ModelMessage): ModelMessage | undefined {
+  if (message.role !== 'assistant' || typeof message.content === 'string') return message;
+  const content = message.content.filter((part) => !isReasoningPart(part));
+  if (content.length === message.content.length) return message;
+  return content.length === 0 ? undefined : { ...message, content };
+}
+
+/** The tool message with each large result replaced by its stub; the same object when unchanged. */
+function clearedToolMessage(message: ModelMessage): ModelMessage {
+  if (message.role !== 'tool') return message;
+  let changed = false;
+  const content = message.content.map((part) => {
+    if (part.type !== 'tool-result' || part.output.type === 'text') return part;
+    const value = (part.output as { value?: unknown }).value;
+    // UI tool acknowledgements and other small answers carry no rows worth clearing.
+    if (JSON.stringify(value ?? null).length < 400) return part;
+    changed = true;
     return {
-      ...message,
-      content: message.content.map((part) => {
-        if (part.type !== 'tool-result' || part.output.type === 'text') return part;
-        const value = (part.output as { value?: unknown }).value;
-        // UI tool acknowledgements and other small answers carry no rows worth clearing.
-        if (JSON.stringify(value ?? null).length < 400) return part;
-        return {
-          ...part,
-          output: {
-            type: 'text' as const,
-            value: clearedStub(handleOf(part.output), factsOf(part.toolName, part.output)),
-          },
-        };
-      }),
+      ...part,
+      output: {
+        type: 'text' as const,
+        value: clearedStub(handleOf(part.output), factsOf(part.toolName, part.output)),
+      },
     };
   });
+  return changed ? { ...message, content } : message;
+}
+
+/**
+ * `messages` with the tool results the model has already read cleared to stubs. Messages are
+ * copied, never mutated.
+ *
+ * A thinking block is signed over every message before it, and the provider refuses a later step
+ * whose earlier content differs from what the block was signed over ("Invalid `signature` in
+ * `thinking` block", bench-eu 2026-11-30). So the current turn (everything after the last user
+ * message) clears a tool result only when it is not the newest and no reasoning part follows it:
+ * content the model signed a block after is sent byte-identical on every later step. A thinking
+ * model's steps all carry reasoning, so within its turn nothing is cleared.
+ *
+ * An earlier turn's tool results are always cleared, so every step of a turn sends the same prefix,
+ * and an earlier turn's assistant message after a cleared result loses its reasoning parts: the
+ * provider accepts history without prior-turn thinking blocks, never one signed over other content.
+ */
+export function clearConsumedToolResults(messages: readonly ModelMessage[]): ModelMessage[] {
+  const marks = turnMarksOf(messages);
+  let altered = false;
+  const sent: ModelMessage[] = [];
+  for (const [index, message] of messages.entries()) {
+    const next = sentAt(message, index, marks, altered);
+    if (message.role === 'tool') altered ||= next !== message;
+    if (next) sent.push(next);
+  }
+  return sent;
+}
+
+/**
+ * The message as sent: a clearable tool message cleared, and an earlier turn's message after an
+ * altered result without its reasoning parts (undefined when nothing else is left).
+ */
+function sentAt(
+  message: ModelMessage,
+  index: number,
+  marks: TurnMarks,
+  altered: boolean
+): ModelMessage | undefined {
+  if (message.role === 'tool') {
+    return clearableAt(index, marks) ? clearedToolMessage(message) : message;
+  }
+  return altered && index < marks.turnStart ? withoutReasoning(message) : message;
+}
+
+/** Where the current turn starts, the newest tool message, and the newest signed reasoning. */
+interface TurnMarks {
+  turnStart: number;
+  lastTool: number;
+  lastSigned: number;
+}
+
+function turnMarksOf(messages: readonly ModelMessage[]): TurnMarks {
+  const marks: TurnMarks = { turnStart: -1, lastTool: -1, lastSigned: -1 };
+  for (const [index, message] of messages.entries()) {
+    if (message.role === 'user') marks.turnStart = index;
+    if (message.role === 'tool') marks.lastTool = index;
+    if (carriesReasoning(message)) marks.lastSigned = index;
+  }
+  return marks;
+}
+
+/** An earlier turn's tool message always; the current turn's when not newest nor signed after. */
+function clearableAt(index: number, marks: TurnMarks): boolean {
+  if (index < marks.turnStart) return true;
+  return index !== marks.lastTool && index > marks.lastSigned;
 }
 
 function inputText(input: Record<string, unknown>): string {
