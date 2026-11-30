@@ -4,21 +4,21 @@ Zero-knowledge encrypted config sync via the Rediacc account server.
 
 ## CLI commands
 
-The CLI surface is `rdc config remote`:
+The CLI surface is `rdc vault`:
 
 | Command | Purpose |
 |---------|---------|
-| `rdc config remote enable` | Link this config to remote encrypted storage (sign in first with `rdc subscription login`; the CLI prints a link and a pairing code to approve in any browser, through the account server relay) |
-| `rdc config remote disable` | Disconnect from remote storage and save the config locally |
-| `rdc config remote status` | Show remote connection status |
-| `rdc config remote refresh` | Force a re-fetch of the config from remote storage |
-| `rdc config rotate-cek` | Rotate the client-controlled encryption key |
+| `rdc vault enable` | Link this config to remote encrypted storage (sign in first with `rdc auth login`; the CLI prints a link and a pairing code to approve in any browser, through the account server relay) |
+| `rdc vault disable` | Disconnect from remote storage and save the config locally |
+| `rdc vault status` | Show remote connection status |
+| `rdc vault refresh` | Force a re-fetch of the config from remote storage |
+| `rdc vault rotate-key` | Rotate the client-controlled encryption key |
 
 Uploads are implicit: once remote is enabled, config writes go to the store. There is no separate push command.
 
 ## Agent Limitations
 
-- **Setup**: `config remote enable` needs a browser (passkey + PRF ceremony) or an approved
+- **Setup**: `vault enable` needs a browser (passkey + PRF ceremony) or an approved
 device-code handoff, so it is not available to agents unattended
 - **Member management**: Requires web portal (elevated + 2FA) — not available to agents
 - Agents can read config storage status via the account web API but cannot modify
@@ -45,7 +45,7 @@ device-code handoff, so it is not available to agents unattended
 
 ## Headless enrollment
 
-A machine with no browser enrolls with a machine secret (`RM1-`, minted in the portal, shown once): `REDIACC_MACHINE_SECRET=... rdc config remote enable --machine-secret <id>`, with an API token holding the `config:enroll` scope. `<id>` is the machine secret's id (`machineSecretId`), not the secret (`RM1-...`) itself. The secret comes from the environment, stdin or a hidden prompt, never argv.
+A machine with no browser enrolls with a machine secret (`RM1-`, minted in the portal, shown once): `REDIACC_MACHINE_SECRET=... rdc vault enable --machine-secret <id>`, with an API token holding the `config:enroll` scope. `<id>` is the machine secret's id (`machineSecretId`), not the secret (`RM1-...`) itself. The secret comes from the environment, stdin or a hidden prompt, never argv.
 
 ## PRF Provider Compatibility
 

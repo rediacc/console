@@ -36,7 +36,7 @@ groups by payload renewalUrl, atomic per-key writes, exit 0 even on refusals.
 carry datastoreId, datastorePath, blockedBackup, lastRenewal.
 - `renet repository license-scan [--all-datastores]`: the mint side of identity values.
 The storageFingerprint bytes it emits are THE canonical shape (shared helper in pkg/license/identity.go); the validator compares against exactly those bytes.
-- `rdc subscription refresh` scans named datastores too; 12h per-machine cooldown
+- `rdc plan refresh` scans named datastores too; 12h per-machine cooldown
 (license-refresh-state.ts) on the proactive path.
 - Scheduled-backup units carry `ExecStartPre=-<renet> license renew --jitter 45s`;
 the `-` prefix means renewal can never block the backup.

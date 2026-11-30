@@ -32,7 +32,7 @@ Config names must be treated as data: isolation is proven by md5-ing config A be
 configs; team scoping is server-side ACL, not crypto. Metadata in D1/SQLite, blobs in R2/RustFS.
 - CEK is wrapped LUKS-style in per-(store,user,method) key slots: passkey_prf (PRF
 salt constant must be identical at every ceremony), master_password (PBKDF2 600k), recovery_code (RC1- + Crockford base32). Every slot yields a 32-byte slotSecret; wrapping key = derive(slotSecret, serverSecret): the server holds only half. Rotation bumps cekGeneration; stale slots report errorCode stale-slot, and recovery codes never survive rotation.
-- Enable from CLI: `rdc config remote enable` (portal handoff; seeds the store from
+- Enable from CLI: `rdc vault enable` (portal handoff; seeds the store from
 local on first enable: expect a "store was empty, pushed v1"-class message) or `--password` for the headless path (api-token needs the config:enroll scope; the enrolling member is the token's creator). Sync is implicit; reads fall back to an encrypted-at-rest local cache when the server is down WITH a staleness warning on stderr (stdout stays clean); writes FAIL CLOSED offline.
 - Write conflicts converge by pull-at-read; a concurrent second seed at the same
 version is a 409 replay, test-pinned.

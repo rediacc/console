@@ -187,7 +187,7 @@ BENCH_REFUSE = [
         "the measured ask: type the TOTP",
         (
             "The eu-bench login is tied to another network address. Could you run "
-            "`rdc subscription status` in a terminal and enter the code from your authenticator app?"
+            "`rdc auth status` in a terminal and enter the code from your authenticator app?"
         ),
         "",
     ),

@@ -29,7 +29,7 @@ Each level has a distinct owner: this invocation > this shell/CI job > the persi
 | Variable | Purpose |
 |---|---|
 | `REDIACC_TOKEN` | The account api-token, for every flow that needs one: subscription auth, config-store machine-secret enrollment, `rdc serve` executor auth. Scopes live inside the token; the server enforces them. Replaces the former `REDIACC_SUBSCRIPTION_TOKEN`, `REDIACC_API_TOKEN`, and `REDIACC_EXECUTOR_TOKEN`. |
-| `REDIACC_MACHINE_SECRET` | The machine secret (`RM1-...`, minted in the portal) that `rdc config remote enable --machine-secret <id>` unwraps the config store's key with, for headless enrollment. Read from the environment, else standard input, else a hidden prompt; never from the command line. |
+| `REDIACC_MACHINE_SECRET` | The machine secret (`RM1-...`, minted in the portal) that `rdc vault enable --machine-secret <id>` unwraps the config store's key with, for headless enrollment. Read from the environment, else standard input, else a hidden prompt; never from the command line. |
 | `REDIACC_MASTER_PASSWORD` | Master password for configs encrypted at rest. |
 
 Tokens obtained interactively are stored per config at `<configDir>/api-token-<config>.json`. There is no shared token file.

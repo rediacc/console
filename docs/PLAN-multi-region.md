@@ -405,7 +405,7 @@ No code changes. Set up the external infrastructure that takes time.
 
 - [ ] **Remote config**: Add `dataRegion` field to `RemoteConfig` type in `packages/cli/src/types/index.ts`. This is informational (populated from the server during config storage setup, stored in `remote.dataRegion`).
 - [ ] **`remote.apiUrl`**: During config storage setup, the CLI connects to the regional domain. The `apiUrl` in remote config naturally reflects the region: `https://eu.rediacc.com/account/api/v1`.
-- [ ] **Display**: Show data region in `rdc config show` output and `rdc config remote status`.
+- [ ] **Display**: Show data region in `rdc config show` output and `rdc vault status`.
 - [ ] **No region selector in CLI**: The CLI doesn't pick a region. The user picks it in the portal when creating their org. The CLI just connects to whatever `apiUrl` was configured during setup.
 
 ### Phase 6: Deploy pipeline changes

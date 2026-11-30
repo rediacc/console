@@ -668,7 +668,7 @@ both_arms(
 
 # THE PURE FUNCTIONS, on 3a5f3a188's own file list and message. Imported in a child with PYTHONPATH rather than a `sys.path` hop in this file (test_canonical_sys_path_hop.py freezes those).
 MSG_3A5F = (
-    "docs(cli): the reshape transcript and the www CLI reference list `config remote versions` "
+    "docs(cli): the reshape transcript and the www CLI reference list `vault versions` "
     "and `restore`\n\nEvidence: check:ci-design-tree exit 0 (175 leaves, both directions); "
     "check:ci-i18n-www-cli-docs 0; check:ci-search-index 0.\n\nPR-TASK: e4eaf80b\n"
 )

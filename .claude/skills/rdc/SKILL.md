@@ -38,7 +38,7 @@ Every command also supports `--help`:
 | `datastore` | Named, movable storage pools; instant fork | [datastore.md](datastore.md) |
 | `term` | SSH terminal access | [terminal.md](terminal.md) |
 | containers | High-level container commands | [execution.md](execution.md) |
-| `config remote` | Config sync to the account server | [config-storage.md](config-storage.md) |
+| `vault` | Config sync to the account server | [config-storage.md](config-storage.md) |
 
 ## Key patterns
 
