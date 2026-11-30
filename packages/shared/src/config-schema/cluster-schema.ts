@@ -60,6 +60,6 @@ export const ClusterConfigSchema = z.object({
   kubernetes: ClusterKubernetesSchema.optional(),
   registry: ClusterRegistrySchema.optional(),
   ceph: ClusterCephRefSchema.optional(),
-  controlNode: resourceName.optional(),
+  controlNode: resourceName.meta({ ref: 'machines' }).optional(),
   kvm: ClusterKvmSchema.optional(),
 });

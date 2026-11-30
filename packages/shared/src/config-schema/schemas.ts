@@ -110,8 +110,8 @@ const RepoRecordSchema = z.object({
 
 // Placement (R2-F1): the two `repo create` flags, one-to-one.
 const PlacementSchema = z.union([
-  z.object({ datastore: datastoreRef }), // a NAMED datastore or fork (registry entry)
-  z.object({ machine: resourceName }), // that machine's IMPLICIT default datastore
+  z.object({ datastore: datastoreRef.meta({ ref: 'datastores' }) }), // a NAMED datastore or fork (registry entry)
+  z.object({ machine: resourceName.meta({ ref: 'machines' }) }), // that machine's IMPLICIT default datastore
 ]);
 
 const RepoFamilySchema = z.object({
@@ -135,7 +135,7 @@ const ArchivedRepositorySchema = RepoRecordSchema.omit({ secrets: true }).extend
 const DatastoreBackendSchema = z.union([
   z.object({
     kind: z.literal('local'),
-    machine: resourceName, // the anchor; local datastores do not move
+    machine: resourceName.meta({ ref: 'machines' }), // the anchor; local datastores do not move
     path: absolutePath,
   }),
   z.object({
@@ -150,11 +150,11 @@ const DatastoreConfigSchema = z.object({
   // Cluster backref (gate C7): top-level, orthogonal to the backend union.
   // Set at `datastore create --cluster <name>`, immutable thereafter. Set =>
   // kubernetes-world datastore; unset => docker-world datastore.
-  cluster: resourceName.optional(),
+  cluster: resourceName.meta({ ref: 'clusters' }).optional(),
   size: z.string().optional(),
   parent: z
     .object({
-      datastore: resourceName,
+      datastore: resourceName.meta({ ref: 'datastores' }),
       snapshot: z.string().optional(),
     })
     .optional(),
@@ -179,7 +179,7 @@ const InfraConfigSchema = z.object({
 });
 
 const MachineClusterRefSchema = z.object({
-  cluster: resourceName,
+  cluster: resourceName.meta({ ref: 'clusters' }),
   pool: resourceName,
 });
 
@@ -198,7 +198,7 @@ const MachineConfigSchema = z.object({
   datastore: absolutePath.optional(), // implicit default datastore mount path
   knownHosts: z.string().optional(),
   infra: InfraConfigSchema.optional(),
-  backupStrategies: z.array(z.string()).optional(),
+  backupStrategies: z.array(z.string().meta({ ref: 'backupStrategies' })).optional(),
   cluster: MachineClusterRefSchema.optional(),
   maintenanceWindow: MaintenanceWindowSchema.optional(),
 });
