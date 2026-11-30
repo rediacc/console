@@ -84,6 +84,8 @@ If your account is on the Edge channel, you will see an "Edge" badge in the port
 
 ### Delegation Certificates
 
+A delegation certificate authorizes an on-premise install to sign licenses with its own key, within the limits of the subscription, so machines in a network that cannot reach the Rediacc account server still receive valid licenses. Organizations that run on-premise or air-gapped deployments need one, and organizations whose machines can reach the account server do not.
+
 For on-premise and air-gapped deployments, you can manage your own delegation certificates from the customer portal at **/account/delegation-certs**. The page is visible to all customers regardless of plan tier; only the per-tier validity defaults differ.
 
 #### Role gating

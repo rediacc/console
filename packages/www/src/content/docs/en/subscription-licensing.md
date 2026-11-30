@@ -371,3 +371,9 @@ It does not include:
 - untracked repositories rejected before issuance
 
 If you need a customer-facing view of usage and recent repo-license issuance history, use the account portal. If you need machine-side inspection, use `rdc subscription status -m` and `rdc subscription status -m`.
+
+## Evaluation Licenses
+
+The Trials tab of the account settings, at **/account/eval-licenses**, lists the evaluation licenses issued to the organization, usually by a Rediacc partner running a proof of concept. An evaluation license is a time-limited license for one edition, so a team can try that edition before buying a subscription.
+
+Each row shows the edition, the issue date, the expiry date with the days remaining, and the status. **Download** saves the license file of an active evaluation, and the button is disabled once the license has expired. The expiry date is a hard stop, and expiry alerts arrive by email when the evaluation expiry preference is enabled (see [Portal Notices and Email Notifications](/en/docs/portal-notifications)). An organization with no evaluation shows an empty list.

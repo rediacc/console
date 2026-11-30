@@ -156,6 +156,16 @@ Safety guards prevent removing the last active member or removing yourself.
 
 Configs in the store are further scoped per team, but that scoping is **server-side access control, not cryptographic isolation**: one org-wide CEK encrypts every team's configs, and the server enforces which teams a member may read.
 
+## Machine Secrets
+
+The Machine secrets page at **/account/config-storage/machine-secrets** is for giving a headless machine, such as a server, a CI runner or an executor daemon, access to the config store without a passkey. A machine secret acts as the member who minted it.
+
+Main actions:
+
+- **Mint machine secret** takes a label such as `build-server-1`. The store must be unlocked first, because the browser wraps the key under the new secret. The `RM1-` secret and the enrollment command `rdc vault enable --machine-secret <id>` are shown once, and the secret is handed to the machine on stdin or in `REDIACC_MACHINE_SECRET`, never on the command line.
+- **Read the list.** Owners and admins see every machine secret of the store, other members see their own, each with its last use and its active or revoked state.
+- **Revoke** ends a secret and the config tokens minted from it.
+
 ## Security
 
 **What is protected.** Stored configs are confidential against a compromise of the server's storage and against a passive operator. Every blob is bound to its store, config, team and version, so the server cannot swap one config's blob for another's or alter one undetected.

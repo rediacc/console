@@ -120,3 +120,19 @@ rdc update --status            # Show current channel
 Coding agents invoking `rdc` are a real threat surface, so we treat them as a separate principal. Every `rdc` invocation is classified at startup as **human** or **agent** based on environment signals (CLAUDECODE, GEMINI_CLI, COPILOT_CLI, CURSOR_TRACE_ID, REDIACC_AGENT) plus a Linux `/proc` ancestry walk. Detection is best-effort. A determined wrapper can spoof env vars, which is why ancestry matters. Agents get a reduced permission set: sensitive config mutations require the knowledge-gate (`--current <old>`), `rdc config edit` (interactive, `--apply`, `--reveal`) is refused with no override, and `--reveal` on any display command is blocked. An agent acts only where a human opt-in and the policy ceiling both allow it ([AI Agent Safety](/en/docs/ai-agents-safety)). Every decision (allow, refuse, or grant `--reveal`) writes one hash-chained JSONL line to `~/.config/rediacc/audit.log.jsonl`. Run `rdc config audit verify` to check chain integrity.
 
 See [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety) for the full matrix of what agents can and cannot do, worked examples of the knowledge-gate, and scope-override mechanics.
+
+### Activity and Sessions
+
+The Activity page at **/account/activity** answers who did what on the account and from where. It lists the signed-in sessions with their IP address and device, each with a **Revoke** control and **Revoke other sessions** for all but the current one. Below the sessions is the event history, with the type filter, the source and actor of each event, and **View details** for the full record.
+
+The history is personal or organizational. Personal shows only the member's own events. Organization shows every member's events for owners and admins, and a scope selector narrows it to the current team or all teams.
+
+### Account Settings
+
+The Account tab of the settings dialog, at **/account/settings**, holds the member's own sign-in details. A security summary shows the active session count and the latest security event, with a link to Activity. The page then covers:
+
+- **Profile.** The company name and the account email, with email changes verified by mail.
+- **Display name.** A change is submitted with a reason and takes effect once an administrator approves it. A pending or rejected request is shown with its note.
+- **Password.** Change the current password, or set one on an account that signs in with magic links only.
+- **Two-factor authentication.** Enable an authenticator app, or disable it by confirming a verification code.
+- **Feedback reports.** Whether failure reports sent from the CLI are shared with the organization's admins, and whether the console offers to send a bug report when a Rediacc problem causes a failure.
