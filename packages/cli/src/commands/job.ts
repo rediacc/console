@@ -15,6 +15,7 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
+import { isMachineReadable } from '../services/core/output-format.js';
 import { setExitCode } from '../services/core/request-context.js';
 import {
   formatJobDuration,
@@ -34,6 +35,7 @@ import {
   renderJobEvent,
   replayJobLogs,
 } from '../services/executor/job-remote.js';
+import type { RenetEvent } from '../services/executor/types.js';
 import { formatAge, parseWaitTimeoutMs } from '../services/jobs/duration.js';
 import { type WaitOutcome, waitForJob } from '../services/jobs/job-wait.js';
 import { openTicketStore, sshWaitDeps } from '../services/jobs/remote-deps.js';
@@ -334,7 +336,23 @@ async function runJobLogs(jobId: string, options: MachineJobOptions): Promise<vo
     const followOptions = { onEvent: renderJobEvent, debug: options.debug };
 
     if (!options.follow) {
-      await replayJobLogs(conn, jobId, followOptions, cursor);
+      const format = getOutputFormat();
+      if (!isMachineReadable(format)) {
+        await replayJobLogs(conn, jobId, followOptions, cursor);
+        return;
+      }
+      // Under a machine-readable -o the replayed events ARE the answer, one per spool line, so a
+      // reader counts them as `--since-line` counts lines (the console's job page resumes on that
+      // count). The terminal renderer printed step text to stderr and dropped info logs, which
+      // left the job page with no log and no steps (bench-eu 2026-11-30).
+      const events: RenetEvent[] = [];
+      await replayJobLogs(
+        conn,
+        jobId,
+        { ...followOptions, onEvent: (e) => events.push(e) },
+        cursor
+      );
+      outputService.print(events, format);
       return;
     }
 
