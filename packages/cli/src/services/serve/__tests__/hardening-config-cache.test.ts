@@ -116,9 +116,7 @@ async function fakeStore(cek: CryptoKey) {
     }
     // No config in this fake carries a policy record: the store answers the way it does for a config with none.
     if (new URL(href).pathname.endsWith('/policy')) {
-      return Promise.resolve(
-        Response.json({ newServerToken: 'rct_next', policy: null })
-      );
+      return Promise.resolve(Response.json({ newServerToken: 'rct_next', policy: null }));
     }
     const configId = decodeURIComponent(new URL(href).pathname.split('/').pop() ?? '');
     const entry = stored.get(configId);
