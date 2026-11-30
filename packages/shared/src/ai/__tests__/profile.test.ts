@@ -115,7 +115,7 @@ describe('presets', () => {
     portkey: { host: 'api.portkey.ai' },
   };
 
-  it('ships the ten presets of D4 and Cloudflare Workers AI', () => {
+  it('ships the twelve presets of D4, with the DeepSeek Anthropic endpoint and Cloudflare Workers AI', () => {
     expect(PRESETS.map((p) => p.id)).toEqual([
       'anthropic',
       'openai',

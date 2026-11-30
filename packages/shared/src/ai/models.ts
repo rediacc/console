@@ -5,8 +5,9 @@
  * The provider's own models endpoint is the live source (Anthropic `GET /v1/models`, an
  * OpenAI-compatible `GET <baseURL>/models`). The executor calls it with the key the profile holds
  * (packages/cli/src/services/ai/models.ts) and answers a `ModelListResult`; the settings page
- * merges that list with the fallback below, so the model field always offers something when the
- * listing is unavailable. The model stays free text either way.
+ * merges that list with the fallback below, so the model field offers the Claude family or the
+ * preset's suggested model when the listing is unavailable (nothing for an OpenAI-compatible
+ * profile without a suggested model). The model stays free text either way.
  */
 import { WK_CLAUDE_HAIKU_MODEL } from '../config/well-known.generated.js';
 import type { EffortLevel, ProfileFormat } from './profile.js';
@@ -56,8 +57,10 @@ export const CLAUDE_MODELS: readonly ModelEntry[] = [
 export const DEFAULT_CLAUDE_MODEL = 'claude-sonnet-5-5';
 
 /**
- * The built-in list for a profile: the Claude family for the Anthropic preset or any Anthropic
- * Messages endpoint, else the preset's suggested model alone (when one is given).
+ * The built-in list for a profile: the Claude family for the Anthropic preset or an Anthropic
+ * Messages endpoint no other preset owns, else the preset's suggested model alone (when one is
+ * given). A preset that owns its endpoint (DeepSeek's Anthropic-format one) never offers the
+ * Claude family, with or without a suggested model.
  */
 export function fallbackModels(input: {
   preset?: string;
@@ -67,7 +70,7 @@ export function fallbackModels(input: {
   // A preset's own endpoint (DeepSeek's Anthropic-format one) offers its suggested model, never the Claude family.
   const ownEndpoint =
     input.preset !== undefined && input.preset !== 'anthropic' && input.preset !== 'custom';
-  if (ownEndpoint && input.suggestedModel) return [{ id: input.suggestedModel }];
+  if (ownEndpoint) return input.suggestedModel ? [{ id: input.suggestedModel }] : [];
   if (input.preset === 'anthropic' || input.format === 'anthropic-messages') {
     return CLAUDE_MODELS.map((model) => ({ ...model }));
   }

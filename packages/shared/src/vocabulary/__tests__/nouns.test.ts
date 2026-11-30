@@ -19,6 +19,16 @@ describe('vocabulary noun table', () => {
     expect(new Set(paths).size).toBe(paths.length);
   });
 
+  it('shares a portal route only where two rows are one page: repositories and the console', () => {
+    const byRoute = new Map<string, string[]>();
+    for (const noun of VOCABULARY) {
+      if (noun.portalRoute)
+        byRoute.set(noun.portalRoute, [...(byRoute.get(noun.portalRoute) ?? []), noun.id]);
+    }
+    const shared = [...byRoute.values()].filter((ids) => ids.length > 1);
+    expect(shared).toEqual([['repositories', 'console']]);
+  });
+
   it('leaves every reserved noun unused', () => {
     const used = VOCABULARY.map(cliPathOf).filter((p): p is string => p !== undefined);
     expect(used.filter(isReservedPath)).toEqual([]);

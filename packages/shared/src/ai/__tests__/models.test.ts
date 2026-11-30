@@ -33,6 +33,10 @@ describe('fallbackModels', () => {
         suggestedModel: preset?.suggestedModel,
       })
     ).toEqual([{ id: 'deepseek-v4-pro' }]);
+    // A preset-tagged Anthropic-format profile without the suggestion still never gets the Claude family.
+    expect(fallbackModels({ preset: 'deepseek-anthropic', format: 'anthropic-messages' })).toEqual(
+      []
+    );
     // Control: a custom Anthropic-format endpoint still offers the Claude family.
     expect(fallbackModels({ preset: 'custom', format: 'anthropic-messages' })).toHaveLength(
       CLAUDE_MODELS.length
