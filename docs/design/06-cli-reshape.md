@@ -22,15 +22,15 @@ behind `REDIACC_ALLOW_CLUSTER_OPS`; hidden `run` unchanged, absolutely agent-blo
 This is no longer a target. It is a transcript of the shipped tree, generated from `packages/cli/scripts/command-tree.json` and checked in BOTH directions: every leaf below exists in the CLI, and every leaf in the CLI appears below. **241 contract commands** (127 machine-plane, 58 config-plane, 56 other; the counts `plane-coverage.test.ts` pins). `run` is hidden and held out of the contract.
 
 ```
-rdc config:     init list show current delete set clear recover prune edit reconcile rotate-cek import-machine
+rdc config:     init list show current delete set clear recover prune edit reconcile import-machine
                 access {add remove ranges list}
                 field {get set unset rotate list}    audit {log tail verify}
-                remote {enable disable status refresh versions restore}    ssh {set show remove}
+                ssh {set show remove}
 rdc machine:    add remove list status setup scan-keys health repair prune converge restart-services
                 provision deprovision
                 access {set remove show push}
-                provider {add remove list}    gpu {list}
-                infra {set show push  cert {pull push status clear}}
+                gpu {list}
+                infra {set show push  tls {pull push status clear}}
 rdc datastore:  create list status attach detach fork snapshot {create list} resize delete
 rdc repo:       create up down status list delete fork push pull migrate promote prune
                 secret {get list set unset}    sync {upload download status}
@@ -42,30 +42,40 @@ rdc repo:       create up down status list delete fork push pull migrate promote
                        template {list apply}  archive {list restore purge}  orphan {list delete}}
                 canary {create status weight remove}
                 gpu {grant revoke}
-                permission {grant revoke show}
+                privilege {grant revoke show}
 rdc cluster:    create scale join evict destroy status kubeconfig snapshot {create list}
                 fork migrate rehearse
 rdc backup:     strategy {set remove list show bind unbind}  retention {set clear preview}  snapshots {delete}  schedule  run  status  cancel  list  snapshot  restore  verify  manifests  usage  browse  download  upload  purge  reconcile  check  repair  toc-key {sync}  immutability {show set}  undelete  churn
-rdc server:     install status upgrade backup licence {mint} bundle
+rdc server:     install status upgrade backup cert {apply mint} bundle
 rdc term:       connect
 rdc vscode:     connect list cleanup check expose unexpose serve {status stop}
 rdc ops:        up down status ssh setup check
 rdc preview:    use leave status
-rdc subscription: login register logout status notices retire refresh proxy-token
+rdc auth:         login register logout status token
+rdc plan:         status refresh retire
+rdc vault:        enable disable status refresh versions restore rotate-key
+rdc provider:     add remove list
 rdc job:        list status logs cancel gc wait dismiss   (see §9)
 rdc tools:      install list
 rdc feedback:   report list show
 rdc incident:   status export declare close
 rdc forensics:  verify level
-rdc doctor | credits | update | version | legal | completion | serve | mcp serve | run (hidden)
+rdc doctor | notices | update | version | legal credits | legal terms | completion | serve | mcp serve | run (hidden)
 ```
 
 ### 1.1 Where the shipped tree differs from the tree this section used to draw
 
-Thirty-nine differences. The first six are deliberate and each is traceable to a ruling. The seventh IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
+Forty-six differences. The first six are deliberate and each is traceable to a ruling. The seventh IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
 
 | Was drawn as | Shipped as | Why |
 |---|---|---|
+| `subscription {login register logout status notices retire refresh proxy-token}` | `auth {login register logout status token}` + `plan {status refresh retire}` + top-level `notices` | Commit fe8578c51b made the nouns follow the portal vocabulary. Signing in is identity (`auth`, and `proxy-token` became `auth token`), what a repository's licence is doing is the plan (`plan`), and the account's notices are a leaf of their own. The `subscription` noun is gone. |
+| `config remote {enable disable status refresh versions restore}` + `config rotate-cek` | `vault {enable disable status refresh versions restore rotate-key}` | Same rename (fe8578c51b): the encrypted config store is called the vault in the portal and the CLI. The CEK rotation moved under it as `rotate-key`, so `config` no longer carries either. |
+| `machine provider {add remove list}` | `provider {add remove list}` | Same rename: a provider is an account-level resource, not a property of one machine. |
+| `machine infra cert {pull push status clear}` | `machine infra tls {pull push status clear}` | Same rename: the leaves move certificates of the machine's TLS endpoint, and the portal calls them TLS. |
+| `repo permission {grant revoke show}` | `repo privilege {grant revoke show}` | Same rename: the grant is about what the repository's unprivileged user may reach, which the vocabulary calls a privilege. |
+| `server licence {mint}` | `server cert {apply mint}` | Same rename: `cert mint` issues the certificate for an offline install's request and `cert apply` applies one, replacing the bare `licence <domain>` form. |
+| top-level `credits` | `legal credits` (and `legal terms`) | `legal` became a noun with two leaves, the document URLs and the third-party credits. |
 | `config` with no `current` | `config current` | The config-universe refactor (server.json folded into per-config `account.*`, dev/prod/bench as named configs) added a "where am I connected" surface: active config, resolved account server with winning source, channel, token state, remote-store status. `show` dumps the config document; `current` answers the runtime resolution question `show` cannot. |
 | `storage create \| delete` | no `storage` noun | Gate ruling R3 first renamed the pair `storage add \| remove`, since a storage entry REGISTERED an existing external endpoint rather than creating one. PLAN-backup-program H1 then deleted the whole noun (`add remove list import browse prune`): backups have one destination kind, the S3-compatible chunk store behind the account server, so a registry of external endpoints, and the rclone that reached them, had nothing left to serve. |
 | `machine` with no `infra` | `machine infra {set show push}` + `machine infra cert {pull push status clear}` | The config exodus (§5.2 / w2a) moved `config infra *` and `config cert-cache *` onto the machine noun. Seven leaves this section simply never listed. |
