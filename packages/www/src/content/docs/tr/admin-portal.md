@@ -7,6 +7,8 @@ tags:
 subcategory: account
 order: 16
 language: tr
+sourceHash: "bc5fd4d3fe00da96"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 # Yönetici Portalı

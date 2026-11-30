@@ -7,6 +7,8 @@ tags:
 subcategory: account
 order: 14
 language: zh
+sourceHash: "166a19dc03fabb1f"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 # 门户通知与邮件通知

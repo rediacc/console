@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "bf3789ea2b4ffacb"
-sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
+sourceHash: "6cb4107b7f2f0e45"
+sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
 ---
 
 # Archivio di Configurazione

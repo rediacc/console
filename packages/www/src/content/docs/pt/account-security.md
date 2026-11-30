@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: pt
-sourceHash: "8464aa43b31170ca"
-sourceCommit: "4aafb110e5d1841060804e6c81b80c4adbb97a5d"
+sourceHash: "9c1a9934b3c28a6d"
+sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
 ---
 
 ### Autenticação

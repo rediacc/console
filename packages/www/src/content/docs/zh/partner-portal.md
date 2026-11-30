@@ -7,6 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: zh
+sourceHash: "80b3664c74935763"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 # 合作伙伴门户

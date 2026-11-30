@@ -7,6 +7,8 @@ tags:
 subcategory: account
 order: 14
 language: tr
+sourceHash: "166a19dc03fabb1f"
+sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
 ---
 
 # Portal Bildirimleri ve E-posta Bildirimleri
