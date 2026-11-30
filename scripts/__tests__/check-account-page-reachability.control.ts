@@ -123,8 +123,8 @@ async function main(): Promise<void> {
     roots.push(clean, orphan, hidden);
     plant(
       path.join(orphan, 'private/account/web/src/router.tsx'),
-      "{ path: 'ai-credits', element: <AiCredits /> },",
-      "{ path: 'ai-credits', element: <AiCredits /> },\n      { path: 'zz-orphan-probe', element: <AiCredits /> },"
+      "{ path: 'machines', element: <Machines /> },",
+      "{ path: 'machines', element: <Machines /> },\n      { path: 'zz-orphan-probe', element: <Machines /> },"
     );
     // The entry itself goes, not just its use: any literal path in a rendered file counts as a link (the gate
     // over-counts life on purpose), so an unused CONFIG_STORAGE_CHILDREN would still "link" the wizard.
