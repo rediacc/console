@@ -136,6 +136,33 @@ describe('the run recorder inside the serve app', () => {
     await vi.waitFor(() => expect(posted.at(-1)?.state).toBe('failed'));
   });
 
+  it('closes the response at the result line while the end report is still being delivered', async () => {
+    let calls = 0;
+    let releaseEnd: () => void = () => undefined;
+    const endHeld = new Promise<void>((resolve) => {
+      releaseEnd = resolve;
+    });
+    const { posted } = await boot(
+      () => Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: 'fine' }),
+      async () => {
+        calls += 1;
+        // The start report answers; the end report hangs, as a slow account server would.
+        if (calls > 1) await endHeld;
+        return Response.json({ ok: true });
+      }
+    );
+    const body = await Promise.race([
+      (await request()).text(),
+      new Promise<string>((_, reject) =>
+        setTimeout(() => reject(new Error('the response waited for the end report')), 3000)
+      ),
+    ]);
+    expect(body).toContain('"kind":"result"');
+    // The end report is still in flight and is delivered once the account answers.
+    await vi.waitFor(() => expect(posted.at(-1)?.state).toBe('succeeded'));
+    releaseEnd();
+  });
+
   it('an unreachable account route leaves the command result unchanged', async () => {
     const answer = () =>
       Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: 'fine' });
