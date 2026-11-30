@@ -2125,6 +2125,7 @@ def _carried_refusal(root, tree, gid, entry, lock_entry, entries, exempt, memo=N
     def_hash = v2_def_hash(lock_entry, {n: texts[n] for n in names})
     if def_hash != entry.get("defHash"):
         return "%s: defHash differs at the pushed tree (the gate or its scripts changed)" % gid
+    # The recorded globs already hold the gate's own workspace lockfiles as literal paths (input-hash.ts workspaceLockfiles, PLAN-ciquick-gate-contract K8), so the per-gate lockfile rule needs no twin here: re-hashing the recorded globs re-hashes them.
     globs = inputs.get("globs") or []
     files = inputs.get("files") or []
     # The name-shaped inputs (W2.4) are recorded only by a gate that declares them; absent, the key and the hash are the pre-W2.4 ones.

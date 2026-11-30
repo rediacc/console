@@ -27,16 +27,58 @@ import { policyPath } from '../lib/policy-paths.js';
 
 export const SCHEMA = 2;
 export const FORBIDDEN_GLOB_CHARS = ['?', '[', '{'] as const;
-// `**/` needs a `/` before the name, so it never matches at the root: the root lockfiles are listed bare beside the nested form (the shared glob grammar pins `**/*.sh` not matching `run.sh`).
+// The ROOT lockfiles only (PLAN-ciquick-gate-contract K8). A nested workspace lockfile (workers/<w>/package-lock.json) is an input only of the gates that reach its directory (`lockfileReachedBy`), so a bump in one worker no longer moves the hash of a gate that reads only .ci/**. The root ones are listed bare: `**/` needs a `/` before the name and never matches at the root.
 export const GLOBAL_INPUTS: readonly string[] = [
   'package-lock.json',
-  '**/package-lock.json',
   'uv.lock',
-  '**/uv.lock',
   '.devcontainer/toolchain.env',
   'pyproject.toml',
   'scripts/ci-runner/**',
 ];
+/** The lockfile names a nested workspace carries. */
+export const LOCKFILE_NAMES: readonly string[] = ['package-lock.json', 'uv.lock'];
+
+/** The literal directory a glob is rooted at: its segments before the first one holding `*`, '' when the first does. A literal glob is its own prefix, file or directory alike. */
+export function globStaticPrefix(glob: string): string {
+  const out: string[] = [];
+  for (const seg of glob.split('/')) {
+    if (seg.includes('*')) break;
+    out.push(seg);
+  }
+  return out.join('/');
+}
+
+/**
+ * Whether `p`, a NESTED workspace lockfile (`<dir>/package-lock.json` or `<dir>/uv.lock`), is an input of a gate whose content globs and leaf files are given (K8): the dependencies of anything under `<dir>` resolve under it. True when a glob is rooted at or below `<dir>`, a glob with a wildcard is rooted above it (it may reach into `<dir>`; a glob rooted at '' reaches every directory), or a leaf file sits under `<dir>`. False for a root lockfile and any other path: GLOBAL_INPUTS and the globs themselves answer those. The judgement is over names only, so the receipt writer, the selector and the trace judge share it without a tree.
+ */
+export function lockfileReachedBy(
+  p: string,
+  globs: readonly string[],
+  leafFiles: Iterable<string> = []
+): boolean {
+  const slash = p.lastIndexOf('/');
+  if (slash < 0 || !LOCKFILE_NAMES.includes(p.slice(slash + 1))) return false;
+  const dir = p.slice(0, slash);
+  const under = (q: string): boolean => q === dir || q.startsWith(`${dir}/`);
+  for (const g of globs) {
+    const pre = globStaticPrefix(g);
+    if (under(pre)) return true;
+    if (g.includes('*') && (pre === '' || dir.startsWith(`${pre}/`))) return true;
+  }
+  for (const f of leafFiles) if (under(f)) return true;
+  return false;
+}
+
+/** The nested workspace lockfiles of a tree that a gate reaches (`lockfileReachedBy`), sorted: the literal globs appended to its hashed globs, so the receipt records them and the push guard re-hashes them from `inputs.globs` with no rule of its own. */
+export function workspaceLockfiles(
+  entries: readonly { path: string }[],
+  globs: readonly string[],
+  leafFiles: readonly string[]
+): string[] {
+  const out = new Set<string>();
+  for (const e of entries) if (lockfileReachedBy(e.path, globs, leafFiles)) out.add(e.path);
+  return [...out].sort((a, b) => Number(a > b) - Number(a < b));
+}
 /** The input of a gate that declares no `paths`: every tracked path, gitlinks included. */
 export const WHOLE_TREE_GLOB = '**';
 
@@ -378,7 +420,11 @@ export function computeGateHashes(
     const named = nameInputsOf(entry);
     const badNames = entry ? nameInputProblem(entry) : null;
     const wholeTree = isWholeTree(entry);
-    const globs = wholeTree ? [WHOLE_TREE_GLOB] : [...paths, ...GLOBAL_INPUTS];
+    const leaf = opts.leafFilesOf(id);
+    // THE PER-GATE LOCKFILES (K8): the nested workspace lockfiles its paths or leaves reach, as literal globs after GLOBAL_INPUTS.
+    const globs = wholeTree
+      ? [WHOLE_TREE_GLOB]
+      : [...paths, ...GLOBAL_INPUTS, ...workspaceLockfiles(entries, paths, leaf.files)];
     // THE NAME-SHAPED LINES (W2.4). Empty for a gate declaring none of lists/names/refs, which keeps its filesHash byte-identical.
     const extras: string[] = [];
     let unresolvedRef: string | null = null;
@@ -394,7 +440,6 @@ export function computeGateHashes(
       }
     }
     const scripts = opts.scriptsOf(id);
-    const leaf = opts.leafFilesOf(id);
     const rawGlobs = globs;
     const res = rawGlobs.map(globRe);
     // `**` already names every leaf, so listing them would only make each gate's hash input differ for nothing, and cost the guard one whole-tree hash per gate.
@@ -584,6 +629,118 @@ function must(cond: boolean, message: string): void {
 }
 
 /** Builds a scratch repo under `tmpDir` and proves the contract's behaviours. Throws on the first failed assertion. */
+/** K8: the per-gate lockfile rule, by name and through computeGateHashes over a two-tree fixture. */
+function workspaceLockfileSelftest(tmpDir: string): void {
+  // By name.
+  must(
+    globStaticPrefix('packages/www/src/**') === 'packages/www/src',
+    'static prefix stops at the first wildcard segment'
+  );
+  must(globStaticPrefix('**/*.ts') === '', 'a glob led by ** is rooted at the root');
+  must(
+    lockfileReachedBy('packages/www/package-lock.json', ['packages/www/src/**']),
+    'a glob below the lockfile directory reaches it'
+  );
+  must(
+    lockfileReachedBy('packages/www/package-lock.json', ['packages/**/*.ts']),
+    'a wildcard glob rooted above it may reach into it'
+  );
+  must(
+    lockfileReachedBy('packages/www/package-lock.json', ['**/*.ts']),
+    'a glob rooted at the root reaches every workspace'
+  );
+  must(
+    lockfileReachedBy('packages/www/package-lock.json', [], ['packages/www/scripts/x.js']),
+    'a leaf under the directory reaches it'
+  );
+  must(
+    !lockfileReachedBy('packages/www/package-lock.json', ['.ci/**'], ['.ci/rediacc_ci/x.py']),
+    'CONTROL: a gate reading only .ci/** does not reach a packages/www lockfile'
+  );
+  must(
+    !lockfileReachedBy('packages/www/package-lock.json', ['packages/www.json']),
+    'CONTROL: a sibling name sharing the prefix string is not under the directory'
+  );
+  must(
+    !lockfileReachedBy('package-lock.json', ['**']),
+    'the root lockfile is GLOBAL_INPUTS, not a per-gate one'
+  );
+  must(
+    !lockfileReachedBy('packages/www/src/a.ts', ['packages/www/**']),
+    'only a lockfile name is judged'
+  );
+
+  // Through the hash: a packages/www lockfile change carries a gate reading only .ci/**, moves one reading packages/www, and the root lockfile still moves both.
+  const root = fs.mkdtempSync(path.join(tmpDir, 'input-hash-lock-'));
+  const g = (...a: string[]): string => git(root, a).trim();
+  g('init', '-q');
+  g('config', 'user.email', 't@example.invalid');
+  g('config', 'user.name', 't');
+  g('config', 'commit.gpgsign', 'false');
+  const w = (rel: string, body: string): void => {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), body);
+  };
+  const commit = (m: string): string => {
+    g('add', '-A');
+    g('commit', '-q', '-m', m);
+    return g('rev-parse', 'HEAD^{tree}');
+  };
+  w('.ci/x.py', 'x\n');
+  w('packages/www/src/a.ts', 'a\n');
+  w('packages/www/package-lock.json', '{"v":1}\n');
+  w('package-lock.json', '{"r":1}\n');
+  const t0 = commit('base');
+  w('packages/www/package-lock.json', '{"v":2}\n');
+  const t1 = commit('www lockfile bump');
+  w('package-lock.json', '{"r":2}\n');
+  const t2 = commit('root lockfile bump');
+  const lock: Record<string, LockEntry> = {
+    'g:ci': { id: 'g:ci', run: 'x', paths: ['.ci/**'] },
+    'g:www': { id: 'g:www', run: 'x', paths: ['packages/www/src/**'] },
+    'g:leaf': { id: 'g:leaf', run: 'x', paths: ['.ci/**'] },
+  };
+  const opts: HashOpts = {
+    exempt: new Map(),
+    scriptsOf: () => ({}),
+    leafFilesOf: (id) => ({
+      files: id === 'g:leaf' ? ['packages/www/src/a.ts'] : [],
+      capped: false,
+    }),
+  };
+  const at = (t: string, id: string): GateHash => {
+    const v = computeGateHashes(root, t, lock, opts).get(id);
+    must(v !== undefined, `no hash for ${id}`);
+    return v as GateHash;
+  };
+  must(
+    at(t0, 'g:ci').inputHash === at(t1, 'g:ci').inputHash,
+    'K8 CONTROL: a packages/www lockfile change leaves a gate reading only .ci/** carried'
+  );
+  must(
+    !at(t0, 'g:ci').inputs.globs.includes('packages/www/package-lock.json'),
+    'the .ci gate does not record the www lockfile'
+  );
+  must(
+    at(t0, 'g:www').inputHash !== at(t1, 'g:www').inputHash,
+    'K8: the same change moves a gate whose paths sit under packages/www'
+  );
+  must(
+    at(t0, 'g:www').inputs.globs.includes('packages/www/package-lock.json'),
+    'the www gate records its lockfile as a literal glob, so the push guard re-hashes it'
+  );
+  must(
+    at(t0, 'g:leaf').inputHash !== at(t1, 'g:leaf').inputHash,
+    'K8: a leaf under packages/www reaches its lockfile too'
+  );
+  for (const id of ['g:ci', 'g:www']) {
+    must(
+      at(t1, id).inputHash !== at(t2, id).inputHash,
+      `the root lockfile stays global: it moves ${id}`
+    );
+  }
+}
+
 export function inputHashSelftest(tmpDir: string): void {
   const root = fs.mkdtempSync(path.join(tmpDir, 'input-hash-'));
   try {
@@ -614,12 +771,19 @@ export function inputHashSelftest(tmpDir: string): void {
       !matchGlob('**/package-lock.json', 'package-lock.json'),
       '**/ needs a slash, so the root lockfile is its own GLOBAL_INPUTS entry'
     );
-    for (const f of ['package-lock.json', 'uv.lock', 'a/b/package-lock.json', 'a/uv.lock']) {
+    for (const f of ['package-lock.json', 'uv.lock']) {
       must(
         GLOBAL_INPUTS.some((g) => matchGlob(g, f)),
         `GLOBAL_INPUTS must reach ${f}`
       );
     }
+    for (const f of ['a/b/package-lock.json', 'a/uv.lock']) {
+      must(
+        !GLOBAL_INPUTS.some((g) => matchGlob(g, f)),
+        `K8: a nested lockfile ${f} is a per-gate input, never a GLOBAL_INPUTS one`
+      );
+    }
+    workspaceLockfileSelftest(tmpDir);
     must(
       !GLOBAL_INPUTS.some((g) => matchGlob(g, 'src/unrelated.ts')),
       'GLOBAL_INPUTS must not reach an unrelated file'
@@ -809,11 +973,19 @@ export function inputHashSelftest(tmpDir: string): void {
     fs.mkdirSync(path.join(root, 'pkg'), { recursive: true });
     fs.writeFileSync(path.join(root, 'pkg', 'package-lock.json'), 'N1\n');
     g('add', '-A');
+    g('commit', '-q', '-m', 'nested lock outside the gate');
+    must(
+      hashAt().inputHash === rootLock2.inputHash,
+      'K8: a nested package-lock.json in a workspace the gate does not reach leaves its hash'
+    );
+    // `src/deep/` is under the gate's `src/**`, so its lockfile is the gate's own input through the glob.
+    fs.writeFileSync(path.join(root, 'src', 'deep', 'package-lock.json'), 'N1\n');
+    g('add', '-A');
     g('commit', '-q', '-m', 'nested lock');
     const nested1 = hashAt();
     must(
       nested1.inputHash !== rootLock2.inputHash,
-      'a nested package-lock.json must still move a gate hash'
+      'a nested package-lock.json the gate reaches must still move its hash'
     );
     fs.writeFileSync(path.join(root, 'other.txt'), 'o3\n');
     g('commit', '-q', '-am', 'unrelated');

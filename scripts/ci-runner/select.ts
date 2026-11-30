@@ -46,7 +46,14 @@
  * NAME-SHAPED SCOPE (PLAN-ciquick-cpu W2.4). A gate that declares `lists` or `names` reads tracked NAMES, not content (scripts/ci-runner/input-hash.ts), so it is scoped even with no `paths`, and a changed file matching nothing it declares can still move its input: an add under a listed directory. It is selected when its `list`/`name` lines differ between the base and the judged state, or when a GLOBAL_INPUTS file changed (which selects every scoped gate), built by the same `listLines`/`nameLines` input-hash.ts hashes with, from the two listings the change set supplies (`ChangeSet.listings`). A change set that cannot list either side selects every such gate and says so in the note: the fail-open direction, never a silent drop. `refs` does not scope a gate (a ref is not a tree read): a gate declaring only `refs` stays unscoped, and a path-scoped gate that declares `refs` is selected by any non-empty change set, since the commit a ref names may have moved with it.
  */
 import { isEntryPoint } from '../lib/entry-point.js';
-import { GLOBAL_INPUTS, type LsEntry, listLines, matchGlob, nameLines } from './input-hash';
+import {
+  GLOBAL_INPUTS,
+  type LsEntry,
+  listLines,
+  lockfileReachedBy,
+  matchGlob,
+  nameLines,
+} from './input-hash';
 
 /** The narrow shape `select()` needs. Structural, so `GateSpec` satisfies it. */
 export interface PathScopedSpec {
@@ -196,8 +203,10 @@ export function selectChanged<T extends PathScopedSpec>(
   const listed = before !== undefined && after !== undefined;
   const nameMoved = (s: PathScopedSpec): boolean =>
     namesScoped(s) && (!listed || nameShape(before ?? [], s) !== nameShape(after ?? [], s));
+  // K8: a nested workspace lockfile reached by the gate's paths (input-hash.ts lockfileReachedBy) is in its hash, so a change to it selects the gate.
   const byPaths = (s: PathScopedSpec): boolean =>
-    s.paths !== undefined && changeSet.files.some((f) => matches(f, s.paths ?? []));
+    s.paths !== undefined &&
+    changeSet.files.some((f) => matches(f, s.paths ?? []) || lockfileReachedBy(f, s.paths ?? []));
   // THE GLOBAL INPUTS SELECT EVERY SCOPED GATE, because input-hash.ts hashes them into every scoped gate's inputs and path-trace.ts drops a read inside them for exactly that reason. Selection that honoured only `paths` dropped a gate the hash said was touched: after 9a66691457 traced check:ci-test-gate-wiring, its read of scripts/ci-runner/manifest.ts was dropped as global, and a manifest.ts change no longer selected the gate that judges manifest.ts (review 9a666914.1).
   const globalTouched = changeSet.files.some((f) => matches(f, GLOBAL_INPUTS));
   // A ref may move with any change; it never scopes a gate, so it only widens one that paths or names already scope.

@@ -575,7 +575,7 @@ export function rankSelftest(): { failures: string[]; assertions: number } {
     'an unmatched file is ~<first two segments>'
   );
   check(
-    classOf('pkg/a/package-lock.json', anchors) === '**/package-lock.json',
+    classOf('scripts/ci-runner/deep/x.ts', anchors) === 'scripts/ci-runner/**',
     'a GLOBAL_INPUTS glob anchors by the input-hash glob grammar'
   );
 

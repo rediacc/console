@@ -20,7 +20,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { GLOBAL_INPUTS } from './input-hash';
+import { GLOBAL_INPUTS, lockfileReachedBy } from './input-hash';
 
 export interface SlowCandidate {
   readonly id: string;
@@ -218,6 +218,15 @@ export function touchedSlow(candidates: readonly SlowCandidate[], input: TouchIn
         touches.push({
           id: c.id,
           why: `${globalHit} is a GLOBAL_INPUTS file every scoped gate hashes`,
+        });
+        continue;
+      }
+      // K8: a nested workspace lockfile is hashed into the gates whose paths or leaves reach its directory (input-hash.ts lockfileReachedBy), so a change to it touches exactly those.
+      const lockHit = input.changed.find((f) => lockfileReachedBy(f, c.paths ?? [], c.leaves));
+      if (lockHit !== undefined) {
+        touches.push({
+          id: c.id,
+          why: `${lockHit} is a workspace lockfile its paths or leaves reach`,
         });
         continue;
       }

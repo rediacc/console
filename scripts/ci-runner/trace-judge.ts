@@ -3,7 +3,7 @@
  *
  * WHY A MODULE OF ITS OWN. check:ci-gate-contract's selftest proves trace-honest's `traceFindings` fires on a fixture read outside the declared paths. Importing it from trace-honest.ts dragged trace-honest.ts and path-trace.ts, with every tree write and agent/** read they hold, into that gate's reach (check:ci-gate-tree-writes, check:ci-record-paths). The judgement, the lock entry and attribution shapes it reads, and the build-producer table now live here, and path-trace.ts and trace-honest.ts import them, so a reader of the judgement reaches nothing heavier than input-hash.ts.
  */
-import { CARRY_EXEMPT_REL, GLOBAL_INPUTS, matchGlob } from './input-hash.js';
+import { CARRY_EXEMPT_REL, GLOBAL_INPUTS, lockfileReachedBy, matchGlob } from './input-hash.js';
 
 export interface LockEntry {
   id: string;
@@ -112,7 +112,10 @@ export function isDeclared(
   globs: readonly string[],
   leafFiles: ReadonlySet<string>
 ): boolean {
-  return leafFiles.has(p) || globs.some((g) => matchGlob(g, p));
+  // A nested workspace lockfile is declared when the gate's globs or leaves reach its directory: input-hash.ts hashes it under the same rule (K8).
+  return (
+    leafFiles.has(p) || globs.some((g) => matchGlob(g, p)) || lockfileReachedBy(p, globs, leafFiles)
+  );
 }
 
 /**
