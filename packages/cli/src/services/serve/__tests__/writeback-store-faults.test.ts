@@ -163,7 +163,8 @@ describe('the policy record read answers', () => {
       if (path.endsWith(`/configs/${CONFIG_ID}/policy`)) return answer();
       const response = await next();
       if (!path.endsWith(`/configs/${CONFIG_ID}`)) return response;
-      const { policy: _dropped, ...rest } = (await response.json()) as Record<string, unknown>;
+      const rest = (await response.json()) as Record<string, unknown>;
+      delete rest.policy;
       return reply(rest, response.status);
     });
     return open();

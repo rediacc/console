@@ -1363,7 +1363,9 @@ export function writeBaseline(
     console.error(`${RED}✗${NC} could not find the DEBT_CEILING line in ${GATE_REL}`);
     return 1;
   }
+  // tree-write: mode --write-baseline the operator's drain rewrites the debt file, never a gate run
   fs.writeFileSync(debtAbs, `${JSON.stringify({ ...debtRaw, entries: d.next }, null, 2)}\n`);
+  // tree-write: mode --write-baseline the operator's drain lowers DEBT_CEILING, never a gate run
   fs.writeFileSync(gateAbs, src.replace(line, `export const DEBT_CEILING = ${d.next.length};`));
   for (const p of d.removed) console.log(`  removed  ${p}`);
   for (const p of d.lowered) console.log(`  lowered  ${p}`);
