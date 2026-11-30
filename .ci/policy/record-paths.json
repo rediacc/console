@@ -1252,6 +1252,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:6758 (declared) names **"
         },
         {
+          "id": "check:ci-gh-retry-reads",
+          "evidence": "scripts/ci-runner/gates.lock.json:26786 (declared) lists .ci/config"
+        },
+        {
           "id": "check:ci-git-history-depth",
           "evidence": "scripts/ci-runner/gates.lock.json:1427 (declared) names **"
         },
@@ -2079,6 +2083,10 @@
         {
           "id": "check:ci-generated-artifacts",
           "evidence": "scripts/ci-runner/gates.lock.json:6758 (declared) names **"
+        },
+        {
+          "id": "check:ci-gh-retry-reads",
+          "evidence": "scripts/ci-runner/gates.lock.json:26786 (declared) lists .ci/config"
         },
         {
           "id": "check:ci-go-module-sync",
