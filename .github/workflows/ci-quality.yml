@@ -3243,6 +3243,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-page-reachability
 
+      - name: Every account page links its docs
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-account-page-docs.ts --selftest && npx tsx scripts/gates/check-account-page-docs.ts
+
       - name: Account portal requests go through deadlineFetch
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-no-raw-fetch

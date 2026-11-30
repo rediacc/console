@@ -1,0 +1,150 @@
+{
+  "description": [
+    "Account portal routes and docs the page-docs gate excuses, each with its reason. Read by scripts/gates/check-account-page-docs.ts.",
+    "Shrink-only: the gate holds a ceiling equal to the entry count, so a new entry also needs that ceiling raised in the gate's code, where review sees it.",
+    "Kinds: redirect (the element is <Navigate>), fallback (the catch-all /*), no-header (DEBT: the page has a row but renders no PageHeader yet; box names the plan box that adopts it), pending-doc (DEBT: the doc is not yet in every locale; box names the box that writes the rest).",
+    "A page with UI is never exempted from having a row and a doc; a debt entry whose debt is paid fails as STALE until deleted."
+  ],
+  "entries": [
+    {
+      "route": "/account/partner/enablement/product",
+      "kind": "redirect",
+      "reason": "A legacy alias: its element is a Navigate to /account/partner/enablement/what-rediacc-is, which has its own row and docs link."
+    },
+    {
+      "route": "/account/partner/enablement/capabilities",
+      "kind": "redirect",
+      "reason": "A legacy alias: its element is a Navigate to /account/partner/enablement/core-capabilities, which has its own row and docs link."
+    },
+    {
+      "route": "/account/partner/enablement/pricing",
+      "kind": "redirect",
+      "reason": "A legacy alias: its element is a Navigate to /account/partner/enablement/pricing-explainer, which has its own row and docs link."
+    },
+    {
+      "route": "/*",
+      "kind": "fallback",
+      "reason": "The catch-all not-found page (and the development-only crawler control pages); it documents nothing and renders no PageHeader."
+    },
+    {
+      "route": "/account/config-setup",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves ConfigSetup onto PageHeader."
+    },
+    {
+      "route": "/account/config-remote",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves ConfigRemote onto PageHeader."
+    },
+    {
+      "route": "/account/terms",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves Terms onto PageHeader."
+    },
+    {
+      "route": "/account/confirm-email",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves ConfirmEmail onto PageHeader."
+    },
+    {
+      "route": "/account/config-storage/members",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves ConfigMembers onto PageHeader."
+    },
+    {
+      "route": "/account/config-storage/keys",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves ConfigKeySlots onto PageHeader."
+    },
+    {
+      "route": "/account/config-storage/machine-secrets",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves ConfigMachineSecrets onto PageHeader."
+    },
+    {
+      "route": "/account/config-storage/rotate-key",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves RotateCekWizard onto PageHeader."
+    },
+    {
+      "route": "/account/mcp/authorize",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves McpAuthorize onto PageHeader."
+    },
+    {
+      "route": "/account/verify/report/:id",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves the public ReportVerify page onto PageHeader."
+    },
+    {
+      "route": "/account/verify/:certificateNumber?",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves the public VerifyCertificate page onto PageHeader."
+    },
+    {
+      "route": "/account/config-member-accept",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H1 moves the public ConfigMemberAccept page onto PageHeader."
+    },
+    {
+      "route": "/account/agent-grants",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; the settings tab shows pages/AgentGrants.tsx, which PLAN-page-docs H1 moves onto PageHeader."
+    },
+    {
+      "route": "/account/config-storage",
+      "kind": "no-header",
+      "box": "H1",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; the settings tab shows pages/ConfigStorage.tsx, which PLAN-page-docs H1 moves onto PageHeader."
+    },
+    {
+      "route": "/account/console/ai",
+      "kind": "no-header",
+      "box": "H2",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H2 moves AiChat onto PageHeader after PLAN-ai-composer C2 and C4."
+    },
+    {
+      "route": "/account/admin/config-storage",
+      "kind": "no-header",
+      "box": "H3",
+      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H3 moves ConfigAdmin onto PageHeader."
+    },
+    {
+      "doc": "ai-console",
+      "kind": "pending-doc",
+      "box": "L1-L3",
+      "reason": "PLAN-page-docs D1-D3 wrote the English ai-console.md; its 12 translations arrive in boxes L1-L3, and the rows' anchors are already checked against the English source."
+    },
+    {
+      "doc": "portal-notifications",
+      "kind": "pending-doc",
+      "box": "L1-L3",
+      "reason": "PLAN-page-docs D1-D3 wrote the English portal-notifications.md; its 12 translations arrive in boxes L1-L3, and the rows' anchors are already checked against the English source."
+    },
+    {
+      "doc": "partner-portal",
+      "kind": "pending-doc",
+      "box": "L1-L3",
+      "reason": "PLAN-page-docs D1-D3 wrote the English partner-portal.md; its 12 translations arrive in boxes L1-L3, and the rows' anchors are already checked against the English source."
+    },
+    {
+      "doc": "admin-portal",
+      "kind": "pending-doc",
+      "box": "L1-L3",
+      "reason": "PLAN-page-docs D1-D3 wrote the English admin-portal.md; its 12 translations arrive in boxes L1-L3, and the rows' anchors are already checked against the English source."
+    }
+  ]
+}
