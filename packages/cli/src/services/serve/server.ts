@@ -453,7 +453,7 @@ export function createServeApp(deps: ServeDeps): Hono {
         // The response closes at the result line; the end report may take minutes against a slow
         // account server, so it finishes in the background, still counted by the busy counter so the
         // container is not stopped mid-delivery.
-        if (ended) void busy.track(() => ended);
+        if (ended !== undefined) void busy.track(() => ended);
       }
     }
   });

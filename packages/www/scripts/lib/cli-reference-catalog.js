@@ -41,10 +41,6 @@ const LOCAL_GROUPS = [
 // The CLI renamed `legal credits` and `server cert` without moving their locale keys: a renamed command keeps the key path its description and options were written under. DOC_ALIASES maps each renamed doc path to the real key path, and `tk` resolves any doc path to its key path by the longest matching prefix.
 const DOC_ALIASES = {};
 
-function kebabToCamel(str) {
-  return str.replaceAll(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
-}
-
 export function tk(docPath) {
   let best = null;
   for (const prefix of Object.keys(DOC_ALIASES)) {
