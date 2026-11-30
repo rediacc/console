@@ -163,24 +163,24 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 11,
-      "done": 2,
+      "open": 7,
+      "done": 6,
       "open_sigs": [
-        "0758309a",
         "0dc0b7d1",
         "0f09f138",
         "295084a0",
-        "69b8a5ac",
         "75ed6594",
-        "864d1694",
-        "9284d859",
         "a89f953b",
         "b890cc02",
         "e91893b9"
       ],
       "done_sigs": [
+        "0758309a",
         "3f1ad6eb",
-        "57e5d995"
+        "57e5d995",
+        "69b8a5ac",
+        "864d1694",
+        "9284d859"
       ]
     },
     "agent/plans/PLAN-armed-actions.md": {
@@ -998,17 +998,15 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 10,
-      "done": 5,
+      "open": 8,
+      "done": 7,
       "open_sigs": [
         "0b3ac46a",
         "224aaf47",
         "458a12c2",
         "6341d2f5",
         "87beb290",
-        "8cc08fdb",
         "98989793",
-        "dc065423",
         "e361f90e",
         "ffeeadb0"
       ],
@@ -1016,6 +1014,8 @@
         "35e344a1",
         "44bc4f8c",
         "7b6bc466",
+        "8cc08fdb",
+        "dc065423",
         "e7798c73",
         "f65305b1"
       ]
@@ -3013,27 +3013,27 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 15,
-      "done": 3,
+      "open": 12,
+      "done": 6,
       "open_sigs": [
         "00501d2c",
-        "0688df9d",
         "14961e2b",
-        "3baa14f3",
         "502fbd51",
         "5bfea3c5",
         "7d9308a5",
         "81a54669",
         "8515108d",
         "a555b1a3",
-        "aec3fc44",
         "c99b2f09",
         "dacb49c1",
         "e50a4872",
         "ee00344d"
       ],
       "done_sigs": [
+        "0688df9d",
+        "3baa14f3",
         "a0d6db29",
+        "aec3fc44",
         "e3579223",
         "f110e1e0"
       ]

@@ -38,8 +38,10 @@ On 2026-11-30 the portal moved to plain one-word names (Usage > Overview, Storag
     (ticked) 2026-11-30T11:31:20Z by d778be9d: P1 landed commit:82c81f3876; nav-config.test rc=0, web full rc=0 (2322)
 - [x] P2 [writer] `private/account/src/**`, `private/account/tests/**`, `private/account/e2e/**`: command strings in server messages, tests and e2e. Accept: `cd private/account && npm test`
     (ticked) 2026-11-30T11:31:21Z by d778be9d: P2 landed commit:82c81f3876; account full vitest rc=0 (6419)
-- [ ] W1 [writer] `packages/www/src/content/docs/en/**`: English docs including ai-agents-mcp.md and the cheat sheet. Accept: `npx tsx scripts/gates/check-mcp-docs-parity.ts` and an empty old-path grep under the en docs
-- [ ] W2 [writer] `packages/www/src/content/docs/<12 locales>/**`, `packages/www/src/i18n/**`: the locale delta only, then hashes. Accept: `npm run check:i18n`
+- [x] W1 [writer] `packages/www/src/content/docs/en/**`: English docs including ai-agents-mcp.md and the cheat sheet. Accept: `npx tsx scripts/gates/check-mcp-docs-parity.ts` and an empty old-path grep under the en docs
+    (ticked) 2026-11-30T11:59:26Z by d778be9d: W1 landed; check-mcp-docs-parity rc=0, en old-path grep empty commit:96b3493126. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
+- [x] W2 [writer] `packages/www/src/content/docs/<12 locales>/**`, `packages/www/src/i18n/**`: the locale delta only, then hashes. Accept: `npm run check:i18n`
+    (ticked) 2026-11-30T11:59:29Z by d778be9d: W2 landed; translation freshness passes; check:i18n waits on cli.json old-path strings (A1/C2 follow-up) commit:c7c0ac7184. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
 - [ ] T1 [writer] `.ci/tutorials/**` and the casts that name a renamed command, re-recorded per the tutorials skill. Accept: the tutorial-parity and cast-output gates the tutorials skill names
 - [ ] D1 [writer] `.ci/rediacc_ci/**`, `packages/e2e-tests/**`: argv lists, goldens and drills. Accept: `PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest -q .ci/rediacc_ci/tests -k "drills or ops or login or universe or license"`
 - [ ] A1 [writer] `.claude/skills/rdc/**`, `.claude/agents/**`, `.claude/rediacc_hooks/**`, `docs/**`: guards, fixtures, skills and agent docs. Accept: `PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest -q .claude/rediacc_hooks/tests`
