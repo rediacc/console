@@ -348,12 +348,20 @@ def test_compare_agrees_with_sort_v_over_the_whole_corpus() -> None:
 
     Run as ONE case over the product rather than parametrized, because the corpus is derived from the pins file and a parametrized id list would be recomputed at collection time on every run of a suite that has hundreds of pairs.
     """
+    # One `sort -V` over the corpus instead of one shell per pair: `sort -V -C` on two lines judges with the same comparison (last-resort byte compare included) that orders the full sort, so a <= b exactly when a's rank is at most b's; the pair predicate stays as the control on a sample.
+    corpus = sorted(set(_version_corpus()))
+    rc, out, err = _bash("printf '%%s\\n' %s | sort -V" % " ".join(_q(v) for v in corpus))
+    assert rc == 0, err
+    rank = {v: i for i, v in enumerate(out.splitlines())}
+    assert set(rank) == set(corpus), "sort -V returned a different set of lines"
     disagreements = [
-        (a, b)
-        for a, b in _pairs()
-        if (toolchain.compare(a, b) <= 0) is not _sort_v_says_ordered(a, b)
+        (a, b) for a, b in _pairs() if (toolchain.compare(a, b) <= 0) is not (rank[a] <= rank[b])
     ]
     assert disagreements == []
+    # Control: the rank agrees with the per-pair predicate the bash call sites use, on every pair that involves the first and last versions.
+    edge = {corpus[0], corpus[-1]}
+    for a, b in (p for p in _pairs() if edge & set(p)):
+        assert (rank[a] <= rank[b]) is _sort_v_says_ordered(a, b), (a, b)
 
 
 def test_the_corpus_would_catch_a_string_compare() -> None:
