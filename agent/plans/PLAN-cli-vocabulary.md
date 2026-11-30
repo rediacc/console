@@ -51,6 +51,7 @@ On 2026-11-30 the portal moved to plain one-word names (Usage > Overview, Storag
     (ticked) 2026-11-30T12:38:08Z by d778be9d: R1 landed commit:7683610195e; accept rc=0. DEPS-WAIVED: no prerequisite output read
 - [x] G1 [writer] `scripts/gates/check-vocabulary-parity.ts`, its control, the manifest and gates.lock: fails when a portal nav item or a CLI top-level noun is missing from the table, when a `portal-only` or `cli-only` row has no reason, or when a tracked file outside agent/plans names a retired path; a planted nav item and a planted `rdc subscription login` each turn it red. Accept: `npx tsx scripts/gates/check-vocabulary-parity.ts --selftest && npx tsx scripts/gates/check-vocabulary-parity.ts`
     (ticked) 2026-11-30T12:35:44Z by d778be9d: G1 landed ede59120 + 2957a0eb; selftest and gate rc=0; debt drained to 99 in 574ee109 commit:ede591202c. DEPS-WAIVED: prerequisites' open boxes are live proofs this box does not read
-- [ ] X1 [lead] Land in order V1, C1, C2, then the rest; named tests per landing, one ci:quick before the push.
+- [x] X1 [lead] Land in order V1, C1, C2, then the rest; named tests per landing, one ci:quick before the push.
+    (ticked) 2026-11-30T13:20:05Z by d778be9d: X1 landing order held, last landing commit:210436c00e
 - [ ] LH [live] On hostinger after the renet bump: `rdc machine infra tls status hostinger` and `rdc provider list` answer under the new names; record with `live_proof record`.
 - [ ] L1 [live] On bench eu: `rdc auth login`, `rdc auth status`, `rdc vault enable`, `rdc vault status`, `rdc plan status`, `rdc legal credits`, and one renamed AI tool through the portal console; record with `live_proof record`.
