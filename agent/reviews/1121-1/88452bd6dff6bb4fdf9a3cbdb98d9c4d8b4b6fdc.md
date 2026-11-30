@@ -22,7 +22,7 @@ Body-Sig: 351f9e4ddcab9c48
 Anchor: in-diff
 Claim: A retried bootstrap-session fetch of an already-confirmed recovery use calls runRecoveryAlert with confirmedAt null, and the notice upsert (config-recovery-alert.service.ts:102) replaces the whole payload, so a confirmation the client already reported is cleared from every member's notice.
 Class: other
-Resolution: open
+Resolution: not-a-bug | the described path cannot happen: a fetch after confirmation opens a new use with its own dedupe key; the real background race (a late waitUntil alert clearing confirmedAt) is fixed in account d38018d0 at private/account/src/services/config-recovery-alert.service.ts:13 with two tests in tests/integration/config-recovery-unlock.test.ts | d778be9d 2026-11-30T23:17:30Z
 
 ### 88452bd6.2 [medium] tests/integration/config-recovery-unlock.test.ts:421
 Anchor: in-diff
