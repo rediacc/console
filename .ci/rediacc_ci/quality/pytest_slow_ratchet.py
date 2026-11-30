@@ -4,6 +4,8 @@ WHY (PLAN-ciquick-cpu.md Fix C). The 594 tests over 5 s took 68% of pytest time,
 
 THE TIME IS THE MEDIAN OF THE RUNS GIVEN, OR THE FASTEST RE-TIME. One junit run on a loaded machine reads a 4 s test as 12 s, so the caller may pass several `--junit` files (one per run) and each test is judged on its median across the runs that contain it. One file is judged as it stands. `check_pytest.slow_ratchet` passes the parallel run as `--junit` and two serial re-runs of the `confirm_candidates` it named as `--confirm`; a test a re-time holds is judged on its fastest re-time alone (`read_timing` states why the parallel run gets no vote there).
 
+THE RE-TIMES ARE TAKEN ON A QUIET MACHINE (finding #c48ffcf5, 2026-11-30). CPU seconds stretch under load on a hybrid SMT machine (`pytest_slow_quiet` measures it), so `check_pytest.slow_ratchet` waits for the machine to go quiet before each re-time and records the load each one ran under in `<stem>.load.json` beside its junit. Contention only adds time, so the fastest re-time still decides; a test over the threshold in every re-time is confirmed when one of them ran quiet, and otherwise still fails, with the finding naming the load it was read under.
+
 THE ALLOWLIST ONLY SHRINKS. A listed test that no longer runs over the threshold is reported as stale (`pytest-slow-stale`) and fails only under `--strict-stale`, because a run over a subset of the suite cannot tell "faster" from "not collected". Dropping the entry is how the baseline shrinks; adding one needs a reason that names why the test cannot be made fast.
 
 A TEST IS JUDGED ON ITS OWN TIME: its call, plus the setup that is not shared-fixture setup. junit's `time` is setup + call + teardown, so a module fixture's setup lands on the first test of its module (`test_githook_generated_artifacts` charged its 13 s `world` fixture to a test whose call took 2-4 s). The `pytest_phase_timing` plugin writes each run's phases to `<junit stem>.phases.json` beside the junit, and a test found there is judged on `setup - shared_setup + call`: function-scoped and autouse fixture setup stays the test's, any wider-scoped fixture's setup does not. Teardown is judged the same way (`teardown - shared_teardown`): a function-scoped fixture's own teardown is the test's, and a module fixture's teardown, which lands on the module's last test, is not. The shared time is printed per junit classname (a test file, or a test class within it) as information, the share no test is judged on. A junit with no phase file beside it, or a case its phase file lacks, is judged on the junit time, and the ratchet says so: a missing measurement never passes a test silently.
@@ -25,6 +27,7 @@ import typing
 from rediacc_ci import log, paths
 from rediacc_ci.core import xml_trusted
 from rediacc_ci.policy_paths import policy_path
+from rediacc_ci.quality import pytest_slow_quiet
 
 if typing.TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
@@ -127,6 +130,10 @@ class Timing:
     # Secondary column: each test's wall seconds beside the judged time (absent when no sample the judged time rests on carried a usable wall time: every parallel sample, or, for a re-timed test, the fastest re-time alone), and whether the judged time is CPU. Never part of the verdict.
     wall: dict[str, float] = dataclasses.field(default_factory=dict)
     cpu_judged: set[str] = dataclasses.field(default_factory=set)
+    # Per re-timed test, the load each of its re-times ran under: `(cores other processes kept busy, the quiet limit)`, None for a load not recorded (`pytest_slow_quiet`).
+    retime_loads: dict[str, list[tuple[float | None, float | None]]] = dataclasses.field(
+        default_factory=dict
+    )
 
 
 # One sample per run: (judged seconds, wall seconds or None when its wall fields are unusable, judged on CPU).
@@ -197,8 +204,14 @@ def read_timing(junits: Iterable[pathlib.Path], confirms: Iterable[pathlib.Path]
     for junit in junits:
         _read_run(junit, samples, shared_samples, notes)
     retimed: dict[str, list[Sample]] = {}
+    retime_loads: dict[str, list[tuple[float | None, float | None]]] = {}
     for junit in confirms:
-        _read_run(junit, retimed, shared_samples, notes, skip_failed=True)
+        one: dict[str, list[Sample]] = {}
+        _read_run(junit, one, shared_samples, notes, skip_failed=True)
+        load = pytest_slow_quiet.read_load(junit)
+        for node, times in one.items():
+            retimed.setdefault(node, []).extend(times)
+            retime_loads.setdefault(node, []).extend([load] * len(times))
     durations = {node: statistics.median(t[0] for t in times) for node, times in samples.items()}
     wall = {
         node: statistics.median(known)
@@ -220,6 +233,7 @@ def read_timing(junits: Iterable[pathlib.Path], confirms: Iterable[pathlib.Path]
         durations=durations,
         wall=wall,
         cpu_judged=cpu_judged,
+        retime_loads=retime_loads,
         shared={node: statistics.median(times) for node, times in shared_samples.items()},
         notes=notes,
     )
@@ -331,6 +345,24 @@ def describe_time(node: str, timing: Timing) -> str:
     return "%.1f s wall" % seconds
 
 
+def describe_load(node: str, timing: Timing) -> str:
+    """For a re-timed test over the threshold: whether a quiet re-time confirmed it, or every re-time ran under load (finding #c48ffcf5). Empty for a test that was not re-timed."""
+    loads = timing.retime_loads.get(node)
+    if not loads:
+        return ""
+    if any(pytest_slow_quiet.is_quiet(*load) for load in loads):
+        quiet = min(o for o, lim in loads if pytest_slow_quiet.is_quiet(o, lim) and o is not None)
+        return "; confirmed by a re-time on a quiet machine (others busy %.1f core(s))" % quiet
+    known = [(o, lim) for o, lim in loads if o is not None and lim is not None]
+    if not known:
+        return "; no re-time recorded the machine's load, so this reading may be contention: re-run the gate on a quiet machine before treating it as the test's own cost"
+    least = min(known)
+    return (
+        "; every re-time ran on a busy machine (others busy at least %.1f core(s), quiet is <= %.1f), so this reading may be contention: re-run the gate on a quiet machine before treating it as the test's own cost"
+        % least
+    )
+
+
 def finding_key(rule: str, node: str) -> str:
     key = "%s:%s" % (rule, _KEY_UNSAFE_RE.sub("#", node))
     if len(key) > 200:
@@ -383,8 +415,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     slow, stale = over_threshold(durations, allowed, args.threshold)
     for node, _seconds in slow:
         print(
-            "pytest-slow-ratchet: %s took %s (> %g s); make it fast, or list it in %s with a reason"
-            % (node, describe_time(node, timing), args.threshold, ALLOW_NAME),
+            "pytest-slow-ratchet: %s took %s (> %g s)%s; make it fast, or list it in %s with a reason"
+            % (
+                node,
+                describe_time(node, timing),
+                args.threshold,
+                describe_load(node, timing),
+                ALLOW_NAME,
+            ),
             file=sys.stderr,
         )
         log.emit_finding(finding_key("pytest-slow", node))
@@ -403,6 +441,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     failed = bool(slow or problems or (stale and args.strict_stale))
     judged_cpu = sum(1 for n in durations if n in timing.cpu_judged)
+    if args.confirm:
+        quiet_runs = sum(
+            1 for j in args.confirm if pytest_slow_quiet.is_quiet(*pytest_slow_quiet.read_load(j))
+        )
+        print(
+            "pytest-slow-ratchet: %d re-time(s), %d on a quiet machine; %d test(s) re-timed"
+            % (len(args.confirm), quiet_runs, len(timing.retime_loads))
+        )
     print(
         "pytest-slow-ratchet: %d test(s) judged over %d run(s) (%d on CPU time, %d on wall time); %d unlisted over %g s, %d stale entries"
         % (

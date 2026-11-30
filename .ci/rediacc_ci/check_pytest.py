@@ -67,7 +67,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from rediacc_ci import core_lease, gitx, log, paths, proc, pytest_impact
 from rediacc_ci.controls import Controls
 from rediacc_ci.core import xml_trusted
-from rediacc_ci.quality import pytest_slow_ratchet
+from rediacc_ci.quality import pytest_slow_quiet, pytest_slow_ratchet
 
 # See the module docstring for why this is a constant and floor 2 is not.
 MIN_TESTS = 150
@@ -371,8 +371,8 @@ def phase_args(junit: pathlib.Path) -> list[str]:
     return ["-p", PHASE_PLUGIN, "--phase-timing", str(pytest_slow_ratchet.phases_path(junit))]
 
 
-# Serial re-runs of the tests the parallel run judged slow; the ratchet judges a candidate on its fastest re-time, so it fails only when every re-time is over the threshold (`pytest_slow_ratchet.read_timing` states why the parallel run gets no vote).
-SLOW_CONFIRM_RUNS = 2
+# Serial re-runs of the tests the parallel run judged slow; the ratchet judges a candidate on its fastest re-time, so it fails only when every re-time is over the threshold (`pytest_slow_ratchet.read_timing` states why the parallel run gets no vote). Three, not two (#c48ffcf5): a test whose own cost sits near the threshold read 9.4-11.3 s of CPU in four idle runs, and each further round re-times only the tests still over.
+SLOW_CONFIRM_RUNS = 3
 
 
 def still_open(confirm: pathlib.Path, asked: list[str], root: pathlib.Path) -> list[str]:
@@ -389,7 +389,9 @@ def still_open(confirm: pathlib.Path, asked: list[str], root: pathlib.Path) -> l
 def slow_ratchet(junit: pathlib.Path, pytest_bin: str, root: pathlib.Path) -> int:
     """Run the slow-test ratchet over the junit this run just wrote: 0 clean, 1 a test over 10 s that `pytest-slow-allow.json` does not list, 2 no verdict (no test case in the junit). Anything but 0 fails the gate, so a passing run that wrote no readable junit cannot go green past it.
 
-    An unlisted test over the threshold in the parallel run is re-timed in up to `SLOW_CONFIRM_RUNS` serial runs first, and judged on its fastest re-time. Each re-run after the first takes only the tests `still_open` names, since a re-time at or under the threshold already decides a test whatever a later one reads. The re-runs write their junits to a temp directory, never the tree; a re-run that writes none adds no sample, so the parallel time stands."""
+    An unlisted test over the threshold in the parallel run is re-timed in up to `SLOW_CONFIRM_RUNS` serial runs first, and judged on its fastest re-time. Each re-run after the first takes only the tests `still_open` names, since a re-time at or under the threshold already decides a test whatever a later one reads. The re-runs write their junits to a temp directory, never the tree; a re-run that writes none adds no sample, so the parallel time stands.
+
+    Each re-time waits for the machine to go quiet first (`pytest_slow_quiet.wait_for_quiet`, at most `pytest_slow_quiet.WAIT_BUDGET_S` across the rounds) and records the load it ran under beside its junit, so a reading over the threshold is believed only when it was taken on a quiet machine (#c48ffcf5)."""
     nodeids = pytest_slow_ratchet.confirm_candidates(junit, root)
     with tempfile.TemporaryDirectory(prefix="pytest-slow-confirm-") as scratch:
         confirms: list[pathlib.Path] = []
@@ -399,15 +401,25 @@ def slow_ratchet(junit: pathlib.Path, pytest_bin: str, root: pathlib.Path) -> in
                 % (len(nodeids), pytest_slow_ratchet.THRESHOLD_S, SLOW_CONFIRM_RUNS)
             )
         pending = nodeids
+        budget_end = time.monotonic() + pytest_slow_quiet.WAIT_BUDGET_S
         for run in range(1, SLOW_CONFIRM_RUNS + 1 if nodeids else 1):
             if not pending:
                 break
             confirm = pathlib.Path(scratch) / ("slow-confirm-%d.xml" % run)
+            wait = pytest_slow_quiet.wait_for_quiet(max(0.0, budget_end - time.monotonic()))
+            print(
+                "info: pytest-slow: re-time %d (%d test(s)): %s"
+                % (run, len(pending), wait.describe())
+            )
+            meter = pytest_slow_quiet.Meter()
+            meter.start()
             run_pytest(
                 pytest_bin,
                 root,
                 ["-n", "0", "--junitxml", str(confirm), *phase_args(confirm), *pending],
             )
+            others, limit = meter.stop()
+            pytest_slow_quiet.write_load(confirm, others, limit, wait)
             confirms.append(confirm)
             pending = still_open(confirm, pending, root)
         return pytest_slow_ratchet.main(

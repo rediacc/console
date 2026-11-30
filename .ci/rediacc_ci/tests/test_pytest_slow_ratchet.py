@@ -10,6 +10,7 @@ import pytest
 
 from rediacc_ci.policy_paths import policy_path
 from rediacc_ci.quality import pytest_phase_timing as plugin
+from rediacc_ci.quality import pytest_slow_quiet as quiet
 from rediacc_ci.quality import pytest_slow_ratchet as ratchet
 
 
@@ -614,3 +615,207 @@ def test_the_wall_median_covers_only_the_samples_that_carry_a_wall(tmp_path):
         [_cpu_run(tmp_path / "a.xml", 12.0, 19.0), _cpu_run_unusable_wall(tmp_path / "b.xml", 12.0)]
     )
     assert timing.wall[node] == pytest.approx(19.0)
+
+
+def _loaded_run(path: pathlib.Path, own: float, others: float | None) -> pathlib.Path:
+    """A re-time of `own` s that ran while other processes kept `others` cores busy (None: no load recorded), the quiet limit 2.0."""
+    junit = _phased_run(path, own)
+    wait = quiet.Wait(
+        quiet=others is not None and others <= 2.0, waited_s=0.0, busy=others, limit=2.0
+    )
+    quiet.write_load(junit, others, None if others is None else 2.0, wait)
+    return junit
+
+
+def test_a_slow_reading_from_a_quiet_re_time_is_named_confirmed(tmp_path, capsys):
+    """#c48ffcf5: a test over the threshold in a re-time taken on a quiet machine is its own cost, and the finding says so."""
+    parallel = _phased_run(tmp_path / "p.xml", 33.5)
+    retimes = [
+        _loaded_run(tmp_path / "c1.xml", 12.0, 9.0),
+        _loaded_run(tmp_path / "c2.xml", 11.0, 0.5),
+    ]
+    rc, out = _run(
+        tmp_path, capsys, [parallel], [], *[a for j in retimes for a in ("--confirm", str(j))]
+    )
+    assert rc == 1
+    assert (
+        "test_retimed took 11.0 s wall (> 10 s); confirmed by a re-time on a quiet machine (others busy 0.5 core(s))"
+        in out.err
+    )
+    assert "2 re-time(s), 1 on a quiet machine; 1 test(s) re-timed" in out.out
+
+
+def test_control_a_slow_reading_from_busy_re_times_still_fails_and_names_the_load(tmp_path, capsys):
+    """Unchecked is not a pass: every re-time ran with 9 and 7 cores busy elsewhere, so the reading may be contention, and the test still fails with the load named."""
+    parallel = _phased_run(tmp_path / "p.xml", 33.5)
+    retimes = [
+        _loaded_run(tmp_path / "c1.xml", 12.0, 9.0),
+        _loaded_run(tmp_path / "c2.xml", 11.0, 7.0),
+    ]
+    rc, out = _run(
+        tmp_path, capsys, [parallel], [], *[a for j in retimes for a in ("--confirm", str(j))]
+    )
+    assert rc == 1
+    assert (
+        "every re-time ran on a busy machine (others busy at least 7.0 core(s), quiet is <= 2.0)"
+        in out.err
+    )
+    assert "::finding::pytest-slow:pkg.test_mod::test_retimed" in out.err
+    assert "2 re-time(s), 0 on a quiet machine" in out.out
+
+
+def test_control_a_re_time_without_a_load_record_is_named_unrecorded(tmp_path, capsys):
+    parallel = _phased_run(tmp_path / "p.xml", 33.5)
+    retime = _loaded_run(tmp_path / "c1.xml", 12.0, None)
+    rc, out = _run(tmp_path, capsys, [parallel], [], "--confirm", str(retime))
+    assert rc == 1
+    assert "no re-time recorded the machine's load" in out.err
+
+
+def test_control_a_fast_busy_re_time_passes_since_contention_only_adds_time(tmp_path, capsys):
+    parallel = _phased_run(tmp_path / "p.xml", 33.5)
+    retime = _loaded_run(tmp_path / "c1.xml", 6.0, 9.0)
+    rc, out = _run(tmp_path, capsys, [parallel], [], "--confirm", str(retime))
+    assert rc == 0, out.err
+
+
+# `pytest_slow_quiet` (#c48ffcf5): the re-times wait for a quiet machine and record the load they ran under. The machine is a fake `/proc/stat` (a sequence of samples) and the clock a counter, so no test waits on the real machine; one test reads the real `/proc/stat` once, as the control that the parser fits the kernel's format.
+
+REAL_SHAPE = (
+    "cpu  278992835 8880823 58983855 552594595 2524795 0 452008 0 18611131 0\n"
+    "cpu0 10236655 332440 2614396 23500103 115275 0 37446 0 758731 0\n"
+    "cpu1 10321973 366771 2105556 24666742 80202 0 43994 0 402917 0\n"
+    "intr 1 2 3\n"
+)
+
+
+def test_parse_stat_reads_busy_total_and_the_cpu_count():
+    sample = quiet.parse_stat(REAL_SHAPE)
+    assert sample is not None
+    busy = 278992835 + 8880823 + 58983855 + 0 + 452008 + 0
+    assert sample.busy == busy
+    assert sample.total == busy + 552594595 + 2524795
+    assert sample.cpus == 2
+
+
+@pytest.mark.parametrize(
+    "text", ["", "intr 1 2\n", "cpu  1 2 x 4 5\ncpu0 1 2 3 4 5\n", "cpu  1 2 3 4 5\n"]
+)
+def test_control_a_stat_without_an_aggregate_line_or_a_cpu_line_is_unreadable(text):
+    assert quiet.parse_stat(text) is None
+
+
+def test_control_the_real_proc_stat_parses_when_present():
+    if not pathlib.Path("/proc/stat").exists():
+        pytest.skip("no /proc/stat on this platform")
+    sample = quiet.read_sample()
+    assert sample is not None
+    assert sample.cpus >= 1
+    assert sample.total >= sample.busy > 0
+
+
+def test_busy_cores_is_the_busy_share_of_every_cpu():
+    a = quiet.Sample(busy=100, total=1000, cpus=8)
+    b = quiet.Sample(busy=500, total=2000, cpus=8)
+    assert quiet.busy_cores(a, b) == pytest.approx(3.2)
+    assert quiet.busy_cores(a, a) is None, "no time passed is no reading"
+    assert quiet.busy_cores(None, b) is None
+    assert quiet.busy_cores(a, quiet.Sample(busy=500, total=2000, cpus=4)) is None
+
+
+def test_the_quiet_limit_is_a_quarter_of_the_cpus_and_at_least_one():
+    assert quiet.quiet_limit(24) == 6.0
+    assert quiet.quiet_limit(2) == 1.0
+
+
+def _machine(busy_per_window: list[float], cpus: int = 8):
+    """A reader whose consecutive windows (two reads each) show `busy_per_window[i]` busy cores, the last value repeating."""
+    busy = 0.0
+    total = 0
+    reads = 0
+
+    def read() -> quiet.Sample:
+        nonlocal busy, total, reads
+        reads += 1
+        if reads % 2 == 0:
+            window = min(reads // 2 - 1, len(busy_per_window) - 1)
+            busy += busy_per_window[window] * 100
+            total += cpus * 100
+        return quiet.Sample(busy=int(busy), total=total, cpus=cpus)
+
+    return read
+
+
+class _Clock:
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+
+def test_wait_for_quiet_waits_out_a_busy_spell_and_reports_how_long():
+    clock = _Clock()
+    wait = quiet.wait_for_quiet(
+        60, read=_machine([7.0, 7.0, 7.0, 1.0]), sleep=clock.sleep, clock=clock, poll_s=1.0
+    )
+    assert wait.quiet is True
+    assert wait.waited_s == pytest.approx(4.0)
+    assert wait.busy == pytest.approx(1.0)
+    assert "quiet after 4 s" in wait.describe()
+
+
+def test_control_wait_for_quiet_gives_up_at_its_budget_and_says_it_is_busy():
+    clock = _Clock()
+    wait = quiet.wait_for_quiet(5, read=_machine([7.0]), sleep=clock.sleep, clock=clock, poll_s=1.0)
+    assert wait.quiet is False
+    assert wait.waited_s == pytest.approx(5.0)
+    assert "did not go quiet within 5 s" in wait.describe()
+
+
+def test_control_a_quiet_machine_is_not_waited_on_past_one_window():
+    clock = _Clock()
+    wait = quiet.wait_for_quiet(
+        60, read=_machine([0.5]), sleep=clock.sleep, clock=clock, poll_s=1.0
+    )
+    assert (wait.quiet, wait.waited_s) == (True, pytest.approx(1.0))
+
+
+def test_an_unreadable_load_is_unknown_never_quiet():
+    clock = _Clock()
+    wait = quiet.wait_for_quiet(60, read=lambda: None, sleep=clock.sleep, clock=clock)
+    assert wait.quiet is None
+    assert "cannot be read" in wait.describe()
+
+
+def test_the_meter_takes_the_re_times_own_cpu_out_of_the_machines_load():
+    """The re-time's own tree used 2 cores for the 10 s window, the machine 5: the others kept 3 busy. Without the subtraction a heavy test would read its own children as the machine's load."""
+    reads = iter(
+        [quiet.Sample(busy=0, total=0, cpus=8), quiet.Sample(busy=5000, total=8000, cpus=8)]
+    )
+    own = iter([100.0, 120.0])
+    clock = iter([0.0, 10.0])
+    meter = quiet.Meter(
+        read=lambda: next(reads), own_cpu=lambda: next(own), clock=lambda: next(clock)
+    )
+    meter.start()
+    others, limit = meter.stop()
+    assert others == pytest.approx(3.0)
+    assert limit == 2.0
+
+
+def test_the_load_record_round_trips_beside_its_junit(tmp_path):
+    junit = tmp_path / "slow-confirm-1.xml"
+    wait = quiet.Wait(quiet=True, waited_s=3.0, busy=0.5, limit=2.0)
+    quiet.write_load(junit, 1.5, 2.0, wait)
+    assert quiet.load_path(junit).name == "slow-confirm-1.load.json"
+    assert quiet.read_load(junit) == (1.5, 2.0)
+    assert quiet.is_quiet(*quiet.read_load(junit))
+    quiet.write_load(junit, None, None, wait)
+    assert quiet.read_load(junit) == (None, None)
+    assert not quiet.is_quiet(None, None), "an unknown load is not a quiet one"
+    assert quiet.read_load(tmp_path / "absent.xml") == (None, None)
+    assert not quiet.is_quiet(2.5, 2.0)
