@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AiApprovalSubmit } from '../../serve/ai-routes.js';
 import {
+  AI_APPROVAL_ANSWERED,
   AI_APPROVAL_COMMAND_MISMATCH,
   AI_APPROVAL_UNKNOWN,
   AiApprovalLedger,
@@ -58,14 +59,36 @@ describe('AiApprovalLedger', () => {
     expect(ledger.takeGrant(principal, 'conv-1', DELETE_SHOP)).toBe(false);
   });
 
-  it('refuses a reused token', async () => {
+  it('refuses a reused token, explaining to its holder that it was already answered', async () => {
     const { ledger, token } = issued();
     expect(await ledger.submit(answer(token))).toEqual({ ok: true });
     expect(await ledger.submit(answer(token))).toMatchObject({
       ok: false,
-      status: 404,
-      code: AI_APPROVAL_UNKNOWN,
+      status: 409,
+      code: AI_APPROVAL_ANSWERED,
+      message: 'This command was already approved; an approved command runs once.',
     });
+    // Another conversation or tool call presenting the spent token still learns nothing.
+    for (const over of [{ conversationId: 'conv-2' }, { toolCallId: 'call-2' }]) {
+      expect(await ledger.submit(answer(token, over))).toMatchObject({
+        status: 404,
+        code: AI_APPROVAL_UNKNOWN,
+      });
+    }
+    // The second answer left no second grant.
+    expect(ledger.takeGrant(principal, 'conv-1', DELETE_SHOP)).toBe(true);
+    expect(ledger.takeGrant(principal, 'conv-1', DELETE_SHOP)).toBe(false);
+  });
+
+  it('names a rejection on a repeated answer of a rejected token', async () => {
+    const { ledger, token } = issued();
+    expect(await ledger.submit(answer(token, { decision: 'reject' }))).toEqual({ ok: true });
+    expect(await ledger.submit(answer(token))).toMatchObject({
+      status: 409,
+      code: AI_APPROVAL_ANSWERED,
+      message: 'This command was already rejected; nothing ran.',
+    });
+    expect(ledger.takeGrant(principal, 'conv-1', DELETE_SHOP)).toBe(false);
   });
 
   it('refuses a token for another command, and keeps it pending for its own', async () => {

@@ -32,6 +32,7 @@ import {
   WK_OPENAI_API_BASE,
 } from '@rediacc/shared/config/well-known.generated';
 import {
+  AI_APPROVAL_ANSWERED,
   AI_APPROVAL_COMMAND_MISMATCH,
   AI_APPROVAL_UNKNOWN,
   AiApprovalLedger,
@@ -48,6 +49,7 @@ import {
   AgentSessionUnavailable,
 } from '../agent-grant-session.js';
 import { AI_APPROVAL_STEPUP_REQUIRED } from '../ai-approval.js';
+import { AI_APPROVAL_SPENT } from '../ai-chat-resume.js';
 import { AI_GRANT_UNAVAILABLE } from '../ai-chat-tools.js';
 import {
   AI_MODE_DISABLED,
@@ -1241,6 +1243,71 @@ describe('the approval token, end to end', () => {
     expect(started()).toBe(1);
   });
 
+  describe('the resume turn after an approval (operator report 2026-11-30, bench-eu)', () => {
+    /** The first turn proposes the command; every later turn only answers in text, so any dispatch is the resume's own. */
+    function proposeOnce(): Pick<AiChatDeps, 'createModel'> {
+      let turns = 0;
+      return {
+        createModel: () => {
+          turns += 1;
+          return new MockLanguageModelV4({
+            doStream:
+              turns === 1
+                ? [toolCallStep(toolOf.name, toolOf.input), textStep('Held.')]
+                : [textStep('Done.')],
+          });
+        },
+      };
+    }
+
+    function resumeOf(held: { toolCallId: string }) {
+      return {
+        ...CHAT,
+        resume: { calls: [{ toolCallId: held.toolCallId, tool: toolOf.name, input: toolOf.input }] },
+      };
+    }
+
+    it('holds a call, approves it, and the resume runs it once under the held tool call id', async () => {
+      const holding = flow(OPEN, { chat: proposeOnce() });
+      const held = { held: await pendingApproval(holding.hono) };
+      expect((await post(holding.hono, AI_ROUTES.approval, answer(held.held))).status).toBe(200);
+      expect(holding.started()).toBe(0);
+      const resumed = aiEvents(await lines(await chat(holding.hono, resumeOf(held.held))));
+      const forCall = resumed.filter((e) => e.toolCallId === held.held.toolCallId);
+      expect(forCall.map((e) => e.type)).toEqual(['tool_call', 'tool_result']);
+      // It ran (the test executor answers every run with a failure), rather than being refused or held.
+      expect((forCall[1]?.output as { status?: string }).status).toBe('failed');
+      expect(resumed.map((e) => e.type)).not.toContain('approval_required');
+      expect(holding.started()).toBe(1);
+      for (const event of resumed) AiEventSchema.parse(event);
+
+      // A second resume of the same call runs nothing and mints no fresh approval card.
+      const again = aiEvents(await lines(await chat(holding.hono, resumeOf(held.held))));
+      expect(again.find((e) => e.type === 'tool_result')).toMatchObject({
+        ok: false,
+        output: { status: 'refused', code: AI_APPROVAL_SPENT },
+      });
+      expect(again.map((e) => e.type)).not.toContain('approval_required');
+      expect(holding.started()).toBe(1);
+      // A second click on the card explains the call was already answered.
+      expect(await post(holding.hono, AI_ROUTES.approval, answer(held.held))).toMatchObject({
+        status: 409,
+        body: { code: AI_APPROVAL_ANSWERED },
+      });
+    });
+
+    it('control: a resume with no approval runs nothing', async () => {
+      const { hono, started } = flow(OPEN, { chat: proposeOnce() });
+      const held = await pendingApproval(hono);
+      const events = aiEvents(await lines(await chat(hono, resumeOf(held))));
+      expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
+        ok: false,
+        output: { code: AI_APPROVAL_SPENT },
+      });
+      expect(started()).toBe(0);
+    });
+  });
+
   describe('background tasks', () => {
     /** A model that proposes the command, then proposes it again once the task resumes, then answers. */
     const proposingTwice = () =>
@@ -1354,7 +1421,7 @@ describe('the approval token, end to end', () => {
     const held = await pendingApproval(hono);
     expect((await post(hono, AI_ROUTES.approval, answer(held))).status).toBe(200);
     const replay = await post(hono, AI_ROUTES.approval, answer(held));
-    expect(replay).toMatchObject({ status: 404, body: { code: AI_APPROVAL_UNKNOWN } });
+    expect(replay).toMatchObject({ status: 409, body: { code: AI_APPROVAL_ANSWERED } });
   });
 
   it('refuses a token presented for another command, and keeps it for its own', async () => {

@@ -116,6 +116,7 @@ import {
   toolRequestId,
   turnEffortOf,
 } from './ai-chat-tools.js';
+import { runResumedCalls } from './ai-chat-resume.js';
 import { chatFeedbackHost } from './ai-feedback-host.js';
 import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js';
 import { type ChatRequest, ChatRequestSchema, TestRequestSchema } from './ai-request-schemas.js';
@@ -477,18 +478,34 @@ export function registerAiRoutes(
     const usage = turnUsage(built.name, profile, body.conversationId);
     const runLog = new ToolRunLog();
     const stored = chatResultsOf(session, body.conversationId).list();
+    const tools = chatTools(
+      chatHost(
+        session,
+        body.conversationId,
+        io.forward,
+        chatGate(session, profile, body),
+        body.forensicsTicket,
+        runLog
+      )
+    );
+    const emit = (event: AiEvent): void => {
+      reply.take(event);
+      io.emit(event);
+    };
+    // The approved calls run first, each on its own grant, so the model reads their results.
+    if (body.resume) {
+      messages.push(
+        ...(await runResumedCalls(body.resume.calls, {
+          tools,
+          emit,
+          commandLineOf,
+          abortSignal: io.signal,
+        }))
+      );
+    }
     await runAiTurn({
       model,
-      tools: chatTools(
-        chatHost(
-          session,
-          body.conversationId,
-          io.forward,
-          chatGate(session, profile, body),
-          body.forensicsTicket,
-          runLog
-        )
-      ),
+      tools,
       feedback: chatFeedbackHost({
         conversationId: body.conversationId,
         flags: body.feedbackOffers,
@@ -507,10 +524,7 @@ export function registerAiRoutes(
       ...turnEffortOf(body, profile),
       ...(maxOutputTokens ? { maxOutputTokens } : {}),
       abortSignal: io.signal,
-      emit: (event) => {
-        reply.take(event);
-        io.emit(event);
-      },
+      emit,
       issueApproval: ({ toolCallId, command }) =>
         ai.approvals.issue(session.handle.principal, body.conversationId, toolCallId, command),
       onModelCall: usage.take,

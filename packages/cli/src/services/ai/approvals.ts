@@ -13,7 +13,11 @@
  *     pending, so a tampered answer cannot burn the real one;
  *   - a matching answer spends the token. An approval leaves one grant for that exact command in
  *     that conversation, which the next tool call naming the same argv consumes to run once with
- *     the confirmation granted (tools.ts); a rejection leaves nothing.
+ *     the confirmation granted (tools.ts); a rejection leaves nothing. The page's resume turn
+ *     (serve/ai-chat-resume.ts) is that next call;
+ *   - a spent token presented again with its own bindings (the same principal, conversation and
+ *     tool call, which only its holder knows) answers `AI_APPROVAL_ANSWERED` naming the earlier
+ *     answer, so a second click explains that the call was already answered and runs once.
  *
  * Everything is RAM only: an executor restart forgets every pending token and grant, which fails
  * closed (the page asks again).
@@ -35,6 +39,10 @@ const MAX_PENDING_PER_PRINCIPAL = 100;
 
 export const AI_APPROVAL_UNKNOWN = 'AI_APPROVAL_UNKNOWN';
 export const AI_APPROVAL_COMMAND_MISMATCH = 'AI_APPROVAL_COMMAND_MISMATCH';
+export const AI_APPROVAL_ANSWERED = 'AI_APPROVAL_ANSWERED';
+
+/** Spent tokens kept to explain a repeated answer; the oldest is forgotten beyond this. */
+const MAX_SPENT = 10_000;
 
 /** Bytes of entropy in one token. */
 const TOKEN_BYTES = 32;
@@ -75,6 +83,15 @@ interface PendingApproval {
   expiresAtMs: number;
 }
 
+/** A redeemed token: its bindings and the answer it carried, until it expires. */
+interface SpentApproval {
+  principalKey: string;
+  conversationId: string;
+  toolCallId: string;
+  decision: 'approve' | 'reject';
+  expiresAtMs: number;
+}
+
 /** The ledger seam the routes and the chat tools use. */
 export interface AiApprovals {
   /** Issue the single-use token of one held tool call. */
@@ -107,6 +124,8 @@ export class AiApprovalLedger implements AiApprovals {
   private readonly pendingByPrincipal = new Map<string, Set<string>>();
   /** Approved grants by (principal, conversation, argv hash), with their expiry. */
   private readonly grants = new Map<string, number>();
+  /** Redeemed tokens by the hex SHA-256 of the token. */
+  private readonly spent = new Map<string, SpentApproval>();
 
   constructor(private readonly now: () => number = Date.now) {}
 
@@ -114,6 +133,7 @@ export class AiApprovalLedger implements AiApprovals {
     const now = this.now();
     for (const [key, entry] of this.pending) if (entry.expiresAtMs <= now) this.dropPending(key);
     for (const [key, expiresAtMs] of this.grants) if (expiresAtMs <= now) this.grants.delete(key);
+    for (const [key, entry] of this.spent) if (entry.expiresAtMs <= now) this.spent.delete(key);
   }
 
   private grantKey(
@@ -179,6 +199,23 @@ export class AiApprovalLedger implements AiApprovals {
       entry.conversationId === answer.conversationId &&
       entry.toolCallId === answer.toolCallId;
     if (!bound) {
+      const answered = this.spent.get(key);
+      if (
+        answered !== undefined &&
+        answered.principalKey === principalKeyOf(answer.principal) &&
+        answered.conversationId === answer.conversationId &&
+        answered.toolCallId === answer.toolCallId
+      ) {
+        return Promise.resolve({
+          ok: false,
+          status: 409,
+          code: AI_APPROVAL_ANSWERED,
+          message:
+            answered.decision === 'approve'
+              ? 'This command was already approved; an approved command runs once.'
+              : 'This command was already rejected; nothing ran.',
+        });
+      }
       return Promise.resolve({
         ok: false,
         status: 404,
@@ -196,6 +233,17 @@ export class AiApprovalLedger implements AiApprovals {
       });
     }
     this.dropPending(key);
+    if (this.spent.size >= MAX_SPENT) {
+      const oldest = this.spent.keys().next().value;
+      if (oldest !== undefined) this.spent.delete(oldest);
+    }
+    this.spent.set(key, {
+      principalKey: entry.principalKey,
+      conversationId: entry.conversationId,
+      toolCallId: entry.toolCallId,
+      decision: answer.decision,
+      expiresAtMs: this.now() + APPROVAL_TTL_MS,
+    });
     if (answer.decision === 'approve') {
       const grant = this.grantKey(answer.principal, answer.conversationId, answer.command);
       this.grants.set(grant, this.now() + APPROVAL_TTL_MS);

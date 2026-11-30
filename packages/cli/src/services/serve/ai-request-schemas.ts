@@ -61,6 +61,25 @@ export const ChatRequestSchema = z.object({
   grant: z
     .strictObject({ grantId: z.string().regex(GRANT_ID), secret: z.string().min(1).max(256) })
     .optional(),
+  /**
+   * The approved calls this turn runs before the model goes on (ai-chat-resume.ts): each held call
+   * the user approved, by its tool call id, tool and input. Each runs only on the grant its approval
+   * left, so a resume never runs a call that was not approved, and never one twice.
+   */
+  resume: z
+    .strictObject({
+      calls: z
+        .array(
+          z.strictObject({
+            toolCallId: z.string().min(1).max(200),
+            tool: z.string().min(1).max(200),
+            input: z.record(z.string(), z.unknown()),
+          })
+        )
+        .min(1)
+        .max(12),
+    })
+    .optional(),
   /** The single-use forensics read ticket the Investigate page minted for this turn (D8). */
   forensicsTicket: z.string().min(1).max(2048).optional(),
   /** The conversation's effort choice; overrides the profile's `effort` for this turn. */
