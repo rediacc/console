@@ -59,7 +59,7 @@ export async function decryptHandoff(
   } catch (error) {
     // The blob was sealed against a public key this process did not generate, so the AES-GCM tag fails: a relay-side or link-tampering swap, since the server only accepts a blob for the key hash this run registered. Raw, this surfaced as "OperationError: The operation failed for an operation-specific reason".
     throw new ValidationError(
-      t('commands.config.remote.handoffUndecryptable', {
+      t('commands.vault.handoffUndecryptable', {
         error: error instanceof Error ? error.message : String(error),
       })
     );

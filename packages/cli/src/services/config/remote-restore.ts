@@ -28,7 +28,7 @@ export function listRemoteVersions(adapter: RemoteConfigAdapter): Promise<Remote
 export function parseVersionArgument(raw: string): number {
   const version = /^[1-9]\d{0,9}$/.test(raw.trim()) ? Number(raw.trim()) : Number.NaN;
   if (!Number.isSafeInteger(version)) {
-    throw new ValidationError(t('commands.config.remote.restore.invalidVersion', { version: raw }));
+    throw new ValidationError(t('commands.vault.restore.invalidVersion', { version: raw }));
   }
   return version;
 }
@@ -55,7 +55,7 @@ export async function restoreRemoteVersion(
   const current = await pullOrPurge(adapter, configName);
   if (current.version === version) {
     throw new ValidationError(
-      t('commands.config.remote.restore.alreadyCurrent', {
+      t('commands.vault.restore.alreadyCurrent', {
         version: String(version),
         config: configName,
       })

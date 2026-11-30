@@ -34,7 +34,7 @@ async function enableRelay(
   await applyHandoff(payload, configName, opts);
 
   outputService.success(
-    t('commands.config.remote.enable.success', { name: configName, apiUrl: payload.apiUrl })
+    t('commands.vault.enable.success', { name: configName, apiUrl: payload.apiUrl })
   );
 }
 
@@ -45,7 +45,7 @@ async function disableRemote(configName: string): Promise<void> {
   const localConfig = await configFileStorage.load(configName);
 
   if (!hasRemoteConfig(localConfig)) {
-    throw new ValidationError(t('commands.config.remote.disable.notEnabled'));
+    throw new ValidationError(t('commands.vault.disable.notEnabled'));
   }
 
   const remote = localConfig.remote;
@@ -70,7 +70,7 @@ async function disableRemote(configName: string): Promise<void> {
     const { RemoteUnreachableError } = await import('../adapters/remote-config-adapter.js');
     if (error instanceof RemoteUnreachableError) {
       throw new ValidationError(
-        t('commands.config.remote.disable.serverRequired', { server: remote.apiUrl })
+        t('commands.vault.disable.serverRequired', { server: remote.apiUrl })
       );
     }
     const { closedServerPath } = await import('./config-remote-unlink.js');
@@ -94,7 +94,7 @@ async function disableRemote(configName: string): Promise<void> {
     await secureStorage.delete(remote.storageKeyId);
   }
 
-  outputService.success(t('commands.config.remote.disable.success', { name: configName }));
+  outputService.success(t('commands.vault.disable.success', { name: configName }));
 }
 
 // ─── Status Flow ─────────────────────────────────────────────────────────
@@ -107,10 +107,10 @@ function statusLabel(accessLoss: 'key-missing' | 'rejected' | null, connected: b
 
 /** The message for an access loss; a missing key reads as lost only when this device enrolled the config. */
 function accessLossKey(accessLoss: 'key-missing' | 'rejected', enrolledHere: boolean) {
-  if (accessLoss === 'rejected') return 'commands.config.remote.status.deviceCannotOpen';
+  if (accessLoss === 'rejected') return 'commands.vault.status.deviceCannotOpen';
   return enrolledHere
-    ? 'commands.config.remote.status.deviceKeyMissing'
-    : 'commands.config.remote.status.deviceNotEnrolled';
+    ? 'commands.vault.status.deviceKeyMissing'
+    : 'commands.vault.status.deviceNotEnrolled';
 }
 
 async function showStatus(configName: string, format: OutputFormat): Promise<void> {
@@ -194,7 +194,7 @@ async function refreshRemote(configName: string): Promise<void> {
   const config = await configFileStorage.load(configName);
 
   if (!hasRemoteConfig(config)) {
-    throw new ValidationError(t('commands.config.remote.refresh.notEnabled'));
+    throw new ValidationError(t('commands.vault.refresh.notEnabled'));
   }
 
   // Clear cached remote config in configService
@@ -213,9 +213,9 @@ async function refreshRemote(configName: string): Promise<void> {
 
   const { pullOrPurge, writeRemoteCache } = await import('../services/config/remote-cache.js');
   const pulled = await withSpinner(
-    t('commands.config.remote.refresh.pulling'),
+    t('commands.vault.refresh.pulling'),
     () => pullOrPurge(adapter, configName),
-    t('commands.config.remote.refresh.pulled')
+    t('commands.vault.refresh.pulled')
   );
   const { config: pulledConfig, version } = pulled;
 
@@ -225,7 +225,7 @@ async function refreshRemote(configName: string): Promise<void> {
   await writeRemoteCache(configName, pulledConfig, version);
   if (replaced) {
     outputService.warn(
-      t('commands.config.remote.refresh.replacedLocal', {
+      t('commands.vault.refresh.replacedLocal', {
         config: configName,
         version: String(version),
         changes: replaced,
@@ -233,7 +233,7 @@ async function refreshRemote(configName: string): Promise<void> {
     );
   }
 
-  outputService.success(t('commands.config.remote.refresh.success', { version: String(version) }));
+  outputService.success(t('commands.vault.refresh.success', { version: String(version) }));
 }
 
 // ─── Versions and Restore (T16) ─────────────────────────────────────────
@@ -241,7 +241,7 @@ async function refreshRemote(configName: string): Promise<void> {
 /** The active config's remote adapter; refuses a config that is not remote. */
 async function activeRemoteAdapter() {
   const adapter = await configService.getActiveRemoteAdapter();
-  if (!adapter) throw new ValidationError(t('commands.config.remote.refresh.notEnabled'));
+  if (!adapter) throw new ValidationError(t('commands.vault.refresh.notEnabled'));
   return adapter;
 }
 
@@ -266,15 +266,15 @@ async function showVersions(
       rows.map(({ unreadable, ...row }) => ({
         ...row,
         changes: unreadable
-          ? t('commands.config.remote.versions.explainUnreadable', { reason: unreadable })
-          : (row.changes ?? t('commands.config.remote.versions.explainFirst')),
+          ? t('commands.vault.versions.explainUnreadable', { reason: unreadable })
+          : (row.changes ?? t('commands.vault.versions.explainFirst')),
       })),
       format
     );
     return;
   }
   if (versions.length === 0 && format === DEFAULT_OUTPUT_FORMAT) {
-    outputService.info(t('commands.config.remote.versions.empty', { config: configName }));
+    outputService.info(t('commands.vault.versions.empty', { config: configName }));
     return;
   }
   outputService.print(versions, format);
@@ -293,7 +293,7 @@ async function restoreVersion(
   const confirm = async (current: number) =>
     opts.yes === true ||
     askConfirm(
-      t('commands.config.remote.restore.confirm', {
+      t('commands.vault.restore.confirm', {
         version: String(version),
         config: configName,
         current: String(current),
@@ -306,7 +306,7 @@ async function restoreVersion(
     return;
   }
   outputService.success(
-    t('commands.config.remote.restore.success', {
+    t('commands.vault.restore.success', {
       restored: String(result.restoredFrom),
       config: configName,
       version: String(result.version),
@@ -360,15 +360,15 @@ export async function rotateCek(configName: string, apiUrl: string): Promise<voi
   const config = await configFileStorage.load(configName);
 
   if (!hasRemoteConfig(config)) {
-    throw new ValidationError(t('commands.config.rotateCek.notEnabled', { name: configName }));
+    throw new ValidationError(t('commands.vault.rotateKey.notEnabled', { name: configName }));
   }
   // The re-link in step 2 needs the login token; refuse before the rotation, not after it revoked this device.
   const loginToken = requireLoginToken(apiUrl);
 
-  outputService.warn(t('commands.config.rotateCek.warning'));
-  const confirmed = await askConfirm(t('commands.config.rotateCek.confirm'), false);
+  outputService.warn(t('commands.vault.rotateKey.warning'));
+  const confirmed = await askConfirm(t('commands.vault.rotateKey.confirm'), false);
   if (!confirmed) {
-    outputService.info(t('commands.config.rotateCek.cancelled'));
+    outputService.info(t('commands.vault.rotateKey.cancelled'));
     return;
   }
 
@@ -385,22 +385,22 @@ export async function rotateCek(configName: string, apiUrl: string): Promise<voi
   const before = (await current.storeGeneration()) ?? 0;
 
   const wizardUrl = `${apiUrl}/account/config-storage/rotate-key`;
-  outputService.info(t('commands.config.rotateCek.openWizard'));
+  outputService.info(t('commands.vault.rotateKey.openWizard'));
   outputService.info(`  ${wizardUrl}`);
   outputService.info('');
   await tryOpenBrowser(wizardUrl);
 
   const rotated = await withSpinner(
-    t('commands.config.rotateCek.waiting'),
+    t('commands.vault.rotateKey.waiting'),
     () => waitForGeneration(() => current.storeGeneration(), before),
-    t('commands.config.rotateCek.detected')
+    t('commands.vault.rotateKey.detected')
   );
   if (!rotated) {
-    throw new ValidationError(t('commands.config.rotateCek.timedOut'));
+    throw new ValidationError(t('commands.vault.rotateKey.timedOut'));
   }
 
   // The rotation revoked this device's key. Re-acquire it over the same relay `vault enable` uses; the pointer file is already correct, so only the stored token + wrapped CEK are replaced.
-  outputService.info(t('commands.config.rotateCek.resync'));
+  outputService.info(t('commands.vault.rotateKey.resync'));
   const payload = await runRelayHandoff(apiUrl, loginToken, undefined);
   const stored = await storeHandoffCredentials(payload, configName);
   // The pointer file is already correct; a re-handoff may omit configId, so fall back to the enrolled pointer's.
@@ -417,9 +417,9 @@ export async function rotateCek(configName: string, apiUrl: string): Promise<voi
     getSecureStorage()
   );
   const { config: verifiedConfig, version } = await withSpinner(
-    t('commands.config.rotateCek.verifying'),
+    t('commands.vault.rotateKey.verifying'),
     () => adapter.pull(),
-    t('commands.config.rotateCek.verified')
+    t('commands.vault.rotateKey.verified')
   );
 
   // The rotation rewrote every blob server-side; the offline cache must follow, or a later offline read would serve pre-rotation content.
@@ -427,7 +427,7 @@ export async function rotateCek(configName: string, apiUrl: string): Promise<voi
   await writeRemoteCache(configName, verifiedConfig, version);
 
   outputService.success(
-    t('commands.config.rotateCek.success', { name: configName, version: String(version) })
+    t('commands.vault.rotateKey.success', { name: configName, version: String(version) })
   );
 }
 
@@ -469,18 +469,18 @@ export function registerVaultCommands(program: Command): void {
   // vault enable
   vault
     .command('enable')
-    .summary(t('commands.config.remote.enable.descriptionShort'))
-    .description(t('commands.config.remote.enable.description'))
-    .option('--machine-secret <id>', t('commands.config.remote.enable.optionMachineSecret'))
-    .option('--api-url <url>', t('commands.config.remote.enable.optionApiUrl'))
-    .option('--force', t('commands.config.remote.enable.optionForce'))
-    .option('--config-id <id>', t('commands.config.remote.enable.optionConfigId'))
+    .summary(t('commands.vault.enable.descriptionShort'))
+    .description(t('commands.vault.enable.description'))
+    .option('--machine-secret <id>', t('commands.vault.enable.optionMachineSecret'))
+    .option('--api-url <url>', t('commands.vault.enable.optionApiUrl'))
+    .option('--force', t('commands.vault.enable.optionForce'))
+    .option('--config-id <id>', t('commands.vault.enable.optionConfigId'))
     .action(async (options) => {
       try {
         // The machine secret's scope names the config; a second selector could only disagree with it.
         if (options.machineSecret && options.configId) {
           throw new ValidationError(
-            t('commands.config.remote.enable.machineSecretConfigIdConflict')
+            t('commands.vault.enable.machineSecretConfigIdConflict')
           );
         }
         const configName = configService.getEffectiveConfigName();
@@ -496,7 +496,7 @@ export function registerVaultCommands(program: Command): void {
           const { enrollmentUsable, reenroll } = await import('./config-remote-reenroll.js');
           if (await enrollmentUsable(config.remote, configName)) {
             throw new ValidationError(
-              t('commands.config.remote.enable.alreadyEnabled', {
+              t('commands.vault.enable.alreadyEnabled', {
                 name: configName,
                 cmd: rdcCommand('vault disable', configName),
               })
@@ -519,9 +519,9 @@ export function registerVaultCommands(program: Command): void {
   // vault disable
   vault
     .command('disable')
-    .summary(t('commands.config.remote.disable.descriptionShort'))
-    .description(t('commands.config.remote.disable.description'))
-    .option('--local', t('commands.config.remote.disable.optionLocal'))
+    .summary(t('commands.vault.disable.descriptionShort'))
+    .description(t('commands.vault.disable.description'))
+    .option('--local', t('commands.vault.disable.optionLocal'))
     .option('-y, --yes', t('options.yes'))
     .action(async (options: { local?: boolean; yes?: boolean }) => {
       try {
@@ -540,8 +540,8 @@ export function registerVaultCommands(program: Command): void {
   // vault status
   vault
     .command('status')
-    .summary(t('commands.config.remote.status.descriptionShort'))
-    .description(t('commands.config.remote.status.description'))
+    .summary(t('commands.vault.status.descriptionShort'))
+    .description(t('commands.vault.status.description'))
     .action(async () => {
       try {
         const configName = configService.getEffectiveConfigName();
@@ -555,9 +555,9 @@ export function registerVaultCommands(program: Command): void {
   // vault versions
   vault
     .command('versions')
-    .summary(t('commands.config.remote.versions.descriptionShort'))
-    .description(t('commands.config.remote.versions.description'))
-    .option('--explain', t('commands.config.remote.versions.optionExplain'))
+    .summary(t('commands.vault.versions.descriptionShort'))
+    .description(t('commands.vault.versions.description'))
+    .option('--explain', t('commands.vault.versions.optionExplain'))
     .action(async (options: { explain?: boolean }) => {
       try {
         const configName = configService.getEffectiveConfigName();
@@ -571,9 +571,9 @@ export function registerVaultCommands(program: Command): void {
   // vault restore
   vault
     .command('restore')
-    .summary(t('commands.config.remote.restore.descriptionShort'))
-    .description(t('commands.config.remote.restore.description'))
-    .argument('<version>', t('commands.config.remote.restore.argVersion'))
+    .summary(t('commands.vault.restore.descriptionShort'))
+    .description(t('commands.vault.restore.description'))
+    .argument('<version>', t('commands.vault.restore.argVersion'))
     .option('-y, --yes', t('options.yes'))
     .action(async (version: string, options: { yes?: boolean }) => {
       try {
@@ -587,8 +587,8 @@ export function registerVaultCommands(program: Command): void {
   // vault refresh
   vault
     .command('refresh')
-    .summary(t('commands.config.remote.refresh.descriptionShort'))
-    .description(t('commands.config.remote.refresh.description'))
+    .summary(t('commands.vault.refresh.descriptionShort'))
+    .description(t('commands.vault.refresh.description'))
     .action(async () => {
       try {
         const configName = configService.getEffectiveConfigName();
@@ -601,9 +601,9 @@ export function registerVaultCommands(program: Command): void {
   // vault rotate-key, destructive, org-wide (Q3): it rotates the ORGANIZATION's key, not this device's link.
   vault
     .command('rotate-key')
-    .summary(t('commands.config.rotateCek.descriptionShort'))
-    .description(t('commands.config.rotateCek.description'))
-    .option('--api-url <url>', t('commands.config.rotateCek.optionApiUrl'))
+    .summary(t('commands.vault.rotateKey.descriptionShort'))
+    .description(t('commands.vault.rotateKey.description'))
+    .option('--api-url <url>', t('commands.vault.rotateKey.optionApiUrl'))
     .action(async (options: { apiUrl?: string }) => {
       try {
         const configName = configService.getEffectiveConfigName();

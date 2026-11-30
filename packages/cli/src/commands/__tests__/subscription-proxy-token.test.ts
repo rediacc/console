@@ -144,7 +144,7 @@ describe('rdc auth token', () => {
 
   it('fails rather than printing an empty line when the server returns no token', async () => {
     fakeAccountServer.mockResolvedValueOnce({});
-    await expect(executeProxyToken({})).rejects.toThrow('commands.subscription.proxyToken.noToken');
+    await expect(executeProxyToken({})).rejects.toThrow('commands.auth.token.noToken');
     expect(stdout.join('')).toBe('');
   });
 });

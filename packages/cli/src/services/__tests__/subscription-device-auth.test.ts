@@ -72,7 +72,7 @@ describe('authorizeSubscriptionViaDeviceCode', () => {
       authorizeSubscriptionViaDeviceCode(undefined, { interactive: false, announceIntro: true })
     ).rejects.toThrow('errors.subscription.notLoggedIn');
 
-    expect(mockOutputWarn).toHaveBeenCalledWith('commands.subscription.login.waitingApproval');
+    expect(mockOutputWarn).toHaveBeenCalledWith('commands.auth.login.waitingApproval');
     expect(mockOutputInfo).toHaveBeenCalledWith(
       `  http://localhost:${WK_ACCOUNT_DEV_PORT}/account/authorize?code=ABCD-EFGH-IJ`
     );

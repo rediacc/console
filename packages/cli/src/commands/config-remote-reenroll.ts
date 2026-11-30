@@ -140,7 +140,7 @@ function assertSameTarget(
 ): void {
   if (credentials.storeId !== linked.storeId) {
     throw new ValidationError(
-      t('commands.config.remote.enable.reenrollStoreMismatch', {
+      t('commands.vault.enable.reenrollStoreMismatch', {
         name: configName,
         linkedStore: linked.storeId,
         offeredStore: credentials.storeId,
@@ -149,7 +149,7 @@ function assertSameTarget(
   }
   if (credentials.configId !== undefined && credentials.configId !== linked.configId) {
     throw new ValidationError(
-      t('commands.config.remote.enable.reenrollConfigMismatch', {
+      t('commands.vault.enable.reenrollConfigMismatch', {
         name: configName,
         linkedConfig: linked.configId,
         offeredConfig: credentials.configId,
@@ -208,7 +208,7 @@ async function reenrollDevice(
     // The sync record lives in the token file; when that file was lost with the secret, the cache stamp is what this device last saw.
     if (linked.cachedVersion !== undefined && pulled.version < linked.cachedVersion) {
       throw new RemoteRollbackError(
-        t('commands.config.remote.rollback', {
+        t('commands.vault.rollback', {
           configId: linked.configId,
           version: String(pulled.version),
           highWater: String(linked.cachedVersion),
@@ -255,7 +255,7 @@ function linkedApiUrl(linked: RemoteConfig, configName: string, requested?: stri
     normalizeServerUrl(requested) !== normalizeServerUrl(linked.apiUrl)
   ) {
     throw new ValidationError(
-      t('commands.config.remote.enable.reenrollServerMismatch', {
+      t('commands.vault.enable.reenrollServerMismatch', {
         name: configName,
         linkedUrl: linked.apiUrl,
         requestedUrl: requested,
@@ -284,14 +284,14 @@ export async function reenroll(
   // A re-enrollment is for the config this one is linked to; naming another is refused up front.
   if (options.configId !== undefined && options.configId !== linked.configId) {
     throw new ValidationError(
-      t('commands.config.remote.enable.reenrollConfigIdMismatch', {
+      t('commands.vault.enable.reenrollConfigIdMismatch', {
         name: configName,
         linkedConfig: linked.configId,
         requestedConfig: options.configId,
       })
     );
   }
-  outputService.info(t('commands.config.remote.enable.reenrolling', { name: configName }));
+  outputService.info(t('commands.vault.enable.reenrolling', { name: configName }));
 
   let version: number;
   if (options.machineSecret) {
@@ -311,7 +311,7 @@ export async function reenroll(
   }
 
   outputService.success(
-    t('commands.config.remote.enable.reenrollSuccess', {
+    t('commands.vault.enable.reenrollSuccess', {
       name: configName,
       version: String(version),
     })

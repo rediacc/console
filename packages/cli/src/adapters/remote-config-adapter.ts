@@ -170,7 +170,7 @@ export class RemoteConfigAdapter {
       envelope.envelopeVersion !== ENVELOPE_VERSION &&
       firstLegacyEnvelopeWarning(this.configName)
     ) {
-      outputService.warn(t('commands.config.remote.legacyEnvelope', { config: this.configName }));
+      outputService.warn(t('commands.vault.legacyEnvelope', { config: this.configName }));
     }
     return result;
   }
@@ -206,7 +206,7 @@ export class RemoteConfigAdapter {
       const result = await this.open(lease, pulled.data);
       if (result.version !== version) {
         throw new RemoteRollbackError(
-          t('commands.config.remote.rollback', {
+          t('commands.vault.rollback', {
             configId: this.remote.configId,
             version: String(result.version),
             highWater: String(version),

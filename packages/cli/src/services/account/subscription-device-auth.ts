@@ -106,17 +106,17 @@ export async function authorizeSubscriptionViaDeviceCode(
   const { deviceCode, userCode, matchNumber, verificationUrl, interval, expiresIn } = initResult;
 
   if (options.announceIntro) {
-    outputService.warn(t('commands.subscription.login.waitingApproval'));
+    outputService.warn(t('commands.auth.login.waitingApproval'));
   }
   outputService.info('');
-  outputService.info(t('commands.subscription.login.openBrowser'));
+  outputService.info(t('commands.auth.login.openBrowser'));
   outputService.info(`  ${withEmailPrefill(verificationUrl, options.email)}`);
   outputService.info('');
   // The pairing (operator ruling 2026-11-30): the page approves only with the number shown here, picked out of
   // three, or with this code typed by hand. A page reached from anywhere else cannot know either.
-  outputService.info(t('commands.subscription.login.pairingCode', { code: userCode }));
+  outputService.info(t('commands.auth.login.pairingCode', { code: userCode }));
   if (typeof matchNumber === 'number') {
-    outputService.info(t('commands.subscription.login.pairingNumber', { number: matchNumber }));
+    outputService.info(t('commands.auth.login.pairingNumber', { number: matchNumber }));
   }
   outputService.info('');
 
@@ -125,7 +125,7 @@ export async function authorizeSubscriptionViaDeviceCode(
     throw new ValidationError(t('errors.subscription.notLoggedIn'));
   }
 
-  outputService.info(t('commands.subscription.login.polling'));
+  outputService.info(t('commands.auth.login.polling'));
 
   const { token, terms } = await pollForDeviceCodeToken(serverUrl, deviceCode, interval, expiresIn);
   const status = await fetchLicenseStatus(serverUrl, token);
@@ -162,7 +162,7 @@ async function attemptDeviceCodePoll(
     }
     if (result.status === 'expired') {
       throw authorizationExpired(
-        t('commands.subscription.login.expired'),
+        t('commands.auth.login.expired'),
         rdcCommand('auth login')
       );
     }
@@ -188,7 +188,7 @@ async function pollForDeviceCodeToken(
     if (claim) return claim;
   }
 
-  throw authorizationExpired(t('commands.subscription.login.expired'), rdcCommand('auth login'));
+  throw authorizationExpired(t('commands.auth.login.expired'), rdcCommand('auth login'));
 }
 
 function fetchLicenseStatus(serverUrl: string, token: string): Promise<LicenseStatusResponse> {

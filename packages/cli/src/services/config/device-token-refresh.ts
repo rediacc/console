@@ -90,7 +90,7 @@ export async function refreshDeviceToken(
   if (typeof response.deviceToken !== 'string' || response.deviceToken.length === 0) {
     throw new RemoteTokenRefreshError(
       'malformed_response',
-      t('commands.config.remote.tokenRefresh.refused', {
+      t('commands.vault.tokenRefresh.refused', {
         error: 'the response carried no config token',
       })
     );
@@ -112,20 +112,20 @@ function refusalFor(error: unknown, remote: RemoteConfig, configName: string): u
   if (e.status === 401) {
     return refused(
       'login_invalid',
-      t('commands.config.remote.tokenRefresh.loginInvalid', { cmd: loginCmd })
+      t('commands.vault.tokenRefresh.loginInvalid', { cmd: loginCmd })
     );
   }
   if (e.status === 429) {
     return refused(
       'rate_limited',
-      t('commands.config.remote.tokenRefresh.rateLimited', { error: serverMessage })
+      t('commands.vault.tokenRefresh.rateLimited', { error: serverMessage })
     );
   }
   if (e.status === 404 && e.code === 'team_not_found') return error;
   if (e.status !== 403) {
     return refused(
       'refresh_failed',
-      t('commands.config.remote.tokenRefresh.refused', { error: serverMessage })
+      t('commands.vault.tokenRefresh.refused', { error: serverMessage })
     );
   }
   switch (e.code) {
@@ -133,7 +133,7 @@ function refusalFor(error: unknown, remote: RemoteConfig, configName: string): u
       // The rebind already ran (or could not, off a terminal) and its message names how to move the login; the other remedy is a new enrollment.
       return refused(
         'login_ip_mismatch',
-        t('commands.config.remote.tokenRefresh.loginIpMismatch', {
+        t('commands.vault.tokenRefresh.loginIpMismatch', {
           error: serverMessage,
           cmd: enrollCmd,
         })
@@ -143,7 +143,7 @@ function refusalFor(error: unknown, remote: RemoteConfig, configName: string): u
     case 'not_store_member':
       return refused(
         'not_store_member',
-        t('commands.config.remote.tokenRefresh.notStoreMember', {
+        t('commands.vault.tokenRefresh.notStoreMember', {
           storeId: remote.storeId,
           cmd: loginCmd,
         })
@@ -151,7 +151,7 @@ function refusalFor(error: unknown, remote: RemoteConfig, configName: string): u
     case 'store_mismatch':
       return refused(
         'store_mismatch',
-        t('commands.config.remote.tokenRefresh.storeMismatch', {
+        t('commands.vault.tokenRefresh.storeMismatch', {
           storeId: remote.storeId,
           cmd: loginCmd,
         })
@@ -159,18 +159,18 @@ function refusalFor(error: unknown, remote: RemoteConfig, configName: string): u
     case 'stale_cek_generation':
       return refused(
         'stale_cek_generation',
-        t('commands.config.remote.tokenRefresh.staleGeneration', { cmd: enrollCmd })
+        t('commands.vault.tokenRefresh.staleGeneration', { cmd: enrollCmd })
       );
     case undefined:
       // A bare 403 from the api-token middleware: the login lacks `config:enroll` (a login made before the refresh route existed), or its team is gone.
       return refused(
         'login_scope',
-        t('commands.config.remote.tokenRefresh.loginScope', { cmd: loginCmd })
+        t('commands.vault.tokenRefresh.loginScope', { cmd: loginCmd })
       );
     default:
       return refused(
         e.code,
-        t('commands.config.remote.tokenRefresh.refused', { error: serverMessage })
+        t('commands.vault.tokenRefresh.refused', { error: serverMessage })
       );
   }
 }

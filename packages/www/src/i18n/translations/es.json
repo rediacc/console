@@ -10486,7 +10486,7 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "El Software On-Premise incluye o instala componentes de código abierto de terceros, como Docker, entornos de ejecución de contenedores y herramientas de sincronización de almacenamiento. Estos componentes se rigen por sus propias licencias, que muestra <code>rdc credits --licenses</code>, y Rediacc los ofrece \"TAL CUAL\" (\"AS IS\"), sin garantía. Rediacc no es responsable de los servicios de terceros que usted decida conectar a los Servicios."
+            "El Software On-Premise incluye o instala componentes de código abierto de terceros, como Docker, entornos de ejecución de contenedores y herramientas de sincronización de almacenamiento. Estos componentes se rigen por sus propias licencias, que muestra <code>rdc legal credits --licenses</code>, y Rediacc los ofrece \"TAL CUAL\" (\"AS IS\"), sin garantía. Rediacc no es responsable de los servicios de terceros que usted decida conectar a los Servicios."
           ],
           "id": "third-party-components",
           "title": "16. Componentes de terceros"

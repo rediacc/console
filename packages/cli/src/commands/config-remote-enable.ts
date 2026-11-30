@@ -55,7 +55,7 @@ export function requireLoginToken(apiUrl: string): string {
     normalizeServerUrl(state.serverUrl) !== normalizeServerUrl(apiUrl)
   ) {
     throw new ValidationError(
-      t('commands.config.remote.enable.loginRequired', {
+      t('commands.vault.enable.loginRequired', {
         apiUrl: normalizeServerUrl(apiUrl),
         cmd: rdcCommand('auth login'),
       })
@@ -103,34 +103,34 @@ export async function checkEnablePrerequisites(apiUrl: string): Promise<EnablePr
   if (reqs) {
     const missing: string[] = [];
     if (!reqs.configServiceAvailable) {
-      missing.push(t('commands.config.remote.enable.prereqUnavailable', { apiUrl: base }));
+      missing.push(t('commands.vault.enable.prereqUnavailable', { apiUrl: base }));
     }
     if (!reqs.totpEnabled) {
-      missing.push(t('commands.config.remote.enable.prereqTotpMissing', { url: settingsUrl }));
+      missing.push(t('commands.vault.enable.prereqTotpMissing', { url: settingsUrl }));
     }
     if (missing.length > 0) {
       throw new ValidationError(
         [
-          t('commands.config.remote.enable.prereqMissing', { email: reqs.email }),
+          t('commands.vault.enable.prereqMissing', { email: reqs.email }),
           ...missing.map((line) => `  - ${line}`),
-          t('commands.config.remote.enable.prereqRetry', {
+          t('commands.vault.enable.prereqRetry', {
             cmd: rdcCommand('vault enable'),
           }),
         ].join('\n')
       );
     }
-    outputService.info(t('commands.config.remote.enable.prereqChecked', { email: reqs.email }));
-    outputService.info(`  - ${t('commands.config.remote.enable.prereqElevated')}`);
+    outputService.info(t('commands.vault.enable.prereqChecked', { email: reqs.email }));
+    outputService.info(`  - ${t('commands.vault.enable.prereqElevated')}`);
     outputService.info('');
     return { token, email: reqs.email };
   }
 
-  outputService.info(t('commands.config.remote.enable.prereqHeader'));
+  outputService.info(t('commands.vault.enable.prereqHeader'));
   outputService.info(
-    `  - ${t('commands.config.remote.enable.prereqSignedIn', { url: `${base}/account/login` })}`
+    `  - ${t('commands.vault.enable.prereqSignedIn', { url: `${base}/account/login` })}`
   );
-  outputService.info(`  - ${t('commands.config.remote.enable.prereqTotp', { url: settingsUrl })}`);
-  outputService.info(`  - ${t('commands.config.remote.enable.prereqElevated')}`);
+  outputService.info(`  - ${t('commands.vault.enable.prereqTotp', { url: settingsUrl })}`);
+  outputService.info(`  - ${t('commands.vault.enable.prereqElevated')}`);
   outputService.info('');
   return { token };
 }
@@ -299,7 +299,7 @@ async function seed(adapter: RemoteConfigAdapter, local: RdcConfig): Promise<Pul
   // The push projection sends the document minus the device-local pointers (`remote` among them); `state` seeds the store with this device's network IDs.
   await adapter.push(local, 0); // server inserts at version 1
   const pulled = await adapter.pull();
-  outputService.success(t('commands.config.remote.enable.seeded'));
+  outputService.success(t('commands.vault.enable.seeded'));
   return pulled;
 }
 
@@ -314,13 +314,13 @@ async function confirmOverwrite(
   backupPath: string
 ): Promise<void> {
   const aborted = new ValidationError(
-    t('commands.config.remote.enable.overwriteAborted', { config: configName })
+    t('commands.vault.enable.overwriteAborted', { config: configName })
   );
   if (process.stdin.isTTY !== true && process.env.REDIACC_YES !== '1') {
     throw aborted;
   }
   const confirmed = await askConfirm(
-    t('commands.config.remote.enable.overwriteConfirm', {
+    t('commands.vault.enable.overwriteConfirm', {
       config: configName,
       machines: String(counts.machines),
       repos: String(counts.repos),
@@ -381,7 +381,7 @@ async function resolveUnaddressed(
   const [only] = entries;
   if (!handoffNamedConfig && entries.length === 1 && only) return only;
   throw new ValidationError(
-    t('commands.config.remote.enable.configIdNotFound', {
+    t('commands.vault.enable.configIdNotFound', {
       id: pointerId,
       available: entries.map((e) => e.configId).join(', '),
     })
@@ -402,7 +402,7 @@ async function listEntries(
   } catch (error) {
     if (!suggestId) throw error;
     throw new ValidationError(
-      t('commands.config.remote.enable.listFailedRefused', {
+      t('commands.vault.enable.listFailedRefused', {
         error: error instanceof Error ? error.message : String(error),
       })
     );
@@ -413,7 +413,7 @@ function requireEntry(entries: RemoteConfigEntry[] | undefined, id: string): Rem
   const found = entries?.find((e) => e.configId === id);
   if (!found) {
     throw new ValidationError(
-      t('commands.config.remote.enable.configIdNotFound', {
+      t('commands.vault.enable.configIdNotFound', {
         id,
         available: (entries ?? []).map((e) => e.configId).join(', ') || '-',
       })
@@ -423,16 +423,16 @@ function requireEntry(entries: RemoteConfigEntry[] | undefined, id: string): Rem
 }
 
 async function pickEntry(entries: RemoteConfigEntry[]): Promise<RemoteConfigEntry | undefined> {
-  const picked = await askChoice<string>(t('commands.config.remote.enable.attachPrompt'), [
+  const picked = await askChoice<string>(t('commands.vault.enable.attachPrompt'), [
     ...entries.map((e) => ({
-      name: t('commands.config.remote.enable.attachEntry', {
+      name: t('commands.vault.enable.attachEntry', {
         id: e.configId,
         version: String(e.version),
         modified: e.lastModified,
       }),
       value: e.configId,
     })),
-    { name: t('commands.config.remote.enable.attachNew'), value: CREATE_NEW },
+    { name: t('commands.vault.enable.attachNew'), value: CREATE_NEW },
   ]);
   return entries.find((e) => e.configId === picked);
 }
@@ -538,7 +538,7 @@ export async function finalizeEnable(
   await configFileStorage.save(cached, configName);
   if (preEnableCopy) {
     outputService.info(
-      t('commands.config.remote.enable.backupKept', { backupPath: preEnableCopy })
+      t('commands.vault.enable.backupKept', { backupPath: preEnableCopy })
     );
   }
 }

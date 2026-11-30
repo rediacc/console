@@ -108,7 +108,7 @@ export class LeasedConfigFetch {
       ? this.transport.loginToken()
       : loginTokenFor(this.remote.apiUrl);
     if (!loginToken) {
-      refusal.message = `${refusal.message}\n${t('commands.config.remote.tokenRefresh.noLogin', {
+      refusal.message = `${refusal.message}\n${t('commands.vault.tokenRefresh.noLogin', {
         apiUrl: this.remote.apiUrl,
         loginCmd: rdcCommand('auth login', this.configName),
         cmd: rdcCommand('vault enable', this.configName),

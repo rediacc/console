@@ -566,7 +566,7 @@ export class RemoteResourceState implements ResourceState {
       if (attempt < REMOTE_PUSH_MAX_ATTEMPTS) onRebase(await this.rebaseOnFreshPull());
     }
     throw new Error(
-      t('commands.config.remote.conflictRetryExhausted', { config: this.configName }),
+      t('commands.vault.conflictRetryExhausted', { config: this.configName }),
       { cause: conflict }
     );
   }

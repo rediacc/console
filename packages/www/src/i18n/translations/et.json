@@ -10489,7 +10489,7 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "Ettevõttesisene tarkvara sisaldab või paigaldab kolmandate osapoolte avatud lähtekoodiga komponente, näiteks Dockerit, konteinerite käituskeskkondi ja salvestuse sünkroonimise tööriistu. Neid komponente reguleerivad nende enda litsentsid, mille loetleb käsk <code>rdc credits --licenses</code>, ning need antakse \"SELLISENA NAGU ON\" ilma Rediacc garantiita. Rediacc ei vastuta kolmandate osapoolte teenuste eest, mille valite teenustega ühendada."
+            "Ettevõttesisene tarkvara sisaldab või paigaldab kolmandate osapoolte avatud lähtekoodiga komponente, näiteks Dockerit, konteinerite käituskeskkondi ja salvestuse sünkroonimise tööriistu. Neid komponente reguleerivad nende enda litsentsid, mille loetleb käsk <code>rdc legal credits --licenses</code>, ning need antakse \"SELLISENA NAGU ON\" ilma Rediacc garantiita. Rediacc ei vastuta kolmandate osapoolte teenuste eest, mille valite teenustega ühendada."
           ],
           "id": "third-party-components",
           "title": "16. Kolmandate osapoolte komponendid"

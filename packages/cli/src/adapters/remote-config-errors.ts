@@ -31,7 +31,7 @@ export class RemoteTokenExpiredError extends RemoteAuthError {
   constructor(public readonly configName: string = getEffectiveConfigName()) {
     super(
       'token_expired',
-      t('commands.config.remote.tokenExpired', {
+      t('commands.vault.tokenExpired', {
         cmd: rdcCommand('vault enable', configName),
       })
     );
@@ -48,7 +48,7 @@ export class RemoteTokenIpMismatchError extends RemoteAuthError {
   constructor(public readonly configName: string = getEffectiveConfigName()) {
     super(
       'ip_mismatch',
-      t('commands.config.remote.tokenIpMismatch', {
+      t('commands.vault.tokenIpMismatch', {
         cmd: rdcCommand('vault enable', configName),
       })
     );
@@ -71,14 +71,14 @@ function remoteAuthErrorFor(serverMessage: string, configName: string): RemoteAu
     case 'ip_mismatch':
       return new RemoteTokenIpMismatchError(configName);
     case 'token_exhausted':
-      return new RemoteAuthError(reason, t('commands.config.remote.tokenExhausted', { cmd }));
+      return new RemoteAuthError(reason, t('commands.vault.tokenExhausted', { cmd }));
     case 'invalid_token':
     case 'decryption_failed':
-      return new RemoteAuthError(reason, t('commands.config.remote.tokenInvalid', { cmd }));
+      return new RemoteAuthError(reason, t('commands.vault.tokenInvalid', { cmd }));
     default:
       return new RemoteAuthError(
         reason ?? UNSTATED_AUTH_REASON,
-        t('commands.config.remote.tokenRejected', { reason: serverMessage, cmd })
+        t('commands.vault.tokenRejected', { reason: serverMessage, cmd })
       );
   }
 }
@@ -107,7 +107,7 @@ export class RemotePreconditionError extends Error {
     public readonly paths: string[]
   ) {
     super(
-      t('commands.config.remote.preconditionFailed', {
+      t('commands.vault.preconditionFailed', {
         config: configName,
         paths: paths.length > 0 ? paths.join(', ') : '-',
         cmd: rdcCommand('vault refresh', configName),
@@ -146,8 +146,8 @@ export class RemoteUnreachableError extends Error {
     const status = serverStatusOf(cause);
     super(
       status === undefined
-        ? t('commands.config.remote.unreachable', { server: apiUrl })
-        : t('commands.config.remote.serverFailed', { server: apiUrl, status }),
+        ? t('commands.vault.unreachable', { server: apiUrl })
+        : t('commands.vault.serverFailed', { server: apiUrl, status }),
       { cause }
     );
     this.name = 'RemoteUnreachableError';
@@ -176,7 +176,7 @@ function serverStatusOf(error: unknown): number | undefined {
  */
 export class RemoteTeamForbiddenError extends Error {
   constructor(public readonly configName: string) {
-    super(t('commands.config.remote.teamForbidden', { config: configName }));
+    super(t('commands.vault.teamForbidden', { config: configName }));
     this.name = 'RemoteTeamForbiddenError';
   }
 }
@@ -191,7 +191,7 @@ export class RemoteTeamNotFoundError extends Error {
     public readonly teamId: string | undefined
   ) {
     super(
-      t('commands.config.remote.teamNotFound', {
+      t('commands.vault.teamNotFound', {
         config: configName,
         team: teamId ?? '-',
         cmd: rdcCommand('vault enable', configName),
@@ -216,8 +216,8 @@ export class RemoteWriteFailedClosedError extends Error {
     const status = findUnreachable(cause)?.status;
     super(
       status === undefined
-        ? t('commands.config.remote.writeFailedClosed', { config: configName, server: apiUrl })
-        : t('commands.config.remote.writeFailedServerError', {
+        ? t('commands.vault.writeFailedClosed', { config: configName, server: apiUrl })
+        : t('commands.vault.writeFailedServerError', {
             config: configName,
             server: apiUrl,
             status,
@@ -294,8 +294,8 @@ export class RemotePasskeySecretMissingError extends Error {
     super(
       t(
         enrolledHere
-          ? 'commands.config.remote.passkeySecretMissing'
-          : 'commands.config.remote.passkeySecretNotEnrolled',
+          ? 'commands.vault.passkeySecretMissing'
+          : 'commands.vault.passkeySecretNotEnrolled',
         { cmd: rdcCommand('vault enable', configName) }
       )
     );
@@ -317,7 +317,7 @@ export class RemoteStaleSlotError extends Error {
     public readonly configName: string = getEffectiveConfigName()
   ) {
     super(
-      t('commands.config.remote.staleSlot', {
+      t('commands.vault.staleSlot', {
         cmd: rdcCommand('vault enable', configName),
       }),
       options

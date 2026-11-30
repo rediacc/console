@@ -43,11 +43,11 @@ function liveCell(row: LicenceRow): Cell {
 
 /** Where an other licence's repository went: deleted from the config, gone from its machine, or never in this config. */
 function otherWhere(row: LicenceRow): string {
-  if (row.presence === 'deleted') return t('commands.subscription.status.whereDeleted');
+  if (row.presence === 'deleted') return t('commands.plan.status.whereDeleted');
   if (row.presence === 'gone') {
-    return t('commands.subscription.status.whereGone', { machine: row.machine ?? '-' });
+    return t('commands.plan.status.whereGone', { machine: row.machine ?? '-' });
   }
-  return t('commands.subscription.status.whereAbsent');
+  return t('commands.plan.status.whereAbsent');
 }
 
 function otherCell(row: LicenceRow): Cell {
@@ -64,12 +64,12 @@ function otherCell(row: LicenceRow): Cell {
 /** The table of licences of deleted or unknown repositories, for `status --all` and `retire --expired`. */
 export function printOtherLicences(rows: LicenceRow[]): void {
   printTable(rows.map(otherCell), [
-    { key: 'guid', header: t('commands.subscription.status.colGuid') },
-    { key: 'name', header: t('commands.subscription.status.colName') },
-    { key: 'kind', header: t('commands.subscription.status.colKind') },
-    { key: 'state', header: t('commands.subscription.status.colState') },
-    { key: 'hardExpiry', header: t('commands.subscription.status.colHardExpiry') },
-    { key: 'where', header: t('commands.subscription.status.colWhere') },
+    { key: 'guid', header: t('commands.plan.status.colGuid') },
+    { key: 'name', header: t('commands.plan.status.colName') },
+    { key: 'kind', header: t('commands.plan.status.colKind') },
+    { key: 'state', header: t('commands.plan.status.colState') },
+    { key: 'hardExpiry', header: t('commands.plan.status.colHardExpiry') },
+    { key: 'where', header: t('commands.plan.status.colWhere') },
   ]);
 }
 
@@ -113,8 +113,8 @@ export function elsewhereItems(others: LicenceRow[]): string[] {
     .map(({ row, count }) =>
       t(
         row.presence === 'deleted'
-          ? 'commands.subscription.status.elsewhereDeleted'
-          : 'commands.subscription.status.elsewhereAbsent',
+          ? 'commands.plan.status.elsewhereDeleted'
+          : 'commands.plan.status.elsewhereAbsent',
         { count, state: licenceStateLabel(row.freshness) }
       )
     );
@@ -125,35 +125,35 @@ export function renderLicenceView(rows: LicenceRow[], all: boolean): void {
   if (rows.length === 0) return;
   const live = liveLicences(rows);
   const others = otherLicences(rows);
-  outputService.report(t('commands.subscription.status.licencesHeader'));
+  outputService.report(t('commands.plan.status.licencesHeader'));
   if (live.length === 0) {
-    outputService.report(t('commands.subscription.status.noLiveLicences'));
+    outputService.report(t('commands.plan.status.noLiveLicences'));
   } else {
     printTable(live.map(liveCell), [
-      { key: 'repo', header: t('commands.subscription.status.colRepo') },
-      { key: 'machine', header: t('commands.subscription.status.colMachine') },
-      { key: 'kind', header: t('commands.subscription.status.colKind') },
-      { key: 'state', header: t('commands.subscription.status.colState') },
-      { key: 'refreshBy', header: t('commands.subscription.status.colRefreshBy') },
-      { key: 'hardExpiry', header: t('commands.subscription.status.colHardExpiry') },
+      { key: 'repo', header: t('commands.plan.status.colRepo') },
+      { key: 'machine', header: t('commands.plan.status.colMachine') },
+      { key: 'kind', header: t('commands.plan.status.colKind') },
+      { key: 'state', header: t('commands.plan.status.colState') },
+      { key: 'refreshBy', header: t('commands.plan.status.colRefreshBy') },
+      { key: 'hardExpiry', header: t('commands.plan.status.colHardExpiry') },
     ]);
   }
   if (live.some((row) => row.freshness !== 'valid')) {
-    outputService.report(t('commands.subscription.status.refreshHint'));
+    outputService.report(t('commands.plan.status.refreshHint'));
   }
   if (others.length === 0) return;
 
   outputService.report(
-    t('commands.subscription.status.elsewhereSummary', { items: elsewhereItems(others).join(', ') })
+    t('commands.plan.status.elsewhereSummary', { items: elsewhereItems(others).join(', ') })
   );
   if (others.some((row) => row.freshness === 'hard_expired')) {
-    outputService.report(t('commands.subscription.status.retireHint'));
+    outputService.report(t('commands.plan.status.retireHint'));
   }
   if (all) {
-    outputService.report(t('commands.subscription.status.othersHeader'));
+    outputService.report(t('commands.plan.status.othersHeader'));
     printOtherLicences(others);
   } else {
-    outputService.report(t('commands.subscription.status.listHint'));
+    outputService.report(t('commands.plan.status.listHint'));
   }
 }
 
@@ -166,12 +166,12 @@ export function renderMachineTable(
     machines.map((m) => ({
       machine: `${m.machineId.slice(0, 12)}...`,
       lastSeen: m.lastSeenAt,
-      state: m.overLimit ? t('commands.subscription.status.overLimitCell') : '-',
+      state: m.overLimit ? t('commands.plan.status.overLimitCell') : '-',
     })),
     [
-      { key: 'machine', header: t('commands.subscription.status.colMachine') },
-      { key: 'lastSeen', header: t('commands.subscription.status.colLastSeen') },
-      { key: 'state', header: t('commands.subscription.status.colState') },
+      { key: 'machine', header: t('commands.plan.status.colMachine') },
+      { key: 'lastSeen', header: t('commands.plan.status.colLastSeen') },
+      { key: 'state', header: t('commands.plan.status.colState') },
     ]
   );
 }

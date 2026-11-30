@@ -23,14 +23,14 @@ export async function executeRepoLicenseRefresh(
   const { repoKey, machineName } = await resolveRepoRef(ref, { readOnly: true });
 
   await withSpinner(
-    t('commands.subscription.refresh.repo.refreshing'),
+    t('commands.plan.refresh.repo.refreshing'),
     async () => {
       const localConfig = await configService.getLocalConfig();
       const machine = await configService.getLocalMachine(machineName);
       const repoConfig = await configService.getRepository(repoKey);
       if (!repoConfig) {
         throw new ValidationError(
-          t('commands.subscription.refresh.repo.notFound', { repoName: repoKey })
+          t('commands.plan.refresh.repo.notFound', { repoName: repoKey })
         );
       }
       const sshPrivateKey =
@@ -52,11 +52,11 @@ export async function executeRepoLicenseRefresh(
         ...(options.adoptOrigin === true && { adoptOrigin: true }),
       });
       if (!refreshed) {
-        throw new ValidationError(t('commands.subscription.refresh.repo.failed'));
+        throw new ValidationError(t('commands.plan.refresh.repo.failed'));
       }
     },
-    t('commands.subscription.refresh.repo.refreshed')
+    t('commands.plan.refresh.repo.refreshed')
   );
 
-  outputService.success(t('commands.subscription.refresh.repo.success', { repoName: repoKey }));
+  outputService.success(t('commands.plan.refresh.repo.success', { repoName: repoKey }));
 }

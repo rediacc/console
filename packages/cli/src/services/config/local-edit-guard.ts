@@ -51,14 +51,14 @@ export class RemoteLocalEditConflictError extends Error {
   ) {
     super(
       reason === undefined
-        ? t('commands.config.remote.localEditsConflict', {
+        ? t('commands.vault.localEditsConflict', {
             config: configName,
             cached: String(cachedVersion),
             server: String(serverVersion),
             changes,
             cmd: rdcCommand('vault refresh', configName),
           })
-        : t('commands.config.remote.localEditsUnverifiable', {
+        : t('commands.vault.localEditsUnverifiable', {
             config: configName,
             cached: String(cachedVersion),
             server: String(serverVersion),
@@ -145,7 +145,7 @@ async function pushLocalEdit(
     throw error;
   }
   outputService.warn(
-    t('commands.config.remote.localEditsPushed', {
+    t('commands.vault.localEditsPushed', {
       config: configName,
       from: String(cached),
       to: String(pushedVersion),

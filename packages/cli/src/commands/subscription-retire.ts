@@ -51,15 +51,15 @@ export interface SubscriptionRetireOptions {
 function matchLicence<T extends { repositoryGuid: string }>(arg: string, recent: T[]): T {
   const wanted = arg.trim().toLowerCase();
   if (wanted.length < MIN_GUID_PREFIX) {
-    throw new ValidationError(t('commands.subscription.retire.tooShort', { guid: arg }));
+    throw new ValidationError(t('commands.plan.retire.tooShort', { guid: arg }));
   }
   const matches = recent.filter((r) => r.repositoryGuid.toLowerCase().startsWith(wanted));
   if (matches.length === 0) {
-    throw new ValidationError(t('commands.subscription.retire.notFound', { guid: arg }));
+    throw new ValidationError(t('commands.plan.retire.notFound', { guid: arg }));
   }
   if (matches.length > 1) {
     throw new ValidationError(
-      t('commands.subscription.retire.ambiguous', {
+      t('commands.plan.retire.ambiguous', {
         guid: arg,
         count: matches.length,
         matches: matches.map((m) => m.repositoryGuid).join(', '),
@@ -72,9 +72,9 @@ function matchLicence<T extends { repositoryGuid: string }>(arg: string, recent:
 /** The prompt, for a run without `--yes`: refused outright when nobody can answer it. */
 function confirmRetire(name: string, guid: string, state: string): Promise<boolean> {
   if (process.stdin.isTTY !== true) {
-    throw new ValidationError(t('commands.subscription.retire.needsYes'));
+    throw new ValidationError(t('commands.plan.retire.needsYes'));
   }
-  return askConfirm(t('commands.subscription.retire.confirm', { name, guid, state }));
+  return askConfirm(t('commands.plan.retire.confirm', { name, guid, state }));
 }
 
 /** The argument combinations `retire` refuses before any network call. */
@@ -83,13 +83,13 @@ function assertRetireArguments(
   options: SubscriptionRetireOptions
 ): void {
   if (options.expired && guidArg !== undefined) {
-    throw new ValidationError(t('commands.subscription.retire.expiredWithGuid'));
+    throw new ValidationError(t('commands.plan.retire.expiredWithGuid'));
   }
   if (!options.expired && guidArg === undefined) {
-    throw new ValidationError(t('commands.subscription.retire.needsGuidOrExpired'));
+    throw new ValidationError(t('commands.plan.retire.needsGuidOrExpired'));
   }
   if (!options.expired && options.apply) {
-    throw new ValidationError(t('commands.subscription.retire.applyNeedsExpired'));
+    throw new ValidationError(t('commands.plan.retire.applyNeedsExpired'));
   }
 }
 
@@ -138,7 +138,7 @@ async function retireOne(
   const state = licenceStateLabel(licence.freshness);
 
   if (entry && !entry.deleted && licence.freshness !== 'hard_expired' && !options.force) {
-    throw new ValidationError(t('commands.subscription.retire.inConfig', { name, state }));
+    throw new ValidationError(t('commands.plan.retire.inConfig', { name, state }));
   }
 
   if (!options.yes && !(await confirmRetire(name, guid, state))) {
@@ -152,7 +152,7 @@ async function retireOne(
     outputService.print({ repositoryGuid: result.repositoryGuid, name, retired: true }, format);
     return;
   }
-  outputService.success(t('commands.subscription.retire.success', { name }));
+  outputService.success(t('commands.plan.retire.success', { name }));
 }
 
 type RetireOutcome = { guid: string; name: string; error?: string };
@@ -172,7 +172,7 @@ async function retireEach(targets: LicenceRow[]): Promise<{
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       failed.push({ guid: row.guid, name, error: message });
-      outputService.warn(t('commands.subscription.retire.expiredFailed', { name, error: message }));
+      outputService.warn(t('commands.plan.retire.expiredFailed', { name, error: message }));
     }
   }
   return { retired, failed };
@@ -195,7 +195,7 @@ async function findGoneLicences(
   const { targets, kept, unreachable } = await goneExpiredLicences(rows, names, places, listPlace);
   for (const { place, error } of unreachable) {
     outputService.warn(
-      t('commands.subscription.retire.expiredListFailed', {
+      t('commands.plan.retire.expiredListFailed', {
         place: place.datastore === null ? place.machine : `${place.datastore}@${place.machine}`,
         error,
       })
@@ -215,19 +215,19 @@ async function retireExpired(
 ): Promise<void> {
   const names = await readRepoNames();
   if (names.size === 0) {
-    throw new ValidationError(t('commands.subscription.retire.expiredNeedsConfig'));
+    throw new ValidationError(t('commands.plan.retire.expiredNeedsConfig'));
   }
   const { targets, kept } = await findGoneLicences(recent, names);
   const format = getOutputFormat();
   const counts = { skipped: kept.length, dryRun: options.apply !== true };
 
   if (targets.length === 0) {
-    if (format === 'table') outputService.info(t('commands.subscription.retire.expiredNone'));
+    if (format === 'table') outputService.info(t('commands.plan.retire.expiredNone'));
     else outputService.print({ retired: [], failed: [], ...counts }, format);
     return;
   }
   if (format === 'table') {
-    outputService.report(t('commands.subscription.retire.expiredList', { count: targets.length }));
+    outputService.report(t('commands.plan.retire.expiredList', { count: targets.length }));
     printOtherLicences(targets);
   }
   if (options.apply !== true) {
@@ -249,7 +249,7 @@ function printDryRun(
   format: ReturnType<typeof getOutputFormat>
 ): void {
   if (format === 'table') {
-    outputService.info(t('commands.subscription.retire.expiredDryRun'));
+    outputService.info(t('commands.plan.retire.expiredDryRun'));
     return;
   }
   outputService.print(
@@ -269,7 +269,7 @@ function printExpiredResult(
     return;
   }
   outputService.report(
-    t('commands.subscription.retire.expiredResult', {
+    t('commands.plan.retire.expiredResult', {
       retired: outcome.retired.length,
       skipped: counts.skipped,
       failed: outcome.failed.length,

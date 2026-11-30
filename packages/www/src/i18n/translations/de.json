@@ -10488,7 +10488,7 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "Die On-Premise-Software enthält oder installiert Open-Source-Komponenten von Drittanbietern, etwa Docker, Container-Laufzeiten und Werkzeuge zur Speichersynchronisierung. Für diese Komponenten gelten ihre eigenen Lizenzen, die <code>rdc credits --licenses</code> auflistet, und sie werden von Rediacc „WIE BESEHEN“ („AS IS“) und ohne Gewährleistung bereitgestellt. Rediacc ist nicht verantwortlich für Dienste Dritter, die Sie mit den Diensten verbinden."
+            "Die On-Premise-Software enthält oder installiert Open-Source-Komponenten von Drittanbietern, etwa Docker, Container-Laufzeiten und Werkzeuge zur Speichersynchronisierung. Für diese Komponenten gelten ihre eigenen Lizenzen, die <code>rdc legal credits --licenses</code> auflistet, und sie werden von Rediacc „WIE BESEHEN“ („AS IS“) und ohne Gewährleistung bereitgestellt. Rediacc ist nicht verantwortlich für Dienste Dritter, die Sie mit den Diensten verbinden."
           ],
           "id": "third-party-components",
           "title": "16. Komponenten von Drittanbietern"

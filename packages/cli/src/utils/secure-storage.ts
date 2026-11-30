@@ -562,24 +562,24 @@ function nativeStoreFor(platform: NodeJS.Platform): NativeStore | undefined {
         // The Secret Service persists across restarts; the kernel keyring is the fallback where no session bus or Secret Service answers (headless, SSH-only, CI).
         preferred: sessionBusPresent() ? [new SecretToolStorage()] : [],
         backend: new KeyctlStorage(),
-        missing: () => t('commands.config.remote.secretStore.keyctlMissing'),
-        unusable: () => t('commands.config.remote.secretStore.keyringUnusable'),
+        missing: () => t('commands.vault.secretStore.keyctlMissing'),
+        unusable: () => t('commands.vault.secretStore.keyringUnusable'),
       };
     case 'darwin':
       return {
         preferred: [],
         backend: new KeychainStorage(),
-        missing: () => t('commands.config.remote.secretStore.toolMissing', NATIVE_NAMES.darwin),
-        unusable: () => t('commands.config.remote.secretStore.storeUnusable', NATIVE_NAMES.darwin),
+        missing: () => t('commands.vault.secretStore.toolMissing', NATIVE_NAMES.darwin),
+        unusable: () => t('commands.vault.secretStore.storeUnusable', NATIVE_NAMES.darwin),
       };
     case 'win32':
       return {
         preferred: [],
         backend: new DpapiStorage(),
-        missing: () => t('commands.config.remote.secretStore.toolMissing', NATIVE_NAMES.win32),
-        unusable: () => t('commands.config.remote.secretStore.storeUnusable', NATIVE_NAMES.win32),
+        missing: () => t('commands.vault.secretStore.toolMissing', NATIVE_NAMES.win32),
+        unusable: () => t('commands.vault.secretStore.storeUnusable', NATIVE_NAMES.win32),
         timedOut: () =>
-          t('commands.config.remote.secretStore.storeTimedOut', {
+          t('commands.vault.secretStore.storeTimedOut', {
             ...NATIVE_NAMES.win32,
             seconds: DPAPI_TIMEOUT_MS / 1000,
           }),
@@ -633,7 +633,7 @@ function fileBackend(): Backend {
     fileNoticeShown = true;
     // stderr and the envelope's `warnings`, never stdout.
     outputService.warn(
-      t('commands.config.remote.secretStore.fileNotice', { path: storage.storePath })
+      t('commands.vault.secretStore.fileNotice', { path: storage.storePath })
     );
   }
   return storage;
@@ -660,7 +660,7 @@ function selectBackend(): Backend {
   const choice = process.env.REDIACC_SECRET_STORE ?? '';
   if (choice === FILE_STORE) return fileBackend();
   if (choice !== '') {
-    const message = t('commands.config.remote.secretStore.invalidChoice', { value: choice });
+    const message = t('commands.vault.secretStore.invalidChoice', { value: choice });
     // The message is the guidance: the exit code's generic line points at --help, which knows nothing of a variable.
     throw new CliExitError(ERROR_CODES.VALIDATION_ERROR, message, { guidance: message });
   }
@@ -669,7 +669,7 @@ function selectBackend(): Backend {
   const native = nativeStoreFor(process.platform);
   if (!native) {
     throw new SecureStorageUnavailableError(
-      t('commands.config.remote.secretStore.unsupportedPlatform', { platform: process.platform })
+      t('commands.vault.secretStore.unsupportedPlatform', { platform: process.platform })
     );
   }
   provenNative = proveNative(native);

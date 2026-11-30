@@ -113,7 +113,7 @@ export function parseHandoff(raw: string): CekHandoffBlob {
     return JSON.parse(raw) as CekHandoffBlob;
   } catch {
     throw new ValidationError(
-      t('commands.config.remote.enable.handoffUnreadable', {
+      t('commands.vault.enable.handoffUnreadable', {
         cmd: rdcCommand('vault enable'),
       })
     );
@@ -211,7 +211,7 @@ function classifyClaimError(error: unknown, relay: RelayHandoff, failures: numbe
   const { status, retryAfter, message } = error as FetchError;
   if (status === 404 || status === 410) {
     throw authorizationExpired(
-      t('commands.config.remote.enable.expired'),
+      t('commands.vault.enable.expired'),
       rdcCommand('vault enable')
     );
   }
@@ -221,7 +221,7 @@ function classifyClaimError(error: unknown, relay: RelayHandoff, failures: numbe
   }
   if (status !== undefined && status >= 400 && status < 500) {
     throw new ValidationError(
-      t('commands.config.remote.enable.relayRefused', { status: String(status), error: message })
+      t('commands.vault.enable.relayRefused', { status: String(status), error: message })
     );
   }
   return { waitMs: Math.min(relay.intervalMs * 2 ** (failures + 1), MAX_BACKOFF_MS), failed: true };
@@ -244,7 +244,7 @@ async function claimOnce(
   }
   if (res.status === 'expired') {
     throw authorizationExpired(
-      t('commands.config.remote.enable.expired'),
+      t('commands.vault.enable.expired'),
       rdcCommand('vault enable')
     );
   }
@@ -262,7 +262,7 @@ async function claimUntilDeadline(apiUrl: string, relay: RelayHandoff): Promise<
     const remaining = relay.expiresAt - Date.now();
     if (remaining <= 0)
       throw authorizationExpired(
-        t('commands.config.remote.enable.expired'),
+        t('commands.vault.enable.expired'),
         rdcCommand('vault enable')
       );
     await sleep(Math.min(waitMs, remaining));
@@ -271,7 +271,7 @@ async function claimUntilDeadline(apiUrl: string, relay: RelayHandoff): Promise<
     failures = step.failed ? failures + 1 : 0;
     // Once per outage: on the third consecutive transport failure, not on every retry after it.
     if (failures === WARN_AFTER_FAILURES) {
-      outputService.warn(t('commands.config.remote.enable.serverUnreachableRetrying', { apiUrl }));
+      outputService.warn(t('commands.vault.enable.serverUnreachableRetrying', { apiUrl }));
     }
     waitMs = step.waitMs;
   }
@@ -288,7 +288,7 @@ export async function waitForRelayHandoff(
   const blob = await claimUntilDeadline(apiUrl, relay);
   const payload = await decryptHandoff(blob, relay.privateKey);
   if (!nonceMatches(relay.nonce, (payload as { handoffNonce?: unknown }).handoffNonce)) {
-    throw new ValidationError(t('commands.config.remote.enable.handoffNotForThisRun'));
+    throw new ValidationError(t('commands.vault.enable.handoffNotForThisRun'));
   }
   return payload;
 }
@@ -316,23 +316,23 @@ export async function runRelayHandoff(
 
   outputService.info(
     approverEmail
-      ? t('commands.config.remote.enable.approveAs', { email: approverEmail })
-      : t('commands.config.remote.enable.openRelay')
+      ? t('commands.vault.enable.approveAs', { email: approverEmail })
+      : t('commands.vault.enable.openRelay')
   );
   outputService.info(`  ${relay.url}`);
-  outputService.info(t('commands.config.remote.enable.pairingCode', { code: relay.pairingCode }));
+  outputService.info(t('commands.vault.enable.pairingCode', { code: relay.pairingCode }));
   outputService.info('');
   await tryOpenBrowser(relay.url);
 
   const onSigint = () => {
     void cancelRelayHandoff(apiUrl, relay.deviceCode, relay.pollSecret).finally(() => {
       stopSpinner(false);
-      outputService.warn(t('commands.config.remote.enable.cancelled'));
+      outputService.warn(t('commands.vault.enable.cancelled'));
       process.exit(SIGINT_EXIT_CODE);
     });
   };
   process.once('SIGINT', onSigint);
-  const waiting = t('commands.config.remote.enable.waitingUntil', {
+  const waiting = t('commands.vault.enable.waitingUntil', {
     time: formatExpiry(relay.expiresAt),
   });
   try {
@@ -340,13 +340,13 @@ export async function runRelayHandoff(
       return await withSpinner(
         waiting,
         () => waitForRelayHandoff(apiUrl, relay),
-        t('commands.config.remote.enable.received')
+        t('commands.vault.enable.received')
       );
     }
     // Without a TTY withSpinner prints nothing up front, and the expiry and Ctrl+C hint must still show.
     outputService.info(waiting);
     const payload = await waitForRelayHandoff(apiUrl, relay);
-    outputService.info(t('commands.config.remote.enable.received'));
+    outputService.info(t('commands.vault.enable.received'));
     return payload;
   } finally {
     process.removeListener('SIGINT', onSigint);

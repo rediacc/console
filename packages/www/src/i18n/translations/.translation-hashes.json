@@ -3,7 +3,7 @@
     "algorithm": "crc32",
     "sourceLanguage": "en",
     "keyCount": 6074,
-    "sourceCommit": "817730f1c4108972c3aab03e2491ab9ed09d7492"
+    "sourceCommit": "2f630895edfbf73850a44cde4788fa69c28688c1"
   },
   "hashes": {
     "announcement.link": "767605c6",
@@ -6001,7 +6001,7 @@
     "pages.termsOfService.sections.termination.items.2": "113ab253",
     "pages.termsOfService.sections.termination.items.3": "db96d627",
     "pages.termsOfService.sections.termination.title": "4696ba40",
-    "pages.termsOfService.sections.thirdPartyComponents.content.0": "7df3012d",
+    "pages.termsOfService.sections.thirdPartyComponents.content.0": "935ef1eb",
     "pages.termsOfService.sections.thirdPartyComponents.id": "fe0f24bc",
     "pages.termsOfService.sections.thirdPartyComponents.title": "3dd85841",
     "pages.termsOfService.sections.usArbitration.content.0": "5a722394",

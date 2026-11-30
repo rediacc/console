@@ -46,11 +46,11 @@ describe('provider add --token-env', () => {
   it('refuses an unset or empty variable and stores nothing', async () => {
     await expect(
       add(['p1', '--provider', 'linode/linode', '--token-env', 'TEST_PROVIDER_TOKEN'])
-    ).rejects.toThrow('commands.machine.provider.add.tokenEnvEmpty');
+    ).rejects.toThrow('commands.provider.add.tokenEnvEmpty');
     process.env.TEST_PROVIDER_TOKEN = '   ';
     await expect(
       add(['p1', '--provider', 'linode/linode', '--token-env', 'TEST_PROVIDER_TOKEN'])
-    ).rejects.toThrow('commands.machine.provider.add.tokenEnvEmpty');
+    ).rejects.toThrow('commands.provider.add.tokenEnvEmpty');
     expect(addCloudProvider).not.toHaveBeenCalled();
   });
 

@@ -10468,7 +10468,7 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "Şirket İçi Yazılım; Docker, konteyner çalışma zamanları ve depolama senkronizasyon araçları gibi üçüncü taraf açık kaynak bileşenleri içerir veya yükler. Bu bileşenler kendi lisanslarına tabidir, lisansları <code>rdc credits --licenses</code> ile listelenir ve Rediacc'ın garantisi olmaksızın \"OLDUĞU GİBİ\" sağlanır. Rediacc, Hizmetlere bağlamayı seçtiğiniz üçüncü taraf hizmetlerinden sorumlu değildir."
+            "Şirket İçi Yazılım; Docker, konteyner çalışma zamanları ve depolama senkronizasyon araçları gibi üçüncü taraf açık kaynak bileşenleri içerir veya yükler. Bu bileşenler kendi lisanslarına tabidir, lisansları <code>rdc legal credits --licenses</code> ile listelenir ve Rediacc'ın garantisi olmaksızın \"OLDUĞU GİBİ\" sağlanır. Rediacc, Hizmetlere bağlamayı seçtiğiniz üçüncü taraf hizmetlerinden sorumlu değildir."
           ],
           "id": "third-party-components",
           "title": "16. Üçüncü Taraf Bileşenler"

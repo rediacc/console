@@ -60,7 +60,7 @@ async function runCommand(...args: string[]): Promise<void> {
 const runLogin = () => runCommand('login');
 
 function channelAnnouncements(): number {
-  return h.info.mock.calls.filter((c) => c[0] === 'commands.subscription.login.channelSynced')
+  return h.info.mock.calls.filter((c) => c[0] === 'commands.auth.login.channelSynced')
     .length;
 }
 
@@ -128,7 +128,7 @@ describe('auth login: the update channel is written after the new token', () => 
 
   it('register refuses a malformed email before any server work', async () => {
     await expect(runCommand('register', '--email', 'not-an-email')).rejects.toThrow(
-      'commands.subscription.register.invalidEmail'
+      'commands.auth.register.invalidEmail'
     );
     expect(h.fetchServerInfo).not.toHaveBeenCalled();
     expect(h.authorize).not.toHaveBeenCalled();
@@ -156,8 +156,8 @@ describe('auth login: the update channel is written after the new token', () => 
         latest: '2026-11-11',
         url: 'u',
       });
-      expect(lines).toContain('commands.subscription.login.termsAccepted');
-      expect(h.t).toHaveBeenCalledWith('commands.subscription.login.termsAccepted', {
+      expect(lines).toContain('commands.auth.login.termsAccepted');
+      expect(h.t).toHaveBeenCalledWith('commands.auth.login.termsAccepted', {
         version: '2026-11-11',
       });
     });
@@ -169,19 +169,19 @@ describe('auth login: the update channel is written after the new token', () => 
         latest: '2026-11-11',
         url: 'u',
       });
-      expect(lines).not.toContain('commands.subscription.login.termsAccepted');
+      expect(lines).not.toContain('commands.auth.login.termsAccepted');
     });
 
     it('prints the accept-at URL when acceptance is pending with one', async () => {
       expect(await summaryFor({ url: 'u', acceptUrl: 'a' })).toContain(
-        'commands.subscription.login.termsPendingAccept'
+        'commands.auth.login.termsPendingAccept'
       );
     });
 
     it('prints the plain pending line when there is no accept URL', async () => {
       const lines = await summaryFor({ url: 'u' });
-      expect(lines).toContain('commands.subscription.login.termsPending');
-      expect(lines).not.toContain('commands.subscription.login.termsPendingAccept');
+      expect(lines).toContain('commands.auth.login.termsPending');
+      expect(lines).not.toContain('commands.auth.login.termsPendingAccept');
     });
   });
 });

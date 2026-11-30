@@ -242,7 +242,7 @@ export class ConfigServiceBase {
       if (cachedRemote?.cachedVersion === undefined) {
         // Pre-cache bare pointer: nothing safe to serve.
         throw new Error(
-          t('commands.config.remote.offlineNoCache', {
+          t('commands.vault.offlineNoCache', {
             server: error.apiUrl,
             config: configName,
             cmd: rdcCommand('vault refresh', configName),

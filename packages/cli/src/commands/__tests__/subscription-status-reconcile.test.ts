@@ -112,7 +112,7 @@ describe('plan status reconcile view', () => {
     expect(out).toContain('status.licencesHeader');
     expect(out).toContain('status.elsewhereSummary');
     expect(out).not.toContain('remoteRepoLicensesInConfig');
-    expect(out).not.toContain('commands.subscription.status.remoteRepoLicenses:');
+    expect(out).not.toContain('commands.plan.status.remoteRepoLicenses:');
   });
 
   it('emits structured data through outputService.print under -o json, with no info lines', async () => {
@@ -166,7 +166,7 @@ describe('plan status reconcile view', () => {
     });
     mockListRepos.mockResolvedValue([]);
     await executeSubscriptionStatus();
-    expect(reports.join('\n')).toContain('commands.subscription.status.remoteRepoLicenses:');
+    expect(reports.join('\n')).toContain('commands.plan.status.remoteRepoLicenses:');
   });
 });
 

@@ -10497,7 +10497,7 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "O Software Local inclui ou instala componentes de código aberto de terceiros, como o Docker, ambientes de execução de contentores e ferramentas de sincronização de armazenamento. Estes componentes regem-se pelas suas próprias licenças, listadas por <code>rdc credits --licenses</code>, e são fornecidos «TAL COMO ESTÃO», sem garantia da Rediacc. A Rediacc não é responsável pelos serviços de terceiros que o Cliente decida ligar aos Serviços."
+            "O Software Local inclui ou instala componentes de código aberto de terceiros, como o Docker, ambientes de execução de contentores e ferramentas de sincronização de armazenamento. Estes componentes regem-se pelas suas próprias licenças, listadas por <code>rdc legal credits --licenses</code>, e são fornecidos «TAL COMO ESTÃO», sem garantia da Rediacc. A Rediacc não é responsável pelos serviços de terceiros que o Cliente decida ligar aos Serviços."
           ],
           "id": "third-party-components",
           "title": "16. Componentes de Terceiros"

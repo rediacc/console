@@ -160,14 +160,14 @@ function registerInfraCore(infra: Command, program: Command): void {
 
 /** `machine infra tls pull|push|status|clear`: the cached TLS certificates of the infra proxy. */
 function registerCertCache(infra: Command, program: Command): void {
-  const cert = infra.command('tls').description(t('commands.machine.infra.cert.description'));
+  const cert = infra.command('tls').description(t('commands.machine.infra.tls.description'));
 
   cert
     .command('pull')
     .argument('<machine>', t('options.machine'))
-    .summary(t('commands.machine.infra.cert.pull.descriptionShort'))
-    .description(t('commands.machine.infra.cert.pull.description'))
-    .option('--no-prune', t('commands.machine.infra.cert.pull.optionNoPrune'))
+    .summary(t('commands.machine.infra.tls.pull.descriptionShort'))
+    .description(t('commands.machine.infra.tls.pull.description'))
+    .option('--no-prune', t('commands.machine.infra.tls.pull.optionNoPrune'))
     .option('--debug', t('options.debug'))
     .action(async (machineName: string, options) => {
       try {
@@ -184,8 +184,8 @@ function registerCertCache(infra: Command, program: Command): void {
   cert
     .command('push')
     .argument('<machine>', t('options.machine'))
-    .summary(t('commands.machine.infra.cert.push.descriptionShort'))
-    .description(t('commands.machine.infra.cert.push.description'))
+    .summary(t('commands.machine.infra.tls.push.descriptionShort'))
+    .description(t('commands.machine.infra.tls.push.description'))
     .option('--debug', t('options.debug'))
     .action(async (machineName: string, options) => {
       try {
@@ -198,8 +198,8 @@ function registerCertCache(infra: Command, program: Command): void {
 
   cert
     .command('status')
-    .summary(t('commands.machine.infra.cert.status.descriptionShort'))
-    .description(t('commands.machine.infra.cert.status.description'))
+    .summary(t('commands.machine.infra.tls.status.descriptionShort'))
+    .description(t('commands.machine.infra.tls.status.description'))
     .action(async () => {
       try {
         const { getCertStatus } = await import('../../services/account/cert-cache.js');
@@ -207,22 +207,22 @@ function registerCertCache(infra: Command, program: Command): void {
         const format = program.opts().output as OutputFormat;
 
         if (entries.length === 0) {
-          outputService.info(t('commands.machine.infra.cert.status.noCache'));
+          outputService.info(t('commands.machine.infra.tls.status.noCache'));
           return;
         }
 
         for (const entry of entries) {
           outputService.info(
-            t('commands.machine.infra.cert.status.header', { baseDomain: entry.baseDomain })
+            t('commands.machine.infra.tls.status.header', { baseDomain: entry.baseDomain })
           );
           outputService.info(
-            t('commands.machine.infra.cert.status.updatedAt', {
+            t('commands.machine.infra.tls.status.updatedAt', {
               date: new Date(entry.updatedAt).toLocaleString(),
               machine: entry.sourceMachine,
             })
           );
           outputService.info(
-            t('commands.machine.infra.cert.status.certCount', {
+            t('commands.machine.infra.tls.status.certCount', {
               count: entry.certCount,
               size: entry.compressedSize,
             })
@@ -251,16 +251,16 @@ function registerCertCache(infra: Command, program: Command): void {
 
   cert
     .command('clear')
-    .summary(t('commands.machine.infra.cert.clear.descriptionShort'))
-    .description(t('commands.machine.infra.cert.clear.description'))
+    .summary(t('commands.machine.infra.tls.clear.descriptionShort'))
+    .description(t('commands.machine.infra.tls.clear.description'))
     .action(async () => {
       try {
         const { clearCertCache } = await import('../../services/account/cert-cache.js');
         const cleared = await clearCertCache();
         if (cleared) {
-          outputService.success(t('commands.machine.infra.cert.clear.cleared'));
+          outputService.success(t('commands.machine.infra.tls.clear.cleared'));
         } else {
-          outputService.info(t('commands.machine.infra.cert.clear.noCache'));
+          outputService.info(t('commands.machine.infra.tls.clear.noCache'));
         }
       } catch (error) {
         handleError(error);

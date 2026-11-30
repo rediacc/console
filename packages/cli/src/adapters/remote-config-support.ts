@@ -52,7 +52,7 @@ export function refuseRollback(
   if (!seen) return;
   if (envelope.version < seen.highWater) {
     throw new RemoteRollbackError(
-      t('commands.config.remote.rollback', {
+      t('commands.vault.rollback', {
         configId,
         version: String(envelope.version),
         highWater: String(seen.highWater),
@@ -61,7 +61,7 @@ export function refuseRollback(
   }
   if (envelope.envelopeVersion < seen.envelopeVersion) {
     throw new RemoteRollbackError(
-      t('commands.config.remote.envelopeDowngrade', { config: configName })
+      t('commands.vault.envelopeDowngrade', { config: configName })
     );
   }
 }
@@ -116,7 +116,7 @@ export function classifyDecryptFailure(
   // An envelope newer than this rdc reads is a version gap, not a wrong slot key.
   if (error instanceof ConfigEnvelopeTooNewError) {
     return new RemoteConfigUndecryptableError(
-      t('commands.config.remote.envelopeTooNew', {
+      t('commands.vault.envelopeTooNew', {
         config: configName,
         envelope: error.envelopeVersion,
         legacy: LEGACY_ENVELOPE_VERSION,
@@ -127,12 +127,12 @@ export function classifyDecryptFailure(
 
   if (error instanceof Error && error.name === 'ConfigIntegrityError') {
     return new RemoteConfigUndecryptableError(
-      t('commands.config.remote.integrityFailed', { configId, storeId })
+      t('commands.vault.integrityFailed', { configId, storeId })
     );
   }
 
   return new RemoteConfigUndecryptableError(
-    t('commands.config.remote.undecryptableSession', {
+    t('commands.vault.undecryptableSession', {
       configId,
       detail,
       cmd: rdcCommand('vault enable', configName),

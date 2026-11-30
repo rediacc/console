@@ -52,7 +52,7 @@ export function isStoreCopyGone(error: unknown): boolean {
 /** The refusal for a linked config whose store copy is gone: it names the local-only unlink. */
 export function storeCopyGone(configName: string, remote: RemoteConfig): ValidationError {
   return new ValidationError(
-    t('commands.config.remote.storeCopyGone', {
+    t('commands.vault.storeCopyGone', {
       name: configName,
       configId: remote.configId,
       storeId: remote.storeId,
@@ -91,7 +91,7 @@ export function closedServerPath(
   // A config whose stored server moved: its pull cannot even seal a request, because server-info of the old host answers 401, 403 or 404 and the config holds no key for it. That is a closed path (the host refuses or no longer knows this store), not a transient outage, so it names `--local`. Disable stays server-only by ruling: a stale-cache write is never done implicitly.
   if (isServerGone(error)) {
     return new ValidationError(
-      t('commands.config.remote.disable.accessLost', {
+      t('commands.vault.disable.accessLost', {
         name: configName,
         error: error.message,
         cmd: rdcCommand('vault disable --local', configName),
@@ -103,7 +103,7 @@ export function closedServerPath(
     (error instanceof RemoteTokenRefreshError && ACCOUNT_LEFT_STORE.has(error.code));
   if (!refused) return undefined;
   return new ValidationError(
-    t('commands.config.remote.disable.accessLost', {
+    t('commands.vault.disable.accessLost', {
       name: configName,
       error: error.message,
       cmd: rdcCommand('vault disable --local', configName),
@@ -126,7 +126,7 @@ async function removeSlotSecret(storageKeyId: string, configName: string): Promi
   } catch (error) {
     if (!(error instanceof SecureStorageUnavailableError)) throw error;
     outputService.warn(
-      t('commands.config.remote.disable.localSecretLeft', { error: error.message })
+      t('commands.vault.disable.localSecretLeft', { error: error.message })
     );
   }
 }
@@ -136,14 +136,14 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
   const linked = await configFileStorage.load(configName);
   if (!hasRemoteConfig(linked)) {
-    throw new ValidationError(t('commands.config.remote.disable.notEnabled'));
+    throw new ValidationError(t('commands.vault.disable.notEnabled'));
   }
   const remote = linked.remote;
 
   // A pointer with no cache stamp holds no copy of the config: never pulled here, or removed when the account lost its team.
   if (remote.cachedVersion === undefined) {
     throw new ValidationError(
-      t('commands.config.remote.disable.localNoCache', {
+      t('commands.vault.disable.localNoCache', {
         name: configName,
         cmd: rdcCommand('vault enable', configName),
       })
@@ -156,7 +156,7 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
     await configFileStorage.loadDecrypted(configName);
   } catch (error) {
     throw new ValidationError(
-      t('commands.config.remote.disable.localUnreadable', {
+      t('commands.vault.disable.localUnreadable', {
         name: configName,
         version,
         error: error instanceof Error ? error.message : String(error),
@@ -167,14 +167,14 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
   // askConfirm ends the process on a stdin that is no terminal, with a line that does not say what was being confirmed. The refusal here says it (REDIACC_YES=1 still confirms, as it does for every prompt).
   if (opts.yes !== true && process.stdin.isTTY !== true && process.env.REDIACC_YES !== '1') {
     throw new ValidationError(
-      t('commands.config.remote.disable.localNeedsYes', { name: configName, version })
+      t('commands.vault.disable.localNeedsYes', { name: configName, version })
     );
   }
 
   const confirmed =
     opts.yes === true ||
     (await askConfirm(
-      t('commands.config.remote.disable.localConfirm', {
+      t('commands.vault.disable.localConfirm', {
         name: configName,
         server: remote.apiUrl,
         version,
@@ -189,7 +189,7 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
 
   await configFileStorage.update(configName, (cache) => {
     if (!hasRemoteConfig(cache)) {
-      throw new ValidationError(t('commands.config.remote.disable.notEnabled'));
+      throw new ValidationError(t('commands.vault.disable.notEnabled'));
     }
     const unlinked: RdcConfig = { ...cache };
     delete unlinked.remote;
@@ -201,6 +201,6 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
   await removeSlotSecret(remote.storageKeyId, configName);
 
   outputService.success(
-    t('commands.config.remote.disable.localSuccess', { name: configName, version })
+    t('commands.vault.disable.localSuccess', { name: configName, version })
   );
 }

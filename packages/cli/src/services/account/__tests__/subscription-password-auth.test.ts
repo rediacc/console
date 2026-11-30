@@ -158,7 +158,7 @@ describe('loginWithPassword with several orgs', () => {
     expect(mintUrls(urls)[0]).toMatch(/\/api-tokens\?orgId=org-b$/);
     // The chosen org is announced, since the pick is made without asking.
     expect(outputService.info).toHaveBeenCalledTimes(1);
-    expect(outputService.info).toHaveBeenCalledWith('commands.subscription.login.orgChosen');
+    expect(outputService.info).toHaveBeenCalledWith('commands.auth.login.orgChosen');
   });
 
   it('two active orgs: the first listed wins', async () => {
@@ -209,7 +209,7 @@ describe('loginWithPassword with several orgs', () => {
       const urls = stubFailingOrg('inactive');
       await expect(
         loginWithPassword('https://srv', { email: 'a@b.c', password: 'p' })
-      ).rejects.toThrow('commands.subscription.login.passwordRefused');
+      ).rejects.toThrow('commands.auth.login.passwordRefused');
       expect(mintUrls(urls)).toEqual([]);
     });
 
@@ -229,7 +229,7 @@ describe('loginWithPassword with several orgs', () => {
     ]);
     await expect(
       loginWithPassword('https://srv', { email: 'a@b.c', password: 'p' })
-    ).rejects.toThrow('commands.subscription.login.noSubscription');
+    ).rejects.toThrow('commands.auth.login.noSubscription');
     expect(mintUrls(urls)).toEqual([]);
   });
 });

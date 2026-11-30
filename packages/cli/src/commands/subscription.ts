@@ -47,7 +47,7 @@ import { executeSubscriptionRetire } from './subscription-retire.js';
 function handleServerChange(currentServer: string | undefined, newServer: string): void {
   if (currentServer && normalizeServerUrl(currentServer) !== normalizeServerUrl(newServer)) {
     deleteStoredSubscriptionToken();
-    outputService.info(t('commands.subscription.login.serverChanged'));
+    outputService.info(t('commands.auth.login.serverChanged'));
   }
 }
 
@@ -139,16 +139,16 @@ async function promptRegionIfNeeded(): Promise<void> {
   if (readAccountPointer().accountServer) return;
 
   const regions = await withSpinner(
-    t('commands.subscription.login.discoveringRegions'),
+    t('commands.auth.login.discoveringRegions'),
     () => discoverRegions(),
-    t('commands.subscription.login.regionsDiscovered')
+    t('commands.auth.login.regionsDiscovered')
   );
   const selection = await promptRegionSelection(regions);
   const newServer = `https://${selection.domain}`;
   handleServerChange(readAccountPointer().accountServer, newServer);
   await patchActiveAccount({ accountServer: newServer });
   outputService.info(
-    t('commands.subscription.login.regionSelected', {
+    t('commands.auth.login.regionSelected', {
       region: selection.region.label,
       domain: selection.domain,
     })
@@ -190,7 +190,7 @@ async function resolveServerDeferringChannel(options: {
     if (!channel) return;
     // One write, one announcement: the line says "set" only when the write landed.
     if (await patchActiveAccount({ updateChannel: channel })) {
-      outputService.info(t('commands.subscription.login.channelSynced', { channel }));
+      outputService.info(t('commands.auth.login.channelSynced', { channel }));
     }
   };
   return { serverUrl, applyChannel };
@@ -227,17 +227,17 @@ function setSubscriptionTelemetryContext(input: {
 /** The one terms line of the login summary: accepted, pending with an accept URL, or pending. */
 function termsSummaryLine(terms: ClaimTerms): string {
   if (terms.accepted) {
-    return t('commands.subscription.login.termsAccepted', {
+    return t('commands.auth.login.termsAccepted', {
       version: terms.acceptedVersion ?? terms.latest,
     });
   }
   if (terms.acceptUrl) {
-    return t('commands.subscription.login.termsPendingAccept', {
+    return t('commands.auth.login.termsPendingAccept', {
       url: terms.url,
       acceptUrl: terms.acceptUrl,
     });
   }
-  return t('commands.subscription.login.termsPending', { url: terms.url });
+  return t('commands.auth.login.termsPending', { url: terms.url });
 }
 
 /**
@@ -257,15 +257,15 @@ function renderLoginSummary(
   serverUrl: string,
   terms?: ClaimTerms
 ): void {
-  outputService.success(t('commands.subscription.login.success'));
+  outputService.success(t('commands.auth.login.success'));
   outputSubscriptionScope({ orgName: status.orgName, teamName, serverUrl });
   outputService.info(
-    t('commands.subscription.login.plan', {
+    t('commands.auth.login.plan', {
       plan: status.planCode ?? SUBSCRIPTION_DEFAULTS.UNKNOWN_PLAN,
     })
   );
   outputService.info(
-    t('commands.subscription.login.machines', {
+    t('commands.auth.login.machines', {
       active: status.activeMachineCount ?? 0,
       max: status.maxMachines ?? SUBSCRIPTION_DEFAULTS.UNKNOWN_QUOTA,
     })
@@ -276,7 +276,7 @@ function renderLoginSummary(
   // Soft-claimed slots: renewals still succeed, but new repositories cannot be licensed, so say it at login rather than at the next `repo create`.
   if ((status.overLimitCount ?? 0) > 0) {
     outputService.warn(
-      t('commands.subscription.login.machinesOverLimit', { count: status.overLimitCount })
+      t('commands.auth.login.machinesOverLimit', { count: status.overLimitCount })
     );
   }
 }
@@ -285,7 +285,7 @@ function renderLoginSummary(
 export async function resolveLoginToken(option: string): Promise<string> {
   const token = (option === '-' ? await readStdinValue() : option).trim();
   if (token.length === 0) {
-    throw new ValidationError(t('commands.subscription.login.emptyToken'));
+    throw new ValidationError(t('commands.auth.login.emptyToken'));
   }
   return token;
 }
@@ -293,7 +293,7 @@ export async function resolveLoginToken(option: string): Promise<string> {
 /** `auth login --token`: validate the token against the server, check its scope against the current team, store it and report the plan. */
 async function loginWithToken(token: string, serverUrl: string): Promise<void> {
   const status = await withSpinner(
-    t('commands.subscription.login.validating'),
+    t('commands.auth.login.validating'),
     () =>
       accountServerFetch<{
         subscriptionId?: string;
@@ -307,7 +307,7 @@ async function loginWithToken(token: string, serverUrl: string): Promise<void> {
         teamId?: string;
         teamName?: string;
       }>('/account/api/v1/licenses/status', { token, serverUrl }),
-    t('commands.subscription.login.validated')
+    t('commands.auth.login.validated')
   );
   const currentTeamName = await configService.getTeam();
   const storedToken = {
@@ -342,7 +342,7 @@ function readPasswordLoginInput(options: {
 }): Promise<Awaited<ReturnType<typeof resolvePasswordLoginInput>> | undefined> {
   const stdin = Boolean(options.passwordStdin);
   if (options.token !== undefined && stdin) {
-    return Promise.reject(new ValidationError(t('commands.subscription.login.tokenAndPassword')));
+    return Promise.reject(new ValidationError(t('commands.auth.login.tokenAndPassword')));
   }
   if (options.token !== undefined || !wantsPasswordLogin(stdin)) return Promise.resolve(undefined);
   return resolvePasswordLoginInput(stdin);
@@ -358,10 +358,10 @@ export function registerAuthCommands(program: Command): void {
   // auth login
   auth
     .command('login')
-    .summary(t('commands.subscription.login.descriptionShort'))
-    .description(t('commands.subscription.login.description'))
+    .summary(t('commands.auth.login.descriptionShort'))
+    .description(t('commands.auth.login.description'))
     .option('-t, --token <token>', t('options.apiToken'))
-    .option('--password-stdin', t('commands.subscription.login.optionPasswordStdin'))
+    .option('--password-stdin', t('commands.auth.login.optionPasswordStdin'))
     .option('--server <url>', t('options.serverUrl'))
     .action(async (options) => {
       try {
@@ -381,9 +381,9 @@ export function registerAuthCommands(program: Command): void {
 
         if (passwordLogin) {
           token = await withSpinner(
-            t('commands.subscription.login.passwordSigningIn'),
+            t('commands.auth.login.passwordSigningIn'),
             () => loginWithPassword(serverUrl, passwordLogin),
-            t('commands.subscription.login.passwordSignedIn')
+            t('commands.auth.login.passwordSignedIn')
           );
         }
 
@@ -410,16 +410,16 @@ export function registerAuthCommands(program: Command): void {
   // auth register --email <addr>
   auth
     .command('register')
-    .summary(t('commands.subscription.register.descriptionShort'))
-    .description(t('commands.subscription.register.description'))
-    .requiredOption('--email <address>', t('commands.subscription.register.optionEmail'))
+    .summary(t('commands.auth.register.descriptionShort'))
+    .description(t('commands.auth.register.description'))
+    .requiredOption('--email <address>', t('commands.auth.register.optionEmail'))
     .option('--server <url>', t('options.serverUrl'))
     .action(async (options) => {
       try {
         await assertActiveConfigExists();
         const email = String(options.email).trim();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          throw new ValidationError(t('commands.subscription.register.invalidEmail'));
+          throw new ValidationError(t('commands.auth.register.invalidEmail'));
         }
         if (options.server) {
           await persistExplicitServer(options.server);
@@ -447,8 +447,8 @@ export function registerAuthCommands(program: Command): void {
   // auth logout
   auth
     .command('logout')
-    .summary(t('commands.subscription.logout.descriptionShort'))
-    .description(t('commands.subscription.logout.description'))
+    .summary(t('commands.auth.logout.descriptionShort'))
+    .description(t('commands.auth.logout.description'))
     .action(async () => {
       try {
         deleteStoredSubscriptionToken();
@@ -466,7 +466,7 @@ export function registerAuthCommands(program: Command): void {
             /* config might not exist */
           }
         }
-        outputService.success(t('commands.subscription.logout.success'));
+        outputService.success(t('commands.auth.logout.success'));
       } catch (error) {
         handleError(error);
       }
@@ -477,9 +477,9 @@ export function registerAuthCommands(program: Command): void {
   // only the token (with --json, the token and its expiresAt), so `$(...)` captures it whole.
   auth
     .command('token')
-    .summary(t('commands.subscription.proxyToken.descriptionShort'))
-    .description(t('commands.subscription.proxyToken.description'))
-    .option('--json', t('commands.subscription.proxyToken.jsonOption'))
+    .summary(t('commands.auth.token.descriptionShort'))
+    .description(t('commands.auth.token.description'))
+    .option('--json', t('commands.auth.token.jsonOption'))
     .action(async (options: { json?: boolean }) => {
       // Inside `$(...)` stdout is no TTY, so the root hook picks JSON output, and a JSON error envelope lands on stdout where the substitution captures it as a "token". The refusal goes to stderr as text instead, whatever the format.
       setOutputFormat('table');
@@ -516,10 +516,10 @@ export function registerPlanCommands(program: Command): void {
   // per-repo license table (what `activation status` and `repo status` used to be).
   plan
     .command('status')
-    .summary(t('commands.subscription.status.descriptionShort'))
-    .description(t('commands.subscription.status.description'))
+    .summary(t('commands.plan.status.descriptionShort'))
+    .description(t('commands.plan.status.description'))
     .option('-m, --machine <name>', t('options.machine'))
-    .option('--all', t('commands.subscription.status.optionAll'))
+    .option('--all', t('commands.plan.status.optionAll'))
     .action(async (options) => {
       try {
         if (options.machine) {
@@ -535,12 +535,12 @@ export function registerPlanCommands(program: Command): void {
   // plan retire <guid> [--force] | --expired [--apply]; -y/--yes is the global option (the single-GUID prompt).
   plan
     .command('retire')
-    .summary(t('commands.subscription.retire.descriptionShort'))
-    .description(t('commands.subscription.retire.description'))
-    .argument('[guid]', t('commands.subscription.retire.argGuid'))
-    .option('--force', t('commands.subscription.retire.optionForce'))
-    .option('--expired', t('commands.subscription.retire.optionExpired'))
-    .option('--apply', t('commands.subscription.retire.optionApply'))
+    .summary(t('commands.plan.retire.descriptionShort'))
+    .description(t('commands.plan.retire.description'))
+    .argument('[guid]', t('commands.plan.retire.argGuid'))
+    .option('--force', t('commands.plan.retire.optionForce'))
+    .option('--expired', t('commands.plan.retire.optionExpired'))
+    .option('--apply', t('commands.plan.retire.optionApply'))
     .action(async (guid: string | undefined, options) => {
       try {
         await executeSubscriptionRetire(guid, options);
@@ -555,11 +555,11 @@ export function registerPlanCommands(program: Command): void {
   // Scope is chosen by flags now: none = account, -m = machine, --repo = one repo.
   plan
     .command('refresh')
-    .summary(t('commands.subscription.refresh.descriptionShort'))
-    .description(t('commands.subscription.refresh.description'))
+    .summary(t('commands.plan.refresh.descriptionShort'))
+    .description(t('commands.plan.refresh.description'))
     .option('-m, --machine <name>', t('options.machine'))
     .option('--repo <ref>', t('options.repoRef'))
-    .option('--adopt-origin', t('commands.subscription.refresh.adoptOrigin'))
+    .option('--adopt-origin', t('commands.plan.refresh.adoptOrigin'))
     .action(async (options) => {
       try {
         await executeSubscriptionRefresh(options);

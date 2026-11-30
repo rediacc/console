@@ -39,18 +39,18 @@ function describeForbidden(error: unknown): string {
   const serverMessage = message ?? '';
   if (code === TOKEN_IP_MISMATCH) return serverMessage;
   if (serverMessage.includes('was revoked')) {
-    return t('commands.config.remote.enable.machineSecretRevoked');
+    return t('commands.vault.enable.machineSecretRevoked');
   }
   if (code === 'team_forbidden') {
-    return t('commands.config.remote.enable.machineSecretTeamForbidden', { error: serverMessage });
+    return t('commands.vault.enable.machineSecretTeamForbidden', { error: serverMessage });
   }
   if (serverMessage.includes('Missing required scope')) {
-    return t('commands.config.remote.enable.machineSecretMissingScope');
+    return t('commands.vault.enable.machineSecretMissingScope');
   }
   if (serverMessage.includes('no associated user') || serverMessage.includes('no organization')) {
-    return t('commands.config.remote.enable.machineSecretTokenNotEnrollable');
+    return t('commands.vault.enable.machineSecretTokenNotEnrollable');
   }
-  return t('commands.config.remote.enable.machineSecretForbidden', { error: serverMessage });
+  return t('commands.vault.enable.machineSecretForbidden', { error: serverMessage });
 }
 
 /**
@@ -62,7 +62,7 @@ async function resolveMachineSecret(): Promise<string> {
   let raw = process.env[MACHINE_SECRET_ENV];
   if (!raw) {
     if (process.stdin.isTTY === true) {
-      raw = await askPassword(t('commands.config.remote.enable.machineSecretPrompt'));
+      raw = await askPassword(t('commands.vault.enable.machineSecretPrompt'));
     } else {
       const { readStdinValue } = await import('../utils/stdin.js');
       raw = await readStdinValue();
@@ -70,7 +70,7 @@ async function resolveMachineSecret(): Promise<string> {
   }
   if (!raw?.trim()) {
     throw new ValidationError(
-      t('commands.config.remote.enable.machineSecretEmpty', { env: MACHINE_SECRET_ENV })
+      t('commands.vault.enable.machineSecretEmpty', { env: MACHINE_SECRET_ENV })
     );
   }
   const { parseMachineSecret } = await import('@rediacc/shared/config-crypto');
@@ -78,7 +78,7 @@ async function resolveMachineSecret(): Promise<string> {
     return parseMachineSecret(raw.trim());
   } catch (error) {
     throw new ValidationError(
-      t('commands.config.remote.enable.machineSecretInvalid', {
+      t('commands.vault.enable.machineSecretInvalid', {
         error: error instanceof Error ? error.message : String(error),
       })
     );
@@ -118,7 +118,7 @@ export async function machineSecretCredentials(
     if (status === 403) throw new ValidationError(describeForbidden(error));
     if (status === 404) {
       throw new ValidationError(
-        t('commands.config.remote.enable.machineSecretNotFound', {
+        t('commands.vault.enable.machineSecretNotFound', {
           id: machineSecretId,
           error: (error as { message?: string }).message ?? '',
         })
@@ -154,7 +154,7 @@ export async function machineSecretFailure(error: unknown): Promise<unknown> {
   const { RemoteStaleSlotError } = await import('../adapters/remote-config-adapter.js');
   return error instanceof RemoteStaleSlotError && error.cause === undefined
     ? new ValidationError(
-        t('commands.config.remote.enable.machineSecretWrong', { env: MACHINE_SECRET_ENV })
+        t('commands.vault.enable.machineSecretWrong', { env: MACHINE_SECRET_ENV })
       )
     : error;
 }
@@ -176,5 +176,5 @@ export async function enableMachineSecret(
   } catch (error) {
     throw await machineSecretFailure(error);
   }
-  outputService.success(t('commands.config.remote.enable.success', { name: configName, apiUrl }));
+  outputService.success(t('commands.vault.enable.success', { name: configName, apiUrl }));
 }

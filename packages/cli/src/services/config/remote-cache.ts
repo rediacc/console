@@ -227,7 +227,7 @@ export async function pullOrPurge(
       try {
         await purgeRemoteCache(configName);
         outputService.warn(
-          t('commands.config.remote.teamForbiddenCachePurged', { config: configName })
+          t('commands.vault.teamForbiddenCachePurged', { config: configName })
         );
       } catch {
         // The refusal below is what the caller must see; a purge that could not run leaves the
@@ -258,7 +258,7 @@ function formatAge(cachedAt: string | undefined): string {
  * version needs no fallback.
  */
 export function formatStaleCacheWarning(remote: CachedRemoteConfig, configName: string): string {
-  return t('commands.config.remote.offlineCacheWarning', {
+  return t('commands.vault.offlineCacheWarning', {
     server: remote.apiUrl,
     config: configName,
     version: String(remote.cachedVersion),

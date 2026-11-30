@@ -46,7 +46,7 @@ export async function executeProxyToken(options: { json?: boolean }): Promise<vo
     serverUrl: state.serverUrl,
   });
   if (typeof minted.token !== 'string' || minted.token.length === 0) {
-    throw new Error(t('commands.subscription.proxyToken.noToken'));
+    throw new Error(t('commands.auth.token.noToken'));
   }
 
   writeStdout(

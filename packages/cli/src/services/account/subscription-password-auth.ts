@@ -74,7 +74,7 @@ export async function resolvePasswordLoginInput(
   const email = process.env[LOGIN_EMAIL_ENV]?.trim();
   if (!email) {
     throw new ValidationError(
-      t('commands.subscription.login.passwordMissing', {
+      t('commands.auth.login.passwordMissing', {
         field: LOGIN_EMAIL_ENV,
       })
     );
@@ -82,7 +82,7 @@ export async function resolvePasswordLoginInput(
   const password = passwordStdin ? await readStdinValue() : process.env[LOGIN_PASSWORD_ENV];
   if (!password) {
     throw new ValidationError(
-      t('commands.subscription.login.passwordMissing', {
+      t('commands.auth.login.passwordMissing', {
         field: passwordStdin ? '--password-stdin' : LOGIN_PASSWORD_ENV,
       })
     );
@@ -143,7 +143,7 @@ async function readReply<T>(resp: Response): Promise<Reply<T>> {
 function refusal(step: string, reply: Reply<{ error?: string; code?: string }>): ValidationError {
   const detail = reply.body.error ?? `HTTP ${reply.status}`;
   return new ValidationError(
-    t('commands.subscription.login.passwordRefused', {
+    t('commands.auth.login.passwordRefused', {
       step,
       status: reply.status,
       error: detail,
@@ -166,7 +166,7 @@ async function openSession(serverUrl: string, input: PasswordLoginInput): Promis
   if (login.body.requiresTwoFactor) {
     if (!input.totp) {
       throw new ValidationError(
-        t('commands.subscription.login.totpRequired', {
+        t('commands.auth.login.totpRequired', {
           field: LOGIN_TOTP_ENV,
         })
       );
@@ -176,10 +176,10 @@ async function openSession(serverUrl: string, input: PasswordLoginInput): Promis
       code: input.totp,
     });
     if (verify.status >= 400) throw refusal('2fa', verify);
-    if (!verify.cookie) throw new ValidationError(t('commands.subscription.login.noSession'));
+    if (!verify.cookie) throw new ValidationError(t('commands.auth.login.noSession'));
     return verify.cookie;
   }
-  if (!login.cookie) throw new ValidationError(t('commands.subscription.login.noSession'));
+  if (!login.cookie) throw new ValidationError(t('commands.auth.login.noSession'));
   return login.cookie;
 }
 
@@ -209,7 +209,7 @@ async function mintWithScopeFallback(
   if (isMemberRefusal(minted)) minted = await mint(BASE_SCOPES);
   if (minted.status < 400) {
     outputService.warn(
-      t('commands.subscription.login.backupNeedsTwoFactor', {
+      t('commands.auth.login.backupNeedsTwoFactor', {
         url: `${serverUrl.replace(/\/+$/, '')}/account/settings`,
       })
     );
@@ -254,7 +254,7 @@ async function pickActiveOrg(
     }
     if (me.body.subscription?.id && me.body.subscription.status === 'active') {
       outputService.info(
-        t('commands.subscription.login.orgChosen', {
+        t('commands.auth.login.orgChosen', {
           org: org.name ?? org.id.slice(0, 8),
         })
       );
@@ -288,11 +288,11 @@ export async function loginWithPassword(
   let orgId: string | undefined;
   if (meResp.body.orgSelectionRequired) {
     const picked = await pickActiveOrg(serverUrl, cookie, meOf);
-    if (!picked) throw new ValidationError(t('commands.subscription.login.noSubscription'));
+    if (!picked) throw new ValidationError(t('commands.auth.login.noSubscription'));
     ({ orgId, me: meResp } = picked);
   }
   const subscriptionId = meResp.body.subscription?.id;
-  if (!subscriptionId) throw new ValidationError(t('commands.subscription.login.noSubscription'));
+  if (!subscriptionId) throw new ValidationError(t('commands.auth.login.noSubscription'));
   const teamId = meResp.body.activeTeam?.id;
 
   const deviceKey = loginDeviceKey();
@@ -312,6 +312,6 @@ export async function loginWithPassword(
     );
   const minted = await mintWithScopeFallback(mint, serverUrl);
   if (minted.status >= 400) throw refusal('token', minted);
-  if (!minted.body.token) throw new ValidationError(t('commands.subscription.login.noSession'));
+  if (!minted.body.token) throw new ValidationError(t('commands.auth.login.noSession'));
   return minted.body.token;
 }

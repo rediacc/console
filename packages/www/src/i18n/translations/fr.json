@@ -10490,7 +10490,7 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "Le Logiciel sur site inclut ou installe des composants open source tiers, tels que Docker, des environnements d'exécution de conteneurs et des outils de synchronisation de stockage. Ces composants sont régis par leurs propres licences, que liste <code>rdc credits --licenses</code>, et sont fournis par Rediacc « EN L'ÉTAT » (« AS IS »), sans garantie. Rediacc n'est pas responsable des services tiers que vous choisissez de connecter aux Services."
+            "Le Logiciel sur site inclut ou installe des composants open source tiers, tels que Docker, des environnements d'exécution de conteneurs et des outils de synchronisation de stockage. Ces composants sont régis par leurs propres licences, que liste <code>rdc legal credits --licenses</code>, et sont fournis par Rediacc « EN L'ÉTAT » (« AS IS »), sans garantie. Rediacc n'est pas responsable des services tiers que vous choisissez de connecter aux Services."
           ],
           "id": "third-party-components",
           "title": "16. Composants tiers"

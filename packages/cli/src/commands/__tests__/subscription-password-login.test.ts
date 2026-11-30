@@ -161,7 +161,7 @@ describe('headless auth login', () => {
     expect(mints[1].body?.scopes).not.toContain('backup:manage');
     expect(mints[1].body?.scopes).toContain('audit:write');
     expect(warn).toHaveBeenCalledWith(
-      `commands.subscription.login.backupNeedsTwoFactor:${SERVER}/account/settings`
+      `commands.auth.login.backupNeedsTwoFactor:${SERVER}/account/settings`
     );
   });
 

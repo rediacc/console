@@ -149,7 +149,7 @@ describe('plan retire', () => {
   it('refuses without --yes when stdin is not a terminal, and posts nothing', async () => {
     setTty(undefined);
     await expect(executeSubscriptionRetire(GONE)).rejects.toThrow(
-      'commands.subscription.retire.needsYes'
+      'commands.plan.retire.needsYes'
     );
     expect(mockConfirm).not.toHaveBeenCalled();
     expect(mockFetch).not.toHaveBeenCalled();
@@ -163,7 +163,7 @@ describe('plan retire', () => {
 
   it('refuses an ambiguous prefix and names every match', async () => {
     const error = await executeSubscriptionRetire('33333333', { yes: true }).catch((e: Error) => e);
-    expect((error as Error).message).toContain('commands.subscription.retire.ambiguous');
+    expect((error as Error).message).toContain('commands.plan.retire.ambiguous');
     expect((error as Error).message).toContain(TWIN_A);
     expect((error as Error).message).toContain(TWIN_B);
     expect(mockFetch).not.toHaveBeenCalled();
@@ -176,17 +176,17 @@ describe('plan retire', () => {
 
   it('refuses a prefix shorter than 8 characters and a GUID the report does not hold', async () => {
     await expect(executeSubscriptionRetire('2222222', { yes: true })).rejects.toThrow(
-      'commands.subscription.retire.tooShort'
+      'commands.plan.retire.tooShort'
     );
     await expect(executeSubscriptionRetire('99999999', { yes: true })).rejects.toThrow(
-      'commands.subscription.retire.notFound'
+      'commands.plan.retire.notFound'
     );
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
   it('refuses a GUID still in the config whose license is not hard-expired, without --force', async () => {
     await expect(executeSubscriptionRetire(LIVE, { yes: true })).rejects.toThrow(
-      'commands.subscription.retire.inConfig'
+      'commands.plan.retire.inConfig'
     );
     expect(mockFetch).not.toHaveBeenCalled();
   });
@@ -325,7 +325,7 @@ describe('plan retire --expired', () => {
     );
     const rows = tables[0] as Record<string, string>[];
     const gone = rows.find((r) => r.guid === LIVE_EXPIRED.slice(0, 8));
-    expect(gone?.where).toContain('commands.subscription.status.whereGone');
+    expect(gone?.where).toContain('commands.plan.status.whereGone');
     expect(gone?.where).toContain('"machine":"box"');
     expect(reports.join('\n')).toContain('"retired":4,"skipped":0,"failed":0');
   });
@@ -334,7 +334,7 @@ describe('plan retire --expired', () => {
     mockListRepoGuids.mockRejectedValue(new Error('ssh: connect refused'));
     await executeSubscriptionRetire(undefined, apply);
     expect(retiredGuids()).not.toContain(LIVE_EXPIRED);
-    expect(warns.join()).toContain('commands.subscription.retire.expiredListFailed');
+    expect(warns.join()).toContain('commands.plan.retire.expiredListFailed');
     expect(warns.join()).toContain('"place":"box"');
     expect(warns.join()).toContain('ssh: connect refused');
     // One failed listing is warned once, not once per licence that needed it.
@@ -441,13 +441,13 @@ describe('plan retire --expired', () => {
 
   it('refuses a GUID together with --expired, and --apply without it', async () => {
     await expect(executeSubscriptionRetire(GONE, { ...opts, yes: true })).rejects.toThrow(
-      'commands.subscription.retire.expiredWithGuid'
+      'commands.plan.retire.expiredWithGuid'
     );
     await expect(executeSubscriptionRetire(undefined, { yes: true })).rejects.toThrow(
-      'commands.subscription.retire.needsGuidOrExpired'
+      'commands.plan.retire.needsGuidOrExpired'
     );
     await expect(executeSubscriptionRetire(GONE, { apply: true, yes: true })).rejects.toThrow(
-      'commands.subscription.retire.applyNeedsExpired'
+      'commands.plan.retire.applyNeedsExpired'
     );
     expect(mockFetch).not.toHaveBeenCalled();
   });
@@ -455,7 +455,7 @@ describe('plan retire --expired', () => {
   it('needs a config that holds repositories', async () => {
     mockConfig.value = null;
     await expect(executeSubscriptionRetire(undefined, apply)).rejects.toThrow(
-      'commands.subscription.retire.expiredNeedsConfig'
+      'commands.plan.retire.expiredNeedsConfig'
     );
     expect(mockFetch).not.toHaveBeenCalled();
   });

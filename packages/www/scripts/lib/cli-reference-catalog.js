@@ -38,7 +38,7 @@ const LOCAL_GROUPS = [
 
 // ---------- Renamed command paths ----------
 //
-// The CLI renamed command paths (vault, auth, plan, provider, legal credits, server cert, machine infra tls, repo privilege) without moving every locale key: a renamed command keeps the key path its description and options were written under. DOC_ALIASES maps each renamed doc path to the real key path, and `tk` resolves any doc path to its key path by the longest matching prefix.
+// The CLI renamed `legal credits` and `server cert` without moving their locale keys: a renamed command keeps the key path its description and options were written under. DOC_ALIASES maps each renamed doc path to the real key path, and `tk` resolves any doc path to its key path by the longest matching prefix.
 const DOC_ALIASES = {};
 
 function kebabToCamel(str) {
@@ -52,9 +52,7 @@ export function tk(docPath) {
       if (best === null || prefix.length > best.length) best = prefix;
     }
   }
-  return best === null
-    ? docPath
-    : DOC_ALIASES[best] + docPath.slice(best.length);
+  return best === null ? docPath : DOC_ALIASES[best] + docPath.slice(best.length);
 }
 
 /** Rebuild the doc view of cli.json commands under the current command paths, and fill DOC_ALIASES. */
@@ -71,41 +69,9 @@ export function rerootCommands(commands) {
     view[name] = node;
   };
 
-  group("vault", {
-    enable: "config.remote.enable",
-    disable: "config.remote.disable",
-    status: "config.remote.status",
-    refresh: "config.remote.refresh",
-    versions: "config.remote.versions",
-    restore: "config.remote.restore",
-    rotateKey: "config.rotateCek",
-  });
-  group("auth", {
-    login: "subscription.login",
-    register: "subscription.register",
-    logout: "subscription.logout",
-    token: "subscription.proxyToken",
-    status: "auth.status",
-  });
-  group("plan", {
-    status: "subscription.status",
-    refresh: "subscription.refresh",
-    retire: "subscription.retire",
-  });
-  group("provider", {
-    add: "machine.provider.add",
-    list: "machine.provider.list",
-    remove: "machine.provider.remove",
-  });
-  group("legal", { terms: "legal", credits: "credits" });
+  group('legal', { terms: 'legal', credits: 'credits' });
   view.notices = { description: commands.notices.description };
-  DOC_ALIASES["legal.terms"] = "legal";
-
-  // In-place renames inside groups that otherwise keep their keys.
-  const config = clone(commands.config);
-  delete config.remote;
-  delete config.rotateCek;
-  view.config = config;
+  DOC_ALIASES['legal.terms'] = 'legal';
 
   const server = clone(commands.server);
   const licence = server.licence;
@@ -117,27 +83,12 @@ export function rerootCommands(commands) {
     apply,
     mint: clone(licence.mint),
   };
-  DOC_ALIASES["server.cert.mint"] = "server.licence.mint";
-  DOC_ALIASES["server.cert.apply"] = "server.licence";
+  DOC_ALIASES['server.cert.mint'] = 'server.licence.mint';
+  DOC_ALIASES['server.cert.apply'] = 'server.licence';
   view.server = server;
-
-  const machine = clone(commands.machine);
-  machine.infra = clone(machine.infra);
-  machine.infra.tls = machine.infra.cert;
-  delete machine.infra.cert;
-  delete machine.provider;
-  DOC_ALIASES["machine.infra.tls"] = "machine.infra.cert";
-  view.machine = machine;
-
-  const repo = clone(commands.repo);
-  repo.privilege = repo.permission;
-  delete repo.permission;
-  DOC_ALIASES["repo.privilege"] = "repo.permission";
-  view.repo = repo;
 
   return view;
 }
-
 
 const TARGET_DOC_CATEGORIES = new Set([
   'Guides',

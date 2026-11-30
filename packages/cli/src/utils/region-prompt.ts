@@ -36,7 +36,7 @@ export async function promptRegionSelection(regions: RegionInfo[]): Promise<Regi
     {
       type: 'select',
       name: 'selection',
-      message: t('commands.subscription.login.regionPrompt'),
+      message: t('commands.auth.login.regionPrompt'),
       choices,
       default: likely.id,
     },

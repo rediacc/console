@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '5e45f2ab4e1fa458';
+export const CLI_CONTRACT_VERSION = 'b5b385dd788aae63';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "5e45f2ab4e1fa458",
+  "version": "b5b385dd788aae63",
   "languages": [
     "ar",
     "de",
@@ -33,9 +33,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "auth",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.subscription.login.descriptionShort",
+      "descriptionKey": "commands.auth.login.description",
       "label": "Authenticate via browser or API token",
-      "summaryKey": "commands.subscription.login.descriptionShort",
+      "summaryKey": "commands.auth.login.descriptionShort",
       "summary": "Authenticate via browser or API token",
       "severity": "caution",
       "options": [
@@ -60,7 +60,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.subscription.login.optionPasswordStdin",
+          "descriptionKey": "commands.auth.login.optionPasswordStdin",
           "label": "Sign in headlessly with the account password read from stdin (REDIACC_LOGIN_EMAIL required)"
         },
         {
@@ -97,9 +97,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "auth",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.subscription.logout.descriptionShort",
+      "descriptionKey": "commands.auth.logout.description",
       "label": "Clear stored subscription token",
-      "summaryKey": "commands.subscription.logout.descriptionShort",
+      "summaryKey": "commands.auth.logout.descriptionShort",
       "summary": "Clear stored subscription token",
       "severity": "destructive",
       "options": [],
@@ -124,9 +124,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "auth",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.subscription.register.descriptionShort",
+      "descriptionKey": "commands.auth.register.description",
       "label": "Create an account in the browser (email pre-filled) and log in",
-      "summaryKey": "commands.subscription.register.descriptionShort",
+      "summaryKey": "commands.auth.register.descriptionShort",
       "summary": "Create an account in the browser (email pre-filled) and log in",
       "severity": "caution",
       "options": [
@@ -138,7 +138,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": true,
           "defaultValue": null,
           "tier": "common",
-          "descriptionKey": "commands.subscription.register.optionEmail",
+          "descriptionKey": "commands.auth.register.optionEmail",
           "label": "Email address to pre-fill on the sign-up page"
         },
         {
@@ -202,9 +202,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "auth",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.subscription.proxyToken.descriptionShort",
+      "descriptionKey": "commands.auth.token.description",
       "label": "Mint a short-lived proxy:exec token from this device's login, for --proxy",
-      "summaryKey": "commands.subscription.proxyToken.descriptionShort",
+      "summaryKey": "commands.auth.token.descriptionShort",
       "summary": "Mint a short-lived proxy:exec token from this device's login, for --proxy",
       "severity": "caution",
       "options": [
@@ -216,7 +216,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.subscription.proxyToken.jsonOption",
+          "descriptionKey": "commands.auth.token.jsonOption",
           "label": "Print JSON with the token and its expiresAt"
         }
       ],
@@ -8483,9 +8483,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.machine.infra.cert.clear.descriptionShort",
+      "descriptionKey": "commands.machine.infra.tls.clear.description",
       "label": "Remove the certificate cache",
-      "summaryKey": "commands.machine.infra.cert.clear.descriptionShort",
+      "summaryKey": "commands.machine.infra.tls.clear.descriptionShort",
       "summary": "Remove the certificate cache",
       "severity": "caution",
       "options": [],
@@ -8513,9 +8513,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.machine.infra.cert.pull.descriptionShort",
+      "descriptionKey": "commands.machine.infra.tls.pull.description",
       "label": "Download and cache TLS certificates from a machine",
-      "summaryKey": "commands.machine.infra.cert.pull.descriptionShort",
+      "summaryKey": "commands.machine.infra.tls.pull.descriptionShort",
       "summary": "Download and cache TLS certificates from a machine",
       "severity": "caution",
       "options": [
@@ -8527,7 +8527,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.infra.cert.pull.optionNoPrune",
+          "descriptionKey": "commands.machine.infra.tls.pull.optionNoPrune",
           "label": "Skip pruning stale network-ID certificates"
         },
         {
@@ -8575,9 +8575,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "machine",
-      "descriptionKey": "commands.machine.infra.cert.push.descriptionShort",
+      "descriptionKey": "commands.machine.infra.tls.push.description",
       "label": "Upload cached TLS certificates to a machine",
-      "summaryKey": "commands.machine.infra.cert.push.descriptionShort",
+      "summaryKey": "commands.machine.infra.tls.push.descriptionShort",
       "summary": "Upload cached TLS certificates to a machine",
       "severity": "caution",
       "options": [
@@ -8625,9 +8625,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "machine",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.machine.infra.cert.status.descriptionShort",
+      "descriptionKey": "commands.machine.infra.tls.status.description",
       "label": "Show cached certificate inventory",
-      "summaryKey": "commands.machine.infra.cert.status.descriptionShort",
+      "summaryKey": "commands.machine.infra.tls.status.descriptionShort",
       "summary": "Show cached certificate inventory",
       "severity": "none",
       "options": [],
@@ -10142,9 +10142,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "plan",
       "group": "TOOLS",
       "plane": "machine",
-      "descriptionKey": "commands.subscription.refresh.description",
+      "descriptionKey": "commands.plan.refresh.description",
       "label": "Refresh licenses from the account server.",
-      "summaryKey": "commands.subscription.refresh.descriptionShort",
+      "summaryKey": "commands.plan.refresh.descriptionShort",
       "summary": "Refresh licenses from the account server",
       "severity": "caution",
       "options": [
@@ -10185,7 +10185,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.subscription.refresh.adoptOrigin",
+          "descriptionKey": "commands.plan.refresh.adoptOrigin",
           "label": "Reissue licenses another account server issued from this config's account server, moving them over. Without it such licenses are left untouched."
         }
       ],
@@ -10208,9 +10208,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "plan",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.subscription.retire.description",
+      "descriptionKey": "commands.plan.retire.description",
       "label": "Retire the license of a repository that is gone, so it leaves the license counts and notices.",
-      "summaryKey": "commands.subscription.retire.descriptionShort",
+      "summaryKey": "commands.plan.retire.descriptionShort",
       "summary": "Retire the license of a repository that is gone, so it leaves the license counts and notices",
       "severity": "destructive",
       "preview": {
@@ -10226,7 +10226,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.subscription.retire.optionForce",
+          "descriptionKey": "commands.plan.retire.optionForce",
           "label": "Retire a license whose repository is still in this config and not hard-expired"
         },
         {
@@ -10237,7 +10237,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.subscription.retire.optionExpired",
+          "descriptionKey": "commands.plan.retire.optionExpired",
           "label": "List every hard-expired license of a repository that is gone: deleted, not in this config, or absent from its machine"
         },
         {
@@ -10248,7 +10248,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.subscription.retire.optionApply",
+          "descriptionKey": "commands.plan.retire.optionApply",
           "label": "With --expired: retire the listed licenses (without it, --expired only lists them)"
         }
       ],
@@ -10258,7 +10258,7 @@ export const CLI_CONTRACT: CliContract = {
           "kind": "plain",
           "required": false,
           "variadic": false,
-          "descriptionKey": "commands.subscription.retire.argGuid",
+          "descriptionKey": "commands.plan.retire.argGuid",
           "label": "Repository GUID, or at least 8 characters of one license in the account report"
         }
       ],
@@ -10282,9 +10282,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "plan",
       "group": "TOOLS",
       "plane": "machine",
-      "descriptionKey": "commands.subscription.status.description",
+      "descriptionKey": "commands.plan.status.description",
       "label": "Show subscription, and license state for a machine.",
-      "summaryKey": "commands.subscription.status.descriptionShort",
+      "summaryKey": "commands.plan.status.descriptionShort",
       "summary": "Show subscription, and license state for a machine",
       "severity": "none",
       "options": [
@@ -10311,7 +10311,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.subscription.status.optionAll",
+          "descriptionKey": "commands.plan.status.optionAll",
           "label": "Also list the licenses of deleted repositories and of repositories not in this config"
         }
       ],
@@ -10451,9 +10451,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "provider",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.machine.provider.add.descriptionShort",
+      "descriptionKey": "commands.provider.add.description",
       "label": "Add a cloud provider",
-      "summaryKey": "commands.machine.provider.add.descriptionShort",
+      "summaryKey": "commands.provider.add.descriptionShort",
       "summary": "Add a cloud provider",
       "severity": "caution",
       "options": [
@@ -10465,7 +10465,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionProvider",
+          "descriptionKey": "commands.provider.add.optionProvider",
           "label": "Known provider source (e.g., linode/linode, hetznercloud/hcloud)"
         },
         {
@@ -10476,7 +10476,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSource",
+          "descriptionKey": "commands.provider.add.optionSource",
           "label": "Custom OpenTofu provider source (e.g., vultr/vultr)"
         },
         {
@@ -10487,7 +10487,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": true,
           "defaultValue": null,
           "tier": "common",
-          "descriptionKey": "commands.machine.provider.add.optionTokenEnv",
+          "descriptionKey": "commands.provider.add.optionTokenEnv",
           "label": "Name of the environment variable holding the provider API token; the token itself never goes on the command line"
         },
         {
@@ -10498,7 +10498,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionRegion",
+          "descriptionKey": "commands.provider.add.optionRegion",
           "label": "Default region for new machines"
         },
         {
@@ -10509,7 +10509,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionInstanceType",
+          "descriptionKey": "commands.provider.add.optionInstanceType",
           "label": "Default instance type/size"
         },
         {
@@ -10520,7 +10520,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionImage",
+          "descriptionKey": "commands.provider.add.optionImage",
           "label": "Default OS image"
         },
         {
@@ -10531,7 +10531,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSshUser",
+          "descriptionKey": "commands.provider.add.optionSshUser",
           "label": "SSH username for new VMs (default: root)"
         },
         {
@@ -10542,7 +10542,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionResource",
+          "descriptionKey": "commands.provider.add.optionResource",
           "label": "Custom: OpenTofu resource type for VM"
         },
         {
@@ -10553,7 +10553,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionLabelAttr",
+          "descriptionKey": "commands.provider.add.optionLabelAttr",
           "label": "Custom: attribute name for VM label"
         },
         {
@@ -10564,7 +10564,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionRegionAttr",
+          "descriptionKey": "commands.provider.add.optionRegionAttr",
           "label": "Custom: attribute name for region"
         },
         {
@@ -10575,7 +10575,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSizeAttr",
+          "descriptionKey": "commands.provider.add.optionSizeAttr",
           "label": "Custom: attribute name for instance type"
         },
         {
@@ -10586,7 +10586,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionImageAttr",
+          "descriptionKey": "commands.provider.add.optionImageAttr",
           "label": "Custom: attribute name for OS image"
         },
         {
@@ -10597,7 +10597,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionIpv4Output",
+          "descriptionKey": "commands.provider.add.optionIpv4Output",
           "label": "Custom: output attribute for IPv4 address"
         },
         {
@@ -10608,7 +10608,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionIpv6Output",
+          "descriptionKey": "commands.provider.add.optionIpv6Output",
           "label": "Custom: output attribute for IPv6 address"
         },
         {
@@ -10619,7 +10619,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSshKeyAttr",
+          "descriptionKey": "commands.provider.add.optionSshKeyAttr",
           "label": "Custom: attribute name for SSH keys"
         },
         {
@@ -10634,7 +10634,7 @@ export const CLI_CONTRACT: CliContract = {
             "resource_id"
           ],
           "tier": "common",
-          "descriptionKey": "commands.machine.provider.add.optionSshKeyFormat",
+          "descriptionKey": "commands.provider.add.optionSshKeyFormat",
           "label": "Custom: SSH key format (inline_list or resource_id)"
         },
         {
@@ -10645,7 +10645,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.machine.provider.add.optionSshKeyResource",
+          "descriptionKey": "commands.provider.add.optionSshKeyResource",
           "label": "Custom: OpenTofu resource type for SSH keys"
         }
       ],
@@ -10682,9 +10682,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "provider",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.machine.provider.list.descriptionShort",
+      "descriptionKey": "commands.provider.list.description",
       "label": "List configured cloud providers",
-      "summaryKey": "commands.machine.provider.list.descriptionShort",
+      "summaryKey": "commands.provider.list.descriptionShort",
       "summary": "List configured cloud providers",
       "severity": "none",
       "options": [],
@@ -10722,9 +10722,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "provider",
       "group": "INFRASTRUCTURE",
       "plane": "config",
-      "descriptionKey": "commands.machine.provider.remove.descriptionShort",
+      "descriptionKey": "commands.provider.remove.description",
       "label": "Remove a cloud provider configuration",
-      "summaryKey": "commands.machine.provider.remove.descriptionShort",
+      "summaryKey": "commands.provider.remove.descriptionShort",
       "summary": "Remove a cloud provider configuration",
       "severity": "destructive",
       "options": [],
@@ -14453,9 +14453,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "repo",
       "group": "REPOSITORIES",
       "plane": "machine",
-      "descriptionKey": "commands.repo.permission.grant.description",
+      "descriptionKey": "commands.repo.privilege.grant.description",
       "label": "Let the repository's Rediaccfile up() and down() reach a path, or run as root. --root is refused to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started.",
-      "summaryKey": "commands.repo.permission.grant.descriptionShort",
+      "summaryKey": "commands.repo.privilege.grant.descriptionShort",
       "summary": "Give a repository's up() and down() more reach",
       "severity": "caution",
       "options": [
@@ -14467,7 +14467,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.grant.rootOption",
+          "descriptionKey": "commands.repo.privilege.grant.rootOption",
           "label": "Run up() and down() as root, with no privilege drop"
         },
         {
@@ -14479,7 +14479,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "format": "path",
           "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.grant.pathOption",
+          "descriptionKey": "commands.repo.privilege.grant.pathOption",
           "label": "Absolute path up() and down() may reach, PATH[:ro|:rw] (read-only by default)"
         },
         {
@@ -14523,9 +14523,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "repo",
       "group": "REPOSITORIES",
       "plane": "machine",
-      "descriptionKey": "commands.repo.permission.revoke.description",
+      "descriptionKey": "commands.repo.privilege.revoke.description",
       "label": "Withdraw a lifecycle path grant, or the root grant, from the repository. The next up() and down() run with what remains.",
-      "summaryKey": "commands.repo.permission.revoke.descriptionShort",
+      "summaryKey": "commands.repo.privilege.revoke.descriptionShort",
       "summary": "Withdraw a path or root grant from a repository",
       "severity": "caution",
       "options": [
@@ -14537,7 +14537,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.revoke.rootOption",
+          "descriptionKey": "commands.repo.privilege.revoke.rootOption",
           "label": "Withdraw the root grant"
         },
         {
@@ -14549,7 +14549,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "format": "path",
           "tier": "advanced",
-          "descriptionKey": "commands.repo.permission.revoke.pathOption",
+          "descriptionKey": "commands.repo.privilege.revoke.pathOption",
           "label": "Absolute path to withdraw"
         },
         {
@@ -14593,9 +14593,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "repo",
       "group": "REPOSITORIES",
       "plane": "machine",
-      "descriptionKey": "commands.repo.permission.show.description",
+      "descriptionKey": "commands.repo.privilege.show.description",
       "label": "Show whether the repository's up() and down() run as root, and which paths they may reach.",
-      "summaryKey": "commands.repo.permission.show.descriptionShort",
+      "summaryKey": "commands.repo.privilege.show.descriptionShort",
       "summary": "Show a repository's lifecycle grant",
       "severity": "none",
       "options": [
@@ -18171,9 +18171,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vault",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.config.remote.disable.descriptionShort",
+      "descriptionKey": "commands.vault.disable.description",
       "label": "Disconnect from remote storage and save config locally",
-      "summaryKey": "commands.config.remote.disable.descriptionShort",
+      "summaryKey": "commands.vault.disable.descriptionShort",
       "summary": "Disconnect from remote storage and save config locally",
       "severity": "destructive",
       "options": [
@@ -18185,7 +18185,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.config.remote.disable.optionLocal",
+          "descriptionKey": "commands.vault.disable.optionLocal",
           "label": "Unlink on this device only, from the cached copy, without contacting the server"
         },
         {
@@ -18222,9 +18222,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vault",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.config.remote.enable.descriptionShort",
+      "descriptionKey": "commands.vault.enable.description",
       "label": "Link this config to remote encrypted storage",
-      "summaryKey": "commands.config.remote.enable.descriptionShort",
+      "summaryKey": "commands.vault.enable.descriptionShort",
       "summary": "Link this config to remote encrypted storage",
       "severity": "caution",
       "options": [
@@ -18236,7 +18236,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.config.remote.enable.optionMachineSecret",
+          "descriptionKey": "commands.vault.enable.optionMachineSecret",
           "label": "Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line"
         },
         {
@@ -18259,7 +18259,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.config.remote.enable.optionForce",
+          "descriptionKey": "commands.vault.enable.optionForce",
           "label": "Replace differing local content with the server copy without confirmation"
         },
         {
@@ -18270,7 +18270,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.config.remote.enable.optionConfigId",
+          "descriptionKey": "commands.vault.enable.optionConfigId",
           "label": "Attach to this existing config of the store instead of creating a new entry"
         }
       ],
@@ -18295,9 +18295,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vault",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.config.remote.refresh.descriptionShort",
+      "descriptionKey": "commands.vault.refresh.description",
       "label": "Force re-fetch config from remote storage",
-      "summaryKey": "commands.config.remote.refresh.descriptionShort",
+      "summaryKey": "commands.vault.refresh.descriptionShort",
       "summary": "Force re-fetch config from remote storage",
       "severity": "caution",
       "options": [],
@@ -18322,9 +18322,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vault",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.config.remote.restore.descriptionShort",
+      "descriptionKey": "commands.vault.restore.description",
       "label": "Publish an earlier version of this config as its newest version",
-      "summaryKey": "commands.config.remote.restore.descriptionShort",
+      "summaryKey": "commands.vault.restore.descriptionShort",
       "summary": "Publish an earlier version of this config as its newest version",
       "severity": "destructive",
       "options": [
@@ -18347,7 +18347,7 @@ export const CLI_CONTRACT: CliContract = {
           "kind": "plain",
           "required": true,
           "variadic": false,
-          "descriptionKey": "commands.config.remote.restore.argVersion",
+          "descriptionKey": "commands.vault.restore.argVersion",
           "label": "Version to restore (see rdc vault versions)"
         }
       ],
@@ -18371,9 +18371,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vault",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.config.rotateCek.descriptionShort",
+      "descriptionKey": "commands.vault.rotateKey.description",
       "label": "Rotate the organization config-encryption key",
-      "summaryKey": "commands.config.rotateCek.descriptionShort",
+      "summaryKey": "commands.vault.rotateKey.description",
       "summary": "Rotate the organization config-encryption key",
       "severity": "caution",
       "options": [
@@ -18412,9 +18412,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vault",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.config.remote.status.descriptionShort",
+      "descriptionKey": "commands.vault.status.description",
       "label": "Show remote connection status",
-      "summaryKey": "commands.config.remote.status.descriptionShort",
+      "summaryKey": "commands.vault.status.descriptionShort",
       "summary": "Show remote connection status",
       "severity": "none",
       "options": [],
@@ -18439,9 +18439,9 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "vault",
       "group": "TOOLS",
       "plane": "other",
-      "descriptionKey": "commands.config.remote.versions.descriptionShort",
+      "descriptionKey": "commands.vault.versions.description",
       "label": "List the earlier versions of this config kept on the server",
-      "summaryKey": "commands.config.remote.versions.descriptionShort",
+      "summaryKey": "commands.vault.versions.descriptionShort",
       "summary": "List the earlier versions of this config kept on the server",
       "severity": "none",
       "options": [
@@ -18453,7 +18453,7 @@ export const CLI_CONTRACT: CliContract = {
           "mandatory": false,
           "defaultValue": null,
           "tier": "advanced",
-          "descriptionKey": "commands.config.remote.versions.optionExplain",
+          "descriptionKey": "commands.vault.versions.optionExplain",
           "label": "Show the JSON pointers each version changed, from the versions the server kept"
         }
       ],

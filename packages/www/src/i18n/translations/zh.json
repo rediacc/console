@@ -10421,7 +10421,7 @@
         },
         "thirdPartyComponents": {
           "content": [
-            "本地部署软件包含或安装第三方开源组件，例如 Docker、容器运行时和存储同步工具。这些组件受各自许可证约束，许可证清单可通过 <code>rdc credits --licenses</code> 查看，并按\"原样\"提供，Rediacc 不提供保证。对于您选择连接到服务的第三方服务，Rediacc 不承担责任。"
+            "本地部署软件包含或安装第三方开源组件，例如 Docker、容器运行时和存储同步工具。这些组件受各自许可证约束，许可证清单可通过 <code>rdc legal credits --licenses</code> 查看，并按\"原样\"提供，Rediacc 不提供保证。对于您选择连接到服务的第三方服务，Rediacc 不承担责任。"
           ],
           "id": "third-party-components",
           "title": "16. 第三方组件"

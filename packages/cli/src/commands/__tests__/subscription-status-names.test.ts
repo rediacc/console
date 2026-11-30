@@ -238,10 +238,10 @@ describe('plan status view', () => {
     expect(summary).toHaveLength(1);
     const line = JSON.parse(summary[0].slice(summary[0].indexOf(':') + 1)) as { items: string };
     expect(line.items.split(', ')).toEqual([
-      `commands.subscription.status.${summaryItem('Deleted', 'hardExpired')}`,
-      `commands.subscription.status.${summaryItem('Absent', 'hardExpired')}`,
-      `commands.subscription.status.${summaryItem('Absent', 'refreshRecommended')}`,
-      `commands.subscription.status.${summaryItem('Absent', 'valid')}`,
+      `commands.plan.status.${summaryItem('Deleted', 'hardExpired')}`,
+      `commands.plan.status.${summaryItem('Absent', 'hardExpired')}`,
+      `commands.plan.status.${summaryItem('Absent', 'refreshRecommended')}`,
+      `commands.plan.status.${summaryItem('Absent', 'valid')}`,
     ]);
   });
 
@@ -282,11 +282,11 @@ describe('plan status view', () => {
     ]);
     expect(others.rows[0]).toMatchObject({
       name: 'old:main',
-      where: 'commands.subscription.status.whereDeleted',
+      where: 'commands.plan.status.whereDeleted',
     });
     expect(others.rows[1]).toMatchObject({
       name: '-',
-      where: 'commands.subscription.status.whereAbsent',
+      where: 'commands.plan.status.whereAbsent',
     });
     expect(reports.join('\n')).not.toContain('listHint');
   });
@@ -367,7 +367,7 @@ describe('plan status view', () => {
       {
         machine: 'bbbbbbbbbbbb...',
         lastSeen: '2026-11-02',
-        state: 'commands.subscription.status.overLimitCell',
+        state: 'commands.plan.status.overLimitCell',
       },
     ]);
   });

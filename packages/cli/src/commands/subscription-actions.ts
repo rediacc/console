@@ -65,7 +65,7 @@ type UnreadyTokenState = Exclude<SubscriptionTokenState, { kind: 'ready' }>;
 const UNREADY_TOKEN_DIAGNOSTICS: Record<UnreadyTokenState['kind'], () => string> = {
   missing: () => {
     outputService.info(
-      t('commands.subscription.status.serverWouldUse', { server: getSubscriptionServerUrl() })
+      t('commands.plan.status.serverWouldUse', { server: getSubscriptionServerUrl() })
     );
     return t('errors.subscription.notLoggedIn');
   },
@@ -231,7 +231,7 @@ function outputAccountLicenseCounts(
   >['repoLicenses']
 ) {
   outputService.report(
-    t('commands.subscription.status.remoteRepoLicenses', {
+    t('commands.plan.status.remoteRepoLicenses', {
       totalTrackedRepos: repoLicenses.totalTrackedRepos,
       validCount: repoLicenses.validCount,
       refreshRecommendedCount: repoLicenses.refreshRecommendedCount,
@@ -246,21 +246,21 @@ function outputRemoteStatus(
   all = false
 ) {
   if (!status) return;
-  outputService.report(t('commands.subscription.status.remote'));
+  outputService.report(t('commands.plan.status.remote'));
   outputSubscriptionScope({
     orgName: status.orgName,
     teamName: status.teamName,
   });
-  outputService.report(t('commands.subscription.status.remotePlan', { plan: status.planCode }));
-  outputService.report(t('commands.subscription.status.remoteStatus', { status: status.status }));
+  outputService.report(t('commands.plan.status.remotePlan', { plan: status.planCode }));
+  outputService.report(t('commands.plan.status.remoteStatus', { status: status.status }));
   outputService.report(
-    t('commands.subscription.status.remoteMachineActivations', {
+    t('commands.plan.status.remoteMachineActivations', {
       active: status.machineSlots.active,
       max: status.machineSlots.max,
     })
   );
   outputService.report(
-    t('commands.subscription.status.remoteRepoLicenseIssuances', {
+    t('commands.plan.status.remoteRepoLicenseIssuances', {
       used: status.repoLicenseIssuances.used,
       limit: status.repoLicenseIssuances.limit,
     })
@@ -270,11 +270,11 @@ function outputRemoteStatus(
       ? status.repoLicenseIssuances.used / status.repoLicenseIssuances.limit
       : 0;
   if (issuanceUsage >= 1) {
-    outputService.warn(t('commands.subscription.status.issuanceLimitReached'));
+    outputService.warn(t('commands.plan.status.issuanceLimitReached'));
   } else if (issuanceUsage >= 0.95) {
-    outputService.warn(t('commands.subscription.status.issuanceUsageHigh95'));
+    outputService.warn(t('commands.plan.status.issuanceUsageHigh95'));
   } else if (issuanceUsage >= 0.8) {
-    outputService.warn(t('commands.subscription.status.issuanceUsageHigh80'));
+    outputService.warn(t('commands.plan.status.issuanceUsageHigh80'));
   }
   if (rows) renderLicenceView(rows, all);
   else outputAccountLicenseCounts(status.repoLicenses);
@@ -284,7 +284,7 @@ function outputRemoteStatus(
   const overLimitCount = status.machineSlots.machines.filter((m) => m.overLimit).length;
   if (overLimitCount > 0) {
     outputService.warn(
-      t('commands.subscription.status.overLimitSummary', { count: overLimitCount })
+      t('commands.plan.status.overLimitSummary', { count: overLimitCount })
     );
   }
 }
@@ -312,7 +312,7 @@ async function renderActivationSection(
     );
     renderMachineActivationStatus(machineName, activation);
   } catch {
-    outputService.warn(t('commands.subscription.status.parseFailed'));
+    outputService.warn(t('commands.plan.status.parseFailed'));
   }
 }
 
@@ -415,7 +415,7 @@ function runRepoBatchRefresh(
   adoptOrigin: boolean
 ): Promise<RepoBatchRefreshResult> {
   return withSpinner(
-    t('commands.subscription.refresh.repos.refreshing'),
+    t('commands.plan.refresh.repos.refreshing'),
     () =>
       refreshRepoLicensesBatch(
         machineName,
@@ -427,7 +427,7 @@ function runRepoBatchRefresh(
         scanned,
         { adoptOrigin }
       ),
-    t('commands.subscription.refresh.repos.refreshed')
+    t('commands.plan.refresh.repos.refreshed')
   );
 }
 
@@ -441,11 +441,11 @@ export async function executeSubscriptionRefresh(options: {
   adoptOrigin?: boolean;
 }): Promise<void> {
   if (options.machine && options.repo) {
-    throw new ValidationError(t('commands.subscription.refresh.targetExclusive'));
+    throw new ValidationError(t('commands.plan.refresh.targetExclusive'));
   }
   const adoptOrigin = options.adoptOrigin === true;
   if (adoptOrigin && !options.machine && !options.repo) {
-    throw new ValidationError(t('commands.subscription.refresh.adoptOriginNeedsTarget'));
+    throw new ValidationError(t('commands.plan.refresh.adoptOriginNeedsTarget'));
   }
   if (options.repo) {
     // --repo derives its own machine from the ref, so it never needs -m.
@@ -468,12 +468,12 @@ export async function executeAccountRefresh(): Promise<void> {
   await assertSubscriptionScopeMatchesConfig(tokenState.token);
 
   const status = await withSpinner(
-    t('commands.subscription.refresh.account.refreshing'),
+    t('commands.plan.refresh.account.refreshing'),
     () => fetchSubscriptionLicenseReportOrThrow(),
-    t('commands.subscription.refresh.account.refreshed')
+    t('commands.plan.refresh.account.refreshed')
   );
   if (!status) {
-    throw new ValidationError(t('commands.subscription.refresh.account.failed'));
+    throw new ValidationError(t('commands.plan.refresh.account.failed'));
   }
   outputRemoteStatus(status);
 }
@@ -492,7 +492,7 @@ export async function executeMachineRefresh(
   if (getSubscriptionTokenState().kind === 'missing') {
     // That renewal goes to each blob's own renewalUrl, so it can never move a licence to this config's server.
     if (adoptOrigin) {
-      throw new ValidationError(t('commands.subscription.refresh.adoptOriginNeedsLogin'));
+      throw new ValidationError(t('commands.plan.refresh.adoptOriginNeedsLogin'));
     }
     await executeTokenFreeMachineRefresh(await resolveMachineContext(machineName, 'provision'));
     return;
@@ -527,6 +527,6 @@ bindStepHandler('renderSubscriptionRefresh', async ({ machine, output, params })
     parseJsonArray<RemoteRepoLicenseScanEntry>('license-scan', output),
     params.adoptOrigin === true
   );
-  outputService.success(t('commands.subscription.refresh.success'));
+  outputService.success(t('commands.plan.refresh.success'));
   renderRepoBatchRefreshSummary(batchSummary);
 });

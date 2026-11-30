@@ -1572,7 +1572,7 @@
           "id": "third-party-components",
           "title": "16. Third-Party Components",
           "content": [
-            "The On-Premise Software includes or installs third-party open-source components, such as Docker, container runtimes and storage synchronization tools. These components are governed by their own licenses, listed by <code>rdc credits --licenses</code>, and are provided \"AS IS\" without warranty from Rediacc. Rediacc is not responsible for third-party services you choose to connect to the Services."
+            "The On-Premise Software includes or installs third-party open-source components, such as Docker, container runtimes and storage synchronization tools. These components are governed by their own licenses, listed by <code>rdc legal credits --licenses</code>, and are provided \"AS IS\" without warranty from Rediacc. Rediacc is not responsible for third-party services you choose to connect to the Services."
           ]
         },
         "confidentiality": {
