@@ -57,7 +57,7 @@ def root_retry(repo: str) -> list[list[str]]:
     """H2 step 6, run only when an up failed: the root tier on the fork alone, then up again."""
     ref = fork_ref(repo)
     return [
-        rdc_argv("repo", "permission", "grant", ref, "--root"),
+        rdc_argv("repo", "privilege", "grant", ref, "--root"),
         rdc_argv("repo", "up", ref),
     ]
 

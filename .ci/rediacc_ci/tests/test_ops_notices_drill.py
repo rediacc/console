@@ -25,7 +25,7 @@ GOOD_MAIL = (
     "2 repository licences need attention.\n"
     "aaaaaaaa . grand . 10 GB . hard expiry 2026-11-11\n"
     "bbbbbbbb . grand . 10 GB . refresh by 2026-11-11\n"
-    "Run: rdc subscription refresh -m <machine>\n"
+    "Run: rdc plan refresh -m <machine>\n"
     "https://bench.example/account/notices\n"
 )
 
@@ -125,7 +125,7 @@ class Fake:
             self.calls.append("config-delete")
             return 0, ""
         verb = argv[2:4]
-        if verb == ["subscription", "login"]:
+        if verb == ["auth", "login"]:
             return 0, ""
         if argv[2] == "machine":
             cfg = json.loads(self.config_file.read_text())
@@ -133,16 +133,16 @@ class Fake:
             self.config_file.write_text(json.dumps(cfg))
             self.calls.append("machine-add")
             return 0, ""
-        if argv[3] == "notices":
+        if argv[2] == "notices":
             item = {"guid": HARD, "name": self.notice_name, "machine": "drillbox"}
             return 0, json.dumps(
                 {"success": True, "data": {"notices": [{"payload": {"items": [item]}}]}}
             )
-        if argv[3] == "retire":
+        if argv[2:4] == ["plan", "retire"]:
             self.calls.append("retire " + " ".join(argv[4:]))
             self.retired = self.retire_rc == 0
             return self.retire_rc, ""
-        if argv[3] == "status":
+        if argv[2:4] == ["plan", "status"]:
             licences = [{"guid": FRESH}] + ([] if self.retired else [{"guid": HARD}])
             return 0, json.dumps({"success": True, "data": {"licences": licences}})
         return 1, ""
@@ -300,7 +300,7 @@ def test_a_second_captured_mail_fails_the_run(tmp_path, capsys):
     assert rc == 1
     assert "STEP 7 mail rc=1" in out.out
     assert "2 mails" in out.out
-    assert not any(a[3:4] == ["retire"] for a in fake.argvs if len(a) > 3)
+    assert not any(a[2:4] == ["plan", "retire"] for a in fake.argvs if len(a) > 3)
 
 
 def test_a_repo_name_inside_the_mail_fails_the_run(tmp_path, capsys):
@@ -319,7 +319,7 @@ def test_the_machine_id_inside_the_mail_fails_the_run(tmp_path, capsys):
 def test_a_mail_without_the_fix_command_or_link_fails(tmp_path, capsys):
     _, rc, out = drill(tmp_path, capsys, mail_text="aaaaaaaa bbbbbbbb")
     assert rc == 1
-    assert "rdc subscription refresh" in out.out
+    assert "rdc plan refresh" in out.out
     assert "/account/notices" in out.out
 
 
@@ -357,7 +357,7 @@ def test_a_retire_that_leaves_the_licence_in_the_summary_fails(tmp_path, capsys,
     orig = fake.rdc
 
     def keeps(argv, env):
-        if len(argv) > 3 and argv[3] == "retire":
+        if argv[2:4] == ["plan", "retire"]:
             fake.calls.append("retire")
             return 0, ""
         return orig(argv, env)

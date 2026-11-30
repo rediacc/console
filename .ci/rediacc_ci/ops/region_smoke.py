@@ -8,12 +8,12 @@ THE STEPS, in order:
 
   1. Re-execute under the `region-smoke-<region>` Bitwarden profile (`rediacc_ci.core.bws_env exec`), unless it is already bound. The profile binds REDIACC_SMOKE_EMAIL, REDIACC_SMOKE_PASSWORD, REDIACC_SMOKE_MACHINE_SECRET_ID, REDIACC_SMOKE_MACHINE_SECRET and, when the probe account has TOTP on, REDIACC_SMOKE_TOTP_SEED. Only `region-smoke-bench-eu` is declared (.ci/config/secret-supply.json; it aliases the bench-login-eu entries, the bench probe being the bench account, and the machine secret is the ONE shared REDIACC_MACHINE_SECRET with the eu bench store's id REDIACC_MACHINE_SECRET_ID_BENCH_EU, operator ruling ASKED:2026-11-24T13:43Z); a region whose profile is not declared is a rc-2 refusal naming the missing profile, because a production probe account is a vault entry that must exist first.
   2. Refuse a missing value or the placeholder `PLACEHOLDER-operator-fills`, naming the store entry, before anything runs.
-  3. Create the probe config `region-smoke-<region>` (`config init`; "already exists" is fine), then `subscription login --server <origin>` with REDIACC_LOGIN_EMAIL, REDIACC_LOGIN_PASSWORD and, with a seed, REDIACC_LOGIN_TOTP in the child environment.
-  4. `config remote enable --machine-secret <id> --api-url <origin>` with REDIACC_MACHINE_SECRET (the id rides argv, the secret only the child environment; the first enable seeds the store from the local config; a later one is "already linked and this device can open it"), then `config remote refresh`: the read of the store through the region's Worker and D1.
+  3. Create the probe config `region-smoke-<region>` (`config init`; "already exists" is fine), then `auth login --server <origin>` with REDIACC_LOGIN_EMAIL, REDIACC_LOGIN_PASSWORD and, with a seed, REDIACC_LOGIN_TOTP in the child environment.
+  4. `vault enable --machine-secret <id> --api-url <origin>` with REDIACC_MACHINE_SECRET (the id rides argv, the secret only the child environment; the first enable seeds the store from the local config; a later one is "already linked and this device can open it"), then `vault refresh`: the read of the store through the region's Worker and D1.
   5. `config show` as JSON, canonicalised (sorted keys, no whitespace) and hashed with sha256.
   6. `--record-baseline` writes the digest to `.ci/state/region-smoke/<region>.json`; otherwise the digest must equal the stored one.
 
-UNPROVEN UNTIL THE FIRST LIVE RUN. The CLI has no `config pull` verb (the plan's wording); `config remote refresh` is its read of the store, and `config show` its content. The first `--record-baseline` run (box P2, and B6 on bench) is what proves steps 3 to 5 against a real region; a refusal there names the step that failed.
+UNPROVEN UNTIL THE FIRST LIVE RUN. The CLI has no `config pull` verb (the plan's wording); `vault refresh` is its read of the store, and `config show` its content. The first `--record-baseline` run (box P2, and B6 on bench) is what proves steps 3 to 5 against a real region; a refusal there names the step that failed.
 
 SECRETS. Every value travels by name in a child's environment: never on argv, never printed. `RDC_DEV`, `REDIACC_CONFIG`, `REDIACC_TOKEN` and `REDIACC_ACCOUNT_SERVER` are dropped from each child so an inherited selection cannot redirect the run.
 
@@ -318,20 +318,19 @@ def smoke(
     if TOTP_SEED_ENV in values:
         login_env[LOGIN_TOTP_ENV] = fresh_code(values[TOTP_SEED_ENV], now, sleep)
     log.step("Logging %s in to %s" % (config, server))
-    rc = run(_rdc(config, "subscription", "login", "--server", server), login_env)
+    rc = run(_rdc(config, "auth", "login", "--server", server), login_env)
     if rc != 0:
-        raise SmokeError("subscription login to %s failed (exit %d)" % (server, rc))
+        raise SmokeError("auth login to %s failed (exit %d)" % (server, rc))
 
     enable_env = dict(clean)
     enable_env[CLI_MS_ENV] = values[MS_ENV]
-    log.step("Linking the remote config store (config remote enable)")
+    log.step("Linking the remote config store (vault enable)")
     rc, out = capture(
         _rdc(
             config,
             "-o",
             "json",
-            "config",
-            "remote",
+            "vault",
             "enable",
             "--machine-secret",
             values[MS_ID_ENV],
@@ -344,14 +343,14 @@ def smoke(
     if rc != 0 and ALREADY_ENABLED not in out:
         said = cli_error_messages(out)
         raise SmokeError(
-            "config remote enable failed (exit %d)%s"
+            "vault enable failed (exit %d)%s"
             % (rc, "; the CLI said: %s" % " | ".join(said)[:400] if said else "")
         )
 
-    log.step("Reading the store through %s (config remote refresh)" % server)
-    rc = run(_rdc(config, "config", "remote", "refresh"), dict(clean))
+    log.step("Reading the store through %s (vault refresh)" % server)
+    rc = run(_rdc(config, "vault", "refresh"), dict(clean))
     if rc != 0:
-        raise SmokeError("config remote refresh failed (exit %d)" % rc)
+        raise SmokeError("vault refresh failed (exit %d)" % rc)
 
     log.step("Hashing the probe config content (config show)")
     rc, out = capture(_rdc(config, "-o", "json", "config", "show"), dict(clean))

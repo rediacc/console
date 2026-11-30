@@ -1408,7 +1408,7 @@ class Backup:
         d.setup_run([self.rdc, "config", "current", "-o", "json"])
         # `--token -` reads the token from stdin, so it never enters argv (worklist #773eccc5).
         d.setup_run(
-            [self.rdc, "subscription", "login", "--token", "-", "--server", server],
+            [self.rdc, "auth", "login", "--token", "-", "--server", server],
             stdin_text=self.api_token,
         )
 

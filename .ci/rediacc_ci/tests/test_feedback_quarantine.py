@@ -113,7 +113,7 @@ def test_scrubber_marker_alone_passes_stage1():
     # The account's own scrubber (packages/shared/src/feedback/scrub.ts) writes this marker in place of every URL, so it is server text, not a trigger.
     item = {
         "kind": "bug",
-        "commandPath": "subscription login",
+        "commandPath": "auth login",
         "errorMessage": "request to <url:host-redacted> failed: ECONNREFUSED",
         "stderrTail": "Error: fetch <url:host-redacted> returned 502\n",
         "message": "login fails since the update",

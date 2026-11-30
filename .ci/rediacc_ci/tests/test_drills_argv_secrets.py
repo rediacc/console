@@ -1,6 +1,6 @@
 """No drill hands a secret to a child on its argv (worklist #773eccc5).
 
-Every argument of every process is readable through `ps` and `/proc/<pid>/cmdline` for as long as the process lives, so the dev API token, the minted config-enroll token and the store password reach `rdc` on stdin (`subscription login --token -`) or in its environment, never as an argument. Each case drives one call site with a recording drill: the commands are recorded rather than run, and every recorded argv is searched for the secret.
+Every argument of every process is readable through `ps` and `/proc/<pid>/cmdline` for as long as the process lives, so the dev API token, the minted config-enroll token and the store password reach `rdc` on stdin (`auth login --token -`) or in its environment, never as an argument. Each case drives one call site with a recording drill: the commands are recorded rather than run, and every recorded argv is searched for the secret.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ def assert_off_argv(d: Recorder, secret: str) -> None:
 
 
 def login_call(d: Recorder) -> tuple[list[str], dict[str, str], str | None]:
-    found = [c for c in d.calls if c[0][1:3] == ["subscription", "login"]]
+    found = [c for c in d.calls if c[0][1:3] == ["auth", "login"]]
     assert len(found) == 1, d.calls
     return found[0]
 
@@ -99,7 +99,7 @@ def test_backup_cli_config_logs_in_with_the_token_on_stdin(
 def test_transfer_enrollment_carries_the_token_and_machine_secret_in_the_environment(
     drill: Recorder, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """`config remote enable --machine-secret <id>` carries only the secret's id: the secret itself rides REDIACC_MACHINE_SECRET and the minted token REDIACC_TOKEN."""
+    """`vault enable --machine-secret <id>` carries only the secret's id: the secret itself rides REDIACC_MACHINE_SECRET and the minted token REDIACC_TOKEN."""
     tr = transfer.Transfer(drill, restart_gateway=False)
     tr.device1 = tr.device2 = str(drill.work)
     tr.server_url = "http://127.0.0.1:1"
@@ -114,7 +114,7 @@ def test_transfer_enrollment_carries_the_token_and_machine_secret_in_the_environ
     tr.phase_seed_on_enable()
     assert_off_argv(drill, MINTED_TOKEN)
     assert_off_argv(drill, tr.machine_secret)
-    enable = [c for c in drill.calls if c[0][1:4] == ["config", "remote", "enable"]]
+    enable = [c for c in drill.calls if c[0][1:3] == ["vault", "enable"]]
     assert len(enable) == 1
     argv, env, _stdin = enable[0]
     assert argv[argv.index("--machine-secret") + 1] == tr.machine_secret_id

@@ -36,9 +36,7 @@ GOOD_STATUS = envelope(
         "repoLicenseIssuances": {"limit": LIMITS["maxRepoLicenseIssuancesPerMonth"], "used": 0},
     }
 )
-NOT_LOGGED_IN = envelope(
-    errors=[{"message": "Not logged in. Humans should run `rdc subscription login`."}]
-)
+NOT_LOGGED_IN = envelope(errors=[{"message": "Not logged in. Humans should run `rdc auth login`."}])
 
 
 class FakeJob(ftr.Background):
@@ -625,7 +623,7 @@ def test_handoff_runs_register_under_the_throwaway_config_with_the_email():
     assert go(fake) == 0
     argv = fake.spawned[0]
     assert argv[:2] == ["--config", "ftr-20261111103000"]
-    assert argv[2:6] == ["subscription", "register", "--email", fake.email]
+    assert argv[2:6] == ["auth", "register", "--email", fake.email]
     assert argv[-2:] == ["--server", ftr.BENCH_ORIGIN]
     assert fake.refused_next == "/account/authorize?code=%s&email=%s" % (
         USER_CODE,

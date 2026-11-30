@@ -408,5 +408,5 @@ export function loginCliToAccount(cli: CliRunner): Promise<CliResult> {
         '[licence] REDIACC_ACCOUNT_SERVER and E2E_ACCOUNT_API_TOKEN must both be set for the CLI to license a repository.\n',
     });
   }
-  return cli.run(['subscription', 'login', '--server', server, '--token', token]);
+  return cli.run(['auth', 'login', '--server', server, '--token', token]);
 }

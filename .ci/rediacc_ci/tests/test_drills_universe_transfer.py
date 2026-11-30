@@ -82,13 +82,13 @@ elif rest[:3] == ["config", "ssh", "set"]:
     cfg = json.load(open(path))
     cfg["ssh"] = open(rest[rest.index("--key") + 1]).read()[:40]
     open(path, "w").write(json.dumps(cfg))
-elif rest[:2] == ["subscription", "login"]:
+elif rest[:2] == ["auth", "login"]:
     server = rest[rest.index("--server") + 1]
     open(tok, "w").write(json.dumps({{"serverUrl": server}}))
     cfg = json.load(open(path))
     cfg["identity"] = os.urandom(4).hex()
     open(path, "w").write(json.dumps(cfg))
-elif rest[:2] == ["subscription", "logout"]:
+elif rest[:2] == ["auth", "logout"]:
     os.path.exists(tok) and os.unlink(tok)
 else:
     sys.stderr.write("fake rdc: unhandled %s\\\\n" % rest)
@@ -250,6 +250,7 @@ def _bash(world: World, script: str, args: list[str], env: dict[str, str]) -> tu
         twin,
         ["args=%r" % (args,), "env=%r" % (_env_key(env, world.root.parent),), "rdc=%s" % rdc_text],
         go,
+        port=lambda: _port(script.removesuffix(".sh"), args, env, world),
         extras={"gateway": lambda: "1" if world.gateway_alive() else "0"},
         work=(str(world.root.parent),),
     )
@@ -318,7 +319,7 @@ with open(os.environ["FAKE_RDC_ARGV_LOG"], "a") as _log:
 def test_universe_logs_in_without_the_token_on_any_argv(
     world: World, tmp_path: pathlib.Path
 ) -> None:
-    """Worklist #773eccc5. The whole live run against a fake `rdc.sh` that records every argv and, for `-`, its stdin: the gateway's minted token reaches `subscription login --token -` on stdin and appears in no argv."""
+    """Worklist #773eccc5. The whole live run against a fake `rdc.sh` that records every argv and, for `-`, its stdin: the gateway's minted token reaches `auth login --token -` on stdin and appears in no argv."""
     token = "rdt_faketoken123456"
     rdc = world.root / "rdc.sh"
     rdc.write_text(
@@ -333,7 +334,7 @@ def test_universe_logs_in_without_the_token_on_any_argv(
     # Worklist #3a8d1f46: the setup note names the token by a sha256 fingerprint, never by its leading characters.
     assert token[:8] not in p[1] + p[2], "a prefix of the token reached the drill's output"
     assert "token sha256:" in p[1]
-    logins = [c for c in calls if c["argv"][:2] == ["subscription", "login"]]
+    logins = [c for c in calls if c["argv"][:2] == ["auth", "login"]]
     assert logins, "the run never logged in"
     for call in logins:
         assert call["argv"][call["argv"].index("--token") + 1] == "-"

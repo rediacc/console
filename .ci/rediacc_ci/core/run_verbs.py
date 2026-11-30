@@ -282,7 +282,7 @@ MAINTENANCE:
 QUICK START:
   ./run.sh setup          # One-time setup
   ./run.sh dev            # Start www development
-  ./rdc.sh --dev subscription login # Run a CLI command against the dev config
+  ./rdc.sh --dev auth login # Run a CLI command against the dev config
 
 REQUIREMENTS:
   Node.js v%(node)s.x (https://nodejs.org/)

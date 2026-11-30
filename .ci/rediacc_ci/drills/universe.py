@@ -210,11 +210,11 @@ class Universe:
         b_before = self.md5("drill-b.json")
         # `--token -` reads the token from stdin, so it never enters argv (worklist #773eccc5).
         self.d.run_with(
-            [self.rdc, "subscription", "login", "--token", "-", "--server", self.server_url],
+            [self.rdc, "auth", "login", "--token", "-", "--server", self.server_url],
             stdin_text=self.api_token,
             REDIACC_CONFIG="drill-a",
         )
-        d.assert_exit(0, "subscription login --token succeeds against the dev gateway")
+        d.assert_exit(0, "auth login --token succeeds against the dev gateway")
         d.assert_file_exists(
             self.config_dir / "api-token-drill-a.json", "the login wrote api-token-drill-a.json"
         )
@@ -249,8 +249,8 @@ class Universe:
         d.assert_not_equal(
             a_before, self.md5("drill-a.json"), "drill-a.json recorded its server identity"
         )
-        self.cli("subscription", "logout", REDIACC_CONFIG="drill-a")
-        d.assert_exit(0, "subscription logout succeeds")
+        self.cli("auth", "logout", REDIACC_CONFIG="drill-a")
+        d.assert_exit(0, "auth logout succeeds")
         d.assert_file_absent(
             self.config_dir / "api-token-drill-a.json", "logout removed drill-a's token file"
         )

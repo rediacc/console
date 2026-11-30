@@ -430,7 +430,7 @@ IP_REBIND = LP.Result(
                     "message": "The config token could not be renewed because this device's login is tied "
                     "to another network address. Your IP address changed, and this login only works from "
                     "the old one. To move it here, run any Rediacc CLI command in an interactive terminal "
-                    "(for example `rdc subscription status`) and enter the code from your authenticator app.",
+                    "(for example `rdc auth status`) and enter the code from your authenticator app.",
                 }
             ],
         }
@@ -487,7 +487,7 @@ def test_an_unrelated_failure_does_not_run_login_bench(bed: Bed) -> None:
 
 def test_a_not_logged_in_eu_bench_step_logs_in_and_retries(bed: Bed) -> None:
     bed.fake.queued["subscription"] = [
-        LP.Result(1, "", "Not logged in. Humans should run `rdc subscription login`.\n")
+        LP.Result(1, "", "Not logged in. Humans should run `rdc auth login`.\n")
     ]
     out = bed.record(bed.request("cli-bench"))
     assert out.status == R.VERIFIED, out.message

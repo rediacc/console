@@ -67,9 +67,9 @@ def test_the_smoke_runs_init_login_enable_refresh_and_show_in_order() -> None:
     digest = _smoke(fake)
     assert fake.verbs() == [
         "config init region-smoke-eu",
-        f"subscription login --server {ACCOUNT_DEFAULT_ORIGIN}",
-        f"-o json config remote enable --machine-secret ms-id-1 --api-url {ACCOUNT_DEFAULT_ORIGIN}",
-        "config remote refresh",
+        f"auth login --server {ACCOUNT_DEFAULT_ORIGIN}",
+        f"-o json vault enable --machine-secret ms-id-1 --api-url {ACCOUNT_DEFAULT_ORIGIN}",
+        "vault refresh",
         "-o json config show",
     ]
     assert digest == rs.canonical_digest(json.loads(SHOWN))
@@ -81,7 +81,7 @@ def test_secrets_reach_only_the_children_that_need_them_and_never_argv() -> None
     for argv, _env in fake.calls:
         # The secret's id is a public handle and rides argv; the secret itself never does.
         assert not any(v in " ".join(argv) for k, v in VALUES.items() if k != rs.MS_ID_ENV)
-    login = next(e for a, e in fake.calls if a[3] == "subscription")
+    login = next(e for a, e in fake.calls if a[3] == "auth")
     enable = next(e for a, e in fake.calls if "enable" in a)
     assert login[rs.LOGIN_PW_ENV] == "pw-secret"
     assert rs.CLI_MS_ENV not in login
@@ -94,17 +94,17 @@ def test_secrets_reach_only_the_children_that_need_them_and_never_argv() -> None
 def test_a_totp_seed_adds_a_code_to_the_login_child_only() -> None:
     fake = FakeRdc()
     _smoke(fake, values={**VALUES, rs.TOTP_SEED_ENV: SEED})
-    login = next(e for a, e in fake.calls if a[3] == "subscription")
+    login = next(e for a, e in fake.calls if a[3] == "auth")
     assert len(login[rs.LOGIN_TOTP_ENV]) == 6
-    assert all(rs.LOGIN_TOTP_ENV not in e for a, e in fake.calls if a[3] != "subscription")
+    assert all(rs.LOGIN_TOTP_ENV not in e for a, e in fake.calls if a[3] != "auth")
 
 
 @pytest.mark.parametrize(
     ("fail", "named"),
     [
-        ("subscription login", "subscription login"),
-        ("remote enable", "config remote enable"),
-        ("remote refresh", "config remote refresh"),
+        ("auth login", "auth login"),
+        ("vault enable", "vault enable"),
+        ("vault refresh", "vault refresh"),
         ("config show", "config show"),
     ],
 )
@@ -266,7 +266,7 @@ def test_a_failing_remote_enable_with_a_partial_phrase_is_a_failed_step() -> Non
 
     partial = Enable()
     partial.text = "token refused: this device can open it later"
-    with pytest.raises(rs.SmokeError, match="remote enable"):
+    with pytest.raises(rs.SmokeError, match="vault enable"):
         _smoke(partial)
     linked = Enable()
     linked.text = 'Config "x" is already linked to remote storage and this device can open it, so'
@@ -274,7 +274,7 @@ def test_a_failing_remote_enable_with_a_partial_phrase_is_a_failed_step() -> Non
 
 
 def test_a_failing_remote_enable_names_the_clis_own_error() -> None:
-    """Red once: a refused enable printed only `config remote enable failed (exit 2)`, hiding the server's team-scope refusal measured on bench 2026-11-24."""
+    """Red once: a refused enable printed only `vault enable failed (exit 2)`, hiding the server's team-scope refusal measured on bench 2026-11-24."""
     said = "This enroll token's team scope does not cover the machine secret's scope"
     envelope = json.dumps(
         {"success": False, "errors": [{"code": "VALIDATION_ERROR", "message": said}]}
@@ -309,7 +309,7 @@ def test_control_a_non_envelope_enable_failure_carries_no_output() -> None:
 
     with pytest.raises(rs.SmokeError) as err:
         _smoke(Enable())
-    assert str(err.value) == "config remote enable failed (exit 1)"
+    assert str(err.value) == "vault enable failed (exit 1)"
 
 
 def test_the_capture_merges_stderr_only_when_asked() -> None:

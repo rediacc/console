@@ -107,7 +107,7 @@ HOST_ADDR = NET + ".254"
 GATEWAY = "http://%s:48123" % HOST_ADDR
 TOKEN_REQUIRED = (
     "Subscription token required. Either set REDIACC_SUBSCRIPTION_TOKEN env var, "
-    "or run `rdc subscription login` in your terminal."
+    "or run `rdc auth login` in your terminal."
 )
 PARENT = "vmcheck-base"
 # 2026-10-14T18:00:00Z
@@ -537,7 +537,7 @@ class World(vm_check.Host):
             self.datastore = True
             self.list_refusal = ""
             return ok
-        if head == ("subscription", "status"):
+        if head == ("plan", "status"):
             if self._undecryptable(env):
                 return vm_check.Result(1, "", "Decryption failed")
             if self.stored_ok or (self._minted(env) and not self.minted_check_err):
@@ -1113,7 +1113,7 @@ def scenario_a_non_ops_worker_never_gets_a_grand_created(
 def scenario_minted_token_runs_under_the_dev_config(
     m: types.ModuleType, tmp_path: pathlib.Path
 ) -> None:
-    """The 05:4xZ failure, rebuilt: a token minted on the dev gateway is checked under the default config, whose E2E key is production's, and `subscription status` fails "Decryption failed"."""
+    """The 05:4xZ failure, rebuilt: a token minted on the dev gateway is checked under the default config, whose E2E key is production's, and `plan status` fails "Decryption failed"."""
     world = make_world(tmp_path)
     rc, out, receipt = run_check(tmp_path, world, m=m)
     assert rc == vm_check.EXIT_VERIFIED, out
@@ -1937,13 +1937,13 @@ def _rdc_envs(world: World) -> list[tuple[list[str], dict[str, str]]]:
 def test_a_minted_token_runs_every_later_cli_call_under_the_dev_config(
     tmp_path: pathlib.Path,
 ) -> None:
-    """2026-10-15T05:4xZ: the token minted on the dev gateway met the default config's production E2E key and `subscription status` failed "Decryption failed"."""
+    """2026-10-15T05:4xZ: the token minted on the dev gateway met the default config's production E2E key and `plan status` failed "Decryption failed"."""
     world = make_world(tmp_path)
     default_machines = [dict(m) for m in world.machines]
     rc, out, _ = run_check(tmp_path, world)
     assert rc == vm_check.EXIT_VERIFIED, out
     calls = _rdc_envs(world)
-    first_status = next(i for i, (a, _e) in enumerate(calls) if a[:2] == ["subscription", "status"])
+    first_status = next(i for i, (a, _e) in enumerate(calls) if a[:2] == ["plan", "status"])
     # The stored-token probe reads the default config; everything after it reads the dev one.
     assert "RDC_DEV" not in calls[first_status][1]
     later = calls[first_status + 1 :]

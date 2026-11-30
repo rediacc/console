@@ -386,7 +386,7 @@ def test_the_steps_run_in_order_against_bench_and_eu_bench():
     assert argvs[1][1:] == [
         "--config",
         "eu-bench",
-        "subscription",
+        "auth",
         "login",
         "--server",
         BENCH_ORIGIN,
@@ -396,8 +396,7 @@ def test_the_steps_run_in_order_against_bench_and_eu_bench():
         "eu-bench",
         "-o",
         "json",
-        "config",
-        "remote",
+        "vault",
         "enable",
         "--machine-secret",
         MS_ID,
@@ -405,7 +404,7 @@ def test_the_steps_run_in_order_against_bench_and_eu_bench():
         "--api-url",
         BENCH_ORIGIN,
     ]
-    assert argvs[3][1:] == ["--config", "eu-bench", "config", "remote", "status"]
+    assert argvs[3][1:] == ["--config", "eu-bench", "vault", "status"]
     assert all(argv[0].endswith("/rdc.sh") for argv in argvs[1:])
 
 
@@ -473,7 +472,7 @@ def test_enable_takes_the_machine_secret_id_on_argv_and_the_secret_only_in_its_e
 def test_control_the_argv_leak_check_sees_a_secret_on_argv():
     """Silent control: the leak check is not vacuous, a planted secret on an argv is found."""
     planted: list[tuple[list[str], dict[str, str]]] = [
-        (["rdc.sh", "config", "remote", "enable", "--machine-secret", MS_SECRET], {})
+        (["rdc.sh", "vault", "enable", "--machine-secret", MS_SECRET], {})
     ]
     assert _argv_leaks(planted, MS_SECRET) == [planted[0][0]]
     assert _argv_leaks(planted, "RM1-NOT-PRESENT") == []
@@ -484,7 +483,7 @@ def test_a_failed_step_names_itself_and_stops():
     with pytest.raises(login_bench.LoginError) as caught:
         _login(runner)
     assert caught.value.rc == 1
-    assert "subscription login" in str(caught.value)
+    assert "auth login" in str(caught.value)
     assert "exit 7" in str(caught.value)
     assert len(runner.calls) == 2
 
@@ -522,7 +521,7 @@ ENABLE_REFUSED_CAN_OPEN = (
             "errors": [
                 {
                     "code": "VALIDATION_ERROR",
-                    "message": 'Config "eu-bench" is already linked to remote storage and this device can open it, so there is nothing to enable. To unlink it, run: rdc config remote disable',
+                    "message": 'Config "eu-bench" is already linked to remote storage and this device can open it, so there is nothing to enable. To unlink it, run: rdc vault disable',
                 }
             ],
         }
@@ -536,7 +535,7 @@ def test_enable_always_runs_and_status_is_not_consulted():
     assert len(runner.captured) == 1
     assert "enable" in runner.captured[0][0]
     assert [argv[-1] for argv, _e in runner.calls].count("status") == 1
-    assert runner.calls[-1][0][1:] == ["--config", "eu-bench", "config", "remote", "status"]
+    assert runner.calls[-1][0][1:] == ["--config", "eu-bench", "vault", "status"]
 
 
 def _argvs(runner):
@@ -547,8 +546,8 @@ def test_a_config_linked_to_the_pre_rename_origin_is_unlinked_and_enabled_with_f
     runner = FakeRunner(enable=ENABLE_REENROLLED)
     _login(runner, linked=RETIRED_BENCH_ORIGIN)
     calls = _argvs(runner)
-    disable = [i for i, c in enumerate(calls) if c.endswith("config remote disable --local -y")]
-    enable = [i for i, c in enumerate(calls) if "config remote enable" in c]
+    disable = [i for i, c in enumerate(calls) if c.endswith("vault disable --local -y")]
+    enable = [i for i, c in enumerate(calls) if "vault enable" in c]
     assert len(disable) == 1
     assert len(enable) == 1
     assert disable[0] < enable[0]
@@ -560,10 +559,10 @@ def test_a_rerun_after_a_failed_enable_still_passes_force():
     first = FakeRunner(enable=(1, "boom"))
     with pytest.raises(login_bench.LoginError):
         _login(first, linked=RETIRED_BENCH_ORIGIN)
-    assert any(c.endswith("config remote disable --local -y") for c in _argvs(first))
+    assert any(c.endswith("vault disable --local -y") for c in _argvs(first))
     second = FakeRunner(enable=ENABLE_REENROLLED)
     _login(second, linked=None)
-    enable = [c for c in _argvs(second) if "config remote enable" in c]
+    enable = [c for c in _argvs(second) if "vault enable" in c]
     assert len(enable) == 1
     assert "--force" in enable[0].split()
 
@@ -574,7 +573,7 @@ def test_an_unlinked_config_is_enabled_with_force_and_not_disabled():
     _login(runner, linked=None)
     calls = _argvs(runner)
     assert not any("remote disable" in c for c in calls)
-    enable = [c for c in calls if "config remote enable" in c]
+    enable = [c for c in calls if "vault enable" in c]
     assert len(enable) == 1
     assert "--force" in enable[0].split()
 
@@ -632,7 +631,7 @@ def test_any_other_enable_failure_is_a_login_error(result):
     with pytest.raises(login_bench.LoginError) as caught:
         _login(runner)
     assert caught.value.rc == 1
-    assert "config remote enable" in str(caught.value)
+    assert "vault enable" in str(caught.value)
     assert runner.calls[-1][0][-1] != "status"
 
 
@@ -666,7 +665,7 @@ def test_enable_pins_english_over_an_inherited_locale():
     [
         "The config token could not be renewed because this device's login is tied to another network address.",
         "Your IP address changed, and this login only works from the old one.",
-        "Not logged in. Humans should run `rdc subscription login`.",
+        "Not logged in. Humans should run `rdc auth login`.",
     ],
 )
 def test_the_cli_login_failures_read_as_login_needed(text):
@@ -701,7 +700,7 @@ def test_relogin_once_runs_the_regional_remedy_once_and_reports_its_rc(rc):
     ("argv", "want"),
     [
         (["./rdc.sh", "--config", "eu-bench", "machine", "status", "hostinger"], True),
-        (["./rdc.sh", "--config=eu-bench", "subscription", "status"], True),
+        (["./rdc.sh", "--config=eu-bench", "auth", "status"], True),
         (["./rdc.sh", "--config", "eu-remote", "machine", "status", "hostinger"], False),
         (["./rdc.sh", "machine", "status", "eu-bench"], False),
         (["./rdc.sh", "--config"], False),
@@ -1317,7 +1316,7 @@ def test_a_missing_regional_config_is_created_before_the_subscription_login():
         "--server",
         "https://bench-us." + PRODUCT_DOMAIN,
     ]
-    assert argvs[2][1:4] == ["--config", "us-bench", "subscription"]
+    assert argvs[2][1:4] == ["--config", "us-bench", "auth"]
 
 
 def test_an_existing_config_is_not_initialised():

@@ -378,7 +378,7 @@ class Drill:
     ) -> None:
         """Run a command with stdout and stderr captured to SEPARATE files; the exit code lands in `self.code`. Never aborts the drill.
 
-        `stdin_text` is fed to the child's stdin, which is how a secret reaches a command (`rdc subscription login --token -`) without entering its argv: every argument is readable through `ps` and `/proc/<pid>/cmdline` for the child's lifetime (worklist #773eccc5). Without it the child inherits this process's stdin, as before."""
+        `stdin_text` is fed to the child's stdin, which is how a secret reaches a command (`rdc auth login --token -`) without entering its argv: every argument is readable through `ps` and `/proc/<pid>/cmdline` for the child's lifetime (worklist #773eccc5). Without it the child inherits this process's stdin, as before."""
         if self.stdout_file is None or self.stderr_file is None:
             raise RuntimeError("Drill.init() must run before Drill.run()")
         self.last_cmd = " ".join(argv)

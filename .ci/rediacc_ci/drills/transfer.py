@@ -51,7 +51,7 @@ class Transfer:
         self.d = drill
         self.restart = restart_gateway
         self.rdc = str(drill.root / "rdc.sh")
-        # A fresh dev user, and so a fresh store, on every run: a second run's `config remote enable --machine-secret` against the store the first left behind dies with a raw WebCrypto OperationError.
+        # A fresh dev user, and so a fresh store, on every run: a second run's `vault enable --machine-secret` against the store the first left behind dies with a raw WebCrypto OperationError.
         self.email = lib.run_email("transfer")
         self.device1 = ""
         self.device2 = ""
@@ -234,8 +234,7 @@ class Transfer:
         self.mint_token("drill-transfer-d1")
         self.cli(
             self.device1,
-            "config",
-            "remote",
+            "vault",
             "enable",
             "--machine-secret",
             self.machine_secret_id,
@@ -253,10 +252,8 @@ class Transfer:
         )
         d.assert_stderr_contains("Remote config enabled.", "enrollment reported success")
         d.assert_stdout_empty("enable writes nothing to stdout")
-        self.cli(
-            self.device1, "config", "remote", "status", "-o", "json", REDIACC_CONFIG=CONFIG_NAME
-        )
-        d.assert_exit(0, "config remote status succeeds")
+        self.cli(self.device1, "vault", "status", "-o", "json", REDIACC_CONFIG=CONFIG_NAME)
+        d.assert_exit(0, "vault status succeeds")
         d.assert_stdout_json("data.status", "connected", "the config reports status=connected")
         d.assert_stdout_json("data.cachedVersion", "1", "the cached version is 1 (the seed)")
         d.assert_stdout_json(
@@ -280,9 +277,7 @@ class Transfer:
             REDIACC_DEFAULT_OUTPUT="table",
         )
         d.assert_exit(0, "a write succeeds while the server is reachable")
-        self.cli(
-            self.device1, "config", "remote", "status", "-o", "json", REDIACC_CONFIG=CONFIG_NAME
-        )
+        self.cli(self.device1, "vault", "status", "-o", "json", REDIACC_CONFIG=CONFIG_NAME)
         d.assert_stdout_json(
             "data.cachedVersion",
             "2",
@@ -312,9 +307,7 @@ class Transfer:
             "offline cache", "the warning stays on stderr and does not corrupt stdout"
         )
         # The json path, on a command that emits an envelope: the cached state is served intact with the server gone.
-        self.cli(
-            self.device1, "config", "remote", "status", "-o", "json", REDIACC_CONFIG=CONFIG_NAME
-        )
+        self.cli(self.device1, "vault", "status", "-o", "json", REDIACC_CONFIG=CONFIG_NAME)
         d.assert_exit(0, "the json read also succeeds offline")
         d.assert_stdout_json("success", "true", "the envelope reports success")
         d.assert_stdout_json(
@@ -381,8 +374,7 @@ class Transfer:
         )
         self.cli(
             self.device2,
-            "config",
-            "remote",
+            "vault",
             "enable",
             "--machine-secret",
             self.machine_secret_id,
@@ -398,9 +390,7 @@ class Transfer:
             "Store was empty", "and does NOT re-seed: the store already holds this config"
         )
         d.assert_stderr_contains("Remote config enabled.", "enrollment reported success")
-        self.cli(
-            self.device2, "config", "remote", "status", "-o", "json", REDIACC_CONFIG=CONFIG_NAME
-        )
+        self.cli(self.device2, "vault", "status", "-o", "json", REDIACC_CONFIG=CONFIG_NAME)
         d.assert_exit(0, "device 2 reports its remote status")
         d.assert_stdout_json("data.status", "connected", "device 2 is connected")
         d.assert_stdout_json(
@@ -411,7 +401,7 @@ class Transfer:
         d2_store = lib.json_get(d.stdout_text(), "data.storeId")
         d2_config = lib.json_get(d.stdout_text(), "data.configId")
         d1 = subprocess.run(
-            [self.rdc, "config", "remote", "status", "-o", "json"],
+            [self.rdc, "vault", "status", "-o", "json"],
             capture_output=True,
             text=True,
             env={**d.cli_env(), "XDG_CONFIG_HOME": self.device1, "REDIACC_CONFIG": CONFIG_NAME},

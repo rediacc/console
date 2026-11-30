@@ -1,6 +1,6 @@
 """The `config-edit` suite: an agent cannot edit or rotate the config, whatever its environment holds (PLAN-rmcp-config-edit-removal.md, Design 7, box R-OP1).
 
-The old config-edit override is gone, so an agent environment that exported it before the agent started is refused for `config edit --apply` and for `config field rotate` exactly like one that did not. Each refusal must exit non-zero with a message on stderr that names no page of the hosted portal, and the config store (the Node account server on the stack) must hold the same latest version afterwards, which is read by `config remote versions` outside the agent environment. `config edit --dump --redacted` stays allowed for the agent, the control that the refusals are not a broken command.
+The old config-edit override is gone, so an agent environment that exported it before the agent started is refused for `config edit --apply` and for `config field rotate` exactly like one that did not. Each refusal must exit non-zero with a message on stderr that names no page of the hosted portal, and the config store (the Node account server on the stack) must hold the same latest version afterwards, which is read by `vault versions` outside the agent environment. `config edit --dump --redacted` stays allowed for the agent, the control that the refusals are not a broken command.
 
 `assert_refused` and `assert_unchanged` are the two judgements; a command that exits 0, or a store that moved, is a failed verdict, and the unit test drives both.
 """
@@ -36,12 +36,12 @@ def _tail(done: subprocess.CompletedProcess[str]) -> str:
 
 def latest_version(ctx: Context) -> int:
     """The newest version the store holds for the config, read outside the agent environment."""
-    done = ctx.rdc("--output", "json", "config", "remote", "versions")
+    done = ctx.rdc("--output", "json", "vault", "versions")
     if done.returncode != 0:
-        raise RuntimeError("config remote versions exited %d: %s" % (done.returncode, _tail(done)))
+        raise RuntimeError("vault versions exited %d: %s" % (done.returncode, _tail(done)))
     versions = json.loads(done.stdout)
     if not isinstance(versions, list) or not versions:
-        raise RuntimeError("config remote versions did not print a non-empty JSON list")
+        raise RuntimeError("vault versions did not print a non-empty JSON list")
     return len(versions)
 
 

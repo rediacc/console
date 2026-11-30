@@ -78,20 +78,20 @@ def test_child_sees_the_code_in_its_environment_only(tmp_path, monkeypatch, capf
     _stub_rdc(tmp_path, monkeypatch)
     out: list[str] = []
     rc = rebind_login.main(
-        ["--", "--config", "eu-remote", "subscription", "status"], run=_capturing_runner(out)
+        ["--", "--config", "eu-remote", "auth", "status"], run=_capturing_runner(out)
     )
     expected = totp.code(SEED, at=CLOCK)
     assert rc == 0
     assert (tmp_path / "seen.code").read_text() == expected
     argv = (tmp_path / "seen.argv").read_text()
-    assert argv.strip() == "--config eu-remote subscription status"
+    assert argv.strip() == "--config eu-remote auth status"
     assert expected not in argv
     assert (tmp_path / "seen.seed").read_text() == ""  # the seed never reaches the child
     captured = capfd.readouterr()
     for text in (captured.out, captured.err, *out):
         assert expected not in text
         assert SEED not in text
-    assert "rdc ran: --config eu-remote subscription status" in captured.out
+    assert "rdc ran: --config eu-remote auth status" in captured.out
 
 
 @pytest.mark.usefixtures("bound")
@@ -99,7 +99,7 @@ def test_waits_for_the_next_step_near_its_end(tmp_path, monkeypatch):
     start = CLOCK + 27  # 3 s left
     slept = _freeze(monkeypatch, start)
     _stub_rdc(tmp_path, monkeypatch)
-    rc = rebind_login.main(["--", "subscription", "status"], run=_capturing_runner([]))
+    rc = rebind_login.main(["--", "auth", "status"], run=_capturing_runner([]))
     assert rc == 0
     assert slept
     assert slept[0] > 3
@@ -118,7 +118,7 @@ def test_child_exit_status_is_returned(tmp_path, monkeypatch):
 def test_missing_seed_refuses_with_rc_2_before_running(monkeypatch, capfd):
     monkeypatch.delenv(rebind_login.SEED_ENV)
     calls: list[list[str]] = []
-    rc = rebind_login.main(["--", "subscription", "status"], run=_recording(calls))
+    rc = rebind_login.main(["--", "auth", "status"], run=_recording(calls))
     assert rc == 2
     assert calls == []
     assert rebind_login.SEED_ENV in capfd.readouterr().err
@@ -134,7 +134,7 @@ def test_placeholder_or_bad_seed_refuses_with_rc_2(monkeypatch, value):
 
 
 @pytest.mark.usefixtures("bound")
-@pytest.mark.parametrize("argv", [[], ["--"], ["subscription", "status"]])
+@pytest.mark.parametrize("argv", [[], ["--"], ["auth", "status"]])
 def test_usage_refuses_with_rc_2(argv):
     assert rebind_login.main(argv, run=_recording([])) == 2
 
@@ -143,12 +143,12 @@ def test_reexecutes_under_the_root_login_profile(monkeypatch):
     monkeypatch.delenv("REDIACC_BWS_PROFILES", raising=False)
     monkeypatch.delenv(rebind_login.SEED_ENV, raising=False)
     calls: list[list[str]] = []
-    rc = rebind_login.main(["--", "subscription", "status"], run=_recording(calls))
+    rc = rebind_login.main(["--", "auth", "status"], run=_recording(calls))
     assert rc == 0
     assert len(calls) == 1
     cmd = calls[0]
     assert cmd[1:6] == ["-m", "rediacc_ci.core.bws_env", "exec", "--profile", "root-login"]
-    assert cmd[-5:] == ["-m", "rediacc_ci.ops.rebind_login", "--", "subscription", "status"]
+    assert cmd[-5:] == ["-m", "rediacc_ci.ops.rebind_login", "--", "auth", "status"]
 
 
 def test_default_runner_gives_the_child_no_stdin(tmp_path):

@@ -669,7 +669,7 @@ class License:
 
     def setup_config(self) -> None:
         d, o = self.d, self.o
-        d.step("Setup: config, machines and subscription login")
+        d.step("Setup: config, machines and auth login")
         self.cli(
             "config",
             "init",
@@ -686,7 +686,7 @@ class License:
         self.cli("config", "ssh", "set", "--key", o.ssh_key)
         # `--token -` reads the token from stdin, so it never enters argv (worklist #773eccc5).
         self.d.setup_run(
-            [self.rdc, "subscription", "login", "--token", "-", "--server", self.server_url],
+            [self.rdc, "auth", "login", "--token", "-", "--server", self.server_url],
             stdin_text=self.api_token,
         )
         # `rdc machine add` also writes an SSH alias into the user's real home (on WSL, into the WINDOWS home), which no sandbox here can contain: reported, unavoidable for a drill that must drive a registered machine.
@@ -971,7 +971,7 @@ class License:
             "missing", status, "the repo inside the clone reads 'missing' under the new scope (S8b)"
         )
 
-        d.run([self.rdc, "subscription", "refresh", "-m", MACHINE_NAME])
+        d.run([self.rdc, "plan", "refresh", "-m", MACHINE_NAME])
         d.assert_exit(0, "a refresh reissues for the new scope")
 
         status = self.fork_status(fork_mount)

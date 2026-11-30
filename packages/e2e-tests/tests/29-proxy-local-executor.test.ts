@@ -362,7 +362,7 @@ test.describe
       await CliRunner.resetConfig(CONFIG_NAME);
       must('config init', await cli.initConfig(SSH_KEY));
       // renet enforces licensing, so `repo create` and `repo fork` must issue licences: the config logs in to the account server first.
-      must('subscription login', await loginCliToAccount(cli));
+      must('auth login', await loginCliToAccount(cli));
       must('machine add', await cli.addMachine(MACHINE, MACHINE_IP, SSH_USER));
 
       await ensureDatastore();

@@ -19,7 +19,7 @@ from rediacc_ci.well_known import PRODUCT_DOMAIN
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 EXECUTOR = "tok-executor-value"
 REFUSAL = "Editing the config is blocked in agent environments.\nAlternatives:\n  rdc config edit --dump --redacted"
-VERSIONS_ARGS = ["--output", "json", "config", "remote", "versions"]
+VERSIONS_ARGS = ["--output", "json", "vault", "versions"]
 
 
 def done(argv: list[str], rc: int = 0, out: str = "", err: str = "") -> subprocess.CompletedProcess:

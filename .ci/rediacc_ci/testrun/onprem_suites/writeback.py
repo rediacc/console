@@ -55,8 +55,7 @@ def device2_home(ctx: Context) -> str:
     for step in (
         ("config", "init", ctx.config_name()),
         (
-            "config",
-            "remote",
+            "vault",
             "enable",
             "--machine-secret",
             ctx.value("ONPREM_MACHINE_SECRET_ID"),
@@ -82,13 +81,13 @@ def device2_home(ctx: Context) -> str:
 
 def version_count(ctx: Context, home: str) -> int:
     """How many versions the store holds for the config, read by the second device."""
-    done = ctx.rdc("--output", "json", "config", "remote", "versions", home=home)
+    done = ctx.rdc("--output", "json", "vault", "versions", home=home)
     if done.returncode != 0:
-        raise RuntimeError("config remote versions exited %d: %s" % (done.returncode, _tail(done)))
+        raise RuntimeError("vault versions exited %d: %s" % (done.returncode, _tail(done)))
     versions = json.loads(done.stdout)
     if isinstance(versions, list):
         return len(versions)
-    raise RuntimeError("config remote versions did not print a JSON list")
+    raise RuntimeError("vault versions did not print a JSON list")
 
 
 def listed_repos(ctx: Context, home: str) -> str:

@@ -66,8 +66,8 @@ def test_a_failed_up_still_probes_and_retries_with_root(capsys, monkeypatch) -> 
     assert pp.run("nextcloud") == 1
     verbs = [c[3:6] for c in calls]
     assert ["repo", "sync", "upload"] in verbs
-    assert ["repo", "permission", "grant"] in verbs
-    grant = verbs.index(["repo", "permission", "grant"])
+    assert ["repo", "privilege", "grant"] in verbs
+    grant = verbs.index(["repo", "privilege", "grant"])
     assert verbs[grant + 1][:2] == ["repo", "up"]
     assert calls[grant][-2:] == ["nextcloud:privdrop@hostinger", "--root"]
     assert "(step 6)" in capsys.readouterr().out
@@ -86,7 +86,7 @@ def test_verdicts_are_read_before_the_root_retry(monkeypatch) -> None:
     pp.run("observability")
     verbs = [c[3:6] for c in calls]
     first_read = next(i for i, v in enumerate(verbs) if v[:2] == ["term", "connect"])
-    grant = verbs.index(["repo", "permission", "grant"])
+    grant = verbs.index(["repo", "privilege", "grant"])
     assert first_read < grant
 
 
@@ -159,7 +159,7 @@ def test_a_later_stop_skips_the_root_retry(monkeypatch) -> None:
 
     calls = _recorder(monkeypatch, fail)
     assert pp.run("x") == 1
-    assert not any(c[3:6] == ["repo", "permission", "grant"] for c in calls)
+    assert not any(c[3:6] == ["repo", "privilege", "grant"] for c in calls)
 
 
 def test_a_failed_fork_step_reads_no_probe_from_a_fork_that_is_not_this_runs(monkeypatch) -> None:
@@ -274,4 +274,4 @@ def test_a_failed_up_followed_by_a_failed_upload_does_not_run_step_6(monkeypatch
     assert pp.run("nextcloud") == 1
     verbs = [c[3:6] for c in calls]
     assert ["repo", "sync", "upload"] in verbs
-    assert ["repo", "permission", "grant"] not in verbs
+    assert ["repo", "privilege", "grant"] not in verbs

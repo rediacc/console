@@ -86,7 +86,7 @@ const accountPrereqs = [
   {
     name: 'E2E_ACCOUNT_API_TOKEN',
     satisfied: ACCOUNT_TOKEN.length > 0,
-    how: 'mint an api token for a subscribed user and export it (the CLI logs in with `subscription login -t`)',
+    how: 'mint an api token for a subscribed user and export it (the CLI logs in with `auth login -t`)',
   },
 ];
 
@@ -287,22 +287,22 @@ test.describe
         });
         await cli.initConfig(SSH_KEY);
         const login = await cli.run([
-          'subscription',
+          'auth',
           'login',
           '--server',
           ACCOUNT_SERVER,
           '--token',
           ACCOUNT_TOKEN,
         ]);
-        expect(login.code, `subscription login: ${login.stderr.slice(-600)}`).toBe(0);
+        expect(login.code, `auth login: ${login.stderr.slice(-600)}`).toBe(0);
       });
 
       test('1. the subscription is readable and the cluster policy gate is open', async () => {
-        const status = await cli.run(['subscription', 'status']);
-        expect(status.code, `subscription status: ${status.stderr.slice(-600)}`).toBe(0);
+        const status = await cli.run(['plan', 'status']);
+        expect(status.code, `plan status: ${status.stderr.slice(-600)}`).toBe(0);
         // The pre-flight reads the same two numbers this line prints; without
         // them every later refusal would be unattributable.
-        expect(bothChannels(status), 'subscription status printed no machine-slot line').toMatch(
+        expect(bothChannels(status), 'plan status printed no machine-slot line').toMatch(
           /Machine slots: \d+\/\d+/
         );
 
@@ -438,12 +438,12 @@ test.describe
         );
 
       /**
-       * The monthly issuance counter, from `subscription status`. Every reissue
+       * The monthly issuance counter, from `plan status`. Every reissue
        * burns one, which is how re-metering is counted rather than inferred.
        */
       const issuanceCount = async (): Promise<number> => {
-        const res = await cli.run(['subscription', 'status']);
-        expect(res.code, `subscription status: ${res.stderr.slice(-600)}`).toBe(0);
+        const res = await cli.run(['plan', 'status']);
+        expect(res.code, `plan status: ${res.stderr.slice(-600)}`).toBe(0);
         const m = /Monthly repo license issuances: (\d+)\/(\d+)/.exec(bothChannels(res));
         expect(m, `no issuance line in:\n${bothChannels(res).slice(-800)}`).not.toBeNull();
         return Number(m![1]);
@@ -451,7 +451,7 @@ test.describe
 
       /** Machine slots as the server counts them right now. */
       const machineSlots = async (): Promise<{ active: number; max: number }> => {
-        const res = await cli.run(['subscription', 'status']);
+        const res = await cli.run(['plan', 'status']);
         const m = /Machine slots: (\d+)\/(\d+)/.exec(bothChannels(res));
         expect(m, `no machine-slot line in:\n${bothChannels(res).slice(-800)}`).not.toBeNull();
         return { active: Number(m![1]), max: Number(m![2]) };
@@ -468,14 +468,14 @@ test.describe
         await cli.addMachine(M1, `${NET}.${workers[0]}`, process.env.USER ?? 'root');
         await cli.addMachine(M2, `${NET}.${workers[1]}`, process.env.USER ?? 'root');
         const login = await cli.run([
-          'subscription',
+          'auth',
           'login',
           '--server',
           ACCOUNT_SERVER,
           '--token',
           ACCOUNT_TOKEN,
         ]);
-        expect(login.code, `subscription login: ${login.stderr.slice(-600)}`).toBe(0);
+        expect(login.code, `auth login: ${login.stderr.slice(-600)}`).toBe(0);
       });
 
       test('1. baseline: every repo on the cluster holds a datastore-scoped licence', async () => {
@@ -504,8 +504,8 @@ test.describe
 
         // Per-machine cross-check: each node's own licence table is non-empty, so the count above is two real nodes rather than one counted twice.
         for (const m of [M1, M2]) {
-          const per = await cli.run(['subscription', 'status', '-m', m]);
-          expect(per.code, `subscription status -m ${m}: ${per.stderr.slice(-400)}`).toBe(0);
+          const per = await cli.run(['plan', 'status', '-m', m]);
+          expect(per.code, `plan status -m ${m}: ${per.stderr.slice(-400)}`).toBe(0);
           expect(bothChannels(per), `${m} reports no repo licences`).not.toContain(
             'No repo licenses installed'
           );

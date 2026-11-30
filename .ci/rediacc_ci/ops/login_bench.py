@@ -19,11 +19,11 @@ THE STEPS, in order:
       - A TOTP challenge: the code from the seed is spent on `POST /auth/2fa/verify`; a first refusal (a 4xx) is retried once with the next window's code; a 429 or 5xx is a rate-limit or server fault and stops at once with a fault message, never the stale-seed one (the account refuses a code already spent, so a second run inside one window is refused with a good seed), and a second refusal is the STALE-SEED refusal (TOTP is on but the seed in `BENCH_ROOT_TOTP_SEED` is not the one the account holds, because the mirror cleared it and it was re-enrolled elsewhere), a LoginError that names the remedy and does not retry again.
       - No challenge, because TOTP is off (`mirror_config_store` copies the operator row with TOTP cleared, since `users.totp_secret` is sealed per Worker): the run RE-ENROLS through the account's own API with the session the probe just opened. `POST /auth/2fa/setup` and `/auth/2fa/enable` need an elevated session, and the only headless elevation is the reauth mail: `POST /auth/reauth`, the link read from the bench D1 `captured_emails` (kind `reauth`, a child under `bws_env exec --profile deploy-bench-<region>` (`deploy-bench-<region>` for another bench) that prints only the token to this process), `POST /auth/reauth/verify`. The new seed is written to that bench's own Bitwarden entry, `BENCH_ROOT_TOTP_SEED` for eu and `BENCH_ROOT_TOTP_SEED_<REGION>` for the others (`seed_entry`; `bws_env store-from-env`, the value in the writer's child environment as `BENCH_ROOT_TOTP_SEED_NEW`; argv names that variable and never holds the value) BEFORE `/auth/2fa/enable`, so a failed write leaves TOTP off and the next run enrols again, never an enabled account whose seed was lost. The backup codes the enable answers are dropped unread.
   3c. In the same session, accept the current Terms of Service when the account's acceptance does not satisfy them (`GET`/`POST /portal/terms[/accept]`, the version and digest the server reports; operator ruling ASKED:2026-11-11T17:38Z, bench only).
-  4. Compute the six-digit TOTP code in memory (`rediacc_ci.ops.totp`), waiting for the next 30 s window when fewer than `MIN_WINDOW_LEFT` seconds remain, then run `./rdc.sh --config eu-bench subscription login --server <BENCH_ORIGIN>` with REDIACC_LOGIN_EMAIL, REDIACC_LOGIN_PASSWORD and REDIACC_LOGIN_TOTP in the child environment.
-  5. Always run `./rdc.sh --config eu-bench config remote enable --machine-secret <REDIACC_MACHINE_SECRET_ID> --api-url <BENCH_ORIGIN>` with REDIACC_MACHINE_SECRET in the child environment (the id rides argv, the secret never does; the login's api token carries the `config:enroll` scope the enrollment needs); `config remote status` is not consulted, because it reports "connected" even when this device has lost its key for the store (the Linux kernel keyring is empty after a restart; measured 2026-11-10). Exit 0 is done: a first link, or this device enrolled again against the same store. Exit 2 is done only when the output says the config is linked and this device can already open it (the CLI's "this device can open it, so there is nothing to enable" refusal); any other failure exits 1 naming the step.
-  4b. Before the subscription login, run `./rdc.sh config init <config> --server <origin>` when the region's rdc config file does not exist yet.
-  5c. When the config's `remote.apiUrl` names another origin (for instance the retired `https://bench.rediacc.cloud`, which no longer answers), run `config remote disable --local -y` before step 5 and add `--force` to it: the store's copy replaces the local file (kept as `.bak`), never the reverse.
-  6. Print `./rdc.sh --config eu-bench config remote status`.
+  4. Compute the six-digit TOTP code in memory (`rediacc_ci.ops.totp`), waiting for the next 30 s window when fewer than `MIN_WINDOW_LEFT` seconds remain, then run `./rdc.sh --config eu-bench auth login --server <BENCH_ORIGIN>` with REDIACC_LOGIN_EMAIL, REDIACC_LOGIN_PASSWORD and REDIACC_LOGIN_TOTP in the child environment.
+  5. Always run `./rdc.sh --config eu-bench vault enable --machine-secret <REDIACC_MACHINE_SECRET_ID> --api-url <BENCH_ORIGIN>` with REDIACC_MACHINE_SECRET in the child environment (the id rides argv, the secret never does; the login's api token carries the `config:enroll` scope the enrollment needs); `vault status` is not consulted, because it reports "connected" even when this device has lost its key for the store (the Linux kernel keyring is empty after a restart; measured 2026-11-10). Exit 0 is done: a first link, or this device enrolled again against the same store. Exit 2 is done only when the output says the config is linked and this device can already open it (the CLI's "this device can open it, so there is nothing to enable" refusal); any other failure exits 1 naming the step.
+  4b. Before the auth login, run `./rdc.sh config init <config> --server <origin>` when the region's rdc config file does not exist yet.
+  5c. When the config's `remote.apiUrl` names another origin (for instance the retired `https://bench.rediacc.cloud`, which no longer answers), run `vault disable --local -y` before step 5 and add `--force` to it: the store's copy replaces the local file (kept as `.bak`), never the reverse.
+  6. Print `./rdc.sh --config eu-bench vault status`.
 
 ALL REGIONS (operator ruling 2026-11-29: the operator is the only admin and user of the bench, so a new IP is registered for all three at once). `--all-regions` runs the login of eu, us and asia in turn, each as its own child (so each enters its own `bench-login-<region>` profile), continues past a failed region, and exits 1 naming every failed region. It takes no other argument. A single-region login also compares this machine's public IP (`bench_access.detect_public_ips`) with the one recorded by the last successful run in `.ci/cache/bench-login/ip.json` (untracked build state, one file per tree, addresses only, never a secret); when they differ, it logs in the other two regions as well, and records the new address only when every one of them succeeded, so a failed rerun repeats the fan-out. With no record there is nothing to compare, so no fan-out, and a single-region login does not seed the record (it would claim every region is bound to an address only one was logged in under); only `--all-regions` does. The children run with `BENCH_LOGIN_NO_FANOUT=1`, which skips this comparison, so the fan-out never recurses.
 
@@ -341,7 +341,7 @@ def _read(env: Mapping[str, str], names: Sequence[str], region: str) -> dict[str
 
 
 def read_enroll_values(env: Mapping[str, str], region: str = DEFAULT_REGION) -> dict[str, str]:
-    """The machine-secret id and the shared machine secret `config remote enable` takes; a missing one or the placeholder is a LoginError (rc 2) naming the Bitwarden entry."""
+    """The machine-secret id and the shared machine secret `vault enable` takes; a missing one or the placeholder is a LoginError (rc 2) naming the Bitwarden entry."""
     return _read(env, ENROLL_NAMES, region)
 
 
@@ -632,7 +632,7 @@ def _subprocess_capture(argv: Sequence[str], env: Mapping[str, str]) -> tuple[in
 
 
 def enable_settled(rc: int, out: str) -> bool:
-    """True when `config remote enable` left this device able to open the store: exit 0 (enrolled, or enrolled again after the device lost its key), or exit 2 with the CLI's refusal that the config is linked and this device can already open it. The refusal is a plain ValidationError with no distinct error code (packages/cli/src/commands/config-remote.ts, `commands.config.remote.enable.alreadyEnabled`), so its text is the only handle."""
+    """True when `vault enable` left this device able to open the store: exit 0 (enrolled, or enrolled again after the device lost its key), or exit 2 with the CLI's refusal that the config is linked and this device can already open it. The refusal is a plain ValidationError with no distinct error code (packages/cli/src/commands/config-remote.ts, `commands.config.remote.enable.alreadyEnabled`), so its text is the only handle."""
     return rc == 0 or (rc == 2 and any(ENABLE_ALREADY_OPEN.search(m) for m in _error_messages(out)))
 
 
@@ -857,8 +857,8 @@ def login(
     login_env[LOGIN_TOTP_ENV] = distinct_code(seed, spent, now, sleep)
     _step(
         run,
-        "Logging %s in to %s (subscription login)" % (config, server),
-        _rdc(config, "subscription", "login", "--server", server),
+        "Logging %s in to %s (auth login)" % (config, server),
+        _rdc(config, "auth", "login", "--server", server),
         login_env,
     )
 
@@ -873,17 +873,16 @@ def login(
         if linked is not None and force:
             _step(
                 run,
-                "%s is linked to %s, not %s: unlinking it locally (config remote disable --local)"
+                "%s is linked to %s, not %s: unlinking it locally (vault disable --local)"
                 % (config, linked, server),
-                _rdc(config, "config", "remote", "disable", "--local", "-y"),
+                _rdc(config, "vault", "disable", "--local", "-y"),
                 dict(clean),
             )
     enable_argv = _rdc(
         config,
         "-o",
         "json",
-        "config",
-        "remote",
+        "vault",
         "enable",
         "--machine-secret",
         enroll[MS_ID_ENV],
@@ -892,7 +891,7 @@ def login(
         server,
     )
 
-    log.step("Enabling the remote config store (config remote enable --machine-secret)")
+    log.step("Enabling the remote config store (vault enable --machine-secret)")
     enable_rc, enable_out = capture(enable_argv, enable_env)
     if enable_out:
         print(enable_out, end="" if enable_out.endswith("\n") else "\n")
@@ -901,7 +900,7 @@ def login(
         if enable_rc == 2 and not _is_json(enable_out):
             detail = "; stdout was not a JSON envelope: %r" % enable_out[:300]
         raise LoginError(
-            "Enabling the remote config store (config remote enable) failed (exit %d)%s"
+            "Enabling the remote config store (vault enable) failed (exit %d)%s"
             % (enable_rc, detail),
             rc=1,
         )
@@ -909,7 +908,7 @@ def login(
     _step(
         run,
         "Remote config store status",
-        _rdc(config, "config", "remote", "status"),
+        _rdc(config, "vault", "status"),
         dict(clean),
     )
     log.success("%s is logged in to %s" % (config, server))
