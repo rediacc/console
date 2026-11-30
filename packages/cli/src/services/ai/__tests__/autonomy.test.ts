@@ -31,8 +31,8 @@ const MODES = ['ask', 'auto', 'skip'] as const;
 const hold = (
   mode: (typeof MODES)[number],
   risk: Parameters<typeof autonomyHold>[0]['risk'],
-  extra: { exactlyAllowed?: boolean; judge?: () => Promise<boolean> } = {}
-) => autonomyHold({ mode, risk, pathKey: 'repo up', exactlyAllowed: false, ...extra });
+  extra: { allowed?: boolean; judge?: () => Promise<boolean> } = {}
+) => autonomyHold({ mode, risk, pathKey: 'repo up', allowed: false, ...extra });
 
 describe('riskOf', () => {
   const fork: DecisionTarget = { repo: { name: 'shop', state: 'fork' }, isOpsVm: false };
@@ -69,11 +69,9 @@ describe('autonomyHold', () => {
     for (const mode of MODES) expect(await hold(mode, 'safe')).toBeNull();
   });
 
-  it('holds a grand target in every mode, Skip and an exact rule included', async () => {
+  it('holds a grand target in every mode, Skip and an allowance included', async () => {
     for (const mode of MODES) {
-      expect(
-        await hold(mode, 'grand', { exactlyAllowed: true, judge: async () => true })
-      ).toMatchObject({
+      expect(await hold(mode, 'grand', { allowed: true, judge: async () => true })).toMatchObject({
         code: AI_HOLD_GRAND,
       });
     }
@@ -81,7 +79,7 @@ describe('autonomyHold', () => {
 
   it('holds a destructive command in Skip mode too', async () => {
     for (const mode of MODES) {
-      expect(await hold(mode, 'destructive', { exactlyAllowed: true })).toMatchObject({
+      expect(await hold(mode, 'destructive', { allowed: true })).toMatchObject({
         code: AI_HOLD_DESTRUCTIVE,
       });
     }
@@ -109,8 +107,8 @@ describe('autonomyHold', () => {
     expect(asked).toBe(0);
   });
 
-  it('lets an exact rule run a caution command in Ask mode', async () => {
-    expect(await hold('ask', 'caution', { exactlyAllowed: true })).toBeNull();
+  it('lets an allowance run a caution command in Ask mode', async () => {
+    expect(await hold('ask', 'caution', { allowed: true })).toBeNull();
   });
 });
 
@@ -124,8 +122,6 @@ describe('effectiveMode', () => {
 });
 
 describe('AiConversationStore', () => {
-  const UP = { pathKey: 'repo up', params: {}, positionals: { ref: 'shop:trial' } };
-
   it('starts every conversation in Ask, and keeps modes per principal and conversation', () => {
     const store = new AiConversationStore();
     expect(DEFAULT_AI_MODE).toBe('ask');
@@ -135,29 +131,80 @@ describe('AiConversationStore', () => {
     expect(store.get({ ...principal, userId: 'user-other' }, 'conv-1')).toBe('ask');
   });
 
-  it('matches an allow rule on the exact argv only', () => {
+  it('matches a repo allowance on the same command and repo only', () => {
     const store = new AiConversationStore();
-    store.allowExact(principal, 'conv-1', UP);
-    expect(store.allowsExact(principal, 'conv-1', { ...UP, params: {} })).toBe(true);
-    expect(store.allowsExact(principal, 'conv-1', { ...UP, params: { 'no-start': true } })).toBe(
+    store.allow(principal, 'conv-1', { pathKey: 'repo up', repo: 'shop:trial', scope: 'repo' });
+    expect(store.allows(principal, 'conv-1', { pathKey: 'repo up', repo: 'shop:trial' })).toBe(
+      true
+    );
+    expect(store.allows(principal, 'conv-1', { pathKey: 'repo up', repo: 'shop:other' })).toBe(
       false
     );
-    expect(store.allowsExact(principal, 'conv-1', { ...UP, positionals: { ref: 'shop:*' } })).toBe(
+    expect(store.allows(principal, 'conv-1', { pathKey: 'repo down', repo: 'shop:trial' })).toBe(
       false
     );
-    expect(store.allowsExact(principal, 'conv-2', UP)).toBe(false);
-    expect(store.allowsExact({ ...principal, userId: 'user-other' }, 'conv-1', UP)).toBe(false);
+    expect(store.allows(principal, 'conv-2', { pathKey: 'repo up', repo: 'shop:trial' })).toBe(
+      false
+    );
+    expect(
+      store.allows({ ...principal, userId: 'user-other' }, 'conv-1', {
+        pathKey: 'repo up',
+        repo: 'shop:trial',
+      })
+    ).toBe(false);
   });
 
-  it('remembers the newest allow rule at the cap by dropping the oldest', () => {
+  it('matches an all-repos allowance on the same command, any repo', () => {
     const store = new AiConversationStore();
-    const rule = (n: number) => ({ ...UP, positionals: { ref: `shop:${n}` } });
-    for (let n = 0; n < 50; n += 1) store.allowExact(principal, 'conv-1', rule(n));
-    store.allowExact(principal, 'conv-1', rule(0));
-    expect(store.allowsExact(principal, 'conv-1', rule(0))).toBe(true);
-    store.allowExact(principal, 'conv-1', rule(50));
-    expect(store.allowsExact(principal, 'conv-1', rule(50))).toBe(true);
-    expect(store.allowsExact(principal, 'conv-1', rule(0))).toBe(false);
-    expect(store.allowsExact(principal, 'conv-1', rule(1))).toBe(true);
+    const all = store.allow(principal, 'conv-1', {
+      pathKey: 'repo up',
+      repo: 'shop',
+      scope: 'all',
+    });
+    expect(all).toMatchObject({ scope: 'all', repo: null });
+    expect(store.allows(principal, 'conv-1', { pathKey: 'repo up', repo: 'mail:t1' })).toBe(true);
+    expect(store.allows(principal, 'conv-1', { pathKey: 'repo down', repo: 'mail:t1' })).toBe(
+      false
+    );
+  });
+
+  it('lists approvals and allowances, keeps an equal allowance once, and revokes by id', () => {
+    const store = new AiConversationStore(() => new Date('2026-11-30T12:00:00Z'));
+    const rule = { pathKey: 'repo up', repo: 'shop:trial', scope: 'repo' } as const;
+    const first = store.allow(principal, 'conv-1', rule);
+    expect(store.allow(principal, 'conv-1', rule).id).toBe(first.id);
+    store.recordApproved(principal, 'conv-1', {
+      toolCallId: 'c1',
+      pathKey: 'repo up',
+      repo: 'shop:trial',
+      allowanceId: first.id,
+    });
+    expect(store.approvals(principal, 'conv-1')).toEqual({
+      approved: [
+        {
+          toolCallId: 'c1',
+          pathKey: 'repo up',
+          repo: 'shop:trial',
+          allowanceId: first.id,
+          approvedAt: '2026-11-30T12:00:00.000Z',
+        },
+      ],
+      allowances: [{ ...rule, id: first.id, createdAt: '2026-11-30T12:00:00.000Z' }],
+    });
+    expect(store.revoke(principal, 'conv-1', 'nope')).toBe(false);
+    expect(store.revoke(principal, 'conv-1', first.id)).toBe(true);
+    expect(store.allows(principal, 'conv-1', rule)).toBe(false);
+    expect(store.approvals(principal, 'conv-1').allowances).toEqual([]);
+    expect(store.approvals(principal, 'conv-1').approved).toHaveLength(1);
+  });
+
+  it('keeps the newest allowance at the cap by dropping the oldest', () => {
+    const store = new AiConversationStore();
+    const rule = (n: number) => ({ pathKey: 'repo up', repo: `shop:${n}`, scope: 'repo' as const });
+    for (let n = 0; n < 50; n += 1) store.allow(principal, 'conv-1', rule(n));
+    store.allow(principal, 'conv-1', rule(50));
+    expect(store.allows(principal, 'conv-1', rule(50))).toBe(true);
+    expect(store.allows(principal, 'conv-1', rule(0))).toBe(false);
+    expect(store.allows(principal, 'conv-1', rule(1))).toBe(true);
   });
 });

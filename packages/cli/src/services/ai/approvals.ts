@@ -189,6 +189,28 @@ export class AiApprovalLedger implements AiApprovals {
     return token;
   }
 
+  /** The 409 of a spent token presented again with its own bindings, or null. */
+  private repeatedAnswer(key: string, answer: AiApprovalSubmit): AiApprovalVerdict | null {
+    const answered = this.spent.get(key);
+    if (
+      answered === undefined ||
+      answered.principalKey !== principalKeyOf(answer.principal) ||
+      answered.conversationId !== answer.conversationId ||
+      answered.toolCallId !== answer.toolCallId
+    ) {
+      return null;
+    }
+    return {
+      ok: false,
+      status: 409,
+      code: AI_APPROVAL_ANSWERED,
+      message:
+        answered.decision === 'approve'
+          ? 'This command was already approved; an approved command runs once.'
+          : 'This command was already rejected; nothing ran.',
+    };
+  }
+
   submit(answer: AiApprovalSubmit): Promise<AiApprovalVerdict> {
     this.sweep();
     const key = sha256(answer.approvalToken).toString('hex');
@@ -199,23 +221,8 @@ export class AiApprovalLedger implements AiApprovals {
       entry.conversationId === answer.conversationId &&
       entry.toolCallId === answer.toolCallId;
     if (!bound) {
-      const answered = this.spent.get(key);
-      if (
-        answered !== undefined &&
-        answered.principalKey === principalKeyOf(answer.principal) &&
-        answered.conversationId === answer.conversationId &&
-        answered.toolCallId === answer.toolCallId
-      ) {
-        return Promise.resolve({
-          ok: false,
-          status: 409,
-          code: AI_APPROVAL_ANSWERED,
-          message:
-            answered.decision === 'approve'
-              ? 'This command was already approved; an approved command runs once.'
-              : 'This command was already rejected; nothing ran.',
-        });
-      }
+      const repeated = this.repeatedAnswer(key, answer);
+      if (repeated) return Promise.resolve(repeated);
       return Promise.resolve({
         ok: false,
         status: 404,

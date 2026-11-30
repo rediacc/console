@@ -16,8 +16,10 @@
  * single-use token itself is redeemed by the approval ledger (`AiApprovals`, services/ai/approvals.ts),
  * bound to the principal, the conversation, the tool call and the argv hash; every answer is
  * audited (approval-audit.ts), and an approval whose record cannot be delivered is withdrawn. An
- * approval of a `caution` command may ask to be remembered: an exact allow rule for that argv in that
- * conversation, never a pattern, and never for a destructive or grand-repo command.
+ * approval of a `caution` command may ask for a conversation allowance: that command on this repo
+ * (`remember: 'repo'`) or on any repo (`'all'`), never for a destructive or grand-repo command.
+ * `POST /v1/ai/approvals` lists what a conversation approved and its standing allowances for the
+ * chat's panel, and `POST /v1/ai/allowances/revoke` withdraws one allowance.
  *
  * `POST /v1/ai/chat` runs one chat turn (AP7 of agent/plans/PLAN-console-ai-providers.md) and
  * answers NDJSON: `ai` lines from the loop (services/ai/loop.ts) and the renet `event` lines of each
@@ -100,6 +102,7 @@ import {
   recordRefusal,
 } from './ai-approval.js';
 import { historyRanCommands, messagesOf, replyFold, resourceNamesOf } from './ai-chat-history.js';
+import { runResumedCalls } from './ai-chat-resume.js';
 import {
   type BuiltModel,
   type ChatSession,
@@ -116,7 +119,6 @@ import {
   toolRequestId,
   turnEffortOf,
 } from './ai-chat-tools.js';
-import { runResumedCalls } from './ai-chat-resume.js';
 import { chatFeedbackHost } from './ai-feedback-host.js';
 import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js';
 import { type ChatRequest, ChatRequestSchema, TestRequestSchema } from './ai-request-schemas.js';
@@ -124,7 +126,10 @@ import {
   AI_MODE_DISABLED,
   AI_PROFILE_UNRESOLVED,
   type AiRouteDeps,
+  AllowanceRevokeRequestSchema,
+  type ApprovalRequest,
   ApprovalRequestSchema,
+  ApprovalsListRequestSchema,
   ModeRequestSchema,
 } from './ai-route-types.js';
 import {
@@ -148,6 +153,8 @@ const UNNAMED_ISSUE = 'invalid';
 export const AI_ROUTES = {
   mode: '/v1/ai/mode',
   approval: '/v1/ai/approval',
+  approvals: '/v1/ai/approvals',
+  allowanceRevoke: '/v1/ai/allowances/revoke',
   chat: PROXY_ROUTES.aiChat,
   ...AI_PROFILE_ROUTES,
   ...AI_TASK_ROUTES,
@@ -164,6 +171,9 @@ export {
   type AiRouteDeps,
   type ApprovalRequest,
 } from './ai-route-types.js';
+
+/** The code of a revoke naming no allowance of the conversation. */
+export const AI_ALLOWANCE_UNKNOWN = 'AI_ALLOWANCE_UNKNOWN';
 
 export function registerAiRoutes(
   app: Hono,
@@ -231,6 +241,31 @@ export function registerAiRoutes(
     }
   });
 
+  /**
+   * List one approval for the panel, with the allowance it asked for when it may keep one: an
+   * allowance only ever covers a caution command, so a grand or destructive one always asks.
+   */
+  function recordApproved(
+    principal: SessionPrincipal,
+    body: ApprovalRequest,
+    judged: { grand: boolean; destructive: boolean; repo: string | null },
+    remember: ApprovalRequest['remember']
+  ): void {
+    if (body.decision !== 'approve') return;
+    const { pathKey } = body.command;
+    const { repo } = judged;
+    const scope = judged.grand || judged.destructive ? undefined : remember;
+    const allowance = scope
+      ? ai.modes.allow(principal, body.conversationId, { pathKey, repo, scope })
+      : undefined;
+    ai.modes.recordApproved(principal, body.conversationId, {
+      toolCallId: body.toolCallId,
+      pathKey,
+      repo,
+      ...(allowance ? { allowanceId: allowance.id } : {}),
+    });
+  }
+
   app.post(AI_ROUTES.approval, async (c) => {
     try {
       const { principal, body, config } = await admit(c, ApprovalRequestSchema);
@@ -247,9 +282,7 @@ export function registerAiRoutes(
         return c.json({ error: verdict.message, code: verdict.code }, verdict.status);
       }
       await recordApproval(deps.audit, ai.approvals, principal, body, judged);
-      if (remember && body.decision === 'approve' && !destructive && !grand) {
-        ai.modes.allowExact(principal, body.conversationId, body.command);
-      }
+      recordApproved(principal, body, judged, remember);
       await tasks.answer(principal, body);
       return c.json(
         {
@@ -261,6 +294,36 @@ export function registerAiRoutes(
         200,
         { 'Cache-Control': 'no-store' }
       );
+    } catch (error) {
+      return refusal(c, error);
+    }
+  });
+
+  /** The panel's list of one conversation's approved commands and standing allowances. */
+  app.post(AI_ROUTES.approvals, async (c) => {
+    try {
+      const { principal, body } = await admit(c, ApprovalsListRequestSchema);
+      return c.json(ai.modes.approvals(principal, body.conversationId), 200, {
+        'Cache-Control': 'no-store',
+      });
+    } catch (error) {
+      return refusal(c, error);
+    }
+  });
+
+  /** Revoke one allowance from the panel; the next call it covered is held again. */
+  app.post(AI_ROUTES.allowanceRevoke, async (c) => {
+    try {
+      const { principal, body } = await admit(c, AllowanceRevokeRequestSchema);
+      if (!ai.modes.revoke(principal, body.conversationId, body.allowanceId)) {
+        return c.json(
+          { error: 'No such allowance in this conversation.', code: AI_ALLOWANCE_UNKNOWN },
+          404
+        );
+      }
+      return c.json(ai.modes.approvals(principal, body.conversationId), 200, {
+        'Cache-Control': 'no-store',
+      });
     } catch (error) {
       return refusal(c, error);
     }
@@ -370,8 +433,8 @@ export function registerAiRoutes(
   }
 
   /**
-   * The autonomy gate of one turn: the conversation's mode as the policy admits it, the exact
-   * allow rules, the judge in Auto mode, and the grants approved tokens left.
+   * The autonomy gate of one turn: the conversation's mode as the policy admits it, its
+   * allowances, the judge in Auto mode, and the grants approved tokens left.
    */
   function chatGate(session: ChatSession, profile: Profile, body: ChatRequest): AiToolGate {
     const { principal, config } = session.handle;
@@ -384,7 +447,10 @@ export function registerAiRoutes(
           mode: effectiveMode(ai.modes.get(principal, conversationId), disabled),
           risk: call.risk,
           pathKey: call.command.pathKey,
-          exactlyAllowed: ai.modes.allowsExact(principal, conversationId, call.command),
+          allowed: ai.modes.allows(principal, conversationId, {
+            pathKey: call.command.pathKey,
+            repo: call.target.repo?.name ?? null,
+          }),
           judge: () => judged(principal, profile, body, call),
         }),
     };

@@ -52,6 +52,7 @@ import { AI_APPROVAL_STEPUP_REQUIRED } from '../ai-approval.js';
 import { AI_APPROVAL_SPENT } from '../ai-chat-resume.js';
 import { AI_GRANT_UNAVAILABLE } from '../ai-chat-tools.js';
 import {
+  AI_ALLOWANCE_UNKNOWN,
   AI_MODE_DISABLED,
   AI_PROFILE_UNRESOLVED,
   AI_ROUTES,
@@ -73,6 +74,7 @@ import { SessionStore } from '../sessions.js';
 const OWNER_TOKEN = 'rdt_owner';
 const GRAND_GUID = '11111111-1111-4111-8111-111111111111';
 const FORK_GUID = '22222222-2222-4222-8222-222222222222';
+const OTHER_FORK_GUID = '33333333-3333-4333-8333-333333333333';
 
 const OWNER = {
   active: true,
@@ -101,11 +103,24 @@ function fleetConfig(policy?: PolicyDocument): RdcConfig {
           tags: {
             latest: { repositoryGuid: GRAND_GUID },
             trial: { repositoryGuid: FORK_GUID, grandGuid: GRAND_GUID, parentGuid: GRAND_GUID },
+            other: {
+              repositoryGuid: OTHER_FORK_GUID,
+              grandGuid: GRAND_GUID,
+              parentGuid: GRAND_GUID,
+            },
           },
         },
       },
     },
-    state: { repos: { shop: { latest: { networkId: 2816 }, trial: { networkId: 2880 } } } },
+    state: {
+      repos: {
+        shop: {
+          latest: { networkId: 2816 },
+          trial: { networkId: 2880 },
+          other: { networkId: 2944 },
+        },
+      },
+    },
     encryption: { mode: 'plaintext' },
     ...(policy ? { policy } : {}),
   };
@@ -181,8 +196,11 @@ function app(config: RdcConfig, options: AppOptions = {}): Hono {
       modes: options.modes ?? {
         set: (_p, conversationId, mode) => modes.push({ conversationId, mode }),
         get: () => 'ask',
-        allowExact: () => undefined,
-        allowsExact: () => false,
+        allow: () => ({ id: 'a', pathKey: '', repo: null, scope: 'all', createdAt: '' }),
+        allows: () => false,
+        revoke: () => false,
+        recordApproved: () => undefined,
+        approvals: () => ({ approved: [], allowances: [] }),
       },
       approvals: options.approvals ?? {
         submit: (answer) => {
@@ -1263,7 +1281,9 @@ describe('the approval token, end to end', () => {
     function resumeOf(held: { toolCallId: string }) {
       return {
         ...CHAT,
-        resume: { calls: [{ toolCallId: held.toolCallId, tool: toolOf.name, input: toolOf.input }] },
+        resume: {
+          calls: [{ toolCallId: held.toolCallId, tool: toolOf.name, input: toolOf.input }],
+        },
       };
     }
 
@@ -1469,17 +1489,92 @@ describe('the approval token, end to end', () => {
     expect(started()).toBe(0);
   });
 
-  it('remembers an exact allow rule only when asked, for a caution command', async () => {
-    const { hono, started } = flow();
-    const held = await pendingApproval(hono);
-    expect((await post(hono, AI_ROUTES.approval, answer(held, { remember: true }))).status).toBe(
-      200
-    );
-    await turnEvents(hono);
-    await turnEvents(hono);
-    expect(started()).toBe(2);
-    toolOf = { name: 'repo_up', input: { ref: 'shop:trial', no_start: true } };
-    expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+  describe('conversation allowances (operator ask 2026-11-30)', () => {
+    const listOf = async (hono: Hono) => {
+      const listed = await post(hono, AI_ROUTES.approvals, { conversationId: CHAT.conversationId });
+      expect(listed.status).toBe(200);
+      return listed.body as {
+        approved: { toolCallId: string; pathKey: string; repo: string | null }[];
+        allowances: { id: string; pathKey: string; repo: string | null; scope: string }[];
+      };
+    };
+
+    it('approves for one repo: the panel lists the approval and the allowance, and another repo still asks', async () => {
+      const { hono, started } = flow();
+      const held = await pendingApproval(hono);
+      expect(
+        (await post(hono, AI_ROUTES.approval, answer(held, { remember: 'repo' }))).status
+      ).toBe(200);
+      const listed = await listOf(hono);
+      expect(listed.approved).toMatchObject([
+        { toolCallId: held.toolCallId, pathKey: 'repo up', repo: 'shop:trial' },
+      ]);
+      expect(listed.allowances).toMatchObject([
+        { pathKey: 'repo up', repo: 'shop:trial', scope: 'repo' },
+      ]);
+      await turnEvents(hono); // consumes the grant
+      // Another flag on the same repo runs on the allowance.
+      toolOf = { name: 'repo_up', input: { ref: 'shop:trial', no_start: true } };
+      expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
+      expect(started()).toBe(2);
+      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
+      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+      expect(started()).toBe(2);
+    });
+
+    it('approves for all repos: the panel lists the allowance, and revoking it makes the next call ask again', async () => {
+      const { hono, started } = flow();
+      const held = await pendingApproval(hono);
+      expect((await post(hono, AI_ROUTES.approval, answer(held, { remember: 'all' }))).status).toBe(
+        200
+      );
+      const [allowance] = (await listOf(hono)).allowances;
+      expect(allowance).toMatchObject({ pathKey: 'repo up', repo: null, scope: 'all' });
+      await turnEvents(hono);
+      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
+      expect((await turnEvents(hono)).map((e) => e.type)).not.toContain('approval_required');
+      expect(started()).toBe(2);
+
+      const revoked = await post(hono, AI_ROUTES.allowanceRevoke, {
+        conversationId: CHAT.conversationId,
+        allowanceId: allowance?.id,
+      });
+      expect(revoked).toMatchObject({ status: 200, body: { allowances: [] } });
+      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+      expect(started()).toBe(2);
+      const again = await post(hono, AI_ROUTES.allowanceRevoke, {
+        conversationId: CHAT.conversationId,
+        allowanceId: allowance?.id,
+      });
+      expect(again).toMatchObject({ status: 404, body: { code: AI_ALLOWANCE_UNKNOWN } });
+    });
+
+    it('control: an approval that asks for no allowance lists the approval and keeps none', async () => {
+      const { hono, started } = flow();
+      const held = await pendingApproval(hono);
+      expect((await post(hono, AI_ROUTES.approval, answer(held))).status).toBe(200);
+      expect((await listOf(hono)).allowances).toEqual([]);
+      expect((await listOf(hono)).approved).toHaveLength(1);
+      await turnEvents(hono);
+      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+      expect(started()).toBe(1);
+    });
+
+    it('keeps no allowance for a destructive command, so it still asks every time', async () => {
+      const { hono, started } = flow();
+      toolOf = { name: 'repo_down', input: { ref: 'shop:trial' } };
+      const held = await pendingApproval(hono);
+      const approved = await post(
+        hono,
+        AI_ROUTES.approval,
+        answer(held, { remember: 'all', stepUpMethod: 'passkey' })
+      );
+      expect(approved.status).toBe(200);
+      expect((await listOf(hono)).allowances).toEqual([]);
+      await turnEvents(hono);
+      expect((await turnEvents(hono)).map((e) => e.type)).toContain('approval_required');
+      expect(started()).toBe(1);
+    });
   });
 
   it('runs a caution command in Skip mode, and still holds a destructive one', async () => {
@@ -1756,7 +1851,7 @@ describe('the approval token, end to end', () => {
     hono: Hono,
     rows: Map<string, unknown[]>,
     held: { approvalToken: string; toolCallId: string; command: object },
-    remember?: boolean
+    remember?: 'repo' | 'all'
   ) {
     if (!rows.has(CHAT.conversationId)) {
       return Promise.resolve({ status: 404, body: { error: 'Conversation not found' } });
@@ -1779,7 +1874,7 @@ describe('the approval token, end to end', () => {
     });
     expect(typeof stored[0]?.titleSealed).toBe('string');
 
-    expect((await pageApproval(hono, rows, held, true)).status).toBe(200);
+    expect((await pageApproval(hono, rows, held, 'repo')).status).toBe(200);
     const ran = await turnEvents(hono);
     expect(ran.map((e) => e.type)).not.toContain('approval_required');
     expect(started()).toBe(1);

@@ -2,11 +2,11 @@
 
 import type { AiConfigs, Profile } from '@rediacc/shared/ai';
 import { STEP_UP_METHODS } from '@rediacc/shared/auth';
-import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { LanguageModel } from 'ai';
 import { z } from 'zod';
 import type { AiApprovals } from '../ai/approvals.js';
+import type { AiConversationStore } from '../ai/autonomy.js';
 import type { JudgeInput, JudgeVerdict } from '../ai/judge.js';
 import type { ProviderModelOptions } from '../ai/provider.js';
 import type { AiTranscripts, TranscriptKey } from '../ai/recorder.js';
@@ -39,25 +39,34 @@ export const ApprovalRequestSchema = z.strictObject({
   decision: z.enum(['approve', 'reject']),
   command: ApprovedCommandSchema,
   stepUpMethod: z.enum(STEP_UP_METHODS).nullable(),
-  /** Remember an exact allow rule for this argv in this conversation (a `caution` command only). */
-  remember: z.boolean().optional(),
+  /**
+   * Keep an allowance for this command in this conversation (a `caution` command only): on this
+   * repo (`repo`) or on any repo (`all`).
+   */
+  remember: z.enum(['repo', 'all']).optional(),
+});
+
+/** The panel's read of one conversation's approved commands and allowances. */
+export const ApprovalsListRequestSchema = z.strictObject({ conversationId: IdSchema });
+
+/** The panel's revoke of one allowance. */
+export const AllowanceRevokeRequestSchema = z.strictObject({
+  conversationId: IdSchema,
+  allowanceId: z.string().min(1).max(128),
 });
 
 type ApprovalRequest = z.infer<typeof ApprovalRequestSchema>;
 
 export type { ApprovalRequest };
 
-/** Where the loop keeps each conversation's mode (D4) and exact allow rules; the autonomy gate reads both. */
-interface AiConversationModes {
-  set(principal: SessionPrincipal, conversationId: string, mode: AiMode): void;
-  get(principal: SessionPrincipal, conversationId: string): AiMode;
-  allowExact(principal: SessionPrincipal, conversationId: string, command: AiApprovalCommand): void;
-  allowsExact(
-    principal: SessionPrincipal,
-    conversationId: string,
-    command: AiApprovalCommand
-  ): boolean;
-}
+/**
+ * Where the loop keeps each conversation's mode (D4), its allowances and its approved commands;
+ * the autonomy gate reads the first two, the chat's panel lists the last two.
+ */
+type AiConversationModes = Pick<
+  AiConversationStore,
+  'set' | 'get' | 'allow' | 'allows' | 'revoke' | 'recordApproved' | 'approvals'
+>;
 
 /** One approval answer as the executor verified it. */
 export interface AiApprovalSubmit extends Omit<ApprovalRequest, 'stepUpMethod' | 'remember'> {

@@ -221,7 +221,7 @@ function modeGate(mode: AiMode) {
         mode,
         risk: call.risk,
         pathKey: call.command.pathKey,
-        exactlyAllowed: false,
+        allowed: false,
         judge: () => Promise.resolve(true),
       }),
     takeGrant: () => false,
@@ -682,13 +682,13 @@ describe('untrusted.ts', () => {
 describe('a fork of a grand repo (operator ruling 2026-11-30)', () => {
   /** The executor's real gate for one mode: autonomyHold over the risk tools.ts computed. */
   const gateOf = (mode: 'ask' | 'auto' | 'skip', holds: string[]) => ({
-    hold: async (call: { risk: AiApprovalRisk; command: { pathKey: string } }) => {
+    hold: (call: { risk: AiApprovalRisk; command: { pathKey: string } }) => {
       holds.push(call.risk);
       return autonomyHold({
         mode,
         risk: call.risk,
         pathKey: call.command.pathKey,
-        exactlyAllowed: false,
+        allowed: false,
         judge: () => Promise.resolve(false),
       });
     },

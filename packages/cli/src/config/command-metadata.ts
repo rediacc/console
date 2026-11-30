@@ -749,7 +749,8 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       destructive: false,
       idempotent: true,
       timeout: 'read',
-      descriptionOverride: 'Show the third-party components bundled with rdc, with their versions, licenses and source archive URLs.',
+      descriptionOverride:
+        'Show the third-party components bundled with rdc, with their versions, licenses and source archive URLs.',
     },
   },
 

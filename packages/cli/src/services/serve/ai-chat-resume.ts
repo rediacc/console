@@ -34,6 +34,41 @@ const spent = (tool: string) => ({
   reason: `The approval of this ${tool} call was already used, rejected or has expired, so nothing ran. An approved command runs once; ask again to run it.`,
 });
 
+/** A tool's execute as a resumed call invokes it; a ToolSet types each input as its own. */
+type ResumeExecute = (
+  input: Record<string, unknown>,
+  options: { toolCallId: string; messages: ModelMessage[]; abortSignal?: AbortSignal }
+) => unknown;
+
+/** The output of one resumed call: its run, its refusal, or AI_APPROVAL_SPENT when its grant is gone. */
+async function outputOf(
+  host: { tools: ToolSet; abortSignal?: AbortSignal },
+  call: ResumedCall
+): Promise<unknown> {
+  const { toolCallId, tool: toolName, input } = call;
+  // The resumed call's input is checked by the tool itself, as on the first call.
+  const execute = host.tools[toolName]?.execute as ResumeExecute | undefined;
+  if (!execute) {
+    return {
+      status: 'refused',
+      code: 'COMMAND_REJECTED',
+      reason: `There is no ${toolName} tool to resume.`,
+    };
+  }
+  let output: unknown;
+  try {
+    output = await execute(input, {
+      toolCallId,
+      messages: [],
+      ...(host.abortSignal ? { abortSignal: host.abortSignal } : {}),
+    });
+  } catch (error) {
+    output = { status: 'failed', error: error instanceof Error ? error.message : String(error) };
+  }
+  // No grant: the call is not run, and no fresh approval card is minted for it.
+  return approvalResultOf(output) ? spent(toolName) : output;
+}
+
 /**
  * Run each approved call through `tools`, emitting its `tool_call` and `tool_result` events, and
  * return the model messages that record the calls and their results.
@@ -59,33 +94,7 @@ export async function runResumedCalls(
       input,
       ...(commandLine ? { commandLine } : {}),
     });
-    // A ToolSet types each tool's input as its own; a resumed call's input is checked by the tool itself.
-    const execute = host.tools[toolName]?.execute as
-      | ((
-          input: Record<string, unknown>,
-          options: { toolCallId: string; messages: ModelMessage[]; abortSignal?: AbortSignal }
-        ) => unknown)
-      | undefined;
-    let output: unknown;
-    if (!execute) {
-      output = {
-        status: 'refused',
-        code: 'COMMAND_REJECTED',
-        reason: `There is no ${toolName} tool to resume.`,
-      };
-    } else {
-      try {
-        output = await execute(input, {
-          toolCallId,
-          messages: [],
-          ...(host.abortSignal ? { abortSignal: host.abortSignal } : {}),
-        });
-      } catch (error) {
-        output = { status: 'failed', error: error instanceof Error ? error.message : String(error) };
-      }
-      // No grant: the call is not run, and no fresh approval card is minted for it.
-      if (approvalResultOf(output)) output = spent(toolName);
-    }
+    const output = await outputOf(host, call);
     host.emit(toolResultEventOf({ toolCallId, output }));
     messages.push(
       { role: 'assistant', content: [{ type: 'tool-call', toolCallId, toolName, input }] },

@@ -354,8 +354,11 @@ describe('POST /v1/ai/context-note', () => {
         modes: {
           set: () => undefined,
           get: () => 'ask',
-          allowExact: () => undefined,
-          allowsExact: () => false,
+          allow: () => ({ id: 'a', pathKey: '', repo: null, scope: 'all', createdAt: '' }),
+          allows: () => false,
+          revoke: () => false,
+          recordApproved: () => undefined,
+          approvals: () => ({ approved: [], allowances: [] }),
         },
         approvals: {
           submit: () => Promise.resolve({ ok: true }),

@@ -66,7 +66,10 @@ function stringOf(name: string | null, bag: Record<string, unknown>): string | u
 export async function judgeApproval(
   body: ApprovalRequest,
   config: RdcConfig | undefined
-): Promise<{ grand: boolean; destructive: boolean } | { refusal: Record<string, unknown> }> {
+): Promise<
+  | { grand: boolean; destructive: boolean; repo: string | null }
+  | { refusal: Record<string, unknown> }
+> {
   const { pathKey, params, positionals } = body.command;
   const { entry } = prepareCommand(pathKey, params, positionals);
   const target = await resolveExecutorTarget(
@@ -82,7 +85,9 @@ export async function judgeApproval(
   const grand = isGrandTarget(target);
   const destructive = entry.severity === 'destructive' && !isPreviewRun(entry, params);
   const needsStepUp = body.decision === 'approve' && (grand || destructive);
-  if (!needsStepUp || isStepUpMethod(body.stepUpMethod)) return { grand, destructive };
+  if (!needsStepUp || isStepUpMethod(body.stepUpMethod)) {
+    return { grand, destructive, repo: target.repo?.name ?? null };
+  }
   const why = grand ? `targets the grand repo "${target.repo?.name}"` : 'is destructive';
   return {
     refusal: {
