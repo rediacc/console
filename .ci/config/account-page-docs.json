@@ -31,12 +31,6 @@
       "kind": "no-header",
       "box": "H2",
       "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H2 moves AiChat onto PageHeader after PLAN-ai-composer C2 and C4."
-    },
-    {
-      "route": "/account/admin/config-storage",
-      "kind": "no-header",
-      "box": "H3",
-      "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H3 moves ConfigAdmin onto PageHeader."
     }
   ]
 }
