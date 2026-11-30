@@ -41,6 +41,9 @@ function withSecurityHeaders(response: Response): Response {
   });
 }
 
+/** Icon paths served at the domain root from the portal's /account/ assets (private/account/web/public). */
+const ROOT_ICONS = new Set(['/favicon.ico', '/apple-touch-icon.png']);
+
 /** The account portal's asset response for a path under /account. */
 function serveAccountPortal(request: Request, url: URL, env: Env): Promise<Response> {
   // Static files (JS, CSS, SVG, fonts): serve directly from assets
@@ -142,6 +145,14 @@ export default {
     // Account SPA: serve portal assets
     if (url.pathname === '/account' || url.pathname.startsWith('/account/')) {
       return withSecurityHeaders(await serveAccountPortal(request, url, env));
+    }
+
+    // Icon requests at the domain root (browsers' /favicon.ico probe, iOS /apple-touch-icon.png, password-manager icon services) answer with the portal's own icon assets.
+    if (ROOT_ICONS.has(url.pathname)) {
+      const icon = await env.ASSETS.fetch(
+        new Request(new URL(`/account${url.pathname}`, url.origin), request)
+      );
+      return withSecurityHeaders(icon);
     }
 
     // Root -> redirect to account portal
