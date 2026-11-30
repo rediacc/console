@@ -1185,6 +1185,25 @@
       "open_sigs": [],
       "done_sigs": []
     },
+    "agent/plans/PLAN-config-editor.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 8,
+      "done": 0,
+      "open_sigs": [
+        "2a602c5c",
+        "770d9d8e",
+        "79b89319",
+        "8d8a6fa5",
+        "9647f1d7",
+        "b65bb3b6",
+        "ca05f447",
+        "df3b978d"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-config-sealed-local.md": {
       "status": "approved",
       "owner": "d778be9d",
