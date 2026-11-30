@@ -1234,6 +1234,10 @@ def test_the_tracked_tree_reads(tmp_path):
     assert benches
     for bench in benches:
         assert hosts[bench["host"]] == bench["workerName"]
+    # No declared host outside the regions' own bench hosts maps to a bench region's account Worker: a retired host left in a config with a valid Worker fails here (reviews ccf696f0.1 and .2).
+    bench_hosts = {b["host"] for b in benches}
+    workers = {b["workerName"] for b in benches}
+    assert {h for h, w in hosts.items() if w in workers} == bench_hosts
     assert lab.region_hosts(bench=True) == sorted(
         h for h, w in hosts.items() if w in lab.bench_workers(deployable_only=True)
     )

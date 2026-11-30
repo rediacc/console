@@ -552,7 +552,7 @@ def controls() -> None:
         if got["test_tracked_local_probe.py"][3] != "tracked":
             _fail("a never-read LOCAL probe on a TRACKED path must reclassify as a clobber")
 
-        # 7c. A file listed and then removed before it is read (another gate's selftest plants and removes probes under the scanned tree) is skipped, not a crash and not a finding.
+        # 7c. A path that is gone when the scan reads it (the end state of a file listed and then removed by another gate's selftest, which plants and removes probes under the scanned tree; the control names a path that does not exist, since the scan takes the listing as given) is skipped, not a crash and not a finding.
         if scan([d / "test_removed_between_listing_and_read.py"]):
             _fail(
                 "a path that no longer exists produced a finding; the FileNotFoundError skip broke"

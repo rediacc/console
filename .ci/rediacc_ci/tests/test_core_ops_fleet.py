@@ -134,6 +134,8 @@ def test_rdc_ops_names_the_dev_config() -> None:
             ({"VM_DSK": "48"}, ["--config", "dev", "ops", "up", "--basic"]),
         ),
         ("./rdc.sh --config dev ops up", ({}, ["--config", "dev", "ops", "up"])),
+        ("./rdc.sh ops up", None),
+        ("VM_DSK=48 ./rdc.sh ops up --basic", None),
         ("./rdc.sh --config dev ops down", None),
         ("./rdc.sh --config ops up", None),
         ("./rdc.sh --config dev ops up --bogus", None),

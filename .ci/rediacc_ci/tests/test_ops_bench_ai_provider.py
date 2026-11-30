@@ -7,6 +7,7 @@ import subprocess
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.core import regions as region_reader
 from rediacc_ci.ops import bench_ai_provider as sut
 from rediacc_ci.ops import login_bench
@@ -37,6 +38,14 @@ class FakeRdc:
 
     def writes(self):
         return [c for c in self.calls if "set" in c[0]]
+
+
+def test_the_absent_pointer_code_is_the_clis_invalid_arguments_exit():
+    """Review 4cc7070e.1: FakeRdc takes the absent code from the constant under test, so the constant is pinned to the CLI's own EXIT_CODES here."""
+    source = paths.from_root("packages", "cli", "src", "types", "index.ts").read_text(
+        encoding="utf-8"
+    )
+    assert "INVALID_ARGUMENTS: %d," % sut.POINTER_ABSENT_RC in source
 
 
 def _production_origin(region):

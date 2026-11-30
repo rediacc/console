@@ -478,3 +478,21 @@ def test_a_store_that_refuses_is_unchecked(tree, monkeypatch, capsys):
 
     assert check_with(tree, hydrate) == 2
     assert "UNCHECKED" in capsys.readouterr().err
+
+
+def test_a_refusal_after_a_tokenless_hydrate_does_not_claim_no_profile_could_be_hydrated(
+    tree, monkeypatch, capsys
+):
+    """Review 461b5b68.1: the first profile hydrated without the token, the last refused, so the message names that and not 'none of the profiles'."""
+    seed(tree)
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
+
+    def hydrate(profile):
+        if profile == cfl.CREDENTIAL_PROFILES[0]:
+            return {}
+        raise bws_env.RefusalError(list(bws_env.LIST_FAILED))
+
+    assert check_with(tree, hydrate) == 2
+    err = capsys.readouterr().err
+    assert "none of the" not in err
+    assert "hydrated without both names" in err

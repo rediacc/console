@@ -2158,7 +2158,10 @@ jobs:
       # build its traced gates read (the shared build is the setup above), and a
       # base. This lane checks out full history, so the merge-base with
       # origin/<base> resolves; GITHUB_BASE_REF is empty off a pull request, and
-      # main is then the base.
+      # main is then the base. On a push to main origin/main is HEAD, so the
+      # merge-base is HEAD, the quick selection is empty and the step passes
+      # without tracing: the trace judges a pull request's gate changes, and a
+      # push to main is covered by the pull request that carried them.
       # Runs before the R2 audio restore, so every trace sees a clean checkout: after the restore, gates that walk packages/www list the untracked audio directories (GP-1 lease control, 3 findings). build:www is one of its needs (manifest).
       - name: Gate paths are honest
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -2484,7 +2487,7 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
 
       - name: Fetch the Cloudflare inventory token from Bitwarden
-        # check:ci-cf-inventory (the gate-bind step "Cloudflare inventory" below) lists the production
+        # check:ci-cf-inventory (the hand-registered step "Cloudflare inventory" below) lists the production
         # account with the read-only cf-inventory-read token. On a pull request only from this repository
         # (operator ruling ASKED:2026-11-29T09:59Z): the token is same-repo in .ci/config/bws-pr-path.json,
         # which check:ci-bws-pr-path holds to this guard being false on a fork's pull request.

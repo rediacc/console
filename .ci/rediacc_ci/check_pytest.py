@@ -391,7 +391,7 @@ def slow_ratchet(junit: pathlib.Path, pytest_bin: str, root: pathlib.Path) -> in
 
     An unlisted test over the threshold in the parallel run is re-timed in up to `SLOW_CONFIRM_RUNS` serial runs first, and judged on its fastest re-time. Each re-run after the first takes only the tests `still_open` names, since a re-time at or under the threshold already decides a test whatever a later one reads. The re-runs write their junits to a temp directory, never the tree; a re-run that writes none adds no sample, so the parallel time stands.
 
-    Each re-time waits for the machine to go quiet first (`pytest_slow_quiet.wait_for_quiet`, at most `pytest_slow_quiet.WAIT_BUDGET_S` across the rounds) and records the load it ran under beside its junit, so a reading over the threshold is believed only when it was taken on a quiet machine (#c48ffcf5)."""
+    Each re-time waits for the machine to go quiet first (`pytest_slow_quiet.wait_for_quiet`, at most `pytest_slow_quiet.WAIT_BUDGET_S` across the rounds) and records the load it ran under beside its junit. A reading over the threshold fails the gate whether or not a re-time was quiet; the finding names the load, so the operator can tell a confirmed reading from one that may be contention (#c48ffcf5)."""
     nodeids = pytest_slow_ratchet.confirm_candidates(junit, root)
     with tempfile.TemporaryDirectory(prefix="pytest-slow-confirm-") as scratch:
         confirms: list[pathlib.Path] = []

@@ -1464,7 +1464,7 @@ def test_an_unchanged_ip_logs_only_the_asked_region_in(tmp_path, monkeypatch):
     assert runner.children == []
 
 
-def test_no_record_means_no_fan_out_and_the_ip_is_recorded(tmp_path, monkeypatch):
+def test_no_record_means_no_fan_out_and_no_record_is_seeded_by_one_region(tmp_path, monkeypatch):
     monkeypatch.setenv("REDIACC_BWS_PROFILES", "bench-login-us")
     monkeypatch.delenv("BENCH_LOGIN_NO_FANOUT", raising=False)
     monkeypatch.setattr(login_bench, "login", lambda *_a, **_k: None)
@@ -1472,6 +1472,27 @@ def test_no_record_means_no_fan_out_and_the_ip_is_recorded(tmp_path, monkeypatch
     rc, path = _main(["--region", "us"], runner, tmp_path, None, ["198.51.100.7"])
     assert rc == 0
     assert runner.children == []
+    # One region's login says nothing about the other regions' binding, so no record is written (review cb483b54.2); `--all-regions` seeds it.
+    assert not path.exists()
+
+
+def test_all_regions_seeds_the_record_when_there_is_none(tmp_path, monkeypatch):
+    monkeypatch.delenv("REDIACC_BWS_PROFILES", raising=False)
+    runner = RegionRunner()
+    rc, path = _main(["--all-regions"], runner, tmp_path, None, ["198.51.100.7"])
+    assert rc == 0
+    assert json.loads(path.read_text()) == {"ips": ["198.51.100.7"]}
+
+
+def test_the_unbound_run_reexecutes_then_fans_out_from_the_outer_process(tmp_path, monkeypatch):
+    """Review cb483b54.3: the production path. Nothing is bound, so the outer process re-executes under the region's login profile, then logs the other regions in itself and records the new address; every child is marked not to fan out."""
+    monkeypatch.delenv("REDIACC_BWS_PROFILES", raising=False)
+    monkeypatch.delenv("BENCH_LOGIN_NO_FANOUT", raising=False)
+    runner = RegionRunner()
+    rc, path = _main(["--region", "us"], runner, tmp_path, ["203.0.113.1"], ["198.51.100.7"])
+    assert rc == 0
+    assert runner.children == ["us", "eu", "asia"]
+    assert all(env.get("BENCH_LOGIN_NO_FANOUT") == "1" for env in runner.envs)
     assert json.loads(path.read_text()) == {"ips": ["198.51.100.7"]}
 
 

@@ -819,3 +819,11 @@ def test_the_load_record_round_trips_beside_its_junit(tmp_path):
     assert not quiet.is_quiet(None, None), "an unknown load is not a quiet one"
     assert quiet.read_load(tmp_path / "absent.xml") == (None, None)
     assert not quiet.is_quiet(2.5, 2.0)
+
+
+def test_a_slow_test_with_no_re_time_sample_still_names_its_load_basis(tmp_path, capsys):
+    """Review e78cba49.3: a test over the threshold that no re-time wrote a sample for keeps the parallel reading, and the finding says no load was recorded."""
+    parallel = _phased_run(tmp_path / "p.xml", 33.5)
+    rc, out = _run(tmp_path, capsys, [parallel], [])
+    assert rc == 1
+    assert "no re-time recorded its load" in out.err

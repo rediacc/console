@@ -97,17 +97,30 @@ def test_renet_binaries_keeps_pe_and_macho_builds_without_an_exec_bit(
     assert names == ["renet-darwin-arm64", "renet-darwin-universal", "renet-windows-amd64.exe"]
 
 
-def test_an_unreadable_renet_file_is_kept_for_the_scan_not_dropped(tmp_path: pathlib.Path) -> None:
-    """Review d0777aa1.1: a `renet-*` file that cannot be opened must reach the inspection, which then fails, instead of silently leaving the leak scan."""
+def test_an_unreadable_renet_file_is_kept_for_the_scan_not_dropped(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Review d0777aa1.1: a `renet-*` file that cannot be opened must reach the inspection, which then fails, instead of silently leaving the leak scan.
+
+    The open failure is injected, not made with chmod 0o000: root opens such a file anyway (review aa5da2b6.2), and the file here is not executable by mode and is not a data file by magic, so only the OSError arm can keep it.
+    """
     release = tmp_path / "private" / "bin"
     release.mkdir(parents=True)
     path = release / "renet-linux-amd64"
-    path.write_bytes(b"\x7fELF")
-    path.chmod(0o000)
-    try:
-        assert [p.name for p in gate.renet_binaries(tmp_path)] == ["renet-linux-amd64"]
-    finally:
-        path.chmod(0o644)
+    path.write_bytes(b"not a native executable")
+    path.chmod(0o644)
+    real_open = open
+
+    def refuse(file, *args, **kwargs):
+        if str(file) == str(path):
+            raise PermissionError(13, "Permission denied", str(file))
+        return real_open(file, *args, **kwargs)
+
+    assert [
+        p.name for p in gate.renet_binaries(tmp_path)
+    ] == []  # control: readable, not an executable
+    monkeypatch.setattr(gate, "open", refuse, raising=False)
+    assert [p.name for p in gate.renet_binaries(tmp_path)] == ["renet-linux-amd64"]
 
 
 def test_renet_binaries_is_empty_when_nothing_is_built(tmp_path: pathlib.Path) -> None:

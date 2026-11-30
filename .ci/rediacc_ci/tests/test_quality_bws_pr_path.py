@@ -289,7 +289,16 @@ def test_a_same_repo_name_behind_the_same_repo_guard_is_green(tmp_path: pathlib.
     assert res.rc == 0, res.stderr
 
 
-@pytest.mark.parametrize("reason", ["ASKED:x", "operator ruling ASKED: yes", "ASKED:2026-11-29"])
+@pytest.mark.parametrize(
+    "reason",
+    [
+        "ASKED:x",
+        "operator ruling ASKED: yes",
+        "ASKED:2026-11-29",
+        "ASKED:2026-13-45T99:99Z",
+        "ASKED:2026-11-29T09:59Zjunk",
+    ],
+)
 def test_a_same_repo_reason_without_an_iso_minute_is_refused(
     tmp_path: pathlib.Path, reason: str
 ) -> None:

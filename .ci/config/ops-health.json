@@ -1,6 +1,6 @@
 {
   "$comment": [
-    "The one generic ops-health config (agent/plans/PLAN-health-checks-local.md D-config). Thresholds and limits only: no IP and no target list; the one host alias is the ops repo's ref in the `targets` block below.",
+    "The one generic ops-health config (agent/plans/PLAN-health-checks-local.md D-config). Thresholds and limits only: no IP and no target list; the one host alias is the `@<host>` part of the ops repo's `ref` in the `targets` block below.",
     "The off-box Worker (workers/ops-health) bundles this file at build time and the Python side (rediacc_ci.ops) reads it, so no threshold is written twice.",
     "Targets reach the Worker as the OPS_HEALTH_TARGETS secret at deploy time (rediacc_ci.ops.deploy_ops_health); per-service thresholds live in each repo's own health().",
     "ingest.expected: the sources that must keep reporting once they have posted; a heartbeat older than its max_age_h is red (workers/ops-health/src/state.ts ingestView). cron-ent-<job>-<key> is an Enterprise company Worker on Cloudflare, named by the masked key of its opaque id; a self-hosted install posts nothing (operator ruling ASKED:2026-11-28T18:14Z). retire_h drops a stale source only a <prefix>* key covers, so a removed company stops alerting after a week.",

@@ -1021,11 +1021,12 @@ def hydrate_credentials(profile: str) -> dict[str, str]:
 def _gate_credentials(hydrate, profiles: tuple[str, ...] = CREDENTIAL_PROFILES) -> int | None:
     """Fill CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID for `--check` when the environment lacks either, trying each of CREDENTIAL_PROFILES in turn until both names are set.
 
-    Returns an exit status only for the two refusals decided here: 77 when there is no store to ask, 2 when no profile could be hydrated. None otherwise, including when a profile hydrated and the names are STILL unset: the caller's own `credentials()` check then produces the exit 2, so None never means "both are set".
+    Returns an exit status only for the two refusals decided here: 77 when there is no store to ask, 2 when no profile could be hydrated, or the last one refused after an earlier one hydrated without both names. None otherwise, including when a profile hydrated and the names are STILL unset: the caller's own `credentials()` check then produces the exit 2, so None never means "both are set".
     """
     if all(credentials()):
         return None
     bws_env = importlib.import_module("rediacc_ci.core.bws_env")
+    hydrated: list[str] = []
     for at, profile in enumerate(profiles):
         try:
             child = hydrate(profile)
@@ -1047,12 +1048,20 @@ def _gate_credentials(hydrate, profiles: tuple[str, ...] = CREDENTIAL_PROFILES) 
                     file=sys.stderr,
                 )
                 continue
-            print(
-                "%s: UNCHECKED: none of the %s profiles can be hydrated"
-                % (GATE, ", ".join(profiles)),
-                file=sys.stderr,
-            )
+            if hydrated:
+                print(
+                    "%s: UNCHECKED: the %s profile hydrated without both names and the %s profile cannot be hydrated"
+                    % (GATE, ", ".join(hydrated), profile),
+                    file=sys.stderr,
+                )
+            else:
+                print(
+                    "%s: UNCHECKED: none of the %s profiles can be hydrated"
+                    % (GATE, ", ".join(profiles)),
+                    file=sys.stderr,
+                )
             return 2
+        hydrated.append(profile)
         # One literal per name, never a loop variable: the env registry (check:ci-env-registry) records each name at its call site and reads a computed one as `*name`.
         if child.get("CLOUDFLARE_API_TOKEN") and not os.environ.get("CLOUDFLARE_API_TOKEN"):
             os.environ["CLOUDFLARE_API_TOKEN"] = child["CLOUDFLARE_API_TOKEN"]

@@ -2,7 +2,7 @@
 
 WHY (PLAN-ciquick-cpu.md Fix C). The 594 tests over 5 s took 68% of pytest time, and nothing stopped the next slow test from joining them. The allowlist is the baseline of the tests already that slow, each with a reason; a test not listed that runs over the threshold is a finding.
 
-THE TIME IS THE MEDIAN OF THE RUNS GIVEN, OR THE FASTEST RE-TIME. One junit run on a loaded machine reads a 4 s test as 12 s, so the caller may pass several `--junit` files (one per run) and each test is judged on its median across the runs that contain it. One file is judged as it stands. `check_pytest.slow_ratchet` passes the parallel run as `--junit` and two serial re-runs of the `confirm_candidates` it named as `--confirm`; a test a re-time holds is judged on its fastest re-time alone (`read_timing` states why the parallel run gets no vote there).
+THE TIME IS THE MEDIAN OF THE RUNS GIVEN, OR THE FASTEST RE-TIME. One junit run on a loaded machine reads a 4 s test as 12 s, so the caller may pass several `--junit` files (one per run) and each test is judged on its median across the runs that contain it. One file is judged as it stands. `check_pytest.slow_ratchet` passes the parallel run as `--junit` and up to `SLOW_CONFIRM_RUNS` (three) serial re-runs of the `confirm_candidates` it named as `--confirm`; a test a re-time holds is judged on its fastest re-time alone (`read_timing` states why the parallel run gets no vote there).
 
 THE RE-TIMES ARE TAKEN ON A QUIET MACHINE (finding #c48ffcf5, 2026-11-30). CPU seconds stretch under load on a hybrid SMT machine (`pytest_slow_quiet` measures it), so `check_pytest.slow_ratchet` waits for the machine to go quiet before each re-time and records the load each one ran under in `<stem>.load.json` beside its junit. Contention only adds time, so the fastest re-time still decides; a test over the threshold in every re-time is confirmed when one of them ran quiet, and otherwise still fails, with the finding naming the load it was read under.
 
@@ -346,10 +346,10 @@ def describe_time(node: str, timing: Timing) -> str:
 
 
 def describe_load(node: str, timing: Timing) -> str:
-    """For a re-timed test over the threshold: whether a quiet re-time confirmed it, or every re-time ran under load (finding #c48ffcf5). Empty for a test that was not re-timed."""
+    """For a test over the threshold: whether a quiet re-time confirmed it, or every re-time ran under load (finding #c48ffcf5). A test with no re-time load on record (no re-time wrote a sample for it, or none was asked for) says so, so every finding names its load basis (review e78cba49.3)."""
     loads = timing.retime_loads.get(node)
     if not loads:
-        return ""
+        return "; no re-time recorded its load, so the reading is the parallel run's and may be contention"
     if any(pytest_slow_quiet.is_quiet(*load) for load in loads):
         quiet = min(o for o, lim in loads if pytest_slow_quiet.is_quiet(o, lim) and o is not None)
         return "; confirmed by a re-time on a quiet machine (others busy %.1f core(s))" % quiet

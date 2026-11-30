@@ -16,6 +16,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import typing
 
 import pytest
@@ -155,8 +156,9 @@ def _prewarm_gocache(work: pathlib.Path) -> None:
             check=False,
             timeout=600,
         )
-    except (subprocess.TimeoutExpired, OSError):
-        # A hung or unlaunchable warm-up is the same "changes nothing" as a failed one: the session autouse fixture must not error every case in the module.
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        # A hung or unlaunchable warm-up is the same "changes nothing" as a failed one: the session autouse fixture must not error every case in the module. It is said once, so a go build that costs the full timeout on every session is not silent (review 0c6f1a63.1).
+        print("go cache warm-up abandoned: %s" % type(exc).__name__, file=sys.stderr)
         return
 
 
@@ -856,3 +858,16 @@ def test_a_hung_warmup_changes_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(subprocess, "run", hang)
     monkeypatch.setitem(_GOCACHE, "dir", str(tmp_path / "cache"))
     _prewarm_gocache(tmp_path)
+
+
+def test_an_unlaunchable_warmup_changes_nothing_and_says_so(tmp_path, monkeypatch, capsys):
+    """Review 0c6f1a63.2: the OSError arm of the warm-up's except tuple, and the note the abandoned warm-up prints."""
+
+    def missing(*_args, **_kwargs):
+        raise FileNotFoundError("go")
+
+    monkeypatch.setattr(shutil, "which", lambda _name: "/usr/bin/go")
+    monkeypatch.setattr(subprocess, "run", missing)
+    monkeypatch.setitem(_GOCACHE, "dir", str(tmp_path / "cache"))
+    _prewarm_gocache(tmp_path)
+    assert "go cache warm-up abandoned: FileNotFoundError" in capsys.readouterr().err

@@ -7,9 +7,11 @@ The whole gate is covered by the ledger (deleted in commit:936280cd35) over five
 """
 
 import pathlib
+import re
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.quality import workflows as mod
 from rediacc_ci.quality.guard_mutants import read_declarations, scan
 from rediacc_ci.tests import differential as diff
@@ -297,3 +299,31 @@ def test_scan_spans_index_the_raw_bytes_of_a_crlf_guard(tmp_path):
     assert spans
     for start, end in spans:
         assert raw[start:end] == b"needle"
+
+
+# Review 09a8adf6.2: the `Gate paths are honest` step carries the GitHub token its build:www needs. build:www fetches the latest release from the GitHub API and throws when an unauthenticated runner hits the shared 60/hour cap; the manifest entry of check:ci-gate-paths-honest declares the same `GITHUB_TOKEN` env, and the step is hand-written, so nothing else holds the two together.
+GATE_PATHS_STEP = "Gate paths are honest"
+
+
+def _step_block(text: str) -> str:
+    start = text.index("      - name: %s\n" % GATE_PATHS_STEP)
+    nxt = re.search(r"^      - (?:name|id|uses):", text[start + 10 :], re.MULTILINE)
+    return text[start : start + 10 + nxt.start()] if nxt else text[start:]
+
+
+def test_the_hand_written_step_carries_the_github_token_the_manifest_declares() -> None:
+    workflow = pathlib.Path(paths.from_root(".github", "workflows", "ci-quality.yml"))
+    block = _step_block(workflow.read_text(encoding="utf-8"))
+    assert "npm run build:www" in block
+    assert "GITHUB_TOKEN: ${{ github.token }}" in block
+    manifest = paths.from_root("scripts", "ci-runner", "manifest.ts").read_text(encoding="utf-8")
+    entry = manifest[manifest.index("id: 'check:ci-gate-paths-honest'") :][:6000]
+    assert "GITHUB_TOKEN: '${{ github.token }}'" in entry
+
+
+def test_the_control_a_step_without_the_env_is_detected() -> None:
+    stripped = _step_block(
+        "      - name: %s\n        run: |\n          npm run build:www\n      - name: next\n"
+        % GATE_PATHS_STEP
+    )
+    assert "GITHUB_TOKEN: ${{ github.token }}" not in stripped

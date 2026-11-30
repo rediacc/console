@@ -134,7 +134,7 @@ def _is_executable(path: str) -> bool:
 def renet_binaries(root: pathlib.Path) -> list[pathlib.Path]:
     """Every renet binary the twin would inspect, in the twin's order, minus the data files it would only reject.
 
-    A strict subset of `find private/bin -maxdepth 1 -type f -name 'renet-*'`: a `renet-*` file that is neither a native executable nor executable by mode (`renet-go-licenses.csv`) is dropped, since `go version -m` has no build info to read in it.
+    The `private/bin` part is a strict subset of `find private/bin -maxdepth 1 -type f -name 'renet-*'`: a `renet-*` file that is neither a native executable nor executable by mode (`renet-go-licenses.csv`) is dropped, since `go version -m` has no build info to read in it. The dev binary `private/renet/bin/renet` is added on top of that subset and is never dropped.
 
     `private/renet/bin/renet` first when it is a regular file, then `find private/bin -maxdepth 1 -type f -name 'renet-*'` in readdir order. Not sorted; see the port notes.
     """

@@ -1430,6 +1430,20 @@ def test_live_secrets_step_hands_the_company_to_the_provisioner():
     assert "1 created" in detail
 
 
+@pytest.mark.parametrize("bench", [True, False])
+def test_live_secrets_step_hands_the_requests_bench_flag_to_the_provisioner(bench):
+    """Review 1611ad23.1: `plan.request.bench` reaches the company the provisioner gets, so a bench company is never given a derived production ingest token."""
+    got = []
+
+    def provision(company):
+        got.append(company)
+        return types.SimpleNamespace(created=[], reused=[], pushed=[])
+
+    actions = onboarding.live_actions(runner=None, provision=provision)
+    actions["secrets"](_ctx(World(bench=bench), bench=bench))
+    assert got[0].bench is bench
+
+
 def test_live_secrets_step_without_a_provisioner_refuses_by_name():
     with pytest.raises(onboarding.OnboardingError, match="--bws-project"):
         onboarding.live_actions(runner=None)["secrets"](_ctx(World()))

@@ -25,7 +25,7 @@ THE STEPS, in order:
   5c. When the config's `remote.apiUrl` names another origin (for instance the retired `https://bench.rediacc.cloud`, which no longer answers), run `config remote disable --local -y` before step 5 and add `--force` to it: the store's copy replaces the local file (kept as `.bak`), never the reverse.
   6. Print `./rdc.sh --config eu-bench config remote status`.
 
-ALL REGIONS (operator ruling 2026-11-29: the operator is the only admin and user of the bench, so a new IP is registered for all three at once). `--all-regions` runs the login of eu, us and asia in turn, each as its own child (so each enters its own `bench-login-<region>` profile), continues past a failed region, and exits 1 naming every failed region. It takes no other argument. A single-region login also compares this machine's public IP (`bench_access.detect_public_ips`) with the one recorded by the last successful run in `.ci/cache/bench-login/ip.json` (untracked build state, one file per tree, addresses only, never a secret); when they differ, it logs in the other two regions as well, and records the new address only when every one of them succeeded, so a failed rerun repeats the fan-out. With no record there is nothing to compare, so no fan-out. The children run with `BENCH_LOGIN_NO_FANOUT=1`, which skips this comparison, so the fan-out never recurses.
+ALL REGIONS (operator ruling 2026-11-29: the operator is the only admin and user of the bench, so a new IP is registered for all three at once). `--all-regions` runs the login of eu, us and asia in turn, each as its own child (so each enters its own `bench-login-<region>` profile), continues past a failed region, and exits 1 naming every failed region. It takes no other argument. A single-region login also compares this machine's public IP (`bench_access.detect_public_ips`) with the one recorded by the last successful run in `.ci/cache/bench-login/ip.json` (untracked build state, one file per tree, addresses only, never a secret); when they differ, it logs in the other two regions as well, and records the new address only when every one of them succeeded, so a failed rerun repeats the fan-out. With no record there is nothing to compare, so no fan-out, and a single-region login does not seed the record (it would claim every region is bound to an address only one was logged in under); only `--all-regions` does. The children run with `BENCH_LOGIN_NO_FANOUT=1`, which skips this comparison, so the fan-out never recurses.
 
 WHOSE STEP IT IS. Running this is an agent's own step, never an operator one: when an eu-bench command answers that its login is "tied to another network address", that the IP address changed, or "Not logged in", the remedy is `npm run login:bench` and a rerun, not a request for an authenticator code. `rediacc_ci.ops.live_proof` does that itself (`login_needed`, `targets_config`, `REMEDY_ARGV`). A changed IP alone needs no login at all: `./rdc.sh` exports `REDIACC_IP_REBIND_CODE_COMMAND` for a bench config, so the CLI moves the token with the code `rediacc_ci.ops.rebind_code` derives from this bench's seed and the command continues.
 
@@ -1038,7 +1038,8 @@ def main(
             if failed:
                 log.error(_failed_message(failed))
                 return 1
-        if current is not None:
+        # The record means "every region is bound to these addresses". With no record, one region's login proves nothing about the others, so only `--all-regions` seeds it (review cb483b54.2).
+        if current is not None and (changed or read_recorded_ips(state_path()) is not None):
             write_recorded_ips(state_path(), current)
     except LoginError as exc:
         log.error(str(exc))

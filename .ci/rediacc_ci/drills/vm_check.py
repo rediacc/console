@@ -382,7 +382,10 @@ def recipe_plan(recipe: str) -> tuple[dict[str, str], list[str]] | None:
         env[match.group(1)] = match.group(2)
     if words[:1] != ["./rdc.sh"]:
         return None
-    lead = 3 if words[1:2] == ["--config"] and len(words) > 2 else 1
+    # A bare `./rdc.sh ops up` would run under the default (production) config, the POLICY_UNJUDGED trap, so only the shape that names its config is runnable (review c124eedc.2).
+    if words[1:2] != ["--config"] or len(words) < 3:
+        return None
+    lead = 3
     if words[lead : lead + 2] != ["ops", "up"]:
         return None
     args = words[1:]

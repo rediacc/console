@@ -329,14 +329,21 @@ def test_hydrate_with_no_bws_store_is_cannot_run(monkeypatch):
 
 
 def test_hydrate_refused_by_every_profile_is_2_and_a_filled_one_is_none(monkeypatch):
+    # `_hydrate` writes the credential names into os.environ itself. The monkeypatch must record them ABSENT before that happens (setenv, then delenv), or teardown restores the filled values into later tests (review b930a232.1).
+    for name in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"):
+        monkeypatch.setenv(name, "unset")
+        monkeypatch.delenv(name)
     store = _Store(monkeypatch, bws_env.LIST_FAILED)
     assert DI._hydrate() == 2
     assert len(store.asked) >= 1
     _Store(monkeypatch, None)
     assert DI._hydrate() is None
     assert DI.os.environ["CLOUDFLARE_API_TOKEN"] == "t"
-    monkeypatch.delenv("CLOUDFLARE_API_TOKEN")
-    monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID")
+
+
+def test_the_hydrate_test_leaves_no_credentials_in_the_environment():
+    """Control for review b930a232.1: the test above runs first in this file and its teardown restores the names to absent."""
+    assert DI.os.environ.get("CLOUDFLARE_API_TOKEN") != "t"
 
 
 @pytest.mark.parametrize(

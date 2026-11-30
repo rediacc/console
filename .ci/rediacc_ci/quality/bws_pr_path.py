@@ -46,6 +46,7 @@ import re
 import sys
 import tempfile
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from rediacc_ci import paths, workflows
 from rediacc_ci.controls import Checker, controls_first, plant
@@ -60,7 +61,20 @@ REUSABLE_PREFIX = "./.github/workflows/"
 
 PR_SAFE = "pr-safe"
 RELEASE_ONLY = "release-only"
-ASKED_MINUTE_RE = re.compile(r"ASKED:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z")
+ASKED_MINUTE_RE = re.compile(r"ASKED:(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})Z(?![0-9A-Za-z])")
+
+
+def asked_minute(reason: str) -> bool:
+    """Whether REASON cites an operator answer as `ASKED:<ISO minute>Z`: the shape closed on the right and a real calendar minute (review 42588776.1)."""
+    for m in ASKED_MINUTE_RE.finditer(reason):
+        try:
+            datetime.fromisoformat(m.group(1) + ":00+00:00")
+        except ValueError:
+            continue
+        return True
+    return False
+
+
 # A name a pull request may fetch only from its own repository: a step that fetches it must be definitely false on a fork's pull request (operator ruling ASKED:2026-11-29T09:59Z).
 SAME_REPO = "same-repo"
 CLASSES = (PR_SAFE, RELEASE_ONLY, SAME_REPO)
@@ -669,7 +683,7 @@ def load_config(path: pathlib.Path, label: str) -> Config:
             problems.append("%s: %s has no `reason`" % (label, name))
             continue
         body = reason
-        if cls == SAME_REPO and not ASKED_MINUTE_RE.search(reason):
+        if cls == SAME_REPO and not asked_minute(reason):
             problems.append(
                 "%s: %s is same-repo and its reason must cite the operator ruling as ASKED:<ISO minute>Z"
                 % (label, name)

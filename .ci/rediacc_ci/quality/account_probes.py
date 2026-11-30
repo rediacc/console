@@ -34,6 +34,7 @@ selftest: true
 ---- end gate ----
 """
 
+import atexit
 import os
 import pathlib
 import re
@@ -43,7 +44,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import weakref
 
 from rediacc_ci import log, paths
 from rediacc_ci.controls import Controls
@@ -170,15 +170,20 @@ def start_listener(port: int) -> subprocess.Popen:
 
     A CHILD PROCESS, not an in-process server. See the port notes: the control is worth something only if it demonstrates a real socket answering real HTTP, and a thread inside this interpreter shares its fate with the code asserting about it.
 
-    IT SERVES AN EMPTY DIRECTORY OF ITS OWN, never the working directory. Started in the checkout, a probe of `/` made http.server list the repository root and stat every entry in it, so the gate's traced reads moved with local untracked files (the kept ci:quick clone's audit-report.json, ci:quick run 9) and the root listing was served on loopback for the probe's lifetime. The directory is removed when the returned process object is collected or the interpreter exits.
+    IT SERVES AN EMPTY DIRECTORY OF ITS OWN, never the working directory. Started in the checkout, a probe of `/` made http.server list the repository root and stat every entry in it, so the gate's traced reads moved with local untracked files (the kept ci:quick clone's audit-report.json, ci:quick run 9) and the root listing was served on loopback for the probe's lifetime. The directory is removed when the interpreter exits, never when the process object is collected: a caller that drops the object while the listener runs must not leave it serving a missing directory (review d7d143dd.2).
     """
     served = tempfile.mkdtemp(prefix="account-probes-listener-")
-    proc = subprocess.Popen(
-        [sys.executable, "-c", _LISTENER_BOOT, str(port), served],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    weakref.finalize(proc, shutil.rmtree, served, ignore_errors=True)
+    try:
+        proc = subprocess.Popen(
+            [sys.executable, "-c", _LISTENER_BOOT, str(port), served],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    except BaseException:
+        # No process, so nothing can outlive the directory (review d7d143dd.3).
+        shutil.rmtree(served, ignore_errors=True)
+        raise
+    atexit.register(shutil.rmtree, served, ignore_errors=True)
     return proc
 
 

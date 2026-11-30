@@ -161,6 +161,5 @@ def test_live_tier_region_check_reads_the_row_tree_not_the_checkout(tmp_path, mo
     monkeypatch.setenv(paths.ROOT_ENV, str(fixture_root(tmp_path, PROBE)))
     assert not any(f"region '{PROBE}'" in p for p in live_tier.validate_row(dict(row), checks={}))
     at_tree = live_tier.validate_row(dict(row), checks={}, root=repo)
-    assert any(f"region '{PROBE}' is not null or one of eu, us, asia" in p for p in at_tree), (
-        at_tree
-    )
+    # The listed names are the real file's and are not spelled here: the claim is that the row's tree refuses PROBE, not which regions the file carries (review c4ee3896.1).
+    assert any(f"region '{PROBE}' is not null or one of " in p for p in at_tree), at_tree

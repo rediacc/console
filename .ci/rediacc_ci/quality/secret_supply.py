@@ -204,10 +204,10 @@ class RefusalError(Exception):
 def why_text(value: object) -> str:
     """The stated reason of an entry or profile, as one stripped string.
 
-    A `why` is a string, or a list of strings when a long reason is wrapped one sentence run per element (the array form R18 asks of JSON prose). A list of blanks is as unreasoned as a blank string, so the elements are joined before the emptiness test rather than the list's own repr being tested.
+    A `why` is a string, or a list of strings when a long reason is wrapped one sentence run per element (the array form R18 asks of JSON prose). A list of blanks, or of non-strings (`[null]`), is as unreasoned as a blank string, so the string elements are joined before the emptiness test rather than the list's own repr being tested.
     """
     if isinstance(value, list):
-        return " ".join(str(part) for part in value).strip()
+        return " ".join(part for part in value if isinstance(part, str)).strip()
     return str(value or "").strip()
 
 
@@ -1088,7 +1088,7 @@ def selftest() -> bool:
             any(f.startswith("NO REASON PROFILE fix-profile") for f in _findings(root)),
         )
         bad = copy.deepcopy(_SPEC)
-        bad["consumers"]["fix-profile"]["why"] = [" ", ""]
+        bad["consumers"]["fix-profile"]["why"] = [" ", "", None]
         root = _fixture(tmp + "/c2", spec=bad)
         check(
             "CONTROL: a profile whose wrapped reason is all blanks reds",
@@ -1232,6 +1232,20 @@ def selftest() -> bool:
         check(
             "CONTROL: an entry with a blank reason reds",
             any(f.startswith("NO REASON FIX_UNSTATED") for f in _findings(root)),
+        )
+        bad = copy.deepcopy(_SPEC)
+        bad["residue"]["FIX_UNSTATED"]["why"] = [" ", None]
+        root = _fixture(tmp + "/e2", spec=bad)
+        check(
+            "CONTROL: an entry whose wrapped reason is blanks and a null reds",
+            any(f.startswith("NO REASON FIX_UNSTATED") for f in _findings(root)),
+        )
+        good = copy.deepcopy(_SPEC)
+        good["residue"]["FIX_UNSTATED"]["why"] = ["held back", "on purpose."]
+        root = _fixture(tmp + "/e3", spec=good)
+        check(
+            "CONTROL: an entry with a reason wrapped across elements is silent",
+            not any(f.startswith("NO REASON FIX_UNSTATED") for f in _findings(root)),
         )
 
     # ---- anti-vacuity refusals ---------------------------------------------
