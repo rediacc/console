@@ -175,18 +175,6 @@
       "reason": "BLOCKER: the audit teaser answers the last seven days (auditReadService.teaser, days = 7 in src/services/audit-read.service.ts), one line each"
     },
     {
-      "file": "pages/console/Audit.tsx",
-      "site": "Audit view.page.chain.map",
-      "kind": "debt",
-      "reason": "BLOCKER: box T2-console, a console list page another writer is moving onto DataTable now; delete this entry and lower CEILING when it lands. one chain-status item per day covered by the loaded audit pages, which grows with every page loaded; it moves into the DataTable the events table moves to, as a per-day facet"
-    },
-    {
-      "file": "pages/console/Audit.tsx",
-      "site": "Audit <table> rows:view.events",
-      "kind": "debt",
-      "reason": "BLOCKER: box T2-console, a console list page another writer is moving onto DataTable now; delete this entry and lower CEILING when it lands. the console audit events render as a raw table with a load-more cursor that appends without limit; T2 left it off DataTable and it moves onto DataTable over the paged audit route"
-    },
-    {
       "file": "pages/console/ConfigEditor.tsx",
       "site": "Editor saveState.issues.map",
       "kind": "bounded",
@@ -205,28 +193,10 @@
       "reason": "BLOCKER: a key and value table over the status object of one detached job, bounded by the status keys the job reports"
     },
     {
-      "file": "pages/console/Jobs.tsx",
-      "site": "Jobs runs.map",
-      "kind": "debt",
-      "reason": "BLOCKER: box T2-console, a console list page another writer is moving onto DataTable now; delete this entry and lower CEILING when it lands. the jobs page renders runs as a list with a load-more that appends without limit; T2 left it off DataTable and it moves onto DataTable over the paged runs route"
-    },
-    {
       "file": "pages/console/Permissions.tsx",
       "site": "PermissionsEditor saveState.issues.map",
       "kind": "bounded",
       "reason": "BLOCKER: client-side schema parse issues of the one config being saved, not a server list; the gate's state-level taint sees setSaveState also take the save answer, and the count is bounded by that config's fields"
-    },
-    {
-      "file": "pages/console/Repositories.tsx",
-      "site": "Repositories machines.map",
-      "kind": "debt",
-      "reason": "BLOCKER: box T2-console, a console list page another writer is moving onto DataTable now; delete this entry and lower CEILING when it lands. the machine filter select lists every machine named by a repository and grows with the fleet; it becomes a DataTable facet when the repository table moves onto DataTable"
-    },
-    {
-      "file": "pages/console/Repositories.tsx",
-      "site": "Repositories <table> rows:shown",
-      "kind": "debt",
-      "reason": "BLOCKER: box T2-console, a console list page another writer is moving onto DataTable now; delete this entry and lower CEILING when it lands. every repository of the config renders as a raw table row with no paging; T2 left it off DataTable and it moves onto DataTable with the machine filter as a facet"
     },
     {
       "file": "pages/console/ResourceFamilyDetail.tsx",
@@ -347,6 +317,12 @@
       "site": "SetupSection <table> rows:fixed",
       "kind": "bounded",
       "reason": "BLOCKER: one row per setup tier of the pricing catalog"
+    },
+    {
+      "file": "pages/console/Audit.tsx",
+      "site": "Audit meta.chain.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the chain strip holds one entry per day the current audit page covers (console-audit.ts returns page.chain for the events of one page, at most 100 events), so it is bounded by the page size"
     }
   ]
 }
