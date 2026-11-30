@@ -326,10 +326,10 @@ Promoted: 12 of 129 plans done, 1673 of 2214 boxes done (75%).
 
 <!-- queue:generated:begin -->
 1. agent/plans/PLAN-agent-tree-lifecycle.md -- P1, mostly-done, in progress (6 of 7 boxes ticked)
-2. agent/plans/PLAN-cli-vocabulary.md -- P1, approved, in progress (2 of 15 boxes ticked)
+2. agent/plans/PLAN-cli-vocabulary.md -- P1, approved, in progress (3 of 15 boxes ticked)
 3. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
-4. agent/plans/PLAN-ai-composer.md -- P1, approved, in progress (1 of 7 boxes ticked), dep-blocked
-5. agent/plans/PLAN-ui-defect-classes.md -- P1, draft, in progress (7 of 16 boxes ticked), dep-blocked
+4. agent/plans/PLAN-ai-composer.md -- P1, approved, in progress (2 of 7 boxes ticked), dep-blocked
+5. agent/plans/PLAN-ui-defect-classes.md -- P1, draft, in progress (8 of 16 boxes ticked), dep-blocked
 6. agent/plans/PLAN-canary-on-clusters.md -- P2, proposed, in progress (1 of 8 boxes ticked)
 7. agent/plans/PLAN-cluster-crosssite-transport.md -- P2, proposed, in progress (1 of 7 boxes ticked)
 8. agent/plans/PLAN-cluster-live-proofs.md -- P2, proposed, in progress (1 of 16 boxes ticked)
