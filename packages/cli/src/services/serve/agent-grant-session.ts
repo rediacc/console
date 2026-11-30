@@ -606,14 +606,12 @@ export class AgentGrantSessions {
       secret,
       `${API}/configs/${encodeURIComponent(configId)}/policy${query}`
     );
-    if (answer.status === 404 && answer.body.code === 'policy_not_found') return null;
     if (answer.status >= 400) {
       throw new AgentSessionUnavailable(
         `The config store refused the policy record read (${answer.status}).`
       );
     }
-    const { version, cekGeneration, blob } = answer.body;
-    return parsePolicyRecordField({ version, cekGeneration, blob });
+    return parsePolicyRecordField(answer.body.policy);
   }
 
   /**

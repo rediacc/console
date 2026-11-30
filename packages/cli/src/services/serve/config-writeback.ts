@@ -549,12 +549,10 @@ export class SessionConfigStore implements ConfigWriteback {
       {},
       op
     );
-    if (answer.status === 404 && answer.body.code === 'policy_not_found') return null;
     if (answer.status >= 400) {
       throw new StoreFaultError(storeReason(answer, 'the policy record read'));
     }
-    const { version, cekGeneration, blob } = answer.body;
-    return parsePolicyRecordField({ version, cekGeneration, blob });
+    return parsePolicyRecordField(answer.body.policy);
   }
 
   /**

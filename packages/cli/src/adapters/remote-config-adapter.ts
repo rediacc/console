@@ -326,20 +326,8 @@ export class RemoteConfigAdapter {
   /** `GET /configs/:id/policy`: the record, or null when the server holds none for that config. */
   private async fetchPolicyRecord(lease: TokenLease, configId: string, teamId: string | null) {
     const path = `/account/api/v1/configs/${configId}/policy${teamId ? `?teamId=${teamId}` : ''}`;
-    try {
-      const answer = await this.fetch<Record<string, unknown>>(lease, path);
-      const { version, cekGeneration, blob } = answer.data;
-      return parsePolicyRecordField({ version, cekGeneration, blob });
-    } catch (error) {
-      if (
-        error instanceof ConfigServerError &&
-        error.status === 404 &&
-        error.code === 'policy_not_found'
-      ) {
-        return null;
-      }
-      throw error;
-    }
+    const answer = await this.fetch<Record<string, unknown>>(lease, path);
+    return parsePolicyRecordField(answer.data.policy);
   }
 
   /** The policy high-water marks of this config's token file, raised under the lease. */

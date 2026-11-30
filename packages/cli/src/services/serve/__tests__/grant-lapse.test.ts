@@ -80,7 +80,7 @@ interface AccountState {
   listingStatus?: number;
   /** The config pull is never answered: the fetch rejects the way undici does for a refused connection. */
   pullUnanswered?: boolean;
-  /** A status the policy record read answers instead of policy_not_found, or undefined. */
+  /** A status the policy record read answers instead of the empty `policy: null` answer, or undefined. */
   policyStatus?: number;
   mints: number;
   /** The session id each mint request named, in order. */
@@ -136,7 +136,7 @@ function policyAnswer(state: AccountState): Response {
   if (state.policyStatus) {
     return Response.json({ error: 'unavailable' }, { status: state.policyStatus });
   }
-  return Response.json({ code: 'policy_not_found', error: 'no policy record' }, { status: 404 });
+  return Response.json({ newServerToken: 'rct_next', policy: null });
 }
 
 /** POST /configs/executor-token: a grant while one is live, else the coded refusal the account server gives. */

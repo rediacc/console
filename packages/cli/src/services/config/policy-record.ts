@@ -81,7 +81,7 @@ export function policyPointerKey(pointer: PolicyPointer): string {
 }
 
 /**
- * The `policy` field of a pull response or the body of `GET /configs/:id/policy`: a record, or null
+ * The `policy` field of a pull response or the `policy` of `GET /configs/:id/policy`: a record, or null
  * when none is saved. Any other shape is a protocol error, never read as "no policy".
  */
 export function parsePolicyRecordField(raw: unknown): PolicyRecord | null {
@@ -165,7 +165,7 @@ export interface EffectivePolicySource {
   pulled?: PolicyRecord | null;
   /** The store's org-level config, whose record is the org policy; null when the store has none. */
   orgConfigId: string | null;
-  /** `GET /configs/:id/policy` for a pointer: the record, or null on 404 `policy_not_found`. */
+  /** `GET /configs/:id/policy` for a pointer: the record, or null when the answer's `policy` is null. */
   fetchRecord(configId: string, teamId: string | null): Promise<PolicyRecord | null>;
   /** The CEK, which opens every pointer, or a resolver answering each pointer's own policy key. */
   key: CryptoKey | PolicyKeyResolver;

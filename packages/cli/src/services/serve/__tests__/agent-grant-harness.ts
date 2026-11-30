@@ -202,8 +202,7 @@ function storeAnswer(
   if (policyPath) {
     const teamId = new URL(url).searchParams.get('teamId');
     const record = grant.policyRecords.get(pointerOf(policyPath[1] as string, teamId));
-    if (!record) return json({ newServerToken, code: 'policy_not_found', error: 'none' }, 404);
-    return json({ newServerToken, ...record });
+    return json({ newServerToken, policy: record ?? null });
   }
   if (path !== `/configs/${grant.configId}`) return json({ error: 'not found' }, 404);
   return json({

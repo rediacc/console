@@ -376,18 +376,15 @@ describe('RemoteConfigAdapter.policyContext: the session principal (PLAN-rmcp-de
     mockConfigServerFetch.mockReset();
   });
 
-  /** Serve the session, the pull, and a 404 `policy_not_found` for `GET /configs/:id/policy`. */
+  /** Serve the session, the pull, and `policy: null` for `GET /configs/:id/policy`. */
   async function wire(session: Record<string, unknown>) {
     const f = await provision(RECOVERY_CODE, null);
-    const { ConfigServerError } = await import('../../services/config/config-server-client.js');
     mockConfigServerFetch.mockImplementation((path: string) => {
       if (path.includes('/configs/session')) {
         return Promise.resolve({ data: { ...f.session, ...session } });
       }
       if (path.endsWith('/policy')) {
-        const missing = new ConfigServerError('no policy', 404);
-        Object.assign(missing, { code: 'policy_not_found' });
-        return Promise.reject(missing);
+        return Promise.resolve({ data: { newServerToken: 'rct_next', policy: null } });
       }
       return Promise.resolve({ data: f.config });
     });
