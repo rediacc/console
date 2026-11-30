@@ -4,7 +4,7 @@
 # renet enforces licensing in every build, so each `rdc repo create` and
 # `rdc repo fork` issues a repository licence from the account server, and the
 # CLI needs a subscription token to ask for one. The tutorials delete and
-# recreate the default config, so a stored `rdc subscription login` would not
+# recreate the default config, so a stored `rdc auth login` would not
 # survive into the next script; the token rides REDIACC_TOKEN instead, which
 # the CLI reads as its subscription token, with REDIACC_ACCOUNT_SERVER naming
 # the server.

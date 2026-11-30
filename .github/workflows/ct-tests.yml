@@ -2898,7 +2898,7 @@ jobs:
       # from this job. The token rides stdin, never argv.
       - name: Log the CLI in to the per-run account server
         shell: bash
-        run: printf '%s' "$E2E_ACCOUNT_API_TOKEN" | rdc subscription login --server "$REDIACC_ACCOUNT_SERVER" --token -
+        run: printf '%s' "$E2E_ACCOUNT_API_TOKEN" | rdc auth login --server "$REDIACC_ACCOUNT_SERVER" --token -
       - name: Run concurrent-fork isolation test
         run: PYTHONPATH=.ci python3 -m rediacc_ci.private.concurrent_fork_isolation_test
         env:

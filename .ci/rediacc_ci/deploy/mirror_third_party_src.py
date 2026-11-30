@@ -3,7 +3,7 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.deploy.mirror_third_party_src [--dry-run] [--lock PATH] [--dockerfile PATH] [--dpkg-manifest PATH]
 
-(PLAN-release-credits-compliance.md, M1.) `private/renet/embed-assets.lock.json` is the inventory; the written offer in `rdc credits` promises each component's source at `https://releases.rediacc.com/third-party-src/<name>-<ver>.tar.gz`, and this module makes the promise true.
+(PLAN-release-credits-compliance.md, M1.) `private/renet/embed-assets.lock.json` is the inventory; the written offer in `rdc legal credits` promises each component's source at `https://releases.rediacc.com/third-party-src/<name>-<ver>.tar.gz`, and this module makes the promise true.
 
 WHAT IT UPLOADS, all under `third-party-src/` in the `releases` bucket:
 

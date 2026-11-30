@@ -7,7 +7,7 @@
  * ciphertext plus the key material every member needs to catch up. The server's
  * only jobs are ordering (nothing was pushed underneath us) and layer 3.
  *
- * The portal wizard and `rdc config rotate-cek` both drive that sequence, so it
+ * The portal wizard and `rdc vault rotate-key` both drive that sequence, so it
  * lives here once rather than twice.
  *
  * ## Why this file is NOT exported from config-crypto/index.ts

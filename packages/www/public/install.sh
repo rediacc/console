@@ -285,7 +285,7 @@ write_install_config() {
             echo "  To pin this channel, run:"
             echo "    rdc update --channel $CHANNEL"
             if [[ -n "${SERVER_URL:-}" ]]; then
-                echo "    rdc subscription login --server $SERVER_URL"
+                echo "    rdc auth login --server $SERVER_URL"
             fi
             if [[ -n "$custom_releases" ]]; then
                 echo "  The CLI reads a custom releases URL only from the config, so add"

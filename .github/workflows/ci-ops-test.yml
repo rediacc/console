@@ -325,7 +325,7 @@ jobs:
             go test -tags=ebpf_e2e -v -run TestEBPF_ -timeout 15m ./pkg/ebpf/...
 
       - name: Build CLI
-        # OTLP credentials are fetched at runtime after `rdc subscription
+        # OTLP credentials are fetched at runtime after `rdc auth
         # login` — no longer baked into the bundle (renet#51).
         run: npm run build:cli
 

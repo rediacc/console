@@ -424,7 +424,7 @@ export default {
       return Response.json(
         {
           error:
-            'This request carried no usable token for the executor: it needs a token with the proxy:exec scope, which a login token does not carry. Mint one with `rdc subscription proxy-token` and pass it as REDIACC_TOKEN.',
+            'This request carried no usable token for the executor: it needs a token with the proxy:exec scope, which a login token does not carry. Mint one with `rdc auth token` and pass it as REDIACC_TOKEN.',
         },
         { status: 401 }
       );

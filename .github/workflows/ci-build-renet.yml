@@ -27,7 +27,7 @@ on:
         required: true
       # OTLP_AUTH_TOKEN is no longer needed: renet resolves credentials at
       # runtime via `REDIACC_OTLP_USER`/`REDIACC_OTLP_PASS` env vars
-      # injected by the CLI after `rdc subscription login` (renet#51).
+      # injected by the CLI after `rdc auth login` (renet#51).
 
 # Every job below declares its own permissions, so this workflow-level default
 # is deliberately empty: a job added without a block gets nothing and fails

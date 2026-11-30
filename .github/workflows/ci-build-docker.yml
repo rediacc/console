@@ -86,7 +86,7 @@ jobs:
           build-packages: 'true'
       - run: PYTHONPATH=.ci python3 -m rediacc_ci.build.build_cli
         env:
-          # OTLP credentials are fetched at runtime after `rdc subscription
+          # OTLP credentials are fetched at runtime after `rdc auth
           # login` — no longer baked into the bundle (renet#51).
           CLI_VERSION: ${{ inputs.next_version || '0.0.0-dev' }}
 

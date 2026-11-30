@@ -522,7 +522,7 @@
     },
     "REDIACC_MACHINE_SECRET": {
       "kind": "no-github-twin",
-      "reason": "The one `RM1-` machine secret every agent config-store enrollment uses (operator ruling ASKED:2026-11-24T13:43Z: one shared machine secret for every config), read by rediacc_ci.ops.login_bench and rediacc_ci.ops.region_smoke through the bench-login-<region> and region-smoke-bench-eu profiles and handed to `rdc config remote enable --machine-secret <id>` only in the child environment. Bench is deliberately not driven by any workflow, so no GitHub secret of that name exists to shadow."
+      "reason": "The one `RM1-` machine secret every agent config-store enrollment uses (operator ruling ASKED:2026-11-24T13:43Z: one shared machine secret for every config), read by rediacc_ci.ops.login_bench and rediacc_ci.ops.region_smoke through the bench-login-<region> and region-smoke-bench-eu profiles and handed to `rdc vault enable --machine-secret <id>` only in the child environment. Bench is deliberately not driven by any workflow, so no GitHub secret of that name exists to shadow."
     },
     "REDIACC_MACHINE_SECRET_ID_BENCH_EU": {
       "kind": "no-github-twin",

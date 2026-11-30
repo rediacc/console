@@ -232,7 +232,7 @@ const OPERATOR_COMMANDS: Readonly<
     `rdc term connect ${m} -c 'sudo systemctl restart ${f.target?.unit ?? f.subject}'`,
   'run-backup': (_f, m) => `rdc backup status -m ${m}`,
   'bind-backup-strategy': (_f, m) => `rdc backup strategy bind <strategy> -m ${m}`,
-  'license-refresh': (_f, m) => `rdc subscription refresh -m ${m}`,
+  'license-refresh': (_f, m) => `rdc plan refresh -m ${m}`,
   'machine-setup': (_f, m) => `rdc machine setup ${m}`,
   'redeploy-ops-health': () => 'PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_ops_health',
 };

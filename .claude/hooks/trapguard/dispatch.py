@@ -506,7 +506,7 @@ def rule_bench_login_is_the_agents_step(cmd, out, _root, _resp):
         + (
             "bench account through the bench-login-%s bws profile; it refreshes the bench IP "
             "allowlist too), then rerun the command. DO NOT ask the operator for an "
-            "authenticator code and DO NOT run `rdc subscription login` interactively for "
+            "authenticator code and DO NOT run `rdc auth login` interactively for "
             "a bench config. Two TOTP logins inside one 30 s window collide, so a second login right "
             "after waits for the next window. docs/agent-reference/bench-login.md" % region
         )

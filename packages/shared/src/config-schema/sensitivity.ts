@@ -438,7 +438,7 @@ export const SENSITIVITY_REGISTRY: Map<PointerTemplate, Required<SensitivityMeta
  *   pulling the config stays on the real server.
  * - `/credentials/masterPasswordVerifier`: meaningful only to this file's at-rest mode (F4).
  * - `/account/accountServer`, `/account/e2ePublicKey`: the login of this device (operator ruling
- *   2026-09-25, "Logout is per device"). `rdc subscription login` writes both and `logout` clears
+ *   2026-09-25, "Logout is per device"). `rdc auth login` writes both and `logout` clears
  *   both; the login token itself already lives beside the config file. `updateChannel` is written by
  *   login too but survives logout and is an update preference, so it syncs (ruling D3), as does
  *   `userEmail`, which login never writes.

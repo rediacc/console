@@ -16,7 +16,7 @@
       "titleKey": "stepLabels.loginCli",
       "docsPath": "/en/docs/tutorial-installation",
       "shortProse": "Log in to your Rediacc subscription from the CLI so your license is recognized.",
-      "command": "rdc subscription login",
+      "command": "rdc auth login",
       "prose": {
         "en": "Log in to your Rediacc subscription from the CLI so your license is recognized.",
         "de": "Melden Sie sich über die CLI bei Ihrem Rediacc-Abonnement an, damit Ihre Lizenz erkannt wird.",

@@ -1,7 +1,7 @@
 /**
  * Rotation Tests — the full org-wide CEK rotation sequence, real crypto only.
  *
- * Drives the exact path the portal wizard and `rdc config rotate-cek` share:
+ * Drives the exact path the portal wizard and `rdc vault rotate-key` share:
  * push a config under the old CEK, re-encrypt it under a new one, distribute
  * the new CEK (self-wrap for the initiator, X25519 handoff for everyone else),
  * and prove every party can decrypt afterwards — and that the old CEK cannot.
