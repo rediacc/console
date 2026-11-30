@@ -510,7 +510,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 201 | 9 | 1 | 24541 |
-| `agent/plans/PLAN-console-ai-assistant.md` | approved | 162 | 3 | 14 | 34100 |
+| `agent/plans/PLAN-console-ai-assistant.md` | approved | 164 | 3 | 14 | 34487 |
 | `agent/plans/PLAN-console-ai-credits.md` | approved | 140 | 4 | 11 | 26570 |
 | `agent/plans/PLAN-console-ai-feedback.md` | approved | 102 | 1 | 8 | 17778 |
 | `agent/plans/PLAN-console-ai-in-pages.md` | approved | 103 | 2 | 8 | 17443 |
@@ -679,7 +679,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tutorial-recorder-licence.md` | proposed | 64 | 10 | 0 | 12703 |
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 62 | 7 | 0 | 11254 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 368 | 3 | 41 | 77976 |
-| `agent/plans/PLAN-ui-defect-classes.md` | draft | 69 | 16 | 0 | 11427 |
+| `agent/plans/PLAN-ui-defect-classes.md` | draft | 70 | 16 | 0 | 11973 |
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |
 | `agent/plans/PLAN-unlimited-writers.md` | approved | 47 | 1 | 4 | 6616 |
 | `agent/plans/PLAN-vmcheck-incremental.md` | approved | 24 | 1 | 2 | 3682 |

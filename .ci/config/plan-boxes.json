@@ -4939,6 +4939,33 @@
         "fca0e5d0"
       ]
     },
+    "agent/plans/PLAN-ui-defect-classes.md": {
+      "status": "draft",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 16,
+      "done": 0,
+      "open_sigs": [
+        "0c69c648",
+        "19e6edab",
+        "1c7010fa",
+        "237b5643",
+        "3a98f3f4",
+        "5dd21e6a",
+        "67fde573",
+        "8f98cfee",
+        "91d0fc23",
+        "93dfe830",
+        "9f39f493",
+        "b865822f",
+        "c054243f",
+        "cc17f34e",
+        "d5902ddb",
+        "dbac7c2d"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-unify-trap-corpus.md": {
       "status": "compacted",
       "owner": "99ccf057",

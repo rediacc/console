@@ -1,7 +1,7 @@
 # PLAN: UI defect classes caught in CI: page crawler, link derivation, deadlines, leases, bounded lists
 
 Status: draft -- operator ruling 2026-11-30 ("systematic solutions, not individual fixes")
-Depends-On: PLAN-console-run-index.md, PLAN-console-audit-r2.md
+Depends-On: PLAN-console-run-index.md, PLAN-console-audit-r2.md, PLAN-console-contract-semantics.md#CS11
 Priority: P1
 Concurrency: parallel -- writers own disjoint files per box
 Owns: private/account/web/src/**, private/account/src/**, private/account/tests/**, private/account/e2e/**, private/account/drizzle/**, scripts/gates/**, .ci/config/**, packages/cli/src/services/account/**
@@ -29,7 +29,8 @@ Earlier fixes of the same family fold in: the page reachability gate (C1 reuses 
 5. D3: `deriveContext(context, config)` walks reverse references (strategy to its machine, repo to its machine) when exactly one target exists; `actionHref` returns `{href}` or `{missing: kinds}`, so a missing param shows a picker and a reason; forms validate only after touch or submit; a vitest walks every context link.
 6. D4: one shared `DataTable` (newest first by default, text and facet filters, cursor pagination with a page size, density, long fields in an expandable row, destructive actions in a row menu with a confirm); list routes take `limit`, `cursor`, `sort` with a server cap; a static gate refuses a raw table or a `.map` over a fetched array in a page outside it; C1 asserts no list renders more rows than its page size.
 7. D5: a login-minted token carries a `deviceKey`; a new mint revokes the previous live token of the same user and device; login tokens get a 30-day default expiry; a per-user live-token cap (default 50) revokes the oldest; a sweep revokes existing duplicates.
-8. Starting thresholds, not measured: client deadline 15 s, server 504 at 20 s, route budget 1500 ms, crawler pending and skeleton limit 8 s, token cap 50, login token expiry 30 days, page cap 100 rows.
+8. Served by in-flight writers (cross-check of open plans, 2026-11-30): AUD-1 builds U1 and U6, UNL-1 builds D6 (the shared `useDismissable`), RUN-1 builds the lease column and reconciler that U7 then gates; U3 starts after PLAN-console-contract-semantics CS11, which owns `contract-context.ts` and `contract-form.ts`; T2 and T3 start after AUD-1 and NAM-1 land, since they touch the same pages; T2 leaves the RunPanel feed newest last (PLAN-console-run-index D8), the only list exempt from newest first.
+9. Starting thresholds, not measured: client deadline 15 s, server 504 at 20 s, route budget 1500 ms, crawler pending and skeleton limit 8 s, token cap 50, login token expiry 30 days, page cap 100 rows.
 
 ## Boxes
 
