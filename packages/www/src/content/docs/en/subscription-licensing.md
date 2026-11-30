@@ -370,7 +370,7 @@ It does not include:
 - failed issuance attempts
 - untracked repositories rejected before issuance
 
-If you need a customer-facing view of usage and recent repo-license issuance history, use the account portal. If you need machine-side inspection, use `rdc plan status -m`.
+The account portal shows usage and recent repo-license issuance history; `rdc plan status -m` shows the machine-side view.
 
 ## Evaluation Licenses
 

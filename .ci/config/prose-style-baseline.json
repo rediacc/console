@@ -15,10 +15,10 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2558,
+ "count": 2557,
  "files": 626,
  "by_rule": {
-  "R1": 1379,
+  "R1": 1378,
   "R11": 135,
   "R14": 1,
   "R18": 11,
@@ -5094,7 +5094,6 @@
     "5c27360883a0f317",
     "5f7d76bdc122a417",
     "6022c951ab542c69",
-    "63635f2a03d9dee3",
     "8bae1f60894020ad",
     "92e500872c3c2d02",
     "9cd2b0fb9e28d97f",

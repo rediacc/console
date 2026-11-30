@@ -34,7 +34,13 @@ function handleOf(output: unknown): string | undefined {
  * has an assistant step after it, so the model has read it. Messages are copied, never mutated.
  */
 export function clearConsumedToolResults(messages: readonly ModelMessage[]): ModelMessage[] {
-  const last = messages.findLastIndex((m) => m.role === 'tool');
+  let last = -1;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i]?.role === 'tool') {
+      last = i;
+      break;
+    }
+  }
   return messages.map((message, index) => {
     if (message.role !== 'tool' || index === last) return message;
     return {

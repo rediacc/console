@@ -111,8 +111,7 @@ describe('command plane coverage', () => {
     // plane, which is correct and deliberate: both only read-modify-write the local config and import no executor or SSH. The machine-plane default of the `backup` domain would have been a false claim. 166 -> 167, config 53 -> 54: the new `config current` leaf, a read-only config-plane command that reports the resolved server/channel/token state. 167 -> 170, machine 93 -> 94,
     // other 20 -> 22: the chunk-store backup reads. `backup verify` reaches a machine (backup_verify verb) so it keeps the backup domain's machine default; `backup usage` and `backup manifests` are account-tunnel reads (accountServerFetch), so `other` like `subscription`. 170 -> 171: `backup snapshot`, the chunk-store WRITE verb. 171 -> 174, other 22 -> 25: `backup retention` and
     // its `set`/`clear` children, the CLI half of retention enforcement, without which the policy was enforceable server-side but UNDECLARABLE. They are `other`
-    // for the same reason `usage` and `manifests` are: accountServerFetch
-    // against the control plane, never a machine. Inheriting the backup domain's machine default would have made them proxyCapable, offering the command that decides what gets DELETED for remote execution.
+    // for the same reason `usage` and `manifests` are: accountServerFetch against the control plane, never a machine. Inheriting the backup domain's machine default would have made them proxyCapable, offering the command that decides what gets DELETED for remote execution.
     // 175 -> 177, other 25 -> 27: `vault versions` and `vault restore` (PLAN-config-sync-hardening T16) inherit `vault`'s `other` plane: both talk to the config store on the account server, never a machine.
     // 177 -> 178, other 27 -> 28: `auth token` mints a proxy:exec token from this device's login against the account server, never a machine, so it inherits `subscription`'s `other` plane.
     //
