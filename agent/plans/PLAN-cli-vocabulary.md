@@ -28,8 +28,10 @@ On 2026-11-30 the portal moved to plain one-word names (Usage > Overview, Storag
 
 ## Boxes
 
-- [ ] V1 [writer] `packages/shared/src/vocabulary/**`: the noun table and its types, with a unit test that every id is unique and every reserved noun is unused. Accept: `cd packages/shared && npx vitest run src/vocabulary`
-- [ ] C1 [writer] `packages/cli/src/commands/**`, `packages/cli/src/config/**`: the renames of Design 1, `auth status` split from `plan status`, `legal` as a group. Accept: `npx tsc --noEmit --project packages/cli/tsconfig.json && cd packages/cli && npm test`
+- [x] V1 [writer] `packages/shared/src/vocabulary/**`: the noun table and its types, with a unit test that every id is unique and every reserved noun is unused. Accept: `cd packages/shared && npx vitest run src/vocabulary`
+    (ticked) 2026-11-30T09:59:39Z by d778be9d: V1 landed commit:b49e3c6043; shared vitest src/vocabulary rc=0 on the landed tree 2026-11-30
+- [x] C1 [writer] `packages/cli/src/commands/**`, `packages/cli/src/config/**`: the renames of Design 1, `auth status` split from `plan status`, `legal` as a group. Accept: `npx tsc --noEmit --project packages/cli/tsconfig.json && cd packages/cli && npm test`
+    (ticked) 2026-11-30T09:59:42Z by d778be9d: C1 landed commit:fe8578c51b; npx tsc --noEmit -p packages/cli rc=0; packages/cli npm test rc=0 with a5c793ac 2026-11-30
 - [ ] C2 [writer] `packages/cli/src/i18n/**`, `packages/shared/src/cli-contract/data/**`, `packages/shared/src/mcp/**`, `packages/shared/src/mcp-host/**`, `packages/cli/scripts/**`: regenerated contract, tool list and snapshot; locale keys moved in 13 locales. Accept: `cd packages/shared && npx vitest run src/cli-contract src/mcp`
 - [ ] P1 [writer] `private/account/web/src/lib/nav-config.ts` and the portal hints that name commands (grep `rdc subscription`, `rdc config remote`, `rdc credits`): labels read from V1, hints name the new commands. Accept: `cd private/account/web && npx vitest run src/lib/__tests__/nav-config.test.ts` and an empty grep for the old paths under `private/account/web/src`
 - [ ] P2 [writer] `private/account/src/**`, `private/account/tests/**`, `private/account/e2e/**`: command strings in server messages, tests and e2e. Accept: `cd private/account && npm test`

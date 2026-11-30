@@ -144,10 +144,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 0,
+      "open": 6,
+      "done": 1,
       "open_sigs": [
-        "1bf3cd9a",
         "416a0a83",
         "47ed2510",
         "552eb3b8",
@@ -155,7 +154,9 @@
         "c7ef16af",
         "ec3a47d1"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "1bf3cd9a"
+      ]
     },
     "agent/plans/PLAN-armed-actions.md": {
       "status": "approved",
@@ -972,13 +973,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 15,
-      "done": 0,
+      "open": 13,
+      "done": 2,
       "open_sigs": [
         "0b3ac46a",
         "224aaf47",
-        "35e344a1",
-        "44bc4f8c",
         "458a12c2",
         "6341d2f5",
         "7b6bc466",
@@ -991,7 +990,10 @@
         "f65305b1",
         "ffeeadb0"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "35e344a1",
+        "44bc4f8c"
+      ]
     },
     "agent/plans/PLAN-cloud-inventory.md": {
       "status": "approved",
