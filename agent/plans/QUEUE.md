@@ -43,14 +43,14 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 3016 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 3020 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 8 live (session d778be9d): worker:a258685ccdf0a8464, worker:a296c1653a409cbcf, worker:a4af8a34c2b841849, worker:ad978acbb7e67b78e, worker:aba9ef239d8ac9243, worker:af77e3b62d049d6f5, worker:a1c2ed9929c2926b3, worker:a0bce219d6d2e1e4f.
-- Leased items: 8: #26155e9f (worker:ad978acbb7e67b78e, d778be9d), #4066ff1c (worker:a4af8a34c2b841849, d778be9d), #61657c14 (worker:a0bce219d6d2e1e4f, d778be9d), #b7052178 (worker:a1c2ed9929c2926b3, d778be9d), #b9075f1d (worker:af77e3b62d049d6f5, d778be9d), #c9f3a8cc (worker:aba9ef239d8ac9243, d778be9d), #e84f0e3c (worker:a296c1653a409cbcf, d778be9d), #f94af3c4 (worker:a258685ccdf0a8464, d778be9d).
+- Writers: 7 live (session d778be9d): worker:a296c1653a409cbcf, worker:a4af8a34c2b841849, worker:ad978acbb7e67b78e, worker:a1c2ed9929c2926b3, worker:a0bce219d6d2e1e4f, worker:adc32739d1fb65c21, worker:a1a8b473b97a96cac.
+- Leased items: 7: #1a144379 (worker:a1a8b473b97a96cac, d778be9d), #26155e9f (worker:ad978acbb7e67b78e, d778be9d), #38639d8e (worker:adc32739d1fb65c21, d778be9d), #4066ff1c (worker:a4af8a34c2b841849, d778be9d), #61657c14 (worker:a0bce219d6d2e1e4f, d778be9d), #b7052178 (worker:a1c2ed9929c2926b3, d778be9d), #e84f0e3c (worker:a296c1653a409cbcf, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
@@ -327,24 +327,24 @@ Promoted: 12 of 129 plans done, 1673 of 2214 boxes done (75%).
 <!-- queue:generated:begin -->
 1. agent/plans/PLAN-agent-tree-lifecycle.md -- P1, mostly-done, in progress (6 of 7 boxes ticked)
 2. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
-3. agent/plans/PLAN-canary-on-clusters.md -- P2, proposed, in progress (1 of 8 boxes ticked)
-4. agent/plans/PLAN-cluster-crosssite-transport.md -- P2, proposed, in progress (1 of 7 boxes ticked)
-5. agent/plans/PLAN-cluster-live-proofs.md -- P2, proposed, in progress (1 of 16 boxes ticked)
-6. agent/plans/PLAN-csi-staging-redesign.md -- P2, proposed, in progress (1 of 12 boxes ticked)
-7. agent/plans/PLAN-first-release-checks.md -- P2, approved, in progress (1 of 30 boxes ticked)
-8. agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md -- P2, proposed, in progress (1 of 8 boxes ticked)
-9. agent/plans/PLAN-legal-wording-consistency.md -- P2, draft, in progress (8 of 10 boxes ticked)
-10. agent/plans/PLAN-stop-hook-retro-20261125.md -- P2, ready, in progress (4 of 6 boxes ticked)
-11. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
-12. agent/plans/PLAN-family-loop-migrate.md -- P3, proposed, in progress (1 of 10 boxes ticked), dep-blocked
-13. agent/plans/PLAN-zot-manifest-list-commit.md -- P3, proposed, in progress (1 of 9 boxes ticked), dep-blocked
-14. agent/plans/PLAN-ai-composer.md -- P1, approved, not started, dep-blocked
-15. agent/plans/PLAN-cli-vocabulary.md -- P1, approved, not started
-16. agent/plans/PLAN-console-private.md -- P1, proposed, not started
-17. agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md -- P1, executing, not started
-18. agent/plans/PLAN-stop-hook-retro-20261117.md -- P1, ready, not started
-19. agent/plans/PLAN-terms-region-notice.md -- P1, proposed, not started
-20. agent/plans/PLAN-ui-defect-classes.md -- P1, draft, not started, dep-blocked
+3. agent/plans/PLAN-ui-defect-classes.md -- P1, draft, in progress (7 of 16 boxes ticked), dep-blocked
+4. agent/plans/PLAN-canary-on-clusters.md -- P2, proposed, in progress (1 of 8 boxes ticked)
+5. agent/plans/PLAN-cluster-crosssite-transport.md -- P2, proposed, in progress (1 of 7 boxes ticked)
+6. agent/plans/PLAN-cluster-live-proofs.md -- P2, proposed, in progress (1 of 16 boxes ticked)
+7. agent/plans/PLAN-csi-staging-redesign.md -- P2, proposed, in progress (1 of 12 boxes ticked)
+8. agent/plans/PLAN-first-release-checks.md -- P2, approved, in progress (1 of 30 boxes ticked)
+9. agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md -- P2, proposed, in progress (1 of 8 boxes ticked)
+10. agent/plans/PLAN-legal-wording-consistency.md -- P2, draft, in progress (8 of 10 boxes ticked)
+11. agent/plans/PLAN-stop-hook-retro-20261125.md -- P2, ready, in progress (4 of 6 boxes ticked)
+12. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
+13. agent/plans/PLAN-family-loop-migrate.md -- P3, proposed, in progress (1 of 10 boxes ticked), dep-blocked
+14. agent/plans/PLAN-zot-manifest-list-commit.md -- P3, proposed, in progress (1 of 9 boxes ticked), dep-blocked
+15. agent/plans/PLAN-ai-composer.md -- P1, approved, not started, dep-blocked
+16. agent/plans/PLAN-cli-vocabulary.md -- P1, approved, not started
+17. agent/plans/PLAN-console-private.md -- P1, proposed, not started
+18. agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md -- P1, executing, not started
+19. agent/plans/PLAN-stop-hook-retro-20261117.md -- P1, ready, not started
+20. agent/plans/PLAN-terms-region-notice.md -- P1, proposed, not started
 21. agent/plans/PLAN-ghcr-registry-cleanup.md -- P2, proposed, not started
 22. agent/plans/PLAN-multicluster-local-suite.md -- P2, proposed, not started, dep-blocked
 23. agent/plans/PLAN-portal-analytics.md -- P2, proposed, not started
