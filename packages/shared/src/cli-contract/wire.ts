@@ -504,6 +504,8 @@ export const PROXY_ROUTES = {
   aiChat: '/v1/ai/chat',
   /** Test a provider profile with one short call. */
   aiTest: '/v1/ai/test',
+  /** Draft an AI context note from a conversation's run rows and typed refusals (PLAN-ai-context-feedback.md Design 3), answered by `aiContextDraftResponseSchema`. */
+  aiContextNote: '/v1/ai/context-note',
   /** How many dispatches the executor is running, `{ busy: n }`. Asked only by the proxy's OrgExecutor alarm from inside; the forward refuses it from outside. */
   busy: '/v1/busy',
   /** One hosted MCP `tools/call` under an agent grant, `{grantId, secret, tool, args, requestId, attachMs}`. Posted only by the proxy's OrgExecutor `mcpCall` from inside; the forward refuses it from outside. */

@@ -51,6 +51,12 @@
  * and a session whose key expired ends it `failed`. `GET /v1/ai/tasks` lists the caller's tasks,
  * `GET /v1/ai/tasks/:conversationId` reads one with its events, and `POST .../cancel` stops one.
  *
+ * `POST /v1/ai/context-note` drafts an AI context note (agent/plans/PLAN-ai-context-feedback.md
+ * Design 3, 4) from the caller's run rows the account worker forwards and the conversation's typed
+ * refusals, on the conversation's profile and model, and answers a note, nothing or a refusal
+ * (services/ai/context-note.ts). Only rows whose run id belongs to the conversation are read. It
+ * lives in ai-context-note-route.ts and registers with the per-profile routes.
+ *
  * The per-profile routes (`/v1/ai/transcribe`, `/v1/ai/test`, `/v1/ai/models`) live in
  * ai-profile-routes.ts.
  */

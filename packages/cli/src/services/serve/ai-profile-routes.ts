@@ -32,6 +32,7 @@ import { listProviderModels } from '../ai/models.js';
 import { type ProviderModelOptions, ProviderProfileError } from '../ai/provider.js';
 import { runSmoke } from '../ai/smoke.js';
 import { refusedSmoke } from './ai-chat-tools.js';
+import { CONTEXT_NOTE_ROUTE, registerContextNoteRoute } from './ai-context-note-route.js';
 import type { TestRequestSchema } from './ai-request-schemas.js';
 import { AI_PROFILE_UNRESOLVED, type AiRouteDeps } from './ai-route-types.js';
 import { readRecording, transcription } from './ai-transcribe-route.js';
@@ -53,6 +54,7 @@ export const AI_PROFILE_ROUTES = {
   test: PROXY_ROUTES.aiTest,
   transcribe: '/v1/ai/transcribe',
   models: '/v1/ai/models',
+  ...CONTEXT_NOTE_ROUTE,
 } as const;
 
 /** The body of a test or models request. */
@@ -65,7 +67,7 @@ interface OpenedSession {
 }
 
 /** What ai-routes.ts lends these routes. */
-interface ProfileRouteContext {
+export interface ProfileRouteContext {
   helpers: JobRouteHelpers;
   ai: AiRouteDeps;
   /** Authenticate, parse a `{ profile? }` body, and open the request's session. */
@@ -96,6 +98,8 @@ export function registerProfileRoutes(app: Hono, ctx: ProfileRouteContext): void
     const sources = await ctx.profileSources(principal, session.config, session.configSessionId);
     return resolveProfile(sources, name);
   }
+
+  registerContextNoteRoute(app, ctx);
 
   const unresolved = (c: Context, message: string) =>
     c.json({ error: message, code: AI_PROFILE_UNRESOLVED }, 404);

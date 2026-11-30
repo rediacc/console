@@ -65,9 +65,15 @@ export interface AiContextEnv {
   readonly arch: string;
 }
 
+/** Code-unit order, the same on every runtime (no locale), so one note always folds to one fingerprint. */
+function byCodeUnit(a: string, b: string): number {
+  if (a === b) return 0;
+  return a < b ? -1 : 1;
+}
+
 /** Design 2: the ordinary report body a note is stored as. */
 export function aiContextReportOf(note: AiContextNote, env: AiContextEnv): FeedbackReport {
-  const cites = [...note.cites].sort();
+  const cites = [...note.cites].sort(byCodeUnit);
   return {
     kind: 'feedback',
     commandPath: `ai-context/${note.category}`,
