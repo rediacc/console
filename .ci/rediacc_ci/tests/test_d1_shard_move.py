@@ -253,12 +253,14 @@ def test_forensics_tables_move_with_the_org(table: str, template: pathlib.Path) 
     ],
 )
 def test_ai_tables_move_with_the_org(table: str, template: pathlib.Path) -> None:
-    """Each AI table carries `org_id` only: it is selected by it, empty without an org, and registered as tenant data."""
+    """Each AI table carries `org_id` and no `subscription_id`: it is selected by org, empty without an org, and registered as tenant data."""
     assert table in mod.ORG_KEYED
     assert table in mod.load_tenant_tables()
     db = mod.SqliteExecutor(template)
     columns = mod.read_schema(db).columns[table]
     db.close()
+    assert "org_id" in columns
+    assert "subscription_id" not in columns
     where = mod.scope_where(table, columns, mod.Scope([S1], [O1]))
     assert where is not None
     assert where.startswith("org_id IN")
