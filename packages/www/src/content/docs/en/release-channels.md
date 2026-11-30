@@ -73,3 +73,13 @@ The CLI uses whichever channel was configured at install. To switch:
 rdc update --channel edge      # Switch to Edge
 rdc update --channel stable    # Switch to Stable
 ```
+
+## Version Policy
+
+The Version Policy page at **/account/admin/version-policy** is for the root administrator of a deployment. It sets the oldest client versions the service accepts, so a deployment can retire a release without waiting for every installation to update. Each client type (CLI, desktop and web) has its own row.
+
+Main actions:
+
+- **Add policy** creates the row for a client type that has none.
+- **Edit** sets the **Min Version**, below which the service refuses the client, and the **Warn Version**, below which the client is told to update.
+- **Save** records the change with the time and the administrator who made it.

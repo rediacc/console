@@ -56,3 +56,12 @@ Compliance failures are expensive. Really expensive. The cases below show proble
 ## Important Notice
 
 These pages explain how Rediacc's architecture aligns with compliance requirements. But here's the reality: compliance is bigger than software. You'll need policies, procedures, training, and probably third-party audits. Rediacc handles the infrastructure part. Work with your legal and compliance teams on the rest.
+
+## Terms Acceptance
+
+The Terms page at **/account/terms** records that a member accepted the current Terms of Service. It appears when a new version takes effect, and an account that has already accepted sees the accepted version with a **Continue** control.
+
+Main actions:
+
+- **Accept and continue** saves the acceptance of the current version and returns to the page that was requested.
+- **Review** opens the published Terms of Service and Privacy Policy from the notice that announces an update and from the Legal card in the account settings. The card also lists every published version and the date of the member's acceptance.

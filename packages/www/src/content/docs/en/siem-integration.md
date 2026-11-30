@@ -134,3 +134,14 @@ or fail a Rediacc API request, and every event is still persisted to
 the account server's `event_log` table regardless. Combined with the
 collector's batching and retry behavior, this makes the pipeline safe
 to deploy in front of any SIEM.
+
+## Console Audit
+
+The Audit page at **/account/console/audit** is the in-portal view of the actions taken through the web console, for owners and admins. It answers who ran what, and it is the quickest check before wiring the same events to a SIEM.
+
+Main actions:
+
+- **Read the records.** Command runs, config and policy saves, step-ups and reveals are listed newest first with time, type, actor, target and detail. Agent and support actors are marked.
+- **Filter** by event type or by the actor's user ID, and use **Load more** for older records.
+- **Check the hash chain.** Each day shows whether its records are intact, broken or not compacted yet, and records that could not be read are counted.
+- **Upgrade for access.** An organization on a plan without audit sees a preview of the daily record counts and an **Upgrade your plan** link.

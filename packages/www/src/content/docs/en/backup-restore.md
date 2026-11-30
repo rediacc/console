@@ -889,3 +889,13 @@ succeeds. Pass `--keep-source` to retain them. This is the difference between
 - Set a retention policy rather than pruning by hand, so the window you keep is written down
 - Keep a machine-to-machine copy as well as snapshots if you want a copy on hardware you control
 - Keep credentials secure; backups are encrypted but the LUKS credential is required to restore
+
+## Hosted Backup Storage
+
+The Storage page at **/account/backup-storage** shows how much of the plan's hosted backup allowance is used and which repositories use it. Machines on a Free License have no hosted backup. Signing a machine in to the account makes its backups count toward the allowance.
+
+Main actions:
+
+- **Read the usage.** The page shows the physical bytes stored after deduplication against the allowance, and splits them into kept versions, which count toward the allowance, and data waiting for removal, which does not and is removed after a grace period.
+- **Find the repositories that use the most.** The table lists each repository with its stored size, its protected size before deduplication, its chunk count and its last backup. Forks share storage, so a family appears once. Repository names come from config storage, and show as IDs while it is locked.
+- **Reduce usage.** Trim or shorten retention on the repositories with the largest stored size ([Retention](#retention)). Over the allowance, existing backups are kept and new uploads are blocked until usage drops or the plan grows. A repository that commits more often than hourly is refused while the data waiting for removal is above its cap.

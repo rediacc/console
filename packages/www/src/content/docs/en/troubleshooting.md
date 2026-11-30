@@ -194,3 +194,13 @@ rdc doctor
 ```
 
 This checks your environment, renet installation, config, and authentication status. Each check reports OK, Warning, or Error with a brief explanation.
+
+## Contact Support
+
+When the fixes above do not resolve an issue, the Support page at **/account/support** sends a message to the Rediacc team. Run `rdc doctor` first and include its output.
+
+Main actions:
+
+- **Choose a subject** from General Inquiry, Technical Support, Partnership, Disaster Recovery or Other.
+- **Describe the issue** in the message, with the command, the error text and the machine involved.
+- **Send Message** submits the request under the signed-in account, with a captcha check where the portal enables one. Replies are expected within 48 hours.
