@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { closure, LOOKUP_TABLE_FILES, type Project } from '../gates/lib/page-reachability.js';
 import { GREEN, NC, RED } from '../lib/console.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 
@@ -108,7 +109,39 @@ function check(name: string, ok: boolean, r: Run): void {
   );
 }
 
+/**
+ * closure() prunes the named lookup tables WITH their subtree: a module only they import drops out of the
+ * closure, and an ordinary shared helper with the same shape stays in (so the pruning is the two named files only).
+ */
+function pruningControls(): void {
+  const [table] = [...LOOKUP_TABLE_FILES];
+  const deps: Record<string, string[]> = {
+    'a.tsx': [table as string, 'lib/helper.ts', 'b.tsx'],
+    [table as string]: ['only-via-table.tsx'],
+    'lib/helper.ts': ['only-via-helper.tsx'],
+    'b.tsx': [],
+    'only-via-table.tsx': [],
+    'only-via-helper.tsx': [],
+  };
+  const project = {
+    module: (f: string) => (f in deps ? { deps: deps[f] } : undefined),
+  } as unknown as Project;
+  const reached = closure(project, 'a.tsx', new Set());
+  const none: Run = { rc: null, out: JSON.stringify(reached) };
+  check(
+    'CONTROL: a lookup table and the modules only it imports are pruned from a route closure',
+    !reached.includes(table as string) && !reached.includes('only-via-table.tsx'),
+    none
+  );
+  check(
+    'CONTROL: an ordinary shared helper and its imports stay in the closure',
+    reached.includes('lib/helper.ts') && reached.includes('only-via-helper.tsx'),
+    none
+  );
+}
+
 async function main(): Promise<void> {
+  pruningControls();
   if (!fs.existsSync(path.join(WEB_SRC, 'router.tsx'))) {
     console.error(
       `${RED}✗${NC} ${WEB_SRC}/router.tsx is missing; the control cannot run (git submodule update --init private/account).`
