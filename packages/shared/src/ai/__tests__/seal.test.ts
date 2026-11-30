@@ -108,6 +108,27 @@ describe('sealed AI messages', () => {
     await expect(openAiMessage(cek, ctx, place, flipped)).rejects.toThrow();
   });
 
+  it("round-trips a user message with its author, and refuses an author on the assistant's", async () => {
+    const authored: AiMessageBody = {
+      role: 'user',
+      text: 'list my repos',
+      author: { userId: 'user-2', name: 'Grace Hopper' },
+    };
+    const sealed = await sealAiMessage(cek, ctx, place, authored);
+    expect(await openAiMessage(cek, ctx, place, sealed)).toEqual(authored);
+    const reply = {
+      role: 'assistant',
+      text: 'Done.',
+      author: { userId: 'user-2', name: 'Grace Hopper' },
+    } as AiMessageBody;
+    await expect(sealAiMessage(cek, ctx, place, reply)).rejects.toThrow();
+    const extra = {
+      ...authored,
+      author: { userId: 'user-2', name: 'Grace', email: 'g@example.com' },
+    } as unknown as AiMessageBody;
+    await expect(sealAiMessage(cek, ctx, place, extra)).rejects.toThrow();
+  });
+
   it('refuses a body carrying a field outside the schema, such as command output', async () => {
     const withOutput = { ...body, output: 'root:x:0:0' } as unknown as AiMessageBody;
     await expect(sealAiMessage(cek, ctx, place, withOutput)).rejects.toThrow();

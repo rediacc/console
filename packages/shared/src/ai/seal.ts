@@ -76,23 +76,47 @@ const AiReplyErrorSchema = z.strictObject({
   message: z.string().max(2000),
 });
 
+/** The longest author name a user message keeps, in characters. */
+export const AI_AUTHOR_NAME_MAX = 200;
+
+/**
+ * Who wrote a user message (operator ask 2026-11-30): the account user id and the display name the
+ * account server knew when the message was sent. The page labels each user message with its own
+ * author, so a conversation read by another team member still names each person on their messages.
+ */
+const AiMessageAuthorSchema = z.strictObject({
+  userId: z.string().min(1).max(128),
+  name: z.string().min(1).max(AI_AUTHOR_NAME_MAX),
+});
+
+type AiMessageAuthor = z.infer<typeof AiMessageAuthorSchema>;
+
+export type { AiMessageAuthor };
+
 /**
  * The plaintext of one message. Strict, so a field the schema does not name (command output, a
  * provider key) is refused at sealing and at opening alike.
  */
-export const AiMessageBodySchema = z.strictObject({
-  role: z.enum(['user', 'assistant']),
-  text: z.string(),
-  runs: z.array(AiRunRefSchema).optional(),
-  /** The model that wrote an assistant message. */
-  model: z.string().min(1).optional(),
-  /** Set on an assistant reply that failed; its text is whatever streamed before the failure. */
-  error: AiReplyErrorSchema.optional(),
-  /** Set on a reply that stated resource facts while the conversation held no command result. */
-  unverified: z.literal(true).optional(),
-  /** The next commands an assistant reply offered (its `suggest` event), so a reopened reply shows the same actions. */
-  suggestions: AiSuggestionsSchema.optional(),
-});
+export const AiMessageBodySchema = z
+  .strictObject({
+    role: z.enum(['user', 'assistant']),
+    text: z.string(),
+    runs: z.array(AiRunRefSchema).optional(),
+    /** The model that wrote an assistant message. */
+    model: z.string().min(1).optional(),
+    /** Set on an assistant reply that failed; its text is whatever streamed before the failure. */
+    error: AiReplyErrorSchema.optional(),
+    /** Set on a reply that stated resource facts while the conversation held no command result. */
+    unverified: z.literal(true).optional(),
+    /** The next commands an assistant reply offered (its `suggest` event), so a reopened reply shows the same actions. */
+    suggestions: AiSuggestionsSchema.optional(),
+    /** Who wrote a user message; absent on a message recorded before authors were kept. */
+    author: AiMessageAuthorSchema.optional(),
+  })
+  .refine((body) => body.role === 'user' || body.author === undefined, {
+    message: 'only a user message names an author',
+    path: ['author'],
+  });
 type AiMessageBody = z.infer<typeof AiMessageBodySchema>;
 
 export type { AiMessageBody };

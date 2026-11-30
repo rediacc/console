@@ -40,6 +40,7 @@ import { decideFeedbackOffer, type FeedbackOfferDeps } from './feedback-offer.js
 import { effortProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
+import { SuggestionBudget } from './suggest.js';
 import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js';
 import { UI_TOOL_NAMES, uiEventOf, uiTools } from './ui-tools.js';
 import { TOOL_OUTPUT_RULE } from './untrusted.js';
@@ -173,6 +174,8 @@ class TurnFold {
   private readonly offers: Promise<void>[] = [];
   /** The ids of this turn's helper tool calls (a stored-result read), which stream no step. */
   private readonly helperCalls = new Set<string>();
+  /** The turn's shown next steps, shared by the `suggest` tool's answer and its event. */
+  readonly suggestions = new SuggestionBudget();
 
   constructor(private readonly input: AiTurnInput) {}
 
@@ -299,7 +302,7 @@ class TurnFold {
     const toolName = String(part.toolName);
     if (this.helperCalls.has(toolCallId)) return;
     if (UI_TOOL_NAMES.has(toolName)) {
-      const event = uiEventOf({ toolCallId, toolName, input: part.input });
+      const event = uiEventOf({ toolCallId, toolName, input: part.input }, this.suggestions);
       if (event) this.input.emit(event);
       return;
     }
@@ -396,7 +399,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
       prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages, cleared) }),
       // The registry tools win a name clash; none is called plan, present or suggest (ui-tools.test.ts).
-      tools: { ...uiTools(), ...input.tools },
+      tools: { ...uiTools(fold.suggestions), ...input.tools },
       stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       ...effortOptionsOf(input),

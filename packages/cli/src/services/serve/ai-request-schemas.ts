@@ -1,5 +1,6 @@
 /** The request bodies of the serve AI routes (ai-routes.ts), and the id shape every route body shares. */
 import { EFFORT_LEVELS } from '@rediacc/shared/ai';
+import { AI_AUTHOR_NAME_MAX } from '@rediacc/shared/ai/seal';
 import { AiSuggestionsSchema } from '@rediacc/shared/ai/suggestion';
 import { z } from 'zod';
 
@@ -80,8 +81,19 @@ const ChatMessageSchema = z.object({
   suggestions: AiSuggestionsSchema.optional(),
 });
 
+/**
+ * Who sends the turn's new message, as the account server knows its signed-in user (console-ai.ts
+ * adds it; the page's own request schema refuses the field). The recorder keeps it on that user
+ * message only when its user id is the session principal's.
+ */
+export const ChatAuthorSchema = z.strictObject({
+  userId: z.string().min(1).max(128),
+  name: z.string().min(1).max(AI_AUTHOR_NAME_MAX),
+});
+
 export const ChatRequestSchema = z.object({
   conversationId: IdSchema,
+  author: ChatAuthorSchema.optional(),
   messages: z
     .array(ChatMessageSchema)
     .min(1)

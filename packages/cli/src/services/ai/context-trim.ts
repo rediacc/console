@@ -93,12 +93,12 @@ export function runRecordOf(runs: readonly RanCommand[]): string {
   return `${RUN_RECORD_PREFIX} ${lines.join('; ')}. These commands really ran and their results were real; their output was trimmed from this context. Query a result through its handle when the stored-results ledger lists it, or run the command again for fresh data.]`;
 }
 
-/** The note in place of, or after, an earlier reply that failed, so the model knows it never finished. */
 /** The note after an earlier reply that offered next commands, so a later "yes, do it" names one. */
 export function suggestedReplyNote(commandLines: readonly string[]): string {
   return `[Executor record: this reply offered the user these next commands as Run buttons, none of which ran from the offer: ${commandLines.join('; ')}]`;
 }
 
+/** The note in place of, or after, an earlier reply that failed, so the model knows it never finished. */
 export function failedReplyNote(error: { code?: string; message: string }): string {
   const code = error.code ? ` (${error.code})` : '';
   return `[Executor record: this reply failed before it finished: ${error.message}${code}]`;

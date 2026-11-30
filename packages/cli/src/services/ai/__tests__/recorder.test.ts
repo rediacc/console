@@ -422,6 +422,30 @@ describe('AI transcripts', () => {
     expect(root).toMatch(/^m[0-9a-f]{32}$/);
   });
 
+  it("seals a user message's author with it, and the id ignores the author", async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const author = { userId: 'user-1', name: 'Ada Lovelace' };
+    await transcripts.opening(turn([{ role: 'user', content: 'list my machines', author }]));
+    const ctx = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
+    const id = transcriptMessageId(
+      transcriptIdKey(CEK),
+      'conv-1',
+      null,
+      'user',
+      'list my machines'
+    );
+    expect(posted[0]?.messageId).toBe(id);
+    expect(
+      await openAiMessage(
+        CEK,
+        ctx,
+        { messageId: id, parentId: null, seq: 0 },
+        posted[0]?.body as string
+      )
+    ).toEqual({ role: 'user', text: 'list my machines', author });
+  });
+
   it('records a failed reply with its error and runs, and chains the next turn through it', async () => {
     const { posted, fetchImpl } = capture();
     const transcripts = new AiTranscripts(recorderOn(fetchImpl));

@@ -15,9 +15,9 @@ import { type AiEvent, AiPresentCardSchema } from '@rediacc/shared/cli-contract/
 import { type ToolSet, tool } from 'ai';
 import { z } from 'zod';
 import {
-  checkSuggestions,
   SUGGEST_DESCRIPTION,
   SuggestInputSchema,
+  SuggestionBudget,
   suggestAnswer,
 } from './suggest.js';
 
@@ -40,8 +40,11 @@ const PresentInputSchema = z.strictObject({ card: AiPresentCardSchema });
 /** What a UI tool answers the model: nothing it could read as data from the user. */
 const SHOWN = { shown: true } as const;
 
-/** The `plan`, `present` and `suggest` tools of one chat. */
-export function uiTools(): ToolSet {
+/**
+ * The `plan`, `present` and `suggest` tools of one turn. `budget` is the turn's suggestion count,
+ * shared with {@link uiEventOf} so the model's answer and the streamed event agree.
+ */
+export function uiTools(budget: SuggestionBudget = new SuggestionBudget()): ToolSet {
   return {
     [PLAN_TOOL]: tool({
       description:
@@ -58,17 +61,20 @@ export function uiTools(): ToolSet {
     [SUGGEST_TOOL]: tool({
       description: SUGGEST_DESCRIPTION,
       inputSchema: SuggestInputSchema,
-      execute: (input) => Promise.resolve(suggestAnswer(input)),
+      execute: (input, { toolCallId }) => Promise.resolve(suggestAnswer(input, budget, toolCallId)),
     }),
   };
 }
 
 /** The typed event of a UI tool call, or null when the name is not a UI tool or the input does not parse. */
-export function uiEventOf(part: {
-  toolCallId: string;
-  toolName: string;
-  input: unknown;
-}): AiEvent | null {
+export function uiEventOf(
+  part: {
+    toolCallId: string;
+    toolName: string;
+    input: unknown;
+  },
+  budget: SuggestionBudget = new SuggestionBudget()
+): AiEvent | null {
   if (part.toolName === PLAN_TOOL) {
     const parsed = PlanInputSchema.safeParse(part.input);
     return parsed.success
@@ -81,13 +87,22 @@ export function uiEventOf(part: {
       ? { type: 'present', toolCallId: part.toolCallId, card: parsed.data.card }
       : null;
   }
-  return part.toolName === SUGGEST_TOOL ? suggestEventOf(part.toolCallId, part.input) : null;
+  return part.toolName === SUGGEST_TOOL
+    ? suggestEventOf(part.toolCallId, part.input, budget)
+    : null;
 }
 
-/** The `suggest` event of a call: its suggestions the contract accepts, or null when none is. */
-function suggestEventOf(toolCallId: string, input: unknown): AiEvent | null {
+/**
+ * The `suggest` event of a call: its suggestions the contract accepts and the turn's cap admits,
+ * or null when none is.
+ */
+function suggestEventOf(
+  toolCallId: string,
+  input: unknown,
+  budget: SuggestionBudget
+): AiEvent | null {
   const parsed = SuggestInputSchema.safeParse(input);
   if (!parsed.success) return null;
-  const { valid } = checkSuggestions(parsed.data);
-  return valid.length > 0 ? { type: 'suggest', toolCallId, suggestions: valid } : null;
+  const { shown } = budget.admit(toolCallId, parsed.data);
+  return shown.length > 0 ? { type: 'suggest', toolCallId, suggestions: shown } : null;
 }

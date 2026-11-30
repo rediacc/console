@@ -27,6 +27,7 @@ import {
 } from '../ai/context-trim.js';
 import { UNVERIFIED_CARD_ID } from '../ai/fact-guard.js';
 import type { ReplyExtras, TranscriptMessage, TranscriptTurn } from '../ai/recorder.js';
+import { recheckedSuggestions } from '../ai/suggest.js';
 import { toolRequestId } from './ai-chat-tools.js';
 import type { ChatRequest, ChatRequestMessage, ChatRun } from './ai-request-schemas.js';
 import type { AiChatRecording } from './ai-route-types.js';
@@ -80,7 +81,9 @@ export function messagesOf(body: { messages: readonly ChatRequestMessage[] }): M
 /** An earlier reply as the model reads it: its run record, its text, its offers, its failure note. */
 function assistantContentOf(m: ChatRequestMessage): string {
   const ran = ranCommandsOf(m.runs);
-  const offered = (m.suggestions ?? []).map((s) => s.commandLine);
+  // Each offer is checked against the contract again and its line rebuilt: the page's text never
+  // reaches the executor-labelled note as it was sent.
+  const offered = recheckedSuggestions(m.suggestions).map((s) => s.commandLine);
   return [
     ran.length > 0 ? runRecordOf(ran) : '',
     m.content,
@@ -120,21 +123,47 @@ function runRefsOf(conversationId: string, runs: readonly ChatRun[] | undefined)
   });
 }
 
-/** The transcript the recorder seals: each message with an assistant's runs, failure and offers. */
-export function transcriptOf(body: {
-  conversationId: string;
-  messages: readonly ChatRequestMessage[];
-}): TranscriptMessage[] {
-  return body.messages.map((m) => {
-    const runs = m.role === 'assistant' ? runRefsOf(body.conversationId, m.runs) : [];
-    return {
-      role: m.role,
-      content: m.content,
-      ...(runs.length > 0 ? { runs } : {}),
-      ...(m.role === 'assistant' && m.error ? { error: m.error } : {}),
-      ...(m.role === 'assistant' && m.suggestions ? { suggestions: m.suggestions } : {}),
-    };
+/**
+ * The transcript the recorder seals: each message with an assistant's runs, failure and offers,
+ * and the turn's new user message with its author when the account named one for this principal.
+ * Earlier user messages were stored by the turns that sent them, with their own authors.
+ */
+export function transcriptOf(
+  body: {
+    conversationId: string;
+    messages: readonly ChatRequestMessage[];
+    author?: ChatRequest['author'];
+  },
+  principalUserId?: string
+): TranscriptMessage[] {
+  const author =
+    body.author && principalUserId !== undefined && body.author.userId === principalUserId
+      ? body.author
+      : undefined;
+  const last = body.messages.length - 1;
+  return body.messages.map((m, index) => {
+    if (m.role === 'user') {
+      return {
+        role: m.role,
+        content: m.content,
+        ...(index === last && author ? { author } : {}),
+      };
+    }
+    return assistantTranscriptOf(body.conversationId, m);
   });
+}
+
+/** One earlier assistant reply as the recorder seals it: its runs, failure and rechecked offers. */
+function assistantTranscriptOf(conversationId: string, m: ChatRequestMessage): TranscriptMessage {
+  const runs = runRefsOf(conversationId, m.runs);
+  const suggestions = recheckedSuggestions(m.suggestions);
+  return {
+    role: m.role,
+    content: m.content,
+    ...(runs.length > 0 ? { runs } : {}),
+    ...(m.error ? { error: m.error } : {}),
+    ...(suggestions.length > 0 ? { suggestions } : {}),
+  };
 }
 
 function rowsOf(output: unknown): number | undefined {
@@ -252,7 +281,7 @@ export function turnRecordOf(
   const turn: TranscriptTurn = {
     principal,
     conversationId: body.conversationId,
-    messages: transcriptOf(body),
+    messages: transcriptOf(body, principal.userId),
     key,
   };
   return {

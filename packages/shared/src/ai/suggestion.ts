@@ -40,6 +40,19 @@ export const AI_SUGGESTIONS_MAX = 4;
 /** The longest button label the model may give a suggestion, in characters. */
 export const AI_SUGGESTION_LABEL_MAX = 80;
 
+/** The most arguments one side (options or positionals) of a suggested command names. */
+export const AI_SUGGESTION_ARGS_MAX = 32;
+
+/** The longest argument name of a suggested command, in characters. */
+const ARG_NAME_MAX = 64;
+
+/**
+ * The most UTF-8 bytes one suggestion takes as JSON. Four of them (32 KiB) stay well inside the
+ * sealed message limit (`AI_MESSAGE_MAX_BYTES`, 64 KiB less the seal), with the reply's text and
+ * runs beside them; each field's own bound alone would let one suggestion exceed it.
+ */
+export const AI_SUGGESTION_MAX_BYTES = 8 * 1024;
+
 /** One argument value of a suggested command: what a form control or a variadic field holds. */
 const SuggestionValueSchema = z.union([
   z.string().max(1000),
@@ -48,16 +61,34 @@ const SuggestionValueSchema = z.union([
   z.array(z.string().max(1000)).max(50),
 ]);
 
+/** The arguments of one side of a suggested command: bounded in count and name length. */
+const SuggestionArgsSchema = z
+  .record(z.string().min(1).max(ARG_NAME_MAX), SuggestionValueSchema)
+  .refine((args) => Object.keys(args).length <= AI_SUGGESTION_ARGS_MAX, {
+    message: `a suggested command names at most ${AI_SUGGESTION_ARGS_MAX} arguments per side`,
+  });
+
+const jsonEncoder = new TextEncoder();
+
 /** One suggested command: the exact command a click asks the assistant to run, and its CLI line. */
-export const AiSuggestionSchema = z.strictObject({
-  pathKey: z.string().min(1).max(256),
-  params: z.record(z.string(), SuggestionValueSchema),
-  positionals: z.record(z.string(), SuggestionValueSchema),
-  /** The command in CLI form (`rdc repo up mail:testa`). */
-  commandLine: z.string().min(1).max(4000),
-  /** A short button label the model wrote (`Start mail:testa`); the page falls back to the contract's summary. */
-  label: z.string().min(1).max(AI_SUGGESTION_LABEL_MAX).optional(),
-});
+export const AiSuggestionSchema = z
+  .strictObject({
+    pathKey: z.string().min(1).max(256),
+    params: SuggestionArgsSchema,
+    positionals: SuggestionArgsSchema,
+    /** The command in CLI form (`rdc repo up mail:testa`). */
+    commandLine: z.string().min(1).max(4000),
+    /**
+     * A short button label the model wrote (`Start mail:testa`). The page shows the command line
+     * beside it, and falls back to the contract's summary when the label names another target.
+     */
+    label: z.string().min(1).max(AI_SUGGESTION_LABEL_MAX).optional(),
+  })
+  .refine(
+    (suggestion) =>
+      jsonEncoder.encode(JSON.stringify(suggestion)).byteLength <= AI_SUGGESTION_MAX_BYTES,
+    { message: `a suggestion takes at most ${AI_SUGGESTION_MAX_BYTES} bytes as JSON` }
+  );
 
 type AiSuggestion = z.infer<typeof AiSuggestionSchema>;
 

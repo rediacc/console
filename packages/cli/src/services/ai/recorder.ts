@@ -298,6 +298,8 @@ export interface TranscriptMessage {
   runs?: AiMessageBody['runs'];
   error?: AiMessageBody['error'];
   suggestions?: AiMessageBody['suggestions'];
+  /** Who wrote a user message, when the turn named its sender. */
+  author?: AiMessageBody['author'];
 }
 
 /** One chat turn as the route received it. */
@@ -320,11 +322,15 @@ export interface ReplyExtras {
   suggestions?: AiMessageBody['suggestions'];
 }
 
-/** The sealed body of one transcript message: its role and text, and an assistant's runs, failure and offers. */
+/**
+ * The sealed body of one transcript message: its role and text, a user message's author, and an
+ * assistant's runs, failure and offers.
+ */
 function bodyOf(message: TranscriptMessage): AiMessageBody {
   return {
     role: message.role,
     text: message.content,
+    ...(message.role === 'user' && message.author ? { author: message.author } : {}),
     ...(message.role === 'assistant' && message.runs && message.runs.length > 0
       ? { runs: message.runs }
       : {}),

@@ -21,6 +21,7 @@ import {
 } from '@rediacc/shared/ai/suggestion';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { z } from 'zod';
+import { CommandRejected, prepareCommand } from '../serve/command-dispatch.js';
 import { checkedCommandOf } from './tools.js';
 
 export const SuggestInputSchema = z.strictObject({
@@ -78,11 +79,86 @@ export function checkSuggestions(input: SuggestInput): {
   return { valid, rejected };
 }
 
-/** What the model reads back from a `suggest` call. */
-export function suggestAnswer(input: SuggestInput): {
+/** Why a valid suggestion past the reply's cap is not shown. */
+export const SUGGESTIONS_FULL_REASON = `This reply already offers ${AI_SUGGESTIONS_MAX} next steps, the most one reply shows; name any other in words.`;
+
+/** What one `suggest` call shows, and what it does not with the reason. */
+export interface AdmittedSuggestions {
+  shown: AiSuggestion[];
+  rejected: RejectedSuggestion[];
+}
+
+/**
+ * The next steps one turn has shown (review finding 425b59d0.1). A reply shows at most
+ * {@link AI_SUGGESTIONS_MAX}, across all of its `suggest` calls; a valid suggestion past that is
+ * answered to the model as not shown, with {@link SUGGESTIONS_FULL_REASON}, and never streams.
+ * The tool's answer and its event both read the same admission by tool call id, so the model is
+ * told exactly what the page shows and nothing is cut unseen.
+ */
+export class SuggestionBudget {
+  private shown = 0;
+  private readonly calls = new Map<string, AdmittedSuggestions>();
+
+  admit(toolCallId: string, input: SuggestInput): AdmittedSuggestions {
+    const known = this.calls.get(toolCallId);
+    if (known) return known;
+    const admitted: AdmittedSuggestions = { shown: [], rejected: [] };
+    for (const suggestion of input.suggestions) {
+      const checked = checkOne(suggestion);
+      if (typeof checked === 'string') {
+        admitted.rejected.push({ tool: suggestion.tool, reason: checked });
+      } else if (this.shown >= AI_SUGGESTIONS_MAX) {
+        admitted.rejected.push({ tool: suggestion.tool, reason: SUGGESTIONS_FULL_REASON });
+      } else {
+        admitted.shown.push(checked);
+        this.shown += 1;
+      }
+    }
+    this.calls.set(toolCallId, admitted);
+    return admitted;
+  }
+}
+
+/** What the model reads back from a `suggest` call: how many the page shows, and why any is not. */
+export function suggestAnswer(
+  input: SuggestInput,
+  budget: SuggestionBudget = new SuggestionBudget(),
+  toolCallId = ''
+): {
   shown: number;
   rejected?: RejectedSuggestion[];
 } {
-  const { valid, rejected } = checkSuggestions(input);
-  return { shown: valid.length, ...(rejected.length > 0 ? { rejected } : {}) };
+  const { shown, rejected } = budget.admit(toolCallId, input);
+  return { shown: shown.length, ...(rejected.length > 0 ? { rejected } : {}) };
+}
+
+/**
+ * A suggestion the page sent back with an earlier reply, checked again before the model or the
+ * store reads it (review finding ffa7867c.4): the command must still pass the contract
+ * (`prepareCommand`: a known, dispatchable command and arguments it declares), and its CLI line is
+ * rebuilt from the checked command rather than taken from the page, so a page cannot plant text in
+ * the executor-labelled offer note. Null for a suggestion the contract refuses.
+ */
+export function recheckedSuggestion(suggestion: AiSuggestion): AiSuggestion | null {
+  try {
+    prepareCommand(suggestion.pathKey, suggestion.params, suggestion.positionals);
+  } catch (error) {
+    if (error instanceof CommandRejected) return null;
+    throw error;
+  }
+  const parsed = AiSuggestionSchema.safeParse({
+    ...suggestion,
+    commandLine: cliLineOf(suggestion),
+  });
+  return parsed.success ? parsed.data : null;
+}
+
+/** The page-sent suggestions of one earlier reply that still pass the contract, with rebuilt lines. */
+export function recheckedSuggestions(
+  suggestions: readonly AiSuggestion[] | undefined
+): AiSuggestion[] {
+  return (suggestions ?? []).flatMap((s) => {
+    const checked = recheckedSuggestion(s);
+    return checked ? [checked] : [];
+  });
 }
