@@ -229,7 +229,7 @@ def _full_pattern(base, argv):
 
 
 def _has_bracket_class(pat):
-    """True when PAT holds a bracket class with a member before its first `]` (the old regex test, without an unanchored regex constant); an empty `[]` or `[]]` holds none."""
+    """True when PAT holds a bracket class with a member before its first `]` (the old regex test, without an unanchored regex constant); an empty `[]` holds none, and `[]]` is a class whose only member is a literal `]`, which is not the `[x]` trick of a class that keeps the text from matching itself."""
     return any(pat.find("]", i + 1) > i + 1 for i, c in enumerate(pat) if c == "[")
 
 

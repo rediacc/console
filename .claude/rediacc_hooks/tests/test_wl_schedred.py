@@ -1775,6 +1775,26 @@ def test_an_unreadable_inventory_is_an_error_not_an_empty_list(tmp_path):
     assert "inventory_error" not in SR.refresh(bare, tmp_path / "wl2.md", force=True)
 
 
+def test_every_inventory_reader_raises_on_an_unreadable_file_and_the_error_carries_no_foreign_text(
+    tmp_path, monkeypatch
+):
+    """Review 26418122.2 and .1: `duty_rows`, `orphan_rows` and `inventory_cron_rows` each raise the file's own error, and `refresh` prints exception text only for that error, never a foreign exception's."""
+    root = inventory_root(tmp_path, [duty_row()])
+    (root / ".ci" / "config" / "cloud-inventory.json").write_text("{not json", encoding="utf-8")
+    for reader in (SR.inventory_cron_rows, SR.duty_rows, SR.orphan_rows):
+        with pytest.raises(SR.InventoryUnreadableError) as caught:
+            reader(root)
+        assert "line 1 column 2" in str(caught.value), str(caught.value)
+
+    # Control: a foreign exception's text (a label) is not recorded, only its type.
+    def boom(_root, _now=None):
+        raise KeyError("acme-secret-label")
+
+    monkeypatch.setattr(SR, "duty_rows", boom)
+    doc = SR.refresh(root, tmp_path / "wl.md", force=True)
+    assert doc["inventory_error"] == "KeyError", doc
+
+
 # The Stop hook runs the pins duty itself and re-stamps `STAMP` every stop, so the stale duty driven through the hook is a second, unrun one.
 OTHER_STAMP = ".ci/cache/other-duty/last-run.json"
 

@@ -569,7 +569,12 @@ def refresh(root, worklist, force=False, now=None):
         doc["inventory_orphans"] = orphan_rows(root)
     except Exception as exc:
         doc["duties"], doc["inventory_orphans"] = [], []
-        doc["inventory_error"] = "%s: %s" % (type(exc).__name__, str(exc)[:160])
+        # Only the inventory's own unreadable-file error carries text (a path and a position, never file content); any other exception can quote a label the masker would hide, so it names its type alone (review 26418122.1).
+        doc["inventory_error"] = (
+            str(exc)[:160]
+            if isinstance(exc, InventoryUnreadableError)
+            else "%s" % type(exc).__name__
+        )
     return doc
 
 
@@ -994,6 +999,10 @@ DUTY_MAX_DAYS = 2
 _AGE = re.compile(r"\A\s*(\d+)\s*([hd])\s*\Z")
 
 
+class InventoryUnreadableError(ValueError):
+    """The inventory file is there but cannot be read or parsed; the message names the file and the fault, never its content."""
+
+
 def inventory_cron_rows(root):
     """The `cron` target rows of the inventory at `root`: [] when the tree has no inventory file, and a ValueError when the file is there but cannot be read or parsed, so `refresh` records `inventory_error` and the stop names it instead of dropping every stale-duty alarm and orphan report in silence (review dcfa498c.2)."""
     path = pathlib.Path(root) / INVENTORY_REL
@@ -1002,7 +1011,14 @@ def inventory_cron_rows(root):
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise ValueError("%s is unreadable: %s" % (INVENTORY_REL, exc)) from exc
+        where = (
+            " at line %d column %d" % (exc.lineno, exc.colno)
+            if isinstance(exc, json.JSONDecodeError)
+            else ""
+        )
+        raise InventoryUnreadableError(
+            "%s is unreadable (%s%s)" % (INVENTORY_REL, type(exc).__name__, where)
+        ) from exc
     rows = doc.get("targets") if isinstance(doc, dict) else None
     return [
         r

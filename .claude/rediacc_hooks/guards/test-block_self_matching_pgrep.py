@@ -80,7 +80,7 @@ if "ALREADY BRACKETED" in err:
     fails += 1
     print("*** FAIL *** bare pattern got the bracketed note")
 
-# An empty class (`[]]`) is not a bracketed pattern: still refused, but no bracket note (review 928ec814.2).
+# `[]]` is a class holding only a literal `]`, not the `[x]` trick (review 928ec814.2): still refused, but no bracket note (review 928ec814.2).
 got, err = run("pkill -f 'a[]]'; echo 'a]'")
 if not got or "ALREADY BRACKETED" in err:
     fails += 1

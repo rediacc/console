@@ -18,6 +18,7 @@ import tempfile
 import _hookpath
 
 from rediacc_hooks.guards import _edit_suite
+from rediacc_hooks.guards import block_deploy_target_without_row as guard
 
 _ = _hookpath
 WORLD = pathlib.Path(tempfile.mkdtemp(prefix="test-deploy-target-"))
@@ -149,6 +150,11 @@ CASES = [
     (
         "a cron added to a config already unparseable on disk",
         edit(BROKEN, 'crons = ["17 * * * *"]', 'crons = ["17 * * * *", "0 5 * * *"]'),
+        True,
+    ),
+    (
+        "a NEW config that does not parse, spelling a cron (no before text, review 3e16e7cc.3)",
+        write("workers/account/wrangler.fresh.toml", BROKEN_TEXT + 'crons = ["0 6 * * *"]\n'),
         True,
     ),
     # --- allowed ---
@@ -386,6 +392,18 @@ def main():
         SHELL,
         _edit_suite.Style(says="BLOCKED", width=60, rc=True),
     )
+    # The function's own contract admits a missing before text (review 3e16e7cc.3).
+    try:
+        got = guard.missing_crons(
+            "config", NORTH, None, BROKEN_TEXT + 'crons = ["0 6 * * *"]\n', set()
+        )
+    except AttributeError as exc:
+        print("*** FAIL *** missing_crons(before=None) raised: %s" % exc)
+        total += 1
+    else:
+        if got != ["0 6 * * *", "17 * * * *"]:
+            print("*** FAIL *** missing_crons(before=None) returned %r" % (got,))
+            total += 1
     return _edit_suite.finish(total)
 
 

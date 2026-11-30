@@ -7,6 +7,7 @@ Run: python3 -m pytest .claude/rediacc_hooks/tests/test_wl_bgsweep_livework.py -
 
 from __future__ import annotations
 
+import os
 import time
 
 import pytest
@@ -203,3 +204,23 @@ def test_a_finished_agents_live_work_report_ignores_the_agents_quiet_time():
     later = B.live_work_report(run(rows, stdout, live, quiet(45)))
     assert "aq" in first
     assert first == later
+
+
+def test_save_state_closes_the_descriptor_when_fdopen_fails(tmp_path, monkeypatch):
+    """Review 17b17fdb.2: `mkstemp` hands over an open descriptor, and a failing `fdopen` must not leak it."""
+    closed = []
+    real_close = os.close
+
+    def failing_fdopen(*_args, **_kwargs):
+        raise MemoryError("no file object")
+
+    def spy_close(fd):
+        closed.append(fd)
+        real_close(fd)
+
+    monkeypatch.setattr(B.os, "fdopen", failing_fdopen)
+    monkeypatch.setattr(B.os, "close", spy_close)
+    with pytest.raises(MemoryError):
+        B._save_state(str(tmp_path / "s" / "cpu.json"), {"a": 1})
+    assert len(closed) == 1, closed
+    assert list((tmp_path / "s").iterdir()) == [], "the temp file is removed"

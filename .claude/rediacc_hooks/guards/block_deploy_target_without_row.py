@@ -46,7 +46,7 @@ def missing_crons(kind, rel, before, after, refs):
     # A text that does not parse is read textually (every quoted five-field cron string), never skipped: an edit that broke the config must not let the next one add an uncarried cron (review 7e3a3bcd.2). When either side needs the textual read BOTH get it, so a quoted string the parsed side never counted as a trigger is not "added" by an edit that merely broke the syntax (review 8ae913ed.1).
     if now is None or then is None:
         now = rows.cron_strings(after, kind)
-        then = rows.cron_strings(before, kind)
+        then = rows.cron_strings(before, kind) if before else set()
     added = now - then
     return [c for c in sorted(added) if (rel, c) not in refs]
 

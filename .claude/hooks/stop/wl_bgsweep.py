@@ -353,7 +353,12 @@ def _save_state(path, data):
         # mkstemp opens a fresh 0600 file with O_EXCL: a predictable name in the shared temp dir could be a symlink planted to redirect the write (review ba79b18f.6).
         fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".bgsweep-cpu-", suffix=".tmp")
         try:
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
+            try:
+                f = os.fdopen(fd, "w", encoding="utf-8")
+            except BaseException:
+                os.close(fd)  # fdopen did not take the descriptor over (review 17b17fdb.2)
+                raise
+            with f:
                 json.dump(data, f)
             os.replace(tmp, path)
         except BaseException:
