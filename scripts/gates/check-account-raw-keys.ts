@@ -539,7 +539,7 @@ function loadLocales(dir: string): Map<string, Catalogs> {
 }
 
 async function main(): Promise<void> {
-  requireControls('account-raw-keys controls', controls());
+  requireControls('account-raw-keys controls', controls);
   // `--selftest` adds the three-layer harness that used to be registered ahead of this gate (PLAN-tooling-code-reduction.md D4).
   if (foldedControl(() => import('../__tests__/check-account-raw-keys.control.ts'))) return;
 

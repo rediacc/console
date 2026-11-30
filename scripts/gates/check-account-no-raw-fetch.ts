@@ -431,11 +431,11 @@ function filesUnder(dir: string, base: string): string[] {
 function main(): void {
   if (
     dispatchSelftest('check-account-no-raw-fetch', () =>
-      requireControls('account-no-raw-fetch controls', controls())
+      requireControls('account-no-raw-fetch controls', controls)
     )
   )
     return;
-  requireControls('account-no-raw-fetch controls', controls());
+  requireControls('account-no-raw-fetch controls', controls);
 
   const webSrc = submodulePath('private/account/web/src');
   const client = path.join(webSrc, 'api/client.ts');

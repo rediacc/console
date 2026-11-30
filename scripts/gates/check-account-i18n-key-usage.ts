@@ -421,7 +421,7 @@ export function isUiVacuous(checked: number): boolean {
 }
 
 async function main(): Promise<void> {
-  requireControls('account-i18n-key-usage controls', controls());
+  requireControls('account-i18n-key-usage controls', controls);
   if (process.argv.includes('--selftest')) process.exit(0);
 
   const webSrc = submodulePath('private/account/web/src');

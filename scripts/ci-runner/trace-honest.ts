@@ -1000,11 +1000,8 @@ async function main(argv: string[]): Promise<number> {
     );
     return 0;
   }
+  // repoView throws VACUOUS on a root with no tracked file, so a view here always has a subject (review a33009c0.2).
   const view = repoView(args.root);
-  if (view.files.length === 0) {
-    console.error(`trace-honest: VACUOUS: ${args.root} lists no tracked file; refusing a verdict`);
-    return 1;
-  }
   const cacheRefusal =
     args.mode !== 'sparse' ? moduleCacheRefusal(view.root, view.files, view.gitlinks) : undefined;
   if (cacheRefusal !== undefined) {

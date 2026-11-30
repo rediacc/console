@@ -444,7 +444,7 @@ function controls(): ControlCase[] {
 // ---------------------------------------------------------------- main
 
 function main(): void {
-  requireControls('account-page-reachability controls', controls());
+  requireControls('account-page-reachability controls', controls);
   if (foldedControl(() => import('../__tests__/check-account-page-reachability.control.ts')))
     return;
 

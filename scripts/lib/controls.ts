@@ -112,9 +112,14 @@ export function summarizeControls(cases: ControlCase[], opts: RunControlsOptions
 /**
  * Print the gate's controls heading, run and summarize the cases, and exit 1 when any failed: the step every gate takes before it trusts its own verdict. The three account gates (i18n-key-usage, page-reachability, raw-keys) carried these five lines verbatim until check:ci-shape-duplication counted the third copy (2026-11-29).
  */
-export function requireControls(heading: string, cases: ControlCase[]): void {
+export function requireControls(
+  heading: string,
+  cases: ControlCase[] | (() => ControlCase[])
+): void {
   console.log(heading);
-  if (summarizeControls(cases) !== 0) refuse('controls failed; the gate cannot be trusted');
+  // A thunk is built after the heading is printed, as the pre-helper code did, so a case list that throws or logs while it is built still follows its heading (review 451831fe.2).
+  if (summarizeControls(typeof cases === 'function' ? cases() : cases) !== 0)
+    refuse('controls failed; the gate cannot be trusted');
 }
 
 /**

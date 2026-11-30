@@ -90,6 +90,8 @@ export interface Column {
   line: number;
   /** Null when the column declares no value set. */
   values: string[] | null;
+  /** True when the column names a value set the gate could not resolve in this file (an imported const or type): its words are unknown, so it is a finding and not a pass (review 1c8e3f96.2). */
+  unresolved?: boolean;
 }
 export interface Table {
   name: string;
@@ -171,8 +173,11 @@ function literalArray(n: Node | null): string[] | null {
 
 const snake = (s: string): string => s.replace(/[A-Z]/g, (m) => `_${m.toLowerCase()}`);
 
-/** Every table in one schema module, with each column's value set. Pure. */
-export function parseTables(file: string, src: string): Table[] {
+/** Columns that name states the live-state words are judged on. */
+const STATE_PROPS = /^(state|status|phase)$/i;
+
+/** Every table in one schema module, with each column's value set. Pure. A shape the reader cannot follow (a `sqliteTable` whose name or columns are not inline literals, a column that is no builder call) is pushed to `unread` and never dropped silently (reviews 1c8e3f96.1 and .3). */
+export function parseTables(file: string, src: string, unread: string[] = []): Table[] {
   const ast = parse(file, src);
   const arrays = new Map<string, string[]>();
   const aliases = new Map<string, Node>();
@@ -214,17 +219,28 @@ export function parseTables(file: string, src: string): Table[] {
     let cur: Node | null = value;
     const typed: string[] = [];
     let sawType = false;
+    let unresolvedType = false;
     while (cur && cur.type === 'CallExpression') {
       const callee = child(cur, 'callee');
-      if (callee?.type === 'MemberExpression') {
+      // `.notNull()`, `.$type<T>()` and the other chained methods hang off a call; `t.text('status', ...)` is the builder call itself, reached through a member callee whose object is no call (review 1c8e3f96.3).
+      if (
+        callee?.type === 'MemberExpression' &&
+        child(callee, 'object')?.type === 'CallExpression'
+      ) {
         if (nameOf(child(callee, 'property')) === '$type') {
           sawType = true;
-          for (const p of kids(child(cur, 'typeArguments'), 'params')) typed.push(...typeValues(p));
+          for (const p of kids(child(cur, 'typeArguments'), 'params')) {
+            const got = typeValues(p);
+            if (got.length === 0) unresolvedType = true;
+            typed.push(...got);
+          }
         }
         cur = child(callee, 'object');
         continue;
       }
-      if (!nameOf(callee)) return null;
+      const builder =
+        callee?.type === 'MemberExpression' ? nameOf(child(callee, 'property')) : nameOf(callee);
+      if (!builder) return null;
       const args = kids(cur, 'arguments');
       const name = strOf(args[0] ?? null) ?? snake(prop);
       const opts = args.find((a) => a.type === 'ObjectExpression') ?? null;
@@ -235,7 +251,17 @@ export function parseTables(file: string, src: string): Table[] {
         values = literalArray(v) ?? (nameOf(v) ? (arrays.get(nameOf(v) as string) ?? null) : null);
       }
       if (sawType && typed.length > 0) values = [...new Set([...(values ?? []), ...typed])];
-      return { prop, name, line: lineAt(src, value.start), values };
+      // A value set this file cannot resolve (an enum naming an imported const, a `$type<Imported>()`) matters on a state-shaped column only: other enums and json blobs are typed the same way and hold no live word the gate looks for.
+      const stateShaped = STATE_PROPS.test(prop) || STATE_PROPS.test(name);
+      const enumNamed = opts !== null && kids(opts, 'properties').some((p) => keyOf(p) === 'enum');
+      const unresolved = stateShaped && values === null && (enumNamed || unresolvedType);
+      return {
+        prop,
+        name,
+        line: lineAt(src, value.start),
+        values,
+        ...(unresolved ? { unresolved } : {}),
+      };
     }
     return null;
   };
@@ -246,14 +272,28 @@ export function parseTables(file: string, src: string): Table[] {
     const args = kids(n, 'arguments');
     const name = strOf(args[0] ?? null);
     const cols = args[1];
-    if (!name || !cols || cols.type !== 'ObjectExpression') return undefined;
+    if (!name || !cols || cols.type !== 'ObjectExpression') {
+      unread.push(
+        `${file}:${lineAt(src, n.start)}: a sqliteTable call whose name or columns are not an inline string and object literal, so its columns are not judged`
+      );
+      return undefined;
+    }
     const columns: Column[] = [];
     for (const p of kids(cols, 'properties')) {
       const prop = keyOf(p);
       const v = child(p, 'value');
-      if (!prop || !v) continue;
+      if (!prop || !v) {
+        unread.push(
+          `${file}:${lineAt(src, p.start)}: a column entry of table ${name} that is a spread or has no readable key, so it is not judged`
+        );
+        continue;
+      }
       const col = columnOf(prop, v);
       if (col) columns.push(col);
+      else
+        unread.push(
+          `${file}:${lineAt(src, p.start)}: column ${name}.${prop} is not a builder call the gate can read, so it is not judged`
+        );
     }
     tables.push({ name, file, line: lineAt(src, n.start), columns });
     return false;
@@ -471,8 +511,17 @@ export function scheduledPath(
     return undefined;
   });
   if (!scheduled) return null;
-  const hit = new RegExp(`\\bnew\\s+${cls}\\s*\\(`);
-  const call = new RegExp(`\\.${method}\\s*\\(`);
+  // The call must hang off the instance: `new Cls(...).method(` (one level of nested parentheses in the arguments), or `x = new Cls(...)` and then `x.method(`; an unrelated `.method(` in the same function does not count (review 1c8e3f96.4).
+  const chained = new RegExp(
+    `\\bnew\\s+${cls}\\s*\\((?:[^()]|\\([^()]*\\))*\\)\\s*\\.${method}\\s*\\(`
+  );
+  const bound = new RegExp(`\\b(\\w+)\\s*=\\s*new\\s+${cls}\\s*\\(`, 'g');
+  const reaches = (body: string): boolean => {
+    if (chained.test(body)) return true;
+    for (const m of body.matchAll(bound))
+      if (new RegExp(`\\b${m[1]}\\s*\\.${method}\\s*\\(`).test(body)) return true;
+    return false;
+  };
   const calls = (body: Node): string[] => {
     const out: string[] = [];
     walk(body, (n) => {
@@ -489,7 +538,7 @@ export function scheduledPath(
   while (queue.length > 0) {
     const { node, path: p } = queue.shift() as { node: Node; path: string[] };
     const body = src.slice(node.start, node.end);
-    if (hit.test(body) && call.test(body)) return p;
+    if (reaches(body)) return p;
     for (const name of calls(node)) {
       if (seen.has(name)) continue;
       seen.add(name);
@@ -526,6 +575,12 @@ export function judge(
 
   for (const t of tables)
     for (const c of t.columns) {
+      if (c.unresolved) {
+        v.problems.push(
+          `${t.file}:${c.line}: ${t.name}.${c.name} names a value set the gate cannot resolve in this file (an imported const or type), so a live word in it would pass; declare the values inline or in this module`
+        );
+        continue;
+      }
       if (!c.values) continue;
       const key = `${t.name}.${c.name}`;
       const live = c.values.filter((x) => (LIVE_WORDS as readonly string[]).includes(x));
@@ -848,6 +903,79 @@ export function controls(): ControlCase[] {
   }
   add('a schema oxc cannot parse fails instead of reading as no tables', threw);
 
+  // Reviews 1c8e3f96.1-.4: a shape the reader cannot follow is a finding, a member-callee builder is read, and the call must hang off the constructed instance.
+  const dropped: string[] = [];
+  parseTables(
+    'schema.ts',
+    `${FIX_SCHEMA}\nconst cols = {};\nexport const shared = sqliteTable('shared', cols);\nexport const spread = sqliteTable('spread', { ...cols, a: text('a') });\nexport const odd = sqliteTable('odd', { b: 5 });`,
+    dropped
+  );
+  add(
+    'a sqliteTable with non-inline columns, a spread entry and a non-builder column are each named, never dropped',
+    dropped.length === 3 &&
+      dropped.some((d) => d.includes("'shared'") === false && d.includes('inline string')) &&
+      dropped.some((d) => d.includes('spread or has no readable key')) &&
+      dropped.some((d) => d.includes('odd.b')),
+    dropped
+  );
+  const viaMember = run(
+    `${FIX_SCHEMA}\nexport const m = sqliteTable('m', { status: t.text('status', { enum: ['running', 'ok'] }) });`
+  );
+  add(
+    'a column built through a member callee (t.text(...)) is read and its live word is a finding',
+    viaMember.unleased.some((u) => u.table.name === 'm' && u.column.name === 'status'),
+    viaMember.unleased
+  );
+  const imported = run(
+    `${FIX_SCHEMA}\nexport const im = sqliteTable('im', { status: text('status', { enum: IMPORTED_STATES }) });`
+  );
+  add(
+    'an enum naming a const this module does not declare is a finding, not a pass',
+    imported.problems.some((p) => p.includes('im.status') && p.includes('cannot resolve')),
+    imported.problems
+  );
+  const importedType = run(
+    `${FIX_SCHEMA}\nexport const it = sqliteTable('it', { phase: text('phase').$type<Imported>() });`
+  );
+  add(
+    'a $type<Imported>() on a state-shaped column is a finding, and on a json blob column is not',
+    importedType.problems.some((p) => p.includes('it.phase')) &&
+      !run(
+        `${FIX_SCHEMA}\nexport const blob = sqliteTable('blob', { data: text('data', { mode: 'json' }).$type<Imported>() });`
+      ).problems.some((p) => p.includes('blob.data')),
+    importedType.problems
+  );
+  const strayCall = run(
+    FIX_SCHEMA,
+    FIX_LEASE,
+    [invite],
+    FIX_SERVICE,
+    FIX_ENTRY.replace(
+      'await new JobService(db(env)).purgeExpired();',
+      'new JobService(db(env)); await other.purgeExpired();'
+    )
+  );
+  add(
+    'an unrelated .purgeExpired( beside a bare new JobService( does not reach the reconciler',
+    strayCall.problems.some((p) => p.includes('no function the scheduled handler')),
+    strayCall.problems
+  );
+  const viaVar = run(
+    FIX_SCHEMA,
+    FIX_LEASE,
+    [invite],
+    FIX_SERVICE,
+    FIX_ENTRY.replace(
+      'await new JobService(db(env)).purgeExpired();',
+      'const svc = new JobService(db(env)); await svc.purgeExpired();'
+    )
+  );
+  add(
+    'a variable bound to the new instance and called is reached',
+    viaVar.problems.length === 0 && viaVar.leased.length === 1,
+    viaVar
+  );
+
   add('more class entries than the ceiling fails', ceilingProblems(7, 6, 'f').length === 1);
   add(
     'fewer class entries than the ceiling fails until it is lowered',
@@ -895,11 +1023,11 @@ function tsFiles(dir: string): string[] {
 function main(): void {
   if (
     dispatchSelftest('check-account-live-state-leases', () =>
-      requireControls('account-live-state-leases controls', controls())
+      requireControls('account-live-state-leases controls', controls)
     )
   )
     return;
-  requireControls('account-live-state-leases controls', controls());
+  requireControls('account-live-state-leases controls', controls);
 
   const acct = submodulePath('private/account');
   const srcDir = path.join(acct, 'src');
@@ -926,7 +1054,10 @@ function main(): void {
     .readdirSync(dbDir)
     .filter((f) => /schema\.ts$/.test(f) && !f.endsWith('.d.ts'))
     .map((f) => path.join(dbDir, f));
-  const tables = schemaFiles.flatMap((f) => parseTables(rel(f), fs.readFileSync(f, 'utf8')));
+  const unread: string[] = [];
+  const tables = schemaFiles.flatMap((f) =>
+    parseTables(rel(f), fs.readFileSync(f, 'utf8'), unread)
+  );
   const { specs, problems: leaseProblems } = parseLeasedStates(
     rel(leaseFile),
     fs.readFileSync(leaseFile, 'utf8')
@@ -970,6 +1101,7 @@ function main(): void {
   const problems = [
     ...leaseProblems,
     ...shapeProblems,
+    ...unread,
     ...ceilingProblems(entries.length, CEILING, classRel),
     ...v.problems,
   ];

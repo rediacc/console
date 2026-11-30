@@ -7947,7 +7947,15 @@ export const GATES: readonly GateSpec[] = [
     slow: true, // ~41 s measured 2026-11-28 (24 scripts, 31 buckets, 23 queues, the two control databases)
     budgetS: 90,
     gate: true,
-    paths: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
+    // DECLARED, NOT TRACED (the gate is whole-tree under trace and its baseline refuses a new id): the files cf_leftovers.py reads, so a change to the inventory, its baseline, a deploy config or regions.json selects the gate under --changed (review e64802e6.1).
+    paths: [
+      '.ci/config/cloud-inventory.json',
+      '.ci/policy/cf-leftovers-baseline.json',
+      '.ci/rediacc_ci/housekeeping/cf_leftovers.py',
+      'private/account',
+      'regions.json',
+      'workers/*/wrangler*.toml',
+    ],
     pathsOrigin: 'declared',
     leaves: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
     ci: {
@@ -7969,7 +7977,15 @@ export const GATES: readonly GateSpec[] = [
     slow: true, // the same one listing as check:ci-cf-inventory, ~41 s measured 2026-11-28
     budgetS: 90,
     gate: true,
-    paths: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
+    // DECLARED, NOT TRACED: the same files as check:ci-cf-inventory (review e64802e6.1).
+    paths: [
+      '.ci/config/cloud-inventory.json',
+      '.ci/policy/cf-leftovers-baseline.json',
+      '.ci/rediacc_ci/housekeeping/cf_leftovers.py',
+      'private/account',
+      'regions.json',
+      'workers/*/wrangler*.toml',
+    ],
     pathsOrigin: 'declared',
     leaves: ['.ci/rediacc_ci/housekeeping/cf_leftovers.py'],
     ci: {
@@ -18813,7 +18829,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Retention knob parity',
     },
   },
-  // A hand entry hopping through package.json, not a header-only one: a header-only .ts gate runs `npx tsx scripts/gates/...` straight from its workflow step, and check:ci-scope-scripts-reachability then requires the file to force full CI (scope-map.cjs classifies it 'reduced'). No `paths`: the gate reads the registry and all 13 locale pages, so it is always selected.
+  // A hand entry hopping through package.json, not a header-only one: a header-only .ts gate runs `npx tsx scripts/gates/...` straight from its workflow step, and check:ci-scope-scripts-reachability then requires the file to force full CI (scope-map.cjs classifies it 'reduced'). Its `paths` are traced (PLAN-ciquick-gate-contract K1): the registry, the 13 locale pages and the modules the gate imports, so a change to any of them selects it and check:ci-gate-paths-honest holds the set to what the gate reads.
   {
     id: 'check:ci-mcp-docs-parity',
     run: 'npm run check:ci-mcp-docs-parity',

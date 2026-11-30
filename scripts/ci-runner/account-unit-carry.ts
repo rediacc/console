@@ -290,7 +290,7 @@ export function record(repoRoot: string): number {
   return Object.keys(passed).length;
 }
 
-/** The per-unit carry controls; run.ts --selftest calls it so the runner selftest covers them (PLAN-ciquick-gate-contract K7). */
+/** The per-unit carry controls as an exit status, for this file's own `--selftest` entry; run.ts --selftest calls `accountUnitCarryCounted` instead, so the runner selftest covers them and counts every assertion (PLAN-ciquick-gate-contract K7). */
 export function accountUnitCarrySelftest(): number {
   return accountUnitCarryCounted().failures === 0 ? 0 : 1;
 }

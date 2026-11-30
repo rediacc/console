@@ -754,7 +754,11 @@ function readPackumentOver(
   timeoutMs = 5000
 ): Promise<Packument | null> {
   return new Promise<Packument | null>((resolve) => {
+    let said = false;
     const died = (how: string): void => {
+      // 'aborted' and 'close' both fire for one aborted response: say it once (review 0bb51312.2).
+      if (said) return;
+      said = true;
       console.error(`check-deps: registry read of ${url} ended early (${how}); read as no answer`);
       resolve(null);
     };
@@ -3674,8 +3678,8 @@ async function selftest(): Promise<void> {
       server.close();
     }
     expect(
-      'registry read: a response that dies mid-body settles null and names the early end, never an unsettled promise',
-      outcome === null && noted.some((l) => l.includes('ended early')),
+      'registry read: a response that dies mid-body settles null and names the early end once, never an unsettled promise',
+      outcome === null && noted.filter((l) => l.includes('ended early')).length === 1,
       `${String(outcome)} ${noted.join(' | ')}`
     );
     const drained = spawnSync(

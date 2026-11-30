@@ -1772,6 +1772,24 @@ const CASES: Record<string, Case> = {
       },
     ];
   },
+  async uncommitted(m) {
+    // Review b6dd42b3.1: the zero-plan branch of apply() names an earlier finished run's uncommitted writes, driven through the CLI rather than the txn library alone.
+    const fx = fixtureTree();
+    const first = await runCli(['bump', 'embed:tool'], withMutant(fx, m));
+    const again = await runCli(['bump', 'embed:tool'], withMutant(fx, m));
+    const clean = await runCli(['bump', 'embed:tool'], withMutant(fixtureTree(), m));
+    return [
+      {
+        name: "bump: a second run with nothing to write names the first run's uncommitted writes",
+        ok:
+          first.rc === 0 &&
+          again.err.includes('UNCOMMITTED ') &&
+          again.err.includes('this run wrote none of them') &&
+          !clean.err.includes('UNCOMMITTED'),
+        detail: `first=${first.rc} ${first.err} | again=${again.rc} ${again.err} | clean=${clean.err}`,
+      },
+    ];
+  },
   async ledger(m) {
     const bumpTwice = async (peer: boolean) => {
       const fx = fixtureTree();

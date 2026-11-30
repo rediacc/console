@@ -780,7 +780,11 @@ export interface CouldHit {
  * provider reads stay out, which keeps another session's scratch files from reading as drift. Returns the staged paths
  * and a restore function; with nothing to stage it changes nothing.
  */
-function viewUntrackedInputsAsStaged(root: string): { staged: string[]; restore: () => void } {
+function viewUntrackedInputsAsStaged(
+  root: string,
+  /** The control seam: a throwing copy proves the failure path removes its temp directory (review 12ddf0a9.1). */
+  copy: (from: string, to: string) => void = fs.copyFileSync
+): { staged: string[]; restore: () => void } {
   const others = execFileSync(
     'git',
     ['-C', root, 'ls-files', '-z', '--others', '--exclude-standard'],
@@ -812,7 +816,7 @@ function viewUntrackedInputsAsStaged(root: string): { staged: string[]; restore:
         encoding: 'utf-8',
       }
     ).trim();
-    fs.copyFileSync(real, index);
+    copy(real, index);
     execFileSync('git', ['-C', root, 'add', '--', ...staged.map((f) => `:(literal)${f}`)], {
       env: { ...process.env, GIT_INDEX_FILE: index },
     });
@@ -1510,6 +1514,26 @@ function selftest(): number {
         !planted.stderr.includes('DRIFT'),
       { status: planted.status, stderr: planted.stderr.slice(0, 300) }
     );
+    // Review 12ddf0a9.1: a copy that throws removes the temp directory and puts GIT_INDEX_FILE back; without the cleanup the directory is left behind.
+    const tmpDirs = (): string[] =>
+      fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('gen-docs-index-'));
+    const dirsBefore = new Set(tmpDirs());
+    const indexBefore = process.env.GIT_INDEX_FILE;
+    let threw = false;
+    try {
+      viewUntrackedInputsAsStaged(ROOT, () => {
+        throw new Error('selftest: forced copy failure');
+      });
+    } catch {
+      threw = true;
+    }
+    ck(
+      'CONTROL: a failing index copy rethrows, leaves no gen-docs-index directory and restores GIT_INDEX_FILE',
+      threw &&
+        tmpDirs().every((n) => dirsBefore.has(n)) &&
+        process.env.GIT_INDEX_FILE === indexBefore,
+      { threw, leaked: tmpDirs().filter((n) => !dirsBefore.has(n)) }
+    );
     // Review 7e682a29.2: the note counts what any untracked input would move, so the planted file itself is shown to be the one the view stages (the printed list is cut at five).
     const view = viewUntrackedInputsAsStaged(ROOT);
     view.restore();
@@ -1521,15 +1545,32 @@ function selftest(): number {
     // Review 002e779c.1 / 4c5449ca.1: `--write` judges the committed tree too. Had it judged the plant, its rows would differ from the ones `--check` just accepted and it would print `wrote`.
     // Only over a tree `--check` accepted: on a drifted one `--write` would legitimately write, and a selftest must not rewrite documents to find that out.
     if (planted.status === 0) {
+      // A regressed writer must not leave the committed documents rewritten by a selftest (review 12ddf0a9.2): every markdown file is read first and put back when `--write` changed it, and the control then fails.
+      const docs = new Map<string, Buffer>();
+      for (const f of execFileSync('git', ['-C', ROOT, 'ls-files', '-z', '--', '*.md'], {
+        encoding: 'utf-8',
+        maxBuffer: 64 * 1024 * 1024,
+      })
+        .split('\0')
+        .filter((f) => f !== ''))
+        docs.set(f, fs.readFileSync(path.join(ROOT, f)));
       const written = spawnSync(
         process.execPath,
         [path.join(ROOT, 'scripts/gen/gen-docs.ts'), '--write'],
         { cwd: ROOT, encoding: 'utf-8' }
       );
+      const changed: string[] = [];
+      for (const [f, bytes] of docs) {
+        const now = fs.readFileSync(path.join(ROOT, f));
+        if (!now.equals(bytes)) {
+          fs.writeFileSync(path.join(ROOT, f), bytes);
+          changed.push(f);
+        }
+      }
       ck(
         'CONTROL: --write does not rewrite a region for an untracked provider input',
-        written.status === 0 && !written.stdout.includes('wrote'),
-        { status: written.status, stdout: written.stdout.slice(0, 300) }
+        written.status === 0 && !written.stdout.includes('wrote') && changed.length === 0,
+        { status: written.status, stdout: written.stdout.slice(0, 300), restored: changed }
       );
     }
   } finally {

@@ -472,21 +472,40 @@ function assertScanNonEmpty(matched: number, globs: number, root: string): void 
     throw new Error(`VACUOUS: the ${globs} scan globs matched no file under ${root}`);
 }
 
-/** Runs on every invocation (review a33009c0.3): the refusal fires on an empty scan and stays quiet on a non-empty one, so deleting the guard or inverting it fails the gate itself. */
+/** The set of scanned files, refusing an empty scan. Main and the control both go through it (review 0bb51312.1): `list` yields a glob's matches and `fail` ends the run, so the control drives the same collect-then-refuse path with a fake lister and a recording `fail`. */
+function collectScan(
+  globs: readonly string[],
+  list: (glob: string) => string[],
+  root: string,
+  fail: (message: string) => void
+): Set<string> {
+  const seen = new Set<string>();
+  for (const g of globs) for (const file of list(g)) seen.add(file);
+  try {
+    assertScanNonEmpty(seen.size, globs.length, root);
+  } catch (e) {
+    fail(`FATAL: ${(e as Error).message}`);
+  }
+  return seen;
+}
+
+/** Runs on every invocation (review a33009c0.3): the refusal fires on an empty scan and stays quiet on a non-empty one, through `collectScan` itself, so deleting the guard, bypassing it or inverting it fails the gate itself. */
 function vacuityControl(): void {
-  let fired = false;
-  try {
-    assertScanNonEmpty(0, 1, '<control>');
-  } catch {
-    fired = true;
-  }
-  let quiet = true;
-  try {
-    assertScanNonEmpty(1, 1, '<control>');
-  } catch {
-    quiet = false;
-  }
-  if (!fired || !quiet) {
+  const refusals: string[] = [];
+  collectScan(
+    ['<control>'],
+    () => [],
+    '<control>',
+    (m) => refusals.push(m)
+  );
+  const quietRefusals: string[] = [];
+  collectScan(
+    ['<control>'],
+    () => ['one'],
+    '<control>',
+    (m) => quietRefusals.push(m)
+  );
+  if (refusals.length !== 1 || quietRefusals.length !== 0) {
     console.error(
       'FATAL: the empty-scan refusal does not behave (it must refuse 0 files and admit 1)'
     );
@@ -524,19 +543,16 @@ function main() {
     filesSkippedAllowlist: [],
   };
 
-  const seenFiles = new Set<string>();
-  for (const g of SCAN_GLOBS) {
-    for (const file of globSync(g, { cwd: repoRoot, nodir: true, absolute: true })) {
-      seenFiles.add(file);
+  const seenFiles = collectScan(
+    SCAN_GLOBS,
+    (g) => globSync(g, { cwd: repoRoot, nodir: true, absolute: true }),
+    repoRoot,
+    (message) => {
+      console.error(message);
+      process.exit(2);
     }
-  }
+  );
   result.filesScanned = seenFiles.size;
-  try {
-    assertScanNonEmpty(seenFiles.size, SCAN_GLOBS.length, repoRoot);
-  } catch (e) {
-    console.error(`FATAL: ${(e as Error).message}`);
-    process.exit(2);
-  }
 
   // Track per-file fallback notice (one INFO line per non-EU language file).
   const fallbackFiles = new Map<string, ContentLang>();

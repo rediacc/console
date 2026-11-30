@@ -1578,7 +1578,10 @@ export function fold(
       `reads untracked cache state (${attr.cacheState.join(', ')}), so its verdict can move with no tracked input moving; a carry-exempt.json candidate`
     );
   const uncovered = uncoveredBuildOutput(attr.buildOutput, closure);
-  if (uncovered.length > 0) {
+  const unproducedOnly =
+    uncovered.length > 0 && uncovered.every((b) => producerOf(b) === undefined);
+  // A carry-exempt `cache` row stands for output CI has too and no manifest node builds, which is what the refusal below tells such a gate to do (review c674b375.1): its hash is null, so no hash has to move when that output does. Output WITH a producer outside the needs is still refused.
+  if (uncovered.length > 0 && !(unproducedOnly && waives('cache'))) {
     const shown = `${uncovered.slice(0, 3).join(', ')}${uncovered.length > 3 ? `, and ${uncovered.length - 3} more` : ''}`;
     const unproduced = attr.buildOutput.filter((b) => producerOf(b) === undefined);
     // Every uncovered read has no producer: a whole-tree hash covers tracked files only, so it would not move with them either. Local state a clean checkout never has (a dev tree's stray directories, a restored media cache) is the usual cause, and a lease is the clean tree to trace in.
@@ -1811,11 +1814,11 @@ export interface TraceRun {
  */
 export const COLD_CACHE_ENV: Readonly<Record<string, string>> = { VITEST_FS_MODULE_CACHE: '0' };
 
-/** The tracked vitest configs (vitest.config.* / vite.config.*) whose text sets `fsModuleCache` itself, which would override COLD_CACHE_ENV and let a warm cache shrink a trace again. `fsModuleCachePath` is only a location and is not matched. */
+/** The tracked vitest configs (vitest.config.* / vite.config.*) whose text sets `fsModuleCache` itself, which would override COLD_CACHE_ENV and let a warm cache shrink a trace again. `fsModuleCachePath` is only a location and is not matched (the name must be followed, with an optional closing quote, by `:` or `=`), and a quoted key (`"fsModuleCache": true`) is. */
 export function moduleCacheOverrides(files: readonly { rel: string; text: string }[]): string[] {
   return files
     .filter(({ rel }) => /(^|\/)vite(st)?\.config\.[cm]?[jt]s$/.test(rel))
-    .filter(({ text }) => /\bfsModuleCache\b(?!Path)\s*[:=]/.test(text))
+    .filter(({ text }) => /\bfsModuleCache["']?\s*[:=]/.test(text))
     .map(({ rel }) => rel);
 }
 
@@ -1841,15 +1844,21 @@ export function moduleCacheRefusal(
   if (unlisted.length > 0) {
     return `cannot list the tracked files of submodule(s) ${unlisted.join(', ')}, so a vitest config there that sets fsModuleCache cannot be ruled out; fix the checkout (git -C <submodule> ls-files) and trace again`;
   }
+  const unreadable: string[] = [];
   const files = [...tracked, ...inSubmodules]
     .filter((rel) => /(^|\/)vite(st)?\.config\.[cm]?[jt]s$/.test(rel))
     .flatMap((rel) => {
       try {
         return [{ rel, text: fs.readFileSync(path.join(root, rel), 'utf8') }];
       } catch {
+        unreadable.push(rel);
         return [];
       }
     });
+  // Fail closed: a tracked config that cannot be read (EACCES, a directory, a broken symlink) could set fsModuleCache, so it refuses the trace rather than reading as no config (review 09a82734.2).
+  if (unreadable.length > 0) {
+    return `cannot read the tracked vitest/vite config(s) ${unreadable.join(', ')}, so one that sets fsModuleCache cannot be ruled out; make them readable and trace again`;
+  }
   const over = moduleCacheOverrides(files);
   if (over.length === 0) return undefined;
   return `${over.join(', ')} set${over.length === 1 ? 's' : ''} fsModuleCache in config, which beats the VITEST_FS_MODULE_CACHE=0 every trace exports, so a warm module cache would shrink the traced read set below what a cold CI checkout reads. Remove the setting (a cold trace needs the env to win).`;
@@ -2065,7 +2074,7 @@ async function traceIn(
 const FAILURE_LINE = /(^|\s)(FAIL|FAILED|×|✗)\s|AssertionError|^\s*Error: /;
 
 /**
- * What a red gate's output shows under the trace: the lines naming what failed (at most 12, in order), then the last 15 lines. The last 15 alone ended inside npm's lifecycle error for a red check:test-cli (2026-11-29, PR-TASK 79b7e92e), so the failing test was never named and the red could not be told from a flake.
+ * What a red gate's output shows under the trace (it is computed for every traced run and shown only for a non-zero exit, path-trace.ts and trace-honest.ts print it behind that check): the lines naming what failed (at most 12, in order), then the last 15 lines. The last 15 alone ended inside npm's lifecycle error for a red check:test-cli (2026-11-29, PR-TASK 79b7e92e), so the failing test was never named and the red could not be told from a flake.
  */
 export function outputTailOf(output: string): string {
   const lines = output.split('\n');
@@ -3394,6 +3403,26 @@ async function selftest(): Promise<number> {
       vjm.unproduced === undefined,
     'a verdict whose only reason is unproduced untracked output names it as unproduced and points at a clean tree; CONTROL: one that a missing needs edge also explains does not'
   );
+  // Review c674b375.1: the refusal's own advice (a carry-exempt `cache` row) clears output no manifest node builds, and nothing else.
+  const unproducedAttr = {
+    ...attribute(mk(['a/one.txt']), view),
+    buildOutput: ['packages/json/dist/x.json'],
+  };
+  const vjCache = fold(unproducedAttr, view, [], { waive: 'cache' });
+  const vjNetwork = fold(unproducedAttr, view, [], { waive: 'network' });
+  const vjMixed = fold(
+    {
+      ...unproducedAttr,
+      buildOutput: ['packages/json/dist/x.json', 'packages/www/dist/index.html'],
+    },
+    view,
+    [],
+    { waive: 'cache' }
+  );
+  check(
+    vjCache.kind === 'paths' && vjNetwork.kind === 'whole-tree' && vjMixed.kind === 'whole-tree',
+    'a carry-exempt cache kind clears build output no manifest node builds; CONTROL: kind network does not, and output that has a producer outside the needs still refuses'
+  );
   const vc = fold(
     { ...attribute(mk(['a/one.txt']), view), cacheState: ['.ci/cache/x.json'] },
     view,
@@ -3989,6 +4018,13 @@ async function selftest(): Promise<number> {
   );
   check(
     moduleCacheOverrides([
+      { rel: 'w/vitest.config.ts', text: '{ "fsModuleCache": true }' },
+      { rel: 'w/vite.config.js', text: "{ 'fsModuleCache' : false }" },
+    ]).length === 2,
+    'review 09a82734.3: a quoted fsModuleCache key (JSON-shaped or single-quoted) is named as an override'
+  );
+  check(
+    moduleCacheOverrides([
       { rel: 'w/vitest.config.ts', text: 'test: { fsModuleCachePath: "/c" }' },
       { rel: 'scripts/notes.ts', text: 'fsModuleCache: true' },
       { rel: 'w/vitest.config.ts.bak', text: 'fsModuleCache: true' },
@@ -4015,6 +4051,16 @@ async function selftest(): Promise<number> {
           'cannot list the tracked files of submodule(s) no-such-submodule-dir'
         ) === true,
         `review 09a82734.1: a submodule whose ls-files fails refuses the trace, never passes it (${unreadable ?? 'no refusal'})`
+      );
+      // A tracked config that cannot be read (here, a directory where the file should be) refuses the trace.
+      fs.rmSync(path.join(cdir, 'vitest.config.ts'));
+      fs.mkdirSync(path.join(cdir, 'vitest.config.ts'));
+      const unreadableConfig = moduleCacheRefusal(cdir, ['vitest.config.ts']);
+      check(
+        unreadableConfig?.startsWith(
+          'cannot read the tracked vitest/vite config(s) vitest.config.ts'
+        ) === true,
+        `review 09a82734.2: an unreadable tracked vitest config refuses the trace, never reads as no config (${unreadableConfig ?? 'no refusal'})`
       );
     } finally {
       fs.rmSync(cdir, { recursive: true, force: true });

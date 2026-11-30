@@ -511,3 +511,60 @@ def test_a_reason_that_looks_like_a_template_is_not_substituted(reason):
     assert "ENTRY-42" in rejection.message
     # The literal braces from the reason survive verbatim inside the quoted copy.
     assert '"%s"' % reason in rejection.message or '"%s"' % reason in rejection.message
+
+
+# --------------------------------------------------------------------------- 5. scripts/lib/controls.ts requireControls, failure path and heading order (reviews 451831fe.1 and .2) ---------------------------------------------------------------------------
+# The gates' own control runs only drive the passing path. These cases run the helper in a child `tsx` process: a failing case exits 1 naming the refusal on stderr, a passing list exits 0, and a case list given as a thunk is built after the heading is printed.
+
+REQUIRE_CONTROLS_TS = paths.from_root("scripts", "lib", "controls.ts")
+TSX_BIN = paths.from_root("node_modules", ".bin", "tsx")
+
+
+def _run_require_controls(tmp_path: pathlib.Path, body: str) -> subprocess.CompletedProcess[str]:
+    script = tmp_path / "probe.ts"
+    script.write_text(
+        "import { requireControls } from '%s';\n%s\n" % (REQUIRE_CONTROLS_TS, body),
+        encoding="utf-8",
+    )
+    return subprocess.run(
+        ["node", str(TSX_BIN), str(script)],
+        cwd=paths.repo_root(),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
+    )
+
+
+@pytest.mark.skipif(not _tsx_available(), reason="tsx is not installed in this tree")
+def test_require_controls_a_failing_case_exits_one_and_names_the_refusal(
+    tmp_path: pathlib.Path,
+) -> None:
+    done = _run_require_controls(
+        tmp_path, "requireControls('probe controls', [{ name: 'bad', ok: false }]);"
+    )
+    assert done.returncode == 1
+    assert "controls failed; the gate cannot be trusted" in done.stderr
+    assert done.stdout.startswith("probe controls")
+
+
+@pytest.mark.skipif(not _tsx_available(), reason="tsx is not installed in this tree")
+def test_require_controls_control_a_passing_list_exits_zero(tmp_path: pathlib.Path) -> None:
+    done = _run_require_controls(
+        tmp_path, "requireControls('probe controls', [{ name: 'good', ok: true }]);"
+    )
+    assert done.returncode == 0, done.stderr
+    assert "1 controls passed" in done.stdout
+
+
+@pytest.mark.skipif(not _tsx_available(), reason="tsx is not installed in this tree")
+def test_require_controls_a_thunk_is_built_after_the_heading(tmp_path: pathlib.Path) -> None:
+    body = (
+        "requireControls('probe heading', () => {\n"
+        "  console.log('building the cases');\n"
+        "  return [{ name: 'good', ok: true }];\n"
+        "});"
+    )
+    done = _run_require_controls(tmp_path, body)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout.index("probe heading") < done.stdout.index("building the cases")
