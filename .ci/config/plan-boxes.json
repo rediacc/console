@@ -3013,28 +3013,28 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 12,
-      "done": 6,
+      "open": 8,
+      "done": 10,
       "open_sigs": [
         "00501d2c",
         "14961e2b",
         "502fbd51",
         "5bfea3c5",
-        "7d9308a5",
-        "81a54669",
         "8515108d",
-        "a555b1a3",
         "c99b2f09",
         "dacb49c1",
-        "e50a4872",
-        "ee00344d"
+        "e50a4872"
       ],
       "done_sigs": [
         "0688df9d",
         "3baa14f3",
+        "7d9308a5",
+        "81a54669",
         "a0d6db29",
+        "a555b1a3",
         "aec3fc44",
         "e3579223",
+        "ee00344d",
         "f110e1e0"
       ]
     },
