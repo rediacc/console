@@ -113,9 +113,11 @@ import {
   openGrant,
   replyFold,
   type StartedJob,
+  ToolRunLog,
   toolRequestId,
   turnEffortOf,
 } from './ai-chat-tools.js';
+import { chatFeedbackHost } from './ai-feedback-host.js';
 import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js';
 import { type ChatRequest, ChatRequestSchema, TestRequestSchema } from './ai-request-schemas.js';
 import {
@@ -431,8 +433,10 @@ export function registerAiRoutes(
     conversationId: string,
     forward: ChatToolHost['forward'],
     gate: AiToolGate,
-    forensicsTicket?: string
+    forensicsTicket?: string,
+    runLog?: ToolRunLog
   ): ChatToolHost => ({
+    ...(runLog ? { runLog } : {}),
     ...(forensicsTicket ? { forensicsTicket: new ForensicsTicket(forensicsTicket) } : {}),
     deps,
     busy: ai.chat?.busy ?? chatBusy,
@@ -472,6 +476,7 @@ export function registerAiRoutes(
     const messages = messagesOf(body);
     if (io.resume) messages.push({ role: 'user', content: io.resume });
     const usage = turnUsage(built.name, profile, body.conversationId);
+    const runLog = new ToolRunLog();
     await runAiTurn({
       model,
       tools: chatTools(
@@ -480,9 +485,18 @@ export function registerAiRoutes(
           body.conversationId,
           io.forward,
           chatGate(session, profile, body),
-          body.forensicsTicket
+          body.forensicsTicket,
+          runLog
         )
       ),
+      feedback: chatFeedbackHost({
+        conversationId: body.conversationId,
+        flags: body.feedbackOffers,
+        runLog,
+        model,
+        profile,
+        abortSignal: io.signal,
+      }),
       messages,
       context: ledgerOf(chatResultsOf(session, body.conversationId).list()),
       commandLineOf,

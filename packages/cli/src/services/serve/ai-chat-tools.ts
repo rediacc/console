@@ -192,6 +192,42 @@ export interface ChatToolHost {
   forensicsTicket?: ForensicsTicket;
   /** The conversation's stored results; {@link chatResultsOf} of the session when absent. */
   results?: ResultScope;
+  /** Remembers each finished tool run so the bug-report offer can read it back (AF4). */
+  runLog?: ToolRunLog;
+}
+
+/** One finished tool run, as the bug-report offer reads it: the outcome and the end of what it printed. */
+interface ToolRunRecord {
+  pathKey: string;
+  state: 'succeeded' | 'failed';
+  exitCode: number;
+  errorCode?: string;
+  tail: string;
+}
+
+/** The runs of one turn by request id; never params, and bounded by the 12 tool steps of a turn. */
+export class ToolRunLog {
+  private readonly runs = new Map<string, ToolRunRecord>();
+
+  record(runId: string, run: ToolRunRecord): void {
+    this.runs.set(runId, run);
+  }
+
+  read(runId: string): ToolRunRecord | undefined {
+    return this.runs.get(runId);
+  }
+}
+
+/** The finished run an `AiToolResult` describes; undefined for a call that never ran. */
+function runRecordOf(pathKey: string, result: AiToolResult): ToolRunRecord | undefined {
+  if (result.status !== 'ok' && result.status !== 'failed') return undefined;
+  return {
+    pathKey,
+    state: result.status === 'ok' ? 'succeeded' : 'failed',
+    exitCode: result.exitCode,
+    ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+    tail: result.raw ?? result.output,
+  };
 }
 
 /** The stored tool results of one principal's conversation, in the executor's shared store. */
@@ -315,11 +351,17 @@ export function chatTools(host: ChatToolHost): ToolSet {
     tools[entry.name] = tool({
       description: entry.description,
       inputSchema: jsonSchema<Record<string, unknown>>(entry.inputSchema),
-      execute: (input, options) =>
-        runChatTool(turnHost, entry, input, {
+      execute: async (input, options) => {
+        const result = await runChatTool(turnHost, entry, input, {
           toolCallId: options.toolCallId,
           ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
-        }),
+        });
+        const record = host.runLog ? runRecordOf(entry.command, result) : undefined;
+        if (record) {
+          host.runLog?.record(toolRequestId(host.conversationId, options.toolCallId), record);
+        }
+        return result;
+      },
       toModelOutput: ({ output }) => modelOutputOf(output),
     });
   }

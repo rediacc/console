@@ -37,6 +37,10 @@ export const ChatRequestSchema = z.object({
   forensicsTicket: z.string().min(1).max(2048).optional(),
   /** The conversation's effort choice; overrides the profile's `effort` for this turn. */
   effort: z.enum(EFFORT_LEVELS).optional(),
+  /** The two bug-report offer switches (D5 of agent/plans/PLAN-console-ai-feedback.md); absent means on. */
+  feedbackOffers: z
+    .object({ offerBugReports: z.boolean().optional(), offersOff: z.boolean().optional() })
+    .optional(),
   /** The composer's model choice (the account's `AiModelIdSchema`); overrides the profile's `model` for this turn only. */
   model: z
     .string()

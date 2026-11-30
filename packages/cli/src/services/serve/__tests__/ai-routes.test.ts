@@ -1853,3 +1853,97 @@ describe('the approval token, end to end', () => {
     );
   });
 });
+
+describe('POST /v1/ai/chat bug-report offer (AF4 of PLAN-console-ai-feedback)', () => {
+  const OWNER_PRINCIPAL = {
+    orgId: 'org-1',
+    teamId: null,
+    userId: 'user-owner',
+    userEmail: 'owner@example.com',
+    orgRole: 'owner' as const,
+  };
+  const OPEN: PolicyDocument = { version: 1, defaults: { commands: { allow: ['*'] } } };
+  const DRAFT = '{"message":"repo up crashed","stderrTail":"boom"}';
+
+  /** One chat turn whose only tool run fails with `errorCode`; returns its AI events and the model calls made. */
+  async function failedTurn(
+    errorCode: string | undefined,
+    extra: Record<string, unknown> = {},
+    classifier = '{"offer":false,"reason":"not ours"}'
+  ) {
+    const store = new AiConversationStore();
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    const generated: string[] = [];
+    const mock = new MockLanguageModelV4({
+      doStream: [toolCallStep('repo_up', { ref: 'shop:trial' }), textStep('It failed.')],
+      doGenerate: (options) => {
+        const system = JSON.stringify(options.prompt);
+        const isDraft = system.includes('Write a bug report');
+        generated.push(isDraft ? 'draft' : 'classify');
+        return Promise.resolve({
+          content: [{ type: 'text', text: isDraft ? DRAFT : classifier }],
+          finishReason: { unified: 'stop', raw: 'stop' },
+          usage: USAGE,
+          warnings: [],
+        });
+      },
+    });
+    const hono = app(
+      { ...fleetConfig(OPEN), ai: aiOf('m') },
+      {
+        approvals: new AiApprovalLedger(),
+        modes: store,
+        executor: {
+          execute: () =>
+            Promise.resolve({
+              success: false,
+              exitCode: 1,
+              ...(errorCode ? { errorCode } : {}),
+              durationMs: 1,
+              stderr: 'boom',
+            }),
+        },
+        chat: { createModel: () => mock },
+      }
+    );
+    const events = aiEvents(await lines(await chat(hono, { ...CHAT, ...extra })));
+    return { events, generated };
+  }
+
+  const offers = (events: Record<string, unknown>[]) =>
+    events.filter((e) => e.type === 'feedback_offer');
+
+  it('emits a feedback_offer event for a tool run that fails with a Rediacc-origin code', async () => {
+    const { events, generated } = await failedTurn('SERVER_ERROR');
+    expect(offers(events)).toHaveLength(1);
+    const offer = offers(events)[0] as { runId: string; draft: { message?: string } };
+    expect(offer.runId).toBe('conv-1:call-1');
+    expect(offer.draft.message).toBe('repo up crashed');
+    expect(AiEventSchema.safeParse(offer).success).toBe(true);
+    expect(generated).toEqual(['draft']);
+  });
+
+  it('emits none for a user-origin failure, and asks no model about it', async () => {
+    const { events, generated } = await failedTurn('ACCESS_KEY_CONFLICT');
+    expect(events.find((e) => e.type === 'tool_result')).toMatchObject({ ok: false });
+    expect(offers(events)).toHaveLength(0);
+    expect(generated).toEqual([]);
+  });
+
+  it('classifies an ambiguous failure once and offers only when the classifier says so', async () => {
+    const no = await failedTurn(undefined);
+    expect(offers(no.events)).toHaveLength(0);
+    expect(no.generated).toEqual(['classify']);
+    const yes = await failedTurn(undefined, {}, '{"offer":true,"reason":"crash"}');
+    expect(offers(yes.events)).toHaveLength(1);
+    expect(yes.generated).toEqual(['classify', 'draft']);
+  });
+
+  it('emits none when the request carries either switch off', async () => {
+    for (const feedbackOffers of [{ offerBugReports: false }, { offersOff: true }]) {
+      const { events, generated } = await failedTurn('SERVER_ERROR', { feedbackOffers });
+      expect(offers(events)).toHaveLength(0);
+      expect(generated).toEqual([]);
+    }
+  });
+});
