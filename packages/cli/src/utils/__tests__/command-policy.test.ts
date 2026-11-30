@@ -81,13 +81,15 @@ import {
   COMMAND_POLICIES,
   enforceResolvedTarget,
   enforceRootCommand,
+  setConfirmGrand,
+  validateRemotePath,
+} from '../command-policy.js';
+import {
   LOCAL_VM_COMMANDS,
   SESSION_OPTIONAL_COMMANDS,
   SESSION_RECOVERY_COMMANDS,
-  setConfirmGrand,
-  validateRemotePath,
   WORKSTATION_ONLY_COMMANDS,
-} from '../command-policy.js';
+} from '../command-policy-session.js';
 import { isAncestryVerificationAvailable, isOverrideLegitimate } from '../process-ancestry.js';
 
 const mockIsAgent = vi.mocked(isAgentEnvironment);

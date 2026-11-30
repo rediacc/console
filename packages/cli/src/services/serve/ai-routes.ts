@@ -76,8 +76,8 @@ import { type LanguageModel } from 'ai';
 import type { Context, Hono } from 'hono';
 import { streamText } from 'hono/streaming';
 import { z } from 'zod';
-import { auditJudgment, auditModeChange, auditRefusal } from '../ai/approval-audit.js';
-import { type AiAllowance, autonomyHold, effectiveMode } from '../ai/autonomy.js';
+import { auditJudgment, auditModeChange } from '../ai/approval-audit.js';
+import { autonomyHold, effectiveMode } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import {
   buildJudgeInput,
@@ -99,13 +99,8 @@ import { turnUsage } from '../ai/usage.js';
 import { outputService } from '../core/output.js';
 import { ForensicsTicket } from '../forensics/client.js';
 import { type AgentGrantHandle } from './agent-grant-session.js';
-import {
-  BadAiRequest,
-  disabledModesFor,
-  judgeApproval,
-  recordApproval,
-  recordRefusal,
-} from './ai-approval.js';
+import { BadAiRequest, disabledModesFor } from './ai-approval.js';
+import { AI_APPROVAL_ROUTES, registerApprovalRoutes } from './ai-approval-routes.js';
 import { historyRanCommands, messagesOf, replyFold, resourceNamesOf } from './ai-chat-history.js';
 import { runResumedCalls } from './ai-chat-resume.js';
 import {
@@ -132,16 +127,7 @@ import {
   TaskRequestSchema,
   TestRequestSchema,
 } from './ai-request-schemas.js';
-import {
-  AI_MODE_DISABLED,
-  AI_PROFILE_UNRESOLVED,
-  type AiRouteDeps,
-  AllowanceRevokeRequestSchema,
-  type ApprovalRequest,
-  ApprovalRequestSchema,
-  ApprovalsListRequestSchema,
-  ModeRequestSchema,
-} from './ai-route-types.js';
+import { AI_PROFILE_UNRESOLVED, type AiRouteDeps } from './ai-route-types.js';
 import {
   AI_TASK_ROUTES,
   type PreparedTask,
@@ -161,15 +147,13 @@ const UNNAMED_ISSUE = 'invalid';
 
 /** Route paths; the account Worker's `AI_EXECUTOR_ROUTES` names the same two. */
 export const AI_ROUTES = {
-  mode: '/v1/ai/mode',
-  approval: '/v1/ai/approval',
-  approvals: '/v1/ai/approvals',
-  allowanceRevoke: '/v1/ai/allowances/revoke',
+  ...AI_APPROVAL_ROUTES,
   chat: PROXY_ROUTES.aiChat,
   ...AI_PROFILE_ROUTES,
   ...AI_TASK_ROUTES,
 } as const;
 
+export { AI_ALLOWANCE_UNKNOWN } from './ai-approval-routes.js';
 export {
   AI_MODE_DISABLED,
   AI_PROFILE_UNRESOLVED,
@@ -181,9 +165,6 @@ export {
   type AiRouteDeps,
   type ApprovalRequest,
 } from './ai-route-types.js';
-
-/** The code of a revoke naming no allowance of the conversation. */
-export const AI_ALLOWANCE_UNKNOWN = 'AI_ALLOWANCE_UNKNOWN';
 
 export function registerAiRoutes(
   app: Hono,
@@ -218,129 +199,6 @@ export function registerAiRoutes(
     const { status, message, code } = helpers.statusFor(error);
     return c.json({ error: message, ...(code ? { code } : {}) }, status);
   }
-
-  app.post(AI_ROUTES.mode, async (c) => {
-    try {
-      const { principal, body, config } = await admit(c, ModeRequestSchema);
-      const disabled = disabledModesFor(config, principal);
-      if ((disabled as readonly string[]).includes(body.mode)) {
-        await auditRefusal(deps.audit, { principal, destructive: false });
-        return c.json(
-          {
-            error: `The ${body.mode} mode is disabled by your organization's policy (aiModesDisabled).`,
-            code: AI_MODE_DISABLED,
-            disabled,
-          },
-          403
-        );
-      }
-      const previous = ai.modes.get(principal, body.conversationId);
-      ai.modes.set(principal, body.conversationId, body.mode);
-      if (previous !== body.mode) {
-        try {
-          await auditModeChange(deps.audit, { principal, destructive: false, mode: body.mode });
-        } catch (error) {
-          // No record, no change: the mode goes back to what the audit trail still says.
-          ai.modes.set(principal, body.conversationId, previous);
-          throw error;
-        }
-      }
-      return c.json({ conversationId: body.conversationId, mode: body.mode });
-    } catch (error) {
-      return refusal(c, error);
-    }
-  });
-
-  /**
-   * List one approval for the panel, with the allowance it asked for when it may keep one: an
-   * allowance only ever covers a caution command, so a grand or destructive one always asks.
-   */
-  function recordApproved(
-    principal: SessionPrincipal,
-    body: ApprovalRequest,
-    judged: { grand: boolean; destructive: boolean; repo: string | null },
-    remember: ApprovalRequest['remember']
-  ): AiAllowance | undefined {
-    if (body.decision !== 'approve') return undefined;
-    const { pathKey } = body.command;
-    const { repo } = judged;
-    const kept = judged.grand || judged.destructive ? undefined : remember;
-    const allowance = kept
-      ? ai.modes.allow(principal, body.conversationId, { pathKey, repos: kept.repos })
-      : undefined;
-    ai.modes.recordApproved(principal, body.conversationId, {
-      toolCallId: body.toolCallId,
-      pathKey,
-      repo,
-      ...(allowance ? { allowanceId: allowance.id } : {}),
-    });
-    return allowance;
-  }
-
-  app.post(AI_ROUTES.approval, async (c) => {
-    try {
-      const { principal, body, config } = await admit(c, ApprovalRequestSchema);
-      const judged = await judgeApproval(body, helpers.requestScopedConfig(config));
-      if ('refusal' in judged) {
-        await recordRefusal(deps.audit, principal, body, judged.refusal);
-        return c.json(judged.refusal, 403);
-      }
-      const { grand, destructive } = judged;
-
-      const { remember, ...answer } = body;
-      const verdict = await ai.approvals.submit({ ...answer, principal, destructive, grand });
-      if (!verdict.ok) {
-        return c.json({ error: verdict.message, code: verdict.code }, verdict.status);
-      }
-      await recordApproval(deps.audit, ai.approvals, principal, body, judged);
-      const allowance = recordApproved(principal, body, judged, remember);
-      await tasks.answer(principal, body);
-      return c.json(
-        {
-          conversationId: body.conversationId,
-          toolCallId: body.toolCallId,
-          decision: body.decision,
-          stepUpMethod: body.stepUpMethod,
-          // The account keeps it with the conversation and hands it to every later turn.
-          ...(allowance ? { allowance } : {}),
-        },
-        200,
-        { 'Cache-Control': 'no-store' }
-      );
-    } catch (error) {
-      return refusal(c, error);
-    }
-  });
-
-  /** The panel's list of one conversation's approved commands and standing allowances. */
-  app.post(AI_ROUTES.approvals, async (c) => {
-    try {
-      const { principal, body } = await admit(c, ApprovalsListRequestSchema);
-      return c.json(ai.modes.approvals(principal, body.conversationId), 200, {
-        'Cache-Control': 'no-store',
-      });
-    } catch (error) {
-      return refusal(c, error);
-    }
-  });
-
-  /** Revoke one allowance from the panel; the next call it covered is held again. */
-  app.post(AI_ROUTES.allowanceRevoke, async (c) => {
-    try {
-      const { principal, body } = await admit(c, AllowanceRevokeRequestSchema);
-      if (!ai.modes.revoke(principal, body.conversationId, body.allowanceId)) {
-        return c.json(
-          { error: 'No such allowance in this conversation.', code: AI_ALLOWANCE_UNKNOWN },
-          404
-        );
-      }
-      return c.json(ai.modes.approvals(principal, body.conversationId), 200, {
-        'Cache-Control': 'no-store',
-      });
-    } catch (error) {
-      return refusal(c, error);
-    }
-  });
 
   /** The chat's session: the grant's when the body names one, else the caller's own config. */
   async function openChat(
@@ -735,6 +593,7 @@ export function registerAiRoutes(
   }
 
   const tasks = registerTaskRoutes(app, { deps, helpers, refusal, prepare: prepareTask });
+  registerApprovalRoutes(app, { deps, helpers, ai, admit, refusal, tasks });
 
   registerProfileRoutes(app, {
     helpers,

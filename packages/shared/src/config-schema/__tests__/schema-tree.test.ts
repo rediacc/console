@@ -6,15 +6,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { CONFIG_REF_COLLECTIONS, describeSchema, type SchemaNode } from '../schema-tree.js';
 import {
-  CONFIG_REF_COLLECTIONS,
-  describeSchema,
   emptyValueFor,
-  type SchemaNode,
   schemaNodeAt,
   unionVariantOf,
   walkSchemaTree,
-} from '../schema-tree.js';
+} from '../schema-tree-values.js';
 import { RdcConfigSchema } from '../schemas.js';
 
 function realTree(): SchemaNode {
