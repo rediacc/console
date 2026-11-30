@@ -100,7 +100,8 @@ const REFUSAL_HINTS: Readonly<Record<string, string>> = {
 /**
  * Why the account server did not take a message, as a sentence for the chat's warning card: the
  * account's own `error` sentence, a hint for a refusal the page can act on, and the code, rather
- * than the raw response body. A body that is not the account's JSON error shape is quoted, cut.
+ * than the raw response body. A body that is not the account's JSON error shape, or whose
+ * sentence is empty, is quoted, cut.
  */
 function refusalReason(status: number, detail: string): string {
   let parsed: unknown;
@@ -110,11 +111,12 @@ function refusalReason(status: number, detail: string): string {
     parsed = undefined;
   }
   const { error, code } = (parsed ?? {}) as { error?: unknown; code?: unknown };
-  if (typeof error !== 'string' || typeof code !== 'string') {
+  const said = typeof error === 'string' ? error.slice(0, 300).trim() : '';
+  if (said === '' || typeof code !== 'string') {
     return `the account server answered ${status}${detail ? `: ${detail.slice(0, 200)}` : ''}`;
   }
-  const hint = REFUSAL_HINTS[code];
-  const said = error.slice(0, 300).trimEnd();
+  // Own keys only, so a code such as `toString` never reads an inherited member.
+  const hint = Object.hasOwn(REFUSAL_HINTS, code) ? REFUSAL_HINTS[code] : undefined;
   const sentence = said.endsWith('.') ? said : `${said}.`;
   return `${sentence}${hint ? ` ${hint}` : ''} (${code}, HTTP ${status})`;
 }

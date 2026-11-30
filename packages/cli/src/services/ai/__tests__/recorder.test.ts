@@ -219,6 +219,31 @@ describe('AI conversation recorder', () => {
     expect(failures[0]).toContain('409');
   });
 
+  it('names a coded refusal in its own words: no inherited hint, and an empty sentence keeps the raw answer', async () => {
+    const reasonFor = async (body: Record<string, unknown>) => {
+      const { fetchImpl } = capture(() => Response.json(body, { status: 409 }));
+      const recorder = createAiRecorder({
+        accountUrl: 'https://account.test',
+        executorToken: 'rdt_x',
+        fetchImpl,
+      });
+      return (await recorder.record(message())).reason;
+    };
+    expect(await reasonFor({ error: 'Refused', code: 'toString' })).toBe(
+      'Refused. (toString, HTTP 409)'
+    );
+    expect(await reasonFor({ error: 'Refused', code: 'constructor' })).toBe(
+      'Refused. (constructor, HTTP 409)'
+    );
+    expect(await reasonFor({ error: '  ', code: 'AI_ORG_STORAGE_FULL' })).toBe(
+      'the account server answered 409: {"error":"  ","code":"AI_ORG_STORAGE_FULL"}'
+    );
+    // Control: a known code still carries its hint.
+    expect(await reasonFor({ error: 'Rotated', code: 'AI_STALE_CEK_GENERATION' })).toBe(
+      'Rotated. Unlock the config again to save this conversation under the current key. (AI_STALE_CEK_GENERATION, HTTP 409)'
+    );
+  });
+
   it('posts nothing for a session without a config key, a principal without a token, or a throwing reporter', async () => {
     const { calls, fetchImpl } = capture();
     const failures: string[] = [];
