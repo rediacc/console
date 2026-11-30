@@ -29,7 +29,7 @@ beforeEach(() => {
 const CLI_SERVICES = new URL('../../../../packages/cli/src/services/', import.meta.url).pathname;
 
 /** The executor's directories: the serve app and the AI loop it hosts. */
-const SCANNED = ['serve', 'ai'];
+const SCANNED = ['serve', 'ai'] as const;
 
 /** Every non-test `.ts` file under `dir`. */
 function sources(dir: string): string[] {
@@ -73,7 +73,7 @@ const BEARER = [
   '/console/runs/events',
   '/licenses/audit-events',
   '/proxy/introspect',
-];
+] as const;
 
 /** The config-token calls with a fixed path, by method: no Authorization travels. */
 const CONFIG_TOKEN: Record<string, string> = {
