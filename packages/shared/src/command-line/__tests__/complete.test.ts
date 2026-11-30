@@ -47,7 +47,9 @@ describe('complete: command path', () => {
 
   it('offers domains after rdc, in contract order', () => {
     const rows = at('rdc ');
-    expect(rows[0].label).toBe('backup');
+    // The first domain is whatever the contract lists first, so a rename never breaks this.
+    const first = (CLI_CONTRACT.commands[0] as { path: string[] }).path[0];
+    expect(rows[0].label).toBe(first);
     expect(rows.find((r) => r.label === 'repo')?.kind).toBe('domain');
     expect(rows.find((r) => r.label === 'doctor')?.kind).toBe('command');
   });
