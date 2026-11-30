@@ -3982,16 +3982,16 @@ async function selftest(): Promise<number> {
   // A config that sets fsModuleCache beats the env every trace exports; only that key in a vitest or vite config is refused.
   check(
     moduleCacheOverrides([
-      { rel: 'packages/x/vitest.config.ts', text: 'test: { fsModuleCache: true }' },
+      { rel: 'w/vitest.config.ts', text: 'test: { fsModuleCache: true }' },
       { rel: 'w/vite.config.mjs', text: 'cfg.test.fsModuleCache = true' },
-    ]).join() === 'packages/x/vitest.config.ts,w/vite.config.mjs',
+    ]).join() === 'w/vitest.config.ts,w/vite.config.mjs',
     'a vitest or vite config setting fsModuleCache is named as overriding the cold-cache env'
   );
   check(
     moduleCacheOverrides([
-      { rel: 'packages/x/vitest.config.ts', text: 'test: { fsModuleCachePath: "/c" }' },
+      { rel: 'w/vitest.config.ts', text: 'test: { fsModuleCachePath: "/c" }' },
       { rel: 'scripts/notes.ts', text: 'fsModuleCache: true' },
-      { rel: 'packages/x/vitest.config.ts.bak', text: 'fsModuleCache: true' },
+      { rel: 'w/vitest.config.ts.bak', text: 'fsModuleCache: true' },
     ]).length === 0,
     'CONTROL: fsModuleCachePath, and fsModuleCache outside a config file, are not overrides'
   );

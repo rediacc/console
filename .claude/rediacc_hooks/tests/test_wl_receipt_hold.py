@@ -221,9 +221,11 @@ def test_a_running_ci_quick_no_longer_holds_the_lease(repo, tmp_path, monkeypatc
     proc = subprocess.Popen(
         ["python3", "scripts/ci-runner/quick-clone.ts"], cwd=repo, stdout=subprocess.PIPE
     )
+    out = proc.stdout
+    assert out is not None
     try:
         # Popen returns at the exec point of no return, before the kernel sets the new argument range, so /proc/<pid>/cmdline can read empty (248 of 300 bare spawns on 2026-11-29); the owner's own line proves exec finished.
-        assert proc.stdout.readline() == b"ready\n", "the planted owner never started"
+        assert out.readline() == b"ready\n", "the planted owner never started"
         words = hook_proc.argv(proc.pid)
         assert words, "the planted owner has no readable argv"
         # Control: the hook's own argv reader takes the planted owner for a ci:quick run.
@@ -237,7 +239,7 @@ def test_a_running_ci_quick_no_longer_holds_the_lease(repo, tmp_path, monkeypatc
     finally:
         proc.kill()
         proc.wait()
-        proc.stdout.close()
+        out.close()
     assert [b[0] for b in blocked] == ["worktree-unlanded"]
     assert not any("ci:quick" in text for text in queued)
 
