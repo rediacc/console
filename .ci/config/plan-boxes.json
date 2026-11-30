@@ -2983,6 +2983,35 @@
         "f96c33f6"
       ]
     },
+    "agent/plans/PLAN-page-docs.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 18,
+      "done": 0,
+      "open_sigs": [
+        "00501d2c",
+        "0688df9d",
+        "14961e2b",
+        "3baa14f3",
+        "502fbd51",
+        "5bfea3c5",
+        "7d9308a5",
+        "81a54669",
+        "8515108d",
+        "a0d6db29",
+        "a555b1a3",
+        "aec3fc44",
+        "c99b2f09",
+        "dacb49c1",
+        "e3579223",
+        "e50a4872",
+        "ee00344d",
+        "f110e1e0"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-partner-sales-track.md": {
       "status": "proposed",
       "owner": "e0f36861",
