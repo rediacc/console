@@ -8,6 +8,35 @@ export const IdSchema = z
   .max(128)
   .regex(/^[A-Za-z0-9][A-Za-z0-9._:-]*$/);
 
+/** A repo ref an allowance names, `name` or `name:tag` without its `@place` (policy/target.ts `repoKey`). */
+const AllowanceRepoSchema = z.string().min(1).max(256);
+
+/** Repos one allowance names at most. */
+const MAX_ALLOWANCE_REPOS = 50;
+
+/** Allowances one conversation keeps at most (autonomy.ts `MAX_ALLOWANCES`). */
+const MAX_ALLOWANCES = 50;
+
+/** The repos an allowance covers: one or several refs, or `*` for any repo. */
+export const AllowanceReposSchema = z.union([
+  z.literal('*'),
+  z.array(AllowanceRepoSchema).min(1).max(MAX_ALLOWANCE_REPOS),
+]);
+
+/**
+ * What an approval asks to keep (operator ruling 2026-11-30): an allowance for the approved command
+ * on the repos the user picked (one or several), or on any repo (`*`).
+ */
+export const RememberSchema = z.strictObject({ repos: AllowanceReposSchema });
+
+/** One allowance the account keeps with the conversation, as it hands it to a turn. */
+export const AllowanceSchema = z.strictObject({
+  id: z.string().min(1).max(128),
+  pathKey: z.string().min(1).max(256),
+  repos: AllowanceReposSchema,
+  createdAt: z.string().min(1).max(64),
+});
+
 const MAX_MESSAGES = 200;
 const MAX_MESSAGE_CHARS = 100_000;
 const GRANT_ID = /^[A-Za-z0-9_-]{1,128}$/;
@@ -80,6 +109,13 @@ export const ChatRequestSchema = z.object({
         .max(12),
     })
     .optional(),
+  /**
+   * The conversation's allowances as the account keeps them (console-ai.ts adds them; the page's
+   * own request schema refuses the field). Present, they replace what this executor held, so an
+   * allowance outlives an executor restart and a revoke made elsewhere holds; absent, the
+   * executor keeps what it holds.
+   */
+  allowances: z.array(AllowanceSchema).max(MAX_ALLOWANCES).optional(),
   /** The single-use forensics read ticket the Investigate page minted for this turn (D8). */
   forensicsTicket: z.string().min(1).max(2048).optional(),
   /** The conversation's effort choice; overrides the profile's `effort` for this turn. */

@@ -10,7 +10,7 @@ import type { AiConversationStore } from '../ai/autonomy.js';
 import type { JudgeInput, JudgeVerdict } from '../ai/judge.js';
 import type { ProviderModelOptions } from '../ai/provider.js';
 import type { AiTranscripts, TranscriptKey } from '../ai/recorder.js';
-import { IdSchema } from './ai-request-schemas.js';
+import { IdSchema, RememberSchema } from './ai-request-schemas.js';
 import type { BusyCounter } from './busy.js';
 import type { SessionPrincipal } from './sessions.js';
 
@@ -40,10 +40,10 @@ export const ApprovalRequestSchema = z.strictObject({
   command: ApprovedCommandSchema,
   stepUpMethod: z.enum(STEP_UP_METHODS).nullable(),
   /**
-   * Keep an allowance for this command in this conversation (a `caution` command only): on this
-   * repo (`repo`) or on any repo (`all`).
+   * Keep an allowance for this command in this conversation (a `caution` command only): on the
+   * repos named (one or several), or on any repo (`*`).
    */
-  remember: z.enum(['repo', 'all']).optional(),
+  remember: RememberSchema.optional(),
 });
 
 /** The panel's read of one conversation's approved commands and allowances. */
@@ -65,7 +65,14 @@ export type { ApprovalRequest };
  */
 type AiConversationModes = Pick<
   AiConversationStore,
-  'set' | 'get' | 'allow' | 'allows' | 'revoke' | 'recordApproved' | 'approvals'
+  | 'set'
+  | 'get'
+  | 'allow'
+  | 'allows'
+  | 'restoreAllowances'
+  | 'revoke'
+  | 'recordApproved'
+  | 'approvals'
 >;
 
 /** One approval answer as the executor verified it. */

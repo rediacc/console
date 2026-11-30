@@ -16,10 +16,12 @@
  * single-use token itself is redeemed by the approval ledger (`AiApprovals`, services/ai/approvals.ts),
  * bound to the principal, the conversation, the tool call and the argv hash; every answer is
  * audited (approval-audit.ts), and an approval whose record cannot be delivered is withdrawn. An
- * approval of a `caution` command may ask for a conversation allowance: that command on this repo
- * (`remember: 'repo'`) or on any repo (`'all'`), never for a destructive or grand-repo command.
- * `POST /v1/ai/approvals` lists what a conversation approved and its standing allowances for the
- * chat's panel, and `POST /v1/ai/allowances/revoke` withdraws one allowance.
+ * approval of a `caution` command may ask for a conversation allowance: that command on the repos
+ * the user picked (`remember: { repos: [...] }`, one or several) or on any repo (`{ repos: '*' }`),
+ * never for a destructive or grand-repo command. The answer names the allowance it kept, which the
+ * account stores with the conversation and hands back in every chat request (`allowances`), so it
+ * outlives an executor restart. `POST /v1/ai/approvals` lists what a conversation approved and its
+ * standing allowances for the chat's panel, and `POST /v1/ai/allowances/revoke` withdraws one.
  *
  * `POST /v1/ai/chat` runs one chat turn (AP7 of agent/plans/PLAN-console-ai-providers.md) and
  * answers NDJSON: `ai` lines from the loop (services/ai/loop.ts) and the renet `event` lines of each
@@ -75,7 +77,7 @@ import type { Context, Hono } from 'hono';
 import { streamText } from 'hono/streaming';
 import { z } from 'zod';
 import { auditJudgment, auditModeChange, auditRefusal } from '../ai/approval-audit.js';
-import { autonomyHold, effectiveMode } from '../ai/autonomy.js';
+import { type AiAllowance, autonomyHold, effectiveMode } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import {
   buildJudgeInput,
@@ -253,13 +255,13 @@ export function registerAiRoutes(
     body: ApprovalRequest,
     judged: { grand: boolean; destructive: boolean; repo: string | null },
     remember: ApprovalRequest['remember']
-  ): void {
-    if (body.decision !== 'approve') return;
+  ): AiAllowance | undefined {
+    if (body.decision !== 'approve') return undefined;
     const { pathKey } = body.command;
     const { repo } = judged;
-    const scope = judged.grand || judged.destructive ? undefined : remember;
-    const allowance = scope
-      ? ai.modes.allow(principal, body.conversationId, { pathKey, repo, scope })
+    const kept = judged.grand || judged.destructive ? undefined : remember;
+    const allowance = kept
+      ? ai.modes.allow(principal, body.conversationId, { pathKey, repos: kept.repos })
       : undefined;
     ai.modes.recordApproved(principal, body.conversationId, {
       toolCallId: body.toolCallId,
@@ -267,6 +269,7 @@ export function registerAiRoutes(
       repo,
       ...(allowance ? { allowanceId: allowance.id } : {}),
     });
+    return allowance;
   }
 
   app.post(AI_ROUTES.approval, async (c) => {
@@ -285,7 +288,7 @@ export function registerAiRoutes(
         return c.json({ error: verdict.message, code: verdict.code }, verdict.status);
       }
       await recordApproval(deps.audit, ai.approvals, principal, body, judged);
-      recordApproved(principal, body, judged, remember);
+      const allowance = recordApproved(principal, body, judged, remember);
       await tasks.answer(principal, body);
       return c.json(
         {
@@ -293,6 +296,8 @@ export function registerAiRoutes(
           toolCallId: body.toolCallId,
           decision: body.decision,
           stepUpMethod: body.stepUpMethod,
+          // The account keeps it with the conversation and hands it to every later turn.
+          ...(allowance ? { allowance } : {}),
         },
         200,
         { 'Cache-Control': 'no-store' }
@@ -524,6 +529,12 @@ export function registerAiRoutes(
     },
   });
 
+  /** The allowances the account keeps with the conversation, so a restarted executor holds them. */
+  function restoreAllowances(session: ChatSession, body: ChatRequest): void {
+    if (!body.allowances) return;
+    ai.modes.restoreAllowances(session.handle.principal, body.conversationId, body.allowances);
+  }
+
   /** One turn of a chat or a task: recorded, gated and run, its events handed to `emit`. */
   async function runTurn(
     turn: RecordedTurn,
@@ -546,6 +557,7 @@ export function registerAiRoutes(
     if (io.resume) messages.push({ role: 'user', content: io.resume });
     const usage = turnUsage(built.name, profile, body.conversationId);
     const runLog = new ToolRunLog();
+    restoreAllowances(session, body);
     const stored = chatResultsOf(session, body.conversationId).list();
     const tools = chatTools(
       chatHost(

@@ -8,11 +8,13 @@
  *   - a grand-repo target and a destructive command wait in every mode, Skip included;
  *   - a `caution` command waits in Ask, runs in Skip, and in Auto runs only on the judge's allow
  *     (judge.ts), a judge failure being a block;
- *   - a conversation allowance (one the user asked for when approving, operator ask 2026-11-30)
- *     lets a `caution` command run in any mode: for the same command on the same repo (`repo`
- *     scope), or on any repo (`all` scope). It never reaches a grand or destructive hold, and it is
+ *   - a conversation allowance (one the user asked for when approving, operator asks 2026-11-30)
+ *     lets a `caution` command run in any mode: for the same command on the repos it names (one
+ *     or several), or on any repo (`*`). It never reaches a grand or destructive hold, and it is
  *     read only after `decide()` allowed, so the policy stays the ceiling. The user can list and
- *     revoke the allowances, and see what the conversation approved, from the chat's panel.
+ *     revoke the allowances, and see what the conversation approved, from the chat's panel. The
+ *     account keeps the allowances with the conversation and hands them to every turn
+ *     (`restoreAllowances`), so they outlive an executor restart until the user revokes them.
  *
  * A mode the org or team policy disabled (`aiModesDisabled`) reads as Ask, so a conversation
  * stored in Auto or Skip before the policy changed never runs under the disabled mode.
@@ -39,16 +41,14 @@ const MAX_ALLOWANCES = 50;
 /** Approved commands listed per conversation; the oldest is forgotten beyond this. */
 const MAX_APPROVED = 100;
 
-/** How far an allowance reaches: the same command on the same repo, or on any repo. */
-export type AiAllowanceScope = 'repo' | 'all';
+/** The repos an allowance covers: the refs it names (one or several), or `*` for any repo. */
+export type AiAllowanceRepos = string[] | '*';
 
 /** One standing allowance of a conversation. */
 export interface AiAllowance {
   id: string;
   pathKey: string;
-  /** The repo a `repo` allowance covers (null for a command naming none); null on an `all` one. */
-  repo: string | null;
-  scope: AiAllowanceScope;
+  repos: AiAllowanceRepos;
   createdAt: string;
 }
 
@@ -70,6 +70,16 @@ export interface AiConversationApprovals {
 
 const keyOf = (principal: SessionPrincipal, conversationId: string): string =>
   `${principal.orgId}\u0000${principal.userId}\u0000${conversationId}`;
+
+/** A repo set in one order with no repeats, so equal sets compare equal. */
+function normalRepos(repos: AiAllowanceRepos): AiAllowanceRepos {
+  return repos === '*' ? '*' : [...new Set(repos)].sort((a, b) => (a < b ? -1 : 1));
+}
+
+function sameRepos(a: AiAllowanceRepos, b: AiAllowanceRepos): boolean {
+  if (a === '*' || b === '*') return a === b;
+  return a.length === b.length && a.every((repo, i) => repo === b[i]);
+}
 
 /** The mode the gate enforces: the stored one, or Ask when the policy disabled it. */
 export function effectiveMode(mode: AiMode, disabled: readonly AiDisableableMode[]): AiMode {
@@ -115,29 +125,43 @@ export class AiConversationStore {
     return this.modes.get(keyOf(principal, conversationId)) ?? DEFAULT_AI_MODE;
   }
 
-  /** Add an allowance for this command on this repo, or on any repo; an equal one is kept as it is. */
+  /**
+   * Add an allowance for this command on these repos, or on any repo (`*`); an equal one (the same
+   * command and repo set) is kept as it is.
+   */
   allow(
     principal: SessionPrincipal,
     conversationId: string,
-    rule: { pathKey: string; repo: string | null; scope: AiAllowanceScope }
+    rule: { pathKey: string; repos: AiAllowanceRepos }
   ): AiAllowance {
     const key = keyOf(principal, conversationId);
     const list = this.allowanceSets.get(key) ?? [];
-    const repo = rule.scope === 'all' ? null : rule.repo;
-    const same = list.find(
-      (a) => a.pathKey === rule.pathKey && a.scope === rule.scope && a.repo === repo
-    );
+    const repos = normalRepos(rule.repos);
+    const same = list.find((a) => a.pathKey === rule.pathKey && sameRepos(a.repos, repos));
     if (same) return same;
     const allowance: AiAllowance = {
       id: randomUUID(),
       pathKey: rule.pathKey,
-      repo,
-      scope: rule.scope,
+      repos,
       createdAt: this.now().toISOString(),
     };
     // At the cap the oldest makes room, so the allowance just asked for is the one kept.
     this.allowanceSets.set(key, [...list, allowance].slice(-MAX_ALLOWANCES));
     return allowance;
+  }
+
+  /**
+   * Replace the conversation's allowances with the ones the account keeps for it, handed in at the
+   * start of every turn: an executor that restarted holds the user's allowances again, and one the
+   * user revoked while this executor was away is gone.
+   */
+  restoreAllowances(
+    principal: SessionPrincipal,
+    conversationId: string,
+    allowances: readonly AiAllowance[]
+  ): void {
+    const restored = allowances.map((a) => ({ ...a, repos: normalRepos(a.repos) }));
+    this.allowanceSets.set(keyOf(principal, conversationId), restored.slice(-MAX_ALLOWANCES));
   }
 
   /** Whether an allowance of the conversation covers this command on this repo. */
@@ -148,7 +172,9 @@ export class AiConversationStore {
   ): boolean {
     const list = this.allowanceSets.get(keyOf(principal, conversationId)) ?? [];
     return list.some(
-      (a) => a.pathKey === call.pathKey && (a.scope === 'all' || a.repo === call.repo)
+      (a) =>
+        a.pathKey === call.pathKey &&
+        (a.repos === '*' || (call.repo !== null && a.repos.includes(call.repo)))
     );
   }
 
