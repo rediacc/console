@@ -102,10 +102,10 @@ A line that needs more than the default fails with the error the sandbox gives i
 A grant widens what `up()` and `down()` may reach. Only an operator gives one, from outside the repository:
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 `--path` adds one Landlock rule, read-only unless `:rw` is given, and the machine refuses a path that reaches another repository, the datastore or `/etc/rediacc`. `--root` runs the functions as root with no privilege drop, and a cold backup refuses such a repository. Agents cannot give `--root` unless the operator set `REDIACC_ALLOW_GRAND_REPO` before the agent started. A fork has a new network id and starts with no grant, and a grant found under a reused network id is discarded.

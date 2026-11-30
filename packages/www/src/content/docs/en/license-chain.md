@@ -70,7 +70,7 @@ A refusal leaves the installed license untouched. The machine keeps running on w
 
 ### Renewal and the machine slot
 
-A successful renewal touches the machine's activation row: it claims a slot if the machine had none and refreshes it if it did. Unlike issuance, it is never refused for being over the limit. The response carries `overLimit`, and the activation is flagged so the portal, the license status endpoint, and `rdc subscription status` can show it. Issuing a genuinely new license still blocks hard at the ceiling. The reasoning is in [Subscription & Licensing - Machine slots](/en/docs/subscription-licensing).
+A successful renewal touches the machine's activation row: it claims a slot if the machine had none and refreshes it if it did. Unlike issuance, it is never refused for being over the limit. The response carries `overLimit`, and the activation is flagged so the portal, the license status endpoint, and `rdc plan status` can show it. Issuing a genuinely new license still blocks hard at the ceiling. The reasoning is in [Subscription & Licensing - Machine slots](/en/docs/subscription-licensing).
 
 ### Deploy order
 

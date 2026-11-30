@@ -36,7 +36,7 @@ These are related, but they are not the same artifact.
 
 The normal flow looks like this:
 
-1. You authenticate with `rdc subscription login`
+1. You authenticate with `rdc auth login`
 2. You run a repository command such as `rdc repo create`, `rdc repo up`, or `rdc repo down`
 3. If the required license is missing or expired, `rdc` requests it from `account`
 4. `rdc` writes the signed license to the machine
@@ -47,7 +47,7 @@ See [rdc vs renet](/en/docs/rdc-vs-renet) for the workstation-vs-server split, a
 For automation and AI agents, use a scoped subscription token instead of browser login:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 You can also inject the token directly through the environment so the CLI can issue and refresh repo licenses without any interactive login step:
@@ -68,7 +68,7 @@ The ceiling is read from the subscription record, not from a hard-coded plan con
 Issuance and renewal are enforced differently, and the difference matters:
 
 - **Issuing a new license blocks at the ceiling.** If every slot is taken, the request fails with `MAX_MACHINES_REACHED` and nothing is provisioned.
-- **Renewing an existing license never blocks.** A machine that renews while every slot is taken keeps running and its slot is recorded as over limit. You can see this in the portal on the Machines page, in `rdc subscription status`, and in the `overLimitCount` field of the license status API. The flag clears itself once the machine is back inside the limit.
+- **Renewing an existing license never blocks.** A machine that renews while every slot is taken keeps running and its slot is recorded as over limit. You can see this in the portal on the Machines page, in `rdc plan status`, and in the `overLimitCount` field of the license status API. The flag clears itself once the machine is back inside the limit.
 
 Renewal is deliberately the softer path. A machine renewing a license it already holds is not new capacity, and refusing it would stop backups on infrastructure that was already paid for. What stays blocked is adding capacity.
 
@@ -213,13 +213,13 @@ Operations like listing repos, inspecting repo info, and mounting do not require
 Human login:
 
 ```bash
-rdc subscription login
+rdc auth login
 ```
 
 Automation or AI-agent login:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 For non-interactive environments, setting `REDIACC_TOKEN` is the simplest option. The token should be scoped only for the subscription and repo-license operations the agent needs.
@@ -227,32 +227,32 @@ For non-interactive environments, setting `REDIACC_TOKEN` is the simplest option
 Show account-backed subscription status:
 
 ```bash
-rdc subscription status
+rdc plan status
 ```
 
 Show machine activation details for one machine:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Show installed repo-license details on one machine:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Refresh a repository's license on a machine:
 
 ```bash
-rdc subscription refresh -m hostinger --repo my-app
+rdc plan refresh -m hostinger --repo my-app
 ```
 
 The `--repo` ref must resolve in your local `rdc` config. A repository discovered on the machine but missing from local config is rejected: it is reported as a failure and not auto-classified.
 
 On first use, a licensed repo or backup operation that finds no usable repo license can trigger an account-authorization handoff automatically. The CLI prints an authorization URL, tries to open the browser in interactive terminals, and retries the operation once after authorization and issuance succeed.
 
-In non-interactive environments, the CLI does not wait for browser approval. Instead, it tells you to supply a scoped token with `rdc subscription login --token ...` or `REDIACC_TOKEN`.
+In non-interactive environments, the CLI does not wait for browser approval. Instead, it tells you to supply a scoped token with `rdc auth login --token ...` or `REDIACC_TOKEN`.
 
 For first-time machine setup, see [Machine Setup](/en/docs/setup).
 
@@ -370,7 +370,7 @@ It does not include:
 - failed issuance attempts
 - untracked repositories rejected before issuance
 
-If you need a customer-facing view of usage and recent repo-license issuance history, use the account portal. If you need machine-side inspection, use `rdc subscription status -m` and `rdc subscription status -m`.
+If you need a customer-facing view of usage and recent repo-license issuance history, use the account portal. If you need machine-side inspection, use `rdc plan status -m`.
 
 ## Evaluation Licenses
 

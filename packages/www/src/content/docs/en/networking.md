@@ -213,12 +213,12 @@ The full path a Let's Encrypt cert takes from issuance to each repo's containers
      - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
    ```
 
-3. **Client-side cache (`rediacc.json`).** The CLI caches a compressed copy of `acme.json` under `acmeCertCache` in your config file, keyed by `baseDomain`. This lets multiple machines share certs (via `rdc machine infra cert push <machine>`) and acts as an offline inventory.
+3. **Client-side cache (`rediacc.json`).** The CLI caches a compressed copy of `acme.json` under `acmeCertCache` in your config file, keyed by `baseDomain`. This lets multiple machines share certs (via `rdc machine infra tls push <machine>`) and acts as an offline inventory.
 
 **Sync triggers for the client cache:**
 
 - Automatically after `rdc repo up`, but only if the local cache for the machine's `baseDomain` is older than 6 hours. Fresh caches are left alone so back-to-back deploys don't thrash SSH.
-- On demand: `rdc machine infra cert pull <machine>` (force pull) or `rdc machine status <machine> --sync-certs` (pull as a side effect of a status query).
+- On demand: `rdc machine infra tls pull <machine>` (force pull) or `rdc machine status <machine> --sync-certs` (pull as a side effect of a status query).
 - On `rdc machine infra push`, the cache is pushed up to the machine (local certs with longer expiry win over remote).
 
 **Cache maintenance:**

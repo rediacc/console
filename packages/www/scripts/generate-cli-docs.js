@@ -38,7 +38,7 @@ function getOutputPath(lang) {
 const COMMAND_ORDER = [...LOCAL_GROUPS];
 
 // i18n-only groups: keys that exist in cli.json commands but are NOT standalone top-level commands. They provide translations used by subcommands of other groups (e.g. "sync" translations are used by "repo sync", "backup" by "repo push/pull").
-const I18N_ONLY_GROUPS = new Set(['sync', 'backup', 'snapshot', 'proxyBlocked']);
+const I18N_ONLY_GROUPS = new Set(['sync', 'backup', 'snapshot', 'proxyBlocked', 'subscription', 'credits']);
 
 // Validate COMMAND_ORDER against actual command groups in cli.json
 function validateCommandOrder(commands) {
@@ -137,6 +137,7 @@ function pushSupplement(lines, docsSupplements, commandPath, type) {
  */
 function emitSupplement(docsSupplements, commandPath, type) {
   // Build the supplement lookup path
+  commandPath = tk(commandPath);
   let lookupPath;
   if (type === 'afterDescription') {
     // e.g., commandPath="context", type="afterDescription" -> "context.afterDescription"
@@ -175,6 +176,108 @@ function buildCommandSyntax(group, ...subParts) {
   }
   const parts = [group, ...subParts].map(toKebab);
   return `rdc ${parts.join(' ')}`;
+}
+
+// ---------- Renamed command paths ----------
+//
+// The CLI renamed command paths (vault, auth, plan, provider, legal credits, server cert, machine infra tls, repo privilege) without moving every locale key: a renamed command keeps the key path its description and options were written under. DOC_ALIASES maps each renamed doc path to the real key path, and `tk` resolves any doc path to its key path by the longest matching prefix.
+const DOC_ALIASES = {};
+
+function kebabToCamel(str) {
+  return str.replaceAll(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+}
+
+function tk(docPath) {
+  let best = null;
+  for (const prefix of Object.keys(DOC_ALIASES)) {
+    if (docPath === prefix || docPath.startsWith(`${prefix}.`)) {
+      if (best === null || prefix.length > best.length) best = prefix;
+    }
+  }
+  return best === null
+    ? docPath
+    : DOC_ALIASES[best] + docPath.slice(best.length);
+}
+
+/** Rebuild the doc view of cli.json commands under the current command paths, and fill DOC_ALIASES. */
+function rerootCommands(commands) {
+  const view = { ...commands };
+  const clone = (value) => structuredClone(value);
+  const get = (dotPath) => getNestedValue(commands, dotPath);
+  const group = (name, children, groupNode = commands[name]) => {
+    const node = { description: groupNode.description };
+    for (const [docKey, realPath] of Object.entries(children)) {
+      node[docKey] = clone(get(realPath));
+      DOC_ALIASES[`${name}.${docKey}`] = realPath;
+    }
+    view[name] = node;
+  };
+
+  group("vault", {
+    enable: "config.remote.enable",
+    disable: "config.remote.disable",
+    status: "config.remote.status",
+    refresh: "config.remote.refresh",
+    versions: "config.remote.versions",
+    restore: "config.remote.restore",
+    rotateKey: "config.rotateCek",
+  });
+  group("auth", {
+    login: "subscription.login",
+    register: "subscription.register",
+    logout: "subscription.logout",
+    token: "subscription.proxyToken",
+    status: "auth.status",
+  });
+  group("plan", {
+    status: "subscription.status",
+    refresh: "subscription.refresh",
+    retire: "subscription.retire",
+  });
+  group("provider", {
+    add: "machine.provider.add",
+    list: "machine.provider.list",
+    remove: "machine.provider.remove",
+  });
+  group("legal", { terms: "legal", credits: "credits" });
+  view.notices = { description: commands.notices.description };
+  DOC_ALIASES["legal.terms"] = "legal";
+
+  // In-place renames inside groups that otherwise keep their keys.
+  const config = clone(commands.config);
+  delete config.remote;
+  delete config.rotateCek;
+  view.config = config;
+
+  const server = clone(commands.server);
+  const licence = server.licence;
+  delete server.licence;
+  const apply = clone(licence);
+  delete apply.mint;
+  server.cert = {
+    description: commands.server.cert.description,
+    apply,
+    mint: clone(licence.mint),
+  };
+  DOC_ALIASES["server.cert.mint"] = "server.licence.mint";
+  DOC_ALIASES["server.cert.apply"] = "server.licence";
+  view.server = server;
+
+  const machine = clone(commands.machine);
+  machine.infra = clone(machine.infra);
+  machine.infra.tls = machine.infra.cert;
+  delete machine.infra.cert;
+  delete machine.provider;
+  DOC_ALIASES["machine.infra.tls"] = "machine.infra.cert";
+  view.machine = machine;
+
+  const repo = clone(commands.repo);
+  repo.privilege = repo.permission;
+  delete repo.permission;
+  DOC_ALIASES["repo.privilege"] = "repo.permission";
+  view.repo = repo;
+
+  return view;
 }
 
 // ---------- Command tree enrichment ----------
@@ -271,8 +374,8 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
   const langCliJson = JSON.parse(fs.readFileSync(getCliJsonPath(lang), 'utf-8'));
   const docs = langCliJson.docs;
 
-  const commands = cliJsonEn.commands;
-  validateCommandOrder(commands);
+  validateCommandOrder(cliJsonEn.commands);
+  const commands = rerootCommands(cliJsonEn.commands);
   const errors = cliJsonEn.errors;
   const docsSupplements = cliJsonEn.docs.supplements;
   const lines = [];
@@ -370,7 +473,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
 
     // Group description
     if (groupData.description) {
-      lines.push(`{{t:cli.commands.${group}.description}}`);
+      lines.push(`{{t:cli.commands.${group === 'legal' ? 'legal.groupDescription' : `${tk(group)}.description`}}}`);
       lines.push('');
     }
 
@@ -404,7 +507,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
         // This is a sub-group (e.g., auth.tfa, auth.token, team.member, permission.group, organization.vault)
         lines.push(`### ${sectionNum}.${subNum} ${toKebab(subKey)}`);
         lines.push('');
-        lines.push(`{{t:cli.commands.${group}.${subKey}.description}}`);
+        lines.push(`{{t:cli.commands.${tk(`${group}.${subKey}`)}.description}}`);
         lines.push('');
 
         // after_description supplement
@@ -436,7 +539,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
             // 3rd level nesting (e.g., ceph.cluster.vault.get)
             lines.push(`#### ${toKebab(nestedKey)}`);
             lines.push('');
-            lines.push(`{{t:cli.commands.${group}.${subKey}.${nestedKey}.description}}`);
+            lines.push(`{{t:cli.commands.${tk(`${group}.${subKey}.${nestedKey}`)}.description}}`);
             lines.push('');
 
             const level3Keys = getSubCommandKeys(nestedData);
@@ -447,7 +550,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
               );
               lines.push(`**${toKebab(l3Key)}:**`);
               lines.push('');
-              lines.push(`{{t:cli.commands.${commandPath}.description}}`);
+              lines.push(`{{t:cli.commands.${tk(commandPath)}.description}}`);
               lines.push('');
               lines.push('```bash');
               lines.push(buildEnrichedSyntax(group, subKey, nestedKey, l3Key));
@@ -468,7 +571,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
             );
             lines.push(`#### ${toKebab(nestedKey)}`);
             lines.push('');
-            lines.push(`{{t:cli.commands.${commandPath}.description}}`);
+            lines.push(`{{t:cli.commands.${tk(commandPath)}.description}}`);
             lines.push('');
 
             // after_description supplement
@@ -496,7 +599,7 @@ export function generate(lang, cliJsonEn, { sourceHash } = {}) {
         lines.push(`<a id="${toAnchorId(scope, `${group} ${toKebab(subKey)}`)}"></a>`);
         lines.push(`### ${sectionNum}.${subNum} ${toKebab(subKey)}`);
         lines.push('');
-        lines.push(`{{t:cli.commands.${commandPath}.description}}`);
+        lines.push(`{{t:cli.commands.${tk(commandPath)}.description}}`);
         lines.push('');
 
         // after_description supplement

@@ -55,16 +55,16 @@ The image step pulls `ghcr.io/rediacc/server:latest` on the machine by default. 
 
 ### Licensing and the free tier
 
-`--licence auto` (the default) takes a delegation certificate from the logged-in account, or starts on the free tier when there is none. `--licence free` always starts on the free tier. An account that logged in before the install command existed needs `rdc subscription login` again to carry the right scope.
+`--licence auto` (the default) takes a delegation certificate from the logged-in account, or starts on the free tier when there is none. `--licence free` always starts on the free tier. An account that logged in before the install command existed needs `rdc auth login` again to carry the right scope.
 
 For a machine with no route to the account server, `--cert <file>` takes a delegation certificate obtained elsewhere. The certificate must name the key generated on the machine, so the usual order is a free-tier install first, then the certificate:
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-`rdc server licence` moves a free-tier server onto a certificate from the logged-in account, or from `--cert`. Step 3 of the licensing section below describes what the server checks.
+`rdc server cert apply` moves a free-tier server onto a certificate from the logged-in account, or from `--cert`. Step 3 of the licensing section below describes what the server checks.
 
 ### Recovery bundle
 
@@ -141,7 +141,7 @@ If you connect to multiple servers (on-premise, production, edge), named configs
 rdc config init myserver --server https://account.example.com
 
 # Log in using that config
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # All commands with --config use the on-premise server
 rdc --config myserver machine status prod-1
@@ -250,11 +250,11 @@ The cert's validity is governed by the validity policy (per-plan defaults and ce
 
 ### 3. Install the cert on the on-premise server
 
-The server reads its delegation cert from one file on its data volume, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` names it). No environment variable carries the cert itself. `rdc server install` drops the downloaded cert there, and `rdc server licence` replaces it later:
+The server reads its delegation cert from one file on its data volume, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` names it). No environment variable carries the cert itself. `rdc server install` drops the downloaded cert there, and `rdc server cert apply` replaces it later:
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -262,7 +262,7 @@ Both commands hand the cert to the running server through its cert inbox (`data/
 
 The server loads the cert at boot and checks it against the key it signs licenses with: the signing key's fingerprint must equal the fingerprint of the cert's `delegatedPublicKey`, because licenses signed under a key the cert does not authorize would be unvalidatable on every machine. Keep the signing keypair and the cert's `delegatedPublicKey` in sync.
 
-A cert the server refuses at boot (a bad signature, the wrong key, a missing `UPSTREAM_PUBLIC_KEY`, or a malformed file) does not stop it. The server starts on the free tier and moves the bad file to `delegation-cert.rejected.json` next to the original. Repo licence signing answers `503 DELEGATION_CERT_REFUSED` until a valid cert is in place, and `rdc server status` shows `cert REFUSED (reason)`. Run `rdc server licence` with a valid cert to repair it. An expired cert still loads, and the box degrades to the free tier instead of being refused.
+A cert the server refuses at boot (a bad signature, the wrong key, a missing `UPSTREAM_PUBLIC_KEY`, or a malformed file) does not stop it. The server starts on the free tier and moves the bad file to `delegation-cert.rejected.json` next to the original. Repo licence signing answers `503 DELEGATION_CERT_REFUSED` until a valid cert is in place, and `rdc server status` shows `cert REFUSED (reason)`. Run `rdc server cert apply` with a valid cert to repair it. An expired cert still loads, and the box degrades to the free tier instead of being refused.
 
 ### 4. Configure upstream verification + auto-renew (optional but recommended)
 
@@ -314,7 +314,7 @@ This entire loop never requires network egress from the on-premise.
 
 `POST /onprem/cert-upload` answers `{uploaded: true, bootstrap, certId}` on success. A refused cert answers `{error, code}`, where `error` carries the detail and `code` is one of the reasons below. Every applied or rejected cert is logged and mailed to the box owner.
 
-`rdc server licence` drops the cert into the box's inbox (`data/web/cert-inbox`) over SSH and reads `applied.json` or `rejected.json` back, then confirms the new cert id through `cert-status`. A rejection carries the same reasons, plus `not-a-regular-file` and `too-large` from the inbox itself.
+`rdc server cert apply` drops the cert into the box's inbox (`data/web/cert-inbox`) over SSH and reads `applied.json` or `rejected.json` back, then confirms the new cert id through `cert-status`. A rejection carries the same reasons, plus `not-a-regular-file` and `too-large` from the inbox itself.
 
 | Code | HTTP | Cause |
 |---|---|---|
@@ -352,7 +352,7 @@ For backup and audit, the on-premise admin can also download the currently loade
 | `ON_PREMISE_MODE` | Yes | Set to `true` to enable the on-premise route subset |
 | `ON_PREMISE_PRIVATE_KEY` | Yes | Base64 PKCS8 Ed25519 private key for delegated signing |
 | `ON_PREMISE_PUBLIC_KEY` | Yes | Base64 SPKI Ed25519 public key (must match the cert's `delegatedPublicKey`) |
-| `DELEGATION_CERT_PATH` | Optional | Filesystem path to the signed cert JSON. Default `/data/delegation-cert.json` on the data volume. Replace the cert with `rdc server licence`, not by hand. |
+| `DELEGATION_CERT_PATH` | Optional | Filesystem path to the signed cert JSON. Default `/data/delegation-cert.json` on the data volume. Replace the cert with `rdc server cert apply`, not by hand. |
 | `UPSTREAM_PUBLIC_KEY` | Required if `UPSTREAM_API_KEY` is set, or for `/onprem/cert-upload` to work | Base64 SPKI of the upstream master public key. Without it the server refuses every cert at boot (`no-upstream-key`) and runs the free tier, as step 3 describes. |
 | `UPSTREAM_URL` | For auto-renew | Upstream account server base URL, e.g. `https://www.rediacc.com` |
 | `UPSTREAM_API_KEY` | For auto-renew | A `delegation:renew`-scoped api token. Mint via the portal - see Step 4. |

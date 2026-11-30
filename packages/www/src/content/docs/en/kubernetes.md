@@ -197,6 +197,6 @@ Every namespace and every fork inherits the parent's wildcard certificate and DN
 Rediacc conveys several third-party binaries (k3s, zot, and the others renet embeds). Print their versions, SPDX license identifiers, and source-archive URLs at any time:
 
 ```bash
-rdc credits
-rdc credits --licenses    # full THIRD_PARTY_LICENSES text bundled with releases
+rdc legal credits
+rdc legal credits --licenses    # full THIRD_PARTY_LICENSES text bundled with releases
 ```

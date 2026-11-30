@@ -49,9 +49,9 @@ Creating a token:
 A token bound to one IP address is refused from any other, for example after an ISP assigns a new address. The CLI handles the move:
 
 - **Interactive terminal, 2FA on**: the CLI asks for the 6-digit code from the authenticator app, moves the token to the new address, and runs the command again. Backup codes are not accepted for a move.
-- **Scripts and CI (no terminal)**: the command fails and names both fixes: run any `rdc` command once in an interactive terminal (for example `rdc subscription status`) and enter the code, or run `rdc subscription login`.
-- **2FA off**: the token cannot be moved. `rdc subscription login` issues a new one, and with 2FA on, the next move needs only a code.
-- **Wrong codes**: 5 wrong codes within 15 minutes lock the move, first for 5 minutes and then twice as long each time, up to 1 hour. After 4 locks, moving is disabled for that token until the next `rdc subscription login`.
+- **Scripts and CI (no terminal)**: the command fails and names both fixes: run any `rdc` command once in an interactive terminal (for example `rdc plan status`) and enter the code, or run `rdc auth login`.
+- **2FA off**: the token cannot be moved. `rdc auth login` issues a new one, and with 2FA on, the next move needs only a code.
+- **Wrong codes**: 5 wrong codes within 15 minutes lock the move, first for 5 minutes and then twice as long each time, up to 1 hour. After 4 locks, moving is disabled for that token until the next `rdc auth login`.
 - **Executor tokens** with `unbound` or `cloudflare` IP binding are not affected.
 
 Each move appears in the portal activity log with the old and the new address.
@@ -63,7 +63,7 @@ The CLI can authenticate on headless machines using the device code flow:
 ![Device Code Flow](/img/account-device-code-flow.svg)
 
 ```bash
-rdc subscription login
+rdc auth login
 # Displays: Enter code XXXX-XXXX-XX at https://www.rediacc.com/account/authorize
 # After approval, CLI receives credentials automatically
 ```

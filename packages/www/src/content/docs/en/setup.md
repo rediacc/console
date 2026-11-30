@@ -198,7 +198,7 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ### Add a Cloud Provider
 
 ```bash
-rdc machine provider add my-linode \
+rdc provider add my-linode \
   --provider linode/linode \
   --token-env LINODE_API_TOKEN \
   --region us-east \
@@ -251,7 +251,7 @@ Destroys the VM via OpenTofu and removes it from your config. Requires confirmat
 ### List Providers
 
 ```bash
-rdc machine provider list
+rdc provider list
 ```
 
 ## Setting Defaults

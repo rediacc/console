@@ -83,7 +83,7 @@ A machine with no browser (a server, a CI runner, an executor daemon) can enroll
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
-rdc config remote enable --machine-secret <id>
+rdc vault enable --machine-secret <id>
 ```
 
 Requirements:
@@ -95,9 +95,9 @@ The secret comes from `REDIACC_MACHINE_SECRET`, else from standard input when it
 
 ## How the keys reach your CLI
 
-`rdc config remote enable` (and `rdc config rotate-cek`) hand the unlock secret to the CLI through the account server. The CLI and the browser never talk to each other, so it works the same on a server with no browser, in WSL with the browser on Windows, or on a phone.
+`rdc vault enable` (and `rdc vault rotate-key`) hand the unlock secret to the CLI through the account server. The CLI and the browser never talk to each other, so it works the same on a server with no browser, in WSL with the browser on Windows, or on a phone.
 
-1. Sign in the CLI first with `rdc subscription login`. The server ties the request to that account.
+1. Sign in the CLI first with `rdc auth login`. The server ties the request to that account.
 2. The CLI creates a short-lived request and prints a link and a **pairing code** such as `7KQ2-M9XD-P4RT`. The link keeps everything it carries after the `#`, which browsers never send to a server.
 3. Open the link in any browser signed in as the same account. A request from another account is refused.
 4. Type the pairing code from the terminal when the page asks. The unlock button stays disabled until it matches.
@@ -112,7 +112,7 @@ This protects against link tampering and against a relay that swaps or forges a 
 
 ## Enabling and offline reads
 
-`rdc config remote enable` connects the active config to the store. When the store is empty, enabling **seeds it from your current local config**: the local resources are pushed as the store's first version, then pulled back to prove the round trip. When the store already has content, enable reconciles against it instead of overwriting (it aborts on a genuine divergence unless you pass `--force`).
+`rdc vault enable` connects the active config to the store. When the store is empty, enabling **seeds it from your current local config**: the local resources are pushed as the store's first version, then pulled back to prove the round trip. When the store already has content, enable reconciles against it instead of overwriting (it aborts on a genuine divergence unless you pass `--force`).
 
 Once enabled, the config keeps a full **read cache**, encrypted at rest with the same mechanism as any local config, so the store stays usable when the account server is unreachable:
 
@@ -130,8 +130,8 @@ Everything in a config syncs, including every repository's network ID, except th
 The server keeps the last 50 versions of each config.
 
 ```bash
-rdc config remote versions
-rdc config remote restore <version>
+rdc vault versions
+rdc vault restore <version>
 ```
 
 A restore publishes the old content as a new version on top of the current one; it never moves the version number backwards. Every device gets the restored content on its next pull, and the restore is recorded in the audit log.
@@ -142,7 +142,7 @@ Rotating the store's CEK re-wraps it under a new generation:
 
 - **Recovery kits are always invalidated** by rotation, generate and save a new one afterwards
 - A slot left behind at an older generation is reported as stale rather than failing with a cryptic decryption error
-- The other members' config tokens are revoked, and a device still holding the old key is told to re-enable with `rdc config remote enable`
+- The other members' config tokens are revoked, and a device still holding the old key is told to re-enable with `rdc vault enable`
 
 ## Member Management
 
@@ -193,7 +193,7 @@ Other safeguards:
 | X25519 not supported | Browser version too old | Update to Chrome 133+, Edge 133+, Firefox 130+, or Safari 17+ |
 | Already configured | Store exists for your organization | Visit /account/config-storage to manage |
 | Config storage not configured | Server missing blob storage | Contact your admin to configure R2/RustFS |
-| Token expired | No activity for 7 days, or the machine changed networks | Renewed automatically through the login; if no login is stored, run `rdc subscription login` or `rdc config remote enable` |
+| Token expired | No activity for 7 days, or the machine changed networks | Renewed automatically through the login; if no login is stored, run `rdc auth login` or `rdc vault enable` |
 | Config came back at an older version | The server returned an older copy than this device already saw | Nothing changed locally; retry, and report it if it persists |
 | Cannot remove last member | Would lock out the store permanently | Add another member first |
 | Stale slot | Slot predates the last key rotation | Re-add the slot (the recovery kit must be regenerated after every rotation) |
