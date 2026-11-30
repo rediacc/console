@@ -37,6 +37,13 @@ export const ChatRequestSchema = z.object({
   forensicsTicket: z.string().min(1).max(2048).optional(),
   /** The conversation's effort choice; overrides the profile's `effort` for this turn. */
   effort: z.enum(EFFORT_LEVELS).optional(),
+  /** The composer's model choice (the account's `AiModelIdSchema`); overrides the profile's `model` for this turn only. */
+  model: z
+    .string()
+    .min(1)
+    .max(200)
+    .regex(/^[A-Za-z0-9@][A-Za-z0-9._:/@+-]*$/)
+    .optional(),
 });
 
 type ChatRequest = z.infer<typeof ChatRequestSchema>;

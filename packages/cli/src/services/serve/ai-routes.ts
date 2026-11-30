@@ -518,18 +518,19 @@ export function registerAiRoutes(
   function buildModel(
     sources: AiConfigs,
     name: string | undefined,
-    options: ProviderModelOptions
+    options: ProviderModelOptions,
+    modelId?: string
   ): BuiltModel | { refusal: { error: string; code: string }; status: 404 | 422 } {
     const resolved = resolveProfile(sources, name);
     if (!resolved.ok) {
       return { status: 404, refusal: { error: resolved.message, code: AI_PROFILE_UNRESOLVED } };
     }
+    // The turn's model choice replaces the profile's model for this turn only; the judge stays on the profile's own.
+    const profile: Profile = modelId
+      ? { ...resolved.profile, model: modelId, judgeModel: judgeModelOf(resolved.profile) }
+      : resolved.profile;
     try {
-      return {
-        model: modelOf(resolved.profile, options),
-        profile: resolved.profile,
-        name: resolved.name,
-      };
+      return { model: modelOf(profile, options), profile, name: resolved.name };
     } catch (error) {
       if (!(error instanceof ProviderProfileError)) throw error;
       return { status: 422, refusal: { error: error.message, code: AI_PROFILE_UNRESOLVED } };
@@ -545,7 +546,8 @@ export function registerAiRoutes(
       const built = buildModel(
         session.sources,
         body.profile,
-        rediaccOf(principal, body.conversationId)
+        rediaccOf(principal, body.conversationId),
+        body.model
       );
       if ('refusal' in built) return c.json(built.refusal, built.status);
       return streamChat(c, {
@@ -568,7 +570,8 @@ export function registerAiRoutes(
     const built = buildModel(
       session.sources,
       body.profile,
-      rediaccOf(principal, body.conversationId)
+      rediaccOf(principal, body.conversationId),
+      body.model
     );
     if ('refusal' in built) return c.json(built.refusal, built.status);
     const turn = {

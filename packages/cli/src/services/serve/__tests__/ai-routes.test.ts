@@ -550,6 +550,32 @@ describe('POST /v1/ai/chat', () => {
     expect(used).toEqual(['team-model', 'shared-model']);
   });
 
+  it("runs a turn on the body's model, and on the profile's model when it names none", async () => {
+    const seen: { model: string; judge: string | undefined }[] = [];
+    const chatDeps: AiChatDeps = {
+      createModel: (profile) => {
+        seen.push({ model: profile.model, judge: profile.judgeModel });
+        return new MockLanguageModelV4({ doStream: [textStep('hi')] });
+      },
+    };
+    const hono = app(withAi('profile-model'), { chat: chatDeps });
+    await (await chat(hono, { ...CHAT, model: 'claude-sonnet-5-5' })).text();
+    await (await chat(hono, CHAT)).text();
+    expect(seen[0]).toEqual({ model: 'claude-sonnet-5-5', judge: 'profile-model' });
+    expect(seen[1]?.model).toBe('profile-model');
+  });
+
+  it.each([['x'.repeat(201)], [42], [''], ['bad model!']])(
+    'refuses a malformed model %j with 400',
+    async (model) => {
+      const response = await chat(
+        app(withAi('m'), { chat: { createModel: () => new MockLanguageModelV4({}) } }),
+        { ...CHAT, model }
+      );
+      expect(response.status).toBe(400);
+    }
+  );
+
   it("caps a turn's output at the profile's cap, and at the loop default when it names none", async () => {
     const capped = new MockLanguageModelV4({ doStream: [textStep('hi')] });
     const withCap: RdcConfig = {
