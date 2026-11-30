@@ -201,6 +201,62 @@ export function ledgerHolds(
   return false;
 }
 
+/** A finished run whose writes still sit uncommitted: the files that hold exactly its bytes, and the message drafts it left. */
+interface UncommittedRun {
+  stamp: string;
+  files: string[];
+  drafts: string[];
+}
+
+/**
+ * The finished runs whose writes are still uncommitted (worklist #c1a663ab). A file counts
+ * when a done journal recorded writing exactly the bytes it holds now and git sees it dirty in
+ * its repo, so a later edit (other bytes) or a commit (clean) drops it. On 2026-11-30 the
+ * 00:15Z `bump npm` finished, wrote syncpack 15.3.5 into package-lock.json and was never
+ * committed; a later `bump npm` refused with "nothing written", which was true, and the
+ * lockfile diff was then read as that refusal's write. Naming the earlier run beside a run
+ * that wrote nothing keeps the two apart. Newest first; git that cannot answer names nothing.
+ */
+export function uncommittedRuns(root: string): UncommittedRun[] {
+  let names: string[];
+  try {
+    names = fs.readdirSync(journalRoot(root)).sort().reverse();
+  } catch {
+    return [];
+  }
+  const dirty = new Map<string, Set<string> | null>();
+  const dirtyIn = (repo: string): Set<string> | null => {
+    if (!dirty.has(repo)) dirty.set(repo, dirtyPaths(path.join(root, repo)));
+    return dirty.get(repo) ?? null;
+  };
+  const out: UncommittedRun[] = [];
+  for (const n of names) {
+    const dir = path.join(journalRoot(root), n);
+    let j: Journal;
+    try {
+      j = JSON.parse(fs.readFileSync(path.join(dir, 'journal.json'), 'utf8'));
+    } catch {
+      continue;
+    }
+    if (j.state !== 'done') continue;
+    const files = Object.entries(j.files ?? {})
+      .filter(([, f]) => {
+        if (f.wrote === null || f.wrote !== sha(readBytes(absOf(root, f)))) return false;
+        return dirtyIn(f.repo)?.has(f.file) ?? false;
+      })
+      .map(([k]) => k)
+      .sort();
+    if (files.length === 0) continue;
+    const drafts = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.msg'))
+      .sort()
+      .map((f) => path.join(dir, f));
+    out.push({ stamp: j.stamp ?? n, files, drafts });
+  }
+  return out;
+}
+
 /** Record files written after a done transaction (the regenerated docs), so a later run trusts their bytes. */
 export function recordLateWrites(root: string, stamp: string, paths: RepoPath[]): void {
   const dir = path.join(journalRoot(root), stamp);
