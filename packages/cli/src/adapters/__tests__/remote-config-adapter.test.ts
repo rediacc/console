@@ -928,6 +928,18 @@ describe('RemoteConfigAdapter', () => {
       await expect(adapter.policyContext()).rejects.toThrow(/malformed policy record/);
     });
 
+    it('refuses a 404 on the policy route with an error naming it, never as no policy', async () => {
+      servePolicyContext([{ configId: 'config-001', teamId: 'team-001' }]);
+      const serve = mockConfigServerFetch.getMockImplementation() as (p: string) => unknown;
+      const { ConfigServerError } = await import('../../services/config/config-server-client.js');
+      mockConfigServerFetch.mockImplementation((path: string) =>
+        path.includes('/policy')
+          ? Promise.reject(new ConfigServerError('not found', 404))
+          : serve(path)
+      );
+      await expect(adapter.policyContext()).rejects.toThrow(/configs\/config-001\/policy/);
+    });
+
     it('asks for no org record when the store lists no org-level config (control)', async () => {
       const asked = servePolicyContext([{ configId: 'config-001', teamId: 'team-001' }]);
       await adapter.policyContext();

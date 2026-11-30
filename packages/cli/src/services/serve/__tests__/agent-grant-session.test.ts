@@ -169,6 +169,57 @@ describe('agent grant sessions', () => {
     expect(account.count('GET /configs/cfg-org-own/policy')).toBe(0);
   });
 
+  describe('the org policy record read answers', () => {
+    /** A team grant whose account answers the org-level policy route through `rewrite`; the rest passes through. */
+    async function acquireWith(rewrite: (body: Record<string, unknown>) => Response) {
+      const grant = await makeGrant({
+        grantId: 'g_policy_route',
+        teamId: 'team-a',
+        configId: 'cfg-a',
+        machine: 'machine-a',
+      });
+      const account = fakeAccount([grant]);
+      const fetchImpl = (async (url: string | URL, init?: RequestInit) => {
+        const answer = await account.fetch(url, init);
+        if (!new URL(String(url)).pathname.endsWith(`/configs/${ORG_CONFIG_ID}/policy`)) {
+          return answer;
+        }
+        return rewrite((await answer.json()) as Record<string, unknown>);
+      }) as typeof fetch;
+      const sessions = new AgentGrantSessions({
+        accountUrl: 'https://account.test',
+        executorToken: EXECUTOR_TOKEN,
+        orgId: ORG_ID,
+        fetchImpl,
+      });
+      return sessions.acquire(grant.grantId, grant.secret);
+    }
+    const reply = (body: unknown, status = 200) =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { 'content-type': 'application/json' },
+      });
+
+    it('200 with policy null is no org policy', async () => {
+      const handle = await acquireWith(({ newServerToken }) =>
+        reply({ newServerToken, policy: null })
+      );
+      expect(boundEffectivePolicy(handle.config)?.org ?? null).toBeNull();
+    });
+
+    it('200 without the policy key is a malformed record, never read as no policy', async () => {
+      await expect(acquireWith(({ newServerToken }) => reply({ newServerToken }))).rejects.toThrow(
+        /malformed policy record/
+      );
+    });
+
+    it('404 is a clear error naming the route', async () => {
+      await expect(
+        acquireWith(({ newServerToken }) => reply({ newServerToken, error: 'not found' }, 404))
+      ).rejects.toThrow(new RegExp(`GET /configs/${ORG_CONFIG_ID}/policy answered 404`));
+    });
+  });
+
   it('refuses a grant with no policy key, and does not hold it', async () => {
     const grant = await makeGrant({
       grantId: 'g_nowrap',

@@ -326,7 +326,19 @@ export class RemoteConfigAdapter {
   /** `GET /configs/:id/policy`: the record, or null when the server holds none for that config. */
   private async fetchPolicyRecord(lease: TokenLease, configId: string, teamId: string | null) {
     const path = `/account/api/v1/configs/${configId}/policy${teamId ? `?teamId=${teamId}` : ''}`;
-    const answer = await this.fetch<Record<string, unknown>>(lease, path);
+    const answer = await this.fetch<Record<string, unknown>>(lease, path).catch(
+      (error: unknown) => {
+        if (error instanceof ConfigServerError && error.status === 404) {
+          throw new ConfigServerError(
+            `The server has no policy route (GET /configs/${configId}/policy answered 404): ${error.message}`,
+            404,
+            error.code,
+            error.newServerToken
+          );
+        }
+        throw error;
+      }
+    );
     return parsePolicyRecordField(answer.data.policy);
   }
 

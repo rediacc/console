@@ -147,3 +147,38 @@ describe('store faults that are not the session', () => {
     expect((failure as ConfigWriteFailedError).retryable).toBe(true);
   });
 });
+
+describe('the policy record read answers', () => {
+  const reply = (body: unknown, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+  /**
+   * A store whose pull carries no `policy` field, so the config's own record is read from its route,
+   * and that route answers `answer`; everything else is the fake store.
+   */
+  async function openWith(answer: () => Response) {
+    const store = await createFakeConfigStore(SEED, OPEN_POLICY);
+    const { open } = await openThrough(store, async (path, _init, next) => {
+      if (path.endsWith(`/configs/${CONFIG_ID}/policy`)) return answer();
+      const response = await next();
+      if (!path.endsWith(`/configs/${CONFIG_ID}`)) return response;
+      const { policy: _dropped, ...rest } = (await response.json()) as Record<string, unknown>;
+      return reply(rest, response.status);
+    });
+    return open();
+  }
+
+  it('200 with policy null is no record', async () => {
+    await expect(openWith(() => reply({ policy: null }))).resolves.toBeDefined();
+  });
+
+  it('200 without the policy key is a malformed record, never read as no policy', async () => {
+    await expect(openWith(() => reply({}))).rejects.toThrow(/malformed policy record/);
+  });
+
+  it('404 is a clear error naming the route', async () => {
+    await expect(openWith(() => reply({ error: 'not found' }, 404))).rejects.toThrow(
+      new RegExp(`was refused with HTTP 404: not found \\(GET /configs/${CONFIG_ID}/policy\\)`)
+    );
+  });
+});

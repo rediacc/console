@@ -544,13 +544,10 @@ export class SessionConfigStore implements ConfigWriteback {
   /** `GET /configs/:id/policy` on the chain: the record, or null when none is saved for that config. */
   private async fetchPolicyRecord(configId: string, teamId: string | null, op: ChainOperation) {
     const query = teamId ? `?teamId=${encodeURIComponent(teamId)}` : '';
-    const answer = await this.options.chain.request(
-      `/account/api/v1/configs/${encodeURIComponent(configId)}/policy${query}`,
-      {},
-      op
-    );
+    const route = `/configs/${encodeURIComponent(configId)}/policy`;
+    const answer = await this.options.chain.request(`/account/api/v1${route}${query}`, {}, op);
     if (answer.status >= 400) {
-      throw new StoreFaultError(storeReason(answer, 'the policy record read'));
+      throw new StoreFaultError(`${storeReason(answer, 'the policy record read')} (GET ${route})`);
     }
     return parsePolicyRecordField(answer.body.policy);
   }

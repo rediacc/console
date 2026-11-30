@@ -601,14 +601,11 @@ export class AgentGrantSessions {
     teamId: string | null
   ) {
     const query = teamId ? `?teamId=${encodeURIComponent(teamId)}` : '';
-    const answer = await this.storeRequest(
-      record,
-      secret,
-      `${API}/configs/${encodeURIComponent(configId)}/policy${query}`
-    );
+    const route = `/configs/${encodeURIComponent(configId)}/policy`;
+    const answer = await this.storeRequest(record, secret, `${API}${route}${query}`);
     if (answer.status >= 400) {
       throw new AgentSessionUnavailable(
-        `The config store refused the policy record read (${answer.status}).`
+        `The config store refused the policy record read (GET ${route} answered ${answer.status}).`
       );
     }
     return parsePolicyRecordField(answer.body.policy);
