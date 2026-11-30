@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: et
-sourceHash: "108788436a73cee0"
-sourceCommit: "154bfe13fba315a800622996a0dd85341a6ffb28"
+sourceHash: "0520fd241b24ae12"
+sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
 ---
 
 ## Ülevaade
@@ -167,7 +167,6 @@ Iga grant lubab 60 kutset minutis ja 5 samaaegset kutset. Kutse, mis ületab kum
 | `config_prune` | jah | Eemaldab kohalikust konfiguratsioonifailist `~/.config/rediacc/<config>.json` üleliigse. |
 | `config_reconcile` | ei | Ehitab kohaliku olekuhoidla uuesti masinate tegelikust seisust (renet list all). |
 | `config_show` | ei | Näitab aktiivse konfiguratsiooni üksikasju. |
-| `credits` | ei | Näitab selle konto allesjäänud krediidisaldot. |
 | `datastore_list` | ei | Loetleb nimega andmehoidlad, kuhu need on ühendatud ja mida need sisaldavad. |
 | `datastore_snapshot_list` | ei | Loetleb andmehoidla hetktõmmised. |
 | `datastore_status` | ei | Näitab ühte andmehoidlat: selle taustaprogrammi, ühendust, kasutust, repositooriume ja hetktõmmiseid. |
@@ -182,7 +181,8 @@ Iga grant lubab 60 kutset minutis ja 5 samaaegset kutset. Kutse, mis ületab kum
 | `job_logs` | ei | Esitab eraldiseisva töö sündmuselogi uuesti või jälgib seda reaalajas. |
 | `job_status` | ei | Näitab eraldiseisva töö olekut. |
 | `job_wait` | ei | Ootab kuni 50 s, kuni töö lõpeb. |
-| `legal` | ei | Prindib juriidiliste dokumentide lingid CLI keeles koos siduvate ingliskeelsete linkidega, kehtiva kasutustingimuste versiooni kontrollsumma ja arhiivi URL-iga, registreeritud nõusoleku (sisselogituna kontoserverist, anonüümselt sellest konfiguratsioonist) ja lepingupartneri. |
+| `legal_credits` | ei | Näitab selle konto allesjäänud krediidisaldot. |
+| `legal_terms` | ei | Prindib juriidiliste dokumentide lingid CLI keeles koos siduvate ingliskeelsete linkidega, kehtiva kasutustingimuste versiooni kontrollsumma ja arhiivi URL-iga, registreeritud nõusoleku (sisselogituna kontoserverist, anonüümselt sellest konfiguratsioonist) ja lepingupartneri. |
 | `machine_access_show` | ei | Näitab masinaga seotud juurdepääsuvõtmeid ja vahemikke, mille igaüks seal lahendab. |
 | `machine_add` | ei | Registreerib olemasoleva masina, millele pääseb SSH kaudu ligi. |
 | `machine_containers` | ei | Loetleb masina Dockeri konteinerid. |
@@ -192,9 +192,6 @@ Iga grant lubab 60 kutset minutis ja 5 samaaegset kutset. Kutse, mis ületab kum
 | `machine_health` | ei | Kontrollib masina tervist CI/CD torujuhtmete jaoks. |
 | `machine_infra_show` | ei | Näitab masina infrastruktuurikonfiguratsiooni (baasdomeen, avalikud IP-d, pordid), jagatud TLS-seadeid (sertifikaadi e-post, CF DNS-žetoon) ja Cloudflare'i tsooni ID-d. |
 | `machine_list` | ei | Loetleb masinad. |
-| `machine_provider_add` | ei | Lisab pilveteenuse pakkuja. |
-| `machine_provider_list` | ei | Loetleb masinate loomiseks seadistatud pilveteenuse pakkujad. |
-| `machine_provider_remove` | jah | Eemaldab pilveteenuse pakkuja konfiguratsiooni. |
 | `machine_provision` | jah | Loob OpenTofu abil pilveteenuse pakkujas uue masina. |
 | `machine_prune` | jah | Eemaldab masinast orvuks jäänud andmehoidla ressursid ja aegunud hetktõmmised. |
 | `machine_remove` | jah | Eemaldab masina konfiguratsioonist. |
@@ -204,6 +201,9 @@ Iga grant lubab 60 kutset minutis ja 5 samaaegset kutset. Kutse, mis ületab kum
 | `machine_services` | ei | Loetleb masinas Rediacci hallatavad systemd teenused (nimi, olek, alamolek, taaskäivituste arv, mälu, repositoorium nimeks lahendatud, algupärane väljas repository_guid). |
 | `machine_setup` | ei | Lõpetab masina kasutuselevõtu: paigaldab renet'i ja valmistab masina ette repositooriumide majutamiseks. |
 | `machine_status` | ei | Toob masina ühenduse üksikasjad (IP, kasutaja, port, andmehoidla), süsteemiinfo, konteinerid (repositoorium nimeks lahendatud, algupärane väljas repository_guid, domeen, autoRoute), teenused (repositoorium nimeks lahendatud), repositooriumid (nimi GUID-ist lahendatud, algupärane väljas guid) ja ressursikasutuse. |
+| `provider_add` | ei | Lisab pilveteenuse pakkuja. |
+| `provider_list` | ei | Loetleb masinate loomiseks seadistatud pilveteenuse pakkujad. |
+| `provider_remove` | jah | Eemaldab pilveteenuse pakkuja konfiguratsiooni. |
 | `repo_admin_fsck` | ei | Valideerib konfiguratsiooni viited (harud/HEAD) masinas olevate objektide vastu ning teatab rippuvatest viidetest ja orvuks jäänud commit'idest. |
 | `repo_cat` | ei | Loeb repositooriumi failist piiratud akna stdout'i (diagnostika läheb stderr'i). |
 | `repo_checkout` | jah | Kloonib reflinkiga muutumatu commit'i (või haru tipu) uude kirjutatavasse töö-forki ja suunab HEAD'i sellele. |
@@ -247,7 +247,7 @@ Iga grant lubab 60 kutset minutis ja 5 samaaegset kutset. Kutse, mis ületab kum
 | `config_list` | ei | Loetleb kõik konfiguratsioonifailid. |
 | `forensics_verify` | ei | Arvutab uuesti välja auditi päevafailide räsiahela ja tõendikataloogi (rdc incident ekspordikataloogi) allkirjastatud kohtuekspertiisi partiiahelad ning loetleb iga lünga ja muudatuse. |
 | `incident_export` | ei | Kirjutab intsidendi ajaakna kataloogi: intsidendi kirje koos selle kelladega, ühendatud ajajoone, väljuvate baitide koondid, ahela toore manifesti ja selles loetletud toorfailid manifesti võtmete all. |
-| `machine_infra_cert_status` | ei | Näitab vahemällu salvestatud sertifikaatide inventuuri. |
+| `machine_infra_tls_status` | ei | Näitab vahemällu salvestatud sertifikaatide inventuuri. |
 | `server_status` | ei | Näitab paigaldatud serveri tervist, taset, sertifikaati ja tõmmist. |
 | `version` | ei | Prindib CLI versiooni, platvormi, uuenduskanali ja aktiivse litsentsi: sisselogituna paketi, sisselogimata "anonymous (FREE per repository)" ja "unknown (server unreachable)", kui kontoserverini ei jõua. |
 

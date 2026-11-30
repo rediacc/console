@@ -1319,7 +1319,6 @@
   "commands.machine.provider.add.optionTokenEnv": "Имя переменной окружения с API-токеном провайдера; сам токен никогда не передаётся в командной строке",
   "commands.machine.provider.add.success": "Облачный провайдер \"{{name}}\" добавлен ({{provider}})",
   "commands.machine.provider.add.tokenEnvEmpty": "Переменная окружения {{name}} не задана или пуста; задайте в ней API-токен провайдера",
-  "commands.machine.provider.description": "Управление облачными провайдерами для автоматического создания машин",
   "commands.machine.provider.list.description": "Показать список настроенных облачных провайдеров",
   "commands.machine.provider.list.descriptionShort": "Показывает настроенных облачных провайдеров",
   "commands.machine.provider.list.noProviders": "Облачные провайдеры не настроены. Добавьте командой: rdc provider add <name>",

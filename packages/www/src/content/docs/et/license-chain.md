@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: et
-sourceHash: "78e880294cc0bf15"
-sourceCommit: "efe70511ff54915df2e9d32567330f17ca6b4a88"
+sourceHash: "18af36b9a806d494"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Litsentsiahelad ja delegeerimine
@@ -72,7 +72,7 @@ Keeldumine jätab paigaldatud litsentsi puutumata. Masin töötab olemasoleva li
 
 ### Uuendamine ja masina koht
 
-Edukas uuendamine puudutab masina aktiveerimise kirjet: kui masinal kohta ei olnud, võtab see koha, ja kui oli, värskendab seda. Erinevalt väljastamisest ei keelduta sellest kunagi limiidi ületamise pärast. Vastus kannab välja `overLimit` ja aktiveering märgistatakse, nii et portaal, litsentsi oleku lõpp-punkt ja `rdc subscription status` saavad seda näidata. Päris uue litsentsi väljastamine seevastu põrkab endiselt kõvasti lae vastu. Põhjendust vaata jaotisest [Tellimus ja litsentsid - masina kohad](/et/docs/subscription-licensing).
+Edukas uuendamine puudutab masina aktiveerimise kirjet: kui masinal kohta ei olnud, võtab see koha, ja kui oli, värskendab seda. Erinevalt väljastamisest ei keelduta sellest kunagi limiidi ületamise pärast. Vastus kannab välja `overLimit` ja aktiveering märgistatakse, nii et portaal, litsentsi oleku lõpp-punkt ja `rdc plan status` saavad seda näidata. Päris uue litsentsi väljastamine seevastu põrkab endiselt kõvasti lae vastu. Põhjendust vaata jaotisest [Tellimus ja litsentsid - masina kohad](/et/docs/subscription-licensing).
 
 ### Juurutamise järjekord
 

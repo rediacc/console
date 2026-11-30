@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: fr
-sourceHash: "5cf84ed503b63c29"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "8464aa43b31170ca"
+sourceCommit: "4aafb110e5d1841060804e6c81b80c4adbb97a5d"
 ---
 
 ### Authentification
@@ -51,9 +51,9 @@ Créer un token :
 Un token lié à une adresse IP est refusé depuis toute autre adresse, par exemple quand le fournisseur d'accès attribue une nouvelle adresse. La CLI se charge du transfert :
 
 - **Terminal interactif, 2FA activée** : la CLI demande le code à 6 chiffres de l'application d'authentification, transfère le token vers la nouvelle adresse et relance la commande. Les codes de secours ne sont pas acceptés pour un transfert.
-- **Scripts et CI (sans terminal)** : la commande échoue et indique les deux solutions : lancer une fois n'importe quelle commande `rdc` dans un terminal interactif (par exemple `rdc subscription status`) et saisir le code, ou lancer `rdc subscription login`.
-- **2FA désactivée** : le token ne peut pas être transféré. `rdc subscription login` en émet un nouveau et, avec la 2FA activée, le prochain transfert ne demande qu'un code.
-- **Codes erronés** : 5 codes erronés en 15 minutes bloquent le transfert, d'abord pendant 5 minutes, puis deux fois plus longtemps à chaque fois, jusqu'à 1 heure. Après 4 blocages, le transfert est désactivé pour ce token jusqu'au prochain `rdc subscription login`.
+- **Scripts et CI (sans terminal)** : la commande échoue et indique les deux solutions : lancer une fois n'importe quelle commande `rdc` dans un terminal interactif (par exemple `rdc auth status`) et saisir le code, ou lancer `rdc auth login`.
+- **2FA désactivée** : le token ne peut pas être transféré. `rdc auth login` en émet un nouveau et, avec la 2FA activée, le prochain transfert ne demande qu'un code.
+- **Codes erronés** : 5 codes erronés en 15 minutes bloquent le transfert, d'abord pendant 5 minutes, puis deux fois plus longtemps à chaque fois, jusqu'à 1 heure. Après 4 blocages, le transfert est désactivé pour ce token jusqu'au prochain `rdc auth login`.
 - **Les tokens d'executor** avec une liaison IP `unbound` ou `cloudflare` ne sont pas concernés.
 
 Chaque transfert apparaît dans le journal d'activité du portail, avec l'ancienne et la nouvelle adresse.
@@ -65,7 +65,7 @@ La CLI peut s'authentifier sur les machines sans écran en utilisant le flux de 
 ![Device Code Flow](/img/account-device-code-flow.svg)
 
 ```bash
-rdc subscription login
+rdc auth login
 # Affiche : Entrez le code XXXX-XXXX-XX sur https://www.rediacc.com/account/authorize
 # Après approbation, la CLI reçoit automatiquement les identifiants
 ```

@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 6
 language: de
-sourceHash: "bbb1852c28d70d69"
-sourceCommit: "7a4e982a101fe2df043d291fff9205fc0ba1fbc9"
+sourceHash: "f70aedddc153b1ec"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Netzwerk
@@ -217,12 +217,12 @@ Der vollständige Weg, den ein Let's Encrypt-Zertifikat von der Ausstellung bis 
      - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
    ```
 
-3. **Client-seitiger Cache (`rediacc.json`).** Die CLI speichert eine komprimierte Kopie von `acme.json` unter `acmeCertCache` in Ihrer Konfigurationsdatei, indexiert nach `baseDomain`. Dies ermöglicht mehreren Maschinen die gemeinsame Nutzung von Zertifikaten (via `rdc machine infra cert push <machine>`) und dient als Offline-Inventar.
+3. **Client-seitiger Cache (`rediacc.json`).** Die CLI speichert eine komprimierte Kopie von `acme.json` unter `acmeCertCache` in Ihrer Konfigurationsdatei, indexiert nach `baseDomain`. Dies ermöglicht mehreren Maschinen die gemeinsame Nutzung von Zertifikaten (via `rdc machine infra tls push <machine>`) und dient als Offline-Inventar.
 
 **Sync-Auslöser für den Client-Cache:**
 
 - Automatisch nach `rdc repo up`, aber nur wenn der lokale Cache für die `baseDomain` der Maschine älter als 6 Stunden ist. Frische Caches werden in Ruhe gelassen, damit Back-to-back-Deployments SSH nicht belasten.
-- Auf Anfrage: `rdc machine infra cert pull <machine>` (Force-Pull) oder `rdc machine status <machine> --sync-certs` (Pull als Nebeneffekt einer Statusabfrage).
+- Auf Anfrage: `rdc machine infra tls pull <machine>` (Force-Pull) oder `rdc machine status <machine> --sync-certs` (Pull als Nebeneffekt einer Statusabfrage).
 - Bei `rdc machine infra push` wird der Cache auf die Maschine hochgeladen (lokale Zertifikate mit längerem Ablauf gewinnen gegenüber Remote-Zertifikaten).
 
 **Cache-Wartung:**

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "3972742d77ac9e63"
-sourceCommit: "45ae253620c97f781ac426d3a84bca6b9a8bc528"
+sourceHash: "bf3789ea2b4ffacb"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Konfigurationsspeicher
@@ -85,7 +85,7 @@ Eine Maschine ohne Browser (ein Server, ein CI-Runner, ein Executor-Daemon) kann
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
-rdc config remote enable --machine-secret <id>
+rdc vault enable --machine-secret <id>
 ```
 
 Voraussetzungen:
@@ -97,9 +97,9 @@ Das Geheimnis stammt aus `REDIACC_MACHINE_SECRET`, sonst aus der Standardeingabe
 
 ## Wie die Schlüssel zu Ihrer CLI gelangen
 
-`rdc config remote enable` (und `rdc config rotate-cek`) übergeben das Entsperrgeheimnis über den Account-Server an die CLI. CLI und Browser sprechen nie direkt miteinander, deshalb funktioniert das auf einem Server ohne Browser genauso wie in WSL mit dem Browser unter Windows oder auf einem Smartphone.
+`rdc vault enable` (und `rdc vault rotate-key`) übergeben das Entsperrgeheimnis über den Account-Server an die CLI. CLI und Browser sprechen nie direkt miteinander, deshalb funktioniert das auf einem Server ohne Browser genauso wie in WSL mit dem Browser unter Windows oder auf einem Smartphone.
 
-1. Melden Sie zuerst die CLI mit `rdc subscription login` an. Der Server bindet die Anfrage an dieses Konto.
+1. Melden Sie zuerst die CLI mit `rdc auth login` an. Der Server bindet die Anfrage an dieses Konto.
 2. Die CLI erstellt eine kurzlebige Anfrage und gibt einen Link sowie einen **Kopplungscode** wie `7KQ2-M9XD-P4RT` aus. Alles, was der Link trägt, steht hinter dem `#`, und Browser senden diesen Teil nie an einen Server.
 3. Öffnen Sie den Link in einem beliebigen Browser, der mit demselben Konto angemeldet ist. Eine Anfrage von einem anderen Konto wird abgelehnt.
 4. Geben Sie den Kopplungscode aus Ihrem Terminal ein, sobald die Seite danach fragt. Die Schaltfläche zum Entsperren bleibt deaktiviert, bis er übereinstimmt.
@@ -114,7 +114,7 @@ Das schützt vor manipulierten Links und vor einem Relay, das einen Datenblock a
 
 ## Aktivierung und Offline-Lesezugriffe
 
-`rdc config remote enable` verbindet die aktive Konfiguration mit dem Speicher. Wenn der Speicher leer ist, **befüllt die Aktivierung ihn mit Ihrer aktuellen lokalen Konfiguration**: Die lokalen Ressourcen werden als erste Version des Speichers gepusht und anschließend zurückgeholt, um den Round-Trip zu belegen. Enthält der Speicher bereits Inhalte, gleicht die Aktivierung stattdessen mit ihm ab, statt ihn zu überschreiben (sie bricht bei einer echten Abweichung ab, sofern Sie nicht `--force` übergeben).
+`rdc vault enable` verbindet die aktive Konfiguration mit dem Speicher. Wenn der Speicher leer ist, **befüllt die Aktivierung ihn mit Ihrer aktuellen lokalen Konfiguration**: Die lokalen Ressourcen werden als erste Version des Speichers gepusht und anschließend zurückgeholt, um den Round-Trip zu belegen. Enthält der Speicher bereits Inhalte, gleicht die Aktivierung stattdessen mit ihm ab, statt ihn zu überschreiben (sie bricht bei einer echten Abweichung ab, sofern Sie nicht `--force` übergeben).
 
 Nach der Aktivierung führt die Konfiguration einen vollständigen **Lese-Cache**, der mit demselben Mechanismus wie jede lokale Konfiguration verschlüsselt gespeichert wird, sodass der Speicher auch nutzbar bleibt, wenn der Account-Server nicht erreichbar ist:
 
@@ -132,8 +132,8 @@ Alles in einer Konfiguration wird synchronisiert, einschließlich der Netzwerk-I
 Der Server behält die letzten 50 Versionen jeder Konfiguration.
 
 ```bash
-rdc config remote versions
-rdc config remote restore <version>
+rdc vault versions
+rdc vault restore <version>
 ```
 
 Eine Wiederherstellung veröffentlicht den alten Inhalt als neue Version auf der aktuellen; die Versionsnummer geht dabei nie zurück. Jedes Gerät erhält den wiederhergestellten Inhalt beim nächsten Pull, und die Wiederherstellung wird im Audit-Log erfasst.
@@ -144,7 +144,7 @@ Beim Rotieren der CEK des Speichers wird diese unter einer neuen Generation neu 
 
 - **Wiederherstellungs-Kits werden bei jeder Rotation ungültig** - erzeugen und sichern Sie danach ein neues
 - Ein Slot, der bei einer älteren Generation zurückbleibt, wird als veraltet gemeldet, statt mit einem kryptischen Entschlüsselungsfehler zu scheitern
-- Die Konfigurations-Token der anderen Mitglieder werden widerrufen, und ein Gerät, das noch den alten Schlüssel besitzt, wird aufgefordert, sich mit `rdc config remote enable` erneut zu aktivieren
+- Die Konfigurations-Token der anderen Mitglieder werden widerrufen, und ein Gerät, das noch den alten Schlüssel besitzt, wird aufgefordert, sich mit `rdc vault enable` erneut zu aktivieren
 
 ## Mitgliederverwaltung
 
@@ -185,7 +185,7 @@ Weitere Schutzmaßnahmen:
 | X25519 not supported | Browser-Version zu alt | Aktualisieren Sie auf Chrome 133+, Edge 133+, Firefox 130+ oder Safari 17+ |
 | Already configured | Speicher existiert bereits für Ihre Organisation | Besuchen Sie /account/config-storage zur Verwaltung |
 | Config storage not configured | Server fehlt Blob-Speicher | Kontaktieren Sie Ihren Administrator zur Konfiguration von R2/RustFS |
-| Token expired | Keine Aktivität seit 7 Tagen, oder die Maschine hat das Netzwerk gewechselt | Wird automatisch bei der Anmeldung erneuert; ist keine Anmeldung gespeichert, `rdc subscription login` oder `rdc config remote enable` ausführen |
+| Token expired | Keine Aktivität seit 7 Tagen, oder die Maschine hat das Netzwerk gewechselt | Wird automatisch bei der Anmeldung erneuert; ist keine Anmeldung gespeichert, `rdc auth login` oder `rdc vault enable` ausführen |
 | Config came back at an older version | Der Server hat eine ältere Kopie zurückgegeben, als dieses Gerät bereits gesehen hat | Lokal wurde nichts geändert; erneut versuchen und melden, falls es anhält |
 | Cannot remove last member | Würde den Speicher dauerhaft sperren | Fügen Sie zuerst ein weiteres Mitglied hinzu |
 | Stale slot | Slot stammt aus der Zeit vor der letzten Schlüsselrotation | Fügen Sie den Slot erneut hinzu (das Wiederherstellungs-Kit muss nach jeder Rotation neu erzeugt werden) |

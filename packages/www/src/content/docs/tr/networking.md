@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "bbb1852c28d70d69"
-sourceCommit: "7a4e982a101fe2df043d291fff9205fc0ba1fbc9"
+sourceHash: "f70aedddc153b1ec"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Ağ
@@ -217,12 +217,12 @@ Let's Encrypt sertifikasının verilmesinden her deponun konteynerlerine ulaşma
      - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
    ```
 
-3. **İstemci tarafı önbellek (`rediacc.json`).** CLI, yapılandırma dosyanızda `acmeCertCache` altında `acme.json`'ın sıkıştırılmış bir kopyasını `baseDomain`'e göre anahtarlanmış olarak önbelleğe alır. Bu, birden fazla makinenin sertifikaları paylaşmasına olanak tanır (`rdc machine infra cert push <machine>` aracılığıyla) ve çevrimdışı envanter olarak işlev görür.
+3. **İstemci tarafı önbellek (`rediacc.json`).** CLI, yapılandırma dosyanızda `acmeCertCache` altında `acme.json`'ın sıkıştırılmış bir kopyasını `baseDomain`'e göre anahtarlanmış olarak önbelleğe alır. Bu, birden fazla makinenin sertifikaları paylaşmasına olanak tanır (`rdc machine infra tls push <machine>` aracılığıyla) ve çevrimdışı envanter olarak işlev görür.
 
 **İstemci önbelleği için eşitleme tetikleyicileri:**
 
 - `rdc repo up` sonrasında otomatik olarak, ancak yalnızca makinenin `baseDomain`'i için yerel önbellek 6 saatten eskiyse. Taze önbellekler, arka arkaya dağıtımların SSH'yi zorlamamaması için olduğu gibi bırakılır.
-- İsteğe bağlı: `rdc machine infra cert pull <machine>` (zorla çekme) veya `rdc machine status <machine> --sync-certs` (durum sorgusunun yan etkisi olarak çekme).
+- İsteğe bağlı: `rdc machine infra tls pull <machine>` (zorla çekme) veya `rdc machine status <machine> --sync-certs` (durum sorgusunun yan etkisi olarak çekme).
 - `rdc machine infra push` sırasında önbellek makineye itilir (daha uzun son kullanma tarihine sahip yerel sertifikalar uzak olanları geçer).
 
 **Önbellek bakımı:**

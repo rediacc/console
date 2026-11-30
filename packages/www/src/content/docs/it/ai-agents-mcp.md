@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: it
-sourceHash: "108788436a73cee0"
-sourceCommit: "154bfe13fba315a800622996a0dd85341a6ffb28"
+sourceHash: "0520fd241b24ae12"
+sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
 ---
 
 ## Panoramica
@@ -167,7 +167,6 @@ Ogni grant consente 60 chiamate al minuto e 5 chiamate in corso contemporaneamen
 | `config_prune` | sì | Rimuove il superfluo dal file di configurazione locale `~/.config/rediacc/<config>.json`. |
 | `config_reconcile` | no | Ricostruisce il contenitore di stato locale a partire dallo stato reale delle macchine (renet list all). |
 | `config_show` | no | Mostra i dettagli della configurazione corrente. |
-| `credits` | no | Mostra il saldo dei crediti residuo di questo account. |
 | `datastore_list` | no | Elenca i datastore con nome, dove sono collegati e cosa contengono. |
 | `datastore_snapshot_list` | no | Elenca gli snapshot di un datastore. |
 | `datastore_status` | no | Mostra un datastore: backend, collegamento, utilizzo, repository e snapshot. |
@@ -182,7 +181,8 @@ Ogni grant consente 60 chiamate al minuto e 5 chiamate in corso contemporaneamen
 | `job_logs` | no | Riproduce o segue il log degli eventi di un job scollegato. |
 | `job_status` | no | Mostra lo stato di un job scollegato. |
 | `job_wait` | no | Attende fino a 50 s che un job termini. |
-| `legal` | no | Stampa i link ai documenti legali nella lingua della CLI con i link in inglese vincolanti, la versione corrente dei Termini di servizio con checksum e URL dell'archivio, l'accettazione registrata (dal server degli account dopo l'accesso, da questa configurazione in modalità anonima) e l'entità contraente. |
+| `legal_credits` | no | Mostra il saldo dei crediti residuo di questo account. |
+| `legal_terms` | no | Stampa i link ai documenti legali nella lingua della CLI con i link in inglese vincolanti, la versione corrente dei Termini di servizio con checksum e URL dell'archivio, l'accettazione registrata (dal server degli account dopo l'accesso, da questa configurazione in modalità anonima) e l'entità contraente. |
 | `machine_access_show` | no | Mostra le chiavi di accesso associate a una macchina e gli intervalli che ciascuna vi risolve. |
 | `machine_add` | no | Registra una macchina esistente raggiungibile via SSH. |
 | `machine_containers` | no | Elenca i container Docker di una macchina. |
@@ -192,9 +192,6 @@ Ogni grant consente 60 chiamate al minuto e 5 chiamate in corso contemporaneamen
 | `machine_health` | no | Controlla lo stato di salute di una macchina per le pipeline CI/CD. |
 | `machine_infra_show` | no | Mostra la configurazione dell'infrastruttura di una macchina (dominio base, IP pubblici, porte), le impostazioni TLS condivise (e-mail del certificato, token DNS CF) e l'ID della zona Cloudflare. |
 | `machine_list` | no | Elenca le macchine. |
-| `machine_provider_add` | no | Aggiunge un provider cloud. |
-| `machine_provider_list` | no | Elenca i provider cloud configurati per il provisioning delle macchine. |
-| `machine_provider_remove` | sì | Rimuove la configurazione di un provider cloud. |
 | `machine_provision` | sì | Esegue il provisioning di una nuova macchina su un provider cloud con OpenTofu. |
 | `machine_prune` | sì | Rimuove da una macchina le risorse di datastore orfane e gli snapshot obsoleti. |
 | `machine_remove` | sì | Rimuove una macchina dalla configurazione. |
@@ -204,6 +201,9 @@ Ogni grant consente 60 chiamate al minuto e 5 chiamate in corso contemporaneamen
 | `machine_services` | no | Elenca i servizi systemd gestiti da Rediacc su una macchina (nome, stato, sotto-stato, numero di riavvii, memoria, repository risolto nel nome con l'originale in repository_guid). |
 | `machine_setup` | no | Completa l'onboarding di una macchina: installa renet e la prepara a ospitare repository. |
 | `machine_status` | no | Ottiene i dettagli di connessione (IP, utente, porta, datastore), le informazioni di sistema, i container (repository risolto nel nome, originale in repository_guid, dominio, autoRoute), i servizi (repository risolto nel nome), i repository (nome risolto dal GUID, originale in guid) e l'utilizzo delle risorse di una macchina. |
+| `provider_add` | no | Aggiunge un provider cloud. |
+| `provider_list` | no | Elenca i provider cloud configurati per il provisioning delle macchine. |
+| `provider_remove` | sì | Rimuove la configurazione di un provider cloud. |
 | `repo_admin_fsck` | no | Convalida i riferimenti della configurazione (branch/HEAD) rispetto agli oggetti presenti su una macchina e segnala riferimenti pendenti e commit orfani. |
 | `repo_cat` | no | Legge su stdout una finestra limitata di un file di un repository (la diagnostica va su stderr). |
 | `repo_checkout` | sì | Clona con reflink un commit immutabile (o la punta di un branch) in un nuovo fork di lavoro scrivibile e punta HEAD su di esso. |
@@ -247,7 +247,7 @@ Ogni grant consente 60 chiamate al minuto e 5 chiamate in corso contemporaneamen
 | `config_list` | no | Elenca tutti i file di configurazione. |
 | `forensics_verify` | no | Ricalcola la catena di hash dei file giornalieri di audit e le catene dei batch forensi firmati di una directory di prove (una directory di esportazione di rdc incident) ed elenca ogni lacuna e ogni modifica. |
 | `incident_export` | no | Scrive la finestra dell'incidente in una directory: il record dell'incidente con i suoi orologi, la timeline unificata, gli aggregati dei byte in uscita, il manifest grezzo della catena e i file grezzi che elenca, sotto le chiavi del manifest. |
-| `machine_infra_cert_status` | no | Mostra l'inventario dei certificati in cache. |
+| `machine_infra_tls_status` | no | Mostra l'inventario dei certificati in cache. |
 | `server_status` | no | Mostra lo stato, il livello, il certificato e l'immagine di un server installato. |
 | `version` | no | Stampa la versione della CLI, la piattaforma, il canale di aggiornamento e la licenza attiva: il piano dopo l'accesso, "anonymous (FREE per repository)" senza accesso e "unknown (server unreachable)" quando il server degli account non è raggiungibile. |
 

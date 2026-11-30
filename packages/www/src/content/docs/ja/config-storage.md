@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: ja
-sourceHash: "585ac2591e438eac"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "bf3789ea2b4ffacb"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 設定ストレージ
@@ -85,7 +85,7 @@ PRFの要件はパスキースロットにのみ適用されます。リカバ�
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
-rdc config remote enable --machine-secret <id>
+rdc vault enable --machine-secret <id>
 ```
 
 要件:
@@ -97,9 +97,9 @@ rdc config remote enable --machine-secret <id>
 
 ## キーがCLIに届く仕組み
 
-`rdc config remote enable`(および`rdc config rotate-cek`)は、アカウントサーバーを経由してアンロック用のシークレットをCLIに渡します。CLIとブラウザが直接やり取りすることはないため、ブラウザのないサーバーでも、ブラウザがWindows側にあるWSLでも、スマートフォンでも、同じように動作します。
+`rdc vault enable`(および`rdc vault rotate-key`)は、アカウントサーバーを経由してアンロック用のシークレットをCLIに渡します。CLIとブラウザが直接やり取りすることはないため、ブラウザのないサーバーでも、ブラウザがWindows側にあるWSLでも、スマートフォンでも、同じように動作します。
 
-1. 先に`rdc subscription login`でCLIにサインインします。サーバーはリクエストをそのアカウントに紐づけます。
+1. 先に`rdc auth login`でCLIにサインインします。サーバーはリクエストをそのアカウントに紐づけます。
 2. CLIが有効期間の短いリクエストを作成し、リンクと`7KQ2-M9XD-P4RT`のような**ペアリングコード**を表示します。リンクが持つ情報はすべて`#`の後ろに置かれ、ブラウザはこの部分をサーバーに送信しません。
 3. 同じアカウントでサインインしているブラウザで、そのリンクを開きます。別のアカウントからのリクエストは拒否されます。
 4. ページで求められたら、ターミナルに表示されたペアリングコードを入力します。コードが一致するまで、アンロックボタンは無効のままです。
@@ -114,7 +114,7 @@ rdc config remote enable --machine-secret <id>
 
 ## 有効化とオフライン読み取り
 
-`rdc config remote enable` はアクティブな設定をストアに接続します。ストアが空の場合、有効化によって**現在のローカル設定からストアが初期化されます**: ローカルのリソースがストアの最初のバージョンとしてプッシュされ、その後プルバックしてラウンドトリップが正しく行われたことを確認します。ストアに既に内容がある場合、有効化は上書きするのではなく既存の内容と整合を取ります(本当の乖離がある場合は`--force`を渡さない限り中断します)。
+`rdc vault enable` はアクティブな設定をストアに接続します。ストアが空の場合、有効化によって**現在のローカル設定からストアが初期化されます**: ローカルのリソースがストアの最初のバージョンとしてプッシュされ、その後プルバックしてラウンドトリップが正しく行われたことを確認します。ストアに既に内容がある場合、有効化は上書きするのではなく既存の内容と整合を取ります(本当の乖離がある場合は`--force`を渡さない限り中断します)。
 
 有効化されると、設定は完全な**読み取りキャッシュ**を保持します。ローカル設定と同じ仕組みで保存時暗号化されるため、アカウントサーバーに到達できない場合でもストアを使い続けられます:
 
@@ -132,8 +132,8 @@ rdc config remote enable --machine-secret <id>
 サーバーは各設定の直近50バージョンを保持します。
 
 ```bash
-rdc config remote versions
-rdc config remote restore <version>
+rdc vault versions
+rdc vault restore <version>
 ```
 
 復元は、古い内容を現在のバージョンの上に新しいバージョンとして公開します。バージョン番号が後退することはありません。復元された内容は各デバイスの次回のプル時に反映され、復元操作は監査ログに記録されます。
@@ -144,7 +144,7 @@ rdc config remote restore <version>
 
 - ローテーションにより**リカバリーキットは常に無効化される**ため、ローテーション後に新しいキットを生成して保存してください
 - 古い世代に取り残されたスロットは、わかりにくい復号エラーで失敗するのではなく、失効(stale)として報告されます
-- 他のメンバーの設定トークンは失効し、古い鍵を保持したままのデバイスには`rdc config remote enable`での再有効化が案内されます
+- 他のメンバーの設定トークンは失効し、古い鍵を保持したままのデバイスには`rdc vault enable`での再有効化が案内されます
 
 ## メンバー管理
 
@@ -195,7 +195,7 @@ rdc config remote restore <version>
 | X25519 not supported | ブラウザバージョンが古すぎる | Chrome 133+、Edge 133+、Firefox 130+、またはSafari 17+に更新してください |
 | Already configured | 組織のストアが既に存在する | /account/config-storageにアクセスして管理してください |
 | Config storage not configured | サーバーにblobストレージがない | 管理者に連絡してR2/RustFSを設定してください |
-| Token expired | 7日間アクティビティがない、またはマシンがネットワークを変更した | ログインを通じて自動的に更新されます。ログイン情報が保存されていない場合は`rdc subscription login`または`rdc config remote enable`を実行してください |
+| Token expired | 7日間アクティビティがない、またはマシンがネットワークを変更した | ログインを通じて自動的に更新されます。ログイン情報が保存されていない場合は`rdc auth login`または`rdc vault enable`を実行してください |
 | Config came back at an older version | サーバーが、このデバイスが既に見たものより古いコピーを返した | ローカルでは何も変更されていません。再試行し、問題が続く場合は報告してください |
 | Cannot remove last member | ストアが永久にロックされる | 先に別のメンバーを追加してください |
 | Stale slot | スロットが直近のキーローテーションより古い | スロットを再登録してください(リカバリーキットはローテーションのたびに再生成が必要です) |

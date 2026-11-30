@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: ar
-sourceHash: "157fc41b0933c83d"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "631086f5890f1e77"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 يمكن تشغيل Rediacc بالكامل على بنيتك التحتية الخاصة. تتضمن صورة Docker المستقلة خادم الحساب وبوابة الويب وموقع التسويق ونقطة توزيع CLI. لا تتطلب أي اعتماديات خارجية على خدمات Rediacc المستضافة.
@@ -57,16 +57,16 @@ rdc server install lab --domain lab.example.internal --tls byo \
 
 ### الترخيص والباقة المجانية
 
-يأخذ `--licence auto` (الافتراضي) شهادة تفويض من الحساب المسجَّل دخوله، أو يبدأ على الباقة المجانية إن لم توجد. ويبدأ `--licence free` دائمًا على الباقة المجانية. الحساب الذي سجّل الدخول قبل وجود أمر التثبيت يحتاج إلى إعادة تشغيل `rdc subscription login` ليحمل النطاق (scope) الصحيح.
+يأخذ `--licence auto` (الافتراضي) شهادة تفويض من الحساب المسجَّل دخوله، أو يبدأ على الباقة المجانية إن لم توجد. ويبدأ `--licence free` دائمًا على الباقة المجانية. الحساب الذي سجّل الدخول قبل وجود أمر التثبيت يحتاج إلى إعادة تشغيل `rdc auth login` ليحمل النطاق (scope) الصحيح.
 
 للجهاز الذي لا طريق له إلى خادم الحسابات، يقبل `--cert <file>` شهادة تفويض أُخذت من مكان آخر. يجب أن تسمّي الشهادة المفتاح المولَّد على الجهاز، لذا فالترتيب المعتاد تثبيت على الباقة المجانية أولًا ثم الشهادة:
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-ينقل `rdc server licence` خادمًا على الباقة المجانية إلى شهادة من الحساب المسجَّل دخوله أو من `--cert`. تصف الخطوة 3 في قسم الترخيص أدناه ما يتحقق منه الخادم.
+ينقل `rdc server cert apply` خادمًا على الباقة المجانية إلى شهادة من الحساب المسجَّل دخوله أو من `--cert`. تصف الخطوة 3 في قسم الترخيص أدناه ما يتحقق منه الخادم.
 
 ### حزمة الاسترداد
 
@@ -143,7 +143,7 @@ curl -fsSL https://account.example.com/install.sh | \
 rdc config init myserver --server https://account.example.com
 
 # Log in using that config
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # All commands with --config use the on-premise server
 rdc --config myserver machine status prod-1
@@ -252,11 +252,11 @@ ON_PREMISE_PUBLIC_KEY=$(openssl pkey -in onprem-private.pem -pubout -outform DER
 
 ### 3. تثبيت الشهادة على الخادم المحلي
 
-يقرأ الخادم شهادة التفويض من ملف واحد على وحدة بياناته، هو `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` يحدد مساره). لا يحمل أي متغير بيئة الشهادة نفسها. يضع `rdc server install` الشهادة التي نزّلتها هناك، ثم يستبدلها `rdc server licence` لاحقًا:
+يقرأ الخادم شهادة التفويض من ملف واحد على وحدة بياناته، هو `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` يحدد مساره). لا يحمل أي متغير بيئة الشهادة نفسها. يضع `rdc server install` الشهادة التي نزّلتها هناك، ثم يستبدلها `rdc server cert apply` لاحقًا:
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -264,7 +264,7 @@ rdc server status <domain>
 
 يحمّل الخادم الشهادة عند الإقلاع ويطابقها مع المفتاح الذي يوقّع به التراخيص: يجب أن تساوي بصمة مفتاح التوقيع بصمة `delegatedPublicKey` في الشهادة، لأن التراخيص الموقّعة بمفتاح لا تفوّضه الشهادة لا يمكن التحقق منها على أي جهاز. أبقِ زوج مفاتيح التوقيع و`delegatedPublicKey` في الشهادة متطابقين.
 
-الشهادة التي يرفضها الخادم عند الإقلاع (توقيع غير صالح، أو مفتاح خاطئ، أو غياب `UPSTREAM_PUBLIC_KEY`، أو ملف مشوّه) لا توقفه. يبدأ الخادم على الفئة المجانية وينقل الملف المعيب إلى `delegation-cert.rejected.json` بجانب الأصل. يردّ توقيع تراخيص المستودعات بالرمز `503 DELEGATION_CERT_REFUSED` إلى أن توضع شهادة صالحة، ويعرض `rdc server status` الحالة `cert REFUSED (reason)`. شغّل `rdc server licence` بشهادة صالحة لإصلاح ذلك. أما الشهادة المنتهية فتُحمَّل كالمعتاد: تتراجع وظائفها تدريجيًا بدل أن تُرفض.
+الشهادة التي يرفضها الخادم عند الإقلاع (توقيع غير صالح، أو مفتاح خاطئ، أو غياب `UPSTREAM_PUBLIC_KEY`، أو ملف مشوّه) لا توقفه. يبدأ الخادم على الفئة المجانية وينقل الملف المعيب إلى `delegation-cert.rejected.json` بجانب الأصل. يردّ توقيع تراخيص المستودعات بالرمز `503 DELEGATION_CERT_REFUSED` إلى أن توضع شهادة صالحة، ويعرض `rdc server status` الحالة `cert REFUSED (reason)`. شغّل `rdc server cert apply` بشهادة صالحة لإصلاح ذلك. أما الشهادة المنتهية فتُحمَّل كالمعتاد: تتراجع وظائفها تدريجيًا بدل أن تُرفض.
 
 ### 4. تكوين التحقق الأعلى والتجديد التلقائي (اختياري لكن موصى به)
 
@@ -316,7 +316,7 @@ RENEW_THRESHOLD_DAYS=14
 
 يُعيد `POST /onprem/cert-upload` عند النجاح `{uploaded: true, bootstrap, certId}`. أما الشهادة المرفوضة فيُعاد لها `{error, code}`، حيث يحمل `error` التفاصيل ويكون `code` أحد الأسباب المذكورة في الجدول أدناه. تُسجَّل كل شهادة مطبَّقة أو مرفوضة في السجل وتُرسل بالبريد إلى مالك الجهاز.
 
-يضع `rdc server licence` الشهادة عبر SSH في صندوق الوارد الخاص بالجهاز (`data/web/cert-inbox`) ثم يقرأ `applied.json` أو `rejected.json`. بعد ذلك يؤكد معرّف الشهادة الجديدة عبر `cert-status`. وتحمل حالة الرفض الأسباب نفسها، إضافةً إلى `not-a-regular-file` و`too-large` اللذين يصدران عن صندوق الوارد نفسه.
+يضع `rdc server cert apply` الشهادة عبر SSH في صندوق الوارد الخاص بالجهاز (`data/web/cert-inbox`) ثم يقرأ `applied.json` أو `rejected.json`. بعد ذلك يؤكد معرّف الشهادة الجديدة عبر `cert-status`. وتحمل حالة الرفض الأسباب نفسها، إضافةً إلى `not-a-regular-file` و`too-large` اللذين يصدران عن صندوق الوارد نفسه.
 
 | الرمز | HTTP | السبب |
 |---|---|---|
@@ -354,7 +354,7 @@ curl https://onprem.example.com/account/api/v1/onprem/cert-status \
 | `ON_PREMISE_MODE` | نعم | اضبطه على `true` لتمكين مجموعة مسارات الخادم المحلي |
 | `ON_PREMISE_PRIVATE_KEY` | نعم | مفتاح خاص Ed25519 بتنسيق PKCS8 base64 للتوقيع المفوَّض |
 | `ON_PREMISE_PUBLIC_KEY` | نعم | مفتاح عام Ed25519 بتنسيق SPKI base64 (يجب أن يتطابق مع `delegatedPublicKey` في الشهادة) |
-| `DELEGATION_CERT_PATH` | اختياري | مسار نظام الملفات لملف JSON للشهادة الموقّعة. الافتراضي `/data/delegation-cert.json` على وحدة البيانات. استبدل الشهادة بالأمر `rdc server licence` لا يدويًا. |
+| `DELEGATION_CERT_PATH` | اختياري | مسار نظام الملفات لملف JSON للشهادة الموقّعة. الافتراضي `/data/delegation-cert.json` على وحدة البيانات. استبدل الشهادة بالأمر `rdc server cert apply` لا يدويًا. |
 | `UPSTREAM_PUBLIC_KEY` | مطلوب إذا ضُبط `UPSTREAM_API_KEY`، أو لعمل `/onprem/cert-upload` | بتنسيق SPKI base64 للمفتاح العام الرئيسي للخادم الأعلى. بدونه يرفض الخادم كل شهادة عند الإقلاع (`no-upstream-key`) ويعمل بالباقة المجانية، كما تصف الخطوة 3. |
 | `UPSTREAM_URL` | للتجديد التلقائي | عنوان URL الأساسي لخادم الحساب الأعلى، مثل `https://www.rediacc.com` |
 | `UPSTREAM_API_KEY` | للتجديد التلقائي | رمز API بنطاق `delegation:renew`. احصل عليه عبر البوابة - انظر الخطوة 4. |

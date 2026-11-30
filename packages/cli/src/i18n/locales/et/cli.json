@@ -1602,7 +1602,6 @@
           "optionTokenEnv": "Teenusepakkuja API-märki sisaldava keskkonnamuutuja nimi; märki ennast ei panda kunagi käsureale",
           "tokenEnvEmpty": "Keskkonnamuutuja {{name}} on määramata või tühi; määra selle väärtuseks teenusepakkuja API-märk"
         },
-        "description": "Halda pilveteenusepakkujaid masinate automaatprovisionimiseks",
         "list": {
           "descriptionShort": "Loetle seadistatud pilveteenusepakkujad",
           "description": "Loetle seadistatud pilveteenusepakkujad",
@@ -3676,7 +3675,6 @@
       "server": "Serveri paigaldamine",
       "cluster": "Klastrite haldus",
       "config": "Konfiguratsiooni haldus",
-      "credits": "Kolmandate osapoolte autorlus",
       "datastore": "Andmehoidla haldus",
       "doctor": "Süsteemi diagnostika",
       "job": "Eraldatud tööd",
@@ -3691,7 +3689,6 @@
       "completion": "Käsukesta automaattäiendus",
       "shortcuts": "Kiirkäsud (otseteed)",
       "storage": "Salvestuse haldus",
-      "subscription": "Tellimuse haldus",
       "sync": "Failide sünkroonimine",
       "term": "SSH-terminali juurdepääs",
       "update": "CLI uuendused",
@@ -3699,7 +3696,12 @@
       "tools": "Kohalikud tööriistad",
       "legal": "Õigusdokumendid ja kasutustingimused",
       "version": "Versiooniteave",
-      "feedback": "Tagasiside"
+      "feedback": "Tagasiside",
+      "auth": "Konto sisselogimine",
+      "plan": "Pakett ja litsents",
+      "notices": "Teated",
+      "vault": "Konfiguratsioonihoidla",
+      "provider": "Pilveteenuse pakkujad"
     },
     "supplements": {
       "config": {

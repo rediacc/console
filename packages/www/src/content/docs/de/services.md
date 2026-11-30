@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: de
-sourceHash: "a98cadc0afd3474b"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "d4251f8728bdc6c2"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Dienste
@@ -104,10 +104,10 @@ Eine Zeile, die mehr als die Standardrechte braucht, scheitert mit der Fehlermel
 Eine Freigabe erweitert, was `up()` und `down()` erreichen dürfen. Nur ein Operator erteilt sie, von außerhalb des Repositories:
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 `--path` fügt eine Landlock-Regel hinzu, schreibgeschützt, sofern nicht `:rw` angegeben ist, und die Maschine lehnt einen Pfad ab, der ein anderes Repository, den Datastore oder `/etc/rediacc` erreicht. `--root` führt die Funktionen als root ohne Rechteverzicht aus, und ein Cold-Backup lehnt ein solches Repository ab. Agents können `--root` nicht erteilen, es sei denn, der Operator hat `REDIACC_ALLOW_GRAND_REPO` gesetzt, bevor der Agent gestartet wurde. Ein Fork hat eine neue Netzwerk-ID und startet ohne Freigabe, und eine Freigabe, die unter einer wiederverwendeten Netzwerk-ID gefunden wird, wird verworfen.

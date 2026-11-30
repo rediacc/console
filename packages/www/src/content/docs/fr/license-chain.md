@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "78e880294cc0bf15"
-sourceCommit: "efe70511ff54915df2e9d32567330f17ca6b4a88"
+sourceHash: "18af36b9a806d494"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Chaîne de licence et délégation
@@ -72,7 +72,7 @@ Un refus laisse la licence installée intacte. La machine continue de fonctionne
 
 ### Renouvellement et slot de machine
 
-Un renouvellement réussi touche la ligne d'activation de la machine : il réclame un slot si la machine n'en avait pas, et le rafraîchit si elle en avait un. Contrairement à l'émission, il n'est jamais refusé pour dépassement de limite. La réponse porte `overLimit`, et l'activation est signalée pour que le portail, le point de terminaison de statut de licence et `rdc subscription status` puissent l'afficher. L'émission d'une licence véritablement nouvelle, elle, bute toujours sur le plafond. Le raisonnement est détaillé dans [Abonnement et licences - Slots de machine](/fr/docs/subscription-licensing).
+Un renouvellement réussi touche la ligne d'activation de la machine : il réclame un slot si la machine n'en avait pas, et le rafraîchit si elle en avait un. Contrairement à l'émission, il n'est jamais refusé pour dépassement de limite. La réponse porte `overLimit`, et l'activation est signalée pour que le portail, le point de terminaison de statut de licence et `rdc plan status` puissent l'afficher. L'émission d'une licence véritablement nouvelle, elle, bute toujours sur le plafond. Le raisonnement est détaillé dans [Abonnement et licences - Slots de machine](/fr/docs/subscription-licensing).
 
 ### Ordre de déploiement
 

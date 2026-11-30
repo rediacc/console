@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: de
-sourceHash: "b79c049c4f216e1a"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "7280b370dc1e47a6"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Maschineneinrichtung
@@ -202,7 +202,7 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ### Einen Cloud-Provider hinzufügen
 
 ```bash
-rdc machine provider add my-linode \
+rdc provider add my-linode \
   --provider linode/linode \
   --token-env LINODE_API_TOKEN \
   --region us-east \
@@ -255,7 +255,7 @@ Zerstört die VM über OpenTofu und entfernt sie aus Ihrer Konfiguration. Erford
 ### Provider auflisten
 
 ```bash
-rdc machine provider list
+rdc provider list
 ```
 
 ## Standardwerte festlegen

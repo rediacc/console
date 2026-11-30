@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: ko
-sourceHash: "78e880294cc0bf15"
-sourceCommit: "efe70511ff54915df2e9d32567330f17ca6b4a88"
+sourceHash: "18af36b9a806d494"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 라이선스 체인 및 위임
@@ -72,7 +72,7 @@ POST /licenses/renew
 
 ### 갱신과 머신 슬롯
 
-갱신에 성공하면 머신의 활성화 레코드가 갱신됩니다. 슬롯이 없었다면 확보하고, 있었다면 기간을 새로 고칩니다. 발급과 달리 상한을 초과했다는 이유로 거부되는 일은 없습니다. 응답에는 `overLimit`이 담기고 활성화에 표시가 붙어, 포털과 라이선스 상태 엔드포인트, `rdc subscription status`에서 모두 확인할 수 있습니다. 진짜로 새로운 라이선스를 발급하는 것은 여전히 상한에서 확실히 막힙니다. 그 이유는 [구독 및 라이선싱 - 머신 슬롯](/ko/docs/subscription-licensing)에 설명되어 있습니다.
+갱신에 성공하면 머신의 활성화 레코드가 갱신됩니다. 슬롯이 없었다면 확보하고, 있었다면 기간을 새로 고칩니다. 발급과 달리 상한을 초과했다는 이유로 거부되는 일은 없습니다. 응답에는 `overLimit`이 담기고 활성화에 표시가 붙어, 포털과 라이선스 상태 엔드포인트, `rdc plan status`에서 모두 확인할 수 있습니다. 진짜로 새로운 라이선스를 발급하는 것은 여전히 상한에서 확실히 막힙니다. 그 이유는 [구독 및 라이선싱 - 머신 슬롯](/ko/docs/subscription-licensing)에 설명되어 있습니다.
 
 ### 배포 순서
 

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: tr
-sourceHash: "b7d7781263ab1386"
-sourceCommit: "29bdc2aca2ed2b968e47005622ff9cfbbb66e56a"
+sourceHash: "8464aa43b31170ca"
+sourceCommit: "4aafb110e5d1841060804e6c81b80c4adbb97a5d"
 ---
 
 ### Kimlik Doğrulama
@@ -51,9 +51,9 @@ Token oluşturma:
 Bir IP adresine bağlı token başka her adresten reddedilir; örneğin internet sağlayıcısı yeni bir adres verdiğinde. Taşımayı CLI üstlenir:
 
 - **Etkileşimli terminal, 2FA açık**: CLI kimlik doğrulama uygulamasındaki 6 haneli kodu sorar, tokeni yeni adrese taşır ve komutu yeniden çalıştırır. Taşıma için yedek kodlar kabul edilmez.
-- **Betikler ve CI (terminal yok)**: komut başarısız olur ve iki çözümü de belirtir: etkileşimli bir terminalde herhangi bir `rdc` komutunu bir kez çalıştırıp (örneğin `rdc subscription status`) kodu girmek ya da `rdc subscription login` çalıştırmak.
-- **2FA kapalı**: token taşınamaz. `rdc subscription login` yeni bir token verir; 2FA açıkken bir sonraki taşıma için yalnızca kod yeterlidir.
-- **Yanlış kodlar**: 15 dakika içinde 5 yanlış kod taşımayı kilitler; önce 5 dakika, sonra her seferinde iki katı, en fazla 1 saat. 4 kilitten sonra o token için taşıma, bir sonraki `rdc subscription login` işlemine kadar kapatılır.
+- **Betikler ve CI (terminal yok)**: komut başarısız olur ve iki çözümü de belirtir: etkileşimli bir terminalde herhangi bir `rdc` komutunu bir kez çalıştırıp (örneğin `rdc auth status`) kodu girmek ya da `rdc auth login` çalıştırmak.
+- **2FA kapalı**: token taşınamaz. `rdc auth login` yeni bir token verir; 2FA açıkken bir sonraki taşıma için yalnızca kod yeterlidir.
+- **Yanlış kodlar**: 15 dakika içinde 5 yanlış kod taşımayı kilitler; önce 5 dakika, sonra her seferinde iki katı, en fazla 1 saat. 4 kilitten sonra o token için taşıma, bir sonraki `rdc auth login` işlemine kadar kapatılır.
 - IP bağlaması `unbound` veya `cloudflare` olan **executor tokenleri** bundan etkilenmez.
 
 Her taşıma, eski ve yeni adresle birlikte portalın etkinlik günlüğünde görünür.
@@ -65,7 +65,7 @@ CLI, cihaz kodu akışını kullanarak ekransız makinelerde kimlik doğrulamas�
 ![Device Code Flow](/img/account-device-code-flow.svg)
 
 ```bash
-rdc subscription login
+rdc auth login
 # Gösterir: XXXX-XXXX-XX kodunu https://www.rediacc.com/account/authorize adresine girin
 # Onaydan sonra CLI otomatik olarak kimlik bilgilerini alır
 ```

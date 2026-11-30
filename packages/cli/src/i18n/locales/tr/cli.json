@@ -1602,7 +1602,6 @@
           "optionTokenEnv": "Sağlayıcı API belirtecini tutan ortam değişkeninin adı; belirtecin kendisi asla komut satırına yazılmaz",
           "tokenEnvEmpty": "{{name}} ortam değişkeni tanımlı değil veya boş; sağlayıcı API belirtecine ayarlayın"
         },
-        "description": "Otomatik makine oluşturma için bulut sağlayıcıları yönet",
         "list": {
           "descriptionShort": "Yapılandırılmış bulut sağlayıcılarını listeler",
           "description": "Yapılandırılmış bulut sağlayıcıları listele",
@@ -3676,7 +3675,6 @@
       "server": "Sunucu Kurulumu",
       "cluster": "Küme Yönetimi",
       "config": "Yapılandırma Yönetimi",
-      "credits": "Üçüncü Taraf Katkıları",
       "datastore": "Veri deposu yönetimi",
       "doctor": "Sistem Tanılama",
       "job": "Ayrık işler",
@@ -3691,7 +3689,6 @@
       "completion": "Kabuk tamamlama",
       "shortcuts": "Hızlı Komutlar (Kısayollar)",
       "storage": "Depolama Yönetimi",
-      "subscription": "Abonelik Yönetimi",
       "sync": "Dosya Senkronizasyonu",
       "term": "SSH Terminal Erişimi",
       "update": "CLI Güncellemeleri",
@@ -3699,7 +3696,12 @@
       "tools": "Yerel araçlar",
       "legal": "Yasal Belgeler ve Şartlar",
       "version": "Sürüm Bilgisi",
-      "feedback": "Geri Bildirim"
+      "feedback": "Geri Bildirim",
+      "auth": "Hesap girişi",
+      "plan": "Plan ve lisans",
+      "notices": "Bildirimler",
+      "vault": "Yapılandırma kasası",
+      "provider": "Bulut sağlayıcıları"
     },
     "supplements": {
       "config": {

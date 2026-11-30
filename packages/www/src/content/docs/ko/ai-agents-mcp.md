@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: ko
-sourceHash: "108788436a73cee0"
-sourceCommit: "154bfe13fba315a800622996a0dd85341a6ffb28"
+sourceHash: "0520fd241b24ae12"
+sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
 ---
 
 ## 개요
@@ -167,7 +167,6 @@ Worker는 PKCE(S256만 지원)를 쓰는 OAuth 2.1 인증 서버입니다. 클�
 | `config_prune` | 예 | 로컬 구성 파일 `~/.config/rediacc/<config>.json`에서 불필요한 항목을 정리합니다. |
 | `config_reconcile` | 아니요 | 머신의 실제 상태를 바탕으로 로컬 상태 저장소를 다시 만듭니다(renet list all). |
 | `config_show` | 아니요 | 현재 구성의 세부 정보를 보여 줍니다. |
-| `credits` | 아니요 | 이 계정의 남은 크레딧 잔액을 보여 줍니다. |
 | `datastore_list` | 아니요 | 이름이 붙은 데이터스토어와 연결된 위치, 보유 내용을 나열합니다. |
 | `datastore_snapshot_list` | 아니요 | 데이터스토어의 스냅샷을 나열합니다. |
 | `datastore_status` | 아니요 | 데이터스토어 하나를 보여 줍니다. 백엔드, 연결 대상, 사용량, 리포지토리, 스냅샷을 확인할 수 있습니다. |
@@ -182,7 +181,8 @@ Worker는 PKCE(S256만 지원)를 쓰는 OAuth 2.1 인증 서버입니다. 클�
 | `job_logs` | 아니요 | 분리형 작업의 이벤트 로그를 다시 재생하거나 실시간으로 따라갑니다. |
 | `job_status` | 아니요 | 분리형 작업의 상태를 보여 줍니다. |
 | `job_wait` | 아니요 | 작업이 끝날 때까지 최대 50초 기다립니다. |
-| `legal` | 아니요 | CLI 언어로 된 법적 문서 링크와 기준이 되는 영어 링크, 현재 서비스 약관 버전(체크섬과 아카이브 URL 포함), 기록된 동의 내역(로그인 시 계정 서버, 익명일 때 이 구성에서 가져옴), 계약 당사자를 출력합니다. |
+| `legal_credits` | 아니요 | 이 계정의 남은 크레딧 잔액을 보여 줍니다. |
+| `legal_terms` | 아니요 | CLI 언어로 된 법적 문서 링크와 기준이 되는 영어 링크, 현재 서비스 약관 버전(체크섬과 아카이브 URL 포함), 기록된 동의 내역(로그인 시 계정 서버, 익명일 때 이 구성에서 가져옴), 계약 당사자를 출력합니다. |
 | `machine_access_show` | 아니요 | 머신에 연결된 액세스 키와 각 키가 그곳에서 해석하는 범위를 보여 줍니다. |
 | `machine_add` | 아니요 | SSH로 접근할 수 있는 기존 머신을 등록합니다. |
 | `machine_containers` | 아니요 | 머신의 Docker 컨테이너를 나열합니다. |
@@ -192,9 +192,6 @@ Worker는 PKCE(S256만 지원)를 쓰는 OAuth 2.1 인증 서버입니다. 클�
 | `machine_health` | 아니요 | CI/CD 파이프라인용으로 머신의 상태를 점검합니다. |
 | `machine_infra_show` | 아니요 | 머신의 인프라 구성(기본 도메인, 공인 IP, 포트), 공유 TLS 설정(인증서 이메일, CF DNS 토큰), Cloudflare 영역 ID를 보여 줍니다. |
 | `machine_list` | 아니요 | 머신을 나열합니다. |
-| `machine_provider_add` | 아니요 | 클라우드 공급자를 추가합니다. |
-| `machine_provider_list` | 아니요 | 머신 프로비저닝용으로 구성된 클라우드 공급자를 나열합니다. |
-| `machine_provider_remove` | 예 | 클라우드 공급자 구성을 제거합니다. |
 | `machine_provision` | 예 | OpenTofu로 클라우드 공급자에 새 머신을 프로비저닝합니다. |
 | `machine_prune` | 예 | 머신에서 고아가 된 데이터스토어 리소스와 오래된 스냅샷을 제거합니다. |
 | `machine_remove` | 예 | 머신을 구성에서 제거합니다. |
@@ -204,6 +201,9 @@ Worker는 PKCE(S256만 지원)를 쓰는 OAuth 2.1 인증 서버입니다. 클�
 | `machine_services` | 아니요 | 머신에서 Rediacc가 관리하는 systemd 서비스를 나열합니다(이름, 상태, 하위 상태, 재시작 횟수, 메모리, 이름으로 변환된 리포지토리와 repository_guid에 담긴 원본). |
 | `machine_setup` | 아니요 | 머신 온보딩을 마무리합니다. renet을 설치하고 리포지토리를 호스팅할 수 있도록 준비합니다. |
 | `machine_status` | 아니요 | 머신의 연결 정보(IP, 사용자, 포트, 데이터스토어), 시스템 정보, 컨테이너(이름으로 변환된 리포지토리, repository_guid에 담긴 원본, 도메인, autoRoute), 서비스(이름으로 변환된 리포지토리), 리포지토리(GUID에서 변환된 이름, guid에 담긴 원본), 리소스 사용량을 가져옵니다. |
+| `provider_add` | 아니요 | 클라우드 공급자를 추가합니다. |
+| `provider_list` | 아니요 | 머신 프로비저닝용으로 구성된 클라우드 공급자를 나열합니다. |
+| `provider_remove` | 예 | 클라우드 공급자 구성을 제거합니다. |
 | `repo_admin_fsck` | 아니요 | 구성 참조(브랜치/HEAD)를 머신에 존재하는 객체와 대조해 검증하고, 끊어진 참조와 고아 커밋을 보고합니다. |
 | `repo_cat` | 아니요 | 리포지토리 안의 파일 일부를 범위를 제한해 stdout으로 읽습니다(진단 메시지는 stderr로 출력). |
 | `repo_checkout` | 예 | 불변 커밋(또는 브랜치 끝)을 리플링크로 새 쓰기 가능 작업 포크에 복제하고 HEAD를 그 포크로 지정합니다. |
@@ -247,7 +247,7 @@ Worker는 PKCE(S256만 지원)를 쓰는 OAuth 2.1 인증 서버입니다. 클�
 | `config_list` | 아니요 | 모든 구성 파일을 나열합니다. |
 | `forensics_verify` | 아니요 | 증거 디렉터리(rdc incident 내보내기 디렉터리)의 감사 일별 파일 해시 체인과 서명된 포렌식 배치 체인을 다시 계산하고, 누락과 변조를 모두 나열합니다. |
 | `incident_export` | 아니요 | 인시던트 기간을 디렉터리에 기록합니다. 시계 정보가 담긴 인시던트 레코드, 병합된 타임라인, 송신 바이트 집계, 원본 체인 매니페스트, 그리고 매니페스트 키별로 나열된 원본 파일이 대상입니다. |
-| `machine_infra_cert_status` | 아니요 | 캐시된 인증서 인벤토리를 보여 줍니다. |
+| `machine_infra_tls_status` | 아니요 | 캐시된 인증서 인벤토리를 보여 줍니다. |
 | `server_status` | 아니요 | 설치된 서버의 상태, 티어, 인증서, 이미지를 보여 줍니다. |
 | `version` | 아니요 | CLI 버전, 플랫폼, 업데이트 채널, 활성 라이선스를 출력합니다. 로그인한 경우 플랜, 로그인하지 않은 경우 "anonymous (FREE per repository)", 계정 서버에 연결할 수 없는 경우 "unknown (server unreachable)"이 표시됩니다. |
 

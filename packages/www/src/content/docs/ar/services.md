@@ -9,8 +9,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ar
-sourceHash: "a98cadc0afd3474b"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "d4251f8728bdc6c2"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # الخدمات
@@ -103,10 +103,10 @@ sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
 يوسّع الإذن ما يمكن أن تصل إليه `up()` و`down()`. لا يمنحه إلا المشغّل، من خارج المستودع:
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 يضيف `--path` قاعدة Landlock واحدة، للقراءة فقط ما لم يُحدَّد `:rw`، وترفض الآلة أي مسار يصل إلى مستودع آخر أو مخزن البيانات (datastore) أو `/etc/rediacc`. يشغّل `--root` الدوال بصفة root دون إسقاط الامتيازات، ويرفض النسخ الاحتياطي البارد مستودعاً كهذا. لا يستطيع الوكلاء (agents) منح `--root` إلا إذا ضبط المشغّل `REDIACC_ALLOW_GRAND_REPO` قبل بدء الوكيل. للفرع (fork) معرّف شبكة جديد ويبدأ بلا إذن، ويُهمَل أي إذن يوجد تحت معرّف شبكة أُعيد استخدامه.

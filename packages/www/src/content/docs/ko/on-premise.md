@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: ko
-sourceHash: "157fc41b0933c83d"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "631086f5890f1e77"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 Rediacc는 자체 인프라에서 완전히 실행할 수 있습니다. 독립 실행형 Docker 이미지에는 계정 서버, 웹 포털, 마케팅 사이트, CLI 배포 엔드포인트가 포함되어 있습니다. Rediacc의 호스팅 서비스에 대한 외부 의존성은 필요하지 않습니다.
@@ -57,16 +57,16 @@ rdc server install lab --domain lab.example.internal --tls byo \
 
 ### 라이선스와 무료 플랜
 
-`--licence auto`(기본값)는 로그인한 계정의 위임 인증서를 사용하고, 없으면 무료 플랜으로 시작합니다. `--licence free`는 항상 무료 플랜으로 시작합니다. 설치 명령이 생기기 전에 로그인한 계정은 올바른 스코프를 얻으려면 `rdc subscription login`을 다시 실행해야 합니다.
+`--licence auto`(기본값)는 로그인한 계정의 위임 인증서를 사용하고, 없으면 무료 플랜으로 시작합니다. `--licence free`는 항상 무료 플랜으로 시작합니다. 설치 명령이 생기기 전에 로그인한 계정은 올바른 스코프를 얻으려면 `rdc auth login`을 다시 실행해야 합니다.
 
 계정 서버로 가는 경로가 없는 머신에서는 `--cert <file>`로 다른 곳에서 받은 위임 인증서를 사용할 수 있습니다. 인증서는 머신에서 생성된 키를 지정해야 하므로, 보통은 먼저 무료 플랜으로 설치한 뒤 인증서를 적용합니다.
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-`rdc server licence`는 무료 플랜 서버를 로그인한 계정 또는 `--cert`의 인증서로 전환합니다. 서버가 무엇을 검증하는지는 아래 라이선스 섹션의 3단계에 설명되어 있습니다.
+`rdc server cert apply`는 무료 플랜 서버를 로그인한 계정 또는 `--cert`의 인증서로 전환합니다. 서버가 무엇을 검증하는지는 아래 라이선스 섹션의 3단계에 설명되어 있습니다.
 
 ### 복구 번들
 
@@ -143,7 +143,7 @@ curl -fsSL https://account.example.com/install.sh | \
 rdc config init myserver --server https://account.example.com
 
 # 해당 config로 로그인
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # --config를 사용하는 모든 명령은 온프레미스 서버를 사용합니다
 rdc --config myserver machine status prod-1
@@ -252,11 +252,11 @@ ON_PREMISE_PUBLIC_KEY=$(openssl pkey -in onprem-private.pem -pubout -outform DER
 
 ### 3. 온프레미스 서버에 인증서 설치
 
-서버는 위임 인증서를 데이터 볼륨의 파일 하나, `/data/delegation-cert.json`(`DELEGATION_CERT_PATH`가 그 경로를 지정)에서 읽습니다. 인증서 자체를 담는 환경 변수는 없습니다. `rdc server install`은 다운로드한 인증서를 그 위치에 넣고, `rdc server licence`는 이후에 그것을 교체합니다.
+서버는 위임 인증서를 데이터 볼륨의 파일 하나, `/data/delegation-cert.json`(`DELEGATION_CERT_PATH`가 그 경로를 지정)에서 읽습니다. 인증서 자체를 담는 환경 변수는 없습니다. `rdc server install`은 다운로드한 인증서를 그 위치에 넣고, `rdc server cert apply`는 이후에 그것을 교체합니다.
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -264,7 +264,7 @@ rdc server status <domain>
 
 서버는 부팅 시 인증서를 로드하고 라이선스 서명에 쓰는 키와 대조합니다. 서명 키의 지문이 인증서의 `delegatedPublicKey` 지문과 같아야 합니다. 인증서가 승인하지 않은 키로 서명한 라이선스는 어느 머신에서도 검증할 수 없기 때문입니다. 서명 키 쌍과 인증서의 `delegatedPublicKey`를 항상 일치시키세요.
 
-부팅 시 서버가 거부한 인증서(잘못된 서명, 다른 키, `UPSTREAM_PUBLIC_KEY` 누락, 손상된 파일)가 있어도 서버는 멈추지 않습니다. 서버는 무료 등급으로 시작하고, 문제가 된 파일을 원본 옆의 `delegation-cert.rejected.json`으로 옮깁니다. 유효한 인증서가 들어올 때까지 리포지토리 라이선스 서명은 `503 DELEGATION_CERT_REFUSED`로 응답하고, `rdc server status`에는 `cert REFUSED (reason)`이 표시됩니다. 유효한 인증서로 `rdc server licence`를 실행하면 복구됩니다. 만료된 인증서는 계속 로드되며, 거부되지 않고 점진적으로 기능이 축소됩니다.
+부팅 시 서버가 거부한 인증서(잘못된 서명, 다른 키, `UPSTREAM_PUBLIC_KEY` 누락, 손상된 파일)가 있어도 서버는 멈추지 않습니다. 서버는 무료 등급으로 시작하고, 문제가 된 파일을 원본 옆의 `delegation-cert.rejected.json`으로 옮깁니다. 유효한 인증서가 들어올 때까지 리포지토리 라이선스 서명은 `503 DELEGATION_CERT_REFUSED`로 응답하고, `rdc server status`에는 `cert REFUSED (reason)`이 표시됩니다. 유효한 인증서로 `rdc server cert apply`를 실행하면 복구됩니다. 만료된 인증서는 계속 로드되며, 거부되지 않고 점진적으로 기능이 축소됩니다.
 
 ### 4. 업스트림 검증 및 자동 갱신 구성 (선택 사항이지만 권장)
 
@@ -316,7 +316,7 @@ RENEW_THRESHOLD_DAYS=14
 
 `POST /onprem/cert-upload`는 성공하면 `{uploaded: true, bootstrap, certId}`를 반환합니다. 거부된 인증서에는 `{error, code}`가 반환되며, `error`에는 상세 내용이, `code`에는 아래 표의 사유 중 하나가 담깁니다. 적용되거나 거부된 모든 인증서는 로그에 기록되고 박스 소유자에게 메일로 전송됩니다.
 
-`rdc server licence`는 SSH로 인증서를 박스의 인박스(`data/web/cert-inbox`)에 넣은 뒤 `applied.json` 또는 `rejected.json`을 다시 읽어 옵니다. 이어서 `cert-status`로 새 인증서 ID를 확인합니다. 거부 사유는 아래 표와 같고, 인박스 자체에서 발생하는 `not-a-regular-file`과 `too-large`가 추가됩니다.
+`rdc server cert apply`는 SSH로 인증서를 박스의 인박스(`data/web/cert-inbox`)에 넣은 뒤 `applied.json` 또는 `rejected.json`을 다시 읽어 옵니다. 이어서 `cert-status`로 새 인증서 ID를 확인합니다. 거부 사유는 아래 표와 같고, 인박스 자체에서 발생하는 `not-a-regular-file`과 `too-large`가 추가됩니다.
 
 | 코드 | HTTP | 원인 |
 |---|---|---|
@@ -354,7 +354,7 @@ curl https://onprem.example.com/account/api/v1/onprem/cert-status \
 | `ON_PREMISE_MODE` | 예 | 온프레미스 경로 서브셋을 활성화하려면 `true`로 설정합니다. |
 | `ON_PREMISE_PRIVATE_KEY` | 예 | 위임된 서명을 위한 Base64 PKCS8 Ed25519 개인 키 |
 | `ON_PREMISE_PUBLIC_KEY` | 예 | Base64 SPKI Ed25519 공개 키 (인증서의 `delegatedPublicKey`와 일치해야 함) |
-| `DELEGATION_CERT_PATH` | 선택 사항 | 서명된 인증서 JSON의 파일 시스템 경로. 기본값은 데이터 볼륨의 `/data/delegation-cert.json`입니다. 인증서는 직접 고치지 말고 `rdc server licence`로 교체하세요. |
+| `DELEGATION_CERT_PATH` | 선택 사항 | 서명된 인증서 JSON의 파일 시스템 경로. 기본값은 데이터 볼륨의 `/data/delegation-cert.json`입니다. 인증서는 직접 고치지 말고 `rdc server cert apply`로 교체하세요. |
 | `UPSTREAM_PUBLIC_KEY` | `UPSTREAM_API_KEY`가 설정된 경우 또는 `/onprem/cert-upload` 작동을 위해 필요 | 업스트림 마스터 공개 키의 Base64 SPKI. 없으면 서버는 부팅 시 모든 인증서를 거부하고(`no-upstream-key`) 3단계에서 설명한 대로 무료 티어로 동작합니다. |
 | `UPSTREAM_URL` | 자동 갱신을 위해 | 업스트림 계정 서버 기본 URL, 예: `https://www.rediacc.com` |
 | `UPSTREAM_API_KEY` | 자동 갱신을 위해 | `delegation:renew` 범위의 api 토큰. 포털을 통해 발급합니다 - 4단계를 참조하세요. |

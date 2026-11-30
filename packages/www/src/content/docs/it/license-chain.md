@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "78e880294cc0bf15"
-sourceCommit: "efe70511ff54915df2e9d32567330f17ca6b4a88"
+sourceHash: "18af36b9a806d494"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Catena di Licenze e Delega
@@ -72,7 +72,7 @@ Un rifiuto lascia intatta la licenza installata. La macchina continua a funziona
 
 ### Rinnovo e slot macchina
 
-Un rinnovo riuscito tocca la riga di attivazione della macchina: occupa uno slot se la macchina non ne aveva, e lo aggiorna se ne aveva già uno. A differenza dell'emissione, non viene mai rifiutato per superamento del limite. La risposta porta `overLimit`, e l'attivazione viene contrassegnata perché il portale, l'endpoint di stato della licenza e `rdc subscription status` possano mostrarla. L'emissione di una licenza davvero nuova, invece, si blocca sempre contro il tetto. Il ragionamento è spiegato in [Abbonamento e licenze - Slot macchina](/it/docs/subscription-licensing).
+Un rinnovo riuscito tocca la riga di attivazione della macchina: occupa uno slot se la macchina non ne aveva, e lo aggiorna se ne aveva già uno. A differenza dell'emissione, non viene mai rifiutato per superamento del limite. La risposta porta `overLimit`, e l'attivazione viene contrassegnata perché il portale, l'endpoint di stato della licenza e `rdc plan status` possano mostrarla. L'emissione di una licenza davvero nuova, invece, si blocca sempre contro il tetto. Il ragionamento è spiegato in [Abbonamento e licenze - Slot macchina](/it/docs/subscription-licensing).
 
 ### Ordine di deployment
 

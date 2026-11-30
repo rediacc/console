@@ -1602,7 +1602,6 @@
           "optionTokenEnv": "Nom de la variable d'environnement qui contient le jeton d'API du fournisseur ; le jeton lui-même ne passe jamais par la ligne de commande",
           "tokenEnvEmpty": "La variable d'environnement {{name}} est absente ou vide ; donnez-lui le jeton d'API du fournisseur"
         },
-        "description": "Gérer les fournisseurs cloud pour le provisionnement automatique de machines",
         "list": {
           "descriptionShort": "Lister les fournisseurs cloud configurés",
           "description": "Lister les fournisseurs cloud configurés",
@@ -3676,7 +3675,6 @@
       "server": "Installation du serveur",
       "cluster": "Gestion des clusters",
       "config": "Gestion de la Configuration",
-      "credits": "Crédits tiers",
       "datastore": "Gestion du stockage de données",
       "doctor": "Diagnostics système",
       "job": "Jobs détachés",
@@ -3691,7 +3689,6 @@
       "completion": "Complétion du shell",
       "shortcuts": "Commandes Rapides (Raccourcis)",
       "storage": "Gestion du Stockage",
-      "subscription": "Gestion des Abonnements",
       "sync": "Synchronisation de fichiers",
       "term": "Accès Terminal SSH",
       "update": "Mises à jour CLI",
@@ -3699,7 +3696,12 @@
       "tools": "Outils locaux",
       "legal": "Documents juridiques et Conditions",
       "version": "Informations de version",
-      "feedback": "Retours"
+      "feedback": "Retours",
+      "auth": "Connexion au compte",
+      "plan": "Forfait et licence",
+      "notices": "Avis",
+      "vault": "Coffre de configuration",
+      "provider": "Fournisseurs cloud"
     },
     "supplements": {
       "config": {

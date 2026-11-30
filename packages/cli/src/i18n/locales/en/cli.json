@@ -942,7 +942,6 @@
           "optionTokenEnv": "Name of the environment variable holding the provider API token; the token itself never goes on the command line",
           "tokenEnvEmpty": "Environment variable {{name}} is unset or empty; set it to the provider API token"
         },
-        "description": "Manage cloud providers for automated machine provisioning",
         "list": {
           "descriptionShort": "List configured cloud providers",
           "description": "List configured cloud providers",
@@ -4290,10 +4289,8 @@
       "shortcuts": "Quick Commands (Shortcuts)",
       "preview": "PR Previews",
       "update": "CLI Updates",
-      "credits": "Third-Party Credits",
       "doctor": "System Diagnostics",
       "ops": "Local VM Operations",
-      "subscription": "Subscription Management",
       "mcp": "MCP Server",
       "datastore": "Datastore Management",
       "sync": "File Sync",
@@ -4307,7 +4304,12 @@
       "tools": "Local Tools",
       "legal": "Legal Documents and Terms",
       "version": "Version Information",
-      "feedback": "Feedback"
+      "feedback": "Feedback",
+      "auth": "Account Sign-in",
+      "plan": "Plan and License",
+      "notices": "Notices",
+      "vault": "Config Vault",
+      "provider": "Cloud Providers"
     },
     "errors": {
       "heading": "Common Error Messages",

@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: de
-sourceHash: "157fc41b0933c83d"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "631086f5890f1e77"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 Rediacc kann vollständig auf eigener Infrastruktur betrieben werden. Das Standalone-Docker-Image enthält den Account-Server, das Webportal, die Marketing-Website und den CLI-Distributionsendpunkt. Externe Abhängigkeiten von Rediacccs gehosteten Diensten sind nicht erforderlich.
@@ -57,16 +57,16 @@ Der Image-Schritt zieht standardmäßig `ghcr.io/rediacc/server:latest` auf der 
 
 ### Lizenzierung und Free-Tarif
 
-`--licence auto` (Standard) nimmt ein Delegierungszertifikat des angemeldeten Kontos oder startet im Free-Tarif, wenn keines vorliegt. `--licence free` startet immer im Free-Tarif. Ein Konto, das sich vor Einführung des Installationsbefehls angemeldet hat, braucht erneut `rdc subscription login`, damit der passende Scope vorhanden ist.
+`--licence auto` (Standard) nimmt ein Delegierungszertifikat des angemeldeten Kontos oder startet im Free-Tarif, wenn keines vorliegt. `--licence free` startet immer im Free-Tarif. Ein Konto, das sich vor Einführung des Installationsbefehls angemeldet hat, braucht erneut `rdc auth login`, damit der passende Scope vorhanden ist.
 
 Für eine Maschine ohne Verbindung zum Account-Server übernimmt `--cert <file>` ein anderswo bezogenes Delegierungszertifikat. Das Zertifikat muss den auf der Maschine erzeugten Schlüssel nennen; üblich ist daher erst eine Installation im Free-Tarif, danach das Zertifikat:
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-`rdc server licence` bringt einen Free-Tarif-Server auf ein Zertifikat des angemeldeten Kontos oder aus `--cert`. Was der Server prüft, beschreibt Schritt 3 im Lizenzierungsabschnitt weiter unten.
+`rdc server cert apply` bringt einen Free-Tarif-Server auf ein Zertifikat des angemeldeten Kontos oder aus `--cert`. Was der Server prüft, beschreibt Schritt 3 im Lizenzierungsabschnitt weiter unten.
 
 ### Recovery-Bundle
 
@@ -143,7 +143,7 @@ Für Umgebungen, in denen sich mehrere Server verbunden werden (On-Premise, Prod
 rdc config init myserver --server https://account.example.com
 
 # Mit dieser Konfiguration anmelden
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # Alle Befehle mit --config verwenden den On-Premise-Server
 rdc --config myserver machine status prod-1
@@ -252,11 +252,11 @@ Die Gültigkeit des Zertifikats wird durch die Gültigkeitsrichtlinie bestimmt (
 
 ### 3. Zertifikat auf dem On-Premise-Server installieren
 
-Der Server liest sein Delegationszertifikat aus einer einzigen Datei auf seinem Datenvolume, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` benennt ihn). Keine Umgebungsvariable enthält das Zertifikat selbst. `rdc server install` legt das heruntergeladene Zertifikat dort ab, und `rdc server licence` ersetzt es später:
+Der Server liest sein Delegationszertifikat aus einer einzigen Datei auf seinem Datenvolume, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` benennt ihn). Keine Umgebungsvariable enthält das Zertifikat selbst. `rdc server install` legt das heruntergeladene Zertifikat dort ab, und `rdc server cert apply` ersetzt es später:
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -264,7 +264,7 @@ Beide Befehle übergeben das Zertifikat über den Zertifikat-Posteingang (`data/
 
 Der Server lädt das Zertifikat beim Start und gleicht es mit dem Schlüssel ab, mit dem er Lizenzen signiert: Der Fingerabdruck des Signaturschlüssels muss dem Fingerabdruck des `delegatedPublicKey` im Zertifikat entsprechen, weil unter einem vom Zertifikat nicht autorisierten Schlüssel signierte Lizenzen auf keiner Maschine validierbar wären. Signaturschlüsselpaar und `delegatedPublicKey` des Zertifikats müssen übereinstimmen.
 
-Ein Zertifikat, das der Server beim Start ablehnt (ungültige Signatur, falscher Schlüssel, fehlender `UPSTREAM_PUBLIC_KEY` oder fehlerhafte Datei), stoppt ihn nicht. Der Server startet im Free-Tarif und verschiebt die fehlerhafte Datei nach `delegation-cert.rejected.json` neben dem Original. Die Repo-Lizenzsignierung antwortet mit `503 DELEGATION_CERT_REFUSED`, bis ein gültiges Zertifikat vorliegt, und `rdc server status` zeigt `cert REFUSED (reason)`. Mit `rdc server licence` und einem gültigen Zertifikat lässt sich das beheben. Ein abgelaufenes Zertifikat wird weiterhin geladen: Es wird weich herabgestuft statt abgelehnt.
+Ein Zertifikat, das der Server beim Start ablehnt (ungültige Signatur, falscher Schlüssel, fehlender `UPSTREAM_PUBLIC_KEY` oder fehlerhafte Datei), stoppt ihn nicht. Der Server startet im Free-Tarif und verschiebt die fehlerhafte Datei nach `delegation-cert.rejected.json` neben dem Original. Die Repo-Lizenzsignierung antwortet mit `503 DELEGATION_CERT_REFUSED`, bis ein gültiges Zertifikat vorliegt, und `rdc server status` zeigt `cert REFUSED (reason)`. Mit `rdc server cert apply` und einem gültigen Zertifikat lässt sich das beheben. Ein abgelaufenes Zertifikat wird weiterhin geladen: Es wird weich herabgestuft statt abgelehnt.
 
 ### 4. Vorgelagerte Verifizierung und automatische Erneuerung konfigurieren (optional, aber empfohlen)
 
@@ -316,7 +316,7 @@ Diese gesamte Schleife erfordert keinen Netzwerkabgang vom On-Premise-Server.
 
 `POST /onprem/cert-upload` antwortet bei Erfolg mit `{uploaded: true, bootstrap, certId}`. Ein abgelehntes Zertifikat liefert `{error, code}`; `error` enthält die Details, `code` ist einer der unten genannten Gründe. Jedes angewendete oder abgelehnte Zertifikat wird protokolliert und per E-Mail an den Eigentümer der Box gesendet.
 
-`rdc server licence` legt das Zertifikat per SSH im Posteingang der Box (`data/web/cert-inbox`) ab und liest anschließend `applied.json` oder `rejected.json` zurück. Es bestätigt die neue Zertifikats-ID über `cert-status`. Eine Ablehnung nennt dieselben Gründe, dazu `not-a-regular-file` und `too-large` vom Posteingang selbst.
+`rdc server cert apply` legt das Zertifikat per SSH im Posteingang der Box (`data/web/cert-inbox`) ab und liest anschließend `applied.json` oder `rejected.json` zurück. Es bestätigt die neue Zertifikats-ID über `cert-status`. Eine Ablehnung nennt dieselben Gründe, dazu `not-a-regular-file` und `too-large` vom Posteingang selbst.
 
 | Code | HTTP | Ursache |
 |---|---|---|
@@ -354,7 +354,7 @@ Für Backup und Audit kann der On-Premise-Admin das aktuell geladene signierte Z
 | `ON_PREMISE_MODE` | Ja | Auf `true` setzen, um die On-Premise-Route-Teilmenge zu aktivieren |
 | `ON_PREMISE_PRIVATE_KEY` | Ja | Base64 PKCS8 Ed25519-Privatschlüssel für delegiertes Signieren |
 | `ON_PREMISE_PUBLIC_KEY` | Ja | Base64 SPKI Ed25519-Öffentlichschlüssel (muss mit `delegatedPublicKey` des Zertifikats übereinstimmen) |
-| `DELEGATION_CERT_PATH` | Optional | Dateisystempfad zur signierten Zertifikat-JSON-Datei. Standard `/data/delegation-cert.json` auf dem Datenvolume. Das Zertifikat mit `rdc server licence` ersetzen, nicht von Hand. |
+| `DELEGATION_CERT_PATH` | Optional | Dateisystempfad zur signierten Zertifikat-JSON-Datei. Standard `/data/delegation-cert.json` auf dem Datenvolume. Das Zertifikat mit `rdc server cert apply` ersetzen, nicht von Hand. |
 | `UPSTREAM_PUBLIC_KEY` | Erforderlich, wenn `UPSTREAM_API_KEY` gesetzt ist, oder damit `/onprem/cert-upload` funktioniert | Base64 SPKI des vorgelagerten Master-Public-Keys. Fehlt er, lehnt der Server beim Start jedes Zertifikat ab (`no-upstream-key`) und läuft im kostenlosen Tarif, wie Schritt 3 beschreibt. |
 | `UPSTREAM_URL` | Für automatische Erneuerung | Basis-URL des vorgelagerten Account-Servers, z. B. `https://www.rediacc.com` |
 | `UPSTREAM_API_KEY` | Für automatische Erneuerung | Ein `delegation:renew`-bezogener API-Token. Über das Portal erstellen - siehe Schritt 4. |

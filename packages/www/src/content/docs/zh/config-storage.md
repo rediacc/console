@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: zh
-sourceHash: "3972742d77ac9e63"
-sourceCommit: "45ae253620c97f781ac426d3a84bca6b9a8bc528"
+sourceHash: "bf3789ea2b4ffacb"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 配置存储
@@ -85,7 +85,7 @@ PRF要求仅适用于通行密钥这一种密钥槽。恢复套件在任何受�
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
-rdc config remote enable --machine-secret <id>
+rdc vault enable --machine-secret <id>
 ```
 
 前提条件：
@@ -97,9 +97,9 @@ rdc config remote enable --machine-secret <id>
 
 ## 密钥如何到达CLI
 
-`rdc config remote enable`（以及 `rdc config rotate-cek`）通过账户服务器把解锁密钥交给CLI。CLI和浏览器之间从不直接通信，因此在没有浏览器的服务器上、浏览器在Windows里的WSL中，或者在手机上，用法都一样。
+`rdc vault enable`（以及 `rdc vault rotate-key`）通过账户服务器把解锁密钥交给CLI。CLI和浏览器之间从不直接通信，因此在没有浏览器的服务器上、浏览器在Windows里的WSL中，或者在手机上，用法都一样。
 
-1. 先用 `rdc subscription login` 登录CLI。服务器会把请求绑定到该账户。
+1. 先用 `rdc auth login` 登录CLI。服务器会把请求绑定到该账户。
 2. CLI创建一个短时有效的请求，并打印一个链接和一个**配对码**，例如 `7KQ2-M9XD-P4RT`。链接携带的所有内容都放在 `#` 之后，而浏览器从不把这部分发送给服务器。
 3. 在登录了同一账户的任意浏览器中打开链接。来自其他账户的请求会被拒绝。
 4. 页面提示时，从终端输入配对码。在配对码匹配之前，解锁按钮一直处于禁用状态。
@@ -114,7 +114,7 @@ rdc config remote enable --machine-secret <id>
 
 ## 启用与离线读取
 
-`rdc config remote enable` 会将当前配置连接到存储。如果存储为空，启用操作会**用您当前的本地配置为存储播种**：本地资源会作为存储的第一个版本被推送上去，然后再拉取回来，以验证这一往返过程无误。如果存储中已有内容，启用操作会与其进行协调，而不是直接覆盖（如果确实存在分歧，除非您传入 `--force`，否则操作会中止）。
+`rdc vault enable` 会将当前配置连接到存储。如果存储为空，启用操作会**用您当前的本地配置为存储播种**：本地资源会作为存储的第一个版本被推送上去，然后再拉取回来，以验证这一往返过程无误。如果存储中已有内容，启用操作会与其进行协调，而不是直接覆盖（如果确实存在分歧，除非您传入 `--force`，否则操作会中止）。
 
 启用之后，配置会保留一份完整的**读取缓存**，采用与任何本地配置相同的机制进行静态加密，因此即使无法连接账户服务器，存储依然可用：
 
@@ -132,8 +132,8 @@ rdc config remote enable --machine-secret <id>
 服务器为每个配置保留最近50个版本。
 
 ```bash
-rdc config remote versions
-rdc config remote restore <version>
+rdc vault versions
+rdc vault restore <version>
 ```
 
 恢复操作会把旧内容作为新版本发布在当前版本之上，版本号绝不会倒退。每台设备会在下次拉取时获得恢复后的内容，恢复操作也会记录在审计日志中。
@@ -144,7 +144,7 @@ rdc config remote restore <version>
 
 - **恢复套件在轮换后总是失效**，请在轮换完成后重新生成并保存新的恢复套件
 - 停留在旧世代的密钥槽会被报告为过期，而不是报出难以理解的解密错误
-- 其他成员的配置令牌会被吊销，仍持有旧密钥的设备会被提示通过`rdc config remote enable`重新启用
+- 其他成员的配置令牌会被吊销，仍持有旧密钥的设备会被提示通过`rdc vault enable`重新启用
 
 ## 成员管理
 
@@ -195,7 +195,7 @@ rdc config remote restore <version>
 | X25519 not supported | 浏览器版本过旧 | 更新至Chrome 133+、Edge 133+、Firefox 130+或Safari 17+ |
 | Already configured | 您的组织已存在存储 | 访问/account/config-storage进行管理 |
 | Config storage not configured | 服务器缺少blob存储 | 联系管理员配置R2/RustFS |
-| Token expired | 7天无活动，或设备更换了网络 | 会通过登录自动刷新；如果没有已保存的登录，请运行`rdc subscription login`或`rdc config remote enable` |
+| Token expired | 7天无活动，或设备更换了网络 | 会通过登录自动刷新；如果没有已保存的登录，请运行`rdc auth login`或`rdc vault enable` |
 | Config came back at an older version | 服务器返回的副本比该设备已经见过的版本更旧 | 本地没有任何改动；请重试，如果持续出现请报告 |
 | Cannot remove last member | 将永久锁定存储 | 先添加另一个成员 |
 | Stale slot | 密钥槽早于上一次密钥轮换 | 重新添加该密钥槽（恢复套件必须在每次轮换后重新生成） |

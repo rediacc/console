@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 3
 language: ko
-sourceHash: "b79c049c4f216e1a"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "7280b370dc1e47a6"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 머신 설정
@@ -202,7 +202,7 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ### 클라우드 공급자 추가
 
 ```bash
-rdc machine provider add my-linode \
+rdc provider add my-linode \
   --provider linode/linode \
   --token-env LINODE_API_TOKEN \
   --region us-east \
@@ -255,7 +255,7 @@ OpenTofu를 통해 VM을 삭제하고 설정에서 제거합니다. `--force`를
 ### 공급자 목록
 
 ```bash
-rdc machine provider list
+rdc provider list
 ```
 
 ## 기본값 설정

@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 7
 language: de
-sourceHash: "36da38e23dfb328e"
-sourceCommit: "2f630895edfbf73850a44cde4788fa69c28688c1"
+sourceHash: "90a9091e8a541c75"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Abonnement & Lizenzierung
@@ -40,7 +40,7 @@ Diese sind verwandt, aber nicht dasselbe Artefakt.
 
 Der normale Ablauf sieht wie folgt aus:
 
-1. Sie authentifizieren sich mit `rdc subscription login`
+1. Sie authentifizieren sich mit `rdc auth login`
 2. Sie führen einen Repository-Befehl wie `rdc repo create`, `rdc repo up` oder `rdc repo down` aus
 3. Wenn die erforderliche Lizenz fehlt oder abgelaufen ist, fordert `rdc` sie von `account` an
 4. `rdc` schreibt die signierte Lizenz auf die Maschine
@@ -51,7 +51,7 @@ Siehe [rdc vs renet](/de/docs/rdc-vs-renet) für die Aufteilung Workstation/Serv
 Für Automatisierung und KI-Agenten verwenden Sie statt Browser-Login ein bereichsspezifisches Abonnement-Token:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Sie können das Token auch direkt über die Umgebung injizieren, sodass die CLI Repo-Lizenzen ohne interaktiven Login-Schritt ausstellen und aktualisieren kann:
@@ -72,7 +72,7 @@ Die Obergrenze wird aus dem Abonnementdatensatz gelesen, nicht aus einer fest ei
 Ausstellung und Erneuerung werden unterschiedlich durchgesetzt, und dieser Unterschied ist wichtig:
 
 - **Das Ausstellen einer neuen Lizenz blockiert an der Obergrenze.** Ist jeder Platz belegt, schlägt die Anfrage mit `MAX_MACHINES_REACHED` fehl und es wird nichts bereitgestellt.
-- **Das Erneuern einer bestehenden Lizenz blockiert nie.** Eine Maschine, die erneuert, während jeder Platz belegt ist, läuft weiter, und ihr Platz wird als über dem Limit vermerkt. Sichtbar ist das im Portal auf der Seite Maschinen, in `rdc subscription status` und im Feld `overLimitCount` der License-Status-API. Die Markierung verschwindet von selbst, sobald die Maschine wieder innerhalb des Limits liegt.
+- **Das Erneuern einer bestehenden Lizenz blockiert nie.** Eine Maschine, die erneuert, während jeder Platz belegt ist, läuft weiter, und ihr Platz wird als über dem Limit vermerkt. Sichtbar ist das im Portal auf der Seite Maschinen, in `rdc plan status` und im Feld `overLimitCount` der License-Status-API. Die Markierung verschwindet von selbst, sobald die Maschine wieder innerhalb des Limits liegt.
 
 Die Erneuerung ist bewusst der nachsichtigere Weg. Eine Maschine, die eine Lizenz erneuert, die sie ohnehin schon hält, ist keine neue Kapazität, und eine Ablehnung würde Backups auf bereits bezahlter Infrastruktur stoppen. Blockiert bleibt das Hinzufügen von Kapazität.
 
@@ -217,13 +217,13 @@ Operationen wie das Auflisten von Repos, das Inspizieren von Repo-Informationen 
 Menschliche Anmeldung:
 
 ```bash
-rdc subscription login
+rdc auth login
 ```
 
 Automatisierungs- oder KI-Agenten-Anmeldung:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Für nicht-interaktive Umgebungen ist das Setzen von `REDIACC_TOKEN` die einfachste Option. Das Token sollte nur für die Abonnement- und Repo-Lizenz-Operationen des Agenten berechtigt sein.
@@ -231,32 +231,32 @@ Für nicht-interaktive Umgebungen ist das Setzen von `REDIACC_TOKEN` die einfach
 Kontogestützten Abonnementstatus anzeigen:
 
 ```bash
-rdc subscription status
+rdc plan status
 ```
 
 Maschinenaktivierungsdetails für eine Maschine anzeigen:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Installierte Repo-Lizenz-Details auf einer Maschine anzeigen:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Die Lizenz eines Repositories auf einer Maschine aktualisieren:
 
 ```bash
-rdc subscription refresh -m hostinger --repo my-app
+rdc plan refresh -m hostinger --repo my-app
 ```
 
 Der `--repo`-Ref muss in Ihrer lokalen `rdc`-Konfiguration auflösbar sein. Ein Repository, das auf der Maschine entdeckt wird, aber in der lokalen Konfiguration fehlt, wird abgelehnt: Es wird als Fehler gemeldet und nicht automatisch klassifiziert.
 
 Bei der ersten Verwendung kann eine lizenzierte Repo- oder Backup-Operation, die keine verwendbare Repo-Lizenz findet, automatisch eine Konto-Autorisierungs-Übergabe auslösen. Die CLI gibt eine Autorisierungs-URL aus, versucht den Browser in interaktiven Terminals zu öffnen, und wiederholt die Operation einmal nach erfolgreicher Autorisierung und Ausstellung.
 
-In nicht-interaktiven Umgebungen wartet die CLI nicht auf Browser-Genehmigung. Stattdessen fordert sie Sie auf, ein bereichsspezifisches Token mit `rdc subscription login --token ...` oder `REDIACC_TOKEN` anzugeben.
+In nicht-interaktiven Umgebungen wartet die CLI nicht auf Browser-Genehmigung. Stattdessen fordert sie Sie auf, ein bereichsspezifisches Token mit `rdc auth login --token ...` oder `REDIACC_TOKEN` anzugeben.
 
 Für die erstmalige Maschineneinrichtung siehe [Machine Setup](/de/docs/setup).
 
@@ -374,4 +374,4 @@ Nicht dazu gehören:
 - Fehlgeschlagene Ausstellungsversuche
 - Nicht verfolgte Repositories, die vor der Ausstellung abgelehnt wurden
 
-Wenn Sie eine kundenseitige Ansicht der Nutzung und des Repo-Lizenz-Ausstellungsverlaufs benötigen, verwenden Sie das Account-Portal. Wenn Sie maschinenseitige Inspektion benötigen, verwenden Sie `rdc subscription status -m` und `rdc subscription status -m`.
+Wenn Sie eine kundenseitige Ansicht der Nutzung und des Repo-Lizenz-Ausstellungsverlaufs benötigen, verwenden Sie das Account-Portal. Wenn Sie maschinenseitige Inspektion benötigen, verwenden Sie `rdc plan status -m` und `rdc plan status -m`.

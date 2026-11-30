@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ko
-sourceHash: "22eef465dfd46ccf"
-sourceCommit: "4401262fffbf29b9480dee8ecd209013e4b87f60"
+sourceHash: "5aee649076ea911c"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Kubernetes
@@ -200,6 +200,6 @@ Kubernetes 저장소 URL은 평면적인 스킴을 따르며, 네임스페이스
 Rediacc는 여러 서드파티 바이너리(k3s, zot, 그리고 renet이 내장하는 다른 것들)를 전달합니다. 언제든 그 버전, SPDX 라이선스 식별자, 소스 아카이브 URL을 출력할 수 있습니다.
 
 ```bash
-rdc credits
-rdc credits --licenses    # 릴리스에 번들된 THIRD_PARTY_LICENSES 전문
+rdc legal credits
+rdc legal credits --licenses    # 릴리스에 번들된 THIRD_PARTY_LICENSES 전문
 ```

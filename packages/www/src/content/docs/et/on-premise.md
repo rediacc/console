@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: et
-sourceHash: "157fc41b0933c83d"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "631086f5890f1e77"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 Rediacc saab töötada täielikult sinu enda infrastruktuuris. Eraldiseisev Dockeri pilt sisaldab konto-serverit, veebiportaali, turunduslehte ja CLI jaotuse lõpp-punkti. Rediacc hostitud teenustele pole väliseid sõltuvusi.
@@ -57,16 +57,16 @@ Image'i samm tõmbab vaikimisi masinasse `ghcr.io/rediacc/server:latest`. `--ima
 
 ### Litsentsimine ja tasuta tase
 
-`--licence auto` (vaikimisi) võtab sisseloginud konto delegeerimissertifikaadi või käivitub tasuta tasemel, kui sertifikaati pole. `--licence free` käivitub alati tasuta tasemel. Konto, mis logis sisse enne paigalduskäsu olemasolu, peab õige skoobi saamiseks uuesti käivitama `rdc subscription login`.
+`--licence auto` (vaikimisi) võtab sisseloginud konto delegeerimissertifikaadi või käivitub tasuta tasemel, kui sertifikaati pole. `--licence free` käivitub alati tasuta tasemel. Konto, mis logis sisse enne paigalduskäsu olemasolu, peab õige skoobi saamiseks uuesti käivitama `rdc auth login`.
 
 Masinale, millel pole teed kontoserverini, võtab `--cert <file>` mujalt saadud delegeerimissertifikaadi. Sertifikaat peab nimetama masinas loodud võtit, mistõttu tavaline järjekord on esmalt paigaldus tasuta tasemel, seejärel sertifikaat:
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-`rdc server licence` viib tasuta taseme serveri üle sisseloginud konto või `--cert` sertifikaadile. Mida server kontrollib, kirjeldab allpool litsentsimise jaotise 3. samm.
+`rdc server cert apply` viib tasuta taseme serveri üle sisseloginud konto või `--cert` sertifikaadile. Mida server kontrollib, kirjeldab allpool litsentsimise jaotise 3. samm.
 
 ### Taastepakett
 
@@ -143,7 +143,7 @@ Mitme serveriga (kohapealne, tootmine, edge) ühendamisel hoiavad nimega konfigu
 rdc config init myserver --server https://account.example.com
 
 # Logi sisse seda konfiguratsiooni kasutades
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # Kõik käsud --config-iga kasutavad kohapealset serverit
 rdc --config myserver machine status prod-1
@@ -252,11 +252,11 @@ Serdi kehtivust juhib kehtivuspoliitika (plaanipõhised vaikeväärtused ja laed
 
 ### 3. Paigalda sert kohapealsele serverile
 
-Server loeb oma delegeerimissertifikaadi ühest failist oma andmekettal, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` nimetab selle). Ükski keskkonnamuutuja ei kanna sertifikaati ennast. `rdc server install` paneb allalaaditud sertifikaadi sinna ja `rdc server licence` asendab selle hiljem:
+Server loeb oma delegeerimissertifikaadi ühest failist oma andmekettal, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` nimetab selle). Ükski keskkonnamuutuja ei kanna sertifikaati ennast. `rdc server install` paneb allalaaditud sertifikaadi sinna ja `rdc server cert apply` asendab selle hiljem:
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -264,7 +264,7 @@ Mõlemad käsud annavad sertifikaadi töötavale serverile edasi tema sertifikaa
 
 Server laeb sertifikaadi käivitamisel ja võrdleb seda võtmega, millega ta litsentse allkirjastab: allkirjastamisvõtme sõrmejälg peab olema sama mis sertifikaadi `delegatedPublicKey` sõrmejälg, sest võtmega, mida sertifikaat ei volita, allkirjastatud litsentse ei saaks ühelgi masinal valideerida. Hoidke allkirjastamise võtmepaar ja sertifikaadi `delegatedPublicKey` kooskõlas.
 
-Sertifikaat, mille server käivitamisel tagasi lükkab (vigane allkiri, vale võti, puuduv `UPSTREAM_PUBLIC_KEY` või vigane fail), ei peata serverit. Server käivitub tasuta tasemel ja tõstab vigase faili originaali kõrvale nimega `delegation-cert.rejected.json`. Hoidlate litsentside allkirjastamine vastab koodiga `503 DELEGATION_CERT_REFUSED`, kuni kehtiv sertifikaat on paigas, ning `rdc server status` näitab `cert REFUSED (reason)`. Paranda see käsuga `rdc server licence` ja kehtiva sertifikaadiga. Aegunud sertifikaat laaditakse endiselt: see taandub pehmelt, mitte ei lükata tagasi.
+Sertifikaat, mille server käivitamisel tagasi lükkab (vigane allkiri, vale võti, puuduv `UPSTREAM_PUBLIC_KEY` või vigane fail), ei peata serverit. Server käivitub tasuta tasemel ja tõstab vigase faili originaali kõrvale nimega `delegation-cert.rejected.json`. Hoidlate litsentside allkirjastamine vastab koodiga `503 DELEGATION_CERT_REFUSED`, kuni kehtiv sertifikaat on paigas, ning `rdc server status` näitab `cert REFUSED (reason)`. Paranda see käsuga `rdc server cert apply` ja kehtiva sertifikaadiga. Aegunud sertifikaat laaditakse endiselt: see taandub pehmelt, mitte ei lükata tagasi.
 
 ### 4. Seadista ülesvoolu kontroll + automaatne uuendamine (valikuline, kuid soovitatav)
 
@@ -316,7 +316,7 @@ See kogu silmus ei nõua kohapealselt kunagi võrguegress-ühendust.
 
 `POST /onprem/cert-upload` tagastab edu korral `{uploaded: true, bootstrap, certId}`. Tagasilükatud serdi korral tuleb `{error, code}`: `error` kannab üksikasju ja `code` on üks allpool toodud põhjustest. Iga rakendatud või tagasilükatud sert logitakse ja saadetakse e-postiga masina omanikule.
 
-`rdc server licence` paneb serdi SSH kaudu masina postkasti (`data/web/cert-inbox`) ja loeb seejärel tagasi faili `applied.json` või `rejected.json`. Seejärel kinnitab ta uue serdi ID `cert-status` kaudu. Tagasilükkamisel on samad põhjused, lisaks `not-a-regular-file` ja `too-large`, mille annab postkast ise.
+`rdc server cert apply` paneb serdi SSH kaudu masina postkasti (`data/web/cert-inbox`) ja loeb seejärel tagasi faili `applied.json` või `rejected.json`. Seejärel kinnitab ta uue serdi ID `cert-status` kaudu. Tagasilükkamisel on samad põhjused, lisaks `not-a-regular-file` ja `too-large`, mille annab postkast ise.
 
 | Kood | HTTP | Põhjus |
 |---|---|---|
@@ -354,7 +354,7 @@ Varunduse ja auditi jaoks saab kohapealne administraator alla laadida ka hetkel 
 | `ON_PREMISE_MODE` | Jah | Seada `true`-ks, et lubada kohapealsete marsruutide alamhulk |
 | `ON_PREMISE_PRIVATE_KEY` | Jah | Base64 PKCS8 Ed25519 privaatvõti delegeeritud allkirjastamise jaoks |
 | `ON_PREMISE_PUBLIC_KEY` | Jah | Base64 SPKI Ed25519 avalik võti (peab vastama serdi `delegatedPublicKey`-le) |
-| `DELEGATION_CERT_PATH` | Valikuline | Failisüsteemi tee allkirjastatud serdi JSON-i. Vaikimisi `/data/delegation-cert.json` andmekettal. Asenda sert käsuga `rdc server licence`, mitte käsitsi. |
+| `DELEGATION_CERT_PATH` | Valikuline | Failisüsteemi tee allkirjastatud serdi JSON-i. Vaikimisi `/data/delegation-cert.json` andmekettal. Asenda sert käsuga `rdc server cert apply`, mitte käsitsi. |
 | `UPSTREAM_PUBLIC_KEY` | Nõutav kui `UPSTREAM_API_KEY` on seatud, või `/onprem/cert-upload` tööks | Ülesvoolu peaserveri avaliku võtme base64 SPKI. Ilma selleta lükkab server käivitamisel iga sertifikaadi tagasi (`no-upstream-key`) ja töötab tasuta paketiga, nagu kirjeldab samm 3. |
 | `UPSTREAM_URL` | Automaatseks uuendamiseks | Ülesvoolu konto-serveri baas-URL, nt `https://www.rediacc.com` |
 | `UPSTREAM_API_KEY` | Automaatseks uuendamiseks | `delegation:renew`-ulatusega API token. Loe portaali kaudu -- vt 4. samm. |

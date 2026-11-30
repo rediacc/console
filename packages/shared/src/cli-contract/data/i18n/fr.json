@@ -1319,7 +1319,6 @@
   "commands.machine.provider.add.optionTokenEnv": "Nom de la variable d'environnement qui contient le jeton d'API du fournisseur ; le jeton lui-même ne passe jamais par la ligne de commande",
   "commands.machine.provider.add.success": "Fournisseur cloud \"{{name}}\" ajouté ({{provider}})",
   "commands.machine.provider.add.tokenEnvEmpty": "La variable d'environnement {{name}} est absente ou vide ; donnez-lui le jeton d'API du fournisseur",
-  "commands.machine.provider.description": "Gérer les fournisseurs cloud pour le provisionnement automatique de machines",
   "commands.machine.provider.list.description": "Lister les fournisseurs cloud configurés",
   "commands.machine.provider.list.descriptionShort": "Lister les fournisseurs cloud configurés",
   "commands.machine.provider.list.noProviders": "Aucun fournisseur cloud configuré. Ajoutez avec : rdc provider add <name>",

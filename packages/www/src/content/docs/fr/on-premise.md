@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: fr
-sourceHash: "157fc41b0933c83d"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "631086f5890f1e77"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 Rediacc peut fonctionner entièrement sur votre propre infrastructure. L'image Docker autonome inclut le serveur de compte, le portail web, le site marketing et le point de terminaison de distribution de la CLI. Aucune dépendance externe aux services hébergés de Rediacc n'est requise.
@@ -57,16 +57,16 @@ L'étape image tire par défaut `ghcr.io/rediacc/server:latest` sur la machine. 
 
 ### Licence et offre gratuite
 
-`--licence auto` (valeur par défaut) prend un certificat de délégation du compte connecté, ou démarre sur l'offre gratuite s'il n'y en a pas. `--licence free` démarre toujours sur l'offre gratuite. Un compte connecté avant l'existence de la commande d'installation doit refaire `rdc subscription login` pour porter le bon scope.
+`--licence auto` (valeur par défaut) prend un certificat de délégation du compte connecté, ou démarre sur l'offre gratuite s'il n'y en a pas. `--licence free` démarre toujours sur l'offre gratuite. Un compte connecté avant l'existence de la commande d'installation doit refaire `rdc auth login` pour porter le bon scope.
 
 Pour une machine sans accès au serveur de comptes, `--cert <file>` prend un certificat de délégation obtenu ailleurs. Le certificat doit nommer la clé générée sur la machine ; l'ordre habituel est donc une installation sur l'offre gratuite, puis le certificat :
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-`rdc server licence` fait passer un serveur de l'offre gratuite à un certificat du compte connecté, ou de `--cert`. L'étape 3 de la section sur les licences, plus bas, décrit ce que le serveur vérifie.
+`rdc server cert apply` fait passer un serveur de l'offre gratuite à un certificat du compte connecté, ou de `--cert`. L'étape 3 de la section sur les licences, plus bas, décrit ce que le serveur vérifie.
 
 ### Lot de récupération
 
@@ -143,7 +143,7 @@ Pour les utilisateurs qui se connectent à plusieurs serveurs (on-premise, produ
 rdc config init myserver --server https://account.example.com
 
 # Se connecter avec ce config
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # Toutes les commandes avec --config utilisent le serveur on-premise
 rdc --config myserver machine status prod-1
@@ -252,11 +252,11 @@ La validité du certificat est régie par la politique de validité (valeurs par
 
 ### 3. Installer le certificat sur le serveur on-premise
 
-Le serveur lit son certificat de délégation dans un seul fichier de son volume de données, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` en donne le chemin). Aucune variable d'environnement ne porte le certificat lui-même. `rdc server install` y dépose le certificat téléchargé, et `rdc server licence` le remplace ensuite :
+Le serveur lit son certificat de délégation dans un seul fichier de son volume de données, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` en donne le chemin). Aucune variable d'environnement ne porte le certificat lui-même. `rdc server install` y dépose le certificat téléchargé, et `rdc server cert apply` le remplace ensuite :
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -264,7 +264,7 @@ Les deux commandes remettent le certificat au serveur en marche par sa boîte de
 
 Le serveur charge le certificat au démarrage et le confronte à la clé avec laquelle il signe les licences : l'empreinte de la clé de signature doit être égale à celle du `delegatedPublicKey` du certificat, car des licences signées avec une clé que le certificat n'autorise pas seraient invalidables sur toutes les machines. Gardez la paire de clés de signature et le `delegatedPublicKey` du certificat synchronisés.
 
-Un certificat que le serveur refuse au démarrage (signature invalide, mauvaise clé, `UPSTREAM_PUBLIC_KEY` absente ou fichier mal formé) ne l'arrête pas. Le serveur démarre au niveau gratuit et déplace le fichier fautif vers `delegation-cert.rejected.json`, à côté de l'original. La signature des licences de dépôt répond `503 DELEGATION_CERT_REFUSED` tant qu'aucun certificat valide n'est en place, et `rdc server status` affiche `cert REFUSED (reason)`. Lancez `rdc server licence` avec un certificat valide pour réparer. Un certificat expiré se charge toujours : il se dégrade en douceur au lieu d'être refusé.
+Un certificat que le serveur refuse au démarrage (signature invalide, mauvaise clé, `UPSTREAM_PUBLIC_KEY` absente ou fichier mal formé) ne l'arrête pas. Le serveur démarre au niveau gratuit et déplace le fichier fautif vers `delegation-cert.rejected.json`, à côté de l'original. La signature des licences de dépôt répond `503 DELEGATION_CERT_REFUSED` tant qu'aucun certificat valide n'est en place, et `rdc server status` affiche `cert REFUSED (reason)`. Lancez `rdc server cert apply` avec un certificat valide pour réparer. Un certificat expiré se charge toujours : il se dégrade en douceur au lieu d'être refusé.
 
 ### 4. Configurer la vérification amont et le renouvellement automatique (optionnel mais recommandé)
 
@@ -316,7 +316,7 @@ Ce flux complet ne nécessite jamais d'egress réseau depuis l'on-premise.
 
 `POST /onprem/cert-upload` répond `{uploaded: true, bootstrap, certId}` en cas de succès. Un certificat refusé renvoie `{error, code}` : `error` porte le détail et `code` correspond à l'un des motifs ci-dessous. Chaque certificat appliqué ou rejeté est journalisé et envoyé par e-mail au propriétaire de la machine.
 
-`rdc server licence` dépose le certificat dans la boîte de dépôt de la machine (`data/web/cert-inbox`) via SSH, puis relit `applied.json` ou `rejected.json`. Il confirme ensuite le nouvel identifiant du certificat via `cert-status`. Un rejet porte les mêmes motifs, plus `not-a-regular-file` et `too-large`, émis par la boîte de dépôt elle-même.
+`rdc server cert apply` dépose le certificat dans la boîte de dépôt de la machine (`data/web/cert-inbox`) via SSH, puis relit `applied.json` ou `rejected.json`. Il confirme ensuite le nouvel identifiant du certificat via `cert-status`. Un rejet porte les mêmes motifs, plus `not-a-regular-file` et `too-large`, émis par la boîte de dépôt elle-même.
 
 | Code | HTTP | Cause |
 |---|---|---|
@@ -354,7 +354,7 @@ Pour la sauvegarde et l'audit, l'administrateur on-premise peut également tél�
 | `ON_PREMISE_MODE` | Oui | Mettre à `true` pour activer le sous-ensemble de routes on-premise |
 | `ON_PREMISE_PRIVATE_KEY` | Oui | Clé privée Ed25519 PKCS8 en base64 pour la signature déléguée |
 | `ON_PREMISE_PUBLIC_KEY` | Oui | Clé publique Ed25519 SPKI en base64 (doit correspondre à la `delegatedPublicKey` du certificat) |
-| `DELEGATION_CERT_PATH` | Optionnel | Chemin système vers le fichier JSON du certificat signé. Par défaut `/data/delegation-cert.json` sur le volume de données. Remplacez le certificat avec `rdc server licence`, pas à la main. |
+| `DELEGATION_CERT_PATH` | Optionnel | Chemin système vers le fichier JSON du certificat signé. Par défaut `/data/delegation-cert.json` sur le volume de données. Remplacez le certificat avec `rdc server cert apply`, pas à la main. |
 | `UPSTREAM_PUBLIC_KEY` | Requis si `UPSTREAM_API_KEY` est défini, ou pour le fonctionnement de `/onprem/cert-upload` | SPKI base64 de la clé publique maître amont. Sans elle, le serveur refuse tout certificat au démarrage (`no-upstream-key`) et fonctionne avec l'offre gratuite, comme le décrit l'étape 3. |
 | `UPSTREAM_URL` | Pour le renouvellement automatique | URL de base du serveur de compte amont, ex. `https://www.rediacc.com` |
 | `UPSTREAM_API_KEY` | Pour le renouvellement automatique | Un jeton api à portée `delegation:renew`. À créer via le portail - voir Étape 4. |

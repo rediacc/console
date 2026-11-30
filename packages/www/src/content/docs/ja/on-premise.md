@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: ja
-sourceHash: "157fc41b0933c83d"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "631086f5890f1e77"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 Rediaccは完全に独自インフラ上で運用できます。スタンドアロンDockerイメージには、アカウントサーバー、ウェブポータル、マーケティングサイト、およびCLIディストリビューションエンドポイントが含まれます。Rediaccのホスト型サービスへの外部依存は不要です。
@@ -57,16 +57,16 @@ rdc server install lab --domain lab.example.internal --tls byo \
 
 ### ライセンスと無料プラン
 
-`--licence auto`(既定)は、ログイン中のアカウントの委任証明書を使い、なければ無料プランで起動します。`--licence free`は常に無料プランで起動します。インストールコマンドが存在する前にログインしたアカウントは、適切なスコープを得るために`rdc subscription login`を再実行する必要があります。
+`--licence auto`(既定)は、ログイン中のアカウントの委任証明書を使い、なければ無料プランで起動します。`--licence free`は常に無料プランで起動します。インストールコマンドが存在する前にログインしたアカウントは、適切なスコープを得るために`rdc auth login`を再実行する必要があります。
 
 アカウントサーバーへの経路がないマシンでは、`--cert <file>`で別の場所で取得した委任証明書を渡せます。証明書にはマシン上で生成されたキーが指定されている必要があるため、通常は先に無料プランでインストールし、その後に証明書を適用します。
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-`rdc server licence`は、無料プランのサーバーを、ログイン中のアカウントまたは`--cert`の証明書に切り替えます。サーバーが何を検証するかは、後述のライセンスのセクションのステップ3に記載しています。
+`rdc server cert apply`は、無料プランのサーバーを、ログイン中のアカウントまたは`--cert`の証明書に切り替えます。サーバーが何を検証するかは、後述のライセンスのセクションのステップ3に記載しています。
 
 ### リカバリーバンドル
 
@@ -143,7 +143,7 @@ curl -fsSL https://account.example.com/install.sh | \
 rdc config init myserver --server https://account.example.com
 
 # そのconfigでログインする
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # --configを指定した全コマンドがオンプレミスサーバーを使用する
 rdc --config myserver machine status prod-1
@@ -252,11 +252,11 @@ ON_PREMISE_PUBLIC_KEY=$(openssl pkey -in onprem-private.pem -pubout -outform DER
 
 ### 3. オンプレミスサーバーへの証明書のインストール
 
-サーバーは委任証明書を、データボリューム上の1つのファイル`/data/delegation-cert.json`（パスは`DELEGATION_CERT_PATH`で指定）から読み込みます。証明書そのものを保持する環境変数はありません。`rdc server install`はダウンロードした証明書をそこに置き、`rdc server licence`は後からそれを差し替えます。
+サーバーは委任証明書を、データボリューム上の1つのファイル`/data/delegation-cert.json`（パスは`DELEGATION_CERT_PATH`で指定）から読み込みます。証明書そのものを保持する環境変数はありません。`rdc server install`はダウンロードした証明書をそこに置き、`rdc server cert apply`は後からそれを差し替えます。
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -264,7 +264,7 @@ rdc server status <domain>
 
 サーバーは起動時に証明書を読み込み、ライセンスの署名に使う鍵と照合します。署名鍵のフィンガープリントが証明書の`delegatedPublicKey`のフィンガープリントと一致している必要があります。証明書が認めていない鍵で署名したライセンスは、どのマシンでも検証できないためです。署名鍵ペアと証明書の`delegatedPublicKey`は常に一致させてください。
 
-起動時にサーバーが拒否した証明書（署名不正、鍵の不一致、`UPSTREAM_PUBLIC_KEY`の欠如、ファイルの破損）があっても、サーバーは停止しません。サーバーは無料プランで起動し、問題のファイルを元のファイルの隣の`delegation-cert.rejected.json`に移します。有効な証明書が入るまで、リポジトリのライセンス署名は`503 DELEGATION_CERT_REFUSED`を返し、`rdc server status`には`cert REFUSED (reason)`と表示されます。有効な証明書を指定して`rdc server licence`を実行すると復旧できます。期限切れの証明書は引き続き読み込まれ、拒否されずに段階的に機能が縮退します。
+起動時にサーバーが拒否した証明書（署名不正、鍵の不一致、`UPSTREAM_PUBLIC_KEY`の欠如、ファイルの破損）があっても、サーバーは停止しません。サーバーは無料プランで起動し、問題のファイルを元のファイルの隣の`delegation-cert.rejected.json`に移します。有効な証明書が入るまで、リポジトリのライセンス署名は`503 DELEGATION_CERT_REFUSED`を返し、`rdc server status`には`cert REFUSED (reason)`と表示されます。有効な証明書を指定して`rdc server cert apply`を実行すると復旧できます。期限切れの証明書は引き続き読み込まれ、拒否されずに段階的に機能が縮退します。
 
 ### 4. 上流検証と自動更新の設定（オプション、推奨）
 
@@ -316,7 +316,7 @@ RENEW_THRESHOLD_DAYS=14
 
 `POST /onprem/cert-upload`は成功すると`{uploaded: true, bootstrap, certId}`を返します。拒否された証明書には`{error, code}`が返り、`error`に詳細、`code`に下表の理由のいずれかが入ります。適用または拒否された証明書はすべてログに記録され、ボックスの所有者にメールで通知されます。
 
-`rdc server licence`は、SSHで証明書をボックスのインボックス（`data/web/cert-inbox`）に置き、`applied.json`または`rejected.json`を読み戻します。その後、`cert-status`で新しい証明書IDを確認します。拒否の理由は同じ表のものに加え、インボックス自身が返す`not-a-regular-file`と`too-large`があります。
+`rdc server cert apply`は、SSHで証明書をボックスのインボックス（`data/web/cert-inbox`）に置き、`applied.json`または`rejected.json`を読み戻します。その後、`cert-status`で新しい証明書IDを確認します。拒否の理由は同じ表のものに加え、インボックス自身が返す`not-a-regular-file`と`too-large`があります。
 
 | コード | HTTP | 原因 |
 |---|---|---|
@@ -354,7 +354,7 @@ curl https://onprem.example.com/account/api/v1/onprem/cert-status \
 | `ON_PREMISE_MODE` | はい | `true`に設定するとオンプレミスのルートサブセットが有効になる |
 | `ON_PREMISE_PRIVATE_KEY` | はい | 委任署名用のBase64 PKCS8 Ed25519秘密鍵 |
 | `ON_PREMISE_PUBLIC_KEY` | はい | Base64 SPKI Ed25519公開鍵（証明書の`delegatedPublicKey`と一致する必要がある） |
-| `DELEGATION_CERT_PATH` | オプション | 署名済み証明書JSONのファイルシステムパス。デフォルトはデータボリューム上の`/data/delegation-cert.json`。証明書は手作業ではなく`rdc server licence`で差し替えます。 |
+| `DELEGATION_CERT_PATH` | オプション | 署名済み証明書JSONのファイルシステムパス。デフォルトはデータボリューム上の`/data/delegation-cert.json`。証明書は手作業ではなく`rdc server cert apply`で差し替えます。 |
 | `UPSTREAM_PUBLIC_KEY` | `UPSTREAM_API_KEY`が設定されている場合、または`/onprem/cert-upload`が機能するために必須 | 上流マスター公開鍵のBase64 SPKI。ない場合、サーバーは起動時にすべての証明書を拒否し（`no-upstream-key`）、ステップ3で説明するとおり無料プランで動作します。 |
 | `UPSTREAM_URL` | 自動更新に必要 | 上流アカウントサーバーのベースURL（例：`https://www.rediacc.com`） |
 | `UPSTREAM_API_KEY` | 自動更新に必要 | `delegation:renew`スコープのAPIトークン。ポータルから取得 - ステップ4を参照。 |

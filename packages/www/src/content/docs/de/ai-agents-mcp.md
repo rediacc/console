@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: de
-sourceHash: "108788436a73cee0"
-sourceCommit: "154bfe13fba315a800622996a0dd85341a6ffb28"
+sourceHash: "0520fd241b24ae12"
+sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
 ---
 
 ## Überblick
@@ -167,7 +167,6 @@ Jeder Grant erlaubt 60 Aufrufe pro Minute und 5 gleichzeitig laufende Aufrufe. E
 | `config_prune` | ja | Ballast aus der lokalen Konfigurationsdatei `~/.config/rediacc/<config>.json` entfernen. |
 | `config_reconcile` | nein | Den lokalen Zustandsspeicher anhand des tatsächlichen Maschinenzustands neu aufbauen (renet list all). |
 | `config_show` | nein | Details der aktuellen Konfiguration anzeigen. |
-| `credits` | nein | Das verbleibende Guthaben dieses Kontos anzeigen. |
 | `datastore_list` | nein | Benannte Datastores auflisten, wo sie eingebunden sind und was sie enthalten. |
 | `datastore_snapshot_list` | nein | Die Snapshots eines Datastores auflisten. |
 | `datastore_status` | nein | Einen Datastore anzeigen: Backend, Anbindung, Nutzung, Repositories und Snapshots. |
@@ -182,7 +181,8 @@ Jeder Grant erlaubt 60 Aufrufe pro Minute und 5 gleichzeitig laufende Aufrufe. E
 | `job_logs` | nein | Das Ereignisprotokoll eines losgelösten Jobs wiedergeben oder live verfolgen. |
 | `job_status` | nein | Den Status eines losgelösten Jobs anzeigen. |
 | `job_wait` | nein | Bis zu 50 s auf das Ende eines Jobs warten. |
-| `legal` | nein | Die Links zu den Rechtsdokumenten in der CLI-Sprache samt verbindlichen englischen Links ausgeben, dazu die aktuelle Version der Nutzungsbedingungen mit Prüfsumme und Archiv-URL, die hinterlegte Zustimmung (vom Account-Server bei Anmeldung, aus dieser Konfiguration anonym) und die Vertragspartei. |
+| `legal_credits` | nein | Das verbleibende Guthaben dieses Kontos anzeigen. |
+| `legal_terms` | nein | Die Links zu den Rechtsdokumenten in der CLI-Sprache samt verbindlichen englischen Links ausgeben, dazu die aktuelle Version der Nutzungsbedingungen mit Prüfsumme und Archiv-URL, die hinterlegte Zustimmung (vom Account-Server bei Anmeldung, aus dieser Konfiguration anonym) und die Vertragspartei. |
 | `machine_access_show` | nein | Die an eine Maschine gebundenen Zugriffsschlüssel und die dort jeweils aufgelösten Bereiche anzeigen. |
 | `machine_add` | nein | Eine vorhandene Maschine registrieren, die sich per SSH erreichen lässt. |
 | `machine_containers` | nein | Docker-Container auf einer Maschine auflisten. |
@@ -192,9 +192,6 @@ Jeder Grant erlaubt 60 Aufrufe pro Minute und 5 gleichzeitig laufende Aufrufe. E
 | `machine_health` | nein | Den Zustand einer Maschine für CI/CD-Pipelines prüfen. |
 | `machine_infra_show` | nein | Infrastrukturkonfiguration einer Maschine anzeigen (Basis-Domain, öffentliche IPs, Ports), gemeinsame TLS-Einstellungen (Zertifikats-E-Mail, CF-DNS-Token) und die Cloudflare-Zonen-ID. |
 | `machine_list` | nein | Maschinen auflisten. |
-| `machine_provider_add` | nein | Einen Cloud-Anbieter hinzufügen. |
-| `machine_provider_list` | nein | Konfigurierte Cloud-Anbieter für die Maschinenbereitstellung auflisten. |
-| `machine_provider_remove` | ja | Die Konfiguration eines Cloud-Anbieters entfernen. |
 | `machine_provision` | ja | Eine neue Maschine bei einem Cloud-Anbieter mit OpenTofu bereitstellen. |
 | `machine_prune` | ja | Verwaiste Datastore-Ressourcen und veraltete Snapshots von einer Maschine entfernen. |
 | `machine_remove` | ja | Eine Maschine aus der Konfiguration entfernen. |
@@ -204,6 +201,9 @@ Jeder Grant erlaubt 60 Aufrufe pro Minute und 5 gleichzeitig laufende Aufrufe. E
 | `machine_services` | nein | Von Rediacc verwaltete systemd-Dienste auf einer Maschine auflisten (Name, Zustand, Unterzustand, Neustartanzahl, Speicher, Repository als Name aufgelöst, Original in repository_guid). |
 | `machine_setup` | nein | Die Einrichtung einer Maschine abschließen: renet installieren und sie für das Hosten von Repositories vorbereiten. |
 | `machine_status` | nein | Verbindungsdetails (IP, Benutzer, Port, Datastore), Systeminformationen, Container (Repository als Name aufgelöst, Original in repository_guid, Domain, autoRoute), Dienste (Repository als Name aufgelöst), Repositories (Name aus GUID aufgelöst, Original in guid) und Ressourcennutzung einer Maschine abrufen. |
+| `provider_add` | nein | Einen Cloud-Anbieter hinzufügen. |
+| `provider_list` | nein | Konfigurierte Cloud-Anbieter für die Maschinenbereitstellung auflisten. |
+| `provider_remove` | ja | Die Konfiguration eines Cloud-Anbieters entfernen. |
 | `repo_admin_fsck` | nein | Konfigurationsreferenzen (Branches/HEAD) gegen die auf einer Maschine vorhandenen Objekte prüfen und hängende Referenzen sowie verwaiste Commits melden. |
 | `repo_cat` | nein | Einen begrenzten Ausschnitt einer Datei in einem Repository auf stdout lesen (Diagnosen gehen an stderr). |
 | `repo_checkout` | ja | Einen unveränderlichen Commit (oder Branch-Spitze) per Reflink in einen frischen beschreibbaren Arbeits-Fork klonen und HEAD darauf setzen. |
@@ -247,7 +247,7 @@ Jeder Grant erlaubt 60 Aufrufe pro Minute und 5 gleichzeitig laufende Aufrufe. E
 | `config_list` | nein | Alle Konfigurationsdateien auflisten. |
 | `forensics_verify` | nein | Die Hash-Kette der Audit-Tagesdateien und die signierten Forensik-Batch-Ketten eines Beweisverzeichnisses (eines Exportverzeichnisses von rdc incident) neu berechnen und jede Lücke und jede Änderung auflisten. |
 | `incident_export` | nein | Das Zeitfenster des Vorfalls in ein Verzeichnis schreiben: den Vorfallsdatensatz mit seinen Uhren, die zusammengeführte Zeitachse, die Aggregate der ausgehenden Bytes, das rohe Ketten-Manifest und die darin aufgeführten Rohdateien unter ihren Manifest-Schlüsseln. |
-| `machine_infra_cert_status` | nein | Das zwischengespeicherte Zertifikatsinventar anzeigen. |
+| `machine_infra_tls_status` | nein | Das zwischengespeicherte Zertifikatsinventar anzeigen. |
 | `server_status` | nein | Zustand, Tarif, Zertifikat und Image eines installierten Servers anzeigen. |
 | `version` | nein | Die CLI-Version, Plattform, den Update-Kanal und die aktive Lizenz ausgeben: den Tarif bei Anmeldung, "anonymous (FREE per repository)" ohne Anmeldung und "unknown (server unreachable)", wenn der Account-Server nicht erreichbar ist. |
 

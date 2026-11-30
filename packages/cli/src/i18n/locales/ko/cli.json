@@ -1602,7 +1602,6 @@
           "optionTokenEnv": "공급자 API 토큰을 담은 환경 변수 이름입니다. 토큰 자체는 명령줄에 넣지 않습니다",
           "tokenEnvEmpty": "환경 변수 {{name}}이(가) 설정되지 않았거나 비어 있습니다. 공급자 API 토큰으로 설정하세요"
         },
-        "description": "자동화된 머신 프로비저닝을 위한 클라우드 공급자를 관리합니다",
         "list": {
           "descriptionShort": "구성된 클라우드 공급자 목록을 표시합니다",
           "description": "설정된 클라우드 공급자를 나열합니다",
@@ -3676,7 +3675,6 @@
       "server": "서버 설치",
       "cluster": "클러스터 관리",
       "config": "구성 관리",
-      "credits": "서드파티 크레딧",
       "datastore": "데이터스토어 관리",
       "doctor": "시스템 진단",
       "job": "분리된 작업",
@@ -3691,7 +3689,6 @@
       "completion": "셸 자동 완성",
       "shortcuts": "빠른 명령 (단축키)",
       "storage": "스토리지 관리",
-      "subscription": "구독 관리",
       "sync": "파일 동기화",
       "term": "SSH 터미널 접속",
       "update": "CLI 업데이트",
@@ -3699,7 +3696,12 @@
       "tools": "로컬 도구",
       "legal": "법적 문서와 약관",
       "version": "버전 정보",
-      "feedback": "피드백"
+      "feedback": "피드백",
+      "auth": "계정 로그인",
+      "plan": "플랜 및 라이선스",
+      "notices": "알림",
+      "vault": "설정 보관함",
+      "provider": "클라우드 제공업체"
     },
     "supplements": {
       "config": {

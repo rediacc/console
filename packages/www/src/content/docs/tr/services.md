@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: tr
-sourceHash: "a98cadc0afd3474b"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "d4251f8728bdc6c2"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Servisler
@@ -104,10 +104,10 @@ Varsayılandan fazlasına ihtiyaç duyan bir satır, sandbox'ın verdiği hatayl
 Bir izin, `up()` ve `down()` fonksiyonlarının ulaşabileceği alanı genişletir. İzni yalnızca bir operatör verir, repo dışından:
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 `--path` bir Landlock kuralı ekler; `:rw` verilmedikçe salt okunurdur ve makine başka bir repoya, veri deposuna veya `/etc/rediacc`'e ulaşan yolu reddeder. `--root` fonksiyonları ayrıcalık düşürmeden root olarak çalıştırır ve soğuk yedek böyle bir repoyu reddeder. Operatör, ajan başlamadan önce `REDIACC_ALLOW_GRAND_REPO` ayarını yapmadıysa ajanlar `--root` veremez. Bir fork yeni bir ağ kimliğine sahiptir ve izinsiz başlar; yeniden kullanılan bir ağ kimliği altında bulunan izin ise atılır.

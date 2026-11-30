@@ -9,8 +9,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ko
-sourceHash: "a98cadc0afd3474b"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "d4251f8728bdc6c2"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 서비스
@@ -103,10 +103,10 @@ Rediaccfile 함수가 실행될 때 다음 환경 변수를 사용할 수 있습
 권한 부여는 `up()`과 `down()`이 접근할 수 있는 범위를 넓힙니다. 권한은 운영자만 부여할 수 있으며, 저장소 바깥에서 부여합니다.
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 `--path`는 Landlock 규칙을 하나 추가하며, `:rw`를 붙이지 않으면 읽기 전용입니다. 머신은 다른 저장소, 데이터스토어, `/etc/rediacc`에 닿는 경로를 거부합니다. `--root`는 권한을 낮추지 않고 함수를 root로 실행하며, 콜드 백업은 이런 저장소를 거부합니다. 에이전트가 시작되기 전에 운영자가 `REDIACC_ALLOW_GRAND_REPO`를 설정하지 않았다면 에이전트는 `--root`를 부여할 수 없습니다. 포크는 새 네트워크 ID를 가지며 권한 없이 시작하고, 재사용된 네트워크 ID에서 발견된 권한은 폐기됩니다.

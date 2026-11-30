@@ -1602,7 +1602,6 @@
           "optionTokenEnv": "保存云服务商 API 令牌的环境变量名；令牌本身绝不会出现在命令行中",
           "tokenEnvEmpty": "环境变量 {{name}} 未设置或为空；请将其设为云服务商的 API 令牌"
         },
-        "description": "管理用于自动配置机器的云服务提供商",
         "list": {
           "descriptionShort": "列出已配置的云服务商",
           "description": "列出已配置的云服务提供商",
@@ -3676,7 +3675,6 @@
       "server": "服务器安装",
       "cluster": "集群管理",
       "config": "配置管理",
-      "credits": "第三方致谢",
       "datastore": "数据存储管理",
       "doctor": "系统诊断",
       "job": "分离任务",
@@ -3691,7 +3689,6 @@
       "completion": "Shell 补全",
       "shortcuts": "快捷命令（快捷方式）",
       "storage": "存储管理",
-      "subscription": "订阅管理",
       "sync": "文件同步",
       "term": "SSH 终端访问",
       "update": "CLI 更新",
@@ -3699,7 +3696,12 @@
       "tools": "本地工具",
       "legal": "法律文件与服务条款",
       "version": "版本信息",
-      "feedback": "反馈"
+      "feedback": "反馈",
+      "auth": "账户登录",
+      "plan": "套餐与许可证",
+      "notices": "通知",
+      "vault": "配置保险库",
+      "provider": "云服务提供商"
     },
     "supplements": {
       "config": {

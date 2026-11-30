@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: es
-sourceHash: "108788436a73cee0"
-sourceCommit: "154bfe13fba315a800622996a0dd85341a6ffb28"
+sourceHash: "0520fd241b24ae12"
+sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
 ---
 
 ## Descripción general
@@ -167,7 +167,6 @@ Cada grant admite 60 llamadas por minuto y 5 llamadas en curso a la vez. Una lla
 | `config_prune` | sí | Elimina lo que sobra del archivo de configuración local `~/.config/rediacc/<config>.json`. |
 | `config_reconcile` | no | Reconstruye el depósito de estado local a partir del estado real de las máquinas (renet list all). |
 | `config_show` | no | Muestra los detalles de la configuración actual. |
-| `credits` | no | Muestra el saldo de créditos restante de esta cuenta. |
 | `datastore_list` | no | Lista los datastores con nombre, dónde están conectados y qué contienen. |
 | `datastore_snapshot_list` | no | Lista las instantáneas de un datastore. |
 | `datastore_status` | no | Muestra un datastore: su backend, conexión, uso, repositorios e instantáneas. |
@@ -182,7 +181,8 @@ Cada grant admite 60 llamadas por minuto y 5 llamadas en curso a la vez. Una lla
 | `job_logs` | no | Reproduce o sigue el registro de eventos de un trabajo desacoplado. |
 | `job_status` | no | Muestra el estado de un trabajo desacoplado. |
 | `job_wait` | no | Espera hasta 50 s a que termine un trabajo. |
-| `legal` | no | Imprime los enlaces a los documentos legales en el idioma de la CLI junto con los enlaces vinculantes en inglés, la versión vigente de los Términos del servicio con su suma de verificación y URL de archivo, la aceptación registrada (del servidor de cuentas con sesión iniciada, de esta configuración en modo anónimo) y la entidad contratante. |
+| `legal_credits` | no | Muestra el saldo de créditos restante de esta cuenta. |
+| `legal_terms` | no | Imprime los enlaces a los documentos legales en el idioma de la CLI junto con los enlaces vinculantes en inglés, la versión vigente de los Términos del servicio con su suma de verificación y URL de archivo, la aceptación registrada (del servidor de cuentas con sesión iniciada, de esta configuración en modo anónimo) y la entidad contratante. |
 | `machine_access_show` | no | Muestra las claves de acceso vinculadas a una máquina y los rangos que cada una resuelve allí. |
 | `machine_add` | no | Registra una máquina existente a la que se pueda llegar por SSH. |
 | `machine_containers` | no | Lista los contenedores Docker de una máquina. |
@@ -192,9 +192,6 @@ Cada grant admite 60 llamadas por minuto y 5 llamadas en curso a la vez. Una lla
 | `machine_health` | no | Comprueba la salud de una máquina para pipelines de CI/CD. |
 | `machine_infra_show` | no | Muestra la configuración de infraestructura de una máquina (dominio base, IP públicas, puertos), los ajustes TLS compartidos (correo del certificado, token DNS de CF) y el ID de zona de Cloudflare. |
 | `machine_list` | no | Lista las máquinas. |
-| `machine_provider_add` | no | Añade un proveedor de nube. |
-| `machine_provider_list` | no | Lista los proveedores de nube configurados para el aprovisionamiento de máquinas. |
-| `machine_provider_remove` | sí | Elimina la configuración de un proveedor de nube. |
 | `machine_provision` | sí | Aprovisiona una máquina nueva en un proveedor de nube con OpenTofu. |
 | `machine_prune` | sí | Elimina de una máquina los recursos huérfanos del datastore y las instantáneas obsoletas. |
 | `machine_remove` | sí | Elimina una máquina de la configuración. |
@@ -204,6 +201,9 @@ Cada grant admite 60 llamadas por minuto y 5 llamadas en curso a la vez. Una lla
 | `machine_services` | no | Lista los servicios systemd gestionados por Rediacc en una máquina (nombre, estado, subestado, número de reinicios, memoria, repositorio resuelto a su nombre con el original en repository_guid). |
 | `machine_setup` | no | Termina la incorporación de una máquina: instala renet y la prepara para alojar repositorios. |
 | `machine_status` | no | Obtiene los detalles de conexión (IP, usuario, puerto, datastore), la información del sistema, los contenedores (repositorio resuelto a su nombre, original en repository_guid, dominio, autoRoute), los servicios (repositorio resuelto a su nombre), los repositorios (nombre resuelto desde el GUID, original en guid) y el uso de recursos de una máquina. |
+| `provider_add` | no | Añade un proveedor de nube. |
+| `provider_list` | no | Lista los proveedores de nube configurados para el aprovisionamiento de máquinas. |
+| `provider_remove` | sí | Elimina la configuración de un proveedor de nube. |
 | `repo_admin_fsck` | no | Valida las referencias de la configuración (ramas/HEAD) frente a los objetos presentes en una máquina e informa de referencias colgantes y commits huérfanos. |
 | `repo_cat` | no | Lee en stdout una ventana acotada de un archivo de un repositorio (los diagnósticos van a stderr). |
 | `repo_checkout` | sí | Clona con reflink un commit inmutable (o la punta de una rama) en un fork de trabajo nuevo y escribible, y apunta HEAD a él. |
@@ -247,7 +247,7 @@ Cada grant admite 60 llamadas por minuto y 5 llamadas en curso a la vez. Una lla
 | `config_list` | no | Lista todos los archivos de configuración. |
 | `forensics_verify` | no | Recalcula la cadena de hashes de los archivos diarios de auditoría y las cadenas de lotes forenses firmados de un directorio de evidencias (un directorio de exportación de rdc incident) y enumera cada hueco y cada edición. |
 | `incident_export` | no | Escribe la ventana del incidente en un directorio: el registro del incidente con sus relojes, la línea de tiempo combinada, los agregados de bytes salientes, el manifiesto en bruto de la cadena y los archivos en bruto que lista, bajo las claves del manifiesto. |
-| `machine_infra_cert_status` | no | Muestra el inventario de certificados en caché. |
+| `machine_infra_tls_status` | no | Muestra el inventario de certificados en caché. |
 | `server_status` | no | Muestra el estado, el nivel, el certificado y la imagen de un servidor instalado. |
 | `version` | no | Imprime la versión de la CLI, la plataforma, el canal de actualización y la licencia activa: el plan con sesión iniciada, "anonymous (FREE per repository)" sin sesión y "unknown (server unreachable)" cuando no se puede contactar con el servidor de cuentas. |
 

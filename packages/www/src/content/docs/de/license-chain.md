@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "78e880294cc0bf15"
-sourceCommit: "efe70511ff54915df2e9d32567330f17ca6b4a88"
+sourceHash: "18af36b9a806d494"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Lizenz-Chain & Delegation
@@ -72,7 +72,7 @@ Eine Ablehnung lässt die installierte Lizenz unangetastet. Die Maschine läuft 
 
 ### Erneuerung und der Maschinenplatz
 
-Eine erfolgreiche Erneuerung rührt an die Aktivierungszeile der Maschine: Sie beansprucht einen Platz, wenn die Maschine keinen hatte, und frischt ihn auf, wenn sie einen hatte. Anders als die Ausstellung wird sie nie wegen Überschreitung des Limits abgelehnt. Die Antwort führt `overLimit` mit, und die Aktivierung wird markiert, damit das Portal, der License-Status-Endpunkt und `rdc subscription status` es anzeigen können. Eine wirklich neue Lizenz auszustellen blockiert weiterhin hart an der Obergrenze. Die Begründung steht unter [Abonnement & Lizenzierung - Maschinenplätze](/de/docs/subscription-licensing).
+Eine erfolgreiche Erneuerung rührt an die Aktivierungszeile der Maschine: Sie beansprucht einen Platz, wenn die Maschine keinen hatte, und frischt ihn auf, wenn sie einen hatte. Anders als die Ausstellung wird sie nie wegen Überschreitung des Limits abgelehnt. Die Antwort führt `overLimit` mit, und die Aktivierung wird markiert, damit das Portal, der License-Status-Endpunkt und `rdc plan status` es anzeigen können. Eine wirklich neue Lizenz auszustellen blockiert weiterhin hart an der Obergrenze. Die Begründung steht unter [Abonnement & Lizenzierung - Maschinenplätze](/de/docs/subscription-licensing).
 
 ### Reihenfolge beim Ausrollen
 

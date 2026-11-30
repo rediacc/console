@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: ko
-sourceHash: "585ac2591e438eac"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "bf3789ea2b4ffacb"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 설정 저장소
@@ -85,7 +85,7 @@ PRF 요건은 패스키 슬롯에만 적용됩니다. 복구 키트는 지원되
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
-rdc config remote enable --machine-secret <id>
+rdc vault enable --machine-secret <id>
 ```
 
 요건:
@@ -97,9 +97,9 @@ rdc config remote enable --machine-secret <id>
 
 ## 키가 CLI에 전달되는 방식
 
-`rdc config remote enable`(그리고 `rdc config rotate-cek`)은 계정 서버를 통해 잠금 해제 시크릿을 CLI에 전달합니다. CLI와 브라우저는 서로 직접 통신하지 않으므로, 브라우저가 없는 서버에서도, 브라우저가 Windows에 있는 WSL에서도, 휴대폰에서도 똑같이 동작합니다.
+`rdc vault enable`(그리고 `rdc vault rotate-key`)은 계정 서버를 통해 잠금 해제 시크릿을 CLI에 전달합니다. CLI와 브라우저는 서로 직접 통신하지 않으므로, 브라우저가 없는 서버에서도, 브라우저가 Windows에 있는 WSL에서도, 휴대폰에서도 똑같이 동작합니다.
 
-1. 먼저 `rdc subscription login`으로 CLI에 로그인합니다. 서버는 요청을 해당 계정에 묶어 둡니다.
+1. 먼저 `rdc auth login`으로 CLI에 로그인합니다. 서버는 요청을 해당 계정에 묶어 둡니다.
 2. CLI가 수명이 짧은 요청을 만들고, 링크와 `7KQ2-M9XD-P4RT` 같은 **페어링 코드**를 출력합니다. 링크에 담긴 정보는 모두 `#` 뒤에 들어 있으며, 브라우저는 이 부분을 서버로 보내지 않습니다.
 3. 같은 계정으로 로그인한 아무 브라우저에서나 링크를 엽니다. 다른 계정의 요청은 거부됩니다.
 4. 페이지에서 요청하면 터미널에 출력된 페어링 코드를 입력합니다. 코드가 일치할 때까지 잠금 해제 버튼은 비활성 상태로 유지됩니다.
@@ -114,7 +114,7 @@ rdc config remote enable --machine-secret <id>
 
 ## 활성화와 오프라인 읽기
 
-`rdc config remote enable`은 활성 설정을 저장소에 연결합니다. 저장소가 비어 있으면 활성화 시 **현재 로컬 설정으로 저장소를 초기화**합니다: 로컬 리소스가 저장소의 첫 번째 버전으로 푸시된 후 다시 풀되어 라운드트립이 제대로 이루어졌는지 확인합니다. 저장소에 이미 내용이 있으면 활성화는 덮어쓰는 대신 기존 내용과 조정합니다(실제로 내용이 어긋난 경우 `--force`를 전달하지 않으면 중단됩니다).
+`rdc vault enable`은 활성 설정을 저장소에 연결합니다. 저장소가 비어 있으면 활성화 시 **현재 로컬 설정으로 저장소를 초기화**합니다: 로컬 리소스가 저장소의 첫 번째 버전으로 푸시된 후 다시 풀되어 라운드트립이 제대로 이루어졌는지 확인합니다. 저장소에 이미 내용이 있으면 활성화는 덮어쓰는 대신 기존 내용과 조정합니다(실제로 내용이 어긋난 경우 `--force`를 전달하지 않으면 중단됩니다).
 
 활성화 후에는 설정이 완전한 **읽기 캐시**를 유지하며, 로컬 설정과 동일한 방식으로 저장 시 암호화되므로 계정 서버에 연결할 수 없을 때도 저장소를 계속 사용할 수 있습니다.
 
@@ -132,8 +132,8 @@ rdc config remote enable --machine-secret <id>
 서버는 각 설정의 최근 50개 버전을 보관합니다.
 
 ```bash
-rdc config remote versions
-rdc config remote restore <version>
+rdc vault versions
+rdc vault restore <version>
 ```
 
 복원은 이전 내용을 현재 버전 위에 새 버전으로 게시합니다. 버전 번호가 거꾸로 이동하는 일은 없습니다. 복원된 내용은 각 기기가 다음에 풀할 때 반영되며, 복원 작업은 감사 로그에 기록됩니다.
@@ -144,7 +144,7 @@ rdc config remote restore <version>
 
 - **복구 키트는 순환 시 항상 무효화**되므로, 순환 후 새 키트를 생성하여 보관하세요
 - 이전 세대에 남겨진 슬롯은 알 수 없는 복호화 오류로 실패하는 대신 오래된 슬롯(stale)으로 표시됩니다
-- 다른 구성원들의 설정 토큰이 취소되며, 이전 키를 여전히 가지고 있는 기기에는 `rdc config remote enable`로 다시 활성화하라는 안내가 표시됩니다
+- 다른 구성원들의 설정 토큰이 취소되며, 이전 키를 여전히 가지고 있는 기기에는 `rdc vault enable`로 다시 활성화하라는 안내가 표시됩니다
 
 ## 구성원 관리
 
@@ -195,7 +195,7 @@ rdc config remote restore <version>
 | X25519 미지원 | 브라우저 버전이 너무 오래됨 | Chrome 133+, Edge 133+, Firefox 130+, 또는 Safari 17+로 업데이트 |
 | 이미 설정됨 | 조직에 저장소 이미 존재 | /account/config-storage에서 관리 |
 | 설정 저장소 미설정 | 서버에 블롭 스토리지 없음 | 관리자에게 R2/RustFS 설정 문의 |
-| 토큰 만료 | 7일 동안 활동이 없거나 기기가 네트워크를 변경함 | 로그인을 통해 자동으로 갱신됩니다. 저장된 로그인이 없다면 `rdc subscription login` 또는 `rdc config remote enable`을 실행하세요 |
+| 토큰 만료 | 7일 동안 활동이 없거나 기기가 네트워크를 변경함 | 로그인을 통해 자동으로 갱신됩니다. 저장된 로그인이 없다면 `rdc auth login` 또는 `rdc vault enable`을 실행하세요 |
 | 설정이 이전 버전으로 되돌아옴 | 서버가 이 기기가 이미 본 것보다 오래된 사본을 반환함 | 로컬에서는 변경된 것이 없습니다. 다시 시도하고, 계속되면 신고하세요 |
 | 마지막 구성원 제거 불가 | 저장소가 영구적으로 잠길 수 있음 | 먼저 다른 구성원을 추가하세요 |
 | 오래된 슬롯 | 슬롯이 마지막 키 순환 이전에 생성됨 | 슬롯을 다시 추가하세요 (복구 키트는 순환할 때마다 재생성해야 합니다) |

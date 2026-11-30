@@ -1602,7 +1602,6 @@
           "optionTokenEnv": "Name der Umgebungsvariable mit dem API-Token des Anbieters; das Token selbst steht nie in der Befehlszeile",
           "tokenEnvEmpty": "Die Umgebungsvariable {{name}} ist nicht gesetzt oder leer; setzen Sie sie auf das API-Token des Anbieters"
         },
-        "description": "Cloud-Provider für automatische Maschinenbereitstellung verwalten",
         "list": {
           "descriptionShort": "Konfigurierte Cloud-Provider auflisten",
           "description": "Konfigurierte Cloud-Provider auflisten",
@@ -3676,7 +3675,6 @@
       "server": "Server-Installation",
       "cluster": "Clusterverwaltung",
       "config": "Konfigurationsverwaltung",
-      "credits": "Danksagungen an Dritte",
       "datastore": "Datenspeicherverwaltung",
       "doctor": "Systemdiagnose",
       "job": "Entkoppelte Jobs",
@@ -3691,7 +3689,6 @@
       "completion": "Shell-Vervollständigung",
       "shortcuts": "Schnellbefehle (Shortcuts)",
       "storage": "Speicherverwaltung",
-      "subscription": "Abonnementverwaltung",
       "sync": "Dateisynchronisierung",
       "term": "SSH-Terminalzugang",
       "update": "CLI-Updates",
@@ -3699,7 +3696,12 @@
       "tools": "Lokale Werkzeuge",
       "legal": "Rechtliche Dokumente und Nutzungsbedingungen",
       "version": "Versionsinformationen",
-      "feedback": "Rückmeldungen"
+      "feedback": "Rückmeldungen",
+      "auth": "Kontoanmeldung",
+      "plan": "Tarif und Lizenz",
+      "notices": "Hinweise",
+      "vault": "Konfigurationstresor",
+      "provider": "Cloud-Anbieter"
     },
     "supplements": {
       "config": {

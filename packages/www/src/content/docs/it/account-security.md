@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: it
-sourceHash: "5cf84ed503b63c29"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "8464aa43b31170ca"
+sourceCommit: "4aafb110e5d1841060804e6c81b80c4adbb97a5d"
 ---
 
 ### Autenticazione
@@ -51,9 +51,9 @@ Creazione di un token:
 Un token legato a un indirizzo IP viene rifiutato da qualsiasi altro indirizzo, per esempio quando il provider assegna un indirizzo nuovo. La CLI gestisce lo spostamento:
 
 - **Terminale interattivo, 2FA attiva**: la CLI chiede il codice a 6 cifre dell'app di autenticazione, sposta il token sul nuovo indirizzo ed esegue di nuovo il comando. I codici di backup non valgono per uno spostamento.
-- **Script e CI (senza terminale)**: il comando fallisce e indica entrambe le soluzioni: eseguire una volta un qualsiasi comando `rdc` in un terminale interattivo (per esempio `rdc subscription status`) e inserire il codice, oppure eseguire `rdc subscription login`.
-- **2FA disattivata**: il token non si può spostare. `rdc subscription login` ne rilascia uno nuovo e, con la 2FA attiva, al prossimo spostamento basta un codice.
-- **Codici errati**: 5 codici errati in 15 minuti bloccano lo spostamento, prima per 5 minuti e poi per il doppio ogni volta, fino a 1 ora. Dopo 4 blocchi lo spostamento viene disattivato per quel token fino al successivo `rdc subscription login`.
+- **Script e CI (senza terminale)**: il comando fallisce e indica entrambe le soluzioni: eseguire una volta un qualsiasi comando `rdc` in un terminale interattivo (per esempio `rdc auth status`) e inserire il codice, oppure eseguire `rdc auth login`.
+- **2FA disattivata**: il token non si può spostare. `rdc auth login` ne rilascia uno nuovo e, con la 2FA attiva, al prossimo spostamento basta un codice.
+- **Codici errati**: 5 codici errati in 15 minuti bloccano lo spostamento, prima per 5 minuti e poi per il doppio ogni volta, fino a 1 ora. Dopo 4 blocchi lo spostamento viene disattivato per quel token fino al successivo `rdc auth login`.
 - **I token degli executor** con binding IP `unbound` o `cloudflare` non sono interessati.
 
 Ogni spostamento compare nel registro attività del portale, con l'indirizzo vecchio e quello nuovo.
@@ -65,7 +65,7 @@ La CLI può autenticarsi su macchine headless tramite il flusso device code:
 ![Device Code Flow](/img/account-device-code-flow.svg)
 
 ```bash
-rdc subscription login
+rdc auth login
 # Visualizza: Enter code XXXX-XXXX-XX at https://www.rediacc.com/account/authorize
 # Dopo l'approvazione, la CLI riceve le credenziali automaticamente
 ```

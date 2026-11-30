@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: es
-sourceHash: "22eef465dfd46ccf"
-sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
+sourceHash: "5aee649076ea911c"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Kubernetes
@@ -200,6 +200,6 @@ Cada namespace y cada bifurcación hereda el certificado comodín y el registro 
 Rediacc transporta varios binarios de terceros (k3s, zot y los demás que renet embebe). Imprime sus versiones, identificadores de licencia SPDX y URLs de archivo fuente en cualquier momento:
 
 ```bash
-rdc credits
-rdc credits --licenses    # texto completo de THIRD_PARTY_LICENSES incluido con los lanzamientos
+rdc legal credits
+rdc legal credits --licenses    # texto completo de THIRD_PARTY_LICENSES incluido con los lanzamientos
 ```

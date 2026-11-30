@@ -10,8 +10,8 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "585ac2591e438eac"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "bf3789ea2b4ffacb"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Stockage de configuration
@@ -87,7 +87,7 @@ Une machine sans navigateur (un serveur, un runner CI, un démon executor) peut 
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
-rdc config remote enable --machine-secret <id>
+rdc vault enable --machine-secret <id>
 ```
 
 Prérequis :
@@ -99,9 +99,9 @@ Le secret provient de `REDIACC_MACHINE_SECRET`, sinon de l'entrée standard lors
 
 ## Comment les clés parviennent à votre CLI
 
-`rdc config remote enable` (et `rdc config rotate-cek`) transmettent le secret de déverrouillage au CLI par l'intermédiaire du serveur de compte. Le CLI et le navigateur ne communiquent jamais directement : cela fonctionne donc de la même façon sur un serveur sans navigateur, sous WSL avec le navigateur côté Windows, ou depuis un téléphone.
+`rdc vault enable` (et `rdc vault rotate-key`) transmettent le secret de déverrouillage au CLI par l'intermédiaire du serveur de compte. Le CLI et le navigateur ne communiquent jamais directement : cela fonctionne donc de la même façon sur un serveur sans navigateur, sous WSL avec le navigateur côté Windows, ou depuis un téléphone.
 
-1. Connectez d'abord le CLI avec `rdc subscription login`. Le serveur rattache la demande à ce compte.
+1. Connectez d'abord le CLI avec `rdc auth login`. Le serveur rattache la demande à ce compte.
 2. Le CLI crée une demande de courte durée et affiche un lien ainsi qu'un **code d'appairage** tel que `7KQ2-M9XD-P4RT`. Le lien garde tout ce qu'il transporte après le `#`, que les navigateurs n'envoient jamais à un serveur.
 3. Ouvrez le lien dans n'importe quel navigateur connecté avec le même compte. Une demande issue d'un autre compte est refusée.
 4. Saisissez le code d'appairage affiché dans votre terminal lorsque la page le demande. Le bouton de déverrouillage reste désactivé tant qu'il ne correspond pas.
@@ -116,7 +116,7 @@ Cela protège contre la falsification du lien et contre un relais qui remplacera
 
 ## Activation et lectures hors ligne
 
-`rdc config remote enable` connecte la configuration active au store. Lorsque le store est vide, l'activation **l'amorce à partir de votre configuration locale actuelle** : les ressources locales sont poussées (push) comme première version du store, puis récupérées (pull) pour prouver l'aller-retour. Lorsque le store contient déjà du contenu, l'activation se réconcilie avec lui plutôt que de l'écraser (elle échoue en cas de divergence réelle, sauf si vous passez `--force`).
+`rdc vault enable` connecte la configuration active au store. Lorsque le store est vide, l'activation **l'amorce à partir de votre configuration locale actuelle** : les ressources locales sont poussées (push) comme première version du store, puis récupérées (pull) pour prouver l'aller-retour. Lorsque le store contient déjà du contenu, l'activation se réconcilie avec lui plutôt que de l'écraser (elle échoue en cas de divergence réelle, sauf si vous passez `--force`).
 
 Une fois activée, la configuration conserve un **cache de lecture** complet, chiffré au repos avec le même mécanisme que n'importe quelle configuration locale, de sorte que le store reste utilisable même lorsque le serveur de compte est inaccessible :
 
@@ -134,8 +134,8 @@ Tout dans une configuration se synchronise, y compris l'ID réseau de chaque dé
 Le serveur conserve les 50 dernières versions de chaque configuration.
 
 ```bash
-rdc config remote versions
-rdc config remote restore <version>
+rdc vault versions
+rdc vault restore <version>
 ```
 
 Une restauration publie l'ancien contenu comme une nouvelle version par-dessus la version actuelle ; le numéro de version ne recule jamais. Chaque appareil reçoit le contenu restauré à son prochain pull, et la restauration est enregistrée dans le journal d'audit.
@@ -146,7 +146,7 @@ Faire tourner la CEK du store la réenveloppe sous une nouvelle génération :
 
 - **Les kits de récupération sont toujours invalidés** par la rotation, générez-en et sauvegardez-en un nouveau ensuite
 - Un emplacement resté sur une ancienne génération est signalé comme obsolète plutôt que d'échouer avec une erreur de déchiffrement obscure
-- Les tokens de configuration des autres membres sont révoqués, et un appareil qui détient encore l'ancienne clé est invité à se réactiver avec `rdc config remote enable`
+- Les tokens de configuration des autres membres sont révoqués, et un appareil qui détient encore l'ancienne clé est invité à se réactiver avec `rdc vault enable`
 
 ## Gestion des membres
 
@@ -197,7 +197,7 @@ Autres garanties :
 | X25519 not supported | Version du navigateur trop ancienne | Mettez à jour vers Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+ |
 | Already configured | Un stockage existe déjà pour votre organisation | Visitez /account/config-storage pour gérer |
 | Config storage not configured | Le serveur ne dispose pas de stockage blob | Contactez votre administrateur pour configurer R2/RustFS |
-| Token expired | Aucune activité pendant 7 jours, ou la machine a changé de réseau | Renouvelé automatiquement via la connexion ; si aucune connexion n'est enregistrée, exécutez `rdc subscription login` ou `rdc config remote enable` |
+| Token expired | Aucune activité pendant 7 jours, ou la machine a changé de réseau | Renouvelé automatiquement via la connexion ; si aucune connexion n'est enregistrée, exécutez `rdc auth login` ou `rdc vault enable` |
 | Config came back at an older version | Le serveur a renvoyé une copie plus ancienne que celle déjà vue par cet appareil | Rien n'a changé localement ; réessayez, et signalez-le si cela persiste |
 | Cannot remove last member | Verrouillerait le stockage de façon permanente | Ajoutez d'abord un autre membre |
 | Stale slot | L'emplacement date d'avant la dernière rotation de clé | Réajoutez l'emplacement (le kit de récupération doit être régénéré après chaque rotation) |

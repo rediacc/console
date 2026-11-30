@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "585ac2591e438eac"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "bf3789ea2b4ffacb"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Archivio di Configurazione
@@ -85,7 +85,7 @@ Una macchina senza browser (un server, un runner CI, un daemon executor) può is
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
-rdc config remote enable --machine-secret <id>
+rdc vault enable --machine-secret <id>
 ```
 
 Requisiti:
@@ -97,9 +97,9 @@ Il segreto proviene da `REDIACC_MACHINE_SECRET`, altrimenti dallo standard input
 
 ## Come le chiavi raggiungono la tua CLI
 
-`rdc config remote enable` (e `rdc config rotate-cek`) consegnano alla CLI il segreto di sblocco tramite il server dell'account. La CLI e il browser non comunicano mai direttamente, quindi il procedimento funziona allo stesso modo su un server senza browser, in WSL con il browser su Windows o da uno smartphone.
+`rdc vault enable` (e `rdc vault rotate-key`) consegnano alla CLI il segreto di sblocco tramite il server dell'account. La CLI e il browser non comunicano mai direttamente, quindi il procedimento funziona allo stesso modo su un server senza browser, in WSL con il browser su Windows o da uno smartphone.
 
-1. Accedi prima con la CLI usando `rdc subscription login`. Il server associa la richiesta a quell'account.
+1. Accedi prima con la CLI usando `rdc auth login`. Il server associa la richiesta a quell'account.
 2. La CLI crea una richiesta di breve durata e stampa un link e un **codice di abbinamento** come `7KQ2-M9XD-P4RT`. Il link conserva tutto ciò che trasporta dopo il `#`, che i browser non inviano mai a un server.
 3. Apri il link in un browser qualsiasi con accesso allo stesso account. Una richiesta proveniente da un altro account viene rifiutata.
 4. Digita il codice di abbinamento mostrato nel terminale quando la pagina lo chiede. Il pulsante di sblocco resta disattivato finché il codice non corrisponde.
@@ -114,7 +114,7 @@ Questo protegge dalla manomissione del link e da un relay che sostituisca o fals
 
 ## Abilitazione e letture offline
 
-`rdc config remote enable` collega la configurazione attiva all'archivio. Quando l'archivio è vuoto, l'abilitazione **lo inizializza a partire dalla configurazione locale corrente**: le risorse locali vengono inviate (push) come prima versione dell'archivio, quindi recuperate (pull) per verificare il ciclo completo. Quando l'archivio contiene già dei dati, l'abilitazione si riconcilia con esso invece di sovrascriverlo (si interrompe in caso di divergenza reale, a meno che non venga passato `--force`).
+`rdc vault enable` collega la configurazione attiva all'archivio. Quando l'archivio è vuoto, l'abilitazione **lo inizializza a partire dalla configurazione locale corrente**: le risorse locali vengono inviate (push) come prima versione dell'archivio, quindi recuperate (pull) per verificare il ciclo completo. Quando l'archivio contiene già dei dati, l'abilitazione si riconcilia con esso invece di sovrascriverlo (si interrompe in caso di divergenza reale, a meno che non venga passato `--force`).
 
 Una volta abilitata, la configurazione mantiene una **cache di lettura** completa, cifrata a riposo con lo stesso meccanismo di qualsiasi configurazione locale, così l'archivio resta utilizzabile anche quando il server dell'account non è raggiungibile:
 
@@ -132,8 +132,8 @@ Tutto in una configurazione viene sincronizzato, incluso l'ID di rete di ogni re
 Il server conserva le ultime 50 versioni di ogni configurazione.
 
 ```bash
-rdc config remote versions
-rdc config remote restore <version>
+rdc vault versions
+rdc vault restore <version>
 ```
 
 Un ripristino pubblica il vecchio contenuto come nuova versione sopra quella corrente; il numero di versione non torna mai indietro. Ogni dispositivo riceve il contenuto ripristinato al pull successivo, e il ripristino viene registrato nel log di audit.
@@ -144,7 +144,7 @@ Ruotare la CEK dell'archivio la riavvolge con una nuova generazione:
 
 - I **kit di recupero vengono sempre invalidati** dalla rotazione: generane e salvane uno nuovo subito dopo
 - Uno slot rimasto indietro a una generazione precedente viene segnalato come obsoleto invece di fallire con un errore di decifratura poco chiaro
-- I token di configurazione degli altri membri vengono revocati, e a un dispositivo che detiene ancora la vecchia chiave viene chiesto di riabilitarsi con `rdc config remote enable`
+- I token di configurazione degli altri membri vengono revocati, e a un dispositivo che detiene ancora la vecchia chiave viene chiesto di riabilitarsi con `rdc vault enable`
 
 ## Gestione dei Membri
 
@@ -195,7 +195,7 @@ Altre protezioni:
 | X25519 non supportato | Versione del browser troppo vecchia | Aggiornare a Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+ |
 | Già configurato | L'archivio esiste per la tua organizzazione | Visitare /account/config-storage per gestirlo |
 | Archivio di configurazione non configurato | Blob storage mancante sul server | Contattare il proprio amministratore per configurare R2/RustFS |
-| Token scaduto | Nessuna attività per 7 giorni, oppure la macchina ha cambiato rete | Rinnovato automaticamente tramite l'accesso; se non c'è alcun accesso salvato, eseguire `rdc subscription login` o `rdc config remote enable` |
+| Token scaduto | Nessuna attività per 7 giorni, oppure la macchina ha cambiato rete | Rinnovato automaticamente tramite l'accesso; se non c'è alcun accesso salvato, eseguire `rdc auth login` o `rdc vault enable` |
 | La configurazione è tornata a una versione precedente | Il server ha restituito una copia più vecchia di quella già vista da questo dispositivo | Nulla è cambiato localmente; riprovare, e segnalarlo se persiste |
 | Impossibile rimuovere l'ultimo membro | Bloccherebbe permanentemente l'archivio | Aggiungere prima un altro membro |
 | Slot obsoleto | Lo slot risale a prima dell'ultima rotazione delle chiavi | Aggiungere di nuovo lo slot (il kit di recupero va rigenerato dopo ogni rotazione) |

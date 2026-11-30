@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: et
-sourceHash: "bbb1852c28d70d69"
-sourceCommit: "7a4e982a101fe2df043d291fff9205fc0ba1fbc9"
+sourceHash: "f70aedddc153b1ec"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Võrgundus
@@ -215,12 +215,12 @@ Täielik tee, mille Let's Encrypt sert väljastamisest iga hoidla konteineriteni
      - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
    ```
 
-3. **Kliendipoolne vahemälu (`rediacc.json`).** CLI vahemälustab `acme.json` tihendatud koopia `acmeCertCache` alla oma konfiguratsioonifailis, võtmena `baseDomain`. See võimaldab mitmel masinal serte jagada (läbi `rdc machine infra cert push <machine>`) ja toimib offline-inventuurina.
+3. **Kliendipoolne vahemälu (`rediacc.json`).** CLI vahemälustab `acme.json` tihendatud koopia `acmeCertCache` alla oma konfiguratsioonifailis, võtmena `baseDomain`. See võimaldab mitmel masinal serte jagada (läbi `rdc machine infra tls push <machine>`) ja toimib offline-inventuurina.
 
 **Kliendivahemälu sünkroonimise käivitajad:**
 
 - Automaatselt pärast `rdc repo up`, kuid ainult juhul, kui masina `baseDomain` kohalik vahemälu on vanem kui 6 tundi. Värskeid vahemälusid ei puudutata, et järjestikused juurutamised SSH-d ei koormaauks.
-- Nõudmisel: `rdc machine infra cert pull <machine>` (sunniviisiline tõmbamine) või `rdc machine status <machine> --sync-certs` (tõmbamine olekupäringu kõrvalefektina).
+- Nõudmisel: `rdc machine infra tls pull <machine>` (sunniviisiline tõmbamine) või `rdc machine status <machine> --sync-certs` (tõmbamine olekupäringu kõrvalefektina).
 - `rdc machine infra push` käivitamisel lükatakse vahemälu masinale üles (pikema aegumisega kohalikud serdid võidavad kaugserdi üle).
 
 **Vahemälu hooldus:**

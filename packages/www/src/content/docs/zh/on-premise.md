@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: zh
-sourceHash: "157fc41b0933c83d"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "631086f5890f1e77"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 Rediacc 可以完全运行在您自己的基础设施上。独立 Docker 镜像包含账户服务器、Web 管理门户、营销网站和 CLI 分发端点，无需依赖 Rediacc 托管服务。
@@ -57,16 +57,16 @@ rdc server install lab --domain lab.example.internal --tls byo \
 
 ### 授权与免费版
 
-`--licence auto`(默认)使用已登录账户的委托证书,没有时以免费版启动。`--licence free` 始终以免费版启动。在安装命令出现之前登录的账户,需要重新运行 `rdc subscription login` 才能获得正确的 scope。
+`--licence auto`(默认)使用已登录账户的委托证书,没有时以免费版启动。`--licence free` 始终以免费版启动。在安装命令出现之前登录的账户,需要重新运行 `rdc auth login` 才能获得正确的 scope。
 
 对于无法连接账户服务器的机器,`--cert <file>` 接受在别处获得的委托证书。证书必须指明机器上生成的密钥,因此通常的顺序是先以免费版安装,再应用证书:
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-`rdc server licence` 把免费版服务器切换到已登录账户或 `--cert` 提供的证书。服务器会检查什么,见下文授权部分的第 3 步。
+`rdc server cert apply` 把免费版服务器切换到已登录账户或 `--cert` 提供的证书。服务器会检查什么,见下文授权部分的第 3 步。
 
 ### 恢复包
 
@@ -143,7 +143,7 @@ curl -fsSL https://account.example.com/install.sh | \
 rdc config init myserver --server https://account.example.com
 
 # 使用该配置登录
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # 所有带 --config 的命令均使用本地部署服务器
 rdc --config myserver machine status prod-1
@@ -252,11 +252,11 @@ ON_PREMISE_PUBLIC_KEY=$(openssl pkey -in onprem-private.pem -pubout -outform DER
 
 ### 3. 在本地部署服务器上安装证书
 
-服务器只从数据卷上的一个文件读取委托证书：`/data/delegation-cert.json`（路径由 `DELEGATION_CERT_PATH` 指定）。没有任何环境变量承载证书本身。`rdc server install` 会把下载的证书放到该位置，之后可用 `rdc server licence` 替换：
+服务器只从数据卷上的一个文件读取委托证书：`/data/delegation-cert.json`（路径由 `DELEGATION_CERT_PATH` 指定）。没有任何环境变量承载证书本身。`rdc server install` 会把下载的证书放到该位置，之后可用 `rdc server cert apply` 替换：
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -264,7 +264,7 @@ rdc server status <domain>
 
 服务器在启动时加载证书，并与它签署许可证所用的密钥核对：签名密钥的指纹必须与证书中 `delegatedPublicKey` 的指纹一致，因为用证书未授权的密钥签署的许可证无法在任何机器上通过验证。请保持签名密钥对与证书的 `delegatedPublicKey` 一致。
 
-服务器在启动时拒绝的证书（签名无效、密钥不符、缺少 `UPSTREAM_PUBLIC_KEY` 或文件格式错误）不会使其停止。服务器会以免费版启动，并把有问题的文件移到原文件旁的 `delegation-cert.rejected.json`。在有效证书就位之前，仓库许可证签署会返回 `503 DELEGATION_CERT_REFUSED`，`rdc server status` 会显示 `cert REFUSED (reason)`。用有效证书运行 `rdc server licence` 即可修复。已过期的证书仍会加载：它会平滑降级，而不是被拒绝。
+服务器在启动时拒绝的证书（签名无效、密钥不符、缺少 `UPSTREAM_PUBLIC_KEY` 或文件格式错误）不会使其停止。服务器会以免费版启动，并把有问题的文件移到原文件旁的 `delegation-cert.rejected.json`。在有效证书就位之前，仓库许可证签署会返回 `503 DELEGATION_CERT_REFUSED`，`rdc server status` 会显示 `cert REFUSED (reason)`。用有效证书运行 `rdc server cert apply` 即可修复。已过期的证书仍会加载：它会平滑降级，而不是被拒绝。
 
 ### 4. 配置上游验证与自动续期（可选但推荐）
 
@@ -316,7 +316,7 @@ RENEW_THRESHOLD_DAYS=14
 
 `POST /onprem/cert-upload` 成功时返回 `{uploaded: true, bootstrap, certId}`。证书被拒绝时返回 `{error, code}`，其中 `error` 为详细信息，`code` 为下表中的某个原因。每张已应用或被拒绝的证书都会记入日志，并通过邮件通知该机器的所有者。
 
-`rdc server licence` 通过 SSH 把证书放入机器的收件箱（`data/web/cert-inbox`），再读回 `applied.json` 或 `rejected.json`，然后通过 `cert-status` 确认新的证书 ID。被拒绝时的原因与下表相同，另外还有收件箱自身给出的 `not-a-regular-file` 和 `too-large`。
+`rdc server cert apply` 通过 SSH 把证书放入机器的收件箱（`data/web/cert-inbox`），再读回 `applied.json` 或 `rejected.json`，然后通过 `cert-status` 确认新的证书 ID。被拒绝时的原因与下表相同，另外还有收件箱自身给出的 `not-a-regular-file` 和 `too-large`。
 
 | 代码 | HTTP | 原因 |
 |---|---|---|
@@ -354,7 +354,7 @@ curl https://onprem.example.com/account/api/v1/onprem/cert-status \
 | `ON_PREMISE_MODE` | 是 | 设为 `true` 以启用本地部署路由子集 |
 | `ON_PREMISE_PRIVATE_KEY` | 是 | Base64 PKCS8 Ed25519 私钥，用于委托签名 |
 | `ON_PREMISE_PUBLIC_KEY` | 是 | Base64 SPKI Ed25519 公钥（须与证书的 `delegatedPublicKey` 匹配） |
-| `DELEGATION_CERT_PATH` | 可选 | 已签名证书 JSON 文件的文件系统路径。默认为数据卷上的 `/data/delegation-cert.json`。请用 `rdc server licence` 替换证书，不要手动改动。 |
+| `DELEGATION_CERT_PATH` | 可选 | 已签名证书 JSON 文件的文件系统路径。默认为数据卷上的 `/data/delegation-cert.json`。请用 `rdc server cert apply` 替换证书，不要手动改动。 |
 | `UPSTREAM_PUBLIC_KEY` | 若设置了 `UPSTREAM_API_KEY` 或需要 `/onprem/cert-upload` 正常工作则必填 | 上游主公钥的 Base64 SPKI，缺失时服务器会在启动时拒绝所有证书（`no-upstream-key`），并按免费版运行，详见第 3 步 |
 | `UPSTREAM_URL` | 用于自动续期 | 上游账户服务器基础 URL，例如 `https://www.rediacc.com` |
 | `UPSTREAM_API_KEY` | 用于自动续期 | `delegation:renew` 范围的 API 令牌，通过门户获取，见第 4 步 |

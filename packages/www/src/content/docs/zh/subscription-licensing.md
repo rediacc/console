@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: zh
-sourceHash: "36da38e23dfb328e"
-sourceCommit: "2f630895edfbf73850a44cde4788fa69c28688c1"
+sourceHash: "90a9091e8a541c75"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 订阅与许可证
@@ -38,7 +38,7 @@ Rediacc 许可证管理分为三个组成部分：
 
 正常流程如下：
 
-1. 您使用 `rdc subscription login` 进行身份验证
+1. 您使用 `rdc auth login` 进行身份验证
 2. 您运行仓库命令，例如 `rdc repo create`、`rdc repo up` 或 `rdc repo down`
 3. 如果所需许可证缺失或已过期，`rdc` 向 `account` 请求
 4. `rdc` 将签名的许可证写入机器
@@ -49,7 +49,7 @@ Rediacc 许可证管理分为三个组成部分：
 对于自动化和 AI 代理，请使用范围受限的订阅令牌而非浏览器登录：
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 您也可以直接通过环境注入令牌，使 CLI 无需任何交互式登录步骤即可发放和刷新仓库许可证：
@@ -70,7 +70,7 @@ export REDIACC_ACCOUNT_SERVER="https://www.rediacc.com/account"
 发放和续期的执行方式不同，这个区别很重要：
 
 - **发放新许可证会在上限处被阻止。** 如果所有槽位都已占用，请求会以 `MAX_MACHINES_REACHED` 失败，并且不会配置任何东西。
-- **续期已有许可证永远不会被阻止。** 在所有槽位都已占用时进行续期的机器会继续运行，其槽位会被记录为超出限制。您可以在门户的机器页面、`rdc subscription status` 的输出以及许可证状态 API 的 `overLimitCount` 字段中看到这一点。当该机器重新回到限制之内时，该标记会自动清除。
+- **续期已有许可证永远不会被阻止。** 在所有槽位都已占用时进行续期的机器会继续运行，其槽位会被记录为超出限制。您可以在门户的机器页面、`rdc plan status` 的输出以及许可证状态 API 的 `overLimitCount` 字段中看到这一点。当该机器重新回到限制之内时，该标记会自动清除。
 
 续期被有意设计成较宽松的一条路。续订自己已经持有的许可证的机器并不构成新增容量，拒绝它只会让一套早已付过费的基础设施停止备份。仍然被阻止的是新增容量本身。
 
@@ -215,13 +215,13 @@ Community（显示为已注册（免费））是始终存在的免费基础计�
 人工登录：
 
 ```bash
-rdc subscription login
+rdc auth login
 ```
 
 自动化或 AI 代理登录：
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 对于非交互式环境，设置 `REDIACC_TOKEN` 是最简单的选项。令牌应仅限于代理所需的订阅和仓库许可证操作。
@@ -229,32 +229,32 @@ printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
 显示账户支持的订阅状态：
 
 ```bash
-rdc subscription status
+rdc plan status
 ```
 
 显示一台机器的机器激活详情：
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 显示一台机器上已安装的仓库许可证详情：
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 刷新机器上某个仓库的许可证：
 
 ```bash
-rdc subscription refresh -m hostinger --repo my-app
+rdc plan refresh -m hostinger --repo my-app
 ```
 
 `--repo` ref 必须能在本地 `rdc` 配置中解析。在机器上发现但本地配置中缺少的仓库将被拒绝：它会被报告为失败，且不会自动分类。
 
 首次使用时，找不到可用仓库许可证的已授权仓库或备份操作可以自动触发账户授权移交。CLI 打印授权 URL，在交互式终端中尝试打开浏览器，并在授权和发放成功后重试一次操作。
 
-在非交互式环境中，CLI 不等待浏览器批准。相反，它告诉您使用 `rdc subscription login --token ...` 或 `REDIACC_TOKEN` 提供范围受限的令牌。
+在非交互式环境中，CLI 不等待浏览器批准。相反，它告诉您使用 `rdc auth login --token ...` 或 `REDIACC_TOKEN` 提供范围受限的令牌。
 
 有关机器首次设置，请参阅 [机器设置](/zh/docs/setup)。
 
@@ -372,7 +372,7 @@ rdc machine status <machine> --licenses
 - 失败的发放尝试
 - 在发放前被拒绝的未追踪仓库
 
-如果您需要面向客户的使用情况和近期仓库许可证发放历史视图，请使用账户门户。如果您需要机器端检查，请使用 `rdc subscription status -m` 和 `rdc subscription status -m`。
+如果您需要面向客户的使用情况和近期仓库许可证发放历史视图，请使用账户门户。如果您需要机器端检查，请使用 `rdc plan status -m` 和 `rdc plan status -m`。
 
 
 ## 评估许可证

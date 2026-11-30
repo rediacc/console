@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: it
-sourceHash: "22eef465dfd46ccf"
-sourceCommit: "4401262fffbf29b9480dee8ecd209013e4b87f60"
+sourceHash: "5aee649076ea911c"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Kubernetes
@@ -200,6 +200,6 @@ Ogni namespace e ogni fork eredita il certificato wildcard e il record DNS del g
 Rediacc trasporta diversi binari di terze parti (k3s, zot, e gli altri incorporati da renet). Stampa le loro versioni, identificatori di licenza SPDX, e URL degli archivi sorgente in qualsiasi momento:
 
 ```bash
-rdc credits
-rdc credits --licenses    # testo completo THIRD_PARTY_LICENSES incluso nelle build di release
+rdc legal credits
+rdc legal credits --licenses    # testo completo THIRD_PARTY_LICENSES incluso nelle build di release
 ```

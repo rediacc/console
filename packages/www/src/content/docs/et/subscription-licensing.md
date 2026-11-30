@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 7
 language: et
-sourceHash: "36da38e23dfb328e"
-sourceCommit: "2f630895edfbf73850a44cde4788fa69c28688c1"
+sourceHash: "90a9091e8a541c75"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Tellimus ja litsentsid
@@ -40,7 +40,7 @@ Need on omavahel seotud, kuid ei ole sama asi.
 
 Tavapärane voog näeb välja järgmine:
 
-1. Autentid käsuga `rdc subscription login`
+1. Autentid käsuga `rdc auth login`
 2. Käivitad repositooriumi käsu, näiteks `rdc repo create`, `rdc repo up` või `rdc repo down`
 3. Kui nõutav litsents puudub või on aegunud, taotleb `rdc` seda `account`'ilt
 4. `rdc` kirjutab allkirjastatud litsentsi masinasse
@@ -51,7 +51,7 @@ Vt [rdc vs renet](/en/docs/rdc-vs-renet), et mõista tööjaama ja serveri jagam
 Automatiseerimise ja AI-agentide jaoks kasuta brauseri sisselogimise asemel ulatuspiiratud tellimustokenit:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Tokeni saab süstida ka otse keskkonna kaudu, et CLI saaks repositooriumilitsentse väljastada ja uuendada ilma interaktiivse sisselogimiseta:
@@ -72,7 +72,7 @@ Lagi loetakse tellimuse kirjest, mitte koodi kirjutatud plaanikonstandist, nii e
 Väljastamist ja uuendamist jõustatakse erinevalt, ja see vahe on oluline:
 
 - **Uue litsentsi väljastamine peatub lae juures.** Kui kõik kohad on hõivatud, nurjub päring veaga `MAX_MACHINES_REACHED` ja midagi ei valmistata ette.
-- **Olemasoleva litsentsi uuendamine ei blokeeru kunagi.** Masin, mis uuendab litsentsi ajal, mil kõik kohad on hõivatud, töötab edasi ja tema koht märgitakse limiiti ületavaks. Seda näed portaalis Masinate lehel, käsu `rdc subscription status` väljundis ja litsentsi oleku API väljal `overLimitCount`. Märgis kaob ise, kui masin on jälle limiidi sees.
+- **Olemasoleva litsentsi uuendamine ei blokeeru kunagi.** Masin, mis uuendab litsentsi ajal, mil kõik kohad on hõivatud, töötab edasi ja tema koht märgitakse limiiti ületavaks. Seda näed portaalis Masinate lehel, käsu `rdc plan status` väljundis ja litsentsi oleku API väljal `overLimitCount`. Märgis kaob ise, kui masin on jälle limiidi sees.
 
 Uuendamine on meelega leebem tee. Masin, mis uuendab juba olemasolevat litsentsi, ei lisa uut mahtu, ja sellest keeldumine peataks varundused taristul, mille eest on juba makstud. Blokeeritud jääb just mahu lisamine.
 
@@ -217,13 +217,13 @@ Toimingud nagu repositooriumide loetlemine, repositooriumi info vaatamine ja üh
 Inimkasutaja sisselogimine:
 
 ```bash
-rdc subscription login
+rdc auth login
 ```
 
 Automatiseerimise või AI-agendi sisselogimine:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Mitteinteraktiivsetes keskkondades on `REDIACC_TOKEN` seadistamine lihtsaim valik. Token peaks olema ulatuspiiratud ainult nende tellimuse ja repositooriumilitsentsi toimingute jaoks, mida agent vajab.
@@ -231,32 +231,32 @@ Mitteinteraktiivsetes keskkondades on `REDIACC_TOKEN` seadistamine lihtsaim vali
 Kuva account-põhine tellimuse olek:
 
 ```bash
-rdc subscription status
+rdc plan status
 ```
 
 Kuva masina aktiveerimise üksikasjad ühe masina kohta:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Kuva paigaldatud repositooriumilitsentsi üksikasjad ühe masina kohta:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Uuenda repositooriumi litsentsi masinas:
 
 ```bash
-rdc subscription refresh -m hostinger --repo my-app
+rdc plan refresh -m hostinger --repo my-app
 ```
 
 `--repo` viide peab lahenema sinu kohalikus `rdc` konfiguratsioonis. Masinas avastatud, kuid kohalikust konfiguratsioonist puuduv repositoorium lükatakse tagasi: see kuvatakse tõrkena ega klassifitseerita automaatselt.
 
 Esmakordsel kasutamisel võib litsentsitud repositooriumi või varunduse toiming, mis ei leia kasutatavat repositooriumilitsentsi, käivitada account-autoriseerimise ülemineku automaatselt. CLI kuvab autoriseerimise URL-i, üritab interaktiivsetes terminalides brauserit avada ja kordab toimingut üks kord pärast eduka autoriseerimise ja väljastamise toimumist.
 
-Mitteinteraktiivsetes keskkondades CLI ei oota brauseri kinnitust. Selle asemel palutakse sul esitada ulatuspiiratud token käsuga `rdc subscription login --token ...` või `REDIACC_TOKEN`.
+Mitteinteraktiivsetes keskkondades CLI ei oota brauseri kinnitust. Selle asemel palutakse sul esitada ulatuspiiratud token käsuga `rdc auth login --token ...` või `REDIACC_TOKEN`.
 
 Masina esmakordse seadistamise kohta vaata [Masina seadistamine](/en/docs/setup).
 
@@ -374,4 +374,4 @@ See ei sisalda:
 - ebaõnnestunud väljastamiskatseid
 - jälgimata repositooriume, mis lükati tagasi enne väljastamist
 
-Kui vajad kliendile suunatud kasutuse ja hiljutiste repositooriumilitsentside väljastamise ajaloo vaadet, kasuta account-portaali. Kui vajad masina poolset kontrollimist, kasuta käske `rdc subscription status -m` ja `rdc subscription status -m`.
+Kui vajad kliendile suunatud kasutuse ja hiljutiste repositooriumilitsentside väljastamise ajaloo vaadet, kasuta account-portaali. Kui vajad masina poolset kontrollimist, kasuta käske `rdc plan status -m` ja `rdc plan status -m`.

@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ar
-sourceHash: "bbb1852c28d70d69"
-sourceCommit: "7a4e982a101fe2df043d291fff9205fc0ba1fbc9"
+sourceHash: "f70aedddc153b1ec"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # الشبكات
@@ -217,12 +217,12 @@ rdc machine infra set server-1 \
      - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
    ```
 
-3. **ذاكرة التخزين المؤقت من جانب العميل (`rediacc.json`).** يُخزّن CLI نسخة مضغوطة من `acme.json` تحت `acmeCertCache` في ملف تكوينك، مفهرسة بـ `baseDomain`. يتيح ذلك لأجهزة متعددة مشاركة الشهادات (عبر `rdc machine infra cert push <machine>`) ويعمل كسجل غير متصل بالشبكة.
+3. **ذاكرة التخزين المؤقت من جانب العميل (`rediacc.json`).** يُخزّن CLI نسخة مضغوطة من `acme.json` تحت `acmeCertCache` في ملف تكوينك، مفهرسة بـ `baseDomain`. يتيح ذلك لأجهزة متعددة مشاركة الشهادات (عبر `rdc machine infra tls push <machine>`) ويعمل كسجل غير متصل بالشبكة.
 
 **محفزات المزامنة لذاكرة التخزين المؤقت للعميل:**
 
 - تلقائياً بعد `rdc repo up`، لكن فقط إذا كانت ذاكرة التخزين المؤقت المحلية لـ `baseDomain` الجهاز أقدم من 6 ساعات. تُترك ذاكرات التخزين المؤقت الحديثة كما هي حتى لا تُرهق SSH بعمليات النشر المتتالية.
-- عند الطلب: `rdc machine infra cert pull <machine>` (سحب قسري) أو `rdc machine status <machine> --sync-certs` (سحب كأثر جانبي لاستعلام الحالة).
+- عند الطلب: `rdc machine infra tls pull <machine>` (سحب قسري) أو `rdc machine status <machine> --sync-certs` (سحب كأثر جانبي لاستعلام الحالة).
 - عند `rdc machine infra push`، تُدفع ذاكرة التخزين المؤقت إلى الجهاز (الشهادات المحلية ذات انتهاء الصلاحية الأطول تفوز على الشهادات البعيدة).
 
 **صيانة ذاكرة التخزين المؤقت:**

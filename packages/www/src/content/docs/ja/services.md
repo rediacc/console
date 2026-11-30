@@ -9,8 +9,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ja
-sourceHash: "a98cadc0afd3474b"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "d4251f8728bdc6c2"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # サービス
@@ -103,10 +103,10 @@ Rediaccfile関数の実行時、以下の環境変数が利用可能です：
 グラントは、`up()`と`down()`が到達できる範囲を広げます。グラントを与えられるのはオペレーターだけで、リポジトリの外から行います。
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 `--path`はLandlockのルールを1つ追加します。`:rw`を付けない限り読み取り専用です。マシンは、別のリポジトリ、データストア、`/etc/rediacc`に届くパスを拒否します。`--root`は権限を落とさず、関数をrootとして実行し、コールドバックアップはそのようなリポジトリを拒否します。エージェントが起動する前にオペレーターが`REDIACC_ALLOW_GRAND_REPO`を設定していない限り、エージェントは`--root`を与えられません。フォークは新しいネットワークIDを持ち、グラントなしで始まります。再利用されたネットワークIDで見つかったグラントは破棄されます。

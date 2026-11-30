@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: fr
-sourceHash: "a98cadc0afd3474b"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "d4251f8728bdc6c2"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Services
@@ -104,10 +104,10 @@ Une ligne qui a besoin de plus que le niveau par défaut échoue avec l'erreur q
 Une autorisation étend ce que `up()` et `down()` peuvent atteindre. Seul un opérateur l'accorde, depuis l'extérieur du dépôt :
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 `--path` ajoute une règle Landlock, en lecture seule sauf si `:rw` est indiqué, et la machine refuse un chemin qui atteint un autre dépôt, le datastore ou `/etc/rediacc`. `--root` exécute les fonctions en root sans abandon de privilèges, et une sauvegarde à froid refuse un tel dépôt. Les agents ne peuvent pas accorder `--root`, sauf si l'opérateur a défini `REDIACC_ALLOW_GRAND_REPO` avant le démarrage de l'agent. Un fork a un nouvel identifiant réseau et démarre sans autorisation, et une autorisation trouvée sous un identifiant réseau réutilisé est écartée.

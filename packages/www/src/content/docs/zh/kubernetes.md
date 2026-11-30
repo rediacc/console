@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: zh
-sourceHash: "22eef465dfd46ccf"
-sourceCommit: "4401262fffbf29b9480dee8ecd209013e4b87f60"
+sourceHash: "5aee649076ea911c"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Kubernetes
@@ -200,6 +200,6 @@ Kubernetes 仓库的 URL 遵循扁平方案，命名空间标识折叠在最左�
 Rediacc 携带了若干第三方二进制文件（k3s、zot，以及 renet 内嵌的其他组件）。随时可以打印它们的版本号、SPDX 许可证标识符和源码归档 URL：
 
 ```bash
-rdc credits
-rdc credits --licenses    # 随发行版打包的完整 THIRD_PARTY_LICENSES 文本
+rdc legal credits
+rdc legal credits --licenses    # 随发行版打包的完整 THIRD_PARTY_LICENSES 文本
 ```

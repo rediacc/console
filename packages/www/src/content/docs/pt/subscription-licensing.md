@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 7
 language: pt
-sourceHash: "36da38e23dfb328e"
-sourceCommit: "2f630895edfbf73850a44cde4788fa69c28688c1"
+sourceHash: "90a9091e8a541c75"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Assinatura e Licenciamento
@@ -40,7 +40,7 @@ Esses estão relacionados, mas não são o mesmo artefato.
 
 O fluxo normal é assim:
 
-1. Você autentica com `rdc subscription login`
+1. Você autentica com `rdc auth login`
 2. Você executa um comando de repositório como `rdc repo create`, `rdc repo up` ou `rdc repo down`
 3. Se a licença necessária estiver ausente ou expirada, `rdc` a solicita de `account`
 4. `rdc` escreve a licença assinada na máquina
@@ -51,7 +51,7 @@ Veja [rdc vs renet](/pt/docs/rdc-vs-renet) para a divisão estação de trabalho
 Para automação e agentes de IA, use um token de assinatura com escopo em vez de login pelo navegador:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Você também pode injetar o token diretamente através do ambiente para que a CLI possa emitir e atualizar licenças de repositório sem qualquer etapa de login interativo:
@@ -72,7 +72,7 @@ O teto é lido do registo da assinatura, e não de uma constante fixa do plano, 
 A emissão e a renovação são aplicadas de forma diferente, e essa diferença importa:
 
 - **A emissão de uma nova licença é bloqueada no teto.** Se todos os slots estiverem ocupados, o pedido falha com `MAX_MACHINES_REACHED` e nada é provisionado.
-- **A renovação de uma licença existente nunca é bloqueada.** Uma máquina que renova enquanto todos os slots estão ocupados continua a funcionar e o seu slot fica registado como acima do limite. Pode ver isso no portal, na página Machines, em `rdc subscription status` e no campo `overLimitCount` da API de estado de licenças. A marca desaparece sozinha assim que a máquina volta a caber dentro do limite.
+- **A renovação de uma licença existente nunca é bloqueada.** Uma máquina que renova enquanto todos os slots estão ocupados continua a funcionar e o seu slot fica registado como acima do limite. Pode ver isso no portal, na página Machines, em `rdc plan status` e no campo `overLimitCount` da API de estado de licenças. A marca desaparece sozinha assim que a máquina volta a caber dentro do limite.
 
 A renovação é deliberadamente o caminho mais brando. Uma máquina que renova uma licença que já detém não é capacidade nova, e recusá-la pararia backups em infraestrutura que já foi paga. O que continua bloqueado é acrescentar capacidade.
 
@@ -217,13 +217,13 @@ Operações como listar repositórios, inspecionar informações de repositório
 Login humano:
 
 ```bash
-rdc subscription login
+rdc auth login
 ```
 
 Login de automação ou agente de IA:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Para ambientes não interativos, definir `REDIACC_TOKEN` é a opção mais simples. O token deve ter escopo apenas para as operações de assinatura e licenças de repositório que o agente precisa.
@@ -231,32 +231,32 @@ Para ambientes não interativos, definir `REDIACC_TOKEN` é a opção mais simpl
 Mostrar status de assinatura respaldado por conta:
 
 ```bash
-rdc subscription status
+rdc plan status
 ```
 
 Mostrar detalhes de ativação de máquina para uma máquina:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Mostrar detalhes de licenças de repositório instaladas em uma máquina:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Atualizar a licença de um repositório numa máquina:
 
 ```bash
-rdc subscription refresh -m hostinger --repo my-app
+rdc plan refresh -m hostinger --repo my-app
 ```
 
 O ref de `--repo` tem de ser resolúvel na sua configuração `rdc` local. Um repositório descoberto na máquina mas ausente da configuração local é rejeitado: é reportado como falha e não é classificado automaticamente.
 
 No primeiro uso, uma operação de repositório licenciado ou backup que não encontra nenhuma licença de repositório utilizável pode acionar um handoff de autorização de conta automaticamente. A CLI imprime uma URL de autorização, tenta abrir o navegador em terminais interativos e tenta novamente a operação uma vez após autorização e emissão bem-sucedidas.
 
-Em ambientes não interativos, a CLI não aguarda aprovação do navegador. Em vez disso, ela informa para você fornecer um token com escopo usando `rdc subscription login --token ...` ou `REDIACC_TOKEN`.
+Em ambientes não interativos, a CLI não aguarda aprovação do navegador. Em vez disso, ela informa para você fornecer um token com escopo usando `rdc auth login --token ...` ou `REDIACC_TOKEN`.
 
 Para configuração inicial de máquina, veja [Machine Setup](/pt/docs/setup).
 
@@ -374,7 +374,7 @@ Não inclui:
 - tentativas de emissão falhadas
 - repositórios rastreados rejeitados antes da emissão
 
-Se você precisar de uma visualização de uso voltada para o cliente e histórico recente de emissão de licenças de repositório, use o portal de conta. Se você precisar de inspeção do lado da máquina, use `rdc subscription status -m` e `rdc subscription status -m`.
+Se você precisar de uma visualização de uso voltada para o cliente e histórico recente de emissão de licenças de repositório, use o portal de conta. Se você precisar de inspeção do lado da máquina, use `rdc plan status -m`.
 
 
 ## Licenças de Avaliação

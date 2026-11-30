@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: et
-sourceHash: "b7d7781263ab1386"
-sourceCommit: "29bdc2aca2ed2b968e47005622ff9cfbbb66e56a"
+sourceHash: "8464aa43b31170ca"
+sourceCommit: "4aafb110e5d1841060804e6c81b80c4adbb97a5d"
 ---
 
 ### Autentimine
@@ -51,9 +51,9 @@ Tokeni loomine:
 Ühe IP-aadressiga seotud token lükatakse igalt teiselt aadressilt tagasi, näiteks kui internetiteenuse pakkuja annab uue aadressi. CLI tõstab tokeni ise ümber:
 
 - **Interaktiivne terminal, 2FA sees**: CLI küsib autentimisrakenduse 6-kohalist koodi, tõstab tokeni uuele aadressile ja käivitab käsu uuesti. Varukoodid tõstmiseks ei sobi.
-- **Skriptid ja CI (terminalita)**: käsk ebaõnnestub ja nimetab mõlemad lahendused: käivita üks kord interaktiivses terminalis mis tahes `rdc` käsk (näiteks `rdc subscription status`) ja sisesta kood või käivita `rdc subscription login`.
-- **2FA väljas**: tokenit ei saa tõsta. `rdc subscription login` väljastab uue ja kui 2FA on sees, piisab järgmisel tõstmisel koodist.
-- **Valed koodid**: 5 valet koodi 15 minuti jooksul lukustavad tõstmise, esmalt 5 minutiks ja seejärel iga kord kaks korda kauemaks, kuni 1 tunnini. Pärast 4 lukustust on tõstmine selle tokeni jaoks keelatud kuni järgmise `rdc subscription login` käivitamiseni.
+- **Skriptid ja CI (terminalita)**: käsk ebaõnnestub ja nimetab mõlemad lahendused: käivita üks kord interaktiivses terminalis mis tahes `rdc` käsk (näiteks `rdc auth status`) ja sisesta kood või käivita `rdc auth login`.
+- **2FA väljas**: tokenit ei saa tõsta. `rdc auth login` väljastab uue ja kui 2FA on sees, piisab järgmisel tõstmisel koodist.
+- **Valed koodid**: 5 valet koodi 15 minuti jooksul lukustavad tõstmise, esmalt 5 minutiks ja seejärel iga kord kaks korda kauemaks, kuni 1 tunnini. Pärast 4 lukustust on tõstmine selle tokeni jaoks keelatud kuni järgmise `rdc auth login` käivitamiseni.
 - **Executori tokeneid**, mille IP-sidumine on `unbound` või `cloudflare`, see ei puuduta.
 
 Iga tõstmine on näha portaali tegevuslogis koos vana ja uue aadressiga.
@@ -65,7 +65,7 @@ CLI saab peata masinatel autentida seadme koodivogu abil:
 ![Seadme koodivogu](/img/account-device-code-flow.svg)
 
 ```bash
-rdc subscription login
+rdc auth login
 # Kuvatakse: Enter code XXXX-XXXX-XX at https://www.rediacc.com/account/authorize
 # Pärast kinnitamist saab CLI mandaadid automaatselt
 ```

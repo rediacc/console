@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: pt
-sourceHash: "a98cadc0afd3474b"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "d4251f8728bdc6c2"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Serviços
@@ -104,10 +104,10 @@ Uma linha que precisa de mais que o padrão falha com o erro que o sandbox lhe d
 Uma concessão amplia o que `up()` e `down()` podem alcançar. Só um operador a concede, de fora do repositório:
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 `--path` adiciona uma regra Landlock, somente leitura a menos que `:rw` seja informado, e a máquina recusa um caminho que alcance outro repositório, o datastore ou `/etc/rediacc`. `--root` executa as funções como root, sem descartar privilégios, e um backup a frio recusa esse repositório. Agentes não podem conceder `--root`, a menos que o operador tenha definido `REDIACC_ALLOW_GRAND_REPO` antes de o agente iniciar. Um fork tem um novo id de rede e começa sem concessão, e uma concessão encontrada sob um id de rede reutilizado é descartada.

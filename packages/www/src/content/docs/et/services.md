@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: et
-sourceHash: "a98cadc0afd3474b"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "d4251f8728bdc6c2"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Teenused
@@ -104,10 +104,10 @@ Rida, mis vajab enamat kui vaikimisi õigused, ebaõnnestub liivakasti antud vea
 Luba laiendab seda, mida `up()` ja `down()` tohivad kasutada. Selle annab ainult operaator, hoidlast väljastpoolt:
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 `--path` lisab ühe Landlocki reegli, mis on kirjutuskaitstud, kui pole antud `:rw`, ja masin keeldub rajast, mis ulatub teise hoidlani, andmehoidlani (datastore) või kataloogini `/etc/rediacc`. `--root` käivitab funktsioonid root-ina ilma õiguste loobumiseta ning külmvarundus keeldub sellisest hoidlast. Agendid ei saa `--root` anda, kui operaator pole enne agendi käivitamist seadnud `REDIACC_ALLOW_GRAND_REPO`. Hargnemisel on uus võrgu-ID ja see algab ilma loata ning korduskasutatud võrgu-ID alt leitud luba visatakse ära.

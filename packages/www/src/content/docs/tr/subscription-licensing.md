@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 7
 language: tr
-sourceHash: "36da38e23dfb328e"
-sourceCommit: "2f630895edfbf73850a44cde4788fa69c28688c1"
+sourceHash: "90a9091e8a541c75"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Abonelik ve Lisanslama
@@ -40,7 +40,7 @@ Bunlar ilişkilidir, ancak aynı artefakt değildir.
 
 Normal akış şöyle görünür:
 
-1. `rdc subscription login` ile kimlik doğrularsınız
+1. `rdc auth login` ile kimlik doğrularsınız
 2. `rdc repo create`, `rdc repo up` veya `rdc repo down` gibi bir depo komutu çalıştırırsınız
 3. Gerekli lisans eksik veya süresi dolmuşsa, `rdc` bunu `account`'tan talep eder
 4. `rdc` imzalı lisansı makineye yazar
@@ -51,7 +51,7 @@ Normal akış şöyle görünür:
 Otomasyon ve yapay zeka ajanları için tarayıcı girişi yerine kapsamlı bir abonelik tokeni kullanın:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 CLI'ın herhangi bir etkileşimli giriş adımı olmadan depo lisansları düzenleyip yenileyebilmesi için tokeni doğrudan ortam üzerinden de enjekte edebilirsiniz:
@@ -72,7 +72,7 @@ Tavan, sabit kodlanmış bir plan sabitinden değil abonelik kaydından okunur; 
 Düzenleme ile yenileme farklı şekilde uygulanır ve bu fark önemlidir:
 
 - **Yeni bir lisans düzenlemek tavanda engellenir.** Tüm slotlar doluysa istek `MAX_MACHINES_REACHED` ile başarısız olur ve hiçbir şey sağlanmaz.
-- **Mevcut bir lisansı yenilemek asla engellenmez.** Tüm slotlar doluyken yenileme yapan bir makine çalışmaya devam eder ve slotu limit aşımı olarak kaydedilir. Bunu portalda Makineler sayfasında, `rdc subscription status` çıktısında ve lisans durumu API'sinin `overLimitCount` alanında görebilirsiniz. Makine yeniden limitin içine girdiğinde işaret kendiliğinden kalkar.
+- **Mevcut bir lisansı yenilemek asla engellenmez.** Tüm slotlar doluyken yenileme yapan bir makine çalışmaya devam eder ve slotu limit aşımı olarak kaydedilir. Bunu portalda Makineler sayfasında, `rdc plan status` çıktısında ve lisans durumu API'sinin `overLimitCount` alanında görebilirsiniz. Makine yeniden limitin içine girdiğinde işaret kendiliğinden kalkar.
 
 Yenilemenin daha yumuşak yol olması bilinçlidir. Zaten elinde tuttuğu bir lisansı yenileyen bir makine yeni kapasite anlamına gelmez ve onu reddetmek, bedeli çoktan ödenmiş bir altyapıda yedeklemeleri durdururdu. Engellenmeye devam eden şey kapasite eklemektir.
 
@@ -217,13 +217,13 @@ Depoları listeleme, depo bilgilerini inceleme ve bağlama gibi işlemler herhan
 İnsan girişi:
 
 ```bash
-rdc subscription login
+rdc auth login
 ```
 
 Otomasyon veya yapay zeka ajanı girişi:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Etkileşimli olmayan ortamlar için `REDIACC_TOKEN` ayarlamak en basit seçenektir. Token, ajanın ihtiyaç duyduğu abonelik ve depo lisansı işlemleriyle sınırlı kapsamda olmalıdır.
@@ -231,32 +231,32 @@ Etkileşimli olmayan ortamlar için `REDIACC_TOKEN` ayarlamak en basit seçenekt
 Hesap destekli abonelik durumunu göster:
 
 ```bash
-rdc subscription status
+rdc plan status
 ```
 
 Bir makine için makine aktivasyon ayrıntılarını göster:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Bir makinede yüklü depo lisansı ayrıntılarını göster:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Bir makinede bir deponun lisansını yenile:
 
 ```bash
-rdc subscription refresh -m hostinger --repo my-app
+rdc plan refresh -m hostinger --repo my-app
 ```
 
 `--repo` ref'i yerel `rdc` yapılandırmanızda çözümlenebilmelidir. Makinede keşfedilen ancak yerel yapılandırmada bulunmayan bir depo reddedilir: başarısızlık olarak raporlanır ve otomatik olarak sınıflandırılmaz.
 
 İlk kullanımda, kullanılabilir depo lisansı bulamayan lisanslı bir depo veya yedekleme işlemi otomatik olarak hesap yetkilendirme aktarımını tetikleyebilir. CLI bir yetkilendirme URL'si yazdırır, etkileşimli terminallerde tarayıcıyı açmaya çalışır ve yetkilendirme ile düzenleme başarılı olduktan sonra işlemi bir kez yeniden dener.
 
-Etkileşimli olmayan ortamlarda CLI, tarayıcı onayını beklemez. Bunun yerine, `rdc subscription login --token ...` veya `REDIACC_TOKEN` ile kapsamlı bir token sağlamanızı ister.
+Etkileşimli olmayan ortamlarda CLI, tarayıcı onayını beklemez. Bunun yerine, `rdc auth login --token ...` veya `REDIACC_TOKEN` ile kapsamlı bir token sağlamanızı ister.
 
 İlk makine kurulumu için [Makine Kurulumu](/tr/docs/setup) sayfasına bakın.
 
@@ -374,7 +374,7 @@ Bu metrik, mevcut UTC takvim ayında başarılı hesap destekli depo lisansı d�
 - başarısız düzenleme girişimleri
 - düzenlemeden önce reddedilen izlenmeyen depolar
 
-Kullanım ve son depo lisansı düzenleme geçmişinin müşteri görünümüne ihtiyaç duyuyorsanız hesap portalını kullanın. Makine tarafında incelemeye ihtiyaç duyuyorsanız `rdc subscription status -m` ve `rdc subscription status -m` komutlarını kullanın.
+Kullanım ve son depo lisansı düzenleme geçmişinin müşteri görünümüne ihtiyaç duyuyorsanız hesap portalını kullanın. Makine tarafında incelemeye ihtiyaç duyuyorsanız `rdc plan status -m` ve `rdc plan status -m` komutlarını kullanın.
 
 
 ## Değerlendirme Lisansları

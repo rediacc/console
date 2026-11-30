@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ja
-sourceHash: "ea897ae74bc54cd3"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "90a9091e8a541c75"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # サブスクリプションとライセンス
@@ -38,7 +38,7 @@ Rediaccのライセンス管理には3つの可動部品があります：
 
 通常のフローは次のようになります：
 
-1. `rdc subscription login` で認証します
+1. `rdc auth login` で認証します
 2. `rdc repo create`、`rdc repo up`、`rdc repo down` などのリポジトリコマンドを実行します
 3. 必要なライセンスが見つからないか期限切れの場合、`rdc` は `account` にそれを要求します
 4. `rdc` は署名されたライセンスをマシンに書き込みます
@@ -49,7 +49,7 @@ Rediaccのライセンス管理には3つの可動部品があります：
 自動化およびAIエージェントには、ブラウザログインの代わりにスコープ付きサブスクリプショントークンを使用してください：
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 環境を通じてトークンを直接注入することで、CLIが対話的なログインステップなしにリポジトリライセンスを発行・更新できるようにすることもできます：
@@ -70,7 +70,7 @@ export REDIACC_ACCOUNT_SERVER="https://www.rediacc.com/account"
 発行と更新では適用のされ方が異なり、この違いが重要です：
 
 - **新しいライセンスの発行は上限で止まります。** すべてのスロットが埋まっている場合、リクエストは `MAX_MACHINES_REACHED` で失敗し、何もプロビジョニングされません。
-- **既存ライセンスの更新が止まることはありません。** すべてのスロットが埋まっている状態で更新したマシンはそのまま動作を続け、そのスロットは上限超過として記録されます。これはポータルのMachinesページ、`rdc subscription status`、およびライセンスステータスAPIの `overLimitCount` フィールドで確認できます。マシンが上限内に戻れば、このフラグは自動的に解除されます。
+- **既存ライセンスの更新が止まることはありません。** すべてのスロットが埋まっている状態で更新したマシンはそのまま動作を続け、そのスロットは上限超過として記録されます。これはポータルのMachinesページ、`rdc plan status`、およびライセンスステータスAPIの `overLimitCount` フィールドで確認できます。マシンが上限内に戻れば、このフラグは自動的に解除されます。
 
 更新の方を意図的に緩くしています。すでに保持しているライセンスを更新するマシンは新規のキャパシティではありませんし、これを拒否すれば、すでに支払い済みのインフラでバックアップが止まってしまうからです。ブロックされ続けるのは、キャパシティを追加する操作です。
 
@@ -215,13 +215,13 @@ CommunityはRegistered（無料）として表示される無料の標準枠で�
 人間によるログイン：
 
 ```bash
-rdc subscription login
+rdc auth login
 ```
 
 自動化またはAIエージェントによるログイン：
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 非対話型環境では、`REDIACC_TOKEN` を設定するのが最もシンプルな選択肢です。トークンはエージェントが必要とするサブスクリプションとリポジトリライセンス操作のみにスコープを限定する必要があります。
@@ -229,32 +229,32 @@ printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
 アカウントバックアップされたサブスクリプションステータスを表示：
 
 ```bash
-rdc subscription status
+rdc plan status
 ```
 
 1台のマシンのマシンアクティベーション詳細を表示：
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 1台のマシンにインストールされたリポジトリライセンス詳細を表示：
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 マシン上のリポジトリのライセンスを更新：
 
 ```bash
-rdc subscription refresh -m hostinger --repo my-app
+rdc plan refresh -m hostinger --repo my-app
 ```
 
 `--repo` の ref はローカルの `rdc` 設定で解決できる必要があります。マシン上で発見されたがローカル設定にないリポジトリは拒否されます。失敗として報告され、自動分類はされません。
 
 初回使用時、使用可能なリポジトリライセンスが見つからないライセンス済みリポジトリまたはバックアップ操作は、アカウント認可ハンドオフを自動的にトリガーする場合があります。CLIは認可URLを表示し、対話型ターミナルではブラウザを開こうとし、認可と発行が成功した後に一度操作を再試行します。
 
-非対話型環境では、CLIはブラウザの承認を待ちません。代わりに、`rdc subscription login --token ...` または `REDIACC_TOKEN` でスコープ付きトークンを提供するよう指示します。
+非対話型環境では、CLIはブラウザの承認を待ちません。代わりに、`rdc auth login --token ...` または `REDIACC_TOKEN` でスコープ付きトークンを提供するよう指示します。
 
 マシンの初回セットアップについては、[マシンセットアップ](/ja/docs/setup) を参照してください。
 
@@ -372,7 +372,7 @@ rdc machine status <machine> --licenses
 - 失敗した発行試行
 - 発行前に拒否された未追跡リポジトリ
 
-使用状況と最近のリポジトリライセンス発行履歴の顧客向けビューが必要な場合は、アカウントポータルを使用してください。マシン側の検査が必要な場合は、`rdc subscription status -m` と `rdc subscription status -m` を使用してください。
+使用状況と最近のリポジトリライセンス発行履歴の顧客向けビューが必要な場合は、アカウントポータルを使用してください。マシン側の検査が必要な場合は、`rdc plan status -m` と `rdc plan status -m` を使用してください。
 
 ## 評価ライセンス
 

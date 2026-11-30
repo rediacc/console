@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: de
-sourceHash: "b7d7781263ab1386"
-sourceCommit: "29bdc2aca2ed2b968e47005622ff9cfbbb66e56a"
+sourceHash: "8464aa43b31170ca"
+sourceCommit: "4aafb110e5d1841060804e6c81b80c4adbb97a5d"
 ---
 
 ### Authentifizierung
@@ -51,9 +51,9 @@ Token erstellen:
 Ein an eine IP-Adresse gebundener Token wird von jeder anderen Adresse abgelehnt, etwa wenn der Internetanbieter eine neue Adresse vergibt. Die CLI übernimmt die Übertragung:
 
 - **Interaktives Terminal, 2FA aktiv**: Die CLI fragt nach dem 6-stelligen Code aus der Authenticator-App, überträgt den Token auf die neue Adresse und führt den Befehl erneut aus. Backup-Codes werden dafür nicht akzeptiert.
-- **Skripte und CI (kein Terminal)**: Der Befehl schlägt fehl und nennt beide Lösungen: einmal einen beliebigen `rdc`-Befehl in einem interaktiven Terminal ausführen (zum Beispiel `rdc subscription status`) und den Code eingeben, oder `rdc subscription login` ausführen.
-- **2FA aus**: Der Token lässt sich nicht übertragen. `rdc subscription login` stellt einen neuen aus; mit aktivierter 2FA genügt beim nächsten Mal ein Code.
-- **Falsche Codes**: 5 falsche Codes innerhalb von 15 Minuten sperren die Übertragung, zuerst für 5 Minuten, danach jeweils doppelt so lange, höchstens 1 Stunde. Nach 4 Sperren ist die Übertragung für diesen Token abgeschaltet, bis zur nächsten Anmeldung mit `rdc subscription login`.
+- **Skripte und CI (kein Terminal)**: Der Befehl schlägt fehl und nennt beide Lösungen: einmal einen beliebigen `rdc`-Befehl in einem interaktiven Terminal ausführen (zum Beispiel `rdc auth status`) und den Code eingeben, oder `rdc auth login` ausführen.
+- **2FA aus**: Der Token lässt sich nicht übertragen. `rdc auth login` stellt einen neuen aus; mit aktivierter 2FA genügt beim nächsten Mal ein Code.
+- **Falsche Codes**: 5 falsche Codes innerhalb von 15 Minuten sperren die Übertragung, zuerst für 5 Minuten, danach jeweils doppelt so lange, höchstens 1 Stunde. Nach 4 Sperren ist die Übertragung für diesen Token abgeschaltet, bis zur nächsten Anmeldung mit `rdc auth login`.
 - **Executor-Token** mit der IP-Bindung `unbound` oder `cloudflare` sind nicht betroffen.
 
 Jede Übertragung erscheint im Aktivitätsprotokoll des Portals, mit der alten und der neuen Adresse.
@@ -65,7 +65,7 @@ Die CLI kann sich auf Headless-Maschinen über den Device-Code-Ablauf authentifi
 ![Device Code Flow](/img/account-device-code-flow.svg)
 
 ```bash
-rdc subscription login
+rdc auth login
 # Zeigt an: Code XXXX-XXXX-XX eingeben unter https://www.rediacc.com/account/authorize
 # Nach Genehmigung erhält die CLI automatisch Zugangsdaten
 ```

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: it
-sourceHash: "bbb1852c28d70d69"
-sourceCommit: "7a4e982a101fe2df043d291fff9205fc0ba1fbc9"
+sourceHash: "f70aedddc153b1ec"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Rete
@@ -215,12 +215,12 @@ Il percorso completo che un certificato Let's Encrypt percorre dall'emissione ai
      - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
    ```
 
-3. **Cache lato client (`rediacc.json`).** La CLI memorizza nella cache una copia compressa di `acme.json` sotto `acmeCertCache` nel tuo file di configurazione, indicizzata per `baseDomain`. Questo consente a più macchine di condividere i certificati (tramite `rdc machine infra cert push <machine>`) e funge da inventario offline.
+3. **Cache lato client (`rediacc.json`).** La CLI memorizza nella cache una copia compressa di `acme.json` sotto `acmeCertCache` nel tuo file di configurazione, indicizzata per `baseDomain`. Questo consente a più macchine di condividere i certificati (tramite `rdc machine infra tls push <machine>`) e funge da inventario offline.
 
 **Trigger di sincronizzazione per la cache client:**
 
 - Automaticamente dopo `rdc repo up`, ma solo se la cache locale per il `baseDomain` della macchina ha più di 6 ore. Le cache fresche vengono lasciate intatte in modo che i deploy consecutivi non sovraccarichino SSH.
-- Su richiesta: `rdc machine infra cert pull <machine>` (pull forzato) o `rdc machine status <machine> --sync-certs` (pull come effetto collaterale di una query di stato).
+- Su richiesta: `rdc machine infra tls pull <machine>` (pull forzato) o `rdc machine status <machine> --sync-certs` (pull come effetto collaterale di una query di stato).
 - Su `rdc machine infra push`, la cache viene inviata alla macchina (i certificati locali con scadenza più lunga vincono su quelli remoti).
 
 **Manutenzione della cache:**

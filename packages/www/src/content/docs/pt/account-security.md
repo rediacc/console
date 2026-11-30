@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: pt
-sourceHash: "b7d7781263ab1386"
-sourceCommit: "29bdc2aca2ed2b968e47005622ff9cfbbb66e56a"
+sourceHash: "8464aa43b31170ca"
+sourceCommit: "4aafb110e5d1841060804e6c81b80c4adbb97a5d"
 ---
 
 ### Autenticação
@@ -51,9 +51,9 @@ Criar um token:
 Um token vinculado a um endereço IP é recusado a partir de qualquer outro, por exemplo quando o fornecedor de Internet atribui um endereço novo. A CLI trata da transferência:
 
 - **Terminal interativo, 2FA ativa**: a CLI pede o código de 6 dígitos da app de autenticação, transfere o token para o novo endereço e executa o comando de novo. Os códigos de recuperação não servem para uma transferência.
-- **Scripts e CI (sem terminal)**: o comando falha e indica as duas soluções: executar uma vez qualquer comando `rdc` num terminal interativo (por exemplo, `rdc subscription status`) e introduzir o código, ou executar `rdc subscription login`.
-- **2FA desativada**: o token não pode ser transferido. `rdc subscription login` emite um novo e, com a 2FA ativa, a próxima transferência só precisa de um código.
-- **Códigos errados**: 5 códigos errados em 15 minutos bloqueiam a transferência, primeiro durante 5 minutos e depois o dobro de cada vez, até 1 hora. Após 4 bloqueios, a transferência fica desativada para esse token até ao próximo `rdc subscription login`.
+- **Scripts e CI (sem terminal)**: o comando falha e indica as duas soluções: executar uma vez qualquer comando `rdc` num terminal interativo (por exemplo, `rdc auth status`) e introduzir o código, ou executar `rdc auth login`.
+- **2FA desativada**: o token não pode ser transferido. `rdc auth login` emite um novo e, com a 2FA ativa, a próxima transferência só precisa de um código.
+- **Códigos errados**: 5 códigos errados em 15 minutos bloqueiam a transferência, primeiro durante 5 minutos e depois o dobro de cada vez, até 1 hora. Após 4 bloqueios, a transferência fica desativada para esse token até ao próximo `rdc auth login`.
 - **Os tokens de executor** com vinculação a IP `unbound` ou `cloudflare` não são afetados.
 
 Cada transferência aparece no registo de atividade do portal, com o endereço antigo e o novo.
@@ -65,7 +65,7 @@ A CLI pode autenticar em máquinas sem interface gráfica usando o fluxo de cód
 ![Device Code Flow](/img/account-device-code-flow.svg)
 
 ```bash
-rdc subscription login
+rdc auth login
 # Apresenta: Enter code XXXX-XXXX-XX at https://www.rediacc.com/account/authorize
 # Após aprovação, a CLI recebe as credenciais automaticamente
 ```

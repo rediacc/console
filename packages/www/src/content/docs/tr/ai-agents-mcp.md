@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: tr
-sourceHash: "108788436a73cee0"
-sourceCommit: "154bfe13fba315a800622996a0dd85341a6ffb28"
+sourceHash: "0520fd241b24ae12"
+sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
 ---
 
 ## Genel Bakış
@@ -167,7 +167,6 @@ Her grant dakikada 60 çağrıya ve aynı anda 5 devam eden çağrıya izin veri
 | `config_prune` | evet | Yerel yapılandırma dosyasındaki `~/.config/rediacc/<config>.json` gereksiz yükü temizler. |
 | `config_reconcile` | hayır | Yerel durum kovasını makinelerin gerçek durumundan yeniden oluşturur (renet list all). |
 | `config_show` | hayır | Geçerli yapılandırmanın ayrıntılarını gösterir. |
-| `credits` | hayır | Bu hesabın kalan kredi bakiyesini gösterir. |
 | `datastore_list` | hayır | Adlandırılmış veri depolarını, nerelere bağlı olduklarını ve neler içerdiklerini listeler. |
 | `datastore_snapshot_list` | hayır | Bir veri deposunun anlık görüntülerini listeler. |
 | `datastore_status` | hayır | Bir veri deposunu gösterir: arka ucu, bağlantısı, kullanımı, depoları ve anlık görüntüleri. |
@@ -182,7 +181,8 @@ Her grant dakikada 60 çağrıya ve aynı anda 5 devam eden çağrıya izin veri
 | `job_logs` | hayır | Bir ayrık işin olay günlüğünü yeniden oynatır veya canlı izler. |
 | `job_status` | hayır | Bir ayrık işin durumunu gösterir. |
 | `job_wait` | hayır | Bir işin bitmesi için en fazla 50 sn bekler. |
-| `legal` | hayır | Yasal belgelerin bağlantılarını CLI dilinde, bağlayıcı İngilizce bağlantılarla birlikte yazdırır; ayrıca güncel Hizmet Şartları sürümünü sağlama toplamı ve arşiv URL'siyle, kayıtlı kabulü (oturum açıkken hesap sunucusundan, anonimken bu yapılandırmadan) ve sözleşme tarafını gösterir. |
+| `legal_credits` | hayır | Bu hesabın kalan kredi bakiyesini gösterir. |
+| `legal_terms` | hayır | Yasal belgelerin bağlantılarını CLI dilinde, bağlayıcı İngilizce bağlantılarla birlikte yazdırır; ayrıca güncel Hizmet Şartları sürümünü sağlama toplamı ve arşiv URL'siyle, kayıtlı kabulü (oturum açıkken hesap sunucusundan, anonimken bu yapılandırmadan) ve sözleşme tarafını gösterir. |
 | `machine_access_show` | hayır | Bir makineye bağlı erişim anahtarlarını ve her birinin orada çözümlediği aralıkları gösterir. |
 | `machine_add` | hayır | SSH ile ulaşılabilen mevcut bir makineyi kaydeder. |
 | `machine_containers` | hayır | Bir makinedeki Docker konteynerlerini listeler. |
@@ -192,9 +192,6 @@ Her grant dakikada 60 çağrıya ve aynı anda 5 devam eden çağrıya izin veri
 | `machine_health` | hayır | CI/CD işlem hatları için bir makinenin sağlığını denetler. |
 | `machine_infra_show` | hayır | Bir makinenin altyapı yapılandırmasını (temel alan adı, genel IP'ler, portlar), paylaşılan TLS ayarlarını (sertifika e-postası, CF DNS belirteci) ve Cloudflare bölge kimliğini gösterir. |
 | `machine_list` | hayır | Makineleri listeler. |
-| `machine_provider_add` | hayır | Bir bulut sağlayıcısı ekler. |
-| `machine_provider_list` | hayır | Makine sağlama için yapılandırılmış bulut sağlayıcılarını listeler. |
-| `machine_provider_remove` | evet | Bir bulut sağlayıcı yapılandırmasını kaldırır. |
 | `machine_provision` | evet | OpenTofu ile bir bulut sağlayıcıda yeni bir makine sağlar. |
 | `machine_prune` | evet | Bir makineden sahipsiz veri deposu kaynaklarını ve eskimiş anlık görüntüleri kaldırır. |
 | `machine_remove` | evet | Bir makineyi yapılandırmadan kaldırır. |
@@ -204,6 +201,9 @@ Her grant dakikada 60 çağrıya ve aynı anda 5 devam eden çağrıya izin veri
 | `machine_services` | hayır | Bir makinedeki Rediacc tarafından yönetilen systemd hizmetlerini listeler (ad, durum, alt durum, yeniden başlatma sayısı, bellek, ada çözülmüş depo ve özgün değer repository_guid içinde). |
 | `machine_setup` | hayır | Bir makinenin kurulumunu tamamlar: renet'i kurar ve makineyi depo barındırmaya hazırlar. |
 | `machine_status` | hayır | Bir makinenin bağlantı ayrıntılarını (IP, kullanıcı, port, veri deposu), sistem bilgisini, konteynerlerini (ada çözülmüş depo, özgün değer repository_guid içinde, alan adı, autoRoute), hizmetlerini (ada çözülmüş depo), depolarını (GUID'den çözülmüş ad, özgün değer guid içinde) ve kaynak kullanımını getirir. |
+| `provider_add` | hayır | Bir bulut sağlayıcısı ekler. |
+| `provider_list` | hayır | Makine sağlama için yapılandırılmış bulut sağlayıcılarını listeler. |
+| `provider_remove` | evet | Bir bulut sağlayıcı yapılandırmasını kaldırır. |
 | `repo_admin_fsck` | hayır | Yapılandırma başvurularını (dallar/HEAD) bir makinede bulunan nesnelere karşı doğrular; boşta kalan başvuruları ve sahipsiz commit'leri bildirir. |
 | `repo_cat` | hayır | Bir depodaki dosyanın sınırlı bir bölümünü stdout'a okur (tanılar stderr'e gider). |
 | `repo_checkout` | evet | Değişmez bir commit'i (veya dal ucunu) reflink ile yeni, yazılabilir bir çalışma çatalına kopyalar ve HEAD'i oraya yönlendirir. |
@@ -247,7 +247,7 @@ Her grant dakikada 60 çağrıya ve aynı anda 5 devam eden çağrıya izin veri
 | `config_list` | hayır | Tüm yapılandırma dosyalarını listeler. |
 | `forensics_verify` | hayır | Bir kanıt dizininin (rdc incident dışa aktarım dizini) denetim günlük dosyalarının hash zincirini ve imzalı adli bilişim toplu iş zincirlerini yeniden hesaplar, her boşluğu ve her düzenlemeyi listeler. |
 | `incident_export` | hayır | Olayın zaman aralığını bir dizine yazar: saat bilgileriyle olay kaydını, birleştirilmiş zaman çizelgesini, giden bayt toplamlarını, ham zincir manifestosunu ve manifestonun listelediği ham dosyaları manifest anahtarları altında. |
-| `machine_infra_cert_status` | hayır | Önbellekteki sertifika envanterini gösterir. |
+| `machine_infra_tls_status` | hayır | Önbellekteki sertifika envanterini gösterir. |
 | `server_status` | hayır | Kurulu bir sunucunun sağlığını, katmanını, sertifikasını ve imajını gösterir. |
 | `version` | hayır | CLI sürümünü, platformu, güncelleme kanalını ve etkin lisansı yazdırır: oturum açıkken plan, oturumsuzken "anonymous (FREE per repository)", hesap sunucusuna ulaşılamıyorsa "unknown (server unreachable)". |
 

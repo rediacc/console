@@ -10,8 +10,8 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "3972742d77ac9e63"
-sourceCommit: "45ae253620c97f781ac426d3a84bca6b9a8bc528"
+sourceHash: "bf3789ea2b4ffacb"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Almacenamiento de configuración
@@ -87,7 +87,7 @@ Una máquina sin navegador (un servidor, un runner de CI, un daemon ejecutor) pu
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
-rdc config remote enable --machine-secret <id>
+rdc vault enable --machine-secret <id>
 ```
 
 Requisitos:
@@ -99,9 +99,9 @@ El secreto se toma de `REDIACC_MACHINE_SECRET`, o bien de la entrada estándar s
 
 ## Cómo llegan las claves a tu CLI
 
-`rdc config remote enable` (y `rdc config rotate-cek`) entregan el secreto de desbloqueo al CLI a través del servidor de cuentas. El CLI y el navegador nunca se comunican directamente, así que funciona igual en un servidor sin navegador, en WSL con el navegador en Windows o desde un teléfono.
+`rdc vault enable` (y `rdc vault rotate-key`) entregan el secreto de desbloqueo al CLI a través del servidor de cuentas. El CLI y el navegador nunca se comunican directamente, así que funciona igual en un servidor sin navegador, en WSL con el navegador en Windows o desde un teléfono.
 
-1. Inicia sesión primero en el CLI con `rdc subscription login`. El servidor vincula la solicitud a esa cuenta.
+1. Inicia sesión primero en el CLI con `rdc auth login`. El servidor vincula la solicitud a esa cuenta.
 2. El CLI crea una solicitud de corta duración e imprime un enlace y un **código de emparejamiento** como `7KQ2-M9XD-P4RT`. El enlace guarda todo lo que lleva después del `#`, una parte que los navegadores nunca envían a un servidor.
 3. Abre el enlace en cualquier navegador con la sesión iniciada en la misma cuenta. Una solicitud de otra cuenta se rechaza.
 4. Escribe el código de emparejamiento desde tu terminal cuando la página lo pida. El botón de desbloqueo permanece desactivado hasta que coincida.
@@ -116,7 +116,7 @@ Esto protege frente a la manipulación del enlace y frente a un relé que cambie
 
 ## Activación y lecturas sin conexión
 
-`rdc config remote enable` conecta la configuración activa con el almacén. Cuando el almacén está vacío, activarlo **lo siembra con su configuración local actual**: los recursos locales se envían (push) como la primera versión del almacén y luego se recuperan (pull) para comprobar el ciclo completo. Cuando el almacén ya tiene contenido, la activación concilia con él en lugar de sobrescribirlo (se cancela ante una divergencia real a menos que pase `--force`).
+`rdc vault enable` conecta la configuración activa con el almacén. Cuando el almacén está vacío, activarlo **lo siembra con su configuración local actual**: los recursos locales se envían (push) como la primera versión del almacén y luego se recuperan (pull) para comprobar el ciclo completo. Cuando el almacén ya tiene contenido, la activación concilia con él en lugar de sobrescribirlo (se cancela ante una divergencia real a menos que pase `--force`).
 
 Una vez activado, la configuración mantiene una **caché de lectura** completa, cifrada en reposo con el mismo mecanismo que cualquier configuración local, de modo que el almacén siga siendo utilizable cuando el servidor de cuenta no esté accesible:
 
@@ -134,8 +134,8 @@ Todo en una configuración se sincroniza, incluido el ID de red de cada reposito
 El servidor conserva las últimas 50 versiones de cada configuración.
 
 ```bash
-rdc config remote versions
-rdc config remote restore <version>
+rdc vault versions
+rdc vault restore <version>
 ```
 
 Una restauración publica el contenido antiguo como una nueva versión sobre la actual; nunca retrocede el número de versión. Cada dispositivo recibe el contenido restaurado en su siguiente pull, y la restauración queda registrada en el registro de auditoría.
@@ -146,7 +146,7 @@ Rotar la CEK del almacén la vuelve a envolver bajo una nueva generación:
 
 - **Los kits de recuperación siempre se invalidan** con la rotación, genere y guarde uno nuevo después
 - Una ranura que queda rezagada en una generación anterior se reporta como obsoleta en lugar de fallar con un error de descifrado críptico
-- Los tokens de configuración de los demás miembros se revocan, y a un dispositivo que aún conserve la clave antigua se le indica que vuelva a activarse con `rdc config remote enable`
+- Los tokens de configuración de los demás miembros se revocan, y a un dispositivo que aún conserve la clave antigua se le indica que vuelva a activarse con `rdc vault enable`
 
 ## Gestión de miembros
 
@@ -187,7 +187,7 @@ Otras salvaguardas:
 | X25519 not supported | Versión del navegador demasiado antigua | Actualice a Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+ |
 | Already configured | Ya existe un almacén para su organización | Visite /account/config-storage para gestionar |
 | Config storage not configured | El servidor carece de almacenamiento blob | Contacte a su administrador para configurar R2/RustFS |
-| Token expired | Sin actividad durante 7 días, o la máquina cambió de red | Se renueva automáticamente al iniciar sesión; si no hay sesión guardada, ejecute `rdc subscription login` o `rdc config remote enable` |
+| Token expired | Sin actividad durante 7 días, o la máquina cambió de red | Se renueva automáticamente al iniciar sesión; si no hay sesión guardada, ejecute `rdc auth login` o `rdc vault enable` |
 | Config came back at an older version | El servidor devolvió una copia más antigua que la que este dispositivo ya había visto | No cambió nada localmente; reinténtelo y repórtelo si persiste |
 | Cannot remove last member | Bloquearía el almacén permanentemente | Añada otro miembro primero |
 | Stale slot | La ranura es anterior a la última rotación de clave | Vuelva a añadir la ranura (el kit de recuperación debe regenerarse después de cada rotación) |

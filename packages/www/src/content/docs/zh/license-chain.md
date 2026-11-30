@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: zh
-sourceHash: "78e880294cc0bf15"
-sourceCommit: "efe70511ff54915df2e9d32567330f17ca6b4a88"
+sourceHash: "18af36b9a806d494"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 许可证链与委托
@@ -72,7 +72,7 @@ POST /licenses/renew
 
 ### 续期与机器槽位
 
-一次成功的续期会触及机器的激活记录：机器原先没有槽位就占用一个，已有槽位则刷新它。与颁发不同，续期绝不会因为超出上限而被拒绝。响应中会带上 `overLimit`，并且该激活会被标记，以便门户、许可证状态端点和 `rdc subscription status` 都能显示出来。而颁发一张真正的新许可证在上限处仍会被硬性阻止。相关理由参见 [订阅与许可 - 机器槽位](/zh/docs/subscription-licensing)。
+一次成功的续期会触及机器的激活记录：机器原先没有槽位就占用一个，已有槽位则刷新它。与颁发不同，续期绝不会因为超出上限而被拒绝。响应中会带上 `overLimit`，并且该激活会被标记，以便门户、许可证状态端点和 `rdc plan status` 都能显示出来。而颁发一张真正的新许可证在上限处仍会被硬性阻止。相关理由参见 [订阅与许可 - 机器槽位](/zh/docs/subscription-licensing)。
 
 ### 部署顺序
 

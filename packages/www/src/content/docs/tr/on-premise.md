@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: tr
-sourceHash: "157fc41b0933c83d"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "631086f5890f1e77"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 Rediacc tamamen kendi altyapınızda çalışabilir. Bağımsız Docker imajı hesap sunucusunu, web portalını, pazarlama sitesini ve CLI dağıtım uç noktasını içerir. Rediacc'ın barındırılan servislerine harici bağımlılık gerekmez.
@@ -57,16 +57,16 @@ rdc server install lab --domain lab.example.internal --tls byo \
 
 ### Lisanslama ve ücretsiz katman
 
-`--licence auto` (varsayılan), oturum açmış hesabın yetki devri sertifikasını kullanır; yoksa ücretsiz katmanda başlar. `--licence free` her zaman ücretsiz katmanda başlar. Kurulum komutu var olmadan önce oturum açmış bir hesap, doğru kapsamı alması için `rdc subscription login` komutunu yeniden çalıştırmalıdır.
+`--licence auto` (varsayılan), oturum açmış hesabın yetki devri sertifikasını kullanır; yoksa ücretsiz katmanda başlar. `--licence free` her zaman ücretsiz katmanda başlar. Kurulum komutu var olmadan önce oturum açmış bir hesap, doğru kapsamı alması için `rdc auth login` komutunu yeniden çalıştırmalıdır.
 
 Hesap sunucusuna yolu olmayan bir makine için `--cert <file>`, başka yerden alınmış bir yetki devri sertifikasını kabul eder. Sertifika makinede üretilen anahtarı adlandırmalıdır; bu yüzden olağan sıra önce ücretsiz katmanda kurulum, ardından sertifikadır:
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-`rdc server licence`, ücretsiz katmandaki bir sunucuyu oturum açmış hesabın ya da `--cert` ile verilen sertifikaya geçirir. Sunucunun neyi denetlediğini aşağıdaki lisanslama bölümünün 3. adımı anlatır.
+`rdc server cert apply`, ücretsiz katmandaki bir sunucuyu oturum açmış hesabın ya da `--cert` ile verilen sertifikaya geçirir. Sunucunun neyi denetlediğini aşağıdaki lisanslama bölümünün 3. adımı anlatır.
 
 ### Kurtarma paketi
 
@@ -143,7 +143,7 @@ Birden fazla sunucuya (yerinde, üretim, edge) bağlanan kullanıcılar için ad
 rdc config init myserver --server https://account.example.com
 
 # Bu yapılandırmayı kullanarak giriş yapın
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # --config ile tüm komutlar yerinde sunucuyu kullanır
 rdc --config myserver machine status prod-1
@@ -252,11 +252,11 @@ Sertifikanın geçerliliği, geçerlilik politikası tarafından yönetilir (pla
 
 ### 3. Sertifikayı yerinde sunucuya kurma
 
-Sunucu, devretme sertifikasını veri biriminin üzerindeki tek bir dosyadan okur: `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` bu yolu belirtir). Sertifikanın kendisini hiçbir ortam değişkeni taşımaz. `rdc server install` indirilen sertifikayı oraya bırakır, `rdc server licence` ise sonradan değiştirir:
+Sunucu, devretme sertifikasını veri biriminin üzerindeki tek bir dosyadan okur: `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` bu yolu belirtir). Sertifikanın kendisini hiçbir ortam değişkeni taşımaz. `rdc server install` indirilen sertifikayı oraya bırakır, `rdc server cert apply` ise sonradan değiştirir:
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -264,7 +264,7 @@ Her iki komut da sertifikayı çalışan sunucuya sertifika gelen kutusu (`data/
 
 Sunucu sertifikayı açılışta yükler ve lisansları imzaladığı anahtarla karşılaştırır: imzalama anahtarının parmak izi, sertifikanın `delegatedPublicKey` parmak izine eşit olmalıdır; çünkü sertifikanın yetkilendirmediği bir anahtarla imzalanan lisanslar hiçbir makinede doğrulanamaz. İmzalama anahtar çiftini ve sertifikanın `delegatedPublicKey` değerini uyumlu tutun.
 
-Sunucunun açılışta reddettiği bir sertifika (geçersiz imza, yanlış anahtar, eksik `UPSTREAM_PUBLIC_KEY` veya bozuk dosya) sunucuyu durdurmaz. Sunucu ücretsiz katmanda başlar ve hatalı dosyayı orijinalin yanına `delegation-cert.rejected.json` olarak taşır. Geçerli bir sertifika yerine konana kadar depo lisans imzalama `503 DELEGATION_CERT_REFUSED` yanıtı verir ve `rdc server status` `cert REFUSED (reason)` gösterir. Onarmak için geçerli bir sertifikayla `rdc server licence` çalıştırın. Süresi dolmuş bir sertifika yine yüklenir: reddedilmek yerine yumuşak biçimde düşürülür.
+Sunucunun açılışta reddettiği bir sertifika (geçersiz imza, yanlış anahtar, eksik `UPSTREAM_PUBLIC_KEY` veya bozuk dosya) sunucuyu durdurmaz. Sunucu ücretsiz katmanda başlar ve hatalı dosyayı orijinalin yanına `delegation-cert.rejected.json` olarak taşır. Geçerli bir sertifika yerine konana kadar depo lisans imzalama `503 DELEGATION_CERT_REFUSED` yanıtı verir ve `rdc server status` `cert REFUSED (reason)` gösterir. Onarmak için geçerli bir sertifikayla `rdc server cert apply` çalıştırın. Süresi dolmuş bir sertifika yine yüklenir: reddedilmek yerine yumuşak biçimde düşürülür.
 
 ### 4. Yukarı akış doğrulaması ve otomatik yenileme yapılandırması (isteğe bağlı ancak önerilir)
 
@@ -316,7 +316,7 @@ Bu akış hiçbir zaman yerinde sunucudan ağ çıkışı gerektirmez.
 
 `POST /onprem/cert-upload` başarılı olursa `{uploaded: true, bootstrap, certId}` döndürür. Reddedilen bir sertifika için `{error, code}` döner: `error` ayrıntıyı taşır, `code` ise aşağıdaki nedenlerden biridir. Uygulanan veya reddedilen her sertifika günlüğe yazılır ve kutunun sahibine e-postayla gönderilir.
 
-`rdc server licence` sertifikayı SSH ile kutunun gelen kutusuna (`data/web/cert-inbox`) bırakır ve `applied.json` ya da `rejected.json` dosyasını geri okur. Ardından yeni sertifika kimliğini `cert-status` ile doğrular. Ret nedenleri aynıdır; ayrıca gelen kutusunun kendisinden gelen `not-a-regular-file` ve `too-large` da görülebilir.
+`rdc server cert apply` sertifikayı SSH ile kutunun gelen kutusuna (`data/web/cert-inbox`) bırakır ve `applied.json` ya da `rejected.json` dosyasını geri okur. Ardından yeni sertifika kimliğini `cert-status` ile doğrular. Ret nedenleri aynıdır; ayrıca gelen kutusunun kendisinden gelen `not-a-regular-file` ve `too-large` da görülebilir.
 
 | Kod | HTTP | Neden |
 |---|---|---|
@@ -354,7 +354,7 @@ Yedekleme ve denetim için, yerinde yönetici `GET /onprem/cert-current` aracıl
 | `ON_PREMISE_MODE` | Evet | Yerinde rota alt kümesini etkinleştirmek için `true` olarak ayarlayın |
 | `ON_PREMISE_PRIVATE_KEY` | Evet | Yetkilendirilmiş imzalama için Base64 PKCS8 Ed25519 özel anahtarı |
 | `ON_PREMISE_PUBLIC_KEY` | Evet | Base64 SPKI Ed25519 genel anahtarı (sertifikanın `delegatedPublicKey`'iyle eşleşmeli) |
-| `DELEGATION_CERT_PATH` | İsteğe bağlı | İmzalı sertifika JSON'una dosya sistemi yolu. Varsayılan: veri biriminde `/data/delegation-cert.json`. Sertifikayı elle değil, `rdc server licence` ile değiştirin. |
+| `DELEGATION_CERT_PATH` | İsteğe bağlı | İmzalı sertifika JSON'una dosya sistemi yolu. Varsayılan: veri biriminde `/data/delegation-cert.json`. Sertifikayı elle değil, `rdc server cert apply` ile değiştirin. |
 | `UPSTREAM_PUBLIC_KEY` | `UPSTREAM_API_KEY` ayarlanmışsa veya `/onprem/cert-upload`'ın çalışması için gerekli | Yukarı akış ana genel anahtarının Base64 SPKI'si. Yoksa sunucu önyüklemede her sertifikayı reddeder (`no-upstream-key`) ve 3. adımda anlatıldığı gibi ücretsiz katmanda çalışır. |
 | `UPSTREAM_URL` | Otomatik yenileme için | Yukarı akış hesap sunucusu temel URL'si, örn. `https://www.rediacc.com` |
 | `UPSTREAM_API_KEY` | Otomatik yenileme için | `delegation:renew` kapsamlı api tokeni. Portal aracılığıyla oluşturun - bkz. Adım 4. |

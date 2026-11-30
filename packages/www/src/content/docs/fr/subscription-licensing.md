@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 7
 language: fr
-sourceHash: "ea897ae74bc54cd3"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "90a9091e8a541c75"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Abonnement et licences
@@ -40,7 +40,7 @@ Ces deux éléments sont liés, mais ne constituent pas le même artefact.
 
 Le flux normal ressemble à ceci :
 
-1. Vous vous authentifiez avec `rdc subscription login`
+1. Vous vous authentifiez avec `rdc auth login`
 2. Vous exécutez une commande de dépôt telle que `rdc repo create`, `rdc repo up` ou `rdc repo down`
 3. Si la licence requise est manquante ou expirée, `rdc` la demande à `account`
 4. `rdc` écrit la licence signée sur la machine
@@ -51,7 +51,7 @@ Consultez [rdc vs renet](/fr/docs/rdc-vs-renet) pour la répartition station de 
 Pour l'automatisation et les agents IA, utilisez un token d'abonnement à portée limitée plutôt que la connexion par navigateur :
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Vous pouvez également injecter le token directement via l'environnement afin que le CLI puisse émettre et renouveler les licences de dépôt sans aucune étape de connexion interactive :
@@ -72,7 +72,7 @@ Le plafond est lu dans la fiche d'abonnement, et non dans une constante de plan 
 L'émission et le renouvellement ne sont pas appliqués de la même façon, et la différence compte :
 
 - **L'émission d'une nouvelle licence bute sur le plafond.** Si tous les slots sont pris, la requête échoue avec `MAX_MACHINES_REACHED` et rien n'est approvisionné.
-- **Le renouvellement d'une licence existante ne bloque jamais.** Une machine qui se renouvelle alors que tous les slots sont pris continue de fonctionner, et son slot est enregistré comme dépassant la limite. Vous le voyez dans le portail sur la page Machines, dans `rdc subscription status` et dans le champ `overLimitCount` de l'API de statut de licence. L'indicateur disparaît de lui-même dès que la machine repasse sous la limite.
+- **Le renouvellement d'une licence existante ne bloque jamais.** Une machine qui se renouvelle alors que tous les slots sont pris continue de fonctionner, et son slot est enregistré comme dépassant la limite. Vous le voyez dans le portail sur la page Machines, dans `rdc plan status` et dans le champ `overLimitCount` de l'API de statut de licence. L'indicateur disparaît de lui-même dès que la machine repasse sous la limite.
 
 Le renouvellement est délibérément la voie la plus souple. Une machine qui renouvelle une licence qu'elle détient déjà n'ajoute pas de capacité, et la refuser arrêterait les sauvegardes sur une infrastructure déjà payée. Ce qui reste bloqué, c'est l'ajout de capacité.
 
@@ -217,13 +217,13 @@ Les opérations telles que la liste des dépôts, l'inspection des informations 
 Connexion humaine :
 
 ```bash
-rdc subscription login
+rdc auth login
 ```
 
 Connexion pour automatisation ou agent IA :
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 Pour les environnements non interactifs, définir `REDIACC_TOKEN` est l'option la plus simple. Le token ne doit avoir une portée que pour les opérations d'abonnement et de licence de dépôt dont l'agent a besoin.
@@ -231,32 +231,32 @@ Pour les environnements non interactifs, définir `REDIACC_TOKEN` est l'option l
 Afficher le statut d'abonnement soutenu par le compte :
 
 ```bash
-rdc subscription status
+rdc plan status
 ```
 
 Afficher les détails d'activation de machine pour une machine :
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Afficher les détails de licence de dépôt installés sur une machine :
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 Renouveler la licence d'un dépôt sur une machine :
 
 ```bash
-rdc subscription refresh -m hostinger --repo my-app
+rdc plan refresh -m hostinger --repo my-app
 ```
 
 La réf `--repo` doit se résoudre dans votre configuration `rdc` locale. Un dépôt découvert sur la machine mais absent de la configuration locale est rejeté : il est signalé comme un échec et n'est pas auto-classifié.
 
 Lors de la première utilisation, une opération de dépôt ou de sauvegarde sous licence qui ne trouve pas de licence de dépôt utilisable peut déclencher automatiquement un transfert d'autorisation de compte. Le CLI imprime une URL d'autorisation, essaie d'ouvrir le navigateur dans les terminaux interactifs, et retente l'opération une fois après que l'autorisation et l'émission ont réussi.
 
-Dans les environnements non interactifs, le CLI n'attend pas l'approbation du navigateur. Il vous indique plutôt de fournir un token à portée limitée avec `rdc subscription login --token ...` ou `REDIACC_TOKEN`.
+Dans les environnements non interactifs, le CLI n'attend pas l'approbation du navigateur. Il vous indique plutôt de fournir un token à portée limitée avec `rdc auth login --token ...` ou `REDIACC_TOKEN`.
 
 Pour la configuration initiale de la machine, consultez [Configuration de machine](/fr/docs/setup).
 
@@ -374,7 +374,7 @@ Elle n'inclut pas :
 - les tentatives d'émission échouées
 - les dépôts non suivis rejetés avant l'émission
 
-Si vous avez besoin d'une vue de l'utilisation et de l'historique récent d'émission de licences de dépôt orientée client, utilisez le portail de comptes. Si vous avez besoin d'une inspection côté machine, utilisez `rdc subscription status -m` et `rdc subscription status -m`.
+Si vous avez besoin d'une vue de l'utilisation et de l'historique récent d'émission de licences de dépôt orientée client, utilisez le portail de comptes. Si vous avez besoin d'une inspection côté machine, utilisez `rdc plan status -m`.
 
 ## Licences d'évaluation
 

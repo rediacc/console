@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: es
-sourceHash: "157fc41b0933c83d"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "631086f5890f1e77"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 Rediacc puede ejecutarse completamente en tu propia infraestructura. La imagen Docker independiente incluye el servidor de cuentas, el portal web, el sitio de marketing y el endpoint de distribución del CLI. No se requieren dependencias externas de los servicios alojados de Rediacc.
@@ -57,16 +57,16 @@ El paso de imagen descarga `ghcr.io/rediacc/server:latest` en la máquina por de
 
 ### Licencia y plan gratuito
 
-`--licence auto` (el valor por defecto) toma un certificado de delegación de la cuenta con sesión iniciada, o arranca en el plan gratuito si no hay ninguno. `--licence free` arranca siempre en el plan gratuito. Una cuenta que inició sesión antes de que existiera el comando de instalación necesita volver a ejecutar `rdc subscription login` para tener el scope adecuado.
+`--licence auto` (el valor por defecto) toma un certificado de delegación de la cuenta con sesión iniciada, o arranca en el plan gratuito si no hay ninguno. `--licence free` arranca siempre en el plan gratuito. Una cuenta que inició sesión antes de que existiera el comando de instalación necesita volver a ejecutar `rdc auth login` para tener el scope adecuado.
 
 Para una máquina sin ruta al servidor de cuentas, `--cert <file>` toma un certificado de delegación obtenido en otro sitio. El certificado debe nombrar la clave generada en la máquina, por lo que el orden habitual es primero una instalación en el plan gratuito y después el certificado:
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-`rdc server licence` pasa un servidor del plan gratuito a un certificado de la cuenta con sesión iniciada o de `--cert`. El paso 3 de la sección de licencias, más abajo, describe lo que comprueba el servidor.
+`rdc server cert apply` pasa un servidor del plan gratuito a un certificado de la cuenta con sesión iniciada o de `--cert`. El paso 3 de la sección de licencias, más abajo, describe lo que comprueba el servidor.
 
 ### Paquete de recuperación
 
@@ -143,7 +143,7 @@ Si te conectas a múltiples servidores (on-premise, producción, edge), las conf
 rdc config init myserver --server https://account.example.com
 
 # Iniciar sesión usando esa config
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # Todos los comandos con --config usan el servidor on-premise
 rdc --config myserver machine status prod-1
@@ -252,11 +252,11 @@ La validez del certificado está regida por la política de validez (valores pre
 
 ### 3. Instalar el certificado en el servidor on-premise
 
-El servidor lee su certificado de delegación de un único archivo en su volumen de datos, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` lo indica). Ninguna variable de entorno lleva el certificado en sí. `rdc server install` deja ahí el certificado descargado, y `rdc server licence` lo reemplaza después:
+El servidor lee su certificado de delegación de un único archivo en su volumen de datos, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` lo indica). Ninguna variable de entorno lleva el certificado en sí. `rdc server install` deja ahí el certificado descargado, y `rdc server cert apply` lo reemplaza después:
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -264,7 +264,7 @@ Ambos comandos entregan el certificado al servidor en marcha a través de su buz
 
 El servidor carga el certificado al arrancar y lo compara con la clave con la que firma licencias: la huella de la clave de firma debe coincidir con la huella del `delegatedPublicKey` del certificado, porque las licencias firmadas con una clave que el certificado no autoriza no se podrían validar en ninguna máquina. Mantén sincronizados el par de claves de firma y el `delegatedPublicKey` del certificado.
 
-Un certificado que el servidor rechaza al arrancar (firma incorrecta, clave equivocada, falta de `UPSTREAM_PUBLIC_KEY` o archivo malformado) no lo detiene. El servidor arranca en el nivel gratuito y mueve el archivo defectuoso a `delegation-cert.rejected.json`, junto al original. La firma de licencias de repos responde `503 DELEGATION_CERT_REFUSED` hasta que haya un certificado válido, y `rdc server status` muestra `cert REFUSED (reason)`. Ejecuta `rdc server licence` con un certificado válido para repararlo. Un certificado caducado se sigue cargando: se degrada de forma suave en lugar de rechazarse.
+Un certificado que el servidor rechaza al arrancar (firma incorrecta, clave equivocada, falta de `UPSTREAM_PUBLIC_KEY` o archivo malformado) no lo detiene. El servidor arranca en el nivel gratuito y mueve el archivo defectuoso a `delegation-cert.rejected.json`, junto al original. La firma de licencias de repos responde `503 DELEGATION_CERT_REFUSED` hasta que haya un certificado válido, y `rdc server status` muestra `cert REFUSED (reason)`. Ejecuta `rdc server cert apply` con un certificado válido para repararlo. Un certificado caducado se sigue cargando: se degrada de forma suave en lugar de rechazarse.
 
 ### 4. Configurar verificación upstream y renovación automática (opcional pero recomendado)
 
@@ -316,7 +316,7 @@ Todo este ciclo nunca requiere salida de red desde el on-premise.
 
 `POST /onprem/cert-upload` responde `{uploaded: true, bootstrap, certId}` si todo va bien. Un certificado rechazado devuelve `{error, code}`: `error` lleva el detalle y `code` es uno de los motivos de la tabla. Cada certificado aplicado o rechazado se registra en el log y se envía por correo al propietario de la caja.
 
-`rdc server licence` deposita el certificado por SSH en la bandeja de entrada de la caja (`data/web/cert-inbox`) y lee de vuelta `applied.json` o `rejected.json`. Después confirma el nuevo id del certificado con `cert-status`. Un rechazo trae los mismos motivos, más `not-a-regular-file` y `too-large`, que genera la propia bandeja.
+`rdc server cert apply` deposita el certificado por SSH en la bandeja de entrada de la caja (`data/web/cert-inbox`) y lee de vuelta `applied.json` o `rejected.json`. Después confirma el nuevo id del certificado con `cert-status`. Un rechazo trae los mismos motivos, más `not-a-regular-file` y `too-large`, que genera la propia bandeja.
 
 | Código | HTTP | Causa |
 |---|---|---|
@@ -354,7 +354,7 @@ Para respaldo y auditoría, el administrador on-premise también puede descargar
 | `ON_PREMISE_MODE` | Sí | Establecer en `true` para habilitar el subconjunto de rutas on-premise |
 | `ON_PREMISE_PRIVATE_KEY` | Sí | Clave privada Ed25519 PKCS8 en base64 para firma delegada |
 | `ON_PREMISE_PUBLIC_KEY` | Sí | Clave pública Ed25519 SPKI en base64 (debe coincidir con el `delegatedPublicKey` del certificado) |
-| `DELEGATION_CERT_PATH` | Opcional | Ruta del sistema de archivos al JSON del certificado firmado. Por defecto `/data/delegation-cert.json` en el volumen de datos. Reemplaza el certificado con `rdc server licence`, no a mano. |
+| `DELEGATION_CERT_PATH` | Opcional | Ruta del sistema de archivos al JSON del certificado firmado. Por defecto `/data/delegation-cert.json` en el volumen de datos. Reemplaza el certificado con `rdc server cert apply`, no a mano. |
 | `UPSTREAM_PUBLIC_KEY` | Requerido si `UPSTREAM_API_KEY` está configurado, o para que `/onprem/cert-upload` funcione | SPKI base64 de la clave pública maestra upstream. Sin ella, el servidor rechaza todo certificado al arrancar (`no-upstream-key`) y funciona con el plan gratuito, como describe el paso 3. |
 | `UPSTREAM_URL` | Para renovación automática | URL base del servidor de cuentas upstream, ej. `https://www.rediacc.com` |
 | `UPSTREAM_API_KEY` | Para renovación automática | Un token de api con alcance `delegation:renew`. Obtener via el portal - ver Paso 4. |

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7
 language: ko
-sourceHash: "ea897ae74bc54cd3"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "90a9091e8a541c75"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 구독 및 라이선싱
@@ -38,7 +38,7 @@ Rediacc 라이선싱은 세 가지 주요 부분으로 나뉩니다:
 
 일반적인 흐름은 다음과 같습니다:
 
-1. `rdc subscription login`으로 인증합니다
+1. `rdc auth login`으로 인증합니다
 2. `rdc repo create`, `rdc repo up`, 또는 `rdc repo down` 같은 저장소 명령을 실행합니다
 3. 필요한 라이선스가 누락되었거나 만료되었다면, `rdc`가 `account`에서 요청합니다
 4. `rdc`가 서명된 라이선스를 머신에 작성합니다
@@ -49,7 +49,7 @@ Rediacc 라이선싱은 세 가지 주요 부분으로 나뉩니다:
 자동화 및 AI 에이전트의 경우 브라우저 로그인 대신 범위가 지정된 구독 토큰을 사용합니다:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 환경을 통해 토큰을 직접 주입하면 CLI가 대화형 로그인 단계 없이 저장소 라이선스를 발급하고 새로 고칠 수 있습니다:
@@ -70,7 +70,7 @@ export REDIACC_ACCOUNT_SERVER="https://www.rediacc.com/account"
 발급과 갱신은 적용 방식이 다르며, 이 차이가 중요합니다.
 
 - **새 라이선스 발급은 상한에서 막힙니다.** 모든 슬롯이 사용 중이면 요청은 `MAX_MACHINES_REACHED`로 실패하고 아무것도 프로비저닝되지 않습니다.
-- **기존 라이선스 갱신은 막히지 않습니다.** 모든 슬롯이 사용 중인 상태에서 갱신한 머신은 계속 동작하며, 해당 슬롯은 상한 초과로 기록됩니다. 이 내용은 포털의 Machines 페이지, `rdc subscription status`, 그리고 라이선스 상태 API의 `overLimitCount` 필드에서 확인할 수 있습니다. 머신이 다시 상한 안으로 들어오면 이 표시는 자동으로 해제됩니다.
+- **기존 라이선스 갱신은 막히지 않습니다.** 모든 슬롯이 사용 중인 상태에서 갱신한 머신은 계속 동작하며, 해당 슬롯은 상한 초과로 기록됩니다. 이 내용은 포털의 Machines 페이지, `rdc plan status`, 그리고 라이선스 상태 API의 `overLimitCount` 필드에서 확인할 수 있습니다. 머신이 다시 상한 안으로 들어오면 이 표시는 자동으로 해제됩니다.
 
 갱신 쪽을 더 느슨하게 둔 것은 의도적입니다. 이미 보유한 라이선스를 갱신하는 머신은 새로 추가되는 용량이 아니며, 이를 거부하면 이미 비용을 지불한 인프라에서 백업이 멈추게 됩니다. 계속 막히는 것은 용량을 늘리는 쪽입니다.
 
@@ -215,13 +215,13 @@ Community는 등록(무료)로 표시되는 항상 존재하는 무료 기본 �
 사용자 로그인:
 
 ```bash
-rdc subscription login
+rdc auth login
 ```
 
 자동화 또는 AI 에이전트 로그인:
 
 ```bash
-printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
+printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 ```
 
 비대화형 환경의 경우 `REDIACC_TOKEN`을 설정하는 것이 가장 간단한 옵션입니다. 토큰은 에이전트가 필요한 구독 및 저장소 라이선스 작업만으로 범위를 지정해야 합니다.
@@ -229,32 +229,32 @@ printf '%s' "$REDIACC_TOKEN" | rdc subscription login --token -
 계정 백업 구독 상태 표시:
 
 ```bash
-rdc subscription status
+rdc plan status
 ```
 
 한 머신의 머신 활성화 세부 정보 표시:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 한 머신의 설치된 저장소 라이선스 세부 정보 표시:
 
 ```bash
-rdc subscription status -m hostinger
+rdc plan status -m hostinger
 ```
 
 머신에서 레포지토리의 라이선스 새로 고침:
 
 ```bash
-rdc subscription refresh -m hostinger --repo my-app
+rdc plan refresh -m hostinger --repo my-app
 ```
 
 `--repo` ref는 로컬 `rdc` 구성에서 확인될 수 있어야 합니다. 머신에서 발견되었지만 로컬 구성에서 누락된 레포지토리는 거부됩니다. 실패로 보고되며 자동으로 분류되지 않습니다.
 
 처음 사용할 때 라이선스된 저장소 또는 백업 작업이 사용 가능한 저장소 라이선스를 찾지 못하면 계정 인증을 자동으로 트리거할 수 있습니다. CLI가 권한 부여 URL을 인쇄하고, 대화형 터미널에서 브라우저를 열려고 하며, 권한 부여 및 발급이 성공한 후 작업을 재시도합니다.
 
-비대화형 환경에서 CLI는 브라우저 승인을 기다리지 않습니다. 대신 `rdc subscription login --token ...` 또는 `REDIACC_TOKEN`을 사용하여 범위가 지정된 토큰을 제공하도록 요청합니다.
+비대화형 환경에서 CLI는 브라우저 승인을 기다리지 않습니다. 대신 `rdc auth login --token ...` 또는 `REDIACC_TOKEN`을 사용하여 범위가 지정된 토큰을 제공하도록 요청합니다.
 
 처음 머신 설정의 경우 [Machine Setup](/ko/docs/setup)을 참고하세요.
 
@@ -372,7 +372,7 @@ rdc machine status <machine> --licenses
 - 실패한 발급 시도
 - 발급 전에 거부된 추적되지 않는 저장소
 
-사용량과 최근 저장소 라이선스 발급 이력의 고객용 보기가 필요하면 account 포털을 사용하십시오. 머신 측 검사가 필요하면 `rdc subscription status -m` 및 `rdc subscription status -m`을 사용하십시오.
+사용량과 최근 저장소 라이선스 발급 이력의 고객용 보기가 필요하면 account 포털을 사용하십시오. 머신 측 검사가 필요하면 `rdc plan status -m` 및 `rdc plan status -m`을 사용하십시오.
 
 ## 평가 라이선스
 

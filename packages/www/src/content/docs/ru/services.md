@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ru
-sourceHash: "a98cadc0afd3474b"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "d4251f8728bdc6c2"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Сервисы
@@ -104,10 +104,10 @@ renet выполняет следующие функции Rediaccfile:
 Разрешение расширяет то, до чего могут дотянуться `up()` и `down()`. Выдаёт его только оператор, снаружи репозитория:
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 `--path` добавляет одно правило Landlock, по умолчанию только для чтения, если не указано `:rw`, а машина отклоняет путь, который выходит на другой репозиторий, хранилище данных или `/etc/rediacc`. `--root` запускает функции от root без понижения привилегий, а холодное резервное копирование отказывается работать с таким репозиторием. Агенты не могут выдать `--root`, если оператор не задал `REDIACC_ALLOW_GRAND_REPO` до запуска агента. У форка новый идентификатор сети, и он стартует без разрешений, а разрешение, найденное при повторно использованном идентификаторе сети, отбрасывается.

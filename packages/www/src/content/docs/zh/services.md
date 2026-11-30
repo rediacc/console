@@ -9,8 +9,8 @@ tags:
 subcategory: workloads
 order: 5
 language: zh
-sourceHash: "a98cadc0afd3474b"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "d4251f8728bdc6c2"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 服务
@@ -103,10 +103,10 @@ renet 会运行 Rediaccfile 中的以下函数：
 授权会扩大 `up()` 和 `down()` 可以访问的范围。只有运维人员能够授权，并且要在仓库之外操作：
 
 ```bash
-rdc repo permission grant <repo-ref> --path /srv/data:rw
-rdc repo permission grant <repo-ref> --root
-rdc repo permission show <repo-ref>
-rdc repo permission revoke <repo-ref> --path /srv/data
+rdc repo privilege grant <repo-ref> --path /srv/data:rw
+rdc repo privilege grant <repo-ref> --root
+rdc repo privilege show <repo-ref>
+rdc repo privilege revoke <repo-ref> --path /srv/data
 ```
 
 `--path` 添加一条 Landlock 规则，除非带有 `:rw`，否则为只读；机器会拒绝触及其他仓库、数据存储或 `/etc/rediacc` 的路径。`--root` 以 root 身份运行函数且不降权，冷备份会拒绝这样的仓库。除非运维人员在代理启动之前设置了 `REDIACC_ALLOW_GRAND_REPO`，否则代理不能授予 `--root`。分叉有新的网络 ID，启动时没有授权，在被复用的网络 ID 下找到的授权会被丢弃。

@@ -1602,7 +1602,6 @@
           "optionTokenEnv": "Nome della variabile d'ambiente che contiene il token API del provider; il token non compare mai sulla riga di comando",
           "tokenEnvEmpty": "La variabile d'ambiente {{name}} non è impostata o è vuota; impostala con il token API del provider"
         },
-        "description": "Gestisci i provider cloud per il provisioning automatizzato dei macchinari",
         "list": {
           "descriptionShort": "Elenca i provider cloud configurati",
           "description": "Elenca i provider cloud configurati",
@@ -3676,7 +3675,6 @@
       "server": "Installazione del server",
       "cluster": "Gestione cluster",
       "config": "Gestione della config",
-      "credits": "Crediti di terze parti",
       "datastore": "Gestione del datastore",
       "doctor": "Diagnostica di sistema",
       "job": "Job in background",
@@ -3691,7 +3689,6 @@
       "completion": "Completamento della shell",
       "shortcuts": "Comandi rapidi (scorciatoie)",
       "storage": "Gestione dello storage",
-      "subscription": "Gestione dell'abbonamento",
       "sync": "Sincronizzazione file",
       "term": "Accesso SSH al terminale",
       "update": "Aggiornamenti CLI",
@@ -3699,7 +3696,12 @@
       "tools": "Strumenti locali",
       "legal": "Documenti legali e Termini",
       "version": "Informazioni sulla versione",
-      "feedback": "Segnalazioni"
+      "feedback": "Segnalazioni",
+      "auth": "Accesso all'account",
+      "plan": "Piano e licenza",
+      "notices": "Avvisi",
+      "vault": "Vault di configurazione",
+      "provider": "Provider cloud"
     },
     "supplements": {
       "config": {

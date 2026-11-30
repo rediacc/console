@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "78e880294cc0bf15"
-sourceCommit: "efe70511ff54915df2e9d32567330f17ca6b4a88"
+sourceHash: "18af36b9a806d494"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Cadena de Licencias y Delegación
@@ -72,7 +72,7 @@ Un rechazo deja intacta la licencia instalada. La máquina sigue funcionando con
 
 ### La renovación y la ranura de máquina
 
-Una renovación correcta toca la fila de activación de la máquina: reclama una ranura si la máquina no tenía ninguna y la refresca si ya la tenía. A diferencia de la emisión, nunca se rechaza por exceder el límite. La respuesta lleva `overLimit`, y la activación se marca para que el portal, el endpoint de estado de licencias y `rdc subscription status` puedan mostrarlo. Emitir una licencia genuinamente nueva sigue bloqueándose de forma dura en el tope. El razonamiento está en [Suscripción y Licencias - Ranuras de máquina](/es/docs/subscription-licensing).
+Una renovación correcta toca la fila de activación de la máquina: reclama una ranura si la máquina no tenía ninguna y la refresca si ya la tenía. A diferencia de la emisión, nunca se rechaza por exceder el límite. La respuesta lleva `overLimit`, y la activación se marca para que el portal, el endpoint de estado de licencias y `rdc plan status` puedan mostrarlo. Emitir una licencia genuinamente nueva sigue bloqueándose de forma dura en el tope. El razonamiento está en [Suscripción y Licencias - Ranuras de máquina](/es/docs/subscription-licensing).
 
 ### Orden de despliegue
 

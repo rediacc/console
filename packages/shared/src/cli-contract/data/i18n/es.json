@@ -1319,7 +1319,6 @@
   "commands.machine.provider.add.optionTokenEnv": "Nombre de la variable de entorno que contiene el token de API del proveedor; el token nunca va en la línea de comandos",
   "commands.machine.provider.add.success": "Proveedor de nube \"{{name}}\" agregado ({{provider}})",
   "commands.machine.provider.add.tokenEnvEmpty": "La variable de entorno {{name}} no está definida o está vacía; asígnele el token de API del proveedor",
-  "commands.machine.provider.description": "Gestionar proveedores de nube para aprovisionamiento automático de máquinas",
   "commands.machine.provider.list.description": "Listar proveedores de nube configurados",
   "commands.machine.provider.list.descriptionShort": "Listar proveedores de nube configurados",
   "commands.machine.provider.list.noProviders": "No hay proveedores de nube configurados. Agrega con: rdc provider add <name>",

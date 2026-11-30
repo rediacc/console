@@ -1602,7 +1602,6 @@
           "optionTokenEnv": "Nombre de la variable de entorno que contiene el token de API del proveedor; el token nunca va en la línea de comandos",
           "tokenEnvEmpty": "La variable de entorno {{name}} no está definida o está vacía; asígnele el token de API del proveedor"
         },
-        "description": "Gestionar proveedores de nube para aprovisionamiento automático de máquinas",
         "list": {
           "descriptionShort": "Listar proveedores de nube configurados",
           "description": "Listar proveedores de nube configurados",
@@ -3676,7 +3675,6 @@
       "server": "Instalación del servidor",
       "cluster": "Gestión de Clústeres",
       "config": "Gestión de Configuración",
-      "credits": "Créditos de Terceros",
       "datastore": "Gestión de almacenamiento de datos",
       "doctor": "Diagnóstico del sistema",
       "job": "Trabajos desacoplados",
@@ -3691,7 +3689,6 @@
       "completion": "Autocompletado del shell",
       "shortcuts": "Comandos Rápidos (Atajos)",
       "storage": "Gestión de Almacenamiento",
-      "subscription": "Gestión de Suscripciones",
       "sync": "Sincronización de archivos",
       "term": "Acceso Terminal SSH",
       "update": "Actualizaciones de CLI",
@@ -3699,7 +3696,12 @@
       "tools": "Herramientas locales",
       "legal": "Documentos legales y Términos",
       "version": "Información de versión",
-      "feedback": "Comentarios"
+      "feedback": "Comentarios",
+      "auth": "Inicio de sesión de la cuenta",
+      "plan": "Plan y licencia",
+      "notices": "Avisos",
+      "vault": "Bóveda de configuración",
+      "provider": "Proveedores de nube"
     },
     "supplements": {
       "config": {

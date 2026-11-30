@@ -17,7 +17,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_LOCALES } from '@rediacc/locales';
 import { WK_SITE_ORIGIN } from '../../shared/src/config/well-known.generated.ts';
-import { LOCAL_GROUPS, toAnchorId, toGroupAnchorId } from './lib/cli-reference-catalog.js';
+import {
+  LOCAL_GROUPS,
+  rerootCommands,
+  tk,
+  toAnchorId,
+  toGroupAnchorId,
+} from './lib/cli-reference-catalog.js';
 import { computeSourceHash } from './validate-translation-freshness.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -176,108 +182,6 @@ function buildCommandSyntax(group, ...subParts) {
   }
   const parts = [group, ...subParts].map(toKebab);
   return `rdc ${parts.join(' ')}`;
-}
-
-// ---------- Renamed command paths ----------
-//
-// The CLI renamed command paths (vault, auth, plan, provider, legal credits, server cert, machine infra tls, repo privilege) without moving every locale key: a renamed command keeps the key path its description and options were written under. DOC_ALIASES maps each renamed doc path to the real key path, and `tk` resolves any doc path to its key path by the longest matching prefix.
-const DOC_ALIASES = {};
-
-function kebabToCamel(str) {
-  return str.replaceAll(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
-}
-
-function tk(docPath) {
-  let best = null;
-  for (const prefix of Object.keys(DOC_ALIASES)) {
-    if (docPath === prefix || docPath.startsWith(`${prefix}.`)) {
-      if (best === null || prefix.length > best.length) best = prefix;
-    }
-  }
-  return best === null
-    ? docPath
-    : DOC_ALIASES[best] + docPath.slice(best.length);
-}
-
-/** Rebuild the doc view of cli.json commands under the current command paths, and fill DOC_ALIASES. */
-function rerootCommands(commands) {
-  const view = { ...commands };
-  const clone = (value) => structuredClone(value);
-  const get = (dotPath) => getNestedValue(commands, dotPath);
-  const group = (name, children, groupNode = commands[name]) => {
-    const node = { description: groupNode.description };
-    for (const [docKey, realPath] of Object.entries(children)) {
-      node[docKey] = clone(get(realPath));
-      DOC_ALIASES[`${name}.${docKey}`] = realPath;
-    }
-    view[name] = node;
-  };
-
-  group("vault", {
-    enable: "config.remote.enable",
-    disable: "config.remote.disable",
-    status: "config.remote.status",
-    refresh: "config.remote.refresh",
-    versions: "config.remote.versions",
-    restore: "config.remote.restore",
-    rotateKey: "config.rotateCek",
-  });
-  group("auth", {
-    login: "subscription.login",
-    register: "subscription.register",
-    logout: "subscription.logout",
-    token: "subscription.proxyToken",
-    status: "auth.status",
-  });
-  group("plan", {
-    status: "subscription.status",
-    refresh: "subscription.refresh",
-    retire: "subscription.retire",
-  });
-  group("provider", {
-    add: "machine.provider.add",
-    list: "machine.provider.list",
-    remove: "machine.provider.remove",
-  });
-  group("legal", { terms: "legal", credits: "credits" });
-  view.notices = { description: commands.notices.description };
-  DOC_ALIASES["legal.terms"] = "legal";
-
-  // In-place renames inside groups that otherwise keep their keys.
-  const config = clone(commands.config);
-  delete config.remote;
-  delete config.rotateCek;
-  view.config = config;
-
-  const server = clone(commands.server);
-  const licence = server.licence;
-  delete server.licence;
-  const apply = clone(licence);
-  delete apply.mint;
-  server.cert = {
-    description: commands.server.cert.description,
-    apply,
-    mint: clone(licence.mint),
-  };
-  DOC_ALIASES["server.cert.mint"] = "server.licence.mint";
-  DOC_ALIASES["server.cert.apply"] = "server.licence";
-  view.server = server;
-
-  const machine = clone(commands.machine);
-  machine.infra = clone(machine.infra);
-  machine.infra.tls = machine.infra.cert;
-  delete machine.infra.cert;
-  delete machine.provider;
-  DOC_ALIASES["machine.infra.tls"] = "machine.infra.cert";
-  view.machine = machine;
-
-  const repo = clone(commands.repo);
-  repo.privilege = repo.permission;
-  delete repo.permission;
-  DOC_ALIASES["repo.privilege"] = "repo.permission";
-  view.repo = repo;
-
-  return view;
 }
 
 // ---------- Command tree enrichment ----------

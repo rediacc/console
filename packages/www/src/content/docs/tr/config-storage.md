@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "3972742d77ac9e63"
-sourceCommit: "45ae253620c97f781ac426d3a84bca6b9a8bc528"
+sourceHash: "bf3789ea2b4ffacb"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Yapılandırma Depolama
@@ -85,7 +85,7 @@ Tarayıcısı olmayan bir makine (bir sunucu, bir CI çalıştırıcısı, bir e
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
-rdc config remote enable --machine-secret <id>
+rdc vault enable --machine-secret <id>
 ```
 
 Gereksinimler:
@@ -97,9 +97,9 @@ Sır `REDIACC_MACHINE_SECRET` değişkeninden alınır; yoksa, veri pipe ile gel
 
 ## Anahtarlar CLI'a nasıl ulaşır
 
-`rdc config remote enable` (ve `rdc config rotate-cek`) kilit açma sırrını hesap sunucusu üzerinden CLI'a iletir. CLI ile tarayıcı birbiriyle hiç konuşmaz; bu yüzden tarayıcısı olmayan bir sunucuda, tarayıcının Windows'ta olduğu WSL'de ya da bir telefonda aynı şekilde çalışır.
+`rdc vault enable` (ve `rdc vault rotate-key`) kilit açma sırrını hesap sunucusu üzerinden CLI'a iletir. CLI ile tarayıcı birbiriyle hiç konuşmaz; bu yüzden tarayıcısı olmayan bir sunucuda, tarayıcının Windows'ta olduğu WSL'de ya da bir telefonda aynı şekilde çalışır.
 
-1. Önce CLI'da `rdc subscription login` ile oturum açın. Sunucu isteği bu hesaba bağlar.
+1. Önce CLI'da `rdc auth login` ile oturum açın. Sunucu isteği bu hesaba bağlar.
 2. CLI kısa ömürlü bir istek oluşturur ve bir bağlantı ile `7KQ2-M9XD-P4RT` gibi bir **eşleştirme kodu** yazdırır. Bağlantı taşıdığı her şeyi `#` işaretinden sonra tutar; tarayıcılar bu kısmı sunucuya hiç göndermez.
 3. Bağlantıyı aynı hesapla oturum açmış herhangi bir tarayıcıda açın. Başka bir hesaptan gelen istek reddedilir.
 4. Sayfa istediğinde eşleştirme kodunu terminalinizden yazın. Kod eşleşene kadar kilit açma düğmesi devre dışı kalır.
@@ -114,7 +114,7 @@ Bu, bağlantının kurcalanmasına ve bir veri bloğunu değiştiren ya da sahte
 
 ## Etkinleştirme ve Çevrimdışı Okumalar
 
-`rdc config remote enable`, etkin yapılandırmayı depoya bağlar. Depo boşsa, etkinleştirme işlemi **depoyu mevcut yerel yapılandırmanızdan tohumlar**: yerel kaynaklar deponun ilk sürümü olarak gönderilir, ardından geri çekilerek gidiş-dönüşün doğru çalıştığı kanıtlanır. Depoda zaten içerik varsa, etkinleştirme üzerine yazmak yerine mevcut içerikle uzlaştırılır (gerçek bir sapma olduğunda `--force` geçirilmediği sürece işlem iptal edilir).
+`rdc vault enable`, etkin yapılandırmayı depoya bağlar. Depo boşsa, etkinleştirme işlemi **depoyu mevcut yerel yapılandırmanızdan tohumlar**: yerel kaynaklar deponun ilk sürümü olarak gönderilir, ardından geri çekilerek gidiş-dönüşün doğru çalıştığı kanıtlanır. Depoda zaten içerik varsa, etkinleştirme üzerine yazmak yerine mevcut içerikle uzlaştırılır (gerçek bir sapma olduğunda `--force` geçirilmediği sürece işlem iptal edilir).
 
 Etkinleştirildikten sonra yapılandırma, herhangi bir yerel yapılandırmayla aynı mekanizmayla durağan halde şifrelenmiş tam bir **okuma önbelleği** tutar; böylece hesap sunucusuna ulaşılamadığında bile depo kullanılabilir kalır:
 
@@ -132,8 +132,8 @@ Etkinleştirildikten sonra yapılandırma, herhangi bir yerel yapılandırmayla 
 Sunucu her yapılandırmanın son 50 sürümünü tutar.
 
 ```bash
-rdc config remote versions
-rdc config remote restore <version>
+rdc vault versions
+rdc vault restore <version>
 ```
 
 Bir geri yükleme, eski içeriği mevcut sürümün üzerine yeni bir sürüm olarak yayımlar; sürüm numarasını asla geriye almaz. Her cihaz, bir sonraki pull işleminde geri yüklenen içeriği alır ve geri yükleme denetim günlüğüne kaydedilir.
@@ -144,7 +144,7 @@ Deponun CEK'ini rotasyona sokmak, anahtarı yeni bir nesil altında yeniden sarm
 
 - **Kurtarma kitleri rotasyonla her zaman geçersiz kılınır**, ardından yeni bir kit oluşturup saklayın
 - Eski bir nesilde kalan bir yuva, anlaşılmaz bir şifre çözme hatası vermek yerine bayat (stale) olarak raporlanır
-- Diğer üyelerin yapılandırma token'ları iptal edilir ve eski anahtarı hâlâ tutan bir cihaza `rdc config remote enable` ile yeniden etkinleştirmesi söylenir
+- Diğer üyelerin yapılandırma token'ları iptal edilir ve eski anahtarı hâlâ tutan bir cihaza `rdc vault enable` ile yeniden etkinleştirmesi söylenir
 
 ## Üye Yönetimi
 
@@ -195,7 +195,7 @@ Diğer korumalar:
 | X25519 not supported | Tarayıcı sürümü çok eski | Chrome 133+, Edge 133+, Firefox 130+ veya Safari 17+'ye güncelleyin |
 | Already configured | Organizasyonunuz için depo zaten mevcut | Yönetmek için /account/config-storage adresini ziyaret edin |
 | Config storage not configured | Sunucuda blob depolama eksik | R2/RustFS yapılandırması için yöneticinize başvurun |
-| Token expired | 7 gündür etkinlik yok, ya da makine ağ değiştirdi | Girişten (login) otomatik olarak yenilenir; kayıtlı bir giriş yoksa `rdc subscription login` veya `rdc config remote enable` çalıştırın |
+| Token expired | 7 gündür etkinlik yok, ya da makine ağ değiştirdi | Girişten (login) otomatik olarak yenilenir; kayıtlı bir giriş yoksa `rdc auth login` veya `rdc vault enable` çalıştırın |
 | Yapılandırma daha eski bir sürümle döndü | Sunucu, bu cihazın zaten gördüğünden daha eski bir kopya döndürdü | Yerelde bir şey değişmedi; tekrar deneyin, sürerse bildirin |
 | Cannot remove last member | Depoyu kalıcı olarak kilitler | Önce başka bir üye ekleyin |
 | Stale slot | Yuva, son anahtar rotasyonundan öncesine ait | Yuvayı yeniden ekleyin (kurtarma kiti her rotasyondan sonra yeniden oluşturulmalıdır) |

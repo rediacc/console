@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ko
-sourceHash: "bbb1852c28d70d69"
-sourceCommit: "7a4e982a101fe2df043d291fff9205fc0ba1fbc9"
+sourceHash: "f70aedddc153b1ec"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 네트워킹
@@ -215,12 +215,12 @@ Let's Encrypt 인증서가 발급에서 각 저장소의 컨테이너까지 거�
      - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
    ```
 
-3. **클라이언트 측 캐시(`rediacc.json`).** CLI는 `acme.json`의 압축 복사본을 `baseDomain`으로 키잉된 구성 파일의 `acmeCertCache` 아래에 캐시합니다. 이를 통해 여러 머신이 인증서를 공유(`rdc machine infra cert push <machine>`)하고 오프라인 인벤토리로 활용할 수 있습니다.
+3. **클라이언트 측 캐시(`rediacc.json`).** CLI는 `acme.json`의 압축 복사본을 `baseDomain`으로 키잉된 구성 파일의 `acmeCertCache` 아래에 캐시합니다. 이를 통해 여러 머신이 인증서를 공유(`rdc machine infra tls push <machine>`)하고 오프라인 인벤토리로 활용할 수 있습니다.
 
 **클라이언트 캐시 동기화 트리거:**
 
 - `rdc repo up` 후 자동으로, 단 머신의 `baseDomain`에 대한 로컬 캐시가 6시간보다 오래된 경우에만. 새로운 캐시는 그대로 유지되므로 연속 배포가 SSH를 과도하게 사용하지 않습니다.
-- 온디맨드: `rdc machine infra cert pull <machine>`(강제 pull) 또는 `rdc machine status <machine> --sync-certs`(상태 쿼리의 부작용으로 pull).
+- 온디맨드: `rdc machine infra tls pull <machine>`(강제 pull) 또는 `rdc machine status <machine> --sync-certs`(상태 쿼리의 부작용으로 pull).
 - `rdc machine infra push` 시 캐시가 머신으로 푸시됩니다(더 긴 만료 기간을 가진 로컬 인증서가 원격보다 우선).
 
 **캐시 유지 관리:**

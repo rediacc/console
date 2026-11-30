@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: zh
-sourceHash: "108788436a73cee0"
-sourceCommit: "154bfe13fba315a800622996a0dd85341a6ffb28"
+sourceHash: "0520fd241b24ae12"
+sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
 ---
 
 ## 概述
@@ -167,7 +167,6 @@ Worker 是支持 PKCE（仅 S256）的 OAuth 2.1 授权服务器。客户端通�
 | `config_prune` | 是 | 清理本地配置文件 `~/.config/rediacc/<config>.json` 中的冗余内容。 |
 | `config_reconcile` | 否 | 根据机器的实际状态重建本地状态存储（renet list all）。 |
 | `config_show` | 否 | 显示当前配置的详细信息。 |
-| `credits` | 否 | 显示此账户剩余的额度余额。 |
 | `datastore_list` | 否 | 列出命名的数据存储、它们挂载的位置以及所存内容。 |
 | `datastore_snapshot_list` | 否 | 列出数据存储的快照。 |
 | `datastore_status` | 否 | 显示一个数据存储：后端、挂载情况、用量、仓库和快照。 |
@@ -182,7 +181,8 @@ Worker 是支持 PKCE（仅 S256）的 OAuth 2.1 授权服务器。客户端通�
 | `job_logs` | 否 | 回放或实时跟踪分离作业的事件日志。 |
 | `job_status` | 否 | 显示分离作业的状态。 |
 | `job_wait` | 否 | 最多等待 50 秒，直到作业完成。 |
-| `legal` | 否 | 输出以 CLI 语言显示的法律文件链接及具有约束力的英文链接、当前服务条款版本及其校验和与归档 URL、已记录的接受情况（登录时来自账户服务器，匿名时来自此配置）以及签约主体。 |
+| `legal_credits` | 否 | 显示此账户剩余的额度余额。 |
+| `legal_terms` | 否 | 输出以 CLI 语言显示的法律文件链接及具有约束力的英文链接、当前服务条款版本及其校验和与归档 URL、已记录的接受情况（登录时来自账户服务器，匿名时来自此配置）以及签约主体。 |
 | `machine_access_show` | 否 | 显示绑定到某台机器的访问密钥，以及每个密钥在该机器上解析出的范围。 |
 | `machine_add` | 否 | 注册一台可通过 SSH 访问的现有机器。 |
 | `machine_containers` | 否 | 列出机器上的 Docker 容器。 |
@@ -192,9 +192,6 @@ Worker 是支持 PKCE（仅 S256）的 OAuth 2.1 授权服务器。客户端通�
 | `machine_health` | 否 | 为 CI/CD 流水线检查机器的健康状况。 |
 | `machine_infra_show` | 否 | 显示机器的基础设施配置（基础域名、公网 IP、端口）、共享的 TLS 设置（证书邮箱、CF DNS 令牌）以及 Cloudflare 区域 ID。 |
 | `machine_list` | 否 | 列出机器。 |
-| `machine_provider_add` | 否 | 添加云服务提供商。 |
-| `machine_provider_list` | 否 | 列出已配置的、用于机器供应的云服务提供商。 |
-| `machine_provider_remove` | 是 | 移除云服务提供商配置。 |
 | `machine_provision` | 是 | 使用 OpenTofu 在云服务提供商上供应一台新机器。 |
 | `machine_prune` | 是 | 从机器上移除孤立的数据存储资源和过期快照。 |
 | `machine_remove` | 是 | 将机器从配置中移除。 |
@@ -204,6 +201,9 @@ Worker 是支持 PKCE（仅 S256）的 OAuth 2.1 授权服务器。客户端通�
 | `machine_services` | 否 | 列出机器上由 Rediacc 管理的 systemd 服务（名称、状态、子状态、重启次数、内存、解析为名称的仓库，原始值在 repository_guid 中）。 |
 | `machine_setup` | 否 | 完成机器的接入：安装 renet，并将其准备好用于托管仓库。 |
 | `machine_status` | 否 | 获取机器的连接详情（IP、用户、端口、数据存储）、系统信息、容器（仓库解析为名称，原始值在 repository_guid 中，域名，autoRoute）、服务（仓库解析为名称）、仓库（由 GUID 解析出的名称，原始值在 guid 中）以及资源用量。 |
+| `provider_add` | 否 | 添加云服务提供商。 |
+| `provider_list` | 否 | 列出已配置的、用于机器供应的云服务提供商。 |
+| `provider_remove` | 是 | 移除云服务提供商配置。 |
 | `repo_admin_fsck` | 否 | 对照机器上实际存在的对象，校验配置中的引用（分支/HEAD），并报告悬空引用和孤立提交。 |
 | `repo_cat` | 否 | 将仓库中某个文件的一段有限范围读取到 stdout（诊断信息输出到 stderr）。 |
 | `repo_checkout` | 是 | 通过 reflink 将不可变提交（或分支末端）克隆为新的可写工作分叉，并让 HEAD 指向它。 |
@@ -247,7 +247,7 @@ Worker 是支持 PKCE（仅 S256）的 OAuth 2.1 授权服务器。客户端通�
 | `config_list` | 否 | 列出所有配置文件。 |
 | `forensics_verify` | 否 | 重新计算证据目录(rdc incident 导出目录)中审计按日文件的哈希链和已签名的取证批次链,并列出每一处缺口和每一处改动。 |
 | `incident_export` | 否 | 将事件的时间窗口写入一个目录:带有各时钟信息的事件记录、合并后的时间线、出站字节汇总、原始链清单,以及清单中列出的原始文件(按清单键存放)。 |
-| `machine_infra_cert_status` | 否 | 显示已缓存的证书清单。 |
+| `machine_infra_tls_status` | 否 | 显示已缓存的证书清单。 |
 | `server_status` | 否 | 显示已安装服务器的健康状况、层级、证书和镜像。 |
 | `version` | 否 | 输出 CLI 版本、平台、更新通道和当前许可证：登录时显示套餐，未登录时显示 "anonymous (FREE per repository)"，无法连接账户服务器时显示 "unknown (server unreachable)"。 |
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: zh
-sourceHash: "bbb1852c28d70d69"
-sourceCommit: "7a4e982a101fe2df043d291fff9205fc0ba1fbc9"
+sourceHash: "f70aedddc153b1ec"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # 网络
@@ -215,12 +215,12 @@ Let's Encrypt 证书从签发到到达每个仓库容器的完整路径：
      - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
    ```
 
-3. **客户端缓存（`rediacc.json`）。** CLI 在配置文件的 `acmeCertCache` 下缓存 `acme.json` 的压缩副本，以 `baseDomain` 为键。这使多台机器可以共享证书（通过 `rdc machine infra cert push <machine>`），并充当离线清单。
+3. **客户端缓存（`rediacc.json`）。** CLI 在配置文件的 `acmeCertCache` 下缓存 `acme.json` 的压缩副本，以 `baseDomain` 为键。这使多台机器可以共享证书（通过 `rdc machine infra tls push <machine>`），并充当离线清单。
 
 **客户端缓存的同步触发条件：**
 
 - 在 `rdc repo up` 之后自动触发，但仅当机器 `baseDomain` 的本地缓存超过 6 小时时。新鲜的缓存保持不变，以防止连续部署对 SSH 造成压力。
-- 按需触发：`rdc machine infra cert pull <machine>`（强制拉取）或 `rdc machine status <machine> --sync-certs`（作为状态查询副作用的拉取）。
+- 按需触发：`rdc machine infra tls pull <machine>`（强制拉取）或 `rdc machine status <machine> --sync-certs`（作为状态查询副作用的拉取）。
 - 在 `rdc machine infra push` 时，缓存被推送到机器（到期时间更长的本地证书优先于远程证书）。
 
 **缓存维护：**

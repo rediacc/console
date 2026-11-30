@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "78e880294cc0bf15"
-sourceCommit: "efe70511ff54915df2e9d32567330f17ca6b4a88"
+sourceHash: "18af36b9a806d494"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Cadeia de Licenças e Delegação
@@ -72,7 +72,7 @@ Uma recusa deixa a licença instalada intacta. A máquina continua a correr com 
 
 ### A renovação e o slot de máquina
 
-Uma renovação bem-sucedida mexe na linha de ativação da máquina: reclama um slot se a máquina não tinha nenhum e renova-o se já tinha. Ao contrário da emissão, nunca é recusada por estar acima do limite. A resposta traz `overLimit`, e a ativação fica marcada para que o portal, o endpoint de estado de licenças e o `rdc subscription status` a possam mostrar. Emitir uma licença genuinamente nova continua a ser bloqueado com firmeza no teto. O raciocínio está em [Assinatura e Licenciamento - Slots de máquina](/pt/docs/subscription-licensing).
+Uma renovação bem-sucedida mexe na linha de ativação da máquina: reclama um slot se a máquina não tinha nenhum e renova-o se já tinha. Ao contrário da emissão, nunca é recusada por estar acima do limite. A resposta traz `overLimit`, e a ativação fica marcada para que o portal, o endpoint de estado de licenças e o `rdc plan status` a possam mostrar. Emitir uma licença genuinamente nova continua a ser bloqueado com firmeza no teto. O raciocínio está em [Assinatura e Licenciamento - Slots de máquina](/pt/docs/subscription-licensing).
 
 ### Ordem de implantação
 

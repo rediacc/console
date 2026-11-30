@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "78e880294cc0bf15"
-sourceCommit: "efe70511ff54915df2e9d32567330f17ca6b4a88"
+sourceHash: "18af36b9a806d494"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Lisans Zinciri ve Yetkilendirme
@@ -72,7 +72,7 @@ Bir ret, yüklü lisansa dokunmaz. Makine, o lisansın kesin son kullanma tarihi
 
 ### Yenileme ve makine slotu
 
-Başarılı bir yenileme, makinenin aktivasyon kaydına dokunur: makinenin slotu yoksa bir slot alır, varsa mevcut slotu tazeler. Düzenlemeden farklı olarak, limit aşıldı diye asla reddedilmez. Yanıt `overLimit` bilgisini taşır ve aktivasyon işaretlenir; böylece portal, lisans durumu uç noktası ve `rdc subscription status` bunu gösterebilir. Gerçekten yeni bir lisans düzenlemek ise tavanda hâlâ kesin olarak engellenir. Gerekçesi [Abonelik ve Lisanslama - Makine slotları](/tr/docs/subscription-licensing) sayfasındadır.
+Başarılı bir yenileme, makinenin aktivasyon kaydına dokunur: makinenin slotu yoksa bir slot alır, varsa mevcut slotu tazeler. Düzenlemeden farklı olarak, limit aşıldı diye asla reddedilmez. Yanıt `overLimit` bilgisini taşır ve aktivasyon işaretlenir; böylece portal, lisans durumu uç noktası ve `rdc plan status` bunu gösterebilir. Gerçekten yeni bir lisans düzenlemek ise tavanda hâlâ kesin olarak engellenir. Gerekçesi [Abonelik ve Lisanslama - Makine slotları](/tr/docs/subscription-licensing) sayfasındadır.
 
 ### Dağıtım sırası
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "22eef465dfd46ccf"
-sourceCommit: "4401262fffbf29b9480dee8ecd209013e4b87f60"
+sourceHash: "5aee649076ea911c"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Kubernetes
@@ -200,6 +200,6 @@ Her ad alanı ve her fork, ebeveynin joker karakter sertifikasını ve DNS kayd�
 Rediacc, birkaç üçüncü taraf ikili dosyası (k3s, zot ve renet'in gömdüğü diğerleri) taşır. Sürümlerini, SPDX lisans tanımlayıcılarını ve kaynak kodu arşivi URL'lerini istediğiniz zaman yazdırın:
 
 ```bash
-rdc credits
-rdc credits --licenses    # sürümlerle birlikte paketlenen tam THIRD_PARTY_LICENSES metni
+rdc legal credits
+rdc legal credits --licenses    # sürümlerle birlikte paketlenen tam THIRD_PARTY_LICENSES metni
 ```

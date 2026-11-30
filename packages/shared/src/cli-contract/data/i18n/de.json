@@ -1319,7 +1319,6 @@
   "commands.machine.provider.add.optionTokenEnv": "Name der Umgebungsvariable mit dem API-Token des Anbieters; das Token selbst steht nie in der Befehlszeile",
   "commands.machine.provider.add.success": "Cloud-Anbieter \"{{name}}\" hinzugefügt ({{provider}})",
   "commands.machine.provider.add.tokenEnvEmpty": "Die Umgebungsvariable {{name}} ist nicht gesetzt oder leer; setzen Sie sie auf das API-Token des Anbieters",
-  "commands.machine.provider.description": "Cloud-Provider für automatische Maschinenbereitstellung verwalten",
   "commands.machine.provider.list.description": "Konfigurierte Cloud-Provider auflisten",
   "commands.machine.provider.list.descriptionShort": "Konfigurierte Cloud-Provider auflisten",
   "commands.machine.provider.list.noProviders": "Keine Cloud-Anbieter konfiguriert. Hinzufügen mit: rdc provider add <name>",

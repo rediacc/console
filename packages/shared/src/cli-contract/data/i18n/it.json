@@ -1319,7 +1319,6 @@
   "commands.machine.provider.add.optionTokenEnv": "Nome della variabile d'ambiente che contiene il token API del provider; il token non compare mai sulla riga di comando",
   "commands.machine.provider.add.success": "Provider cloud \"{{name}}\" aggiunto ({{provider}})",
   "commands.machine.provider.add.tokenEnvEmpty": "La variabile d'ambiente {{name}} non è impostata o è vuota; impostala con il token API del provider",
-  "commands.machine.provider.description": "Gestisci i provider cloud per il provisioning automatizzato dei macchinari",
   "commands.machine.provider.list.description": "Elenca i provider cloud configurati",
   "commands.machine.provider.list.descriptionShort": "Elenca i provider cloud configurati",
   "commands.machine.provider.list.noProviders": "Nessun provider cloud configurato. Aggiungine uno con: rdc provider add <name>",

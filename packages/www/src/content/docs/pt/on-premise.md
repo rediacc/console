@@ -8,8 +8,8 @@ tags:
 subcategory: setup
 order: 5
 language: pt
-sourceHash: "157fc41b0933c83d"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "631086f5890f1e77"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 O Rediacc pode funcionar inteiramente na sua própria infraestrutura. A imagem Docker autónoma inclui o servidor de conta, o portal web, o site de marketing e o endpoint de distribuição do CLI. Não existem dependências externas dos serviços alojados pelo Rediacc.
@@ -57,16 +57,16 @@ A etapa de imagem baixa `ghcr.io/rediacc/server:latest` na máquina por padrão.
 
 ### Licenciamento e plano gratuito
 
-`--licence auto` (o padrão) usa um certificado de delegação da conta conectada ou inicia no plano gratuito quando não há nenhum. `--licence free` inicia sempre no plano gratuito. Uma conta que entrou antes de o comando de instalação existir precisa executar `rdc subscription login` de novo para ter o escopo certo.
+`--licence auto` (o padrão) usa um certificado de delegação da conta conectada ou inicia no plano gratuito quando não há nenhum. `--licence free` inicia sempre no plano gratuito. Uma conta que entrou antes de o comando de instalação existir precisa executar `rdc auth login` de novo para ter o escopo certo.
 
 Para uma máquina sem rota até o servidor de contas, `--cert <file>` aceita um certificado de delegação obtido em outro lugar. O certificado deve nomear a chave gerada na máquina, por isso a ordem habitual é instalar primeiro no plano gratuito e depois aplicar o certificado:
 
 ```bash
 rdc server install server-1 --domain accounts.example.com --licence free --yes
-rdc server licence accounts.example.com --cert delegation-cert.json
+rdc server cert apply accounts.example.com --cert delegation-cert.json
 ```
 
-`rdc server licence` move um servidor do plano gratuito para um certificado da conta conectada ou de `--cert`. A etapa 3 da seção de licenciamento, mais abaixo, descreve o que o servidor verifica.
+`rdc server cert apply` move um servidor do plano gratuito para um certificado da conta conectada ou de `--cert`. A etapa 3 da seção de licenciamento, mais abaixo, descreve o que o servidor verifica.
 
 ### Pacote de recuperação
 
@@ -143,7 +143,7 @@ Para utilizadores que se ligam a vários servidores (on-premise, produção, edg
 rdc config init myserver --server https://account.example.com
 
 # Iniciar sessão com essa config
-rdc --config myserver subscription login
+rdc --config myserver auth login
 
 # Todos os comandos com --config utilizam o servidor on-premise
 rdc --config myserver machine status prod-1
@@ -252,11 +252,11 @@ A validade do certificado é regida pela política de validade (predefinições 
 
 ### 3. Instalar o certificado no servidor on-premise
 
-O servidor lê o seu certificado de delegação de um único ficheiro no volume de dados, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` indica-o). Nenhuma variável de ambiente transporta o certificado em si. `rdc server install` coloca lá o certificado transferido, e `rdc server licence` substitui-o mais tarde:
+O servidor lê o seu certificado de delegação de um único ficheiro no volume de dados, `/data/delegation-cert.json` (`DELEGATION_CERT_PATH` indica-o). Nenhuma variável de ambiente transporta o certificado em si. `rdc server install` coloca lá o certificado transferido, e `rdc server cert apply` substitui-o mais tarde:
 
 ```bash
 rdc server install <domain> --cert delegation-cert.json
-rdc server licence <domain> --cert delegation-cert.json
+rdc server cert apply <domain> --cert delegation-cert.json
 rdc server status <domain>
 ```
 
@@ -264,7 +264,7 @@ Ambos os comandos entregam o certificado ao servidor em execução através da s
 
 O servidor carrega o certificado no arranque e compara-o com a chave com que assina licenças: a impressão digital da chave de assinatura tem de ser igual à do `delegatedPublicKey` do certificado, porque licenças assinadas com uma chave que o certificado não autoriza não seriam validáveis em nenhuma máquina. Mantenha sincronizados o par de chaves de assinatura e o `delegatedPublicKey` do certificado.
 
-Um certificado que o servidor recusa no arranque (assinatura inválida, chave errada, `UPSTREAM_PUBLIC_KEY` em falta ou ficheiro malformado) não o impede de arrancar. O servidor inicia no nível gratuito e move o ficheiro defeituoso para `delegation-cert.rejected.json`, junto ao original. A assinatura de licenças de repositórios responde `503 DELEGATION_CERT_REFUSED` até haver um certificado válido, e `rdc server status` mostra `cert REFUSED (reason)`. Execute `rdc server licence` com um certificado válido para reparar. Um certificado expirado continua a ser carregado: degrada-se de forma suave em vez de ser recusado.
+Um certificado que o servidor recusa no arranque (assinatura inválida, chave errada, `UPSTREAM_PUBLIC_KEY` em falta ou ficheiro malformado) não o impede de arrancar. O servidor inicia no nível gratuito e move o ficheiro defeituoso para `delegation-cert.rejected.json`, junto ao original. A assinatura de licenças de repositórios responde `503 DELEGATION_CERT_REFUSED` até haver um certificado válido, e `rdc server status` mostra `cert REFUSED (reason)`. Execute `rdc server cert apply` com um certificado válido para reparar. Um certificado expirado continua a ser carregado: degrada-se de forma suave em vez de ser recusado.
 
 ### 4. Configurar a verificação upstream e a renovação automática (opcional mas recomendado)
 
@@ -316,7 +316,7 @@ Todo este ciclo nunca requer saída de rede do on-premise.
 
 `POST /onprem/cert-upload` responde `{uploaded: true, bootstrap, certId}` em caso de sucesso. Um certificado recusado devolve `{error, code}`: `error` traz o detalhe e `code` é um dos motivos da tabela. Cada certificado aplicado ou rejeitado fica registado no log e é enviado por e-mail ao proprietário da máquina.
 
-`rdc server licence` deposita o certificado por SSH na caixa de entrada da máquina (`data/web/cert-inbox`) e volta a ler `applied.json` ou `rejected.json`. Depois confirma o novo id do certificado através de `cert-status`. Uma rejeição traz os mesmos motivos, mais `not-a-regular-file` e `too-large`, gerados pela própria caixa de entrada.
+`rdc server cert apply` deposita o certificado por SSH na caixa de entrada da máquina (`data/web/cert-inbox`) e volta a ler `applied.json` ou `rejected.json`. Depois confirma o novo id do certificado através de `cert-status`. Uma rejeição traz os mesmos motivos, mais `not-a-regular-file` e `too-large`, gerados pela própria caixa de entrada.
 
 | Código | HTTP | Causa |
 |---|---|---|
@@ -354,7 +354,7 @@ Para backup e auditoria, o administrador on-premise também pode transferir o ce
 | `ON_PREMISE_MODE` | Sim | Definir como `true` para ativar o subconjunto de rotas on-premise |
 | `ON_PREMISE_PRIVATE_KEY` | Sim | Chave privada Ed25519 PKCS8 em Base64 para assinatura delegada |
 | `ON_PREMISE_PUBLIC_KEY` | Sim | Chave pública Ed25519 SPKI em Base64 (deve corresponder à `delegatedPublicKey` do certificado) |
-| `DELEGATION_CERT_PATH` | Opcional | Caminho do sistema de ficheiros para o JSON do certificado assinado. Predefinição `/data/delegation-cert.json` no volume de dados. Substitua o certificado com `rdc server licence`, não à mão. |
+| `DELEGATION_CERT_PATH` | Opcional | Caminho do sistema de ficheiros para o JSON do certificado assinado. Predefinição `/data/delegation-cert.json` no volume de dados. Substitua o certificado com `rdc server cert apply`, não à mão. |
 | `UPSTREAM_PUBLIC_KEY` | Obrigatório se `UPSTREAM_API_KEY` estiver definido, ou para `/onprem/cert-upload` funcionar | SPKI Base64 da chave pública mestre do upstream. Sem ela, o servidor recusa qualquer certificado no arranque (`no-upstream-key`) e funciona no plano gratuito, como descreve o passo 3. |
 | `UPSTREAM_URL` | Para renovação automática | URL base do servidor de conta upstream, p. ex. `https://www.rediacc.com` |
 | `UPSTREAM_API_KEY` | Para renovação automática | Um token de API com âmbito `delegation:renew`. Obtenha via portal - consulte o Passo 4. |

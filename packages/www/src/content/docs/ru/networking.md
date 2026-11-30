@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ru
-sourceHash: "bbb1852c28d70d69"
-sourceCommit: "7a4e982a101fe2df043d291fff9205fc0ba1fbc9"
+sourceHash: "f70aedddc153b1ec"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # Сетевое взаимодействие
@@ -217,12 +217,12 @@ API-токен Cloudflare DNS должен иметь разрешение `Zone
      - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
    ```
 
-3. **Кэш на стороне клиента (`rediacc.json`).** CLI кэширует сжатую копию `acme.json` под `acmeCertCache` в вашем файле конфигурации, с ключом по `baseDomain`. Это позволяет нескольким машинам совместно использовать сертификаты (через `rdc machine infra cert push <machine>`) и работает как оффлайн-инвентарь.
+3. **Кэш на стороне клиента (`rediacc.json`).** CLI кэширует сжатую копию `acme.json` под `acmeCertCache` в вашем файле конфигурации, с ключом по `baseDomain`. Это позволяет нескольким машинам совместно использовать сертификаты (через `rdc machine infra tls push <machine>`) и работает как оффлайн-инвентарь.
 
 **Триггеры синхронизации для кэша клиента:**
 
 - Автоматически после `rdc repo up`, но только если локальный кэш для `baseDomain` машины старше 6 часов. Свежие кэши остаются нетронутыми, чтобы последовательные деплои не нагружали SSH.
-- По запросу: `rdc machine infra cert pull <machine>` (принудительное получение) или `rdc machine status <machine> --sync-certs` (получение как побочный эффект запроса статуса).
+- По запросу: `rdc machine infra tls pull <machine>` (принудительное получение) или `rdc machine status <machine> --sync-certs` (получение как побочный эффект запроса статуса).
 - При `rdc machine infra push` кэш загружается на машину (локальные сертификаты с более долгим сроком действия имеют приоритет над удалёнными).
 
 **Обслуживание кэша:**

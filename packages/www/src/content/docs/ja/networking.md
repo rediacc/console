@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ja
-sourceHash: "bbb1852c28d70d69"
-sourceCommit: "7a4e982a101fe2df043d291fff9205fc0ba1fbc9"
+sourceHash: "f70aedddc153b1ec"
+sourceCommit: "c97c4f606bc7aebdf77d0f716cc0239c3d0f871c"
 ---
 
 # ネットワーキング
@@ -215,12 +215,12 @@ Let's Encrypt証明書が発行されてから各リポジトリのコンテナ�
      - ../data/tls/mail.example.com/:/etc/dms/tls-acme/:ro
    ```
 
-3. **クライアントサイドキャッシュ（`rediacc.json`）。** CLIは`acme.json`の圧縮コピーを設定ファイルの`acmeCertCache`に`baseDomain`をキーとして保存します。これにより複数のマシンが証明書を共有でき（`rdc machine infra cert push <machine>`経由）、オフラインインベントリとして機能します。
+3. **クライアントサイドキャッシュ（`rediacc.json`）。** CLIは`acme.json`の圧縮コピーを設定ファイルの`acmeCertCache`に`baseDomain`をキーとして保存します。これにより複数のマシンが証明書を共有でき（`rdc machine infra tls push <machine>`経由）、オフラインインベントリとして機能します。
 
 **クライアントキャッシュの同期トリガー：**
 
 - `rdc repo up`後に自動的に、ただしマシンの`baseDomain`のローカルキャッシュが6時間以上古い場合のみ。新鮮なキャッシュはそのまま残され、連続したデプロイがSSHを酷使しないようにします。
-- オンデマンド：`rdc machine infra cert pull <machine>`（強制プル）または`rdc machine status <machine> --sync-certs`（ステータスクエリの副作用としてのプル）。
+- オンデマンド：`rdc machine infra tls pull <machine>`（強制プル）または`rdc machine status <machine> --sync-certs`（ステータスクエリの副作用としてのプル）。
 - `rdc machine infra push`時、キャッシュはマシンにプッシュされます（より長い有効期限のローカル証明書がリモートより優先されます）。
 
 **キャッシュメンテナンス：**

@@ -7,7 +7,7 @@ order: 2
 language: zh
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/zh/cli.json
-sourceHash: "f9a45c86ba7d6e2a"
+sourceHash: "7b5113ab424c2dcf"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -202,91 +202,8 @@ rdc config ssh show
 rdc config ssh remove
 ```
 
-<a id="cli-local-config-remote"></a>
-### 1.11 remote
-
-{{t:cli.commands.config.remote.description}}
-
-<a id="cli-local-config-remote-enable"></a>
-#### enable
-
-{{t:cli.commands.config.remote.enable.description}}
-
-```bash
-rdc config remote enable [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--machine-secret <id>` | {{t:cli.commands.config.remote.enable.optionMachineSecret}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--api-url <url>` | {{t:cli.options.serverUrl}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--force` | {{t:cli.commands.config.remote.enable.optionForce}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--config-id <id>` | {{t:cli.commands.config.remote.enable.optionConfigId}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
-<a id="cli-local-config-remote-disable"></a>
-#### disable
-
-{{t:cli.commands.config.remote.disable.description}}
-
-```bash
-rdc config remote disable [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--local` | {{t:cli.commands.config.remote.disable.optionLocal}} | {{t:cli.docs.optionLabels.no}} | - |
-| `-y, --yes` | {{t:cli.options.yes}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
-<a id="cli-local-config-remote-status"></a>
-#### status
-
-{{t:cli.commands.config.remote.status.description}}
-
-```bash
-rdc config remote status
-```
-
-<a id="cli-local-config-remote-refresh"></a>
-#### refresh
-
-{{t:cli.commands.config.remote.refresh.description}}
-
-```bash
-rdc config remote refresh
-```
-
-<a id="cli-local-config-remote-versions"></a>
-#### versions
-
-{{t:cli.commands.config.remote.versions.description}}
-
-```bash
-rdc config remote versions [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--explain` | {{t:cli.commands.config.remote.versions.optionExplain}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
-<a id="cli-local-config-remote-restore"></a>
-#### restore
-
-{{t:cli.commands.config.remote.restore.description}}
-
-```bash
-rdc config remote restore <version> [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `-y, --yes` | {{t:cli.options.yes}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
 <a id="cli-local-config-field"></a>
-### 1.12 field
+### 1.11 field
 
 {{t:cli.commands.config.field.description}}
 
@@ -367,7 +284,7 @@ rdc config field list [options]
 
 
 <a id="cli-local-config-edit"></a>
-### 1.13 edit
+### 1.12 edit
 
 {{t:cli.commands.config.edit.description}}
 
@@ -386,7 +303,7 @@ rdc config edit [options]
 
 
 <a id="cli-local-config-audit"></a>
-### 1.14 audit
+### 1.13 audit
 
 {{t:cli.commands.config.audit.description}}
 
@@ -425,7 +342,7 @@ rdc config audit verify
 ```
 
 <a id="cli-local-config-reconcile"></a>
-### 1.15 reconcile
+### 1.14 reconcile
 
 {{t:cli.commands.config.reconcile.description}}
 
@@ -440,22 +357,8 @@ rdc config reconcile [options]
 | `--accept-observed` | {{t:cli.commands.config.reconcile.optionAcceptObserved}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
-<a id="cli-local-config-rotate-cek"></a>
-### 1.16 rotate-cek
-
-{{t:cli.commands.config.rotateCek.description}}
-
-```bash
-rdc config rotate-cek [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--api-url <url>` | {{t:cli.options.serverUrl}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
 <a id="cli-local-config-access"></a>
-### 1.17 access
+### 1.15 access
 
 {{t:cli.commands.config.access.description}}
 
@@ -513,7 +416,7 @@ rdc config access list
 ```
 
 <a id="cli-local-config-import-machine"></a>
-### 1.18 import-machine
+### 1.16 import-machine
 
 {{t:cli.commands.config.importMachine.description}}
 
@@ -845,57 +748,6 @@ rdc machine add <name> [options]
 
 {{t:cli.commands.machine.infra.description}}
 
-#### cert
-
-{{t:cli.commands.machine.infra.cert.description}}
-
-<a id="cli-local-machine-infra-cert-clear"></a>
-**clear:**
-
-{{t:cli.commands.machine.infra.cert.clear.description}}
-
-```bash
-rdc machine infra cert clear
-```
-
-<a id="cli-local-machine-infra-cert-pull"></a>
-**pull:**
-
-{{t:cli.commands.machine.infra.cert.pull.description}}
-
-```bash
-rdc machine infra cert pull <machine> [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--no-prune` | {{t:cli.commands.machine.infra.cert.pull.optionNoPrune}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
-<a id="cli-local-machine-infra-cert-push"></a>
-**push:**
-
-{{t:cli.commands.machine.infra.cert.push.description}}
-
-```bash
-rdc machine infra cert push <machine> [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
-<a id="cli-local-machine-infra-cert-status"></a>
-**status:**
-
-{{t:cli.commands.machine.infra.cert.status.description}}
-
-```bash
-rdc machine infra cert status
-```
-
 <a id="cli-local-machine-infra-push"></a>
 #### push
 
@@ -939,61 +791,59 @@ rdc machine infra set <machine> [options]
 rdc machine infra show <machine>
 ```
 
-<a id="cli-local-machine-provider"></a>
-### 3.10 provider
+#### tls
 
-{{t:cli.commands.machine.provider.description}}
+{{t:cli.commands.machine.infra.cert.description}}
 
-<a id="cli-local-machine-provider-add"></a>
-#### add
+<a id="cli-local-machine-infra-tls-clear"></a>
+**clear:**
 
-{{t:cli.commands.machine.provider.add.description}}
+{{t:cli.commands.machine.infra.cert.clear.description}}
 
 ```bash
-rdc machine provider add <name> [options]
+rdc machine infra tls clear
+```
+
+<a id="cli-local-machine-infra-tls-pull"></a>
+**pull:**
+
+{{t:cli.commands.machine.infra.cert.pull.description}}
+
+```bash
+rdc machine infra tls pull <machine> [options]
 ```
 
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
 |------|-------------|----------|---------|
-| `--provider <source>` | {{t:cli.commands.machine.provider.add.optionProvider}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--source <source>` | {{t:cli.commands.machine.provider.add.optionSource}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--token-env <var>` | {{t:cli.commands.machine.provider.add.optionTokenEnv}} | {{t:cli.docs.optionLabels.yes}} | - |
-| `--region <region>` | {{t:cli.commands.machine.provider.add.optionRegion}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--type <type>` | {{t:cli.commands.machine.provider.add.optionInstanceType}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--image <image>` | {{t:cli.commands.machine.provider.add.optionImage}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--ssh-user <user>` | {{t:cli.commands.machine.provider.add.optionSshUser}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--resource <type>` | {{t:cli.commands.machine.provider.add.optionResource}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--label-attr <attr>` | {{t:cli.commands.machine.provider.add.optionLabelAttr}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--region-attr <attr>` | {{t:cli.commands.machine.provider.add.optionRegionAttr}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--size-attr <attr>` | {{t:cli.commands.machine.provider.add.optionSizeAttr}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--image-attr <attr>` | {{t:cli.commands.machine.provider.add.optionImageAttr}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--ipv4-output <attr>` | {{t:cli.commands.machine.provider.add.optionIpv4Output}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--ipv6-output <attr>` | {{t:cli.commands.machine.provider.add.optionIpv6Output}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--ssh-key-attr <attr>` | {{t:cli.commands.machine.provider.add.optionSshKeyAttr}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--ssh-key-format <format>` | {{t:cli.commands.machine.provider.add.optionSshKeyFormat}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--ssh-key-resource <type>` | {{t:cli.commands.machine.provider.add.optionSshKeyResource}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--no-prune` | {{t:cli.commands.machine.infra.cert.pull.optionNoPrune}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
-<a id="cli-local-machine-provider-list"></a>
-#### list
+<a id="cli-local-machine-infra-tls-push"></a>
+**push:**
 
-{{t:cli.commands.machine.provider.list.description}}
+{{t:cli.commands.machine.infra.cert.push.description}}
 
 ```bash
-rdc machine provider list
+rdc machine infra tls push <machine> [options]
 ```
 
-<a id="cli-local-machine-provider-remove"></a>
-#### remove
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
 
-{{t:cli.commands.machine.provider.remove.description}}
+
+<a id="cli-local-machine-infra-tls-status"></a>
+**status:**
+
+{{t:cli.commands.machine.infra.cert.status.description}}
 
 ```bash
-rdc machine provider remove <name>
+rdc machine infra tls status
 ```
 
 <a id="cli-local-machine-remove"></a>
-### 3.11 remove
+### 3.10 remove
 
 {{t:cli.commands.machine.remove.description}}
 
@@ -1009,7 +859,7 @@ rdc machine remove <name> [options]
 
 
 <a id="cli-local-machine-restart-services"></a>
-### 3.12 restart-services
+### 3.11 restart-services
 
 {{t:cli.commands.machine.restartServices.description}}
 
@@ -1025,7 +875,7 @@ rdc machine restart-services <name> [options]
 
 
 <a id="cli-local-machine-scan-keys"></a>
-### 3.13 scan-keys
+### 3.12 scan-keys
 
 {{t:cli.commands.machine.scanKeys.description}}
 
@@ -1034,7 +884,7 @@ rdc machine scan-keys [name]
 ```
 
 <a id="cli-local-machine-setup"></a>
-### 3.14 setup
+### 3.13 setup
 
 {{t:cli.commands.machine.setup.description}}
 
@@ -1052,7 +902,7 @@ rdc machine setup <name> [options]
 
 
 <a id="cli-local-machine-status"></a>
-### 3.15 status
+### 3.14 status
 
 {{t:cli.commands.machine.status.description}}
 
@@ -1080,7 +930,7 @@ rdc machine status [name] [options]
 
 
 <a id="cli-local-machine-gpu"></a>
-### 3.16 gpu
+### 3.15 gpu
 
 {{t:cli.commands.machine.gpu.description}}
 
@@ -1099,7 +949,7 @@ rdc machine gpu list <name> [options]
 
 
 <a id="cli-local-machine-access"></a>
-### 3.17 access
+### 3.16 access
 
 {{t:cli.commands.machine.access.description}}
 
@@ -2442,59 +2292,8 @@ rdc repo gpu revoke <ref> [options]
 | `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
-<a id="cli-local-repo-permission"></a>
-### 6.36 permission
-
-{{t:cli.commands.repo.permission.description}}
-
-<a id="cli-local-repo-permission-grant"></a>
-#### grant
-
-{{t:cli.commands.repo.permission.grant.description}}
-
-```bash
-rdc repo permission grant <ref> [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--root` | {{t:cli.commands.repo.permission.grant.rootOption}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--path <path>` | {{t:cli.commands.repo.permission.grant.pathOption}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
-<a id="cli-local-repo-permission-revoke"></a>
-#### revoke
-
-{{t:cli.commands.repo.permission.revoke.description}}
-
-```bash
-rdc repo permission revoke <ref> [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--root` | {{t:cli.commands.repo.permission.revoke.rootOption}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--path <path>` | {{t:cli.commands.repo.permission.revoke.pathOption}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
-<a id="cli-local-repo-permission-show"></a>
-#### show
-
-{{t:cli.commands.repo.permission.show.description}}
-
-```bash
-rdc repo permission show <ref> [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
 <a id="cli-local-repo-flows"></a>
-### 6.37 flows
+### 6.36 flows
 
 {{t:cli.commands.repo.flows.description}}
 
@@ -2509,7 +2308,7 @@ rdc repo flows <ref> [options]
 
 
 <a id="cli-local-repo-opens"></a>
-### 6.38 opens
+### 6.37 opens
 
 {{t:cli.commands.repo.opens.description}}
 
@@ -2521,6 +2320,57 @@ rdc repo opens <ref> [options]
 |------|-------------|----------|---------|
 | `--since <when>` | {{t:cli.commands.repo.rowsSinceOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--until <when>` | {{t:cli.commands.repo.rowsUntilOption}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-repo-privilege"></a>
+### 6.38 privilege
+
+{{t:cli.commands.repo.permission.description}}
+
+<a id="cli-local-repo-privilege-grant"></a>
+#### grant
+
+{{t:cli.commands.repo.permission.grant.description}}
+
+```bash
+rdc repo privilege grant <ref> [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--root` | {{t:cli.commands.repo.permission.grant.rootOption}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--path <path>` | {{t:cli.commands.repo.permission.grant.pathOption}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-repo-privilege-revoke"></a>
+#### revoke
+
+{{t:cli.commands.repo.permission.revoke.description}}
+
+```bash
+rdc repo privilege revoke <ref> [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--root` | {{t:cli.commands.repo.permission.revoke.rootOption}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--path <path>` | {{t:cli.commands.repo.permission.revoke.pathOption}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-repo-privilege-show"></a>
+#### show
+
+{{t:cli.commands.repo.permission.show.description}}
+
+```bash
+rdc repo privilege show <ref> [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 ---
@@ -3470,18 +3320,18 @@ rdc retry
 
 ---
 
-<a id="cli-local-group-subscription"></a>
-## 14. {{t:cli.docs.sectionTitles.subscription}}
+<a id="cli-local-group-auth"></a>
+## 14. {{t:cli.docs.sectionTitles.auth}}
 
-{{t:cli.commands.subscription.description}}
+{{t:cli.commands.auth.description}}
 
-<a id="cli-local-subscription-login"></a>
+<a id="cli-local-auth-login"></a>
 ### 14.1 login
 
 {{t:cli.commands.subscription.login.description}}
 
 ```bash
-rdc subscription login [options]
+rdc auth login [options]
 ```
 
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
@@ -3491,13 +3341,13 @@ rdc subscription login [options]
 | `--server <url>` | {{t:cli.options.serverUrl}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
-<a id="cli-local-subscription-register"></a>
+<a id="cli-local-auth-register"></a>
 ### 14.2 register
 
 {{t:cli.commands.subscription.register.description}}
 
 ```bash
-rdc subscription register [options]
+rdc auth register [options]
 ```
 
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
@@ -3506,22 +3356,22 @@ rdc subscription register [options]
 | `--server <url>` | {{t:cli.options.serverUrl}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
-<a id="cli-local-subscription-logout"></a>
+<a id="cli-local-auth-logout"></a>
 ### 14.3 logout
 
 {{t:cli.commands.subscription.logout.description}}
 
 ```bash
-rdc subscription logout
+rdc auth logout
 ```
 
-<a id="cli-local-subscription-proxy-token"></a>
-### 14.4 proxy-token
+<a id="cli-local-auth-token"></a>
+### 14.4 token
 
 {{t:cli.commands.subscription.proxyToken.description}}
 
 ```bash
-rdc subscription proxy-token [options]
+rdc auth token [options]
 ```
 
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
@@ -3529,13 +3379,29 @@ rdc subscription proxy-token [options]
 | `--json` | {{t:cli.commands.subscription.proxyToken.jsonOption}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
-<a id="cli-local-subscription-status"></a>
+<a id="cli-local-auth-status"></a>
 ### 14.5 status
+
+{{t:cli.commands.auth.status.description}}
+
+```bash
+rdc auth status
+```
+
+---
+
+<a id="cli-local-group-plan"></a>
+## 15. {{t:cli.docs.sectionTitles.plan}}
+
+{{t:cli.commands.plan.description}}
+
+<a id="cli-local-plan-status"></a>
+### 15.1 status
 
 {{t:cli.commands.subscription.status.description}}
 
 ```bash
-rdc subscription status [options]
+rdc plan status [options]
 ```
 
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
@@ -3544,13 +3410,13 @@ rdc subscription status [options]
 | `--all` | {{t:cli.commands.subscription.status.optionAll}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
-<a id="cli-local-subscription-refresh"></a>
-### 14.6 refresh
+<a id="cli-local-plan-refresh"></a>
+### 15.2 refresh
 
 {{t:cli.commands.subscription.refresh.description}}
 
 ```bash
-rdc subscription refresh [options]
+rdc plan refresh [options]
 ```
 
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
@@ -3560,13 +3426,13 @@ rdc subscription refresh [options]
 | `--adopt-origin` | {{t:cli.commands.subscription.refresh.adoptOrigin}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
-<a id="cli-local-subscription-retire"></a>
-### 14.7 retire
+<a id="cli-local-plan-retire"></a>
+### 15.3 retire
 
 {{t:cli.commands.subscription.retire.description}}
 
 ```bash
-rdc subscription retire [guid] [options]
+rdc plan retire [guid] [options]
 ```
 
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
@@ -3576,13 +3442,16 @@ rdc subscription retire [guid] [options]
 | `--apply` | {{t:cli.commands.subscription.retire.optionApply}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
-<a id="cli-local-subscription-notices"></a>
-### 14.8 notices
+---
 
-{{t:cli.commands.subscription.notices.description}}
+<a id="cli-local-group-notices"></a>
+## 16. {{t:cli.docs.sectionTitles.notices}}
 
+{{t:cli.commands.notices.description}}
+
+<a id="cli-local-notices"></a>
 ```bash
-rdc subscription notices [options]
+rdc notices [options]
 ```
 
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
@@ -3594,13 +3463,167 @@ rdc subscription notices [options]
 
 ---
 
+<a id="cli-local-group-vault"></a>
+## 17. {{t:cli.docs.sectionTitles.vault}}
+
+{{t:cli.commands.vault.description}}
+
+<a id="cli-local-vault-enable"></a>
+### 17.1 enable
+
+{{t:cli.commands.config.remote.enable.description}}
+
+```bash
+rdc vault enable [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--machine-secret <id>` | {{t:cli.commands.config.remote.enable.optionMachineSecret}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--api-url <url>` | {{t:cli.options.serverUrl}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--force` | {{t:cli.commands.config.remote.enable.optionForce}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--config-id <id>` | {{t:cli.commands.config.remote.enable.optionConfigId}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-vault-disable"></a>
+### 17.2 disable
+
+{{t:cli.commands.config.remote.disable.description}}
+
+```bash
+rdc vault disable [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--local` | {{t:cli.commands.config.remote.disable.optionLocal}} | {{t:cli.docs.optionLabels.no}} | - |
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-vault-status"></a>
+### 17.3 status
+
+{{t:cli.commands.config.remote.status.description}}
+
+```bash
+rdc vault status
+```
+
+<a id="cli-local-vault-refresh"></a>
+### 17.4 refresh
+
+{{t:cli.commands.config.remote.refresh.description}}
+
+```bash
+rdc vault refresh
+```
+
+<a id="cli-local-vault-versions"></a>
+### 17.5 versions
+
+{{t:cli.commands.config.remote.versions.description}}
+
+```bash
+rdc vault versions [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--explain` | {{t:cli.commands.config.remote.versions.optionExplain}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-vault-restore"></a>
+### 17.6 restore
+
+{{t:cli.commands.config.remote.restore.description}}
+
+```bash
+rdc vault restore <version> [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-vault-rotate-key"></a>
+### 17.7 rotate-key
+
+{{t:cli.commands.config.rotateCek.description}}
+
+```bash
+rdc vault rotate-key [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--api-url <url>` | {{t:cli.options.serverUrl}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+---
+
+<a id="cli-local-group-provider"></a>
+## 18. {{t:cli.docs.sectionTitles.provider}}
+
+{{t:cli.commands.provider.description}}
+
+<a id="cli-local-provider-add"></a>
+### 18.1 add
+
+{{t:cli.commands.machine.provider.add.description}}
+
+```bash
+rdc provider add <name> [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--provider <source>` | {{t:cli.commands.machine.provider.add.optionProvider}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--source <source>` | {{t:cli.commands.machine.provider.add.optionSource}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--token-env <var>` | {{t:cli.commands.machine.provider.add.optionTokenEnv}} | {{t:cli.docs.optionLabels.yes}} | - |
+| `--region <region>` | {{t:cli.commands.machine.provider.add.optionRegion}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--type <type>` | {{t:cli.commands.machine.provider.add.optionInstanceType}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--image <image>` | {{t:cli.commands.machine.provider.add.optionImage}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ssh-user <user>` | {{t:cli.commands.machine.provider.add.optionSshUser}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--resource <type>` | {{t:cli.commands.machine.provider.add.optionResource}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--label-attr <attr>` | {{t:cli.commands.machine.provider.add.optionLabelAttr}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--region-attr <attr>` | {{t:cli.commands.machine.provider.add.optionRegionAttr}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--size-attr <attr>` | {{t:cli.commands.machine.provider.add.optionSizeAttr}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--image-attr <attr>` | {{t:cli.commands.machine.provider.add.optionImageAttr}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ipv4-output <attr>` | {{t:cli.commands.machine.provider.add.optionIpv4Output}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ipv6-output <attr>` | {{t:cli.commands.machine.provider.add.optionIpv6Output}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ssh-key-attr <attr>` | {{t:cli.commands.machine.provider.add.optionSshKeyAttr}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ssh-key-format <format>` | {{t:cli.commands.machine.provider.add.optionSshKeyFormat}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--ssh-key-resource <type>` | {{t:cli.commands.machine.provider.add.optionSshKeyResource}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-provider-list"></a>
+### 18.2 list
+
+{{t:cli.commands.machine.provider.list.description}}
+
+```bash
+rdc provider list
+```
+
+<a id="cli-local-provider-remove"></a>
+### 18.3 remove
+
+{{t:cli.commands.machine.provider.remove.description}}
+
+```bash
+rdc provider remove <name>
+```
+
+---
+
 <a id="cli-local-group-server"></a>
-## 15. {{t:cli.docs.sectionTitles.server}}
+## 19. {{t:cli.docs.sectionTitles.server}}
 
 {{t:cli.commands.server.description}}
 
 <a id="cli-local-server-install"></a>
-### 15.1 install
+### 19.1 install
 
 {{t:cli.commands.server.install.description}}
 
@@ -3640,7 +3663,7 @@ rdc server install [machine] [options]
 
 
 <a id="cli-local-server-status"></a>
-### 15.2 status
+### 19.2 status
 
 {{t:cli.commands.server.status.description}}
 
@@ -3655,7 +3678,7 @@ rdc server status <domain> [options]
 
 
 <a id="cli-local-server-backup"></a>
-### 15.3 backup
+### 19.3 backup
 
 {{t:cli.commands.server.backup.description}}
 
@@ -3671,7 +3694,7 @@ rdc server backup <domain> [options]
 
 
 <a id="cli-local-server-upgrade"></a>
-### 15.4 upgrade
+### 19.4 upgrade
 
 {{t:cli.commands.server.upgrade.description}}
 
@@ -3692,39 +3715,8 @@ rdc server upgrade <domain> [options]
 | `--repo <name>` | {{t:cli.commands.server.optionRepo}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
-<a id="cli-local-server-licence"></a>
-### 15.5 licence
-
-{{t:cli.commands.server.licence.description}}
-
-```bash
-rdc server licence <domain> [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--cert <file>` | {{t:cli.commands.server.install.optionCert}} | {{t:cli.docs.optionLabels.no}} | - |
-| `-m, --machine <name>` | {{t:cli.commands.server.optionMachine}} | {{t:cli.docs.optionLabels.no}} | - |
-| `--repo <name>` | {{t:cli.commands.server.optionRepo}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
-<a id="cli-local-server-licence-mint"></a>
-#### mint
-
-{{t:cli.commands.server.licence.mint.description}}
-
-```bash
-rdc server licence mint [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--request <file>` | {{t:cli.commands.server.licence.mint.optionRequest}} | {{t:cli.docs.optionLabels.yes}} | - |
-| `--out <file>` | {{t:cli.commands.server.licence.mint.optionOut}} | {{t:cli.docs.optionLabels.yes}} | - |
-
-
 <a id="cli-local-server-bundle"></a>
-### 15.6 bundle
+### 19.5 bundle
 
 {{t:cli.commands.server.bundle.description}}
 
@@ -3742,10 +3734,46 @@ rdc server bundle [options]
 | `--no-models` | {{t:cli.commands.server.bundle.optionNoModels}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
+<a id="cli-local-server-cert"></a>
+### 19.6 cert
+
+{{t:cli.commands.server.cert.description}}
+
+<a id="cli-local-server-cert-apply"></a>
+#### apply
+
+{{t:cli.commands.server.licence.description}}
+
+```bash
+rdc server cert apply <domain> [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--cert <file>` | {{t:cli.commands.server.install.optionCert}} | {{t:cli.docs.optionLabels.no}} | - |
+| `-m, --machine <name>` | {{t:cli.commands.server.optionMachine}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--repo <name>` | {{t:cli.commands.server.optionRepo}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-server-cert-mint"></a>
+#### mint
+
+{{t:cli.commands.server.licence.mint.description}}
+
+```bash
+rdc server cert mint [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--request <file>` | {{t:cli.commands.server.licence.mint.optionRequest}} | {{t:cli.docs.optionLabels.yes}} | - |
+| `--out <file>` | {{t:cli.commands.server.licence.mint.optionOut}} | {{t:cli.docs.optionLabels.yes}} | - |
+
+
 ---
 
 <a id="cli-local-group-update"></a>
-## 16. {{t:cli.docs.sectionTitles.update}}
+## 20. {{t:cli.docs.sectionTitles.update}}
 
 {{t:cli.commands.update.description}}
 
@@ -3766,12 +3794,12 @@ rdc update [options]
 ---
 
 <a id="cli-local-group-preview"></a>
-## 17. {{t:cli.docs.sectionTitles.preview}}
+## 21. {{t:cli.docs.sectionTitles.preview}}
 
 {{t:cli.commands.preview.description}}
 
 <a id="cli-local-preview-use"></a>
-### 17.1 use
+### 21.1 use
 
 {{t:cli.commands.preview.use.description}}
 
@@ -3785,7 +3813,7 @@ rdc preview use <name> [options]
 
 
 <a id="cli-local-preview-leave"></a>
-### 17.2 leave
+### 21.2 leave
 
 {{t:cli.commands.preview.leave.description}}
 
@@ -3799,7 +3827,7 @@ rdc preview leave [options]
 
 
 <a id="cli-local-preview-status"></a>
-### 17.3 status
+### 21.3 status
 
 {{t:cli.commands.preview.status.description}}
 
@@ -3809,14 +3837,32 @@ rdc preview status
 
 ---
 
-<a id="cli-local-group-credits"></a>
-## 18. {{t:cli.docs.sectionTitles.credits}}
+<a id="cli-local-group-legal"></a>
+## 22. {{t:cli.docs.sectionTitles.legal}}
+
+{{t:cli.commands.legal.groupDescription}}
+
+<a id="cli-local-legal-terms"></a>
+### 22.1 terms
+
+{{t:cli.commands.legal.description}}
+
+```bash
+rdc legal terms [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--json` | {{t:cli.options.json}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-legal-credits"></a>
+### 22.2 credits
 
 {{t:cli.commands.credits.description}}
 
-<a id="cli-local-credits"></a>
 ```bash
-rdc credits [options]
+rdc legal credits [options]
 ```
 
 | {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
@@ -3826,25 +3872,8 @@ rdc credits [options]
 
 ---
 
-<a id="cli-local-group-legal"></a>
-## 19. {{t:cli.docs.sectionTitles.legal}}
-
-{{t:cli.commands.legal.description}}
-
-<a id="cli-local-legal"></a>
-```bash
-rdc legal [options]
-```
-
-| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
-|------|-------------|----------|---------|
-| `--json` | {{t:cli.options.json}} | {{t:cli.docs.optionLabels.no}} | - |
-
-
----
-
 <a id="cli-local-group-version"></a>
-## 20. {{t:cli.docs.sectionTitles.version}}
+## 23. {{t:cli.docs.sectionTitles.version}}
 
 {{t:cli.commands.version.description}}
 
@@ -3861,7 +3890,7 @@ rdc version [options]
 ---
 
 <a id="cli-local-group-doctor"></a>
-## 21. {{t:cli.docs.sectionTitles.doctor}}
+## 24. {{t:cli.docs.sectionTitles.doctor}}
 
 {{t:cli.commands.doctor.description}}
 
@@ -3873,12 +3902,12 @@ rdc doctor
 ---
 
 <a id="cli-local-group-feedback"></a>
-## 22. {{t:cli.docs.sectionTitles.feedback}}
+## 25. {{t:cli.docs.sectionTitles.feedback}}
 
 {{t:cli.commands.feedback.description}}
 
 <a id="cli-local-feedback-list"></a>
-### 22.1 list
+### 25.1 list
 
 {{t:cli.commands.feedback.list.description}}
 
@@ -3892,7 +3921,7 @@ rdc feedback list [options]
 
 
 <a id="cli-local-feedback-report"></a>
-### 22.2 report
+### 25.2 report
 
 {{t:cli.commands.feedback.report.description}}
 
@@ -3910,7 +3939,7 @@ rdc feedback report [options]
 
 
 <a id="cli-local-feedback-show"></a>
-### 22.3 show
+### 25.3 show
 
 {{t:cli.commands.feedback.show.description}}
 
@@ -3921,12 +3950,12 @@ rdc feedback show <id>
 ---
 
 <a id="cli-local-group-tools"></a>
-## 23. {{t:cli.docs.sectionTitles.tools}}
+## 26. {{t:cli.docs.sectionTitles.tools}}
 
 {{t:cli.commands.tools.description}}
 
 <a id="cli-local-tools-install"></a>
-### 23.1 install
+### 26.1 install
 
 {{t:cli.commands.tools.install.description}}
 
@@ -3940,7 +3969,7 @@ rdc tools install <tool> [options]
 
 
 <a id="cli-local-tools-list"></a>
-### 23.2 list
+### 26.2 list
 
 {{t:cli.commands.tools.list.description}}
 
@@ -3951,12 +3980,12 @@ rdc tools list
 ---
 
 <a id="cli-local-group-ops"></a>
-## 24. {{t:cli.docs.sectionTitles.ops}}
+## 27. {{t:cli.docs.sectionTitles.ops}}
 
 {{t:cli.commands.ops.description}}
 
 <a id="cli-local-ops-up"></a>
-### 24.1 up
+### 27.1 up
 
 {{t:cli.commands.ops.up.description}}
 
@@ -3978,7 +4007,7 @@ rdc ops up [options]
 
 
 <a id="cli-local-ops-down"></a>
-### 24.2 down
+### 27.2 down
 
 {{t:cli.commands.ops.down.description}}
 
@@ -3993,7 +4022,7 @@ rdc ops down [options]
 
 
 <a id="cli-local-ops-status"></a>
-### 24.3 status
+### 27.3 status
 
 {{t:cli.commands.ops.status.description}}
 
@@ -4007,7 +4036,7 @@ rdc ops status [options]
 
 
 <a id="cli-local-ops-ssh"></a>
-### 24.4 ssh
+### 27.4 ssh
 
 {{t:cli.commands.ops.ssh.description}}
 
@@ -4024,7 +4053,7 @@ rdc ops ssh [options]
 
 
 <a id="cli-local-ops-setup"></a>
-### 24.5 setup
+### 27.5 setup
 
 {{t:cli.commands.ops.setup.description}}
 
@@ -4038,7 +4067,7 @@ rdc ops setup [options]
 
 
 <a id="cli-local-ops-check"></a>
-### 24.6 check
+### 27.6 check
 
 {{t:cli.commands.ops.check.description}}
 
@@ -4049,7 +4078,7 @@ rdc ops check
 ---
 
 <a id="cli-local-group-serve"></a>
-## 25. {{t:cli.docs.sectionTitles.serve}}
+## 28. {{t:cli.docs.sectionTitles.serve}}
 
 {{t:cli.commands.serve.description}}
 
@@ -4070,7 +4099,7 @@ rdc serve [options]
 ---
 
 <a id="cli-local-group-completion"></a>
-## 26. {{t:cli.docs.sectionTitles.completion}}
+## 29. {{t:cli.docs.sectionTitles.completion}}
 
 {{t:cli.commands.completion.description}}
 
