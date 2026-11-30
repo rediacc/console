@@ -9,8 +9,8 @@ tags:
 subcategory: account
 order: 7
 language: it
-sourceHash: "e2737639d22f9e8d"
-sourceCommit: "ec096ef1e75f63bf9aa50f634130b12e47cc3052"
+sourceHash: "56b125938e8e65dd"
+sourceCommit: "3ad6cebb0749ec28eb7cb4332eeceb948631aedc"
 ---
 
 # Abbonamento e licenze
