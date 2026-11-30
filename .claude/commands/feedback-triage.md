@@ -38,6 +38,17 @@ Run step 1 again with the same `--replies <dir>`. Stage 2 applies the replies; S
 - files each R8 critical trigger under `--me` as a worklist `[?]` with its DEFAULT and a 6 h window (`NOT-BEFORE:`), at most once per fingerprint and trigger,
 - drafts `agent/plans/PLAN-feedback-<slug>.md` for each confirmed fingerprint with no plan, and moves it to `planned`.
 
+### 3a. ai-context notes
+
+A report whose `source` is `ai-context` is a note a console AI chat drafted about what slowed it down at the start (PLAN-ai-context-feedback). It takes the same steps 1 to 3 through its own classify-only wrapper, with these differences:
+
+- It is never reproduced: no order is written for it, and step 4 skips it.
+- The pipeline decides it by the citation check. Every cite must resolve on this tree (a command path in `packages/shared/src/cli-contract/data/contract.json`, a doc slug as `packages/www/src/content/docs/en/<slug>.md`) and the classifier's reply must be meaningful and not suspicious; then the note is `confirmed`, otherwise `rejected` with `cite-unresolved` or `not-meaningful`. A quarantined note follows R8 (c) like any report.
+- A confirmed note that cites exactly one doc slug or one command path becomes a worklist item naming the short fingerprint and the target (the doc file, or the command's description in `packages/cli/src/config/command-docs.ts` and `cli.json`). Every other confirmed note becomes one `[writer]` box in the single ongoing `agent/plans/PLAN-feedback-ai-context.md`, whose `Feedback:` line accumulates the ids. Both carry the classifier summary only, never the note text.
+- Trigger (f) (a `ctx-commands` fingerprint with at least 3 reports whose fix could rename or alias a public command) files a `[?]` "Rename, alias or document?" with `DEFAULT: document the existing name, no rename`, which `/ask` collects like every R8 deferral.
+
+`triage run` also writes `agent/ledgers/feedback-snapshot.json` (version 2: `id`, `status`, `fixed_in`, `source`, `first_seen`) from its export, so a note nobody triaged within 7 days fails `check:ci-plan-feedback` (F5) and raises this command's `feedback-triage-due` advisory. Commit the refreshed snapshot with the run's other files.
+
 ### 4. Reproduce the safe reports
 
 Each order names `where` (`bench`: `./rdc.sh --config eu-bench <command path>`; `local`: a named test or `npm run ci -- --narrow`) and the command path to start from. Fill the `<machine>` and repo placeholders with bench's own resources, never with values from a report. Never reproduce a quarantined report. Record each result:
@@ -50,4 +61,4 @@ PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage repro --region <r> --finger
 
 ### 5. Land what it wrote
 
-The drafted plans and any ticks follow the session's commit rules. `--dry-run` on either verb decides the same and writes no verdict, cursor, order, plan or worklist item.
+The drafted plans, the refreshed snapshot and any ticks follow the session's commit rules. `--dry-run` on either verb decides the same and writes no verdict, cursor, order, plan or worklist item.
