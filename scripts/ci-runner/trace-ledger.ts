@@ -126,13 +126,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 1.6,
   },
   'check:ci-account-page-docs': {
-    tracedAt: '2026-11-30T11:59Z',
-    tree: '46bfe268f52d25d03c7cbafad73b03e86bda2789',
+    tracedAt: '2026-11-30T12:04Z',
+    tree: '705df763c586b262e704433971ff6cdf5f5ccffb',
     verdict: 'paths',
-    reads: 328,
+    reads: 380,
     listed: 21,
-    coveragePct: 2.2,
-    seconds: 9.9,
+    coveragePct: 2.5,
+    seconds: 45.9,
   },
   'check:ci-account-page-reachability': {
     tracedAt: '2026-11-29T17:59Z',

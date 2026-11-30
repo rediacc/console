@@ -121,30 +121,6 @@
       "kind": "no-header",
       "box": "H3",
       "reason": "The page has a row in web/src/lib/page-docs.ts but renders no PageHeader yet, so it shows no docs link; PLAN-page-docs H3 moves ConfigAdmin onto PageHeader."
-    },
-    {
-      "doc": "ai-console",
-      "kind": "pending-doc",
-      "box": "L1-L3",
-      "reason": "PLAN-page-docs D1-D3 wrote the English ai-console.md; its 12 translations arrive in boxes L1-L3, and the rows' anchors are already checked against the English source."
-    },
-    {
-      "doc": "portal-notifications",
-      "kind": "pending-doc",
-      "box": "L1-L3",
-      "reason": "PLAN-page-docs D1-D3 wrote the English portal-notifications.md; its 12 translations arrive in boxes L1-L3, and the rows' anchors are already checked against the English source."
-    },
-    {
-      "doc": "partner-portal",
-      "kind": "pending-doc",
-      "box": "L1-L3",
-      "reason": "PLAN-page-docs D1-D3 wrote the English partner-portal.md; its 12 translations arrive in boxes L1-L3, and the rows' anchors are already checked against the English source."
-    },
-    {
-      "doc": "admin-portal",
-      "kind": "pending-doc",
-      "box": "L1-L3",
-      "reason": "PLAN-page-docs D1-D3 wrote the English admin-portal.md; its 12 translations arrive in boxes L1-L3, and the rows' anchors are already checked against the English source."
     }
   ]
 }
