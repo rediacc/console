@@ -998,12 +998,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 12,
+      "open": 2,
+      "done": 13,
       "open_sigs": [
         "0b3ac46a",
-        "98989793",
-        "ffeeadb0"
+        "98989793"
       ],
       "done_sigs": [
         "224aaf47",
@@ -1017,7 +1016,8 @@
         "dc065423",
         "e361f90e",
         "e7798c73",
-        "f65305b1"
+        "f65305b1",
+        "ffeeadb0"
       ]
     },
     "agent/plans/PLAN-cloud-inventory.md": {
@@ -3013,22 +3013,22 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 11,
+      "open": 2,
+      "done": 16,
       "open_sigs": [
-        "00501d2c",
-        "14961e2b",
-        "502fbd51",
-        "5bfea3c5",
-        "8515108d",
         "c99b2f09",
         "dacb49c1"
       ],
       "done_sigs": [
+        "00501d2c",
         "0688df9d",
+        "14961e2b",
         "3baa14f3",
+        "502fbd51",
+        "5bfea3c5",
         "7d9308a5",
         "81a54669",
+        "8515108d",
         "a0d6db29",
         "a555b1a3",
         "aec3fc44",
@@ -5045,12 +5045,11 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 13,
+      "open": 2,
+      "done": 14,
       "open_sigs": [
         "1c7010fa",
-        "91d0fc23",
-        "d5902ddb"
+        "91d0fc23"
       ],
       "done_sigs": [
         "0c69c648",
@@ -5065,6 +5064,7 @@
         "b865822f",
         "c054243f",
         "cc17f34e",
+        "d5902ddb",
         "dbac7c2d"
       ]
     },
