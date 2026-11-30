@@ -71,8 +71,17 @@ const { hkdfSync, createDecipheriv } = require('node:crypto');
 let raw = '';
 process.stdin.on('data', (d) => { raw += d; });
 process.stdin.on('end', () => {
+  let m;
   try {
-    const m = JSON.parse(raw);
+    m = JSON.parse(raw);
+  } catch {
+    process.exit(2);
+  }
+  // A malformed answer is a broken check (exit 2), never "the code does not open the store".
+  for (const field of ['code', 'salt', 'serverSecret', 'wrappedCek']) {
+    if (typeof m[field] !== 'string' || m[field] === '') process.exit(2);
+  }
+  try {
     const slot = Buffer.from(hkdfSync('sha256', Buffer.from(m.code, 'utf8'),
       Buffer.from(m.salt, 'base64'), 'rediacc-recovery-slot-v1', 32));
     const ikm = Buffer.concat([slot, Buffer.from(m.serverSecret, 'base64')]);
@@ -83,8 +92,9 @@ process.stdin.on('end', () => {
     d.setAuthTag(all.subarray(all.length - 16));
     const cek = Buffer.concat([d.update(all.subarray(12, all.length - 16)), d.final()]);
     process.exit(cek.length === 32 ? 0 : 1);
-  } catch {
-    process.exit(1);
+  } catch (err) {
+    // Only an authentication failure of the wrapped key means the code is wrong.
+    process.exit(/authenticate/i.test(String(err && err.message)) ? 1 : 2);
   }
 });
 """
@@ -127,7 +137,7 @@ def _clean_env(env: Mapping[str, str]) -> dict[str, str]:
 
 
 def node_unwrap(material: dict, code: str) -> bool:
-    """True when `code` unwraps the CEK of `material` (a bootstrap-session answer). The code reaches the node child on stdin only."""
+    """True when `code` unwraps the CEK of `material` (a bootstrap-session answer), False when the wrapped key refuses it; a malformed answer or a broken child raises LoginError rather than reading as a wrong code (review b3d576e4.1). The code reaches the node child on stdin only."""
     payload = json.dumps(
         {
             "code": code,
@@ -148,7 +158,13 @@ def node_unwrap(material: dict, code: str) -> bool:
         check=False,
         env=_clean_env(os.environ),
     )
-    return done.returncode == 0
+    if done.returncode in (0, 1):
+        return done.returncode == 0
+    raise LoginError(
+        "the CEK unwrap check could not run (exit %d): the server answer or the child is broken, "
+        "so whether the stored code opens the store is unknown" % done.returncode,
+        rc=2,
+    )
 
 
 def _subprocess_capture(argv: Sequence[str], env: Mapping[str, str]) -> tuple[int, str]:

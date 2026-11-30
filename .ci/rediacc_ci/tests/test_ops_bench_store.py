@@ -169,6 +169,19 @@ process.stdout.write(JSON.stringify({ kdfParams: { salt: salt.toString('base64')
     assert bench_store.node_unwrap(material, NEW_CODE) is False
 
 
+@pytest.mark.parametrize("drop", ["serverSecret", "wrappedCek"])
+def test_node_unwrap_raises_on_a_malformed_answer_instead_of_reading_it_as_a_wrong_code(drop):
+    """Review b3d576e4.1: an answer missing a field is a broken check, so provision must not create a store over it."""
+    material = {
+        "kdfParams": {"salt": "AAAAAAAAAAAAAAAAAAAAAA=="},
+        "serverSecret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "wrappedCek": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    }
+    material.pop(drop)
+    with pytest.raises(login_bench.LoginError):
+        bench_store.node_unwrap(material, CODE)
+
+
 # ── status ───────────────────────────────────────────────────────────────
 
 
