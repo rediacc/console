@@ -40,7 +40,6 @@ import { policyPath } from '../lib/policy-paths.js';
 import { installSignalCleanup, removeTree, shared as runRoot } from '../lib/runtmp.js';
 import { spawnWatched } from './exec.js';
 import { GateCores } from './gate-cores.js';
-import { openLease, type RunnerLease } from './lease-client.js';
 import {
   CARRY_EXEMPT_REL,
   exemptRowsOf,
@@ -49,6 +48,7 @@ import {
   matchGlob,
   nameInputProblem,
 } from './input-hash.js';
+import { openLease, type RunnerLease } from './lease-client.js';
 import {
   type Attribution,
   type LockEntry,
@@ -1825,15 +1825,22 @@ export function moduleCacheRefusal(
   tracked: readonly string[],
   gitlinks: readonly string[] = []
 ): string | undefined {
+  // Fail closed: a submodule whose file list cannot be read (a safe.directory refusal, a broken checkout) could hide a config that sets fsModuleCache, so it refuses the trace rather than passing it.
+  const unlisted: string[] = [];
   const inSubmodules = gitlinks.flatMap((sm) => {
     const r = spawnSync('git', ['-C', path.join(root, sm), 'ls-files', '-z'], { encoding: 'utf8' });
-    return r.status === 0
-      ? r.stdout
-          .split('\0')
-          .filter(Boolean)
-          .map((f) => `${sm}/${f}`)
-      : [];
+    if (r.status !== 0) {
+      unlisted.push(sm);
+      return [];
+    }
+    return r.stdout
+      .split('\0')
+      .filter(Boolean)
+      .map((f) => `${sm}/${f}`);
   });
+  if (unlisted.length > 0) {
+    return `cannot list the tracked files of submodule(s) ${unlisted.join(', ')}, so a vitest config there that sets fsModuleCache cannot be ruled out; fix the checkout (git -C <submodule> ls-files) and trace again`;
+  }
   const files = [...tracked, ...inSubmodules]
     .filter((rel) => /(^|\/)vite(st)?\.config\.[cm]?[jt]s$/.test(rel))
     .flatMap((rel) => {
@@ -4001,6 +4008,13 @@ async function selftest(): Promise<number> {
       check(
         clean === undefined && planted?.startsWith('vitest.config.ts sets fsModuleCache') === true,
         `moduleCacheRefusal refuses a planted fsModuleCache config and passes it once removed (${planted ?? 'no refusal'})`
+      );
+      const unreadable = moduleCacheRefusal(cdir, ['vitest.config.ts'], ['no-such-submodule-dir']);
+      check(
+        unreadable?.startsWith(
+          'cannot list the tracked files of submodule(s) no-such-submodule-dir'
+        ) === true,
+        `review 09a82734.1: a submodule whose ls-files fails refuses the trace, never passes it (${unreadable ?? 'no refusal'})`
       );
     } finally {
       fs.rmSync(cdir, { recursive: true, force: true });
