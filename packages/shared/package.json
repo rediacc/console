@@ -238,6 +238,10 @@
       "types": "./dist/job-poll/*.d.ts",
       "default": "./dist/job-poll/*.js"
     },
+    "./vocabulary": {
+      "types": "./dist/vocabulary/index.d.ts",
+      "default": "./dist/vocabulary/index.js"
+    },
     "./ai-credits": {
       "types": "./dist/ai-credits/index.d.ts",
       "default": "./dist/ai-credits/index.js"
