@@ -105,6 +105,7 @@ import {
   type StartedJob,
   type TurnRecord,
   toolRequestId,
+  turnEffortOf,
   turnRecordOf,
 } from './ai-chat-tools.js';
 import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js';
@@ -541,6 +542,7 @@ export function registerAiRoutes(
       messages,
       context: ledgerOf(chatResultsOf(session, body.conversationId).list()),
       commandLineOf,
+      ...turnEffortOf(body, profile),
       ...(maxOutputTokens ? { maxOutputTokens } : {}),
       abortSignal: io.signal,
       emit: (event) => {

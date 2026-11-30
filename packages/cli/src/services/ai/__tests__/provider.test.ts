@@ -9,11 +9,16 @@
 
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { Profile } from '@rediacc/shared/ai';
+import type { EffortLevel, Profile } from '@rediacc/shared/ai';
 import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.generated';
 import { jsonSchema, streamText, tool } from 'ai';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { createProviderModel, guardedFetch, ProviderProfileError } from '../provider.js';
+import {
+  createProviderModel,
+  effortProviderOptions,
+  guardedFetch,
+  ProviderProfileError,
+} from '../provider.js';
 
 interface Recorded {
   method: string;
@@ -207,12 +212,15 @@ const echoNonce = tool({
   }),
 });
 
-async function runTurn(profile: Profile) {
+async function runTurn(profile: Profile, effort?: EffortLevel) {
+  const model = createProviderModel(profile, { fetch: toMock });
+  const providerOptions = effortProviderOptions(model, effort);
   const result = streamText({
-    model: createProviderModel(profile, { fetch: toMock }),
+    model,
     prompt: 'Call echo_nonce with nonce n-4242.',
     maxOutputTokens: 256,
     tools: { echo_nonce: echoNonce },
+    ...(providerOptions ? { providerOptions } : {}),
   });
   const parts: string[] = [];
   for await (const part of result.fullStream) parts.push(part.type);
@@ -286,6 +294,24 @@ describe('openai-chat profile', () => {
     await runTurn(openaiProfile({ authScheme: 'x-api-key' }));
     expect(recorded[0].headers['x-api-key']).toBe('sk-oai-mock');
     expect(recorded[0].headers.authorization).toBeUndefined();
+  });
+});
+
+describe('effort on the request (operator ruling 2026-11-30)', () => {
+  it('sends output_config.effort to Anthropic and reasoning_effort to an OpenAI-compatible endpoint', async () => {
+    await runTurn(anthropicProfile(), 'low');
+    expect(recorded[0].body.output_config).toEqual({ effort: 'low' });
+    recorded.length = 0;
+    await runTurn(openaiProfile(), 'high');
+    expect(recorded[0].body.reasoning_effort).toBe('high');
+  });
+
+  it('control: no effort, no field', async () => {
+    await runTurn(anthropicProfile());
+    expect(recorded[0].body.output_config).toBeUndefined();
+    recorded.length = 0;
+    await runTurn(openaiProfile());
+    expect(recorded[0].body.reasoning_effort).toBeUndefined();
   });
 });
 

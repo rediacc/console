@@ -4,24 +4,41 @@
  *
  * An Anthropic Messages profile asks `GET <baseURL>/models` (Anthropic's `GET /v1/models`), paging
  * with `after_id` while `has_more` holds; an OpenAI-compatible profile asks `GET <baseURL>/models`
- * once. Every request goes through the profile's guarded fetch (provider.ts): the D5 base URL
+ * once. The effort levels a model accepts come from the listing itself: Anthropic's
+ * `capabilities.effort.<level>.supported`, DeepSeek's `effort.supported_levels`; OpenAI's listing
+ * returns ids only, so a small curated overlay names its reasoning models. A model the provider
+ * reports nothing for offers no effort. Every request goes through the profile's guarded fetch (provider.ts): the D5 base URL
  * guard, the profile's auth header and no redirects. A refusal carries the provider's HTTP status
  * and error message, with the key and every header value cut out, and the key never appears in a
  * result.
  */
 import {
+  EFFORT_LEVELS,
+  type EffortLevel,
   isRediaccProfile,
   type ModelEntry,
   type ModelListResult,
   type Profile,
   validateProfile,
 } from '@rediacc/shared/ai';
+import { WK_OPENAI_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import { guardedFetch, ProviderProfileError } from './provider.js';
 
 type FetchFunction = typeof globalThis.fetch;
 
-/** The Anthropic API version the listing asks for; the SDK the chat runs on sends the same. */
-const ANTHROPIC_VERSION = '2023-06-01';
+/** The Anthropic API version the listing asks for: the current one, whose model objects carry `capabilities`. */
+export const ANTHROPIC_VERSION = '2026-10-21';
+
+/**
+ * OpenAI's reasoning models and the `reasoning_effort` levels they take. OpenAI's `GET /v1/models`
+ * returns ids only, so this short list is the one hand-kept source; a model id that starts with a
+ * listed family takes its levels.
+ */
+const OPENAI_REASONING_EFFORT: readonly [string, readonly EffortLevel[]][] = [
+  ['gpt-5', ['low', 'medium', 'high']],
+  ['o4-mini', ['low', 'medium', 'high']],
+  ['o3', ['low', 'medium', 'high']],
+];
 
 /** Models per Anthropic page (the endpoint's maximum is 1000). */
 const ANTHROPIC_PAGE_LIMIT = 1000;
@@ -45,6 +62,8 @@ interface ProviderModel {
   created_at?: unknown;
   created?: unknown;
   lifecycle?: unknown;
+  capabilities?: unknown;
+  effort?: unknown;
 }
 
 interface ProviderPage {
@@ -101,17 +120,63 @@ function createdAtOf(raw: ProviderModel): string | undefined {
   return undefined;
 }
 
+const isLevel = (value: unknown): value is EffortLevel =>
+  typeof value === 'string' && (EFFORT_LEVELS as readonly string[]).includes(value);
+
+/** Anthropic's `capabilities.effort`: each level an object whose `supported` says whether the model takes it. */
+function anthropicEffort(capabilities: unknown): EffortLevel[] {
+  const effort = (capabilities as { effort?: unknown } | null)?.effort;
+  if (!effort || typeof effort !== 'object') return [];
+  const levels = effort as Record<string, unknown>;
+  return EFFORT_LEVELS.filter(
+    (level) => (levels[level] as { supported?: unknown } | undefined)?.supported === true
+  );
+}
+
+/** DeepSeek's `effort.supported_levels`. */
+function listedEffort(effort: unknown): EffortLevel[] {
+  const levels = (effort as { supported_levels?: unknown } | null)?.supported_levels;
+  return Array.isArray(levels) ? EFFORT_LEVELS.filter((level) => levels.includes(level)) : [];
+}
+
+/** The curated OpenAI overlay's levels of `id`, or none. */
+function overlayEffort(id: string): EffortLevel[] {
+  const family = OPENAI_REASONING_EFFORT.find(
+    ([prefix]) => id === prefix || id.startsWith(`${prefix}-`)
+  );
+  return family ? [...family[1]] : [];
+}
+
+/** The effort levels the provider reports for one model; the overlay only for OpenAI itself. */
+export function effortOf(raw: ProviderModel, openaiOverlay: boolean): EffortLevel[] {
+  const reported = [...anthropicEffort(raw.capabilities), ...listedEffort(raw.effort)].filter(
+    isLevel
+  );
+  if (reported.length > 0) return EFFORT_LEVELS.filter((level) => reported.includes(level));
+  return openaiOverlay && typeof raw.id === 'string' ? overlayEffort(raw.id) : [];
+}
+
 /** One provider model as an entry, or null when it names no id. */
-function entryOf(raw: ProviderModel): ModelEntry | null {
+function entryOf(raw: ProviderModel, openaiOverlay: boolean): ModelEntry | null {
   if (typeof raw.id !== 'string' || raw.id === '') return null;
   const displayName = firstString(raw.display_name, raw.name);
   const createdAt = createdAtOf(raw);
+  const effort = effortOf(raw, openaiOverlay);
   return {
     id: raw.id,
     ...(displayName && displayName !== raw.id ? { displayName } : {}),
     ...(createdAt ? { createdAt } : {}),
     ...(raw.lifecycle === 'deprecated' ? { deprecated: true } : {}),
+    ...(effort.length > 0 ? { effort } : {}),
   };
+}
+
+/** Whether a profile is OpenAI's own API, the one endpoint the curated overlay speaks for. */
+function isOpenAi(profile: Profile): boolean {
+  return (
+    profile.preset === 'openai' ||
+    new URL(profile.baseURL).hostname === new URL(WK_OPENAI_API_BASE).hostname
+  );
 }
 
 /** The `<baseURL>/models` URL of a page. */
@@ -133,7 +198,7 @@ interface Page {
 }
 
 /** A provider's page body as entries, or the failure an unreadable body answers. */
-function parsePage(text: string, status: number): Page | Failure {
+function parsePage(text: string, status: number, openaiOverlay: boolean): Page | Failure {
   let body: ProviderPage;
   try {
     body = JSON.parse(text) as ProviderPage;
@@ -154,7 +219,9 @@ function parsePage(text: string, status: number): Page | Failure {
     };
   }
   const models = (body.data as unknown[])
-    .map((raw) => (raw && typeof raw === 'object' ? entryOf(raw as ProviderModel) : null))
+    .map((raw) =>
+      raw && typeof raw === 'object' ? entryOf(raw as ProviderModel, openaiOverlay) : null
+    )
     .filter((entry): entry is ModelEntry => entry !== null);
   const next =
     body.has_more === true && typeof body.last_id === 'string' ? body.last_id : undefined;
@@ -187,7 +254,7 @@ async function fetchPage(
       message: redacted(providerMessage(response.status, text), profile),
     };
   }
-  return parsePage(text, response.status);
+  return parsePage(text, response.status, isOpenAi(profile));
 }
 
 /** The checked profile and its guarded fetch, or the refusal of a profile that fails its check. */

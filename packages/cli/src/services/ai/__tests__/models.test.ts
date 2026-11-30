@@ -59,3 +59,77 @@ describe('listProviderModels', () => {
     expect(refused).toMatchObject({ ok: false, reason: 'profile-refused' });
   });
 });
+
+describe('effort levels from the listing (operator ruling 2026-11-30)', () => {
+  const capture = (body: unknown, seen: { init?: RequestInit }) =>
+    ((_input: string | URL, init?: RequestInit) => {
+      seen.init = init;
+      return Promise.resolve(Response.json(body));
+    }) as typeof globalThis.fetch;
+
+  it('reads Anthropic capabilities.effort and asks with the current API version', async () => {
+    const seen: { init?: RequestInit } = {};
+    const result = await listProviderModels(PROFILE, {
+      fetch: capture(
+        {
+          data: [
+            {
+              id: 'claude-opus-5-5',
+              capabilities: {
+                effort: {
+                  low: { supported: true },
+                  medium: { supported: true },
+                  high: { supported: true },
+                  xhigh: { supported: true },
+                  max: { supported: true },
+                },
+              },
+            },
+            { id: 'claude-old', capabilities: { effort: { low: { supported: false } } } },
+          ],
+          has_more: false,
+        },
+        seen
+      ),
+    });
+    expect(result.ok && result.models).toEqual([
+      { id: 'claude-opus-5-5', effort: ['low', 'medium', 'high', 'xhigh', 'max'] },
+      { id: 'claude-old' },
+    ]);
+    expect(new Headers(seen.init?.headers).get('anthropic-version')).toBe('2026-10-21');
+  });
+
+  it("reads DeepSeek's effort.supported_levels, and offers OpenAI's overlay only on OpenAI", async () => {
+    const deepseek: Profile = {
+      ...PROFILE,
+      format: 'openai-chat',
+      authScheme: 'bearer',
+      baseURL: 'https://api.deepseek.com',
+      headers: {},
+    };
+    const listed = await listProviderModels(deepseek, {
+      fetch: capture(
+        {
+          data: [{ id: 'deepseek-v4-pro', effort: { supported_levels: ['high', 'low', 'turbo'] } }],
+        },
+        {}
+      ),
+    });
+    expect(listed.ok && listed.models).toEqual([
+      { id: 'deepseek-v4-pro', effort: ['low', 'high'] },
+    ]);
+
+    const ids = { data: [{ id: 'gpt-5-mini' }, { id: 'gpt-4.1' }] };
+    const openai = await listProviderModels(
+      { ...deepseek, preset: 'openai' },
+      { fetch: capture(ids, {}) }
+    );
+    expect(openai.ok && openai.models).toEqual([
+      { id: 'gpt-5-mini', effort: ['low', 'medium', 'high'] },
+      { id: 'gpt-4.1' },
+    ]);
+    // Control: the same ids from another OpenAI-compatible host report no effort.
+    const other = await listProviderModels(deepseek, { fetch: capture(ids, {}) });
+    expect(other.ok && other.models).toEqual([{ id: 'gpt-5-mini' }, { id: 'gpt-4.1' }]);
+  });
+});

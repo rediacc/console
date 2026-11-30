@@ -85,9 +85,9 @@ export const PRESETS: readonly Preset[] = [
     label: 'DeepSeek',
     format: 'openai-chat',
     authScheme: 'bearer',
-    baseURLTemplate: 'https://api.deepseek.com/v1',
+    baseURLTemplate: 'https://api.deepseek.com',
     placeholders: [],
-    suggestedModel: 'deepseek-chat',
+    suggestedModel: 'deepseek-v4-pro',
     capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
   },
   {

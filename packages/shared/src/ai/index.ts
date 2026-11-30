@@ -32,6 +32,8 @@ export {
   type AuthScheme,
   type Capabilities,
   CapabilitiesSchema,
+  EFFORT_LEVELS,
+  type EffortLevel,
   PROFILE_FORMATS,
   type Profile,
   type ProfileCheck,

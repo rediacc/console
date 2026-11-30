@@ -15,6 +15,7 @@
  * events in place of a `tool_call`/`tool_result` pair.
  */
 
+import type { EffortLevel } from '@rediacc/shared/ai';
 import type { AiApprovalCommand, AiEvent } from '@rediacc/shared/cli-contract/wire';
 import {
   APICallError,
@@ -26,6 +27,7 @@ import {
 } from 'ai';
 import { clearConsumedToolResults } from './context-trim.js';
 import { decideFeedbackOffer, type FeedbackOfferDeps } from './feedback-offer.js';
+import { effortProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
 import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js';
 import { UI_TOOL_NAMES, uiEventOf, uiTools } from './ui-tools.js';
@@ -80,6 +82,8 @@ export interface AiTurnInput {
   context?: string;
   /** The command line a page shows for one tool call; absent or undefined: the page names the tool. */
   commandLineOf?: (name: string, input: unknown) => string | undefined;
+  /** The effort the turn asks the provider for; the provider's default when absent. */
+  effort?: EffortLevel;
 }
 
 function errorEvent(error: unknown): AiEvent {
@@ -241,6 +245,12 @@ class TurnFold {
   }
 }
 
+/** The `providerOptions` of a turn that asks for an effort, or nothing. */
+function effortOptionsOf(input: AiTurnInput): { providerOptions?: never } {
+  const options = effortProviderOptions(input.model, input.effort);
+  return (options ? { providerOptions: options } : {}) as { providerOptions?: never };
+}
+
 /** Run one chat turn, emitting `ai` events; resolves when the turn has ended, however it ended. */
 export async function runAiTurn(input: AiTurnInput): Promise<void> {
   const fold = new TurnFold(input);
@@ -255,6 +265,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       tools: { ...uiTools(), ...input.tools },
       stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
+      ...effortOptionsOf(input),
       // The customer's provider decides when to back off; a retry here would hide a rate limit from the page.
       maxRetries: 0,
       abortSignal: input.abortSignal,

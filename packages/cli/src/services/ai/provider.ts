@@ -20,6 +20,7 @@
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import {
+  type EffortLevel,
   isRediaccProfile,
   type Profile,
   type ProfileIssue,
@@ -157,6 +158,20 @@ export function guardedFetch(
       redirect: 'error',
     });
   };
+}
+
+/** The provider options of one model that ask for `effort`, keyed by the namespace its SDK reads. */
+export function effortProviderOptions(
+  model: LanguageModel,
+  effort: EffortLevel | undefined
+): Record<string, Record<string, string>> | undefined {
+  if (effort === undefined || typeof model === 'string') return undefined;
+  const namespace = model.provider.split('.')[0]?.trim() ?? '';
+  if (namespace === '') return undefined;
+  // Anthropic sends `output_config.effort`; an OpenAI-compatible endpoint `reasoning_effort`.
+  return namespace === 'anthropic'
+    ? { anthropic: { effort } }
+    : { [namespace]: { reasoningEffort: effort } };
 }
 
 /**

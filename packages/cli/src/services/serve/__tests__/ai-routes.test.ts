@@ -901,7 +901,7 @@ describe('POST /v1/ai/models', () => {
     expect(new URL(seen[0].url).searchParams.get('after_id')).toBeNull();
     expect(new URL(seen[1].url).searchParams.get('after_id')).toBe('claude-opus-5-5');
     expect(seen[0].headers['x-api-key']).toBe('sk-test');
-    expect(seen[0].headers['anthropic-version']).toBe('2023-06-01');
+    expect(seen[0].headers['anthropic-version']).toBe('2026-10-21');
   });
 
   it('asks an OpenAI-compatible endpoint once, with the bearer key and Unix-second dates', async () => {

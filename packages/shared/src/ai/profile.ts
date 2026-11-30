@@ -21,6 +21,14 @@ export const PROFILE_FORMATS = ['anthropic-messages', 'openai-chat'] as const;
 export type ProfileFormat = (typeof PROFILE_FORMATS)[number];
 
 export const AUTH_SCHEMES = ['x-api-key', 'bearer'] as const;
+
+/**
+ * Effort levels a request may ask for: Anthropic's `output_config.effort` takes all five, an
+ * OpenAI-compatible `reasoning_effort` the ones its model accepts. Which levels a model takes comes
+ * from the provider's own model listing (models.ts), never from the level list itself.
+ */
+export const EFFORT_LEVELS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+export type EffortLevel = (typeof EFFORT_LEVELS)[number];
 export type AuthScheme = (typeof AUTH_SCHEMES)[number];
 
 export const CapabilitiesSchema = z.strictObject({
@@ -44,6 +52,8 @@ export const ProfileSchema = z
     judgeModel: z.string().min(1).optional(),
     /** The output token cap of one chat turn on this profile (D11); the loop's default when absent. */
     maxOutputTokens: z.number().int().min(1).max(MAX_OUTPUT_TOKENS_CEILING).optional(),
+    /** The effort every chat on this profile asks for; the provider's own default when absent. */
+    effort: z.enum(EFFORT_LEVELS).optional(),
     headers: z.record(z.string().min(1), z.string()).optional(),
     capabilities: CapabilitiesSchema,
     preset: z.string().min(1).optional(),

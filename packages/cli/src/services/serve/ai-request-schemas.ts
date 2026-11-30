@@ -1,4 +1,5 @@
 /** The request bodies of the serve AI routes (ai-routes.ts), and the id shape every route body shares. */
+import { EFFORT_LEVELS } from '@rediacc/shared/ai';
 import { z } from 'zod';
 
 export const IdSchema = z
@@ -34,6 +35,8 @@ export const ChatRequestSchema = z.object({
     .optional(),
   /** The single-use forensics read ticket the Investigate page minted for this turn (D8). */
   forensicsTicket: z.string().min(1).max(2048).optional(),
+  /** The conversation's effort choice; overrides the profile's `effort` for this turn. */
+  effort: z.enum(EFFORT_LEVELS).optional(),
 });
 
 type ChatRequest = z.infer<typeof ChatRequestSchema>;

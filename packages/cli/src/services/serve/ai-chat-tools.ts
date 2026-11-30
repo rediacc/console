@@ -2,7 +2,7 @@
  * The chat half of ai-routes.ts: the tool-call jobs, the per-turn tool host, the tool set a turn hands the model, the grant open and the smoke refusal. Moved out so the route module stays under the line budget; the routes themselves and their request schemas stay in ai-routes.ts.
  */
 
-import { type AiConfigs, type Profile } from '@rediacc/shared/ai';
+import { type AiConfigs, type EffortLevel, type Profile } from '@rediacc/shared/ai';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import {
   type AiApprovalCommand,
@@ -322,6 +322,15 @@ export function chatTools(host: ChatToolHost): ToolSet {
     });
   }
   return withTurnMemo(tools, (name) => reads.has(name));
+}
+
+/** The effort of one turn: the conversation's choice, else the profile's default, else none. */
+export function turnEffortOf(
+  body: { effort?: EffortLevel },
+  profile: { effort?: EffortLevel }
+): { effort?: EffortLevel } {
+  const effort = body.effort ?? profile.effort;
+  return effort ? { effort } : {};
 }
 
 export function messagesOf(body: {

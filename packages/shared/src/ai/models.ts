@@ -9,7 +9,7 @@
  * listing is unavailable. The model stays free text either way.
  */
 import { WK_CLAUDE_HAIKU_MODEL } from '../config/well-known.generated.js';
-import type { ProfileFormat } from './profile.js';
+import type { EffortLevel, ProfileFormat } from './profile.js';
 
 /** One model a profile may name. */
 export interface ModelEntry {
@@ -20,6 +20,8 @@ export interface ModelEntry {
   createdAt?: string;
   /** The provider marks the model deprecated: still callable, headed for retirement. */
   deprecated?: boolean;
+  /** The effort levels the provider reports the model accepts; absent: the provider reports none, so no effort is offered. */
+  effort?: EffortLevel[];
 }
 
 /** Why a live listing gave no list. */
