@@ -276,6 +276,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
         },
         {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
           "id": "check:cli-examples",
           "evidence": "scripts/gen/validate-cli-examples.ts:170 (cite) agent/reviews/"
         }
@@ -563,6 +567,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
         }
       ],
       "notReaders": [
@@ -835,6 +843,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
         }
       ],
       "notReaders": [
@@ -1103,6 +1115,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
         }
       ],
       "notReaders": [
@@ -1428,6 +1444,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
         },
         {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
           "id": "check:test-workers",
           "evidence": "scripts/ci-runner/gates.lock.json:3383 (declared) lists .ci/config"
         }
@@ -1694,6 +1714,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
         },
         {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
           "id": "check:cli-examples",
           "evidence": "scripts/gen/validate-cli-examples.ts:156 (cite) agent/plans/PLAN-lint-rule-matrix-probe.md"
         }
@@ -1952,6 +1976,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
         },
         {
           "id": "check:cli-examples",
@@ -2237,6 +2265,10 @@
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
         },
         {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
+        },
+        {
           "id": "check:test-workers",
           "evidence": "scripts/ci-runner/gates.lock.json:3383 (declared) lists .ci/config"
         }
@@ -2454,6 +2486,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
         }
       ],
       "notReaders": [
@@ -2689,6 +2725,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
         }
       ],
       "notReaders": [
@@ -2924,6 +2964,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
         }
       ],
       "notReaders": [
@@ -3211,6 +3255,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
         }
       ],
       "notReaders": [
@@ -3482,6 +3530,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
         }
       ],
       "notReaders": [
@@ -3841,6 +3893,10 @@
         {
           "id": "check:ci-unverified-downloads",
           "evidence": "scripts/ci-runner/gates.lock.json:11996 (declared) names **"
+        },
+        {
+          "id": "check:ci-vocabulary-parity",
+          "evidence": "scripts/ci-runner/gates.lock.json:20157 (declared) names **"
         },
         {
           "id": "check:cli-docs",
