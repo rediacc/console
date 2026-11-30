@@ -3255,6 +3255,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-live-state-leases
 
+      - name: Portal and CLI share one vocabulary
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-vocabulary-parity
+
       # J3 (PLAN-backup-program): the backup-* account test files by themselves, so a
       # red backup path names itself in this step instead of hiding inside the
       # whole-suite step below.

@@ -3295,6 +3295,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.2,
     seconds: 2.2,
   },
+  'check:ci-vocabulary-parity': {
+    tracedAt: '2026-11-30T12:05Z',
+    tree: '46bfe268f52d25d03c7cbafad73b03e86bda2789',
+    verdict: 'paths',
+    reads: 3265,
+    listed: 11,
+    coveragePct: 27.9,
+    seconds: 89.2,
+  },
   'check:ci-watch-recipe': {
     tracedAt: '2026-11-24T18:33Z',
     tree: '04f5ed160c160aad282092bd54fd156e88db8ea2',

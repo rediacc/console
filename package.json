@@ -162,6 +162,7 @@
     "check:ci-account-page-reachability": "tsx scripts/gates/check-account-page-reachability.ts --selftest && tsx scripts/gates/check-account-page-reachability.ts",
     "check:ci-account-no-raw-fetch": "tsx scripts/gates/check-account-no-raw-fetch.ts --selftest && tsx scripts/gates/check-account-no-raw-fetch.ts",
     "check:ci-account-live-state-leases": "tsx scripts/gates/check-account-live-state-leases.ts --selftest && tsx scripts/gates/check-account-live-state-leases.ts",
+    "check:ci-vocabulary-parity": "tsx scripts/gates/check-vocabulary-parity.ts --selftest && tsx scripts/gates/check-vocabulary-parity.ts",
     "check:ci-account-no-node-env-routes": "tsx scripts/gates/check-account-no-node-env-routes.ts --selftest && tsx scripts/gates/check-account-no-node-env-routes.ts",
     "check:ci-account-server": "PYTHONPATH=.ci python3 -m rediacc_ci.private.run_account test",
     "check:ci-renet": "PYTHONPATH=.ci python3 -m rediacc_ci.private.run_renet quality",
