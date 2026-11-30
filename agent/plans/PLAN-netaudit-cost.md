@@ -119,4 +119,15 @@ NC1 floor series (renet dd92e719, gitlink febf4139; sudo on the dev host, rc 0; 
 - floor host 0.94% CI<=1.06
 - floor open-close, one path 1.16% CI<=1.60
 
-M1 to M3 pending.
+M1 (renet b37ca722, e2e binary sha256 c97ab733...0eb9; dev host, 24 CPU, cycles meter; `sudo ebpf-e2e.test -test.run 'TestEBPF_Netaudit' -test.v -test.timeout 20m` rc 0, 2026-11-30 19:39-19:44Z, load 3.1; evidence .ci/cache/pause/d778be9d/netaudit/):
+
+- loopback level 1 1.63% CI<=2.81 (limit 3%) verdict=pass
+- host level 1 0.22% CI<=2.53 (limit 3%) verdict=pass
+- loopback level 2 2.14% CI<=2.63 (limit 3%) verdict=pass
+- host level 2 2.30% CI<=2.58 (limit 3%) verdict=pass
+- open-close, one path 2.98% CI<=3.57 (limit 5%) verdict=pass
+- open-close, many paths 3.90% CI<=4.22 (limit 5%) verdict=pass
+- floor loopback -0.36% CI<=1.08, floor host 1.45% CI<=1.74, floor open-close 1.13% CI<=1.96 (not judged)
+- NETAUDIT_E2E_CONTROL=aa at load 8-12: rc 0, all six series within [-0.92%, 0.47%]; an earlier A/A run at load 15.8-18.5 failed two series with zero capture, so a contended host can fail a run on its own.
+
+M2 (rediacc11) failed on the harness, not the cost: Ubuntu 24.04 iperf3 3.16 exits 1 on SIGINT after a complete report, which e2eIperfStopErr (pkg/ebpf/netaudit_budget_iperf_test.go:169) treats as failure; re-run after the fix. M3 pending on the PR head CI.
