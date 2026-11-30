@@ -404,7 +404,7 @@
         },
         "bench-cli": {
           "what": "the CLI built from this tree against the bench account server",
-          "run": ["./rdc.sh --config eu-bench subscription status"]
+          "run": ["./rdc.sh --config eu-bench plan status"]
         },
         "deploy-bench": {
           "what": "the account Worker and its D1 migrations deployed from this tree to bench",

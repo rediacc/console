@@ -4108,13 +4108,21 @@ def test_a_battery_failure_skips_the_external_legs(
 @pytest.mark.parametrize(
     ("up", "want"),
     [
-        ("./rdc.sh ops up --basic", ({}, ["ops", "up", "--basic"])),
-        ("./rdc.sh ops up", ({}, ["ops", "up"])),
+        ("./rdc.sh --config dev ops up --basic", ({}, ["--config", "dev", "ops", "up", "--basic"])),
+        ("./rdc.sh --config dev ops up", ({}, ["--config", "dev", "ops", "up"])),
         (
-            "VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh ops up",
-            ({"VM_WORKERS": "11 12", "VM_CEPH_NODES": "21 22 23"}, ["ops", "up"]),
+            "VM_WORKERS='11 12' VM_CEPH_NODES='21 22 23' ./rdc.sh --config dev ops up",
+            (
+                {"VM_WORKERS": "11 12", "VM_CEPH_NODES": "21 22 23"},
+                ["--config", "dev", "ops", "up"],
+            ),
         ),
-        ("./rdc.sh ops up --os ubuntu-24.04", ({}, ["ops", "up", "--os", "ubuntu-24.04"])),
+        (
+            "./rdc.sh --config dev ops up --os ubuntu-24.04",
+            ({}, ["--config", "dev", "ops", "up", "--os", "ubuntu-24.04"]),
+        ),
+        # A bare `./rdc.sh ops up` runs under the production default config (review c124eedc.2).
+        ("./rdc.sh ops up", None),
         ("./rdc.sh ops up --basic, then group B as ct-tests.yml does", None),
         ("private/renet/bin/renet ops up --force", None),
         ("./rdc.sh ops down", None),
@@ -4164,7 +4172,7 @@ def test_a_running_fleet_with_smaller_disks_than_its_vm_dsk_is_refused_with_the_
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, size: int
 ) -> None:
     """Fleet run 12: worker .11 had been created at the default size, the leg's recipe asks VM_DSK=48, and the reuse ran suite 31 into `insufficient disk space`. A running VM is left alone by `ops up`, and like P3's fleet-os-mismatch nothing tears a running fleet down, so the leg is NOT_VERIFIED naming `ops down` and the recipe."""
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: size})
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
@@ -4174,7 +4182,10 @@ def test_a_running_fleet_with_smaller_disks_than_its_vm_dsk_is_refused_with_the_
     assert "fleet-disk-too-small" in leg["detail"]
     assert "%s has %.1f GiB of VM_DSK=48" % (WORKER, size / vm_check.GIB) in leg["detail"]
     assert NET + ".12 has" not in leg["detail"]
-    assert "`VM_DSK=48 ./rdc.sh ops down && VM_DSK=48 ./rdc.sh ops up`" in leg["detail"]
+    assert (
+        "`VM_DSK=48 ./rdc.sh --config dev ops down && VM_DSK=48 ./rdc.sh --config dev ops up`"
+        in leg["detail"]
+    )
     assert "never tears a running fleet down" in out
     assert world.bash_cmds == []
     assert not [c for c in world.rdc_calls() if c[:2] in (["ops", "up"], ["ops", "down"])]
@@ -4184,7 +4195,7 @@ def test_a_running_fleet_with_smaller_disks_than_its_vm_dsk_is_refused_with_the_
 def test_a_running_fleet_whose_disks_meet_vm_dsk_is_reused(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     world = make_world(
         tmp_path,
         running=TWO_WORKERS,
@@ -4206,7 +4217,7 @@ def test_a_superset_fleet_already_running_is_reused_when_its_disks_are_big_enoug
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Finding #162202f1: the 6-VM fleet left by the ceph legs runs every VM of a smaller fleet, so the leg runs on its own VMs and the extra VMs are left alone."""
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     disks = dict.fromkeys(SUPERSET, 48 * vm_check.GIB)
     world = make_world(tmp_path, running=SUPERSET, disks=disks)
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
@@ -4220,7 +4231,7 @@ def test_a_superset_fleet_missing_a_needed_vm_is_still_brought_up(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """CONTROL: running VMs that are not the ones the leg needs (.12 is missing) do not stand in for it, so the leg fails when `ops up` fails."""
-    _sized_two_workers(monkeypatch, "./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "./rdc.sh --config dev ops up")
     running = [BRIDGE, WORKER, NET + ".21", NET + ".22"]
     world = make_world(tmp_path, running=running, ops_up_rc=1)
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
@@ -4235,7 +4246,7 @@ def test_a_superset_fleet_with_a_small_disk_on_a_needed_vm_is_refused(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """CONTROL: the ceph fleet's workers carry the default disk (19.5 GiB), below VM_DSK=48, so a superset reuse is refused as fleet-disk-too-small. Disk size, not the extra VMs, is what failed fleet run 17's worker legs."""
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     disks = dict.fromkeys(SUPERSET, 48 * vm_check.GIB)
     disks[WORKER] = int(19.5 * vm_check.GIB)
     world = make_world(tmp_path, running=SUPERSET, disks=disks)
@@ -4279,7 +4290,7 @@ def test_a_fleet_whose_recipe_sets_no_vm_dsk_is_reused_without_a_disk_probe(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Every real recipe that brings up 192.168.111.11 now sets VM_DSK=48, so the no-VM_DSK case is a recipe of the test's own.
-    _sized_two_workers(monkeypatch, "./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "./rdc.sh --config dev ops up")
     world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: 18 * vm_check.GIB})
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     assert rc == vm_check.EXIT_VERIFIED, out
@@ -4290,7 +4301,7 @@ def test_a_fleet_whose_recipe_sets_no_vm_dsk_is_reused_without_a_disk_probe(
 def test_an_unreadable_root_disk_is_not_taken_for_a_big_one(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     world = make_world(tmp_path, running=TWO_WORKERS, disks={WORKER: None})
     rc, out, receipt = run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     assert rc == vm_check.EXIT_NOT_VERIFIED, out
@@ -4317,8 +4328,8 @@ def test_disk_floors_cover_the_workers_of_each_vm_dsk_plan_only() -> None:
     fleet = vm_check.trigger.Fleet(
         "f",
         ("192.168.111.1", "192.168.111.11", "192.168.112.5", "192.168.112.51"),
-        "./rdc.sh ops up --basic",
-        ("VM_DSK=64 VM_NET_BASE=192.168.112 VM_BRIDGE=5 ./rdc.sh ops up",),
+        "./rdc.sh --config dev ops up --basic",
+        ("VM_DSK=64 VM_NET_BASE=192.168.112 VM_BRIDGE=5 ./rdc.sh --config dev ops up",),
     )
     plans = vm_check.fleet_up_plans(fleet)
     assert plans is not None
@@ -4832,7 +4843,7 @@ def test_an_external_leg_command_runs_under_its_fleet_recipe_environment(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The leg's `bash -c` receives the fleet recipe's VM_DSK, so its e2e setup resets the fleet at the recipe's disk size and not the default."""
-    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh ops up")
+    _sized_two_workers(monkeypatch, "VM_DSK=48 ./rdc.sh --config dev ops up")
     world = make_world(tmp_path, running=TWO_WORKERS)
     run_areas(tmp_path, monkeypatch, world, {"multi-vm"})
     bash_envs = [e for c, e in zip(world.calls, world.envs, strict=True) if c[:2] == ["bash", "-c"]]
