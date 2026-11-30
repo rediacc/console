@@ -1,7 +1,14 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { getConfigDir } from '@rediacc/shared/paths';
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
+import { parseJsonText } from '../../utils/json-text.js';
 import { readStdinValue } from '../../utils/stdin.js';
+import { getEffectiveConfigName } from '../config/config-name.js';
 import { outputService } from '../core/output.js';
+import { getSubscriptionTokenFile } from './subscription-auth.js';
 
 /** Environment names of the headless login. Secrets are read from the environment or stdin, never argv. */
 export const LOGIN_EMAIL_ENV = 'REDIACC_LOGIN_EMAIL';
@@ -21,6 +28,33 @@ const BASE_SCOPES = [
 ] as const;
 // delegation:issue lets `rdc server install` mint the subscription's delegation cert (POST /delegation/issue). Like backup:manage it needs 2FA, so the fallback below drops both together.
 const PRIVILEGED_SCOPES = ['audit:write', 'backup:manage', 'delegation:issue'] as const;
+
+/** A login token lives this many days; the next login mints a fresh one (PLAN-ui-defect-classes Design 7). */
+export const LOGIN_TOKEN_DAYS = 30;
+
+/**
+ * The device key a login sends: a SHA-256 over the config's `id` and the token file the login
+ * writes, so one config (and a preview overlay, which has its own token file) is one key. The
+ * account server revokes the previous live token of the same user and key on each login. Built
+ * from identifiers only, never a secret; a config file that cannot be read keys on the token
+ * file alone.
+ */
+export function loginDeviceKey(
+  configName = getEffectiveConfigName(),
+  configDir = getConfigDir()
+): string {
+  let configId = '';
+  try {
+    const parsed = parseJsonText(readFileSync(join(configDir, `${configName}.json`), 'utf8')) as {
+      id?: unknown;
+    };
+    if (typeof parsed.id === 'string') configId = parsed.id;
+  } catch {
+    // No config file yet: the token file still names the slot the login fills.
+  }
+  const tokenFile = getSubscriptionTokenFile(configName, configDir);
+  return createHash('sha256').update(`rdc-login-device-v1|${configId}|${tokenFile}`).digest('hex');
+}
 
 export interface PasswordLoginInput {
   email: string;
@@ -261,6 +295,7 @@ export async function loginWithPassword(
   if (!subscriptionId) throw new ValidationError(t('commands.subscription.login.noSubscription'));
   const teamId = meResp.body.activeTeam?.id;
 
+  const deviceKey = loginDeviceKey();
   const mint = (scopes: readonly string[]) =>
     post<MintReply>(
       serverUrl,
@@ -269,6 +304,8 @@ export async function loginWithPassword(
         subscriptionId,
         name: 'CLI (headless login)',
         scopes,
+        deviceKey,
+        expiresInDays: LOGIN_TOKEN_DAYS,
         ...(teamId ? { teamId } : {}),
       },
       cookie

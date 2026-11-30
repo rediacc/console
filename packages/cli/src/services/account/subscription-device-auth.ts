@@ -11,6 +11,7 @@ import {
   type StoredSubscriptionToken,
   saveStoredSubscriptionToken,
 } from './subscription-auth.js';
+import { loginDeviceKey } from './subscription-password-auth.js';
 
 interface LicenseStatusResponse {
   subscriptionId?: string;
@@ -86,6 +87,8 @@ export async function authorizeSubscriptionViaDeviceCode(
     method: 'POST',
     noAuth: true,
     serverUrl,
+    // The config's device key: this login replaces the config's previous token on the server.
+    body: { deviceKey: loginDeviceKey() },
   });
 
   const { deviceCode, verificationUrl, interval, expiresIn } = initResult;

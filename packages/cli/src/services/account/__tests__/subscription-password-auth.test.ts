@@ -10,12 +10,21 @@ vi.mock('../../core/output.js', () => ({
   outputService: { warn: vi.fn(), info: vi.fn() },
 }));
 
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { outputService } from '../../core/output.js';
-import { loginWithPassword } from '../subscription-password-auth.js';
+import {
+  LOGIN_TOKEN_DAYS,
+  loginDeviceKey,
+  loginWithPassword,
+} from '../subscription-password-auth.js';
 
 interface Call {
   url: string;
   scopes?: string[];
+  deviceKey?: unknown;
+  expiresInDays?: unknown;
 }
 
 function reply(status: number, body: unknown, cookie?: string): Response {
@@ -35,8 +44,13 @@ function stubServer(refusal?: { status: number; body: unknown }): Call[] {
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string, init?: { body?: string }) => {
-      const body = init?.body ? (JSON.parse(init.body) as { scopes?: string[] }) : {};
-      calls.push({ url, scopes: body.scopes });
+      const body = init?.body ? (JSON.parse(init.body) as Omit<Call, 'url'>) : {};
+      calls.push({
+        url,
+        scopes: body.scopes,
+        deviceKey: body.deviceKey,
+        expiresInDays: body.expiresInDays,
+      });
       if (url.endsWith('/auth/login')) return reply(200, {}, 'sess');
       if (url.endsWith('/portal/me')) return reply(200, { subscription: { id: 'sub' } });
       mints += 1;
@@ -217,5 +231,44 @@ describe('loginWithPassword with several orgs', () => {
       loginWithPassword('https://srv', { email: 'a@b.c', password: 'p' })
     ).rejects.toThrow('commands.subscription.login.noSubscription');
     expect(mintUrls(urls)).toEqual([]);
+  });
+});
+
+describe('loginWithPassword bounds the token', () => {
+  it('every mint sends the config device key and a 30-day lifetime', async () => {
+    const calls = stubServer({ status: 403, body: { code: 'INSUFFICIENT_ORG_ROLE' } });
+    await loginWithPassword('https://srv', { email: 'a@b.c', password: 'p' });
+    const mints = calls.filter((c) => c.url.endsWith('/api-tokens'));
+    expect(mints).toHaveLength(2);
+    expect(LOGIN_TOKEN_DAYS).toBe(30);
+    for (const mint of mints) {
+      expect(mint.deviceKey).toMatch(/^[0-9a-f]{64}$/);
+      expect(mint.expiresInDays).toBe(30);
+    }
+    expect(mints[0]?.deviceKey).toBe(mints[1]?.deviceKey);
+  });
+});
+
+describe('loginDeviceKey', () => {
+  let dir = '';
+  afterEach(() => {
+    if (dir) rmSync(dir, { recursive: true, force: true });
+    dir = '';
+  });
+
+  it('is stable for one config, differs per config id and per config, and holds no secret', () => {
+    dir = mkdtempSync(join(tmpdir(), 'rdc-devkey-'));
+    writeFileSync(join(dir, 'one.json'), JSON.stringify({ id: 'cfg-1', secret: 'hunter2' }));
+    writeFileSync(join(dir, 'two.json'), JSON.stringify({ id: 'cfg-2' }));
+    const one = loginDeviceKey('one', dir);
+    expect(one).toMatch(/^[0-9a-f]{64}$/);
+    expect(loginDeviceKey('one', dir)).toBe(one);
+    expect(loginDeviceKey('two', dir)).not.toBe(one);
+    expect(one).not.toContain('cfg-1');
+    // The same id under another config name writes another token file, so it is another key.
+    writeFileSync(join(dir, 'three.json'), JSON.stringify({ id: 'cfg-1' }));
+    expect(loginDeviceKey('three', dir)).not.toBe(one);
+    // A config with no file yet still gets a key, from its token file.
+    expect(loginDeviceKey('absent', dir)).toMatch(/^[0-9a-f]{64}$/);
   });
 });

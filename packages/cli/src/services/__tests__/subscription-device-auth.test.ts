@@ -39,6 +39,7 @@ vi.mock('../account/subscription-auth.js', () => ({
   getSubscriptionServerUrl: mockGetSubscriptionServerUrl,
   saveStoredSubscriptionToken: mockSaveStoredSubscriptionToken,
   getSubscriptionScopeMismatch: mockGetSubscriptionScopeMismatch,
+  getSubscriptionTokenFile: () => '/cfg/api-token-test.json',
 }));
 
 vi.mock('node:child_process', () => ({
@@ -141,6 +142,11 @@ describe('authorizeSubscriptionViaDeviceCode', () => {
       orgName: 'Acme',
       teamId: 'team_1',
       teamName: 'Platform',
+    });
+    // The code request names the config, so the server replaces the config's previous login token.
+    expect(mockAccountServerFetch.mock.calls[0]?.[1]).toMatchObject({
+      method: 'POST',
+      body: { deviceKey: expect.stringMatching(/^[0-9a-f]{64}$/) },
     });
   });
 
