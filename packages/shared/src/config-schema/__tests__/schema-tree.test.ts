@@ -167,6 +167,7 @@ describe('schema tree review fixes (5ff74cd0)', () => {
 
   it('answers undefined for a pointer naming an inherited Object member', () => {
     const { root } = describeSchema(z.object({ a: z.string() }));
+    if (!root) throw new Error('no root');
     expect(schemaNodeAt(root, {}, '/constructor')).toBeUndefined();
     expect(schemaNodeAt(root, {}, '/toString')).toBeUndefined();
     expect(schemaNodeAt(root, {}, '/a')).toBeDefined();
