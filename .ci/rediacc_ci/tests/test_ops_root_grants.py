@@ -1103,3 +1103,19 @@ def test_an_edge_apply_never_posts_the_test_partner(env: dict) -> None:
         )
     finally:
         conn.close()
+
+
+def test_an_agent_bench_org_is_never_the_personal_org() -> None:
+    desired = mod.load_config(ROOT).desired(mod.select_targets(mod.load_config(ROOT), "edge-us")[0])
+    agent = "e1b2c3d4-0000-4000-8000-000000000009"
+    orgs = [
+        {"id": PERSONAL_ORG, "name": "Personal", "data_region": "eu", "profile_count": 0},
+        {"id": agent, "name": "Agent bench 2", "data_region": "eu", "profile_count": 0},
+    ]
+    report = mod.plan(mod.Snapshot({"id": ROOT_ID, "role": "customer"}, orgs), desired, "us", NOW)
+    assert "personal_org.ambiguous" not in [s["code"] for s in report["skipped"]]
+    assert agent[:8] not in repr(report)
+    # Control: two ordinary orgs still report ambiguous.
+    orgs[1]["name"] = "Agent benchmark"
+    control = mod.plan(mod.Snapshot({"id": ROOT_ID, "role": "customer"}, orgs), desired, "us", NOW)
+    assert [s["code"] for s in control["skipped"]] == ["personal_org.ambiguous"]

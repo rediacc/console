@@ -42,7 +42,14 @@ from typing import TYPE_CHECKING, Any
 from rediacc_ci import log, paths
 from rediacc_ci.core import wrangler
 from rediacc_ci.deploy import console_executor, deploy_record
-from rediacc_ci.ops import bench_preflight, executor_orgs, login_bench, root_login, totp
+from rediacc_ci.ops import (
+    bench_preflight,
+    bench_store,
+    executor_orgs,
+    login_bench,
+    root_login,
+    totp,
+)
 
 if TYPE_CHECKING:
     import pathlib
@@ -437,7 +444,9 @@ def plan(snapshot: Snapshot, desired: Mapping[str, Any], region: str, now: str) 
     personal = [
         o
         for o in snapshot.orgs
-        if o.get("id") not in (partner_id, bench_id) and int(o.get("profile_count") or 0) == 0
+        if o.get("id") not in (partner_id, bench_id)
+        and int(o.get("profile_count") or 0) == 0
+        and not bench_store.AGENT_ORG_PATTERN.match(str(o.get("name") or ""))
     ]
     if len(personal) > 1:
         ids = ", ".join(sorted(prefix(o.get("id")) for o in personal))
