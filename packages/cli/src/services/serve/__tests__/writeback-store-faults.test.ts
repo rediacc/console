@@ -23,7 +23,8 @@ await vi.hoisted(async () => {
 });
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { memoryPolicyHighWater } from '../../config/policy-record.js';
+import { mergePolicies } from '@rediacc/shared/policy';
+import { boundEffectivePolicy, memoryPolicyHighWater } from '../../config/policy-record.js';
 import { ConfigWriteFailedError } from '../../core/config-write-errors.js';
 import { ConfigChain, SessionConfigStore } from '../config-writeback.js';
 import { ConfigStoreError } from '../sessions.js';
@@ -169,7 +170,9 @@ describe('the policy record read answers', () => {
   }
 
   it('200 with policy null is no record', async () => {
-    await expect(openWith(() => reply({ policy: null }))).resolves.toBeDefined();
+    const store = await openWith(() => reply({ policy: null }));
+    // No record means the empty merge, not the seeded OPEN_POLICY the fake store also holds.
+    expect(boundEffectivePolicy(store.config)).toEqual(mergePolicies());
   });
 
   it('200 without the policy key is a malformed record, never read as no policy', async () => {

@@ -330,7 +330,7 @@ export class RemoteConfigAdapter {
       (error: unknown) => {
         if (error instanceof ConfigServerError && error.status === 404) {
           throw new ConfigServerError(
-            `The server has no policy route (GET /configs/${configId}/policy answered 404): ${error.message}`,
+            `The policy record was requested for config ${configId} (GET /configs/${configId}/policy) and the server answered 404, so it has no such route or does not know this config: ${error.message}`,
             404,
             error.code,
             error.newServerToken
