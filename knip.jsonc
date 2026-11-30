@@ -6,6 +6,21 @@
   // blank line. Gate: scripts/gates/check-knip-blockers.ts (+ knip's own
   // --treat-config-hints-as-errors catches ignores that stop matching anything).
   // In-code exceptions use `/** @public BLOCKER: <reason> */` JSDoc tags.
+  // AN EXPORT USED INSIDE ITS OWN FILE IS NOT DEAD, and in this repo it is
+  // usually load-bearing. `check-doc-region-parity.ts:297` matches
+  // /^export const (\w+Provider): Provider =/ -- the KEYWORD is part of the
+  // contract it verifies -- and the gate-header probe in
+  // `.ci/rediacc_ci/tests/gates/test_gate_gate_header.py` imports
+  // `analyzeGateHeader` from an embedded TypeScript snippet, which knip cannot
+  // see at all. Dropping those `export`s to satisfy knip broke both gates.
+  // This setting keeps the finding that matters -- an export used NOWHERE, not
+  // even in its own file, is still reported, which is how the genuinely dead
+  // `rel` helper in scripts/lib/repo-root.ts was found and removed.
+  // TOP LEVEL, NOT IN A WORKSPACE: knip 6.47 applied this key from the "."
+  // workspace to every workspace; 6.49 reads it per workspace and falls back to
+  // the top level, so left under "." it covered scripts/ only and 111 in-file
+  // uses in packages/cli and private/account read as unused exports.
+  "ignoreExportsUsedInFile": true,
   "workspaces": {
     ".": {
       "entry": [
@@ -73,17 +88,6 @@
         // Run BY PATH from scripts/gates/check-standalone-selftests.ts, like the one above.
         "scripts/lib/entry-point-selftest.ts"
       ],
-      // AN EXPORT USED INSIDE ITS OWN FILE IS NOT DEAD, and in this repo it is
-      // usually load-bearing. `check-doc-region-parity.ts:297` matches
-      // /^export const (\w+Provider): Provider =/ -- the KEYWORD is part of the
-      // contract it verifies -- and the gate-header probe in
-      // `.ci/rediacc_ci/tests/gates/test_gate_gate_header.py` imports
-      // `analyzeGateHeader` from an embedded TypeScript snippet, which knip cannot
-      // see at all. Dropping those `export`s to satisfy knip broke both gates.
-      // This setting keeps the finding that matters -- an export used NOWHERE, not
-      // even in its own file, is still reported, which is how the genuinely dead
-      // `rel` helper in scripts/lib/repo-root.ts was found and removed.
-      "ignoreExportsUsedInFile": true,
       "project": ["scripts/**/*.ts"],
       "ignoreBinaries": [
         // BLOCKER: .github/workflows/ops-cleanup-preview.yml runs `npx --no-install wrangler` against a global install it makes itself at the toolchain pin (WRANGLER_VERSION, --before the release-age window); the root workspace deliberately carries no wrangler dependency, since the Worker directories are not root workspaces
@@ -267,7 +271,9 @@
       "entry": [
         "tests/**/*.ts",
         // Run BY PATH: `npx playwright test --config playwright.live.config.ts`; knip only follows imports.
-        "playwright.live.config.ts"
+        "playwright.live.config.ts",
+        // Run BY PATH from .ci/rediacc_ci/ops/bench_store.py (SETUP_SCRIPT_PARTS, run under tsx from private/account/e2e), which no npm script names.
+        "scripts/bench-store-setup.ts"
       ],
       "project": [
         "**/*.ts"

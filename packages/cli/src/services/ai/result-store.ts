@@ -57,9 +57,6 @@ export function scopeKeyOf(principal: SessionPrincipal, conversationId: string):
   return JSON.stringify([principal.orgId, principal.teamId, principal.userId, conversationId]);
 }
 
-/** The handle shape the store mints: `r` and a decimal sequence number. */
-export const HANDLE_PATTERN = /^r[0-9]{1,6}$/;
-
 export class ResultStore {
   private readonly scopes = new Map<string, Scope>();
   private bytes = 0;
