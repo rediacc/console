@@ -19,7 +19,7 @@ behind `REDIACC_ALLOW_CLUSTER_OPS`; hidden `run` unchanged, absolutely agent-blo
 
 ## 1. The tree — AS BUILT (shape verified against the live CLI, 2026-07-13; counts re-pinned by plane-coverage.test.ts)
 
-This is no longer a target. It is a transcript of the shipped tree, generated from `packages/cli/scripts/command-tree.json` and checked in BOTH directions: every leaf below exists in the CLI, and every leaf in the CLI appears below. **241 contract commands** (127 machine-plane, 58 config-plane, 56 other; the counts `plane-coverage.test.ts` pins). `run` is hidden and held out of the contract.
+This is no longer a target. It is a transcript of the shipped tree, generated from `packages/cli/scripts/command-tree.json` and checked in BOTH directions: every leaf below exists in the CLI, and every leaf in the CLI appears below. **242 contract commands** (127 machine-plane, 58 config-plane, 57 other; the counts `plane-coverage.test.ts` pins): every runnable command, the leaves plus the parents that also run on their own. The tree below lists the 240 leaves `check-design-tree.ts` counts in `command-tree.json`, so the two parents that also run (`repo replicate` and `backup retention`) add no rows of their own. `run` is hidden and held out of the contract.
 
 ```
 rdc config:     init list show current delete set clear recover prune edit reconcile import-machine
@@ -65,7 +65,7 @@ rdc doctor | notices | update | version | legal credits | legal terms | completi
 
 ### 1.1 Where the shipped tree differs from the tree this section used to draw
 
-Forty-six differences. The first six are deliberate and each is traceable to a ruling. The seventh IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
+Forty-seven differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
 
 | Was drawn as | Shipped as | Why |
 |---|---|---|
