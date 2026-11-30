@@ -339,15 +339,16 @@ describe('AI transcripts', () => {
   const recorderOn = (fetchImpl: typeof fetch) =>
     createAiRecorder({ accountUrl: 'https://account.test', executorToken: 'rdt_x', fetchImpl });
 
-  it('records the transcript linearly by position, titled by the first message', async () => {
+  it('records the transcript as a chain of content ids, titled by the first message', async () => {
     const { posted, fetchImpl } = capture();
     const transcripts = new AiTranscripts(recorderOn(fetchImpl));
     const first = turn([{ role: 'user', content: 'list my machines\nand their repos' }]);
     await transcripts.opening(first);
     await transcripts.reply(first, 'Two machines.', 'model-a');
+    const root = transcriptMessageId('conv-1', null, 'user', 'list my machines\nand their repos');
     expect(posted.map((p) => [p.messageId, p.parentId, p.seq])).toEqual([
-      [transcriptMessageId('conv-1', 0), null, 0],
-      [transcriptMessageId('conv-1', 1), transcriptMessageId('conv-1', 0), 1],
+      [root, null, 0],
+      [transcriptMessageId('conv-1', root, 'assistant', 'Two machines.'), root, 1],
     ]);
     const ctx = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
     expect(await openAiTitle(CEK, ctx, posted[0]?.titleSealed as string)).toBe('list my machines');
@@ -363,7 +364,44 @@ describe('AI transcripts', () => {
         posted[1]?.body as string
       )
     ).toEqual({ role: 'assistant', text: 'Two machines.', model: 'model-a' });
-    expect(transcriptMessageId('conv-1', 0)).toMatch(/^m[0-9a-f]{32}$/);
+    expect(root).toMatch(/^m[0-9a-f]{32}$/);
+  });
+
+  it('records an edited message and everything after it as a new branch under the same parent', async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const asked = turn([{ role: 'user', content: 'list machines' }]);
+    await transcripts.opening(asked);
+    await transcripts.reply(asked, 'Two machines.', undefined);
+    const followUp = turn([
+      { role: 'user', content: 'list machines' },
+      { role: 'assistant', content: 'Two machines.' },
+      { role: 'user', content: 'restart mail' },
+    ]);
+    await transcripts.opening(followUp);
+    await transcripts.reply(followUp, 'Restarted.', undefined);
+    expect(posted).toHaveLength(4);
+
+    // The page edits the third message and resends: a sibling of it, then a reply under the sibling.
+    const edited = turn([
+      { role: 'user', content: 'list machines' },
+      { role: 'assistant', content: 'Two machines.' },
+      { role: 'user', content: 'restart nextcloud' },
+    ]);
+    await transcripts.opening(edited);
+    await transcripts.reply(edited, 'Restarted nextcloud.', undefined);
+    const [, reply, original, , sibling, branchReply] = posted;
+    expect(posted).toHaveLength(6);
+    expect(sibling).toMatchObject({ parentId: reply?.messageId, seq: 2 });
+    expect(sibling?.messageId).not.toBe(original?.messageId);
+    expect(original).toMatchObject({ parentId: reply?.messageId, seq: 2 });
+    expect(branchReply).toMatchObject({ parentId: sibling?.messageId, seq: 3 });
+
+    // A regeneration of the last reply is one more sibling at seq 3, under the same message.
+    await transcripts.reply(edited, 'Nextcloud restarted.', undefined);
+    expect(posted).toHaveLength(7);
+    expect(posted[6]).toMatchObject({ parentId: sibling?.messageId, seq: 3 });
+    expect(posted[6]?.messageId).not.toBe(branchReply?.messageId);
   });
 
   it('posts only the messages a previous turn did not deliver, and replays all after a restart', async () => {

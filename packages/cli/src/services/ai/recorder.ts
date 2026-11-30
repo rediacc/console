@@ -14,13 +14,14 @@
  * budget as the run recorder (serve/run-index.ts).
  *
  * {@link AiTranscripts} is what the chat route (serve/ai-routes.ts) records through. The chat body
- * carries the transcript as role and content pairs with no message ids, so the transcript is
- * recorded linearly: a message's id is fixed by its conversation and its position, its parent is
- * the message before it, and its seq is its position. Recording a position again is a replay the
- * store answers as a no-op, so an edited or regenerated message is not stored as a sibling: the
- * store keeps the first message recorded at that position. The route waits for a turn's opening
- * messages before the model runs, so a page that reloads mid-turn finds the turn's question stored;
- * the account's approval route does not depend on the row (a full store never blocks an approval).
+ * carries the transcript as role and content pairs with no message ids, so each message's id is a
+ * digest of its conversation, its parent's id, its role and its text: a chain, where the parent is
+ * the message before it and the seq is its position. Recording the same transcript again yields
+ * the same ids, which the store answers as no-ops; an edited message, or a regenerated reply, has
+ * a new id under the same parent at the same seq, so the store keeps it as a sibling, and every
+ * message after an edit follows on that new branch. The route waits for a turn's opening messages
+ * before the model runs, so a page that reloads mid-turn finds the turn's question stored; the
+ * account's approval route does not depend on the row (a full store never blocks an approval).
  */
 
 import { createHash, randomUUID } from 'node:crypto';
@@ -254,13 +255,35 @@ export interface TranscriptTurn {
 /** The longest title taken from a conversation's first message, in characters. */
 const TITLE_CHARS = 120;
 
-/** Conversations whose delivered length this executor remembers before it forgets the oldest. */
+/** Conversations whose delivered messages this executor remembers before it forgets the oldest. */
 const REMEMBERED_CONVERSATIONS = 1000;
 
-/** The id of the message at `index` of a conversation's linear transcript. */
-export function transcriptMessageId(conversationId: string, index: number): string {
-  const digest = createHash('sha256').update(`${conversationId}\u0000${index}`).digest('hex');
+/**
+ * The id of a transcript message: a digest of its conversation, its parent's id (null for the
+ * root), its role and its text. Only what the page sends back is hashed (never the model name), so
+ * a reply recorded at the end of one turn has the id the next turn computes for it.
+ */
+export function transcriptMessageId(
+  conversationId: string,
+  parentId: string | null,
+  role: 'user' | 'assistant',
+  text: string
+): string {
+  const digest = createHash('sha256')
+    .update(`${conversationId}\u0000${parentId ?? ''}\u0000${role}\u0000${text}`)
+    .digest('hex');
   return `m${digest.slice(0, 32)}`;
+}
+
+/** The ids of a turn's transcript, in order: each chained to the one before it. */
+function transcriptIds(turn: TranscriptTurn): string[] {
+  const ids: string[] = [];
+  for (const message of turn.messages) {
+    ids.push(
+      transcriptMessageId(turn.conversationId, ids.at(-1) ?? null, message.role, message.content)
+    );
+  }
+  return ids;
 }
 
 /** The first line of a conversation's first message, as its title. */
@@ -269,22 +292,23 @@ function titleOf(text: string): string {
 }
 
 /**
- * The linear transcripts of the chats this executor hosts (see the module doc). It remembers how
- * many leading messages of each conversation were delivered, so a turn posts only the messages a
- * previous turn on this executor did not; a restarted executor replays the whole transcript once,
- * and the store answers each replay as a no-op.
+ * The transcripts of the chats this executor hosts (see the module doc). It remembers which
+ * message ids of each conversation were delivered, so a turn posts only the messages from the
+ * first one no previous turn on this executor delivered: since an id chains every message before
+ * it, a delivered id means its whole prefix was delivered. A restarted executor replays the whole
+ * transcript once, and the store answers each replay as a no-op.
  */
 export class AiTranscripts {
   constructor(
     private readonly recorder: AiRecorder,
     private readonly remembered = REMEMBERED_CONVERSATIONS,
-    /** `${orgId}\0${userId}\0${conversationId}` -> leading messages known delivered. */
-    private readonly delivered = new Map<string, number>(),
+    /** `${orgId}\0${userId}\0${conversationId}` -> message ids known delivered. */
+    private readonly delivered = new Map<string, Set<string>>(),
     /** Told why a message of a turn was not delivered, so the turn can say so to its page. */
     private readonly onUndelivered?: (reason: string) => void
   ) {}
 
-  /** The same transcripts (one delivered-length map) with every undelivered message of a turn reported to `report`. */
+  /** The same transcripts (one delivered map) with every undelivered message of a turn reported to `report`. */
   reporting(report: (reason: string) => void): AiTranscripts {
     return new AiTranscripts(this.recorder, this.remembered, this.delivered, report);
   }
@@ -302,15 +326,18 @@ export class AiTranscripts {
     return `${turn.principal.orgId}\u0000${turn.principal.userId}\u0000${turn.conversationId}`;
   }
 
-  private known(turn: TranscriptTurn): number {
-    return this.delivered.get(this.keyOf(turn)) ?? 0;
+  private isDelivered(turn: TranscriptTurn, id: string): boolean {
+    return this.delivered.get(this.keyOf(turn))?.has(id) ?? false;
   }
 
-  private advance(turn: TranscriptTurn, length: number): void {
+  /** Remember `ids` as delivered, the conversation moving to the newest end of the bound. */
+  private remember(turn: TranscriptTurn, ids: readonly string[]): void {
+    if (ids.length === 0) return;
     const key = this.keyOf(turn);
-    if ((this.delivered.get(key) ?? 0) >= length) return;
+    const known = this.delivered.get(key) ?? new Set<string>();
+    for (const id of ids) known.add(id);
     this.delivered.delete(key);
-    this.delivered.set(key, length);
+    this.delivered.set(key, known);
     while (this.delivered.size > this.remembered) {
       const oldest = this.delivered.keys().next().value;
       if (oldest === undefined) break;
@@ -320,40 +347,46 @@ export class AiTranscripts {
 
   private record(
     turn: TranscriptTurn,
-    index: number,
+    place: { id: string; parentId: string | null; seq: number },
     body: AiMessageBody,
     firstText: string | undefined
   ): Promise<AiRecordOutcome> {
     return this.recorder.record({
       principal: turn.principal,
       conversationId: turn.conversationId,
-      messageId: transcriptMessageId(turn.conversationId, index),
-      parentId: index === 0 ? null : transcriptMessageId(turn.conversationId, index - 1),
-      seq: index,
+      messageId: place.id,
+      parentId: place.parentId,
+      seq: place.seq,
       body,
-      ...(index === 0 && firstText !== undefined ? { title: titleOf(firstText) } : {}),
+      ...(place.seq === 0 && firstText !== undefined ? { title: titleOf(firstText) } : {}),
       cekGeneration: turn.key.cekGeneration,
       cek: turn.key.cek,
     });
   }
 
   /**
-   * Record the turn's messages this executor has not delivered yet. Resolves once each was
-   * delivered or given up on; never rejects.
+   * Record the turn's messages from the first one this executor has not delivered. Resolves once
+   * each was delivered or given up on; never rejects.
    */
   async opening(turn: TranscriptTurn): Promise<void> {
-    const from = Math.min(this.known(turn), turn.messages.length);
+    const ids = transcriptIds(turn);
+    let from = ids.findIndex((id) => !this.isDelivered(turn, id));
+    if (from === -1) from = ids.length;
     const first = turn.messages[0]?.content;
-    const pending = turn.messages
-      .slice(from)
-      .map((message, offset) =>
-        this.record(turn, from + offset, { role: message.role, text: message.content }, first)
+    const pending = turn.messages.slice(from).map((message, offset) => {
+      const seq = from + offset;
+      return this.record(
+        turn,
+        { id: ids[seq] as string, parentId: ids[seq - 1] ?? null, seq },
+        { role: message.role, text: message.content },
+        first
       );
+    });
     const outcomes = await Promise.all(pending);
     const failed = outcomes.findIndex((outcome) => !outcome.delivered);
     const refused = outcomes[failed];
     if (refused) this.undelivered(refused);
-    this.advance(turn, failed === -1 ? turn.messages.length : from + failed);
+    this.remember(turn, ids.slice(from, failed === -1 ? ids.length : from + failed));
   }
 
   /**
@@ -368,14 +401,18 @@ export class AiTranscripts {
   /** Record the assistant's reply after the turn's messages; never rejects. */
   async reply(turn: TranscriptTurn, text: string, model: string | undefined): Promise<void> {
     if (text === '') return;
-    const index = turn.messages.length;
+    const parentId = transcriptIds(turn).at(-1) ?? null;
+    const id = transcriptMessageId(turn.conversationId, parentId, 'assistant', text);
     const outcome = await this.record(
       turn,
-      index,
+      { id, parentId, seq: turn.messages.length },
       { role: 'assistant', text, ...(model ? { model } : {}) },
       undefined
     );
     this.undelivered(outcome);
-    if (outcome.delivered && this.known(turn) >= index) this.advance(turn, index + 1);
+    // Remembered only on top of a delivered prefix, so a later turn never skips an undelivered parent.
+    if (outcome.delivered && (parentId === null || this.isDelivered(turn, parentId))) {
+      this.remember(turn, [id]);
+    }
   }
 }
