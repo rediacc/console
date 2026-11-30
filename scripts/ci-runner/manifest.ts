@@ -26745,8 +26745,7 @@ export const GATES: readonly GateSpec[] = [
   },
   {
     id: 'check:ci-account-page-docs',
-    run:
-      'tsx scripts/gates/check-account-page-docs.ts --selftest && tsx scripts/gates/check-account-page-docs.ts',
+    run: 'tsx scripts/gates/check-account-page-docs.ts --selftest && tsx scripts/gates/check-account-page-docs.ts',
     gate: true,
     paths: [
       '.ci/config/account-page-docs.json',
@@ -27164,8 +27163,7 @@ export const GATES: readonly GateSpec[] = [
   },
   {
     id: 'check:ci-account-bounded-lists',
-    run:
-      'tsx scripts/gates/check-account-bounded-lists.ts --selftest && tsx scripts/gates/check-account-bounded-lists.ts',
+    run: 'tsx scripts/gates/check-account-bounded-lists.ts --selftest && tsx scripts/gates/check-account-bounded-lists.ts',
     gate: true,
     paths: [
       '.ci/config/account-bounded-lists.json',

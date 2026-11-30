@@ -647,16 +647,20 @@ export function schemaNodeAt(
   let node: SchemaNode | undefined = root;
   const walked: string[] = [];
   for (const segment of segments) {
-    const resolved: SchemaNode = resolveNode(node, getByPointer(doc, buildPointer(walked)));
-    if (resolved.kind === 'object')
-      node = Object.hasOwn(resolved.fields, segment) ? resolved.fields[segment] : undefined;
-    else if (resolved.kind === 'record') node = resolved.value;
-    else if (resolved.kind === 'array') node = resolved.element;
-    else return undefined;
+    node = childNode(resolveNode(node, getByPointer(doc, buildPointer(walked))), segment);
     if (!node) return undefined;
     walked.push(segment);
   }
   return node;
+}
+
+/** The child of a resolved container node under one pointer segment; undefined for a leaf or an absent field. */
+function childNode(resolved: SchemaNode, segment: string): SchemaNode | undefined {
+  if (resolved.kind === 'object')
+    return Object.hasOwn(resolved.fields, segment) ? resolved.fields[segment] : undefined;
+  if (resolved.kind === 'record') return resolved.value;
+  if (resolved.kind === 'array') return resolved.element;
+  return undefined;
 }
 
 /**

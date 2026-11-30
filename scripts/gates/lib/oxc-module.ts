@@ -36,7 +36,9 @@ export function lineAt(src: string, offset: number): number {
 export function sourceFiles(dir: string, base: string): string[] {
   const out: string[] = [];
   if (!fs.existsSync(dir))
-    throw new Error(`VACUOUS: ${dir} does not exist, so there are no source files to scan under it`);
+    throw new Error(
+      `VACUOUS: ${dir} does not exist, so there are no source files to scan under it`
+    );
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
     const abs = path.join(dir, ent.name);
     if (ent.isDirectory()) {
