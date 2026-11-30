@@ -148,6 +148,16 @@ control(
     True,
 )
 control(
+    "a CamelCase component's kebab-case test: ai-chat-page.test.tsx tests AiChat.tsx",
+    R.related_test("web/src/pages/__tests__/ai-chat-page.test.tsx", "web/src/pages/AiChat.tsx"),
+    True,
+)
+control(
+    "CONTROL: the CamelCase split stays whole tokens (mail-chatter.test.tsx does not test AiChat.tsx)",
+    R.related_test("web/src/__tests__/mail-chatter.test.tsx", "web/src/pages/AiChat.tsx"),
+    False,
+)
+control(
     "CONTROL: the stem stays a whole token (test_radio.py does not test io.py)",
     R.related_test("tests/test_radio.py", "src/io.py"),
     False,

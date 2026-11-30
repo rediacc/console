@@ -3546,6 +3546,14 @@ def related_test(test_path, anchored):
     # A migration's number is no part of its test's name (`0090_partner_org.sql` is tested by `partner-org-migration.test.ts`).
     bare = _NUMERIC_PREFIX_RE.sub("", bare)
     stems = {stem} | ({bare} if len(bare) >= 4 else set())
+    # A component file is named in CamelCase and its test in kebab case (`AiChat.tsx` is tested by `ai-chat-page.test.tsx`): the stem split at each lower-to-upper boundary is read too.
+    camel = (
+        re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", pathlib.PurePosixPath(anchored).stem)
+        .lower()
+        .replace("-", "_")
+    )
+    if camel != stem and len(camel) >= 4:
+        stems.add(camel)
     # The stem stands as a whole token of the test's name: `io` is not in `test_radio.py`.
     return any(
         s and re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(s), name) is not None
