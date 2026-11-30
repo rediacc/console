@@ -229,6 +229,19 @@ Read effect: rows read for a default list page drop from every row of the owner 
 
 Not covered: a sort the client picks other than the default (for example API tokens by name) still sorts the owner's rows in a temporary B-tree; an index per sortable column would multiply write cost for a rarely used order.
 
+### Review: the last unbounded list reads (2026-11-30, migration 0139)
+
+What changed: four portal reads that returned every row of the tenant now read one page or an aggregate.
+
+- `GET /portal/security/sessions` reads at most 100 refresh-token rows and 100 CLI logins of the user, newest first, through `refresh_tokens(user_id, created_at, token_hash)` (replacing the `user_id` index) and the new `api_tokens(created_by_user_id, created_at, id)`, and answers `total` from two `COUNT`s.
+- `GET /portal/org/members` is a keyset page through the new `org_memberships(org_id, joined_at, id)`.
+- `GET /portal/backup-storage` sums the lineage rows per store in one `GROUP BY` and returns no lineage row; `GET /portal/backup-storage/lineages` pages them through the new `backup_lineage_usage(subscription_id, updated_at, id)`. The GUID filter binds one JSON parameter however many GUIDs it names, so the 100-parameter limit never applies.
+- `GET /portal/subscription` computes the licence summary once instead of twice, cuts its list to 100 entries (the ones that need action first) with the counts still over every repository, and reads only licence events through `event_log(subscription_id, type, timestamp, id)` (replacing the `subscription_id` index).
+
+Write cost: `api_tokens` gains one index row per insert, about 32 inserts a day for a heavy tenant once executor tokens count, so under 40 index writes a day. `org_memberships` gains one per member added, under one a day. `backup_lineage_usage` gains one per insert and one per update, because `updated_at` moves on each backup and GC pass: 5 to 10 updates a day per lineage, 50 a day for the typical tenant's five lineages and about 120 for the heavy tenant's twelve. The two replaced indexes cost nothing extra. Total: under 100 extra writes a day typical and under 200 heavy, inside the 500 and 5,000 budgets. Storage: about 100 B per index entry, under 10 KB per typical tenant.
+
+Read effect: the sessions dialog of a user with 2,000 CLI logins read 2,000 token rows; it now reads at most 100 of each kind plus two index counts. The summary still reads every licence event of the subscription to find each repository's newest state; making it proportional to the repository count needs a per-repository state row maintained on issue, renewal and retirement, which is a design change of its own.
+
 ## Phase C: questions
 
 The operator rulings above supersede the (rec) marks below; Q1-Q8 are answered.
