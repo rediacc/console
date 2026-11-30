@@ -16,7 +16,7 @@
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import type { ModelMessage, ToolSet } from 'ai';
 import { modelOutputOf } from '../ai/tool-results.js';
-import { approvalResultOf, toolResultEventOf } from '../ai/tools.js';
+import { approvalResultOf, COMMAND_REJECTED, toolResultEventOf } from '../ai/tools.js';
 
 /** The code of a resumed call whose approval grant is gone, so nothing ran. */
 export const AI_APPROVAL_SPENT = 'AI_APPROVAL_SPENT';
@@ -51,7 +51,7 @@ async function outputOf(
   if (!execute) {
     return {
       status: 'refused',
-      code: 'COMMAND_REJECTED',
+      code: COMMAND_REJECTED,
       reason: `There is no ${toolName} tool to resume.`,
     };
   }
