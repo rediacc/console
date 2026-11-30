@@ -85,6 +85,10 @@ class Fake:
         self.url_has_email = True
         self.mail_carries_next = True
         self.last_next = None
+        self.refused_next = None
+        self.refuse_approval_next = True
+        self.forced_mail_next = None
+        self.approve_bodies = []
         self.device_deleted = False
         self.spawned: list[list[str]] = []
         self.jobs: list[FakeJob] = []
@@ -147,8 +151,13 @@ class Fake:
         tail = path.split("/api/v1", 1)[1]
         if tail == "/auth/magic-link":
             assert jar  # the request and the verify share one jar (the ml_bind cookie)
+            nxt = body.get("next")
+            if nxt and nxt.startswith("/account/authorize") and self.refuse_approval_next:
+                self.calls.append("magic-link-refused")
+                self.refused_next = nxt
+                return 400, {"error": "next names an approval page"}
             self.calls.append("magic-link")
-            self.last_next = body.get("next")
+            self.last_next = nxt
             self.magic_jars.append(jar)
             return 200, {}
         if tail == "/auth/magic-link/verify":
@@ -167,6 +176,9 @@ class Fake:
         if tail == "/device-codes/%s/approve" % USER_CODE:
             assert jar
             self.calls.append("POST approve")
+            self.approve_bodies.append(body)
+            if body != {"method": "typed"}:
+                return 400, {"approved": False}
             return self.approve_status, {"approved": self.approve_status == 200}
         self.calls.append("%s %s" % (method, tail))
         if tail == "/licenses/free":
@@ -239,8 +251,9 @@ class Fake:
             self.device_deleted = True
         if "FROM captured_emails WHERE recipient" in sql and sql.startswith("SELECT text_body"):
             link = "open https://x/account/magic-link/verify?token=abc_DEF-1"
-            if self.last_next and self.mail_carries_next:
-                link += "&next=" + urllib.parse.quote(self.last_next, safe="")
+            mail_next = self.forced_mail_next or self.last_next
+            if mail_next and self.mail_carries_next:
+                link += "&next=" + urllib.parse.quote(mail_next, safe="")
             return [{"text_body": link}] if self.mail else []
         if sql.startswith("SELECT count(*)"):
             return [{"n": 2}]
@@ -310,6 +323,7 @@ def test_happy_path_order_and_evidence(capsys):
         "status",
         "register-spawn",
         "GET authorize",
+        "magic-link-refused",
         "magic-link",
         "POST verify",
         "GET /portal/terms",
@@ -613,10 +627,12 @@ def test_handoff_runs_register_under_the_throwaway_config_with_the_email():
     assert argv[:2] == ["--config", "ftr-20261111103000"]
     assert argv[2:6] == ["subscription", "register", "--email", fake.email]
     assert argv[-2:] == ["--server", ftr.BENCH_ORIGIN]
-    assert fake.last_next == "/account/authorize?code=%s&email=%s" % (
+    assert fake.refused_next == "/account/authorize?code=%s&email=%s" % (
         USER_CODE,
         urllib.parse.quote(fake.email, safe=""),
     )
+    assert fake.last_next is None
+    assert fake.approve_bodies == [{"method": "typed"}]
     assert fake.jobs[0].killed
 
 
@@ -644,13 +660,20 @@ def test_a_url_with_an_unencoded_email_fails_the_check():
     assert ftr.handoff_url_check(good.replace(USER_CODE, "nope"), email)
 
 
-def test_a_magic_link_without_next_fails_the_step(capsys):
+def test_a_handoff_mail_that_still_carries_next_fails_the_step(capsys):
     fake = Fake()
-    fake.mail_carries_next = False
+    fake.forced_mail_next = "/account/authorize?code=x"
     assert go(fake) == 1
     out = capsys.readouterr().out
-    assert re.search(r"STEP 6b handoff rc=1 .*magic link next=''", out)
-    assert fake.calls.count("POST verify") == 1  # step 5 only; the handoff never verified
+    assert re.search(r"STEP 6b handoff rc=1 .*magic link next=.* want none", out)
+
+
+def test_a_server_that_accepts_an_approval_page_as_next_fails_the_step(capsys):
+    fake = Fake()
+    fake.refuse_approval_next = False
+    assert go(fake) == 1
+    out = capsys.readouterr().out
+    assert re.search(r"STEP 6b handoff rc=1 .*want 400", out)
 
 
 def test_a_register_process_that_fails_fails_the_step(capsys):
