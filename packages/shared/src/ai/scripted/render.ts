@@ -63,7 +63,17 @@ function stepLines(steps: ScriptStep[], resumed: ReadonlySet<string> = new Set()
   const lines: StreamLine[] = [];
   let inputTokens = 0;
   let outputTokens = 0;
-  let skipping = resumed.size > 0;
+  // Skip up to the held call only when the script holds one of the resumed calls; a resume naming
+  // no held call of this script renders the script as a fresh turn rather than an empty one.
+  const holdsResumed = steps.some((step) =>
+    step.parts.some(
+      (part) =>
+        part.type === 'tool-call' &&
+        part.outcome.kind === 'approval' &&
+        resumed.has(part.toolCallId)
+    )
+  );
+  let skipping = holdsResumed;
   for (const step of steps) {
     inputTokens += step.usage.inputTokens;
     outputTokens += step.usage.outputTokens;

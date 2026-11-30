@@ -86,15 +86,20 @@ describe('scripted AI provider', () => {
     expect(ais.filter((a) => a.type === 'approval_required')).toHaveLength(0);
     expect(ais.filter((a) => a.type === 'tool_call' && a.toolCallId === heldId)).toHaveLength(1);
     expect(ais.some((a) => a.type === 'tool_result' && a.toolCallId === heldId)).toBe(true);
-    // Text streamed before the hold is not replayed on the resume turn.
-    const firstText = first.flatMap((l) =>
-      l.kind === 'ai' && l.ai.type === 'text_delta' ? [l.ai.text] : []
-    );
-    const resumedText = ais.flatMap((a) => (a.type === 'text_delta' ? [a.text] : []));
-    expect(firstText.join('') === '' || !resumedText.join('').startsWith(firstText.join(''))).toBe(
-      true
-    );
+    // Text streamed before the hold is not replayed on the resume turn (the approval script
+    // streams text before its hold, so this check can fail).
+    const firstText = first
+      .flatMap((l) => (l.kind === 'ai' && l.ai.type === 'text_delta' ? [l.ai.text] : []))
+      .join('');
+    expect(firstText.length).toBeGreaterThan(0);
+    const resumedText = ais.flatMap((a) => (a.type === 'text_delta' ? [a.text] : [])).join('');
+    expect(resumedText.includes(firstText.trim())).toBe(false);
     for (const line of resumed) expect(StreamLineSchema.safeParse(line).success).toBe(true);
+  });
+
+  it('renders a fresh turn when the resume names no held call of the script (control)', () => {
+    const script = getScript('approval');
+    expect(scriptStreamLines(script, new Set(['no-such-call']))).toEqual(scriptStreamLines(script));
   });
 
   it('ends the turn at an approval request without a tool result', () => {
