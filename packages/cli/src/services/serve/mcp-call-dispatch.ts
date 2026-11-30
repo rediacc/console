@@ -6,6 +6,10 @@
  * config, counted as one running dispatch until it settles, and its outcome is audited whenever it ends, also after the call
  * has answered a job handle. The call waits at most `windowMs`: a run that has started a job by then is {@link HandedBack}, one
  * that has not is {@link WindowPassed}, and either way the dispatch keeps running.
+ *
+ * Every dispatch is a row of the account's run index under its request id, as a `/v1/command` run is (server.ts): the AI
+ * chat's "Used in this session" panel, a reopened reply's output and the context note's trace all read that row by the id
+ * `toolRequestId` gives (bench verification 2026-11-30: chat runs had no row, so none of the three found one).
  */
 
 import type { AiToolRun, requestOf } from '../ai/tools.js';
@@ -42,6 +46,45 @@ export interface DispatchCall {
   onJobStarted?: (jobId: string, machine: string | undefined) => void;
   /** The request's single-use forensics read ticket, handed to the dispatch (PLAN-forensics-investigation D8). */
   forensicsTicket?: ForensicsTicket;
+  /** The console config session of a chat on the caller's own config, whose key seals the run's output tail. */
+  configSessionId?: string;
+}
+
+/** The run index state a settled dispatch ends in (server.ts `runStateOf`). */
+function runStateOf(outcome: DispatchOutcome): 'detached' | 'cancelled' | 'succeeded' | 'failed' {
+  const { result } = outcome;
+  if (result.state === 'running') return 'detached';
+  if (result.state === 'cancelled') return 'cancelled';
+  return result.success ? 'succeeded' : 'failed';
+}
+
+/**
+ * The run index row of one dispatch, or undefined when the executor keeps no index. The tail is sealed under the caller's
+ * own session key; a grant-bound call (an agent grant names no console session) records its row with no tail.
+ */
+function beginRun(
+  call: DispatchCall,
+  pathKey: string,
+  target: { machine: string | undefined; repo: string | undefined }
+) {
+  const { deps, handle, requestId, configSessionId } = call;
+  const { principal } = handle;
+  const ownSession = handle.grantId === '';
+  return deps.runIndex?.begin({
+    principal,
+    runId: requestId,
+    pathKey,
+    ...present('machine', target.machine),
+    ...present('repo', target.repo),
+    cek: () => {
+      if (!ownSession) return Promise.resolve(undefined);
+      try {
+        return deps.sessions.cekBytes(deps.sessions.sessionForExec(principal, configSessionId));
+      } catch {
+        return Promise.resolve(undefined);
+      }
+    },
+  });
 }
 
 /** `{[key]: value}` when `value` is present, else nothing: keeps the optional audit fields out of the branch count. */
@@ -127,6 +170,10 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
     });
     const recordsIntent = !!deps.audit && !isReadOnlyCommand(entry);
     if (recordsIntent) await recordStarted(deps, event({ outcome: 'started' }));
+    const indexed = beginRun(call, entry.pathKey, {
+      machine: machineName,
+      repo: targetFrom(entry.repoOption, entry.repoPositional, request.params, request.positionals),
+    });
 
     let job: { jobId: string; machine: string | undefined } | undefined;
     const dispatched = call.busy.track(() =>
@@ -145,10 +192,32 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
         ...(run.background ? { background: true } : {}),
         onJobStarted: (jobId, machine) => {
           job = { jobId, machine };
+          indexed?.job(jobId, machine);
           call.onJobStarted?.(jobId, machine);
         },
-        onEvent: run.onEvent,
+        onEvent: (event) => {
+          if (event.type === 'step_start' && event.name) indexed?.step(event.name);
+          run.onEvent(event);
+        },
       })
+    );
+    // The row ends whenever the dispatch does, also after the call answered a job handle; it never fails the call.
+    void dispatched.then(
+      (outcome) =>
+        indexed?.end({
+          state: runStateOf(outcome),
+          exitCode: outcome.result.exitCode,
+          ...present('errorCode', outcome.result.errorCode),
+          stdout: outcome.stdout,
+          stderr: outcome.stderr,
+        }),
+      (error: unknown) =>
+        indexed?.end({
+          state: 'failed',
+          exitCode: 1,
+          stderr:
+            error instanceof Error ? error.message : 'The executor failed to run this command.',
+        })
     );
     // The outcome is audited whenever the dispatch ends, also after the call answered a job handle; a job handed back after a `started` record is recorded by the poll that ends it.
     const audited = dispatched.then(async (outcome) => {

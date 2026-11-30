@@ -1,0 +1,138 @@
+/**
+ * The run index row of an AI chat tool call (bench verification 2026-11-30): the dispatcher both the
+ * chat tools and the hosted MCP call run through records each dispatch under its request id, the id
+ * `toolRequestId` gives, as `/v1/command` records its runs. Without the row the "Used in this
+ * session" panel reads no line, a reopened reply has no output to show, and the context note's trace
+ * is empty, so the leave card never appears.
+ */
+
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../config/network-id-discovery.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../config/network-id-discovery.js')>()),
+  ensureRepositoryNetworkId: vi.fn(() => Promise.resolve(7)),
+}));
+vi.mock('../../config/config-resources.js', () => ({
+  configService: {
+    resetResourceView: vi.fn(),
+    getRepository: vi.fn((name: string) =>
+      Promise.resolve({ repositoryGuid: `guid-${name}`, credential: 'set', networkId: 7 })
+    ),
+    getLanguage: vi.fn(() => Promise.resolve('en')),
+    applyDefaults: vi.fn((options: Record<string, unknown>) => Promise.resolve(options)),
+    setRuntimeConfig: vi.fn(),
+    getLocalConfig: vi.fn(() => Promise.resolve({ machines: {}, repositories: {} })),
+    getLocalMachine: vi.fn((name: string) =>
+      Promise.resolve({ ip: '10.0.0.1', user: 'root', name })
+    ),
+    getUserEmail: vi.fn(() => Promise.resolve('executor@rediacc.test')),
+    getTeam: vi.fn(() => Promise.resolve('executor-team')),
+    getCurrent: vi.fn(() =>
+      Promise.resolve({
+        state: {},
+        resources: {
+          repositories: {
+            alpha: { grand: 'base', tags: { base: {} }, placement: { machine: 'm1' } },
+          },
+        },
+      })
+    ),
+  },
+}));
+
+process.env.REDIACC_TELEMETRY_DISABLED = '1';
+
+import type { ExecuteOptions, ExecuteResult, Executor } from '../../executor/types.js';
+import { toolRequestId } from '../ai-chat-tools.js';
+import { prepareCommand } from '../command-dispatch.js';
+import { dispatcher } from '../mcp-call-dispatch.js';
+
+const principal = { userId: 'u1', orgId: 'o1', userEmail: 'u1@customer.test' };
+const CEK = new Uint8Array(32).fill(7);
+
+function fakeIndex() {
+  const handle = { runId: '', step: vi.fn(), job: vi.fn(), end: vi.fn(() => Promise.resolve()) };
+  const begin = vi.fn((run: { runId?: string }) => {
+    handle.runId = run.runId ?? 'minted';
+    return handle;
+  });
+  return { index: { begin, endJob: vi.fn() }, begin, handle };
+}
+
+function call(
+  executor: Executor,
+  index: ReturnType<typeof fakeIndex>['index'],
+  extra: { grantId?: string; configSessionId?: string } = {}
+) {
+  const sessions = {
+    sessionForExec: vi.fn((_p: unknown, id?: string) => id ?? 'latest-session'),
+    cekBytes: vi.fn((id: string | undefined) => Promise.resolve(id ? CEK : undefined)),
+  };
+  const run = dispatcher(
+    {
+      deps: {
+        executor,
+        auth: { canWriteAudit: () => Promise.resolve({ ok: true }) },
+        runIndex: index,
+        sessions,
+      },
+      busy: { track: <T>(fn: () => Promise<T>) => fn() },
+      handle: { grantId: extra.grantId ?? '', config: {}, principal },
+      requestId: toolRequestId('conv-1', 'call-1'),
+      windowMs: 10_000,
+      ...(extra.configSessionId ? { configSessionId: extra.configSessionId } : {}),
+    } as never,
+    { params: {}, positionals: { ref: 'alpha' } } as never
+  );
+  return {
+    sessions,
+    done: run({
+      prepared: prepareCommand('repo status', {}, { ref: 'alpha' }),
+      onEvent: () => {},
+      background: false,
+    } as never),
+  };
+}
+
+const ok: Executor = {
+  execute: (_options: ExecuteOptions): Promise<ExecuteResult> =>
+    Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: 'alpha is up' }),
+};
+
+describe('the run index row of a chat tool call', () => {
+  it('begins under the tool call request id and ends with the outcome and output', async () => {
+    const { index, begin, handle } = fakeIndex();
+    const { done, sessions } = call(ok, index, { configSessionId: 'console-session' });
+    await done;
+    await vi.waitFor(() => expect(handle.end).toHaveBeenCalledTimes(1));
+    expect(begin).toHaveBeenCalledTimes(1);
+    expect(begin.mock.calls[0]?.[0]).toMatchObject({
+      principal,
+      runId: 'conv-1:call-1',
+      pathKey: 'repo status',
+      repo: 'alpha',
+    });
+    expect(handle.end.mock.calls[0]?.[0]).toMatchObject({ state: 'succeeded', exitCode: 0 });
+    // The tail is sealed under the console session the chat named.
+    const cek = (begin.mock.calls[0]?.[0] as { cek: () => Promise<Uint8Array | undefined> }).cek;
+    expect(await cek()).toBe(CEK);
+    expect(sessions.sessionForExec).toHaveBeenCalledWith(principal, 'console-session');
+  });
+
+  it('ends a dispatch that threw as failed', async () => {
+    const { index, handle } = fakeIndex();
+    const broken: Executor = { execute: () => Promise.reject(new Error('ssh refused')) };
+    await call(broken, index).done.catch(() => undefined);
+    await vi.waitFor(() => expect(handle.end).toHaveBeenCalledTimes(1));
+    expect(handle.end.mock.calls[0]?.[0]).toMatchObject({ state: 'failed', exitCode: 1 });
+  });
+
+  it('control: a grant-bound call is indexed with no key to seal its tail', async () => {
+    const { index, begin } = fakeIndex();
+    const { done, sessions } = call(ok, index, { grantId: 'grant-1' });
+    await done;
+    const cek = (begin.mock.calls[0]?.[0] as { cek: () => Promise<Uint8Array | undefined> }).cek;
+    expect(await cek()).toBeUndefined();
+    expect(sessions.cekBytes).not.toHaveBeenCalled();
+  });
+});

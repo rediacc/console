@@ -103,6 +103,28 @@ describe('replyFold', () => {
       error: { code: 'AI_PROVIDER_ERROR', message: 'The AI provider answered 429: slow down' },
     });
   });
+
+  it('keeps the command line the page showed, arguments included, on the stored run', () => {
+    const fold = replyFold('conv-1');
+    fold.take({
+      type: 'tool_call',
+      toolCallId: 'c1',
+      name: 'repo_list',
+      input: { machine: 'hostinger' },
+      commandLine: 'rdc repo list --machine hostinger',
+    });
+    fold.take({ type: 'tool_result', toolCallId: 'c1', ok: true, output: { rows: 17 } });
+    expect(fold.extras().runs).toEqual([
+      {
+        toolCallId: 'c1',
+        runId: 'conv-1:c1',
+        pathKey: 'repo list',
+        commandLine: 'rdc repo list --machine hostinger',
+        ok: true,
+        rows: 17,
+      },
+    ]);
+  });
 });
 
 describe('messagesOf', () => {
@@ -174,7 +196,14 @@ describe('transcriptOf', () => {
         {
           role: 'assistant',
           content: '',
-          runs: [{ toolCallId: 'c1', tool: 'repo_list', ok: false }],
+          runs: [
+            {
+              toolCallId: 'c1',
+              tool: 'repo_list',
+              commandLine: 'rdc repo list --machine hostinger',
+              ok: false,
+            },
+          ],
           error: { message: 'boom' },
         },
       ],
@@ -184,7 +213,15 @@ describe('transcriptOf', () => {
     expect(transcript[1]).toEqual({
       role: 'assistant',
       content: '',
-      runs: [{ toolCallId: 'c1', runId: 'conv-1:c1', pathKey: 'repo list', ok: false }],
+      runs: [
+        {
+          toolCallId: 'c1',
+          runId: 'conv-1:c1',
+          pathKey: 'repo list',
+          commandLine: 'rdc repo list --machine hostinger',
+          ok: false,
+        },
+      ],
       error: { message: 'boom' },
     });
   });

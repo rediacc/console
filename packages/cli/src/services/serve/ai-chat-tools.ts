@@ -47,6 +47,8 @@ export const NO_GRANT_OVERRIDES = { allowGrandRepos: false, allowClusterOps: fal
 export interface ChatSession {
   handle: AgentGrantHandle;
   sources: AiConfigs;
+  /** The console config session a chat on the caller's own config runs under; its key seals each run's tail. */
+  configSessionId?: string;
 }
 
 /** The model a chat runs on, and the profile it came from (the judge reads the profile). */
@@ -225,6 +227,7 @@ async function runChatTool(
       handle,
       requestId: toolRequestId(host.conversationId, call.toolCallId),
       windowMs: TOOL_WINDOW_MS,
+      ...(host.session.configSessionId ? { configSessionId: host.session.configSessionId } : {}),
       onJobStarted: (jobId, machine) => jobs.started(jobId, machine),
       ...(host.forensicsTicket ? { forensicsTicket: host.forensicsTicket } : {}),
     },

@@ -281,7 +281,7 @@ export function registerAiRoutes(
       config: helpers.requestScopedConfig(config) ?? config,
     };
     const sources = await profileSources(principal, config, configSessionId);
-    return { session: { handle, sources } };
+    return { session: { handle, sources, ...(configSessionId ? { configSessionId } : {}) } };
   }
 
   async function profileSources(

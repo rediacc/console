@@ -58,6 +58,11 @@ const AiRunRefSchema = z.strictObject({
   toolCallId: z.string().min(1),
   runId: z.string().min(1),
   pathKey: z.string().min(1),
+  /**
+   * The command line the call ran (`rdc repo list --machine hostinger`), so a reopened reply shows
+   * the same step as the live one; absent on a ref recorded before the line was kept.
+   */
+  commandLine: z.string().min(1).max(4000).optional(),
   /** Whether the command succeeded; absent on a ref recorded before the outcome was kept. */
   ok: z.boolean().optional(),
   /** The row count of its result view, when it had one. */

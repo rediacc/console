@@ -27,6 +27,8 @@ const ChatRunSchema = z.object({
   toolCallId: z.string().min(1).max(200),
   pathKey: z.string().min(1).max(200).optional(),
   tool: z.string().min(1).max(200).optional(),
+  /** The command line the page showed for it, which the stored reply keeps. */
+  commandLine: z.string().min(1).max(4000).optional(),
   ok: z.boolean().optional(),
   rows: z.number().int().nonnegative().optional(),
 });

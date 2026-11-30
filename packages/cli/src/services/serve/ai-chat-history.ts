@@ -8,7 +8,7 @@
  * as the stored body of each transcript message.
  *
  * Out: {@link replyFold} folds the turn's events into what the stored reply carries: its text, the
- * commands it ran (each named by its run index id), the failure its `error` event reported, and
+ * commands it ran (each named by its run index id, with the command line the page showed), the failure its `error` event reported, and
  * the unverified-facts mark (fact-guard.ts).
  */
 
@@ -97,6 +97,7 @@ function runRefsOf(conversationId: string, runs: readonly ChatRun[] | undefined)
         toolCallId: run.toolCallId,
         runId: toolRequestId(conversationId, run.toolCallId),
         pathKey,
+        ...(run.commandLine ? { commandLine: run.commandLine } : {}),
         ...(run.ok === undefined ? {} : { ok: run.ok }),
         ...(run.rows === undefined ? {} : { rows: run.rows }),
       },
@@ -137,8 +138,10 @@ class ReplyFold {
 
   take(event: AiEvent): void {
     if (event.type === 'text_delta') this.textSoFar += event.text;
-    else if (event.type === 'tool_call') this.called(event.toolCallId, event.name);
-    else if (event.type === 'tool_result') this.answered(event.toolCallId, event.ok, event.output);
+    else if (event.type === 'tool_call') {
+      this.called(event.toolCallId, event.name, event.commandLine);
+    } else if (event.type === 'tool_result')
+      this.answered(event.toolCallId, event.ok, event.output);
     else if (event.type === 'present' && event.toolCallId === UNVERIFIED_CARD_ID) {
       this.unverified.add(true);
     } else if (event.type === 'error') {
@@ -149,14 +152,18 @@ class ReplyFold {
     }
   }
 
-  /** A registry tool's call is a run; the result query and the UI tools name no contract command. */
-  private called(toolCallId: string, name: string): void {
+  /**
+   * A registry tool's call is a run, kept with the command line the page showed for it; the result
+   * query and the UI tools name no contract command.
+   */
+  private called(toolCallId: string, name: string, commandLine: string | undefined): void {
     const pathKey = pathKeyOfTool(name);
     if (!pathKey) return;
     this.runs.set(toolCallId, {
       toolCallId,
       runId: toolRequestId(this.conversationId, toolCallId),
       pathKey,
+      ...(commandLine ? { commandLine } : {}),
     });
   }
 

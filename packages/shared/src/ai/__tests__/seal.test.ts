@@ -41,7 +41,16 @@ describe('sealed AI messages', () => {
     const failed: AiMessageBody = {
       role: 'assistant',
       text: '',
-      runs: [{ toolCallId: 'call-2', runId: 'run-2', pathKey: 'repo list', ok: true, rows: 17 }],
+      runs: [
+        {
+          toolCallId: 'call-2',
+          runId: 'run-2',
+          pathKey: 'repo list',
+          commandLine: 'rdc repo list --machine hostinger',
+          ok: true,
+          rows: 17,
+        },
+      ],
       error: { code: 'AI_PROVIDER_ERROR', message: 'The AI provider answered 429: rate limited' },
       unverified: true,
     };
