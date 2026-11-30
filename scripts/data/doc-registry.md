@@ -1157,7 +1157,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/retired-terms.json | 11 | JSON value |
 | .ci/config/secret-supply.json | 5 | JSON value |
 | .ci/config/syncpack-source-exclusions.json | 11 | JSON value |
-| .ci/config/vocabulary-retired-paths.json | 99 | JSON value |
+| .ci/config/vocabulary-retired-paths.json | 83 | JSON value |
 | .ci/policy/.audit-allowlist | 1 | prose only (no live entry) |
 | .ci/policy/.audit-prod-allowlist | 2 | # comment |
 | .ci/policy/.ci-parity-exempt | 9 | # comment |

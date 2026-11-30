@@ -32,20 +32,8 @@
       "blocker": "BLOCKER: PLAN-cli-vocabulary.md box T1 re-records the tutorials and casts that name a renamed command"
     },
     {
-      "path": ".claude/agents/account-dev.md",
-      "count": 1,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
-      "path": ".claude/agents/config-universe.md",
-      "count": 1,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
       "path": ".claude/agents/licensing-ops.md",
-      "count": 2,
+      "count": 1,
       "box": "A1",
       "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
     },
@@ -58,18 +46,6 @@
     {
       "path": ".claude/rediacc_hooks/shellscan.py",
       "count": 1,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
-      "path": ".claude/skills/rdc/config-storage.md",
-      "count": 8,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
-      "path": ".claude/skills/rdc/config.md",
-      "count": 5,
       "box": "A1",
       "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
     },
@@ -110,42 +86,6 @@
       "blocker": "BLOCKER: no box of PLAN-cli-vocabulary.md owns this file, so no writer of the rename wave touches it; it is printed by path on every run until a box or a fix renames the command"
     },
     {
-      "path": "CLAUDE.md",
-      "count": 1,
-      "box": "none",
-      "blocker": "BLOCKER: no box of PLAN-cli-vocabulary.md owns this file, so no writer of the rename wave touches it; it is printed by path on every run until a box or a fix renames the command"
-    },
-    {
-      "path": "docs/DESIGN-CONFIG-STORAGE.md",
-      "count": 13,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
-      "path": "docs/PLAN-multi-region.md",
-      "count": 1,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
-      "path": "docs/agent-reference/bench-login.md",
-      "count": 4,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
-      "path": "docs/agent-reference/local-env.md",
-      "count": 1,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
-      "path": "docs/config-universe-follow-up/02-licensing-design.md",
-      "count": 1,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
       "path": "docs/design/06-cli-reshape.md",
       "count": 1,
       "box": "A1",
@@ -154,18 +94,6 @@
     {
       "path": "docs/design/spec/03-cli-contracts.md",
       "count": 2,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
-      "path": "docs/dev-environments.md",
-      "count": 2,
-      "box": "A1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
-    },
-    {
-      "path": "docs/environment-variables.md",
-      "count": 1,
       "box": "A1",
       "blocker": "BLOCKER: PLAN-cli-vocabulary.md box A1 renames the commands in the guards, fixtures, skills, agent docs and docs/"
     },
@@ -560,34 +488,10 @@
       "blocker": "BLOCKER: PLAN-cli-vocabulary.md box W2 carries the renamed commands into the 12 locale docs, the www i18n catalogs and the locale search indexes"
     },
     {
-      "path": "private/account/CLAUDE.md",
-      "count": 1,
-      "box": "none",
-      "blocker": "BLOCKER: no box of PLAN-cli-vocabulary.md owns this file, so no writer of the rename wave touches it; it is printed by path on every run until a box or a fix renames the command"
-    },
-    {
       "path": "private/account/docs/runtime/on-premise-licensing.md",
       "count": 2,
       "box": "none",
       "blocker": "BLOCKER: no box of PLAN-cli-vocabulary.md owns this file, so no writer of the rename wave touches it; it is printed by path on every run until a box or a fix renames the command"
-    },
-    {
-      "path": "private/renet/cmd/renet/license_scope.go",
-      "count": 1,
-      "box": "R1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box R1 renames the commands in the renet strings and comments"
-    },
-    {
-      "path": "private/renet/docs/DOCKERD_SANDBOX.md",
-      "count": 1,
-      "box": "R1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box R1 renames the commands in the renet strings and comments"
-    },
-    {
-      "path": "private/renet/pkg/telemetry/telemetry.go",
-      "count": 1,
-      "box": "R1",
-      "blocker": "BLOCKER: PLAN-cli-vocabulary.md box R1 renames the commands in the renet strings and comments"
     },
     {
       "path": "workers/proxy/src/__tests__/tenant-routing.test.ts",
