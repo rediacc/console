@@ -94,7 +94,7 @@ export const DEBT_REL = '.ci/config/vocabulary-retired-paths.json';
 export const NAV_REL = 'private/account/web/src/lib/nav-config.ts';
 export const CONTRACT_REL = 'packages/shared/src/cli-contract/data/contract.json';
 /** Shrink-only: the number of entries in DEBT_REL. `--write-baseline` lowers it; never raise it to absorb a finding. */
-export const DEBT_CEILING = 247;
+export const DEBT_CEILING = 99;
 /** A one-sided row's reason shorter than this says nothing a reader can check. */
 export const MIN_REASON = 20;
 /** The plan boxes that clear debt, and `none` for a file no box owns yet. */
