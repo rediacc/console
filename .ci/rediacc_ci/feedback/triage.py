@@ -30,6 +30,7 @@ EXIT. 0 every region done; 1 a failed step in some region (the others still run)
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
 import subprocess
@@ -67,6 +68,7 @@ class Options:
     plans_root: Path | None = None
     orders: Path | None = None
     critical_state: Path | None = None
+    snapshot: Path | None = None
 
 
 @dataclass
@@ -163,6 +165,7 @@ def _parser() -> argparse.ArgumentParser:
     run_p.add_argument("--dry-run", action="store_true")
     run_p.add_argument("--status", default=",".join(DEFAULT_STATUSES))
     run_p.add_argument("--cursor", type=Path)
+    run_p.add_argument("--snapshot", type=Path)
     route = run_p.add_mutually_exclusive_group()
     route.add_argument("--no-classify", action="store_true")
     route.add_argument("--replies", type=Path)
@@ -223,7 +226,17 @@ def parse_any(argv: Sequence[str]) -> Options | ReproOptions:
         plans_root=ns.plans_root,
         orders=ns.orders,
         critical_state=ns.critical_state,
+        snapshot=ns.snapshot or _snapshot_default(),
     )
+
+
+def _link():
+    """The link module, loaded on use: it imports this one, so a top-level import would be a cycle."""
+    return importlib.import_module("rediacc_ci.feedback.link")
+
+
+def _snapshot_default() -> Path:
+    return _link().snapshot_path()
 
 
 def parse_args(argv: Sequence[str]) -> Options:
@@ -586,6 +599,8 @@ def run_region(region: str, opts: Options, cursor: Path, deps: Deps) -> RegionRe
         result.written = client.write_verdicts(transport, result.verdicts)
     if result.orders:
         write_orders(orders_path(opts, region), region, result.orders, stamp)
+    if opts.snapshot is not None:
+        _link().write_triage_snapshot(opts.snapshot, items, result.verdicts)
     if not held:
         client.write_cursor(cursor, region, client.next_since(items, since), stamp)
     written = result.written or client.VerdictResult()
