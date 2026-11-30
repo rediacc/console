@@ -28,7 +28,14 @@ export interface ModelEntry {
 export type ModelListFailureReason = 'profile-refused' | 'provider-error' | 'unsupported';
 
 export type ModelListResult =
-  | { ok: true; models: ModelEntry[] }
+  | {
+      ok: true;
+      models: ModelEntry[];
+      /** The model the listed profile names, so a chat can find its effort levels in the list. */
+      profileModel?: string;
+      /** The effort the listed profile names as its default. */
+      profileEffort?: EffortLevel;
+    }
   | {
       ok: false;
       reason: ModelListFailureReason;
@@ -57,6 +64,10 @@ export function fallbackModels(input: {
   format: ProfileFormat;
   suggestedModel?: string;
 }): ModelEntry[] {
+  // A preset's own endpoint (DeepSeek's Anthropic-format one) offers its suggested model, never the Claude family.
+  const ownEndpoint =
+    input.preset !== undefined && input.preset !== 'anthropic' && input.preset !== 'custom';
+  if (ownEndpoint && input.suggestedModel) return [{ id: input.suggestedModel }];
   if (input.preset === 'anthropic' || input.format === 'anthropic-messages') {
     return CLAUDE_MODELS.map((model) => ({ ...model }));
   }

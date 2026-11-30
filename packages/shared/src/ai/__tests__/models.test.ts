@@ -24,6 +24,21 @@ describe('fallbackModels', () => {
     expect(fallbackModels({ format: 'openai-chat' })).toEqual([]);
   });
 
+  it("offers DeepSeek's own model on its Anthropic-format endpoint, never the Claude family", () => {
+    const preset = getPreset('deepseek-anthropic');
+    expect(
+      fallbackModels({
+        preset: 'deepseek-anthropic',
+        format: 'anthropic-messages',
+        suggestedModel: preset?.suggestedModel,
+      })
+    ).toEqual([{ id: 'deepseek-v4-pro' }]);
+    // Control: a custom Anthropic-format endpoint still offers the Claude family.
+    expect(fallbackModels({ preset: 'custom', format: 'anthropic-messages' })).toHaveLength(
+      CLAUDE_MODELS.length
+    );
+  });
+
   it('keeps the Anthropic preset suggestion inside the fallback list', () => {
     const suggested = getPreset('anthropic')?.suggestedModel;
     expect(CLAUDE_MODELS.some((m) => m.id === suggested)).toBe(true);

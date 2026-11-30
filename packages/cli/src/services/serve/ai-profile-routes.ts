@@ -18,6 +18,7 @@
  */
 import {
   type AiConfigs,
+  type ModelListResult,
   type Profile,
   type ResolvedProfile,
   resolveProfile,
@@ -36,6 +37,16 @@ import { AI_PROFILE_UNRESOLVED, type AiRouteDeps } from './ai-route-types.js';
 import { readRecording, transcription } from './ai-transcribe-route.js';
 import type { JobRouteHelpers } from './job-routes.js';
 import type { SessionPrincipal } from './sessions.js';
+
+/** A listing with the profile's own model and effort named, so a chat finds its effort levels in it. */
+function namedListing(listed: ModelListResult, profile: Profile): ModelListResult {
+  if (!listed.ok) return listed;
+  return {
+    ...listed,
+    profileModel: profile.model,
+    ...(profile.effort ? { profileEffort: profile.effort } : {}),
+  };
+}
 
 /** Route paths of the per-profile routes; ai-routes.ts spreads them into `AI_ROUTES`. */
 export const AI_PROFILE_ROUTES = {
@@ -135,7 +146,7 @@ export function registerProfileRoutes(app: Hono, ctx: ProfileRouteContext): void
         abortSignal: c.req.raw.signal,
         ...(ai.chat?.modelsFetch ? { fetch: ai.chat.modelsFetch } : {}),
       });
-      return c.json(listed, 200, { 'Cache-Control': 'no-store' });
+      return c.json(namedListing(listed, profile.profile), 200, { 'Cache-Control': 'no-store' });
     } catch (error) {
       return refusal(c, error);
     }

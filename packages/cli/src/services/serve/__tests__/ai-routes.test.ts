@@ -895,6 +895,8 @@ describe('POST /v1/ai/models', () => {
           deprecated: true,
         },
       ],
+      // The listed profile's own model rides along, so a chat finds its effort levels.
+      profileModel: 'm',
     });
     expect(seen).toHaveLength(2);
     expect(new URL(seen[0].url).pathname).toBe('/v1/models');
@@ -931,6 +933,7 @@ describe('POST /v1/ai/models', () => {
     expect(answer.body).toEqual({
       ok: true,
       models: [{ id: 'gpt-4.1', createdAt: new Date(1_744_000_000_000).toISOString() }],
+      profileModel: 'gpt-4.1',
     });
     expect(seen).toHaveLength(1);
     expect(seen[0].url).toBe(`${WK_OPENAI_API_BASE}/models`);

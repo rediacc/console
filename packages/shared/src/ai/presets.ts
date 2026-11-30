@@ -7,7 +7,11 @@
  * a self-hosted host name); each declares the pattern its value must match, so a
  * substituted value can never add path, query or credential text.
  */
-import { WK_ANTHROPIC_API_BASE, WK_OPENAI_API_BASE } from '../config/well-known.generated.js';
+import {
+  WK_ANTHROPIC_API_BASE,
+  WK_CF_API_BASE,
+  WK_OPENAI_API_BASE,
+} from '../config/well-known.generated.js';
 import { DEFAULT_CLAUDE_MODEL } from './models.js';
 import type { AuthScheme, Capabilities, Profile, ProfileFormat } from './profile.js';
 import { type ProfileIssue, validateProfile } from './profile.js';
@@ -88,6 +92,28 @@ export const PRESETS: readonly Preset[] = [
     baseURLTemplate: 'https://api.deepseek.com',
     placeholders: [],
     suggestedModel: 'deepseek-v4-pro',
+    capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
+  },
+  {
+    // DeepSeek's Anthropic-format endpoint, beside its OpenAI-format one above.
+    id: 'deepseek-anthropic',
+    label: 'DeepSeek (Anthropic format)',
+    format: 'anthropic-messages',
+    authScheme: 'bearer',
+    baseURLTemplate: 'https://api.deepseek.com/anthropic',
+    placeholders: [],
+    suggestedModel: 'deepseek-v4-pro',
+    capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
+  },
+  {
+    // Cloudflare's OpenAI compatibility page: the base URL is `.../client/v4/accounts/{account_id}/ai/v1`.
+    id: 'cloudflare-workers-ai',
+    label: 'Cloudflare Workers AI (OpenAI-compatible endpoint)',
+    format: 'openai-chat',
+    authScheme: 'bearer',
+    baseURLTemplate: `${WK_CF_API_BASE}/accounts/{accountId}/ai/v1`,
+    placeholders: [{ name: 'accountId', label: 'Cloudflare account id', pattern: ACCOUNT_SEGMENT }],
+    suggestedModel: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
     capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
   },
   {

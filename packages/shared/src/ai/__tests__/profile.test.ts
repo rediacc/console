@@ -110,17 +110,20 @@ describe('validateProfile', () => {
 describe('presets', () => {
   const params: Record<string, Record<string, string>> = {
     'cloudflare-ai-gateway': { accountId: 'acc123', gatewayId: 'my-gw' },
+    'cloudflare-workers-ai': { accountId: 'acc123' },
     litellm: { host: 'llm.example.com' },
     portkey: { host: 'api.portkey.ai' },
   };
 
-  it('ships the ten presets of D4', () => {
+  it('ships the ten presets of D4 and Cloudflare Workers AI', () => {
     expect(PRESETS.map((p) => p.id)).toEqual([
       'anthropic',
       'openai',
       'gemini',
       'mistral',
       'deepseek',
+      'deepseek-anthropic',
+      'cloudflare-workers-ai',
       'cloudflare-ai-gateway',
       'openrouter',
       'vercel-ai-gateway',
@@ -150,10 +153,11 @@ describe('presets', () => {
     }
   );
 
-  it('only anthropic presents its key as x-api-key over the messages format', () => {
+  it('only anthropic presents its key as x-api-key; the messages format is Anthropic and DeepSeek', () => {
     for (const preset of PRESETS) {
       const anthropic = preset.id === 'anthropic';
-      expect(preset.format === 'anthropic-messages').toBe(anthropic);
+      const messages = anthropic || preset.id === 'deepseek-anthropic';
+      expect(preset.format === 'anthropic-messages').toBe(messages);
       expect(preset.authScheme === 'x-api-key').toBe(anthropic);
     }
   });
