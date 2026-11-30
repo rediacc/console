@@ -133,6 +133,15 @@ export const ChatRequestSchema = z.object({
     .optional(),
 });
 
+/**
+ * `POST /v1/ai/tasks`: the chat body a background task runs, and the task id the account minted
+ * (private/account console-ai.ts `POST /console/ai/tasks`). The id is the task's run id, so the
+ * executor's `ai.task` events update the row the account recorded when it accepted the start.
+ */
+export const TaskRequestSchema = ChatRequestSchema.extend({
+  taskId: z.uuid().optional(),
+});
+
 type ChatRequest = z.infer<typeof ChatRequestSchema>;
 type ChatRequestMessage = ChatRequest['messages'][number];
 type ChatRun = z.infer<typeof ChatRunSchema>;

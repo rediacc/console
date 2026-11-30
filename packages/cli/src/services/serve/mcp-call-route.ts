@@ -29,7 +29,7 @@
 
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import { getCommand } from '@rediacc/shared/cli-contract';
-import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
+import { MAX_RUN_ID_CHARS, PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import { getMcpTool, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { Hono } from 'hono';
@@ -69,7 +69,7 @@ const McpCallRequestSchema = z.strictObject({
   secret: z.string().min(1).max(256),
   tool: z.string().min(1).max(200),
   args: z.record(z.string(), z.unknown()),
-  requestId: z.string().min(1).max(256),
+  requestId: z.string().min(1).max(MAX_RUN_ID_CHARS),
   attachMs: z.number().int().min(1).max(120_000),
 });
 

@@ -28,6 +28,7 @@ import {
   parseJobPollOutput,
 } from './job-poll.js';
 import { withRouteSpan } from './route-span.js';
+import type { JobFollow } from './run-index.js';
 
 type Principal = Awaited<ReturnType<AuthVerifier['verify']>>;
 
@@ -49,6 +50,17 @@ export interface JobRouteHelpers {
   requestScopedConfig: (config: RdcConfig) => RdcConfig | undefined;
   withRequestConfig: <T>(config: RdcConfig | undefined, fn: () => Promise<T>) => Promise<T>;
   configSession: (header: string | undefined) => string | undefined;
+  /**
+   * One read of a job a dispatch handed back, for the run index (server.ts `followHandedBackJob`),
+   * passed in so a route outside server.ts follows its detached runs without importing it (an
+   * import cycle). Absent, a detached run ends only by a client poll.
+   */
+  followJob?: (
+    principal: Principal,
+    configSessionId: string | undefined,
+    jobId: string,
+    machine: string | undefined
+  ) => Promise<JobFollow>;
 }
 
 function intParam(raw: string | undefined, fallback: number): number {

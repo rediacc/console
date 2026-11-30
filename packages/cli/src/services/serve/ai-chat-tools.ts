@@ -4,7 +4,11 @@
 
 import { type AiConfigs, type EffortLevel, type Profile } from '@rediacc/shared/ai';
 import { getCommand } from '@rediacc/shared/cli-contract';
-import { type AiApprovalCommand, type StreamLine } from '@rediacc/shared/cli-contract/wire';
+import {
+  type AiApprovalCommand,
+  MAX_RUN_ID_CHARS,
+  type StreamLine,
+} from '@rediacc/shared/cli-contract/wire';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, type LanguageModel, type ToolSet, tool } from 'ai';
 import { ProviderProfileError } from '../ai/provider.js';
@@ -33,8 +37,9 @@ import {
 import { type BusyCounter } from './busy.js';
 import { currentSessionConfig } from './config-writeback.js';
 import type { ServeDeps } from './deps.js';
-import { dispatcher, HandedBack } from './mcp-call-dispatch.js';
+import { type DispatchCall, dispatcher, HandedBack } from './mcp-call-dispatch.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
+import type { JobFollow } from './run-index.js';
 
 /** Refusal code of the chat route when the request's agent grant cannot be opened. */
 export const AI_GRANT_UNAVAILABLE = 'AI_GRANT_UNAVAILABLE';
@@ -67,7 +72,9 @@ export type OpenedChat =
 
 /** A request id the job machinery accepts, from a conversation and a model-chosen tool call id. */
 export function toolRequestId(conversationId: string, toolCallId: string): string {
-  return `${conversationId}:${toolCallId}`.replaceAll(/[^A-Za-z0-9_.:-]/g, '_').slice(0, 200);
+  return `${conversationId}:${toolCallId}`
+    .replaceAll(/[^A-Za-z0-9_.:-]/g, '_')
+    .slice(0, MAX_RUN_ID_CHARS);
 }
 
 /** `work`, or a rejection when `signal` aborts first; the work itself keeps running to its own end. */
@@ -139,6 +146,8 @@ export interface ChatToolHost {
   results?: ResultScope;
   /** Remembers each finished tool run so the bug-report offer can read it back (AF4). */
   runLog?: ToolRunLog;
+  /** One read of a handed-back job, so a detached tool run's row ends with its job (mcp-call-dispatch.ts `followJob`). */
+  followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
 }
 
 /** One finished tool run, as the bug-report offer reads it: the outcome and the end of what it printed. */
@@ -207,6 +216,17 @@ export function judgeArgvOf(command: AiApprovalCommand): string[] {
 
 type RegistryTool = ReturnType<typeof listProxyTools>[number];
 
+/** The optional dispatch fields a chat host carries: the session key, the forensics ticket and the job follow. */
+function dispatchOptionsOf(
+  host: ChatToolHost
+): Pick<DispatchCall, 'configSessionId' | 'forensicsTicket' | 'followJob'> {
+  return {
+    ...(host.session.configSessionId ? { configSessionId: host.session.configSessionId } : {}),
+    ...(host.forensicsTicket ? { forensicsTicket: host.forensicsTicket } : {}),
+    ...(host.followJob ? { followJob: host.followJob } : {}),
+  };
+}
+
 /** One model-requested call: the grant's globs, then `runAiTool` (prepare, decide, dispatch with audit). */
 async function runChatTool(
   host: ChatToolHost,
@@ -234,9 +254,8 @@ async function runChatTool(
       handle,
       requestId: toolRequestId(host.conversationId, call.toolCallId),
       windowMs: TOOL_WINDOW_MS,
-      ...(host.session.configSessionId ? { configSessionId: host.session.configSessionId } : {}),
+      ...dispatchOptionsOf(host),
       onJobStarted: (jobId, machine) => jobs.started(jobId, machine),
-      ...(host.forensicsTicket ? { forensicsTicket: host.forensicsTicket } : {}),
     },
     request
   );

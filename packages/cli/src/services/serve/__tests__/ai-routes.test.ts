@@ -68,6 +68,7 @@ import { AuthError, AuthVerifier } from '../auth.js';
 import { CommandRejected } from '../command-dispatch.js';
 import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
+import type { JobRouteHelpers } from '../job-routes.js';
 import { authorize } from '../policy.js';
 import { SessionStore } from '../sessions.js';
 
@@ -157,6 +158,8 @@ interface AppOptions {
   audit?: ServeDeps['audit'];
   /** A store holding the executor sessions a request's X-Config-Session may name. */
   sessions?: SessionStore;
+  runIndex?: ServeDeps['runIndex'];
+  followJob?: JobRouteHelpers['followJob'];
 }
 
 function app(config: RdcConfig, options: AppOptions = {}): Hono {
@@ -176,6 +179,7 @@ function app(config: RdcConfig, options: AppOptions = {}): Hono {
     authorize: options.authorize ?? authorize,
     ...(options.agentGrants ? { agentGrants: options.agentGrants } : {}),
     ...(options.audit ? { audit: options.audit } : {}),
+    ...(options.runIndex ? { runIndex: options.runIndex } : {}),
   };
   const hono = new Hono();
   registerAiRoutes(
@@ -191,6 +195,7 @@ function app(config: RdcConfig, options: AppOptions = {}): Hono {
       requestScopedConfig: (c) => c,
       withRequestConfig: (_c, fn) => fn(),
       configSession: (header) => header?.trim() || undefined,
+      ...(options.followJob ? { followJob: options.followJob } : {}),
     },
     {
       modes: options.modes ?? {
@@ -1151,6 +1156,8 @@ describe('the approval token, end to end', () => {
       failAudit?: (commandPath: string) => boolean;
       chat?: Pick<AiChatDeps, 'recording' | 'cancelJob' | 'createModel'>;
       executor?: ServeDeps['executor'];
+      runIndex?: ServeDeps['runIndex'];
+      followJob?: JobRouteHelpers['followJob'];
     } = {}
   ): Flow {
     const store = new AiConversationStore();
@@ -1162,6 +1169,8 @@ describe('the approval token, end to end', () => {
         approvals: new AiApprovalLedger(),
         modes: store,
         ...(extra.executor ? { executor: extra.executor } : {}),
+        ...(extra.runIndex ? { runIndex: extra.runIndex } : {}),
+        ...(extra.followJob ? { followJob: extra.followJob } : {}),
         audit: (event) => {
           if (
             (extra.failApprovalAudit && event.commandPath.startsWith('ai approval')) ||
@@ -1585,6 +1594,50 @@ describe('the approval token, end to end', () => {
       expect(restarted.started()).toBe(1);
     });
 
+    it('a background task on a restarted executor runs on the allowances the account hands in, under the run id the account minted', async () => {
+      const first = flow();
+      const held = await pendingApproval(first.hono);
+      const approved = await post(
+        first.hono,
+        AI_ROUTES.approval,
+        answer(held, { remember: { repos: '*' } })
+      );
+      const { allowance } = approved.body as { allowance: ListedAllowance };
+
+      const begun: { pathKey: string; runId?: string }[] = [];
+      const runIndex = {
+        begin: (run: { pathKey: string; runId?: string }) => {
+          begun.push(run);
+          return {
+            runId: run.runId ?? 'minted',
+            step: () => undefined,
+            job: () => undefined,
+            end: () => Promise.resolve(),
+          };
+        },
+        endJob: () => Promise.resolve(),
+      } as unknown as ServeDeps['runIndex'];
+      const restarted = flow(OPEN, { runIndex });
+      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
+      const taskId = '6f1c2a9e-4b7d-4c1e-9a2b-3d4e5f60718a';
+      // The account's start (console-ai.ts taskExecutorBody): one user message, the task id, the stored allowances.
+      const accepted = await post(restarted.hono, AI_ROUTES.tasks, {
+        conversationId: 'task-1',
+        messages: [{ role: 'user', content: 'Investigate.\n{"context":{"kind":"repo"}}' }],
+        taskId,
+        allowances: [allowance],
+      });
+      expect(accepted.status).toBe(202);
+      await vi.waitFor(async () => {
+        const read = await restarted.hono.request(`${AI_ROUTES.tasks}/task-1`, {
+          headers: { authorization: `Bearer ${OWNER_TOKEN}` },
+        });
+        expect(((await read.json()) as { state: string }).state).toBe('succeeded');
+      });
+      expect(restarted.started()).toBe(1);
+      expect(begun).toContainEqual(expect.objectContaining({ pathKey: 'ai.task', runId: taskId }));
+    });
+
     it('approves for all repos: the panel lists the allowance, and revoking it makes the next call ask again', async () => {
       const { hono, started } = flow();
       const held = await pendingApproval(hono);
@@ -1832,6 +1885,51 @@ describe('the approval token, end to end', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('follows a tool run handed back as a detached job through the route helpers, on the chat session', async () => {
+    const begun: { pathKey: string; runId?: string; followJob?: JobFollower }[] = [];
+    type JobFollower = (jobId: string, machine: string | undefined) => Promise<unknown>;
+    const runIndex = {
+      begin: (run: { pathKey: string; runId?: string; followJob?: JobFollower }) => {
+        begun.push(run);
+        return {
+          runId: run.runId ?? 'minted',
+          step: () => undefined,
+          job: () => undefined,
+          end: () => Promise.resolve(),
+        };
+      },
+      endJob: () => Promise.resolve(),
+    } as unknown as ServeDeps['runIndex'];
+    const followJob = vi.fn(() => Promise.resolve({ state: 'succeeded' as const, exitCode: 0 }));
+    const { hono, store } = flow(OPEN, {
+      runIndex,
+      followJob,
+      executor: {
+        execute: (options) => {
+          options.onJobStarted?.('job-9', options.machineName);
+          return Promise.resolve({
+            success: true,
+            exitCode: 0,
+            durationMs: 1,
+            jobId: 'job-9',
+            state: 'running',
+          });
+        },
+      },
+    });
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    await turnEvents(hono);
+    const run = begun.find((r) => r.pathKey === 'repo up');
+    expect(run?.followJob).toBeTypeOf('function');
+    expect(await run?.followJob?.('job-9', 'm1')).toEqual({ state: 'succeeded', exitCode: 0 });
+    expect(followJob).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: OWNER_PRINCIPAL.userId }),
+      undefined,
+      'job-9',
+      'm1'
+    );
   });
 
   it('warns when the cancel of a job cannot be recorded, and does not cancel it', async () => {

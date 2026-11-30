@@ -126,7 +126,12 @@ import {
 } from './ai-chat-tools.js';
 import { chatFeedbackHost } from './ai-feedback-host.js';
 import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js';
-import { type ChatRequest, ChatRequestSchema, TestRequestSchema } from './ai-request-schemas.js';
+import {
+  type ChatRequest,
+  ChatRequestSchema,
+  TaskRequestSchema,
+  TestRequestSchema,
+} from './ai-request-schemas.js';
 import {
   AI_MODE_DISABLED,
   AI_PROFILE_UNRESOLVED,
@@ -502,6 +507,20 @@ export function registerAiRoutes(
     await deps.audit?.(event(ok));
   }
 
+  /**
+   * The follow of a tool run handed back as a detached job: a chat on the caller's own config re-reads the config from the
+   * live console session per read (server.ts `followHandedBackJob`), so the row ends with its job. A grant-bound chat has
+   * no session to re-read once its grant handle is gone, so its detached rows still wait for a poll.
+   */
+  const followOf = (session: ChatSession): Pick<ChatToolHost, 'followJob'> => {
+    const { followJob } = helpers;
+    if (!followJob || session.handle.grantId !== '') return {};
+    const { principal } = session.handle;
+    return {
+      followJob: (jobId, machine) => followJob(principal, session.configSessionId, jobId, machine),
+    };
+  };
+
   const chatHost = (
     session: ChatSession,
     conversationId: string,
@@ -511,6 +530,7 @@ export function registerAiRoutes(
     runLog?: ToolRunLog
   ): ChatToolHost => ({
     ...(runLog ? { runLog } : {}),
+    ...followOf(session),
     ...(forensicsTicket ? { forensicsTicket: new ForensicsTicket(forensicsTicket) } : {}),
     deps,
     busy: ai.chat?.busy ?? chatBusy,
@@ -682,7 +702,7 @@ export function registerAiRoutes(
 
   /** The turn a task starts from the request body, or the refusal that answers it. */
   async function prepareTask(c: Context): Promise<PreparedTask | Response> {
-    const { principal, body, config, configSessionId } = await admit(c, ChatRequestSchema);
+    const { principal, body, config, configSessionId } = await admit(c, TaskRequestSchema);
     const opened = await openChat(principal, config, body.grant, configSessionId);
     if ('refusal' in opened) return c.json(opened.refusal, opened.status);
     const { session } = opened;
@@ -703,6 +723,7 @@ export function registerAiRoutes(
       principal,
       conversationId: body.conversationId,
       configSessionId,
+      ...(body.taskId ? { runId: body.taskId } : {}),
       step: ({ signal, emit, resumed, held }) =>
         runTurn(turn, {
           signal,

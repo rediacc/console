@@ -464,6 +464,8 @@ export function createServeApp(deps: ServeDeps): Hono {
       const trimmed = header?.trim();
       return trimmed === '' ? undefined : trimmed;
     },
+    followJob: (principal, configSessionId, jobId, machine) =>
+      followHandedBackJob(deps, principal, configSessionId, jobId, machine),
   };
   registerJobRoutes(app, deps, routeHelpers);
 

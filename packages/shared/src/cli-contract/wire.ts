@@ -55,6 +55,14 @@ export const CONTRACT_VERSION_HEADER = 'x-rdc-contract-version';
  * The executor rejects any key that is not a declared option or positional of
  * that command, so a caller cannot smuggle argv through either bag.
  */
+/**
+ * The longest run id: a `/v1/command` request id (the regex below) and an AI chat tool call's
+ * `<conversationId>:<toolCallId>` (serve/ai-chat-tools.ts `toolRequestId`) both reach 200
+ * characters, and the run index, its readers and the feedback audit events take the same bound,
+ * so no id the executor records is refused by the store that keeps it.
+ */
+export const MAX_RUN_ID_CHARS = 200;
+
 export const CommandRequestSchema = z.object({
   /** Contract version the client built this request from. Mismatch is a 409. */
   contractVersion: z.string().min(1),

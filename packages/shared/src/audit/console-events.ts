@@ -13,7 +13,7 @@
 import { z } from 'zod';
 import { STEP_UP_METHODS } from '../auth/step-up.js';
 import type { ContractCommand } from '../cli-contract/types.js';
-import type { CommandRequest } from '../cli-contract/wire.js';
+import { type CommandRequest, MAX_RUN_ID_CHARS } from '../cli-contract/wire.js';
 
 export const CONSOLE_AUDIT_TYPES = [
   'console.command.run',
@@ -177,7 +177,7 @@ const aiContextNoteShape = {
 // A sent bug report: the console send path (PLAN-console-ai-feedback D6) or the CLI-token path, which carries only the id.
 const bugReportSent = z.strictObject({
   feedbackId: z.string().min(1).max(100),
-  runId: z.string().min(1).max(128).optional(),
+  runId: z.string().min(1).max(MAX_RUN_ID_CHARS).optional(),
   pathKey: z.string().min(1).max(200).optional(),
   fingerprint: z.string().min(1).max(128).optional(),
   messageLength: z.number().int().min(0).optional(),
@@ -212,7 +212,7 @@ const feedbackDeclined = z.strictObject({
   type: z.literal('console.feedback.declined'),
   data: z.union([
     z.strictObject({
-      runId: z.string().min(1).max(128),
+      runId: z.string().min(1).max(MAX_RUN_ID_CHARS),
       pathKey: z.string().min(1).max(200),
     }),
     z.strictObject({ source: z.literal('ai-context') }),

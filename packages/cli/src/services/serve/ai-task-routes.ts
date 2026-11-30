@@ -49,6 +49,8 @@ export interface PreparedTask {
   principal: SessionPrincipal;
   conversationId: string;
   configSessionId: string | undefined;
+  /** The run id the account minted for the task (its task id), so the executor's run events land on the row the account seeded. */
+  runId?: string;
   step: (input: TaskStep) => Promise<void>;
 }
 
@@ -76,8 +78,12 @@ export function registerTaskRoutes(
   const tasks = new BackgroundTasks();
 
   /** The plan-4 run of a task: `ai.task`, or nothing where no run index is wired. */
-  const runOf = (principal: SessionPrincipal): TaskRun => {
-    const run = deps.runIndex?.begin({ principal, pathKey: TASK_PATH_KEY });
+  const runOf = (principal: SessionPrincipal, runId: string | undefined): TaskRun => {
+    const run = deps.runIndex?.begin({
+      principal,
+      pathKey: TASK_PATH_KEY,
+      ...(runId ? { runId } : {}),
+    });
     return { end: (outcome) => run?.end(outcome) ?? Promise.resolve() };
   };
 
@@ -100,7 +106,7 @@ export function registerTaskRoutes(
         owner: ownerOf(prepared.principal),
         taskId: prepared.conversationId,
         step: prepared.step,
-        beginRun: () => runOf(prepared.principal),
+        beginRun: () => runOf(prepared.principal, prepared.runId),
         sessionAlive: aliveOf(prepared),
       });
       if (started.ok) return c.json(started.task, 202);

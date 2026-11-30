@@ -9,7 +9,9 @@
  *
  * Every dispatch is a row of the account's run index under its request id, as a `/v1/command` run is (server.ts): the AI
  * chat's "Used in this session" panel, a reopened reply's output and the context note's trace all read that row by the id
- * `toolRequestId` gives (bench verification 2026-11-30: chat runs had no row, so none of the three found one).
+ * `toolRequestId` gives (bench verification 2026-11-30: chat runs had no row, so none of the three found one). A run handed
+ * back as a detached job is followed by this process through `followJob` until the job ends, as server.ts follows a
+ * `/v1/command` run, so its row ends `succeeded` or `failed` instead of lapsing to `lost`.
  */
 
 import type { AiToolRun, requestOf } from '../ai/tools.js';
@@ -21,6 +23,7 @@ import { type DispatchOutcome, dispatchCommand } from './command-dispatch.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { targetFrom } from './mcp-call-scope.js';
 import { isReadOnlyCommand } from './policy.js';
+import type { JobFollow } from './run-index.js';
 
 /** A run that started a job and passed the answer window: the job keeps running, the call answers its handle. */
 export class HandedBack extends Error {
@@ -48,6 +51,12 @@ export interface DispatchCall {
   forensicsTicket?: ForensicsTicket;
   /** The console config session of a chat on the caller's own config, whose key seals the run's output tail. */
   configSessionId?: string;
+  /**
+   * One read of the job a handed-back run started (server.ts `followHandedBackJob`, injected through the route helpers),
+   * so this process ends the detached row `succeeded`/`failed` once the job does; absent, the row waits for a client poll
+   * and lapses to `lost`.
+   */
+  followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
 }
 
 /** The run index state a settled dispatch ends in (server.ts `runStateOf`). */
@@ -67,13 +76,14 @@ function beginRun(
   pathKey: string,
   target: { machine: string | undefined; repo: string | undefined }
 ) {
-  const { deps, handle, requestId, configSessionId } = call;
+  const { deps, handle, requestId, configSessionId, followJob } = call;
   const { principal } = handle;
   const ownSession = handle.grantId === '';
   return deps.runIndex?.begin({
     principal,
     runId: requestId,
     pathKey,
+    ...(followJob ? { followJob } : {}),
     ...present('machine', target.machine),
     ...present('repo', target.repo),
     cek: () => {

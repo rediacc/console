@@ -46,6 +46,7 @@ import type { ExecuteOptions, ExecuteResult, Executor } from '../../executor/typ
 import { toolRequestId } from '../ai-chat-tools.js';
 import { prepareCommand } from '../command-dispatch.js';
 import { dispatcher } from '../mcp-call-dispatch.js';
+import { createRunIndex, type JobFollow } from '../run-index.js';
 
 const principal = { userId: 'u1', orgId: 'o1', userEmail: 'u1@customer.test' };
 const CEK = new Uint8Array(32).fill(7);
@@ -61,8 +62,12 @@ function fakeIndex() {
 
 function call(
   executor: Executor,
-  index: ReturnType<typeof fakeIndex>['index'],
-  extra: { grantId?: string; configSessionId?: string } = {}
+  index: ReturnType<typeof fakeIndex>['index'] | ReturnType<typeof createRunIndex>,
+  extra: {
+    grantId?: string;
+    configSessionId?: string;
+    followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
+  } = {}
 ) {
   const sessions = {
     sessionForExec: vi.fn((_p: unknown, id?: string) => id ?? 'latest-session'),
@@ -81,6 +86,7 @@ function call(
       requestId: toolRequestId('conv-1', 'call-1'),
       windowMs: 10_000,
       ...(extra.configSessionId ? { configSessionId: extra.configSessionId } : {}),
+      ...(extra.followJob ? { followJob: extra.followJob } : {}),
     } as never,
     { params: {}, positionals: { ref: 'alpha' } } as never
   );
@@ -134,5 +140,58 @@ describe('the run index row of a chat tool call', () => {
     const cek = (begin.mock.calls[0]?.[0] as { cek: () => Promise<Uint8Array | undefined> }).cek;
     expect(await cek()).toBeUndefined();
     expect(sessions.cekBytes).not.toHaveBeenCalled();
+  });
+
+  describe('a run handed back as a detached job', () => {
+    /** An executor whose job outlives the call: it announces the job and answers `running`. */
+    const detaching: Executor = {
+      execute: (options: ExecuteOptions): Promise<ExecuteResult> => {
+        options.onJobStarted?.('job-1', 'm1');
+        return Promise.resolve({
+          success: true,
+          exitCode: 0,
+          durationMs: 1,
+          jobId: 'job-1',
+          state: 'running',
+        });
+      },
+    };
+
+    /** A real run index posting to a recording account; returns the states it posted, in order. */
+    function recordingIndex() {
+      const posted: { runId: string; state: string; exitCode?: number }[] = [];
+      const index = createRunIndex({
+        accountUrl: 'https://account.test',
+        executorToken: 'rdt_executor',
+        followIntervalMs: 5,
+        heartbeatMs: 60_000,
+        fetchImpl: (_url, init) => {
+          posted.push(JSON.parse(String(init?.body)) as (typeof posted)[number]);
+          return Promise.resolve(Response.json({ ok: true }));
+        },
+      });
+      return { index, posted };
+    }
+
+    it('is followed to its end through the injected follow, so the row ends succeeded instead of lost', async () => {
+      const { index, posted } = recordingIndex();
+      const followJob = vi.fn(() =>
+        Promise.resolve<JobFollow>({ state: 'succeeded', exitCode: 0 })
+      );
+      await call(detaching, index, { configSessionId: 'console-session', followJob }).done;
+      await vi.waitFor(() =>
+        expect(posted.at(-1)).toMatchObject({ runId: 'conv-1:call-1', state: 'succeeded' })
+      );
+      expect(followJob).toHaveBeenCalledWith('job-1', 'm1');
+      expect(posted.map((e) => e.state)).toContain('detached');
+    });
+
+    it('control: with no follow injected the row stays detached until a poll ends it', async () => {
+      const { index, posted } = recordingIndex();
+      await call(detaching, index, { configSessionId: 'console-session' }).done;
+      await vi.waitFor(() => expect(posted.at(-1)?.state).toBe('detached'));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(posted.at(-1)?.state).toBe('detached');
+    });
   });
 });

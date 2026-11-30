@@ -4,6 +4,7 @@ import type {
   ContractOption,
   ContractPositional,
 } from '../../cli-contract/types.js';
+import { MAX_RUN_ID_CHARS } from '../../cli-contract/wire.js';
 import {
   CONSOLE_AUDIT_TYPES,
   ConsoleAuditEventSchema,
@@ -161,6 +162,17 @@ describe('ConsoleAuditEventSchema', () => {
     expect(parse('console.feedback.sent', sent)).toBe(true);
     expect(parse('console.feedback.sent', { ...sent, digest: 'xyz' })).toBe(false);
     expect(parse('console.feedback.sent', { ...sent, message: 'text' })).toBe(false);
+  });
+
+  it('a feedback event takes the longest run id the run index keeps, and no longer', () => {
+    const parse = (type: string, data: Record<string, unknown>) =>
+      ConsoleAuditEventSchema.safeParse(event(type, data)).success;
+    const longest = 'r'.repeat(MAX_RUN_ID_CHARS);
+    expect(parse('console.feedback.declined', { runId: longest, pathKey: 'repo up' })).toBe(true);
+    expect(parse('console.feedback.sent', { feedbackId: 'f-1', runId: longest })).toBe(true);
+    expect(parse('console.feedback.declined', { runId: `${longest}r`, pathKey: 'repo up' })).toBe(
+      false
+    );
   });
 
   it('refuses an unknown type', () => {
