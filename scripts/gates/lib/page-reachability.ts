@@ -628,6 +628,18 @@ const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0
 
 const TEST_FILE = /(^|\/)__tests__\/|\.test\.tsx?$|(^|\/)test\//;
 
+/**
+ * Modules whose `/account` literals are lookup KEYS, never rendered links, so the closure does not enter them.
+ * lib/page-docs.ts maps every route to its docs page for the header pill; the Layout imports it, so counting its
+ * keys as links marked every route reached and emptied the gate (the rotate-key plant stopped firing, and seven
+ * entry exemptions read as STALE, on 2026-11-30). utils/safePortalPath.ts only tests paths: its CONSENT_PAGE_PATHS
+ * list is what an emailed `next` may never name, the opposite of a link.
+ */
+export const LOOKUP_TABLE_FILES: ReadonlySet<string> = new Set([
+  'lib/page-docs.ts',
+  'utils/safePortalPath.ts',
+]);
+
 /** Files a starting file renders: its relative imports, transitively, stopping at another route's element file. */
 export function closure(p: Project, start: string, routeFiles: Set<string>): string[] {
   const seen = new Set<string>([start]);
@@ -635,7 +647,13 @@ export function closure(p: Project, start: string, routeFiles: Set<string>): str
   while (stack.length > 0) {
     const cur = stack.pop() ?? '';
     for (const dep of p.module(cur)?.deps ?? []) {
-      if (seen.has(dep) || routeFiles.has(dep) || TEST_FILE.test(dep)) continue;
+      if (
+        seen.has(dep) ||
+        routeFiles.has(dep) ||
+        TEST_FILE.test(dep) ||
+        LOOKUP_TABLE_FILES.has(dep)
+      )
+        continue;
       seen.add(dep);
       stack.push(dep);
     }
