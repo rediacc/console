@@ -214,6 +214,10 @@ const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
   '^Pools$',
   '^(Region|Image|Cluster|Datastore)$',
   '^[KMGTPE]iB$',
+  '^Rediacc CLI$', // the product name of the CLI, kept in every locale (signIns.cliClient)
+  '^(Machine|Assistant|Notifications)$', // the same words in French (machine labels, the assistant and notifications nav items)
+  '^(Job|Account|Home)$', // the loanwords Italian uses for the job column (its jobs subtitle says job too) and the account and home nav items
+  '^(Model|Form)$', // the same words in Turkish (the model picker and column, the form view)
 ];
 
 const ACCOUNT_EXTRA_UNTRANSLATED_PATTERNS = [
