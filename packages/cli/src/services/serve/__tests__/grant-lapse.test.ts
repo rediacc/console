@@ -83,6 +83,8 @@ interface AccountState {
   /** A status the policy record read answers instead of policy_not_found, or undefined. */
   policyStatus?: number;
   mints: number;
+  /** The session id each mint request named, in order. */
+  mintedFor?: string[];
 }
 
 async function fakeAccount(cek: CryptoKey, state: AccountState) {
@@ -114,10 +116,10 @@ async function fakeAccount(cek: CryptoKey, state: AccountState) {
     hmac: payload.hmac,
   };
 
-  return ((url: string | URL) => {
+  return ((url: string | URL, init?: RequestInit) => {
     const href = String(url);
     let answer: Response;
-    if (href.endsWith('/configs/executor-token')) answer = mintAnswer(state, listed);
+    if (href.endsWith('/configs/executor-token')) answer = mintAnswer(state, listed, init);
     else if (href.endsWith('/configs')) answer = listingAnswer(state, listed);
     else if (new URL(href).pathname.endsWith('/policy')) answer = policyAnswer(state);
     else if (state.pullUnanswered) {
@@ -138,8 +140,10 @@ function policyAnswer(state: AccountState): Response {
 }
 
 /** POST /configs/executor-token: a grant while one is live, else the coded refusal the account server gives. */
-function mintAnswer(state: AccountState, listed: unknown[]): Response {
+function mintAnswer(state: AccountState, listed: unknown[], init?: RequestInit): Response {
   state.mints += 1;
+  const named = (JSON.parse(String(init?.body ?? '{}')) as { sessionId?: string }).sessionId;
+  if (named) (state.mintedFor ??= []).push(named);
   if (!state.grantLive) {
     return Response.json(
       {
@@ -206,7 +210,7 @@ async function setup(state: Partial<AccountState> = {}) {
     sessions,
     fetchImpl,
   });
-  return { account, sessions, sessionId, load, fetchImpl };
+  return { account, sessions, sessionId, load, fetchImpl, cek };
 }
 
 describe('a session whose grant has ended', () => {
@@ -225,14 +229,19 @@ describe('a session whose grant has ended', () => {
   });
 
   it("re-mints a chain token that names another session's ended grant under the asking session", async () => {
-    const { account, sessionId, load } = await setup();
+    const { account, sessions, sessionId, load, cek } = await setup();
     const first = await load(OWNER, sessionId);
+    // A second session of the same user mints last, so the chain's token now names it.
+    const other = await grantedSession(sessions, cek);
+    await load(OWNER, other);
 
     account.revokedListings = 1;
     const again = await load(OWNER, sessionId);
 
     expect(again).toBe(first);
-    expect(account.mints).toBe(2);
+    expect(account.mints).toBe(3);
+    // The re-mint names the asking session, not the session that minted the chain last.
+    expect(account.mintedFor).toEqual([sessionId, other, sessionId]);
   });
 
   it('answers a refused first mint of an ended grant as an unknown session', async () => {

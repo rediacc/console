@@ -605,20 +605,8 @@ function withNotices(stderr: string, notices: (string | undefined)[]): string {
   return [stderr, ...notices].filter((line): line is string => !!line).join('\n');
 }
 
-/**
- * The machine or repo a request targets, for the policy check.
- *
- * Read from BOTH bags: the FLAG binding (`machineOption` / `repoOption`, in
- * params) and the POSITIONAL binding (`machinePositional` / `repoPositional`, in
- * positionals). A positional-addressed command (`repo up shop`) puts its target
- * in the positionals bag, so reading only the flag would resolve `undefined` and
- * a machine- or repo-scoped policy rule would SILENTLY stop matching, a
- * fail-open. Which binding names the target is a property of the COMMAND, not
- * something the client asserts, so a caller cannot dodge a scoped rule by
- * renaming a field.
- */
 /** One read of a handed-back job for the run index (run-index.ts JobFollow). */
-async function followHandedBackJob(
+export async function followHandedBackJob(
   deps: ServeDeps,
   principal: Awaited<ReturnType<AuthVerifier['verify']>>,
   configSessionId: string | undefined,
@@ -656,6 +644,18 @@ function optionalRepo(repo: string | undefined): { repo?: string } {
   return repo ? { repo } : {};
 }
 
+/**
+ * The machine or repo a request targets, for the policy check.
+ *
+ * Read from BOTH bags: the FLAG binding (`machineOption` / `repoOption`, in
+ * params) and the POSITIONAL binding (`machinePositional` / `repoPositional`, in
+ * positionals). A positional-addressed command (`repo up shop`) puts its target
+ * in the positionals bag, so reading only the flag would resolve `undefined` and
+ * a machine- or repo-scoped policy rule would SILENTLY stop matching, a
+ * fail-open. Which binding names the target is a property of the COMMAND, not
+ * something the client asserts, so a caller cannot dodge a scoped rule by
+ * renaming a field.
+ */
 function targetFrom(
   option: string | null,
   positional: string | null,
