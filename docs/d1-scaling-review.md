@@ -242,6 +242,25 @@ Write cost: `api_tokens` gains one index row per insert, about 32 inserts a day 
 
 Read effect: the sessions dialog of a user with 2,000 CLI logins read 2,000 token rows; it now reads at most 100 of each kind plus two index counts. The summary still reads every licence event of the subscription to find each repository's newest state; making it proportional to the repository count needs a per-repository state row maintained on issue, renewal and retirement, which is a design change of its own.
 
+### Review: the team check lease and the change-only findings batch (2026-12-01, migration 0149)
+
+What changed: `private/account/drizzle/0149_agentic_ops.sql` adds `team_check_settings` and `team_check_leases` (one row per team each) and `ops_findings`, and `private/account/src/services/babysit/babysit.service.ts` writes them. One browser tab per team holds the lease and runs the deterministic checks at the team's interval (`off`, `15m`, `30m`, `1h` or `4h`), posting each run's findings as codes, severities and subject hashes.
+
+Write cost per team, by path:
+
+| Path | When it writes | Rows written per write | Writes a day per team, worst case |
+|---|---|---|---|
+| Lease renewal (`claim`) | the holding tab polls every `LEASE_RENEW_EVERY_S` (60 s) and writes only once less than `LEASE_RENEW_BELOW_MS` (5 of the 10 minutes) remain; a tab that does not hold the lease matches no row and writes nothing | 1 (the only index, `org_id`, never changes) | at most 288 (one per 5 minutes) per open holding tab, 0 with no tab open or the interval off |
+| Run stamp (`recordBatch`) | once per run, `last_run_at` on the lease row | 1 | 96 at `15m`, 48 at `30m`, 24 at `1h`, 6 at `4h` |
+| Findings (`recordBatch`) | only a changed finding: opened, severity changed, resolved or reopened; an unchanged finding writes nothing and keeps its `last_seen_at` | 4 on insert (row, `uq_ops_findings_subject`, `idx_ops_findings_team_state`, `idx_ops_findings_resolved`), 2 to 3 on an update that moves `state` or `resolved_at` | proportional to change, not to run count: a stable estate writes 0 |
+| Settings (`setInterval`) | an admin changing the interval; an unchanged interval, a first `off` included, writes nothing | 1 to 2 | < 1 |
+
+A team checked every 15 minutes with a tab open all day and no change in its estate writes at most 288 + 96 = 384 rows a day. That fits the typical tenant's 500-write budget with one such team, but leaves little room beside the tenant's other writes, and a heavy tenant with ten teams on `15m` and a tab open on each spends about 3,840 of its 5,000. The lease renewal is the larger term and does not depend on the interval, so writing the renewal later (for example only below 2 of the 10 minutes) is the first lever if a tenant nears the budget, at the cost of fewer missed polls before the lease lapses.
+
+Storage: one settings row and one lease row per team, under 300 B each. `ops_findings` keeps one row per (team, source, code, subject hash), reopened in place, at about 300 B plus three index entries of about 100 B each; a run carries at most `MAX_BATCH_FINDINGS` (200) findings, so the live set is bounded, but resolved rows of subjects that never return (removed containers) are never deleted, so the table grows with estate churn. A retention sweep of rows resolved longer than `RESOLVED_VISIBLE_MS` (7 days) ago is the open item.
+
+Read effect: a run reads the live rows of the sources it checked plus any row of an incoming subject; the Automated list reads every unresolved row of the team and at most `LIST_LIMIT` (100) resolved ones, both through `idx_ops_findings_team_state` and the subject index.
+
 ## Phase C: questions
 
 The operator rulings above supersede the (rec) marks below; Q1-Q8 are answered.
