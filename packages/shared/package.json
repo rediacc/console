@@ -218,6 +218,10 @@
       "types": "./dist/config/*.d.ts",
       "default": "./dist/config/*.js"
     },
+    "./ssh-ca": {
+      "types": "./dist/ssh-ca/index.d.ts",
+      "default": "./dist/ssh-ca/index.js"
+    },
     "./security/*": {
       "types": "./dist/security/*.d.ts",
       "default": "./dist/security/*.js"
