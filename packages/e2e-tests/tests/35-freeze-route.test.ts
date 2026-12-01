@@ -99,7 +99,9 @@ test.describe
 
     test.afterAll(async () => {
       if (switched)
-        await runner.executeOnWorker(once('repository_route_reset', parent, PARENT_NET));
+        await runner
+          .executeOnWorker(once('repository_route_reset', parent, PARENT_NET))
+          .catch(() => {});
       await runner.executeOnWorker(once('repository_thaw', fork, FORK_NET)).catch(() => {});
       await runner.repositoryDown(fork, DS, FORK_NET).catch(() => {});
       await runner.repositoryDown(parent, DS, PARENT_NET).catch(() => {});
@@ -155,6 +157,13 @@ test.describe
       const out = runner.getCombinedOutput(result);
       if (!runner.isSuccess(result)) {
         expect(out).toContain('runs none of the services');
+        // A refused switch records nothing: the parent carries no switch role.
+        const parentStatus = await runner.repositoryStatus(parent, DS);
+        expect(runner.isSuccess(parentStatus), runner.getCombinedOutput(parentStatus)).toBe(true);
+        expect(
+          answered(parentStatus, 'role', '"parent"'),
+          runner.getCombinedOutput(parentStatus)
+        ).toBe(false);
         return;
       }
       switched = true;

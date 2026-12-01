@@ -4,7 +4,9 @@
  * REDIACC_EXECUTOR_TARGET names the deployment (`eu`, `bench-eu`, ...; the proxy Worker sets it from
  * its REGION and ENVIRONMENT), REDIACC_EXECUTOR_IDENTITY_KEY carries the base64 PKCS8 Ed25519 key
  * for it (the proxy Worker's EXECUTOR_IDENTITY_KEY secret). A process with neither is the `dev`
- * target and signs with the public dev key, which only a local host's client accepts. A deployed
+ * target and signs with the public dev key, which only a local host's client accepts, but only a
+ * daemon may fall back to it: a container executor is always deployed, so one booted without
+ * REDIACC_EXECUTOR_TARGET refuses every open instead of signing as `dev`. A deployed
  * target with no key, or with a key that is not pinned for it, refuses every session open with a
  * coded error rather than sign offers every client would refuse.
  */
@@ -29,12 +31,22 @@ export function identityKeySecretName(target: string): string {
  * same refusal.
  */
 export function serveExecutorIdentity(
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
+  options: { container?: boolean } = {}
 ): () => Promise<ExecutorIdentity> {
-  const target = env[EXECUTOR_TARGET_ENV]?.trim() || EXECUTOR_DEV_TARGET;
+  const named = env[EXECUTOR_TARGET_ENV]?.trim();
+  const target = named || EXECUTOR_DEV_TARGET;
   const key = env[EXECUTOR_IDENTITY_KEY_ENV]?.trim();
   let resolved: Promise<ExecutorIdentity>;
-  if (key) {
+  if (options.container && !named) {
+    resolved = Promise.reject(
+      new ExecutorIdentityError(
+        `This container executor was booted without ${EXECUTOR_TARGET_ENV}, so it cannot tell which deployment it signs for and will not sign as the dev target. ` +
+          `The proxy Worker sets ${EXECUTOR_TARGET_ENV} from its REGION and ENVIRONMENT; check its deploy.`,
+        'EXECUTOR_IDENTITY_MISSING'
+      )
+    );
+  } else if (key) {
     resolved = loadExecutorIdentity(key, target);
   } else if (target === EXECUTOR_DEV_TARGET) {
     resolved = loadExecutorIdentity(EXECUTOR_IDENTITY_DEV_PRIVATE_KEY, EXECUTOR_DEV_TARGET);

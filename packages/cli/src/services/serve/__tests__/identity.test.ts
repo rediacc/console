@@ -17,12 +17,12 @@ const ALICE: SessionPrincipal = {
   orgRole: 'owner',
 };
 
-function storeFor(env: NodeJS.ProcessEnv): SessionStore {
-  return new SessionStore({ identity: serveExecutorIdentity(env) });
+function storeFor(env: NodeJS.ProcessEnv, container = false): SessionStore {
+  return new SessionStore({ identity: serveExecutorIdentity(env, { container }) });
 }
 
-function openWith(env: NodeJS.ProcessEnv): Promise<unknown> {
-  return storeFor(env)
+function openWith(env: NodeJS.ProcessEnv, container = false): Promise<unknown> {
+  return storeFor(env, container)
     .open(ALICE, serveCrypto.generateEphemeralKeyPair, serveCrypto.exportPublicKey)
     .catch((error: unknown) => error);
 }
@@ -38,6 +38,19 @@ describe('serveExecutorIdentity', () => {
     expect(error).toMatchObject({ code: 'EXECUTOR_IDENTITY_MISSING' });
     expect((error as Error).message).toContain('EXECUTOR_IDENTITY_KEY_BENCH_EU');
     expect(statusFor(error)).toMatchObject({ status: 503, code: 'EXECUTOR_IDENTITY_MISSING' });
+  });
+
+  it('refuses a container executor with no target instead of signing as dev (91d72e59.1)', async () => {
+    for (const env of [{}, { REDIACC_EXECUTOR_TARGET: '  ' }]) {
+      const error = await openWith(env, true);
+      expect(error).toMatchObject({ code: 'EXECUTOR_IDENTITY_MISSING' });
+      expect((error as Error).message).toContain('REDIACC_EXECUTOR_TARGET');
+    }
+    // Control: a container that names its target reaches the key check, and a daemon with no target is still dev.
+    expect(await openWith({ REDIACC_EXECUTOR_TARGET: 'bench-eu' }, true)).toMatchObject({
+      code: 'EXECUTOR_IDENTITY_MISSING',
+    });
+    expect(((await openWith({}, false)) as { offer: { keyId: string } }).offer.keyId).toBe('dev-1');
   });
 
   it('refuses a key that is not pinned', async () => {

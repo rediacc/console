@@ -92,7 +92,9 @@ export function registerServeCommand(program: Command): void {
         });
 
         // Each session offer is signed with the identity this deployment was provisioned (REDIACC_EXECUTOR_TARGET, REDIACC_EXECUTOR_IDENTITY_KEY).
-        const sessions = new SessionStore({ identity: serveExecutorIdentity() });
+        const sessions = new SessionStore({
+          identity: serveExecutorIdentity(process.env, { container: options.mode === 'container' }),
+        });
 
         // The daemon reads its enrolled config off disk. The container has no disk and no enrollment: it pulls the config encrypted and opens it with the key the caller granted for the session.
         const { loadConfig, agentGrants } = configLoading({

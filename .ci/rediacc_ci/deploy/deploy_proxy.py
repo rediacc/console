@@ -283,10 +283,31 @@ def identity_key_name(target: str, region: str, company: bool) -> str | None:
     return "%s_%s" % (IDENTITY_WORKER_VAR, suffix)
 
 
+def identity_key_value(name: str) -> str | None:
+    """The raw value bound under one of the six identity key names, None when unbound; each name is read literally, so the env registry lists exactly these and no computed read."""
+    reads = {
+        "EXECUTOR_IDENTITY_KEY_EU": os.environ.get("EXECUTOR_IDENTITY_KEY_EU"),
+        "EXECUTOR_IDENTITY_KEY_US": os.environ.get("EXECUTOR_IDENTITY_KEY_US"),
+        "EXECUTOR_IDENTITY_KEY_ASIA": os.environ.get("EXECUTOR_IDENTITY_KEY_ASIA"),
+        "EXECUTOR_IDENTITY_KEY_BENCH_EU": os.environ.get("EXECUTOR_IDENTITY_KEY_BENCH_EU"),
+        "EXECUTOR_IDENTITY_KEY_BENCH_US": os.environ.get("EXECUTOR_IDENTITY_KEY_BENCH_US"),
+        "EXECUTOR_IDENTITY_KEY_BENCH_ASIA": os.environ.get("EXECUTOR_IDENTITY_KEY_BENCH_ASIA"),
+    }
+    if name not in reads:
+        raise RefusedError("no executor identity key is registered under the name %s" % name)
+    return reads[name]
+
+
 @contextlib.contextmanager
 def identity_secrets_file(name: str | None) -> typing.Iterator[str | None]:
-    """A 0600 `--secrets-file` carrying EXECUTOR_IDENTITY_KEY from `$name`, removed on exit; None when unbound."""
-    value = os.environ.get(name, "").strip() if name else ""
+    """A 0600 `--secrets-file` carrying EXECUTOR_IDENTITY_KEY from `$name`, removed on exit; None when unbound, with a warning when the name is bound to an empty value."""
+    raw = identity_key_value(name) if name else None
+    value = (raw or "").strip()
+    if name and raw is not None and not value:
+        log.warn(
+            "%s is bound but empty, so no executor identity key is uploaded and the Worker keeps the secret an earlier deploy put."
+            % name
+        )
     if not value:
         yield None
         return

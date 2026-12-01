@@ -2539,6 +2539,59 @@ def test_an_unbound_identity_key_uploads_nothing(monkeypatch: pytest.MonkeyPatch
     assert "--secrets-file" not in port.deploy_argv("wrangler.eu.toml")
 
 
+def test_an_empty_identity_key_binding_warns_and_uploads_nothing(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("EXECUTOR_IDENTITY_KEY_EU", "   ")
+    with port.identity_secrets_file("EXECUTOR_IDENTITY_KEY_EU") as path:
+        assert path is None
+    captured = capsys.readouterr()
+    assert "EXECUTOR_IDENTITY_KEY_EU is bound but empty" in captured.out + captured.err
+    monkeypatch.delenv("EXECUTOR_IDENTITY_KEY_EU")
+    with port.identity_secrets_file("EXECUTOR_IDENTITY_KEY_EU") as path:
+        assert path is None
+    assert "bound but empty" not in "".join(capsys.readouterr())
+
+
+def test_an_unregistered_identity_key_name_is_refused() -> None:
+    with pytest.raises(port.RefusedError):
+        port.identity_key_value("EXECUTOR_IDENTITY_KEY_MARS")
+
+
+def test_the_env_registry_lists_exact_identity_key_names_and_no_wildcard_for_deploy_proxy() -> None:
+    """53ab4d95.2: a `*name` entry would let any computed read in this file pass the env gate."""
+    manifest = json.loads(
+        (pathlib.Path(__file__).resolve().parents[2] / "config" / "env-manifest.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    section = next(
+        v
+        for v in _walk(manifest)
+        if isinstance(v, dict) and ".ci/rediacc_ci/deploy/deploy_proxy.py" in v
+    )
+    names = section[".ci/rediacc_ci/deploy/deploy_proxy.py"]
+    assert not [n for n in names if n.startswith("*")]
+    assert {
+        "EXECUTOR_IDENTITY_KEY_EU",
+        "EXECUTOR_IDENTITY_KEY_US",
+        "EXECUTOR_IDENTITY_KEY_ASIA",
+        "EXECUTOR_IDENTITY_KEY_BENCH_EU",
+        "EXECUTOR_IDENTITY_KEY_BENCH_US",
+        "EXECUTOR_IDENTITY_KEY_BENCH_ASIA",
+    } <= set(names)
+
+
+def _walk(node: object) -> typing.Iterator[object]:
+    yield node
+    if isinstance(node, dict):
+        for child in node.values():
+            yield from _walk(child)
+    elif isinstance(node, list):
+        for child in node:
+            yield from _walk(child)
+
+
 def test_a_bench_deploy_with_its_identity_key_bound_uploads_it_with_the_version(
     tmp_path: pathlib.Path,
 ) -> None:
