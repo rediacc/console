@@ -69,7 +69,7 @@ interface StoreFile {
   entries: unknown[];
 }
 
-/** The imported entries, raw; an absent store is empty. */
+/** The imported entries, raw; an absent store is empty, an unparseable one is a single `null` entry. */
 export function readStore(path: string): unknown[] {
   let raw: string;
   try {
@@ -77,8 +77,15 @@ export function readStore(path: string): unknown[] {
   } catch {
     return [];
   }
-  const parsed = JSON.parse(raw) as Partial<StoreFile>;
-  return Array.isArray(parsed.entries) ? parsed.entries : [];
+  let parsed: Partial<StoreFile> | null;
+  try {
+    parsed = JSON.parse(raw) as Partial<StoreFile> | null;
+  } catch {
+    // A truncated or corrupt store is one refused (malformed) entry, so the feed and the other
+    // reads still answer and the next import rewrites the file (review b2803e51.1).
+    return [null];
+  }
+  return Array.isArray(parsed?.entries) ? parsed.entries : [];
 }
 
 function writeStore(path: string, entries: unknown[]): void {

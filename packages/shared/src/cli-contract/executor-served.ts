@@ -3,7 +3,7 @@
  *
  * This is the one table: the contract generator reads it to mark the commands proxyCapable, and the contract validator derives EXECUTOR_SERVED_COMMANDS from it, so the two cannot drift. It lives here, not in the generated contract, because a contract under validation cannot vouch for itself.
  *
- * Held back on purpose: `config list` (its subject is the config files on the caller's disk, so the MCP surface keeps it local; through the executor it could only ever name the one session config), `config delete` (the request scope refuses deleting the session config), `config audit log|verify` (they read the executor's own audit file, which spans every session on it), `backup retention set` and `backup immutability set` (their PUT account routes are deliberately outside the executor account-route table), `config field get` (it would hand a plaintext secret to the browser; `repo secret get` and `config show`, served before, wait on an output-permission check), `repo secret set|unset` and `config access add|remove|ranges` (they need an authorization check of their own), and every device-local command.
+ * Held back on purpose: `config list` (its subject is the config files on the caller's disk, so the MCP surface keeps it local; through the executor it could only ever name the one session config), `config delete` (the request scope refuses deleting the session config), `config audit log|verify` (they read the executor's own audit file, which spans every session on it), `backup retention set` and `backup immutability set` (their PUT account routes are deliberately outside the executor account-route table), `config field get` (it would hand a plaintext secret to the browser; `repo secret get` and `config show` stay served below and wait on an output-permission check of their own), `repo secret set|unset` and `config access add|remove|ranges` (they need an authorization check of their own), and every device-local command.
  */
 export const EXECUTOR_SERVED: Readonly<Record<string, string>> = {
   'backup immutability show':
@@ -17,9 +17,9 @@ export const EXECUTOR_SERVED: Readonly<Record<string, string>> = {
   'backup retention preview':
     'Calls the account server with the session token the executor holds for the grant.',
   'advisory list':
-    'Reads the account advisory feed for the session account, no local state.',
+    'Reads the account advisory feed for the session account and the advisories imported on the executor, verifying each signature.',
   'advisory show':
-    'Reads one advisory from the account feed for the session account, no local state.',
+    'Reads one advisory from the account feed for the session account and the advisories imported on the executor, verifying each signature.',
   'backup strategy bind':
     'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
   'backup strategy list':

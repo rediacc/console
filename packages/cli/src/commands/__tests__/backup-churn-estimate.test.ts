@@ -7,6 +7,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../i18n/index.js', () => ({
@@ -59,6 +60,29 @@ describe('defaultRpoDeps.estimate', () => {
     expect(text).toContain('"cells":10');
     expect(text).toContain('"runs":288');
     expect(text).toContain('commands.backup.churn.estimate.cost');
+  });
+
+  it("stores nothing from inside a served request: the executor sidecar is not the caller's (review 73f2f9b5.2)", async () => {
+    const { recordChurn } = await import('../../services/backup/backup-churn-store.js');
+    const { defaultRpoDeps } = await import('../../services/backup/backup-rpo-plan.js');
+    const { createOutputState, createRequestConfigScope, runInRequestContext } = await import(
+      '../../services/core/request-context.js'
+    );
+    await runInRequestContext(
+      {
+        output: createOutputState(),
+        stdout: [],
+        stderr: [],
+        config: createRequestConfigScope({} as RdcConfig),
+      },
+      () => recordChurn('mail', summary(10))
+    );
+    await expect(
+      defaultRpoDeps.estimate([{ ref: 'mail', rpoSeconds: 300 }])
+    ).resolves.toBeUndefined();
+    // Control: the same call outside a request scope is stored.
+    await recordChurn('mail', summary(10));
+    expect(await defaultRpoDeps.estimate([{ ref: 'mail', rpoSeconds: 300 }])).toBeDefined();
   });
 
   it('never stores a summary with no measured sample', async () => {

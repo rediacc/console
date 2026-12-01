@@ -133,4 +133,34 @@ describe('advisory sources', () => {
       { id: OPENSSH_ADVISORY.id, origin: 'store', reason: 'signature' },
     ]);
   });
+
+  it('answers from the feed when the store file is corrupt, and names the corrupt store (review b2803e51.1)', async () => {
+    const signer = await testSigner();
+    const store = join(scratch(), 'store.json');
+    writeFileSync(store, '{"version":1,"entries":[');
+    expect(readStore(store)).toEqual([null]);
+    const loaded = await loadAdvisories({
+      fetchFeedPage: async () => ({
+        advisories: [await signer.sign(OPENSSH_ADVISORY)],
+        nextCursor: null,
+      }),
+      storePath: () => store,
+      keys: signer.keys,
+    });
+    expect(loaded.advisories.map((a) => a.id)).toEqual([OPENSSH_ADVISORY.id]);
+    expect(loaded.refused).toEqual([{ origin: 'store', reason: 'malformed' }]);
+  });
+
+  it('rewrites a corrupt store on import instead of failing', async () => {
+    const signer = await testSigner();
+    const dir = scratch();
+    const store = join(dir, 'store.json');
+    writeFileSync(store, 'not json');
+    const file = writeJson(join(dir, 'feed.json'), {
+      advisories: [await signer.sign(OPENSSH_ADVISORY)],
+    });
+    const result = await importFeedFile(file, { storePath: () => store, keys: signer.keys });
+    expect(result.imported.map((i) => i.id)).toEqual([OPENSSH_ADVISORY.id]);
+    expect(readStore(store)).toHaveLength(1);
+  });
 });
