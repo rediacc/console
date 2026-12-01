@@ -47,6 +47,57 @@ export const CONTRACT_VERSION_HEADER = 'x-rdc-contract-version';
  */
 export const MAX_RUN_ID_CHARS = 200;
 
+/** The most steps one run index row keeps (agent/plans/PLAN-console-run-timings.md Design 1). */
+export const MAX_RUN_STEPS = 64;
+/** The longest step name a run index row keeps; a longer one is cut to this. */
+export const MAX_RUN_STEP_NAME_CHARS = 80;
+
+/**
+ * One timed step of a run as the run index stores it: renet's step name and duration, and a flag
+ * for a step that carried a detail. The detail text itself never leaves the executor, since it can
+ * name paths; nor does any output.
+ */
+export const RunStepSchema = z.strictObject({
+  name: z.string().min(1).max(MAX_RUN_STEP_NAME_CHARS),
+  durationMs: z.number().int().nonnegative(),
+  detail: z.literal(true).optional(),
+});
+
+type RunStep = z.infer<typeof RunStepSchema>;
+
+export type { RunStep };
+
+/** A run's steps, in the order they started, at most {@link MAX_RUN_STEPS}. */
+export const RunStepsSchema = z.array(RunStepSchema).max(MAX_RUN_STEPS);
+
+/** A raw step report: a renet `step_done` event's name, duration and optional detail. */
+export interface RawRunStep {
+  name?: string;
+  duration_ms?: number;
+  detail?: string;
+}
+
+/**
+ * Fold raw step reports into the stored shape: a repeated name keeps its first position and takes
+ * the latest duration, a name is cut to {@link MAX_RUN_STEP_NAME_CHARS}, a detail becomes the flag
+ * and its text is dropped, a report without a name or a finite duration is skipped, and steps past
+ * the {@link MAX_RUN_STEPS}th are dropped.
+ */
+export function boundRunSteps(reports: Iterable<RawRunStep>): RunStep[] {
+  const byName = new Map<string, RunStep>();
+  for (const report of reports) {
+    const name = report.name?.trim().slice(0, MAX_RUN_STEP_NAME_CHARS);
+    const ms = report.duration_ms;
+    if (!name || typeof ms !== 'number' || !Number.isFinite(ms)) continue;
+    const existing = byName.get(name);
+    if (!existing && byName.size >= MAX_RUN_STEPS) continue;
+    const step: RunStep = { name, durationMs: Math.max(0, Math.round(ms)) };
+    if (report.detail || existing?.detail) step.detail = true;
+    byName.set(name, step);
+  }
+  return [...byName.values()];
+}
+
 /**
  * A request: the operator's intent, in the operator's own words.
  *
