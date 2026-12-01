@@ -8,6 +8,8 @@ NO VALUE IN ARGV, A LOG LINE OR AN EXCEPTION. Values reach wrangler as one JSON 
 
 DURABLE BEFORE PUSHED, AND RESUMABLE. Each generated or minted value is written to the store before the push, and a rerun reuses whatever the store already holds, so `enterprise add` resumes without regenerating the config server key or minting a second token. Each pair (X25519, SES, R2's S3 pair) is ONE store entry, `<id>_<PAIR>` holding a JSON object of both halves, so a crash between two writes cannot leave half a pair; an entry missing a half is refused, because the missing half cannot be re-derived. The minters resume too: the IAM minter continues from a user an earlier run created, and both minters revoke what an earlier run minted but never stored (the IAM user's access keys, the same-named Cloudflare token), because the store is the only place a minted secret can be recovered from and the minters run only when the store holds no pair. Every caller-supplied value, the OTLP credential's JSON shape included, is checked before the store is read, anything is minted or anything is written.
 
+THE COMPANY EXECUTOR KEY (agent/plans/PLAN-config-unlock-security.md Design E9, docs/DESIGN-EXECUTOR-SIGNER.md). `rotate_executor_key` draws one Ed25519 key per company on every run, so a reapply that runs the secrets step rotates it: the pair is written to the store first as one entry, `<id>_COMPANY_EXECUTOR_KEYPAIR` (`BwsStore.put` edits an existing entry in place), then the private half reaches the company proxy as the Worker secret `EXECUTOR_IDENTITY_KEY` and the public half the company account Worker as `EXECUTOR_PUBLIC_KEY`, each as the JSON document on the stdin of its own `wrangler secret bulk`. The account Worker asks its signer to certify that public key; no client pins it. The public half is returned and recorded by the onboarding step; the private half never reaches argv, a log line, the report or an exception.
+
 EVERY EXTERNAL CALL IS A SEAM. `provision` takes a `Store`, a `Minter` and a `push` callable; the production adapters (`BwsStore`, `CloudflareMinter`, `IamMinter`, `wrangler_push`) take their transports as arguments too, so `tests/test_enterprise_secrets.py` drives all of it with fakes and nothing reaches bws, Cloudflare or AWS.
 """
 
@@ -41,6 +43,12 @@ STORE_NAME = re.compile(r"c[0-9a-f]{16}_[A-Z][A-Z0-9_]*")
 _WORKER_KEY = re.compile(r"[A-Z][A-Z0-9_]*")
 
 X25519_PKCS8_PREFIX = bytes.fromhex("302e020100300506032b656e04220420")
+ED25519_PKCS8_PREFIX = bytes.fromhex("302e020100300506032b657004220420")
+ED25519_SPKI_PREFIX = bytes.fromhex("302a300506032b6570032100")
+# The company executor key: one store entry holding both halves, and the Worker secret each half becomes.
+EXECUTOR_ENTRY = "COMPANY_EXECUTOR_KEYPAIR"
+EXECUTOR_PRIVATE = "EXECUTOR_IDENTITY_KEY"
+EXECUTOR_PUBLIC = "EXECUTOR_PUBLIC_KEY"
 X25519_SPKI_PREFIX = bytes.fromhex("302a300506032b656e032100")
 
 # Generated here, one fresh value per company.
@@ -269,6 +277,68 @@ def x25519_public(private: bytes) -> bytes:
     return (x2 * pow(z2, _P - 2, _P) % _P).to_bytes(32, "little")
 
 
+_ED_Q = 2**255 - 19
+_ED_L = 2**252 + 27742317777372353535851937790883648493
+_ED_D = -121665 * pow(121666, _ED_Q - 2, _ED_Q) % _ED_Q
+_ED_I = pow(2, (_ED_Q - 1) // 4, _ED_Q)
+
+
+def _ed_xrecover(y: int) -> int:
+    xx = (y * y - 1) * pow(_ED_D * y * y + 1, _ED_Q - 2, _ED_Q)
+    x = pow(xx, (_ED_Q + 3) // 8, _ED_Q)
+    if (x * x - xx) % _ED_Q != 0:
+        x = (x * _ED_I) % _ED_Q
+    return _ED_Q - x if x % 2 else x
+
+
+_ED_BY = 4 * pow(5, _ED_Q - 2, _ED_Q) % _ED_Q
+_ED_B = (_ed_xrecover(_ED_BY), _ED_BY, 1, _ed_xrecover(_ED_BY) * _ED_BY % _ED_Q)
+
+
+def _ed_add(
+    p: tuple[int, int, int, int], q: tuple[int, int, int, int]
+) -> tuple[int, int, int, int]:
+    """Extended-coordinate point addition on edwards25519 (RFC 8032 section 5.1.4)."""
+    x1, y1, z1, t1 = p
+    x2, y2, z2, t2 = q
+    a = (y1 - x1) * (y2 - x2) % _ED_Q
+    b = (y1 + x1) * (y2 + x2) % _ED_Q
+    c = t1 * 2 * _ED_D * t2 % _ED_Q
+    dd = z1 * 2 * z2 % _ED_Q
+    e, f, g, h = b - a, dd - c, dd + c, b + a
+    return (e * f % _ED_Q, g * h % _ED_Q, f * g % _ED_Q, e * h % _ED_Q)
+
+
+def ed25519_public(seed: bytes) -> bytes:
+    """The Ed25519 public key of a 32-byte private seed (RFC 8032 section 5.1.5)."""
+    if len(seed) != 32:
+        raise SecretsError("an Ed25519 private key is 32 bytes")
+    h = hashlib.sha512(seed).digest()
+    a = int.from_bytes(h[:32], "little")
+    a &= (1 << 254) - 8
+    a |= 1 << 254
+    point = (0, 1, 1, 0)
+    addend = _ED_B
+    while a:
+        if a & 1:
+            point = _ed_add(point, addend)
+        addend = _ed_add(addend, addend)
+        a >>= 1
+    x, y, z, _t = point
+    zi = pow(z, _ED_Q - 2, _ED_Q)
+    x, y = x * zi % _ED_Q, y * zi % _ED_Q
+    return (y | ((x & 1) << 255)).to_bytes(32, "little")
+
+
+def executor_keypair(random_bytes: RandomBytes = os.urandom) -> dict[str, str]:
+    """A fresh company executor key: the private half as base64 PKCS8 (what `loadExecutorIdentity` imports) and the public half as base64 SPKI (what the signer certifies)."""
+    seed = random_bytes(32)
+    return {
+        EXECUTOR_PRIVATE: base64.b64encode(ED25519_PKCS8_PREFIX + seed).decode(),
+        EXECUTOR_PUBLIC: base64.b64encode(ED25519_SPKI_PREFIX + ed25519_public(seed)).decode(),
+    }
+
+
 def _token(random_bytes: RandomBytes) -> str:
     """48 random bytes, base64url without padding: 64 characters, over every `min(32)` in the Worker schema."""
     return base64.urlsafe_b64encode(random_bytes(48)).rstrip(b"=").decode("ascii")
@@ -378,6 +448,12 @@ class Store(Protocol):
     def create(self, name: str, value: str) -> None: ...
 
 
+class KeyStore(Protocol):
+    """The store as the executor key needs it: one entry written in place, created when absent."""
+
+    def put(self, name: str, value: str) -> None: ...
+
+
 class BucketMinter(Protocol):
     def r2_bucket_token(self, token_name: str, bucket_resource: str) -> tuple[str, str]: ...
 
@@ -409,6 +485,8 @@ class Report:
     created: list[str] = field(default_factory=list)
     reused: list[str] = field(default_factory=list)
     pushed: list[str] = field(default_factory=list)
+    # The company executor key's public half (base64 SPKI) once `rotate_executor_key` ran; public, so the onboarding ledger records it.
+    executor_public_key: str = ""
 
     def lines(self) -> list[str]:
         return [
@@ -629,6 +707,40 @@ def provision(
     return report
 
 
+def proxy_worker(company: Company) -> str:
+    return "proxy-%s" % company.name
+
+
+def rotate_executor_key(
+    company: Company,
+    *,
+    store: KeyStore,
+    push: Push,
+    random_bytes: RandomBytes = os.urandom,
+) -> str:
+    """Draw a fresh company executor key, store it, push the private half to the company proxy and the public half to the company account Worker; return the public half (base64 SPKI). Raises SecretsError, value-free."""
+    cid = company.id
+    pair = executor_keypair(random_bytes)
+    name = store_name(cid, EXECUTOR_ENTRY)
+    _step("storing %s" % name, store.put, name, json.dumps(pair, sort_keys=True))
+    for worker, key in (
+        (proxy_worker(company), EXECUTOR_PRIVATE),
+        (company.worker, EXECUTOR_PUBLIC),
+    ):
+        rc = _step(
+            "pushing %s" % key,
+            push,
+            set_account_worker_secrets.wrangler_argv(worker),
+            json.dumps({key: pair[key]}),
+        )
+        if rc != 0:
+            raise SecretsError(
+                "company %s: wrangler secret bulk for %s exited %d; its output is withheld because it names the Worker"
+                % (cid, key, rc)
+            )
+    return pair[EXECUTOR_PUBLIC]
+
+
 # --- production adapters ---------------------------------------------------------
 
 
@@ -673,6 +785,33 @@ class BwsStore:
         )
         if failure is not None:
             raise SecretsError("creating %s failed (%s)" % (name, failure))
+
+    def put(self, name: str, value: str) -> None:
+        """Write one entry in place: an edit of the entry the listing names, a create when there is none."""
+        if not STORE_NAME.fullmatch(name):
+            raise SecretsError("refusing a non-opaque store name")
+        rows = [
+            r
+            for r in self._list()
+            if r.get("key") == name and r.get("projectId") == self.project_id
+        ]
+        if len(rows) > 1:
+            raise SecretsError("%s is in the store more than once" % name)
+        if not rows:
+            self.create(name, value)
+            return
+        failure = self._write(
+            {
+                "op": "edit",
+                "id": rows[0].get("id"),
+                "key": name,
+                "value": value,
+                "note": rows[0].get("note") or STORE_NOTE,
+                "projectIds": [self.project_id],
+            }
+        )
+        if failure is not None:
+            raise SecretsError("editing %s failed (%s)" % (name, failure))
 
     @classmethod
     def from_env(cls, project_id: str, env: dict | None = None) -> BwsStore:

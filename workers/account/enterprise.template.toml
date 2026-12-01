@@ -81,12 +81,13 @@ service = "proxy-@@COMPANY@@"
 entrypoint = "GrantRevoker"
 
 # The signer of the company's contract region, reached only by this binding: a Worker without it refuses to start
-# (private/account/src/entry/cloudflare.ts). The props are fixed at deploy time and name the signing scope.
+# (private/account/src/entry/cloudflare.ts). The props are fixed at deploy time and name the signing scope; `hosts` lists every
+# address the company serves, the hosts the signer certifies the company executor key for (docs/DESIGN-EXECUTOR-SIGNER.md).
 [[services]]
 binding = "LICENSE_SIGNER"
 service = "@@SIGNER@@"
 entrypoint = "LicenseSigner"
-props = { tier = "enterprise", companyId = "@@COMPANY_ID@@", region = "@@REGION@@" }
+props = { tier = "enterprise", companyId = "@@COMPANY_ID@@", region = "@@REGION@@", hosts = @@SIGNER_HOSTS@@ }
 
 [[queues.producers]]
 binding = "BACKUP_REPLICATE_QUEUE"

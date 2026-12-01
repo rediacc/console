@@ -3689,7 +3689,7 @@
       "kind": "step",
       "workflow": ".github/workflows/ci-quality.yml",
       "job": "quality-www-build",
-      "step": "Worker unit tests (workers/www, proxy, ops-health, mcp)"
+      "step": "Worker unit tests (workers/www, proxy, ops-health, mcp, signer)"
     }
   },
   {

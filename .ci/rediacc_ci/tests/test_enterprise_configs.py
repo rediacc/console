@@ -220,7 +220,12 @@ def test_company_account_binds_its_regions_signer_with_its_props(bench, region, 
             "binding": "LICENSE_SIGNER",
             "service": service,
             "entrypoint": "LicenseSigner",
-            "props": {"tier": "enterprise", "companyId": COMPANY_ID, "region": region},
+            "props": {
+                "tier": "enterprise",
+                "companyId": COMPANY_ID,
+                "region": region,
+                "hosts": ["acme.rediacc.cloud", "acme-proxy.rediacc.cloud"],
+            },
         }
     ]
 
@@ -230,9 +235,33 @@ def test_generated_props_are_the_props_the_lab_expects():
         return [{"name": "acme", "id": COMPANY_ID, "region": "us"}] if bench else []
 
     out = _gen(region="us", bench=True)
-    assert _signer(out.account)[0]["props"] == deploy_signer.expected_props(
-        "account-acme", companies=rows
+    # The props as the Workers settings API returns them and deploy_signer.signer_props reads them.
+    seen = {k: deploy_signer._prop_text(v) for k, v in _signer(out.account)[0]["props"].items()}
+    assert seen == deploy_signer.expected_props("account-acme", companies=rows)
+
+
+@pytest.mark.parametrize(
+    "hosts",
+    [
+        '["acme.rediacc.cloud"]',
+        '["acme.rediacc.cloud", "other.rediacc.cloud", "acme-proxy.rediacc.cloud"]',
+        "[]",
+        '["acme.rediacc.cloud", "acme.rediacc.cloud"]',
+        '"acme.rediacc.cloud"',
+    ],
+)
+def test_a_signer_host_list_other_than_the_companys_is_refused(hosts):
+    out = _gen()
+    good = 'hosts = ["acme.rediacc.cloud", "acme-proxy.rediacc.cloud"]'
+    assert good in out.account
+    assert not configs.account_refusals(
+        "acme", "eu", out.account, company_id=COMPANY_ID, bench=False, root=ROOT
     )
+    bad = out.account.replace(good, "hosts = %s" % hosts)
+    reasons = configs.account_refusals(
+        "acme", "eu", bad, company_id=COMPANY_ID, bench=False, root=ROOT
+    )
+    assert any("props.hosts" in r for r in reasons), reasons
 
 
 @pytest.mark.parametrize(

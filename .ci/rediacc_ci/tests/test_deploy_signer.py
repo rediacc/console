@@ -625,3 +625,58 @@ def test_bench_region_ids_follow_regions_json_and_deployable_filters(repo):
     assert ds.bench_region_ids(repo, deployable_only=True) == ["eu"]
     _make_deployable(repo, "us")
     assert ds.bench_region_ids(repo, deployable_only=True) == ["eu", "us"]
+
+
+# ---- the executor-certificate root -------------------------------------------
+
+ROOT_VALUE = "MC4CAQAwBQYDK2VwBCIEIRootValueThatNeverPrints0000000000000"
+
+
+@pytest.fixture(autouse=True)
+def _no_bound_root(monkeypatch):
+    for name in ("EU", "US", "ASIA", "BENCH_EU", "BENCH_US", "BENCH_ASIA"):
+        monkeypatch.delenv("EXECUTOR_CERT_ROOT_" + name, raising=False)
+
+
+def test_a_bound_certificate_root_rides_stdin_and_must_be_listed(repo, tmp_path, monkeypatch):
+    monkeypatch.setenv("EXECUTOR_CERT_ROOT_BENCH_EU", ROOT_VALUE)
+    env = ENV
+    fake = FakeWrangler(echo_stdin=True, secrets=[*ds.SECRET_NAMES, ds.CERT_ROOT_VAR])
+    record = tmp_path / "record.json"
+    result, out = run(repo, fake, env=env, record=record)
+    bulk = [c for c in fake.calls if c[0][3:5] == ["secret", "bulk"]]
+    assert json.loads(bulk[0][2] or "{}")[ds.CERT_ROOT_VAR] == ROOT_VALUE
+    assert result["secret_names"] == sorted([*ds.SECRET_NAMES, ds.CERT_ROOT_VAR])
+    for argv, _, _stdin in fake.calls:
+        assert not any(ROOT_VALUE in a for a in argv)
+    assert ROOT_VALUE not in out
+    assert ROOT_VALUE not in record.read_text()
+    # A pushed root that the list then lacks is refused, not settled on the key pair alone.
+    with pytest.raises(ds.RefusedError, match="not exactly"):
+        run(repo, FakeWrangler(), env=env)
+
+
+def test_an_unbound_root_pushes_none_and_keeps_an_earlier_one(repo):
+    fake = FakeWrangler(echo_stdin=True, secrets=[*ds.SECRET_NAMES, ds.CERT_ROOT_VAR])
+    result, out = run(repo, fake)
+    bulk = [c for c in fake.calls if c[0][3:5] == ["secret", "bulk"]]
+    assert ds.CERT_ROOT_VAR not in json.loads(bulk[0][2] or "{}")
+    assert "EXECUTOR_CERT_ROOT_BENCH_EU is unbound" in out
+    assert result["secret_names"] == sorted([*ds.SECRET_NAMES, ds.CERT_ROOT_VAR])
+    # Control: the key pair alone also settles, and any other extra name is still refused.
+    assert run(repo, FakeWrangler())[0]["secret_names"] == sorted(ds.SECRET_NAMES)
+    with pytest.raises(ds.RefusedError, match="not exactly"):
+        run(repo, FakeWrangler(secrets=[*ds.SECRET_NAMES, ds.CERT_ROOT_VAR, "X"]))
+
+
+def test_the_root_name_follows_the_target(monkeypatch):
+    assert ds.cert_root_name("eu") == "EXECUTOR_CERT_ROOT_EU"
+    name = ds.cert_root_name("bench-asia")
+    assert name == "EXECUTOR_CERT_ROOT_BENCH_ASIA"
+    assert ds.cert_root_value(name) == ""
+    monkeypatch.setenv(name, " v \n")
+    assert ds.cert_root_value(name) == "v"
+    monkeypatch.setenv("EXECUTOR_CERT_ROOT_EU", "w")
+    assert ds.cert_root_value("EXECUTOR_CERT_ROOT_EU") == "w"
+    with pytest.raises(ds.RefusedError):
+        ds.cert_root_value("EXECUTOR_CERT_ROOT_MARS")

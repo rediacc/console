@@ -3518,7 +3518,7 @@ export const GATES: readonly GateSpec[] = [
       kind: 'step',
       workflow: '.github/workflows/ci-quality.yml',
       job: 'quality-www-build',
-      step: 'Worker unit tests (workers/www, proxy, ops-health, mcp)',
+      step: 'Worker unit tests (workers/www, proxy, ops-health, mcp, signer)',
     },
   },
   // >>> gen-manifest: region 1

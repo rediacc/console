@@ -9,7 +9,7 @@ THE CONFIG. `workers/signer/wrangler.template.toml` is rendered into the gitigno
 
 THE KEY. `ACCOUNT_ED25519_PRIVATE_KEY` and `ACCOUNT_ED25519_PUBLIC_KEY` are read from the environment (a Bitwarden profile binds them) and reach wrangler only as the JSON document on the stdin of `wrangler secret bulk`. No value is ever put in argv, printed, written to the record or carried by an exception: every line of wrangler output this module prints is first redacted of both values, and a missing value is refused by its name alone.
 
-THE ORDER. `wrangler deploy`, whose `Current Version ID:` line is captured; then `wrangler secret bulk`; then the verification: `wrangler secret list --format json` must name exactly the two key names, so a signer never runs with an extra secret or without its key. A list that misses a key name (and names nothing else) is pushed again and re-read, `SECRET_SETTLE_S` apart, up to `SECRET_PUSHES` pushes, because one read straight after a push is not proof the push failed; an extra name is refused at once. The signer answers no internet request, so its `probe()` RPC is proven by its callers over their binding (live box V1, `./run.sh enterprise proof signer --bench`), not here.
+THE ORDER. `wrangler deploy`, whose `Current Version ID:` line is captured; then `wrangler secret bulk`; then the verification: `wrangler secret list --format json` must name exactly the two key names and, when this deploy pushed one, the executor-certificate root `EXECUTOR_CERT_ROOT` (read from bws `EXECUTOR_CERT_ROOT_<TARGET>`, `cert_root_name`; an unbound name pushes none and admits the root an earlier deploy put), so a signer never runs with an extra secret or without its key. A list that misses a key name (and names nothing else) is pushed again and re-read, `SECRET_SETTLE_S` apart, up to `SECRET_PUSHES` pushes, because one read straight after a push is not proof the push failed; an extra name is refused at once. The signer answers no internet request, so its `probe()` RPC is proven by its callers over their binding (live box V1, `./run.sh enterprise proof signer --bench`), not here.
 
 THE WRANGLER. Every call runs from `workers/signer`, whose own lockfile pins wrangler (`npm ci --prefix workers/signer` installs it), with `--config` naming the rendered file; wrangler resolves `main` relative to the config.
 
@@ -37,7 +37,7 @@ import typing
 
 from rediacc_ci import paths
 from rediacc_ci.core import wrangler
-from rediacc_ci.enterprise import control_db, proof, registry
+from rediacc_ci.enterprise import configs, control_db, proof, registry
 from rediacc_ci.housekeeping import cf_leftovers
 from rediacc_ci.ops import bench_production
 
@@ -51,6 +51,8 @@ GENERATED_DIR = ".generated"
 PRIVATE_KEY = "ACCOUNT_ED25519_PRIVATE_KEY"
 PUBLIC_KEY = "ACCOUNT_ED25519_PUBLIC_KEY"
 SECRET_NAMES = (PRIVATE_KEY, PUBLIC_KEY)
+# The executor-certificate root (docs/DESIGN-EXECUTOR-SIGNER.md): the Worker secret, read from bws `EXECUTOR_CERT_ROOT_<TARGET>`.
+CERT_ROOT_VAR = "EXECUTOR_CERT_ROOT"
 # The Bitwarden profile a local run binds the two keys and the Cloudflare token under (added by box S4).
 PROFILE = "deploy-signer"
 
@@ -273,6 +275,33 @@ def secret_list_argv(config: pathlib.Path) -> list[str]:
     return [*wrangler.ARGV, "secret", "list", "--format", "json", "--config", str(config)]
 
 
+def cert_root_name(target_key: str) -> str:
+    """The bws name a target's executor-certificate root is read from: `EXECUTOR_CERT_ROOT_BENCH_EU` for `bench-eu`."""
+    return "%s_%s" % (CERT_ROOT_VAR, target_key.upper().replace("-", "_"))
+
+
+def cert_root_value(name: str) -> str:
+    """The root bound under a target's name in the environment, "" when unbound; each name is read literally, so the env registry lists exactly these."""
+    reads = {
+        "EXECUTOR_CERT_ROOT_EU": os.environ.get("EXECUTOR_CERT_ROOT_EU"),
+        "EXECUTOR_CERT_ROOT_US": os.environ.get("EXECUTOR_CERT_ROOT_US"),
+        "EXECUTOR_CERT_ROOT_ASIA": os.environ.get("EXECUTOR_CERT_ROOT_ASIA"),
+        "EXECUTOR_CERT_ROOT_BENCH_EU": os.environ.get("EXECUTOR_CERT_ROOT_BENCH_EU"),
+        "EXECUTOR_CERT_ROOT_BENCH_US": os.environ.get("EXECUTOR_CERT_ROOT_BENCH_US"),
+        "EXECUTOR_CERT_ROOT_BENCH_ASIA": os.environ.get("EXECUTOR_CERT_ROOT_BENCH_ASIA"),
+    }
+    if name not in reads:
+        raise RefusedError("no executor certificate root is registered under the name %s" % name)
+    return (reads[name] or "").strip()
+
+
+def secrets_settled(names: list[str], *, with_root: bool) -> bool:
+    """The secret list a signer must hold: exactly the key pair, plus the certificate root when this deploy pushed one; a deploy without one keeps a root an earlier deploy put."""
+    pair = sorted(SECRET_NAMES)
+    kept = sorted((*SECRET_NAMES, CERT_ROOT_VAR))
+    return names == kept or (names == pair and not with_root)
+
+
 def rollback_command(config_rel: str, version: str) -> str:
     return "npx --no-install wrangler rollback %s --config %s --yes" % (version, config_rel)
 
@@ -378,7 +407,9 @@ def deploy(
 
     private_key = env.get(PRIVATE_KEY, "")
     public_key = env.get(PUBLIC_KEY, "")
-    redact = Redactor([private_key, public_key])
+    root_name = cert_root_name(target_key)
+    cert_root = cert_root_value(root_name)
+    redact = Redactor([private_key, public_key, cert_root])
 
     def say(text: str) -> None:
         if text:
@@ -460,7 +491,16 @@ def deploy(
     else:
         say("Rollback: unknown (the deployments list could not be read before this deploy)")
 
-    document = json.dumps({PRIVATE_KEY: private_key, PUBLIC_KEY: public_key})
+    secrets = {PRIVATE_KEY: private_key, PUBLIC_KEY: public_key}
+    if cert_root:
+        secrets[CERT_ROOT_VAR] = cert_root
+    else:
+        say(
+            "%s is unbound, so no executor certificate root is pushed and %s keeps the one an earlier deploy put (none: every certifyExecutorKey call is refused SIGNER_CERT_ROOT_UNSET)."
+            % (root_name, target.worker)
+        )
+    document = json.dumps(secrets)
+    want = sorted(secrets)
 
     def push(attempt: int) -> None:
         res = run(secret_bulk_argv(config), signer_dir, document)
@@ -485,7 +525,9 @@ def deploy(
     push(pushes)
     names = listed()
     while (
-        names != sorted(SECRET_NAMES) and set(names) <= set(SECRET_NAMES) and pushes < SECRET_PUSHES
+        not secrets_settled(names, with_root=bool(cert_root))
+        and set(names) <= set(want)
+        and pushes < SECRET_PUSHES
     ):
         say(
             "%s lists secrets %s after push %d; waiting %d s and pushing again."
@@ -495,10 +537,10 @@ def deploy(
         pushes += 1
         push(pushes)
         names = listed()
-    if names != sorted(SECRET_NAMES):
+    if not secrets_settled(names, with_root=bool(cert_root)):
         raise RefusedError(
             "%s: %s holds secrets %s, not exactly %s (after %d push(es))"
-            % (SELF, target.worker, names, sorted(SECRET_NAMES), pushes)
+            % (SELF, target.worker, names, want, pushes)
         )
 
     result["secret_names"] = names
@@ -735,13 +777,18 @@ def signer_of(caller: str, *, api: Api | None = None) -> str:
     return str(_binding(caller, api).get("service", ""))
 
 
+def _prop_text(value: object) -> str:
+    """A prop as text: a list (a company's `hosts`) comma-joined in order, anything else `str`."""
+    return ",".join(str(v) for v in value) if isinstance(value, list) else str(value)
+
+
 def signer_props(caller: str, *, api: Api | None = None) -> dict[str, str]:
     props = _binding(caller, api).get("props")
-    return {str(k): str(v) for k, v in props.items()} if isinstance(props, dict) else {}
+    return {str(k): _prop_text(v) for k, v in props.items()} if isinstance(props, dict) else {}
 
 
 def expected_props(caller: str, *, companies: Companies = default_companies) -> dict[str, str]:
-    """The props S4's binding must carry for `caller`: shared `{tier, region}`, a company's `{tier, companyId, region}`."""
+    """The props S4's binding must carry for `caller`: shared `{tier, region}`, a company's `{tier, companyId, region, hosts}` with `hosts` comma-joined as `signer_props` reads it."""
     name = caller[len(COMPANY_WORKER_PREFIX) :] if caller.startswith(COMPANY_WORKER_PREFIX) else ""
     if name in load_region_ids(_root()):
         return {"tier": "shared", "region": name}
@@ -755,6 +802,7 @@ def expected_props(caller: str, *, companies: Companies = default_companies) -> 
                     "tier": "enterprise",
                     "companyId": str(row["id"]),
                     "region": str(row["region"]),
+                    "hosts": ",".join(configs.company_hosts(name)),
                 }
     raise proof.LabError("no shared Worker or company is named by %s" % caller)
 

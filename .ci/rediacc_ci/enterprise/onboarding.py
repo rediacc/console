@@ -1,6 +1,6 @@
 """`enterprise add`, resumable from the control database's `onboarding` table (agent/plans/PLAN-enterprise-isolation.md box C1, *Company lifecycle*).
 
-THE STEPS, in order: `control-row` (the `companies` row in the company's own region), `d1` (create `account-<company>`), `configs` (the two gitignored tomls, which need the D1 id), `migrate` (the account schema through the company's own config), `buckets` (both buckets and the backup queue pair the template binds), `secrets` (box D2's provisioner), `deploy` (box D1's `--company` deploy of the proxy, then the account Worker, the proxy smoke, and the console executor switched on for the company's account Worker), `route` (the shared wildcard record through `dns.ensure`, then both hosts routed to the company's Workers), `bootstrap` (the org and an active ENTERPRISE subscription with limits: one POST to the company Worker under ACCOUNT_SERVER_API_KEY, a 200 rerun counting as success), `smoke` (both hosts answer), `lookup` (the www lookup entry through `ops.enterprise_lookup`, skipped and recorded for an unlisted company), `invite` (the owner invitation, sent by the company Worker through box A1) and `audit` (state `active` and one audit row). The Design lists `configs` after `buckets` and `secrets`; it runs straight after `d1` here because `migrate` reads the generated account config.
+THE STEPS, in order: `control-row` (the `companies` row in the company's own region), `d1` (create `account-<company>`), `configs` (the two gitignored tomls, which need the D1 id), `migrate` (the account schema through the company's own config), `buckets` (both buckets and the backup queue pair the template binds), `secrets` (box D2's provisioner, then a fresh company executor key: its private half the proxy's EXECUTOR_IDENTITY_KEY, its public half the account Worker's EXECUTOR_PUBLIC_KEY and the step's recorded detail, so every run of the step, a converging reapply included, rotates it), `deploy` (box D1's `--company` deploy of the proxy, then the account Worker, the proxy smoke, and the console executor switched on for the company's account Worker), `route` (the shared wildcard record through `dns.ensure`, then both hosts routed to the company's Workers), `bootstrap` (the org and an active ENTERPRISE subscription with limits: one POST to the company Worker under ACCOUNT_SERVER_API_KEY, a 200 rerun counting as success), `smoke` (both hosts answer), `lookup` (the www lookup entry through `ops.enterprise_lookup`, skipped and recorded for an unlisted company), `invite` (the owner invitation, sent by the company Worker through box A1) and `audit` (state `active` and one audit row). The Design lists `configs` after `buckets` and `secrets`; it runs straight after `d1` here because `migrate` reads the generated account config.
 
 VALIDATION RUNS EVERY TIME, before any step: the name (`names.check`), the region of the environment, the owner address, the storage, the allowlist (`proxy_configs.allow_ips_refusal`) and, unless unlisted, the lookup domain against the free-mail list (`enterprise_lookup.refuse_free_mail`). Then every region's control database is read through the registry; an unreachable region refuses the add by name, and a name held in another region is refused.
 
@@ -981,10 +981,12 @@ def live_actions(
             bench=plan.request.bench,
         )
         report = provision(company)
-        return "%d created, %d reused, %d pushed" % (
+        executor_key = getattr(report, "executor_public_key", "")
+        return "%d created, %d reused, %d pushed%s" % (
             len(report.created),
             len(report.reused),
             len(report.pushed),
+            "; executor key %s" % executor_key if executor_key else "",
         )
 
     def claim_wildcard(plan: Plan) -> None:
@@ -1176,12 +1178,18 @@ def live_provision(
             secrets.CloudflareMinter.from_headers(["-H", "Authorization: Bearer %s" % token]),
             secrets.IamMinter(aws=aws, ses_region=str(entry["sesRegion"]), from_domain=from_domain),
         )
-        return secrets.provision(
+        store = secrets.BwsStore.from_env(project_id, environ)
+        report = secrets.provision(
             company,
             secrets.shared_from_env(environ, str(entry["secretSuffix"])),
-            store=secrets.BwsStore.from_env(project_id, environ),
+            store=store,
             minter=minter,
             push=secrets.wrangler_push,
         )
+        # Every run of the step draws a fresh executor key, so a reapply that runs it rotates the key (Design E9).
+        report.executor_public_key = secrets.rotate_executor_key(
+            company, store=store, push=secrets.wrangler_push
+        )
+        return report
 
     return provision

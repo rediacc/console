@@ -200,6 +200,7 @@ def test_expected_props_shared_and_company():
         "tier": "enterprise",
         "companyId": "c0123456789abcdef",
         "region": "us",
+        "hosts": "acme.rediacc.cloud,acme-proxy.rediacc.cloud",
     }
     with pytest.raises(proof.LabError):
         ds.expected_props("account-nobody", companies=companies)
