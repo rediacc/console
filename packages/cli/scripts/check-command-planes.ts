@@ -87,6 +87,7 @@ const { createDescriptionResolver, loadLocale, walkContractCommands } = await im
  * must state where it is registered so its plane claims can be checked.
  */
 const DOMAIN_MODULES = new Map<string, string>([
+  ['advisory', 'commands/advisory.ts'],
   ['auth', 'commands/subscription.ts'],
   ['backup', 'commands/backup.ts'],
   ['cluster', 'commands/cluster/index.ts'],
@@ -110,6 +111,7 @@ const DOMAIN_MODULES = new Map<string, string>([
   ['provider', 'commands/machine/provider.ts'],
   ['repo', 'commands/repo.ts'],
   ['serve', 'commands/serve.ts'],
+  ['stack', 'commands/stack.ts'],
   ['server', 'commands/server.ts'],
   ['term', 'commands/term.ts'],
   ['update', 'commands/update.ts'],
