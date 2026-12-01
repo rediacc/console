@@ -3717,6 +3717,7 @@
       "config": "配置管理",
       "datastore": "数据存储管理",
       "doctor": "系统诊断",
+      "advisory": "安全公告",
       "job": "分离任务",
       "incident": "事件",
       "forensics": "取证证据",

@@ -29,6 +29,7 @@ const LOCAL_GROUPS = [
   'legal',
   'version',
   'doctor',
+  'advisory',
   'feedback',
   'tools',
   'ops',

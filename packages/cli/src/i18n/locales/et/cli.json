@@ -3717,6 +3717,7 @@
       "config": "Konfiguratsiooni haldus",
       "datastore": "Andmehoidla haldus",
       "doctor": "Süsteemi diagnostika",
+      "advisory": "Turvateated",
       "job": "Eraldatud tööd",
       "incident": "Intsidendid",
       "forensics": "Kohtuekspertiisi tõendid",

@@ -2,7 +2,7 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3427,
+    "keyCount": 3428,
     "sourceCommit": "b2803e51d9f63978dd37e2ad71a33236ebcdec7f"
   },
   "hashes": {
@@ -2866,6 +2866,7 @@
     "docs.overview.heading": "1eb5b3ed",
     "docs.overview.text": "602c7cf0",
     "docs.pageTitle": "e4a7f240",
+    "docs.sectionTitles.advisory": "ad82ff1a",
     "docs.sectionTitles.auth": "4a7fb943",
     "docs.sectionTitles.backup": "772b3e6d",
     "docs.sectionTitles.cluster": "6a98b88c",

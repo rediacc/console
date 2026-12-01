@@ -4330,6 +4330,7 @@
       "preview": "PR Previews",
       "update": "CLI Updates",
       "doctor": "System Diagnostics",
+      "advisory": "Security Advisories",
       "ops": "Local VM Operations",
       "mcp": "MCP Server",
       "datastore": "Datastore Management",

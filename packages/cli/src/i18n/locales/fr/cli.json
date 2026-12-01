@@ -3717,6 +3717,7 @@
       "config": "Gestion de la Configuration",
       "datastore": "Gestion du stockage de données",
       "doctor": "Diagnostics système",
+      "advisory": "Avis de sécurité",
       "job": "Jobs détachés",
       "incident": "Gestion des incidents",
       "forensics": "Preuves forensiques",
