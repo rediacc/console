@@ -28,6 +28,12 @@ const CACHE_TTL_MS = 60_000;
  */
 export const VERIFIER_CACHE_MAX_ENTRIES = 1_024;
 
+/**
+ * The scope that marks the account server's own executor leg token. A field the account attests
+ * in a forwarded body is trusted only from a principal resolved from a token carrying it.
+ */
+export const ATTEST_SCOPE = 'proxy:attest';
+
 /** The scope the executor's OWN token needs to record what it ran. */
 const AUDIT_WRITE_SCOPE = 'audit:write';
 
@@ -326,6 +332,8 @@ export class AuthVerifier {
       orgRole: normalizeRole(body.orgRole),
       // Carried into the audit event as onBehalfOfTokenId, so the account server attributes the command to THIS token's user rather than to the executor's own audit credential. Without it every proxied command is logged against the executor fleet, not the person who ran it.
       tokenId: body.tokenId,
+      // The account server's own leg token alone carries it (account routes/console-executor.ts).
+      ...(body.scopes.includes(ATTEST_SCOPE) ? { attested: true as const } : {}),
     };
   }
 }

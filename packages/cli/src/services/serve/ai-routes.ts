@@ -79,6 +79,7 @@ import { z } from 'zod';
 import { auditJudgment, auditModeChange } from '../ai/approval-audit.js';
 import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
+import { FixQuestionCards } from '../ai/fix-question-cards.js';
 import {
   buildJudgeInput,
   createJudgeTally,
@@ -177,6 +178,8 @@ export function registerAiRoutes(
   ai: AiRouteDeps
 ): void {
   const chatBusy = createBusyCounter();
+  /** The question cards this executor's model asked, which every answer is judged against. */
+  const cards = new FixQuestionCards();
   const judgeTally = createJudgeTally();
   /** Authenticate, parse, and open the config of the request's session. */
   async function admit<T>(c: Context, schema: z.ZodType<T>) {
@@ -195,6 +198,44 @@ export function registerAiRoutes(
     const configSessionId = helpers.configSession(c.req.header('x-config-session'));
     if (configSessionId) deps.sessions.sessionForExec(principal, configSessionId);
     return { config: await deps.loadConfig(principal, configSessionId), configSessionId };
+  }
+
+  /**
+   * The turn's answer to a question card, re-read against the card this executor asked, or the
+   * refusal that answers it: an approver card takes the approver role the account attested, and
+   * the model reads the stored card back, never the page's copy (fix-question-cards.ts).
+   */
+  function answeredTurn<B extends ChatRequest>(
+    principal: SessionPrincipal,
+    body: B
+  ): { body: B } | { refusal: { error: string; code: string }; status: 403 | 422 } {
+    const last = body.messages.at(-1);
+    if (!last?.questionAnswer) return { body };
+    const attested = principal.attested === true;
+    const verdict = cards.judge(principal.orgId, body.conversationId, last.questionAnswer, {
+      attested,
+      attestedApprover: attested && body.answerer?.approver === true,
+      fixRun: body.fix !== undefined,
+    });
+    if (!verdict.ok) {
+      return { status: verdict.status, refusal: { error: verdict.error, code: verdict.code } };
+    }
+    const messages = [...body.messages.slice(0, -1), { ...last, questionAnswer: verdict.record }];
+    return { body: { ...body, messages } };
+  }
+
+  /**
+   * The fix run context a hold reads: the account's answered data-loss steps narrowed to those
+   * this executor saw an attested approver let run on a card it asked, so a step digest the page
+   * wrote clears nothing.
+   */
+  function confirmedFix(principal: SessionPrincipal, body: ChatRequest) {
+    if (!body.fix) return undefined;
+    const confirmed = cards.confirmedSteps(principal.orgId, body.conversationId);
+    return {
+      ...body.fix,
+      dataLossAnswered: body.fix.dataLossAnswered.filter((d) => confirmed.includes(d)),
+    };
   }
 
   function refusal(c: Context, error: unknown) {
@@ -316,8 +357,9 @@ export function registerAiRoutes(
     const disabled = disabledModesFor(config, principal);
     return {
       takeGrant: (command) => ai.approvals.takeGrant(principal, conversationId, command),
-      hold: async (call) =>
-        autonomyHold({
+      hold: async (call) => {
+        const fix = confirmedFix(principal, body);
+        return autonomyHold({
           mode: effectiveMode(ai.modes.get(principal, conversationId), disabled),
           risk: call.risk,
           pathKey: call.command.pathKey,
@@ -326,10 +368,13 @@ export function registerAiRoutes(
             repo: call.target.repo?.name ?? null,
           }),
           judge: () => judged(principal, profile, body, call),
-          ...(body.fix ? { fix: await fixHoldState(body.fix, call) } : {}),
-        }),
-      fixHold: async (call) =>
-        body.fix ? fixHold(await fixHoldState(body.fix, call), call.command.pathKey) : null,
+          ...(fix ? { fix: await fixHoldState(fix, call) } : {}),
+        });
+      },
+      fixHold: async (call) => {
+        const fix = confirmedFix(principal, body);
+        return fix ? fixHold(await fixHoldState(fix, call), call.command.pathKey) : null;
+      },
     };
   }
 
@@ -458,6 +503,13 @@ export function registerAiRoutes(
     );
     const emit = (event: AiEvent): void => {
       reply.take(event);
+      // The card is kept as streamed, so its answer is judged against it, never the page's copy.
+      if (event.type === 'question') {
+        cards.remember(session.handle.principal.orgId, body.conversationId, {
+          toolCallId: event.toolCallId,
+          questions: event.questions,
+        });
+      }
       io.emit(event);
     };
     // The approved calls run first, each on its own grant, so the model reads their results.
@@ -549,7 +601,11 @@ export function registerAiRoutes(
     // The turn's account and routing legs, measured from this receipt (request-timing.ts).
     const timing = requestTimingOf(c.req.raw.headers);
     try {
-      const { principal, body, config, configSessionId } = await admit(c, ChatRequestSchema);
+      const admitted = await admit(c, ChatRequestSchema);
+      const { principal, config, configSessionId } = admitted;
+      const answered = answeredTurn(principal, admitted.body);
+      if ('refusal' in answered) return c.json(answered.refusal, answered.status);
+      const { body } = answered;
       const opened = await openChat(principal, config, body.grant, configSessionId);
       if ('refusal' in opened) return c.json(opened.refusal, opened.status);
       const { session } = opened;
@@ -574,7 +630,11 @@ export function registerAiRoutes(
 
   /** The turn a task starts from the request body, or the refusal that answers it. */
   async function prepareTask(c: Context): Promise<PreparedTask | Response> {
-    const { principal, body, config, configSessionId } = await admit(c, TaskRequestSchema);
+    const admitted = await admit(c, TaskRequestSchema);
+    const { principal, config, configSessionId } = admitted;
+    const answered = answeredTurn(principal, admitted.body);
+    if ('refusal' in answered) return c.json(answered.refusal, answered.status);
+    const { body } = answered;
     const opened = await openChat(principal, config, body.grant, configSessionId);
     if ('refusal' in opened) return c.json(opened.refusal, opened.status);
     const { session } = opened;

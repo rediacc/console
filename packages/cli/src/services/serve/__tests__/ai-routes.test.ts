@@ -73,6 +73,8 @@ import { authorize } from '../policy.js';
 import { SessionStore } from '../sessions.js';
 
 const OWNER_TOKEN = 'rdt_owner';
+/** The account server's own executor leg token: it carries `proxy:attest`. */
+const LEG_TOKEN = 'rdt_leg';
 const GRAND_GUID = '11111111-1111-4111-8111-111111111111';
 const FORK_GUID = '22222222-2222-4222-8222-222222222222';
 const OTHER_FORK_GUID = '33333333-3333-4333-8333-333333333333';
@@ -132,7 +134,11 @@ const EXECUTOR_SELF = { active: true, scopes: ['audit:write'] };
 
 const fakeAccount = ((_url: string | URL, init?: RequestInit) => {
   const { token } = JSON.parse(String(init?.body ?? '{}')) as { token: string };
-  const known: Record<string, object> = { [OWNER_TOKEN]: OWNER, rdt_executor: EXECUTOR_SELF };
+  const known: Record<string, object> = {
+    [OWNER_TOKEN]: OWNER,
+    [LEG_TOKEN]: { ...OWNER, scopes: ['proxy:exec', 'proxy:attest'], tokenId: 'tok-leg' },
+    rdt_executor: EXECUTOR_SELF,
+  };
   return Promise.resolve(Response.json(known[token] ?? { active: false }));
 }) as typeof fetch;
 
@@ -2324,5 +2330,92 @@ describe('POST /v1/ai/chat bug-report offer (AF4 of PLAN-console-ai-feedback)', 
       expect(offers(events)).toHaveLength(0);
       expect(generated).toEqual([]);
     }
+  });
+});
+
+describe('POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)', () => {
+  const PROCEED = 'Run it and accept the loss';
+  const CARD = [
+    {
+      header: 'Data loss',
+      question: 'rdc repo promote on shop can lose data (certain).',
+      options: [
+        { label: PROCEED, proceed: true },
+        { label: 'Stop here', recommended: true },
+      ],
+      approver: true,
+      stepDigest: 'a'.repeat(64),
+    },
+  ];
+  /** The card as a member's page rewrites it: no approver flag, no step digest. */
+  const STRIPPED = [
+    { header: CARD[0].header, question: CARD[0].question, options: CARD[0].options },
+  ];
+
+  function answering(questions: unknown[], approver: boolean) {
+    return {
+      conversationId: 'conv-q',
+      answerer: { approver },
+      messages: [
+        { role: 'user', content: 'fix shop' },
+        { role: 'assistant', content: '', question: { toolCallId: 'q1', questions } },
+        {
+          role: 'user',
+          content: 'Data loss: Run it and accept the loss',
+          questionAnswer: { toolCallId: 'q1', questions, answers: [{ selected: [PROCEED] }] },
+        },
+      ],
+    };
+  }
+
+  const as = (token: string): RequestInit => ({
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+  });
+
+  /** An executor whose model asked the approver card, then answers 'done' to whatever comes next. */
+  async function asked() {
+    let n = 0;
+    const mock = new MockLanguageModelV4({
+      doStream: () => {
+        n += 1;
+        return Promise.resolve(
+          n === 1 ? toolCallStep('ask_user', { questions: CARD }, 'q1') : textStep('done')
+        );
+      },
+    });
+    const hono = app(withAi('m'), { chat: { createModel: () => mock } });
+    const first = await chat(
+      hono,
+      { conversationId: 'conv-q', messages: [{ role: 'user', content: 'fix shop' }] },
+      as(LEG_TOKEN)
+    );
+    expect(aiEvents(await lines(first)).some((e) => e.type === 'question')).toBe(true);
+    return { hono, mock };
+  }
+
+  it('refuses a non-approver whose page stripped the approver flag from the card the model asked', async () => {
+    const { hono, mock } = await asked();
+    const res = await chat(hono, answering(STRIPPED, false), as(LEG_TOKEN));
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as Record<string, unknown>).code).toBe(
+      'FIX_QUESTION_APPROVER_REQUIRED'
+    );
+    expect(mock.doStreamCalls).toHaveLength(1);
+  });
+
+  it('refuses an approver claim the account did not attest (a bearer without proxy:attest)', async () => {
+    const { hono, mock } = await asked();
+    const res = await chat(hono, answering(CARD, true), as(OWNER_TOKEN));
+    expect(res.status).toBe(403);
+    expect(mock.doStreamCalls).toHaveLength(1);
+  });
+
+  it('control: an attested approver answers, and the model reads the card it asked, not the page copy', async () => {
+    const { hono, mock } = await asked();
+    const res = await chat(hono, answering(STRIPPED, true), as(LEG_TOKEN));
+    expect(res.status).toBe(200);
+    await lines(res);
+    expect(mock.doStreamCalls).toHaveLength(2);
+    expect(JSON.stringify(mock.doStreamCalls[1]?.prompt)).toContain('"approver":true');
   });
 });

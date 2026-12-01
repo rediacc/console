@@ -140,6 +140,13 @@ export const ChatRequestSchema = z.object({
    */
   conversationOwner: z.strictObject({ userId: z.string().min(1).max(128) }).optional(),
   /**
+   * Whether the user who answers the turn's question card may answer an approver card, as the
+   * account computed it from their role (console-ai.ts adds it; the page's own request schema
+   * refuses the field). Read only from a principal whose bearer carries `proxy:attest`
+   * (auth.ts), so a member's own token cannot claim it (services/ai/fix-question-cards.ts).
+   */
+  answerer: z.strictObject({ approver: z.boolean() }).optional(),
+  /**
    * The fix run a fix conversation works (PLAN-ai-security-fixes-mobile Design G3, H4): the plan,
    * its hash, the answered data-loss cards and the attested team-admin approval, as the account
    * keeps them (console-ai.ts adds it; the page's own request schema refuses the field). The

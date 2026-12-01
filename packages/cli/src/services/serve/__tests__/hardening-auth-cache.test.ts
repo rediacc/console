@@ -132,3 +132,16 @@ describe('verifier cache bound', () => {
     expect(v.cacheSize).toBe(0);
   });
 });
+
+describe('the attested principal (review finding 7fe1bb4f.1)', () => {
+  it("marks the principal of the account server's own leg token, which carries proxy:attest", async () => {
+    const leg = { ...identity(), scopes: ['proxy:exec', 'proxy:attest'] };
+    const v = verifier((() => Promise.resolve(Response.json(leg))) as typeof fetch, () => 0);
+    expect((await v.verify('leg')).attested).toBe(true);
+  });
+
+  it('control: a member-minted proxy:exec token resolves to no attested principal', async () => {
+    const v = verifier((() => Promise.resolve(Response.json(identity()))) as typeof fetch, () => 0);
+    expect((await v.verify('member')).attested).toBeUndefined();
+  });
+});

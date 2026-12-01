@@ -119,14 +119,29 @@ describe('a background fix task', () => {
       state: 'needs_answer',
       asked: { toolCallId: 'q-strategy', approver: true },
     });
-    expect(h.tasks.answer(OWNER, 'conv-fix', 'q-other', { answeredBy: 'Ada', text: 'x' })).toBe(
-      false
-    );
     expect(
-      h.tasks.answer(OWNER, 'conv-fix', 'q-strategy', {
-        answeredBy: 'Ada',
-        text: 'Strategy: S1 Rehearse on a fork, then apply in place',
-      })
+      h.tasks.answer(OWNER, 'conv-fix', 'q-other', { answeredBy: 'Ada', text: 'x' }, true)
+    ).toBe(false);
+    // The card the task's own step streamed is an approver card, so an answer the account did not
+    // attest as an approver's leaves the task waiting (review finding 7fe1bb4f.1).
+    expect(
+      h.tasks.answer(
+        OWNER,
+        'conv-fix',
+        'q-strategy',
+        { answeredBy: 'Cem', text: 'Strategy: S1 Rehearse on a fork, then apply in place' },
+        false
+      )
+    ).toBe(false);
+    expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('needs_answer');
+    expect(
+      h.tasks.answer(
+        OWNER,
+        'conv-fix',
+        'q-strategy',
+        { answeredBy: 'Ada', text: 'Strategy: S1 Rehearse on a fork, then apply in place' },
+        true
+      )
     ).toBe(true);
     await h.tasks.settled('conv-fix');
     expect(h.seen[1]).toMatchObject({
@@ -138,6 +153,31 @@ describe('a background fix task', () => {
       /^Ada answered the question card:\nStrategy: S1/
     );
     expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('succeeded');
+  });
+
+  it('control: a plain card the task asked is answered without an attested approver', async () => {
+    const hash = (await contextFor()).planHash;
+    const plain = {
+      type: 'question',
+      toolCallId: 'q-plain',
+      questions: [
+        {
+          header: 'Target',
+          question: 'Which fork?',
+          options: [{ label: 'shop:a' }, { label: 'shop:b' }],
+        },
+      ],
+    } as AiEvent;
+    const h = fixHarness([(i) => i.emit(plain), () => undefined], hash);
+    h.start();
+    await h.tasks.settled('conv-fix');
+    expect(h.tasks.get(OWNER, 'conv-fix')?.asked).toEqual({
+      toolCallId: 'q-plain',
+      approver: false,
+    });
+    expect(
+      h.tasks.answer(OWNER, 'conv-fix', 'q-plain', { answeredBy: 'Cem', text: 'x' }, false)
+    ).toBe(true);
   });
 
   it('waits on a team-admin hold that an approval never releases, and resumes on the rebuilt context', async () => {

@@ -73,6 +73,12 @@ export interface SessionPrincipal {
    * routes it to that grant's own session, never to a user-keyed one.
    */
   agentGrantId?: string;
+  /**
+   * Set when the bearer is the account server's own executor leg (its token carries
+   * `proxy:attest`, which no member can mint): only then does the executor trust a field the
+   * account attests in the body, such as the answerer's approver role on a fix question card.
+   */
+  attested?: true;
 }
 
 interface SessionEntry {

@@ -244,11 +244,20 @@ export class BackgroundTasks {
 
   /**
    * The question card a task waits on was answered: the task runs its next step. False unless the
-   * task waits on exactly this card; who may answer an approver card is the account's check.
+   * task waits on exactly this card, and, for an approver card (read from the card this task's own
+   * step streamed, never from the answer), unless the account attested the answerer's approver
+   * role on its own leg token (`attestedApprover`, serve/auth.ts `attested`).
    */
-  answer(owner: string, taskId: string, toolCallId: string, given: TaskAnswer): boolean {
+  answer(
+    owner: string,
+    taskId: string,
+    toolCallId: string,
+    given: TaskAnswer,
+    attestedApprover: boolean
+  ): boolean {
     const task = this.owned(owner, taskId);
     if (task?.state !== 'needs_answer' || task.asked?.toolCallId !== toolCallId) return false;
+    if (task.asked.approver && !attestedApprover) return false;
     const answered = { ...task.asked, ...given };
     task.asked = undefined;
     task.state = 'running';
