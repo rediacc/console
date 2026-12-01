@@ -23,7 +23,7 @@ Alerts carry ids only, never repository data, and open the approval, the case or
 
 ## Choosing the Server
 
-The first screen asks which Rediacc server the account lives on. Rediacc cloud offers eu, us and asia. A company running Rediacc itself enters its own address, for example `https://rediacc.example.com`. The address is checked against the server's public information and its API version before it is saved. Several servers can be saved, and the app opens the selected one.
+The first screen asks which Rediacc server the account lives on. Rediacc cloud offers eu, us and asia. A company running Rediacc itself enters its own address, for example `https://portal.example.com`. The address is checked against the server's public information and its API version before it is saved. Several servers can be saved, and the app opens the selected one.
 
 ## Phone Unlock
 
