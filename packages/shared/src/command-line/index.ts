@@ -40,3 +40,4 @@ export {
   type ResourceSource,
 } from './state.js';
 export { isFlagLike, type QuoteChar, type Token, tokenize, unclosedQuote } from './tokenize.js';
+export { RDC_PREFIX, stripRdcPrefix, usageLine, withRdcPrefix } from './usage.js';

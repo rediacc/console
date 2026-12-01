@@ -58,6 +58,10 @@ export interface Suggestion {
   inert?: boolean;
   /** Translation key for an inert row's label (`commandLine.unlock`), when it has one. */
   labelKey?: string;
+  /** The command words a domain or command row names, for a detail card. */
+  path?: readonly string[];
+  /** How many commands sit under or at a domain or command row. */
+  count?: number;
 }
 
 const UNLOCK_LABEL = 'Unlock to suggest';
@@ -198,6 +202,8 @@ function pathRows(state: LineState, words: readonly string[], target: Target): S
       insert: `${child.word} `,
       start: target.start,
       end: target.end,
+      path: [...words, child.word],
+      count: child.count,
     };
     if (cmd) {
       suggestion.summary = cmd.summary;
