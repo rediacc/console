@@ -476,12 +476,10 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 80 | 1 | 12 | 23019 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 800 | 2 | 49 | 116356 |
-| `agent/plans/PLAN-backup-download-from-store.md` | done | 59 | 0 | 9 | 12958 |
 | `agent/plans/PLAN-backup-integrity.md` | approved | 513 | 3 | 53 | 82986 |
 | `agent/plans/PLAN-backup-list-executor-fix.md` | compacted | 55 | 0 | 0 | 5498 |
 | `agent/plans/PLAN-backup-local-image.md` | approved | 459 | 2 | 12 | 58536 |
 | `agent/plans/PLAN-backup-multi-target.md` | approved | 114 | 3 | 18 | 31635 |
-| `agent/plans/PLAN-backup-plane-shared-bucket-hardening.md` | done | 45 | 0 | 7 | 7776 |
 | `agent/plans/PLAN-backup-program.md` | approved | 630 | 2 | 190 | 169362 |
 | `agent/plans/PLAN-backup-quota-delta-gc.md` | compacted | 58 | 0 | 0 | 5584 |
 | `agent/plans/PLAN-backup-restore-path.md` | executing | 203 | 2 | 8 | 35942 |
@@ -500,12 +498,10 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ciquick-cpu.md` | approved | 218 | 8 | 30 | 39906 |
 | `agent/plans/PLAN-ciquick-gate-contract.md` | approved | 83 | 1 | 17 | 23138 |
 | `agent/plans/PLAN-ciquick-green-then-batch.md` | approved | 35 | 0 | 7 | 7950 |
-| `agent/plans/PLAN-ciquick-reds-1023-1.md` | done | 50 | 0 | 12 | 11858 |
 | `agent/plans/PLAN-citation-fragility.md` | compacted | 49 | 0 | 6 | 5260 |
 | `agent/plans/PLAN-cli-em-dash-lint-gate.md` | compacted | 57 | 0 | 0 | 4340 |
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 62 | 4 | 13 | 10727 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 163 | 18 | 12 | 46221 |
-| `agent/plans/PLAN-cloudflare-proxy.md` | done | 458 | 0 | 29 | 66342 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 61 | 6 | 1 | 14866 |
 | `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 73 | 15 | 1 | 20326 |
 | `agent/plans/PLAN-cncf-conformance.md` | approved | 58 | 5 | 0 | 10497 |
@@ -575,7 +571,6 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
 | `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 57 | 7 | 1 | 11467 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 81 | 2 | 8 | 12771 |
-| `agent/plans/PLAN-licence-expiry-notices.md` | done | 69 | 0 | 7 | 16665 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
 | `agent/plans/PLAN-local-first-delivery.md` | approved | 117 | 1 | 14 | 26550 |
@@ -623,7 +618,6 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-remove-autopilot.md` | compacted | 97 | 0 | 30 | 9220 |
 | `agent/plans/PLAN-renet-docker-running-semantics.md` | executing | 79 | 1 | 14 | 17008 |
 | `agent/plans/PLAN-renet-down-before-kill.md` | approved | 155 | 2 | 13 | 32170 |
-| `agent/plans/PLAN-renet-executor-tiered-license-check.md` | done | 60 | 0 | 4 | 13732 |
 | `agent/plans/PLAN-renet-i18n-baseline-drain.md` | proposed | 65 | 12 | 4 | 15689 |
 | `agent/plans/PLAN-repo-resource-limits.md` | approved | 189 | 3 | 10 | 28058 |
 | `agent/plans/PLAN-require-testid-sweep.md` | compacted | 39 | 0 | 0 | 2511 |
@@ -656,7 +650,6 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-simple-two-tree-loop.md` | approved | 191 | 2 | 10 | 41267 |
 | `agent/plans/PLAN-site-entry-points.md` | approved | 162 | 3 | 8 | 23469 |
 | `agent/plans/PLAN-skip-release-gates-r2-manifest.md` | compacted | 39 | 0 | 0 | 3156 |
-| `agent/plans/PLAN-snapshot-read-io-cap.md` | done | 264 | 0 | 16 | 38608 |
 | `agent/plans/PLAN-ssr-nav-locale.md` | compacted | 36 | 0 | 0 | 1976 |
 | `agent/plans/PLAN-staged-duplication-probe.md` | compacted | 52 | 0 | 8 | 3329 |
 | `agent/plans/PLAN-state-md-session-isolation.md` | compacted | 40 | 0 | 0 | 2556 |
@@ -702,7 +695,9 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-app-wide-org-selection.md` | done | 258 | 0 | 3 | 25429 |
 | `agent/plans/_done/PLAN-armed-actions.md` | done | 107 | 0 | 6 | 29626 |
 | `agent/plans/_done/PLAN-backup-credential-isolation.md` | done | 55 | 0 | 8 | 12190 |
+| `agent/plans/_done/PLAN-backup-download-from-store.md` | done | 59 | 0 | 9 | 12958 |
 | `agent/plans/_done/PLAN-backup-meter-orphaned-chunks.md` | done | 274 | 0 | 8 | 37002 |
+| `agent/plans/_done/PLAN-backup-plane-shared-bucket-hardening.md` | done | 45 | 0 | 7 | 7776 |
 | `agent/plans/_done/PLAN-backup-presign-bucket-require-and-wrangler-vars.md` | done | 50 | 0 | 7 | 7369 |
 | `agent/plans/_done/PLAN-biome-only-lint.md` | done | 317 | 0 | 29 | 54095 |
 | `agent/plans/_done/PLAN-cd-errors-in-ci.md` | done | 86 | 0 | 6 | 8862 |
@@ -710,7 +705,9 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-ci-consolidation.md` | done | 187 | 0 | 22 | 24553 |
 | `agent/plans/_done/PLAN-ci-quick-cpu-scheduling.md` | superseded | 82 | 2 | 3 | 11050 |
 | `agent/plans/_done/PLAN-ci-watch-enforcement.md` | superseded | 232 | 6 | 0 | 21797 |
+| `agent/plans/_done/PLAN-ciquick-reds-1023-1.md` | done | 51 | 0 | 12 | 11881 |
 | `agent/plans/_done/PLAN-cli-tofu-toolchain.md` | done | 55 | 0 | 10 | 11429 |
+| `agent/plans/_done/PLAN-cloudflare-proxy.md` | done | 459 | 0 | 29 | 66365 |
 | `agent/plans/_done/PLAN-cloudflare-spend-guard.md` | done | 116 | 0 | 10 | 41296 |
 | `agent/plans/_done/PLAN-config-handoff-relay-only.md` | done | 483 | 0 | 11 | 46181 |
 | `agent/plans/_done/PLAN-config-mirror-reseal.md` | done | 24 | 0 | 2 | 3374 |
@@ -738,6 +735,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-k3s-137-and-pr-conditions.md` | done | 112 | 0 | 5 | 9257 |
 | `agent/plans/_done/PLAN-lessons-registry-followups.md` | done | 22 | 1 | 1 | 2105 |
 | `agent/plans/_done/PLAN-lessons-registry.md` | done | 186 | 0 | 9 | 21416 |
+| `agent/plans/_done/PLAN-licence-expiry-notices.md` | done | 70 | 0 | 7 | 16688 |
 | `agent/plans/_done/PLAN-local-release.md` | done | 295 | 0 | 14 | 25682 |
 | `agent/plans/_done/PLAN-org-executor-connect-timeout-relocate.md` | done | 357 | 0 | 17 | 55169 |
 | `agent/plans/_done/PLAN-per-flavor-renet-binary-paths.md` | done | 158 | 0 | 8 | 27063 |
@@ -754,6 +752,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-renet-bridge-leftovers.md` | done | 121 | 0 | 16 | 30572 |
 | `agent/plans/_done/PLAN-renet-change-test-triggers.md` | done | 46 | 0 | 7 | 7939 |
 | `agent/plans/_done/PLAN-renet-cross-repo-isolation.md` | done | 166 | 0 | 11 | 44631 |
+| `agent/plans/_done/PLAN-renet-executor-tiered-license-check.md` | done | 60 | 0 | 4 | 13732 |
 | `agent/plans/_done/PLAN-renet-fetch-hardening.md` | superseded | 154 | 0 | 8 | 14481 |
 | `agent/plans/_done/PLAN-renet-fetch-retries.md` | done | 55 | 0 | 3 | 7265 |
 | `agent/plans/_done/PLAN-renet-restart-cycle-defects.md` | done | 41 | 0 | 7 | 6550 |
@@ -768,6 +767,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-settings-set-verb.md` | done | 70 | 0 | 4 | 11551 |
 | `agent/plans/_done/PLAN-shell-sandbox-readonly-view.md` | done | 124 | 0 | 7 | 20505 |
 | `agent/plans/_done/PLAN-signer-bench-stop-binding-reattach.md` | done | 37 | 0 | 3 | 6362 |
+| `agent/plans/_done/PLAN-snapshot-read-io-cap.md` | done | 264 | 0 | 16 | 38608 |
 | `agent/plans/_done/PLAN-split-cli-files-over-512-line-budget.md` | done | 39 | 0 | 7 | 5738 |
 | `agent/plans/_done/PLAN-ssh-key-source-ranges.md` | done | 144 | 0 | 11 | 32535 |
 | `agent/plans/_done/PLAN-stop-hook-effort-tuning.md` | done | 41 | 0 | 7 | 8930 |

@@ -57,272 +57,258 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 8 of 130 plans done, 1715 of 2261 boxes done (75%).
+Promoted: 1 of 123 plans done, 1631 of 2177 boxes done (74%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
 | 1 | PLAN-ciquick-cpu.md | 30/38 | 8 open |
 | 2 | PLAN-backup-program.md | 190/192 | 2 open |
-| 3 | PLAN-cloudflare-proxy.md | 29/29 | done |
-| 4 | PLAN-sandbox-tenant-separation.md | 7/8 | 1 open |
-| 5 | PLAN-gpu-device-grants.md | 13/14 | 1 open |
-| 6 | PLAN-proxy-cd-six-targets.md | 30/31 | 1 open |
-| 7 | PLAN-tested-on-bench.md | 16/20 | 4 open |
-| 8 | PLAN-backup-restore-path.md | 8/10 | 2 open |
-| 9 | PLAN-production-key-only.md | 15/17 | 2 open |
-| 10 | PLAN-detached-jobs.md | 33/41 | 8 open |
-| 11 | PLAN-snapshot-read-io-cap.md | 16/16 | done |
-| 12 | PLAN-backup-local-image.md | 12/14 | 2 open |
-| 13 | PLAN-backup-plane-shared-bucket-hardening.md | 7/7 | done |
-| 14 | PLAN-jobs-backup-real-machine-tests.md | 10/11 | 1 open |
-| 15 | PLAN-backup-download-from-store.md | 9/9 | done |
-| 16 | PLAN-free-license.md | 12/13 | 1 open |
-| 17 | PLAN-backup-integrity.md | 53/56 | 3 open |
-| 18 | PLAN-backup-critical-tier.md | 49/51 | 2 open |
-| 19 | PLAN-rediaccfile-unprivileged.md | 18/23 | 5 open |
-| 20 | PLAN-worktree-lease.md | 15/16 | 1 open |
-| 21 | PLAN-tick-tracking.md | 13/15 | 2 open |
-| 22 | PLAN-renet-down-before-kill.md | 13/15 | 2 open |
-| 23 | PLAN-repo-resource-limits.md | 10/13 | 3 open |
-| 24 | PLAN-health-checks-local.md | 67/81 | 14 open |
-| 25 | PLAN-backup-multi-target.md | 18/21 | 3 open |
-| 26 | PLAN-ciquick-reds-1023-1.md | 12/12 | done |
-| 27 | PLAN-renet-executor-tiered-license-check.md | 4/4 | done |
-| 28 | PLAN-scope-bws-signing-key-to-consuming-step.md | 9/10 | 1 open |
-| 29 | PLAN-renet-docker-running-semantics.md | 14/15 | 1 open |
-| 30 | PLAN-product-domain-rename.md | 25/28 | 3 open |
-| 31 | PLAN-website-routing-and-mail.md | 15/20 | 5 open |
-| 32 | PLAN-enterprise-isolation.md | 27/34 | 7 open |
-| 33 | PLAN-ciquick-green-then-batch.md | 7/7 | done |
-| 34 | PLAN-vmcheck-incremental.md | 2/3 | 1 open |
-| 35 | PLAN-ci-vm-image-followups.md | 0/2 | 2 open |
-| 36 | PLAN-d1-scaling.md | 20/31 | 11 open |
-| 37 | PLAN-experience-feedback.md | 12/16 | 4 open |
-| 38 | PLAN-local-first-delivery.md | 14/15 | 1 open |
-| 39 | PLAN-account-notices.md | 16/17 | 1 open |
-| 40 | PLAN-enterprise-tenants.md | 32/47 | 15 open |
-| 41 | PLAN-licence-expiry-notices.md | 7/7 | done |
-| 42 | PLAN-onprem-relicence-inbox.md | 11/13 | 2 open |
-| 43 | PLAN-d1-eu-jurisdiction.md | 5/22 | 17 open |
-| 44 | PLAN-hostinger-to-bench.md | 15/22 | 7 open |
-| 45 | PLAN-multi-region-bench.md | 19/23 | 4 open |
-| 46 | PLAN-root-api-token.md | 13/15 | 2 open |
-| 47 | PLAN-site-entry-points.md | 8/11 | 3 open |
-| 48 | PLAN-root-grants.md | 11/19 | 8 open |
-| 49 | PLAN-push-decoupling.md | 20/23 | 3 open |
-| 50 | PLAN-stop-hook-store-status.md | 6/9 | 3 open |
-| 51 | PLAN-rdc-feedback.md | 18/21 | 3 open |
-| 52 | PLAN-account-sidebar-redesign.md | 12/15 | 3 open |
-| 53 | PLAN-email-sender-separation.md | 12/18 | 6 open |
-| 54 | PLAN-pr-loop-single-source.md | 7/9 | 2 open |
-| 55 | PLAN-two-track-merge-dev.md | 41/44 | 3 open |
-| 56 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open |
-| 57 | PLAN-preview-signer.md | 24/37 | 13 open |
-| 58 | PLAN-weekly-lessons.md | 6/8 | 2 open |
-| 59 | PLAN-tooling-speed.md | 7/8 | 1 open |
-| 60 | PLAN-tooling-code-reduction.md | 7/11 | 4 open |
-| 61 | PLAN-silent-failure-sweep.md | 9/10 | 1 open |
-| 62 | PLAN-console-contract-semantics.md | 11/15 | 4 open |
-| 63 | PLAN-console-confirm-stepup.md | 10/11 | 1 open |
-| 64 | PLAN-console-audit-r2.md | 11/13 | 2 open |
-| 65 | PLAN-console-run-index.md | 13/15 | 2 open |
-| 66 | PLAN-console-command-line.md | 14/16 | 2 open |
-| 67 | PLAN-console-ia.md | 8/10 | 2 open |
-| 68 | PLAN-console-animations.md | 7/9 | 2 open |
-| 69 | PLAN-rmcp-policy-record.md | 17/26 | 9 open |
-| 70 | PLAN-rmcp-decide.md | 6/9 | 3 open |
-| 71 | PLAN-rmcp-writeback.md | 13/17 | 4 open |
-| 72 | PLAN-rmcp-executor-hardening.md | 14/21 | 7 open |
-| 73 | PLAN-rmcp-agent-grants.md | 15/19 | 4 open |
-| 74 | PLAN-console-ai-providers.md | 13/15 | 2 open |
-| 75 | PLAN-console-ai-assistant.md | 16/17 | 1 open |
-| 76 | PLAN-console-ai-credits.md | 11/15 | 4 open |
-| 77 | PLAN-console-ai-feedback.md | 8/9 | 1 open |
-| 78 | PLAN-console-ai-in-pages.md | 9/10 | 1 open |
-| 79 | PLAN-rmcp-config-edit-removal.md | 5/9 | 4 open |
-| 80 | PLAN-rmcp-local-mcp.md | 9/13 | 4 open |
-| 81 | PLAN-rmcp-orphan-recovery.md | 4/8 | 4 open |
-| 82 | PLAN-rmcp-remote-worker.md | 17/27 | 10 open |
-| 83 | PLAN-rmcp-docs.md | 10/20 | 10 open |
-| 84 | PLAN-stripe-disable.md | 6/8 | 2 open |
-| 85 | PLAN-forensics-capture.md | 10/13 | 3 open |
-| 86 | PLAN-forensics-shipping.md | 12/16 | 4 open |
-| 87 | PLAN-forensics-detection.md | 12/15 | 3 open |
-| 88 | PLAN-forensics-investigation.md | 15/17 | 2 open |
-| 89 | PLAN-forensics-alerts-notices.md | 11/15 | 4 open |
-| 90 | PLAN-forensics-reports.md | 12/14 | 2 open |
-| 91 | PLAN-forensics-docs-legal.md | 12/13 | 1 open |
-| 92 | PLAN-unlimited-writers.md | 4/5 | 1 open |
-| 93 | PLAN-drain-throughput.md | 8/15 | 7 open |
-| 94 | PLAN-native-host-rdc-feedback.md | 7/9 | 2 open |
-| 95 | PLAN-host-temp-disposal.md | 16/19 | 3 open |
-| 96 | PLAN-cf-token-hardening.md | 2/8 | 6 open |
-| 97 | PLAN-nightly-green.md | 7/15 | 8 open |
-| 98 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
-| 99 | PLAN-release-credits-compliance.md | 7/10 | 3 open |
-| 100 | PLAN-reggate-debt-collection.md | 7/11 | 4 open |
-| 101 | PLAN-retire-nightlies-and-mentions.md | 9/16 | 7 open |
-| 102 | PLAN-renet-i18n-baseline-drain.md | 4/16 | 12 open |
-| 103 | PLAN-datastore-migrate-correctness.md | 7/13 | 6 open |
-| 104 | PLAN-backup-toc-exact-opt-in.md | 3/10 | 7 open |
-| 105 | PLAN-vscode-browser-exposure.md | 6/10 | 4 open |
-| 106 | PLAN-release-notes.md | 4/13 | 9 open |
-| 107 | PLAN-pr-path-ephemeral-credentials.md | 4/13 | 9 open |
-| 108 | PLAN-plan-verbs.md | 0/3 | 3 open |
-| 109 | PLAN-windows-lane.md | 5/32 | 27 open |
-| 110 | PLAN-config-sealed-local.md | 1/10 | 9 open |
-| 111 | PLAN-proxied-licence-tunnel-auth-fix.md | 1/6 | 5 open |
-| 112 | PLAN-executor-account-routes.md | 3/8 | 5 open |
-| 113 | PLAN-pricing-plan-model.md | 3/4 | 1 open |
-| 114 | PLAN-pricing-partner-directory.md | 3/5 | 2 open |
-| 115 | PLAN-pricing-seat-repo-caps.md | 0/5 | 5 open |
-| 116 | PLAN-pricing-cpu-ceiling.md | 1/7 | 6 open |
-| 117 | PLAN-pricing-free-professional.md | 0/5 | 5 open |
-| 118 | PLAN-pricing-billing-upgrade.md | 0/8 | 8 open |
-| 119 | PLAN-pricing-coupons.md | 0/5 | 5 open |
-| 120 | PLAN-pricing-public-calculator.md | 0/7 | 7 open |
-| 121 | PLAN-account-api-health.md | 0/12 | 12 open |
-| 122 | PLAN-cloud-inventory.md | 12/30 | 18 open |
-| 123 | PLAN-preprod-simulation.md | 0/11 | 11 open |
-| 124 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
-| 125 | PLAN-netaudit-cost.md | 7/11 | 4 open |
-| 126 | PLAN-ui-defect-classes.md | 15/17 | 2 open |
-| 127 | PLAN-cli-vocabulary.md | 13/17 | 4 open |
-| 128 | PLAN-ai-composer.md | 6/7 | 1 open |
-| 129 | PLAN-page-docs.md | 17/19 | 2 open |
-| 130 | PLAN-ai-context-feedback.md | 12/13 | 1 open |
+| 3 | PLAN-sandbox-tenant-separation.md | 7/8 | 1 open |
+| 4 | PLAN-gpu-device-grants.md | 13/14 | 1 open |
+| 5 | PLAN-proxy-cd-six-targets.md | 30/31 | 1 open |
+| 6 | PLAN-tested-on-bench.md | 16/20 | 4 open |
+| 7 | PLAN-backup-restore-path.md | 8/10 | 2 open |
+| 8 | PLAN-production-key-only.md | 15/17 | 2 open |
+| 9 | PLAN-detached-jobs.md | 33/41 | 8 open |
+| 10 | PLAN-backup-local-image.md | 12/14 | 2 open |
+| 11 | PLAN-jobs-backup-real-machine-tests.md | 10/11 | 1 open |
+| 12 | PLAN-free-license.md | 12/13 | 1 open |
+| 13 | PLAN-backup-integrity.md | 53/56 | 3 open |
+| 14 | PLAN-backup-critical-tier.md | 49/51 | 2 open |
+| 15 | PLAN-rediaccfile-unprivileged.md | 18/23 | 5 open |
+| 16 | PLAN-worktree-lease.md | 15/16 | 1 open |
+| 17 | PLAN-tick-tracking.md | 13/15 | 2 open |
+| 18 | PLAN-renet-down-before-kill.md | 13/15 | 2 open |
+| 19 | PLAN-repo-resource-limits.md | 10/13 | 3 open |
+| 20 | PLAN-health-checks-local.md | 67/81 | 14 open |
+| 21 | PLAN-backup-multi-target.md | 18/21 | 3 open |
+| 22 | PLAN-scope-bws-signing-key-to-consuming-step.md | 9/10 | 1 open |
+| 23 | PLAN-renet-docker-running-semantics.md | 14/15 | 1 open |
+| 24 | PLAN-product-domain-rename.md | 25/28 | 3 open |
+| 25 | PLAN-website-routing-and-mail.md | 15/20 | 5 open |
+| 26 | PLAN-enterprise-isolation.md | 27/34 | 7 open |
+| 27 | PLAN-ciquick-green-then-batch.md | 7/7 | done |
+| 28 | PLAN-vmcheck-incremental.md | 2/3 | 1 open |
+| 29 | PLAN-ci-vm-image-followups.md | 0/2 | 2 open |
+| 30 | PLAN-d1-scaling.md | 20/31 | 11 open |
+| 31 | PLAN-experience-feedback.md | 12/16 | 4 open |
+| 32 | PLAN-local-first-delivery.md | 14/15 | 1 open |
+| 33 | PLAN-account-notices.md | 16/17 | 1 open |
+| 34 | PLAN-enterprise-tenants.md | 32/47 | 15 open |
+| 35 | PLAN-onprem-relicence-inbox.md | 11/13 | 2 open |
+| 36 | PLAN-d1-eu-jurisdiction.md | 5/22 | 17 open |
+| 37 | PLAN-hostinger-to-bench.md | 15/22 | 7 open |
+| 38 | PLAN-multi-region-bench.md | 19/23 | 4 open |
+| 39 | PLAN-root-api-token.md | 13/15 | 2 open |
+| 40 | PLAN-site-entry-points.md | 8/11 | 3 open |
+| 41 | PLAN-root-grants.md | 11/19 | 8 open |
+| 42 | PLAN-push-decoupling.md | 20/23 | 3 open |
+| 43 | PLAN-stop-hook-store-status.md | 6/9 | 3 open |
+| 44 | PLAN-rdc-feedback.md | 18/21 | 3 open |
+| 45 | PLAN-account-sidebar-redesign.md | 12/15 | 3 open |
+| 46 | PLAN-email-sender-separation.md | 12/18 | 6 open |
+| 47 | PLAN-pr-loop-single-source.md | 7/9 | 2 open |
+| 48 | PLAN-two-track-merge-dev.md | 41/44 | 3 open |
+| 49 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open |
+| 50 | PLAN-preview-signer.md | 24/37 | 13 open |
+| 51 | PLAN-weekly-lessons.md | 6/8 | 2 open |
+| 52 | PLAN-tooling-speed.md | 7/8 | 1 open |
+| 53 | PLAN-tooling-code-reduction.md | 7/11 | 4 open |
+| 54 | PLAN-silent-failure-sweep.md | 9/10 | 1 open |
+| 55 | PLAN-console-contract-semantics.md | 11/15 | 4 open |
+| 56 | PLAN-console-confirm-stepup.md | 10/11 | 1 open |
+| 57 | PLAN-console-audit-r2.md | 11/13 | 2 open |
+| 58 | PLAN-console-run-index.md | 13/15 | 2 open |
+| 59 | PLAN-console-command-line.md | 14/16 | 2 open |
+| 60 | PLAN-console-ia.md | 8/10 | 2 open |
+| 61 | PLAN-console-animations.md | 7/9 | 2 open |
+| 62 | PLAN-rmcp-policy-record.md | 17/26 | 9 open |
+| 63 | PLAN-rmcp-decide.md | 6/9 | 3 open |
+| 64 | PLAN-rmcp-writeback.md | 13/17 | 4 open |
+| 65 | PLAN-rmcp-executor-hardening.md | 14/21 | 7 open |
+| 66 | PLAN-rmcp-agent-grants.md | 15/19 | 4 open |
+| 67 | PLAN-console-ai-providers.md | 13/15 | 2 open |
+| 68 | PLAN-console-ai-assistant.md | 16/17 | 1 open |
+| 69 | PLAN-console-ai-credits.md | 11/15 | 4 open |
+| 70 | PLAN-console-ai-feedback.md | 8/9 | 1 open |
+| 71 | PLAN-console-ai-in-pages.md | 9/10 | 1 open |
+| 72 | PLAN-rmcp-config-edit-removal.md | 5/9 | 4 open |
+| 73 | PLAN-rmcp-local-mcp.md | 9/13 | 4 open |
+| 74 | PLAN-rmcp-orphan-recovery.md | 4/8 | 4 open |
+| 75 | PLAN-rmcp-remote-worker.md | 17/27 | 10 open |
+| 76 | PLAN-rmcp-docs.md | 10/20 | 10 open |
+| 77 | PLAN-stripe-disable.md | 6/8 | 2 open |
+| 78 | PLAN-forensics-capture.md | 10/13 | 3 open |
+| 79 | PLAN-forensics-shipping.md | 12/16 | 4 open |
+| 80 | PLAN-forensics-detection.md | 12/15 | 3 open |
+| 81 | PLAN-forensics-investigation.md | 15/17 | 2 open |
+| 82 | PLAN-forensics-alerts-notices.md | 11/15 | 4 open |
+| 83 | PLAN-forensics-reports.md | 12/14 | 2 open |
+| 84 | PLAN-forensics-docs-legal.md | 12/13 | 1 open |
+| 85 | PLAN-unlimited-writers.md | 4/5 | 1 open |
+| 86 | PLAN-drain-throughput.md | 8/15 | 7 open |
+| 87 | PLAN-native-host-rdc-feedback.md | 7/9 | 2 open |
+| 88 | PLAN-host-temp-disposal.md | 16/19 | 3 open |
+| 89 | PLAN-cf-token-hardening.md | 2/8 | 6 open |
+| 90 | PLAN-nightly-green.md | 7/15 | 8 open |
+| 91 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
+| 92 | PLAN-release-credits-compliance.md | 7/10 | 3 open |
+| 93 | PLAN-reggate-debt-collection.md | 7/11 | 4 open |
+| 94 | PLAN-retire-nightlies-and-mentions.md | 9/16 | 7 open |
+| 95 | PLAN-renet-i18n-baseline-drain.md | 4/16 | 12 open |
+| 96 | PLAN-datastore-migrate-correctness.md | 7/13 | 6 open |
+| 97 | PLAN-backup-toc-exact-opt-in.md | 3/10 | 7 open |
+| 98 | PLAN-vscode-browser-exposure.md | 6/10 | 4 open |
+| 99 | PLAN-release-notes.md | 4/13 | 9 open |
+| 100 | PLAN-pr-path-ephemeral-credentials.md | 4/13 | 9 open |
+| 101 | PLAN-plan-verbs.md | 0/3 | 3 open |
+| 102 | PLAN-windows-lane.md | 5/32 | 27 open |
+| 103 | PLAN-config-sealed-local.md | 1/10 | 9 open |
+| 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 1/6 | 5 open |
+| 105 | PLAN-executor-account-routes.md | 3/8 | 5 open |
+| 106 | PLAN-pricing-plan-model.md | 3/4 | 1 open |
+| 107 | PLAN-pricing-partner-directory.md | 3/5 | 2 open |
+| 108 | PLAN-pricing-seat-repo-caps.md | 0/5 | 5 open |
+| 109 | PLAN-pricing-cpu-ceiling.md | 1/7 | 6 open |
+| 110 | PLAN-pricing-free-professional.md | 0/5 | 5 open |
+| 111 | PLAN-pricing-billing-upgrade.md | 0/8 | 8 open |
+| 112 | PLAN-pricing-coupons.md | 0/5 | 5 open |
+| 113 | PLAN-pricing-public-calculator.md | 0/7 | 7 open |
+| 114 | PLAN-account-api-health.md | 0/12 | 12 open |
+| 115 | PLAN-cloud-inventory.md | 12/30 | 18 open |
+| 116 | PLAN-preprod-simulation.md | 0/11 | 11 open |
+| 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
+| 118 | PLAN-netaudit-cost.md | 7/11 | 4 open |
+| 119 | PLAN-ui-defect-classes.md | 15/17 | 2 open |
+| 120 | PLAN-cli-vocabulary.md | 13/17 | 4 open |
+| 121 | PLAN-ai-composer.md | 6/7 | 1 open |
+| 122 | PLAN-page-docs.md | 17/19 | 2 open |
+| 123 | PLAN-ai-context-feedback.md | 12/13 | 1 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
 2. agent/plans/PLAN-backup-program.md -- operator 2026-10-20 ("move agent/plans/PLAN-backup-program.md to the promoted"): one backup program across renet, account, CLI and shared, ending in a live hostinger to eu R2 backup; P1; Depends-On PLAN-shell-sandbox-readonly-view.md and PLAN-account-vm-check.md (done 2026-10-20); released to writers by operator /ask ASKED:2026-10-20T15:14Z ("edit writers to go NOW")
-3. agent/plans/PLAN-cloudflare-proxy.md -- operator 2026-10-23 ("move agent/plans/PLAN-cloudflare-proxy.md promoted but investigate to update it"; /ask: "Keep it and finish Phase 2", B5 "A mint command", console "Wire it after Phase 2"): rdc --proxy through the Cloudflare Worker and Container deployed on eu 2026-09-24; P1; Depends-On none; the plan was refreshed against the code the same day and its proven boxes ticked
-4. agent/plans/PLAN-sandbox-tenant-separation.md -- live QA on .11 2026-10-24: cross-repo docker socket access, unisolated first sandbox compose, foreign mounts, delete leaks; P1 security, fix this session
-5. agent/plans/PLAN-gpu-device-grants.md -- operator 2026-10-24 (ASKED:2026-10-24T18:05Z): CDI inventory and per-repo device grants for NVIDIA and AMD GPUs, tested on the local WSL RTX 3060 and a fake-device drill; P2; Depends-On PLAN-converge-preflight-and-repo-recovery.md
-6. agent/plans/PLAN-proxy-cd-six-targets.md -- operator order 2026-10-25T18:10Z (retire the console mock, CD deploys a proxy and executor per target) with the rulings of 18:18Z and 19:08Z
-7. agent/plans/PLAN-tested-on-bench.md -- operator request 2026-10-27, four questions answered same day
-8. agent/plans/PLAN-backup-restore-path.md -- box N4b of PLAN-backup-program.md; operator ASKED 2026-10-28 "Plan it, ride this PR"; the sealed table of contents gains per-file extents, chunkstore a partial fetch, renet a restore-path verb
-9. agent/plans/PLAN-production-key-only.md -- operator 2026-10-29 "make the production key primary and get rid of the development key ... promote the new plan at QUEUE.md and start in parallel"; one account keypair for every build, gateway and bench, the six ACCOUNT_*_DEV bws entries parked as __<NAME>, renet builds fail closed without a key
-10. agent/plans/PLAN-detached-jobs.md -- operator 2026-10-29 ASKED (all four Recommended) + "Remember we must promote all the new plans!": long verbs always run as machine jobs, proxy returns the ticket and the client polls, a ticket store per config, MCP returns the ticket
-11. agent/plans/PLAN-snapshot-read-io-cap.md -- operator 2026-10-29 "Remember we must promote all the new plans!"; hostinger snapshot read/hash phase hit load 11.41 under the 100 Mbps upload cap; a read token bucket and hash worker count bound it before the bulk seed resumes
-12. agent/plans/PLAN-backup-local-image.md -- operator 2026-10-29 ASKED (all four Recommended) + the operator asking whether the new plans were being promoted: rdc backup download/upload of the encrypted repo image to a local path or external drive, in-place weekly update, fresh snapshot per run, prune fixes
-13. agent/plans/PLAN-backup-plane-shared-bucket-hardening.md -- operator 2026-10-29 ASKED (Implement all, promote): size-bounded presigned uploads, the unused R2 JWT minter removed, a per-bucket R2 token with a scope probe
-14. agent/plans/PLAN-jobs-backup-real-machine-tests.md -- operator 2026-10-29 "make a new plan for the missing tests": real-machine e2e for jobs and backup, the two gates that cannot fail on them, the expired-session account pin, drill legs p and q
-15. agent/plans/PLAN-backup-download-from-store.md -- operator 2026-10-29 "Go: implement": rdc backup download --store from the R2 chunk store with no machine, a backup:restore token scope, renet backup fetch-image, darwin and windows hole punching
-16. agent/plans/PLAN-free-license.md -- operator /ask 2026-10-30 (rulings R1-R13): licensing always enforced incl. CI (production key in CI, one shared renet artifact), FREE plan (48 h, 3 GB, 8 per IP per 72 h per server, 3 per machine, unlimited renewal, no backups), COMMUNITY licenses again
-17. agent/plans/PLAN-backup-integrity.md -- operator /ask 2026-11-01: all integrity fixes land in #602
-18. agent/plans/PLAN-backup-critical-tier.md -- operator /ask 2026-11-01: critical-system backups land in #602
-19. agent/plans/PLAN-rediaccfile-unprivileged.md -- operator /ask 2026-11-03: up() and down() run as the universal user with explicit grants, fixed in #602, tested on hostinger
-20. agent/plans/PLAN-worktree-lease.md -- operator order 2026-11-04: promote the new plan and continue until the full worktree solution
-21. agent/plans/PLAN-tick-tracking.md -- operator order 2026-11-05 ("let's plan for tick. make it promoted after planning."): a Plan-Box trailer on writer commits, worktree land prints the investigate and tick lines with the landed sha, code and live halves tracked per clause in a sibling ledger without touching a box line, worklist.py --box-audit, report capture keeps only lead-bound sends, a blocking plan-box-owed check, and a live-owed state on release; P1; Depends-On none; epic 1d805023
-22. agent/plans/PLAN-renet-down-before-kill.md -- operator task 2026-11-05 ("make renet run Rediaccfile down() before Docker repo containers are killed"; plan first, then implement; hostinger modification and testing allowed): an ExecStop stop hook running down() on every docker unit stop, a rediacc-repo-shutdown unit ordered after the docker units, no restart on a stop-side-only unit change, down() before every planned restart path, bounded up()/down() with a raise-only Rediaccfile directive, and a dev-VM marker drill across restart, unit rewrite, converge and reboot; P1; Depends-On none (shares files with PLAN-rediaccfile-unprivileged); epic f65726d5
-23. agent/plans/PLAN-repo-resource-limits.md -- operator follow-up 2026-11-05 ("per-repo resource limits, and a renet-managed RAM volume"; "the new plan should be promoted and implemented on a new sub-agent via worktree"; hostinger testing without asking): memory.max, memory.high, cpu.max and io.max on each repo's cgroup as an operator grant, applied live and inherited by forks, OOM kills confined to one container of the capped repo, up()/down() moved into the repo cgroup, and a tmpfs RAM volume at <mount>/.ram unmounted only after down() and dockerd stop; P1; Depends-On PLAN-renet-down-before-kill.md (RAM-volume half only); epic 53c31db2
-24. agent/plans/PLAN-health-checks-local.md -- operator order 2026-11-06 ("promote the new plan when it finishes"): scheduled health pings move to the Stop hook, CI gates and one off-box Cloudflare alerter mailing OPS_ALERT_EMAILS via SES; hostinger health fails on warnings; nightly split into a daily drift job and a weekly fleet; backup-perf harness fixed with a 2 GiB variant; demo-stackoverflow archives move to data.rediacc.com
-25. agent/plans/PLAN-backup-multi-target.md -- operator ruling ASKED:2026-11-07T12:26Z ("Approve and queue"): several backup destinations in one account (one config, one licence, one bill), R1 renet account-server check first, then the store registry, per-destination snapshots, restore --from and a bench proof.
-26. agent/plans/PLAN-ciquick-reds-1023-1.md -- operator 2026-11-08 ("close to finish: code done, proof missing. promote them and finish in the background"): only live, pipeline and post-merge proof boxes remain
-27. agent/plans/PLAN-renet-executor-tiered-license-check.md -- operator 2026-11-08 ("close to finish: code done, proof missing. promote them and finish in the background"): only live, pipeline and post-merge proof boxes remain
-28. agent/plans/PLAN-scope-bws-signing-key-to-consuming-step.md -- operator 2026-11-08 ("close to finish: code done, proof missing. promote them and finish in the background"): only live, pipeline and post-merge proof boxes remain
-29. agent/plans/PLAN-renet-docker-running-semantics.md -- operator 2026-11-08 ("close to finish: code done, proof missing. promote them and finish in the background"): only live, pipeline and post-merge proof boxes remain
-30. agent/plans/PLAN-product-domain-rename.md -- operator 2026-11-08 ("let us also promote the three tiers plans" then /writers-now): approves the 2026-11-05 tiers design for execution
-31. agent/plans/PLAN-website-routing-and-mail.md -- operator 2026-11-08 ("let us also promote the three tiers plans" then /writers-now): approves the 2026-11-05 tiers design for execution
-32. agent/plans/PLAN-enterprise-isolation.md -- operator 2026-11-08 ("let us also promote the three tiers plans" then /writers-now): approves the 2026-11-05 tiers design for execution
-33. agent/plans/PLAN-ciquick-green-then-batch.md -- operator /ask ASKED:2026-11-08T19:20Z ("Green first, then batch (Recommended)")
-34. agent/plans/PLAN-vmcheck-incremental.md -- operator /ask ASKED:2026-11-08T19:20Z ("Green first, then batch (Recommended)"), the vm:check half
-35. agent/plans/PLAN-ci-vm-image-followups.md -- lead packaging 2026-11-09 (CB5 of PLAN-plan-compaction-bindings): the B5 live check and B7 measurement ruling #c3a46b36 moved out of PLAN-ci-prebaked-vm-images
-36. agent/plans/PLAN-d1-scaling.md -- operator rulings 2026-11-09T12:12Z and 12:39Z on the D1 scaling review (Q1-Q8)
-37. agent/plans/PLAN-experience-feedback.md -- operator rulings ASKED:2026-11-10T06:24Z ("One plan, run now in parallel"; retire a lesson once a guard, gate, test, CI check or tool fix enforces it): the ledger audit found experience recorded but never fed back (0 of 125 hint proposals promoted, a retro gate silencing long sessions, 6,465 review findings recurring by class); epic #562ef6c3; P1
-38. agent/plans/PLAN-local-first-delivery.md -- operator 2026-11-11T09:0xZ: "Queue the new plan now to prompted and start implementing"
-39. agent/plans/PLAN-account-notices.md -- operator 2026-11-12: "Please promote the new plans after planning finishes. Then start to implement them"; rulings ASKED 2026-11-12T05:57Z and 06:01Z
-40. agent/plans/PLAN-enterprise-tenants.md -- operator 2026-11-12: "employ a parallel agent to complete the gaps in agent/plans/PLAN-enterprise-isolation.md ASAP"; rulings ASKED 2026-11-12T11:3xZ
-41. agent/plans/PLAN-licence-expiry-notices.md -- operator 2026-11-12: "do we have any mechanism to notify sales team and the client for delegation cert exprie dates"; sales inbox sales@rediacc.com, "new plan, start now"
-42. agent/plans/PLAN-onprem-relicence-inbox.md -- operator rulings ASKED:2026-11-12T16:30Z, 16:56Z, 19:34Z ("C + banner for all box members"): SSH inbox relicence, strict freshness, boot quarantine; R1-R11 and D1 landed, L1 and LP-hostinger open; P1
-43. agent/plans/PLAN-d1-eu-jurisdiction.md -- operator rulings 2026-11-13 ("Migrate now (Recommended)" ASKED:2026-11-13T07:11Z; "we should also have eu jurisdiction for all bench objects"; window "NOW"): the production eu account D1 reports jurisdiction None, so EU residency rests on a best-effort hint; bench rehearses first; epic #5eb69cff; P0
-44. agent/plans/PLAN-hostinger-to-bench.md -- operator ruling 2026-11-13 (move hostinger to bench on a path that needs no operator present): eu-remote stops agents at the operator authenticator on every IP change; hostinger re-homes to eu-bench with a reset guard, pinned allowlist entries and a credential escrow; rediacc-backups-eu deletion waits on C7; P0
-45. agent/plans/PLAN-multi-region-bench.md -- operator ruling ASKED:2026-11-13T13:55Z (always-on us and asia benches, us/asia objects copy production placement, all three hosts named bench-<region>.rediacc.cloud with the eu bench migrated off bench.rediacc.cloud): one bench per production region for region proofs and Cloudflare regional-incident rehearsal; cost $0.00 idle, $0.18 typical, $2.44 heavy per month
-46. agent/plans/PLAN-root-api-token.md -- operator ruling ASKED:2026-11-15T17:07Z ("Root API token (Recommended)": agents act as root on stable/edge through a root-scoped, IP-bound, expiring token with a TOTP session; no captcha bypass; one portal mint by the operator)
-47. agent/plans/PLAN-site-entry-points.md -- operator /ask ASKED:2026-11-17T09:06Z ("Site fixes now, private later"): portal onboarding docs links on www (they 404 on the portal host), a Downloads link under the home video ("Link under the video", ASKED:2026-11-17T08:46Z), and Linux/macOS + Windows install tabs in the portal ("Tabs, no detection")
-48. agent/plans/PLAN-root-grants.md -- operator /ask 2026-11-17 ("Need a better and consistent solution. Maybe we should use the same code with names to IDs, mapping."; "Rediacc, registered"; "Yes: ops tool + ops-health check"): the root email gets user panels, console, admin and partner/sales in every region through one names-to-ids reconcile
-49. agent/plans/PLAN-push-decoupling.md -- operator /ask 2026-11-18 ("1 Pinned receipts + locks, 3 Needs: tag, 4 W2.5/W2.6 + W4 + vm per-leg"; not 2, not 5): land work while a receipt builds, lock the shared fleet and bench, route boxes by Needs:.
-50. agent/plans/PLAN-stop-hook-store-status.md -- operator plan request 2026-11-18: the Stop hook judges the worklist store, not message prose; `worklist.py --status`, a store freshness check replaces the roster/MISSING IDS rule.
-51. agent/plans/PLAN-rdc-feedback.md -- operator /ask 2026-11-18 rulings 1-12: `rdc feedback report|list`, D1 intake with daily limits and fingerprint dedup, AI triage with Haiku screening, critical asks with a 6 h window, PLAN-feedback-<slug> generation, Feedback: plan linkage.
-52. agent/plans/PLAN-account-sidebar-redesign.md -- operator 2026-11-19 handoff and /ask answers: one mode's links behind a workspace switcher, one Ctrl+K palette for everyone, confirmed sign-out (P2 first), the seven offer labels in 13 locales plus a raw-key CI gate, both Machines pages kept, a root-grants bench test partner and an automated bench walk-through.
-53. agent/plans/PLAN-email-sender-separation.md -- operator 2026-11-19 /ask answers: customer and contact mail from contact@ with Reply-To and [Contact], system mail from alerts@ with [System], urgent alerts instant and the rest in a daily digest, shared mailboxes contact@rediacc.com and alerts@rediacc.io on the hostinger docker-mailserver with Sieve copy lists and loopback-only ManageSieve.
-54. agent/plans/PLAN-pr-loop-single-source.md -- operator 2026-11-20 request (#a70fd30e): one file per PR-loop rule, /pr-babysit a launcher over the agent file, scope-mirrors per-clause canonical with ref pointers, and the check:ci-prose-duplication drift gate; starts after PR #605 merges
-55. agent/plans/PLAN-two-track-merge-dev.md -- operator 2026-11-20 /ask approval (#688f35df, #527aa5b2): PR freeze guard, plan-implementation fact cache and core priority, prose-style cache, account-server traced inputs, signed CI receipts from one devcontainer image; dev track deferred; inline after PR #605 merges
-56. agent/plans/PLAN-simple-two-tree-loop.md -- operator 2026-11-21 ("APPROVED!", rulings on #90129fe7): one always-on two-tree loop (the landing tree babysits, merges, watches the release and hotfixes the one PR; the development tree always builds), turbo, phases and five queue knobs deleted, effort the only setting
-57. agent/plans/PLAN-preview-signer.md -- operator 2026-11-22 rulings ASKED:2026-11-22T04:23Z, 05:06Z, 05:23Z (#51fb685e, #5ba0a1ce): preview channel; customers test a PR on their own machines via a random-word preview address; rdc preview use/leave switches account service, rdc and touched servers renet to the PR builds and back; per-preview delegated signer, 7-day licences; operator-created preview accounts.
-58. agent/plans/PLAN-weekly-lessons.md -- operator 2026-11-22 ("yes let's make a plan about it", after "maybe we should have a weekly plan to address the issues? The plan should be enforced by stop hook and should be added to queue.md?"): 217 hint proposals, 0 resolved; a weekly curator-made PLAN-lessons-<date>.md, one code-fix box per recurring family, enforced by a lessons-weekly Stop hook check at smart, proposals resolved as boxes land.
-59. agent/plans/PLAN-tooling-speed.md -- operator /ask 2026-11-22 (#bc8eb843): two tooling plans, speed first; Stop hook reads once, run_stop registry, profiler fixes, in-process lifecycle members, watchdog repeat-failure rule, wrangler-dev-e2e CI lane
-60. agent/plans/PLAN-tooling-code-reduction.md -- operator /ask 2026-11-22 (#bc8eb843): migration scaffolding removal, one declaration per gate (first), one env registry, gate tables, hook write analyser and rule tables, guard fire ledger and retirement report; replaces PLAN-deletion-budget.md
-61. agent/plans/PLAN-silent-failure-sweep.md -- operator /ask 2026-11-23 ("One plan this branch but start in parallel immediately"): quality scripts refuse unknown flags through one parser, and Stop hook reads name their failure; SF1-SF3 writers started at once
-62. agent/plans/PLAN-console-contract-semantics.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: summaries, severity, preview polarity, error origin, content-hash version, lazy contract, MCP reveal drop
-63. agent/plans/PLAN-console-confirm-stepup.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: severity dialogs, typed name, server step-up at /console/exec, passkey elevation, org minimum, console reveal
-64. agent/plans/PLAN-console-audit-r2.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: R2 audit with nightly compaction and hash chain, paid visibility, admin show-from date, per-plan retention
-65. agent/plans/PLAN-console-run-index.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: server run index, keep-awake, block-stream panel, status-bar pills, server history
-66. agent/plans/PLAN-console-command-line.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: own core in packages/shared, plain command box, recipes, rdc completion, keyboard and IME tests
-67. agent/plans/PLAN-console-ia.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: Variant A labels, runs-where badges and grouping, landing
-68. agent/plans/PLAN-console-animations.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: step-driven animations, reduced motion, dead animate-in classes
-69. agent/plans/PLAN-rmcp-policy-record.md -- pulled in as an unfinished prerequisite of PLAN-rmcp-decide.md (Depends-On), 2026-11-23
-70. agent/plans/PLAN-rmcp-decide.md -- pulled in as an unfinished prerequisite of PLAN-console-ai-providers.md (Depends-On), 2026-11-23
-71. agent/plans/PLAN-rmcp-writeback.md -- pulled in as an unfinished prerequisite of PLAN-rmcp-agent-grants.md (Depends-On), 2026-11-23
-72. agent/plans/PLAN-rmcp-executor-hardening.md -- pulled in as an unfinished prerequisite of PLAN-rmcp-agent-grants.md (Depends-On), 2026-11-23
-73. agent/plans/PLAN-rmcp-agent-grants.md -- pulled in as an unfinished prerequisite of PLAN-console-ai-providers.md (Depends-On), 2026-11-23
-74. agent/plans/PLAN-console-ai-providers.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: BYO provider profiles in the encrypted config, loop host in the executor; waits on PLAN-rmcp-decide.md and PLAN-rmcp-agent-grants.md
-75. agent/plans/PLAN-console-ai-assistant.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: action timeline, simple view, Ask/Auto/Skip with judge, chips, branching, microphone
-76. agent/plans/PLAN-console-ai-credits.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: enterprise credits on Workers AI and Unified Billing, per-org ledger, every guard
-77. agent/plans/PLAN-console-ai-feedback.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: feedback offers on Rediacc-origin failures, per-user and owner settings
-78. agent/plans/PLAN-console-ai-in-pages.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: Ask-about-this bars, inline suggestions, background tasks
-79. agent/plans/PLAN-rmcp-config-edit-removal.md -- operator /ask 2026-11-23: promote the whole rmcp program (supersedes D51)
-80. agent/plans/PLAN-rmcp-local-mcp.md -- operator /ask 2026-11-23: promote the whole rmcp program (supersedes D51)
-81. agent/plans/PLAN-rmcp-orphan-recovery.md -- operator /ask 2026-11-23: promote the whole rmcp program (supersedes D51)
-82. agent/plans/PLAN-rmcp-remote-worker.md -- operator /ask 2026-11-23: promote the whole rmcp program (supersedes D51)
-83. agent/plans/PLAN-rmcp-docs.md -- operator /ask 2026-11-23: promote the whole rmcp program (supersedes D51)
-84. agent/plans/PLAN-stripe-disable.md -- operator /ask 2026-11-23 (#0831560e): one server-enforced BILLING_STRIPE flag, default off, disables checkout, portal, plan switching, webhook and admin Stripe pages on deploy
-85. agent/plans/PLAN-forensics-capture.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: renet eBPF flow and file-open capture, three levels and spike trigger, collector and signed sectioned spool
-86. agent/plans/PLAN-forensics-shipping.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: licence-minted create-only log shipping, locked evidence bucket, compaction, quotas, FIFO past the 7-day lock, paid-only claim
-87. agent/plans/PLAN-forensics-detection.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: Go-native offline detectors on machine and server (WASM), SIMD dispatch, signed model bundles on data.rediacc.com
-88. agent/plans/PLAN-forensics-investigation.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: incident timeline, Verify evidence, Declare incident with deadline clocks, step-up access, Ask AI, rdc incident/forensics verbs
-89. agent/plans/PLAN-forensics-alerts-notices.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: anomaly notices with offline delivery, Rediacc security-incident notices, security contact, security.txt, CRA intake
-90. agent/plans/PLAN-forensics-reports.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: staged signed incident reports as PDF, JSON and STIX with QR verify and the regulatory field map
-91. agent/plans/PLAN-forensics-docs-legal.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: forensics docs and the corrected legal and marketing wording, last step of the program
-92. agent/plans/PLAN-unlimited-writers.md -- operator ruling #3ca908ee 2026-11-23: remove the writer cap, the lease tree cap and every refusal and doc line built on them, at every effort level
-93. agent/plans/PLAN-drain-throughput.md -- operator 2026-11-25 (#ff417210): speedup plan from the drain consult; P1 load-reducing; measure the 3-minute writer stalls, cheaper lease verification, reviews and landing inside the loop, live runners every round; re-measure after the WSL2 to Linux move
-94. agent/plans/PLAN-native-host-rdc-feedback.md -- operator 2026-11-25: restore rdc feedback and native-host fixes; libsecret with keyring fallback, VS Code, disk temp, credsStore removal
-95. agent/plans/PLAN-host-temp-disposal.md -- operator rulings ASKED:2026-11-26T09:17Z and 09:19Z (request relayed by session developer-09, #0dd9a99d): grace 30 minutes, temp on disk with every leak fixed at its source, hooks-only sweep that deletes after grace and reports what it removed; P1 for SSD wear (755 GB written in 18 h) and /tmp inode exhaustion.
-96. agent/plans/PLAN-cf-token-hardening.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-97. agent/plans/PLAN-nightly-green.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-98. agent/plans/PLAN-backup-schedule-origin-guard.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-99. agent/plans/PLAN-release-credits-compliance.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-100. agent/plans/PLAN-reggate-debt-collection.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-101. agent/plans/PLAN-retire-nightlies-and-mentions.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-102. agent/plans/PLAN-renet-i18n-baseline-drain.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-103. agent/plans/PLAN-datastore-migrate-correctness.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-104. agent/plans/PLAN-backup-toc-exact-opt-in.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-105. agent/plans/PLAN-vscode-browser-exposure.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-106. agent/plans/PLAN-release-notes.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-107. agent/plans/PLAN-pr-path-ephemeral-credentials.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-108. agent/plans/PLAN-plan-verbs.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-109. agent/plans/PLAN-windows-lane.md -- operator instruction relayed by console-6c 2026-11-27: promote and implement
-110. agent/plans/PLAN-config-sealed-local.md -- operator /ask ASKED:2026-11-27 (four decisions in the plan header): seal remote-enabled local configs by default
-111. agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md -- finding fix from bench runner pass r89 (#4222addb): proxied repo create, fork and licence retire refused by the executor egress
-112. agent/plans/PLAN-executor-account-routes.md -- operator /ask ASKED:2026-11-27T09:21Z ("promote as approved"): one shared executor account-route table; folds PL1-PL3 licence routes in
-113. agent/plans/PLAN-pricing-plan-model.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign, first plan: per-licence prices from the catalog, CPU ceilings, user and repository caps, COMMUNITY floor without hosted R2, one effective-limit resolver
-114. agent/plans/PLAN-pricing-partner-directory.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: opt-in public Find-a-partner directory at launch and the /partners value page
-115. agent/plans/PLAN-pricing-seat-repo-caps.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: member and original-repository caps enforced; Depends-On PLAN-pricing-plan-model.md
-116. agent/plans/PLAN-pricing-cpu-ceiling.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: logical-CPU ceiling per machine with 30-day grace and large-machine passes; Depends-On PLAN-pricing-plan-model.md
-117. agent/plans/PLAN-pricing-free-professional.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: self-attested free Professional, startup programme, upgrade popups; Depends-On plan-model and seat-repo-caps
-118. agent/plans/PLAN-pricing-billing-upgrade.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: billing profile with VIES, instant upgrade, manual invoice 14+7 days, root-token controls, 30-day R2 restore-only; Depends-On plan-model and PLAN-stripe-disable.md
-119. agent/plans/PLAN-pricing-coupons.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: coupon campaigns with stacking boosts, managed from admin UI and root API tokens; Depends-On plan-model and billing-upgrade
-120. agent/plans/PLAN-pricing-public-calculator.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: server-only estimate and non-binding quote API, partner lead routing, pricing page with Custom tier and VAT toggle; Depends-On plan-model and partner-directory
-121. agent/plans/PLAN-account-api-health.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
-122. agent/plans/PLAN-cloud-inventory.md -- pulled in as an unfinished prerequisite of PLAN-preprod-simulation.md (Depends-On), 2026-11-28
-123. agent/plans/PLAN-preprod-simulation.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
-124. agent/plans/PLAN-ciquick-gate-contract.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
-125. agent/plans/PLAN-netaudit-cost.md -- operator /ask ASKED:2026-11-29T09:59Z "Make the feature cheaper": the renet netaudit capture is over its D14 budget (3% network, 5% file open/close) on every machine measured with the honest method (renet fd309215); make it cheaper, limits unchanged, no skip
-126. agent/plans/PLAN-ui-defect-classes.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
-127. agent/plans/PLAN-cli-vocabulary.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
-128. agent/plans/PLAN-ai-composer.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
-129. agent/plans/PLAN-page-docs.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
-130. agent/plans/PLAN-ai-context-feedback.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
+3. agent/plans/PLAN-sandbox-tenant-separation.md -- live QA on .11 2026-10-24: cross-repo docker socket access, unisolated first sandbox compose, foreign mounts, delete leaks; P1 security, fix this session
+4. agent/plans/PLAN-gpu-device-grants.md -- operator 2026-10-24 (ASKED:2026-10-24T18:05Z): CDI inventory and per-repo device grants for NVIDIA and AMD GPUs, tested on the local WSL RTX 3060 and a fake-device drill; P2; Depends-On PLAN-converge-preflight-and-repo-recovery.md
+5. agent/plans/PLAN-proxy-cd-six-targets.md -- operator order 2026-10-25T18:10Z (retire the console mock, CD deploys a proxy and executor per target) with the rulings of 18:18Z and 19:08Z
+6. agent/plans/PLAN-tested-on-bench.md -- operator request 2026-10-27, four questions answered same day
+7. agent/plans/PLAN-backup-restore-path.md -- box N4b of PLAN-backup-program.md; operator ASKED 2026-10-28 "Plan it, ride this PR"; the sealed table of contents gains per-file extents, chunkstore a partial fetch, renet a restore-path verb
+8. agent/plans/PLAN-production-key-only.md -- operator 2026-10-29 "make the production key primary and get rid of the development key ... promote the new plan at QUEUE.md and start in parallel"; one account keypair for every build, gateway and bench, the six ACCOUNT_*_DEV bws entries parked as __<NAME>, renet builds fail closed without a key
+9. agent/plans/PLAN-detached-jobs.md -- operator 2026-10-29 ASKED (all four Recommended) + "Remember we must promote all the new plans!": long verbs always run as machine jobs, proxy returns the ticket and the client polls, a ticket store per config, MCP returns the ticket
+10. agent/plans/PLAN-backup-local-image.md -- operator 2026-10-29 ASKED (all four Recommended) + the operator asking whether the new plans were being promoted: rdc backup download/upload of the encrypted repo image to a local path or external drive, in-place weekly update, fresh snapshot per run, prune fixes
+11. agent/plans/PLAN-jobs-backup-real-machine-tests.md -- operator 2026-10-29 "make a new plan for the missing tests": real-machine e2e for jobs and backup, the two gates that cannot fail on them, the expired-session account pin, drill legs p and q
+12. agent/plans/PLAN-free-license.md -- operator /ask 2026-10-30 (rulings R1-R13): licensing always enforced incl. CI (production key in CI, one shared renet artifact), FREE plan (48 h, 3 GB, 8 per IP per 72 h per server, 3 per machine, unlimited renewal, no backups), COMMUNITY licenses again
+13. agent/plans/PLAN-backup-integrity.md -- operator /ask 2026-11-01: all integrity fixes land in #602
+14. agent/plans/PLAN-backup-critical-tier.md -- operator /ask 2026-11-01: critical-system backups land in #602
+15. agent/plans/PLAN-rediaccfile-unprivileged.md -- operator /ask 2026-11-03: up() and down() run as the universal user with explicit grants, fixed in #602, tested on hostinger
+16. agent/plans/PLAN-worktree-lease.md -- operator order 2026-11-04: promote the new plan and continue until the full worktree solution
+17. agent/plans/PLAN-tick-tracking.md -- operator order 2026-11-05 ("let's plan for tick. make it promoted after planning."): a Plan-Box trailer on writer commits, worktree land prints the investigate and tick lines with the landed sha, code and live halves tracked per clause in a sibling ledger without touching a box line, worklist.py --box-audit, report capture keeps only lead-bound sends, a blocking plan-box-owed check, and a live-owed state on release; P1; Depends-On none; epic 1d805023
+18. agent/plans/PLAN-renet-down-before-kill.md -- operator task 2026-11-05 ("make renet run Rediaccfile down() before Docker repo containers are killed"; plan first, then implement; hostinger modification and testing allowed): an ExecStop stop hook running down() on every docker unit stop, a rediacc-repo-shutdown unit ordered after the docker units, no restart on a stop-side-only unit change, down() before every planned restart path, bounded up()/down() with a raise-only Rediaccfile directive, and a dev-VM marker drill across restart, unit rewrite, converge and reboot; P1; Depends-On none (shares files with PLAN-rediaccfile-unprivileged); epic f65726d5
+19. agent/plans/PLAN-repo-resource-limits.md -- operator follow-up 2026-11-05 ("per-repo resource limits, and a renet-managed RAM volume"; "the new plan should be promoted and implemented on a new sub-agent via worktree"; hostinger testing without asking): memory.max, memory.high, cpu.max and io.max on each repo's cgroup as an operator grant, applied live and inherited by forks, OOM kills confined to one container of the capped repo, up()/down() moved into the repo cgroup, and a tmpfs RAM volume at <mount>/.ram unmounted only after down() and dockerd stop; P1; Depends-On PLAN-renet-down-before-kill.md (RAM-volume half only); epic 53c31db2
+20. agent/plans/PLAN-health-checks-local.md -- operator order 2026-11-06 ("promote the new plan when it finishes"): scheduled health pings move to the Stop hook, CI gates and one off-box Cloudflare alerter mailing OPS_ALERT_EMAILS via SES; hostinger health fails on warnings; nightly split into a daily drift job and a weekly fleet; backup-perf harness fixed with a 2 GiB variant; demo-stackoverflow archives move to data.rediacc.com
+21. agent/plans/PLAN-backup-multi-target.md -- operator ruling ASKED:2026-11-07T12:26Z ("Approve and queue"): several backup destinations in one account (one config, one licence, one bill), R1 renet account-server check first, then the store registry, per-destination snapshots, restore --from and a bench proof.
+22. agent/plans/PLAN-scope-bws-signing-key-to-consuming-step.md -- operator 2026-11-08 ("close to finish: code done, proof missing. promote them and finish in the background"): only live, pipeline and post-merge proof boxes remain
+23. agent/plans/PLAN-renet-docker-running-semantics.md -- operator 2026-11-08 ("close to finish: code done, proof missing. promote them and finish in the background"): only live, pipeline and post-merge proof boxes remain
+24. agent/plans/PLAN-product-domain-rename.md -- operator 2026-11-08 ("let us also promote the three tiers plans" then /writers-now): approves the 2026-11-05 tiers design for execution
+25. agent/plans/PLAN-website-routing-and-mail.md -- operator 2026-11-08 ("let us also promote the three tiers plans" then /writers-now): approves the 2026-11-05 tiers design for execution
+26. agent/plans/PLAN-enterprise-isolation.md -- operator 2026-11-08 ("let us also promote the three tiers plans" then /writers-now): approves the 2026-11-05 tiers design for execution
+27. agent/plans/PLAN-ciquick-green-then-batch.md -- operator /ask ASKED:2026-11-08T19:20Z ("Green first, then batch (Recommended)")
+28. agent/plans/PLAN-vmcheck-incremental.md -- operator /ask ASKED:2026-11-08T19:20Z ("Green first, then batch (Recommended)"), the vm:check half
+29. agent/plans/PLAN-ci-vm-image-followups.md -- lead packaging 2026-11-09 (CB5 of PLAN-plan-compaction-bindings): the B5 live check and B7 measurement ruling #c3a46b36 moved out of PLAN-ci-prebaked-vm-images
+30. agent/plans/PLAN-d1-scaling.md -- operator rulings 2026-11-09T12:12Z and 12:39Z on the D1 scaling review (Q1-Q8)
+31. agent/plans/PLAN-experience-feedback.md -- operator rulings ASKED:2026-11-10T06:24Z ("One plan, run now in parallel"; retire a lesson once a guard, gate, test, CI check or tool fix enforces it): the ledger audit found experience recorded but never fed back (0 of 125 hint proposals promoted, a retro gate silencing long sessions, 6,465 review findings recurring by class); epic #562ef6c3; P1
+32. agent/plans/PLAN-local-first-delivery.md -- operator 2026-11-11T09:0xZ: "Queue the new plan now to prompted and start implementing"
+33. agent/plans/PLAN-account-notices.md -- operator 2026-11-12: "Please promote the new plans after planning finishes. Then start to implement them"; rulings ASKED 2026-11-12T05:57Z and 06:01Z
+34. agent/plans/PLAN-enterprise-tenants.md -- operator 2026-11-12: "employ a parallel agent to complete the gaps in agent/plans/PLAN-enterprise-isolation.md ASAP"; rulings ASKED 2026-11-12T11:3xZ
+35. agent/plans/PLAN-onprem-relicence-inbox.md -- operator rulings ASKED:2026-11-12T16:30Z, 16:56Z, 19:34Z ("C + banner for all box members"): SSH inbox relicence, strict freshness, boot quarantine; R1-R11 and D1 landed, L1 and LP-hostinger open; P1
+36. agent/plans/PLAN-d1-eu-jurisdiction.md -- operator rulings 2026-11-13 ("Migrate now (Recommended)" ASKED:2026-11-13T07:11Z; "we should also have eu jurisdiction for all bench objects"; window "NOW"): the production eu account D1 reports jurisdiction None, so EU residency rests on a best-effort hint; bench rehearses first; epic #5eb69cff; P0
+37. agent/plans/PLAN-hostinger-to-bench.md -- operator ruling 2026-11-13 (move hostinger to bench on a path that needs no operator present): eu-remote stops agents at the operator authenticator on every IP change; hostinger re-homes to eu-bench with a reset guard, pinned allowlist entries and a credential escrow; rediacc-backups-eu deletion waits on C7; P0
+38. agent/plans/PLAN-multi-region-bench.md -- operator ruling ASKED:2026-11-13T13:55Z (always-on us and asia benches, us/asia objects copy production placement, all three hosts named bench-<region>.rediacc.cloud with the eu bench migrated off bench.rediacc.cloud): one bench per production region for region proofs and Cloudflare regional-incident rehearsal; cost $0.00 idle, $0.18 typical, $2.44 heavy per month
+39. agent/plans/PLAN-root-api-token.md -- operator ruling ASKED:2026-11-15T17:07Z ("Root API token (Recommended)": agents act as root on stable/edge through a root-scoped, IP-bound, expiring token with a TOTP session; no captcha bypass; one portal mint by the operator)
+40. agent/plans/PLAN-site-entry-points.md -- operator /ask ASKED:2026-11-17T09:06Z ("Site fixes now, private later"): portal onboarding docs links on www (they 404 on the portal host), a Downloads link under the home video ("Link under the video", ASKED:2026-11-17T08:46Z), and Linux/macOS + Windows install tabs in the portal ("Tabs, no detection")
+41. agent/plans/PLAN-root-grants.md -- operator /ask 2026-11-17 ("Need a better and consistent solution. Maybe we should use the same code with names to IDs, mapping."; "Rediacc, registered"; "Yes: ops tool + ops-health check"): the root email gets user panels, console, admin and partner/sales in every region through one names-to-ids reconcile
+42. agent/plans/PLAN-push-decoupling.md -- operator /ask 2026-11-18 ("1 Pinned receipts + locks, 3 Needs: tag, 4 W2.5/W2.6 + W4 + vm per-leg"; not 2, not 5): land work while a receipt builds, lock the shared fleet and bench, route boxes by Needs:.
+43. agent/plans/PLAN-stop-hook-store-status.md -- operator plan request 2026-11-18: the Stop hook judges the worklist store, not message prose; `worklist.py --status`, a store freshness check replaces the roster/MISSING IDS rule.
+44. agent/plans/PLAN-rdc-feedback.md -- operator /ask 2026-11-18 rulings 1-12: `rdc feedback report|list`, D1 intake with daily limits and fingerprint dedup, AI triage with Haiku screening, critical asks with a 6 h window, PLAN-feedback-<slug> generation, Feedback: plan linkage.
+45. agent/plans/PLAN-account-sidebar-redesign.md -- operator 2026-11-19 handoff and /ask answers: one mode's links behind a workspace switcher, one Ctrl+K palette for everyone, confirmed sign-out (P2 first), the seven offer labels in 13 locales plus a raw-key CI gate, both Machines pages kept, a root-grants bench test partner and an automated bench walk-through.
+46. agent/plans/PLAN-email-sender-separation.md -- operator 2026-11-19 /ask answers: customer and contact mail from contact@ with Reply-To and [Contact], system mail from alerts@ with [System], urgent alerts instant and the rest in a daily digest, shared mailboxes contact@rediacc.com and alerts@rediacc.io on the hostinger docker-mailserver with Sieve copy lists and loopback-only ManageSieve.
+47. agent/plans/PLAN-pr-loop-single-source.md -- operator 2026-11-20 request (#a70fd30e): one file per PR-loop rule, /pr-babysit a launcher over the agent file, scope-mirrors per-clause canonical with ref pointers, and the check:ci-prose-duplication drift gate; starts after PR #605 merges
+48. agent/plans/PLAN-two-track-merge-dev.md -- operator 2026-11-20 /ask approval (#688f35df, #527aa5b2): PR freeze guard, plan-implementation fact cache and core priority, prose-style cache, account-server traced inputs, signed CI receipts from one devcontainer image; dev track deferred; inline after PR #605 merges
+49. agent/plans/PLAN-simple-two-tree-loop.md -- operator 2026-11-21 ("APPROVED!", rulings on #90129fe7): one always-on two-tree loop (the landing tree babysits, merges, watches the release and hotfixes the one PR; the development tree always builds), turbo, phases and five queue knobs deleted, effort the only setting
+50. agent/plans/PLAN-preview-signer.md -- operator 2026-11-22 rulings ASKED:2026-11-22T04:23Z, 05:06Z, 05:23Z (#51fb685e, #5ba0a1ce): preview channel; customers test a PR on their own machines via a random-word preview address; rdc preview use/leave switches account service, rdc and touched servers renet to the PR builds and back; per-preview delegated signer, 7-day licences; operator-created preview accounts.
+51. agent/plans/PLAN-weekly-lessons.md -- operator 2026-11-22 ("yes let's make a plan about it", after "maybe we should have a weekly plan to address the issues? The plan should be enforced by stop hook and should be added to queue.md?"): 217 hint proposals, 0 resolved; a weekly curator-made PLAN-lessons-<date>.md, one code-fix box per recurring family, enforced by a lessons-weekly Stop hook check at smart, proposals resolved as boxes land.
+52. agent/plans/PLAN-tooling-speed.md -- operator /ask 2026-11-22 (#bc8eb843): two tooling plans, speed first; Stop hook reads once, run_stop registry, profiler fixes, in-process lifecycle members, watchdog repeat-failure rule, wrangler-dev-e2e CI lane
+53. agent/plans/PLAN-tooling-code-reduction.md -- operator /ask 2026-11-22 (#bc8eb843): migration scaffolding removal, one declaration per gate (first), one env registry, gate tables, hook write analyser and rule tables, guard fire ledger and retirement report; replaces PLAN-deletion-budget.md
+54. agent/plans/PLAN-silent-failure-sweep.md -- operator /ask 2026-11-23 ("One plan this branch but start in parallel immediately"): quality scripts refuse unknown flags through one parser, and Stop hook reads name their failure; SF1-SF3 writers started at once
+55. agent/plans/PLAN-console-contract-semantics.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: summaries, severity, preview polarity, error origin, content-hash version, lazy contract, MCP reveal drop
+56. agent/plans/PLAN-console-confirm-stepup.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: severity dialogs, typed name, server step-up at /console/exec, passkey elevation, org minimum, console reveal
+57. agent/plans/PLAN-console-audit-r2.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: R2 audit with nightly compaction and hash chain, paid visibility, admin show-from date, per-plan retention
+58. agent/plans/PLAN-console-run-index.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: server run index, keep-awake, block-stream panel, status-bar pills, server history
+59. agent/plans/PLAN-console-command-line.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: own core in packages/shared, plain command box, recipes, rdc completion, keyboard and IME tests
+60. agent/plans/PLAN-console-ia.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: Variant A labels, runs-where badges and grouping, landing
+61. agent/plans/PLAN-console-animations.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: step-driven animations, reduced motion, dead animate-in classes
+62. agent/plans/PLAN-rmcp-policy-record.md -- pulled in as an unfinished prerequisite of PLAN-rmcp-decide.md (Depends-On), 2026-11-23
+63. agent/plans/PLAN-rmcp-decide.md -- pulled in as an unfinished prerequisite of PLAN-console-ai-providers.md (Depends-On), 2026-11-23
+64. agent/plans/PLAN-rmcp-writeback.md -- pulled in as an unfinished prerequisite of PLAN-rmcp-agent-grants.md (Depends-On), 2026-11-23
+65. agent/plans/PLAN-rmcp-executor-hardening.md -- pulled in as an unfinished prerequisite of PLAN-rmcp-agent-grants.md (Depends-On), 2026-11-23
+66. agent/plans/PLAN-rmcp-agent-grants.md -- pulled in as an unfinished prerequisite of PLAN-console-ai-providers.md (Depends-On), 2026-11-23
+67. agent/plans/PLAN-console-ai-providers.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: BYO provider profiles in the encrypted config, loop host in the executor; waits on PLAN-rmcp-decide.md and PLAN-rmcp-agent-grants.md
+68. agent/plans/PLAN-console-ai-assistant.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: action timeline, simple view, Ask/Auto/Skip with judge, chips, branching, microphone
+69. agent/plans/PLAN-console-ai-credits.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: enterprise credits on Workers AI and Unified Billing, per-org ledger, every guard
+70. agent/plans/PLAN-console-ai-feedback.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: feedback offers on Rediacc-origin failures, per-user and owner settings
+71. agent/plans/PLAN-console-ai-in-pages.md -- operator /ask 2026-11-23 (#b785e9ff), program agent/programs/console-rework: Ask-about-this bars, inline suggestions, background tasks
+72. agent/plans/PLAN-rmcp-config-edit-removal.md -- operator /ask 2026-11-23: promote the whole rmcp program (supersedes D51)
+73. agent/plans/PLAN-rmcp-local-mcp.md -- operator /ask 2026-11-23: promote the whole rmcp program (supersedes D51)
+74. agent/plans/PLAN-rmcp-orphan-recovery.md -- operator /ask 2026-11-23: promote the whole rmcp program (supersedes D51)
+75. agent/plans/PLAN-rmcp-remote-worker.md -- operator /ask 2026-11-23: promote the whole rmcp program (supersedes D51)
+76. agent/plans/PLAN-rmcp-docs.md -- operator /ask 2026-11-23: promote the whole rmcp program (supersedes D51)
+77. agent/plans/PLAN-stripe-disable.md -- operator /ask 2026-11-23 (#0831560e): one server-enforced BILLING_STRIPE flag, default off, disables checkout, portal, plan switching, webhook and admin Stripe pages on deploy
+78. agent/plans/PLAN-forensics-capture.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: renet eBPF flow and file-open capture, three levels and spike trigger, collector and signed sectioned spool
+79. agent/plans/PLAN-forensics-shipping.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: licence-minted create-only log shipping, locked evidence bucket, compaction, quotas, FIFO past the 7-day lock, paid-only claim
+80. agent/plans/PLAN-forensics-detection.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: Go-native offline detectors on machine and server (WASM), SIMD dispatch, signed model bundles on data.rediacc.com
+81. agent/plans/PLAN-forensics-investigation.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: incident timeline, Verify evidence, Declare incident with deadline clocks, step-up access, Ask AI, rdc incident/forensics verbs
+82. agent/plans/PLAN-forensics-alerts-notices.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: anomaly notices with offline delivery, Rediacc security-incident notices, security contact, security.txt, CRA intake
+83. agent/plans/PLAN-forensics-reports.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: staged signed incident reports as PDF, JSON and STIX with QR verify and the regulatory field map
+84. agent/plans/PLAN-forensics-docs-legal.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: forensics docs and the corrected legal and marketing wording, last step of the program
+85. agent/plans/PLAN-unlimited-writers.md -- operator ruling #3ca908ee 2026-11-23: remove the writer cap, the lease tree cap and every refusal and doc line built on them, at every effort level
+86. agent/plans/PLAN-drain-throughput.md -- operator 2026-11-25 (#ff417210): speedup plan from the drain consult; P1 load-reducing; measure the 3-minute writer stalls, cheaper lease verification, reviews and landing inside the loop, live runners every round; re-measure after the WSL2 to Linux move
+87. agent/plans/PLAN-native-host-rdc-feedback.md -- operator 2026-11-25: restore rdc feedback and native-host fixes; libsecret with keyring fallback, VS Code, disk temp, credsStore removal
+88. agent/plans/PLAN-host-temp-disposal.md -- operator rulings ASKED:2026-11-26T09:17Z and 09:19Z (request relayed by session developer-09, #0dd9a99d): grace 30 minutes, temp on disk with every leak fixed at its source, hooks-only sweep that deletes after grace and reports what it removed; P1 for SSD wear (755 GB written in 18 h) and /tmp inode exhaustion.
+89. agent/plans/PLAN-cf-token-hardening.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+90. agent/plans/PLAN-nightly-green.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+91. agent/plans/PLAN-backup-schedule-origin-guard.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+92. agent/plans/PLAN-release-credits-compliance.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+93. agent/plans/PLAN-reggate-debt-collection.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+94. agent/plans/PLAN-retire-nightlies-and-mentions.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+95. agent/plans/PLAN-renet-i18n-baseline-drain.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+96. agent/plans/PLAN-datastore-migrate-correctness.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+97. agent/plans/PLAN-backup-toc-exact-opt-in.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+98. agent/plans/PLAN-vscode-browser-exposure.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+99. agent/plans/PLAN-release-notes.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+100. agent/plans/PLAN-pr-path-ephemeral-credentials.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+101. agent/plans/PLAN-plan-verbs.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+102. agent/plans/PLAN-windows-lane.md -- operator instruction relayed by console-6c 2026-11-27: promote and implement
+103. agent/plans/PLAN-config-sealed-local.md -- operator /ask ASKED:2026-11-27 (four decisions in the plan header): seal remote-enabled local configs by default
+104. agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md -- finding fix from bench runner pass r89 (#4222addb): proxied repo create, fork and licence retire refused by the executor egress
+105. agent/plans/PLAN-executor-account-routes.md -- operator /ask ASKED:2026-11-27T09:21Z ("promote as approved"): one shared executor account-route table; folds PL1-PL3 licence routes in
+106. agent/plans/PLAN-pricing-plan-model.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign, first plan: per-licence prices from the catalog, CPU ceilings, user and repository caps, COMMUNITY floor without hosted R2, one effective-limit resolver
+107. agent/plans/PLAN-pricing-partner-directory.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: opt-in public Find-a-partner directory at launch and the /partners value page
+108. agent/plans/PLAN-pricing-seat-repo-caps.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: member and original-repository caps enforced; Depends-On PLAN-pricing-plan-model.md
+109. agent/plans/PLAN-pricing-cpu-ceiling.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: logical-CPU ceiling per machine with 30-day grace and large-machine passes; Depends-On PLAN-pricing-plan-model.md
+110. agent/plans/PLAN-pricing-free-professional.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: self-attested free Professional, startup programme, upgrade popups; Depends-On plan-model and seat-repo-caps
+111. agent/plans/PLAN-pricing-billing-upgrade.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: billing profile with VIES, instant upgrade, manual invoice 14+7 days, root-token controls, 30-day R2 restore-only; Depends-On plan-model and PLAN-stripe-disable.md
+112. agent/plans/PLAN-pricing-coupons.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: coupon campaigns with stacking boosts, managed from admin UI and root API tokens; Depends-On plan-model and billing-upgrade
+113. agent/plans/PLAN-pricing-public-calculator.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: server-only estimate and non-binding quote API, partner lead routing, pricing page with Custom tier and VAT toggle; Depends-On plan-model and partner-directory
+114. agent/plans/PLAN-account-api-health.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
+115. agent/plans/PLAN-cloud-inventory.md -- pulled in as an unfinished prerequisite of PLAN-preprod-simulation.md (Depends-On), 2026-11-28
+116. agent/plans/PLAN-preprod-simulation.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
+117. agent/plans/PLAN-ciquick-gate-contract.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
+118. agent/plans/PLAN-netaudit-cost.md -- operator /ask ASKED:2026-11-29T09:59Z "Make the feature cheaper": the renet netaudit capture is over its D14 budget (3% network, 5% file open/close) on every machine measured with the honest method (renet fd309215); make it cheaper, limits unchanged, no skip
+119. agent/plans/PLAN-ui-defect-classes.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
+120. agent/plans/PLAN-cli-vocabulary.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
+121. agent/plans/PLAN-ai-composer.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
+122. agent/plans/PLAN-page-docs.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
+123. agent/plans/PLAN-ai-context-feedback.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
 
 ## Generated
 

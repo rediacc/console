@@ -118,3 +118,12 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-tooling-code-reduction.md","sig":"7e1402a9","clause":"all","state":"live-owed","ref":"released #c62aaa1d","at":"2026-11-27T05:11:56Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-tooling-code-reduction.md","sig":"7e1402a9","clause":"all","state":"live-owed","ref":"released #5777d88e","at":"2026-11-27T08:52:05Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ciquick-cpu.md","sig":"64e50145","clause":"all","state":"live-owed","ref":"released #e0bc8ec4","at":"2026-11-29T19:11:30Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"19e6edab","clause":"all","state":"landed","ref":"5837dc9b5e4396b99912c09339c57858467507e5","at":"2026-11-30T09:43:20Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"0c69c648","clause":"all","state":"landed","ref":"79cd8eb97dad7344fb248dd0daac196f01dedfa5","at":"2026-11-30T09:43:20Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"67fde573","clause":"all","state":"landed","ref":"bdb3e82f65ce5d2bf2a135e873344c77fdfab521","at":"2026-11-30T09:43:21Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"67fde573","clause":"all","state":"landed","ref":"c11e2dd57f06c8782b945c034e55359fcf833480","at":"2026-11-30T09:43:21Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"5dd21e6a","clause":"all","state":"landed","ref":"f63d4e3fa04216db9209772d18a21e5d81da54f0","at":"2026-11-30T09:43:21Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"b865822f","clause":"all","state":"landed","ref":"a666e2fd832e056205c87ced98224a068562a14c","at":"2026-11-30T09:43:21Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"b865822f","clause":"all","state":"landed","ref":"fb61103ca1d18c1bd84367390e5a9c90b1ac42da","at":"2026-11-30T09:43:21Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"93dfe830","clause":"all","state":"landed","ref":"1c8e3f96e04df72dc2227e0da32a3febf8642e70","at":"2026-11-30T09:43:22Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"3a98f3f4","clause":"all","state":"landed","ref":"1c8e3f96e04df72dc2227e0da32a3febf8642e70","at":"2026-11-30T09:43:22Z"}

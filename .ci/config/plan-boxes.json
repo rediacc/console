@@ -256,26 +256,6 @@
         "f7214b08"
       ]
     },
-    "agent/plans/PLAN-backup-download-from-store.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 9,
-      "open_sigs": [],
-      "done_sigs": [
-        "0128b879",
-        "11388dba",
-        "7f342f40",
-        "88337d5a",
-        "ac625afc",
-        "b1c4f7cb",
-        "c060ce7a",
-        "c53965ed",
-        "ef318b56"
-      ]
-    },
     "agent/plans/PLAN-backup-integrity.md": {
       "status": "approved",
       "owner": "d778be9d",
@@ -411,24 +391,6 @@
         "df2283a4",
         "ea509458",
         "eea15923"
-      ]
-    },
-    "agent/plans/PLAN-backup-plane-shared-bucket-hardening.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 7,
-      "open_sigs": [],
-      "done_sigs": [
-        "06492e4e",
-        "0dd37fd7",
-        "11388dba",
-        "2a858fea",
-        "b75e70c6",
-        "db7a591c",
-        "ef318b56"
       ]
     },
     "agent/plans/PLAN-backup-program.md": {
@@ -926,29 +888,6 @@
         "fd445926"
       ]
     },
-    "agent/plans/PLAN-ciquick-reds-1023-1.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 12,
-      "open_sigs": [],
-      "done_sigs": [
-        "11388dba",
-        "4ef94289",
-        "63dff725",
-        "84f9975d",
-        "875f8c76",
-        "892f488c",
-        "a205fcc6",
-        "b7770343",
-        "b92c9a48",
-        "d0158f1a",
-        "ef15247c",
-        "f84c9e2a"
-      ]
-    },
     "agent/plans/PLAN-citation-fragility.md": {
       "status": "compacted",
       "owner": "unowned",
@@ -1045,46 +984,6 @@
         "853303a1",
         "927f6333",
         "e94864f8"
-      ]
-    },
-    "agent/plans/PLAN-cloudflare-proxy.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 29,
-      "open_sigs": [],
-      "done_sigs": [
-        "12d5282f",
-        "19629ae1",
-        "1a1afa96",
-        "1bd0956b",
-        "1ef4a84b",
-        "2099703b",
-        "25bbafd4",
-        "4693a81f",
-        "4d954b5b",
-        "4ebc4d0b",
-        "53cd4e9c",
-        "563cb090",
-        "6ebc8f08",
-        "7d169d62",
-        "80437fa9",
-        "8122977d",
-        "874410cb",
-        "950ed675",
-        "a10f8134",
-        "a87a73d6",
-        "b00bc9df",
-        "b43c18d0",
-        "cc60cdbe",
-        "d9ee2442",
-        "e3150839",
-        "e5ff4d4a",
-        "ee3a2b7d",
-        "f11a5c8b",
-        "f60157da"
       ]
     },
     "agent/plans/PLAN-cluster-crosssite-transport.md": {
@@ -2770,24 +2669,6 @@
         "ff98bf33"
       ]
     },
-    "agent/plans/PLAN-licence-expiry-notices.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 7,
-      "open_sigs": [],
-      "done_sigs": [
-        "185b202a",
-        "2556f2e9",
-        "67e0500b",
-        "9a772925",
-        "9c610a87",
-        "bac0a9c4",
-        "be499a0a"
-      ]
-    },
     "agent/plans/PLAN-lint-css-ci-wiring.md": {
       "status": "compacted",
       "owner": "e6500e92",
@@ -3865,21 +3746,6 @@
         "fe49cf98"
       ]
     },
-    "agent/plans/PLAN-renet-executor-tiered-license-check.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 4,
-      "open_sigs": [],
-      "done_sigs": [
-        "201f331a",
-        "50ce321e",
-        "d2002335",
-        "ef318b56"
-      ]
-    },
     "agent/plans/PLAN-renet-i18n-baseline-drain.md": {
       "status": "proposed",
       "owner": "e0f36861",
@@ -4547,33 +4413,6 @@
       "done": 0,
       "open_sigs": [],
       "done_sigs": []
-    },
-    "agent/plans/PLAN-snapshot-read-io-cap.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 16,
-      "open_sigs": [],
-      "done_sigs": [
-        "112b6afb",
-        "11388dba",
-        "1cbdff34",
-        "6fcb8c6c",
-        "7c6e444b",
-        "7c7b94bb",
-        "83bffb55",
-        "884debe2",
-        "8c7c85d4",
-        "9da781a9",
-        "9f4cc8b1",
-        "a63d1aaf",
-        "ae0adefa",
-        "b9daaf63",
-        "e990ac90",
-        "ef318b56"
-      ]
     },
     "agent/plans/PLAN-ssr-nav-locale.md": {
       "status": "compacted",
@@ -5449,6 +5288,26 @@
         "e644e195"
       ]
     },
+    "agent/plans/_done/PLAN-backup-download-from-store.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 9,
+      "open_sigs": [],
+      "done_sigs": [
+        "0128b879",
+        "11388dba",
+        "7f342f40",
+        "88337d5a",
+        "ac625afc",
+        "b1c4f7cb",
+        "c060ce7a",
+        "c53965ed",
+        "ef318b56"
+      ]
+    },
     "agent/plans/_done/PLAN-backup-meter-orphaned-chunks.md": {
       "status": "done",
       "owner": "d778be9d",
@@ -5466,6 +5325,24 @@
         "d36ccec3",
         "ef318b56",
         "fd8547ed"
+      ]
+    },
+    "agent/plans/_done/PLAN-backup-plane-shared-bucket-hardening.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 7,
+      "open_sigs": [],
+      "done_sigs": [
+        "06492e4e",
+        "0dd37fd7",
+        "11388dba",
+        "2a858fea",
+        "b75e70c6",
+        "db7a591c",
+        "ef318b56"
       ]
     },
     "agent/plans/_done/PLAN-backup-presign-bucket-require-and-wrangler-vars.md": {
@@ -5634,6 +5511,29 @@
       "done_sigs": [],
       "ruling": "#c8071f18"
     },
+    "agent/plans/_done/PLAN-ciquick-reds-1023-1.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 12,
+      "open_sigs": [],
+      "done_sigs": [
+        "11388dba",
+        "4ef94289",
+        "63dff725",
+        "84f9975d",
+        "875f8c76",
+        "892f488c",
+        "a205fcc6",
+        "b7770343",
+        "b92c9a48",
+        "d0158f1a",
+        "ef15247c",
+        "f84c9e2a"
+      ]
+    },
     "agent/plans/_done/PLAN-cli-tofu-toolchain.md": {
       "status": "done",
       "owner": "d778be9d",
@@ -5653,6 +5553,46 @@
         "cab479c2",
         "e9c480b3",
         "ec030c09"
+      ]
+    },
+    "agent/plans/_done/PLAN-cloudflare-proxy.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 29,
+      "open_sigs": [],
+      "done_sigs": [
+        "12d5282f",
+        "19629ae1",
+        "1a1afa96",
+        "1bd0956b",
+        "1ef4a84b",
+        "2099703b",
+        "25bbafd4",
+        "4693a81f",
+        "4d954b5b",
+        "4ebc4d0b",
+        "53cd4e9c",
+        "563cb090",
+        "6ebc8f08",
+        "7d169d62",
+        "80437fa9",
+        "8122977d",
+        "874410cb",
+        "950ed675",
+        "a10f8134",
+        "a87a73d6",
+        "b00bc9df",
+        "b43c18d0",
+        "cc60cdbe",
+        "d9ee2442",
+        "e3150839",
+        "e5ff4d4a",
+        "ee3a2b7d",
+        "f11a5c8b",
+        "f60157da"
       ]
     },
     "agent/plans/_done/PLAN-cloudflare-spend-guard.md": {
@@ -6221,6 +6161,24 @@
         "f2666cc1"
       ]
     },
+    "agent/plans/_done/PLAN-licence-expiry-notices.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 7,
+      "open_sigs": [],
+      "done_sigs": [
+        "185b202a",
+        "2556f2e9",
+        "67e0500b",
+        "9a772925",
+        "9c610a87",
+        "bac0a9c4",
+        "be499a0a"
+      ]
+    },
     "agent/plans/_done/PLAN-local-release.md": {
       "status": "done",
       "owner": "d778be9d",
@@ -6605,6 +6563,21 @@
         "f0c9c6cc"
       ]
     },
+    "agent/plans/_done/PLAN-renet-executor-tiered-license-check.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 4,
+      "open_sigs": [],
+      "done_sigs": [
+        "201f331a",
+        "50ce321e",
+        "d2002335",
+        "ef318b56"
+      ]
+    },
     "agent/plans/_done/PLAN-renet-fetch-hardening.md": {
       "status": "superseded",
       "owner": "unowned",
@@ -6894,6 +6867,33 @@
         "46c3de93",
         "89d70106",
         "b86ddfc4"
+      ]
+    },
+    "agent/plans/_done/PLAN-snapshot-read-io-cap.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 16,
+      "open_sigs": [],
+      "done_sigs": [
+        "112b6afb",
+        "11388dba",
+        "1cbdff34",
+        "6fcb8c6c",
+        "7c6e444b",
+        "7c7b94bb",
+        "83bffb55",
+        "884debe2",
+        "8c7c85d4",
+        "9da781a9",
+        "9f4cc8b1",
+        "a63d1aaf",
+        "ae0adefa",
+        "b9daaf63",
+        "e990ac90",
+        "ef318b56"
       ]
     },
     "agent/plans/_done/PLAN-split-cli-files-over-512-line-budget.md": {
