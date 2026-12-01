@@ -48,16 +48,25 @@ beforeEach(() => {
 });
 
 describe('per-org issued token cache', () => {
-  it('makes exactly one mint per org under 10 concurrent requests each for orgs A and B', async () => {
+  it('mints once per request, never sharing an in-flight promise, and shares the resolved token after', async () => {
     const issuer = minting();
     const now = () => T0;
     const burst = (org: string) =>
       Array.from({ length: 10 }, () => issuedToken(issuer.binding, org, now));
-    const [a, b] = await Promise.all([Promise.all(burst('org-a')), Promise.all(burst('org-b'))]);
+    await Promise.all([Promise.all(burst('org-a')), Promise.all(burst('org-b'))]);
 
-    expect([...issuer.calls].sort((x, y) => x.localeCompare(y))).toEqual(['org-a', 'org-b']);
-    expect(new Set(a).size).toBe(1);
-    expect(new Set(b).size).toBe(1);
+    // A shared in-flight renewal (the old behaviour) made two calls; the Workers runtime refuses
+    // a promise created by a request that has since ended, so each overlapping request issues.
+    expect(issuer.calls.filter((org) => org === 'org-a')).toHaveLength(10);
+    expect(issuer.calls.filter((org) => org === 'org-b')).toHaveLength(10);
+
+    const settled = issuer.calls.length;
+    const [a1, a2] = await Promise.all([
+      issuedToken(issuer.binding, 'org-a', now),
+      issuedToken(issuer.binding, 'org-a', now),
+    ]);
+    expect(a1).toBe(a2);
+    expect(issuer.calls).toHaveLength(settled);
   });
 
   it("never returns org A's token for org B", async () => {

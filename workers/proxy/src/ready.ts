@@ -5,9 +5,9 @@
  *
  * The public answer carries no occupancy, for every caller (D52, PLAN-rmcp-executor-hardening.md Design 8). Executor occupancy (`total`, `heavy` and the caps in force) is readable only through `GET /v1/internal/occupancy`, which answers the account Worker alone: the request must carry an internal credential that the account Worker mints and the ISSUER binding verifies (`verifyInternal`), and every other caller, with no credential, a forged one or an expired one, gets the same 404 as an unknown path. The account server's root-only `GET /admin/executor-occupancy` is the one consumer. This replaces the earlier unauthenticated count (review 900c1e14.2), whose series told any poller when load rose and when heavy-tier runs started.
  *
- * Each upstream call (the issuer probe, server-info, the internal occupancy count) is bounded by COORDINATOR_TIMEOUT_MS: a call that stalls instead of failing would otherwise hold the shared in-flight answer forever, so /v1/ready would never answer (review 900c1e14.1).
+ * Each upstream call (the issuer probe, server-info, the internal occupancy count) is bounded by COORDINATOR_TIMEOUT_MS: a call that stalls instead of failing would otherwise hold the request forever, so /v1/ready would never answer (review 900c1e14.1).
  *
- * The answer, ready or not, is cached for READY_CACHE_MS and computed once per isolate at a time, so polling the endpoint cannot drive the issuer into a mint storm, nor the coordinator into one request per poll.
+ * The answer, ready or not, is cached for READY_CACHE_MS, and each request that finds the cache stale computes its own (no promise is shared across requests), so polling cannot drive the issuer or the coordinator into more than one lookup per request per window.
  */
 
 import { type CapacityCount, capacityStub, type ExecutorCapacity } from './capacity';
@@ -32,12 +32,10 @@ export type ReadyAnswer =
   | { status: 503; body: { ready: false; reason: string } };
 
 let cachedAnswer: { at: number; answer: ReadyAnswer } | undefined;
-let inflightAnswer: Promise<ReadyAnswer> | undefined;
 
 /** Forget the cached answer. Tests only. */
 export function resetReadyCache(): void {
   cachedAnswer = undefined;
-  inflightAnswer = undefined;
 }
 
 function notReady(reason: string): ReadyAnswer {
@@ -121,18 +119,12 @@ export async function internalOccupancy(request: Request, env: ReadyEnv): Promis
   return Response.json({ executors });
 }
 
-/** The cached readiness answer, recomputed at most once per READY_CACHE_MS per isolate. */
-export function readiness(env: ReadyEnv, now: () => number = Date.now): Promise<ReadyAnswer> {
-  if (cachedAnswer && now() - cachedAnswer.at < READY_CACHE_MS) {
-    return Promise.resolve(cachedAnswer.answer);
-  }
-  inflightAnswer ??= computeReady(env)
-    .then((answer) => {
-      cachedAnswer = { at: now(), answer };
-      return answer;
-    })
-    .finally(() => {
-      inflightAnswer = undefined;
-    });
-  return inflightAnswer;
+/**
+ * The cached readiness answer, recomputed per READY_CACHE_MS per isolate. Only the resolved answer is shared: a request whose cache is stale computes its own, because a promise another request started can never settle once that request has ended (the Workers runtime refuses it).
+ */
+export async function readiness(env: ReadyEnv, now: () => number = Date.now): Promise<ReadyAnswer> {
+  if (cachedAnswer && now() - cachedAnswer.at < READY_CACHE_MS) return cachedAnswer.answer;
+  const answer = await computeReady(env);
+  cachedAnswer = { at: now(), answer };
+  return answer;
 }

@@ -330,12 +330,12 @@ describe('issued token cache', () => {
   const T0 = Date.parse('2026-10-25T12:00:00Z');
   const LIFE = 1_000_000;
 
-  it('renews exactly once at 80% of life under 10 concurrent requests', async () => {
+  it('renews at 80% of life once per overlapping request, then shares the resolved token', async () => {
     let clock = T0;
     let serial = 0;
     const issuer = countingIssuer(async () => {
       serial += 1;
-      // Yield, so the concurrent callers really overlap the in-flight issue().
+      // Yield, so the concurrent callers really overlap each other's issue().
       await new Promise((resolve) => setTimeout(resolve, 5));
       return {
         token: `tok-${serial}`,
@@ -346,16 +346,23 @@ describe('issued token cache', () => {
     const burst = () =>
       Promise.all(Array.from({ length: 10 }, () => issuedToken(issuer.binding, now)));
 
-    expect(new Set(await burst())).toEqual(new Set(['tok-1']));
-    expect(issuer.issues).toBe(1);
+    // No request awaits a promise another request started (the Workers runtime refuses it), so
+    // an overlapping burst issues once per request.
+    await burst();
+    expect(issuer.issues).toBe(10);
+    const warm = await issuedToken(issuer.binding, now);
+    expect(issuer.issues).toBe(10);
 
     clock = T0 + 0.8 * LIFE - 1;
-    expect(new Set(await burst())).toEqual(new Set(['tok-1']));
-    expect(issuer.issues).toBe(1);
+    expect(await issuedToken(issuer.binding, now)).toBe(warm);
+    expect(issuer.issues).toBe(10);
 
     clock = T0 + 0.8 * LIFE;
-    expect(new Set(await burst())).toEqual(new Set(['tok-2']));
-    expect(issuer.issues).toBe(2);
+    const renewed = await issuedToken(issuer.binding, now);
+    expect(renewed).not.toBe(warm);
+    expect(issuer.issues).toBe(11);
+    expect(await issuedToken(issuer.binding, now)).toBe(renewed);
+    expect(issuer.issues).toBe(11);
   });
 
   it('serves the unexpired token when a renewal fails, and refuses once it has expired', async () => {

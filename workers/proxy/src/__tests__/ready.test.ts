@@ -152,7 +152,8 @@ describe('/v1/ready', () => {
     const i = issuer(() => Promise.reject(new Error('down')));
     const e = env(i, account(), metadata);
 
-    await Promise.all(Array.from({ length: 10 }, () => readiness(e, now)));
+    await readiness(e, now);
+    for (let n = 0; n < 10; n += 1) await readiness(e, now);
     clock += READY_CACHE_MS - 1;
     expect((await readiness(e, now)).status).toBe(503);
     expect(i.probes).toBe(1);
@@ -161,6 +162,17 @@ describe('/v1/ready', () => {
     await readiness(e, now);
     expect(i.probes).toBe(2);
     expect(i.issues).toBe(0);
+  });
+
+  it('runs one probe per overlapping stale request: no request awaits a promise another started', async () => {
+    const i = issuer(() => Promise.reject(new Error('down')));
+    const e = env(i, account(), metadata);
+
+    const now = () => 1_000;
+    await Promise.all(Array.from({ length: 10 }, () => readiness(e, now)));
+    // A shared in-flight answer (the old behaviour) made this 1; the Workers runtime refuses
+    // a promise created by a request that has since ended.
+    expect(i.probes).toBe(10);
   });
 
   it('needs no caller token: an unauthenticated poll is answered', async () => {
