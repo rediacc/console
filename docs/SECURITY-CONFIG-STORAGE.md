@@ -76,15 +76,16 @@ An agent grant hands one MCP agent one config's content key and the policy keys 
 
 ## The browser
 
-- The CEK lives in one background worker per browser, as a non-extractable key. Pages ask the worker to decrypt; no page holds the key.
-- Pages show secrets masked. A person reveals one value at a time, and it masks again after 2 minutes.
-- The web app runs under a strict content security policy: scripts load only from its own origin, with no inline script and no `eval`.
+- The CEK bytes live in one background worker per browser, the session custodian. Every page, the unlocking one included, receives a non-extractable key and cannot export it. Operations that need the bytes (sealing for the command service or a member, wrapping a key slot, opening a run tail or an AI message) run in the worker on a fresh copy that is zeroed when the operation ends. Decrypted buffers in the pages are zeroed after use.
+- Every secret value shows masked in the form, the JSON view and the review dialog. A person reveals one value at a time through that value's own control, which asks for an audited one-value grant. Revealing another value masks the first. A value masks again after 60 seconds (sooner when the grant ends sooner), on window blur, when the page becomes hidden, and on lock.
+- The web app runs under one strict content security policy, sent by the account Workers, the account app and the on-premise web server: scripts load only from its own origin, with no inline script and no `eval`, and every HTML or script-URL sink takes a Trusted Type.
 - The key leaves memory when the config locks: on request, after the idle time the person chose (5 minutes to 4 hours, capped by the organization), or on sign-out.
 
 What no design can stop:
 
 - A person who opens developer tools in their own unlocked browser can read what that browser decrypted.
-- A script that runs in the page while the config is unlocked can ask the worker for what the page may see.
+- A script that runs in the page while the config is unlocked can ask the worker for what the page may see, and can use the non-extractable key for as long as the page is open, though it cannot copy the key out.
+- The worker holds one copy of the key bytes while the config is unlocked, so a person with developer tools on that worker reads it.
 - A server that serves a malicious web app can read the key once a person unlocks with it. The pinned command service keys and the CLI do not depend on the served app.
 - A browser extension with access to the page sees what the page sees.
 
