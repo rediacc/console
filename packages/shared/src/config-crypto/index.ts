@@ -94,6 +94,49 @@ export {
 } from './constants.js';
 // Typed failures of opening a pulled config
 export { ConfigEnvelopeTooNewError, ConfigIntegrityError } from './errors.js';
+// Sealed exec channel (PLAN-config-unlock-security Design E2-E3)
+export type {
+  ApprovalAttestationClaims,
+  ExecChannelContext,
+  ExecChannelErrorCode,
+  ExecChannelKeys,
+  ExecDirection,
+  ExecRequestFrame,
+  ExecResponseFrame,
+  SealedApproval,
+  SealedRequestPayload,
+  SealedResponseHead,
+} from './exec-channel.js';
+export {
+  APPROVAL_ATTESTATION_HEADER,
+  APPROVAL_ATTESTATION_TTL_MS,
+  APPROVAL_NONCE_BYTES,
+  approvalChallenge,
+  decodeFrameHeader,
+  deriveExecChannelKeys,
+  EXEC_CHANNEL_VERSION,
+  ExecChannelClient,
+  ExecChannelError,
+  ExecChannelExecutor,
+  ExecResponseReader,
+  encodeFrameHeader,
+  encodeJson,
+  fromBase64Url,
+  newApprovalNonce,
+  openResponseStream,
+  parseRequestFrame,
+  parseResponseFrame,
+  parseSealedRequestPayload,
+  SEALED_REQUEST_CONTENT_TYPE,
+  SEALED_REQUEST_HEADER,
+  SEALED_RESPONSE_CONTENT_TYPE,
+  sealRequest,
+  sealResponseStream,
+  signApprovalAttestation,
+  toBase64Url,
+  verifyApprovalAttestation,
+  verifySealedApproval,
+} from './exec-channel.js';
 // Executor identity: the signed session offer a client verifies before sealing a CEK
 export type {
   ExecutorIdentity,
@@ -122,8 +165,11 @@ export {
 // X25519 CEK handoff
 export {
   cekHandoffDecrypt,
+  cekHandoffDecryptWithChannel,
   cekHandoffEncrypt,
+  cekHandoffEncryptWithChannel,
   HANDOFF_BOUND_VERSION,
+  HANDOFF_CHANNEL_VERSION,
   HANDOFF_UNBOUND_VERSION,
   HandoffBindingError,
   handoffKeyHash,
@@ -154,6 +200,16 @@ export {
 // Recovery kit content and save check (D43)
 export type { RecoveryKit, RecoveryKitInput } from './recovery-kit.js';
 export { buildRecoveryKit, checkRecoveryKitSaved, KIT_CHECK_LENGTH } from './recovery-kit.js';
+// The clear descriptor of a sealed console run
+export type { DescribedCommand, DescribedRequest, RunDescriptor } from './run-descriptor.js';
+export {
+  decodeRunDescriptor,
+  describeRun,
+  encodeRunDescriptor,
+  RUN_DESCRIPTOR_HEADER,
+  targetsGrand,
+  verifyRunDescriptor,
+} from './run-descriptor.js';
 // SDK time-windowed derivation
 export { generateSdkMaster, sdkDerive, sdkGetEpoch } from './sdk.js';
 // Selective encryption

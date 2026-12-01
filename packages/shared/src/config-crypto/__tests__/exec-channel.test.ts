@@ -1,0 +1,492 @@
+/**
+ * The sealed exec channel (PLAN-config-unlock-security Design E2-E3): v3 key grants derive the same
+ * per-direction keys on both sides, requests open only in strict counter order, response frames
+ * open only in sequence and under their request, and a request swapped after its approval fails at
+ * the executor.
+ */
+
+import { describe, expect, it } from 'vitest';
+import { getCommand } from '../../cli-contract/index.js';
+import {
+  APPROVAL_ATTESTATION_TTL_MS,
+  approvalChallenge,
+  decodeFrameHeader,
+  ExecChannelClient,
+  type ExecChannelContext,
+  ExecChannelError,
+  ExecChannelExecutor,
+  type ExecChannelKeys,
+  encodeFrameHeader,
+  encodeJson,
+  newApprovalNonce,
+  openResponseStream,
+  parseSealedRequestPayload,
+  sealRequest,
+  sealResponseStream,
+  signApprovalAttestation,
+  toBase64Url,
+  verifyApprovalAttestation,
+  verifySealedApproval,
+} from '../exec-channel.js';
+import { executorSessionBinding } from '../executor-identity.js';
+import {
+  cekHandoffDecrypt,
+  cekHandoffDecryptWithChannel,
+  cekHandoffEncryptWithChannel,
+  HANDOFF_BOUND_VERSION,
+  HANDOFF_CHANNEL_VERSION,
+  HandoffBindingError,
+} from '../handoff.js';
+import {
+  decodeRunDescriptor,
+  describeRun,
+  encodeRunDescriptor,
+  verifyRunDescriptor,
+} from '../run-descriptor.js';
+
+const CTX: ExecChannelContext = { sessionId: 'sess-1', orgId: 'org-1', target: 'dev' };
+const OTHER: ExecChannelContext = { sessionId: 'sess-2', orgId: 'org-1', target: 'dev' };
+
+function code(error: unknown): string | undefined {
+  return error instanceof ExecChannelError ? error.code : undefined;
+}
+
+async function refusal(promise: Promise<unknown>): Promise<string | undefined> {
+  try {
+    await promise;
+  } catch (error) {
+    return code(error) ?? String(error);
+  }
+  return 'resolved';
+}
+
+/** A grant sealed by the client and opened by the executor; both channel halves from it. */
+async function grantedPair(ctx: ExecChannelContext = CTX) {
+  const executorKeys = (await crypto.subtle.generateKey({ name: 'X25519' }, false, [
+    'deriveBits',
+  ])) as CryptoKeyPair;
+  const cek = crypto.getRandomValues(new Uint8Array(32));
+  const binding = executorSessionBinding(ctx);
+  const sealed = await cekHandoffEncryptWithChannel(cek, executorKeys.publicKey, binding);
+  const opened = await cekHandoffDecryptWithChannel(sealed.blob, executorKeys.privateKey, binding);
+  return {
+    cek,
+    sealed,
+    opened,
+    executorKeys,
+    binding,
+    client: new ExecChannelClient(sealed.channel, ctx),
+    executor: new ExecChannelExecutor(opened.channel, ctx),
+  };
+}
+
+const text = (s: string) => new TextEncoder().encode(s);
+const read = (b: Uint8Array) => new TextDecoder().decode(b);
+
+describe('v3 key grant', () => {
+  it('carries the CEK and derives the same channel keys on both sides', async () => {
+    const { cek, sealed, opened, client, executor } = await grantedPair();
+    expect(sealed.blob.v).toBe(HANDOFF_CHANNEL_VERSION);
+    expect(Array.from(opened.cek)).toEqual(Array.from(cek));
+    for (const key of [sealed.channel.c2e, sealed.channel.e2c, opened.channel.c2e]) {
+      expect(key.extractable).toBe(false);
+    }
+    const frame = await client.sealRequest(text('hello'));
+    expect(read((await executor.openRequest(frame)).plaintext)).toBe('hello');
+  });
+
+  it('refuses a v3 grant relabelled v2, and a v2 grant on the channel path', async () => {
+    const { sealed, executorKeys, binding } = await grantedPair();
+    const relabelled = { ...sealed.blob, v: HANDOFF_BOUND_VERSION };
+    await expect(cekHandoffDecrypt(relabelled, executorKeys.privateKey, binding)).rejects.toThrow();
+    await expect(
+      cekHandoffDecryptWithChannel(relabelled, executorKeys.privateKey, binding)
+    ).rejects.toBeInstanceOf(HandoffBindingError);
+  });
+
+  it('does not open under another session binding', async () => {
+    const { sealed, executorKeys } = await grantedPair();
+    await expect(
+      cekHandoffDecryptWithChannel(
+        sealed.blob,
+        executorKeys.privateKey,
+        executorSessionBinding(OTHER)
+      )
+    ).rejects.toThrow();
+  });
+});
+
+describe('request counters', () => {
+  it('opens requests in order', async () => {
+    const { client, executor } = await grantedPair();
+    for (let i = 1; i <= 3; i++) {
+      const opened = await executor.openRequest(await client.sealRequest(text(`r${i}`)));
+      expect(opened.n).toBe(i);
+      expect(read(opened.plaintext)).toBe(`r${i}`);
+    }
+  });
+
+  it('refuses a replayed request', async () => {
+    const { client, executor } = await grantedPair();
+    const frame = await client.sealRequest(text('once'));
+    await executor.openRequest(frame);
+    expect(await refusal(executor.openRequest(frame))).toBe('EXEC_CHANNEL_REPLAY');
+  });
+
+  it('refuses a gap', async () => {
+    const { client, executor } = await grantedPair();
+    await client.sealRequest(text('dropped'));
+    const second = await client.sealRequest(text('second'));
+    expect(await refusal(executor.openRequest(second))).toBe('EXEC_CHANNEL_GAP');
+  });
+
+  it('refuses a reorder: the later request first is a gap, the earlier one after it a replay', async () => {
+    const { client, executor } = await grantedPair();
+    const first = await client.sealRequest(text('first'));
+    const second = await client.sealRequest(text('second'));
+    const third = await client.sealRequest(text('third'));
+    await executor.openRequest(first);
+    expect(await refusal(executor.openRequest(third))).toBe('EXEC_CHANNEL_GAP');
+    await executor.openRequest(second);
+    await executor.openRequest(third);
+    expect(await refusal(executor.openRequest(second))).toBe('EXEC_CHANNEL_REPLAY');
+  });
+
+  it('refuses a body from another session', async () => {
+    const a = await grantedPair(CTX);
+    const b = await grantedPair(OTHER);
+    const frame = await b.client.sealRequest(text('elsewhere'));
+    // Named for the other session: refused by name.
+    expect(await refusal(a.executor.openRequest(frame))).toBe('EXEC_CHANNEL_WRONG_SESSION');
+    // Relabelled for this session: the AAD differs, so it does not open.
+    expect(await refusal(a.executor.openRequest({ ...frame, s: CTX.sessionId }))).toBe(
+      'EXEC_CHANNEL_TAMPERED'
+    );
+  });
+
+  it('a tampered frame does not advance the counter', async () => {
+    const { client, executor } = await grantedPair();
+    const frame = await client.sealRequest(text('genuine'));
+    const tampered = { ...frame, ct: frame.ct.replace(/^./, (c) => (c === 'A' ? 'B' : 'A')) };
+    expect(await refusal(executor.openRequest(tampered))).toBe('EXEC_CHANNEL_TAMPERED');
+    expect(read((await executor.openRequest(frame)).plaintext)).toBe('genuine');
+  });
+
+  it('two racing opens of one counter admit exactly one', async () => {
+    const { client, executor } = await grantedPair();
+    const frame = await client.sealRequest(text('race'));
+    const results = await Promise.allSettled([
+      executor.openRequest(frame),
+      executor.openRequest(frame),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+  });
+
+  it('a rewound counter is reused by the next request', async () => {
+    const { client, executor } = await grantedPair();
+    const refusedBeforeExecutor = await client.sealRequest(text('never delivered'));
+    client.rewind(refusedBeforeExecutor.n);
+    const next = await client.sealRequest(text('delivered'));
+    expect(next.n).toBe(refusedBeforeExecutor.n);
+    expect(read((await executor.openRequest(next)).plaintext)).toBe('delivered');
+  });
+
+  it('a GET frame round-trips through its header form', async () => {
+    const { client } = await grantedPair();
+    const frame = await client.sealRequest(text('poll'));
+    expect(decodeFrameHeader(encodeFrameHeader(frame))).toEqual(frame);
+    expect(() => decodeFrameHeader('not-a-frame')).toThrow(ExecChannelError);
+  });
+});
+
+function streamOf(...chunks: string[]): ReadableStream<Uint8Array> {
+  return new ReadableStream({
+    start(controller) {
+      for (const chunk of chunks) controller.enqueue(text(chunk));
+      controller.close();
+    },
+  });
+}
+
+function collect(stream: ReadableStream<Uint8Array>): Promise<string> {
+  return new Response(stream).text();
+}
+
+async function sealedLines(stream: ReadableStream<Uint8Array>): Promise<string[]> {
+  return (await collect(stream)).split('\n').filter(Boolean);
+}
+
+function linesStream(lines: string[]): ReadableStream<Uint8Array> {
+  return streamOf(...lines.map((l) => `${l}\n`));
+}
+
+describe('response frames', () => {
+  it('a streamed response opens in order with its status and content type', async () => {
+    const { client, executor } = await grantedPair();
+    const request = await client.sealRequest(text('{}'));
+    const { n } = await executor.openRequest(request);
+    const sealed = sealResponseStream(
+      executor,
+      n,
+      { status: 200, contentType: 'application/x-ndjson' },
+      streamOf('{"a":1}\n', '{"b":2}\n')
+    );
+    const opened = await openResponseStream(client, n, sealed);
+    expect(opened.head).toEqual({ status: 200, contentType: 'application/x-ndjson' });
+    expect(await collect(opened.body)).toBe('{"a":1}\n{"b":2}\n');
+  });
+
+  it('refuses a truncated stream, a dropped frame, a repeat and a frame of another request', async () => {
+    const { client, executor } = await grantedPair();
+    await executor.openRequest(await client.sealRequest(text('1')));
+    await executor.openRequest(await client.sealRequest(text('2')));
+    const head = { status: 200, contentType: 'text/plain' };
+    const lines1 = await sealedLines(sealResponseStream(executor, 1, head, streamOf('x', 'y')));
+    const lines2 = await sealedLines(sealResponseStream(executor, 2, head, streamOf('z')));
+    const bodyError = async (lines: string[], n: number) => {
+      try {
+        const opened = await openResponseStream(client, n, linesStream(lines));
+        await collect(opened.body);
+      } catch (error) {
+        return code(error);
+      }
+      return 'resolved';
+    };
+    expect(await bodyError(lines1, 1)).toBe('resolved');
+    expect(await bodyError(lines1.slice(0, -1), 1)).toBe('EXEC_CHANNEL_TRUNCATED');
+    expect(await bodyError([lines1[0], lines1[2], lines1[3]], 1)).toBe('EXEC_CHANNEL_GAP');
+    expect(await bodyError([lines1[0], lines1[1], lines1[1], lines1[2]], 1)).toBe(
+      'EXEC_CHANNEL_REPLAY'
+    );
+    expect(await bodyError(lines2, 1)).toBe('EXEC_CHANNEL_WRONG_SESSION');
+    // A frame of request 2 renumbered as request 1 does not open: n is in the AAD.
+    const moved = lines2.map((l) => JSON.stringify({ ...JSON.parse(l), n: 1 }));
+    expect(await bodyError(moved, 1)).toBe('EXEC_CHANNEL_TAMPERED');
+  });
+
+  it('a request sealed for the executor does not open as a response (directions differ)', async () => {
+    const { client } = await grantedPair();
+    const frame = await client.sealRequest(encodeJson({ status: 200, contentType: null }));
+    const forged = JSON.stringify({
+      v: 1,
+      n: frame.n,
+      q: 0,
+      fin: true,
+      iv: frame.iv,
+      ct: frame.ct,
+    });
+    await expect(openResponseStream(client, frame.n, linesStream([forged]))).rejects.toMatchObject({
+      code: 'EXEC_CHANNEL_TAMPERED',
+    });
+  });
+});
+
+describe('sealed request payload', () => {
+  it('round-trips and refuses a malformed payload', async () => {
+    const { client, executor } = await grantedPair();
+    const frame = await sealRequest(client, {
+      method: 'POST',
+      path: '/v1/command',
+      contentType: 'application/json',
+      body: btoa('{}'),
+    });
+    const opened = parseSealedRequestPayload((await executor.openRequest(frame)).plaintext);
+    expect(opened.path).toBe('/v1/command');
+    expect(() => parseSealedRequestPayload(text('{"method":"GET"}'))).toThrow(ExecChannelError);
+  });
+});
+
+const BEARER = 'rdt_leg_token';
+const DESTRUCTIVE = {
+  pathKey: 'repo delete',
+  params: { force: true },
+  positionals: { ref: 'app:t1' },
+};
+
+async function approvedRun() {
+  const digest = (
+    await describeRun(
+      { pathKey: 'repo delete', positionals: [], options: [] },
+      { ...DESTRUCTIVE, requestId: 'r-1' }
+    )
+  ).digest;
+  const nonce = newApprovalNonce();
+  const challenge = toBase64Url(await approvalChallenge(digest, nonce));
+  const attestation = await signApprovalAttestation(
+    {
+      challenge,
+      userId: 'u-1',
+      orgId: CTX.orgId,
+      sessionId: CTX.sessionId,
+      expiresAt: Date.now() + APPROVAL_ATTESTATION_TTL_MS,
+    },
+    BEARER
+  );
+  return { digest, nonce, challenge, attestation };
+}
+
+describe('approval binding (Design E3)', () => {
+  it('verifies an approval for the request it was given for', async () => {
+    const { digest, nonce, challenge, attestation } = await approvedRun();
+    await expect(
+      verifySealedApproval({
+        approval: { challenge, nonce },
+        attestation,
+        digest,
+        bearer: BEARER,
+        userId: 'u-1',
+        orgId: CTX.orgId,
+        sessionId: CTX.sessionId,
+        now: Date.now(),
+      })
+    ).resolves.toBe(true);
+  });
+
+  it('refuses a request swapped after the approval', async () => {
+    const { nonce, challenge, attestation } = await approvedRun();
+    const swapped = (
+      await describeRun(
+        { pathKey: 'repo delete', positionals: [], options: [] },
+        {
+          pathKey: 'repo delete',
+          params: { force: true },
+          positionals: { ref: 'prod' },
+          requestId: 'r-1',
+        }
+      )
+    ).digest;
+    expect(
+      await refusal(
+        verifySealedApproval({
+          approval: { challenge, nonce },
+          attestation,
+          digest: swapped,
+          bearer: BEARER,
+          userId: 'u-1',
+          orgId: CTX.orgId,
+          sessionId: CTX.sessionId,
+          now: Date.now(),
+        })
+      )
+    ).toBe('EXEC_APPROVAL_UNBOUND');
+  });
+
+  it('refuses an attestation without an approval, an approval without one, and a forged one', async () => {
+    const { digest, nonce, challenge, attestation } = await approvedRun();
+    const base = {
+      digest,
+      bearer: BEARER,
+      userId: 'u-1',
+      orgId: CTX.orgId,
+      sessionId: CTX.sessionId,
+      now: Date.now(),
+    };
+    expect(await refusal(verifySealedApproval({ ...base, approval: undefined, attestation }))).toBe(
+      'EXEC_APPROVAL_UNBOUND'
+    );
+    expect(
+      await refusal(
+        verifySealedApproval({ ...base, approval: { challenge, nonce }, attestation: undefined })
+      )
+    ).toBe('EXEC_APPROVAL_UNBOUND');
+    expect(
+      await refusal(
+        verifySealedApproval({
+          ...base,
+          bearer: 'another-leg',
+          approval: { challenge, nonce },
+          attestation,
+        })
+      )
+    ).toBe('EXEC_APPROVAL_ATTESTATION_INVALID');
+    expect(
+      await verifySealedApproval({ ...base, approval: undefined, attestation: undefined })
+    ).toBe(false);
+  });
+
+  it('refuses an attestation for another session, user or an expired one', async () => {
+    const { challenge, attestation } = await approvedRun();
+    const expected = {
+      challenge,
+      userId: 'u-1',
+      orgId: CTX.orgId,
+      sessionId: CTX.sessionId,
+      now: Date.now(),
+    };
+    await expect(verifyApprovalAttestation(attestation, BEARER, expected)).resolves.toMatchObject({
+      challenge,
+    });
+    for (const wrong of [
+      { ...expected, sessionId: 'other' },
+      { ...expected, userId: 'u-2' },
+      { ...expected, now: Date.now() + APPROVAL_ATTESTATION_TTL_MS + 1 },
+    ]) {
+      expect(await refusal(verifyApprovalAttestation(attestation, BEARER, wrong))).toBe(
+        'EXEC_APPROVAL_ATTESTATION_INVALID'
+      );
+    }
+  });
+
+  it('the challenge depends on the digest and the nonce', async () => {
+    const nonce = newApprovalNonce();
+    const a = toBase64Url(await approvalChallenge('a'.repeat(64), nonce));
+    expect(toBase64Url(await approvalChallenge('a'.repeat(64), nonce))).toBe(a);
+    expect(toBase64Url(await approvalChallenge('b'.repeat(64), nonce))).not.toBe(a);
+    expect(toBase64Url(await approvalChallenge('a'.repeat(64), newApprovalNonce()))).not.toBe(a);
+  });
+});
+
+describe('run descriptor', () => {
+  const entry = getCommand('repo delete');
+
+  it('round-trips through its header and verifies against the sealed request', async () => {
+    if (!entry) throw new Error('repo delete is not in the contract');
+    const request = {
+      pathKey: 'repo delete',
+      requestId: 'r-9',
+      params: {},
+      positionals: { ref: 'app' },
+    };
+    const descriptor = await describeRun(entry, request);
+    expect(descriptor.grand).toBe(true);
+    expect(decodeRunDescriptor(encodeRunDescriptor(descriptor))).toEqual(descriptor);
+    await expect(verifyRunDescriptor(descriptor, entry, request)).resolves.toEqual(descriptor);
+  });
+
+  it('refuses a descriptor that lies about its run', async () => {
+    if (!entry) throw new Error('repo delete is not in the contract');
+    const request = {
+      pathKey: 'repo delete',
+      requestId: 'r-9',
+      params: {},
+      positionals: { ref: 'app' },
+    };
+    const honest = await describeRun(entry, request);
+    for (const lie of [
+      { ...honest, grand: false },
+      { ...honest, preview: true },
+      { ...honest, requestId: 'r-10' },
+      { ...honest, digest: '0'.repeat(64) },
+    ]) {
+      expect(await refusal(verifyRunDescriptor(lie, entry, request))).toBe(
+        'EXEC_RUN_DESCRIPTOR_MISMATCH'
+      );
+    }
+    expect(await refusal(verifyRunDescriptor(null, entry, request))).toBe(
+      'EXEC_RUN_DESCRIPTOR_MISMATCH'
+    );
+    expect(decodeRunDescriptor('garbage')).toBeNull();
+  });
+});
+
+describe('channel keys', () => {
+  it('a key of one direction does not open the other', async () => {
+    const { sealed, opened } = await grantedPair();
+    const crossed: ExecChannelKeys = { c2e: opened.channel.e2c, e2c: opened.channel.c2e };
+    const client = new ExecChannelClient(sealed.channel, CTX);
+    const wrongExecutor = new ExecChannelExecutor(crossed, CTX);
+    expect(await refusal(wrongExecutor.openRequest(await client.sealRequest(text('x'))))).toBe(
+      'EXEC_CHANNEL_TAMPERED'
+    );
+  });
+});

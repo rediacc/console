@@ -9,6 +9,7 @@
 
 import { fromBase64, randomBytes, toBase64 } from './aes.js';
 import { ENCRYPTION_CONFIG } from './constants.js';
+import { deriveExecChannelKeys, type ExecChannelKeys } from './exec-channel.js';
 import type { CekHandoffBlob } from './types.js';
 
 /** Extract ArrayBuffer from Uint8Array. */
@@ -23,9 +24,17 @@ const HANDOFF_HKDF_INFO = 'rediacc-cek-handoff-v1';
 /** The v2 info prefix: a bound blob derives its key from this prefix plus the binding, and seals the binding as AES-GCM additional data. */
 const HANDOFF_V2_HKDF_INFO = 'rediacc-cek-handoff-v2';
 
-/** Handoff blob versions: v1 is unbound (member invites), v2 binds a context string (the executor session grant). */
+/** The v3 info prefix: a bound grant that also opens a sealed exec channel (exec-channel.ts). */
+const HANDOFF_V3_HKDF_INFO = 'rediacc-cek-handoff-v3';
+
+/**
+ * Handoff blob versions: v1 is unbound (member invites), v2 binds a context string (an executor
+ * session grant), v3 binds it too and derives the session's sealed exec channel from the same ECDH.
+ * v3 has its own HKDF info, so a v3 blob relabelled v2 (to strip the channel) does not open.
+ */
 export const HANDOFF_UNBOUND_VERSION = 1;
 export const HANDOFF_BOUND_VERSION = 2;
+export const HANDOFF_CHANNEL_VERSION = 3;
 
 /** Thrown when a blob's version disagrees with the binding the caller expects; `code` is stable. */
 export class HandoffBindingError extends Error {
@@ -38,8 +47,9 @@ export class HandoffBindingError extends Error {
   }
 }
 
-function hkdfInfo(binding: string | undefined): Uint8Array {
-  const text = binding === undefined ? HANDOFF_HKDF_INFO : `${HANDOFF_V2_HKDF_INFO}\0${binding}`;
+function hkdfInfo(binding: string | undefined, version?: number): Uint8Array {
+  const prefix = version === HANDOFF_CHANNEL_VERSION ? HANDOFF_V3_HKDF_INFO : HANDOFF_V2_HKDF_INFO;
+  const text = binding === undefined ? HANDOFF_HKDF_INFO : `${prefix}\0${binding}`;
   return new TextEncoder().encode(text);
 }
 
@@ -60,6 +70,123 @@ async function requireX25519(): Promise<void> {
   }
 }
 
+interface SealedHandoff {
+  blob: CekHandoffBlob;
+  sharedSecret: Uint8Array;
+  salt: Uint8Array;
+}
+
+/** Seal `cekRaw` to `recipientPublicKey` as a blob of `version`; answers the ECDH secret beside it. */
+async function sealHandoff(
+  cekRaw: Uint8Array,
+  recipientPublicKey: CryptoKey,
+  binding: string | undefined,
+  version: number
+): Promise<SealedHandoff> {
+  await requireX25519();
+  // Generate ephemeral X25519 key pair
+  const ephKeyPair = await crypto.subtle.generateKey({ name: 'X25519' }, true, ['deriveBits']);
+
+  // Export ephemeral public key
+  const ephPublicSpki = new Uint8Array(await crypto.subtle.exportKey('spki', ephKeyPair.publicKey));
+
+  // Derive shared secret via ECDH
+  const sharedSecret = new Uint8Array(
+    await crypto.subtle.deriveBits(
+      { name: 'X25519', public: recipientPublicKey },
+      ephKeyPair.privateKey,
+      256
+    )
+  );
+
+  // Derive AES key from shared secret via HKDF
+  const salt = randomBytes(ENCRYPTION_CONFIG.SALT_LENGTH);
+  const hkdfKey = await crypto.subtle.importKey('raw', buf(sharedSecret), 'HKDF', false, [
+    'deriveKey',
+  ]);
+  const aesKey = await crypto.subtle.deriveKey(
+    {
+      name: 'HKDF',
+      hash: 'SHA-256',
+      salt: buf(salt),
+      info: buf(hkdfInfo(binding, version)),
+    },
+    hkdfKey,
+    { name: 'AES-GCM', length: ENCRYPTION_CONFIG.KEY_LENGTH_BITS },
+    false,
+    ['encrypt']
+  );
+
+  // Encrypt CEK with derived AES key
+  const iv = randomBytes(ENCRYPTION_CONFIG.IV_LENGTH);
+  const ct = await crypto.subtle.encrypt(gcmParams(iv, binding), aesKey, buf(cekRaw));
+
+  return {
+    blob: {
+      v: version,
+      eph: toBase64(ephPublicSpki),
+      salt: toBase64(salt),
+      iv: toBase64(iv),
+      ct: toBase64(new Uint8Array(ct)),
+    },
+    sharedSecret,
+    salt,
+  };
+}
+
+/** Open a blob whose version the caller already checked; answers the ECDH secret beside the CEK. */
+async function openHandoff(
+  blob: CekHandoffBlob,
+  recipientPrivateKey: CryptoKey,
+  binding: string | undefined
+): Promise<{ cek: Uint8Array; sharedSecret: Uint8Array; salt: Uint8Array }> {
+  await requireX25519();
+  // Import ephemeral public key
+  const ephPublicKey = await crypto.subtle.importKey(
+    'spki',
+    buf(fromBase64(blob.eph)),
+    { name: 'X25519' },
+    false,
+    []
+  );
+
+  // Derive shared secret via ECDH
+  const sharedSecret = new Uint8Array(
+    await crypto.subtle.deriveBits(
+      { name: 'X25519', public: ephPublicKey },
+      recipientPrivateKey,
+      256
+    )
+  );
+
+  // Derive AES key from shared secret via HKDF
+  const salt = fromBase64(blob.salt);
+  const hkdfKey = await crypto.subtle.importKey('raw', buf(sharedSecret), 'HKDF', false, [
+    'deriveKey',
+  ]);
+  const aesKey = await crypto.subtle.deriveKey(
+    {
+      name: 'HKDF',
+      hash: 'SHA-256',
+      salt: buf(salt),
+      info: buf(hkdfInfo(binding, blob.v)),
+    },
+    hkdfKey,
+    { name: 'AES-GCM', length: ENCRYPTION_CONFIG.KEY_LENGTH_BITS },
+    false,
+    ['decrypt']
+  );
+
+  // Decrypt CEK
+  const plaintext = await crypto.subtle.decrypt(
+    gcmParams(fromBase64(blob.iv), binding),
+    aesKey,
+    buf(fromBase64(blob.ct))
+  );
+
+  return { cek: new Uint8Array(plaintext), sharedSecret, salt };
+}
+
 /**
  * Encrypt a CEK for a recipient using their X25519 public key.
  * Admin's browser calls this to distribute CEK to a new member.
@@ -76,47 +203,10 @@ export async function cekHandoffEncrypt(
   recipientPublicKey: CryptoKey,
   binding?: string
 ): Promise<CekHandoffBlob> {
-  await requireX25519();
-  // Generate ephemeral X25519 key pair
-  const ephKeyPair = await crypto.subtle.generateKey({ name: 'X25519' }, true, ['deriveBits']);
-
-  // Export ephemeral public key
-  const ephPublicSpki = new Uint8Array(await crypto.subtle.exportKey('spki', ephKeyPair.publicKey));
-
-  // Derive shared secret via ECDH
-  const sharedSecret = await crypto.subtle.deriveBits(
-    { name: 'X25519', public: recipientPublicKey },
-    ephKeyPair.privateKey,
-    256
-  );
-
-  // Derive AES key from shared secret via HKDF
-  const salt = randomBytes(ENCRYPTION_CONFIG.SALT_LENGTH);
-  const hkdfKey = await crypto.subtle.importKey('raw', sharedSecret, 'HKDF', false, ['deriveKey']);
-  const aesKey = await crypto.subtle.deriveKey(
-    {
-      name: 'HKDF',
-      hash: 'SHA-256',
-      salt: buf(salt),
-      info: buf(hkdfInfo(binding)),
-    },
-    hkdfKey,
-    { name: 'AES-GCM', length: ENCRYPTION_CONFIG.KEY_LENGTH_BITS },
-    false,
-    ['encrypt']
-  );
-
-  // Encrypt CEK with derived AES key
-  const iv = randomBytes(ENCRYPTION_CONFIG.IV_LENGTH);
-  const ct = await crypto.subtle.encrypt(gcmParams(iv, binding), aesKey, buf(cekRaw));
-
-  return {
-    v: binding === undefined ? HANDOFF_UNBOUND_VERSION : HANDOFF_BOUND_VERSION,
-    eph: toBase64(ephPublicSpki),
-    salt: toBase64(salt),
-    iv: toBase64(iv),
-    ct: toBase64(new Uint8Array(ct)),
-  };
+  const version = binding === undefined ? HANDOFF_UNBOUND_VERSION : HANDOFF_BOUND_VERSION;
+  const sealed = await sealHandoff(cekRaw, recipientPublicKey, binding, version);
+  sealed.sharedSecret.fill(0);
+  return sealed.blob;
 }
 
 /**
@@ -146,46 +236,52 @@ export async function cekHandoffDecrypt(
       'HANDOFF_BOUND_UNEXPECTED'
     );
   }
-  await requireX25519();
-  // Import ephemeral public key
-  const ephPublicKey = await crypto.subtle.importKey(
-    'spki',
-    buf(fromBase64(blob.eph)),
-    { name: 'X25519' },
-    false,
-    []
-  );
+  const opened = await openHandoff(blob, recipientPrivateKey, binding);
+  opened.sharedSecret.fill(0);
+  return opened.cek;
+}
 
-  // Derive shared secret via ECDH
-  const sharedSecret = await crypto.subtle.deriveBits(
-    { name: 'X25519', public: ephPublicKey },
-    recipientPrivateKey,
-    256
-  );
+/**
+ * Seal a CEK to an executor session as a v3 grant and derive the session's sealed exec channel
+ * keys from the same ECDH (exec-channel.ts `deriveExecChannelKeys`). The shared secret is zeroed
+ * before this returns; only the blob and the two non-extractable channel keys leave.
+ */
+export async function cekHandoffEncryptWithChannel(
+  cekRaw: Uint8Array,
+  recipientPublicKey: CryptoKey,
+  binding: string
+): Promise<{ blob: CekHandoffBlob; channel: ExecChannelKeys }> {
+  const sealed = await sealHandoff(cekRaw, recipientPublicKey, binding, HANDOFF_CHANNEL_VERSION);
+  try {
+    const channel = await deriveExecChannelKeys(sealed.sharedSecret, sealed.salt, binding);
+    return { blob: sealed.blob, channel };
+  } finally {
+    sealed.sharedSecret.fill(0);
+  }
+}
 
-  // Derive AES key from shared secret via HKDF
-  const hkdfKey = await crypto.subtle.importKey('raw', sharedSecret, 'HKDF', false, ['deriveKey']);
-  const aesKey = await crypto.subtle.deriveKey(
-    {
-      name: 'HKDF',
-      hash: 'SHA-256',
-      salt: buf(fromBase64(blob.salt)),
-      info: buf(hkdfInfo(binding)),
-    },
-    hkdfKey,
-    { name: 'AES-GCM', length: ENCRYPTION_CONFIG.KEY_LENGTH_BITS },
-    false,
-    ['decrypt']
-  );
-
-  // Decrypt CEK
-  const plaintext = await crypto.subtle.decrypt(
-    gcmParams(fromBase64(blob.iv), binding),
-    aesKey,
-    buf(fromBase64(blob.ct))
-  );
-
-  return new Uint8Array(plaintext);
+/**
+ * Open a v3 executor grant: the CEK and the session's sealed exec channel keys. Only a v3 blob
+ * opens here (HANDOFF_UNBOUND_REFUSED otherwise), and only under exactly `binding`.
+ */
+export async function cekHandoffDecryptWithChannel(
+  blob: CekHandoffBlob,
+  recipientPrivateKey: CryptoKey,
+  binding: string
+): Promise<{ cek: Uint8Array; channel: ExecChannelKeys }> {
+  if (blob.v !== HANDOFF_CHANNEL_VERSION) {
+    throw new HandoffBindingError(
+      `A sealed-channel key grant must be a v${HANDOFF_CHANNEL_VERSION} handoff blob; a v${blob.v} blob is refused.`,
+      'HANDOFF_UNBOUND_REFUSED'
+    );
+  }
+  const opened = await openHandoff(blob, recipientPrivateKey, binding);
+  try {
+    const channel = await deriveExecChannelKeys(opened.sharedSecret, opened.salt, binding);
+    return { cek: opened.cek, channel };
+  } finally {
+    opened.sharedSecret.fill(0);
+  }
 }
 
 // ─── CLI relay handoff: key fingerprint and pairing code ─────────────────────
