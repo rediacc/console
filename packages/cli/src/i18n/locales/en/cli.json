@@ -4171,6 +4171,7 @@
     "noSuchIncident": "No incident \"{{id}}\" in this organization.",
     "timelineNeverEnds": "The timeline did not end after the page limit; the account server kept returning pages.",
     "flowBytes": "out {{out}} in {{in}} bytes",
+    "flowDenied": "denied by the egress policy",
     "sensitive": "sensitive",
     "gapLine": "-- no evidence {{from}} to {{to}} ({{machine}}, {{reason}})",
     "noFlows": "No network flows recorded in this window.",

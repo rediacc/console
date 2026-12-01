@@ -4221,6 +4221,7 @@
     "noSuchIncident": "Selles organisatsioonis pole intsidenti \"{{id}}\".",
     "timelineNeverEnds": "Ajajoon ei lõppenud pärast lehtede piiri; konto server tagastas lehti edasi.",
     "flowBytes": "välja {{out}} sisse {{in}} baiti",
+    "flowDenied": "väljuva liikluse poliitika keelas",
     "sensitive": "tundlik",
     "gapLine": "-- tõendid puuduvad {{from}} kuni {{to}} ({{machine}}, {{reason}})",
     "noFlows": "Selles ajaaknas ei salvestatud ühtegi võrgovoogu.",

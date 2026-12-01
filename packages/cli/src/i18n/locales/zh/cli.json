@@ -4221,6 +4221,7 @@
     "noSuchIncident": "此组织中没有 ID 为 \"{{id}}\" 的事件。",
     "timelineNeverEnds": "达到页数上限后时间线仍未结束，账户服务器一直在返回新的页面。",
     "flowBytes": "出 {{out}} 入 {{in}} 字节",
+    "flowDenied": "被出站策略拒绝",
     "sensitive": "敏感",
     "gapLine": "-- {{from}} 至 {{to}} 无证据（{{machine}}，{{reason}}）",
     "noFlows": "此时间窗口内没有记录到网络流量。",

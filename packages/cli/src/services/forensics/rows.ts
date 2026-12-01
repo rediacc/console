@@ -34,15 +34,12 @@ function flowLine(row: TimelineRow): string {
   const network = [d.asn === undefined ? '' : `AS${text(d.asn)}`, text(d.country)]
     .filter(Boolean)
     .join(' ');
-  return [
-    row.ts,
-    text(d.process) || '-',
-    where,
-    t('forensics.flowBytes', { out: text(d.bytesOut), in: text(d.bytesIn) }),
-    network,
-  ]
-    .filter(Boolean)
-    .join('  ');
+  // A refused attempt moved no bytes: it is labelled as refused, never shown as an empty flow.
+  const traffic =
+    d.denied === true
+      ? t('forensics.flowDenied')
+      : t('forensics.flowBytes', { out: text(d.bytesOut), in: text(d.bytesIn) });
+  return [row.ts, text(d.process) || '-', where, traffic, network].filter(Boolean).join('  ');
 }
 
 function openLine(row: TimelineRow): string {

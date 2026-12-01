@@ -4221,6 +4221,7 @@
     "noSuchIncident": "Aucun incident \"{{id}}\" dans cette organisation.",
     "timelineNeverEnds": "La chronologie ne s'est pas terminée après la limite de pages ; le serveur de compte a continué à renvoyer des pages.",
     "flowBytes": "sortie {{out}} entrée {{in}} octets",
+    "flowDenied": "refusé par la politique de sortie",
     "sensitive": "sensible",
     "gapLine": "-- aucune preuve de {{from}} à {{to}} ({{machine}}, {{reason}})",
     "noFlows": "Aucun flux réseau enregistré dans cette fenêtre.",

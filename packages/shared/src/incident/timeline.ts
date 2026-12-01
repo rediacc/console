@@ -62,6 +62,11 @@ const flowRow = z.strictObject({
     country: z.string().length(2).optional(),
     bytesOut: z.number().int().min(0),
     bytesIn: z.number().int().min(0),
+    /**
+     * An attempt the repository's egress policy refused (renet pkg/egress, `repo policy set
+     * --egress`): no traffic passed, so both byte counts are zero. Absent on an allowed flow.
+     */
+    denied: z.literal(true).optional(),
   }),
 });
 
@@ -118,6 +123,7 @@ export const TimelineRowSchema = z.discriminatedUnion('kind', [
   incidentRow,
 ]);
 type TimelineRow = z.infer<typeof TimelineRowSchema>;
+
 export type { TimelineRow };
 
 /** Time order; equal instants fall back to the id so a cursor never skips or repeats a row. */

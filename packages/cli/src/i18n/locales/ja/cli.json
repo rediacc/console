@@ -4221,6 +4221,7 @@
     "noSuchIncident": "この組織に \"{{id}}\" というインシデントはありません。",
     "timelineNeverEnds": "ページ数の上限に達してもタイムラインが終わりませんでした。アカウントサーバーがページを返し続けています。",
     "flowBytes": "送信 {{out}} 受信 {{in}} バイト",
+    "flowDenied": "送信ポリシーにより拒否",
     "sensitive": "機密",
     "gapLine": "-- {{from}} から {{to}} まで証拠なし（{{machine}}、{{reason}}）",
     "noFlows": "この期間に記録されたネットワークフローはありません。",

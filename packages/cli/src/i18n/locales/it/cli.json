@@ -4221,6 +4221,7 @@
     "noSuchIncident": "Nessun incidente \"{{id}}\" in questa organizzazione.",
     "timelineNeverEnds": "La timeline non è terminata dopo il limite di pagine: il server dell'account ha continuato a restituire pagine.",
     "flowBytes": "uscita {{out}} ingresso {{in}} byte",
+    "flowDenied": "bloccato dalla policy di uscita",
     "sensitive": "sensibile",
     "gapLine": "-- nessuna evidenza da {{from}} a {{to}} ({{machine}}, {{reason}})",
     "noFlows": "Nessun flusso di rete registrato in questa finestra.",

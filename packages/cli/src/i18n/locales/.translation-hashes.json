@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3490,
-    "sourceCommit": "bd512cea644e553d4ebb2a6952a086f69806987e"
+    "keyCount": 3491,
+    "sourceCommit": "c1db8ce3667bf4c6543f58eda638279aad6b278c"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -3277,6 +3277,7 @@
     "forensics.badMachineKey": "002041b6",
     "forensics.badManifest": "586ce891",
     "forensics.flowBytes": "4ff51386",
+    "forensics.flowDenied": "75e94bcb",
     "forensics.gapLine": "52a9713e",
     "forensics.levelCompleted": "133fdc4a",
     "forensics.levelFailed": "abf8547f",

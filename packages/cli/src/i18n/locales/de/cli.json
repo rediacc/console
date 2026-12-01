@@ -4221,6 +4221,7 @@
     "noSuchIncident": "Kein Vorfall \"{{id}}\" in dieser Organisation.",
     "timelineNeverEnds": "Die Zeitleiste endete nach dem Seitenlimit nicht; der Account-Server lieferte weiter Seiten.",
     "flowBytes": "aus {{out}} ein {{in}} Bytes",
+    "flowDenied": "von der Egress-Richtlinie blockiert",
     "sensitive": "sensibel",
     "gapLine": "-- keine Beweise von {{from}} bis {{to}} ({{machine}}, {{reason}})",
     "noFlows": "In diesem Zeitfenster wurden keine Netzwerkflüsse aufgezeichnet.",

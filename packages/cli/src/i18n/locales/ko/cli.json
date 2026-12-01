@@ -4221,6 +4221,7 @@
     "noSuchIncident": "이 조직에는 \"{{id}}\" 사고가 없습니다.",
     "timelineNeverEnds": "페이지 한도를 넘어도 타임라인이 끝나지 않았습니다. 계정 서버가 계속 페이지를 반환했습니다.",
     "flowBytes": "송신 {{out}} 수신 {{in}} 바이트",
+    "flowDenied": "송신 정책에 의해 거부됨",
     "sensitive": "민감",
     "gapLine": "-- {{from}}부터 {{to}}까지 증거 없음 ({{machine}}, {{reason}})",
     "noFlows": "이 기간에 기록된 네트워크 플로우가 없습니다.",

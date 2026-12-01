@@ -4221,6 +4221,7 @@
     "noSuchIncident": "Bu kuruluşta \"{{id}}\" adlı bir olay yok.",
     "timelineNeverEnds": "Sayfa sınırından sonra zaman çizelgesi bitmedi; hesap sunucusu sayfa döndürmeye devam etti.",
     "flowBytes": "giden {{out}} gelen {{in}} bayt",
+    "flowDenied": "çıkış politikası tarafından engellendi",
     "sensitive": "hassas",
     "gapLine": "-- {{from}} ile {{to}} arasında kanıt yok ({{machine}}, {{reason}})",
     "noFlows": "Bu pencerede kaydedilmiş ağ akışı yok.",
