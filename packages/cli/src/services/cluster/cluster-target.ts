@@ -40,14 +40,6 @@ export interface ExecutionTarget {
 }
 
 /**
- * Remote mount path of a cluster's k3s image on its control node, the
- * `--mount-path` the `renet kube namespace/pv` verbs consume (they cannot rely
- * on the injected KUBECONFIG env because the bridge runs them under `sudo`,
- * which strips it, so the mount path travels as an explicit param). The
- * single-node cluster's state lives under mounts/<cluster>, matching the
- * router's kubeconfig glob (mounts/&#42;/.rediacc/k3s/kubeconfig.yaml).
- */
-/**
  * Remote path of a cluster's kubeconfig on its control node. Under the
  * datastore-centric model the control-plane data-dir lives INSIDE the anchor
  * control datastore (`ds-control-<cluster>`), so the k3s distro backend writes

@@ -91,6 +91,23 @@ describe('renderCanaryOverlay (rung 2 templating)', () => {
     expect(yaml).toContain('rediacc.weight: "20"');
     expect(yaml).toContain('rediacc.service_port: "80"');
   });
+
+  it('satisfies the PSA restricted profile (non-root, seccomp, no escalation, no caps)', () => {
+    const yaml = renderCanaryOverlay({
+      repo: 'shop',
+      service: 'web',
+      image: 'traefik/whoami:v1.10',
+      port: 80,
+      weight: 20,
+      replicas: 1,
+    });
+    const deployment = yaml.split('\n---\n')[0];
+    expect(deployment).toContain('runAsNonRoot: true');
+    expect(deployment).toMatch(/runAsUser: [1-9]\d*/);
+    expect(deployment).toContain('type: RuntimeDefault');
+    expect(deployment).toContain('allowPrivilegeEscalation: false');
+    expect(deployment).toContain('drop: ["ALL"]');
+  });
 });
 
 describe('createCanary (create orchestrator)', () => {

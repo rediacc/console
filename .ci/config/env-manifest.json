@@ -707,6 +707,7 @@
       "CI_PARITY_ROOT",
       "CI_RUNNER_SELFTEST_FORCE",
       "CI_STEP_ENV_PARITY_ROOT",
+      "CI_UNIT_CARRY",
       "COMMIT_IDENTITY_FILE",
       "CONSOLE_ROOT_DIR",
       "DEAD_BASH_ROOT",
@@ -946,6 +947,11 @@
       "AGG_SHA256_LINUX_AARCH64",
       "AGG_SHA256_LINUX_X86_64",
       "AGG_VERSION",
+      "ANDROID_BUILD_TOOLS_VERSION",
+      "ANDROID_CMDLINE_TOOLS_SHA256_LINUX",
+      "ANDROID_CMDLINE_TOOLS_VERSION",
+      "ANDROID_PLATFORM",
+      "ANDROID_SYSTEM_IMAGE_TAG",
       "AWSCLI_SHA256_DARWIN",
       "AWSCLI_SHA256_LINUX_AARCH64",
       "AWSCLI_SHA256_LINUX_X86_64",
@@ -961,6 +967,11 @@
       "GOCACHE",
       "GOTOOLCHAIN",
       "GO_VERSION",
+      "GRADLE_SHA256",
+      "GRADLE_VERSION",
+      "JDK_SHA256_LINUX_AARCH64",
+      "JDK_SHA256_LINUX_X86_64",
+      "JDK_VERSION",
       "MYPY_BIN",
       "MYPY_VERSION",
       "NODE_COMPILE_CACHE",
@@ -1207,6 +1218,16 @@
       "BWS_ROTATE_MIN_SECRETS",
       "BWS_ROTATE_SECRET_MAP",
       "BWS_ROTATE_TARGET_FILE",
+      "CANARY_DATASTORE",
+      "CANARY_DATASTORE_SIZE",
+      "CANARY_IMAGE",
+      "CANARY_MARKER",
+      "CANARY_POLL_ATTEMPTS",
+      "CANARY_POLL_SECONDS",
+      "CANARY_PORT",
+      "CANARY_REPO",
+      "CANARY_REQUESTS",
+      "CANARY_SERVICE",
       "CC_MUTABLE",
       "CELL_BYTES",
       "CEPH_MODE",
@@ -1314,6 +1335,7 @@
       "REDIACC_CI_REGOLDEN_ONLY",
       "REDIACC_DEV_BIND",
       "REDIACC_DEV_PORT_BASE",
+      "REDIACC_GUARD_BUDGET_S",
       "REDIACC_HOOK_INPROCESS",
       "REDIACC_HOOK_SETTINGS",
       "REDIACC_IN_DEVBOX",
@@ -2468,6 +2490,16 @@
         "SALES_NOTIFY_EMAIL"
       ],
       ".ci/rediacc_ci/ops/linode_cluster_validation.py": [
+        "CANARY_DATASTORE",
+        "CANARY_DATASTORE_SIZE",
+        "CANARY_IMAGE",
+        "CANARY_MARKER",
+        "CANARY_POLL_ATTEMPTS",
+        "CANARY_POLL_SECONDS",
+        "CANARY_PORT",
+        "CANARY_REPO",
+        "CANARY_REQUESTS",
+        "CANARY_SERVICE",
         "CLUSTER_NAME",
         "CLUSTER_POOLS",
         "HOME",
@@ -2577,7 +2609,8 @@
         "CSI_SANITY_IMG"
       ],
       ".ci/rediacc_ci/private/run_account.py": [
-        "CI"
+        "CI",
+        "CI_UNIT_CARRY"
       ],
       ".ci/rediacc_ci/private/run_renet.py": [
         "GOTOOLCHAIN"
@@ -4344,6 +4377,9 @@
         "WHY_ON_EDIT_SEEN_MAX",
         "WHY_ON_EDIT_SIMILAR"
       ],
+      ".claude/rediacc_hooks/dispatch.py": [
+        "REDIACC_GUARD_BUDGET_S"
+      ],
       ".claude/rediacc_hooks/git/githooks.py": [
         "*rr.ENV",
         "BACKUP_CHECK_PUSH_REASON",
@@ -4440,6 +4476,9 @@
       ],
       ".claude/rediacc_hooks/tests/test_conftest_no_ambient_git_config.py": [
         "GIT_CONFIG_NOSYSTEM"
+      ],
+      ".claude/rediacc_hooks/tests/test_dispatch_ledger.py": [
+        "PATH"
       ],
       ".claude/rediacc_hooks/tests/test_githook_backup_ref.py": [
         "PATH"
