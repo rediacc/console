@@ -1,6 +1,6 @@
 /** The request bodies of the serve AI routes (ai-routes.ts), and the id shape every route body shares. */
 import { EFFORT_LEVELS } from '@rediacc/shared/ai';
-import { AI_AUTHOR_NAME_MAX } from '@rediacc/shared/ai/seal';
+import { AI_AUTHOR_NAME_MAX, AI_RUN_SUMMARY_MAX } from '@rediacc/shared/ai/seal';
 import { AiSuggestionsSchema } from '@rediacc/shared/ai/suggestion';
 import { AI_USER_RUNS_MAX, AiUserRunSchema } from '@rediacc/shared/ai/user-run';
 import { z } from 'zod';
@@ -63,6 +63,8 @@ const ChatRunSchema = z.object({
   commandLine: z.string().min(1).max(4000).optional(),
   ok: z.boolean().optional(),
   rows: z.number().int().nonnegative().optional(),
+  /** The bounded first lines of its result, from the turn it streamed or the stored reply. */
+  summary: z.string().min(1).max(AI_RUN_SUMMARY_MAX).optional(),
 });
 
 /** Why an earlier assistant reply failed, as its stream's `error` event said. */

@@ -7,6 +7,7 @@
  * answered from the first call, never run twice.
  */
 
+import { AI_RUN_SUMMARY_MAX } from '@rediacc/shared/ai/seal';
 import { type ToolResultPart, type ToolSet, tool } from 'ai';
 
 type ToolResultOutput = ToolResultPart['output'];
@@ -34,6 +35,35 @@ export interface ShapedOutput {
   rows?: number;
   /** The raw printed output for the page's card; never sent to the model. */
   raw?: string;
+  /**
+   * The first lines of the view, bounded, which the page sends back and the stored reply keeps:
+   * a later turn reads what this command answered even after the result store lost it.
+   */
+  summary?: string;
+}
+
+/**
+ * The bounded summary of one result view: its leading whole lines within
+ * {@link AI_RUN_SUMMARY_MAX} characters, with the count of the lines left out. Undefined for an
+ * empty view.
+ */
+export function runSummaryOf(viewText: string, limit = AI_RUN_SUMMARY_MAX): string | undefined {
+  const lines = viewText.split('\n').filter((line) => line.trim() !== '');
+  if (lines.length === 0) return undefined;
+  const kept: string[] = [];
+  let used = 0;
+  // Room for the "[+N more lines]" note, so the summary never exceeds the limit with it.
+  const room = limit - 24;
+  for (const line of lines) {
+    const cost = line.length + (kept.length > 0 ? 1 : 0);
+    if (used + cost > room) break;
+    kept.push(line);
+    used += cost;
+  }
+  if (kept.length === 0) kept.push(lines[0].slice(0, room));
+  const left = lines.length - kept.length;
+  const summary = left > 0 ? `${kept.join('\n')}\n[+${left} more lines]` : kept.join('\n');
+  return summary.slice(0, limit);
 }
 
 /** Store one printed output and build the view the model reads. */
@@ -60,6 +90,7 @@ export function shapeOutput(
   });
   if (stored && view.rows !== undefined) stored.rows = view.rows;
   const lead = stored ? [`handle: ${stored.handle}`] : [];
+  const summary = runSummaryOf(view.text);
   const pageRaw =
     raw.length > RAW_FOR_PAGE_LIMIT
       ? `${raw.slice(0, RAW_FOR_PAGE_LIMIT)}\n[${raw.length - RAW_FOR_PAGE_LIMIT} more characters held by the executor]`
@@ -69,15 +100,21 @@ export function shapeOutput(
     ...(stored ? { handle: stored.handle } : {}),
     ...(view.rows === undefined ? {} : { rows: view.rows }),
     ...(raw === '' ? {} : { raw: pageRaw }),
+    ...(summary === undefined ? {} : { summary }),
   };
 }
 
-/** What the model reads of a tool result: everything but the page's raw copy. */
+/** The keys of a tool result the page reads and the model never does: the raw copy and its summary. */
+const PAGE_ONLY_KEYS = new Set(['raw', 'summary']);
+
+/** What the model reads of a tool result: everything but the page's raw copy and summary. */
 export function modelOutputOf(output: unknown): ToolResultOutput {
   if (typeof output !== 'object' || output === null) {
     return { type: 'json', value: (output ?? null) as never };
   }
-  const rest = Object.fromEntries(Object.entries(output).filter(([key]) => key !== 'raw'));
+  const rest = Object.fromEntries(
+    Object.entries(output).filter(([key]) => !PAGE_ONLY_KEYS.has(key))
+  );
   return { type: 'json', value: rest as never };
 }
 

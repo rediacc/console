@@ -5,6 +5,7 @@
  * record that the command ran, and the guard does not flag the restated count.
  */
 
+import { AI_RUN_SUMMARIES_TOTAL_MAX, AiMessageBodySchema } from '@rediacc/shared/ai/seal';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { jsonSchema, type ModelMessage, simulateReadableStream, tool } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
@@ -12,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { RUN_RECORD_PREFIX, USER_RUN_RECORD_PREFIX, userRunNote } from '../../ai/context-trim.js';
 import { UNVERIFIED_CARD_ID } from '../../ai/fact-guard.js';
 import { runAiTurn } from '../../ai/loop.js';
+import { runSummaryOf } from '../../ai/tool-results.js';
 import { fenceUntrusted } from '../../ai/untrusted.js';
 import {
   historyRanCommands,
@@ -19,6 +21,7 @@ import {
   pathKeyOfTool,
   replyFold,
   transcriptOf,
+  withinSummaryBudget,
 } from '../ai-chat-history.js';
 import type { ChatRequestMessage } from '../ai-request-schemas.js';
 
@@ -367,5 +370,97 @@ describe('commands the user ran from the console prompt (PLAN-console-dock-promp
       listed,
     ]);
     expect(JSON.stringify(stored)).not.toContain('compose file is missing');
+  });
+});
+
+describe('a later turn knows what an earlier one ran (operator report 2026-12-01)', () => {
+  const deleted = 'NAME       STATUS\nweb:fork1  deleted\nweb:fork2  deleted';
+
+  it('keeps the full command line and the result summary on the stored run, which the sealed body admits', () => {
+    const fold = replyFold('conv-1');
+    fold.take({
+      type: 'tool_call',
+      toolCallId: 'c1',
+      name: 'repo_list',
+      input: {},
+      commandLine: 'rdc repo list --machine m1',
+    });
+    fold.take({
+      type: 'tool_result',
+      toolCallId: 'c1',
+      ok: true,
+      output: { rows: 2, summary: deleted },
+    });
+    const runs = fold.extras().runs ?? [];
+    expect(runs[0]).toMatchObject({ commandLine: 'rdc repo list --machine m1', summary: deleted });
+    expect(AiMessageBodySchema.safeParse({ role: 'assistant', text: 'ok', runs }).success).toBe(
+      true
+    );
+  });
+
+  it('names each earlier run by its command line and fences its summary as data for the model', () => {
+    const history = {
+      messages: [
+        { role: 'user' as const, content: 'delete the forks' },
+        {
+          role: 'assistant' as const,
+          content: 'Deleted two forks.',
+          runs: [
+            {
+              toolCallId: 'c1',
+              pathKey: 'repo delete',
+              commandLine: 'rdc repo delete web:fork1 web:fork2 --machine m1',
+              ok: true,
+              summary: deleted,
+            },
+          ],
+        },
+        { role: 'user' as const, content: 'which forks did you delete?' },
+      ],
+    };
+    const first = JSON.stringify(messagesOf(history)[1]);
+    expect(first).toContain('rdc repo delete web:fork1 web:fork2 --machine m1 (succeeded)');
+    expect(first).toContain('web:fork2  deleted');
+    expect(first).toContain('BEGIN UNTRUSTED TOOL OUTPUT');
+    // The fence token is derived from the text, so the same history is the same bytes every turn.
+    expect(JSON.stringify(messagesOf(history)[1])).toBe(first);
+  });
+
+  it('carries the summary from the page-sent run onto the stored transcript', () => {
+    const transcript = transcriptOf({
+      conversationId: 'conv-1',
+      messages: [
+        {
+          role: 'assistant',
+          content: 'x',
+          runs: [{ toolCallId: 'c1', tool: 'repo_list', ok: true, summary: deleted }],
+        },
+      ],
+    });
+    expect(transcript[0]?.runs?.[0]).toMatchObject({ summary: deleted });
+  });
+
+  it('holds the summaries of one reply to the total budget, keeping the first runs', () => {
+    const big = 'x'.repeat(400);
+    const refs = Array.from({ length: 30 }, (_, i) => ({
+      toolCallId: `c${i}`,
+      runId: `conv:c${i}`,
+      pathKey: 'repo list',
+      summary: big,
+    }));
+    const kept = withinSummaryBudget(refs);
+    const total = kept.reduce((n, r) => n + (r.summary?.length ?? 0), 0);
+    expect(total).toBeLessThanOrEqual(AI_RUN_SUMMARIES_TOTAL_MAX);
+    expect(kept[0]?.summary).toBe(big);
+    expect(kept.at(-1)?.summary).toBeUndefined();
+  });
+
+  it('summarizes a view by its leading whole lines within the bound, naming what it left out', () => {
+    const view = Array.from({ length: 100 }, (_, i) => `row-${i}  running`).join('\n');
+    const summary = runSummaryOf(view) ?? '';
+    expect(summary.length).toBeLessThanOrEqual(400);
+    expect(summary.startsWith('row-0  running\nrow-1  running')).toBe(true);
+    expect(summary).toMatch(/\[\+\d+ more lines\]$/);
+    expect(runSummaryOf('  \n')).toBeUndefined();
   });
 });

@@ -248,6 +248,10 @@ describe('the tool-result path', () => {
     const model = modelOutputOf({ status: 'ok', ...shaped });
     expect(JSON.stringify(model)).not.toContain('/data/repositories/');
     expect(scope.get('r1')?.rows).toBe(17);
+    // The page's bounded summary rides the result for the stored reply, never the model's view.
+    expect(shaped.summary?.length).toBeGreaterThan(0);
+    expect(shaped.summary?.length).toBeLessThanOrEqual(400);
+    expect(Object.keys((model as { value: object }).value)).not.toContain('summary');
   });
 
   it('answers an identical read in one turn from the first call, and retries a failed one', async () => {

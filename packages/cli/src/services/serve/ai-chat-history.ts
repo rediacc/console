@@ -8,11 +8,16 @@
  * as the stored body of each transcript message.
  *
  * Out: {@link replyFold} folds the turn's events into what the stored reply carries: its text, the
- * commands it ran (each named by its run index id, with the command line the page showed), the failure its `error` event reported,
+ * commands it ran (each named by its run index id, with the command line the page showed and the
+ * bounded summary of its result), the failure its `error` event reported,
  * the unverified-facts mark (fact-guard.ts), and the next commands its `suggest` events offered.
  */
 
-import type { AiMessageBody } from '@rediacc/shared/ai/seal';
+import {
+  AI_RUN_SUMMARIES_TOTAL_MAX,
+  AI_RUN_SUMMARY_MAX,
+  type AiMessageBody,
+} from '@rediacc/shared/ai/seal';
 import { AI_SUGGESTIONS_MAX, type AiSuggestion } from '@rediacc/shared/ai/suggestion';
 import { userRunRefOf } from '@rediacc/shared/ai/user-run';
 import { getCommand } from '@rediacc/shared/cli-contract';
@@ -60,8 +65,10 @@ function ranCommandsOf(runs: readonly ChatRun[] | undefined): RanCommand[] {
     return [
       {
         pathKey,
+        ...(run.commandLine ? { commandLine: run.commandLine } : {}),
         ...(run.ok === undefined ? {} : { ok: run.ok }),
         ...(run.rows === undefined ? {} : { rows: run.rows }),
+        ...(run.summary ? { summary: run.summary } : {}),
       },
     ];
   });
@@ -113,22 +120,44 @@ export function resourceNamesOf(config: RdcConfig): string[] {
   return [...Object.keys(resources?.machines ?? {}), ...Object.keys(resources?.repositories ?? {})];
 }
 
+/**
+ * `refs` with their summaries held to the reply's budget: each kept in order while the total stays
+ * within {@link AI_RUN_SUMMARIES_TOTAL_MAX}, the rest dropped, so a reply of many commands still
+ * seals within the store's limit.
+ */
+export function withinSummaryBudget(refs: readonly RunRef[]): RunRef[] {
+  let used = 0;
+  return refs.map((ref) => {
+    if (ref.summary === undefined) return ref;
+    const summary = ref.summary.slice(0, AI_RUN_SUMMARY_MAX);
+    if (used + summary.length > AI_RUN_SUMMARIES_TOTAL_MAX) {
+      const { summary: _dropped, ...rest } = ref;
+      return rest;
+    }
+    used += summary.length;
+    return { ...ref, summary };
+  });
+}
+
 /** The run refs a stored reply keeps of the page-sent runs: each named by its run index id. */
 function runRefsOf(conversationId: string, runs: readonly ChatRun[] | undefined): RunRef[] {
-  return (runs ?? []).flatMap((run) => {
-    const pathKey = pathKeyOfRun(run);
-    if (!pathKey) return [];
-    return [
-      {
-        toolCallId: run.toolCallId,
-        runId: toolRequestId(conversationId, run.toolCallId),
-        pathKey,
-        ...(run.commandLine ? { commandLine: run.commandLine } : {}),
-        ...(run.ok === undefined ? {} : { ok: run.ok }),
-        ...(run.rows === undefined ? {} : { rows: run.rows }),
-      },
-    ];
-  });
+  return withinSummaryBudget(
+    (runs ?? []).flatMap((run) => {
+      const pathKey = pathKeyOfRun(run);
+      if (!pathKey) return [];
+      return [
+        {
+          toolCallId: run.toolCallId,
+          runId: toolRequestId(conversationId, run.toolCallId),
+          pathKey,
+          ...(run.commandLine ? { commandLine: run.commandLine } : {}),
+          ...(run.ok === undefined ? {} : { ok: run.ok }),
+          ...(run.rows === undefined ? {} : { rows: run.rows }),
+          ...(run.summary ? { summary: run.summary } : {}),
+        },
+      ];
+    })
+  );
 }
 
 /**
@@ -180,6 +209,14 @@ function assistantTranscriptOf(conversationId: string, m: ChatRequestMessage): T
 function rowsOf(output: unknown): number | undefined {
   const rows = (output as { rows?: unknown } | null)?.rows;
   return typeof rows === 'number' && Number.isInteger(rows) && rows >= 0 ? rows : undefined;
+}
+
+/** The bounded result summary a tool result carries (tool-results.ts `runSummaryOf`). */
+function summaryOf(output: unknown): string | undefined {
+  const summary = (output as { summary?: unknown } | null)?.summary;
+  return typeof summary === 'string' && summary !== ''
+    ? summary.slice(0, AI_RUN_SUMMARY_MAX)
+    : undefined;
 }
 
 /** What one turn's events say its stored reply carries. */
@@ -235,7 +272,13 @@ class ReplyFold {
     const run = this.runs.get(toolCallId);
     if (!run) return;
     const rows = rowsOf(output);
-    this.runs.set(toolCallId, { ...run, ok, ...(rows === undefined ? {} : { rows }) });
+    const summary = summaryOf(output);
+    this.runs.set(toolCallId, {
+      ...run,
+      ok,
+      ...(rows === undefined ? {} : { rows }),
+      ...(summary === undefined ? {} : { summary }),
+    });
   }
 
   text(): string {
@@ -250,7 +293,9 @@ class ReplyFold {
   extras(): ReplyExtras {
     const heldBare = this.held.size > 0 && this.textSoFar === '' && !this.error;
     return {
-      ...(this.runs.size > 0 && !heldBare ? { runs: [...this.runs.values()] } : {}),
+      ...(this.runs.size > 0 && !heldBare
+        ? { runs: withinSummaryBudget([...this.runs.values()]) }
+        : {}),
       ...(this.error ? { error: this.error } : {}),
       ...(this.unverified.size > 0 ? { unverified: true as const } : {}),
       ...(this.offered.length > 0 ? { suggestions: [...this.offered] } : {}),

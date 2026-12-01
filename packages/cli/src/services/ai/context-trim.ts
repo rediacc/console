@@ -14,6 +14,7 @@
  * count, fenced as data, so the model cites and queries what it already has.
  */
 
+import { createHash } from 'node:crypto';
 import type { AiUserRun } from '@rediacc/shared/ai/user-run';
 import type { ModelMessage } from 'ai';
 import type { StoredResult } from './result-store.js';
@@ -69,8 +70,12 @@ function factsOf(toolName: string, output: unknown): ClearedFacts {
 export interface RanCommand {
   /** The contract path ("repo list"). */
   pathKey: string;
+  /** The full command line it ran (`rdc repo delete web:fork1 --machine m1`), when known. */
+  commandLine?: string;
   ok?: boolean;
   rows?: number;
+  /** The bounded first lines of its result (tool-results.ts `runSummaryOf`), when kept. */
+  summary?: string;
 }
 
 /** How a stored result names a call whose tool name was not recorded. */
@@ -80,21 +85,37 @@ const UNNAMED_TOOL = 'the tool call';
 export const RUN_RECORD_PREFIX = '[Executor record: this reply ran';
 
 /**
+ * The fence token of a run record's summaries: derived from their text, so the same history sends
+ * the same bytes on every turn and the provider's prompt cache still matches it.
+ */
+function summaryFenceToken(text: string): string {
+  return createHash('sha256').update(`rediacc/run-record/${text}`).digest('hex').slice(0, 24);
+}
+
+/**
  * The record in front of an earlier assistant reply that ran commands. The page sends the history
  * as text, so without it a later turn saw the reply's claims with nothing behind them and called
- * them invented (operator report 2026-11-30); the record says the commands really ran.
+ * them invented (operator report 2026-11-30); the record says the commands really ran, names each
+ * by its full command line (so the targets a delete named stay known), and carries each run's
+ * bounded result summary fenced as data (operator report 2026-12-01).
  */
 export function runRecordOf(runs: readonly RanCommand[]): string {
   const outcomeOf = (ok: boolean | undefined): string => {
     if (ok === undefined) return 'ran';
     return ok ? 'succeeded' : 'failed';
   };
+  const lineOf = (run: RanCommand): string => run.commandLine ?? `rdc ${run.pathKey}`;
   const lines = runs.map((run) => {
     const outcome = outcomeOf(run.ok);
     const rows = run.rows === undefined ? '' : `, ${run.rows} rows`;
-    return `rdc ${run.pathKey} (${outcome}${rows})`;
+    return `${lineOf(run)} (${outcome}${rows})`;
   });
-  return `${RUN_RECORD_PREFIX} ${lines.join('; ')}. These commands really ran and their results were real; their output was trimmed from this context. Query a result through its handle when the stored-results ledger lists it, or run the command again for fresh data.]`;
+  const head = `${RUN_RECORD_PREFIX} ${lines.join('; ')}. These commands really ran and their results were real; their output was trimmed from this context. Query a result through its handle when the stored-results ledger lists it, or run the command again for fresh data.]`;
+  const summarized = runs.filter((run) => run.summary !== undefined && run.summary !== '');
+  if (summarized.length === 0) return head;
+  const body = summarized.map((run) => `${lineOf(run)}\n${run.summary}`).join('\n\n');
+  const fenced = fenceUntrusted(body, { token: summaryFenceToken(body) }).text;
+  return `${head}\n[The first lines of each result, as data:]\n${fenced}`;
 }
 
 /** The note after an earlier reply that offered next commands, so a later "yes, do it" names one. */

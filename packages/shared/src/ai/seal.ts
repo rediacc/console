@@ -10,8 +10,9 @@
  * than rewriting the conversation's shape. A conversation title is sealed the same way under its
  * own AAD tag, so a title never opens as a message or the reverse.
  *
- * A body never carries command output: the strict schema has no output field, and a command is
- * named by the plan-4 run id whose sealed tail the browser opens on demand.
+ * A body never carries a command's whole output: a command is named by the plan-4 run id whose
+ * sealed tail the browser opens on demand, beside a bounded summary of its first rows
+ * ({@link AI_RUN_SUMMARY_MAX}) so a later turn still knows what an earlier command answered.
  *
  * Web Crypto only, so it runs in Node, Workers and browsers.
  */
@@ -55,7 +56,16 @@ export interface AiMessagePlace {
   seq: number;
 }
 
-/** One command the assistant ran in a turn, named by its plan-4 run id, never by its output. */
+/** The longest result summary one run ref keeps, in characters. */
+export const AI_RUN_SUMMARY_MAX = 400;
+
+/**
+ * The most summary characters one reply keeps across its runs: a reply of many commands keeps the
+ * summaries of its first runs within this budget, so a body stays far below the sealed limit.
+ */
+export const AI_RUN_SUMMARIES_TOTAL_MAX = 6000;
+
+/** One command the assistant ran in a turn, named by its plan-4 run id, with a bounded result summary. */
 const AiRunRefSchema = z.strictObject({
   toolCallId: z.string().min(1),
   runId: z.string().min(1),
@@ -69,6 +79,11 @@ const AiRunRefSchema = z.strictObject({
   ok: z.boolean().optional(),
   /** The row count of its result view, when it had one. */
   rows: z.number().int().nonnegative().optional(),
+  /**
+   * The first lines of its result view (operator report 2026-12-01: a later turn could not tell
+   * which forks an earlier one deleted once the executor restarted and its result store emptied).
+   */
+  summary: z.string().min(1).max(AI_RUN_SUMMARY_MAX).optional(),
 });
 
 /** Why an assistant reply failed: the executor's `error` event, kept so a reload still shows it. */

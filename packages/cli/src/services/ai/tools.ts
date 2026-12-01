@@ -138,6 +138,8 @@ export type AiToolResult =
       rows?: number;
       /** The raw printed output, for the page only: {@link modelOutputOf} keeps it from the model. */
       raw?: string;
+      /** The bounded first lines of the view, which the page sends back and the stored reply keeps. */
+      summary?: string;
     }
   | {
       /** `decide()` refused it, or `prepareCommand` did (`COMMAND_REJECTED`); nothing ran. */
