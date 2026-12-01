@@ -1,18 +1,19 @@
-## SESSION d778be9d 2026-12-01T07:26:29Z
+## SESSION d778be9d 2026-12-01T08:50:57Z
 
 ## Next action
-1. Land as each reports (spot-check, submodule picks first, named tests on the landed tree, gitlink commit, tick, gc --id): a3ce4e3b66dbfd2df lease -144 review findings (renet dd591982 HIGH etc); a77d6060e62f6c894 lease -145 tutorial recorder via local dev ops (operator ruling: no bench) + re-record two casts, then PLAN-cli-vocabulary T1 0b3ac46a; ac28f48de03907089 lease -146 admin crawl 15 findings + bench_ai_provider org seed, then PLAN-ui-defect-classes C2 91d0fc23.
-2. Then npm run vm:check -- --changed (dev config; drills already VERIFIED for backup); if VERIFIED: ci:quick reds re-run, review-commit, push PR #607; provision hostinger via ./rdc.sh --config eu-bench machine setup hostinger and record cli-vocabulary LH 98989793 (box text names a machine arg tls status lacks) and LP-hostinger 690f3b89.
-3. Redeploy account+proxy to bench, re-crawl, record LP-bench boxes: ui-defect 002c7f42, page-docs 8a3dcaef, form-layout 9c1a7e85 (UI proven 1366px+Pixel7), dock-prompt 980d9633, ai-composer 47ed2510, ai-context-feedback b890cc02 (blocked on AI seed org fix). page-docs LP1 waits a www release.
+1. Start lease writers (one per file-disjoint group): #172be8d1 AI repo reads (prefer repo exec + per-conversation ask; why the model picked backup browse for "list files": tool descriptions/docs) plus connectLearned sticky IPv6 (packages/cli/src/remote/sftp/client.ts:150-170), failed-run rows (tool-results.ts:55-70), identical-retry guard (loop.ts:79-91); #8cc22235 <ref> example hint in the Runs prompt; #148913cb feedback drafter says "nothing to report" after an obvious failure; #3b12f0ce renet ops up must unmap client RBD before CleanupState. Plus open per-commit review findings (157f5b9d and others: worklist.py --review-run).
+2. Land portal-shell writer a1684696f6357cb45 (lease -149, PLAN-portal-shell PS1-PS7 sigs 234cbcae ab71ce81 28df9ed0 c941ba5c e256b966 5836efbd 0a7e8015) when it reports.
+3. Deploy account+proxy to bench, re-crawl (expect 0 findings), record LP-bench boxes (ui-defect 002c7f42 + C2 91d0fc23, page-docs 8a3dcaef, form-layout 9c1a7e85, dock 980d9633, run-timings 07767fa5, ai-composer 47ed2510, ai-context-feedback b890cc02).
+4. npm run vm:check -- --changed; if VERIFIED: ci:quick reds, review-commit, push PR #607; hostinger renet via ./rdc.sh --config eu-bench machine setup hostinger, record cli-vocabulary LH 98989793 + LP-hostinger 690f3b89.
 
 ## Big pieces
-PR #607 push; vm:check VERIFIED; hostinger renet; bench LP sweep; docs help (#f6c2634f) and chat sharing (#984b8384) need plans.
+PR #607 push; vm:check VERIFIED; hostinger renet; bench LP sweep; portal shell; docs help (#f6c2634f), chat sharing (#984b8384).
 
 ## Owed ticks
 none beyond the boxes named above.
 
 ## Overnight
-2026-12-01: 11 plans closed; migrate --all for /writers-now (ab0c340efc); dock prompt DP1-11 (51c67540c5, 5a03367435); form layout L1-5 (a80a8ad878); drill elevation fix (13004a7271); ceph RBD bound + ops up fails on ceph + qemu i18n (b5e2149a61); fleet rediacc11/12 reset clean 06:28Z.
+2026-12-01: dock prompt, form layout, run timings, tutorial re-record (local dev gateway), admin crawl fixes, cross-request promise sweep, AI page cold-start fixes (93d28882e1) all landed; plans console-dock-prompt, console-form-layout, console-run-timings, portal-shell, tutorial-recorder-licence committed.
 
 ## Armed
 #0f42f15e fired (NOT-BEFORE 2026-12-01T00:00Z): rotation command via bws_env --profile rotation; run it or record why not.
