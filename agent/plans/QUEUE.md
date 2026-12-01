@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 124 plans done, 1631 of 2189 boxes done (74%).
+Promoted: 1 of 125 plans done, 1631 of 2195 boxes done (74%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -185,6 +185,7 @@ Promoted: 1 of 124 plans done, 1631 of 2189 boxes done (74%).
 | 122 | PLAN-page-docs.md | 17/19 | 2 open |
 | 123 | PLAN-ai-context-feedback.md | 12/13 | 1 open |
 | 124 | PLAN-console-dock-prompt.md | 0/12 | 12 open |
+| 125 | PLAN-console-form-layout.md | 0/6 | 6 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -311,6 +312,7 @@ Promoted: 1 of 124 plans done, 1631 of 2189 boxes done (74%).
 122. agent/plans/PLAN-page-docs.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
 123. agent/plans/PLAN-ai-context-feedback.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
 124. agent/plans/PLAN-console-dock-prompt.md -- operator rulings ASKED:2026-12-01T05:30Z (worklist #93f13cf6): fixed rdc prefix, list above with a side card, dock runs as context cards in an open AI conversation; plus the 2026-12-01 chat page height and header chip reports
+125. agent/plans/PLAN-console-form-layout.md -- operator rulings ASKED:2026-12-01 (worklist #1333ac9c): side labels, the description behind an info icon, machine, repository and storage first
 
 ## Generated
 
