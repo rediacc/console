@@ -490,7 +490,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 66 | 7 | 1 | 14722 |
 | `agent/plans/PLAN-cf-token-hardening.md` | draft | 61 | 6 | 2 | 9960 |
-| `agent/plans/PLAN-chat-sync-share.md` | approved | 51 | 7 | 0 | 16176 |
+| `agent/plans/PLAN-chat-sync-share.md` | approved | 57 | 1 | 6 | 17653 |
 | `agent/plans/PLAN-chunk-store-browse-DECISION.md` | compacted | 37 | 0 | 0 | 2572 |
 | `agent/plans/PLAN-chunk-store-browse-engine.md` | compacted | 56 | 0 | 0 | 5233 |
 | `agent/plans/PLAN-chunk-store-browse-server.md` | compacted | 48 | 0 | 0 | 4913 |
