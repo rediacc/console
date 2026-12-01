@@ -69,23 +69,19 @@
  */
 
 import { type AiConfigs, type Profile, resolveProfile } from '@rediacc/shared/ai';
-import { getCommand } from '@rediacc/shared/cli-contract';
 import { type AiEvent, PROXY_ROUTES, type StreamLine } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { type LanguageModel } from 'ai';
 import type { Context, Hono } from 'hono';
 import { streamText } from 'hono/streaming';
 import { z } from 'zod';
-import { auditJudgment, auditModeChange } from '../ai/approval-audit.js';
 import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import { FixQuestionCards } from '../ai/fix-question-cards.js';
 import {
-  buildJudgeInput,
   createJudgeTally,
   type JudgeInput,
   type JudgeVerdict,
-  judgeInAutoMode,
   judgeModelOf,
   runJudge,
 } from '../ai/judge.js';
@@ -104,6 +100,7 @@ import { ForensicsTicket } from '../forensics/client.js';
 import { type AgentGrantHandle } from './agent-grant-session.js';
 import { BadAiRequest, disabledModesFor } from './ai-approval.js';
 import { AI_APPROVAL_ROUTES, registerApprovalRoutes } from './ai-approval-routes.js';
+import { cancelChatJob, judgedCall } from './ai-chat-guards.js';
 import { historyRanCommands, messagesOf, replyFold, resourceNamesOf } from './ai-chat-history.js';
 import { runResumedCalls } from './ai-chat-resume.js';
 import {
@@ -113,13 +110,11 @@ import {
   chatResultsOf,
   chatTools,
   commandLineOf,
-  judgeArgvOf,
   NO_GRANT_OVERRIDES,
   type OpenedChat,
   openGrant,
   type StartedJob,
   ToolRunLog,
-  toolRequestId,
   turnEffortOf,
 } from './ai-chat-tools.js';
 import { chatFeedbackHost } from './ai-feedback-host.js';
@@ -140,8 +135,8 @@ import {
 } from './ai-task-routes.js';
 import { type RecordedTurn, recordedTurnOf, warnUnrecorded } from './ai-turn-record.js';
 import { createBusyCounter } from './busy.js';
-import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
-import { cancelOnMachine, type JobRouteHelpers } from './job-routes.js';
+import type { ServeDeps } from './deps.js';
+import { type JobRouteHelpers } from './job-routes.js';
 import { type RequestTiming, requestTimingOf } from './request-timing.js';
 import type { SessionPrincipal } from './sessions.js';
 
@@ -305,53 +300,24 @@ export function registerAiRoutes(
     }
   };
 
-  /** The Auto-mode judge's verdict on one call the policy allowed; true for an allow. */
-  async function judged(
+  /** The Auto-mode judge's verdict on one call the policy allowed; true for an allow (ai-chat-guards.ts). */
+  const judged = (
     principal: SessionPrincipal,
     profile: Profile,
     body: ChatRequest,
     call: AiGateCall
-  ): Promise<boolean> {
-    const input = buildJudgeInput(messagesOf(body), {
-      pathKey: call.command.pathKey,
-      argv: judgeArgvOf(call.command),
-      target: {
-        ...(call.target.machine ? { machine: call.target.machine } : {}),
-        ...(call.target.repo ? { repo: call.target.repo } : {}),
+  ): Promise<boolean> =>
+    judgedCall(
+      {
+        deps,
+        ai,
+        tally: judgeTally,
+        judge: judgeOf(profile, rediaccOf(principal, body.conversationId)),
       },
-      severity: call.entry.severity,
-      decision: { allowed: true },
-    });
-    const judgment = await judgeInAutoMode({
-      conversationId: `${principal.orgId}\u0000${principal.userId}\u0000${body.conversationId}`,
-      input,
-      judge: judgeOf(profile, rediaccOf(principal, body.conversationId)),
-      tally: judgeTally,
-      setAskMode: () => ai.modes.set(principal, body.conversationId, 'ask'),
-    });
-    const requestId = toolRequestId(body.conversationId, call.toolCallId);
-    try {
-      await auditJudgment(deps.audit, { principal, requestId, call, judgment });
-    } catch (error) {
-      // The judge already fell back to Ask, so the mode record is shipped on its own: the call still fails, the mode change is not left unrecorded.
-      if (judgment.fallback) {
-        await auditModeChange(deps.audit, {
-          principal,
-          requestId,
-          destructive: call.entry.severity === 'destructive',
-          mode: 'ask',
-        }).catch((modeError: unknown) => {
-          // Both records are lost and the mode is already Ask in memory: the judge failure is what the call answers, so the second loss is warned instead of dropped.
-          const why = modeError instanceof Error ? modeError.message : String(modeError);
-          outputService.warn(
-            `AI judge fell back to Ask in conversation ${body.conversationId}, and the mode record could not be delivered: ${why}`
-          );
-        });
-      }
-      throw error;
-    }
-    return judgment.verdict.verdict === 'allow';
-  }
+      principal,
+      body,
+      call
+    );
 
   /**
    * The autonomy gate of one turn: the conversation's mode as the policy admits it, its
@@ -384,43 +350,9 @@ export function registerAiRoutes(
     };
   }
 
-  /**
-   * `renet job cancel` of one job an aborted chat started, as the cancel route runs it: authorized
-   * for the session's principal, recorded as `started` before it runs (and skipped when that record
-   * cannot be delivered), then recorded with its outcome.
-   */
-  async function cancelAudited(handle: AgentGrantHandle, job: StartedJob): Promise<void> {
-    const { principal, config, overrides } = handle;
-    const commandPath = 'job cancel';
-    deps.authorize({
-      principal,
-      commandPath,
-      config,
-      machineName: job.machine,
-      agentGrant: overrides,
-    });
-    const startedAt = Date.now();
-    const event = (success: boolean, outcome?: 'started'): ExecutorAuditEvent => ({
-      principal,
-      commandPath,
-      machineName: job.machine,
-      params: { id: job.jobId },
-      success,
-      exitCode: success ? 0 : 1,
-      durationMs: outcome ? 0 : Date.now() - startedAt,
-      destructive: getCommand(commandPath)?.destructive ?? true,
-      ...(outcome ? { outcome } : {}),
-    });
-    await deps.audit?.(event(true, 'started'));
-    const cancel = ai.chat?.cancelJob ?? cancelOnMachine;
-    const ok = await helpers
-      .withRequestConfig(helpers.requestScopedConfig(config), () => cancel(job.machine, job.jobId))
-      .then(
-        () => true,
-        () => false
-      );
-    await deps.audit?.(event(ok));
-  }
+  /** `renet job cancel` of one job an aborted chat started, authorized and audited (ai-chat-guards.ts). */
+  const cancelAudited = (handle: AgentGrantHandle, job: StartedJob): Promise<void> =>
+    cancelChatJob({ deps, helpers, ai }, handle, job);
 
   /**
    * The follow of a tool run handed back as a detached job: a chat on the caller's own config re-reads the config from the
