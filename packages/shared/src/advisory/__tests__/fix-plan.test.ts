@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalize as canonicalBytes } from '../../config-crypto/canonical.js';
+import { canonicalize } from '../../incident/canonical.js';
 import {
   dataLossSteps,
   type FixPlan,
@@ -8,7 +9,6 @@ import {
   planHash,
 } from '../fix-plan.js';
 import { stepDigest } from '../step-digest.js';
-import { canonicalize } from '../../incident/canonical.js';
 
 const STEP_VECTOR = '276f0962cb2871f1f4e221bb6956ae9b3ee73f67b63478bf0fd86b714d050fec';
 
@@ -60,7 +60,11 @@ describe('fixPlanSchema and planHash', () => {
     const expected = Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
     expect(await fixStepDigest(step)).toBe(expected);
     expect(await fixStepDigest(step)).toBe(
-      await stepDigest({ pathKey: step.pathKey, params: step.params, positionals: step.positionals })
+      await stepDigest({
+        pathKey: step.pathKey,
+        params: step.params,
+        positionals: step.positionals,
+      })
     );
     // repo and dataLoss are plan metadata, not part of the step digest: changing them keeps it.
     const other = { ...step, repo: 'other-repo', dataLoss: 'certain' as const };
