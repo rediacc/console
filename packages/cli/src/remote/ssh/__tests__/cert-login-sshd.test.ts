@@ -157,7 +157,11 @@ describe.skipIf(!hasOpenSsh)('member pass login against a real sshd', () => {
   it('ssh2 with the bare pass key is refused (control)', async () => {
     const client = sftpClient(false);
     try {
-      await expect(client.connect()).rejects.toThrow();
+      // An authentication refusal specifically: a wrong port, a host key mismatch or a timeout is another kind and fails this control.
+      await expect(client.connect()).rejects.toMatchObject({
+        name: 'SshConnectError',
+        kind: 'auth',
+      });
     } finally {
       client.close();
     }
