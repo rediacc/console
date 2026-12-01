@@ -38,7 +38,7 @@ import { VERSION } from '../../version.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { TicketStore } from '../jobs/ticket-store.js';
 import { annotatePolled } from './job-span.js';
-import { grantExecutorSession } from './proxy-client-grant.js';
+import { grantExecutorSession, runDescriptorHeaders, sessionLost } from './proxy-client-grant.js';
 import type { ProxyClientOptions, ReattachTarget } from './proxy-client-options.js';
 import {
   deliverPage,
@@ -68,13 +68,11 @@ import {
   type StreamState,
   terminalOutcome,
 } from './proxy-follow.js';
+import type { SealedProxySession } from './proxy-sealed-session.js';
 import type { ProxySessionCache } from './proxy-session-cache.js';
 import { traceProxyRequest } from './proxy-trace.js';
 
 import type { RenetEvent } from './types.js';
-
-/** The header naming the executor session a command draws its config key from. */
-const CONFIG_SESSION_HEADER = 'x-config-session';
 
 /** The waits before start retry 1, 2 and 3: the head of the poll ladder (2 s, then 3 s, then 4.5 s). */
 const START_RETRY_DELAYS_MS = [2000, 3000, 4500] as const;
@@ -95,10 +93,10 @@ export { nextPollDelayMs, type ProxyCommandOutcome };
 /**
  * Grants already made by this process, keyed by executor and token, so a
  * process grants once however many commands it sends. Holds the promise of the
- * granted session id (undefined for a daemon), so concurrent callers share one
- * grant rather than racing two sessions.
+ * granted sealed session (undefined for a daemon), so concurrent callers share
+ * one grant, and one counter sequence, rather than racing two sessions.
  */
-const grantedSessions = new Map<string, Promise<string | undefined>>();
+const grantedSessions = new Map<string, Promise<SealedProxySession | undefined>>();
 
 /** Forget every grant this process made. For tests. */
 export function resetProxySessions(): void {
@@ -146,12 +144,19 @@ export class ProxyClient {
    * never crosses the wire in the clear, and a daemon, which derives its own
    * key, is never sent it at all.
    *
-   * A session granted by an earlier run is reused from the session cache while
-   * the executor's idle TTL has not run out, skipping server-info, the session
-   * open and the CEK unwrap. Resolves to the session id the commands name
-   * (undefined for a daemon, or a client with no key to give).
+   * The grant is a v3 handoff, so the session is SEALED (proxy-sealed-session.ts):
+   * every command and poll on it travels sealed end to end. Its channel keys and
+   * counter live only in this process, so a sealed session is never reused from
+   * the cross-process session cache, which keeps only that an executor is a
+   * daemon. Resolves to the session id the commands name (undefined for a
+   * daemon, or a client with no key to give).
    */
   async ensureSession(): Promise<string | undefined> {
+    return (await this.sealedSession())?.sessionId;
+  }
+
+  /** The process's sealed session for this caller, granted once; undefined for a daemon or a client with no key. */
+  private async sealedSession(): Promise<SealedProxySession | undefined> {
     // A client with no key to give (a test harness, a caller that manages its own sessions) leaves the grant to whoever holds one.
     if (!this.getCek) return undefined;
     const token = await this.getToken();
@@ -170,29 +175,32 @@ export class ProxyClient {
    * Drop the session this process and the cache hold for this caller, and grant
    * a new one. Called once when the executor answers EXECUTOR_SESSION_UNKNOWN.
    */
-  private async regrantSession(): Promise<string | undefined> {
+  private async regrantSession(): Promise<SealedProxySession | undefined> {
     const token = await this.getToken();
     grantedSessions.delete(`${this.baseUrl}\u0000${token}`);
     await this.sessionCache?.delete(this.baseUrl, token);
-    return this.ensureSession();
+    return this.sealedSession();
   }
 
-  private async cachedOrGrantedSession(token: string): Promise<string | undefined> {
+  /** A cached daemon skips the grant; a container is granted afresh, since a sealed session never leaves its process. */
+  private async cachedOrGrantedSession(token: string): Promise<SealedProxySession | undefined> {
     const cached = await this.sessionCache?.get(this.baseUrl, token);
     if (cached?.mode === 'daemon') return undefined;
-    if (cached?.sessionId) return cached.sessionId;
     const granted = await this.grantSession();
-    await this.sessionCache?.set(this.baseUrl, token, granted);
-    return granted.sessionId;
+    if (!granted) await this.sessionCache?.set(this.baseUrl, token, { mode: 'daemon' });
+    return granted;
   }
 
-  private grantSession(): Promise<{ mode: 'container' | 'daemon'; sessionId?: string }> {
+  /** Grant the CEK to a container as a v3 handoff and answer its sealed session; undefined for a daemon. */
+  private async grantSession(): Promise<SealedProxySession | undefined> {
+    const info = await this.serverInfo();
+    if (info.mode !== 'container' || !this.getCek) return undefined;
     return grantExecutorSession({
       baseUrl: this.baseUrl,
       getCek: this.getCek,
       getOrgId: this.getOrgId,
-      serverInfo: () => this.serverInfo(),
       post: (path, body) => this.post(path, body),
+      fetchTimed: (url, init) => this.fetchTimed(url, init),
     });
   }
 
@@ -211,7 +219,7 @@ export class ProxyClient {
     reattach?: ReattachTarget,
     options: { background?: boolean } = {}
   ): Promise<ProxyCommandOutcome> {
-    let sessionId = await this.ensureSession();
+    let session = await this.sealedSession();
 
     // One id for the invocation: a POST that dropped before the job line is retried with it, so the executor attaches to the job the first one started instead of starting a second.
     const requestId = randomUUID();
@@ -233,24 +241,14 @@ export class ProxyClient {
       reached: false,
     };
     try {
-      await this.startCommand(request, onEvent, state, reattach?.machine, sessionId);
+      await this.startCommand(request, onEvent, state, reattach?.machine, session);
     } catch (error) {
       if (!(error instanceof ExecutorSessionUnknownError)) throw error;
-      // The executor no longer holds the session (a redeploy, an idle eviction): grant a new one once and retry with the same request id, so a job the first attempt started is attached to, not started twice.
-      sessionId = await this.regrantSession();
-      await this.startCommand(request, onEvent, state, reattach?.machine, sessionId);
+      // The executor no longer holds the session (a redeploy, an idle eviction) or its channel fell out of step: grant a new one once and retry with the same request id, so a job the first attempt started is attached to, not started twice.
+      session = await this.regrantSession();
+      await this.startCommand(request, onEvent, state, reattach?.machine, session);
     }
-    await this.touchSession(sessionId);
     return this.finishOrPoll(pathKey, requestId, onEvent, state, reattach, options.background);
-  }
-
-  /** Slide the cached session's expiry, as the executor slid the session on this command. */
-  private async touchSession(sessionId: string | undefined): Promise<void> {
-    if (!sessionId || !this.getCek) return;
-    await this.sessionCache?.set(this.baseUrl, await this.getToken(), {
-      mode: 'container',
-      sessionId,
-    });
   }
 
   /**
@@ -263,7 +261,7 @@ export class ProxyClient {
     onEvent: (event: RenetEvent) => void,
     state: ClientStreamState,
     fallbackMachine: string | undefined,
-    sessionId: string | undefined
+    session: SealedProxySession | undefined
   ): Promise<void> {
     for (let attempt = 0; ; attempt++) {
       const step = await this.tryStart(
@@ -272,7 +270,7 @@ export class ProxyClient {
         state,
         fallbackMachine,
         attempt < MAX_START_RETRIES,
-        sessionId
+        session
       );
       if (step === 'done') return;
       // The retry waits on the poll ladder (Design 5): 2 s, then 3 s, then 4.5 s.
@@ -288,15 +286,11 @@ export class ProxyClient {
     state: ClientStreamState,
     fallbackMachine: string | undefined,
     retriable: boolean,
-    sessionId: string | undefined
+    session: SealedProxySession | undefined
   ): Promise<'done' | 'retry'> {
     let response: Response;
     try {
-      response = await this.post(
-        PROXY_ROUTES.command,
-        request,
-        sessionId ? { [CONFIG_SESSION_HEADER]: sessionId } : {}
-      );
+      response = await this.postCommand(request, session);
     } catch (error) {
       const failure = noteStartFailure(error, state);
       if (retriable) return 'retry';
@@ -320,7 +314,7 @@ export class ProxyClient {
   /** The command response's body, or the refusal it carried. */
   private async commandBody(response: Response): Promise<ReadableStream<Uint8Array>> {
     if (response.status === 409) await throwVersionMismatch(response, this.contractVersion);
-    if (response.status === 404) await throwIfSessionUnknown(response);
+    if (response.status === 404 || response.status === 400) await throwIfSessionUnknown(response);
     if (!response.ok) throw new Error(await describeProxyFailure(response));
     if (!response.body) throw new ProxyStreamTruncatedError(0);
     return response.body;
@@ -581,12 +575,25 @@ export class ProxyClient {
     sinceLine: number
   ): Promise<JobPollResponse | undefined> {
     const query = `machine=${encodeURIComponent(machine)}&sinceLine=${sinceLine}&maxLines=${POLL_MAX_LINES}`;
+    const path = `${PROXY_ROUTES.jobPoll(jobId)}?${query}`;
     let response: Response;
     try {
-      response = await this.fetchTimed(`${this.baseUrl}${PROXY_ROUTES.jobPoll(jobId)}?${query}`, {
-        headers: await this.headers(),
-      });
+      const session = await this.sealedSession();
+      response = session
+        ? await session.send({
+            // The machine and the lines asked for travel only in the sealed path.
+            url: `${this.baseUrl}${PROXY_ROUTES.jobPoll(jobId)}`,
+            method: 'GET',
+            executorPath: path,
+            headers: await this.headers(),
+          })
+        : await this.fetchTimed(`${this.baseUrl}${path}`, { headers: await this.headers() });
     } catch {
+      return undefined;
+    }
+    if (await sessionLost(response)) {
+      // The session is gone or out of step: the next poll goes out on a fresh grant, from the same line.
+      await this.regrantSession();
       return undefined;
     }
     if (!response.ok) {
@@ -631,17 +638,32 @@ export class ProxyClient {
     return fetchWithTimeout(this.fetchImpl, this.timeoutMs, url, init);
   }
 
-  private async post(
-    path: string,
-    body: unknown,
-    extraHeaders: Record<string, string> = {}
+  /**
+   * POST one command: sealed with its clear run descriptor on a sealed session (the executor
+   * recomputes the descriptor from the request it opens and refuses one that differs), in clear
+   * to a daemon.
+   */
+  private async postCommand(
+    request: CommandRequest,
+    session: SealedProxySession | undefined
   ): Promise<Response> {
+    if (!session) return this.post(PROXY_ROUTES.command, request);
+    const descriptor = await runDescriptorHeaders(request);
+    return session.send({
+      url: `${this.baseUrl}${PROXY_ROUTES.command}`,
+      method: 'POST',
+      executorPath: PROXY_ROUTES.command,
+      headers: { ...(await this.headers()), ...descriptor },
+      body: JSON.stringify(request),
+    });
+  }
+
+  private async post(path: string, body: unknown): Promise<Response> {
     return this.fetchTimed(`${this.baseUrl}${path}`, {
       method: 'POST',
       headers: {
         ...(await this.headers()),
         'content-type': 'application/json',
-        ...extraHeaders,
       },
       body: JSON.stringify(body),
     });

@@ -14,10 +14,12 @@ import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
   type CekHandoffBlob,
   cekHandoffDecrypt,
+  cekHandoffDecryptWithChannel,
   EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
   executorSessionBinding,
   exportAesKey,
   generateCek,
+  HANDOFF_CHANNEL_VERSION,
   loadExecutorIdentity,
   SESSION_OFFER_TTL_MS,
   type SignedSessionOffer,
@@ -138,7 +140,7 @@ describe('ProxyClient.ensureSession', () => {
     });
   }
 
-  it('seals the CEK to the container executor key, which opens it to the same key', async () => {
+  it('seals the CEK to the container executor key as a v3 grant, which opens it to the same key', async () => {
     const executor = await fakeExecutor('container');
 
     await client(executor).ensureSession();
@@ -149,13 +151,20 @@ describe('ProxyClient.ensureSession', () => {
       'POST /v1/session/s1/cek',
     ]);
     expect(executor.blobs).toHaveLength(1);
+    // A v3 grant: the session is sealed, so every command on it travels sealed (Design E2).
+    expect(executor.blobs[0].v).toBe(HANDOFF_CHANNEL_VERSION);
+    const binding = executorSessionBinding({ sessionId: 's1', orgId: ORG, target: 'dev' });
     // The executor's private key opens it under the session's binding, and inside is exactly the caller's CEK.
-    const opened = await cekHandoffDecrypt(
+    const opened = await cekHandoffDecryptWithChannel(
       executor.blobs[0],
       executor.privateKey,
-      executorSessionBinding({ sessionId: 's1', orgId: ORG, target: 'dev' })
+      binding
     );
-    expect(toBase64(opened)).toBe(toBase64(await exportAesKey(cek)));
+    expect(toBase64(opened.cek)).toBe(toBase64(await exportAesKey(cek)));
+    // An unsealed (v2) reader refuses it: the grant cannot be taken as an unsealed session.
+    await expect(
+      cekHandoffDecrypt(executor.blobs[0], executor.privateKey, binding)
+    ).rejects.toThrow();
     // And it never travelled in the clear.
     expect(JSON.stringify(executor.blobs[0])).not.toContain(toBase64(await exportAesKey(cek)));
   });

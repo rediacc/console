@@ -110,6 +110,19 @@ export function deliverPage(
 /** The executor's wire code for a session it does not hold (packages/cli/src/services/serve/sessions.ts). */
 const SESSION_UNKNOWN_CODE = 'EXECUTOR_SESSION_UNKNOWN';
 
+/**
+ * Clear refusals (400) of a sealed request whose frame the executor did not open because the
+ * session's channel is out of step with this client (serve/sealed-channel.ts): the session is as
+ * good as lost, and a fresh grant starts a new channel.
+ */
+const CHANNEL_LOST_CODES = new Set([
+  'EXEC_CHANNEL_REPLAY',
+  'EXEC_CHANNEL_GAP',
+  'EXEC_CHANNEL_WRONG_SESSION',
+  'EXEC_CHANNEL_TAMPERED',
+  'EXEC_CHANNEL_CLEAR_REFUSED',
+]);
+
 /** A command the executor refused because it no longer holds the named session. */
 export class ExecutorSessionUnknownError extends Error {
   constructor(readonly detail: string) {
@@ -219,7 +232,10 @@ export async function fetchWithTimeout(
   }
 }
 
-/** A 404 carrying EXECUTOR_SESSION_UNKNOWN becomes the error the re-grant catches; any other 404 is described as before. */
+/**
+ * A 404 carrying EXECUTOR_SESSION_UNKNOWN, or a 400 carrying a channel-lost code, becomes the error
+ * the re-grant catches; any other 404 or 400 is described as before.
+ */
 export async function throwIfSessionUnknown(response: Response): Promise<void> {
   const text = await response.clone().text();
   let code: unknown;
@@ -229,7 +245,10 @@ export async function throwIfSessionUnknown(response: Response): Promise<void> {
     // Not JSON: an ordinary 404, described by the caller.
     return;
   }
-  if (code === SESSION_UNKNOWN_CODE) throw new ExecutorSessionUnknownError(text.slice(0, 500));
+  const lost =
+    (response.status === 404 && code === SESSION_UNKNOWN_CODE) ||
+    (response.status === 400 && typeof code === 'string' && CHANNEL_LOST_CODES.has(code));
+  if (lost) throw new ExecutorSessionUnknownError(text.slice(0, 500));
 }
 
 /** Turn a non-OK response into an operator-readable message. */

@@ -1,0 +1,146 @@
+/**
+ * The `--proxy` client's sealed executor session (PLAN-config-unlock-security Design E2).
+ *
+ * A container grant is a v3 handoff: the ECDH that seals the CEK to the executor's session key also
+ * yields the session's exec channel keys, one AES-GCM key per direction, and from then on every
+ * request on the session is sealed and every answer opened (shared exec-channel.ts). The channel
+ * keys and the request counter live only in this process's memory, which is why a sealed session
+ * is never written to the cross-process session cache (proxy-session-cache.ts): a second process
+ * holding the same session id would seal under counters the first already spent, and the
+ * executor refuses a repeat or a gap. Each process grants its own session.
+ *
+ * Requests on one session leave strictly in counter order: the next is sealed and sent only once
+ * the previous one's response headers are back. A clear answer came from before the executor
+ * opened the frame (a refusal in clear: an unknown session, a counter out of step), so its counter
+ * is given back. A transport failure gives its counter back too: either the executor never saw
+ * the frame and the resend opens, or it did and the resend is refused as a replay, which the
+ * caller treats as a lost session and grants afresh.
+ */
+
+import {
+  type ExecChannelClient,
+  type ExecRequestFrame,
+  encodeFrameHeader,
+  openResponseStream,
+  SEALED_REQUEST_CONTENT_TYPE,
+  SEALED_REQUEST_HEADER,
+  SEALED_RESPONSE_CONTENT_TYPE,
+  sealRequest,
+  toBase64,
+} from '@rediacc/shared/config-crypto';
+
+/** The header naming the executor session a request draws its config key from. */
+export const CONFIG_SESSION_HEADER = 'x-config-session';
+
+/** One request for the executor, sent sealed. */
+export interface SealedProxyRequest {
+  /** The URL the request goes to. */
+  url: string;
+  method: 'GET' | 'POST';
+  /** The executor path and query the request is for; only the sealed copy is served. */
+  executorPath: string;
+  /** Clear headers (the bearer, versions, a run descriptor). */
+  headers: Record<string, string>;
+  /** The JSON body, sealed. */
+  body?: string;
+}
+
+export type SealedProxyFetch = (url: string, init: RequestInit) => Promise<Response>;
+
+export interface SealedProxySession {
+  readonly sessionId: string;
+  /**
+   * Send one request sealed and answer the executor's response opened (its own status, content
+   * type and body), or a clear refusal as it came.
+   */
+  send(request: SealedProxyRequest): Promise<Response>;
+}
+
+function isSealedAnswer(response: Response): boolean {
+  return (response.headers.get('content-type') ?? '').startsWith(SEALED_RESPONSE_CONTENT_TYPE);
+}
+
+/** The sealed payload of one request: its executor route, and its JSON body when it has one. */
+function payloadOf(request: SealedProxyRequest) {
+  const body =
+    request.body === undefined
+      ? {}
+      : { body: toBase64(new TextEncoder().encode(request.body)), contentType: 'application/json' };
+  return { method: request.method, path: request.executorPath, ...body };
+}
+
+/** The fetch init that carries a frame: in the body of a POST, base64url in a header of a GET. */
+function initFor(
+  request: SealedProxyRequest,
+  sessionId: string,
+  frame: ExecRequestFrame
+): RequestInit {
+  const headers = { ...request.headers, [CONFIG_SESSION_HEADER]: sessionId };
+  if (request.method === 'GET') {
+    return {
+      method: 'GET',
+      headers: { ...headers, [SEALED_REQUEST_HEADER]: encodeFrameHeader(frame) },
+    };
+  }
+  return {
+    method: request.method,
+    headers: { ...headers, 'content-type': SEALED_REQUEST_CONTENT_TYPE },
+    body: JSON.stringify(frame),
+  };
+}
+
+/** The opened answer to request `n`: the executor's own status, content type and body. */
+async function openedAnswer(
+  client: ExecChannelClient,
+  n: number,
+  response: Response
+): Promise<Response> {
+  if (!response.body) {
+    return Response.json(
+      { error: 'The executor sent an empty sealed answer.', code: 'EXEC_CHANNEL_TRUNCATED' },
+      { status: 502 }
+    );
+  }
+  const opened = await openResponseStream(client, n, response.body);
+  return new Response(opened.body, {
+    status: opened.head.status,
+    headers: opened.head.contentType ? { 'content-type': opened.head.contentType } : {},
+  });
+}
+
+export function createSealedProxySession(
+  sessionId: string,
+  client: ExecChannelClient,
+  fetchImpl: SealedProxyFetch
+): SealedProxySession {
+  let queue: Promise<unknown> = Promise.resolve();
+  const serialized = <T>(work: () => Promise<T>): Promise<T> => {
+    const run = queue.then(work);
+    queue = run.catch(() => undefined);
+    return run;
+  };
+
+  /** Seal and send one request; its counter is given back when the executor cannot have opened it. */
+  async function sendFrame(
+    request: SealedProxyRequest
+  ): Promise<{ n: number; response: Response }> {
+    const frame = await sealRequest(client, payloadOf(request));
+    let response: Response;
+    try {
+      response = await fetchImpl(request.url, initFor(request, sessionId, frame));
+    } catch (error) {
+      client.rewind(frame.n);
+      throw error;
+    }
+    if (!isSealedAnswer(response)) client.rewind(frame.n);
+    return { n: frame.n, response };
+  }
+
+  return {
+    sessionId,
+    async send(request) {
+      const { n, response } = await serialized(() => sendFrame(request));
+      return isSealedAnswer(response) ? openedAnswer(client, n, response) : response;
+    },
+  };
+}

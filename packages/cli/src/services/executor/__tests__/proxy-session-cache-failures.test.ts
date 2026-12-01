@@ -24,8 +24,8 @@ describe('ProxySessionCache failure handling', () => {
 
   it('control: a writable dir stores and returns an entry', async () => {
     const cache = new ProxySessionCache({ dir: scratch });
-    await cache.set(URL_, TOKEN, { mode: 'container', sessionId: 's1' });
-    expect(await cache.get(URL_, TOKEN)).toMatchObject({ mode: 'container', sessionId: 's1' });
+    await cache.set(URL_, TOKEN, { mode: 'daemon' });
+    expect(await cache.get(URL_, TOKEN)).toMatchObject({ mode: 'daemon' });
   });
 
   it('get answers undefined when the cache path is not a readable file', async () => {
@@ -38,9 +38,7 @@ describe('ProxySessionCache failure handling', () => {
     const blocker = join(scratch, 'blocker');
     writeFileSync(blocker, 'a file where the dir should be');
     const cache = new ProxySessionCache({ dir: join(blocker, 'tokens') });
-    await expect(
-      cache.set(URL_, TOKEN, { mode: 'container', sessionId: 's1' })
-    ).resolves.toBeUndefined();
+    await expect(cache.set(URL_, TOKEN, { mode: 'daemon' })).resolves.toBeUndefined();
     await expect(cache.delete(URL_, TOKEN)).resolves.toBeUndefined();
     await expect(cache.get(URL_, TOKEN)).resolves.toBeUndefined();
   });

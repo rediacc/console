@@ -1,23 +1,18 @@
 /**
  * What one `rdc --proxy` run learned about an executor, kept for the next run.
  *
- * Each run used to repeat server-info, a session open and a CEK unwrap and grant
- * before its one command. The executor keeps a granted session for its idle TTL
- * (30 minutes, sliding on use: packages/cli/src/services/serve/sessions.ts), so a
- * run inside that window can name the session it granted last time and skip all
- * three (Design 7 of PLAN-rmcp-executor-hardening). If the executor no longer
- * holds the session (a redeploy, an eviction), it answers 404
- * EXECUTOR_SESSION_UNKNOWN and the client re-grants once.
+ * Each run used to repeat server-info before its one command. An executor that answered
+ * `daemon` derives its own key and is never granted one, so a later run inside one session TTL
+ * skips server-info and goes straight to the command (Design 7 of PLAN-rmcp-executor-hardening).
  *
- * The key does not cover the config key (CEK): a reused session keeps the CEK it was granted with, and the
- * run skips the CEK unwrap (which is a round trip to config storage). A CEK replaced inside the window
- * reaches the executor on the next grant, after the 30-minute sliding TTL lapses or an
- * EXECUTOR_SESSION_UNKNOWN re-grant; 'opens one session in total across two consecutive runs'
- * (__tests__/proxy-regrant.test.ts) pins that the second run reads no CEK.
+ * A container session is NOT kept here. Its grant is a v3 handoff whose sealed exec channel
+ * (PLAN-config-unlock-security Design E2) holds per-direction keys and a request counter in the
+ * granting process's memory only: a second process naming the same session would seal under
+ * counters the first already spent, and the executor refuses a repeat or a gap. Each process
+ * therefore grants its own sealed session (proxy-sealed-session.ts); the only entry is a daemon's.
  *
  * The file sits beside the config tokens (`<config dir>/.tokens/`, 0600) and
- * holds no secret: a session id is useless without the bearer that granted it,
- * and the entry is keyed by a hash of (executor URL, bearer), never the bearer.
+ * holds no secret: the entry is keyed by a hash of (executor URL, bearer), never the bearer.
  */
 
 import { createHash } from 'node:crypto';
@@ -29,11 +24,9 @@ import { getConfigDir } from '@rediacc/shared/paths';
 export const PROXY_SESSION_TTL_MS = 30 * 60 * 1000;
 
 export interface ProxySessionEntry {
-  /** What the executor said it is; a daemon holds its own key and is never granted one. */
-  mode: 'container' | 'daemon';
-  /** The session this caller granted its key through (container only). */
-  sessionId?: string;
-  /** Epoch ms past which the entry is stale. Slides on each command that used it. */
+  /** The executor said it is a daemon: it holds its own key and is never granted one. */
+  mode: 'daemon';
+  /** Epoch ms past which the entry is stale. */
   expiresAt: number;
 }
 
@@ -143,9 +136,5 @@ function keyOf(baseUrl: string, token: string): string {
 function isEntry(value: unknown): value is ProxySessionEntry {
   if (!value || typeof value !== 'object') return false;
   const entry = value as Record<string, unknown>;
-  return (
-    (entry.mode === 'container' || entry.mode === 'daemon') &&
-    typeof entry.expiresAt === 'number' &&
-    (entry.sessionId === undefined || typeof entry.sessionId === 'string')
-  );
+  return entry.mode === 'daemon' && typeof entry.expiresAt === 'number';
 }
