@@ -17,9 +17,15 @@ export const MAX_TOKENS_CLAMP = 8192;
 /** Bytes of request body counted as one input token in the worst case. */
 export const BYTES_PER_INPUT_TOKEN = 3;
 
+/**
+ * The usage a provider reported. `promptTokens` counts every input token, as an OpenAI-compatible
+ * endpoint reports it; the prompt cache reads and writes among them are priced at their own rates.
+ */
 export interface TokenUsage {
   promptTokens: number;
   completionTokens: number;
+  cacheReadTokens?: number;
+  cacheWriteTokens?: number;
 }
 
 function requireCount(value: number, name: string): void {
@@ -47,24 +53,53 @@ export function clampMaxTokens(requested: number | undefined): number {
   return Math.min(Math.floor(requested), MAX_TOKENS_CLAMP);
 }
 
-function credits(row: AiPriceRow, inTokens: number, outTokens: number): number {
+/** Input tokens split by price: uncached, read from the prompt cache and written to it. */
+interface InputSplit {
+  uncached: number;
+  cacheRead: number;
+  cacheWrite: number;
+}
+
+function credits(row: AiPriceRow, input: InputSplit, outTokens: number): number {
   return Math.ceil(
-    (inTokens * row.creditsPerMTokIn + outTokens * row.creditsPerMTokOut) / 1_000_000
+    (input.uncached * row.creditsPerMTokIn +
+      input.cacheRead * row.creditsPerMTokCacheRead +
+      input.cacheWrite * row.creditsPerMTokCacheWrite +
+      outTokens * row.creditsPerMTokOut) /
+      1_000_000
   );
 }
 
-/** Credits a reservation holds: estimated input plus the clamped output, at the row's rates. */
+/**
+ * Credits a reservation holds: estimated input plus the clamped output, the input at the dearer of
+ * the uncached and cache write rates, since the request does not say how much of it the provider
+ * will write to its cache.
+ */
 export function worstCaseCredits(
   row: AiPriceRow,
   bodyBytes: number,
   requestedMaxTokens: number | undefined
 ): number {
-  return credits(row, estimateInputTokens(bodyBytes), clampMaxTokens(requestedMaxTokens));
+  const inTokens = estimateInputTokens(bodyBytes);
+  const input =
+    row.creditsPerMTokCacheWrite > row.creditsPerMTokIn
+      ? { uncached: 0, cacheRead: 0, cacheWrite: inTokens }
+      : { uncached: inTokens, cacheRead: 0, cacheWrite: 0 };
+  return credits(row, input, clampMaxTokens(requestedMaxTokens));
 }
 
-/** Credits charged for the usage the stream reported. */
+/**
+ * Credits charged for the usage the stream reported. Cache reads and writes are taken out of the
+ * prompt tokens they belong to; a report whose cache counts exceed its prompt tokens is charged on
+ * the cache counts, never on a negative uncached count.
+ */
 export function actualCredits(row: AiPriceRow, usage: TokenUsage): number {
   requireCount(usage.promptTokens, 'promptTokens');
   requireCount(usage.completionTokens, 'completionTokens');
-  return credits(row, usage.promptTokens, usage.completionTokens);
+  const cacheRead = usage.cacheReadTokens ?? 0;
+  const cacheWrite = usage.cacheWriteTokens ?? 0;
+  requireCount(cacheRead, 'cacheReadTokens');
+  requireCount(cacheWrite, 'cacheWriteTokens');
+  const uncached = Math.max(0, usage.promptTokens - cacheRead - cacheWrite);
+  return credits(row, { uncached, cacheRead, cacheWrite }, usage.completionTokens);
 }

@@ -54,4 +54,50 @@ describe('reserve math', () => {
   it('rejects negative usage', () => {
     expect(() => actualCredits(row, { promptTokens: -1, completionTokens: 0 })).toThrow(RangeError);
   });
+
+  describe('prompt cache pricing', () => {
+    const cached = {
+      ...row,
+      creditsPerMTokCacheRead: 100,
+      creditsPerMTokCacheWrite: 1250,
+    };
+
+    it('prices uncached input, cache reads and cache writes apart', () => {
+      // 1M prompt tokens: 600k read, 300k written, 100k uncached.
+      expect(
+        actualCredits(cached, {
+          promptTokens: 1_000_000,
+          completionTokens: 0,
+          cacheReadTokens: 600_000,
+          cacheWriteTokens: 300_000,
+        })
+      ).toBe(Math.ceil((100_000 * 1000 + 600_000 * 100 + 300_000 * 1250) / 1_000_000));
+      // control: the same prompt with no cache counts is all uncached input
+      expect(actualCredits(cached, { promptTokens: 1_000_000, completionTokens: 0 })).toBe(1000);
+    });
+
+    it('never charges a negative uncached count when the cache counts exceed the prompt tokens', () => {
+      expect(
+        actualCredits(cached, { promptTokens: 10, completionTokens: 0, cacheReadTokens: 1_000_000 })
+      ).toBe(100);
+    });
+
+    it('rejects a negative cache count', () => {
+      expect(() =>
+        actualCredits(cached, { promptTokens: 1, completionTokens: 0, cacheWriteTokens: -1 })
+      ).toThrow(RangeError);
+    });
+
+    it('reserves the input at the cache write rate when it is the dearer one', () => {
+      const bodyBytes = 30_000;
+      const worst = worstCaseCredits(cached, bodyBytes, 2000);
+      const allWritten = actualCredits(cached, {
+        promptTokens: estimateInputTokens(bodyBytes),
+        completionTokens: 2000,
+        cacheWriteTokens: estimateInputTokens(bodyBytes),
+      });
+      expect(worst).toBeGreaterThanOrEqual(allWritten);
+      expect(worst).toBeGreaterThan(worstCaseCredits(row, bodyBytes, 2000));
+    });
+  });
 });

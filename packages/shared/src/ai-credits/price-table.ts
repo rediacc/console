@@ -8,12 +8,17 @@
  * applies to every row: credit value at least provider cost times the Unified
  * Billing fee (1.05) times the tier margin (1.15 standard, 1.30 premium).
  *
+ * Input is priced three ways (operator request 2026-12-01, prompt caching): an
+ * uncached input token, a token read from the provider's prompt cache and a
+ * token written to it, each with its own provider price and credit price. A
+ * provider without a prompt cache lists its input price for all three.
+ *
  * The provider prices are the list prices at the time PRICE_TABLE_VERSION was
  * set; moving either side of a row bumps the version, which rides in the
  * `cf-aig-metadata` of every call so the reconcile compares like with like.
  */
 
-export const PRICE_TABLE_VERSION = 1;
+export const PRICE_TABLE_VERSION = 2;
 
 /** USD value of one credit. */
 export const CREDIT_USD = 0.001;
@@ -33,10 +38,17 @@ export interface AiPriceRow {
   /** Model id exactly as the AI Gateway OpenAI-compatible endpoint takes it. */
   model: string;
   tier: AiPriceTier;
+  /** Uncached input. */
   providerUsdPerMTokIn: number;
   providerUsdPerMTokOut: number;
+  /** Input read from the provider's prompt cache. */
+  providerUsdPerMTokCacheRead: number;
+  /** Input written to the provider's prompt cache. */
+  providerUsdPerMTokCacheWrite: number;
   creditsPerMTokIn: number;
   creditsPerMTokOut: number;
+  creditsPerMTokCacheRead: number;
+  creditsPerMTokCacheWrite: number;
 }
 
 export const PRICE_TABLE: readonly AiPriceRow[] = [
@@ -45,24 +57,36 @@ export const PRICE_TABLE: readonly AiPriceRow[] = [
     tier: 'standard',
     providerUsdPerMTokIn: 0.293,
     providerUsdPerMTokOut: 2.253,
+    providerUsdPerMTokCacheRead: 0.293,
+    providerUsdPerMTokCacheWrite: 0.293,
     creditsPerMTokIn: 360,
     creditsPerMTokOut: 2730,
+    creditsPerMTokCacheRead: 360,
+    creditsPerMTokCacheWrite: 360,
   },
   {
     model: 'openai/gpt-5',
     tier: 'premium',
     providerUsdPerMTokIn: 1.25,
     providerUsdPerMTokOut: 10,
+    providerUsdPerMTokCacheRead: 0.125,
+    providerUsdPerMTokCacheWrite: 1.25,
     creditsPerMTokIn: 1710,
     creditsPerMTokOut: 13700,
+    creditsPerMTokCacheRead: 171,
+    creditsPerMTokCacheWrite: 1710,
   },
   {
     model: 'anthropic/claude-sonnet-4-5',
     tier: 'premium',
     providerUsdPerMTokIn: 3,
     providerUsdPerMTokOut: 15,
+    providerUsdPerMTokCacheRead: 0.3,
+    providerUsdPerMTokCacheWrite: 3.75,
     creditsPerMTokIn: 4100,
     creditsPerMTokOut: 20500,
+    creditsPerMTokCacheRead: 410,
+    creditsPerMTokCacheWrite: 5125,
   },
 ];
 
@@ -82,18 +106,20 @@ export function minCreditsPerMTok(providerUsdPerMTok: number, tier: AiPriceTier)
 /** One margin failure: which row and which direction is priced below the floor. */
 export interface MarginViolation {
   model: string;
-  direction: 'in' | 'out';
+  direction: 'in' | 'out' | 'cache-read' | 'cache-write';
   credits: number;
   minimum: number;
 }
 
-/** Every row direction whose credit price sits below the margin floor. */
+/** Every row price (input, output, cache read, cache write) that sits below the margin floor. */
 export function marginViolations(table: readonly AiPriceRow[] = PRICE_TABLE): MarginViolation[] {
   const violations: MarginViolation[] = [];
   for (const row of table) {
     const checks: [MarginViolation['direction'], number, number][] = [
       ['in', row.creditsPerMTokIn, row.providerUsdPerMTokIn],
       ['out', row.creditsPerMTokOut, row.providerUsdPerMTokOut],
+      ['cache-read', row.creditsPerMTokCacheRead, row.providerUsdPerMTokCacheRead],
+      ['cache-write', row.creditsPerMTokCacheWrite, row.providerUsdPerMTokCacheWrite],
     ];
     for (const [direction, credits, providerUsd] of checks) {
       const minimum = minCreditsPerMTok(providerUsd, row.tier);

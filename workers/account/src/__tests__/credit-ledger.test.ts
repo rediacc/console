@@ -368,6 +368,45 @@ describe('commit with reported usage that is not whole and non-negative', () => 
     const done = core.commit('r1', { promptTokens: 10, completionTokens: 10 }, NOW);
     expect(done.ok && done.history.inputTokens).toBe(10);
   });
+
+  it('charges a fractional cache count as no report, in full', () => {
+    const core = funded(10_000);
+    const reserved = core.reserve(request('r1'), NOW, false);
+    const done = core.commit(
+      'r1',
+      { promptTokens: 10, completionTokens: 10, cacheReadTokens: 0.5 },
+      NOW
+    );
+    expect(reserved.ok && done.ok && done.charged).toBe(reserved.ok ? reserved.credits : -1);
+  });
+});
+
+describe('commit with prompt cache counts', () => {
+  it('charges cache reads below and cache writes at their own row rates', () => {
+    const cachedModel = PRICE_TABLE.find(
+      (r) =>
+        r.creditsPerMTokCacheRead < r.creditsPerMTokIn &&
+        r.creditsPerMTokCacheWrite > r.creditsPerMTokIn
+    );
+    if (!cachedModel) throw new Error('no price row with a cheaper cache read and a dearer write');
+    const usage = { promptTokens: 10_000, completionTokens: 0 };
+    const charge = (extra: Record<string, number>) => {
+      const core = funded(1_000_000);
+      const reserved = core.reserve(
+        request('r1', { bodyBytes: 30_000, model: cachedModel.model }),
+        NOW,
+        false
+      );
+      if (!reserved.ok) throw new Error(`reserve refused: ${reserved.code}`);
+      const done = core.commit('r1', { ...usage, ...extra }, NOW);
+      return done.ok ? done.charged : -1;
+    };
+    const uncached = charge({});
+    const read = charge({ cacheReadTokens: 10_000 });
+    expect(read).toBeGreaterThan(0);
+    expect(read).toBeLessThan(uncached);
+    expect(charge({ cacheWriteTokens: 10_000 })).toBeGreaterThan(uncached);
+  });
 });
 
 /** The Durable Object class over real SQLite storage and a scripted D1, as the Worker runs it. */

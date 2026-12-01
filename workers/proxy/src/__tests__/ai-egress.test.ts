@@ -384,6 +384,40 @@ describe('AiEgress commit and release', () => {
     expect(calls.releases).toHaveLength(0);
   });
 
+  it('commits the prompt cache reads and writes a stream reported', async () => {
+    const { egress, calls, settle } = setup({
+      upstream: () =>
+        new Response(
+          'data: {"choices":[],"usage":{"prompt_tokens":900,"completion_tokens":9,"prompt_tokens_details":{"cached_tokens":800,"cache_write_tokens":50}}}\n\ndata: [DONE]\n\n',
+          { status: 200, headers: { 'content-type': 'text/event-stream' } }
+        ),
+    });
+    await (await egress.fetch(chat(valid({ stream: true })))).text();
+    await settle();
+    expect(calls.commits[0]?.usage).toEqual({
+      promptTokens: 900,
+      completionTokens: 9,
+      cacheReadTokens: 800,
+      cacheWriteTokens: 50,
+    });
+  });
+
+  it('control: a fractional cache count is dropped, the prompt tokens still committed', async () => {
+    const { egress, calls, settle } = setup({
+      upstream: () =>
+        Response.json({
+          choices: [],
+          usage: {
+            prompt_tokens: 9,
+            completion_tokens: 1,
+            prompt_tokens_details: { cached_tokens: 1.5 },
+          },
+        }),
+    });
+    await (await egress.fetch(chat(valid()))).text();
+    await settle();
+    expect(calls.commits[0]?.usage).toEqual({ promptTokens: 9, completionTokens: 1 });
+  });
   it('commits in full (usage dropped) when a JSON answer outgrows the usage buffer, and passes it through whole', async () => {
     const filler = 'x'.repeat(4 * 1024 * 1024 + 1024);
     const answer = JSON.stringify({

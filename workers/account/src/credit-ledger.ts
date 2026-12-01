@@ -83,6 +83,10 @@ export type ReserveAnswer =
 export interface TokenCounts {
   promptTokens: number;
   completionTokens: number;
+  /** Prompt tokens read from the provider's prompt cache, priced at the row's cache read rate. */
+  cacheReadTokens?: number;
+  /** Prompt tokens written to the provider's prompt cache, priced at the row's cache write rate. */
+  cacheWriteTokens?: number;
 }
 
 /** One committed change, as `ai_credit_ledger` takes it (private/account/src/db/schema.ts). */
@@ -121,13 +125,17 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS history_outbox (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, row_json TEXT NOT NULL)`,
 ] as const;
 
+function wholeCount(value: unknown): boolean {
+  return Number.isInteger(value) && (value as number) >= 0;
+}
+
 function validUsage(usage: TokenCounts | undefined): usage is TokenCounts {
   return (
     usage !== undefined &&
-    Number.isInteger(usage.promptTokens) &&
-    Number.isInteger(usage.completionTokens) &&
-    usage.promptTokens >= 0 &&
-    usage.completionTokens >= 0
+    wholeCount(usage.promptTokens) &&
+    wholeCount(usage.completionTokens) &&
+    (usage.cacheReadTokens === undefined || wholeCount(usage.cacheReadTokens)) &&
+    (usage.cacheWriteTokens === undefined || wholeCount(usage.cacheWriteTokens))
   );
 }
 

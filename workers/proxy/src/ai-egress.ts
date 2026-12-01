@@ -70,6 +70,10 @@ export type CreditReserveAnswer =
 export interface CreditTokenCounts {
   promptTokens: number;
   completionTokens: number;
+  /** `usage.prompt_tokens_details.cached_tokens`: prompt tokens read from the provider's cache. */
+  cacheReadTokens?: number;
+  /** `usage.prompt_tokens_details.cache_write_tokens`: prompt tokens written to it. */
+  cacheWriteTokens?: number;
 }
 
 /** The `CreditLedgerGate` entrypoint as the `CREDITS` service binding exposes it: reserve, commit and release, and nothing that grants. */
@@ -224,7 +228,22 @@ function usageOf(value: unknown): CreditTokenCounts | undefined {
   ) {
     return undefined;
   }
-  return { promptTokens, completionTokens };
+  const details = isRecord(value.usage.prompt_tokens_details)
+    ? value.usage.prompt_tokens_details
+    : {};
+  const cacheRead = countOf(details.cached_tokens);
+  const cacheWrite = countOf(details.cache_write_tokens);
+  return {
+    promptTokens,
+    completionTokens,
+    ...(cacheRead === undefined ? {} : { cacheReadTokens: cacheRead }),
+    ...(cacheWrite === undefined ? {} : { cacheWriteTokens: cacheWrite }),
+  };
+}
+
+/** A whole, non-negative token count, or undefined for anything else; the ledger prices only such counts. */
+function countOf(value: unknown): number | undefined {
+  return Number.isInteger(value) && (value as number) >= 0 ? (value as number) : undefined;
 }
 
 /** The last usage object carried by the `data:` lines of an event stream. */

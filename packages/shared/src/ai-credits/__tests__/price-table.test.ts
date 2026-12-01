@@ -25,9 +25,16 @@ describe('price table', () => {
       model: 'control/at-cost',
       creditsPerMTokIn: base.providerUsdPerMTokIn * 1000,
       creditsPerMTokOut: base.providerUsdPerMTokOut * 1000,
+      creditsPerMTokCacheRead: base.providerUsdPerMTokCacheRead * 1000,
+      creditsPerMTokCacheWrite: base.providerUsdPerMTokCacheWrite * 1000,
     };
     const found = marginViolations([control]);
-    expect(found.map((v) => v.direction).sort((x, y) => x.localeCompare(y))).toEqual(['in', 'out']);
+    expect(found.map((v) => v.direction).sort((x, y) => x.localeCompare(y))).toEqual([
+      'cache-read',
+      'cache-write',
+      'in',
+      'out',
+    ]);
   });
 
   it('holds a premium row to the larger margin', () => {
@@ -39,8 +46,10 @@ describe('price table', () => {
       model: 'control/premium-at-standard',
       creditsPerMTokIn: Math.ceil(premium.providerUsdPerMTokIn * 1.05 * 1.2 * 1000),
       creditsPerMTokOut: Math.ceil(premium.providerUsdPerMTokOut * 1.05 * 1.2 * 1000),
+      creditsPerMTokCacheRead: Math.ceil(premium.providerUsdPerMTokCacheRead * 1.05 * 1.2 * 1000),
+      creditsPerMTokCacheWrite: Math.ceil(premium.providerUsdPerMTokCacheWrite * 1.05 * 1.2 * 1000),
     };
-    expect(marginViolations([control]).length).toBe(2);
+    expect(marginViolations([control]).length).toBe(4);
     expect(marginViolations([{ ...control, tier: 'standard' }])).toEqual([]);
   });
 
