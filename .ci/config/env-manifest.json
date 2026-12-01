@@ -1381,6 +1381,7 @@
       "TUTORIAL_LOG_DIR",
       "TUTORIAL_MACHINE_IP",
       "TUTORIAL_RDC_CMD",
+      "UPDATE_GOLDEN",
       "VITE_PORT",
       "VM",
       "VM_BRIDGE",
