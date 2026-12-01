@@ -3748,6 +3748,15 @@
         "descriptionShort": "Définir le niveau de capture forensique d'un dépôt",
         "levelArgument": "Niveau de capture : basic, standard ou full"
       }
+    },
+    "stack": {
+      "description": "Les étiquettes de stack indiquent à Rediacc quels avis de sécurité concernent un dépôt, pour qu’un correctif urgent atteigne d’abord la bonne équipe et que l’agent parte du bon composant. Elles proviennent d’une liste fixe de composants d’avis et sont stockées sans chiffrement.",
+      "descriptionShort": "Étiquettes de stack d’un dépôt",
+      "propose": {
+        "description": "Lit les conteneurs en cours d’exécution d’un dépôt (chaque image, ses processus actifs et ses paquets installés) et propose les étiquettes de stack que ces éléments justifient, avec une ligne de preuve chacune. Un document qui se contente de mentionner une technologie n’est pas une preuve. Aucun modèle n’est appelé et rien n’est enregistré ; les étiquettes sont validées dans le portail. Quitte avec 1 si un conteneur n’a pas pu être lu.",
+        "descriptionShort": "Proposer des étiquettes de stack à partir des conteneurs actifs d’un dépôt",
+        "repoRefArgument": "Dépôt à lire (name, name:tag, éventuellement @machine)"
+      }
     }
   },
   "docs": {
@@ -4473,5 +4482,10 @@
     "licenseSignatureRefreshFailed": "{{count}} licence(s) de dépôt ont des signatures invalides après la mise à jour de renet. Exécutez : rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "La licence de {{repo}} sur {{machine}} est laissée intacte : elle a été émise par {{licenseOrigin}}, alors que le serveur de compte de cette configuration est {{configOrigin}}. L'écraser depuis ici rompt sa chaîne de renouvellement. Pour transférer les licences de la machine vers {{configOrigin}}, exécutez : rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "Le secret {{name}} n'a pas un nom de variable d'environnement valide ; la session démarre sans lui."
+  },
+  "stack": {
+    "proposeNone": "Aucune étiquette de stack n’est justifiée par les conteneurs actifs de {{repo}}.",
+    "proposeIgnored": "Mentionné mais pas en cours d’exécution, donc non proposé : {{labels}}",
+    "proposeUnreadable": "{{container}} : les processus et les paquets n’ont pas pu être lus ; la proposition est partielle."
   }
 }

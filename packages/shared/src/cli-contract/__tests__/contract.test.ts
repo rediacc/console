@@ -185,7 +185,8 @@ describe('CLI contract', () => {
     // 138 -> 141: PLAN-ai-security-fixes-mobile CL1 (`advisory check`, `advisory list`, `advisory show`).
     // 141 -> 155: the 14 config-plane commands that joined EXECUTOR_SERVED with the console fix of 2026-12-01.
     // 155 -> 159: `repo freeze`, `repo thaw`, `repo route switch` and `repo route reset` (PLAN-ai-security-fixes-mobile RV1-RV4) run repository_freeze, repository_thaw, repository_route_switch and repository_route_reset on the machine that holds the repository, non-interactive, so proxy-capable.
-    expect(proxyCapableCommands().length).toBe(159);
+    // 159 -> 160: `stack propose` (PLAN-ai-security-fixes-mobile SL2) reads the repository's containers on its machine, non-interactive, so proxy-capable.
+    expect(proxyCapableCommands().length).toBe(160);
   });
 
   it('every refusal carries a reason, and every proxyable command carries none', () => {
@@ -378,7 +379,7 @@ describe('CLI contract', () => {
   });
 
   it('pins the detachable set to the J0b machine-plane job audit', () => {
-    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these eleven, each with its reason in DETACH_EXCLUSIONS. A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
+    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these twelve, each with its reason in DETACH_EXCLUSIONS (`stack propose`, PLAN-ai-security-fixes-mobile SL2, runs two fixed listings per container from the operator side). A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
     const exceptions = CLI_CONTRACT.commands
       .filter((c) => c.proxyCapable && c.plane === 'machine' && c.domain !== 'job' && !c.detachable)
       .map((c) => c.pathKey)
@@ -393,6 +394,7 @@ describe('CLI contract', () => {
       'machine deprovision',
       'machine infra tls push',
       'machine scan-keys',
+      'stack propose',
       'vscode serve status',
       'vscode serve stop',
     ]);

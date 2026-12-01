@@ -66,8 +66,8 @@ const badPreviewFlags = (cmds: Cmd[], prev: Prev): string[] =>
     .map(([k]) => k);
 
 describe('command safety table', () => {
-  it('walks 250 commands', () => {
-    expect(COMMANDS.length).toBe(250);
+  it('walks 251 commands', () => {
+    expect(COMMANDS.length).toBe(251);
   });
 
   it('has a severity for every command, and the check names a missing one', () => {

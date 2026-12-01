@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '3435e19d4f6c0087';
+export const CLI_CONTRACT_VERSION = '6abb5a80b83e2feb';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "3435e19d4f6c0087",
+  "version": "6abb5a80b83e2feb",
   "languages": [
     "ar",
     "de",
@@ -18372,6 +18372,42 @@ export const CLI_CONTRACT: CliContract = {
       "repoOption": "repo",
       "machinePositional": null,
       "repoPositional": null
+    },
+    {
+      "path": [
+        "stack",
+        "propose"
+      ],
+      "pathKey": "stack propose",
+      "domain": "stack",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.stack.propose.description",
+      "label": "Read the running containers of a repository (each image, its running processes and its installed packages) and propose the stack labels this evidence supports, one evidence line each. A document that only mentions a technology is not evidence. No model is called and nothing is stored; labels are approved in the portal. Exits 1 when a container could not be read.",
+      "summaryKey": "commands.stack.propose.descriptionShort",
+      "summary": "Propose stack labels from a repository's running containers",
+      "severity": "none",
+      "options": [],
+      "positionals": [
+        {
+          "name": "repo-ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.stack.propose.repoRefArgument",
+          "label": "Repository to read (name, name:tag, optionally @machine)"
+        }
+      ],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "The label proposal is approved by the user in the portal (Design D3); an assistant tool that proposes labels without that approval panel would skip the approval.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs the container listing and two fixed listings per container from the operator side, so there is no single machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "repo-ref"
     },
     {
       "path": [

@@ -26,6 +26,7 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'advisory import': 'caution',
   'advisory list': 'none',
   'advisory show': 'none',
+  'stack propose': 'none',
   'backup browse': 'none',
   'backup cancel': 'caution',
   'backup check': 'none',

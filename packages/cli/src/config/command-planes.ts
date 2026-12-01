@@ -71,6 +71,8 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
   advisory: { plane: 'other' },
   // The probe spec runs over the repository's Docker daemon through renet's container_list, container_inspect and container_exec.
   'advisory check': { plane: 'machine' },
+  // Stack labels (PLAN-ai-security-fixes-mobile SL2): the proposal reads the repository's containers through renet's container_list and container_exec.
+  stack: { plane: 'machine' },
   version: { plane: 'other' },
   // Prints a shell completion script built from the generated contract; reads no config and reaches no machine.
   completion: { plane: 'other' },

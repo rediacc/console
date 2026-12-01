@@ -78,6 +78,8 @@ export const COMMAND_REGISTRY: readonly CommandDef[] = [
   { name: 'forensics', domain: 'TOOLS' },
   // Curated security advisories and the deterministic exposure check (PLAN-ai-security-fixes-mobile CL1).
   { name: 'advisory', domain: 'TOOLS' },
+  // Stack labels: the evidence-based label proposal (PLAN-ai-security-fixes-mobile SL2).
+  { name: 'stack', domain: 'TOOLS' },
   // The enterprise proxy executor daemon.
   { name: 'serve', domain: 'TOOLS' },
   // The self-hosted account server (Elite) as a repo on one machine.

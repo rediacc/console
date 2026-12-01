@@ -6333,6 +6333,28 @@
       ]
     },
     {
+      "name": "stack",
+      "descriptionKey": "commands.stack.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "propose",
+          "descriptionKey": "commands.stack.propose.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "repo-ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
       "name": "version",
       "descriptionKey": "commands.version.description",
       "options": [

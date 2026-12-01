@@ -2422,6 +2422,12 @@ Verify every entry of an advisory feed file under the shipped signing keys and s
 
 > MCP excluded: Stores an advisory feed file from the caller's own disk into the caller's local advisory store.
 
+### rdc stack propose <repo-ref>
+
+Read the running containers of a repository (each image, its running processes and its installed packages) and propose the stack labels this evidence supports, one evidence line each. A document that only mentions a technology is not evidence. No model is called and nothing is stored; labels are approved in the portal. Exits 1 when a container could not be read.
+
+> MCP excluded: The label proposal is approved by the user in the portal (Design D3); an assistant tool that proposes labels without that approval panel would skip the approval.
+
 ### rdc version
 
 Print the CLI version, platform, update channel and the active license: the plan when logged in, "anonymous (FREE per repository)" without a login, and "unknown (server unreachable)" when the account server cannot be reached. The --version flag still prints the bare version.

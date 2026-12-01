@@ -3748,6 +3748,15 @@
         "descriptionShort": "Määra hoidla kohtuekspertiisi jäädvustustase",
         "levelArgument": "Jäädvustustase: basic, standard või full"
       }
+    },
+    "stack": {
+      "description": "Stack-sildid ütlevad Rediaccile, millised turvateated hoidlat puudutavad, et kiire parandus jõuaks esmalt õige meeskonnani ja agent alustaks õigest komponendist. Sildid tulevad kindlast turvateadete komponentide loendist ja neid hoitakse krüpteerimata.",
+      "descriptionShort": "Hoidla stack-sildid",
+      "propose": {
+        "description": "Loeb hoidla töötavaid konteinereid (iga tõmmis, selle töötavad protsessid ja paigaldatud paketid) ning pakub välja stack-sildid, mida need tõendid toetavad, igaühel üks tõendirida. Dokument, mis tehnoloogiat ainult mainib, ei ole tõend. Mudelit ei kutsuta ja midagi ei salvestata; sildid kinnitatakse portaalis. Lõpetab koodiga 1, kui mõnda konteinerit ei õnnestunud lugeda.",
+        "descriptionShort": "Paku hoidla töötavate konteinerite põhjal välja stack-sildid",
+        "repoRefArgument": "Loetav hoidla (name, name:tag, soovi korral @machine)"
+      }
     }
   },
   "docs": {
@@ -4473,5 +4482,10 @@
     "licenseSignatureRefreshFailed": "{{count}} hoidla litsentsil(-itsentsidel) on pärast reneti uuendamist kehtetud allkirjad. Käivita: rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "Masina {{machine}} hoidla {{repo}} litsents jäi puutumata: selle väljastas {{licenseOrigin}}, aga selle konfiguratsiooni kontoserver on {{configOrigin}}. Siit ülekirjutamine katkestab litsentsi uuendusahela. Masina litsentside üleviimiseks serverisse {{configOrigin}} käivita: rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "Saladuse {{name}} nimi ei ole kehtiv keskkonnamuutuja nimi; seanss algab ilma selleta."
+  },
+  "stack": {
+    "proposeNone": "Hoidla {{repo}} töötavad konteinerid ei toeta ühtegi stack-silti.",
+    "proposeIgnored": "Mainitud, kuid ei tööta, seega ei pakutud: {{labels}}",
+    "proposeUnreadable": "{{container}}: protsesse ja pakette ei õnnestunud lugeda; ettepanek on osaline."
   }
 }

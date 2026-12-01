@@ -3748,6 +3748,15 @@
         "descriptionShort": "リポジトリのフォレンジックキャプチャレベルを設定する",
         "levelArgument": "キャプチャレベル: basic、standard、full のいずれか"
       }
+    },
+    "stack": {
+      "description": "スタックラベルは、どのセキュリティアドバイザリがリポジトリに関係するかを Rediacc に伝えます。これにより、緊急の修正がまず適切なチームに届き、エージェントは正しいコンポーネントから作業を始められます。ラベルはアドバイザリのコンポーネントの固定リストから選ばれ、暗号化されずに保存されます。",
+      "descriptionShort": "リポジトリのスタックラベル",
+      "propose": {
+        "description": "リポジトリの実行中のコンテナ (各イメージ、実行中のプロセス、インストール済みのパッケージ) を読み取り、その根拠に裏付けられたスタックラベルを、ラベルごとに根拠 1 行を添えて提案します。技術名に触れているだけのドキュメントは根拠になりません。モデルは呼び出さず、何も保存しません。ラベルはポータルで承認します。読み取れないコンテナがあった場合は 1 で終了します。",
+        "descriptionShort": "リポジトリの実行中のコンテナからスタックラベルを提案",
+        "repoRefArgument": "読み取るリポジトリ (name、name:tag、必要に応じて @machine)"
+      }
     }
   },
   "docs": {
@@ -4473,5 +4482,10 @@
     "licenseSignatureRefreshFailed": "renet更新後、{{count}}個のリポジトリライセンスの署名が無効です。実行してください: rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "{{machine}} 上の {{repo}} のライセンスは変更していません。発行元は {{licenseOrigin}} ですが、この設定のアカウントサーバーは {{configOrigin}} です。ここで上書きすると更新の連鎖が壊れます。このマシンのライセンスを {{configOrigin}} に移すには、次を実行してください: rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "シークレット {{name}} は環境変数名として無効なため、このシークレットなしでセッションを開始します。"
+  },
+  "stack": {
+    "proposeNone": "{{repo}} の実行中のコンテナで裏付けられるスタックラベルはありません。",
+    "proposeIgnored": "言及はあるものの実行されていないため、提案していません: {{labels}}",
+    "proposeUnreadable": "{{container}}: プロセスとパッケージを読み取れませんでした。提案は不完全です。"
   }
 }

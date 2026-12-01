@@ -3748,6 +3748,15 @@
         "descriptionShort": "저장소의 포렌식 캡처 수준 설정",
         "levelArgument": "캡처 수준: basic, standard, full 중 하나"
       }
+    },
+    "stack": {
+      "description": "스택 레이블은 어떤 보안 권고가 리포지토리와 관련되는지 Rediacc에 알려 줍니다. 그래서 긴급 수정이 올바른 팀에 먼저 전달되고 에이전트가 올바른 구성 요소부터 시작합니다. 레이블은 권고 구성 요소의 고정 목록에서 가져오며 암호화되지 않은 상태로 저장됩니다.",
+      "descriptionShort": "리포지토리의 스택 레이블",
+      "propose": {
+        "description": "리포지토리의 실행 중인 컨테이너(각 이미지, 실행 중인 프로세스, 설치된 패키지)를 읽고, 그 근거가 뒷받침하는 스택 레이블을 레이블마다 근거 한 줄과 함께 제안합니다. 기술을 언급만 하는 문서는 근거가 아닙니다. 모델을 호출하지 않으며 아무것도 저장하지 않습니다. 레이블은 포털에서 승인합니다. 읽지 못한 컨테이너가 있으면 1로 종료합니다.",
+        "descriptionShort": "리포지토리의 실행 중인 컨테이너에서 스택 레이블 제안",
+        "repoRefArgument": "읽을 리포지토리(name, name:tag, 선택적으로 @machine)"
+      }
     }
   },
   "docs": {
@@ -4473,5 +4482,10 @@
     "licenseSignatureRefreshFailed": "renet 업데이트 후 {{count}}개의 저장소 라이선스 서명이 유효하지 않습니다. 다음 명령을 실행하세요: rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "{{machine}}의 {{repo}} 라이선스는 변경하지 않았습니다. 발급한 서버: {{licenseOrigin}}, 이 설정의 계정 서버: {{configOrigin}}. 여기서 덮어쓰면 갱신 체인이 끊어집니다. 이 머신의 라이선스를 {{configOrigin}} 서버로 옮기려면 다음을 실행하세요: rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "시크릿 {{name}}의 이름이 유효한 환경 변수 이름이 아니므로 해당 시크릿 없이 세션을 시작합니다."
+  },
+  "stack": {
+    "proposeNone": "{{repo}}의 실행 중인 컨테이너가 뒷받침하는 스택 레이블이 없습니다.",
+    "proposeIgnored": "언급되었지만 실행 중이 아니어서 제안하지 않음: {{labels}}",
+    "proposeUnreadable": "{{container}}: 프로세스와 패키지를 읽지 못했습니다. 제안이 불완전합니다."
   }
 }

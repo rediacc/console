@@ -840,6 +840,11 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpExcludeReason:
       'The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.',
   },
+  // Stack labels (PLAN-ai-security-fixes-mobile SL2).
+  'stack propose': {
+    mcpExcludeReason:
+      'The label proposal is approved by the user in the portal (Design D3); an assistant tool that proposes labels without that approval panel would skip the approval.',
+  },
   'advisory import': {
     mcpExcludeReason:
       "Stores an advisory feed file from the caller's own disk into the caller's local advisory store.",

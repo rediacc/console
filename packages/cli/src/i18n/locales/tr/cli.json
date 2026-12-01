@@ -3748,6 +3748,15 @@
         "descriptionShort": "Bir deponun adli yakalama düzeyini ayarla",
         "levelArgument": "Yakalama düzeyi: basic, standard veya full"
       }
+    },
+    "stack": {
+      "description": "Stack etiketleri, bir deponun hangi güvenlik bildirimlerini ilgilendirdiğini Rediacc'e söyler; böylece acil bir düzeltme önce doğru ekibe ulaşır ve ajan doğru bileşenden başlar. Etiketler sabit bir bildirim bileşenleri listesinden gelir ve şifrelenmeden saklanır.",
+      "descriptionShort": "Bir deponun stack etiketleri",
+      "propose": {
+        "description": "Bir deponun çalışan konteynerlerini (her imaj, çalışan süreçleri ve kurulu paketleri) okur ve bu kanıtın desteklediği stack etiketlerini her biri için bir kanıt satırıyla önerir. Bir teknolojiden yalnızca söz eden bir belge kanıt değildir. Hiçbir model çağrılmaz ve hiçbir şey kaydedilmez; etiketler portalda onaylanır. Bir konteyner okunamazsa 1 ile çıkar.",
+        "descriptionShort": "Bir deponun çalışan konteynerlerinden stack etiketleri öner",
+        "repoRefArgument": "Okunacak depo (name, name:tag, isteğe bağlı @machine)"
+      }
     }
   },
   "docs": {
@@ -4473,5 +4482,10 @@
     "licenseSignatureRefreshFailed": "renet güncellemesinden sonra {{count}} depo lisansının imzası geçersiz. Çalıştırın: rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "{{machine}} üzerindeki {{repo}} lisansına dokunulmadı: lisansı {{licenseOrigin}} verdi, bu yapılandırmanın hesap sunucusu ise {{configOrigin}}. Buradan üzerine yazmak yenileme zincirini bozar. Makinenin lisanslarını {{configOrigin}} hesap sunucusuna taşımak için şunu çalıştırın: rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "{{name}} gizli değerinin adı geçerli bir ortam değişkeni adı değil; oturum onsuz başlıyor."
+  },
+  "stack": {
+    "proposeNone": "{{repo}} deposunun çalışan konteynerleri hiçbir stack etiketini desteklemiyor.",
+    "proposeIgnored": "Adı geçiyor ama çalışmıyor, bu yüzden önerilmedi: {{labels}}",
+    "proposeUnreadable": "{{container}}: süreçler ve paketler okunamadı; öneri eksik."
   }
 }

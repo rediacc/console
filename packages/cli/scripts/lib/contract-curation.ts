@@ -85,6 +85,8 @@ export { EXECUTOR_SERVED } from '@rediacc/shared/cli-contract/executor-served';
  * run instead.
  */
 export const DETACH_EXCLUSIONS: Record<string, string> = {
+  'stack propose':
+    'Runs the container listing and two fixed listings per container from the operator side, so there is no single machine job to detach. Run it without --background.',
   'advisory check':
     'Runs one inspect and up to sixteen probe commands per container across every repository named, from the operator side, so there is no single machine job to detach. Run it without --background.',
   'backup check':

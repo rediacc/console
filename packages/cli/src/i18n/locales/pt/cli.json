@@ -3748,6 +3748,15 @@
         "descriptionShort": "Definir o nível de captura forense de um repositório",
         "levelArgument": "Nível de captura: basic, standard ou full"
       }
+    },
+    "stack": {
+      "description": "As etiquetas de stack dizem ao Rediacc quais avisos de segurança afetam um repositório, para que uma correção urgente chegue primeiro à equipe certa e o agente comece pelo componente certo. Elas vêm de uma lista fixa de componentes de avisos e são guardadas sem criptografia.",
+      "descriptionShort": "Etiquetas de stack de um repositório",
+      "propose": {
+        "description": "Lê os contêineres em execução de um repositório (cada imagem, seus processos ativos e seus pacotes instalados) e propõe as etiquetas de stack que essa evidência sustenta, com uma linha de evidência cada. Um documento que apenas menciona uma tecnologia não é evidência. Nenhum modelo é chamado e nada é salvo; as etiquetas são aprovadas no portal. Sai com 1 quando um contêiner não pôde ser lido.",
+        "descriptionShort": "Propor etiquetas de stack a partir dos contêineres em execução",
+        "repoRefArgument": "Repositório a ler (name, name:tag, opcionalmente @machine)"
+      }
     }
   },
   "docs": {
@@ -4473,5 +4482,10 @@
     "licenseSignatureRefreshFailed": "{{count}} licença(s) de repositório têm assinaturas inválidas após atualização do renet. Execute: rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "A licença de {{repo}} em {{machine}} foi deixada intacta: foi emitida por {{licenseOrigin}}, e o servidor de conta desta configuração é {{configOrigin}}. Substituí-la a partir daqui quebra a sua cadeia de renovação. Para mover as licenças da máquina para {{configOrigin}}, execute: rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "O segredo {{name}} não tem um nome de variável de ambiente válido; a sessão inicia sem ele."
+  },
+  "stack": {
+    "proposeNone": "Nenhuma etiqueta de stack é sustentada pelos contêineres em execução de {{repo}}.",
+    "proposeIgnored": "Mencionado, mas não em execução, por isso não proposto: {{labels}}",
+    "proposeUnreadable": "{{container}}: não foi possível ler os processos e pacotes; a proposta está incompleta."
   }
 }

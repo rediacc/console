@@ -3748,6 +3748,15 @@
         "descriptionShort": "设置仓库的取证捕获级别",
         "levelArgument": "捕获级别：basic、standard 或 full"
       }
+    },
+    "stack": {
+      "description": "技术栈标签告诉 Rediacc 哪些安全公告与某个仓库相关，使紧急修复先送达正确的团队，代理也能从正确的组件着手。标签来自固定的公告组件列表，并以未加密形式存储。",
+      "descriptionShort": "仓库的技术栈标签",
+      "propose": {
+        "description": "读取仓库中正在运行的容器（每个镜像、其运行中的进程和已安装的软件包），并提出这些证据所支持的技术栈标签，每个标签附一行证据。仅提及某项技术的文档不算证据。不调用任何模型，也不保存任何内容；标签在门户中批准。若有容器无法读取，以 1 退出。",
+        "descriptionShort": "根据仓库运行中的容器提出技术栈标签",
+        "repoRefArgument": "要读取的仓库（name、name:tag，可选 @machine）"
+      }
     }
   },
   "docs": {
@@ -4473,5 +4482,10 @@
     "licenseSignatureRefreshFailed": "renet 更新后，{{count}} 个仓库许可证签名无效。请运行：rdc plan refresh -m <machine>",
     "licenseForeignOriginSkipped": "{{machine}} 上 {{repo}} 的许可证保持不变：它由 {{licenseOrigin}} 签发，而此配置的账户服务器是 {{configOrigin}}。从这里覆盖会破坏其续期链。要把该机器的许可证迁移到 {{configOrigin}}，请运行：rdc plan refresh -m {{machine}} --adopt-origin",
     "secretNameSkipped": "密钥 {{name}} 不是有效的环境变量名，会话将在没有它的情况下启动。"
+  },
+  "stack": {
+    "proposeNone": "{{repo}} 运行中的容器不支持任何技术栈标签。",
+    "proposeIgnored": "被提及但未运行，因此未提出：{{labels}}",
+    "proposeUnreadable": "{{container}}：无法读取进程和软件包；提议不完整。"
   }
 }

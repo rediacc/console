@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3491,
-    "sourceCommit": "c1db8ce3667bf4c6543f58eda638279aad6b278c"
+    "keyCount": 3499,
+    "sourceCommit": "65a989e02303cda3a8b49c35d95fcd429e543a45"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -2520,6 +2520,11 @@
     "commands.shortcuts.run.executingLocal": "953572c5",
     "commands.shortcuts.run.failedLocal": "946fa015",
     "commands.shortcuts.trace.description": "686c9eca",
+    "commands.stack.description": "2dfa3a94",
+    "commands.stack.descriptionShort": "7c16ec28",
+    "commands.stack.propose.description": "156e893f",
+    "commands.stack.propose.descriptionShort": "63eb30b0",
+    "commands.stack.propose.repoRefArgument": "5e342b3e",
     "commands.subscription.activation.status.activations": "f14b27a7",
     "commands.subscription.activation.status.active": "da191e37",
     "commands.subscription.activation.status.header": "e1a5d804",
@@ -3481,6 +3486,9 @@
     "services.prune.noOrphaned": "e5b06620",
     "services.prune.refusingPrune": "1741d03c",
     "services.prune.unreadableConfigs": "15b36aa6",
+    "stack.proposeIgnored": "6d7a45cb",
+    "stack.proposeNone": "da0d5c8c",
+    "stack.proposeUnreadable": "c97d7213",
     "status.cancelled": "7b047964",
     "timing.step.activating": "293a3739",
     "timing.step.configLoaded": "d061ecb5",

@@ -3748,6 +3748,15 @@
         "descriptionShort": "Remove a cloud provider configuration",
         "success": "Cloud provider \"{{name}}\" removed"
       }
+    },
+    "stack": {
+      "description": "Stack labels tell Rediacc which security advisories concern a repository, so an urgent fix reaches the right team first and the agent starts from the right component. Labels come from a predefined list of advisory components and are stored unencrypted.",
+      "descriptionShort": "Stack labels of a repository",
+      "propose": {
+        "description": "Read the running containers of a repository (each image, its running processes and its installed packages) and propose the stack labels this evidence supports, one evidence line each. A document that only mentions a technology is not evidence. No model is called and nothing is stored; labels are approved in the portal. Exits 1 when a container could not be read.",
+        "descriptionShort": "Propose stack labels from a repository's running containers",
+        "repoRefArgument": "Repository to read (name, name:tag, optionally @machine)"
+      }
     }
   },
   "help": {
@@ -4473,5 +4482,10 @@
       "refusingPrune": "Refusing to prune: these configs may reference protected GUIDs. Use --force to override.",
       "noOrphaned": "No orphaned entries found"
     }
+  },
+  "stack": {
+    "proposeNone": "No stack label is supported by the running containers of {{repo}}.",
+    "proposeIgnored": "Mentioned but not running, so not proposed: {{labels}}",
+    "proposeUnreadable": "{{container}}: the processes and packages could not be read; the proposal is partial."
   }
 }

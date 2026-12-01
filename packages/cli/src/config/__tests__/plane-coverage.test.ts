@@ -167,8 +167,9 @@ describe('command plane coverage', () => {
     // 241 -> 242, other 56 -> 57: `auth status` reads the local token and the active config and reaches no machine (PLAN-cli-vocabulary C1).
     // 242 -> 246, machine 127 -> 128, other 57 -> 60: `advisory list|show|import` read the signed advisory feed and the locally imported feed files; `advisory check` runs the probe spec over the repository's Docker daemon (PLAN-ai-security-fixes-mobile CL1).
     // 246 -> 250, machine 128 -> 132: `repo freeze|thaw` and `repo route switch|reset` run the repository_freeze, repository_thaw, repository_route_switch and repository_route_reset renet functions on the repository's machine (PLAN-ai-security-fixes-mobile RV3, RV4).
-    expect(COMMANDS.length).toBe(250);
-    expect(counts).toEqual({ config: 58, machine: 132, other: 60 });
+    // 250 -> 251, machine 132 -> 133: `stack propose` reads the repository's containers through renet's container_list and container_exec (PLAN-ai-security-fixes-mobile SL2).
+    expect(COMMANDS.length).toBe(251);
+    expect(counts).toEqual({ config: 58, machine: 133, other: 60 });
   });
 
   it('records the interactive commands', () => {
@@ -233,7 +234,8 @@ describe('command plane coverage', () => {
     // 119 -> 121: `vscode expose|unexpose` (PLAN-vscode-browser-exposure V3).
     // 121 -> 122: `advisory check` runs the probe spec over the repository's Docker daemon (PLAN-ai-security-fixes-mobile CL1).
     // 122 -> 126: `repo freeze|thaw` and `repo route switch|reset` (PLAN-ai-security-fixes-mobile RV3, RV4).
-    expect(machineNonInteractive.length).toBe(126);
+    // 126 -> 127: `stack propose` (PLAN-ai-security-fixes-mobile SL2).
+    expect(machineNonInteractive.length).toBe(127);
   });
 
   it('plane and interactive entries all point at real commands', () => {
