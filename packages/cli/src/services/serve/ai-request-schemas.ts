@@ -125,6 +125,13 @@ export const ChatRequestSchema = z.object({
    * executor keeps what it holds.
    */
   allowances: z.array(AllowanceSchema).max(MAX_ALLOWANCES).optional(),
+  /**
+   * The owner of a conversation another member shared read+reply with the caller (console-ai.ts
+   * adds it; the page's own request schema refuses the field). The turn's messages are sealed
+   * under the owner's user id, the AAD every reader of the conversation opens them with
+   * (PLAN-chat-sync-share Design 8); absent, the caller owns the conversation.
+   */
+  conversationOwner: z.strictObject({ userId: z.string().min(1).max(128) }).optional(),
   /** The single-use forensics read ticket the Investigate page minted for this turn (D8). */
   forensicsTicket: z.string().min(1).max(2048).optional(),
   /** The conversation's effort choice; overrides the profile's `effort` for this turn. */

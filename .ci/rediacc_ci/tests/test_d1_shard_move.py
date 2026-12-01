@@ -248,6 +248,7 @@ def test_forensics_tables_move_with_the_org(table: str, template: pathlib.Path) 
         "user_ai_preferences",
         "ai_suggestion_dismissals",
         "ai_conversation_allowances",
+        "ai_conversation_shares",
         "ai_usage_calls",
         "ai_usage_daily",
     ],

@@ -21,9 +21,11 @@ import {
   pathKeyOfTool,
   replyFold,
   transcriptOf,
+  turnRecordOf,
   withinSummaryBudget,
 } from '../ai-chat-history.js';
-import type { ChatRequestMessage } from '../ai-request-schemas.js';
+import { type ChatRequestMessage, ChatRequestSchema } from '../ai-request-schemas.js';
+import type { AiChatRecording } from '../ai-route-types.js';
 
 const USAGE = {
   inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined },
@@ -462,5 +464,48 @@ describe('a later turn knows what an earlier one ran (operator report 2026-12-01
     expect(summary.startsWith('row-0  running\nrow-1  running')).toBe(true);
     expect(summary).toMatch(/\[\+\d+ more lines\]$/);
     expect(runSummaryOf('  \n')).toBeUndefined();
+  });
+});
+
+describe('a turn in a conversation shared read+reply (PLAN-chat-sync-share Design 8)', () => {
+  const principal = {
+    userId: 'member-2',
+    orgId: 'org-1',
+    teamId: 'team-1',
+    userEmail: 'm@example.com',
+    orgRole: 'member',
+    tokenId: 'tok-2',
+  } as Parameters<typeof turnRecordOf>[1];
+  const key = { cekGeneration: 1, cek: () => Promise.resolve(new Uint8Array(32)) };
+
+  function recordedTurn(body: Record<string, unknown>) {
+    const opened: unknown[] = [];
+    const recording = {
+      keyOf: () => key,
+      transcripts: {
+        opening: (turn: unknown) => {
+          opened.push(turn);
+          return Promise.resolve();
+        },
+        reply: () => Promise.resolve(),
+      },
+    } as unknown as AiChatRecording;
+    const parsed = ChatRequestSchema.parse({
+      conversationId: 'conv-1',
+      messages: [{ role: 'user', content: 'hello' }],
+      ...body,
+    });
+    void turnRecordOf(recording, principal, {} as never, parsed, undefined).opening();
+    return opened[0] as { ownerUserId?: string; principal: { userId: string } };
+  }
+
+  it('carries the owner the account named into the transcript turn, the principal unchanged', () => {
+    const turn = recordedTurn({ conversationOwner: { userId: 'owner-1' } });
+    expect(turn.ownerUserId).toBe('owner-1');
+    expect(turn.principal.userId).toBe('member-2');
+  });
+
+  it('control: a turn with no owner named seals under the principal', () => {
+    expect(recordedTurn({}).ownerUserId).toBeUndefined();
   });
 });

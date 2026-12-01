@@ -347,6 +347,7 @@ export function turnRecordOf(
     conversationId: body.conversationId,
     messages: transcriptOf(body, principal.userId),
     key,
+    ...(body.conversationOwner ? { ownerUserId: body.conversationOwner.userId } : {}),
   };
   return {
     opening: () => recording.transcripts.opening(turn),

@@ -422,6 +422,39 @@ describe('AI transcripts', () => {
     expect(root).toMatch(/^m[0-9a-f]{32}$/);
   });
 
+  it("seals a shared conversation's turn under its owner, so the owner opens it and the writer's AAD does not", async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const shared: TranscriptTurn = {
+      ...turn([{ role: 'user', content: 'restart the mail repo' }]),
+      ownerUserId: 'owner-9',
+    };
+    await transcripts.opening(shared);
+    await transcripts.reply(shared, 'Restarted.', 'model-a');
+    // The ids do not depend on who writes: the owner's own turns compute the same ones.
+    const root = transcriptMessageId(
+      transcriptIdKey(CEK),
+      'conv-1',
+      null,
+      'user',
+      'restart the mail repo'
+    );
+    expect(posted[0]?.messageId).toBe(root);
+    // The on-behalf token is still the writer's own.
+    expect(posted.map((p) => p.onBehalfOfTokenId)).toEqual(['tok-1', 'tok-1']);
+    const place = { messageId: posted[1]?.messageId as string, parentId: root, seq: 1 };
+    const owner = { orgId: 'org-1', userId: 'owner-9', conversationId: 'conv-1', cekGeneration: 2 };
+    expect(await openAiMessage(CEK, owner, place, posted[1]?.body as string)).toEqual({
+      role: 'assistant',
+      text: 'Restarted.',
+      model: 'model-a',
+    });
+    // Control: the writer's own AAD no longer opens it.
+    await expect(
+      openAiMessage(CEK, { ...owner, userId: 'user-1' }, place, posted[1]?.body as string)
+    ).rejects.toThrow();
+  });
+
   it("seals a user message's author with it, and the id ignores the author", async () => {
     const { posted, fetchImpl } = capture();
     const transcripts = new AiTranscripts(recorderOn(fetchImpl));

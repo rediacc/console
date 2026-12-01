@@ -322,6 +322,7 @@ ORG_KEYED = (
     "user_ai_preferences",
     "ai_suggestion_dismissals",
     "ai_conversation_allowances",
+    "ai_conversation_shares",
     "ai_usage_calls",
     "ai_usage_daily",
 )

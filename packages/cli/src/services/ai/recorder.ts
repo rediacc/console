@@ -49,6 +49,11 @@ export const AI_MESSAGE_ATTEMPTS = 3;
 export interface AiMessageRecord {
   principal: SessionPrincipal;
   conversationId: string;
+  /**
+   * The conversation's owner when the principal writes into a conversation shared with them
+   * read+reply: the sealed values' AAD names the owner, so every reader opens them alike.
+   */
+  ownerUserId?: string;
   /** Minted when absent. */
   messageId?: string;
   /** The message this one answers or replaces a sibling under; null for a conversation's root. */
@@ -166,7 +171,7 @@ async function sealedWrite(
 ) {
   const ctx = {
     orgId: message.principal.orgId,
-    userId: message.principal.userId,
+    userId: message.ownerUserId ?? message.principal.userId,
     conversationId: message.conversationId,
     cekGeneration: message.cekGeneration,
   };
@@ -311,6 +316,8 @@ export interface TranscriptMessage {
 export interface TranscriptTurn {
   principal: SessionPrincipal;
   conversationId: string;
+  /** The owner of a conversation shared read+reply with the principal; absent for the principal's own. */
+  ownerUserId?: string;
   /** The transcript so far, the user's message last. */
   messages: readonly TranscriptMessage[];
   key: TranscriptKey;
@@ -482,6 +489,7 @@ export class AiTranscripts {
     return this.recorder.record({
       principal: turn.principal,
       conversationId: turn.conversationId,
+      ...(turn.ownerUserId ? { ownerUserId: turn.ownerUserId } : {}),
       messageId: place.id,
       parentId: place.parentId,
       seq: place.seq,
