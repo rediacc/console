@@ -54,6 +54,47 @@ function partLines(part: ScriptPart): { lines: StreamLine[]; ends: boolean } {
   };
 }
 
+/** Whether a part is an approval-held call the resume turn names as approved. */
+function isResumedCall(part: ScriptPart, resumed: ReadonlySet<string>): boolean {
+  return (
+    part.type === 'tool-call' && part.outcome.kind === 'approval' && resumed.has(part.toolCallId)
+  );
+}
+
+/** The tool call and result an approved held call renders as on its resume turn. */
+function resumedCallLines(part: ScriptPart): StreamLine[] {
+  if (part.type !== 'tool-call') return [];
+  const { toolCallId, toolName: name, input } = part;
+  return [
+    aiLine({ type: 'tool_call', toolCallId, name, input }),
+    aiLine({ type: 'tool_result', toolCallId, ok: true, output: 'scripted: approved and ran' }),
+  ];
+}
+
+/**
+ * Appends one step's lines to `lines`. Returns whether a part ended the turn and whether the
+ * walk is still skipping toward the held call.
+ */
+function appendStepLines(
+  step: ScriptStep,
+  resumed: ReadonlySet<string>,
+  lines: StreamLine[],
+  skippingIn: boolean
+): { ended: boolean; skipping: boolean } {
+  let skipping = skippingIn;
+  for (const part of step.parts) {
+    if (isResumedCall(part, resumed)) {
+      lines.push(...resumedCallLines(part));
+      skipping = false;
+    } else if (!skipping) {
+      const rendered = partLines(part);
+      lines.push(...rendered.lines);
+      if (rendered.ends) return { ended: true, skipping };
+    }
+  }
+  return { ended: false, skipping };
+}
+
 /**
  * The lines of every step up to an approval request, with the token totals and finish reason.
  * A resume turn (`resumed` names the approved held calls) starts after the held call, as the
@@ -65,42 +106,13 @@ function stepLines(steps: ScriptStep[], resumed: ReadonlySet<string> = new Set()
   let outputTokens = 0;
   // Skip up to the held call only when the script holds one of the resumed calls; a resume naming
   // no held call of this script renders the script as a fresh turn rather than an empty one.
-  const holdsResumed = steps.some((step) =>
-    step.parts.some(
-      (part) =>
-        part.type === 'tool-call' &&
-        part.outcome.kind === 'approval' &&
-        resumed.has(part.toolCallId)
-    )
-  );
-  let skipping = holdsResumed;
+  let skipping = steps.some((step) => step.parts.some((part) => isResumedCall(part, resumed)));
   for (const step of steps) {
     inputTokens += step.usage.inputTokens;
     outputTokens += step.usage.outputTokens;
-    for (const part of step.parts) {
-      if (
-        part.type === 'tool-call' &&
-        part.outcome.kind === 'approval' &&
-        resumed.has(part.toolCallId)
-      ) {
-        const { toolCallId, toolName: name, input } = part;
-        lines.push(
-          aiLine({ type: 'tool_call', toolCallId, name, input }),
-          aiLine({
-            type: 'tool_result',
-            toolCallId,
-            ok: true,
-            output: 'scripted: approved and ran',
-          })
-        );
-        skipping = false;
-        continue;
-      }
-      if (skipping) continue;
-      const rendered = partLines(part);
-      lines.push(...rendered.lines);
-      if (rendered.ends) return { lines, inputTokens, outputTokens, reason: 'approval_required' };
-    }
+    const result = appendStepLines(step, resumed, lines, skipping);
+    if (result.ended) return { lines, inputTokens, outputTokens, reason: 'approval_required' };
+    skipping = result.skipping;
   }
   return { lines, inputTokens, outputTokens, reason: steps.at(-1)?.finish ?? DEFAULT_FINISH };
 }

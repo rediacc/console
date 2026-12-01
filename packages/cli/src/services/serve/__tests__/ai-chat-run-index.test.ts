@@ -52,7 +52,12 @@ const principal = { userId: 'u1', orgId: 'o1', userEmail: 'u1@customer.test' };
 const CEK = new Uint8Array(32).fill(7);
 
 function fakeIndex() {
-  const handle = { runId: '', step: vi.fn(), job: vi.fn(), end: vi.fn(() => Promise.resolve()) };
+  const handle = {
+    runId: '',
+    step: vi.fn(),
+    job: vi.fn(),
+    end: vi.fn((_result: unknown) => Promise.resolve()),
+  };
   const begin = vi.fn((run: { runId?: string }) => {
     handle.runId = run.runId ?? 'minted';
     return handle;

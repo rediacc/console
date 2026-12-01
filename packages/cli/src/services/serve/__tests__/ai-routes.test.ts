@@ -201,8 +201,9 @@ function app(config: RdcConfig, options: AppOptions = {}): Hono {
       modes: options.modes ?? {
         set: (_p, conversationId, mode) => modes.push({ conversationId, mode }),
         get: () => 'ask',
-        allow: () => ({ id: 'a', pathKey: '', repo: null, scope: 'all', createdAt: '' }),
+        allow: () => ({ id: 'a', pathKey: '', repos: '*', createdAt: '' }),
         allows: () => false,
+        restoreAllowances: () => undefined,
         revoke: () => false,
         recordApproved: () => undefined,
         approvals: () => ({ approved: [], allowances: [] }),

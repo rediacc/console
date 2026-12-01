@@ -273,8 +273,10 @@ describe('a grand-repo create by the agent (decide() rule 7)', () => {
   it('control: on an ops-VM machine Skip mode runs it with no grant', async () => {
     const { runs, run } = recorder();
     const config = configWith(GRAND_OK);
-    config.resources.machines = {
-      ...config.resources.machines,
+    const resources = config.resources ?? {};
+    config.resources = resources;
+    resources.machines = {
+      ...resources.machines,
       'ops-1': { ip: '192.168.111.11', user: 'dev', port: 22 },
     };
     const ctx = contextOf({ run, config, gate: modeGate('skip') });
