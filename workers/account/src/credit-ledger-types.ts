@@ -1,0 +1,128 @@
+import type { AiPriceTier } from '../../../packages/shared/src/ai-credits/index.js';
+
+/**
+ * Types, defaults, schema and small value checks of the per-org AI credit
+ * ledger, split out of credit-ledger.ts to stay under the max-lines budget.
+ * credit-ledger.ts re-exports the public names, so importers keep one path.
+ */
+
+export const DEFAULT_MAX_STREAMS = 3;
+export const DEFAULT_CONVERSATION_TOKEN_CAP = 200_000;
+export const DEFAULT_LOOP_DEPTH = 40;
+/** 20 USD of credit per org per UTC day; D5 names the cap without a number. */
+export const DEFAULT_DAILY_CREDIT_CAP = 20_000;
+/** A reservation uncommitted after this long is committed in full by the alarm (D6). */
+export const RESERVATION_TTL_MS = 10 * 60 * 1000;
+/** How long after a failed history write the alarm retries the rows still waiting (the outbox). */
+export const HISTORY_RETRY_MS = 60 * 1000;
+/** Outbox rows retried per flush, so one flush stays inside an invocation's subrequest budget. */
+export const HISTORY_FLUSH_BATCH = 25;
+export const HISTORY_FLUSH_MAX_MISSES = 3;
+/** How long a read of the global pause (D10) is trusted. */
+export const PAUSE_CACHE_MS = 30 * 1000;
+
+export interface LedgerLimits {
+  maxStreams: number;
+  conversationTokenCap: number;
+  loopDepth: number;
+  dailyCreditCap: number;
+}
+
+export const DEFAULT_LIMITS: LedgerLimits = {
+  maxStreams: DEFAULT_MAX_STREAMS,
+  conversationTokenCap: DEFAULT_CONVERSATION_TOKEN_CAP,
+  loopDepth: DEFAULT_LOOP_DEPTH,
+  dailyCreditCap: DEFAULT_DAILY_CREDIT_CAP,
+};
+
+/** The slice of the Durable Object `SqlStorage` the core uses. */
+export interface LedgerSql {
+  exec(query: string, ...bindings: unknown[]): { toArray(): Record<string, unknown>[] };
+}
+
+export type RefusalCode =
+  | 'PLAN_NOT_ENTITLED'
+  | 'ORG_BLOCKED'
+  | 'GLOBAL_PAUSED'
+  | 'MODEL_NOT_ALLOWED'
+  | 'INSUFFICIENT_CREDITS'
+  | 'DAILY_CAP'
+  | 'TOO_MANY_STREAMS'
+  | 'CONVERSATION_TOKEN_CAP'
+  | 'LOOP_DEPTH';
+
+export interface ReserveRequest {
+  reservationId: string;
+  userId: string;
+  conversationId: string;
+  model: string;
+  bodyBytes: number;
+  maxTokens?: number;
+}
+
+export type ReserveAnswer =
+  | { ok: true; reservationId: string; credits: number; maxTokens: number; priceVersion: number }
+  | { ok: false; code: RefusalCode };
+
+export interface TokenCounts {
+  promptTokens: number;
+  completionTokens: number;
+  /** Prompt tokens read from the provider's prompt cache, priced at the row's cache read rate. */
+  cacheReadTokens?: number;
+  /** Prompt tokens written to the provider's prompt cache, priced at the row's cache write rate. */
+  cacheWriteTokens?: number;
+}
+
+/** One committed change, as `ai_credit_ledger` takes it (private/account/src/db/schema.ts). */
+export interface HistoryRow {
+  kind: 'commit';
+  credits: number;
+  lotId: string | null;
+  reservationId: string;
+  userId: string;
+  conversationId: string;
+  model: string;
+  tier: AiPriceTier;
+  inputTokens: number;
+  outputTokens: number;
+  priceVersion: number;
+  createdAt: string;
+}
+
+export type CommitAnswer =
+  | { ok: true; charged: number; balance: number; history: HistoryRow }
+  | { ok: false; code: 'RESERVATION_UNKNOWN' };
+
+export interface GrantLot {
+  id: string;
+  credits: number;
+  expiresAt: string;
+  paymentReference: string;
+}
+
+export const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS lots (id TEXT PRIMARY KEY, credits_granted INTEGER NOT NULL, credits_remaining INTEGER NOT NULL, expires_at TEXT NOT NULL, payment_reference TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS reservations (id TEXT PRIMARY KEY, credits INTEGER NOT NULL, user_id TEXT NOT NULL, conversation_id TEXT NOT NULL, model TEXT NOT NULL, tier TEXT NOT NULL, est_tokens INTEGER NOT NULL, price_version INTEGER NOT NULL, created_ms INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS daily (day TEXT PRIMARY KEY, credits INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY, tokens INTEGER NOT NULL, calls INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS history_outbox (id TEXT PRIMARY KEY, org_id TEXT NOT NULL, row_json TEXT NOT NULL)`,
+] as const;
+
+export function wholeCount(value: unknown): boolean {
+  return Number.isInteger(value) && (value as number) >= 0;
+}
+
+export function validUsage(usage: TokenCounts | undefined): usage is TokenCounts {
+  return (
+    usage !== undefined &&
+    wholeCount(usage.promptTokens) &&
+    wholeCount(usage.completionTokens) &&
+    (usage.cacheReadTokens === undefined || wholeCount(usage.cacheReadTokens)) &&
+    (usage.cacheWriteTokens === undefined || wholeCount(usage.cacheWriteTokens))
+  );
+}
+
+export function num(value: unknown): number {
+  return typeof value === 'number' ? value : Number(value ?? 0);
+}

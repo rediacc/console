@@ -1,0 +1,243 @@
+/**
+ * `AiEgress` commit and release (agent/plans/PLAN-console-ai-credits.md D6, D7): the usage commit, the abort release and the `ai.internal` intercept registered beside `account.internal`. The allowlist, reserve and forward cases are in ai-egress.test.ts.
+ */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('cloudflare:workers', () => ({
+  WorkerEntrypoint: class {
+    constructor(
+      protected ctx: unknown,
+      protected env: unknown
+    ) {}
+  },
+}));
+
+import { AI_COMPAT_PATH, AI_CONVERSATION_HEADER, AI_USER_HEADER } from '../ai-egress';
+import { AI_EGRESS_HOST, registerEgress } from '../org-executor-support';
+import { chat, codeOf, ORG, setup, valid } from './helpers/ai-egress-harness';
+
+beforeEach(() => {
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('AiEgress commit and release', () => {
+  it('commits the usage of a JSON answer once and returns the answer untouched', async () => {
+    const { egress, calls, settle } = setup();
+    const response = await egress.fetch(chat(valid()));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      choices: [],
+      usage: { prompt_tokens: 12, completion_tokens: 34 },
+    });
+    await settle();
+    expect(calls.commits).toHaveLength(1);
+    expect(calls.commits[0]).toMatchObject({
+      orgId: ORG,
+      usage: { promptTokens: 12, completionTokens: 34 },
+    });
+    expect(calls.releases).toHaveLength(0);
+  });
+
+  it('commits the prompt cache reads and writes a stream reported', async () => {
+    const { egress, calls, settle } = setup({
+      upstream: () =>
+        new Response(
+          'data: {"choices":[],"usage":{"prompt_tokens":900,"completion_tokens":9,"prompt_tokens_details":{"cached_tokens":800,"cache_write_tokens":50}}}\n\ndata: [DONE]\n\n',
+          { status: 200, headers: { 'content-type': 'text/event-stream' } }
+        ),
+    });
+    await (await egress.fetch(chat(valid({ stream: true })))).text();
+    await settle();
+    expect(calls.commits[0]?.usage).toEqual({
+      promptTokens: 900,
+      completionTokens: 9,
+      cacheReadTokens: 800,
+      cacheWriteTokens: 50,
+    });
+  });
+
+  it('control: a fractional cache count is dropped, the prompt tokens still committed', async () => {
+    const { egress, calls, settle } = setup({
+      upstream: () =>
+        Response.json({
+          choices: [],
+          usage: {
+            prompt_tokens: 9,
+            completion_tokens: 1,
+            prompt_tokens_details: { cached_tokens: 1.5 },
+          },
+        }),
+    });
+    await (await egress.fetch(chat(valid()))).text();
+    await settle();
+    expect(calls.commits[0]?.usage).toEqual({ promptTokens: 9, completionTokens: 1 });
+  });
+  it('commits in full (usage dropped) when a JSON answer outgrows the usage buffer, and passes it through whole', async () => {
+    const filler = 'x'.repeat(4 * 1024 * 1024 + 1024);
+    const answer = JSON.stringify({
+      choices: [{ message: { content: filler } }],
+      usage: { prompt_tokens: 5, completion_tokens: 6 },
+    });
+    const { egress, calls, settle } = setup({
+      upstream: () => new Response(answer, { headers: { 'content-type': 'application/json' } }),
+    });
+    const response = await egress.fetch(chat(valid()));
+    expect((await response.text()).length).toBe(answer.length);
+    await settle();
+    expect(calls.commits).toHaveLength(1);
+    expect(calls.commits[0]).not.toHaveProperty('usage');
+    expect(calls.releases).toHaveLength(0);
+  });
+
+  const sse = (lines: string[]) =>
+    new Response(`${lines.join('\n\n')}\n\n`, {
+      headers: { 'content-type': 'text/event-stream' },
+    });
+
+  it('commits the last usage chunk of a stream, split across reads', async () => {
+    const encoder = new TextEncoder();
+    const text =
+      'data: {"choices":[{"delta":{"content":"a"}}]}\n\n' +
+      'data: {"choices":[],"usage":{"prompt_tokens":7,"completion_tokens":9}}\n\n' +
+      'data: [DONE]\n\n';
+    const bytes = encoder.encode(text);
+    const cut = 70;
+    const { egress, calls, settle } = setup({
+      upstream: () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(bytes.slice(0, cut));
+              controller.enqueue(bytes.slice(cut));
+              controller.close();
+            },
+          }),
+          { headers: { 'content-type': 'text/event-stream' } }
+        ),
+    });
+    const response = await egress.fetch(chat(valid({ stream: true })));
+    expect(await response.text()).toBe(text);
+    await settle();
+    expect(calls.commits).toHaveLength(1);
+    expect(calls.commits[0]?.usage).toEqual({ promptTokens: 7, completionTokens: 9 });
+  });
+
+  it('commits in full (no usage) when a stream ends without a usage chunk', async () => {
+    const { egress, calls, settle } = setup({
+      upstream: () => sse(['data: {"choices":[{"delta":{"content":"a"}}]}', 'data: [DONE]']),
+    });
+    await (await egress.fetch(chat(valid({ stream: true })))).text();
+    await settle();
+    expect(calls.commits).toHaveLength(1);
+    expect(calls.commits[0]).not.toHaveProperty('usage');
+  });
+
+  it('commits once with the usage seen so far when the container cancels the stream', async () => {
+    const encoder = new TextEncoder();
+    const { egress, calls, settle } = setup({
+      upstream: () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(
+                encoder.encode(
+                  'data: {"choices":[],"usage":{"prompt_tokens":3,"completion_tokens":1}}\n\n'
+                )
+              );
+            },
+          }),
+          { headers: { 'content-type': 'text/event-stream' } }
+        ),
+    });
+    const response = await egress.fetch(chat(valid({ stream: true })));
+    const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+    await reader.read();
+    await reader.cancel();
+    await settle();
+    expect(calls.commits).toHaveLength(1);
+    expect(calls.commits[0]?.usage).toEqual({ promptTokens: 3, completionTokens: 1 });
+  });
+
+  it('passes the request abort signal to the gateway fetch', async () => {
+    let signal: AbortSignal | undefined;
+    const { egress } = setup({
+      upstream: (request) => {
+        signal = request.signal;
+        return Response.json({});
+      },
+    });
+    const controller = new AbortController();
+    const request = new Request(`http://ai.internal${AI_COMPAT_PATH}`, {
+      method: 'POST',
+      headers: { [AI_USER_HEADER]: 'user-1', [AI_CONVERSATION_HEADER]: 'conv-1' },
+      body: JSON.stringify(valid()),
+      signal: controller.signal,
+    });
+    await egress.fetch(request);
+    controller.abort();
+    expect(signal?.aborted).toBe(true);
+  });
+
+  it('releases the reservation and answers 502 when the gateway cannot be reached', async () => {
+    const { egress, calls, settle } = setup({
+      upstream: () => Promise.reject(new Error('connect failed')),
+    });
+    const response = await egress.fetch(chat(valid()));
+    expect(response.status).toBe(502);
+    expect(await codeOf(response)).toBe('upstream-unreachable');
+    await settle();
+    expect(calls.releases).toHaveLength(1);
+    expect(calls.commits).toHaveLength(0);
+  });
+
+  it('releases the reservation and passes a gateway error status through', async () => {
+    const { egress, calls, settle } = setup({
+      upstream: () => new Response('{"error":"rate"}', { status: 429 }),
+    });
+    const response = await egress.fetch(chat(valid()));
+    expect(response.status).toBe(429);
+    await settle();
+    expect(calls.releases).toHaveLength(1);
+    expect(calls.commits).toHaveLength(0);
+  });
+});
+
+describe('the ai.internal intercept', () => {
+  function intercepts(exported: Record<string, unknown>) {
+    const registered: { host: string; binding: unknown }[] = [];
+    const container = {
+      interceptOutboundHttp: (host: string, binding: unknown) => {
+        registered.push({ host, binding });
+        return Promise.resolve();
+      },
+    };
+    const ctx = { id: { toString: () => 'id:x' }, exports: exported };
+    return { registered, run: () => registerEgress(ctx as never, container as never, ORG, 0) };
+  }
+
+  it('registers ai.internal to AiEgress beside account.internal, with the same props', async () => {
+    const account = vi.fn((options: { props: unknown }) => ({ via: 'account', ...options }));
+    const ai = vi.fn((options: { props: unknown }) => ({ via: 'ai', ...options }));
+    const { registered, run } = intercepts({ AccountEgress: account, AiEgress: ai });
+    await run();
+    expect(registered.map((entry) => entry.host).sort((a, b) => a.localeCompare(b))).toEqual([
+      'account.internal',
+      AI_EGRESS_HOST,
+    ]);
+    expect(AI_EGRESS_HOST).toBe('ai.internal');
+    const props = { orgId: ORG, placement: 0, containerId: 'id:x' };
+    expect(account).toHaveBeenCalledWith({ props });
+    expect(ai).toHaveBeenCalledWith({ props });
+  });
+
+  it('still fails the start when AccountEgress is missing', async () => {
+    const { run } = intercepts({ AiEgress: vi.fn() });
+    await expect(run()).rejects.toThrow('egress-entrypoint-missing');
+  });
+});
