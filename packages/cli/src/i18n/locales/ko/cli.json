@@ -1,8 +1,52 @@
 {
+  "advisory": {
+    "checkHeader": "{{id}} r{{revision}} 확인 중: {{title}}",
+    "checkNoContainers": "확인한 저장소에 실행 중인 컨테이너가 없습니다.",
+    "checkRepoFailed": "{{repo}}: 컨테이너를 읽을 수 없어({{error}}) 판정은 unknown입니다.",
+    "feedUnreachable": "권고 피드를 읽을 수 없습니다: {{error}}. 가져온 권고만 표시합니다.",
+    "importDone": "권고 {{imported}}건을 가져왔습니다(같거나 더 최신 리비전으로 이미 저장됨: {{unchanged}}건).",
+    "importEmpty": "{{file}}에 권고 항목이 없습니다.",
+    "importRefused": "{{file}}이(가) 거부되어 아무것도 저장하지 않았습니다:",
+    "importUnreadable": "{{file}}은(는) 읽을 수 있는 권고 피드 파일이 아닙니다: {{error}}",
+    "none": "보안 권고가 없습니다.",
+    "notFound": "피드와 가져온 권고 어디에도 {{id}}이(가) 없습니다.",
+    "notFoundFeedDown": "가져온 권고에 {{id}}이(가) 없고 피드도 읽을 수 없습니다: {{error}}",
+    "refused": "보안 권고 {{id}}이(가) 거부되었습니다. {{origin}}의 항목이 검증에 실패했으므로({{reason}}) 프로브를 실행하지 않습니다.",
+    "refusedEntry": "{{origin}}의 보안 권고 {{id}} 거부됨: {{reason}}",
+    "showComponents": "구성 요소: {{components}}",
+    "showProbes": "프로브: {{probes}}",
+    "showPublished": "게시: {{at}}",
+    "showSources": "출처: {{ids}}",
+    "showWithdrawn": "철회: {{at}}",
+    "withdrawn": "보안 권고 {{id}}은(는) 철회되었습니다. rdc advisory show {{id}}로 내용을 볼 수 있습니다."
+  },
   "cli": {
     "description": "SSH를 통해 머신, 저장소 및 배포를 관리합니다"
   },
   "commands": {
+    "advisory": {
+      "advisoryIdArgument": "권고 ID (RDC-<연도>-<번호>)",
+      "check": {
+        "description": "지정한 저장소(지정하지 않으면 설정의 모든 저장소)에서 실행 중인 모든 컨테이너에 권고의 프로브 사양을 실행하고 컨테이너마다 exposed, vulnerable-unreachable, unaffected, unknown 중 하나의 판정을 출력합니다. 프로브를 실행하기 전에 권고의 서명을 검증합니다. 버전은 패키지 데이터베이스에서 먼저 읽으므로 백포트된 배포판 빌드는 수정된 것으로 판정하고, 그다음 이미지 환경, 마지막으로 바이너리에서 읽습니다. 모델은 호출하지 않으며, 프로브가 읽을 수 없는 경우는 unaffected가 아니라 항상 unknown입니다. 저장소를 읽지 못하면 종료 코드 1로 끝납니다.",
+        "descriptionShort": "권고를 기준으로 저장소 점검",
+        "repoRefArgument": "점검할 저장소 (기본값: 설정의 모든 저장소)"
+      },
+      "description": "Rediacc이 서명된 피드로 게시하는 엄선된 보안 권고와, 권고의 프로브 사양을 저장소의 컨테이너에 적용하는 결정적 노출 점검입니다. 모든 권고는 표시하거나 프로브하기 전에 CLI에 포함된 서명 키로 검증합니다.",
+      "descriptionShort": "엄선된 보안 권고와 노출 점검",
+      "import": {
+        "description": "권고 피드 파일의 모든 항목을 포함된 서명 키로 검증하고, 피드에 접속할 수 없는 설치 환경을 위해 이 설정에 항목을 저장합니다. 검증에 실패한 항목이 하나라도 있으면 파일 전체를 거부하고 아무것도 저장하지 않습니다. 저장된 권고는 더 높은 리비전으로만 교체됩니다.",
+        "descriptionShort": "서명된 권고 피드 파일 가져오기",
+        "fileArgument": "피드 파일: 피드 페이지, 서명된 항목 목록 또는 서명된 항목 하나"
+      },
+      "list": {
+        "description": "계정 서버의 서명된 피드와 rdc advisory import로 가져온 피드 파일에서 엄선된 권고를 나열합니다. 각 항목은 포함된 서명 키로 검증하며, 검증에 실패한 항목은 stderr로 알리고 제외합니다. 피드에 접속할 수 없으면 그 사실을 알리며, 가져온 권고는 그대로 표시됩니다.",
+        "descriptionShort": "엄선된 권고 나열"
+      },
+      "show": {
+        "description": "엄선된 권고 하나를 표시합니다. 심각도, KEV 플래그, 출처 ID, 구성 요소, 프로브 사양, 게시 정보가 나옵니다. 표시하기 전에 포함된 서명 키로 권고를 먼저 검증합니다.",
+        "descriptionShort": "엄선된 권고 하나 표시"
+      }
+    },
     "backup": {
       "browse": {
         "atNeedsCredential": "이 구성에는 {{name}}의 자격 증명이 저장되어 있지 않아 청크 저장소에서 스냅샷을 나열할 수 없습니다.",

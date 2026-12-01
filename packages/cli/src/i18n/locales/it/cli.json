@@ -1,8 +1,52 @@
 {
+  "advisory": {
+    "checkHeader": "Verifica di {{id}} r{{revision}}: {{title}}",
+    "checkNoContainers": "Nessun container in esecuzione nei repository verificati.",
+    "checkRepoFailed": "{{repo}}: non è stato possibile leggere i container ({{error}}); il suo verdetto è sconosciuto.",
+    "feedUnreachable": "Non è stato possibile leggere il feed degli avvisi di sicurezza: {{error}}. Vengono elencati solo gli avvisi importati.",
+    "importDone": "Importati {{imported}} avvisi ({{unchanged}} già salvati con la stessa revisione o una più recente).",
+    "importEmpty": "{{file}} non contiene alcun avviso.",
+    "importRefused": "{{file}} è stato rifiutato e non è stato salvato nulla:",
+    "importUnreadable": "{{file}} non è un file di feed di avvisi leggibile: {{error}}",
+    "none": "Nessun avviso di sicurezza.",
+    "notFound": "Nessun avviso di sicurezza {{id}} nel feed né tra gli avvisi importati.",
+    "notFoundFeedDown": "Nessun avviso di sicurezza {{id}} tra gli avvisi importati, e non è stato possibile leggere il feed: {{error}}",
+    "refused": "L'avviso di sicurezza {{id}} è stato rifiutato: la voce da {{origin}} non ha superato la verifica ({{reason}}); per esso non viene eseguita alcuna sonda.",
+    "refusedEntry": "avviso di sicurezza {{id}} rifiutato da {{origin}}: {{reason}}",
+    "showComponents": "Componenti: {{components}}",
+    "showProbes": "Sonde: {{probes}}",
+    "showPublished": "Pubblicato: {{at}}",
+    "showSources": "Fonti: {{ids}}",
+    "showWithdrawn": "Ritirato: {{at}}",
+    "withdrawn": "L'avviso di sicurezza {{id}} è ritirato; rdc advisory show {{id}} lo mostra."
+  },
   "cli": {
     "description": "Gestisci macchine, repository e deployment via SSH"
   },
   "commands": {
+    "advisory": {
+      "advisoryIdArgument": "ID dell'avviso (RDC-<anno>-<numero>)",
+      "check": {
+        "description": "Esegue la specifica delle sonde di un avviso su ogni container in esecuzione dei repository indicati (tutti i repository della configurazione se non ne viene indicato nessuno) e stampa un verdetto per container: exposed, vulnerable-unreachable, unaffected o unknown. La firma dell'avviso viene verificata prima di qualsiasi sonda. Le versioni si leggono prima dal database dei pacchetti, così una build della distribuzione con patch retroportata risulta corretta, poi dall'ambiente dell'immagine e infine dal binario. Non viene chiamato alcun modello, e una risposta che le sonde non riescono a leggere è unknown, mai unaffected. Termina con codice 1 se un repository non è stato leggibile.",
+        "descriptionShort": "Verifica i repository rispetto a un avviso",
+        "repoRefArgument": "Repository da verificare (predefinito: tutti i repository della configurazione)"
+      },
+      "description": "Avvisi di sicurezza selezionati che Rediacc pubblica come feed firmato, e il controllo di esposizione deterministico che applica la specifica delle sonde di un avviso ai container di un repository. Ogni avviso viene verificato con le chiavi di firma incluse nella CLI prima di essere mostrato o sondato.",
+      "descriptionShort": "Avvisi di sicurezza selezionati e controllo di esposizione",
+      "import": {
+        "description": "Verifica ogni voce di un file di feed di avvisi con le chiavi di firma incluse e salva le voci per questa configurazione, per un'installazione che non raggiunge il feed. Una sola voce che non supera la verifica fa rifiutare l'intero file e non viene salvato nulla. Un avviso salvato viene sostituito solo da una revisione superiore.",
+        "descriptionShort": "Importa un file di feed di avvisi firmato",
+        "fileArgument": "File di feed: una pagina di feed, un elenco di voci firmate o una singola voce firmata"
+      },
+      "list": {
+        "description": "Elenca gli avvisi selezionati del feed firmato del server dell'account e dei file di feed importati con rdc advisory import. Ogni voce viene verificata con le chiavi di firma incluse; una voce che non supera la verifica viene segnalata su stderr e esclusa. Un feed non raggiungibile viene segnalato, e gli avvisi importati rispondono comunque.",
+        "descriptionShort": "Elenca gli avvisi selezionati"
+      },
+      "show": {
+        "description": "Mostra un avviso selezionato: gravità, flag KEV, id di origine, componenti, specifica delle sonde e pubblicazione. L'avviso viene prima verificato con le chiavi di firma incluse.",
+        "descriptionShort": "Mostra un avviso selezionato"
+      }
+    },
     "backup": {
       "browse": {
         "atNeedsCredential": "{{name}} non ha credenziali salvate in questa configurazione, quindi i suoi snapshot non possono essere elencati dall'archivio dei chunk.",

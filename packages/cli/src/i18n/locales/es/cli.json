@@ -1,8 +1,52 @@
 {
+  "advisory": {
+    "checkHeader": "Comprobando {{id}} r{{revision}}: {{title}}",
+    "checkNoContainers": "No hay contenedores en ejecución en los repositorios comprobados.",
+    "checkRepoFailed": "{{repo}}: no se pudieron leer los contenedores ({{error}}); su resultado es desconocido.",
+    "feedUnreachable": "No se pudo leer el feed de avisos de seguridad: {{error}}. Solo se listan los avisos importados.",
+    "importDone": "Se importaron {{imported}} avisos ({{unchanged}} ya estaban guardados con la misma revisión o una más reciente).",
+    "importEmpty": "{{file}} no contiene ningún aviso.",
+    "importRefused": "{{file}} fue rechazado y no se guardó nada:",
+    "importUnreadable": "{{file}} no es un archivo de feed de avisos legible: {{error}}",
+    "none": "No hay avisos de seguridad.",
+    "notFound": "No hay ningún aviso de seguridad {{id}} en el feed ni entre los avisos importados.",
+    "notFoundFeedDown": "No hay ningún aviso de seguridad {{id}} entre los avisos importados, y no se pudo leer el feed: {{error}}",
+    "refused": "El aviso de seguridad {{id}} fue rechazado: la entrada de {{origin}} no superó la verificación ({{reason}}); no se ejecuta ninguna sonda para él.",
+    "refusedEntry": "aviso de seguridad {{id}} rechazado de {{origin}}: {{reason}}",
+    "showComponents": "Componentes: {{components}}",
+    "showProbes": "Sondas: {{probes}}",
+    "showPublished": "Publicado: {{at}}",
+    "showSources": "Fuentes: {{ids}}",
+    "showWithdrawn": "Retirado: {{at}}",
+    "withdrawn": "El aviso de seguridad {{id}} está retirado; rdc advisory show {{id}} lo muestra."
+  },
   "cli": {
     "description": "Gestionar máquinas, repositorios y despliegues por SSH"
   },
   "commands": {
+    "advisory": {
+      "advisoryIdArgument": "ID del aviso (RDC-<año>-<número>)",
+      "check": {
+        "description": "Ejecuta la especificación de sondas de un aviso sobre todos los contenedores en ejecución de los repositorios indicados (todos los de la configuración si no se indica ninguno) e imprime un veredicto por contenedor: exposed, vulnerable-unreachable, unaffected o unknown. La firma del aviso se verifica antes de ejecutar cualquier sonda. Las versiones se leen primero de la base de datos de paquetes, de modo que una compilación de distribución con parche retroportado figura como corregida, después del entorno de la imagen y por último del binario. No se llama a ningún modelo, y una respuesta que las sondas no pueden leer es unknown, nunca unaffected. Termina con código 1 si no se pudo leer un repositorio.",
+        "descriptionShort": "Comprobar repositorios frente a un aviso",
+        "repoRefArgument": "Repositorios a comprobar (por defecto: todos los de la configuración)"
+      },
+      "description": "Avisos de seguridad seleccionados que Rediacc publica como un feed firmado, y la comprobación de exposición determinista que aplica la especificación de sondas de un aviso a los contenedores de un repositorio. Cada aviso se verifica con las claves de firma incluidas en la CLI antes de mostrarse o sondearse.",
+      "descriptionShort": "Avisos de seguridad seleccionados y la comprobación de exposición",
+      "import": {
+        "description": "Verifica cada entrada de un archivo de feed de avisos con las claves de firma incluidas y guarda las entradas para esta configuración, pensado para instalaciones sin acceso al feed. Una sola entrada que no supere la verificación rechaza todo el archivo y no se guarda nada. Un aviso guardado solo se sustituye por una revisión superior.",
+        "descriptionShort": "Importar un archivo de feed de avisos firmado",
+        "fileArgument": "Archivo de feed: una página del feed, una lista de entradas firmadas o una sola entrada firmada"
+      },
+      "list": {
+        "description": "Lista los avisos seleccionados del feed firmado del servidor de cuenta y de los archivos de feed importados con rdc advisory import. Cada entrada se verifica con las claves de firma incluidas; la que no supera la verificación se informa por stderr y se omite. Si no se puede acceder al feed, se informa, y los avisos importados siguen respondiendo.",
+        "descriptionShort": "Listar los avisos seleccionados"
+      },
+      "show": {
+        "description": "Muestra un aviso seleccionado: gravedad, indicador KEV, ids de origen, componentes, especificación de sondas y publicación. Antes se verifica el aviso con las claves de firma incluidas.",
+        "descriptionShort": "Mostrar un aviso seleccionado"
+      }
+    },
     "backup": {
       "browse": {
         "atNeedsCredential": "{{name}} no tiene credencial guardada en esta configuración, así que sus instantáneas no se pueden listar desde el almacén de fragmentos.",

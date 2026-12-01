@@ -1,8 +1,52 @@
 {
+  "advisory": {
+    "checkHeader": "正在检查 {{id}} r{{revision}}：{{title}}",
+    "checkNoContainers": "所检查的仓库中没有正在运行的容器。",
+    "checkRepoFailed": "{{repo}}：无法读取容器（{{error}}），结论为 unknown。",
+    "feedUnreachable": "无法读取安全公告订阅源：{{error}}。仅列出已导入的公告。",
+    "importDone": "已导入 {{imported}} 条公告（另有 {{unchanged}} 条已以相同或更新的修订版保存）。",
+    "importEmpty": "{{file}} 中没有任何公告条目。",
+    "importRefused": "{{file}} 已被拒绝，未保存任何内容：",
+    "importUnreadable": "{{file}} 不是可读取的公告订阅源文件：{{error}}",
+    "none": "没有安全公告。",
+    "notFound": "订阅源和已导入的公告中都没有安全公告 {{id}}。",
+    "notFoundFeedDown": "已导入的公告中没有安全公告 {{id}}，且无法读取订阅源：{{error}}",
+    "refused": "安全公告 {{id}} 已被拒绝：来自 {{origin}} 的条目未通过验证（{{reason}}），因此不会为它运行探测。",
+    "refusedEntry": "已拒绝来自 {{origin}} 的安全公告 {{id}}：{{reason}}",
+    "showComponents": "组件：{{components}}",
+    "showProbes": "探测：{{probes}}",
+    "showPublished": "发布时间：{{at}}",
+    "showSources": "来源：{{ids}}",
+    "showWithdrawn": "撤回时间：{{at}}",
+    "withdrawn": "安全公告 {{id}} 已撤回；可用 rdc advisory show {{id}} 查看。"
+  },
   "cli": {
     "description": "通过 SSH 管理机器、仓库和部署"
   },
   "commands": {
+    "advisory": {
+      "advisoryIdArgument": "公告 ID（RDC-<年份>-<编号>）",
+      "check": {
+        "description": "对指定仓库（未指定时为配置中的所有仓库）中每个正在运行的容器执行公告的探测规范，并为每个容器输出一个结论：exposed、vulnerable-unreachable、unaffected 或 unknown。运行任何探测之前都会验证公告签名。版本先从软件包数据库读取，因此带有回移补丁的发行版构建会被判定为已修复，然后读取镜像环境，最后读取二进制文件。不会调用任何模型，探测读取不到的结果是 unknown，绝不会是 unaffected。有仓库无法读取时以退出码 1 结束。",
+        "descriptionShort": "对照公告检查仓库",
+        "repoRefArgument": "要检查的仓库（默认：配置中的所有仓库）"
+      },
+      "description": "Rediacc 以签名订阅源发布的精选安全公告，以及将公告的探测规范应用于仓库容器的确定性暴露检查。每条公告在展示或探测之前，都会用随 CLI 附带的签名密钥验证。",
+      "descriptionShort": "精选安全公告与暴露检查",
+      "import": {
+        "description": "用附带的签名密钥验证公告订阅源文件中的每个条目，并将条目保存到当前配置，适用于无法访问订阅源的安装环境。只要有一个条目未通过验证，整个文件就会被拒绝，且不保存任何内容。已保存的公告只会被更高的修订版替换。",
+        "descriptionShort": "导入签名的公告订阅源文件",
+        "fileArgument": "订阅源文件：订阅源页面、签名条目列表或单个签名条目"
+      },
+      "list": {
+        "description": "列出账户服务器签名订阅源中的精选公告，以及通过 rdc advisory import 导入的订阅源文件中的精选公告。每个条目都用附带的签名密钥验证；未通过验证的条目会报告到 stderr 并被排除。订阅源无法访问时会给出提示，已导入的公告仍可正常查询。",
+        "descriptionShort": "列出精选公告"
+      },
+      "show": {
+        "description": "显示一条精选公告：严重程度、KEV 标记、来源 ID、组件、探测规范及发布信息。显示前会先用附带的签名密钥验证该公告。",
+        "descriptionShort": "显示一条精选公告"
+      }
+    },
     "backup": {
       "browse": {
         "atNeedsCredential": "此配置中没有保存 {{name}} 的凭据，因此无法从块存储列出它的快照。",

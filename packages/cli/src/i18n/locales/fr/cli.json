@@ -1,8 +1,52 @@
 {
+  "advisory": {
+    "checkHeader": "Vérification de {{id}} r{{revision}} : {{title}}",
+    "checkNoContainers": "Aucun conteneur en cours d'exécution dans les dépôts vérifiés.",
+    "checkRepoFailed": "{{repo}} : les conteneurs n'ont pas pu être lus ({{error}}) ; son verdict est inconnu.",
+    "feedUnreachable": "Le flux d'avis de sécurité n'a pas pu être lu : {{error}}. Seuls les avis importés sont listés.",
+    "importDone": "{{imported}} avis importés ({{unchanged}} déjà enregistrés dans la même révision ou une plus récente).",
+    "importEmpty": "{{file}} ne contient aucun avis.",
+    "importRefused": "{{file}} a été refusé et rien n'a été enregistré :",
+    "importUnreadable": "{{file}} n'est pas un fichier de flux d'avis lisible : {{error}}",
+    "none": "Aucun avis de sécurité.",
+    "notFound": "Aucun avis de sécurité {{id}} dans le flux ni parmi les avis importés.",
+    "notFoundFeedDown": "Aucun avis de sécurité {{id}} parmi les avis importés, et le flux n'a pas pu être lu : {{error}}",
+    "refused": "L'avis de sécurité {{id}} a été refusé : l'entrée de {{origin}} a échoué à la vérification ({{reason}}) ; aucune sonde ne s'exécute pour lui.",
+    "refusedEntry": "avis de sécurité {{id}} refusé ({{origin}}) : {{reason}}",
+    "showComponents": "Composants : {{components}}",
+    "showProbes": "Sondes : {{probes}}",
+    "showPublished": "Publié : {{at}}",
+    "showSources": "Sources : {{ids}}",
+    "showWithdrawn": "Retiré : {{at}}",
+    "withdrawn": "L'avis de sécurité {{id}} est retiré ; rdc advisory show {{id}} l'affiche."
+  },
   "cli": {
     "description": "Gérer les machines, dépôts et déploiements par SSH"
   },
   "commands": {
+    "advisory": {
+      "advisoryIdArgument": "Identifiant de l'avis (RDC-<année>-<numéro>)",
+      "check": {
+        "description": "Exécute la spécification de sondes d'un avis sur chaque conteneur en cours d'exécution des dépôts indiqués (tous les dépôts de la configuration si aucun n'est indiqué) et affiche un verdict par conteneur : exposed, vulnerable-unreachable, unaffected ou unknown. La signature de l'avis est vérifiée avant toute sonde. Les versions sont lues d'abord dans la base de paquets, si bien qu'une build de distribution avec correctif rétroporté compte comme corrigée, puis dans l'environnement de l'image, puis dans le binaire. Aucun modèle n'est appelé, et une réponse que les sondes ne peuvent pas lire vaut unknown, jamais unaffected. Se termine avec le code 1 si un dépôt n'a pas pu être lu.",
+        "descriptionShort": "Vérifier des dépôts par rapport à un avis",
+        "repoRefArgument": "Dépôts à vérifier (par défaut : tous les dépôts de la configuration)"
+      },
+      "description": "Avis de sécurité sélectionnés que Rediacc publie sous forme de flux signé, et vérification d'exposition déterministe qui applique la spécification de sondes d'un avis aux conteneurs d'un dépôt. Chaque avis est vérifié avec les clés de signature livrées avec la CLI avant d'être affiché ou sondé.",
+      "descriptionShort": "Avis de sécurité sélectionnés et vérification d'exposition",
+      "import": {
+        "description": "Vérifie chaque entrée d'un fichier de flux d'avis avec les clés de signature livrées et enregistre les entrées pour cette config, pour une installation sans accès au flux. Une seule entrée invalide fait refuser tout le fichier et rien n'est enregistré. Un avis enregistré n'est remplacé que par une révision supérieure.",
+        "descriptionShort": "Importer un fichier de flux d'avis signé",
+        "fileArgument": "Fichier de flux : une page de flux, une liste d'entrées signées ou une seule entrée signée"
+      },
+      "list": {
+        "description": "Liste les avis sélectionnés du flux signé du serveur de compte et des fichiers de flux importés avec rdc advisory import. Chaque entrée est vérifiée avec les clés de signature livrées ; une entrée qui échoue est signalée sur stderr et écartée. Un flux injoignable est signalé, et les avis importés répondent toujours.",
+        "descriptionShort": "Lister les avis sélectionnés"
+      },
+      "show": {
+        "description": "Affiche un avis sélectionné : gravité, indicateur KEV, identifiants sources, composants, spécification de sondes et publication. L'avis est d'abord vérifié avec les clés de signature livrées.",
+        "descriptionShort": "Afficher un avis sélectionné"
+      }
+    },
     "backup": {
       "browse": {
         "atNeedsCredential": "{{name}} n'a pas d'identifiants enregistrés dans cette configuration, ses instantanés ne peuvent donc pas être listés depuis le magasin de blocs.",

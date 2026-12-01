@@ -1,8 +1,52 @@
 {
+  "advisory": {
+    "checkHeader": "Prüfe {{id}} r{{revision}}: {{title}}",
+    "checkNoContainers": "Keine laufenden Container in den geprüften Repositories.",
+    "checkRepoFailed": "{{repo}}: Die Container ließen sich nicht lesen ({{error}}); das Ergebnis bleibt unbekannt.",
+    "feedUnreachable": "Der Feed mit Sicherheitshinweisen ließ sich nicht lesen: {{error}}. Es werden nur importierte Hinweise aufgelistet.",
+    "importDone": "{{imported}} Sicherheitshinweise importiert ({{unchanged}} bereits in gleicher oder neuerer Revision gespeichert).",
+    "importEmpty": "{{file}} enthält keine Sicherheitshinweise.",
+    "importRefused": "{{file}} wurde abgelehnt, nichts wurde gespeichert:",
+    "importUnreadable": "{{file}} ist keine lesbare Feed-Datei mit Sicherheitshinweisen: {{error}}",
+    "none": "Keine Sicherheitshinweise.",
+    "notFound": "Kein Sicherheitshinweis {{id}} im Feed oder unter den importierten Hinweisen.",
+    "notFoundFeedDown": "Kein Sicherheitshinweis {{id}} unter den importierten Hinweisen, und der Feed ließ sich nicht lesen: {{error}}",
+    "refused": "Der Sicherheitshinweis {{id}} wurde abgelehnt: Der Eintrag aus {{origin}} hat die Prüfung nicht bestanden ({{reason}}); dafür läuft keine Probe.",
+    "refusedEntry": "Sicherheitshinweis {{id}} aus {{origin}} abgelehnt: {{reason}}",
+    "showComponents": "Komponenten: {{components}}",
+    "showProbes": "Proben: {{probes}}",
+    "showPublished": "Veröffentlicht: {{at}}",
+    "showSources": "Quellen: {{ids}}",
+    "showWithdrawn": "Zurückgezogen: {{at}}",
+    "withdrawn": "Der Sicherheitshinweis {{id}} ist zurückgezogen; rdc advisory show {{id}} zeigt ihn an."
+  },
   "cli": {
     "description": "Maschinen, Repositories und Deployments per SSH verwalten"
   },
   "commands": {
+    "advisory": {
+      "advisoryIdArgument": "ID des Sicherheitshinweises (RDC-<Jahr>-<Nummer>)",
+      "check": {
+        "description": "Wendet die Probenspezifikation eines Hinweises auf jeden laufenden Container der genannten Repositories an (auf alle Repositories der Konfiguration, wenn keines genannt ist) und gibt pro Container ein Ergebnis aus: exposed, vulnerable-unreachable, unaffected oder unknown. Die Signatur des Hinweises wird vor jeder Probe verifiziert. Versionen werden zuerst aus der Paketdatenbank gelesen, sodass ein rückportierter Distributions-Build als behoben gilt, dann aus der Image-Umgebung und schließlich aus der Binärdatei. Es wird kein Modell aufgerufen, und eine Antwort, die die Proben nicht lesen können, ist unknown, nie unaffected. Endet mit Exit-Code 1, wenn ein Repository nicht gelesen werden konnte.",
+        "descriptionShort": "Repositories gegen einen Sicherheitshinweis prüfen",
+        "repoRefArgument": "Zu prüfende Repositories (Standard: alle Repositories der Konfiguration)"
+      },
+      "description": "Von Rediacc als signierter Feed veröffentlichte, kuratierte Sicherheitshinweise und die deterministische Expositionsprüfung, die die Probenspezifikation eines Hinweises auf die Container eines Repositorys anwendet. Jeder Hinweis wird mit den im CLI mitgelieferten Signaturschlüsseln verifiziert, bevor er angezeigt oder geprüft wird.",
+      "descriptionShort": "Kuratierte Sicherheitshinweise und die Expositionsprüfung",
+      "import": {
+        "description": "Verifiziert jeden Eintrag einer Feed-Datei mit Sicherheitshinweisen mit den mitgelieferten Signaturschlüsseln und speichert die Einträge für diese Konfiguration, für Installationen ohne Zugriff auf den Feed. Ein einziger Eintrag, der nicht besteht, lehnt die ganze Datei ab, und nichts wird gespeichert. Ein gespeicherter Hinweis wird nur durch eine höhere Revision ersetzt.",
+        "descriptionShort": "Eine signierte Feed-Datei mit Sicherheitshinweisen importieren",
+        "fileArgument": "Feed-Datei: eine Feed-Seite, eine Liste signierter Einträge oder ein einzelner signierter Eintrag"
+      },
+      "list": {
+        "description": "Listet die kuratierten Sicherheitshinweise aus dem signierten Feed des Account-Servers und aus den mit rdc advisory import importierten Feed-Dateien auf. Jeder Eintrag wird mit den mitgelieferten Signaturschlüsseln verifiziert; ein Eintrag, der nicht besteht, wird auf stderr gemeldet und ausgelassen. Ist der Feed nicht erreichbar, wird das gemeldet, und die importierten Hinweise antworten weiterhin.",
+        "descriptionShort": "Kuratierte Sicherheitshinweise auflisten"
+      },
+      "show": {
+        "description": "Zeigt einen kuratierten Sicherheitshinweis an: Schweregrad, KEV-Kennzeichen, Quell-IDs, Komponenten, Probenspezifikation und Veröffentlichung. Der Hinweis wird zuvor mit den mitgelieferten Signaturschlüsseln verifiziert.",
+        "descriptionShort": "Einen kuratierten Sicherheitshinweis anzeigen"
+      }
+    },
     "backup": {
       "browse": {
         "atNeedsCredential": "Für {{name}} sind in dieser Konfiguration keine Zugangsdaten hinterlegt, deshalb lassen sich die Snapshots nicht aus dem Chunk-Speicher auflisten.",

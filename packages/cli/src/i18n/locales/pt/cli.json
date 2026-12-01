@@ -1,8 +1,52 @@
 {
+  "advisory": {
+    "checkHeader": "A verificar {{id}} r{{revision}}: {{title}}",
+    "checkNoContainers": "Não há contentores em execução nos repositórios verificados.",
+    "checkRepoFailed": "{{repo}}: não foi possível ler os contentores ({{error}}); o veredicto é desconhecido.",
+    "feedUnreachable": "Não foi possível ler o feed de avisos de segurança: {{error}}. Apenas os avisos importados são listados.",
+    "importDone": "Importados {{imported}} avisos ({{unchanged}} já guardados na mesma revisão ou numa mais recente).",
+    "importEmpty": "{{file}} não contém avisos.",
+    "importRefused": "{{file}} foi recusado e nada foi guardado:",
+    "importUnreadable": "{{file}} não é um ficheiro de feed de avisos legível: {{error}}",
+    "none": "Sem avisos de segurança.",
+    "notFound": "Não existe o aviso de segurança {{id}} no feed nem nos avisos importados.",
+    "notFoundFeedDown": "Não existe o aviso de segurança {{id}} nos avisos importados, e não foi possível ler o feed: {{error}}",
+    "refused": "O aviso de segurança {{id}} foi recusado: a entrada de {{origin}} falhou na verificação ({{reason}}); nenhuma sonda é executada para ele.",
+    "refusedEntry": "aviso de segurança {{id}} recusado ({{origin}}): {{reason}}",
+    "showComponents": "Componentes: {{components}}",
+    "showProbes": "Sondas: {{probes}}",
+    "showPublished": "Publicado: {{at}}",
+    "showSources": "Fontes: {{ids}}",
+    "showWithdrawn": "Retirado: {{at}}",
+    "withdrawn": "O aviso de segurança {{id}} foi retirado; rdc advisory show {{id}} apresenta-o."
+  },
   "cli": {
     "description": "Gerir máquinas, repositórios e implementações via SSH"
   },
   "commands": {
+    "advisory": {
+      "advisoryIdArgument": "ID do aviso (RDC-<ano>-<número>)",
+      "check": {
+        "description": "Executa a especificação de sondas de um aviso em todos os contentores em execução dos repositórios indicados (todos os da configuração, se nenhum for indicado) e imprime um veredicto por contentor: exposed, vulnerable-unreachable, unaffected ou unknown. A assinatura do aviso é verificada antes de qualquer sonda. As versões são lidas primeiro da base de dados de pacotes, pelo que uma compilação da distribuição com correção retroportada conta como corrigida, depois do ambiente da imagem e por fim do binário. Nenhum modelo é chamado, e uma resposta que as sondas não conseguem ler é unknown, nunca unaffected. Termina com código 1 se um repositório não puder ser lido.",
+        "descriptionShort": "Verificar repositórios face a um aviso",
+        "repoRefArgument": "Repositórios a verificar (predefinição: todos os repositórios da configuração)"
+      },
+      "description": "Avisos de segurança selecionados que a Rediacc publica como um feed assinado, e a verificação de exposição determinística que aplica a especificação de sondas de um aviso aos contentores de um repositório. Cada aviso é verificado com as chaves de assinatura incluídas na CLI antes de ser apresentado ou sondado.",
+      "descriptionShort": "Avisos de segurança selecionados e a verificação de exposição",
+      "import": {
+        "description": "Verifica cada entrada de um ficheiro de feed de avisos com as chaves de assinatura incluídas e guarda as entradas para esta configuração, para instalações sem acesso ao feed. Uma só entrada que não passe faz recusar o ficheiro inteiro e nada é guardado. Um aviso guardado só é substituído por uma revisão superior.",
+        "descriptionShort": "Importar um ficheiro de feed de avisos assinado",
+        "fileArgument": "Ficheiro de feed: uma página de feed, uma lista de entradas assinadas ou uma única entrada assinada"
+      },
+      "list": {
+        "description": "Lista os avisos selecionados do feed assinado do servidor de contas e dos ficheiros de feed importados com rdc advisory import. Cada entrada é verificada com as chaves de assinatura incluídas; uma entrada que não passa é comunicada em stderr e deixada de fora. Um feed inacessível é comunicado, e os avisos importados continuam a responder.",
+        "descriptionShort": "Listar os avisos selecionados"
+      },
+      "show": {
+        "description": "Apresenta um aviso selecionado: gravidade, indicador KEV, ids de origem, componentes, especificação de sondas e publicação. O aviso é primeiro verificado com as chaves de assinatura incluídas.",
+        "descriptionShort": "Apresentar um aviso selecionado"
+      }
+    },
     "backup": {
       "browse": {
         "atNeedsCredential": "{{name}} não tem credencial guardada nesta configuração, por isso os seus snapshots não podem ser listados a partir do armazém de blocos.",

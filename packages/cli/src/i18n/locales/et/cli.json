@@ -1,8 +1,52 @@
 {
+  "advisory": {
+    "checkHeader": "Kontrollin {{id}} r{{revision}}: {{title}}",
+    "checkNoContainers": "Kontrollitud hoidlates pole töötavaid konteinereid.",
+    "checkRepoFailed": "{{repo}}: konteinereid ei õnnestunud lugeda ({{error}}); selle tulemus on teadmata.",
+    "feedUnreachable": "Turvateadete voogu ei õnnestunud lugeda: {{error}}. Loetletakse ainult imporditud teated.",
+    "importDone": "Imporditi {{imported}} turvateadet ({{unchanged}} oli juba salvestatud sama või uuema versioonina).",
+    "importEmpty": "{{file}} ei sisalda ühtegi turvateadet.",
+    "importRefused": "{{file}} lükati tagasi ja midagi ei salvestatud:",
+    "importUnreadable": "{{file}} ei ole loetav turvateadete voofail: {{error}}",
+    "none": "Turvateateid pole.",
+    "notFound": "Turvateadet {{id}} pole ei voos ega imporditud teadete hulgas.",
+    "notFoundFeedDown": "Turvateadet {{id}} pole imporditud teadete hulgas ja voogu ei õnnestunud lugeda: {{error}}",
+    "refused": "Turvateade {{id}} lükati tagasi: kanne allikast {{origin}} ei läbinud kontrolli ({{reason}}); selle jaoks sondi ei käivitata.",
+    "refusedEntry": "turvateade {{id}} lükati tagasi (allikas {{origin}}): {{reason}}",
+    "showComponents": "Komponendid: {{components}}",
+    "showProbes": "Sondid: {{probes}}",
+    "showPublished": "Avaldatud: {{at}}",
+    "showSources": "Allikad: {{ids}}",
+    "showWithdrawn": "Tagasi võetud: {{at}}",
+    "withdrawn": "Turvateade {{id}} on tagasi võetud; rdc advisory show {{id}} näitab seda."
+  },
   "cli": {
     "description": "Halda masinaid, hoidlaid ja käitusi üle SSH"
   },
   "commands": {
+    "advisory": {
+      "advisoryIdArgument": "Turvateate ID (RDC-<aasta>-<number>)",
+      "check": {
+        "description": "Käivitab teate sondispetsifikatsiooni iga nimetatud hoidla iga töötava konteineri peal (kui ühtegi ei nimetata, siis konfiguratsiooni kõigi hoidlate peal) ja prindib iga konteineri kohta ühe otsuse: exposed, vulnerable-unreachable, unaffected või unknown. Teate allkiri kontrollitakse enne iga sondi. Versioone loetakse esmalt paketiandmebaasist, nii et tagasiportitud distributsiooniehitus loetakse parandatuks, seejärel pildi keskkonnast ja viimasena binaarfailist. Ühtegi mudelit ei kutsuta ning vastus, mida sondid lugeda ei suuda, on unknown, mitte kunagi unaffected. Lõpeb koodiga 1, kui hoidlat ei õnnestunud lugeda.",
+        "descriptionShort": "Kontrolli hoidlaid turvateate suhtes",
+        "repoRefArgument": "Kontrollitavad hoidlad (vaikimisi: konfiguratsiooni kõik hoidlad)"
+      },
+      "description": "Rediacci allkirjastatud voona avaldatud valitud turvateated ning deterministlik kokkupuute kontroll, mis rakendab teate sondispetsifikatsiooni hoidla konteineritele. Iga teade kontrollitakse CLI-ga kaasas olevate allkirjastamisvõtmetega enne selle kuvamist või sondeerimist.",
+      "descriptionShort": "Valitud turvateated ja kokkupuute kontroll",
+      "import": {
+        "description": "Kontrollib turvateadete voofaili iga kannet kaasasolevate allkirjastamisvõtmetega ja salvestab kanded selle konfiguratsiooni jaoks, installi jaoks, mis voogu kätte ei saa. Üks kontrolli mitteläbinud kanne lükkab tagasi kogu faili ja midagi ei salvestata. Salvestatud teate asendab ainult kõrgem versioon.",
+        "descriptionShort": "Impordi allkirjastatud turvateadete voofail",
+        "fileArgument": "Voofail: voo leht, allkirjastatud kannete loend või üks allkirjastatud kanne"
+      },
+      "list": {
+        "description": "Loetleb valitud turvateated konto serveri allkirjastatud voost ja käsuga rdc advisory import imporditud voofailidest. Iga kanne kontrollitakse kaasasolevate allkirjastamisvõtmetega; kanne, mis kontrolli ei läbi, teatatakse stderr-is ja jäetakse välja. Kättesaamatust voost teatatakse ning imporditud teated vastavad endiselt.",
+        "descriptionShort": "Loetle valitud turvateated"
+      },
+      "show": {
+        "description": "Näitab ühte valitud turvateadet: tõsidus, KEV-lipp, allika ID-d, komponendid, sondispetsifikatsioon ja avaldamine. Teade kontrollitakse enne kaasasolevate allkirjastamisvõtmetega.",
+        "descriptionShort": "Näita ühte valitud turvateadet"
+      }
+    },
     "backup": {
       "browse": {
         "atNeedsCredential": "Hoidlal {{name}} pole selles konfiguratsioonis salvestatud mandaati, seega ei saa selle hetktõmmiseid tükihoidlast loetleda.",
