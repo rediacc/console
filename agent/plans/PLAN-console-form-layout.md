@@ -36,11 +36,16 @@ ASKED:2026-12-01 (worklist #1333ac9c). Sources the operator cited: Workday Canva
 
 ## Boxes
 
-- [ ] L1 [writer] Ordering: `orderedFields` in contract-form.ts (Design 5) and `rules` on `FieldDescriptor` (Design 4); unit tests show machine, repo, datastore, then the rest in contract order for a fixture command and for `repo up`, and that `fieldDescriptors` and `buildCliCommand` order are unchanged. Accept: `(cd private/account/web && npx vitest run src/lib/__tests__/contract-form-order.test.ts)` rc 0
-- [ ] L2 [writer] Side-label layout in CommandForm (Design 1) for common and advanced fields. Accept: the L4 layout test rc 0 and `contract-coverage.test.tsx` rc 0
-- [ ] L3 [writer] `FieldInfo` popover (Design 2, 3) and the visible rule lines (Design 4) in CommandForm. Accept: the L4 info and rule tests rc 0 and `contract-coverage.test.tsx` rc 0
-- [ ] L4 [writer] Component tests in command-form-layout.test.tsx: the label cell and value cell per field, the order in the DOM, the info button opening on focus and on click with the description text present, the control and button `aria-describedby` naming the description id, and a list field's separator rule visible without opening anything. Accept: `(cd private/account/web && npx vitest run src/components/console/__tests__/command-form-layout.test.tsx src/components/console/__tests__/contract-coverage.test.tsx)` rc 0
-- [ ] L5 [writer] i18n: `fieldInfoLabel` in en and the 12 other console.json locales, naturalized per docs/i18n/CONVENTIONS.md, hashes regenerated. Accept: `npm run check:i18n` rc 0
+- [x] L1 [writer] Ordering: `orderedFields` in contract-form.ts (Design 5) and `rules` on `FieldDescriptor` (Design 4); unit tests show machine, repo, datastore, then the rest in contract order for a fixture command and for `repo up`, and that `fieldDescriptors` and `buildCliCommand` order are unchanged. Accept: `(cd private/account/web && npx vitest run src/lib/__tests__/contract-form-order.test.ts)` rc 0
+    (ticked) 2026-12-01T05:58:39Z by d778be9d: landed account e6e88508 b6de9ffa, gitlink commit:a80a8ad878; web vitest 33 files 697 tests rc=0
+- [x] L2 [writer] Side-label layout in CommandForm (Design 1) for common and advanced fields. Accept: the L4 layout test rc 0 and `contract-coverage.test.tsx` rc 0
+    (ticked) 2026-12-01T05:58:41Z by d778be9d: landed account e6e88508 b6de9ffa, gitlink commit:a80a8ad878; web vitest 33 files 697 tests rc=0
+- [x] L3 [writer] `FieldInfo` popover (Design 2, 3) and the visible rule lines (Design 4) in CommandForm. Accept: the L4 info and rule tests rc 0 and `contract-coverage.test.tsx` rc 0
+    (ticked) 2026-12-01T05:58:42Z by d778be9d: landed account e6e88508 b6de9ffa, gitlink commit:a80a8ad878; web vitest 33 files 697 tests rc=0
+- [x] L4 [writer] Component tests in command-form-layout.test.tsx: the label cell and value cell per field, the order in the DOM, the info button opening on focus and on click with the description text present, the control and button `aria-describedby` naming the description id, and a list field's separator rule visible without opening anything. Accept: `(cd private/account/web && npx vitest run src/components/console/__tests__/command-form-layout.test.tsx src/components/console/__tests__/contract-coverage.test.tsx)` rc 0
+    (ticked) 2026-12-01T05:58:43Z by d778be9d: landed account e6e88508 b6de9ffa, gitlink commit:a80a8ad878; web vitest 33 files 697 tests rc=0
+- [x] L5 [writer] i18n: `fieldInfoLabel` in en and the 12 other console.json locales, naturalized per docs/i18n/CONVENTIONS.md, hashes regenerated. Accept: `npm run check:i18n` rc 0
+    (ticked) 2026-12-01T05:58:45Z by d778be9d: landed account e6e88508 b6de9ffa, gitlink commit:a80a8ad878; web vitest 33 files 697 tests rc=0
 - [ ] LP-bench [live] Deploy the account Worker to the eu bench, open https://bench-eu.rediacc.cloud/account/console/cmd/repo/up?ref=mail%3Atestb%40hostinger at desktop and phone widths, and see labels right-aligned beside their fields (on top at phone width), the machine field above `<ref>`, the info popover opening on hover, Tab focus and tap, and the list separator rule visible. Accept: screenshots and `live_proof record`
   Accept: live-proof bench account-smoke
 
