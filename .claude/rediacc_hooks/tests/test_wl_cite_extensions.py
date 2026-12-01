@@ -35,6 +35,7 @@ TEXT_FORMATS = [
     "tests/tick_tracking_fixtures/report/coordinator-report-01.body",
     "tests/tick_tracking_fixtures/planbox/control-4b3e830f0.msg",
     "tests/tick_tracking_fixtures/planbox/sampler.report",
+    "pkg/ebpf/testdata/iperf316-int.err",
 ]
 
 

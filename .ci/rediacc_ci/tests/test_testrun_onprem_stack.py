@@ -201,7 +201,7 @@ def test_a_free_port_is_the_control_that_starts(layout: mod.Layout) -> None:
         "docker run",
         "config init",
         "machine add",
-        "remote enable",
+        "vault enable",
     ],
 )
 def test_every_failure_tears_down_everything_started(layout: mod.Layout, fail: str) -> None:

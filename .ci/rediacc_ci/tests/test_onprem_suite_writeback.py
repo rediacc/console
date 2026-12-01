@@ -70,9 +70,9 @@ class FakeStore(onprem_stack.Runtime):
             args = args[2:]
         if args[0] == "--output":
             args = args[2:]
-        if args[:3] == ["vault", "versions"]:
+        if args[:2] == ["vault", "versions"]:
             return done(argv, 0, json.dumps([{"version": i} for i in range(self.versions)]))
-        if args[:2] == ["config", "init"] or args[:3] == ["vault", "enable"]:
+        if args[:2] == ["config", "init"] or args[:2] == ["vault", "enable"]:
             return done(argv)
         if args[:2] == ["repo", "list"]:
             if "--machine" in args:

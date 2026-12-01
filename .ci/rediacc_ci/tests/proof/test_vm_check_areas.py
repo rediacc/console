@@ -360,7 +360,12 @@ def test_a_kube_change_runs_its_legs_on_their_fleets(
     assert rc == vm_check.EXIT_VERIFIED, out
     legs = {leg["id"]: leg for leg in doc["areas"]["kube"]["legs"]}
     assert {leg["status"] for leg in legs.values()} == {"ok"}, legs
-    ups = [(c, e) for c, e in zip(world.calls, world.envs, strict=True) if c[1:3] == ["ops", "up"]]
+    # `ops up` names its config (review c124eedc.2), so the verb sits after `--config dev`.
+    ups = [
+        (c, e)
+        for c, e in zip(world.calls, world.envs, strict=True)
+        if c[1:5] == ["--config", "dev", "ops", "up"]
+    ]
     assert len(ups) == 1, ups
     assert ups[0][1]["VM_CEPH_NODES"] == "21 22 23"
     assert "--config playwright.k8s.config.ts" in world.bash_cmds[1]

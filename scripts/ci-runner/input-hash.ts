@@ -633,32 +633,32 @@ function must(cond: boolean, message: string): void {
 function workspaceLockfileSelftest(tmpDir: string): void {
   // By name.
   must(
-    globStaticPrefix('packages/www/src/**') === 'packages/www/src',
+    globStaticPrefix('workers/demo/src/**') === 'workers/demo/src',
     'static prefix stops at the first wildcard segment'
   );
   must(globStaticPrefix('**/*.ts') === '', 'a glob led by ** is rooted at the root');
   must(
-    lockfileReachedBy('packages/www/package-lock.json', ['packages/www/src/**']),
+    lockfileReachedBy('workers/demo/package-lock.json', ['workers/demo/src/**']),
     'a glob below the lockfile directory reaches it'
   );
   must(
-    lockfileReachedBy('packages/www/package-lock.json', ['packages/**/*.ts']),
+    lockfileReachedBy('workers/demo/package-lock.json', ['workers/**/*.ts']),
     'a wildcard glob rooted above it may reach into it'
   );
   must(
-    lockfileReachedBy('packages/www/package-lock.json', ['**/*.ts']),
+    lockfileReachedBy('workers/demo/package-lock.json', ['**/*.ts']),
     'a glob rooted at the root reaches every workspace'
   );
   must(
-    lockfileReachedBy('packages/www/package-lock.json', [], ['packages/www/scripts/x.js']),
+    lockfileReachedBy('workers/demo/package-lock.json', [], ['workers/demo/scripts/x.js']),
     'a leaf under the directory reaches it'
   );
   must(
-    !lockfileReachedBy('packages/www/package-lock.json', ['.ci/**'], ['.ci/rediacc_ci/x.py']),
-    'CONTROL: a gate reading only .ci/** does not reach a packages/www lockfile'
+    !lockfileReachedBy('workers/demo/package-lock.json', ['.ci/**'], ['.ci/rediacc_ci/x.py']),
+    'CONTROL: a gate reading only .ci/** does not reach a workers/demo lockfile'
   );
   must(
-    !lockfileReachedBy('packages/www/package-lock.json', ['packages/www.json']),
+    !lockfileReachedBy('workers/demo/package-lock.json', ['workers/demo.json']),
     'CONTROL: a sibling name sharing the prefix string is not under the directory'
   );
   must(
@@ -666,11 +666,11 @@ function workspaceLockfileSelftest(tmpDir: string): void {
     'the root lockfile is GLOBAL_INPUTS, not a per-gate one'
   );
   must(
-    !lockfileReachedBy('packages/www/src/a.ts', ['packages/www/**']),
+    !lockfileReachedBy('workers/demo/src/a.ts', ['workers/demo/**']),
     'only a lockfile name is judged'
   );
 
-  // Through the hash: a packages/www lockfile change carries a gate reading only .ci/**, moves one reading packages/www, and the root lockfile still moves both.
+  // Through the hash: a workers/demo lockfile change carries a gate reading only .ci/**, moves one reading workers/demo, and the root lockfile still moves both.
   const root = fs.mkdtempSync(path.join(tmpDir, 'input-hash-lock-'));
   const g = (...a: string[]): string => git(root, a).trim();
   g('init', '-q');
@@ -687,24 +687,24 @@ function workspaceLockfileSelftest(tmpDir: string): void {
     return g('rev-parse', 'HEAD^{tree}');
   };
   w('.ci/x.py', 'x\n');
-  w('packages/www/src/a.ts', 'a\n');
-  w('packages/www/package-lock.json', '{"v":1}\n');
+  w('workers/demo/src/a.ts', 'a\n');
+  w('workers/demo/package-lock.json', '{"v":1}\n');
   w('package-lock.json', '{"r":1}\n');
   const t0 = commit('base');
-  w('packages/www/package-lock.json', '{"v":2}\n');
+  w('workers/demo/package-lock.json', '{"v":2}\n');
   const t1 = commit('www lockfile bump');
   w('package-lock.json', '{"r":2}\n');
   const t2 = commit('root lockfile bump');
   const lock: Record<string, LockEntry> = {
     'g:ci': { id: 'g:ci', run: 'x', paths: ['.ci/**'] },
-    'g:www': { id: 'g:www', run: 'x', paths: ['packages/www/src/**'] },
+    'g:www': { id: 'g:www', run: 'x', paths: ['workers/demo/src/**'] },
     'g:leaf': { id: 'g:leaf', run: 'x', paths: ['.ci/**'] },
   };
   const opts: HashOpts = {
     exempt: new Map(),
     scriptsOf: () => ({}),
     leafFilesOf: (id) => ({
-      files: id === 'g:leaf' ? ['packages/www/src/a.ts'] : [],
+      files: id === 'g:leaf' ? ['workers/demo/src/a.ts'] : [],
       capped: false,
     }),
   };
@@ -715,23 +715,23 @@ function workspaceLockfileSelftest(tmpDir: string): void {
   };
   must(
     at(t0, 'g:ci').inputHash === at(t1, 'g:ci').inputHash,
-    'K8 CONTROL: a packages/www lockfile change leaves a gate reading only .ci/** carried'
+    'K8 CONTROL: a workers/demo lockfile change leaves a gate reading only .ci/** carried'
   );
   must(
-    !at(t0, 'g:ci').inputs.globs.includes('packages/www/package-lock.json'),
-    'the .ci gate does not record the www lockfile'
+    !at(t0, 'g:ci').inputs.globs.includes('workers/demo/package-lock.json'),
+    'the .ci gate does not record the demo lockfile'
   );
   must(
     at(t0, 'g:www').inputHash !== at(t1, 'g:www').inputHash,
-    'K8: the same change moves a gate whose paths sit under packages/www'
+    'K8: the same change moves a gate whose paths sit under workers/demo'
   );
   must(
-    at(t0, 'g:www').inputs.globs.includes('packages/www/package-lock.json'),
-    'the www gate records its lockfile as a literal glob, so the push guard re-hashes it'
+    at(t0, 'g:www').inputs.globs.includes('workers/demo/package-lock.json'),
+    'the demo gate records its lockfile as a literal glob, so the push guard re-hashes it'
   );
   must(
     at(t0, 'g:leaf').inputHash !== at(t1, 'g:leaf').inputHash,
-    'K8: a leaf under packages/www reaches its lockfile too'
+    'K8: a leaf under workers/demo reaches its lockfile too'
   );
   for (const id of ['g:ci', 'g:www']) {
     must(

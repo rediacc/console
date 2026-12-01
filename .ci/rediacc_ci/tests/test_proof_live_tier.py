@@ -32,7 +32,8 @@ TREE = "d" * 40
 PTR_R = "a" * 40
 PTR_A = "b" * 40
 UUID = "6b822ba9-1111-4222-8333-444455556666"
-CLI_ARGV = [["./rdc.sh", "--config", "eu-bench", "auth", "status"]]
+# The registry's own argv for cli-bench at bench, so a step change in the map moves the rows with it.
+CLI_ARGV = [list(r.argv) for r in LT.expand(LT.registry()["cli-bench"], "bench")]
 
 
 def _raw_live() -> dict[str, Any]:
