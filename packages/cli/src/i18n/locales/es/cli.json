@@ -3811,6 +3811,7 @@
       "datastore": "Gestión de almacenamiento de datos",
       "doctor": "Diagnóstico del sistema",
       "advisory": "Avisos de seguridad",
+      "stack": "Etiquetas de stack",
       "job": "Trabajos desacoplados",
       "incident": "Incidentes",
       "forensics": "Evidencia forense",

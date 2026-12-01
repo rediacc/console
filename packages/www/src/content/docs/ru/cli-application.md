@@ -7,7 +7,7 @@ order: 2
 language: ru
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/ru/cli.json
-sourceHash: "8870f9cd42a987fb"
+sourceHash: "d36a7f13d346648f"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -4011,13 +4011,29 @@ rdc advisory import <file>
 
 ---
 
+<a id="cli-local-group-stack"></a>
+## 26. {{t:cli.docs.sectionTitles.stack}}
+
+{{t:cli.commands.stack.description}}
+
+<a id="cli-local-stack-propose"></a>
+### 26.1 propose
+
+{{t:cli.commands.stack.propose.description}}
+
+```bash
+rdc stack propose <repo-ref>
+```
+
+---
+
 <a id="cli-local-group-feedback"></a>
-## 26. {{t:cli.docs.sectionTitles.feedback}}
+## 27. {{t:cli.docs.sectionTitles.feedback}}
 
 {{t:cli.commands.feedback.description}}
 
 <a id="cli-local-feedback-list"></a>
-### 26.1 list
+### 27.1 list
 
 {{t:cli.commands.feedback.list.description}}
 
@@ -4031,7 +4047,7 @@ rdc feedback list [options]
 
 
 <a id="cli-local-feedback-report"></a>
-### 26.2 report
+### 27.2 report
 
 {{t:cli.commands.feedback.report.description}}
 
@@ -4049,7 +4065,7 @@ rdc feedback report [options]
 
 
 <a id="cli-local-feedback-show"></a>
-### 26.3 show
+### 27.3 show
 
 {{t:cli.commands.feedback.show.description}}
 
@@ -4060,12 +4076,12 @@ rdc feedback show <id>
 ---
 
 <a id="cli-local-group-tools"></a>
-## 27. {{t:cli.docs.sectionTitles.tools}}
+## 28. {{t:cli.docs.sectionTitles.tools}}
 
 {{t:cli.commands.tools.description}}
 
 <a id="cli-local-tools-install"></a>
-### 27.1 install
+### 28.1 install
 
 {{t:cli.commands.tools.install.description}}
 
@@ -4079,7 +4095,7 @@ rdc tools install <tool> [options]
 
 
 <a id="cli-local-tools-list"></a>
-### 27.2 list
+### 28.2 list
 
 {{t:cli.commands.tools.list.description}}
 
@@ -4090,12 +4106,12 @@ rdc tools list
 ---
 
 <a id="cli-local-group-ops"></a>
-## 28. {{t:cli.docs.sectionTitles.ops}}
+## 29. {{t:cli.docs.sectionTitles.ops}}
 
 {{t:cli.commands.ops.description}}
 
 <a id="cli-local-ops-up"></a>
-### 28.1 up
+### 29.1 up
 
 {{t:cli.commands.ops.up.description}}
 
@@ -4117,7 +4133,7 @@ rdc ops up [options]
 
 
 <a id="cli-local-ops-down"></a>
-### 28.2 down
+### 29.2 down
 
 {{t:cli.commands.ops.down.description}}
 
@@ -4132,7 +4148,7 @@ rdc ops down [options]
 
 
 <a id="cli-local-ops-status"></a>
-### 28.3 status
+### 29.3 status
 
 {{t:cli.commands.ops.status.description}}
 
@@ -4146,7 +4162,7 @@ rdc ops status [options]
 
 
 <a id="cli-local-ops-ssh"></a>
-### 28.4 ssh
+### 29.4 ssh
 
 {{t:cli.commands.ops.ssh.description}}
 
@@ -4163,7 +4179,7 @@ rdc ops ssh [options]
 
 
 <a id="cli-local-ops-setup"></a>
-### 28.5 setup
+### 29.5 setup
 
 {{t:cli.commands.ops.setup.description}}
 
@@ -4177,7 +4193,7 @@ rdc ops setup [options]
 
 
 <a id="cli-local-ops-check"></a>
-### 28.6 check
+### 29.6 check
 
 {{t:cli.commands.ops.check.description}}
 
@@ -4188,7 +4204,7 @@ rdc ops check
 ---
 
 <a id="cli-local-group-serve"></a>
-## 29. {{t:cli.docs.sectionTitles.serve}}
+## 30. {{t:cli.docs.sectionTitles.serve}}
 
 {{t:cli.commands.serve.description}}
 
@@ -4209,7 +4225,7 @@ rdc serve [options]
 ---
 
 <a id="cli-local-group-completion"></a>
-## 30. {{t:cli.docs.sectionTitles.completion}}
+## 31. {{t:cli.docs.sectionTitles.completion}}
 
 {{t:cli.commands.completion.description}}
 

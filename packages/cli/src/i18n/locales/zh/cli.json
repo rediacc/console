@@ -3811,6 +3811,7 @@
       "datastore": "数据存储管理",
       "doctor": "系统诊断",
       "advisory": "安全公告",
+      "stack": "技术栈标签",
       "job": "分离任务",
       "incident": "事件",
       "forensics": "取证证据",

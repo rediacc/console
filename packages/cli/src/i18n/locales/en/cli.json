@@ -4425,6 +4425,7 @@
       "update": "CLI Updates",
       "doctor": "System Diagnostics",
       "advisory": "Security Advisories",
+      "stack": "Stack Labels",
       "ops": "Local VM Operations",
       "mcp": "MCP Server",
       "datastore": "Datastore Management",

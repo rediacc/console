@@ -3811,6 +3811,7 @@
       "datastore": "Veri deposu yönetimi",
       "doctor": "Sistem Tanılama",
       "advisory": "Güvenlik Bültenleri",
+      "stack": "Yığın Etiketleri",
       "job": "Ayrık işler",
       "incident": "Olaylar",
       "forensics": "Adli kanıtlar",

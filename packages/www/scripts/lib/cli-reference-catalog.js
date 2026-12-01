@@ -30,6 +30,7 @@ const LOCAL_GROUPS = [
   'version',
   'doctor',
   'advisory',
+  'stack',
   'feedback',
   'tools',
   'ops',

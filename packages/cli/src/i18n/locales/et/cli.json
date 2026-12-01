@@ -3811,6 +3811,7 @@
       "datastore": "Andmehoidla haldus",
       "doctor": "Süsteemi diagnostika",
       "advisory": "Turvateated",
+      "stack": "Tehnoloogiapinu sildid",
       "job": "Eraldatud tööd",
       "incident": "Intsidendid",
       "forensics": "Kohtuekspertiisi tõendid",
