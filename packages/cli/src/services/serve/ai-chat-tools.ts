@@ -4,6 +4,7 @@
 
 import { type AiConfigs, type EffortLevel, type Profile } from '@rediacc/shared/ai';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import { maskParams } from '@rediacc/shared/cli-contract/mask';
 import {
   type AiApprovalCommand,
   MAX_RUN_ID_CHARS,
@@ -192,7 +193,12 @@ export function chatResultsOf(session: ChatSession, conversationId: string): Res
   return resultScopeOf(chatResultStore, scopeKeyOf(session.handle.principal, conversationId));
 }
 
-/** The command line a page shows for one registry tool call: the contract path, positionals, flags. */
+/**
+ * The command line a page shows for one registry tool call: the contract path, positionals, flags.
+ * Every sensitive value is the redacted placeholder (the shared masker, by the contract's
+ * `sensitive` flags): the line is drawn on the card, kept on the stored run ref, and read back
+ * into later turns' context, so it never carries a secret.
+ */
 export function commandLineOf(name: string, input: unknown): string | undefined {
   const entry = listProxyTools().find((e) => e.name === name);
   const command = entry ? getCommand(entry.command) : undefined;
@@ -200,8 +206,8 @@ export function commandLineOf(name: string, input: unknown): string | undefined 
   const request = requestOf(entry, command, (input ?? {}) as Record<string, unknown>);
   const words = judgeArgvOf({
     pathKey: command.pathKey,
-    params: request.params,
-    positionals: request.positionals,
+    params: maskParams(command, request.params),
+    positionals: maskParams(command, request.positionals),
   });
   return `rdc ${words.join(' ')}`;
 }
