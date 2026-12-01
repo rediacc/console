@@ -64,6 +64,19 @@ describe('member key wraps', () => {
     expect(toBase64(await openCekSeal(sealed, opened, sealCtx(ALICE)))).toBe(toBase64(raw));
   });
 
+  it('an extractable unwrap re-wraps under another slot of the same member', async () => {
+    const pair = await generateMemberKeyPair();
+    const passkeySecret = randomBytes(32);
+    const recoverySecret = randomBytes(32);
+    const wrapped = await wrapMemberPrivateKey(pair.privateKey, passkeySecret, wrapCtx(passkeyRef));
+    const opened = await unwrapMemberPrivateKey(wrapped, passkeySecret, wrapCtx(passkeyRef), true);
+    const moved = await wrapMemberPrivateKey(opened, recoverySecret, wrapCtx(recoveryRef));
+    const again = await unwrapMemberPrivateKey(moved, recoverySecret, wrapCtx(recoveryRef));
+    const raw = await exportAesKey(await generateCek());
+    const sealed = await sealCekToMember(raw, pair.spki, sealCtx(ALICE));
+    expect(toBase64(await openCekSeal(sealed, again, sealCtx(ALICE)))).toBe(toBase64(raw));
+  });
+
   it('a wrap moved to another slot, user or generation fails', async () => {
     const pair = await generateMemberKeyPair();
     const slotSecret = randomBytes(32);

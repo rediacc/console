@@ -269,7 +269,6 @@ def seed_stable(conn: sqlite3.Connection, **store_extra: object) -> None:
             id="ident-000" + n,
             config_store_id=STORE,
             user_id=uid,
-            x25519_public_key="X25519-PUB-" + n,
             storage_key_id="SK-" + n,
             passkey_credential_id="CRED-" + n,
             passkey_public_key="PKPUB-" + n,
@@ -770,7 +769,6 @@ def _assert_mirrored(src: sqlite3.Connection, dst: sqlite3.Connection, bench_use
             assert r[col] == slots_s[r["id"]][col]
     (ident,) = rows(dst, "SELECT * FROM config_user_identities")
     assert ident["user_id"] == bench_user
-    assert ident["x25519_public_key"] == "X25519-PUB-1"
     assert ident["storage_key_id"] == "SK-1"
     for col in (
         "passkey_credential_id",

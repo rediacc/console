@@ -12,7 +12,7 @@ WHY IT WORKS. A key slot wraps the CEK under `deriveWrappingKey(slotSecret, serv
 
 THE MIRROR IS A FORK. Nothing syncs afterwards: a push to either side diverges them.
 
-WHAT IS COPIED. Verbatim: `config_stores` (but `require_passkey` is written 0 on bench, operator answer ASKED:2026-10-27T10:35Z), `config_entries` and `config_versions`. Filtered: the operator's `config_key_slots` of method password and recovery, and the operator's `config_user_identities` with every passkey column cleared. PASSKEYS DO NOT CARRY OVER: the WebAuthn RP ID is each end's own host (`WEBAUTHN_RP_ID` of its wrangler config: the source region's host, or the bench target's own host, bench-eu.rediacc.cloud), so a stable passkey can never sign in on the target; the plan prints both RP IDs. Identity rows: the organization, its live subscriptions (status active, grace or inactive and not expired), the operator's org membership, the teams the entries use and the operator's memberships of them. The OPERATOR is the org owner; no other member's user row, slots or identity is copied, and the plan names them by count only. Never copied: `config_tokens`, `config_executor_grants`, `config_cek_handoffs`, `config_cek_rotations`. A `config_versions.created_by_user_id` that names another member is written NULL.
+WHAT IS COPIED. Verbatim: `config_stores` (but `require_passkey` is written 0 on bench, operator answer ASKED:2026-10-27T10:35Z), `config_entries` and `config_versions`. Filtered: the operator's `config_key_slots` of method password and recovery, and the operator's `config_user_identities` with every passkey column cleared. PASSKEYS DO NOT CARRY OVER: the WebAuthn RP ID is each end's own host (`WEBAUTHN_RP_ID` of its wrangler config: the source region's host, or the bench target's own host, bench-eu.rediacc.cloud), so a stable passkey can never sign in on the target; the plan prints both RP IDs. Identity rows: the organization, its live subscriptions (status active, grace or inactive and not expired), the operator's org membership, the teams the entries use and the operator's memberships of them. The OPERATOR is the org owner; no other member's user row, slots or identity is copied, and the plan names them by count only. Never copied: `config_tokens`, `config_executor_grants`, `config_cek_rotations`, and the member-key tables (`member_keys`, `member_key_wraps`, `member_key_verifications`, `cek_seals`, `key_change_events`): a member key's passkey wraps cannot open on the target, so the operator registers a fresh member key at the first unlock there. A `config_versions.created_by_user_id` that names another member is written NULL.
 
 IDENTITY. Case A: no bench user has the operator's `email_hash`, so the user row is copied with the same id, with `totp_secret` and `totp_backup_hashes` NULL and `totp_enabled` 0 (`TOTP_CLEARED`: the secret is encrypted at rest with a key each Worker holds for itself, so a stable one cannot be opened on bench; `npm run login:bench` enrols a new seed afterwards, and the plan prints an `identity:` line saying so). Case B: bench user X has it, so the operator's id is rewritten to X in `config_key_slots.user_id`, `config_user_identities.user_id`, `config_versions.created_by_user_id`, `org_memberships.user_id`, `team_memberships.user_id` and `organizations.owner_user_id`.
 
@@ -130,8 +130,12 @@ IDENTITY_UNIQUE = {
 NEVER_COPIED = (
     "config_tokens",
     "config_executor_grants",
-    "config_cek_handoffs",
     "config_cek_rotations",
+    "member_keys",
+    "member_key_wraps",
+    "member_key_verifications",
+    "cek_seals",
+    "key_change_events",
 )
 
 

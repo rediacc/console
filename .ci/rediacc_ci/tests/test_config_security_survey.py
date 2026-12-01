@@ -19,9 +19,8 @@ PII = ["acmecorp", "globexinc", "alice@example.com", "c0a1b2c3d4e5f6a7b8", "c1a2
 SHARED = """
 CREATE TABLE config_stores (id TEXT PRIMARY KEY, org_id TEXT);
 CREATE TABLE config_user_identities (id TEXT, config_store_id TEXT, user_id TEXT,
-  x25519_public_key TEXT, passkey_credential_id TEXT{extra});
+  passkey_credential_id TEXT{extra});
 CREATE TABLE config_key_slots (id TEXT, config_store_id TEXT, user_id TEXT, method TEXT);
-CREATE TABLE config_cek_handoffs (id TEXT, expires_at TEXT);
 CREATE TABLE config_cek_rotations (id TEXT, status TEXT, expires_at TEXT);
 CREATE TABLE passkey_challenges (id TEXT, user_id TEXT, expires_at TEXT);
 CREATE TABLE config_agent_grants (id TEXT, revoked_at TEXT, expires_at TEXT);
@@ -36,15 +35,14 @@ def _d1(extra: str = "") -> sqlite3.Connection:
     conn.execute("INSERT INTO config_stores VALUES ('store0001zzzz', 'org')")
     conn.execute(
         "INSERT INTO config_user_identities "
-        "(id, config_store_id, user_id, x25519_public_key, passkey_credential_id) "
-        "VALUES ('i1', 'store0001zzzz', 'alice@example.com', 'pk', 'cred'), "
-        "('i2', 'store0001zzzz', 'alice@example.com', 'pk', NULL)"
+        "(id, config_store_id, user_id, passkey_credential_id) "
+        "VALUES ('i1', 'store0001zzzz', 'alice@example.com', 'cred'), "
+        "('i2', 'store0001zzzz', 'u2', NULL)"
     )
     conn.execute(
         "INSERT INTO config_key_slots VALUES ('s1', 'store0001zzzz', 'u', 'passkey'), "
         "('s2', 'store0001zzzz', 'u', 'recovery'), ('s3', 'store0001zzzz', 'u', 'passkey')"
     )
-    conn.execute("INSERT INTO config_cek_handoffs VALUES ('h1', ?), ('h2', ?)", (FUTURE, PAST))
     conn.execute(
         "INSERT INTO config_cek_rotations VALUES ('r1', 'pending', ?), ('r2', 'complete', ?)",
         (FUTURE, FUTURE),
@@ -85,7 +83,7 @@ class World:
                     ("c2a2b3c4d5e6f7a8b9", "gone", "removed"),
                 ]
             ),
-            "account-eu": _d1(", prf_capable INTEGER, key_role TEXT"),
+            "account-eu": _d1(", passkey_prf_capable INTEGER, passkey_key_role TEXT"),
             "account-acmecorp": _d1(),
             "account-globexinc": _d1(),
         }
@@ -110,7 +108,7 @@ def test_survey_counts_and_covers_every_company():
     assert shared["key_role"] == {"unset": 2}
     assert shared["slots_by_method"] == {"passkey": 2, "recovery": 1}
     assert shared["slots_by_store"] == {"store000": {"passkey": 2, "recovery": 1}}
-    assert shared["open_handoffs"] == 1
+    assert shared["pending_seals"] is None
     assert shared["open_rotations"] == 1
     assert shared["challenges_unconsumed"] == 2
     assert shared["challenges_live"] == 1
@@ -121,14 +119,38 @@ def test_survey_counts_and_covers_every_company():
     company = rows[1]
     assert company["prf_capable"] is None
     assert company["key_role"] is None
-    assert company["stores_public_key_without_wrapped_private"] is None
+    assert company["members_without_member_key"] is None
+    assert company["member_keys_without_wrap"] is None
 
 
-def test_wrapped_private_half_counted_when_column_exists():
+MEMBER_KEYS = """
+CREATE TABLE member_keys (id TEXT, config_store_id TEXT, user_id TEXT, generation INTEGER);
+CREATE TABLE member_key_wraps (id TEXT, config_store_id TEXT, user_id TEXT,
+  member_key_generation INTEGER);
+CREATE TABLE cek_seals (id TEXT, config_store_id TEXT, target_user_id TEXT);
+"""
+
+
+def test_member_keys_counted_when_the_tables_exist():
     world = World()
-    world.dbs["account-eu"] = _d1(", wrapped_x25519_private TEXT")
+    conn = _d1()
+    conn.executescript(MEMBER_KEYS)
+    # alice holds a key wrapped at generation 2 for a key at generation 2; bob holds no key; a
+    # third key (carol) has only a wrap of an older generation.
+    conn.execute(
+        "INSERT INTO member_keys VALUES ('k1', 'store0001zzzz', 'alice@example.com', 2), "
+        "('k3', 'store0001zzzz', 'carol', 2)"
+    )
+    conn.execute(
+        "INSERT INTO member_key_wraps VALUES ('w1', 'store0001zzzz', 'alice@example.com', 2), "
+        "('w3', 'store0001zzzz', 'carol', 1)"
+    )
+    conn.execute("INSERT INTO cek_seals VALUES ('s1', 'store0001zzzz', 'carol')")
+    world.dbs["account-eu"] = conn
     rows, _ = sv.survey(world.query, "eu", now=NOW)
-    assert rows[0]["stores_public_key_without_wrapped_private"] == 1
+    assert rows[0]["members_without_member_key"] == 1
+    assert rows[0]["member_keys_without_wrap"] == 1
+    assert rows[0]["pending_seals"] == 1
 
 
 def test_only_select_is_ever_sent():

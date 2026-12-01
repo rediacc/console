@@ -153,13 +153,15 @@ export async function wrapMemberPrivateKey(
 
 /**
  * Open a member-key wrap with the slot secret it was made under. The private key comes back
- * non-extractable, usable only for `deriveBits` (opening seals). A wrap presented under another
- * store, user, slot or generation fails the AES-GCM check.
+ * non-extractable, usable only for `deriveBits` (opening seals), unless `extractable` is set by a
+ * caller that wraps it under another slot of the same member next (a new recovery code). A wrap
+ * presented under another store, user, slot or generation fails the AES-GCM check.
  */
 export async function unwrapMemberPrivateKey(
   wrapped: string,
   slotSecret: Uint8Array,
-  ctx: MemberKeyWrapContext
+  ctx: MemberKeyWrapContext,
+  extractable = false
 ): Promise<CryptoKey> {
   const pkcs8 = await aesDecryptFromString(
     await memberKeyWrappingKey(slotSecret),
@@ -167,7 +169,7 @@ export async function unwrapMemberPrivateKey(
     memberKeyWrapAad(ctx)
   );
   try {
-    return await crypto.subtle.importKey('pkcs8', buf(pkcs8), { name: 'X25519' }, false, [
+    return await crypto.subtle.importKey('pkcs8', buf(pkcs8), { name: 'X25519' }, extractable, [
       'deriveBits',
     ]);
   } finally {

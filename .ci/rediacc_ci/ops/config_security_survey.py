@@ -9,7 +9,7 @@ READ-ONLY IS ENFORCED IN CODE. Every statement passes `assert_select` before it 
 
 NO PII. A row is labelled `shared` or `company:<8-char id prefix>`; the output holds counts, 8-char opaque store prefixes and role strings that match a short lowercase pattern. No email, user name, company name or full id is ever printed, and an error names only its exception type.
 
-A column the deployed schema does not have yet (`prf_capable`, `key_role`, the wrapped member private half, `consumed_at`) is reported as null, never guessed. Exit codes: 0 all databases read, 2 registry or token unreadable, 3 at least one database unreadable (its row carries `error`).
+A column or table the deployed schema does not have yet (`passkey_prf_capable`, `passkey_key_role`, the member-key tables, `cek_seals`, `consumed_at`) is reported as null, never guessed. Exit codes: 0 all databases read, 2 registry or token unreadable, 3 at least one database unreadable (its row carries `error`).
 """
 
 from __future__ import annotations
@@ -38,16 +38,18 @@ _FORBIDDEN = re.compile(
 )
 _START = re.compile(r"^\s*(select|with)\b", re.IGNORECASE)
 _ROLE = re.compile(r"^[a-z][a-z0-9_-]{0,23}$")
-_UNWRAPPED = (
-    "SELECT COUNT(DISTINCT config_store_id) FROM config_user_identities "
-    "WHERE x25519_public_key IS NOT NULL AND x25519_public_key != '' "
-    "AND ({col} IS NULL OR {col} = '')"
+# Member keys (migration 0155): a member with no key gets no seal at a key change, and a key with no
+# wrap at its own generation cannot be opened by any slot.
+MEMBERS_WITHOUT_KEY_SQL = (
+    "SELECT COUNT(*) FROM config_user_identities i WHERE NOT EXISTS ("
+    "SELECT 1 FROM member_keys k WHERE k.config_store_id = i.config_store_id "
+    "AND k.user_id = i.user_id)"
 )
-# The deployed name of the wrapped member private half is not fixed yet: each candidate is a complete constant statement.
-UNWRAPPED_SQL = {
-    col: _UNWRAPPED.replace("{col}", col)
-    for col in ("wrapped_x25519_private", "wrapped_private_key", "wrapped_x25519_private_key")
-}
+KEYS_WITHOUT_WRAP_SQL = (
+    "SELECT COUNT(*) FROM member_keys k WHERE NOT EXISTS ("
+    "SELECT 1 FROM member_key_wraps w WHERE w.config_store_id = k.config_store_id "
+    "AND w.user_id = k.user_id AND w.member_key_generation = k.generation)"
+)
 PRAGMA_SQL = {
     "config_user_identities": "SELECT name FROM pragma_table_info('config_user_identities')",
     "passkey_challenges": "SELECT name FROM pragma_table_info('passkey_challenges')",
@@ -127,19 +129,19 @@ def survey_database(query: registry.Query, database: str, now: str) -> dict:
                 str(r["v"]): int(r["n"])
                 for r in query(
                     database,
-                    "SELECT COALESCE(CAST(prf_capable AS TEXT), 'unset') AS v, COUNT(*) AS n "
+                    "SELECT COALESCE(CAST(passkey_prf_capable AS TEXT), 'unset') AS v, COUNT(*) AS n "
                     "FROM config_user_identities GROUP BY 1",
                     [],
                 )
             }
-            if "prf_capable" in ident
+            if "passkey_prf_capable" in ident
             else None
         )
-        if "key_role" in ident:
+        if "passkey_key_role" in ident:
             roles: dict[str, int] = {}
             for r in query(
                 database,
-                "SELECT key_role AS v, COUNT(*) AS n FROM config_user_identities GROUP BY 1",
+                "SELECT passkey_key_role AS v, COUNT(*) AS n FROM config_user_identities GROUP BY 1",
                 [],
             ):
                 label = _role(r["v"])
@@ -147,11 +149,12 @@ def survey_database(query: registry.Query, database: str, now: str) -> dict:
             out["key_role"] = roles
         else:
             out["key_role"] = None
-        wrapped = sorted(c for c in UNWRAPPED_SQL if c in ident)
-        if wrapped and "x25519_public_key" in ident:
-            out["stores_public_key_without_wrapped_private"] = one(UNWRAPPED_SQL[wrapped[0]])
+        if {"member_keys", "member_key_wraps"} <= tables:
+            out["members_without_member_key"] = one(MEMBERS_WITHOUT_KEY_SQL)
+            out["member_keys_without_wrap"] = one(KEYS_WITHOUT_WRAP_SQL)
         else:
-            out["stores_public_key_without_wrapped_private"] = None
+            out["members_without_member_key"] = None
+            out["member_keys_without_wrap"] = None
     if "config_key_slots" in tables:
         per: dict[str, dict[str, int]] = {}
         for r in query(
@@ -168,11 +171,7 @@ def survey_database(query: registry.Query, database: str, now: str) -> dict:
         out["slots_by_method"] = dict(sorted(by_method.items()))
     if "config_stores" in tables:
         out["stores"] = one("SELECT COUNT(*) FROM config_stores")
-    handoffs = (
-        one("SELECT COUNT(*) FROM config_cek_handoffs WHERE expires_at > ?", [now])
-        if "config_cek_handoffs" in tables
-        else None
-    )
+    seals = one("SELECT COUNT(*) FROM cek_seals") if "cek_seals" in tables else None
     rotations = (
         one(
             "SELECT COUNT(*) FROM config_cek_rotations WHERE status = 'pending' AND expires_at > ?",
@@ -181,7 +180,7 @@ def survey_database(query: registry.Query, database: str, now: str) -> dict:
         if "config_cek_rotations" in tables
         else None
     )
-    out["open_handoffs"] = handoffs
+    out["pending_seals"] = seals
     out["open_rotations"] = rotations
     chal = columns("passkey_challenges")
     if chal:
