@@ -48,8 +48,14 @@ interface TableColumn {
  * a 107-column budget produced an 87-column table of "Vers…"/"Adap…"/"1880…".
  */
 const CELL_PADDING = 2;
-/** Below this a column shows nothing useful, so stop shrinking and overflow honestly. */
+/** The floor every column is shrunk to first: six characters of content beside the padding. */
 const MIN_COL_WIDTH = 8;
+/**
+ * The floor of a second pass, for a table with so many columns that MIN_COL_WIDTH alone still overflows: the
+ * 13-column Repositories section of `rdc machine status` floored at 113 columns in a 107-column recording and the
+ * terminal wrapped every row (2026-12-01). Below this a column shows nothing useful, so stop and overflow honestly.
+ */
+const HARD_MIN_COL_WIDTH = 6;
 
 /**
  * Columns available on the destination terminal.
@@ -92,15 +98,22 @@ function fitColumnWidths(
   const total = () => natural.reduce((a, b) => a + b, 0) + chrome;
   if (total() <= budget) return undefined;
 
-  // Shrink the current widest column by one until it fits or nothing can give.
-  let guard = 10_000;
-  while (total() > budget && guard-- > 0) {
-    let widest = 0;
-    for (let i = 1; i < natural.length; i++) if (natural[i] > natural[widest]) widest = i;
-    if (natural[widest] <= MIN_COL_WIDTH) break;
-    natural[widest] -= 1;
-  }
+  // First to the soft floor, then to the hard one.
+  for (const floor of [MIN_COL_WIDTH, HARD_MIN_COL_WIDTH])
+    shrinkWidest(natural, budget - chrome, floor);
   return natural;
+}
+
+/** Shrink the current widest of `widths` by one until their sum fits `budget` or every column is at `floor`. */
+function shrinkWidest(widths: number[], budget: number, floor: number): void {
+  let sum = widths.reduce((a, b) => a + b, 0);
+  while (sum > budget) {
+    let widest = 0;
+    for (let i = 1; i < widths.length; i++) if (widths[i] > widths[widest]) widest = i;
+    if (widths[widest] <= floor) return;
+    widths[widest] -= 1;
+    sum -= 1;
+  }
 }
 
 /**

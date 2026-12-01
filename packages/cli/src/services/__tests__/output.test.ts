@@ -94,6 +94,36 @@ describe('outputService table sizing', () => {
     expect(widest).toBeLessThanOrEqual(Math.max(process.stdout.columns || 80, 80));
   });
 
+  it('fits a 13-column table into 107 columns below the soft floor (machine status Repositories)', () => {
+    const keys = [
+      'name',
+      'guid',
+      'size',
+      'mounted',
+      'docker',
+      'running',
+      'autostart',
+      'containers',
+      'disk',
+      'memory',
+      'oomKills',
+      'ram',
+      'modified',
+    ];
+    const row = Object.fromEntries(keys.map((k) => [k, `${k}-value-long`]));
+    const prior = process.stdout.columns;
+    Object.defineProperty(process.stdout, 'columns', { value: 107, configurable: true });
+    try {
+      const rendered = outputService.formatTable([row]);
+      const widest = Math.max(
+        ...rendered.split('\n').map((l) => l.replaceAll(STRIP_ANSI, '').length)
+      );
+      expect(widest).toBeLessThanOrEqual(107);
+    } finally {
+      Object.defineProperty(process.stdout, 'columns', { value: prior, configurable: true });
+    }
+  });
+
   it('renders an empty result set without throwing', () => {
     expect(() => outputService.formatTable([])).not.toThrow();
   });
