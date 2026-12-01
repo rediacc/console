@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 3247 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 3249 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 1 live (session d778be9d): worker:aed6d838f3a8ab34e.
-- Leased items: 3: #38639d8e (worker:adc32739d1fb65c21, d778be9d), #61657c14 (worker:a0bce219d6d2e1e4f, d778be9d), #86454427 (worker:aed6d838f3a8ab34e, d778be9d).
+- Writers: 2 live (session d778be9d): worker:aed6d838f3a8ab34e, worker:a58ce4377abf050a6.
+- Leased items: 4: #38639d8e (worker:adc32739d1fb65c21, d778be9d), #61657c14 (worker:a0bce219d6d2e1e4f, d778be9d), #86454427 (worker:aed6d838f3a8ab34e, d778be9d), #db10be10 (worker:a58ce4377abf050a6, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 12 of 134 plans done, 1741 of 2287 boxes done (76%).
+Promoted: 10 of 132 plans done, 1730 of 2276 boxes done (76%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -155,46 +155,44 @@ Promoted: 12 of 134 plans done, 1741 of 2287 boxes done (76%).
 | 92 | PLAN-forensics-reports.md | 12/14 | 2 open |
 | 93 | PLAN-forensics-docs-legal.md | 12/13 | 1 open |
 | 94 | PLAN-unlimited-writers.md | 4/5 | 1 open |
-| 95 | PLAN-writers-now-cadence.md | 5/5 | done |
-| 96 | PLAN-armed-actions.md | 6/6 | done |
-| 97 | PLAN-drain-throughput.md | 8/15 | 7 open |
-| 98 | PLAN-native-host-rdc-feedback.md | 7/9 | 2 open |
-| 99 | PLAN-host-temp-disposal.md | 16/19 | 3 open |
-| 100 | PLAN-cf-token-hardening.md | 2/8 | 6 open |
-| 101 | PLAN-nightly-green.md | 7/15 | 8 open |
-| 102 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
-| 103 | PLAN-release-credits-compliance.md | 7/10 | 3 open |
-| 104 | PLAN-reggate-debt-collection.md | 7/11 | 4 open |
-| 105 | PLAN-retire-nightlies-and-mentions.md | 9/16 | 7 open |
-| 106 | PLAN-renet-i18n-baseline-drain.md | 4/16 | 12 open |
-| 107 | PLAN-datastore-migrate-correctness.md | 7/13 | 6 open |
-| 108 | PLAN-backup-toc-exact-opt-in.md | 3/10 | 7 open |
-| 109 | PLAN-vscode-browser-exposure.md | 6/10 | 4 open |
-| 110 | PLAN-release-notes.md | 4/13 | 9 open |
-| 111 | PLAN-pr-path-ephemeral-credentials.md | 4/13 | 9 open |
-| 112 | PLAN-plan-verbs.md | 0/3 | 3 open |
-| 113 | PLAN-windows-lane.md | 5/32 | 27 open |
-| 114 | PLAN-config-sealed-local.md | 1/10 | 9 open |
-| 115 | PLAN-proxied-licence-tunnel-auth-fix.md | 1/6 | 5 open |
-| 116 | PLAN-executor-account-routes.md | 3/8 | 5 open |
-| 117 | PLAN-pricing-plan-model.md | 3/4 | 1 open |
-| 118 | PLAN-pricing-partner-directory.md | 3/5 | 2 open |
-| 119 | PLAN-pricing-seat-repo-caps.md | 0/5 | 5 open |
-| 120 | PLAN-pricing-cpu-ceiling.md | 1/7 | 6 open |
-| 121 | PLAN-pricing-free-professional.md | 0/5 | 5 open |
-| 122 | PLAN-pricing-billing-upgrade.md | 0/8 | 8 open |
-| 123 | PLAN-pricing-coupons.md | 0/5 | 5 open |
-| 124 | PLAN-pricing-public-calculator.md | 0/7 | 7 open |
-| 125 | PLAN-account-api-health.md | 0/12 | 12 open |
-| 126 | PLAN-cloud-inventory.md | 12/30 | 18 open |
-| 127 | PLAN-preprod-simulation.md | 0/11 | 11 open |
-| 128 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
-| 129 | PLAN-netaudit-cost.md | 7/11 | 4 open |
-| 130 | PLAN-ui-defect-classes.md | 15/17 | 2 open |
-| 131 | PLAN-cli-vocabulary.md | 13/17 | 4 open |
-| 132 | PLAN-ai-composer.md | 6/7 | 1 open |
-| 133 | PLAN-page-docs.md | 17/19 | 2 open |
-| 134 | PLAN-ai-context-feedback.md | 12/13 | 1 open |
+| 95 | PLAN-drain-throughput.md | 8/15 | 7 open |
+| 96 | PLAN-native-host-rdc-feedback.md | 7/9 | 2 open |
+| 97 | PLAN-host-temp-disposal.md | 16/19 | 3 open |
+| 98 | PLAN-cf-token-hardening.md | 2/8 | 6 open |
+| 99 | PLAN-nightly-green.md | 7/15 | 8 open |
+| 100 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
+| 101 | PLAN-release-credits-compliance.md | 7/10 | 3 open |
+| 102 | PLAN-reggate-debt-collection.md | 7/11 | 4 open |
+| 103 | PLAN-retire-nightlies-and-mentions.md | 9/16 | 7 open |
+| 104 | PLAN-renet-i18n-baseline-drain.md | 4/16 | 12 open |
+| 105 | PLAN-datastore-migrate-correctness.md | 7/13 | 6 open |
+| 106 | PLAN-backup-toc-exact-opt-in.md | 3/10 | 7 open |
+| 107 | PLAN-vscode-browser-exposure.md | 6/10 | 4 open |
+| 108 | PLAN-release-notes.md | 4/13 | 9 open |
+| 109 | PLAN-pr-path-ephemeral-credentials.md | 4/13 | 9 open |
+| 110 | PLAN-plan-verbs.md | 0/3 | 3 open |
+| 111 | PLAN-windows-lane.md | 5/32 | 27 open |
+| 112 | PLAN-config-sealed-local.md | 1/10 | 9 open |
+| 113 | PLAN-proxied-licence-tunnel-auth-fix.md | 1/6 | 5 open |
+| 114 | PLAN-executor-account-routes.md | 3/8 | 5 open |
+| 115 | PLAN-pricing-plan-model.md | 3/4 | 1 open |
+| 116 | PLAN-pricing-partner-directory.md | 3/5 | 2 open |
+| 117 | PLAN-pricing-seat-repo-caps.md | 0/5 | 5 open |
+| 118 | PLAN-pricing-cpu-ceiling.md | 1/7 | 6 open |
+| 119 | PLAN-pricing-free-professional.md | 0/5 | 5 open |
+| 120 | PLAN-pricing-billing-upgrade.md | 0/8 | 8 open |
+| 121 | PLAN-pricing-coupons.md | 0/5 | 5 open |
+| 122 | PLAN-pricing-public-calculator.md | 0/7 | 7 open |
+| 123 | PLAN-account-api-health.md | 0/12 | 12 open |
+| 124 | PLAN-cloud-inventory.md | 12/30 | 18 open |
+| 125 | PLAN-preprod-simulation.md | 0/11 | 11 open |
+| 126 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
+| 127 | PLAN-netaudit-cost.md | 7/11 | 4 open |
+| 128 | PLAN-ui-defect-classes.md | 15/17 | 2 open |
+| 129 | PLAN-cli-vocabulary.md | 13/17 | 4 open |
+| 130 | PLAN-ai-composer.md | 6/7 | 1 open |
+| 131 | PLAN-page-docs.md | 17/19 | 2 open |
+| 132 | PLAN-ai-context-feedback.md | 12/13 | 1 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -291,46 +289,44 @@ Promoted: 12 of 134 plans done, 1741 of 2287 boxes done (76%).
 92. agent/plans/PLAN-forensics-reports.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: staged signed incident reports as PDF, JSON and STIX with QR verify and the regulatory field map
 93. agent/plans/PLAN-forensics-docs-legal.md -- operator /ask 2026-11-23 (#772cfd55), program agent/programs/breach-forensics: forensics docs and the corrected legal and marketing wording, last step of the program
 94. agent/plans/PLAN-unlimited-writers.md -- operator ruling #3ca908ee 2026-11-23: remove the writer cap, the lease tree cap and every refusal and doc line built on them, at every effort level
-95. agent/plans/PLAN-writers-now-cadence.md -- operator ruling #ac2de21f 2026-11-23: hourly /writers-now enforced at effort high, self-review seeds before each repeat round, stuck shell-waiting agents caught
-96. agent/plans/PLAN-armed-actions.md -- operator order 2026-11-24 (agent/ace763dd/order-armed-actions.md): a held item carries its trigger and prepared brief, armed-action-due starts it when the trigger fires, and the survey arms every blocked box
-97. agent/plans/PLAN-drain-throughput.md -- operator 2026-11-25 (#ff417210): speedup plan from the drain consult; P1 load-reducing; measure the 3-minute writer stalls, cheaper lease verification, reviews and landing inside the loop, live runners every round; re-measure after the WSL2 to Linux move
-98. agent/plans/PLAN-native-host-rdc-feedback.md -- operator 2026-11-25: restore rdc feedback and native-host fixes; libsecret with keyring fallback, VS Code, disk temp, credsStore removal
-99. agent/plans/PLAN-host-temp-disposal.md -- operator rulings ASKED:2026-11-26T09:17Z and 09:19Z (request relayed by session developer-09, #0dd9a99d): grace 30 minutes, temp on disk with every leak fixed at its source, hooks-only sweep that deletes after grace and reports what it removed; P1 for SSD wear (755 GB written in 18 h) and /tmp inode exhaustion.
-100. agent/plans/PLAN-cf-token-hardening.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-101. agent/plans/PLAN-nightly-green.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-102. agent/plans/PLAN-backup-schedule-origin-guard.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-103. agent/plans/PLAN-release-credits-compliance.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-104. agent/plans/PLAN-reggate-debt-collection.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-105. agent/plans/PLAN-retire-nightlies-and-mentions.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-106. agent/plans/PLAN-renet-i18n-baseline-drain.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-107. agent/plans/PLAN-datastore-migrate-correctness.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-108. agent/plans/PLAN-backup-toc-exact-opt-in.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-109. agent/plans/PLAN-vscode-browser-exposure.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-110. agent/plans/PLAN-release-notes.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-111. agent/plans/PLAN-pr-path-ephemeral-credentials.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-112. agent/plans/PLAN-plan-verbs.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
-113. agent/plans/PLAN-windows-lane.md -- operator instruction relayed by console-6c 2026-11-27: promote and implement
-114. agent/plans/PLAN-config-sealed-local.md -- operator /ask ASKED:2026-11-27 (four decisions in the plan header): seal remote-enabled local configs by default
-115. agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md -- finding fix from bench runner pass r89 (#4222addb): proxied repo create, fork and licence retire refused by the executor egress
-116. agent/plans/PLAN-executor-account-routes.md -- operator /ask ASKED:2026-11-27T09:21Z ("promote as approved"): one shared executor account-route table; folds PL1-PL3 licence routes in
-117. agent/plans/PLAN-pricing-plan-model.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign, first plan: per-licence prices from the catalog, CPU ceilings, user and repository caps, COMMUNITY floor without hosted R2, one effective-limit resolver
-118. agent/plans/PLAN-pricing-partner-directory.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: opt-in public Find-a-partner directory at launch and the /partners value page
-119. agent/plans/PLAN-pricing-seat-repo-caps.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: member and original-repository caps enforced; Depends-On PLAN-pricing-plan-model.md
-120. agent/plans/PLAN-pricing-cpu-ceiling.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: logical-CPU ceiling per machine with 30-day grace and large-machine passes; Depends-On PLAN-pricing-plan-model.md
-121. agent/plans/PLAN-pricing-free-professional.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: self-attested free Professional, startup programme, upgrade popups; Depends-On plan-model and seat-repo-caps
-122. agent/plans/PLAN-pricing-billing-upgrade.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: billing profile with VIES, instant upgrade, manual invoice 14+7 days, root-token controls, 30-day R2 restore-only; Depends-On plan-model and PLAN-stripe-disable.md
-123. agent/plans/PLAN-pricing-coupons.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: coupon campaigns with stacking boosts, managed from admin UI and root API tokens; Depends-On plan-model and billing-upgrade
-124. agent/plans/PLAN-pricing-public-calculator.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: server-only estimate and non-binding quote API, partner lead routing, pricing page with Custom tier and VAT toggle; Depends-On plan-model and partner-directory
-125. agent/plans/PLAN-account-api-health.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
-126. agent/plans/PLAN-cloud-inventory.md -- pulled in as an unfinished prerequisite of PLAN-preprod-simulation.md (Depends-On), 2026-11-28
-127. agent/plans/PLAN-preprod-simulation.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
-128. agent/plans/PLAN-ciquick-gate-contract.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
-129. agent/plans/PLAN-netaudit-cost.md -- operator /ask ASKED:2026-11-29T09:59Z "Make the feature cheaper": the renet netaudit capture is over its D14 budget (3% network, 5% file open/close) on every machine measured with the honest method (renet fd309215); make it cheaper, limits unchanged, no skip
-130. agent/plans/PLAN-ui-defect-classes.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
-131. agent/plans/PLAN-cli-vocabulary.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
-132. agent/plans/PLAN-ai-composer.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
-133. agent/plans/PLAN-page-docs.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
-134. agent/plans/PLAN-ai-context-feedback.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
+95. agent/plans/PLAN-drain-throughput.md -- operator 2026-11-25 (#ff417210): speedup plan from the drain consult; P1 load-reducing; measure the 3-minute writer stalls, cheaper lease verification, reviews and landing inside the loop, live runners every round; re-measure after the WSL2 to Linux move
+96. agent/plans/PLAN-native-host-rdc-feedback.md -- operator 2026-11-25: restore rdc feedback and native-host fixes; libsecret with keyring fallback, VS Code, disk temp, credsStore removal
+97. agent/plans/PLAN-host-temp-disposal.md -- operator rulings ASKED:2026-11-26T09:17Z and 09:19Z (request relayed by session developer-09, #0dd9a99d): grace 30 minutes, temp on disk with every leak fixed at its source, hooks-only sweep that deletes after grace and reports what it removed; P1 for SSD wear (755 GB written in 18 h) and /tmp inode exhaustion.
+98. agent/plans/PLAN-cf-token-hardening.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+99. agent/plans/PLAN-nightly-green.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+100. agent/plans/PLAN-backup-schedule-origin-guard.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+101. agent/plans/PLAN-release-credits-compliance.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+102. agent/plans/PLAN-reggate-debt-collection.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+103. agent/plans/PLAN-retire-nightlies-and-mentions.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+104. agent/plans/PLAN-renet-i18n-baseline-drain.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+105. agent/plans/PLAN-datastore-migrate-correctness.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+106. agent/plans/PLAN-backup-toc-exact-opt-in.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+107. agent/plans/PLAN-vscode-browser-exposure.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+108. agent/plans/PLAN-release-notes.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+109. agent/plans/PLAN-pr-path-ephemeral-credentials.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+110. agent/plans/PLAN-plan-verbs.md -- operator /ask ASKED:2026-11-27T05:35Z: promoted from Generated to feed writers-now
+111. agent/plans/PLAN-windows-lane.md -- operator instruction relayed by console-6c 2026-11-27: promote and implement
+112. agent/plans/PLAN-config-sealed-local.md -- operator /ask ASKED:2026-11-27 (four decisions in the plan header): seal remote-enabled local configs by default
+113. agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md -- finding fix from bench runner pass r89 (#4222addb): proxied repo create, fork and licence retire refused by the executor egress
+114. agent/plans/PLAN-executor-account-routes.md -- operator /ask ASKED:2026-11-27T09:21Z ("promote as approved"): one shared executor account-route table; folds PL1-PL3 licence routes in
+115. agent/plans/PLAN-pricing-plan-model.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign, first plan: per-licence prices from the catalog, CPU ceilings, user and repository caps, COMMUNITY floor without hosted R2, one effective-limit resolver
+116. agent/plans/PLAN-pricing-partner-directory.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: opt-in public Find-a-partner directory at launch and the /partners value page
+117. agent/plans/PLAN-pricing-seat-repo-caps.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: member and original-repository caps enforced; Depends-On PLAN-pricing-plan-model.md
+118. agent/plans/PLAN-pricing-cpu-ceiling.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: logical-CPU ceiling per machine with 30-day grace and large-machine passes; Depends-On PLAN-pricing-plan-model.md
+119. agent/plans/PLAN-pricing-free-professional.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: self-attested free Professional, startup programme, upgrade popups; Depends-On plan-model and seat-repo-caps
+120. agent/plans/PLAN-pricing-billing-upgrade.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: billing profile with VIES, instant upgrade, manual invoice 14+7 days, root-token controls, 30-day R2 restore-only; Depends-On plan-model and PLAN-stripe-disable.md
+121. agent/plans/PLAN-pricing-coupons.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: coupon campaigns with stacking boosts, managed from admin UI and root API tokens; Depends-On plan-model and billing-upgrade
+122. agent/plans/PLAN-pricing-public-calculator.md -- operator /ask 2026-11-27 in session e08d0be9 (plans written first, then promoted in QUEUE.md; "plans will be promoted and approved"): pricing redesign: server-only estimate and non-binding quote API, partner lead routing, pricing page with Custom tier and VAT toggle; Depends-On plan-model and partner-directory
+123. agent/plans/PLAN-account-api-health.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
+124. agent/plans/PLAN-cloud-inventory.md -- pulled in as an unfinished prerequisite of PLAN-preprod-simulation.md (Depends-On), 2026-11-28
+125. agent/plans/PLAN-preprod-simulation.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
+126. agent/plans/PLAN-ciquick-gate-contract.md -- operator 2026-11-28 (ASKED:2026-11-28T10:44Z and 10:49Z; order ~10:55Z: promote all four and implement in parallel) after the account API outage of the 07:13Z edge release
+127. agent/plans/PLAN-netaudit-cost.md -- operator /ask ASKED:2026-11-29T09:59Z "Make the feature cheaper": the renet netaudit capture is over its D14 budget (3% network, 5% file open/close) on every machine measured with the honest method (renet fd309215); make it cheaper, limits unchanged, no skip
+128. agent/plans/PLAN-ui-defect-classes.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
+129. agent/plans/PLAN-cli-vocabulary.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
+130. agent/plans/PLAN-ai-composer.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
+131. agent/plans/PLAN-page-docs.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
+132. agent/plans/PLAN-ai-context-feedback.md -- operator order ASKED:2026-11-30T11:10Z: promote the new plans of 2026-11-30 and implement them all in parallel
 
 ## Generated
 

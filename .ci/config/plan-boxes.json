@@ -183,23 +183,6 @@
         "e91893b9"
       ]
     },
-    "agent/plans/PLAN-armed-actions.md": {
-      "status": "approved",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 6,
-      "open_sigs": [],
-      "done_sigs": [
-        "26dc6529",
-        "b48d4f0c",
-        "da7de199",
-        "da8a433a",
-        "e8c3b0f2",
-        "ec0a85bb"
-      ]
-    },
     "agent/plans/PLAN-ask-flow-preemptive-settled-check.md": {
       "status": "compacted",
       "owner": "9d92d9b6",
@@ -5350,22 +5333,6 @@
         "f8de6e03"
       ]
     },
-    "agent/plans/PLAN-writers-now-cadence.md": {
-      "status": "approved",
-      "owner": "ace763dd",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 5,
-      "open_sigs": [],
-      "done_sigs": [
-        "0b762e5b",
-        "4ee421d9",
-        "6371c3a2",
-        "bde91ce4",
-        "c0044c0c"
-      ]
-    },
     "agent/plans/PLAN-www-bundle-determinism.md": {
       "status": "compacted",
       "owner": "74de73ca",
@@ -5481,6 +5448,23 @@
         "14ca1c52",
         "bc1fc81a",
         "de02333f"
+      ]
+    },
+    "agent/plans/_done/PLAN-armed-actions.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 6,
+      "open_sigs": [],
+      "done_sigs": [
+        "26dc6529",
+        "b48d4f0c",
+        "da7de199",
+        "da8a433a",
+        "e8c3b0f2",
+        "ec0a85bb"
       ]
     },
     "agent/plans/_done/PLAN-backup-credential-isolation.md": {
@@ -7562,6 +7546,22 @@
         "ce14776f",
         "d073162f",
         "ff0cda58"
+      ]
+    },
+    "agent/plans/_done/PLAN-writers-now-cadence.md": {
+      "status": "done",
+      "owner": "ace763dd",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 5,
+      "open_sigs": [],
+      "done_sigs": [
+        "0b762e5b",
+        "4ee421d9",
+        "6371c3a2",
+        "bde91ce4",
+        "c0044c0c"
       ]
     },
     "agent/plans/_done/PLAN-www-solution-video-gaps.md": {
