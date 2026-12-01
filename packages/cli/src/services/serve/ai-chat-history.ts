@@ -14,6 +14,7 @@
 
 import type { AiMessageBody } from '@rediacc/shared/ai/seal';
 import { AI_SUGGESTIONS_MAX, type AiSuggestion } from '@rediacc/shared/ai/suggestion';
+import { userRunRefOf } from '@rediacc/shared/ai/user-run';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
@@ -24,6 +25,7 @@ import {
   type RanCommand,
   runRecordOf,
   suggestedReplyNote,
+  userRunNote,
 } from '../ai/context-trim.js';
 import { UNVERIFIED_CARD_ID } from '../ai/fact-guard.js';
 import type { ReplyExtras, TranscriptMessage, TranscriptTurn } from '../ai/recorder.js';
@@ -72,10 +74,16 @@ function ranCommandsOf(runs: readonly ChatRun[] | undefined): RanCommand[] {
  */
 export function messagesOf(body: { messages: readonly ChatRequestMessage[] }): ModelMessage[] {
   return body.messages.flatMap((m): ModelMessage[] => {
-    if (m.role === 'user') return [{ role: 'user', content: m.content }];
+    if (m.role === 'user') return [{ role: 'user', content: userContentOf(m) }];
     const content = assistantContentOf(m);
     return content === '' ? [] : [{ role: 'assistant', content }];
   });
+}
+
+/** A user message as the model reads it: the record of the commands the user ran, then its text. */
+function userContentOf(m: ChatRequestMessage): string {
+  const runs = m.userRuns ?? [];
+  return runs.length > 0 ? `${userRunNote(runs)}\n\n${m.content}` : m.content;
 }
 
 /** An earlier reply as the model reads it: its run record, its text, its offers, its failure note. */
@@ -143,10 +151,13 @@ export function transcriptOf(
   const last = body.messages.length - 1;
   return body.messages.map((m, index) => {
     if (m.role === 'user') {
+      // The store keeps what the user ran by reference only: its output never reaches the store.
+      const userRuns = (m.userRuns ?? []).map(userRunRefOf);
       return {
         role: m.role,
         content: m.content,
         ...(index === last && author ? { author } : {}),
+        ...(userRuns.length > 0 ? { userRuns } : {}),
       };
     }
     return assistantTranscriptOf(body.conversationId, m);

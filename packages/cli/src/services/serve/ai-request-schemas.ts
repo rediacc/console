@@ -2,6 +2,7 @@
 import { EFFORT_LEVELS } from '@rediacc/shared/ai';
 import { AI_AUTHOR_NAME_MAX } from '@rediacc/shared/ai/seal';
 import { AiSuggestionsSchema } from '@rediacc/shared/ai/suggestion';
+import { AI_USER_RUNS_MAX, AiUserRunSchema } from '@rediacc/shared/ai/user-run';
 import { z } from 'zod';
 
 export const IdSchema = z
@@ -79,6 +80,8 @@ const ChatMessageSchema = z.object({
   error: ChatReplyErrorSchema.optional(),
   /** The next commands an assistant reply offered (its `suggest` event, or its stored body). */
   suggestions: AiSuggestionsSchema.optional(),
+  /** The commands the user ran from the console prompt before a user message (context only). */
+  userRuns: z.array(AiUserRunSchema).max(AI_USER_RUNS_MAX).optional(),
 });
 
 /**

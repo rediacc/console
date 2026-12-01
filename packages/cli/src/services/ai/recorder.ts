@@ -303,6 +303,8 @@ export interface TranscriptMessage {
   suggestions?: AiMessageBody['suggestions'];
   /** Who wrote a user message, when the turn named its sender. */
   author?: AiMessageBody['author'];
+  /** The commands the user ran from the console prompt before a user message, without output. */
+  userRuns?: AiMessageBody['userRuns'];
 }
 
 /** One chat turn as the route received it. */
@@ -334,6 +336,9 @@ function bodyOf(message: TranscriptMessage): AiMessageBody {
     role: message.role,
     text: message.content,
     ...(message.role === 'user' && message.author ? { author: message.author } : {}),
+    ...(message.role === 'user' && message.userRuns && message.userRuns.length > 0
+      ? { userRuns: message.userRuns }
+      : {}),
     ...(message.role === 'assistant' && message.runs && message.runs.length > 0
       ? { runs: message.runs }
       : {}),

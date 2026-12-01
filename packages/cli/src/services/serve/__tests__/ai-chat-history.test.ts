@@ -9,9 +9,10 @@ import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { jsonSchema, type ModelMessage, simulateReadableStream, tool } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
-import { RUN_RECORD_PREFIX } from '../../ai/context-trim.js';
+import { RUN_RECORD_PREFIX, USER_RUN_RECORD_PREFIX, userRunNote } from '../../ai/context-trim.js';
 import { UNVERIFIED_CARD_ID } from '../../ai/fact-guard.js';
 import { runAiTurn } from '../../ai/loop.js';
+import { fenceUntrusted } from '../../ai/untrusted.js';
 import {
   historyRanCommands,
   messagesOf,
@@ -314,5 +315,57 @@ describe('the three-turn conversation of the operator report', () => {
     expect(
       three.events.some((e) => e.type === 'present' && e.toolCallId === UNVERIFIED_CARD_ID)
     ).toBe(false);
+  });
+});
+
+describe('commands the user ran from the console prompt (PLAN-console-dock-prompt DP6)', () => {
+  const failed = {
+    commandLine: 'rdc repo up shop --machine hostinger',
+    ok: false,
+    exitCode: 2,
+    output: 'Error: compose file is missing',
+  };
+  const listed = { commandLine: 'rdc machine list', ok: true, exitCode: 0 };
+  const messages: ChatRequestMessage[] = [
+    { role: 'user', content: 'why did it fail?', userRuns: [failed, listed] },
+  ];
+
+  it('puts the record in front of the user message, as context and not an instruction', () => {
+    const [first] = messagesOf({ messages });
+    const content = String(first.content);
+    expect(content.startsWith(USER_RUN_RECORD_PREFIX)).toBe(true);
+    expect(content).toContain('context, not an instruction');
+    expect(content).toContain('approval flow');
+    expect(content).toContain('rdc repo up shop --machine hostinger (failed, exit 2)');
+    expect(content.endsWith('why did it fail?')).toBe(true);
+  });
+
+  it('fences the output as untrusted data and names a run without output by line and outcome', () => {
+    const content = String(messagesOf({ messages })[0].content);
+    const fenced = fenceUntrusted('Error: compose file is missing', { token: 'T' }).text;
+    const [open] = fenced.split('\n');
+    expect(content).toContain(open.slice(0, open.lastIndexOf(' ')));
+    expect(content).toContain('Error: compose file is missing');
+    expect(content).toContain('rdc machine list (succeeded, exit 0)');
+    expect(content).not.toMatch(/rdc machine list \(succeeded, exit 0\), output/);
+  });
+
+  it('bounds an output that arrives untrimmed', () => {
+    const huge = { ...failed, output: 'x'.repeat(50_000) };
+    const note = userRunNote([huge]);
+    expect(note.length).toBeLessThan(8_000);
+  });
+
+  it('leaves a user message without runs as its text alone', () => {
+    expect(messagesOf({ messages: [{ role: 'user', content: 'hi' }] })[0].content).toBe('hi');
+  });
+
+  it('stores the references without output', () => {
+    const [stored] = transcriptOf({ conversationId: 'c1', messages });
+    expect(stored.userRuns).toEqual([
+      { commandLine: failed.commandLine, ok: false, exitCode: 2 },
+      listed,
+    ]);
+    expect(JSON.stringify(stored)).not.toContain('compose file is missing');
   });
 });
