@@ -997,7 +997,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 11 Kasım 2026",
+        "effectiveDate": "Yürürlük Tarihi: 31 Aralık 2026",
         "title": "Kurumsal Yazılım Lisansı"
       },
       "meta": {
@@ -1063,7 +1063,7 @@
         },
         "liability": {
           "content": [
-            "Hizmet Koşullarındaki sorumluluk sınırlaması uygulanır; ancak Sipariş Formu farklı bir tutar belirlemedikçe üst sınır, talebe yol açan olaydan önceki on iki (12) ay içinde Sipariş Formu kapsamındaki Abonelik için ödenen veya ödenecek ücretlerdir."
+            "Her bir tarafın bu Lisanstan doğan veya bu Lisansla ilgili toplam sorumluluğu, Sipariş Formu farklı bir tutar belirlemedikçe, talebe yol açan olaydan önceki on iki (12) ay içinde Sipariş Formu kapsamındaki Abonelik için ödenen veya ödenecek ücretlerle sınırlıdır. Bu üst sınır, geçerli hukukun sınırlandırılmasına izin vermediği sorumluluğu sınırlamaz."
           ],
           "id": "liability",
           "title": "10. Sorumluluğun Sınırlandırılması"

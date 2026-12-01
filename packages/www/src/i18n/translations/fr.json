@@ -1011,7 +1011,7 @@
       },
       "hero": {
         "title": "Licence logicielle Enterprise",
-        "effectiveDate": "Date d'entrée en vigueur : 11 novembre 2026"
+        "effectiveDate": "Date d'entrée en vigueur : 31 décembre 2026"
       },
       "toc": {
         "title": "Table des matières"
@@ -1089,7 +1089,7 @@
           "id": "liability",
           "title": "10. Limitation de responsabilité",
           "content": [
-            "La limitation de responsabilité des Conditions d'utilisation s'applique, sauf que le plafond correspond aux frais payés ou payables pour l'Abonnement au titre du Bon de commande au cours des douze (12) mois précédant le fait générateur de la réclamation, à moins que le Bon de commande ne fixe un autre montant."
+            "La responsabilité totale de chaque partie découlant de la présente Licence ou s'y rapportant est limitée aux frais payés ou payables pour l'Abonnement au titre du Bon de commande au cours des douze (12) mois précédant le fait générateur de la réclamation, à moins que le Bon de commande ne fixe un autre montant. Ce plafond ne limite pas la responsabilité que la loi applicable ne permet pas de limiter."
           ]
         },
         "indemnity": {

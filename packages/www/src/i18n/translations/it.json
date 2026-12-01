@@ -1013,7 +1013,7 @@
       },
       "hero": {
         "title": "Licenza Software Enterprise",
-        "effectiveDate": "Data di efficacia: 11 novembre 2026"
+        "effectiveDate": "Data di efficacia: 31 dicembre 2026"
       },
       "toc": {
         "title": "Indice"
@@ -1091,7 +1091,7 @@
           "id": "liability",
           "title": "10. Limitazione di responsabilità",
           "content": [
-            "Si applica la limitazione di responsabilità dei Termini di servizio, salvo che il limite è costituito dai corrispettivi pagati o dovuti per l'Abbonamento ai sensi del Modulo d'Ordine nei dodici (12) mesi precedenti l'evento che ha dato origine alla richiesta, a meno che il Modulo d'Ordine non stabilisca un importo diverso."
+            "La responsabilità complessiva di ciascuna parte derivante dalla presente Licenza o a essa connessa è limitata ai corrispettivi pagati o dovuti per l'Abbonamento ai sensi del Modulo d'Ordine nei dodici (12) mesi precedenti l'evento che ha dato origine alla richiesta, a meno che il Modulo d'Ordine non stabilisca un importo diverso. Questo limite non restringe la responsabilità che la legge applicabile non consente di limitare."
           ]
         },
         "indemnity": {

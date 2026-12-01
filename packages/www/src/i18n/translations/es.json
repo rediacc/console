@@ -1009,7 +1009,7 @@
       },
       "hero": {
         "title": "Licencia de Software Enterprise",
-        "effectiveDate": "Fecha de entrada en vigor: 11 de noviembre de 2026"
+        "effectiveDate": "Fecha de entrada en vigor: 31 de diciembre de 2026"
       },
       "toc": {
         "title": "Índice"
@@ -1087,7 +1087,7 @@
           "id": "liability",
           "title": "10. Limitación de responsabilidad",
           "content": [
-            "Se aplica la limitación de responsabilidad de las Condiciones del servicio, con la salvedad de que el límite son las tarifas pagadas o pagaderas por la Suscripción conforme al Formulario de Pedido en los doce (12) meses anteriores al hecho que origine la reclamación, salvo que el Formulario de Pedido fije un importe distinto."
+            "La responsabilidad total de cada parte derivada de esta Licencia o relacionada con ella se limita a las tarifas pagadas o pagaderas por la Suscripción conforme al Formulario de Pedido en los doce (12) meses anteriores al hecho que origine la reclamación, salvo que el Formulario de Pedido fije un importe distinto. Este límite no restringe la responsabilidad que la ley aplicable no permita limitar."
           ]
         },
         "indemnity": {

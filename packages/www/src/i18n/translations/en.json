@@ -2674,7 +2674,7 @@
       },
       "hero": {
         "title": "Enterprise Software License",
-        "effectiveDate": "Effective Date: November 11, 2026"
+        "effectiveDate": "Effective Date: December 31, 2026"
       },
       "toc": {
         "title": "Table of Contents"
@@ -2752,7 +2752,7 @@
           "id": "liability",
           "title": "10. Limitation of Liability",
           "content": [
-            "The limitation of liability in the Terms of Service applies, except that the cap is the fees paid or payable for the Subscription under the Order Form in the twelve (12) months before the event giving rise to the claim, unless the Order Form sets a different amount."
+            "Each party's total liability arising out of or relating to this License is limited to the fees paid or payable for the Subscription under the Order Form in the twelve (12) months before the event giving rise to the claim, unless the Order Form sets a different amount. This cap does not limit liability that applicable law does not allow to be limited."
           ]
         },
         "indemnity": {

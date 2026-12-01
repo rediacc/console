@@ -1001,7 +1001,7 @@
         "title": "Dúvidas?"
       },
       "hero": {
-        "effectiveDate": "Data de entrada em vigor: 11 de novembro de 2026",
+        "effectiveDate": "Data de entrada em vigor: 31 de dezembro de 2026",
         "title": "Licença de Software Enterprise"
       },
       "meta": {
@@ -1067,7 +1067,7 @@
         },
         "liability": {
           "content": [
-            "Aplica-se a limitação de responsabilidade dos Termos de Serviço, exceto que o limite é o dos preços pagos ou a pagar pela Subscrição ao abrigo do Formulário de Encomenda nos doze (12) meses anteriores ao facto que originou a reclamação, salvo se o Formulário de Encomenda fixar um montante diferente."
+            "A responsabilidade total de cada parte decorrente desta Licença ou com ela relacionada fica limitada aos preços pagos ou a pagar pela Subscrição ao abrigo do Formulário de Encomenda nos doze (12) meses anteriores ao facto que originou a reclamação, salvo se o Formulário de Encomenda fixar um montante diferente. Este limite não restringe a responsabilidade que a lei aplicável não permita limitar."
           ],
           "id": "liability",
           "title": "10. Limitação de Responsabilidade"

@@ -3,7 +3,7 @@
     "algorithm": "crc32",
     "sourceLanguage": "en",
     "keyCount": 6073,
-    "sourceCommit": "39fffc2ea1883dfa343b6648ba2c5bddcb448b76"
+    "sourceCommit": "8822609218e0df1079fe4bbc02c85112bf709ee5"
   },
   "hashes": {
     "announcement.link": "767605c6",
@@ -579,7 +579,7 @@
     "pages.downloads.sections.cli": "ae06352a",
     "pages.enterpriseLicense.contact.description": "7ec02b3f",
     "pages.enterpriseLicense.contact.title": "dd0a3b6f",
-    "pages.enterpriseLicense.hero.effectiveDate": "546fd6f1",
+    "pages.enterpriseLicense.hero.effectiveDate": "a730953d",
     "pages.enterpriseLicense.hero.title": "c34060f4",
     "pages.enterpriseLicense.meta.description": "c1aa3636",
     "pages.enterpriseLicense.meta.keywords": "b57edc4e",
@@ -609,7 +609,7 @@
     "pages.enterpriseLicense.sections.indemnity.content.0": "38d56c64",
     "pages.enterpriseLicense.sections.indemnity.id": "6bbfd1ce",
     "pages.enterpriseLicense.sections.indemnity.title": "b0747cde",
-    "pages.enterpriseLicense.sections.liability.content.0": "ada56c5c",
+    "pages.enterpriseLicense.sections.liability.content.0": "a97be6fb",
     "pages.enterpriseLicense.sections.liability.id": "3b59eccc",
     "pages.enterpriseLicense.sections.liability.title": "357d9a10",
     "pages.enterpriseLicense.sections.ownership.content.0": "c4b82354",

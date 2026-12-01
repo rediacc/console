@@ -1009,7 +1009,7 @@
       },
       "hero": {
         "title": "Enterprise-Softwarelizenz",
-        "effectiveDate": "Gültig ab: 11. November 2026"
+        "effectiveDate": "Gültig ab: 31. Dezember 2026"
       },
       "toc": {
         "title": "Inhaltsverzeichnis"
@@ -1087,7 +1087,7 @@
           "id": "liability",
           "title": "10. Haftungsbeschränkung",
           "content": [
-            "Die Haftungsbeschränkung der Nutzungsbedingungen gilt, jedoch mit der Maßgabe, dass die Obergrenze die Entgelte sind, die für das Abonnement nach dem Bestellformular in den zwölf (12) Monaten vor dem anspruchsbegründenden Ereignis gezahlt wurden oder zu zahlen waren, sofern das Bestellformular keinen anderen Betrag festlegt."
+            "Die Gesamthaftung jeder Partei aus oder im Zusammenhang mit dieser Lizenz ist auf die Entgelte begrenzt, die für das Abonnement nach dem Bestellformular in den zwölf (12) Monaten vor dem anspruchsbegründenden Ereignis gezahlt wurden oder zu zahlen waren, sofern das Bestellformular keinen anderen Betrag festlegt. Diese Obergrenze beschränkt keine Haftung, die nach geltendem Recht nicht beschränkt werden darf."
           ]
         },
         "indemnity": {

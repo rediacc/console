@@ -1001,7 +1001,7 @@
         "title": "Küsimusi?"
       },
       "hero": {
-        "effectiveDate": "Jõustumiskuupäev: 11. november 2026",
+        "effectiveDate": "Jõustumiskuupäev: 31. detsember 2026",
         "title": "Enterprise-tarkvaralitsents"
       },
       "meta": {
@@ -1067,7 +1067,7 @@
         },
         "liability": {
           "content": [
-            "Kehtib teenuse kasutustingimuste vastutuse piirang, välja arvatud et ülempiiriks on tellimusvormi alusel tellimuse eest makstud või makstavad tasud kaheteistkümne (12) kuu jooksul enne nõude aluseks olnud sündmust, kui tellimusvorm ei sätesta teist summat."
+            "Kummagi poole kogu vastutus, mis tuleneb sellest litsentsist või on sellega seotud, on piiratud tellimusvormi alusel tellimuse eest makstud või makstavate tasudega kaheteistkümne (12) kuu jooksul enne nõude aluseks olnud sündmust, kui tellimusvorm ei sätesta teist summat. See ülempiir ei piira vastutust, mida kohaldatav õigus piirata ei luba."
           ],
           "id": "liability",
           "title": "10. Vastutuse piiramine"

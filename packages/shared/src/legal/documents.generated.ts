@@ -137,6 +137,13 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         sha256: '0369001beda63fab1b465efd5c702add693b1a5429fbbedea5d370ae948a6e0b',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/enterprise-license-2026-11-11.txt`,
       },
+      {
+        version: '2026-12-01',
+        effective: '2026-12-31',
+        material: true,
+        sha256: 'f1a920dbd55fa8b73b3dd65e2251e0b8a18c2fd3a02457acffe47e602798f6f5',
+        archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/enterprise-license-2026-12-01.txt`,
+      },
     ],
   },
 };
