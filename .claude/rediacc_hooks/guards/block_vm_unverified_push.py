@@ -118,7 +118,6 @@ UNEXAMINED = "block-vm-unverified-push: %s; this push passed UNEXAMINED."
 def _git(path, *argv):
     # Fixture builders only; the imports stay inside the function that builds them.
     import os
-    import subprocess
 
     env = dict(
         os.environ,
@@ -131,7 +130,7 @@ def _git(path, *argv):
         GIT_CONFIG_GLOBAL="/dev/null",
         GIT_CONFIG_SYSTEM="/dev/null",
     )
-    out = subprocess.run(
+    out = hookio.run(
         ["git", *argv], cwd=str(path), check=True, capture_output=True, text=True, env=env
     )
     return out.stdout.strip()

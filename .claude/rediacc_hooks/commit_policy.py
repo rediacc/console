@@ -119,12 +119,17 @@ REPO_ENV = (
 )
 
 
-def git(args: list[str], cwd: str | None = None, foreign: bool = False) -> str | None:
+def git(
+    args: list[str], cwd: str | None = None, foreign: bool = False, lazy: bool = False
+) -> str | None:
     """`git <args>` stdout with trailing newlines removed, or None on a non-zero exit or a missing git.
 
     `foreign=True` runs it with `REPO_ENV` removed, for a question about a repository other than the one git is running a hook in.
+    `lazy=True` lets git fetch a blob this partial clone lacks, for a read of a historical file's CONTENT (`show <rev>:<path>`, `cat-file -e <rev>:<path>`): the hook runners set GIT_NO_LAZY_FETCH=1 for every child (#1198cd5a), under which such a read answers "no such file".
     """
     env = {k: v for k, v in os.environ.items() if k not in REPO_ENV} if foreign else None
+    if lazy:
+        env = dict(os.environ if env is None else env, GIT_NO_LAZY_FETCH="0")
     try:
         proc = subprocess.run(
             ["git", *args], cwd=cwd or None, capture_output=True, check=False, timeout=30, env=env

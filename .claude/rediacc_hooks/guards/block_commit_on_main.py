@@ -32,6 +32,8 @@ from rediacc_hooks.guards import tables
 __getattr__ = tables("block_commit_on_main", "EDGE_CASES", "ENVS", "HOTFIX")
 
 CHAIN = "pre-bash"
+# An overrun of this guard's budget REFUSES (dispatch.GUARD_BUDGET_S, #1198cd5a): its whole job is to refuse, and a refusal that never ran is not an allow.
+ON_TIMEOUT = "closed"
 OWN_SUITE = True
 ORDER = 45
 

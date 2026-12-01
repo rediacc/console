@@ -47,6 +47,10 @@ CODE_SUFFIXES = ("*.ts", "*.tsx", "*.js", "*.jsx", "*.cjs", "*.mjs")
 DETECTOR_REL = ".ci/scripts/quality/check_inline_python.py"
 
 
+SLOW_DETECTOR = (
+    "WARNING: %s did not answer within %ss, so this edit went UNEXAMINED for inline Python."
+)
+
 MISSING_DETECTOR = (
     "⚠️  inline-Python guard cannot run: %s is missing or not executable. Not blocking, but "
     "this edit was NOT checked -- check:ci-no-inline-python still is."
@@ -81,7 +85,7 @@ def _detector_output(detector, path):
     Returns `(ok, text)`. The text has its trailing newlines stripped, which is the command substitution's doing and not the detector's.
     """
     try:
-        proc = subprocess.run(
+        proc = hookio.run(
             [detector, "--file", path],
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -89,6 +93,8 @@ def _detector_output(detector, path):
         )
     except OSError:
         return False, ""
+    if proc.returncode == hookio.TIMED_OUT_RC:
+        return None, ""
     text = hookio._command_substitution(proc.stdout.decode("utf-8", "surrogateescape"))
     return proc.returncode == 0, text
 
@@ -132,6 +138,10 @@ def run(ev):
         with os.fdopen(handle, "w", encoding="utf-8") as stream:
             stream.write(hookio._printf_line(content))
         ok, findings = _detector_output(detector, tmp)
+        # A detector that did not answer cannot judge, which is the missing-detector case above: say so and admit, never a refusal with an empty findings block.
+        if ok is None:
+            ev.warn(SLOW_DETECTOR % (detector, hookio.CHILD_TIMEOUT_S))
+            return hookio.ALLOW
         if ok:
             return hookio.ALLOW
         # Rewrite the temp path back to the real one so the message names a file the author recognises.

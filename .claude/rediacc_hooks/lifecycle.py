@@ -29,6 +29,8 @@ import sys
 import traceback
 import warnings
 
+CHILD_ENV_FLOOR = {"GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"}
+
 # The harness's own per-command default, in seconds. A collapsed entry's timeout in settings.json is the SUM of its members' budgets, so no member is cut shorter than it was when it had an entry of its own.
 DEFAULT_TIMEOUT = 60
 
@@ -629,6 +631,9 @@ def main(argv):
         return 0
     env = dict(os.environ)
     env.setdefault("CLAUDE_PROJECT_DIR", str(repo_root()))
+    # No member may wait on git's lazy fetch from the promisor remote, or on a credential prompt nobody can answer (#1198cd5a); a caller that set either keeps its value. The literal mirrors `hookio.CHILD_ENV_FLOOR`, which this runner does not import because it must start without the guard package, and tests/test_dispatch_ledger.py pins the two equal.
+    for key, value in CHILD_ENV_FLOOR.items():
+        env.setdefault(key, value)
     rc, out, err = run_pattern(argv[0], sys.stdin.read(), env=env)
     sys.stdout.write(out)
     sys.stderr.write(err)

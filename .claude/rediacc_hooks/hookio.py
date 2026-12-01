@@ -476,7 +476,56 @@ def _stdin_bytes(text):
         return b"".join(out)
 
 
-def run_out(argv, cwd=None, env=None, want_rc=False, stdin=None):
+# THE HOOK'S CHILD ENVIRONMENT, AND WHY A GUARD MUST NEVER WAIT ON THE NETWORK BY ACCIDENT (#1198cd5a). This checkout is a blob:none partial clone (`remote.origin.promisor=true`), and git answers a question about an object it does not hold by fetching it from the promisor remote, one object at a time. Measured 2026-12-01: `git cat-file --batch-check` over the 2,093 shas named by
+# `agent/reviews/1121-1/<sha>.md` took 0.077 s with GIT_NO_LAZY_FETCH=1 and about 0.8 s PER MISSING SHA without it (595 are submodule commits the console never holds, so roughly 475 s), which is how 49 pre-bash chains timed out at 120 s on 2026-12-01 and failed open with every guard behind block_unproven_bulk_transform unrun.
+# GIT_TERMINAL_PROMPT=0 is the same refusal for credentials: a hook has no terminal, and a git that asks for a password waits until its deadline. Both are DEFAULTS: a caller that set either keeps its value, and `lazy_fetch=True` is the one sanctioned way back for a read that needs a historical blob's CONTENT (a `git show <rev>:<path>`), where a missing blob would otherwise read as "no such file".
+CHILD_ENV_FLOOR = {"GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"}
+
+# Seconds any hook child may take before it is killed and read as a command that failed. Local git answers in milliseconds; this bounds the network (gh, a promisor fetch a caller opted into) far below the per-guard budget in `dispatch.GUARD_BUDGET_S`, so one slow child costs one answer and never the chain.
+CHILD_TIMEOUT_S = 15.0
+
+# The exit status a timed-out child reads as: coreutils `timeout`'s own, so a caller that already knows that number reads it right.
+TIMED_OUT_RC = 124
+
+
+def child_env(env=None, lazy_fetch=False):
+    """The environment a hook child runs under: `env` (or this process's), with `CHILD_ENV_FLOOR` filled in where unset, and lazy fetching switched back ON when `lazy_fetch` is asked for."""
+    out = dict(os.environ if env is None else env)
+    for key, value in CHILD_ENV_FLOOR.items():
+        out.setdefault(key, value)
+    if lazy_fetch:
+        out["GIT_NO_LAZY_FETCH"] = "0"
+    return out
+
+
+def run(argv, *, timeout=CHILD_TIMEOUT_S, env=None, lazy_fetch=False, **kwargs):
+    """`subprocess.run` for every hook child: the `child_env` floor and a deadline by default.
+
+    A child that outlives `timeout` is killed (subprocess.run does that) and comes back as a CompletedProcess with returncode `TIMED_OUT_RC`, empty output of the type the caller asked for, and a stderr naming the deadline, so every caller's existing "non-zero means git could not answer" branch is the timeout branch too; nothing new to catch. `check=True` keeps subprocess's own contract and raises. OSError and ValueError still reach the caller exactly as `subprocess.run` raises them.
+    `subprocess.run` is looked up at CALL time, so `_gitmemo.chain_memo()`'s memo still answers a repeated read-only git question inside a chain.
+    """
+    check = kwargs.pop("check", False)
+    try:
+        return subprocess.run(
+            argv, check=check, timeout=timeout, env=child_env(env, lazy_fetch=lazy_fetch), **kwargs
+        )
+    except subprocess.TimeoutExpired:
+        if check:
+            raise
+    textual = any(kwargs.get(k) for k in ("text", "universal_newlines", "encoding", "errors"))
+    empty = "" if textual else b""
+    captured = kwargs.get("capture_output")
+    stdout = empty if captured or kwargs.get("stdout") == subprocess.PIPE else None
+    note = "hook child timed out after %ss: %s\n" % (timeout, " ".join(str(a) for a in argv))
+    stderr = None
+    if captured or kwargs.get("stderr") == subprocess.PIPE:
+        stderr = note if textual else note.encode("utf-8")
+    return subprocess.CompletedProcess(argv, TIMED_OUT_RC, stdout=stdout, stderr=stderr)
+
+
+def run_out(
+    argv, cwd=None, env=None, want_rc=False, stdin=None, timeout=CHILD_TIMEOUT_S, lazy_fetch=False
+):
     """A command substitution: stdout with its trailing newlines stripped.
 
     stderr is discarded because every call site in the guards writes
@@ -484,16 +533,19 @@ def run_out(argv, cwd=None, env=None, want_rc=False, stdin=None):
     `x=$(cmd) || exit 0` shape; the default returns the (possibly empty) output
     and drops the status, which is the `x=$(cmd 2>/dev/null)` shape. Confusing
     the two is how a failing command becomes an empty string that reads as a real answer, so the caller has to choose.
+    A child past `timeout` is a command that failed (see `run`).
     """
     data = _stdin_bytes(stdin) if isinstance(stdin, str) else stdin
     try:
-        proc = subprocess.run(
+        proc = run(
             list(argv),
             capture_output=True,
             check=False,
             cwd=cwd,
             env=env,
             input=data,
+            timeout=timeout,
+            lazy_fetch=lazy_fetch,
         )
     # ValueError is what subprocess raises for an argument or cwd holding a NUL byte, which bash itself cuts at. Uncaught, it crashed the guard, and a crashed guard is no decision, so the command ran (block_unproven_bulk_transform `gh pr create --head` with a NUL, 2026-10-15); a word that cannot be passed is a command that did not run.
     except (OSError, ValueError):
@@ -503,10 +555,10 @@ def run_out(argv, cwd=None, env=None, want_rc=False, stdin=None):
     return _command_substitution(proc.stdout.decode("utf-8", "surrogateescape"))
 
 
-def run_rc(argv, cwd=None, env=None):
-    """`cmd >/dev/null 2>&1; echo $?` -- the status alone."""
+def run_rc(argv, cwd=None, env=None, timeout=CHILD_TIMEOUT_S):
+    """`cmd >/dev/null 2>&1; echo $?` -- the status alone; `TIMED_OUT_RC` past `timeout`."""
     try:
-        proc = subprocess.run(argv, capture_output=True, check=False, cwd=cwd, env=env)
+        proc = run(argv, capture_output=True, check=False, cwd=cwd, env=env, timeout=timeout)
     except (OSError, ValueError):
         return 127
     return proc.returncode
@@ -543,9 +595,9 @@ def have(name):
     return command_v(name) != ""
 
 
-def git_out(args, cwd=None, want_rc=False):
-    """`git ... 2>/dev/null` as a command substitution."""
-    return run_out(["git", *args], cwd=cwd, want_rc=want_rc)
+def git_out(args, cwd=None, want_rc=False, lazy_fetch=False):
+    """`git ... 2>/dev/null` as a command substitution; `lazy_fetch` as in `child_env`."""
+    return run_out(["git", *args], cwd=cwd, want_rc=want_rc, lazy_fetch=lazy_fetch)
 
 
 def project_root(start):

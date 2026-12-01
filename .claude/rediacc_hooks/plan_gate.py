@@ -70,7 +70,9 @@ def exists_at(root: str, rev: str, rel: str) -> bool:
     """True when `rel` is a file in commit `rev` (`git cat-file -e <rev>:<rel>`); False for an empty `rev` or a `rev` missing locally."""
     if not rev or not rel:
         return False
-    return commit_policy.git(["cat-file", "-e", "%s:%s" % (rev, rel)], cwd=root) is not None
+    return (
+        commit_policy.git(["cat-file", "-e", "%s:%s" % (rev, rel)], cwd=root, lazy=True) is not None
+    )
 
 
 def queue_at(root: str, rev: str) -> list[str]:
@@ -123,7 +125,7 @@ def with_plan_line(body: str, plan: str) -> str:
 
 def _read(root: str, rel: str, rev: str) -> str | None:
     if rev:
-        return commit_policy.git(["show", "%s:%s" % (rev, rel)], cwd=root)
+        return commit_policy.git(["show", "%s:%s" % (rev, rel)], cwd=root, lazy=True)
     try:
         return (pathlib.Path(root) / rel).read_text(encoding="utf-8")
     # A non-UTF-8 file reads as absent, so callers fall back to defaults instead of crashing.

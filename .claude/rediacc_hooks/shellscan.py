@@ -64,13 +64,13 @@ NAMES. The bash `hook_` prefix existed because bash has one namespace. Here the 
 import ast
 import base64
 import glob
+import importlib
 import itertools
 import json
 import lzma
 import os
 import posixpath
 import re
-import subprocess
 import tarfile
 import typing
 import urllib.parse
@@ -656,6 +656,11 @@ def _grep_only(pattern, text):
     return out
 
 
+def _hookio():
+    """`rediacc_hooks.hookio`, resolved at call time because hookio imports this module. Its `run` is every hook child's spawn: the child-env floor (no lazy fetch, no credential prompt) and a deadline (#1198cd5a)."""
+    return importlib.import_module("rediacc_hooks.hookio")
+
+
 def _git_stdout(args, want_rc=False):
     """Run git with stderr discarded.
 
@@ -664,7 +669,7 @@ def _git_stdout(args, want_rc=False):
     `target=$(git ...) || return 0`, where the failure itself is the branch.
     """
     try:
-        proc = subprocess.run(
+        proc = _hookio().run(
             ["git", *args],
             capture_output=True,
             check=False,
@@ -7516,7 +7521,7 @@ def _tracked_unchanged(target):
     stat = os.stat(target)
     key = (target, stat.st_mtime_ns, stat.st_size)
     if key not in _TRACKED_CACHE:
-        done = subprocess.run(
+        done = _hookio().run(
             # Literal (review fc3f376a.1): measured on git 2.53.0, a glob pathspec still reports an untracked `s[1].py` by its exact name, but it also matches an edited `s1.py` beside it, which denied the exemption to an unchanged tracked script.
             [
                 "git",

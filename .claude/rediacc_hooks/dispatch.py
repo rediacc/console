@@ -22,16 +22,18 @@ has and the arrangement `rediacc_hooks/__init__.py` says this package exists to 
 
 THE FIRE AND COST LEDGER (agent/plans/PLAN-tooling-code-reduction.md CR7). Before it, a refusal returned without the refusing guard's name and nothing timed a guard, so "which guard never fires" and "which guard is slow" were questions only a transcript dig could answer. `run_chain` now times every guard and, when handed a ledger path, appends ONE line per chain run:
 
-    {"chain", "refused_by", "rc", "ms", "slow": [[stem, ms], ...], "crashed": [stem, ...], "session", "ts"}
+    {"chain", "refused_by", "rc", "ms", "slow": [[stem, ms], ...], "crashed": [stem, ...], "timed_out": [[stem, ms, "closed"|"open"], ...], "session", "ts"}
 
-`refused_by` is the refusing guard's stem or null; `slow` lists the guards over SLOW_MS. Only `main` hands a path (LEDGER_REL under the checkout holding this file), so the differential and every in-process test record nothing. The append is one O_APPEND `os.write` of one line, atomic below PIPE_BUF without a lock, and a failed append is named on stderr without changing the chain's answer: a cache directory that cannot be written must never refuse a tool call.
+`refused_by` is the refusing guard's stem or null; `slow` lists the guards over SLOW_MS; `timed_out` lists the guards cut off at their budget (GUARD_BUDGET_S, #1198cd5a). Only `main` hands a path (LEDGER_REL under the checkout holding this file), so the differential and every in-process test record nothing. The append is one O_APPEND `os.write` of one line, atomic below PIPE_BUF without a lock, and a failed append is named on stderr without changing the chain's answer: a cache directory that cannot be written must never refuse a tool call.
 """
 
 import datetime
 import json
 import os
 import pathlib
+import signal
 import sys
+import threading
 import time
 import traceback
 
@@ -72,6 +74,82 @@ LEDGER_REL = (".ci", "cache", "hook-ledger", "chains.jsonl")
 # A guard slower than this, in milliseconds, is listed under `slow` (D6 of the plan above).
 SLOW_MS = 20
 
+# THE PER-GUARD BUDGET (#1198cd5a). Before it, the only deadline was lifecycle's 120 s on the whole dispatcher process: one guard waiting on git's lazy fetch of 595 missing objects ate all of it, the process was killed with no ledger row, the harness read the kill as a non-blocking error, and every guard behind the slow one never ran. 49 chains failed open that way on 2026-12-01.
+# Now each guard gets GUARD_BUDGET_S of its own (a module may declare a larger `TIMEOUT_S`), the whole chain gets CHAIN_BUDGET_S, kept under lifecycle's 120 s so the dispatcher always lives to write its row, and a guard that overruns is named, recorded under `timed_out`, and the chain goes on.
+# What an overrun MEANS is the guard's own declaration: `ON_TIMEOUT = "closed"` (a guard whose whole job is to refuse, such as a push to main or a force push) refuses the call, because a refusal that never ran is not an allow; anything else fails open with a loud note, because a scale or advisory guard that could not answer is not a reason to stop every Bash call.
+GUARD_BUDGET_S = 20.0
+CHAIN_BUDGET_S = 100.0
+# Seconds, read by `main`: a budget override for a measurement or a test, never needed in normal use.
+BUDGET_ENV = "REDIACC_GUARD_BUDGET_S"
+
+TIMED_OUT_CLOSED = (
+    "BLOCKED: hook guard %s (chain %s) did not answer within its %.1fs budget, and it\n"
+    'declares ON_TIMEOUT = "closed": its whole job is to refuse, so a refusal that never\n'
+    "ran is not read as an allow.\n"
+    "\n"
+    "Re-run the command. If it times out again, the guard is waiting on something slow\n"
+    "(the network, a lazy fetch, a stuck git): `python3 .claude/rediacc_hooks/dispatch.py %s`\n"
+    "with the same payload on stdin reproduces it alone. Fix the guard; do not raise its\n"
+    "budget to make this quiet.\n"
+)
+
+TIMED_OUT_OPEN = (
+    "HOOK GUARD TIMED OUT: %s (chain %s) did not answer within its %.1fs budget, so it\n"
+    "decided nothing. The rest of the chain still ran. It fails OPEN because it does not\n"
+    'declare ON_TIMEOUT = "closed"; the ledger row lists it under `timed_out`. Find what\n'
+    "it waits on (`python3 .claude/rediacc_hooks/dispatch.py %s` with the same payload).\n"
+)
+
+
+class GuardTimeout(BaseException):
+    """Raised by the per-guard alarm. A BaseException, so a guard's own `except Exception` cannot swallow its deadline."""
+
+
+def fails_closed(module):
+    """True when the guard declares that an overrun must refuse (`ON_TIMEOUT = "closed"`)."""
+    return getattr(module, "ON_TIMEOUT", "open") == "closed"
+
+
+def guard_budget(module, default):
+    """The guard's own budget in seconds: its `TIMEOUT_S` when it declares a larger one, else `default`."""
+    own = getattr(module, "TIMEOUT_S", None)
+    return float(own) if isinstance(own, (int, float)) and own > default else default
+
+
+def _alarm_usable():
+    return hasattr(signal, "setitimer") and threading.current_thread() is threading.main_thread()
+
+
+def call_with_budget(fn, seconds):
+    """`fn()` under a real-time alarm of `seconds`; raises GuardTimeout when it overruns.
+
+    A deadline already armed by a caller (lifecycle's in-process runner) is honoured: when it falls first it is left in charge, and otherwise it is re-armed with what remains once `fn` returns. Off the main thread, where a signal cannot be delivered, `fn` runs unbounded, which is how it ran before.
+    """
+    if not _alarm_usable():
+        return fn()
+    outer_left, _interval = signal.getitimer(signal.ITIMER_REAL)
+    if outer_left and outer_left <= seconds:
+        return fn()
+    armed = [True]
+
+    def on_alarm(_signum, _frame):
+        if armed[0]:
+            raise GuardTimeout
+
+    started = time.monotonic()
+    previous = signal.signal(signal.SIGALRM, on_alarm)
+    signal.setitimer(signal.ITIMER_REAL, max(float(seconds), 0.001))
+    try:
+        return fn()
+    finally:
+        armed[0] = False
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, previous)
+        if outer_left:
+            signal.setitimer(
+                signal.ITIMER_REAL, max(outer_left - (time.monotonic() - started), 0.001)
+            )
+
 
 def ledger_path():
     """The ledger `main` appends to. `repo_root` looks for the tree holding `.claude` and `.ci` and forks nothing, which matters on a path every tool call takes."""
@@ -107,7 +185,7 @@ def append_ledger(path, record):
         os.close(fd)
 
 
-def _record(chain, payload, rc, refused_by, timings, crashed, started, ledger, err):
+def _record(chain, payload, rc, refused_by, timings, crashed, started, ledger, err, timed_out=()):
     """Build the chain's ledger line and append it; a failed append becomes one stderr line, never a different rc."""
     if ledger is None:
         return
@@ -118,6 +196,7 @@ def _record(chain, payload, rc, refused_by, timings, crashed, started, ledger, e
         "ms": round((time.perf_counter() - started) * 1000, 2),
         "slow": [[stem, ms] for stem, ms in timings if ms > SLOW_MS],
         "crashed": crashed,
+        "timed_out": [list(t) for t in timed_out],
         "session": _session(payload),
         "ts": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
@@ -130,7 +209,7 @@ def _record(chain, payload, rc, refused_by, timings, crashed, started, ledger, e
         )
 
 
-def run_chain(chain, payload, cwd=None, env=None, ledger=None):
+def run_chain(chain, payload, cwd=None, env=None, ledger=None, budget=None, chain_budget=None):
     """A chain in one process, stopping at the first refusal.
 
     STOPPING IS THE HARNESS'S BEHAVIOUR, NOT A SHORTCUT. Claude Code runs the commands of a block in order and a non-zero exit refuses the tool call; the guards behind it never get to speak, which is why the chain head's whole contract is about being FIRST. Reproducing that here means a chain run and 38 separate runs deny the same events for the same reasons.
@@ -143,12 +222,22 @@ def run_chain(chain, payload, cwd=None, env=None, ledger=None):
     `ledger`, when given, receives one line for this run (see the module docstring); None records nothing.
 
     The guards run inside `_gitmemo.chain_memo()`, so a read-only git question (`rev-parse`, a reading `symbolic-ref`) is asked once per chain run however many guards ask it (68 forks to 8 on an `echo hi` payload, PR-TASK 79b7e92e).
+
+    A GUARD THAT OVERRUNS ITS BUDGET (`budget`, default GUARD_BUDGET_S; the whole chain `chain_budget`, default CHAIN_BUDGET_S) is cut off and listed under `timed_out` as `[stem, ms, "closed"|"open"]`. A fail-closed guard's overrun refuses (rc 2) and stops the chain; a fail-open one is named on stderr, the chain goes on, and the run ends rc 1 unless something refused.
     """
     with _gitmemo.chain_memo():
-        return _run_chain(chain, payload, cwd, env, ledger)
+        return _run_chain(
+            chain,
+            payload,
+            cwd,
+            env,
+            ledger,
+            GUARD_BUDGET_S if budget is None else float(budget),
+            CHAIN_BUDGET_S if chain_budget is None else float(chain_budget),
+        )
 
 
-def _run_chain(chain, payload, cwd, env, ledger):
+def _run_chain(chain, payload, cwd, env, ledger, budget, chain_budget):
     started = time.perf_counter()
     modules = guards.by_chain(chain)
     if not modules:
@@ -159,11 +248,41 @@ def _run_chain(chain, payload, cwd, env, ledger):
     err = []
     crashed = []
     timings = []
+    timed_out = []
     for module in modules:
         event = hookio.Event(payload, cwd=cwd, env=env)
         t0 = time.perf_counter()
+        # The chain's remainder caps the guard's own budget, so the dispatcher always outlives the guards and writes its row.
+        allowed = min(guard_budget(module, budget), chain_budget - (t0 - started))
         try:
-            rc = module.run(event)
+            if allowed <= 0:
+                raise GuardTimeout
+            rc = call_with_budget(lambda m=module, e=event: m.run(e), allowed)
+        except GuardTimeout:
+            ms = round((time.perf_counter() - t0) * 1000, 2)
+            timings.append((_stem(module), ms))
+            closed = fails_closed(module)
+            timed_out.append((_stem(module), ms, "closed" if closed else "open"))
+            # Its stderr is kept, since a half-written warning still names the guard's question; its stdout is not, since a half-written decision document is no decision.
+            err.append(event.result(0)[2])
+            shown = max(allowed, 0.0)
+            if closed:
+                err.append(TIMED_OUT_CLOSED % (module.__name__, chain, shown, _stem(module)))
+                _record(
+                    chain,
+                    payload,
+                    hookio.DENY,
+                    _stem(module),
+                    timings,
+                    crashed,
+                    started,
+                    ledger,
+                    err,
+                    timed_out,
+                )
+                return hookio.DENY, "".join(out), "".join(err)
+            err.append(TIMED_OUT_OPEN % (module.__name__, chain, shown, _stem(module)))
+            continue
         except Exception:
             timings.append((_stem(module), round((time.perf_counter() - t0) * 1000, 2)))
             crashed.append(_stem(module))
@@ -178,10 +297,12 @@ def _run_chain(chain, payload, cwd, env, ledger):
         out.append(one_out)
         err.append(one_err)
         if rc != 0:
-            _record(chain, payload, rc, _stem(module), timings, crashed, started, ledger, err)
+            _record(
+                chain, payload, rc, _stem(module), timings, crashed, started, ledger, err, timed_out
+            )
             return rc, "".join(out), "".join(err)
-    rc = 1 if crashed else 0
-    _record(chain, payload, rc, None, timings, crashed, started, ledger, err)
+    rc = 1 if crashed or timed_out else 0
+    _record(chain, payload, rc, None, timings, crashed, started, ledger, err, timed_out)
     return rc, "".join(out), "".join(err)
 
 
@@ -213,8 +334,16 @@ def main(argv):
             print("%-10s %-40s %s" % (module.CHAIN, stem, evidence))
         return 0
     payload = sys.stdin.read()
+    # The floor of hookio.CHILD_ENV_FLOOR for this process and everything it starts, however it was started (#1198cd5a).
+    for key, value in hookio.CHILD_ENV_FLOOR.items():
+        os.environ.setdefault(key, value)
     if argv[0] == "--chain":
-        rc, out, err = run_chain(argv[1], payload, ledger=ledger_path())
+        override = os.environ.get(BUDGET_ENV, "")
+        try:
+            budget = float(override) if override else None
+        except ValueError:
+            budget = None
+        rc, out, err = run_chain(argv[1], payload, ledger=ledger_path(), budget=budget)
     else:
         rc, out, err = run_one(argv[0], payload)
     sys.stdout.write(out)

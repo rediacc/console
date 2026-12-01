@@ -126,7 +126,7 @@ READY_REFUSED = (
 def _run_capture(argv):
     """`X=$(cmd 2>&1); RC=$?` -- both streams merged, the status kept."""
     try:
-        proc = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
+        proc = hookio.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
     except OSError:
         return "", 127
     text = proc.stdout.decode("utf-8", "surrogateescape")

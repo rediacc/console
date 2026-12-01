@@ -24,7 +24,6 @@ import os
 import pathlib
 import re
 import shlex
-import subprocess
 
 from rediacc_hooks import commit_policy, hookio, shellscan
 from rediacc_hooks.guards import _repo_scope, tables
@@ -154,11 +153,14 @@ LEDGER_RECORD = re.compile(r"^agent/reviews/.+/clean\.jsonl$")
 
 
 def _commit_shas(shas, cwd):
-    """The subset of `shas` that name a commit object in the repository at `cwd` (one `git cat-file --batch-check` call)."""
+    """The subset of `shas` that name a commit object in the repository at `cwd` (one `git cat-file --batch-check` call).
+
+    NEVER A LAZY FETCH (#1198cd5a). Most of these shas are submodule commits the console does not hold, and in a blob:none partial clone git asked the promisor remote for each one in turn, about 0.8 s apiece: a review-directory commit naming 2,093 records spent 120 s here and the whole chain timed out open. `hookio.run` carries GIT_NO_LAZY_FETCH=1, so an object missing locally reads `missing`, which is not a commit, the safe answer for this guard (the record then counts toward scale, unless a submodule checkout holds it). A timed-out or failed run is the empty set, the same safe answer.
+    """
     if not shas:
         return set()
     ordered = sorted(shas)
-    done = subprocess.run(
+    done = hookio.run(
         ["git", "cat-file", "--batch-check=%(objecttype)"],
         input="".join("%s\n" % sha for sha in ordered),
         capture_output=True,
@@ -176,7 +178,7 @@ def _commit_shas(shas, cwd):
 def _submodule_dirs(cwd):
     """The submodule checkouts `.gitmodules` names under `cwd`, each that exists on disk."""
     root = cwd or "."
-    done = subprocess.run(
+    done = hookio.run(
         ["git", "config", "-f", ".gitmodules", "--get-regexp", r"^submodule\..*\.path$"],
         capture_output=True,
         text=True,

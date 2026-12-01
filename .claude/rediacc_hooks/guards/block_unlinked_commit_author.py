@@ -34,7 +34,6 @@ import json
 import os
 import pathlib
 import re
-import subprocess
 
 from rediacc_hooks import commit_policy, hookio, shellscan
 from rediacc_hooks.guards import _repo_scope, tables
@@ -89,7 +88,7 @@ def _resolve(which, target, cflags, env_overrides):
         argv.extend(["-c", kv])
     argv.extend(["var", which])
     try:
-        proc = subprocess.run(argv, capture_output=True, check=False, env=env)
+        proc = hookio.run(argv, capture_output=True, check=False, env=env)
     except OSError:
         return ""
     return _sed_ident(proc.stdout.decode("utf-8", "surrogateescape"))

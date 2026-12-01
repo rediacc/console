@@ -50,6 +50,12 @@ from rediacc_hooks import commit_policy, hookio, shellscan, syspath
 from rediacc_hooks.guards import _backup_push, _push_receipts, tables
 from rediacc_hooks.wellknown import GH_REPO
 
+
+def _show_blob(argv):
+    """A `git show <rev>:<path>` read, which may still lazily fetch a historical blob this partial clone lacks, under hookio.run's deadline (#1198cd5a)."""
+    return hookio.run(argv, lazy_fetch=True, capture_output=True, check=False)
+
+
 __getattr__ = tables(
     "block_unverified_push",
     "EDGE_CASES",
@@ -186,11 +192,7 @@ def _carried_at_head(root):
     A file that does not parse returns `{UNPARSEABLE: <error>}`, never None: None means "nothing carried", and a corrupt carry file read that way stopped carrying what its author thinks it carries without a word (found by the stop hook's carry reader, #e3fca920). `parse_carried` turns the marker into a schema error, which refuses.
     """
     try:
-        proc = subprocess.run(
-            ["git", "-C", root, "show", "HEAD:%s" % CARRIED_REL],
-            capture_output=True,
-            check=False,
-        )
+        proc = _show_blob(["git", "-C", root, "show", "HEAD:%s" % CARRIED_REL])
     except OSError:
         return None
     if proc.returncode != 0:
@@ -938,11 +940,7 @@ def parse_record_policy(doc):
 def _record_policy_at(root, tree):
     """(records, error) for the record policy as committed in `tree`."""
     try:
-        proc = subprocess.run(
-            ["git", "-C", root, "show", "%s:%s" % (tree, RECORD_POLICY_REL)],
-            capture_output=True,
-            check=False,
-        )
+        proc = _show_blob(["git", "-C", root, "show", "%s:%s" % (tree, RECORD_POLICY_REL)])
     except OSError as exc:
         return [], "git could not read %s (%s)" % (RECORD_POLICY_REL, exc)
     if proc.returncode != 0:
@@ -957,7 +955,7 @@ def _record_policy_at(root, tree):
 def _diff_names(root, frm, to):
     """Every path that differs between two trees, renames split into delete plus add (else a code file renamed into a record directory would list only its record-side name), or None when git cannot diff them."""
     try:
-        proc = subprocess.run(
+        proc = hookio.run(
             ["git", "-C", root, "diff", "--name-only", "--no-renames", "-z", frm, to],
             capture_output=True,
             check=False,
@@ -1078,11 +1076,7 @@ def removed_still_red(old, new, judged, old_patterns=None, new_patterns=None):
 def _carry_raw_at(root, tree):
     """carried-reds.json as committed in `tree`: (text, None), or (None, why) when git cannot read it, the tree has none, or the blob is not UTF-8."""
     try:
-        proc = subprocess.run(
-            ["git", "-C", root, "show", "%s:%s" % (tree, CARRIED_REL)],
-            capture_output=True,
-            check=False,
-        )
+        proc = _show_blob(["git", "-C", root, "show", "%s:%s" % (tree, CARRIED_REL)])
     except OSError as exc:
         return None, "git could not read %s at %s (%s)" % (CARRIED_REL, tree[:12], exc)
     if proc.returncode != 0:
@@ -1152,7 +1146,7 @@ def tree_chain_between(newest_first, frm, to):
 def _tree_chain(root, frm, to):
     """`tree_chain_between` over this checkout's first-parent history from HEAD, or None when git cannot list it."""
     try:
-        proc = subprocess.run(
+        proc = hookio.run(
             ["git", "-C", root, "log", "--first-parent", "--format=%T", "-n", "2000", "HEAD"],
             capture_output=True,
             text=True,
@@ -1812,7 +1806,7 @@ def v2_match_glob(glob, path):
 def v2_ls_tree(root, tree):
     """`git ls-tree -r --full-tree` of one tree as (mode, type, oid, path); a gitlink is `160000 commit <oid>`. Empty when git cannot answer."""
     try:
-        proc = subprocess.run(
+        proc = hookio.run(
             ["git", "-C", root, "ls-tree", "-r", "-z", "--full-tree", tree],
             capture_output=True,
             check=False,
@@ -1878,7 +1872,7 @@ def v2_name_lines(entries, globs):
 def v2_resolve_ref(root, ref):
     """The commit `ref` resolves to in `root`, or None. input-hash.ts `gitResolveRef`."""
     try:
-        proc = subprocess.run(
+        proc = hookio.run(
             ["git", "-C", root, "rev-parse", "--verify", "--quiet", ref + "^{commit}"],
             capture_output=True,
             check=False,
@@ -1919,9 +1913,7 @@ def v2_files_hash(lines, extras=()):
 def _show_at(root, tree, rel):
     """`git show <tree>:<rel>` as text, or None when the tree has no such file."""
     try:
-        proc = subprocess.run(
-            ["git", "-C", root, "show", "%s:%s" % (tree, rel)], capture_output=True, check=False
-        )
+        proc = _show_blob(["git", "-C", root, "show", "%s:%s" % (tree, rel)])
     except OSError:
         return None
     return proc.stdout.decode("utf-8") if proc.returncode == 0 else None
@@ -2577,7 +2569,7 @@ def _dirty_digest(root):
     `sha256sum` prints `<hex> -`, and `cut -c1-16` takes the first sixteen characters of the hex, never of the filename field. A pipeline, so a git failure yields an empty digest rather than an error, and the caller treats an empty digest as "no comparison to make".
     """
     try:
-        proc = subprocess.run(
+        proc = hookio.run(
             ["git", "-C", root, "status", "--porcelain=v1", "-z"],
             capture_output=True,
             check=False,

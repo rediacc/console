@@ -150,7 +150,7 @@ Then track one worklist item per checkbox: worklist.py --add <you> <task text>
 def _counts(subject, stopdir):
     """`printf '%s' "$SUBJECT" | STOPDIR=... python3 -c '...' 2>/dev/null`."""
     try:
-        proc = subprocess.run(
+        proc = hookio.run(
             ["python3", "-c", PROBE],
             input=subject.encode("utf-8", "surrogateescape"),
             stdout=subprocess.PIPE,

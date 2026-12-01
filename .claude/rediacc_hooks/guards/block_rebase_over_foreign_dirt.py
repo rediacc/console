@@ -266,7 +266,9 @@ def standdown_refusal(repo, args, verb):
         if not sha:
             return None
         named = "the merge-base of %s and HEAD" % named
-    text = commit_policy.git(["show", "%s:%s" % (sha, STANDDOWN_PROBE[0])], cwd=repo, foreign=True)
+    text = commit_policy.git(
+        ["show", "%s:%s" % (sha, STANDDOWN_PROBE[0])], cwd=repo, foreign=True, lazy=True
+    )
     if carries_standdown(text):
         return None
     return {

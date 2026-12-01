@@ -119,7 +119,7 @@ def _load_gate():
 
 def _show(repo, spec):
     """`git show <spec>` as text, None when the object does not exist."""
-    return commit_policy.git(["show", spec], cwd=repo)
+    return commit_policy.git(["show", spec], cwd=repo, lazy=True)
 
 
 def _stub_target(store, text):

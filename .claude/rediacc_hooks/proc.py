@@ -192,9 +192,12 @@ class _PsBackend:
     @staticmethod
     def _run(argv):
         try:
-            proc = subprocess.run(argv, capture_output=True, check=False)
+            # Bounded (#1198cd5a): a `ps` that hangs is a question with no answer, never a hook that waits for ever.
+            proc = subprocess.run(argv, capture_output=True, check=False, timeout=15)
         except OSError as exc:
             raise ProcError("cannot run %s: %s" % (argv[0], exc)) from exc
+        except subprocess.TimeoutExpired as exc:
+            raise ProcError("%s did not answer within 15s" % " ".join(argv)) from exc
         if proc.returncode != 0:
             raise ProcError("%s exited %d" % (" ".join(argv), proc.returncode))
         return proc.stdout.decode("utf-8", "surrogateescape")

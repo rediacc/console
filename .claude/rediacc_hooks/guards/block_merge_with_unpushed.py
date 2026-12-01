@@ -14,7 +14,6 @@ prose above. In Python the same chain is `run_out(..., want_rc=True)` returning
 None, which is why `git_out` is called with `want_rc` set rather than with the default: the default turns a git FAILURE into an empty string, and an empty string here would fall through to the next test instead of allowing the merge. Confusing those two is how a fail-open guard becomes a fail-closed one.
 """
 
-import subprocess
 import time
 
 from rediacc_hooks import commit_policy, hookio, shellscan, syspath
@@ -55,7 +54,7 @@ def _pr_head(root, runs):
 
     def once():
         try:
-            done = subprocess.run(view, cwd=root, capture_output=True, text=True, check=False)
+            done = hookio.run(view, cwd=root, capture_output=True, text=True, check=False)
         except (OSError, ValueError):
             return 127, "", "gh could not run"
         return done.returncode, done.stdout, done.stderr

@@ -14,7 +14,6 @@ ONE FUNCTION, `admitted(ev, cmd)`. Each push guard calls it first and returns AL
 import importlib.util
 import os
 import re
-import subprocess
 import sys
 
 from rediacc_hooks import commit_policy, hookio, shellscan
@@ -204,7 +203,7 @@ def plant(repo, pinned=True):
     env = dict(os.environ, GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null")
 
     def git(*args):
-        return subprocess.run(
+        return hookio.run(
             ["git", *args], cwd=repo, capture_output=True, text=True, check=True, env=env
         ).stdout.strip()
 
