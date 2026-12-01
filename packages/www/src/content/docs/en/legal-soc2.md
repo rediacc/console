@@ -21,7 +21,7 @@ Reference: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-
 | **Availability** (A1) | System recovery and resilience | `rdc repo push/pull` with encrypted offsite copies to SSH, S3, B2, Azure, or GDrive. CoW snapshots for instant rollback. Fork-based upgrades for zero-downtime changes. |
 | **Processing Integrity** (PI1) | Accurate and complete processing | Deterministic Rediaccfile lifecycle hooks (`up`/`down`) ensure consistent deployments. `rdc repo admin validate` verifies repository integrity and backup health after unexpected shutdowns or backup operations. |
 | **Confidentiality** (C1) | Data protection from unauthorized access | Per-repository encryption with unique LUKS credentials. Network isolation via iptables, separate Docker daemons, and loopback IP subnets. Containers from different repositories cannot see each other. Zero-knowledge config store encrypts configs client-side before upload. The server stores only opaque blobs it cannot decrypt. |
-| **Privacy** (P1-P8) | Personal data handling | Self-hosted: no data egress during operations. Audit trail for all data access. Encryption key management under customer control. Config store uses split-key derivation (passkey PRF + server secret) so neither party alone can access data. |
+| **Privacy** (P1-P8) | Personal data handling | Self-hosted: no data egress during operations. Audit trail for all data access. Encryption key management under customer control. Config store keys stay with the members: the server never holds the organization key and cannot decrypt configs. |
 
 ## Audit Trail
 
@@ -51,4 +51,4 @@ Every step: logged. Timestamped. Pinned to a person. No 'I don't know who change
 - **Machine access**: SSH key authentication only. No password-based SSH.
 - **API tokens**: Scoped permissions, optional IP binding, automatic revocation on team removal.
 - **Repository isolation**: Each repository has its own Docker daemon socket. Access to one repository does not grant access to another on the same machine.
-- **Config store tokens**: Single-use rotating tokens with IP binding on first use, 24-hour auto-expiry, and 3-request grace window for concurrency. Member access managed via X25519 key exchange with immediate revocation.
+- **Config store tokens**: Single-use rotating tokens with IP binding on first use, 7-day expiry, and 3-request grace window for concurrency. Member access managed via X25519 key exchange with immediate revocation.

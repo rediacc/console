@@ -197,7 +197,7 @@ The log is safe to share with a security reviewer or attach to a bug report.
 
 The agent guardrails are **behavioral, not cryptographic**. A determined or prompted agent running as the same UID as the config file can always do `cat ~/.config/rediacc/rediacc.json` and read the plaintext, because the file is readable by the process.
 
-For real cryptographic enforcement, use the [encrypted config store](/en/docs/config-storage): secrets live on the server side, each sensitive field carries a per-field HMAC commitment, and the account worker refuses writes whose `--current` precondition doesn't hash-match what it has stored. The server never sees the plaintext (zero-knowledge), but it does enforce the gate.
+For real cryptographic enforcement, use the [encrypted config store](/en/docs/config-storage): secrets are stored encrypted on the server, each sensitive field carries a per-field HMAC commitment, and the account worker refuses writes whose `--current` precondition doesn't hash-match what it has stored. The server never sees the plaintext (zero-knowledge), but it does enforce the gate.
 
 Local files: the easy path is the safe one. Remote store: the bypass route is cryptographically hard too.
 

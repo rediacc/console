@@ -1,265 +1,112 @@
 # Config Storage Security Architecture
 
-> **Note**: Config storage setup and member management are web-portal-only operations.
-> CLI push/pull commands are planned but not yet implemented.
+This document states how config storage keeps an organization's configs secret, who holds which key, how dangerous actions are approved, and what the design cannot stop. [DESIGN-CONFIG-STORAGE.md](DESIGN-CONFIG-STORAGE.md) carries the formats, routes and flows.
 
-## Executive Summary
+## The hard rule
 
-The Rediacc config storage provider implements zero-knowledge encrypted config synchronization. CLI configurations — containing SSH keys, machine IPs, repository credentials, and network topology — are encrypted client-side before transmission. The server stores only opaque encrypted blobs it cannot decrypt, even during request processing.
+One organization key, the CEK, encrypts every team's configs. The server stores only ciphertext and never holds the CEK, a member's unlock secret or a member's private key, so it never decrypts a config. Every design choice below keeps that rule.
 
-**Key guarantee**: Neither Rediacc operators, hosting providers, nor database administrators can read stored configurations.
+## Keys and who holds them
 
-## Encryption Architecture
+| Key | What it opens | Held by |
+|---|---|---|
+| CEK (organization key) | Every config's content key and policy key | Each current member, sealed to their personal key pair; never the server |
+| Per-config content key | One config | Wrapped under the CEK inside that config's envelope |
+| Personal key pair (X25519) | The member's sealed copy of the CEK | The member; the private key is wrapped by each of the member's unlock keys |
+| Unlock key | The member's personal private key | A passkey that produces a PRF secret, or the recovery code |
+| Approval key | Nothing; it signs approvals | Any passkey |
+| Server secret | Half of every machine-secret and agent-grant wrap | The server, served only to current members |
+| SDK key and org passphrase | The two server-side layers around the CEK layer | The server |
+| Command service identity key (Ed25519) | Proves a hosted command service is genuine | The deployed service; the public half is pinned in the web app and the CLI |
+| Machine authority (SSH CA) | Signs short-lived machine passes | Organization admins, sealed under the CEK |
 
-### Triple-Layer Encryption
+## Passkey roles
 
-Every config value passes through three independent encryption layers:
+A person holds two kinds of passkey, and one passkey can fill both roles.
 
-```
-Layer 1 (Inner — SDK):       Time-windowed server-derived key
-Layer 2 (Middle — CEK):      Client-controlled key (split-key derivation)
-Layer 3 (Outer — Org Pass):  Server-side organization passphrase
+- **Unlock key.** A passkey that can produce a PRF secret: a YubiKey or other FIDO2 key, a phone over QR, iCloud Keychain, Google Password Manager or 1Password. Its PRF output, joined with the member's server half, unwraps the member's personal private key, which opens the CEK. An unlock key opens the config.
+- **Approval key.** Any passkey, Bitwarden included. It produces only a signature, which approves one dangerous action. It never opens the config.
 
-At rest: orgEnc(clientEnc_CEK(serverKeyEnc_SDK(plaintext)))
-```
+By default the unlock key also serves as the approval key. A person, or the organization for everyone, can require a separate approval key, so a stolen unlocked laptop cannot approve anything without a second device.
 
-Each layer protects against a different threat:
-- **SDK (Layer 1)**: Enables instant access revocation — removed members can't get new SDK keys
-- **CEK (Layer 2)**: Client-side zero-knowledge — server never has this key
-- **Org Passphrase (Layer 3)**: Protects database at rest — DB dumps are useless
+Every member holds a recovery code (`RC1-`, 160 random bits) as an unlock key, and is asked to add a second unlock key, so losing one device never locks anyone out. The server refuses a removal that would leave the store with fewer than two key holders and no recovery code.
 
-### Key Hierarchy
+## Approvals
 
-```
-Passkey (YubiKey / iCloud Keychain / 1Password)
-  │
-  ├─ PRF("rediacc-secret-v1") → passkey_secret (never transmitted to server)
-  ├─ PRF("rediacc-x25519-v1") → X25519 identity key pair (for member key distribution)
-  │
-  └─ passkey_secret + server_secret → wrapping_key → unwraps CEK
-                                                        │
-  sdkMaster (server DB) → HKDF(epoch) → sdk_derived    │
-                                          │              │
-                                          └──── encrypt ─┘── decrypt config values
-```
+A dangerous command is one that changes or deletes data on a machine or repository, as the command contract marks it.
 
-### What Lives Where
+- **Safe mode (default).** Each dangerous command asks for one tap of the approval key. The approval signs a digest of exactly that command (command, parameters, target, session, a nonce and an expiry), and the command service runs it once. A changed parameter or a replayed approval is refused.
+- **Dangerously allow.** The organization turns this on (it is off by default). A person then enables it for a chosen time between 15 minutes and 8 hours, with one approval. While it is on, a banner shows on every page, and it ends early when the config locks.
+- **Always asks.** Changes to grand repositories and whole-repository deletions ask for an approval in every mode. Every command an AI proposes asks for its own approval, in every mode.
+- **Scheduled routines.** Security and CVE checks, backups and health checks run unattended only for the fix types an admin approved in advance, and only on the machines and repositories approved for them. Anything else waits for a person.
 
-| Secret | Location | Protection |
-|--------|----------|------------|
-| Passkey private key | Passkey provider | Biometric/PIN, synced across devices |
-| passkey_secret | OS-native secure storage (keyctl/Keychain/DPAPI) | Platform-level isolation |
-| server_secret | Server DB | Encrypted with org passphrase |
-| Org passphrase | Server DB | Encrypted with rotating token |
-| CEK | Nowhere — unwrapped on the fly | Split-key derivation required |
-| sdk_derived | Ephemeral (30s cache) | Time-windowed HKDF from sdkMaster |
-| sdkMaster | Server DB | Never transmitted |
-| Config values | Server R2/RustFS | Triple-encrypted |
+## Key change
 
-## Passkey + PRF Flow
+Each member has a personal key pair, unlocked by their own unlock keys. When an admin changes the organization key:
 
-### Registration (Once Per User)
+1. The admin's browser creates a new CEK and seals it to the public key of every current member. Removed members receive nothing.
+2. Every per-config content key, policy key and archived version is re-keyed under the new CEK, and the server secret is replaced. Machine secrets and agent grants end and are issued again.
+3. Members open the new key with their existing unlock keys, with no new invitation.
 
-1. User authenticates with passkey (biometric approval)
-2. WebAuthn PRF extension derives `passkey_secret` — deterministic, never leaves the client
-3. Same passkey derives X25519 identity key pair (different PRF salt)
-4. Browser generates random CEK, wraps with `HKDF(passkey_secret + server_secret)`
-5. Server stores wrapped CEK (can't unwrap — doesn't have passkey_secret)
+An admin can compare a short verification code with each member, derived from that member's public key, to confirm that the key the server handed out is the member's own. An organization can choose **re-invite after a key change** instead, in which case every member joins again through an invitation.
 
-### Daily Operations (No Password)
+## The command service
 
-1. CLI reads `passkey_secret` from native secure storage
-2. Server provides `server_secret` + `sdk_derived` via rotating token
-3. CLI derives wrapping key → unwraps CEK → encrypts/decrypts config
-4. CEK exists in memory only during the operation, then discarded
+The command service (the executor) runs CLI commands for the web console. It is hosted per region, or self-hosted with `rdc serve --mode daemon`.
 
-### Split-Key Security
+- **Proven identity.** Each session starts with an offer the service signs with its identity key. The browser and the CLI verify it against the keys pinned in their own code, and check the session, organization, target and expiry before sealing anything to it. A refusal carries a stable code (`EXECUTOR_IDENTITY_BAD_SIGNATURE`, `EXECUTOR_IDENTITY_UNKNOWN_KEY`, `EXECUTOR_IDENTITY_WRONG_TARGET` and the like).
+- **Bound sessions.** What the browser seals is bound to the session, the organization and the target, and opens nowhere else. A session ends after 30 minutes idle and after 8 hours at most.
+- **Sealed end to end.** Every command and its output travel sealed between the browser and the service, so the account server and the edge relay only ciphertext.
+- **Only what a command needs.** The hosted service receives, per command, only the secrets that command needs (one machine's address and key, one repository's credential), and drops them when the command ends. Unattended work receives only the machines and repositories approved for it.
+- **Known machines only.** The service refuses a machine with no recorded host identity (`SSH_HOST_KEY_UNPINNED`). An admin records it once: the console scans the machine's host key and the admin confirms the fingerprint.
 
-Neither party alone can derive the encryption key:
-- **Server** has `server_secret` but not `passkey_secret` → can't derive CEK
-- **Stolen passkey** has `passkey_secret` but not `server_secret` → can't derive CEK
-- **Stolen token file** has `storageKeyId` but `passkey_secret` is in native secure storage → can't derive CEK
+The honest claim: the hosted service sees only what one command needs, for minutes. A self-hosted service and the CLI run on the organization's own hosts, so no Rediacc system sees a secret.
 
-## Token Security
+## Machine access
 
-### Rotating Tokens
+People reach machines with short-lived machine passes: SSH certificates of about 8 hours, signed by a machine authority that admins hold under the CEK. Machines trust the authority, not individual keys. A removed member loses machine access when their last pass expires, or at once through the emergency cut-off, which pushes a revocation to every machine.
 
-Each API call returns a new token. The old token dies.
+## Removing a member
 
-```
-Request 1: token_1 → validated → returns token_2
-Request 2: token_2 → validated → returns token_3
-token_1 is now dead
-```
+The member's unlock keys, personal key, server half, pending invitations and tokens are deleted, so their next request is refused. Their machine passes expire or are cut off. What they already pulled stays on their devices; a key change keeps any key they kept from opening later configs.
 
-Properties:
-- **Single-use**: max 3 reuses (grace window for concurrent requests)
-- **IP-bound**: first use binds to client IP; different IP → rejected + alert
-- **24h expiry**: unused tokens expire automatically
-- **Hashed storage**: server stores SHA-256 hash, never plaintext
-- **Encrypts org passphrase**: each token encrypts the org passphrase for the next operation
+## Agent grants
 
-### Stolen Token Analysis
+An agent grant hands one MCP agent one config's content key and the policy keys of its team and organization, never the CEK. It lives 7 days by default and 30 days at most, reaches one config in one region, and does not count as a key holder. Its dangerous commands still wait for a person's approval. A leaked grant acts as its user on that one config until it expires or is revoked.
 
-| Scenario | Result |
-|----------|--------|
-| Token stolen before rotation | One-use window (same IP required), then dead |
-| Token stolen after rotation | Rejected — hash doesn't match |
-| Token + different IP | Immediately rejected, admin alerted |
-| Token + no passkey_secret | Can authenticate once but can't derive CEK → can't decrypt |
+## The browser
 
-## SDK Time-Windowed Derivation
+- The CEK lives in one background worker per browser, as a non-extractable key. Pages ask the worker to decrypt; no page holds the key.
+- Pages show secrets masked. A person reveals one value at a time, and it masks again after 2 minutes.
+- The web app runs under a strict content security policy: scripts load only from its own origin, with no inline script and no `eval`.
+- The key leaves memory when the config locks: on request, after the idle time the person chose (5 minutes to 4 hours, capped by the organization), or on sign-out.
 
-The master SDK key (`sdkMaster`) never leaves the server. Clients receive derived keys valid for specific time windows:
+What no design can stop:
 
-```
-sdk_derived = HKDF(sdkMaster, epoch)
-epoch = floor(timestamp / 300)  // 5-minute windows
-```
+- A person who opens developer tools in their own unlocked browser can read what that browser decrypted.
+- A script that runs in the page while the config is unlocked can ask the worker for what the page may see.
+- A server that serves a malicious web app can read the key once a person unlocks with it. The pinned command service keys and the CLI do not depend on the served app.
+- A browser extension with access to the page sees what the page sees.
 
-Properties:
-- Same master + same window = same derived key (deterministic)
-- Different window = completely different key (unpredictable without master)
-- Server stores `sdkEpoch` with each config entry for re-derivation on pull
-- Captured `sdk_derived` only decrypts configs from that specific 5-minute window
+## Layers at rest
 
-## Member Lifecycle
+Each config blob carries three layers: the SDK layer (server key, changes every 5 minutes), the CEK layer (the config's content key, under the CEK), and the org-passphrase layer (server key, sealed under a per-Worker secret that is not in the database). The server can remove its own two layers and never the CEK layer. Both client layers authenticate the store, config, team and version, so the server cannot swap or edit a blob undetected, and the CLI refuses a version older than one it already saw.
 
-### Adding Members
+## Threat model
 
-CEK distribution uses X25519 key exchange between browsers — server only relays opaque blobs:
-
-1. Admin authenticates → unwraps CEK in browser
-2. Server provides new member's X25519 public key
-3. Admin's browser encrypts CEK with member's public key
-4. Server stores encrypted blob (can't read it)
-5. New member authenticates → derives X25519 private key from passkey PRF
-6. Decrypts CEK → wraps with own key → stores wrappedCEK
-
-### Removing Members
-
-1. Delete wrappedCEK → member can't unwrap CEK
-2. Revoke tokens → member can't get server_secret
-3. Stop serving sdk_derived → within 30 seconds, all access cut
-4. No CEK rotation needed — just stop serving keys
-
-### SDK Time-Window Protection
-
-Even if a removed member saved an `sdk_derived`, they can only decrypt configs from that specific time window. All configs pushed after removal use new epoch keys they never received.
-
-## Agent Grants and Policy Records
-
-An agent grant is a key-holder type beside passkey slots, recovery slots and machine secrets. It carries one config's content key and the policy keys of the grant's own team config and of the org-level config, so an agent reads exactly what its person reads and never receives the CEK. A grant lives 7 days by default and 30 days at most, reaches one config in one region, and does not count as a key holder for the safety net. A leaked bearer acts as its user on that one config until it expires or is revoked.
-
-Each config entry's authorization policy is a separate record sealed under a key derived from the CEK and the record's pointer (store, config, team, CEK generation), with AAD v2 binding store, config, team, version and CEK generation. A v1 policy blob is refused. Org owners and admins write the org policy, and a team's `team_admin` or an org owner or admin writes a team policy; the write needs 2FA and an elevated session. Details are in [DESIGN-CONFIG-STORAGE.md](DESIGN-CONFIG-STORAGE.md#policy-record).
-
-## Executor Session Grants
-
-A container executor (`rdc serve --mode container`, behind the proxy Worker) runs a command against the encrypted config only with a CEK a client grants it for one session, and the session's key exchange crosses the account Worker and the edge. TLS is not trusted to keep that exchange honest, so neither the browser nor the CLI takes the executor's key from the response as is:
-
-1. The executor mints an ephemeral X25519 key pair per session and signs an offer `{v, ephemeralPub, sessionId, orgId, target, expiresAt}` with its identity key, an Ed25519 key per deployed target (`eu`, `us`, `asia`, `bench-eu`, `bench-us`, `bench-asia`). The Worker secret `EXECUTOR_IDENTITY_KEY` holds it; the deploy uploads it from bws `EXECUTOR_IDENTITY_KEY_<TARGET>` (`rediacc_ci.deploy.deploy_proxy`), and the proxy hands it to the container as `REDIACC_EXECUTOR_IDENTITY_KEY` beside `REDIACC_EXECUTOR_TARGET`.
-2. The public halves are pinned in the web bundle and the CLI (`packages/shared/src/config-crypto/executor-identity-keys.ts`, with key ids and the rotation steps). The client verifies the signature against that set and checks the session the answer names, its own org, the target its host stands for, and the expiry, before it reads the CEK. A refusal carries a stable code (`EXECUTOR_IDENTITY_BAD_SIGNATURE`, `_UNKNOWN_KEY`, `_WRONG_TARGET`, `_WRONG_ORG`, `_WRONG_SESSION`, `_EXPIRED`, `_UNKNOWN_TARGET`, `_MALFORMED`, `_ORG_UNKNOWN`).
-3. The sealed blob is a v2 handoff: the session, org and target are part of the HKDF info and the AES-GCM additional data. The executor opens only a v2 blob bound to the session it opened, and refuses a v1 blob (`HANDOFF_UNBOUND_REFUSED`) and a blob bound elsewhere (`EXECUTOR_GRANT_UNBOUND`).
-4. A session lives at most 8 hours however busy, beside the 30-minute idle timeout, and a session still keyless when its offer expires (5 minutes) is dropped.
-
-The `dev` target signs with a key whose private half is public by design (`EXECUTOR_IDENTITY_DEV_PRIVATE_KEY`): a local `rdc serve` and the account Worker's TEST_MODE mock sign with it, and a client expects `dev` only from a local host (`localhost`, `*.localhost`, a loopback address), so it opens nothing on a deployed target. A host no pinned key serves (a company Worker today) is refused outright. The console header shows the fingerprint of the key the executor proved itself with.
-
-A container executor also refuses SSH to a machine with no pinned host key (`SSH_HOST_KEY_UNPINNED`, fixed by `rdc machine scan-keys <machine>`), so a substituted machine cannot receive the session either.
-
-## Threat Model
-
-| Attack | What Attacker Gets | What They Need | Result |
-|--------|-------------------|----------------|--------|
-| DB dump | orgEnc(clientEnc(sdkEnc(values))) | org passphrase + CEK + sdk_derived | Triple-encrypted, no single key sufficient |
-| Server memory during request | clientEnc(sdkEnc(values)) | CEK + sdk_derived | Still double-encrypted |
-| Token file stolen | storageKeyId + serverToken | passkey_secret (in secure storage) | Reference only, no secrets |
-| Passkey compromised alone | passkey_secret | server_secret (requires valid token) | Can't derive CEK |
-| Rogue server code | clientEnc(sdkEnc(values)) at most | CEK (never on server) | Still encrypted |
-| Leaked agent bearer | One config's content key and two policy keys while the executor holds the bearer and the server's answer | Nothing beyond that config and the two policy records, and no CEK; expires within 30 days | Bounded to one config and its two policy records |
-| Rewritten executor session answer (TLS interception, the edge, the account Worker) | Nothing: the substituted key fails the pinned identity check before the CEK is read | An executor identity private key for that target | Grant refused with a coded error |
-| Former employee with CEK | Can remove CEK layer | sdk_derived (server refuses) | Blocked within 30 seconds |
-
-## Platform-Specific Security
-
-### Client-Side Secure Storage
-
-| Platform | Mechanism | Properties |
-|----------|-----------|------------|
-| Linux | Kernel keyring (`keyctl`) | Kernel memory, per-user isolation, auto-expiry |
-| macOS | Keychain (`security`) | Encrypted at rest, optional Touch ID |
-| Windows | DPAPI | Tied to user's Windows login, useless if copied |
-| Fallback | File (0o600) | File permissions only (warning logged) |
-
-### Headless Mode
-
-For servers without browsers, zero-knowledge is preserved via ephemeral X25519 handoff:
-1. CLI generates ephemeral key pair, embeds public key in URL
-2. Browser reads key from URL (not from server API — prevents key substitution)
-3. Browser encrypts passkey_secret with CLI's public key
-4. Server relays opaque blob
-5. CLI decrypts with ephemeral private key
-
-### Hosting Compatibility
-
-| Component | Cloudflare Workers | Node.js Standalone |
-|-----------|-------------------|-------------------|
-| Metadata DB | D1 (serverless SQLite) | BetterSQLite3 |
-| Blob storage | R2 | RustFS (S3-compatible) |
-| Crypto API | Web Crypto (native) | Web Crypto (crypto.subtle) |
-| Token atomicity | Two-phase write (batch) | Transaction |
-
-## 2FA Enforcement
-
-| Operation | 2FA Required? | Why |
-|-----------|---------------|-----|
-| Store setup | Yes | Creates encryption infrastructure |
-| Add member | Yes | Grants access to encrypted configs |
-| Remove member | Yes | Revokes access |
-| Delete store | Yes | Destroys all keys |
-| Push/pull configs | No | Frequent, uses rotating tokens |
-| Accept handoff | No | Member was already authorized |
-| Read operations | No | No state changes |
-
-## Audit Logging
-
-All config operations are logged to `event_log` with hash chain integrity:
-
-| Event | Severity | Trigger |
-|-------|----------|---------|
-| config.push | info | Config pushed |
-| config.pull | info | Config pulled |
-| config.member.added | info | Member invited |
-| config.member.removed | warning | Member access revoked |
-| config.store.delete | critical | Entire store destroyed |
-| config.auth.ip_mismatch | critical | Token used from unexpected IP |
-| config.auth.sdk_denied | critical | Removed member attempted access |
-| config.hmac.failed | critical | Tamper detection triggered |
-
-Critical events trigger immediate admin notifications.
-
-## Selective Encryption
-
-Config data is split into plaintext envelope and encrypted values:
-
-```json
-{
-  "version": 42,          // plaintext — server reads for conflict detection
-  "id": "uuid",           // plaintext — config identity
-  "sdkEpoch": 5913166,    // plaintext — for SDK re-derivation
-  "machines": "encrypted", // triple-encrypted
-  "ssh": "encrypted",      // triple-encrypted
-  "repositories": "encrypted"
-}
-```
-
-The server can do version conflict detection, listing, and access control using only plaintext fields — no decryption needed for operational tasks.
-
-## Version Conflict Resolution
-
-```
-Push v42 when server has v41 → Accept (42 > 41)
-Push v42 when server has v43 → Reject: "Version conflict, pull first"
-Push v42 when server has different id → Reject: "Config identity mismatch"
-```
-
-All conflict detection uses plaintext envelope fields. Zero cryptographic operations required.
+| Attack | Result |
+|---|---|
+| Database dump | Ciphertext and wrapped keys only; the org passphrase needs a Worker secret, and the CEK needs an unlock key |
+| Full server compromise | The server layers fall; the CEK layer holds, because no CEK, unlock secret or private key is on the server |
+| Rewritten key exchange (TLS interception, the edge, the account server) | The substituted key fails the pinned identity check; nothing is sealed to it |
+| Substituted machine | Refused: its host key does not match the recorded identity |
+| Stolen unlocked laptop | Safe mode still asks for the approval key for each dangerous command; a separate approval key keeps the laptop alone from approving |
+| Replayed or altered approval | Refused: each approval covers one command, once |
+| Removed member | No new key after a key change; machine passes expire or are cut off |
+| Leaked agent grant | One config, as that user, until expiry or revocation; dangerous commands still ask a person |
+| Lost device | Another unlock key or the recovery code opens the config |
+| Malicious web app served | Not prevented; see the browser limits above |
+
+## Audit
+
+Every unlock with a recovery code, approval, key change, member change, host identity record and emergency cut-off writes a hash-chained event, and critical events notify the organization's admins.

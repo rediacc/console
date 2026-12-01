@@ -23,7 +23,7 @@ Main actions:
 - **Ask or give an instruction.** The composer sends a message, and Stop ends a reply that is still streaming. Starter suggestions on the empty chat cover machines, repositories, backups and health.
 - **Add context.** A chat opened from a machine or repository page can attach that resource, so the question needs no names.
 - **Pick the model and effort.** Both pickers default to the provider profile's own setting and apply to the next message.
-- **Approve commands.** A command that changes state asks for approval first, and an approval can be remembered for the same command for the rest of the conversation.
+- **Approve commands.** Every command the assistant proposes that changes or deletes data asks for its own approval: the chat shows the full command, and one tap of the approval key runs exactly that command, once. This holds in every mode, Dangerously allow included, so the assistant never runs a dangerous command without a person's tap. See [Approvals](/en/docs/config-storage#approvals).
 - **Edit and branch.** An edited message keeps the earlier version, and the version arrows move between branches.
 - **Manage history.** Conversations are listed by recent use, can be pinned, opened again and deleted. Opening a stored conversation requires the config to be unlocked.
 

@@ -41,11 +41,11 @@ When cloning production environments for development or testing, the Rediaccfile
 
 The optional config store allows syncing CLI configurations across devices. It is designed so the server has zero knowledge of config contents:
 
-- **Client-side encryption**: Configs are encrypted with AES-256-GCM before upload. The encryption key (CEK) is derived from a passkey PRF secret and a server-held secret using HKDF with domain separation. Neither party alone can derive the key.
+- **Client-side encryption**: Configs are encrypted with AES-256-GCM before upload, under one organization key (CEK) that the server never holds.
 - **Server sees only opaque blobs**: SSH keys, credentials, IP addresses, network topology. None of this is visible to the server. Only metadata (config IDs, versions, timestamps) is stored in plaintext.
-- **Member access via X25519**: When a team member is added, the CEK is encrypted with their X25519 public key and relayed by the server. The server never sees the CEK in plaintext.
-- **Immediate revocation**: Removing a member deletes their wrapped CEK and revokes their tokens. Future configs use new SDK epochs inaccessible to the removed member.
-- **Rotating tokens**: CLI authentication uses single-use rotating tokens (3-request grace window), IP-bound on first use, with 24-hour auto-expiry.
+- **Member access via X25519**: Each member has a personal X25519 key pair, opened by their own passkeys or recovery code. The CEK is sealed to each member's public key and relayed by the server, which never sees it in plaintext.
+- **Immediate revocation**: Removing a member deletes their keys and revokes their tokens. A key change seals the new CEK to the remaining members only.
+- **Rotating tokens**: CLI authentication uses single-use rotating tokens (3-request grace window), IP-bound on first use, with 7-day expiry.
 
 Even a full server compromise cannot expose config contents. The server never has the key.
 

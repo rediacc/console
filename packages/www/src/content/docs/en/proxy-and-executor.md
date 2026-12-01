@@ -1,6 +1,6 @@
 ---
 title: Proxy & Executor
-description: How browser and thin-client commands run without the client ever holding SSH keys or machine addresses
+description: How browser and thin-client commands run through a command service that proves its identity and sees only what each command needs
 category: Concepts
 tags:
   - security
@@ -12,30 +12,44 @@ language: en
 
 # Proxy & Executor
 
-Normally, `rdc` runs on your machine with your config and SSH keys, and connects to your servers directly. The proxy model splits this in two: a thin client that holds no secrets, and an **executor** that holds them and does the work. The [web console](/en/docs/web-console)'s Run button and the CLI's `--proxy` flag are both thin clients, and they speak the same wire protocol.
+By default, `rdc` runs on the operator's machine with its config and SSH keys, and connects to servers directly. The proxy model splits this in two: a thin client, and a **command service** (the executor) that runs the work. The [web console](/en/docs/web-console)'s Run button and the CLI's `--proxy` flag are both thin clients, and they speak the same wire protocol.
 
-## Command intent, not commands
+## Command intent
 
-A thin client never holds an SSH key, a machine address, or a decrypted config. When it wants to run something, it sends only the command intent: an identifier for the command (its path in the CLI contract, for example `repo up`) plus the parameters. The executor looks the command up in the same contract, resolves it to the underlying server-side function, resolves the target machine from the decrypted config, and runs it over its own SSH connection. Output streams back to the client.
+A thin client sends the command intent: an identifier for the command (its path in the CLI contract, for example `repo up`) plus the parameters. The command service looks the command up in the same contract, resolves it to the underlying server-side function, and runs it over its own SSH connection. Output streams back to the client.
 
-The executor is the CLI itself, started as a server with `rdc serve`. The same binary that operators run on a laptop becomes the thing that runs commands on their behalf. It has two placements:
+The command service is the CLI itself, started as a server with `rdc serve`. It has two placements:
 
-- **`--mode daemon`**: runs on a host you control, enrolled headlessly like any CLI (see [Config Storage](/en/docs/config-storage)), so it can derive the config key on its own and needs no per-session grant. This is the strict tier: SSH never leaves your network.
-- **`--mode container`**: runs in an org-keyed container hosted for you. It starts with no key at all and can do nothing until a client grants one for the session. This is the convenience tier.
+- **`--mode daemon`**: runs on a host the organization controls, enrolled headlessly like any CLI (see [Config Storage](/en/docs/config-storage)), so it derives the config key on its own. SSH never leaves the organization's network, and no Rediacc system sees a secret.
+- **`--mode container`**: runs in an organization-keyed container hosted per region. It holds no config key, and receives only what each command needs.
 
-## The CEK grant
+## Sessions with the hosted service
 
-Config storage is zero-knowledge: the server only ever stores encrypted blobs, and the content encryption key (CEK) exists in the clear only on a client that unlocked it. A container-mode executor therefore has to be *granted* the key, and the grant must not expose it to the server in between.
+The hosted command service never receives the organization key. Each session works like this:
 
-The flow: an unlocked browser opens a session with the executor, receives the session's public key, and seals the CEK to that session using X25519. The sealed blob travels through the account server, but the server cannot open it, so zero-knowledge is preserved end to end. The executor decrypts the CEK into RAM only, with a 30-minute idle expiry; nothing is ever written to disk. Subsequent command requests reference the granted session via the `X-Config-Session` header.
+1. **Proven identity.** The service opens the session with an offer signed by its identity key. The browser and the CLI verify the signature against the keys pinned in their own code, and check the session, the organization, the target region and the expiry. A rewritten offer fails the check, and nothing is sealed to it.
+2. **Bound session key.** The client and the service agree on a session key bound to the session, the organization and the target, so nothing sealed for one session opens in another.
+3. **Per-command material.** For each command, the browser seals the command, its approval and only the secrets that command needs (the target machine's address and SSH key, the repository credential). The service drops them when the command ends.
+4. **Sealed output.** The output travels back sealed under the same session key. The account server and the edge carry only ciphertext.
+5. **Limits.** A session ends after 30 minutes idle and after 8 hours at most, and when the config locks in the browser.
 
-One detail matters for auditing: the same user identity spans all three legs (opening the session, granting the key, executing commands). The account server never forwards its own credential to the executor. For each leg it mints a short-lived token attributed to the actual user, and re-checks that user's membership every time. The executor verifies whichever token it is presented before acting. A grant made by one user cannot be used by another.
+Dangerous commands carry an approval signed by the member's approval key for exactly that command, and the service runs each approval once. Unattended work, such as scheduled routines and agent grants, receives only the machines and repositories approved for it.
 
-The `state` half of a config (host-local runtime data) never travels in the config blob at all, so it never reaches an executor through this path either.
+The same user identity spans every leg (opening the session, sealing material, executing commands). The account server never forwards its own credential to the service. For each leg it mints a short-lived token attributed to the actual user, and re-checks that user's membership every time.
+
+The `state` half of a config (host-local runtime data) never travels to the service.
+
+## Known machines only
+
+The command service refuses a machine with no recorded host identity (`SSH_HOST_KEY_UNPINNED`). An admin records it once: the web console scans the machine's host key and the admin confirms the fingerprint, or `rdc machine scan-keys <machine>` records it from the CLI. A changed host key is refused until an admin confirms the new one.
+
+## Machine passes
+
+People and the command service reach machines with machine passes: SSH certificates of about 8 hours, signed by an authority the organization's admins hold. Machines trust the authority, not individual keys. A removed member loses machine access when their pass expires, or at once through the emergency cut-off.
 
 ## What can run through a proxy
 
-Not every command makes sense remotely. Each command in the contract carries a `proxyCapable` flag, and the executor enforces it server-side, independent of any policy configuration:
+Not every command makes sense remotely. Each command in the contract carries a `proxyCapable` flag, and the command service enforces it server-side, independent of any policy configuration:
 
 - **Machine-plane, non-interactive commands** (deploy, backup, status, logs, and so on) are proxy-capable.
 - **Config-plane commands** are not: they edit the config, which on this path is the browser's job (the web console routes them to its config editor instead).
@@ -77,4 +91,5 @@ Every machine-plane command runs on the machine as a job: a systemd unit that re
 ## Related
 
 - [Web Console](/en/docs/web-console), the browser client built on this model
-- [Config Storage](/en/docs/config-storage), the zero-knowledge store the CEK protects
+- [Config Storage](/en/docs/config-storage), the encrypted store and its keys
+- [Security Model](/en/docs/security-model), what the command service can and cannot see

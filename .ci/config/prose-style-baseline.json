@@ -15,16 +15,16 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2556,
- "files": 626,
+ "count": 2535,
+ "files": 622,
  "by_rule": {
-  "R1": 1377,
+  "R1": 1357,
   "R11": 135,
   "R14": 1,
   "R18": 11,
   "R19": 55,
   "R2": 576,
-  "R7": 401
+  "R7": 400
  },
  "findings": {
   ".ci/breakpoint/README.md": {
@@ -2843,11 +2843,6 @@
     "ba581067e1b941a5"
    ]
   },
-  "docs/DESIGN-CONFIG-STORAGE.md": {
-   "R1": [
-    "a93a31f896e956a6"
-   ]
-  },
   "docs/PLAN-ebpf-network-isolation.md": {
    "R1": [
     "149c9c56d4dd2360"
@@ -4568,17 +4563,6 @@
     "05b4526cf60521ca"
    ]
   },
-  "packages/www/src/content/docs/en/config-storage.md": {
-   "R1": [
-    "036f8d562a2d581c",
-    "23b227d945e0b77a",
-    "5c4068915cdec45b",
-    "a1b19ea7afa081a2",
-    "b86aedb09aaf7aac",
-    "dd7790abda1a922a",
-    "f9b5a3f77ef9d716"
-   ]
-  },
   "packages/www/src/content/docs/en/cross-backup.md": {
    "R1": [
     "7ff5338c95a360f8"
@@ -4859,13 +4843,6 @@
    "R11": [
     "078ba96bff8708ab",
     "b9d4087dcf115dae"
-   ]
-  },
-  "packages/www/src/content/docs/en/proxy-and-executor.md": {
-   "R1": [
-    "611c35d436bf3fdf",
-    "6c521a10f3545757",
-    "dde17d154ba64b49"
    ]
   },
   "packages/www/src/content/docs/en/pruning.md": {
@@ -5150,22 +5127,6 @@
     "f6ea1cb599d2a239",
     "f86e2914ec0a6b95",
     "fc54894a205fa8f7"
-   ]
-  },
-  "packages/www/src/content/docs/en/web-console.md": {
-   "R1": [
-    "002582e15bdca1b7",
-    "03b2a9cd9100d758",
-    "2f068d7411212d16",
-    "6cf305a8b7fe3b1e",
-    "9aeb93f24985341e",
-    "b56eb60a99a7bfda",
-    "bed80152ed3f05b8",
-    "c674a8bfe878460c",
-    "c7417214e7292584"
-   ],
-   "R7": [
-    "03e0ae190492ff1f"
    ]
   },
   "packages/www/src/content/docs/en/zero-cost-backup.md": {

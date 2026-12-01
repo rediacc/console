@@ -69,7 +69,7 @@ For detailed GDPR mapping, see [GDPR Compliance](/en/docs/legal-gdpr).
 
 Configuration blobs stored in R2 are encrypted client-side before upload using X25519 key exchange and AES-256-GCM. The server holds only ciphertext. Neither Rediacc nor any infrastructure provider can read your configuration data.
 
-Keys derive from a passkey with PRF extension. The server stores a secret that participates in key derivation, but neither the passkey alone nor the server secret alone can decrypt the data.
+One organization key encrypts every config, and each member opens it with their own passkey or recovery code. The server never holds that key, so it cannot decrypt the data.
 
 For details on the encryption architecture, see [Config Storage](/en/docs/config-storage).
 

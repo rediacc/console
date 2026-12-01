@@ -73,11 +73,11 @@ Linking a config to [Config Storage](/en/docs/config-storage) uses a separate re
 ### Config Storage
 
 For encrypted, server-synced configuration, see [Config Storage](/en/docs/config-storage) for the full guide. Config storage uses:
-- Zero-knowledge encryption (server never sees plaintext)
-- Passkey-based key derivation (WebAuthn + PRF)
+- One organization key that the server never holds, so it never decrypts a config
+- Unlock keys (passkeys with PRF, and a recovery code) that open the config, and approval keys (any passkey) that approve dangerous commands
 - Rotating tokens with per-request rotation
 
-The [Security Model](/en/docs/security-model) page states who can see what, how keys are scoped and what is recoverable.
+The [Security Model](/en/docs/security-model) page states who can see what, how keys are scoped, how commands are approved and what is recoverable.
 
 ### Session Security
 
