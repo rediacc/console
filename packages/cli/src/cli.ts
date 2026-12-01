@@ -1,94 +1,110 @@
-import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
-import { TELEMETRY_SUBSCRIPTION_SOURCES } from '@rediacc/shared/telemetry';
-import { Command } from 'commander';
-import { registerAdvisoryCommand } from './commands/advisory.js';
-import { registerBackupCommands } from './commands/backup.js';
-import { registerClusterCommands } from './commands/cluster/index.js';
+import { CLI_CONTRACT_VERSION, getCommand } from "@rediacc/shared/cli-contract";
+import { TELEMETRY_SUBSCRIPTION_SOURCES } from "@rediacc/shared/telemetry";
+import { Command } from "commander";
+import { registerAdvisoryCommand } from "./commands/advisory.js";
+import { registerBackupCommands } from "./commands/backup.js";
+import { registerClusterCommands } from "./commands/cluster/index.js";
 import {
   createCompleteProgram,
   isCompleteInvocation,
   registerCompletionCommand,
-} from './commands/completion.js';
-import { registerConfigCommands } from './commands/config.js';
-import { registerVaultCommands } from './commands/config-remote.js';
-import { registerDatastoreCommands } from './commands/datastore.js';
-import { registerDoctorCommand } from './commands/doctor.js';
-import { registerExecutorDaemonCommands } from './commands/executor-daemon.js';
-import { registerFeedbackCommand } from './commands/feedback.js';
-import { registerForensicsCommand } from './commands/forensics.js';
-import { registerIncidentCommand } from './commands/incident.js';
-import { registerJobCommands } from './commands/job.js';
-import { registerLegalCommand } from './commands/legal.js';
-import { registerMachineCommands } from './commands/machine/index.js';
-import { registerProviderCommands } from './commands/machine/provider.js';
-import { registerMcpCommands } from './commands/mcp/index.js';
-import { registerOpsCommands } from './commands/ops/index.js';
-import { printPreviewBanner, registerPreviewCommand } from './commands/preview.js';
-import { registerRepoCommands } from './commands/repo.js';
-import { registerServeCommand } from './commands/serve.js';
-import { registerServerCommands } from './commands/server.js';
-import { registerShortcuts } from './commands/shortcuts.js';
+} from "./commands/completion.js";
+import { registerConfigCommands } from "./commands/config.js";
+import { registerVaultCommands } from "./commands/config-remote.js";
+import { registerDatastoreCommands } from "./commands/datastore.js";
+import { registerDoctorCommand } from "./commands/doctor.js";
+import { registerExecutorDaemonCommands } from "./commands/executor-daemon.js";
+import { registerFeedbackCommand } from "./commands/feedback.js";
+import { registerForensicsCommand } from "./commands/forensics.js";
+import { registerIncidentCommand } from "./commands/incident.js";
+import { registerJobCommands } from "./commands/job.js";
+import { registerLegalCommand } from "./commands/legal.js";
+import { registerMachineCommands } from "./commands/machine/index.js";
+import { registerProviderCommands } from "./commands/machine/provider.js";
+import { registerMcpCommands } from "./commands/mcp/index.js";
+import { registerOpsCommands } from "./commands/ops/index.js";
+import {
+  printPreviewBanner,
+  registerPreviewCommand,
+} from "./commands/preview.js";
+import { registerRepoCommands } from "./commands/repo.js";
+import { registerServeCommand } from "./commands/serve.js";
+import { registerServerCommands } from "./commands/server.js";
+import { registerShortcuts } from "./commands/shortcuts.js";
 import {
   registerAuthCommands,
   registerNoticesCommand,
   registerPlanCommands,
-} from './commands/subscription.js';
-import { registerTermCommands } from './commands/term.js';
-import { registerToolsCommands } from './commands/tools.js';
-import { registerUpdateCommand } from './commands/update.js';
-import { registerVersionCommand } from './commands/version.js';
-import { registerVSCodeCommands } from './commands/vscode.js';
-import { changeLanguage, initI18n, SUPPORTED_LANGUAGES, t } from './i18n/index.js';
-import { setFreeLicenseRegion } from './services/account/free-license.js';
-import { getSubscriptionTokenState } from './services/account/subscription-auth.js';
-import { setAcceptTermsFlag } from './services/account/terms.js';
-import { configService } from './services/config/config-resources.js';
-import { setInvocationCommand } from './services/config/push-visibility.js';
-import { auditService } from './services/core/audit.js';
-import { outputService } from './services/core/output.js';
+} from "./commands/subscription.js";
+import { registerTermCommands } from "./commands/term.js";
+import { registerToolsCommands } from "./commands/tools.js";
+import { registerUpdateCommand } from "./commands/update.js";
+import { registerVersionCommand } from "./commands/version.js";
+import { registerVSCodeCommands } from "./commands/vscode.js";
+import {
+  changeLanguage,
+  initI18n,
+  SUPPORTED_LANGUAGES,
+  t,
+} from "./i18n/index.js";
+import { setFreeLicenseRegion } from "./services/account/free-license.js";
+import { getSubscriptionTokenState } from "./services/account/subscription-auth.js";
+import { setAcceptTermsFlag } from "./services/account/terms.js";
+import { configService } from "./services/config/config-resources.js";
+import { setInvocationCommand } from "./services/config/push-visibility.js";
+import { auditService } from "./services/core/audit.js";
+import { outputService } from "./services/core/output.js";
 import {
   commandOutcome,
   currentRequestContext,
   exitProcess,
-} from './services/core/request-context.js';
-import { setBackgroundRequested } from './services/executor/executor-factory.js';
+} from "./services/core/request-context.js";
+import { setBackgroundRequested } from "./services/executor/executor-factory.js";
 import {
   assertDetachable,
   assertProxyCapable,
   proxyUrlFor,
   runCommandThroughProxy,
-} from './services/executor/proxy-command.js';
-import { printFeedbackHint } from './services/feedback/hint.js';
-import { recordCommand } from './services/feedback/ring.js';
+} from "./services/executor/proxy-command.js";
+import { printFeedbackHint } from "./services/feedback/hint.js";
+import { recordCommand } from "./services/feedback/ring.js";
 import {
   finishNotice,
   shouldRunNotice,
   startNoticeCheck,
-} from './services/jobs/finished-notice.js';
-import { liveNoticeDeps } from './services/jobs/remote-deps.js';
+} from "./services/jobs/finished-notice.js";
+import { liveNoticeDeps } from "./services/jobs/remote-deps.js";
 import {
   initContainerTelemetry,
   isContainerServe,
-} from './services/telemetry/container-telemetry.js';
+} from "./services/telemetry/container-telemetry.js";
 import {
   fetchCommandOtlpCredentials,
   serverOptionOf,
-} from './services/telemetry/otlp-credentials.js';
-import { currentRequestTelemetry } from './services/telemetry/request-telemetry.js';
-import { isTelemetryDisabled, telemetryService } from './services/telemetry/telemetry.js';
-import type { OutputFormat } from './types/index.js';
-import { isAgentEnvironment } from './utils/agent-guard.js';
-import { attachExamples } from './utils/attach-examples.js';
+} from "./services/telemetry/otlp-credentials.js";
+import { currentRequestTelemetry } from "./services/telemetry/request-telemetry.js";
+import {
+  isTelemetryDisabled,
+  telemetryService,
+} from "./services/telemetry/telemetry.js";
+import type { OutputFormat } from "./types/index.js";
+import { isAgentEnvironment } from "./utils/agent-guard.js";
+import { attachExamples } from "./utils/attach-examples.js";
 import {
   CONFIRM_GRAND_FLAG,
   enforceProxiedAgentCommand,
   enforceRootCommand,
   setConfirmGrand,
-} from './utils/command-policy.js';
-import { getOutputFormat, handleError, setOutputFormat, ValidationError } from './utils/errors.js';
-import { applyRegistry } from './utils/mode-guard.js';
-import { isDevBuild } from './utils/platform.js';
-import { VERSION } from './version.js';
+} from "./utils/command-policy.js";
+import {
+  getOutputFormat,
+  handleError,
+  setOutputFormat,
+  ValidationError,
+} from "./utils/errors.js";
+import { applyRegistry } from "./utils/mode-guard.js";
+import { isDevBuild } from "./utils/platform.js";
+import { VERSION } from "./version.js";
 
 // Track if i18n has been initialized
 let i18nInitialized = false;
@@ -127,16 +143,19 @@ function getFullCommandName(command: Command): string {
 
   while (current) {
     const name = current.name();
-    if (name && name !== 'rdc') {
+    if (name && name !== "rdc") {
       names.unshift(name);
     }
     current = current.parent;
   }
 
-  return names.join(' ') || 'unknown';
+  return names.join(" ") || "unknown";
 }
 
-async function ensureI18n(language: string, explicitLang?: string): Promise<void> {
+async function ensureI18n(
+  language: string,
+  explicitLang?: string,
+): Promise<void> {
   if (!i18nInitialized) {
     await initI18n(language);
     i18nInitialized = true;
@@ -151,11 +170,11 @@ async function setUserAndSubscriptionContext(): Promise<void> {
     const team = await configService.getTeam();
     const tokenState = getSubscriptionTokenState();
 
-    if (isAgentEnvironment() && tokenState.kind !== 'ready' && !isDevBuild()) {
-      outputService.warn(t('errors.subscription.tokenWarning'));
+    if (isAgentEnvironment() && tokenState.kind !== "ready" && !isDevBuild()) {
+      outputService.warn(t("errors.subscription.tokenWarning"));
     }
     const subscriptionContext =
-      tokenState.kind === 'ready' && tokenState.token.subscriptionId
+      tokenState.kind === "ready" && tokenState.token.subscriptionId
         ? {
             subscriptionId: tokenState.token.subscriptionId,
             subscriptionSource: TELEMETRY_SUBSCRIPTION_SOURCES.storedToken,
@@ -174,35 +193,47 @@ async function setUserAndSubscriptionContext(): Promise<void> {
   }
 }
 
-const OUTPUT_FORMATS = ['table', 'json', 'yaml', 'csv'] as const satisfies readonly OutputFormat[];
+const OUTPUT_FORMATS = [
+  "table",
+  "json",
+  "yaml",
+  "csv",
+] as const satisfies readonly OutputFormat[];
 
 /** Parse-time check of `-o`: an unknown format is refused with the usage-error exit code before any command runs. */
 function parseOutputFormat(value: string): OutputFormat {
-  if ((OUTPUT_FORMATS as readonly string[]).includes(value)) return value as OutputFormat;
+  if ((OUTPUT_FORMATS as readonly string[]).includes(value))
+    return value as OutputFormat;
   return handleError(
     new ValidationError(
-      t('errors.invalidOutputFormat', { value, allowed: OUTPUT_FORMATS.join(', ') })
-    )
+      t("errors.invalidOutputFormat", {
+        value,
+        allowed: OUTPUT_FORMATS.join(", "),
+      }),
+    ),
   );
 }
 
 // Output-format precedence when --output not explicitly set: 1. REDIACC_DEFAULT_OUTPUT env var (whitelist: table|json|yaml|csv) 2. Auto-JSON for non-TTY or agent environments 3. Default 'table' from .option() Used by tutorial recording to keep human-readable output even though
 // CLAUDECODE=1 in the parent shell triggers agent detection.
-function resolveOutputFormat(optsValue: OutputFormat, source: string | undefined): OutputFormat {
-  if (source !== 'default') {
+function resolveOutputFormat(
+  optsValue: OutputFormat,
+  source: string | undefined,
+): OutputFormat {
+  if (source !== "default") {
     return optsValue;
   }
   const envOverride = process.env.REDIACC_DEFAULT_OUTPUT;
   if (
-    envOverride === 'table' ||
-    envOverride === 'json' ||
-    envOverride === 'yaml' ||
-    envOverride === 'csv'
+    envOverride === "table" ||
+    envOverride === "json" ||
+    envOverride === "yaml" ||
+    envOverride === "csv"
   ) {
     return envOverride;
   }
   if (process.stdout.isTTY !== true || isAgentEnvironment()) {
-    return 'json';
+    return "json";
   }
   return optsValue;
 }
@@ -216,7 +247,7 @@ function commandPathOf(command: Command): string {
   for (let node: Command | null = command; node; node = node.parent) {
     if (node.parent) segments.unshift(node.name());
   }
-  return segments.join(' ');
+  return segments.join(" ");
 }
 
 /**
@@ -236,36 +267,44 @@ export function createCli(): Command {
   const cli = new Command();
 
   cli
-    .name('rdc')
-    .description(t('cli.description'))
+    .name("rdc")
+    .description(t("cli.description"))
     .version(VERSION)
     .showHelpAfterError(true)
-    .option('-o, --output <format>', t('options.output'), parseOutputFormat, 'table')
-    .option('--config <name>', t('options.config'))
-    .option('-l, --lang <code>', t('options.lang', { languages: SUPPORTED_LANGUAGES.join('|') }))
-    .option('-q, --quiet', t('options.quiet'))
-    .option('-y, --yes', t('options.yes'))
-    .option(`${CONFIRM_GRAND_FLAG} <name>`, t('options.confirmGrand'))
-    .option('--fields <fields>', t('options.fields'))
-    .option('--proxy <url>', t('options.proxy'))
-    .option('--license-region <id>', t('options.licenseRegion'))
-    .option('--accept-terms', t('options.acceptTerms'))
-    .option('-b, --background', t('options.background'))
-    .hook('preAction', async (thisCommand, actionCommand) => {
+    .option(
+      "-o, --output <format>",
+      t("options.output"),
+      parseOutputFormat,
+      "table",
+    )
+    .option("--config <name>", t("options.config"))
+    .option(
+      "-l, --lang <code>",
+      t("options.lang", { languages: SUPPORTED_LANGUAGES.join("|") }),
+    )
+    .option("-q, --quiet", t("options.quiet"))
+    .option("-y, --yes", t("options.yes"))
+    .option(`${CONFIRM_GRAND_FLAG} <name>`, t("options.confirmGrand"))
+    .option("--fields <fields>", t("options.fields"))
+    .option("--proxy <url>", t("options.proxy"))
+    .option("--license-region <id>", t("options.licenseRegion"))
+    .option("--accept-terms", t("options.acceptTerms"))
+    .option("-b, --background", t("options.background"))
+    .hook("preAction", async (thisCommand, actionCommand) => {
       const opts = thisCommand.opts();
       setInvocationCommand(commandPathOf(actionCommand));
       const effectiveFormat = resolveOutputFormat(
         opts.output as OutputFormat,
-        thisCommand.getOptionValueSource('output')
+        thisCommand.getOptionValueSource("output"),
       );
       setOutputFormat(effectiveFormat);
-      thisCommand.setOptionValue('output', effectiveFormat);
+      thisCommand.setOptionValue("output", effectiveFormat);
       // Set --yes flag globally for prompt bypass
       if (opts.yes) {
-        process.env.REDIACC_YES = '1';
+        process.env.REDIACC_YES = "1";
         // Commander gives -y to this root option wherever it appears, so a
         // subcommand's own -y/--yes never fires; hand the value down.
-        actionCommand.setOptionValue('yes', true);
+        actionCommand.setOptionValue("yes", true);
       }
       // The confirmation a destructive change to a grand repo asks an agent for (PLAN-rmcp-decide.md D21). Not --yes: the local MCP server passes --yes on every call.
       setConfirmGrand(opts.confirmGrand as string | undefined);
@@ -291,7 +330,10 @@ export function createCli(): Command {
       }
 
       // Initialize or update i18n language. Before the proxy branch: a proxied run still renders here, so it needs its strings.
-      await ensureI18n(opts.lang ?? (await configService.getLanguage()), opts.lang);
+      await ensureI18n(
+        opts.lang ?? (await configService.getLanguage()),
+        opts.lang,
+      );
 
       // While the config is on a preview, every command names it, its licence end and the way back (PLAN-preview-signer.md D8). stderr, so a machine-readable stdout is untouched.
       if (currentRequestContext() === undefined) printPreviewBanner();
@@ -326,17 +368,25 @@ export function createCli(): Command {
       const proxyUrl = proxyUrlFor(
         commandPathOf(actionCommand),
         opts.proxy as string | undefined,
-        process.env.REDIACC_PROXY_URL
+        process.env.REDIACC_PROXY_URL,
       );
       if (proxyUrl) {
         // Refuse a command the proxy cannot serve (interactive TTY, client-side file transfer, or an effect that only exists on this laptop) up front, so the operator gets a clear message instead of a confusing failure mid-request.
         const commandPath = commandPathOf(actionCommand);
         const entry = getCommand(commandPath);
-        assertProxyCapable(commandPath, entry?.proxyCapable ?? false, entry?.proxyBlockedReason);
+        assertProxyCapable(
+          commandPath,
+          entry?.proxyCapable ?? false,
+          entry?.proxyBlockedReason,
+        );
         // The executor cannot tell an agent from a human, so the agent's opt-in is judged here, before the request leaves (PLAN-rmcp-decide.md D22).
         // A refusal renders the way an action's own error does (handleError), so a JSON caller gets the envelope.
         if (entry)
-          await enforceProxiedAgentCommand(commandPath, entry, actionCommand).catch(handleError);
+          await enforceProxiedAgentCommand(
+            commandPath,
+            entry,
+            actionCommand,
+          ).catch(handleError);
 
         // Never returns: it ends the process with the executor's exit code.
         await runCommandThroughProxy(commandPath, actionCommand, {
@@ -345,24 +395,26 @@ export function createCli(): Command {
           background: opts.background === true,
           getToken: () => {
             const state = getSubscriptionTokenState();
-            if (state.kind !== 'ready') {
-              throw new Error('Proxy mode needs an account login. Run "rdc auth login" first.');
+            if (state.kind !== "ready") {
+              throw new Error(
+                'Proxy mode needs an account login. Run "rdc auth login" first.',
+              );
             }
             return Promise.resolve(state.token.token);
           },
-          getOrgId: () => {
-            const state = getSubscriptionTokenState();
-            return Promise.resolve(state.kind === 'ready' ? state.token.orgId : undefined);
-          },
+          getOrgId: async () =>
+            (await import("./services/account/license.js")).resolveLoginOrgId(),
         });
       }
 
       // The CLI's one enforcement point (PLAN-rmcp-decide.md Design 3): every local command is judged once here, before its action runs. A command whose action resolves its own target is named on ACTION_RESOLVED_TARGETS and judged there instead.
       {
         const commandPath = commandPathOf(actionCommand);
-        await enforceRootCommand(commandPath, getCommand(commandPath), actionCommand).catch(
-          handleError
-        );
+        await enforceRootCommand(
+          commandPath,
+          getCommand(commandPath),
+          actionCommand,
+        ).catch(handleError);
       }
 
       // Telemetry must never gate the user's command. The OTLP credential fetch (unauthenticated, ~100-300ms to the account server) used to be
@@ -412,11 +464,16 @@ export function createCli(): Command {
       })().catch(() => {
         // Telemetry setup failures never surface into the command.
       });
-      actionTelemetry.set(actionCommand, { commandName, startTime, spanKey, ready });
+      actionTelemetry.set(actionCommand, {
+        commandName,
+        startTime,
+        spanKey,
+        ready,
+      });
 
       // License auto-refresh is now handled per-operation in services/license.ts
     })
-    .hook('postAction', async (_thisCommand, actionCommand) => {
+    .hook("postAction", async (_thisCommand, actionCommand) => {
       // Timeline rendering handles timing display for executor commands. No additional "Completed in X (total: Y)" message needed.
 
       // The deferred telemetry chain from preAction must land before the command span is closed, for fast commands it may still be in flight.
@@ -434,16 +491,27 @@ export function createCli(): Command {
 
       // A command that reported failure through setExitCode() returns normally and reaches this hook, so its span takes that exit status rather than an unconditional success (inside a dispatch the code lives on the request, on a laptop on process.exitCode).
       const outcome = commandOutcome(duration);
-      telemetryService.endCommand(commandName, outcome, ctx?.spanKey ?? commandName);
+      telemetryService.endCommand(
+        commandName,
+        outcome,
+        ctx?.spanKey ?? commandName,
+      );
 
       // The redacted ring buffer behind `rdc feedback report --last`; a failed write never reaches the command.
-      recordCommand({ argv: process.argv.slice(2), exitCode: outcome.exitCode });
+      recordCommand({
+        argv: process.argv.slice(2),
+        exitCode: outcome.exitCode,
+      });
       // JSON mode carries the hint as the envelope's `next` option, so stderr stays clean for the parser.
-      if (getOutputFormat() !== 'json')
-        printFeedbackHint({ argv: process.argv.slice(2), exitCode: outcome.exitCode });
+      if (getOutputFormat() !== "json")
+        printFeedbackHint({
+          argv: process.argv.slice(2),
+          exitCode: outcome.exitCode,
+        });
 
       const scope = currentRequestTelemetry();
-      if (scope?.open && scope.open.spanKey === ctx?.spanKey) scope.open = undefined;
+      if (scope?.open && scope.open.spanKey === ctx?.spanKey)
+        scope.open = undefined;
       actionTelemetry.delete(actionCommand);
 
       // Flush audit events (fire-and-forget, timeout-bounded)
@@ -491,56 +559,59 @@ export function createCli(): Command {
   attachExamples(cli);
 
   // Add Key Concepts and Agent Mode sections for extended help (agents + --help-all)
-  const showExtendedHelp = isAgentEnvironment() || process.argv.includes('--help-all');
+  const showExtendedHelp =
+    isAgentEnvironment() || process.argv.includes("--help-all");
   if (showExtendedHelp) {
-    cli.addHelpText('after', t('help.keyConcepts'));
+    cli.addHelpText("after", t("help.keyConcepts"));
     if (isAgentEnvironment()) {
-      cli.addHelpText('after', t('help.agentMode'));
+      cli.addHelpText("after", t("help.agentMode"));
     }
   }
 
   // Add usage examples to top-level help
   cli.addHelpText(
-    'after',
+    "after",
     `
-  ${t('help.examples')}
-    $ rdc machine status server-1                    ${t('help.cli.machineQuery')}
-    $ rdc term connect my-app                        ${t('help.cli.termRepo')}
-    $ rdc repo up my-app@server-1                    ${t('help.cli.repoUp')}
-    $ rdc repo sync upload my-app --local ./src      ${t('help.cli.syncUpload')}
-    $ rdc repo sync download my-app --local ./out    ${t('help.cli.syncDownload')}
-  `
+  ${t("help.examples")}
+    $ rdc machine status server-1                    ${t("help.cli.machineQuery")}
+    $ rdc term connect my-app                        ${t("help.cli.termRepo")}
+    $ rdc repo up my-app@server-1                    ${t("help.cli.repoUp")}
+    $ rdc repo sync upload my-app --local ./src      ${t("help.cli.syncUpload")}
+    $ rdc repo sync download my-app --local ./out    ${t("help.cli.syncDownload")}
+  `,
   );
 
   // Provide a clear error for unsupported subcommands
-  cli.on('command:*', (operands) => {
+  cli.on("command:*", (operands) => {
     const [first, second] = operands;
     const commandList = cli.commands
       .filter((c) => !(c as Command & { _hidden?: boolean })._hidden)
       .map((c) => c.name())
-      .filter((n) => n && n !== 'help');
-    const parent = first ? cli.commands.find((c) => c.name() === first) : undefined;
+      .filter((n) => n && n !== "help");
+    const parent = first
+      ? cli.commands.find((c) => c.name() === first)
+      : undefined;
 
     if (parent && second) {
       const subcommands = parent.commands
         .filter((c) => !(c as Command & { _hidden?: boolean })._hidden)
         .map((c) => c.name())
-        .filter((n) => n && n !== 'help')
-        .join(', ');
+        .filter((n) => n && n !== "help")
+        .join(", ");
       outputService.error(
-        t('errors.unknownSubcommand', {
+        t("errors.unknownSubcommand", {
           command: `${first} ${second}`,
           parent: first,
-          available: subcommands || '-',
-        })
+          available: subcommands || "-",
+        }),
       );
       parent.outputHelp();
     } else {
       outputService.error(
-        t('errors.unknownCommand', {
-          command: operands.join(' '),
-          available: commandList.join(', '),
-        })
+        t("errors.unknownCommand", {
+          command: operands.join(" "),
+          available: commandList.join(", "),
+        }),
       );
       cli.outputHelp();
     }
@@ -556,4 +627,6 @@ export function createCli(): Command {
  * completion name lookup) gets a program holding only that command, so it never
  * builds the full tree and stays out of the contract.
  */
-export const cli = isCompleteInvocation(process.argv) ? createCompleteProgram() : createCli();
+export const cli = isCompleteInvocation(process.argv)
+  ? createCompleteProgram()
+  : createCli();
