@@ -270,6 +270,10 @@
       "types": "./dist/incident/index.d.ts",
       "default": "./dist/incident/index.js"
     },
+    "./advisory": {
+      "types": "./dist/advisory/index.d.ts",
+      "default": "./dist/advisory/index.js"
+    },
     "./command-line": {
       "types": "./dist/command-line/index.d.ts",
       "default": "./dist/command-line/index.js"
