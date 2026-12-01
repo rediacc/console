@@ -313,6 +313,15 @@ USAGE = """bws_env -- the `bws-env.sh` fetch, without the shell mutation.
       --create makes an absent STORE in the map's project instead of refusing;
       then run scripts/ops/bws-map-refresh.py to record its id.
 
+  PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env put NAME --from-file PATH [--project ID] [--update]
+      Create the store entry NAME with the value held in the file PATH (mode
+      0600 or tighter, not a symlink), through the stdin-only writer
+      `store-from-env` uses, so the value is on neither argv nor stdout. The
+      project is --project, else the map's `project`. An existing NAME is
+      refused unless --update, which overwrites it keeping its note and
+      project. Prints `NAME ID PROJECT` only, then refreshes
+      .ci/config/bws-secret-map.json through scripts/ops/bws-map-refresh.py.
+
   PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env park NAME [NAME ...]
       Rename each existing store entry NAME to `__NAME`, keeping its id and its
       value, through the same stdin-only writer `store-from-env` uses. Every
@@ -802,6 +811,8 @@ def main(argv: list[str]) -> int:
             )
             return 2
         return _store_verb(specs, create=create)
+    if verb == "put":
+        return _put_verb(rest)
     if verb == "park":
         if not rest:
             print("rediacc_ci.core.bws_env: park takes at least one NAME", file=sys.stderr)
@@ -1433,6 +1444,174 @@ def _store_verb(raw_specs: list[str], *, create: bool = False) -> int:
     for (store, _local), (_l, verdict) in zip(specs, verdicts, strict=True):
         print("%s %s" % (store, verdict))
     return 0 if all(v == MATCH for _l, v in verdicts) else 1
+
+
+def _put_args(argv: list[str]) -> tuple[str, str, str, bool] | str:
+    """`put` arguments as (name, path, project, update), or a value-free usage error."""
+    usage = "put takes NAME --from-file PATH [--project ID] [--update]"
+    name = path = project = ""
+    update = False
+    i = 0
+    while i < len(argv):
+        arg = argv[i]
+        if arg == "--update":
+            update = True
+        elif arg in ("--from-file", "--project") and i + 1 < len(argv):
+            if arg == "--from-file":
+                path = argv[i + 1]
+            else:
+                project = argv[i + 1]
+            i += 1
+        elif arg.startswith("-") or name:
+            return usage
+        else:
+            name = arg
+        i += 1
+    if not name or not path:
+        return usage
+    return name, path, project, update
+
+
+def _read_value_file(path: str) -> tuple[str | None, str]:
+    """The file's value (one trailing newline dropped) or a value-free refusal.
+
+    Refuses a symlink, a non-regular file, any group or other permission bit, and an empty value.
+    """
+    try:
+        info = os.lstat(path)
+    except OSError as exc:
+        return None, "cannot read %s (%s)" % (path, type(exc).__name__)
+    if not stat.S_ISREG(info.st_mode):
+        return None, "%s is not a regular file" % path
+    if info.st_mode & 0o077:
+        return None, "%s must be mode 0600 or tighter (is %o)" % (path, stat.S_IMODE(info.st_mode))
+    try:
+        with open(path, encoding="utf-8") as fh:
+            value = fh.read()
+    except (OSError, UnicodeDecodeError) as exc:
+        return None, "cannot read %s (%s)" % (path, type(exc).__name__)
+    value = value.removesuffix("\n")
+    if not value:
+        return None, "%s holds an empty value" % path
+    return value, ""
+
+
+def refresh_map(bws: str, env: dict) -> int:
+    """Run the repo's map generator so the new entry's id is recorded. Its output is withheld; the exit code is the report."""
+    script = os.path.join(root(env), "scripts", "ops", "bws-map-refresh.py")
+    try:
+        done = subprocess.run(
+            [sys.executable, script, "--bws", bws],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+            timeout=WRITER_TIMEOUT_S,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return 1
+    return done.returncode
+
+
+def _put_verb(argv: list[str]) -> int:
+    """`put NAME --from-file PATH [--project ID] [--update]`: write one store entry from a 0600 file.
+
+    The value is read from the file, rides the writer's STDIN (`write_secret`), and is never printed or placed on argv. The only output is `NAME ID PROJECT`.
+    """
+    tag = "rediacc_ci.core.bws_env: put: "
+    parsed = _put_args(argv)
+    if isinstance(parsed, str):
+        print("rediacc_ci.core.bws_env: %s" % parsed, file=sys.stderr)
+        return 2
+    name, path, project, update = parsed
+    value, why = _read_value_file(path)
+    if value is None:
+        print(tag + why, file=sys.stderr)
+        return 1
+    try:
+        environ = with_token()
+        bws = binary(environ)
+        if not bws:
+            raise RefusalError(NO_BINARY)
+        rows = listing(bws, environ)
+    except RefusalError as refusal:
+        for line in refusal.lines:
+            print(line, file=sys.stderr)
+        return 1
+    existing = [r for r in rows if r.get("key") == name]
+    refusal_text = ""
+    if len(existing) > 1:
+        refusal_text = "%s is in the store more than once" % name
+    elif existing and not update:
+        refusal_text = "%s already exists, refusing to overwrite (pass --update)" % name
+    elif update and not existing:
+        refusal_text = "%s is not in the store, nothing to --update" % name
+    if refusal_text:
+        print(tag + refusal_text, file=sys.stderr)
+        return 1
+    if not project and existing:
+        project = str(existing[0].get("projectId") or "")
+    if not project:
+        try:
+            with open(map_path(environ), encoding="utf-8") as fh:
+                loaded = json.load(fh)
+        except (OSError, ValueError) as exc:
+            print(
+                tag + "cannot read %s (%s)" % (map_path(environ), type(exc).__name__),
+                file=sys.stderr,
+            )
+            return 1
+        project = str(loaded.get("project") or "") if isinstance(loaded, dict) else ""
+    if not _SECRET_ID.fullmatch(project):
+        print(tag + "the project is not a UUID (pass --project)", file=sys.stderr)
+        return 1
+    account = os.path.join(root(environ), *WRITER_DIR_PARTS)
+    if not os.path.isfile(os.path.join(account, WRITER_SCRIPT_REL)):
+        print(
+            tag
+            + "%s is missing; the private/account submodule is needed to write"
+            % os.path.join(account, WRITER_SCRIPT_REL),
+            file=sys.stderr,
+        )
+        return 1
+    if existing:
+        request = {
+            "op": "edit",
+            "id": existing[0].get("id"),
+            "key": name,
+            "value": value,
+            "note": existing[0].get("note") or "",
+            "projectIds": [project],
+        }
+    else:
+        request = {
+            "op": "create",
+            "key": name,
+            "value": value,
+            "note": "created by bws_env put",
+            "projectIds": [project],
+        }
+    failure = write_secret(account, request, environ)
+    if failure is not None:
+        print(tag + "writing %s failed (%s)" % (name, failure), file=sys.stderr)
+        return 1
+    try:
+        after = [r for r in listing(bws, environ) if r.get("key") == name]
+    except RefusalError as refusal:
+        for line in refusal.lines:
+            print(line, file=sys.stderr)
+        return 1
+    if len(after) != 1:
+        print(tag + "%s is not in the store after the write" % name, file=sys.stderr)
+        return 1
+    print("%s %s %s" % (name, after[0].get("id"), after[0].get("projectId") or project))
+    rc = refresh_map(bws, environ)
+    if rc != 0:
+        print(
+            tag + "map refresh exited %d; run scripts/ops/bws-map-refresh.py" % rc, file=sys.stderr
+        )
+        return 1
+    return 0
 
 
 def park_preflight(names: list[str], rows: list[dict]) -> list[str]:

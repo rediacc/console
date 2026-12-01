@@ -23,6 +23,7 @@ import os
 import pathlib
 import shutil
 import stat
+import sys
 import textwrap
 
 import pytest
@@ -876,3 +877,166 @@ def test_real_load_of_an_empty_list_resolves_nothing_while_none_resolves_the_map
     assert fetched == []
     assert bws_env.load(None, stderr=io.StringIO())[0] == {"MAPPED": "v"}
     assert fetched == ["MAPPED"]
+
+
+# --- `put NAME --from-file PATH`: the value reaches the writer on stdin only. ---
+# The writer is a recording stand-in for `bws-write.ts` and `listing` is stubbed, so no store is touched. The marker is a made-up string, not a credential. The control proves the recorder would have caught the marker on argv.
+_PY = sys.executable
+
+MARKER = "put-marker-NOT-A-SECRET-7f3a91"
+PROJECT = "11111111-2222-3333-4444-555555555555"
+NEW_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+
+WRITER = """\
+import json, sys
+raw = sys.stdin.read()
+rec = {"argv": sys.argv, "stdin": raw}
+with open(%r, "a") as fh:
+    fh.write(json.dumps(rec) + "\\n")
+req = json.loads(raw)
+print(req["id"] if req["op"] == "edit" else %r)
+"""
+
+
+class Env:
+    def __init__(self, tmp: pathlib.Path, monkeypatch) -> None:
+        self.rows: list[dict] = []
+        self.record = tmp / "record.jsonl"
+        self.refreshed: list[str] = []
+        account = tmp / "private" / "account" / "scripts" / "rotation"
+        account.mkdir(parents=True)
+        (account / "bws-write.ts").write_text("")
+        (tmp / ".ci" / "config").mkdir(parents=True)
+        (tmp / ".ci" / "config" / "bws-secret-map.json").write_text(
+            json.dumps({"project": PROJECT})
+        )
+        script = tmp / "writer.py"
+        script.write_text(WRITER % (str(self.record), NEW_ID))
+        monkeypatch.setenv("BWS_ENV_ROOT", str(tmp))
+        monkeypatch.setattr(bws_env, "WRITER_ARGV", (_PY, str(script)))
+        monkeypatch.setattr(bws_env, "with_token", lambda _e=None: dict(os.environ))
+        monkeypatch.setattr(bws_env, "binary", lambda _e=None: "/bin/true")
+        monkeypatch.setattr(bws_env, "listing", self.listing)
+        monkeypatch.setattr(
+            bws_env, "refresh_map", lambda bws, _env: self.refreshed.append(bws) or 0
+        )
+
+    def listing(self, *_a, **_k) -> list[dict]:
+        """The store before a write, and the created entry after one."""
+        if self.written() and not self.rows:
+            return [{"key": "NEW_NAME", "id": NEW_ID, "projectId": PROJECT}]
+        return list(self.rows)
+
+    def written(self) -> list[dict]:
+        if not self.record.exists():
+            return []
+        return [json.loads(x) for x in self.record.read_text().splitlines()]
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch) -> Env:
+    return Env(tmp_path, monkeypatch)
+
+
+def _value_file(tmp_path: pathlib.Path, mode: int = 0o600) -> pathlib.Path:
+    path = tmp_path / "value"
+    path.write_text(MARKER + "\n")
+    path.chmod(mode)
+    return path
+
+
+def _run(argv: list[str]) -> int:
+    return bws_env.main(["put", *argv])
+
+
+def test_create_sends_value_on_stdin_only_and_prints_no_value(env, tmp_path, capsys) -> None:
+    value_file = _value_file(tmp_path)
+    rc = _run(["NEW_NAME", "--from-file", str(value_file)])
+    out = capsys.readouterr()
+    assert rc == 0
+    assert out.out.split() == ["NEW_NAME", NEW_ID, PROJECT]
+    assert MARKER not in out.out + out.err
+    (rec,) = env.written()
+    assert MARKER not in " ".join(rec["argv"])
+    request = json.loads(rec["stdin"])
+    assert request["op"] == "create"
+    assert request["value"] == MARKER
+    assert request["projectIds"] == [PROJECT]
+    assert env.refreshed == ["/bin/true"]
+
+
+def test_control_recorder_would_catch_a_value_on_argv() -> None:
+    """The control: the same check fails on a recording whose argv carries the marker."""
+    leaky = {"argv": ["bws", "secret", "create", "K", MARKER, PROJECT], "stdin": ""}
+    assert MARKER in " ".join(leaky["argv"])
+
+
+def test_existing_name_refused_without_update_and_nothing_written(env, tmp_path, capsys) -> None:
+    env.rows = [{"key": "NEW_NAME", "id": NEW_ID, "projectId": PROJECT}]
+    rc = _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path))])
+    out = capsys.readouterr()
+    assert rc == 1
+    assert "refusing to overwrite" in out.err
+    assert MARKER not in out.out + out.err
+    assert env.written() == []
+
+
+def test_update_edits_in_place_keeping_note_and_project(env, tmp_path, capsys) -> None:
+    other = "99999999-8888-7777-6666-555555555555"
+    env.rows = [{"key": "NEW_NAME", "id": NEW_ID, "projectId": other, "note": "keep me"}]
+    rc = _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path)), "--update"])
+    out = capsys.readouterr()
+    assert rc == 0
+    assert MARKER not in out.out + out.err
+    (rec,) = env.written()
+    assert MARKER not in " ".join(rec["argv"])
+    request = json.loads(rec["stdin"])
+    assert (request["op"], request["id"], request["note"]) == ("edit", NEW_ID, "keep me")
+    assert request["projectIds"] == [other]
+
+
+def test_update_of_an_absent_name_is_refused(env, tmp_path, capsys) -> None:
+    rc = _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path)), "--update"])
+    assert rc == 1
+    assert "nothing to --update" in capsys.readouterr().err
+    assert env.written() == []
+
+
+@pytest.mark.parametrize("mode", [0o644, 0o640, 0o604])
+def test_loose_file_mode_is_refused_before_the_store_is_read(env, tmp_path, capsys, mode) -> None:
+    rc = _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path, mode))])
+    out = capsys.readouterr()
+    assert rc == 1
+    assert "0600" in out.err
+    assert MARKER not in out.out + out.err
+    assert env.written() == []
+
+
+def test_symlink_and_empty_file_are_refused(env, tmp_path, capsys) -> None:
+    link = tmp_path / "link"
+    link.symlink_to(_value_file(tmp_path))
+    assert _run(["NEW_NAME", "--from-file", str(link)]) == 1
+    empty = tmp_path / "empty"
+    empty.write_text("\n")
+    empty.chmod(0o600)
+    assert _run(["NEW_NAME", "--from-file", str(empty)]) == 1
+    assert MARKER not in "".join(capsys.readouterr())
+    assert env.written() == []
+
+
+@pytest.mark.usefixtures("env")
+def test_usage_errors_exit_2(capsys) -> None:
+    assert _run(["NEW_NAME"]) == 2
+    assert _run(["--from-file", "x"]) == 2
+    assert _run(["A", "B", "--from-file", "x"]) == 2
+    capsys.readouterr()
+
+
+@pytest.mark.usefixtures("env")
+def test_writer_failure_is_reported_without_the_value(tmp_path, capsys, monkeypatch) -> None:
+    monkeypatch.setattr(bws_env, "WRITER_ARGV", (_PY, "-c", "import sys; sys.exit(3)"))
+    rc = _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path))])
+    out = capsys.readouterr()
+    assert rc == 1
+    assert "writing NEW_NAME failed" in out.err
+    assert MARKER not in out.out + out.err
