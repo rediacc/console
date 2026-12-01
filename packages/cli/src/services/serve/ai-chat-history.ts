@@ -14,6 +14,12 @@
  */
 
 import {
+  AI_ASK_USER_TOOL,
+  type AiAskedQuestions,
+  type AiQuestionAnswerRecord,
+  questionToolResult,
+} from '@rediacc/shared/ai/question';
+import {
   AI_RUN_SUMMARIES_TOTAL_MAX,
   AI_RUN_SUMMARY_MAX,
   type AiMessageBody,
@@ -87,14 +93,63 @@ function ranCommandsOf(runs: readonly ChatRun[] | undefined): RanCommand[] {
 /**
  * The model's messages of a turn: each earlier reply with its run record in front and its failure
  * note after. A reply left with nothing to say (no text, no run, no failure) is dropped, since a
- * provider refuses an empty assistant message.
+ * provider refuses an empty assistant message. A user message that answers a question card becomes
+ * the card's `ask_user` call and its result; a card the user wrote past is noted on its reply.
  */
-export function messagesOf(body: { messages: readonly ChatRequestMessage[] }): ModelMessage[] {
-  return body.messages.flatMap((m): ModelMessage[] => {
-    if (m.role === 'user') return [{ role: 'user', content: userContentOf(m) }];
-    const content = assistantContentOf(m);
+export function messagesOf(body: {
+  messages: readonly ChatRequestMessage[];
+  author?: ChatRequest['author'];
+}): ModelMessage[] {
+  const answered = new Set(
+    body.messages.flatMap((m) => (m.questionAnswer ? [m.questionAnswer.toolCallId] : []))
+  );
+  const last = body.messages.length - 1;
+  return body.messages.flatMap((m, index): ModelMessage[] => {
+    if (m.role === 'user') {
+      // The account names who sent the turn's new message, so the model knows who answered it.
+      const by = index === last ? body.author?.name : undefined;
+      if (m.questionAnswer) return answeredQuestionMessages(m.questionAnswer, by);
+      return [{ role: 'user', content: userContentOf(m) }];
+    }
+    const content = assistantContentOf(m, answered);
     return content === '' ? [] : [{ role: 'assistant', content }];
   });
+}
+
+/**
+ * An answered question card as the model reads it: its `ask_user` call and the answers as that
+ * call's one result, so the model goes on from its own question exactly as after a tool step.
+ */
+function answeredQuestionMessages(
+  record: AiQuestionAnswerRecord,
+  answeredBy: string | undefined
+): ModelMessage[] {
+  const { toolCallId, questions } = record;
+  return [
+    {
+      role: 'assistant',
+      content: [
+        { type: 'tool-call', toolCallId, toolName: AI_ASK_USER_TOOL, input: { questions } },
+      ],
+    },
+    {
+      role: 'tool',
+      content: [
+        {
+          type: 'tool-result',
+          toolCallId,
+          toolName: AI_ASK_USER_TOOL,
+          output: { type: 'json', value: questionToolResult(record, answeredBy) },
+        },
+      ],
+    },
+  ];
+}
+
+/** The note of a question card the user left unanswered and wrote a message after instead. */
+function unansweredQuestionNote(asked: AiAskedQuestions): string {
+  const lines = asked.questions.map((q) => `- ${q.question}`);
+  return `[Asked the user with ask_user, who replied in the next message instead of answering:]\n${lines.join('\n')}`;
 }
 
 /** A user message as the model reads it: the record of the commands the user ran, then its text. */
@@ -104,7 +159,7 @@ function userContentOf(m: ChatRequestMessage): string {
 }
 
 /** An earlier reply as the model reads it: its run record, its text, its offers, its failure note. */
-function assistantContentOf(m: ChatRequestMessage): string {
+function assistantContentOf(m: ChatRequestMessage, answered: ReadonlySet<string>): string {
   const ran = ranCommandsOf(m.runs);
   // Each offer is checked against the contract again and its line rebuilt: the page's text never
   // reaches the executor-labelled note as it was sent.
@@ -114,6 +169,7 @@ function assistantContentOf(m: ChatRequestMessage): string {
     m.content,
     offered.length > 0 ? suggestedReplyNote(offered) : '',
     m.error ? failedReplyNote(m.error) : '',
+    m.question && !answered.has(m.question.toolCallId) ? unansweredQuestionNote(m.question) : '',
   ]
     .filter((part) => part !== '')
     .join('\n\n');
@@ -185,19 +241,27 @@ export function transcriptOf(
       ? body.author
       : undefined;
   const last = body.messages.length - 1;
-  return body.messages.map((m, index) => {
-    if (m.role === 'user') {
-      // The store keeps what the user ran by reference only: its output never reaches the store.
-      const userRuns = (m.userRuns ?? []).map(userRunRefOf);
-      return {
-        role: m.role,
-        content: m.content,
-        ...(index === last && author ? { author } : {}),
-        ...(userRuns.length > 0 ? { userRuns } : {}),
-      };
-    }
-    return assistantTranscriptOf(body.conversationId, m);
-  });
+  return body.messages.map((m, index) =>
+    m.role === 'user'
+      ? userTranscriptOf(m, index === last ? author : undefined)
+      : assistantTranscriptOf(body.conversationId, m)
+  );
+}
+
+/** One user message as the recorder seals it: its author, its runs by reference, its answers. */
+function userTranscriptOf(
+  m: ChatRequestMessage,
+  author: ChatRequest['author'] | undefined
+): TranscriptMessage {
+  // The store keeps what the user ran by reference only: its output never reaches the store.
+  const userRuns = (m.userRuns ?? []).map(userRunRefOf);
+  return {
+    role: m.role,
+    content: m.content,
+    ...(author ? { author } : {}),
+    ...(userRuns.length > 0 ? { userRuns } : {}),
+    ...(m.questionAnswer ? { questionAnswer: m.questionAnswer } : {}),
+  };
 }
 
 /** One earlier assistant reply as the recorder seals it: its runs, failure and rechecked offers. */
@@ -210,6 +274,7 @@ function assistantTranscriptOf(conversationId: string, m: ChatRequestMessage): T
     ...(runs.length > 0 ? { runs } : {}),
     ...(m.error ? { error: m.error } : {}),
     ...(suggestions.length > 0 ? { suggestions } : {}),
+    ...(m.question ? { question: m.question } : {}),
   };
 }
 
@@ -237,6 +302,8 @@ class ReplyFold {
   private readonly held = new Set<true>();
   /** The next commands the reply offered, in the order its `suggest` events streamed. */
   private readonly offered: AiSuggestion[] = [];
+  /** The question card the reply put to the user; the turn ended on it. */
+  private asked: AiAskedQuestions | undefined;
 
   constructor(private readonly conversationId: string) {}
 
@@ -249,6 +316,13 @@ class ReplyFold {
     else if (event.type === 'approval_required') this.held.add(true);
     else if (event.type === 'present' && event.toolCallId === UNVERIFIED_CARD_ID) {
       this.unverified.add(true);
+    } else this.takeCard(event);
+  }
+
+  /** The cards a reply carries beside its runs: a question, offers, a failure. */
+  private takeCard(event: AiEvent): void {
+    if (event.type === 'question') {
+      this.asked ??= { toolCallId: event.toolCallId, questions: event.questions };
     } else if (event.type === 'suggest') {
       const room = AI_SUGGESTIONS_MAX - this.offered.length;
       this.offered.push(...event.suggestions.slice(0, Math.max(0, room)));
@@ -307,6 +381,7 @@ class ReplyFold {
       ...(this.error ? { error: this.error } : {}),
       ...(this.unverified.size > 0 ? { unverified: true as const } : {}),
       ...(this.offered.length > 0 ? { suggestions: [...this.offered] } : {}),
+      ...(this.asked ? { question: this.asked } : {}),
     };
   }
 }

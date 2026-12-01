@@ -43,7 +43,7 @@ import { rediaccErrorEvent } from './rediacc-provider.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
 import { SuggestionBudget } from './suggest.js';
 import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js';
-import { UI_TOOL_NAMES, uiEventOf, uiTools } from './ui-tools.js';
+import { ASK_USER_RULE, stopOnQuestion, UI_TOOL_NAMES, uiEventOf, uiTools } from './ui-tools.js';
 import { TOOL_OUTPUT_RULE } from './untrusted.js';
 import type { AiModelCall } from './usage.js';
 
@@ -79,6 +79,7 @@ export const SYSTEM_PROMPT = [
   'You operate infrastructure for the user through the tools offered, which run CLI commands.',
   'Call a tool only when the request needs it, and keep answers short.',
   'Before several commands, call plan with the steps; for a table, a status or a choice, call present.',
+  ASK_USER_RULE,
   CLI_FORM_RULE,
   SUGGEST_RULE,
   'Run read-only commands without asking first.',
@@ -484,7 +485,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
       prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages, cleared) }),
       tools: turnTools(input.model, uiTools(fold.suggestions), input.tools),
-      stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval],
+      stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval, stopOnQuestion],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       ...turnOptionsOf(input),
       // The customer's provider decides when to back off; a retry here would hide a rate limit from the page.

@@ -5,6 +5,7 @@ import {
   AI_CHAT_RUN_FIELDS,
   AI_CHAT_RUNS_MAX,
 } from '@rediacc/shared/ai/chat-request';
+import { AiAskedQuestionsSchema, AiQuestionAnswerRecordSchema } from '@rediacc/shared/ai/question';
 import { AI_AUTHOR_NAME_MAX } from '@rediacc/shared/ai/seal';
 import { AiSuggestionsSchema } from '@rediacc/shared/ai/suggestion';
 import { AI_USER_RUNS_MAX, AiUserRunSchema } from '@rediacc/shared/ai/user-run';
@@ -73,6 +74,10 @@ const ChatMessageSchema = z.object({
   suggestions: AiSuggestionsSchema.optional(),
   /** The commands the user ran from the console prompt before a user message (context only). */
   userRuns: z.array(AiUserRunSchema).max(AI_USER_RUNS_MAX).optional(),
+  /** The question card an assistant reply put to the user (its `question` event, or its stored body). */
+  question: AiAskedQuestionsSchema.optional(),
+  /** The answers a user message gives to a question card; the model reads them as that call's result. */
+  questionAnswer: AiQuestionAnswerRecordSchema.optional(),
 });
 
 /**

@@ -31,6 +31,7 @@
  */
 
 import { z } from 'zod';
+import { AiQuestionsSchema } from '../ai/question.js';
 import { AiSuggestionsSchema } from '../ai/suggestion.js';
 import { FEEDBACK_LIMITS } from '../feedback/schema.js';
 
@@ -338,6 +339,16 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     type: z.literal('suggest'),
     toolCallId: z.string().min(1),
     suggestions: AiSuggestionsSchema,
+  }),
+  /**
+   * The questions the model's `ask_user` tool puts to the user (ai/question.ts). The turn ends after
+   * the step that asked; the page shows the card above the composer and sends the answers as the
+   * next turn's user message.
+   */
+  z.object({
+    type: z.literal('question'),
+    toolCallId: z.string().min(1),
+    questions: AiQuestionsSchema,
   }),
   /**
    * The turn's tokens. `inputTokens` counts every input token; the prompt cache reads and writes

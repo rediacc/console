@@ -16,6 +16,7 @@
  */
 
 import { z } from 'zod';
+import { AI_ASK_USER_TOOL } from './question.js';
 
 /** The UI tool that shows the intended steps. */
 export const AI_PLAN_TOOL = 'plan';
@@ -28,6 +29,7 @@ export const AI_RESULT_QUERY_TOOL = 'result_query';
 
 /** The tools that run no CLI command: never shown to the user as a command. */
 export const AI_HELPER_TOOL_NAMES: ReadonlySet<string> = new Set([
+  AI_ASK_USER_TOOL,
   AI_PLAN_TOOL,
   AI_PRESENT_TOOL,
   AI_SUGGEST_TOOL,

@@ -573,6 +573,57 @@ describe('AI transcripts', () => {
     expect(posted).toHaveLength(1);
   });
 
+  // Operator ruling 2026-12-01 (worklist 8de41bed): the question card survives a reload.
+  it('records a reply that only asked a question, and seals the answering message with its answers', async () => {
+    const { posted, fetchImpl } = capture();
+    const transcripts = new AiTranscripts(recorderOn(fetchImpl));
+    const questions = [
+      {
+        header: 'Target',
+        question: 'Which repo should be deleted?',
+        options: [{ label: 'mail' }, { label: 'shop' }],
+      },
+    ];
+    const asked = turn([{ role: 'user', content: 'delete the old repo' }]);
+    await transcripts.opening(asked);
+    await transcripts.reply(asked, '', 'model-a', { question: { toolCallId: 'q1', questions } });
+    expect(posted).toHaveLength(2);
+    const ctx = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
+    const reply = posted[1];
+    expect(
+      await openAiMessage(
+        CEK,
+        ctx,
+        { messageId: reply?.messageId as string, parentId: posted[0]?.messageId ?? null, seq: 1 },
+        reply?.body as string
+      )
+    ).toEqual({
+      role: 'assistant',
+      text: '',
+      model: 'model-a',
+      question: { toolCallId: 'q1', questions },
+    });
+    const questionAnswer = { toolCallId: 'q1', questions, answers: [{ selected: ['shop'] }] };
+    await transcripts.opening(
+      turn([
+        { role: 'user', content: 'delete the old repo' },
+        { role: 'assistant', content: '', question: { toolCallId: 'q1', questions } },
+        { role: 'user', content: 'Target: shop', questionAnswer },
+      ])
+    );
+    expect(posted).toHaveLength(3);
+    const answer = posted[2];
+    expect(answer?.parentId).toBe(reply?.messageId);
+    expect(
+      await openAiMessage(
+        CEK,
+        ctx,
+        { messageId: answer?.messageId as string, parentId: reply?.messageId ?? null, seq: 2 },
+        answer?.body as string
+      )
+    ).toEqual({ role: 'user', text: 'Target: shop', questionAnswer });
+  });
+
   it('keys each message id under the config key, so a server cannot confirm a guessed text', async () => {
     const text = 'restart the mail repo on prod-1';
     const rootUnder = async (cek: Uint8Array) => {

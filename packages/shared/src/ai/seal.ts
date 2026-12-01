@@ -20,6 +20,7 @@
 import { z } from 'zod';
 import { aesDecryptFromString, aesEncryptToString } from '../config-crypto/aes.js';
 import { hkdfDeriveKey } from '../config-crypto/hkdf.js';
+import { AiAskedQuestionsSchema, AiQuestionAnswerRecordSchema } from './question.js';
 import { AiSuggestionsSchema } from './suggestion.js';
 import { AI_USER_RUNS_MAX, AiUserRunRefSchema } from './user-run.js';
 
@@ -132,6 +133,10 @@ export const AiMessageBodySchema = z
     author: AiMessageAuthorSchema.optional(),
     /** The commands the user ran from the console prompt before this message, without output. */
     userRuns: z.array(AiUserRunRefSchema).max(AI_USER_RUNS_MAX).optional(),
+    /** The questions an assistant reply put to the user through `ask_user` (question.ts). */
+    question: AiAskedQuestionsSchema.optional(),
+    /** The answers a user message gave to a question card, with the questions they answer. */
+    questionAnswer: AiQuestionAnswerRecordSchema.optional(),
   })
   .refine((body) => body.role === 'user' || body.author === undefined, {
     message: 'only a user message names an author',
@@ -140,6 +145,14 @@ export const AiMessageBodySchema = z
   .refine((body) => body.role === 'user' || body.userRuns === undefined, {
     message: 'only a user message carries the commands the user ran',
     path: ['userRuns'],
+  })
+  .refine((body) => body.role === 'assistant' || body.question === undefined, {
+    message: 'only an assistant reply asks a question',
+    path: ['question'],
+  })
+  .refine((body) => body.role === 'user' || body.questionAnswer === undefined, {
+    message: 'only a user message answers a question',
+    path: ['questionAnswer'],
   });
 type AiMessageBody = z.infer<typeof AiMessageBodySchema>;
 

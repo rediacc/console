@@ -310,6 +310,10 @@ export interface TranscriptMessage {
   author?: AiMessageBody['author'];
   /** The commands the user ran from the console prompt before a user message, without output. */
   userRuns?: AiMessageBody['userRuns'];
+  /** The question card an assistant reply asked. */
+  question?: AiMessageBody['question'];
+  /** The answers a user message gave to a question card. */
+  questionAnswer?: AiMessageBody['questionAnswer'];
 }
 
 /** One chat turn as the route received it. */
@@ -332,6 +336,8 @@ export interface ReplyExtras {
   error?: AiMessageBody['error'];
   unverified?: true;
   suggestions?: AiMessageBody['suggestions'];
+  /** The question card the reply put to the user; the turn ended on it. */
+  question?: AiMessageBody['question'];
 }
 
 /**
@@ -339,26 +345,36 @@ export interface ReplyExtras {
  * assistant's runs, failure and offers.
  */
 function bodyOf(message: TranscriptMessage): AiMessageBody {
+  const base = { role: message.role, text: message.content };
+  return message.role === 'user'
+    ? { ...base, ...userExtrasOf(message) }
+    : { ...base, ...assistantExtrasOf(message) };
+}
+
+/** What a user message's body carries beside its text: its author, its runs, its answers. */
+function userExtrasOf(message: TranscriptMessage): Partial<AiMessageBody> {
   return {
-    role: message.role,
-    text: message.content,
-    ...(message.role === 'user' && message.author ? { author: message.author } : {}),
-    ...(message.role === 'user' && message.userRuns && message.userRuns.length > 0
-      ? { userRuns: message.userRuns }
-      : {}),
-    ...(message.role === 'assistant' && message.runs && message.runs.length > 0
-      ? { runs: message.runs }
-      : {}),
-    ...(message.role === 'assistant' && message.error ? { error: message.error } : {}),
-    ...(message.role === 'assistant' && message.suggestions && message.suggestions.length > 0
+    ...(message.author ? { author: message.author } : {}),
+    ...(message.userRuns && message.userRuns.length > 0 ? { userRuns: message.userRuns } : {}),
+    ...(message.questionAnswer ? { questionAnswer: message.questionAnswer } : {}),
+  };
+}
+
+/** What an assistant message's body carries beside its text: runs, failure, offers, question. */
+function assistantExtrasOf(message: TranscriptMessage): Partial<AiMessageBody> {
+  return {
+    ...(message.runs && message.runs.length > 0 ? { runs: message.runs } : {}),
+    ...(message.error ? { error: message.error } : {}),
+    ...(message.suggestions && message.suggestions.length > 0
       ? { suggestions: message.suggestions }
       : {}),
+    ...(message.question ? { question: message.question } : {}),
   };
 }
 
 /** The sealed body of an assistant reply: its text and model, and whichever extras it carries. */
 function replyBody(text: string, model: string | undefined, extras: ReplyExtras): AiMessageBody {
-  const { runs, error, unverified, suggestions } = extras;
+  const { runs, error, unverified, suggestions, question } = extras;
   return {
     role: 'assistant',
     text,
@@ -367,6 +383,7 @@ function replyBody(text: string, model: string | undefined, extras: ReplyExtras)
     ...(error ? { error } : {}),
     ...(unverified ? { unverified: true as const } : {}),
     ...(suggestions && suggestions.length > 0 ? { suggestions } : {}),
+    ...(question ? { question } : {}),
   };
 }
 
@@ -548,7 +565,8 @@ export class AiTranscripts {
     extras: ReplyExtras = {}
   ): Promise<void> {
     const ran = extras.runs?.some((run) => run.ok !== undefined) === true;
-    if (text === '' && !extras.error && !ran) return;
+    // A reply that only asked a question is kept, so a reload still shows the card to answer.
+    if (text === '' && !extras.error && !ran && !extras.question) return;
     const idKey = await this.idKeyOf(turn);
     if (!idKey) return;
     const parentId = transcriptIds(turn, idKey).at(-1) ?? null;
