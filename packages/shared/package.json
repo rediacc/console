@@ -285,6 +285,10 @@
     "./findings": {
       "types": "./dist/findings/index.d.ts",
       "default": "./dist/findings/index.js"
+    },
+    "./push": {
+      "types": "./dist/push/index.d.ts",
+      "default": "./dist/push/index.js"
     }
   },
   "files": [
