@@ -39,6 +39,7 @@ import { currentSessionConfig } from './config-writeback.js';
 import type { ServeDeps } from './deps.js';
 import { type DispatchCall, dispatcher, HandedBack } from './mcp-call-dispatch.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
+import type { RequestTiming } from './request-timing.js';
 import type { JobFollow } from './run-index.js';
 
 /** Refusal code of the chat route when the request's agent grant cannot be opened. */
@@ -148,6 +149,8 @@ export interface ChatToolHost {
   runLog?: ToolRunLog;
   /** One read of a handed-back job, so a detached tool run's row ends with its job (mcp-call-dispatch.ts `followJob`). */
   followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
+  /** The turn request's timing, which each tool run's steps are measured from. */
+  timing?: RequestTiming;
 }
 
 /** One finished tool run, as the bug-report offer reads it: the outcome and the end of what it printed. */
@@ -219,11 +222,12 @@ type RegistryTool = ReturnType<typeof listProxyTools>[number];
 /** The optional dispatch fields a chat host carries: the session key, the forensics ticket and the job follow. */
 function dispatchOptionsOf(
   host: ChatToolHost
-): Pick<DispatchCall, 'configSessionId' | 'forensicsTicket' | 'followJob'> {
+): Pick<DispatchCall, 'configSessionId' | 'forensicsTicket' | 'followJob' | 'timing'> {
   return {
     ...(host.session.configSessionId ? { configSessionId: host.session.configSessionId } : {}),
     ...(host.forensicsTicket ? { forensicsTicket: host.forensicsTicket } : {}),
     ...(host.followJob ? { followJob: host.followJob } : {}),
+    ...(host.timing ? { timing: host.timing } : {}),
   };
 }
 

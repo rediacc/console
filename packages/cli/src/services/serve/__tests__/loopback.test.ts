@@ -571,8 +571,15 @@ describe('proxy loopback', () => {
       positionals: { ref: 'demo' },
     });
 
-    expect(events.map((e) => e.type)).toEqual(['step_start', 'step_done']);
+    // renet's steps verbatim, stamped with their start on the executor's clock and the machine's
+    // place; the executor's own wait to dispatch follows once the dispatch returned.
+    expect(events.map((e) => [e.type, e.name, e.place])).toEqual([
+      ['step_start', 'inspect', 'machine'],
+      ['step_done', 'inspect', 'machine'],
+      ['step_done', 'executor_admit', 'executor'],
+    ]);
     expect(events[1].duration_ms).toBe(12);
+    expect(typeof events[1].started_at_ms).toBe('number');
     expect(results).toHaveLength(1);
     expect((results[0] as ExecuteResult).success).toBe(true);
   });
@@ -683,8 +690,9 @@ describe('proxy loopback', () => {
     ).toEqual(['alpha', 'beta']);
 
     // And each response carries only its OWN events. This is the assertion a global buffer fails: alpha would see beta's events too.
-    const alphaEvents = alpha.events.map((e) => e.msg ?? e.name);
-    const betaEvents = beta.events.map((e) => e.msg ?? e.name);
+    const own = (e: { msg?: string; name?: string; place?: string }) => e.place !== 'executor';
+    const alphaEvents = alpha.events.filter(own).map((e) => e.msg ?? e.name);
+    const betaEvents = beta.events.filter(own).map((e) => e.msg ?? e.name);
     expect(alphaEvents).toEqual(['event-for-alpha', 'alpha']);
     expect(betaEvents).toEqual(['event-for-beta', 'beta']);
 
@@ -792,7 +800,8 @@ describe('proxy loopback', () => {
     expect(kinds[kinds.length - 1]).toBe('result');
 
     // The event lines carry their spool-line ordinals, for exactly-once re-attach.
-    expect(lines.filter((l) => l.kind === 'event').map((l) => l.line)).toEqual([1, 2]);
+    // The executor's own opening step carries none, since it never was a spool line.
+    expect(lines.filter((l) => l.kind === 'event').map((l) => l.line)).toEqual([1, 2, undefined]);
   });
 
   it('poll route rejects a job id renet could not have minted, before any SSH', async () => {

@@ -59,6 +59,7 @@ import { CekHandoffBlobSchema } from './handoff-schema.js';
 import { type JobRouteHelpers, pollJobStatus, registerJobRoutes } from './job-routes.js';
 import { registerMcpCallRoute } from './mcp-call-route.js';
 import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
+import { openingSteps, requestTimingOf } from './request-timing.js';
 import type { JobFollow } from './run-index.js';
 
 /**
@@ -169,6 +170,8 @@ export function createServeApp(deps: ServeDeps): Hono {
    * carrying the execution envelope and whatever the command printed.
    */
   app.post(PROXY_ROUTES.command, async (c) => {
+    // The request's account and routing legs, measured from this receipt (request-timing.ts).
+    const timing = requestTimingOf(c.req.raw.headers);
     let principal: Awaited<ReturnType<AuthVerifier['verify']>>;
     let request: ReturnType<typeof CommandRequestSchema.parse>;
 
@@ -303,6 +306,7 @@ export function createServeApp(deps: ServeDeps): Hono {
           return Promise.resolve(undefined);
         }
       },
+      originMs: timing.originMs,
     });
 
     return streamText(c, (stream) => busy.track(() => runDispatch(stream)));
@@ -322,6 +326,11 @@ export function createServeApp(deps: ServeDeps): Hono {
       }, heartbeatIntervalMs());
 
       const started = Date.now();
+      // The run opens with the legs before this executor and its own wait to dispatch. The run
+      // index keeps them now; the stream carries them once the dispatch returns, so the job line
+      // still comes before any event.
+      const opening = openingSteps(timing, 'executor_admit', started);
+      for (const step of opening) run?.stepDone(step);
       // Only the dispatch sits in the try: the success audit and the result write come after it, so a throw while writing the result (a closed stream) can never reach the failure audit and ship a second event for the same command.
       let dispatched: Awaited<ReturnType<typeof dispatchCommand>>;
       try {
@@ -355,6 +364,7 @@ export function createServeApp(deps: ServeDeps): Hono {
             safeWrite({ kind: 'event', event, ...(line == null ? {} : { line }) });
           },
         });
+        for (const step of opening) safeWrite({ kind: 'event', event: step });
       } catch (error) {
         clearInterval(heartbeat);
         const message =

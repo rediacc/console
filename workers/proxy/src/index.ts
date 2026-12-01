@@ -32,6 +32,7 @@ import type { McpCallAnswer, McpCallForward, RevokeGrantAnswer } from './org-exe
 import type { ExecutorRefusalCode, PinAnswer } from './org-executor-support';
 import { executorName, placementOf } from './placement';
 import { internalOccupancy, readiness } from './ready';
+import { withRoutingLegs } from './routing-legs';
 import {
   chooseSize,
   type ExecutorTier,
@@ -254,11 +255,13 @@ async function viaOrgExecutor(
   request: Request,
   env: Env,
   tenant: Tenant,
-  span: RuntimeSpan | undefined
+  span: RuntimeSpan | undefined,
+  receivedAt: number = Date.now()
 ): Promise<Response> {
   const namespace = env.ORG_EXECUTOR;
   if (!namespace) return startRefused('EXECUTOR_START_FAILED', span);
   let pinned: { stub: OrgExecutorStub; answer: PinAnswer };
+  const pinStart = Date.now();
   try {
     pinned = await pinAtPlacement(namespace, tenant, span);
     if (!pinned.answer.ok && pinned.answer.code === 'EXECUTOR_RELOCATED') {
@@ -270,6 +273,7 @@ async function viaOrgExecutor(
     return startRefused('EXECUTOR_START_FAILED', span);
   }
   const { stub, answer } = pinned;
+  const pinMs = Date.now() - pinStart;
   if (!answer.ok) {
     return startRefused(
       answer.code === 'EXECUTOR_RELOCATED' ? 'EXECUTOR_START_FAILED' : answer.code,
@@ -279,7 +283,7 @@ async function viaOrgExecutor(
   // The size the container runs on, which a running container keeps from its start.
   span?.setAttribute('rediacc.proxy.size', answer.size);
   span?.setAttribute('rediacc.proxy.outcome', await forwardOutcome(stub, answer));
-  return stub.fetch(request);
+  return stub.fetch(withRoutingLegs(request, receivedAt, pinMs));
 }
 
 /** The routes that need no tenant token: health, readiness, and the account-only internal occupancy read. Undefined for any other path. */
@@ -398,6 +402,7 @@ async function revokeGrantVia(
 
 export default {
   async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
+    const receivedAt = Date.now();
     const url = new URL(request.url);
     const span = activeSpan(ctx);
     tagRequest(span, request, env);
@@ -430,6 +435,6 @@ export default {
       );
     }
 
-    return viaOrgExecutor(request, env, tenant, span);
+    return viaOrgExecutor(request, env, tenant, span, receivedAt);
   },
 };

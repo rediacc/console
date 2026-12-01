@@ -9,6 +9,7 @@ import { type TurnRecord, turnRecordOf } from './ai-chat-history.js';
 import type { BuiltModel, ChatSession } from './ai-chat-tools.js';
 import type { ChatRequest } from './ai-request-schemas.js';
 import type { AiChatRecording } from './ai-route-types.js';
+import type { RequestTiming } from './request-timing.js';
 import type { SessionPrincipal } from './sessions.js';
 
 /** The id prefix of the warning card a turn emits when it went unrecorded; numbered per card. */
@@ -28,6 +29,8 @@ export interface RecordedTurn {
   unrecorded: string[];
   /** How many of `unrecorded` the page has been told, so a resumed step never repeats a card. */
   told?: number;
+  /** The turn request's account and routing legs, which its tool runs open with. */
+  timing?: RequestTiming;
 }
 
 /**

@@ -138,6 +138,7 @@ import { type RecordedTurn, recordedTurnOf, warnUnrecorded } from './ai-turn-rec
 import { createBusyCounter } from './busy.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { cancelOnMachine, type JobRouteHelpers } from './job-routes.js';
+import { type RequestTiming, requestTimingOf } from './request-timing.js';
 import type { SessionPrincipal } from './sessions.js';
 
 export { UNRECORDED_CARD_ID } from './ai-turn-record.js';
@@ -385,9 +386,11 @@ export function registerAiRoutes(
     forward: ChatToolHost['forward'],
     gate: AiToolGate,
     forensicsTicket?: string,
-    runLog?: ToolRunLog
+    runLog?: ToolRunLog,
+    timing?: RequestTiming
   ): ChatToolHost => ({
     ...(runLog ? { runLog } : {}),
+    ...(timing ? { timing } : {}),
     ...followOf(session),
     ...(forensicsTicket ? { forensicsTicket: new ForensicsTicket(forensicsTicket) } : {}),
     deps,
@@ -444,7 +447,8 @@ export function registerAiRoutes(
         io.forward,
         chatGate(session, profile, body),
         body.forensicsTicket,
-        runLog
+        runLog,
+        turn.timing
       )
     );
     const emit = (event: AiEvent): void => {
@@ -535,6 +539,8 @@ export function registerAiRoutes(
   }
 
   app.post(AI_ROUTES.chat, async (c) => {
+    // The turn's account and routing legs, measured from this receipt (request-timing.ts).
+    const timing = requestTimingOf(c.req.raw.headers);
     try {
       const { principal, body, config, configSessionId } = await admit(c, ChatRequestSchema);
       const opened = await openChat(principal, config, body.grant, configSessionId);
@@ -551,6 +557,7 @@ export function registerAiRoutes(
         built,
         session,
         body,
+        timing,
         ...recordedTurnOf(ai.chat?.recording, principal, config, body, configSessionId),
       });
     } catch (error) {

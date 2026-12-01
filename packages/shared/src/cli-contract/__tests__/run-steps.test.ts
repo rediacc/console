@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   boundRunSteps,
   MAX_RUN_STEP_NAME_CHARS,
+  MAX_RUN_STEP_OFFSET_MS,
   MAX_RUN_STEPS,
   RunStepSchema,
   RunStepsSchema,
@@ -84,5 +85,31 @@ describe('RunStepsSchema', () => {
     ).toBe(false);
     expect(RunStepSchema.safeParse({ ...one, detail: 'text' }).success).toBe(false);
     expect(RunStepSchema.safeParse({ ...one, output: 'x' }).success).toBe(false);
+  });
+});
+
+describe('step start and place (operator report 2026-12-01)', () => {
+  it('keeps a start offset and a place, the first start of a repeated step, and refuses a bad one', () => {
+    expect(
+      boundRunSteps([
+        { name: 'a', duration_ms: 5, start_offset_ms: 10, place: 'network' },
+        { name: 'a', duration_ms: 7 },
+        { name: 'b', duration_ms: 1, start_offset_ms: -4, place: 'nowhere' as never },
+      ])
+    ).toEqual([
+      { name: 'a', durationMs: 7, startedAtMs: 10, place: 'network' },
+      { name: 'b', durationMs: 1 },
+    ]);
+  });
+
+  it('admits a stored start and place, and refuses an offset past the bound or an unknown place', () => {
+    const one = { name: 'a', durationMs: 1 };
+    expect(RunStepSchema.safeParse({ ...one, startedAtMs: 0, place: 'machine' }).success).toBe(
+      true
+    );
+    expect(
+      RunStepSchema.safeParse({ ...one, startedAtMs: MAX_RUN_STEP_OFFSET_MS + 1 }).success
+    ).toBe(false);
+    expect(RunStepSchema.safeParse({ ...one, place: 'browser' }).success).toBe(false);
   });
 });

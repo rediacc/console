@@ -73,7 +73,16 @@ interface RunBegin {
   cek?: () => Promise<Uint8Array | undefined>;
   /** Read the job a detached run handed off to; absent, only a client poll ends the run. A throw is a transient failure. */
   followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
+  /**
+   * The epoch milliseconds every step's start is measured from (request-timing.ts): the account
+   * server's receipt of the request when the request said how long the account and routing legs
+   * took, else the run's own start.
+   */
+  originMs?: number;
 }
+
+/** A step report as the dispatch relays it: renet's fields, with its start on the executor's clock. */
+export type RunStepReport = RawRunStep & { started_at_ms?: number };
 
 interface RunOutcome {
   state: Exclude<RunState, 'running'>;
@@ -88,8 +97,8 @@ interface RunHandle {
   readonly runId: string;
   /** A step began; reported by the next progress event. */
   step(name: string): void;
-  /** A step finished; its name and duration ride the event that ends the run. */
-  stepDone(report: RawRunStep): void;
+  /** A step finished; its name, duration, start and place ride the event that ends the run. */
+  stepDone(report: RunStepReport): void;
   /** The dispatch became a detached job. */
   job(jobId: string, machine?: string): void;
   /** The dispatch finished. Resolves once the event was delivered or given up on; never rejects. */
@@ -99,7 +108,7 @@ interface RunHandle {
 export interface RunIndex {
   begin(run: RunBegin): RunHandle;
   /** A client poll of `jobId` read these events: the detached run it belongs to keeps their steps. */
-  jobEvents(jobId: string, events: Iterable<{ type: string } & RawRunStep>): void;
+  jobEvents(jobId: string, events: Iterable<{ type: string } & RunStepReport>): void;
   /** A terminal poll observed `jobId`: post the end of the detached run it belongs to, once. */
   endJob(
     jobId: string,
@@ -311,15 +320,35 @@ class Run implements RunHandle {
     void this.post('running', { lastStep: this.lastStepSent });
   }
 
-  stepDone(report: RawRunStep): void {
+  stepDone(report: RunStepReport): void {
     if (this.phase === 'ended') return;
     // Folded as it arrives, so a run of many steps holds at most the bound, never every report.
     const kept: RawRunStep[] = this.steps.map((step) => ({
       name: step.name,
       duration_ms: step.durationMs,
       ...(step.detail ? { detail: 'flag' } : {}),
+      ...(step.startedAtMs === undefined ? {} : { start_offset_ms: step.startedAtMs }),
+      ...(step.place ? { place: step.place } : {}),
     }));
-    this.steps = boundRunSteps([...kept, report]);
+    this.steps = boundRunSteps([...kept, this.placed(report)]);
+  }
+
+  /**
+   * The report with its start as an offset from the run's origin (from the executor's stamp when
+   * it has one, else the end it was seen at less its duration: a detached job's polled step) and
+   * its place.
+   */
+  private placed(report: RunStepReport): RawRunStep {
+    const { started_at_ms: stamped, ...rest } = report;
+    const origin = this.begun.originMs ?? Date.parse(this.base.startedAt);
+    const duration = typeof report.duration_ms === 'number' ? report.duration_ms : 0;
+    const start = typeof stamped === 'number' ? stamped : this.clock.now() - duration;
+    // A step that names no place is renet's, on the machine.
+    return {
+      ...rest,
+      place: rest.place ?? 'machine',
+      start_offset_ms: Math.max(0, start - origin),
+    };
   }
 
   /** The bounded steps seen so far, as an event field; nothing when none finished. */

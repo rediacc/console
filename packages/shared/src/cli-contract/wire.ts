@@ -53,14 +53,31 @@ export const MAX_RUN_STEPS = 64;
 export const MAX_RUN_STEP_NAME_CHARS = 80;
 
 /**
+ * Where a step of a run spends its time (operator report 2026-12-01: a run showed renet time only):
+ * the account server, the routing service (the proxy Worker and an executor cold start), the
+ * executor, the network between the executor and the machine (SSH), and the machine itself.
+ */
+export const RUN_PLACES = ['account', 'routing', 'executor', 'network', 'machine'] as const;
+
+export type RunPlace = (typeof RUN_PLACES)[number];
+
+/** The latest start offset a step keeps: a week, far beyond any run, so a bad clock is refused. */
+export const MAX_RUN_STEP_OFFSET_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
  * One timed step of a run as the run index stores it: renet's step name and duration, and a flag
  * for a step that carried a detail. The detail text itself never leaves the executor, since it can
- * name paths; nor does any output.
+ * name paths; nor does any output. A step may also carry its start, as milliseconds from the run's
+ * origin (the account server's receipt of the request when the executor was told it, else the
+ * run's start), and its place, so a reader draws every step on one time axis grouped by place.
+ * Both are optional: a row recorded before they were kept has neither.
  */
 export const RunStepSchema = z.strictObject({
   name: z.string().min(1).max(MAX_RUN_STEP_NAME_CHARS),
   durationMs: z.number().int().nonnegative(),
   detail: z.literal(true).optional(),
+  startedAtMs: z.number().int().nonnegative().max(MAX_RUN_STEP_OFFSET_MS).optional(),
+  place: z.enum(RUN_PLACES).optional(),
 });
 
 type RunStep = z.infer<typeof RunStepSchema>;
@@ -75,6 +92,21 @@ export interface RawRunStep {
   name?: string;
   duration_ms?: number;
   detail?: string;
+  /** The step's start as milliseconds from the run's origin, when the executor knows it. */
+  start_offset_ms?: number;
+  place?: RunPlace;
+}
+
+function placeOf(value: unknown): RunPlace | undefined {
+  return typeof value === 'string' && (RUN_PLACES as readonly string[]).includes(value)
+    ? (value as RunPlace)
+    : undefined;
+}
+
+function offsetOf(value: unknown): number | undefined {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  const ms = Math.round(value);
+  return ms >= 0 && ms <= MAX_RUN_STEP_OFFSET_MS ? ms : undefined;
 }
 
 /**
@@ -91,11 +123,25 @@ export function boundRunSteps(reports: Iterable<RawRunStep>): RunStep[] {
     if (!name || typeof ms !== 'number' || !Number.isFinite(ms)) continue;
     const existing = byName.get(name);
     if (!existing && byName.size >= MAX_RUN_STEPS) continue;
-    const step: RunStep = { name, durationMs: Math.max(0, Math.round(ms)) };
-    if (report.detail || existing?.detail) step.detail = true;
-    byName.set(name, step);
+    byName.set(name, foldedStep(name, ms, report, existing));
   }
   return [...byName.values()];
+}
+
+/** One report folded over the step it repeats: the latest duration, the start and place kept. */
+function foldedStep(
+  name: string,
+  ms: number,
+  report: RawRunStep,
+  existing: RunStep | undefined
+): RunStep {
+  const step: RunStep = { name, durationMs: Math.max(0, Math.round(ms)) };
+  if (report.detail || existing?.detail) step.detail = true;
+  const startedAtMs = offsetOf(report.start_offset_ms) ?? existing?.startedAtMs;
+  if (startedAtMs !== undefined) step.startedAtMs = startedAtMs;
+  const place = placeOf(report.place) ?? existing?.place;
+  if (place) step.place = place;
+  return step;
 }
 
 /**
@@ -166,6 +212,14 @@ export const WireEventSchema = z.object({
   duration_ms: z.number().optional(),
   detail: z.string().optional(),
   data: z.unknown().optional(),
+  /**
+   * The step's start, in epoch milliseconds on the executor's clock: the executor stamps each
+   * renet step as it relays it, and its own steps (config, SSH connect, the request legs) carry
+   * their measured start, so every step of a run sits on one clock.
+   */
+  started_at_ms: z.number().optional(),
+  /** Where the step spends its time; a renet step without one is the machine's. */
+  place: z.enum(RUN_PLACES).optional(),
 });
 
 type WireEvent = z.infer<typeof WireEventSchema>;

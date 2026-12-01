@@ -23,6 +23,7 @@ import { type DispatchOutcome, dispatchCommand } from './command-dispatch.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { targetFrom } from './mcp-call-scope.js';
 import { isReadOnlyCommand } from './policy.js';
+import { openingSteps, type RequestTiming } from './request-timing.js';
 import type { JobFollow } from './run-index.js';
 
 /** A run that started a job and passed the answer window: the job keeps running, the call answers its handle. */
@@ -57,6 +58,12 @@ export interface DispatchCall {
    * and lapses to `lost`.
    */
   followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
+  /**
+   * The timing of the request this call rides (an AI chat turn's): the run's steps are measured
+   * from the account server's receipt of the turn, and the run opens with the turn's legs and the
+   * turn's wait before this call (`ai_turn`).
+   */
+  timing?: RequestTiming;
 }
 
 /** The run index state a settled dispatch ends in (server.ts `runStateOf`). */
@@ -76,7 +83,7 @@ function beginRun(
   pathKey: string,
   target: { machine: string | undefined; repo: string | undefined }
 ) {
-  const { deps, handle, requestId, configSessionId, followJob } = call;
+  const { deps, handle, requestId, configSessionId, followJob, timing } = call;
   const { principal } = handle;
   const ownSession = handle.grantId === '';
   return deps.runIndex?.begin({
@@ -84,6 +91,7 @@ function beginRun(
     runId: requestId,
     pathKey,
     ...(followJob ? { followJob } : {}),
+    ...(timing ? { originMs: timing.originMs } : {}),
     ...present('machine', target.machine),
     ...present('repo', target.repo),
     cek: () => {
@@ -185,6 +193,10 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
       repo: targetFrom(entry.repoOption, entry.repoPositional, request.params, request.positionals),
     });
 
+    // The run opens with the turn's legs and the turn's wait before this call; the page reads
+    // them once the dispatch settles, after the run's own events.
+    const opening = call.timing ? openingSteps(call.timing, 'ai_turn') : [];
+    for (const step of opening) indexed?.stepDone(step);
     let job: { jobId: string; machine: string | undefined } | undefined;
     const dispatched = call.busy.track(() =>
       dispatchCommand({
@@ -211,6 +223,12 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
           run.onEvent(event);
         },
       })
+    );
+    void dispatched.then(
+      () => {
+        for (const step of opening) run.onEvent(step);
+      },
+      () => undefined
     );
     // The row ends whenever the dispatch does, also after the call answered a job handle; it never fails the call.
     void dispatched.then(

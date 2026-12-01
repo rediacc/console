@@ -51,6 +51,10 @@ export interface RenetEvent {
   duration_ms?: number;
   detail?: string;
   data?: unknown;
+  /** The step's start in epoch milliseconds on the executor's clock (serve/request-timing.ts). */
+  started_at_ms?: number;
+  /** Where the step spends its time; a renet step without one is the machine's. */
+  place?: 'account' | 'routing' | 'executor' | 'network' | 'machine';
 }
 
 /**

@@ -60,6 +60,7 @@ import {
 } from '../telemetry/request-telemetry.js';
 import { telemetryService } from '../telemetry/telemetry.js';
 import { currentSessionConfig } from './config-writeback.js';
+import { stampedStep } from './request-timing.js';
 
 /** A request the executor refuses before running anything. Answered as a 400. */
 export class CommandRejected extends Error {
@@ -405,9 +406,40 @@ function withContainerPrincipal<T>(args: DispatchArgs, fn: () => T): T {
   return withExecutorPrincipal({ tokenId: args.principalTokenId }, fn);
 }
 
+/** Where an executor-side step of a call spends its time; a step not named here is the executor's. */
+const CLI_STEP_PLACES: Readonly<Record<string, NonNullable<RenetEvent['place']>>> = {
+  ssh_connect: 'network',
+  renet_provision: 'network',
+  machine_verify: 'machine',
+};
+
+/**
+ * The executor-side steps of one machine call (config, SSH connect, provisioning, licence) as step
+ * events with their measured start and place, so a run's timing names them beside renet's steps
+ * (operator report 2026-12-01).
+ */
+export function cliStepEvents(result: Pick<ExecuteResult, 'cliSteps'>): RenetEvent[] {
+  return (result.cliSteps ?? []).flatMap((step) => {
+    if (typeof step.startedAtMs !== 'number') return [];
+    return [
+      {
+        type: 'step_done' as const,
+        name: step.name,
+        duration_ms: step.duration_ms,
+        started_at_ms: step.startedAtMs,
+        place: CLI_STEP_PLACES[step.name] ?? 'executor',
+        ts: new Date(step.startedAtMs + step.duration_ms).toISOString(),
+      },
+    ];
+  });
+}
+
 export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutcome> {
   const { argv } = args.prepared;
   const started = Date.now();
+  // Every relayed step carries its start on this executor's clock, so the run's timing draws
+  // renet's steps and the executor's own on one axis.
+  const onEvent: DispatchArgs['onEvent'] = (event, line) => args.onEvent(stampedStep(event), line);
 
   // Per-dispatch config freshness: configService memoizes a ResourceState view per process, which in a long-lived serve process freezes the repository/machine world at first use while clients may rewrite the config between dispatches, the same staleness class the executor daemon hit (it built vaults from a boot snapshot). Reset both layers up front.
   configFileStorage.clearCache();
@@ -457,6 +489,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
         if (held) refusedOverlaps = held;
         throw error;
       }
+      for (const step of cliStepEvents(result)) onEvent(step);
       const probe = options.probe === true;
       if (!probe || lastResult === undefined || lastResultFromProbe) {
         lastResult = result;
@@ -470,7 +503,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     output: createOutputState(),
     stdout: [],
     stderr: [],
-    onEvent: args.onEvent,
+    onEvent,
     executor: recordingExecutor,
     ...(args.background ? { background: true } : {}),
     // The session store's newest document, not the snapshot the caller holds: a chat turn passes the config it loaded at the turn's start to every tool call, so a fork registered by one call was missing from the next call's `repo list` (bench-eu 2026-11-30).
