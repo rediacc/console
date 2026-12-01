@@ -25,12 +25,6 @@
       "route": "/*",
       "kind": "fallback",
       "reason": "The catch-all not-found page (and the development-only crawler control pages); it documents nothing and renders no PageHeader."
-    },
-    {
-      "doc": "security-advisories",
-      "kind": "pending-doc",
-      "box": "I18N1",
-      "reason": "The English page is written (DOC1); the 12 other locales are box I18N1."
     }
   ]
 }
