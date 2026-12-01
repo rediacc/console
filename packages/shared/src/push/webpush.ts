@@ -8,7 +8,9 @@
  *   ECDH against the subscription's `p256dh`, HKDF keyed by its `auth` secret, one AES-128-GCM record.
  *
  * Payloads carry ids only (Design J1): the push service and the device's notification shade see a
- * kind and an id, never repository data.
+ * kind and an id, never repository data. The payload check is a shape check (no spaces or
+ * punctuation, a digit in every id), so it keeps free text out; handing it a repository name that
+ * happens to look like an id stays the caller's mistake.
  */
 
 /** One browser subscription as `PushSubscription.toJSON()` reports it. */
@@ -101,10 +103,21 @@ export interface VapidOptions {
   now?: Date;
 }
 
+/** RFC 8292 section 2.1: a `mailto:` with an address, or an `https:` URL with a host. */
+function isVapidSubject(subject: string): boolean {
+  if (/^mailto:[^@\s]+@[^@\s]+$/.test(subject)) return true;
+  try {
+    const url = new URL(subject);
+    return url.protocol === 'https:' && url.hostname !== '';
+  } catch {
+    return false;
+  }
+}
+
 /** The ES256 VAPID JWT for one push endpoint. */
 export async function vapidJwt(endpoint: string, opts: VapidOptions): Promise<string> {
-  if (!/^(mailto:|https:\/\/)/.test(opts.subject)) {
-    throw new Error('VAPID subject must be a mailto: or https: URL');
+  if (!isVapidSubject(opts.subject)) {
+    throw new Error('VAPID subject must be a mailto: address or an https: URL with a host');
   }
   const ttl = Math.min(opts.ttlSeconds ?? 12 * 60 * 60, VAPID_MAX_TTL_SECONDS);
   const nowSec = Math.floor((opts.now ?? new Date()).getTime() / 1000);
@@ -180,11 +193,20 @@ async function ecdh(privateKey: CryptoKey, publicRaw: Uint8Array): Promise<Uint8
   );
 }
 
+/** Fixed sender key pair and salt: all three or none, so a half-fixed send cannot happen silently. */
+export interface FixedEncryptMaterial {
+  senderPrivateJwk: JsonWebKey;
+  senderPublic: Uint8Array;
+  salt: Uint8Array;
+}
+
 export interface EncryptOptions {
-  /** Fixed sender key pair and salt, for the RFC 8291 test vector only; a real send uses fresh ones. */
-  senderPrivateJwk?: JsonWebKey;
-  senderPublic?: Uint8Array;
-  salt?: Uint8Array;
+  /**
+   * The RFC 8291 test vector only. Never set it on a send: a reused sender key with a fixed
+   * salt repeats the AES-GCM key and nonce across messages. {@link buildWebPushRequest} never
+   * passes it.
+   */
+  testVector?: FixedEncryptMaterial;
 }
 
 /**
@@ -206,15 +228,16 @@ export async function encryptWebPush(
 
   let senderPrivate: CryptoKey;
   let senderPublic: Uint8Array;
-  if (opts.senderPrivateJwk && opts.senderPublic) {
+  const fixed = opts.testVector;
+  if (fixed) {
     senderPrivate = await crypto.subtle.importKey(
       'jwk',
-      opts.senderPrivateJwk,
+      fixed.senderPrivateJwk,
       { name: 'ECDH', namedCurve: 'P-256' },
       false,
       ['deriveBits']
     );
-    senderPublic = opts.senderPublic;
+    senderPublic = fixed.senderPublic;
   } else {
     const pair = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, [
       'deriveBits',
@@ -222,7 +245,7 @@ export async function encryptWebPush(
     senderPrivate = pair.privateKey;
     senderPublic = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
   }
-  const salt = opts.salt ?? crypto.getRandomValues(new Uint8Array(16));
+  const salt = fixed?.salt ?? crypto.getRandomValues(new Uint8Array(16));
   if (salt.length !== 16) throw new Error('salt is not 16 bytes');
 
   const secret = await ecdh(senderPrivate, uaPublic);
@@ -331,14 +354,18 @@ export interface PushPayload {
 }
 
 const PAYLOAD_KEYS = new Set(['type', 'id', 'orgId']);
-const PAYLOAD_VALUE = /^[A-Za-z0-9._:-]{1,128}$/;
+const PAYLOAD_TYPE = /^[a-z][a-z0-9-]{0,31}$/;
+/** An id is an opaque token: it carries a digit, which a plain repository or host name rarely does. */
+const PAYLOAD_ID = /^(?=.*\d)[A-Za-z0-9._:-]{1,128}$/;
+
+const payloadPattern = (key: string): RegExp => (key === 'type' ? PAYLOAD_TYPE : PAYLOAD_ID);
 
 /** Serializes a payload, refusing any field other than the kind and ids, and any free-text value. */
 export function encodePushPayload(payload: PushPayload): Uint8Array<ArrayBuffer> {
   for (const [k, v] of Object.entries(payload)) {
     if (v === undefined) continue;
     if (!PAYLOAD_KEYS.has(k)) throw new Error(`push payload field "${k}" is not an id field`);
-    if (typeof v !== 'string' || !PAYLOAD_VALUE.test(v)) {
+    if (typeof v !== 'string' || !payloadPattern(k).test(v)) {
       throw new Error(`push payload field "${k}" is not an id`);
     }
   }

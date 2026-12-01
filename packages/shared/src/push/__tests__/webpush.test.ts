@@ -60,9 +60,14 @@ describe('RFC 8291 aes128gcm encryption', () => {
       new TextEncoder().encode(RFC.plaintext),
       { p256dh: RFC.uaPublic, auth: RFC.auth },
       {
-        senderPrivateJwk: p256PrivateJwk(fromBase64Url(RFC.asPrivate), fromBase64Url(RFC.asPublic)),
-        senderPublic: fromBase64Url(RFC.asPublic),
-        salt: fromBase64Url(RFC.salt),
+        testVector: {
+          senderPrivateJwk: p256PrivateJwk(
+            fromBase64Url(RFC.asPrivate),
+            fromBase64Url(RFC.asPublic)
+          ),
+          senderPublic: fromBase64Url(RFC.asPublic),
+          salt: fromBase64Url(RFC.salt),
+        },
       }
     );
     expect(toBase64Url(body)).toBe(RFC.body);
@@ -204,6 +209,25 @@ describe('push request', () => {
     expect(() =>
       encodePushPayload({ type: 'case', detail: 'x' } as unknown as { type: string })
     ).toThrow(/not an id field/);
+  });
+
+  it('keeps a repository-name-shaped value out of a payload', () => {
+    for (const bad of ['prod-db', 'mail', 'nginx']) {
+      expect(() => encodePushPayload({ type: 'case', id: bad })).toThrow(/not an id/);
+    }
+    expect(() => encodePushPayload({ type: 'Case 1', id: 'a1' })).toThrow(/not an id/);
+    expect(() => encodePushPayload({ type: 'case', id: 'c4f2-9a' })).not.toThrow();
+  });
+
+  it('refuses a VAPID subject with no address or host', async () => {
+    const keys = await generateVapidKeys();
+    const endpoint = 'https://fcm.googleapis.com/fcm/send/x';
+    for (const subject of ['mailto:', 'https://', 'mailto:nobody', 'http://a.b']) {
+      await expect(vapidJwt(endpoint, { keys, subject })).rejects.toThrow(/VAPID subject/);
+    }
+    await expect(
+      vapidJwt(endpoint, { keys, subject: 'https://ops.example.com' })
+    ).resolves.toBeTruthy();
   });
 
   it('posts only to known push services', async () => {
