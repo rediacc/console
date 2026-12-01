@@ -590,7 +590,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 85 | 13 | 0 | 17839 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 35 | 3 | 0 | 3779 |
 | `agent/plans/PLAN-portal-analytics.md` | proposed | 62 | 10 | 0 | 13797 |
-| `agent/plans/PLAN-portal-shell.md` | approved | 54 | 8 | 0 | 18767 |
+| `agent/plans/PLAN-portal-shell.md` | approved | 61 | 1 | 7 | 19474 |
 | `agent/plans/PLAN-pr-loop-single-source.md` | approved | 188 | 2 | 7 | 32280 |
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 87 | 9 | 4 | 22138 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 85 | 11 | 0 | 16974 |

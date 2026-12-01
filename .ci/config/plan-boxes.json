@@ -3049,19 +3049,20 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 0,
+      "open": 1,
+      "done": 7,
       "open_sigs": [
+        "e751b040"
+      ],
+      "done_sigs": [
         "0a7e8015",
         "234cbcae",
         "28df9ed0",
         "5836efbd",
         "ab71ce81",
         "c941ba5c",
-        "e256b966",
-        "e751b040"
-      ],
-      "done_sigs": []
+        "e256b966"
+      ]
     },
     "agent/plans/PLAN-pr-loop-single-source.md": {
       "status": "approved",
