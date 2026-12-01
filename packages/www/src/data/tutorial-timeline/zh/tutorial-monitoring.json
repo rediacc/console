@@ -1563,7 +1563,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "最后是诊断检查，对笔记本进行本地健康检查。Node、SSH 密钥、renet、Docker，命令行工具自身所依赖的一切。这就是完整的系列教程，从安装到监控，全从终端完成。",
       "audioSrc": "/assets/tutorials/audio/zh/tutorial-monitoring/tutorial-monitoring-05.7263f1bb.mp3",
       "textHash": "7263f1bbe50cc1a2df6c65956d951ee5a6304d4a4a64e3e730055264b414d05c",

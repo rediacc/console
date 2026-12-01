@@ -1092,7 +1092,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "وأخيرًا، نسخة احتياطية يمكنك التراجع عبرها بالزمن. تذهب اللقطات إلى التخزين المجزّأ، حيث يرفع أول تشغيل كل شيء، وكل تشغيل بعده يرفع فقط الأجزاء التي تغيّرت. أي لقطة تُستعاد بمفردها. يحتاج هذا إلى حساب و repository مرخّص، لذا هنا يُكتب الأمر بدلاً من تنفيذه.",
       "audioSrc": "/assets/tutorials/audio/ar/tutorial-backup-restore/tutorial-backup-restore-08.644a95e9.mp3",
       "textHash": "644a95e91ed31d8df73178fd1c97bca4365c8051bf2a2c2f1b8b568100c3bac1",

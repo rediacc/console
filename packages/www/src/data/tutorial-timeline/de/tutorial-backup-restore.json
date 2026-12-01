@@ -1770,7 +1770,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "Noch eins, für Backups, durch die du zurückspulen kannst. Snapshots gehen in den Chunk-Store: Der erste Lauf lädt alles hoch, jeder Lauf danach nur die geänderten Blöcke. Jeder Snapshot lässt sich einzeln wiederherstellen. Dafür braucht es einen Account und ein lizenziertes repository, deshalb wird der Befehl hier nur getippt, nicht ausgeführt.",
       "audioSrc": "/assets/tutorials/audio/de/tutorial-backup-restore/tutorial-backup-restore-08.b4132b37.mp3",
       "textHash": "b4132b37a59b8734ec7a257a41cacdce9a75b152ec74da6a8375d4f96cc3c98d",

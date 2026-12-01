@@ -1005,7 +1005,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "마지막으로 노트북에서 로컬 상태를 점검하는 진단 검사입니다. Node, SSH 키, renet, Docker 등 CLI가 의존하는 모든 항목을 확인합니다. 이것으로 전체 시리즈가 완료됩니다. 설치부터 모니터링까지, 모두 터미널에서 진행됩니다.",
       "audioSrc": "/assets/tutorials/audio/ko/tutorial-monitoring/tutorial-monitoring-05.30254fdd.mp3",
       "textHash": "30254fdd1bc983f89b1814c6eba09e3c8e9a239cc87fba4a85ea131d7b18f5ae",

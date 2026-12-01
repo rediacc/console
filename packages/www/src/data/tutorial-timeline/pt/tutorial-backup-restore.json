@@ -1740,7 +1740,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "Mais uma coisa, para backups que permitem voltar no tempo. Os snapshots vão para o armazenamento fragmentado, onde a primeira execução envia tudo e cada execução seguinte envia apenas os blocos alterados. Qualquer snapshot se restaura sozinho. Isto exige uma conta e um repository licenciado, por isso aqui o comando é apenas escrito, não executado.",
       "audioSrc": "/assets/tutorials/audio/pt/tutorial-backup-restore/tutorial-backup-restore-08.9cb36430.mp3",
       "textHash": "9cb3643087b4a830b488c0b6fa4286d2a9bce1d20638b1aef9f0c1c1d1bc9ccf",

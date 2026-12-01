@@ -104,7 +104,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "Veel üks, varukoopiate jaoks, mille kaudu saad ajas tagasi kerida. Hetktõmmised lähevad chunk-hoidlasse, kus esimene käivitus laadib üles kõik ja iga järgnev käivitus laadib üles ainult muutunud plokid. Iga hetktõmmis taastub iseseisvalt. Selleks on vaja kontot ja litsentseeritud repository't, seega on see siin ainult kirjutatud, mitte käivitatud.",
       "audioSrc": "/assets/tutorials/audio/et/tutorial-backup-restore/tutorial-backup-restore-08.c4ef97da.mp3",
       "textHash": "c4ef97da093de4b2f80c9485696ea0faa3207977830164e621509e23daaa3f12",

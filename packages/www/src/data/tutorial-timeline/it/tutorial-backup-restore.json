@@ -1764,7 +1764,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "Un'ultima cosa, per i backup attraverso cui puoi tornare indietro nel tempo. Gli snapshot vanno nel chunk store, dove la prima esecuzione carica tutto e ogni esecuzione successiva carica solo i blocchi modificati. Qualsiasi snapshot si ripristina da solo. Serve un account e un repository con licenza, quindi qui il comando è solo scritto, non eseguito.",
       "audioSrc": "/assets/tutorials/audio/it/tutorial-backup-restore/tutorial-backup-restore-08.2de5e37a.mp3",
       "textHash": "2de5e37a28e94223ca6d125bc8b217789eaba84aed9abb9e2f5eb52cbc4f315e",

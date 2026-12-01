@@ -867,7 +867,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "E por fim a verificação de diagnóstico para uma verificação local no portátil. Node, chave SSH, renet, Docker -- tudo aquilo de que a linha de comandos depende. Esta é a série completa. Da instalação à monitorização, tudo a partir do terminal.",
       "audioSrc": "/assets/tutorials/audio/pt/tutorial-monitoring/tutorial-monitoring-05.95ab7aec.mp3",
       "textHash": "95ab7aec1789722b4beab3f74a12de7fddd20ce5ad801ab7e1680b78205150e4",

@@ -717,7 +717,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "Son olarak dizüstü bilgisayarınızda yerel doğruluk kontrolü için tanı denetimi. Node, SSH anahtarı, renet, Docker; CLI'nin bağımlı olduğu her şey. Seri tamamlandı. Kurulumdan izlemeye kadar, hepsi terminalinizden.",
       "audioSrc": "/assets/tutorials/audio/tr/tutorial-monitoring/tutorial-monitoring-05.b3000467.mp3",
       "textHash": "b30004674710fa6fe0689178b319e99720f072832db62b28b76136a8c02c655f",

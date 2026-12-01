@@ -927,7 +927,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "E infine il controllo diagnostico per un controllo rapido sul tuo laptop. Node, chiave SSH, renet, Docker -- tutto cio' da cui dipende la CLI. Questa è la serie completa. Dall'installazione al monitoraggio, tutto dal tuo terminale.",
       "audioSrc": "/assets/tutorials/audio/it/tutorial-monitoring/tutorial-monitoring-05.8471407f.mp3",
       "textHash": "8471407f516fd090430bd69282f767d6ed7ddbb5711f8529a306c11cb67f77df",

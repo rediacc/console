@@ -224,18 +224,6 @@ export const EXCLUDED: ReadonlyArray<{
     blocker:
       'BLOCKER: the P0 CLI contract record maps each pre-reshape command to its replacement, so it names the retired paths it retired; rewriting them would erase the record of what changed',
   },
-  {
-    prefix: 'packages/www/public/assets/tutorials/tutorial-backup-restore.cast',
-    kind: 'historical',
-    blocker:
-      'BLOCKER: a recorded terminal capture holds the output of the CLI build that was recorded, and re-recording needs the VM fleet and the narration pipeline, so the capture is replaced only when its tutorial is re-recorded',
-  },
-  {
-    prefix: 'packages/www/public/assets/tutorials/tutorial-monitoring.cast',
-    kind: 'historical',
-    blocker:
-      'BLOCKER: a recorded terminal capture holds the output of the CLI build that was recorded, and re-recording needs the VM fleet and the narration pipeline, so the capture is replaced only when its tutorial is re-recorded',
-  },
 ];
 
 /** Whether EXCLUDED drops `rel`: an entry ending in `/` drops its directory, any other entry that one file exactly. */

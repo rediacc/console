@@ -711,7 +711,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "И наконец диагностическая проверка ноутбука. Node, SSH-ключ, renet, Docker — всё, от чего зависит CLI. Это завершение всей серии. От установки до мониторинга — всё из терминала.",
       "audioSrc": "/assets/tutorials/audio/ru/tutorial-monitoring/tutorial-monitoring-05.94efaa2d.mp3",
       "textHash": "94efaa2dabcfc9a03aa632f41dd7f51ed6f21b868358fa089076f55d67422ac9",

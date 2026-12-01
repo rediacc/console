@@ -1023,7 +1023,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "Et enfin le contrôle de diagnostic pour une vérification locale sur votre ordinateur. Node, clé SSH, renet, Docker, tout ce dont la ligne de commande elle-même dépend. C'est la série complète. De l'installation à la surveillance, tout depuis votre terminal.",
       "audioSrc": "/assets/tutorials/audio/fr/tutorial-monitoring/tutorial-monitoring-05.9affa6eb.mp3",
       "textHash": "9affa6eba3f4df3195b47576c0d5016fd94567b0915eea514842d5f84071c4cb",

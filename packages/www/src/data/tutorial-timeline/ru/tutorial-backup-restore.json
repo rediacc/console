@@ -104,7 +104,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "И ещё кое-что: резервные копии, через которые можно откатиться назад во времени. Снимки отправляются в блочное хранилище: первый запуск загружает всё, а каждый следующий загружает только изменённые блоки. Любой снимок восстанавливается независимо от других. Для этого нужен аккаунт и лицензированный repository, поэтому здесь команда только печатается, а не выполняется.",
       "audioSrc": "/assets/tutorials/audio/ru/tutorial-backup-restore/tutorial-backup-restore-08.49567f9d.mp3",
       "textHash": "49567f9d525b0d27aba3506501a9fed17907492bab8abaf03620c90f2f6965ac",

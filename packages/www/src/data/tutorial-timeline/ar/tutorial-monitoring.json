@@ -711,7 +711,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "وأخيرًا الفحص التشخيصي لمراجعة سريعة محلية على حاسوبك. Node ومفتاح SSH ورenet وDocker، كل ما تعتمد عليه الأداة. هذه هي السلسلة الكاملة. من التثبيت إلى المراقبة، كل شيء من طرفيتك.",
       "audioSrc": "/assets/tutorials/audio/ar/tutorial-monitoring/tutorial-monitoring-05.cc881754.mp3",
       "textHash": "cc88175461a6e9b6884bb74867ca441deef522eb206a33bc58fcf6a61d384921",

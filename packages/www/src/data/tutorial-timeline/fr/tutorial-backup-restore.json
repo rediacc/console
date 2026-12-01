@@ -1746,7 +1746,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "Encore une chose, pour des sauvegardes à travers lesquelles vous pouvez revenir en arrière. Les instantanés partent vers le stockage fragmenté : le premier envoi téléverse tout, et chaque envoi suivant ne téléverse que les blocs modifiés. N'importe quel instantané se restaure seul. Cela nécessite un compte et un repository sous licence, donc ici la commande est seulement tapée, pas exécutée.",
       "audioSrc": "/assets/tutorials/audio/fr/tutorial-backup-restore/tutorial-backup-restore-08.22840cc9.mp3",
       "textHash": "22840cc95441796d0aa4a2e6d49150c1af059ad3a1714a116e98992f65b46fd3",

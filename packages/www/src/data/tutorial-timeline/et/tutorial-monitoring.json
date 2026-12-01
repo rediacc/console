@@ -343,7 +343,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "Ja lõpuks CLI doctor kohaliku tervise kontrolliks sülearvutis. Node, SSH võti, renet, Docker -- kõik asjad, millest CLI ise sõltub. See on terve sari. Paigaldamisest monitoorimiseni, kõik sinu terminalist.",
       "audioSrc": "/assets/tutorials/audio/et/tutorial-monitoring/tutorial-monitoring-05.01061f20.mp3",
       "textHash": "01061f2048b234ffc87d2391cb729eb72b8887e6235ebb7c3aaebaa4e4b7d7ae",

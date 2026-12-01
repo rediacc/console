@@ -1848,7 +1848,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "Una más, para copias de seguridad a las que puedes volver en el tiempo. Los snapshots van al almacenamiento fragmentado, donde la primera ejecución sube todo y cada ejecución posterior sube solo los bloques que cambiaron. Cualquier snapshot se restaura por sí solo. Necesita una cuenta y un repositorio con licencia, así que aquí solo se escribe, no se ejecuta.",
       "audioSrc": "/assets/tutorials/audio/es/tutorial-backup-restore/tutorial-backup-restore-08.222a18cc.mp3",
       "textHash": "222a18ccbbfa6d4273a18a8177ab352b191a7d2fa674ca9ab665f4d2a0338d25",

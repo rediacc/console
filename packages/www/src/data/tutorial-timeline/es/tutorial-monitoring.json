@@ -1017,7 +1017,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "Y por último el doctor del CLI para una verificación local en tu laptop. Node, clave SSH, renet, Docker: todo de lo que depende el CLI. Esa es la serie completa. Desde la instalación hasta el monitoreo, todo desde tu terminal.",
       "audioSrc": "/assets/tutorials/audio/es/tutorial-monitoring/tutorial-monitoring-05.89764c9e.mp3",
       "textHash": "89764c9ef33c201f9451dccb92636a1cfc51950b47de703b02a198b267466ac7",

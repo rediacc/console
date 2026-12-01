@@ -1830,7 +1830,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "하나 더, 시간을 거슬러 되돌릴 수 있는 백업입니다. 스냅샷은 청크 스토리지로 전송되며, 첫 실행은 전체를 업로드하고 이후 실행은 변경된 블록만 업로드합니다. 어떤 스냅샷이든 단독으로 복원됩니다. 계정과 라이선스가 있는 repository가 필요하므로, 여기서는 명령을 실행하지 않고 입력만 합니다.",
       "audioSrc": "/assets/tutorials/audio/ko/tutorial-backup-restore/tutorial-backup-restore-08.2ee83829.mp3",
       "textHash": "2ee8382992ce0bed6c9c24b5e94005c6d80cc89f5cc21598038862472abf7cfa",

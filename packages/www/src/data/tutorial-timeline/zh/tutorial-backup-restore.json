@@ -3066,7 +3066,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "还有一点，关于可以让你回溯的备份。快照会发送到分块存储：第一次运行会上传全部内容，之后每次运行只上传变更的块。任何快照都可以单独恢复。这需要账户和已授权的 repository，所以这里只输入命令，不会执行。",
       "audioSrc": "/assets/tutorials/audio/zh/tutorial-backup-restore/tutorial-backup-restore-08.cc4303e0.mp3",
       "textHash": "cc4303e076f154085da5a51be743d43aabfaae546782c23403472bf4c8008a07",

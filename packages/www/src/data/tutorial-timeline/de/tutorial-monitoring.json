@@ -837,7 +837,7 @@
       "id": "tutorial-monitoring-05",
       "markerIndex": 4,
       "replayStartSec": 23.990538,
-      "replayEndSec": 26.813325,
+      "replayEndSec": 38.204354,
       "narrationText": "Und schließlich die Diagnoseprüfung für eine lokale Plausibilitätsprüfung auf Ihrem Laptop. Node, SSH-Schlüssel, renet, Docker, alles, wovon die CLI selbst abhängt. Das ist die vollständige Serie. Von der Installation bis zum Monitoring, alles aus Ihrem Terminal.",
       "audioSrc": "/assets/tutorials/audio/de/tutorial-monitoring/tutorial-monitoring-05.8f097f98.mp3",
       "textHash": "8f097f981186325e517859514a429c95b4d5e06e239eba5ad4e9d0c95fd24013",

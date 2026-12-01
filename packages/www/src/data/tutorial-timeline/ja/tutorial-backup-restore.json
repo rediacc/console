@@ -2442,7 +2442,7 @@
       "id": "tutorial-backup-restore-08",
       "markerIndex": 7,
       "replayStartSec": 45.900768,
-      "replayEndSec": 47.739462,
+      "replayEndSec": 52.352684,
       "narrationText": "もう一つ、時間をさかのぼれるバックアップです。スナップショットはチャンクストアに送られ、最初の実行はすべてをアップロードし、それ以降の実行は変更されたブロックだけをアップロードします。どのスナップショットも単独で復元できます。これにはアカウントとライセンス済みの repository が必要なので、ここではコマンドを実行せず、入力するだけにとどめます。",
       "audioSrc": "/assets/tutorials/audio/ja/tutorial-backup-restore/tutorial-backup-restore-08.ae3374f9.mp3",
       "textHash": "ae3374f97c021a5c2c8111c4967542a15b01dcf774ecddfb61b292c4c06bbf98",
