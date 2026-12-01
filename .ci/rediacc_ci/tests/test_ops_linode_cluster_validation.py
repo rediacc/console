@@ -13,6 +13,7 @@ import typing
 import pytest
 
 from rediacc_ci import paths
+from rediacc_ci.ops import linode_cluster_validation as m
 from rediacc_ci.tests import ops_cf_harness as h
 
 if typing.TYPE_CHECKING:
@@ -267,3 +268,228 @@ def test_plan_generates_with_a_json_spec_and_runs_terraform(world: h.World) -> N
     assert npx["argv"][:2] == ["--no-install", "tsx"]
     assert npx["argv"][2].endswith("gen.mts")
     assert [c["argv"][:1] for c in calls if c["tool"] == "terraform"] == [["init"], ["plan"]]
+
+
+# ---------------------------------------------------------------- canary phase (PLAN-canary-on-clusters C5)
+#
+# No bash twin exists for this phase, so these run the port only. A stateful fake `rdc.sh` records the weight each `repo canary create|weight` set and answers `term connect ... routes.json` with the router's weighted split at that weight; a fake `curl` answers the Host-header requests from a per-weight cycle of stable and canary bodies.
+
+CANARY_FAKE_RDC = """#!{py}
+import json, os, sys
+argv = sys.argv[1:]
+with open(os.environ["FAKE_LOG"], "a") as fh:
+    fh.write(json.dumps({{"tool": "rdc", "argv": argv}}) + "\\n")
+state = os.path.join(os.environ["FAKE_ROOT"], "canary-weight")
+if argv[:2] == ["repo", "canary"] and "--weight" in argv:
+    open(state, "w").write(argv[argv.index("--weight") + 1])
+if argv[:2] == ["term", "connect"]:
+    w = int(open(state).read()) if os.path.exists(state) else -1
+    w = int(os.environ.get("FAKE_ROUTER_WEIGHT", w))
+    stable = "auto-kube-lval-lval-canaryapp-web"
+    services = {{stable: {{"loadBalancer": {{"servers": [{{"url": "http://10.43.0.5:8080"}}]}}}}}}
+    if w >= 0:
+        services = {{stable: {{"weighted": {{"services": [
+            {{"name": stable + "-stable", "weight": 100 - w}},
+            {{"name": stable + "-canary", "weight": w}}]}}}}}}
+    print("Connecting to lval-k8s-1...")
+    print(json.dumps({{"http": {{"routers": {{stable + "-http": {{"rule": "Host(`web--lval-canaryapp.lval.renet.local`)"}}}},
+                               "services": services}}}}))
+fail = os.environ.get("FAKE_RDC_FAIL", "")
+if fail and " ".join(argv).startswith(fail):
+    sys.stderr.write(os.environ.get("FAKE_RDC_FAIL_ERR", "boom"))
+    sys.exit(int(os.environ.get("FAKE_RDC_FAIL_RC", "1")))
+sys.exit(0)
+"""
+
+CANARY_FAKE_CURL = """#!{py}
+import json, os, sys
+argv = sys.argv[1:]
+url = next((a for a in argv if a.startswith("http")), "")
+headers = [argv[i + 1] for i, a in enumerate(argv) if a == "-H"]
+with open(os.environ["FAKE_LOG"], "a") as fh:
+    fh.write(json.dumps({{"tool": "curl", "url": url, "headers": headers, "argv": argv}}) + "\\n")
+if url.startswith("https://api.linode.com"):
+    # The zero-survivor listings of verify (idempotency): an empty account.
+    sys.stdout.write(json.dumps({{"data": [], "pages": 1}}))
+    sys.exit(0)
+root = os.environ["FAKE_ROOT"]
+w = open(os.path.join(root, "canary-weight")).read().strip()
+cycle = json.loads(os.environ["FAKE_CYCLES"])[w]
+counter = os.path.join(root, "curl-count")
+n = int(open(counter).read()) if os.path.exists(counter) else 0
+open(counter, "w").write(str(n + 1))
+pick = cycle[n % len(cycle)]
+sys.stdout.write("stable\\n" if pick == "S" else "Hostname: lval-canaryapp-canary-6d9f-x2\\nIP: 10.42.0.9\\n")
+"""
+
+# 30% canary at weight 30, 100% at weight 100.
+GOOD_CYCLES = json.dumps({"30": "SSSSSSSCCC", "100": "C"})
+
+
+@pytest.fixture
+def canary_world(world: h.World) -> h.World:
+    py = sys.executable
+    h.World._write_exec(world.root / "rdc.sh", CANARY_FAKE_RDC.format(py=py))
+    (world.bin / "curl").unlink()
+    h.World._write_exec(world.bin / "curl", CANARY_FAKE_CURL.format(py=py))
+    cfg = world.root / ".config/rediacc/rediacc.json"
+    data = json.loads(cfg.read_text())
+    data["resources"]["machines"] = {"lval-k8s-1": {"ip": "203.0.113.7", "user": "root"}}
+    cfg.write_text(json.dumps(data))
+    return world
+
+
+def _canary(world: h.World, args: list[str], **env: str):
+    world.reset_log()
+    defaults = {
+        "TMPDIR": str(world.root / "tmp"),
+        "CANARY_POLL_SECONDS": "0",
+        "CANARY_POLL_ATTEMPTS": "3",
+        "FAKE_CYCLES": GOOD_CYCLES,
+    }
+    e = world.env(**{**defaults, **env})
+    return world.port(MODULE, args, e), world.calls()
+
+
+def test_canary_phase_runs_the_cli_sequence_and_proves_both_splits(canary_world: h.World) -> None:
+    p, calls = _canary(canary_world, ["canary", "--yes"], CANARY_REQUESTS="20")
+    assert p[0] == 0, p[2]
+    rdc = [c["argv"] for c in calls if c["tool"] == "rdc" and c["argv"][:1] != ["term"]]
+    assert rdc[0] == [
+        "datastore",
+        "create",
+        "lval-canaryds",
+        "-m",
+        "lval-k8s-1",
+        "--size",
+        "2G",
+        "--cluster",
+        "lval",
+    ]
+    assert rdc[1] == ["datastore", "attach", "lval-canaryds", "--to", "lval-k8s-1"]
+    assert rdc[2] == ["repo", "create", "lval-canaryapp", "--datastore", "lval-canaryds"]
+    assert rdc[3][:5] == ["repo", "sync", "upload", "lval-canaryapp", "--local"]
+    assert rdc[4] == ["repo", "up", "lval-canaryapp"]
+    assert rdc[5] == [
+        "repo",
+        "canary",
+        "create",
+        "lval-canaryapp",
+        "--image",
+        "traefik/whoami:v1.10",
+        "--port",
+        "80",
+        "--weight",
+        "30",
+        "--service",
+        "web",
+    ]
+    assert rdc[6] == ["repo", "canary", "weight", "lval-canaryapp", "--weight", "100"]
+    assert rdc[7] == ["repo", "canary", "remove", "lval-canaryapp"]
+    assert len(rdc) == 8
+    # The routes come from the control node's router, over the CLI.
+    terms = [c["argv"] for c in calls if c["tool"] == "rdc" and c["argv"][:1] == ["term"]]
+    assert terms
+    assert all(
+        t == ["term", "connect", "lval-k8s-1", "-c", "curl -s http://127.0.0.1:7111/routes.json"]
+        for t in terms
+    )
+    # CANARY_REQUESTS per weight (200 by default), every one against the control node's public IP with the route's Host header.
+    curls = [c for c in calls if c["tool"] == "curl"]
+    assert len(curls) == 40
+    assert {c["url"] for c in curls} == {"http://203.0.113.7/"}
+    assert all(c["headers"] == ["Host: web--lval-canaryapp.lval.renet.local"] for c in curls)
+    assert '"canary": 6' in p[1]
+    assert '"stable": 14' in p[1]
+    assert '"canary": 20' in p[1]
+    # The fixture tempdir is gone.
+    assert list((canary_world.root / "tmp").iterdir()) == []
+
+
+def test_canary_split_outside_the_window_exits_5(canary_world: h.World) -> None:
+    # 50% canary at weight 30 is outside 20..40 percent.
+    p, calls = _canary(
+        canary_world,
+        ["canary", "--yes"],
+        FAKE_CYCLES=json.dumps({"30": "SC"}),
+        CANARY_REQUESTS="20",
+    )
+    assert p[0] == 5
+    assert "canary split at weight 30 missed its window" in p[2]
+    assert '"canary": 10' in p[2]
+    # It stops there: no flip to 100 and no remove.
+    assert not [c for c in calls if c["tool"] == "rdc" and c["argv"][2:3] == ["weight"]]
+
+
+def test_canary_window_bounds_are_ten_points_and_exact_at_100() -> None:
+    v = m.Validation(yes=True)
+    v.canary_requests = 200
+    v.check_split(30, {"stable": 160, "canary": 40, "other": 0})  # 20%, the low edge
+    v.check_split(30, {"stable": 120, "canary": 80, "other": 0})  # 40%, the high edge
+    for counts in (
+        {"stable": 161, "canary": 39, "other": 0},
+        {"stable": 119, "canary": 81, "other": 0},
+        {"stable": 140, "canary": 59, "other": 1},  # an unanswered request fails too
+    ):
+        with pytest.raises(m.PhaseError) as exc:
+            v.check_split(30, counts)
+        assert exc.value.status == 5
+    v.check_split(100, {"stable": 0, "canary": 200, "other": 0})
+    with pytest.raises(m.PhaseError):
+        v.check_split(100, {"stable": 1, "canary": 199, "other": 0})
+
+
+def test_canary_classifies_bodies_by_the_stable_text_and_the_canary_marker() -> None:
+    v = m.Validation(yes=True)
+    assert v.canary_requests == 200
+    assert v.canary_marker == "lval-canaryapp-canary"
+    assert v.classify("stable\n") == "stable"
+    assert v.classify("Hostname: lval-canaryapp-canary-6d9f-x2\nIP: 10.42.0.9\n") == "canary"
+    assert v.classify("404 page not found\n") == "other"
+    assert v.classify("") == "other"
+
+
+def test_canary_router_that_never_splits_exits_5(canary_world: h.World) -> None:
+    p, _ = _canary(canary_world, ["canary", "--yes"], FAKE_ROUTER_WEIGHT="-1")
+    assert p[0] == 5
+    assert "never showed auto-kube-lval-lval-canaryapp-web at 70/30" in p[2]
+
+
+def test_canary_create_steps_tolerate_only_an_existing_object(canary_world: h.World) -> None:
+    p, calls = _canary(
+        canary_world,
+        ["canary", "--yes"],
+        FAKE_RDC_FAIL="repo create",
+        FAKE_RDC_FAIL_ERR='repository "lval-canaryapp" already exists',
+        CANARY_REQUESTS="20",
+    )
+    assert p[0] == 0, p[2]
+    p, calls = _canary(
+        canary_world,
+        ["canary", "--yes"],
+        FAKE_RDC_FAIL="datastore create",
+        FAKE_RDC_FAIL_ERR="machine lval-k8s-1 is unreachable",
+        FAKE_RDC_FAIL_RC="2",
+    )
+    assert p[0] == 2
+    assert "rdc datastore create failed (exit 2)" in p[2]
+    assert [c["argv"][:2] for c in calls if c["tool"] == "rdc"] == [["datastore", "create"]]
+
+
+def test_canary_refuses_without_yes_and_runs_nothing(canary_world: h.World) -> None:
+    p, calls = _canary(canary_world, ["canary"])
+    assert p[0] == 3
+    assert "'canary' is BILLABLE and needs --yes" in p[2]
+    assert not [c for c in calls if c["tool"] in ("rdc", "curl")]
+
+
+def test_idempotency_runs_the_canary_between_provision_and_destroy(canary_world: h.World) -> None:
+    (canary_world.root / ".config/rediacc/tofu/clusters/lval").mkdir(parents=True)
+    canary_world.set_routes(routes())
+    p, calls = _canary(canary_world, ["idempotency", "--yes"], CANARY_REQUESTS="20")
+    assert p[0] == 0, p[2]
+    rdc = [c["argv"][:3] for c in calls if c["tool"] == "rdc" and c["argv"][:1] != ["term"]]
+    order = [a[:2] for a in rdc]
+    assert order.index(["cluster", "create"]) < order.index(["repo", "canary"])
+    assert ["cluster", "destroy", "lval"] in rdc
+    assert order.index(["repo", "canary"]) < rdc.index(["cluster", "destroy", "lval"])

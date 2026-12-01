@@ -9,10 +9,11 @@ Phases (default `preflight plan`):
   plan         generate the cluster `main.tf.json` with the real CLI generator and run `terraform plan` (creates nothing)
   provision    [--yes] `rdc cluster create --declare-only` + `rdc cluster create`. BILLABLE
   verify       assert zero survivors in `tofu state list` and in the Linode API; exit 4 on any
+  canary       [--yes] prove `rdc repo canary` splits real traffic on the cluster (PLAN-canary-on-clusters D5): a cluster data datastore and repo on the control node, a stable fixture brought up with `rdc repo up`, `rdc repo canary create --weight 30`, 200 Host-header requests against the control node's public IP (canary share within 30 plus or minus 10 percent), `rdc repo canary weight --weight 100` (200 of 200 on the canary), then `rdc repo canary remove`; exit 5 when a split misses its window. BILLABLE (runs on provisioned instances)
   destroy      [--yes] `rdc cluster destroy --force`, verify, remove the workdir
-  idempotency  [--yes] provision -> destroy -> verify
+  idempotency  [--yes] provision -> canary -> destroy -> verify
 
-Config (environment): `CLUSTER_NAME` (default `lval`), `CLUSTER_POOLS` (default `k8s:k8s-server:2:g6-nanode-1`), `PROVIDER` (default `my-linode`), `NETWORK_CIDR` (default `10.0.0.0/24`). The Linode API token is the `apiToken` of the PROVIDER entry in `~/.config/rediacc/rediacc.json`. `rdc` is `./rdc.sh`.
+Config (environment): `CLUSTER_NAME` (default `lval`), `CLUSTER_POOLS` (default `k8s:k8s-server:2:g6-nanode-1`), `PROVIDER` (default `my-linode`), `NETWORK_CIDR` (default `10.0.0.0/24`). The canary phase reads `CANARY_REPO` (default `<cluster>-canaryapp`), `CANARY_DATASTORE` (default `<cluster>-canaryds`), `CANARY_DATASTORE_SIZE` (default `2G`), `CANARY_SERVICE` (default `web`, the stable fixture's Service), `CANARY_IMAGE` (default `traefik/whoami:v1.10`), `CANARY_PORT` (default `80`), `CANARY_MARKER` (default `<repo>-canary`, the canary set name, which the whoami body carries in its Hostname line), `CANARY_REQUESTS` (default `200`), `CANARY_POLL_SECONDS` (default `3`) and `CANARY_POLL_ATTEMPTS` (default `60`). The control node is the cluster's `controlNode`, else `<cluster>-<first k8s-server pool>-1`, and its public IP is that machine's `ip` in the config. The Linode API token is the `apiToken` of the PROVIDER entry in `~/.config/rediacc/rediacc.json`. `rdc` is `./rdc.sh`.
 
 RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in `tests/test_ops_linode_cluster_validation.py` that fails on the bash behaviour).
 
@@ -32,11 +33,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 from rediacc_ci import paths
 from rediacc_ci.core import curl_stdin
 
-PHASES = ("preflight", "plan", "provision", "verify", "destroy", "idempotency")
+PHASES = ("preflight", "plan", "provision", "canary", "verify", "destroy", "idempotency")
 API = "https://api.linode.com/v4"
 CAMPAIGN_PREFIXES = ("rediacc", "linode", "lval")
 HELP = __doc__ or ""
@@ -77,6 +79,17 @@ class Validation:
         self.tofu_dir = home / ".config" / "rediacc" / "tofu" / "clusters" / self.cluster
         self.home = home
         self.token = ""
+        self.canary_repo = os.environ.get("CANARY_REPO") or "%s-canaryapp" % self.cluster
+        self.canary_datastore = os.environ.get("CANARY_DATASTORE") or "%s-canaryds" % self.cluster
+        self.canary_datastore_size = os.environ.get("CANARY_DATASTORE_SIZE") or "2G"
+        self.canary_service = os.environ.get("CANARY_SERVICE") or "web"
+        self.canary_image = os.environ.get("CANARY_IMAGE") or "traefik/whoami:v1.10"
+        self.canary_port = os.environ.get("CANARY_PORT") or "80"
+        default_marker = "%s-canary" % self.canary_repo.replace(":", "-")
+        self.canary_marker = os.environ.get("CANARY_MARKER") or default_marker
+        self.canary_requests = int(os.environ.get("CANARY_REQUESTS") or "200")
+        self.canary_poll_seconds = float(os.environ.get("CANARY_POLL_SECONDS") or "3")
+        self.canary_poll_attempts = int(os.environ.get("CANARY_POLL_ATTEMPTS") or "60")
 
     # ------------------------------------------------------------------ Linode API
 
@@ -331,13 +344,276 @@ class Validation:
         shutil.rmtree(self.tofu_dir, ignore_errors=True)
         log("Per-cluster tofu workdir removed: %s" % self.tofu_dir)
 
+    # ------------------------------------------------------------------ canary (D5)
+
+    def control_node(self) -> tuple[str, str]:
+        """The cluster's control machine and its public IP, read from the config the CLI wrote at provision."""
+        try:
+            cfg = json.loads(self.config_json.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cfg = {}
+        resources = cfg.get("resources") if isinstance(cfg, dict) else None
+        resources = resources if isinstance(resources, dict) else {}
+        cluster = (resources.get("clusters") or {}).get(self.cluster) or {}
+        control = cluster.get("controlNode") if isinstance(cluster, dict) else None
+        if not control:
+            server = next(
+                (
+                    spec.split(":")[0]
+                    for spec in self.pools.split(",")
+                    if spec.split(":")[1:2] in (["k8s-server"], ["hyperconverged"])
+                ),
+                None,
+            )
+            if server is None:
+                raise PhaseError(
+                    1, "cluster '%s' has no k8s-server pool in %s" % (self.cluster, self.pools)
+                )
+            control = "%s-%s-1" % (self.cluster, server)
+        machine = (resources.get("machines") or {}).get(control) or {}
+        ip = machine.get("ip") if isinstance(machine, dict) else None
+        if not ip:
+            raise PhaseError(1, "control node '%s' has no ip in %s" % (control, self.config_json))
+        return str(control), str(ip)
+
+    def _rdc_tolerating_exists(self, argv: list[str], what: str) -> None:
+        """Run an rdc create step; a non-zero exit is tolerated only when the output says the object exists (a rerun after a partial canary phase)."""
+        proc = subprocess.run([self.rdc, *argv], capture_output=True, text=True, check=False)
+        sys.stdout.write(proc.stdout)
+        sys.stderr.write(proc.stderr)
+        output = (proc.stdout + proc.stderr).lower()
+        if proc.returncode != 0 and "exist" not in output and "already attached" not in output:
+            raise PhaseError(proc.returncode, "%s failed (exit %d)" % (what, proc.returncode))
+
+    def _canary_fixture(self, work: pathlib.Path) -> None:
+        """The stable fixture: one restricted-PSA-compliant busybox httpd Deployment that answers `stable`, behind the routable Service the canary splits."""
+        (work / "manifests").mkdir(parents=True)
+        (work / "Rediaccfile").write_text(CANARY_REDIACCFILE, encoding="utf-8")
+        (work / "manifests" / "app.yaml").write_text(
+            CANARY_STABLE_MANIFEST.replace("@SERVICE@", self.canary_service), encoding="utf-8"
+        )
+
+    def _routes(self, control: str) -> dict:
+        proc = subprocess.run(
+            [
+                self.rdc,
+                "term",
+                "connect",
+                control,
+                "-c",
+                "curl -s http://127.0.0.1:%d/routes.json" % ROUTER_PORT,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        out = proc.stdout
+        start = out.find("{")
+        if proc.returncode != 0 or start < 0:
+            return {}
+        try:
+            body = json.loads(out[start:])
+        except ValueError:
+            return {}
+        http = body.get("http") if isinstance(body, dict) else None
+        return http if isinstance(http, dict) else {}
+
+    def _await_split(self, control: str, weight: int) -> str:
+        """Poll the control node's router until the stable route is the expected weighted split; return the route's Host."""
+        stable = "auto-kube-%s-%s-%s" % (self.cluster, self.canary_repo, self.canary_service)
+        want = [100 - weight, weight]
+        seen: list = []
+        for attempt in range(self.canary_poll_attempts):
+            if attempt:
+                time.sleep(self.canary_poll_seconds)
+            http = self._routes(control)
+            svc = (http.get("services") or {}).get(stable) or {}
+            weighted = (svc.get("weighted") or {}) if isinstance(svc, dict) else {}
+            parts = weighted.get("services") or []
+            by = {p.get("name"): p.get("weight") for p in parts if isinstance(p, dict)}
+            seen = [by.get(stable + "-stable"), by.get(stable + "-canary")]
+            if seen == want:
+                rule = ((http.get("routers") or {}).get(stable + "-http") or {}).get("rule", "")
+                host = rule.split("`")[1] if rule.count("`") >= 2 else ""
+                if not host:
+                    raise PhaseError(5, "router %s-http carries no Host rule" % stable)
+                return host
+        raise PhaseError(
+            5,
+            "the router on %s never showed %s at %d/%d (last seen %s)"
+            % (control, stable, want[0], want[1], seen),
+        )
+
+    def classify(self, body: str) -> str:
+        text = body.strip()
+        if text == "stable":
+            return "stable"
+        if self.canary_marker in text:
+            return "canary"
+        return "other"
+
+    def _count(self, ip: str, host: str) -> dict[str, int]:
+        counts = {"stable": 0, "canary": 0, "other": 0}
+        for _ in range(self.canary_requests):
+            proc = subprocess.run(
+                ["curl", "-s", "-m", "5", "-H", "Host: %s" % host, "http://%s/" % ip],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            counts[self.classify(proc.stdout) if proc.returncode == 0 else "other"] += 1
+        return counts
+
+    def check_split(self, weight: int, counts: dict[str, int]) -> None:
+        """Every request answered by one of the two backends, and the canary share within plus or minus 10 points of the weight (exact at 0 and 100)."""
+        n = self.canary_requests
+        canary = counts.get("canary", 0)
+        answered = counts.get("stable", 0) + canary
+        if weight in (0, 100):
+            low = high = n * weight // 100
+        else:
+            low, high = n * (weight - 10) / 100, n * (weight + 10) / 100
+        if answered != n or not low <= canary <= high:
+            raise PhaseError(
+                5,
+                "canary split at weight %d missed its window: %s of %d requests (canary must be %s..%s)"
+                % (weight, json.dumps(counts, sort_keys=True), n, low, high),
+            )
+
+    def _split(self, control: str, ip: str, weight: int) -> None:
+        host = self._await_split(control, weight)
+        counts = self._count(ip, host)
+        log(
+            "Canary split at weight %d via %s (Host %s): %s"
+            % (weight, ip, host, json.dumps(counts, sort_keys=True))
+        )
+        self.check_split(weight, counts)
+
+    def phase_canary(self) -> None:
+        self._require_yes("canary")
+        control, ip = self.control_node()
+        repo = self.canary_repo
+        log(
+            "Canary on cluster '%s': control node %s (%s), repo %s"
+            % (self.cluster, control, ip, repo)
+        )
+        work = pathlib.Path(tempfile.mkdtemp())
+        try:
+            self._canary_fixture(work)
+            self._rdc_tolerating_exists(
+                [
+                    "datastore",
+                    "create",
+                    self.canary_datastore,
+                    "-m",
+                    control,
+                    "--size",
+                    self.canary_datastore_size,
+                    "--cluster",
+                    self.cluster,
+                ],
+                "rdc datastore create",
+            )
+            self._rdc_tolerating_exists(
+                ["datastore", "attach", self.canary_datastore, "--to", control],
+                "rdc datastore attach",
+            )
+            self._rdc_tolerating_exists(
+                ["repo", "create", repo, "--datastore", self.canary_datastore], "rdc repo create"
+            )
+            self._run(
+                [self.rdc, "repo", "sync", "upload", repo, "--local", str(work)],
+                what="rdc repo sync upload",
+            )
+            self._run([self.rdc, "repo", "up", repo], what="rdc repo up")
+            self._run(
+                [
+                    self.rdc,
+                    "repo",
+                    "canary",
+                    "create",
+                    repo,
+                    "--image",
+                    self.canary_image,
+                    "--port",
+                    self.canary_port,
+                    "--weight",
+                    "30",
+                    "--service",
+                    self.canary_service,
+                ],
+                what="rdc repo canary create",
+            )
+            self._split(control, ip, 30)
+            self._run(
+                [self.rdc, "repo", "canary", "weight", repo, "--weight", "100"],
+                what="rdc repo canary weight",
+            )
+            self._split(control, ip, 100)
+            self._run([self.rdc, "repo", "canary", "remove", repo], what="rdc repo canary remove")
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        log("Canary proven on cluster '%s': 30 then 100." % self.cluster)
+
     def phase_idempotency(self) -> None:
         self._require_yes("idempotency")
-        log("Idempotency loop: bare provision -> destroy -> verify")
+        log("Idempotency loop: bare provision -> canary -> destroy -> verify")
         self.phase_provision()
+        self.phase_canary()
         self.phase_destroy()
         log("Idempotency loop complete: clean create/destroy with zero orphans.")
 
+
+ROUTER_PORT = 7111
+
+CANARY_REDIACCFILE = """#!/usr/bin/env bash
+up() { :; }
+down() { :; }
+health() { exit 0; }
+"""
+
+CANARY_STABLE_MANIFEST = """apiVersion: v1
+kind: Service
+metadata:
+  name: @SERVICE@
+  annotations:
+    rediacc.service_port: "8080"
+spec:
+  selector:
+    app: @SERVICE@
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: @SERVICE@
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: @SERVICE@
+  template:
+    metadata:
+      labels:
+        app: @SERVICE@
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: httpd
+          image: busybox:1.36
+          command: ["sh", "-c", "mkdir -p /tmp/www && echo stable > /tmp/www/index.html && exec httpd -f -p 8080 -h /tmp/www"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+"""
 
 HARNESS = """import { readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
