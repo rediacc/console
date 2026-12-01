@@ -190,6 +190,28 @@ export { hkdfDeriveKey, hkdfDeriveRaw, hkdfDeriveRawFromKey } from './hkdf.js';
 export { hmacCompute, hmacVerify } from './hmac.js';
 // Triple-layer encryption
 export { configDecrypt, configEncrypt, orgDecrypt, orgEncrypt } from './layers.js';
+// Member keys: per-member X25519 pairs wrapped under the member's slots, CEK seals, codes (Design C1)
+export type {
+  CekSealContext,
+  MemberKeyPair,
+  MemberKeyWrapContext,
+} from './member-key.js';
+export {
+  CEK_SEAL_BINDING,
+  cekSealBinding,
+  generateMemberKeyPair,
+  importMemberPublicKey,
+  MEMBER_CODE_DOMAIN,
+  MEMBER_KEY_WRAP_INFO,
+  MemberKeySlotRefError,
+  memberKeySlotRef,
+  memberKeyWrapAad,
+  memberVerificationCode,
+  openCekSeal,
+  sealCekToMember,
+  unwrapMemberPrivateKey,
+  wrapMemberPrivateKey,
+} from './member-key.js';
 // Policy record (its own record under the CEK, PLAN-rmcp-policy-record.md Design 1)
 export type {
   PolicyKey,
