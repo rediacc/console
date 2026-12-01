@@ -162,6 +162,18 @@ describe('ConsoleAuditEventSchema', () => {
     expect(parse('console.feedback.sent', sent)).toBe(true);
     expect(parse('console.feedback.sent', { ...sent, digest: 'xyz' })).toBe(false);
     expect(parse('console.feedback.sent', { ...sent, message: 'text' })).toBe(false);
+    const shared = {
+      source: 'share',
+      feedbackId: 'f-2',
+      fingerprint: 'abc',
+      digest: 'b'.repeat(64),
+      finding: 'feedback.turn-failed',
+      messageLength: 40,
+    };
+    expect(parse('console.feedback.sent', shared)).toBe(true);
+    expect(parse('console.feedback.sent', { ...shared, finding: null })).toBe(true);
+    expect(parse('console.feedback.sent', { ...shared, message: 'text' })).toBe(false);
+    expect(parse('console.feedback.sent', { ...shared, finding: 'advisory-exposed' })).toBe(false);
   });
 
   it('a feedback event takes the longest run id the run index keeps, and no longer', () => {

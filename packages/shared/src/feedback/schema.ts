@@ -154,3 +154,26 @@ export const consoleFeedbackDeclineRequestSchema = z.object({ runId: z.string().
 type ConsoleFeedbackDeclineRequest = z.infer<typeof consoleFeedbackDeclineRequestSchema>;
 
 export type { ConsoleFeedbackDeclineRequest };
+
+/**
+ * Share feedback from the composer (agent/plans/PLAN-ai-security-fixes-mobile.md Design I1-I3).
+ * The request carries the report text the user edited and, when a failure prompted it, the
+ * `feedback` finding code. The worker masks secrets in the text and returns the exact body with its
+ * digest; send repeats the request with that digest and refuses a body that changed since.
+ */
+export const SHARE_FEEDBACK_FINDINGS = ['feedback.crash', 'feedback.turn-failed'] as const;
+
+export const shareFeedbackPreviewRequestSchema = z.object({
+  message: z.string().trim().min(1).max(FEEDBACK_LIMITS.message),
+  finding: z.enum(SHARE_FEEDBACK_FINDINGS).optional(),
+});
+type ShareFeedbackPreviewRequest = z.infer<typeof shareFeedbackPreviewRequestSchema>;
+
+export type { ShareFeedbackPreviewRequest };
+
+export const shareFeedbackSendRequestSchema = shareFeedbackPreviewRequestSchema.extend({
+  digest: z.string().regex(/^[0-9a-f]{64}$/),
+});
+type ShareFeedbackSendRequest = z.infer<typeof shareFeedbackSendRequestSchema>;
+
+export type { ShareFeedbackSendRequest };

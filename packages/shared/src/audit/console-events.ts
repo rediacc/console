@@ -200,10 +200,20 @@ const anonymousNoteSent = z.strictObject({
   ...aiContextNoteShape,
 });
 
+// A report shared from the composer (PLAN-ai-security-fixes-mobile Design I3): the row, its digest, the `feedback` finding that prompted it, and the text's length, never the text.
+const sharedReportSent = z.strictObject({
+  source: z.literal('share'),
+  feedbackId: z.string().min(1).max(100),
+  fingerprint: z.string().min(1).max(128),
+  digest,
+  finding: z.enum(['feedback.crash', 'feedback.turn-failed']).nullable(),
+  messageLength: z.number().int().min(0),
+});
+
 const feedbackSent = z.strictObject({
   ...envelope,
   type: z.literal('console.feedback.sent'),
-  data: z.union([bugReportSent, namedNoteSent, anonymousNoteSent]),
+  data: z.union([bugReportSent, namedNoteSent, anonymousNoteSent, sharedReportSent]),
 });
 
 // A declined offer: who, and which run for a bug report or `source: 'ai-context'` for a note; a decline carries no draft, so there is no text to leave out.
