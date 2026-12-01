@@ -52,6 +52,13 @@ skipped outright. Only an ADOPTED plan (its Owner line reads `(adopted from <pre
 So when the output lists open plans, or the handed-off next action names a plan file or plan box ids, ask in one more `AskUserQuestion` (`multiSelect: true`, `header: "Adopt plans"`, one option per plan with its status and open/ticked counts, nothing pre-selected), then run `worklist.py --migrate "$ME" --plan <path> [<path>...]` for the chosen ones and commit the edited plan files
 by name. Adopting a plan is the statement that this session is executing it, and the hook holds the session to that.
 
+## Every idle session at once: `--all`
+
+    python3 .claude/hooks/stop/worklist.py --migrate "$ME" --all [--plans]
+
+`--all` moves every candidate the `--candidates` listing returns, with no question, and `--plans` also adopts each open plan those candidates own through the same refusals as `--plan`. A session LIVE on this machine is never in the listing and is refused at the move, and a second run moves nothing. `/writers-now` runs `--all --plans` as its step 0a (operator order 2026-12-01), so a round owns every idle session's work as one session.
+The per-prefix question above stays the manual path: running `/migrate` by hand still lists, asks, and moves only the named prefixes.
+
 ## What it does and does not touch
 
 | moved | left alone |
@@ -59,9 +66,9 @@ by name. Adopting a plan is the statement that this session is executing it, and
 | `[ ]` open items | `[x]` done items (history) |
 | `[>]` in-flight, **lease reset** | the predecessor's STATE.md (a peer's document) |
 | `[?]` deferrals, **DEFAULT window preserved** | |
-| nothing at all, unless `--plan <path>` names it | the predecessor's committed plans |
+| nothing at all, unless `--plan <path>` names it or `--all --plans` runs | the predecessor's committed plans |
 
-`--plan <path> [<path>...]` is the ONLY thing here that writes a peer's plan, and it writes only the paths it is handed. It re-stamps that plan's `Owner:` line to this session inside the header's first ten lines, sets an existing `Updated:` line to today, and touches no `- [ ]` or `- [x]` line, so `check:ci-plan-boxes` A0 signatures and A1 never-deleted stay byte-identical.
+`--plan <path> [<path>...]` and `--all --plans` are the only things here that write a peer's plan: the first writes only the paths it is handed, the second only the open plans of the candidates it moved. It re-stamps that plan's `Owner:` line to this session inside the header's first ten lines, sets an existing `Updated:` line to today, and touches no `- [ ]` or `- [x]` line, so `check:ci-plan-boxes` A0 signatures and A1 never-deleted stay byte-identical.
 It refuses a finished status and refuses a plan with no open boxes, and says so instead of writing. Run `npm run check:ci-plan-record -- --update` afterwards, which the command itself asks for on every successful rewrite: the census keys freshness on byte size, so an un-regenerated `agent/INDEX.md` puts a staleness banner on the next SessionStart.
 
 The lease is reset rather than carried because its worker was a background task of the previous session, on the previous machine. Re-leasing would claim a live worker that cannot exist and stop the liveness ladder from ever asking about it. The deferral's `upd` stamp IS carried, so a `[?]` whose default was twenty minutes from executing still has twenty minutes, not a fresh window.

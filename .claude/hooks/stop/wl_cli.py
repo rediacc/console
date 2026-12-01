@@ -2464,7 +2464,7 @@ def _migrate_cli(argv):
 
     RE-TAG, chosen by the operator over an alias, and the consequence is the point: after the move the items belong to the session that ran the verb, so the Stop hook blocks on them exactly as it would on work that session typed itself. The originals are ticked with a note naming the new id; nothing is deleted, and the log still says who did the work.
 
-    NOTHING MOVES WITHOUT A NAMED PREDECESSOR. There is no `--all`: the listing is one command and the move is another, because "continue everything found" is precisely the shape that would sweep up a colleague's session.
+    NOTHING MOVES WITHOUT A NAMED PREDECESSOR OR `--all`. The manual /migrate path lists and asks, because "continue everything found" is the shape that would sweep up a colleague's session. `--all [--plans]` is that sweep on purpose (operator order 2026-12-01, run by /writers-now step 0a): invoking it is the consent, and the liveness check still excludes every session LIVE on this machine.
     """
     if len(argv) < 2:
         sys.stderr.write(M.CLI_MIGRATE_USAGE)
@@ -2546,77 +2546,46 @@ def _migrate_cli(argv):
         if not paths:
             sys.stderr.write(M.CLI_MIGRATE_USAGE)
             sys.exit(2)
-        import wl_checks as WC
-        import wl_planfile as PF
+        _migrate_adopt_plans(root, me, paths)
+        return
 
-        updated_re = re.compile(r"^(\*{0,2}Updated\*{0,2}:\s*)\d{4}-\d{2}-\d{2}", re.MULTILINE)
-        today = time.strftime("%Y-%m-%d", time.gmtime())
-        any_written = False
-        for rel in paths:
-            path = pathlib.Path(root) / rel
+    if rest and rest[0] == "--all":
+        # INVOKING IT IS THE CONSENT (operator order 2026-12-01: /writers-now owns every idle session's work as one session). The candidate listing is the same one --candidates prints, so a session LIVE on this machine is never in it, and S.migrate_items re-checks liveness at the move and refuses anyway.
+        flags = rest[1:]
+        if any(f != "--plans" for f in flags):
+            sys.stderr.write(M.CLI_MIGRATE_USAGE)
+            sys.exit(2)
+        with_plans = "--plans" in flags
+        cands = S.migrate_candidates(worklist, fold, me, projects)
+        if not cands:
+            print("migrate --all: no idle session has remaining work; nothing moved")
+            return
+        total_moved, plan_paths, adopted = 0, [], 0
+        for c in cands:
+            prev = c["prefix"]
             try:
-                text = path.read_text(encoding="utf-8")
-            except OSError as exc:
-                print("cannot read %s: %s" % (rel, exc))
-                continue
-            lines = text.splitlines()
-            head = "\n".join(lines[: WC.PLAN_HEADER_LINES])
-            sm = WC.PLAN_STATUS_RE.search(head) or WC.PLAN_STATUS_INLINE_RE.search(head)
-            status = sm.group(1).lower() if sm else "UNKNOWN"
-            if status in PF.FINISHED_STATES:
-                print("refused: %s is Status: %s (finished); nothing to adopt" % (rel, status))
-                continue
-            open_n = len(re.findall(r"^- \[ \]", text, re.MULTILINE))
-            if open_n == 0:
-                print("refused: %s has no open boxes" % rel)
-                continue
-            owner = WC.plan_owner(root, rel)
-            if owner == me:
-                print("%s already belongs to %s; nothing changed" % (rel, me))
-                continue
-            om = WC.PLAN_OWNER_RE.search(head)
-            if not om:
-                print(
-                    "refused: %s has no Owner: line in its first %d header lines"
-                    % (rel, WC.PLAN_HEADER_LINES)
+                total_moved += _migrate_move(
+                    worklist, fold, me, prev, projects, root, plan_hint=not with_plans
                 )
+            except ValueError as exc:
+                print("skipped %s: %s" % (prev, exc))
                 continue
-            owner_idx = head.count("\n", 0, om.start())
-            lines[owner_idx] = PF.ADOPTED_OWNER_FMT % (
-                me[:8],
-                (owner or "unowned")[:8],
-                today,
+            if with_plans:
+                plan_paths.extend(p["rel"] for p in (c.get("plans") or []))
+            fold = S.load(worklist, sync=False)
+        if plan_paths:
+            print()
+            adopted = _migrate_adopt_plans(root, me, plan_paths)
+        print(
+            "\nmigrate --all: %d item(s) moved from %d session(s)%s"
+            % (
+                total_moved,
+                len(cands),
+                (", %d plan(s) adopted" % adopted) if with_plans else "",
             )
-            new_head = "\n".join(lines[: WC.PLAN_HEADER_LINES])
-            um = updated_re.search(new_head)
-            if um:
-                lines[new_head.count("\n", 0, um.start())] = updated_re.sub(
-                    r"\g<1>%s" % today, lines[new_head.count("\n", 0, um.start())]
-                )
-            path.write_text(
-                "\n".join(lines) + ("\n" if text.endswith("\n") else ""), encoding="utf-8"
-            )
-            print("adopted %s (was %s, %d open box(es))" % (rel, owner or "unowned", open_n))
-            _graph = _dep_graph(root)
-            if _graph is not None and rel in _graph.plans and _graph.roots(rel):
-                _roots = tuple(_graph.roots(rel))
-                _deps = PD.ItemDeps(
-                    rel.rsplit("/", 1)[-1],
-                    rel,
-                    _roots,
-                    {},
-                    {r: tuple(_graph.chain(rel, r)) for r in _roots},
-                    False,
-                )
-                for _r, _c, _st, _b in _dep_describe(root, _deps):
-                    print(
-                        M.CLI_DEPS_NOTE
-                        % {"what": rel, "chain": _c, "root": _r, "status": _st, "box": _b},
-                        file=sys.stderr,
-                    )
-            any_written = True
-        if any_written:
-            print("\nnow: npm run check:ci-plan-record -- --update")
+        )
+        if total_moved or adopted:
+            print("now: commit agent/worklist/%s.jsonl and any adopted plan file by name." % me[:8])
         return
 
     total_moved = 0
@@ -2625,49 +2594,134 @@ def _migrate_cli(argv):
             sys.stderr.write("not a session prefix: %s\n" % prev)
             sys.exit(2)
         try:
-            moved, refused = S.migrate_items(worklist, fold, me, prev, projects)
+            total_moved += _migrate_move(worklist, fold, me, prev, projects, root)
         except ValueError as exc:
             sys.stderr.write("REFUSED (%s): %s\n" % (prev, exc))
             sys.exit(2)
-        if not moved:
-            print("nothing left to migrate from %s (%d already migrated)" % (prev, len(refused)))
-        else:
-            print("migrated %d item(s) from %s:" % (len(moved), prev))
-            for old, new, st in moved:
-                print("  [%s] #%s -> #%s" % (st, old, new))
-            if refused:
-                print("  skipped %d already-migrated item(s)" % len(refused))
-        # THE PREDECESSOR'S NEXT ACTION, printed rather than merged: its STATE.md is a peer's document, which this session reads and never writes. The section is quoted whole -- the operator asked for the next action to come across, and a one-line lead is not that.
-        #
-        # This runs REGARDLESS of whether an item moved. A session that ticks every worklist item before dying has nothing for the branch above to move, but its STATE.md can still name the one thing that actually matters -- an earlier version of this function `continue`d past this block on exactly that "nothing moved" path, so naming a zero-item predecessor here printed nothing at all: the one case the whole verb exists for was also the one case it stayed silent on.
-        section = S.agent_next_action(root, prev)
-        if section:
-            print("\n  HANDED OFF NEXT ACTION from %s (agent/%s/STATE.md):" % (prev, prev))
-            for line in section.splitlines():
-                print("    %s" % line)
-        # A STORE MIGRATION MUST NOT SILENTLY REWRITE A COMMITTED DOCUMENT: the skill's own rule is that a predecessor's STATE.md is left alone as a peer's document, and a plan file is the same kind of document with a stronger claim to it (it is CI-gated). Print the exact command instead.
-        prev_plans = S.plan_candidates(root).get(prev) or []
-        if prev_plans:
-            print(
-                "\n  %s also owns %d open plan(s), not moved by this command:"
-                % (prev, len(prev_plans))
-            )
-            for p in prev_plans:
-                print(
-                    "    PLAN %s  [%s]  %d open / %d ticked"
-                    % (p["rel"], p["status"], p["open"], p["ticked"])
-                )
-            print(
-                "  adopt one:  worklist.py --migrate %s --plan %s"
-                % (me, " ".join(p["rel"] for p in prev_plans))
-            )
-        total_moved += len(moved)
         fold = S.load(worklist, sync=False)
     if total_moved:
         print(
             "\nnow: worklist.py --list --open %s, fold the handed-off next action into "
             "your own STATE.md, and commit agent/worklist/%s.jsonl by name." % (me, me[:8])
         )
+
+
+def _migrate_adopt_plans(root, me, paths):
+    """Re-stamp each named plan's Owner: line to `me`; returns how many files were written.
+
+    Shared by `--plan <path>...` and `--all --plans`, so both refuse a finished or box-free plan by the same code.
+    """
+    import wl_checks as WC
+    import wl_planfile as PF
+
+    updated_re = re.compile(r"^(\*{0,2}Updated\*{0,2}:\s*)\d{4}-\d{2}-\d{2}", re.MULTILINE)
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    written = 0
+    for rel in paths:
+        path = pathlib.Path(root) / rel
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            print("cannot read %s: %s" % (rel, exc))
+            continue
+        lines = text.splitlines()
+        head = "\n".join(lines[: WC.PLAN_HEADER_LINES])
+        sm = WC.PLAN_STATUS_RE.search(head) or WC.PLAN_STATUS_INLINE_RE.search(head)
+        status = sm.group(1).lower() if sm else "UNKNOWN"
+        if status in PF.FINISHED_STATES:
+            print("refused: %s is Status: %s (finished); nothing to adopt" % (rel, status))
+            continue
+        open_n = len(re.findall(r"^- \[ \]", text, re.MULTILINE))
+        if open_n == 0:
+            print("refused: %s has no open boxes" % rel)
+            continue
+        owner = WC.plan_owner(root, rel)
+        if owner == me:
+            print("%s already belongs to %s; nothing changed" % (rel, me))
+            continue
+        om = WC.PLAN_OWNER_RE.search(head)
+        if not om:
+            print(
+                "refused: %s has no Owner: line in its first %d header lines"
+                % (rel, WC.PLAN_HEADER_LINES)
+            )
+            continue
+        owner_idx = head.count("\n", 0, om.start())
+        lines[owner_idx] = PF.ADOPTED_OWNER_FMT % (
+            me[:8],
+            (owner or "unowned")[:8],
+            today,
+        )
+        new_head = "\n".join(lines[: WC.PLAN_HEADER_LINES])
+        um = updated_re.search(new_head)
+        if um:
+            lines[new_head.count("\n", 0, um.start())] = updated_re.sub(
+                r"\g<1>%s" % today, lines[new_head.count("\n", 0, um.start())]
+            )
+        path.write_text("\n".join(lines) + ("\n" if text.endswith("\n") else ""), encoding="utf-8")
+        print("adopted %s (was %s, %d open box(es))" % (rel, owner or "unowned", open_n))
+        _graph = _dep_graph(root)
+        if _graph is not None and rel in _graph.plans and _graph.roots(rel):
+            _roots = tuple(_graph.roots(rel))
+            _deps = PD.ItemDeps(
+                rel.rsplit("/", 1)[-1],
+                rel,
+                _roots,
+                {},
+                {r: tuple(_graph.chain(rel, r)) for r in _roots},
+                False,
+            )
+            for _r, _c, _st, _b in _dep_describe(root, _deps):
+                print(
+                    M.CLI_DEPS_NOTE
+                    % {"what": rel, "chain": _c, "root": _r, "status": _st, "box": _b},
+                    file=sys.stderr,
+                )
+        written += 1
+    if written:
+        print("\nnow: npm run check:ci-plan-record -- --update")
+    return written
+
+
+def _migrate_move(worklist, fold, me, prev, projects, root, plan_hint=True):
+    """Move one predecessor's remaining items to `me` and print the report; returns the moved count.
+
+    Raises ValueError (from `S.migrate_items`) for a LIVE session, for `me` itself, or for a prefix with no events; the caller decides whether that ends the run (a named prefix) or skips one candidate (`--all`).
+    `plan_hint=False` drops the "adopt one:" hint, for `--all --plans`, which adopts those plans itself.
+    """
+    moved, refused = S.migrate_items(worklist, fold, me, prev, projects)
+    if not moved:
+        print("nothing left to migrate from %s (%d already migrated)" % (prev, len(refused)))
+    else:
+        print("migrated %d item(s) from %s:" % (len(moved), prev))
+        for old, new, st in moved:
+            print("  [%s] #%s -> #%s" % (st, old, new))
+        if refused:
+            print("  skipped %d already-migrated item(s)" % len(refused))
+    # THE PREDECESSOR'S NEXT ACTION, printed rather than merged: its STATE.md is a peer's document, which this session reads and never writes. The section is quoted whole -- the operator asked for the next action to come across, and a one-line lead is not that.
+    #
+    # This runs REGARDLESS of whether an item moved. A session that ticks every worklist item before dying has nothing for the branch above to move, but its STATE.md can still name the one thing that actually matters -- an earlier version of this function `continue`d past this block on exactly that "nothing moved" path, so naming a zero-item predecessor here printed nothing at all: the one case the whole verb exists for was also the one case it stayed silent on.
+    section = S.agent_next_action(root, prev)
+    if section:
+        print("\n  HANDED OFF NEXT ACTION from %s (agent/%s/STATE.md):" % (prev, prev))
+        for line in section.splitlines():
+            print("    %s" % line)
+    # A STORE MIGRATION MUST NOT SILENTLY REWRITE A COMMITTED DOCUMENT: the skill's own rule is that a predecessor's STATE.md is left alone as a peer's document, and a plan file is the same kind of document with a stronger claim to it (it is CI-gated). Print the exact command instead.
+    prev_plans = (S.plan_candidates(root).get(prev) or []) if plan_hint else []
+    if prev_plans:
+        print(
+            "\n  %s also owns %d open plan(s), not moved by this command:" % (prev, len(prev_plans))
+        )
+        for p in prev_plans:
+            print(
+                "    PLAN %s  [%s]  %d open / %d ticked"
+                % (p["rel"], p["status"], p["open"], p["ticked"])
+            )
+        print(
+            "  adopt one:  worklist.py --migrate %s --plan %s"
+            % (me, " ".join(p["rel"] for p in prev_plans))
+        )
+    return len(moved)
 
 
 def _adopt_cli(argv):

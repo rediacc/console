@@ -822,3 +822,68 @@ def test_210_plan_adoption_refuses_a_finished_or_box_free_plan(wl):
         assert path.read_text(encoding="utf-8") == text, "%s was rewritten despite the refusal" % (
             path.name
         )
+
+
+def test_211_migrate_all_moves_every_idle_candidate_and_never_a_live_one(wl):
+    """`--all` is the sweep /writers-now step 0a runs (operator order 2026-12-01): every idle session's work becomes this session's in one command.
+
+    The live peer is the control: without it, a verb that ignored liveness would pass the two idle assertions too.
+    """
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "idleaaa1", "(idleaaa1) first idle peer's work")
+    mig_peer(wl, "idlebbb2", "(idlebbb2) second idle peer's work")
+    mig_peer(wl, "livepeer", "(livepeer) work of a running session")
+    wl.stem(".lastevent-livepeer.json").write_text("", encoding="utf-8")  # fresh: live
+
+    out = mig(wl, "--all")
+    assert "migrated 1 item(s) from idleaaa1" in out, out[:600]
+    assert "migrated 1 item(s) from idlebbb2" in out, out[:600]
+    assert "livepeer" not in out, "a LIVE session was swept by --all:\n%s" % out[:600]
+    assert "migrate --all: 2 item(s) moved" in out, out[:600]
+    mine = wl.cli("--list", "--open", "deadbeef").out
+    assert "first idle peer's work" in mine, mine[:600]
+    assert "second idle peer's work" in mine, mine[:600]
+    assert "work of a running session" not in mine, "the live peer's item became mine"
+
+    again = mig(wl, "--all")
+    assert "migrated" not in again.replace("already migrated", ""), (
+        "a second --all moved work again:\n%s" % again[:600]
+    )
+    assert "0 item(s) moved" in again or "nothing moved" in again, again[:600]
+
+
+def test_212_migrate_all_plans_adopts_open_plans_and_skips_finished_and_live(wl):
+    """`--all --plans` adopts every open plan an idle candidate owns, through the same refusals `--plan` applies."""
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "cafe1234", "an idle peer item")
+    open_plan = plant_plan(wl, "sweep-open", "cafe1234", status="ready", open_boxes=2)
+    done_plan = plant_plan(wl, "sweep-done", "cafe1234", status="done", open_boxes=2)
+    live_plan = plant_plan(wl, "sweep-live", "beef0001", status="ready", open_boxes=2)
+    wl.brief_other("beef0001")
+    done_before = done_plan.read_text(encoding="utf-8")
+    live_before = live_plan.read_text(encoding="utf-8")
+
+    out = mig(wl, "--all", "--plans")
+    assert "adopted agent/plans/PLAN-sweep-open.md (was cafe1234, 2 open box(es))" in out, out[:800]
+    assert "adopt one:" not in out, "--plans printed the manual hint instead of adopting:\n%s" % out
+    assert "1 plan(s) adopted" in out, out[:800]
+    owner = import_wl("wl_checks").plan_owner(str(wl.proj), "agent/plans/PLAN-sweep-open.md")
+    assert owner == "deadbeef", "the open plan still resolves to %r" % owner
+    assert open_plan.read_text(encoding="utf-8") != done_before
+    assert done_plan.read_text(encoding="utf-8") == done_before, "a finished plan was rewritten"
+    assert live_plan.read_text(encoding="utf-8") == live_before, "a LIVE session's plan was adopted"
+
+    after = open_plan.read_text(encoding="utf-8")
+    again = mig(wl, "--all", "--plans")
+    assert "adopted agent/plans" not in again, "a second run adopted again:\n%s" % again[:600]
+    assert open_plan.read_text(encoding="utf-8") == after, "a second run rewrote the plan"
+
+
+def test_213_migrate_all_refuses_an_unknown_flag(wl):
+    wl.say("done for now")
+    wl.brief_now()
+    res = wl.cli("--migrate", "deadbeef", "--all", "--bogus", env=as_session(wl, "deadbeef"))
+    assert res.rc == 2, combined(res)[:400]
+    assert "--all [--plans]" in res.err, combined(res)[:400]
