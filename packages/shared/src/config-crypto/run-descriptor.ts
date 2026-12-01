@@ -9,13 +9,14 @@
  * request it opened and refuses the run when any field differs, so a descriptor that lies about
  * its run never reaches a machine.
  *
- * `targetsGrand` lives here so the account server and the executor judge "grand" with one function.
+ * `targetsGrand` is the shared rule of `auth/approval.ts`, so the account server, the web console and
+ * the executor judge "grand" with one function.
  */
 
 import { stepDigest } from '../advisory/step-digest.js';
+import { targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
 import type { ContractCommand } from '../cli-contract/types.js';
-import { parseRef } from '../ref/index.js';
 import { ExecChannelError, fromBase64Url, toBase64Url } from './exec-channel.js';
 
 /** The header the client sends a sealed run's descriptor in: base64url of its JSON. */
@@ -46,59 +47,11 @@ export interface DescribedRequest {
   positionals?: Record<string, unknown>;
 }
 
-/** A repo ref names a grand repo when it is bare, carries the reserved `base` tag, or does not parse. */
-function namesGrand(value: unknown): boolean {
-  const refs = Array.isArray(value) ? value : [value];
-  return refs.some((ref) => {
-    if (typeof ref !== 'string' || ref.length === 0) return false;
-    try {
-      const tag = parseRef(ref).tag;
-      return tag === undefined || tag === 'base';
-    } catch {
-      return true;
-    }
-  });
-}
-
 /**
- * Whether a run acts on a grand repo (Design B3): the command creates one, or a repo-ref positional
- * or option names a bare ref. Judged from the request alone, so a bare ref counts as grand whatever
- * the config says; a command that only reads the grand repo and writes a fork does not count.
+ * Whether a run acts on a grand repo (Design B3): the one shared rule of `auth/approval.ts`, which
+ * the account server, the web console and the executor all judge "grand" with.
  */
-function positionalNamesGrand(
-  entry: Pick<ContractCommand, 'positionals'>,
-  positionals: Record<string, unknown>
-): boolean {
-  return entry.positionals.some(
-    (positional) => positional.kind === 'repo-ref' && namesGrand(positionals[positional.name])
-  );
-}
-
-function optionNamesGrand(
-  entry: Pick<ContractCommand, 'options' | 'repoArg'>,
-  params: Record<string, unknown>
-): boolean {
-  return entry.options.some(
-    (option) =>
-      (option.long === entry.repoArg || (option.kinds ?? []).includes('repo')) &&
-      namesGrand(params[option.long])
-  );
-}
-
-export function targetsGrand(
-  entry: Pick<
-    ContractCommand,
-    'positionals' | 'options' | 'createsGrand' | 'readsGrandOnly' | 'repoArg'
-  >,
-  request: { params: Record<string, unknown>; positionals?: Record<string, unknown> }
-): boolean {
-  if (entry.readsGrandOnly) return false;
-  if (entry.createsGrand) return true;
-  return (
-    positionalNamesGrand(entry, request.positionals ?? {}) ||
-    optionNamesGrand(entry, request.params)
-  );
-}
+export { targetsGrand };
 
 /** The descriptor of one run. */
 export async function describeRun(
