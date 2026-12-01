@@ -1495,6 +1495,23 @@
         "e8787a57"
       ]
     },
+    "agent/plans/PLAN-console-run-timings.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 6,
+      "done": 0,
+      "open_sigs": [
+        "07767fa5",
+        "1ef27185",
+        "57030ce5",
+        "629e3080",
+        "817bc06f",
+        "bfae5aff"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-consolidation-pressure.md": {
       "status": "compacted",
       "owner": "d778be9d",
