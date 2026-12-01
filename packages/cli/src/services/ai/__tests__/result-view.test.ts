@@ -91,6 +91,27 @@ describe('the compact view', () => {
   });
 });
 
+describe('row counts (worklist 3b7bc3fd)', () => {
+  it('counts the rows of a table and never the lines of a JSON outline or a text output', () => {
+    expect(viewOf(repoListOutput()).rows).toBe(17);
+    const report = {
+      healthy: false,
+      message: 'System has warnings',
+      details: { system: { uptime: '3 days' } },
+      issues: ['one', 'two'],
+    };
+    const json = viewOf(JSON.stringify({ success: true, command: 'machine health', data: report }));
+    expect(json.kind).toBe('json');
+    expect(json.rows).toBeUndefined();
+    const longText = Array.from({ length: 4000 }, (_, i) => `line ${i}`).join('\n');
+    expect(viewOf('one\ntwo\nthree').rows).toBeUndefined();
+    expect(viewOf(longText).rows).toBeUndefined();
+    expect(
+      shapeOutput('one\ntwo', { tool: 'repo_logs', input: {}, status: 'ok' })
+    ).not.toHaveProperty('rows');
+  });
+});
+
 describe('result_query', () => {
   const { scope } = storeWith(repoListOutput());
 

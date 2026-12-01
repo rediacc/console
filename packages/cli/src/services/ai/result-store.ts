@@ -20,7 +20,7 @@ export interface StoredResult {
   tool: string;
   /** The model's input of the call, as given. */
   input: Record<string, unknown>;
-  status: 'ok' | 'failed';
+  status: 'ok' | 'warnings' | 'failed';
   /** The command's printed output, whole (ANSI stripped by the caller). */
   raw: string;
   /** The parsed JSON of `raw`, when it is JSON. */

@@ -7,7 +7,12 @@
 import { generateCek } from '@rediacc/shared/config-crypto';
 import { openRunTail } from '@rediacc/shared/config-crypto/run-tail';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createRunIndex, PROGRESS_INTERVAL_MS, RUN_EVENT_ATTEMPTS } from '../run-index.js';
+import {
+  createRunIndex,
+  PROGRESS_INTERVAL_MS,
+  RUN_EVENT_ATTEMPTS,
+  settledRunState,
+} from '../run-index.js';
 import type { SessionPrincipal } from '../sessions.js';
 
 const PRINCIPAL = {
@@ -219,5 +224,39 @@ describe('run recorder', () => {
     const run = index.begin({ principal: PRINCIPAL, runId: 'run-7', pathKey: 'repo list' });
     await run.end({ state: 'succeeded', exitCode: 0 });
     expect(posted).toHaveLength(2);
+  });
+});
+
+describe('settledRunState (worklist 3b7bc3fd)', () => {
+  const warningsEnvelope = (severity: string) =>
+    JSON.stringify({
+      success: false,
+      command: 'machine health',
+      data: { healthy: false, exitCode: 1, findings: [{ severity, code: 'x' }] },
+      errors: [{ code: 'GENERAL_ERROR', message: 'failed', exitCode: 1 }],
+    });
+
+  it('ends a run whose envelope reports warnings only as warnings, from the structured result', () => {
+    expect(
+      settledRunState({ success: false, exitCode: 1 }, warningsEnvelope('warning'), false)
+    ).toBe('warnings');
+  });
+
+  it('keeps an error finding, another exit code and text output failed', () => {
+    expect(settledRunState({ success: false, exitCode: 1 }, warningsEnvelope('error'), false)).toBe(
+      'failed'
+    );
+    expect(
+      settledRunState({ success: false, exitCode: 2 }, warningsEnvelope('warning'), false)
+    ).toBe('failed');
+    expect(settledRunState({ success: false, exitCode: 1 }, 'System has warnings', false)).toBe(
+      'failed'
+    );
+  });
+
+  it('keeps the other states as they were', () => {
+    expect(settledRunState({ success: true, exitCode: 0 }, '', false)).toBe('succeeded');
+    expect(settledRunState({ success: false, state: 'cancelled' }, '', false)).toBe('cancelled');
+    expect(settledRunState({ success: true, state: 'running' }, '', true)).toBe('detached');
   });
 });

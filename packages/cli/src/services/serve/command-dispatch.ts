@@ -411,6 +411,8 @@ const CLI_STEP_PLACES: Readonly<Record<string, NonNullable<RenetEvent['place']>>
   ssh_connect: 'network',
   renet_provision: 'network',
   machine_verify: 'machine',
+  // The machine time of a renet run that streamed no step of its own (command-kind-session.ts).
+  renet_run: 'machine',
 };
 
 /**

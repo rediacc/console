@@ -34,7 +34,7 @@ import {
 } from '../renet/runtime-converge.js';
 import { fetchOtlpCredentials } from '../telemetry/otlp-credentials.js';
 import { isTelemetryDisabled } from '../telemetry/telemetry.js';
-import { runCommandKindSession } from './command-kind-session.js';
+import { pushRenetRunStep, runCommandKindSession } from './command-kind-session.js';
 import { runJobExecution, runsOutsideJob } from './detached-execution.js';
 import { resolveExtraMachines } from './extra-machines.js';
 import { createJobOutputCollector } from './job-client.js';
@@ -353,7 +353,10 @@ class LocalExecutorService {
     startTime: number
   ): Promise<ExecuteResult> {
     if (options.commandKind) {
-      return runCommandKindSession(sftp, config, machine, sshPrivateKey, options, startTime);
+      return runCommandKindSession(sftp, config, machine, sshPrivateKey, options, {
+        startTime,
+        cliSteps,
+      });
     }
     const { remoteRenetPath, renetUploaded, routerRefreshDue } = await provisionAndVerify(
       config,
@@ -381,6 +384,7 @@ class LocalExecutorService {
       routerRefreshDue,
     });
 
+    const runStart = Date.now();
     const result = await this.executeWithConnectedSftp(
       sftp,
       options,
@@ -390,6 +394,7 @@ class LocalExecutorService {
       sshPrivateKey,
       startTime
     );
+    pushRenetRunStep(cliSteps, result, runStart);
     if (isConverge) {
       const refresh = routerRefreshAfterPass({
         due: routerRefreshDue,

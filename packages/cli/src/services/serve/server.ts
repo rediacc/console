@@ -60,7 +60,7 @@ import { type JobRouteHelpers, pollJobStatus, registerJobRoutes } from './job-ro
 import { registerMcpCallRoute } from './mcp-call-route.js';
 import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
 import { openingSteps, requestTimingOf } from './request-timing.js';
-import type { JobFollow } from './run-index.js';
+import { type JobFollow, settledRunState } from './run-index.js';
 
 /**
  * Names the session whose granted key a command should run under.
@@ -442,7 +442,7 @@ export function createServeApp(deps: ServeDeps): Hono {
 
       // Started before the result line is written, so a client that left (a write that throws) still produces the end event.
       const ended = run?.end({
-        state: runStateOf(result, handedBack),
+        state: settledRunState(result, stdout, handedBack),
         exitCode: result.exitCode,
         ...(result.errorCode ? { errorCode: result.errorCode } : {}),
         stdout,
@@ -641,16 +641,6 @@ export async function followHandedBackJob(
     return { state, ...(exitCode === undefined ? {} : { exitCode }) };
   }
   return { state: 'running' };
-}
-
-/** The run index state a finished dispatch ends in. */
-function runStateOf(
-  result: { state?: string; success: boolean },
-  handedBack: boolean
-): 'detached' | 'cancelled' | 'succeeded' | 'failed' {
-  if (handedBack) return 'detached';
-  if (result.state === 'cancelled') return 'cancelled';
-  return result.success ? 'succeeded' : 'failed';
 }
 
 function optionalRepo(repo: string | undefined): { repo?: string } {

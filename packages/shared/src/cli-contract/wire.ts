@@ -301,6 +301,8 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     type: z.literal('tool_result'),
     toolCallId: z.string().min(1),
     ok: z.boolean(),
+    /** The run exited non-zero only because its result reports warnings (cli-contract/run-outcome.ts). */
+    warnings: z.boolean().optional(),
     output: z.unknown().optional(),
   }),
   z.object({

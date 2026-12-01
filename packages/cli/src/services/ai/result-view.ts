@@ -10,6 +10,8 @@
  * `result_query` tool (result-query.ts). Nothing here fences: the caller fences the view.
  */
 
+import { isWarningsEnvelope } from '@rediacc/shared/cli-contract/run-outcome';
+
 /** The default per-result budget, in estimated tokens. */
 export const RESULT_TOKEN_BUDGET = 1500;
 
@@ -26,11 +28,18 @@ export interface ResultView {
   kind: 'table' | 'json' | 'text';
   /** The view text the model reads (unfenced). */
   text: string;
-  /** Row count of the main table, or line count of a text output. */
+  /**
+   * Row count of the main table. A JSON outline or a text output has no rows: counting its lines
+   * made the page's card say "42 rows" of a health report (worklist 3b7bc3fd).
+   */
   rows?: number;
   /** Whether the view left anything out that the handle still holds. */
   partial: boolean;
 }
+
+/** The first line of a warnings-only result's view. */
+export const WARNINGS_ONLY_NOTE =
+  'outcome: warnings only; the command ran and its findings below are warnings to report, not a failure';
 
 /** The envelope keys `rdc --output json` wraps every answer in. */
 const ENVELOPE_KEYS = ['success', 'command', 'data'] as const;
@@ -79,13 +88,24 @@ export function unwrapEnvelope(value: Json): { body: Json; notes: string[] } {
   if (!isObject(value) || !ENVELOPE_KEYS.every((key) => Object.hasOwn(value, key))) {
     return { body: value, notes: [] };
   }
+  return { body: value.data ?? null, notes: envelopeNotes(value) };
+}
+
+/**
+ * The notes of an envelope: `success: false` and its non-empty error and warning lists. A
+ * warnings-only result (exit 1 for its warning findings) is no failure: its first note says so,
+ * and its exit-1 error is left out.
+ */
+function envelopeNotes(value: { [key: string]: Json }): string[] {
+  const warningsOnly = isWarningsEnvelope(value);
   const notes: string[] = [];
-  if (value.success === false) notes.push('success: false');
-  for (const key of ['errors', 'warnings']) {
+  if (warningsOnly) notes.push(WARNINGS_ONLY_NOTE);
+  else if (value.success === false) notes.push('success: false');
+  for (const key of warningsOnly ? ['warnings'] : ['errors', 'warnings']) {
     const list = value[key];
     if (Array.isArray(list) && list.length > 0) notes.push(`${key}: ${JSON.stringify(list)}`);
   }
-  return { body: value.data ?? null, notes };
+  return notes;
 }
 
 /** The scalar fields of one nested object under `prefix.`; deeper objects and arrays are left out. */
@@ -320,11 +340,11 @@ function headAndTail(lines: readonly string[], room: number): { head: string[]; 
   return { head, tail };
 }
 
-/** Whole lines from the head and the tail of `lines` within `budget`, the omitted count stated. */
+/** Whole lines from the head and the tail of `lines` within `budget`, the omitted count stated; no row count. */
 function headTailLines(lines: readonly string[], budget: number, handle?: string): ResultView {
   const all = lines.join('\n');
   if (estimateTokens(all) <= budget) {
-    return { kind: 'text', text: all, rows: lines.length, partial: false };
+    return { kind: 'text', text: all, partial: false };
   }
   const { head, tail } = headAndTail(lines, budget * 4 - 200);
   const omitted = lines.length - head.length - tail.length;
@@ -332,12 +352,7 @@ function headTailLines(lines: readonly string[], budget: number, handle?: string
     ? `query handle ${handle} with result_query (grep or lines) for the rest`
     : 'narrow the command for the rest';
   const marker = `[${omitted} of ${lines.length} lines omitted here; ${hint}]`;
-  return {
-    kind: 'text',
-    text: [...head, marker, ...tail].join('\n'),
-    rows: lines.length,
-    partial: true,
-  };
+  return { kind: 'text', text: [...head, marker, ...tail].join('\n'), partial: true };
 }
 
 /** The view of a body that holds a row list: its other fields outlined, then the table. */

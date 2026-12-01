@@ -2,7 +2,9 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createOutputState, runInRequestContext } from '../../core/request-context.js';
 import type { JobStatus } from '../../executor/job-client.js';
+import type { RenetEvent } from '../../executor/types.js';
 import { runNoticeSteps } from '../finished-notice.js';
 import { type JobWaitDeps, waitForJob } from '../job-wait.js';
 import {
@@ -234,6 +236,33 @@ describe('step timings', () => {
       stepDeps(machine.claim, handlers(['postRepoUpTasks']).resolve)
     );
     expect(report.timings?.map((t) => t.name)).toEqual(['claim']);
+  });
+});
+
+describe('the claim leg of a served run (worklist 3b7bc3fd)', () => {
+  it('reports each claim exec as a step_claim step on the request, and nothing outside one', async () => {
+    const machine = fakeMachine();
+    const h = handlers(['postRepoUpTasks']);
+    const events: RenetEvent[] = [];
+    const context = {
+      output: createOutputState(),
+      stdout: [],
+      stderr: [],
+      onEvent: (event: RenetEvent) => events.push(event),
+    };
+    await runInRequestContext(context, () =>
+      runTicketSteps(
+        store,
+        addTicket([UP()], 'succeeded'),
+        { state: 'succeeded' },
+        stepDeps(machine.claim, h.resolve)
+      )
+    );
+    expect(events.map((e) => [e.type, e.name, e.place])).toEqual([
+      ['step_done', 'step_claim', 'machine'],
+    ]);
+    expect(events[0]?.started_at_ms).toBeGreaterThan(0);
+    expect(events[0]?.duration_ms).toBeGreaterThanOrEqual(0);
   });
 });
 

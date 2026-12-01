@@ -23,6 +23,7 @@ import { machineStatusJob, parseMachineStatus } from '../../services/machine/mac
 import type { RenetProcess } from '../../services/renet/renet-daemons.js';
 import type { OutputFormat } from '../../types/index.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
+import { loadGuidMap } from '../../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { startSpinner, stopSpinner } from '../../utils/spinner.js';
 import type { RepoHealthLevel } from '../repo-health.js';
@@ -31,8 +32,10 @@ import {
   applyRepoHealth,
   certificatesOf,
   foldRepoHealthResult,
+  nameRepoGuids,
   type RepoHealthFold,
   repoLabel,
+  repoNamerOf,
 } from './health-folds.js';
 import { fetchMissedTargets, fetchStaleBackups, staleBinariesOf } from './status.js';
 
@@ -317,6 +320,14 @@ const REPO_LEVEL_KEY: Record<Exclude<RepoHealthLevel, 'none'>, string> = {
   error: 'commands.repo.health.fileLevelError',
 };
 
+/** The repositories the machine listing names, with the name renet reports for each GUID. */
+function listedRepositories(
+  listResult: ReturnType<typeof parseListResult>
+): { name?: string; repo_name?: string }[] {
+  const repos = (listResult as { repositories?: unknown } | null)?.repositories;
+  return Array.isArray(repos) ? (repos as { name?: string; repo_name?: string }[]) : [];
+}
+
 /** The `renderMachineHealth` step: the verdict for the listing the `list-all` job produced, plus every repo's health(). */
 /** The full machine verdict for one listing: the shared parser, then staleness, every repo's health() and the certificates. */
 export async function composeMachineHealth(name: string, listing: unknown) {
@@ -328,7 +339,7 @@ export async function composeMachineHealth(name: string, listing: unknown) {
   const [staleBackups, missedTargets] = await backupStanding(name, listResult);
   const failedVerifies = failedVerifyRepos(listResult?.backup_coverage);
   const repoHealth = await fetchRepoHealth(name);
-  const health = applyCertificates(
+  const verdict = applyCertificates(
     applyRepoHealth(
       applyStaleness(getMachineHealth(machine), {
         staleBinary,
@@ -340,6 +351,10 @@ export async function composeMachineHealth(name: string, listing: unknown) {
       name
     ),
     certificatesOf(listResult)
+  );
+  const health = nameRepoGuids(
+    verdict,
+    repoNamerOf(await loadGuidMap(), listedRepositories(listResult))
   );
   return { health, staleBinary, staleBackups, missedTargets, failedVerifies, repoHealth };
 }

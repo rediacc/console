@@ -77,6 +77,8 @@ const AiRunRefSchema = z.strictObject({
   commandLine: z.string().min(1).max(4000).optional(),
   /** Whether the command succeeded; absent on a ref recorded before the outcome was kept. */
   ok: z.boolean().optional(),
+  /** The command exited non-zero only because its result reports warnings. */
+  warnings: z.boolean().optional(),
   /** The row count of its result view, when it had one. */
   rows: z.number().int().nonnegative().optional(),
   /**

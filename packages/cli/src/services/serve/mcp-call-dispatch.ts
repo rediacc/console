@@ -24,7 +24,7 @@ import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { targetFrom } from './mcp-call-scope.js';
 import { isReadOnlyCommand } from './policy.js';
 import { openingSteps, type RequestTiming } from './request-timing.js';
-import type { JobFollow } from './run-index.js';
+import { type JobFollow, settledRunState } from './run-index.js';
 
 /** A run that started a job and passed the answer window: the job keeps running, the call answers its handle. */
 export class HandedBack extends Error {
@@ -64,14 +64,6 @@ export interface DispatchCall {
    * turn's wait before this call (`ai_turn`).
    */
   timing?: RequestTiming;
-}
-
-/** The run index state a settled dispatch ends in (server.ts `runStateOf`). */
-function runStateOf(outcome: DispatchOutcome): 'detached' | 'cancelled' | 'succeeded' | 'failed' {
-  const { result } = outcome;
-  if (result.state === 'running') return 'detached';
-  if (result.state === 'cancelled') return 'cancelled';
-  return result.success ? 'succeeded' : 'failed';
 }
 
 /**
@@ -234,7 +226,11 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
     void dispatched.then(
       (outcome) =>
         indexed?.end({
-          state: runStateOf(outcome),
+          state: settledRunState(
+            outcome.result,
+            outcome.stdout,
+            outcome.result.state === 'running'
+          ),
           exitCode: outcome.result.exitCode,
           ...present('errorCode', outcome.result.errorCode),
           stdout: outcome.stdout,

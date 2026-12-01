@@ -57,6 +57,19 @@ function pathKeyOfRun(run: ChatRun): string | undefined {
   return run.pathKey ?? (run.tool ? pathKeyOfTool(run.tool) : undefined);
 }
 
+/** The line, outcome, rows and summary a page-sent run carries, each only when present. */
+function outcomeFieldsOf(
+  run: ChatRun
+): Pick<RanCommand, 'commandLine' | 'ok' | 'warnings' | 'rows' | 'summary'> {
+  return {
+    ...(run.commandLine ? { commandLine: run.commandLine } : {}),
+    ...(run.ok === undefined ? {} : { ok: run.ok }),
+    ...(run.warnings ? { warnings: true } : {}),
+    ...(run.rows === undefined ? {} : { rows: run.rows }),
+    ...(run.summary ? { summary: run.summary } : {}),
+  };
+}
+
 /** The commands of one earlier reply the model's run record names. */
 function ranCommandsOf(runs: readonly ChatRun[] | undefined): RanCommand[] {
   return (runs ?? []).flatMap((run) => {
@@ -65,10 +78,7 @@ function ranCommandsOf(runs: readonly ChatRun[] | undefined): RanCommand[] {
     return [
       {
         pathKey,
-        ...(run.commandLine ? { commandLine: run.commandLine } : {}),
-        ...(run.ok === undefined ? {} : { ok: run.ok }),
-        ...(run.rows === undefined ? {} : { rows: run.rows }),
-        ...(run.summary ? { summary: run.summary } : {}),
+        ...outcomeFieldsOf(run),
       },
     ];
   });
@@ -150,10 +160,7 @@ function runRefsOf(conversationId: string, runs: readonly ChatRun[] | undefined)
           toolCallId: run.toolCallId,
           runId: toolRequestId(conversationId, run.toolCallId),
           pathKey,
-          ...(run.commandLine ? { commandLine: run.commandLine } : {}),
-          ...(run.ok === undefined ? {} : { ok: run.ok }),
-          ...(run.rows === undefined ? {} : { rows: run.rows }),
-          ...(run.summary ? { summary: run.summary } : {}),
+          ...outcomeFieldsOf(run),
         },
       ];
     })
@@ -238,7 +245,7 @@ class ReplyFold {
     else if (event.type === 'tool_call') {
       this.called(event.toolCallId, event.name, event.commandLine);
     } else if (event.type === 'tool_result')
-      this.answered(event.toolCallId, event.ok, event.output);
+      this.answered(event.toolCallId, event.ok, event.output, event.warnings === true);
     else if (event.type === 'approval_required') this.held.add(true);
     else if (event.type === 'present' && event.toolCallId === UNVERIFIED_CARD_ID) {
       this.unverified.add(true);
@@ -268,7 +275,7 @@ class ReplyFold {
     });
   }
 
-  private answered(toolCallId: string, ok: boolean, output: unknown): void {
+  private answered(toolCallId: string, ok: boolean, output: unknown, warnings: boolean): void {
     const run = this.runs.get(toolCallId);
     if (!run) return;
     const rows = rowsOf(output);
@@ -276,6 +283,7 @@ class ReplyFold {
     this.runs.set(toolCallId, {
       ...run,
       ok,
+      ...(warnings ? { warnings: true } : {}),
       ...(rows === undefined ? {} : { rows }),
       ...(summary === undefined ? {} : { summary }),
     });

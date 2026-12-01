@@ -45,7 +45,7 @@ describe('runCommandKindSession', () => {
       MACHINE,
       'key',
       options,
-      Date.now()
+      { startTime: Date.now(), cliSteps: [] }
     );
 
     expect(mockAcquire).toHaveBeenCalledTimes(1);
@@ -53,5 +53,69 @@ describe('runCommandKindSession', () => {
     expect(mockRun).toHaveBeenCalledTimes(1);
     expect(mockRun.mock.calls[0].slice(0, 3)).toEqual(['/usr/bin/renet', '', options]);
     expect(result.success).toBe(true);
+  });
+
+  it('reports its config, connect, provisioning and machine legs on the result (worklist 3b7bc3fd)', async () => {
+    const options = {
+      functionName: 'list-all',
+      machineName: 'm1',
+      commandKind: { name: 'list-all', args: {} },
+    };
+    const prior = [
+      { name: 'config', duration_ms: 3, startedAtMs: 1 },
+      { name: 'ssh_connect', duration_ms: 0, startedAtMs: 4 },
+    ];
+    const result = await runCommandKindSession(SFTP, { renetPath: '/r' }, MACHINE, 'key', options, {
+      startTime: Date.now(),
+      cliSteps: prior,
+    });
+    // Before the fix a command kind returned no cliSteps at all: its whole run had no leg.
+    expect(result.cliSteps?.map((s) => s.name)).toEqual([
+      'config',
+      'ssh_connect',
+      'renet_provision',
+      'renet_run',
+    ]);
+    expect(result.cliSteps?.every((s) => typeof s.startedAtMs === 'number')).toBe(true);
+  });
+
+  it('adds no renet_run leg when renet streamed steps of its own, or the job was handed back', async () => {
+    const options = {
+      functionName: 'list-all',
+      machineName: 'm1',
+      commandKind: { name: 'list-all', args: {} },
+    };
+    mockRun.mockResolvedValueOnce({
+      success: true,
+      exitCode: 0,
+      durationMs: 1,
+      state: 'succeeded',
+      steps: [{ name: 'collect', duration_ms: 5 }],
+    });
+    const streamed = await runCommandKindSession(
+      SFTP,
+      { renetPath: '/r' },
+      MACHINE,
+      'key',
+      options,
+      {
+        startTime: Date.now(),
+        cliSteps: [],
+      }
+    );
+    expect(streamed.cliSteps?.map((s) => s.name)).toEqual(['renet_provision']);
+    mockRun.mockResolvedValueOnce({ success: true, exitCode: 0, durationMs: 1, state: 'running' });
+    const handedBack = await runCommandKindSession(
+      SFTP,
+      { renetPath: '/r' },
+      MACHINE,
+      'key',
+      options,
+      {
+        startTime: Date.now(),
+        cliSteps: [],
+      }
+    );
+    expect(handedBack.cliSteps?.map((s) => s.name)).toEqual(['renet_provision']);
   });
 });

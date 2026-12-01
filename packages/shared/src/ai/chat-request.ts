@@ -28,6 +28,8 @@ export const AI_CHAT_RUN_FIELDS = {
   /** The command line the page showed for it, which the stored reply keeps. */
   commandLine: z.string().min(1).max(4000).optional(),
   ok: z.boolean().optional(),
+  /** The run exited non-zero only because its result reports warnings. */
+  warnings: z.boolean().optional(),
   rows: z.number().int().nonnegative().optional(),
   /** The bounded first lines of its result, from the turn it streamed or the stored reply. */
   summary: z.string().min(1).max(AI_RUN_SUMMARY_MAX).optional(),

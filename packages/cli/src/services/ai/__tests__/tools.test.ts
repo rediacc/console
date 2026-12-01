@@ -39,6 +39,7 @@ import {
   COMMAND_REJECTED,
   requestOf,
   runAiTool,
+  toolResultEventOf,
   VIEW_SWITCHES,
 } from '../tools.js';
 import {
@@ -614,6 +615,70 @@ describe('tool output', () => {
     expect(output).toMatch(
       /^BEGIN UNTRUSTED TOOL OUTPUT [0-9a-f]{24}\nrepo is locked\nheld by job j-1\nEND /
     );
+  });
+});
+
+describe('a warnings-only result (worklist 3b7bc3fd)', () => {
+  const healthEnvelope = (severity: string, exitCode = 1) =>
+    JSON.stringify(
+      {
+        success: false,
+        command: 'machine health',
+        data: {
+          healthy: false,
+          exitCode,
+          message: 'System has warnings',
+          findings: [{ code: 'backup.schedule.behind', severity, subject: 'web' }],
+          issues: ['1 repository(ies) last backed up more than twice their schedule interval ago'],
+        },
+        errors: [{ code: 'GENERAL_ERROR', message: 'machine health failed', exitCode }],
+        warnings: [],
+      },
+      null,
+      2
+    );
+  const failedRun = (stdout: string, exitCode = 1) =>
+    recorder({
+      result: { success: false, exitCode, error: 'machine health failed', durationMs: 1 },
+      stdout,
+      stderr: 'exit 1',
+    }).run;
+
+  it('reads as warnings, with the outcome note and no failure text, from the structured result', async () => {
+    const result = await runAiTool(
+      contextOf({ run: failedRun(healthEnvelope('warning')) }),
+      spec('machine_health'),
+      { name: 'm1' },
+      CALL
+    );
+    expect(result).toMatchObject({ status: 'warnings', exitCode: 1 });
+    const { output } = result as { output: string };
+    expect(output).toContain('outcome: warnings only');
+    expect(output).not.toContain('success: false');
+    expect(output).not.toContain('machine health failed');
+    expect(toolResultEventOf({ toolCallId: 'call-1', output: result })).toMatchObject({
+      ok: false,
+      warnings: true,
+    });
+  });
+
+  it('stays a failure for an error finding, another exit code, or text output', async () => {
+    for (const run of [
+      failedRun(healthEnvelope('error')),
+      failedRun(healthEnvelope('warning', 2), 2),
+      failedRun('System has warnings'),
+    ]) {
+      const result = await runAiTool(
+        contextOf({ run }),
+        spec('machine_health'),
+        { name: 'm1' },
+        CALL
+      );
+      expect(result).toMatchObject({ status: 'failed' });
+      expect(toolResultEventOf({ toolCallId: 'call-1', output: result })).not.toHaveProperty(
+        'warnings'
+      );
+    }
   });
 });
 

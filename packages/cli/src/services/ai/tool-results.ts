@@ -31,7 +31,7 @@ export interface ShapedOutput {
   output: string;
   /** The stored result's handle, when the chat keeps a store. */
   handle?: string;
-  /** Row count of the main table, or line count of a text output. */
+  /** Row count of the main table; absent for a result that is not a table. */
   rows?: number;
   /** The raw printed output for the page's card; never sent to the model. */
   raw?: string;
@@ -72,7 +72,7 @@ export function shapeOutput(
   call: {
     tool: string;
     input: Record<string, unknown>;
-    status: 'ok' | 'failed';
+    status: 'ok' | 'warnings' | 'failed';
     results?: ResultScope;
     budget?: number;
   }
@@ -170,7 +170,9 @@ export class TurnMemo {
       this.seen.delete(key);
       throw error;
     }
-    if ((result as { status?: unknown } | null)?.status !== 'ok') this.seen.delete(key);
+    // A warnings-only result is a finished read, so its repeat answers from it like a success.
+    const status = (result as { status?: unknown } | null)?.status;
+    if (status !== 'ok' && status !== 'warnings') this.seen.delete(key);
     return result;
   }
 

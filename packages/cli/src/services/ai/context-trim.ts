@@ -73,6 +73,8 @@ export interface RanCommand {
   /** The full command line it ran (`rdc repo delete web:fork1 --machine m1`), when known. */
   commandLine?: string;
   ok?: boolean;
+  /** It exited non-zero only because its result reports warnings. */
+  warnings?: boolean;
   rows?: number;
   /** The bounded first lines of its result (tool-results.ts `runSummaryOf`), when kept. */
   summary?: string;
@@ -100,13 +102,14 @@ function summaryFenceToken(text: string): string {
  * bounded result summary fenced as data (operator report 2026-12-01).
  */
 export function runRecordOf(runs: readonly RanCommand[]): string {
-  const outcomeOf = (ok: boolean | undefined): string => {
-    if (ok === undefined) return 'ran';
-    return ok ? 'succeeded' : 'failed';
+  const outcomeOf = (run: RanCommand): string => {
+    if (run.warnings) return 'finished with warnings';
+    if (run.ok === undefined) return 'ran';
+    return run.ok ? 'succeeded' : 'failed';
   };
   const lineOf = (run: RanCommand): string => run.commandLine ?? `rdc ${run.pathKey}`;
   const lines = runs.map((run) => {
-    const outcome = outcomeOf(run.ok);
+    const outcome = outcomeOf(run);
     const rows = run.rows === undefined ? '' : `, ${run.rows} rows`;
     return `${lineOf(run)} (${outcome}${rows})`;
   });

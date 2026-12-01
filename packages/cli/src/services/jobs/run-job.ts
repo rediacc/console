@@ -20,6 +20,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { t } from '../../i18n/index.js';
+import { currentRequestContext } from '../core/request-context.js';
 import type { RenetEvent } from '../executor/types.js';
 import {
   dueSteps,
@@ -175,13 +176,40 @@ export function emptyStepReport(): StepRunReport {
 }
 
 /** Run `fn`, recording its wall time under `name` in the report, even when it throws. */
-async function timed<T>(report: StepRunReport, name: string, fn: () => Promise<T>): Promise<T> {
+async function timed<T>(
+  report: StepRunReport,
+  name: string,
+  fn: () => Promise<T>,
+  onDone?: (timing: StepTiming) => void
+): Promise<T> {
   const startedAtMs = Date.now();
   try {
     return await fn();
   } finally {
-    (report.timings ??= []).push({ name, duration_ms: Date.now() - startedAtMs, startedAtMs });
+    const timing = { name, duration_ms: Date.now() - startedAtMs, startedAtMs };
+    (report.timings ??= []).push(timing);
+    onDone?.(timing);
   }
+}
+
+/** The name of the claim exec's leg in a served run's timing. */
+export const STEP_CLAIM_STEP = 'step_claim';
+
+/**
+ * Report one claim exec as the `step_claim` leg of the served run it belongs to (worklist
+ * 3b7bc3fd: the claim after a `machine health` listing took over a second and no leg covered it).
+ * Only the claim is reported: a step handler's time holds its own machine calls, whose legs the
+ * run already shows. Outside a served dispatch there is no run to report to.
+ */
+function reportClaimLeg(timing: StepTiming): void {
+  currentRequestContext()?.onEvent?.({
+    type: 'step_done',
+    name: STEP_CLAIM_STEP,
+    duration_ms: timing.duration_ms,
+    started_at_ms: timing.startedAtMs,
+    place: 'machine',
+    ts: new Date(timing.startedAtMs + timing.duration_ms).toISOString(),
+  });
 }
 
 /** Steps still owed after a run: whatever another observer of this config may pick up. */
@@ -242,8 +270,11 @@ function openStepSession(
     async claim(names) {
       if (gone) return undefined;
       try {
-        return await timed(report, CLAIM_TIMING, () =>
-          deps.claim({ machine, jobId, steps: names })
+        return await timed(
+          report,
+          CLAIM_TIMING,
+          () => deps.claim({ machine, jobId, steps: names }),
+          reportClaimLeg
         );
       } catch (error) {
         if (error instanceof JobGoneError) {

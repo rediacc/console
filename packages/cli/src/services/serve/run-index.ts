@@ -27,6 +27,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
+import { isWarningsOnlyRun } from '@rediacc/shared/cli-contract/run-outcome';
 import { boundRunSteps, type RawRunStep, type RunStep } from '@rediacc/shared/cli-contract/wire';
 import { sealRunTail } from '@rediacc/shared/config-crypto/run-tail';
 import { deadlineFetch } from './account-fetch.js';
@@ -60,7 +61,26 @@ export type JobFollow =
   /** The job can no longer be read by this process (its session is gone). */
   | 'unfollowable';
 
-type RunState = 'running' | 'detached' | 'succeeded' | 'failed' | 'cancelled';
+/**
+ * `warnings`: the command exited non-zero only because its result reports warnings
+ * (`isWarningsOnlyRun`), so the run reads as warnings, not as a red failure (worklist 3b7bc3fd).
+ */
+type RunState = 'running' | 'detached' | 'succeeded' | 'warnings' | 'failed' | 'cancelled';
+
+/**
+ * The state a settled dispatch ends its row in, read from the result and what the command printed;
+ * `detached` when the dispatch handed its job back.
+ */
+export function settledRunState(
+  result: { state?: string; success: boolean; exitCode?: number },
+  stdout: string | undefined,
+  detached: boolean
+): 'detached' | 'cancelled' | 'succeeded' | 'warnings' | 'failed' {
+  if (detached) return 'detached';
+  if (result.state === 'cancelled') return 'cancelled';
+  if (result.success) return 'succeeded';
+  return isWarningsOnlyRun(stdout, result.exitCode) ? 'warnings' : 'failed';
+}
 
 interface RunBegin {
   principal: SessionPrincipal;

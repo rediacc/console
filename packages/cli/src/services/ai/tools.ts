@@ -33,6 +33,7 @@
 import { AI_TOOL_VIEWS } from '@rediacc/shared/ai/suggestion';
 import { isPreviewRun } from '@rediacc/shared/auth';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
+import { isWarningsOnlyRun } from '@rediacc/shared/cli-contract/run-outcome';
 import type { AiApprovalCommand, AiApprovalRisk, AiEvent } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
@@ -127,14 +128,18 @@ export interface AiToolGate {
 /** The result a tool hands back to the model. */
 export type AiToolResult =
   | {
-      status: 'ok' | 'failed';
+      /**
+       * `warnings`: the command exited non-zero only because its result reports warnings
+       * (`isWarningsOnlyRun`), so the model reads findings to report, not a crash.
+       */
+      status: 'ok' | 'warnings' | 'failed';
       exitCode: number;
       errorCode?: string;
       /** The compact view of the command's printed output, fenced (tool-results.ts). */
       output: string;
       /** The stored result's handle, for `result_query`. */
       handle?: string;
-      /** Row count of the main table, or line count of a text output. */
+      /** Row count of the main table; absent for a result that is not a table. */
       rows?: number;
       /** The raw printed output, for the page only: {@link modelOutputOf} keeps it from the model. */
       raw?: string;
@@ -239,13 +244,22 @@ function nonStringTarget(
 }
 
 /** The text a run hands the model: what the command printed, else renet's output, then any error. */
-function printedOutput(outcome: DispatchOutcome): string {
-  const printed =
-    outcome.stdoutBytes === undefined
-      ? [outcome.stdout, outcome.result.stdout].find((text) => text !== undefined && text !== '')
-      : `[${outcome.stdoutBytes.byteLength} bytes of binary output]`;
-  const failure = outcome.result.success ? [] : [outcome.result.error, outcome.stderr];
-  return [printed, ...failure].filter(Boolean).join('\n');
+function printedOf(outcome: DispatchOutcome): string | undefined {
+  return outcome.stdoutBytes === undefined
+    ? [outcome.stdout, outcome.result.stdout].find((text) => text !== undefined && text !== '')
+    : `[${outcome.stdoutBytes.byteLength} bytes of binary output]`;
+}
+
+/** How a dispatched call ended: a success, a warnings-only result read from its envelope, or a failure. */
+export function runStatusOf(outcome: DispatchOutcome): 'ok' | 'warnings' | 'failed' {
+  if (outcome.result.success) return 'ok';
+  return isWarningsOnlyRun(printedOf(outcome), outcome.result.exitCode) ? 'warnings' : 'failed';
+}
+
+/** What the call printed; a failure adds its error and stderr, a warnings-only result does not. */
+function printedOutput(outcome: DispatchOutcome, status: 'ok' | 'warnings' | 'failed'): string {
+  const failure = status === 'failed' ? [outcome.result.error, outcome.stderr] : [];
+  return [printedOf(outcome), ...failure].filter(Boolean).join('\n');
 }
 
 /** A checked call, or the refusal of one the contract or `prepareCommand` will not run. */
@@ -429,12 +443,12 @@ export async function runAiTool(
     ...(call.abortSignal ? { abortSignal: call.abortSignal } : {}),
   });
   const { result } = outcome;
-  const status = result.success ? 'ok' : 'failed';
+  const status = runStatusOf(outcome);
   return {
     status,
     exitCode: result.exitCode,
     ...(result.errorCode ? { errorCode: result.errorCode } : {}),
-    ...shapeOutput(printedOutput(outcome), {
+    ...shapeOutput(printedOutput(outcome, status), {
       tool: spec.name,
       input,
       status,
@@ -493,6 +507,7 @@ export function toolResultEventOf(part: { toolCallId: string; output: unknown })
     type: 'tool_result',
     toolCallId: part.toolCallId,
     ok: status === 'ok',
+    ...(status === 'warnings' ? { warnings: true } : {}),
     output: part.output,
   };
 }
