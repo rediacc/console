@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 125 plans done, 1636 of 2195 boxes done (74%).
+Promoted: 1 of 125 plans done, 1647 of 2195 boxes done (75%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -184,7 +184,7 @@ Promoted: 1 of 125 plans done, 1636 of 2195 boxes done (74%).
 | 121 | PLAN-ai-composer.md | 6/7 | 1 open |
 | 122 | PLAN-page-docs.md | 17/19 | 2 open |
 | 123 | PLAN-ai-context-feedback.md | 12/13 | 1 open |
-| 124 | PLAN-console-dock-prompt.md | 0/12 | 12 open |
+| 124 | PLAN-console-dock-prompt.md | 11/12 | 1 open |
 | 125 | PLAN-console-form-layout.md | 5/6 | 1 open |
 <!-- queue:progress:end -->
 
