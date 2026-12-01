@@ -59,8 +59,7 @@ The code runs one PRF secret per slot and a randomly generated X25519 pair (conf
 **The raw CEK leaves the key object six times.** `exportAesKey` is called at `private/account/web/src/providers/ConfigSessionProvider.tsx:686` (executor seal) and `:713` (run tail), at `pages/ConfigMembers.tsx:301` (invite), and at `private/account/web/src/api/config-session.ts:452`, `:469` and `:482` (AI titles and messages).
 The comment at ConfigSessionProvider.tsx:683 states the dependency: "exportAesKey works because config CEKs are extractable".
 
-**CSP is partial on cloud and absent on-premise.** `workers/account/src/security-headers.ts` sets `base-uri 'self'` and `object-src 'none'` but no `worker-src` and no Trusted Types.
-The on-premise Hono app sets only HSTS, X-Frame-Options and Referrer-Policy (`private/account/src/app.ts:272-276`), and `.ci/docker/web/nginx-https.conf:37-41` adds no CSP.
+**CSP is partial on cloud and absent on-premise.** `workers/account/src/security-headers.ts` sets `base-uri 'self'` and `object-src 'none'` but no `worker-src` and no Trusted Types. The on-premise Hono app sets only HSTS, X-Frame-Options and Referrer-Policy (`private/account/src/app.ts:272-276`), and `.ci/docker/web/nginx-https.conf:37-41` adds no CSP.
 The console's only innerHTML sink is `private/account/web/src/components/study/ArchitectureDiagram.tsx:112` (a static SVG); www has two more (`packages/www/src/scripts/video-theater.ts:108`, `packages/www/src/components/TutorialVideoPlayer.tsx:122`).
 
 **The command service holds more than one command needs.** The browser seals the whole CEK to an executor session (`private/account/web/src/api/executor-session.ts`, offer signed per `packages/shared/src/config-crypto/executor-identity.ts`), and every request then rides the session in clear past the account Worker.
