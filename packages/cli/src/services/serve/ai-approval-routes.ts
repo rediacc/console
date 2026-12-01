@@ -127,6 +127,32 @@ export function registerApprovalRoutes(app: Hono, ctx: ApprovalRouteContext): vo
     return allowance;
   }
 
+  /**
+   * The verdict of an answered approval. The account keeps a minted allowance with the conversation
+   * and hands it to every later turn; a sealed answer is opaque to it, so the allowance also travels
+   * clear beside it in X-Exec-Relay-Result.
+   */
+  function approvalAnswer(
+    c: Context,
+    body: z.infer<typeof ApprovalRequestSchema>,
+    allowance: ReturnType<typeof recordApproved>
+  ): Response {
+    return c.json(
+      {
+        conversationId: body.conversationId,
+        toolCallId: body.toolCallId,
+        decision: body.decision,
+        stepUpMethod: body.stepUpMethod,
+        ...(allowance ? { allowance } : {}),
+      },
+      200,
+      {
+        'Cache-Control': 'no-store',
+        ...(allowance ? { [RELAY_RESULT_HEADER]: encodeRelayResult({ allowance }) } : {}),
+      }
+    );
+  }
+
   app.post(AI_APPROVAL_ROUTES.approval, async (c) => {
     try {
       const { principal, body, config } = await admit(c, ApprovalRequestSchema);
@@ -146,22 +172,7 @@ export function registerApprovalRoutes(app: Hono, ctx: ApprovalRouteContext): vo
       await recordApproval(deps.audit, ai.approvals, principal, body, judged);
       const allowance = recordApproved(principal, body, judged, remember);
       await tasks.answer(principal, body);
-      return c.json(
-        {
-          conversationId: body.conversationId,
-          toolCallId: body.toolCallId,
-          decision: body.decision,
-          stepUpMethod: body.stepUpMethod,
-          // The account keeps it with the conversation and hands it to every later turn.
-          ...(allowance ? { allowance } : {}),
-        },
-        200,
-        {
-          'Cache-Control': 'no-store',
-          // A sealed answer is opaque to the account: the allowance it keeps travels clear beside it.
-          ...(allowance ? { [RELAY_RESULT_HEADER]: encodeRelayResult({ allowance }) } : {}),
-        }
-      );
+      return approvalAnswer(c, body, allowance);
     } catch (error) {
       return refusal(c, error);
     }
