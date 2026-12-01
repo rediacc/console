@@ -27,12 +27,12 @@ type StreamPart =
     ? P
     : never;
 
-const usageOf = (input: number, output: number, cacheRead?: number) => ({
+const usageOf = (input: number, output: number, cacheRead?: number, cacheWrite?: number) => ({
   inputTokens: {
     total: input,
-    noCache: input - (cacheRead ?? 0),
+    noCache: input - (cacheRead ?? 0) - (cacheWrite ?? 0),
     cacheRead,
-    cacheWrite: undefined,
+    cacheWrite,
   },
   outputTokens: { total: output, text: output, reasoning: undefined },
 });
@@ -112,6 +112,46 @@ describe('the loop tells each model call', () => {
     for (const call of calls) expect(call.latencyMs).toBeGreaterThanOrEqual(0);
   });
 
+  it('maps the cache writes beside the cache reads, per call and in the turn usage event', async () => {
+    const calls: AiModelCall[] = [];
+    const written = step([
+      { type: 'text-start', id: 'w' },
+      { type: 'text-delta', id: 'w', delta: 'ok' },
+      { type: 'text-end', id: 'w' },
+      {
+        type: 'finish',
+        usage: usageOf(22_000, 10, 0, 21_500),
+        finishReason: { unified: 'stop', raw: 'end_turn' },
+      },
+    ]);
+    const events = await turn(new MockLanguageModelV4({ doStream: written }), (call) =>
+      calls.push(call)
+    );
+    expect(calls[0]).toMatchObject({
+      inputTokens: 22_000,
+      cachedTokens: 0,
+      cacheWriteTokens: 21_500,
+    });
+    expect(events.find((e) => e.type === 'usage')).toEqual({
+      type: 'usage',
+      inputTokens: 22_000,
+      outputTokens: 10,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 21_500,
+    });
+    // control: a provider that reports no cache counts gets no cache fields
+    const plain: AiModelCall[] = [];
+    const plainEvents = await turn(new MockLanguageModelV4({ doStream: textStep() }), (call) =>
+      plain.push(call)
+    );
+    expect(plain[0]?.cacheWriteTokens).toBeUndefined();
+    expect(plainEvents.find((e) => e.type === 'usage')).toEqual({
+      type: 'usage',
+      inputTokens: 1400,
+      outputTokens: 30,
+    });
+  });
+
   it('reports a provider failure as an error call and still ends the turn with an error event', async () => {
     const calls: AiModelCall[] = [];
     const model = new MockLanguageModelV4({
@@ -173,6 +213,23 @@ describe('turnUsage', () => {
     const text = JSON.stringify(report);
     expect(text).not.toContain('sk-ant-secret');
     expect(text).not.toContain('account-123');
+  });
+
+  it('keeps the cache reads and writes of a call in the report', () => {
+    const usage = turnUsage('work', PROFILE, 'conv-1');
+    usage.take({
+      model: 'claude-sonnet-4-5',
+      inputTokens: 22_000,
+      outputTokens: 10,
+      cachedTokens: 20_000,
+      cacheWriteTokens: 1800,
+      latencyMs: 3,
+      outcome: 'ok',
+    });
+    expect(usage.report()?.calls[0]).toMatchObject({
+      cachedTokens: 20_000,
+      cacheWriteTokens: 1800,
+    });
   });
 
   it('names the provider by preset, the Rediacc tier, or the host', () => {

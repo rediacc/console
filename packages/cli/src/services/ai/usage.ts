@@ -1,8 +1,8 @@
 /**
  * AI usage capture (operator ask 2026-11-30): the loop reports each model call it made (the model,
- * the input, output and cached tokens the provider answered, the latency and whether the call
- * failed), a turn folds them into one report, and the executor posts that report with its issued
- * token to the account server's `POST /console/ai/usage`, which keeps per-day sums and the newest
+ * the input and output tokens the provider answered, the prompt cache reads and writes among the
+ * input, the latency and whether the call failed), a turn folds them into one report, and the
+ * executor posts that report with its issued token to the account server's `POST /console/ai/usage`, which keeps per-day sums and the newest
  * calls for the AI credits page. Customer-key profiles and the Rediacc tier are reported alike.
  *
  * A report never touches the chat: it is posted after the turn, without being awaited, retried
@@ -31,8 +31,10 @@ export interface AiModelCall {
   model: string;
   inputTokens: number;
   outputTokens: number;
-  /** The cached input tokens the provider reported, when it reported any. */
+  /** The input tokens read from the prompt cache, when the provider reported any; part of `inputTokens`. */
   cachedTokens?: number;
+  /** The input tokens written to the prompt cache, when the provider reported any; part of `inputTokens`. */
+  cacheWriteTokens?: number;
   latencyMs: number;
   outcome: 'ok' | 'error';
 }

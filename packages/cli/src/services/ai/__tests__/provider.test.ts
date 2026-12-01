@@ -13,12 +13,15 @@ import type { EffortLevel, Profile } from '@rediacc/shared/ai';
 import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.generated';
 import { jsonSchema, streamText, tool } from 'ai';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { byCodeUnit, runAiTurn } from '../loop.js';
 import {
   createProviderModel,
   effortProviderOptions,
   guardedFetch,
   ProviderProfileError,
+  promptCacheKeyOf,
 } from '../provider.js';
+import type { AiModelCall } from '../usage.js';
 
 interface Recorded {
   method: string;
@@ -37,6 +40,9 @@ function sse(res: ServerResponse, frames: string[]): void {
   res.end();
 }
 
+/** The prompt cache counts the mock Messages endpoint reports in `message_start`. */
+let anthropicCacheUsage: Record<string, number> = {};
+
 function anthropicStream(res: ServerResponse): void {
   const event = (type: string, data: Record<string, unknown>) =>
     `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`;
@@ -50,7 +56,7 @@ function anthropicStream(res: ServerResponse): void {
         content: [],
         stop_reason: null,
         stop_sequence: null,
-        usage: { input_tokens: 12, output_tokens: 1 },
+        usage: { input_tokens: 12, output_tokens: 1, ...anthropicCacheUsage },
       },
     }),
     event('content_block_start', {
@@ -166,6 +172,7 @@ const savedAnthropicKey = process.env.ANTHROPIC_API_KEY;
 
 afterEach(() => {
   recorded.length = 0;
+  anthropicCacheUsage = {};
   if (savedAnthropicKey === undefined) delete process.env.ANTHROPIC_API_KEY;
   else process.env.ANTHROPIC_API_KEY = savedAnthropicKey;
 });
@@ -312,6 +319,79 @@ describe('effort on the request (operator ruling 2026-11-30)', () => {
     recorded.length = 0;
     await runTurn(openaiProfile());
     expect(recorded[0].body.reasoning_effort).toBeUndefined();
+  });
+});
+
+/** One runAiTurn on `profile` against the mock server, with the registry-like catalog. */
+async function runLoopTurn(profile: Profile, extra: { context?: string; cacheKey?: string } = {}) {
+  const model = createProviderModel(profile, { fetch: toMock });
+  const calls: AiModelCall[] = [];
+  const events: { type: string }[] = [];
+  await runAiTurn({
+    model,
+    tools: { echo_nonce: echoNonce, zz_last: echoNonce, aa_first: echoNonce },
+    messages: [{ role: 'user', content: 'Call echo_nonce with nonce n-4242.' }],
+    emit: (event) => events.push(event),
+    issueApproval: () => 'token',
+    onModelCall: (call) => calls.push(call),
+    ...extra,
+  });
+  return { calls, events };
+}
+
+/** Every `cache_control` object anywhere in a request body. */
+function cacheMarkers(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value.flatMap(cacheMarkers);
+  if (value === null || typeof value !== 'object') return [];
+  return Object.entries(value).flatMap(([key, inner]) =>
+    key === 'cache_control' && inner != null ? [inner] : cacheMarkers(inner)
+  );
+}
+
+describe('prompt caching on the request (operator request 2026-12-01)', () => {
+  it('marks the last tool and the system prompt for an hour and the history once, four markers at most', async () => {
+    await runLoopTurn(anthropicProfile(), { context: 'ledger line r1' });
+    const body = recorded[0].body as {
+      tools: { name: string; cache_control?: unknown }[];
+      system: { type: string; text: string; cache_control?: unknown }[];
+      cache_control?: unknown;
+    };
+    const hour = { type: 'ephemeral', ttl: '1h' };
+    expect(cacheMarkers(body).length).toBeLessThanOrEqual(4);
+    expect(body.tools.at(-1)?.cache_control).toEqual(hour);
+    expect(body.tools.slice(0, -1).every((t) => t.cache_control === undefined)).toBe(true);
+    const names = body.tools.map((t) => t.name);
+    expect(names).toEqual([...names].sort(byCodeUnit));
+    expect(body.system.at(-1)?.cache_control).toEqual(hour);
+    expect(JSON.stringify(body.system)).not.toContain('ledger line r1');
+    expect(body.cache_control).toEqual({ type: 'ephemeral' });
+  });
+
+  it('reports the cache reads and writes the Messages endpoint answered', async () => {
+    anthropicCacheUsage = { cache_creation_input_tokens: 1800, cache_read_input_tokens: 20_000 };
+    const { calls, events } = await runLoopTurn(anthropicProfile());
+    expect(calls[0]).toMatchObject({
+      inputTokens: 12 + 1800 + 20_000,
+      cachedTokens: 20_000,
+      cacheWriteTokens: 1800,
+    });
+    expect(events.find((e) => e.type === 'usage')).toMatchObject({
+      cacheReadTokens: 20_000,
+      cacheWriteTokens: 1800,
+    });
+  });
+
+  it('sends the OpenAI preset a prompt_cache_key and no cache_control', async () => {
+    const key = promptCacheKeyOf('conv-1');
+    await runLoopTurn(openaiProfile({ preset: 'openai' }), { cacheKey: key });
+    expect(recorded[0].body.prompt_cache_key).toBe(key);
+    expect(key).not.toContain('conv-1');
+    expect(cacheMarkers(recorded[0].body)).toEqual([]);
+  });
+
+  it('control: another OpenAI-compatible endpoint gets no prompt_cache_key', async () => {
+    await runLoopTurn(openaiProfile(), { cacheKey: promptCacheKeyOf('conv-1') });
+    expect(recorded[0].body.prompt_cache_key).toBeUndefined();
   });
 });
 

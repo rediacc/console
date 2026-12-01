@@ -26,6 +26,7 @@ import {
   isStepCount,
   type LanguageModel,
   type ModelMessage,
+  type SystemModelMessage,
   streamText,
   type ToolSet,
 } from 'ai';
@@ -37,7 +38,7 @@ import {
   unverifiedReply,
 } from './fact-guard.js';
 import { decideFeedbackOffer, type FeedbackOfferDeps } from './feedback-offer.js';
-import { effortProviderOptions } from './provider.js';
+import { isAnthropicMessagesModel, PREFIX_CACHE_OPTIONS, turnProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
 import { SuggestionBudget } from './suggest.js';
@@ -103,8 +104,13 @@ export interface AiTurnInput {
   feedback?: AiFeedbackHost;
   /** Mints the single-use token of one held tool call, bound by the host to its principal and conversation. */
   issueApproval: (request: { toolCallId: string; command: AiApprovalCommand }) => string;
-  /** Appended to the system prompt: the conversation's stored-result ledger (context-trim.ts). */
+  /**
+   * The conversation's stored-result ledger (context-trim.ts), sent as a text block of the last user
+   * message so the system prompt stays byte-identical from turn to turn and stays in the prompt cache.
+   */
   context?: string;
+  /** The conversation's prompt cache key (an OpenAI preset's `prompt_cache_key`); a hash, never the id. */
+  cacheKey?: string;
   /** The command line a page shows for one tool call; absent or undefined: the page names the tool. */
   commandLineOf?: (name: string, input: unknown) => string | undefined;
   /** The effort the turn asks the provider for; the provider's default when absent. */
@@ -144,14 +150,21 @@ function callUsageOf(part: StreamPart): Omit<AiModelCall, 'model' | 'latencyMs' 
   const usage = (part.usage ?? {}) as {
     inputTokens?: unknown;
     outputTokens?: unknown;
-    inputTokenDetails?: { cacheReadTokens?: unknown };
+    inputTokenDetails?: { cacheReadTokens?: unknown; cacheWriteTokens?: unknown };
   };
-  const cached = usage.inputTokenDetails?.cacheReadTokens;
+  const cached = countOf(usage.inputTokenDetails?.cacheReadTokens);
+  const written = countOf(usage.inputTokenDetails?.cacheWriteTokens);
   return {
     inputTokens: numberOf(usage.inputTokens),
     outputTokens: numberOf(usage.outputTokens),
-    ...(typeof cached === 'number' && Number.isFinite(cached) ? { cachedTokens: cached } : {}),
+    ...(cached === undefined ? {} : { cachedTokens: cached }),
+    ...(written === undefined ? {} : { cacheWriteTokens: written }),
   };
+}
+
+/** A token count the provider reported, or undefined when it reported none. */
+function countOf(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 }
 
 /** Fold the stream parts of a turn into events, in arrival order. */
@@ -369,11 +382,19 @@ class TurnFold {
 
   private finish(part: StreamPart): void {
     this.guardFacts();
-    const usage = (part.totalUsage ?? {}) as { inputTokens?: unknown; outputTokens?: unknown };
+    const usage = (part.totalUsage ?? {}) as {
+      inputTokens?: unknown;
+      outputTokens?: unknown;
+      inputTokenDetails?: { cacheReadTokens?: unknown; cacheWriteTokens?: unknown };
+    };
+    const cacheRead = countOf(usage.inputTokenDetails?.cacheReadTokens);
+    const cacheWrite = countOf(usage.inputTokenDetails?.cacheWriteTokens);
     this.input.emit({
       type: 'usage',
       inputTokens: numberOf(usage.inputTokens),
       outputTokens: numberOf(usage.outputTokens),
+      ...(cacheRead === undefined ? {} : { cacheReadTokens: cacheRead }),
+      ...(cacheWrite === undefined ? {} : { cacheWriteTokens: cacheWrite }),
     });
     const capped = this.lastStepReason === 'tool-calls' && this.steps >= MAX_TOOL_STEPS;
     this.input.emit({
@@ -383,10 +404,70 @@ class TurnFold {
   }
 }
 
-/** The `providerOptions` of a turn that asks for an effort, or nothing. */
-function effortOptionsOf(input: AiTurnInput): { providerOptions?: never } {
-  const options = effortProviderOptions(input.model, input.effort);
+/** The `providerOptions` of a turn: its effort and its prompt caching (provider.ts), or nothing. */
+function turnOptionsOf(input: AiTurnInput): { providerOptions?: never } {
+  const options = turnProviderOptions(input.model, {
+    ...(input.effort ? { effort: input.effort } : {}),
+    ...(input.cacheKey ? { cacheKey: input.cacheKey } : {}),
+  });
   return (options ? { providerOptions: options } : {}) as { providerOptions?: never };
+}
+
+/** Code-unit order, never a locale's, so the bytes sent never depend on the executor's environment. */
+export function byCodeUnit(a: string, b: string): number {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+}
+
+/**
+ * The tool set of a turn in a fixed order, every name sorted, so two turns with the same tools send
+ * the same bytes. On an Anthropic Messages model the last tool carries the 1h prefix marker, which
+ * caches the whole catalog. The registry tools win a name clash; none is called plan, present or
+ * suggest (ui-tools.test.ts).
+ */
+export function turnTools(model: LanguageModel, ui: ToolSet, tools: ToolSet): ToolSet {
+  const merged: ToolSet = { ...ui, ...tools };
+  const names = Object.keys(merged).sort(byCodeUnit);
+  const ordered: ToolSet = {};
+  for (const name of names) ordered[name] = merged[name] as ToolSet[string];
+  const last = names.at(-1);
+  if (last !== undefined && isAnthropicMessagesModel(model)) {
+    const entry = ordered[last] as ToolSet[string] & { providerOptions?: Record<string, unknown> };
+    ordered[last] = {
+      ...entry,
+      providerOptions: { ...entry.providerOptions, ...PREFIX_CACHE_OPTIONS },
+    } as ToolSet[string];
+  }
+  return ordered;
+}
+
+/** The system prompt of a turn: on an Anthropic Messages model a system message with the 1h prefix marker. */
+export function turnSystem(model: LanguageModel, text: string): string | SystemModelMessage {
+  return isAnthropicMessagesModel(model)
+    ? { role: 'system', content: text, providerOptions: PREFIX_CACHE_OPTIONS }
+    : text;
+}
+
+/**
+ * The messages of a turn with the ledger added as the last text block of the last user message,
+ * and the system text: the bare prompt, unless no user message exists to carry the ledger.
+ */
+export function withLedger(
+  messages: ModelMessage[],
+  ledger: string | undefined
+): { messages: ModelMessage[]; system: string } {
+  if (!ledger) return { messages, system: SYSTEM_PROMPT };
+  const at = messages.findLastIndex((m) => m.role === 'user');
+  const target = messages[at];
+  if (target?.role !== 'user') return { messages, system: `${SYSTEM_PROMPT}\n\n${ledger}` };
+  const block = { type: 'text' as const, text: ledger };
+  const content =
+    typeof target.content === 'string'
+      ? [{ type: 'text' as const, text: target.content }, block]
+      : [...target.content, block];
+  const out = [...messages];
+  out[at] = { ...target, content };
+  return { messages: out, system: SYSTEM_PROMPT };
 }
 
 /** Run one chat turn, emitting `ai` events; resolves when the turn has ended, however it ended. */
@@ -395,17 +476,17 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
   // The tool messages this turn's steps cleared, so a cleared result is never sent whole again.
   const cleared = new Set<number>();
   try {
+    const prompt = withLedger(input.messages, input.context);
     const result = streamText({
       model: input.model,
-      system: input.context ? `${SYSTEM_PROMPT}\n\n${input.context}` : SYSTEM_PROMPT,
-      messages: input.messages,
+      system: turnSystem(input.model, prompt.system),
+      messages: prompt.messages,
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
       prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages, cleared) }),
-      // The registry tools win a name clash; none is called plan, present or suggest (ui-tools.test.ts).
-      tools: { ...uiTools(fold.suggestions), ...input.tools },
+      tools: turnTools(input.model, uiTools(fold.suggestions), input.tools),
       stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
-      ...effortOptionsOf(input),
+      ...turnOptionsOf(input),
       // The customer's provider decides when to back off; a retry here would hide a rate limit from the page.
       maxRetries: 0,
       abortSignal: input.abortSignal,

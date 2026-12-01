@@ -339,10 +339,16 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     toolCallId: z.string().min(1),
     suggestions: AiSuggestionsSchema,
   }),
+  /**
+   * The turn's tokens. `inputTokens` counts every input token; the prompt cache reads and writes
+   * among them are reported when the provider reported them.
+   */
   z.object({
     type: z.literal('usage'),
     inputTokens: z.number().int().nonnegative(),
     outputTokens: z.number().int().nonnegative(),
+    cacheReadTokens: z.number().int().nonnegative().optional(),
+    cacheWriteTokens: z.number().int().nonnegative().optional(),
   }),
   /**
    * A drafted bug report the page previews and the user sends, edits or declines

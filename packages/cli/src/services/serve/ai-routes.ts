@@ -93,6 +93,7 @@ import {
   createProviderModel,
   type ProviderModelOptions,
   ProviderProfileError,
+  promptCacheKeyOf,
 } from '../ai/provider.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
 import { turnUsage } from '../ai/usage.js';
@@ -479,6 +480,7 @@ export function registerAiRoutes(
       }),
       messages,
       context: ledgerOf(stored),
+      cacheKey: promptCacheKeyOf(body.conversationId),
       factGuard: {
         priorEvidence: stored.length > 0 || historyRanCommands(body),
         names: resourceNamesOf(session.handle.config),

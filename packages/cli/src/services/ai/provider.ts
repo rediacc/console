@@ -17,6 +17,7 @@
  * `ai.internal` host would fail it) and has only the call-time prefix check of rediacc-provider.ts.
  * Redirects are refused, so a provider answer cannot forward the key to another host.
  */
+import { createHash } from 'node:crypto';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import {
@@ -160,18 +161,90 @@ export function guardedFetch(
   };
 }
 
+/**
+ * The providerOptions namespace of a model: the part of its provider id before the first dot, in
+ * the camelCase the OpenAI-compatible SDK asks for (a hyphenated key such as `openai-compatible` is
+ * read too, but warns as deprecated on every call).
+ */
+function namespaceOf(model: LanguageModel): string {
+  if (typeof model === 'string') return '';
+  const raw = model.provider.split('.')[0]?.trim() ?? '';
+  return raw.replace(/[_-]([a-z])/g, (match) => (match[1] ?? '').toUpperCase());
+}
+
+/** Whether a model speaks Anthropic Messages (an `anthropic-messages` profile), the one format that takes `cache_control`. */
+export function isAnthropicMessagesModel(model: LanguageModel): boolean {
+  return namespaceOf(model) === 'anthropic';
+}
+
 /** The provider options of one model that ask for `effort`, keyed by the namespace its SDK reads. */
 export function effortProviderOptions(
   model: LanguageModel,
   effort: EffortLevel | undefined
 ): Record<string, Record<string, string>> | undefined {
-  if (effort === undefined || typeof model === 'string') return undefined;
-  const namespace = model.provider.split('.')[0]?.trim() ?? '';
+  if (effort === undefined) return undefined;
+  const namespace = namespaceOf(model);
   if (namespace === '') return undefined;
   // Anthropic sends `output_config.effort`; an OpenAI-compatible endpoint `reasoning_effort`.
   return namespace === 'anthropic'
     ? { anthropic: { effort } }
     : { [namespace]: { reasoningEffort: effort } };
+}
+
+/**
+ * The cache marker of the stable prefix (the tool catalog and the system prompt): an hour, since
+ * that prefix is the same on every step of every turn of every conversation on one profile.
+ */
+export const PREFIX_CACHE_CONTROL = { type: 'ephemeral', ttl: '1h' } as const;
+
+/**
+ * The top-level marker that caches the conversation up to its last block: five minutes, the gap
+ * between the steps of one turn and between the turns of a live chat. With the two prefix markers
+ * a request carries three of the four breakpoints Anthropic admits, and the 1h ones come first as
+ * Anthropic requires of mixed lifetimes.
+ */
+export const HISTORY_CACHE_CONTROL = { type: 'ephemeral' } as const;
+
+/** The providerOptions that put {@link PREFIX_CACHE_CONTROL} on one tool or system message. */
+export const PREFIX_CACHE_OPTIONS = { anthropic: { cacheControl: PREFIX_CACHE_CONTROL } };
+
+/** The OpenAI preset's namespace, the one OpenAI-compatible endpoint documented to take `prompt_cache_key`. */
+const PROMPT_CACHE_KEY_NAMESPACE = 'openai';
+
+/** The prompt cache key of a conversation: a hash, so the provider never learns the conversation id. */
+export function promptCacheKeyOf(conversationId: string): string {
+  return createHash('sha256')
+    .update(`rediacc-ai-cache:${conversationId}`)
+    .digest('hex')
+    .slice(0, 32);
+}
+
+type TurnProviderOptions = Record<string, Record<string, unknown>>;
+
+/**
+ * The provider options of one turn: its effort, and its prompt caching. An Anthropic Messages model
+ * gets the top-level {@link HISTORY_CACHE_CONTROL}; the OpenAI preset gets `prompt_cache_key`, which
+ * the OpenAI-compatible SDK forwards unchanged as an unknown key of its namespace, so the steps of one
+ * conversation land on the same cache shard. Other OpenAI-compatible endpoints get no key, since one
+ * that refuses an unknown field would refuse the turn.
+ */
+export function turnProviderOptions(
+  model: LanguageModel,
+  turn: { effort?: EffortLevel; cacheKey?: string }
+): TurnProviderOptions | undefined {
+  const options: TurnProviderOptions = {};
+  for (const [namespace, values] of Object.entries(
+    effortProviderOptions(model, turn.effort) ?? {}
+  )) {
+    options[namespace] = { ...values };
+  }
+  const namespace = namespaceOf(model);
+  if (namespace === 'anthropic') {
+    options.anthropic = { ...options.anthropic, cacheControl: HISTORY_CACHE_CONTROL };
+  } else if (namespace === PROMPT_CACHE_KEY_NAMESPACE && turn.cacheKey) {
+    options[namespace] = { ...options[namespace], prompt_cache_key: turn.cacheKey };
+  }
+  return Object.keys(options).length > 0 ? options : undefined;
 }
 
 /**

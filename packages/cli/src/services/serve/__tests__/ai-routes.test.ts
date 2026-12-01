@@ -632,9 +632,15 @@ describe('POST /v1/ai/chat', () => {
       ).text();
       return model.doStreamCalls[0]?.providerOptions;
     };
-    expect(await asked(withEffort, { effort: 'low' })).toEqual({ anthropic: { effort: 'low' } });
-    expect(await asked(withEffort, {})).toEqual({ anthropic: { effort: 'high' } });
-    expect(await asked(withAi('m'), {})).toBeUndefined();
+    // The top-level history cache marker rides every Anthropic Messages turn beside the effort.
+    const history = { type: 'ephemeral' };
+    expect(await asked(withEffort, { effort: 'low' })).toEqual({
+      anthropic: { effort: 'low', cacheControl: history },
+    });
+    expect(await asked(withEffort, {})).toEqual({
+      anthropic: { effort: 'high', cacheControl: history },
+    });
+    expect(await asked(withAi('m'), {})).toEqual({ anthropic: { cacheControl: history } });
   });
 
   it('answers 404 with a code when no profile is configured, and 401 without a token', async () => {
