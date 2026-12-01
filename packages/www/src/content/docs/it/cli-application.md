@@ -7,7 +7,7 @@ order: 2
 language: it
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/it/cli.json
-sourceHash: "d36a7f13d346648f"
+sourceHash: "79aa975868756039"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -4220,6 +4220,8 @@ rdc serve [options]
 | `--tls-cert <path>` | {{t:cli.commands.serve.optionTlsCert}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--tls-key <path>` | {{t:cli.commands.serve.optionTlsKey}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--mode <mode>` | {{t:cli.commands.serve.optionMode}} | {{t:cli.docs.optionLabels.no}} | `daemon` |
+| `--machine-key-init` | {{t:cli.commands.serve.optionMachineKeyInit}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--machine-key <key-id>` | {{t:cli.commands.serve.optionMachineKey}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 ---
