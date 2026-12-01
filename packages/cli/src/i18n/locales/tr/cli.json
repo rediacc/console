@@ -2689,6 +2689,7 @@
       "optionMachineKeyInit": "Kalıcı makine anahtarı için bu makinenin anahtar çiftini oluştur, açık anahtarı yazdır ve çık",
       "optionMachineKey": "Gözetimsiz kontrolleri bu kimliğe sahip kalıcı makine anahtarıyla çalıştır (yalnızca daemon)",
       "unattendedHeld": "Gözetimsiz çalışma {{subject}} üzerindeki {{finding}} bulgusunu beklemeye aldı ({{code}}): {{reason}}",
+      "unattendedQuestionFailed": "Bekletilen çağrı ekibe soru kartı olarak ulaşmadı; bir sonraki kontrol yeniden soracak: {{reason}}",
       "machineKey": {
         "created": "Makine anahtarı {{path}} dosyasına yazıldı (yalnızca bu kullanıcı okuyabilir).",
         "exists": "{{path}} konumunda zaten bir makine anahtarı var; korunuyor.",

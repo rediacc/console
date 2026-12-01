@@ -2274,6 +2274,7 @@
   "commands.serve.optionTlsKey": "--tls-cert に対応する PEM 秘密鍵ファイル",
   "commands.serve.summary": "リモートクライアント向けのエグゼキューターとして実行",
   "commands.serve.unattendedHeld": "無人実行が {{subject}} の {{finding}} を保留しました({{code}}): {{reason}}",
+  "commands.serve.unattendedQuestionFailed": "保留した呼び出しを質問カードとしてチームに届けられませんでした。次回のチェックで再度確認します: {{reason}}",
   "commands.server.backup.description": "インストール済みサーバーのリカバリーバンドル (キー) を表示、またはファイルに書き出す",
   "commands.server.backup.descriptionShort": "インストール済みサーバーのリカバリーバンドル (キー) を出力する。ファイルへの書き出しも可能",
   "commands.server.backup.examples.out": "所有者だけが読めるファイルにリカバリーバンドルを保存します。",

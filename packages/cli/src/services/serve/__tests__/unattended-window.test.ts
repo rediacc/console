@@ -23,6 +23,7 @@ import { Hono } from 'hono';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
+import { createMachineKeyFile, readMachineKeyFile, startMachineKeyRun } from '../machine-key.js';
 import {
   SESSION_MAX_AGE_MS,
   type SessionPrincipal,
@@ -30,20 +31,17 @@ import {
   WINDOW_SESSION_MAX_MS,
 } from '../sessions.js';
 import {
-  AccountCallError,
-  createExecutorHolds,
-  createMachineKeyFile,
   type HeartbeatAnswer,
   INTERVAL_MS,
-  readMachineKeyFile,
   registerUnattendedRoute,
-  startMachineKeyRun,
   UNATTENDED_WINDOW_ATTACHED,
   UNATTENDED_WINDOW_NOT_OPEN,
   type UnattendedRun,
   UnattendedWindows,
   type WindowWork,
 } from '../unattended.js';
+import { AccountCallError } from '../unattended-account.js';
+import { createExecutorHolds } from '../unattended-work.js';
 import { sealToOffer } from './grant-fixture.js';
 
 const MIN = 60_000;

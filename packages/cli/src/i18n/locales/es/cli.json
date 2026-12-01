@@ -2689,6 +2689,7 @@
       "optionMachineKeyInit": "Crear el par de claves de esta máquina para una clave de máquina permanente, mostrar su clave pública y salir",
       "optionMachineKey": "Ejecutar las comprobaciones desatendidas con la clave de máquina permanente de este id (solo daemon)",
       "unattendedHeld": "La ejecución desatendida retuvo {{finding}} en {{subject}} ({{code}}): {{reason}}",
+      "unattendedQuestionFailed": "La llamada retenida no llegó al equipo como tarjeta de pregunta; la próxima comprobación volverá a preguntar: {{reason}}",
       "machineKey": {
         "created": "Clave de máquina guardada en {{path}} (solo la puede leer este usuario).",
         "exists": "Ya hay una clave de máquina en {{path}}; se conserva.",

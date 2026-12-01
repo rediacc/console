@@ -2689,6 +2689,7 @@
       "optionMachineKeyInit": "Loo selle masina võtmepaar püsiva masinavõtme jaoks, prindi avalik võti ja välju",
       "optionMachineKey": "Käivita järelevalveta kontrollid selle ID-ga püsiva masinavõtmega (ainult daemon)",
       "unattendedHeld": "Järelevalveta käivitus peatas {{finding}} kohas {{subject}} ({{code}}): {{reason}}",
+      "unattendedQuestionFailed": "Peatatud kutse ei jõudnud meeskonnani küsimuskaardina; järgmine kontroll küsib uuesti: {{reason}}",
       "machineKey": {
         "created": "Masinavõti kirjutati faili {{path}} (loetav ainult sellele kasutajale).",
         "exists": "Asukohas {{path}} on masinavõti juba olemas; see jäetakse alles.",

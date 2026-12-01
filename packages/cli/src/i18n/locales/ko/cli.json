@@ -2689,6 +2689,7 @@
       "optionMachineKeyInit": "영구 머신 키용으로 이 머신의 키 쌍을 만들고 공개 키를 출력한 뒤 종료합니다",
       "optionMachineKey": "이 ID의 영구 머신 키로 무인 점검을 실행합니다(daemon 전용)",
       "unattendedHeld": "무인 실행이 {{subject}}의 {{finding}}을(를) 보류했습니다({{code}}): {{reason}}",
+      "unattendedQuestionFailed": "보류된 호출을 질문 카드로 팀에 전달하지 못했습니다. 다음 점검에서 다시 묻습니다: {{reason}}",
       "machineKey": {
         "created": "머신 키를 {{path}}에 저장했습니다(이 사용자만 읽을 수 있음).",
         "exists": "{{path}}에 머신 키가 이미 있어 그대로 둡니다.",

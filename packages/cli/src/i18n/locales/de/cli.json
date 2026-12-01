@@ -2689,6 +2689,7 @@
       "optionMachineKeyInit": "Das Schlüsselpaar dieser Maschine für einen dauerhaften Maschinenschlüssel erzeugen, den öffentlichen Schlüssel ausgeben und beenden",
       "optionMachineKey": "Die unbeaufsichtigten Prüfungen mit dem dauerhaften Maschinenschlüssel dieser ID ausführen (nur Daemon)",
       "unattendedHeld": "Unbeaufsichtigter Lauf hat {{finding}} auf {{subject}} angehalten ({{code}}): {{reason}}",
+      "unattendedQuestionFailed": "Der zurückgehaltene Aufruf kam nicht als Fragekarte beim Team an; die nächste Prüfung fragt erneut: {{reason}}",
       "machineKey": {
         "created": "Maschinenschlüssel nach {{path}} geschrieben (nur für diesen Benutzer lesbar).",
         "exists": "Unter {{path}} liegt bereits ein Maschinenschlüssel; er bleibt erhalten.",

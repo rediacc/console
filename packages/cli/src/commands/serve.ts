@@ -41,21 +41,27 @@ import {
 import { serveCrypto } from '../services/serve/crypto.js';
 import type { ExecutorAuditEvent, ServeDeps } from '../services/serve/deps.js';
 import { serveExecutorIdentity } from '../services/serve/identity.js';
+import {
+  createMachineKeyFile,
+  machineKeyPath,
+  openMachineKeyConfigs,
+  readMachineKeyFile,
+  startMachineKeyRun,
+} from '../services/serve/machine-key.js';
 import { authorize } from '../services/serve/policy.js';
 import { createRunIndex } from '../services/serve/run-index.js';
 import { createServeApp } from '../services/serve/server.js';
 import { type SessionPrincipal, SessionStore } from '../services/serve/sessions.js';
+import { INTERVAL_MS, UnattendedWindows } from '../services/serve/unattended.js';
+import {
+  createHeldQuestionPoster,
+  createWindowHeartbeat,
+} from '../services/serve/unattended-account.js';
 import {
   createExecutorHolds,
-  createMachineKeyFile,
-  createWindowHeartbeat,
-  INTERVAL_MS,
-  machineKeyPath,
-  readMachineKeyFile,
+  machineKeyWork,
   serveWindowWork,
-  startMachineKeyRun,
-  UnattendedWindows,
-} from '../services/serve/unattended.js';
+} from '../services/serve/unattended-work.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 
 interface ServeOptions {
@@ -169,6 +175,7 @@ export function registerServeCommand(program: Command): void {
           accountUrl,
           executorToken,
           holds,
+          orgId,
         });
         deps.unattended = windows;
 
@@ -236,16 +243,26 @@ function unattendedWindows(input: {
   accountUrl: string;
   executorToken: string;
   holds: ReturnType<typeof createExecutorHolds>;
+  orgId: string;
 }): UnattendedWindows {
+  const account = {
+    accountUrl: input.accountUrl,
+    executorToken: input.executorToken,
+    executorId: async () => (await input.identity()).keyId,
+  };
   return new UnattendedWindows({
     sessions: input.sessions,
-    heartbeatFor: createWindowHeartbeat({
-      accountUrl: input.accountUrl,
-      executorToken: input.executorToken,
-      executorId: async () => (await input.identity()).keyId,
-    }),
+    heartbeatFor: createWindowHeartbeat(account),
     workFor: (principal, sessionId) => serveWindowWork(input.deps, principal, sessionId),
     holds: input.holds,
+    // A held call reaches the team as a question card in the finding's automated chat, not only as this warning.
+    askFor: createHeldQuestionPoster({
+      ...account,
+      orgId: input.orgId,
+      onFailure: (reason) => {
+        outputService.warn(t('commands.serve.unattendedQuestionFailed', { reason }));
+      },
+    }),
   });
 }
 
@@ -265,8 +282,9 @@ async function printMachineKey(): Promise<void> {
 
 /**
  * `rdc serve --machine-key <id>` on a daemon: open the owner-sealed CEK copy with the key file's private key and run
- * the unattended checks with no window, as a machine principal of the executor's org. The checks read the daemon's
- * enrolled config; a revoke ends the run and drops the key, and the executor keeps serving.
+ * the unattended checks with no window, as a machine principal of the executor's org. The checks run against the
+ * org's configs the account serves to the key, opened with that CEK; a revoke ends the run and drops the key, and the
+ * executor keeps serving.
  */
 async function runMachineKey(input: {
   /** Absent: no machine key runs, and the stop does nothing. */
@@ -292,7 +310,10 @@ async function runMachineKey(input: {
     keyId,
     file,
     checkIntervalMs: INTERVAL_MS[MACHINE_KEY_INTERVAL],
-    work: serveWindowWork(input.deps, principal, `machine-key:${keyId}`),
+    // The configs come from the account, opened with the CEK the key unwrapped, never from the daemon's disk.
+    work: machineKeyWork(input.deps, principal, (cek) =>
+      openMachineKeyConfigs(input.account, keyId, cek)
+    ),
     holds: input.holds,
     onEnd: (reason) => {
       outputService.warn(t('commands.serve.machineKey.ended', { id: keyId, reason }));

@@ -2274,6 +2274,7 @@
   "commands.serve.optionTlsKey": "PEM-Datei mit dem privaten Schlüssel zu --tls-cert",
   "commands.serve.summary": "Als Executor für Remote-Clients ausführen",
   "commands.serve.unattendedHeld": "Unbeaufsichtigter Lauf hat {{finding}} auf {{subject}} angehalten ({{code}}): {{reason}}",
+  "commands.serve.unattendedQuestionFailed": "Der zurückgehaltene Aufruf kam nicht als Fragekarte beim Team an; die nächste Prüfung fragt erneut: {{reason}}",
   "commands.server.backup.description": "Das Recovery-Bundle (die Schlüssel) eines installierten Servers ausgeben oder in eine Datei schreiben",
   "commands.server.backup.descriptionShort": "Das Recovery-Bundle (die Schlüssel) eines installierten Servers ausgeben oder in eine Datei schreiben",
   "commands.server.backup.examples.out": "Das Recovery-Bundle in einer Datei speichern, die nur ihr Besitzer lesen kann.",

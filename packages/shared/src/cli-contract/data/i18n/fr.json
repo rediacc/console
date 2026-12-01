@@ -2274,6 +2274,7 @@
   "commands.serve.optionTlsKey": "Fichier de clé privée PEM associé à --tls-cert",
   "commands.serve.summary": "Exécuter en tant qu'exécuteur pour des clients distants",
   "commands.serve.unattendedHeld": "L'exécution sans surveillance a mis en attente {{finding}} sur {{subject}} ({{code}}) : {{reason}}",
+  "commands.serve.unattendedQuestionFailed": "L'appel retenu n'a pas atteint l'équipe sous forme de carte de question ; la prochaine vérification la reposera : {{reason}}",
   "commands.server.backup.description": "Afficher le lot de récupération (les clés) d'un serveur installé, ou l'écrire dans un fichier",
   "commands.server.backup.descriptionShort": "Afficher le lot de récupération (les clés) d'un serveur installé, ou l'écrire dans un fichier",
   "commands.server.backup.examples.out": "Enregistrer le lot de récupération dans un fichier lisible uniquement par son propriétaire.",

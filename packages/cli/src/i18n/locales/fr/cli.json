@@ -2689,6 +2689,7 @@
       "optionMachineKeyInit": "Créer la paire de clés de cette machine pour une clé machine permanente, afficher sa clé publique, puis quitter",
       "optionMachineKey": "Lancer les vérifications sans surveillance avec la clé machine permanente de cet identifiant (daemon uniquement)",
       "unattendedHeld": "L'exécution sans surveillance a mis en attente {{finding}} sur {{subject}} ({{code}}) : {{reason}}",
+      "unattendedQuestionFailed": "L'appel retenu n'a pas atteint l'équipe sous forme de carte de question ; la prochaine vérification la reposera : {{reason}}",
       "machineKey": {
         "created": "Clé machine écrite dans {{path}} (lisible par cet utilisateur uniquement).",
         "exists": "Une clé machine existe déjà dans {{path}} ; elle est conservée.",

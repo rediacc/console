@@ -2274,6 +2274,7 @@
   "commands.serve.optionTlsKey": "与 --tls-cert 配套的 PEM 私钥文件",
   "commands.serve.summary": "作为执行器运行，供远程客户端使用",
   "commands.serve.unattendedHeld": "无人值守运行暂缓了 {{subject}} 上的 {{finding}}（{{code}}）：{{reason}}",
+  "commands.serve.unattendedQuestionFailed": "被暂缓的调用未能以问题卡片的形式送达团队，下次检查时会再次询问：{{reason}}",
   "commands.server.backup.description": "打印已安装服务器的恢复包（密钥），或将其写入文件",
   "commands.server.backup.descriptionShort": "输出已安装服务器的恢复包 (密钥)，或将其写入文件",
   "commands.server.backup.examples.out": "将恢复包保存到仅所有者可读的文件。",

@@ -7,11 +7,11 @@
 import { cekHandoffEncrypt, exportAesKey, importAesKey } from '@rediacc/shared/config-crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { AI_HOLD_DATA_LOSS } from '../../ai/autonomy.js';
+import { openMachineKeyCopy } from '../machine-key.js';
 import {
   admitUnattended,
   HEARTBEAT_INTERVAL_MS,
   type HeartbeatAnswer,
-  openMachineKeyCopy,
   UNATTENDED_HOLD_NOT_AUTO_SAFE,
   UNATTENDED_HOLD_WINDOW_ENDED,
   type UnattendedCall,
