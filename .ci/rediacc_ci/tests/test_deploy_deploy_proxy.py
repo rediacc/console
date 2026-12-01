@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
 import re
 import shutil
 import subprocess
@@ -33,9 +34,6 @@ from rediacc_ci.well_known import (
     PROXY_BENCH_HOST,
     PROXY_US_HOST,
 )
-
-if typing.TYPE_CHECKING:
-    import pathlib
 
 ROOT = paths.repo_root()
 TWIN_REL = ".ci/scripts/deploy/deploy-proxy.sh"
@@ -2503,3 +2501,62 @@ def test_defer_smoke_is_refused_beside_smoke_only_rollback_and_dry_run(
     assert status == 1
     assert calls == []
     assert "--defer-smoke needs a plain deploy" in capsys.readouterr().err
+
+
+# ---- the executor identity key ------------------------------------------------
+
+
+def test_the_identity_key_name_per_target() -> None:
+    assert port.identity_key_name("stable", "eu", company=False) == "EXECUTOR_IDENTITY_KEY_EU"
+    assert port.identity_key_name("bench", "asia", company=False) == (
+        "EXECUTOR_IDENTITY_KEY_BENCH_ASIA"
+    )
+    # No key is pinned for a company target, so nothing is read or uploaded for one.
+    assert port.identity_key_name("stable", "eu", company=True) is None
+
+
+def test_the_identity_secrets_file_is_private_carries_only_the_key_and_is_removed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("EXECUTOR_IDENTITY_KEY_BENCH_EU", " pkcs8-b64 ")
+    with port.identity_secrets_file("EXECUTOR_IDENTITY_KEY_BENCH_EU") as path:
+        assert path is not None
+        file = pathlib.Path(path)
+        assert file.stat().st_mode & 0o777 == 0o600
+        assert json.loads(file.read_text(encoding="utf-8")) == {
+            "EXECUTOR_IDENTITY_KEY": "pkcs8-b64"
+        }
+    assert not file.exists()
+    assert not file.parent.exists()
+
+
+def test_an_unbound_identity_key_uploads_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("EXECUTOR_IDENTITY_KEY_EU", raising=False)
+    with port.identity_secrets_file("EXECUTOR_IDENTITY_KEY_EU") as path:
+        assert path is None
+    with port.identity_secrets_file(None) as path:
+        assert path is None
+    assert "--secrets-file" not in port.deploy_argv("wrangler.eu.toml")
+
+
+def test_a_bench_deploy_with_its_identity_key_bound_uploads_it_with_the_version(
+    tmp_path: pathlib.Path,
+) -> None:
+    root = _fixture_root(tmp_path)
+    proc, calls = _run(
+        tmp_path,
+        root,
+        ("--target", "bench"),
+        EXECUTOR_IDENTITY_KEY_BENCH_EU="pkcs8-b64",
+        **BENCH_PROFILE_ENV,
+    )
+    assert proc.returncode == 0, proc.stderr
+    deploy = [line for line in calls.splitlines() if "\twrangler\tdeploy\t" in line]
+    assert len(deploy) == 1
+    match = re.search(r"\t--secrets-file\t(\S+)\t--config\twrangler\.bench-eu\.toml$", deploy[0])
+    assert match, deploy[0]
+    # The file is gone once the deploy returns; the value never reaches argv or the log.
+    assert not pathlib.Path(match.group(1)).exists()
+    assert "pkcs8-b64" not in calls
+    assert "pkcs8-b64" not in proc.stdout + proc.stderr
+    assert "Uploading EXECUTOR_IDENTITY_KEY from EXECUTOR_IDENTITY_KEY_BENCH_EU" in proc.stderr

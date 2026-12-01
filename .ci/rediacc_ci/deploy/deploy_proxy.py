@@ -23,6 +23,8 @@ A DRY RUN (`--dry-run`) runs the config refusals and `wrangler deploy --dry-run 
 
 A ROLLBACK (`--rollback <version-id>`) runs `wrangler rollback <id> --message <m> --yes --config <config>` against the config the target deploys with (`--yes` because wrangler otherwise prompts twice), then the same cross-check (`wrangler deployments list` must name the id at 100%), the same smoke on that id, and the same record with `rolled_back: true`. A cross-check that fails still writes the record and exits 1, because wrangler has already moved the Worker: `version_id` is then the version the listing names live (null when none), never the unconfirmed target, so a later `--smoke-only` smokes what is live; the target stays in `requested_version_id`, beside `smoke_rc` null and the `failure`. The id is lowercased before wrangler, the smoke and the record. The key is `rolled_back`, not `rollback`, because `rollback` already holds the command that reverts this run, which `deploy_record` reads; here that is a rollback to the version that was live before, or the forward-only notice when the same forward-only check a deploy makes (the config's `[[migrations]]` against the previous release's, bench: against its recorded tag) says wrangler would refuse it. The id must be a full version UUID (`wrangler deployments list` prints them), checked before any credential. `migration_tag` is carried from the existing record, since a rollback undoes no Durable Object migration and wrangler names no tag per version; it is the string `unknown`, never null, when it cannot be read. Off bench, the forward-only check asks about the live version's release, the `artifacts_version` its record names, exactly as the deploy asks about `--version`. A rollback builds and fetches nothing, so `--version`, `--var`, `--dry-run` and `--smoke-only` are refused beside it: a `--dry-run` beside a rollback would read as a rehearsal while the rollback published. Every target may roll back, and a stable (shared) rollback needs no ask, exactly as a shared deploy needs none (PLAN-product-domain-rename W7).
 
+THE EXECUTOR IDENTITY KEY. Each shared and bench target's executor signs its console session offers with an Ed25519 key pinned for that target in packages/shared/src/config-crypto/executor-identity-keys.ts; the Worker holds it as the secret EXECUTOR_IDENTITY_KEY and hands it to the container (workers/proxy/src/org-executor-support.ts `executorEnv`). A deploy reads it from the environment under its bws name, `EXECUTOR_IDENTITY_KEY_<REGION>` for a shared target and `EXECUTOR_IDENTITY_KEY_BENCH_<REGION>` for a bench (`identity_key_name`; the `deploy-proxy` and `deploy-proxy-bench-eu` profiles bind them), and uploads it with the version through `wrangler deploy --secrets-file`, a 0600 JSON file in a private temp directory removed when the deploy returns. With the name unbound the deploy uploads nothing and the Worker keeps the secret an earlier deploy put (Worker secrets outlive deploys); an executor whose Worker never received one refuses every session open with EXECUTOR_IDENTITY_MISSING, naming the bws entry. A company deploy uploads none: no key is pinned for a company target yet.
+
 A VARS OVERRIDE (`--var KEY=VALUE`, repeatable) is bench only, refused on any other target. KEY must already be a `[vars]` key of the config and may be given once, and the config as the overrides leave it must pass the same `config_refusals` the toml does, so an override can change an executor knob (`EXECUTOR_CAP=2`) but never a host or anything else the gate pins (`ACCOUNT_URL`). It reaches wrangler as `wrangler deploy --var KEY:VALUE` (wrangler's own spelling, split at the first colon), so the toml is never rewritten and the override lasts for this deploy only. The record carries `var_overrides` (empty without any).
 """
 
@@ -37,6 +39,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import tomllib
 import typing
@@ -259,8 +262,40 @@ def var_args(overrides: dict[str, str]) -> list[str]:
     return out
 
 
-def deploy_argv(config: str, overrides: dict[str, str] | None = None) -> list[str]:
-    return [*wrangler.ARGV, "deploy", *var_args(overrides or {}), "--config", config]
+def deploy_argv(
+    config: str, overrides: dict[str, str] | None = None, secrets_file: str | None = None
+) -> list[str]:
+    secrets = ["--secrets-file", secrets_file] if secrets_file else []
+    return [*wrangler.ARGV, "deploy", *var_args(overrides or {}), *secrets, "--config", config]
+
+
+# The Worker secret the executor's identity key is uploaded as, and the prefix of its bws names.
+IDENTITY_WORKER_VAR = "EXECUTOR_IDENTITY_KEY"
+
+
+def identity_key_name(target: str, region: str, company: bool) -> str | None:
+    """The bws name a target's executor identity key is read from, or None for a company (no pinned key)."""
+    if company:
+        return None
+    suffix = region.upper().replace("-", "_")
+    if target == BENCH_TARGET:
+        suffix = "BENCH_" + suffix
+    return "%s_%s" % (IDENTITY_WORKER_VAR, suffix)
+
+
+@contextlib.contextmanager
+def identity_secrets_file(name: str | None) -> typing.Iterator[str | None]:
+    """A 0600 `--secrets-file` carrying EXECUTOR_IDENTITY_KEY from `$name`, removed on exit; None when unbound."""
+    value = os.environ.get(name, "").strip() if name else ""
+    if not value:
+        yield None
+        return
+    with tempfile.TemporaryDirectory(prefix="rediacc-proxy-secrets-") as tmp:
+        path = pathlib.Path(tmp) / "secrets.json"
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump({IDENTITY_WORKER_VAR: value}, fh)
+        yield str(path)
 
 
 def wrangler_rollback_argv(config: str, version_id: str) -> list[str]:
@@ -1439,7 +1474,13 @@ def _main(argv: list[str], stack: contextlib.ExitStack) -> int:
     log.step(
         "Deploying %s and its container image (config: %s)..." % (shown(spec.name), shown(config))
     )
-    status, output = deploy_with_settings_retry(deploy_argv(config, overrides))
+    identity_name = identity_key_name(target, region, company is not None)
+    with identity_secrets_file(identity_name) as secrets_file:
+        if secrets_file:
+            log.info(
+                "Uploading %s from %s with the version." % (IDENTITY_WORKER_VAR, identity_name)
+            )
+        status, output = deploy_with_settings_retry(deploy_argv(config, overrides, secrets_file))
     if status != 0:
         return status
     version_id = parse_version_id(output)

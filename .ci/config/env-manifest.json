@@ -1935,6 +1935,7 @@
         "REDIACC_BWS_PROFILES"
       ],
       ".ci/rediacc_ci/deploy/deploy_proxy.py": [
+        "*name",
         "ACCOUNT_ED25519_PUBLIC_KEY",
         "CLOUDFLARE_API_TOKEN",
         "REDIACC_BWS_PROFILES",
