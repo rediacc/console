@@ -18,7 +18,7 @@ One organization key, the CEK, encrypts every team's configs. The server stores 
 | Server secret | Half of every machine-secret and agent-grant wrap | The server, served only to current members |
 | SDK key and org passphrase | The two server-side layers around the CEK layer | The server |
 | Command service identity key (Ed25519) | Proves a hosted command service is genuine | The deployed service; the public half is pinned in the web app and the CLI |
-| Machine authority (SSH CA) | Signs short-lived machine passes | Organization admins, sealed under the CEK |
+| Machine authority (SSH CA, Ed25519) | Signs short-lived machine passes and the signed authority notices machines apply | Owners and admins; the private key is sealed to each one's personal key pair, never the server |
 
 ## Passkey roles
 
@@ -64,11 +64,20 @@ The honest claim: the hosted service sees only what one command needs, for minut
 
 ## Machine access
 
-People reach machines with short-lived machine passes: SSH certificates of about 8 hours, signed by a machine authority that admins hold under the CEK. Machines trust the authority, not individual keys. A removed member loses machine access when their last pass expires, or at once through the emergency cut-off, which pushes a revocation to every machine.
+People reach machines with machine passes: OpenSSH certificates of about 8 hours, signed by the organization's machine authority. No machine's private key is kept in the config, and machines trust the authority, not individual keys.
+
+- **An admin-held authority.** The authority's private key is sealed to each owner's and admin's personal key pair, so only an owner's or admin's unlocked session can sign with it, and the server stores only the seals. That session also seals the authority to any owner or admin who has no seal yet.
+- **Passes signed ahead.** An owner's or admin's unlock signs every member's passes for the organization's horizon, 1 to 30 days (7 by default), one pass per 8-hour window. An owner or admin must therefore sign in at least once per horizon, and the settings page says so; otherwise members run out of passes.
+- **Released only to current members.** The server checks every uploaded pass against its key, its principals, its forced command, the authority's source ranges, its window and the horizon before storing it. It releases a pass only to the key's owner, only while that person is a member, only under the current authority and only inside the pass's window. Every issue and every release is audited.
+- **What a pass allows.** A pass names its holder (`member:<id>`, `job:<id>` or `agent:<id>`) and a class principal. It carries the organization's source ranges and never forwards an agent or X11. A member pass may open a terminal and forward ports. A job or agent pass runs only the one renet verb it was issued for (`force-command`).
+- **What a machine trusts.** Each machine holds one line for the rediacc user: `cert-authority,principals="rediacc-member,rediacc-job,rediacc-agent",from="<ranges>"` followed by the authority's public key. sshd matches the principal list exactly, so a pass without a class principal is refused.
+- **Rotation and cut-off.** Every change to the authority is a signed notice with a serial that only grows: installed by hand once, then rotated or cut off by a notice the current authority signs. renet on each machine fetches the latest notice every 5 minutes and applies a newer one signed by an authority it trusts; an admin can also push a notice to a machine at once. A cut-off removes the line, and only a manual reinstall brings it back.
+- **The offline window.** A machine that cannot fetch the notice keeps trusting the authority until it can. On such a machine a pass already released stays valid until it expires, about 8 hours at most. A pass signed ahead but not yet released never reaches a removed member.
+- **Machine identity.** The command service refuses a machine with no recorded host key. An executor scan returns the host key fingerprint and waits for an owner or admin, who confirms that exact fingerprint; a machine reached over a trusted path (provisioned by rdc, or through a pinned bastion) is recorded without a prompt. A later scan that returns another key drops the record back to waiting and is audited as a change.
 
 ## Removing a member
 
-The member's unlock keys, personal key, seals, pending invitations and tokens are deleted, so their next request is refused. Their machine passes expire or are cut off. What they already pulled stays on their devices; a key change keeps any key they kept from opening later configs.
+The member's unlock keys, personal key, seals, pending invitations and tokens are deleted, so their next request is refused. Their pass keys are revoked and any authority seal made for them is deleted, so no further pass reaches them; a pass already released expires within about 8 hours, or ends at once with a rotation or cut-off. What they already pulled stays on their devices; a key change keeps any key they kept from opening later configs.
 
 ## Agent grants
 
@@ -103,7 +112,8 @@ Each config blob carries three layers: the SDK layer (server key, changes every 
 | Substituted machine | Refused: its host key does not match the recorded identity |
 | Stolen unlocked laptop | Safe mode still asks for the approval key for each dangerous command; a separate approval key keeps the laptop alone from approving |
 | Replayed or altered approval | Refused: each approval covers one command, once |
-| Removed member | No new key after a key change; machine passes expire or are cut off |
+| Removed member | No new key after a key change; no further machine pass is released, and a released one expires within about 8 hours or ends with a rotation or cut-off |
+| Machine that misses the cut-off (offline) | Trusts the authority until it fetches the notice; a pass already released there stays valid until it expires |
 | Leaked agent grant | One config, as that user, until expiry or revocation; dangerous commands still ask a person |
 | Lost device | Another unlock key or the recovery code opens the config |
 | Malicious web app served | Not prevented; see the browser limits above |
