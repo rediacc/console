@@ -277,6 +277,10 @@
     "./command-line/*": {
       "types": "./dist/command-line/*.d.ts",
       "default": "./dist/command-line/*.js"
+    },
+    "./findings": {
+      "types": "./dist/findings/index.d.ts",
+      "default": "./dist/findings/index.js"
     }
   },
   "files": [
