@@ -32,6 +32,7 @@
  */
 
 import { canonicalize } from './canonical.js';
+import { cekMacKey } from './cek-companions.js';
 import {
   blindPointer,
   commitField,
@@ -181,11 +182,18 @@ interface CommitmentKeys {
   blinded: boolean;
 }
 
+const SAME_KEY_PROBE = new TextEncoder().encode('rediacc/same-key-probe/v1');
+
+/**
+ * Whether two keys hold the same bytes, compared by their HMAC over a fixed probe so neither key's
+ * bytes are read: a non-extractable CEK answers through its HMAC companion (cek-companions.ts).
+ */
 async function sameKey(a: CryptoKey, b: CryptoKey): Promise<boolean> {
   if (a === b) return true;
+  const [ma, mb] = await Promise.all([cekMacKey(a), cekMacKey(b)]);
   const [ra, rb] = await Promise.all([
-    crypto.subtle.exportKey('raw', a),
-    crypto.subtle.exportKey('raw', b),
+    crypto.subtle.sign('HMAC', ma, SAME_KEY_PROBE),
+    crypto.subtle.sign('HMAC', mb, SAME_KEY_PROBE),
   ]);
   const x = new Uint8Array(ra);
   const y = new Uint8Array(rb);

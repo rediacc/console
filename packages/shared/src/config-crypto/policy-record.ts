@@ -30,8 +30,9 @@
  * JSON value, and the caller parses it with `PolicyDocumentSchema` (packages/shared/src/policy).
  */
 
-import { aesDecryptFromString, aesEncryptToString, exportAesKey, importAesKey } from './aes.js';
+import { aesDecryptFromString, aesEncryptToString, importAesKey } from './aes.js';
 import { canonicalize } from './canonical.js';
+import { cekIkmKey } from './cek-companions.js';
 
 const POLICY_AAD_DOMAIN = new TextEncoder().encode('rediacc-policy-aad-v2\0');
 const POLICY_KEY_DOMAIN = new TextEncoder().encode('rediacc-policy-key-v1\0');
@@ -152,23 +153,18 @@ export async function derivePolicyKey(
   binding: PolicyKeyBinding
 ): Promise<PolicyKey> {
   const info = policyKeyInfo(binding);
-  const raw = await exportAesKey(cek);
+  const ikm = await cekIkmKey(cek);
+  const bits = new Uint8Array(
+    await crypto.subtle.deriveBits(
+      { name: 'HKDF', hash: 'SHA-256', salt: new ArrayBuffer(0), info: buf(info) },
+      ikm,
+      256
+    )
+  );
   try {
-    const ikm = await crypto.subtle.importKey('raw', buf(raw), 'HKDF', false, ['deriveBits']);
-    const bits = new Uint8Array(
-      await crypto.subtle.deriveBits(
-        { name: 'HKDF', hash: 'SHA-256', salt: new ArrayBuffer(0), info: buf(info) },
-        ikm,
-        256
-      )
-    );
-    try {
-      return { kind: 'policy-key', key: await importAesKey(bits) };
-    } finally {
-      bits.fill(0);
-    }
+    return { kind: 'policy-key', key: await importAesKey(bits) };
   } finally {
-    raw.fill(0);
+    bits.fill(0);
   }
 }
 
@@ -232,5 +228,9 @@ export async function decryptPolicyRecord(
   } catch {
     throw new PolicyRecordIntegrityError();
   }
-  return JSON.parse(new TextDecoder().decode(plaintext)) as unknown;
+  try {
+    return JSON.parse(new TextDecoder().decode(plaintext)) as unknown;
+  } finally {
+    plaintext.fill(0);
+  }
 }

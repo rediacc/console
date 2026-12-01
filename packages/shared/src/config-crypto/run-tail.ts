@@ -59,5 +59,9 @@ export async function openRunTail(
   sealed: string
 ): Promise<string> {
   const plaintext = await aesDecryptFromString(await tailKey(cek), sealed, tailAad(orgId, runId));
-  return decoder.decode(plaintext);
+  try {
+    return decoder.decode(plaintext);
+  } finally {
+    plaintext.fill(0);
+  }
 }

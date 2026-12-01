@@ -62,10 +62,15 @@ export async function configDecrypt(
     throw new ConfigIntegrityError();
   }
   const sdkEncrypted = decoder.decode(sdkEncryptedBytes);
+  sdkEncryptedBytes.fill(0);
 
-  // Layer 1: Decrypt SDK layer (inner)
+  // Layer 1: Decrypt SDK layer (inner). The decoded plaintext bytes are zeroed once read.
   const plaintextBytes = await aesDecryptFromString(sdkDerived, sdkEncrypted, aad);
-  return decoder.decode(plaintextBytes);
+  try {
+    return decoder.decode(plaintextBytes);
+  } finally {
+    plaintextBytes.fill(0);
+  }
 }
 
 /**

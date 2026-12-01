@@ -50,6 +50,16 @@ export { canonicalize, valueKind } from './canonical.js';
 
 // CEK management
 export { cekUnwrap, cekWrap, deriveWrappingKey, generateCek, generateServerSecret } from './cek.js';
+export type { CekCompanions } from './cek-companions.js';
+export {
+  attachCekCompanions,
+  CekCompanionsMissingError,
+  cekCompanions,
+  cekIkmKey,
+  cekMacKey,
+  importCekCompanions,
+  importNonExtractableCek,
+} from './cek-companions.js';
 export type { FieldCommitment, FieldCommitments } from './commitments.js';
 // Field commitments (server-side precondition enforcement)
 export {
@@ -121,7 +131,7 @@ export {
   handoffPollVerifier,
 } from './handoff.js';
 // HKDF key derivation
-export { hkdfDeriveKey, hkdfDeriveRaw } from './hkdf.js';
+export { hkdfDeriveKey, hkdfDeriveRaw, hkdfDeriveRawFromKey } from './hkdf.js';
 // HMAC tamper detection
 export { hmacCompute, hmacVerify } from './hmac.js';
 // Triple-layer encryption

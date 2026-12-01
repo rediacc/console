@@ -77,3 +77,26 @@ export async function hkdfDeriveRaw(
 
   return new Uint8Array(derived);
 }
+
+/**
+ * Derive raw key bytes using HKDF-SHA256 from an HKDF key that is already imported, such as the
+ * non-extractable companion of a CEK (cek-companions.ts). Same output as {@link hkdfDeriveRaw} over
+ * the bytes that key was imported from.
+ */
+export async function hkdfDeriveRawFromKey(
+  ikm: CryptoKey,
+  salt: Uint8Array,
+  info: string
+): Promise<Uint8Array> {
+  const derived = await crypto.subtle.deriveBits(
+    {
+      name: 'HKDF',
+      hash: 'SHA-256',
+      salt: buf(salt),
+      info: buf(new TextEncoder().encode(info)),
+    },
+    ikm,
+    ENCRYPTION_CONFIG.KEY_LENGTH_BITS
+  );
+  return new Uint8Array(derived);
+}
