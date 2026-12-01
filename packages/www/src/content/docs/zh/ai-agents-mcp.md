@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: zh
-sourceHash: "0520fd241b24ae12"
-sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
+sourceHash: "bc882e94bf1ac3ef"
+sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
 ## 概述
@@ -191,6 +191,7 @@ Worker 是支持 PKCE（仅 S256）的 OAuth 2.1 授权服务器。客户端通�
 | `machine_gpu_list` | 否 | 列出机器上检测到的 GPU、其规格定义的 CDI 设备名称，以及每个设备分配给的仓库。 |
 | `machine_health` | 否 | 为 CI/CD 流水线检查机器的健康状况。 |
 | `machine_infra_show` | 否 | 显示机器的基础设施配置（基础域名、公网 IP、端口）、共享的 TLS 设置（证书邮箱、CF DNS 令牌）以及 Cloudflare 区域 ID。 |
+| `machine_infra_tls_status` | 否 | 显示已缓存的证书清单。 |
 | `machine_list` | 否 | 列出机器。 |
 | `machine_provision` | 是 | 使用 OpenTofu 在云服务提供商上供应一台新机器。 |
 | `machine_prune` | 是 | 从机器上移除孤立的数据存储资源和过期快照。 |
@@ -247,7 +248,6 @@ Worker 是支持 PKCE（仅 S256）的 OAuth 2.1 授权服务器。客户端通�
 | `config_list` | 否 | 列出所有配置文件。 |
 | `forensics_verify` | 否 | 重新计算证据目录(rdc incident 导出目录)中审计按日文件的哈希链和已签名的取证批次链,并列出每一处缺口和每一处改动。 |
 | `incident_export` | 否 | 将事件的时间窗口写入一个目录:带有各时钟信息的事件记录、合并后的时间线、出站字节汇总、原始链清单,以及清单中列出的原始文件(按清单键存放)。 |
-| `machine_infra_tls_status` | 否 | 显示已缓存的证书清单。 |
 | `server_status` | 否 | 显示已安装服务器的健康状况、层级、证书和镜像。 |
 | `version` | 否 | 输出 CLI 版本、平台、更新通道和当前许可证：登录时显示套餐，未登录时显示 "anonymous (FREE per repository)"，无法连接账户服务器时显示 "unknown (server unreachable)"。 |
 

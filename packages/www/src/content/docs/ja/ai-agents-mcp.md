@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: ja
-sourceHash: "0520fd241b24ae12"
-sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
+sourceHash: "bc882e94bf1ac3ef"
+sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
 ## 概要
@@ -191,6 +191,7 @@ Workerは、PKCE（S256のみ）に対応したOAuth 2.1認可サーバーです
 | `machine_gpu_list` | いいえ | マシンで検出されたGPU、その仕様が定義するCDIデバイス名、各デバイスが割り当てられているリポジトリを一覧表示します。 |
 | `machine_health` | いいえ | CI/CDパイプライン向けにマシンのヘルスをチェックします。 |
 | `machine_infra_show` | いいえ | マシンのインフラ設定(ベースドメイン、パブリックIP、ポート)、共有TLS設定(証明書メール、CF DNSトークン)、CloudflareのゾーンIDを表示します。 |
+| `machine_infra_tls_status` | いいえ | キャッシュ済みの証明書インベントリを表示します。 |
 | `machine_list` | いいえ | マシンを一覧表示します。 |
 | `machine_provision` | はい | OpenTofuを使って、クラウドプロバイダー上に新しいマシンをプロビジョニングします。 |
 | `machine_prune` | はい | マシンから、孤立したデータストアリソースと古いスナップショットを削除します。 |
@@ -247,7 +248,6 @@ Workerは、PKCE（S256のみ）に対応したOAuth 2.1認可サーバーです
 | `config_list` | いいえ | すべての設定ファイルを一覧表示します。 |
 | `forensics_verify` | いいえ | 証拠ディレクトリ (rdc incident のエクスポートディレクトリ) について、監査の日次ファイルのハッシュチェーンと署名付きフォレンジックバッチのチェーンを再計算し、欠落と改ざんをすべて一覧表示します。 |
 | `incident_export` | いいえ | インシデントの期間を、ディレクトリに書き出します。クロック情報つきのインシデント記録、統合したタイムライン、送信バイト数の集計、チェーンの生のマニフェスト、マニフェストのキーごとに挙げられた生ファイルが対象です。 |
-| `machine_infra_tls_status` | いいえ | キャッシュ済みの証明書インベントリを表示します。 |
 | `server_status` | いいえ | インストール済みサーバーのヘルス、ティア、証明書、イメージを表示します。 |
 | `version` | いいえ | CLIのバージョン、プラットフォーム、更新チャンネル、有効なライセンスを表示します。ログイン時はプラン、未ログイン時は "anonymous (FREE per repository)"、アカウントサーバーに接続できない場合は "unknown (server unreachable)" と表示されます。 |
 

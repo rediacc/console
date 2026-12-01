@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: ko
-sourceHash: "0520fd241b24ae12"
-sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
+sourceHash: "bc882e94bf1ac3ef"
+sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
 ## 개요
@@ -191,6 +191,7 @@ Worker는 PKCE(S256만 지원)를 쓰는 OAuth 2.1 인증 서버입니다. 클�
 | `machine_gpu_list` | 아니요 | 머신에서 감지된 GPU, 해당 사양이 정의하는 CDI 장치 이름, 각 장치가 할당된 리포지토리를 나열합니다. |
 | `machine_health` | 아니요 | CI/CD 파이프라인용으로 머신의 상태를 점검합니다. |
 | `machine_infra_show` | 아니요 | 머신의 인프라 구성(기본 도메인, 공인 IP, 포트), 공유 TLS 설정(인증서 이메일, CF DNS 토큰), Cloudflare 영역 ID를 보여 줍니다. |
+| `machine_infra_tls_status` | 아니요 | 캐시된 인증서 인벤토리를 보여 줍니다. |
 | `machine_list` | 아니요 | 머신을 나열합니다. |
 | `machine_provision` | 예 | OpenTofu로 클라우드 공급자에 새 머신을 프로비저닝합니다. |
 | `machine_prune` | 예 | 머신에서 고아가 된 데이터스토어 리소스와 오래된 스냅샷을 제거합니다. |
@@ -247,7 +248,6 @@ Worker는 PKCE(S256만 지원)를 쓰는 OAuth 2.1 인증 서버입니다. 클�
 | `config_list` | 아니요 | 모든 구성 파일을 나열합니다. |
 | `forensics_verify` | 아니요 | 증거 디렉터리(rdc incident 내보내기 디렉터리)의 감사 일별 파일 해시 체인과 서명된 포렌식 배치 체인을 다시 계산하고, 누락과 변조를 모두 나열합니다. |
 | `incident_export` | 아니요 | 인시던트 기간을 디렉터리에 기록합니다. 시계 정보가 담긴 인시던트 레코드, 병합된 타임라인, 송신 바이트 집계, 원본 체인 매니페스트, 그리고 매니페스트 키별로 나열된 원본 파일이 대상입니다. |
-| `machine_infra_tls_status` | 아니요 | 캐시된 인증서 인벤토리를 보여 줍니다. |
 | `server_status` | 아니요 | 설치된 서버의 상태, 티어, 인증서, 이미지를 보여 줍니다. |
 | `version` | 아니요 | CLI 버전, 플랫폼, 업데이트 채널, 활성 라이선스를 출력합니다. 로그인한 경우 플랜, 로그인하지 않은 경우 "anonymous (FREE per repository)", 계정 서버에 연결할 수 없는 경우 "unknown (server unreachable)"이 표시됩니다. |
 

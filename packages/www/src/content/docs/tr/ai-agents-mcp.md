@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: tr
-sourceHash: "0520fd241b24ae12"
-sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
+sourceHash: "bc882e94bf1ac3ef"
+sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
 ## Genel Bakış
@@ -191,6 +191,7 @@ Her grant dakikada 60 çağrıya ve aynı anda 5 devam eden çağrıya izin veri
 | `machine_gpu_list` | hayır | Bir makinede algılanan GPU'ları, belirtimlerinin tanımladığı CDI aygıt adlarını ve her aygıtın verildiği depoları listeler. |
 | `machine_health` | hayır | CI/CD işlem hatları için bir makinenin sağlığını denetler. |
 | `machine_infra_show` | hayır | Bir makinenin altyapı yapılandırmasını (temel alan adı, genel IP'ler, portlar), paylaşılan TLS ayarlarını (sertifika e-postası, CF DNS belirteci) ve Cloudflare bölge kimliğini gösterir. |
+| `machine_infra_tls_status` | hayır | Önbellekteki sertifika envanterini gösterir. |
 | `machine_list` | hayır | Makineleri listeler. |
 | `machine_provision` | evet | OpenTofu ile bir bulut sağlayıcıda yeni bir makine sağlar. |
 | `machine_prune` | evet | Bir makineden sahipsiz veri deposu kaynaklarını ve eskimiş anlık görüntüleri kaldırır. |
@@ -247,7 +248,6 @@ Her grant dakikada 60 çağrıya ve aynı anda 5 devam eden çağrıya izin veri
 | `config_list` | hayır | Tüm yapılandırma dosyalarını listeler. |
 | `forensics_verify` | hayır | Bir kanıt dizininin (rdc incident dışa aktarım dizini) denetim günlük dosyalarının hash zincirini ve imzalı adli bilişim toplu iş zincirlerini yeniden hesaplar, her boşluğu ve her düzenlemeyi listeler. |
 | `incident_export` | hayır | Olayın zaman aralığını bir dizine yazar: saat bilgileriyle olay kaydını, birleştirilmiş zaman çizelgesini, giden bayt toplamlarını, ham zincir manifestosunu ve manifestonun listelediği ham dosyaları manifest anahtarları altında. |
-| `machine_infra_tls_status` | hayır | Önbellekteki sertifika envanterini gösterir. |
 | `server_status` | hayır | Kurulu bir sunucunun sağlığını, katmanını, sertifikasını ve imajını gösterir. |
 | `version` | hayır | CLI sürümünü, platformu, güncelleme kanalını ve etkin lisansı yazdırır: oturum açıkken plan, oturumsuzken "anonymous (FREE per repository)", hesap sunucusuna ulaşılamıyorsa "unknown (server unreachable)". |
 

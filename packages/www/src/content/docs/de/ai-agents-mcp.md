@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: de
-sourceHash: "0520fd241b24ae12"
-sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
+sourceHash: "bc882e94bf1ac3ef"
+sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
 ## Überblick
@@ -191,6 +191,7 @@ Jeder Grant erlaubt 60 Aufrufe pro Minute und 5 gleichzeitig laufende Aufrufe. E
 | `machine_gpu_list` | nein | Die auf einer Maschine erkannten GPUs, die in ihren Spezifikationen definierten CDI-Gerätenamen und die Repositories auflisten, denen jedes Gerät zugewiesen ist. |
 | `machine_health` | nein | Den Zustand einer Maschine für CI/CD-Pipelines prüfen. |
 | `machine_infra_show` | nein | Infrastrukturkonfiguration einer Maschine anzeigen (Basis-Domain, öffentliche IPs, Ports), gemeinsame TLS-Einstellungen (Zertifikats-E-Mail, CF-DNS-Token) und die Cloudflare-Zonen-ID. |
+| `machine_infra_tls_status` | nein | Das zwischengespeicherte Zertifikatsinventar anzeigen. |
 | `machine_list` | nein | Maschinen auflisten. |
 | `machine_provision` | ja | Eine neue Maschine bei einem Cloud-Anbieter mit OpenTofu bereitstellen. |
 | `machine_prune` | ja | Verwaiste Datastore-Ressourcen und veraltete Snapshots von einer Maschine entfernen. |
@@ -247,7 +248,6 @@ Jeder Grant erlaubt 60 Aufrufe pro Minute und 5 gleichzeitig laufende Aufrufe. E
 | `config_list` | nein | Alle Konfigurationsdateien auflisten. |
 | `forensics_verify` | nein | Die Hash-Kette der Audit-Tagesdateien und die signierten Forensik-Batch-Ketten eines Beweisverzeichnisses (eines Exportverzeichnisses von rdc incident) neu berechnen und jede Lücke und jede Änderung auflisten. |
 | `incident_export` | nein | Das Zeitfenster des Vorfalls in ein Verzeichnis schreiben: den Vorfallsdatensatz mit seinen Uhren, die zusammengeführte Zeitachse, die Aggregate der ausgehenden Bytes, das rohe Ketten-Manifest und die darin aufgeführten Rohdateien unter ihren Manifest-Schlüsseln. |
-| `machine_infra_tls_status` | nein | Das zwischengespeicherte Zertifikatsinventar anzeigen. |
 | `server_status` | nein | Zustand, Tarif, Zertifikat und Image eines installierten Servers anzeigen. |
 | `version` | nein | Die CLI-Version, Plattform, den Update-Kanal und die aktive Lizenz ausgeben: den Tarif bei Anmeldung, "anonymous (FREE per repository)" ohne Anmeldung und "unknown (server unreachable)", wenn der Account-Server nicht erreichbar ist. |
 

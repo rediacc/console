@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 33
 language: et
-sourceHash: "0520fd241b24ae12"
-sourceCommit: "b9549fbdc668f3216a99009fee729c80654e7ec3"
+sourceHash: "bc882e94bf1ac3ef"
+sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
 ## Ülevaade
@@ -191,6 +191,7 @@ Iga grant lubab 60 kutset minutis ja 5 samaaegset kutset. Kutse, mis ületab kum
 | `machine_gpu_list` | ei | Loetleb masinas tuvastatud GPU-d, nende kirjelduste määratletud CDI seadmenimed ja repositooriumid, millele iga seade on antud. |
 | `machine_health` | ei | Kontrollib masina tervist CI/CD torujuhtmete jaoks. |
 | `machine_infra_show` | ei | Näitab masina infrastruktuurikonfiguratsiooni (baasdomeen, avalikud IP-d, pordid), jagatud TLS-seadeid (sertifikaadi e-post, CF DNS-žetoon) ja Cloudflare'i tsooni ID-d. |
+| `machine_infra_tls_status` | ei | Näitab vahemällu salvestatud sertifikaatide inventuuri. |
 | `machine_list` | ei | Loetleb masinad. |
 | `machine_provision` | jah | Loob OpenTofu abil pilveteenuse pakkujas uue masina. |
 | `machine_prune` | jah | Eemaldab masinast orvuks jäänud andmehoidla ressursid ja aegunud hetktõmmised. |
@@ -247,7 +248,6 @@ Iga grant lubab 60 kutset minutis ja 5 samaaegset kutset. Kutse, mis ületab kum
 | `config_list` | ei | Loetleb kõik konfiguratsioonifailid. |
 | `forensics_verify` | ei | Arvutab uuesti välja auditi päevafailide räsiahela ja tõendikataloogi (rdc incident ekspordikataloogi) allkirjastatud kohtuekspertiisi partiiahelad ning loetleb iga lünga ja muudatuse. |
 | `incident_export` | ei | Kirjutab intsidendi ajaakna kataloogi: intsidendi kirje koos selle kelladega, ühendatud ajajoone, väljuvate baitide koondid, ahela toore manifesti ja selles loetletud toorfailid manifesti võtmete all. |
-| `machine_infra_tls_status` | ei | Näitab vahemällu salvestatud sertifikaatide inventuuri. |
 | `server_status` | ei | Näitab paigaldatud serveri tervist, taset, sertifikaati ja tõmmist. |
 | `version` | ei | Prindib CLI versiooni, platvormi, uuenduskanali ja aktiivse litsentsi: sisselogituna paketi, sisselogimata "anonymous (FREE per repository)" ja "unknown (server unreachable)", kui kontoserverini ei jõua. |
 
