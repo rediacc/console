@@ -5,7 +5,7 @@ import { allowlistRefusal } from '../../proxy/src/ip-allowlist.js';
 import { BackupReplicator, replicatorStub } from './backup-replicator.js';
 import { CreditLedger, CreditLedgerGate } from './credit-ledger.js';
 import { fence, fencedEnv } from './d1-fence.js';
-import { SECURITY_HEADERS } from './security-headers.js';
+import { withSecurityHeaders } from './security-headers.js';
 
 // The replicate-mode Durable Object class; wrangler.*.toml binds it as BACKUP_REPLICATOR.
 // The per-org AI credit ledger (Durable Object, wrangler.*.toml binds it as CREDIT_LEDGER) and the entrypoint the proxy's CREDITS service binding names.
@@ -24,21 +24,6 @@ interface Env {
   /** A company's opt-in IP allowlist (comma-separated addresses or IPv4 ranges); unset means off. */
   ALLOW_IPS?: string;
   [key: string]: unknown;
-}
-
-function withSecurityHeaders(response: Response): Response {
-  if (response.headers.has('content-security-policy')) {
-    return response;
-  }
-  const headers = new Headers(response.headers);
-  for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
-    headers.set(name, value);
-  }
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
 }
 
 /** Icon paths served at the domain root from the portal's /account/ assets (private/account/web/public). */

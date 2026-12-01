@@ -218,6 +218,10 @@
       "types": "./dist/config/*.d.ts",
       "default": "./dist/config/*.js"
     },
+    "./security/*": {
+      "types": "./dist/security/*.d.ts",
+      "default": "./dist/security/*.js"
+    },
     "./update": {
       "types": "./dist/update/index.d.ts",
       "default": "./dist/update/index.js"

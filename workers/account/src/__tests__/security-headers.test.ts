@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { WK_MEDIA_ORIGIN } from '../../../../packages/shared/src/config/well-known.generated.js';
-import { SECURITY_HEADERS } from '../security-headers.js';
+import { CONSOLE_CSP } from '../../../../packages/shared/src/security/csp.js';
+import { SECURITY_HEADERS, withSecurityHeaders } from '../security-headers.js';
 
 /**
  * The account Worker's CSP and Permissions-Policy, which open the microphone, WebAssembly and
@@ -41,5 +42,23 @@ describe('account Worker security headers', () => {
     expect(directive('object-src')).toEqual(["'none'"]);
     expect(directive('default-src')).toEqual(["'self'"]);
     expect(SECURITY_HEADERS['X-Frame-Options']).toBe('DENY');
+  });
+
+  it('sends the one console policy, with worker-src and Trusted Types (PLAN-config-unlock-security G3)', () => {
+    expect(SECURITY_HEADERS['Content-Security-Policy']).toBe(CONSOLE_CSP);
+    expect(directive('worker-src')).toEqual(["'self'"]);
+    expect(directive('require-trusted-types-for')).toEqual(["'script'"]);
+    expect(directive('trusted-types')).toEqual(['rediacc-static-svg', 'default']);
+  });
+
+  it('adds only the headers a response lacks, so a route CSP survives and the rest still apply', () => {
+    const own = withSecurityHeaders(
+      new Response('%PDF', { headers: { 'Content-Security-Policy': "default-src 'none'" } })
+    );
+    expect(own.headers.get('Content-Security-Policy')).toBe("default-src 'none'");
+    expect(own.headers.get('Permissions-Policy')).toBe(SECURITY_HEADERS['Permissions-Policy']);
+    const bare = withSecurityHeaders(new Response('ok', { status: 201 }));
+    expect(bare.status).toBe(201);
+    expect(bare.headers.get('Content-Security-Policy')).toBe(CONSOLE_CSP);
   });
 });
