@@ -257,7 +257,7 @@
       ]
     },
     "agent/plans/PLAN-backup-download-from-store.md": {
-      "status": "approved",
+      "status": "done",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
@@ -414,7 +414,7 @@
       ]
     },
     "agent/plans/PLAN-backup-plane-shared-bucket-hardening.md": {
-      "status": "approved",
+      "status": "done",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
@@ -927,7 +927,7 @@
       ]
     },
     "agent/plans/PLAN-ciquick-reds-1023-1.md": {
-      "status": "executing",
+      "status": "done",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
@@ -1048,7 +1048,7 @@
       ]
     },
     "agent/plans/PLAN-cloudflare-proxy.md": {
-      "status": "approved",
+      "status": "done",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
@@ -2771,7 +2771,7 @@
       ]
     },
     "agent/plans/PLAN-licence-expiry-notices.md": {
-      "status": "approved",
+      "status": "done",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
@@ -3866,7 +3866,7 @@
       ]
     },
     "agent/plans/PLAN-renet-executor-tiered-license-check.md": {
-      "status": "executing",
+      "status": "done",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
@@ -3906,24 +3906,6 @@
         "728a78d0",
         "da99ec5f",
         "dbeab949"
-      ]
-    },
-    "agent/plans/PLAN-renet-restart-cycle-defects.md": {
-      "status": "approved",
-      "owner": "d778be9d",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 7,
-      "open_sigs": [],
-      "done_sigs": [
-        "46031ecb",
-        "62e2eb8d",
-        "7692f2db",
-        "88fd4c8e",
-        "ab184966",
-        "ab52c8f5",
-        "b25b2351"
       ]
     },
     "agent/plans/PLAN-repo-resource-limits.md": {
@@ -4567,7 +4549,7 @@
       "done_sigs": []
     },
     "agent/plans/PLAN-snapshot-read-io-cap.md": {
-      "status": "approved",
+      "status": "done",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
@@ -4685,25 +4667,6 @@
         "7b3f3966"
       ],
       "done_sigs": []
-    },
-    "agent/plans/PLAN-stop-hook-retro-20261123.md": {
-      "status": "ready",
-      "owner": "ace763dd",
-      "folder": "agent/plans",
-      "moved_at": "",
-      "open": 0,
-      "done": 8,
-      "open_sigs": [],
-      "done_sigs": [
-        "0c03386b",
-        "14560416",
-        "353a2f01",
-        "865f9fd2",
-        "ad9b77d5",
-        "c69a9c1a",
-        "e5c316b5",
-        "f774d370"
-      ]
     },
     "agent/plans/PLAN-stop-hook-retro-20261125.md": {
       "status": "ready",
@@ -6676,6 +6639,24 @@
         "a60505d7"
       ]
     },
+    "agent/plans/_done/PLAN-renet-restart-cycle-defects.md": {
+      "status": "done",
+      "owner": "d778be9d",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 7,
+      "open_sigs": [],
+      "done_sigs": [
+        "46031ecb",
+        "62e2eb8d",
+        "7692f2db",
+        "88fd4c8e",
+        "ab184966",
+        "ab52c8f5",
+        "b25b2351"
+      ]
+    },
     "agent/plans/_done/PLAN-renet-run-docker-sock-isolation.md": {
       "status": "done",
       "owner": "5008cebe",
@@ -7152,6 +7133,25 @@
         "a44ad929",
         "b31f4e0a",
         "fc4fa3b6"
+      ]
+    },
+    "agent/plans/_done/PLAN-stop-hook-retro-20261123.md": {
+      "status": "done",
+      "owner": "ace763dd",
+      "folder": "agent/plans/_done",
+      "moved_at": "2026-12-01",
+      "open": 0,
+      "done": 8,
+      "open_sigs": [],
+      "done_sigs": [
+        "0c03386b",
+        "14560416",
+        "353a2f01",
+        "865f9fd2",
+        "ad9b77d5",
+        "c69a9c1a",
+        "e5c316b5",
+        "f774d370"
       ]
     },
     "agent/plans/_done/PLAN-stop-hook-rulings-campaign.md": {

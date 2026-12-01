@@ -1,6 +1,6 @@
 # PLAN: Cloudflare executor proxy (proxy-eu): status, tests, live trial, cost, teardown
 
-Status: approved -- operator rulings 2026-10-23 (AskUserQuestion): "Keep it and finish Phase 2", B5 "A mint command", console "Wire it after Phase 2"; quoted in "Operator rulings (2026-10-23)" below
+Status: done -- 2026-12-01, all 29 boxes ticked on branch 1121-1
 Depends-On: no-dep -- cites no other plan; the account-side boxes ride the private/account submodule's own branch
 Owner: d778be9d
 Updated: 2026-10-23

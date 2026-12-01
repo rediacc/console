@@ -1,6 +1,6 @@
 # PLAN: the shared backup bucket stops trusting the client for object sizes, and its credential is proven to reach one bucket only
 
-Status: approved -- operator 2026-10-29 ASKED "Implement all, promote (Recommended)" after the tenant-isolation audit (worklist #02467f38)
+Status: done -- 2026-12-01, all 7 boxes ticked on branch 1121-1
 Depends-On: no-dep -- the account, renet and credential boxes need nothing outside this plan
 Owner: d778be9d
 Priority: P2 -- no cross-org data exposure was found; these are hardening and cost-abuse fixes on the shared regional bucket

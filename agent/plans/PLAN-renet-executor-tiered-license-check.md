@@ -1,6 +1,6 @@
 # PLAN: every tiered renet function is licence-checked, with or without a repository
 
-Status: executing
+Status: done -- 2026-12-01, all 4 boxes ticked on branch 1121-1
 Depends-On: no-dep -- renet 23c0c03b (test mode enforces licensing) is already on this branch
 Owner: d778be9d
 Updated: 2026-10-30

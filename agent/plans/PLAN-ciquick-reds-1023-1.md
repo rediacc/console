@@ -1,5 +1,5 @@
 # PLAN: the 41 red ci:quick gates on 1023-1 go green before the backup push
-Status: executing
+Status: done -- 2026-12-01, all 12 boxes ticked on branch 1121-1
 Depends-On: no-dep -- every fix is inside this branch's own tree; the pin bumps (R2) follow the pins driver fix already committed (7000ff7e)
 Owner: d778be9d
 Updated: 2026-10-31

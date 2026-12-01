@@ -1,5 +1,5 @@
 # PLAN: licence expiry notices -- delegation-cert countdown mails to the org's owners and admins, one daily sales digest to sales@rediacc.com, and an on-box countdown and expired alert for offline certs
-Status: approved -- operator 2026-11-12 ("New plan, start now")
+Status: done -- 2026-12-01, all 7 boxes ticked on branch 1121-1
 Depends-On: no-dep -- builds on landed code
 Owner: d778be9d
 Updated: 2026-11-12
