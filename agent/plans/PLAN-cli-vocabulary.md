@@ -58,7 +58,8 @@ On 2026-11-30 the portal moved to plain one-word names (Usage > Overview, Storag
 - [x] LP-bench [live] Record the bench CLI receipt under the renamed command paths.
   Accept: live-proof bench cli-bench
     (ticked) 2026-12-01T06:30:17Z by d778be9d: live-proof lp-934a5f8be4b4 bench cli-bench rc=0 v=cli:13004a7271fc7c64337b344de455661d63f9e72d
-- [ ] LP-hostinger [live] After the renet bump reaches hostinger, record the renet-live receipt.
+- [x] LP-hostinger [live] After the renet bump reaches hostinger, record the renet-live receipt.
   Accept: live-proof hostinger renet-live
+    (ticked) 2026-12-01T14:26:12Z by d778be9d: live-proof lp-3a0a00df4167 hostinger renet-live rc=0 v=renet@sha256:8f2c6c636d9a85b1317b0bc190019724e22874b60320a075280cd5d636666576
 - [x] L1 [live] On bench eu: `rdc auth login`, `rdc auth status`, `rdc vault enable`, `rdc vault status`, `rdc plan status`, `rdc legal credits`, and one renamed AI tool through the portal console; record with `live_proof record`.
     (ticked) 2026-11-30T13:59:45Z by d778be9d: L1 bench eu run 2026-11-30: auth status, vault status, plan status, legal credits rc=0 under the new names; renamed AI tool through the portal not driven commit:210436c00e
