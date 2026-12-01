@@ -10109,7 +10109,7 @@
         "title": "¿Preguntas?"
       },
       "hero": {
-        "effectiveDate": "Fecha de entrada en vigor: 30 de noviembre de 2026",
+        "effectiveDate": "Fecha de entrada en vigor: 31 de diciembre de 2026",
         "title": "Condiciones del servicio"
       },
       "meta": {
@@ -10285,7 +10285,7 @@
           "title": "10. Licencia gratuita, planes gratuitos y funcionalidades experimentales",
           "content": [
             "La Licencia gratuita, el plan Community, las pruebas y cualquier funcionalidad designada como \"experimental\", \"beta\" o \"preliminar\" (conjuntamente, \"Servicios Sin Cargo\") se ofrecen para evaluación y para uso personal o interno. Los Servicios Sin Cargo pueden estar incompletos, ser inestables o limitados, o cambiar sin previo aviso.",
-            "LOS SERVICIOS SIN CARGO SE OFRECEN \"TAL CUAL\" (\"AS IS\"), SIN GARANTÍA DE NINGÚN TIPO Y SIN NINGÚN COMPROMISO DE SERVICIO. Rediacc puede modificar, limitar o interrumpir cualquier Servicio Sin Cargo en cualquier momento. En la medida en que la ley lo permita, la responsabilidad total de Rediacc por los Servicios Sin Cargo se limita a cien dólares estadounidenses (USD 100)."
+            "LOS SERVICIOS SIN CARGO SE OFRECEN \"TAL CUAL\" (\"AS IS\"), SIN GARANTÍA DE NINGÚN TIPO Y SIN NINGÚN COMPROMISO DE SERVICIO. Rediacc puede modificar, limitar o interrumpir cualquier Servicio Sin Cargo en cualquier momento."
           ]
         },
         "general": {
@@ -10342,8 +10342,7 @@
         "limitationOfLiability": {
           "content": [
             "EN LA MEDIDA MÁXIMA PERMITIDA POR LA LEY APLICABLE, REDIACC, SUS LICENCIANTES, AFILIADAS, DIRECTIVOS, ADMINISTRADORES, EMPLEADOS O AGENTES NO SERÁN RESPONSABLES EN NINGÚN CASO DE DAÑOS INDIRECTOS, INCIDENTALES, ESPECIALES, CONSECUENTES O PUNITIVOS, NI DE NINGUNA PÉRDIDA DE BENEFICIOS, INGRESOS, DATOS, USO O FONDO DE COMERCIO, DERIVADOS DE ESTAS CONDICIONES O DE LOS SERVICIOS O RELACIONADOS CON ELLOS, CUALQUIERA QUE SEA LA TEORÍA JURÍDICA INVOCADA E INCLUSO SI SE HA ADVERTIDO DE LA POSIBILIDAD DE TALES DAÑOS.",
-            "LA RESPONSABILIDAD TOTAL ACUMULADA DE REDIACC POR TODAS LAS RECLAMACIONES DERIVADAS DE ESTAS CONDICIONES O DE LOS SERVICIOS, O RELACIONADAS CON ELLOS, NO EXCEDERÁ DE LAS TARIFAS QUE USTED HAYA PAGADO A REDIACC POR LOS SERVICIOS EN LOS DOCE (12) MESES ANTERIORES AL HECHO QUE ORIGINE LA RECLAMACIÓN O, SI NO PAGÓ NINGUNA TARIFA EN ESE PERÍODO, DE CIEN DÓLARES ESTADOUNIDENSES (USD 100).",
-            "LAS LIMITACIONES DE LAS SECCIONES 18 Y 19 NO SE APLICAN A: (A) LA RESPONSABILIDAD POR MUERTE O LESIONES PERSONALES CAUSADAS POR NEGLIGENCIA; (B) EL FRAUDE O LA DECLARACIÓN FRAUDULENTA; (C) LA CONDUCTA DOLOSA (TAHTLIK RIKKUMINE) O LA NEGLIGENCIA GRAVE (RASKE HOOLETUS) CONFORME A LA LEY ESTONIA DE OBLIGACIONES (VÕLAÕIGUSSEADUS); NI (D) CUALQUIER OTRA RESPONSABILIDAD QUE NO PUEDA EXCLUIRSE NI LIMITARSE CONFORME A LA LEY APLICABLE."
+            "LAS LIMITACIONES DE LAS SECCIONES 18 Y 19 NO SE APLICAN A: (A) LA RESPONSABILIDAD POR MUERTE O LESIONES PERSONALES CAUSADAS POR NEGLIGENCIA; (B) EL FRAUDE O LA DECLARACIÓN FRAUDULENTA; (C) LA CONDUCTA DOLOSA O LA NEGLIGENCIA GRAVE; NI (D) CUALQUIER OTRA RESPONSABILIDAD QUE NO PUEDA EXCLUIRSE NI LIMITARSE CONFORME A LA LEY APLICABLE."
           ],
           "id": "limitation-of-liability",
           "title": "19. Limitación de responsabilidad"

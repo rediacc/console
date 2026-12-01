@@ -10113,7 +10113,7 @@
         "title": "Questions ?"
       },
       "hero": {
-        "effectiveDate": "Date d'entrée en vigueur : 30 novembre 2026",
+        "effectiveDate": "Date d'entrée en vigueur : 31 décembre 2026",
         "title": "Conditions d'utilisation"
       },
       "meta": {
@@ -10289,7 +10289,7 @@
           "title": "10. Licence gratuite, forfaits gratuits et fonctionnalités expérimentales",
           "content": [
             "La Licence gratuite, le forfait Community, les essais et toute fonctionnalité désignée comme « expérimentale », « bêta » ou « préliminaire » (ensemble, les « Services gratuits ») sont fournis à des fins d'évaluation et pour un usage personnel ou interne. Les Services gratuits peuvent être incomplets, instables ou limités, ou être modifiés sans préavis.",
-            "LES SERVICES GRATUITS SONT FOURNIS « EN L'ÉTAT » (« AS IS »), SANS GARANTIE D'AUCUNE SORTE ET SANS AUCUN ENGAGEMENT DE SERVICE. Rediacc peut modifier, limiter ou interrompre tout Service gratuit à tout moment. Dans la mesure permise par la loi, la responsabilité totale de Rediacc pour les Services gratuits est limitée à cent dollars américains (100 USD)."
+            "LES SERVICES GRATUITS SONT FOURNIS « EN L'ÉTAT » (« AS IS »), SANS GARANTIE D'AUCUNE SORTE ET SANS AUCUN ENGAGEMENT DE SERVICE. Rediacc peut modifier, limiter ou interrompre tout Service gratuit à tout moment."
           ]
         },
         "general": {
@@ -10346,8 +10346,7 @@
         "limitationOfLiability": {
           "content": [
             "DANS LA MESURE MAXIMALE PERMISE PAR LA LOI APPLICABLE, REDIACC, SES CONCÉDANTS DE LICENCE, SES AFFILIÉS, DIRIGEANTS, ADMINISTRATEURS, EMPLOYÉS OU AGENTS NE SAURAIENT EN AUCUN CAS ÊTRE TENUS RESPONSABLES DE DOMMAGES INDIRECTS, ACCESSOIRES, SPÉCIAUX, CONSÉCUTIFS OU PUNITIFS, NI DE TOUTE PERTE DE BÉNÉFICES, DE REVENUS, DE DONNÉES, D'UTILISATION OU DE CLIENTÈLE, DÉCOULANT DES PRÉSENTES CONDITIONS OU DES SERVICES OU EN LIEN AVEC EUX, QUEL QUE SOIT LE FONDEMENT JURIDIQUE INVOQUÉ ET MÊME S'ILS ONT ÉTÉ INFORMÉS DE LA POSSIBILITÉ DE TELS DOMMAGES.",
-            "LA RESPONSABILITÉ TOTALE CUMULÉE DE REDIACC POUR L'ENSEMBLE DES RÉCLAMATIONS DÉCOULANT DES PRÉSENTES CONDITIONS OU DES SERVICES, OU LIÉES À CEUX-CI, NE DÉPASSERA PAS LES FRAIS QUE VOUS AVEZ PAYÉS À REDIACC POUR LES SERVICES AU COURS DES DOUZE (12) MOIS PRÉCÉDANT LE FAIT GÉNÉRATEUR DE LA RÉCLAMATION OU, SI VOUS N'AVEZ PAYÉ AUCUN FRAIS PENDANT CETTE PÉRIODE, CENT DOLLARS AMÉRICAINS (100 USD).",
-            "LES LIMITATIONS DES SECTIONS 18 ET 19 NE S'APPLIQUENT PAS : (A) À LA RESPONSABILITÉ EN CAS DE DÉCÈS OU DE DOMMAGE CORPOREL CAUSÉ PAR NÉGLIGENCE ; (B) À LA FRAUDE OU À LA DÉCLARATION FRAUDULEUSE ; (C) À LA FAUTE INTENTIONNELLE (TAHTLIK RIKKUMINE) OU À LA NÉGLIGENCE GRAVE (RASKE HOOLETUS) AU SENS DE LA LOI ESTONIENNE SUR LES OBLIGATIONS (VÕLAÕIGUSSEADUS) ; NI (D) À TOUTE AUTRE RESPONSABILITÉ QUI NE PEUT ÊTRE EXCLUE OU LIMITÉE EN VERTU DE LA LOI APPLICABLE."
+            "LES LIMITATIONS DES SECTIONS 18 ET 19 NE S'APPLIQUENT PAS : (A) À LA RESPONSABILITÉ EN CAS DE DÉCÈS OU DE DOMMAGE CORPOREL CAUSÉ PAR NÉGLIGENCE ; (B) À LA FRAUDE OU À LA DÉCLARATION FRAUDULEUSE ; (C) À LA FAUTE INTENTIONNELLE OU À LA NÉGLIGENCE GRAVE ; NI (D) À TOUTE AUTRE RESPONSABILITÉ QUI NE PEUT ÊTRE EXCLUE OU LIMITÉE EN VERTU DE LA LOI APPLICABLE."
           ],
           "id": "limitation-of-liability",
           "title": "19. Limitation de responsabilité"

@@ -10093,7 +10093,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 30 Kasım 2026",
+        "effectiveDate": "Yürürlük Tarihi: 31 Aralık 2026",
         "title": "Hizmet Koşulları"
       },
       "meta": {
@@ -10265,7 +10265,7 @@
         "freeAndBeta": {
           "content": [
             "Ücretsiz Lisans, Topluluk planı, denemeler ve \"deneysel\", \"beta\" veya \"önizleme\" olarak belirlenen her özellik (birlikte \"Ücretsiz Hizmetler\"), değerlendirme ile kişisel veya dahili kullanım için sunulur. Ücretsiz Hizmetler eksik, kararsız, sınırlı olabilir veya önceden haber verilmeden değiştirilebilir.",
-            "ÜCRETSİZ HİZMETLER HİÇBİR TÜRDE GARANTİ OLMAKSIZIN VE HİÇBİR HİZMET TAAHHÜDÜ OLMAKSIZIN \"OLDUĞU GİBİ\" SUNULUR. Rediacc herhangi bir Ücretsiz Hizmeti istediği zaman değiştirebilir, sınırlayabilir veya sonlandırabilir. Hukukun izin verdiği ölçüde Rediacc'ın Ücretsiz Hizmetlere ilişkin toplam sorumluluğu yüz ABD dolarıyla (USD 100) sınırlıdır."
+            "ÜCRETSİZ HİZMETLER HİÇBİR TÜRDE GARANTİ OLMAKSIZIN VE HİÇBİR HİZMET TAAHHÜDÜ OLMAKSIZIN \"OLDUĞU GİBİ\" SUNULUR. Rediacc herhangi bir Ücretsiz Hizmeti istediği zaman değiştirebilir, sınırlayabilir veya sonlandırabilir."
           ],
           "id": "free-and-beta",
           "title": "10. Ücretsiz Lisans, Ücretsiz Planlar ve Deneysel Özellikler"
@@ -10324,8 +10324,7 @@
         "limitationOfLiability": {
           "content": [
             "UYGULANABİLİR HUKUKUN İZİN VERDİĞİ AZAMİ ÖLÇÜDE REDIACC, LİSANS VERENLERİ, İŞTİRAKLERİ, YÖNETİCİLERİ, DİREKTÖRLERİ, ÇALIŞANLARI VEYA TEMSİLCİLERİ; İŞBU KOŞULLARDAN VEYA HİZMETLERDEN DOĞAN YA DA BUNLARLA BAĞLANTILI DOLAYLI, ARIZİ, ÖZEL, SONUÇSAL VEYA CEZAİ ZARARLARDAN YA DA KÂR, GELİR, VERİ, KULLANIM VEYA İTİBAR KAYIPLARINDAN, SORUMLULUK TEORİSİ NE OLURSA OLSUN VE BU TÜR ZARARLARIN OLASILIĞINDAN HABERDAR EDİLMİŞ OLSALAR DAHİ, HİÇBİR DURUMDA SORUMLU OLMAZ.",
-            "REDIACC'IN, İŞBU KOŞULLARDAN VEYA HİZMETLERDEN DOĞAN YA DA BUNLARLA İLGİLİ TÜM TALEPLER İÇİN TOPLAM KÜMÜLATİF SORUMLULUĞU, TALEBE YOL AÇAN OLAYDAN ÖNCEKİ ON İKİ (12) AY İÇİNDE HİZMETLER İÇİN REDIACC'A ÖDEDİĞİNİZ ÜCRETLERİ AŞMAZ; BU SÜREDE HİÇBİR ÜCRET ÖDEMEDİYSENİZ YÜZ ABD DOLARINI (USD 100) AŞMAZ.",
-            "18 VE 19. BÖLÜMLERDEKİ SINIRLAMALAR ŞUNLARA UYGULANMAZ: (A) İHMALDEN KAYNAKLANAN ÖLÜM VEYA KİŞİSEL YARALANMA SORUMLULUĞU; (B) DOLANDIRICILIK VEYA HİLELİ BEYAN; (C) ESTONYA BORÇLAR HUKUKU KANUNU (VÕLAÕIGUSSEADUS) KAPSAMINDA KASTEN İHLAL (TAHTLIK RIKKUMINE) VEYA AĞIR İHMAL (RASKE HOOLETUS); VEYA (D) UYGULANABİLİR HUKUK ÇERÇEVESİNDE HARİÇ TUTULAMAYAN VEYA SINIRLANDIRILAMAYAN DİĞER HER TÜRLÜ SORUMLULUK."
+            "18 VE 19. BÖLÜMLERDEKİ SINIRLAMALAR ŞUNLARA UYGULANMAZ: (A) İHMALDEN KAYNAKLANAN ÖLÜM VEYA KİŞİSEL YARALANMA SORUMLULUĞU; (B) DOLANDIRICILIK VEYA HİLELİ BEYAN; (C) KASTEN İHLAL VEYA AĞIR İHMAL; VEYA (D) UYGULANABİLİR HUKUK ÇERÇEVESİNDE HARİÇ TUTULAMAYAN VEYA SINIRLANDIRILAMAYAN DİĞER HER TÜRLÜ SORUMLULUK."
           ],
           "id": "limitation-of-liability",
           "title": "19. Sorumluluğun Sınırlandırılması"

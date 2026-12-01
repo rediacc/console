@@ -30,6 +30,13 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         sha256: '6473d8edcf02931490087753799833430f3db10270ffa896535e1ba37093c0be',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-11-30.txt`,
       },
+      {
+        version: '2026-12-01',
+        effective: '2026-12-31',
+        material: true,
+        sha256: '80923ba8351759791ed9feb6eca10770a9720cdd8686215ebf1c02ca59e97678',
+        archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-01.txt`,
+      },
     ],
   },
   'privacy-policy': {

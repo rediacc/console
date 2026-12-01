@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6074,
-    "sourceCommit": "2b386c690defed5aa1367af86c7b5b4c4281ceaf"
+    "keyCount": 6073,
+    "sourceCommit": "39fffc2ea1883dfa343b6648ba2c5bddcb448b76"
   },
   "hashes": {
     "announcement.link": "767605c6",
@@ -5812,7 +5812,7 @@
     "pages.telemetryPolicy.toc.title": "952e560c",
     "pages.termsOfService.contact.description": "02163328",
     "pages.termsOfService.contact.title": "dd0a3b6f",
-    "pages.termsOfService.hero.effectiveDate": "b03dda38",
+    "pages.termsOfService.hero.effectiveDate": "a730953d",
     "pages.termsOfService.hero.title": "53539c70",
     "pages.termsOfService.meta.description": "b061e69a",
     "pages.termsOfService.meta.keywords": "2d67fdcb",
@@ -5904,7 +5904,7 @@
     "pages.termsOfService.sections.fees.subsections.taxes.title": "bd98077d",
     "pages.termsOfService.sections.fees.title": "5318eded",
     "pages.termsOfService.sections.freeAndBeta.content.0": "5ae4a5ff",
-    "pages.termsOfService.sections.freeAndBeta.content.1": "da943687",
+    "pages.termsOfService.sections.freeAndBeta.content.1": "c548058d",
     "pages.termsOfService.sections.freeAndBeta.id": "cfc926cb",
     "pages.termsOfService.sections.freeAndBeta.title": "d433b728",
     "pages.termsOfService.sections.general.id": "ce29364a",
@@ -5935,8 +5935,7 @@
     "pages.termsOfService.sections.intellectualProperty.id": "c4be426a",
     "pages.termsOfService.sections.intellectualProperty.title": "85ca57a0",
     "pages.termsOfService.sections.limitationOfLiability.content.0": "eb6b7b52",
-    "pages.termsOfService.sections.limitationOfLiability.content.1": "f12f8046",
-    "pages.termsOfService.sections.limitationOfLiability.content.2": "6b07221f",
+    "pages.termsOfService.sections.limitationOfLiability.content.1": "b6685ad4",
     "pages.termsOfService.sections.limitationOfLiability.id": "cfdfcbd2",
     "pages.termsOfService.sections.limitationOfLiability.title": "8749113b",
     "pages.termsOfService.sections.parties.content.0": "bb826e13",

@@ -10113,7 +10113,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 30. November 2026",
+        "effectiveDate": "Gültig ab: 31. Dezember 2026",
         "title": "Nutzungsbedingungen"
       },
       "meta": {
@@ -10287,7 +10287,7 @@
           "title": "10. Free-Lizenz, kostenlose Tarife und experimentelle Funktionen",
           "content": [
             "Die Free-Lizenz, der Tarif Community, Testphasen und alle Funktionen, die als „experimentell“, „Beta“ oder „Vorschau“ gekennzeichnet sind (zusammen „Kostenlose Dienste“), werden zur Evaluierung sowie zur persönlichen oder internen Nutzung bereitgestellt. Kostenlose Dienste können unvollständig, instabil oder eingeschränkt sein oder ohne Vorankündigung geändert werden.",
-            "KOSTENLOSE DIENSTE WERDEN „WIE BESEHEN“ („AS IS“) BEREITGESTELLT, OHNE GEWÄHRLEISTUNG JEGLICHER ART UND OHNE JEDE SERVICEZUSAGE. Rediacc kann jeden Kostenlosen Dienst jederzeit ändern, einschränken oder einstellen. Soweit das Gesetz es zulässt, ist die Gesamthaftung von Rediacc für Kostenlose Dienste auf einhundert US-Dollar (USD 100) begrenzt."
+            "KOSTENLOSE DIENSTE WERDEN „WIE BESEHEN“ („AS IS“) BEREITGESTELLT, OHNE GEWÄHRLEISTUNG JEGLICHER ART UND OHNE JEDE SERVICEZUSAGE. Rediacc kann jeden Kostenlosen Dienst jederzeit ändern, einschränken oder einstellen."
           ]
         },
         "general": {
@@ -10344,8 +10344,7 @@
         "limitationOfLiability": {
           "content": [
             "SOWEIT GESETZLICH ZULÄSSIG, HAFTEN REDIACC, SEINE LIZENZGEBER, VERBUNDENEN UNTERNEHMEN, FÜHRUNGSKRÄFTE, DIREKTOREN, MITARBEITENDEN ODER VERTRETER IN KEINEM FALL FÜR MITTELBARE, ZUFÄLLIGE, BESONDERE, FOLGE- ODER STRAFSCHÄDEN ODER FÜR ENTGANGENEN GEWINN, UMSATZEINBUSSEN, DATEN-, NUTZUNGS- ODER IMAGEVERLUSTE, DIE SICH AUS ODER IM ZUSAMMENHANG MIT DIESEN BEDINGUNGEN ODER DEN DIENSTEN ERGEBEN, UNABHÄNGIG VON DER HAFTUNGSTHEORIE UND SELBST WENN AUF DIE MÖGLICHKEIT SOLCHER SCHÄDEN HINGEWIESEN WURDE.",
-            "DIE GESAMTE KUMULIERTE HAFTUNG VON REDIACC FÜR ALLE ANSPRÜCHE AUS ODER IM ZUSAMMENHANG MIT DIESEN BEDINGUNGEN ODER DEN DIENSTEN ÜBERSTEIGT NICHT DIE ENTGELTE, DIE SIE IN DEN ZWÖLF (12) MONATEN VOR DEM ANSPRUCHSBEGRÜNDENDEN EREIGNIS FÜR DIE DIENSTE AN REDIACC GEZAHLT HABEN, ODER, WENN SIE IN DIESEM ZEITRAUM KEINE ENTGELTE GEZAHLT HABEN, EINHUNDERT US-DOLLAR (USD 100).",
-            "DIE BESCHRÄNKUNGEN IN DEN ABSCHNITTEN 18 UND 19 GELTEN NICHT FÜR: (A) HAFTUNG FÜR TOD ODER KÖRPERVERLETZUNG DURCH FAHRLÄSSIGKEIT; (B) BETRUG ODER ARGLISTIGE TÄUSCHUNG; (C) VORSATZ (TAHTLIK RIKKUMINE) ODER GROBE FAHRLÄSSIGKEIT (RASKE HOOLETUS) NACH DEM ESTNISCHEN SCHULDRECHTSGESETZ (VÕLAÕIGUSSEADUS); ODER (D) JEDE ANDERE HAFTUNG, DIE NACH ANWENDBAREM RECHT NICHT AUSGESCHLOSSEN ODER BESCHRÄNKT WERDEN KANN."
+            "DIE BESCHRÄNKUNGEN IN DEN ABSCHNITTEN 18 UND 19 GELTEN NICHT FÜR: (A) HAFTUNG FÜR TOD ODER KÖRPERVERLETZUNG DURCH FAHRLÄSSIGKEIT; (B) BETRUG ODER ARGLISTIGE TÄUSCHUNG; (C) VORSATZ ODER GROBE FAHRLÄSSIGKEIT; ODER (D) JEDE ANDERE HAFTUNG, DIE NACH ANWENDBAREM RECHT NICHT AUSGESCHLOSSEN ODER BESCHRÄNKT WERDEN KANN."
           ],
           "id": "limitation-of-liability",
           "title": "19. Haftungsbeschränkung"
