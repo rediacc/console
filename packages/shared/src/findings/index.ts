@@ -155,3 +155,7 @@ export function autoClassCodes(
     return cls === 'auto-safe' || cls === 'auto-with-backup';
   });
 }
+
+// The babysitter's producers, subject HMAC and chat text (Design B3-B4); it imports this module's functions only
+// inside its own function bodies, so the cycle resolves at call time.
+export * from './babysit.js';
