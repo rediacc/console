@@ -580,6 +580,14 @@ export const RepositoryExpandParamsSchema = z.object({
 export const RepositoryForkParamsSchema = z.object({
   tag: z.string().min(1).describe('Fork repository name'),
   immutable: z.boolean().default(false).optional().describe('Mark the fork read-only (refuses to mount; frozen commit/base)'),
+  readOnly: z.boolean().default(false).optional().describe('Run the fork\'s containers on a read-only view of its data'),
+  writable: z.string().optional().describe('With read_only: comma-separated paths relative to the repository mount, or volume:<name> entries, that take writes into a tmpfs overlay'),
+});
+
+/** Freeze writes: answer 503 on the repository's hosts and pause its write-capable containers until thaw or max (JSON result) */
+export const RepositoryFreezeParamsSchema = z.object({
+  maintenancePage: z.boolean().default(false).optional().describe('Serve an HTML maintenance page with the 503'),
+  max: z.string().default('30m').optional().describe('Self-thaw after this duration (Go duration, default 30m, at most 24h)'),
 });
 
 /** Grant a CDI device (GPU) to the repository's containers */
@@ -685,6 +693,7 @@ export const RepositoryPolicySetParamsSchema = z.object({
   growWhenFreeBytes: z.string().optional().describe('Grow when free bytes fall below this size (e.g. 1G); 0 means one grow step'),
   autoTrim: z.string().optional().describe('Enable scheduled fstrim (true/false)'),
   trimInterval: z.string().optional().describe('Minimum hours between automatic trims'),
+  egress: z.string().optional().describe('Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork\'s name'),
 });
 
 /** Promote a fork over its grand repo (swap their data) */
@@ -710,6 +719,15 @@ export const RepositoryResizeParamsSchema = z.object({
   size: z.string().min(1).describe('New repository size'),
 });
 
+/** Point a grand repository's routes back at its own containers (JSON result) */
+export const RepositoryRouteResetParamsSchema = z.object({});
+
+/** Point a grand repository's public routes at the matching containers of one of its forks, with no data swap (JSON result) */
+export const RepositoryRouteSwitchParamsSchema = z.object({
+  to: z.string().min(1).describe('Fork repository GUID that takes over the routes'),
+  forkNetworkId: z.number().int().optional().describe('Network ID of the fork (default: read from its state)'),
+});
+
 /** Get repository status */
 export const RepositoryStatusParamsSchema = z.object({});
 
@@ -718,6 +736,9 @@ export const RepositoryTemplateApplyParamsSchema = z.object({
   tmpl: z.string().min(1).describe('Base64 encoded template JSON'),
   grand: z.string().min(1).describe('Grand repository GUID'),
 });
+
+/** Thaw a frozen repository: resume the paused containers and restore its routes (JSON result) */
+export const RepositoryThawParamsSchema = z.object({});
 
 /** Reclaim datastore pool space from mounted repositories (fstrim) */
 export const RepositoryTrimParamsSchema = z.object({
@@ -875,6 +896,7 @@ export const FUNCTION_SCHEMAS = {
   repository_exec: RepositoryExecParamsSchema,
   repository_expand: RepositoryExpandParamsSchema,
   repository_fork: RepositoryForkParamsSchema,
+  repository_freeze: RepositoryFreezeParamsSchema,
   repository_gpu_grant: RepositoryGpuGrantParamsSchema,
   repository_gpu_revoke: RepositoryGpuRevokeParamsSchema,
   repository_health: RepositoryHealthParamsSchema,
@@ -896,8 +918,11 @@ export const FUNCTION_SCHEMAS = {
   repository_prune: RepositoryPruneParamsSchema,
   repository_repair: RepositoryRepairParamsSchema,
   repository_resize: RepositoryResizeParamsSchema,
+  repository_route_reset: RepositoryRouteResetParamsSchema,
+  repository_route_switch: RepositoryRouteSwitchParamsSchema,
   repository_status: RepositoryStatusParamsSchema,
   repository_template_apply: RepositoryTemplateApplyParamsSchema,
+  repository_thaw: RepositoryThawParamsSchema,
   repository_trim: RepositoryTrimParamsSchema,
   repository_unmount: RepositoryUnmountParamsSchema,
   repository_up: RepositoryUpParamsSchema,

@@ -801,6 +801,18 @@ export interface RepositoryForkParams {
   tag: string;
   /** Mark the fork read-only (refuses to mount; frozen commit/base) */
   immutable?: boolean;
+  /** Run the fork's containers on a read-only view of its data */
+  readOnly?: boolean;
+  /** With read_only: comma-separated paths relative to the repository mount, or volume:<name> entries, that take writes into a tmpfs overlay */
+  writable?: string;
+}
+
+/** Freeze writes: answer 503 on the repository's hosts and pause its write-capable containers until thaw or max (JSON result) */
+export interface RepositoryFreezeParams {
+  /** Serve an HTML maintenance page with the 503 */
+  maintenancePage?: boolean;
+  /** Self-thaw after this duration (Go duration, default 30m, at most 24h) */
+  max?: string;
 }
 
 /** Grant a CDI device (GPU) to the repository's containers */
@@ -947,6 +959,8 @@ export interface RepositoryPolicySetParams {
   autoTrim?: string;
   /** Minimum hours between automatic trims */
   trimInterval?: string;
+  /** Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork's name */
+  egress?: string;
 }
 
 /** Promote a fork over its grand repo (swap their data) */
@@ -979,6 +993,17 @@ export interface RepositoryResizeParams {
   size: string;
 }
 
+/** Point a grand repository's routes back at its own containers (JSON result) */
+export interface RepositoryRouteResetParams {}
+
+/** Point a grand repository's public routes at the matching containers of one of its forks, with no data swap (JSON result) */
+export interface RepositoryRouteSwitchParams {
+  /** Fork repository GUID that takes over the routes */
+  to: string;
+  /** Network ID of the fork (default: read from its state) */
+  forkNetworkId?: number;
+}
+
 /** Get repository status */
 export interface RepositoryStatusParams {}
 
@@ -989,6 +1014,9 @@ export interface RepositoryTemplateApplyParams {
   /** Grand repository GUID */
   grand: string;
 }
+
+/** Thaw a frozen repository: resume the paused containers and restore its routes (JSON result) */
+export interface RepositoryThawParams {}
 
 /** Reclaim datastore pool space from mounted repositories (fstrim) */
 export interface RepositoryTrimParams {
@@ -1145,6 +1173,7 @@ export const RENET_FUNCTIONS = [
   'repository_exec',
   'repository_expand',
   'repository_fork',
+  'repository_freeze',
   'repository_gpu_grant',
   'repository_gpu_revoke',
   'repository_health',
@@ -1166,8 +1195,11 @@ export const RENET_FUNCTIONS = [
   'repository_prune',
   'repository_repair',
   'repository_resize',
+  'repository_route_reset',
+  'repository_route_switch',
   'repository_status',
   'repository_template_apply',
+  'repository_thaw',
   'repository_trim',
   'repository_unmount',
   'repository_up',
@@ -1178,7 +1210,7 @@ export const RENET_FUNCTIONS = [
   'setup',
 ] as const;
 
-export const RENET_FUNCTIONS_VERSION = 'v4.0.1-111-g4e896393';
+export const RENET_FUNCTIONS_VERSION = 'v4.0.1-221-g79c4545e';
 
 export type RenetFunctionName = (typeof RENET_FUNCTIONS)[number];
 
@@ -1343,6 +1375,7 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'repository_exec',
   'repository_expand',
   'repository_fork',
+  'repository_freeze',
   'repository_fsck',
   'repository_gc',
   'repository_gpu_grant',
@@ -1367,8 +1400,11 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'repository_prune',
   'repository_repair',
   'repository_resize',
+  'repository_route_reset',
+  'repository_route_switch',
   'repository_status',
   'repository_template_apply',
+  'repository_thaw',
   'repository_trim',
   'repository_unmount',
   'repository_up',
@@ -1458,6 +1494,7 @@ export type FunctionParamsMap = {
   repository_exec: RepositoryExecParams;
   repository_expand: RepositoryExpandParams;
   repository_fork: RepositoryForkParams;
+  repository_freeze: RepositoryFreezeParams;
   repository_gpu_grant: RepositoryGpuGrantParams;
   repository_gpu_revoke: RepositoryGpuRevokeParams;
   repository_health: RepositoryHealthParams;
@@ -1479,8 +1516,11 @@ export type FunctionParamsMap = {
   repository_prune: RepositoryPruneParams;
   repository_repair: RepositoryRepairParams;
   repository_resize: RepositoryResizeParams;
+  repository_route_reset: RepositoryRouteResetParams;
+  repository_route_switch: RepositoryRouteSwitchParams;
   repository_status: RepositoryStatusParams;
   repository_template_apply: RepositoryTemplateApplyParams;
+  repository_thaw: RepositoryThawParams;
   repository_trim: RepositoryTrimParams;
   repository_unmount: RepositoryUnmountParams;
   repository_up: RepositoryUpParams;
@@ -1720,6 +1760,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   'repository_fork': {
     requirements: { machine: true, team: true, repository: true },
   },
+  'repository_freeze': {
+    requirements: { machine: true, team: true, repository: true },
+  },
   'repository_gpu_grant': {
     requirements: { machine: true, team: true, repository: true },
   },
@@ -1783,10 +1826,19 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   'repository_resize': {
     requirements: { machine: true, team: true, repository: true },
   },
+  'repository_route_reset': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_route_switch': {
+    requirements: { machine: true, team: true, repository: true },
+  },
   'repository_status': {
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_template_apply': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_thaw': {
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_trim': {
@@ -3720,6 +3772,35 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         help: 'Mark the fork read-only (refuses to mount; frozen commit/base)',
         options: ['true', 'false'],
       },
+      readOnly: {
+        type: 'bool',
+        default: 'false',
+        help: 'Run the fork\'s containers on a read-only view of its data',
+        options: ['true', 'false'],
+      },
+      writable: {
+        type: 'string',
+        help: 'With read_only: comma-separated paths relative to the repository mount, or volume:<name> entries, that take writes into a tmpfs overlay',
+      },
+    },
+  },
+  'repository_freeze': {
+    name: 'repository_freeze',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      maintenancePage: {
+        type: 'bool',
+        default: 'false',
+        help: 'Serve an HTML maintenance page with the 503',
+        options: ['true', 'false'],
+      },
+      max: {
+        type: 'string',
+        default: '30m',
+        help: 'Self-thaw after this duration (Go duration, default 30m, at most 24h)',
+      },
     },
   },
   'repository_gpu_grant': {
@@ -4056,6 +4137,10 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         type: 'string',
         help: 'Minimum hours between automatic trims',
       },
+      egress: {
+        type: 'string',
+        help: 'Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork\'s name',
+      },
     },
   },
   'repository_promote': {
@@ -4126,6 +4211,31 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
     },
   },
+  'repository_route_reset': {
+    name: 'repository_route_reset',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+    },
+  },
+  'repository_route_switch': {
+    name: 'repository_route_switch',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      to: {
+        type: 'string',
+        required: true,
+        help: 'Fork repository GUID that takes over the routes',
+      },
+      forkNetworkId: {
+        type: 'int',
+        help: 'Network ID of the fork (default: read from its state)',
+      },
+    },
+  },
   'repository_status': {
     name: 'repository_status',
     category: 'repository',
@@ -4151,6 +4261,14 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         required: true,
         help: 'Grand repository GUID',
       },
+    },
+  },
+  'repository_thaw': {
+    name: 'repository_thaw',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
     },
   },
   'repository_trim': {
@@ -4446,6 +4564,7 @@ export const queueFunctions: QueueFunctionsType = {
   repository_exec: (params) => ({ functionName: 'repository_exec', params }),
   repository_expand: (params) => ({ functionName: 'repository_expand', params }),
   repository_fork: (params) => ({ functionName: 'repository_fork', params }),
+  repository_freeze: (params) => ({ functionName: 'repository_freeze', params }),
   repository_gpu_grant: (params) => ({ functionName: 'repository_gpu_grant', params }),
   repository_gpu_revoke: (params) => ({ functionName: 'repository_gpu_revoke', params }),
   repository_health: (params) => ({ functionName: 'repository_health', params }),
@@ -4467,8 +4586,11 @@ export const queueFunctions: QueueFunctionsType = {
   repository_prune: (params) => ({ functionName: 'repository_prune', params }),
   repository_repair: (params) => ({ functionName: 'repository_repair', params }),
   repository_resize: (params) => ({ functionName: 'repository_resize', params }),
+  repository_route_reset: (params) => ({ functionName: 'repository_route_reset', params }),
+  repository_route_switch: (params) => ({ functionName: 'repository_route_switch', params }),
   repository_status: (params) => ({ functionName: 'repository_status', params }),
   repository_template_apply: (params) => ({ functionName: 'repository_template_apply', params }),
+  repository_thaw: (params) => ({ functionName: 'repository_thaw', params }),
   repository_trim: (params) => ({ functionName: 'repository_trim', params }),
   repository_unmount: (params) => ({ functionName: 'repository_unmount', params }),
   repository_up: (params) => ({ functionName: 'repository_up', params }),
