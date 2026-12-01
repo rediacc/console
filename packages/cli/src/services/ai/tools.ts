@@ -56,6 +56,7 @@ import {
 } from '../serve/policy.js';
 import type { SessionPrincipal } from '../serve/sessions.js';
 import { riskOf } from './autonomy.js';
+import { unknownRefProblem } from './config-refs.js';
 import type { ResultScope } from './result-store.js';
 import { modelOutputOf, shapeOutput } from './tool-results.js';
 
@@ -262,10 +263,16 @@ function printedOutput(outcome: DispatchOutcome, status: 'ok' | 'warnings' | 'fa
   return [printedOf(outcome), ...failure].filter(Boolean).join('\n');
 }
 
-/** A checked call, or the refusal of one the contract or `prepareCommand` will not run. */
+/**
+ * A checked call, or the refusal of one the contract or `prepareCommand` will not run: an unknown
+ * command, an undeclared field or flag, a missing required positional or mandatory option, a value
+ * outside an option's choices or its format (contract-values.ts), and, given the session config, a
+ * machine or repository that config does not hold (config-refs.ts).
+ */
 function prepareCall(
   spec: AiToolSpec,
-  input: Record<string, unknown>
+  input: Record<string, unknown>,
+  config: RdcConfig | undefined
 ): { prepared: PreparedCommand; request: ReturnType<typeof requestOf> } | AiToolResult {
   const known = getCommand(spec.command);
   if (!known) {
@@ -293,24 +300,31 @@ function prepareCall(
       reason: `The ${badTarget} field of the ${spec.name} tool must be a string.`,
     };
   }
+  let prepared: PreparedCommand;
   try {
-    return { prepared: prepareCommand(spec.command, request.params, request.positionals), request };
+    prepared = prepareCommand(spec.command, request.params, request.positionals);
   } catch (error) {
     if (!(error instanceof CommandRejected)) throw error;
     return { status: 'refused', code: COMMAND_REJECTED, reason: error.message };
   }
+  const unknownRef =
+    config && unknownRefProblem(known, request.params, request.positionals, config);
+  if (unknownRef) return { status: 'refused', code: COMMAND_REJECTED, reason: unknownRef };
+  return { prepared, request };
 }
 
 /**
  * The exact command a tool call names, checked as a call of it would be (the contract, the
- * declared fields, the target types, `prepareCommand`), or why it would be refused. Nothing runs
- * and no policy is asked: a suggested command (suggest.ts) is decided only when it is run.
+ * declared fields, the target types, `prepareCommand`, and the machine and repository names of
+ * `config` when one is given), or why it would be refused. Nothing runs and no policy is asked: a
+ * suggested command (suggest.ts) is decided only when it is run.
  */
 export function checkedCommandOf(
   spec: AiToolSpec,
-  input: Record<string, unknown>
+  input: Record<string, unknown>,
+  config?: RdcConfig
 ): { command: AiApprovalCommand } | { reason: string } {
-  const checked = prepareCall(spec, input);
+  const checked = prepareCall(spec, input, config);
   if ('status' in checked) return { reason: 'reason' in checked ? checked.reason : checked.status };
   const { prepared, request } = checked;
   return {
@@ -430,7 +444,7 @@ export async function runAiTool(
   input: Record<string, unknown>,
   call: { toolCallId: string; abortSignal?: AbortSignal }
 ): Promise<AiToolResult> {
-  const checked = prepareCall(spec, input);
+  const checked = prepareCall(spec, input, ctx.config);
   if ('status' in checked) return checked;
   const { prepared, request } = checked;
   const held = await decideCall(ctx, prepared, request, call.toolCallId);

@@ -19,6 +19,7 @@ import {
   AiSuggestionSchema,
   cliLineOf,
 } from '@rediacc/shared/ai/suggestion';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { z } from 'zod';
 import { CommandRejected, prepareCommand } from '../serve/command-dispatch.js';
@@ -50,11 +51,17 @@ export interface RejectedSuggestion {
   reason: string;
 }
 
-/** One suggestion as it may be shown, or why it may not. */
-function checkOne(suggestion: SuggestInput['suggestions'][number]): AiSuggestion | string {
+/**
+ * One suggestion as it may be shown, or why it may not. Given the session config, a machine or
+ * repository it does not hold is refused too, so no button names one (tools.ts `checkedCommandOf`).
+ */
+function checkOne(
+  suggestion: SuggestInput['suggestions'][number],
+  config: RdcConfig | undefined
+): AiSuggestion | string {
   const spec = listProxyTools().find((entry) => entry.name === suggestion.tool);
   if (!spec) return `There is no ${suggestion.tool} tool.`;
-  const checked = checkedCommandOf(spec, suggestion.input ?? {});
+  const checked = checkedCommandOf(spec, suggestion.input ?? {}, config);
   if ('reason' in checked) return checked.reason;
   const parsed = AiSuggestionSchema.safeParse({
     ...checked.command,
@@ -65,14 +72,17 @@ function checkOne(suggestion: SuggestInput['suggestions'][number]): AiSuggestion
 }
 
 /** The suggestions of one call that may be shown, and the ones that may not. */
-export function checkSuggestions(input: SuggestInput): {
+export function checkSuggestions(
+  input: SuggestInput,
+  config?: RdcConfig
+): {
   valid: AiSuggestion[];
   rejected: RejectedSuggestion[];
 } {
   const valid: AiSuggestion[] = [];
   const rejected: RejectedSuggestion[] = [];
   for (const suggestion of input.suggestions) {
-    const checked = checkOne(suggestion);
+    const checked = checkOne(suggestion, config);
     if (typeof checked === 'string') rejected.push({ tool: suggestion.tool, reason: checked });
     else valid.push(checked);
   }
@@ -99,12 +109,15 @@ export class SuggestionBudget {
   private shown = 0;
   private readonly calls = new Map<string, AdmittedSuggestions>();
 
+  /** `config`: the session config the suggested commands would run against; absent, the contract alone is checked. */
+  constructor(private readonly config?: RdcConfig) {}
+
   admit(toolCallId: string, input: SuggestInput): AdmittedSuggestions {
     const known = this.calls.get(toolCallId);
     if (known) return known;
     const admitted: AdmittedSuggestions = { shown: [], rejected: [] };
     for (const suggestion of input.suggestions) {
-      const checked = checkOne(suggestion);
+      const checked = checkOne(suggestion, this.config);
       if (typeof checked === 'string') {
         admitted.rejected.push({ tool: suggestion.tool, reason: checked });
       } else if (this.shown >= AI_SUGGESTIONS_MAX) {

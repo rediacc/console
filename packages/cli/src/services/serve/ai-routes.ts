@@ -95,6 +95,7 @@ import {
   ProviderProfileError,
   promptCacheKeyOf,
 } from '../ai/provider.js';
+import { SuggestionBudget } from '../ai/suggest.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
 import { turnUsage } from '../ai/usage.js';
 import { outputService } from '../core/output.js';
@@ -485,6 +486,7 @@ export function registerAiRoutes(
         priorEvidence: stored.length > 0 || historyRanCommands(body),
         names: resourceNamesOf(session.handle.config),
       },
+      suggestions: new SuggestionBudget(session.handle.config),
       commandLineOf,
       ...turnEffortOf(body, profile),
       ...(maxOutputTokens ? { maxOutputTokens } : {}),

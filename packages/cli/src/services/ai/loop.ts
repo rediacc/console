@@ -120,6 +120,12 @@ export interface AiTurnInput {
   onModelCall?: (call: AiModelCall) => void;
   /** The unverified-facts guard (fact-guard.ts); absent: no guard. */
   factGuard?: { priorEvidence: boolean; names: readonly string[] };
+  /**
+   * The turn's next-step budget (suggest.ts), built by the host over the session config so a
+   * suggestion naming a machine or repository that config does not hold is refused; absent, a
+   * fresh budget checks the contract alone.
+   */
+  suggestions?: SuggestionBudget;
 }
 
 function errorEvent(error: unknown): AiEvent {
@@ -189,9 +195,11 @@ class TurnFold {
   /** The ids of this turn's helper tool calls (a stored-result read), which stream no step. */
   private readonly helperCalls = new Set<string>();
   /** The turn's shown next steps, shared by the `suggest` tool's answer and its event. */
-  readonly suggestions = new SuggestionBudget();
+  readonly suggestions: SuggestionBudget;
 
-  constructor(private readonly input: AiTurnInput) {}
+  constructor(private readonly input: AiTurnInput) {
+    this.suggestions = input.suggestions ?? new SuggestionBudget();
+  }
 
   part(part: StreamPart): void {
     const { emit } = this.input;

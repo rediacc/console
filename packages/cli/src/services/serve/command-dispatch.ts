@@ -60,6 +60,7 @@ import {
 } from '../telemetry/request-telemetry.js';
 import { telemetryService } from '../telemetry/telemetry.js';
 import { currentSessionConfig } from './config-writeback.js';
+import { missingMandatoryProblem, optionValueProblem } from './contract-values.js';
 import { stampedStep } from './request-timing.js';
 
 /** A request the executor refuses before running anything. Answered as a 400. */
@@ -211,12 +212,13 @@ function assertDispatchable(entry: ContractCommand): void {
  * An undeclared key is REFUSED rather than ignored. Ignoring it would let a
  * caller quietly believe an option took effect; and were it ever appended
  * blindly, it would be argv injection into the executor's own CLI. Nothing here
- * builds a flag the contract did not declare.
+ * builds a flag the contract did not declare. A mandatory option left out is
+ * refused too, before Commander would.
  */
 function buildFlags(entry: ContractCommand, params: Record<string, unknown>): string[] {
   const byLong = new Map<string, ContractOption>(entry.options.map((o) => [o.long, o]));
 
-  return Object.entries(params).flatMap(([key, value]) => {
+  const flags = Object.entries(params).flatMap(([key, value]) => {
     const option = byLong.get(key);
     if (!option) {
       const declared = entry.options.map((o) => `--${o.long}`).join(', ') || '(none)';
@@ -227,6 +229,9 @@ function buildFlags(entry: ContractCommand, params: Record<string, unknown>): st
     if (value === undefined || value === null) return [];
     return option.valueTaking ? valueFlag(option, value) : switchFlag(option, value);
   });
+  const missing = missingMandatoryProblem(entry, params);
+  if (missing !== undefined) throw new CommandRejected(missing);
+  return flags;
 }
 
 /** A switch is present or absent. "--flag false" is not a thing Commander understands. */
@@ -237,7 +242,10 @@ function switchFlag(option: ContractOption, value: unknown): string[] {
   return value ? [`--${option.long}`] : [];
 }
 
-/** A value-taking flag, repeated once per value when the option is variadic. */
+/**
+ * A value-taking flag, repeated once per value when the option is variadic. Each value must be one
+ * of the option's `choices` and fit its `format` (contract-values.ts), as the CLI would require.
+ */
 function valueFlag(option: ContractOption, value: unknown): string[] {
   const values = Array.isArray(value) ? value : [value];
   if (!option.variadic && values.length > 1) {
@@ -247,7 +255,10 @@ function valueFlag(option: ContractOption, value: unknown): string[] {
     if (typeof item === 'object') {
       throw new CommandRejected(`--${option.long} takes a text value.`);
     }
-    return [`--${option.long}`, String(item)];
+    const text = String(item);
+    const problem = optionValueProblem(option, text);
+    if (problem !== undefined) throw new CommandRejected(problem);
+    return [`--${option.long}`, text];
   });
 }
 
