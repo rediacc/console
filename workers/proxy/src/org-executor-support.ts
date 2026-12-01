@@ -85,7 +85,8 @@ export interface OrgExecutorEnv {
   /**
    * Secret: the base64 PKCS8 Ed25519 key the executor signs session offers with, pinned for this
    * Worker's target in packages/shared/src/config-crypto/executor-identity-keys.ts. Put by the
-   * deploy from bws `EXECUTOR_IDENTITY_KEY_<TARGET>` (rediacc_ci.deploy.deploy_proxy).
+   * deploy from bws `EXECUTOR_IDENTITY_KEY_<TARGET>` (rediacc_ci.deploy.deploy_proxy); on a company
+   * Worker, the company's own key, put by onboarding (rediacc_ci.enterprise.secrets).
    */
   EXECUTOR_IDENTITY_KEY?: string;
 }
@@ -138,16 +139,22 @@ type EgressFactory = (options: { props: ExecutorEgressProps }) => Fetcher;
 
 export type ExitResult = { clean: true } | { clean: false; error: unknown };
 
+/** The ENVIRONMENT every company proxy is rendered with (rediacc_ci.deploy.proxy_configs COMPANY_ENVIRONMENT). */
+const COMPANY_ENVIRONMENT = 'stable';
+
 /**
- * The executor target this Worker serves, the name its identity key is pinned under: the region on
- * a shared (`edge`) Worker, `bench-<region>` on a bench, `dev` with no ENVIRONMENT (wrangler dev),
- * and `<environment>-<region>` otherwise (a company Worker), for which no key is pinned yet, so its
- * executor refuses session opens with EXECUTOR_IDENTITY_MISSING rather than sign as another target.
+ * The executor target this Worker serves: the region on a shared (`edge`) Worker, `bench-<region>`
+ * on a bench, `dev` with no ENVIRONMENT (wrangler dev), `company` on an Enterprise company's Worker
+ * (ENVIRONMENT `stable`, rediacc_ci.deploy.proxy_configs COMPANY_ENVIRONMENT), whose executor signs
+ * with the company's own key and attaches the regional certificate the account Worker hands over,
+ * and `<environment>-<region>` for anything else, for which no key is pinned, so its executor
+ * refuses session opens rather than sign as another target.
  */
 export function executorTarget(env: Pick<OrgExecutorEnv, 'REGION' | 'ENVIRONMENT'>): string {
   const region = env.REGION === undefined || env.REGION === '' ? DEFAULT_REGION : env.REGION;
   if (env.ENVIRONMENT === undefined || env.ENVIRONMENT === '') return 'dev';
   if (env.ENVIRONMENT === 'edge') return region;
+  if (env.ENVIRONMENT === COMPANY_ENVIRONMENT) return 'company';
   return `${env.ENVIRONMENT}-${region}`;
 }
 

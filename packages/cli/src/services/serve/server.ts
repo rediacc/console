@@ -49,20 +49,20 @@ import { traceProxyRequest } from '../executor/proxy-trace.js';
 import { type AiChatRecording, registerAiRoutes } from './ai-routes.js';
 import { aiSealedRelayMiddleware } from './ai-sealed-relay.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
-import { type AuthVerifier, authenticateBearer, bearerOf } from './auth.js';
+import { type AuthVerifier, authenticateBearer } from './auth.js';
 import { createBusyCounter } from './busy.js';
 import { dispatchCommand, prepareCommand } from './command-dispatch.js';
 import { cekGenerationOf } from './config-writeback.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { createEgressReporter, EGRESS_UNREACHABLE_CODE, egressGuidance } from './egress-report.js';
 import { statusFor } from './error-status.js';
-import { CekHandoffBlobSchema } from './handoff-schema.js';
 import { type JobRouteHelpers, pollJobStatus, registerJobRoutes } from './job-routes.js';
 import { registerMcpCallRoute } from './mcp-call-route.js';
 import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
 import { openingSteps, requestTimingOf } from './request-timing.js';
 import { type JobFollow, settledRunState } from './run-index.js';
 import { refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
+import { registerSessionRoutes } from './session-routes.js';
 import { registerUnattendedRoute } from './unattended.js';
 
 /**
@@ -130,52 +130,7 @@ export function createServeApp(deps: ServeDeps): Hono {
     return c.json(info);
   });
 
-  /**
-   * Open a session: mint an ephemeral X25519 keypair so the client can seal the
-   * config key to it, and sign the offer with the executor identity so the client
-   * can tell this executor's key from one substituted on the way. The server never
-   * sees the key any other way.
-   */
-  app.post(PROXY_ROUTES.session, async (c) => {
-    try {
-      const principal = await authenticate(c.req.header('authorization'), deps);
-      const { sessionId, offer } = await deps.sessions.open(
-        principal,
-        deps.crypto.generateEphemeralKeyPair,
-        deps.crypto.exportPublicKey
-      );
-      // The key to seal to travels only inside the signed offer: a client that takes a bare key off the wire has nothing to take.
-      return c.json({ sessionId, offer });
-    } catch (error) {
-      const { status, message, code } = statusFor(error);
-      return c.json({ error: message, ...(code ? { code } : {}) }, status);
-    }
-  });
-
-  /** Accept the sealed CEK for a session. It is held in RAM and never written. */
-  app.post(PROXY_ROUTES.sessionCekPattern, async (c) => {
-    try {
-      // The grant is bound to the principal who OPENED the session: this is the same identity, resolved by the account server, that grantCek checks the session against. A valid token for a different user cannot complete someone else's grant.
-      const principal = await authenticate(c.req.header('authorization'), deps);
-      const blob = CekHandoffBlobSchema.parse(await c.req.json());
-      const sessionId = c.req.param('id');
-      await deps.sessions.grantCek(sessionId, blob, principal);
-      if (deps.recordGrant) {
-        try {
-          // The bearer that completed the grant is the account server's proof that this user granted the session; without the record no config token is minted for it (PLAN-backup-program S7).
-          await deps.recordGrant(sessionId, bearerOf(c.req.header('authorization')));
-        } catch (error) {
-          // A key the account server will not serve a config under is dropped rather than held: nothing in RAM outlives a grant the server refused.
-          deps.sessions.close(sessionId);
-          throw error;
-        }
-      }
-      return c.json({ ok: true });
-    } catch (error) {
-      const { status, message, code } = statusFor(error);
-      return c.json({ error: message, ...(code ? { code } : {}) }, status);
-    }
-  });
+  registerSessionRoutes(app, deps);
 
   /**
    * Run a command, named the way an operator names it.

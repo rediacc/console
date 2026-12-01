@@ -36,6 +36,7 @@ import {
   importAesKey,
   loadExecutorIdentity,
   SESSION_OFFER_TTL_MS,
+  type SignedExecutorCert,
   type SignedSessionOffer,
 } from '@rediacc/shared/config-crypto';
 
@@ -167,14 +168,17 @@ export class SessionStore {
    * Open a session and mint the ephemeral keypair the client will seal the CEK
    * to. Returns the session id, the public key (base64 SPKI), and the offer the
    * executor identity signed over that key, the session, the org and the target:
-   * a client seals only to a key whose offer verifies against its pinned keys.
+   * a client seals only to a key whose offer verifies against its pinned keys,
+   * or, for a company executor, under the regional `certificate` the account
+   * Worker handed over, which the offer carries.
    * An executor without a usable identity refuses (ExecutorIdentityError) before
    * any session exists.
    */
   async open(
     principal: SessionPrincipal,
     generateKeyPair: () => Promise<{ publicKey: CryptoKey; privateKey: CryptoKey }>,
-    exportPublicKey: (key: CryptoKey) => Promise<string>
+    exportPublicKey: (key: CryptoKey) => Promise<string>,
+    certificate?: SignedExecutorCert
   ): Promise<OpenedSession> {
     this.evictExpired();
 
@@ -184,12 +188,16 @@ export class SessionStore {
     const at = this.now();
     const publicKey = await exportPublicKey(keyPair.publicKey);
     const offerExpiresAt = at + SESSION_OFFER_TTL_MS;
-    const offer = await identity.sign({
-      ephemeralPub: publicKey,
-      sessionId: id,
-      orgId: principal.orgId,
-      expiresAt: offerExpiresAt,
-    });
+    // A company identity attaches the certificate the account Worker handed over, once it certifies this very key; every other identity ignores it.
+    const offer = await identity.sign(
+      {
+        ephemeralPub: publicKey,
+        sessionId: id,
+        orgId: principal.orgId,
+        expiresAt: offerExpiresAt,
+      },
+      { certificate, now: at }
+    );
 
     this.sessions.set(id, {
       id,

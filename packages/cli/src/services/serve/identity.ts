@@ -8,9 +8,12 @@
  * daemon may fall back to it: a container executor is always deployed, so one booted without
  * REDIACC_EXECUTOR_TARGET refuses every open instead of signing as `dev`. A deployed
  * target with no key, or with a key that is not pinned for it, refuses every session open with a
- * coded error rather than sign offers every client would refuse.
+ * coded error rather than sign offers every client would refuse. The `company` target (an Enterprise
+ * company's `proxy-<c>`) holds its company's own key, which no client pins: each offer then carries
+ * the regional certificate the account Worker hands over on the session open (sessions.ts).
  */
 import {
+  EXECUTOR_COMPANY_TARGET,
   EXECUTOR_DEV_TARGET,
   EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
   type ExecutorIdentity,
@@ -24,6 +27,13 @@ export const EXECUTOR_IDENTITY_KEY_ENV = 'REDIACC_EXECUTOR_IDENTITY_KEY';
 /** The bws entry a target's key comes from: `EXECUTOR_IDENTITY_KEY_BENCH_EU` for `bench-eu`. */
 export function identityKeySecretName(target: string): string {
   return `EXECUTOR_IDENTITY_KEY_${target.toUpperCase().replaceAll('-', '_')}`;
+}
+
+/** Where a target's key is supplied from, for the refusal a keyless executor answers. */
+function keySource(target: string): string {
+  return target === EXECUTOR_COMPANY_TARGET
+    ? "the company's own key, drawn at onboarding and pushed as the proxy-<company> Worker secret EXECUTOR_IDENTITY_KEY (rediacc_ci.enterprise.secrets)"
+    : `supplied at deploy from bws ${identityKeySecretName(target)}`;
 }
 
 /**
@@ -54,7 +64,7 @@ export function serveExecutorIdentity(
     resolved = Promise.reject(
       new ExecutorIdentityError(
         `This executor runs as target "${target}" but holds no identity key, so it cannot sign a session a client would trust. ` +
-          `Set ${EXECUTOR_IDENTITY_KEY_ENV} (the proxy Worker's EXECUTOR_IDENTITY_KEY secret, supplied at deploy from bws ${identityKeySecretName(target)}).`,
+          `Set ${EXECUTOR_IDENTITY_KEY_ENV} (the proxy Worker's EXECUTOR_IDENTITY_KEY secret, ${keySource(target)}).`,
         'EXECUTOR_IDENTITY_MISSING'
       )
     );

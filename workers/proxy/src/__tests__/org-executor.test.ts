@@ -73,8 +73,9 @@ describe('start', () => {
     expect(executorTarget({ REGION: 'us', ENVIRONMENT: 'edge' })).toBe('us');
     expect(executorTarget({ REGION: 'asia', ENVIRONMENT: 'bench' })).toBe('bench-asia');
     expect(executorTarget({})).toBe('dev');
-    // A company Worker has no pinned key: its own name, so the executor refuses rather than sign as a shared target.
-    expect(executorTarget({ REGION: 'eu', ENVIRONMENT: 'stable' })).toBe('stable-eu');
+    // A company Worker signs as `company`, with its own certified key, never as a shared target.
+    expect(executorTarget({ REGION: 'eu', ENVIRONMENT: 'stable' })).toBe('company');
+    expect(executorTarget({ REGION: 'eu', ENVIRONMENT: 'preview' })).toBe('preview-eu');
     const keyed = executorEnv(
       { REGION: 'eu', ENVIRONMENT: 'bench', EXECUTOR_IDENTITY_KEY: ' k ' },
       ORG
