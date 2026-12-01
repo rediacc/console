@@ -3,6 +3,8 @@
  * command, the list of approved commands and standing allowances, and an allowance revoke.
  * ai-routes.ts registers them with the helpers every AI route shares.
  */
+
+import { encodeRelayResult, RELAY_RESULT_HEADER } from '@rediacc/shared/ai/sealed-relay';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Context, Hono } from 'hono';
 import type { z } from 'zod';
@@ -154,7 +156,11 @@ export function registerApprovalRoutes(app: Hono, ctx: ApprovalRouteContext): vo
           ...(allowance ? { allowance } : {}),
         },
         200,
-        { 'Cache-Control': 'no-store' }
+        {
+          'Cache-Control': 'no-store',
+          // A sealed answer is opaque to the account: the allowance it keeps travels clear beside it.
+          ...(allowance ? { [RELAY_RESULT_HEADER]: encodeRelayResult({ allowance }) } : {}),
+        }
       );
     } catch (error) {
       return refusal(c, error);

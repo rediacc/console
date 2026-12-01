@@ -18,6 +18,13 @@
  * clear answer to an opened request cannot be forged by a hop.
  */
 
+import {
+  AI_RELAY_AUTHORED_ROUTES,
+  parseRelayedBody,
+  RELAY_RESULT_HEADER,
+  RELAYED_REQUEST_CONTENT_TYPE,
+  RelayClaimsError,
+} from '@rediacc/shared/ai/sealed-relay';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import {
   APPROVAL_ATTESTATION_HEADER,
@@ -48,6 +55,8 @@ export interface SealedRequestContext {
   n: number;
   /** The approval the client sealed beside the request, when the run was approved with a tap. */
   approval?: SealedApproval;
+  /** The relay claims a relayed request carried beside its frame (shared ai/sealed-relay.ts). */
+  relayClaims?: string;
 }
 
 const sealedRequests = new WeakMap<Request, SealedRequestContext>();
@@ -55,6 +64,12 @@ const sealedRequests = new WeakMap<Request, SealedRequestContext>();
 /** The sealed context of the request a route is serving, or undefined for a clear request. */
 export function sealedContextOf(request: Request): SealedRequestContext | undefined {
   return sealedRequests.get(request);
+}
+
+/** Carry a sealed request's context over to the request a later middleware rebuilt from it. */
+export function rebindSealedRequest(from: Request, to: Request): void {
+  const context = sealedRequests.get(from);
+  if (context) sealedRequests.set(to, context);
 }
 
 /** Headers that describe the clear (sealed) body and must not describe the opened one. */
@@ -69,10 +84,28 @@ function clearRefusal(c: Context, status: 400 | 404, message: string, code: stri
   return c.json({ error: message, code }, status);
 }
 
-/** The frame a sealed request carries, or null when it carries none. */
-async function frameOf(c: Context): Promise<unknown> {
-  const contentType = c.req.header('content-type') ?? '';
-  if (contentType.toLowerCase().startsWith(SEALED_REQUEST_CONTENT_TYPE)) {
+/** The frame a sealed request carries (with the relay's claims beside it), or null when it carries none. */
+async function frameOf(c: Context): Promise<{ frame: unknown; relayClaims?: string } | null> {
+  const contentType = (c.req.header('content-type') ?? '').toLowerCase();
+  if (contentType.startsWith(RELAYED_REQUEST_CONTENT_TYPE)) {
+    try {
+      const relayed = parseRelayedBody(await c.req.raw.text());
+      return { frame: relayed.frame, relayClaims: relayed.claims };
+    } catch (error) {
+      if (!(error instanceof RelayClaimsError)) throw error;
+      throw new ExecChannelError(
+        'The relayed request is not a frame with claims.',
+        'EXEC_CHANNEL_MALFORMED'
+      );
+    }
+  }
+  const frame = await bareFrameOf(c, contentType);
+  return frame === null ? null : { frame };
+}
+
+/** A frame in the body (sealed content type) or, for a bodyless GET, in X-Exec-Sealed. */
+async function bareFrameOf(c: Context, contentType: string): Promise<unknown> {
+  if (contentType.startsWith(SEALED_REQUEST_CONTENT_TYPE)) {
     const text = await c.req.raw.text();
     try {
       return JSON.parse(text) as unknown;
@@ -113,6 +146,8 @@ function sealAnswer(c: Context, channel: ExecChannelExecutor, n: number): void {
     { status: clear.status, contentType: clear.headers.get('content-type') },
     clear.body
   );
+  // What the relay must learn from the answer (an approval's minted allowance) stays clear beside it.
+  const relayResult = clear.headers.get(RELAY_RESULT_HEADER);
   // Unset first: Hono's setter otherwise copies the clear answer's headers (a content length among them).
   c.res = undefined;
   c.res = new Response(sealed, {
@@ -121,6 +156,7 @@ function sealAnswer(c: Context, channel: ExecChannelExecutor, n: number): void {
       'Content-Type': SEALED_RESPONSE_CONTENT_TYPE,
       'Cache-Control': 'no-store',
       'X-Accel-Buffering': 'no',
+      ...(relayResult ? { [RELAY_RESULT_HEADER]: relayResult } : {}),
     },
   });
 }
@@ -137,11 +173,27 @@ function sealedStatus(error: ExecChannelError): 400 | 403 {
 
 type Authenticate = (header: string | undefined) => Promise<SessionPrincipal>;
 
-/** Whether the request carries a sealed frame, in its body or its header. */
+/** Whether the request carries a sealed frame, in its body (bare or relayed) or its header. */
 function carriesFrame(c: Context): boolean {
+  const contentType = (c.req.header('content-type') ?? '').toLowerCase();
   return (
     !!c.req.header(SEALED_REQUEST_HEADER) ||
-    (c.req.header('content-type') ?? '').toLowerCase().startsWith(SEALED_REQUEST_CONTENT_TYPE)
+    contentType.startsWith(SEALED_REQUEST_CONTENT_TYPE) ||
+    contentType.startsWith(RELAYED_REQUEST_CONTENT_TYPE)
+  );
+}
+
+/**
+ * A clear request the account relay authors itself on a sealed session (shared ai/sealed-relay.ts
+ * `AI_RELAY_AUTHORED_ROUTES`: the panel's list, an allowance revoke, a context note draft): served
+ * in clear only on the account's own attested leg, never a member's token.
+ */
+function relayAuthored(c: Context, principal: SessionPrincipal): boolean {
+  return (
+    principal.attested === true &&
+    c.req.method === 'POST' &&
+    !carriesFrame(c) &&
+    AI_RELAY_AUTHORED_ROUTES.includes(c.req.path)
   );
 }
 
@@ -177,6 +229,7 @@ async function channelOf(
   }
   try {
     const channel = sessions.channelFor(sessionId, principal);
+    if (channel && relayAuthored(c, principal)) return null;
     return channel ? { sessionId, channel } : null;
   } catch {
     return unknownSession(c);
@@ -187,16 +240,17 @@ async function channelOf(
 async function openFrame(
   c: Context,
   channel: ExecChannelExecutor
-): Promise<{ n: number; plaintext: Uint8Array } | Response> {
+): Promise<{ n: number; plaintext: Uint8Array; relayClaims?: string } | Response> {
   try {
-    const frame = await frameOf(c);
-    if (frame === null) {
+    const carried = await frameOf(c);
+    if (carried === null) {
       throw new ExecChannelError(
         'This session is sealed: a clear request is refused. Seal the request to the session.',
         'EXEC_CHANNEL_CLEAR_REFUSED'
       );
     }
-    return await channel.openRequest(frame);
+    const opened = await channel.openRequest(carried.frame);
+    return carried.relayClaims ? { ...opened, relayClaims: carried.relayClaims } : opened;
   } catch (error) {
     const refused =
       error instanceof ExecChannelError
@@ -211,7 +265,7 @@ async function serveOpened(
   c: Context,
   next: () => Promise<void>,
   sessionId: string,
-  opened: { n: number; plaintext: Uint8Array }
+  opened: { n: number; plaintext: Uint8Array; relayClaims?: string }
 ): Promise<void> {
   try {
     const payload = parseSealedRequestPayload(opened.plaintext);
@@ -227,6 +281,7 @@ async function serveOpened(
       sessionId,
       n: opened.n,
       ...(payload.approval ? { approval: payload.approval } : {}),
+      ...(opened.relayClaims ? { relayClaims: opened.relayClaims } : {}),
     });
     c.req.raw = request;
     c.req.bodyCache = {};

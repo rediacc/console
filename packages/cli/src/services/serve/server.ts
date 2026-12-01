@@ -47,6 +47,7 @@ import {
 } from '../core/request-context.js';
 import { traceProxyRequest } from '../executor/proxy-trace.js';
 import { type AiChatRecording, registerAiRoutes } from './ai-routes.js';
+import { aiSealedRelayMiddleware } from './ai-sealed-relay.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import { type AuthVerifier, authenticateBearer, bearerOf } from './auth.js';
 import { createBusyCounter } from './busy.js';
@@ -102,6 +103,11 @@ export function createServeApp(deps: ServeDeps): Hono {
   app.use(
     '*',
     sealedChannelMiddleware(deps.sessions, (header) => authenticate(header, deps))
+  );
+  // A relayed sealed AI request: its account-only fields come from verified relay claims alone.
+  app.use(
+    '/v1/ai/*',
+    aiSealedRelayMiddleware((header) => authenticate(header, deps))
   );
 
   app.get(PROXY_ROUTES.health, (c) => c.json({ ok: true }));
