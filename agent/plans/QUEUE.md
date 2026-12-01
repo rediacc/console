@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 3421 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 3461 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 13 live (session d778be9d): worker:a0bc29367b23777dd, worker:a8ff9338f4a6bfb69, worker:aae91207d7897869c, worker:a15cd115b2cee0a2a, worker:add9d6d98943bc8ef, worker:aaac9f462688bb780, worker:a9bffacd91acc95b6, worker:aa7d56f3d61f15b82, worker:a8492d82f9150e679, worker:ac90d9feba34b8349, worker:aafedaa29fb8e8107, worker:acf3d16e9728ce7d2, and 1 more.
-- Leased items: 3: #38639d8e (worker:adc32739d1fb65c21, d778be9d), #522bded7 (worker:a0bc29367b23777dd, d778be9d), #61657c14 (worker:a0bce219d6d2e1e4f, d778be9d).
+- Writers: 5 live (session d778be9d): worker:af76ba602f5681bef, worker:a623d8ee267b92b8d, worker:a34e2a8d01091ba21, worker:a644dfeaa0c7fa8fb, worker:a2538c1e6fcd32136.
+- Leased items: 3: #0b56e178 (worker:a2538c1e6fcd32136, d778be9d), #38639d8e (worker:adc32739d1fb65c21, d778be9d), #61657c14 (worker:a0bce219d6d2e1e4f, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 131 plans done, 1675 of 2355 boxes done (71%).
+Promoted: 1 of 131 plans done, 1679 of 2355 boxes done (71%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -190,7 +190,7 @@ Promoted: 1 of 131 plans done, 1675 of 2355 boxes done (71%).
 | 127 | PLAN-portal-shell.md | 7/8 | 1 open |
 | 128 | PLAN-chat-sync-share.md | 6/7 | 1 open |
 | 129 | PLAN-canary-on-clusters.md | 1/8 | 7 open |
-| 130 | PLAN-ai-security-fixes-mobile.md | 5/61 | 56 open |
+| 130 | PLAN-ai-security-fixes-mobile.md | 9/61 | 52 open |
 | 131 | PLAN-config-unlock-security.md | 1/70 | 69 open |
 <!-- queue:progress:end -->
 
