@@ -351,6 +351,7 @@ export function createServeApp(deps: ServeDeps): Hono {
           },
           onEvent: (event, line) => {
             if (event.type === 'step_start' && event.name) run?.step(event.name);
+            if (event.type === 'step_done') run?.stepDone(event);
             safeWrite({ kind: 'event', event, ...(line == null ? {} : { line }) });
           },
         });

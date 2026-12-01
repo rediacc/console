@@ -19,9 +19,15 @@
  * days). A terminal client poll (`endJob`) ends it the same way, once. A run that cannot be
  * followed any more (its session is gone) or that outlives {@link MAX_FOLLOW_MS} stops renewing,
  * and its lease lapses to `lost`.
+ *
+ * A run also keeps its timed steps (agent/plans/PLAN-console-run-timings.md Design 2): each
+ * `step_done` the dispatch streams, or a client poll of its detached job reads, is folded into a
+ * bounded list of names, durations and a detail flag, and the event that ends the run carries it.
+ * No extra event is posted for them, and the detail text never leaves this process.
  */
 
 import { randomUUID } from 'node:crypto';
+import { boundRunSteps, type RawRunStep, type RunStep } from '@rediacc/shared/cli-contract/wire';
 import { sealRunTail } from '@rediacc/shared/config-crypto/run-tail';
 import { deadlineFetch } from './account-fetch.js';
 import type { SessionPrincipal } from './sessions.js';
@@ -82,6 +88,8 @@ interface RunHandle {
   readonly runId: string;
   /** A step began; reported by the next progress event. */
   step(name: string): void;
+  /** A step finished; its name and duration ride the event that ends the run. */
+  stepDone(report: RawRunStep): void;
   /** The dispatch became a detached job. */
   job(jobId: string, machine?: string): void;
   /** The dispatch finished. Resolves once the event was delivered or given up on; never rejects. */
@@ -90,6 +98,8 @@ interface RunHandle {
 
 export interface RunIndex {
   begin(run: RunBegin): RunHandle;
+  /** A client poll of `jobId` read these events: the detached run it belongs to keeps their steps. */
+  jobEvents(jobId: string, events: Iterable<{ type: string } & RawRunStep>): void;
   /** A terminal poll observed `jobId`: post the end of the detached run it belongs to, once. */
   endJob(
     jobId: string,
@@ -124,6 +134,7 @@ interface RunEvent {
   lastStep?: string;
   endedAt?: string;
   tail?: string;
+  steps?: RunStep[];
   onBehalfOfTokenId?: string;
 }
 
@@ -192,6 +203,7 @@ class Run implements RunHandle {
   private jobId: string | undefined;
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private follower: ReturnType<typeof setTimeout> | undefined;
+  private steps: RunStep[] = [];
 
   constructor(
     private readonly shipper: Shipper,
@@ -299,6 +311,22 @@ class Run implements RunHandle {
     void this.post('running', { lastStep: this.lastStepSent });
   }
 
+  stepDone(report: RawRunStep): void {
+    if (this.phase === 'ended') return;
+    // Folded as it arrives, so a run of many steps holds at most the bound, never every report.
+    const kept: RawRunStep[] = this.steps.map((step) => ({
+      name: step.name,
+      duration_ms: step.durationMs,
+      ...(step.detail ? { detail: 'flag' } : {}),
+    }));
+    this.steps = boundRunSteps([...kept, report]);
+  }
+
+  /** The bounded steps seen so far, as an event field; nothing when none finished. */
+  private stepsField(): Partial<RunEvent> {
+    return this.steps.length > 0 ? { steps: [...this.steps] } : {};
+  }
+
   job(id: string, machine?: string): void {
     if (this.phase !== 'live') return;
     this.jobId = id;
@@ -337,6 +365,7 @@ class Run implements RunHandle {
       ...closing(outcome),
       ...(terminal ? { endedAt: new Date(this.clock.now()).toISOString() } : {}),
       ...(tail ? { tail } : {}),
+      ...this.stepsField(),
     });
     if (this.phase === 'detached' && this.jobId) {
       this.registry.remember(this.jobId, this);
@@ -352,6 +381,7 @@ class Run implements RunHandle {
     return this.post(outcome.state, {
       ...closing(outcome),
       endedAt: new Date(this.clock.now()).toISOString(),
+      ...this.stepsField(),
     });
   }
 
@@ -419,6 +449,13 @@ export function createRunIndex(options: RunIndexOptions): RunIndex {
         ...(run.principal.tokenId ? { onBehalfOfTokenId: run.principal.tokenId } : {}),
       };
       return new Run(shipper, base, run, clock, registry);
+    },
+    jobEvents(jobId, events) {
+      const run = detached.get(jobId);
+      if (!run) return;
+      for (const event of events) {
+        if (event.type === 'step_done') run.stepDone(event);
+      }
     },
     async endJob(jobId, outcome) {
       const run = detached.get(jobId);

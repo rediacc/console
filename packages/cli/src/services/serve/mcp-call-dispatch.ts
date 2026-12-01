@@ -207,6 +207,7 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
         },
         onEvent: (event) => {
           if (event.type === 'step_start' && event.name) indexed?.step(event.name);
+          if (event.type === 'step_done') indexed?.stepDone(event);
           run.onEvent(event);
         },
       })

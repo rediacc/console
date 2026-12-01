@@ -127,6 +127,11 @@ export function registerJobRoutes(app: Hono, deps: ServeDeps, helpers: JobRouteH
           return polled;
         });
         await auditFirstTerminal(ledger, deps, principal, machine, jobId, checked);
+        // The steps this poll read join the detached run's row before its end is posted.
+        deps.runIndex?.jobEvents(
+          jobId,
+          checked.body.events.map((entry) => entry.event)
+        );
         await recordJobEnd(deps, jobId, checked.status);
         return c.json(checked.body);
       } catch (error) {

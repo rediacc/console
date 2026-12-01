@@ -215,10 +215,12 @@ describe('the run recorder inside the serve app', () => {
         return {
           runId: run.runId ?? 'r',
           step: () => undefined,
+          stepDone: () => undefined,
           job: () => undefined,
           end: () => Promise.resolve(),
         };
       },
+      jobEvents: () => undefined,
       endJob: () => Promise.resolve(),
     };
     executor = await bootContainerExecutor(

@@ -125,6 +125,7 @@ describe('job poll and cancel routes', () => {
         begin: () => {
           throw new Error('no run begins here');
         },
+        jobEvents: () => undefined,
         endJob: (jobId, outcome) => {
           ended.push({ jobId, ...outcome });
           return Promise.resolve();

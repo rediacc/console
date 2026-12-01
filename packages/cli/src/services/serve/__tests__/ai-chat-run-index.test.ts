@@ -55,6 +55,7 @@ function fakeIndex() {
   const handle = {
     runId: '',
     step: vi.fn(),
+    stepDone: vi.fn(),
     job: vi.fn(),
     end: vi.fn((_result: unknown) => Promise.resolve()),
   };
@@ -62,7 +63,7 @@ function fakeIndex() {
     handle.runId = run.runId ?? 'minted';
     return handle;
   });
-  return { index: { begin, endJob: vi.fn() }, begin, handle };
+  return { index: { begin, jobEvents: vi.fn(), endJob: vi.fn() }, begin, handle };
 }
 
 function call(
@@ -128,6 +129,23 @@ describe('the run index row of a chat tool call', () => {
     const cek = (begin.mock.calls[0]?.[0] as { cek: () => Promise<Uint8Array | undefined> }).cek;
     expect(await cek()).toBe(CEK);
     expect(sessions.sessionForExec).toHaveBeenCalledWith(principal, 'console-session');
+  });
+
+  it('passes each finished step to the run, start and done alike (PLAN-console-run-timings RT2)', async () => {
+    const { index, handle } = fakeIndex();
+    const stepping: Executor = {
+      execute: (options: ExecuteOptions): Promise<ExecuteResult> => {
+        options.onEvent?.({ type: 'step_start', name: 'mount' });
+        options.onEvent?.({ type: 'step_done', name: 'mount', duration_ms: 42, detail: '/mnt/x' });
+        options.onEvent?.({ type: 'log', msg: 'not a step' });
+        return Promise.resolve({ success: true, exitCode: 0, durationMs: 1 });
+      },
+    };
+    await call(stepping, index).done;
+    await vi.waitFor(() => expect(handle.end).toHaveBeenCalledTimes(1));
+    expect(handle.step).toHaveBeenCalledWith('mount');
+    expect(handle.stepDone).toHaveBeenCalledTimes(1);
+    expect(handle.stepDone.mock.calls[0]?.[0]).toMatchObject({ name: 'mount', duration_ms: 42 });
   });
 
   it('ends a dispatch that threw as failed', async () => {
