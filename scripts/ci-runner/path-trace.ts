@@ -1811,8 +1811,12 @@ export interface TraceRun {
 /**
  * Every traced command runs with the vitest module cache OFF, so a trace records the cold read set a fresh CI checkout sees, never the smaller set a warm dev clone reads (PR-TASK 79b7e92e). On a cache miss vitest transforms each module again and reads each tsconfig.json on the way and the sources a workspace dist's source maps name; on a hit it reads neither, so one gate traced PASS warm and FAIL cold on the same tree (check:test-provisioning, 2026-11-30, 4 tsconfig.json reads).
  * vitest 5 honours VITEST_FS_MODULE_CACHE only while no config sets `fsModuleCache` (index chunk: "the config and the CLI take priority over the environment"); moduleCacheOverrides names any config that would silently defeat it.
+ * CI_UNIT_CARRY=0 turns off the per-unit carry inside check:ci-account-server (run_account.py `_carry_plan`, account-unit-carry.ts) for the same reason: with a warm passed.json the gate runs only the units whose hash moved, and a trace of that run sees a fraction of the suite's reads, so a second trace-honest run on an unchanged tree would vouch for paths no test was seen reading.
  */
-export const COLD_CACHE_ENV: Readonly<Record<string, string>> = { VITEST_FS_MODULE_CACHE: '0' };
+export const COLD_CACHE_ENV: Readonly<Record<string, string>> = {
+  VITEST_FS_MODULE_CACHE: '0',
+  CI_UNIT_CARRY: '0',
+};
 
 /** The tracked vitest configs (vitest.config.* / vite.config.*) whose text sets `fsModuleCache` itself, which would override COLD_CACHE_ENV and let a warm cache shrink a trace again. `fsModuleCachePath` is only a location and is not matched (the name must be followed, with an optional closing quote, by `:` or `=`), and a quoted key (`"fsModuleCache": true`) is. */
 export function moduleCacheOverrides(files: readonly { rel: string; text: string }[]): string[] {
@@ -4990,9 +4994,11 @@ async function selftest(): Promise<number> {
     const rr = await traceCommand('exit 3', dir);
     check(rr.exit === 3, 'CONTROL: the traced command exit code survives strace');
     // A caller env that turns the vitest module cache on is overridden: the traced gate always sees it off, so a warm cache cannot shrink its read set (PR-TASK 79b7e92e).
-    const cold = await traceCommand('test "$VITEST_FS_MODULE_CACHE" = 0', dir, {
-      env: { ...process.env, VITEST_FS_MODULE_CACHE: '1' },
-    });
+    const cold = await traceCommand(
+      'test "$VITEST_FS_MODULE_CACHE" = 0 && test "$CI_UNIT_CARRY" = 0',
+      dir,
+      { env: { ...process.env, VITEST_FS_MODULE_CACHE: '1', CI_UNIT_CARRY: '1' } }
+    );
     // traceGate runs the gate under its core grant's env, so `VITEST_MAX_WORKERS="$CI_RUNNER_CORES"` reads the granted width, not empty.
     const granted = await traceGate(
       { id: 'g:grant', run: 'test "$CI_RUNNER_CORES" = 3', gate: true } as LockEntry,
@@ -5010,7 +5016,7 @@ async function selftest(): Promise<number> {
     );
     check(
       cold.exit === 0,
-      `a trace runs its gate with VITEST_FS_MODULE_CACHE=0 even when the caller exports 1 (exit ${cold.exit})`
+      `a trace runs its gate with VITEST_FS_MODULE_CACHE=0 and CI_UNIT_CARRY=0 even when the caller exports 1 (exit ${cold.exit})`
     );
     const ns = await traceCommand('cat in/a.txt >/dev/null', dir, { noSeccomp: true });
     check(

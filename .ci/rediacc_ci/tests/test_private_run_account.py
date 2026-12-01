@@ -501,3 +501,25 @@ def test_a_well_formed_plan_is_returned(tmp_path, monkeypatch):
         lambda argv, **_k: subprocess.CompletedProcess(argv, 0, "noise\n" + json.dumps(plan), ""),
     )
     assert run_account._carry_plan(tmp_path) == plan
+
+
+def test_a_traced_run_turns_the_carry_off(tmp_path, monkeypatch):
+    """A path trace exports CI_UNIT_CARRY=0 (path-trace.ts COLD_CACHE_ENV): the planner is never asked, so every unit runs and the trace sees the cold read set."""
+    script = tmp_path.joinpath(*run_account.CARRY_SCRIPT)
+    script.parent.mkdir(parents=True)
+    script.write_text("", encoding="utf-8")
+    monkeypatch.delenv("CI", raising=False)
+    plan = {"carried": 1, "total": 2, "run": ["account-server:a.test.ts"]}
+    asked: list[list[str]] = []
+
+    def planner(argv, **_k):
+        asked.append(argv)
+        return subprocess.CompletedProcess(argv, 0, json.dumps(plan), "")
+
+    monkeypatch.setattr(run_account.subprocess, "run", planner)
+    monkeypatch.setenv(run_account.CARRY_OFF_ENV, "0")
+    assert run_account._carry_plan(tmp_path) is None
+    assert asked == []
+    # CONTROL: any other value keeps the carry.
+    monkeypatch.setenv(run_account.CARRY_OFF_ENV, "1")
+    assert run_account._carry_plan(tmp_path) == plan

@@ -133,15 +133,21 @@ def _npm(args: list[str]) -> int:
 
 CARRY_SCRIPT = ("scripts", "ci-runner", "account-unit-carry.ts")
 UNIT_PREFIX = "account-server:"
+# path-trace.ts COLD_CACHE_ENV exports this as "0" for every traced command: a warm carry store would run only the moved units, so the trace would record a fraction of the suite's read set and trace-honest would vouch for paths it never saw read.
+CARRY_OFF_ENV = "CI_UNIT_CARRY"
 
 
 def _carry_plan(root: pathlib.Path) -> dict | None:
     """The per-unit carry plan (PLAN-ciquick-gate-contract K7), or None for a plain full run.
 
-    None when `CI` is true (CI has no carry store and runs every file), when the planner file is absent (the differential's fixture copies hold only this module), or when the planner fails: each of those is the old behaviour, never a skipped test.
+    None when `CI` is true (CI has no carry store and runs every file), when `CI_UNIT_CARRY` is "0" (a path trace, which must see the cold read set), when the planner file is absent (the differential's fixture copies hold only this module), or when the planner fails: each of those is the old behaviour, never a skipped test.
     """
     script = root.joinpath(*CARRY_SCRIPT)
-    if os.environ.get("CI", "") == CI_TRUE or not script.is_file():
+    if (
+        os.environ.get("CI", "") == CI_TRUE
+        or os.environ.get(CARRY_OFF_ENV, "") == "0"
+        or not script.is_file()
+    ):
         return None
     done = subprocess.run(
         ["npx", "tsx", str(script), "plan"], cwd=root, capture_output=True, text=True, check=False
