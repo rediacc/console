@@ -690,7 +690,13 @@ describe('proxy loopback', () => {
     ).toEqual(['alpha', 'beta']);
 
     // And each response carries only its OWN events. This is the assertion a global buffer fails: alpha would see beta's events too.
-    const own = (e: { msg?: string; name?: string; place?: string }) => e.place !== 'executor';
+    // Each run opens with its own executor_admit leg, exactly one; only that leg is set aside, so any
+    // other executor-side step crossing between the requests still fails the comparison.
+    type Event = { msg?: string; name?: string; place?: string };
+    const admit = (e: Event) => e.place === 'executor' && e.name === 'executor_admit';
+    expect(alpha.events.filter(admit)).toHaveLength(1);
+    expect(beta.events.filter(admit)).toHaveLength(1);
+    const own = (e: Event) => !admit(e);
     const alphaEvents = alpha.events.filter(own).map((e) => e.msg ?? e.name);
     const betaEvents = beta.events.filter(own).map((e) => e.msg ?? e.name);
     expect(alphaEvents).toEqual(['event-for-alpha', 'alpha']);

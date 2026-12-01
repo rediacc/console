@@ -225,21 +225,30 @@ function placeProblems(state: LineState, parsed: ParsedLine): Diagnostic[] {
         ),
       ];
     }
-    if (at < 0 && positionalPlaceRequired(slot)) {
-      const place = positionalExample(slot, state.env.source)?.split('@')[1] ?? '';
-      const example = `${token.text}@${place}`;
-      return [
-        make(
-          'missing-place',
-          `<${slot.name}> needs an @place, for example ${example}`,
-          { name: slot.name, example },
-          token.start,
-          token.end
-        ),
-      ];
-    }
-    return [];
+    return positionalPlaceRequired(slot) ? missingPlace(state, slot, token, at) : [];
   });
+}
+
+/** The missing-place problem of a token whose kind requires an @place: none, or one with an example. */
+function missingPlace(
+  state: LineState,
+  slot: NonNullable<ParsedLine['positionals'][number]['slot']>,
+  token: ParsedLine['positionals'][number]['token'],
+  at: number
+): Diagnostic[] {
+  // `shop@` names no place either: an empty place is a missing one.
+  if (at >= 0 && at < token.text.length - 1) return [];
+  const place = positionalExample(slot, state.env.source)?.split('@')[1] ?? '';
+  const example = `${at < 0 ? token.text : token.text.slice(0, at)}@${place}`;
+  return [
+    make(
+      'missing-place',
+      `<${slot.name}> needs an @place, for example ${example}`,
+      { name: slot.name, example },
+      token.start,
+      token.end
+    ),
+  ];
 }
 
 function missingProblems(

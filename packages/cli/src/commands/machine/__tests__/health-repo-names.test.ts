@@ -53,8 +53,14 @@ describe('nameRepoGuids', () => {
     );
   });
 
-  it('control: the verdict as folded names the repos only by GUID', () => {
-    expect(verdict.findings[0]?.subject).toContain(CONFIGURED);
-    expect(verdict.issues[0]).not.toContain('shop');
+  it('control: with nothing that knows the GUIDs, the real naming leaves each one marked unknown', () => {
+    const before = JSON.stringify(verdict);
+    const named = nameRepoGuids(verdict, repoNamerOf({}, []));
+    expect(named.findings[0]?.subject).toBe(
+      `${CONFIGURED} (not in the config), ${LISTED} (not in the config)`
+    );
+    expect(named.issues[0]).not.toContain('shop');
+    // The fold names a copy: the verdict it was given is left as folded.
+    expect(JSON.stringify(verdict)).toBe(before);
   });
 });

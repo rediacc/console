@@ -192,6 +192,12 @@ describe('diagnose: @place', () => {
     expect(missing?.params).toEqual({ name: 'artifact-ref', example: 'shop@prod-2' });
   });
 
+  it('asks for the place when the @ is written with nothing after it (review 86eeb338.1)', () => {
+    const problems = diagnose(analyze(env(unlocked), 'rdc backup restore shop@'));
+    const missing = problems.find((d) => d.code === 'missing-place');
+    expect(missing?.params).toEqual({ name: 'artifact-ref', example: 'shop@prod-2' });
+  });
+
   it('control: an accepted or present place raises nothing', () => {
     expect(codes('rdc repo up shop@prod-2')).not.toContain('place-not-accepted');
     expect(codes('rdc backup restore shop@vault-1')).not.toContain('missing-place');

@@ -89,7 +89,16 @@ describe('RunStepsSchema', () => {
 });
 
 describe('step start and place (operator report 2026-12-01)', () => {
-  it('keeps a start offset and a place, the first start of a repeated step, and refuses a bad one', () => {
+  it('a repeated step takes the latest start with the latest duration, and keeps the earlier start when the latest has none (review 63505430.4)', () => {
+    expect(
+      boundRunSteps([
+        { name: 'a', duration_ms: 5, start_offset_ms: 10, place: 'network' },
+        { name: 'a', duration_ms: 7, start_offset_ms: 40, place: 'machine' },
+      ])
+    ).toEqual([{ name: 'a', durationMs: 7, startedAtMs: 40, place: 'machine' }]);
+  });
+
+  it('keeps a start offset and a place, the earlier start of a repeated step without its own, and refuses a bad one', () => {
     expect(
       boundRunSteps([
         { name: 'a', duration_ms: 5, start_offset_ms: 10, place: 'network' },

@@ -128,7 +128,11 @@ export function boundRunSteps(reports: Iterable<RawRunStep>): RunStep[] {
   return [...byName.values()];
 }
 
-/** One report folded over the step it repeats: the latest duration, the start and place kept. */
+/**
+ * One report folded over the step it repeats: the latest duration with the latest report's own start
+ * and place, so a start always belongs to the duration beside it; a report without them keeps the
+ * earlier ones.
+ */
 function foldedStep(
   name: string,
   ms: number,
