@@ -18,20 +18,27 @@
  * clear answer to an opened request cannot be forged by a hop.
  */
 
+import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import {
   APPROVAL_ATTESTATION_HEADER,
   decodeFrameHeader,
+  decodeRunDescriptor,
   ExecChannelError,
   type ExecChannelExecutor,
   fromBase64,
   parseSealedRequestPayload,
+  RUN_DESCRIPTOR_HEADER,
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
   SEALED_RESPONSE_CONTENT_TYPE,
   type SealedApproval,
   sealResponseStream,
+  verifyRunDescriptor,
+  verifySealedApproval,
 } from '@rediacc/shared/config-crypto';
 import type { Context, MiddlewareHandler } from 'hono';
+import { bearerOf } from './auth.js';
+import { statusFor } from './error-status.js';
 import type { SessionPrincipal, SessionStore } from './sessions.js';
 
 /** What a route learns about the sealed request it serves. */
@@ -255,7 +262,58 @@ export function sealedChannelMiddleware(
   };
 }
 
-/** The attestation header a request carries, for the command route's approval check. */
-export function attestationOf(c: Context): string | undefined {
-  return c.req.header(APPROVAL_ATTESTATION_HEADER) ?? undefined;
+/**
+ * The command route's check of a sealed run (Design E2-E3): the clear descriptor the account
+ * server decided on must be the one recomputed from the opened request, and an approval sealed
+ * beside it must be for this exact run and vouched for by the account server's attestation. A
+ * clear run passes. Answers the refusal, or undefined when the run may go on.
+ */
+export async function refuseUnboundSealedRun(
+  c: Context,
+  entry: Pick<
+    ContractCommand,
+    | 'pathKey'
+    | 'positionals'
+    | 'options'
+    | 'createsGrand'
+    | 'readsGrandOnly'
+    | 'repoArg'
+    | 'preview'
+  >,
+  request: {
+    pathKey: string;
+    requestId?: string;
+    params: Record<string, unknown>;
+    positionals?: Record<string, unknown>;
+  },
+  principal: SessionPrincipal
+): Promise<Response | undefined> {
+  const sealed = sealedContextOf(c.req.raw);
+  if (!sealed) return undefined;
+  try {
+    const descriptor = await verifyRunDescriptor(
+      decodeRunDescriptor(c.req.header(RUN_DESCRIPTOR_HEADER)),
+      entry,
+      {
+        pathKey: request.pathKey,
+        requestId: request.requestId ?? '',
+        params: request.params,
+        positionals: request.positionals ?? {},
+      }
+    );
+    await verifySealedApproval({
+      approval: sealed.approval,
+      attestation: c.req.header(APPROVAL_ATTESTATION_HEADER),
+      digest: descriptor.digest,
+      bearer: bearerOf(c.req.header('authorization')),
+      userId: principal.userId,
+      orgId: principal.orgId,
+      sessionId: sealed.sessionId,
+      now: Date.now(),
+    });
+    return undefined;
+  } catch (error) {
+    const { status, message, code } = statusFor(error);
+    return c.json({ error: message, ...(code ? { code } : {}) }, status);
+  }
 }

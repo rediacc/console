@@ -32,12 +32,6 @@ import {
   type ServerInfo,
   type StreamLine,
 } from '@rediacc/shared/cli-contract/wire';
-import {
-  decodeRunDescriptor,
-  RUN_DESCRIPTOR_HEADER,
-  verifyRunDescriptor,
-  verifySealedApproval,
-} from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { Hono } from 'hono';
 import { streamText } from 'hono/streaming';
@@ -54,7 +48,7 @@ import {
 import { traceProxyRequest } from '../executor/proxy-trace.js';
 import { type AiChatRecording, registerAiRoutes } from './ai-routes.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
-import { AuthError, type AuthVerifier } from './auth.js';
+import { type AuthVerifier, authenticateBearer, bearerOf } from './auth.js';
 import { createBusyCounter } from './busy.js';
 import { dispatchCommand, prepareCommand } from './command-dispatch.js';
 import { cekGenerationOf } from './config-writeback.js';
@@ -67,7 +61,7 @@ import { registerMcpCallRoute } from './mcp-call-route.js';
 import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
 import { openingSteps, requestTimingOf } from './request-timing.js';
 import { type JobFollow, settledRunState } from './run-index.js';
-import { attestationOf, sealedChannelMiddleware, sealedContextOf } from './sealed-channel.js';
+import { refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
 
 /**
  * Names the session whose granted key a command should run under.
@@ -225,36 +219,9 @@ export function createServeApp(deps: ServeDeps): Hono {
     }
     const entry = prepared.entry;
 
-    // A sealed run: the clear descriptor the account server decided on must be this run's, and an
-    // approval sealed beside it must be for this exact run and vouched for (Design E2-E3).
-    const sealed = sealedContextOf(c.req.raw);
-    if (sealed) {
-      try {
-        const descriptor = await verifyRunDescriptor(
-          decodeRunDescriptor(c.req.header(RUN_DESCRIPTOR_HEADER)),
-          entry,
-          {
-            pathKey: request.pathKey,
-            requestId: request.requestId ?? '',
-            params: request.params,
-            positionals: request.positionals ?? {},
-          }
-        );
-        await verifySealedApproval({
-          approval: sealed.approval,
-          attestation: attestationOf(c),
-          digest: descriptor.digest,
-          bearer: bearerOf(c.req.header('authorization')),
-          userId: principal.userId,
-          orgId: principal.orgId,
-          sessionId: sealed.sessionId,
-          now: Date.now(),
-        });
-      } catch (error) {
-        const { status, message, code } = statusFor(error);
-        return c.json({ error: message, ...(code ? { code } : {}) }, status);
-      }
-    }
+    // A sealed run binds its clear descriptor and any sealed approval to this run (Design E2-E3).
+    const unbound = await refuseUnboundSealedRun(c, entry, request, principal);
+    if (unbound) return unbound;
 
     // Policy is evaluated on the path the caller asked for, and the executor then runs THAT path. There is no second name for the client to disagree with. The target is read from both the flag and positional bindings, so a positional-addressed command scopes exactly as a flag-addressed one does.
     const trimmedSession = c.req.header(CONFIG_SESSION_HEADER)?.trim();
@@ -718,18 +685,6 @@ function targetFrom(
   return typeof fromPositional === 'string' ? fromPositional : undefined;
 }
 
-/** The raw bearer token of an Authorization header, or '' when there is none. */
-function bearerOf(header: string | undefined): string {
-  return header?.replace(/^Bearer\s+/i, '').trim() ?? '';
-}
-
 function authenticate(header: string | undefined, deps: ServeDeps) {
-  const token = bearerOf(header);
-  if (!token) {
-    throw new AuthError(
-      'This request carried no token. Authenticate with the account server.',
-      401
-    );
-  }
-  return deps.auth.verify(token);
+  return authenticateBearer(header, deps.auth);
 }

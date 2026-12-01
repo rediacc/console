@@ -340,3 +340,23 @@ export class AuthVerifier {
 function normalizeRole(role: string | undefined): 'owner' | 'admin' | 'member' {
   return role === 'owner' || role === 'admin' ? role : 'member';
 }
+
+/** The raw bearer token of an Authorization header, or '' when there is none. */
+export function bearerOf(header: string | undefined): string {
+  return header?.replace(/^Bearer\s+/i, '').trim() ?? '';
+}
+
+/** Resolve the caller of a request from its Authorization header; 401 when it carries no token. */
+export function authenticateBearer(
+  header: string | undefined,
+  verifier: Pick<AuthVerifier, 'verify'>
+): ReturnType<AuthVerifier['verify']> {
+  const token = bearerOf(header);
+  if (!token) {
+    throw new AuthError(
+      'This request carried no token. Authenticate with the account server.',
+      401
+    );
+  }
+  return verifier.verify(token);
+}
