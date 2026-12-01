@@ -2103,7 +2103,11 @@
         "starting": "\"{{machine}}\" üzerinde \"{{parent}}\" deposunun \"{{repository}}\" olarak çatallanıyor...",
         "tagOption": "Çatal için etiket (isim:etiket oluşturur)",
         "tagReservedLatest": "repo fork: \"latest\" etiketi ana (üretim) depo için ayrılmıştır. Farklı bir --tag seçin (örn. \"test\", \"staging\", \"<feature>\")",
-        "upOption": "Fork sonrası bağlayıp servisleri başlat (fork + mount + up tek komutta)"
+        "upOption": "Fork sonrası bağlayıp servisleri başlat (fork + mount + up tek komutta)",
+        "readOnlyOption": "Çatalın konteynerlerini verilerinin salt okunur bir görünümü üzerinde çalıştırır",
+        "writableOption": "--read-only ile: konteynerlerin, çatalın daemon'ı durunca atılan bir tmpfs overlay üzerinden yazabileceği, depo bağlama noktasına göreli bir yol ya da volume:<name> (tekrarlanabilir)",
+        "immutableReadOnlyConflict": "--immutable ve --read-only birlikte kullanılamaz: değişmez bir çatal hiç bağlanmaz, bu yüzden salt okunur çalıştırılacak konteyneri yoktur",
+        "writableNeedsReadOnly": "--writable, --read-only gerektirir"
       },
       "gc": {
         "applied": "Çöp toplama tamamlandı: {{deleted}}/{{total}} commit silindi",
@@ -2230,13 +2234,22 @@
           "pidsMaxOption": "Deponun süreç üst sınırı (pids.max), kaldırmak için max",
           "ramVolumeOption": "Deponun <mount>/.ram konumundaki RAM biriminin boyutu (örn. 8G, kaldırmak için max); bellek üst sınırı bunun en az 1G üzerinde kalmalıdır",
           "clearLimitsOption": "Deponun tüm sınırlarını ve RAM birimini kaldır",
-          "forceOption": "Deponun mevcut bellek kullanımının altında bir bellek üst sınırına izin ver"
+          "forceOption": "Deponun mevcut bellek kullanımının altında bir bellek üst sınırına izin ver",
+          "egressOption": "Çatalın çıkış politikası: none, registry, open ya da virgülle ayrılmış bir ana makine listesi (registry izinli kalır)"
         },
         "limitsNeedRef": "Sınır bayrakları tek bir depoya uygulanır: deponun ref değerini verin (rdc repo policy set <ref> --memory-max 10G). Makine genelindeki biçim yalnızca boyut ilkesi bayraklarını alır",
         "limits": {
           "starting": "\"{{machine}}\" üzerindeki \"{{repository}}\" sınırları uygulanıyor...",
           "completed": "\"{{repository}}\" sınırları",
           "failed": "Sınır işlemi başarısız oldu"
+        },
+        "egressNeedsRef": "--egress bir depo ref değeri gerektirir: çıkış politikası tek bir çatala aittir",
+        "egressGrand": "\"{{name}}\" bir grand depodur; çıkış politikaları yalnızca çatallara uygulanır, bu yüzden 'rdc repo fork' ile bir çatal oluşturup politikayı çatalda ayarlayın",
+        "egress": {
+          "enforced": "Çıkış: {{policy}} (uygulanıyor)",
+          "pending": "Çıkış: {{policy}} (çatal başladığında uygulanır)",
+          "effective": "Çıkış: {{policy}}",
+          "unreadable": "Çıkış: okunamıyor ({{error}})"
         }
       },
       "promote": {
@@ -2579,6 +2592,61 @@
           "unreadable": "Makinenin yetki çıktısı okunamadı"
         },
         "nothingToChange": "permission {{verb}} için --root veya --path gerekir"
+      },
+      "freeze": {
+        "descriptionShort": "Bir deponun yazmalarını 503 bakım yanıtının arkasında dondurur",
+        "description": "Deponun ana makinelerinde 503 yanıtı verir ve yazabilen konteynerlerini 'rdc repo thaw' çalışana ya da --max süresi dolup kendiliğinden çözülene kadar duraklatır. 'rdc repo status' dondurmayı gösterir.",
+        "maintenancePageOption": "503 ile birlikte bir HTML bakım sayfası sun",
+        "maxOption": "Bu sürenin sonunda kendiliğinden çöz (örneğin 45m; varsayılan 30m, en fazla 24h)",
+        "starting": "\"{{repository}}\", \"{{machine}}\" üzerinde donduruluyor...",
+        "completed": "\"{{repository}}\" donduruldu",
+        "failed": "Dondurma başarısız oldu",
+        "status": "{{since}} zamanından beri donuk, {{until}} zamanında kendiliğinden çözülecek, {{paused}} konteyner duraklatıldı",
+        "statusPage": "{{since}} zamanından beri bakım sayfasıyla donuk, {{until}} zamanında kendiliğinden çözülecek, {{paused}} konteyner duraklatıldı",
+        "statusExpired": "{{since}} zamanından beri donuk; çözülme zamanı {{until}} geçti, bir sonraki uzlaştırma çözecek ({{paused}} konteyner duraklatıldı)",
+        "hosts": "503 yanıtı veren ana makineler: {{hosts}}"
+      },
+      "thaw": {
+        "descriptionShort": "Dondurulmuş bir depoyu çözer",
+        "description": "'rdc repo freeze' tarafından duraklatılan konteynerleri sürdürür ve deponun rotalarını geri yükler. Donuk olmayan bir depo olduğu gibi bırakılır.",
+        "starting": "\"{{repository}}\", \"{{machine}}\" üzerinde çözülüyor...",
+        "completed": "\"{{repository}}\" çözüldü",
+        "failed": "Çözme başarısız oldu",
+        "notFrozen": "Depo donuk değildi; hiçbir şey değişmedi",
+        "resumed": "{{count}} konteyner sürdürüldü ve rotalar geri yüklendi",
+        "missing": "Sürdürülmedi, artık mevcut değil: {{containers}}"
+      },
+      "route": {
+        "descriptionShort": "Bir grand deponun rotalarını çatallarından birinden sunar",
+        "description": "Blue-green rota geçişi. 'switch', bir grand deponun genel rotalarını (ana makine adları, özel alan adları, TCP ve UDP portları) veri takası olmadan çatallarından birinin eşleşen konteynerlerine yönlendirir; 'reset' onları geri alır. İki depo da kendi verileriyle çalışmaya devam eder. 'rdc repo status' geçişi iki tarafta da gösterir.",
+        "parentArgument": "Rotaları taşınan grand depo (ad, isteğe bağlı olarak @machine)",
+        "statusParent": "Rotalar {{since}} zamanından beri \"{{fork}}\" çatalına yönlendirildi",
+        "statusFork": "{{since}} zamanından beri \"{{parent}}\" rotalarını sunuyor",
+        "unmatched": "Çatalın çalıştırmadığı servisler üst deponun arka ucunda kalır: {{services}}",
+        "routerUnreachable": "Yönlendirici yanıt vermedi ({{error}}); geçişi bir sonraki yenilemede uygular",
+        "routerPending": "Yönlendirici değişikliği henüz şunlar için uygulamadı: {{services}}",
+        "switch": {
+          "descriptionShort": "Bir grand deponun rotalarını çatallarından birine yönlendirir",
+          "description": "Grand deponun her rotasını, çatalda aynı servisi çalıştıran konteynere yönlendirir. Ana makine adları ve sertifikalar üst depoda kalır; yalnızca arka uçlar değişir, bu yüzden 'rdc repo route reset' ile geri dönüş tek bir yönlendirici yenilemesidir. Çatal bu deponun aynı makinedeki bir çatalı olmalı ve ikisi de çalışıyor olmalıdır.",
+          "toOption": "Rotaları devralan çatal (ref değeri, örneğin my-app:blue)",
+          "starting": "\"{{repository}}\" rotaları \"{{machine}}\" üzerinde \"{{fork}}\" çatalına yönlendiriliyor...",
+          "completed": "\"{{repository}}\" rotaları yönlendirildi",
+          "failed": "Rota geçişi başarısız oldu",
+          "switched": "\"{{parent}}\" rotaları artık \"{{fork}}\" tarafından sunuluyor ({{count}} servis yeniden yazıldı)",
+          "notFound": "\"{{name}}\" deposu yapılandırmada yok",
+          "parentIsFork": "\"{{name}}\" bir çatal; rota geçişi bir grand deponun rotalarını taşır",
+          "notAFork": "\"{{fork}}\", \"{{parent}}\" deposunun çatalı değil",
+          "otherMachine": "\"{{fork}}\", \"{{machine}}\" üzerinde değil \"{{forkMachine}}\" üzerinde; geçişin iki tarafını tek bir yönlendirici sunar, bu yüzden çatal üst deponun makinesinde olmalıdır"
+        },
+        "reset": {
+          "descriptionShort": "Bir grand deponun rotalarını kendi konteynerlerine geri yönlendirir",
+          "description": "Grand deponun rota geçişini kaldırır; böylece rotalarını yeniden kendi konteynerleri sunar. Geçişi olmayan bir depo olduğu gibi bırakılır.",
+          "starting": "\"{{repository}}\" rotaları \"{{machine}}\" üzerinde sıfırlanıyor...",
+          "completed": "\"{{repository}}\" rotaları sıfırlandı",
+          "failed": "Rota sıfırlama başarısız oldu",
+          "reset": "\"{{parent}}\" rotaları yeniden kendi konteynerleri tarafından sunuluyor",
+          "none": "Kayıtlı bir rota geçişi yoktu; hiçbir şey değişmedi"
+        }
       }
     },
     "serve": {

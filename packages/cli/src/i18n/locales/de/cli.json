@@ -2103,7 +2103,11 @@
         "starting": "Fork von \"{{parent}}\" als \"{{repository}}\" auf \"{{machine}}\" wird erstellt...",
         "tagOption": "Tag für den Fork (erstellt Name:Tag)",
         "tagReservedLatest": "repo fork: Tag \"latest\" ist für das Grand-Repository (Produktion) reserviert. Wählen Sie ein anderes --tag (z. B. \"test\", \"staging\", \"<feature>\")",
-        "upOption": "Nach dem Fork mounten und Dienste starten (Fork + Mount + Up in einem Befehl)"
+        "upOption": "Nach dem Fork mounten und Dienste starten (Fork + Mount + Up in einem Befehl)",
+        "readOnlyOption": "Führt die Container des Forks auf einer schreibgeschützten Sicht seiner Daten aus",
+        "writableOption": "Mit --read-only: ein Pfad relativ zum Repository-Mount oder volume:<name>, in den Container über ein tmpfs-Overlay schreiben dürfen; das Overlay verfällt, wenn der Daemon des Forks stoppt (mehrfach angebbar)",
+        "immutableReadOnlyConflict": "--immutable und --read-only lassen sich nicht kombinieren: ein unveränderlicher Fork wird nie eingehängt und hat daher keine Container, die schreibgeschützt laufen könnten",
+        "writableNeedsReadOnly": "--writable setzt --read-only voraus"
       },
       "gc": {
         "applied": "Garbage Collection abgeschlossen: {{deleted}}/{{total}} Commit(s) gelöscht",
@@ -2230,13 +2234,22 @@
           "pidsMaxOption": "Prozessobergrenze des Repositorys (pids.max), oder max zum Entfernen",
           "ramVolumeOption": "Größe des RAM-Volumes des Repositorys unter <mount>/.ram (z. B. 8G, oder max zum Entfernen); die Speicherobergrenze muss 1G darüber bleiben",
           "clearLimitsOption": "Alle Limits und das RAM-Volume des Repositorys entfernen",
-          "forceOption": "Eine Speicherobergrenze unter dem aktuellen Speicherverbrauch des Repositorys zulassen"
+          "forceOption": "Eine Speicherobergrenze unter dem aktuellen Speicherverbrauch des Repositorys zulassen",
+          "egressOption": "Egress-Richtlinie des Forks: none, registry, open oder eine kommagetrennte Hostliste (die Registry bleibt erlaubt)"
         },
         "limitsNeedRef": "Limit-Flags gelten für ein einzelnes Repository: dessen Ref angeben (rdc repo policy set <ref> --memory-max 10G). Die maschinenweite Form akzeptiert nur Flags der Größenrichtlinie",
         "limits": {
           "starting": "Limits von \"{{repository}}\" auf \"{{machine}}\" werden angewendet...",
           "completed": "Limits von \"{{repository}}\"",
           "failed": "Limit-Vorgang fehlgeschlagen"
+        },
+        "egressNeedsRef": "--egress braucht die Ref eines Repositorys: eine Egress-Richtlinie gehört zu genau einem Fork",
+        "egressGrand": "\"{{name}}\" ist ein Grand-Repository; Egress-Richtlinien gelten nur für Forks. Mit 'rdc repo fork' einen Fork anlegen und die Richtlinie dort setzen",
+        "egress": {
+          "enforced": "Ausgehender Datenverkehr: {{policy}} (durchgesetzt)",
+          "pending": "Ausgehender Datenverkehr: {{policy}} (wird beim Start des Forks durchgesetzt)",
+          "effective": "Ausgehender Datenverkehr: {{policy}}",
+          "unreadable": "Ausgehender Datenverkehr: nicht lesbar ({{error}})"
         }
       },
       "promote": {
@@ -2579,6 +2592,61 @@
           "unreadable": "Die Freigabe-Ausgabe der Maschine konnte nicht gelesen werden"
         },
         "nothingToChange": "permission {{verb}} benötigt --root oder --path"
+      },
+      "freeze": {
+        "descriptionShort": "Schreibzugriffe eines Repositorys hinter einer 503-Wartungsantwort einfrieren",
+        "description": "Beantwortet Anfragen an die Hosts des Repositorys mit 503 und pausiert seine schreibfähigen Container bis 'rdc repo thaw' oder bis zum automatischen Auftauen nach --max. 'rdc repo status' zeigt das Einfrieren an.",
+        "maintenancePageOption": "Zur 503 eine HTML-Wartungsseite ausliefern",
+        "maxOption": "Nach dieser Dauer automatisch auftauen (zum Beispiel 45m; Standard 30m, höchstens 24h)",
+        "starting": "\"{{repository}}\" auf \"{{machine}}\" wird eingefroren...",
+        "completed": "\"{{repository}}\" eingefroren",
+        "failed": "Einfrieren fehlgeschlagen",
+        "status": "Eingefroren seit {{since}}, automatisches Auftauen um {{until}}, {{paused}} Container pausiert",
+        "statusPage": "Eingefroren seit {{since}} mit Wartungsseite, automatisches Auftauen um {{until}}, {{paused}} Container pausiert",
+        "statusExpired": "Eingefroren seit {{since}}; der Auftauzeitpunkt {{until}} ist verstrichen, der nächste Abgleich taut auf ({{paused}} Container pausiert)",
+        "hosts": "Hosts mit 503-Antwort: {{hosts}}"
+      },
+      "thaw": {
+        "descriptionShort": "Ein eingefrorenes Repository auftauen",
+        "description": "Setzt die von 'rdc repo freeze' pausierten Container fort und stellt die Routen des Repositorys wieder her. Ein nicht eingefrorenes Repository bleibt unverändert.",
+        "starting": "\"{{repository}}\" auf \"{{machine}}\" wird aufgetaut...",
+        "completed": "\"{{repository}}\" aufgetaut",
+        "failed": "Auftauen fehlgeschlagen",
+        "notFrozen": "Das Repository war nicht eingefroren; nichts geändert",
+        "resumed": "{{count}} Container fortgesetzt und die Routen wiederhergestellt",
+        "missing": "Nicht fortgesetzt, nicht mehr vorhanden: {{containers}}"
+      },
+      "route": {
+        "descriptionShort": "Routen eines Grand-Repositorys aus einem seiner Forks bedienen",
+        "description": "Blue-Green-Umschaltung der Routen. 'switch' richtet die öffentlichen Routen eines Grand-Repositorys (Hostnamen, eigene Domains, TCP- und UDP-Ports) auf die passenden Container eines seiner Forks, ohne Daten zu tauschen; 'reset' schaltet zurück. Beide Repositorys laufen mit ihren eigenen Daten weiter. 'rdc repo status' zeigt die Umschaltung auf beiden Seiten.",
+        "parentArgument": "Grand-Repository, dessen Routen umziehen (Name, optional @machine)",
+        "statusParent": "Routen seit {{since}} auf den Fork \"{{fork}}\" umgeschaltet",
+        "statusFork": "Bedient seit {{since}} die Routen von \"{{parent}}\"",
+        "unmatched": "Dienste, die der Fork nicht ausführt, behalten das Backend des Parents: {{services}}",
+        "routerUnreachable": "Der Router hat nicht geantwortet ({{error}}); er übernimmt die Umschaltung bei seiner nächsten Aktualisierung",
+        "routerPending": "Der Router hat die Änderung noch nicht übernommen für: {{services}}",
+        "switch": {
+          "descriptionShort": "Routen eines Grand-Repositorys auf einen seiner Forks richten",
+          "description": "Richtet jede Route des Grand-Repositorys auf den Container des Forks, der denselben Dienst ausführt. Hostnamen und Zertifikate bleiben beim Parent; nur die Backends ändern sich, daher ist der Rückweg mit 'rdc repo route reset' eine einzige Router-Aktualisierung. Der Fork muss ein Fork dieses Repositorys auf derselben Maschine sein, und beide müssen laufen.",
+          "toOption": "Fork, der die Routen übernimmt (seine Ref, zum Beispiel my-app:blue)",
+          "starting": "Routen von \"{{repository}}\" werden auf \"{{machine}}\" zu \"{{fork}}\" umgeschaltet...",
+          "completed": "Routen von \"{{repository}}\" umgeschaltet",
+          "failed": "Umschalten der Routen fehlgeschlagen",
+          "switched": "Routen von \"{{parent}}\" werden jetzt von \"{{fork}}\" bedient ({{count}} Dienst(e) umgeschrieben)",
+          "notFound": "Repository \"{{name}}\" steht nicht in der Konfiguration",
+          "parentIsFork": "\"{{name}}\" ist ein Fork; eine Routenumschaltung verlegt die Routen eines Grand-Repositorys",
+          "notAFork": "\"{{fork}}\" ist kein Fork von \"{{parent}}\"",
+          "otherMachine": "\"{{fork}}\" liegt auf \"{{forkMachine}}\", nicht auf \"{{machine}}\"; ein Router bedient beide Seiten einer Umschaltung, daher muss der Fork auf der Maschine des Parents liegen"
+        },
+        "reset": {
+          "descriptionShort": "Routen eines Grand-Repositorys zurück auf seine eigenen Container richten",
+          "description": "Entfernt die Routenumschaltung des Grand-Repositorys, sodass wieder seine eigenen Container die Routen bedienen. Ein Repository ohne Umschaltung bleibt unverändert.",
+          "starting": "Routen von \"{{repository}}\" auf \"{{machine}}\" werden zurückgesetzt...",
+          "completed": "Routen von \"{{repository}}\" zurückgesetzt",
+          "failed": "Zurücksetzen der Routen fehlgeschlagen",
+          "reset": "Routen von \"{{parent}}\" werden wieder von den eigenen Containern bedient",
+          "none": "Es war keine Routenumschaltung eingetragen; nichts geändert"
+        }
       }
     },
     "serve": {

@@ -2103,7 +2103,11 @@
         "starting": "正在 \"{{machine}}\" 上将 \"{{parent}}\" 分支为 \"{{repository}}\"...",
         "tagOption": "分支的标签（创建 名称:标签）",
         "tagReservedLatest": "repo fork: 标签 \"latest\" 保留给主 (生产) 仓库。请选择其他 --tag (例如 \"test\"、\"staging\"、\"<feature>\")",
-        "upOption": "fork后挂载并启动服务（fork + mount + up 一条命令完成）"
+        "upOption": "fork后挂载并启动服务（fork + mount + up 一条命令完成）",
+        "readOnlyOption": "在数据的只读视图上运行分叉的容器",
+        "writableOption": "与 --read-only 一起使用：容器可经 tmpfs 覆盖层写入的路径（相对于仓库挂载点的路径，或 volume:<name>），覆盖层在分叉的守护进程停止时丢弃（可重复）",
+        "immutableReadOnlyConflict": "--immutable 与 --read-only 不能同时使用：不可变分叉从不挂载，因此没有可以只读运行的容器",
+        "writableNeedsReadOnly": "--writable 需要同时指定 --read-only"
       },
       "gc": {
         "applied": "垃圾回收完成：已删除 {{deleted}}/{{total}} 个提交",
@@ -2230,13 +2234,22 @@
           "pidsMaxOption": "仓库的进程数上限（pids.max），设为 max 则移除",
           "ramVolumeOption": "仓库在 <mount>/.ram 的 RAM 卷大小（例如 8G，设为 max 则移除）；内存上限必须比它高出 1G",
           "clearLimitsOption": "移除仓库的所有限制和 RAM 卷",
-          "forceOption": "允许内存上限低于仓库当前的内存用量"
+          "forceOption": "允许内存上限低于仓库当前的内存用量",
+          "egressOption": "分叉的出站策略：none、registry、open，或以逗号分隔的主机列表（镜像仓库始终允许）"
         },
         "limitsNeedRef": "限制选项只作用于单个仓库：请指定其 ref（rdc repo policy set <ref> --memory-max 10G）。整机形式只接受大小策略选项",
         "limits": {
           "starting": "正在应用 “{{machine}}” 上 “{{repository}}” 的限制...",
           "completed": "“{{repository}}” 的限制",
           "failed": "限制操作失败"
+        },
+        "egressNeedsRef": "--egress 需要仓库引用：出站策略只属于一个分叉",
+        "egressGrand": "“{{name}}”是主仓库；出站策略只适用于分叉，请先用 'rdc repo fork' 创建分叉，再在分叉上设置策略",
+        "egress": {
+          "enforced": "出站：{{policy}}（已执行）",
+          "pending": "出站：{{policy}}（分叉启动时执行）",
+          "effective": "出站：{{policy}}",
+          "unreadable": "出站：无法读取（{{error}}）"
         }
       },
       "promote": {
@@ -2579,6 +2592,61 @@
           "unreadable": "无法读取机器的授权输出"
         },
         "nothingToChange": "permission {{verb}} 需要 --root 或 --path"
+      },
+      "freeze": {
+        "descriptionShort": "以 503 维护响应冻结仓库的写入",
+        "description": "在仓库的主机上返回 503，并暂停其可写容器，直到执行 'rdc repo thaw' 或 --max 到期自动解冻。'rdc repo status' 会显示冻结状态。",
+        "maintenancePageOption": "随 503 返回 HTML 维护页面",
+        "maxOption": "经过此时长后自动解冻（例如 45m；默认 30m，最长 24h）",
+        "starting": "正在冻结“{{machine}}”上的“{{repository}}”...",
+        "completed": "已冻结“{{repository}}”",
+        "failed": "冻结失败",
+        "status": "自 {{since}} 起冻结，将于 {{until}} 自动解冻，已暂停 {{paused}} 个容器",
+        "statusPage": "自 {{since}} 起冻结并显示维护页面，将于 {{until}} 自动解冻，已暂停 {{paused}} 个容器",
+        "statusExpired": "自 {{since}} 起冻结；解冻时间 {{until}} 已过，下一次协调会将其解冻（已暂停 {{paused}} 个容器）",
+        "hosts": "返回 503 的主机：{{hosts}}"
+      },
+      "thaw": {
+        "descriptionShort": "解冻已冻结的仓库",
+        "description": "恢复被 'rdc repo freeze' 暂停的容器，并还原仓库的路由。未冻结的仓库保持不变。",
+        "starting": "正在解冻“{{machine}}”上的“{{repository}}”...",
+        "completed": "已解冻“{{repository}}”",
+        "failed": "解冻失败",
+        "notFrozen": "仓库未处于冻结状态；未做任何更改",
+        "resumed": "已恢复 {{count}} 个容器并还原路由",
+        "missing": "未恢复，已不存在：{{containers}}"
+      },
+      "route": {
+        "descriptionShort": "由主仓库的某个分叉提供其路由",
+        "description": "蓝绿路由切换。'switch' 将主仓库的公共路由（主机名、自定义域名、TCP 和 UDP 端口）指向其某个分叉中对应的容器，不交换数据；'reset' 将其切回。两个仓库都继续使用各自的数据运行。'rdc repo status' 会在两侧显示切换状态。",
+        "parentArgument": "要迁移路由的主仓库（名称，可选 @machine）",
+        "statusParent": "自 {{since}} 起路由已切换到分叉“{{fork}}”",
+        "statusFork": "自 {{since}} 起提供“{{parent}}”的路由",
+        "unmatched": "分叉未运行的服务仍使用父仓库的后端：{{services}}",
+        "routerUnreachable": "路由器未响应（{{error}}）；将在下次刷新时应用切换",
+        "routerPending": "路由器尚未对以下服务应用更改：{{services}}",
+        "switch": {
+          "descriptionShort": "将主仓库的路由指向其某个分叉",
+          "description": "将主仓库的每条路由指向分叉中运行相同服务的容器。主机名和证书仍属于父仓库，只更换后端，因此用 'rdc repo route reset' 切回也只需一次路由器刷新。分叉必须是本仓库在同一台机器上的分叉，且两者都在运行。",
+          "toOption": "接管路由的分叉（其引用，例如 my-app:blue）",
+          "starting": "正在“{{machine}}”上将“{{repository}}”的路由切换到“{{fork}}”...",
+          "completed": "已切换“{{repository}}”的路由",
+          "failed": "路由切换失败",
+          "switched": "“{{parent}}”的路由现由“{{fork}}”提供（重写了 {{count}} 个服务）",
+          "notFound": "配置中没有仓库“{{name}}”",
+          "parentIsFork": "“{{name}}”是分叉；路由切换迁移的是主仓库的路由",
+          "notAFork": "“{{fork}}”不是“{{parent}}”的分叉",
+          "otherMachine": "“{{fork}}”位于“{{forkMachine}}”而不是“{{machine}}”；切换的两侧由同一个路由器提供服务，因此分叉必须与父仓库在同一台机器上"
+        },
+        "reset": {
+          "descriptionShort": "将主仓库的路由切回其自身容器",
+          "description": "移除主仓库的路由切换，使其自身容器重新提供路由。没有切换的仓库保持不变。",
+          "starting": "正在重置“{{machine}}”上“{{repository}}”的路由...",
+          "completed": "已重置“{{repository}}”的路由",
+          "failed": "路由重置失败",
+          "reset": "“{{parent}}”的路由重新由其自身容器提供",
+          "none": "未记录路由切换；未做任何更改"
+        }
       }
     },
     "serve": {

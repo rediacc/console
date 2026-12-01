@@ -2103,7 +2103,11 @@
         "starting": "Forkimine: \"{{parent}}\" nimega \"{{repository}}\" masinal \"{{machine}}\"...",
         "tagOption": "Forki silt (loob nime:silt)",
         "tagReservedLatest": "repo fork: silt \"latest\" on reserveeritud peamise (toodangu) hoidla jaoks. Vali teine --tag (nt \"test\", \"staging\", \"<feature>\")",
-        "upOption": "Haagi külge ja käivita teenused pärast forkimist (fork + mount + up ühes käsus)"
+        "upOption": "Haagi külge ja käivita teenused pärast forkimist (fork + mount + up ühes käsus)",
+        "readOnlyOption": "Käivitab forki konteinerid tema andmete kirjutuskaitstud vaate peal",
+        "writableOption": "Koos --read-only'ga: hoidla haakepunkti suhtes suhteline tee või volume:<name>, kuhu konteinerid tohivad kirjutada tmpfs-overlay kaudu, mis visatakse ära forki deemoni peatumisel (korratav)",
+        "immutableReadOnlyConflict": "--immutable ja --read-only ei sobi kokku: muutumatut forki ei haagita kunagi, seega pole tal konteinereid, mida kirjutuskaitstult käivitada",
+        "writableNeedsReadOnly": "--writable eeldab lippu --read-only"
       },
       "gc": {
         "applied": "Prügikoristus lõpetatud: {{deleted}}/{{total}} commit'i kustutatud",
@@ -2230,13 +2234,22 @@
           "pidsMaxOption": "Hoidla protsesside piir (pids.max), eemaldamiseks max",
           "ramVolumeOption": "Hoidla RAM-köite suurus asukohas <mount>/.ram (nt 8G, eemaldamiseks max); mälupiir peab jääma sellest 1G kõrgemale",
           "clearLimitsOption": "Eemalda hoidla kõik piirangud ja RAM-köide",
-          "forceOption": "Luba mälupiir, mis on hoidla praegusest mälukasutusest madalam"
+          "forceOption": "Luba mälupiir, mis on hoidla praegusest mälukasutusest madalam",
+          "egressOption": "Forki väljuva liikluse poliitika: none, registry, open või komadega eraldatud hostide loend (register jääb lubatuks)"
         },
         "limitsNeedRef": "Piirangulipud kehtivad ühele hoidlale: anna selle ref (rdc repo policy set <ref> --memory-max 10G). Kogu masina vorm võtab ainult suurusepoliitika lippe",
         "limits": {
           "starting": "Rakendatakse hoidla \"{{repository}}\" piiranguid masinas \"{{machine}}\"...",
           "completed": "Hoidla \"{{repository}}\" piirangud",
           "failed": "Piirangutoiming nurjus"
+        },
+        "egressNeedsRef": "--egress vajab hoidla viidet: väljuva liikluse poliitika kuulub ühele forkile",
+        "egressGrand": "\"{{name}}\" on grand-hoidla; väljuva liikluse poliitikad kehtivad ainult forkidele, seega loo käsuga 'rdc repo fork' fork ja määra poliitika sellele",
+        "egress": {
+          "enforced": "Väljuv liiklus: {{policy}} (jõustatud)",
+          "pending": "Väljuv liiklus: {{policy}} (jõustatakse forki käivitumisel)",
+          "effective": "Väljuv liiklus: {{policy}}",
+          "unreadable": "Väljuv liiklus: loetamatu ({{error}})"
         }
       },
       "promote": {
@@ -2579,6 +2592,61 @@
           "unreadable": "Masina loa väljundit ei õnnestunud lugeda"
         },
         "nothingToChange": "permission {{verb}} vajab valikut --root või --path"
+      },
+      "freeze": {
+        "descriptionShort": "Külmutab hoidla kirjutused 503 hooldusvastuse taha",
+        "description": "Vastab hoidla hostidel koodiga 503 ja peatab tema kirjutamisvõimelised konteinerid kuni käsuni 'rdc repo thaw' või --max järgse automaatse sulatamiseni. 'rdc repo status' näitab külmutust.",
+        "maintenancePageOption": "Näita koos 503-ga HTML-hoolduslehte",
+        "maxOption": "Sulata automaatselt pärast seda aega (näiteks 45m; vaikimisi 30m, kõige rohkem 24h)",
+        "starting": "Külmutan \"{{repository}}\" masinas \"{{machine}}\"...",
+        "completed": "\"{{repository}}\" külmutatud",
+        "failed": "Külmutamine ebaõnnestus",
+        "status": "Külmutatud alates {{since}}, automaatne sulatamine {{until}}, peatatud konteinereid: {{paused}}",
+        "statusPage": "Külmutatud alates {{since}} hooldusleheküljega, automaatne sulatamine {{until}}, peatatud konteinereid: {{paused}}",
+        "statusExpired": "Külmutatud alates {{since}}; sulatamise aeg {{until}} on möödas ja järgmine ühtlustus sulatab selle (peatatud konteinereid: {{paused}})",
+        "hosts": "503-ga vastavad hostid: {{hosts}}"
+      },
+      "thaw": {
+        "descriptionShort": "Sulatab külmutatud hoidla",
+        "description": "Jätkab konteinereid, mille 'rdc repo freeze' peatas, ja taastab hoidla marsruudid. Külmutamata hoidla jääb muutmata.",
+        "starting": "Sulatan \"{{repository}}\" masinas \"{{machine}}\"...",
+        "completed": "\"{{repository}}\" sulatatud",
+        "failed": "Sulatamine ebaõnnestus",
+        "notFrozen": "Hoidla ei olnud külmutatud; midagi ei muutunud",
+        "resumed": "Jätkati konteinereid: {{count}}, marsruudid taastati",
+        "missing": "Jätkamata, enam olemas pole: {{containers}}"
+      },
+      "route": {
+        "descriptionShort": "Teenindab grand-hoidla marsruute ühest tema forkist",
+        "description": "Blue-green marsruutide ümberlülitus. 'switch' suunab grand-hoidla avalikud marsruudid (hostinimed, kohandatud domeenid, TCP- ja UDP-pordid) ühe tema forki vastavatele konteineritele ilma andmeid vahetamata; 'reset' suunab need tagasi. Mõlemad hoidlad töötavad edasi oma andmetega. 'rdc repo status' näitab ümberlülitust mõlemal poolel.",
+        "parentArgument": "Grand-hoidla, mille marsruudid liiguvad (nimi, soovi korral @machine)",
+        "statusParent": "Marsruudid on alates {{since}} suunatud forkile \"{{fork}}\"",
+        "statusFork": "Teenindab alates {{since}} hoidla \"{{parent}}\" marsruute",
+        "unmatched": "Teenused, mida fork ei käivita, jäävad vanema taustteenusele: {{services}}",
+        "routerUnreachable": "Ruuter ei vastanud ({{error}}); ta rakendab ümberlülituse järgmisel värskendusel",
+        "routerPending": "Ruuter pole muudatust veel rakendanud järgmistele: {{services}}",
+        "switch": {
+          "descriptionShort": "Suunab grand-hoidla marsruudid ühele tema forkile",
+          "description": "Suunab grand-hoidla iga marsruudi forki konteinerile, mis käitab sama teenust. Hostinimed ja sertifikaadid jäävad vanemale; muutuvad ainult taustteenused, seega on tagasipöördumine käsuga 'rdc repo route reset' üks ruuteri värskendus. Fork peab olema selle hoidla fork samas masinas ja mõlemad peavad töötama.",
+          "toOption": "Fork, mis marsruudid üle võtab (tema viide, näiteks my-app:blue)",
+          "starting": "Suunan hoidla \"{{repository}}\" marsruudid forkile \"{{fork}}\" masinas \"{{machine}}\"...",
+          "completed": "Hoidla \"{{repository}}\" marsruudid ümber lülitatud",
+          "failed": "Marsruutide ümberlülitus ebaõnnestus",
+          "switched": "Hoidla \"{{parent}}\" marsruute teenindab nüüd \"{{fork}}\" (ümber kirjutatud teenuseid: {{count}})",
+          "notFound": "Hoidlat \"{{name}}\" pole konfiguratsioonis",
+          "parentIsFork": "\"{{name}}\" on fork; marsruutide ümberlülitus liigutab grand-hoidla marsruute",
+          "notAFork": "\"{{fork}}\" ei ole hoidla \"{{parent}}\" fork",
+          "otherMachine": "\"{{fork}}\" asub masinas \"{{forkMachine}}\", mitte \"{{machine}}\"; ümberlülituse mõlemat poolt teenindab üks ruuter, seega peab fork olema vanema masinas"
+        },
+        "reset": {
+          "descriptionShort": "Suunab grand-hoidla marsruudid tagasi tema enda konteineritele",
+          "description": "Eemaldab grand-hoidla marsruutide ümberlülituse, nii et tema marsruute teenindavad taas tema enda konteinerid. Ümberlülituseta hoidla jääb muutmata.",
+          "starting": "Lähtestan hoidla \"{{repository}}\" marsruudid masinas \"{{machine}}\"...",
+          "completed": "Hoidla \"{{repository}}\" marsruudid lähtestatud",
+          "failed": "Marsruutide lähtestamine ebaõnnestus",
+          "reset": "Hoidla \"{{parent}}\" marsruute teenindavad taas tema enda konteinerid",
+          "none": "Marsruutide ümberlülitust polnud salvestatud; midagi ei muutunud"
+        }
       }
     },
     "serve": {

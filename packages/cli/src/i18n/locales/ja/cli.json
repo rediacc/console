@@ -2103,7 +2103,11 @@
         "starting": "\"{{machine}}\" で \"{{parent}}\" を \"{{repository}}\" としてフォーク中...",
         "tagOption": "フォークのタグ（名前:タグを作成）",
         "tagReservedLatest": "repo fork: タグ \"latest\" はグランド (本番) リポジトリ用に予約されています。別の --tag を選んでください (例: \"test\"、\"staging\"、\"<feature>\")",
-        "upOption": "fork後にマウントしてサービスを開始（fork + mount + upを1コマンドで）"
+        "upOption": "fork後にマウントしてサービスを開始（fork + mount + upを1コマンドで）",
+        "readOnlyOption": "フォークのコンテナを、データの読み取り専用ビューの上で実行します",
+        "writableOption": "--read-only と併用: コンテナが tmpfs オーバーレイ経由で書き込めるパス (リポジトリのマウントからの相対パス、または volume:<name>)。オーバーレイはフォークのデーモン停止時に破棄されます (複数指定可)",
+        "immutableReadOnlyConflict": "--immutable と --read-only は併用できません。イミュータブルなフォークはマウントされないため、読み取り専用で動かすコンテナがありません",
+        "writableNeedsReadOnly": "--writable には --read-only が必要です"
       },
       "gc": {
         "applied": "ガベージコレクション完了: {{deleted}}/{{total}} 件のコミットを削除しました",
@@ -2230,13 +2234,22 @@
           "pidsMaxOption": "リポジトリのプロセス数上限（pids.max、解除は max）",
           "ramVolumeOption": "<mount>/.ram に置くリポジトリの RAM ボリュームのサイズ（例: 8G、削除は max）。メモリ上限はこれより 1G 以上大きくする必要があります",
           "clearLimitsOption": "リポジトリのすべての制限と RAM ボリュームを削除します",
-          "forceOption": "リポジトリの現在のメモリ使用量を下回るメモリ上限を許可します"
+          "forceOption": "リポジトリの現在のメモリ使用量を下回るメモリ上限を許可します",
+          "egressOption": "フォークの送信ポリシー: none、registry、open、またはカンマ区切りのホスト一覧 (レジストリは常に許可)"
         },
         "limitsNeedRef": "制限フラグは 1 つのリポジトリに適用されます。その ref を指定してください（rdc repo policy set <ref> --memory-max 10G）。マシン全体の形式で使えるのはサイズポリシーのフラグだけです",
         "limits": {
           "starting": "「{{machine}}」 上の 「{{repository}}」 の制限を適用しています...",
           "completed": "「{{repository}}」 の制限",
           "failed": "制限の操作に失敗しました"
+        },
+        "egressNeedsRef": "--egress にはリポジトリの ref が必要です。送信ポリシーは 1 つのフォークに属します",
+        "egressGrand": "「{{name}}」はグランドリポジトリです。送信ポリシーはフォークにのみ適用されるため、'rdc repo fork' でフォークを作り、そのフォークにポリシーを設定してください",
+        "egress": {
+          "enforced": "送信: {{policy}} (適用中)",
+          "pending": "送信: {{policy}} (フォーク起動時に適用)",
+          "effective": "送信: {{policy}}",
+          "unreadable": "送信: 読み取れません ({{error}})"
         }
       },
       "promote": {
@@ -2579,6 +2592,61 @@
           "unreadable": "マシンの付与出力を読み取れませんでした"
         },
         "nothingToChange": "permission {{verb}} には --root または --path が必要です"
+      },
+      "freeze": {
+        "descriptionShort": "503 メンテナンス応答の裏でリポジトリへの書き込みを凍結します",
+        "description": "リポジトリのホストに 503 を返し、書き込み可能なコンテナを 'rdc repo thaw' または --max による自動解凍まで一時停止します。凍結状態は 'rdc repo status' に表示されます。",
+        "maintenancePageOption": "503 と一緒に HTML のメンテナンスページを返す",
+        "maxOption": "この時間が経つと自動で解凍する (例: 45m。既定は 30m、最大 24h)",
+        "starting": "「{{machine}}」上の「{{repository}}」を凍結しています...",
+        "completed": "「{{repository}}」を凍結しました",
+        "failed": "凍結に失敗しました",
+        "status": "{{since}} から凍結中、{{until}} に自動解凍、一時停止中のコンテナ {{paused}} 個",
+        "statusPage": "{{since}} からメンテナンスページ付きで凍結中、{{until}} に自動解凍、一時停止中のコンテナ {{paused}} 個",
+        "statusExpired": "{{since}} から凍結中。解凍時刻 {{until}} を過ぎたため、次の調整で解凍されます (一時停止中のコンテナ {{paused}} 個)",
+        "hosts": "503 を返しているホスト: {{hosts}}"
+      },
+      "thaw": {
+        "descriptionShort": "凍結したリポジトリを解凍します",
+        "description": "'rdc repo freeze' が一時停止したコンテナを再開し、リポジトリのルートを元に戻します。凍結されていないリポジトリはそのままです。",
+        "starting": "「{{machine}}」上の「{{repository}}」を解凍しています...",
+        "completed": "「{{repository}}」を解凍しました",
+        "failed": "解凍に失敗しました",
+        "notFrozen": "リポジトリは凍結されていませんでした。変更はありません",
+        "resumed": "コンテナ {{count}} 個を再開し、ルートを元に戻しました",
+        "missing": "再開できませんでした (既に存在しません): {{containers}}"
+      },
+      "route": {
+        "descriptionShort": "グランドリポジトリのルートをフォークから配信します",
+        "description": "ブルーグリーン方式のルート切り替えです。'switch' はグランドリポジトリの公開ルート (ホスト名、カスタムドメイン、TCP/UDP ポート) を、データを入れ替えずにフォークの対応するコンテナへ向けます。'reset' で元に戻します。どちらのリポジトリも自分のデータで動き続けます。切り替え状態は 'rdc repo status' で両側に表示されます。",
+        "parentArgument": "ルートを移すグランドリポジトリ (名前、必要なら @machine)",
+        "statusParent": "{{since}} からルートをフォーク「{{fork}}」に切り替え中",
+        "statusFork": "{{since}} から「{{parent}}」のルートを配信中",
+        "unmatched": "フォークで動いていないサービスは親のバックエンドのままです: {{services}}",
+        "routerUnreachable": "ルーターが応答しませんでした ({{error}})。次回の更新時に切り替えを適用します",
+        "routerPending": "ルーターがまだ変更を適用していません: {{services}}",
+        "switch": {
+          "descriptionShort": "グランドリポジトリのルートをフォークへ向けます",
+          "description": "グランドリポジトリの各ルートを、同じサービスを動かしているフォークのコンテナへ向けます。ホスト名と証明書は親のまま、変わるのはバックエンドだけなので、'rdc repo route reset' で戻すのもルーターの更新 1 回で済みます。フォークはこのリポジトリの同じマシン上のフォークで、両方が稼働している必要があります。",
+          "toOption": "ルートを引き継ぐフォーク (ref、例: my-app:blue)",
+          "starting": "「{{machine}}」上で「{{repository}}」のルートを「{{fork}}」に切り替えています...",
+          "completed": "「{{repository}}」のルートを切り替えました",
+          "failed": "ルートの切り替えに失敗しました",
+          "switched": "「{{parent}}」のルートは「{{fork}}」が配信するようになりました (書き換えたサービス {{count}} 個)",
+          "notFound": "リポジトリ「{{name}}」は設定にありません",
+          "parentIsFork": "「{{name}}」はフォークです。ルート切り替えはグランドリポジトリのルートを移すものです",
+          "notAFork": "「{{fork}}」は「{{parent}}」のフォークではありません",
+          "otherMachine": "「{{fork}}」は「{{machine}}」ではなく「{{forkMachine}}」にあります。切り替えの両側は 1 つのルーターが配信するため、フォークは親と同じマシンにある必要があります"
+        },
+        "reset": {
+          "descriptionShort": "グランドリポジトリのルートを自身のコンテナへ戻します",
+          "description": "グランドリポジトリのルート切り替えを解除し、ルートを再び自身のコンテナから配信します。切り替えのないリポジトリはそのままです。",
+          "starting": "「{{machine}}」上で「{{repository}}」のルートをリセットしています...",
+          "completed": "「{{repository}}」のルートをリセットしました",
+          "failed": "ルートのリセットに失敗しました",
+          "reset": "「{{parent}}」のルートは再び自身のコンテナが配信しています",
+          "none": "記録されたルート切り替えはありませんでした。変更はありません"
+        }
       }
     },
     "serve": {

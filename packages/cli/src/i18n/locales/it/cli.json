@@ -2103,7 +2103,11 @@
         "starting": "Fork di \"{{parent}}\" come \"{{repository}}\" su \"{{machine}}\"...",
         "tagOption": "Tag per il fork (crea nome:tag)",
         "tagReservedLatest": "repo fork: il tag \"latest\" è riservato al repository principale (produzione). Scegli un --tag diverso (es. \"test\", \"staging\", \"<feature>\")",
-        "upOption": "Monta e avvia i servizi dopo il fork (fork + mount + up in un unico comando)"
+        "upOption": "Monta e avvia i servizi dopo il fork (fork + mount + up in un unico comando)",
+        "readOnlyOption": "Esegue i container del fork su una vista in sola lettura dei suoi dati",
+        "writableOption": "Con --read-only: un percorso relativo al punto di mount del repository, o volume:<name>, in cui i container possono scrivere tramite un overlay tmpfs scartato all'arresto del daemon del fork (ripetibile)",
+        "immutableReadOnlyConflict": "--immutable e --read-only non si possono combinare: un fork immutabile non viene mai montato, quindi non ha container da eseguire in sola lettura",
+        "writableNeedsReadOnly": "--writable richiede --read-only"
       },
       "gc": {
         "applied": "Garbage collection completato: {{deleted}}/{{total}} commit eliminati",
@@ -2230,13 +2234,22 @@
           "pidsMaxOption": "Tetto di processi del repository (pids.max), oppure max per rimuoverlo",
           "ramVolumeOption": "Dimensione del volume RAM del repository in <mount>/.ram (es. 8G, oppure max per rimuoverlo); il tetto di memoria deve restare 1G sopra",
           "clearLimitsOption": "Rimuovere tutti i limiti e il volume RAM del repository",
-          "forceOption": "Consentire un tetto di memoria inferiore all'uso attuale del repository"
+          "forceOption": "Consentire un tetto di memoria inferiore all'uso attuale del repository",
+          "egressOption": "Policy di uscita del fork: none, registry, open o un elenco di host separati da virgole (il registry resta consentito)"
         },
         "limitsNeedRef": "Le opzioni di limite valgono per un solo repository: indicarne il ref (rdc repo policy set <ref> --memory-max 10G). La forma per l'intera macchina accetta solo le opzioni della policy di dimensione",
         "limits": {
           "starting": "Applicazione dei limiti di \"{{repository}}\" su \"{{machine}}\"...",
           "completed": "Limiti di \"{{repository}}\"",
           "failed": "Operazione sui limiti non riuscita"
+        },
+        "egressNeedsRef": "--egress richiede il ref di un repository: una policy di uscita appartiene a un solo fork",
+        "egressGrand": "\"{{name}}\" è un repository grand; le policy di uscita valgono solo per i fork, quindi creare un fork con 'rdc repo fork' e impostare lì la policy",
+        "egress": {
+          "enforced": "Uscita: {{policy}} (applicata)",
+          "pending": "Uscita: {{policy}} (applicata all'avvio del fork)",
+          "effective": "Uscita: {{policy}}",
+          "unreadable": "Uscita: illeggibile ({{error}})"
         }
       },
       "promote": {
@@ -2579,6 +2592,61 @@
           "unreadable": "L'output delle concessioni della macchina non è leggibile"
         },
         "nothingToChange": "permission {{verb}} richiede --root o --path"
+      },
+      "freeze": {
+        "descriptionShort": "Congelare le scritture di un repository dietro una risposta di manutenzione 503",
+        "description": "Risponde 503 sugli host del repository e mette in pausa i suoi container in grado di scrivere fino a 'rdc repo thaw' o allo scongelamento automatico di --max. 'rdc repo status' mostra il congelamento.",
+        "maintenancePageOption": "Servire una pagina di manutenzione HTML insieme al 503",
+        "maxOption": "Scongelare automaticamente dopo questa durata (ad esempio 45m; predefinito 30m, al massimo 24h)",
+        "starting": "Congelamento di \"{{repository}}\" su \"{{machine}}\"...",
+        "completed": "\"{{repository}}\" congelato",
+        "failed": "Congelamento non riuscito",
+        "status": "Congelato dalle {{since}}, scongelamento automatico alle {{until}}, {{paused}} container in pausa",
+        "statusPage": "Congelato dalle {{since}} con pagina di manutenzione, scongelamento automatico alle {{until}}, {{paused}} container in pausa",
+        "statusExpired": "Congelato dalle {{since}}; l'ora di scongelamento {{until}} è passata e la prossima riconciliazione lo scongela ({{paused}} container in pausa)",
+        "hosts": "Host che rispondono 503: {{hosts}}"
+      },
+      "thaw": {
+        "descriptionShort": "Scongelare un repository congelato",
+        "description": "Riprende i container messi in pausa da 'rdc repo freeze' e ripristina le route del repository. Un repository non congelato resta com'è.",
+        "starting": "Scongelamento di \"{{repository}}\" su \"{{machine}}\"...",
+        "completed": "\"{{repository}}\" scongelato",
+        "failed": "Scongelamento non riuscito",
+        "notFrozen": "Il repository non era congelato; nulla è cambiato",
+        "resumed": "Ripresi {{count}} container e ripristinate le route",
+        "missing": "Non ripresi, non più presenti: {{containers}}"
+      },
+      "route": {
+        "descriptionShort": "Servire le route di un repository grand da uno dei suoi fork",
+        "description": "Commutazione blue-green delle route. 'switch' punta le route pubbliche di un repository grand (nomi host, domini personalizzati, porte TCP e UDP) sui container corrispondenti di uno dei suoi fork, senza scambio di dati; 'reset' le riporta indietro. Entrambi i repository continuano a girare sui propri dati. 'rdc repo status' mostra la commutazione su entrambi i lati.",
+        "parentArgument": "Repository grand le cui route vengono spostate (nome, facoltativamente @machine)",
+        "statusParent": "Route commutate sul fork \"{{fork}}\" dalle {{since}}",
+        "statusFork": "Serve le route di \"{{parent}}\" dalle {{since}}",
+        "unmatched": "I servizi che il fork non esegue mantengono il backend del parent: {{services}}",
+        "routerUnreachable": "Il router non ha risposto ({{error}}); applicherà la commutazione al prossimo aggiornamento",
+        "routerPending": "Il router non ha ancora applicato la modifica per: {{services}}",
+        "switch": {
+          "descriptionShort": "Puntare le route di un repository grand su uno dei suoi fork",
+          "description": "Punta ogni route del repository grand sul container del fork che esegue lo stesso servizio. Nomi host e certificati restano quelli del parent; cambiano solo i backend, quindi il ritorno con 'rdc repo route reset' è un solo aggiornamento del router. Il fork deve essere un fork di questo repository sulla stessa macchina, ed entrambi devono essere in esecuzione.",
+          "toOption": "Fork che prende in carico le route (il suo ref, ad esempio my-app:blue)",
+          "starting": "Commutazione delle route di \"{{repository}}\" su \"{{fork}}\" in \"{{machine}}\"...",
+          "completed": "Route di \"{{repository}}\" commutate",
+          "failed": "Commutazione delle route non riuscita",
+          "switched": "Le route di \"{{parent}}\" sono ora servite da \"{{fork}}\" ({{count}} servizio/i riscritto/i)",
+          "notFound": "Il repository \"{{name}}\" non è nella configurazione",
+          "parentIsFork": "\"{{name}}\" è un fork; una commutazione sposta le route di un repository grand",
+          "notAFork": "\"{{fork}}\" non è un fork di \"{{parent}}\"",
+          "otherMachine": "\"{{fork}}\" si trova su \"{{forkMachine}}\", non su \"{{machine}}\"; un solo router serve entrambi i lati della commutazione, quindi il fork deve stare sulla macchina del parent"
+        },
+        "reset": {
+          "descriptionShort": "Riportare le route di un repository grand sui suoi container",
+          "description": "Rimuove la commutazione delle route del repository grand, così i suoi container tornano a servire le sue route. Un repository senza commutazione resta com'è.",
+          "starting": "Ripristino delle route di \"{{repository}}\" su \"{{machine}}\"...",
+          "completed": "Route di \"{{repository}}\" ripristinate",
+          "failed": "Ripristino delle route non riuscito",
+          "reset": "Le route di \"{{parent}}\" sono di nuovo servite dai suoi container",
+          "none": "Nessuna commutazione delle route registrata; nulla è cambiato"
+        }
       }
     },
     "serve": {

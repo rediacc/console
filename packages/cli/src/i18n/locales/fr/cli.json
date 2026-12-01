@@ -2103,7 +2103,11 @@
         "starting": "Création du fork de \"{{parent}}\" en tant que \"{{repository}}\" sur \"{{machine}}\"...",
         "tagOption": "Tag pour le fork (crée nom:tag)",
         "tagReservedLatest": "repo fork : le tag \"latest\" est réservé au dépôt principal (production). Choisissez un autre --tag (par exemple \"test\", \"staging\", \"<feature>\")",
-        "upOption": "Monter et démarrer les services après le fork (fork + mount + up en une seule commande)"
+        "upOption": "Monter et démarrer les services après le fork (fork + mount + up en une seule commande)",
+        "readOnlyOption": "Exécute les conteneurs du fork sur une vue en lecture seule de ses données",
+        "writableOption": "Avec --read-only : un chemin relatif au point de montage du dépôt, ou volume:<name>, où les conteneurs peuvent écrire via un overlay tmpfs abandonné à l'arrêt du daemon du fork (répétable)",
+        "immutableReadOnlyConflict": "--immutable et --read-only ne peuvent pas être combinés : un fork immuable n'est jamais monté, il n'a donc aucun conteneur à exécuter en lecture seule",
+        "writableNeedsReadOnly": "--writable exige --read-only"
       },
       "gc": {
         "applied": "Nettoyage terminé : {{deleted}}/{{total}} commit(s) supprimé(s)",
@@ -2230,13 +2234,22 @@
           "pidsMaxOption": "Plafond de processus du dépôt (pids.max), ou max pour le retirer",
           "ramVolumeOption": "Taille du volume RAM du dépôt dans <mount>/.ram (par ex. 8G, ou max pour le retirer) ; le plafond mémoire doit rester 1G au-dessus",
           "clearLimitsOption": "Retirer toutes les limites et le volume RAM du dépôt",
-          "forceOption": "Autoriser un plafond mémoire inférieur à l'utilisation actuelle du dépôt"
+          "forceOption": "Autoriser un plafond mémoire inférieur à l'utilisation actuelle du dépôt",
+          "egressOption": "Politique de sortie du fork : none, registry, open ou une liste d'hôtes séparés par des virgules (le registre reste autorisé)"
         },
         "limitsNeedRef": "Les options de limite s'appliquent à un seul dépôt : indiquez sa ref (rdc repo policy set <ref> --memory-max 10G). La forme pour toute la machine n'accepte que les options de la politique de taille",
         "limits": {
           "starting": "Application des limites de « {{repository}} » sur « {{machine}} »...",
           "completed": "Limites de « {{repository}} »",
           "failed": "L'opération sur les limites a échoué"
+        },
+        "egressNeedsRef": "--egress exige la référence d'un dépôt : une politique de sortie appartient à un seul fork",
+        "egressGrand": "« {{name}} » est un dépôt grand ; les politiques de sortie ne s'appliquent qu'aux forks : créer un fork avec 'rdc repo fork' et y définir la politique",
+        "egress": {
+          "enforced": "Sortie : {{policy}} (appliquée)",
+          "pending": "Sortie : {{policy}} (appliquée au démarrage du fork)",
+          "effective": "Sortie : {{policy}}",
+          "unreadable": "Sortie : illisible ({{error}})"
         }
       },
       "promote": {
@@ -2579,6 +2592,61 @@
           "unreadable": "La sortie des droits de la machine n'a pas pu être lue"
         },
         "nothingToChange": "permission {{verb}} requiert --root ou --path"
+      },
+      "freeze": {
+        "descriptionShort": "Geler les écritures d'un dépôt derrière une réponse de maintenance 503",
+        "description": "Répond 503 sur les hôtes du dépôt et met en pause ses conteneurs capables d'écrire jusqu'à 'rdc repo thaw' ou au dégel automatique de --max. 'rdc repo status' affiche le gel.",
+        "maintenancePageOption": "Servir une page de maintenance HTML avec le 503",
+        "maxOption": "Dégeler automatiquement après cette durée (par exemple 45m ; 30m par défaut, 24h au plus)",
+        "starting": "Gel de « {{repository}} » sur « {{machine}} »...",
+        "completed": "« {{repository}} » gelé",
+        "failed": "Le gel a échoué",
+        "status": "Gelé depuis {{since}}, dégel automatique à {{until}}, {{paused}} conteneur(s) en pause",
+        "statusPage": "Gelé depuis {{since}} avec une page de maintenance, dégel automatique à {{until}}, {{paused}} conteneur(s) en pause",
+        "statusExpired": "Gelé depuis {{since}} ; l'heure de dégel {{until}} est passée et la prochaine réconciliation le dégèle ({{paused}} conteneur(s) en pause)",
+        "hosts": "Hôtes répondant 503 : {{hosts}}"
+      },
+      "thaw": {
+        "descriptionShort": "Dégeler un dépôt gelé",
+        "description": "Reprend les conteneurs mis en pause par 'rdc repo freeze' et rétablit les routes du dépôt. Un dépôt qui n'est pas gelé reste tel quel.",
+        "starting": "Dégel de « {{repository}} » sur « {{machine}} »...",
+        "completed": "« {{repository}} » dégelé",
+        "failed": "Le dégel a échoué",
+        "notFrozen": "Le dépôt n'était pas gelé ; rien n'a changé",
+        "resumed": "{{count}} conteneur(s) repris et routes rétablies",
+        "missing": "Non repris, plus présents : {{containers}}"
+      },
+      "route": {
+        "descriptionShort": "Servir les routes d'un dépôt grand depuis l'un de ses forks",
+        "description": "Bascule de routes blue-green. 'switch' dirige les routes publiques d'un dépôt grand (noms d'hôte, domaines personnalisés, ports TCP et UDP) vers les conteneurs correspondants de l'un de ses forks, sans échange de données ; 'reset' les ramène. Les deux dépôts continuent de tourner sur leurs propres données. 'rdc repo status' affiche la bascule des deux côtés.",
+        "parentArgument": "Dépôt grand dont les routes basculent (nom, éventuellement @machine)",
+        "statusParent": "Routes basculées vers le fork « {{fork}} » depuis {{since}}",
+        "statusFork": "Sert les routes de « {{parent}} » depuis {{since}}",
+        "unmatched": "Les services que le fork n'exécute pas gardent le backend du parent : {{services}}",
+        "routerUnreachable": "Le routeur n'a pas répondu ({{error}}) ; il appliquera la bascule à sa prochaine actualisation",
+        "routerPending": "Le routeur n'a pas encore appliqué le changement pour : {{services}}",
+        "switch": {
+          "descriptionShort": "Diriger les routes d'un dépôt grand vers l'un de ses forks",
+          "description": "Dirige chaque route du dépôt grand vers le conteneur du fork qui exécute le même service. Les noms d'hôte et les certificats restent ceux du parent ; seuls les backends changent, donc le retour avec 'rdc repo route reset' tient en une actualisation du routeur. Le fork doit être un fork de ce dépôt sur la même machine, et les deux doivent tourner.",
+          "toOption": "Fork qui reprend les routes (sa référence, par exemple my-app:blue)",
+          "starting": "Bascule des routes de « {{repository}} » vers « {{fork}} » sur « {{machine}} »...",
+          "completed": "Routes de « {{repository}} » basculées",
+          "failed": "La bascule des routes a échoué",
+          "switched": "Les routes de « {{parent}} » sont désormais servies par « {{fork}} » ({{count}} service(s) réécrit(s))",
+          "notFound": "Le dépôt « {{name}} » n'est pas dans la configuration",
+          "parentIsFork": "« {{name}} » est un fork ; une bascule de routes déplace les routes d'un dépôt grand",
+          "notAFork": "« {{fork}} » n'est pas un fork de « {{parent}} »",
+          "otherMachine": "« {{fork}} » se trouve sur « {{forkMachine}} », pas sur « {{machine}} » ; un même routeur sert les deux côtés d'une bascule, le fork doit donc être sur la machine du parent"
+        },
+        "reset": {
+          "descriptionShort": "Ramener les routes d'un dépôt grand vers ses propres conteneurs",
+          "description": "Supprime la bascule de routes du dépôt grand pour que ses propres conteneurs servent à nouveau ses routes. Un dépôt sans bascule reste tel quel.",
+          "starting": "Réinitialisation des routes de « {{repository}} » sur « {{machine}} »...",
+          "completed": "Routes de « {{repository}} » réinitialisées",
+          "failed": "La réinitialisation des routes a échoué",
+          "reset": "Les routes de « {{parent}} » sont de nouveau servies par ses propres conteneurs",
+          "none": "Aucune bascule de routes n'était enregistrée ; rien n'a changé"
+        }
       }
     },
     "serve": {

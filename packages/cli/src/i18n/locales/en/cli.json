@@ -1299,7 +1299,11 @@
         "examples": {
           "basic": "Fork a repository under a new tag.",
           "andStart": "Fork a repository and start the fork right away."
-        }
+        },
+        "readOnlyOption": "Run the fork's containers on a read-only view of its data",
+        "writableOption": "With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into a tmpfs overlay dropped when the fork's daemon stops (repeatable)",
+        "immutableReadOnlyConflict": "--immutable and --read-only cannot be combined: an immutable fork never mounts, so it has no containers to run read-only",
+        "writableNeedsReadOnly": "--writable needs --read-only"
       },
       "replicate": {
         "descriptionShort": "Instant read replicas from datastore forks",
@@ -1437,7 +1441,8 @@
           "pidsMaxOption": "Process cap of the repository (pids.max), or max to remove",
           "ramVolumeOption": "Size of the repository's RAM volume at <mount>/.ram (e.g. 8G, or max to remove); the memory cap must stay 1G above it",
           "clearLimitsOption": "Remove every limit and the RAM volume of the repository",
-          "forceOption": "Allow a memory cap below the repository's current memory use"
+          "forceOption": "Allow a memory cap below the repository's current memory use",
+          "egressOption": "Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)"
         },
         "get": {
           "description": "Show the stored machine default, the repository override (with a ref), and the effective merged policy the maintainer acts on",
@@ -1448,6 +1453,14 @@
           "starting": "Applying the limits of \"{{repository}}\" on \"{{machine}}\"...",
           "completed": "Limits of \"{{repository}}\"",
           "failed": "Limit operation failed"
+        },
+        "egressNeedsRef": "--egress needs a repository ref: an egress policy belongs to one fork",
+        "egressGrand": "\"{{name}}\" is a grand repository; egress policies apply to forks only, so fork it with 'rdc repo fork' and set the policy on the fork",
+        "egress": {
+          "enforced": "Egress: {{policy}} (enforced)",
+          "pending": "Egress: {{policy}} (enforced when the fork starts)",
+          "effective": "Egress: {{policy}}",
+          "unreadable": "Egress: unreadable ({{error}})"
         }
       },
       "push": {
@@ -1839,6 +1852,61 @@
           "unreadable": "The machine's grant output could not be read"
         },
         "nothingToChange": "permission {{verb}} needs --root or --path"
+      },
+      "freeze": {
+        "descriptionShort": "Freeze a repository's writes behind a 503 maintenance answer",
+        "description": "Answer 503 on the repository's hosts and pause its write-capable containers until 'rdc repo thaw' or the --max self-thaw. 'rdc repo status' shows the freeze.",
+        "maintenancePageOption": "Serve an HTML maintenance page with the 503",
+        "maxOption": "Self-thaw after this duration (for example 45m; default 30m, at most 24h)",
+        "starting": "Freezing \"{{repository}}\" on \"{{machine}}\"...",
+        "completed": "Froze \"{{repository}}\"",
+        "failed": "Freeze failed",
+        "status": "Frozen since {{since}}, self-thaw at {{until}}, {{paused}} container(s) paused",
+        "statusPage": "Frozen since {{since}} with a maintenance page, self-thaw at {{until}}, {{paused}} container(s) paused",
+        "statusExpired": "Frozen since {{since}}; the self-thaw time {{until}} has passed and the next reconcile thaws it ({{paused}} container(s) paused)",
+        "hosts": "Hosts answering 503: {{hosts}}"
+      },
+      "thaw": {
+        "descriptionShort": "Thaw a frozen repository",
+        "description": "Resume the containers 'rdc repo freeze' paused and restore the repository's routes. A repository that is not frozen is left as it is.",
+        "starting": "Thawing \"{{repository}}\" on \"{{machine}}\"...",
+        "completed": "Thawed \"{{repository}}\"",
+        "failed": "Thaw failed",
+        "notFrozen": "The repository was not frozen; nothing changed",
+        "resumed": "Resumed {{count}} container(s) and restored the routes",
+        "missing": "Not resumed, no longer present: {{containers}}"
+      },
+      "route": {
+        "descriptionShort": "Serve a grand repository's routes from one of its forks",
+        "description": "Blue-green route switch. 'switch' points a grand repository's public routes (hostnames, custom domains, TCP and UDP ports) at the matching containers of one of its forks, with no data swap; 'reset' points them back. Both repositories keep running on their own data. 'rdc repo status' shows the switch on either side.",
+        "parentArgument": "Grand repository whose routes move (name, optionally @machine)",
+        "statusParent": "Routes switched to fork \"{{fork}}\" since {{since}}",
+        "statusFork": "Serving the routes of \"{{parent}}\" since {{since}}",
+        "unmatched": "Services the fork does not run keep the parent's backend: {{services}}",
+        "routerUnreachable": "The router did not answer ({{error}}); it applies the switch on its next refresh",
+        "routerPending": "The router has not applied the change yet for: {{services}}",
+        "switch": {
+          "descriptionShort": "Point a grand repository's routes at one of its forks",
+          "description": "Point every route of the grand repository at the fork's container running the same service. Hostnames and certificates stay the parent's; only the backends change, so switching back with 'rdc repo route reset' is one router refresh. The fork must be a fork of this repository on the same machine, and both must be running.",
+          "toOption": "Fork that takes over the routes (its ref, for example my-app:blue)",
+          "starting": "Switching the routes of \"{{repository}}\" to \"{{fork}}\" on \"{{machine}}\"...",
+          "completed": "Switched the routes of \"{{repository}}\"",
+          "failed": "Route switch failed",
+          "switched": "Routes of \"{{parent}}\" now served by \"{{fork}}\" ({{count}} service(s) rewritten)",
+          "notFound": "Repository \"{{name}}\" is not in the config",
+          "parentIsFork": "\"{{name}}\" is a fork; a route switch moves the routes of a grand repository",
+          "notAFork": "\"{{fork}}\" is not a fork of \"{{parent}}\"",
+          "otherMachine": "\"{{fork}}\" lives on \"{{forkMachine}}\", not on \"{{machine}}\"; one router serves both sides of a switch, so the fork must be on the parent's machine"
+        },
+        "reset": {
+          "descriptionShort": "Point a grand repository's routes back at its own containers",
+          "description": "Remove the route switch of the grand repository, so its own containers serve its routes again. A repository with no switch is left as it is.",
+          "starting": "Resetting the routes of \"{{repository}}\" on \"{{machine}}\"...",
+          "completed": "Reset the routes of \"{{repository}}\"",
+          "failed": "Route reset failed",
+          "reset": "Routes of \"{{parent}}\" served by its own containers again",
+          "none": "No route switch was recorded; nothing changed"
+        }
       }
     },
     "backup": {

@@ -2103,7 +2103,11 @@
         "starting": "A copiar \"{{parent}}\" como \"{{repository}}\" em \"{{machine}}\"...",
         "tagOption": "Etiqueta para o fork (cria nome:etiqueta)",
         "tagReservedLatest": "repo fork: a tag \"latest\" é reservada para o repositório principal (produção). Escolha um --tag diferente (ex.: \"test\", \"staging\", \"<feature>\")",
-        "upOption": "Montar e iniciar os serviços após copiar (fork + mount + up num único comando)"
+        "upOption": "Montar e iniciar os serviços após copiar (fork + mount + up num único comando)",
+        "readOnlyOption": "Executa os contêineres do fork sobre uma visão somente leitura dos seus dados",
+        "writableOption": "Com --read-only: um caminho relativo à montagem do repositório, ou volume:<name>, onde os contêineres podem gravar por um overlay tmpfs descartado quando o daemon do fork para (repetível)",
+        "immutableReadOnlyConflict": "--immutable e --read-only não podem ser combinados: um fork imutável nunca é montado, então não tem contêineres para executar em somente leitura",
+        "writableNeedsReadOnly": "--writable exige --read-only"
       },
       "gc": {
         "applied": "Coleta de lixo concluída: {{deleted}}/{{total}} commit(s) excluído(s)",
@@ -2230,13 +2234,22 @@
           "pidsMaxOption": "Teto de processos do repositório (pids.max), ou max para remover",
           "ramVolumeOption": "Tamanho do volume RAM do repositório em <mount>/.ram (p. ex. 8G, ou max para remover); o teto de memória deve ficar 1G acima",
           "clearLimitsOption": "Remover todos os limites e o volume RAM do repositório",
-          "forceOption": "Permitir um teto de memória abaixo do uso atual de memória do repositório"
+          "forceOption": "Permitir um teto de memória abaixo do uso atual de memória do repositório",
+          "egressOption": "Política de saída do fork: none, registry, open ou uma lista de hosts separada por vírgulas (o registry continua permitido)"
         },
         "limitsNeedRef": "As opções de limite aplicam-se a um único repositório: indique a ref dele (rdc repo policy set <ref> --memory-max 10G). A forma para a máquina inteira aceita apenas opções da política de tamanho",
         "limits": {
           "starting": "A aplicar os limites de \"{{repository}}\" em \"{{machine}}\"...",
           "completed": "Limites de \"{{repository}}\"",
           "failed": "A operação de limites falhou"
+        },
+        "egressNeedsRef": "--egress exige a ref de um repositório: uma política de saída pertence a um único fork",
+        "egressGrand": "\"{{name}}\" é um repositório grand; políticas de saída valem só para forks, então crie um fork com 'rdc repo fork' e defina a política nele",
+        "egress": {
+          "enforced": "Saída: {{policy}} (aplicada)",
+          "pending": "Saída: {{policy}} (aplicada quando o fork iniciar)",
+          "effective": "Saída: {{policy}}",
+          "unreadable": "Saída: ilegível ({{error}})"
         }
       },
       "promote": {
@@ -2579,6 +2592,61 @@
           "unreadable": "Não foi possível ler a saída de concessões da máquina"
         },
         "nothingToChange": "permission {{verb}} requer --root ou --path"
+      },
+      "freeze": {
+        "descriptionShort": "Congelar as gravações de um repositório atrás de uma resposta de manutenção 503",
+        "description": "Responde 503 nos hosts do repositório e pausa seus contêineres que gravam até 'rdc repo thaw' ou o descongelamento automático de --max. 'rdc repo status' mostra o congelamento.",
+        "maintenancePageOption": "Servir uma página de manutenção HTML junto com o 503",
+        "maxOption": "Descongelar automaticamente após esse tempo (por exemplo 45m; padrão 30m, no máximo 24h)",
+        "starting": "Congelando \"{{repository}}\" em \"{{machine}}\"...",
+        "completed": "\"{{repository}}\" congelado",
+        "failed": "Falha ao congelar",
+        "status": "Congelado desde {{since}}, descongelamento automático às {{until}}, {{paused}} contêiner(es) pausado(s)",
+        "statusPage": "Congelado desde {{since}} com página de manutenção, descongelamento automático às {{until}}, {{paused}} contêiner(es) pausado(s)",
+        "statusExpired": "Congelado desde {{since}}; o horário de descongelamento {{until}} já passou e a próxima reconciliação o descongela ({{paused}} contêiner(es) pausado(s))",
+        "hosts": "Hosts respondendo 503: {{hosts}}"
+      },
+      "thaw": {
+        "descriptionShort": "Descongelar um repositório congelado",
+        "description": "Retoma os contêineres que 'rdc repo freeze' pausou e restaura as rotas do repositório. Um repositório que não está congelado fica como está.",
+        "starting": "Descongelando \"{{repository}}\" em \"{{machine}}\"...",
+        "completed": "\"{{repository}}\" descongelado",
+        "failed": "Falha ao descongelar",
+        "notFrozen": "O repositório não estava congelado; nada mudou",
+        "resumed": "{{count}} contêiner(es) retomado(s) e rotas restauradas",
+        "missing": "Não retomados, não existem mais: {{containers}}"
+      },
+      "route": {
+        "descriptionShort": "Servir as rotas de um repositório grand a partir de um de seus forks",
+        "description": "Troca de rotas blue-green. 'switch' aponta as rotas públicas de um repositório grand (nomes de host, domínios próprios, portas TCP e UDP) para os contêineres correspondentes de um de seus forks, sem trocar dados; 'reset' as traz de volta. Os dois repositórios continuam rodando com seus próprios dados. 'rdc repo status' mostra a troca nos dois lados.",
+        "parentArgument": "Repositório grand cujas rotas mudam (nome, opcionalmente @machine)",
+        "statusParent": "Rotas apontadas para o fork \"{{fork}}\" desde {{since}}",
+        "statusFork": "Servindo as rotas de \"{{parent}}\" desde {{since}}",
+        "unmatched": "Serviços que o fork não executa mantêm o backend do pai: {{services}}",
+        "routerUnreachable": "O roteador não respondeu ({{error}}); ele aplica a troca na próxima atualização",
+        "routerPending": "O roteador ainda não aplicou a mudança para: {{services}}",
+        "switch": {
+          "descriptionShort": "Apontar as rotas de um repositório grand para um de seus forks",
+          "description": "Aponta cada rota do repositório grand para o contêiner do fork que executa o mesmo serviço. Nomes de host e certificados continuam sendo do pai; só os backends mudam, então voltar com 'rdc repo route reset' é uma única atualização do roteador. O fork precisa ser um fork deste repositório na mesma máquina, e os dois precisam estar em execução.",
+          "toOption": "Fork que assume as rotas (sua ref, por exemplo my-app:blue)",
+          "starting": "Apontando as rotas de \"{{repository}}\" para \"{{fork}}\" em \"{{machine}}\"...",
+          "completed": "Rotas de \"{{repository}}\" trocadas",
+          "failed": "Falha na troca de rotas",
+          "switched": "As rotas de \"{{parent}}\" agora são servidas por \"{{fork}}\" ({{count}} serviço(s) reescrito(s))",
+          "notFound": "O repositório \"{{name}}\" não está na configuração",
+          "parentIsFork": "\"{{name}}\" é um fork; uma troca de rotas move as rotas de um repositório grand",
+          "notAFork": "\"{{fork}}\" não é um fork de \"{{parent}}\"",
+          "otherMachine": "\"{{fork}}\" está em \"{{forkMachine}}\", não em \"{{machine}}\"; um único roteador serve os dois lados da troca, então o fork precisa estar na máquina do pai"
+        },
+        "reset": {
+          "descriptionShort": "Devolver as rotas de um repositório grand aos próprios contêineres",
+          "description": "Remove a troca de rotas do repositório grand para que seus próprios contêineres voltem a servir suas rotas. Um repositório sem troca fica como está.",
+          "starting": "Redefinindo as rotas de \"{{repository}}\" em \"{{machine}}\"...",
+          "completed": "Rotas de \"{{repository}}\" redefinidas",
+          "failed": "Falha ao redefinir as rotas",
+          "reset": "As rotas de \"{{parent}}\" voltaram a ser servidas pelos próprios contêineres",
+          "none": "Nenhuma troca de rotas estava registrada; nada mudou"
+        }
       }
     },
     "serve": {
