@@ -233,10 +233,19 @@ function validatePair({ lang, transcriptPath, timelinePath, errors }) {
 
   // Marker times belong to the cast, which every locale shares: a locale transcript whose `at`
   // differs from the English one replays windows of an older recording (review 292e26a5.1).
+  // A locale transcript with no English one has nothing to check its times against, so it fails
+  // rather than passing unchecked (review c791000a.2).
   const englishPath = path.join(TRANSCRIPT_DIR, 'en', path.basename(transcriptPath));
-  if (lang !== 'en' && fs.existsSync(englishPath)) {
+  const relativeTranscript = path.relative(ROOT, transcriptPath);
+  if (lang !== 'en' && !fs.existsSync(englishPath)) {
+    pushError(
+      errors,
+      relativeTranscript,
+      `has no English transcript (${path.relative(ROOT, englishPath)}) to check its marker times against.`,
+      'Remove the orphaned locale transcript, or restore the English one'
+    );
+  } else if (lang !== 'en') {
     const english = loadJson(englishPath);
-    const relativeTranscript = path.relative(ROOT, transcriptPath);
     for (let i = 0; i < Math.min(transcript.events.length, english.events.length); i += 1) {
       if (transcript.events[i].at !== english.events[i].at) {
         pushError(

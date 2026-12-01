@@ -112,6 +112,36 @@ describe('tutorial marker times across locales', () => {
     expect(res.stderr).toContain('steps[1].replayStartSec differs from events[1].at');
   });
 
+  it('CONTROL: fails a locale transcript whose English transcript is missing (review c791000a.2)', () => {
+    const root = mkTree([1, 4], [1, 4]);
+    fs.rmSync(path.join(root, 'src', 'data', 'tutorial-transcripts', 'en', 'C.json'));
+    fs.rmSync(path.join(root, 'src', 'data', 'tutorial-timeline', 'en', 'C.json'));
+    const res = node(root, 'validate-tutorial-audio.js');
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('has no English transcript');
+  });
+
+  it('extract skips a locale whose event ids do not match the English ones and leaves it as written (review c791000a.1)', () => {
+    const root = mkTree([1, 4], [1, 3]);
+    const file = path.join(root, 'src', 'data', 'tutorial-transcripts', 'de', 'C.json');
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    doc.events[1].id = 'C-09';
+    fs.writeFileSync(file, JSON.stringify(doc, null, 2));
+    const before = fs.readFileSync(file, 'utf8');
+    const res = node(root, 'extract-tutorial-events.js');
+    expect(res.status, res.stdout + res.stderr).toBe(0);
+    expect(res.stderr).toContain(
+      'Skipped src/data/tutorial-transcripts/de/C.json: its events do not match the English ids'
+    );
+    expect(fs.readFileSync(file, 'utf8')).toBe(before);
+    // A count mismatch is skipped the same way.
+    doc.events = doc.events.slice(0, 1);
+    fs.writeFileSync(file, JSON.stringify(doc, null, 2));
+    const short = node(root, 'extract-tutorial-events.js');
+    expect(short.stderr).toContain('Skipped src/data/tutorial-transcripts/de/C.json');
+    expect(JSON.parse(fs.readFileSync(file, 'utf8')).events).toHaveLength(1);
+  });
+
   it('extract carries the English marker times into the locale transcript and keeps its text', () => {
     const root = mkTree([1, 4], [1, 3]);
     const res = node(root, 'extract-tutorial-events.js');

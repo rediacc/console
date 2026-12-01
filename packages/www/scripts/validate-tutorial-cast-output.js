@@ -78,7 +78,8 @@ function findErrorInOutput(outputChunks) {
  * tokens are `rdt_` and root tokens `rdr_` plus hex (private/account api-token.service.ts,
  * types/root-api-token.ts); the assignment form catches any other value.
  */
-const CREDENTIAL_PATTERNS = [/\brd[tr]_[0-9a-f]{32,}/i, /\bREDIACC_TOKEN=\S/];
+// No leading word boundary on the token shape: a token glued to a word (`X_rdt_<hex>`) still counts.
+const CREDENTIAL_PATTERNS = [/rd[tr]_[0-9a-f]{32,}/i, /\bREDIACC_TOKEN=\S/];
 
 function findCredentialLeak(text) {
   for (const pattern of CREDENTIAL_PATTERNS) {
@@ -168,19 +169,24 @@ function validateCastFile(castFile, errors, expectFailLabels) {
   }
 
   const credential = findCredentialLeak(
-    lines
-      .slice(1)
-      .map((line) => {
-        try {
-          const event = JSON.parse(line);
-          if (!Array.isArray(event) || typeof event[2] !== 'string') return '';
+    stripAnsi(
+      lines
+        .slice(1)
+        .map((line) => {
+          let event;
+          try {
+            event = JSON.parse(line);
+          } catch {
+            // A line that is not JSON still ships in the published cast, so its raw text is scanned.
+            return `\n${line}\n`;
+          }
+          if (!Array.isArray(event) || typeof event[2] !== 'string') return `\n${line}\n`;
           // Output chunks join bare, so a token split across two writes is still seen; a marker is set apart so its label cannot run into the output beside it.
-          return event[1] === 'm' ? `\n${event[2]}\n` : stripAnsi(event[2]);
-        } catch {
-          return '';
-        }
-      })
-      .join('')
+          return event[1] === 'm' ? `\n${event[2]}\n` : event[2];
+        })
+        .join('')
+      // Escape sequences are stripped after the join, so one split across two writes cannot sit inside a token.
+    )
   );
   if (credential) {
     pushError(
@@ -396,6 +402,32 @@ function selftest() {
         [1, 'm', 'rdc repo list'],
         [1, 'o', `rdt_${'0a'.repeat(10)}`],
         [1, 'o', `${'0a'.repeat(22)}\n`],
+      ]),
+      true,
+    ],
+    [
+      'a token on a line that is not JSON still FAILS (review 157f5b9d.1)',
+      [
+        JSON.stringify({ version: 2, width: TUTORIAL_COLS, height: 32 }),
+        JSON.stringify([1, 'm', 'rdc repo list']),
+        `[1, "o", "rdt_${'0a'.repeat(32)}"`,
+      ].join('\n'),
+      true,
+    ],
+    [
+      'a token glued to a preceding word character still FAILS (review 157f5b9d.2)',
+      cast([
+        [1, 'm', 'rdc repo list'],
+        [1, 'o', `X_rdt_${'0a'.repeat(32)}\n`],
+      ]),
+      true,
+    ],
+    [
+      'an escape sequence split across two writes inside a token still FAILS (review 157f5b9d.3)',
+      cast([
+        [1, 'm', 'rdc repo list'],
+        [1, 'o', `rdt_${'0a'.repeat(10)}${ESC}[3`],
+        [1, 'o', `2m${'0a'.repeat(22)}\n`],
       ]),
       true,
     ],
