@@ -920,14 +920,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 14,
+      "open": 2,
+      "done": 15,
       "open_sigs": [
-        "0b3ac46a",
         "690f3b89",
         "98989793"
       ],
       "done_sigs": [
+        "0b3ac46a",
         "224aaf47",
         "35e344a1",
         "44bc4f8c",
@@ -4833,23 +4833,21 @@
       ]
     },
     "agent/plans/PLAN-tutorial-recorder-licence.md": {
-      "status": "proposed",
+      "status": "approved",
       "owner": "e0f36861",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 10,
+      "open": 8,
       "done": 0,
       "open_sigs": [
         "01c830e9",
-        "4e9bbed2",
-        "5a21251b",
-        "763cb4b2",
-        "7ac51121",
-        "84e15b9a",
-        "87f2d008",
-        "9f1d0364",
-        "9fbba32f",
-        "a759b037"
+        "21e0e6bc",
+        "52988126",
+        "5ca53a68",
+        "6187408e",
+        "8eff2c6a",
+        "e1fe5ee9",
+        "eb2c7e91"
       ],
       "done_sigs": []
     },

@@ -43,7 +43,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 3299 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 3300 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 127 plans done, 1653 of 2209 boxes done (74%).
+Promoted: 1 of 127 plans done, 1654 of 2209 boxes done (74%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -180,7 +180,7 @@ Promoted: 1 of 127 plans done, 1653 of 2209 boxes done (74%).
 | 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
 | 118 | PLAN-netaudit-cost.md | 7/11 | 4 open |
 | 119 | PLAN-ui-defect-classes.md | 15/17 | 2 open |
-| 120 | PLAN-cli-vocabulary.md | 14/17 | 3 open |
+| 120 | PLAN-cli-vocabulary.md | 15/17 | 2 open |
 | 121 | PLAN-ai-composer.md | 6/7 | 1 open |
 | 122 | PLAN-page-docs.md | 17/19 | 2 open |
 | 123 | PLAN-ai-context-feedback.md | 12/13 | 1 open |
@@ -343,7 +343,7 @@ Promoted: 1 of 127 plans done, 1653 of 2209 boxes done (74%).
 20. agent/plans/PLAN-multicluster-local-suite.md -- P2, proposed, not started, dep-blocked
 21. agent/plans/PLAN-portal-analytics.md -- P2, proposed, not started
 22. agent/plans/PLAN-stop-hook-retro-20261122.md -- P2, ready, not started
-23. agent/plans/PLAN-tutorial-recorder-licence.md -- P2, proposed, not started
+23. agent/plans/PLAN-tutorial-recorder-licence.md -- P2, approved, not started
 24. agent/plans/PLAN-www-funnel-truthfulness.md -- P2, proposed, not started
 25. agent/plans/PLAN-cncf-conformance.md -- P3, approved, not started
 26. agent/plans/PLAN-partner-sales-track.md -- P3, proposed, not started
