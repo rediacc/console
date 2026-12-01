@@ -10,6 +10,7 @@ import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { DEFAULTS } from '@rediacc/shared/config';
+import { assertHostKeyPinned } from '../../remote/host-key-policy.js';
 import type { SFTPClient, SFTPClientConfig } from '../../remote/sftp/index.js';
 import {
   createTempKnownHostsFile,
@@ -170,13 +171,18 @@ async function hasLocalRsync(): Promise<boolean> {
 }
 
 /**
- * ssh options for the rsync transport. A machine with recorded known_hosts lines is pinned: strict checking against only those lines. A machine with none keeps the unchecked transport, which is what the SFTP connection does for it too (`hostVerifier` is installed only when `knownHosts` is set, remote/sftp/client.ts), so a first `machine setup` is unchanged.
+ * ssh options for the rsync transport. A machine with recorded known_hosts lines is pinned: strict checking against only those lines. A machine with none keeps the unchecked transport on a laptop, which is what the SFTP connection does for it too (`hostVerifier` is installed only when `knownHosts` is set, remote/sftp/client.ts), so a first `machine setup` is unchanged. Inside an executor an unpinned machine is refused
+ * (remote/host-key-policy.ts), never sent over the unchecked transport.
  */
 export function buildDeltaSshOptions(
-  config: Pick<SFTPClientConfig, 'port'>,
+  config: Pick<SFTPClientConfig, 'port' | 'host'>,
   keyFilePath: string,
-  knownHostsPath: string | null
+  knownHostsPath: string | null,
+  env: NodeJS.ProcessEnv = process.env
 ): string {
+  if (knownHostsPath === null) {
+    assertHostKeyPinned({ host: config.host, port: config.port ?? DEFAULTS.SSH.PORT }, env);
+  }
   const hostKeyOptions =
     knownHostsPath === null
       ? ['-o StrictHostKeyChecking=no', '-o UserKnownHostsFile=/dev/null']

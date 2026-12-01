@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '8d4d5f2c1c0b56cf';
+export const CLI_CONTRACT_VERSION = '57c32c77a68687ac';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "8d4d5f2c1c0b56cf",
+  "version": "57c32c77a68687ac",
   "languages": [
     "ar",
     "de",
@@ -19603,6 +19603,10 @@ export const CLI_CONTRACT: CliContract = {
     {
       "code": "SSH_HANDSHAKE_TIMEOUT",
       "origin": "environment"
+    },
+    {
+      "code": "SSH_HOST_KEY_UNPINNED",
+      "origin": "user"
     },
     {
       "code": "SSH_REFUSED",

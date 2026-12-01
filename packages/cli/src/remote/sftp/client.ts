@@ -10,6 +10,7 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import type { FileEntry, SFTPWrapper } from 'ssh2';
 import { type ConnectConfig, Client as SSHClient } from 'ssh2';
 import { parseKnownHosts } from '../../utils/host-keys.js';
+import { assertHostKeyPinned } from '../host-key-policy.js';
 import type { FileInfo } from '../types/index.js';
 import { classifySshConnectFailure, SshConnectError } from './connect-error.js';
 import {
@@ -199,6 +200,18 @@ export class SFTPClient {
     const ssh = this.ssh;
     return new Promise((resolve, reject) => {
       const port = this.config.port ?? DEFAULTS.SSH.PORT;
+      // An executor connects only to a machine whose host key is pinned (host-key-policy.ts); refused before any socket opens.
+      try {
+        assertHostKeyPinned({
+          host,
+          port,
+          knownHosts: this.config.knownHosts,
+          machineName: this.config.machineName,
+        });
+      } catch (error) {
+        reject(error);
+        return;
+      }
       const readyTimeout = this.config.timeout ?? defaultReadyTimeoutMs();
       // ssh2 emits `connect` once the TCP socket is up; its absence is what separates an unanswered connect from a silent peer.
       let tcpConnected = false;
@@ -212,7 +225,7 @@ export class SFTPClient {
         keepaliveInterval: this.config.keepaliveInterval ?? DEFAULTS.SSH.KEEPALIVE_INTERVAL,
       };
 
-      // Add host-key verification when known_hosts entries are provided.
+      // Add host-key verification when known_hosts entries are provided (always, inside an executor).
       //
       // On rejection ssh2 emits a generic transport error, which historically surfaced as an opaque "Host denied (verification failed)". Capture the offered key here so the error handler below can say what actually changed, a mismatch has several very different causes and the operator needs the fingerprints to tell them apart.
       let offeredKey: string | undefined;

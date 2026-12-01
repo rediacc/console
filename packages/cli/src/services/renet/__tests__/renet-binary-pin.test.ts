@@ -92,7 +92,7 @@ describe('deltaSyncBinary host-key pinning', () => {
   });
 
   it('no recorded key keeps the unchecked transport, as the SFTP path does', () => {
-    const opts = buildDeltaSshOptions({ port: 22 }, '/k', null);
+    const opts = buildDeltaSshOptions({ port: 22, host: '10.0.0.5' }, '/k', null, {});
     expect(opts).toContain('StrictHostKeyChecking=no');
     expect(opts).toContain('UserKnownHostsFile=/dev/null');
   });
@@ -157,7 +157,11 @@ describe.skipIf(!haveOpenSsh)('real OpenSSH with the built options', () => {
       const attempt = (n: string) => {
         const kh = path.join(dir, `kh-${n}`);
         fs.writeFileSync(kh, line(n), { mode: 0o600 });
-        const opts = buildDeltaSshOptions({ port }, path.join(dir, 'client'), kh);
+        const opts = buildDeltaSshOptions(
+          { port, host: '127.0.0.1' },
+          path.join(dir, 'client'),
+          kh
+        );
         const argv = opts.replaceAll('"', '').split(' ').filter(Boolean);
         return () =>
           execFileSync('ssh', [...argv, `${os.userInfo().username}@127.0.0.1`, 'true'], {

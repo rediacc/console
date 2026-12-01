@@ -1,5 +1,5 @@
 {
-  "version": "8d4d5f2c1c0b56cf",
+  "version": "57c32c77a68687ac",
   "languages": [
     "ar",
     "de",
@@ -19595,6 +19595,10 @@
     {
       "code": "SSH_HANDSHAKE_TIMEOUT",
       "origin": "environment"
+    },
+    {
+      "code": "SSH_HOST_KEY_UNPINNED",
+      "origin": "user"
     },
     {
       "code": "SSH_REFUSED",

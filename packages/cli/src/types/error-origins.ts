@@ -39,6 +39,8 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   SSH_REFUSED: 'environment',
   SSH_HANDSHAKE_TIMEOUT: 'environment',
   SSH_AUTH_FAILED: 'user',
+  // An executor refused a machine with no pinned host key: the operator pins it (`rdc machine scan-keys`).
+  SSH_HOST_KEY_UNPINNED: 'user',
   LICENSE_REQUIRED: 'user',
   FREE_LICENSE_NO_BACKUP: 'user',
   FEEDBACK_DAILY_LIMIT: 'user',

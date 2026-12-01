@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { DEFAULTS } from '@rediacc/shared/config';
-import type { Client as SSHClient, ConnectConfig } from 'ssh2';
+import type { ConnectConfig, Client as SSHClient } from 'ssh2';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { seamedSftpClient } from '../../__tests__/sftp-client-seam.js';
 import {
@@ -38,8 +38,15 @@ function recordingClient(seen: ConnectConfig[]): () => SSHClient {
   };
 }
 
-/** An IPv4 literal with no configured IPv6, so the unreachable connect is not retried. */
-const base = { host: '192.0.2.10', port: 22, username: 'u', privateKey };
+/** An IPv4 literal with no configured IPv6, so the unreachable connect is not retried. Pinned, as an executor requires (remote/host-key-policy.ts). */
+const base = {
+  host: '192.0.2.10',
+  port: 22,
+  username: 'u',
+  privateKey,
+  knownHosts:
+    '192.0.2.10 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICrdYxwn02/Fqco8Pn6DTkW6dG2yogjIOe4K1bxuw06f',
+};
 
 async function failedConnect(client: SFTPClient): Promise<SshConnectError> {
   const error = await client.connect().then(
