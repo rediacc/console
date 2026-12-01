@@ -298,6 +298,13 @@ TEOF
         local base
         base="$(basename "$script" .sh)"
         log_step "Recording on bridge: $base"
+        # Each recording starts with no executor daemon left by the one before it. The
+        # bridge has 1 GiB (renet opsconfig membudget.go bridgeMemoryMB) and every
+        # daemon holds about 150 MB for its five-minute idle window, so two left over
+        # from tutorial-monitoring got tutorial-backup-restore's two parallel
+        # `rdc machine setup` runs OOM-killed (2026-12-01). A CI shard starts clean.
+        # The bracket keeps the pattern from matching the remote shell running it.
+        _bridge_ssh 'pkill -u "$(id -un)" -f "[r]dc executor-daemon run" || true'
         # No TUTORIAL_RDC_CMD: use the real rdc in the bridge PATH (setting it to
         # "rdc" would self-recurse — guarded in tutorial-helpers.sh regardless).
         if ! _bridge_ssh "cd /tmp/rec && set -a && . /tmp/rec/.licence.env && set +a && \
