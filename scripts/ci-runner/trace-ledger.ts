@@ -180,13 +180,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 2.9,
   },
   'check:ci-account-server': {
-    tracedAt: '2026-12-01T04:26Z',
-    tree: 'c76440de69c79088b510abd60f179b2a105e14da',
+    tracedAt: '2026-12-01T12:04Z',
+    tree: 'deb3607a62e31e347e12af897c8a6c443870c358',
     verdict: 'paths',
-    reads: 670,
+    reads: 673,
     listed: 94,
-    coveragePct: 6.2,
-    seconds: 546.4,
+    coveragePct: 5.9,
+    seconds: 493.9,
   },
   'check:ci-actionlint': {
     tracedAt: '2026-11-29T18:17Z',
