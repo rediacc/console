@@ -18,6 +18,15 @@ export const AI_ASK_USER_TOOL = 'ask_user';
 /** The code of an answer to a question card another answer already claimed. */
 export const AI_QUESTION_ANSWERED = 'AI_QUESTION_ANSWERED';
 
+/**
+ * The code of an answer to an approver card another team admin already answered
+ * (PLAN-ai-security-fixes-mobile Design H3); a plain card keeps {@link AI_QUESTION_ANSWERED}.
+ */
+export const FIX_QUESTION_ANSWERED = 'FIX_QUESTION_ANSWERED';
+
+/** The code of an answer to an approver card from someone who is not a team admin of the team. */
+export const FIX_QUESTION_APPROVER_REQUIRED = 'FIX_QUESTION_APPROVER_REQUIRED';
+
 /** The most questions one card asks. */
 export const AI_QUESTIONS_MAX = 4;
 
@@ -48,6 +57,8 @@ const AiQuestionOptionSchema = z.strictObject({
   description: z.string().max(AI_QUESTION_DESCRIPTION_MAX).optional(),
   /** The option the model recommends; the card marks it. */
   recommended: z.boolean().optional(),
+  /** On a data-loss step question, the option that lets the step run (accepting the stated loss). */
+  proceed: z.literal(true).optional(),
 });
 
 /** One question: a short header, the question, two to four options, one pick or several. */
@@ -61,9 +72,31 @@ export const AiQuestionSchema = z
       .max(AI_QUESTION_OPTIONS_MAX),
     /** Several options may be picked together. */
     multiSelect: z.boolean().optional(),
+    /**
+     * Only a team admin of the conversation's team (or an org owner or admin) may answer: a
+     * strategy, an approval scope, a data-loss step or a skip (PLAN-ai-security-fixes-mobile
+     * Design H3). A card is an approver card when any of its questions is.
+     */
+    approver: z.boolean().optional(),
+    /**
+     * The fix plan step a data-loss question asks about (shared advisory `fixStepDigest`); its
+     * answer is what clears that step's data-loss hold. Only an approver question carries one.
+     */
+    stepDigest: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional(),
   })
   .refine((q) => new Set(q.options.map((o) => o.label)).size === q.options.length, {
     message: 'each option of a question needs its own label',
+    path: ['options'],
+  })
+  .refine((q) => q.stepDigest === undefined || q.approver === true, {
+    message: 'a data-loss step question must be an approver question',
+    path: ['stepDigest'],
+  })
+  .refine((q) => q.options.filter((o) => o.proceed === true).length <= 1, {
+    message: 'a question marks at most one option as proceed',
     path: ['options'],
   });
 
@@ -73,6 +106,11 @@ export type { AiQuestion };
 
 /** The questions of one card. */
 export const AiQuestionsSchema = z.array(AiQuestionSchema).min(1).max(AI_QUESTIONS_MAX);
+
+/** Whether a card is routed to the approver: any of its questions is. */
+export function isApproverCard(questions: readonly Pick<AiQuestion, 'approver'>[]): boolean {
+  return questions.some((q) => q.approver === true);
+}
 
 /** The input of the `ask_user` tool. */
 export const AskUserInputSchema = z.strictObject({ questions: AiQuestionsSchema });
@@ -140,6 +178,25 @@ export const AiQuestionAnswerRecordSchema = AiAskedQuestionsSchema.extend({
 type AiQuestionAnswerRecord = z.infer<typeof AiQuestionAnswerRecordSchema>;
 
 export type { AiQuestionAnswerRecord };
+
+/**
+ * The data-loss step an answered card lets run: the step digest of its approver question whose
+ * answer picked the option marked `proceed`, or null when the card asks about no step or the answer
+ * declined, skipped or wrote its own answer instead.
+ */
+export function proceedStepDigest(
+  record: Pick<AiQuestionAnswerRecord, 'questions' | 'answers'>
+): string | null {
+  for (const [index, question] of record.questions.entries()) {
+    if (question.stepDigest === undefined || question.approver !== true) continue;
+    const proceed = question.options.find((o) => o.proceed === true)?.label;
+    const answer = record.answers[index];
+    if (proceed !== undefined && answer && !answer.skipped && answer.selected.includes(proceed)) {
+      return question.stepDigest;
+    }
+  }
+  return null;
+}
 
 /** The words one answer reads as: its picks and free text, or `skipped`. */
 function answerWords(answer: AiQuestionAnswer): string {
