@@ -1,19 +1,19 @@
-## SESSION d778be9d 2026-12-01T15:28:42Z
+## SESSION d778be9d 2026-12-01T16:53:50Z
 
 ## Next action
-1. Land wave 2 of PLAN-ai-security-fixes-mobile as each writer reports (spot-check, submodule picks first, renumber any migration after 0148 with an increasing journal when, tests on the landed tree, gitlink commit, tick with DEPS-WAIVED, gc --id): FN2 ad0324b66a4cd4172 lease -159 (migration 0149; then land held AD3 account 40a39686 lease -160, #e7e3730d), CL1 a02ee7f0016e9ad91 -161, RV1 a5de729b0b498a1ac -162, RV2 a210f02768f78aeb5 -163, RV3 a7ba4c2e19afa4a83 -164, RV4 a2291ce472a377a0e -165, PU1 ad56b56d63a99361e -167; config-plane console fix ad77321bd23cbd232 -168 (#446b12ca). Then vm:check -- --changed for the renet changes.
-2. Fable security design afcca49107becc7ca for secret-showing and access-changing console commands: when it reports, ask the operator (examples already given) before building.
-3. Wave 3 of the plan after wave 2 lands (BS1-3, UW1-3, SL1-2, AD4-7, FX1-2, PU2, MO3-4, FB1 done); retry refused ticks LG1/BK1/FB0/FB1 (#5fa529d3); Enterprise License: fix only its reference to the removed Terms cap (keep its cap).
+1. LAND wave 2 (all writers reported; leases kept): account first in this order: FN2 7934884b (lease -159, migration 0149), AD3 40a39686 (-160), PU1 3ec6300b (-167, migration 0150) + console 7320849c56 + wire registerPushHandlers into MO2 sw.ts, config fix 12c993b2 (-168) + console de38838750 0e5d2f3ee6; console CL1 144a38d0ad (-161); renet RV2 bd7656a7 (-163), RV3 06e3fa3c (-164), RV4 d6de1ef7 f7352b00 (-165): expect conflicts in renet i18n hashes.json, functions/commands/repository.go, tiermap.go, cmd/renet/repository_fork.go, repository_status.go; regenerate renet hashes with `renet i18n generate-hashes` (scratch binary), then `functions generate-types` into packages/shared/src/renet-contract/data and check:ci-renet-types/tiers; add pkg/egress and pkg/proxy/routeswitch to CI shard manifests. Then vm:check -- --changed.
+2. FN2 note: 4 Terms tests fail (free-license, terms-gate x2, terms-notice) after LG3's new Terms version: fix tests/dates.
+3. Wave 3 + RV6 (CLI verbs repo freeze/thaw, route switch/reset, policy --egress, fork --read-only; contract regen); secrets console design build after the hardening investigation (#1eca565b + new item); Enterprise License reference fix; retry ticks #5fa529d3; tick FN2/AD2/AD3/CL1/RV1-4/PU1/MO2 after landing (DEPS-WAIVED).
 4. Then ci:quick, review-commit, push PR #607.
 
 ## Big pieces
-PLAN-ai-security-fixes-mobile waves; PR #607 push.
+PLAN-ai-security-fixes-mobile; PR #607 push.
 
 ## Owed ticks
-LG1 bc7a43eb, BK1 50964576, FB0 abe9b5c5, FB1 0fb04492 (landed b847bdaef1, f5b6dbd59d).
+LG1 BK1 FB0 FB1 (#5fa529d3); wave 2 boxes after landing.
 
 ## Overnight
-2026-12-01 late afternoon: wave 1 landed: FN1 b069d581+cdea52a576, AD1 3b02c517cb, LG3 88226092, LG1+BK1 b847bdaef1 (migrations 0147 consent, 0148 backup reason), FB0/FB1 f5b6dbd59d, MO1 7d80840eee, MO2 202b96d64c; RV0 finding in plan Context 16.
+2026-12-01 evening: wave 1 landed; RV1 998d587046; MO2 202b96d64c; operator rulings recorded (#1bb3ca36, secrets item).
 
 ## Armed
 #0f42f15e fired (NOT-BEFORE 2026-12-01T00:00Z): rotation command via bws_env --profile rotation; run it or record why not.
