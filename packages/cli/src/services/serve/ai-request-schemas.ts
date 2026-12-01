@@ -1,6 +1,11 @@
 /** The request bodies of the serve AI routes (ai-routes.ts), and the id shape every route body shares. */
 import { EFFORT_LEVELS } from '@rediacc/shared/ai';
-import { AI_AUTHOR_NAME_MAX, AI_RUN_SUMMARY_MAX } from '@rediacc/shared/ai/seal';
+import {
+  AI_CHAT_REPLY_ERROR_FIELDS,
+  AI_CHAT_RUN_FIELDS,
+  AI_CHAT_RUNS_MAX,
+} from '@rediacc/shared/ai/chat-request';
+import { AI_AUTHOR_NAME_MAX } from '@rediacc/shared/ai/seal';
 import { AiSuggestionsSchema } from '@rediacc/shared/ai/suggestion';
 import { AI_USER_RUNS_MAX, AiUserRunSchema } from '@rediacc/shared/ai/user-run';
 import { z } from 'zod';
@@ -51,33 +56,17 @@ const ProfileNameSchema = z.string().min(1).max(128);
  * reach the principal the tools run as.
  */
 /**
- * One command an earlier assistant reply ran, as the page knows it: from the turn it streamed (the
- * tool name) or from the stored reply (the contract path). The model reads it as a record that the
- * command really ran, since the history carries text only (context-trim.ts `runRecordOf`).
+ * One command an earlier assistant reply ran, and why a reply failed: the shared history fields
+ * (shared `ai/chat-request.ts`), not strict here, so a field a newer account relays is dropped.
  */
-const ChatRunSchema = z.object({
-  toolCallId: z.string().min(1).max(200),
-  pathKey: z.string().min(1).max(200).optional(),
-  tool: z.string().min(1).max(200).optional(),
-  /** The command line the page showed for it, which the stored reply keeps. */
-  commandLine: z.string().min(1).max(4000).optional(),
-  ok: z.boolean().optional(),
-  rows: z.number().int().nonnegative().optional(),
-  /** The bounded first lines of its result, from the turn it streamed or the stored reply. */
-  summary: z.string().min(1).max(AI_RUN_SUMMARY_MAX).optional(),
-});
-
-/** Why an earlier assistant reply failed, as its stream's `error` event said. */
-const ChatReplyErrorSchema = z.object({
-  code: z.string().min(1).max(100).optional(),
-  message: z.string().max(2000),
-});
+const ChatRunSchema = z.object(AI_CHAT_RUN_FIELDS);
+const ChatReplyErrorSchema = z.object(AI_CHAT_REPLY_ERROR_FIELDS);
 
 const ChatMessageSchema = z.object({
   role: z.enum(['user', 'assistant']),
   content: z.string().max(MAX_MESSAGE_CHARS),
   /** The commands an assistant reply ran (at most the 12 tool steps of a turn, with headroom). */
-  runs: z.array(ChatRunSchema).max(50).optional(),
+  runs: z.array(ChatRunSchema).max(AI_CHAT_RUNS_MAX).optional(),
   /** Set on an assistant reply that failed; its content is what streamed before the failure. */
   error: ChatReplyErrorSchema.optional(),
   /** The next commands an assistant reply offered (its `suggest` event, or its stored body). */
