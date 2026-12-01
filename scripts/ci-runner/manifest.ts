@@ -19619,7 +19619,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/shared/**',
       'packages/www/public/assets/tutorials/**',
       'packages/www/public/install.sh',
-      'packages/www/public/search-index-*.json',
+      'packages/www/public/search-index*.json',
       'packages/www/src/content/docs/**',
       'packages/www/src/data/account-onboarding.json',
       'packages/www/src/i18n/**',
