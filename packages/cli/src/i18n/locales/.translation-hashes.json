@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3484,
-    "sourceCommit": "08c28a79e7923cb655d17d34b61f32902159daf4"
+    "keyCount": 3490,
+    "sourceCommit": "bd512cea644e553d4ebb2a6952a086f69806987e"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -1844,6 +1844,7 @@
     "commands.repo.fork.detachOption": "aa4a12af",
     "commands.repo.fork.examples.andStart": "c0ece7f8",
     "commands.repo.fork.examples.basic": "3035a4f8",
+    "commands.repo.fork.examples.readOnly": "a46e0742",
     "commands.repo.fork.failed": "b6deb539",
     "commands.repo.fork.immutableOption": "0c1e5b09",
     "commands.repo.fork.immutableReadOnlyConflict": "e346a37c",
@@ -1861,6 +1862,7 @@
     "commands.repo.freeze.completed": "9f488bc3",
     "commands.repo.freeze.description": "616172a7",
     "commands.repo.freeze.descriptionShort": "78c92698",
+    "commands.repo.freeze.examples.maintenance": "fad7fbd1",
     "commands.repo.freeze.failed": "d1523e0d",
     "commands.repo.freeze.hosts": "e16c696e",
     "commands.repo.freeze.maintenancePageOption": "d51d9daf",
@@ -2000,6 +2002,7 @@
     "commands.repo.policy.set.description": "2a1e3f15",
     "commands.repo.policy.set.descriptionShort": "2f8b0af0",
     "commands.repo.policy.set.egressOption": "747f1f2e",
+    "commands.repo.policy.set.examples.egress": "5c595acb",
     "commands.repo.policy.set.forceOption": "952728a3",
     "commands.repo.policy.set.growStepOption": "102deafa",
     "commands.repo.policy.set.growThresholdOption": "1e088b56",
@@ -2156,6 +2159,7 @@
     "commands.repo.route.reset.completed": "c53cd0dd",
     "commands.repo.route.reset.description": "390983cb",
     "commands.repo.route.reset.descriptionShort": "44a96e02",
+    "commands.repo.route.reset.examples.basic": "bf3e2bb9",
     "commands.repo.route.reset.failed": "fb0fec5f",
     "commands.repo.route.reset.none": "bb737934",
     "commands.repo.route.reset.reset": "41cc0c68",
@@ -2167,6 +2171,7 @@
     "commands.repo.route.switch.completed": "d4698309",
     "commands.repo.route.switch.description": "6918f0d8",
     "commands.repo.route.switch.descriptionShort": "e2756ba6",
+    "commands.repo.route.switch.examples.basic": "7e8f9e14",
     "commands.repo.route.switch.failed": "c311e21c",
     "commands.repo.route.switch.notAFork": "5872afed",
     "commands.repo.route.switch.notFound": "17704e15",
@@ -2216,6 +2221,7 @@
     "commands.repo.thaw.completed": "f0603876",
     "commands.repo.thaw.description": "4cf03a7a",
     "commands.repo.thaw.descriptionShort": "324fa394",
+    "commands.repo.thaw.examples.basic": "f984fabc",
     "commands.repo.thaw.failed": "6ca96de8",
     "commands.repo.thaw.missing": "5bed4139",
     "commands.repo.thaw.notFrozen": "fa16fff9",

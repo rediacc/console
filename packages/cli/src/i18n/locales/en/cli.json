@@ -1298,7 +1298,8 @@
         "noWaitOption": "With --up: return once containers are started; health checks continue in the background (ideal for throwaway forks)",
         "examples": {
           "basic": "Fork a repository under a new tag.",
-          "andStart": "Fork a repository and start the fork right away."
+          "andStart": "Fork a repository and start the fork right away.",
+          "readOnly": "Fork a repository whose containers run on a read-only view of its data."
         },
         "readOnlyOption": "Run the fork's containers on a read-only view of its data",
         "writableOption": "With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into a tmpfs overlay dropped when the fork's daemon stops (repeatable)",
@@ -1442,7 +1443,10 @@
           "ramVolumeOption": "Size of the repository's RAM volume at <mount>/.ram (e.g. 8G, or max to remove); the memory cap must stay 1G above it",
           "clearLimitsOption": "Remove every limit and the RAM volume of the repository",
           "forceOption": "Allow a memory cap below the repository's current memory use",
-          "egressOption": "Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)"
+          "egressOption": "Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)",
+          "examples": {
+            "egress": "Let a fork reach only the container registry."
+          }
         },
         "get": {
           "description": "Show the stored machine default, the repository override (with a ref), and the effective merged policy the maintainer acts on",
@@ -1864,7 +1868,10 @@
         "status": "Frozen since {{since}}, self-thaw at {{until}}, {{paused}} container(s) paused",
         "statusPage": "Frozen since {{since}} with a maintenance page, self-thaw at {{until}}, {{paused}} container(s) paused",
         "statusExpired": "Frozen since {{since}}; the self-thaw time {{until}} has passed and the next reconcile thaws it ({{paused}} container(s) paused)",
-        "hosts": "Hosts answering 503: {{hosts}}"
+        "hosts": "Hosts answering 503: {{hosts}}",
+        "examples": {
+          "maintenance": "Freeze a repository's writes behind a maintenance page, thawing by itself after 45 minutes."
+        }
       },
       "thaw": {
         "descriptionShort": "Thaw a frozen repository",
@@ -1874,7 +1881,10 @@
         "failed": "Thaw failed",
         "notFrozen": "The repository was not frozen; nothing changed",
         "resumed": "Resumed {{count}} container(s) and restored the routes",
-        "missing": "Not resumed, no longer present: {{containers}}"
+        "missing": "Not resumed, no longer present: {{containers}}",
+        "examples": {
+          "basic": "Thaw a frozen repository."
+        }
       },
       "route": {
         "descriptionShort": "Serve a grand repository's routes from one of its forks",
@@ -1896,7 +1906,10 @@
           "notFound": "Repository \"{{name}}\" is not in the config",
           "parentIsFork": "\"{{name}}\" is a fork; a route switch moves the routes of a grand repository",
           "notAFork": "\"{{fork}}\" is not a fork of \"{{parent}}\"",
-          "otherMachine": "\"{{fork}}\" lives on \"{{forkMachine}}\", not on \"{{machine}}\"; one router serves both sides of a switch, so the fork must be on the parent's machine"
+          "otherMachine": "\"{{fork}}\" lives on \"{{forkMachine}}\", not on \"{{machine}}\"; one router serves both sides of a switch, so the fork must be on the parent's machine",
+          "examples": {
+            "basic": "Serve a repository's routes from one of its forks."
+          }
         },
         "reset": {
           "descriptionShort": "Point a grand repository's routes back at its own containers",
@@ -1905,7 +1918,10 @@
           "completed": "Reset the routes of \"{{repository}}\"",
           "failed": "Route reset failed",
           "reset": "Routes of \"{{parent}}\" served by its own containers again",
-          "none": "No route switch was recorded; nothing changed"
+          "none": "No route switch was recorded; nothing changed",
+          "examples": {
+            "basic": "Point a repository's routes back at the repository itself."
+          }
         }
       }
     },

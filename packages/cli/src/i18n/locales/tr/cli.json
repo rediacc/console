@@ -2092,7 +2092,8 @@
         "detachOption": "--up ile: konteynerler başlar başlamaz döner; sağlık kontrolleri arka planda devam eder (kullan-at çatallar için ideal)",
         "examples": {
           "andStart": "Bir depoyu çatalla ve çatalı hemen başlat.",
-          "basic": "Bir depoyu yeni bir etiket altında çatalla."
+          "basic": "Bir depoyu yeni bir etiket altında çatalla.",
+          "readOnly": "Konteynerleri verilerini salt okunur gören bir depo fork'u oluşturun."
         },
         "failed": "Çatal oluşturma başarısız",
         "immutableOption": "Çatalı salt okunur olarak işaretler: bağlanmayı reddeder ve görüntüsünü kalıcı olarak bayt düzeyinde sabit tutar (makineler arası delta push için dondurulmuş bir commit/temel)",
@@ -2235,7 +2236,10 @@
           "ramVolumeOption": "Deponun <mount>/.ram konumundaki RAM biriminin boyutu (örn. 8G, kaldırmak için max); bellek üst sınırı bunun en az 1G üzerinde kalmalıdır",
           "clearLimitsOption": "Deponun tüm sınırlarını ve RAM birimini kaldır",
           "forceOption": "Deponun mevcut bellek kullanımının altında bir bellek üst sınırına izin ver",
-          "egressOption": "Çatalın çıkış politikası: none, registry, open ya da virgülle ayrılmış bir ana makine listesi (registry izinli kalır)"
+          "egressOption": "Çatalın çıkış politikası: none, registry, open ya da virgülle ayrılmış bir ana makine listesi (registry izinli kalır)",
+          "examples": {
+            "egress": "Bir fork'un yalnızca konteyner kayıt defterine erişmesine izin verin."
+          }
         },
         "limitsNeedRef": "Sınır bayrakları tek bir depoya uygulanır: deponun ref değerini verin (rdc repo policy set <ref> --memory-max 10G). Makine genelindeki biçim yalnızca boyut ilkesi bayraklarını alır",
         "limits": {
@@ -2604,7 +2608,10 @@
         "status": "{{since}} zamanından beri donuk, {{until}} zamanında kendiliğinden çözülecek, {{paused}} konteyner duraklatıldı",
         "statusPage": "{{since}} zamanından beri bakım sayfasıyla donuk, {{until}} zamanında kendiliğinden çözülecek, {{paused}} konteyner duraklatıldı",
         "statusExpired": "{{since}} zamanından beri donuk; çözülme zamanı {{until}} geçti, bir sonraki uzlaştırma çözecek ({{paused}} konteyner duraklatıldı)",
-        "hosts": "503 yanıtı veren ana makineler: {{hosts}}"
+        "hosts": "503 yanıtı veren ana makineler: {{hosts}}",
+        "examples": {
+          "maintenance": "Bir deponun yazmalarını bakım sayfasının arkasında dondurun; 45 dakika sonra kendiliğinden çözülür."
+        }
       },
       "thaw": {
         "descriptionShort": "Dondurulmuş bir depoyu çözer",
@@ -2614,7 +2621,10 @@
         "failed": "Çözme başarısız oldu",
         "notFrozen": "Depo donuk değildi; hiçbir şey değişmedi",
         "resumed": "{{count}} konteyner sürdürüldü ve rotalar geri yüklendi",
-        "missing": "Sürdürülmedi, artık mevcut değil: {{containers}}"
+        "missing": "Sürdürülmedi, artık mevcut değil: {{containers}}",
+        "examples": {
+          "basic": "Dondurulmuş bir depoyu çözün."
+        }
       },
       "route": {
         "descriptionShort": "Bir grand deponun rotalarını çatallarından birinden sunar",
@@ -2636,7 +2646,10 @@
           "notFound": "\"{{name}}\" deposu yapılandırmada yok",
           "parentIsFork": "\"{{name}}\" bir çatal; rota geçişi bir grand deponun rotalarını taşır",
           "notAFork": "\"{{fork}}\", \"{{parent}}\" deposunun çatalı değil",
-          "otherMachine": "\"{{fork}}\", \"{{machine}}\" üzerinde değil \"{{forkMachine}}\" üzerinde; geçişin iki tarafını tek bir yönlendirici sunar, bu yüzden çatal üst deponun makinesinde olmalıdır"
+          "otherMachine": "\"{{fork}}\", \"{{machine}}\" üzerinde değil \"{{forkMachine}}\" üzerinde; geçişin iki tarafını tek bir yönlendirici sunar, bu yüzden çatal üst deponun makinesinde olmalıdır",
+          "examples": {
+            "basic": "Bir deponun rotalarını fork'larından birinden sunun."
+          }
         },
         "reset": {
           "descriptionShort": "Bir grand deponun rotalarını kendi konteynerlerine geri yönlendirir",
@@ -2645,7 +2658,10 @@
           "completed": "\"{{repository}}\" rotaları sıfırlandı",
           "failed": "Rota sıfırlama başarısız oldu",
           "reset": "\"{{parent}}\" rotaları yeniden kendi konteynerleri tarafından sunuluyor",
-          "none": "Kayıtlı bir rota geçişi yoktu; hiçbir şey değişmedi"
+          "none": "Kayıtlı bir rota geçişi yoktu; hiçbir şey değişmedi",
+          "examples": {
+            "basic": "Bir deponun rotalarını yeniden deponun kendisine yönlendirin."
+          }
         }
       }
     },

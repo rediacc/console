@@ -2092,7 +2092,8 @@
         "detachOption": "Com --up: retorna assim que os contêineres iniciam; os healthchecks continuam em segundo plano (ideal para forks descartáveis)",
         "examples": {
           "andStart": "Faz fork de um repositório e arranca o fork de imediato.",
-          "basic": "Faz fork de um repositório com uma nova tag."
+          "basic": "Faz fork de um repositório com uma nova tag.",
+          "readOnly": "Criar um fork de um repositório cujos contêineres veem os dados apenas para leitura."
         },
         "failed": "Falha na criação do fork",
         "immutableOption": "Marca o fork como somente leitura: ele recusa a montagem e mantém sua imagem estável em nível de bytes para sempre (um commit/base congelado para o delta push entre máquinas)",
@@ -2235,7 +2236,10 @@
           "ramVolumeOption": "Tamanho do volume RAM do repositório em <mount>/.ram (p. ex. 8G, ou max para remover); o teto de memória deve ficar 1G acima",
           "clearLimitsOption": "Remover todos os limites e o volume RAM do repositório",
           "forceOption": "Permitir um teto de memória abaixo do uso atual de memória do repositório",
-          "egressOption": "Política de saída do fork: none, registry, open ou uma lista de hosts separada por vírgulas (o registry continua permitido)"
+          "egressOption": "Política de saída do fork: none, registry, open ou uma lista de hosts separada por vírgulas (o registry continua permitido)",
+          "examples": {
+            "egress": "Permitir que um fork acesse apenas o registro de contêineres."
+          }
         },
         "limitsNeedRef": "As opções de limite aplicam-se a um único repositório: indique a ref dele (rdc repo policy set <ref> --memory-max 10G). A forma para a máquina inteira aceita apenas opções da política de tamanho",
         "limits": {
@@ -2604,7 +2608,10 @@
         "status": "Congelado desde {{since}}, descongelamento automático às {{until}}, {{paused}} contêiner(es) pausado(s)",
         "statusPage": "Congelado desde {{since}} com página de manutenção, descongelamento automático às {{until}}, {{paused}} contêiner(es) pausado(s)",
         "statusExpired": "Congelado desde {{since}}; o horário de descongelamento {{until}} já passou e a próxima reconciliação o descongela ({{paused}} contêiner(es) pausado(s))",
-        "hosts": "Hosts respondendo 503: {{hosts}}"
+        "hosts": "Hosts respondendo 503: {{hosts}}",
+        "examples": {
+          "maintenance": "Congelar as gravações de um repositório atrás de uma página de manutenção, descongelando sozinho após 45 minutos."
+        }
       },
       "thaw": {
         "descriptionShort": "Descongelar um repositório congelado",
@@ -2614,7 +2621,10 @@
         "failed": "Falha ao descongelar",
         "notFrozen": "O repositório não estava congelado; nada mudou",
         "resumed": "{{count}} contêiner(es) retomado(s) e rotas restauradas",
-        "missing": "Não retomados, não existem mais: {{containers}}"
+        "missing": "Não retomados, não existem mais: {{containers}}",
+        "examples": {
+          "basic": "Descongelar um repositório congelado."
+        }
       },
       "route": {
         "descriptionShort": "Servir as rotas de um repositório grand a partir de um de seus forks",
@@ -2636,7 +2646,10 @@
           "notFound": "O repositório \"{{name}}\" não está na configuração",
           "parentIsFork": "\"{{name}}\" é um fork; uma troca de rotas move as rotas de um repositório grand",
           "notAFork": "\"{{fork}}\" não é um fork de \"{{parent}}\"",
-          "otherMachine": "\"{{fork}}\" está em \"{{forkMachine}}\", não em \"{{machine}}\"; um único roteador serve os dois lados da troca, então o fork precisa estar na máquina do pai"
+          "otherMachine": "\"{{fork}}\" está em \"{{forkMachine}}\", não em \"{{machine}}\"; um único roteador serve os dois lados da troca, então o fork precisa estar na máquina do pai",
+          "examples": {
+            "basic": "Servir as rotas de um repositório a partir de um de seus forks."
+          }
         },
         "reset": {
           "descriptionShort": "Devolver as rotas de um repositório grand aos próprios contêineres",
@@ -2645,7 +2658,10 @@
           "completed": "Rotas de \"{{repository}}\" redefinidas",
           "failed": "Falha ao redefinir as rotas",
           "reset": "As rotas de \"{{parent}}\" voltaram a ser servidas pelos próprios contêineres",
-          "none": "Nenhuma troca de rotas estava registrada; nada mudou"
+          "none": "Nenhuma troca de rotas estava registrada; nada mudou",
+          "examples": {
+            "basic": "Apontar as rotas de um repositório de volta para ele mesmo."
+          }
         }
       }
     },

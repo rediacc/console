@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '825537ccdd4d77dc';
+export const CLI_CONTRACT_VERSION = '3435e19d4f6c0087';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "825537ccdd4d77dc",
+  "version": "3435e19d4f6c0087",
   "languages": [
     "ar",
     "de",
@@ -13373,6 +13373,16 @@ export const CLI_CONTRACT: CliContract = {
           },
           "descriptionKey": "commands.repo.fork.examples.andStart",
           "label": "Fork a repository and start the fork right away."
+        },
+        {
+          "command": "rdc repo fork shop --tag fix --read-only",
+          "values": {
+            "ref": "shop",
+            "tag": "fix",
+            "read-only": "true"
+          },
+          "descriptionKey": "commands.repo.fork.examples.readOnly",
+          "label": "Fork a repository whose containers run on a read-only view of its data."
         }
       ],
       "keywords": [
@@ -13456,6 +13466,25 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc repo freeze shop --maintenance-page --max 45m",
+          "values": {
+            "ref": "shop",
+            "maintenance-page": "true",
+            "max": "45m"
+          },
+          "descriptionKey": "commands.repo.freeze.examples.maintenance",
+          "label": "Freeze a repository's writes behind a maintenance page, thawing by itself after 45 minutes."
+        }
+      ],
+      "keywords": [
+        "maintenance",
+        "pause",
+        "read-only",
+        "downtime",
+        "writes"
+      ],
       "grandGuard": true,
       "mcpExcludeReason": "Pauses a repository behind a 503 maintenance answer. Use CLI directly",
       "interactive": false,
@@ -14672,6 +14701,17 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc repo policy set shop:fix --egress registry",
+          "values": {
+            "ref": "shop:fix",
+            "egress": "registry"
+          },
+          "descriptionKey": "commands.repo.policy.set.examples.egress",
+          "label": "Let a fork reach only the container registry."
+        }
+      ],
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -15932,6 +15972,22 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc repo route reset shop",
+          "values": {
+            "parent": "shop"
+          },
+          "descriptionKey": "commands.repo.route.reset.examples.basic",
+          "label": "Point a repository's routes back at the repository itself."
+        }
+      ],
+      "keywords": [
+        "blue-green",
+        "rollback",
+        "traffic",
+        "revert"
+      ],
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -15993,6 +16049,23 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc repo route switch shop --to shop:fix",
+          "values": {
+            "parent": "shop",
+            "to": "shop:fix"
+          },
+          "descriptionKey": "commands.repo.route.switch.examples.basic",
+          "label": "Serve a repository's routes from one of its forks."
+        }
+      ],
+      "keywords": [
+        "blue-green",
+        "cutover",
+        "traffic",
+        "fork"
+      ],
       "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
@@ -16819,6 +16892,22 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "examples": [
+        {
+          "command": "rdc repo thaw shop",
+          "values": {
+            "ref": "shop"
+          },
+          "descriptionKey": "commands.repo.thaw.examples.basic",
+          "label": "Thaw a frozen repository."
+        }
+      ],
+      "keywords": [
+        "unfreeze",
+        "resume",
+        "maintenance",
+        "writes"
+      ],
       "mcpExcludeReason": "Undo of the CLI-only repo freeze. Use CLI directly",
       "interactive": false,
       "proxyCapable": true,

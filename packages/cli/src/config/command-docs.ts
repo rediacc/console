@@ -82,6 +82,37 @@ export const COMMAND_EXAMPLES: Record<string, readonly CommandExampleDef[]> = {
       command: 'rdc repo fork shop --tag staging --up',
       descriptionKey: 'commands.repo.fork.examples.andStart',
     },
+    {
+      command: 'rdc repo fork shop --tag fix --read-only',
+      descriptionKey: 'commands.repo.fork.examples.readOnly',
+    },
+  ],
+  'repo freeze': [
+    {
+      command: 'rdc repo freeze shop --maintenance-page --max 45m',
+      descriptionKey: 'commands.repo.freeze.examples.maintenance',
+    },
+  ],
+  'repo thaw': [
+    { command: 'rdc repo thaw shop', descriptionKey: 'commands.repo.thaw.examples.basic' },
+  ],
+  'repo route switch': [
+    {
+      command: 'rdc repo route switch shop --to shop:fix',
+      descriptionKey: 'commands.repo.route.switch.examples.basic',
+    },
+  ],
+  'repo route reset': [
+    {
+      command: 'rdc repo route reset shop',
+      descriptionKey: 'commands.repo.route.reset.examples.basic',
+    },
+  ],
+  'repo policy set': [
+    {
+      command: 'rdc repo policy set shop:fix --egress registry',
+      descriptionKey: 'commands.repo.policy.set.examples.egress',
+    },
   ],
   'repo delete': [
     { command: 'rdc repo delete shop', descriptionKey: 'commands.repo.delete.examples.basic' },
@@ -432,6 +463,10 @@ export const COMMAND_KEYWORDS: Record<string, readonly string[]> = {
   'repo migrate': ['move', 'relocate', 'transfer', 'cutover'],
   'repo diff': ['compare', 'delta', 'changes'],
   'repo promote': ['publish', 'finalize', 'graduate', 'merge'],
+  'repo freeze': ['maintenance', 'pause', 'read-only', 'downtime', 'writes'],
+  'repo thaw': ['unfreeze', 'resume', 'maintenance', 'writes'],
+  'repo route switch': ['blue-green', 'cutover', 'traffic', 'fork'],
+  'repo route reset': ['blue-green', 'rollback', 'traffic', 'revert'],
   'repo logs': ['log', 'tail', 'output', 'container'],
   'repo exec': ['run', 'shell', 'command', 'container'],
   'repo cat': ['read', 'view', 'print', 'file', 'show'],

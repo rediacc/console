@@ -2092,7 +2092,8 @@
         "detachOption": "Avec --up : rend la main dès que les conteneurs sont démarrés ; les healthchecks continuent en arrière-plan (idéal pour les forks jetables)",
         "examples": {
           "andStart": "Forker un dépôt et démarrer le fork immédiatement.",
-          "basic": "Forker un dépôt sous un nouveau tag."
+          "basic": "Forker un dépôt sous un nouveau tag.",
+          "readOnly": "Créer un fork d'un dépôt dont les conteneurs voient ses données en lecture seule."
         },
         "failed": "Échec de la création du fork",
         "immutableOption": "Marque le fork en lecture seule : il refuse le montage et conserve son image stable au niveau des octets pour toujours (un commit/une base figé pour le push delta entre machines)",
@@ -2235,7 +2236,10 @@
           "ramVolumeOption": "Taille du volume RAM du dépôt dans <mount>/.ram (par ex. 8G, ou max pour le retirer) ; le plafond mémoire doit rester 1G au-dessus",
           "clearLimitsOption": "Retirer toutes les limites et le volume RAM du dépôt",
           "forceOption": "Autoriser un plafond mémoire inférieur à l'utilisation actuelle du dépôt",
-          "egressOption": "Politique de sortie du fork : none, registry, open ou une liste d'hôtes séparés par des virgules (le registre reste autorisé)"
+          "egressOption": "Politique de sortie du fork : none, registry, open ou une liste d'hôtes séparés par des virgules (le registre reste autorisé)",
+          "examples": {
+            "egress": "N'autoriser un fork qu'à joindre le registre de conteneurs."
+          }
         },
         "limitsNeedRef": "Les options de limite s'appliquent à un seul dépôt : indiquez sa ref (rdc repo policy set <ref> --memory-max 10G). La forme pour toute la machine n'accepte que les options de la politique de taille",
         "limits": {
@@ -2604,7 +2608,10 @@
         "status": "Gelé depuis {{since}}, dégel automatique à {{until}}, {{paused}} conteneur(s) en pause",
         "statusPage": "Gelé depuis {{since}} avec une page de maintenance, dégel automatique à {{until}}, {{paused}} conteneur(s) en pause",
         "statusExpired": "Gelé depuis {{since}} ; l'heure de dégel {{until}} est passée et la prochaine réconciliation le dégèle ({{paused}} conteneur(s) en pause)",
-        "hosts": "Hôtes répondant 503 : {{hosts}}"
+        "hosts": "Hôtes répondant 503 : {{hosts}}",
+        "examples": {
+          "maintenance": "Geler les écritures d'un dépôt derrière une page de maintenance, avec dégel automatique au bout de 45 minutes."
+        }
       },
       "thaw": {
         "descriptionShort": "Dégeler un dépôt gelé",
@@ -2614,7 +2621,10 @@
         "failed": "Le dégel a échoué",
         "notFrozen": "Le dépôt n'était pas gelé ; rien n'a changé",
         "resumed": "{{count}} conteneur(s) repris et routes rétablies",
-        "missing": "Non repris, plus présents : {{containers}}"
+        "missing": "Non repris, plus présents : {{containers}}",
+        "examples": {
+          "basic": "Dégeler un dépôt gelé."
+        }
       },
       "route": {
         "descriptionShort": "Servir les routes d'un dépôt grand depuis l'un de ses forks",
@@ -2636,7 +2646,10 @@
           "notFound": "Le dépôt « {{name}} » n'est pas dans la configuration",
           "parentIsFork": "« {{name}} » est un fork ; une bascule de routes déplace les routes d'un dépôt grand",
           "notAFork": "« {{fork}} » n'est pas un fork de « {{parent}} »",
-          "otherMachine": "« {{fork}} » se trouve sur « {{forkMachine}} », pas sur « {{machine}} » ; un même routeur sert les deux côtés d'une bascule, le fork doit donc être sur la machine du parent"
+          "otherMachine": "« {{fork}} » se trouve sur « {{forkMachine}} », pas sur « {{machine}} » ; un même routeur sert les deux côtés d'une bascule, le fork doit donc être sur la machine du parent",
+          "examples": {
+            "basic": "Servir les routes d'un dépôt depuis l'un de ses forks."
+          }
         },
         "reset": {
           "descriptionShort": "Ramener les routes d'un dépôt grand vers ses propres conteneurs",
@@ -2645,7 +2658,10 @@
           "completed": "Routes de « {{repository}} » réinitialisées",
           "failed": "La réinitialisation des routes a échoué",
           "reset": "Les routes de « {{parent}} » sont de nouveau servies par ses propres conteneurs",
-          "none": "Aucune bascule de routes n'était enregistrée ; rien n'a changé"
+          "none": "Aucune bascule de routes n'était enregistrée ; rien n'a changé",
+          "examples": {
+            "basic": "Rediriger les routes d'un dépôt vers le dépôt lui-même."
+          }
         }
       }
     },

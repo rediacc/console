@@ -2092,7 +2092,8 @@
         "detachOption": "与 --up 搭配：容器启动后立即返回；健康检查在后台继续（适合一次性分叉）",
         "examples": {
           "andStart": "fork 一个仓库并立即启动该 fork。",
-          "basic": "以新标签 fork 一个仓库。"
+          "basic": "以新标签 fork 一个仓库。",
+          "readOnly": "创建一个仓库分叉，其容器以只读方式查看数据。"
         },
         "failed": "分支创建失败",
         "immutableOption": "将分叉标记为只读：它会拒绝挂载，使其镜像永久保持字节级稳定（用于跨机器增量推送的冻结提交/基线）",
@@ -2235,7 +2236,10 @@
           "ramVolumeOption": "仓库在 <mount>/.ram 的 RAM 卷大小（例如 8G，设为 max 则移除）；内存上限必须比它高出 1G",
           "clearLimitsOption": "移除仓库的所有限制和 RAM 卷",
           "forceOption": "允许内存上限低于仓库当前的内存用量",
-          "egressOption": "分叉的出站策略：none、registry、open，或以逗号分隔的主机列表（镜像仓库始终允许）"
+          "egressOption": "分叉的出站策略：none、registry、open，或以逗号分隔的主机列表（镜像仓库始终允许）",
+          "examples": {
+            "egress": "只允许分叉访问容器镜像仓库。"
+          }
         },
         "limitsNeedRef": "限制选项只作用于单个仓库：请指定其 ref（rdc repo policy set <ref> --memory-max 10G）。整机形式只接受大小策略选项",
         "limits": {
@@ -2604,7 +2608,10 @@
         "status": "自 {{since}} 起冻结，将于 {{until}} 自动解冻，已暂停 {{paused}} 个容器",
         "statusPage": "自 {{since}} 起冻结并显示维护页面，将于 {{until}} 自动解冻，已暂停 {{paused}} 个容器",
         "statusExpired": "自 {{since}} 起冻结；解冻时间 {{until}} 已过，下一次协调会将其解冻（已暂停 {{paused}} 个容器）",
-        "hosts": "返回 503 的主机：{{hosts}}"
+        "hosts": "返回 503 的主机：{{hosts}}",
+        "examples": {
+          "maintenance": "在维护页面后冻结仓库的写入，45 分钟后自动解冻。"
+        }
       },
       "thaw": {
         "descriptionShort": "解冻已冻结的仓库",
@@ -2614,7 +2621,10 @@
         "failed": "解冻失败",
         "notFrozen": "仓库未处于冻结状态；未做任何更改",
         "resumed": "已恢复 {{count}} 个容器并还原路由",
-        "missing": "未恢复，已不存在：{{containers}}"
+        "missing": "未恢复，已不存在：{{containers}}",
+        "examples": {
+          "basic": "解冻已冻结的仓库。"
+        }
       },
       "route": {
         "descriptionShort": "由主仓库的某个分叉提供其路由",
@@ -2636,7 +2646,10 @@
           "notFound": "配置中没有仓库“{{name}}”",
           "parentIsFork": "“{{name}}”是分叉；路由切换迁移的是主仓库的路由",
           "notAFork": "“{{fork}}”不是“{{parent}}”的分叉",
-          "otherMachine": "“{{fork}}”位于“{{forkMachine}}”而不是“{{machine}}”；切换的两侧由同一个路由器提供服务，因此分叉必须与父仓库在同一台机器上"
+          "otherMachine": "“{{fork}}”位于“{{forkMachine}}”而不是“{{machine}}”；切换的两侧由同一个路由器提供服务，因此分叉必须与父仓库在同一台机器上",
+          "examples": {
+            "basic": "由仓库的某个分叉来提供该仓库的路由。"
+          }
         },
         "reset": {
           "descriptionShort": "将主仓库的路由切回其自身容器",
@@ -2645,7 +2658,10 @@
           "completed": "已重置“{{repository}}”的路由",
           "failed": "路由重置失败",
           "reset": "“{{parent}}”的路由重新由其自身容器提供",
-          "none": "未记录路由切换；未做任何更改"
+          "none": "未记录路由切换；未做任何更改",
+          "examples": {
+            "basic": "将仓库的路由指回仓库本身。"
+          }
         }
       }
     },
