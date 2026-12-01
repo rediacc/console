@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-11-30T14:29:23.193Z",
+  "generatedAt": "2026-12-01T18:24:16.975Z",
   "legs": [
     {
       "index": 1,
@@ -1100,6 +1100,7 @@
         "pytest:.ci/rediacc_ci/tests/test_runtmp.py",
         "pytest:.ci/rediacc_ci/tests/test_security_dependency_inventory.py",
         "pytest:.ci/rediacc_ci/tests/test_setup_build_packages.py",
+        "pytest:.ci/rediacc_ci/tests/test_setup_mobile_toolchain.py",
         "pytest:.ci/rediacc_ci/tests/test_setup_port.py",
         "pytest:.ci/rediacc_ci/tests/test_signal_create_complete.py",
         "pytest:.ci/rediacc_ci/tests/test_testrun_onprem_image.py",

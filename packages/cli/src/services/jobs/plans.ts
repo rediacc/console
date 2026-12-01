@@ -43,6 +43,8 @@ const NO_RENET =
 
 /** Machine-plane commands that do not become jobs, each with its section 24 reason. */
 export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
+  'advisory check':
+    'one inspect and up to sixteen probe commands per container across every repository named, driven from the operator side, so there is no single machine job (section 24)',
   'job cancel': SPOOL,
   'job dismiss': SPOOL,
   'job gc': SPOOL,

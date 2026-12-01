@@ -204,13 +204,21 @@ interface SchemaProp {
 }
 
 /** A dummy value for one required input field, by its JSON-schema type; the named fields take the grant config's repo and machine. */
-function dummyValue(key: string, prop: SchemaProp): unknown {
+function dummyValue(key: string, prop: SchemaProp, command: string): unknown {
   const named: Record<string, string> = { repo: 'demo', ref: 'demo', machine: 'machine-a' };
+  // `name` is a machine reference on these commands, and prepareCommand refuses a machine the config does not hold (3079d4a36b), so it takes the grant config's machine.
+  if (key === 'name' && MACHINE_NAME_COMMANDS.has(command)) return 'machine-a';
   if (prop.enum?.length) return prop.enum[0];
   if (prop.type === 'number' || prop.type === 'integer') return 1;
   if (prop.type === 'boolean') return true;
   return named[key] ?? 'x';
 }
+
+const MACHINE_NAME_COMMANDS: ReadonlySet<string> = new Set([
+  'machine converge',
+  'machine prune',
+  'machine remove',
+]);
 
 /** Dummy values for the input fields a tool requires. */
 function minimalArgs(entry: McpToolEntry): Record<string, unknown> {
@@ -219,7 +227,7 @@ function minimalArgs(entry: McpToolEntry): Record<string, unknown> {
     required?: string[];
   };
   return Object.fromEntries(
-    (schema.required ?? []).map((key) => [key, dummyValue(key, schema.properties?.[key] ?? {})])
+    (schema.required ?? []).map((key) => [key, dummyValue(key, schema.properties?.[key] ?? {}, entry.command)])
   );
 }
 

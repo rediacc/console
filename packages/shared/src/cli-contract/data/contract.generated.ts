@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '57c32c77a68687ac';
+export const CLI_CONTRACT_VERSION = '825537ccdd4d77dc';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "57c32c77a68687ac",
+  "version": "825537ccdd4d77dc",
   "languages": [
     "ar",
     "de",
@@ -61,7 +61,8 @@ export const CLI_CONTRACT: CliContract = {
       "mcpExcludeReason": "The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.",
       "interactive": false,
       "proxyCapable": true,
-      "detachable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs one inspect and up to sixteen probe commands per container across every repository named, from the operator side, so there is no single machine job to detach. Run it without --background.",
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,

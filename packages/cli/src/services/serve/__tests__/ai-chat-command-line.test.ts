@@ -3,9 +3,7 @@ import { MASKED } from '@rediacc/shared/cli-contract/mask';
 import { describe, expect, it, vi } from 'vitest';
 import { commandLineOf, turnEffortOf } from '../ai-chat-tools.js';
 
-// One registry tool over a command with a contract-sensitive option (`machine infra set
-// --cf-dns-token`), which the shipped registry does not expose today: the masking must hold the
-// day one is added.
+// One registry tool over a command with a contract-sensitive option (`machine infra set --cf-dns-token`), which the shipped registry does not expose today: the masking must hold the day one is added.
 vi.mock('@rediacc/shared/mcp/registry', async (importOriginal) => {
   const original = await importOriginal<typeof import('@rediacc/shared/mcp/registry')>();
   return {

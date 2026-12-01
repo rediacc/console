@@ -184,7 +184,8 @@ describe('CLI contract', () => {
     // 136 -> 138: `vscode expose` and `vscode unexpose` (PLAN-vscode-browser-exposure V3) run repository_vscode_expose and repository_vscode_unexpose on the machine that holds the repository, non-interactive, so proxy-capable.
     // 138 -> 141: PLAN-ai-security-fixes-mobile CL1 (`advisory check`, `advisory list`, `advisory show`).
     // 141 -> 155: the 14 config-plane commands that joined EXECUTOR_SERVED with the console fix of 2026-12-01.
-    expect(proxyCapableCommands().length).toBe(155);
+    // 155 -> 159: `repo freeze`, `repo thaw`, `repo route switch` and `repo route reset` (PLAN-ai-security-fixes-mobile RV1-RV4) run repository_freeze, repository_thaw, repository_route_switch and repository_route_reset on the machine that holds the repository, non-interactive, so proxy-capable.
+    expect(proxyCapableCommands().length).toBe(159);
   });
 
   it('every refusal carries a reason, and every proxyable command carries none', () => {
@@ -377,12 +378,13 @@ describe('CLI contract', () => {
   });
 
   it('pins the detachable set to the J0b machine-plane job audit', () => {
-    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these ten, each with its reason in DETACH_EXCLUSIONS. A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
+    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these eleven, each with its reason in DETACH_EXCLUSIONS. A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
     const exceptions = CLI_CONTRACT.commands
       .filter((c) => c.proxyCapable && c.plane === 'machine' && c.domain !== 'job' && !c.detachable)
       .map((c) => c.pathKey)
       .sort((a, b) => a.localeCompare(b));
     expect(exceptions).toEqual([
+      'advisory check',
       'backup check',
       'backup repair',
       'backup toc-key sync',
@@ -398,7 +400,8 @@ describe('CLI contract', () => {
     // 81 -> 82: `repo health` (one repository_health read job, its print a step). 82 -> 84: `repo repair` and `machine repair` (PLAN-health-checks-local X2, X4). 84 -> 83: `machine prune` was not proxy-capable, so not detachable.
     // 83 -> 86: LM10 (D57) made seven machine-plane commands of the surface table proxy-capable; `machine prune`, `machine converge` and `config reconcile` run as machine jobs, and the other four are section 24 exceptions above. 86 -> 87: `forensics level` (FI8), a CONVERTED single-call job of plans-repo.ts.
     // 87 -> 89: `vscode expose` and `vscode unexpose` (PLAN-vscode-browser-exposure V3), CONVERTED single-call jobs of plans-repo.ts. 89 -> 90: `advisory check` (CL1), a detachable machine-plane probe.
-    expect(detachable).toHaveLength(90);
+    // 90 -> 93: `repo freeze`, `repo thaw`, `repo route switch` and `repo route reset`, repo-exclusive single-call machine jobs of plans-repo.ts. `advisory check` is not detachable: its DETACH_EXCLUSIONS row (several renet calls across repositories) is listed above, so the earlier 89 -> 90 note for it was wrong.
+    expect(detachable).toHaveLength(93);
     expect(getCommand('machine prune')?.proxyCapable).toBe(true);
     expect(getCommand('machine prune')?.detachable).toBe(true);
     // The J0 covered verbs and the J0b converted rows a conversion box owns are all jobs; spot the four forms (single call, precondition fold, command-kind, multi-call).

@@ -6,6 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import type { RenetEvent } from '../../executor/types.js';
 import { openingSteps, requestTimingOf, stampedStep } from '../request-timing.js';
 import { createRunIndex } from '../run-index.js';
 import type { SessionPrincipal } from '../sessions.js';
@@ -182,7 +183,7 @@ describe('step timing (operator report 2026-12-01)', () => {
       started_at_ms: 950,
       place: 'machine',
     });
-    expect(stampedStep({ type: 'step_start', name: 'x' }, 1_000).started_at_ms).toBe(1_000);
+    expect(stampedStep<RenetEvent>({ type: 'step_start', name: 'x' }, 1_000).started_at_ms).toBe(1_000);
     const own = {
       type: 'step_done' as const,
       name: 'c',

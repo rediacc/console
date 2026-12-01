@@ -231,10 +231,7 @@ function validatePair({ lang, transcriptPath, timelinePath, errors }) {
   if (!Array.isArray(timeline.steps))
     pushError(errors, relativeTimeline, 'steps must be an array.', 'Regenerate timeline');
 
-  // Marker times belong to the cast, which every locale shares: a locale transcript whose `at`
-  // differs from the English one replays windows of an older recording (review 292e26a5.1).
-  // A locale transcript with no English one has nothing to check its times against, so it fails
-  // rather than passing unchecked (review c791000a.2).
+  // Marker times belong to the cast, which every locale shares: a locale transcript whose `at` differs from the English one replays windows of an older recording (review 292e26a5.1). A locale transcript with no English one has nothing to check its times against, so it fails rather than passing unchecked (review c791000a.2).
   const englishPath = path.join(TRANSCRIPT_DIR, 'en', path.basename(transcriptPath));
   const relativeTranscript = path.relative(ROOT, transcriptPath);
   if (lang !== 'en' && !fs.existsSync(englishPath)) {
