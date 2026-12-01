@@ -239,6 +239,15 @@ def test_expand_fills_only_registry_values() -> None:
     assert LT.rebuild_argv(checks["renet-live"], "hostinger") == ("./rdc.sh", "--version")
 
 
+def test_cli_bench_expands_to_its_pinned_argv() -> None:
+    """CLI_ARGV is derived from the registry so the healthy rows track it; this literal pins the expansion itself, so a changed cli-bench step fails here and is reviewed rather than moving the fixtures silently (review dbc38bbc.1)."""
+    runs = LT.expand(LT.registry()["cli-bench"], "bench")
+    assert [(r.step.id, r.argv) for r in runs] == [
+        ("subscription", ("./rdc.sh", "--config", "eu-bench", "plan", "status")),
+    ]
+    assert [list(r.argv) for r in runs] == CLI_ARGV
+
+
 def test_a_machine_outside_the_registry_is_refused() -> None:
     renet = LT.registry()["renet-live"]
     assert LT.expand(renet, "hostinger", "hostinger")
