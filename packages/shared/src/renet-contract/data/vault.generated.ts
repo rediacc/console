@@ -25,6 +25,8 @@ export interface TaskSection {
 export interface SSHSection {
   /** SSH private key (plain text) */
   private_key: string;
+  /** OpenSSH certificate line issued for private_key (member SSH pass) */
+  certificate?: string;
   /** SSH public key (plain text) */
   public_key: string;
   /** Known hosts entries */

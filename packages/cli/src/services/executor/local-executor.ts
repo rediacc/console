@@ -323,6 +323,8 @@ class LocalExecutorService {
       // fallback below is untouched and still correct: a machine with no named datastore keeps its own default. This only lets a caller stop staying silent.
       machine: options.datastore ? { ...machine, datastore: options.datastore } : machine,
       sshPrivateKey,
+      // Set only when sshPrivateKey is the member pass key (getLocalConfig); renet presents it to other machines.
+      sshCertificate: config.sshPrivateKey ? config.sshCertificate : undefined,
       sshPublicKey,
       sshKnownHosts,
       extraMachines,
