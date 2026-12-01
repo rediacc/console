@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { type KnownHostsTarget, knownHostsFileContent } from '../../utils/host-keys.js';
 import { getPlatform, getSSHHome, isWSL, wslPathToWindows } from '../utils/platform.js';
 import { decodeSSHKey } from '../utils/sshKeyText.js';
+import { passCertificateFor } from '../utils/sshPassCertificates.js';
 
 /**
  * Normalizes a path for SSH config usage
@@ -71,6 +72,11 @@ export function persistSSHKey(
   // Write key with proper permissions
   // OpenSSH's libcrypto PEM parser rejects a key without its trailing newline or with CRLF endings, the same normalisation the ssh agent applies.
   writeFileSync(keyPath, decodeSSHKey(privateKey), { mode: 0o600 });
+  // A member pass key: OpenSSH reads the certificate from `<IdentityFile>-cert.pub`.
+  const certificate = passCertificateFor(privateKey);
+  const certPath = `${keyPath}-cert.pub`;
+  if (certificate) writeFileSync(certPath, `${certificate.trim()}\n`, { mode: 0o600 });
+  else if (existsSync(certPath)) unlinkSync(certPath);
 
   // Return normalized path for SSH config compatibility on Windows
   return normalizePathForSSH(keyPath);
@@ -133,6 +139,9 @@ export function removePersistedKeys(
     if (existsSync(keyPath)) {
       unlinkSync(keyPath);
     }
+    if (existsSync(`${keyPath}-cert.pub`)) {
+      unlinkSync(`${keyPath}-cert.pub`);
+    }
     if (existsSync(hostsPath)) {
       unlinkSync(hostsPath);
     }
@@ -154,7 +163,9 @@ export function listPersistedKeys(): string[] {
   }
 
   try {
-    return readdirSync(keysDir).filter((f) => !f.endsWith('_known_hosts'));
+    return readdirSync(keysDir).filter(
+      (f) => !f.endsWith('_known_hosts') && !f.endsWith('-cert.pub')
+    );
   } catch {
     return [];
   }

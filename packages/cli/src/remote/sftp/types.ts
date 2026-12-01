@@ -14,6 +14,8 @@ export interface SFTPClientConfig {
   username: string;
   /** SSH private key (PEM format) */
   privateKey: string;
+  /** OpenSSH certificate line for `privateKey` (a member pass); looked up by the key when absent */
+  certificate?: string;
   /** SSH private key passphrase */
   passphrase?: string;
   /** Connection timeout in ms (default: 10000) */

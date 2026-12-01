@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { debugLog } from '../../utils/debug.js';
 import { commandExists, getPlatform } from '../utils/platform.js';
 import { decodeSSHKey } from '../utils/sshKeyText.js';
+import { passCertificateFor } from '../utils/sshPassCertificates.js';
 
 /**
  * Default timeout for SSH agent operations in milliseconds (10 seconds)
@@ -113,12 +114,15 @@ export function startSSHAgent(timeoutMs = SSH_AGENT_TIMEOUT_MS): Promise<SSHAgen
  * @param privateKey - SSH private key content
  * @param socketPath - Path to the SSH agent socket
  * @param timeoutMs - Timeout in milliseconds (default: 10000)
+ * @param certificate - OpenSSH certificate line for the key (a member pass); ssh-add loads it from
+ *   `<key>-cert.pub` and the agent then offers key and certificate. Looked up by the key when omitted.
  * @throws Error if key cannot be added or times out
  */
 export async function addKeyToAgent(
   privateKey: string,
   socketPath: string,
-  timeoutMs = SSH_AGENT_TIMEOUT_MS
+  timeoutMs = SSH_AGENT_TIMEOUT_MS,
+  certificate: string | undefined = passCertificateFor(privateKey)
 ): Promise<void> {
   if (getPlatform() === 'windows') {
     throw new Error(WINDOWS_AGENT_REFUSAL);
@@ -137,10 +141,12 @@ export async function addKeyToAgent(
 
   // ssh-add uses libcrypto's stricter PEM parser, CRLF line endings or a missing trailing newline cause "error in libcrypto" even on keys that `ssh -i` accepts. Normalize before writing.
   const normalizedKey = decodeSSHKey(privateKey);
+  const tempCertPath = `${tempKeyPath}-cert.pub`;
 
   try {
     // Write the key to temp file with proper permissions
     writeFileSync(tempKeyPath, normalizedKey, { mode: 0o600 });
+    if (certificate) writeFileSync(tempCertPath, `${certificate.trim()}\n`, { mode: 0o600 });
 
     await new Promise<void>((resolve, reject) => {
       let timedOut = false;
@@ -189,11 +195,13 @@ export async function addKeyToAgent(
       });
     });
   } finally {
-    // Always clean up the temp key file
-    try {
-      unlinkSync(tempKeyPath);
-    } catch {
-      // Ignore cleanup errors
+    // Always clean up the temp key file and its certificate
+    for (const path of [tempKeyPath, tempCertPath]) {
+      try {
+        unlinkSync(path);
+      } catch {
+        // Ignore cleanup errors (no certificate was written for a plain key)
+      }
     }
   }
 }

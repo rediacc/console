@@ -11,7 +11,9 @@ import type { FileEntry, SFTPWrapper } from 'ssh2';
 import { type ConnectConfig, Client as SSHClient } from 'ssh2';
 import { parseKnownHosts } from '../../utils/host-keys.js';
 import { assertHostKeyPinned } from '../host-key-policy.js';
+import { sshAuthConfig } from '../ssh/certAuth.js';
 import type { FileInfo } from '../types/index.js';
+import { passCertificateFor } from '../utils/sshPassCertificates.js';
 import { classifySshConnectFailure, SshConnectError } from './connect-error.js';
 import {
   AAAA_LOOKUP_TIMEOUT_MS,
@@ -219,7 +221,12 @@ export class SFTPClient {
         host,
         port,
         username: this.config.username,
-        privateKey: this.config.privateKey,
+        // A member pass logs in with its certificate (remote/ssh/certAuth.ts); any other key as itself.
+        ...sshAuthConfig(
+          this.config.username,
+          this.config.privateKey,
+          this.config.certificate ?? passCertificateFor(this.config.privateKey)
+        ),
         passphrase: this.config.passphrase,
         readyTimeout,
         keepaliveInterval: this.config.keepaliveInterval ?? DEFAULTS.SSH.KEEPALIVE_INTERVAL,

@@ -27,7 +27,7 @@ import type {
   RepositoryConfig,
 } from '../../types/index.js';
 import { outputService } from '../core/output.js';
-import { currentRequestConfig } from '../core/request-context.js';
+import { currentRequestConfig, writeStderr } from '../core/request-context.js';
 import {
   applyDestinationRemoval,
   applyDestinationUpsert,
@@ -60,6 +60,27 @@ import {
 } from './config-resources-resolve.js';
 import type { ResourceState } from './resource-state.js';
 import { updateSyncedConfig } from './synced-write.js';
+
+/** Configs whose fallback from a failed SSH pass to the local default key was already reported in this process. */
+const warnedPassFallback = new Set<string>();
+
+/** The standard local SSH key (~/.ssh/id_rsa, then id_ed25519), for a config with neither a stored key nor a pass. */
+async function readDefaultSshKey(): Promise<
+  { privateKey: string; publicKey?: string } | undefined
+> {
+  const sshDir = path.join(os.homedir(), '.ssh');
+  for (const name of ['id_rsa', 'id_ed25519']) {
+    const keyPath = path.join(sshDir, name);
+    try {
+      const privateKey = await fs.readFile(keyPath, 'utf-8');
+      const publicKey = await fs.readFile(`${keyPath}.pub`, 'utf-8').catch(() => undefined);
+      return { privateKey, publicKey };
+    } catch {
+      // try the next default key
+    }
+  }
+  return undefined;
+}
 
 /**
  * Reject a name the config schema would refuse as a record key, BEFORE the write.
@@ -132,6 +153,8 @@ class ConfigService extends ConfigAccessService {
     ssh: { privateKeyPath: string; publicKeyPath?: string };
     sshPrivateKey?: string;
     sshPublicKey?: string;
+    /** The member pass certificate for `sshPrivateKey`, when the key is the member pass. */
+    sshCertificate?: string;
     renetPath: string;
     cfDnsApiToken?: string;
     cfDnsZoneId?: string;
@@ -149,34 +172,37 @@ class ConfigService extends ConfigAccessService {
       throw new Error(`Config "${configName}" has no machines configured`);
     }
 
-    const sshContent = state.getSSH();
-    let sshPrivateKey = sshContent?.privateKey;
-    let sshPublicKey = sshContent?.publicKey;
-    // Fall back to the standard local SSH key when none is configured (e.g. a config auto-created without `rdc config init --ssh-key`). Keeps the common case zero-config: if ~/.ssh/id_rsa (or id_ed25519) exists, use it.
-    if (!sshPrivateKey) {
-      const sshDir = path.join(os.homedir(), '.ssh');
-      for (const name of ['id_rsa', 'id_ed25519']) {
-        const keyPath = path.join(sshDir, name);
-        try {
-          sshPrivateKey = await fs.readFile(keyPath, 'utf-8');
-          sshPublicKey = await fs.readFile(`${keyPath}.pub`, 'utf-8').catch(() => undefined);
-          break;
-        } catch {
-          // try the next default key
-        }
-      }
-    }
-    if (!sshPrivateKey) {
+    // Stored key (until box F7), else the member pass, else the local default key: services/account/ssh-pass.ts. Loaded lazily, so the account client is not imported at module load.
+    const { resolveSshIdentity } = await import('../account/ssh-pass.js');
+    const identity = await resolveSshIdentity({
+      configName,
+      stored: state.getSSH() ?? undefined,
+      defaultKey: readDefaultSshKey,
+    });
+    if (!identity.privateKey) {
       throw new Error(
-        `Config "${configName}" has no SSH key configured and no default key found at ~/.ssh/id_rsa or ~/.ssh/id_ed25519`
+        `Config "${configName}" has no SSH key configured and no default key found at ~/.ssh/id_rsa or ~/.ssh/id_ed25519` +
+          (identity.passFailure ? `; no SSH pass either: ${identity.passFailure}` : '')
       );
     }
+    if (identity.passFailure && !warnedPassFallback.has(configName)) {
+      warnedPassFallback.add(configName);
+      writeStderr(
+        `Warning: no SSH pass (${identity.passFailure}); using the local default SSH key.\n`
+      );
+    }
+    const {
+      privateKey: sshPrivateKey,
+      publicKey: sshPublicKey,
+      certificate: sshCertificate,
+    } = identity;
 
     return {
       machines,
       ssh: { privateKeyPath: '' },
       sshPrivateKey,
       sshPublicKey,
+      sshCertificate,
       renetPath: config.renetPath ?? DEFAULTS.CONTEXT.RENET_BINARY,
       cfDnsApiToken: decrypted.credentials?.cfDnsApiToken,
       cfDnsZoneId: config.infra?.cfDnsZoneId,

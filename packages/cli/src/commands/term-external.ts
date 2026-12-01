@@ -83,7 +83,9 @@ export async function launchExternalTerminal(
   const argv = handoff && !onWindows ? buildHandoffArgv(sshArgv, handoff) : sshArgv;
   const cleanupFiles =
     handoff && onWindows
-      ? [handoff.keyFilePath, handoff.knownHostsPath].filter((f): f is string => !!f)
+      ? [handoff.keyFilePath, handoff.certificatePath, handoff.knownHostsPath].filter(
+          (f): f is string => !!f
+        )
       : [];
 
   outputService.info(t('commands.term.launchingTerminal', { type: terminalType }));
@@ -123,9 +125,16 @@ function isNumericPid(pid: string): boolean {
  */
 export function buildHandoffArgv(
   sshArgv: string[],
-  res: { keyFilePath?: string; knownHostsPath?: string; agentPid?: string }
+  res: {
+    keyFilePath?: string;
+    certificatePath?: string;
+    knownHostsPath?: string;
+    agentPid?: string;
+  }
 ): string[] {
-  const files = [res.keyFilePath, res.knownHostsPath].filter((f): f is string => !!f);
+  const files = [res.keyFilePath, res.certificatePath, res.knownHostsPath].filter(
+    (f): f is string => !!f
+  );
   const pid = res.agentPid && isNumericPid(res.agentPid) ? res.agentPid : undefined;
   const steps = [
     files.length > 0 ? `rm -f -- ${files.map(shellQuote).join(' ')}` : '',

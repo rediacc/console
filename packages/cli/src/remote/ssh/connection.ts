@@ -3,8 +3,9 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { writeStderr } from '../../services/core/request-context.js';
 import { getPlatform, windowsToUnixPath } from '../utils/platform.js';
 import { decodeSSHKey } from '../utils/sshKeyText.js';
+import { passCertificateFor } from '../utils/sshPassCertificates.js';
 import { addKeyToAgent, isSSHAgentAvailable, startSSHAgent, stopSSHAgent } from './agent.js';
-import { createTempSSHKeyFile, removeTempSSHKeyFile } from './keyManager.js';
+import { certificatePathFor, createTempSSHKeyFile, removeTempSSHKeyFile } from './keyManager.js';
 import {
   createTempKnownHostsFile,
   type KnownHostsTarget,
@@ -22,6 +23,8 @@ export type ConnectionMethod = 'file-based' | 'ssh-agent';
 export interface SSHSetupResult {
   sshOptions: string[];
   keyFilePath?: string;
+  /** `<keyFilePath>-cert.pub` when the key is a member pass; removed with the key. */
+  certificatePath?: string;
   knownHostsPath: string;
   agentPid?: string;
   agentSocketPath?: string;
@@ -82,6 +85,8 @@ export const SSH_KEEPALIVE_OPTIONS = [
 export function buildSSHOptions(options: {
   knownHostsPath: string;
   keyFilePath?: string;
+  /** The key's OpenSSH certificate, named with `CertificateFile` beside `-i`. */
+  certificateFilePath?: string;
   port?: number;
   strictHostKeyChecking?: boolean;
   sshExecutable?: string;
@@ -91,6 +96,7 @@ export function buildSSHOptions(options: {
   const {
     knownHostsPath,
     keyFilePath,
+    certificateFilePath,
     port = 22,
     strictHostKeyChecking = true,
     sshExecutable,
@@ -130,6 +136,10 @@ export function buildSSHOptions(options: {
   // IdentitiesOnly keeps ssh to the given key: a user's agent full of other keys would otherwise be offered first and can exhaust the server's MaxAuthTries.
   if (convertedKeyFilePath) {
     opts.push('-i', convertedKeyFilePath, '-o', 'IdentitiesOnly=yes');
+    // ssh also loads `<key>-cert.pub` on its own; naming it makes the certificate login explicit.
+    if (certificateFilePath) {
+      opts.push('-o', `CertificateFile=${convertPathForSSH(certificateFilePath, sshExecutable)}`);
+    }
   }
 
   return opts;
@@ -147,6 +157,7 @@ export function buildSSHOptions(options: {
  */
 async function setupSSHAgentConnection(
   sshKey: string,
+  certificate: string | undefined,
   known_hosts: string,
   target: KnownHostsTarget,
   sshExecutable?: string,
@@ -172,7 +183,7 @@ async function setupSSHAgentConnection(
 
   try {
     // Add key to agent
-    await addKeyToAgent(sshKey, agentResult.socketPath);
+    await addKeyToAgent(sshKey, agentResult.socketPath, undefined, certificate);
 
     // Create known hosts file
     const knownHostsPath = await createTempKnownHostsFile(known_hosts, target);
@@ -212,6 +223,7 @@ async function setupSSHAgentConnection(
  */
 async function setupSSHConnection(
   sshKey: string,
+  certificate: string | undefined,
   known_hosts: string,
   target: KnownHostsTarget,
   sshExecutable?: string,
@@ -234,13 +246,15 @@ async function setupSSHConnection(
   }
 
   // Create temporary files
-  const keyFilePath = await createTempSSHKeyFile(sshKey);
+  const keyFilePath = await createTempSSHKeyFile(sshKey, certificate);
+  const certificatePath = certificate ? certificatePathFor(keyFilePath) : undefined;
   const knownHostsPath = await createTempKnownHostsFile(known_hosts, target);
 
   // Build SSH options
   const sshOptions = buildSSHOptions({
     knownHostsPath,
     keyFilePath,
+    certificateFilePath: certificatePath,
     port: target.port,
     strictHostKeyChecking: true,
     sshExecutable,
@@ -250,6 +264,7 @@ async function setupSSHConnection(
   return {
     sshOptions,
     keyFilePath,
+    certificatePath,
     knownHostsPath,
     connectionMethod: 'file-based',
   };
@@ -295,6 +310,8 @@ export interface SSHConnectionCtorOptions {
   preferAgent?: boolean;
   /** Force TTY allocation with -tt for interactive sessions (default: false) */
   forceTTY?: boolean;
+  /** OpenSSH certificate line for the key (a member pass); looked up by the key when absent. */
+  certificate?: string;
 }
 
 /**
@@ -303,6 +320,7 @@ export interface SSHConnectionCtorOptions {
  */
 export class SSHConnection {
   private readonly sshKey: string;
+  private readonly certificate: string | undefined;
   private readonly known_hosts: string;
   private readonly host: string;
   private readonly port: number;
@@ -326,6 +344,7 @@ export class SSHConnection {
       );
     }
     this.sshKey = sshKey;
+    this.certificate = options.certificate ?? passCertificateFor(sshKey);
     this.known_hosts = known_hosts;
 
     this.host = options.host;
@@ -353,6 +372,7 @@ export class SSHConnection {
         if (agentAvailable) {
           this.setupResult = await setupSSHAgentConnection(
             this.sshKey,
+            this.certificate,
             this.known_hosts,
             { host: this.host, port: this.port },
             undefined, // sshExecutable
@@ -373,6 +393,7 @@ export class SSHConnection {
     // Fall back to file-based connections
     this.setupResult = await setupSSHConnection(
       this.sshKey,
+      this.certificate,
       this.known_hosts,
       { host: this.host, port: this.port },
       undefined, // sshExecutable
@@ -401,6 +422,7 @@ export class SSHConnection {
    */
   get handoffResources(): {
     keyFilePath?: string;
+    certificatePath?: string;
     knownHostsPath?: string;
     agentPid?: string;
     agentSocketPath?: string;
@@ -408,6 +430,7 @@ export class SSHConnection {
     const r = this.setupResult;
     return {
       keyFilePath: r?.keyFilePath,
+      certificatePath: r?.certificatePath,
       knownHostsPath: r?.knownHostsPath,
       agentPid: r?.agentPid,
       agentSocketPath: r?.agentSocketPath,

@@ -228,7 +228,8 @@ const DefaultsSchema = z.object({
 });
 
 const SSHCredentialsSchema = z.object({
-  privateKey: z.string(),
+  // Optional until box F7 (PLAN-config-unlock-security): the machines are re-enrolled for certificate login, then the field goes. A config without it logs in with the member SSH pass.
+  privateKey: z.string().optional(),
   publicKey: z.string().optional(),
   knownHosts: z.string().optional(),
 });
