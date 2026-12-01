@@ -32,6 +32,12 @@ import {
   type ServerInfo,
   type StreamLine,
 } from '@rediacc/shared/cli-contract/wire';
+import {
+  decodeRunDescriptor,
+  RUN_DESCRIPTOR_HEADER,
+  verifyRunDescriptor,
+  verifySealedApproval,
+} from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { Hono } from 'hono';
 import { streamText } from 'hono/streaming';
@@ -61,6 +67,7 @@ import { registerMcpCallRoute } from './mcp-call-route.js';
 import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
 import { openingSteps, requestTimingOf } from './request-timing.js';
 import { type JobFollow, settledRunState } from './run-index.js';
+import { attestationOf, sealedChannelMiddleware, sealedContextOf } from './sealed-channel.js';
 
 /**
  * Names the session whose granted key a command should run under.
@@ -95,6 +102,12 @@ export function createServeApp(deps: ServeDeps): Hono {
   const app = new Hono();
   // Dispatches running now, which the proxy's alarm asks before it stops an idle container.
   const busy = createBusyCounter();
+
+  // Ahead of every route: a request naming a sealed session is opened here and its answer sealed (box E7).
+  app.use(
+    '*',
+    sealedChannelMiddleware(deps.sessions, (header) => authenticate(header, deps))
+  );
 
   app.get(PROXY_ROUTES.health, (c) => c.json({ ok: true }));
 
@@ -211,6 +224,37 @@ export function createServeApp(deps: ServeDeps): Hono {
       return c.json({ error: message, ...(code ? { code } : {}) }, status);
     }
     const entry = prepared.entry;
+
+    // A sealed run: the clear descriptor the account server decided on must be this run's, and an
+    // approval sealed beside it must be for this exact run and vouched for (Design E2-E3).
+    const sealed = sealedContextOf(c.req.raw);
+    if (sealed) {
+      try {
+        const descriptor = await verifyRunDescriptor(
+          decodeRunDescriptor(c.req.header(RUN_DESCRIPTOR_HEADER)),
+          entry,
+          {
+            pathKey: request.pathKey,
+            requestId: request.requestId ?? '',
+            params: request.params,
+            positionals: request.positionals ?? {},
+          }
+        );
+        await verifySealedApproval({
+          approval: sealed.approval,
+          attestation: attestationOf(c),
+          digest: descriptor.digest,
+          bearer: bearerOf(c.req.header('authorization')),
+          userId: principal.userId,
+          orgId: principal.orgId,
+          sessionId: sealed.sessionId,
+          now: Date.now(),
+        });
+      } catch (error) {
+        const { status, message, code } = statusFor(error);
+        return c.json({ error: message, ...(code ? { code } : {}) }, status);
+      }
+    }
 
     // Policy is evaluated on the path the caller asked for, and the executor then runs THAT path. There is no second name for the client to disagree with. The target is read from both the flag and positional bindings, so a positional-addressed command scopes exactly as a flag-addressed one does.
     const trimmedSession = c.req.header(CONFIG_SESSION_HEADER)?.trim();

@@ -1,0 +1,261 @@
+/**
+ * The executor end of the sealed exec channel (PLAN-config-unlock-security Design E2-E3, box E7).
+ *
+ * A session a v3 grant opened is SEALED (sessions.ts). Every request that names it in
+ * X-Config-Session must carry one sealed request frame: in the body (`application/x-rediacc-
+ * sealed+json`) or, for a bodyless GET, base64url in `X-Exec-Sealed`. This middleware runs ahead of
+ * every route, so the command, job and AI routes all see the same thing:
+ *
+ *   1. authenticate the caller and check the session is theirs, BEFORE a counter is spent;
+ *   2. refuse a clear request on a sealed session (EXEC_CHANNEL_CLEAR_REFUSED);
+ *   3. open the frame strictly in counter order (replay, gap and reorder refuse);
+ *   4. require the sealed method and path to be the ones the request was routed by, then hand the
+ *      route a request rebuilt from the SEALED path, query, content type and body;
+ *   5. seal whatever the route answers, a stream frame by frame.
+ *
+ * A refusal before step 3 consumed a counter is answered in clear, which tells the client the
+ * counter was not spent (it rewinds and reuses it). From step 3 on, every answer is sealed, so a
+ * clear answer to an opened request cannot be forged by a hop.
+ */
+
+import {
+  APPROVAL_ATTESTATION_HEADER,
+  decodeFrameHeader,
+  ExecChannelError,
+  type ExecChannelExecutor,
+  fromBase64,
+  parseSealedRequestPayload,
+  SEALED_REQUEST_CONTENT_TYPE,
+  SEALED_REQUEST_HEADER,
+  SEALED_RESPONSE_CONTENT_TYPE,
+  type SealedApproval,
+  sealResponseStream,
+} from '@rediacc/shared/config-crypto';
+import type { Context, MiddlewareHandler } from 'hono';
+import type { SessionPrincipal, SessionStore } from './sessions.js';
+
+/** What a route learns about the sealed request it serves. */
+export interface SealedRequestContext {
+  sessionId: string;
+  /** The request counter; the response is sealed under it. */
+  n: number;
+  /** The approval the client sealed beside the request, when the run was approved with a tap. */
+  approval?: SealedApproval;
+}
+
+const sealedRequests = new WeakMap<Request, SealedRequestContext>();
+
+/** The sealed context of the request a route is serving, or undefined for a clear request. */
+export function sealedContextOf(request: Request): SealedRequestContext | undefined {
+  return sealedRequests.get(request);
+}
+
+/** Headers that describe the clear (sealed) body and must not describe the opened one. */
+const BODY_HEADERS = ['content-type', 'content-length', 'content-encoding', 'transfer-encoding'];
+
+function trimmedSession(c: Context): string | undefined {
+  const value = c.req.header('x-config-session')?.trim();
+  return value === '' ? undefined : value;
+}
+
+function clearRefusal(c: Context, status: 400 | 404, message: string, code: string): Response {
+  return c.json({ error: message, code }, status);
+}
+
+/** The frame a sealed request carries, or null when it carries none. */
+async function frameOf(c: Context): Promise<unknown> {
+  const contentType = c.req.header('content-type') ?? '';
+  if (contentType.toLowerCase().startsWith(SEALED_REQUEST_CONTENT_TYPE)) {
+    const text = await c.req.raw.text();
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      throw new ExecChannelError(
+        'The sealed request body is not a frame.',
+        'EXEC_CHANNEL_MALFORMED'
+      );
+    }
+  }
+  const header = c.req.header(SEALED_REQUEST_HEADER);
+  if (header) return decodeFrameHeader(header);
+  return null;
+}
+
+/** The request the route serves: the sealed method, path, query, content type and body. */
+function openedRequest(c: Context, payload: ReturnType<typeof parseSealedRequestPayload>): Request {
+  const headers = new Headers(c.req.raw.headers);
+  for (const name of BODY_HEADERS) headers.delete(name);
+  headers.delete(SEALED_REQUEST_HEADER);
+  if (payload.contentType) headers.set('content-type', payload.contentType);
+  const body = payload.body === undefined ? undefined : fromBase64(payload.body);
+  return new Request(new URL(payload.path, c.req.url), {
+    method: payload.method,
+    headers,
+    ...(body && payload.method !== 'GET' && payload.method !== 'HEAD'
+      ? { body: body as Uint8Array<ArrayBuffer> }
+      : {}),
+  });
+}
+
+/** Seal the route's answer to request `n` and put it in place of the clear one. */
+function sealAnswer(c: Context, channel: ExecChannelExecutor, n: number): void {
+  const clear = c.res;
+  const sealed = sealResponseStream(
+    channel,
+    n,
+    { status: clear.status, contentType: clear.headers.get('content-type') },
+    clear.body
+  );
+  // Unset first: Hono's setter otherwise copies the clear answer's headers (a content length among them).
+  c.res = undefined;
+  c.res = new Response(sealed, {
+    status: clear.status,
+    headers: {
+      'Content-Type': SEALED_RESPONSE_CONTENT_TYPE,
+      'Cache-Control': 'no-store',
+      'X-Accel-Buffering': 'no',
+    },
+  });
+}
+
+/** Statuses a refusal of an opened sealed request is answered with, by code. */
+function sealedStatus(error: ExecChannelError): 400 | 403 {
+  return error.code === 'EXEC_CHANNEL_ROUTE_MISMATCH' ||
+    error.code === 'EXEC_RUN_DESCRIPTOR_MISMATCH' ||
+    error.code === 'EXEC_APPROVAL_UNBOUND' ||
+    error.code === 'EXEC_APPROVAL_ATTESTATION_INVALID'
+    ? 403
+    : 400;
+}
+
+type Authenticate = (header: string | undefined) => Promise<SessionPrincipal>;
+
+/** Whether the request carries a sealed frame, in its body or its header. */
+function carriesFrame(c: Context): boolean {
+  return (
+    !!c.req.header(SEALED_REQUEST_HEADER) ||
+    (c.req.header('content-type') ?? '').toLowerCase().startsWith(SEALED_REQUEST_CONTENT_TYPE)
+  );
+}
+
+function unknownSession(c: Context): Response {
+  return clearRefusal(
+    c,
+    404,
+    'Unknown or expired session. Open a new one.',
+    'EXECUTOR_SESSION_UNKNOWN'
+  );
+}
+
+/**
+ * Which sealed channel, if any, the request must be opened under: `null` passes it to the route
+ * as a clear request, a Response refuses it in clear.
+ */
+async function channelOf(
+  c: Context,
+  sessions: SessionStore,
+  authenticate: Authenticate
+): Promise<{ sessionId: string; channel: ExecChannelExecutor } | Response | null> {
+  const sessionId = trimmedSession(c);
+  if (!sessionId || !sessions.sealedChannel(sessionId)) {
+    // A sealed frame for no sealed session cannot be opened, and is never served as clear.
+    return carriesFrame(c) ? unknownSession(c) : null;
+  }
+  let principal: SessionPrincipal;
+  try {
+    principal = await authenticate(c.req.header('authorization'));
+  } catch {
+    // The route answers the authentication failure itself, in clear: no counter was spent.
+    return null;
+  }
+  try {
+    const channel = sessions.channelFor(sessionId, principal);
+    return channel ? { sessionId, channel } : null;
+  } catch {
+    return unknownSession(c);
+  }
+}
+
+/** Open the request's frame; a Response refuses it in clear, with its counter unspent. */
+async function openFrame(
+  c: Context,
+  channel: ExecChannelExecutor
+): Promise<{ n: number; plaintext: Uint8Array } | Response> {
+  try {
+    const frame = await frameOf(c);
+    if (frame === null) {
+      throw new ExecChannelError(
+        'This session is sealed: a clear request is refused. Seal the request to the session.',
+        'EXEC_CHANNEL_CLEAR_REFUSED'
+      );
+    }
+    return await channel.openRequest(frame);
+  } catch (error) {
+    const refused =
+      error instanceof ExecChannelError
+        ? error
+        : new ExecChannelError('The sealed request could not be read.', 'EXEC_CHANNEL_MALFORMED');
+    return clearRefusal(c, 400, refused.message, refused.code);
+  }
+}
+
+/** Hand the route the opened request, or answer a payload that does not fit its route. */
+async function serveOpened(
+  c: Context,
+  next: () => Promise<void>,
+  sessionId: string,
+  opened: { n: number; plaintext: Uint8Array }
+): Promise<void> {
+  try {
+    const payload = parseSealedRequestPayload(opened.plaintext);
+    const sealedPath = new URL(payload.path, c.req.url).pathname;
+    if (payload.method !== c.req.method || sealedPath !== c.req.path) {
+      throw new ExecChannelError(
+        'The sealed request names another route than the one it was sent to.',
+        'EXEC_CHANNEL_ROUTE_MISMATCH'
+      );
+    }
+    const request = openedRequest(c, payload);
+    sealedRequests.set(request, {
+      sessionId,
+      n: opened.n,
+      ...(payload.approval ? { approval: payload.approval } : {}),
+    });
+    c.req.raw = request;
+    c.req.bodyCache = {};
+    await next();
+  } catch (error) {
+    const refused =
+      error instanceof ExecChannelError
+        ? error
+        : new ExecChannelError('The sealed request could not be served.', 'EXEC_CHANNEL_MALFORMED');
+    c.res = undefined;
+    c.res = c.json({ error: refused.message, code: refused.code }, sealedStatus(refused));
+  }
+}
+
+/**
+ * The middleware. `authenticate` is the executor's own (account introspection, cached), so the
+ * session owner is checked before any counter is spent.
+ */
+export function sealedChannelMiddleware(
+  sessions: SessionStore,
+  authenticate: Authenticate
+): MiddlewareHandler {
+  return async (c, next) => {
+    const sealed = await channelOf(c, sessions, authenticate);
+    if (sealed === null) return next();
+    if (sealed instanceof Response) return sealed;
+    const opened = await openFrame(c, sealed.channel);
+    if (opened instanceof Response) return opened;
+    // From here the counter is spent: every answer is sealed under it.
+    await serveOpened(c, next, sealed.sessionId, opened);
+    sealAnswer(c, sealed.channel, opened.n);
+    return undefined;
+  };
+}
+
+/** The attestation header a request carries, for the command route's approval check. */
+export function attestationOf(c: Context): string | undefined {
+  return c.req.header(APPROVAL_ATTESTATION_HEADER) ?? undefined;
+}

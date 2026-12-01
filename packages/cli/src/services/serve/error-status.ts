@@ -4,7 +4,7 @@
  * server.ts and the routes it lends its helpers to (job, AI, MCP call) answer through it.
  */
 
-import { ExecutorIdentityError } from '@rediacc/shared/config-crypto';
+import { ExecChannelError, ExecutorIdentityError } from '@rediacc/shared/config-crypto';
 import { InvalidJobIdError } from '../executor/job-client.js';
 import { AuthError } from './auth.js';
 import { CommandRejected } from './command-dispatch.js';
@@ -23,18 +23,37 @@ function decisionMessage(error: PolicyDenied): string {
 
 /**
  * The session-identity refusals: an executor with no usable identity key cannot open a session any
- * client would trust (503), and a grant blob not bound to its session is refused (400); both coded.
+ * client would trust (503), a grant blob not bound to its session is refused (400), and a sealed
+ * request that does not open or bind is refused (400 or 403); all coded.
  */
 function identityRefusal(
   error: unknown
-): { status: 400 | 503; message: string; code: string } | undefined {
+): { status: 400 | 403 | 503; message: string; code: string } | undefined {
   if (error instanceof ExecutorIdentityError) {
     return { status: 503, message: error.message, code: error.code };
   }
   if (error instanceof GrantRefusedError) {
     return { status: 400, message: error.message, code: error.code };
   }
+  if (error instanceof ExecChannelError) return channelRefusal(error);
   return undefined;
+}
+
+/**
+ * A sealed-channel refusal: a run whose descriptor or approval does not bind to the sealed request
+ * is forbidden (403); a frame that does not open or is out of order is a bad request (400).
+ */
+function channelRefusal(error: ExecChannelError): {
+  status: 400 | 403;
+  message: string;
+  code: string;
+} {
+  const forbidden =
+    error.code === 'EXEC_RUN_DESCRIPTOR_MISMATCH' ||
+    error.code === 'EXEC_APPROVAL_UNBOUND' ||
+    error.code === 'EXEC_APPROVAL_ATTESTATION_INVALID' ||
+    error.code === 'EXEC_CHANNEL_ROUTE_MISMATCH';
+  return { status: forbidden ? 403 : 400, message: error.message, code: error.code };
 }
 
 /** Turn any thrown value into an HTTP status plus a message worth reading. */

@@ -25,10 +25,13 @@ import { randomUUID } from 'node:crypto';
 import {
   type CekHandoffBlob,
   cekHandoffDecrypt,
+  cekHandoffDecryptWithChannel,
   EXECUTOR_DEV_TARGET,
   EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
+  ExecChannelExecutor,
   type ExecutorIdentity,
   executorSessionBinding,
+  HANDOFF_CHANNEL_VERSION,
   HandoffBindingError,
   importAesKey,
   loadExecutorIdentity,
@@ -81,6 +84,12 @@ interface SessionEntry {
   ephemeralPrivateKey?: CryptoKey;
   /** The granted config-encryption key. RAM only, never persisted. */
   cek?: CryptoKey;
+  /**
+   * The sealed exec channel a v3 grant opened (PLAN-config-unlock-security Design E2). A session
+   * that has one is SEALED: every request naming it must be a sealed frame (sealed-channel.ts), and
+   * the grant index never hands its key to a request that does not name it.
+   */
+  channel?: ExecChannelExecutor;
   createdAt: number;
   lastUsedAt: number;
   /** When the CEK arrived; orders a principal's live grants (newest wins in sessionFor). */
@@ -195,10 +204,14 @@ export class SessionStore {
    * to open this one blob, and keeping it would widen the window in which a
    * memory disclosure yields anything reusable.
    *
-   * BINDING: only a v2 blob bound to this session, its org and the target the
+   * BINDING: only a blob bound to this session, its org and the target the
    * offer was signed for opens (executorSessionBinding). A v1 blob is refused,
    * and a blob sealed for another session or org fails to decrypt, so a grant
    * a client meant for one session cannot be replayed into another.
+   *
+   * SEALING: a v3 blob also derives the session's sealed exec channel from the
+   * same ECDH, and the session is sealed from then on. A v3 blob relabelled v2
+   * does not open (its HKDF info differs), so a hop cannot strip the channel.
    */
   async grantCek(
     sessionId: string,
@@ -221,7 +234,21 @@ export class SessionStore {
     });
     let raw: Uint8Array;
     try {
-      raw = await cekHandoffDecrypt(blob, session.ephemeralPrivateKey, binding);
+      if (blob.v === HANDOFF_CHANNEL_VERSION) {
+        const opened = await cekHandoffDecryptWithChannel(
+          blob,
+          session.ephemeralPrivateKey,
+          binding
+        );
+        raw = opened.cek;
+        session.channel = new ExecChannelExecutor(opened.channel, {
+          sessionId: session.id,
+          orgId: session.orgId,
+          target: session.target,
+        });
+      } else {
+        raw = await cekHandoffDecrypt(blob, session.ephemeralPrivateKey, binding);
+      }
     } catch (error) {
       if (error instanceof HandoffBindingError)
         throw new GrantRefusedError(error.message, error.code);
@@ -231,6 +258,7 @@ export class SessionStore {
       );
     }
     session.cek = await importAesKey(raw);
+    raw.fill(0);
     session.ephemeralPrivateKey = undefined;
     session.lastUsedAt = this.now();
     session.grantedAt = session.lastUsedAt;
@@ -252,6 +280,27 @@ export class SessionStore {
     }
     session.lastUsedAt = this.now();
     return session.cek;
+  }
+
+  /**
+   * The sealed channel of a session, or undefined when the session is unknown or unsealed. Does
+   * not check ownership: the caller authenticates and calls `channelFor` before opening anything.
+   */
+  sealedChannel(sessionId: string): ExecChannelExecutor | undefined {
+    this.evictExpired();
+    return this.sessions.get(sessionId)?.channel;
+  }
+
+  /**
+   * The sealed channel of a session the principal owns. Refused with the same message as an
+   * unknown session when another principal names it, so ownership cannot be probed.
+   */
+  channelFor(sessionId: string, principal: SessionPrincipal): ExecChannelExecutor | undefined {
+    const session = this.require(sessionId);
+    if (!ownedBy(session, principal)) {
+      throw new SessionError('Unknown or expired session. Open a new one.', SESSION_UNKNOWN_CODE);
+    }
+    return session.channel;
   }
 
   /**
@@ -299,6 +348,10 @@ export class SessionStore {
    *
    * Sessions expire, so each candidate is re-validated against the live map
    * and a stale index entry is dropped rather than returned.
+   *
+   * A SEALED session is never returned here: its key serves only requests that
+   * name it and arrive as sealed frames, so a clear request that names no
+   * session cannot reach it through the index.
    */
   sessionFor(principal: SessionPrincipal): string | undefined {
     this.evictExpired();
@@ -322,6 +375,8 @@ export class SessionStore {
       if (!session?.cek) {
         granted.delete(sessionId);
       } else if (
+        // A sealed session serves only requests that name it and arrive sealed.
+        !session.channel &&
         ownedBy(session, principal) &&
         (session.grantedAt ?? 0) >= (newest?.grantedAt ?? 0)
       ) {

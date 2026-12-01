@@ -6,6 +6,8 @@
 import {
   type CekHandoffBlob,
   cekHandoffEncrypt,
+  cekHandoffEncryptWithChannel,
+  type ExecChannelKeys,
   type ExecutorSessionClaims,
   executorSessionBinding,
   fromBase64,
@@ -31,6 +33,18 @@ export async function sealToOffer(
   offer: SignedSessionOffer
 ): Promise<CekHandoffBlob> {
   return cekHandoffEncrypt(
+    rawCek,
+    await offerKey(offer),
+    executorSessionBinding(offerClaims(offer))
+  );
+}
+
+/** A v3 blob carrying `rawCek` for the offer's session, and the sealed exec channel keys it opens. */
+export async function sealToOfferWithChannel(
+  rawCek: Uint8Array,
+  offer: SignedSessionOffer
+): Promise<{ blob: CekHandoffBlob; channel: ExecChannelKeys }> {
+  return cekHandoffEncryptWithChannel(
     rawCek,
     await offerKey(offer),
     executorSessionBinding(offerClaims(offer))
