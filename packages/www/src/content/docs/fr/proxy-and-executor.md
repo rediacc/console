@@ -1,8 +1,6 @@
 ---
 title: Proxy et executor
-description: >-
-  Comment les commandes du navigateur et du client léger s'exécutent sans que
-  le client ne détienne jamais de clés SSH ni d'adresses machine
+description: Comment les commandes du navigateur et des clients légers s'exécutent via un service de commandes qui prouve son identité et ne voit que ce dont chaque commande a besoin
 category: Concepts
 tags:
   - security
@@ -10,36 +8,50 @@ tags:
 subcategory: architecture
 order: 4
 language: fr
-sourceHash: "7230a907205b8c84"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "0d448b1249e0eae7"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Proxy et executor
 
-Normalement, `rdc` s'exécute sur votre machine avec votre configuration et vos clés SSH, et se connecte directement à vos serveurs. Le modèle proxy scinde cela en deux : un client léger qui ne détient aucun secret, et un **executor** qui les détient et fait le travail. Le bouton Exécuter de la [console web](/fr/docs/web-console) et le flag `--proxy` du CLI sont tous deux des clients légers, et ils parlent le même protocole.
+Par défaut, `rdc` s'exécute sur la machine de l'opérateur, avec sa configuration et ses clés SSH, et se connecte directement aux serveurs. Le modèle proxy sépare ces deux rôles : un client léger, et un **service de commandes** (l'executor) qui fait le travail. Le bouton Exécuter de la [console web](/fr/docs/web-console) et l'option `--proxy` de la CLI sont deux clients légers, et ils parlent le même protocole réseau.
 
-## L'intention de la commande, pas la commande elle-même
+## Intention de commande
 
-Un client léger ne détient jamais de clé SSH, d'adresse machine ni de configuration déchiffrée. Quand il veut exécuter quelque chose, il n'envoie que l'intention de la commande : un identifiant pour la commande (son chemin dans le contrat CLI, par exemple `repo up`) plus les paramètres. L'executor recherche la commande dans le même contrat, la résout vers la fonction côté serveur correspondante, résout la machine cible depuis la configuration déchiffrée, puis l'exécute via sa propre connexion SSH. La sortie est renvoyée en flux au client.
+Un client léger envoie l'intention de commande : un identifiant de la commande (son chemin dans le contrat de la CLI, par exemple `repo up`) plus les paramètres. Le service de commandes retrouve la commande dans le même contrat, la résout vers la fonction côté serveur correspondante et l'exécute via sa propre connexion SSH. La sortie revient au client en flux.
 
-L'executor est le CLI lui-même, démarré en tant que serveur avec `rdc serve`. Le même binaire que les opérateurs utilisent sur un ordinateur portable devient l'outil qui exécute des commandes en leur nom. Il a deux modes de déploiement :
+Le service de commandes est la CLI elle-même, lancée comme serveur avec `rdc serve`. Il a deux emplacements possibles :
 
-- **`--mode daemon`** : s'exécute sur un hôte que vous contrôlez, enrôlé sans interface comme n'importe quel CLI (voir [Stockage de configuration](/fr/docs/config-storage)), il peut donc dériver la clé de configuration lui-même et n'a besoin d'aucune autorisation par session. C'est le niveau le plus strict : le SSH ne quitte jamais votre réseau.
-- **`--mode container`** : s'exécute dans un conteneur hébergé pour vous, propre à votre organisation. Il démarre sans aucune clé et ne peut rien faire tant qu'un client ne lui en accorde pas une pour la session. C'est le niveau le plus pratique.
+- **`--mode daemon`** : s'exécute sur un hôte que l'organisation contrôle, enrôlé sans interface comme n'importe quelle CLI (voir [Stockage de configuration](/fr/docs/config-storage)), et dérive donc lui-même la clé de configuration. SSH ne quitte jamais le réseau de l'organisation, et aucun système de Rediacc ne voit de secret.
+- **`--mode container`** : s'exécute dans un conteneur à clé d'organisation, hébergé par région. Il ne détient aucune clé de configuration et ne reçoit que ce dont chaque commande a besoin.
 
-## L'octroi de la CEK
+## Sessions avec le service hébergé
 
-Le stockage de configuration est à connaissance nulle : le serveur ne stocke jamais que des blobs chiffrés, et la clé de chiffrement de contenu (CEK) n'existe en clair que sur un client qui l'a déverrouillée. Un executor en mode conteneur doit donc se voir *accorder* la clé, et cet octroi ne doit à aucun moment l'exposer au serveur.
+Le service de commandes hébergé ne reçoit jamais la clé d'organisation. Chaque session se déroule ainsi :
 
-Le déroulement : un navigateur déverrouillé ouvre une session avec l'executor, reçoit la clé publique de cette session, puis scelle la CEK pour cette session via X25519. Le blob scellé transite par le serveur de compte, mais celui-ci ne peut pas l'ouvrir, si bien que la connaissance nulle est préservée de bout en bout. L'executor déchiffre la CEK uniquement en mémoire vive, avec une expiration d'inactivité de 30 minutes ; rien n'est jamais écrit sur disque. Les requêtes de commande suivantes référencent la session accordée via l'en-tête `X-Config-Session`.
+1. **Identité prouvée.** Le service ouvre la session avec une offre signée par sa clé d'identité. Le navigateur et la CLI vérifient la signature avec les clés épinglées dans leur propre code, et contrôlent la session, l'organisation, la région cible et l'expiration. Une offre réécrite échoue au contrôle, et rien n'est scellé pour elle.
+2. **Clé de session liée.** Le client et le service conviennent d'une clé de session liée à la session, à l'organisation et à la cible, de sorte que rien de ce qui est scellé pour une session ne s'ouvre dans une autre.
+3. **Matériel par commande.** Pour chaque commande, le navigateur scelle la commande, son approbation et uniquement les secrets dont cette commande a besoin (l'adresse et la clé SSH de la machine cible, l'identifiant du dépôt). Le service les abandonne dès que la commande se termine.
+4. **Sortie scellée.** La sortie revient scellée sous la même clé de session. Le serveur de compte et l'edge ne transportent que du texte chiffré.
+5. **Limites.** Une session se termine après 30 minutes d'inactivité, au plus après 8 heures, et lorsque la configuration se verrouille dans le navigateur.
 
-Un détail compte pour l'audit : la même identité d'utilisateur couvre les trois étapes (ouverture de la session, octroi de la clé, exécution des commandes). Le serveur de compte ne transmet jamais son propre identifiant à l'executor. Pour chaque étape, il émet un token de courte durée attribué à l'utilisateur réel, et revérifie l'appartenance de cet utilisateur à chaque fois. L'executor vérifie le token qui lui est présenté avant d'agir. Un octroi effectué par un utilisateur ne peut pas être utilisé par un autre.
+Les commandes dangereuses portent une approbation signée par la clé d'approbation du membre pour exactement cette commande, et le service exécute chaque approbation une seule fois. Les tâches sans surveillance, comme les routines planifiées et les délégations aux agents, ne reçoivent que les machines et dépôts approuvés pour elles.
 
-La moitié « state » d'une configuration (les données d'exécution locales à l'hôte) ne transite jamais dans le blob de configuration, elle n'atteint donc jamais un executor par ce chemin non plus.
+La même identité d'utilisateur traverse chaque étape (ouverture de la session, scellement du matériel, exécution des commandes). Le serveur de compte ne transmet jamais sa propre identification au service. Pour chaque étape, il émet un token de courte durée attribué à l'utilisateur réel, et revérifie à chaque fois l'appartenance de cet utilisateur.
+
+La moitié `state` d'une configuration (données d'exécution propres à l'hôte) ne parvient jamais au service.
+
+## Uniquement des machines connues
+
+Le service de commandes refuse une machine dont l'identité d'hôte n'est pas enregistrée (`SSH_HOST_KEY_UNPINNED`). Un administrateur l'enregistre une fois : la console web analyse la clé d'hôte de la machine et l'administrateur confirme l'empreinte, ou bien `rdc machine scan-keys <machine>` l'enregistre depuis la CLI. Une clé d'hôte modifiée est refusée tant qu'un administrateur n'a pas confirmé la nouvelle.
+
+## Laissez-passer machine
+
+Les personnes et le service de commandes atteignent les machines avec des laissez-passer machine : des certificats SSH d'environ 8 heures, signés par une autorité que détiennent les administrateurs de l'organisation. Les machines font confiance à l'autorité, pas à des clés individuelles. Un membre retiré perd l'accès aux machines à l'expiration de son laissez-passer, ou immédiatement grâce à la coupure d'urgence.
 
 ## Ce qui peut passer par un proxy
 
-Toutes les commandes n'ont pas de sens à distance. Chaque commande du contrat porte un flag `proxyCapable`, que l'executor applique côté serveur, indépendamment de toute configuration de politique :
+Toutes les commandes n'ont pas de sens à distance. Chaque commande du contrat porte un indicateur `proxyCapable`, et le service de commandes l'applique côté serveur, indépendamment de toute configuration de politique :
 
 - Les **commandes du plan machine, non interactives** (déploiement, sauvegarde, statut, logs, etc.) sont compatibles avec le proxy.
 - Les **commandes du plan configuration** ne le sont pas : elles modifient la configuration, ce qui sur ce chemin reste le travail du navigateur (la console web les route plutôt vers son éditeur de configuration).
@@ -80,5 +92,6 @@ Chaque commande du plan machine s'exécute sur la machine comme un job : une uni
 
 ## Voir aussi
 
-- [Console Web](/fr/docs/web-console), le client navigateur construit sur ce modèle
-- [Stockage de configuration](/fr/docs/config-storage), le store à connaissance nulle que protège la CEK
+- [Console web](/fr/docs/web-console), le client de navigateur construit sur ce modèle
+- [Stockage de configuration](/fr/docs/config-storage), le magasin chiffré et ses clés
+- [Modèle de sécurité](/fr/docs/security-model), ce que le service de commandes peut voir et ce qu'il ne peut pas voir

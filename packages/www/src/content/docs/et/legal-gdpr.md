@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: et
-sourceHash: "07ffbc8e00b851a7"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "a5a25eb29510be7b"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Isikuandmete kaitse üldmäärus (GDPR) on Euroopa Liidu andmekaitseõigus, mis jõustus 2018. aasta mais. See reguleerib, kuidas organisatsioonid koguvad, töötlevad ja salvestavad EL-i üksikisikute isikuandmeid.
@@ -43,11 +43,11 @@ Tootmiskeskkondade kloonimiseks arendus- või testimisotstarbel käivitab Rediac
 
 Vabatahtlik konfiguratsioonihoidla võimaldab CLI-konfiguratsioonide sünkroonimist seadmete vahel. See on loodud nii, et serveril puudub igasugune teadmine konfiguratsiooni sisust:
 
-- **Kliendipoolne krüptimine**: konfiguratsioonid krüptitakse AES-256-GCM-iga enne üleslaadimist. Krüptimisvõti (CEK) tuletatakse pääsuvõtme PRF-saladusest ja serveri hallatavast saladusest HKDF-i ja domeenieraldusega. Kumbki osapool ei suuda võtit üksi tuletada.
+- **Kliendipoolne krüpteerimine**: Konfiguratsioonid krüpteeritakse enne üleslaadimist AES-256-GCM-iga ühe organisatsiooni võtmega (CEK), mida server kunagi ei hoia.
 - **Server näeb ainult läbipaistmatuid plokke**: SSH-võtmed, volitused, IP-aadressid, võrgutopoloogia. Ükski neist ei ole serverile nähtav. Ainult metaandmed (konfiguratsiooni ID-d, versioonid, ajatemplid) salvestatakse avatekstina.
-- **Liikmete juurdepääs X25519 kaudu**: kui meeskonnaliige lisatakse, krüptitakse CEK nende X25519 avaliku võtmega ja server edastab selle. Server ei näe CEK-i kunagi avatekstina.
-- **Vahetu tühistamine**: liikme eemaldamine kustutab tema mähitud CEK-i ja tühistab žetoonid. Tulevased konfiguratsioonid kasutavad uusi SDK-epohhe, millele eemaldatud liikmel puudub juurdepääs.
-- **Pöörlevad žetoonid**: CLI autentimine kasutab ühekordse kasutuse pöörlevaid žetoone (3-päringu armuaken), mis on esmakasutusel IP-ga seotud ja aeguvad automaatselt 24 tunni järel.
+- **Liikmete ligipääs X25519 kaudu**: Igal liikmel on isiklik X25519 võtmepaar, mis avatakse tema enda passkey'de või taastekoodiga. CEK pitseeritakse iga liikme avaliku võtmega ja server edastab selle, nähes seda kunagi lahtise tekstina.
+- **Kohene tühistamine**: Liikme eemaldamine kustutab tema võtmed ja tühistab tema tokenid. Võtmevahetus pitseerib uue CEK-i ainult allesjäävatele liikmetele.
+- **Pöörlevad tokenid**: CLI autentimine kasutab ühekordseid pöörlevaid tokeneid (3 päringu armuaken), mis seotakse esimesel kasutusel IP-ga ja aeguvad 7 päeva pärast.
 
 Isegi täieliku serveri kompromiteerimise korral ei saa konfiguratsiooni sisu avaldada. Serveril ei ole kunagi võtit.
 

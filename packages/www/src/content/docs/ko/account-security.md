@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: ko
-sourceHash: "9c1a9934b3c28a6d"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "50cebe3f30df6018"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 ### 인증
@@ -75,11 +75,11 @@ rdc auth login
 ### 설정 저장소
 
 암호화된 서버 동기화 설정에 대한 전체 가이드는 [설정 저장소](/en/docs/config-storage)를 참조하세요. 설정 저장소는 다음을 사용합니다:
-- 제로 지식 암호화 (서버가 평문을 볼 수 없음)
-- 패스키 기반 키 파생 (WebAuthn + PRF)
+- 서버가 절대 보유하지 않는 조직 키 하나. 그래서 서버는 설정을 복호화하지 못합니다
+- 설정을 여는 잠금 해제 키(PRF 지원 패스키와 복구 코드)와 위험한 명령을 승인하는 승인 키(모든 패스키)
 - 요청별 교체를 통한 회전 토큰
 
-[보안 모델](/ko/docs/security-model) 페이지에서 누가 무엇을 볼 수 있는지, 키 범위가 어떻게 정해지는지, 무엇을 복구할 수 있는지 설명합니다.
+[보안 모델](/ko/docs/security-model) 페이지에서 누가 무엇을 볼 수 있는지, 키 범위가 어떻게 정해지는지, 명령이 어떻게 승인되는지, 무엇을 복구할 수 있는지 설명합니다.
 
 ### 세션 보안
 

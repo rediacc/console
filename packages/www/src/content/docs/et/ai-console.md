@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: et
-sourceHash: "0b858c452f83ce5c"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "ec4ebd23e579d14a"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Tehisintellekt veebiportaalis
@@ -25,7 +25,7 @@ Peamised toimingud:
 - **Küsi või anna korraldus.** Sõnumiväli saadab sõnumi ja Peata katkestab vastuse, mis alles voogedastub. Tühja vestluse alustusettepanekud katavad masinad, hoidlad, varukoopiad ja tervise.
 - **Lisa kontekst.** Masina või hoidla lehelt avatud vestlusele saab selle ressursi lisada, nii et küsimuses pole nimesid vaja.
 - **Vali mudel ja pingutus.** Mõlema valija vaikeväärtus tuleb pakkuja profiilist ja kehtib järgmisele sõnumile.
-- **Kinnita käsud.** Olekut muutev käsk küsib kõigepealt kinnitust ning kinnituse võib sama käsu jaoks meelde jätta vestluse lõpuni.
+- **Käskude kinnitamine.** Iga assistendi pakutud käsk, mis muudab või kustutab andmeid, küsib oma kinnitust: vestlus näitab kogu käsku ja üks puudutus kinnitusvõtmega käivitab täpselt selle käsu ühe korra. See kehtib igas režiimis, ka Dangerously allow puhul, nii et assistent ei käivita ohtlikku käsku kunagi ilma inimese puudutuseta. Vt [Kinnitused](/et/docs/config-storage#approvals).
 - **Muuda ja hargne.** Muudetud sõnum säilitab varasema versiooni ja versiooninooled liiguvad harude vahel.
 - **Halda ajalugu.** Vestlused on järjestatud viimase kasutuse järgi ning neid saab kinnitada, uuesti avada ja kustutada. Salvestatud vestluse avamiseks peab konfiguratsioon olema lukustamata.
 

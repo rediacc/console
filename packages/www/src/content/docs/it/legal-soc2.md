@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: it
-sourceHash: "8ccd82a1265e268e"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "818d033cbf35daab"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Conosco SOC 2 perché ho partecipato a riunioni di audit. Gli auditor usano il framework AICPA per verificare che i tuoi controlli funzionino davvero, non solo che tu dica che funzionano. Cinque Trust Service Criteria: sicurezza, disponibilità, integrità del trattamento, riservatezza e privacy.
@@ -23,7 +23,7 @@ Riferimento: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audi
 | **Disponibilità** (A1) | Ripristino del sistema e resilienza | `rdc repo push/pull` con copie offsite cifrate verso SSH, S3, B2, Azure o GDrive. Snapshot CoW per rollback istantaneo. Aggiornamenti basati su fork per modifiche senza downtime. |
 | **Integrità del Trattamento** (PI1) | Trattamento accurato e completo | Gli hook deterministici del ciclo di vita del Rediaccfile (`up`/`down`) garantiscono deployment coerenti. `rdc repo admin validate` verifica l'integrità del repository e lo stato dei backup dopo spegnimenti imprevisti o operazioni di backup. |
 | **Riservatezza** (C1) | Protezione dei dati da accessi non autorizzati | Crittografia per repository con credenziali LUKS univoche. Isolamento di rete tramite iptables, daemon Docker separati e sottoreti IP di loopback. I container di repository diversi non si vedono tra loro. Il config store zero-knowledge cifra le configurazioni lato client prima del caricamento. Il server conserva solo blob opachi che non può decifrare. |
-| **Privacy** (P1-P8) | Gestione dei dati personali | Self-hosted: nessun egress di dati durante le operazioni. Audit trail per tutti gli accessi ai dati. Gestione delle chiavi di crittografia sotto il controllo del cliente. Il config store utilizza la derivazione a chiave divisa (passkey PRF + segreto del server) in modo che nessuna delle due parti da sola possa accedere ai dati. |
+| **Privacy** (P1-P8) | Gestione dei dati personali | Self-hosted: nessuna uscita di dati durante le operazioni. Audit trail per ogni accesso ai dati. Gestione delle chiavi di cifratura sotto il controllo del cliente. Le chiavi dell'archivio di configurazione restano ai membri: il server non detiene mai la chiave dell'organizzazione e non può decifrare le configurazioni. |
 
 ## Audit Trail
 
@@ -53,4 +53,4 @@ Ogni passaggio: registrato. Timestampato. Associato a una persona. Niente "non s
 - **Accesso alla macchina**: solo autenticazione con chiave SSH. Nessun SSH basato su password.
 - **Token API**: permessi limitati, binding IP opzionale, revoca automatica alla rimozione dal team.
 - **Isolamento del repository**: ogni repository ha il proprio socket del daemon Docker. L'accesso a un repository non garantisce l'accesso a un altro sulla stessa macchina.
-- **Token del config store**: token rotativi a uso singolo con binding IP al primo utilizzo, scadenza automatica in 24 ore e finestra di grazia da 3 richieste per la concorrenza. L'accesso dei membri è gestito tramite scambio di chiavi X25519 con revoca immediata.
+- **Token dell'archivio di configurazione**: Token rotanti monouso legati all'IP al primo utilizzo, con scadenza a 7 giorni e una finestra di tolleranza di 3 richieste per la concorrenza. L'accesso dei membri è gestito con scambio di chiavi X25519 con revoca immediata.

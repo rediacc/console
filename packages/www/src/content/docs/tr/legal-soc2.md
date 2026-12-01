@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: tr
-sourceHash: "8ccd82a1265e268e"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "818d033cbf35daab"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 SOC 2'yi biliyorum çünkü denetim toplantılarında bulundum. Denetçiler, kontrollerinizin gerçekten çalıştığını kontrol etmek için AICPA çerçevesini kullanırlar; sadece söze inanmak değil. Beş Güven Hizmeti Kriterleri: güvenlik, kullanılabilirlik, işleme bütünlüğü, gizlilik ve mahremiyet.
@@ -23,7 +23,7 @@ Referans: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-a
 | **Kullanılabilirlik** (A1) | Sistem kurtarma ve dayanıklılık | `rdc repo push/pull` ile SSH, S3, B2, Azure veya GDrive'a şifreli uzak site kopyaları. Anlık geri alma için CoW anlık görüntüleri. Kesintisiz değişiklikler için fork tabanlı yükseltmeler. |
 | **İşleme bütünlüğü** (PI1) | Doğru ve eksiksiz işleme | Belirleyici Rediaccfile yaşam döngüsü kancaları (`up`/`down`) tutarlı dağıtımlar sağlar. `rdc repo admin validate` beklenmedik kapanmalar veya yedekleme işlemlerinden sonra depo bütünlüğünü ve yedekleme sağlığını doğrular. |
 | **Gizlilik** (C1) | Yetkisiz erişime karşı veri koruması | Benzersiz LUKS kimlik bilgileri ile depo başına şifreleme. iptables, ayrı Docker daemon'ları ve loopback IP alt ağları ile ağ izolasyonu. Farklı depolardan konteynerler birbirini göremez. Sıfır bilgi yapılandırma deposu yapılandırmaları yüklenmeden önce istemci tarafında şifreler. Sunucu yalnızca çözemediği opak blob'lar saklar. |
-| **Mahremiyet** (P1-P8) | Kişisel veri işleme | Kendi sunucunuzda barındırma: işlemler sırasında veri çıkışı yok. Tüm veri erişimi için denetim izi. Şifreleme anahtar yönetimi müşteri kontrolünde. Yapılandırma deposu bölünmüş anahtar türetme (passkey PRF + sunucu sırrı) kullanır, böylece hiçbir taraf tek başına verilere erişemez. |
+| **Mahremiyet** (P1-P8) | Kişisel veri işleme | Kendi sunucunuzda barındırma: işlemler sırasında veri dışarı çıkmaz. Tüm veri erişimleri için denetim izi. Şifreleme anahtarı yönetimi müşterinin kontrolünde. Yapılandırma deposunun anahtarları üyelerde kalır: sunucu kuruluş anahtarına hiç sahip olmaz ve yapılandırmaları çözemez. |
 
 ## Denetim İzi
 
@@ -53,4 +53,4 @@ Her adım zaman damgaları ve aktör kimliği ile kaydedilir.
 - **Makine erişimi**: Yalnızca SSH anahtar kimlik doğrulaması. Parola tabanlı SSH yok.
 - **API token'ları**: Kapsamlı izinler, isteğe bağlı IP bağlama, ekipten çıkarılma durumunda otomatik iptal.
 - **Depo izolasyonu**: Her depo kendi Docker daemon soketine sahiptir. Bir depoya erişim, aynı makinedeki diğerine erişim sağlamaz.
-- **Yapılandırma deposu token'ları**: İlk kullanımda IP bağlama, 24 saatlik otomatik süre sona erme ve eşzamanlılık için 3 isteklik tolerans penceresi ile tek kullanımlık dönen token'lar. X25519 anahtar değişimi ile anında iptal özellikli üye erişim yönetimi.
+- **Yapılandırma deposu token'ları**: İlk kullanımda IP'ye bağlanan, 7 gün sonra sona eren ve eşzamanlılık için 3 istekli tolerans penceresi olan tek kullanımlık dönen token'lar. Üye erişimi, anında iptal edilebilen X25519 anahtar değişimiyle yönetilir.

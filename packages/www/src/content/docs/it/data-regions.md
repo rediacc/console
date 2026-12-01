@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 3
 language: it
-sourceHash: "5f395e4ab150a0bd"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "2450a52d31a9e19c"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Quando crei un account Rediacc, scegli una regione dei dati. Tutti i tuoi dati rimangono in quella regione. Questa scelta è permanente e non può essere modificata dopo la registrazione. Non esiste un percorso di migrazione. Scegli in base a dove i tuoi dati devono risiedere legalmente, non dove si trovano i tuoi server oggi.
@@ -71,7 +71,7 @@ Per la mappatura dettagliata del GDPR, consulta [Conformità GDPR](/en/docs/lega
 
 I blob di configurazione archiviati in R2 vengono cifrati lato client prima del caricamento utilizzando lo scambio di chiavi X25519 e AES-256-GCM. Il server conserva solo il testo cifrato. Né Rediacc né alcun fornitore di infrastrutture può leggere i tuoi dati di configurazione.
 
-Le chiavi vengono derivate da una passkey con estensione PRF. Il server memorizza un segreto lato server che partecipa alla derivazione della chiave, ma né la passkey da sola né il segreto del server da solo possono decifrare i dati.
+Una chiave dell'organizzazione cifra ogni configurazione e ogni membro la apre con la propria passkey o con il codice di recupero. Il server non detiene mai quella chiave, quindi non può decifrare i dati.
 
 Per i dettagli sull'architettura di crittografia, consulta [Archiviazione Config](/en/docs/config-storage).
 

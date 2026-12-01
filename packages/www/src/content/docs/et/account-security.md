@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: et
-sourceHash: "9c1a9934b3c28a6d"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "50cebe3f30df6018"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 ### Autentimine
@@ -75,11 +75,11 @@ rdc auth login
 ### Konfiguratsioonihoidla
 
 Krüpteeritud serveripoolse sünkroonimisega konfiguratsiooni jaoks vaadake täielikku juhendit jaotisest [Konfiguratsioonihoidla](/et/docs/config-storage). Konfiguratsioonihoidla kasutab:
-- Nullteadmiste krüpteerimist (server ei näe kunagi lihtteksti)
-- Passkey-põhist võtme tuletamist (WebAuthn + PRF)
+- Üks organisatsiooni võti, mida server kunagi ei hoia, mistõttu ta ei dekrüpteeri ühtegi konfiguratsiooni
+- Avamisvõtmed (PRF-i toega passkey'd ja taastekood), mis avavad konfiguratsiooni, ning kinnitusvõtmed (mis tahes passkey), mis kinnitavad ohtlikke käske
 - Päringupõhiselt pöörlevaid tokeneid
 
-Leht [Turvamudel](/et/docs/security-model) selgitab, kes mida näha saab, kuidas võtmete ulatus piiritletakse ja mida saab taastada.
+Leht [Turvamudel](/et/docs/security-model) selgitab, kes mida näha saab, kuidas võtmete ulatus piiritletakse, kuidas käske kinnitatakse ja mida saab taastada.
 
 ### Seansi turvalisus
 

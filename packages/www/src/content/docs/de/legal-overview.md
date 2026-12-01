@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: de
-sourceHash: "ea1258f1b8a125cb"
-sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
+sourceHash: "86e60b54007c6d89"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Rediacc läuft vollständig auf Ihrer Infrastruktur. Während Kloning-, Backup- und Deployment-Operationen verlassen Ihre Daten Ihre Maschinen nie. Sie sind sowohl der Verantwortliche als auch der Auftragsverarbeiter. Kein Drittanbieter-SaaS, kein externer Zugriff.
@@ -37,7 +37,7 @@ Hier ist, was sie alle verbindet: Jedes Compliance-Framework in diesem Abschnitt
 - **Copy-on-Write-Kloning**: `rdc repo fork` verwendet Dateisystem-Reflinks (`cp --reflink=always`). Daten werden auf derselben Maschine dupliziert, ohne Netzwerktransfer.
 - **Audit-Logging**: Über 70+ Ereignistypen, die Authentifizierung (Login, 2FA, Passwortänderungen, Sitzungswiderruf), API-Token-Lebenszyklus, Config-Store-Operationen, Abonnement-/Lizenzaktivitäten und CLI-Operationen auf Maschinenebene (Repository-Lebenszyklus, Backup, Synchronisierung, Terminal-Sessions) abdecken. Zugänglich über das Admin-Dashboard und die Portal-Aktivitätsseite (mit organisations-weiter Filterung und JSON-Export). Operationen auf Maschinenebene werden auch in Ihren Systemlogs für vertiefte Verteidigung aufgezeichnet.
 - **Verschlüsseltes Backup**: `rdc repo push/pull` überträgt Daten über SSH. Das Backup-Ziel empfängt LUKS-verschlüsselte Volumes.
-- **Zero-Knowledge-Config-Store**: Optionale verschlüsselte Config-Synchronisation über Geräte hinweg. Configs werden clientseitig mit AES-256-GCM vor dem Upload verschlüsselt. Der Server speichert nur opake Blobs. Der Server kann keine SSH-Schlüssel, Anmeldedaten, IP-Adressen oder Klartext-Konfigurationsdaten lesen. Die Schlüsselableitung verwendet passkey PRF extension + HKDF mit Domain-Separation. Mitgliederzugang wird über X25519-Schlüsselaustausch verwaltet, und der Widerruf ist sofort wirksam.
+- **Zero-Knowledge-Konfigurationsspeicher**: Optionale verschlüsselte Konfigurationssynchronisierung zwischen Geräten. Konfigurationen werden vor dem Upload clientseitig mit AES-256-GCM verschlüsselt. Der Server speichert nur undurchsichtige Blobs. Er kann weder SSH-Schlüssel noch Zugangsdaten, IP-Adressen oder sonstige Konfigurationsdaten im Klartext lesen. Der Organisationsschlüssel bleibt bei den Mitgliedern und wird mit ihren eigenen Passkeys oder dem Wiederherstellungscode geöffnet. Der Mitgliederzugriff wird per X25519-Schlüsselaustausch verwaltet, und der Entzug wirkt sofort.
 
 Weitere Details zu diesen Fähigkeiten finden Sie unter [Architektur](/de/docs/architecture), [Repositories](/de/docs/repositories), [Config Storage](/de/docs/config-storage) und [Kontosicherheit](/de/docs/account-security).
 

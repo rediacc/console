@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: pt
-sourceHash: "0b858c452f83ce5c"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "ec4ebd23e579d14a"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # IA no Portal Web
@@ -25,7 +25,7 @@ Ações principais:
 - **Perguntar ou dar uma instrução.** O campo de escrita envia a mensagem, e Parar interrompe uma resposta que ainda esteja em curso. As sugestões iniciais do chat vazio abrangem máquinas, repositórios, cópias de segurança e estado de saúde.
 - **Adicionar contexto.** Um chat aberto a partir da página de uma máquina ou de um repositório pode anexar esse recurso, pelo que a pergunta dispensa nomes.
 - **Escolher o modelo e o esforço.** Ambos os seletores assumem por omissão a definição do próprio perfil do fornecedor e aplicam-se à mensagem seguinte.
-- **Aprovar comandos.** Um comando que altera o estado pede aprovação primeiro, e a aprovação pode ser memorizada para o mesmo comando até ao fim da conversa.
+- **Aprovar comandos.** Cada comando que o assistente propõe e que altera ou elimina dados pede a sua própria aprovação: o chat mostra o comando completo, e um toque com a chave de aprovação executa exatamente esse comando, uma só vez. Isto vale em todos os modos, incluindo Dangerously allow, pelo que o assistente nunca executa um comando perigoso sem o toque de uma pessoa. Ver [Aprovações](/pt/docs/config-storage#approvals).
 - **Editar e ramificar.** Uma mensagem editada mantém a versão anterior, e as setas de versão permitem passar de um ramo para outro.
 - **Gerir o histórico.** As conversas aparecem ordenadas por uso recente e podem ser fixadas, reabertas e eliminadas. Abrir uma conversa guardada exige que a configuração esteja desbloqueada.
 

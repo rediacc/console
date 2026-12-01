@@ -12,8 +12,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "43350a2e682cebcc"
-sourceCommit: "cc655e698ed2c42faef5311e268425c04997f243"
+sourceHash: "44e2f62ba6c7a633"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Sie setzen einen KI-Coding-Assistenten auf Ihre Infrastruktur an. Wenn Claude Code, Cursor, Gemini CLI, Copilot CLI oder etwas Ähnliches `rdc` steuert, erkennt die CLI das und wendet einen anderen Regelsatz an als bei einem Menschen an der Tastatur. Diese Seite erklärt, was der Agent tun kann, was er nicht tun kann, und wie die Schutzmaßnahmen auch dann greifen, wenn der Agent versucht, sie zu umgehen.
@@ -198,7 +198,7 @@ Das Log ist sicher für Sicherheitsprüfer oder als Anhang an einen Fehlerberich
 
 Die Agent-Schutzmaßnahmen sind **verhaltensbasiert, nicht kryptografisch**. Ein entschlossener oder gesteuerter Agent, der unter derselben UID wie die Konfigurationsdatei läuft, kann immer `cat ~/.config/rediacc/rediacc.json` ausführen und den Klartext lesen, da die Datei vom Prozess lesbar ist.
 
-Für echte kryptografische Durchsetzung verwenden Sie den [verschlüsselten Config-Speicher](/de/docs/config-storage): Geheimnisse liegen serverseitig, jedes sensible Feld trägt eine feldspezifische HMAC-Bindung, und der Account-Worker verweigert Schreibvorgänge, deren `--current`-Vorbedingung nicht mit dem gespeicherten Hash übereinstimmt. Der Server sieht niemals den Klartext (Zero-Knowledge), erzwingt aber das Gate.
+Für echte kryptografische Durchsetzung dient der [verschlüsselte Konfigurationsspeicher](/de/docs/config-storage): Geheimnisse liegen verschlüsselt auf dem Server, jedes sensible Feld trägt eine HMAC-Festlegung pro Feld, und der Account-Worker lehnt Schreibvorgänge ab, deren `--current`-Vorbedingung nicht zum gespeicherten Hash passt. Der Server sieht den Klartext nie (Zero-Knowledge), setzt die Sperre aber trotzdem durch.
 
 Der lokale Dateipfad: einfacher Weg ist sicher. Der Remote-Store-Pfad: der Umgehungsweg ist kryptografisch ebenfalls schwierig.
 

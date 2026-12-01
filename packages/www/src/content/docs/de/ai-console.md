@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: de
-sourceHash: "0b858c452f83ce5c"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "ec4ebd23e579d14a"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # KI im Web-Portal
@@ -25,7 +25,7 @@ Wichtigste Aktionen:
 - **Fragen oder anweisen.** Das Eingabefeld sendet die Nachricht, mit Stopp beenden Sie eine Antwort, die noch gestreamt wird. Vorschläge im leeren Chat decken Maschinen, Repositories, Backups und Zustand ab.
 - **Kontext hinzufügen.** Ein Chat, der von einer Maschinen- oder Repository-Seite geöffnet wird, kann diese Ressource anhängen, sodass keine Namen nötig sind.
 - **Modell und Aufwand wählen.** Beide Auswahlfelder übernehmen die Einstellung des Anbieterprofils und gelten für die nächste Nachricht.
-- **Befehle freigeben.** Ein Befehl, der den Zustand ändert, fragt zuerst nach Freigabe. Eine Freigabe lässt sich für denselben Befehl bis zum Ende der Unterhaltung merken.
+- **Befehle freigeben.** Jeder Befehl, den der Assistent vorschlägt und der Daten ändert oder löscht, verlangt seine eigene Freigabe: Der Chat zeigt den vollständigen Befehl, und ein Fingertipp mit dem Freigabeschlüssel führt genau diesen Befehl einmal aus. Das gilt in jedem Modus, auch bei Dangerously allow, sodass der Assistent nie einen gefährlichen Befehl ohne den Fingertipp einer Person ausführt. Siehe [Freigaben](/de/docs/config-storage#approvals).
 - **Bearbeiten und verzweigen.** Eine bearbeitete Nachricht behält die frühere Fassung, und die Versionspfeile wechseln zwischen den Zweigen.
 - **Verlauf verwalten.** Unterhaltungen erscheinen nach letzter Nutzung, lassen sich anheften, erneut öffnen und löschen. Zum Öffnen einer gespeicherten Unterhaltung muss die Konfiguration entsperrt sein.
 

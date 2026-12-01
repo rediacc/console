@@ -12,8 +12,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: fr
-sourceHash: "43350a2e682cebcc"
-sourceCommit: "cc655e698ed2c42faef5311e268425c04997f243"
+sourceHash: "44e2f62ba6c7a633"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Vous pointez un assistant de codage IA vers votre infrastructure. Lorsque Claude Code, Cursor, Gemini CLI, Copilot CLI ou tout outil similaire pilote `rdc`, la CLI le détecte et applique un ensemble de règles différent de celui applicable à un humain au clavier. Cette page explique ce que l'agent peut faire, ce qu'il ne peut pas faire, et comment les garde-fous tiennent même lorsqu'il cherche à les contourner.
@@ -198,7 +198,7 @@ Le journal peut être partagé en toute sécurité avec un auditeur de sécurit�
 
 Les garde-fous de l'agent sont **comportementaux, pas cryptographiques**. Un agent déterminé ou dirigé s'exécutant sous le même UID que le fichier de configuration peut toujours faire `cat ~/.config/rediacc/rediacc.json` et lire le texte brut, car le fichier est lisible par le processus.
 
-Pour une application cryptographique réelle, utilisez le [magasin de configuration chiffré](/fr/docs/config-storage) : les secrets résident côté serveur, chaque champ sensible porte un engagement HMAC par champ, et le worker de compte refuse les écritures dont la précondition `--current` ne correspond pas par hachage à ce qu'il a stocké. Le serveur ne voit jamais le texte brut (zero-knowledge), mais il applique bien la porte.
+Pour une application cryptographique réelle, utilisez le [magasin de configuration chiffré](/fr/docs/config-storage) : les secrets sont stockés chiffrés sur le serveur, chaque champ sensible porte un engagement HMAC propre, et le worker du compte refuse les écritures dont la précondition `--current` ne correspond pas au hash stocké. Le serveur ne voit jamais le texte en clair (connaissance nulle), mais il fait bien respecter la barrière.
 
 Fichiers locaux : le chemin facile est le chemin sûr. Magasin distant : le chemin de contournement est également cryptographiquement difficile.
 

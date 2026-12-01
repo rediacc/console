@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: es
-sourceHash: "9c1a9934b3c28a6d"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "50cebe3f30df6018"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 ### Autenticación
@@ -75,11 +75,11 @@ Vincular una configuración a [Config Storage](/es/docs/config-storage) usa una 
 ### Config Storage
 
 Para configuración cifrada y sincronizada con el servidor, consulta [Config Storage](/es/docs/config-storage) para la guía completa. Config storage utiliza:
-- Cifrado de conocimiento cero (el servidor nunca ve texto plano)
-- Derivación de claves basada en passkey (WebAuthn + PRF)
+- Una clave de organización que el servidor nunca posee, por lo que nunca descifra una configuración
+- Claves de desbloqueo (passkeys con PRF y un código de recuperación) que abren la configuración, y claves de aprobación (cualquier passkey) que aprueban los comandos peligrosos
 - Tokens rotativos con rotación por solicitud
 
-La página [Modelo de seguridad](/es/docs/security-model) explica quién puede ver qué, cómo se acotan las claves y qué se puede recuperar.
+La página [Modelo de seguridad](/es/docs/security-model) explica quién puede ver qué, cómo se acotan las claves, cómo se aprueban los comandos y qué se puede recuperar.
 
 ### Seguridad de sesión
 

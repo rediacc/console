@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: pt
-sourceHash: "9c1a9934b3c28a6d"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "50cebe3f30df6018"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 ### Autenticação
@@ -75,11 +75,11 @@ A associação de uma configuração ao [Armazenamento de Configuração](/en/do
 ### Armazenamento de Configuração
 
 Para configuração encriptada e sincronizada com o servidor, consulte [Armazenamento de Configuração](/en/docs/config-storage) para o guia completo. O armazenamento de configuração utiliza:
-- Encriptação de conhecimento zero (o servidor nunca vê texto em claro)
-- Derivação de chave baseada em passkey (WebAuthn + PRF)
+- Uma chave da organização que o servidor nunca detém, pelo que nunca desencripta uma configuração
+- Chaves de desbloqueio (passkeys com PRF e um código de recuperação) que abrem a configuração, e chaves de aprovação (qualquer passkey) que aprovam comandos perigosos
 - Tokens rotativos com rotação por pedido
 
-A página [Modelo de Segurança](/pt/docs/security-model) explica quem pode ver o quê, como as chaves são delimitadas e o que é recuperável.
+A página [Modelo de Segurança](/pt/docs/security-model) explica quem pode ver o quê, como as chaves são delimitadas, como os comandos são aprovados e o que é recuperável.
 
 ### Segurança de Sessão
 

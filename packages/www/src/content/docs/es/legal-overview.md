@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: es
-sourceHash: "ea1258f1b8a125cb"
-sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
+sourceHash: "86e60b54007c6d89"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Rediacc se ejecuta completamente en tu infraestructura. Durante las operaciones de clonación, respaldo y despliegue, tus datos permanecen en tus máquinas. Eres tanto el controlador como el procesador de datos. Sin SaaS de terceros, sin acceso externo.
@@ -37,7 +37,7 @@ Aquí está lo que los conecta todos: cada marco de cumplimiento en esta secció
 - **Clonación copy-on-write**: `rdc repo fork` utiliza reflinks del sistema de archivos (`cp --reflink=always`). Los datos se duplican en la misma máquina sin ninguna transferencia de red.
 - **Registro de auditoría**: Más de 70 tipos de eventos que cubren autenticación (inicio de sesión, 2FA, cambios de contraseña, revocación de sesiones), ciclo de vida de tokens API, operaciones del almacén de configuración, actividad de suscripción/licencias y operaciones de máquina CLI (ciclo de vida de repositorio, respaldo, sincronización, sesiones de terminal). Accesible a través del panel de administración y la página de actividad del portal (con filtrado por ámbito de organización y exportación JSON). Las operaciones de máquina también se registran en tus registros del sistema para defensa en profundidad.
 - **Respaldo cifrado**: `rdc repo push/pull` transfiere datos por SSH. El destino de respaldo recibe volúmenes cifrados con LUKS.
-- **Almacén de configuración de conocimiento cero**: Sincronización opcional de configuración cifrada entre dispositivos. Las configuraciones se cifran del lado del cliente con AES-256-GCM antes de subirse. El servidor solo almacena blobs opacos. El servidor no puede leer claves SSH, credenciales, direcciones IP ni datos de configuración en texto plano. La derivación de claves usa passkey PRF extension + HKDF con separación de dominio. El acceso de miembros se gestiona mediante intercambio de claves X25519, y la revocación es inmediata.
+- **Almacén de configuración de conocimiento cero**: Sincronización opcional y cifrada de la configuración entre dispositivos. Las configuraciones se cifran en el cliente con AES-256-GCM antes de subirse. El servidor solo almacena blobs opacos. No puede leer claves SSH, credenciales, direcciones IP ni ningún dato de configuración en texto claro. La clave de la organización permanece con los miembros y se abre con sus propias passkeys o su código de recuperación. El acceso de los miembros se gestiona mediante intercambio de claves X25519, y la revocación es inmediata.
 
 Para detalles sobre estas capacidades, consulta [Arquitectura](/es/docs/architecture), [Repositorios](/es/docs/repositories), [Almacenamiento de configuración](/es/docs/config-storage) y [Seguridad de cuenta](/es/docs/account-security).
 

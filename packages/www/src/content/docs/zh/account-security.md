@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: zh
-sourceHash: "9c1a9934b3c28a6d"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "50cebe3f30df6018"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 ### 身份验证
@@ -75,11 +75,11 @@ rdc auth login
 ### Config Storage
 
 有关加密的服务器同步配置，请参阅[Config Storage](/en/docs/config-storage)完整指南。Config Storage使用：
-- 零知识加密（服务器永远看不到明文）
-- 基于Passkey的密钥派生（WebAuthn + PRF）
+- 服务器从不持有的组织密钥，因此服务器无法解密任何配置
+- 用于打开配置的解锁密钥（支持 PRF 的 Passkey 和恢复码），以及用于批准危险命令的审批密钥（任意 Passkey）
 - 按请求轮换的轮换令牌
 
-[安全模型](/zh/docs/security-model)页面说明了谁能看到什么、密钥如何划定范围，以及哪些内容可以恢复。
+[安全模型](/zh/docs/security-model)页面说明了谁能看到什么、密钥如何划定范围、命令如何审批，以及哪些内容可以恢复。
 
 ### 会话安全
 

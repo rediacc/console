@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: tr
-sourceHash: "ea1258f1b8a125cb"
-sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
+sourceHash: "86e60b54007c6d89"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Rediacc tamamen sizin altyapınızda çalışır. Klonlama, yedekleme ve dağıtım işlemleri sırasında verileriniz makinelerinizi asla terk etmez. Hem veri denetleyicisi hem de veri işleyeni siz olmaya devam edersiniz. Hiçbir üçüncü taraf SaaS hizmeti veya dış erişim yoktur.
@@ -37,7 +37,7 @@ Hepsi bu ortak noktada birleşiyor: bu bölümdeki her uyumluluk çerçevesi ayn
 - **Copy-on-write klonlama**: `rdc repo fork` dosya sistemi reflink'lerini (`cp --reflink=always`) kullanır. Veriler herhangi bir ağ transferi olmadan aynı makinede çoğaltılır.
 - **Denetim günlüğü**: Kimlik doğrulama (giriş, 2FA, parola değişiklikleri, oturum iptali), API token yaşam döngüsü, yapılandırma deposu işlemleri, abonelik/lisans etkinliği ve CLI makine işlemleri (depo yaşam döngüsü, yedekleme, senkronizasyon, terminal oturumları) başta olmak üzere 70+ olay türü. Yönetici paneli ve portal aktivite sayfası aracılığıyla erişilebilir (org kapsamlı filtreleme ve JSON dışa aktarma ile). Makine işlemleri, derinlemesine savunma için sistem günlüklerinizde de kaydedilir.
 - **Şifreli yedekleme**: `rdc repo push/pull` verileri SSH üzerinden aktarır. Yedekleme hedefi LUKS ile şifrelenmiş birimler alır.
-- **Sıfır bilgi yapılandırma deposu**: Cihazlar arası isteğe bağlı şifreli yapılandırma senkronizasyonu. Yapılandırmalar yüklenmeden önce istemci tarafında AES-256-GCM ile şifrelenir. Sunucu yalnızca opak blob'lar saklar. Sunucu SSH anahtarlarını, kimlik bilgilerini, IP adreslerini veya herhangi bir düz metin yapılandırma verisini okuyamaz. Anahtar türetme passkey PRF extension + HKDF ile alan ayırma kullanır. Üye erişimi X25519 anahtar değişimi ile yönetilir ve iptal anında gerçekleşir.
+- **Sıfır bilgili yapılandırma deposu**: Cihazlar arasında isteğe bağlı şifreli yapılandırma senkronizasyonu. Yapılandırmalar yüklenmeden önce istemci tarafında AES-256-GCM ile şifrelenir. Sunucu yalnızca anlaşılmaz blob'lar saklar; SSH anahtarlarını, kimlik bilgilerini, IP adreslerini veya düz metin hiçbir yapılandırma verisini okuyamaz. Kuruluş anahtarı üyelerde kalır ve onların kendi passkey'leri veya kurtarma koduyla açılır. Üye erişimi X25519 anahtar değişimiyle yönetilir ve iptal anında geçerli olur.
 
 Bu yetenekler hakkında ayrıntılı bilgi için [Mimari](/tr/docs/architecture), [Depolar](/tr/docs/repositories), [Yapılandırma Depolama](/tr/docs/config-storage) ve [Hesap Güvenliği](/tr/docs/account-security) sayfalarına bakın.
 

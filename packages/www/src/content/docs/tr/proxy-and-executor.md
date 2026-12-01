@@ -1,6 +1,6 @@
 ---
 title: Proxy ve Executor
-description: İstemcinin hiçbir zaman SSH anahtarı ya da makine adresi tutmadığı tarayıcı ve ince istemci komutlarının nasıl çalıştırıldığı
+description: Tarayıcıdan ve ince istemcilerden gelen komutların, kimliğini kanıtlayan ve yalnızca her komutun ihtiyaç duyduğunu gören bir komut servisi üzerinden nasıl çalıştığı
 category: Concepts
 tags:
   - security
@@ -8,36 +8,50 @@ tags:
 subcategory: architecture
 order: 4
 language: tr
-sourceHash: "7230a907205b8c84"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "0d448b1249e0eae7"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Proxy ve Executor
 
-Normalde `rdc`, kendi yapılandırmanız ve SSH anahtarlarınızla sizin makinenizde çalışır ve sunucularınıza doğrudan bağlanır. Proxy modeli bunu ikiye böler: hiçbir sır tutmayan ince bir istemci ve bu sırları tutup işi yapan bir **executor**. [Web konsolu](/tr/docs/web-console)'nun Çalıştır düğmesi ve CLI'ın `--proxy` bayrağı, ikisi de ince istemcidir ve aynı hat protokolünü konuşur.
+`rdc` varsayılan olarak operatörün makinesinde, onun yapılandırması ve SSH anahtarlarıyla çalışır ve sunuculara doğrudan bağlanır. Proxy modeli bunu ikiye böler: bir ince istemci ve işi yapan bir **komut servisi** (executor). [Web konsolunun](/tr/docs/web-console) Çalıştır düğmesi ile CLI'nin `--proxy` bayrağı birer ince istemcidir ve aynı iletişim protokolünü konuşur.
 
-## Komut niyeti, komutların kendisi değil
+## Komut niyeti
 
-İnce bir istemci hiçbir zaman bir SSH anahtarı, bir makine adresi veya çözülmüş bir yapılandırma tutmaz. Bir şey çalıştırmak istediğinde yalnızca komut niyetini gönderir: komut için bir tanımlayıcı (CLI sözleşmesindeki yolu, örneğin `repo up`) artı parametreler. Executor, komutu aynı sözleşmede arar, onu altta yatan sunucu tarafı fonksiyona çözer, hedef makineyi çözülmüş yapılandırmadan belirler ve her şeyi kendi SSH bağlantısı üzerinden çalıştırır. Çıktı istemciye akış olarak geri döner.
+İnce istemci komut niyetini gönderir: komutun bir tanımlayıcısı (CLI sözleşmesindeki yolu, örneğin `repo up`) ve parametreler. Komut servisi komutu aynı sözleşmede bulur, sunucu tarafındaki ilgili işleve çözer ve kendi SSH bağlantısı üzerinden çalıştırır. Çıktı istemciye akıtılarak geri döner.
 
-Executor, `rdc serve` ile sunucu olarak başlatılan CLI'ın kendisidir. Operatörlerin bir dizüstü bilgisayarda çalıştırdığı aynı ikili dosya, onlar adına komutları çalıştıran şeye dönüşür. İki yerleşimi vardır:
+Komut servisi, `rdc serve` ile sunucu olarak başlatılan CLI'nin kendisidir. İki yerleşimi vardır:
 
-- **`--mode daemon`**: kontrolünüzdeki bir hostta çalışır, herhangi bir CLI gibi başsız kaydedilir (bkz. [Yapılandırma Depolama](/tr/docs/config-storage)), böylece yapılandırma anahtarını kendi başına türetebilir ve oturum başına bir izne ihtiyaç duymaz. Bu katı katmandır: SSH asla ağınızın dışına çıkmaz.
-- **`--mode container`**: sizin için barındırılan, organizasyonunuza özel bir container içinde çalışır. Hiçbir anahtar olmadan başlar ve bir istemci oturum için bir tane vermeden hiçbir şey yapamaz. Bu kolaylık katmanıdır.
+- **`--mode daemon`**: kuruluşun denetlediği bir ana makinede çalışır ve her CLI gibi başsız (headless) olarak kaydedilir (bkz. [Yapılandırma Depolama](/tr/docs/config-storage)); yani yapılandırma anahtarını kendisi türetir. SSH kuruluşun ağından hiç çıkmaz ve hiçbir Rediacc sistemi bir gizli bilgiyi görmez.
+- **`--mode container`**: bölge başına barındırılan, kuruluş anahtarlı bir konteynerde çalışır. Hiçbir yapılandırma anahtarı tutmaz ve yalnızca her komutun ihtiyaç duyduğunu alır.
 
-## CEK izni
+## Barındırılan servisle oturumlar
 
-Yapılandırma deposu sıfır bilgi ilkesiyle çalışır: sunucu yalnızca şifreli blob'lar saklar, içerik şifreleme anahtarı (CEK) yalnızca onu açmış bir istemcide düz metin olarak var olur. Bu yüzden container modundaki bir executor'a anahtarın *izin olarak verilmesi* gerekir ve bu izin, anahtarı bu sırada sunucuya açık etmemelidir.
+Barındırılan komut servisi kuruluş anahtarını hiçbir zaman almaz. Her oturum şöyle işler:
 
-Akış şöyledir: kilidi açılmış bir tarayıcı, executor ile bir oturum açar, oturumun genel anahtarını alır ve CEK'i X25519 kullanarak bu oturuma mühürler. Mühürlenmiş blob, hesap sunucusundan geçer, ancak sunucu onu açamaz, dolayısıyla sıfır bilgi özelliği uçtan uca korunur. Executor, CEK'in şifresini yalnızca RAM'de çözer, 30 dakikalık bir hareketsizlik süresiyle; hiçbir şey diske yazılmaz. Sonraki komut istekleri, izin verilen oturuma `X-Config-Session` başlığı üzerinden atıfta bulunur.
+1. **Kanıtlanmış kimlik.** Servis oturumu, kimlik anahtarıyla imzalanmış bir teklifle açar. Tarayıcı ve CLI imzayı kendi kodlarına sabitlenmiş anahtarlara göre doğrular; oturumu, kuruluşu, hedef bölgeyi ve son kullanma zamanını kontrol eder. Yeniden yazılmış bir teklif kontrolden geçemez ve ona hiçbir şey mühürlenmez.
+2. **Bağlı oturum anahtarı.** İstemci ve servis; oturuma, kuruluşa ve hedefe bağlı bir oturum anahtarı üzerinde anlaşır; böylece bir oturum için mühürlenen hiçbir şey başka bir oturumda açılmaz.
+3. **Komut başına materyal.** Her komut için tarayıcı; komutu, onayını ve yalnızca o komutun ihtiyaç duyduğu gizli bilgileri (hedef makinenin adresi ve SSH anahtarı, depo kimlik bilgisi) mühürler. Servis, komut bittiğinde bunları atar.
+4. **Mühürlü çıktı.** Çıktı aynı oturum anahtarıyla mühürlenmiş olarak geri döner. Hesap sunucusu ve edge yalnızca şifreli metin taşır.
+5. **Sınırlar.** Oturum 30 dakika boşta kalınca, en geç 8 saat sonra ve tarayıcıda yapılandırma kilitlendiğinde biter.
 
-Denetim açısından önemli bir ayrıntı: aynı kullanıcı kimliği her üç aşamayı da kapsar (oturum açma, anahtar izni verme, komut çalıştırma). Hesap sunucusu kendi kimlik bilgisini asla executor'a iletmez. Her aşama için gerçek kullanıcıya atfedilen kısa ömürlü bir token üretir ve o kullanıcının üyeliğini her seferinde yeniden kontrol eder. Executor, kendisine sunulan her token'ı harekete geçmeden önce doğrular. Bir kullanıcının verdiği izin başka bir kullanıcı tarafından kullanılamaz.
+Tehlikeli komutlar, üyenin onay anahtarıyla tam olarak o komut için imzalanmış bir onay taşır ve servis her onayı yalnızca bir kez çalıştırır. Zamanlanmış rutinler ve ajan izinleri gibi gözetimsiz işler, yalnızca kendileri için onaylanmış makineleri ve depoları alır.
 
-Bir yapılandırmanın `state` yarısı (hosta özel çalışma zamanı verisi) yapılandırma blob'unda hiç seyahat etmez, dolayısıyla bu yoldan da bir executor'a asla ulaşmaz.
+Aynı kullanıcı kimliği her aşamayı kapsar (oturumu açma, materyali mühürleme, komutları çalıştırma). Hesap sunucusu kendi kimlik bilgisini servise hiçbir zaman iletmez. Her aşama için gerçek kullanıcıya atfedilen kısa ömürlü bir token üretir ve o kullanıcının üyeliğini her seferinde yeniden denetler.
+
+Bir yapılandırmanın `state` yarısı (ana makineye özgü çalışma zamanı verileri) servise asla ulaşmaz.
+
+## Yalnızca bilinen makineler
+
+Komut servisi, ana makine kimliği kayıtlı olmayan bir makineyi reddeder (`SSH_HOST_KEY_UNPINNED`). Bir yönetici bunu bir kez kaydeder: web konsolu makinenin ana makine anahtarını tarar ve yönetici parmak izini onaylar ya da `rdc machine scan-keys <machine>` CLI'den kaydeder. Değişen bir ana makine anahtarı, yönetici yenisini onaylayana kadar reddedilir.
+
+## Makine geçişleri
+
+İnsanlar ve komut servisi makinelere makine geçişleriyle ulaşır: kuruluş yöneticilerinin elinde bulunan bir otorite tarafından imzalanan, yaklaşık 8 saatlik SSH sertifikaları. Makineler tek tek anahtarlara değil, otoriteye güvenir. Kaldırılan bir üye, geçişi sona erdiğinde ya da acil kesme yoluyla anında makine erişimini kaybeder.
 
 ## Proxy üzerinden ne çalıştırılabilir
 
-Her komut uzaktan çalıştırılmaya uygun değildir. Sözleşmedeki her komut bir `proxyCapable` bayrağı taşır ve executor bunu, herhangi bir politika yapılandırmasından bağımsız olarak sunucu tarafında zorunlu kılar:
+Her komut uzaktan çalışmaya uygun değildir. Sözleşmedeki her komut bir `proxyCapable` bayrağı taşır ve komut servisi bunu, herhangi bir ilke yapılandırmasından bağımsız olarak sunucu tarafında zorunlu kılar:
 
 - **Makine düzlemi, etkileşimsiz komutlar** (dağıtım, yedekleme, durum, günlükler ve benzerleri) proxy'ye uygundur.
 - **Yapılandırma düzlemi komutları** uygun değildir: bunlar yapılandırmayı düzenler, bu yol üzerinde bu işin sahibi tarayıcıdır (web konsolu bunları kendi yapılandırma düzenleyicisine yönlendirir).
@@ -79,4 +93,5 @@ Makine düzlemindeki her komut, makinede bir iş olarak çalışır: renet'in y�
 ## İlgili
 
 - [Web Konsolu](/tr/docs/web-console), bu model üzerine kurulu tarayıcı istemcisi
-- [Yapılandırma Depolama](/tr/docs/config-storage), CEK'in koruduğu sıfır bilgi depo
+- [Yapılandırma Depolama](/tr/docs/config-storage), şifreli depo ve anahtarları
+- [Güvenlik Modeli](/tr/docs/security-model), komut servisinin neyi görebildiği ve neyi göremediği

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: de
-sourceHash: "07ffbc8e00b851a7"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "a5a25eb29510be7b"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Die Datenschutz-Grundverordnung (DSGVO) ist das Datenschutzgesetz der Europäischen Union, in Kraft seit Mai 2018. Sie regelt, wie Organisationen personenbezogene Daten von Personen in der EU erheben, verarbeiten und speichern.
@@ -43,11 +43,11 @@ Beim Klonen von Produktionsumgebungen für Entwicklung oder Tests führt der Red
 
 Der optionale Config Store ermöglicht die Synchronisation von CLI-Konfigurationen über Geräte hinweg. Er ist so konzipiert, dass der Server keinerlei Kenntnis der Config-Inhalte hat:
 
-- **Clientseitige Verschlüsselung**: Configs werden vor dem Upload mit AES-256-GCM verschlüsselt. Der Verschlüsselungsschlüssel (CEK) wird aus einem Passkey-PRF-Geheimnis und einem serverseitigen Geheimnis mittels HKDF mit Domain-Separation abgeleitet. Keine der beiden Parteien kann den Schlüssel allein ableiten.
+- **Clientseitige Verschlüsselung**: Configs werden vor dem Upload mit AES-256-GCM verschlüsselt, und zwar unter einem Organisationsschlüssel (CEK), den der Server nie besitzt.
 - **Server sieht nur opake Blobs**: SSH-Schlüssel, Anmeldedaten, IP-Adressen, Netzwerktopologie. Nichts davon ist für den Server sichtbar. Nur Metadaten (Config-IDs, Versionen, Zeitstempel) werden im Klartext gespeichert.
-- **Mitgliederzugang via X25519**: Wenn ein Teammitglied hinzugefügt wird, wird der CEK mit dessen X25519-Public-Key verschlüsselt und über den Server weitergeleitet. Der Server sieht den CEK niemals im Klartext.
-- **Sofortiger Widerruf**: Das Entfernen eines Mitglieds löscht den gewrappten CEK und widerruft dessen Tokens. Zukünftige Configs verwenden neue SDK-Epochen, auf die das entfernte Mitglied keinen Zugriff hat.
-- **Rotierende Tokens**: Die CLI-Authentifizierung verwendet rotierende Einmal-Tokens (3-Request-Toleranzfenster), IP-gebunden bei erster Nutzung, mit automatischem 24-Stunden-Ablauf.
+- **Mitgliederzugang via X25519**: Jedes Mitglied hat ein persönliches X25519-Schlüsselpaar, das mit den eigenen Passkeys oder dem Wiederherstellungscode geöffnet wird. Der CEK wird für den öffentlichen Schlüssel jedes Mitglieds versiegelt und vom Server weitergeleitet, der ihn nie im Klartext sieht.
+- **Sofortiger Widerruf**: Das Entfernen eines Mitglieds löscht dessen Schlüssel und widerruft dessen Tokens. Ein Schlüsselwechsel versiegelt den neuen CEK nur für die verbleibenden Mitglieder.
+- **Rotierende Tokens**: Die CLI-Authentifizierung verwendet rotierende Einmal-Tokens (3-Request-Toleranzfenster), IP-gebunden bei erster Nutzung, mit 7 Tagen Gültigkeit.
 
 Selbst eine vollständige Kompromittierung des Servers kann Config-Inhalte nicht offenlegen. Der Server hat niemals den Schlüssel.
 

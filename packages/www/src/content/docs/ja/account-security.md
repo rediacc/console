@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: ja
-sourceHash: "9c1a9934b3c28a6d"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "50cebe3f30df6018"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 ### 認証
@@ -75,11 +75,11 @@ rdc auth login
 ### Config Storage
 
 暗号化されたサーバー同期設定については、[Config Storage](/en/docs/config-storage) の完全ガイドを参照してください。Config Storageは以下を使用します：
-- ゼロ知識暗号化（サーバーは平文を見ることがない）
-- Passkeyベースの鍵導出（WebAuthn + PRF）
+- サーバーが保持しない組織キー1つ。そのためサーバーが設定を復号することはありません
+- 設定を開くアンロックキー(PRF対応のPasskeyとリカバリーコード)と、危険なコマンドを承認する承認キー(任意のPasskey)
 - リクエストごとのローテーション付きローテーショントークン
 
-[セキュリティモデル](/ja/docs/security-model)のページでは、誰が何を見られるか、キーのスコープがどう決まるか、何を復旧できるかを説明しています。
+[セキュリティモデル](/ja/docs/security-model)のページでは、誰が何を見られるか、キーのスコープがどう決まるか、コマンドがどう承認されるか、何を復旧できるかを説明しています。
 
 ### セッションセキュリティ
 

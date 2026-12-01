@@ -12,8 +12,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: es
-sourceHash: "43350a2e682cebcc"
-sourceCommit: "cc655e698ed2c42faef5311e268425c04997f243"
+sourceHash: "44e2f62ba6c7a633"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Así que estás apuntando un asistente de codificación con IA a tu infraestructura. Cuando Claude Code, Cursor, Gemini CLI, Copilot CLI o cualquier otro asistente similar maneja `rdc`, la CLI lo detecta y aplica un conjunto de reglas diferente al de un humano en el teclado. Esta página explica qué puede hacer el agente, qué no puede hacer y cómo las salvaguardas se mantienen incluso cuando el agente intenta sortearlas.
@@ -198,7 +198,7 @@ El registro es seguro para compartir con un revisor de seguridad o adjuntar a un
 
 Las salvaguardas del agente son **de comportamiento, no criptográficas**. Un agente decidido o dirigido que se ejecuta bajo el mismo UID que el archivo de configuración siempre puede hacer `cat ~/.config/rediacc/rediacc.json` y leer el texto plano, porque el proceso puede leer el archivo.
 
-Para una aplicación criptográfica real, usa el [almacén de configuración cifrado](/es/docs/config-storage): los secretos viven en el lado del servidor, cada campo sensible lleva un compromiso HMAC por campo, y el account worker rechaza escrituras cuya precondición `--current` no coincida por hash con lo que tiene almacenado. El servidor nunca ve el texto plano (zero-knowledge), pero sí aplica la compuerta.
+Para una aplicación criptográfica real, use el [almacén de configuración cifrado](/es/docs/config-storage): los secretos se guardan cifrados en el servidor, cada campo sensible lleva un compromiso HMAC por campo, y el worker de la cuenta rechaza las escrituras cuya precondición `--current` no coincide en hash con lo almacenado. El servidor nunca ve el texto en claro (conocimiento cero), pero sí hace cumplir la barrera.
 
 Archivos locales: el camino fácil es el seguro. Almacén remoto: la ruta de evasión también es criptográficamente difícil.
 

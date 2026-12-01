@@ -1,6 +1,6 @@
 ---
 title: Sicherheitsmodell
-description: Wer im Konfigurationsspeicher was sehen kann, wie Schlüssel abgegrenzt sind, worauf Agenten und Remote-MCP zugreifen können und was sich wiederherstellen lässt.
+description: Wer im Konfigurationsspeicher was sehen kann, wie Schlüssel abgegrenzt sind, wie gefährliche Befehle freigegeben werden, worauf Agenten zugreifen können und was sich wiederherstellen lässt.
 category: Guides
 tags:
   - security
@@ -8,35 +8,39 @@ tags:
 subcategory: account
 order: 14
 language: de
-sourceHash: "dd01eccb85dd4e7c"
-sourceCommit: "467795d4f62f378389037e0027cac2676125b437"
+sourceHash: "40c46bd4e0729add"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Sicherheitsmodell
 
-Diese Seite beschreibt, was der Konfigurationsspeicher schützt, welcher Schlüssel was öffnet und worauf jede Art von Aufrufer zugreifen kann. Die Einrichtung steht unter [Konfigurationsspeicher](/de/docs/config-storage), Sitzungen und Token unter [Kontosicherheit & API-Schlüssel](/de/docs/account-security).
+Diese Seite beschreibt, was der Konfigurationsspeicher schützt, welcher Schlüssel was öffnet, wie gefährliche Befehle freigegeben werden und worauf jede Art von Aufrufer zugreifen kann. Die Einrichtungsschritte stehen unter [Konfigurationsspeicher](/de/docs/config-storage); zu Sitzungen und Tokens siehe [Kontosicherheit & API-Schlüssel](/de/docs/account-security).
+
+## Die Regel
+
+Ein Organisationsschlüssel (der CEK) verschlüsselt die Konfigurationen aller Teams. Der Server speichert nur Chiffretext und hält weder den CEK noch das Entsperrgeheimnis oder den privaten Schlüssel eines Mitglieds, sodass er nie eine Konfiguration entschlüsselt.
 
 ## Wer was sehen kann
 
 ![Schlüsselhierarchie](/img/security-key-hierarchy.svg)
 
-*Der Server hält die Schlüssel der SDK- und der Org-Passphrase-Ebene; nur Inhaber von Schlüssel-Slots entpacken den CEK.*
+*Der Server hält die Schlüssel der SDK- und der Org-Passphrase-Ebene; nur Mitglieder entpacken den CEK.*
 
 ![Wer Konfigurationsinhalt sehen kann](/img/security-who-can-see.svg)
 
 *Was jede Art von Angreifer lesen kann.*
 
-Eine gespeicherte Konfiguration ist dreifach verschlüsselt. Die SDK-Schicht und die Schicht der Organisations-Passphrase werden vom Server verwaltet. Die mittlere Schicht ist der Content Encryption Key (CEK), den nur Inhaber eines Key-Slots entsperren können: Ein Slot-Geheimnis auf dem Gerät wirkt mit einem Geheimnis auf dem Server zusammen, und keine der beiden Hälften öffnet ihn allein.
+Eine gespeicherte Konfiguration ist in drei Schichten verschlüsselt. Die äußere und die innere Schicht werden vom Server verwaltet. Die mittlere Schicht ist der eigene Schlüssel der Konfiguration unter dem CEK, den nur Mitglieder öffnen: Der Entsperrschlüssel eines Mitglieds öffnet dessen persönlichen privaten Schlüssel, und dieser öffnet die versiegelte Kopie des CEK.
 
-| Angreifer besitzt | Sieht Konfigurationsinhalt | Grund |
+| Angreifer besitzt | Sieht Konfigurationsinhalt | Warum |
 |---|---|---|
 | Nur eine Datenbankkopie | Nein | Konfigurations-Blobs liegen im Objektspeicher, nicht in der Datenbank |
-| Datenbank und Objektspeicher | Nein | Die Schicht der Organisations-Passphrase braucht das Worker-Geheimnis, die CEK-Schicht ein Slot-Geheimnis |
-| Eine vollständige Server-Kompromittierung | Nicht ohne Slot-Geheimnis | Die Server-Schichten fallen, aber der CEK bleibt hinter der Passkey-PRF-Ausgabe oder dem 160-Bit-Wiederherstellungs-Kit, und keines von beiden ist erratbar |
-| Das Gerät eines entfernten Mitglieds | Was bereits abgerufen wurde | Spätere Versionen bleiben nach einer CEK-Rotation verschlossen |
-| Eine durchgesickerte Agent-URL | Eine Konfiguration, als dieser Benutzer | Siehe [Agenten und Remote-MCP](#agents-and-remote-mcp) |
+| Die Datenbank und den Objektspeicher | Nein | Die Org-Passphrase-Schicht braucht ein Worker-Secret, und die CEK-Schicht braucht den Entsperrschlüssel eines Mitglieds |
+| Eine vollständige Server-Kompromittierung | Nein | Die Server-Schichten fallen, aber auf dem Server liegen weder CEK noch Entsperrgeheimnis noch privater Schlüssel |
+| Das Gerät eines entfernten Mitglieds | Was bereits abgerufen wurde | Der nächste Schlüsselwechsel gibt ihm nichts mehr |
+| Eine geleakte Agent-URL | Eine Konfiguration, als dieser Benutzer | Siehe [Agenten und Remote-MCP](#agents-and-remote-mcp) |
 
-Der Server sieht weiterhin Metadaten (Konfigurations-IDs, Teams, Versionen, Zeitstempel, Blob-Größen) und kann Anfragen ablehnen, verzögern oder löschen. Wer bösartigen Portal-Code ausliefert, kann Schlüssel im Browser auslesen. Jeder Blob ist an Speicher, Konfiguration, Team und Version gebunden, deshalb kann der Server keinen Blob unbemerkt austauschen oder ändern, und die CLI lehnt jede Version ab, die älter ist als eine bereits gesehene.
+Der Server kann weiterhin Metadaten sehen (Konfigurations-IDs, Teams, Versionen, Zeitstempel, Blob-Größen) und Anfragen ablehnen, verzögern oder löschen. Jeder Blob ist an Speicher, Konfiguration, Team und Version gebunden, sodass der Server keinen unbemerkt austauschen oder ändern kann, und die CLI lehnt eine Version ab, die älter ist als eine bereits gesehene.
 
 ## Schlüsselbereiche
 
@@ -44,11 +48,46 @@ Der Server sieht weiterhin Metadaten (Konfigurations-IDs, Teams, Versionen, Zeit
 
 *Ein Speicher und ein CEK pro Organisation; Teams sind Zugriffskontrolle, keine eigenen Schlüssel.*
 
-- Ein Konfigurationsspeicher pro Organisation und ein CEK pro Speicher. Teams sind serverseitige Zugriffskontrolle, keine kryptografische Isolation: Ein Wiederherstellungs-Kit oder Key-Slot öffnet den CEK der gesamten Organisation.
-- Key-Slots sind je Speicher, Benutzer und Methode eindeutig, daher gibt es pro Benutzer und Organisation ein Wiederherstellungs-Kit. Wer in zwei Organisationen ist, hat zwei Kits, und es gibt kein Team-Kit.
-- Ein Maschinengeheimnis gilt pro Maschine und Organisation und bindet eine Headless-Maschine ein.
-- Jede Konfiguration hat unter dem CEK ihren eigenen Inhaltsschlüssel. Eine Agent-Freigabe enthält den Inhaltsschlüssel genau einer Konfiguration, daher lässt sich damit keine andere Konfiguration der Organisation öffnen.
-- Die Autorisierungsrichtlinie jeder Konfiguration ist ein eigener Datensatz unter einem Schlüssel, der aus dem CEK und dem Zeiger des Datensatzes abgeleitet wird. Wer einen Richtlinienschlüssel besitzt, öffnet nur die Datensätze dieses Zeigers.
+- Ein Konfigurationsspeicher pro Organisation und ein CEK pro Speicher. Teams sind serverseitige Zugriffskontrolle, keine kryptografische Isolation.
+- Jedes Mitglied hat ein persönliches Schlüsselpaar. Der CEK wird für dessen öffentliche Hälfte versiegelt, und jeder Entsperrschlüssel des Mitglieds (Passkeys mit PRF und der Wiederherstellungscode) öffnet die private Hälfte.
+- Jede Konfiguration hat unter dem CEK einen eigenen Inhaltsschlüssel. Eine Agent-Freigabe trägt den Inhaltsschlüssel genau einer Konfiguration, sodass sich damit keine andere öffnen lässt.
+- Die Autorisierungsrichtlinie jeder Konfiguration ist ein eigener Datensatz unter einem aus dem CEK abgeleiteten Schlüssel.
+- Ein Maschinen-Secret bindet eine Headless-Maschine ein und handelt als das Mitglied, das es erzeugt hat.
+
+## Passkey-Rollen
+
+| Rolle | Passkey | Zweck |
+|---|---|---|
+| Entsperrschlüssel | Ein Passkey mit PRF: Sicherheitsschlüssel, Smartphone, iCloud-Schlüsselbund, Google Password Manager, 1Password | Öffnet die Konfiguration |
+| Freigabeschlüssel | Jeder Passkey, auch Bitwarden | Signiert Freigaben; öffnet nie die Konfiguration |
+
+Ein Passkey übernimmt standardmäßig beides, sofern er entsperren kann. Ein Mitglied oder die Organisation kann einen eigenen Freigabeschlüssel verlangen. Jedes Mitglied bewahrt den Wiederherstellungscode und einen zweiten Entsperrschlüssel auf.
+
+## Freigaben
+
+- **Sicherer Modus (Standard).** Ein Fingertipp pro gefährlichem Befehl. Jede Freigabe signiert genau diesen Befehl und gilt einmal.
+- **Dangerously allow.** Die Organisation aktiviert es (standardmäßig aus). Ein Mitglied schaltet es für 15 Minuten bis 8 Stunden ein; solange es aktiv ist, zeigt ein Banner das an, und es endet, wenn sich die Konfiguration sperrt.
+- **Fragt immer.** Grand-Repositories, das Löschen ganzer Repositories und jeder Befehl, den eine KI vorschlägt.
+- **Geplante Routinen.** Sicherheits- und CVE-Prüfungen, Backups und Health-Checks wenden nur die Korrekturtypen an, die ein Admin vorab freigegeben hat, auf den dafür freigegebenen Maschinen und Repositories; alles andere wartet auf eine Person.
+
+## Schlüsselwechsel
+
+Ein CEK-Wechsel versiegelt den neuen Schlüssel automatisch für jedes aktuelle Mitglied, verschlüsselt jede Konfiguration, ihren Verlauf und ihre Richtlinie neu und ersetzt das eigene Geheimnis des Servers. Entfernte Mitglieder erhalten nichts. Admins vergleichen mit jedem Mitglied einen kurzen Verifizierungscode, um zu bestätigen, dass der Server den echten Schlüssel des Mitglieds ausgegeben hat. Eine Organisation kann stattdessen wählen, nach einem Schlüsselwechsel jedes Mitglied neu einzuladen.
+
+## Der Befehlsdienst
+
+Der Befehlsdienst führt Befehle für die [Web-Konsole](/de/docs/web-console) aus (siehe [Proxy & Executor](/de/docs/proxy-and-executor)).
+
+- Der Browser prüft den signierten Schlüssel des Dienstes, der in der Web-App und in der CLI fest hinterlegt ist, bevor er etwas dafür versiegelt.
+- Was der Browser versiegelt, ist an Sitzung, Organisation und Ziel gebunden. Sitzungen enden nach 30 Minuten Leerlauf und spätestens nach 8 Stunden.
+- Jeder Befehl und seine Ausgabe sind Ende-zu-Ende versiegelt. Der gehostete Dienst erhält nur, was jeder Befehl braucht, und unbeaufsichtigte Arbeit erhält nur die dafür freigegebenen Maschinen und Repositories.
+- Eine Maschine ohne erfasste Host-Identität wird abgelehnt, bis ein Admin sie einmal erfasst (scannen, dann bestätigen).
+
+Der gehostete Dienst sieht nur, was ein einzelner Befehl braucht, und das für Minuten. Ein selbst gehosteter Dienst und die CLI laufen auf den eigenen Hosts der Organisation, sodass kein Rediacc-System ein Geheimnis sieht.
+
+## Maschinenzugang
+
+Menschen erreichen Maschinen mit kurzlebigen Maschinenzugängen: SSH-Zertifikate mit rund 8 Stunden Laufzeit von einer Zertifizierungsstelle, die Admins halten. Ein entferntes Mitglied verliert den Maschinenzugang, wenn sein Zugang abläuft, oder sofort über den Notfall-Entzug.
 
 ## Agenten und Remote-MCP
 
@@ -56,18 +95,18 @@ Der Server sieht weiterhin Metadaten (Konfigurations-IDs, Teams, Versionen, Zeit
 
 *Ein Client-Aufruf läuft über den MCP-Worker zum Executor der Organisation; eine abgelaufene Freigabe schickt den Client zur erneuten Autorisierung zurück.*
 
-Eine Agent-Freigabe ist der Schlüsselinhaber-Typ hinter einer Remote-MCP-URL. Sie enthält den Inhaltsschlüssel einer Konfiguration sowie die Richtlinienschlüssel der Team-Konfiguration der Freigabe und der Konfiguration auf Organisationsebene, aber nie den CEK. Ein Agent liest also genau das, was die zugehörige Person liest.
+Eine Agent-Freigabe ist der Schlüsselinhaber hinter einer Remote-MCP-URL. Sie trägt den Inhaltsschlüssel einer Konfiguration sowie die Richtlinienschlüssel der Team-Konfiguration der Freigabe und der Konfiguration auf Organisationsebene, nie den CEK, sodass ein Agent genau das liest, was seine Person liest.
 
-- **Lebensdauer.** Eine URL gilt standardmäßig 7 Tage und höchstens 30 Tage, danach läuft sie ab oder wird widerrufen. Eine abgelaufene Freigabe wird abgelehnt, und der Client autorisiert neu.
-- **Umfang.** Eine Freigabe erreicht eine Konfiguration und gehört zu einer Region (eu, us oder asia). Eine URL, die bei einer anderen Region vorgelegt wird, wird mit Nennung der richtigen Region abgelehnt und nie weitergeleitet. On-Premise-Installationen bestehen aus einer einzigen Region.
-- **Richtlinie.** Ein Agent handelt nur dort, wo ein menschliches Opt-in und die Richtlinienobergrenze es beide erlauben. Die Obergrenze ist die Organisationsrichtlinie, eingeschränkt durch die Teamrichtlinie. Ein Agent kann weder die Richtlinie bearbeiten noch Geheimniswerte lesen noch seine eigene Freigabe erweitern.
-- **Schadensradius.** Eine durchgesickerte URL handelt als dieser Benutzer auf ihrer einen Konfiguration, bis sie abläuft oder widerrufen wird. Außerhalb des gehosteten Executors ihrer Region öffnet sie nichts.
+- **Lebensdauer.** Eine URL gilt standardmäßig 7 Tage und höchstens 30 Tage, dann läuft sie ab oder wird widerrufen. Eine abgelaufene Freigabe wird abgelehnt, und der Client autorisiert erneut.
+- **Umfang.** Eine Freigabe erreicht eine Konfiguration und gehört zu einer Region (eu, us oder asia). Eine URL, die bei einer anderen Region vorgelegt wird, wird mit Nennung der richtigen Region abgelehnt und nie weitergeleitet. On-Premise-Installationen sind eine einzelne Region.
+- **Richtlinie.** Ein Agent handelt nur dort, wo ein menschliches Opt-in und die Richtlinienobergrenze es beide erlauben, und jeder gefährliche Befehl, den er vorschlägt, wartet auf die Freigabe einer Person. Ein Agent kann weder Richtlinien bearbeiten noch geheime Werte lesen noch seine eigene Freigabe erweitern.
+- **Schadensradius.** Eine geleakte URL handelt als dieser Benutzer auf ihrer einen Konfiguration, bis sie abläuft oder widerrufen wird.
 
-Die Tool-Ausgabe erreicht den Modellanbieter, den der Benutzer verbindet. Diesen wählt Rediacc nicht aus.
+Die Tool-Ausgabe gelangt zu dem Modellanbieter, den der Benutzer anbindet und den Rediacc nicht auswählt.
 
 ### On-Premise
 
-Es gibt keine Cloudflare-Komponente im Pfad. Die Worker-Geheimnisse der Cloud werden zu Umgebungsvariablen oder Konfiguration auf dem Kundenhost, daher ersetzt der Hostzugriff die Worker-Geheimnis-Grenze aus der Tabelle oben, und Tool-Aufrufe laufen auf dem eigenen Daemon-Executor des Kunden.
+Cloudflare liegt nicht im Pfad. Die Worker-Secrets der Cloud werden zu Umgebungsvariablen oder Konfiguration auf dem Kundenhost, sodass der Hostzugang die Worker-Secret-Grenze der obigen Tabelle ersetzt, und Tool-Aufrufe laufen auf dem eigenen Befehlsdienst des Kunden.
 
 ## Richtlinie
 
@@ -75,9 +114,17 @@ Es gibt keine Cloudflare-Komponente im Pfad. Die Worker-Geheimnisse der Cloud we
 
 *Ein Agent handelt nur dort, wo die Zustimmung des Menschen und die Schnittmenge aus Organisations- und Teamrichtlinie es erlauben.*
 
-Die Richtlinie ist ein eigener Datensatz, pro Konfigurationseintrag versiegelt, mit authentifizierten Daten, die Speicher, Konfiguration, Team, Version und Schlüsselgeneration binden. Der Server kann ihn nicht lesen, und ein wiedereingespielter oder vertauschter Datensatz scheitert an seinem Integritäts-Tag. Richtliniendatensätze der Version 1 werden abgelehnt.
+Die Richtlinie ist ein eigener Datensatz, der pro Konfigurationseintrag mit authentifizierten Daten versiegelt wird, die Speicher, Konfiguration, Team, Version und Schlüsselgeneration binden. Der Server kann sie nicht lesen, und ein wiedereingespielter oder ausgetauschter Datensatz fällt an seinem Integritäts-Tag durch.
 
-Die Organisationsrichtlinie schreibt nur ein Organisationsinhaber oder -admin, und die Richtlinie eines Teams nur ein Team-Admin (oder ein Inhaber oder Admin). Ein Schreibzugriff erfordert 2FA und eine erhöhte Sitzung, und einen gebundenen Passkey, wenn der Speicher Passkeys verlangt. Jedes Mitglied und jeder Executor, der es bedient, liest die Richtlinie. Ein Schlüssel, den die Organisation sperrt, wird in einer Teamrichtlinie ignoriert.
+Die Organisationsrichtlinie schreibt nur ein Organisationsinhaber oder Admin, und die Richtlinie eines Teams schreibt nur ein Team-Admin (oder ein Inhaber oder Admin). Ein Schreibvorgang braucht 2FA, eine erhöhte Sitzung und eine Freigabe. Jedes Mitglied und jeder Befehlsdienst, der ihnen dient, liest sie. Ein Schlüssel, den die Organisation sperrt, wird in einer Teamrichtlinie ignoriert.
+
+## Im Browser
+
+- Der CEK bleibt in einem Hintergrund-Worker und lässt sich nicht exportieren.
+- Seiten zeigen Geheimnisse maskiert und legen jeweils nur einen Wert für 2 Minuten offen.
+- Eine strikte Content Security Policy erlaubt Skripte nur vom eigenen Ursprung der Web-App.
+
+Was kein Design verhindern kann: Entwicklerwerkzeuge im eigenen entsperrten Browser einer Person, ein Skript, das in der Seite läuft, während sie entsperrt ist, eine bösartige Web-App von einem nicht vertrauenswürdigen Server und Browser-Erweiterungen mit Zugriff auf die Seite.
 
 ## Was sich wiederherstellen lässt
 
@@ -87,11 +134,11 @@ Die Organisationsrichtlinie schreibt nur ein Organisationsinhaber oder -admin, u
 
 | Situation | Wiederherstellung |
 |---|---|
-| Passkey verloren | Mit dem Wiederherstellungs-Kit entsperren, dann einen neuen Passkey registrieren |
-| Kit verloren | Über einen funktionierenden Passkey neu erzeugen; der alte Ausdruck wird ungültig |
-| Beides verloren | Ein Inhaber oder Admin fügt das Mitglied über die Mitglieder-Übergabe erneut hinzu |
-| Letzter Schlüsselinhaber verliert beides | Nicht wiederherstellbar, deshalb wird ein zweiter Schlüsselinhaber empfohlen |
-| Mitglied entfernt | Seine Slots und Token verfallen sofort; eine CEK-Rotation verschließt spätere Versionen vor einem Schlüssel, den es behalten hat |
-| CEK-Rotation | Verpackt den CEK unter einer neuen Generation neu und macht jedes Wiederherstellungs-Kit ungültig |
+| Gerät verloren | Mit dem zweiten Entsperrschlüssel entsperren, dann Ersatz hinzufügen |
+| Entsperrschlüssel verloren | Mit dem Wiederherstellungs-Kit entsperren, dann einen neuen Passkey registrieren |
+| Kit verloren | Aus einem funktionierenden Entsperrschlüssel neu erzeugen; der alte Ausdruck wird ungültig |
+| Alles verloren | Ein Inhaber oder Admin fügt das Mitglied erneut hinzu |
+| Letzter Schlüsselinhaber verliert alles | Nicht wiederherstellbar, weshalb ein zweiter Entsperrschlüssel und ein zweiter Schlüsselinhaber verlangt werden |
+| Mitglied entfernt | Schlüssel und Tokens sind sofort weg; der nächste Schlüsselwechsel gibt ihm nichts mehr |
 
-Der Server lehnt das Löschen eines Slots, das Entfernen eines Mitglieds oder das Verlassen durch ein Mitglied ab, wenn danach weniger als zwei Schlüsselinhaber und kein Wiederherstellungs-Slot übrig wären. Jedes Mitglied erhält bei der Einrichtung ein verpflichtendes Wiederherstellungs-Kit, und dessen Aufbewahrung liegt in der Verantwortung des Mitglieds.
+Der Server lehnt das Löschen eines Entsperrschlüssels, das Entfernen eines Mitglieds oder das Ausscheiden eines Mitglieds ab, wenn danach weniger als zwei Schlüsselinhaber und kein Wiederherstellungscode übrig wären.

@@ -12,8 +12,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: tr
-sourceHash: "43350a2e682cebcc"
-sourceCommit: "cc655e698ed2c42faef5311e268425c04997f243"
+sourceHash: "44e2f62ba6c7a633"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Altyapınızı yönetmek için bir AI kodlama asistanını kullanıyorsanız. Claude Code, Cursor, Gemini CLI, Copilot CLI veya benzer herhangi bir araç `rdc` komutunu çalıştırdığında, CLI onu klavye başındaki bir insandan farklı ele alır ve farklı bir kural seti uygular. Bu sayfa ajanın yapabileceğini, yapamayacağını ve ajan bu koruma önlemlerini atlatmaya çalışsa bile bunların nasıl geçerli kaldığını açıklar.
@@ -198,7 +198,7 @@ Kayıt, bir güvenlik denetçisiyle paylaşmak veya bir hata raporuna eklemek i�
 
 Ajan koruma önlemleri **davranışsaldır, kriptografik değil**. Yapılandırma dosyasıyla aynı UID altında çalışan kararlı veya yönlendirilmiş bir ajan her zaman `cat ~/.config/rediacc/rediacc.json` yaparak düz metni okuyabilir, çünkü dosya işlem tarafından okunabilir.
 
-Gerçek kriptografik zorunluluk için [şifreli yapılandırma deposunu](/tr/docs/config-storage) kullanın: sırlar sunucu tarafında yaşar, her hassas alan alan başına bir HMAC taahhüdü taşır ve hesap çalışanı depolananla karma eşleşmesi yapmayan `--current` ön koşullu yazmaları reddeder. Sunucu hiçbir zaman düz metni görmez (sıfır bilgi), ancak kapıyı zorlar.
+Gerçek kriptografik zorlama için [şifreli yapılandırma deposunu](/tr/docs/config-storage) kullanın: gizli bilgiler sunucuda şifreli saklanır, her hassas alan alan başına bir HMAC taahhüdü taşır ve hesap worker'ı, `--current` ön koşulu saklanan değerin hash'iyle eşleşmeyen yazmaları reddeder. Sunucu düz metni hiç görmez (sıfır bilgi), ancak bu kapıyı zorunlu kılar.
 
 Yerel dosya yolu: kolay yol güvenlidir. Uzak depo yolu: zor yol da zordur.
 

@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: zh
-sourceHash: "ea1258f1b8a125cb"
-sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
+sourceHash: "86e60b54007c6d89"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Rediacc 完全在您的基础设施上运行。在克隆、备份和部署期间，您的数据保留在您的机器上。您既是数据控制者，也是数据处理者。无第三方 SaaS，无外部访问。
@@ -37,7 +37,7 @@ Rediacc 完全在您的基础设施上运行。在克隆、备份和部署期间
 - **写时复制克隆**：`rdc repo fork` 使用文件系统 reflink（`cp --reflink=always`）。数据在同一机器上复制，无需任何网络传输。
 - **审计日志**：70 多种事件类型，涵盖身份验证（登录、2FA、密码更改、会话撤销）、API 令牌生命周期、配置存储操作、订阅/许可活动以及 CLI 机器操作（仓库生命周期、备份、同步、终端会话）。可通过管理仪表板和门户活动页面访问（带组织范围筛选和 JSON 导出）。机器操作也记录在您的系统日志中，以实现纵深防御。
 - **加密备份**：`rdc repo push/pull` 通过 SSH 传输数据。备份目标接收 LUKS 加密的卷。
-- **零知识配置存储**：可选的跨设备加密配置同步。配置在上传前在客户端使用 AES-256-GCM 加密。服务器仅存储不透明的 blob。服务器无法读取 SSH 密钥、凭据、IP 地址或任何明文配置数据。密钥派生使用 passkey PRF extension + HKDF 并进行域分离。成员访问通过 X25519 密钥交换管理，撤销即时生效。
+- **零知识配置存储**：可选的跨设备加密配置同步。配置在上传前由客户端使用 AES-256-GCM 加密，服务器只保存不透明的数据块。服务器无法读取 SSH 密钥、凭据、IP 地址或任何明文配置数据。组织密钥留在成员手中，由成员各自的通行密钥或恢复码打开。成员访问通过 X25519 密钥交换管理，撤销立即生效。
 
 有关这些功能的详细信息，请参阅[架构](/zh/docs/architecture)、[仓库](/zh/docs/repositories)、[配置存储](/zh/docs/config-storage)和[账户安全](/zh/docs/account-security)。
 

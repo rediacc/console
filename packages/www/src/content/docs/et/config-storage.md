@@ -1,6 +1,6 @@
 ---
 title: Konfiguratsioonisalv
-description: Kliendipoolselt krüpteeritud konfiguratsioonisünkroonimine passkey ja taastekomplektiga avamisega
+description: Kliendipoolselt krüpteeritud konfiguratsioonisünkroonimine avamisvõtmete, kinnitusvõtmete ja taastekomplektiga
 category: Guides
 tags:
   - account
@@ -8,80 +8,106 @@ tags:
 subcategory: account
 order: 8
 language: et
-sourceHash: "6cb4107b7f2f0e45"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "d7d21ab1892d2c84"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Konfiguratsioonisalv
 
-Konfiguratsioonisalv sünkroonib CLI konfiguratsiooni seadmete vahel. Konfiguratsioonid krüpteeritakse seadmes sisukrüpteerimisvõtmega (CEK), mida server kunagi ei oma. Jaotis [Turvalisus](#security) kirjeldab täpselt, mille eest see kaitseb ja mille eest mitte.
+Konfiguratsioonisalv hoiab organisatsiooni CLI konfiguratsioonid seadmete ja meeskonnaliikmete vahel sünkroonis. Üks organisatsiooni võti krüpteerib kõigi meeskondade konfiguratsioonid seadmes ning server salvestab ainult šifreeritud teksti. Server ei hoia organisatsiooni võtit kunagi, mistõttu ta ei dekrüpteeri ühtegi konfiguratsiooni. Jaotis [Turvalisus](#security) selgitab täpselt, mille vastu see kaitseb ja mille vastu mitte.
 
-## Avamismeetodid (võtmepesad)
+## Kuidas võtmed kokku sobivad
 
-Igal salvel on üks CEK, mis on iga avamismeetodi jaoks eraldi mähitud (sarnaselt LUKS-i võtmepesadele). Iga üksik pesa avab sama võtme ning pesasid saab lisada või eemaldada ilma andmeid uuesti krüpteerimata:
+- **Organisatsiooni võti.** Üks võti organisatsiooni kohta avab kõik konfiguratsioonid. Igal liikmel on oma pitseeritud koopia.
+- **Isiklik võtmepaar.** Igal liikmel on isiklik võtmepaar. Organisatsiooni võti pitseeritakse selle avaliku poole jaoks ning liikme avamisvõtmed avavad privaatse poole.
+- **Avamisvõtmed.** PRF-i toetav passkey või taastekood. Mis tahes üks liikme avamisvõtmetest avab konfiguratsiooni.
+- **Kinnitusvõtmed.** Mis tahes passkey. Kinnitusvõti allkirjastab ohtlike käskude kinnitusi ega ava kunagi konfiguratsiooni.
 
-| Meetod | Mis see on | Märkused |
-|--------|-----------|-------|
-| **Passkey** | WebAuthn passkey PRF-laiendusega, selles seadmes või QR-koodi kaudu telefonis | Kõige tugevam valik; riistvarapõhine |
-| **Taastekomplekt** | Genereeritud `RC1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX` kood, salvestatud prinditud või alla laaditud komplektina | Kohustuslik igale liikmele; kood kuvatakse ainult komplekti salvestamise ajal, seega hoia komplekt turvalises kohas |
+## Avamisvõtmed ja kinnitusvõtmed
 
-**Masinasaladus** ei ole pesa: see registreerib pealdiseta masina (vt [Pealdiseta CLI registreerimine](#headless-cli-enrollment)) ega loe inimese jaoks salve avavaks viisiks.
+| Roll | Millised passkey'd | Mida see teeb |
+|------|----------------|--------------|
+| **Avamisvõti** | Passkey, mis suudab anda PRF-saladuse: YubiKey või muu FIDO2 turvavõti, telefon QR-koodi kaudu, iCloudi võtmehoidja, Google Password Manager, 1Password | Avab konfiguratsiooni |
+| **Kinnitusvõti** | Mis tahes passkey, ka Bitwarden | Kinnitab ohtlikke toiminguid allkirjaga |
+| **Taastekood** | Loodud kood kujul `RC1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX` prinditud või alla laaditud komplektis | Avab konfiguratsiooni, kui passkey'd pole käepärast |
 
-Iga meetod läbib sama protsessi: pesa annab saladuse, mis kombineeritakse serveripoolse saladusega CEK-i lahtimähkimiseks. Kummastki poolest üksi ei piisa ja pesa saladus ei jõua kunagi serverisse. Mõlemal saladusel on piisavalt entroopiat, nii et serveril, mis hoiab mähitud võtit ja oma poolt mähkimisvõtmest, pole offline midagi arvata.
+Vaikimisi teeb üks passkey mõlemat, kui ta saab avada. Liige võib nõuda enda jaoks eraldi kinnitusvõtit ja organisatsioon võib nõuda seda kõigile, nii et avatud sülearvuti üksi ei kinnita kunagi ohtlikku käsku.
 
-Pesasid hallatakse portaalis Konfiguratsioonisalve lehel. Organisatsioonid, kes soovivad ainult riistvarapõhist avamist, saavad lubada **nõua passkey** poliitika, mis keeldub mitte-passkey pesadest ja tühistab need kogu salve jaoks.
+Iga liige hoiab taastekoodi ja lisab teise avamisvõtme, näiteks turvavõtme telefoni kõrvale, et ühe seadme kaotus ei tähendaks lukku jäämist. Avamisvõtmeid lisatakse ja eemaldatakse konfiguratsioonisalve lehel ilma midagi uuesti krüpteerimata. Organisatsioon, kes soovib ainult riistvaralist avamist, lülitab sisse poliitika **passkey nõutav**, mis lubab ainult passkey'sid ja taastekoode.
 
-Avamine on seadmepõhine: sa avad salve uuel seadmel üks kord ja pärast seda toimivad igapäevased CLI toimingud (push/pull) ilma passkey'i puudutamata või taastekoodi sisestamata.
+Avamine on seadmepõhine: uus seade avatakse üks kord ning pärast seda töötavad igapäevased CLI toimingud ilma passkey puudutuse või taastekoodita.
 
 ## Eeltingimused
 
-- **Kahefaktoriline autentimine** on kontol lubatud
-- **Passkey** meetodi jaoks: PRF-toega passkey-pakkuja, näiteks FIDO2 turvavõti (nt YubiKey), iCloud Keychain, Google Password Manager, 1Password või Dashlane, selles seadmes või telefonis QR-koodi kaudu
+- Kontol lubatud **kaheastmeline autentimine**
+- **Avamisvõti**: PRF-i toega passkey pakkuja seadmes või telefon QR-koodi kaudu
 - **Brauser**: Chrome 133+, Edge 133+, Firefox 130+ või Safari 17+
-
-PRF-nõue kehtib ainult passkey-pesa kohta. Taastekomplekt toimib igas toetatud brauseris.
 
 ## Seadistamine
 
-1. Naviseeri külgribal **Konfiguratsioonisalv** ja klõpsa **Seadista konfiguratsioonisalv**
-2. Nõuete kontrollnimekiri kontrollib brauserit, 2FA-d ja seansi olekut
-3. Registreeri pääsuvõti ja klõpsa **Loo konfiguratsioonihoidla**. Pakkuja peab toetama PRF-i: puudutad turvavõtit kaks korda, üks kord registreerimiseks ja teist korda krüpteerimisvõtmete tuletamiseks.
-   - **Taastekood** luuakse koos hoidlaga ja näidatakse ainult üks kord taastekomplektis. Salvesta komplekt enne hoidla loomist; ilma selleta seadistus ei lõpe.
-4. Seadistus on valmis. CLI hoiab lukust avamise saladust sinu operatsioonisüsteemi võtmehoidlas.
-
-Pääsuvõtme saab hiljem lisada Config Storage lehelt.
+1. Ava külgribal **Konfiguratsioonisalv** ja klõpsa **Seadista konfiguratsioonisalv**.
+2. Nõuete kontrollnimekiri kontrollib brauserit, 2FA-d ja seansi olekut.
+3. Registreeri avamisvõti ja klõpsa seejärel **Loo konfiguratsioonihoidla**. Brauser loob organisatsiooni võtme ja isikliku võtmepaari ning pitseerib mõlemad enne, kui miski serverini jõuab.
+4. Salvesta **taastekomplekt**. Seadistus ei lõpe ilma selleta.
+5. Lisa teine avamisvõti ja kinnitusvõti, kui organisatsioon nõuab eraldi võtit.
 
 ### Telefon QR-koodi kaudu
 
-Lauaarvuti, millel pole kohalikku PRF-autentikaatorit, saab kasutada telefoni: brauser kuvab QR-koodi, telefon kinnitab passkey taotluse WebAuthn hübriidi kaudu ning PRF-tulemus avab salve nii nagu kohalik passkey. Passkey-pesa jätab meelde mandaadi ja transpordi, millega see registreeriti. Kui PRF-tulemus ei vabasta võtit, näiteks kuna telefon tagastas teistsuguse PRF-väljundi kui seade, mis passkey registreeris, palub leht passkey uuesti registreerida, selle asemel et näidata dekrüpteerimisviga. Hübriid-PRF vajab iOS 18.4+ või värsket Androidi.
+Töölaud, millel pole kohalikku PRF-autentikaatorit, võib kasutada telefoni: brauser näitab QR-koodi, telefon kinnitab passkey päringu WebAuthn hübriidi kaudu ja PRF-tulemus avab nagu kohalik passkey. Kui PRF-tulemus võtit ei ava, palub leht passkey uuesti registreerida, mitte ei teata dekrüpteerimisveast. Hübriid-PRF vajab iOS 18.4+ või uuemat Androidi.
 
 ### Taastekomplekt
 
-Iga liige saab registreerimisel taastekomplekti ja seadistus ei lõpe enne, kui see on salvestatud. Komplektis on salve nimi, konto e-posti aadress, loomise kuupäev, kood rühmadena, koodi QR ja taastamise sammud. Salvestuskontroll küsib koodi viimast 4 märki või selle QR-koodi skannimist, enne kui registreerimine jätkub. Komplekti vahele jätta ei saa ning väljaprindi turvaline hoidmine on liikme enda vastutus.
-
-- **Kaotatud passkey** taastatakse komplektiga ning seejärel registreeritakse uus passkey.
-- **Kaotatud komplekt** genereeritakse uuesti töötava passkey abil; vana väljaprint lakkab töötamast.
-- **Mõlemad kaotatud**: omanik või admin lisab liikme uuesti liikme üleandmise kaudu.
+Iga liige saab registreerimisel taastekomplekti: hoidla nime, konto e-posti, loomise kuupäeva, koodi gruppidena, koodi QR-i ja taastamise sammud. Salvestamise kontroll küsib enne registreerimise jätkamist koodi viimast 4 märki või selle QR-i skannimist. Taastekoodiga avamine teavitab kõiki hoidla liikmeid ning liige jätab koodi alles või asendab selle.
 
 ### Turvavõrk
 
-Server keeldub pesa kustutamisest, liikme eemaldamisest ja liikme lahkumise vastuvõtmisest, kui salvele jääks pärast seda alla kahe võtmehoidja ja taastepesa puuduks. Võtmehoidja on eraldi kasutaja, kellel on kehtiva võtmegeneratsiooni passkey- või taastepesa; masinasaladused ja agendiload ei loe. Kaotatud väljaprint on serverile nähtamatu, seetõttu soovitab Konfiguratsioonisalve leht teist võtmehoidjat, kuni neid on ainult üks. Kui viimane võtmehoidja kaotab nii passkey kui ka komplekti, ei saa salve taastada.
+Server keeldub avamisvõtme kustutamisest, liikme eemaldamisest või liikme lahkumise vastuvõtmisest, kui hoidlasse jääks alla kahe võtmehoidja ja taastekoodi poleks. Masinasaladusi ja agendilube võtmehoidjatena ei arvestata. Kui viimane võtmehoidja kaotab kõik avamisvõtmed ja komplekti, ei saa hoidlat taastada.
 
 ## PRF-pakkuja ühilduvus
 
-| Pakkuja | PRF tugi | Platvormid |
-|----------|:-----------:|-----------|
-| YubiKey / FIDO2 turvavõtmed | ✅ | Windows 11, macOS, Linux |
-| iCloud Keychain | ✅ | macOS 15+, iOS 18+ |
-| Google Password Manager | ✅ | Android |
-| 1Password | ✅ | Android, iOS |
-| Dashlane | ✅ | Platvormideülene |
-| Bitwarden laiendus | ❌ | Kasuta riistvaravõtit või mõnda muud passkey-pakkujat |
-| Windows Hello | ❌ | Pole toetatud |
+| Pakkuja | Avamisvõti (PRF) | Kinnitusvõti | Platvormid |
+|----------|:----------------:|:------------:|-----------|
+| YubiKey / FIDO2 turvavõtmed | ✅ | ✅ | Windows 11, macOS, Linux |
+| iCloudi võtmehoidja | ✅ | ✅ | macOS 15+, iOS 18+ |
+| Google Password Manager | ✅ | ✅ | Android |
+| 1Password | ✅ | ✅ | Android, iOS |
+| Dashlane | ✅ | ✅ | Platvormideülene |
+| Bitwardeni laiendus | ❌ | ✅ | Platvormideülene |
+| Windows Hello | ❌ | ✅ | Windows |
+
+## Kinnitused
+
+Ohtlik käsk on käsk, mis muudab või kustutab andmeid masinas või repositooriumis.
+
+- **Turvarežiim (vaikimisi).** Iga ohtlik käsk küsib ühe puudutuse kinnitusvõtmega. Kinnitus katab täpselt selle käsu, ühe korra: muudetud parameeter või teine käivitus küsib uuesti.
+- **Dangerously allow.** Vaikimisi väljas; organisatsiooni omanik või administraator lülitab selle organisatsioonile sisse. Liige lülitab selle seejärel ühe kinnitusega sisse 15 minutiks kuni 8 tunniks. Ribaviide püsib igal lehel kuni lõpuni ning režiim lõpeb varem, kui konfiguratsioon lukustub.
+- **Küsib alati.** Muudatused grand-repositooriumides, kogu repositooriumi kustutamine ja iga tehisintellekti pakutud käsk küsivad kinnitust igas režiimis.
+- **Ajastatud rutiinid.** Turva- ja CVE-kontrollid, varundused ja tervisekontrollid jooksevad ise ainult nende parandustüüpide jaoks, mille administraator on nende jaoks kinnitanud, ja nende jaoks kinnitatud masinatel ja repositooriumidel. Kõik muu ootab inimest.
+
+## Liikmed
+
+Liikmeid hallatakse jaotises **Konfiguratsioonisalv → Liikmed**.
+
+- **Liikme lisamine.** Uus liige loob brauseris isikliku võtmepaari. Administraatori avatud brauser pitseerib sellele organisatsiooni võtme.
+- **Kinnituskood.** Liikmete leht näitab iga liikme kohta lühikest kinnituskoodi ning liige näeb sama koodi oma võtmelehel. Kahe võrdlemine kinnitab, et serveri väljastatud võti on liikme enda oma.
+- **Liikme eemaldamine.** Liikme võtmed ja tokenid kustutatakse kohe (vajalik 2FA ja uuesti autentimine). Pärast järgmist võtmevahetust ei saa ta midagi.
+
+Hoidla konfiguratsioonid on meeskonniti piiritletud ja see piiritlus on **serveripoolne ligipääsukontroll, mitte krüptograafiline isolatsioon**: üks organisatsiooni võti krüpteerib kõigi meeskondade konfiguratsioonid ning server jõustab, milliseid meeskondi liige lugeda tohib.
+
+## Võtmevahetus
+
+Organisatsiooni võtme vahetamine (konfiguratsioonisalve lehel või käsuga `rdc vault rotate-key`):
+
+- Pitseerib uue võtme automaatselt igale praegusele liikmele. Liikmed säilitavad oma avamisvõtmed ja taastekoodi ning uut kutset ei vaja.
+- Krüpteerib iga konfiguratsiooni, selle ajaloo ja poliitika uuesti ning asendab serveri enda saladuse.
+- Ei anna eemaldatud liikmetele midagi.
+- Lõpetab masinasaladused ja agendiload, mis antakse uuesti välja.
+
+Organisatsioon võib selle asemel valida **uuesti kutsumise pärast võtmevahetust**: uus võti läheb ainult administraatorile ja iga teine liige liitub uuesti kutse kaudu.
 
 ## Pealdiseta CLI registreerimine
 
-Brauserita masin (server, CI-käitaja, käitaja teenus) saab liituda olemasoleva salvega masinasaladuse abil:
+Brauserita masin (server, CI-käivitaja, isehostitud käsuteenus) registreeritakse masinasaladusega:
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
@@ -90,42 +116,37 @@ rdc vault enable --machine-secret <id>
 
 Nõuded:
 
-- Portaali kaudu loodud **masinasaladus** (brauser hoiab võtit, kuni mähib selle saladuse alla, seega see samm ise ei saa olla pealdiseta). Portaal näitab `RM1-` saladust ainult üks kord koos selle id-ga; saladus kehtib organisatsiooni, ühe meeskonna või ühe konfiguratsiooni kohta
-- **API-token `config:enroll` õigusega** kutse autentimiseks
+- **Masinasaladus**, mis luuakse masinasaladuste lehel, kui hoidla on avatud. `RM1-` saladus kuvatakse ühe korra koos oma ID-ga ja selle ulatus on organisatsioon, meeskond või üks konfiguratsioon.
+- **API token skoobiga `config:enroll`**.
 
-Saladus võetakse muutujast `REDIACC_MACHINE_SECRET`, vastasel juhul standardsisendist, kui see tuleb torust, vastasel juhul peidetud küsimusest; see ei ole kunagi käsurea argument. Registreerimine on lugemistoiming: CLI toob saladuse avalikud KDF-parameetrid ja mähitud võtme, tuletab mähkimissaladuse lokaalselt ning mähib CEK-i seadmes lahti. See annab seadmele õiguse konfiguratsiooni dekrüpteerida ja sünkroonida; see ei muuda salve. Saladuse tühistamine portaalis peatab uued registreerimised sellega.
+Saladus tuleb muutujast `REDIACC_MACHINE_SECRET`, muidu standardsisendist, muidu peidetud küsimusest; see ei ole kunagi käsurea argument. Masinasaladus tegutseb liikmena, kes selle lõi, ja selle tühistamine masinasaladuste lehel peatab uued registreerimised ja selle tokenid.
 
-## Kuidas võtmed sinu CLI-ni jõuavad
+## Kuidas võtmed CLI-ni jõuavad
 
-`rdc vault enable` (ja `rdc vault rotate-key`) annavad avamissaladuse CLI-le kätte kontoserveri kaudu. CLI ja brauser ei suhtle kunagi otse, seega töötab see ühtmoodi brauserita serveris, WSL-is (kui brauser on Windowsis) ja telefonis.
+`rdc vault enable` annab CLI-le seadmevõtme konto serveri kaudu. CLI ja brauser ei räägi kunagi omavahel, nii et see töötab ühtmoodi brauserita serveris, WSL-is koos Windowsi brauseriga või telefoniga.
 
-1. Logi CLI esmalt sisse käsuga `rdc auth login`. Server seob päringu selle kontoga.
-2. CLI loob lühiealise päringu ning kuvab lingi ja **sidumiskoodi**, näiteks `7KQ2-M9XD-P4RT`. Link hoiab kõike, mida see kannab, märgi `#` taga, mida brauserid serverile kunagi ei saada.
-3. Ava link mis tahes brauseris, kus oled sisse logitud samal kontol. Teise konto päring lükatakse tagasi.
-4. Sisesta sidumiskood oma terminalist, kui leht seda küsib. Avamisnupp jääb keelatuks, kuni kood klapib.
-5. Ava pääsuvõtmega (selles seadmes või telefonis QR-koodi kaudu) või taastekomplektiga. Brauser pitseerib võtme CLI-le ning server edastab andmeploki, mida ta lugeda ei saa.
-6. CLI dekrüpteerib andmeploki, salvestab saladuse operatsioonisüsteemi võtmehoidlasse (keyring) ja teatab õnnestumisest.
+1. Logi CLI-sse sisse käsuga `rdc auth login`. Server seob päringu selle kontoga.
+2. CLI prindib lingi ja **sidumiskoodi**, näiteks `7KQ2-M9XD-P4RT`. Link hoiab oma saladusi `#` järel, mida brauserid serverile kunagi ei saada.
+3. Ava link brauseris, kus on sisse logitud sama konto, ja sisesta terminalis näidatud sidumiskood.
+4. Ava avamisvõtmega. Brauser pitseerib CLI jaoks seadmevõtme ja server edastab ploki, mida ta lugeda ei saa.
+5. CLI salvestab seadmevõtme operatsioonisüsteemi võtmehoidlasse ja teatab õnnestumisest.
 
-Päring aegub 10 minuti pärast. Selle tühistamiseks vajuta CLI-s **Ctrl+C**: CLI palub serveril lingi tühistada, mispeale see lakkab kohe töötamast, ja leht palub käsu uuesti käivitada. Kui see päring kohale ei jõua, jääb link kasutatavaks päringu aegumiseni. Kui link avatakse pärast aegumist või kui sisselogimise ümbersuunamine kaotas `#` järgse osa, käivita käsk uuesti.
-
-Sidumiskood tuletatakse lingis olevast võtmest. Kui keegi vahetab lingi enda omaga välja, ei lange sinu terminalis olev kood kokku sellega, mida leht ootab, ja seega ei vabastata midagi.
-
-See kaitseb lingi võltsimise ning sellise vahendaja eest, mis andmeploki asendab või võltsib. See ei kaitse serveri eest, mis levitab muudetud lehekoodi: avatava lehe serveerib kontoserver ja võtmed on sama turvalised kui see kood. Sama usaldus kehtib kõigile portaali lehtedele, mis konfiguratsioonivõtmega tegelevad.
+Päring aegub 10 minuti pärast ja **Ctrl+C** CLI-s tühistab selle. Sidumiskood tuletatakse lingi sees olevast võtmest, nii et vahetatud link ei läbi võrdlust ja midagi ei vabastata.
 
 ## Lubamine ja võrguühenduseta lugemine
 
-`rdc vault enable` ühendab aktiivse konfiguratsiooni salvega. Kui salv on tühi, **lubamine täidab selle sinu praeguse kohaliku konfiguratsiooniga**: kohalikud ressursid saadetakse (push) salve esimese versioonina ja seejärel tuuakse (pull) tagasi, et tõestada ringtee toimimist. Kui salves on juba sisu, lepitab lubamine seda selle asemel, et üle kirjutada (see katkestab tegeliku lahknevuse korral, kui sa ei kasuta `--force`).
+`rdc vault enable` ühendab aktiivse konfiguratsiooni hoidlaga. Kui hoidla on tühi, täidab lubamine selle kohaliku konfiguratsiooniga ja tõmbab tagasi, et tõendada edasi-tagasi tee. Kui hoidlas on juba sisu, ühitab lubamine sellega ja katkestab tegeliku lahknevuse korral, kui just `--force` pole antud.
 
-Pärast lubamist hoiab konfiguratsioon täielikku **lugemise vahemälu**, mis on puhkeolekus krüpteeritud sama mehhanismiga nagu iga kohalik konfiguratsioon, nii et salv jääb kasutatavaks ka siis, kui kontoserver pole kättesaadav:
+Pärast lubamist hoiab konfiguratsioon krüpteeritud lugemisvahemälu:
 
-- **Lugemine toimib võrguühenduseta.** Vahemälus olev sisu edastatakse koos aegumishoiatusega stderr-is, märgistatuna vahemällu salvestatud versiooni ja ajatempliga (`cachedVersion` / `cachedAt`).
-- **Kirjutamine nõuab serverit ja ebaõnnestub turvaliselt.** Võrguühenduseta kirjutusjärjekorda ei ole: kirjutamine, mis ei jõua serverini, lõpeb veaga, mis nimetab serverit. Kui kirjutuskäsk õnnestus, on muudatus serveris.
-- **Samaaegsed muudatused kahest masinast** lahendatakse pull-replay-repush põhimõttel: server võtab vastu ainult pushi, mis on asendatava versiooni peal, ja kaotanud push mängitakse värske koopia peal uuesti läbi, nii et samaaegne muudatus mujal ei kirjuta sinu oma üle.
-- **Kohalikku konfiguratsiooni** (ilma `remote` plokita) see kõik ei mõjuta ja see töötab täielikult võrguühenduseta.
+- **Lugemine töötab võrguühenduseta**, stderr-is on aegumishoiatus, mis nimetab vahemällu salvestatud versiooni ja aega.
+- **Kirjutamine vajab serverit ja ebaõnnestub suletult.** Kui kirjutav käsk õnnestus, on muudatus serveris.
+- **Samaaegsed muudatused** kahelt masinalt lahendatakse tõmbamise, kordusrakenduse ja saatmisega, nii et mujal tehtud samaaegset muudatust üle ei kirjutata.
+- **Kohalik konfiguratsioon** (ilma `remote` plokita) töötab täielikult võrguühenduseta.
 
-## Mis sünkroonitakse
+## Mida sünkroonitakse
 
-Konfiguratsiooni kõik sisu sünkroonitakse, sealhulgas iga repositooriumi võrgu ID, välja arvatud järgmised seadmepõhised väljad: `schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier` ning sisselogimisväljad `account.accountServer` ja `account.e2ePublicKey`. Sisse- ja väljalogimine toimub seadmepõhiselt.
+Sünkroonitakse kõik konfiguratsioonis, sealhulgas iga repositooriumi võrgu ID, välja arvatud need seadmekohased väljad: `schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier` ning sisselogimisväljad `account.accountServer` ja `account.e2ePublicKey`.
 
 ## Versioonid ja taastamine
 
@@ -136,72 +157,46 @@ rdc vault versions
 rdc vault restore <version>
 ```
 
-Taastamine avaldab vana sisu uue versioonina praeguse peal; versiooninumber ei liigu kunagi tagasi. Iga seade saab taastatud sisu järgmisel tõmbamisel (pull) ja taastamine registreeritakse auditilogisse.
+Taastamine avaldab vana sisu uue versioonina praeguse peale ja iga seade saab selle järgmisel tõmbamisel.
 
-## Võtme pööramine
+## Brauseris
 
-Salve CEK-i pööramine mähib selle uude põlvkonda:
-
-- **Taastekomplektid muutuvad pööramisel alati kehtetuks**, genereeri ja salvesta pärast seda uus
-- Vana põlvkonda jäänud pesa märgitakse aegunuks, mitte ei ebaõnnestu arusaamatu dekrüpteerimisveaga
-- Teiste liikmete konfiguratsioonitokenid tühistatakse ning seadmele, mis hoiab veel vana võtit, kuvatakse juhis uuesti aktiveerida käsuga `rdc vault enable`
-
-## Liikmete haldamine
-
-Konfiguratsioonisalv on organisatsioonipõhine. Liikmeid hallatakse veebiportaali kaudu:
-
-- **Liikmete vaatamine**: Konfiguratsioonisalv → Liikmed
-- **Liikme lisamine**: Praegu ainult CLI kaudu (veebi UI planeeritud)
-- **Liikme eemaldamine**: Klõpsa eemaldamise nuppu Liikmete lehel (nõuab 2FA + uuesti autentimist)
-
-Turvamehhanismid takistavad viimase aktiivse liikme eemaldamist või enda eemaldamist.
-
-Salves olevad konfiguratsioonid on lisaks piiritletud meeskonna kaupa, kuid see piiritlus on **serveripoolne juurdepääsukontroll, mitte krüptograafiline isolatsioon**: üks organisatsiooniülene CEK krüpteerib kõigi meeskondade konfiguratsioonid ning server jõustab, milliseid meeskondi liige tohib lugeda.
-
-## Masinasaladused
-
-Masinasaladuste leht aadressil **/account/config-storage/machine-secrets** on selleks, et anda peata masinale, näiteks serverile, CI töötajale või täitja deemonile, ligipääs konfiguratsioonisalve juurde ilma pääsuvõtmeta (passkey). Masinasaladus tegutseb selle liikmena, kes selle lõi.
-
-Peamised toimingud:
-
-- **Loo masinasaladus** küsib sildi, näiteks `build-server-1`. Salv peab enne olema lukustamata, sest brauser mähib võtme uue saladuse alla. `RM1-` saladus ja registreerimiskäsk `rdc vault enable --machine-secret <id>` kuvatakse üks kord ning saladus antakse masinale üle stdin kaudu või muutujas `REDIACC_MACHINE_SECRET`, mitte kunagi käsureal.
-- **Loe loendit.** Omanikud ja administraatorid näevad kõiki salve masinasaladusi, teised liikmed oma omi, igaühel viimane kasutus ning aktiivne või tühistatud olek.
-- **Tühista** lõpetab saladuse ja sellest loodud konfiguratsioonimärgendid.
+- Organisatsiooni võti jääb brauseri ühte taustatöölisse ega ole eksporditav. Üks avamine teenindab kõiki avatud vahelehti.
+- Lehed näitavad saladusi maskeeritult. Korraga tehakse nähtavaks üks väärtus 2 minutiks.
+- Konfiguratsioon lukustub soovi korral, väljalogimisel või pärast liikme valitud tegevusetuse aega (5 minutist 4 tunnini, vaikimisi 30), mille ülempiiri määrab organisatsioon. Lukustamine lõpetab ka käsusessioonid ja Dangerously allow.
 
 ## Turvalisus
 
-**Mis on kaitstud.** Salvestatud konfiguratsioonid on konfidentsiaalsed serveri salvestuse kompromiteerimise ja passiivse operaatori vastu. Iga blob on seotud oma salve, konfiguratsiooni, meeskonna ja versiooniga, seega ei saa server vahetada ühe konfiguratsiooni blobi teise vastu ega muuta seda avastamatult.
+**Mis on kaitstud.** Salvestatud konfiguratsioonid on konfidentsiaalsed serveri salvestusruumi ja koodi kompromiteerimise vastu: serveril pole organisatsiooni võtit, avamissaladust ega privaatvõtit. Iga konfiguratsioon on seotud oma hoidla, meeskonna ja versiooniga, nii et server ei saa ühtegi märkamatult välja vahetada ega muuta.
 
-**Mis ei ole kaitstud.** Operaator, kes serveerib pahatahtlikku portaalikoodi, saab lugeda võtit brauseris. Operaator võib ka jätta seadmele, mis pole kunagi uuemat versiooni näinud, selle uusima versiooni edastamata.
+**Mida ükski lahendus ei suuda peatada.** Arendajatööriistad inimese enda avatud brauseris, leheküljel töötav skript, kui see on avatud, usaldamatu serveri pakutav pahatahtlik veebirakendus ja lehele ligipääsuga brauserilaiendid.
 
 | Server saab | Server ei saa |
 |---|---|
-| Näha konfiguratsioonide ID-sid, meeskondi, versiooninumbreid, ajatempleid, blobi suurusi, mitut välja konfiguratsioon kommiteerib ja iga välja tüüpi, ning kliendi IP-aadresse | Näha masina, repositooriumi ega salve nimesid (need on varjatud) ega ühtegi konfiguratsiooni väärtust |
-| Keelduda, viivitada või kustutada konfiguratsioone ja nende ajalugu | Serveerida ühe konfiguratsiooni sisu teise omana või seda muuta ilma, et seade seda tuvastaks |
-| Serveerida vana versiooni seadmele, mis pole kunagi uuemat näinud | Serveerida CLI-le versiooni, mis on vanem kui see, mida ta juba nägi: CLI keeldub sellest |
+| Näha konfiguratsiooni ID-sid, meeskondi, versiooninumbreid, ajatempleid, plokkide suurusi, väljade arvu ja tüüpe ning kliendi IP-aadresse | Näha masinate, repositooriumide ega salvestusruumide nimesid (need on pimestatud) ega ühtegi konfiguratsiooni väärtust |
+| Konfiguratsioone ja nende ajalugu tagasi lükata, edasi lükata või kustutada | Esitada ühe konfiguratsiooni sisu teise omana ega seda muuta nii, et seade seda ei märka |
+| Anda vana versioon seadmele, mis pole kunagi uuemat näinud | Anda CLI-le versioon, mis on vanem kui juba nähtud versioon |
 
 Muud kaitsemeetmed:
 
-- **Jagatud võti**: dekrüpteerimiseks on vaja nii pesa saladust (seadmes) kui ka serveri saladust
-- **Kustutamine nõuab teadmist**: kommiteeritud väärtuse eemaldamine konfiguratsioonist nõuab tõestust, et väärtus oli teada, nii et osalise juurdepääsuga agent ei saa vaikimisi välju kustutada
-- **Pöörlevad tokenid**: iga päring pöörab konfiguratsioonitokenit; token on seotud selle esimese kasutamise IP-aadressiga ja aegub 7 päeva pärast
-- **Tühistamine**: liikme eemaldamine kustutab korraga tema võtmepesad ja tokenid; see, mida ta juba oli tõmmanud, jääb tema seadmesse, ning CEK-i pööramine takistab tal säilinud võtmega hilisemaid versioone avamast
+- **Kustutamine nõuab teadmist.** Kinnistatud väärtuse eemaldamine nõuab tõestust, et väärtust teati, nii et osalise ligipääsuga agent ei saa välju vaikselt maha jätta.
+- **Pöörlevad tokenid.** Iga päring pöörab konfiguratsiooni tokenit; token on seotud esimese kasutuse IP-aadressiga ja aegub 7 päeva pärast.
+- **Tühistamine.** Liikme eemaldamine kustutab tema võtmed ja tokenid kohe; juba alla tõmmatu jääb tema seadmesse ning järgmine võtmevahetus takistab alles hoitud võtmel hilisemaid versioone avada.
 
 ## Tõrkeotsing
 
 | Viga | Põhjus | Lahendus |
 |-------|-------|-----|
-| PRF pole toetatud | Autentikaatoril puudub PRF-laiendus | Kasuta YubiKey, iCloud Keychain, 1Password, Dashlane või telefoni QR-koodi kaudu |
-| X25519 pole toetatud | Brauseri versioon on liiga vana | Uuenda Chrome 133+, Edge 133+, Firefox 130+ või Safari 17+ |
-| Juba konfigureeritud | Salv on sinu organisatsiooni jaoks olemas | Külasta /account/config-storage haldamiseks |
-| Konfiguratsioonisalv pole seadistatud | Serveril puudub blob-salvestus | Võta ühendust administraatoriga R2/RustFS seadistamiseks |
-| Token aegunud | Tegevust pole olnud 7 päeva või seade vahetas võrku | Uueneb automaatselt sisselogimise kaudu; kui sisselogimist pole salvestatud, käivita `rdc auth login` või `rdc vault enable` |
-| Konfiguratsioon tuli tagasi vanema versiooniga | Server tagastas vanema koopia kui see, mida seade juba nägi | Kohalikult ei muutunud midagi; proovi uuesti ja anna sellest teada, kui see kordub |
-| Viimast liiget ei saa eemaldada | Salv lukustaks end jäädavalt | Lisa esmalt teine liige |
-| Aegunud pesa | Pesa pärineb enne viimast võtme pööramist | Lisa pesa uuesti (taastekomplekt tuleb pärast iga pööramist uuesti genereerida) |
+| PRF-i ei toetata | Passkey ei suuda anda PRF-saladust | Kasuta seda kinnitusvõtmena; ava PRF-pakkuja või telefoniga QR-koodi kaudu |
+| X25519 ei toetata | Brauseri versioon on liiga vana | Uuenda versioonile Chrome 133+, Edge 133+, Firefox 130+ või Safari 17+ |
+| Juba seadistatud | Organisatsioonil on hoidla olemas | Halda aadressil /account/config-storage |
+| Token aegunud | 7 päeva tegevust pole või masin vahetas võrku | Uueneb sisselogimise kaudu; muidu käivita `rdc auth login` või `rdc vault enable` |
+| Konfiguratsioon tuli tagasi vanema versiooniga | Server tagastas vanema koopia, kui see seade on juba näinud | Proovi uuesti ja teata, kui jätkub |
+| Viimast liiget ei saa eemaldada | See lukustaks hoidla jäädavalt | Lisa kõigepealt teine liige |
+| Kinnitus tagasi lükatud | Käsk muutus pärast kinnitust või kinnitust on juba kasutatud | Käivita käsk uuesti ja kinnita see |
 
-## Seotud
+## Seotud lehed
 
-- [Turvamudel](/et/docs/security-model), kes mida näha saab, võtmete ulatus, agendid ja mida saab taastada
-- [Veebikonsool](/et/docs/web-console), salve avamine brauseris käskude käivitamiseks
-- [Proxy ja käitaja](/et/docs/proxy-and-executor), kuidas avatud võti käitajale antakse
+- [Turvamudel](/et/docs/security-model), kes mida näha saab, võtmete ulatus, kinnitused ja taastamine
+- [Veebikonsool](/et/docs/web-console), avamine brauseris ja käskude käivitamine
+- [Proxy ja Executor](/et/docs/proxy-and-executor), kuidas käsuteenus käsku täidab

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 3
 language: de
-sourceHash: "5f395e4ab150a0bd"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "2450a52d31a9e19c"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Bei der Anmeldung für Rediacc wählen Sie eine Datenregion. Alle Daten verbleiben in dieser Region. Diese Entscheidung ist dauerhaft und kann nach der Registrierung nicht mehr geändert werden. Es gibt keinen Migrationspfad. Wählen Sie die Region basierend darauf, wo Ihre Daten rechtlich ansässig sein müssen, nicht wo Ihre Server heute sind.
@@ -71,7 +71,7 @@ Eine detaillierte DSGVO-Zuordnung findet sich unter [DSGVO-Compliance](/de/docs/
 
 In R2 gespeicherte Konfigurationsblobs werden clientseitig vor dem Upload mit X25519-Schlüsselaustausch und AES-256-GCM verschlüsselt. Der Server speichert nur Ciphertext. Weder Rediacc noch ein Infrastrukturanbieter können die Konfigurationsdaten lesen.
 
-Schlüssel werden von einem Passkey mit PRF-Erweiterung abgeleitet. Der Server speichert ein serverseitiges Geheimnis, das an der Schlüsselableitung beteiligt ist, aber weder der Passkey allein noch das Servergeheimnis allein können die Daten entschlüsseln.
+Ein Organisationsschlüssel verschlüsselt jede Konfiguration, und jedes Mitglied öffnet ihn mit seinem eigenen Passkey oder Wiederherstellungscode. Der Server besitzt diesen Schlüssel nie und kann die Daten daher nicht entschlüsseln.
 
 Details zur Verschlüsselungsarchitektur finden sich unter [Konfigurationsspeicher](/de/docs/config-storage).
 

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: tr
-sourceHash: "07ffbc8e00b851a7"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "a5a25eb29510be7b"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Genel Veri Koruma Yönetmeliği (GDPR), Mayıs 2018'den bu yana yürürlükte olan Avrupa Birliği'nin veri koruma yasasıdır. Kuruluşların AB'deki bireylerin kişisel verilerini nasıl topladığını, işlediğini ve sakladığını düzenler.
@@ -43,11 +43,11 @@ Makineler arası işlemler için `rdc repo push/pull` verileri SSH üzerinden ak
 
 İsteğe bağlı yapılandırma deposu, CLI yapılandırmalarının cihazlar arasında senkronizasyonuna olanak tanır. Sunucunun yapılandırma içerikleri hakkında sıfır bilgiye sahip olacak şekilde tasarlanmıştır:
 
-- **İstemci tarafı şifreleme**: Yapılandırmalar yüklenmeden önce AES-256-GCM ile şifrelenir. Şifreleme anahtarı (CEK), passkey PRF sırrı ve sunucu tarafında tutulan sırdan HKDF ile alan ayırma kullanılarak türetilir. Hiçbir taraf anahtarı tek başına türetemez.
+- **İstemci tarafında şifreleme**: Yapılandırmalar yüklenmeden önce AES-256-GCM ile, sunucunun hiç sahip olmadığı tek bir kuruluş anahtarı (CEK) altında şifrelenir.
 - **Sunucu yalnızca opak blob'lar görür**: SSH anahtarları, kimlik bilgileri, IP adresleri, ağ topolojisi. Bunların hiçbiri sunucuya görünmez. Yalnızca meta veriler (yapılandırma kimlikleri, sürümler, zaman damgaları) düz metin olarak saklanır.
-- **X25519 ile üye erişimi**: Bir ekip üyesi eklendiğinde, CEK onun X25519 genel anahtarıyla şifrelenir ve sunucu aracılığıyla iletilir. Sunucu CEK'i asla düz metin olarak görmez.
-- **Anında iptal**: Bir üyeyi kaldırmak, onun sarmalanmış CEK'ini siler ve token'larını iptal eder. Gelecekteki yapılandırmalar, kaldırılan üyenin erişemeyeceği yeni SDK dönemlerini kullanır.
-- **Dönen token'lar**: CLI kimlik doğrulaması, ilk kullanımda IP'ye bağlanan, 24 saatlik otomatik süre sona erme ile tek kullanımlık dönen token'lar (3 isteklik tolerans penceresi) kullanır.
+- **X25519 ile üye erişimi**: Her üyenin, kendi passkey'leri veya kurtarma koduyla açılan kişisel bir X25519 anahtar çifti vardır. CEK her üyenin genel anahtarına mühürlenir ve sunucu tarafından iletilir; sunucu onu hiçbir zaman düz metin olarak görmez.
+- **Anında iptal**: Bir üyeyi kaldırmak anahtarlarını siler ve token'larını iptal eder. Anahtar değişikliği yeni CEK'i yalnızca kalan üyeler için mühürler.
+- **Dönen token'lar**: CLI kimlik doğrulaması, tek kullanımlık dönen token'lar kullanır (3 istekli tolerans penceresi); token ilk kullanımda IP'ye bağlanır ve 7 gün sonra sona erer.
 
 Sunucunun tamamen ele geçirilmesi bile yapılandırma içeriklerini açığa çıkaramaz. Sunucu anahtara asla sahip değildir.
 

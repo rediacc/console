@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: it
-sourceHash: "9c1a9934b3c28a6d"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "50cebe3f30df6018"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 ### Autenticazione
@@ -75,11 +75,11 @@ Il collegamento di una configurazione a [Config Storage](/en/docs/config-storage
 ### Archiviazione della configurazione
 
 Per la configurazione cifrata e sincronizzata con il server, consulta [Config Storage](/en/docs/config-storage) per la guida completa. L'archiviazione della configurazione utilizza:
-- Cifratura zero-knowledge (il server non vede mai il testo in chiaro)
-- Derivazione della chiave basata su passkey (WebAuthn + PRF)
+- Una chiave dell'organizzazione che il server non detiene mai, quindi non decifra mai una configurazione
+- Chiavi di sblocco (passkey con PRF e un codice di recupero) che aprono la configurazione, e chiavi di approvazione (qualsiasi passkey) che approvano i comandi pericolosi
 - Token rotanti con rotazione per ogni richiesta
 
-La pagina [Modello di sicurezza](/it/docs/security-model) spiega chi può vedere cosa, come sono delimitate le chiavi e cosa è recuperabile.
+La pagina [Modello di sicurezza](/it/docs/security-model) spiega chi può vedere cosa, come sono delimitate le chiavi, come vengono approvati i comandi e cosa è recuperabile.
 
 ### Sicurezza della sessione
 

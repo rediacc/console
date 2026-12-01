@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: it
-sourceHash: "ea1258f1b8a125cb"
-sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
+sourceHash: "86e60b54007c6d89"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Rediacc gira interamente sulla vostra infrastruttura. Durante la clonazione, i backup e gli deployment, i vostri dati rimangono sulle vostre macchine. Siete sia il titolare sia il responsabile del trattamento. Nessun SaaS di terze parti, nessun accesso esterno.
@@ -37,7 +37,7 @@ Ogni framework di conformità in questa sezione si riconduce alle stesse proprie
 - **Clonazione copy-on-write**: `rdc repo fork` utilizza reflink del filesystem (`cp --reflink=always`). I dati vengono duplicati sulla stessa macchina senza alcun trasferimento di rete.
 - **Log di audit**: oltre 70 tipologie di eventi che coprono autenticazione (accesso, 2FA, cambio password, revoca sessione), ciclo di vita dei token API, operazioni sul config store, attività di abbonamento/licenza e operazioni CLI sulle macchine (ciclo di vita dei repository, backup, sincronizzazione, sessioni di terminale). Accessibili tramite dashboard di amministrazione e pagina attività del portale (con filtraggio per organizzazione ed esportazione JSON). Le operazioni sulle macchine sono registrate anche nei log di sistema per una difesa in profondità.
 - **Backup cifrato**: `rdc repo push/pull` trasferisce i dati tramite SSH. La destinazione del backup riceve volumi cifrati con LUKS.
-- **Config store zero-knowledge**: sincronizzazione cifrata opzionale delle configurazioni tra dispositivi. Le configurazioni sono cifrate lato client con AES-256-GCM prima dell'upload. Il server archivia solo blob opachi. Il server non può leggere chiavi SSH, credenziali, indirizzi IP o dati di configurazione in chiaro. La derivazione della chiave utilizza l'estensione PRF della passkey e HKDF con separazione di dominio. L'accesso dei membri è gestito tramite scambio di chiavi X25519 e la revoca è immediata.
+- **Archivio di configurazione a conoscenza zero**: Sincronizzazione facoltativa e cifrata della configurazione tra dispositivi. Le configurazioni vengono cifrate lato client con AES-256-GCM prima del caricamento. Il server conserva solo blob opachi e non può leggere chiavi SSH, credenziali, indirizzi IP né alcun dato di configurazione in chiaro. La chiave dell'organizzazione resta ai membri e si apre con le loro passkey o con il codice di recupero. L'accesso dei membri è gestito con scambio di chiavi X25519 e la revoca è immediata.
 
 Per i dettagli su queste capacità, vedere [Architettura](/it/docs/architecture), [Repository](/it/docs/repositories), [Config Storage](/it/docs/config-storage) e [Sicurezza dell'account](/it/docs/account-security).
 

@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: et
-sourceHash: "ea1258f1b8a125cb"
-sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
+sourceHash: "86e60b54007c6d89"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Rediacc töötab täielikult teie infrastruktuuril. Keskkonna kloonimise, varundamise ja juurutamise toimingute ajal ei lahku andmed teie masinast. Teie ollete nii andmete kontrollija kui ka töötleja. Kolmandate osapoolte SaaS-teenuseid pole, välist juurdepääsu pole.
@@ -37,7 +37,7 @@ Iga selles jaotises käsitletav vastavusraamistik põhineb samadel tehnilistel o
 - **Kirjutamisel kopeeriv kloonimine**: `rdc repo fork` kasutab failisüsteemi reflinke (`cp --reflink=always`). Andmed dubleeritakse samal masinal ilma võrguedastuseta.
 - **Auditilogi**: 70+ sündmusetüüpi, mis hõlmavad autentimist (sisselogimine, 2FA, paroolimuutused, seansi tühistamine), API-tokeni elutsüklit, konfiguratsioonihoidla toiminguid, tellimuse/litsentsimise tegevust ning CLI masina toiminguid (hoidla elutsükkel, varundamine, sünkroonimine, terminaliseanssid). Juurdepääs haldusarmatuurlaua ja portaali tegevuslehe kaudu (organisatsioonipõhise filtreerimise ja JSON-ekspordiga). Masina toimingud salvestatakse ka teie süsteemilogidesse kaitsesügavuse eesmärgil.
 - **Krüpteeritud varundamine**: `rdc repo push/pull` edastab andmeid üle SSH. Varukoopia sihtkoht saab LUKS-krüpteeritud mahud.
-- **Zero-knowledge konfiguratsioonihoidla**: valikuline krüpteeritud konfiguratsiooni sünkroonimine seadmete vahel. Konfiguratsioonid krüpteeritakse kliendipoolselt AES-256-GCM-iga enne üleslaadimist. Server salvestab ainult läbipaistmatuid plokke. Server ei saa lugeda SSH-võtmeid, mandaate, IP-aadresse ega ühtegi konfiguratsioonitekstiandmet. Võtme tuletamine kasutab pääsvõtme PRF-laiendust koos HKDF-iga ja domeenieraldusega. Liikmete juurdepääsu haldab X25519 võtmevahetus ning tühistamine on kohene.
+- **Nullteadmusega konfiguratsioonihoidla**: Valikuline krüpteeritud konfiguratsiooni sünkroonimine seadmete vahel. Konfiguratsioonid krüpteeritakse enne üleslaadimist kliendi poolel AES-256-GCM-iga. Server salvestab ainult läbipaistmatuid plokke. Server ei saa lugeda SSH-võtmeid, mandaate, IP-aadresse ega ühtegi lahtises tekstis konfiguratsiooniandmet. Organisatsiooni võti jääb liikmete kätte ja avatakse nende enda passkey'de või taastekoodiga. Liikmete ligipääsu hallatakse X25519 võtmevahetusega ja tühistamine jõustub kohe.
 
 Nende võimaluste kohta vt [Arhitektuur](/en/docs/architecture), [Hoidlad](/en/docs/repositories), [Konfiguratsioonihoidla](/en/docs/config-storage) ja [Konto turvalisus](/en/docs/account-security).
 

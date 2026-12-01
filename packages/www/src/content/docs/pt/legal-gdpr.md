@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: pt
-sourceHash: "07ffbc8e00b851a7"
-sourceCommit: "5f4fc4c93d74073e5a9b8f8431444495a7f641b6"
+sourceHash: "a5a25eb29510be7b"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 O Regulamento Geral sobre a Proteção de Dados (RGPD) é a lei de proteção de dados da União Europeia, em vigor desde maio de 2018. Rege a forma como as organizações recolhem, processam e armazenam dados pessoais de pessoas singulares na UE.
@@ -43,11 +43,11 @@ Ao clonar ambientes de produção para desenvolvimento ou testes, o hook de cicl
 
 O arquivo de configuração opcional permite sincronizar configurações CLI entre dispositivos. Foi concebido de forma a que o servidor não tenha qualquer conhecimento do conteúdo das configurações:
 
-- **Encriptação do lado do cliente**: as configurações são encriptadas com AES-256-GCM antes do carregamento. A chave de encriptação (CEK) é derivada de um segredo PRF de passkey e de um segredo guardado no servidor, utilizando HKDF com separação de domínio. Nenhuma das partes consegue derivar a chave sozinha.
+- **Encriptação do lado do cliente**: As configurações são encriptadas com AES-256-GCM antes do envio, com uma chave da organização (CEK) que o servidor nunca detém.
 - **O servidor vê apenas blobs opacos**: chaves SSH, credenciais, endereços IP, topologia de rede. Nada disto é visível para o servidor. Apenas os metadados (IDs de configuração, versões, timestamps) são armazenados em texto simples.
-- **Acesso de membros via X25519**: quando um membro da equipa é adicionado, a CEK é encriptada com a sua chave pública X25519 e retransmitida pelo servidor. O servidor nunca vê a CEK em texto simples.
-- **Revogação imediata**: a remoção de um membro elimina a CEK encapsulada e revoga os seus tokens. As configurações futuras utilizam novas épocas SDK inacessíveis ao membro removido.
-- **Tokens rotativos**: a autenticação CLI utiliza tokens rotativos de utilização única (janela de tolerância de 3 pedidos), vinculados ao IP na primeira utilização, com expiração automática ao fim de 24 horas.
+- **Acesso de membros via X25519**: Cada membro tem um par de chaves X25519 pessoal, aberto pelas suas próprias passkeys ou pelo código de recuperação. A CEK é selada com a chave pública de cada membro e retransmitida pelo servidor, que nunca a vê em texto simples.
+- **Revogação imediata**: Remover um membro apaga as suas chaves e revoga os seus tokens. Uma troca de chave sela a nova CEK apenas para os restantes membros.
+- **Tokens rotativos**: A autenticação da CLI usa tokens rotativos de utilização única (janela de tolerância de 3 pedidos), associados ao IP na primeira utilização, com expiração aos 7 dias.
 
 Mesmo uma comprometimento total do servidor não consegue expor o conteúdo das configurações. O servidor nunca possui a chave.
 

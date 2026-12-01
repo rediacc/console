@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: fr
-sourceHash: "ea1258f1b8a125cb"
-sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
+sourceHash: "86e60b54007c6d89"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Rediacc s'exécute entièrement sur votre infrastructure. Lors du clonage, des sauvegardes et des déploiements, vos données restent sur vos machines. Vous êtes à la fois le responsable du traitement et le prestataire de traitement. Aucun SaaS tiers, aucun accès externe.
@@ -37,7 +37,7 @@ Voici ce qui les relie : chaque cadre de conformité dans cette section revient 
 - **Clonage copy-on-write** : `rdc repo fork` utilise des reflinks du système de fichiers (`cp --reflink=always`). Les données sont dupliquées sur la même machine sans aucun transfert réseau.
 - **Journalisation d'audit** : Plus de 70 types d'événements couvrant l'authentification (connexion, 2FA, changements de mot de passe, révocation de session), le cycle de vie des jetons API, les opérations du magasin de configuration, l'activité d'abonnement/licence et les opérations CLI au niveau machine (cycle de vie du dépôt, sauvegarde, synchronisation, sessions terminales). Accessible via le tableau de bord d'administration et la page d'activité du portail (avec filtrage au niveau de l'organisation et export JSON). Les opérations au niveau machine sont également enregistrées dans vos journaux système pour la défense en profondeur.
 - **Sauvegarde chiffrée** : `rdc repo push/pull` transfère les données via SSH. La destination de sauvegarde reçoit des volumes chiffrés LUKS.
-- **Magasin de configuration à connaissance nulle** : Synchronisation chiffrée optionnelle des configurations entre appareils. Les configurations sont chiffrées côté client avec AES-256-GCM avant l'envoi. Le serveur ne stocke que des blobs opaques. Le serveur ne peut pas lire les clés SSH, les identifiants, les adresses IP ou les données de configuration en clair. La dérivation de clé utilise passkey PRF extension + HKDF avec séparation de domaine. L'accès des membres est géré via l'échange de clés X25519, et la révocation est immédiate.
+- **Magasin de configuration à connaissance nulle** : synchronisation facultative et chiffrée de la configuration entre appareils. Les configurations sont chiffrées côté client avec AES-256-GCM avant l'envoi. Le serveur ne stocke que des blobs opaques. Il ne peut lire ni les clés SSH, ni les identifiants, ni les adresses IP, ni aucune donnée de configuration en clair. La clé d'organisation reste chez les membres et s'ouvre avec leurs propres passkeys ou leur code de récupération. L'accès des membres est géré par échange de clés X25519, et la révocation est immédiate.
 
 Pour plus de détails sur ces capacités, consultez [Architecture](/fr/docs/architecture), [Dépôts](/fr/docs/repositories), [Stockage de configuration](/fr/docs/config-storage) et [Sécurité du compte](/fr/docs/account-security).
 

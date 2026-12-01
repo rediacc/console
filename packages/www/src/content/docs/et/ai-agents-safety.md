@@ -12,8 +12,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: et
-sourceHash: "43350a2e682cebcc"
-sourceCommit: "cc655e698ed2c42faef5311e268425c04997f243"
+sourceHash: "44e2f62ba6c7a633"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Niisiis suunad AI-koodiabistaja oma infrastruktuuri peale. Kui Claude Code, Cursor, Gemini CLI, Copilot CLI või mõni muu sarnane tööriist juhib `rdc`-d, kohtleb CLI seda klaviatuuri taga olevast inimesest erinevalt. Sellel lehel selgitatakse, mida agent saab teha, mida mitte, ja kuidas turvamehhanismid kehtivad isegi siis, kui agent üritab neist mööda rääkida.
@@ -198,7 +198,7 @@ Logi on ohutu jagamiseks turvaülevaatajaga või veaportaalis esitamiseks.
 
 Agendi turvamehhanismid on **käitumuslikud, mitte krüptograafilised**. Sihikindel või suunatud agent, mis töötab sama UID-ga kui konfiguratsioonifail, saab alati teha `cat ~/.config/rediacc/rediacc.json` ja lugeda lihtteksti, kuna fail on protsessile loetav.
 
-Tõeliseks krüptograafiliseks jõustamiseks kasuta [krüpteeritud konfiguratsioonisalve](/et/docs/config-storage): saladused elavad serveripoolel, iga tundlik väli kannab välja kohast HMAC-sidet ja konto töötaja keeldub kirjutustest, mille `--current` eeltingimus ei kata selle salvestatut räsiga. Server ei näe kunagi lihtteksti (null-teadmine), kuid ta jõustab värava.
+Päris krüptograafilise jõustamise jaoks kasuta [krüpteeritud konfiguratsioonihoidlat](/et/docs/config-storage): saladusi hoitakse serveris krüpteerituna, iga tundlik väli kannab väljakohast HMAC-kohustust ja konto worker keeldub kirjutamisest, mille `--current` eeltingimus ei klapi salvestatu räsiga. Server ei näe kunagi lahtist teksti (nullteadmus), kuid kontrollpunkti ta jõustab.
 
 Kohalike failide puhul on lihtne tee turvaline tee. Kaugmälu puhul on ka ümbersõidutee krüptograafiliselt raske.
 

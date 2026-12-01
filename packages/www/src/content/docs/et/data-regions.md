@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 3
 language: et
-sourceHash: "5f395e4ab150a0bd"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "2450a52d31a9e19c"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Rediacci konto loomisel valite andmeregiooni. Kõik teie andmed jäävad sellesse regiooni. See valik on püsiv ega ole pärast registreerumist muudetav. Migratsiooniviis puudub. Valige regioon selle alusel, kus teie andmed seaduslikult asuda peavad, mitte kus teie serverid täna asuvad.
@@ -71,7 +71,7 @@ Kui te allute Euroopa andmeresidentsuse nõuetele, pakub EL-i regioon ühte kind
 
 R2-sse salvestatud konfiguratsiooniplokid krüpteeritakse kliendipoolselt enne üleslaadimist, kasutades X25519 võtmevahetust ja AES-256-GCM. Server hoiab ainult šifriteksti. Ei Rediacc ega ükski infrastruktuuriteenuse pakkuja ei suuda teie konfiguratsiooiandmeid lugeda.
 
-Võtmed tuletatakse pääsvõtmest PRF-laiendusega. Server salvestab serveripoolse saladuse, mis osaleb võtme tuletamisel, kuid ei pääsvõti üksi ega serverisaladus üksi ei suuda andmeid dekrüpteerida.
+Üks organisatsiooni võti krüpteerib kõik konfiguratsioonid ja iga liige avab selle oma passkey või taastekoodiga. Server ei hoia seda võtit kunagi, mistõttu ta ei saa andmeid dekrüpteerida.
 
 Krüpteerimisarhitektuuri üksikasjade kohta vaadake [Konfiguratsioonitalletus](/et/docs/config-storage).
 

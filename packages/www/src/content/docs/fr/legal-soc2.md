@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: fr
-sourceHash: "8ccd82a1265e268e"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "818d033cbf35daab"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Je sais ce qu'est SOC 2 parce que j'ai participé à des réunions d'audit. Les auditeurs utilisent le cadre de l'AICPA pour vérifier que vos contrôles fonctionnent réellement, pas seulement que vous prétendez qu'ils fonctionnent. Cinq critères de services de confiance : sécurité, disponibilité, intégrité du traitement, confidentialité et vie privée.
@@ -23,7 +23,7 @@ Référence : [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/aud
 | **Disponibilité** (A1) | Récupération et résilience du système | `rdc repo push/pull` avec copies chiffrées hors site vers SSH, S3, B2, Azure ou GDrive. Snapshots CoW pour restauration instantanée. Mises à jour basées sur les forks pour des changements sans interruption. |
 | **Intégrité du traitement** (PI1) | Traitement précis et complet | Les hooks de cycle de vie déterministes du Rediaccfile (`up`/`down`) garantissent des déploiements cohérents. `rdc repo admin validate` vérifie l'intégrité du dépôt et la santé des sauvegardes après des arrêts inattendus ou des opérations de sauvegarde. |
 | **Confidentialité** (C1) | Protection des données contre les accès non autorisés | Chiffrement par dépôt avec des identifiants LUKS uniques. Isolation réseau via iptables, Docker daemons séparés et sous-réseaux IP loopback. Les conteneurs de différents dépôts ne peuvent pas se voir. Le magasin de configuration à connaissance nulle chiffre les configurations côté client avant l'envoi. Le serveur ne stocke que des blobs opaques qu'il ne peut pas déchiffrer. |
-| **Vie privée** (P1-P8) | Traitement des données personnelles | Auto-hébergé : pas de sortie de données pendant les opérations. Piste d'audit pour tous les accès aux données. Gestion des clés de chiffrement sous contrôle du client. Le magasin de configuration utilise la dérivation de clé fractionnée (passkey PRF + secret serveur) pour qu'aucune partie ne puisse accéder aux données seule. |
+| **Vie privée** (P1-P8) | Traitement des données personnelles | Auto-hébergé : aucune sortie de données pendant les opérations. Piste d'audit pour tout accès aux données. Gestion des clés de chiffrement sous le contrôle du client. Les clés du magasin de configuration restent chez les membres : le serveur ne détient jamais la clé d'organisation et ne peut pas déchiffrer les configurations. |
 
 ## Piste d'audit
 
@@ -53,4 +53,4 @@ Chaque étape : enregistrée. Horodatée. Attribuée à une personne. Pas de 'je
 - **Accès machine** : Authentification par clé SSH uniquement. Pas de SSH par mot de passe.
 - **Jetons API** : Permissions à portée définie, liaison IP optionnelle, révocation automatique lors du retrait d'une équipe.
 - **Isolation des dépôts** : Chaque dépôt a son propre socket Docker daemon. L'accès à un dépôt ne donne pas accès à un autre sur la même machine.
-- **Jetons du magasin de configuration** : Jetons rotatifs à usage unique avec liaison IP à la première utilisation, expiration automatique de 24 heures et fenêtre de tolérance de 3 requêtes pour la concurrence. Accès des membres géré via l'échange de clés X25519 avec révocation immédiate.
+- **Tokens du magasin de configuration** : tokens rotatifs à usage unique, liés à l'IP dès le premier usage, expirant après 7 jours, avec une fenêtre de grâce de 3 requêtes pour la concurrence. L'accès des membres est géré par échange de clés X25519 avec révocation immédiate.

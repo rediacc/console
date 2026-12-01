@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: et
-sourceHash: "8ccd82a1265e268e"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "818d033cbf35daab"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Tean SOC 2-st, sest olen paaril auditoorimiskoosolekul käinud. Audiitorid kasutavad AICPA raamistikku, et kontrollida, kas sinu kontrollid tegelikult toimivad, mitte ainult seda, et sa väidad nende toimivat. Viis usaldusteenuse kriteeriumi: turvalisus, kättesaadavus, töötlemise terviklikkus, konfidentsiaalsus ja privaatsus.
@@ -23,7 +23,7 @@ Viide: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-and-
 | **Kättesaadavus** (A1) | Süsteemi taastamine ja resilients | `rdc repo push/pull` krüptitud väliskoopiatega SSH, S3, B2, Azure või GDrive'i. CoW-hetktõmmised koheseks tagasipöördumiseks. Hargnemispõhised uuendused nullilähedase seisakuajaga muutuste jaoks. |
 | **Töötlemise terviklikkus** (PI1) | Täpne ja täielik töötlemine | Deterministlikud Rediaccfile elutsükli haagid (`up`/`down`) tagavad järjepidevad juurutused. `rdc repo admin validate` kontrollib hoidla terviklikkust ja varukoopia seisundit pärast ootamatuid seisakuid või varundamistoiminguid. |
 | **Konfidentsiaalsus** (C1) | Andmete kaitse volitamata juurdepääsu eest | Hoidlapõhine krüptimine unikaalsete LUKS-mandaatidega. Võrgueraldus iptablesi, eraldi Dockeri deemonite ja loopback-IP-alamvõrkude kaudu. Eri hoidlate konteinerid ei näe üksteist. Zero-knowledge konfiguratsioonihoidla krüpteerib konfiguratsioonid kliendipoolselt enne üleslaadimist. Server talletab ainult läbipaistmatuid plokke, mida ta ei saa dekrüpteerida. |
-| **Privaatsus** (P1-P8) | Isikuandmete käitlemine | Isehallatav: toimingute ajal andmeid välja ei kanta. Auditijälg kogu andmetele juurdepääsu kohta. Krüptimisvõtmete haldus on kliendi kontrolli all. Konfiguratsioonihoidla kasutab jagatud võtme tuletamist (pääsvõtme PRF + serveri saladus), nii et kumbki pool üksi ei pääse andmetele ligi. |
+| **Privaatsus** (P1-P8) | Isikuandmete käitlemine | Isehostitud: toimingute ajal andmeid välja ei liigu. Auditijälg kõigi andmetele ligipääsude kohta. Krüpteerimisvõtmete haldus on kliendi kontrolli all. Konfiguratsioonihoidla võtmed jäävad liikmete kätte: server ei hoia organisatsiooni võtit ega saa konfiguratsioone dekrüpteerida. |
 
 ## Auditijälg
 
@@ -53,4 +53,4 @@ Iga samm logitakse koos ajatemplite ja toimija tuvastusega.
 - **Masina juurdepääs**: ainult SSH-võtme autentimine. Paroolipõhist SSH-d pole.
 - **API-tokenid**: piiratud õigused, valikuline IP-sidumine, automaatne tühistamine meeskonnast eemaldamisel.
 - **Hoidla eraldus**: igal hoidlal on oma Dockeri deemoni sokkel. Juurdepääs ühele hoidlale ei anna juurdepääsu teisele samal masinal.
-- **Konfiguratsioonihoidla tokenid**: ühekordselt kasutatavad pöörlevad tokenid IP-sidumisega esimesel kasutamisel, 24-tunnise automaatse aegumisega ja 3-päringu lubamiskäivitiga samaaegsuse jaoks. Liikmete juurdepääs hallatakse X25519 võtmevahetuse kaudu kohese tühistamisega.
+- **Konfiguratsioonihoidla tokenid**: Ühekordsed pöörlevad tokenid, mis seotakse esimesel kasutusel IP-ga, aeguvad 7 päeva pärast ja millel on samaaegsuse jaoks 3 päringu armuaken. Liikmete ligipääsu hallatakse X25519 võtmevahetusega koos kohese tühistamisega.

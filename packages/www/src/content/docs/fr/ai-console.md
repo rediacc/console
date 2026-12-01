@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: fr
-sourceHash: "0b858c452f83ce5c"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "ec4ebd23e579d14a"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # L'IA dans le portail web
@@ -25,7 +25,7 @@ Actions principales :
 - **Poser une question ou donner une instruction.** Le champ de saisie envoie un message, et Stop interrompt une réponse encore en cours de diffusion. Des suggestions de départ, affichées dans un chat vide, couvrent les machines, les dépôts, les sauvegardes et l'état de santé.
 - **Ajouter du contexte.** Un chat ouvert depuis la page d'une machine ou d'un dépôt peut joindre cette ressource, ce qui évite d'avoir à citer des noms.
 - **Choisir le modèle et l'effort.** Les deux sélecteurs reprennent par défaut le réglage du profil du fournisseur et s'appliquent au message suivant.
-- **Approuver les commandes.** Une commande qui modifie l'état demande d'abord une approbation, et cette approbation peut être mémorisée pour la même commande jusqu'à la fin de la conversation.
+- **Approuver les commandes.** Chaque commande proposée par l'assistant qui modifie ou supprime des données demande sa propre approbation : le chat affiche la commande complète, et une pression avec la clé d'approbation exécute exactement cette commande, une seule fois. Cela vaut dans tous les modes, Dangerously allow compris, si bien que l'assistant n'exécute jamais une commande dangereuse sans la pression d'une personne. Voir [Approbations](/fr/docs/config-storage#approvals).
 - **Modifier et créer des branches.** Un message modifié conserve la version précédente, et les flèches de version permettent de passer d'une branche à l'autre.
 - **Gérer l'historique.** Les conversations sont classées par utilisation récente ; elles peuvent être épinglées, rouvertes et supprimées. Rouvrir une conversation enregistrée exige que la configuration soit déverrouillée.
 

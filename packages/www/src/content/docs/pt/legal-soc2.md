@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: pt
-sourceHash: "8ccd82a1265e268e"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "818d033cbf35daab"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Sei o que é SOC 2 porque já estive em reuniões de auditoria. Os auditores usam o referencial AICPA para verificar se os seus controlos realmente funcionam, não apenas se afirma que funcionam. Cinco Critérios de Serviço de Confiança: segurança, disponibilidade, integridade de processamento, confidencialidade e privacidade.
@@ -23,7 +23,7 @@ Referência: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audi
 | **Disponibilidade** (A1) | Recuperação e resiliência do sistema | `rdc repo push/pull` com cópias cifradas offsite para SSH, S3, B2, Azure ou GDrive. Snapshots CoW para reversão instantânea. Atualizações baseadas em fork para alterações sem tempo de inatividade. |
 | **Integridade de Processamento** (PI1) | Processamento preciso e completo | Os hooks de ciclo de vida deterministas do Rediaccfile (`up`/`down`) garantem implementações consistentes. `rdc repo admin validate` verifica a integridade do repositório e o estado das cópias de segurança após paragens inesperadas ou operações de backup. |
 | **Confidencialidade** (C1) | Proteção de dados contra acesso não autorizado | Encriptação por repositório com credenciais LUKS únicas. Isolamento de rede via iptables, daemons Docker separados e sub-redes de loopback IP. Contentores de repositórios diferentes não se conseguem ver mutuamente. O repositório de configuração de conhecimento zero encripta as configurações do lado do cliente antes do envio. O servidor armazena apenas blobs opacos que não consegue desencriptar. |
-| **Privacidade** (P1-P8) | Tratamento de dados pessoais | Self-hosted: sem saída de dados durante as operações. Registo de auditoria para todos os acessos a dados. Gestão de chaves de encriptação sob controlo do cliente. O repositório de configuração usa derivação de chave dividida (passkey PRF + segredo do servidor) para que nenhuma das partes sozinha consiga aceder aos dados. |
+| **Privacidade** (P1-P8) | Tratamento de dados pessoais | Autoalojado: sem saída de dados durante as operações. Registo de auditoria de todos os acessos a dados. Gestão das chaves de encriptação sob controlo do cliente. As chaves do armazém de configuração ficam com os membros: o servidor nunca detém a chave da organização e não consegue desencriptar as configurações. |
 
 ## Registo de Auditoria
 
@@ -53,4 +53,4 @@ Cada passo: registado. Com marca de tempo. Atribuído a uma pessoa. Sem momentos
 - **Acesso a máquinas**: apenas autenticação por chave SSH. Sem SSH por palavra-passe.
 - **Tokens de API**: permissões com âmbito, vinculação de IP opcional, revogação automática ao sair da equipa.
 - **Isolamento de repositório**: cada repositório tem o seu próprio socket do daemon Docker. O acesso a um repositório não concede acesso a outro na mesma máquina.
-- **Tokens do repositório de configuração**: tokens rotativos de uso único com vinculação de IP no primeiro uso, expiração automática em 24 horas e janela de tolerância de 3 pedidos para concorrência. O acesso dos membros é gerido via troca de chaves X25519 com revogação imediata.
+- **Tokens do armazém de configuração**: Tokens rotativos de utilização única, associados ao IP na primeira utilização, com expiração aos 7 dias e uma janela de tolerância de 3 pedidos para a concorrência. O acesso dos membros é gerido por troca de chaves X25519 com revogação imediata.

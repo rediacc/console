@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: de
-sourceHash: "8ccd82a1265e268e"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "818d033cbf35daab"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Ich kenne SOC 2 aus Audit-Meetings. Auditoren nutzen das AICPA-Framework, um zu prüfen, ob Ihre Controls tatsächlich funktionieren, nicht nur, ob Sie behaupten, dass sie funktionieren. Es gibt fünf Trust Service Criteria: Sicherheit, Verfügbarkeit, Verarbeitungsintegrität, Vertraulichkeit und Datenschutz.
@@ -23,7 +23,7 @@ Referenz: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit-a
 | **Verfügbarkeit** (A1) | Systemwiederherstellung und Resilienz | `rdc repo push/pull` mit verschlüsselten Offsite-Kopien auf SSH, S3, B2, Azure oder GDrive. CoW-Snapshots für sofortiges Rollback. Fork-basierte Upgrades für Änderungen ohne Ausfallzeit. |
 | **Verarbeitungsintegrität** (PI1) | Genaue und vollständige Verarbeitung | Deterministische Rediaccfile-Lebenszyklus-Hooks (`up`/`down`) gewährleisten konsistente Deployments. `rdc repo admin validate` überprüft Repository-Integrität und Backup-Gesundheit nach unerwarteten Abschaltungen oder Backup-Operationen. |
 | **Vertraulichkeit** (C1) | Datenschutz vor unbefugtem Zugriff | Pro-Repository-Verschlüsselung mit einzigartigen LUKS-Anmeldedaten. Netzwerkisolation via iptables, separate Docker Daemons und Loopback-IP-Subnetze. Container verschiedener Repositories können sich nicht sehen. Zero-Knowledge-Config-Store verschlüsselt Configs clientseitig vor dem Upload. Der Server speichert nur opake Blobs, die er nicht entschlüsseln kann. |
-| **Datenschutz** (P1-P8) | Umgang mit personenbezogenen Daten | Self-Hosted: kein Datenabfluss während Operationen. Audit-Trail für alle Datenzugriffe. Verschlüsselungs-Key-Management unter Kundenkontrollen. Config Store verwendet Split-Key-Ableitung (Passkey PRF + Server-Geheimnis), sodass keine Partei allein Zugang zu den Daten hat. |
+| **Datenschutz** (P1-P8) | Umgang mit personenbezogenen Daten | Selbst gehostet: kein Datenabfluss im Betrieb. Audit-Trail für jeden Datenzugriff. Verwaltung der Verschlüsselungsschlüssel unter Kundenkontrolle. Die Schlüssel des Konfigurationsspeichers bleiben bei den Mitgliedern: Der Server besitzt den Organisationsschlüssel nie und kann Konfigurationen nicht entschlüsseln. |
 
 ## Audit-Trail
 
@@ -53,4 +53,4 @@ Jeder Schritt wird mit Zeitstempel und Akteuridentifikation protokolliert.
 - **Maschinenzugang**: Ausschließlich SSH-Schlüssel-Authentifizierung. Kein passwortbasiertes SSH.
 - **API-Tokens**: Bereichsbezogene Berechtigungen, optionale IP-Bindung, automatischer Widerruf bei Team-Entfernung.
 - **Repository-Isolation**: Jedes Repository hat seinen eigenen Docker-Daemon-Socket. Der Zugang zu einem Repository gewährt keinen Zugang zu einem anderen auf derselben Maschine.
-- **Config-Store-Tokens**: Rotierende Einmal-Tokens mit IP-Bindung bei erster Nutzung, automatischem 24-Stunden-Ablauf und 3-Request-Toleranzfenster für Nebenläufigkeit. Mitgliederzugang via X25519-Schlüsselaustausch mit sofortigem Widerruf.
+- **Config-Store-Tokens**: Rotierende Einmal-Tokens mit IP-Bindung bei erster Nutzung, 7 Tagen Gültigkeit und einem Toleranzfenster von 3 Requests für Nebenläufigkeit. Der Mitgliederzugang wird per X25519-Schlüsselaustausch mit sofortigem Widerruf verwaltet.

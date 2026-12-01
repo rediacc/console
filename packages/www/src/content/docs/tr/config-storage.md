@@ -1,6 +1,6 @@
 ---
 title: Yapılandırma Depolama
-description: Cihaz tarafında şifrelenen, passkey veya kurtarma kitiyle açılabilen yapılandırma senkronizasyonu
+description: Kilit açma anahtarları, onay anahtarları ve kurtarma kitiyle cihaz tarafında şifrelenen yapılandırma senkronizasyonu
 category: Guides
 tags:
   - account
@@ -8,80 +8,106 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "6cb4107b7f2f0e45"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "d7d21ab1892d2c84"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Yapılandırma Depolama
 
-Yapılandırma depolama, bir CLI yapılandırmasını cihazlar arasında senkronize eder. Yapılandırmalar, sunucunun asla elinde tutmadığı bir içerik şifreleme anahtarıyla (CEK) cihazda şifrelenir. [Güvenlik](#security) bölümü bunun tam olarak neye karşı koruma sağladığını ve neye karşı sağlamadığını belirtir.
+Yapılandırma depolama, bir kuruluşun CLI yapılandırmalarını cihazlar ve ekip üyeleri arasında senkronize tutar. Tek bir kuruluş anahtarı tüm ekiplerin yapılandırmalarını cihaz üzerinde şifreler ve sunucu yalnızca şifreli metni saklar. Sunucu kuruluş anahtarını hiçbir zaman tutmaz, dolayısıyla hiçbir yapılandırmayı çözmez. [Güvenlik](#security) bölümü bunun neye karşı koruduğunu ve neye karşı korumadığını tam olarak açıklar.
 
-## Kilit açma yöntemleri (anahtar yuvaları)
+## Anahtarlar nasıl bir araya gelir
 
-Her depo için tek bir CEK vardır ve bu anahtar, LUKS'un anahtar yuvalarına benzer şekilde her kilit açma yöntemi için ayrı ayrı sarmalanır. Yuvalardan herhangi biri aynı anahtarı açar, yuvalar ise verilerinizi yeniden şifrelemeden eklenebilir veya kaldırılabilir:
+- **Kuruluş anahtarı.** Kuruluş başına tek bir anahtar tüm yapılandırmaları açar. Her üyenin kendi mühürlü kopyası vardır.
+- **Kişisel anahtar çifti.** Her üyenin kişisel bir anahtar çifti vardır. Kuruluş anahtarı bu çiftin genel yarısına mühürlenir; üyenin kilit açma anahtarları özel yarısını açar.
+- **Kilit açma anahtarları.** PRF destekli bir passkey ya da kurtarma kodu. Bir üyenin kilit açma anahtarlarından herhangi biri yapılandırmayı açar.
+- **Onay anahtarları.** Herhangi bir passkey. Onay anahtarı tehlikeli komutların onaylarını imzalar ve yapılandırmayı asla açmaz.
 
-| Yöntem | Nedir | Notlar |
-|--------|-----------|-------|
-| **Passkey** | PRF uzantılı WebAuthn passkey; bu cihazda veya QR kodu üzerinden telefonda | En güçlü seçenek; donanım destekli |
-| **Kurtarma kiti** | Oluşturulan bir `RC1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX` kodu; basılı veya indirilmiş kit olarak saklanır | Her üye için zorunludur; kod yalnızca kit kaydedilirken gösterilir, bu yüzden kiti güvenli bir yerde saklayın |
+## Kilit açma anahtarları ve onay anahtarları
 
-**Makine sırrı** bir yuva değildir: başsız bir makineyi kaydeder ([Başsız (Headless) CLI Kaydı](#headless-cli-enrollment) bölümüne bakın) ve bir kişi için depoyu açma yöntemi sayılmaz.
+| Rol | Hangi passkey'ler | Ne yapar |
+|------|----------------|--------------|
+| **Kilit açma anahtarı** | PRF gizli bilgisi üretebilen bir passkey: YubiKey veya başka bir FIDO2 güvenlik anahtarı, QR ile telefon, iCloud Anahtar Zinciri, Google Password Manager, 1Password | Yapılandırmayı açar |
+| **Onay anahtarı** | Bitwarden dahil herhangi bir passkey | Tehlikeli eylemleri imzayla onaylar |
+| **Kurtarma kodu** | Basılı veya indirilmiş bir kitte yer alan, üretilmiş `RC1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX` biçimli bir kod | Elde passkey yokken yapılandırmayı açar |
 
-Her yöntem aynı süreçten geçer: yuva, CEK'in kilidini açmak için sunucudaki bir sırla birleşen bir sır üretir. Bu yarımlardan hiçbiri tek başına yeterli değildir, ve yuva sırrı sunucuya asla ulaşmaz. Her iki sır da yeterli entropiye sahiptir; sarmalanmış anahtarı ve sarmalama anahtarının kendi yarısını tutan sunucunun çevrimdışı tahmin edebileceği bir şey yoktur.
+Varsayılan olarak bir passkey, kilit açabiliyorsa her iki işi de yapar. Bir üye kendisi için ayrı bir onay anahtarı zorunlu kılabilir, bir kuruluş da herkes için zorunlu kılabilir; böylece kilidi açık bir dizüstü bilgisayar tek başına tehlikeli bir komutu asla onaylamaz.
 
-Yuvalar, portaldaki Yapılandırma Depolama sayfasından yönetilir. Yalnızca donanımla kilit açılmasını isteyen organizasyonlar, tüm depo için passkey dışındaki yuvaları reddeden ve iptal eden **passkey zorunlu kıl** politikasını etkinleştirebilir.
+Her üye kurtarma kodunu saklar ve telefonun yanına bir güvenlik anahtarı gibi ikinci bir kilit açma anahtarı ekler; böylece bir cihazı kaybetmek erişimin kilitlenmesi anlamına gelmez. Kilit açma anahtarları, hiçbir şey yeniden şifrelenmeden Yapılandırma Depolama sayfasında eklenir ve kaldırılır. Yalnızca donanımla kilit açmak isteyen bir kuruluş, yalnızca passkey'lere ve kurtarma kodlarına izin veren **passkey zorunlu** ilkesini etkinleştirir.
 
-Kilit açma cihaz bazlıdır: yeni bir cihazda bir kez kilidi açarsınız, sonrasında günlük CLI işlemleri (push/pull) passkey'e dokunmadan veya kurtarma kodu girmeden çalışır.
+Kilit açma cihaz başınadır: yeni bir cihazın kilidi bir kez açılır, sonrasında günlük CLI işlemleri passkey dokunuşu ya da kurtarma kodu girmeden çalışır.
 
-## Ön Koşullar
+## Ön koşullar
 
-- **İki faktörlü kimlik doğrulama** hesabınızda etkinleştirilmiş olmalıdır
-- **Passkey** yöntemi için: FIDO2 güvenlik anahtarı (örn. YubiKey), iCloud Keychain, Google Password Manager, 1Password veya Dashlane gibi PRF destekli bir passkey sağlayıcısı (cihazda veya QR üzerinden telefonda)
+- Hesapta etkinleştirilmiş **iki adımlı doğrulama**
+- Bir **kilit açma anahtarı**: cihazda PRF destekli bir passkey sağlayıcısı veya QR ile telefon
 - **Tarayıcı**: Chrome 133+, Edge 133+, Firefox 130+ veya Safari 17+
-
-PRF gereksinimi yalnızca passkey yuvası için geçerlidir. Kurtarma kiti desteklenen her tarayıcıda çalışır.
 
 ## Kurulum
 
-1. Kenar çubuğunda **Yapılandırma Depolama**'ya gidin, ardından **Yapılandırma Depolamayı Kur**'a tıklayın
-2. Gereksinimler kontrol listesi tarayıcınızı, 2FA'yı ve oturum durumunu doğrular
-3. Bir passkey kaydedin, ardından **Yapılandırma deposu oluştur**'a tıklayın. Sağlayıcının PRF desteklemesi gerekir: güvenlik anahtarınıza iki kez dokunursunuz; biri kaydetmek, diğeri şifreleme anahtarlarını türetmek için.
-   - Depoyla birlikte bir **kurtarma kodu** üretilir ve bir kurtarma kitinde yalnızca bir kez gösterilir. Kiti depo oluşturulmadan önce saklayın; onsuz kurulum tamamlanmaz.
-4. Kurulum tamamlandı. CLI kilit açma sırrını işletim sisteminizin anahtar zincirinde tutar.
-
-Passkey daha sonra Config Storage sayfasından eklenebilir.
+1. Kenar çubuğunda **Yapılandırma Depolama**'yı açın, ardından **Yapılandırma Depolamayı Kur**'a tıklayın.
+2. Gereksinimler kontrol listesi tarayıcıyı, 2FA'yı ve oturum durumunu doğrular.
+3. Bir kilit açma anahtarı kaydedin, ardından **Yapılandırma deposu oluştur**'a tıklayın. Tarayıcı kuruluş anahtarını ve kişisel anahtar çiftini oluşturur ve sunucuya hiçbir şey ulaşmadan ikisini de mühürler.
+4. **Kurtarma kitini** kaydedin. Kurulum onsuz tamamlanmaz.
+5. İkinci bir kilit açma anahtarı ekleyin; kuruluş ayrı bir onay anahtarı zorunlu kılıyorsa onu da ekleyin.
 
 ### QR ile telefon
 
-Yerel PRF doğrulayıcısı olmayan bir masaüstü telefon kullanabilir: tarayıcı bir QR kodu gösterir, telefon passkey isteğini WebAuthn hibrit üzerinden onaylar ve PRF sonucu depoyu yerel bir passkey gibi açar. Passkey yuvası, kaydedildiği kimlik bilgisini ve aktarım yolunu hatırlar. Bir PRF sonucu anahtarı açamazsa, örneğin telefon passkey'i kaydeden cihazdan farklı bir PRF çıktısı döndürdüğü için, sayfa şifre çözme hatası göstermek yerine passkey'in yeniden kaydedilmesini ister. Hibrit PRF için iOS 18.4+ veya güncel bir Android gerekir.
+Yerel PRF kimlik doğrulayıcısı olmayan bir masaüstü bilgisayar telefon kullanabilir: tarayıcı bir QR kodu gösterir, telefon passkey isteğini WebAuthn hybrid üzerinden onaylar ve PRF sonucu yerel bir passkey gibi kilidi açar. Bir PRF sonucu anahtarı açmazsa sayfa, şifre çözme hatası bildirmek yerine passkey'in yeniden kaydedilmesini ister. Hybrid PRF için iOS 18.4+ veya güncel bir Android gerekir.
 
 ### Kurtarma kiti
 
-Her üye kayıt sırasında bir kurtarma kiti alır ve kit kaydedilmeden kurulum tamamlanmaz. Kit; depo adını, hesap e-postasını, oluşturma tarihini, gruplara ayrılmış kodu, kodun QR'ını ve kurtarma adımlarını içerir. Kayıt devam etmeden önce bir kaydetme kontrolü, kodun son 4 karakterini veya QR'ının taranmasını ister. Kiti atlamanın yolu yoktur; çıktının güvenle saklanması üyenin sorumluluğundadır.
-
-- **Kaybolan passkey** kitle kurtarılır, ardından yeni bir passkey kaydedilir.
-- **Kaybolan kit**, çalışan bir passkey ile yeniden oluşturulur; eski çıktı geçersiz olur.
-- **İkisi de kayıpsa**: bir sahip veya yönetici üyeyi üye devri üzerinden yeniden ekler.
+Her üye kayıt sırasında bir kurtarma kiti alır: deponun adı, hesap e-postası, oluşturma tarihi, gruplar halinde kod, kodun QR'ı ve kurtarma adımları. Kayıt devam etmeden önce bir kaydetme kontrolü, kodun son 4 karakterini veya QR'ının taranmasını ister. Kurtarma koduyla yapılan her kilit açma, deponun tüm üyelerine bildirilir; üye de ardından kodu tutar ya da değiştirir.
 
 ### Güvenlik ağı
 
-Sunucu; bir yuvayı silmeyi, bir üyeyi kaldırmayı veya bir üyenin ayrılmasını kabul etmeyi, depoyu iki anahtar sahibinden az ve kurtarma yuvası olmadan bırakacaksa reddeder. Anahtar sahibi, geçerli anahtar neslinde bir passkey veya kurtarma yuvasına sahip ayrı bir kullanıcıdır; makine sırları ve ajan yetkileri sayılmaz. Kaybolan bir çıktı sunucu tarafından görülemez; bu yüzden depoda yalnızca bir anahtar sahibi olduğu sürece Yapılandırma Depolama sayfası ikinci bir anahtar sahibi önerir. Son anahtar sahibi hem passkey'ini hem de kitini kaybederse depo kurtarılamaz.
+Sunucu; bir kilit açma anahtarını silmeyi, bir üyeyi kaldırmayı veya bir üyenin ayrılmasını kabul etmeyi, bu işlem depoyu ikiden az anahtar sahibiyle ve kurtarma kodsuz bırakacaksa reddeder. Makine gizli bilgileri ve ajan izinleri anahtar sahibi sayılmaz. Son anahtar sahibi tüm kilit açma anahtarlarını ve kiti kaybederse depo kurtarılamaz.
 
-## PRF Sağlayıcı Uyumluluğu
+## PRF sağlayıcı uyumluluğu
 
-| Sağlayıcı | PRF Desteği | Platformlar |
-|----------|:-----------:|-----------|
-| YubiKey / FIDO2 güvenlik anahtarları | ✅ | Windows 11, macOS, Linux |
-| iCloud Keychain | ✅ | macOS 15+, iOS 18+ |
-| Google Password Manager | ✅ | Android |
-| 1Password | ✅ | Android, iOS |
-| Dashlane | ✅ | Çapraz platform |
-| Bitwarden eklentisi | ❌ | Bunun yerine bir donanım anahtarı veya başka bir passkey sağlayıcısı kullanın |
-| Windows Hello | ❌ | Desteklenmiyor |
+| Sağlayıcı | Kilit açma anahtarı (PRF) | Onay anahtarı | Platformlar |
+|----------|:----------------:|:------------:|-----------|
+| YubiKey / FIDO2 güvenlik anahtarları | ✅ | ✅ | Windows 11, macOS, Linux |
+| iCloud Anahtar Zinciri | ✅ | ✅ | macOS 15+, iOS 18+ |
+| Google Password Manager | ✅ | ✅ | Android |
+| 1Password | ✅ | ✅ | Android, iOS |
+| Dashlane | ✅ | ✅ | Çoklu platform |
+| Bitwarden eklentisi | ❌ | ✅ | Çoklu platform |
+| Windows Hello | ❌ | ✅ | Windows |
+
+## Onaylar
+
+Tehlikeli komut, bir makinedeki veya depodaki verileri değiştiren ya da silen komuttur.
+
+- **Güvenli mod (varsayılan).** Her tehlikeli komut, onay anahtarıyla tek dokunuş ister. Onay tam olarak o komutu kapsar ve bir kez geçerlidir: değişen bir parametre veya ikinci bir çalıştırma yeniden sorar.
+- **Dangerously allow.** Varsayılan olarak kapalıdır; kuruluş sahibi ya da yöneticisi bunu kuruluş için açar. Ardından bir üye, tek bir onayla bunu 15 dakika ile 8 saat arasında açar. Bitene kadar her sayfada bir şerit durur ve yapılandırma kilitlenirse mod erken biter.
+- **Her zaman sorar.** Grand depolarda yapılan değişiklikler, tüm depoyu silme işlemleri ve bir yapay zekânın önerdiği her komut, her modda onay ister.
+- **Zamanlanmış rutinler.** Güvenlik ve CVE kontrolleri, yedeklemeler ve sağlık kontrolleri kendi başlarına yalnızca bir yöneticinin onayladığı düzeltme türleri için, onaylanmış makinelerde ve depolarda çalışır. Geri kalan her şey bir kişiyi bekler.
+
+## Üyeler
+
+Üyeler **Yapılandırma Depolama → Üyeler** sayfasında yönetilir.
+
+- **Üye ekleme.** Yeni üye tarayıcıda kişisel bir anahtar çifti oluşturur. Bir yöneticinin kilidi açık tarayıcısı kuruluş anahtarını bu çifte mühürler.
+- **Doğrulama kodu.** Üyeler sayfası her üye için kısa bir doğrulama kodu gösterir; üye de aynı kodu kendi anahtar sayfasında görür. İkisini karşılaştırmak, sunucunun verdiği anahtarın üyenin kendi anahtarı olduğunu doğrular.
+- **Üyeyi kaldırma.** Üyenin anahtarları ve token'ları hemen silinir (2FA ve yeniden kimlik doğrulama gerekir). Bir sonraki anahtar değişikliğinden sonra hiçbir şey almaz.
+
+Depodaki yapılandırmalar ekip başına kapsamlandırılır ve bu kapsamlandırma **sunucu tarafı erişim denetimidir, kriptografik yalıtım değildir**: tek bir kuruluş anahtarı tüm ekiplerin yapılandırmalarını şifreler ve bir üyenin hangi ekipleri okuyabileceğini sunucu zorunlu kılar.
+
+## Anahtar değişikliği
+
+Kuruluş anahtarını değiştirme (Yapılandırma Depolama sayfasında veya `rdc vault rotate-key` ile):
+
+- Yeni anahtarı mevcut her üyeye otomatik olarak mühürler. Üyeler kilit açma anahtarlarını ve kurtarma kodlarını korur, yeni bir davete ihtiyaç duymaz.
+- Her yapılandırmayı, geçmişini ve ilkesini yeniden şifreler ve sunucunun kendi gizli bilgisini değiştirir.
+- Kaldırılan üyelere hiçbir şey vermez.
+- Makine gizli bilgilerini ve ajan izinlerini sona erdirir; bunlar yeniden verilir.
+
+Kuruluş bunun yerine **anahtar değişikliğinden sonra yeniden davet** seçeneğini seçebilir: yeni anahtar yalnızca yöneticiye gider ve diğer her üye bir davet aracılığıyla yeniden katılır.
 
 ## Başsız (Headless) CLI Kaydı
 
-Tarayıcısı olmayan bir makine (bir sunucu, bir CI çalıştırıcısı, bir executor daemon'u) bir makine sırrıyla mevcut bir depoya kaydolabilir:
+Tarayıcısı olmayan bir makine (sunucu, CI çalıştırıcısı, kendi sunucunuzda barındırılan komut servisi) bir makine gizli bilgisiyle kaydolur:
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
@@ -90,42 +116,37 @@ rdc vault enable --machine-secret <id>
 
 Gereksinimler:
 
-- Portal üzerinden oluşturulmuş bir **makine sırrı** (sırrla sarmalanırken anahtarı tarayıcı tuttuğu için bu adımın kendisi başsız olamaz). Portal `RM1-` sırrını kimliğiyle birlikte yalnızca bir kez gösterir; sır kuruluş, bir ekip veya tek bir yapılandırma kapsamındadır
-- Çağrıyı doğrulamak için `config:enroll` kapsamına sahip bir **API token'ı**
+- Depo kilitli değilken Makine gizli bilgileri sayfasında üretilen bir **makine gizli bilgisi**. `RM1-` gizli bilgisi kimliğiyle birlikte yalnızca bir kez gösterilir ve kapsamı kuruluş, bir ekip veya tek bir yapılandırmadır.
+- **`config:enroll` kapsamlı bir API token'ı**.
 
-Sır `REDIACC_MACHINE_SECRET` değişkeninden alınır; yoksa, veri pipe ile gelmişse standart girdiden, o da yoksa gizli bir istemden okunur; asla komut satırı argümanı olmaz. Kayıt işlemi bir okumadır: CLI, sırrın herkese açık KDF parametrelerini ve sarmalanmış anahtarı getirir, sarmalama sırrını yerel olarak türetir ve CEK'in kilidini cihazda açar. Bu işlem cihaza yapılandırmayı çözme ve senkronize etme yetkisi verir; depoda herhangi bir değişiklik yapmaz. Sırrı portaldan iptal etmek, onunla yeni kayıtları durdurur.
+Gizli bilgi `REDIACC_MACHINE_SECRET`'tan, yoksa standart girdiden, o da yoksa gizli bir istemden gelir; hiçbir zaman komut satırı argümanı olmaz. Makine gizli bilgisi onu üreten üye olarak davranır ve Makine gizli bilgileri sayfasında iptal edilmesi yeni kayıtları ve token'larını durdurur.
 
-## Anahtarlar CLI'a nasıl ulaşır
+## Anahtarlar CLI'ye nasıl ulaşır
 
-`rdc vault enable` (ve `rdc vault rotate-key`) kilit açma sırrını hesap sunucusu üzerinden CLI'a iletir. CLI ile tarayıcı birbiriyle hiç konuşmaz; bu yüzden tarayıcısı olmayan bir sunucuda, tarayıcının Windows'ta olduğu WSL'de ya da bir telefonda aynı şekilde çalışır.
+`rdc vault enable`, hesap sunucusu üzerinden CLI'ye bir cihaz anahtarı verir. CLI ile tarayıcı hiçbir zaman birbirleriyle konuşmaz; bu yüzden tarayıcısız bir sunucuda, tarayıcının Windows'ta olduğu WSL'de ya da bir telefonla aynı şekilde çalışır.
 
-1. Önce CLI'da `rdc auth login` ile oturum açın. Sunucu isteği bu hesaba bağlar.
-2. CLI kısa ömürlü bir istek oluşturur ve bir bağlantı ile `7KQ2-M9XD-P4RT` gibi bir **eşleştirme kodu** yazdırır. Bağlantı taşıdığı her şeyi `#` işaretinden sonra tutar; tarayıcılar bu kısmı sunucuya hiç göndermez.
-3. Bağlantıyı aynı hesapla oturum açmış herhangi bir tarayıcıda açın. Başka bir hesaptan gelen istek reddedilir.
-4. Sayfa istediğinde eşleştirme kodunu terminalinizden yazın. Kod eşleşene kadar kilit açma düğmesi devre dışı kalır.
-5. Passkey ile (bu cihazda veya QR üzerinden telefonda) ya da kurtarma kitiyle kilidi açın. Tarayıcı anahtarı CLI için mühürler; sunucu ise okuyamadığı bir veri bloğunu iletir.
-6. CLI bloğun şifresini çözer, sırrı işletim sisteminin anahtar zincirinde saklar ve başarıyı bildirir.
+1. CLI'de `rdc auth login` ile oturum açın. Sunucu isteği o hesaba bağlar.
+2. CLI bir bağlantı ve `7KQ2-M9XD-P4RT` gibi bir **eşleştirme kodu** yazdırır. Bağlantı gizli bilgilerini tarayıcıların bir sunucuya asla göndermediği `#` işaretinden sonra taşır.
+3. Bağlantıyı aynı hesapla oturum açılmış bir tarayıcıda açın ve terminaldeki eşleştirme kodunu yazın.
+4. Bir kilit açma anahtarıyla kilidi açın. Tarayıcı CLI için bir cihaz anahtarı mühürler; sunucu okuyamadığı bir blob'u iletir.
+5. CLI cihaz anahtarını işletim sisteminin anahtar zincirinde saklar ve başarıyı bildirir.
 
-İstek 10 dakika sonra sona erer. İptal etmek için CLI'da **Ctrl+C** tuşlarına basın: CLI sunucudan bağlantıyı düşürmesini ister, bağlantı hemen çalışmaz hale gelir ve sayfa komutu yeniden çalıştırmanızı söyler. Bu istek ulaşmazsa bağlantı, istek sona erene kadar kullanılabilir kalır. Bağlantı süresi dolduktan sonra ya da bir oturum açma yönlendirmesi `#` sonrasındaki kısmı düşürdükten sonra açılırsa komutu yeniden çalıştırın.
+İstek 10 dakika sonra sona erer ve CLI'de **Ctrl+C** onu iptal eder. Eşleştirme kodu bağlantının içindeki anahtardan türetilir; bu yüzden değiştirilmiş bir bağlantı karşılaştırmada başarısız olur ve hiçbir şey serbest bırakılmaz.
 
-Eşleştirme kodu, bağlantının içindeki anahtardan türetilir. Biri bağlantıyı kendi bağlantısıyla değiştirirse terminalinizdeki kod sayfanın beklediğiyle eşleşmez ve hiçbir şey serbest bırakılmaz.
+## Etkinleştirme ve çevrimdışı okumalar
 
-Bu, bağlantının kurcalanmasına ve bir veri bloğunu değiştiren ya da sahteleyen bir aktarıcıya karşı koruma sağlar. Değiştirilmiş sayfa kodu sunan bir sunucuya karşı koruma sağlamaz: açtığınız sayfayı hesap sunucusu sunar ve anahtarlar bu kod kadar güvendedir. Aynı güven, yapılandırma anahtarını işleyen tüm portal sayfaları için geçerlidir.
+`rdc vault enable`, etkin yapılandırmayı depoya bağlar. Depo boşsa etkinleştirme onu yerel yapılandırmadan doldurur ve gidiş dönüşü kanıtlamak için geri çeker. Depoda zaten içerik varsa etkinleştirme onunla uzlaşır ve gerçek bir ayrışmada, `--force` verilmedikçe iptal eder.
 
-## Etkinleştirme ve Çevrimdışı Okumalar
+Etkinleştirildikten sonra yapılandırma şifreli bir okuma önbelleği tutar:
 
-`rdc vault enable`, etkin yapılandırmayı depoya bağlar. Depo boşsa, etkinleştirme işlemi **depoyu mevcut yerel yapılandırmanızdan tohumlar**: yerel kaynaklar deponun ilk sürümü olarak gönderilir, ardından geri çekilerek gidiş-dönüşün doğru çalıştığı kanıtlanır. Depoda zaten içerik varsa, etkinleştirme üzerine yazmak yerine mevcut içerikle uzlaştırılır (gerçek bir sapma olduğunda `--force` geçirilmediği sürece işlem iptal edilir).
+- **Okumalar çevrimdışı çalışır**; stderr'de önbelleğe alınan sürümü ve zamanı belirten bir eskilik uyarısı görünür.
+- **Yazmalar sunucu gerektirir ve kapalı biçimde başarısız olur.** Bir yazma komutu başarılı olduysa değişiklik sunucudadır.
+- **Eşzamanlı düzenlemeler**, iki makineden pull, yeniden oynatma ve push ile çözülür; böylece başka yerdeki eşzamanlı bir düzenleme ezilmez.
+- **Yerel bir yapılandırma** (`remote` bloğu olmayan) tamamen çevrimdışı çalışır.
 
-Etkinleştirildikten sonra yapılandırma, herhangi bir yerel yapılandırmayla aynı mekanizmayla durağan halde şifrelenmiş tam bir **okuma önbelleği** tutar; böylece hesap sunucusuna ulaşılamadığında bile depo kullanılabilir kalır:
+## Neler senkronize olur
 
-- **Okumalar çevrimdışı çalışır.** Önbelleğe alınmış içerik, önbellek sürümü ve zaman damgasıyla (`cachedVersion` / `cachedAt`) etiketlenmiş bir bayatlık uyarısıyla birlikte stderr'e yazdırılır.
-- **Yazmalar sunucu gerektirir ve kapalı biçimde başarısız olur.** Çevrimdışı bir yazma kuyruğu yoktur: sunucuya ulaşamayan bir yazma işlemi, sunucunun adını belirterek hata verir. Bir yazma komutu başarılı olduysa, değişiklik sunucudadır.
-- **İki makineden gelen eşzamanlı düzenlemeler**, çek-yeniden oynat-yeniden gönder (pull-replay-repush) ile çözülür: sunucu bir gönderimi yalnızca değiştirdiği sürümün üzerine kabul eder ve kaybeden gönderim güncel kopya üzerinde yeniden oynatılır; böylece başka bir yerdeki eşzamanlı bir düzenleme geçersiz kılınmaz.
-- **Yerel bir yapılandırma** (bir `remote` bloğu olmayan) bundan hiç etkilenmez ve tamamen çevrimdışı çalışır.
-
-## Neler senkronize edilir
-
-`schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier` ile oturum açma alanları `account.accountServer` ve `account.e2ePublicKey` dışında, her deponun ağ kimliği dahil olmak üzere bir yapılandırmadaki her şey senkronize edilir. Oturum açma ve kapatma cihaz bazlıdır.
+Bir yapılandırmadaki her şey senkronize olur; her deponun ağ kimliği de buna dahildir. Yalnızca şu cihaza özgü alanlar dışarıda kalır: `schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier` ve oturum açma alanları `account.accountServer` ile `account.e2ePublicKey`.
 
 ## Sürümler ve geri yükleme
 
@@ -136,72 +157,46 @@ rdc vault versions
 rdc vault restore <version>
 ```
 
-Bir geri yükleme, eski içeriği mevcut sürümün üzerine yeni bir sürüm olarak yayımlar; sürüm numarasını asla geriye almaz. Her cihaz, bir sonraki pull işleminde geri yüklenen içeriği alır ve geri yükleme denetim günlüğüne kaydedilir.
+Geri yükleme, eski içeriği mevcut sürümün üstüne yeni bir sürüm olarak yayımlar ve her cihaz onu bir sonraki pull'unda alır.
 
-## Anahtar Rotasyonu
+## Tarayıcıda
 
-Deponun CEK'ini rotasyona sokmak, anahtarı yeni bir nesil altında yeniden sarmalar:
-
-- **Kurtarma kitleri rotasyonla her zaman geçersiz kılınır**, ardından yeni bir kit oluşturup saklayın
-- Eski bir nesilde kalan bir yuva, anlaşılmaz bir şifre çözme hatası vermek yerine bayat (stale) olarak raporlanır
-- Diğer üyelerin yapılandırma token'ları iptal edilir ve eski anahtarı hâlâ tutan bir cihaza `rdc vault enable` ile yeniden etkinleştirmesi söylenir
-
-## Üye Yönetimi
-
-Yapılandırma depolama, organizasyon bazında kapsamlıdır. Üyeler web portalı üzerinden yönetilir:
-
-- **Üyeleri görüntüle**: Yapılandırma Depolama → Üyeler
-- **Üye ekle**: Şu anda yalnızca CLI üzerinden (web arayüzü planlanıyor)
-- **Üye kaldır**: Üyeler sayfasındaki kaldır düğmesine tıklayın (2FA + yeniden kimlik doğrulama gerektirir)
-
-Güvenlik korumaları, son aktif üyeyi kaldırmayı veya kendinizi kaldırmayı engeller.
-
-Depodaki yapılandırmalar ayrıca ekip bazında da kapsamlıdır, ancak bu kapsam **sunucu tarafı erişim denetimidir, kriptografik izolasyon değildir**: organizasyon genelinde tek bir CEK tüm ekiplerin yapılandırmalarını şifreler ve bir üyenin hangi ekipleri okuyabileceğini sunucu belirler.
-
-## Makine Sırları
-
-**/account/config-storage/machine-secrets** adresindeki Makine sırları sayfası, bir sunucu, CI çalıştırıcısı veya yürütücü hizmeti gibi arayüzsüz bir makineye, passkey olmadan yapılandırma depolamasına erişim vermek içindir. Makine sırrı, onu üreten üye adına çalışır.
-
-Başlıca eylemler:
-
-- **Makine sırrı üret** `build-server-1` gibi bir etiket ister. Depolamanın kilidi önceden açılmış olmalıdır, çünkü tarayıcı anahtarı yeni sırla sarmalar. `RM1-` sırrı ve `rdc vault enable --machine-secret <id>` kayıt komutu yalnızca bir kez gösterilir; sır makineye stdin üzerinden veya `REDIACC_MACHINE_SECRET` içinde verilir, komut satırında asla.
-- **Listeyi okumak.** Sahipler ve yöneticiler depolamanın tüm makine sırlarını görür, diğer üyeler kendilerininkini görür; her biri son kullanımı ve etkin veya iptal edilmiş durumuyla gösterilir.
-- **İptal et** bir sırrı ve ondan üretilen yapılandırma jetonlarını sona erdirir.
+- Kuruluş anahtarı tarayıcının tek bir arka plan worker'ında kalır ve dışa aktarılamaz. Tek bir kilit açma, açık tüm sekmelere yeter.
+- Sayfalar gizli bilgileri maskeli gösterir. Aynı anda yalnızca bir değer 2 dakika boyunca açığa çıkarılır.
+- Yapılandırma istek üzerine, oturum kapatıldığında ya da üyenin seçtiği boşta kalma süresi (5 dakikadan 4 saate, varsayılan 30) dolduğunda kilitlenir; bu süre kuruluşun belirlediği üst sınırla sınırlıdır. Kilitlenme ayrıca komut oturumlarını ve Dangerously allow'u da sonlandırır.
 
 ## Güvenlik
 
-**Neyin korunduğu.** Depolanan yapılandırmalar, sunucunun depolamasının ele geçirilmesine ve pasif bir operatöre karşı gizlidir. Her blob kendi deposuna, yapılandırmasına, ekibine ve sürümüne bağlıdır; bu yüzden sunucu bir yapılandırmanın blob'unu başka birininkiyle değiştiremez veya fark edilmeden değiştiremez.
+**Neler korunur.** Saklanan yapılandırmalar, sunucunun depolamasının ve kodunun ele geçirilmesine karşı gizlidir: sunucuda kuruluş anahtarı, kilit açma gizli bilgisi ve özel anahtar yoktur. Her yapılandırma deposuna, ekibine ve sürümüne bağlıdır; bu yüzden sunucu hiçbirini fark edilmeden değiştiremez ya da başkasıyla takas edemez.
 
-**Neyin korunmadığı.** Kötü amaçlı portal kodu sunan bir operatör, anahtarı tarayıcıda okuyabilir. Bir operatör, en yeni sürümü onu hiç görmemiş bir cihazdan da alıkoyabilir.
+**Hiçbir tasarımın engelleyemeyeceği şeyler.** Kişinin kendi kilidi açık tarayıcısındaki geliştirici araçları, kilit açıkken sayfada çalışan bir betik, güvenilmeyen bir sunucunun sunduğu kötü amaçlı bir web uygulaması ve sayfaya erişimi olan tarayıcı eklentileri.
 
-| Sunucunun yapabildiği | Sunucunun yapamadığı |
+| Sunucu yapabilir | Sunucu yapamaz |
 |---|---|
-| Yapılandırma kimliklerini, ekipleri, sürüm numaralarını, zaman damgalarını, blob boyutlarını, bir yapılandırmanın kaç alan içerdiğini ve her alanın türünü, ve istemci IP adreslerini görmek | Makine, depo veya depolama adlarını (körleştirilmiştir) ya da herhangi bir yapılandırma değerini görmek |
-| Yapılandırmaları ve geçmişlerini reddetmek, geciktirmek veya silmek | Bir yapılandırmanın içeriğini başka birininki gibi sunmak veya cihaz fark etmeden düzenlemek |
-| Daha yeni bir sürüm hiç görmemiş bir cihaza eski bir sürüm sunmak | CLI'a zaten gördüğü bir sürümden daha eskisini sunmak: CLI bunu reddeder |
+| Yapılandırma kimliklerini, ekipleri, sürüm numaralarını, zaman damgalarını, blob boyutlarını, alan sayılarını ve türlerini ve istemci IP adreslerini görmek | Makine, depo veya depolama adlarını (körleştirilmiştir) ya da herhangi bir yapılandırma değerini görmek |
+| Yapılandırmaları ve geçmişlerini reddetmek, geciktirmek veya silmek | Bir yapılandırmanın içeriğini başka birininki gibi sunmak ya da cihazın fark etmeyeceği şekilde düzenlemek |
+| Hiç daha yeni bir sürüm görmemiş bir cihaza eski bir sürüm sunmak | CLI'ye, zaten gördüğü bir sürümden daha eski bir sürüm sunmak |
 
-Diğer korumalar:
+Diğer güvenceler:
 
-- **Bölünmüş anahtar**: şifre çözme hem yuva sırrını (cihazda) hem de sunucu sırrını gerektirir
-- **Silme bilgi gerektirir**: bir yapılandırmadan onaylanmış bir değeri kaldırmak, değerin bilindiğinin kanıtlanmasını gerektirir; böylece kısmi erişimi olan bir aracı alanları sessizce silemez
-- **Dönen token'lar**: her istek yapılandırma token'ını döndürür; bir token ilk kullanıldığı IP adresine bağlıdır ve 7 gün sonra sona erer
-- **İptal**: bir üyeyi kaldırmak, o üyenin anahtar yuvalarını ve token'larını aynı anda siler; üyenin daha önce çektiği içerik kendi cihazında kalır, ve bir CEK rotasyonu üyenin sakladığı bir anahtarın sonraki sürümleri açmasını engeller
+- **Silme bilgi gerektirir.** Kaydedilmiş bir değeri kaldırmak, değerin bilindiğini kanıtlamayı gerektirir; böylece kısmi erişimi olan bir ajan alanları sessizce düşüremez.
+- **Dönen token'lar.** Her istek yapılandırma token'ını döndürür; bir token ilk kullanıldığı IP adresine bağlıdır ve 7 gün sonra sona erer.
+- **İptal.** Bir üyeyi kaldırmak anahtarlarını ve token'larını hemen siler; zaten çektikleri cihazında kalır ve bir sonraki anahtar değişikliği, elinde tuttuğu bir anahtarın sonraki sürümleri açmasını engeller.
 
 ## Sorun Giderme
 
 | Hata | Neden | Çözüm |
 |-------|-------|-----|
-| PRF not supported | Kimlik doğrulayıcı PRF uzantısından yoksun | YubiKey, iCloud Keychain, 1Password, Dashlane veya QR üzerinden bir telefon kullanın |
-| X25519 not supported | Tarayıcı sürümü çok eski | Chrome 133+, Edge 133+, Firefox 130+ veya Safari 17+'ye güncelleyin |
-| Already configured | Organizasyonunuz için depo zaten mevcut | Yönetmek için /account/config-storage adresini ziyaret edin |
-| Config storage not configured | Sunucuda blob depolama eksik | R2/RustFS yapılandırması için yöneticinize başvurun |
-| Token expired | 7 gündür etkinlik yok, ya da makine ağ değiştirdi | Girişten (login) otomatik olarak yenilenir; kayıtlı bir giriş yoksa `rdc auth login` veya `rdc vault enable` çalıştırın |
-| Yapılandırma daha eski bir sürümle döndü | Sunucu, bu cihazın zaten gördüğünden daha eski bir kopya döndürdü | Yerelde bir şey değişmedi; tekrar deneyin, sürerse bildirin |
-| Cannot remove last member | Depoyu kalıcı olarak kilitler | Önce başka bir üye ekleyin |
-| Stale slot | Yuva, son anahtar rotasyonundan öncesine ait | Yuvayı yeniden ekleyin (kurtarma kiti her rotasyondan sonra yeniden oluşturulmalıdır) |
+| PRF desteklenmiyor | Passkey bir PRF gizli bilgisi üretemiyor | Onay anahtarı olarak kullanın; kilidi PRF destekli bir sağlayıcıyla veya QR ile telefonla açın |
+| X25519 desteklenmiyor | Tarayıcı sürümü çok eski | Chrome 133+, Edge 133+, Firefox 130+ veya Safari 17+ sürümüne güncelleyin |
+| Zaten yapılandırılmış | Kuruluş için bir depo mevcut | /account/config-storage adresinden yönetin |
+| Token süresi doldu | 7 gün etkinlik yok veya makine ağ değiştirdi | Oturum açma yoluyla yenilenir; yenilenmezse `rdc auth login` veya `rdc vault enable` çalıştırın |
+| Yapılandırma daha eski bir sürümle döndü | Sunucu, bu cihazın zaten gördüğünden daha eski bir kopya döndürdü | Yeniden deneyin ve sürerse bildirin |
+| Son üye kaldırılamaz | Depoyu kalıcı olarak kilitler | Önce başka bir üye ekleyin |
+| Onay reddedildi | Komut onaydan sonra değişti veya onay zaten kullanıldı | Komutu yeniden çalıştırın ve onaylayın |
 
-## İlgili
+## İlgili Sayfalar
 
-- [Güvenlik Modeli](/tr/docs/security-model), kimin neyi görebildiği, anahtar kapsamı, ajanlar ve nelerin kurtarılabildiği
-- [Web Konsolu](/tr/docs/web-console), depoyu tarayıcıda açarak komut çalıştırma
-- [Proxy ve Executor](/tr/docs/proxy-and-executor), açılmış anahtarın bir executor'a nasıl verildiği
+- [Güvenlik Modeli](/tr/docs/security-model), kimin neyi görebildiği, anahtar kapsamı, onaylar ve kurtarma
+- [Web Konsolu](/tr/docs/web-console), tarayıcıda kilit açma ve komut çalıştırma
+- [Proxy ve Executor](/tr/docs/proxy-and-executor), komut servisinin bir komutu nasıl çalıştırdığı

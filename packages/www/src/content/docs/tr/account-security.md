@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: tr
-sourceHash: "9c1a9934b3c28a6d"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "50cebe3f30df6018"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 ### Kimlik Doğrulama
@@ -75,11 +75,11 @@ Bir yapılandırmayı [Config Storage](/en/docs/config-storage) ile bağlamak, y
 ### Config Storage
 
 Şifrelenmiş, sunucu ile senkronize yapılandırma için tam kılavuza [Config Storage](/tr/docs/config-storage) bakınız. Config Storage şunları kullanır:
-- Sıfır bilgi şifreleme (sunucu düz metni asla görmez)
-- Passkey tabanlı anahtar türetme (WebAuthn + PRF)
+- Sunucunun hiç sahip olmadığı tek bir kuruluş anahtarı; bu yüzden sunucu hiçbir yapılandırmayı çözemez
+- Yapılandırmayı açan kilit açma anahtarları (PRF destekli passkey'ler ve bir kurtarma kodu) ile tehlikeli komutları onaylayan onay anahtarları (herhangi bir passkey)
 - İstek başına rotasyonlu döndürmeli tokenler
 
-[Güvenlik Modeli](/tr/docs/security-model) sayfası kimin neyi görebildiğini, anahtarların nasıl kapsamlandırıldığını ve nelerin kurtarılabildiğini açıklar.
+[Güvenlik Modeli](/tr/docs/security-model) sayfası kimin neyi görebildiğini, anahtarların nasıl kapsamlandırıldığını, komutların nasıl onaylandığını ve nelerin kurtarılabildiğini açıklar.
 
 ### Oturum Güvenliği
 

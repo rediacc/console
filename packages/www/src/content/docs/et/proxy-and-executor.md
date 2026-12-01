@@ -1,6 +1,6 @@
 ---
 title: Proxy ja käitaja
-description: Kuidas brauseri ja õhukese kliendi käsud töötavad ilma, et klient hoiaks kunagi SSH-võtmeid või masinate aadresse
+description: Kuidas brauseri ja õhukeste klientide käsud jooksevad läbi käsuteenuse, mis tõendab oma identiteeti ja näeb ainult seda, mida iga käsk vajab
 category: Concepts
 tags:
   - security
@@ -8,36 +8,50 @@ tags:
 subcategory: architecture
 order: 4
 language: et
-sourceHash: "7230a907205b8c84"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "0d448b1249e0eae7"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Proxy ja käitaja
 
-Tavaliselt töötab `rdc` sinu enda masinas koos sinu konfiguratsiooni ja SSH-võtmetega ning ühendub serveritega otse. Proxy-mudel jagab selle kaheks: õhuke klient, mis ei hoia ühtegi saladust, ja **käitaja**, mis hoiab neid ja teeb töö ära. [Veebikonsooli](/et/docs/web-console) Käivita nupp ja CLI `--proxy` lipp on mõlemad õhukesed kliendid ning nad räägivad sama juhtmeprotokolli.
+Vaikimisi töötab `rdc` operaatori masinas tema konfiguratsiooni ja SSH-võtmetega ning ühendub serveritega otse. Proxy-mudel jagab selle kaheks: õhuke klient ja **käsuteenus** (executor), mis töö ära teeb. [Veebikonsooli](/et/docs/web-console) nupp Käivita ja CLI lipp `--proxy` on mõlemad õhukesed kliendid ning räägivad sama võrguprotokolli.
 
-## Käsu kavatsus, mitte käsk ise
+## Käsu kavatsus
 
-Õhuke klient ei hoia kunagi SSH-võtit, masina aadressi ega dekrüpteeritud konfiguratsiooni. Kui ta soovib midagi käivitada, saadab ta ainult käsu kavatsuse: identifikaatori käsu jaoks (selle asukoht CLI lepingus, näiteks `repo up`) koos parameetritega. Käitaja otsib käsu samast lepingust üles, lahendab selle vastavaks serveripoolseks funktsiooniks, lahendab sihtmasina dekrüpteeritud konfiguratsioonist ja käivitab selle oma SSH-ühenduse kaudu. Väljund voogedastatakse tagasi kliendile.
+Õhuke klient saadab käsu kavatsuse: käsu identifikaatori (selle tee CLI lepingus, näiteks `repo up`) ja parameetrid. Käsuteenus otsib käsu samast lepingust, lahendab selle aluseks oleva serveripoolse funktsiooni peale ja käivitab selle oma SSH-ühenduse kaudu. Väljund voogedastatakse kliendile tagasi.
 
-Käitaja on CLI ise, käivitatud serverina käsuga `rdc serve`. Sama binaarfail, mida operaatorid sülearvutis kasutavad, muutub selleks, mis nende nimel käske käivitab. Sellel on kaks paigutusviisi:
+Käsuteenus on CLI ise, mis käivitatakse serverina käsuga `rdc serve`. Sellel on kaks paigutust:
 
-- **`--mode daemon`**: töötab sinu enda hallatud hostis, registreeritud pealdiseta nagu iga teine CLI (vt [Konfiguratsioonisalv](/et/docs/config-storage)), nii et see saab konfiguratsioonivõtme ise tuletada ega vaja seansipõhist andmist. See on range tase: SSH ei lahku kunagi sinu võrgust.
-- **`--mode container`**: töötab sinu jaoks hallatud organisatsioonipõhises konteineris. See alustab ilma ühegi võtmeta ja ei saa midagi teha, kuni klient seansi jaoks võtme annab. See on mugavuse tase.
+- **`--mode daemon`**: töötab hostil, mida organisatsioon kontrollib, ja registreeritakse pealdiseta nagu iga CLI (vt [Konfiguratsioonisalv](/et/docs/config-storage)), nii et ta tuletab konfiguratsioonivõtme ise. SSH ei lahku kunagi organisatsiooni võrgust ja ükski Rediacc süsteem ei näe saladust.
+- **`--mode container`**: töötab regiooni kaupa hostitavas organisatsiooni võtmega konteineris. Ta ei hoia konfiguratsioonivõtit ja saab ainult selle, mida iga käsk vajab.
 
-## CEK-i andmine
+## Sessioonid hostitud teenusega
 
-Konfiguratsioonisalv on null-teadmisega: server salvestab ainult krüpteeritud plokke ja sisukrüpteerimisvõti (CEK) eksisteerib lahtiselt ainult kliendil, kes selle avas. Konteinerirežiimis käitajale tuleb seetõttu võti *anda* ning andmine ei tohi seda vahepeal serverile paljastada.
+Hostitud käsuteenus ei saa kunagi organisatsiooni võtit. Iga sessioon kulgeb nii:
 
-Voog on selline: avatud brauser avab käitajaga seansi, saab seansi avaliku võtme ja pitseerib CEK-i sellele seansile X25519 abil. Pitseeritud plokk läbib kontoserverit, kuid server ei suuda seda avada, seega säilib null-teadmine läbivalt. Käitaja dekrüpteerib CEK-i ainult mällu, 30-minutilise jõudeaja aegumisega; midagi ei kirjutata kunagi kettale. Järgnevad käsupäringud viitavad antud seansile `X-Config-Session` päise kaudu.
+1. **Tõendatud identiteet.** Teenus avab sessiooni oma identiteedivõtmega allkirjastatud pakkumisega. Brauser ja CLI kontrollivad allkirja oma koodi kinnitatud võtmete vastu ning kontrollivad sessiooni, organisatsiooni, sihtregiooni ja aegumist. Ümberkirjutatud pakkumine ei läbi kontrolli ja selle jaoks ei pitseerita midagi.
+2. **Seotud sessioonivõti.** Klient ja teenus lepivad kokku sessioonivõtmes, mis on seotud sessiooni, organisatsiooni ja sihtmärgiga, nii et midagi, mis on ühe sessiooni jaoks pitseeritud, ei avane teises.
+3. **Käsupõhine materjal.** Iga käsu jaoks pitseerib brauser käsu, selle kinnituse ja ainult need saladused, mida see käsk vajab (sihtmasina aadress ja SSH-võti, repositooriumi mandaat). Teenus loobub neist, kui käsk lõpeb.
+4. **Pitseeritud väljund.** Väljund tuleb tagasi sama sessioonivõtmega pitseeritult. Konto server ja edge kannavad ainult šifreeritud teksti.
+5. **Piirangud.** Sessioon lõpeb 30 minuti tegevusetuse järel, hiljemalt 8 tunni pärast ja siis, kui konfiguratsioon brauseris lukustub.
 
-Auditeerimise seisukohalt on oluline üks detail: sama kasutajaidentiteet käib läbi kõiki kolme etappi (seansi avamine, võtme andmine, käskude käivitamine). Kontoserver ei edasta käitajale kunagi enda mandaati. Iga etapi jaoks vermib ta lühiajalise tokeni, mis on seotud tegeliku kasutajaga, ja kontrollib iga kord uuesti selle kasutaja liikmesust. Käitaja kontrollib, milline token talle iga toimingu jaoks esitatakse. Ühe kasutaja tehtud andmist ei saa kasutada teine kasutaja.
+Ohtlikud käsud kannavad kinnitust, mille liikme kinnitusvõti on allkirjastanud täpselt selle käsu jaoks, ja teenus täidab iga kinnituse ainult ühe korra. Järelevalveta töö, näiteks ajastatud rutiinid ja agendiload, saab ainult masinad ja repositooriumid, mis on selle jaoks kinnitatud.
 
-Konfiguratsiooni `state` pool (hostikohalikud käitusandmed) ei liigu kunagi konfiguratsiooniploki sees, seega ei jõua see ka selle tee kaudu kunagi käitajani.
+Sama kasutajaidentiteet läbib iga etapi (sessiooni avamine, materjali pitseerimine, käskude täitmine). Konto server ei edasta teenusele kunagi oma mandaati. Iga etapi jaoks väljastab ta lühiealise tokeni, mis on seotud tegeliku kasutajaga, ning kontrollib selle kasutaja liikmesust iga kord uuesti.
+
+Konfiguratsiooni `state`-pool (hostikohalised käitusandmed) ei jõua teenuseni kunagi.
+
+## Ainult tuntud masinad
+
+Käsuteenus keeldub masinast, mille hosti identiteeti pole registreeritud (`SSH_HOST_KEY_UNPINNED`). Administraator registreerib selle ühe korra: veebikonsool skannib masina hostivõtme ja administraator kinnitab sõrmejälje või registreerib `rdc machine scan-keys <machine>` selle CLI-st. Muutunud hostivõti lükatakse tagasi, kuni administraator uue kinnitab.
+
+## Masinapääsmed
+
+Inimesed ja käsuteenus jõuavad masinateni masinapääsmetega: umbes 8-tunnised SSH-sertifikaadid, mille allkirjastab organisatsiooni administraatorite käes olev autoriteet. Masinad usaldavad autoriteeti, mitte üksikuid võtmeid. Eemaldatud liige kaotab masinaligipääsu, kui tema pääse aegub, või kohe hädakatkestuse kaudu.
 
 ## Mis saab proxy kaudu töötada
 
-Mitte iga käsk pole kaugkäivituseks mõistlik. Iga käsk lepingus kannab `proxyCapable` lippu ja käitaja jõustab seda serveripoolselt, sõltumata mistahes poliitikaseadistusest:
+Kõik käsud ei ole kaugkäivitamisel mõttekad. Iga lepingu käsk kannab lippu `proxyCapable` ja käsuteenus jõustab seda serveri poolel, sõltumata mis tahes poliitikaseadistusest:
 
 - **Masinatasandi, mitteinteraktiivsed käsud** (deploy, backup, staatus, logid jms) on proxy-toega.
 - **Konfiguratsioonitasandi käsud** ei ole: need muudavad konfiguratsiooni, mis sellel teel on brauseri ülesanne (veebikonsool suunab need selle asemel oma konfiguratsiooniredaktorisse).
@@ -78,5 +92,6 @@ Iga masinatasandi käsk töötab masinas tööna: renet haldab systemd üksust, 
 
 ## Seotud
 
-- [Veebikonsool](/et/docs/web-console), sellel mudelil põhinev brauseriklient
-- [Konfiguratsioonisalv](/et/docs/config-storage), null-teadmisega salv, mida CEK kaitseb
+- [Veebikonsool](/et/docs/web-console), sellele mudelile ehitatud brauseriklient
+- [Konfiguratsioonisalv](/et/docs/config-storage), krüpteeritud hoidla ja selle võtmed
+- [Turvamudel](/et/docs/security-model), mida käsuteenus näha saab ja mida mitte

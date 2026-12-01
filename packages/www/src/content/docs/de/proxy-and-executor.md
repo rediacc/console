@@ -1,6 +1,6 @@
 ---
 title: Proxy & Executor
-description: Wie Befehle aus Browser und Thin-Client ausgeführt werden, ohne dass der Client jemals SSH-Schlüssel oder Maschinenadressen besitzt
+description: Wie Befehle aus dem Browser und von Thin Clients über einen Befehlsdienst laufen, der seine Identität belegt und nur sieht, was jeder Befehl braucht
 category: Concepts
 tags:
   - security
@@ -8,36 +8,50 @@ tags:
 subcategory: architecture
 order: 4
 language: de
-sourceHash: "7230a907205b8c84"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "0d448b1249e0eae7"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Proxy & Executor
 
-Normalerweise läuft `rdc` auf Ihrer eigenen Maschine mit Ihrer Konfiguration und Ihren SSH-Schlüsseln und verbindet sich direkt mit Ihren Servern. Das Proxy-Modell teilt das in zwei Teile: einen Thin-Client, der keine Geheimnisse besitzt, und einen **Executor**, der sie besitzt und die eigentliche Arbeit erledigt. Der Ausführen-Button der [Web-Konsole](/de/docs/web-console) und der `--proxy`-Flag der CLI sind beide Thin-Clients und sprechen dasselbe Protokoll.
+Standardmäßig läuft `rdc` auf dem Rechner der Bedienperson, mit deren Konfiguration und SSH-Schlüsseln, und verbindet sich direkt mit den Servern. Das Proxy-Modell teilt das auf: einen Thin Client und einen **Befehlsdienst** (den Executor), der die Arbeit ausführt. Der Ausführen-Button der [Web-Konsole](/de/docs/web-console) und das `--proxy`-Flag der CLI sind beides Thin Clients und sprechen dasselbe Wire-Protokoll.
 
-## Befehlsabsicht statt Befehle
+## Befehlsabsicht
 
-Ein Thin-Client besitzt niemals einen SSH-Schlüssel, eine Maschinenadresse oder eine entschlüsselte Konfiguration. Will er etwas ausführen, sendet er nur die Befehlsabsicht: eine Kennung für den Befehl (seinen Pfad im CLI-Vertrag, zum Beispiel `repo up`) plus die Parameter. Der Executor sucht den Befehl im selben Vertrag, löst ihn zur zugrunde liegenden serverseitigen Funktion auf, ermittelt die Zielmaschine aus der entschlüsselten Konfiguration und führt alles über seine eigene SSH-Verbindung aus. Die Ausgabe wird zurück an den Client gestreamt.
+Ein Thin Client sendet die Befehlsabsicht: eine Kennung für den Befehl (sein Pfad im CLI-Vertrag, zum Beispiel `repo up`) plus die Parameter. Der Befehlsdienst schlägt den Befehl im selben Vertrag nach, löst ihn zur zugrunde liegenden serverseitigen Funktion auf und führt ihn über seine eigene SSH-Verbindung aus. Die Ausgabe wird an den Client zurückgestreamt.
 
-Der Executor ist die CLI selbst, gestartet als Server mit `rdc serve`. Dieselbe Binärdatei, die Operatoren auf einem Laptop ausführen, wird zu dem Programm, das in ihrem Auftrag Befehle ausführt. Dafür gibt es zwei mögliche Platzierungen:
+Der Befehlsdienst ist die CLI selbst, gestartet als Server mit `rdc serve`. Er hat zwei Platzierungen:
 
-- **`--mode daemon`**: läuft auf einem Host, den Sie selbst kontrollieren, headless eingebunden wie jede andere CLI (siehe [Konfigurationsspeicher](/de/docs/config-storage)), sodass er den Konfigurationsschlüssel selbstständig ableiten kann und keine Freigabe pro Sitzung braucht. Das ist die strikte Stufe: SSH verlässt Ihr Netzwerk nie.
-- **`--mode container`**: läuft in einem organisationsgebundenen Container, der für Sie gehostet wird. Er startet ohne jeden Schlüssel und kann nichts tun, bis ein Client ihm einen für die Sitzung freigibt. Das ist die Komfort-Stufe.
+- **`--mode daemon`**: läuft auf einem Host, den die Organisation kontrolliert, und wird wie jede CLI headless eingebunden (siehe [Konfigurationsspeicher](/de/docs/config-storage)), leitet den Konfigurationsschlüssel also selbst ab. SSH verlässt das Netzwerk der Organisation nie, und kein Rediacc-System sieht ein Geheimnis.
+- **`--mode container`**: läuft in einem organisationsbezogenen Container, der pro Region gehostet wird. Er hält keinen Konfigurationsschlüssel und erhält nur, was jeder Befehl braucht.
 
-## Die CEK-Freigabe
+## Sitzungen mit dem gehosteten Dienst
 
-Der Konfigurationsspeicher ist zero-knowledge: Der Server speichert ausschließlich verschlüsselte Blobs, und der Content Encryption Key (CEK) liegt nur bei einem Client im Klartext vor, der ihn entsperrt hat. Ein Executor im Container-Modus muss den Schlüssel deshalb *zugeteilt bekommen*, und diese Zuteilung darf ihn dabei zu keinem Zeitpunkt gegenüber dem Server offenlegen.
+Der gehostete Befehlsdienst erhält nie den Organisationsschlüssel. Jede Sitzung läuft so ab:
 
-Der Ablauf: Ein entsperrter Browser öffnet eine Sitzung mit dem Executor, erhält dessen öffentlichen Sitzungsschlüssel und versiegelt die CEK per X25519 für genau diese Sitzung. Der versiegelte Blob läuft über den Account-Server, aber der Server kann ihn nicht öffnen - die Zero-Knowledge-Eigenschaft bleibt also durchgängig gewahrt. Der Executor entschlüsselt die CEK nur im Arbeitsspeicher, mit einer Leerlauf-Ablaufzeit von 30 Minuten; auf die Festplatte wird nie geschrieben. Nachfolgende Befehlsanfragen referenzieren die zugeteilte Sitzung über den Header `X-Config-Session`.
+1. **Belegte Identität.** Der Dienst eröffnet die Sitzung mit einem Angebot, das mit seinem Identitätsschlüssel signiert ist. Browser und CLI prüfen die Signatur gegen die in ihrem eigenen Code fest hinterlegten Schlüssel und kontrollieren Sitzung, Organisation, Zielregion und Ablauf. Ein umgeschriebenes Angebot fällt durch die Prüfung, und nichts wird dafür versiegelt.
+2. **Gebundener Sitzungsschlüssel.** Client und Dienst einigen sich auf einen Sitzungsschlüssel, der an Sitzung, Organisation und Ziel gebunden ist, sodass nichts, was für eine Sitzung versiegelt wurde, in einer anderen aufgeht.
+3. **Material pro Befehl.** Für jeden Befehl versiegelt der Browser den Befehl, seine Freigabe und nur die Geheimnisse, die dieser Befehl braucht (Adresse und SSH-Schlüssel der Zielmaschine, die Repository-Zugangsdaten). Der Dienst verwirft sie, sobald der Befehl endet.
+4. **Versiegelte Ausgabe.** Die Ausgabe läuft unter demselben Sitzungsschlüssel versiegelt zurück. Der Account-Server und der Edge transportieren nur Chiffretext.
+5. **Grenzen.** Eine Sitzung endet nach 30 Minuten Leerlauf, spätestens nach 8 Stunden und wenn sich die Konfiguration im Browser sperrt.
 
-Ein Detail ist für Audits entscheidend: Dieselbe Nutzeridentität zieht sich durch alle drei Etappen (Sitzung öffnen, Schlüssel zuteilen, Befehle ausführen). Der Account-Server leitet niemals seine eigene Anmeldeinformation an den Executor weiter. Für jede Etappe stellt er ein kurzlebiges, dem tatsächlichen Nutzer zugeordnetes Token aus und prüft dessen Mitgliedschaft jedes Mal erneut. Der Executor verifiziert jedes vorgelegte Token, bevor er handelt. Eine von einem Nutzer erteilte Zuteilung kann kein anderer Nutzer verwenden.
+Gefährliche Befehle tragen eine Freigabe, die mit dem Freigabeschlüssel des Mitglieds für genau diesen Befehl signiert ist, und der Dienst führt jede Freigabe nur einmal aus. Unbeaufsichtigte Arbeit, etwa geplante Routinen und Agent-Freigaben, erhält nur die Maschinen und Repositories, die dafür freigegeben sind.
 
-Die `state`-Hälfte einer Konfiguration (hostlokale Laufzeitdaten) wird niemals im Konfigurations-Blob übertragen und erreicht einen Executor deshalb auf diesem Weg ebenfalls nie.
+Dieselbe Benutzeridentität zieht sich durch jede Etappe (Sitzung eröffnen, Material versiegeln, Befehle ausführen). Der Account-Server reicht seine eigenen Zugangsdaten nie an den Dienst weiter. Für jede Etappe stellt er ein kurzlebiges Token aus, das dem tatsächlichen Benutzer zugeordnet ist, und prüft die Mitgliedschaft dieses Benutzers jedes Mal neu.
+
+Die `state`-Hälfte einer Konfiguration (hostlokale Laufzeitdaten) gelangt nie zum Dienst.
+
+## Nur bekannte Maschinen
+
+Der Befehlsdienst lehnt eine Maschine ohne erfasste Host-Identität ab (`SSH_HOST_KEY_UNPINNED`). Ein Admin erfasst sie einmalig: Die Web-Konsole scannt den Host-Schlüssel der Maschine und der Admin bestätigt den Fingerabdruck, oder `rdc machine scan-keys <machine>` erfasst ihn über die CLI. Ein geänderter Host-Schlüssel wird abgelehnt, bis ein Admin den neuen bestätigt.
+
+## Maschinenzugänge
+
+Menschen und der Befehlsdienst erreichen Maschinen mit Maschinenzugängen: SSH-Zertifikate mit rund 8 Stunden Laufzeit, signiert von einer Zertifizierungsstelle, die die Admins der Organisation halten. Maschinen vertrauen der Zertifizierungsstelle, nicht einzelnen Schlüsseln. Ein entferntes Mitglied verliert den Maschinenzugang, wenn sein Zugang abläuft, oder sofort über den Notfall-Entzug.
 
 ## Was über einen Proxy laufen kann
 
-Nicht jeder Befehl ergibt remote Sinn. Jeder Befehl im Vertrag trägt ein `proxyCapable`-Flag, das der Executor serverseitig durchsetzt, unabhängig von jeder Policy-Konfiguration:
+Nicht jeder Befehl ergibt remote Sinn. Jeder Befehl im Vertrag trägt ein `proxyCapable`-Flag, und der Befehlsdienst erzwingt es serverseitig, unabhängig von jeder Richtlinienkonfiguration:
 
 - **Nicht-interaktive Befehle der Maschinenebene** (Deploy, Backup, Status, Logs und so weiter) sind proxyfähig.
 - **Befehle der Konfigurationsebene** sind es nicht: Sie bearbeiten die Konfiguration, was auf diesem Weg Sache des Browsers ist (die Web-Konsole leitet sie stattdessen an den eingebauten Konfigurationseditor weiter).
@@ -79,4 +93,5 @@ Jeder Befehl der Maschinenebene läuft auf der Maschine als Job: eine systemd-Un
 ## Verwandte Seiten
 
 - [Web-Konsole](/de/docs/web-console), der Browser-Client, der auf diesem Modell aufbaut
-- [Konfigurationsspeicher](/de/docs/config-storage), der Zero-Knowledge-Speicher, den die CEK schützt
+- [Konfigurationsspeicher](/de/docs/config-storage), der verschlüsselte Speicher und seine Schlüssel
+- [Sicherheitsmodell](/de/docs/security-model), was der Befehlsdienst sehen kann und was nicht

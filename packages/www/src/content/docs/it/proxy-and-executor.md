@@ -1,6 +1,6 @@
 ---
 title: Proxy ed Executor
-description: Come i comandi da browser e da client leggero vengono eseguiti senza che il client detenga mai chiavi SSH o indirizzi macchina
+description: Come i comandi del browser e dei thin client vengono eseguiti tramite un servizio dei comandi che dimostra la propria identità e vede solo ciò di cui ogni comando ha bisogno
 category: Concepts
 tags:
   - security
@@ -8,36 +8,50 @@ tags:
 subcategory: architecture
 order: 4
 language: it
-sourceHash: "7230a907205b8c84"
-sourceCommit: "9f58d83e01b4d46f8ce31af467a203b4d195e801"
+sourceHash: "0d448b1249e0eae7"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Proxy ed Executor
 
-Normalmente `rdc` gira sulla tua macchina con la tua configurazione e le tue chiavi SSH, e si collega direttamente ai tuoi server. Il modello proxy divide questo flusso in due: un client leggero che non detiene alcun segreto, e un **executor** che li detiene e fa il lavoro. Il pulsante Esegui della [console web](/it/docs/web-console) e il flag `--proxy` della CLI sono entrambi client leggeri, e parlano lo stesso protocollo.
+Per impostazione predefinita, `rdc` gira sulla macchina dell'operatore con la sua configurazione e le sue chiavi SSH e si connette direttamente ai server. Il modello proxy lo divide in due: un thin client e un **servizio dei comandi** (l'executor) che svolge il lavoro. Il pulsante Esegui della [console web](/it/docs/web-console) e il flag `--proxy` della CLI sono entrambi thin client e parlano lo stesso protocollo di rete.
 
-## Intento del comando, non comandi
+## Intento del comando
 
-Un client leggero non detiene mai una chiave SSH, un indirizzo macchina o una configurazione decifrata. Quando vuole eseguire qualcosa, invia solo l'intento del comando: un identificativo per il comando (il suo percorso nel contratto CLI, ad esempio `repo up`) più i parametri. L'executor cerca il comando nello stesso contratto, lo risolve nella funzione lato server sottostante, risolve la macchina di destinazione dalla configurazione decifrata ed esegue tutto sulla propria connessione SSH. L'output torna in streaming al client.
+Un thin client invia l'intento del comando: un identificatore del comando (il suo percorso nel contratto della CLI, per esempio `repo up`) più i parametri. Il servizio dei comandi cerca il comando nello stesso contratto, lo risolve nella funzione lato server sottostante e lo esegue tramite la propria connessione SSH. L'output torna al client in streaming.
 
-L'executor è la CLI stessa, avviata come server con `rdc serve`. Lo stesso binario che gli operatori usano su un laptop diventa la cosa che esegue i comandi per loro conto. Ha due possibili collocazioni:
+Il servizio dei comandi è la CLI stessa, avviata come server con `rdc serve`. Ha due collocazioni:
 
-- **`--mode daemon`**: gira su un host che controlli tu, iscritto in modo headless come qualsiasi CLI (vedi [Archivio di Configurazione](/it/docs/config-storage)), quindi può derivare da solo la chiave di configurazione e non ha bisogno di alcuna concessione per sessione. Questo è il livello rigoroso: SSH non esce mai dalla tua rete.
-- **`--mode container`**: gira in un container ospitato per te, associato alla tua organizzazione. Parte senza alcuna chiave e non può fare nulla finché un client non gliene concede una per la sessione. Questo è il livello di convenienza.
+- **`--mode daemon`**: gira su un host controllato dall'organizzazione, iscritto in modalità headless come qualsiasi CLI (vedi [Archivio di Configurazione](/it/docs/config-storage)), quindi ricava da sé la chiave di configurazione. SSH non esce mai dalla rete dell'organizzazione e nessun sistema Rediacc vede un segreto.
+- **`--mode container`**: gira in un container con la chiave dell'organizzazione, ospitato per regione. Non detiene alcuna chiave di configurazione e riceve solo ciò di cui ogni comando ha bisogno.
 
-## La concessione della CEK
+## Sessioni con il servizio ospitato
 
-L'archivio di configurazione è zero-knowledge: il server memorizza solo blob cifrati, e la chiave di cifratura del contenuto (CEK) esiste in chiaro solo su un client che l'ha sbloccata. Un executor in modalità container deve quindi *ricevere in concessione* la chiave, e la concessione non deve esporla al server nel frattempo.
+Il servizio dei comandi ospitato non riceve mai la chiave dell'organizzazione. Ogni sessione procede così:
 
-Il flusso è questo: un browser sbloccato apre una sessione con l'executor, riceve la chiave pubblica della sessione e sigilla la CEK per quella sessione usando X25519. Il blob sigillato passa attraverso il server dell'account, ma il server non può aprirlo, quindi la proprietà zero-knowledge si mantiene end-to-end. L'executor decifra la CEK solo in RAM, con una scadenza per inattività di 30 minuti; nulla viene mai scritto su disco. Le richieste di comando successive fanno riferimento alla sessione concessa tramite l'header `X-Config-Session`.
+1. **Identità dimostrata.** Il servizio apre la sessione con un'offerta firmata con la sua chiave di identità. Il browser e la CLI verificano la firma con le chiavi fissate nel proprio codice e controllano sessione, organizzazione, regione di destinazione e scadenza. Un'offerta riscritta non supera il controllo e nulla viene sigillato per essa.
+2. **Chiave di sessione vincolata.** Il client e il servizio concordano una chiave di sessione vincolata alla sessione, all'organizzazione e alla destinazione, così nulla di ciò che è sigillato per una sessione si apre in un'altra.
+3. **Materiale per ogni comando.** Per ogni comando, il browser sigilla il comando, la sua approvazione e solo i segreti di cui quel comando ha bisogno (l'indirizzo e la chiave SSH della macchina di destinazione, la credenziale del repository). Il servizio li scarta quando il comando termina.
+4. **Output sigillato.** L'output torna sigillato con la stessa chiave di sessione. Il server dell'account e l'edge trasportano solo testo cifrato.
+5. **Limiti.** Una sessione termina dopo 30 minuti di inattività, al massimo dopo 8 ore, e quando la configurazione si blocca nel browser.
 
-Un dettaglio importante ai fini di audit: la stessa identità utente attraversa tutte e tre le fasi (apertura della sessione, concessione della chiave, esecuzione dei comandi). Il server dell'account non inoltra mai la propria credenziale all'executor. Per ogni fase emette un token a vita breve attribuito all'utente reale, e ricontrolla ogni volta l'appartenenza di quell'utente. L'executor verifica qualsiasi token gli venga presentato prima di agire. Una concessione fatta da un utente non può essere usata da un altro.
+I comandi pericolosi portano un'approvazione firmata con la chiave di approvazione del membro per esattamente quel comando, e il servizio esegue ogni approvazione una sola volta. Il lavoro non presidiato, come le routine pianificate e le concessioni agli agenti, riceve solo le macchine e i repository approvati per esso.
 
-La metà `state` di una configurazione (dati di runtime locali all'host) non viaggia mai nel blob di configurazione, quindi non raggiunge mai un executor nemmeno per questa via.
+La stessa identità utente attraversa ogni tratto (apertura della sessione, sigillatura del materiale, esecuzione dei comandi). Il server dell'account non inoltra mai al servizio la propria credenziale. Per ogni tratto emette un token di breve durata attribuito all'utente reale e ricontrolla ogni volta l'appartenenza di quell'utente.
+
+La metà `state` di una configurazione (dati di runtime locali all'host) non arriva mai al servizio.
+
+## Solo macchine note
+
+Il servizio dei comandi rifiuta una macchina senza identità host registrata (`SSH_HOST_KEY_UNPINNED`). Un amministratore la registra una volta: la console web esegue la scansione della chiave host della macchina e l'amministratore conferma l'impronta, oppure `rdc machine scan-keys <machine>` la registra dalla CLI. Una chiave host cambiata viene rifiutata finché un amministratore non conferma la nuova.
+
+## Pass macchina
+
+Le persone e il servizio dei comandi raggiungono le macchine con i pass macchina: certificati SSH di circa 8 ore, firmati da un'autorità detenuta dagli amministratori dell'organizzazione. Le macchine si fidano dell'autorità, non delle singole chiavi. Un membro rimosso perde l'accesso alle macchine alla scadenza del suo pass, o subito tramite l'interruzione di emergenza.
 
 ## Cosa può girare tramite un proxy
 
-Non tutti i comandi hanno senso in remoto. Ogni comando nel contratto porta un flag `proxyCapable`, e l'executor lo impone lato server, indipendentemente da qualsiasi configurazione di policy:
+Non tutti i comandi hanno senso da remoto. Ogni comando del contratto porta un flag `proxyCapable`, e il servizio dei comandi lo applica lato server, indipendentemente da qualsiasi configurazione di policy:
 
 - I **comandi del piano macchina, non interattivi** (deploy, backup, status, logs, e così via) sono abilitati al proxy.
 - I **comandi del piano configurazione** non lo sono: modificano la configurazione, che su questo percorso è compito del browser (la console web li instrada invece al proprio editor di configurazione).
@@ -79,4 +93,5 @@ Ogni comando del piano macchina viene eseguito sulla macchina come un job: un'un
 ## Correlati
 
 - [Console Web](/it/docs/web-console), il client browser costruito su questo modello
-- [Archivio di Configurazione](/it/docs/config-storage), l'archivio zero-knowledge che protegge la CEK
+- [Archivio di Configurazione](/it/docs/config-storage), l'archivio cifrato e le sue chiavi
+- [Modello di sicurezza](/it/docs/security-model), ciò che il servizio dei comandi può vedere e ciò che non può

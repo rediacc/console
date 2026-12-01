@@ -1,8 +1,6 @@
 ---
 title: Stockage de configuration
-description: >-
-  Synchronisation chiffrée côté client des configurations, avec
-  déverrouillage par passkey ou kit de récupération
+description: Synchronisation de configuration chiffrée côté client, avec clés de déverrouillage, clés d'approbation et kit de récupération
 category: Guides
 tags:
   - account
@@ -10,80 +8,106 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "6cb4107b7f2f0e45"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "d7d21ab1892d2c84"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Stockage de configuration
 
-Le stockage de configuration synchronise une configuration CLI entre appareils. Les configurations sont chiffrées sur l'appareil avec une clé de chiffrement de contenu (CEK) que le serveur ne détient jamais. La section [Sécurité](#security) précise exactement contre quoi cela protège, et contre quoi non.
+Le stockage de configuration garde les configurations CLI d'une organisation synchronisées entre appareils et membres de l'équipe. Une clé d'organisation chiffre sur l'appareil les configurations de toutes les équipes, et le serveur ne stocke que du texte chiffré. Le serveur ne détient jamais la clé d'organisation et ne déchiffre donc aucune configuration. La section [Sécurité](#security) précise exactement ce que cela protège et ce qu'il ne protège pas.
 
-## Méthodes de déverrouillage (emplacements de clé)
+## Comment les clés s'articulent
 
-Chaque store possède une seule CEK, enveloppée indépendamment pour chaque méthode de déverrouillage, un peu comme les slots de clé LUKS. N'importe quel emplacement ouvre la même clé, et les emplacements peuvent être ajoutés ou retirés sans avoir à rechiffrer vos données :
+- **Clé d'organisation.** Une clé par organisation ouvre toutes les configurations. Chaque membre détient sa propre copie scellée.
+- **Paire de clés personnelle.** Chaque membre possède une paire de clés personnelle. La clé d'organisation est scellée pour sa moitié publique, et les clés de déverrouillage du membre ouvrent la moitié privée.
+- **Clés de déverrouillage.** Une passkey compatible PRF, ou le code de récupération. N'importe laquelle des clés de déverrouillage d'un membre ouvre la configuration.
+- **Clés d'approbation.** N'importe quelle passkey. Une clé d'approbation signe les approbations de commandes dangereuses et n'ouvre jamais la configuration.
 
-| Méthode | Ce que c'est | Remarques |
-|--------|-----------|-------|
-| **Passkey** | Passkey WebAuthn avec l'extension PRF, sur cet appareil ou sur un téléphone via un code QR | L'option la plus robuste, adossée au matériel |
-| **Kit de récupération** | Un code généré au format `RC1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX`, enregistré sous forme de kit imprimé ou téléchargé | Obligatoire pour chaque membre ; le code n'est affiché que pendant l'enregistrement du kit, conservez donc le kit en lieu sûr |
+## Clés de déverrouillage et clés d'approbation
 
-Un **secret machine** n'est pas un emplacement : il enrôle une machine sans interface (voir [Enrôlement CLI sans interface](#headless-cli-enrollment)) et ne compte pas comme un moyen de déverrouiller le stockage pour une personne.
+| Rôle | Quelles passkeys | Ce qu'elle fait |
+|------|----------------|--------------|
+| **Clé de déverrouillage** | Une passkey capable de produire un secret PRF : une YubiKey ou autre clé de sécurité FIDO2, un téléphone via QR, le trousseau iCloud, Google Password Manager, 1Password | Ouvre la configuration |
+| **Clé d'approbation** | N'importe quelle passkey, Bitwarden compris | Approuve les actions dangereuses par une signature |
+| **Code de récupération** | Un code généré `RC1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX` dans un kit imprimé ou téléchargé | Ouvre la configuration quand aucune passkey n'est à portée de main |
 
-Chaque méthode alimente le même mécanisme : l'emplacement produit un secret qui se combine à un secret détenu par le serveur pour déballer la CEK. Aucune des deux moitiés ne suffit seule, et le secret de l'emplacement n'atteint jamais le serveur. Les deux secrets ont assez d'entropie pour que le serveur, qui détient la clé enveloppée et sa moitié de la clé d'enveloppement, n'ait rien à deviner hors ligne.
+Par défaut, une même passkey remplit les deux rôles quand elle peut déverrouiller. Un membre peut exiger pour lui-même une clé d'approbation distincte, et une organisation peut l'exiger pour tous, afin qu'un ordinateur portable déverrouillé ne suffise jamais à lui seul pour approuver une commande dangereuse.
 
-Les emplacements se gèrent depuis le portail, sur la page Stockage de configuration. Les organisations qui souhaitent un déverrouillage exclusivement matériel peuvent activer la politique **exiger une passkey**, qui refuse et révoque les emplacements non-passkey pour tout le store.
+Chaque membre conserve le code de récupération et ajoute une seconde clé de déverrouillage, par exemple une clé de sécurité en plus du téléphone, pour que la perte d'un appareil ne bloque pas l'accès. Les clés de déverrouillage s'ajoutent et se retirent sur la page Stockage de configuration sans rien rechiffrer. Une organisation qui veut un déverrouillage uniquement matériel active la politique **passkey obligatoire**, qui n'autorise que les passkeys et les codes de récupération.
 
-Le déverrouillage se fait par appareil : vous déverrouillez une fois sur un nouvel appareil, après quoi les opérations CLI quotidiennes (push/pull) fonctionnent sans toucher à une passkey ni saisir de code de récupération.
+Le déverrouillage est propre à chaque appareil : un nouvel appareil se déverrouille une fois, puis les opérations quotidiennes de la CLI fonctionnent sans toucher une passkey ni saisir de code de récupération.
 
 ## Prérequis
 
-- **Authentification à deux facteurs** activée sur votre compte
-- Pour la méthode **passkey** : un fournisseur de passkey avec support PRF, comme une clé de sécurité FIDO2 (ex. YubiKey), iCloud Keychain, Google Password Manager, 1Password ou Dashlane, sur l'appareil ou sur un téléphone via QR
+- **Authentification à deux facteurs** activée sur le compte
+- Une **clé de déverrouillage** : un fournisseur de passkeys avec prise en charge PRF sur l'appareil, ou un téléphone via QR
 - **Navigateur** : Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+
-
-L'exigence PRF ne s'applique qu'à l'emplacement passkey. Le kit de récupération fonctionne avec n'importe quel navigateur pris en charge.
 
 ## Configuration
 
-1. Accédez à **Stockage de configuration** dans la barre latérale, puis cliquez sur **Configurer le stockage de configuration**
-2. La liste de vérification des prérequis vérifie votre navigateur, la 2FA et l'état de la session
-3. Enregistrez une passkey, puis cliquez sur **Créer l'espace de configuration**. Le fournisseur doit prendre en charge PRF : vous touchez votre clé de sécurité deux fois, une fois pour l'enregistrer et une fois pour dériver les clés de chiffrement.
-   - Un **code de récupération** est généré avec le stockage et affiché une seule fois, dans un kit de récupération. Enregistrez le kit avant la création du stockage ; la configuration ne se termine pas sans lui.
-4. La configuration est terminée. La CLI conserve le secret de déverrouillage dans le trousseau de votre système.
-
-Une passkey peut être ajoutée plus tard depuis la page Config Storage.
+1. Ouvrez **Stockage de configuration** dans la barre latérale, puis cliquez sur **Configurer le stockage de configuration**.
+2. La liste des exigences vérifie le navigateur, la 2FA et l'état de la session.
+3. Enregistrez une clé de déverrouillage, puis cliquez sur **Créer le magasin de configuration**. Le navigateur crée la clé d'organisation et la paire de clés personnelle, et scelle les deux avant que quoi que ce soit n'atteigne le serveur.
+4. Enregistrez le **kit de récupération**. La configuration ne se termine pas sans lui.
+5. Ajoutez une seconde clé de déverrouillage, et une clé d'approbation si l'organisation en exige une distincte.
 
 ### Téléphone via QR
 
-Un poste de bureau sans authentificateur PRF local peut utiliser un téléphone : le navigateur affiche un code QR, le téléphone approuve la demande de passkey via WebAuthn hybride, et le résultat PRF déverrouille le stockage comme le ferait une passkey locale. L'emplacement passkey mémorise l'identifiant et le transport avec lesquels il a été enrôlé. Si un résultat PRF ne déballe pas la clé, par exemple parce qu'un téléphone a renvoyé une sortie PRF différente de celle de l'appareil qui a enrôlé la passkey, la page demande d'enrôler de nouveau la passkey au lieu d'afficher une erreur de déchiffrement. Le PRF hybride nécessite iOS 18.4+ ou un Android récent.
+Un poste de bureau sans authentificateur PRF local peut utiliser un téléphone : le navigateur affiche un code QR, le téléphone approuve la demande de passkey via WebAuthn hybride, et le résultat PRF déverrouille comme le ferait une passkey locale. Si un résultat PRF n'ouvre pas la clé, la page demande de réenregistrer la passkey au lieu d'afficher une erreur de déchiffrement. Le PRF hybride nécessite iOS 18.4+ ou un Android récent.
 
 ### Kit de récupération
 
-Chaque membre reçoit un kit de récupération lors de son enrôlement, et la configuration ne se termine pas tant qu'il n'est pas enregistré. Le kit contient le nom du stockage, l'e-mail du compte, la date de création, le code en groupes, un QR du code et les étapes de récupération. Une vérification d'enregistrement demande les 4 derniers caractères du code, ou le scan de son QR, avant de poursuivre l'enrôlement. Il est impossible d'ignorer le kit, et conserver l'exemplaire imprimé en lieu sûr relève de la responsabilité du membre.
-
-- Une **passkey perdue** se récupère avec le kit, puis une nouvelle passkey est enrôlée.
-- Un **kit perdu** est régénéré depuis une passkey fonctionnelle ; l'ancien exemplaire imprimé cesse de fonctionner.
-- **Les deux perdus** : un propriétaire ou un administrateur réajoute le membre par le transfert de membre.
+Chaque membre reçoit un kit de récupération lors de son enrôlement : le nom du magasin, l'e-mail du compte, la date de création, le code en groupes, un QR du code et les étapes de récupération. Un contrôle de sauvegarde demande les 4 derniers caractères du code, ou le scan de son QR, avant que l'enrôlement continue. Un déverrouillage avec le code de récupération avertit chaque membre du magasin, et le membre conserve alors le code ou le remplace.
 
 ### Filet de sécurité
 
-Le serveur refuse de supprimer un emplacement, de retirer un membre ou d'accepter le départ d'un membre lorsque le stockage se retrouverait avec moins de deux détenteurs de clé et sans emplacement de récupération. Un détenteur de clé est un utilisateur distinct disposant d'un emplacement passkey ou de récupération à la génération de clé actuelle ; les secrets machine et les délégations d'agent ne comptent pas. Un exemplaire imprimé perdu est invisible pour le serveur, c'est pourquoi la page Stockage de configuration conseille un second détenteur de clé tant que le stockage n'en a qu'un. Si le dernier détenteur de clé perd à la fois la passkey et le kit, le stockage ne peut pas être récupéré.
+Le serveur refuse de supprimer une clé de déverrouillage, de retirer un membre ou d'accepter le départ d'un membre quand cela laisserait le magasin avec moins de deux détenteurs de clé et sans code de récupération. Les secrets de machine et les délégations aux agents ne comptent pas comme détenteurs de clé. Si le dernier détenteur de clé perd toutes ses clés de déverrouillage et le kit, le magasin est irrécupérable.
 
 ## Compatibilité des fournisseurs PRF
 
-| Fournisseur | Support PRF | Plateformes |
-|----------|:-----------:|-----------|
-| YubiKey / clés de sécurité FIDO2 | ✅ | Windows 11, macOS, Linux |
-| iCloud Keychain | ✅ | macOS 15+, iOS 18+ |
-| Google Password Manager | ✅ | Android |
-| 1Password | ✅ | Android, iOS |
-| Dashlane | ✅ | Multiplateforme |
-| Extension Bitwarden | ❌ | Utilisez une clé matérielle ou un autre fournisseur de passkeys |
-| Windows Hello | ❌ | Non supporté |
+| Fournisseur | Clé de déverrouillage (PRF) | Clé d'approbation | Plateformes |
+|----------|:----------------:|:------------:|-----------|
+| YubiKey / clés de sécurité FIDO2 | ✅ | ✅ | Windows 11, macOS, Linux |
+| Trousseau iCloud | ✅ | ✅ | macOS 15+, iOS 18+ |
+| Google Password Manager | ✅ | ✅ | Android |
+| 1Password | ✅ | ✅ | Android, iOS |
+| Dashlane | ✅ | ✅ | Multiplateforme |
+| Extension Bitwarden | ❌ | ✅ | Multiplateforme |
+| Windows Hello | ❌ | ✅ | Windows |
+
+## Approbations
+
+Une commande dangereuse est une commande qui modifie ou supprime des données sur une machine ou un dépôt.
+
+- **Mode sécurisé (par défaut).** Chaque commande dangereuse demande une pression avec la clé d'approbation. L'approbation couvre exactement cette commande, une seule fois : un paramètre modifié ou une seconde exécution redemande.
+- **Dangerously allow.** Désactivé par défaut ; un propriétaire ou un administrateur de l'organisation l'active pour l'organisation. Un membre l'enclenche ensuite pour 15 minutes à 8 heures avec une approbation. Une bannière reste affichée sur chaque page jusqu'à la fin, et le mode s'arrête plus tôt si la configuration se verrouille.
+- **Demande toujours.** Les modifications des dépôts grand, la suppression de dépôts entiers et toute commande proposée par une IA demandent une approbation dans tous les modes.
+- **Routines planifiées.** Les contrôles de sécurité et de CVE, les sauvegardes et les contrôles de santé s'exécutent d'eux-mêmes uniquement pour les types de correctif qu'un administrateur a approuvés pour eux, sur les machines et dépôts approuvés pour eux. Tout le reste attend une personne.
+
+## Membres
+
+Les membres se gèrent dans **Stockage de configuration → Membres**.
+
+- **Ajouter un membre.** Le nouveau membre crée une paire de clés personnelle dans le navigateur. Le navigateur déverrouillé d'un administrateur lui scelle la clé d'organisation.
+- **Code de vérification.** La page des membres affiche un court code de vérification pour chaque membre, et le membre voit le même code sur sa propre page de clés. Comparer les deux confirme que la clé remise par le serveur est bien celle du membre.
+- **Retirer un membre.** Les clés et les tokens du membre sont supprimés aussitôt (2FA et réauthentification requises). Il ne reçoit rien après le prochain changement de clé.
+
+Les configurations du magasin sont cloisonnées par équipe, et ce cloisonnement est un **contrôle d'accès côté serveur, pas une isolation cryptographique** : une clé d'organisation chiffre les configurations de toutes les équipes, et le serveur fait respecter les équipes qu'un membre peut lire.
+
+## Changement de clé
+
+Changer la clé d'organisation (sur la page Stockage de configuration, ou avec `rdc vault rotate-key`) :
+
+- Scelle automatiquement la nouvelle clé pour chaque membre actuel. Les membres gardent leurs clés de déverrouillage et leur code de récupération et n'ont pas besoin d'une nouvelle invitation.
+- Rechiffre chaque configuration, son historique et sa politique, et remplace le secret propre au serveur.
+- Ne donne rien aux membres retirés.
+- Met fin aux secrets de machine et aux délégations aux agents, qui sont émis de nouveau.
+
+Une organisation peut choisir à la place **réinviter après un changement de clé** : la nouvelle clé va à l'administrateur uniquement, et chaque autre membre rejoint de nouveau par une invitation.
 
 ## Enrôlement CLI sans interface
 
-Une machine sans navigateur (un serveur, un runner CI, un démon executor) peut s'enrôler dans un store existant grâce à un secret machine :
+Une machine sans navigateur (un serveur, un runner CI, un service de commandes auto-hébergé) s'enrôle avec un secret de machine :
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
@@ -92,42 +116,37 @@ rdc vault enable --machine-secret <id>
 
 Prérequis :
 
-- Un **secret machine** créé via le portail (le navigateur détient la clé pendant qu'il l'enveloppe sous le secret, cette étape ne peut donc pas elle-même se faire sans interface). Le portail affiche le secret `RM1-` une seule fois, avec son id ; le secret est limité à l'organisation, à une équipe ou à une configuration
-- Un **token API avec le scope `config:enroll`** pour authentifier l'appel
+- Un **secret de machine** créé sur la page Secrets de machine pendant que le magasin est déverrouillé. Le secret `RM1-` s'affiche une seule fois avec son identifiant, et sa portée est l'organisation, une équipe ou une configuration.
+- Un **token d'API avec la portée `config:enroll`**.
 
-Le secret provient de `REDIACC_MACHINE_SECRET`, sinon de l'entrée standard lorsqu'elle est redirigée, sinon d'une invite masquée ; il n'est jamais un argument de ligne de commande. L'enrôlement est une lecture : le CLI récupère les paramètres KDF publics du secret ainsi que la clé enveloppée, dérive localement le secret d'enveloppement, puis déballe la CEK sur l'appareil. Cela donne à l'appareil la capacité de déchiffrer et de synchroniser la configuration ; cela ne modifie pas le store. Révoquer le secret dans le portail empêche tout nouvel enrôlement avec lui.
+Le secret vient de `REDIACC_MACHINE_SECRET`, sinon de l'entrée standard, sinon d'une invite masquée ; ce n'est jamais un argument de ligne de commande. Un secret de machine agit comme le membre qui l'a créé, et le révoquer sur la page Secrets de machine arrête les nouveaux enrôlements et ses tokens.
 
-## Comment les clés parviennent à votre CLI
+## Comment les clés atteignent la CLI
 
-`rdc vault enable` (et `rdc vault rotate-key`) transmettent le secret de déverrouillage au CLI par l'intermédiaire du serveur de compte. Le CLI et le navigateur ne communiquent jamais directement : cela fonctionne donc de la même façon sur un serveur sans navigateur, sous WSL avec le navigateur côté Windows, ou depuis un téléphone.
+`rdc vault enable` remet une clé d'appareil à la CLI via le serveur de compte. La CLI et le navigateur ne se parlent jamais, si bien que cela fonctionne de la même façon sur un serveur sans navigateur, dans WSL avec le navigateur sous Windows, ou avec un téléphone.
 
-1. Connectez d'abord le CLI avec `rdc auth login`. Le serveur rattache la demande à ce compte.
-2. Le CLI crée une demande de courte durée et affiche un lien ainsi qu'un **code d'appairage** tel que `7KQ2-M9XD-P4RT`. Le lien garde tout ce qu'il transporte après le `#`, que les navigateurs n'envoient jamais à un serveur.
-3. Ouvrez le lien dans n'importe quel navigateur connecté avec le même compte. Une demande issue d'un autre compte est refusée.
-4. Saisissez le code d'appairage affiché dans votre terminal lorsque la page le demande. Le bouton de déverrouillage reste désactivé tant qu'il ne correspond pas.
-5. Déverrouillez avec une passkey (sur cet appareil ou sur un téléphone via QR) ou avec le kit de récupération. Le navigateur scelle la clé pour le CLI, et le serveur relaie un blob qu'il ne peut pas lire.
-6. Le CLI déchiffre le blob, stocke le secret dans le trousseau du système (keyring) et confirme la réussite.
+1. Connectez la CLI avec `rdc auth login`. Le serveur lie la demande à ce compte.
+2. La CLI affiche un lien et un **code d'appairage** tel que `7KQ2-M9XD-P4RT`. Le lien garde ses secrets après le `#`, que les navigateurs n'envoient jamais à un serveur.
+3. Ouvrez le lien dans un navigateur connecté au même compte, et saisissez le code d'appairage affiché dans le terminal.
+4. Déverrouillez avec une clé de déverrouillage. Le navigateur scelle une clé d'appareil pour la CLI, et le serveur relaie un blob qu'il ne peut pas lire.
+5. La CLI stocke la clé d'appareil dans le trousseau du système et signale la réussite.
 
-La demande expire au bout de 10 minutes. Appuyez sur **Ctrl+C** dans le CLI pour l'annuler : le CLI demande au serveur de supprimer le lien, qui cesse aussitôt de fonctionner, et la page indique de relancer la commande. Si cette requête n'aboutit pas, le lien reste utilisable jusqu'à l'expiration de la demande. Si le lien est ouvert après son expiration, ou si une redirection de connexion a supprimé la partie après le `#`, relancez la commande.
-
-Le code d'appairage est dérivé de la clé contenue dans le lien. Si quelqu'un remplace le lien par le sien, le code affiché dans votre terminal ne correspondra pas à celui attendu par la page, et rien n'est libéré.
-
-Cela protège contre la falsification du lien et contre un relais qui remplacerait ou forgerait un blob. Cela ne protège pas contre un serveur qui livrerait un code de page modifié : la page que vous ouvrez est servie par le serveur de compte, et les clés ne sont aussi sûres que ce code. La même confiance s'applique à toutes les pages du portail qui manipulent la clé de configuration.
+La demande expire au bout de 10 minutes, et **Ctrl+C** dans la CLI l'annule. Le code d'appairage est dérivé de la clé contenue dans le lien, de sorte qu'un lien substitué échoue à la comparaison et que rien n'est libéré.
 
 ## Activation et lectures hors ligne
 
-`rdc vault enable` connecte la configuration active au store. Lorsque le store est vide, l'activation **l'amorce à partir de votre configuration locale actuelle** : les ressources locales sont poussées (push) comme première version du store, puis récupérées (pull) pour prouver l'aller-retour. Lorsque le store contient déjà du contenu, l'activation se réconcilie avec lui plutôt que de l'écraser (elle échoue en cas de divergence réelle, sauf si vous passez `--force`).
+`rdc vault enable` relie la configuration active au magasin. Quand le magasin est vide, l'activation l'alimente depuis la configuration locale et la récupère en retour pour prouver l'aller-retour. Quand le magasin a déjà du contenu, l'activation le réconcilie et s'interrompt en cas de divergence réelle, sauf si `--force` est passé.
 
-Une fois activée, la configuration conserve un **cache de lecture** complet, chiffré au repos avec le même mécanisme que n'importe quelle configuration locale, de sorte que le store reste utilisable même lorsque le serveur de compte est inaccessible :
+Une fois activée, la configuration conserve un cache de lecture chiffré :
 
-- **Les lectures fonctionnent hors ligne.** Le contenu en cache est servi avec un avertissement d'obsolescence sur stderr, étiqueté avec la version et l'horodatage mis en cache (`cachedVersion` / `cachedAt`).
-- **Les écritures nécessitent le serveur et échouent proprement.** Il n'existe pas de file d'écriture hors ligne : une écriture qui ne peut pas atteindre le serveur échoue en nommant le serveur concerné. Si une commande d'écriture a réussi, le changement est sur le serveur.
-- **Les modifications concurrentes depuis deux machines** se résolvent par pull-replay-repush : le serveur n'accepte un push que par-dessus la version qu'il remplace, et le push perdant est rejoué sur la copie fraîche, de sorte qu'une modification simultanée ailleurs n'est pas écrasée.
-- **Une configuration locale** (sans bloc `remote`) n'est pas concernée par tout cela et fonctionne entièrement hors ligne.
+- **Les lectures fonctionnent hors ligne**, avec un avertissement d'obsolescence sur stderr indiquant la version et l'heure en cache.
+- **Les écritures exigent le serveur et échouent en mode fermé.** Si une commande d'écriture a réussi, la modification est sur le serveur.
+- **Les modifications concurrentes** depuis deux machines se résolvent par pull, rejeu et push, de sorte qu'une modification simultanée ailleurs n'est pas écrasée.
+- **Une configuration locale** (sans bloc `remote`) fonctionne entièrement hors ligne.
 
-## Ce qui se synchronise
+## Ce qui est synchronisé
 
-Tout dans une configuration se synchronise, y compris l'ID réseau de chaque dépôt, à l'exception de ces champs propres à l'appareil : `schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier`, ainsi que les champs de connexion `account.accountServer` et `account.e2ePublicKey`. La connexion et la déconnexion se font par appareil.
+Tout ce qui se trouve dans une configuration est synchronisé, y compris l'ID réseau de chaque dépôt, sauf ces champs propres à l'appareil : `schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier`, ainsi que les champs de connexion `account.accountServer` et `account.e2ePublicKey`.
 
 ## Versions et restauration
 
@@ -138,72 +157,46 @@ rdc vault versions
 rdc vault restore <version>
 ```
 
-Une restauration publie l'ancien contenu comme une nouvelle version par-dessus la version actuelle ; le numéro de version ne recule jamais. Chaque appareil reçoit le contenu restauré à son prochain pull, et la restauration est enregistrée dans le journal d'audit.
+Une restauration publie l'ancien contenu comme une nouvelle version au-dessus de la version courante, et chaque appareil la reçoit à son prochain pull.
 
-## Rotation de clé
+## Dans le navigateur
 
-Faire tourner la CEK du store la réenveloppe sous une nouvelle génération :
-
-- **Les kits de récupération sont toujours invalidés** par la rotation, générez-en et sauvegardez-en un nouveau ensuite
-- Un emplacement resté sur une ancienne génération est signalé comme obsolète plutôt que d'échouer avec une erreur de déchiffrement obscure
-- Les tokens de configuration des autres membres sont révoqués, et un appareil qui détient encore l'ancienne clé est invité à se réactiver avec `rdc vault enable`
-
-## Gestion des membres
-
-Le stockage de configuration est limité par organisation. Les membres sont gérés via le portail web :
-
-- **Voir les membres** : Stockage de configuration → Membres
-- **Ajouter un membre** : Actuellement via CLI uniquement (interface web prévue)
-- **Supprimer un membre** : Cliquez sur le bouton de suppression sur la page Membres (nécessite 2FA + ré-authentification)
-
-Les protections de sécurité empêchent la suppression du dernier membre actif ou de vous-même.
-
-Les configurations du store sont en outre limitées par équipe, mais cette limitation relève du **contrôle d'accès côté serveur, pas d'un isolement cryptographique** : une seule CEK à l'échelle de l'organisation chiffre les configurations de toutes les équipes, et c'est le serveur qui impose quelles équipes un membre peut lire.
-
-## Secrets machine
-
-La page Secrets machine, à l'adresse **/account/config-storage/machine-secrets**, sert à donner à une machine sans interface, comme un serveur, un runner CI ou un démon d'exécution, l'accès au stockage de configuration sans passkey. Un secret machine agit comme le membre qui l'a créé.
-
-Actions principales :
-
-- **Créer un secret machine** demande une étiquette comme `build-server-1`. Le stockage doit d'abord être déverrouillé, car le navigateur enveloppe la clé sous le nouveau secret. Le secret `RM1-` et la commande d'enrôlement `rdc vault enable --machine-secret <id>` ne sont affichés qu'une fois, et le secret est transmis à la machine par l'entrée standard ou dans `REDIACC_MACHINE_SECRET`, jamais sur la ligne de commande.
-- **Lire la liste.** Les propriétaires et les administrateurs voient tous les secrets machine du stockage, les autres membres voient les leurs, chacun avec sa dernière utilisation et son état actif ou révoqué.
-- **Révoquer** met fin à un secret et aux tokens de configuration créés à partir de lui.
+- La clé d'organisation reste dans un worker d'arrière-plan du navigateur et ne peut pas être exportée. Un seul déverrouillage sert tous les onglets ouverts.
+- Les pages affichent les secrets masqués. Une seule valeur à la fois est révélée, pendant 2 minutes.
+- La configuration se verrouille à la demande, à la déconnexion, ou après la durée d'inactivité choisie par le membre (de 5 minutes à 4 heures, 30 par défaut), plafonnée par le maximum de l'organisation. Un verrouillage met aussi fin aux sessions de commandes et à Dangerously allow.
 
 ## Sécurité
 
-**Ce qui est protégé.** Les configurations stockées sont confidentielles face à une compromission du stockage du serveur et face à un opérateur passif. Chaque blob est lié à son store, sa configuration, son équipe et sa version, si bien que le serveur ne peut pas substituer le blob d'une configuration à celui d'une autre, ni le modifier sans que cela se voie.
+**Ce qui est protégé.** Les configurations stockées restent confidentielles face à une compromission du stockage et du code du serveur : le serveur ne détient ni clé d'organisation, ni secret de déverrouillage, ni clé privée. Chaque configuration est liée à son magasin, son équipe et sa version, si bien que le serveur ne peut pas en échanger ni en modifier une sans être détecté.
 
-**Ce qui n'est pas protégé.** Un opérateur qui sert du code de portail malveillant peut lire la clé dans le navigateur. Un opérateur peut aussi retenir la version la plus récente face à un appareil qui ne l'a jamais vue.
+**Ce qu'aucune conception ne peut empêcher.** Les outils de développement dans le propre navigateur déverrouillé d'une personne, un script qui s'exécute dans la page pendant qu'elle est déverrouillée, une application web malveillante servie par un serveur non fiable et les extensions de navigateur ayant accès à la page.
 
 | Le serveur peut | Le serveur ne peut pas |
 |---|---|
-| Voir les ids de configuration, les équipes, les numéros de version, les horodatages, la taille des blobs, le nombre de champs qu'une configuration engage et le type de chacun, ainsi que les adresses IP des clients | Voir les noms de machines, de dépôts ou de stores (ils sont aveuglés), ni aucune valeur de configuration |
-| Refuser, retarder ou supprimer des configurations et leur historique | Servir le contenu d'une configuration comme s'il s'agissait d'une autre, ou le modifier, sans que l'appareil le détecte |
-| Servir une ancienne version à un appareil qui n'en a jamais vu de plus récente | Servir au CLI une version plus ancienne qu'une autre déjà vue : le CLI la refuse |
+| Voir les identifiants de configuration, les équipes, les numéros de version, les horodatages, les tailles de blob, le nombre et le type des champs, ainsi que les adresses IP des clients | Voir les noms de machines, de dépôts ou de stockages (ils sont masqués) ni aucune valeur de configuration |
+| Refuser, retarder ou supprimer des configurations et leur historique | Servir le contenu d'une configuration pour celui d'une autre, ni le modifier, sans que l'appareil le détecte |
+| Servir une ancienne version à un appareil qui n'en a jamais vu de plus récente | Servir à la CLI une version plus ancienne que celle qu'elle a déjà vue |
 
-Autres garanties :
+Autres garde-fous :
 
-- **Clé divisée** : le déchiffrement nécessite à la fois le secret de l'emplacement (sur l'appareil) et le secret du serveur
-- **La suppression exige la connaissance** : retirer une valeur engagée d'une configuration exige de prouver que cette valeur était connue, si bien qu'un acteur à accès partiel ne peut pas retirer des champs en silence
-- **Jetons rotatifs** : chaque requête fait tourner le jeton de configuration ; un jeton est lié à l'IP de sa première utilisation et expire au bout de 7 jours
-- **Révocation** : supprimer un membre efface d'un coup ses emplacements de clé et ses jetons ; ce qu'il avait déjà récupéré reste sur son appareil, et une rotation de la CEK empêche une clé conservée d'ouvrir des versions ultérieures
+- **Supprimer exige de savoir.** Retirer une valeur validée exige de prouver qu'on connaissait la valeur, de sorte qu'un agent disposant d'un accès partiel ne peut pas supprimer des champs en silence.
+- **Tokens rotatifs.** Chaque requête fait pivoter le token de configuration ; un token est lié à l'adresse IP de sa première utilisation et expire au bout de 7 jours.
+- **Révocation.** Retirer un membre supprime aussitôt ses clés et ses tokens ; ce qu'il a déjà récupéré reste sur son appareil, et le prochain changement de clé empêche une clé conservée d'ouvrir les versions ultérieures.
 
 ## Dépannage
 
 | Erreur | Cause | Solution |
 |-------|-------|-----|
-| PRF not supported | L'authentificateur ne dispose pas de l'extension PRF | Utilisez YubiKey, iCloud Keychain, 1Password, Dashlane ou un téléphone via QR |
-| X25519 not supported | Version du navigateur trop ancienne | Mettez à jour vers Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+ |
-| Already configured | Un stockage existe déjà pour votre organisation | Visitez /account/config-storage pour gérer |
-| Config storage not configured | Le serveur ne dispose pas de stockage blob | Contactez votre administrateur pour configurer R2/RustFS |
-| Token expired | Aucune activité pendant 7 jours, ou la machine a changé de réseau | Renouvelé automatiquement via la connexion ; si aucune connexion n'est enregistrée, exécutez `rdc auth login` ou `rdc vault enable` |
-| Config came back at an older version | Le serveur a renvoyé une copie plus ancienne que celle déjà vue par cet appareil | Rien n'a changé localement ; réessayez, et signalez-le si cela persiste |
-| Cannot remove last member | Verrouillerait le stockage de façon permanente | Ajoutez d'abord un autre membre |
-| Stale slot | L'emplacement date d'avant la dernière rotation de clé | Réajoutez l'emplacement (le kit de récupération doit être régénéré après chaque rotation) |
+| PRF non pris en charge | La passkey ne peut pas produire de secret PRF | L'utiliser comme clé d'approbation ; déverrouiller avec un fournisseur PRF ou un téléphone via QR |
+| X25519 non pris en charge | Version du navigateur trop ancienne | Passer à Chrome 133+, Edge 133+, Firefox 130+ ou Safari 17+ |
+| Déjà configuré | Un magasin existe pour l'organisation | Le gérer sur /account/config-storage |
+| Token expiré | Aucune activité pendant 7 jours, ou la machine a changé de réseau | Renouvelé via la connexion ; sinon, exécuter `rdc auth login` ou `rdc vault enable` |
+| La configuration est revenue dans une version plus ancienne | Le serveur a renvoyé une copie plus ancienne que celle que cet appareil avait déjà vue | Réessayer, et le signaler si cela persiste |
+| Impossible de retirer le dernier membre | Cela verrouillerait le magasin définitivement | Ajouter d'abord un autre membre |
+| Approbation refusée | La commande a changé après l'approbation, ou l'approbation a déjà été utilisée | Relancer la commande et l'approuver |
 
 ## Voir aussi
 
-- [Modèle de sécurité](/fr/docs/security-model), qui peut voir quoi, portée des clés, agents et ce qui est récupérable
-- [Console Web](/fr/docs/web-console), déverrouiller le store dans le navigateur pour exécuter des commandes
-- [Proxy et executor](/fr/docs/proxy-and-executor), comment la clé déverrouillée est accordée à un executor
+- [Modèle de sécurité](/fr/docs/security-model), qui peut voir quoi, portée des clés, approbations et récupération
+- [Console web](/fr/docs/web-console), déverrouillage dans le navigateur et exécution de commandes
+- [Proxy et Executor](/fr/docs/proxy-and-executor), comment le service de commandes exécute une commande

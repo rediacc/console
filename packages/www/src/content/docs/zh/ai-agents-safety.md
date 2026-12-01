@@ -10,8 +10,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "43350a2e682cebcc"
-sourceCommit: "cc655e698ed2c42faef5311e268425c04997f243"
+sourceHash: "44e2f62ba6c7a633"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 当 Claude Code、Cursor、Gemini CLI、Copilot CLI 或其他任何 AI 编程助手驱动 `rdc` 时，CLI 对其的处理方式与坐在键盘前的人类不同。本页说明智能体能做什么、不能做什么，以及即使智能体试图绕过防护机制，这些机制依然有效的原因。
@@ -196,7 +196,7 @@ rdc config audit verify
 
 智能体防护机制是**行为性的，而非密码学性的**。在与配置文件相同的 UID 下运行的有意或经过指示的智能体，始终可以执行 `cat ~/.config/rediacc/rediacc.json` 并读取明文，因为该文件对进程是可读的。
 
-如需真正的密码学强制，请使用[加密配置存储](/zh/docs/config-storage)：密钥存储在服务器端，每个敏感字段携带字段级别的 HMAC 承诺，账户 Worker 会拒绝 `--current` 前提条件与存储哈希不匹配的写入。服务器永远不会看到明文（零知识），但门控仍然被强制执行。
+如需真正的密码学强制，请使用[加密配置存储](/zh/docs/config-storage)：机密以加密形式存放在服务器上，每个敏感字段都带有逐字段的 HMAC 承诺，账户 worker 会拒绝 `--current` 前置条件与已存储内容哈希不匹配的写入。服务器永远看不到明文（零知识），却会强制执行这道关卡。
 
 本地文件：简单的路也是安全的。远程存储：困难的路也是加密困难的。
 

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 3
 language: tr
-sourceHash: "5f395e4ab150a0bd"
-sourceCommit: "c477e296238c19495f4a07ef6c5a62f15e942f90"
+sourceHash: "2450a52d31a9e19c"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Bir Rediacc hesabı oluşturduğunuzda bir veri bölgesi seçersiniz. Tüm verileriniz o bölgede kalır. Bu seçim kalıcıdır ve kayıt sonrasında değiştirilemez. Geçiş yolu yoktur. Verilerinizin yasal olarak nerede bulunması gerektiğine göre seçin, bugün sunucularınızın nerede olduğuna göre değil.
@@ -71,7 +71,7 @@ Ayrıntılı GDPR eşlemesi için [GDPR Uyumluluğu](/tr/docs/legal-gdpr) sayfas
 
 R2'de depolanan yapılandırma blob'ları, yüklenmeden önce X25519 anahtar değişimi ve AES-256-GCM kullanılarak istemci tarafında şifrelenir. Sunucu yalnızca şifreli metni tutar. Ne Rediacc ne de herhangi bir altyapı sağlayıcısı yapılandırma verilerinizi okuyabilir.
 
-Anahtarlar, PRF uzantılı bir geçiş anahtarından türetilir. Sunucu, anahtar türetmeye katılan sunucu tarafı bir sır saklar; ancak geçiş anahtarı tek başına veya sunucu sırrı tek başına verilerin şifresini çözemez.
+Tek bir kuruluş anahtarı tüm yapılandırmaları şifreler ve her üye onu kendi passkey'i veya kurtarma koduyla açar. Sunucu bu anahtara hiç sahip olmaz, bu yüzden verileri çözemez.
 
 Şifreleme mimarisinin ayrıntıları için [Yapılandırma Depolama](/tr/docs/config-storage) sayfasına bakın.
 

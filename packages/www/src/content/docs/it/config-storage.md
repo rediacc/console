@@ -1,6 +1,6 @@
 ---
 title: Archivio di Configurazione
-description: Sincronizzazione cifrata lato client della configurazione con sblocco tramite passkey o kit di recupero
+description: Sincronizzazione cifrata lato client della configurazione con chiavi di sblocco, chiavi di approvazione e kit di recupero
 category: Guides
 tags:
   - account
@@ -8,80 +8,106 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "6cb4107b7f2f0e45"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "d7d21ab1892d2c84"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Archivio di Configurazione
 
-L'archivio di configurazione sincronizza una configurazione CLI tra dispositivi. Le configurazioni sono cifrate sul dispositivo con una chiave di cifratura del contenuto (CEK) che il server non possiede mai. La sezione [Sicurezza](#security) indica esattamente da cosa questo protegge e da cosa no.
+L'archivio di configurazione mantiene sincronizzate le configurazioni CLI di un'organizzazione tra dispositivi e membri del team. Una chiave dell'organizzazione cifra sul dispositivo le configurazioni di tutti i team, e il server conserva solo testo cifrato. Il server non detiene mai la chiave dell'organizzazione, quindi non decifra mai una configurazione. La sezione [Sicurezza](#security) spiega esattamente da cosa questo protegge e da cosa no.
 
-## Metodi di sblocco (slot delle chiavi)
+## Come si combinano le chiavi
 
-C'è una sola CEK per archivio, avvolta indipendentemente per ciascun metodo di sblocco, in modo simile agli slot delle chiavi di LUKS. Ogni singolo slot apre la stessa chiave, e gli slot possono essere aggiunti o rimossi senza dover ricifrare i dati:
+- **Chiave dell'organizzazione.** Una chiave per organizzazione apre tutte le configurazioni. Ogni membro ha la propria copia sigillata.
+- **Coppia di chiavi personale.** Ogni membro ha una coppia di chiavi personale. La chiave dell'organizzazione è sigillata con la sua metà pubblica, e le chiavi di sblocco del membro aprono la metà privata.
+- **Chiavi di sblocco.** Una passkey con supporto PRF, oppure il codice di recupero. Una qualsiasi delle chiavi di sblocco di un membro apre la configurazione.
+- **Chiavi di approvazione.** Qualsiasi passkey. Una chiave di approvazione firma le approvazioni dei comandi pericolosi e non apre mai la configurazione.
 
-| Metodo | Cos'è | Note |
-|--------|-----------|-------|
-| **Passkey** | Passkey WebAuthn con estensione PRF, su questo dispositivo o su uno smartphone tramite codice QR | L'opzione più solida; basata su hardware |
-| **Kit di recupero** | Un codice generato nel formato `RC1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX`, salvato come kit stampato o scaricato | Obbligatorio per ogni membro; il codice viene mostrato solo mentre il kit viene salvato, quindi conserva il kit in un posto sicuro |
+## Chiavi di sblocco e chiavi di approvazione
 
-Un **segreto macchina** non è uno slot: serve a registrare una macchina headless (vedi [Iscrizione CLI headless](#headless-cli-enrollment)) e non conta come modo per sbloccare l'archivio per una persona.
+| Ruolo | Quali passkey | Cosa fa |
+|------|----------------|--------------|
+| **Chiave di sblocco** | Una passkey in grado di produrre un segreto PRF: una YubiKey o altra chiave di sicurezza FIDO2, uno smartphone tramite QR, il Portachiavi iCloud, Google Password Manager, 1Password | Apre la configurazione |
+| **Chiave di approvazione** | Qualsiasi passkey, Bitwarden incluso | Approva le azioni pericolose con una firma |
+| **Codice di recupero** | Un codice generato `RC1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX` in un kit stampato o scaricato | Apre la configurazione quando non c'è nessuna passkey a portata di mano |
 
-Ogni metodo alimenta la stessa pipeline: lo slot produce un segreto che si combina con un segreto conservato dal server per sbloccare la CEK. Nessuna delle due metà da sola è sufficiente, e il segreto dello slot non raggiunge mai il server. Entrambi i segreti hanno entropia sufficiente, quindi il server, che conserva la chiave avvolta e la sua metà della chiave di avvolgimento, non ha nulla da indovinare offline.
+Per impostazione predefinita una passkey svolge entrambi i compiti quando può sbloccare. Un membro può richiedere per sé una chiave di approvazione separata, e un'organizzazione può richiederla a tutti, così un laptop sbloccato da solo non approva mai un comando pericoloso.
 
-Gli slot si gestiscono dal portale, nella pagina Archivio di Configurazione. Le organizzazioni che vogliono uno sblocco solo hardware possono attivare la policy **richiedi passkey**, che rifiuta e revoca gli slot non-passkey per l'intero archivio.
+Ogni membro conserva il codice di recupero e aggiunge una seconda chiave di sblocco, per esempio una chiave di sicurezza accanto allo smartphone, in modo che perdere un dispositivo non significhi restare bloccati fuori. Le chiavi di sblocco si aggiungono e si rimuovono dalla pagina Archivio di Configurazione senza ricifrare nulla. Un'organizzazione che vuole lo sblocco solo con hardware abilita la policy **passkey obbligatoria**, che ammette soltanto passkey e codici di recupero.
 
-Lo sblocco è per dispositivo: sblocchi una volta su un nuovo dispositivo, dopodiché le operazioni CLI quotidiane (push/pull) funzionano senza toccare una passkey o digitare un codice di recupero.
+Lo sblocco è per dispositivo: un nuovo dispositivo si sblocca una volta, e da quel momento le operazioni quotidiane della CLI funzionano senza toccare una passkey né digitare un codice di recupero.
 
 ## Prerequisiti
 
-- **Autenticazione a due fattori** abilitata sull'account
-- Per il metodo **passkey**: un provider di passkey con supporto PRF, ad esempio una chiave di sicurezza FIDO2 (come YubiKey), iCloud Keychain, Google Password Manager, 1Password o Dashlane, sul dispositivo o su uno smartphone tramite QR
+- **Autenticazione a due fattori** attiva sull'account
+- Una **chiave di sblocco**: un provider di passkey con supporto PRF sul dispositivo, oppure uno smartphone tramite QR
 - **Browser**: Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+
-
-Il requisito PRF si applica solo allo slot passkey. Il kit di recupero funziona con qualsiasi browser supportato.
 
 ## Configurazione
 
-1. Vai ad **Archivio di Configurazione** nella barra laterale, poi fai clic su **Configura Archivio di Configurazione**
-2. La checklist dei requisiti verifica il browser, il 2FA e lo stato della sessione
-3. Registra una passkey, poi fai clic su **Crea archivio di configurazione**. Il provider deve supportare PRF: tocchi la chiave di sicurezza due volte, una per registrarla e una per derivare le chiavi di cifratura.
-   - Un **codice di recupero** viene generato insieme all'archivio e mostrato una sola volta, in un kit di recupero. Salva il kit prima che l'archivio venga creato; la configurazione non si completa senza di esso.
-4. Configurazione completata. La CLI conserva il segreto di sblocco nel portachiavi del sistema operativo.
-
-Puoi aggiungere una passkey in seguito dalla pagina Config Storage.
+1. Apri **Archivio di Configurazione** nella barra laterale, poi fai clic su **Configura Archivio di Configurazione**.
+2. La checklist dei requisiti verifica il browser, la 2FA e lo stato della sessione.
+3. Registra una chiave di sblocco, poi fai clic su **Crea archivio di configurazione**. Il browser crea la chiave dell'organizzazione e la coppia di chiavi personale e sigilla entrambe prima che qualsiasi cosa raggiunga il server.
+4. Salva il **kit di recupero**. La configurazione non si completa senza.
+5. Aggiungi una seconda chiave di sblocco e, se l'organizzazione ne richiede una separata, una chiave di approvazione.
 
 ### Smartphone tramite QR
 
-Un desktop senza autenticatore PRF locale può usare uno smartphone: il browser mostra un codice QR, lo smartphone approva la richiesta di passkey tramite WebAuthn ibrido e il risultato PRF sblocca l'archivio come farebbe una passkey locale. Lo slot passkey ricorda la credenziale e il trasporto con cui è stato registrato. Se un risultato PRF non riesce a sbloccare la chiave, ad esempio perché uno smartphone ha restituito un output PRF diverso da quello del dispositivo che ha registrato la passkey, la pagina chiede di registrare di nuovo la passkey invece di segnalare un errore di decifratura. Il PRF ibrido richiede iOS 18.4+ o un Android recente.
+Un desktop senza autenticatore PRF locale può usare uno smartphone: il browser mostra un codice QR, lo smartphone approva la richiesta della passkey tramite WebAuthn hybrid, e il risultato PRF sblocca come farebbe una passkey locale. Se un risultato PRF non apre la chiave, la pagina chiede di registrare di nuovo la passkey invece di segnalare un errore di decifratura. Il PRF hybrid richiede iOS 18.4+ o un Android recente.
 
 ### Kit di recupero
 
-Ogni membro riceve un kit di recupero al momento della registrazione, e la configurazione non si completa finché non è salvato. Il kit contiene il nome dell'archivio, l'email dell'account, la data di creazione, il codice a gruppi, un QR del codice e i passaggi di recupero. Un controllo di salvataggio chiede gli ultimi 4 caratteri del codice, o la scansione del suo QR, prima di proseguire con la registrazione. Non c'è modo di saltare il kit, e conservare la copia stampata al sicuro è responsabilità del membro.
-
-- Una **passkey persa** si recupera con il kit, poi si registra una nuova passkey.
-- Un **kit perso** si rigenera da una passkey funzionante; la vecchia copia stampata smette di funzionare.
-- **Entrambi persi**: un proprietario o un amministratore aggiunge di nuovo il membro tramite il passaggio di consegne dei membri.
+Ogni membro riceve un kit di recupero all'iscrizione: il nome dell'archivio, l'email dell'account, la data di creazione, il codice in gruppi, un QR del codice e i passaggi di recupero. Un controllo di salvataggio chiede gli ultimi 4 caratteri del codice, o la scansione del suo QR, prima di proseguire con l'iscrizione. Uno sblocco con il codice di recupero avvisa ogni membro dell'archivio, e il membro poi conserva il codice o lo sostituisce.
 
 ### Rete di sicurezza
 
-Il server rifiuta di eliminare uno slot, rimuovere un membro o accettare l'uscita di un membro se l'archivio rimarrebbe con meno di due titolari di chiave e senza slot di recupero. Un titolare di chiave è un utente distinto con uno slot passkey o di recupero alla generazione di chiave corrente; i segreti macchina e le deleghe agli agenti non contano. Una copia stampata persa è invisibile al server, quindi la pagina Archivio di Configurazione consiglia un secondo titolare di chiave finché l'archivio ne ha uno solo. Se l'ultimo titolare di chiave perde sia la passkey sia il kit, l'archivio non può essere recuperato.
+Il server rifiuta di eliminare una chiave di sblocco, rimuovere un membro o accettare l'uscita di un membro quando l'archivio resterebbe con meno di due detentori di chiave e senza codice di recupero. I segreti di macchina e le concessioni agli agenti non contano come detentori di chiave. Se l'ultimo detentore di chiave perde tutte le chiavi di sblocco e il kit, l'archivio non è recuperabile.
 
 ## Compatibilità dei Provider PRF
 
-| Provider | Supporto PRF | Piattaforme |
-|----------|:-----------:|-----------|
-| YubiKey / chiavi di sicurezza FIDO2 | ✅ | Windows 11, macOS, Linux |
-| iCloud Keychain | ✅ | macOS 15+, iOS 18+ |
-| Google Password Manager | ✅ | Android |
-| 1Password | ✅ | Android, iOS |
-| Dashlane | ✅ | Multipiattaforma |
-| Estensione Bitwarden | ❌ | Usa una chiave hardware o un altro provider di passkey |
-| Windows Hello | ❌ | Non supportato |
+| Provider | Chiave di sblocco (PRF) | Chiave di approvazione | Piattaforme |
+|----------|:----------------:|:------------:|-----------|
+| YubiKey / chiavi di sicurezza FIDO2 | ✅ | ✅ | Windows 11, macOS, Linux |
+| Portachiavi iCloud | ✅ | ✅ | macOS 15+, iOS 18+ |
+| Google Password Manager | ✅ | ✅ | Android |
+| 1Password | ✅ | ✅ | Android, iOS |
+| Dashlane | ✅ | ✅ | Multipiattaforma |
+| Estensione Bitwarden | ❌ | ✅ | Multipiattaforma |
+| Windows Hello | ❌ | ✅ | Windows |
+
+## Approvazioni
+
+Un comando pericoloso è uno che modifica o elimina dati su una macchina o un repository.
+
+- **Modalità sicura (predefinita).** Ogni comando pericoloso chiede un tocco con la chiave di approvazione. L'approvazione copre esattamente quel comando, una sola volta: un parametro cambiato o una seconda esecuzione chiede di nuovo.
+- **Dangerously allow.** Disattivato per impostazione predefinita; un proprietario o amministratore dell'organizzazione lo abilita per l'organizzazione. Un membro lo attiva poi per un periodo da 15 minuti a 8 ore con un'approvazione. Un banner resta in ogni pagina fino alla fine, e termina prima se la configurazione si blocca.
+- **Chiede sempre.** Le modifiche ai repository grand, l'eliminazione di interi repository e ogni comando proposto da un'IA chiedono approvazione in ogni modalità.
+- **Routine pianificate.** I controlli di sicurezza e CVE, i backup e i controlli di salute vengono eseguiti da soli solo per i tipi di correzione che un amministratore ha approvato per essi, sulle macchine e sui repository approvati per essi. Tutto il resto attende una persona.
+
+## Membri
+
+I membri si gestiscono in **Archivio di Configurazione → Membri**.
+
+- **Aggiungere un membro.** Il nuovo membro crea una coppia di chiavi personale nel browser. Il browser sbloccato di un amministratore le sigilla la chiave dell'organizzazione.
+- **Codice di verifica.** La pagina dei membri mostra un breve codice di verifica per ogni membro, e il membro vede lo stesso codice nella propria pagina delle chiavi. Confrontare i due conferma che la chiave consegnata dal server è quella del membro stesso.
+- **Rimuovere un membro.** Le chiavi e i token del membro vengono eliminati subito (richiede 2FA e riautenticazione). Dopo il prossimo cambio di chiave non riceve nulla.
+
+Le configurazioni nell'archivio sono delimitate per team, e questa delimitazione è **controllo degli accessi lato server, non isolamento crittografico**: una chiave dell'organizzazione cifra le configurazioni di tutti i team, e il server fa rispettare quali team un membro può leggere.
+
+## Cambio di chiave
+
+Cambiare la chiave dell'organizzazione (dalla pagina Archivio di Configurazione, o con `rdc vault rotate-key`):
+
+- Sigilla la nuova chiave per ogni membro attuale in automatico. I membri mantengono le loro chiavi di sblocco e il codice di recupero e non hanno bisogno di un nuovo invito.
+- Ricifra ogni configurazione, la sua cronologia e la sua policy, e sostituisce il segreto del server stesso.
+- Non dà nulla ai membri rimossi.
+- Termina i segreti di macchina e le concessioni agli agenti, che vengono emessi di nuovo.
+
+Un'organizzazione può scegliere invece di **reinvitare dopo un cambio di chiave**: la nuova chiave va solo all'amministratore, e ogni altro membro si unisce di nuovo tramite un invito.
 
 ## Iscrizione CLI headless
 
-Una macchina senza browser (un server, un runner CI, un daemon executor) può iscriversi a un archivio esistente con un segreto macchina:
+Una macchina senza browser (un server, un runner CI, un servizio dei comandi self-hosted) si iscrive con un segreto di macchina:
 
 ```bash
 export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
@@ -90,42 +116,37 @@ rdc vault enable --machine-secret <id>
 
 Requisiti:
 
-- Un **segreto macchina** generato tramite il portale (il browser detiene la chiave mentre la avvolge con il segreto, quindi questo passaggio non può essere headless di per sé). Il portale mostra il segreto `RM1-` una sola volta, insieme al suo id; il segreto ha come ambito l'organizzazione, un team o una singola configurazione
-- Un **token API con lo scope `config:enroll`** per autenticare la chiamata
+- Un **segreto di macchina** generato nella pagina Segreti di macchina mentre l'archivio è sbloccato. Il segreto `RM1-` viene mostrato una sola volta insieme al suo id, e ha come ambito l'organizzazione, un team o una configurazione.
+- Un **token API con l'ambito `config:enroll`**.
 
-Il segreto proviene da `REDIACC_MACHINE_SECRET`, altrimenti dallo standard input quando è in pipe, altrimenti da un prompt nascosto; non è mai un argomento della riga di comando. L'iscrizione è una lettura: la CLI recupera i parametri KDF pubblici del segreto e la chiave avvolta, deriva localmente il segreto di avvolgimento e sblocca la CEK sul dispositivo. Concede al dispositivo la capacità di decifrare e sincronizzare la configurazione; non modifica l'archivio. La revoca del segreto nel portale blocca nuove iscrizioni con esso.
+Il segreto viene da `REDIACC_MACHINE_SECRET`, altrimenti dallo standard input, altrimenti da un prompt nascosto; non è mai un argomento della riga di comando. Un segreto di macchina agisce come il membro che lo ha generato, e revocarlo nella pagina Segreti di macchina ferma le nuove iscrizioni e i suoi token.
 
-## Come le chiavi raggiungono la tua CLI
+## Come le chiavi raggiungono la CLI
 
-`rdc vault enable` (e `rdc vault rotate-key`) consegnano alla CLI il segreto di sblocco tramite il server dell'account. La CLI e il browser non comunicano mai direttamente, quindi il procedimento funziona allo stesso modo su un server senza browser, in WSL con il browser su Windows o da uno smartphone.
+`rdc vault enable` consegna una chiave di dispositivo alla CLI tramite il server dell'account. La CLI e il browser non si parlano mai, quindi funziona allo stesso modo su un server senza browser, in WSL con il browser su Windows o con uno smartphone.
 
-1. Accedi prima con la CLI usando `rdc auth login`. Il server associa la richiesta a quell'account.
-2. La CLI crea una richiesta di breve durata e stampa un link e un **codice di abbinamento** come `7KQ2-M9XD-P4RT`. Il link conserva tutto ciò che trasporta dopo il `#`, che i browser non inviano mai a un server.
-3. Apri il link in un browser qualsiasi con accesso allo stesso account. Una richiesta proveniente da un altro account viene rifiutata.
-4. Digita il codice di abbinamento mostrato nel terminale quando la pagina lo chiede. Il pulsante di sblocco resta disattivato finché il codice non corrisponde.
-5. Sblocca con una passkey (su questo dispositivo o su uno smartphone tramite QR) o con il kit di recupero. Il browser sigilla la chiave per la CLI e il server inoltra un blob che non può leggere.
-6. La CLI decifra il blob, salva il segreto nel portachiavi del sistema operativo (keyring) e segnala il successo.
+1. Accedi alla CLI con `rdc auth login`. Il server lega la richiesta a quell'account.
+2. La CLI stampa un link e un **codice di abbinamento** come `7KQ2-M9XD-P4RT`. Il link tiene i suoi segreti dopo il `#`, che i browser non inviano mai a un server.
+3. Apri il link in un browser con accesso allo stesso account e digita il codice di abbinamento mostrato nel terminale.
+4. Sblocca con una chiave di sblocco. Il browser sigilla una chiave di dispositivo per la CLI, e il server inoltra un blob che non può leggere.
+5. La CLI salva la chiave di dispositivo nel portachiavi del sistema operativo e segnala il successo.
 
-La richiesta scade dopo 10 minuti. Premi **Ctrl+C** nella CLI per annullarla: la CLI chiede al server di eliminare il link, che smette subito di funzionare, e la pagina chiede di eseguire di nuovo il comando. Se questa richiesta non arriva, il link resta utilizzabile fino alla scadenza della richiesta. Se il link viene aperto dopo la scadenza, o se un reindirizzamento di login ha eliminato la parte dopo il `#`, esegui di nuovo il comando.
-
-Il codice di abbinamento deriva dalla chiave contenuta nel link. Se qualcuno sostituisce il link con uno proprio, il codice mostrato nel terminale non corrisponderà a quello atteso dalla pagina, e quindi non viene rilasciato nulla.
-
-Questo protegge dalla manomissione del link e da un relay che sostituisca o falsifichi un blob. Non protegge da un server che distribuisca codice di pagina modificato: la pagina che apri è servita dal server dell'account, e le chiavi sono sicure quanto quel codice. Lo stesso livello di fiducia vale per ogni pagina del portale che gestisce la chiave di configurazione.
+La richiesta scade dopo 10 minuti, e **Ctrl+C** nella CLI la annulla. Il codice di abbinamento deriva dalla chiave contenuta nel link, quindi un link sostituito fallisce il confronto e nulla viene rilasciato.
 
 ## Abilitazione e letture offline
 
-`rdc vault enable` collega la configurazione attiva all'archivio. Quando l'archivio è vuoto, l'abilitazione **lo inizializza a partire dalla configurazione locale corrente**: le risorse locali vengono inviate (push) come prima versione dell'archivio, quindi recuperate (pull) per verificare il ciclo completo. Quando l'archivio contiene già dei dati, l'abilitazione si riconcilia con esso invece di sovrascriverlo (si interrompe in caso di divergenza reale, a meno che non venga passato `--force`).
+`rdc vault enable` collega la configurazione attiva all'archivio. Quando l'archivio è vuoto, l'abilitazione lo popola dalla configurazione locale e la scarica di nuovo per provare l'intero percorso. Quando l'archivio ha già contenuto, l'abilitazione si riconcilia con esso e si interrompe davanti a una vera divergenza, a meno che non venga passato `--force`.
 
-Una volta abilitata, la configurazione mantiene una **cache di lettura** completa, cifrata a riposo con lo stesso meccanismo di qualsiasi configurazione locale, così l'archivio resta utilizzabile anche quando il server dell'account non è raggiungibile:
+Una volta abilitata, la configurazione mantiene una cache di lettura cifrata:
 
-- **Le letture funzionano offline.** Il contenuto in cache viene servito con un avviso di obsolescenza su stderr, etichettato con la versione e il timestamp memorizzati in cache (`cachedVersion` / `cachedAt`).
-- **Le scritture richiedono il server e falliscono in modo sicuro.** Non esiste una coda di scrittura offline: una scrittura che non riesce a raggiungere il server fallisce indicando il server. Se un comando di scrittura ha avuto successo, la modifica è presente sul server.
-- **Le modifiche concorrenti da due macchine** si risolvono tramite pull-replay-repush: il server accetta un push solo sopra la versione che sostituisce, e il push perdente viene rieseguito sulla copia aggiornata, così una modifica simultanea altrove non viene sovrascritta.
-- **Una configurazione locale** (senza blocco `remote`) non è interessata da nulla di tutto ciò e funziona interamente offline.
+- **Le letture funzionano offline**, con un avviso di obsolescenza su stderr che indica la versione e l'ora in cache.
+- **Le scritture richiedono il server e falliscono in modo chiuso.** Se un comando di scrittura è riuscito, la modifica è sul server.
+- **Le modifiche concorrenti** da due macchine si risolvono con pull, riesecuzione e push, quindi una modifica simultanea altrove non viene sovrascritta.
+- **Una configurazione locale** (senza blocco `remote`) funziona completamente offline.
 
 ## Cosa viene sincronizzato
 
-Tutto in una configurazione viene sincronizzato, incluso l'ID di rete di ogni repository, tranne questi campi locali del dispositivo: `schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier`, e i campi di accesso `account.accountServer` e `account.e2ePublicKey`. L'accesso e la disconnessione sono per dispositivo.
+Tutto ciò che è in una configurazione viene sincronizzato, compreso l'ID di rete di ogni repository, tranne questi campi locali al dispositivo: `schemaVersion`, `version`, `remote`, `encryption`, `renetPath`, `credentials.masterPasswordVerifier` e i campi di accesso `account.accountServer` e `account.e2ePublicKey`.
 
 ## Versioni e ripristino
 
@@ -136,72 +157,46 @@ rdc vault versions
 rdc vault restore <version>
 ```
 
-Un ripristino pubblica il vecchio contenuto come nuova versione sopra quella corrente; il numero di versione non torna mai indietro. Ogni dispositivo riceve il contenuto ripristinato al pull successivo, e il ripristino viene registrato nel log di audit.
+Un ripristino pubblica il vecchio contenuto come nuova versione sopra quella corrente, e ogni dispositivo la riceve al successivo pull.
 
-## Rotazione delle chiavi
+## Nel browser
 
-Ruotare la CEK dell'archivio la riavvolge con una nuova generazione:
-
-- I **kit di recupero vengono sempre invalidati** dalla rotazione: generane e salvane uno nuovo subito dopo
-- Uno slot rimasto indietro a una generazione precedente viene segnalato come obsoleto invece di fallire con un errore di decifratura poco chiaro
-- I token di configurazione degli altri membri vengono revocati, e a un dispositivo che detiene ancora la vecchia chiave viene chiesto di riabilitarsi con `rdc vault enable`
-
-## Gestione dei Membri
-
-L'archivio di configurazione ha scope per organizzazione. I membri vengono gestiti tramite il portale web:
-
-- **Visualizza i membri**: Archivio di Configurazione > Membri
-- **Aggiungi un membro**: attualmente solo tramite CLI (UI web pianificata)
-- **Rimuovi un membro**: fai clic sul pulsante di rimozione nella pagina Membri (richiede 2FA + ri-autenticazione)
-
-Le protezioni di sicurezza impediscono di rimuovere l'ultimo membro attivo o di rimuovere se stessi.
-
-Le configurazioni nell'archivio sono inoltre delimitate per team, ma questa delimitazione è un **controllo di accesso lato server, non un isolamento crittografico**: un'unica CEK a livello di organizzazione cifra le configurazioni di tutti i team, ed è il server a imporre quali team un membro può leggere.
-
-## Segreti macchina
-
-La pagina Segreti macchina, su **/account/config-storage/machine-secrets**, serve a dare a una macchina senza interfaccia, come un server, un runner CI o un demone esecutore, l'accesso all'archivio di configurazione senza passkey. Un segreto macchina agisce come il membro che lo ha creato.
-
-Azioni principali:
-
-- **Crea segreto macchina** richiede un'etichetta come `build-server-1`. L'archivio deve prima essere sbloccato, perché il browser incapsula la chiave sotto il nuovo segreto. Il segreto `RM1-` e il comando di registrazione `rdc vault enable --machine-secret <id>` vengono mostrati una sola volta, e il segreto viene passato alla macchina tramite stdin o in `REDIACC_MACHINE_SECRET`, mai sulla riga di comando.
-- **Leggere l'elenco.** Proprietari e amministratori vedono tutti i segreti macchina dell'archivio, gli altri membri vedono i propri, ciascuno con l'ultimo utilizzo e lo stato attivo o revocato.
-- **Revoca** termina un segreto e i token di configurazione creati da esso.
+- La chiave dell'organizzazione resta dentro un worker in background del browser e non può essere esportata. Un solo sblocco serve tutte le schede aperte.
+- Le pagine mostrano i segreti mascherati. Viene rivelato un solo valore alla volta, per 2 minuti.
+- La configurazione si blocca a richiesta, all'uscita dall'account o dopo il tempo di inattività scelto dal membro (da 5 minuti a 4 ore, 30 per impostazione predefinita), entro il massimo fissato dall'organizzazione. Un blocco termina anche le sessioni di comandi e Dangerously allow.
 
 ## Sicurezza
 
-**Cosa è protetto.** Le configurazioni archiviate sono confidenziali rispetto a una compromissione dello storage del server e rispetto a un operatore passivo. Ogni blob è vincolato al proprio archivio, configurazione, team e versione, quindi il server non può scambiare il blob di una configurazione con quello di un'altra né alterarlo senza che venga rilevato.
+**Cosa è protetto.** Le configurazioni memorizzate restano riservate in caso di compromissione dello storage e del codice del server: il server non ha né la chiave dell'organizzazione, né un segreto di sblocco, né una chiave privata. Ogni configurazione è legata al proprio archivio, al team e alla versione, quindi il server non può sostituirne o alterarne una senza essere scoperto.
 
-**Cosa non è protetto.** Un operatore che serve codice malevolo del portale può leggere la chiave nel browser. Un operatore può anche negare la versione più recente a un dispositivo che non l'ha mai vista.
+**Ciò che nessun progetto può impedire.** Gli strumenti per sviluppatori nel browser sbloccato della persona stessa, uno script che gira nella pagina mentre è sbloccata, un'app web malevola servita da un server non attendibile e le estensioni del browser con accesso alla pagina.
 
 | Il server può | Il server non può |
 |---|---|
-| Vedere gli id di configurazione, i team, i numeri di versione, i timestamp, le dimensioni dei blob, quanti campi una configurazione impegna e il tipo di ciascuno, e gli indirizzi IP dei client | Vedere i nomi di macchine, repository o archivi (sono offuscati) né alcun valore di configurazione |
-| Rifiutare, ritardare o eliminare configurazioni e la loro cronologia | Servire il contenuto di una configurazione come quello di un'altra, o modificarlo, senza che il dispositivo lo rilevi |
-| Servire una vecchia versione a un dispositivo che non ne ha mai vista una più recente | Servire alla CLI una versione più vecchia di una già vista: la CLI la rifiuta |
+| Vedere id delle configurazioni, team, numeri di versione, timestamp, dimensioni dei blob, numero e tipo dei campi e indirizzi IP dei client | Vedere i nomi di macchine, repository o storage (sono oscurati) né alcun valore di configurazione |
+| Rifiutare, ritardare o eliminare configurazioni e la loro cronologia | Servire il contenuto di una configurazione come quello di un'altra, né modificarlo, senza che il dispositivo se ne accorga |
+| Servire una vecchia versione a un dispositivo che non ne ha mai vista una più recente | Servire alla CLI una versione più vecchia di una che ha già visto |
 
-Altre protezioni:
+Altre salvaguardie:
 
-- **Chiave divisa**: la decifratura richiede sia il segreto dello slot (sul dispositivo) sia il segreto del server
-- **L'eliminazione richiede conoscenza**: rimuovere un valore impegnato da una configurazione richiede di dimostrare che il valore era noto, così un attore con accesso parziale non può eliminare campi silenziosamente
-- **Token rotanti**: ogni richiesta fa ruotare il token di configurazione; un token è legato all'IP del suo primo utilizzo e scade dopo 7 giorni
-- **Revoca**: rimuovere un membro elimina contemporaneamente i suoi slot delle chiavi e i suoi token; ciò che aveva già scaricato resta sul suo dispositivo, e una rotazione della CEK impedisce a una chiave conservata di aprire versioni successive
+- **Eliminare richiede conoscenza.** Rimuovere un valore confermato richiede di dimostrare che il valore era noto, quindi un agente con accesso parziale non può scartare campi in silenzio.
+- **Token rotanti.** Ogni richiesta ruota il token di configurazione; un token è legato all'indirizzo IP del suo primo utilizzo e scade dopo 7 giorni.
+- **Revoca.** Rimuovere un membro elimina subito le sue chiavi e i suoi token; ciò che ha già scaricato resta sul suo dispositivo, e il prossimo cambio di chiave impedisce a una chiave conservata di aprire le versioni successive.
 
-## Risoluzione dei Problemi
+## Risoluzione dei problemi
 
 | Errore | Causa | Soluzione |
 |-------|-------|-----|
-| PRF non supportato | L'autenticatore non ha l'estensione PRF | Usare YubiKey, iCloud Keychain, 1Password, Dashlane o uno smartphone tramite QR |
-| X25519 non supportato | Versione del browser troppo vecchia | Aggiornare a Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+ |
-| Già configurato | L'archivio esiste per la tua organizzazione | Visitare /account/config-storage per gestirlo |
-| Archivio di configurazione non configurato | Blob storage mancante sul server | Contattare il proprio amministratore per configurare R2/RustFS |
-| Token scaduto | Nessuna attività per 7 giorni, oppure la macchina ha cambiato rete | Rinnovato automaticamente tramite l'accesso; se non c'è alcun accesso salvato, eseguire `rdc auth login` o `rdc vault enable` |
-| La configurazione è tornata a una versione precedente | Il server ha restituito una copia più vecchia di quella già vista da questo dispositivo | Nulla è cambiato localmente; riprovare, e segnalarlo se persiste |
-| Impossibile rimuovere l'ultimo membro | Bloccherebbe permanentemente l'archivio | Aggiungere prima un altro membro |
-| Slot obsoleto | Lo slot risale a prima dell'ultima rotazione delle chiavi | Aggiungere di nuovo lo slot (il kit di recupero va rigenerato dopo ogni rotazione) |
+| PRF non supportato | La passkey non riesce a produrre un segreto PRF | Usala come chiave di approvazione; sblocca con un provider PRF o con uno smartphone tramite QR |
+| X25519 non supportato | Versione del browser troppo vecchia | Aggiorna a Chrome 133+, Edge 133+, Firefox 130+ o Safari 17+ |
+| Già configurato | Esiste già un archivio per l'organizzazione | Gestiscilo su /account/config-storage |
+| Token scaduto | Nessuna attività per 7 giorni, oppure la macchina ha cambiato rete | Si rinnova tramite l'accesso; altrimenti esegui `rdc auth login` o `rdc vault enable` |
+| La configurazione è tornata in una versione più vecchia | Il server ha restituito una copia più vecchia di quella che questo dispositivo aveva già visto | Riprova e segnalalo se persiste |
+| Impossibile rimuovere l'ultimo membro | Bloccherebbe l'archivio in modo permanente | Aggiungi prima un altro membro |
+| Approvazione rifiutata | Il comando è cambiato dopo l'approvazione, oppure l'approvazione è già stata usata | Esegui di nuovo il comando e approvalo |
 
 ## Correlati
 
-- [Modello di sicurezza](/it/docs/security-model), chi può vedere cosa, ambito delle chiavi, agenti e cosa è recuperabile
-- [Console Web](/it/docs/web-console), sbloccare l'archivio nel browser per eseguire comandi
-- [Proxy ed Executor](/it/docs/proxy-and-executor), come la chiave sbloccata viene concessa a un executor
+- [Modello di sicurezza](/it/docs/security-model), chi può vedere cosa, ambito delle chiavi, approvazioni e recupero
+- [Console Web](/it/docs/web-console), sblocco nel browser ed esecuzione dei comandi
+- [Proxy ed Executor](/it/docs/proxy-and-executor), come il servizio dei comandi esegue un comando

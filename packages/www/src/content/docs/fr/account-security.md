@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: fr
-sourceHash: "9c1a9934b3c28a6d"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "50cebe3f30df6018"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 ### Authentification
@@ -75,11 +75,11 @@ Le rattachement d'une configuration à [Config Storage](/fr/docs/config-storage)
 ### Config Storage
 
 Pour une configuration chiffrée et synchronisée avec le serveur, consultez [Config Storage](/fr/docs/config-storage) pour le guide complet. Config storage utilise :
-- Chiffrement zéro-knowledge (le serveur ne voit jamais le texte en clair)
-- Dérivation de clés basée sur passkey (WebAuthn + PRF)
+- Une clé d'organisation que le serveur ne détient jamais et avec laquelle il ne déchiffre donc aucune configuration
+- Des clés de déverrouillage (passkeys avec PRF et un code de récupération) qui ouvrent la configuration, et des clés d'approbation (n'importe quelle passkey) qui approuvent les commandes dangereuses
 - Tokens rotatifs avec rotation par requête
 
-La page [Modèle de sécurité](/fr/docs/security-model) précise qui peut voir quoi, comment les clés sont cloisonnées et ce qui est récupérable.
+La page [Modèle de sécurité](/fr/docs/security-model) précise qui peut voir quoi, comment les clés sont cloisonnées, comment les commandes sont approuvées et ce qui est récupérable.
 
 ### Sécurité des sessions
 

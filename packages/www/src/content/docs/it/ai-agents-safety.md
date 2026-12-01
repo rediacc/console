@@ -12,8 +12,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: it
-sourceHash: "43350a2e682cebcc"
-sourceCommit: "cc655e698ed2c42faef5311e268425c04997f243"
+sourceHash: "44e2f62ba6c7a633"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Stai indirizzando un assistente di coding AI alla tua infrastruttura. Quando Claude Code, Cursor, Gemini CLI, Copilot CLI o strumenti simili guidano `rdc`, la CLI lo rileva e applica un set di regole diverso da quello di un umano alla tastiera. Questa pagina spiega cosa l'agent può e non può fare, e come i guardrail resistono anche quando tenta di convincerti a lasciargli il controllo.
@@ -198,7 +198,7 @@ Il log è sicuro da condividere con un revisore della sicurezza o da allegare a 
 
 I guardrail degli agenti sono **comportamentali, non crittografici**. Un agente determinato o istruito che gira con lo stesso UID del file di configurazione può sempre eseguire `cat ~/.config/rediacc/rediacc.json` e leggere il testo in chiaro, perché il file è leggibile dal processo.
 
-Per un'applicazione crittografica reale, usa l'[archivio di configurazione cifrato](/en/docs/config-storage): i segreti risiedono lato server, ogni campo sensibile porta un commitment HMAC per campo e il worker dell'account rifiuta le scritture la cui precondizione `--current` non corrisponde all'hash memorizzato. Il server non vede mai il testo in chiaro (zero-knowledge), ma applica comunque il gate.
+Per un'applicazione crittografica reale, usa l'[archivio di configurazione cifrato](/it/docs/config-storage): i segreti sono conservati cifrati sul server, ogni campo sensibile porta un impegno HMAC per campo, e l'account worker rifiuta le scritture la cui precondizione `--current` non corrisponde all'hash memorizzato. Il server non vede mai il testo in chiaro (conoscenza zero), ma fa rispettare la barriera.
 
 Il percorso locale: la via facile è quella sicura. L'archivio remoto: anche la via alternativa è crittograficamente difficile.
 

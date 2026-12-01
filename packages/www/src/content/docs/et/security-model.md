@@ -1,6 +1,6 @@
 ---
 title: Turvamudel
-description: Kes mida konfiguratsioonisalves näha saab, kuidas võtmete ulatus piiritletakse, milleni agendid ja kaug-MCP jõuavad ning mida saab taastada.
+description: Kes mida konfiguratsioonisalves näha saab, kuidas võtmete ulatus piiritletakse, kuidas ohtlikke käske kinnitatakse, millele agendid ligi pääsevad ja mida saab taastada.
 category: Guides
 tags:
   - security
@@ -8,90 +8,137 @@ tags:
 subcategory: account
 order: 14
 language: et
-sourceHash: "dd01eccb85dd4e7c"
-sourceCommit: "467795d4f62f378389037e0027cac2676125b437"
+sourceHash: "40c46bd4e0729add"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Turvamudel
 
-See leht selgitab, mida konfiguratsioonisalv kaitseb, milline võti mida avab ja milleni jõuab iga kutsuja tüüp. Seadistamise sammud leiad lehelt [Konfiguratsioonisalv](/et/docs/config-storage), seansid ja tokenid lehelt [Konto turvalisus ja API](/et/docs/account-security).
+See leht selgitab, mida konfiguratsioonisalv kaitseb, milline võti mida avab, kuidas ohtlikke käske kinnitatakse ja millele iga helistajatüüp ligi pääseb. Seadistamise sammud leiad lehelt [Konfiguratsioonisalv](/et/docs/config-storage); sessioonide ja tokenite kohta vaata [Konto turvalisus ja API](/et/docs/account-security).
+
+## Reegel
+
+Üks organisatsiooni võti (CEK) krüpteerib kõigi meeskondade konfiguratsioonid. Server salvestab ainult šifreeritud teksti ega hoia kunagi CEK-i, liikme avamissaladust ega liikme privaatvõtit, nii et ta ei dekrüpteeri ühtegi konfiguratsiooni.
 
 ## Kes mida näha saab
 
 ![Võtmete hierarhia](/img/security-key-hierarchy.svg)
 
-*Server hoiab SDK-kihi ja organisatsiooni paroolifraasi kihi võtmeid; CEK-i avavad ainult võtmepesade hoidjad.*
+*Server hoiab SDK ja organisatsiooni paroolifraasi võtmeid; CEK-i avavad ainult liikmed.*
 
-![Kes näeb seadistuse sisu](/img/security-who-can-see.svg)
+![Kes näeb konfiguratsiooni sisu](/img/security-who-can-see.svg)
 
-*Mida iga ründaja tüüp lugeda saab.*
+*Mida iga ründajatüüp lugeda saab.*
 
-Salvestatud konfiguratsioon on krüpteeritud kolmes kihis. SDK kihti ja organisatsiooni paroolifraasi kihti haldab server. Keskmine kiht on sisu krüpteerimisvõti (CEK), mille saavad lahti võtta vaid võtmepesa hoidjad: seadmes hoitav pesasaladus ühendatakse serveri hoitava saladusega ning kumbki pool üksi seda ei ava.
+Salvestatud konfiguratsioon on krüpteeritud kolmes kihis. Välimise ja sisemise kihi võtmeid haldab server. Keskmine kiht on konfiguratsiooni enda võti CEK-i all, mille avavad ainult liikmed: liikme avamisvõti avab tema isikliku privaatvõtme ja see avab tema pitseeritud CEK-i koopia.
 
-| Ründajal on | Näeb konfiguratsiooni sisu | Põhjus |
+| Ründajal on | Näeb konfiguratsiooni sisu | Miks |
 |---|---|---|
-| Ainult andmebaasi koopia | Ei | Konfiguratsiooni blobid asuvad objektisalves, mitte andmebaasis |
-| Andmebaas ja objektisalv | Ei | Organisatsiooni paroolifraasi kiht vajab Workeri saladust ja CEK kiht pesasaladust |
-| Serveri täielik kompromiteerimine | Mitte ilma pesasaladuseta | Serverikihid kukuvad, kuid CEK jääb passkey PRF-väljundi või 160-bitise taastekomplekti taha ning ühtegi neist ei saa ära arvata |
-| Eemaldatud liikme seade | Seda, mis on juba alla tõmmatud | Hilisemad versioonid jäävad pärast CEK pööramist suletuks |
-| Lekkinud agendi URL | Üks konfiguratsioon, selle kasutajana | Vaata [Agendid ja kaug-MCP](#agents-and-remote-mcp) |
+| Ainult andmebaasi koopia | Ei | Konfiguratsiooniplokid asuvad objektisalves, mitte andmebaasis |
+| Andmebaas ja objektisalv | Ei | Organisatsiooni paroolifraasi kiht vajab Workeri saladust ja CEK-i kiht liikme avamisvõtit |
+| Serveri täielik kompromiteerimine | Ei | Serverikihid langevad, kuid serveris pole CEK-i, avamissaladust ega privaatvõtit |
+| Eemaldatud liikme seade | Seda, mis on juba alla tõmmatud | Järgmine võtmevahetus ei anna talle midagi |
+| Lekkinud agendi URL | Üks konfiguratsioon, selle kasutajana | Vt [Agendid ja kaug-MCP](#agents-and-remote-mcp) |
 
-Server näeb siiski metaandmeid (konfiguratsioonide id-d, tiimid, versioonid, ajatemplid, blobi suurused) ning võib päringuid tagasi lükata, viivitada või kustutada. Operaator, kes serveerib pahatahtlikku portaalikoodi, saab võtmeid brauseris lugeda. Iga blob on seotud oma salve, konfiguratsiooni, tiimi ja versiooniga, nii et server ei saa ühtegi neist märkamatult vahetada ega muuta, ning CLI lükkab tagasi versiooni, mis on vanem kui juba nähtud versioon.
+Server näeb endiselt metaandmeid (konfiguratsiooni ID-d, meeskonnad, versioonid, ajatemplid, plokkide suurused) ning võib päringuid tagasi lükata, edasi lükata või kustutada. Iga plokk on seotud oma salve, konfiguratsiooni, meeskonna ja versiooniga, nii et server ei saa ühtegi märkamatult välja vahetada ega muuta, ja CLI keeldub versioonist, mis on vanem kui juba nähtud versioon.
 
 ## Võtmete ulatus
 
 ![Võtmete ulatus](/img/security-key-scope.svg)
 
-*Üks hoidla ja üks CEK organisatsiooni kohta; tiimid on juurdepääsukontroll, mitte eraldi võtmed.*
+*Üks salv ja üks CEK organisatsiooni kohta; meeskonnad on ligipääsukontroll, mitte eraldi võtmed.*
 
-- Üks konfiguratsioonisalv organisatsiooni kohta ja üks CEK salve kohta. Tiimid on serveripoolne juurdepääsukontroll, mitte krüptograafiline isolatsioon: taastekomplekt või võtmepesa avab kogu organisatsiooni CEK.
-- Võtmepesad on salve, kasutaja ja meetodi kohta unikaalsed, seega on taastekomplekt üks kasutaja ja organisatsiooni kohta. Kahe organisatsiooni kasutajal on kaks komplekti ning tiimikomplekti ei ole.
-- Masinasaladus on üks masina ja organisatsiooni kohta ning registreerib pealdiseta masina.
-- Igal konfiguratsioonil on CEK all oma sisuvõti. Agendi volitus kannab ühe konfiguratsiooni sisuvõtit, seega ei avane sellega ükski teine organisatsiooni konfiguratsioon.
-- Iga konfiguratsiooni autoriseerimispoliitika on eraldi kirje võtme all, mis tuletatakse CEK-st ja kirje viidast. Ühe poliitikavõtme hoidja avab ainult selle viida kirjed.
+- Üks konfiguratsioonisalv organisatsiooni kohta ja üks CEK salve kohta. Meeskonnad on serveripoolne ligipääsukontroll, mitte krüptograafiline isolatsioon.
+- Igal liikmel on isiklik võtmepaar. CEK pitseeritakse selle avaliku poole jaoks ja iga liikme avamisvõti (PRF-i toega passkey'd ja taastekood) avab privaatse poole.
+- Igal konfiguratsioonil on CEK-i all oma sisuvõti. Agendiluba kannab ühe konfiguratsiooni sisuvõtit, nii et sellega ei avane ükski teine.
+- Iga konfiguratsiooni autoriseerimispoliitika on eraldi kirje CEK-ist tuletatud võtme all.
+- Masinasaladus registreerib ühe pealdiseta masina ja tegutseb liikmena, kes selle lõi.
+
+## Passkey rollid
+
+| Roll | Passkey | Otstarve |
+|---|---|---|
+| Avamisvõti | PRF-iga passkey: turvavõti, telefon, iCloudi võtmehoidja, Google Password Manager, 1Password | Avab konfiguratsiooni |
+| Kinnitusvõti | Mis tahes passkey, ka Bitwarden | Allkirjastab kinnitusi; ei ava kunagi konfiguratsiooni |
+
+Üks passkey teeb vaikimisi mõlemat, kui ta saab avada. Liige või organisatsioon võib nõuda eraldi kinnitusvõtit. Iga liige hoiab taastekoodi ja teist avamisvõtit.
+
+## Kinnitused
+
+- **Turvarežiim (vaikimisi).** Üks puudutus ohtliku käsu kohta. Iga kinnitus allkirjastab täpselt selle käsu ja kehtib ühe korra.
+- **Dangerously allow.** Organisatsioon lubab selle (vaikimisi väljas). Liige lülitab selle sisse 15 minutiks kuni 8 tunniks; kuni see on sees, näitab ribaviide seda, ja see lõpeb, kui konfiguratsioon lukustub.
+- **Küsib alati.** Grand-repositooriumid, kogu repositooriumi kustutamine ja iga tehisintellekti pakutud käsk.
+- **Ajastatud rutiinid.** Turva- ja CVE-kontrollid, varundused ja tervisekontrollid rakendavad ainult neid parandustüüpe, mille administraator on ette kinnitanud, nende jaoks kinnitatud masinatel ja repositooriumidel; kõik muu ootab inimest.
+
+## Võtmevahetus
+
+CEK-i vahetamine pitseerib uue võtme automaatselt iga praeguse liikme jaoks, krüpteerib iga konfiguratsiooni, selle ajaloo ja poliitika uuesti ning asendab serveri enda saladuse. Eemaldatud liikmed ei saa midagi. Administraatorid võrdlevad iga liikmega lühikest kinnituskoodi, et veenduda, et server andis välja liikme tegeliku võtme. Organisatsioon võib selle asemel valida, et iga liige kutsutakse pärast võtmevahetust uuesti.
+
+## Käsuteenus
+
+Käsuteenus täidab käske [veebikonsooli](/et/docs/web-console) jaoks (vt [Proxy ja Executor](/et/docs/proxy-and-executor)).
+
+- Brauser kontrollib teenuse allkirjastatud võtit, mis on kinnitatud veebirakendusse ja CLI-sse, enne kui ta sellele midagi pitseerib.
+- See, mida brauser pitseerib, on seotud sessiooni, organisatsiooni ja sihtmärgiga. Sessioonid lõpevad 30 minuti tegevusetuse järel ja hiljemalt 8 tunni pärast.
+- Iga käsk ja selle väljund on pitseeritud otsast lõpuni. Hostitud teenus saab ainult selle, mida iga käsk vajab, ning järelevalveta töö saab ainult selle jaoks kinnitatud masinad ja repositooriumid.
+- Masin, mille hosti identiteeti pole registreeritud, lükatakse tagasi, kuni administraator selle ühe korra registreerib (skannimine, siis kinnitamine).
+
+Hostitud teenus näeb ainult seda, mida üks käsk vajab, ja seda mõne minuti jooksul. Isehostitud teenus ja CLI töötavad organisatsiooni enda hostidel, nii et ükski Rediacc süsteem ei näe saladust.
+
+## Masinaligipääs
+
+Inimesed jõuavad masinateni lühiealiste masinapääsmetega: umbes 8-tunnised SSH-sertifikaadid autoriteedilt, mida administraatorid hoiavad. Eemaldatud liige kaotab masinaligipääsu, kui tema pääse aegub, või kohe hädakatkestuse kaudu.
 
 ## Agendid ja kaug-MCP
 
 ![Kaug-MCP voog](/img/security-remote-mcp-flow.svg)
 
-*Kliendi päring läheb MCP Workeri kaudu organisatsiooni täitjale; aegunud luba saadab kliendi uuesti autoriseerima.*
+*Kliendi kõne läbib MCP Workeri organisatsiooni executorini; aegunud luba saadab kliendi uuesti autoriseerima.*
 
-Agendi volitus on kaug-MCP URL-i taga olev võtmehoidja tüüp. See kannab ühe konfiguratsiooni sisuvõtit ning volituse enda tiimikonfiguratsiooni ja organisatsioonitaseme konfiguratsiooni poliitikavõtmeid, mitte kunagi CEK-d, seega loeb agent täpselt seda, mida loeb tema inimene.
+Agendiluba on võtmehoidja kaug-MCP URL-i taga. See kannab ühe konfiguratsiooni sisuvõtit ning loa enda meeskonnakonfiguratsiooni ja organisatsioonitaseme konfiguratsiooni poliitikavõtmeid, mitte kunagi CEK-i, nii et agent loeb täpselt seda, mida loeb tema inimene.
 
-- **Eluiga.** URL kehtib vaikimisi 7 päeva ja kõige rohkem 30 päeva, seejärel aegub või tühistatakse. Aegunud volitus lükatakse tagasi ja klient autoriseerib uuesti.
-- **Ulatus.** Volitus ulatub ühe konfiguratsioonini ja kuulub ühte regiooni (eu, us või asia). Teisele regioonile esitatud URL lükatakse tagasi õige regiooni nimetamisega ning seda ei suunata kunagi edasi. On-premise paigaldused on ühe regiooniga.
-- **Poliitika.** Agent tegutseb ainult seal, kus seda lubavad nii inimese selge nõusolek kui ka poliitika lagi. Lagi on organisatsiooni poliitika, mida tiimi poliitika kitsendab. Agent ei saa poliitikat muuta, saladuste väärtusi lugeda ega oma volitust laiendada.
-- **Mõjuraadius.** Lekkinud URL tegutseb selle kasutajana oma ühel konfiguratsioonil, kuni see aegub või tühistatakse. See ei ava midagi väljaspool oma regiooni majutatud käitajat.
+- **Eluiga.** URL kehtib vaikimisi 7 päeva ja kuni 30 päeva, seejärel aegub või tühistatakse. Aegunud luba lükatakse tagasi ja klient autoriseerib uuesti.
+- **Ulatus.** Luba ulatub ühe konfiguratsioonini ja kuulub ühte regiooni (eu, us või asia). Teise regiooni esitatud URL lükatakse tagasi õige regiooni nimetamisega ja seda ei edastata kunagi. On-premise paigaldused on üks regioon.
+- **Poliitika.** Agent tegutseb ainult seal, kus inimese nõusolek ja poliitika lagi seda mõlemad lubavad, ning iga tema pakutud ohtlik käsk ootab inimese kinnitust. Agent ei saa poliitikat muuta, saladuste väärtusi lugeda ega oma luba laiendada.
+- **Kahju ulatus.** Lekkinud URL tegutseb selle kasutajana oma ühel konfiguratsioonil, kuni see aegub või tühistatakse.
 
-Tööriistade väljund jõuab mudelipakkujani, kelle kasutaja ühendab ja keda Rediacc ei vali.
+Tööriista väljund jõuab mudelipakkujani, kelle kasutaja ühendab ja keda Rediacc ei vali.
 
 ### On-premise
 
-Teel pole Cloudflare'i. Pilve Workeri saladused muutuvad kliendi hostis keskkonnamuutujateks või konfiguratsiooniks, seega asendab hostile juurdepääs ülaltoodud tabeli Workeri saladuse piiri ning tööriistakutsed jooksevad kliendi enda deemonikäitajas.
+Teel pole Cloudflare'i. Pilve Workeri saladused muutuvad kliendi hostis keskkonnamuutujateks või konfiguratsiooniks, nii et hostile ligipääs asendab ülaltoodud tabeli Workeri saladuse piiri ning tööriistakõned jooksevad kliendi enda käsuteenusel.
 
 ## Poliitika
 
 ![Poliitika lagi](/img/security-policy-ceiling.svg)
 
-*Agent tegutseb ainult seal, kus inimese nõusolek ning organisatsiooni ja tiimi poliitika ühisosa seda lubavad.*
+*Agent tegutseb ainult seal, kus inimese nõusolek ning organisatsiooni ja meeskonna poliitika ühisosa seda mõlemad lubavad.*
 
-Poliitika on eraldi kirje, mis on konfiguratsioonikirje kaupa pitseeritud autenditud andmetega, mis seovad salve, konfiguratsiooni, tiimi, versiooni ja võtmegeneratsiooni. Server ei saa seda lugeda ning taasesitatud või vahetatud kirje ei läbi oma terviklikkusmärgist. Versiooni 1 poliitikakirjed lükatakse tagasi.
+Poliitika on eraldi kirje, mis pitseeritakse iga konfiguratsioonikirje kohta autenditud andmetega, mis seovad salve, konfiguratsiooni, meeskonna, versiooni ja võtmepõlvkonna. Server ei saa seda lugeda ning uuesti esitatud või välja vahetatud kirje ei läbi oma terviklikkusemärgendi kontrolli.
 
-Organisatsiooni poliitikat kirjutab ainult organisatsiooni omanik või admin ning tiimi poliitikat ainult tiimi admin (või omanik või admin). Kirjutamiseks on vaja 2FA-d ja kõrgendatud seanssi ning seotud passkey'd, kui salv nõuab passkey'sid. Poliitikat loevad kõik liikmed ja kõik neid teenindavad käitajad. Võti, mille organisatsioon lukustab, jäetakse tiimi poliitikas arvestamata.
+Organisatsiooni poliitikat kirjutab ainult organisatsiooni omanik või administraator ja meeskonna poliitikat ainult meeskonna administraator (või omanik või administraator). Kirjutamine nõuab 2FA-d, tõstetud õigustega sessiooni ja kinnitust. Seda loevad kõik liikmed ja iga neid teenindav käsuteenus. Võti, mille organisatsioon lukustab, jäetakse meeskonna poliitikas arvestamata.
+
+## Brauseris
+
+- CEK jääb ühte taustatöölisse ja seda ei saa eksportida.
+- Lehed näitavad saladusi maskeeritult ja avavad korraga ühe väärtuse 2 minutiks.
+- Range sisuturbepoliitika lubab skripte ainult veebirakenduse enda päritolust.
+
+Mida ükski lahendus ei suuda peatada: arendajatööriistad inimese enda avatud brauseris, leheküljel töötav skript, kui see on avatud, usaldamatu serveri pakutav pahatahtlik veebirakendus ja lehele ligipääsuga brauserilaiendid.
 
 ## Mida saab taastada
 
-![Lukustuse avamise ja taastamise teed](/img/security-unlock-recovery.svg)
+![Avamise ja taastamise teed](/img/security-unlock-recovery.svg)
 
-*Iga avamisviis lõpeb CEK-iga ning taastekomplekt on kohustuslik.*
+*Iga avamismeetod lõpeb CEK-iga ja taastekomplekt on kohustuslik.*
 
 | Olukord | Taastamine |
 |---|---|
-| Passkey kadunud | Ava taastekomplektiga, seejärel registreeri uus passkey |
-| Komplekt kadunud | Loo see töötava passkey'ga uuesti; vana väljatrükk lakkab töötamast |
-| Mõlemad kadunud | Omanik või admin lisab liikme uuesti liikme üleandmise kaudu |
-| Viimane võtmehoidja kaotab mõlemad | Taastamatu, mistõttu soovitatakse teist võtmehoidjat |
-| Liige eemaldatud | Tema pesad ja tokenid kaovad kohe; CEK pööramine sulgeb hilisemad versioonid võtme eest, mille ta säilitas |
-| CEK pööramine | Mähib CEK uue generatsiooni alla ümber ja muudab kõik taastekomplektid kehtetuks |
+| Seade kadunud | Ava teise avamisvõtmega, seejärel lisa asendus |
+| Avamisvõtmed kadunud | Ava taastekomplektiga, seejärel registreeri uus passkey |
+| Komplekt kadunud | Loo see uuesti toimivast avamisvõtmest; vana väljatrükk lakkab töötamast |
+| Kõik kadunud | Omanik või administraator lisab liikme uuesti |
+| Viimane võtmehoidja kaotab kõik | Taastamatu, mistõttu küsitakse teist avamisvõtit ja teist võtmehoidjat |
+| Liige eemaldatud | Tema võtmed ja tokenid kaovad kohe; järgmine võtmevahetus ei anna talle midagi |
 
-Server keeldub pesa kustutamisest, liikme eemaldamisest ja liikme lahkumisest, mis jätaks alla kahe võtmehoidja ja ilma taastepesata. Iga liige saab registreerimisel kohustusliku taastekomplekti ning selle säilitamine on liikme vastutus.
+Server keeldub avamisvõtme kustutamisest, liikme eemaldamisest või liikme lahkumisest, kui järele jääks alla kahe võtmehoidja ja taastekoodi poleks.

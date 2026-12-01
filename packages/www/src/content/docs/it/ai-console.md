@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: it
-sourceHash: "0b858c452f83ce5c"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "ec4ebd23e579d14a"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # L'IA nel portale web
@@ -25,7 +25,7 @@ Azioni principali:
 - **Fare una domanda o dare un'istruzione.** Il campo di composizione invia un messaggio, e Stop interrompe una risposta ancora in streaming. I suggerimenti iniziali nella chat vuota riguardano macchine, repository, backup e stato di salute.
 - **Aggiungere contesto.** Una chat aperta dalla pagina di una macchina o di un repository può allegare quella risorsa, così la domanda non richiede nomi.
 - **Scegliere modello ed effort.** Entrambi i selettori usano per impostazione predefinita l'impostazione del profilo del provider e valgono per il messaggio successivo.
-- **Approvare i comandi.** Un comando che modifica lo stato chiede prima l'approvazione, e l'approvazione può essere ricordata per lo stesso comando fino alla fine della conversazione.
+- **Approvare i comandi.** Ogni comando proposto dall'assistente che modifica o elimina dati chiede la propria approvazione: la chat mostra il comando completo e un tocco con la chiave di approvazione esegue esattamente quel comando, una sola volta. Vale in ogni modalità, Dangerously allow compreso, quindi l'assistente non esegue mai un comando pericoloso senza il tocco di una persona. Vedi [Approvazioni](/it/docs/config-storage#approvals).
 - **Modificare e creare rami.** Un messaggio modificato conserva la versione precedente, e le frecce di versione permettono di spostarsi tra i rami.
 - **Gestire la cronologia.** Le conversazioni sono ordinate per uso recente, possono essere fissate, riaperte ed eliminate. Per riaprire una conversazione salvata la configurazione deve essere sbloccata.
 

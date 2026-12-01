@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: de
-sourceHash: "9c1a9934b3c28a6d"
-sourceCommit: "b07dd84cca89956697c6a04cde34be57f4725dc9"
+sourceHash: "50cebe3f30df6018"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 ### Authentifizierung
@@ -75,11 +75,11 @@ Das Verknüpfen einer Konfiguration mit [Config Storage](/de/docs/config-storage
 ### Config Storage
 
 Für verschlüsselte, serversynchronisierte Konfiguration siehe [Config Storage](/de/docs/config-storage) für die vollständige Anleitung. Config Storage verwendet:
-- Zero-Knowledge-Verschlüsselung (Server sieht nie Klartext)
-- Passkey-basierte Schlüsselableitung (WebAuthn + PRF)
+- Ein Organisationsschlüssel, den der Server nie besitzt und mit dem er daher keine Konfiguration entschlüsselt
+- Entsperrschlüssel (Passkeys mit PRF und ein Wiederherstellungscode), die die Konfiguration öffnen, und Freigabeschlüssel (jeder Passkey), die gefährliche Befehle freigeben
 - Rotierende Token mit Rotation pro Anfrage
 
-Die Seite [Sicherheitsmodell](/de/docs/security-model) legt dar, wer was sehen kann, wie Schlüssel abgegrenzt sind und was sich wiederherstellen lässt.
+Die Seite [Sicherheitsmodell](/de/docs/security-model) legt dar, wer was sehen kann, wie Schlüssel abgegrenzt sind, wie Befehle freigegeben werden und was sich wiederherstellen lässt.
 
 ### Sitzungssicherheit
 

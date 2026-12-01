@@ -1,6 +1,6 @@
 ---
 title: Veebikonsool
-description: Käivita kogu rdc CLI oma brauserist vormide, ressursivalijate ja käivituste ajalooga
+description: Käivita kogu rdc CLI brauserist vormide, ressursivalijate, kinnituste ja käivituste ajalooga
 category: Guides
 tags:
   - cli
@@ -8,50 +8,65 @@ tags:
 subcategory: cli-tools
 order: 8
 language: et
-sourceHash: "972ed654ae294102"
-sourceCommit: "5197d1c0349438c2bff2442377a5166d0b8214b6"
+sourceHash: "4b1ca8c6ba7c7344"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Veebikonsool
 
-Veebikonsool on brauseripõhine kasutajaliides kogu `rdc` CLI kohal. Iga CLI käsk ilmub konsoolis koos vormi, valideerimise, ressursivalijate ja Käivita nupuga. Eraldi "veebifunktsioonide komplekti" pole: konsool genereeritakse CLI lepingust, seega on konsoolis olemas iga käsk, mis on CLI-s, ja uued käsud ilmuvad automaatselt.
+Veebikonsool on brauseriliides kogu `rdc` CLI-le. Iga CLI käsk ilmub konsoolis koos vormi, valideerimise, ressursivalijate ja nupuga Käivita. Konsool genereeritakse CLI lepingust, nii et iga CLI käsk on olemas ka konsoolis ja uued käsud ilmuvad automaatselt.
 
-See asub veebiportaalis aadressil `/account/console`.
+Leiad selle veebiportaalist aadressil `/account/console`.
 
-## Kättesaadavus
+## Saadavus
 
-Veebikonsool on tasuline funktsioon. See sisaldub tasulistes plaanides ja on Community plaanil peidetud. Ligipääs on ka rollipõhiselt piiratud, nii et organisatsiooni administraator saab kontrollida, kes seda näeb.
+Veebikonsool on tasuline funktsioon. See kuulub tasuliste pakettide hulka ja Community paketis on see peidetud. Ligipääs sõltub ka rollist, nii et organisatsiooni administraator otsustab, kes seda näeb.
 
 ## Seos konfiguratsioonisalvega
 
-Konsool loeb sinu ressursse (masinad, repositooriumid jne) sinu krüpteeritud konfiguratsioonisalvest ning dekrüpteerib selle konfiguratsiooni ainult brauseris. See tähendab:
+Konsool loeb ressursse (masinad, repositooriumid jne) krüpteeritud konfiguratsioonihoidlast ja dekrüpteerib need ainult brauseris.
 
-- **Lukustatud olekus** näed ikkagi kogu käsukataloogi, saad avada iga käsu vormi ja lugeda selle parameetreid. See toimib ilma igasuguse seadistuseta.
-- **Käskude käivitamiseks ja valijate kasutamiseks** pead esmalt oma konfiguratsioonisalve avama (passkey, peaparool või taastekood, vt [Konfiguratsioonisalv](/et/docs/config-storage)). Käivita nupud, ressursilehed ja ressursivalijad kõik sõltuvad avatud seansist.
+- **Lukustatuna** on kogu käskude kataloog, iga käsu vorm ja selle parameetrid vabalt sirvitavad.
+- **Käskude käivitamiseks ja valijate kasutamiseks** avatakse konfiguratsioon esmalt avamisvõtmega: PRF-i toega passkey või taastekood (vt [Konfiguratsioonisalv](/et/docs/config-storage)).
 
-Dekrüpteeritud võti jääb ainult brauseri mällu. Lehe värskendamine lukustab konsooli uuesti ja 30 minutit tegevusetust lukustab selle automaatselt.
+Organisatsiooni võti jääb brauseri ühte taustatöölisse (worker) ja seda ei saa eksportida. Üks avamine teenindab kõiki avatud vahelehti ning lehe uuesti laadimisel jääb konfiguratsioon avatuks. Saladused kuvatakse maskeeritult ja korraga tehakse nähtavaks üks väärtus 2 minutiks. Konfiguratsioon lukustub soovi korral, väljalogimisel või pärast liikme valitud tegevusetuse aega (5 minutist 4 tunnini, vaikimisi 30), mille ülempiiri määrab organisatsioon.
 
 ## Ressursivalijad
 
-Kui konsool on avatud, asendavad käsuvormid vabateksti väljad valijatega, mis toituvad sinu dekrüpteeritud konfiguratsioonist: masinad, repositooriumid, andmesalved, salvestusruumid, klastrid, pilveteenuse pakkujad ja varundusstrateegiad. Mõned valijad lahendatakse selle asemel elavalt, käsku käivitades, näiteks konteinerid masinas või hetktõmmised andmesalves.
+Pärast avamist asendavad käsuvormides vabateksti väljad valijad, mida toidab dekrüpteeritud konfiguratsioon: masinad, repositooriumid, datastore'id, salvestusruumid, klastrid, pilveteenuse pakkujad ja varundusstrateegiad. Mõned valijad lahendatakse otse, käsku käivitades, näiteks masina konteinerid või datastore'i hetktõmmised.
 
-Valijad filtreerivad sõltuvalt: vali masin ja repositooriumi valija kitseneb selle masina peale. Repositooriumiviidete jaoks koostab viite koostaja täieliku `nimi:silt@masin` vormi üksikutest valikutest. Valijad on vihjed, mitte piirangud, ja sa saad väärtuse alati käsitsi sisestada.
+Valijad filtreerivad üksteist: masina valimine kitsendab repositooriumide valija selle masinaga. Repositooriumi viidete jaoks koostab viiteehitaja täisvormi `name:tag@machine` üksikutest valikutest. Valijad on vihjed, mitte piirangud, ja käsitsi sisestatud väärtus võetakse samuti vastu.
 
 ## Käskude käivitamine
 
-Brauser ei hoia kunagi SSH-võtit ega masina aadressi. Kui klõpsad Käivita, saadab konsool ainult käsu kavatsuse, millist käsku ja milliseid parameetreid, ning käitaja lahendab kõik muu ja käivitab selle. Vaata [Proxy ja käitaja](/et/docs/proxy-and-executor), kuidas see töötab ja millised käsud saavad sel viisil töötada.
+Nupp Käivita saadab käsu käsuteenusele otsast lõpuni pitseeritult, koos ainult nende saladustega, mida see käsk vajab. Teenus täidab käsu, voogedastab väljundi pitseeritult tagasi ja unustab saladused, kui käsk lõpeb. Selle toimimise ja selle kohta, millised käsud nii töötavad, loe lehelt [Proxy ja Executor](/et/docs/proxy-and-executor).
 
-Käsud, mis ainult muudavad sinu konfiguratsiooni (näiteks masinakirje loomine), ei käivitu kaugelt üldse. Konsool suunab need sisseehitatud konfiguratsiooniredaktorisse, kus muudatus krüpteeritakse ja lükatakse edasi nagu iga teine konfiguratsioonimuudatus.
+Käsud, mis ainult muudavad konfiguratsiooni (näiteks masinakirje loomine), ei jookse üldse kaugkäivitusena. Konsool suunab need sisseehitatud konfiguratsiooniredaktorisse, kus muudatus krüpteeritakse ja saadetakse nagu iga teine konfiguratsiooni muudatus.
 
-Iga vorm näitab ka vastavat CLI käsurida, nii et kõike, mida konsoolis seadistad, saab otse kopeerida terminali või skripti.
+Iga vorm näitab ka samaväärset CLI käsurida, nii et kõik konsoolis seadistatu saab otse terminali või skripti kopeerida.
 
-## Orienteerumine
+## Kinnitused
 
-- **Ressursilehed**: masinatel, repositooriumitel ja töödel on kõigil nimekirja- ja detaillehed, millele on lisatud asjakohased käsud tegevustena.
-- **Käsupalett**: vajuta Cmd-K (Ctrl-K), et hüpata otse mistahes käsu või ressursi juurde nime järgi.
-- **Käivituste ajalugu**: varasemad käivitused säilivad seansi kaupa, nii et saad väljundit üle vaadata ja samade parameetritega uuesti käivitada.
+Ohtlik käsk, mis muudab või kustutab andmeid masinas või repositooriumis, vajab kinnitust.
 
-## Seotud
+- **Turvarežiim (vaikimisi).** Konsool näitab kogu käsku ja palub ühe puudutuse kinnitusvõtmega. Kinnitus katab täpselt selle käsu ja kehtib ainult ühe korra.
+- **Dangerously allow.** Kui organisatsioon selle lubab, lülitab liige selle sisse 15 minutiks kuni 8 tunniks. Ohtlikud käsud jooksevad siis ilma puudutuseta, igal lehel näitab ribaviide lõppaega ning kui konfiguratsioon lukustub, lõpeb režiim varem.
+- **Küsib alati.** Grand-repositooriumid, kogu repositooriumi kustutamine ja iga tehisintellekti pakutud käsk vajavad kinnitust igas režiimis.
 
-- [Konfiguratsioonisalv](/et/docs/config-storage), krüpteeritud konfiguratsioonisalve seadistamine ja avamine
-- [Proxy ja käitaja](/et/docs/proxy-and-executor), Käivita nupu taga olev käivitusmudel
+Kinnitusvõti võib olla mis tahes passkey; vaikimisi kinnitab ka avamise passkey. Vt [Konfiguratsioonisalv](/et/docs/config-storage#unlock-keys-and-approval-keys).
+
+## Masinad ja hosti identiteet
+
+Käsuteenus ühendub ainult masinatega, mille hosti identiteet on registreeritud. Uue masina registreerib administraator ühe korra: konsool skannib masina hostivõtme ja näitab selle sõrmejälge ning administraator kinnitab selle. Masin, mille hostivõti muutub, lükatakse tagasi, kuni administraator uue kinnitab.
+
+## Konsoolis orienteerumine
+
+- **Ressursilehed**: masinatel, repositooriumidel ja töödel on igaühel loendi- ja üksikasjade leht, kuhu on toimingutena lisatud asjakohased käsud.
+- **Käsupalett**: Cmd-K (Ctrl-K) viib nime järgi mis tahes käsu või ressursini.
+- **Käivituste ajalugu**: varasemaid käivitusi hoitakse sessiooni kaupa, et väljundit üle vaadata ja neid samade parameetritega uuesti käivitada.
+
+## Seotud lehed
+
+- [Konfiguratsioonisalv](/et/docs/config-storage), krüpteeritud konfiguratsioonihoidla seadistamine ja avamine
+- [Proxy ja Executor](/et/docs/proxy-and-executor), käivitusmudel Käivita nupu taga
+- [Turvamudel](/et/docs/security-model), kinnitused, käsuteenus ja see, mida brauser kaitseb

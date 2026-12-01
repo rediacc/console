@@ -7,8 +7,8 @@ tags:
 subcategory: foundations
 order: 0
 language: pt
-sourceHash: "ea1258f1b8a125cb"
-sourceCommit: "f234573499da7213e9e04b6629ec748a7a593753"
+sourceHash: "86e60b54007c6d89"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 A Rediacc funciona inteiramente na sua infraestrutura. Durante clonagem, backup e implementação, os seus dados ficam nas suas máquinas. Você é simultaneamente o responsável pelo tratamento e o processador dos dados. Nenhum SaaS de terceiros, nenhum acesso externo.
@@ -37,7 +37,7 @@ Aqui está o que as conecta: cada referencial de conformidade nesta secção map
 - **Clonagem copy-on-write**: `rdc repo fork` utiliza reflinks do sistema de ficheiros (`cp --reflink=always`). Os dados são duplicados na mesma máquina sem qualquer transferência de rede.
 - **Registo de auditoria**: mais de 70 tipos de eventos cobrindo autenticação (início de sessão, 2FA, alterações de palavra-passe, revogação de sessão), ciclo de vida de tokens de API, operações no arquivo de configuração, atividade de subscrição/licenciamento e operações CLI em máquinas (ciclo de vida de repositórios, backup, sincronização, sessões de terminal). Acessível via painel de administração e página de atividade do portal (com filtragem por organização e exportação JSON). As operações em máquinas são também registadas nos registos do sistema para defesa em profundidade.
 - **Backup encriptado**: `rdc repo push/pull` transfere dados via SSH. O destino do backup recebe volumes encriptados com LUKS.
-- **Arquivo de configuração de conhecimento zero**: sincronização de configuração encriptada opcional entre dispositivos. As configurações são encriptadas do lado do cliente com AES-256-GCM antes do carregamento. O servidor armazena apenas blobs opacos. O servidor não consegue ler chaves SSH, credenciais, endereços IP nem quaisquer dados de configuração em texto simples. A derivação de chaves utiliza a extensão PRF de passkey com HKDF e separação de domínio. O acesso dos membros é gerido via troca de chaves X25519 e a revogação é imediata.
+- **Armazém de configuração de conhecimento zero**: Sincronização opcional e encriptada da configuração entre dispositivos. As configurações são encriptadas no cliente com AES-256-GCM antes do envio. O servidor guarda apenas blobs opacos e não consegue ler chaves SSH, credenciais, endereços IP nem quaisquer dados de configuração em texto simples. A chave da organização fica com os membros e é aberta pelas suas próprias passkeys ou pelo código de recuperação. O acesso dos membros é gerido por troca de chaves X25519, e a revogação é imediata.
 
 Para mais detalhes sobre estas capacidades, consulte [Arquitetura](/pt/docs/architecture), [Repositórios](/pt/docs/repositories), [Armazenamento de Configuração](/pt/docs/config-storage) e [Segurança da Conta](/pt/docs/account-security).
 

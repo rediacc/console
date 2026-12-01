@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: es
-sourceHash: "0b858c452f83ce5c"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "ec4ebd23e579d14a"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # IA en el portal web
@@ -25,7 +25,7 @@ Acciones principales:
 - **Preguntar o dar una instrucción.** El cuadro de escritura envía el mensaje, y Detener corta una respuesta que aún se está transmitiendo. Las sugerencias del chat vacío cubren máquinas, repositorios, copias de seguridad y estado de salud.
 - **Añadir contexto.** Un chat abierto desde la página de una máquina o de un repositorio puede adjuntar ese recurso, así que la pregunta no necesita nombres.
 - **Elegir modelo y esfuerzo.** Ambos selectores toman por defecto el ajuste del perfil del proveedor y se aplican al siguiente mensaje.
-- **Aprobar comandos.** Un comando que cambia el estado pide aprobación primero, y esa aprobación puede recordarse para el mismo comando durante el resto de la conversación.
+- **Aprobar comandos.** Cada comando que propone el asistente y que modifica o elimina datos pide su propia aprobación: el chat muestra el comando completo, y un toque con la clave de aprobación ejecuta exactamente ese comando, una sola vez. Esto se cumple en todos los modos, incluido Dangerously allow, así que el asistente nunca ejecuta un comando peligroso sin el toque de una persona. Véase [Aprobaciones](/es/docs/config-storage#approvals).
 - **Editar y ramificar.** Un mensaje editado conserva la versión anterior, y las flechas de versión se mueven entre ramas.
 - **Gestionar el historial.** Las conversaciones se ordenan por uso reciente y se pueden fijar, reabrir y eliminar. Abrir una conversación guardada exige que la configuración esté desbloqueada.
 

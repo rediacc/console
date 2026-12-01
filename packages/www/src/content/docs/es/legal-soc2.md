@@ -7,8 +7,8 @@ tags:
 subcategory: frameworks
 order: 2
 language: es
-sourceHash: "8ccd82a1265e268e"
-sourceCommit: "5fab1177d6ceae5211c25cf8fa0176d67259d40e"
+sourceHash: "818d033cbf35daab"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 Sé qué es SOC 2 porque he asistido a reuniones de auditoría. Los auditores utilizan el marco de la AICPA para verificar que tus controles realmente funcionan, no solo si dices que funcionan. Cinco Criterios de Servicio de Confianza: seguridad, disponibilidad, integridad del procesamiento, confidencialidad y privacidad.
@@ -23,7 +23,7 @@ Referencia: [AICPA SOC 2](https://www.aicpa-cima.com/topic/audit-assurance/audit
 | **Disponibilidad** (A1) | Recuperación y resiliencia del sistema | `rdc repo push/pull` con copias cifradas fuera del sitio a SSH, S3, B2, Azure o GDrive. Snapshots CoW para rollback instantáneo. Actualizaciones basadas en fork para cambios sin tiempo de inactividad. |
 | **Integridad del procesamiento** (PI1) | Procesamiento preciso y completo | Los hooks de ciclo de vida determinísticos del Rediaccfile (`up`/`down`) aseguran despliegues consistentes. `rdc repo admin validate` verifica la integridad del repositorio y la salud del respaldo después de apagados inesperados u operaciones de respaldo. |
 | **Confidencialidad** (C1) | Protección de datos contra acceso no autorizado | Cifrado por repositorio con credenciales LUKS únicas. Aislamiento de red vía iptables, Docker daemons separados y subredes de IP loopback. Los contenedores de diferentes repositorios no pueden verse entre sí. El almacén de configuración de conocimiento cero cifra las configuraciones del lado del cliente antes de subirlas. El servidor solo almacena blobs opacos que no puede descifrar. |
-| **Privacidad** (P1-P8) | Manejo de datos personales | Autoalojado: sin egreso de datos durante operaciones. Rastro de auditoría para todo acceso a datos. Gestión de claves de cifrado bajo control del cliente. El almacén de configuración usa derivación de clave dividida (passkey PRF + secreto del servidor) para que ninguna parte pueda acceder a los datos por sí sola. |
+| **Privacidad** (P1-P8) | Manejo de datos personales | Autoalojado: sin salida de datos durante las operaciones. Registro de auditoría de todos los accesos a datos. Gestión de claves de cifrado bajo control del cliente. Las claves del almacén de configuración permanecen con los miembros: el servidor nunca posee la clave de la organización y no puede descifrar las configuraciones. |
 
 ## Rastro de auditoría
 
@@ -53,4 +53,4 @@ Cada paso: registrado. Con marca de tiempo. Vinculado a una persona. Sin 'no sé
 - **Acceso a máquinas**: Solo autenticación con clave SSH. Sin SSH basado en contraseña.
 - **Tokens API**: Permisos con alcance definido, vinculación IP opcional, revocación automática al remover del equipo.
 - **Aislamiento de repositorios**: Cada repositorio tiene su propio socket de Docker daemon. El acceso a un repositorio no otorga acceso a otro en la misma máquina.
-- **Tokens del almacén de configuración**: Tokens rotativos de un solo uso con vinculación IP en el primer uso, expiración automática de 24 horas y ventana de gracia de 3 solicitudes para concurrencia. Acceso de miembros gestionado vía intercambio de claves X25519 con revocación inmediata.
+- **Tokens del almacén de configuración**: Tokens rotativos de un solo uso con vinculación a la IP en el primer uso, caducidad a los 7 días y una ventana de gracia de 3 solicitudes para la concurrencia. El acceso de los miembros se gestiona mediante intercambio de claves X25519 con revocación inmediata.

@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13
 language: tr
-sourceHash: "0b858c452f83ce5c"
-sourceCommit: "867582c249fd917dd766a955c238a4996da14ce3"
+sourceHash: "ec4ebd23e579d14a"
+sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
 ---
 
 # Web Portalında Yapay Zeka
@@ -25,7 +25,7 @@ Başlıca eylemler:
 - **Soru sormak veya talimat vermek.** Mesaj kutusu iletiyi gönderir, Durdur ise hâlâ akmakta olan bir yanıtı keser. Boş sohbetteki başlangıç önerileri makineleri, depoları, yedekleri ve sağlık durumunu kapsar.
 - **Bağlam eklemek.** Bir makine veya depo sayfasından açılan sohbet o kaynağı ekleyebilir, böylece soruda ad belirtmek gerekmez.
 - **Model ve efor seçmek.** İki seçici de varsayılan olarak sağlayıcı profilinin kendi ayarını kullanır ve bir sonraki mesaja uygulanır.
-- **Komutları onaylamak.** Durumu değiştiren bir komut önce onay ister ve bu onay, konuşmanın geri kalanında aynı komut için hatırlanabilir.
+- **Komutları onaylama.** Asistanın önerdiği, veriyi değiştiren veya silen her komut kendi onayını ister: sohbet komutun tamamını gösterir ve onay anahtarıyla tek dokunuş tam olarak o komutu bir kez çalıştırır. Bu, Dangerously allow dahil her modda geçerlidir; böylece asistan bir kişinin dokunuşu olmadan tehlikeli bir komut çalıştırmaz. Bkz. [Onaylar](/tr/docs/config-storage#approvals).
 - **Düzenlemek ve dallandırmak.** Düzenlenen bir mesaj önceki sürümünü korur, sürüm okları dallar arasında gezinmeyi sağlar.
 - **Geçmişi yönetmek.** Konuşmalar son kullanıma göre sıralanır, sabitlenebilir, yeniden açılabilir ve silinebilir. Kayıtlı bir konuşmayı açmak için yapılandırmanın kilidinin açık olması gerekir.
 
