@@ -70,6 +70,26 @@ function findErrorInOutput(outputChunks) {
   return null;
 }
 
+/**
+ * Credential shapes no published cast may hold. The recorder hands the bridge a real
+ * subscription token from the local dev gateway (.ci/media/tutorials.sh
+ * _tutorial_licence_env) through a sourced env file, so a tutorial step that echoes its
+ * environment, or a CLI change that prints the token, would otherwise publish it. API
+ * tokens are `rdt_` and root tokens `rdr_` plus hex (private/account api-token.service.ts,
+ * types/root-api-token.ts); the assignment form catches any other value.
+ */
+const CREDENTIAL_PATTERNS = [/\brd[tr]_[0-9a-f]{32,}/i, /\bREDIACC_TOKEN=\S/];
+
+function findCredentialLeak(text) {
+  for (const pattern of CREDENTIAL_PATTERNS) {
+    const match = pattern.exec(text);
+    // Only the prefix is reported: the message lands in a CI log, so no part of the value may.
+    if (match)
+      return match[0].startsWith('REDIACC_TOKEN=') ? 'REDIACC_TOKEN=' : match[0].slice(0, 4);
+  }
+  return null;
+}
+
 function validateCastFile(castFile, errors, expectFailLabels) {
   const relPath = path.relative(ROOT, castFile);
   const raw = fs.readFileSync(castFile, 'utf-8');
@@ -145,6 +165,30 @@ function validateCastFile(castFile, errors, expectFailLabels) {
   // Flush last marker
   if (currentMarker !== null) {
     checkMarkerOutput(currentMarker, currentOutput, relPath, errors, expectFailLabels, headerWidth);
+  }
+
+  const credential = findCredentialLeak(
+    lines
+      .slice(1)
+      .map((line) => {
+        try {
+          const event = JSON.parse(line);
+          if (!Array.isArray(event) || typeof event[2] !== 'string') return '';
+          // Output chunks join bare, so a token split across two writes is still seen; a marker is set apart so its label cannot run into the output beside it.
+          return event[1] === 'm' ? `\n${event[2]}\n` : stripAnsi(event[2]);
+        } catch {
+          return '';
+        }
+      })
+      .join('')
+  );
+  if (credential) {
+    pushError(
+      errors,
+      relPath,
+      `Cast holds a credential (${credential}...)`,
+      'Never print REDIACC_TOKEN in a tutorial; re-record after removing the step that echoes it'
+    );
   }
 
   const leaked = leakedAfterComplete.trim();
@@ -337,6 +381,31 @@ function selftest() {
         [1, 'o', spinner],
       ]),
       false,
+    ],
+    [
+      'a subscription token in the output FAILS',
+      cast([
+        [1, 'm', 'rdc repo create my-app -m machine-11 --size 2G'],
+        [1, 'o', `token rdt_${'0a'.repeat(32)}\n`],
+      ]),
+      true,
+    ],
+    [
+      'a token split across two output writes still FAILS',
+      cast([
+        [1, 'm', 'rdc repo list'],
+        [1, 'o', `rdt_${'0a'.repeat(10)}`],
+        [1, 'o', `${'0a'.repeat(22)}\n`],
+      ]),
+      true,
+    ],
+    [
+      'a REDIACC_TOKEN assignment in the output FAILS',
+      cast([
+        [1, 'm', 'rdc repo list'],
+        [1, 'o', 'REDIACC_TOKEN=whatever-value\n'],
+      ]),
+      true,
     ],
     [
       'a 150-column line FAILS',
