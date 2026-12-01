@@ -418,8 +418,10 @@ def test_canary_split_outside_the_window_exits_5(canary_world: h.World) -> None:
     assert p[0] == 5
     assert "canary split at weight 30 missed its window" in p[2]
     assert '"canary": 10' in p[2]
-    # It stops there: no flip to 100 and no remove.
+    # It stops there: no flip to 100, and the canary route is still removed.
     assert not [c for c in calls if c["tool"] == "rdc" and c["argv"][2:3] == ["weight"]]
+    rdc = [c["argv"] for c in calls if c["tool"] == "rdc" and c["argv"][:1] != ["term"]]
+    assert ["repo", "canary", "remove", "lval-canaryapp"] in rdc
 
 
 def test_canary_window_bounds_are_ten_points_and_exact_at_100() -> None:

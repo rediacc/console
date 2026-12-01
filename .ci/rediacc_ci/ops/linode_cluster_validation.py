@@ -13,7 +13,7 @@ Phases (default `preflight plan`):
   destroy      [--yes] `rdc cluster destroy --force`, verify, remove the workdir
   idempotency  [--yes] provision -> canary -> destroy -> verify
 
-Config (environment): `CLUSTER_NAME` (default `lval`), `CLUSTER_POOLS` (default `k8s:k8s-server:2:g6-nanode-1`), `PROVIDER` (default `my-linode`), `NETWORK_CIDR` (default `10.0.0.0/24`). The canary phase reads `CANARY_REPO` (default `<cluster>-canaryapp`), `CANARY_DATASTORE` (default `<cluster>-canaryds`), `CANARY_DATASTORE_SIZE` (default `2G`), `CANARY_SERVICE` (default `web`, the stable fixture's Service), `CANARY_IMAGE` (default `traefik/whoami:v1.10`), `CANARY_PORT` (default `80`), `CANARY_MARKER` (default `<repo>-canary`, the canary set name, which the whoami body carries in its Hostname line), `CANARY_REQUESTS` (default `200`), `CANARY_POLL_SECONDS` (default `3`) and `CANARY_POLL_ATTEMPTS` (default `60`). The control node is the cluster's `controlNode`, else `<cluster>-<first k8s-server pool>-1`, and its public IP is that machine's `ip` in the config. The Linode API token is the `apiToken` of the PROVIDER entry in `~/.config/rediacc/rediacc.json`. `rdc` is `./rdc.sh`.
+Config (environment): `CLUSTER_NAME` (default `lval`), `CLUSTER_POOLS` (default `k8s:k8s-server:2:g6-nanode-1`), `PROVIDER` (default `my-linode`), `NETWORK_CIDR` (default `10.0.0.0/24`). The canary phase reads `CANARY_REPO` (default `<cluster>-canaryapp`), `CANARY_DATASTORE` (default `<cluster>-canaryds`), `CANARY_DATASTORE_SIZE` (default `2G`), `CANARY_SERVICE` (default `web`, the stable fixture's Service), `CANARY_IMAGE` (default `traefik/whoami:v1.10`), `CANARY_PORT` (default `80`), `CANARY_MARKER` (default `<repo>-canary` with each `:` in the repo name replaced by `-`, the canary set name, which the whoami body carries in its Hostname line), `CANARY_REQUESTS` (default `200`), `CANARY_POLL_SECONDS` (default `3`) and `CANARY_POLL_ATTEMPTS` (default `60`). The control node is the cluster's `controlNode`, else `<cluster>-<first k8s-server pool>-1`, and its public IP is that machine's `ip` in the config. The Linode API token is the `apiToken` of the PROVIDER entry in `~/.config/rediacc/rediacc.json`. `rdc` is `./rdc.sh`.
 
 RULE T: WHERE THIS DELIBERATELY DIFFERS FROM THE BASH (each pinned by a test in `tests/test_ops_linode_cluster_validation.py` that fails on the bash behaviour).
 
@@ -548,13 +548,23 @@ class Validation:
                 ],
                 what="rdc repo canary create",
             )
-            self._split(control, ip, 30)
-            self._run(
-                [self.rdc, "repo", "canary", "weight", repo, "--weight", "100"],
-                what="rdc repo canary weight",
-            )
-            self._split(control, ip, 100)
-            self._run([self.rdc, "repo", "canary", "remove", repo], what="rdc repo canary remove")
+            try:
+                self._split(control, ip, 30)
+                self._run(
+                    [self.rdc, "repo", "canary", "weight", repo, "--weight", "100"],
+                    what="rdc repo canary weight",
+                )
+                self._split(control, ip, 100)
+            finally:
+                # A failed split must not leave the canary route at its weight on the cluster; a remove
+                # failure raised while another error is in flight does not replace that error.
+                try:
+                    self._run(
+                        [self.rdc, "repo", "canary", "remove", repo], what="rdc repo canary remove"
+                    )
+                except PhaseError:
+                    if sys.exc_info()[0] is None:
+                        raise
         finally:
             shutil.rmtree(work, ignore_errors=True)
         log("Canary proven on cluster '%s': 30 then 100." % self.cluster)
