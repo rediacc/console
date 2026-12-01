@@ -20,6 +20,7 @@ import { z } from 'zod';
 import { aesDecryptFromString, aesEncryptToString } from '../config-crypto/aes.js';
 import { hkdfDeriveKey } from '../config-crypto/hkdf.js';
 import { AiSuggestionsSchema } from './suggestion.js';
+import { AI_USER_RUNS_MAX, AiUserRunRefSchema } from './user-run.js';
 
 /** HKDF info string of the conversation subkey. */
 export const AI_CONVERSATION_INFO = 'rediacc/ai-conversation/v1';
@@ -112,10 +113,16 @@ export const AiMessageBodySchema = z
     suggestions: AiSuggestionsSchema.optional(),
     /** Who wrote a user message; absent on a message recorded before authors were kept. */
     author: AiMessageAuthorSchema.optional(),
+    /** The commands the user ran from the console prompt before this message, without output. */
+    userRuns: z.array(AiUserRunRefSchema).max(AI_USER_RUNS_MAX).optional(),
   })
   .refine((body) => body.role === 'user' || body.author === undefined, {
     message: 'only a user message names an author',
     path: ['author'],
+  })
+  .refine((body) => body.role === 'user' || body.userRuns === undefined, {
+    message: 'only a user message carries the commands the user ran',
+    path: ['userRuns'],
   });
 type AiMessageBody = z.infer<typeof AiMessageBodySchema>;
 
