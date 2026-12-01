@@ -2685,6 +2685,18 @@
         "tlsRequired": "Deemontäitur aadressil {{host}} saadaks kandjalubasid krüpteerimata HTTP kaudu. Seo loopback-aadressiga (vaikimisi 127.0.0.1) või anna HTTPS-i jaoks --tls-cert ja --tls-key.",
         "tlsPairIncomplete": "--tls-cert ja --tls-key käivad koos: anna mõlemad või mitte kumbagi.",
         "tlsUnreadable": "Faili {{path}} ei õnnestunud lugeda: {{reason}}"
+      },
+      "optionMachineKeyInit": "Loo selle masina võtmepaar püsiva masinavõtme jaoks, prindi avalik võti ja välju",
+      "optionMachineKey": "Käivita järelevalveta kontrollid selle ID-ga püsiva masinavõtmega (ainult daemon)",
+      "unattendedHeld": "Järelevalveta käivitus peatas {{finding}} kohas {{subject}} ({{code}}): {{reason}}",
+      "machineKey": {
+        "created": "Masinavõti kirjutati faili {{path}} (loetav ainult sellele kasutajale).",
+        "exists": "Asukohas {{path}} on masinavõti juba olemas; see jäetakse alles.",
+        "publicKey": "Avalik võti portaali masinavõtmete kaardi jaoks:",
+        "next": "Organisatsiooni omanik kleebib selle masinavõtmete kaardile; seejärel käivita: rdc serve --machine-key <key-id>",
+        "running": "Masinavõti {{id}} avatud: järelevalveta kontrollid käivad iga {{minutes}} minuti järel, ainult automaatselt ohutud parandused.",
+        "ended": "Masinavõti {{id}} lõppes ({{reason}}); organisatsiooni võti eemaldati mälust.",
+        "daemonOnly": "--machine-key töötab ainult daemon-täituril: konteineril pole kontrollide jaoks oma konfiguratsiooni."
       }
     },
     "server": {

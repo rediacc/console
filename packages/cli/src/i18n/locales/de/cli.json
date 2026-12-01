@@ -2685,6 +2685,18 @@
         "tlsRequired": "Ein Daemon-Executor auf {{host}} würde Bearer-Tokens über unverschlüsseltes HTTP übertragen. Binde an Loopback (Standard: 127.0.0.1) oder gib --tls-cert und --tls-key an, um HTTPS bereitzustellen.",
         "tlsPairIncomplete": "--tls-cert und --tls-key gehören zusammen: beide angeben oder keines von beiden.",
         "tlsUnreadable": "{{path}} konnte nicht gelesen werden: {{reason}}"
+      },
+      "optionMachineKeyInit": "Das Schlüsselpaar dieser Maschine für einen dauerhaften Maschinenschlüssel erzeugen, den öffentlichen Schlüssel ausgeben und beenden",
+      "optionMachineKey": "Die unbeaufsichtigten Prüfungen mit dem dauerhaften Maschinenschlüssel dieser ID ausführen (nur Daemon)",
+      "unattendedHeld": "Unbeaufsichtigter Lauf hat {{finding}} auf {{subject}} angehalten ({{code}}): {{reason}}",
+      "machineKey": {
+        "created": "Maschinenschlüssel nach {{path}} geschrieben (nur für diesen Benutzer lesbar).",
+        "exists": "Unter {{path}} liegt bereits ein Maschinenschlüssel; er bleibt erhalten.",
+        "publicKey": "Öffentlicher Schlüssel für die Karte „Maschinenschlüssel“ im Portal:",
+        "next": "Ein Organisationsinhaber fügt ihn in die Karte „Maschinenschlüssel“ ein; danach ausführen: rdc serve --machine-key <key-id>",
+        "running": "Maschinenschlüssel {{id}} geöffnet: unbeaufsichtigte Prüfungen laufen alle {{minutes}} Minuten, nur automatisch sichere Korrekturen.",
+        "ended": "Maschinenschlüssel {{id}} beendet ({{reason}}); der Organisationsschlüssel wurde aus dem Speicher entfernt.",
+        "daemonOnly": "--machine-key läuft nur auf einem Daemon-Executor: Ein Container hat keine eigene Konfiguration für die Prüfungen."
       }
     },
     "server": {

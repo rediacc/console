@@ -2685,6 +2685,18 @@
         "tlsRequired": "{{host}} üzerindeki bir daemon yürütücü, bearer token'ları şifrelenmemiş HTTP üzerinden taşırdı. Loopback'e bağlayın (varsayılan 127.0.0.1) ya da HTTPS sunmak için --tls-cert ve --tls-key verin.",
         "tlsPairIncomplete": "--tls-cert ve --tls-key birlikte kullanılır: ikisini de verin ya da hiçbirini vermeyin.",
         "tlsUnreadable": "{{path}} okunamadı: {{reason}}"
+      },
+      "optionMachineKeyInit": "Kalıcı makine anahtarı için bu makinenin anahtar çiftini oluştur, açık anahtarı yazdır ve çık",
+      "optionMachineKey": "Gözetimsiz kontrolleri bu kimliğe sahip kalıcı makine anahtarıyla çalıştır (yalnızca daemon)",
+      "unattendedHeld": "Gözetimsiz çalışma {{subject}} üzerindeki {{finding}} bulgusunu beklemeye aldı ({{code}}): {{reason}}",
+      "machineKey": {
+        "created": "Makine anahtarı {{path}} dosyasına yazıldı (yalnızca bu kullanıcı okuyabilir).",
+        "exists": "{{path}} konumunda zaten bir makine anahtarı var; korunuyor.",
+        "publicKey": "Portaldaki Makine anahtarları kartı için açık anahtar:",
+        "next": "Bir kuruluş sahibi bunu Makine anahtarları kartına yapıştırır; ardından şunu çalıştırın: rdc serve --machine-key <key-id>",
+        "running": "Makine anahtarı {{id}} açıldı: gözetimsiz kontroller her {{minutes}} dakikada bir çalışır, yalnızca otomatik güvenli düzeltmeler.",
+        "ended": "Makine anahtarı {{id}} sona erdi ({{reason}}); kuruluş anahtarı bellekten silindi.",
+        "daemonOnly": "--machine-key yalnızca daemon yürütücüde çalışır: bir konteynerin kontroller için kendi yapılandırması yoktur."
       }
     },
     "server": {

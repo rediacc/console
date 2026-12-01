@@ -46,6 +46,12 @@ const DEFAULT_TTL_MS = 30 * 60 * 1000;
  * client granted is not held for days by a session kept warm by traffic.
  */
 export const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
+/**
+ * The longest a session held for an unattended window lives (PLAN-ai-security-fixes-mobile Design C1): the longest
+ * window is 24 hours, and no window session outlives this however the account answers. An ordinary session keeps
+ * the idle TTL and SESSION_MAX_AGE_MS.
+ */
+export const WINDOW_SESSION_MAX_MS = 24 * 60 * 60 * 1000;
 
 let devIdentity: Promise<ExecutorIdentity> | undefined;
 /** The `dev` target's identity, signing with the public dev key: the store's default outside `rdc serve`. */
@@ -100,6 +106,11 @@ interface SessionEntry {
   lastUsedAt: number;
   /** When the CEK arrived; orders a principal's live grants (newest wins in sessionFor). */
   grantedAt?: number;
+  /**
+   * Set while an unattended window holds the session ({@link SessionStore.holdForWindow}): the instant it is dropped.
+   * The idle TTL and the ordinary age cap do not apply until then.
+   */
+  windowUntil?: number;
   /** The target the offer was signed for; part of the grant's binding. */
   target: string;
   /** Until when the signed offer lets a grant arrive; a session still keyless after it is dropped. */
@@ -417,6 +428,29 @@ export class SessionStore {
     return requestedId;
   }
 
+  /**
+   * Keep a granted session alive for an unattended window until `untilMs`, bounded to WINDOW_SESSION_MAX_MS from
+   * now: the idle TTL and the ordinary SESSION_MAX_AGE_MS stop applying to it, and the session is dropped at that
+   * instant. Only a session that holds a key and belongs to `principal` may be held (the same indistinguishable
+   * refusal as grantCek). Answers the instant the session will be dropped.
+   */
+  holdForWindow(sessionId: string, principal: SessionPrincipal, untilMs: number): number {
+    const session = this.require(sessionId);
+    if (!ownedBy(session, principal)) {
+      throw new SessionError('Unknown or expired session. Open a new one.', SESSION_UNKNOWN_CODE);
+    }
+    if (!session.cek) {
+      throw new SessionError(
+        'This session has no config key yet. Complete the key grant before running commands.'
+      );
+    }
+    const now = this.now();
+    const until = Math.min(untilMs, now + WINDOW_SESSION_MAX_MS);
+    session.windowUntil = until;
+    session.lastUsedAt = now;
+    return until;
+  }
+
   /** Drop a session and the key it holds. */
   close(sessionId: string): void {
     this.forget(sessionId);
@@ -440,13 +474,18 @@ export class SessionStore {
   /**
    * Drop idle sessions, sessions past the absolute cap, and sessions whose
    * offer window closed with no grant: the only mechanism that removes a CEK
-   * from memory short of the process exiting.
+   * from memory short of the process exiting. A session held for an unattended
+   * window is dropped at its window instant instead.
    */
   private evictExpired(): void {
     const now = this.now();
     const idleCutoff = now - this.ttlMs;
     const ageCutoff = now - this.maxAgeMs;
     for (const [id, session] of this.sessions) {
+      if (session.windowUntil !== undefined) {
+        if (now >= session.windowUntil) this.forget(id);
+        continue;
+      }
       const keylessPastOffer = !session.cek && now > session.offerExpiresAt;
       if (session.lastUsedAt < idleCutoff || session.createdAt < ageCutoff || keylessPastOffer) {
         this.forget(id);

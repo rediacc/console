@@ -38,6 +38,8 @@ const TEMPLATE_FILES = [
   'forensics.ts',
   // Added 2026-12-01 (PLAN-ai-security-fixes-mobile AD5): the security advisory mail and its digest.
   'advisory.ts',
+  // Added 2026-12-01 (PLAN-ai-security-fixes-mobile UW1 follow-up): the stopped-agent mail of an unattended window.
+  'unattended.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */

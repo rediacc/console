@@ -2685,6 +2685,18 @@
         "tlsRequired": "Un esecutore daemon su {{host}} trasmetterebbe i token bearer su HTTP in chiaro. Associalo al loopback (l'impostazione predefinita, 127.0.0.1) oppure indica --tls-cert e --tls-key per servire HTTPS.",
         "tlsPairIncomplete": "--tls-cert e --tls-key vanno insieme: indicali entrambi o nessuno dei due.",
         "tlsUnreadable": "Impossibile leggere {{path}}: {{reason}}"
+      },
+      "optionMachineKeyInit": "Crea la coppia di chiavi di questa macchina per una chiave macchina permanente, stampa la chiave pubblica ed esci",
+      "optionMachineKey": "Esegui i controlli non presidiati con la chiave macchina permanente con questo id (solo daemon)",
+      "unattendedHeld": "L'esecuzione non presidiata ha trattenuto {{finding}} su {{subject}} ({{code}}): {{reason}}",
+      "machineKey": {
+        "created": "Chiave macchina scritta in {{path}} (leggibile solo da questo utente).",
+        "exists": "In {{path}} esiste già una chiave macchina; viene mantenuta.",
+        "publicKey": "Chiave pubblica per la scheda Chiavi macchina del portale:",
+        "next": "Un proprietario dell'organizzazione la incolla nella scheda Chiavi macchina; poi esegui: rdc serve --machine-key <key-id>",
+        "running": "Chiave macchina {{id}} aperta: i controlli non presidiati girano ogni {{minutes}} minuti, solo correzioni automatiche sicure.",
+        "ended": "Chiave macchina {{id}} terminata ({{reason}}); la chiave dell'organizzazione è stata tolta dalla memoria.",
+        "daemonOnly": "--machine-key funziona solo su un executor daemon: un container non ha una configurazione propria per i controlli."
       }
     },
     "server": {

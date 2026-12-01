@@ -2685,6 +2685,18 @@
         "tlsRequired": "{{host}}의 데몬 실행기는 베어러 토큰을 암호화되지 않은 HTTP로 전송하게 됩니다. 루프백(기본값 127.0.0.1)에 바인딩하거나, HTTPS로 제공하려면 --tls-cert와 --tls-key를 지정하세요.",
         "tlsPairIncomplete": "--tls-cert와 --tls-key는 함께 지정해야 합니다. 둘 다 지정하거나 둘 다 생략하세요.",
         "tlsUnreadable": "{{path}}을(를) 읽을 수 없습니다: {{reason}}"
+      },
+      "optionMachineKeyInit": "영구 머신 키용으로 이 머신의 키 쌍을 만들고 공개 키를 출력한 뒤 종료합니다",
+      "optionMachineKey": "이 ID의 영구 머신 키로 무인 점검을 실행합니다(daemon 전용)",
+      "unattendedHeld": "무인 실행이 {{subject}}의 {{finding}}을(를) 보류했습니다({{code}}): {{reason}}",
+      "machineKey": {
+        "created": "머신 키를 {{path}}에 저장했습니다(이 사용자만 읽을 수 있음).",
+        "exists": "{{path}}에 머신 키가 이미 있어 그대로 둡니다.",
+        "publicKey": "포털의 머신 키 카드에 넣을 공개 키:",
+        "next": "조직 소유자가 이 키를 머신 키 카드에 붙여 넣은 뒤 다음을 실행하세요: rdc serve --machine-key <key-id>",
+        "running": "머신 키 {{id}}가 열렸습니다. 무인 점검은 {{minutes}}분마다 실행되며 자동 안전 수정만 적용합니다.",
+        "ended": "머신 키 {{id}}가 종료되었습니다({{reason}}). 조직 키는 메모리에서 삭제되었습니다.",
+        "daemonOnly": "--machine-key는 daemon 실행기에서만 동작합니다. 컨테이너에는 점검에 쓸 자체 구성이 없습니다."
       }
     },
     "server": {

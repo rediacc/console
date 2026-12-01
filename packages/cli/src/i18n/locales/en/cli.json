@@ -2807,6 +2807,18 @@
         "tlsRequired": "A daemon executor on {{host}} would carry bearer tokens over plain HTTP. Bind loopback (the default, 127.0.0.1), or pass --tls-cert and --tls-key to serve HTTPS.",
         "tlsPairIncomplete": "--tls-cert and --tls-key go together: pass both, or neither.",
         "tlsUnreadable": "Could not read {{path}}: {{reason}}"
+      },
+      "optionMachineKeyInit": "Create this machine's key pair for a permanent machine key, print its public key, then exit",
+      "optionMachineKey": "Run the unattended checks under the permanent machine key with this id (daemon only)",
+      "unattendedHeld": "Unattended run held {{finding}} on {{subject}} ({{code}}): {{reason}}",
+      "machineKey": {
+        "created": "Machine key written to {{path}} (readable by this user only).",
+        "exists": "A machine key already exists at {{path}}; it is kept.",
+        "publicKey": "Public key for the Machine keys card in the portal:",
+        "next": "An org owner pastes it into the Machine keys card; then run: rdc serve --machine-key <key-id>",
+        "running": "Machine key {{id}} opened: unattended checks run every {{minutes}} minutes, auto-safe fixes only.",
+        "ended": "Machine key {{id}} ended ({{reason}}); the organization key was dropped from memory.",
+        "daemonOnly": "--machine-key runs on a daemon executor only: a container has no config of its own for the checks."
       }
     },
     "server": {

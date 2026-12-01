@@ -62,6 +62,7 @@ import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './po
 import { openingSteps, requestTimingOf } from './request-timing.js';
 import { type JobFollow, settledRunState } from './run-index.js';
 import { refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
+import { registerUnattendedRoute } from './unattended.js';
 
 /**
  * Names the session whose granted key a command should run under.
@@ -107,7 +108,10 @@ export function createServeApp(deps: ServeDeps): Hono {
 
   // The container tier only: a daemon has no Durable Object alarm to keep awake.
   if (deps.mode === 'container') {
-    app.get(PROXY_ROUTES.busy, (c) => c.json({ busy: busy.count() }));
+    // A running unattended window counts as busy: its container must outlive every idle alarm until the window ends.
+    app.get(PROXY_ROUTES.busy, (c) =>
+      c.json({ busy: busy.count() + (deps.unattended?.running() ?? 0) })
+    );
   }
 
   app.get(PROXY_ROUTES.serverInfo, (c) => {
@@ -507,6 +511,7 @@ export function createServeApp(deps: ServeDeps): Hono {
 
   // The MCP call route under an agent grant: the split secret in the body is its credential, in both placements.
   registerMcpCallRoute(app, deps, { busy });
+  registerUnattendedRoute(app, deps);
 
   return app;
 }

@@ -44,7 +44,18 @@ import { serveExecutorIdentity } from '../services/serve/identity.js';
 import { authorize } from '../services/serve/policy.js';
 import { createRunIndex } from '../services/serve/run-index.js';
 import { createServeApp } from '../services/serve/server.js';
-import { SessionStore } from '../services/serve/sessions.js';
+import { type SessionPrincipal, SessionStore } from '../services/serve/sessions.js';
+import {
+  createExecutorHolds,
+  createMachineKeyFile,
+  createWindowHeartbeat,
+  INTERVAL_MS,
+  machineKeyPath,
+  readMachineKeyFile,
+  serveWindowWork,
+  startMachineKeyRun,
+  UnattendedWindows,
+} from '../services/serve/unattended.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 
 interface ServeOptions {
@@ -53,7 +64,12 @@ interface ServeOptions {
   mode: 'daemon' | 'container';
   tlsCert?: string;
   tlsKey?: string;
+  machineKeyInit?: boolean;
+  machineKey?: string;
 }
+
+/** How often a machine key runs the checks: the babysitter's 1-hour interval. */
+const MACHINE_KEY_INTERVAL = '1h' as const;
 
 export function registerServeCommand(program: Command): void {
   program
@@ -70,8 +86,11 @@ export function registerServeCommand(program: Command): void {
         .choices(['daemon', 'container'])
         .default('daemon')
     )
+    .option('--machine-key-init', t('commands.serve.optionMachineKeyInit'))
+    .option('--machine-key <key-id>', t('commands.serve.optionMachineKey'))
     .action(async (options: ServeOptions) => {
       try {
+        if (await machineKeyOnly(options)) return;
         // --mode is constrained by Commander's .choices(), so an invalid value never reaches here.
         const executorToken = process.env.REDIACC_TOKEN;
         if (!executorToken) {
@@ -92,9 +111,10 @@ export function registerServeCommand(program: Command): void {
         });
 
         // Each session offer is signed with the identity this deployment was provisioned (REDIACC_EXECUTOR_TARGET, REDIACC_EXECUTOR_IDENTITY_KEY).
-        const sessions = new SessionStore({
-          identity: serveExecutorIdentity(process.env, { container: options.mode === 'container' }),
+        const identity = serveExecutorIdentity(process.env, {
+          container: options.mode === 'container',
         });
+        const sessions = new SessionStore({ identity });
 
         // The daemon reads its enrolled config off disk. The container has no disk and no enrollment: it pulls the config encrypted and opens it with the key the caller granted for the session.
         const { loadConfig, agentGrants } = configLoading({
@@ -138,6 +158,19 @@ export function registerServeCommand(program: Command): void {
             },
           }),
         };
+        // Unattended windows (PLAN-ai-security-fixes-mobile Design C1-C4): an opened window hands this executor a granted session.
+        const holds = createExecutorHolds((held) => {
+          outputService.warn(t('commands.serve.unattendedHeld', { ...held }));
+        });
+        const windows = unattendedWindows({
+          deps,
+          sessions,
+          identity,
+          accountUrl,
+          executorToken,
+          holds,
+        });
+        deps.unattended = windows;
 
         const app = createServeApp(deps);
         const port = Number.parseInt(options.port, 10);
@@ -154,10 +187,20 @@ export function registerServeCommand(program: Command): void {
         );
         outputService.info(t('commands.serve.hint'));
 
-        // A container gets SIGTERM and then 15 minutes before SIGKILL. Stop accepting new work immediately, but let commands already in flight finish rather than orphaning an operation halfway through a machine.
+        const stopMachineKey = await runMachineKey({
+          keyId: options.machineKey,
+          account: { accountUrl, executorToken },
+          deps,
+          orgId,
+          holds,
+        });
+
+        // A container gets SIGTERM and then 15 minutes before SIGKILL. Stop accepting new work immediately, but let commands already in flight finish rather than orphaning an operation halfway through a machine. Every unattended run drops its key first.
         const shutdown = () => {
           outputService.info(t('commands.serve.draining'));
-          server.close(() => process.exit(0));
+          void Promise.all([windows.stopAll(), stopMachineKey()]).finally(() =>
+            server.close(() => process.exit(0))
+          );
         };
         process.on('SIGTERM', shutdown);
         process.on('SIGINT', shutdown);
@@ -165,6 +208,103 @@ export function registerServeCommand(program: Command): void {
         handleError(error);
       }
     });
+}
+
+/**
+ * The machine-key options checked before anything listens: `--machine-key-init` prints the key and ends the command
+ * (true); `--machine-key` is refused outside a daemon.
+ */
+async function machineKeyOnly(options: ServeOptions): Promise<boolean> {
+  if (options.machineKeyInit) {
+    await printMachineKey();
+    return true;
+  }
+  if (options.machineKey && options.mode !== 'daemon') {
+    throw new ValidationError(t('commands.serve.machineKey.daemonOnly'));
+  }
+  return false;
+}
+
+/**
+ * The executor's unattended windows. The heartbeat names this executor by its identity key id, the id the browser
+ * opened the window for; the window's checks and fixes run as its opener under the held session.
+ */
+function unattendedWindows(input: {
+  deps: ServeDeps;
+  sessions: SessionStore;
+  identity: () => Promise<{ keyId: string }>;
+  accountUrl: string;
+  executorToken: string;
+  holds: ReturnType<typeof createExecutorHolds>;
+}): UnattendedWindows {
+  return new UnattendedWindows({
+    sessions: input.sessions,
+    heartbeatFor: createWindowHeartbeat({
+      accountUrl: input.accountUrl,
+      executorToken: input.executorToken,
+      executorId: async () => (await input.identity()).keyId,
+    }),
+    workFor: (principal, sessionId) => serveWindowWork(input.deps, principal, sessionId),
+    holds: input.holds,
+  });
+}
+
+/** `rdc serve --machine-key-init`: create (or keep) this machine's key pair and print its public key. */
+async function printMachineKey(): Promise<void> {
+  const path = machineKeyPath();
+  const { file, created } = await createMachineKeyFile(path);
+  outputService.info(
+    created
+      ? t('commands.serve.machineKey.created', { path })
+      : t('commands.serve.machineKey.exists', { path })
+  );
+  outputService.info(t('commands.serve.machineKey.publicKey'));
+  outputService.print(file.publicKey);
+  outputService.info(t('commands.serve.machineKey.next'));
+}
+
+/**
+ * `rdc serve --machine-key <id>` on a daemon: open the owner-sealed CEK copy with the key file's private key and run
+ * the unattended checks with no window, as a machine principal of the executor's org. The checks read the daemon's
+ * enrolled config; a revoke ends the run and drops the key, and the executor keeps serving.
+ */
+async function runMachineKey(input: {
+  /** Absent: no machine key runs, and the stop does nothing. */
+  keyId: string | undefined;
+  account: { accountUrl: string; executorToken: string };
+  deps: ServeDeps;
+  orgId: string;
+  holds: ReturnType<typeof createExecutorHolds>;
+}): Promise<() => Promise<void>> {
+  const keyId = input.keyId;
+  if (!keyId) return () => Promise.resolve();
+  const file = await readMachineKeyFile(machineKeyPath());
+  const principal: SessionPrincipal = {
+    orgId: input.orgId,
+    teamId: null,
+    userId: `machine-key:${keyId}`,
+    userEmail: '',
+    // A machine acts with a member's rights under the org policy, never an owner's.
+    orgRole: 'member',
+  };
+  const { stop } = await startMachineKeyRun({
+    account: input.account,
+    keyId,
+    file,
+    checkIntervalMs: INTERVAL_MS[MACHINE_KEY_INTERVAL],
+    work: serveWindowWork(input.deps, principal, `machine-key:${keyId}`),
+    holds: input.holds,
+    onEnd: (reason) => {
+      outputService.warn(t('commands.serve.machineKey.ended', { id: keyId, reason }));
+    },
+  });
+  outputService.info(
+    t('commands.serve.machineKey.running', {
+      id: keyId,
+      minutes: INTERVAL_MS[MACHINE_KEY_INTERVAL] / 60_000,
+    })
+  );
+  return stop;
 }
 
 /**

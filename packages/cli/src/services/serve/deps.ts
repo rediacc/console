@@ -19,6 +19,7 @@ import type { EgressReportTarget, EgressUnreachableAnswer } from './egress-repor
 import type { AuthorizeArgs } from './policy.js';
 import type { RunIndex } from './run-index.js';
 import type { SessionPrincipal, SessionStore } from './sessions.js';
+import type { UnattendedWindows } from './unattended.js';
 
 /** The audit event the executor ships for every command it runs. */
 export interface ExecutorAuditEvent {
@@ -136,4 +137,9 @@ export interface ServeDeps {
     config: RdcConfig,
     configSessionId?: string
   ) => Promise<AiConfigs>;
+  /**
+   * The unattended windows this executor runs (unattended.ts, PLAN-ai-security-fixes-mobile Design C1-C4). Set by
+   * `rdc serve`; without it `POST /v1/unattended/window` is not registered.
+   */
+  unattended?: UnattendedWindows;
 }

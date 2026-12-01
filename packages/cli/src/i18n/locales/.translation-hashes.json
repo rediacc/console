@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3500,
-    "sourceCommit": "ad175211eb11020aad85902707e485c5186b2c3f"
+    "keyCount": 3510,
+    "sourceCommit": "2b0704d546c561dc10b25240a66d8c7dfaff247c"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -2285,12 +2285,22 @@
     "commands.serve.examples.customPort": "6b06c0bb",
     "commands.serve.hint": "0b2c6869",
     "commands.serve.listening": "a853922c",
+    "commands.serve.machineKey.created": "768d3fdb",
+    "commands.serve.machineKey.daemonOnly": "c82b5126",
+    "commands.serve.machineKey.ended": "dd9af29e",
+    "commands.serve.machineKey.exists": "3d7df048",
+    "commands.serve.machineKey.next": "c237cdcb",
+    "commands.serve.machineKey.publicKey": "7c4c6bdf",
+    "commands.serve.machineKey.running": "659e2e6b",
     "commands.serve.optionHost": "980ea9b5",
+    "commands.serve.optionMachineKey": "b70703c8",
+    "commands.serve.optionMachineKeyInit": "d428e3c3",
     "commands.serve.optionMode": "23648eb3",
     "commands.serve.optionPort": "b3c06921",
     "commands.serve.optionTlsCert": "82704bde",
     "commands.serve.optionTlsKey": "d410d2fc",
     "commands.serve.summary": "da3f8e8b",
+    "commands.serve.unattendedHeld": "afd887e0",
     "commands.server.backup.description": "76abbca9",
     "commands.server.backup.descriptionShort": "76abbca9",
     "commands.server.backup.examples.out": "7cdb2077",

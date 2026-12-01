@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '6abb5a80b83e2feb';
+export const CLI_CONTRACT_VERSION = '5e6125b4f0abaaa3';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "6abb5a80b83e2feb",
+  "version": "5e6125b4f0abaaa3",
   "languages": [
     "ar",
     "de",
@@ -17399,6 +17399,28 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "descriptionKey": "commands.serve.optionMode",
           "label": "Placement: daemon (customer host) or container"
+        },
+        {
+          "flags": "--machine-key-init",
+          "long": "machine-key-init",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.serve.optionMachineKeyInit",
+          "label": "Create this machine's key pair for a permanent machine key, print its public key, then exit"
+        },
+        {
+          "flags": "--machine-key <key-id>",
+          "long": "machine-key",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.serve.optionMachineKey",
+          "label": "Run the unattended checks under the permanent machine key with this id (daemon only)"
         }
       ],
       "positionals": [],

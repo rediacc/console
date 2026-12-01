@@ -2685,6 +2685,18 @@
         "tlsRequired": "{{host}} 上的守护进程执行器会通过未加密的 HTTP 传输 Bearer 令牌。请绑定到回环地址（默认 127.0.0.1），或提供 --tls-cert 和 --tls-key 以提供 HTTPS。",
         "tlsPairIncomplete": "--tls-cert 和 --tls-key 必须同时提供：要么都提供，要么都不提供。",
         "tlsUnreadable": "无法读取 {{path}}：{{reason}}"
+      },
+      "optionMachineKeyInit": "为永久机器密钥创建本机的密钥对，打印公钥后退出",
+      "optionMachineKey": "使用此 ID 的永久机器密钥运行无人值守检查（仅限 daemon）",
+      "unattendedHeld": "无人值守运行暂缓了 {{subject}} 上的 {{finding}}（{{code}}）：{{reason}}",
+      "machineKey": {
+        "created": "机器密钥已写入 {{path}}（仅当前用户可读）。",
+        "exists": "{{path}} 已有机器密钥，保持不变。",
+        "publicKey": "填入门户“机器密钥”卡片的公钥：",
+        "next": "由组织所有者将其粘贴到“机器密钥”卡片中，然后运行：rdc serve --machine-key <key-id>",
+        "running": "机器密钥 {{id}} 已打开：无人值守检查每 {{minutes}} 分钟运行一次，仅执行自动安全修复。",
+        "ended": "机器密钥 {{id}} 已结束（{{reason}}）；组织密钥已从内存中清除。",
+        "daemonOnly": "--machine-key 只能在 daemon 执行器上运行：容器没有用于检查的自有配置。"
       }
     },
     "server": {

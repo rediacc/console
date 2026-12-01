@@ -2670,6 +2670,8 @@ Run this process as an executor so clients can run commands through it instead o
 - `--tls-cert <path>`: PEM certificate file; with --tls-key, serve HTTPS
 - `--tls-key <path>`: PEM private key file for --tls-cert
 - `--mode <mode>`: Placement: daemon (customer host) or container (default: daemon)
+- `--machine-key-init`: Create this machine's key pair for a permanent machine key, print its public key, then exit
+- `--machine-key <key-id>`: Run the unattended checks under the permanent machine key with this id (daemon only)
 
 > MCP excluded: Runs the executor daemon in the foreground until SIGINT; it never returns.
 

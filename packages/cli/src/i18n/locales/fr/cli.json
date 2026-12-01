@@ -2685,6 +2685,18 @@
         "tlsRequired": "Un exécuteur daemon sur {{host}} transmettrait les jetons bearer en HTTP non chiffré. Liez-le au loopback (127.0.0.1, la valeur par défaut) ou fournissez --tls-cert et --tls-key pour servir en HTTPS.",
         "tlsPairIncomplete": "--tls-cert et --tls-key vont ensemble : fournissez les deux, ou aucun.",
         "tlsUnreadable": "Impossible de lire {{path}} : {{reason}}"
+      },
+      "optionMachineKeyInit": "Créer la paire de clés de cette machine pour une clé machine permanente, afficher sa clé publique, puis quitter",
+      "optionMachineKey": "Lancer les vérifications sans surveillance avec la clé machine permanente de cet identifiant (daemon uniquement)",
+      "unattendedHeld": "L'exécution sans surveillance a mis en attente {{finding}} sur {{subject}} ({{code}}) : {{reason}}",
+      "machineKey": {
+        "created": "Clé machine écrite dans {{path}} (lisible par cet utilisateur uniquement).",
+        "exists": "Une clé machine existe déjà dans {{path}} ; elle est conservée.",
+        "publicKey": "Clé publique pour la carte Clés machine du portail :",
+        "next": "Un propriétaire de l'organisation la colle dans la carte Clés machine ; lancez ensuite : rdc serve --machine-key <key-id>",
+        "running": "Clé machine {{id}} ouverte : les vérifications sans surveillance s'exécutent toutes les {{minutes}} minutes, corrections automatiques sûres uniquement.",
+        "ended": "Clé machine {{id}} terminée ({{reason}}) ; la clé de l'organisation a été retirée de la mémoire.",
+        "daemonOnly": "--machine-key ne fonctionne que sur un exécuteur daemon : un conteneur n'a pas de configuration propre pour les vérifications."
       }
     },
     "server": {

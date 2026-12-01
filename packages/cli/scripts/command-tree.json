@@ -7961,6 +7961,18 @@
           "descriptionKey": "commands.serve.optionMode",
           "mandatory": false,
           "defaultValue": "daemon"
+        },
+        {
+          "flags": "--machine-key-init",
+          "descriptionKey": "commands.serve.optionMachineKeyInit",
+          "mandatory": false,
+          "defaultValue": null
+        },
+        {
+          "flags": "--machine-key <key-id>",
+          "descriptionKey": "commands.serve.optionMachineKey",
+          "mandatory": false,
+          "defaultValue": null
         }
       ],
       "arguments": [],
