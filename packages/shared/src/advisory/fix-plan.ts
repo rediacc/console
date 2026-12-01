@@ -3,15 +3,16 @@
  * the repos and the ordered steps, and its `planHash`, the SHA-256 that binds an approval, a
  * passkey challenge and a resumed run to exactly this plan.
  *
- * A step's digest is the SHA-256 of the canonical `{pathKey, params, positionals}`, the same form
- * the account's recipe grants digest (console-stepup.ts `stepDigest`), so one step has one digest
- * everywhere. The plan hash is the SHA-256 of the canonical `{strategy, repos, steps}` where repos
+ * A step's digest is `stepDigest` (step-digest.ts), the one implementation the account's recipe
+ * grants and per-action challenges use too (console-stepup.ts re-exports it), so one step has one
+ * digest everywhere. The plan hash is the SHA-256 of the canonical `{strategy, repos, steps}` where repos
  * are sorted and deduplicated and steps are the ordered digest list: repo order does not change the
  * hash, step order does.
  */
 import { z } from 'zod';
-import { type CanonicalValue, canonicalize } from '../incident/canonical.js';
+import { canonicalize } from '../incident/canonical.js';
 import { advisoryIdSchema } from './schema.js';
+import { stepDigest } from './step-digest.js';
 import { DATA_LOSS_LEVELS, STRATEGY_IDS } from './strategies.js';
 
 /** What one approval covers (Design G2). */
@@ -66,17 +67,11 @@ async function sha256Hex(text: string): Promise<string> {
   return hex(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>));
 }
 
-/** The digest of one step, equal to the account's recipe-grant step digest for the same step. */
+/** The digest of one step: the shared {@link stepDigest}, equal to the account's recipe-grant step digest. */
 export function fixStepDigest(
   step: Pick<FixStep, 'pathKey' | 'params' | 'positionals'>
 ): Promise<string> {
-  return sha256Hex(
-    canonicalize({
-      pathKey: step.pathKey,
-      params: step.params as CanonicalValue,
-      positionals: step.positionals as CanonicalValue,
-    })
-  );
+  return stepDigest({ pathKey: step.pathKey, params: step.params, positionals: step.positionals });
 }
 
 /** Code-unit order, the order `Array.prototype.sort` uses without a comparator. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalize } from '../../incident/canonical.js';
+import { canonicalize as canonicalBytes } from '../../config-crypto/canonical.js';
 import {
   dataLossSteps,
   type FixPlan,
@@ -7,6 +7,10 @@ import {
   fixStepDigest,
   planHash,
 } from '../fix-plan.js';
+import { stepDigest } from '../step-digest.js';
+import { canonicalize } from '../../incident/canonical.js';
+
+const STEP_VECTOR = '276f0962cb2871f1f4e221bb6956ae9b3ee73f67b63478bf0fd86b714d050fec';
 
 const plan: FixPlan = {
   advisoryId: 'RDC-2026-0001',
@@ -45,15 +49,45 @@ describe('fixPlanSchema and planHash', () => {
     expect(fixPlanSchema.safeParse({ ...plan, steps: [] }).success).toBe(false);
   });
 
-  it('a step digest equals the recipe-grant form: SHA-256 of canonical {pathKey, params, positionals}', async () => {
+  it('a step digest is the shared stepDigest: SHA-256 of the binary canonical {pathKey, params, positionals}', async () => {
     const step = plan.steps[0] as FixPlan['steps'][number];
-    const expected = await sha256Hex(
-      canonicalize({ pathKey: step.pathKey, params: step.params, positionals: step.positionals })
-    );
+    const bytes = canonicalBytes({
+      pathKey: step.pathKey,
+      params: step.params,
+      positionals: step.positionals,
+    });
+    const d = await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>);
+    const expected = Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, '0')).join('');
     expect(await fixStepDigest(step)).toBe(expected);
+    expect(await fixStepDigest(step)).toBe(
+      await stepDigest({ pathKey: step.pathKey, params: step.params, positionals: step.positionals })
+    );
     // repo and dataLoss are plan metadata, not part of the step digest: changing them keeps it.
     const other = { ...step, repo: 'other-repo', dataLoss: 'certain' as const };
     expect(await fixStepDigest(other)).toBe(await fixStepDigest(step));
+  });
+
+  it('pins the step digest vector the account recipe grants share', async () => {
+    // The same vector is pinned in private/account tests/integration/step-digest-equality.test.ts.
+    expect(
+      await stepDigest({
+        pathKey: 'repo up',
+        params: { mount: true },
+        positionals: { ref: 'mail:fix' },
+      })
+    ).toBe(STEP_VECTOR);
+    // A missing params or positionals digests as an empty record.
+    expect(await stepDigest({ pathKey: 'repo up' })).toBe(
+      await stepDigest({ pathKey: 'repo up', params: {}, positionals: {} })
+    );
+    // A positional array is not the record form: the digest differs, so the old shape never matches.
+    expect(
+      await stepDigest({
+        pathKey: 'repo up',
+        params: { mount: true },
+        positionals: ['mail:fix'] as unknown as Record<string, unknown>,
+      })
+    ).not.toBe(STEP_VECTOR);
   });
 
   it('the plan hash is SHA-256 of canonical {strategy, sorted repos, step digests}', async () => {
