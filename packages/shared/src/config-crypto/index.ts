@@ -145,12 +145,39 @@ export {
   sealRequest,
   sealResponseStream,
 } from './exec-transport.js';
+// Company executor certificates: a regional root vouches for a company's executor key on its hosts
+export type {
+  ExecutorCertClaims,
+  ExecutorCertErrorCode,
+  ExecutorCertSigner,
+  ExpectedCert,
+  SignedExecutorCert,
+} from './executor-cert.js';
+export {
+  decodeExecutorCertHeader,
+  EXECUTOR_CERT_CLOCK_SKEW_MS,
+  EXECUTOR_CERT_HEADER,
+  EXECUTOR_CERT_MAX_HOSTS,
+  EXECUTOR_CERT_RENEW_BELOW_MS,
+  EXECUTOR_CERT_VALIDITY_MS,
+  ExecutorCertError,
+  encodeExecutorCertHeader,
+  executorCertPayload,
+  isCertifiableHost,
+  isEd25519Spki,
+  isSignedExecutorCert,
+  loadExecutorCertSigner,
+  normalizeExecutorHost,
+  parseExecutorCertClaims,
+  verifyExecutorCert,
+} from './executor-cert.js';
 // Executor identity: the signed session offer a client verifies before sealing a CEK
 export type {
   ExecutorIdentity,
   ExecutorIdentityErrorCode,
   ExecutorSessionClaims,
   ExpectedSession,
+  OfferCertificate,
   SignedSessionOffer,
   VerifiedSessionOffer,
 } from './executor-identity.js';
@@ -164,11 +191,15 @@ export {
   SESSION_OFFER_TTL_MS,
   verifyExecutorSessionOffer,
 } from './executor-identity.js';
-export type { ExecutorIdentityKey } from './executor-identity-keys.js';
+export type { ExecutorCertRoot, ExecutorIdentityKey } from './executor-identity-keys.js';
 export {
+  EXECUTOR_CERT_ROOTS,
+  EXECUTOR_COMPANY_KEY_ID,
+  EXECUTOR_COMPANY_TARGET,
   EXECUTOR_DEV_TARGET,
   EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
   EXECUTOR_IDENTITY_KEYS,
+  EXECUTOR_REVOKED_COMPANY_KEYS,
 } from './executor-identity-keys.js';
 // X25519 CEK handoff
 export {

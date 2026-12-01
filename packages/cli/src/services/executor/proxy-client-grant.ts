@@ -69,7 +69,8 @@ export async function grantExecutorSession(context: GrantContext): Promise<Seale
       'EXECUTOR_IDENTITY_ORG_UNKNOWN'
     );
   }
-  const target = executorTargetForHost(new URL(context.baseUrl).host);
+  const host = new URL(context.baseUrl).host;
+  const target = executorTargetForHost(host);
   const { sessionId, offer } = await openedSession(await context.post(PROXY_ROUTES.session, {}));
 
   // A key substituted on the way is refused here (shared executor-identity.ts), before the CEK is read.
@@ -77,6 +78,7 @@ export async function grantExecutorSession(context: GrantContext): Promise<Seale
     sessionId,
     orgId,
     target,
+    host,
     now: Date.now(),
   });
   const executorKey = await crypto.subtle.importKey(

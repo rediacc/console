@@ -240,7 +240,7 @@ describe('ProxyClient.ensureSession', () => {
     expect(cekReads).toBe(0);
   });
 
-  it('refuses the dev-signed offer from a deployed host, and any offer from an unknown host', async () => {
+  it('refuses the dev-signed offer from a deployed host, an uncertified offer from a company host, and any offer from an IP host', async () => {
     const executor = await fakeExecutor('container');
 
     await expect(
@@ -248,6 +248,9 @@ describe('ProxyClient.ensureSession', () => {
     ).rejects.toMatchObject({ code: 'EXECUTOR_IDENTITY_WRONG_TARGET' });
     await expect(
       client(executor, 'rdt_owner2', 'https://executor.example').ensureSession()
+    ).rejects.toMatchObject({ code: 'EXECUTOR_IDENTITY_CERT_MISSING' });
+    await expect(
+      client(executor, 'rdt_owner3', 'https://10.0.0.7').ensureSession()
     ).rejects.toMatchObject({ code: 'EXECUTOR_IDENTITY_UNKNOWN_TARGET' });
     expect(cekReads).toBe(0);
   });

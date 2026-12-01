@@ -227,9 +227,17 @@ describe('executorTargetForHost', () => {
     'evil.example',
     'eu.rediacc.cloud.evil.example',
     'company.example.com',
-  ])('%s is no target', (host) => {
-    expect(executorTargetForHost(host)).toBeNull();
+    'Acme.rediacc.cloud:443',
+  ])('%s is a company host, verified only through a certificate', (host) => {
+    expect(executorTargetForHost(host)).toBe('company');
   });
+
+  it.each(['', 'nodot', '10.0.0.1', '10.0.0.1:8443', '[2001:db8::1]'])(
+    '%s is no target',
+    (host) => {
+      expect(executorTargetForHost(host)).toBeNull();
+    }
+  );
 });
 
 describe('bound handoff (v2)', () => {
