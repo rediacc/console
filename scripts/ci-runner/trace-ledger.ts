@@ -180,15 +180,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 2.9,
   },
   'check:ci-account-server': {
-    tracedAt: '2026-11-24T09:10Z',
-    tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
-    verdict: 'whole-tree',
-    reason:
-      'reads untracked build output with no needs edge naming its producer (workers/proxy/.wrangler (no manifest node builds it), workers/proxy/.wrangler/tmp (no manifest node builds it)), so no input hash would move when that output does; add the producer to needs, then re-trace',
-    reads: 574,
-    listed: 85,
-    coveragePct: 100,
-    seconds: 506.5,
+    tracedAt: '2026-12-01T04:26Z',
+    tree: 'c76440de69c79088b510abd60f179b2a105e14da',
+    verdict: 'paths',
+    reads: 670,
+    listed: 94,
+    coveragePct: 6.2,
+    seconds: 546.4,
   },
   'check:ci-actionlint': {
     tracedAt: '2026-11-29T18:17Z',

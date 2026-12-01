@@ -3,7 +3,9 @@
  *
  * The gate runs `vitest run` over 421 files (tests/integration, tests/pricing, tests/unit of private/account) and took 703-746 s in ci:quick 37/39. Its gate-level input hash moves on every private/account pointer bump, so a one-file change re-ran all of them. The unit here is one test file. Its hash covers the file, the transitive closure of the files it imports by a relative specifier, and the shared package build when the closure names `@rediacc/shared`. `.ci/cache/account-units/passed.json` records the hash each unit last PASSED at; `plan` lists the units whose hash differs and `record` stores the planned hashes after the run exits 0.
  *
- * WHAT STATIC IMPORTS CANNOT SEE. A test that reads files by path (readFileSync of a drizzle migration, a worker config, a source file), spawns a process, resolves from `import.meta.url`, imports a non-literal (`import(x)`) or names an absolute path depends on files no relative import names. A bare package specifier needs no mark: the lockfile is a global input. Such a unit, or one whose closure holds such a file, is WIDE: its hash covers every file under the wide roots (the account tree, workers/, packages/shared) instead of its closure, so it carries only when none of those moved. That is the sound over-approximation; a test reading beyond the wide roots is a gap this module does not close, and ACCOUNT_WIDE_ROOTS is where it would be named.
+ * WHAT STATIC IMPORTS CANNOT SEE. A test that reads files by path (readFileSync of a drizzle migration, a worker config, a source file), spawns a process, resolves from `import.meta.url`, imports a non-literal (`import(x)`) or names an absolute path depends on files no relative import names. A bare package specifier needs no mark: the lockfile is a global input. Such a unit, or one whose closure holds such a file, is WIDE: its hash covers every input of the gate (wideRootsFromLock) instead of its closure, so it carries only when none of those moved. That is the sound over-approximation.
+ *
+ * The wide roots are not a list kept here: they are the gate's own `paths` and `lists` in gates.lock.json (wideRootsFromLock), the set path-trace.ts records from a full traced run and trace-honest.ts holds to the suite's reads, so a wide unit is keyed on exactly what the gate is.
  *
  * A change to the global inputs (package.json, package-lock.json, vitest.config.ts, tsconfig.json, the globalSetup files, CARRY_VERSION, and the source of this file and unit-enumerators.ts, so an edit to the carry logic counts) re-keys the whole store, so every unit re-runs. A failed run records nothing, so a unit that never passed is never carried. CI has no `.ci/cache`, so it runs every unit.
  *
@@ -14,6 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { matchGlob } from './input-hash.js';
 import { accountServerUnits } from './unit-enumerators.js';
 
 export const CARRY_VERSION = 1;
@@ -23,8 +26,32 @@ const TOOL_FILES = [
   fileURLToPath(new URL('./unit-enumerators.ts', import.meta.url)),
 ];
 const ACCOUNT = 'private/account';
-/** Everything a WIDE unit's hash covers, repo-relative. */
-export const ACCOUNT_WIDE_ROOTS = [ACCOUNT, 'workers', 'packages/shared'];
+const GATE_ID = 'check:ci-account-server';
+const LOCK_REL = 'scripts/ci-runner/gates.lock.json';
+
+/** What a WIDE unit's hash covers: the gate's own traced inputs, `paths` (globs, repo-relative) and `lists` (directories whose child names it sees). */
+export interface WideRoots {
+  paths: readonly string[];
+  lists: readonly string[];
+}
+
+/**
+ * The wide roots are the gate's `paths` and `lists` in gates.lock.json, the set path-trace.ts recorded from a full traced run and trace-honest.ts holds to what the suite reads. A hand-kept list here drifted from the reads before (it named the account tree, workers/ and packages/shared while the suite read the CLI locales, .ci/rediacc_ci Python and renet test vectors), so a wide unit carried across a change to a file it reads. One source keeps the gate's input hash and every wide unit's hash moving together. A lock without the entry, or an entry with no paths, throws: a wide hash over nothing would carry across any change.
+ */
+export function wideRootsFromLock(repoRoot: string): WideRoots {
+  const lockPath = path.join(repoRoot, LOCK_REL);
+  const lock = (fs.existsSync(lockPath) ? JSON.parse(fs.readFileSync(lockPath, 'utf-8')) : []) as {
+    id: string;
+    paths?: string[];
+    lists?: string[];
+  }[];
+  const e = lock.find((g) => g.id === GATE_ID);
+  if (e === undefined || (e.paths ?? []).length === 0)
+    throw new Error(
+      `account-unit-carry: ${LOCK_REL} has no paths for ${GATE_ID}, so a wide unit's hash would cover nothing; re-trace it: npx tsx scripts/ci-runner/path-trace.ts --gate ${GATE_ID} --write`
+    );
+  return { paths: e.paths ?? [], lists: e.lists ?? [] };
+}
 const SKIP_DIRS = new Set(['node_modules', '.git', 'test-results', 'coverage', '.turbo']);
 const GLOBAL_FILES = ['package.json', 'package-lock.json', 'vitest.config.ts', 'tsconfig.json'];
 const GLOBAL_DIRS = ['tests/integration/setup'];
@@ -106,8 +133,13 @@ function resolveRelative(fromFile: string, spec: string): string | null {
   return null;
 }
 
+/** Every file under `dir`; a root that is itself a file (a wide root naming one module) is that file. */
 function walkFiles(dir: string, out: string[]): void {
   if (!fs.existsSync(dir)) return;
+  if (fs.statSync(dir).isFile()) {
+    out.push(dir);
+    return;
+  }
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.isDirectory()) {
       if (!SKIP_DIRS.has(e.name)) walkFiles(path.join(dir, e.name), out);
@@ -149,6 +181,67 @@ class Hasher {
     for (const f of all) h.update(`${path.relative(this.root, f)}\0${this.file(f)}\n`);
     return h.digest('hex');
   }
+  /**
+   * The wide hash: every file a `paths` glob matches (walked from the glob's literal prefix, so untracked files there count too, the over-inclusive direction), a submodule other than the account tree by its checked-out commit (the gate's input hash keys a gitlink on its pointer the same way, and walking renet's 1.6 GB would cost every plan), and the child names of each `lists` directory. Refuses as VACUOUS when no file matches.
+   */
+  wide(roots: WideRoots): string {
+    const lines: string[] = [];
+    let files = 0;
+    for (const g of roots.paths) {
+      const lit = g.split('/');
+      const cut = lit.findIndex((seg) => /[*?[{]/.test(seg));
+      const prefix = (cut === -1 ? lit : lit.slice(0, cut)).join('/');
+      const abs = path.join(this.root, prefix);
+      if (cut === -1 && g !== ACCOUNT && fs.existsSync(path.join(abs, '.git'))) {
+        lines.push(`gitlink\0${g}\0${submoduleHead(abs)}`);
+        files++;
+        continue;
+      }
+      const all: string[] = [];
+      walkFiles(abs, all);
+      for (const f of all) {
+        const rel = path.relative(this.root, f);
+        if (cut !== -1 && !matchGlob(g, rel)) continue;
+        lines.push(`${rel}\0${this.file(f)}`);
+        files++;
+      }
+    }
+    for (const d of roots.lists) {
+      const abs = path.join(this.root, d);
+      const names = fs.existsSync(abs) ? fs.readdirSync(abs).sort() : ['(absent)'];
+      lines.push(`list\0${d}\0${names.join('/')}`);
+    }
+    if (files === 0)
+      throw new Error(
+        `account-unit-carry: VACUOUS wide roots: ${roots.paths.join(', ')} under ${this.root} matched no file, so a wide unit's hash would cover nothing and carry across any change (a missing submodule or a sparse checkout); refusing to plan`
+      );
+    lines.sort((a, b) => Number(a > b) - Number(a < b));
+    return sha([...new Set(lines)].join('\n'));
+  }
+}
+
+/** A submodule's checked-out commit, read from its git directory without running git: `.git` is a file naming the gitdir (or the gitdir itself), HEAD is a sha or a `ref:` resolved through the loose ref or packed-refs. Unreadable state answers a fresh token, so the unit re-runs rather than carries. */
+function submoduleHead(dir: string): string {
+  try {
+    const dotgit = path.join(dir, '.git');
+    let gitdir = dotgit;
+    if (fs.statSync(dotgit).isFile()) {
+      const m = /^gitdir:\s*(.+)$/m.exec(fs.readFileSync(dotgit, 'utf-8'));
+      if (m === null) throw new Error('no gitdir line');
+      gitdir = path.resolve(dir, (m[1] as string).trim());
+    }
+    const head = fs.readFileSync(path.join(gitdir, 'HEAD'), 'utf-8').trim();
+    const ref = /^ref:\s*(.+)$/.exec(head)?.[1];
+    if (ref === undefined) return head;
+    const loose = path.join(gitdir, ref);
+    if (fs.existsSync(loose)) return fs.readFileSync(loose, 'utf-8').trim();
+    const packed = fs.readFileSync(path.join(gitdir, 'packed-refs'), 'utf-8');
+    const hit = packed.split('\n').find((l) => l.endsWith(` ${ref}`));
+    if (hit === undefined) throw new Error(`no ${ref}`);
+    return hit.split(' ')[0] as string;
+  } catch {
+    return `unreadable:${process.pid}:${Date.now()}:${Math.random()}`;
+  }
 }
 
 export interface UnitHashes {
@@ -162,7 +255,7 @@ export function hashUnits(
   repoRoot: string,
   units: readonly { id: string }[],
   toolFiles: readonly string[] = TOOL_FILES,
-  wideRoots: readonly string[] = ACCOUNT_WIDE_ROOTS
+  wideRoots?: WideRoots
 ): UnitHashes {
   const H = new Hasher(repoRoot);
   const acct = path.join(repoRoot, ACCOUNT);
@@ -225,7 +318,7 @@ export function hashUnits(
       parts.push(`shared\0${sharedHash}`);
     }
     if (isWide) {
-      wideHash ??= H.tree(wideRoots, 'wide roots');
+      wideHash ??= H.wide(wideRoots ?? wideRootsFromLock(repoRoot));
       parts.push(`wide\0${wideHash}`);
       wide.push(unit.id);
     }
@@ -329,6 +422,23 @@ export function accountUnitCarryCounted(): { failures: number; assertions: numbe
   w(`${A}drizzle/0001.sql`, 'create table t;');
   w(`${A}tests/unit/m.test.ts`, "import { m } from '../../src/db/migrate'; test('m', () => m);");
   w('packages/shared/dist/index.js', 's1');
+  w(
+    LOCK_REL,
+    JSON.stringify([
+      {
+        id: GATE_ID,
+        paths: [
+          '.ci/rediacc_ci/m.py',
+          'packages/cli/src/i18n/locales/**',
+          'packages/shared/**',
+          ACCOUNT,
+          'private/renet',
+          'workers/**',
+        ],
+        lists: ['.ci'],
+      },
+    ])
+  );
   const units = [
     { id: 'account-server:tests/unit/a.test.ts' },
     { id: 'account-server:tests/unit/b.test.ts' },
@@ -441,19 +551,73 @@ export function accountUnitCarryCounted(): { failures: number; assertions: numbe
   );
   // The wide roots' walk must find files: an empty one is refused as VACUOUS, never hashed as the empty set.
   const wideUnit = [{ id: 'account-server:tests/unit/w.test.ts' }];
-  let vacuous = '';
-  try {
-    hashUnits(root, wideUnit, [], ['no-such-root']);
-  } catch (e) {
-    vacuous = String(e);
-  }
+  const wideId = wideUnit[0].id;
+  const thrown = (f: () => unknown): string => {
+    try {
+      f();
+      return '';
+    } catch (e) {
+      return String(e);
+    }
+  };
   check(
-    vacuous.includes('VACUOUS'),
+    thrown(() => hashUnits(root, wideUnit, [], { paths: ['no-such-root/**'], lists: [] })).includes(
+      'VACUOUS'
+    ),
     'a wide unit whose wide roots walk to zero files is refused as VACUOUS'
   );
   check(
     hashUnits(root, wideUnit, []).wide.length === 1,
-    'CONTROL: the same wide unit over the real wide roots hashes'
+    'CONTROL: the same wide unit over the lock fixture wide roots hashes'
+  );
+  // The wide roots are the gate's lock entry: its globs, a file it names, a submodule by its commit, and its listed directories.
+  w('.ci/rediacc_ci/m.py', 'v1');
+  w('.ci/rediacc_ci/other.py', 'x');
+  w('packages/cli/src/i18n/locales/en/cli.json', '{}');
+  w('private/renet/.git', 'gitdir: ../../.git/modules/private/renet\n');
+  w('.git/modules/private/renet/HEAD', `${'a'.repeat(40)}\n`);
+  w('private/renet/pkg/v.json', '1');
+  const h = (): string | undefined => hashUnits(root, wideUnit, []).hashes.get(wideId);
+  const step = (what: string, change: () => void, moves: boolean): void => {
+    const before = h();
+    change();
+    check((h() !== before) === moves, what);
+  };
+  step(
+    'a file the lock entry names moves the wide unit',
+    () => w('.ci/rediacc_ci/m.py', 'v2'),
+    true
+  );
+  step(
+    'CONTROL: a sibling of a named file is not covered by it',
+    () => w('.ci/rediacc_ci/other.py', 'y'),
+    false
+  );
+  step(
+    'a file under a lock glob moves the wide unit',
+    () => w('packages/cli/src/i18n/locales/en/cli.json', '{"a":1}'),
+    true
+  );
+  step(
+    'CONTROL: a file outside every glob carries',
+    () => w('packages/cli/src/other.ts', 'x'),
+    false
+  );
+  step(
+    'a new commit in a declared submodule moves the wide unit',
+    () => w('.git/modules/private/renet/HEAD', `${'b'.repeat(40)}\n`),
+    true
+  );
+  step(
+    "CONTROL: a submodule's working files are keyed by its commit, not walked",
+    () => w('private/renet/pkg/v.json', '2'),
+    false
+  );
+  step('a new name in a listed directory moves the wide unit', () => w('.ci/new.txt', 'n'), true);
+  fs.rmSync(path.join(root, LOCK_REL));
+  check(
+    thrown(() => hashUnits(root, wideUnit, [])).includes(GATE_ID),
+    'a lock without the gate entry is refused, naming the gate, never hashed as nothing'
   );
   fs.rmSync(root, { recursive: true, force: true });
   return { failures: bad, assertions };
