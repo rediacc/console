@@ -1,5 +1,5 @@
 {
-  "version": "d7f005e66b366443",
+  "version": "08e5e39d24494e1f",
   "languages": [
     "ar",
     "de",
@@ -16,6 +16,150 @@
     "zh"
   ],
   "commands": [
+    {
+      "path": [
+        "advisory",
+        "check"
+      ],
+      "pathKey": "advisory check",
+      "domain": "advisory",
+      "group": "TOOLS",
+      "plane": "machine",
+      "descriptionKey": "commands.advisory.check.description",
+      "label": "Run an advisory's probe spec over every running container of the named repositories (every repository of the config when none is named) and print one verdict per container: exposed, vulnerable-unreachable, unaffected or unknown. The advisory's signature is verified before any probe runs. Versions are read from the package database first, so a backported distribution build reads as fixed, then from the image environment, then from the binary. No model is called, and an answer the probes cannot read is unknown, never unaffected. Exits 1 when a repository could not be read.",
+      "summaryKey": "commands.advisory.check.descriptionShort",
+      "summary": "Check repositories against an advisory",
+      "severity": "none",
+      "options": [],
+      "positionals": [
+        {
+          "name": "advisory-id",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.advisory.advisoryIdArgument",
+          "label": "Advisory id (RDC-<year>-<number>)"
+        },
+        {
+          "name": "repo-ref",
+          "kind": "repo-ref",
+          "required": false,
+          "variadic": true,
+          "descriptionKey": "commands.advisory.check.repoRefArgument",
+          "label": "Repositories to check (default: every repository of the config)"
+        }
+      ],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs one inspect and up to sixteen probe commands per container across every repository named, from the operator side, so there is no single machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "repo-ref"
+    },
+    {
+      "path": [
+        "advisory",
+        "import"
+      ],
+      "pathKey": "advisory import",
+      "domain": "advisory",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.advisory.import.description",
+      "label": "Verify every entry of an advisory feed file under the shipped signing keys and store the entries for this config, for an install that cannot reach the feed. One entry that does not verify refuses the whole file and nothing is stored. A stored advisory is replaced only by a higher revision.",
+      "summaryKey": "commands.advisory.import.descriptionShort",
+      "summary": "Import a signed advisory feed file",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "file",
+          "kind": "file",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.advisory.import.fileArgument",
+          "label": "Feed file: a feed page, a list of signed entries, or one signed entry"
+        }
+      ],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "Stores an advisory feed file from the caller's own disk into the caller's local advisory store.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "advisory",
+        "list"
+      ],
+      "pathKey": "advisory list",
+      "domain": "advisory",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.advisory.list.description",
+      "label": "List the curated advisories of the account server's signed feed and of the feed files imported with rdc advisory import. Each entry is verified under the shipped signing keys; an entry that does not verify is reported on stderr and left out. A feed that cannot be reached is reported, and the imported advisories still answer.",
+      "summaryKey": "commands.advisory.list.descriptionShort",
+      "summary": "List curated advisories",
+      "severity": "none",
+      "options": [],
+      "positionals": [],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "advisory",
+        "show"
+      ],
+      "pathKey": "advisory show",
+      "domain": "advisory",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.advisory.show.description",
+      "label": "Show one curated advisory: severity, the KEV flag, source ids, components, the probe spec and its publication. The advisory is verified under the shipped signing keys first.",
+      "summaryKey": "commands.advisory.show.descriptionShort",
+      "summary": "Show one curated advisory",
+      "severity": "none",
+      "options": [],
+      "positionals": [
+        {
+          "name": "advisory-id",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.advisory.advisoryIdArgument",
+          "label": "Advisory id (RDC-<year>-<number>)"
+        }
+      ],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": false,
+      "detachBlockedReason": "Runs against the config alone and reaches no machine, so there is no machine job to detach. Run it without --background.",
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
     {
       "path": [
         "auth",

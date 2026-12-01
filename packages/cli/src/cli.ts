@@ -1,6 +1,7 @@
 import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
 import { TELEMETRY_SUBSCRIPTION_SOURCES } from '@rediacc/shared/telemetry';
 import { Command } from 'commander';
+import { registerAdvisoryCommand } from './commands/advisory.js';
 import { registerBackupCommands } from './commands/backup.js';
 import { registerClusterCommands } from './commands/cluster/index.js';
 import {
@@ -459,6 +460,7 @@ export function createCli(): Command {
   registerFeedbackCommand(cli);
   registerIncidentCommand(cli);
   registerForensicsCommand(cli);
+  registerAdvisoryCommand(cli);
   registerVersionCommand(cli);
   registerCompletionCommand(cli);
   registerClusterCommands(cli);

@@ -67,6 +67,10 @@ export const COMMAND_PLANES: Record<string, PlaneMeta> = {
   forensics: { plane: 'other' },
   // The `forensics_level` renet function on the repository's machine.
   'forensics level': { plane: 'machine' },
+  // Curated advisories (PLAN-ai-security-fixes-mobile CL1): list, show and import read the account server's public signed feed and the locally imported feed files.
+  advisory: { plane: 'other' },
+  // The probe spec runs over the repository's Docker daemon through renet's container_list, container_inspect and container_exec.
+  'advisory check': { plane: 'machine' },
   version: { plane: 'other' },
   // Prints a shell completion script built from the generated contract; reads no config and reaches no machine.
   completion: { plane: 'other' },

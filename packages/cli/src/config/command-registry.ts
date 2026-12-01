@@ -76,6 +76,8 @@ export const COMMAND_REGISTRY: readonly CommandDef[] = [
   // Read verbs of the forensics investigation (PLAN-forensics-investigation D7).
   { name: 'incident', domain: 'TOOLS' },
   { name: 'forensics', domain: 'TOOLS' },
+  // Curated security advisories and the deterministic exposure check (PLAN-ai-security-fixes-mobile CL1).
+  { name: 'advisory', domain: 'TOOLS' },
   // The enterprise proxy executor daemon.
   { name: 'serve', domain: 'TOOLS' },
   // The self-hosted account server (Elite) as a repo on one machine.

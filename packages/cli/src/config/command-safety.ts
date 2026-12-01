@@ -22,6 +22,10 @@ export interface CommandPreview {
 }
 
 export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
+  'advisory check': 'none',
+  'advisory import': 'caution',
+  'advisory list': 'none',
+  'advisory show': 'none',
   'backup browse': 'none',
   'backup cancel': 'caution',
   'backup check': 'none',

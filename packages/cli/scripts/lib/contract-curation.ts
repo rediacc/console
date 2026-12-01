@@ -75,6 +75,10 @@ export const PROXY_EXCLUSIONS: Record<string, string> = {
  * Config-plane and `other`-plane commands the executor serves against the session config (PLAN-rmcp-local-mcp LM10, decision D57): each reads or writes only the config the request scope holds, or calls the account server with the session token, and so needs no machine. Every other non-machine command stays refused. None of them reaches a machine, so none is a machine job and `--background` refuses them.
  */
 export const EXECUTOR_SERVED: Record<string, string> = {
+  'advisory list':
+    "Reads the account server's public signed advisory feed and the advisories imported on the executor, and verifies each signature; it makes no machine call.",
+  'advisory show':
+    "Reads the account server's public signed advisory feed and the advisories imported on the executor, and verifies each signature; it makes no machine call.",
   'backup immutability show':
     'Calls the account server with the session token the executor holds for the grant.',
   'backup manifests':
@@ -153,6 +157,8 @@ export const EXECUTOR_SERVED: Record<string, string> = {
  * run instead.
  */
 export const DETACH_EXCLUSIONS: Record<string, string> = {
+  'advisory check':
+    'Runs one inspect and up to sixteen probe commands per container across every repository named, from the operator side, so there is no single machine job to detach. Run it without --background.',
   'backup check':
     'Drives several renet calls from the operator side with a credential the config holds, so there is no single machine job to detach. Run it without --background.',
   'backup repair':

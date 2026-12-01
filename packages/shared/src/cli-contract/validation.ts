@@ -202,6 +202,8 @@ export function safeParseCliContract(
  * a test pins this set to the real contract's off-machine proxyable commands.
  */
 export const EXECUTOR_SERVED_COMMANDS: ReadonlySet<string> = new Set([
+  'advisory list',
+  'advisory show',
   'backup immutability show',
   'backup manifests',
   'backup reconcile',

@@ -831,6 +831,24 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       'Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.',
   },
 
+  // Curated advisories (PLAN-ai-security-fixes-mobile CL1).
+  'advisory list': {
+    mcpExcludeReason:
+      'The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.',
+  },
+  'advisory show': {
+    mcpExcludeReason:
+      'The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.',
+  },
+  'advisory check': {
+    mcpExcludeReason:
+      'The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.',
+  },
+  'advisory import': {
+    mcpExcludeReason:
+      "Stores an advisory feed file from the caller's own disk into the caller's local advisory store.",
+  },
+
   'cluster rehearse': {
     mcpExcludeReason:
       'Boots an entire throwaway k3s control plane to dry-run a migration; expensive, and gated behind REDIACC_ALLOW_CLUSTER_OPS.',

@@ -133,9 +133,9 @@ describe('CLI contract', () => {
     for (const cmd of CLI_CONTRACT.commands) {
       if (cmd.proxyCapable) expect(cmd.interactive, cmd.pathKey).toBe(false);
     }
-    // PLAN-rmcp-local-mcp LM10 (D57): the 29 config and `other` plane commands of the surface table run on the executor against the session config. A command joins this set only through the EXECUTOR_SERVED table of the generator, so the count is a drift alarm, and none of them is a machine job. 29 -> 32: PLAN-forensics-investigation FI11 serves `incident status`, `repo flows` and `repo opens` with the single-use read ticket.
+    // PLAN-rmcp-local-mcp LM10 (D57): the 29 config and `other` plane commands of the surface table run on the executor against the session config. A command joins this set only through the EXECUTOR_SERVED table of the generator, so the count is a drift alarm, and none of them is a machine job. 29 -> 32: PLAN-forensics-investigation FI11 serves `incident status`, `repo flows` and `repo opens` with the single-use read ticket. 32 -> 34: PLAN-ai-security-fixes-mobile CL1 serves `advisory list` and `advisory show`, which read the public signed feed and the executor's imported advisories.
     const offMachine = CLI_CONTRACT.commands.filter((c) => c.proxyCapable && c.plane !== 'machine');
-    expect(offMachine).toHaveLength(32);
+    expect(offMachine).toHaveLength(34);
     expect(offMachine.map((c) => c.pathKey).sort(byCodePoint)).toEqual(
       [...EXECUTOR_SERVED_COMMANDS].sort(byCodePoint)
     );
@@ -181,7 +181,8 @@ describe('CLI contract', () => {
     // 132 -> 133: `forensics level` (PLAN-forensics-investigation FI8) joined the machine plane as one forensics_level job.
     // 133 -> 136: FI11 serves `incident status`, `repo flows` and `repo opens` through EXECUTOR_SERVED with the single-use forensics read ticket.
     // 136 -> 138: `vscode expose` and `vscode unexpose` (PLAN-vscode-browser-exposure V3) run repository_vscode_expose and repository_vscode_unexpose on the machine that holds the repository, non-interactive, so proxy-capable.
-    expect(proxyCapableCommands().length).toBe(138);
+    // 138 -> 141: PLAN-ai-security-fixes-mobile CL1. `advisory check` runs the probe spec over the repository's Docker daemon on its machine, and `advisory list` and `advisory show` join through EXECUTOR_SERVED.
+    expect(proxyCapableCommands().length).toBe(141);
   });
 
   it('every refusal carries a reason, and every proxyable command carries none', () => {
@@ -374,12 +375,13 @@ describe('CLI contract', () => {
   });
 
   it('pins the detachable set to the J0b machine-plane job audit', () => {
-    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these ten, each with its reason in DETACH_EXCLUSIONS. A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
+    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these eleven, each with its reason in DETACH_EXCLUSIONS (`advisory check`, PLAN-ai-security-fixes-mobile CL1, drives one inspect and the probe commands per container across several repositories). A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
     const exceptions = CLI_CONTRACT.commands
       .filter((c) => c.proxyCapable && c.plane === 'machine' && c.domain !== 'job' && !c.detachable)
       .map((c) => c.pathKey)
       .sort((a, b) => a.localeCompare(b));
     expect(exceptions).toEqual([
+      'advisory check',
       'backup check',
       'backup repair',
       'backup toc-key sync',

@@ -165,8 +165,9 @@ describe('command plane coverage', () => {
     // 236 -> 239, machine 124 -> 125, other 54 -> 56: `forensics level` runs the forensics_level renet function on the machine; `incident declare|close` write the account record, and declare runs its machine steps as child rdc commands (PLAN-forensics-investigation FI8).
     // 239 -> 241, machine 125 -> 127: `vscode expose|unexpose` run the repository_vscode_expose and repository_vscode_unexpose renet functions on the repository's machine (PLAN-vscode-browser-exposure V3).
     // 241 -> 242, other 56 -> 57: `auth status` reads the local token and the active config and reaches no machine (PLAN-cli-vocabulary C1).
-    expect(COMMANDS.length).toBe(242);
-    expect(counts).toEqual({ config: 58, machine: 127, other: 57 });
+    // 242 -> 246, machine 127 -> 128, other 57 -> 60: `advisory list|show|import` read the signed advisory feed and the locally imported feed files; `advisory check` runs the probe spec over the repository's Docker daemon (PLAN-ai-security-fixes-mobile CL1).
+    expect(COMMANDS.length).toBe(246);
+    expect(counts).toEqual({ config: 58, machine: 128, other: 60 });
   });
 
   it('records the interactive commands', () => {
@@ -229,7 +230,8 @@ describe('command plane coverage', () => {
     // 116 -> 118: `repo admin orphan list|delete` are machine-plane and non-interactive (delete confirms only without --yes).
     // 118 -> 119: `forensics level` runs the forensics_level renet function on the repository's machine (PLAN-forensics-investigation FI8).
     // 119 -> 121: `vscode expose|unexpose` (PLAN-vscode-browser-exposure V3).
-    expect(machineNonInteractive.length).toBe(121);
+    // 121 -> 122: `advisory check` runs the probe spec over the repository's Docker daemon (PLAN-ai-security-fixes-mobile CL1).
+    expect(machineNonInteractive.length).toBe(122);
   });
 
   it('plane and interactive entries all point at real commands', () => {

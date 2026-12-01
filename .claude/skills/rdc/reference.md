@@ -2354,6 +2354,30 @@ Set the forensic capture level of a repository through the forensics_level funct
 
 > MCP excluded: Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.
 
+### rdc advisory list
+
+List the curated advisories of the account server's signed feed and of the feed files imported with rdc advisory import. Each entry is verified under the shipped signing keys; an entry that does not verify is reported on stderr and left out. A feed that cannot be reached is reported, and the imported advisories still answer.
+
+> MCP excluded: The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.
+
+### rdc advisory show <advisory-id>
+
+Show one curated advisory: severity, the KEV flag, source ids, components, the probe spec and its publication. The advisory is verified under the shipped signing keys first.
+
+> MCP excluded: The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.
+
+### rdc advisory check <advisory-id> [repo-ref]
+
+Run an advisory's probe spec over every running container of the named repositories (every repository of the config when none is named) and print one verdict per container: exposed, vulnerable-unreachable, unaffected or unknown. The advisory's signature is verified before any probe runs. Versions are read from the package database first, so a backported distribution build reads as fixed, then from the image environment, then from the binary. No model is called, and an answer the probes cannot read is unknown, never unaffected. Exits 1 when a repository could not be read.
+
+> MCP excluded: The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.
+
+### rdc advisory import <file>
+
+Verify every entry of an advisory feed file under the shipped signing keys and store the entries for this config, for an install that cannot reach the feed. One entry that does not verify refuses the whole file and nothing is stored. A stored advisory is replaced only by a higher revision.
+
+> MCP excluded: Stores an advisory feed file from the caller's own disk into the caller's local advisory store.
+
 ### rdc version
 
 Print the CLI version, platform, update channel and the active license: the plan when logged in, "anonymous (FREE per repository)" without a login, and "unknown (server unreachable)" when the account server cannot be reached. The --version flag still prints the bare version.

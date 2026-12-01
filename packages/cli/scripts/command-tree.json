@@ -6142,6 +6142,69 @@
       ]
     },
     {
+      "name": "advisory",
+      "descriptionKey": "commands.advisory.description",
+      "options": [],
+      "arguments": [],
+      "subcommands": [
+        {
+          "name": "list",
+          "descriptionKey": "commands.advisory.list.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
+          "name": "show",
+          "descriptionKey": "commands.advisory.show.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "advisory-id",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "check",
+          "descriptionKey": "commands.advisory.check.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "advisory-id",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            },
+            {
+              "name": "repo-ref",
+              "required": false,
+              "variadic": true,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "import",
+          "descriptionKey": "commands.advisory.import.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "file",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        }
+      ]
+    },
+    {
       "name": "version",
       "descriptionKey": "commands.version.description",
       "options": [
