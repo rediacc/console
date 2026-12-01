@@ -119,6 +119,75 @@ spec:
             claimName: data
 `;
 
+// Canary fixture (PLAN-canary-on-clusters D4): two restricted-PSA-compliant busybox httpd Deployments that answer with their own name, the stable Service, and a canary Service carrying the router's canary contract (`rediacc.canary_of` + `rediacc.weight`). The router (installed on the control node by `kube install`, D3) rewrites the stable route into a Traefik weighted split, so the answer counts measure the real split.
+const CANARY_STABLE = 'echo-stable';
+const CANARY_CANARY = 'echo-canary';
+const CANARY_PORT = 8080;
+const CANARY_REQUESTS = 200;
+const ROUTER_PORT = 7111;
+const echoDeployment = (name: string): string => `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${name}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ${name}
+  template:
+    metadata:
+      labels:
+        app: ${name}
+    spec:
+      terminationGracePeriodSeconds: 1
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: httpd
+          image: busybox:1.36
+          command: ["sh", "-c", "mkdir -p /tmp/www && echo ${name} > /tmp/www/index.html && exec httpd -f -p ${CANARY_PORT} -h /tmp/www"]
+          ports:
+            - containerPort: ${CANARY_PORT}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+`;
+const canaryManifest = (weight: number): string => `${echoDeployment(CANARY_STABLE)}---
+${echoDeployment(CANARY_CANARY)}---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${CANARY_STABLE}
+  annotations:
+    rediacc.service_port: "${CANARY_PORT}"
+spec:
+  selector:
+    app: ${CANARY_STABLE}
+  ports:
+    - port: ${CANARY_PORT}
+      targetPort: ${CANARY_PORT}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${CANARY_CANARY}
+  annotations:
+    rediacc.service_port: "${CANARY_PORT}"
+    rediacc.canary_of: ${CANARY_STABLE}
+    rediacc.weight: "${weight}"
+spec:
+  selector:
+    app: ${CANARY_CANARY}
+  ports:
+    - port: ${CANARY_PORT}
+      targetPort: ${CANARY_PORT}
+`;
+
 // A minimal Rediaccfile: the kube repo runs its lifecycle through up()/health() exactly like a docker repo (the runtime-generic dispatch), and the manifests/ deploy rides the Deploy phase.
 const REDIACCFILE = `#!/usr/bin/env bash
 up() { :; }
@@ -539,6 +608,132 @@ ${dataSource ?? ''}`;
       expect(Buffer.from(secret.stdout.trim(), 'base64').toString()).toBe(APP_SECRET_VALUE);
       const seen = await kubectl(`-n ${NS} exec deploy/web -- printenv APP_SECRET`);
       expect(seen.stdout.trim()).toBe(APP_SECRET_VALUE);
+    });
+
+    test('4b. canary split on the cluster: kube install started rediacc-router, routes.json carries the weighted service, Traefik splits 30/70 then 100/0', async () => {
+      // PLAN-canary-on-clusters C3 (D4). The overlay rides `renet kube apply` (the command kube_apply builds, the transport `rdc repo canary` uses), stamped with the cluster so the router's annotation contract holds.
+      const applyCanary = async (weight: number): Promise<void> => {
+        const res = await w1.executeViaBridge(
+          `sudo renet kube apply --mount-path ${CTRL_MOUNT} --namespace ${NS} --cluster ${CLUSTER} -f -`,
+          undefined,
+          { stdin: canaryManifest(weight) }
+        );
+        expect(res.code, `kube apply canary weight ${weight}: ${res.stderr}`).toBe(0);
+      };
+      type RouterHttp = { routers?: Record<string, unknown>; services?: Record<string, unknown> };
+      const daemonId = `kube-${CLUSTER}-${NS}`;
+      const stableService = `auto-${daemonId}-${CANARY_STABLE}`;
+      const routes = async (): Promise<RouterHttp> => {
+        const res = await w1.executeViaBridge(
+          `curl -s http://127.0.0.1:${ROUTER_PORT}/routes.json`
+        );
+        try {
+          return (JSON.parse(res.stdout) as { http?: RouterHttp }).http ?? {};
+        } catch {
+          return {};
+        }
+      };
+      // [stable weight, canary weight] of the weighted split, or [] while the router has not rewritten the stable route yet.
+      const weights = async (): Promise<number[]> => {
+        const svc = (await routes()).services?.[stableService] as
+          | { weighted?: { services?: { name: string; weight: number }[] } }
+          | undefined;
+        const parts = svc?.weighted?.services ?? [];
+        const by = (suffix: string) => parts.find((p) => p.name === `${stableService}-${suffix}`);
+        const stable = by('stable');
+        const canary = by('canary');
+        return stable && canary ? [stable.weight, canary.weight] : [];
+      };
+      const countAnswers = async (host: string): Promise<Partial<Record<string, number>>> => {
+        // No shell variables: executeViaBridge relays through shells that expand them.
+        const res = await w1.executeViaBridge(
+          `seq ${CANARY_REQUESTS} | xargs -I{} curl -s -m 5 -H "Host: ${host}" http://127.0.0.1/`,
+          180_000
+        );
+        const counts: Partial<Record<string, number>> = {};
+        for (const line of res.stdout.split('\n').map((l) => l.trim())) {
+          if (line) counts[line] = (counts[line] ?? 0) + 1;
+        }
+        return counts;
+      };
+
+      await applyCanary(30);
+      for (const app of [CANARY_STABLE, CANARY_CANARY]) {
+        expect(
+          await poll(async () => {
+            const res = await kubectl(`-n ${NS} get pods -l app=${app} --no-headers`);
+            return /\sRunning\s/.test(res.stdout);
+          }, 180_000),
+          `${app} pod Running`
+        ).toBe(true);
+      }
+
+      // D3: the server-role kube install (test 1) left the router running on this control node.
+      const active = await w1.executeViaBridge(
+        'systemctl is-active rediacc-router 2>/dev/null || true'
+      );
+      expect(active.stdout.trim(), 'rediacc-router after kube install').toBe('active');
+
+      // D2: the router found the ds-control kubeconfig and rewrote the stable route into the split.
+      expect(
+        await poll(async () => (await weights()).join(',') === '70,30', 90_000, 3_000),
+        `weighted ${stableService} at 70/30; routes.json services: ${Object.keys((await routes()).services ?? {}).join(' ')}`
+      ).toBe(true);
+      const httpRouter = (await routes()).routers?.[`${stableService}-http`] as
+        | { rule?: string }
+        | undefined;
+      const host = /Host\(`([^`]+)`\)/.exec(httpRouter?.rule ?? '')?.[1] ?? '';
+      expect(host, `http router of ${stableService}`).not.toBe('');
+
+      // Traefik serves the router's routes on :80. A control node with no infra push runs none, so bring the proxy up with its default config.
+      const traefikAnswers = async (): Promise<boolean> => {
+        const res = await w1.executeViaBridge(
+          `curl -s -m 5 -H "Host: ${host}" http://127.0.0.1/ || true`
+        );
+        return [CANARY_STABLE, CANARY_CANARY].includes(res.stdout.trim());
+      };
+      if (!(await traefikAnswers())) {
+        const up = await w1.executeViaBridge(
+          'sudo renet proxy init && sudo renet proxy up',
+          300_000
+        );
+        expect(up.code, `renet proxy up: ${(up.stderr + up.stdout).slice(-700)}`).toBe(0);
+      }
+      expect(await poll(() => traefikAnswers(), 120_000, 3_000), `Traefik routes ${host}`).toBe(
+        true
+      );
+
+      // 30% plus or minus 10 points of the canary (statistical bound, plan Risks).
+      const at30 = await countAnswers(host);
+      process.stdout.write(`[suite15 canary weight 30] ${JSON.stringify(at30)}\n`);
+      const canary30 = at30[CANARY_CANARY] ?? 0;
+      expect((at30[CANARY_STABLE] ?? 0) + canary30, `answers at 30: ${JSON.stringify(at30)}`).toBe(
+        CANARY_REQUESTS
+      );
+      expect(canary30, `canary share at 30: ${JSON.stringify(at30)}`).toBeGreaterThanOrEqual(
+        CANARY_REQUESTS * 0.2
+      );
+      expect(canary30, `canary share at 30: ${JSON.stringify(at30)}`).toBeLessThanOrEqual(
+        CANARY_REQUESTS * 0.4
+      );
+
+      // The flip: weight 100 sends every request to the canary.
+      await applyCanary(100);
+      expect(
+        await poll(async () => (await weights()).join(',') === '0,100', 90_000, 3_000),
+        `weighted ${stableService} at 0/100`
+      ).toBe(true);
+      const at100 = await countAnswers(host);
+      process.stdout.write(`[suite15 canary weight 100] ${JSON.stringify(at100)}\n`);
+      expect(at100[CANARY_CANARY] ?? 0, `answers at 100: ${JSON.stringify(at100)}`).toBe(
+        CANARY_REQUESTS
+      );
+
+      // Leave the namespace as test 4 built it: the fork (test 6) and teardown (test 10) assert on it.
+      const del = await kubectl(
+        `-n ${NS} delete deploy,svc ${CANARY_STABLE} ${CANARY_CANARY} --ignore-not-found --wait=true --timeout=60s`
+      );
+      expect(del.code, `canary cleanup: ${del.stderr}`).toBe(0);
     });
 
     test('5. F5 hazard: stock k3s local-path is the DEFAULT SC; the rediacc SC is not', async () => {
