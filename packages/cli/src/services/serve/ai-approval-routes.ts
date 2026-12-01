@@ -9,6 +9,7 @@ import type { z } from 'zod';
 import { auditModeChange, auditRefusal } from '../ai/approval-audit.js';
 import type { AiAllowance } from '../ai/autonomy.js';
 import { disabledModesFor, judgeApproval, recordApproval, recordRefusal } from './ai-approval.js';
+import { AI_FIELD_NOT_ATTESTED } from './ai-request-schemas.js';
 import {
   AI_MODE_DISABLED,
   type AiRouteDeps,
@@ -46,6 +47,22 @@ export interface ApprovalRouteContext {
   ) => Promise<{ principal: SessionPrincipal; body: T; config: RdcConfig }>;
   refusal: (c: Context, error: unknown) => Response;
   tasks: Pick<TaskRoutes, 'answer'>;
+}
+
+/** The refusal of a step-up method named by a caller other than the account's own leg. */
+const STEP_UP_NOT_ATTESTED = {
+  error: 'Only the account server sets stepUpMethod; approve through the account',
+  code: AI_FIELD_NOT_ATTESTED,
+};
+
+/**
+ * Whether the approval's step-up method may be believed. It names the passkey tap the account ran
+ * before forwarding, so only the account's own leg (`proxy:attest`, auth.ts) may name one: a
+ * member's own `proxy:exec` token calling here directly would otherwise approve a destructive or
+ * grand command with no tap at all. A null method claims nothing and is judged as usual.
+ */
+function stepUpTrusted(principal: SessionPrincipal, body: ApprovalRequest): boolean {
+  return body.stepUpMethod === null || principal.attested === true;
 }
 
 export function registerApprovalRoutes(app: Hono, ctx: ApprovalRouteContext): void {
@@ -111,6 +128,7 @@ export function registerApprovalRoutes(app: Hono, ctx: ApprovalRouteContext): vo
   app.post(AI_APPROVAL_ROUTES.approval, async (c) => {
     try {
       const { principal, body, config } = await admit(c, ApprovalRequestSchema);
+      if (!stepUpTrusted(principal, body)) return c.json(STEP_UP_NOT_ATTESTED, 403);
       const judged = await judgeApproval(body, helpers.requestScopedConfig(config));
       if ('refusal' in judged) {
         await recordRefusal(deps.audit, principal, body, judged.refusal);

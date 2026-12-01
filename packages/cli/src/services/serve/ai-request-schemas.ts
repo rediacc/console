@@ -179,6 +179,65 @@ export const TaskRequestSchema = ChatRequestSchema.extend({
   taskId: z.uuid().optional(),
 });
 
+/** The code of a request that carries a field only the account server's own leg may set. */
+export const AI_FIELD_NOT_ATTESTED = 'AI_FIELD_NOT_ATTESTED';
+
+/**
+ * The chat and task body fields the account server adds (private/account console-ai.ts) and the
+ * page's own request schema refuses, and what the executor does with each one from a caller whose
+ * bearer lacks `proxy:attest` (auth.ts `attested`). A member can mint a `proxy:exec` token
+ * (`/proxy/session-token`, `rdc auth token`) and call the executor directly, so none of these is
+ * believed from such a caller:
+ *
+ *   - `allowances` refuse: they replace the conversation's standing allowances, so a forged list
+ *     lets the model run commands without asking.
+ *   - `fix` refuse: the fix run context (plan, hash, answered data-loss cards, team-admin approval)
+ *     is what the fix holds read (autonomy.ts `fixHoldState`).
+ *   - `answerer` refuse: the approver role answers an approver card (fix-question-cards.ts).
+ *   - `conversationOwner` refuse: it picks whose user id the turn is sealed under, another member's
+ *     conversation included.
+ *   - `author` refuse: the user id and display name the recorder keeps on the new message.
+ *   - `taskId` ignore: the run id of a task's plan-4 run; dropped, the executor mints its own, so a
+ *     direct start still runs and cannot name a run the account recorded.
+ */
+export const ACCOUNT_ATTESTED_FIELDS = {
+  allowances: 'refuse',
+  fix: 'refuse',
+  answerer: 'refuse',
+  conversationOwner: 'refuse',
+  author: 'refuse',
+  taskId: 'ignore',
+} as const satisfies Record<string, 'refuse' | 'ignore'>;
+
+type AttestedField = keyof typeof ACCOUNT_ATTESTED_FIELDS;
+
+/**
+ * The body as the caller may set it: unchanged from the account's own leg; from any other caller a
+ * refused field present is a coded 403 naming it, and an ignored field is dropped.
+ */
+export function screenAttestedFields<B extends Partial<Record<AttestedField, unknown>>>(
+  body: B,
+  attested: boolean
+): { body: B } | { refusal: { error: string; code: string }; status: 403 } {
+  if (attested) return { body };
+  const present = (Object.keys(ACCOUNT_ATTESTED_FIELDS) as AttestedField[]).filter(
+    (field) => body[field] !== undefined
+  );
+  const refused = present.filter((field) => ACCOUNT_ATTESTED_FIELDS[field] === 'refuse');
+  if (refused.length > 0) {
+    return {
+      status: 403,
+      refusal: {
+        error: `Only the account server sets ${refused.join(', ')}; send the turn through the account`,
+        code: AI_FIELD_NOT_ATTESTED,
+      },
+    };
+  }
+  const screened = { ...body };
+  for (const field of present) delete screened[field];
+  return { body: screened };
+}
+
 type ChatRequest = z.infer<typeof ChatRequestSchema>;
 type ChatRequestMessage = ChatRequest['messages'][number];
 type ChatRun = z.infer<typeof ChatRunSchema>;

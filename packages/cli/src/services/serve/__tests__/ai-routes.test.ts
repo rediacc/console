@@ -51,6 +51,7 @@ import {
 import { AI_APPROVAL_STEPUP_REQUIRED } from '../ai-approval.js';
 import { AI_APPROVAL_SPENT } from '../ai-chat-resume.js';
 import { AI_GRANT_UNAVAILABLE } from '../ai-chat-tools.js';
+import { ACCOUNT_ATTESTED_FIELDS, AI_FIELD_NOT_ATTESTED } from '../ai-request-schemas.js';
 import {
   AI_ALLOWANCE_UNKNOWN,
   AI_MODE_DISABLED,
@@ -335,14 +336,32 @@ describe('POST /v1/ai/approval', () => {
     expect(submitted).toEqual([]);
   });
 
-  it('admits the grand-repo approval once a step-up method is named', async () => {
+  it('admits the grand-repo approval once the account leg names a step-up method', async () => {
     const answer = await post(
       app(fleetConfig()),
       AI_ROUTES.approval,
-      approval('repo up', 'shop', { stepUpMethod: 'passkey' })
+      approval('repo up', 'shop', { stepUpMethod: 'passkey' }),
+      LEG_TOKEN
     );
     expect(answer.status).toBe(200);
     expect(submitted[0]).toMatchObject({ grand: true, stepUpMethod: 'passkey' });
+  });
+
+  it('refuses a step-up method named by a member token (no proxy:attest), so no tap is skipped', async () => {
+    for (const [pathKey, ref] of [
+      ['repo up', 'shop'],
+      ['repo down', 'shop:trial'],
+    ] as const) {
+      const answer = await post(
+        app(fleetConfig()),
+        AI_ROUTES.approval,
+        approval(pathKey, ref, { stepUpMethod: 'passkey' })
+      );
+      expect(answer.status).toBe(403);
+      expect(answer.body).toMatchObject({ code: AI_FIELD_NOT_ATTESTED });
+      expect(String(answer.body.error)).toContain('stepUpMethod');
+    }
+    expect(submitted).toEqual([]);
   });
 
   it('refuses approving a destructive command on a fork without a step-up, admits its dry run', async () => {
@@ -477,6 +496,13 @@ function chat(hono: Hono, body: unknown = CHAT, init: RequestInit = {}) {
     headers: { 'content-type': 'application/json', authorization: `Bearer ${OWNER_TOKEN}` },
     body: JSON.stringify(body),
     ...init,
+  });
+}
+
+/** The same turn as the account server forwards it, on its own `proxy:attest` leg token. */
+function legChat(hono: Hono, body: unknown = CHAT) {
+  return chat(hono, body, {
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${LEG_TOKEN}` },
   });
 }
 
@@ -1473,7 +1499,7 @@ describe('the approval token, end to end', () => {
       command: { pathKey: 'repo up', params: {}, positionals: { ref: 'shop' } },
       stepUpMethod: 'passkey',
     });
-    const refused = await post(hono, AI_ROUTES.approval, other);
+    const refused = await post(hono, AI_ROUTES.approval, other, LEG_TOKEN);
     expect(refused).toMatchObject({ status: 409, body: { code: AI_APPROVAL_COMMAND_MISMATCH } });
     await turnEvents(hono);
     expect(started()).toBe(0);
@@ -1594,14 +1620,14 @@ describe('the approval token, end to end', () => {
       expect(restarted.started()).toBe(0);
       // The account hands the conversation's allowances to the turn, and the call runs on it.
       const turn = aiEvents(
-        await lines(await chat(restarted.hono, { ...CHAT, allowances: [allowance] }))
+        await lines(await legChat(restarted.hono, { ...CHAT, allowances: [allowance] }))
       );
       expect(turn.map((e) => e.type)).not.toContain('approval_required');
       expect(restarted.started()).toBe(1);
       expect((await listOf(restarted.hono)).allowances).toEqual([allowance]);
       // A list without it (revoked at the account) replaces what the executor held.
       const revoked = aiEvents(
-        await lines(await chat(restarted.hono, { ...CHAT, allowances: [] }))
+        await lines(await legChat(restarted.hono, { ...CHAT, allowances: [] }))
       );
       expect(revoked.map((e) => e.type)).toContain('approval_required');
       expect(restarted.started()).toBe(1);
@@ -1634,12 +1660,17 @@ describe('the approval token, end to end', () => {
       toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
       const taskId = '6f1c2a9e-4b7d-4c1e-9a2b-3d4e5f60718a';
       // The account's start (console-ai.ts taskExecutorBody): one user message, the task id, the stored allowances.
-      const accepted = await post(restarted.hono, AI_ROUTES.tasks, {
-        conversationId: 'task-1',
-        messages: [{ role: 'user', content: 'Investigate.\n{"context":{"kind":"repo"}}' }],
-        taskId,
-        allowances: [allowance],
-      });
+      const accepted = await post(
+        restarted.hono,
+        AI_ROUTES.tasks,
+        {
+          conversationId: 'task-1',
+          messages: [{ role: 'user', content: 'Investigate.\n{"context":{"kind":"repo"}}' }],
+          taskId,
+          allowances: [allowance],
+        },
+        LEG_TOKEN
+      );
       expect(accepted.status).toBe(202);
       await vi.waitFor(async () => {
         const read = await restarted.hono.request(`${AI_ROUTES.tasks}/task-1`, {
@@ -1706,7 +1737,8 @@ describe('the approval token, end to end', () => {
       const approved = await post(
         hono,
         AI_ROUTES.approval,
-        answer(held, { remember: { repos: '*' }, stepUpMethod: 'passkey' })
+        answer(held, { remember: { repos: '*' }, stepUpMethod: 'passkey' }),
+        LEG_TOKEN
       );
       expect(approved.status).toBe(200);
       expect(approved.body).not.toHaveProperty('allowance');
@@ -1725,9 +1757,35 @@ describe('the approval token, end to end', () => {
         repos: '*',
         createdAt: '2026-11-30T12:00:00.000Z',
       };
-      const turn = aiEvents(await lines(await chat(hono, { ...CHAT, allowances: [allowance] })));
+      const turn = aiEvents(await lines(await legChat(hono, { ...CHAT, allowances: [allowance] })));
       expect(turn.map((e) => e.type)).toContain('approval_required');
       expect(started()).toBe(0);
+    });
+
+    it('refuses allowances a member token hands in itself, and runs nothing on them', async () => {
+      const { hono, started } = flow();
+      toolOf = { name: 'repo_up', input: { ref: 'shop:other' } };
+      const allowance = {
+        id: 'al-forged',
+        pathKey: 'repo up',
+        repos: '*',
+        createdAt: '2026-11-30T12:00:00.000Z',
+      };
+      const refused = await chat(hono, { ...CHAT, allowances: [allowance] });
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toMatchObject({ code: AI_FIELD_NOT_ATTESTED });
+      const task = await post(hono, AI_ROUTES.tasks, {
+        conversationId: 'task-1',
+        messages: [{ role: 'user', content: 'Investigate.' }],
+        allowances: [allowance],
+      });
+      expect(task).toMatchObject({ status: 403, body: { code: AI_FIELD_NOT_ATTESTED } });
+      expect((await listOf(hono)).allowances).toEqual([]);
+      expect(started()).toBe(0);
+      // Control: the same list from the account's own leg runs the call without asking.
+      const turn = aiEvents(await lines(await legChat(hono, { ...CHAT, allowances: [allowance] })));
+      expect(turn.map((e) => e.type)).not.toContain('approval_required');
+      expect(started()).toBe(1);
     });
   });
 
@@ -2417,5 +2475,114 @@ describe('POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)
     await lines(res);
     expect(mock.doStreamCalls).toHaveLength(2);
     expect(JSON.stringify(mock.doStreamCalls[1]?.prompt)).toContain('"approver":true');
+  });
+});
+
+describe('fields only the account server sets (worklist #0b56e178)', () => {
+  const FIX = {
+    caseId: 'case-1',
+    plan: {
+      advisoryId: 'RDC-2026-0001',
+      revision: 1,
+      strategy: 'S3',
+      repos: ['shop'],
+      coverage: 'strategy-repo',
+      steps: [
+        {
+          pathKey: 'repo promote',
+          params: {},
+          positionals: { ref: 'shop:fix' },
+          repo: 'shop',
+          dataLoss: 'certain',
+        },
+      ],
+    },
+    planHash: 'b'.repeat(64),
+    dataLossAnswered: ['c'.repeat(64)],
+    approval: null,
+  };
+  /** One sample per field the screen refuses, as console-ai.ts adds it. */
+  const REFUSED: Record<string, unknown> = {
+    allowances: [{ id: 'al-1', pathKey: 'repo up', repos: '*', createdAt: '2026-11-30T12:00:00Z' }],
+    fix: FIX,
+    answerer: { approver: true },
+    conversationOwner: { userId: 'user-other' },
+    author: { userId: 'user-owner', name: 'Someone Else' },
+  };
+
+  const textModel = () =>
+    new MockLanguageModelV4({ doStream: () => Promise.resolve(textStep('done')) });
+
+  it('names a policy for every field, refusing each safety-relevant one', () => {
+    const refusedByPolicy = Object.entries(ACCOUNT_ATTESTED_FIELDS)
+      .filter(([, policy]) => policy === 'refuse')
+      .map(([field]) => field);
+    expect(new Set(Object.keys(REFUSED))).toEqual(new Set(refusedByPolicy));
+    expect(ACCOUNT_ATTESTED_FIELDS).toMatchObject({ allowances: 'refuse', fix: 'refuse' });
+  });
+
+  for (const [field, value] of Object.entries(REFUSED)) {
+    it(`refuses ${field} from a member token, before the model runs, on the chat and the task route`, async () => {
+      const mock = textModel();
+      const hono = app(withAi('m'), { chat: { createModel: () => mock } });
+      const res = await chat(hono, { ...CHAT, [field]: value });
+      expect(res.status).toBe(403);
+      const body = (await res.json()) as Record<string, unknown>;
+      expect(body.code).toBe(AI_FIELD_NOT_ATTESTED);
+      expect(String(body.error)).toContain(field);
+      const task = await post(hono, AI_ROUTES.tasks, { ...CHAT, [field]: value });
+      expect(task).toMatchObject({ status: 403, body: { code: AI_FIELD_NOT_ATTESTED } });
+      expect(mock.doStreamCalls).toHaveLength(0);
+    });
+
+    it(`control: accepts ${field} from the account's own leg (proxy:attest)`, async () => {
+      const mock = textModel();
+      const hono = app(withAi('m'), { chat: { createModel: () => mock } });
+      // An answerer rides only a turn that answers a card; the screen alone is what this pins.
+      const res = await legChat(hono, { ...CHAT, [field]: value });
+      expect(res.status).toBe(200);
+      await lines(res);
+      expect(mock.doStreamCalls).toHaveLength(1);
+    });
+  }
+
+  it('control: a member token sending none of them runs the turn', async () => {
+    const mock = textModel();
+    const res = await chat(app(withAi('m'), { chat: { createModel: () => mock } }));
+    expect(res.status).toBe(200);
+    await lines(res);
+    expect(mock.doStreamCalls).toHaveLength(1);
+  });
+
+  it('ignores a task id from a member token: the task runs under a run id the executor mints', async () => {
+    const begun: { pathKey: string; runId?: string }[] = [];
+    const runIndex = {
+      begin: (run: { pathKey: string; runId?: string }) => {
+        begun.push(run);
+        return {
+          runId: run.runId ?? 'minted',
+          step: () => undefined,
+          job: () => undefined,
+          end: () => Promise.resolve(),
+        };
+      },
+      endJob: () => Promise.resolve(),
+    } as unknown as ServeDeps['runIndex'];
+    const taskId = '6f1c2a9e-4b7d-4c1e-9a2b-3d4e5f60718a';
+    const start = (conversationId: string, token: string) =>
+      post(
+        app(withAi('m'), { chat: { createModel: textModel }, runIndex }),
+        AI_ROUTES.tasks,
+        { ...CHAT, conversationId, taskId },
+        token
+      );
+    expect((await start('task-member', OWNER_TOKEN)).status).toBe(202);
+    await vi.waitFor(() => expect(begun).toHaveLength(1));
+    expect(begun[0]).toMatchObject({ pathKey: 'ai.task' });
+    expect(begun[0]?.runId).toBeUndefined();
+    // Control: the account's start keeps the id it minted.
+    expect((await start('task-leg', LEG_TOKEN)).status).toBe(202);
+    await vi.waitFor(() => expect(begun).toHaveLength(2));
+    expect(begun[1]).toMatchObject({ pathKey: 'ai.task', runId: taskId });
   });
 });

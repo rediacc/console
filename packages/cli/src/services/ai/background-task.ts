@@ -25,8 +25,10 @@
  */
 
 import type { FixRunContext } from '@rediacc/shared/advisory';
+import { questionAnswerText } from '@rediacc/shared/ai/question';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { UNGRANTABLE_HOLDS } from './autonomy.js';
+import { isJudgedAnswer, type JudgedAnswer } from './fix-question-cards.js';
 
 /** The plan-4 run path key every task is recorded under. */
 export const TASK_PATH_KEY = 'ai.task';
@@ -243,21 +245,21 @@ export class BackgroundTasks {
   }
 
   /**
-   * The question card a task waits on was answered: the task runs its next step. False unless the
-   * task waits on exactly this card, and, for an approver card (read from the card this task's own
-   * step streamed, never from the answer), unless the account attested the answerer's approver
-   * role on its own leg token (`attestedApprover`, serve/auth.ts `attested`).
+   * The question card a task waits on was answered: the task runs its next step. The answer is the
+   * verdict `FixQuestionCards.judge` (fix-question-cards.ts) returned for it, and nothing else: a look-alike object a
+   * caller built without the judge is refused (`isJudgedAnswer`), so a future answer route cannot
+   * skip the check of the answer against the card the executor asked. False unless the task waits
+   * on exactly the judged card, and, for an approver card (read from the card this task's own step
+   * streamed, never from the answer), unless the account attested the answerer's approver role on
+   * its own leg token (`attestedApprover`, serve/auth.ts `attested`).
    */
-  answer(
-    owner: string,
-    taskId: string,
-    toolCallId: string,
-    given: TaskAnswer,
-    attestedApprover: boolean
-  ): boolean {
+  answer(owner: string, taskId: string, judged: JudgedAnswer, answeredBy: string): boolean {
+    if (!isJudgedAnswer(judged)) return false;
     const task = this.owned(owner, taskId);
+    const { toolCallId } = judged.record;
     if (task?.state !== 'needs_answer' || task.asked?.toolCallId !== toolCallId) return false;
-    if (task.asked.approver && !attestedApprover) return false;
+    if (task.asked.approver && !judged.attestedApprover) return false;
+    const given: TaskAnswer = { answeredBy, text: questionAnswerText(judged.record) };
     const answered = { ...task.asked, ...given };
     task.asked = undefined;
     task.state = 'running';

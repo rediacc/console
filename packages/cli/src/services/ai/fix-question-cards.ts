@@ -56,15 +56,38 @@ export interface AnswerContext {
   fixRun: boolean;
 }
 
+/** An answer {@link FixQuestionCards.judge} accepted. */
+export interface JudgedAnswer {
+  ok: true;
+  /** The answer re-read against the stored card: what the model reads. */
+  record: AiQuestionAnswerRecord;
+  /** The data-loss step the answer lets run, from the stored card only. */
+  stepDigest: string | null;
+  /** The account attested the answerer's approver role (copied from the judged context). */
+  attestedApprover: boolean;
+}
+
 export type AnswerVerdict =
-  | {
-      ok: true;
-      /** The answer re-read against the stored card: what the model reads. */
-      record: AiQuestionAnswerRecord;
-      /** The data-loss step the answer lets run, from the stored card only. */
-      stepDigest: string | null;
-    }
+  | JudgedAnswer
   | { ok: false; status: 403 | 422; code: string; error: string };
+
+/**
+ * Every accepted verdict `judge` returned, by identity. A consumer that acts on an answer (the
+ * background task's `BackgroundTasks.answer`, background-task.ts) takes only an
+ * object held here, so a caller that skipped the judge, or built the verdict itself, is refused.
+ */
+const ISSUED = new WeakSet<JudgedAnswer>();
+
+/** Whether `verdict` is one {@link FixQuestionCards.judge} accepted, not a look-alike. */
+export function isJudgedAnswer(verdict: unknown): verdict is JudgedAnswer {
+  return typeof verdict === 'object' && verdict !== null && ISSUED.has(verdict as JudgedAnswer);
+}
+
+function issued(verdict: Omit<JudgedAnswer, 'ok'>): JudgedAnswer {
+  const judged: JudgedAnswer = { ok: true, ...verdict };
+  ISSUED.add(judged);
+  return judged;
+}
 
 const keyOf = (orgId: string, conversationId: string, toolCallId?: string) =>
   `${orgId}\u0000${conversationId}${toolCallId === undefined ? '' : `\u0000${toolCallId}`}`;
@@ -124,7 +147,7 @@ export class FixQuestionCards {
       if (unproven && !who.attestedApprover) {
         return APPROVER_REQUIRED;
       }
-      return { ok: true, record: answer, stepDigest: null };
+      return issued({ record: answer, stepDigest: null, attestedApprover: who.attestedApprover });
     }
     const reread = AiQuestionAnswerRecordSchema.safeParse({
       toolCallId: answer.toolCallId,
@@ -142,7 +165,7 @@ export class FixQuestionCards {
     if (isApproverCard(card.questions) && !who.attestedApprover) return APPROVER_REQUIRED;
     const stepDigest = isApproverCard(card.questions) ? proceedStepDigest(reread.data) : null;
     if (stepDigest) this.confirm(orgId, conversationId, stepDigest);
-    return { ok: true, record: reread.data, stepDigest };
+    return issued({ record: reread.data, stepDigest, attestedApprover: who.attestedApprover });
   }
 
   /** The data-loss steps an attested approver let run in this conversation, per this executor's cards. */

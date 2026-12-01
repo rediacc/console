@@ -127,6 +127,7 @@ import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js
 import {
   type ChatRequest,
   ChatRequestSchema,
+  screenAttestedFields,
   TaskRequestSchema,
   TestRequestSchema,
 } from './ai-request-schemas.js';
@@ -201,17 +202,22 @@ export function registerAiRoutes(
   }
 
   /**
-   * The turn's answer to a question card, re-read against the card this executor asked, or the
-   * refusal that answers it: an approver card takes the approver role the account attested, and
-   * the model reads the stored card back, never the page's copy (fix-question-cards.ts).
+   * The turn as the caller may send it, its answer to a question card re-read against the card this
+   * executor asked, or the refusal that answers it: a field only the account sets is refused or
+   * dropped from any other caller, an approver card takes the approver role the account attested,
+   * and the model reads the stored card back, never the page's copy (fix-question-cards.ts).
    */
   function answeredTurn<B extends ChatRequest>(
     principal: SessionPrincipal,
-    body: B
+    requested: B
   ): { body: B } | { refusal: { error: string; code: string }; status: 403 | 422 } {
+    const attested = principal.attested === true;
+    // The fields only the account's own leg sets are screened first (ai-request-schemas.ts).
+    const screened = screenAttestedFields(requested, attested);
+    if ('refusal' in screened) return screened;
+    const { body } = screened;
     const last = body.messages.at(-1);
     if (!last?.questionAnswer) return { body };
-    const attested = principal.attested === true;
     const verdict = cards.judge(principal.orgId, body.conversationId, last.questionAnswer, {
       attested,
       attestedApprover: attested && body.answerer?.approver === true,

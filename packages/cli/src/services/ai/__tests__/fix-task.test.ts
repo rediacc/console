@@ -22,6 +22,7 @@ import {
   type TaskEnd,
   type TaskStep,
 } from '../background-task.js';
+import { FixQuestionCards, isJudgedAnswer, type JudgedAnswer } from '../fix-question-cards.js';
 import { approverCard, strategyQuestion } from '../fix-questions.js';
 
 const OWNER = 'org\u0000alice';
@@ -46,6 +47,15 @@ const plan: FixPlan = {
 const CARD = approverCard([
   strategyQuestion(eligibleStrategies(new Set(['fixed-image-available']))),
 ]);
+
+/** A card with no approver question. */
+const PLAIN_QUESTIONS = [
+  {
+    header: 'Target',
+    question: 'Which fork?',
+    options: [{ label: 'shop:a' }, { label: 'shop:b' }],
+  },
+];
 
 const QUESTION = {
   type: 'question',
@@ -119,38 +129,62 @@ describe('a background fix task', () => {
       state: 'needs_answer',
       asked: { toolCallId: 'q-strategy', approver: true },
     });
-    expect(
-      h.tasks.answer(OWNER, 'conv-fix', 'q-other', { answeredBy: 'Ada', text: 'x' }, true)
-    ).toBe(false);
+    const pick = CARD.questions[0]?.options[0]?.label ?? '';
+    const answers = [{ selected: [pick] }];
+    // An answer judged for another card leaves the task waiting on its own.
+    const other = new FixQuestionCards().judge(
+      'org',
+      'conv-fix',
+      { toolCallId: 'q-other', questions: PLAIN_QUESTIONS, answers: [{ selected: ['shop:a'] }] },
+      { attested: true, attestedApprover: true, fixRun: false }
+    );
+    expect(other.ok && h.tasks.answer(OWNER, 'conv-fix', other, 'Ada')).toBe(false);
     // The card the task's own step streamed is an approver card, so an answer the account did not
-    // attest as an approver's leaves the task waiting (review finding 7fe1bb4f.1).
-    expect(
-      h.tasks.answer(
-        OWNER,
-        'conv-fix',
-        'q-strategy',
-        { answeredBy: 'Cem', text: 'Strategy: S1 Rehearse on a fork, then apply in place' },
-        false
-      )
-    ).toBe(false);
+    // attest as an approver's leaves the task waiting (review finding 7fe1bb4f.1), even when a page
+    // rewrote the card's approver flags away and a judge that never held the card let it through.
+    const rewritten = new FixQuestionCards().judge(
+      'org',
+      'conv-fix',
+      {
+        toolCallId: 'q-strategy',
+        questions: CARD.questions.map(({ approver: _approver, ...q }) => q),
+        answers,
+      },
+      { attested: true, attestedApprover: false, fixRun: false }
+    );
+    expect(rewritten.ok).toBe(true);
+    expect(rewritten.ok && h.tasks.answer(OWNER, 'conv-fix', rewritten, 'Cem')).toBe(false);
     expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('needs_answer');
-    expect(
-      h.tasks.answer(
-        OWNER,
-        'conv-fix',
-        'q-strategy',
-        { answeredBy: 'Ada', text: 'Strategy: S1 Rehearse on a fork, then apply in place' },
-        true
-      )
-    ).toBe(true);
+    // FX4 guard: an answer the judge never returned is refused, however well it is shaped, so a
+    // caller cannot skip FixQuestionCards.judge.
+    const forged: JudgedAnswer = {
+      ok: true,
+      record: { toolCallId: 'q-strategy', questions: CARD.questions, answers },
+      stepDigest: null,
+      attestedApprover: true,
+    };
+    expect(isJudgedAnswer(forged)).toBe(false);
+    expect(h.tasks.answer(OWNER, 'conv-fix', forged, 'Ada')).toBe(false);
+    expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('needs_answer');
+    // Control: the same answer judged against the card this executor holds, attested, resumes it.
+    const cards = new FixQuestionCards();
+    cards.remember('org', 'conv-fix', { toolCallId: 'q-strategy', questions: CARD.questions });
+    const judged = cards.judge(
+      'org',
+      'conv-fix',
+      { toolCallId: 'q-strategy', questions: CARD.questions, answers },
+      { attested: true, attestedApprover: true, fixRun: true }
+    );
+    expect(isJudgedAnswer(judged)).toBe(true);
+    expect(judged.ok && h.tasks.answer(OWNER, 'conv-fix', judged, 'Ada')).toBe(true);
     await h.tasks.settled('conv-fix');
     expect(h.seen[1]).toMatchObject({
       resumed: true,
       answered: { toolCallId: 'q-strategy', answeredBy: 'Ada' },
     });
     expect(h.seen[1]?.held).toBeUndefined();
-    expect(taskResumeMessage(h.seen[1] as TaskStep)).toMatch(
-      /^Ada answered the question card:\nStrategy: S1/
+    expect(taskResumeMessage(h.seen[1] as TaskStep)).toBe(
+      `Ada answered the question card:\nStrategy: ${pick}\nContinue from these answers.`
     );
     expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('succeeded');
   });
@@ -160,13 +194,7 @@ describe('a background fix task', () => {
     const plain = {
       type: 'question',
       toolCallId: 'q-plain',
-      questions: [
-        {
-          header: 'Target',
-          question: 'Which fork?',
-          options: [{ label: 'shop:a' }, { label: 'shop:b' }],
-        },
-      ],
+      questions: PLAIN_QUESTIONS,
     } as AiEvent;
     const h = fixHarness([(i) => i.emit(plain), () => undefined], hash);
     h.start();
@@ -175,9 +203,15 @@ describe('a background fix task', () => {
       toolCallId: 'q-plain',
       approver: false,
     });
-    expect(
-      h.tasks.answer(OWNER, 'conv-fix', 'q-plain', { answeredBy: 'Cem', text: 'x' }, false)
-    ).toBe(true);
+    const cards = new FixQuestionCards();
+    cards.remember('org', 'conv-fix', { toolCallId: 'q-plain', questions: PLAIN_QUESTIONS });
+    const judged = cards.judge(
+      'org',
+      'conv-fix',
+      { toolCallId: 'q-plain', questions: PLAIN_QUESTIONS, answers: [{ selected: ['shop:a'] }] },
+      { attested: true, attestedApprover: false, fixRun: false }
+    );
+    expect(judged.ok && h.tasks.answer(OWNER, 'conv-fix', judged, 'Cem')).toBe(true);
   });
 
   it('waits on a team-admin hold that an approval never releases, and resumes on the rebuilt context', async () => {
