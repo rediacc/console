@@ -36,6 +36,9 @@ TURNSTILE_ENABLED = "false"
 # ruling 2026-10-13, "Bench-only email capture in D1"). No route exposes the table. The account
 # server refuses to start with this switch unless ENVIRONMENT is "bench". Never add to a production config.
 EMAIL_CAPTURE_D1 = "true"
+# The bench eu install authors the advisory feed: root curates, signs and publishes advisories here, and the other bench installs pull them
+# (PLAN-ai-security-fixes-mobile Design F4). The account reads it as a boolean (private/account/src/types/env.ts ADVISORY_AUTHORING).
+ADVISORY_AUTHORING = "true"
 
 # Nightly maintenance at 03:00 UTC (off-peak): audit retention sweep + backup GC.
 # Handled by `scheduled` in src/index.ts, which forwards to the account app in

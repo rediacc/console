@@ -115,6 +115,10 @@ CHANNEL_VARS: dict[str, dict[str, str | None]] = {
         "OPS_HEALTH_INGEST_URL": OPS_HEALTH_INGEST_URL,
     },
 }
+# Vars one target carries beyond its channel's. The home bench is the advisory authoring install that bench runs curate on (PLAN-ai-security-fixes-mobile Design F4); the other benches pull its feed.
+TARGET_VARS: dict[str, dict[str, str | None]] = {
+    "bench-eu": {"ADVISORY_AUTHORING": "true"},
+}
 PROXY_ENVIRONMENT = {SHARED: "edge", BENCH: "bench"}
 # (target, shape field) -> the reason it may differ from the reference. Printed every run, so an exemption stays visible.
 SHAPE_EXCEPTIONS: dict[tuple[str, str], str] = {
@@ -568,6 +572,7 @@ def check_account(t: Target, doc: dict, ref: dict[str, object]) -> list[Finding]
         "WEBAUTHN_RP_ID": t.domain,
         "WEBAUTHN_ORIGIN": "https://" + t.domain,
         **CHANNEL_VARS[t.channel],
+        **TARGET_VARS.get(t.id, {}),
     }
     if t.channel != BENCH:
         # Bench binds the forensics endpoint and keys only when a bench credential exists (deploy_bench), and the Worker throws on a partly set store, so a bench config never carries the bucket or region vars alone.

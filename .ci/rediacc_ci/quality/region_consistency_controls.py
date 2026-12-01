@@ -267,6 +267,16 @@ def offline_plants() -> list[
             acc("eu", lambda d: d["vars"].__setitem__("EMAIL_CAPTURE_D1", "true")),
         ),
         (
+            "account: the authoring switch dropped from the home bench",
+            ("bench-eu", "account"),
+            acc("bench-eu", lambda d: d["vars"].pop("ADVISORY_AUTHORING")),
+        ),
+        (
+            "account: the authoring switch on a shared region",
+            ("us", "account"),
+            acc("us", lambda d: d["vars"].__setitem__("ADVISORY_AUTHORING", "true")),
+        ),
+        (
             "account: EXECUTOR bound to another region's proxy",
             ("us", "account"),
             acc("us", lambda d: _set(d, "services", "EXECUTOR", "service", "proxy-eu")),
