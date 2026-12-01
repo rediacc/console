@@ -58,4 +58,10 @@ describe('scrubText', () => {
   it('keeps non-sensitive key pairs while redacting sensitive ones', () => {
     expect(scrubText('mode=fast password=x1')).toBe('mode=fast password=<redacted>');
   });
+
+  it('redacts a sensitive pair that sits in the value of a plain pair', () => {
+    // "Got:" is a plain key whose value would swallow the password pair whole.
+    expect(scrubText('Got: password=hunter2hunter2')).toBe('Got: password=<redacted>');
+    expect(scrubText('note=token:abc12345')).toBe('note=token:<redacted>');
+  });
 });

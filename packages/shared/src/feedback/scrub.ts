@@ -38,9 +38,13 @@ export interface ScrubOptions {
 }
 
 function scrubKeyValues(text: string): string {
-  return text.replace(KEY_VALUE, (match, key: string, sep: string) =>
-    isSensitiveKey(key) ? `${key}${sep}<redacted>` : match
-  );
+  // A plain key's value is scanned again: in "Got: password=x" the "Got" pair would otherwise take
+  // the password pair whole as its value and leave the secret in place.
+  return text.replace(KEY_VALUE, (match, key: string, sep: string, value: string) => {
+    if (isSensitiveKey(key)) return `${key}${sep}<redacted>`;
+    const inner = scrubKeyValues(value);
+    return inner === value ? match : `${key}${sep}${inner}`;
+  });
 }
 
 /**
