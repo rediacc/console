@@ -679,6 +679,21 @@ for (const entry of toc as TocEntry[]) {
     // the first 40px of the heading text. Deep links still work: the ids come
     // from remark, not from that script.
     (function() {
+      // The copy icon, built node by node: no HTML string reaches a sink, so the page needs no Trusted Types policy for it.
+      function copyIcon(size) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        var attrs = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' };
+        Object.keys(attrs).forEach(function(k) { svg.setAttribute(k, attrs[k]); });
+        var rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', '9'); rect.setAttribute('y', '9'); rect.setAttribute('width', '13'); rect.setAttribute('height', '13'); rect.setAttribute('rx', '2');
+        var path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1');
+        svg.appendChild(rect);
+        svg.appendChild(path);
+        return svg;
+      }
+
       function initCodeCopy() {
         var i18n = document.getElementById('docs-i18n');
         var copyLabel = (i18n && i18n.dataset.copyCode) || 'Copy code';
@@ -693,7 +708,7 @@ for (const entry of toc as TocEntry[]) {
           btn.className = 'code-copy';
           btn.setAttribute('aria-label', copyLabel);
           btn.title = copyLabel;
-          btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+          btn.appendChild(copyIcon('14'));
 
           btn.addEventListener('click', function() {
             var code = pre.querySelector('code');
@@ -861,7 +876,7 @@ for (const entry of toc as TocEntry[]) {
           var label = copyLabel + ' (' + (unit.name || ((idx + 1) + '/' + units.length)) + ')';
           lbtn.setAttribute('aria-label', label);
           lbtn.title = label;
-          lbtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+          lbtn.appendChild(copyIcon('12'));
 
           lbtn.addEventListener('click', function(ev) {
             ev.stopPropagation();

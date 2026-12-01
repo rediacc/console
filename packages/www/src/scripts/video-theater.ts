@@ -105,9 +105,7 @@ function build(): HTMLElement {
   const close = document.createElement('button');
   close.type = 'button';
   close.className = 'video-theater-close';
-  close.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-    '<path d="M6 6l12 12M18 6L6 18" /></svg>';
+  close.appendChild(closeIcon());
   close.addEventListener('click', closeTheater);
   el.appendChild(close);
 
@@ -118,6 +116,19 @@ function build(): HTMLElement {
 
   document.body.appendChild(el);
   return el;
+}
+
+/** The close glyph, built as DOM nodes so no HTML string reaches an innerHTML sink. */
+function closeIcon(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M6 6l12 12M18 6L6 18');
+  svg.appendChild(path);
+  return svg;
 }
 
 export function openTheater(mount: HTMLElement): void {

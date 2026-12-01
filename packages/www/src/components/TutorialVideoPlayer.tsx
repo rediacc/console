@@ -119,7 +119,7 @@ function findActiveWordIndex(words: WordEntry[], t: number): number {
  * the line wraps naturally.
  */
 function renderCueIntoOverlay(el: HTMLDivElement, cue: CueEntry, activeWordIdx: number): void {
-  el.innerHTML = '';
+  el.replaceChildren();
   // Defensive fallback: a malformed sidecar (or a single-word phrase) lands here with one word entry covering the whole cue. Render as plain text so we don't paint the entire line in the active-word style.
   if (cue.words.length <= 1) {
     el.appendChild(document.createTextNode(cue.text));
@@ -349,7 +349,7 @@ function paintCaption(
       renderCueIntoOverlay(caption, cue, wordIdx);
       caption.classList.add('is-visible');
     } else {
-      caption.innerHTML = '';
+      caption.replaceChildren();
       caption.classList.remove('is-visible');
     }
     last.domCue = cue;
