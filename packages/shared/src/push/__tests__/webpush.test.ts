@@ -219,6 +219,23 @@ describe('push request', () => {
     expect(() => encodePushPayload({ type: 'case', id: 'c4f2-9a' })).not.toThrow();
   });
 
+  it('holds orgId to the same opaque-id shape as id (review 22911810.1)', () => {
+    // An org id is a generated token (a UUID), so it carries digits and passes.
+    expect(() =>
+      encodePushPayload({
+        type: 'approval',
+        id: 'appr_123',
+        orgId: '3f2b8c1e-5d4a-4e7f-9a6b-0c1d2e3f4a5b',
+      })
+    ).not.toThrow();
+    // A digit-less name never rides in a payload, for orgId as for id.
+    for (const bad of ['acme', 'shop floor', '']) {
+      expect(() => encodePushPayload({ type: 'approval', id: 'appr_123', orgId: bad })).toThrow(
+        /"orgId" is not an id/
+      );
+    }
+  });
+
   it('refuses a VAPID subject with no address or host', async () => {
     const keys = await generateVapidKeys();
     const endpoint = 'https://fcm.googleapis.com/fcm/send/x';
