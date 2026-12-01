@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const CAST_DIR = path.join(ROOT, 'public', 'assets', 'tutorials');
-const OUT_DIR = path.join(ROOT, 'src', 'data', 'tutorial-transcripts', 'en');
+const TRANSCRIPT_DIR = path.join(ROOT, 'src', 'data', 'tutorial-transcripts');
+const OUT_DIR = path.join(TRANSCRIPT_DIR, 'en');
 
 function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
@@ -34,6 +35,44 @@ function readMarkers(castPath) {
   }
 
   return markers;
+}
+
+/**
+ * Carry the cast's marker times into every locale transcript of the cast. The times belong to the
+ * recording, which every locale shares; a locale left on the old times generates timelines that
+ * replay windows of the previous recording (review 292e26a5.1). Only `at` moves, matched by event
+ * id; text and every other field stay as written, and a locale whose events do not line up with
+ * the English ones is reported and left alone (scaffold-locales owns that shape).
+ */
+function syncLocaleMarkerTimes(castKey, events) {
+  const atById = new Map(events.map((e) => [e.id, e.at]));
+  for (const lang of fs.readdirSync(TRANSCRIPT_DIR).sort((a, b) => a.localeCompare(b))) {
+    if (lang === 'en') continue;
+    const localePath = path.join(TRANSCRIPT_DIR, lang, `${castKey}.json`);
+    if (!fs.existsSync(localePath)) continue;
+    const doc = readJson(localePath);
+    const localeEvents = Array.isArray(doc.events) ? doc.events : [];
+    if (
+      localeEvents.length !== events.length ||
+      localeEvents.some((e, i) => e.id !== events[i].id)
+    ) {
+      console.warn(
+        `Skipped ${path.relative(ROOT, localePath)}: its events do not match the English ids; run scaffold-locales`
+      );
+      continue;
+    }
+    let moved = 0;
+    for (const event of localeEvents) {
+      const at = atById.get(event.id);
+      if (event.at !== at) {
+        event.at = at;
+        moved += 1;
+      }
+    }
+    if (moved === 0) continue;
+    fs.writeFileSync(localePath, `${JSON.stringify(doc, null, 2)}\n`, 'utf-8');
+    console.log(`Moved ${moved} marker time(s) in ${path.relative(ROOT, localePath)}`);
+  }
 }
 
 function run() {
@@ -98,6 +137,8 @@ function run() {
     };
 
     fs.writeFileSync(outPath, `${JSON.stringify(doc, null, 2)}\n`, 'utf-8');
+
+    syncLocaleMarkerTimes(castKey, events);
 
     const preserved = events.filter((e) => !e.text.startsWith('TODO:')).length;
     const total = events.length;

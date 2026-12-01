@@ -15,6 +15,12 @@
 //   FIX: Ensure transcript text is finalized (no TODOs), then run:
 //     ./run.sh www tutorials generate
 //
+// ERROR: "events[i].at differs from the English transcript" / "steps[i].replayStartSec differs from events[i].at"
+//   CAUSE: The cast was re-recorded and extract moved only the English marker times, or a locale
+//   timeline was generated from a locale transcript whose marker times were stale.
+//   FIX: ./run.sh www tutorials extract (it carries the marker times into every locale), then
+//     ./run.sh www tutorials generate --cast <cast>
+//
 // ERROR: "audio file missing"
 //   CAUSE: Timeline references an audio file that doesn't exist on disk.
 //   FIX: Run: ./run.sh www tutorials generate
@@ -225,6 +231,24 @@ function validatePair({ lang, transcriptPath, timelinePath, errors }) {
   if (!Array.isArray(timeline.steps))
     pushError(errors, relativeTimeline, 'steps must be an array.', 'Regenerate timeline');
 
+  // Marker times belong to the cast, which every locale shares: a locale transcript whose `at`
+  // differs from the English one replays windows of an older recording (review 292e26a5.1).
+  const englishPath = path.join(TRANSCRIPT_DIR, 'en', path.basename(transcriptPath));
+  if (lang !== 'en' && fs.existsSync(englishPath)) {
+    const english = loadJson(englishPath);
+    const relativeTranscript = path.relative(ROOT, transcriptPath);
+    for (let i = 0; i < Math.min(transcript.events.length, english.events.length); i += 1) {
+      if (transcript.events[i].at !== english.events[i].at) {
+        pushError(
+          errors,
+          relativeTranscript,
+          `events[${i}].at differs from the English transcript (${transcript.events[i].at} vs ${english.events[i].at}).`,
+          'Run: ./run.sh www tutorials extract, then generate the cast'
+        );
+      }
+    }
+  }
+
   const expectedHash = hashTranscript(transcript);
   if (timeline.transcriptHash !== expectedHash) {
     pushError(errors, relativeTimeline, 'transcriptHash is stale.', 'Regenerate timeline');
@@ -266,6 +290,14 @@ function validatePair({ lang, transcriptPath, timelinePath, errors }) {
         errors,
         relativeTimeline,
         `steps[${i}].narrationText mismatch`,
+        'Regenerate timeline'
+      );
+
+    if (step.replayStartSec !== event.at)
+      pushError(
+        errors,
+        relativeTimeline,
+        `steps[${i}].replayStartSec differs from events[${i}].at`,
         'Regenerate timeline'
       );
 
