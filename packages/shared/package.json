@@ -293,6 +293,10 @@
     "./push": {
       "types": "./dist/push/index.d.ts",
       "default": "./dist/push/index.js"
+    },
+    "./stack-labels": {
+      "types": "./dist/stack-labels/index.d.ts",
+      "default": "./dist/stack-labels/index.js"
     }
   },
   "files": [
