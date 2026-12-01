@@ -188,8 +188,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 61,
-      "done": 0,
+      "open": 58,
+      "done": 3,
       "open_sigs": [
         "003b60ac",
         "081e3ff5",
@@ -207,7 +207,6 @@
         "41cf4ae0",
         "44cc2c0a",
         "4609a582",
-        "499013fa",
         "4eb61cfe",
         "50964576",
         "5c5d577c",
@@ -222,7 +221,6 @@
         "87646c04",
         "894dc1d2",
         "8b4de990",
-        "a1aacab1",
         "a39a9a4c",
         "a49b6b45",
         "a61fc172",
@@ -241,7 +239,6 @@
         "d24cde48",
         "d6c9f178",
         "dfb692a6",
-        "dfcd99c7",
         "e07e1f09",
         "e0d83a8d",
         "e13d5688",
@@ -253,7 +250,11 @@
         "f642dec0",
         "fb817d14"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "499013fa",
+        "a1aacab1",
+        "dfcd99c7"
+      ]
     },
     "agent/plans/PLAN-ask-flow-preemptive-settled-check.md": {
       "status": "compacted",
