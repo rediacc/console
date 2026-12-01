@@ -8,8 +8,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setOutputFormat } from '../../../utils/errors.js';
 import { createOutputState, runInRequestContext } from '../../core/request-context.js';
-import { renderEvent } from '../proxy-command.js';
 import { renderJobEvent } from '../job-remote.js';
+import { renderEvent } from '../proxy-command.js';
 import { createStdoutHandler } from '../renet-output.js';
 import type { RenetEvent } from '../types.js';
 
