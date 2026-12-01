@@ -11,12 +11,15 @@ THE KEY. ANTHROPIC_API_KEY_BENCH (optional in every `bench-login-<region>` profi
 
 IDEMPOTENT, AND REPLACED ON A CHANGE. The seed reads `config field get --digest` of the stored profile (an unkeyed SHA-256 over its canonical JSON, packages/cli/src/schema/fingerprint.ts) and compares it with the same digest of the profile the store's credential builds (`canonical_json` mirrors packages/shared/src/config-schema/walker.ts). Equal is left alone; absent is created; different is replaced through the same `config field set` on stdin. That write passes the CLI's MutationGate without `--current` only because the gate judges the pointer written (`/ai/providers/anthropic`, unregistered) and not the secret leaves beneath it; the leaf pointer itself is refused. The bench-only refusal above is what confines the replace. `/ai/default` is set only when absent.
 
+THE AGENT ORG STORE. The browser checks (the UI crawl, the chat drills) run in the agent org `bench_store provision` recorded in `.ci/cache/bench-store/<region>.json` ("Agent bench"), whose store is not the one the CLI config enrolled in; a profile seeded only through the CLI left that org's chat answering AI_PROFILE_UNRESOLVED (bench crawl 2026-12-01). So `seed` also writes the same profile into the agent store, through private/account/e2e/scripts/bench-store-ai-seed.ts: a node child signs nothing itself, takes a 2FA session of the bench login user (`bench_store.sign_in`) and the store's recovery code (BENCH_STORE_RECOVERY_CODE) in its environment and the profile on stdin, opens the store through its recovery slot, and pushes the next version only when the profile or the default differs. That open counts as one recovery-code use on the server. No agent org recorded, or no code bound, skips this half with a line saying so; a failed write raises like the CLI half. `bench_store provision` seeds a store it has just created the same way.
+
 THE SMOKE. `smoke` runs .ci/scripts/ops/bench-ai-smoke.ts under the bench config: the portal's test on save (POST /console/ai/test, the executor's /v1/ai/test in packages/cli/src/services/serve/ai-profile-routes.ts) is `runSmoke` over `createProviderModel(profile)`, and the script calls those two on the config's default profile, read through the CLI's config service instead of a browser CEK grant. It prints the status, latency and what the turn showed (tool calls, streaming), never the key; exit 0 on a pass, 1 on a failed smoke.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import os
 import subprocess
@@ -42,6 +45,12 @@ DEFAULT_POINTER = "/ai/default"
 BASE_URL = ANTHROPIC_API_BASE
 MODEL = "claude-sonnet-5-5"
 OAUTH_BETA = "oauth-2025-04-20"
+
+# The agent-store child, under private/account/e2e (bench-store-ai-seed.ts).
+AGENT_SEED_SCRIPT = ("scripts", "bench-store-ai-seed.ts")
+E2E_PARTS = ("private", "account", "e2e")
+TSX_PARTS = ("private", "account", "node_modules", ".bin", "tsx")
+AGENT_OUTCOMES = frozenset({"created", "replaced", "unchanged"})
 
 # (argv, env, stdin text or None) -> (rc, stdout). Stdout is never echoed; stderr goes to the terminal.
 Exec = Callable[[Sequence[str], Mapping[str, str], str | None], tuple[int, str]]
@@ -199,8 +208,21 @@ def _child_env(env: Mapping[str, str]) -> dict[str, str]:
     return child
 
 
-def seed(target: login_bench.Target, env: Mapping[str, str], run: Exec = _exec) -> str:
-    """Set the Anthropic provider on `target`'s bench config; return "created", "replaced", "unchanged" or "skipped". Refuses (LoginError rc 2) a target that is not a bench's own. Raises LoginError when the CLI refuses the write; the message never carries the credential."""
+def seed(
+    target: login_bench.Target,
+    env: Mapping[str, str],
+    run: Exec = _exec,
+    agent: Callable[..., str] | None = None,
+) -> str:
+    """Set the Anthropic provider on `target`'s bench config, then on the agent org's store (`agent`, default `seed_agent_store`); return the CLI config's "created", "replaced", "unchanged" or "skipped". Refuses (LoginError rc 2) a target that is not a bench's own. Raises LoginError when either write is refused; the message never carries the credential."""
+    outcome = _seed_cli_config(target, env, run)
+    if outcome != "skipped":
+        agent_outcome = (agent or seed_agent_store)(target, env)
+        log.info("AI provider of the agent org store on %s: %s" % (target.server, agent_outcome))
+    return outcome
+
+
+def _seed_cli_config(target: login_bench.Target, env: Mapping[str, str], run: Exec) -> str:
     _require_bench(target)
     chosen = credential(env)
     if chosen is None:
@@ -249,6 +271,103 @@ def seed(target: login_bench.Target, env: Mapping[str, str], run: Exec = _exec) 
                 "setting %s on %s failed (exit %d)" % (DEFAULT_POINTER, config, rc), rc=1
             )
     return outcome
+
+
+def _agent_exec(argv: Sequence[str], env: Mapping[str, str], stdin: str | None) -> tuple[int, str]:
+    """The agent-store child, run from private/account/e2e; stdout captured, stderr to the terminal."""
+    proc = subprocess.run(
+        list(argv),
+        env=dict(env),
+        cwd=str(paths.repo_root().joinpath(*E2E_PARTS)),
+        input=stdin,
+        stdout=subprocess.PIPE,
+        text=True,
+        check=False,
+    )
+    return proc.returncode, proc.stdout or ""
+
+
+def seed_agent_store(
+    target: login_bench.Target,
+    env: Mapping[str, str],
+    *,
+    run: Exec = _agent_exec,
+    account: login_bench.Poster | None = None,
+    code: str | None = None,
+    directory: str | None = None,
+) -> str:
+    """Set the Anthropic provider in the agent org's store that `bench_store provision` recorded for `target`'s region; return "created", "replaced", "unchanged" or "skipped". `account` reuses a signed-in session (else one is signed in), `code` overrides BENCH_STORE_RECOVERY_CODE (a store provisioned a moment ago). Refuses a target that is not a bench's own; raises LoginError when the child fails or answers no outcome."""
+    # Resolved at call time: bench_store imports login_bench, which imports this module, so a
+    # top-level import would read login_bench half-initialised.
+    bench_store = importlib.import_module("rediacc_ci.ops.bench_store")
+
+    _require_bench(target)
+    chosen = credential(env)
+    if chosen is None:
+        return "skipped"
+    state = bench_store.read_state(target.region, directory or bench_store.state_dir())
+    if state is None:
+        log.step(
+            "no agent org recorded for %s (bench_store provision): its store is not seeded"
+            % target.region
+        )
+        return "skipped"
+    raw = code if code is not None else bench_store.stored_code(env)
+    if raw is None:
+        log.warn(
+            "%s is not bound: the agent org store of %s is not seeded"
+            % (login_bench.store_name(bench_store.CODE_ENV, target.region), target.region)
+        )
+        return "skipped"
+    try:
+        canonical = bench_store.canonical_code(raw)
+    except ValueError as exc:
+        raise login_bench.LoginError(
+            "the agent store's recovery code is malformed: %s" % exc, rc=1
+        ) from None
+    if account is None:
+        account = login_bench.AccountApi(target.server)
+        bench_store.sign_in(account, login_bench.read_values(env, target.region))
+    store_id = bench_store.store_of(account, state["orgId"])
+    if store_id is None:
+        raise login_bench.LoginError(
+            "the recorded agent org %s holds no store; run bench_store provision"
+            % bench_store.cut(state["orgId"]),
+            rc=1,
+        )
+    child = _child_env(env)
+    child.pop(bench_store.CODE_ENV, None)
+    child.update(
+        {
+            "BENCH_STORE_ORIGIN": target.server,
+            "BENCH_STORE_ID": store_id,
+            "BENCH_STORE_COOKIES": bench_store.cookie_header(account),
+            "BENCH_STORE_RECOVERY_CODE": canonical,
+        }
+    )
+    root = paths.repo_root()
+    argv = [str(root.joinpath(*TSX_PARTS)), os.path.join(*AGENT_SEED_SCRIPT)]
+    log.step(
+        "Seeding the Anthropic AI provider into the agent org store %s (bench-store-ai-seed.ts, key on stdin)"
+        % bench_store.cut(store_id)
+    )
+    rc, out = run(argv, child, json.dumps({"name": PROVIDER_NAME, "profile": profile(*chosen)}))
+    answer = None
+    for line in reversed(out.splitlines()):
+        if line.startswith("{"):
+            try:
+                answer = json.loads(line)
+            except ValueError:
+                continue
+            break
+    outcome = answer.get("outcome") if isinstance(answer, dict) else None
+    if rc != 0 or outcome not in AGENT_OUTCOMES:
+        raise login_bench.LoginError(
+            "seeding the agent org store %s failed (exit %d)%s"
+            % (bench_store.cut(store_id), rc, _remedy_hint(out)),
+            rc=1,
+        )
+    return str(outcome)
 
 
 def _redact(text: str, env: Mapping[str, str]) -> str:

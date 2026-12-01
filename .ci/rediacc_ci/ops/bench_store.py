@@ -17,6 +17,7 @@ PROVISION runs the status probe first and stops at exit 0 when the code already 
   4. Runs the portal's own store setup in Chromium with the virtual authenticator WITH the PRF extension (`private/account/e2e/scripts/bench-store-setup.ts`): the passkey ceremony, the recovery kit and its save check, then seeds the new store with the console fixture config through the recovery slot (machines on 10.10.0.x that nothing reaches), so config-gated pages have content. The code comes back only through a 0600 file in a 0700 temp directory this process deletes.
   5. Writes the code to Bitwarden as `BENCH_STORE_RECOVERY_CODE_<REGION>` through `bws_env store-from-env` (the value rides the writer's environment as BENCH_STORE_RECOVERY_CODE_NEW, never argv).
   6. Records the org and store in `.ci/cache/bench-store/<region>.json` (untracked; the org id in full, because the crawl selects the org by it, the store id cut to 8 characters). The live crawl config reads that file and opens the portal in that org.
+  7. Seeds the bench AI provider into the new store (`bench_ai_provider.seed_agent_store`, the same session and the new code), so the agent org's chat has a profile; an unset Anthropic credential skips it with a warning.
 
 `--dry-run` signs in and reads (org list, store info, slots), prints what a provision would do, and writes nothing: no allowlist change, no Terms acceptance, no recovery-code probe (it records a use), no org, no store, no Bitwarden write, no state file.
 
@@ -38,7 +39,7 @@ from datetime import UTC, datetime
 from urllib.parse import quote
 
 from rediacc_ci import log, paths
-from rediacc_ci.ops import bench_preflight, login_bench, totp
+from rediacc_ci.ops import bench_ai_provider, bench_preflight, login_bench, totp
 from rediacc_ci.ops.login_bench import LoginError
 
 PROFILE_ROLE = login_bench.PROFILE_ROLE
@@ -483,10 +484,13 @@ def provision(
     capture: Capture = _subprocess_capture,
     run: Runner = _subprocess_runner,
     setup: RunSetup = run_setup,
+    seed_ai: Callable[..., str] | None = None,
     directory: str | None = None,
     now: Callable[[], float] = time.time,
     sleep: Callable[[float], None] = time.sleep,
 ) -> int:
+    # Read at call time, so a test's stand-in for bench_ai_provider.seed_agent_store is the one run.
+    seed_ai = seed_ai or bench_ai_provider.seed_agent_store
     directory = directory or state_dir()
     target, values, account = _session(region, env, api, now, sleep)
     entry = login_bench.store_name(CODE_ENV, region)
@@ -572,6 +576,8 @@ def provision(
     if not outcome.get("seeded"):
         log.error("the new store was not seeded with the console fixture (setup exit %d)" % rc)
         return 1
+    ai = seed_ai(target, env, account=account, code=code, directory=directory)
+    log.info("AI provider of the new store: %s" % ai)
     return 0
 
 

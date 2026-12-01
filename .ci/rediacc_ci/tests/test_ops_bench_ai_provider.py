@@ -1,4 +1,4 @@
-"""rediacc_ci.ops.bench_ai_provider with a fake rdc: the API key preferred over the sign-in token, a placeholder never seeded, replaced on a change and left alone when unchanged, bench-only, the credential only on stdin; and the smoke verb over a fake transport."""
+"""rediacc_ci.ops.bench_ai_provider with a fake rdc: the API key preferred over the sign-in token, a placeholder never seeded, replaced on a change and left alone when unchanged, bench-only, the credential only on stdin; the agent org store seeded beside the CLI config; and the smoke verb over a fake transport."""
 
 import dataclasses
 import hashlib
@@ -15,6 +15,23 @@ from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN
 
 API_KEY = "sk-ant-api03-SECRET-KEY-VALUE-0123456789"
 TOKEN = "sk-ant-oat01-SECRET-VALUE-0123456789"
+CODE = "RC1-0123ABCD-4567EFGH-89JKMNPQ-RSTVWXYZ"
+AGENT_ORG = "33333333-cccc-4ccc-8ccc-000000000003"
+AGENT_STORE = "dc140240-b7c7-435d-95d3-55857a56a0f3"
+REAL_SEED_AGENT_STORE = sut.seed_agent_store
+
+
+@pytest.fixture(autouse=True, name="agent_seeds")
+def _agent_seeds(monkeypatch):
+    """The agent-store half `seed` ends with, recorded instead of run (its own tests call REAL_SEED_AGENT_STORE)."""
+    calls = []
+
+    def fake(target, env, **kw):
+        calls.append((target, env, kw))
+        return "unchanged"
+
+    monkeypatch.setattr(sut, "seed_agent_store", fake)
+    return calls
 
 
 class FakeRdc:
@@ -399,3 +416,171 @@ def test_an_unrelated_failure_gets_no_remedy_hint():
     with pytest.raises(login_bench.LoginError) as err:
         sut.seed(login_bench.target_for("us"), _env(), run)
     assert login_bench.REMEDY_ALL not in str(err.value)
+
+
+# ── the agent org store (bench crawl 2026-12-01: AI_PROFILE_UNRESOLVED in "Agent bench") ──
+
+
+class FakeAccount:
+    """`GET /configs/store-info?orgId=` of the bench account, recorded."""
+
+    def __init__(self, stores=None):
+        self.stores = {AGENT_ORG: AGENT_STORE} if stores is None else stores
+        self.cookies = {"access_token": "at-xyz", "refresh_token": "rt-xyz"}
+        self.requests = []
+
+    def get(self, route):
+        self.requests.append(("GET", route))
+        org = route.rsplit("orgId=", 1)[-1]
+        store = self.stores.get(org)
+        return 200, {"configured": store is not None, "storeId": store}
+
+    def post(self, route, _body=None):
+        raise AssertionError("the agent seed posts nothing itself: %s" % route)
+
+
+class FakeChild:
+    """bench-store-ai-seed.ts: records (argv, env, stdin) and answers one outcome line."""
+
+    def __init__(self, rc=0, out='{"outcome":"created","store":"dc140240","config":"b58c2f1a"}\n'):
+        self.rc, self.out, self.calls = rc, out, []
+
+    def __call__(self, argv, env, stdin):
+        self.calls.append((list(argv), dict(env), stdin))
+        return self.rc, self.out
+
+
+def _state(tmp_path, region="eu"):
+    (tmp_path / ("%s.json" % region)).write_text(
+        json.dumps({"orgId": AGENT_ORG, "orgName": "Agent bench", "store": AGENT_STORE[:8]})
+    )
+    return str(tmp_path)
+
+
+def test_seed_also_seeds_the_agent_org_store(agent_seeds):
+    rdc = FakeRdc()
+    env = _env()
+    assert sut.seed(login_bench.target_for("eu"), env, rdc) == "created"
+    ((target, passed, _kw),) = agent_seeds
+    assert target.region == "eu"
+    assert passed is env
+
+
+def test_a_skipped_seed_does_not_open_the_agent_store(agent_seeds):
+    assert sut.seed(login_bench.target_for("eu"), {"PATH": "/usr/bin"}, FakeRdc()) == "skipped"
+    assert agent_seeds == []
+
+
+def test_the_agent_store_gets_the_same_profile_on_stdin_and_the_code_in_its_env(tmp_path):
+    child, account = FakeChild(), FakeAccount()
+    env = _env(BENCH_STORE_RECOVERY_CODE=CODE.lower())
+    outcome = REAL_SEED_AGENT_STORE(
+        login_bench.target_for("eu"), env, run=child, account=account, directory=_state(tmp_path)
+    )
+    assert outcome == "created"
+    ((argv, child_env, stdin),) = child.calls
+    assert argv[-1].endswith("bench-store-ai-seed.ts")
+    sent = json.loads(stdin)
+    assert sent == {"name": sut.PROVIDER_NAME, "profile": sut.profile(API_KEY)}
+    assert child_env["BENCH_STORE_ID"] == AGENT_STORE
+    assert child_env["BENCH_STORE_ORIGIN"] == login_bench.target_for("eu").server
+    assert child_env["BENCH_STORE_COOKIES"] == "access_token=at-xyz; refresh_token=rt-xyz"
+    # The code reaches the child canonical, in its environment only; the key on stdin only.
+    assert child_env["BENCH_STORE_RECOVERY_CODE"] == CODE
+    assert API_KEY not in " ".join(argv)
+    assert API_KEY not in child_env.values()
+    assert CODE not in " ".join(argv)
+    assert sut.API_KEY_ENV not in child_env
+    assert "RDC_DEV" not in child_env
+    assert account.requests == [("GET", "/account/api/v1/configs/store-info?orgId=" + AGENT_ORG)]
+
+
+def test_a_code_passed_in_wins_over_the_bound_one(tmp_path):
+    child = FakeChild(out='{"outcome":"unchanged"}')
+    env = _env(BENCH_STORE_RECOVERY_CODE="RC1-ZZZZZZZZ-YYYYYYYY-XXXXXXXX-WWWWWWWW")
+    assert (
+        REAL_SEED_AGENT_STORE(
+            login_bench.target_for("eu"),
+            env,
+            run=child,
+            account=FakeAccount(),
+            code=CODE,
+            directory=_state(tmp_path),
+        )
+        == "unchanged"
+    )
+    assert child.calls[0][1]["BENCH_STORE_RECOVERY_CODE"] == CODE
+
+
+def test_no_recorded_agent_org_or_no_code_skips_without_a_child(tmp_path):
+    child = FakeChild()
+    target = login_bench.target_for("eu")
+    assert (
+        REAL_SEED_AGENT_STORE(
+            target,
+            _env(BENCH_STORE_RECOVERY_CODE=CODE),
+            run=child,
+            account=FakeAccount(),
+            directory=str(tmp_path),
+        )
+        == "skipped"
+    )
+    assert (
+        REAL_SEED_AGENT_STORE(
+            target, _env(), run=child, account=FakeAccount(), directory=_state(tmp_path)
+        )
+        == "skipped"
+    )
+    assert child.calls == []
+
+
+def test_a_failed_agent_seed_raises_and_names_no_secret(tmp_path):
+    child = FakeChild(rc=1, out="")
+    with pytest.raises(login_bench.LoginError) as err:
+        REAL_SEED_AGENT_STORE(
+            login_bench.target_for("eu"),
+            _env(BENCH_STORE_RECOVERY_CODE=CODE),
+            run=child,
+            account=FakeAccount(),
+            directory=_state(tmp_path),
+        )
+    assert "dc140240" in str(err.value)
+    assert API_KEY not in str(err.value)
+    assert CODE not in str(err.value)
+
+
+def test_an_answer_with_no_outcome_is_a_failure(tmp_path):
+    with pytest.raises(login_bench.LoginError):
+        REAL_SEED_AGENT_STORE(
+            login_bench.target_for("eu"),
+            _env(BENCH_STORE_RECOVERY_CODE=CODE),
+            run=FakeChild(out='{"store":"dc140240"}'),
+            account=FakeAccount(),
+            directory=_state(tmp_path),
+        )
+
+
+def test_an_agent_org_without_a_store_says_provision(tmp_path):
+    with pytest.raises(login_bench.LoginError, match="bench_store provision"):
+        REAL_SEED_AGENT_STORE(
+            login_bench.target_for("eu"),
+            _env(BENCH_STORE_RECOVERY_CODE=CODE),
+            run=FakeChild(),
+            account=FakeAccount(stores={}),
+            directory=_state(tmp_path),
+        )
+
+
+def test_the_agent_seed_refuses_a_target_that_is_not_a_bench(tmp_path):
+    target = dataclasses.replace(login_bench.target_for("eu"), server=ACCOUNT_DEFAULT_ORIGIN)
+    with pytest.raises(login_bench.LoginError) as err:
+        REAL_SEED_AGENT_STORE(
+            target, _env(), run=FakeChild(), account=FakeAccount(), directory=_state(tmp_path)
+        )
+    assert err.value.rc == 2
+
+
+def test_the_agent_seed_script_exists_where_the_child_runs_it():
+    script = paths.from_root(*sut.E2E_PARTS, *sut.AGENT_SEED_SCRIPT)
+    assert script.is_file()
+    assert "BENCH_STORE_RECOVERY_CODE" in script.read_text(encoding="utf-8")

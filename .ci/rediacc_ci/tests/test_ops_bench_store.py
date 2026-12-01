@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from rediacc_ci.ops import bench_store, login_bench
+from rediacc_ci.ops import bench_ai_provider, bench_store, login_bench
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -115,6 +115,19 @@ class Edges:
 def _no_elevation(monkeypatch):
     calls = []
     monkeypatch.setattr(login_bench, "elevate", lambda *a, **_k: calls.append(a))
+    return calls
+
+
+@pytest.fixture(autouse=True, name="ai_seeds")
+def _ai_seeds(monkeypatch):
+    """The agent-store AI seed a provision ends with, recorded instead of run."""
+    calls = []
+
+    def fake(target, env, **kw):
+        calls.append((target, env, kw))
+        return "created"
+
+    monkeypatch.setattr(bench_ai_provider, "seed_agent_store", fake)
     return calls
 
 
@@ -269,7 +282,7 @@ def test_totp_off_is_refused_with_the_login_remedy(tmp_path):
 # ── provision ────────────────────────────────────────────────────────────
 
 
-def test_dry_run_writes_nothing(tmp_path, capsys, no_elevation):
+def test_dry_run_writes_nothing(tmp_path, capsys, no_elevation, ai_seeds):
     account = FakeAccount()
     edges = Edges(setup_outcome={"code": NEW_CODE, "setupComplete": True})
     rc = bench_store.provision(
@@ -291,6 +304,7 @@ def test_dry_run_writes_nothing(tmp_path, capsys, no_elevation):
     assert edges.ran == []
     assert edges.setups == []
     assert no_elevation == []
+    assert ai_seeds == []
     assert not list(tmp_path.iterdir())
     out = capsys.readouterr()
     assert "Agent bench" in out.out + out.err
@@ -319,7 +333,7 @@ def test_provision_stops_when_the_code_already_opens(tmp_path):
 
 
 def test_provision_creates_a_new_store_and_never_touches_an_existing_one(
-    tmp_path, capsys, no_elevation
+    tmp_path, capsys, no_elevation, ai_seeds
 ):
     # An agent org that already holds a store is skipped, so the next name is created.
     account = FakeAccount(
@@ -383,6 +397,12 @@ def test_provision_creates_a_new_store_and_never_touches_an_existing_one(
     out = capsys.readouterr()
     _assert_no_code(out.out + out.err)
     assert "example.invalid" not in out.out + out.err
+    # The new store gets the bench AI provider through the same session and the new code.
+    ((target, _env, kw),) = ai_seeds
+    assert target.region == "eu"
+    assert kw["account"] is account
+    assert kw["code"] == NEW_CODE
+    assert kw["directory"] == str(tmp_path)
 
 
 def test_provision_reuses_an_agent_org_without_a_store(tmp_path):
