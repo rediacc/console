@@ -8,6 +8,7 @@
 import {
   type FixPlan,
   type FixRunContext,
+  type FixStep,
   fixStepDigest,
   planHash,
 } from '@rediacc/shared/advisory';
@@ -23,17 +24,20 @@ import {
   UNGRANTABLE_HOLDS,
 } from '../autonomy.js';
 
-const FORK: AiApprovalCommand = {
+/** A plan step's command part: narrow enough to build a plan step, wide enough to be an approval command. */
+type StepCommand = Pick<FixStep, 'pathKey' | 'params' | 'positionals'>;
+
+const FORK: StepCommand = {
   pathKey: 'repo fork',
   params: { tag: 'fix-rdc-2026-0001', up: true },
   positionals: { ref: 'shop' },
 };
-const MERGE: AiApprovalCommand = {
+const MERGE: StepCommand = {
   pathKey: 'repo merge',
   params: { from: 'shop' },
   positionals: { ref: 'shop:fix-rdc-2026-0001' },
 };
-const PROMOTE: AiApprovalCommand = {
+const PROMOTE: StepCommand = {
   pathKey: 'repo promote',
   params: {},
   positionals: { ref: 'shop:fix-rdc-2026-0001' },

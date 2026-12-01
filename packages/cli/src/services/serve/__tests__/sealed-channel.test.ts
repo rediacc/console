@@ -184,7 +184,7 @@ function sealCommand(
   client: Client,
   run: Run,
   approval?: SealedApproval,
-  path = PROXY_ROUTES.command
+  path: string = PROXY_ROUTES.command
 ) {
   return sealRequest(client, {
     method: 'POST',

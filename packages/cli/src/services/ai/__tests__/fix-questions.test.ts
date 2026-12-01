@@ -7,6 +7,7 @@
 
 import { eligibleStrategies, FIX_COVERAGES } from '@rediacc/shared/advisory';
 import {
+  type AiQuestion,
   AskUserInputSchema,
   isApproverCard,
   proceedStepDigest,
@@ -48,11 +49,12 @@ describe('the approver flag on ask_user', () => {
   });
 
   it('marks a plain card as no approver card (control)', () => {
-    expect(
-      isApproverCard([
-        { header: 'Target', question: 'Which?', options: [{ label: 'a' }, { label: 'b' }] },
-      ])
-    ).toBe(false);
+    const plain: AiQuestion = {
+      header: 'Target',
+      question: 'Which?',
+      options: [{ label: 'a' }, { label: 'b' }],
+    };
+    expect(isApproverCard([plain])).toBe(false);
   });
 
   it('refuses two proceed options on one question', () => {
