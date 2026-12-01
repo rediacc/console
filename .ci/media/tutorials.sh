@@ -238,7 +238,11 @@ www_tutorials_record() {
 
     # Provision the cluster (bridge + workers) and prepare host->bridge SSH.
     log_step "Provisioning VMs for tutorial recording..."
-    provision_start
+    # No Ceph: no tutorial touches it, and `ops up` re-bootstraps the cluster on every
+    # run, which on a running fleet leaves the first worker's RBD client mapped to the
+    # old cluster and fails the whole provision ("RBD client on rediacc11 is stuck:
+    # stale mapped device(s) /dev/rbd0", 2026-12-01).
+    PROVISION_CEPH_CLUSTER=false provision_start
 
     # Recording runs INSIDE the bridge VM so the local host's ~/.config/rediacc is
     # never touched and the cast captures a pristine machine. Bootstrap the bridge
