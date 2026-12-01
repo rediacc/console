@@ -382,7 +382,11 @@ class Validation:
         sys.stdout.write(proc.stdout)
         sys.stderr.write(proc.stderr)
         output = (proc.stdout + proc.stderr).lower()
-        if proc.returncode != 0 and "exist" not in output and "already attached" not in output:
+        if (
+            proc.returncode != 0
+            and "already exists" not in output
+            and "already attached" not in output
+        ):
             raise PhaseError(proc.returncode, "%s failed (exit %d)" % (what, proc.returncode))
 
     def _canary_fixture(self, work: pathlib.Path) -> None:
@@ -559,8 +563,11 @@ class Validation:
         self._require_yes("idempotency")
         log("Idempotency loop: bare provision -> canary -> destroy -> verify")
         self.phase_provision()
-        self.phase_canary()
-        self.phase_destroy()
+        try:
+            self.phase_canary()
+        finally:
+            # A canary failure must not leave the billable cluster up.
+            self.phase_destroy()
         log("Idempotency loop complete: clean create/destroy with zero orphans.")
 
 

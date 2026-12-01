@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import shutil
+import subprocess
 import sys
 import typing
 
@@ -493,3 +494,35 @@ def test_idempotency_runs_the_canary_between_provision_and_destroy(canary_world:
     assert order.index(["cluster", "create"]) < order.index(["repo", "canary"])
     assert ["cluster", "destroy", "lval"] in rdc
     assert order.index(["repo", "canary"]) < rdc.index(["cluster", "destroy", "lval"])
+
+
+def test_idempotency_destroys_the_cluster_when_the_canary_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    v = m.Validation(yes=True)
+    order: list[str] = []
+    monkeypatch.setattr(v, "phase_provision", lambda: order.append("provision"))
+    monkeypatch.setattr(v, "phase_destroy", lambda: order.append("destroy"))
+
+    def boom() -> None:
+        order.append("canary")
+        raise m.PhaseError(5, "canary broke")
+
+    monkeypatch.setattr(v, "phase_canary", boom)
+    with pytest.raises(m.PhaseError) as exc:
+        v.phase_idempotency()
+    assert exc.value.status == 5
+    assert order == ["provision", "canary", "destroy"]
+
+
+def test_rdc_tolerating_exists_rejects_does_not_exist(monkeypatch: pytest.MonkeyPatch) -> None:
+    v = m.Validation(yes=True)
+
+    def fake(msg: str, rc: int):
+        return lambda *a, **_k: subprocess.CompletedProcess(a[0], rc, "", msg)
+
+    monkeypatch.setattr(m.subprocess, "run", fake("datastore does not exist", 1))
+    with pytest.raises(m.PhaseError):
+        v._rdc_tolerating_exists(["x"], "step")
+    monkeypatch.setattr(m.subprocess, "run", fake("repository already exists", 1))
+    v._rdc_tolerating_exists(["x"], "step")
