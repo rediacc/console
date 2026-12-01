@@ -121,6 +121,11 @@ export const CONVERTED: ReadonlySet<string> = new Set<string>([
   'repo diff',
   'repo gpu grant',
   'repo gpu revoke',
+  // PLAN-ai-security-fixes-mobile RV3, RV4: one job each, its report the step.
+  'repo freeze',
+  'repo thaw',
+  'repo route switch',
+  'repo route reset',
   'repo privilege grant',
   'repo privilege revoke',
   'repo privilege show',

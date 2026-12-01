@@ -25,6 +25,13 @@ import { registerRepoDiffCommand } from './repo-diff.js';
 import { registerExtendedRepoCommands } from './repo-extended.js';
 import { registerRepoFlowsCommands } from './repo-flows.js';
 import { registerRepoForkCommand } from './repo-fork.js';
+import {
+  type FreezeStatus,
+  freezeLine,
+  type RouteSwitchStatus,
+  registerRepoFreezeCommands,
+  routeSwitchLine,
+} from './repo-freeze.js';
 import { registerRepoGpuCommands } from './repo-gpu.js';
 import { registerRepoHealthCommand } from './repo-health.js';
 import { registerRepoMaintenanceCommands } from './repo-maintenance.js';
@@ -142,11 +149,26 @@ export function printRepoStatusRecord(stdout: string | undefined, repoName: stri
   outputService.print(record, format === 'table' ? 'json' : format);
   // The jobs on this repo's GUID ride in the record (JSON output carries them as is); the text view adds the attach rows.
   if (format !== 'table') return;
+  // A write freeze and a route switch ride in the record too (renet `freeze`, `route_switch`); the text view names each in one line.
+  for (const line of statusStateLines(record)) outputService.info(line);
   const [header, ...rows] = runningJobLines(jobsOfStatusRecord(record), () => repoName);
   if (header) {
     outputService.info(`\n${header}`);
     for (const row of rows) outputService.info(row);
   }
+}
+
+/** The freeze and route switch lines of a `repository_status` record, empty when the repository is in neither. */
+export function statusStateLines(record: unknown): string[] {
+  if (!record || typeof record !== 'object') return [];
+  const { freeze, route_switch: routeSwitch } = record as {
+    freeze?: FreezeStatus;
+    route_switch?: RouteSwitchStatus;
+  };
+  const lines: string[] = [];
+  if (freeze?.frozen) lines.push(freezeLine(freeze));
+  if (routeSwitch?.parent_guid) lines.push(routeSwitchLine(routeSwitch));
+  return lines;
 }
 
 /** The success step of `repo status`: print the record the job captured. */
@@ -417,4 +439,5 @@ export function registerRepoCommands(program: Command): void {
   registerRepoSecretCommands(repo);
   registerRepoGpuCommands(repo);
   registerRepoPermissionCommands(repo);
+  registerRepoFreezeCommands(repo);
 }

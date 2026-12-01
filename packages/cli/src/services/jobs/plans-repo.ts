@@ -266,6 +266,40 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     box: 'J16',
     steps: ['reportRepoGc'],
   },
+  // PLAN-ai-security-fixes-mobile RV3: overlap.go classifies repository_freeze and repository_thaw by the repository_ prefix (repo-exclusive): both pause or resume the repository's containers.
+  'repo freeze': {
+    form: 'precondition',
+    fn: 'repository_freeze',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderFreezeResult'],
+  },
+  'repo thaw': {
+    form: 'precondition',
+    fn: 'repository_thaw',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderThawResult'],
+  },
+  // PLAN-ai-security-fixes-mobile RV4: the parent is the job's repository; repo-exclusive by the repository_ prefix in overlap.go.
+  'repo route switch': {
+    form: 'precondition',
+    fn: 'repository_route_switch',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderRouteResult'],
+  },
+  'repo route reset': {
+    form: 'precondition',
+    fn: 'repository_route_reset',
+    lock: 'repo-exclusive',
+    timeout: '10m',
+    box: 'J16',
+    steps: ['renderRouteResult'],
+  },
   'repo gpu grant': {
     form: 'precondition',
     fn: 'repository_gpu_grant',

@@ -50,7 +50,7 @@ import {
 } from '../services/machine/machine-connection.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slug-collision.js';
-import { handleError } from '../utils/errors.js';
+import { handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { ensureRecordedNetworkId, recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -80,6 +80,10 @@ export interface ForkActionOptions {
   kubeCluster?: string;
   checkpoint?: boolean;
   immutable?: boolean;
+  /** Run the fork's containers on a read-only view of its data (renet `--read-only`). */
+  readOnly?: boolean;
+  /** With readOnly: the paths (or `volume:<name>` entries) that take writes into a tmpfs overlay. */
+  writable?: string[];
   up?: boolean;
   detach?: boolean;
   debug?: boolean;
@@ -97,9 +101,20 @@ export interface ForkActionOptions {
 }
 
 /** Validate mutually-exclusive fork option combinations. */
-function assertForkOptions(options: { immutable?: boolean; up?: boolean }): void {
+function assertForkOptions(options: {
+  immutable?: boolean;
+  up?: boolean;
+  readOnly?: boolean;
+  writable?: string[];
+}): void {
   if (options.immutable && options.up) {
     throw new Error(t('commands.repo.fork.immutableUpConflict'));
+  }
+  if (options.immutable && options.readOnly) {
+    throw new ValidationError(t('commands.repo.fork.immutableReadOnlyConflict'));
+  }
+  if ((options.writable?.length ?? 0) > 0 && !options.readOnly) {
+    throw new ValidationError(t('commands.repo.fork.writableNeedsReadOnly'));
   }
 }
 
@@ -139,6 +154,9 @@ function buildForkParams(plan: ForkPlan, compound: boolean): Record<string, unkn
     network_id: plan.networkId,
     ...(plan.options.checkpoint ? { checkpoint: true } : {}),
     ...(plan.options.immutable ? { immutable: true } : {}),
+    // renet refuses a comma inside a writable entry, so the comma-joined list is unambiguous.
+    ...(plan.options.readOnly ? { read_only: true } : {}),
+    ...(plan.options.writable?.length ? { writable: plan.options.writable.join(',') } : {}),
     ...(compound ? { up: true, grand: plan.grandGuid, repo_name: plan.forkKey } : {}),
     ...(compound && plan.options.detach ? { detach: true } : {}),
   };
@@ -511,6 +529,19 @@ export function registerRepoForkCommand(repo: Command): void {
     .requiredOption('--tag <name>', t('commands.repo.fork.tagOption'))
     .option('--checkpoint', t('commands.repo.fork.checkpointOption'))
     .option('--immutable', t('commands.repo.fork.immutableOption'))
+    .option('--read-only', t('commands.repo.fork.readOnlyOption'))
+    .option(
+      '--writable <path>',
+      t('commands.repo.fork.writableOption'),
+      // Repeatable, and a comma list splits too (an MCP caller passes one string): renet refuses a comma inside an entry, so a split never cuts one.
+      (value: string, previous: string[] = []) => [
+        ...previous,
+        ...value
+          .split(',')
+          .map((v) => v.trim())
+          .filter(Boolean),
+      ]
+    )
     .option('--up', t('commands.repo.fork.upOption'))
     .option('--no-wait', t('commands.repo.fork.noWaitOption'))
     .option('--debug', t('options.debug'))
@@ -522,6 +553,8 @@ export function registerRepoForkCommand(repo: Command): void {
           tag: string;
           checkpoint?: boolean;
           immutable?: boolean;
+          readOnly?: boolean;
+          writable?: string[];
           up?: boolean;
           // `--no-wait` sets `wait` to false (Commander negated-flag default true).
           wait?: boolean;
@@ -540,6 +573,8 @@ export function registerRepoForkCommand(repo: Command): void {
             ...(kubeCluster !== undefined && { kubeCluster }),
             ...(options.checkpoint && { checkpoint: true }),
             ...(options.immutable && { immutable: true }),
+            ...(options.readOnly && { readOnly: true }),
+            ...(options.writable?.length && { writable: options.writable }),
             ...(options.up && { up: true }),
             // `--no-wait` maps to the unchanged `detach` wire param: return once containers start, do not block on the health check.
             ...(options.wait === false && { detach: true }),

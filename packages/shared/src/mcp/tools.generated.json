@@ -2918,6 +2918,14 @@
             "type": "boolean",
             "description": "Mark the fork read-only: it refuses to mount, keeping its image byte-stable forever (a frozen commit/base for cross-machine delta push)"
           },
+          "read_only": {
+            "type": "boolean",
+            "description": "Run the fork's containers on a read-only view of its data"
+          },
+          "writable": {
+            "type": "string",
+            "description": "With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into a tmpfs overlay dropped when the fork's daemon stops (repeatable)"
+          },
           "up": {
             "type": "boolean",
             "description": "Mount and start services after forking (fork + mount + up in one command)"

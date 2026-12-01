@@ -33,6 +33,7 @@ interface PolicySetOptions {
   pidsMax?: string;
   ramVolume?: string;
   clearLimits?: boolean;
+  egress?: string;
   force?: boolean;
   debug?: boolean;
 }
@@ -173,11 +174,46 @@ interface PolicyFields {
   trim_interval_hours?: number | null;
 }
 
+/** The egress line of a policy payload: `set --egress` reports the stored policy as a string, `get` an object with the effective one. */
+export function egressLine(parsed: Record<string, unknown>): string | undefined {
+  const egress = parsed.egress;
+  if (typeof egress === 'string') {
+    return typeof parsed.egress_pending === 'string'
+      ? t('commands.repo.policy.egress.pending', { policy: egress })
+      : t('commands.repo.policy.egress.enforced', { policy: egress });
+  }
+  if (egress && typeof egress === 'object') return egressStatusLine(egress as EgressStatus);
+  return undefined;
+}
+
+/** The egress status `repo policy get` reports (renet repoEgressStatus). */
+interface EgressStatus {
+  effective?: unknown;
+  error?: unknown;
+  enforced?: unknown;
+}
+
+function egressStatusLine(status: EgressStatus): string | undefined {
+  if (typeof status.error === 'string') {
+    return t('commands.repo.policy.egress.unreadable', { error: status.error });
+  }
+  if (typeof status.effective !== 'string') return undefined;
+  return status.enforced === true
+    ? t('commands.repo.policy.egress.enforced', { policy: status.effective })
+    : t('commands.repo.policy.egress.effective', { policy: status.effective });
+}
+
 /** Render the policy payload as a settings table (effective/override/default). */
 async function renderPolicyResult(parsed: Record<string, unknown>): Promise<void> {
   const format = getOutputFormat();
   if (format !== 'table') {
     outputService.print(parsed, format);
+    return;
+  }
+  const egress = egressLine(parsed);
+  // `set --egress` alone answers with the egress result and no size settings, so there is no table to print.
+  if (typeof parsed.egress === 'string' && parsed.effective === undefined) {
+    if (egress) outputService.info(egress);
     return;
   }
 
@@ -213,6 +249,7 @@ async function renderPolicyResult(parsed: Record<string, unknown>): Promise<void
     machineDefault: cell(machineDefault, f),
   }));
   outputService.print(rows, 'table');
+  if (egress) outputService.info(egress);
 }
 
 /** The limit flags and the repository_limits_set param each maps to (PLAN-repo-resource-limits Decision 2). */
@@ -372,6 +409,22 @@ function addSizeParams(params: Record<string, unknown>, options: PolicySetOption
   if (options.trimInterval) params.trim_interval = options.trimInterval;
 }
 
+/** An egress policy belongs to one fork; the machine-wide form has none. */
+function assertEgressRef(ref: string | undefined, options: PolicySetOptions): void {
+  if (options.egress !== undefined && !ref) {
+    throw new ValidationError(t('commands.repo.policy.egressNeedsRef'));
+  }
+}
+
+/** Add `--egress` to the policy params; a grand repository is refused before anything runs, as renet refuses it. */
+function addEgressParam(target: PolicyTarget, options: PolicySetOptions): void {
+  if (options.egress === undefined) return;
+  if (target.repo?.grand) {
+    throw new ValidationError(t('commands.repo.policy.egressGrand', { name: target.repo.name }));
+  }
+  target.params.egress = options.egress;
+}
+
 async function handlePolicySet(ref: string | undefined, options: PolicySetOptions): Promise<void> {
   const limitParams = limitParamsOf(options);
   const wantsLimits = Object.keys(limitParams).length > 0;
@@ -379,12 +432,14 @@ async function handlePolicySet(ref: string | undefined, options: PolicySetOption
   if (wantsLimits && !ref) {
     throw new ValidationError(t('commands.repo.policy.limitsNeedRef'));
   }
+  assertEgressRef(ref, options);
   // set is mutating, so resolve without readOnly (like `repo up`).
   const target = await resolvePolicyTarget(ref, options.machine, 'policy set', false);
   if (wantsLimits && target.repo) assertLimitsChangeAllowed(target.repo);
+  addEgressParam(target, options);
   addSizeParams(target.params, options);
 
-  if (hasSizeFlags(options) || !wantsLimits) {
+  if (hasSizeFlags(options) || options.egress !== undefined || !wantsLimits) {
     await runPolicyFunction('repository_policy_set', target, options.debug);
   }
   if (wantsLimits && target.repo) {
@@ -437,6 +492,7 @@ export function registerRepoPolicyCommand(repo: Command): void {
     .option('--pids-max <count>', t('commands.repo.policy.set.pidsMaxOption'))
     .option('--ram-volume <size>', t('commands.repo.policy.set.ramVolumeOption'))
     .option('--clear-limits', t('commands.repo.policy.set.clearLimitsOption'))
+    .option('--egress <policy>', t('commands.repo.policy.set.egressOption'))
     .option('--force', t('commands.repo.policy.set.forceOption'))
     .option('-m, --machine <name>', t('commands.repo.machineOption'))
     .option('--debug', t('options.debug'))

@@ -255,6 +255,29 @@ describe('repo fork — orchestration', () => {
     expectLeasesBalanced();
   });
 
+  it('--read-only sends read_only and the comma-joined writable list (PLAN-ai-security-fixes-mobile RV1)', async () => {
+    await handleForkAction('app', 'staging', {
+      machine: 'hostinger',
+      readOnly: true,
+      writable: ['data/cache', 'volume:tmp'],
+    });
+    const call = mockExecute.mock.calls[0][0];
+    expect(call.params.read_only).toBe(true);
+    expect(call.params.writable).toBe('data/cache,volume:tmp');
+    expectLeasesBalanced();
+  });
+
+  it('refuses --writable without --read-only and --read-only with --immutable, before any registration', async () => {
+    await expect(
+      handleForkAction('app', 'staging', { machine: 'hostinger', writable: ['data'] })
+    ).rejects.toThrow('commands.repo.fork.writableNeedsReadOnly');
+    await expect(
+      handleForkAction('app', 'staging', { machine: 'hostinger', readOnly: true, immutable: true })
+    ).rejects.toThrow('commands.repo.fork.immutableReadOnlyConflict');
+    expect(mockExecute).not.toHaveBeenCalled();
+    expect(mockAddRepository).not.toHaveBeenCalled();
+  });
+
   it('compound --up: single execute with { up, grand, repo_name }, DNS fired early', async () => {
     mockExecute.mockResolvedValue({
       success: true,

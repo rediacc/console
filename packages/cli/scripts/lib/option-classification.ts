@@ -73,6 +73,7 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   'repo checkout --from': ['repo'],
   'repo merge --from': ['repo'],
   'repo diff --base': ['repo'],
+  'repo route switch --to': ['repo'],
 
   // ── Longs outside the noun set that still bind a resource ─────────────── `--provision <provider>` names a configured cloudProviders entry to auto-provision the destination with.
   'repo push --provision': ['provider'],

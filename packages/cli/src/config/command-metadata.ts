@@ -1123,6 +1123,18 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   'repo policy': {
     mcpExcludeReason: 'Size-policy management changes machine auto-grow behavior. Use CLI directly',
   },
+  // A write freeze answers 503 on a repository's hosts and pauses its write-capable containers, and a route switch serves a grand repository's public routes from a fork (PLAN-ai-security-fixes-mobile RV3, RV4). Both change what the repository's users reach, so they are the operator's call, CLI-only, and an agent is refused on a grand repository unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started. Thaw and route reset are the undo, left open to an agent like the licence tier leaves them open to a lapsed licence.
+  'repo freeze': {
+    grandGuard: true,
+    mcpExcludeReason: 'Pauses a repository behind a 503 maintenance answer. Use CLI directly',
+  },
+  'repo thaw': {
+    mcpExcludeReason: 'Undo of the CLI-only repo freeze. Use CLI directly',
+  },
+  'repo route': {
+    mcpExcludeReason: "Moves a grand repository's public routes to a fork. Use CLI directly",
+  },
+  'repo route switch': { grandGuard: true },
   // A device grant widens what a repository's containers may reach on the host, so granting and revoking are the operator's call, CLI-only; the read-only `machine gpu list` is exposed.
   'repo gpu': {
     mcpExcludeReason: 'Device grants widen host access for a repository. Use CLI directly',

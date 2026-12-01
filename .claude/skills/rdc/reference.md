@@ -1276,6 +1276,8 @@ Create a CoW (Copy-on-Write) fork of a repository. FORK IS NEAR-INSTANT AND CONS
 - `--tag <name>`: Tag for the fork (creates name:tag)
 - `--checkpoint`: Create CRIU checkpoint on source before forking (capture process memory state for restore on fork)
 - `--immutable`: Mark the fork read-only: it refuses to mount, keeping its image byte-stable forever (a frozen commit/base for cross-machine delta push)
+- `--read-only`: Run the fork's containers on a read-only view of its data
+- `--writable <path>`: With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into a tmpfs overlay dropped when the fork's daemon stops (repeatable)
 - `--up`: Mount and start services after forking (fork + mount + up in one command)
 - `--no-wait`: With --up: return once containers are started; health checks continue in the background (ideal for throwaway forks)
 - `--debug`: Enable debug output
@@ -1609,6 +1611,7 @@ Set size policy fields. Only the flags you pass are changed; other stored fields
 - `--pids-max <count>`: Process cap of the repository (pids.max), or max to remove
 - `--ram-volume <size>`: Size of the repository's RAM volume at <mount>/.ram (e.g. 8G, or max to remove); the memory cap must stay 1G above it
 - `--clear-limits`: Remove every limit and the RAM volume of the repository
+- `--egress <policy>`: Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)
 - `--force`: Allow a memory cap below the repository's current memory use
 - `-m, --machine <name>`: Target machine name
 - `--debug`: Enable debug output
@@ -1928,6 +1931,47 @@ Withdraw a lifecycle path grant, or the root grant, from the repository. The nex
 ### rdc repo privilege show <ref>
 
 Show whether the repository's up() and down() run as root, and which paths they may reach.
+
+**Options:**
+
+- `--debug`: Enable debug output
+
+### rdc repo freeze <ref>
+
+Answer 503 on the repository's hosts and pause its write-capable containers until 'rdc repo thaw' or the --max self-thaw. 'rdc repo status' shows the freeze.
+
+**Options:**
+
+- `--maintenance-page`: Serve an HTML maintenance page with the 503
+- `--max <duration>`: Self-thaw after this duration (for example 45m; default 30m, at most 24h)
+- `--debug`: Enable debug output
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Pauses a repository behind a 503 maintenance answer. Use CLI directly
+
+### rdc repo thaw <ref>
+
+Resume the containers 'rdc repo freeze' paused and restore the repository's routes. A repository that is not frozen is left as it is.
+
+**Options:**
+
+- `--debug`: Enable debug output
+
+> MCP excluded: Undo of the CLI-only repo freeze. Use CLI directly
+
+### rdc repo route switch <parent>
+
+Point every route of the grand repository at the fork's container running the same service. Hostnames and certificates stay the parent's; only the backends change, so switching back with 'rdc repo route reset' is one router refresh. The fork must be a fork of this repository on the same machine, and both must be running.
+
+**Options:**
+
+- `--to <fork>`: Fork that takes over the routes (its ref, for example my-app:blue)
+- `--debug`: Enable debug output
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
+
+### rdc repo route reset <parent>
+
+Remove the route switch of the grand repository, so its own containers serve its routes again. A repository with no switch is left as it is.
 
 **Options:**
 

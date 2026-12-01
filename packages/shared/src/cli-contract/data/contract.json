@@ -1,5 +1,5 @@
 {
-  "version": "633507b5e587d0ea",
+  "version": "8d4d5f2c1c0b56cf",
   "languages": [
     "ar",
     "de",
@@ -13268,6 +13268,28 @@
           "label": "Mark the fork read-only: it refuses to mount, keeping its image byte-stable forever (a frozen commit/base for cross-machine delta push)"
         },
         {
+          "flags": "--read-only",
+          "long": "read-only",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.fork.readOnlyOption",
+          "label": "Run the fork's containers on a read-only view of its data"
+        },
+        {
+          "flags": "--writable <path>",
+          "long": "writable",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.fork.writableOption",
+          "label": "With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into a tmpfs overlay dropped when the fork's daemon stops (repeatable)"
+        },
+        {
           "flags": "--up",
           "long": "up",
           "valueTaking": false,
@@ -13357,6 +13379,76 @@
       "timeoutMs": 300000,
       "repoArg": "ref",
       "readsGrandOnly": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "freeze"
+      ],
+      "pathKey": "repo freeze",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.freeze.description",
+      "label": "Answer 503 on the repository's hosts and pause its write-capable containers until 'rdc repo thaw' or the --max self-thaw. 'rdc repo status' shows the freeze.",
+      "summaryKey": "commands.repo.freeze.descriptionShort",
+      "summary": "Freeze a repository's writes behind a 503 maintenance answer",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--maintenance-page",
+          "long": "maintenance-page",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.freeze.maintenancePageOption",
+          "label": "Serve an HTML maintenance page with the 503"
+        },
+        {
+          "flags": "--max <duration>",
+          "long": "max",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.freeze.maxOption",
+          "label": "Self-thaw after this duration (for example 45m; default 30m, at most 24h)"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "grandGuard": true,
+      "mcpExcludeReason": "Pauses a repository behind a 503 maintenance answer. Use CLI directly",
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -14510,6 +14602,17 @@
           "tier": "advanced",
           "descriptionKey": "commands.repo.policy.set.clearLimitsOption",
           "label": "Remove every limit and the RAM volume of the repository"
+        },
+        {
+          "flags": "--egress <policy>",
+          "long": "egress",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.repo.policy.set.egressOption",
+          "label": "Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)"
         },
         {
           "flags": "--force",
@@ -15784,6 +15887,115 @@
     {
       "path": [
         "repo",
+        "route",
+        "reset"
+      ],
+      "pathKey": "repo route reset",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.route.reset.description",
+      "label": "Remove the route switch of the grand repository, so its own containers serve its routes again. A repository with no switch is left as it is.",
+      "summaryKey": "commands.repo.route.reset.descriptionShort",
+      "summary": "Point a grand repository's routes back at its own containers",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "parent",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.repo.route.parentArgument",
+          "label": "Grand repository whose routes move (name, optionally @machine)"
+        }
+      ],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "repo",
+        "route",
+        "switch"
+      ],
+      "pathKey": "repo route switch",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.route.switch.description",
+      "label": "Point every route of the grand repository at the fork's container running the same service. Hostnames and certificates stay the parent's; only the backends change, so switching back with 'rdc repo route reset' is one router refresh. The fork must be a fork of this repository on the same machine, and both must be running.",
+      "summaryKey": "commands.repo.route.switch.descriptionShort",
+      "summary": "Point a grand repository's routes at one of its forks",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--to <fork>",
+          "long": "to",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": true,
+          "defaultValue": null,
+          "kinds": [
+            "repo"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.route.switch.toOption",
+          "label": "Fork that takes over the routes (its ref, for example my-app:blue)"
+        },
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "parent",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.repo.route.parentArgument",
+          "label": "Grand repository whose routes move (name, optionally @machine)"
+        }
+      ],
+      "hasSubcommands": false,
+      "grandGuard": true,
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "repo",
         "secret",
         "get"
       ],
@@ -16555,6 +16767,53 @@
       "proxyBlockedReason": "Uploads from the local filesystem with rsync/SFTP; a remote executor cannot see the source paths. Run it without --proxy.",
       "proxyBlockedReasonKey": "commands.proxyBlocked.repoSyncUpload",
       "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": "ref"
+    },
+    {
+      "path": [
+        "repo",
+        "thaw"
+      ],
+      "pathKey": "repo thaw",
+      "domain": "repo",
+      "group": "REPOSITORIES",
+      "plane": "machine",
+      "descriptionKey": "commands.repo.thaw.description",
+      "label": "Resume the containers 'rdc repo freeze' paused and restore the repository's routes. A repository that is not frozen is left as it is.",
+      "summaryKey": "commands.repo.thaw.descriptionShort",
+      "summary": "Thaw a frozen repository",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--debug",
+          "long": "debug",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.debug",
+          "label": "Enable debug output"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "ref",
+          "kind": "repo-ref",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "options.repoRef",
+          "label": "Repository ref: name, or name:tag, optionally with @machine (for example shop or shop:test)"
+        }
+      ],
+      "hasSubcommands": false,
+      "mcpExcludeReason": "Undo of the CLI-only repo freeze. Use CLI directly",
+      "interactive": false,
+      "proxyCapable": true,
+      "detachable": true,
       "machineOption": null,
       "repoOption": null,
       "machinePositional": null,

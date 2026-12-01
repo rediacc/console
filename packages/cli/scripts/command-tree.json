@@ -3004,6 +3004,18 @@
               "defaultValue": null
             },
             {
+              "flags": "--read-only",
+              "descriptionKey": "commands.repo.fork.readOnlyOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--writable <path>",
+              "descriptionKey": "commands.repo.fork.writableOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--up",
               "descriptionKey": "commands.repo.fork.upOption",
               "mandatory": false,
@@ -4011,6 +4023,12 @@
                 {
                   "flags": "--clear-limits",
                   "descriptionKey": "commands.repo.policy.set.clearLimitsOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--egress <policy>",
+                  "descriptionKey": "commands.repo.policy.set.egressOption",
                   "mandatory": false,
                   "defaultValue": null
                 },
@@ -5097,6 +5115,116 @@
               "arguments": [
                 {
                   "name": "ref",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            }
+          ]
+        },
+        {
+          "name": "freeze",
+          "descriptionKey": "commands.repo.freeze.description",
+          "options": [
+            {
+              "flags": "--maintenance-page",
+              "descriptionKey": "commands.repo.freeze.maintenancePageOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--max <duration>",
+              "descriptionKey": "commands.repo.freeze.maxOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
+              "flags": "--debug",
+              "descriptionKey": "options.debug",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "thaw",
+          "descriptionKey": "commands.repo.thaw.description",
+          "options": [
+            {
+              "flags": "--debug",
+              "descriptionKey": "options.debug",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [
+            {
+              "name": "ref",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
+          "name": "route",
+          "descriptionKey": "commands.repo.route.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": [
+            {
+              "name": "switch",
+              "descriptionKey": "commands.repo.route.switch.description",
+              "options": [
+                {
+                  "flags": "--to <fork>",
+                  "descriptionKey": "commands.repo.route.switch.toOption",
+                  "mandatory": true,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "--debug",
+                  "descriptionKey": "options.debug",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "parent",
+                  "required": true,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "reset",
+              "descriptionKey": "commands.repo.route.reset.description",
+              "options": [
+                {
+                  "flags": "--debug",
+                  "descriptionKey": "options.debug",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "parent",
                   "required": true,
                   "variadic": false,
                   "defaultValue": null

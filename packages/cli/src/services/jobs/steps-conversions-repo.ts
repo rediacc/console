@@ -177,6 +177,28 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     () => import('../../commands/repo-diff.js'),
     true
   ),
+  // PLAN-ai-security-fixes-mobile RV3, RV4: the freeze record, the thaw report and the route switch report are each the job's step.
+  privateStep(
+    'renderFreezeResult',
+    'success',
+    [],
+    () => import('../../commands/repo-freeze.js'),
+    true
+  ),
+  privateStep(
+    'renderThawResult',
+    'success',
+    [],
+    () => import('../../commands/repo-freeze.js'),
+    true
+  ),
+  privateStep(
+    'renderRouteResult',
+    'success',
+    [],
+    () => import('../../commands/repo-freeze.js'),
+    true
+  ),
   privateStep(
     'mirrorGpuGrants',
     'success',
