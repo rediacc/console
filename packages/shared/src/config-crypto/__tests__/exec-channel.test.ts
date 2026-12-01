@@ -10,24 +10,28 @@ import { getCommand } from '../../cli-contract/index.js';
 import {
   APPROVAL_ATTESTATION_TTL_MS,
   approvalChallenge,
-  decodeFrameHeader,
+  newApprovalNonce,
+  signApprovalAttestation,
+  verifyApprovalAttestation,
+  verifySealedApproval,
+} from '../exec-approval.js';
+import {
   ExecChannelClient,
   type ExecChannelContext,
   ExecChannelError,
   ExecChannelExecutor,
   type ExecChannelKeys,
+  toBase64Url,
+} from '../exec-channel.js';
+import {
+  decodeFrameHeader,
   encodeFrameHeader,
   encodeJson,
-  newApprovalNonce,
   openResponseStream,
   parseSealedRequestPayload,
   sealRequest,
   sealResponseStream,
-  signApprovalAttestation,
-  toBase64Url,
-  verifyApprovalAttestation,
-  verifySealedApproval,
-} from '../exec-channel.js';
+} from '../exec-transport.js';
 import { executorSessionBinding } from '../executor-identity.js';
 import {
   cekHandoffDecrypt,

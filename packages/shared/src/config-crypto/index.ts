@@ -94,49 +94,57 @@ export {
 } from './constants.js';
 // Typed failures of opening a pulled config
 export { ConfigEnvelopeTooNewError, ConfigIntegrityError } from './errors.js';
+// Approvals under sealing (Design E3)
+export type { ApprovalAttestationClaims } from './exec-approval.js';
+export {
+  APPROVAL_ATTESTATION_TTL_MS,
+  APPROVAL_NONCE_BYTES,
+  approvalChallenge,
+  newApprovalNonce,
+  signApprovalAttestation,
+  verifyApprovalAttestation,
+  verifySealedApproval,
+} from './exec-approval.js';
 // Sealed exec channel (PLAN-config-unlock-security Design E2-E3)
 export type {
-  ApprovalAttestationClaims,
   ExecChannelContext,
   ExecChannelErrorCode,
   ExecChannelKeys,
   ExecDirection,
   ExecRequestFrame,
   ExecResponseFrame,
-  SealedApproval,
-  SealedRequestPayload,
-  SealedResponseHead,
 } from './exec-channel.js';
 export {
   APPROVAL_ATTESTATION_HEADER,
-  APPROVAL_ATTESTATION_TTL_MS,
-  APPROVAL_NONCE_BYTES,
-  approvalChallenge,
-  decodeFrameHeader,
   deriveExecChannelKeys,
   EXEC_CHANNEL_VERSION,
   ExecChannelClient,
   ExecChannelError,
   ExecChannelExecutor,
   ExecResponseReader,
-  encodeFrameHeader,
-  encodeJson,
   fromBase64Url,
-  newApprovalNonce,
-  openResponseStream,
   parseRequestFrame,
   parseResponseFrame,
-  parseSealedRequestPayload,
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
   SEALED_RESPONSE_CONTENT_TYPE,
+  toBase64Url,
+} from './exec-channel.js';
+// The HTTP form of the sealed exec channel
+export type {
+  SealedApproval,
+  SealedRequestPayload,
+  SealedResponseHead,
+} from './exec-transport.js';
+export {
+  decodeFrameHeader,
+  encodeFrameHeader,
+  encodeJson,
+  openResponseStream,
+  parseSealedRequestPayload,
   sealRequest,
   sealResponseStream,
-  signApprovalAttestation,
-  toBase64Url,
-  verifyApprovalAttestation,
-  verifySealedApproval,
-} from './exec-channel.js';
+} from './exec-transport.js';
 // Executor identity: the signed session offer a client verifies before sealing a CEK
 export type {
   ExecutorIdentity,
