@@ -36,15 +36,15 @@ The anti-downgrade and tombstone rules are enforced by the server against writer
 ```
 Unlock key (passkey PRF output, recovery code, or a device secret)
   │
-  └─ HKDF(unlock_secret ‖ member_server_half) → slot wrapping key
-       │
-       └─ unwraps → member personal private key (X25519)
-            │
-            └─ opens → member's sealed copy of the CEK
-                 │
-                 ├─ unwraps → per-config content key → config blob (CEK layer)
-                 ├─ derives → policy keys (one per config entry)
-                 └─ unwraps → machine authority (SSH CA private key, admins only)
+  ├─ HKDF(unlock_secret ‖ server_secret) → slot wrapping key
+  │    └─ unwraps → CEK
+  │         ├─ unwraps → per-config content key → config blob (CEK layer)
+  │         ├─ derives → policy keys (one per config entry)
+  │         └─ unwraps → machine authority (SSH CA private key, admins only)
+  │
+  └─ HKDF(unlock_secret) → member key wrapping key
+       └─ unwraps → member private key (X25519)
+            └─ opens → CEK seal (a new CEK, after a key change or an invite)
 
 Machine secret / agent grant
   └─ HKDF(secret ‖ server_secret) → wrap of the CEK (machine secret)
@@ -63,10 +63,10 @@ Server (never leaves the server)
 | Unlock secret (PRF output) | Derived during the ceremony, RAM only | Never stored, never sent to the server |
 | Device secret (CLI) | OS-native secure storage, indexed by `storageKeyId` | Kernel keyring, Keychain or DPAPI |
 | Recovery code | The member's recovery kit | Printed or saved by the member |
-| `member_server_half` | Server, one per member | Served only to that member while they are a member; deleted on removal |
-| Personal private key | Wrapped once per unlock key, server DB | Opens only with an unlock secret and the member's server half |
-| Personal public key | Server DB, plaintext | Public; its verification code lets an admin confirm it |
-| CEK | Sealed to each member's public key, server DB | Opens only with that member's private key |
+| Slot wrap of the CEK | Server DB, one per unlock key | Opens only with that unlock secret and the store's `server_secret` |
+| Member private key | Wrapped once per unlock key, server DB (`member_key_wraps`) | Opens with one unlock secret alone, so a replaced `server_secret` does not lock a member out |
+| Member public key | Server DB, plaintext (`member_keys`) | Public; its verification code lets an admin confirm it |
+| CEK seal | Server DB (`cek_seals`), one per member awaiting a new CEK | Opens only with that member's private key; deleted once the member's slots hold the new CEK |
 | Per-config content key | Inside the config envelope, wrapped under the CEK | CEK |
 | `server_secret` | Server DB | Served only to current members; replaced on a key change |
 | `sdkMaster` | Server DB | Never transmitted |
@@ -82,10 +82,10 @@ A member holds two kinds of passkey. One passkey fills both roles unless the mem
 
 | Role | Passkey | Produces | Used for |
 |---|---|---|---|
-| Unlock key | One that supports PRF: a FIDO2 key such as a YubiKey, a phone over QR (WebAuthn hybrid), iCloud Keychain, Google Password Manager, 1Password | A PRF output from the salt `rediacc-prf-eval-v2` | Unwrapping the member's personal private key |
+| Unlock key | One that supports PRF: a FIDO2 key such as a YubiKey, a phone over QR (WebAuthn hybrid), iCloud Keychain, Google Password Manager, 1Password | A PRF output from the salt `rediacc-prf-eval-v2` | Unwrapping the CEK and the member private key |
 | Approval key | Any passkey, Bitwarden included | A WebAuthn signature | Approving one dangerous command, or turning on Dangerously allow |
 
-Each unlock key is a slot: a wrap of the member's personal private key under `HKDF(unlock_secret ‖ member_server_half)`. Slots are added and removed without touching the CEK. The store's `requirePasskey` setting refuses unlock methods other than passkeys and recovery codes.
+Each unlock key is a slot: a wrap of the CEK under `HKDF(unlock_secret ‖ server_secret)`, beside a wrap of the member private key under `HKDF(unlock_secret)`. A new slot is added from an unlocked session, and a slot is removed without touching the CEK. The store's `requirePasskey` setting refuses unlock methods other than passkeys and recovery codes.
 
 An approval key is registered by its credential id and public key. The approval public keys of every member are part of the sealed member record, so the command service verifies an approval without trusting the account server's answer.
 
@@ -101,31 +101,39 @@ Each member is asked to add a second unlock key, so losing one device never lock
 
 A headless machine enrolls with a machine secret (`RM1-`, 160 random bits) minted in the portal while the store is unlocked. The browser wraps the CEK under `HKDF(HKDF(machine_secret, info 'rediacc-machine-secret-v1') ‖ server_secret)`. A machine secret acts as the member who minted it, is scoped to the organization, a team or one config, and is revoked in the portal.
 
+### Member keys
+
+Each member holds one X25519 key pair per store. The public half is stored in the clear in `member_keys`. The private half is wrapped under each of the member's unlock slots (`member_key_wraps`) with `HKDF(unlock_secret, info 'rediacc-member-key-wrap-v1')`, so any one slot opens it and a replaced `server_secret` does not matter. Store setup registers the owner's key pair and wraps from the slot secrets the setup wizard just built.
+
+A member replaces their own key from an elevated session (`POST /configs/keys/me/replace`). The replacement bumps the key's generation and drops the old wraps and every seal made to the old key.
+
+The verification code is `XXXX-XXXX`: the first 40 bits of `SHA-256("rediacc-member-code-v1" ‖ public key ‖ user id ‖ 0x00 ‖ store id)`, in the pairing alphabet. It is shown on the admin's member page and on the member's own key page. Matching codes prove the server did not hand the admin a substituted key. An owner or admin marks a code verified (`PUT /configs/keys/verifications/:userId`) or clears the mark. The mark names the public key it covers, so a replaced key reads unverified again. An admin cannot mark their own key.
+
 ### Adding a member
 
-1. The new member signs in, creates a personal X25519 key pair in the browser, and wraps the private key under their first unlock key and a recovery code. Only the public key and the wraps reach the server.
-2. An admin's browser, unlocked, seals the CEK to the new member's public key and stores the sealed copy. The admin can compare the member's verification code first.
-3. The new member unlocks with their own unlock key and opens the CEK.
-
-The verification code is the first 60 bits of `SHA-256(member public key)`, shown in groups on the admin's member page and on the member's own key page. Matching codes prove the server did not hand the admin a substituted key.
+1. An admin invites the member. The invite link carries no key material.
+2. The invitee opens the link, signs in and registers a passkey and a recovery slot. The browser creates the member key pair and wraps its private half under both slots. Only the public key and the wraps reach the server.
+3. The invitee sees their verification code and waits. The admin, unlocked, compares it with the member over a call or in person, then shares the key: the admin's browser seals the CEK to the member's public key (`POST /configs/keys/seals`), bound to the store, the member, the CEK generation and the member-key generation.
+4. The invitee opens the link again, unlocks with an unlock key, opens the seal and registers the slots that wrap the CEK (catch-up).
 
 ### Removing a member
 
-The member's slots, personal key, server half, sealed CEK copy, pending invitations and config tokens are deleted, and their next request is refused. Their machine passes expire or are cut off ([Machine access](#machine-access)). What they already pulled stays on their devices; a key change keeps a CEK they kept from opening later configs.
+The member's slots, member key and wraps, seals, pending invitations and config tokens are deleted, and their next request is refused. Their machine passes expire or are cut off ([Machine access](#machine-access)). What they already pulled stays on their devices; a key change keeps a CEK they kept from opening later configs.
 
 ## Key change
 
 A key change (`rdc vault rotate-key`, or the portal's key change page) is a client operation, since the server never holds the CEK.
 
-1. The admin's browser or CLI pulls every config with the old CEK and creates a new CEK.
-2. It seals the new CEK to the public key of every current member. Removed members receive nothing.
-3. It re-keys every per-config content key, every policy record and every archived version under the new CEK, and pushes them with the new `cekGeneration`.
-4. The server replaces `server_secret`. Machine secrets and agent grants end and are issued again.
-5. Members open the new CEK with their existing unlock keys, with no new invitation and no new recovery kit.
+1. `POST /configs/key-change/begin` (owner or admin, elevated, 2FA) answers a snapshot: every config with its version, every version to re-encrypt, every member key with its verification state, the members who have no key, and the re-invite setting. The portal shows each member's code and flags every unverified member before the admin continues.
+2. The admin's browser or CLI pulls every config with the old CEK and creates a new CEK and a new `server_secret`.
+3. It re-keys every per-config content key (a `configKeyVersion` bump), every policy record and every archived version under the new CEK, and re-wraps the admin's own slots.
+4. It seals the new CEK to the public key of every current member that has a member key. Removed members and members without a key receive nothing.
+5. `POST /configs/key-change/complete` replays the snapshot. The server refuses the call when anything moved underneath, then writes every config, history row, policy record, seal and the new `server_secret` in one change, bumps `cekGeneration`, and ends every executor session, agent grant and machine secret of the store. Agents need new grants. The change is recorded in `key_change_events`, which stays for 365 days; `GET /configs/key-change/status` names the members still catching up.
+6. At their next unlock, members open their member key with a slot they still hold, open the seal, and re-wrap their slots under the new CEK (`POST /configs/keys/catch-up`, catch-up unlock). No new invitation and no new recovery kit is needed, and the seal is deleted once no slot of the member is behind.
 
-The server orders the change: it refuses a push underneath a key change in progress, and a write sealed under an old generation answers 409 `stale_cek_generation`. Each member's sealed copy names its generation, so a device still holding the old key re-reads its sealed copy instead of failing with a decryption error.
+The server orders the change: it refuses a push underneath a key change in progress, and a write sealed under an old generation answers 409 `stale_cek_generation`. A catch-up written against a generation the store has since left answers 409 `stale_generation`. Each member's seal names its generation, so a device still holding the old key re-reads its seal instead of failing with a decryption error.
 
-The organization setting **re-invite after a key change** replaces step 2: the new CEK is sealed to the admin only, and every other member joins again through an invitation, with a verification code compared at each one.
+The organization setting **re-invite after a key change** (`PATCH /configs/keys/settings`) replaces step 4: the new CEK is sealed to the admin only, and every other member joins again through an invitation, with a verification code compared at each one.
 
 ## Approvals
 
@@ -326,7 +334,7 @@ The CLI and the browser never talk to each other. The account server relays one 
 1. The CLI creates an ephemeral key pair, a nonce `N` and a poll secret `S`, and registers a device code bound to its user with the hashes of the key, `S` and `N`.
 2. It prints a link `<portal>/config-remote#code=D&key=...&nonce=N` and a pairing code `P` (the first 60 bits of SHA-256 of the key). The fragment is never sent to a server.
 3. The person opens the link signed in as the same account and types `P`; the page compares it with the code derived from the key in the link.
-4. The person unlocks with an unlock key. The browser creates a device secret, wraps the member's personal private key under `HKDF(device_secret ‖ member_server_half)` as a device slot, and seals the device secret, a config token, the `storageKeyId` and `N` to the CLI's key.
+4. The person unlocks with an unlock key. The browser creates a device secret, wraps the CEK under `HKDF(device_secret ‖ server_secret)` as a device slot, and seals the device secret, a config token, the `storageKeyId` and `N` to the CLI's key.
 5. The CLI claims the blob (deleted on the first claim), checks `N`, stores the device secret in native secure storage and the token in its token file.
 
 | Value | Defends against |
@@ -342,11 +350,11 @@ The request lives for 10 minutes; a user holds at most 5 pending requests. Ctrl+
 
 ### Push
 
-A push is two requests under one token lease: `POST /configs/session` returns the rotated token, the member's server half, the member's sealed CEK copy and the current epoch's SDK key; the CLI opens the CEK through its device slot, commits fields, seals both client layers under the v4 AAD, and sends `PUT /configs/:id` with the version it replaces. The server checks the token, IP, envelope version, epoch window, version and tombstones, adds the org-passphrase layer, writes a new blob key, and moves the row by compare-and-swap. A losing push gets a conflict, and the CLI replays its edit on the fresh copy.
+A push is two requests under one token lease: `POST /configs/session` returns the rotated token, the store's `server_secret` and the current epoch's SDK key; the CLI opens the CEK through its device slot, commits fields, seals both client layers under the v4 AAD, and sends `PUT /configs/:id` with the version it replaces. The server checks the token, IP, envelope version, epoch window, version and tombstones, adds the org-passphrase layer, writes a new blob key, and moves the row by compare-and-swap. A losing push gets a conflict, and the CLI replays its edit on the fresh copy.
 
 ### Pull
 
-A pull is one request: `GET /configs/:id` returns the rotated token, the member's server half and sealed CEK copy, the SDK key of the stored epoch, the blob and the envelope. The CLI rebuilds the AAD from its own pointer, opens both layers, refuses a version below its high-water mark, and updates its encrypted read cache.
+A pull is one request: `GET /configs/:id` returns the rotated token, the store's `server_secret`, the SDK key of the stored epoch, the blob and the envelope. The CLI rebuilds the AAD from its own pointer, opens both layers, refuses a version below its high-water mark, and updates its encrypted read cache.
 
 ### Offline
 
@@ -443,6 +451,20 @@ MEMBERS
   POST   /configs/members                 Seal the CEK to a new member (elevated, 2FA)
   DELETE /configs/members/:userId         Remove a member (elevated, 2FA)
   GET    /configs/members                 Members with their verification codes
+
+MEMBER KEYS AND KEY CHANGE
+  GET    /configs/keys/members            Every member's key, code and verification mark
+  GET    /configs/keys/me                 Own key, wraps and pending seal
+  PUT    /configs/keys/me                 Register own key or add wraps
+  POST   /configs/keys/me/replace         Replace own key (elevated)
+  POST   /configs/keys/catch-up           Re-wrap own slots under the current CEK
+  POST   /configs/keys/seals              Seal the current CEK to one member (owner, admin)
+  PUT    /configs/keys/verifications/:userId     Mark a member's code verified (owner, admin)
+  DELETE /configs/keys/verifications/:userId     Clear the mark
+  PATCH  /configs/keys/settings           Re-invite after a key change (owner, admin, elevated, 2FA)
+  POST   /configs/key-change/begin        Snapshot for a key change (owner, admin, elevated, 2FA)
+  POST   /configs/key-change/complete     Commit the key change (owner, admin, elevated, 2FA)
+  GET    /configs/key-change/status       Members still catching up (owner, admin)
 ```
 
 ## Audit logging

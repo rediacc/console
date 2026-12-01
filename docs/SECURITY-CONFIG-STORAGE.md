@@ -24,7 +24,7 @@ One organization key, the CEK, encrypts every team's configs. The server stores 
 
 A person holds two kinds of passkey, and one passkey can fill both roles.
 
-- **Unlock key.** A passkey that can produce a PRF secret: a YubiKey or other FIDO2 key, a phone over QR, iCloud Keychain, Google Password Manager or 1Password. Its PRF output, joined with the member's server half, unwraps the member's personal private key, which opens the CEK. An unlock key opens the config.
+- **Unlock key.** A passkey that can produce a PRF secret: a YubiKey or other FIDO2 key, a phone over QR, iCloud Keychain, Google Password Manager or 1Password. Its PRF output, joined with the store's server secret, unwraps the CEK, and on its own it unwraps the member's personal private key, which opens the seals of a new CEK. An unlock key opens the config.
 - **Approval key.** Any passkey, Bitwarden included. It produces only a signature, which approves one dangerous action. It never opens the config.
 
 By default the unlock key also serves as the approval key. A person, or the organization for everyone, can require a separate approval key, so a stolen unlocked laptop cannot approve anything without a second device.
@@ -68,7 +68,7 @@ People reach machines with short-lived machine passes: SSH certificates of about
 
 ## Removing a member
 
-The member's unlock keys, personal key, server half, pending invitations and tokens are deleted, so their next request is refused. Their machine passes expire or are cut off. What they already pulled stays on their devices; a key change keeps any key they kept from opening later configs.
+The member's unlock keys, personal key, seals, pending invitations and tokens are deleted, so their next request is refused. Their machine passes expire or are cut off. What they already pulled stays on their devices; a key change keeps any key they kept from opening later configs.
 
 ## Agent grants
 
