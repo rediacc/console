@@ -1,4 +1,5 @@
 import { WorkerEntrypoint } from 'cloudflare:workers';
+import type { CuratedAdvisory } from '@rediacc/shared/advisory';
 import type {
   DelegationCert,
   RepoLicense,
@@ -8,6 +9,7 @@ import type {
   SubscriptionData,
 } from '@rediacc/shared/subscription';
 import type {
+  AdvisorySignature,
   SignedVscodeToken,
   SignerCaller,
   LicenseSigner as SignerService,
@@ -23,7 +25,7 @@ import {
 /**
  * The regional licence signer, `signer-<region>` and `signer-bench-<region>` (agent/plans/PLAN-enterprise-isolation.md, Design "Signers"). It has no route, no workers.dev host and no preview URL: it is reached only through a service binding that names the `LicenseSigner` entrypoint, and the default fetch answers 404 to anything else.
  *
- * The caller's identity is the binding's deploy-time props, `{ tier: 'shared', region }`, `{ tier: 'enterprise', companyId, region }` or, on a preview's own signer, `{ tier: 'preview', name, host, region }`, read from `ctx.props` and never from an argument, so a caller's Worker code cannot claim another identity. Five RPC methods: `probe()` reports the region, the public key id and the caller identity the props carry, and signs nothing; `signRepoLicense`, `signSubscriptionBlob`, `signDelegationCert` and `signVscodeToken` check the request against the caller's scope and answer `{ ok: true, signed }` or `{ ok: false, reason }` with a `SIGNER_*` code. The scope rules live in private/account/src/services/license-signer.service.ts and are not repeated here.
+ * The caller's identity is the binding's deploy-time props, `{ tier: 'shared', region }`, `{ tier: 'enterprise', companyId, region }` or, on a preview's own signer, `{ tier: 'preview', name, host, region }`, read from `ctx.props` and never from an argument, so a caller's Worker code cannot claim another identity. Six RPC methods: `probe()` reports the region, the public key id and the caller identity the props carry, and signs nothing; `signRepoLicense`, `signSubscriptionBlob`, `signDelegationCert`, `signVscodeToken` and `signAdvisory` check the request against the caller's scope and answer `{ ok: true, signed }` or `{ ok: false, reason }` with a `SIGNER_*` code. The scope rules live in private/account/src/services/license-signer.service.ts and are not repeated here.
  *
  * Two modes, chosen by which private key the env holds (`signerKeyMode`): `ACCOUNT_ED25519_PRIVATE_KEY` is the master mode above (workers/signer/wrangler.template.toml, rendered by .ci/rediacc_ci/deploy/deploy_signer.py: `CONTROL`, the region's control database; `SHARED`, the region's `account-<r>` database, read only; the `REGION` and `SHARED_HOSTS` vars; the key pair as secrets). `DELEGATED_PRIVATE_KEY` is a preview's own `<name>-signer` (workers/signer/wrangler.preview.template.toml, rendered by .ci/rediacc_ci/deploy/preview_signer.py): no `CONTROL`, `SHARED` is the preview's database, and the `CENTRAL_SIGNER` binding supplies a delegation certificate per preview subscription that every repo licence embeds (agent/plans/PLAN-preview-signer.md S2, D2, D4). A Worker holding both private keys, or neither, builds no signer and answers every call `SIGNER_UNAVAILABLE`. No secret value is logged, returned or put in an error: an unexpected failure is logged by its error name alone and rejects with `SIGNER_UNAVAILABLE`.
  */
@@ -101,6 +103,13 @@ export class LicenseSigner extends WorkerEntrypoint<Env, unknown> {
   signVscodeToken(claims: VscodeTokenClaims): Promise<SignResult<SignedVscodeToken>> {
     return signAs(this.env, this.ctx.props, 'signVscodeToken', (s, caller) =>
       s.signVscodeToken(caller, claims)
+    );
+  }
+
+  /** A curated advisory's feed signature (PLAN-ai-security-fixes-mobile Design F6): a shared caller of a master signer only. */
+  signAdvisory(advisory: CuratedAdvisory): Promise<SignResult<AdvisorySignature>> {
+    return signAs(this.env, this.ctx.props, 'signAdvisory', (s, caller) =>
+      s.signAdvisory(caller, advisory)
     );
   }
 }
