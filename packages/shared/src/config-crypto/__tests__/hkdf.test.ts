@@ -1,10 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AI_CONVERSATION_INFO, sealAiTitle } from '../../ai/seal.js';
-import { randomBytes } from '../aes.js';
 import { cekWrap, deriveWrappingKey } from '../cek.js';
 import { hkdfDeriveKey } from '../hkdf.js';
 import { sealRunTail } from '../run-tail.js';
 import { sdkDerive } from '../sdk.js';
+
+/** Random bytes over a plain ArrayBuffer, the BufferSource Web Crypto takes. */
+function randomBytes(length: number): Uint8Array<ArrayBuffer> {
+  return crypto.getRandomValues(new Uint8Array(length));
+}
 
 const ikm = randomBytes(32);
 const salt = new Uint8Array(0);

@@ -11,6 +11,7 @@ import {
   encodeRelayedBody,
   encodeRelayResult,
   parseRelayedBody,
+  type RelayClaims,
   RelayClaimsError,
   sameSummary,
   signRelayClaims,
@@ -155,7 +156,7 @@ describe('relay claims', () => {
   it('refuse claims whose fields were altered after signing', async () => {
     const token = await signRelayClaims(claims, BEARER);
     const decoded = JSON.parse(Buffer.from(token, 'base64url').toString()) as {
-      claims: typeof claims;
+      claims: RelayClaims;
       mac: string;
     };
     decoded.claims.fields = { allowances: [{ id: 'forged' }] };
