@@ -180,13 +180,15 @@ const BUSY_ERROR_CODE = 'BUSY';
  *     CALLER's disk, so proxied it reads or writes the EXECUTOR's filesystem
  *     instead. `repo sync upload --local /root/.ssh/id_rsa` would exfiltrate the
  *     executor's own files.
- *   - LOCAL EFFECT / `other` and `config` plane (config ssh show, config show,
- *     self-update, the MCP server): acts on the executor's own process or returns
- *     its held config in plaintext. `config ssh show` would hand back the
- *     executor's SSH private key; `rdc update` would replace its running binary.
+ *   - LOCAL EFFECT / `other` and `config` plane (config ssh show, self-update,
+ *     the MCP server): acts on the executor's own process or returns its held
+ *     config in plaintext. `config ssh show` would hand back the executor's SSH
+ *     private key; `rdc update` would replace its running binary.
  *
- * Only the `machine` plane, non-interactive and not otherwise excluded, is left,
- * which is exactly what `proxyCapable` marks. Policy is a SEPARATE, later gate:
+ * What is left is the `machine` plane, non-interactive and not otherwise
+ * excluded, plus the config and `other` plane commands of EXECUTOR_SERVED
+ * (packages/shared/src/cli-contract/executor-served.ts), which act only on the
+ * request-scoped session config; that is exactly what `proxyCapable` marks. Policy is a SEPARATE, later gate:
  * a command can be proxyable and still denied by the org's rules. This one is not
  * about who may run it, but about whether it can be run remotely at all.
  *

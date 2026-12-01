@@ -44,12 +44,6 @@
       "basis": "caller-disk",
       "reason": "Writes the incident's evidence directory to the caller's own disk."
     },
-    "machine infra tls status": {
-      "plane": "config",
-      "verdict": "local",
-      "basis": "caller-disk",
-      "reason": "Reports the certificate cache files under the caller's own config directory; the executor holds no such cache."
-    },
     "server status": {
       "plane": "machine",
       "verdict": "local",

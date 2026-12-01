@@ -75,6 +75,12 @@ export async function updateConfigAtPointer(
   edit: ConfigEdit
 ): Promise<void> {
   if (isDeviceLocalPointer(pointer)) {
+    // A device-local pointer names the executor's own copy (its store pointer, its encryption), never the caller's synced config.
+    if (currentRequestConfig()) {
+      throw new Error(
+        `${pointer} is device-local, so a command run through the executor cannot edit it. Run it on the device that holds the config.`
+      );
+    }
     await configFileStorage.update(configName, edit);
     return;
   }

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CLI_CONTRACT, CLI_CONTRACT_VERSION } from '../data/contract.generated.js';
 import { RESOURCE_DISCOVERY } from '../discovery.js';
+import { EXECUTOR_SERVED } from '../executor-served.js';
 import { CONTRACT_LANGUAGES, translate } from '../i18n.js';
 import {
   commandsByDomain,
@@ -133,9 +134,9 @@ describe('CLI contract', () => {
     for (const cmd of CLI_CONTRACT.commands) {
       if (cmd.proxyCapable) expect(cmd.interactive, cmd.pathKey).toBe(false);
     }
-    // PLAN-rmcp-local-mcp LM10 (D57): the 29 config and `other` plane commands of the surface table run on the executor against the session config. A command joins this set only through the EXECUTOR_SERVED table of the generator, so the count is a drift alarm, and none of them is a machine job. 29 -> 32: PLAN-forensics-investigation FI11 serves `incident status`, `repo flows` and `repo opens` with the single-use read ticket. 32 -> 34: PLAN-ai-security-fixes-mobile CL1 serves `advisory list` and `advisory show`, which read the public signed feed and the executor's imported advisories.
+    // PLAN-rmcp-local-mcp LM10 (D57): the 29 config and `other` plane commands of the surface table run on the executor against the session config. A command joins this set only through the EXECUTOR_SERVED table of the generator, so the count is a drift alarm, and none of them is a machine job. 29 -> 32: PLAN-forensics-investigation FI11 serves `incident status`, `repo flows` and `repo opens` with the single-use read ticket. 32 -> 46: the config-plane commands the console runs through the executor (`config set|clear`, `config field set|unset|list`, `backup strategy set|bind|unbind|remove`, `machine access set|remove`, `machine infra set`, `machine infra tls clear|status`), each pushed back through the config writeback. 46 -> 48: `advisory list` and `advisory show` (CL1), served read-only.
     const offMachine = CLI_CONTRACT.commands.filter((c) => c.proxyCapable && c.plane !== 'machine');
-    expect(offMachine).toHaveLength(34);
+    expect(offMachine).toHaveLength(48);
     expect(offMachine.map((c) => c.pathKey).sort(byCodePoint)).toEqual(
       [...EXECUTOR_SERVED_COMMANDS].sort(byCodePoint)
     );
@@ -181,8 +182,9 @@ describe('CLI contract', () => {
     // 132 -> 133: `forensics level` (PLAN-forensics-investigation FI8) joined the machine plane as one forensics_level job.
     // 133 -> 136: FI11 serves `incident status`, `repo flows` and `repo opens` through EXECUTOR_SERVED with the single-use forensics read ticket.
     // 136 -> 138: `vscode expose` and `vscode unexpose` (PLAN-vscode-browser-exposure V3) run repository_vscode_expose and repository_vscode_unexpose on the machine that holds the repository, non-interactive, so proxy-capable.
-    // 138 -> 141: PLAN-ai-security-fixes-mobile CL1. `advisory check` runs the probe spec over the repository's Docker daemon on its machine, and `advisory list` and `advisory show` join through EXECUTOR_SERVED.
-    expect(proxyCapableCommands().length).toBe(141);
+    // 138 -> 141: PLAN-ai-security-fixes-mobile CL1 (`advisory check`, `advisory list`, `advisory show`).
+    // 141 -> 155: the 14 config-plane commands that joined EXECUTOR_SERVED with the console fix of 2026-12-01.
+    expect(proxyCapableCommands().length).toBe(155);
   });
 
   it('every refusal carries a reason, and every proxyable command carries none', () => {
@@ -375,13 +377,12 @@ describe('CLI contract', () => {
   });
 
   it('pins the detachable set to the J0b machine-plane job audit', () => {
-    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these eleven, each with its reason in DETACH_EXCLUSIONS (`advisory check`, PLAN-ai-security-fixes-mobile CL1, drives one inspect and the probe commands per container across several repositories). A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
+    // agent/plans/PLAN-detached-jobs.md, "J0b machine-plane job audit": every proxyable machine-plane command runs as one machine job (section 14) except the rows whose form is `exempt`. The proxyable exempt rows are exactly these ten, each with its reason in DETACH_EXCLUSIONS. A command added to the machine plane joins the detachable set by default, and this list changes with it, which is the point: the set is decided, never drifted into.
     const exceptions = CLI_CONTRACT.commands
       .filter((c) => c.proxyCapable && c.plane === 'machine' && c.domain !== 'job' && !c.detachable)
       .map((c) => c.pathKey)
       .sort((a, b) => a.localeCompare(b));
     expect(exceptions).toEqual([
-      'advisory check',
       'backup check',
       'backup repair',
       'backup toc-key sync',
@@ -396,8 +397,8 @@ describe('CLI contract', () => {
     const detachable = CLI_CONTRACT.commands.filter((c) => c.detachable).map((c) => c.pathKey);
     // 81 -> 82: `repo health` (one repository_health read job, its print a step). 82 -> 84: `repo repair` and `machine repair` (PLAN-health-checks-local X2, X4). 84 -> 83: `machine prune` was not proxy-capable, so not detachable.
     // 83 -> 86: LM10 (D57) made seven machine-plane commands of the surface table proxy-capable; `machine prune`, `machine converge` and `config reconcile` run as machine jobs, and the other four are section 24 exceptions above. 86 -> 87: `forensics level` (FI8), a CONVERTED single-call job of plans-repo.ts.
-    // 87 -> 89: `vscode expose` and `vscode unexpose` (PLAN-vscode-browser-exposure V3), CONVERTED single-call jobs of plans-repo.ts.
-    expect(detachable).toHaveLength(89);
+    // 87 -> 89: `vscode expose` and `vscode unexpose` (PLAN-vscode-browser-exposure V3), CONVERTED single-call jobs of plans-repo.ts. 89 -> 90: `advisory check` (CL1), a detachable machine-plane probe.
+    expect(detachable).toHaveLength(90);
     expect(getCommand('machine prune')?.proxyCapable).toBe(true);
     expect(getCommand('machine prune')?.detachable).toBe(true);
     // The J0 covered verbs and the J0b converted rows a conversion box owns are all jobs; spot the four forms (single call, precondition fold, command-kind, multi-call).
@@ -419,7 +420,7 @@ describe('CLI contract', () => {
       fileURLToPath(new URL('../../../../cli/scripts/generate-cli-contract.ts', import.meta.url)),
       'utf-8'
     );
-    // The two tables live in the curation module the generator imports, so their keys are read from that file's text.
+    // The two exclusion tables live in the curation module the generator imports, so their keys are read from that file's text.
     const curation = readFileSync(
       fileURLToPath(new URL('../../../../cli/scripts/lib/contract-curation.ts', import.meta.url)),
       'utf-8'
@@ -447,7 +448,11 @@ describe('CLI contract', () => {
     ) => Array<readonly [string, string]>;
     const proxy = tableKeys('PROXY_EXCLUSIONS');
     const detach = tableKeys('DETACH_EXCLUSIONS');
-    const served = tableKeys('EXECUTOR_SERVED');
+    // EXECUTOR_SERVED lives in this package (executor-served.ts) and the curation module re-exports it.
+    expect(curation).toMatch(
+      /export \{ EXECUTOR_SERVED \} from '@rediacc\/shared\/cli-contract\/executor-served';/
+    );
+    const served = { ...EXECUTOR_SERVED };
     expect(Object.keys(proxy).length).toBeGreaterThan(0);
     expect(Object.keys(detach).length).toBeGreaterThan(0);
     expect(Object.keys(served).length).toBeGreaterThan(0);

@@ -1911,9 +1911,9 @@
         "idempotentHint": true,
         "openWorldHint": true
       },
-      "surface": "local",
-      "localBasis": "caller-disk",
-      "localReason": "Reports the certificate cache files under the caller's own config directory; the executor holds no such cache.",
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
       "timeoutClass": "read",
       "attachWindow": false
     },

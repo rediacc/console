@@ -1379,6 +1379,21 @@
     }
   },
   {
+    "name": "machine_infra_tls_status",
+    "description": "Show cached certificate inventory",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {}
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    }
+  },
+  {
     "name": "machine_list",
     "description": "List machines",
     "inputSchema": {

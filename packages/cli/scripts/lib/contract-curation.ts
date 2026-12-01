@@ -71,79 +71,7 @@ export const PROXY_EXCLUSIONS: Record<string, string> = {
     "Refuses a GUID any config the CALLER can read still names; a remote executor would check its own configs and could delete an image the caller's config names. Run it without --proxy.",
 };
 
-/**
- * Config-plane and `other`-plane commands the executor serves against the session config (PLAN-rmcp-local-mcp LM10, decision D57): each reads or writes only the config the request scope holds, or calls the account server with the session token, and so needs no machine. Every other non-machine command stays refused. None of them reaches a machine, so none is a machine job and `--background` refuses them.
- */
-export const EXECUTOR_SERVED: Record<string, string> = {
-  'advisory list':
-    "Reads the account server's public signed advisory feed and the advisories imported on the executor, and verifies each signature; it makes no machine call.",
-  'advisory show':
-    "Reads the account server's public signed advisory feed and the advisories imported on the executor, and verifies each signature; it makes no machine call.",
-  'backup immutability show':
-    'Calls the account server with the session token the executor holds for the grant.',
-  'backup manifests':
-    'Calls the account server with the session token the executor holds for the grant.',
-  'backup reconcile':
-    'Calls the account server with the session token the executor holds for the grant.',
-  'backup retention':
-    'Calls the account server with the session token the executor holds for the grant.',
-  'backup retention preview':
-    'Calls the account server with the session token the executor holds for the grant.',
-  'backup strategy list':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'backup strategy show':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'backup undelete':
-    'Calls the account server with the session token the executor holds for the grant.',
-  'backup usage':
-    'Calls the account server with the session token the executor holds for the grant.',
-  'cluster status':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'config access list':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'config prune':
-    'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
-  'config show':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'legal credits':
-    "Prints the credits bundled with the CLI build; nothing of the caller's is read.",
-  'feedback list':
-    'Calls the account server with the session token the executor holds for the grant.',
-  'feedback report':
-    "Calls the account server with the session token the executor holds for the grant. The --last and --command forms read the recorded command history the EXECUTOR holds, not the caller's, so a remote caller reaches that history.",
-  'feedback show':
-    'Calls the account server with the session token the executor holds for the grant.',
-  'incident status':
-    'Calls the account server with the single-use forensics read ticket the dispatch carries (PLAN-forensics-investigation D8); without one it refuses.',
-  'legal terms':
-    'Prints the bundled legal documents and reads the accepted terms from the account server with the session token.',
-  'machine access show':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'machine add':
-    'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
-  'machine infra show':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'machine list':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'provider add':
-    'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
-  'provider list':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'provider remove':
-    'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
-  'machine remove':
-    'Writes the session config through the request-scoped remote state, which pushes the change back to the store.',
-  'repo flows':
-    'Calls the account server with the single-use forensics read ticket the dispatch carries (PLAN-forensics-investigation D8); without one it refuses.',
-  'repo opens':
-    'Calls the account server with the single-use forensics read ticket the dispatch carries (PLAN-forensics-investigation D8); without one it refuses.',
-  'repo replicate status':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'repo secret get':
-    'Reads the session config held by the request scope, never another config on the executor.',
-  'repo secret list':
-    'Reads the session config held by the request scope, never another config on the executor.',
-};
+export { EXECUTOR_SERVED } from '@rediacc/shared/cli-contract/executor-served';
 
 /**
  * Proxyable machine-plane commands that do NOT run as a machine job, keyed by
@@ -157,8 +85,6 @@ export const EXECUTOR_SERVED: Record<string, string> = {
  * run instead.
  */
 export const DETACH_EXCLUSIONS: Record<string, string> = {
-  'advisory check':
-    'Runs one inspect and up to sixteen probe commands per container across every repository named, from the operator side, so there is no single machine job to detach. Run it without --background.',
   'backup check':
     'Drives several renet calls from the operator side with a credential the config holds, so there is no single machine job to detach. Run it without --background.',
   'backup repair':

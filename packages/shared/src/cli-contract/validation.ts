@@ -6,7 +6,11 @@
  * generator's output) can prove the shape before relying on it.
  */
 import { z } from 'zod';
+import { EXECUTOR_SERVED_COMMANDS } from './executor-served.js';
 import type { CliContract, ContractCommand } from './types.js';
+
+/** Re-exported from its one source, the EXECUTOR_SERVED table the contract generator also reads. */
+export { EXECUTOR_SERVED_COMMANDS };
 
 export const CommandPlaneSchema = z.enum(['config', 'machine', 'other']);
 
@@ -194,49 +198,6 @@ export function safeParseCliContract(
 ): z.ZodSafeParseResult<z.infer<typeof CliContractSchema>> {
   return CliContractSchema.safeParse(value);
 }
-
-/**
- * The non-machine commands the executor serves against the session config
- * (PLAN-rmcp-local-mcp LM10, D57). It mirrors the generator's EXECUTOR_SERVED
- * table on purpose: the contract under validation cannot vouch for itself, and
- * a test pins this set to the real contract's off-machine proxyable commands.
- */
-export const EXECUTOR_SERVED_COMMANDS: ReadonlySet<string> = new Set([
-  'advisory list',
-  'advisory show',
-  'backup immutability show',
-  'backup manifests',
-  'backup reconcile',
-  'backup retention',
-  'backup retention preview',
-  'backup strategy list',
-  'backup strategy show',
-  'backup undelete',
-  'backup usage',
-  'cluster status',
-  'config access list',
-  'config prune',
-  'config show',
-  'feedback list',
-  'feedback report',
-  'feedback show',
-  'incident status',
-  'legal credits',
-  'legal terms',
-  'machine access show',
-  'machine add',
-  'machine infra show',
-  'machine list',
-  'machine remove',
-  'provider add',
-  'provider list',
-  'provider remove',
-  'repo flows',
-  'repo opens',
-  'repo replicate status',
-  'repo secret get',
-  'repo secret list',
-]);
 
 /** Identity invariants: a command's path, key and domain must agree. */
 function checkIdentity(cmd: ContractCommand): string[] {

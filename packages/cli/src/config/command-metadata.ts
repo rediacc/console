@@ -585,13 +585,9 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   'machine infra tls push': {
     mcpExcludeReason: 'Moves TLS key material onto the machine. Key material is not agent surface.',
   },
+  // The cache is `state.certCache` of the config itself, which syncs, so the executor holding the session config reads the same cache (EXECUTOR_SERVED).
   'machine infra tls status': {
-    mcpSurface: {
-      kind: 'local',
-      basis: 'caller-disk',
-      reason:
-        "Reports the certificate cache files under the caller's own config directory; the executor holds no such cache.",
-    },
+    mcpSurface: PROXY,
     mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'machine infra tls clear': {
