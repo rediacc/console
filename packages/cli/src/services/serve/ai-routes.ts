@@ -134,7 +134,7 @@ import {
   AI_TASK_ROUTES,
   type PreparedTask,
   registerTaskRoutes,
-  resumeMessageFor,
+  taskResumeMessage,
 } from './ai-task-routes.js';
 import { type RecordedTurn, recordedTurnOf, warnUnrecorded } from './ai-turn-record.js';
 import { createBusyCounter } from './busy.js';
@@ -596,13 +596,17 @@ export function registerAiRoutes(
       conversationId: body.conversationId,
       configSessionId,
       ...(body.taskId ? { runId: body.taskId } : {}),
-      step: ({ signal, emit, resumed, held }) =>
-        runTurn(turn, {
+      ...(body.fix ? { fix: { caseId: body.fix.caseId, planHash: body.fix.planHash } } : {}),
+      step: ({ signal, emit, resumed, held, answered, fix }) => {
+        // A fix task resumed on a rebuilt fix run context reads its holds from it (autonomy.ts).
+        if (fix) turn.body = { ...turn.body, fix };
+        return runTurn(turn, {
           signal,
           emit,
           forward: () => undefined,
-          ...(resumed ? { resume: resumeMessageFor(held) } : {}),
-        }),
+          ...(resumed ? { resume: taskResumeMessage({ held, answered, fix }) } : {}),
+        });
+      },
     };
   }
 

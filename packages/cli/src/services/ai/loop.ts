@@ -347,6 +347,7 @@ class TurnFold {
       command: approval.command,
       risk: approval.risk,
       reason: approval.reason,
+      code: approval.code,
     });
   }
 

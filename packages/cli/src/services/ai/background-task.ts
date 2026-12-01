@@ -12,10 +12,21 @@
  * tasks are live per user (running or waiting for an approval), a third is refused, and a task
  * whose session key is gone ends `failed` with {@link SESSION_EXPIRED_REASON}.
  *
+ * A fix task (FX4 of agent/plans/PLAN-ai-security-fixes-mobile.md, Design H2-H4) is a task
+ * started by "Fix with AI" with the case id and the plan hash it works. It also pauses on a question
+ * card (`needs_answer`, resumed by {@link BackgroundTasks.answer}), and on a fix hold
+ * (`AI_HOLD_TEAM_ADMIN`, `AI_HOLD_DATA_LOSS`) it waits as `needs_approver`: an approval never
+ * releases it, only {@link BackgroundTasks.resumeFix} with a fix run context the account rebuilt
+ * after a team admin answered. When its session key lapses it is `suspended`, not failed: it keeps
+ * the case id and the plan hash, counts against no cap, and {@link BackgroundTasks.resume} continues
+ * it on a new session with the same plan hash and no second approval; another hash is refused.
+ *
  * The manager knows nothing about models or routes: the host passes the step that runs one turn.
  */
 
+import type { FixRunContext } from '@rediacc/shared/advisory';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
+import { UNGRANTABLE_HOLDS } from './autonomy.js';
 
 /** The plan-4 run path key every task is recorded under. */
 export const TASK_PATH_KEY = 'ai.task';
@@ -29,8 +40,39 @@ export const AI_TASK_LIMIT = 'AI_TASK_LIMIT';
 /** The reason a task ends `failed` once its session key is gone. */
 export const SESSION_EXPIRED_REASON = 'The session key expired, so the task ended.';
 
-/** What a task is doing: `needs_approval` is a task paused on a held command. */
-type TaskState = 'running' | 'needs_approval' | 'succeeded' | 'failed' | 'cancelled';
+/**
+ * What a task is doing: `needs_approval` is a task paused on a held command, `needs_answer` on a
+ * question card, `needs_approver` on a fix hold only a team admin's answer releases, and
+ * `suspended` a fix task whose session key lapsed, kept to be resumed.
+ */
+type TaskState =
+  | 'running'
+  | 'needs_approval'
+  | 'needs_answer'
+  | 'needs_approver'
+  | 'suspended'
+  | 'succeeded'
+  | 'failed'
+  | 'cancelled';
+
+/** The fix a fix task works: the case and the plan hash its approval binds. */
+export interface TaskFix {
+  caseId: string;
+  planHash: string;
+}
+
+/** An answer to the card a task waits on: who answered, and the answer as one `header: answer` line per question. */
+export interface TaskAnswer {
+  answeredBy: string;
+  text: string;
+}
+
+/** The question card a task is paused on. */
+export interface AskedCard {
+  toolCallId: string;
+  /** Only a team admin may answer it (shared ai/question.ts `isApproverCard`). */
+  approver: boolean;
+}
 
 /** The end of a task's plan-4 run. */
 export interface TaskEnd {
@@ -48,6 +90,8 @@ export interface HeldCall {
   toolCallId: string;
   name: string;
   input: unknown;
+  /** The hold's code, when the event named one. */
+  code?: string;
 }
 
 /** D5: finished tasks kept per user for the result card; the oldest finished one goes first. */
@@ -62,6 +106,10 @@ export interface TaskStep {
   resumed: boolean;
   /** The command the approval released, on a resumed turn. */
   held?: HeldCall;
+  /** The question card the answer released, on a resumed turn, with who answered and what. */
+  answered?: AskedCard & TaskAnswer;
+  /** The fix run context a team admin's answer rebuilt, on a turn {@link BackgroundTasks.resumeFix} started. */
+  fix?: FixRunContext;
 }
 
 export interface TaskStart {
@@ -74,6 +122,8 @@ export interface TaskStart {
   beginRun: () => TaskRun;
   /** False once the session key behind the task is gone. */
   sessionAlive: () => boolean;
+  /** Set for a "Fix with AI" task: the case and the plan hash it works. */
+  fix?: TaskFix;
 }
 
 /** A task as the routes report it. */
@@ -83,6 +133,12 @@ export interface TaskView {
   /** Why a task ended `failed`. */
   reason?: string;
   events: number;
+  /** A fix task's case and plan hash. */
+  fix?: TaskFix;
+  /** The question card a `needs_answer` task waits on. */
+  asked?: AskedCard;
+  /** The call a `needs_approval` or `needs_approver` task waits on, with the hold's code. */
+  heldCall?: { toolCallId: string; code?: string };
 }
 
 interface Task extends TaskStart {
@@ -93,11 +149,21 @@ interface Task extends TaskStart {
   events: AiEvent[];
   /** The command the task is paused on. */
   held?: HeldCall;
+  /** The question card the task is paused on. */
+  asked?: AskedCard;
   /** Resolves when the task's current step has ended; used by tests and shutdown. */
   settled: Promise<void>;
 }
 
-const LIVE: ReadonlySet<TaskState> = new Set<TaskState>(['running', 'needs_approval']);
+const LIVE: ReadonlySet<TaskState> = new Set<TaskState>([
+  'running',
+  'needs_approval',
+  'needs_answer',
+  'needs_approver',
+]);
+
+/** A finished-looking task that is not finished: kept, never pruned, resumable. */
+const KEPT: ReadonlySet<TaskState> = new Set<TaskState>([...LIVE, 'suspended']);
 
 export type StartResult =
   | { ok: true; task: TaskView }
@@ -161,10 +227,60 @@ export class BackgroundTasks {
     return true;
   }
 
+  /**
+   * A team admin answered what a fix hold waits for, and the account rebuilt the fix run context:
+   * the task runs its next step with it. False unless the task waits as `needs_approver` on this
+   * call and the context names the task's case; a revised plan carries its new hash on.
+   */
+  resumeFix(owner: string, taskId: string, toolCallId: string, fix: FixRunContext): boolean {
+    const task = this.owned(owner, taskId);
+    if (task?.state !== 'needs_approver' || !this.holds(task, toolCallId)) return false;
+    if (!task.fix || fix.caseId !== task.fix.caseId) return false;
+    task.fix = { caseId: task.fix.caseId, planHash: fix.planHash };
+    task.state = 'running';
+    this.advance(task, true, { fix });
+    return true;
+  }
+
+  /**
+   * The question card a task waits on was answered: the task runs its next step. False unless the
+   * task waits on exactly this card; who may answer an approver card is the account's check.
+   */
+  answer(owner: string, taskId: string, toolCallId: string, given: TaskAnswer): boolean {
+    const task = this.owned(owner, taskId);
+    if (task?.state !== 'needs_answer' || task.asked?.toolCallId !== toolCallId) return false;
+    const answered = { ...task.asked, ...given };
+    task.asked = undefined;
+    task.state = 'running';
+    this.advance(task, true, { answered });
+    return true;
+  }
+
+  /**
+   * Continue a suspended fix task on a new session key. The plan hash must be the one the task was
+   * approved under, so the same plan resumes with no second approval and a changed plan never does.
+   */
+  resume(
+    owner: string,
+    taskId: string,
+    input: { planHash: string; sessionAlive: () => boolean }
+  ): boolean {
+    const task = this.owned(owner, taskId);
+    if (task?.state !== 'suspended' || task.fix?.planHash !== input.planHash) return false;
+    if (this.liveOf(owner) >= MAX_TASKS_PER_USER || !input.sessionAlive()) return false;
+    task.sessionAlive = input.sessionAlive;
+    task.abort = new AbortController();
+    task.reason = undefined;
+    task.state = 'running';
+    this.advance(task, true);
+    return true;
+  }
+
   /** The user rejected the held command: the task ends `cancelled` without running it. */
   async reject(owner: string, taskId: string, toolCallId: string): Promise<boolean> {
     const task = this.owned(owner, taskId);
-    if (task?.state !== 'needs_approval' || !this.holds(task, toolCallId)) return false;
+    const waiting = task?.state === 'needs_approval' || task?.state === 'needs_approver';
+    if (!task || !waiting || !this.holds(task, toolCallId)) return false;
     await this.finish(task, 'cancelled');
     return true;
   }
@@ -172,7 +288,7 @@ export class BackgroundTasks {
   /** Stop a live task now. */
   async cancel(owner: string, taskId: string): Promise<boolean> {
     const task = this.owned(owner, taskId);
-    if (!task || !LIVE.has(task.state)) return false;
+    if (!task || !KEPT.has(task.state)) return false;
     task.abort.abort();
     await this.finish(task, 'cancelled');
     return true;
@@ -183,15 +299,22 @@ export class BackgroundTasks {
     await this.tasks.get(taskId)?.settled;
   }
 
-  /** End every live task whose session key is gone. */
+  /** End every live task whose session key is gone; a fix task is suspended instead. */
   sweep(): void {
     for (const task of this.tasks.values()) {
       if (LIVE.has(task.state) && !task.sessionAlive()) {
         task.abort.abort();
         task.reason = SESSION_EXPIRED_REASON;
-        this.finish(task, 'failed', SESSION_EXPIRED_REASON).catch(() => undefined);
+        if (task.fix) this.suspend(task);
+        else this.finish(task, 'failed', SESSION_EXPIRED_REASON).catch(() => undefined);
       }
     }
+  }
+
+  /** A fix task whose session key lapsed: kept with its case and plan hash, to be resumed. */
+  private suspend(task: Task): void {
+    task.state = 'suspended';
+    task.reason = SESSION_EXPIRED_REASON;
   }
 
   /** True when the task is paused on the named call. */
@@ -202,7 +325,7 @@ export class BackgroundTasks {
   /** Drop the owner's oldest finished tasks beyond {@link MAX_FINISHED_PER_USER}; a live task is never dropped. */
   private pruneFinished(owner: string, keep?: string): void {
     const finished = [...this.tasks.values()].filter(
-      (t) => t.owner === owner && !LIVE.has(t.state) && t.taskId !== keep
+      (t) => t.owner === owner && !KEPT.has(t.state) && t.taskId !== keep
     );
     for (const task of finished.slice(
       0,
@@ -228,22 +351,24 @@ export class BackgroundTasks {
     return live;
   }
 
-  private advance(task: Task, resumed: boolean): void {
-    task.settled = this.runStep(task, resumed);
+  private advance(task: Task, resumed: boolean, extra: StepExtra = {}): void {
+    task.settled = this.runStep(task, resumed, extra);
   }
 
-  private async runStep(task: Task, resumed: boolean): Promise<void> {
+  private async runStep(task: Task, resumed: boolean, extra: StepExtra): Promise<void> {
     if (!task.sessionAlive()) {
-      await this.finish(task, 'failed', SESSION_EXPIRED_REASON);
+      await this.lapse(task);
       return;
     }
     const seen: StepSeen = {};
-    const released = task.held;
+    const released = extra.answered ? undefined : task.held;
+    task.held = undefined;
     try {
       await task.step({
         signal: task.abort.signal,
         resumed,
         ...(resumed && released ? { held: released } : {}),
+        ...extra,
         emit: (event) => noteEvent(task, event, seen),
       });
     } catch (error) {
@@ -255,12 +380,22 @@ export class BackgroundTasks {
   /** Where a task stands once a step ended: failed, paused on a held command, or done. */
   private async settleStep(task: Task, seen: StepSeen): Promise<void> {
     if (task.state !== 'running') return;
-    if (!task.sessionAlive()) await this.finish(task, 'failed', SESSION_EXPIRED_REASON);
+    if (!task.sessionAlive()) await this.lapse(task);
     else if (seen.failure !== undefined) await this.finish(task, 'failed', seen.failure);
     else if (seen.held) {
       task.held = seen.held;
-      task.state = 'needs_approval';
+      const fixHold = seen.held.code !== undefined && UNGRANTABLE_HOLDS.has(seen.held.code);
+      task.state = fixHold ? 'needs_approver' : 'needs_approval';
+    } else if (seen.asked) {
+      task.asked = seen.asked;
+      task.state = 'needs_answer';
     } else await this.finish(task, 'succeeded');
+  }
+
+  /** A task whose session key is gone: a fix task is suspended, any other ends `failed`. */
+  private async lapse(task: Task): Promise<void> {
+    if (task.fix) this.suspend(task);
+    else await this.finish(task, 'failed', SESSION_EXPIRED_REASON);
   }
 
   private async finish(task: Task, state: TaskEnd['state'], reason?: string): Promise<void> {
@@ -274,17 +409,32 @@ export class BackgroundTasks {
   }
 }
 
-/** What one step reported: the command it paused on, or the failure it ended with. */
+/** What one step reported: the command or card it paused on, or the failure it ended with. */
 interface StepSeen {
   held?: HeldCall;
+  asked?: AskedCard;
   failure?: string;
 }
+
+/** What a resumed step is handed beside the released call. */
+type StepExtra = Pick<TaskStep, 'answered' | 'fix'>;
 
 /** Keep an event of a step and note a hold or a failure it carries. */
 function noteEvent(task: Task, event: AiEvent, seen: StepSeen): void {
   task.events.push(event);
   if (event.type === 'approval_required') {
-    seen.held = { toolCallId: event.toolCallId, name: event.name, input: event.input };
+    seen.held = {
+      toolCallId: event.toolCallId,
+      name: event.name,
+      input: event.input,
+      ...(event.code ? { code: event.code } : {}),
+    };
+  }
+  if (event.type === 'question') {
+    seen.asked = {
+      toolCallId: event.toolCallId,
+      approver: event.questions.some((q) => q.approver === true),
+    };
   }
   if (event.type === 'error') seen.failure = event.message;
 }
@@ -295,5 +445,15 @@ function viewOf(task: Task): TaskView {
     state: task.state,
     ...(task.reason ? { reason: task.reason } : {}),
     events: task.events.length,
+    ...(task.fix ? { fix: task.fix } : {}),
+    ...(task.asked ? { asked: task.asked } : {}),
+    ...(task.held
+      ? {
+          heldCall: {
+            toolCallId: task.held.toolCallId,
+            ...(task.held.code ? { code: task.held.code } : {}),
+          },
+        }
+      : {}),
   };
 }

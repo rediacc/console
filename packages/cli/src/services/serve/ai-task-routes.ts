@@ -12,9 +12,12 @@
 import type { Context, Hono } from 'hono';
 import {
   AI_TASK_LIMIT,
+  type AskedCard,
   BackgroundTasks,
   type HeldCall,
   TASK_PATH_KEY,
+  type TaskAnswer,
+  type TaskFix,
   type TaskRun,
   type TaskStep,
 } from '../ai/background-task.js';
@@ -31,6 +34,15 @@ export const AI_TASK_ROUTES = {
 /** The user message a task resumes with once its held command was approved. */
 export const TASK_RESUME_MESSAGE = 'The command you proposed was approved. Run it now.';
 
+/** The resume message of a task whose question card was answered: who answered, and the answers. */
+export function answeredMessageFor(answered: AskedCard & TaskAnswer): string {
+  return `${answered.answeredBy} answered the question card:\n${answered.text}\nContinue from these answers.`;
+}
+
+/** The resume message of a fix task a team admin's answer released. */
+export const FIX_RESUME_MESSAGE =
+  'A team admin answered what the held command waited for. Retry it now; it runs only if the approval covers it.';
+
 /** The longest input of the held call a resume message repeats. */
 const MAX_HELD_INPUT_CHARS = 2000;
 
@@ -39,6 +51,17 @@ export function resumeMessageFor(held: HeldCall | undefined): string {
   if (!held) return TASK_RESUME_MESSAGE;
   const input = JSON.stringify(held.input ?? {}).slice(0, MAX_HELD_INPUT_CHARS);
   return `The command you proposed (the ${held.name} tool with input ${input}) was approved. Run it now.`;
+}
+
+/** The user message a resumed task turn starts from: an answered card, a fix resume, or an approval. */
+export function taskResumeMessage(input: Pick<TaskStep, 'held' | 'answered' | 'fix'>): string {
+  if (input.answered) return answeredMessageFor(input.answered);
+  if (input.fix && input.held) {
+    const call = JSON.stringify(input.held.input ?? {}).slice(0, MAX_HELD_INPUT_CHARS);
+    return `${FIX_RESUME_MESSAGE} The held call: the ${input.held.name} tool with input ${call}.`;
+  }
+  if (input.fix) return FIX_RESUME_MESSAGE;
+  return resumeMessageFor(input.held);
 }
 
 const UNKNOWN_TASK = 'AI_TASK_UNKNOWN';
@@ -52,6 +75,8 @@ export interface PreparedTask {
   /** The run id the account minted for the task (its task id), so the executor's run events land on the row the account seeded. */
   runId?: string;
   step: (input: TaskStep) => Promise<void>;
+  /** A "Fix with AI" task: the case and plan hash of the fix run context the account attached. */
+  fix?: TaskFix;
 }
 
 export interface TaskRoutes {
@@ -108,6 +133,7 @@ export function registerTaskRoutes(
         step: prepared.step,
         beginRun: () => runOf(prepared.principal, prepared.runId),
         sessionAlive: aliveOf(prepared),
+        ...(prepared.fix ? { fix: prepared.fix } : {}),
       });
       if (started.ok) return c.json(started.task, 202);
       return c.json(

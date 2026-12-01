@@ -452,6 +452,7 @@ describe('a needs_confirmation answer', () => {
         command: { pathKey: 'repo delete', params: {}, positionals: { ref: 'shop' } },
         risk: 'grand',
         reason: expect.any(String),
+        code: expect.any(String),
       },
     ]);
     expect(AiEventSchema.parse(events[0])).toEqual(events[0]);

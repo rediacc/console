@@ -320,6 +320,11 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     risk: z.enum(AI_APPROVAL_RISKS),
     /** Why the command waits: the policy's confirmation, or the conversation's mode. */
     reason: z.string().max(2000).optional(),
+    /**
+     * The hold's code (`AI_HOLD_ASK`, `AI_HOLD_GRAND`, ...). `AI_HOLD_TEAM_ADMIN` and
+     * `AI_HOLD_DATA_LOSS` are fix holds an approval never releases (PLAN-ai-security-fixes-mobile FX1).
+     */
+    code: z.string().max(64).optional(),
   }),
   z.object({
     type: z.literal('plan'),
