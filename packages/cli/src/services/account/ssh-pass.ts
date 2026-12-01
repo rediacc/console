@@ -20,7 +20,8 @@
  */
 
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { hostname } from 'node:os';
+import { readFile } from 'node:fs/promises';
+import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 import { getConfigDir } from '@rediacc/shared/paths';
 import { parseCertificate, parsePublicKeyLine } from '@rediacc/shared/ssh-ca';
@@ -327,4 +328,22 @@ export async function resolveSshIdentity(opts: ResolveSshIdentityOptions): Promi
   }
   const fallback = await opts.defaultKey?.();
   return fallback ? { ...fallback, passFailure } : { passFailure };
+}
+
+/** The standard local SSH key (~/.ssh/id_rsa, then id_ed25519), for a config with neither a stored key nor a pass. */
+export async function readDefaultSshKey(): Promise<
+  { privateKey: string; publicKey?: string } | undefined
+> {
+  const sshDir = join(homedir(), '.ssh');
+  for (const name of ['id_rsa', 'id_ed25519']) {
+    const keyPath = join(sshDir, name);
+    try {
+      const privateKey = await readFile(keyPath, 'utf-8');
+      const publicKey = await readFile(`${keyPath}.pub`, 'utf-8').catch(() => undefined);
+      return { privateKey, publicKey };
+    } catch {
+      // try the next default key
+    }
+  }
+  return undefined;
 }

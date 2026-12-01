@@ -4,9 +4,6 @@
  * All resource access goes through ResourceState, eliminating mode-specific branches.
  */
 
-import { promises as fs } from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { DEFAULTS } from '@rediacc/shared/config';
 import type { AccessConfig, RdcState } from '@rediacc/shared/config-schema';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
@@ -63,24 +60,6 @@ import { updateSyncedConfig } from './synced-write.js';
 
 /** Configs whose fallback from a failed SSH pass to the local default key was already reported in this process. */
 const warnedPassFallback = new Set<string>();
-
-/** The standard local SSH key (~/.ssh/id_rsa, then id_ed25519), for a config with neither a stored key nor a pass. */
-async function readDefaultSshKey(): Promise<
-  { privateKey: string; publicKey?: string } | undefined
-> {
-  const sshDir = path.join(os.homedir(), '.ssh');
-  for (const name of ['id_rsa', 'id_ed25519']) {
-    const keyPath = path.join(sshDir, name);
-    try {
-      const privateKey = await fs.readFile(keyPath, 'utf-8');
-      const publicKey = await fs.readFile(`${keyPath}.pub`, 'utf-8').catch(() => undefined);
-      return { privateKey, publicKey };
-    } catch {
-      // try the next default key
-    }
-  }
-  return undefined;
-}
 
 /**
  * Reject a name the config schema would refuse as a record key, BEFORE the write.
@@ -173,7 +152,7 @@ class ConfigService extends ConfigAccessService {
     }
 
     // Stored key (until box F7), else the member pass, else the local default key: services/account/ssh-pass.ts. Loaded lazily, so the account client is not imported at module load.
-    const { resolveSshIdentity } = await import('../account/ssh-pass.js');
+    const { readDefaultSshKey, resolveSshIdentity } = await import('../account/ssh-pass.js');
     const identity = await resolveSshIdentity({
       configName,
       stored: state.getSSH() ?? undefined,
