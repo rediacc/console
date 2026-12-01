@@ -1384,6 +1384,23 @@
       ],
       "done_sigs": []
     },
+    "agent/plans/PLAN-console-form-layout.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 6,
+      "done": 0,
+      "open_sigs": [
+        "3f055aa1",
+        "90c9b9ac",
+        "9c1a7e85",
+        "a0b96263",
+        "a68e791e",
+        "b36bb410"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-console-ia.md": {
       "status": "approved",
       "owner": "9b22c347",

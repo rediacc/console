@@ -520,7 +520,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-confirm-stepup.md` | approved | 126 | 1 | 10 | 22908 |
 | `agent/plans/PLAN-console-contract-semantics.md` | approved | 137 | 4 | 11 | 27452 |
 | `agent/plans/PLAN-console-dock-prompt.md` | approved | 70 | 12 | 0 | 19353 |
-| `agent/plans/PLAN-console-form-layout.md` | approved | 51 | 6 | 0 | 9750 |
+| `agent/plans/PLAN-console-form-layout.md` | approved | 51 | 6 | 0 | 9746 |
 | `agent/plans/PLAN-console-ia.md` | approved | 101 | 2 | 8 | 18693 |
 | `agent/plans/PLAN-console-private.md` | proposed | 335 | 32 | 0 | 57212 |
 | `agent/plans/PLAN-console-run-index.md` | approved | 137 | 2 | 13 | 27482 |
