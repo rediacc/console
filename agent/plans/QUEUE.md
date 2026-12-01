@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 126 plans done, 1648 of 2201 boxes done (74%).
+Promoted: 1 of 126 plans done, 1653 of 2201 boxes done (75%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -186,7 +186,7 @@ Promoted: 1 of 126 plans done, 1648 of 2201 boxes done (74%).
 | 123 | PLAN-ai-context-feedback.md | 12/13 | 1 open |
 | 124 | PLAN-console-dock-prompt.md | 11/12 | 1 open |
 | 125 | PLAN-console-form-layout.md | 5/6 | 1 open |
-| 126 | PLAN-console-run-timings.md | 0/6 | 6 open |
+| 126 | PLAN-console-run-timings.md | 5/6 | 1 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue

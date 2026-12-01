@@ -524,7 +524,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-ia.md` | approved | 101 | 2 | 8 | 18693 |
 | `agent/plans/PLAN-console-private.md` | proposed | 335 | 32 | 0 | 57212 |
 | `agent/plans/PLAN-console-run-index.md` | approved | 137 | 2 | 13 | 27482 |
-| `agent/plans/PLAN-console-run-timings.md` | approved | 39 | 6 | 0 | 11178 |
+| `agent/plans/PLAN-console-run-timings.md` | approved | 44 | 1 | 5 | 11828 |
 | `agent/plans/PLAN-consolidation-pressure.md` | compacted | 60 | 0 | 10 | 5277 |
 | `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 72 | 11 | 1 | 13895 |
 | `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 96 | 17 | 5 | 21768 |

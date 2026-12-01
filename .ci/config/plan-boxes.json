@@ -1500,17 +1500,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 0,
+      "open": 1,
+      "done": 5,
       "open_sigs": [
-        "07767fa5",
+        "07767fa5"
+      ],
+      "done_sigs": [
         "1ef27185",
         "57030ce5",
         "629e3080",
         "817bc06f",
         "bfae5aff"
-      ],
-      "done_sigs": []
+      ]
     },
     "agent/plans/PLAN-consolidation-pressure.md": {
       "status": "compacted",
