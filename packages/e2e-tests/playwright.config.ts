@@ -143,5 +143,7 @@ export default test.defineConfig({
     { name: 'test-33', testMatch: '33-*.test.ts' },
     // Browser VS Code behind the route server's portal-token gate (PLAN-vscode-browser-exposure V5): expose, admit a fresh token once, refuse a spent one, unexpose, and the idle reaper after its real 15 minute window. Unconditional: it needs a worker VM and the account server every E2E Workers leg starts (its TEST_MODE seams seed the suite's own console user).
     { name: 'test-34', testMatch: '34-*.test.ts' },
+    // Write freeze and route switch (suite 35, PLAN-ai-security-fixes-mobile RV3, RV4): repository_freeze, repository_thaw, repository_route_switch and repository_route_reset on a grand and its fork running the nginx fixture. Unconditional: it needs only a worker VM, which every E2E Workers leg has, and the nginx:alpine pull suite 28 already makes.
+    { name: 'test-35', testMatch: '35-*.test.ts' },
   ],
 });
