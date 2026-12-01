@@ -1154,7 +1154,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/directive-quotes-allowlist.txt | 2 | prose only (no live entry) |
 | .ci/config/docker-npm-pin-exclusions.json | 1 | JSON value |
 | .ci/config/live-state-tables.json | 6 | JSON value |
-| .ci/config/pins.json | 20 | JSON value |
+| .ci/config/pins.json | 22 | JSON value |
 | .ci/config/prose-style-rules.json | 10 | JSON value |
 | .ci/config/retired-terms.json | 11 | JSON value |
 | .ci/config/secret-supply.json | 5 | JSON value |
@@ -1172,7 +1172,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/policy/.go-deps-upgrade-blocklist | 3 | # comment |
 | .ci/policy/.host-toolchain-exceptions | 1 | prose only (no live entry) |
 | .ci/policy/.language-policy-allowlist | 41 | # comment |
-| .ci/policy/.pins-upgrade-blocklist | 24 | inline |
+| .ci/policy/.pins-upgrade-blocklist | 26 | inline |
 | .ci/policy/.plan-housekeeping-allowlist | 3 | # comment |
 | .ci/policy/.profiler-coverage-allowlist | 5 | # comment |
 | .ci/policy/.runner-advice-allowlist | 1 | prose only (no live entry) |
@@ -1258,11 +1258,11 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/review | 8 | .py 8 |
 | .ci/rediacc_ci/review/prompts | 2 | .md 2 |
 | .ci/rediacc_ci/security | 10 | .py 10 |
-| .ci/rediacc_ci/setup | 15 | .py 15 |
+| .ci/rediacc_ci/setup | 16 | .py 16 |
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 16 | .py 16 |
 | .ci/rediacc_ci/testrun/onprem_suites | 8 | .py 8 |
-| .ci/rediacc_ci/tests | 699 | .py 699 |
+| .ci/rediacc_ci/tests | 700 | .py 700 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |
 | .ci/rediacc_ci/tests/fixtures/budget_drift | 1 | .json 1 |

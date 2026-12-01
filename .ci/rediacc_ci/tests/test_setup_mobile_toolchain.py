@@ -1,0 +1,107 @@
+"""`rediacc_ci.setup.mobile_toolchain`: the opt-in JDK, Gradle and Android SDK install of `./run.sh setup`.
+
+Nothing downloads here. The pins are the real `.devcontainer/toolchain.env`, so a renamed or emptied key turns these red, and the archives are built in a scratch directory.
+"""
+
+from __future__ import annotations
+
+import io
+import stat
+import zipfile
+from typing import TYPE_CHECKING
+
+import pytest
+
+from rediacc_ci import paths
+from rediacc_ci.setup import mobile_toolchain
+from rediacc_ci.setup.ctx import Ctx
+
+if TYPE_CHECKING:  # pragma: no cover - annotation only
+    import pathlib
+
+
+def _pins() -> dict[str, str]:
+    return mobile_toolchain.pins_of(paths.repo_root())
+
+
+def test_the_pins_name_every_component() -> None:
+    pins = _pins()
+    assert pins["JDK_VERSION"].startswith("21.")
+    assert len(pins["JDK_SHA256_LINUX_X86_64"]) == 64
+    assert pins["ANDROID_PLATFORM"].startswith("android-")
+    assert pins["ANDROID_CMDLINE_TOOLS_VERSION"].isdigit()
+
+
+def test_packages_follow_the_pins_and_the_host_abi() -> None:
+    pins = _pins()
+    wanted = mobile_toolchain.packages(pins, "arm64-v8a")
+    assert "platforms;%s" % pins["ANDROID_PLATFORM"] in wanted
+    assert "build-tools;%s" % pins["ANDROID_BUILD_TOOLS_VERSION"] in wanted
+    assert wanted[-1] == "system-images;%s;%s;arm64-v8a" % (
+        pins["ANDROID_PLATFORM"],
+        pins["ANDROID_SYSTEM_IMAGE_TAG"],
+    )
+
+
+def test_a_download_with_the_wrong_digest_is_refused(tmp_path: pathlib.Path) -> None:
+    with pytest.raises(mobile_toolchain.MobileToolchainError):
+        mobile_toolchain.download("http://example.invalid/x.zip", "0" * 64, tmp_path / "x.zip")
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_extract_zip_keeps_the_executable_bit_and_refuses_a_traversal(
+    tmp_path: pathlib.Path,
+) -> None:
+    good = tmp_path / "good.zip"
+    with zipfile.ZipFile(good, "w") as zf:
+        info = zipfile.ZipInfo("tool/bin/run")
+        info.external_attr = (stat.S_IFREG | 0o755) << 16
+        zf.writestr(info, "#!/bin/sh\n")
+    out = tmp_path / "out"
+    out.mkdir()
+    mobile_toolchain.extract_zip(good, out)
+    assert (out / "tool" / "bin" / "run").stat().st_mode & stat.S_IXUSR
+
+    bad = tmp_path / "bad.zip"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("../escape", "x")
+    bad.write_bytes(buf.getvalue())
+    with pytest.raises(mobile_toolchain.MobileToolchainError):
+        mobile_toolchain.extract_zip(bad, out)
+    assert not (tmp_path / "escape").exists()
+
+
+def test_run_install_reports_a_refusal_as_rc_1(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(*_args: object) -> None:
+        raise mobile_toolchain.MobileToolchainError("sha256 mismatch")
+
+    monkeypatch.setattr(mobile_toolchain, "install", refuse)
+    assert mobile_toolchain.run_install(Ctx(root=tmp_path, env={})) == 1
+
+
+def test_run_install_is_rc_0_when_the_install_completes(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(mobile_toolchain, "install", lambda *_args: None)
+    assert mobile_toolchain.run_install(Ctx(root=tmp_path, env={})) == 0
+
+
+@pytest.mark.parametrize(
+    "listing",
+    [
+        "Installed packages:\n  build-tools/36.1.0   36.1.0   Build-Tools\n  emulator   37.3.10   Emulator\n  system-images/android-36/google_apis/x86_64   7.0.0   Image\n",
+        "Installed packages:\n  Path | Version | Description\n  -------\n  build-tools;36.1.0 | 36.1.0 | Build-Tools\n  emulator | 37.3.10 | Emulator\n  system-images;android-36;google_apis;x86_64 | 7.0.0 | Image\n",
+    ],
+)
+def test_installed_packages_reads_both_sdkmanager_listings(
+    tmp_path: pathlib.Path, listing: str
+) -> None:
+    manager = mobile_toolchain.sdkmanager(tmp_path)
+    manager.parent.mkdir(parents=True)
+    manager.write_text("#!/bin/sh\ncat <<'EOF'\n%sEOF\n" % listing, encoding="utf-8")
+    manager.chmod(0o755)
+    got = mobile_toolchain.installed_packages(tmp_path, _pins())
+    assert got == ["build-tools;36.1.0", "emulator", "system-images;android-36;google_apis;x86_64"]

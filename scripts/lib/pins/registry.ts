@@ -63,6 +63,7 @@ export const SOURCE_TYPES = [
   'pypi',
   'obs-repomd',
   'msys2-repo',
+  'android-repo',
   'quay-tags',
   'dockerhub',
   'none',
@@ -93,7 +94,7 @@ export interface PinSource {
   repo?: string;
   /** Release-tag prefix stripped to yield the pinned value (`cli-v`, `gopls/v`). */
   tagPrefix?: string;
-  /** Package name, for npm-registry, pypi and msys2-repo. */
+  /** Package name, for npm-registry, pypi, msys2-repo and android-repo (the sdkmanager package family: `cmdline-tools`, `build-tools`). */
   package?: string;
   /** Module path, for go-list. */
   module?: string;
@@ -333,7 +334,10 @@ export function registryProblems(raw: unknown): string[] {
         )
           bad(`${at}.source.repo`, `${String(src.type)} needs an owner/repo`);
         if (
-          (src.type === 'npm-registry' || src.type === 'pypi' || src.type === 'msys2-repo') &&
+          (src.type === 'npm-registry' ||
+            src.type === 'pypi' ||
+            src.type === 'msys2-repo' ||
+            src.type === 'android-repo') &&
           (typeof src.package !== 'string' || src.package === '')
         )
           bad(`${at}.source.package`, `${String(src.type)} needs a package name`);

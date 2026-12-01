@@ -38,7 +38,7 @@ from typing import TYPE_CHECKING
 from rediacc_ci import log, paths, proc
 from rediacc_ci.core import bws_env, devbox, dockerx
 from rediacc_ci.core import env as envfile
-from rediacc_ci.setup import bridge, githooks, host, inotify, phases
+from rediacc_ci.setup import bridge, githooks, host, inotify, mobile_toolchain, phases
 from rediacc_ci.setup.ctx import Ctx
 
 if TYPE_CHECKING:  # pragma: no cover - `pathlib` is only ever an annotation here
@@ -392,6 +392,10 @@ def run_setup(ctx: Ctx, options: Options, _constants: dict[str, str]) -> int:
     bridge.call("ensure_deps", ctx.root, ctx.env)
 
     if _install_tofu(ctx) != 0:
+        return 1
+
+    # OPT-IN: the JDK, Gradle and Android SDK the Capacitor shell builds with (PLAN-ai-security-fixes-mobile MO1). Not a phase of the table: a machine that never builds the app installs nothing.
+    if ctx.env.get("MOBILE_TOOLCHAIN", "") == "1" and mobile_toolchain.run_install(ctx) != 0:
         return 1
 
     if "account-bws-bootstrap" in selected and _account_bws_bootstrap(ctx) != 0:

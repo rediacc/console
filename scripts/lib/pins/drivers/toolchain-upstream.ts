@@ -338,6 +338,54 @@ export async function msys2Versions(
   ];
 }
 
+const ANDROID_REPO_BASE = 'https://dl.google.com/android/repository';
+
+/**
+ * The Android SDK repository (Google's repository2-3.xml): the released, non-preview versions of
+ * one sdkmanager package family, newest first, each dated by the Last-Modified of its Linux archive.
+ *
+ *   cmdline-tools   the pinned value is the BUILD NUMBER in `commandlinetools-linux-<build>_latest.zip`,
+ *                   because that is the file the installer downloads and hashes; the `cmdline-tools;N.0`
+ *                   revision names it in sdkmanager.
+ *   build-tools     the pinned value is the `X.Y.Z` of `build-tools;X.Y.Z`, the string `sdkmanager` installs.
+ *
+ * Only the `limit` newest candidates newer than `current` are dated (one HEAD each).
+ */
+export async function androidRepoVersions(
+  up: Upstream,
+  pkg: string,
+  who: string,
+  current: string | null,
+  limit = 5
+): Promise<Dated[]> {
+  if (pkg !== 'cmdline-tools' && pkg !== 'build-tools')
+    throw new UnreadableListing(`android-repo reads cmdline-tools and build-tools, not ${pkg}`);
+  const xml = await up.text(`${ANDROID_REPO_BASE}/repository2-3.xml`, who);
+  const found: Array<{ version: string; url: string }> = [];
+  for (const m of xml.matchAll(/<remotePackage path="([^"]+)"[^>]*>([\s\S]*?)<\/remotePackage>/g)) {
+    const [, id, body] = m;
+    if (!id.startsWith(`${pkg};`) || id === `${pkg};latest` || /<preview>/.test(body)) continue;
+    const urls = [...body.matchAll(/<url>([^<]+)<\/url>/g)].map((u) => u[1]);
+    const linux = urls.find((u) => /linux/i.test(u) && u.endsWith('.zip'));
+    if (!linux) continue;
+    const version =
+      pkg === 'cmdline-tools'
+        ? /^commandlinetools-linux-(\d+)_latest\.zip$/.exec(linux)?.[1]
+        : id.slice(pkg.length + 1);
+    if (version && /^\d+(?:\.\d+)*$/.test(version)) found.push({ version, url: linux });
+  }
+  if (found.length === 0)
+    throw new UnreadableListing(`repository2-3.xml lists no released ${pkg} package`);
+  const candidates = newerThan(byNewest(found), current).slice(0, limit);
+  const out: Dated[] = [];
+  for (const c of candidates)
+    out.push({
+      version: c.version,
+      publishedMs: await up.lastModified(`${ANDROID_REPO_BASE}/${c.url}`, who),
+    });
+  return out;
+}
+
 /** The Go module proxy escapes capitals as `!lower`. */
 const escapeModule = (m: string): string => m.replace(/[A-Z]/g, (c) => `!${c.toLowerCase()}`);
 

@@ -3908,6 +3908,232 @@
       "literals": []
     },
     {
+      "id": "toolchain:jdk",
+      "kind": "leaf",
+      "name": "Temurin JDK 21 (mobile)",
+      "driver": "toolchain",
+      "source": {
+        "type": "github-release",
+        "repo": "adoptium/temurin21-binaries",
+        "tagPrefix": "jdk-"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "JDK_VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "sha256:linux-x86-64",
+          "env": "JDK_SHA256_LINUX_X86_64",
+          "expect": 1,
+          "asset": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-{version}/OpenJDK21U-jdk_x64_linux_hotspot_{version_}.tar.gz"
+        },
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "sha256:linux-aarch64",
+          "env": "JDK_SHA256_LINUX_AARCH64",
+          "expect": 1,
+          "asset": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-{version}/OpenJDK21U-jdk_aarch64_linux_hotspot_{version_}.tar.gz"
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:gradle",
+      "kind": "leaf",
+      "name": "Gradle (mobile)",
+      "driver": "toolchain",
+      "source": {
+        "type": "github-release",
+        "repo": "gradle/gradle",
+        "tagPrefix": "v"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "GRADLE_VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "sha256:any",
+          "env": "GRADLE_SHA256",
+          "expect": 1,
+          "asset": "https://services.gradle.org/distributions/gradle-{version}-bin.zip"
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:android-cmdline-tools",
+      "kind": "leaf",
+      "name": "Android command-line tools",
+      "driver": "toolchain",
+      "source": {
+        "type": "android-repo",
+        "package": "cmdline-tools"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "ANDROID_CMDLINE_TOOLS_VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "sha256:linux",
+          "env": "ANDROID_CMDLINE_TOOLS_SHA256_LINUX",
+          "expect": 1,
+          "asset": "https://dl.google.com/android/repository/commandlinetools-linux-{version}_latest.zip"
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:android-build-tools",
+      "kind": "leaf",
+      "name": "Android build-tools",
+      "driver": "toolchain",
+      "source": {
+        "type": "android-repo",
+        "package": "build-tools"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "ANDROID_BUILD_TOOLS_VERSION",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:android-api",
+      "kind": "leaf",
+      "name": "Android platform API level",
+      "driver": "toolchain",
+      "source": {
+        "type": "none",
+        "reason": "BLOCKER: the API level is the compileSdk the app builds against and moves with the Capacitor and Android Gradle plugin line, the operator's choice, and sdkmanager has no release feed to compare."
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "ANDROID_PLATFORM",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "toolchain:android-image-tag",
+      "kind": "leaf",
+      "name": "Android emulator image flavour",
+      "driver": "toolchain",
+      "source": {
+        "type": "none",
+        "reason": "BLOCKER: the emulator image flavour (google_apis or google_apis_playstore) is the operator's choice, and sdkmanager has no release feed to compare."
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-toolchain-pins",
+        "check:ci-toolchain-env-dockerfile-sync"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".devcontainer/toolchain.env",
+          "role": "version",
+          "env": "ANDROID_SYSTEM_IMAGE_TAG",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
       "id": "breakpoint:cloudflared",
       "kind": "leaf",
       "name": "cloudflared",

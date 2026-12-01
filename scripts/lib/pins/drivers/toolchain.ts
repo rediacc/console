@@ -20,6 +20,10 @@
  *                   read and dated by commit), and each versioned installer named by a full URL
  *                   in the site's `asset`, downloaded from awscli.amazonaws.com and hashed, since
  *                   AWS publishes no sha256 beside them.
+ *   android-repo    Google's repository2-3.xml for the Android command-line tools build and the build-tools
+ *                   version (toolchain:android-cmdline-tools, toolchain:android-build-tools), dated by the
+ *                   archive's Last-Modified; the command-line tools zip is named by a full URL in the site's
+ *                   `asset`, so it is downloaded and hashed.
  *   wrangler        the npm registry for the version in constants.sh.
  *   cli-tool:opentofu  GitHub releases for the version; every sha256 from the release SHA256SUMS
  *                   after its cosign keyless signature verified (scripts/pins/signed-release.ts),
@@ -57,8 +61,9 @@ import {
 } from '../driver.js';
 import { idName, type PinEntry, type PinScope } from '../registry.js';
 import { pinnedNpm } from './npm.js';
-import { checkSites, digestFor, hashSites } from './toolchain-plan.js';
+import { assetName, checkSites, digestFor, hashSites } from './toolchain-plan.js';
 import {
+  androidRepoVersions,
   byNewest,
   type Dated,
   githubReleases,
@@ -193,6 +198,8 @@ export function createToolchainDriver(
           nowMs: clock(),
         })
       );
+    if (s.type === 'android-repo' && s.package)
+      return bare(await androidRepoVersions(up, s.package, who, current));
     if (s.type === 'github-release' && s.repo)
       return githubReleases(up, s.repo, s.tagPrefix ?? '', who, current);
     if (s.type === 'none') throw new Error(s.reason ?? 'the registry names no source');
@@ -293,7 +300,7 @@ export function createToolchainDriver(
         if (signed) {
           const assets = [
             ...new Set(
-              hashed.flatMap((s) => (s.asset ? [s.asset.replaceAll('{version}', to.version)] : []))
+              hashed.flatMap((s) => (s.asset ? [assetName(s.asset, to.version)] : []))
             ),
           ];
           const v = await verifySignedRelease(
@@ -316,7 +323,7 @@ export function createToolchainDriver(
         // An asset named by a full URL (AWS's versioned aws CLI installers) has no published
         // digest anywhere, so it is downloaded and hashed; a release asset keeps the API digest.
         for (const site of hashed) {
-          const url = site.asset?.replaceAll('{version}', to.version);
+          const url = site.asset ? assetName(site.asset, to.version) : undefined;
           if (url?.startsWith('https://') && !digests.has(url)) {
             if (!up.sha256) throw new PlanRefused(`${entry.id}: this upstream cannot hash ${url}`);
             digests.set(url, await up.sha256(url, entry.name));
