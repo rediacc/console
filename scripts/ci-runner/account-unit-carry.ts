@@ -3,7 +3,7 @@
  *
  * The gate runs `vitest run` over 421 files (tests/integration, tests/pricing, tests/unit of private/account) and took 703-746 s in ci:quick 37/39. Its gate-level input hash moves on every private/account pointer bump, so a one-file change re-ran all of them. The unit here is one test file. Its hash covers the file, the transitive closure of the files it imports by a relative specifier, and the shared package build when the closure names `@rediacc/shared`. `.ci/cache/account-units/passed.json` records the hash each unit last PASSED at; `plan` lists the units whose hash differs and `record` stores the planned hashes after the run exits 0.
  *
- * WHAT STATIC IMPORTS CANNOT SEE. A test that reads files by path (readFileSync of a drizzle migration, a worker config, a source file), spawns a process, resolves from `import.meta.url`, imports a non-literal (`import(x)`) or names an absolute path depends on files no relative import names. A bare package specifier needs no mark: the lockfile is a global input. Such a unit, or one whose closure holds such a file, is WIDE: its hash covers every input of the gate (wideRootsFromLock) instead of its closure, so it carries only when none of those moved. That is the sound over-approximation.
+ * WHAT STATIC IMPORTS CANNOT SEE. A test that reads files by path (readFileSync of a drizzle migration, a worker config, a source file), spawns a process, resolves from `import.meta.url`, imports a non-literal (`import(x)`) or names an absolute path depends on files no relative import names. A bare package specifier needs no mark: the lockfile is a global input. Such a unit, or one whose closure holds such a file, is WIDE: its hash covers every input of the gate (wideRootsFromLock) instead of its closure, so it carries only when none of those moved. That is the sound over-approximation, a declared submodule included by its commit and its uncommitted state.
  *
  * The wide roots are not a list kept here: they are the gate's own `paths` and `lists` in gates.lock.json (wideRootsFromLock), the set path-trace.ts records from a full traced run and trace-honest.ts holds to the suite's reads, so a wide unit is keyed on exactly what the gate is.
  *
@@ -12,6 +12,7 @@
  * Usage: npx tsx scripts/ci-runner/account-unit-carry.ts plan|record|--selftest
  */
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -181,8 +182,27 @@ class Hasher {
     for (const f of all) h.update(`${path.relative(this.root, f)}\0${this.file(f)}\n`);
     return h.digest('hex');
   }
+  /** A submodule's uncommitted state: the `git diff HEAD` of its tracked files plus every untracked, not-ignored file by name and content. A suite that reads a file inside the submodule (the renet test vectors) must see an uncommitted edit, which its commit alone cannot. A failed git answers a fresh token, so the unit re-runs rather than carries. */
+  private submoduleDirt(dir: string): string {
+    const git = (args: string[]): Buffer | null => {
+      const r = spawnSync('git', ['-C', dir, ...args], { maxBuffer: 1 << 28 });
+      return r.status === 0 ? r.stdout : null;
+    };
+    const diff = git(['diff', '--no-ext-diff', '--no-color', 'HEAD']);
+    const untracked = git(['ls-files', '-o', '--exclude-standard', '-z']);
+    if (diff === null || untracked === null)
+      return `unreadable:${process.pid}:${Date.now()}:${Math.random()}`;
+    const h = createHash('sha256').update(diff);
+    for (const rel of untracked.toString('utf-8').split('\0').filter(Boolean).sort()) {
+      const abs = path.join(dir, rel);
+      h.update(
+        `${rel}\0${fs.existsSync(abs) && fs.statSync(abs).isFile() ? this.file(abs) : ''}\n`
+      );
+    }
+    return h.digest('hex');
+  }
   /**
-   * The wide hash: every file a `paths` glob matches (walked from the glob's literal prefix, so untracked files there count too, the over-inclusive direction), a submodule other than the account tree by its checked-out commit (the gate's input hash keys a gitlink on its pointer the same way, and walking renet's 1.6 GB would cost every plan), and the child names of each `lists` directory. Refuses as VACUOUS when no file matches.
+   * The wide hash: every file a `paths` glob matches (walked from the glob's literal prefix, so untracked files there count too, the over-inclusive direction), a submodule other than the account tree by its checked-out commit plus its uncommitted diff and untracked files (git answers from its index, where walking renet's 1.6 GB would cost every plan), and the child names of each `lists` directory. Refuses as VACUOUS when no file matches.
    */
   wide(roots: WideRoots): string {
     const lines: string[] = [];
@@ -193,7 +213,7 @@ class Hasher {
       const prefix = (cut === -1 ? lit : lit.slice(0, cut)).join('/');
       const abs = path.join(this.root, prefix);
       if (cut === -1 && g !== ACCOUNT && fs.existsSync(path.join(abs, '.git'))) {
-        lines.push(`gitlink\0${g}\0${submoduleHead(abs)}`);
+        lines.push(`gitlink\0${g}\0${submoduleHead(abs)}\0${this.submoduleDirt(abs)}`);
         files++;
         continue;
       }
@@ -354,7 +374,12 @@ export function planFrom(current: UnitHashes, store: Store | null): Plan {
   const run: string[] = [];
   const carried: string[] = [];
   for (const [id, h] of current.hashes) (usable[id] === h ? carried : run).push(id);
-  return { run, carried, salt: current.salt, hashes: Object.fromEntries(current.hashes) };
+  return {
+    run,
+    carried,
+    salt: current.salt,
+    hashes: Object.fromEntries(current.hashes),
+  };
 }
 
 export async function plan(repoRoot: string): Promise<Plan> {
@@ -389,7 +414,10 @@ export function accountUnitCarrySelftest(): number {
 }
 
 /** The same controls with their tallies, so run.ts counts every assertion in its own total (review 90ffe554.1). */
-export function accountUnitCarryCounted(): { failures: number; assertions: number } {
+export function accountUnitCarryCounted(): {
+  failures: number;
+  assertions: number;
+} {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'acct-carry-'));
   const w = (rel: string, body: string): void => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
@@ -574,9 +602,25 @@ export function accountUnitCarryCounted(): { failures: number; assertions: numbe
   w('.ci/rediacc_ci/m.py', 'v1');
   w('.ci/rediacc_ci/other.py', 'x');
   w('packages/cli/src/i18n/locales/en/cli.json', '{}');
-  w('private/renet/.git', 'gitdir: ../../.git/modules/private/renet\n');
-  w('.git/modules/private/renet/HEAD', `${'a'.repeat(40)}\n`);
   w('private/renet/pkg/v.json', '1');
+  const rg = (...args: string[]): void => {
+    spawnSync(
+      'git',
+      [
+        '-C',
+        path.join(root, 'private/renet'),
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@t',
+        ...args,
+      ],
+      { stdio: 'ignore' }
+    );
+  };
+  rg('init', '-q');
+  rg('add', '.');
+  rg('commit', '-q', '-m', 'one');
   const h = (): string | undefined => hashUnits(root, wideUnit, []).hashes.get(wideId);
   const step = (what: string, change: () => void, moves: boolean): void => {
     const before = h();
@@ -605,13 +649,28 @@ export function accountUnitCarryCounted(): { failures: number; assertions: numbe
   );
   step(
     'a new commit in a declared submodule moves the wide unit',
-    () => w('.git/modules/private/renet/HEAD', `${'b'.repeat(40)}\n`),
+    () => {
+      w('private/renet/pkg/c.json', 'c');
+      rg('add', '.');
+      rg('commit', '-q', '-m', 'two');
+    },
+    true
+  );
+  step('CONTROL: re-reading an unchanged submodule carries', () => undefined, false);
+  step(
+    "an uncommitted edit to a submodule's tracked file moves the wide unit",
+    () => w('private/renet/pkg/v.json', '2'),
     true
   );
   step(
-    "CONTROL: a submodule's working files are keyed by its commit, not walked",
-    () => w('private/renet/pkg/v.json', '2'),
-    false
+    'an untracked file in a submodule moves the wide unit',
+    () => w('private/renet/pkg/new.json', 'n'),
+    true
+  );
+  step(
+    'an edit to an untracked submodule file moves the wide unit',
+    () => w('private/renet/pkg/new.json', 'n2'),
+    true
   );
   step('a new name in a listed directory moves the wide unit', () => w('.ci/new.txt', 'n'), true);
   fs.rmSync(path.join(root, LOCK_REL));
