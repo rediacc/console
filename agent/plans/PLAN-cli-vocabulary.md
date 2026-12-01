@@ -54,8 +54,9 @@ On 2026-11-30 the portal moved to plain one-word names (Usage > Overview, Storag
 - [x] X1 [lead] Land in order V1, C1, C2, then the rest; named tests per landing, one ci:quick before the push.
     (ticked) 2026-11-30T13:20:05Z by d778be9d: X1 landing order held, last landing commit:210436c00e
 - [ ] LH [live] On hostinger after the renet bump: `rdc machine infra tls status hostinger` and `rdc provider list` answer under the new names; record with `live_proof record`.
-- [ ] LP-bench [live] Record the bench CLI receipt under the renamed command paths.
+- [x] LP-bench [live] Record the bench CLI receipt under the renamed command paths.
   Accept: live-proof bench cli-bench
+    (ticked) 2026-12-01T06:30:17Z by d778be9d: live-proof lp-934a5f8be4b4 bench cli-bench rc=0 v=cli:13004a7271fc7c64337b344de455661d63f9e72d
 - [ ] LP-hostinger [live] After the renet bump reaches hostinger, record the renet-live receipt.
   Accept: live-proof hostinger renet-live
 - [x] L1 [live] On bench eu: `rdc auth login`, `rdc auth status`, `rdc vault enable`, `rdc vault status`, `rdc plan status`, `rdc legal credits`, and one renamed AI tool through the portal console; record with `live_proof record`.
