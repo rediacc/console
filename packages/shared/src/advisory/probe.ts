@@ -54,8 +54,16 @@ export const PROBE_BINARIES = [
   'sshd',
 ] as const;
 
-/** The only arguments a `binary-version` probe may pass: one version flag. */
+/** The only arguments a `binary-version` probe may pass: one version flag, or the `version` subcommand. */
 export const PROBE_VERSION_ARGS = ['--version', '-version', '-v', '-V', 'version'] as const;
+
+/**
+ * The binaries that have a `version` subcommand. An interpreter given a bare `version` runs a script
+ * of that name from the working directory (`node version`, `python3 version`, `php version`,
+ * `ruby version`) or loads a class of that name (`java version`), so the subcommand form is refused
+ * for every binary outside this list (review 3b02c517.1).
+ */
+export const PROBE_VERSION_SUBCOMMAND_BINARIES = ['traefik', 'caddy', 'git'] as const;
 
 /** Roots a `config-match` probe may read under. */
 export const PROBE_CONFIG_ROOTS = [
@@ -92,14 +100,21 @@ const probeBase = {
   component: componentIdSchema,
 };
 
-const binaryVersionProbeSchema = z.strictObject({
-  ...probeBase,
-  kind: z.literal('binary-version'),
-  binary: z.enum(PROBE_BINARIES),
-  arg: z.enum(PROBE_VERSION_ARGS),
-  /** Group 1 of the first match is the version. */
-  match: matchPatternSchema,
-});
+const binaryVersionProbeSchema = z
+  .strictObject({
+    ...probeBase,
+    kind: z.literal('binary-version'),
+    binary: z.enum(PROBE_BINARIES),
+    arg: z.enum(PROBE_VERSION_ARGS),
+    /** Group 1 of the first match is the version. */
+    match: matchPatternSchema,
+  })
+  .refine(
+    (p) =>
+      p.arg !== 'version' ||
+      (PROBE_VERSION_SUBCOMMAND_BINARIES as readonly string[]).includes(p.binary),
+    { path: ['arg'], message: 'the version subcommand is only for binaries that have one' }
+  );
 
 const packageVersionProbeSchema = z.strictObject({
   ...probeBase,

@@ -39,15 +39,7 @@ export const FIX_STRATEGIES: readonly FixStrategy[] = [
   {
     id: 'S1',
     title: 'Rehearse on a fork, then apply in place',
-    verbs: [
-      'repo fork',
-      'repo up',
-      'repo health',
-      'advisory check',
-      'repo fork',
-      'repo up',
-      'repo health',
-    ],
+    verbs: ['repo fork', 'repo up', 'repo health', 'advisory check'],
     preconditions: ['fixed-image-available'],
     dataLoss: {
       level: 'possible',

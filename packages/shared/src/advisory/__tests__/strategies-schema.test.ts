@@ -113,3 +113,9 @@ describe('advisory source record', () => {
     ).toBe(true);
   });
 });
+
+describe('strategy verbs', () => {
+  it('lists each verb of a strategy once (review 3b02c517.3)', () => {
+    for (const s of FIX_STRATEGIES) expect(new Set(s.verbs).size, s.id).toBe(s.verbs.length);
+  });
+});

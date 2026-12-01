@@ -142,6 +142,11 @@ describe('probe spec', () => {
     expect(probeSchema.safeParse({ ...bin, binary: 'bash' }).success).toBe(false);
     expect(probeSchema.safeParse({ ...bin, arg: '-c' }).success).toBe(false);
     expect(probeSchema.safeParse({ ...bin, arg: '-e' }).success).toBe(false);
+    // A bare `version` makes an interpreter run a script of that name (review 3b02c517.1).
+    for (const binary of ['node', 'python3', 'php', 'ruby', 'java', 'psql']) {
+      expect(probeSchema.safeParse({ ...bin, binary, arg: 'version' }).success, binary).toBe(false);
+    }
+    expect(probeSchema.safeParse({ ...bin, binary: 'traefik', arg: 'version' }).success).toBe(true);
     expect(PROBE_BINARIES).not.toContain('sh' as never);
     expect(PROBE_BINARIES).not.toContain('curl' as never);
 

@@ -51,8 +51,9 @@ describe('fixPlanSchema and planHash', () => {
       canonicalize({ pathKey: step.pathKey, params: step.params, positionals: step.positionals })
     );
     expect(await fixStepDigest(step)).toBe(expected);
-    // repo and dataLoss are plan metadata, not part of the step digest.
-    expect(await fixStepDigest({ ...step })).toBe(await fixStepDigest(step));
+    // repo and dataLoss are plan metadata, not part of the step digest: changing them keeps it.
+    const other = { ...step, repo: 'other-repo', dataLoss: 'certain' as const };
+    expect(await fixStepDigest(other)).toBe(await fixStepDigest(step));
   });
 
   it('the plan hash is SHA-256 of canonical {strategy, sorted repos, step digests}', async () => {
