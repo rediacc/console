@@ -105,7 +105,7 @@ A headless machine enrolls with a machine secret (`RM1-`, 160 random bits) minte
 
 Each member holds one X25519 key pair per store. The public half is stored in the clear in `member_keys`. The private half is wrapped under each of the member's unlock slots (`member_key_wraps`) with `HKDF(unlock_secret, info 'rediacc-member-key-wrap-v1')`, so any one slot opens it and a replaced `server_secret` does not matter. Store setup registers the owner's key pair and wraps from the slot secrets the setup wizard just built.
 
-A member replaces their own key from an elevated session (`POST /configs/keys/me/replace`). The replacement bumps the key's generation and drops the old wraps and every seal made to the old key.
+A member replaces their own key from an elevated session (`POST /configs/keys/me/replace`). The replacement must re-wrap the private key under every slot method the member holds. It then bumps the key's generation and drops the old wraps and every seal made to the old key, in one batch.
 
 The verification code is `XXXX-XXXX`: the first 40 bits of `SHA-256("rediacc-member-code-v1" ‖ public key ‖ user id ‖ 0x00 ‖ store id)`, in the pairing alphabet. It is shown on the admin's member page and on the member's own key page. Matching codes prove the server did not hand the admin a substituted key. An owner or admin marks a code verified (`PUT /configs/keys/verifications/:userId`) or clears the mark. The mark names the public key it covers, so a replaced key reads unverified again. An admin cannot mark their own key.
 

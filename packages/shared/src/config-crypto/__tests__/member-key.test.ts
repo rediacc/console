@@ -110,6 +110,15 @@ describe('CEK seals', () => {
     await expect(openCekSeal(sealed, bob.privateKey, sealCtx(ALICE))).rejects.toThrow();
   });
 
+  it('a malformed seal rejects instead of throwing before a promise exists', async () => {
+    const alice = await generateMemberKeyPair();
+    let pending: Promise<Uint8Array> | undefined;
+    expect(() => {
+      pending = openCekSeal('not json', alice.privateKey, sealCtx(ALICE));
+    }).not.toThrow();
+    await expect(pending).rejects.toThrow();
+  });
+
   it('a seal presented for another member or generation fails', async () => {
     const alice = await generateMemberKeyPair();
     const raw = await exportAesKey(await generateCek());

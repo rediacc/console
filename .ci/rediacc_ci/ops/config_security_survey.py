@@ -38,7 +38,7 @@ _FORBIDDEN = re.compile(
 )
 _START = re.compile(r"^\s*(select|with)\b", re.IGNORECASE)
 _ROLE = re.compile(r"^[a-z][a-z0-9_-]{0,23}$")
-# Member keys (migration 0155): a member with no key gets no seal at a key change, and a key with no
+# Member keys (migration 0156): a member with no key gets no seal at a key change, and a key with no
 # wrap at its own generation cannot be opened by any slot.
 MEMBERS_WITHOUT_KEY_SQL = (
     "SELECT COUNT(*) FROM config_user_identities i WHERE NOT EXISTS ("
