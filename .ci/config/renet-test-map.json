@@ -304,6 +304,7 @@
         "pkg/orchestration",
         "pkg/output",
         "pkg/proxy",
+        "pkg/proxy/routeswitch",
         "pkg/prune",
         "pkg/ps",
         "pkg/ramvolume",
@@ -680,6 +681,16 @@
       ]
     },
     {
+      "glob": "pkg/egress/**",
+      "packages": [
+        "pkg/egress"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/netaudit/collector"
+      ]
+    },
+    {
       "glob": "pkg/embed/**",
       "packages": [
         "pkg/embed"
@@ -908,6 +919,7 @@
         "pkg/dockerproxy",
         "pkg/dockerstore",
         "pkg/ebpf",
+        "pkg/egress",
         "pkg/filesystem",
         "pkg/functions",
         "pkg/functions/commands",
@@ -955,6 +967,7 @@
         "pkg/orchestration",
         "pkg/output",
         "pkg/proxy",
+        "pkg/proxy/routeswitch",
         "pkg/prune",
         "pkg/ps",
         "pkg/ramvolume",
@@ -1423,7 +1436,8 @@
     {
       "glob": "pkg/proxy/**",
       "packages": [
-        "pkg/proxy"
+        "pkg/proxy",
+        "pkg/proxy/routeswitch"
       ],
       "dependents": [
         "cmd/renet",
@@ -1587,9 +1601,11 @@
       "dependents": [
         "cmd/renet",
         "pkg/backuphook",
+        "pkg/certexport",
         "pkg/chunkstore",
         "pkg/compose",
         "pkg/convergeguard",
+        "pkg/daemon",
         "pkg/functions",
         "pkg/functions/commands",
         "pkg/functions/provider",
@@ -1600,10 +1616,19 @@
         "pkg/kubecsi",
         "pkg/kubevolume",
         "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
         "pkg/orchestration",
+        "pkg/proxy",
         "pkg/prune",
+        "pkg/ps",
         "pkg/reporuntime",
+        "pkg/repository",
         "pkg/restorepath",
+        "pkg/router",
         "pkg/sandbox",
         "pkg/trim"
       ]
