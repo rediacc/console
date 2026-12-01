@@ -199,6 +199,8 @@ describe('aiSealedRelayMiddleware', () => {
       decision: 'approve',
       command: { pathKey: 'repo delete', params: {}, positionals: { ref: 'shop' } },
       stepUpMethod: 'passkey',
+      // The page's grand marking rides the summary for the relay; the executor decides grand itself.
+      grand: true,
     };
     const summary = await aiSummaryOf(AI_SEALED_ROUTES.approval, approval, getCommand);
     const answer = await send(h, AI_SEALED_ROUTES.approval, approval, {
@@ -206,6 +208,7 @@ describe('aiSealedRelayMiddleware', () => {
     });
     expect(answer.status).toBe(200);
     expect(h.seen[0]).not.toHaveProperty('stepUpMethod');
+    expect(h.seen[0]).not.toHaveProperty('grand');
     expect(answer.result).toEqual({ allowance: { id: 'al-1' } });
     await send(h, AI_SEALED_ROUTES.approval, approval, {
       claims: { summary, fields: { stepUpMethod: 'passkey' } },

@@ -69,11 +69,15 @@ export const AI_RELAY_AUTHORED_ROUTES: readonly string[] = [
 
 const CHAT_ACCOUNT_FIELDS = ['allowances', 'conversationOwner', 'author', 'answerer', 'fix'];
 
-/** The body fields only the relay supplies, per route: stripped from an opened body, taken from claims. */
+/**
+ * The body fields stripped from an opened body, per route, and taken from verified claims alone:
+ * the ones only the relay supplies, and an approval's `grand`, the page's marking that its summary
+ * carries for the relay's tap decision and the executor decides for itself (never in its body).
+ */
 export const AI_ACCOUNT_FIELDS: Readonly<Record<string, readonly string[]>> = {
   [AI_SEALED_ROUTES.chat]: CHAT_ACCOUNT_FIELDS,
   [AI_SEALED_ROUTES.tasks]: [...CHAT_ACCOUNT_FIELDS, 'taskId'],
-  [AI_SEALED_ROUTES.approval]: ['stepUpMethod'],
+  [AI_SEALED_ROUTES.approval]: ['stepUpMethod', 'grand'],
 };
 
 /** The contract fields an approval summary reads of its command. */
