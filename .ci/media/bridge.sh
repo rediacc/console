@@ -167,11 +167,13 @@ _ensure_bridge_recording_tooling() {
     fi
     log_info "Bridge reachable as user: $who"
 
-    # node + asciinema (bridge has internet + passwordless sudo).
-    if ! _bridge_ssh 'command -v node >/dev/null && command -v asciinema >/dev/null'; then
-        log_step "Installing node + asciinema on the bridge..."
+    # node + asciinema + keyctl (bridge has internet + passwordless sudo). keyctl is the
+    # CLI's secret store for the config storage key; without it `rdc doctor` fails its
+    # Secret store check and tutorial-monitoring stops at that step.
+    if ! _bridge_ssh 'command -v node >/dev/null && command -v asciinema >/dev/null && command -v keyctl >/dev/null'; then
+        log_step "Installing node + asciinema + keyutils on the bridge..."
         _bridge_ssh 'sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq && \
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs npm asciinema'
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq nodejs npm asciinema keyutils'
     fi
 
     # Dev rdc SEA — build (cached) and transfer only when the checksum differs.
