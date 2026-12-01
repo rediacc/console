@@ -5,6 +5,9 @@
  * the next required positional, then flags with common before advanced, then
  * the next optional positional; a value slot lists `choices` first, then the resource
  * names of every unlocked kind, plus one inert "Unlock to suggest" row when any kind is locked.
+ * A positional's value completes in two parts around an `@` (`app1@machineA`): before it, the
+ * names its contract kind names (repos and their forks as `name:tag`, datastores, ...); after it,
+ * the places its kind accepts (machines, storages or both), each from the unlocked config.
  * Within the list a prefix match ranks before a subsequence match and ties keep
  * contract order.
  */
@@ -19,7 +22,11 @@ import {
   childrenOf,
   optionKinds,
   type PathChild,
+  positionalExample,
   positionalKinds,
+  positionalNameKinds,
+  positionalPlaceKinds,
+  positionalPlaceRequired,
   shellQuoteValue,
 } from './contract-index.js';
 import { type ParsedLine, parse } from './parse.js';
@@ -117,11 +124,21 @@ function chosenResources(
     ]);
   });
   const fromPositionals = positionals.flatMap((p) =>
-    p.slot
-      ? positionalKinds(p.slot).map((kind): [ResourceKind, string] => [kind, p.token.text])
-      : []
+    p.slot ? refResources(p.slot, p.token.text) : []
   );
   return [...fromFlags, ...fromPositionals];
+}
+
+/** A positional's value split at its `@`: the name part names its kind, an unambiguous place part its place kind. */
+function refResources(slot: ContractPositional, text: string): [ResourceKind, string][] {
+  const at = text.indexOf('@');
+  const name = at < 0 ? text : text.slice(0, at);
+  const pairs = positionalKinds(slot).map((kind): [ResourceKind, string] => [kind, name]);
+  const places = positionalPlaceKinds(slot);
+  if (at >= 0 && places.length === 1 && text.length > at + 1) {
+    pairs.push([places[0], text.slice(at + 1)]);
+  }
+  return pairs;
 }
 
 function resourceContext(
@@ -134,7 +151,13 @@ function resourceContext(
   return ctx;
 }
 
-function valueSlot(kind: 'choice' | 'value', value: string, index: number, target: Target): Slot {
+function valueSlot(
+  kind: 'choice' | 'value',
+  value: string,
+  index: number,
+  target: Target,
+  suffix = ' '
+): Slot {
   return {
     section: SECTION.value,
     index,
@@ -142,7 +165,7 @@ function valueSlot(kind: 'choice' | 'value', value: string, index: number, targe
     suggestion: {
       kind,
       label: value,
-      insert: `${shellQuoteValue(value)} `,
+      insert: `${shellQuoteValue(value)}${suffix}`,
       start: target.start,
       end: target.end,
     },
@@ -166,24 +189,30 @@ function unlockSlot(index: number, target: Target): Slot {
   };
 }
 
-/** Choices first, then resource names of each kind, then the unlock row when any source is locked. */
+/**
+ * Choices first, then resource names of each kind, then the unlock row when any source is locked.
+ * A name of a kind in `placeAfter` is accepted with an `@` after it instead of a space, so the
+ * place completion opens next.
+ */
 function valueRows(
   state: LineState,
   kinds: readonly ResourceKind[],
   ctx: ResourceContext,
   choices: readonly string[] | undefined,
-  target: Target
+  target: Target,
+  placeAfter: readonly ResourceKind[] = []
 ): Slot[] {
   const rows: Slot[] = (choices ?? []).map((c, i) => valueSlot('choice', c, i, target));
   const seen = new Set<string>(choices);
   const answers = kinds.map((kind) => state.env.source(kind, ctx));
-  for (const names of answers) {
-    if (names === 'locked') continue;
+  answers.forEach((names, k) => {
+    if (names === 'locked') return;
+    const suffix = placeAfter.includes(kinds[k]) ? '@' : ' ';
     for (const name of names.filter((n) => !seen.has(n))) {
       seen.add(name);
-      rows.push(valueSlot('value', name, rows.length, target));
+      rows.push(valueSlot('value', name, rows.length, target, suffix));
     }
-  }
+  });
   if (answers.includes('locked')) rows.push(unlockSlot(rows.length, target));
   return rows;
 }
@@ -215,6 +244,62 @@ function pathRows(state: LineState, words: readonly string[], target: Target): S
   });
 }
 
+/** The inert row naming a positional: a concrete example of its value, else `<name>`. */
+function placeholderSlot(
+  state: LineState,
+  slot: ContractPositional,
+  target: Target,
+  section: number
+): Slot {
+  return {
+    section,
+    index: 0,
+    match: '',
+    suggestion: {
+      kind: 'positional',
+      label: positionalExample(slot, state.env.source) ?? `<${slot.name}>`,
+      insert: '',
+      start: target.start,
+      end: target.end,
+      summary: slot.label,
+      ...(slot.required ? { required: true } : {}),
+      inert: true,
+    },
+  };
+}
+
+/**
+ * `app1` typed in full on a positional whose `@place` is optional: one row that appends the `@`,
+ * so the place completion opens next.
+ */
+function placeContinuationSlot(
+  state: LineState,
+  slot: ContractPositional,
+  ctx: ResourceContext,
+  target: Target,
+  index: number
+): Slot[] {
+  if (positionalPlaceKinds(slot).length === 0 || positionalPlaceRequired(slot)) return [];
+  if (target.prefix === '' || target.prefix.includes('@')) return [];
+  const repos = positionalNameKinds(slot).includes('repo') ? state.env.source('repo', ctx) : [];
+  if (repos === 'locked' || !repos.includes(target.prefix)) return [];
+  const label = `${target.prefix}@`;
+  return [
+    {
+      section: SECTION.value,
+      index,
+      match: target.prefix,
+      suggestion: {
+        kind: 'value',
+        label,
+        insert: `${shellQuoteValue(target.prefix)}@`,
+        start: target.start,
+        end: target.end,
+      },
+    },
+  ];
+}
+
 function positionalRows(
   state: LineState,
   slot: ContractPositional,
@@ -222,32 +307,60 @@ function positionalRows(
   target: Target,
   section: number
 ): Slot[] {
-  const kinds = positionalKinds(slot);
+  const kinds = positionalNameKinds(slot);
   if (kinds.length === 0) {
     if (target.prefix !== '' || !slot.required) return [];
-    return [
-      {
-        section,
-        index: 0,
-        match: '',
-        suggestion: {
-          kind: 'positional',
-          label: `<${slot.name}>`,
-          insert: '',
-          start: target.start,
-          end: target.end,
-          summary: slot.label,
-          required: true,
-          inert: true,
-        },
-      },
-    ];
+    return [placeholderSlot(state, slot, target, section)];
   }
-  return valueRows(state, kinds, ctx, undefined, target).map((row) => ({
+  const placeAfter = positionalPlaceRequired(slot) ? (['repo'] as const) : [];
+  const values = valueRows(state, kinds, ctx, undefined, target, placeAfter);
+  const rows = [...values, ...placeContinuationSlot(state, slot, ctx, target, values.length)];
+  const offerable = rows.some((row) => !row.suggestion.inert);
+  const placeholder =
+    !offerable && target.prefix === '' ? [placeholderSlot(state, slot, target, 0.75)] : [];
+  // With nothing to offer, the unlock row keeps the highlight (Tab still opens the unlock form) and
+  // the example follows it, both ahead of the flags of the same section.
+  const ordered = placeholder.length
+    ? rows.map((row) => (row.suggestion.kind === 'unlock' ? { ...row, section: 0.5 } : row))
+    : rows;
+  return [...ordered, ...placeholder].map((row) => ({
     ...row,
     section: row.section + section,
     suggestion: { ...row.suggestion, ...(slot.required ? { required: true } : {}) },
   }));
+}
+
+/**
+ * `app1@ma|`: the places the positional's `@` accepts, completing only what follows the `@`, with
+ * the name before it as context (a repo narrows to the machine it is placed on). Null when the
+ * value holds no `@` or the positional takes no place.
+ */
+function placeSuggestions(
+  state: LineState,
+  slot: ContractPositional,
+  resources: ResourceContext,
+  target: Target
+): Suggestion[] | null {
+  const at = target.prefix.indexOf('@');
+  const places = positionalPlaceKinds(slot);
+  if (at < 0 || places.length === 0) return null;
+  const rawAt = state.line.slice(target.start, target.end).indexOf('@');
+  if (rawAt < 0) return null;
+  const name = target.prefix.slice(0, at);
+  const names = positionalNameKinds(slot);
+  const nameKind = names.includes('repo') ? 'repo' : names[0];
+  const ctx: ResourceContext = { ...resources, ...(nameKind && name ? { [nameKind]: name } : {}) };
+  const placeTarget: Target = {
+    start: target.start + rawAt + 1,
+    end: target.end,
+    prefix: target.prefix.slice(at + 1),
+  };
+  return rankSlots(valueRows(state, places, ctx, undefined, placeTarget), placeTarget.prefix);
+}
+
+/** The positional the token under the cursor fills. */
+function nextPositional(command: ContractCommand, ctx: ParsedLine): ContractPositional | undefined {
+  return command.positionals.at(ctx.positionals.length) ?? trailingVariadic(command);
 }
 
 /** Common flags are the ones a form shows up front: mandatory, resource-bound, enumerated or tiered common. */
@@ -317,7 +430,7 @@ function argumentSlots(
   target: Target
 ): Slot[] {
   const flagTyped = target.prefix.startsWith('-');
-  const next = command.positionals.at(ctx.positionals.length) ?? trailingVariadic(command);
+  const next = nextPositional(command, ctx);
   const slots: Slot[] = [];
   if (!flagTyped && command.hasSubcommands) slots.push(...pathRows(state, command.path, target));
   if (!flagTyped && next?.required) {
@@ -371,6 +484,11 @@ function commandSuggestions(
   }
   if (target.prefix.startsWith('--') && target.prefix.includes('=')) {
     return inlineValueSuggestions(state, command, resources, target, cursor);
+  }
+  const next = nextPositional(command, ctx);
+  if (next && !target.prefix.startsWith('-')) {
+    const places = placeSuggestions(state, next, resources, target);
+    if (places) return places;
   }
   return rankSlots(argumentSlots(state, ctx, command, resources, target), target.prefix);
 }

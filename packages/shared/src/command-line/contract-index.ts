@@ -10,6 +10,7 @@ import type {
   PositionalKind,
   ResourceKind,
 } from '../cli-contract/types.js';
+import type { ResourceContext, ResourceSource } from './state.js';
 
 /**
  * Options of the root `rdc` command. They are accepted before or after the
@@ -195,4 +196,98 @@ export function nearest(word: string, candidates: readonly string[]): string | u
     }
   }
   return best;
+}
+
+/**
+ * The shape of a positional token by its contract kind: what the name before an `@` names, and
+ * what an `@place` after it may name (docs/design/spec/03-cli-contracts.md §2.2 and §3.1).
+ *
+ * - `repo-ref` is `repo[:tag][@place]`: a live ref, whose redundant `@place` is a machine.
+ * - `artifact-ref` is `repo[:tag]@place`: the place is the machine or storage holding the backup,
+ *   and it is required.
+ * - `target` is a place or a repo ref: a bare machine, or `repo@machine` for the repo shell.
+ *
+ * Every other kind takes no `@place` (the CLI rejects it at parse), and its name is the kind's
+ * own resource.
+ */
+interface RefShape {
+  names: readonly ResourceKind[];
+  places: readonly ResourceKind[];
+  placeRequired: boolean;
+}
+
+const REF_SHAPES: Partial<Record<PositionalKind, RefShape>> = {
+  'repo-ref': { names: ['repo'], places: ['machine'], placeRequired: false },
+  'artifact-ref': { names: ['repo'], places: ['machine', 'datastore'], placeRequired: true },
+  target: { names: ['repo', 'machine'], places: ['machine'], placeRequired: false },
+};
+
+/** The resource kinds the part of a positional's value before any `@` names. */
+export function positionalNameKinds(positional: ContractPositional): ResourceKind[] {
+  const shape = REF_SHAPES[positional.kind];
+  return shape ? [...shape.names] : positionalKinds(positional);
+}
+
+/** The resource kinds an `@place` on a positional's value names; empty when it takes none. */
+export function positionalPlaceKinds(positional: ContractPositional): ResourceKind[] {
+  return [...(REF_SHAPES[positional.kind]?.places ?? [])];
+}
+
+/** The positional's value must carry an `@place`. */
+export function positionalPlaceRequired(positional: ContractPositional): boolean {
+  return REF_SHAPES[positional.kind]?.placeRequired ?? false;
+}
+
+/** A generic example name of each resource kind, for a line with no unlocked config to draw on. */
+const GENERIC_NAME: Record<ResourceKind, string> = {
+  machine: 'machineA',
+  repo: 'app1',
+  datastore: 'storageA',
+  cluster: 'clusterA',
+  provider: 'providerA',
+  container: 'web',
+  template: 'nginx',
+  snapshot: 'snap-1',
+  job: 'job-1',
+  strategy: 'nightly',
+  artifact: 'app1',
+};
+
+/** Positional kinds that name a resource of their own beyond the resource map (`storage`). */
+const GENERIC_BY_POSITIONAL_KIND: Partial<Record<PositionalKind, string>> = {
+  storage: 'storageA',
+};
+
+function firstName(
+  kinds: readonly ResourceKind[],
+  lookup: ResourceSource | undefined,
+  ctx: ResourceContext
+): { kind: ResourceKind; name: string } | undefined {
+  for (const kind of kinds) {
+    const names = lookup?.(kind, ctx);
+    if (Array.isArray(names) && names.length > 0) return { kind, name: names[0] };
+  }
+  return undefined;
+}
+
+/**
+ * A concrete example value of a positional, built from its contract kind: a real repo and the
+ * machine it is placed on when `lookup` answers names (an unlocked config), else a generic example
+ * such as `app1@machineA`. Null for a kind that names no resource (`plain`, `file`).
+ */
+export function positionalExample(
+  positional: ContractPositional,
+  lookup?: ResourceSource
+): string | null {
+  const names = positionalNameKinds(positional);
+  const ownGeneric = GENERIC_BY_POSITIONAL_KIND[positional.kind];
+  if (names.length === 0) return ownGeneric ?? null;
+  const picked = firstName(names, lookup, {});
+  const name = picked?.name ?? GENERIC_NAME[names[0]];
+  const places = positionalPlaceKinds(positional);
+  // A machine picked for a `target` is a whole value: the machine shell takes no `@place`.
+  if (places.length === 0 || picked?.kind === 'machine') return name;
+  const nameKind = picked?.kind ?? names[0];
+  const place = firstName(places, lookup, { [nameKind]: name })?.name ?? GENERIC_NAME[places[0]];
+  return `${name}@${place}`;
 }

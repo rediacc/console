@@ -7,6 +7,8 @@
  * never raise `not-rdc`. The usage line is what the box's side card prints for a command.
  */
 import type { ContractCommand, ContractOption, ContractPositional } from '../cli-contract/types.js';
+import { positionalExample } from './contract-index.js';
+import type { ResourceSource } from './state.js';
 
 /** The prefix every line of a prefixed box starts with. */
 export const RDC_PREFIX = 'rdc ';
@@ -24,7 +26,17 @@ export function withRdcPrefix(text: string): string {
   return RDC_PREFIX + stripRdcPrefix(text);
 }
 
-function positionalUsage(slot: ContractPositional): string {
+/**
+ * A positional naming a resource shows a concrete example (`app1@machineA`, or a real repo and its
+ * machine from `source`), bare when required and in brackets when optional; any other positional
+ * shows its name as `<name>` or `[name]`.
+ */
+function positionalUsage(slot: ContractPositional, source: ResourceSource | undefined): string {
+  const example = positionalExample(slot, source);
+  if (example !== null) {
+    const value = slot.variadic ? `${example}...` : example;
+    return slot.required ? value : `[${value}]`;
+  }
   const name = slot.variadic ? `${slot.name}...` : slot.name;
   return slot.required ? `<${name}>` : `[${name}]`;
 }
@@ -42,14 +54,14 @@ function mandatoryUsage(option: ContractOption): string {
 /**
  * `rdc <path> <required> [optional] [rest...] --mandatory <value> [options]`: the positionals in
  * declared order, then every mandatory option with its value placeholder, then `[options]` when the
- * command takes any other option.
+ * command takes any other option. `source` supplies real names for the positional examples.
  */
-export function usageLine(command: ContractCommand): string {
+export function usageLine(command: ContractCommand, source?: ResourceSource): string {
   const optional = command.options.some((option) => !option.mandatory);
   return [
     'rdc',
     ...command.path,
-    ...command.positionals.map(positionalUsage),
+    ...command.positionals.map((slot) => positionalUsage(slot, source)),
     ...command.options.filter((option) => option.mandatory).map(mandatoryUsage),
     ...(optional ? ['[options]'] : []),
   ].join(' ');

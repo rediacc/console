@@ -10,7 +10,11 @@ export {
   GLOBAL_OPTIONS,
   nearest,
   optionKinds,
+  positionalExample,
   positionalKinds,
+  positionalNameKinds,
+  positionalPlaceKinds,
+  positionalPlaceRequired,
   shellQuote,
   shellQuoteValue,
 } from './contract-index.js';

@@ -1,13 +1,21 @@
 /**
  * Span-anchored problems of one command line (D3 of PLAN-console-command-line):
  * an unknown command or flag with the nearest match, a missing required
- * positional or flag, a value outside `choices`, a flag given twice. Each carries
+ * positional or flag, a value outside `choices`, a flag given twice, an `@place` on a positional
+ * whose kind takes none or a missing one where its kind requires it. Each carries
  * a `[start, end)` span, a message key for the UI's translation and the English
  * message. Nothing here decides how a problem is shown.
  */
 
 import type { ContractCommand } from '../cli-contract/types.js';
-import { childrenOf, nearest } from './contract-index.js';
+import {
+  childrenOf,
+  nearest,
+  positionalExample,
+  positionalKinds,
+  positionalPlaceKinds,
+  positionalPlaceRequired,
+} from './contract-index.js';
 import type { ParsedFlag, ParsedLine } from './parse.js';
 import type { LineState } from './state.js';
 import { unclosedQuote } from './tokenize.js';
@@ -23,7 +31,9 @@ export type DiagnosticCode =
   | 'invalid-choice'
   | 'missing-positional'
   | 'missing-flag'
-  | 'too-many-positionals';
+  | 'too-many-positionals'
+  | 'place-not-accepted'
+  | 'missing-place';
 
 export interface Diagnostic {
   code: DiagnosticCode;
@@ -195,6 +205,43 @@ function extraPositionalProblems(command: ContractCommand, parsed: ParsedLine): 
   );
 }
 
+/**
+ * `@place` problems of the positionals, by their contract kind: an `@` on a resource name whose kind
+ * takes no place (`machine status prod-1@x`), and a value with no `@` where the kind requires one
+ * (`backup restore shop`). A plain or file token may hold an `@` of its own and is never judged.
+ */
+function placeProblems(state: LineState, parsed: ParsedLine): Diagnostic[] {
+  return parsed.positionals.flatMap(({ slot, token }) => {
+    if (!slot || token.text === '') return [];
+    const at = token.text.indexOf('@');
+    if (at >= 0 && positionalPlaceKinds(slot).length === 0 && positionalKinds(slot).length > 0) {
+      return [
+        make(
+          'place-not-accepted',
+          `<${slot.name}> takes no @place`,
+          { name: slot.name },
+          token.start,
+          token.end
+        ),
+      ];
+    }
+    if (at < 0 && positionalPlaceRequired(slot)) {
+      const place = positionalExample(slot, state.env.source)?.split('@')[1] ?? '';
+      const example = `${token.text}@${place}`;
+      return [
+        make(
+          'missing-place',
+          `<${slot.name}> needs an @place, for example ${example}`,
+          { name: slot.name, example },
+          token.start,
+          token.end
+        ),
+      ];
+    }
+    return [];
+  });
+}
+
 function missingProblems(
   command: ContractCommand,
   parsed: ParsedLine,
@@ -245,6 +292,7 @@ export function diagnose(state: LineState): Diagnostic[] {
   problems.push(
     ...flagProblems(command, parsed, line.length),
     ...extraPositionalProblems(command, parsed),
+    ...placeProblems(state, parsed),
     ...missingProblems(command, parsed, line.length)
   );
   return problems.sort((a, b) => a.start - b.start);

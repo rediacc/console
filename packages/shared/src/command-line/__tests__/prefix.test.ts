@@ -78,15 +78,15 @@ describe('usageLine', () => {
       'rdc backup download [refs...] --to <dir> [options]'
     );
     expect(usageLine(command('backup run'))).toBe(
-      'rdc backup run [strategy] --machine <name> [options]'
+      'rdc backup run [nightly] --machine <name> [options]'
     );
   });
 
-  it('prints a required positional in angle brackets', () => {
-    const fork = command('repo fork');
-    const required = fork.positionals.filter((p) => p.required).map((p) => `<${p.name}>`);
-    expect(required.length).toBeGreaterThan(0);
-    for (const slot of required) expect(usageLine(fork)).toContain(slot);
+  it('prints a required resource positional as a bare example and a plain one in angle brackets', () => {
+    expect(usageLine(command('repo fork'))).toMatch(/^rdc repo fork app1@machineA /);
+    const plain = command('backup undelete');
+    expect(plain.positionals[0]).toMatchObject({ kind: 'plain', required: true });
+    expect(usageLine(plain)).toContain(`<${plain.positionals[0].name}>`);
   });
 
   it('leaves [options] out when every option is mandatory', () => {
