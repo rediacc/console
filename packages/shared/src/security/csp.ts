@@ -64,6 +64,17 @@ export const CONSOLE_CSP: string = CONSOLE_CSP_DIRECTIVES.map(([name, sources]) 
 ).join('; ');
 
 /**
+ * The policy for a plain-HTTP origin (the on-premise nginx without certificates): every directive of
+ * CONSOLE_CSP except `upgrade-insecure-requests`, which would turn the page's own same-origin requests into
+ * https ones that nothing answers.
+ */
+export const CONSOLE_CSP_HTTP: string = CONSOLE_CSP_DIRECTIVES.filter(
+  ([name]) => name !== 'upgrade-insecure-requests'
+)
+  .map(([name, sources]) => [name, ...sources].join(' '))
+  .join('; ');
+
+/**
  * The same directives keyed in camelCase, the shape hono/secure-headers `contentSecurityPolicy`
  * takes. Hono writes each key back in kebab case and joins the lists with single spaces, so the
  * header it sends equals CONSOLE_CSP; the parity test checks the bytes.
