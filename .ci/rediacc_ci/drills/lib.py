@@ -800,6 +800,15 @@ class Drill:
         data: bytes | None,
         jar: http.cookiejar.CookieJar | None,
     ) -> str:
+        return self._request_status(method, url, data, jar)[1]
+
+    def _request_status(
+        self,
+        method: str,
+        url: str,
+        data: bytes | None,
+        jar: http.cookiejar.CookieJar | None,
+    ) -> tuple[int, str]:
         handlers: list[urllib.request.BaseHandler] = []
         if jar is not None:
             handlers.append(urllib.request.HTTPCookieProcessor(jar))
@@ -809,10 +818,10 @@ class Drill:
             request.add_header("Content-Type", "application/json")
         try:
             with opener.open(request, timeout=30) as response:
-                return response.read().decode(errors="replace")
+                return response.status, response.read().decode(errors="replace")
         except urllib.error.HTTPError as exc:
             with exc:
-                return exc.read().decode(errors="replace")
+                return exc.code, exc.read().decode(errors="replace")
 
     def account_ensure_login(self, email: str, password: str) -> None:
         """Mint (or repoint) a dev login with a password the drill chooses; the banner's passwords rotate on every restart."""
@@ -932,20 +941,28 @@ class Drill:
     def account_admin_session(
         self, email: str, password: str, jar: http.cookiejar.CookieJar
     ) -> bool:
-        """A root session with an elevated window, which the admin subscription routes require."""
+        """A root session with an elevated window, which the admin subscription routes require. Elevation is per session and `/test/elevate` plants it only on sessions that exist, so the login comes first."""
         self.api_post("/test/promote-admin", {"email": email})
+        if not self.account_session(email, password, jar):
+            return False
         self._elevate(email)
-        return self.account_session(email, password, jar)
+        return True
 
     def account_patch_subscription(
         self, jar: http.cookiejar.CookieJar, subscription_id: str, patch: dict
     ) -> str:
-        return self._request(
+        """PUT the patch and return the body; a non-2xx answer raises here instead of passing a planted control vacuously."""
+        status, body = self._request_status(
             "PUT",
             "%s/admin/subscriptions/%s" % (self.api_base(), subscription_id),
             json.dumps(patch).encode(),
             jar,
         )
+        if not 200 <= status < 300:
+            raise GatewayError(
+                "the admin subscription patch was refused (%d): %s" % (status, body[:300])
+            )
+        return body
 
 
 def json_obj(text: str) -> dict:

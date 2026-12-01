@@ -632,14 +632,16 @@ class _Account(http.server.BaseHTTPRequestHandler):
     enrolled: typing.ClassVar[bool] = False
     refuse_enable: typing.ClassVar[bool] = False
     refuse_elevate: typing.ClassVar[bool] = False
+    logged_in: typing.ClassVar[bool] = False
+    elevated: typing.ClassVar[bool] = False
 
     def _body(self) -> str:
         length = int(self.headers.get("Content-Length") or 0)
         return self.rfile.read(length).decode() if length else ""
 
-    def _reply(self, payload: dict, cookie: str | None = None) -> None:
+    def _reply(self, payload: dict, cookie: str | None = None, status: int = 200) -> None:
         raw = json.dumps(payload).encode()
-        self.send_response(200)
+        self.send_response(status)
         if cookie:
             self.send_header("Set-Cookie", cookie)
         self.send_header("Content-Length", str(len(raw)))
@@ -653,8 +655,10 @@ class _Account(http.server.BaseHTTPRequestHandler):
             if self.twofa:
                 self._reply({"challengeToken": "chal"})
             else:
+                type(self).logged_in = True
                 self._reply({"user": {"id": "u1"}}, "session=abc; Path=/")
         elif self.path.endswith("/auth/2fa/verify"):
+            type(self).logged_in = True
             self._reply({"user": {"id": "u1"}}, "session=abc; Path=/")
         elif self.path.endswith("/portal/terms/accept"):
             if self.refuse_accept:
@@ -663,6 +667,9 @@ class _Account(http.server.BaseHTTPRequestHandler):
                 type(self).terms_accepted = True
                 self._reply({"accepted": True, "version": "2026-01-01"})
         elif self.path.endswith("/test/elevate"):
+            # Elevation is per session: it lands only on sessions that already exist.
+            if self.logged_in and not self.refuse_elevate:
+                type(self).elevated = True
             self._reply({"error": "User not found"} if self.refuse_elevate else {"elevated": True})
         elif self.path.endswith("/auth/2fa/setup"):
             self._reply({"secret": "JBSWY3DPEHPK3PXP", "uri": "otpauth://x"})
@@ -705,7 +712,10 @@ class _Account(http.server.BaseHTTPRequestHandler):
 
     def do_PUT(self) -> None:
         self.seen.append(("PUT", self.path, self._body()))
-        self._reply({"ok": True})
+        if "/admin/" in self.path and not self.elevated:
+            self._reply({"error": "elevation required"}, status=403)
+        else:
+            self._reply({"ok": True})
 
     def log_message(self, *_args: object) -> None:
         return
@@ -720,6 +730,8 @@ def account(
     _Account.enrolled = False
     _Account.refuse_enable = False
     _Account.refuse_elevate = False
+    _Account.logged_in = False
+    _Account.elevated = False
     _Account.terms_accepted = True
     _Account.refuse_accept = False
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Account)
@@ -871,6 +883,7 @@ def test_the_dev_only_routes_and_the_admin_chain(
     drill.account_ensure_subscription("a@b.c", "PROFESSIONAL", 7)
     assert drill.account_admin_session("a@b.c", "pw", jar)
     drill.account_patch_subscription(jar, "sub-1", {"status": "suspended"})
+    assert _Account.elevated
     posted = [p.split("/v1")[1] for m, p, _b in _Account.seen if m == "POST"]
     assert posted[:3] == [
         "/test/ensure-login",
@@ -887,6 +900,15 @@ def test_the_dev_only_routes_and_the_admin_chain(
         "/account/api/v1/admin/subscriptions/sub-1",
         '{"status": "suspended"}',
     ) in _Account.seen
+
+
+def test_a_patch_the_account_refuses_raises_with_its_status(
+    account: tuple[lib.Drill, http.cookiejar.CookieJar],
+) -> None:
+    drill, jar = account
+    assert drill.account_session("a@b.c", "pw", jar)
+    with pytest.raises(lib.GatewayError, match="403"):
+        drill.account_patch_subscription(jar, "sub-1", {"status": "suspended"})
 
 
 def test_common_args_match_the_bash_parser(monkeypatch: pytest.MonkeyPatch) -> None:
