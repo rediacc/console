@@ -89,7 +89,8 @@ describe('golden: deriveWrappingKey / cekUnwrap', () => {
     const manual = await hkdfDeriveKey(
       combined,
       new TextEncoder().encode('rediacc-wrapping-salt-v1'),
-      HKDF_INFO.WRAPPING_KEY
+      HKDF_INFO.WRAPPING_KEY,
+      true
     );
     const viaApi = await deriveWrappingKey(PASSKEY_SECRET, SERVER_SECRET);
     expect(bytesToHex(await exportAesKey(manual))).toBe(bytesToHex(await exportAesKey(viaApi)));
@@ -150,7 +151,8 @@ describe('golden: sdkDerive', () => {
     const manual = await hkdfDeriveKey(
       SDK_MASTER,
       new TextEncoder().encode('5913166'),
-      HKDF_INFO.SDK_DERIVE
+      HKDF_INFO.SDK_DERIVE,
+      true
     );
     const viaApi = await sdkDerive(SDK_MASTER, 5913166);
     expect(bytesToHex(await exportAesKey(manual))).toBe(bytesToHex(await exportAesKey(viaApi)));

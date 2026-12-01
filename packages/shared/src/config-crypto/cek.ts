@@ -48,7 +48,7 @@ export function deriveWrappingKey(
 
   // Use a fixed salt for wrapping key derivation (domain separation via info string)
   const salt = new TextEncoder().encode('rediacc-wrapping-salt-v1');
-  return hkdfDeriveKey(combined, salt, HKDF_INFO.WRAPPING_KEY);
+  return hkdfDeriveKey(combined, salt, HKDF_INFO.WRAPPING_KEY, true);
 }
 
 /**
