@@ -245,9 +245,10 @@ async function setupSSHConnection(
     throw new Error(`SSH key validation failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 
-  // Create temporary files
-  const keyFilePath = await createTempSSHKeyFile(sshKey, certificate);
-  const certificatePath = certificate ? certificatePathFor(keyFilePath) : undefined;
+  // Create temporary files. The certificate is resolved once, here, so the path recorded for cleanup and handoff is the one createTempSSHKeyFile writes, even when the pass was recorded after the connection was constructed.
+  const cert = certificate ?? passCertificateFor(sshKey);
+  const keyFilePath = await createTempSSHKeyFile(sshKey, cert);
+  const certificatePath = cert ? certificatePathFor(keyFilePath) : undefined;
   const knownHostsPath = await createTempKnownHostsFile(known_hosts, target);
 
   // Build SSH options

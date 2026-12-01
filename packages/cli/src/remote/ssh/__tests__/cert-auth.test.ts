@@ -224,4 +224,19 @@ describe('the OpenSSH layout of a pass', () => {
     await conn.cleanup();
     expect(existsSync(certPath)).toBe(false);
   });
+
+  it('records the certificate path for a pass recorded after the connection was constructed', async () => {
+    const conn = new SSHConnection(pass.privateKey, HOST_KEY_LINE, {
+      host: '127.0.0.1',
+      port: 2222,
+      preferAgent: false,
+    });
+    rememberPassCertificate(pass.privateKey, pass.certificate);
+    const setup = await conn.setup();
+    const written = `${setup.keyFilePath}-cert.pub`;
+    expect(readFileSync(written, 'utf8').trim()).toBe(pass.certificate);
+    expect(conn.handoffResources.certificatePath).toBe(written);
+    await conn.cleanup();
+    expect(existsSync(written)).toBe(false);
+  });
 });
