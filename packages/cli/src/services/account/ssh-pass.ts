@@ -179,6 +179,7 @@ export async function loadMemberPass(opts: LoadMemberPassOptions): Promise<Membe
 
   const issued = await opts.server.fetchPass(passKeyId);
   const certificate = issued.certificate.trim();
+  // A self-consistency check, not the trust decision: the authority comes from the same answer as the pass. Trust is enforced by each machine's hand-installed `cert-authority` line, which refuses a pass from any other authority; the pass is public data presented with this host's own key, so a substituted authority can only make the login fail, never admit a third party.
   const authority = parsePublicKeyLine(issued.authorityPublicKey);
   const validBefore = await usablePassUntil(certificate, publicKey, now, authority);
   if (!validBefore) {
