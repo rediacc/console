@@ -256,6 +256,47 @@ suite('daemon-backed executor', () => {
     expect(spawn).toHaveBeenCalled();
   });
 
+  it('stops waiting the moment the spawned daemon exits, instead of the whole window (#078b38dc)', async () => {
+    const socketPath = tmpSocket();
+    const fallback = fallbackExecutor();
+
+    const client = daemonClient(fallback.executor, {
+      socketPath,
+      identity: SERVER_IDENTITY,
+      // A daemon that dies before listening, as one spawned under the wrong config did.
+      spawnDaemon: () => ({ exited: Promise.resolve('exit code 1') }),
+      spawnWaitMs: 10_000,
+    });
+
+    const started = Date.now();
+    const result = await client.execute(OPTIONS);
+
+    expect(result.stdout).toBe('FROM_FALLBACK');
+    expect(fallback.calls).toHaveLength(1);
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('still connects when the spawned daemon exits because another one won the start race', async () => {
+    const socketPath = tmpSocket();
+    const daemon = fakeExecutor();
+    const fallback = fallbackExecutor();
+
+    const client = daemonClient(fallback.executor, {
+      socketPath,
+      identity: SERVER_IDENTITY,
+      // The rival daemon is listening by the time the spawned one gives up and exits.
+      spawnDaemon: () => ({
+        exited: startServer(socketPath, daemon.executor).then(() => 'exit code 0'),
+      }),
+      spawnWaitMs: 10_000,
+    });
+
+    const result = await client.execute(OPTIONS);
+
+    expect(result.stdout).toBe('FROM_DAEMON');
+    expect(fallback.calls).toHaveLength(0);
+  });
+
   it('routes a non-serializable option direct, never touching the daemon', async () => {
     const socketPath = tmpSocket();
     const daemon = fakeExecutor();

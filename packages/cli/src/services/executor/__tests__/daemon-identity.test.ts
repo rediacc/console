@@ -3,7 +3,8 @@
  * agent-mode switches differ from a daemon's reaches a daemon of its own.
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { daemonSocketPath, environmentIdentity } from '../daemon/lifecycle.js';
+import { setConfigNameOverride } from '../../config/config-name.js';
+import { daemonSocketPath, daemonSpawnArgv, environmentIdentity } from '../daemon/lifecycle.js';
 
 const base = {
   REDIACC_TOKEN: 'token-a',
@@ -58,5 +59,19 @@ describe('daemon socket scope', () => {
     expect(b).not.toBe(a);
     process.env.REDIACC_TOKEN = 'token-a';
     expect(daemonSocketPath()).toBe(a);
+  });
+});
+
+describe('daemon spawn argv', () => {
+  afterEach(() => setConfigNameOverride(null));
+
+  it("hands the client's --config to the daemon, so both derive the same socket (#078b38dc)", () => {
+    setConfigNameOverride('eu-bench');
+    const { args } = daemonSpawnArgv();
+    expect(args.slice(-4)).toEqual(['--config', 'eu-bench', 'executor-daemon', 'run']);
+    const benchSocket = daemonSocketPath();
+    setConfigNameOverride(null);
+    // Without the flag the daemon would have listened on the default config's socket.
+    expect(daemonSocketPath()).not.toBe(benchSocket);
   });
 });

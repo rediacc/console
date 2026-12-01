@@ -28,6 +28,7 @@ import {
   processIdentity,
   readToken,
   spawnDaemon as realSpawnDaemon,
+  type SpawnedDaemon,
   tokenPathFor,
   waitForSocket,
 } from './lifecycle.js';
@@ -45,7 +46,8 @@ import {
 export interface DaemonClientDeps {
   socketPath?: string;
   identity?: string;
-  spawnDaemon?: () => void;
+  /** Start a daemon; a returned handle lets the wait end as soon as the process exits. */
+  spawnDaemon?: () => SpawnedDaemon | void;
   /** How long to wait for a just-spawned daemon to accept a connection. */
   spawnWaitMs?: number;
   /**
@@ -131,7 +133,7 @@ function daemonEligible(options: ExecuteOptions, allowUnderTest: boolean): boole
 interface ResolvedDeps {
   socketPath: string;
   identity: string;
-  spawn: () => void;
+  spawn: () => SpawnedDaemon | void;
   spawnWaitMs: number;
   allowUnderTest: boolean;
 }
@@ -189,10 +191,16 @@ export function createDaemonExecutor(fallback: Executor, deps: DaemonClientDeps 
 async function connectOrSpawn(deps: ResolvedDeps): Promise<net.Socket> {
   const direct = await tryConnect(deps.socketPath);
   if (direct) return direct;
-  deps.spawn();
-  const spawned = await waitForSocket(deps.socketPath, deps.spawnWaitMs);
+  const child = deps.spawn();
+  let exitReason: string | undefined;
+  const abandon = child?.exited.then((reason) => {
+    exitReason = reason;
+  });
+  const spawned = await waitForSocket(deps.socketPath, deps.spawnWaitMs, abandon);
   if (spawned) return spawned;
-  throw new DaemonUnavailable('no daemon after spawn');
+  throw new DaemonUnavailable(
+    exitReason ? `daemon exited before listening (${exitReason})` : 'no daemon after spawn'
+  );
 }
 
 function tryConnect(socketPath: string): Promise<net.Socket | null> {
