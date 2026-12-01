@@ -16,6 +16,9 @@
 # Sourced by tutorial-helpers.sh and the stage-*.sh scripts. With
 # TUTORIAL_LICENCE_QUIET=1 it skips the warning when no token is available (the
 # stage scripts run against an operator config that may already be logged in).
+# With TUTORIAL_LICENCE_REQUIRED=1 (set by the recorder, .ci/media/tutorials.sh,
+# which mints the token on the local dev gateway) a missing token or server is an
+# error instead: a recording without one would fail at the first repo create.
 
 if [[ -z "${REDIACC_TOKEN:-}" ]]; then
     _tutorial_token="${TUTORIAL_ACCOUNT_TOKEN:-${E2E_ACCOUNT_API_TOKEN:-}}"
@@ -23,6 +26,11 @@ if [[ -z "${REDIACC_TOKEN:-}" ]]; then
         export REDIACC_TOKEN="$_tutorial_token"
     fi
     unset _tutorial_token
+fi
+
+if [[ "${TUTORIAL_LICENCE_REQUIRED:-0}" == "1" ]] && [[ -z "${REDIACC_TOKEN:-}" || -z "${REDIACC_ACCOUNT_SERVER:-}" ]]; then
+    echo "Error: TUTORIAL_LICENCE_REQUIRED=1 but REDIACC_TOKEN or REDIACC_ACCOUNT_SERVER is unset." >&2
+    return 1
 fi
 
 if [[ "${TUTORIAL_LICENCE_QUIET:-0}" != "1" ]] && [[ -z "${REDIACC_TOKEN:-}" || -z "${REDIACC_ACCOUNT_SERVER:-}" ]]; then

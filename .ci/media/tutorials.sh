@@ -57,6 +57,48 @@ _tutorial_script_hash() {
 TUTORIAL_COLS=107
 TUTORIAL_ROWS=32
 
+# Write the recorder's licence environment to the 0600 file "$1": REDIACC_TOKEN,
+# REDIACC_ACCOUNT_SERVER and TUTORIAL_LICENCE_REQUIRED=1. renet enforces licensing,
+# so every `rdc repo create` and `fork` on the bridge needs a subscription token.
+# The token comes from the local dev gateway the way `npm run vm:check` P4 gets
+# one (rediacc_ci.drills.vm_check.DrillAccount.mint): the dev gateway signs with
+# the production key the bridge renet bakes (bridge.sh), so no bench and no
+# production account is involved. A gateway this worktree does not run yet is
+# started and left running, as vm:check's A0 does. The server is named at this
+# host's address on the VM network (wire.bridge_host), since the bridge sends its
+# licence requests there and each licence's renewalUrl is stamped from it. The
+# token is never printed and never on an argv; the token's first use, and with
+# it its IP binding, is the bridge's rdc.
+_tutorial_licence_env() {
+    local out="$1"
+    (umask 077 && : >"$out")
+    PYTHONPATH="$ROOT_DIR/.ci${PYTHONPATH:+:$PYTHONPATH}" python3 - "$out" <<'PY'
+import os
+import secrets
+import sys
+
+from rediacc_ci.drills import lib, vm_check, wire
+
+out = sys.argv[1]
+drill = lib.Drill("tutorial-licence", stdout=sys.stderr)
+if not drill.gateway_alive():
+    log_path = drill.root / ".ci" / "cache" / "tutorials" / "gateway.log"
+    drill.restart_gateway(log_path=log_path)
+    drill.detach_gateway()
+host = wire.bridge_host(os.environ.get("VM_NET_BASE") or vm_check.DEFAULT_NET_BASE)
+if not host:
+    sys.exit("no interface on the ops VM network, so the bridge cannot reach the dev gateway")
+account = vm_check.DrillAccount(drill)
+token = account.mint(secrets.token_urlsafe(24))
+server = account.server_url(host)
+if not token or not server:
+    sys.exit("the dev gateway minted no token")
+with open(out, "w", encoding="utf-8") as fh:
+    fh.write("REDIACC_TOKEN=%s\nREDIACC_ACCOUNT_SERVER=%s\nTUTORIAL_LICENCE_REQUIRED=1\n" % (token, server))
+print("licence: dev gateway %s, %s" % (server, account.subscription_note()), file=sys.stderr)
+PY
+}
+
 www_tutorials_record() {
     local force=false
     local keep_vms=false
@@ -232,6 +274,20 @@ TEOF
     vm_home="$(_bridge_ssh 'echo $HOME')"
     log_info "Recording on bridge $bridge as $vm_user → worker $worker1 (backup ${worker2:-none})"
 
+    # The licence environment rides a 0600 file on the bridge, copied over stdin
+    # and sourced by each record command, so the token never lands on an argv, in
+    # the log or in a cast. The host copy is deleted at once, the bridge copy when
+    # the function returns, on failure included.
+    local licence_env
+    licence_env="$(mktemp "${TMPDIR:-/tmp}/tutorial-licence-XXXXXXXX")"
+    if ! _tutorial_licence_env "$licence_env"; then
+        rm -f "$licence_env"
+        log_error "No subscription token from the local dev gateway (./run.sh account dev); every repo create would refuse"
+        exit 1
+    fi
+    _bridge_ssh 'mkdir -p /tmp/rec && umask 077 && cat >/tmp/rec/.licence.env' <"$licence_env"
+    rm -f "$licence_env"
+
     # Record each changed tutorial on the bridge, then pull the cast back. The
     # cast is the only handoff artifact; downstream stages read it unchanged.
     for script in "${scripts_to_record[@]}"; do
@@ -240,7 +296,7 @@ TEOF
         log_step "Recording on bridge: $base"
         # No TUTORIAL_RDC_CMD: use the real rdc in the bridge PATH (setting it to
         # "rdc" would self-recurse — guarded in tutorial-helpers.sh regardless).
-        _bridge_ssh "cd /tmp/rec && \
+        if ! _bridge_ssh "cd /tmp/rec && set -a && . /tmp/rec/.licence.env && set +a && \
             TUTORIAL_MACHINE_IP='$worker1' \
             TUTORIAL_MACHINE_USER='$vm_user' \
             TUTORIAL_SSH_KEY='$vm_home/.ssh/id_rsa' \
@@ -250,13 +306,19 @@ TEOF
             MAX_IDLE_MS='${MAX_IDLE_MS:-800}' \
             bash /tmp/rec/.ci/tutorials/record.sh \
                 /tmp/rec/.ci/tutorials/${base}.sh \
-                /tmp/rec/out/${base}.cast $TUTORIAL_COLS $TUTORIAL_ROWS"
+                /tmp/rec/out/${base}.cast $TUTORIAL_COLS $TUTORIAL_ROWS"; then
+            _bridge_ssh 'rm -f /tmp/rec/.licence.env' || true
+            log_error "Recording failed: $base"
+            exit 1
+        fi
         _bridge_rsync "${bridge}:/tmp/rec/out/${base}.cast" "$output_dir/${base}.cast"
         log_info "Pulled cast → $output_dir/${base}.cast"
 
         # Update stored hash
         stored_hashes["$base"]="$(_tutorial_script_hash "$script")"
     done
+
+    _bridge_ssh 'rm -f /tmp/rec/.licence.env'
 
     # Teardown VMs (skip with --keep-vms when the video render stage needs
     # the cluster + staged repos right after recording).
