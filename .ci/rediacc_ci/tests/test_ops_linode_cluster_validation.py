@@ -407,6 +407,15 @@ def test_canary_phase_runs_the_cli_sequence_and_proves_both_splits(canary_world:
     assert list((canary_world.root / "tmp").iterdir()) == []
 
 
+def test_canary_remove_failure_fails_a_successful_phase(canary_world: h.World) -> None:
+    """A canary route left on the cluster after a good split is a failure, not a silent pass."""
+    p, _calls = _canary(
+        canary_world, ["canary", "--yes"], CANARY_REQUESTS="20", FAKE_RDC_FAIL="repo canary remove"
+    )
+    assert p[0] != 0, p[1]
+    assert "rdc repo canary remove" in p[2]
+
+
 def test_canary_split_outside_the_window_exits_5(canary_world: h.World) -> None:
     # 50% canary at weight 30 is outside 20..40 percent.
     p, calls = _canary(

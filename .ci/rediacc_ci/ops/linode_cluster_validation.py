@@ -548,6 +548,7 @@ class Validation:
                 ],
                 what="rdc repo canary create",
             )
+            split_failed = True
             try:
                 self._split(control, ip, 30)
                 self._run(
@@ -555,15 +556,17 @@ class Validation:
                     what="rdc repo canary weight",
                 )
                 self._split(control, ip, 100)
+                split_failed = False
             finally:
                 # A failed split must not leave the canary route at its weight on the cluster; a remove
-                # failure raised while another error is in flight does not replace that error.
+                # failure raised while another error is in flight does not replace that error, and on
+                # the success path it fails the phase.
                 try:
                     self._run(
                         [self.rdc, "repo", "canary", "remove", repo], what="rdc repo canary remove"
                     )
                 except PhaseError:
-                    if sys.exc_info()[0] is None:
+                    if not split_failed:
                         raise
         finally:
             shutil.rmtree(work, ignore_errors=True)
