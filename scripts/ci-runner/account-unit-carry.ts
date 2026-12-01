@@ -11,24 +11,24 @@
  *
  * Usage: npx tsx scripts/ci-runner/account-unit-carry.ts plan|record|--selftest
  */
-import { createHash } from "node:crypto";
-import { spawnSync } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { matchGlob } from "./input-hash.js";
-import { accountServerUnits } from "./unit-enumerators.js";
+import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { matchGlob } from './input-hash.js';
+import { accountServerUnits } from './unit-enumerators.js';
 
 export const CARRY_VERSION = 1;
 /** The tool's own logic: this file and the unit enumerator. Their content is a global input, so editing either re-keys the store. */
 const TOOL_FILES = [
   fileURLToPath(import.meta.url),
-  fileURLToPath(new URL("./unit-enumerators.ts", import.meta.url)),
+  fileURLToPath(new URL('./unit-enumerators.ts', import.meta.url)),
 ];
-const ACCOUNT = "private/account";
-const GATE_ID = "check:ci-account-server";
-const LOCK_REL = "scripts/ci-runner/gates.lock.json";
+const ACCOUNT = 'private/account';
+const GATE_ID = 'check:ci-account-server';
+const LOCK_REL = 'scripts/ci-runner/gates.lock.json';
 
 /** What a WIDE unit's hash covers: the gate's own traced inputs, `paths` (globs, repo-relative) and `lists` (directories whose child names it sees). */
 export interface WideRoots {
@@ -41,11 +41,7 @@ export interface WideRoots {
  */
 export function wideRootsFromLock(repoRoot: string): WideRoots {
   const lockPath = path.join(repoRoot, LOCK_REL);
-  const lock = (
-    fs.existsSync(lockPath)
-      ? JSON.parse(fs.readFileSync(lockPath, "utf-8"))
-      : []
-  ) as {
+  const lock = (fs.existsSync(lockPath) ? JSON.parse(fs.readFileSync(lockPath, 'utf-8')) : []) as {
     id: string;
     paths?: string[];
     lists?: string[];
@@ -53,25 +49,14 @@ export function wideRootsFromLock(repoRoot: string): WideRoots {
   const e = lock.find((g) => g.id === GATE_ID);
   if (e === undefined || (e.paths ?? []).length === 0)
     throw new Error(
-      `account-unit-carry: ${LOCK_REL} has no paths for ${GATE_ID}, so a wide unit's hash would cover nothing; re-trace it: npx tsx scripts/ci-runner/path-trace.ts --gate ${GATE_ID} --write`,
+      `account-unit-carry: ${LOCK_REL} has no paths for ${GATE_ID}, so a wide unit's hash would cover nothing; re-trace it: npx tsx scripts/ci-runner/path-trace.ts --gate ${GATE_ID} --write`
     );
   return { paths: e.paths ?? [], lists: e.lists ?? [] };
 }
-const SKIP_DIRS = new Set([
-  "node_modules",
-  ".git",
-  "test-results",
-  "coverage",
-  ".turbo",
-]);
-const GLOBAL_FILES = [
-  "package.json",
-  "package-lock.json",
-  "vitest.config.ts",
-  "tsconfig.json",
-];
-const GLOBAL_DIRS = ["tests/integration/setup"];
-const SHARED_DIST = "packages/shared/dist";
+const SKIP_DIRS = new Set(['node_modules', '.git', 'test-results', 'coverage', '.turbo']);
+const GLOBAL_FILES = ['package.json', 'package-lock.json', 'vitest.config.ts', 'tsconfig.json'];
+const GLOBAL_DIRS = ['tests/integration/setup'];
+const SHARED_DIST = 'packages/shared/dist';
 
 const IMPORT_RE =
   /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\bmock\s*\(\s*|\brequire\s*\(\s*|\bdoMock\s*\(\s*)['"]([^'"]+)['"]/g;
@@ -81,39 +66,37 @@ const WIDE_RE =
  * Source files that touch the filesystem with a KNOWN, bounded reach: their units hash those directories (relative to private/account) instead of going wide. A file reading by path that is not listed here makes its dependents wide, so a new reader is over-approximated until it is declared.
  */
 export const FS_READS: Readonly<Record<string, readonly string[]>> = {
-  "src/db/migrate.ts": ["drizzle"],
-  "src/data/exam-bank.ts": ["src/data"],
-  "src/services/forensics-detect/detect-wasm-node.ts": [
-    "src/services/forensics-detect/wasm",
-  ],
-  "tests/integration/helpers/test-db.ts": ["drizzle"],
-  "tests/integration/helpers/config-helpers.ts": ["drizzle"],
+  'src/db/migrate.ts': ['drizzle'],
+  'src/data/exam-bank.ts': ['src/data'],
+  'src/services/forensics-detect/detect-wasm-node.ts': ['src/services/forensics-detect/wasm'],
+  'tests/integration/helpers/test-db.ts': ['drizzle'],
+  'tests/integration/helpers/config-helpers.ts': ['drizzle'],
   // These read only a path their caller passes in (a test's own temp dir or fixture, which a test that names a repo path reaches through its own wide trigger), so they add no repo directory.
-  "src/services/cert-auto-renew.service.ts": [],
-  "src/services/cert-inbox.service.ts": [],
-  "src/services/delegation-cert-apply.service.ts": [],
-  "src/services/delegation-cert-loader.service.ts": [],
-  "src/services/forensics-detect/models-route.ts": [],
-  "src/services/pdf/report-fonts.ts": [],
+  'src/services/cert-auto-renew.service.ts': [],
+  'src/services/cert-inbox.service.ts': [],
+  'src/services/delegation-cert-apply.service.ts': [],
+  'src/services/delegation-cert-loader.service.ts': [],
+  'src/services/forensics-detect/models-route.ts': [],
+  'src/services/pdf/report-fonts.ts': [],
   // A dynamic import of a variable that always holds `node:zlib`, a builtin: no repo file.
-  "src/services/forensics-detect/forensics-detect.service.ts": [],
+  'src/services/forensics-detect/forensics-detect.service.ts': [],
 };
 /** The source with its comments removed and its string literals kept, so a reader named only in a comment does not make a unit wide and a `//` inside a string ('a//b', a URL) does not hide the code after it. A regex literal is read as code; a quote inside one can only keep more text, the safe direction. */
 export function stripComments(t: string): string {
-  let out = "";
+  let out = '';
   let i = 0;
   while (i < t.length) {
     const c = t[i] as string;
     const next = t[i + 1];
-    if (c === "/" && next === "/") {
-      const end = t.indexOf("\n", i);
+    if (c === '/' && next === '/') {
+      const end = t.indexOf('\n', i);
       i = end === -1 ? t.length : end;
-    } else if (c === "/" && next === "*") {
-      const end = t.indexOf("*/", i + 2);
+    } else if (c === '/' && next === '*') {
+      const end = t.indexOf('*/', i + 2);
       i = end === -1 ? t.length : end + 2;
-    } else if (c === "'" || c === '"' || c === "`") {
+    } else if (c === "'" || c === '"' || c === '`') {
       let j = i + 1;
-      while (j < t.length && t[j] !== c) j += t[j] === "\\" ? 2 : 1;
+      while (j < t.length && t[j] !== c) j += t[j] === '\\' ? 2 : 1;
       out += t.slice(i, j + 1);
       i = j + 1;
     } else {
@@ -126,8 +109,7 @@ export function stripComments(t: string): string {
 /** A dynamic import whose argument is not a string literal: the module it loads is invisible to IMPORT_RE. */
 const DYNAMIC_RE = /(?<![.\w$])import\s*\(\s*(?!['"\s])/;
 
-const sha = (data: string | Buffer): string =>
-  createHash("sha256").update(data).digest("hex");
+const sha = (data: string | Buffer): string => createHash('sha256').update(data).digest('hex');
 
 export function importSpecifiers(text: string): string[] {
   return [...text.matchAll(IMPORT_RE)].map((m) => m[1] as string);
@@ -135,7 +117,7 @@ export function importSpecifiers(text: string): string[] {
 
 function resolveRelative(fromFile: string, spec: string): string | null {
   const base = path.resolve(path.dirname(fromFile), spec);
-  const stem = base.replace(/\.(js|mjs)$/, "");
+  const stem = base.replace(/\.(js|mjs)$/, '');
   const tries = [
     base,
     `${base}.ts`,
@@ -145,7 +127,7 @@ function resolveRelative(fromFile: string, spec: string): string | null {
     `${stem}.ts`,
     `${stem}.tsx`,
   ];
-  tries.push(path.join(base, "index.ts"), path.join(base, "index.js"));
+  tries.push(path.join(base, 'index.ts'), path.join(base, 'index.js'));
   for (const t of tries) {
     if (fs.existsSync(t) && fs.statSync(t).isFile()) return t;
   }
@@ -193,36 +175,31 @@ class Hasher {
     for (const r of rels) walkFiles(path.join(this.root, r), all);
     if (refuseEmpty !== undefined && all.length === 0)
       throw new Error(
-        `account-unit-carry: VACUOUS ${refuseEmpty}: the walk of ${rels.join(", ")} under ${this.root} found no file, so a wide unit's hash would cover nothing and carry across any change (a missing submodule or a sparse checkout); refusing to plan`,
+        `account-unit-carry: VACUOUS ${refuseEmpty}: the walk of ${rels.join(', ')} under ${this.root} found no file, so a wide unit's hash would cover nothing and carry across any change (a missing submodule or a sparse checkout); refusing to plan`
       );
     all.sort((a, b) => Number(a > b) - Number(a < b));
-    const h = createHash("sha256");
-    for (const f of all)
-      h.update(`${path.relative(this.root, f)}\0${this.file(f)}\n`);
-    return h.digest("hex");
+    const h = createHash('sha256');
+    for (const f of all) h.update(`${path.relative(this.root, f)}\0${this.file(f)}\n`);
+    return h.digest('hex');
   }
   /** A submodule's uncommitted state: the `git diff HEAD` of its tracked files plus every untracked, not-ignored file by name and content. A suite that reads a file inside the submodule (the renet test vectors) must see an uncommitted edit, which its commit alone cannot. A failed git answers a fresh token, so the unit re-runs rather than carries. */
   private submoduleDirt(dir: string): string {
     const git = (args: string[]): Buffer | null => {
-      const r = spawnSync("git", ["-C", dir, ...args], { maxBuffer: 1 << 28 });
+      const r = spawnSync('git', ['-C', dir, ...args], { maxBuffer: 1 << 28 });
       return r.status === 0 ? r.stdout : null;
     };
-    const diff = git(["diff", "--no-ext-diff", "--no-color", "HEAD"]);
-    const untracked = git(["ls-files", "-o", "--exclude-standard", "-z"]);
+    const diff = git(['diff', '--no-ext-diff', '--no-color', 'HEAD']);
+    const untracked = git(['ls-files', '-o', '--exclude-standard', '-z']);
     if (diff === null || untracked === null)
       return `unreadable:${process.pid}:${Date.now()}:${Math.random()}`;
-    const h = createHash("sha256").update(diff);
-    for (const rel of untracked
-      .toString("utf-8")
-      .split("\0")
-      .filter(Boolean)
-      .sort()) {
+    const h = createHash('sha256').update(diff);
+    for (const rel of untracked.toString('utf-8').split('\0').filter(Boolean).sort()) {
       const abs = path.join(dir, rel);
       h.update(
-        `${rel}\0${fs.existsSync(abs) && fs.statSync(abs).isFile() ? this.file(abs) : ""}\n`,
+        `${rel}\0${fs.existsSync(abs) && fs.statSync(abs).isFile() ? this.file(abs) : ''}\n`
       );
     }
-    return h.digest("hex");
+    return h.digest('hex');
   }
   /**
    * The wide hash: every file a `paths` glob matches (walked from the glob's literal prefix, so untracked files there count too, the over-inclusive direction), a submodule other than the account tree by its checked-out commit plus its uncommitted diff and untracked files (git answers from its index and a working-tree status walk, where walking renet's 1.6 GB would cost every plan), and the child names of each `lists` directory. Refuses as VACUOUS when no file matches.
@@ -231,18 +208,12 @@ class Hasher {
     const lines: string[] = [];
     let files = 0;
     for (const g of roots.paths) {
-      const lit = g.split("/");
+      const lit = g.split('/');
       const cut = lit.findIndex((seg) => /[*?[{]/.test(seg));
-      const prefix = (cut === -1 ? lit : lit.slice(0, cut)).join("/");
+      const prefix = (cut === -1 ? lit : lit.slice(0, cut)).join('/');
       const abs = path.join(this.root, prefix);
-      if (
-        cut === -1 &&
-        g !== ACCOUNT &&
-        fs.existsSync(path.join(abs, ".git"))
-      ) {
-        lines.push(
-          `gitlink\0${g}\0${submoduleHead(abs)}\0${this.submoduleDirt(abs)}`,
-        );
+      if (cut === -1 && g !== ACCOUNT && fs.existsSync(path.join(abs, '.git'))) {
+        lines.push(`gitlink\0${g}\0${submoduleHead(abs)}\0${this.submoduleDirt(abs)}`);
         files++;
         continue;
       }
@@ -257,39 +228,37 @@ class Hasher {
     }
     for (const d of roots.lists) {
       const abs = path.join(this.root, d);
-      const names = fs.existsSync(abs)
-        ? fs.readdirSync(abs).sort()
-        : ["(absent)"];
-      lines.push(`list\0${d}\0${names.join("/")}`);
+      const names = fs.existsSync(abs) ? fs.readdirSync(abs).sort() : ['(absent)'];
+      lines.push(`list\0${d}\0${names.join('/')}`);
     }
     if (files === 0)
       throw new Error(
-        `account-unit-carry: VACUOUS wide roots: ${roots.paths.join(", ")} under ${this.root} matched no file, so a wide unit's hash would cover nothing and carry across any change (a missing submodule or a sparse checkout); refusing to plan`,
+        `account-unit-carry: VACUOUS wide roots: ${roots.paths.join(', ')} under ${this.root} matched no file, so a wide unit's hash would cover nothing and carry across any change (a missing submodule or a sparse checkout); refusing to plan`
       );
     lines.sort((a, b) => Number(a > b) - Number(a < b));
-    return sha([...new Set(lines)].join("\n"));
+    return sha([...new Set(lines)].join('\n'));
   }
 }
 
 /** A submodule's checked-out commit, read from its git directory without running git: `.git` is a file naming the gitdir (or the gitdir itself), HEAD is a sha or a `ref:` resolved through the loose ref or packed-refs. Unreadable state answers a fresh token, so the unit re-runs rather than carries. */
 function submoduleHead(dir: string): string {
   try {
-    const dotgit = path.join(dir, ".git");
+    const dotgit = path.join(dir, '.git');
     let gitdir = dotgit;
     if (fs.statSync(dotgit).isFile()) {
-      const m = /^gitdir:\s*(.+)$/m.exec(fs.readFileSync(dotgit, "utf-8"));
-      if (m === null) throw new Error("no gitdir line");
+      const m = /^gitdir:\s*(.+)$/m.exec(fs.readFileSync(dotgit, 'utf-8'));
+      if (m === null) throw new Error('no gitdir line');
       gitdir = path.resolve(dir, (m[1] as string).trim());
     }
-    const head = fs.readFileSync(path.join(gitdir, "HEAD"), "utf-8").trim();
+    const head = fs.readFileSync(path.join(gitdir, 'HEAD'), 'utf-8').trim();
     const ref = /^ref:\s*(.+)$/.exec(head)?.[1];
     if (ref === undefined) return head;
     const loose = path.join(gitdir, ref);
-    if (fs.existsSync(loose)) return fs.readFileSync(loose, "utf-8").trim();
-    const packed = fs.readFileSync(path.join(gitdir, "packed-refs"), "utf-8");
-    const hit = packed.split("\n").find((l) => l.endsWith(` ${ref}`));
+    if (fs.existsSync(loose)) return fs.readFileSync(loose, 'utf-8').trim();
+    const packed = fs.readFileSync(path.join(gitdir, 'packed-refs'), 'utf-8');
+    const hit = packed.split('\n').find((l) => l.endsWith(` ${ref}`));
     if (hit === undefined) throw new Error(`no ${ref}`);
-    return hit.split(" ")[0] as string;
+    return hit.split(' ')[0] as string;
   } catch {
     return `unreadable:${process.pid}:${Date.now()}:${Math.random()}`;
   }
@@ -306,26 +275,24 @@ export function hashUnits(
   repoRoot: string,
   units: readonly { id: string }[],
   toolFiles: readonly string[] = TOOL_FILES,
-  wideRoots?: WideRoots,
+  wideRoots?: WideRoots
 ): UnitHashes {
   const H = new Hasher(repoRoot);
   const acct = path.join(repoRoot, ACCOUNT);
   const gl: string[] = [`v${CARRY_VERSION}`];
-  for (const f of toolFiles)
-    gl.push(`tool\0${fs.existsSync(f) ? H.file(f) : "absent"}`);
+  for (const f of toolFiles) gl.push(`tool\0${fs.existsSync(f) ? H.file(f) : 'absent'}`);
   for (const f of GLOBAL_FILES) {
     const p = path.join(acct, f);
-    gl.push(`${f}\0${fs.existsSync(p) ? H.file(p) : "absent"}`);
+    gl.push(`${f}\0${fs.existsSync(p) ? H.file(p) : 'absent'}`);
   }
-  for (const d of GLOBAL_DIRS)
-    gl.push(`${d}\0${H.tree([path.join(ACCOUNT, d)])}`);
-  const salt = sha(gl.join("\n"));
+  for (const d of GLOBAL_DIRS) gl.push(`${d}\0${H.tree([path.join(ACCOUNT, d)])}`);
+  const salt = sha(gl.join('\n'));
   let wideHash: string | undefined;
   let sharedHash: string | undefined;
   const hashes = new Map<string, string>();
   const wide: string[] = [];
   for (const unit of units) {
-    const rel = unit.id.replace(/^account-server:/, "");
+    const rel = unit.id.replace(/^account-server:/, '');
     const entry = path.join(acct, rel);
     const seen = new Set<string>();
     const stack = [entry];
@@ -342,28 +309,23 @@ export function hashUnits(
         const reads = FS_READS[path.relative(acct, f)];
         pf = { deps: [], marks: [], shared: false, wide: false, reads };
         if (/\.(ts|tsx|js|mjs)$/.test(f)) {
-          const text = fs.readFileSync(f, "utf-8");
+          const text = fs.readFileSync(f, 'utf-8');
           const code = stripComments(text);
-          if (
-            reads === undefined &&
-            (WIDE_RE.test(code) || DYNAMIC_RE.test(code))
-          )
-            pf.wide = true;
+          if (reads === undefined && (WIDE_RE.test(code) || DYNAMIC_RE.test(code))) pf.wide = true;
           for (const spec of importSpecifiers(text)) {
-            if (spec.startsWith(".")) {
+            if (spec.startsWith('.')) {
               const r = resolveRelative(f, spec);
               if (r === null) pf.marks.push(`unresolved\0${spec}`);
               else pf.deps.push(r);
-            } else if (spec.startsWith("@rediacc/shared")) pf.shared = true;
+            } else if (spec.startsWith('@rediacc/shared')) pf.shared = true;
             // An absolute path names a file outside the closure walk; a bare package is covered by the lockfile in the salt.
-            else if (spec.startsWith("/")) pf.wide = true;
+            else if (spec.startsWith('/')) pf.wide = true;
           }
         }
         H.parsed.set(f, pf);
       }
       if (pf.reads !== undefined) {
-        for (const d of pf.reads)
-          parts.push(`reads\0${d}\0${H.tree([path.join(ACCOUNT, d)])}`);
+        for (const d of pf.reads) parts.push(`reads\0${d}\0${H.tree([path.join(ACCOUNT, d)])}`);
       }
       if (pf.wide) isWide = true;
       if (pf.shared) usesShared = true;
@@ -380,7 +342,7 @@ export function hashUnits(
       parts.push(`wide\0${wideHash}`);
       wide.push(unit.id);
     }
-    hashes.set(unit.id, sha(parts.join("\n")));
+    hashes.set(unit.id, sha(parts.join('\n')));
   }
   return { salt, hashes, wide };
 }
@@ -390,14 +352,11 @@ interface Store {
   passed: Record<string, string>;
 }
 
-const cacheDir = (root: string): string =>
-  path.join(root, ".ci", "cache", "account-units");
+const cacheDir = (root: string): string => path.join(root, '.ci', 'cache', 'account-units');
 
 function readStore(root: string): Store | null {
   try {
-    return JSON.parse(
-      fs.readFileSync(path.join(cacheDir(root), "passed.json"), "utf-8"),
-    ) as Store;
+    return JSON.parse(fs.readFileSync(path.join(cacheDir(root), 'passed.json'), 'utf-8')) as Store;
   } catch {
     return null;
   }
@@ -411,12 +370,10 @@ export interface Plan {
 }
 
 export function planFrom(current: UnitHashes, store: Store | null): Plan {
-  const usable =
-    store !== null && store.salt === current.salt ? store.passed : {};
+  const usable = store !== null && store.salt === current.salt ? store.passed : {};
   const run: string[] = [];
   const carried: string[] = [];
-  for (const [id, h] of current.hashes)
-    (usable[id] === h ? carried : run).push(id);
+  for (const [id, h] of current.hashes) (usable[id] === h ? carried : run).push(id);
   return {
     run,
     carried,
@@ -429,17 +386,14 @@ export async function plan(repoRoot: string): Promise<Plan> {
   const units = await accountServerUnits(repoRoot);
   const p = planFrom(hashUnits(repoRoot, units), readStore(repoRoot));
   fs.mkdirSync(cacheDir(repoRoot), { recursive: true });
-  fs.writeFileSync(
-    path.join(cacheDir(repoRoot), "pending.json"),
-    JSON.stringify(p),
-  );
+  fs.writeFileSync(path.join(cacheDir(repoRoot), 'pending.json'), JSON.stringify(p));
   return p;
 }
 
 /** Merge the units the last `plan` ran into the passed store; call only after the run exited 0. */
 export function record(repoRoot: string): number {
   const pending = JSON.parse(
-    fs.readFileSync(path.join(cacheDir(repoRoot), "pending.json"), "utf-8"),
+    fs.readFileSync(path.join(cacheDir(repoRoot), 'pending.json'), 'utf-8')
   ) as Plan;
   const old = readStore(repoRoot);
   const base = old !== null && old.salt === pending.salt ? old.passed : {};
@@ -448,8 +402,8 @@ export function record(repoRoot: string): number {
   for (const [id, h] of Object.entries(base)) if (live.has(id)) passed[id] = h;
   for (const id of pending.run) passed[id] = pending.hashes[id] as string;
   fs.writeFileSync(
-    path.join(cacheDir(repoRoot), "passed.json"),
-    JSON.stringify({ salt: pending.salt, passed }),
+    path.join(cacheDir(repoRoot), 'passed.json'),
+    JSON.stringify({ salt: pending.salt, passed })
   );
   return Object.keys(passed).length;
 }
@@ -464,7 +418,7 @@ export function accountUnitCarryCounted(): {
   failures: number;
   assertions: number;
 } {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "acct-carry-"));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'acct-carry-'));
   const w = (rel: string, body: string): void => {
     fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     fs.writeFileSync(path.join(root, rel), body);
@@ -473,157 +427,123 @@ export function accountUnitCarryCounted(): {
   let assertions = 0;
   const check = (ok: boolean, what: string): void => {
     assertions++;
-    process.stdout.write(`${ok ? "ok  " : "FAIL"} ${what}\n`);
+    process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${what}\n`);
     if (!ok) bad++;
   };
   const A = `${ACCOUNT}/`;
-  w(`${A}package.json`, "{}");
-  w(`${A}package-lock.json`, "{}");
-  w(`${A}vitest.config.ts`, "x");
-  w(`${A}tests/integration/setup/global-setup.ts`, "g");
-  w(`${A}src/x.ts`, "export const x = 1;");
+  w(`${A}package.json`, '{}');
+  w(`${A}package-lock.json`, '{}');
+  w(`${A}vitest.config.ts`, 'x');
+  w(`${A}tests/integration/setup/global-setup.ts`, 'g');
+  w(`${A}src/x.ts`, 'export const x = 1;');
   w(`${A}src/y.ts`, "import { z } from './z'; export const y = z;");
-  w(`${A}src/z.ts`, "export const z = 2;");
-  w(
-    `${A}tests/unit/a.test.ts`,
-    "import { x } from '../../src/x'; test('a', () => x);",
-  );
-  w(
-    `${A}tests/unit/b.test.ts`,
-    "import { y } from '../../src/y'; test('b', () => y);",
-  );
-  w(
-    `${A}tests/unit/s.test.ts`,
-    "import { q } from '@rediacc/shared'; test('s', () => q);",
-  );
+  w(`${A}src/z.ts`, 'export const z = 2;');
+  w(`${A}tests/unit/a.test.ts`, "import { x } from '../../src/x'; test('a', () => x);");
+  w(`${A}tests/unit/b.test.ts`, "import { y } from '../../src/y'; test('b', () => y);");
+  w(`${A}tests/unit/s.test.ts`, "import { q } from '@rediacc/shared'; test('s', () => q);");
   w(
     `${A}tests/unit/w.test.ts`,
-    "import { readFileSync } from 'node:fs'; test('w', () => readFileSync('x'));",
+    "import { readFileSync } from 'node:fs'; test('w', () => readFileSync('x'));"
   );
-  w("workers/account/wrangler.toml", "a");
-  w(
-    `${A}src/db/migrate.ts`,
-    "export const m = () => process.cwd() + '/drizzle';",
-  );
-  w(`${A}drizzle/0001.sql`, "create table t;");
-  w(
-    `${A}tests/unit/m.test.ts`,
-    "import { m } from '../../src/db/migrate'; test('m', () => m);",
-  );
-  w("packages/shared/dist/index.js", "s1");
+  w('workers/account/wrangler.toml', 'a');
+  w(`${A}src/db/migrate.ts`, "export const m = () => process.cwd() + '/drizzle';");
+  w(`${A}drizzle/0001.sql`, 'create table t;');
+  w(`${A}tests/unit/m.test.ts`, "import { m } from '../../src/db/migrate'; test('m', () => m);");
+  w('packages/shared/dist/index.js', 's1');
   w(
     LOCK_REL,
     JSON.stringify([
       {
         id: GATE_ID,
         paths: [
-          ".ci/rediacc_ci/m.py",
-          "packages/cli/src/i18n/locales/**",
-          "packages/shared/**",
+          '.ci/rediacc_ci/m.py',
+          'packages/cli/src/i18n/locales/**',
+          'packages/shared/**',
           ACCOUNT,
-          "private/renet",
-          "workers/**",
+          'private/renet',
+          'workers/**',
         ],
-        lists: [".ci"],
+        lists: ['.ci'],
       },
-    ]),
+    ])
   );
   const units = [
-    { id: "account-server:tests/unit/a.test.ts" },
-    { id: "account-server:tests/unit/b.test.ts" },
-    { id: "account-server:tests/unit/s.test.ts" },
-    { id: "account-server:tests/unit/w.test.ts" },
-    { id: "account-server:tests/unit/m.test.ts" },
+    { id: 'account-server:tests/unit/a.test.ts' },
+    { id: 'account-server:tests/unit/b.test.ts' },
+    { id: 'account-server:tests/unit/s.test.ts' },
+    { id: 'account-server:tests/unit/w.test.ts' },
+    { id: 'account-server:tests/unit/m.test.ts' },
   ];
-  const short = (id: string): string => path.basename(id, ".test.ts");
+  const short = (id: string): string => path.basename(id, '.test.ts');
   const moved = (before: UnitHashes, after: UnitHashes): string =>
     units
       .filter((u) => before.hashes.get(u.id) !== after.hashes.get(u.id))
       .map((u) => short(u.id))
-      .join(",");
+      .join(',');
   // The wide unit `w` covers the whole account tree, so it moves with any change under it by design; the claims below name the OTHER units.
   const base = hashUnits(root, units);
   check(
-    base.wide.length === 1 && base.wide[0]?.endsWith("w.test.ts") === true,
-    "only the fs-reading unit is wide",
+    base.wide.length === 1 && base.wide[0]?.endsWith('w.test.ts') === true,
+    'only the fs-reading unit is wide'
   );
-  check(
-    moved(base, hashUnits(root, units)) === "",
-    "CONTROL: no change, no hash moves",
-  );
-  w(
-    `${A}tests/unit/a.test.ts`,
-    "import { x } from '../../src/x'; test('a2', () => x);",
-  );
+  check(moved(base, hashUnits(root, units)) === '', 'CONTROL: no change, no hash moves');
+  w(`${A}tests/unit/a.test.ts`, "import { x } from '../../src/x'; test('a2', () => x);");
   const c1 = hashUnits(root, units);
   check(
-    moved(base, c1) === "a,w",
-    "touching one test file moves only that unit (and the wide one)",
+    moved(base, c1) === 'a,w',
+    'touching one test file moves only that unit (and the wide one)'
   );
-  w(`${A}src/z.ts`, "export const z = 3;");
+  w(`${A}src/z.ts`, 'export const z = 3;');
   const c2 = hashUnits(root, units);
   check(
-    moved(c1, c2) === "b,w",
-    "a transitive source file (z, behind y) moves only its dependent b",
+    moved(c1, c2) === 'b,w',
+    'a transitive source file (z, behind y) moves only its dependent b'
   );
-  w(`${A}src/x.ts`, "export const x = 9;");
+  w(`${A}src/x.ts`, 'export const x = 9;');
   const c3 = hashUnits(root, units);
-  check(
-    moved(c2, c3) === "a,w",
-    "a source file moves every unit that imports it",
-  );
-  w("packages/shared/dist/index.js", "s2");
+  check(moved(c2, c3) === 'a,w', 'a source file moves every unit that imports it');
+  w('packages/shared/dist/index.js', 's2');
   const c4 = hashUnits(root, units);
   check(
-    moved(c3, c4) === "s,w",
-    "a shared build change moves the shared importer and the wide unit",
+    moved(c3, c4) === 's,w',
+    'a shared build change moves the shared importer and the wide unit'
   );
-  w("workers/account/wrangler.toml", "b");
+  w('workers/account/wrangler.toml', 'b');
   const c5 = hashUnits(root, units);
-  check(
-    moved(c4, c5) === "w",
-    "a file outside every closure moves only the wide unit",
-  );
-  w(`${A}drizzle/0001.sql`, "create table t2;");
+  check(moved(c4, c5) === 'w', 'a file outside every closure moves only the wide unit');
+  w(`${A}drizzle/0001.sql`, 'create table t2;');
   const c6 = hashUnits(root, units);
   check(
-    moved(c5, c6) === "w,m",
-    "a declared reader (migrate.ts -> drizzle) moves with its directory, not wide",
+    moved(c5, c6) === 'w,m',
+    'a declared reader (migrate.ts -> drizzle) moves with its directory, not wide'
   );
   check(
-    !c6.wide.some((id) => id.endsWith("m.test.ts")),
-    "a unit behind a declared reader is not wide",
+    !c6.wide.some((id) => id.endsWith('m.test.ts')),
+    'a unit behind a declared reader is not wide'
   );
   w(`${A}package-lock.json`, '{"a":1}');
-  check(
-    hashUnits(root, units).salt !== c6.salt,
-    "a global input re-keys the store",
-  );
+  check(hashUnits(root, units).salt !== c6.salt, 'a global input re-keys the store');
   const cur = hashUnits(root, units);
   const store = { salt: cur.salt, passed: Object.fromEntries(cur.hashes) };
   const p1 = planFrom(cur, store);
   check(
     p1.run.length === 0 && p1.carried.length === 5,
-    "CONTROL: an unchanged tree carries all units",
+    'CONTROL: an unchanged tree carries all units'
   );
-  w("unrelated/readme.md", "x");
+  w('unrelated/readme.md', 'x');
   check(
     planFrom(hashUnits(root, units), store).run.length === 0,
-    "an unrelated file carries all units",
+    'an unrelated file carries all units'
   );
-  w(
-    `${A}tests/unit/b.test.ts`,
-    "import { y } from '../../src/y'; test('b3', () => y);",
-  );
+  w(`${A}tests/unit/b.test.ts`, "import { y } from '../../src/y'; test('b3', () => y);");
   const p2 = planFrom(hashUnits(root, units), store);
   check(
-    p2.run.map(short).join() === "b,w" && p2.carried.length === 3,
-    "one changed test file re-runs it and the wide unit, carries the rest",
+    p2.run.map(short).join() === 'b,w' && p2.carried.length === 3,
+    'one changed test file re-runs it and the wide unit, carries the rest'
   );
   check(
-    planFrom(hashUnits(root, units), { ...store, salt: "other" }).run.length ===
-      5,
-    "another salt carries nothing",
+    planFrom(hashUnits(root, units), { ...store, salt: 'other' }).run.length === 5,
+    'another salt carries nothing'
   );
   // Review 2159714a.2/.3: a `//` inside a string is no comment, and a dependency static imports cannot name makes the unit wide.
   const isWide = (rel: string, body: string): boolean => {
@@ -631,148 +551,136 @@ export function accountUnitCarryCounted(): {
     return hashUnits(root, [{ id: `account-server:${rel}` }]).wide.length === 1;
   };
   check(
-    isWide("tests/unit/sl.test.ts", "const s = 'a//b'; readFileSync(p);") &&
-      isWide("tests/unit/tl.test.ts", "const u = `http://x`; readFileSync(p);"),
-    "a reader after a string holding `//` is still seen, so the unit is wide",
+    isWide('tests/unit/sl.test.ts', "const s = 'a//b'; readFileSync(p);") &&
+      isWide('tests/unit/tl.test.ts', 'const u = `http://x`; readFileSync(p);'),
+    'a reader after a string holding `//` is still seen, so the unit is wide'
   );
   check(
-    !isWide(
-      "tests/unit/cm.test.ts",
-      "// readFileSync(p) is described here\nexport const c = 1;",
-    ),
-    "CONTROL: a reader named only in a comment does not make the unit wide",
+    !isWide('tests/unit/cm.test.ts', '// readFileSync(p) is described here\nexport const c = 1;'),
+    'CONTROL: a reader named only in a comment does not make the unit wide'
   );
   check(
-    isWide("tests/unit/dy.test.ts", "const m = await import(spec);") &&
-      isWide("tests/unit/ab.test.ts", "import { q } from '/abs/q';"),
-    "a dynamic import of a non-literal, and an absolute specifier, make the unit wide",
+    isWide('tests/unit/dy.test.ts', 'const m = await import(spec);') &&
+      isWide('tests/unit/ab.test.ts', "import { q } from '/abs/q';"),
+    'a dynamic import of a non-literal, and an absolute specifier, make the unit wide'
   );
   check(
-    !isWide("tests/unit/lit.test.ts", "const m = await import('../../src/x');"),
-    "CONTROL: a literal dynamic import is followed, not wide",
+    !isWide('tests/unit/lit.test.ts', "const m = await import('../../src/x');"),
+    'CONTROL: a literal dynamic import is followed, not wide'
   );
   // Review 2159714a.1: the tool's own source is a global input, so a change to the carry logic re-keys the store.
-  const tool = path.join(root, "tool.ts");
-  fs.writeFileSync(tool, "v1");
+  const tool = path.join(root, 'tool.ts');
+  fs.writeFileSync(tool, 'v1');
   const saltA = hashUnits(root, units, [tool]).salt;
-  fs.writeFileSync(tool, "v2");
+  fs.writeFileSync(tool, 'v2');
   check(
     hashUnits(root, units, [tool]).salt !== saltA,
-    "a change to the tool's own source re-keys the store",
+    "a change to the tool's own source re-keys the store"
   );
   // The wide roots' walk must find files: an empty one is refused as VACUOUS, never hashed as the empty set.
-  const wideUnit = [{ id: "account-server:tests/unit/w.test.ts" }];
+  const wideUnit = [{ id: 'account-server:tests/unit/w.test.ts' }];
   const wideId = wideUnit[0].id;
   const thrown = (f: () => unknown): string => {
     try {
       f();
-      return "";
+      return '';
     } catch (e) {
       return String(e);
     }
   };
   check(
-    thrown(() =>
-      hashUnits(root, wideUnit, [], { paths: ["no-such-root/**"], lists: [] }),
-    ).includes("VACUOUS"),
-    "a wide unit whose wide roots walk to zero files is refused as VACUOUS",
+    thrown(() => hashUnits(root, wideUnit, [], { paths: ['no-such-root/**'], lists: [] })).includes(
+      'VACUOUS'
+    ),
+    'a wide unit whose wide roots walk to zero files is refused as VACUOUS'
   );
   check(
     hashUnits(root, wideUnit, []).wide.length === 1,
-    "CONTROL: the same wide unit over the lock fixture wide roots hashes",
+    'CONTROL: the same wide unit over the lock fixture wide roots hashes'
   );
   // The wide roots are the gate's lock entry: its globs, a file it names, a submodule by its commit, and its listed directories.
-  w(".ci/rediacc_ci/m.py", "v1");
-  w(".ci/rediacc_ci/other.py", "x");
-  w("packages/cli/src/i18n/locales/en/cli.json", "{}");
-  w("private/renet/pkg/v.json", "1");
+  w('.ci/rediacc_ci/m.py', 'v1');
+  w('.ci/rediacc_ci/other.py', 'x');
+  w('packages/cli/src/i18n/locales/en/cli.json', '{}');
+  w('private/renet/pkg/v.json', '1');
   const rg = (...args: string[]): void => {
     const r = spawnSync(
-      "git",
+      'git',
       [
-        "-C",
-        path.join(root, "private/renet"),
-        "-c",
-        "user.name=t",
-        "-c",
-        "user.email=t@t",
+        '-C',
+        path.join(root, 'private/renet'),
+        '-c',
+        'user.name=t',
+        '-c',
+        'user.email=t@t',
         ...args,
       ],
-      { stdio: "ignore" },
+      { stdio: 'ignore' }
     );
     check(
       r.status === 0,
-      `CONTROL: the fixture submodule's git ${args[0]} succeeds, so submoduleDirt is exercised`,
+      `CONTROL: the fixture submodule's git ${args[0]} succeeds, so submoduleDirt is exercised`
     );
   };
-  rg("init", "-q");
-  rg("add", ".");
-  rg("commit", "-q", "-m", "one");
-  const h = (): string | undefined =>
-    hashUnits(root, wideUnit, []).hashes.get(wideId);
+  rg('init', '-q');
+  rg('add', '.');
+  rg('commit', '-q', '-m', 'one');
+  const h = (): string | undefined => hashUnits(root, wideUnit, []).hashes.get(wideId);
   const step = (what: string, change: () => void, moves: boolean): void => {
     const before = h();
     change();
     check((h() !== before) === moves, what);
   };
   step(
-    "a file the lock entry names moves the wide unit",
-    () => w(".ci/rediacc_ci/m.py", "v2"),
-    true,
+    'a file the lock entry names moves the wide unit',
+    () => w('.ci/rediacc_ci/m.py', 'v2'),
+    true
   );
   step(
-    "CONTROL: a sibling of a named file is not covered by it",
-    () => w(".ci/rediacc_ci/other.py", "y"),
-    false,
+    'CONTROL: a sibling of a named file is not covered by it',
+    () => w('.ci/rediacc_ci/other.py', 'y'),
+    false
   );
   step(
-    "a file under a lock glob moves the wide unit",
-    () => w("packages/cli/src/i18n/locales/en/cli.json", '{"a":1}'),
-    true,
+    'a file under a lock glob moves the wide unit',
+    () => w('packages/cli/src/i18n/locales/en/cli.json', '{"a":1}'),
+    true
   );
   step(
-    "CONTROL: a file outside every glob carries",
-    () => w("packages/cli/src/other.ts", "x"),
-    false,
+    'CONTROL: a file outside every glob carries',
+    () => w('packages/cli/src/other.ts', 'x'),
+    false
   );
   step(
-    "a new commit in a declared submodule moves the wide unit",
+    'a new commit in a declared submodule moves the wide unit',
     () => {
-      w("private/renet/pkg/c.json", "c");
-      rg("add", ".");
-      rg("commit", "-q", "-m", "two");
+      w('private/renet/pkg/c.json', 'c');
+      rg('add', '.');
+      rg('commit', '-q', '-m', 'two');
     },
-    true,
+    true
   );
-  step(
-    "CONTROL: re-reading an unchanged submodule carries",
-    () => undefined,
-    false,
-  );
+  step('CONTROL: re-reading an unchanged submodule carries', () => undefined, false);
   step(
     "an uncommitted edit to a submodule's tracked file moves the wide unit",
-    () => w("private/renet/pkg/v.json", "2"),
-    true,
+    () => w('private/renet/pkg/v.json', '2'),
+    true
   );
   step(
-    "an untracked file in a submodule moves the wide unit",
-    () => w("private/renet/pkg/new.json", "n"),
-    true,
+    'an untracked file in a submodule moves the wide unit',
+    () => w('private/renet/pkg/new.json', 'n'),
+    true
   );
   step(
-    "an edit to an untracked submodule file moves the wide unit",
-    () => w("private/renet/pkg/new.json", "n2"),
-    true,
+    'an edit to an untracked submodule file moves the wide unit',
+    () => w('private/renet/pkg/new.json', 'n2'),
+    true
   );
-  step(
-    "a new name in a listed directory moves the wide unit",
-    () => w(".ci/new.txt", "n"),
-    true,
-  );
+  step('a new name in a listed directory moves the wide unit', () => w('.ci/new.txt', 'n'), true);
   fs.rmSync(path.join(root, LOCK_REL));
   check(
     thrown(() => hashUnits(root, wideUnit, [])).includes(GATE_ID),
-    "a lock without the gate entry is refused, naming the gate, never hashed as nothing",
+    'a lock without the gate entry is refused, naming the gate, never hashed as nothing'
   );
   fs.rmSync(root, { recursive: true, force: true });
   return { failures: bad, assertions };
@@ -782,25 +690,18 @@ if (
   process.argv[1] !== undefined &&
   fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
 ) {
-  const root = path.resolve(
-    path.dirname(fileURLToPath(import.meta.url)),
-    "..",
-    "..",
-  );
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
   const cmd = process.argv[2];
-  if (cmd === "--selftest") process.exit(accountUnitCarrySelftest());
-  else if (cmd === "plan") {
+  if (cmd === '--selftest') process.exit(accountUnitCarrySelftest());
+  else if (cmd === 'plan') {
     plan(root).then((p) => {
       process.stdout.write(
-        `${JSON.stringify({ run: p.run, carried: p.carried.length, total: p.run.length + p.carried.length })}\n`,
+        `${JSON.stringify({ run: p.run, carried: p.carried.length, total: p.run.length + p.carried.length })}\n`
       );
     });
-  } else if (cmd === "record")
-    process.stdout.write(`recorded ${record(root)} unit(s)\n`);
+  } else if (cmd === 'record') process.stdout.write(`recorded ${record(root)} unit(s)\n`);
   else {
-    process.stderr.write(
-      "usage: account-unit-carry.ts plan|record|--selftest\n",
-    );
+    process.stderr.write('usage: account-unit-carry.ts plan|record|--selftest\n');
     process.exit(2);
   }
 }
