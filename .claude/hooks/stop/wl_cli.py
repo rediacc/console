@@ -2560,7 +2560,8 @@ def _migrate_cli(argv):
         if not cands:
             print("migrate --all: no idle session has remaining work; nothing moved")
             return
-        total_moved, plan_paths, adopted = 0, [], 0
+        total_moved, adopted = 0, 0
+        plan_paths: list[str] = []
         for c in cands:
             prev = c["prefix"]
             try:
