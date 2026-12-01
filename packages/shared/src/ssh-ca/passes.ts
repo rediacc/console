@@ -193,3 +193,54 @@ export async function openAuthoritySeal(
     seed.fill(0);
   }
 }
+
+/** An admin the authority is sealed to. */
+export interface AuthoritySealTarget {
+  userId: string;
+  spki: string;
+  memberKeyGeneration: number;
+}
+
+/**
+ * Open an authority seal and, in the same step, seal the authority to more admins (a new admin, or
+ * one who replaced their member key). The seed exists unwrapped only inside this call. Returns the
+ * non-extractable signing key and one seal per target.
+ */
+export async function resealAuthority(
+  sealed: string,
+  memberPrivateKey: CryptoKey,
+  ctx: AuthoritySealContext,
+  targets: readonly AuthoritySealTarget[]
+): Promise<{
+  signer: CryptoKey;
+  seals: { userId: string; memberKeyGeneration: number; sealedPrivateKey: string }[];
+}> {
+  const seed = await cekHandoffDecrypt(
+    JSON.parse(sealed) as CekHandoffBlob,
+    memberPrivateKey,
+    authoritySealBinding(ctx)
+  );
+  try {
+    const seals = [];
+    for (const t of targets) {
+      const blob = await cekHandoffEncrypt(
+        seed,
+        await importMemberPublicKey(t.spki),
+        authoritySealBinding({
+          storeId: ctx.storeId,
+          userId: t.userId,
+          authorityGeneration: ctx.authorityGeneration,
+          memberKeyGeneration: t.memberKeyGeneration,
+        })
+      );
+      seals.push({
+        userId: t.userId,
+        memberKeyGeneration: t.memberKeyGeneration,
+        sealedPrivateKey: JSON.stringify(blob),
+      });
+    }
+    return { signer: await importEd25519Seed(seed), seals };
+  } finally {
+    seed.fill(0);
+  }
+}

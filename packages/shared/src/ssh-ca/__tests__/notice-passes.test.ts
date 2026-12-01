@@ -16,6 +16,7 @@ import {
   passWindows,
   presignPasses,
   readAuthorityNotice,
+  resealAuthority,
   sealAuthorityToAdmin,
   signAuthorityNotice,
   verifyAuthorityNotice,
@@ -236,6 +237,52 @@ describe('presignPasses and the authority seal', () => {
     ).rejects.toThrow();
     await expect(
       openAuthoritySeal(sealed, admin.privateKey, { ...ctx, userId: 'admin-2' })
+    ).rejects.toThrow();
+  });
+
+  it('resealAuthority opens a seal and seals the same authority to another admin', async () => {
+    const authority = await generateEd25519KeyPair(true);
+    const admin = await generateMemberKeyPair();
+    const second = await generateMemberKeyPair();
+    const ctx = {
+      storeId: 's-1',
+      userId: 'admin-1',
+      authorityGeneration: 3,
+      memberKeyGeneration: 1,
+    };
+    const sealed = await sealAuthorityToAdmin(authority.privateKey, admin.spki, ctx);
+    const { signer, seals } = await resealAuthority(sealed, admin.privateKey, ctx, [
+      { userId: 'admin-2', spki: second.spki, memberKeyGeneration: 4 },
+    ]);
+    expect(signer.extractable).toBe(false);
+    expect(seals.map((s) => [s.userId, s.memberKeyGeneration])).toEqual([['admin-2', 4]]);
+    const reopened = await openAuthoritySeal(seals[0].sealedPrivateKey, second.privateKey, {
+      storeId: 's-1',
+      userId: 'admin-2',
+      authorityGeneration: 3,
+      memberKeyGeneration: 4,
+    });
+    const member = await generateEd25519KeyPair();
+    const [pass] = await presignPasses({
+      authorityPrivateKey: reopened,
+      authorityPublicKey: authority.publicKey,
+      windows: passWindows(new Date(), 1).slice(0, 1),
+      keys: [
+        {
+          passKeyId: 'k',
+          kind: 'member',
+          principal: 'member:u',
+          publicKey: formatPublicKeyLine(member.publicKey),
+        },
+      ],
+    });
+    await expect(parseCertificate(pass.certificate, authority.publicKey)).resolves.toBeTruthy();
+    await expect(
+      openAuthoritySeal(seals[0].sealedPrivateKey, admin.privateKey, {
+        ...ctx,
+        userId: 'admin-2',
+        memberKeyGeneration: 4,
+      })
     ).rejects.toThrow();
   });
 });
