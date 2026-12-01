@@ -5,14 +5,13 @@
  */
 
 import {
-  cekHandoffEncrypt,
   exportAesKey,
-  fromBase64,
   generateCek,
 } from '@rediacc/shared/config-crypto';
 import { describe, expect, it } from 'vitest';
 import { serveCrypto } from '../crypto.js';
 import { type SessionPrincipal, SessionStore } from '../sessions.js';
+import { sealToOffer } from './grant-fixture.js';
 
 const asTeam = (teamId: string | null): SessionPrincipal => ({
   orgId: 'org-1',
@@ -24,28 +23,15 @@ const asTeam = (teamId: string | null): SessionPrincipal => ({
 const TEAM_A = asTeam('team-a');
 const TEAM_B = asTeam('team-b');
 
-function toArrayBuffer(data: Uint8Array): ArrayBuffer {
-  const copy = new Uint8Array(data.byteLength);
-  copy.set(data);
-  return copy.buffer;
-}
-
 async function grant(sessions: SessionStore, who: SessionPrincipal): Promise<string> {
-  const { sessionId, publicKey } = await sessions.open(
+  const { sessionId, offer } = await sessions.open(
     who,
     serveCrypto.generateEphemeralKeyPair,
     serveCrypto.exportPublicKey
   );
-  const executorKey = await crypto.subtle.importKey(
-    'spki',
-    toArrayBuffer(fromBase64(publicKey)),
-    { name: 'X25519' },
-    false,
-    []
-  );
   await sessions.grantCek(
     sessionId,
-    await cekHandoffEncrypt(await exportAesKey(await generateCek()), executorKey),
+    await sealToOffer(await exportAesKey(await generateCek()), offer),
     who
   );
   return sessionId;

@@ -201,6 +201,7 @@ describe('repo cat through the executor', () => {
       runCommandThroughProxy('repo cat', parsed, {
         baseUrl,
         getToken: () => Promise.resolve(OWNER_TOKEN),
+        getOrgId: () => Promise.resolve('org-1'),
         contractVersion: CLI_CONTRACT_VERSION,
         getCek: () => Promise.resolve(cek),
       })

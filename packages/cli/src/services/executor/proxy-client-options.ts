@@ -23,6 +23,12 @@ export interface ProxyClientOptions {
    * one granted per session. A daemon derives its own and is never sent one.
    */
   getCek?: () => Promise<CryptoKey>;
+  /**
+   * The organization of this login, from the stored token. A container grant verifies the
+   * executor's signed session offer against it and binds the sealed key to it; a grant without it
+   * is refused (EXECUTOR_IDENTITY_ORG_UNKNOWN).
+   */
+  getOrgId?: () => Promise<string | undefined>;
   /** Test seams: the poll pacing and the ticket store (`null` writes no ticket). */
   sleep?: (ms: number) => Promise<void>;
   random?: () => number;

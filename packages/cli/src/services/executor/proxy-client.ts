@@ -34,7 +34,15 @@ import {
   type StreamLine,
   StreamLineSchema,
 } from '@rediacc/shared/cli-contract/wire';
-import { cekHandoffEncrypt, exportAesKey, fromBase64 } from '@rediacc/shared/config-crypto';
+import {
+  cekHandoffEncrypt,
+  ExecutorIdentityError,
+  executorSessionBinding,
+  executorTargetForHost,
+  exportAesKey,
+  fromBase64,
+  verifyExecutorSessionOffer,
+} from '@rediacc/shared/config-crypto';
 import { VERSION } from '../../version.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { TicketStore } from '../jobs/ticket-store.js';
@@ -113,6 +121,7 @@ export class ProxyClient {
   private readonly fetchImpl: typeof fetch;
   private readonly timeoutMs: number;
   private readonly getCek: (() => Promise<CryptoKey>) | undefined;
+  private readonly getOrgId: (() => Promise<string | undefined>) | undefined;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly random: () => number;
   private readonly lostBudgetMs: number;
@@ -126,6 +135,7 @@ export class ProxyClient {
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
     this.timeoutMs = options.timeoutMs ?? proxyRequestTimeoutMs();
     this.getCek = options.getCek;
+    this.getOrgId = options.getOrgId;
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     this.random = options.random ?? Math.random;
     this.lostBudgetMs = options.lostBudgetMs ?? PROXY_LOST_BUDGET_MS;
@@ -190,21 +200,49 @@ export class ProxyClient {
     const getCek = this.getCek;
     if (info.mode !== 'container' || !getCek) return { mode: 'daemon' };
 
+    // The org is this login's own record, never the executor's or the account server's word for it.
+    const orgId = await this.getOrgId?.();
+    if (!orgId) {
+      throw new ExecutorIdentityError(
+        'Granting the config key to a container executor needs the organization of this login, and the stored login names none. Run "rdc auth login", then retry.',
+        'EXECUTOR_IDENTITY_ORG_UNKNOWN'
+      );
+    }
+    const target = executorTargetForHost(new URL(this.baseUrl).host);
+
     const opened = await this.post(PROXY_ROUTES.session, {});
     if (!opened.ok) throw new Error(await describeProxyFailure(opened));
-    const { sessionId, publicKey } = (await opened.json()) as {
-      sessionId: string;
-      publicKey: string;
-    };
+    const body = (await opened.json().catch(() => null)) as {
+      sessionId?: unknown;
+      offer?: unknown;
+    } | null;
+    if (typeof body?.sessionId !== 'string') {
+      throw new ExecutorIdentityError(
+        'The executor returned a malformed session.',
+        'EXECUTOR_IDENTITY_MALFORMED'
+      );
+    }
+    const sessionId = body.sessionId;
 
+    // Seal only to a key the executor identity signed for this session, org and target (shared executor-identity.ts): a key substituted on the way is refused here, before the CEK is read.
+    const { claims } = await verifyExecutorSessionOffer(body.offer, {
+      sessionId,
+      orgId,
+      target,
+      now: Date.now(),
+    });
     const executorKey = await crypto.subtle.importKey(
       'spki',
-      toArrayBuffer(fromBase64(publicKey)),
+      toArrayBuffer(fromBase64(claims.ephemeralPub)),
       { name: 'X25519' },
       false,
       []
     );
-    const sealed = await cekHandoffEncrypt(await exportAesKey(await getCek()), executorKey);
+    const sealed = await cekHandoffEncrypt(
+      await exportAesKey(await getCek()),
+      executorKey,
+      executorSessionBinding({ sessionId, orgId, target: claims.target })
+    );
 
     const granted = await this.post(PROXY_ROUTES.sessionCek(sessionId), sealed);
     if (!granted.ok) throw new Error(await describeProxyFailure(granted));

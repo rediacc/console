@@ -3,11 +3,13 @@
  * readable message and, when the error carries one, a machine-readable code. Every route of
  * server.ts and the routes it lends its helpers to (job, AI, MCP call) answer through it.
  */
+
+import { ExecutorIdentityError } from '@rediacc/shared/config-crypto';
 import { InvalidJobIdError } from '../executor/job-client.js';
 import { AuthError } from './auth.js';
 import { CommandRejected } from './command-dispatch.js';
 import { PolicyDenied } from './policy.js';
-import { ConfigStoreError, SessionError } from './sessions.js';
+import { ConfigStoreError, GrantRefusedError, SessionError } from './sessions.js';
 
 /** A refusal's reason followed by the step past it, when the decision names one (D21). */
 function decisionMessage(error: PolicyDenied): string {
@@ -19,9 +21,25 @@ function decisionMessage(error: PolicyDenied): string {
   return error.message;
 }
 
+/**
+ * The session-identity refusals: an executor with no usable identity key cannot open a session any
+ * client would trust (503), and a grant blob not bound to its session is refused (400); both coded.
+ */
+function identityRefusal(
+  error: unknown
+): { status: 400 | 503; message: string; code: string } | undefined {
+  if (error instanceof ExecutorIdentityError) {
+    return { status: 503, message: error.message, code: error.code };
+  }
+  if (error instanceof GrantRefusedError) {
+    return { status: 400, message: error.message, code: error.code };
+  }
+  return undefined;
+}
+
 /** Turn any thrown value into an HTTP status plus a message worth reading. */
 export function statusFor(error: unknown): {
-  status: 400 | 401 | 403 | 404 | 500 | 502;
+  status: 400 | 401 | 403 | 404 | 500 | 502 | 503;
   message: string;
   code?: string;
 } {
@@ -42,6 +60,8 @@ export function statusFor(error: unknown): {
       ...(error.code ? { code: error.code } : {}),
     };
   }
+  const identity = identityRefusal(error);
+  if (identity) return identity;
   if (error instanceof CommandRejected) return { status: 400, message: error.message };
   // A job id the machine (or an untrusted re-attach client) made up: refused before it reaches a shell, and reported as a bad request, not a server fault.
   if (error instanceof InvalidJobIdError) return { status: 400, message: error.message };

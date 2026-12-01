@@ -30,12 +30,15 @@ import { serve } from '@hono/node-server';
 import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import {
   cekHandoffEncrypt,
+  executorSessionBinding,
   exportAesKey,
-  fromBase64,
   generateCek,
+  type SignedSessionOffer,
+  verifyExecutorSessionOffer,
 } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { offerKey, sealToOffer } from './grant-fixture.js';
 
 // The dispatched command runs the real CLI, which would otherwise read the developer's own config from disk. This is the config the EXECUTOR holds.
 vi.mock('../../config/network-id-discovery.js', async (importOriginal) => ({
@@ -406,22 +409,22 @@ describe('proxy loopback', () => {
       headers: { authorization: `Bearer ${OWNER_TOKEN}` },
     });
     expect(open.status).toBe(200);
-    const { sessionId, publicKey } = (await open.json()) as {
-      sessionId: string;
-      publicKey: string;
-    };
+    const opened = (await open.json()) as { sessionId: string; offer: SignedSessionOffer };
+    // The bare key is not on the wire: the only key to seal to is inside the signed offer.
+    expect(Object.keys(opened).sort((a, b) => a.localeCompare(b))).toEqual(['offer', 'sessionId']);
+    const { sessionId, offer } = opened;
 
-    // 2. Client seals its real CEK to that public key.
+    // 2. Client verifies the offer against the pinned dev key and seals its real CEK to the offer's key, bound to the session.
+    const verified = await verifyExecutorSessionOffer(offer, {
+      sessionId,
+      orgId: 'org-1',
+      target: 'dev',
+      now: Date.now(),
+    });
+    expect(verified.keyId).toBe('dev-1');
     const cek = await generateCek();
     const rawCek = await exportAesKey(cek);
-    const executorPublic = await crypto.subtle.importKey(
-      'spki',
-      fromBase64(publicKey) as unknown as ArrayBuffer,
-      { name: 'X25519' },
-      true,
-      []
-    );
-    const blob = await cekHandoffEncrypt(rawCek, executorPublic);
+    const blob = await sealToOffer(rawCek, offer);
 
     // 3. Executor opens it and holds the key for the session.
     const grant = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
@@ -448,20 +451,13 @@ describe('proxy loopback', () => {
       method: 'POST',
       headers: { authorization: `Bearer ${OWNER_TOKEN}` },
     });
-    const { sessionId, publicKey } = (await open.json()) as {
+    const { sessionId, offer } = (await open.json()) as {
       sessionId: string;
-      publicKey: string;
+      offer: SignedSessionOffer;
     };
 
     const cek = await generateCek();
-    const executorPublic = await crypto.subtle.importKey(
-      'spki',
-      fromBase64(publicKey) as unknown as ArrayBuffer,
-      { name: 'X25519' },
-      true,
-      []
-    );
-    const blob = await cekHandoffEncrypt(await exportAesKey(cek), executorPublic);
+    const blob = await sealToOffer(await exportAesKey(cek), offer);
 
     // A DIFFERENT real user, with a perfectly valid token, tries to complete the owner's grant. The executor refuses, and the session gets no key.
     const grant = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
@@ -472,6 +468,60 @@ describe('proxy loopback', () => {
 
     expect(grant.status).toBe(404);
     expect(() => sessions.requireCek(sessionId)).toThrow(/no config key yet/i);
+  });
+
+  /** Open a session as the owner and post `blob(offer)` as its grant; the answer and the session id. */
+  async function grantWith(
+    blob: (offer: SignedSessionOffer, sessionId: string) => Promise<unknown>
+  ): Promise<{ status: number; body: { code?: string }; sessionId: string }> {
+    const open = await fetch(`${baseUrl}/v1/session`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${OWNER_TOKEN}` },
+    });
+    const { sessionId, offer } = (await open.json()) as {
+      sessionId: string;
+      offer: SignedSessionOffer;
+    };
+    const grant = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
+      body: JSON.stringify(await blob(offer, sessionId)),
+    });
+    return { status: grant.status, body: (await grant.json()) as { code?: string }, sessionId };
+  }
+
+  it('refuses an unbound v1 grant blob with a coded 400, and keeps the session for a bound one', async () => {
+    const { executor } = fakeExecutor([]);
+    boot({ executor });
+    const raw = await exportAesKey(await generateCek());
+
+    const refused = await grantWith(async (offer) => cekHandoffEncrypt(raw, await offerKey(offer)));
+    expect(refused.status).toBe(400);
+    expect(refused.body.code).toBe('HANDOFF_UNBOUND_REFUSED');
+    expect(() => sessions.requireCek(refused.sessionId)).toThrow(/no config key yet/i);
+
+    // Control: the same key, bound to the session, is accepted.
+    const accepted = await grantWith((offer) => sealToOffer(raw, offer));
+    expect(accepted.status).toBe(200);
+  });
+
+  it('refuses a grant bound to another org or session with a coded 400', async () => {
+    const { executor } = fakeExecutor([]);
+    boot({ executor });
+    const raw = await exportAesKey(await generateCek());
+
+    for (const other of [
+      (sessionId: string) => ({ sessionId, orgId: 'org-attacker', target: 'dev' }),
+      () => ({ sessionId: 'another-session', orgId: 'org-1', target: 'dev' }),
+      (sessionId: string) => ({ sessionId, orgId: 'org-1', target: 'eu' }),
+    ]) {
+      const refused = await grantWith(async (offer, sessionId) =>
+        cekHandoffEncrypt(raw, await offerKey(offer), executorSessionBinding(other(sessionId)))
+      );
+      expect(refused.status).toBe(400);
+      expect(refused.body.code).toBe('EXECUTOR_GRANT_UNBOUND');
+      expect(() => sessions.requireCek(refused.sessionId)).toThrow(/no config key yet/i);
+    }
   });
 
   it('reports its identity through server-info', async () => {

@@ -21,12 +21,11 @@ import { serve } from '@hono/node-server';
 import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
-  cekHandoffEncrypt,
   encryptPolicyRecord,
   exportAesKey,
-  fromBase64,
   generateCek,
   generateSdkMaster,
+  type SignedSessionOffer,
   sdkDerive,
   toBase64,
 } from '@rediacc/shared/config-crypto';
@@ -47,6 +46,7 @@ import type { ServeDeps } from '../deps.js';
 import { authorize } from '../policy.js';
 import { createServeApp } from '../server.js';
 import { SessionStore } from '../sessions.js';
+import { sealToOffer } from './grant-fixture.js';
 
 export const OWNER_TOKEN = 'rdt_owner';
 export const EXECUTOR_TOKEN = 'rdt_executor';
@@ -483,13 +483,6 @@ export function fakeRenet(answer?: (options: ExecuteOptions) => ExecuteResult): 
   };
 }
 
-function buf(data: Uint8Array): ArrayBuffer {
-  if (data.byteOffset === 0 && data.byteLength === data.buffer.byteLength) {
-    return data.buffer as ArrayBuffer;
-  }
-  return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
-}
-
 /** The result line of a /v1/command response. */
 interface CommandResultLine {
   kind: 'result';
@@ -564,18 +557,11 @@ export function bootContainerExecutor(
         method: 'POST',
         headers: { authorization: `Bearer ${OWNER_TOKEN}` },
       });
-      const { sessionId, publicKey } = (await opened.json()) as {
+      const { sessionId, offer } = (await opened.json()) as {
         sessionId: string;
-        publicKey: string;
+        offer: SignedSessionOffer;
       };
-      const executorPublicKey = await crypto.subtle.importKey(
-        'spki',
-        buf(fromBase64(publicKey)),
-        { name: 'X25519' },
-        false,
-        []
-      );
-      const blob = await cekHandoffEncrypt(await exportAesKey(store.cek), executorPublicKey);
+      const blob = await sealToOffer(await exportAesKey(store.cek), offer);
       const granted = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
         method: 'POST',
         headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },

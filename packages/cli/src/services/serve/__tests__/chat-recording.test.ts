@@ -8,13 +8,12 @@
  */
 
 import {
-  cekHandoffEncrypt,
   exportAesKey,
-  fromBase64,
   generateCek,
 } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { describe, expect, it, vi } from 'vitest';
+import { sealToOffer } from './grant-fixture.js';
 
 vi.mock('../config-writeback.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../config-writeback.js')>()),
@@ -36,27 +35,14 @@ const ALICE: SessionPrincipal = {
   orgRole: 'owner',
 };
 
-function toArrayBuffer(data: Uint8Array): ArrayBuffer {
-  const copy = new Uint8Array(data.byteLength);
-  copy.set(data);
-  return copy.buffer;
-}
-
 async function grantedSession(store: SessionStore) {
-  const { sessionId, publicKey } = await store.open(
+  const { sessionId, offer } = await store.open(
     ALICE,
     serveCrypto.generateEphemeralKeyPair,
     serveCrypto.exportPublicKey
   );
   const rawCek = await exportAesKey(await generateCek());
-  const key = await crypto.subtle.importKey(
-    'spki',
-    toArrayBuffer(fromBase64(publicKey)),
-    { name: 'X25519' },
-    false,
-    []
-  );
-  await store.grantCek(sessionId, await cekHandoffEncrypt(rawCek, key), ALICE);
+  await store.grantCek(sessionId, await sealToOffer(rawCek, offer), ALICE);
   return { sessionId, rawCek };
 }
 

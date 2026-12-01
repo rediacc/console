@@ -40,6 +40,7 @@ import {
 } from '../services/serve/container-config.js';
 import { serveCrypto } from '../services/serve/crypto.js';
 import type { ExecutorAuditEvent, ServeDeps } from '../services/serve/deps.js';
+import { serveExecutorIdentity } from '../services/serve/identity.js';
 import { authorize } from '../services/serve/policy.js';
 import { createRunIndex } from '../services/serve/run-index.js';
 import { createServeApp } from '../services/serve/server.js';
@@ -90,7 +91,8 @@ export function registerServeCommand(program: Command): void {
           executorToken,
         });
 
-        const sessions = new SessionStore();
+        // Each session offer is signed with the identity this deployment was provisioned (REDIACC_EXECUTOR_TARGET, REDIACC_EXECUTOR_IDENTITY_KEY).
+        const sessions = new SessionStore({ identity: serveExecutorIdentity() });
 
         // The daemon reads its enrolled config off disk. The container has no disk and no enrollment: it pulls the config encrypted and opens it with the key the caller granted for the session.
         const { loadConfig, agentGrants } = configLoading({

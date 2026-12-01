@@ -82,6 +82,12 @@ export interface OrgExecutorEnv {
   ENVIRONMENT?: string;
   /** Bench only: `<from host:port>=<to host:port>`, the reachability drill's probe redirect (src/drill.ts); every other target's config refuses it. */
   EGRESS_DRILL_PROBE?: string;
+  /**
+   * Secret: the base64 PKCS8 Ed25519 key the executor signs session offers with, pinned for this
+   * Worker's target in packages/shared/src/config-crypto/executor-identity-keys.ts. Put by the
+   * deploy from bws `EXECUTOR_IDENTITY_KEY_<TARGET>` (rediacc_ci.deploy.deploy_proxy).
+   */
+  EXECUTOR_IDENTITY_KEY?: string;
 }
 
 /** What a running container was started with, kept in Durable Object storage so a restarted instance can recover it. */
@@ -133,19 +139,36 @@ type EgressFactory = (options: { props: ExecutorEgressProps }) => Fetcher;
 export type ExitResult = { clean: true } | { clean: false; error: unknown };
 
 /**
- * The environment `rdc serve --mode container` boots with: exactly these four names.
+ * The executor target this Worker serves, the name its identity key is pinned under: the region on
+ * a shared (`edge`) Worker, `bench-<region>` on a bench, `dev` with no ENVIRONMENT (wrangler dev),
+ * and `<environment>-<region>` otherwise (a company Worker), for which no key is pinned yet, so its
+ * executor refuses session opens with EXECUTOR_IDENTITY_MISSING rather than sign as another target.
+ */
+export function executorTarget(env: Pick<OrgExecutorEnv, 'REGION' | 'ENVIRONMENT'>): string {
+  const region = env.REGION === undefined || env.REGION === '' ? DEFAULT_REGION : env.REGION;
+  if (env.ENVIRONMENT === undefined || env.ENVIRONMENT === '') return 'dev';
+  if (env.ENVIRONMENT === 'edge') return region;
+  return `${env.ENVIRONMENT}-${region}`;
+}
+
+/**
+ * The environment `rdc serve --mode container` boots with: these five names, and the identity key
+ * when the Worker holds one.
  *
- * REDIACC_TOKEN is the placeholder that authenticates nothing; the egress swaps it for the org's issued token, so no real token ever enters the container.
+ * REDIACC_TOKEN is the placeholder that authenticates nothing; the egress swaps it for the org's issued token, so no real token ever enters the container. REDIACC_EXECUTOR_TARGET and REDIACC_EXECUTOR_IDENTITY_KEY are what the executor signs its session offers as and with (packages/cli/src/services/serve/identity.ts).
  */
 export function executorEnv(
-  env: Pick<OrgExecutorEnv, 'REGION'>,
+  env: Pick<OrgExecutorEnv, 'REGION' | 'ENVIRONMENT' | 'EXECUTOR_IDENTITY_KEY'>,
   orgId: string
 ): Record<string, string> {
+  const identityKey = env.EXECUTOR_IDENTITY_KEY?.trim();
   return {
     REDIACC_TOKEN: EXECUTOR_TOKEN_PLACEHOLDER,
     REDIACC_ACCOUNT_SERVER: `http://${ACCOUNT_EGRESS_HOST}`,
     REDIACC_REGION: env.REGION === undefined || env.REGION === '' ? DEFAULT_REGION : env.REGION,
     REDIACC_EXECUTOR_ORG_ID: orgId,
+    REDIACC_EXECUTOR_TARGET: executorTarget(env),
+    ...(identityKey ? { REDIACC_EXECUTOR_IDENTITY_KEY: identityKey } : {}),
   };
 }
 

@@ -239,6 +239,8 @@ export function renderEvent(event: RenetEvent): void {
 export interface ProxyRunContext {
   baseUrl: string;
   getToken: () => Promise<string>;
+  /** The organization of this login; see ProxyClientOptions.getOrgId. */
+  getOrgId?: () => Promise<string | undefined>;
   contractVersion: string;
   fetchImpl?: typeof fetch;
   /** The config key to grant a container executor. Defaults to the enrolled one. */
@@ -308,6 +310,7 @@ export async function runCommandThroughProxy(
     contractVersion: context.contractVersion,
     ...(context.fetchImpl ? { fetchImpl: context.fetchImpl } : {}),
     getCek: cekProviderFor(context),
+    ...(context.getOrgId ? { getOrgId: context.getOrgId } : {}),
     // Consecutive runs reuse the session granted by the last one (PLAN-rmcp-executor-hardening Design 7).
     sessionCache: context.sessionCache ?? new ProxySessionCache(),
   });

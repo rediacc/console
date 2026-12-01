@@ -84,10 +84,38 @@ export {
 } from './constants.js';
 // Typed failures of opening a pulled config
 export { ConfigEnvelopeTooNewError, ConfigIntegrityError } from './errors.js';
+// Executor identity: the signed session offer a client verifies before sealing a CEK
+export type {
+  ExecutorIdentity,
+  ExecutorIdentityErrorCode,
+  ExecutorSessionClaims,
+  ExpectedSession,
+  SignedSessionOffer,
+  VerifiedSessionOffer,
+} from './executor-identity.js';
+export {
+  ExecutorIdentityError,
+  executorKeyFingerprint,
+  executorSessionBinding,
+  executorTargetForHost,
+  loadExecutorIdentity,
+  SESSION_OFFER_CLOCK_SKEW_MS,
+  SESSION_OFFER_TTL_MS,
+  verifyExecutorSessionOffer,
+} from './executor-identity.js';
+export type { ExecutorIdentityKey } from './executor-identity-keys.js';
+export {
+  EXECUTOR_DEV_TARGET,
+  EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
+  EXECUTOR_IDENTITY_KEYS,
+} from './executor-identity-keys.js';
 // X25519 CEK handoff
 export {
   cekHandoffDecrypt,
   cekHandoffEncrypt,
+  HANDOFF_BOUND_VERSION,
+  HANDOFF_UNBOUND_VERSION,
+  HandoffBindingError,
   handoffKeyHash,
   handoffPairingCode,
   handoffPollVerifier,

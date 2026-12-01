@@ -19,9 +19,7 @@ import { serve } from '@hono/node-server';
 import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
-  cekHandoffEncrypt,
   exportAesKey,
-  fromBase64,
   generateCek,
   generateSdkMaster,
   sdkDerive,
@@ -43,6 +41,7 @@ import {
   type SessionPrincipal,
   SessionStore,
 } from '../sessions.js';
+import { sealToOffer } from './grant-fixture.js';
 
 const STORE_ID = 'store-1';
 const CONFIG_ID = '00000000-0000-0000-0000-0000000000c1';
@@ -63,12 +62,6 @@ const OWNER: SessionPrincipal = {
   userEmail: 'owner@example.com',
   orgRole: 'owner',
 };
-
-function toArrayBuffer(data: Uint8Array): ArrayBuffer {
-  const copy = new Uint8Array(data.byteLength);
-  copy.set(data);
-  return copy.buffer;
-}
 
 /** What the fake account server answers; the tests flip these between requests. */
 interface AccountState {
@@ -178,23 +171,12 @@ function listingAnswer(state: AccountState, listed: unknown[]): Response {
 }
 
 async function grantedSession(sessions: SessionStore, cek: CryptoKey): Promise<string> {
-  const { sessionId, publicKey } = await sessions.open(
+  const { sessionId, offer } = await sessions.open(
     OWNER,
     serveCrypto.generateEphemeralKeyPair,
     serveCrypto.exportPublicKey
   );
-  const executorKey = await crypto.subtle.importKey(
-    'spki',
-    toArrayBuffer(fromBase64(publicKey)),
-    { name: 'X25519' },
-    false,
-    []
-  );
-  await sessions.grantCek(
-    sessionId,
-    await cekHandoffEncrypt(await exportAesKey(cek), executorKey),
-    OWNER
-  );
+  await sessions.grantCek(sessionId, await sealToOffer(await exportAesKey(cek), offer), OWNER);
   return sessionId;
 }
 

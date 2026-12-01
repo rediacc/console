@@ -350,6 +350,10 @@ export function createCli(): Command {
             }
             return Promise.resolve(state.token.token);
           },
+          getOrgId: () => {
+            const state = getSubscriptionTokenState();
+            return Promise.resolve(state.kind === 'ready' ? state.token.orgId : undefined);
+          },
         });
       }
 

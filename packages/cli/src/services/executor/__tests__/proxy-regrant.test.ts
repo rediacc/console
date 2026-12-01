@@ -10,7 +10,13 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
-import { generateCek, toBase64 } from '@rediacc/shared/config-crypto';
+import {
+  EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
+  generateCek,
+  loadExecutorIdentity,
+  SESSION_OFFER_TTL_MS,
+  toBase64,
+} from '@rediacc/shared/config-crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ProxyClient, resetProxySessions } from '../proxy-client.js';
 import { PROXY_SESSION_TTL_MS, ProxySessionCache } from '../proxy-session-cache.js';
@@ -39,6 +45,7 @@ interface Executor {
 }
 
 async function fakeContainerExecutor(): Promise<Executor> {
+  const identity = await loadExecutorIdentity(EXECUTOR_IDENTITY_DEV_PRIVATE_KEY, 'dev');
   const keyPair = (await crypto.subtle.generateKey({ name: 'X25519' }, false, [
     'deriveBits',
   ])) as CryptoKeyPair;
@@ -62,7 +69,14 @@ async function fakeContainerExecutor(): Promise<Executor> {
       opened += 1;
       const sessionId = `s${opened}`;
       live.add(sessionId);
-      return Promise.resolve(Response.json({ sessionId, publicKey }));
+      return identity
+        .sign({
+          ephemeralPub: publicKey,
+          sessionId,
+          orgId: 'org-1',
+          expiresAt: Date.now() + SESSION_OFFER_TTL_MS,
+        })
+        .then((offer) => Response.json({ sessionId, offer }));
     }
     if (path.endsWith('/cek')) return Promise.resolve(Response.json({ ok: true }));
     if (path === PROXY_ROUTES.command) return Promise.resolve(command(init));
@@ -105,8 +119,9 @@ describe('ProxyClient re-grant and cross-run reuse', () => {
 
   function client(executor: Executor, sessionCache?: ProxySessionCache): ProxyClient {
     return new ProxyClient({
-      baseUrl: 'https://executor.test',
+      baseUrl: 'http://localhost:8080',
       getToken: () => Promise.resolve('rdt_user'),
+      getOrgId: () => Promise.resolve('org-1'),
       contractVersion: 'contract-v1',
       fetchImpl: executor.fetchImpl,
       ticketStore: null,

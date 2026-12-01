@@ -25,11 +25,31 @@ import { randomUUID } from 'node:crypto';
 import {
   type CekHandoffBlob,
   cekHandoffDecrypt,
+  EXECUTOR_DEV_TARGET,
+  EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
+  type ExecutorIdentity,
+  executorSessionBinding,
+  HandoffBindingError,
   importAesKey,
+  loadExecutorIdentity,
+  SESSION_OFFER_TTL_MS,
+  type SignedSessionOffer,
 } from '@rediacc/shared/config-crypto';
 
 /** How long a granted CEK may live in memory with no activity. */
 const DEFAULT_TTL_MS = 30 * 60 * 1000;
+/**
+ * The longest any session lives, however busy: an absolute cap beside the idle TTL, so a key a
+ * client granted is not held for days by a session kept warm by traffic.
+ */
+export const SESSION_MAX_AGE_MS = 8 * 60 * 60 * 1000;
+
+let devIdentity: Promise<ExecutorIdentity> | undefined;
+/** The `dev` target's identity, signing with the public dev key: the store's default outside `rdc serve`. */
+export function devExecutorIdentity(): Promise<ExecutorIdentity> {
+  devIdentity ??= loadExecutorIdentity(EXECUTOR_IDENTITY_DEV_PRIVATE_KEY, EXECUTOR_DEV_TARGET);
+  return devIdentity;
+}
 
 /** The identity an executor acts for, resolved from the account server. */
 export interface SessionPrincipal {
@@ -65,12 +85,31 @@ interface SessionEntry {
   lastUsedAt: number;
   /** When the CEK arrived; orders a principal's live grants (newest wins in sessionFor). */
   grantedAt?: number;
+  /** The target the offer was signed for; part of the grant's binding. */
+  target: string;
+  /** Until when the signed offer lets a grant arrive; a session still keyless after it is dropped. */
+  offerExpiresAt: number;
 }
 
 export interface SessionStoreOptions {
   ttlMs?: number;
+  /** The absolute session lifetime; SESSION_MAX_AGE_MS when absent. */
+  maxAgeMs?: number;
   /** Injectable clock for tests. */
   now?: () => number;
+  /**
+   * The executor identity that signs each session offer. Absent, the `dev` identity: `rdc serve`
+   * passes the one its environment provisions (identity.ts `serveExecutorIdentity`).
+   */
+  identity?: () => Promise<ExecutorIdentity>;
+}
+
+/** What `open` hands the client: the session id and the signed offer carrying the key to seal to. */
+export interface OpenedSession {
+  sessionId: string;
+  /** The ephemeral X25519 public key, base64 SPKI; the same value the signed offer carries. */
+  publicKey: string;
+  offer: SignedSessionOffer;
 }
 
 /**
@@ -87,27 +126,44 @@ export class SessionStore {
   /** (orgId, userId, teamId) -> every live session they granted a key through. See sessionFor(). */
   private readonly grantsByUser = new Map<string, Set<string>>();
   private readonly ttlMs: number;
+  private readonly maxAgeMs: number;
   private readonly now: () => number;
+  private readonly identity: () => Promise<ExecutorIdentity>;
 
   constructor(options: SessionStoreOptions = {}) {
     this.ttlMs = options.ttlMs ?? DEFAULT_TTL_MS;
+    this.maxAgeMs = options.maxAgeMs ?? SESSION_MAX_AGE_MS;
     this.now = options.now ?? Date.now;
+    this.identity = options.identity ?? devExecutorIdentity;
   }
 
   /**
    * Open a session and mint the ephemeral keypair the client will seal the CEK
-   * to. Returns the session id and the public key (base64 SPKI).
+   * to. Returns the session id, the public key (base64 SPKI), and the offer the
+   * executor identity signed over that key, the session, the org and the target:
+   * a client seals only to a key whose offer verifies against its pinned keys.
+   * An executor without a usable identity refuses (ExecutorIdentityError) before
+   * any session exists.
    */
   async open(
     principal: SessionPrincipal,
     generateKeyPair: () => Promise<{ publicKey: CryptoKey; privateKey: CryptoKey }>,
     exportPublicKey: (key: CryptoKey) => Promise<string>
-  ): Promise<{ sessionId: string; publicKey: string }> {
+  ): Promise<OpenedSession> {
     this.evictExpired();
 
+    const identity = await this.identity();
     const keyPair = await generateKeyPair();
     const id = randomUUID();
     const at = this.now();
+    const publicKey = await exportPublicKey(keyPair.publicKey);
+    const offerExpiresAt = at + SESSION_OFFER_TTL_MS;
+    const offer = await identity.sign({
+      ephemeralPub: publicKey,
+      sessionId: id,
+      orgId: principal.orgId,
+      expiresAt: offerExpiresAt,
+    });
 
     this.sessions.set(id, {
       id,
@@ -116,9 +172,11 @@ export class SessionStore {
       ephemeralPrivateKey: keyPair.privateKey,
       createdAt: at,
       lastUsedAt: at,
+      target: identity.target,
+      offerExpiresAt,
     });
 
-    return { sessionId: id, publicKey: await exportPublicKey(keyPair.publicKey) };
+    return { sessionId: id, publicKey, offer };
   }
 
   /**
@@ -136,6 +194,11 @@ export class SessionStore {
    * The ephemeral private key is dropped immediately afterwards: it exists only
    * to open this one blob, and keeping it would widen the window in which a
    * memory disclosure yields anything reusable.
+   *
+   * BINDING: only a v2 blob bound to this session, its org and the target the
+   * offer was signed for opens (executorSessionBinding). A v1 blob is refused,
+   * and a blob sealed for another session or org fails to decrypt, so a grant
+   * a client meant for one session cannot be replayed into another.
    */
   async grantCek(
     sessionId: string,
@@ -151,7 +214,22 @@ export class SessionStore {
       throw new SessionError('This session has already received its key.');
     }
 
-    const raw = await cekHandoffDecrypt(blob, session.ephemeralPrivateKey);
+    const binding = executorSessionBinding({
+      sessionId: session.id,
+      orgId: session.orgId,
+      target: session.target,
+    });
+    let raw: Uint8Array;
+    try {
+      raw = await cekHandoffDecrypt(blob, session.ephemeralPrivateKey, binding);
+    } catch (error) {
+      if (error instanceof HandoffBindingError)
+        throw new GrantRefusedError(error.message, error.code);
+      throw new GrantRefusedError(
+        'The key grant does not open for this session: it was sealed to another session, organization or target.',
+        'EXECUTOR_GRANT_UNBOUND'
+      );
+    }
     session.cek = await importAesKey(raw);
     session.ephemeralPrivateKey = undefined;
     session.lastUsedAt = this.now();
@@ -299,13 +377,19 @@ export class SessionStore {
   }
 
   /**
-   * Drop idle sessions, which is the only mechanism that removes a CEK from
-   * memory short of the process exiting.
+   * Drop idle sessions, sessions past the absolute cap, and sessions whose
+   * offer window closed with no grant: the only mechanism that removes a CEK
+   * from memory short of the process exiting.
    */
   private evictExpired(): void {
-    const cutoff = this.now() - this.ttlMs;
+    const now = this.now();
+    const idleCutoff = now - this.ttlMs;
+    const ageCutoff = now - this.maxAgeMs;
     for (const [id, session] of this.sessions) {
-      if (session.lastUsedAt < cutoff) this.forget(id);
+      const keylessPastOffer = !session.cek && now > session.offerExpiresAt;
+      if (session.lastUsedAt < idleCutoff || session.createdAt < ageCutoff || keylessPastOffer) {
+        this.forget(id);
+      }
     }
   }
 
@@ -351,6 +435,23 @@ export class SessionError extends Error {
   ) {
     super(message);
     this.name = 'SessionError';
+  }
+}
+
+/** Wire codes of a refused key grant: an unbound (v1) or wrongly bound blob, or a bound blob on an unbound route. */
+export type GrantRefusedCode =
+  | 'HANDOFF_UNBOUND_REFUSED'
+  | 'HANDOFF_BOUND_UNEXPECTED'
+  | 'EXECUTOR_GRANT_UNBOUND';
+
+/** A key grant the session refused to open (400): the session stays open for a correctly bound grant. */
+export class GrantRefusedError extends Error {
+  constructor(
+    message: string,
+    readonly code: GrantRefusedCode
+  ) {
+    super(message);
+    this.name = 'GrantRefusedError';
   }
 }
 

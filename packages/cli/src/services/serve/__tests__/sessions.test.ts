@@ -7,15 +7,16 @@
  * only works against a mock proves nothing about the boundary.
  */
 
-import {
-  cekHandoffEncrypt,
-  exportAesKey,
-  fromBase64,
-  generateCek,
-} from '@rediacc/shared/config-crypto';
+import { type CekHandoffBlob, exportAesKey, generateCek } from '@rediacc/shared/config-crypto';
 import { describe, expect, it } from 'vitest';
 import { serveCrypto } from '../crypto.js';
-import { SessionError, type SessionPrincipal, SessionStore } from '../sessions.js';
+import {
+  type OpenedSession,
+  SessionError,
+  type SessionPrincipal,
+  SessionStore,
+} from '../sessions.js';
+import { sealToOffer } from './grant-fixture.js';
 
 const ALICE: SessionPrincipal = {
   orgId: 'org-1',
@@ -34,32 +35,14 @@ const BOB: SessionPrincipal = {
   orgRole: 'owner',
 };
 
-/**
- * Copy into a freshly allocated ArrayBuffer. `fromBase64` hands back a
- * `Uint8Array<ArrayBufferLike>`, which WebCrypto's `BufferSource` will not
- * accept because `ArrayBufferLike` admits `SharedArrayBuffer`.
- */
-function toArrayBuffer(data: Uint8Array): ArrayBuffer {
-  const copy = new Uint8Array(data.byteLength);
-  copy.set(data);
-  return copy.buffer;
-}
-
-/** Seal a fresh CEK to a session's public key, exactly as a client would. */
-async function sealCekTo(publicKeyB64: string): Promise<{
-  blob: Awaited<ReturnType<typeof cekHandoffEncrypt>>;
+/** Seal a fresh CEK to a session's signed offer, exactly as a client would. */
+async function sealCekTo(opened: OpenedSession): Promise<{
+  blob: CekHandoffBlob;
   rawCek: Uint8Array;
 }> {
   const cek = await generateCek();
   const rawCek = await exportAesKey(cek);
-  const publicKey = await crypto.subtle.importKey(
-    'spki',
-    toArrayBuffer(fromBase64(publicKeyB64)),
-    { name: 'X25519' },
-    false,
-    []
-  );
-  return { blob: await cekHandoffEncrypt(rawCek, publicKey), rawCek };
+  return { blob: await sealToOffer(rawCek, opened.offer), rawCek };
 }
 
 function openFor(store: SessionStore, principal: SessionPrincipal) {
@@ -69,8 +52,9 @@ function openFor(store: SessionStore, principal: SessionPrincipal) {
 describe('SessionStore CEK grant ownership (SEC-3)', () => {
   it('accepts a grant from the principal who opened the session', async () => {
     const store = new SessionStore();
-    const { sessionId, publicKey } = await openFor(store, ALICE);
-    const { blob, rawCek } = await sealCekTo(publicKey);
+    const opened = await openFor(store, ALICE);
+    const { sessionId } = opened;
+    const { blob, rawCek } = await sealCekTo(opened);
 
     await store.grantCek(sessionId, blob, ALICE);
 
@@ -81,8 +65,9 @@ describe('SessionStore CEK grant ownership (SEC-3)', () => {
   it('refuses a grant from a DIFFERENT principal, even with a valid token', async () => {
     const store = new SessionStore();
     // Alice opens; her public key is what a grant must seal to.
-    const { sessionId, publicKey } = await openFor(store, ALICE);
-    const { blob } = await sealCekTo(publicKey);
+    const opened = await openFor(store, ALICE);
+    const { sessionId } = opened;
+    const { blob } = await sealCekTo(opened);
 
     // Bob, a real user in the same org, tries to complete Alice's grant.
     await expect(store.grantCek(sessionId, blob, BOB)).rejects.toBeInstanceOf(SessionError);
@@ -93,8 +78,9 @@ describe('SessionStore CEK grant ownership (SEC-3)', () => {
 
   it('does not reveal whether the session exists when the grant is not the owner', async () => {
     const store = new SessionStore();
-    const { sessionId, publicKey } = await openFor(store, ALICE);
-    const { blob } = await sealCekTo(publicKey);
+    const opened = await openFor(store, ALICE);
+    const { sessionId } = opened;
+    const { blob } = await sealCekTo(opened);
 
     // A wrong-owner grant and a grant to a made-up id must fail the SAME way, so an attacker cannot enumerate live session ids by the error text.
     let ownerMismatch: unknown;
@@ -111,11 +97,12 @@ describe('SessionStore CEK grant ownership (SEC-3)', () => {
 
   it('still refuses a second grant to a session that already has its key', async () => {
     const store = new SessionStore();
-    const { sessionId, publicKey } = await openFor(store, ALICE);
-    const first = await sealCekTo(publicKey);
+    const opened = await openFor(store, ALICE);
+    const { sessionId } = opened;
+    const first = await sealCekTo(opened);
     await store.grantCek(sessionId, first.blob, ALICE);
 
-    const second = await sealCekTo(publicKey);
+    const second = await sealCekTo(opened);
     await expect(store.grantCek(sessionId, second.blob, ALICE)).rejects.toThrow(
       /already received its key/i
     );
@@ -125,8 +112,9 @@ describe('SessionStore CEK grant ownership (SEC-3)', () => {
 describe('SessionStore.sessionForExec (the X-Config-Session selection rule)', () => {
   /** Open a session for a principal and complete a real grant on it. */
   async function openAndGrant(store: SessionStore, principal: SessionPrincipal): Promise<string> {
-    const { sessionId, publicKey } = await openFor(store, principal);
-    const { blob } = await sealCekTo(publicKey);
+    const opened = await openFor(store, principal);
+    const { sessionId } = opened;
+    const { blob } = await sealCekTo(opened);
     await store.grantCek(sessionId, blob, principal);
     return sessionId;
   }
@@ -184,5 +172,53 @@ describe('SessionStore.sessionForExec (the X-Config-Session selection rule)', ()
   it('throws for a named session that never existed', () => {
     const store = new SessionStore();
     expect(() => store.sessionForExec(ALICE, 'no-such-session')).toThrow(SessionError);
+  });
+});
+
+describe('SessionStore lifetime: absolute cap and offer window', () => {
+  it('drops a session at the absolute cap even while it stays busy', async () => {
+    let clock = 1_000_000;
+    const store = new SessionStore({ now: () => clock, maxAgeMs: 8 * 60 * 60 * 1000 });
+    const opened = await openFor(store, ALICE);
+    const { blob } = await sealCekTo(opened);
+    await store.grantCek(opened.sessionId, blob, ALICE);
+
+    // Used every 20 minutes, so the 30-minute idle TTL never fires.
+    for (let i = 0; i < 23; i++) {
+      clock += 20 * 60 * 1000;
+      expect(store.requireCek(opened.sessionId)).toBeDefined();
+    }
+    // 8 hours and a minute after the open.
+    clock += 21 * 60 * 1000;
+    expect(() => store.requireCek(opened.sessionId)).toThrow(/unknown or expired/i);
+  });
+
+  it('drops a session whose offer window closed with no grant, and keeps a granted one', async () => {
+    let clock = 1_000_000;
+    const store = new SessionStore({ now: () => clock });
+    const keyless = await openFor(store, ALICE);
+    const granted = await openFor(store, ALICE);
+    await store.grantCek(granted.sessionId, (await sealCekTo(granted)).blob, ALICE);
+
+    clock += 6 * 60 * 1000;
+    const late = await sealCekTo(keyless);
+    await expect(store.grantCek(keyless.sessionId, late.blob, ALICE)).rejects.toThrow(
+      /unknown or expired/i
+    );
+    expect(store.requireCek(granted.sessionId)).toBeDefined();
+  });
+
+  it('signs every offer over the key it hands out, for the opener org and the dev target', async () => {
+    const store = new SessionStore();
+    const opened = await openFor(store, ALICE);
+    const claims = JSON.parse(opened.offer.payload) as Record<string, unknown>;
+    expect(claims).toMatchObject({
+      v: 1,
+      ephemeralPub: opened.publicKey,
+      sessionId: opened.sessionId,
+      orgId: ALICE.orgId,
+      target: 'dev',
+    });
+    expect(opened.offer.keyId).toBe('dev-1');
   });
 });

@@ -153,6 +153,19 @@ An agent grant is a key-holder type beside passkey slots, recovery slots and mac
 
 Each config entry's authorization policy is a separate record sealed under a key derived from the CEK and the record's pointer (store, config, team, CEK generation), with AAD v2 binding store, config, team, version and CEK generation. A v1 policy blob is refused. Org owners and admins write the org policy, and a team's `team_admin` or an org owner or admin writes a team policy; the write needs 2FA and an elevated session. Details are in [DESIGN-CONFIG-STORAGE.md](DESIGN-CONFIG-STORAGE.md#policy-record).
 
+## Executor Session Grants
+
+A container executor (`rdc serve --mode container`, behind the proxy Worker) runs a command against the encrypted config only with a CEK a client grants it for one session, and the session's key exchange crosses the account Worker and the edge. TLS is not trusted to keep that exchange honest, so neither the browser nor the CLI takes the executor's key from the response as is:
+
+1. The executor mints an ephemeral X25519 key pair per session and signs an offer `{v, ephemeralPub, sessionId, orgId, target, expiresAt}` with its identity key, an Ed25519 key per deployed target (`eu`, `us`, `asia`, `bench-eu`, `bench-us`, `bench-asia`). The Worker secret `EXECUTOR_IDENTITY_KEY` holds it; the deploy uploads it from bws `EXECUTOR_IDENTITY_KEY_<TARGET>` (`rediacc_ci.deploy.deploy_proxy`), and the proxy hands it to the container as `REDIACC_EXECUTOR_IDENTITY_KEY` beside `REDIACC_EXECUTOR_TARGET`.
+2. The public halves are pinned in the web bundle and the CLI (`packages/shared/src/config-crypto/executor-identity-keys.ts`, with key ids and the rotation steps). The client verifies the signature against that set and checks the session the answer names, its own org, the target its host stands for, and the expiry, before it reads the CEK. A refusal carries a stable code (`EXECUTOR_IDENTITY_BAD_SIGNATURE`, `_UNKNOWN_KEY`, `_WRONG_TARGET`, `_WRONG_ORG`, `_WRONG_SESSION`, `_EXPIRED`, `_UNKNOWN_TARGET`, `_MALFORMED`, `_ORG_UNKNOWN`).
+3. The sealed blob is a v2 handoff: the session, org and target are part of the HKDF info and the AES-GCM additional data. The executor opens only a v2 blob bound to the session it opened, and refuses a v1 blob (`HANDOFF_UNBOUND_REFUSED`) and a blob bound elsewhere (`EXECUTOR_GRANT_UNBOUND`).
+4. A session lives at most 8 hours however busy, beside the 30-minute idle timeout, and a session still keyless when its offer expires (5 minutes) is dropped.
+
+The `dev` target signs with a key whose private half is public by design (`EXECUTOR_IDENTITY_DEV_PRIVATE_KEY`): a local `rdc serve` and the account Worker's TEST_MODE mock sign with it, and a client expects `dev` only from a local host (`localhost`, `*.localhost`, a loopback address), so it opens nothing on a deployed target. A host no pinned key serves (a company Worker today) is refused outright. The console header shows the fingerprint of the key the executor proved itself with.
+
+A container executor also refuses SSH to a machine with no pinned host key (`SSH_HOST_KEY_UNPINNED`, fixed by `rdc machine scan-keys <machine>`), so a substituted machine cannot receive the session either.
+
 ## Threat Model
 
 | Attack | What Attacker Gets | What They Need | Result |
@@ -163,6 +176,7 @@ Each config entry's authorization policy is a separate record sealed under a key
 | Passkey compromised alone | passkey_secret | server_secret (requires valid token) | Can't derive CEK |
 | Rogue server code | clientEnc(sdkEnc(values)) at most | CEK (never on server) | Still encrypted |
 | Leaked agent bearer | One config's content key and two policy keys while the executor holds the bearer and the server's answer | Nothing beyond that config and the two policy records, and no CEK; expires within 30 days | Bounded to one config and its two policy records |
+| Rewritten executor session answer (TLS interception, the edge, the account Worker) | Nothing: the substituted key fails the pinned identity check before the CEK is read | An executor identity private key for that target | Grant refused with a coded error |
 | Former employee with CEK | Can remove CEK layer | sdk_derived (server refuses) | Blocked within 30 seconds |
 
 ## Platform-Specific Security

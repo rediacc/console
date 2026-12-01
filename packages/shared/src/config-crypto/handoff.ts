@@ -20,6 +20,34 @@ function buf(data: Uint8Array): ArrayBuffer {
 }
 
 const HANDOFF_HKDF_INFO = 'rediacc-cek-handoff-v1';
+/** The v2 info prefix: a bound blob derives its key from this prefix plus the binding, and seals the binding as AES-GCM additional data. */
+const HANDOFF_V2_HKDF_INFO = 'rediacc-cek-handoff-v2';
+
+/** Handoff blob versions: v1 is unbound (member invites), v2 binds a context string (the executor session grant). */
+export const HANDOFF_UNBOUND_VERSION = 1;
+export const HANDOFF_BOUND_VERSION = 2;
+
+/** Thrown when a blob's version disagrees with the binding the caller expects; `code` is stable. */
+export class HandoffBindingError extends Error {
+  constructor(
+    message: string,
+    readonly code: 'HANDOFF_UNBOUND_REFUSED' | 'HANDOFF_BOUND_UNEXPECTED'
+  ) {
+    super(message);
+    this.name = 'HandoffBindingError';
+  }
+}
+
+function hkdfInfo(binding: string | undefined): Uint8Array {
+  const text = binding === undefined ? HANDOFF_HKDF_INFO : `${HANDOFF_V2_HKDF_INFO}\0${binding}`;
+  return new TextEncoder().encode(text);
+}
+
+function gcmParams(iv: Uint8Array, binding: string | undefined): AesGcmParams {
+  return binding === undefined
+    ? { name: 'AES-GCM', iv: buf(iv) }
+    : { name: 'AES-GCM', iv: buf(iv), additionalData: buf(new TextEncoder().encode(binding)) };
+}
 
 async function requireX25519(): Promise<void> {
   try {
@@ -38,11 +66,15 @@ async function requireX25519(): Promise<void> {
  *
  * @param cekRaw - Raw CEK bytes (32 bytes)
  * @param recipientPublicKey - Recipient's X25519 public key (CryptoKey)
+ * @param binding - Context the blob is bound to. Given, the blob is v2: the binding is part of the
+ *   HKDF info and the AES-GCM additional data, so a blob opened under any other binding fails.
+ *   Absent, the blob is the unbound v1 member invites use.
  * @returns Handoff blob (JSON-serializable, opaque to server)
  */
 export async function cekHandoffEncrypt(
   cekRaw: Uint8Array,
-  recipientPublicKey: CryptoKey
+  recipientPublicKey: CryptoKey,
+  binding?: string
 ): Promise<CekHandoffBlob> {
   await requireX25519();
   // Generate ephemeral X25519 key pair
@@ -66,7 +98,7 @@ export async function cekHandoffEncrypt(
       name: 'HKDF',
       hash: 'SHA-256',
       salt: buf(salt),
-      info: buf(new TextEncoder().encode(HANDOFF_HKDF_INFO)),
+      info: buf(hkdfInfo(binding)),
     },
     hkdfKey,
     { name: 'AES-GCM', length: ENCRYPTION_CONFIG.KEY_LENGTH_BITS },
@@ -76,10 +108,10 @@ export async function cekHandoffEncrypt(
 
   // Encrypt CEK with derived AES key
   const iv = randomBytes(ENCRYPTION_CONFIG.IV_LENGTH);
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: buf(iv) }, aesKey, buf(cekRaw));
+  const ct = await crypto.subtle.encrypt(gcmParams(iv, binding), aesKey, buf(cekRaw));
 
   return {
-    v: 1,
+    v: binding === undefined ? HANDOFF_UNBOUND_VERSION : HANDOFF_BOUND_VERSION,
     eph: toBase64(ephPublicSpki),
     salt: toBase64(salt),
     iv: toBase64(iv),
@@ -93,12 +125,27 @@ export async function cekHandoffEncrypt(
  *
  * @param blob - The handoff blob from cekHandoffEncrypt
  * @param recipientPrivateKey - Recipient's X25519 private key (CryptoKey)
+ * @param binding - The context the blob must be bound to. Given, only a v2 blob sealed under exactly
+ *   this binding opens; a v1 blob is refused (HANDOFF_UNBOUND_REFUSED). Absent, only a v1 blob opens.
  * @returns Raw CEK bytes (32 bytes)
  */
 export async function cekHandoffDecrypt(
   blob: CekHandoffBlob,
-  recipientPrivateKey: CryptoKey
+  recipientPrivateKey: CryptoKey,
+  binding?: string
 ): Promise<Uint8Array> {
+  if (binding !== undefined && blob.v !== HANDOFF_BOUND_VERSION) {
+    throw new HandoffBindingError(
+      `This key grant must be a bound v${HANDOFF_BOUND_VERSION} handoff blob; a v${blob.v} blob is refused.`,
+      'HANDOFF_UNBOUND_REFUSED'
+    );
+  }
+  if (binding === undefined && blob.v !== HANDOFF_UNBOUND_VERSION) {
+    throw new HandoffBindingError(
+      `A v${blob.v} handoff blob carries a binding this route does not check; only v${HANDOFF_UNBOUND_VERSION} is accepted here.`,
+      'HANDOFF_BOUND_UNEXPECTED'
+    );
+  }
   await requireX25519();
   // Import ephemeral public key
   const ephPublicKey = await crypto.subtle.importKey(
@@ -123,7 +170,7 @@ export async function cekHandoffDecrypt(
       name: 'HKDF',
       hash: 'SHA-256',
       salt: buf(fromBase64(blob.salt)),
-      info: buf(new TextEncoder().encode(HANDOFF_HKDF_INFO)),
+      info: buf(hkdfInfo(binding)),
     },
     hkdfKey,
     { name: 'AES-GCM', length: ENCRYPTION_CONFIG.KEY_LENGTH_BITS },
@@ -133,7 +180,7 @@ export async function cekHandoffDecrypt(
 
   // Decrypt CEK
   const plaintext = await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv: buf(fromBase64(blob.iv)) },
+    gcmParams(fromBase64(blob.iv), binding),
     aesKey,
     buf(fromBase64(blob.ct))
   );

@@ -22,14 +22,13 @@ import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import { WK_OPENAI_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import {
-  cekHandoffEncrypt,
   ENVELOPE_VERSION,
   encryptPolicyRecord,
   exportAesKey,
-  fromBase64,
   generateCek,
   generateConfigKey,
   generateSdkMaster,
+  type SignedSessionOffer,
   sdkDerive,
   selectiveEncrypt,
   toBase64,
@@ -65,6 +64,7 @@ import type { ServeDeps } from '../deps.js';
 import { authorize } from '../policy.js';
 import { createServeApp } from '../server.js';
 import { SessionStore } from '../sessions.js';
+import { sealToOffer } from './grant-fixture.js';
 import {
   createFakeConfigStore,
   type FakeConfigStore,
@@ -74,18 +74,6 @@ import {
   STORE_ID as HARNESS_STORE_ID,
   OPEN_POLICY,
 } from './writeback-harness.js';
-
-/**
- * Extract an ArrayBuffer for the Web Crypto API, exactly as config-crypto's own
- * private `buf()` does. `Uint8Array` is `Uint8Array<ArrayBufferLike>`, which is
- * not a `BufferSource` (that wants `ArrayBufferView<ArrayBuffer>`).
- */
-function buf(data: Uint8Array): ArrayBuffer {
-  if (data.byteOffset === 0 && data.byteLength === data.buffer.byteLength) {
-    return data.buffer as ArrayBuffer;
-  }
-  return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
-}
 
 // NO configService mock. The dispatched command reads its config through the REAL configService and configFileStorage, which in container mode must serve the config decrypted for the session (B3). The config dir points at an empty scratch directory, so a dispatch that fell through to the disk would find no machine and no repo, and the developer's own config is never read.
 await vi.hoisted(async () => {
@@ -117,7 +105,10 @@ const { enrolledCek } = vi.hoisted(() => ({
 }));
 vi.mock('../../account/subscription-auth.js', async (original) => ({
   ...(await original<Record<string, unknown>>()),
-  getSubscriptionTokenState: () => ({ kind: 'ready', token: { token: 'rdt_owner' } }),
+  getSubscriptionTokenState: () => ({
+    kind: 'ready',
+    token: { token: 'rdt_owner', orgId: 'org-1' },
+  }),
 }));
 // The adapter below never reads the slot secret, and the OS secure storage is never real in a test: selecting it proves the keyring with a round trip, which a CI runner's session keyring refuses.
 vi.mock('../../../utils/secure-storage.js', () => ({
@@ -459,19 +450,12 @@ describe('container-tier config loading', () => {
       method: 'POST',
       headers: { authorization: `Bearer ${token}` },
     });
-    const { sessionId, publicKey } = (await opened.json()) as {
+    const { sessionId, offer } = (await opened.json()) as {
       sessionId: string;
-      publicKey: string;
+      offer: SignedSessionOffer;
     };
 
-    const executorPublicKey = await crypto.subtle.importKey(
-      'spki',
-      buf(fromBase64(publicKey)),
-      { name: 'X25519' },
-      false,
-      []
-    );
-    const blob = await cekHandoffEncrypt(await exportAesKey(cek), executorPublicKey);
+    const blob = await sealToOffer(await exportAesKey(cek), offer);
 
     const granted = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
       method: 'POST',
@@ -696,18 +680,11 @@ describe('container-tier config loading', () => {
       method: 'POST',
       headers: { authorization: `Bearer ${OWNER_TOKEN}` },
     });
-    const { sessionId, publicKey } = (await opened.json()) as {
+    const { sessionId, offer } = (await opened.json()) as {
       sessionId: string;
-      publicKey: string;
+      offer: SignedSessionOffer;
     };
-    const executorPublicKey = await crypto.subtle.importKey(
-      'spki',
-      buf(fromBase64(publicKey)),
-      { name: 'X25519' },
-      false,
-      []
-    );
-    const blob = await cekHandoffEncrypt(await exportAesKey(cek), executorPublicKey);
+    const blob = await sealToOffer(await exportAesKey(cek), offer);
     const granted = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
       method: 'POST',
       headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },

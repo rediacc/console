@@ -115,17 +115,20 @@ export function createServeApp(deps: ServeDeps): Hono {
 
   /**
    * Open a session: mint an ephemeral X25519 keypair so the client can seal the
-   * config key to it. The server never sees the key any other way.
+   * config key to it, and sign the offer with the executor identity so the client
+   * can tell this executor's key from one substituted on the way. The server never
+   * sees the key any other way.
    */
   app.post(PROXY_ROUTES.session, async (c) => {
     try {
       const principal = await authenticate(c.req.header('authorization'), deps);
-      const { sessionId, publicKey } = await deps.sessions.open(
+      const { sessionId, offer } = await deps.sessions.open(
         principal,
         deps.crypto.generateEphemeralKeyPair,
         deps.crypto.exportPublicKey
       );
-      return c.json({ sessionId, publicKey });
+      // The key to seal to travels only inside the signed offer: a client that takes a bare key off the wire has nothing to take.
+      return c.json({ sessionId, offer });
     } catch (error) {
       const { status, message, code } = statusFor(error);
       return c.json({ error: message, ...(code ? { code } : {}) }, status);

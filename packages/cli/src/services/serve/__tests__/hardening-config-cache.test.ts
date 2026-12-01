@@ -9,9 +9,7 @@
  */
 
 import {
-  cekHandoffEncrypt,
   exportAesKey,
-  fromBase64,
   generateCek,
   generateSdkMaster,
   sdkDerive,
@@ -22,6 +20,7 @@ import { describe, expect, it } from 'vitest';
 import { createContainerConfigLoader } from '../container-config.js';
 import { serveCrypto } from '../crypto.js';
 import { SessionError, type SessionPrincipal, SessionStore } from '../sessions.js';
+import { sealToOffer } from './grant-fixture.js';
 
 const STORE_ID = 'store-1';
 const CONFIG_A = '00000000-0000-0000-0000-00000000000a';
@@ -36,12 +35,6 @@ const asTeam = (teamId: string): SessionPrincipal => ({
 });
 const TEAM_A = asTeam('team-a');
 const TEAM_B = asTeam('team-b');
-
-function toArrayBuffer(data: Uint8Array): ArrayBuffer {
-  const copy = new Uint8Array(data.byteLength);
-  copy.set(data);
-  return copy.buffer;
-}
 
 function configNamed(id: string, version: number, machine: string): RdcConfig {
   return {
@@ -148,23 +141,12 @@ async function fakeStore(cek: CryptoKey) {
 }
 
 async function grantedSession(sessions: SessionStore, who: SessionPrincipal, cek: CryptoKey) {
-  const { sessionId, publicKey } = await sessions.open(
+  const { sessionId, offer } = await sessions.open(
     who,
     serveCrypto.generateEphemeralKeyPair,
     serveCrypto.exportPublicKey
   );
-  const executorKey = await crypto.subtle.importKey(
-    'spki',
-    toArrayBuffer(fromBase64(publicKey)),
-    { name: 'X25519' },
-    false,
-    []
-  );
-  await sessions.grantCek(
-    sessionId,
-    await cekHandoffEncrypt(await exportAesKey(cek), executorKey),
-    who
-  );
+  await sessions.grantCek(sessionId, await sealToOffer(await exportAesKey(cek), offer), who);
   return sessionId;
 }
 

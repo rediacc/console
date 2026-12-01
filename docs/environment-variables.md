@@ -22,6 +22,8 @@ Each level has a distinct owner: this invocation > this shell/CI job > the persi
 | `REDIACC_ACCOUNT_SERVER` | Account-server URL override for this invocation/job. The one connectivity env var. | `services/account/subscription-auth.ts` |
 | `REDIACC_UPDATE_CHANNEL` | Release-channel override (config field `account.updateChannel` is the persisted value). | `services/update/updater.ts`, telemetry |
 | `REDIACC_REGION` | Region label (`eu`, `us`, `asia`) the container executor (`rdc serve --mode container`) puts on its telemetry as `rediacc.region`; set by the proxy Worker in the container env. Unset reports no region. | `services/telemetry/container-telemetry.ts` |
+| `REDIACC_EXECUTOR_TARGET` | The deployed target (`eu`, `bench-eu`, ...) a container executor signs its session offers for; set by the proxy Worker from its `REGION` and `ENVIRONMENT`. Unset is `dev`. | `services/serve/identity.ts` |
+| `REDIACC_EXECUTOR_IDENTITY_KEY` | The base64 PKCS8 Ed25519 identity key a container executor signs session offers with, pinned for its target; set by the proxy Worker from its `EXECUTOR_IDENTITY_KEY` secret. A deployed target without it refuses session opens (`EXECUTOR_IDENTITY_MISSING`). | `services/serve/identity.ts` |
 | `XDG_CONFIG_HOME` / `XDG_STATE_HOME` / `XDG_CACHE_HOME` | Standard base-dir overrides. | `packages/shared/src/paths/dirs.ts` |
 
 ## Who: credentials (headless / CI)
