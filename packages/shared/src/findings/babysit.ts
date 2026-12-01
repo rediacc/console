@@ -10,6 +10,7 @@
  * - **The automated chat's text.** The first message and the resolved note are built from the table row, the subject
  *   and the detail; they are sealed in the browser and only the ciphertext reaches the server.
  */
+import { cekIkmKey } from '../config-crypto/cek-companions.js';
 import {
   FINDING_TABLE,
   type FindingSeverity,
@@ -47,9 +48,12 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 
 const SEVERITIES = new Set<string>(['info', 'warning', 'error', 'critical']);
 
-function toBytes(key: CryptoKey | Uint8Array): Promise<Uint8Array> | Uint8Array {
-  if (key instanceof Uint8Array) return key;
-  return crypto.subtle.exportKey('raw', key).then((raw) => new Uint8Array(raw));
+/** The HKDF base over the CEK: imported from raw bytes, or the session key's non-extractable companion. */
+function hkdfBase(key: CryptoKey | Uint8Array): Promise<CryptoKey> {
+  if (key instanceof Uint8Array) {
+    return crypto.subtle.importKey('raw', key as BufferSource, 'HKDF', false, ['deriveKey']);
+  }
+  return cekIkmKey(key);
 }
 
 /** The per-org HMAC key the subject hashes use, derived from the raw CEK. */
@@ -57,10 +61,7 @@ export async function deriveSubjectKey(
   cek: CryptoKey | Uint8Array,
   orgId: string
 ): Promise<CryptoKey> {
-  const raw = await toBytes(cek);
-  const base = await crypto.subtle.importKey('raw', raw as BufferSource, 'HKDF', false, [
-    'deriveKey',
-  ]);
+  const base = await hkdfBase(cek);
   return crypto.subtle.deriveKey(
     {
       name: 'HKDF',
