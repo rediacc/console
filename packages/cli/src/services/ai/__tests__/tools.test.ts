@@ -495,6 +495,38 @@ describe('a needs_confirmation answer', () => {
     expect(taken).toHaveLength(3);
   });
 
+  it('a fix hold (data loss, team admin) is never cleared by a grant, and the grant is kept', async () => {
+    const { runs, run } = recorder();
+    for (const code of ['AI_HOLD_DATA_LOSS', 'AI_HOLD_TEAM_ADMIN']) {
+      const taken: unknown[] = [];
+      const gate = {
+        hold: () => Promise.resolve({ code, reason: 'Fix hold.' }),
+        fixHold: () => Promise.resolve({ code, reason: 'Fix hold.' }),
+        takeGrant: (command: unknown) => {
+          taken.push(command);
+          return true;
+        },
+      };
+      const ctx = contextOf({ run, agentGrant: grant(['shop']), gate });
+      expect(await runAiTool(ctx, spec('repo_delete'), { ref: 'shop' }, CALL), code).toMatchObject({
+        status: 'approval_required',
+        code,
+      });
+      expect(taken, code).toHaveLength(0);
+    }
+    expect(runs).toHaveLength(0);
+    // Control: the same grant with no fix hold runs the call once.
+    const ctx = contextOf({
+      run,
+      agentGrant: grant(['shop']),
+      gate: { hold: () => Promise.resolve(null), takeGrant: () => true },
+    });
+    expect(await runAiTool(ctx, spec('repo_delete'), { ref: 'shop' }, CALL)).toMatchObject({
+      status: 'ok',
+    });
+    expect(runs).toHaveLength(1);
+  });
+
   it('a hold the gate places on an allowed call asks, and a read never consults it', async () => {
     const { runs, run } = recorder();
     const holds: string[] = [];

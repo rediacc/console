@@ -30,7 +30,12 @@ export const fixStepSchema = z.strictObject({
   /** The contract path key of the verb (`repo fork`). */
   pathKey: z.string().regex(/^[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*){0,3}$/),
   params: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9-]*$/), paramValueSchema),
-  positionals: z.array(z.string().min(1).max(512)).max(16),
+  /**
+   * The positionals by their contract names (`{ ref: 'shop' }`), the form an AI tool call's
+   * approval command and a recipe grant's step binding carry, so a plan step and the call that
+   * runs it have one digest.
+   */
+  positionals: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]*$/), paramValueSchema),
   /** The repo the step acts on. */
   repo: z.string().min(1).max(256),
   dataLoss: z.enum(DATA_LOSS_LEVELS),
@@ -69,7 +74,7 @@ export function fixStepDigest(
     canonicalize({
       pathKey: step.pathKey,
       params: step.params as CanonicalValue,
-      positionals: step.positionals,
+      positionals: step.positionals as CanonicalValue,
     })
   );
 }

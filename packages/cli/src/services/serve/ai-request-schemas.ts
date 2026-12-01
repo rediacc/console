@@ -1,4 +1,6 @@
 /** The request bodies of the serve AI routes (ai-routes.ts), and the id shape every route body shares. */
+
+import { fixRunContextSchema } from '@rediacc/shared/advisory';
 import { EFFORT_LEVELS } from '@rediacc/shared/ai';
 import {
   AI_CHAT_REPLY_ERROR_FIELDS,
@@ -137,6 +139,13 @@ export const ChatRequestSchema = z.object({
    * (PLAN-chat-sync-share Design 8); absent, the caller owns the conversation.
    */
   conversationOwner: z.strictObject({ userId: z.string().min(1).max(128) }).optional(),
+  /**
+   * The fix run a fix conversation works (PLAN-ai-security-fixes-mobile Design G3, H4): the plan,
+   * its hash, the answered data-loss cards and the attested team-admin approval, as the account
+   * keeps them (console-ai.ts adds it; the page's own request schema refuses the field). The
+   * executor's fix holds read only this (autonomy.ts `fixHoldState`).
+   */
+  fix: fixRunContextSchema.optional(),
   /** The single-use forensics read ticket the Investigate page minted for this turn (D8). */
   forensicsTicket: z.string().min(1).max(2048).optional(),
   /** The conversation's effort choice; overrides the profile's `effort` for this turn. */

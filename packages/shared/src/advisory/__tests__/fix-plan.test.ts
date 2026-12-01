@@ -18,14 +18,14 @@ const plan: FixPlan = {
     {
       pathKey: 'repo fork',
       params: { tag: 'fix-rdc-2026-0001', up: true },
-      positionals: ['shop'],
+      positionals: { ref: 'shop' },
       repo: 'shop',
       dataLoss: 'none',
     },
     {
       pathKey: 'repo promote',
       params: {},
-      positionals: ['shop:fix-rdc-2026-0001'],
+      positionals: { ref: 'shop:fix-rdc-2026-0001' },
       repo: 'shop',
       dataLoss: 'certain',
     },

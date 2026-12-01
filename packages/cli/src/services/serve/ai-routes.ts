@@ -77,7 +77,7 @@ import type { Context, Hono } from 'hono';
 import { streamText } from 'hono/streaming';
 import { z } from 'zod';
 import { auditJudgment, auditModeChange } from '../ai/approval-audit.js';
-import { autonomyHold, effectiveMode } from '../ai/autonomy.js';
+import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import {
   buildJudgeInput,
@@ -316,7 +316,7 @@ export function registerAiRoutes(
     const disabled = disabledModesFor(config, principal);
     return {
       takeGrant: (command) => ai.approvals.takeGrant(principal, conversationId, command),
-      hold: (call) =>
+      hold: async (call) =>
         autonomyHold({
           mode: effectiveMode(ai.modes.get(principal, conversationId), disabled),
           risk: call.risk,
@@ -326,7 +326,10 @@ export function registerAiRoutes(
             repo: call.target.repo?.name ?? null,
           }),
           judge: () => judged(principal, profile, body, call),
+          ...(body.fix ? { fix: await fixHoldState(body.fix, call) } : {}),
         }),
+      fixHold: async (call) =>
+        body.fix ? fixHold(await fixHoldState(body.fix, call), call.command.pathKey) : null,
     };
   }
 

@@ -55,7 +55,7 @@ import {
   resolveExecutorTarget,
 } from '../serve/policy.js';
 import type { SessionPrincipal } from '../serve/sessions.js';
-import { riskOf } from './autonomy.js';
+import { riskOf, UNGRANTABLE_HOLDS } from './autonomy.js';
 import { unknownRefProblem } from './config-refs.js';
 import type { ResultScope } from './result-store.js';
 import { modelOutputOf, shapeOutput } from './tool-results.js';
@@ -124,6 +124,11 @@ export interface AiToolGate {
   hold(call: AiGateCall): Promise<{ code: string; reason: string } | null>;
   /** Consume the grant an approval left for exactly this command; false when there is none. */
   takeGrant(command: AiApprovalCommand): boolean;
+  /**
+   * The fix hold of a call in a fix conversation (autonomy.ts `fixHold`), read before any grant is
+   * spent; absent or null outside a fix conversation.
+   */
+  fixHold?(call: AiGateCall): Promise<{ code: string; reason: string } | null>;
 }
 
 /** The result a tool hands back to the model. */
@@ -422,18 +427,38 @@ async function decideCall(
   });
 
   const decision = policyAnswer(ctx, entry, target, machineName, false);
-  if (decision?.verdict === 'needs_confirmation') {
+  if (decision && decision.verdict !== 'needs_confirmation') {
+    const { code, reason, next } = decision;
+    return { status: 'refused', code, reason, ...(next ? { next } : {}) };
+  }
+  // A fix hold is read before any grant is spent, a policy confirmation's included: a grant an
+  // approval token left never stands in for a data-loss card or a team admin's plan approval.
+  const call: AiGateCall = { toolCallId, command, entry, target, risk };
+  const fixHeld = await ctx.gate?.fixHold?.(call);
+  if (fixHeld) return held(fixHeld.code, fixHeld.reason);
+  if (decision) {
     if (!ctx.gate?.takeGrant(command)) return held(decision.code, decision.reason, decision.next);
     const confirmed = policyAnswer(ctx, entry, target, machineName, true);
     if (!confirmed) return null;
     return { status: 'refused', code: confirmed.code, reason: confirmed.reason };
   }
-  if (decision) {
-    const { code, reason, next } = decision;
-    return { status: 'refused', code, reason, ...(next ? { next } : {}) };
-  }
-  const hold = await ctx.gate?.hold({ toolCallId, command, entry, target, risk });
-  if (!hold || ctx.gate?.takeGrant(command)) return null;
+  return grantedOrHeld(ctx, command, await ctx.gate?.hold(call), held);
+}
+
+/**
+ * A mode's hold on a call `decide()` allowed: none runs it, a grant an approved token left for
+ * exactly this command runs it once, and a fix hold (data loss, team admin) is never cleared by a
+ * grant, only by the fix run context.
+ */
+function grantedOrHeld(
+  ctx: AiToolContext,
+  command: AiApprovalCommand,
+  hold: { code: string; reason: string } | null | undefined,
+  held: (code: string, reason: string) => AiToolResult
+): AiToolResult | null {
+  if (!hold) return null;
+  if (UNGRANTABLE_HOLDS.has(hold.code)) return held(hold.code, hold.reason);
+  if (ctx.gate?.takeGrant(command)) return null;
   return held(hold.code, hold.reason);
 }
 

@@ -18,10 +18,29 @@
  *
  * A mode the org or team policy disabled (`aiModesDisabled`) reads as Ask, so a conversation
  * stored in Auto or Skip before the policy changed never runs under the disabled mode.
+ *
+ * A fix conversation (PLAN-ai-security-fixes-mobile Design G3, H3-H4) adds two holds, read before
+ * every other rule and cleared by nothing but the fix run context the account attaches:
+ *
+ *   - `AI_HOLD_TEAM_ADMIN`: a grand-repo change or a data-loss step waits until a team admin
+ *     approved exactly this plan (an attested approval whose plan hash matches) and the call is one
+ *     of the plan's steps; an off-plan production change waits for a revised plan;
+ *   - `AI_HOLD_DATA_LOSS`: a step whose data loss is not `none`, and every destructive or grand
+ *     call, waits until its own data-loss card was answered by a team admin and the plan approved.
+ *
+ * Neither is cleared by a mode (Skip included), an allowance (`*` included), a grant an approval
+ * token left, or an unattended window: {@link UNGRANTABLE_HOLDS} keeps the tool path from spending
+ * a grant on them.
  */
 
 import { randomUUID } from 'node:crypto';
-import type { AiApprovalRisk } from '@rediacc/shared/cli-contract/wire';
+import {
+  type DataLossLevel,
+  type FixRunContext,
+  fixStepDigest,
+  planHash,
+} from '@rediacc/shared/advisory';
+import type { AiApprovalCommand, AiApprovalRisk } from '@rediacc/shared/cli-contract/wire';
 import type { AiDisableableMode, DecisionTarget } from '@rediacc/shared/policy';
 import type { AiMode } from '../serve/ai-routes.js';
 import type { SessionPrincipal } from '../serve/sessions.js';
@@ -34,6 +53,14 @@ export const AI_HOLD_GRAND = 'AI_HOLD_GRAND';
 export const AI_HOLD_DESTRUCTIVE = 'AI_HOLD_DESTRUCTIVE';
 export const AI_HOLD_ASK = 'AI_HOLD_ASK';
 export const AI_HOLD_JUDGE = 'AI_HOLD_JUDGE';
+export const AI_HOLD_DATA_LOSS = 'AI_HOLD_DATA_LOSS';
+export const AI_HOLD_TEAM_ADMIN = 'AI_HOLD_TEAM_ADMIN';
+
+/** Holds no grant an approval token left can clear; only the fix run context does. */
+export const UNGRANTABLE_HOLDS: ReadonlySet<string> = new Set([
+  AI_HOLD_DATA_LOSS,
+  AI_HOLD_TEAM_ADMIN,
+]);
 
 /** Allowances kept per conversation; at the cap the oldest makes room. */
 const MAX_ALLOWANCES = 50;
@@ -215,20 +242,73 @@ export interface AiHold {
   reason: string;
 }
 
+/** What the fix holds read for one call of a fix conversation ({@link fixHoldState}). */
+export interface AiFixHoldState {
+  /** The call's data loss: its plan step's level, or `possible` for an off-plan destructive or grand call. */
+  dataLoss: DataLossLevel;
+  /** A team admin answered the data-loss card of exactly this step. */
+  dataLossAnswered: boolean;
+  /** The call is a step of the plan, and a team admin's attested approval names this plan's hash. */
+  planApproved: boolean;
+  /** The call changes a grand repo or can lose data, so it waits for a team admin. */
+  teamAdminRequired: boolean;
+}
+
 /**
- * Whether a command `decide()` allowed still waits for the user. `judge` is asked only in Auto
- * mode for a `caution` command; it answers true for an allow.
+ * The fix hold state of one call. The plan hash is recomputed from the plan, so a context whose plan
+ * was changed after the approval clears nothing; an approval the worker did not attest, or one for
+ * another hash, clears nothing either.
  */
-export async function autonomyHold(args: {
-  mode: AiMode;
-  risk: AiApprovalRisk;
-  pathKey: string;
-  /** A conversation allowance covers the call (it never reaches a grand or destructive hold). */
-  allowed: boolean;
-  judge?: () => Promise<boolean>;
-}): Promise<AiHold | null> {
-  const { mode, risk, pathKey } = args;
-  if (risk === 'safe') return null;
+export async function fixHoldState(
+  fix: FixRunContext,
+  call: { command: AiApprovalCommand; risk: AiApprovalRisk }
+): Promise<AiFixHoldState> {
+  // The call's command and a plan step share one digest form (shared fix-plan.ts); a value the
+  // plan schema would refuse simply digests to something no plan step carries.
+  const digest = await fixStepDigest(
+    call.command as Pick<
+      FixRunContext['plan']['steps'][number],
+      'pathKey' | 'params' | 'positionals'
+    >
+  );
+  const digests = await Promise.all(fix.plan.steps.map((step) => fixStepDigest(step)));
+  const index = digests.indexOf(digest);
+  const step = index >= 0 ? fix.plan.steps[index] : undefined;
+  const offPlanLoss = call.risk === 'grand' || call.risk === 'destructive' ? 'possible' : 'none';
+  const dataLoss: DataLossLevel = step ? step.dataLoss : offPlanLoss;
+  const approval = fix.approval;
+  const hashHolds =
+    approval !== null &&
+    approval.attested === true &&
+    approval.planHash === fix.planHash &&
+    (await planHash(fix.plan)) === fix.planHash;
+  return {
+    dataLoss,
+    dataLossAnswered: fix.dataLossAnswered.includes(digest),
+    planApproved: hashHolds && step !== undefined,
+    teamAdminRequired: call.risk === 'grand' || dataLoss !== 'none',
+  };
+}
+
+/** The fix hold on one call, or null when the fix run context clears it. */
+export function fixHold(state: AiFixHoldState, pathKey: string): AiHold | null {
+  if (state.teamAdminRequired && !state.planApproved) {
+    return {
+      code: AI_HOLD_TEAM_ADMIN,
+      reason: `"rdc ${pathKey}" changes production or can lose data, so it waits for a team admin to approve a plan that names it.`,
+    };
+  }
+  if (state.dataLoss !== 'none' && !state.dataLossAnswered) {
+    return {
+      code: AI_HOLD_DATA_LOSS,
+      reason: `"rdc ${pathKey}" can lose data (${state.dataLoss}), so it waits for its own data-loss question to be answered by a team admin.`,
+    };
+  }
+  return null;
+}
+
+/** The hold a grand-repo or destructive call takes in every mode, or null for any other risk. */
+function alwaysHeld(risk: AiApprovalRisk, pathKey: string): AiHold | null {
   if (risk === 'grand') {
     return {
       code: AI_HOLD_GRAND,
@@ -241,8 +321,45 @@ export async function autonomyHold(args: {
       reason: `"rdc ${pathKey}" is destructive, which always takes an approval.`,
     };
   }
-  if (args.allowed || mode === 'skip') return null;
-  if (mode === 'auto' && args.judge && (await args.judge())) return null;
+  return null;
+}
+
+/**
+ * Whether a command `decide()` allowed still waits for the user. `judge` is asked only in Auto
+ * mode for a `caution` command; it answers true for an allow. In a fix conversation `fix` is read
+ * first: its holds win over every mode and allowance, and a step of a plan a team admin approved
+ * (with its data-loss card answered when it has one) runs without a second approval.
+ */
+export function autonomyHold(args: {
+  mode: AiMode;
+  risk: AiApprovalRisk;
+  pathKey: string;
+  /** A conversation allowance covers the call (it never reaches a grand or destructive hold). */
+  allowed: boolean;
+  judge?: () => Promise<boolean>;
+  /** The fix hold state of the call, in a conversation the account attached a fix run to. */
+  fix?: AiFixHoldState;
+}): Promise<AiHold | null> {
+  const { mode, risk, pathKey } = args;
+  if (args.fix) {
+    const hold = fixHold(args.fix, pathKey);
+    if (hold) return Promise.resolve(hold);
+    if (args.fix.planApproved) return Promise.resolve(null);
+  }
+  if (risk === 'safe') return Promise.resolve(null);
+  const always = alwaysHeld(risk, pathKey);
+  return always ? Promise.resolve(always) : cautionHold(mode, pathKey, args.allowed, args.judge);
+}
+
+/** The mode's answer for a `caution` call: an allowance or Skip runs it, Auto asks the judge. */
+async function cautionHold(
+  mode: AiMode,
+  pathKey: string,
+  allowed: boolean,
+  judge?: () => Promise<boolean>
+): Promise<AiHold | null> {
+  if (allowed || mode === 'skip') return null;
+  if (mode === 'auto' && judge && (await judge())) return null;
   return mode === 'auto'
     ? { code: AI_HOLD_JUDGE, reason: `The Auto-mode judge did not allow "rdc ${pathKey}".` }
     : { code: AI_HOLD_ASK, reason: `The conversation is in Ask mode: "rdc ${pathKey}" waits.` };
