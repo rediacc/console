@@ -285,4 +285,55 @@ describe('presignPasses and the authority seal', () => {
       })
     ).rejects.toThrow();
   });
+
+  it('resealAuthority binds each of several seals to its own admin and key generation', async () => {
+    const authority = await generateEd25519KeyPair(true);
+    const admin = await generateMemberKeyPair();
+    const second = await generateMemberKeyPair();
+    const third = await generateMemberKeyPair();
+    const ctx = {
+      storeId: 's-1',
+      userId: 'admin-1',
+      authorityGeneration: 5,
+      memberKeyGeneration: 1,
+    };
+    const sealed = await sealAuthorityToAdmin(authority.privateKey, admin.spki, ctx);
+    const { seals } = await resealAuthority(sealed, admin.privateKey, ctx, [
+      { userId: 'admin-2', spki: second.spki, memberKeyGeneration: 4 },
+      { userId: 'admin-3', spki: third.spki, memberKeyGeneration: 7 },
+    ]);
+    expect(seals.map((s) => [s.userId, s.memberKeyGeneration])).toEqual([
+      ['admin-2', 4],
+      ['admin-3', 7],
+    ]);
+    const bound = (userId: string, memberKeyGeneration: number) => ({
+      storeId: 's-1',
+      userId,
+      authorityGeneration: 5,
+      memberKeyGeneration,
+    });
+    const [toSecond, toThird] = seals;
+    await expect(
+      openAuthoritySeal(toSecond.sealedPrivateKey, second.privateKey, bound('admin-2', 4))
+    ).resolves.toBeTruthy();
+    await expect(
+      openAuthoritySeal(toThird.sealedPrivateKey, third.privateKey, bound('admin-3', 7))
+    ).resolves.toBeTruthy();
+    // Each target opens only its own seal: neither the other admin's key nor its binding opens it.
+    await expect(
+      openAuthoritySeal(toSecond.sealedPrivateKey, third.privateKey, bound('admin-3', 7))
+    ).rejects.toThrow();
+    await expect(
+      openAuthoritySeal(toThird.sealedPrivateKey, second.privateKey, bound('admin-2', 4))
+    ).rejects.toThrow();
+    await expect(
+      openAuthoritySeal(toSecond.sealedPrivateKey, second.privateKey, bound('admin-3', 7))
+    ).rejects.toThrow();
+    await expect(
+      openAuthoritySeal(toThird.sealedPrivateKey, third.privateKey, bound('admin-2', 4))
+    ).rejects.toThrow();
+    await expect(
+      openAuthoritySeal(toThird.sealedPrivateKey, third.privateKey, bound('admin-3', 4))
+    ).rejects.toThrow();
+  });
 });
