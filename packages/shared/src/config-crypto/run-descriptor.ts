@@ -4,8 +4,9 @@
  * A sealed run's body (params and positionals) is opaque to the account server, which still
  * decides whether the run needs a passkey tap, whether a Dangerously allow window or a recipe
  * grant may admit it, and records the run. Those decisions read exactly this descriptor: the path
- * key, the request id, the step digest, whether the run is a preview, and whether it names a grand
- * repo. The client computes it from the request it seals, and the executor recomputes it from the
+ * key, the request id, the step digest, whether the run is a preview, whether it names a grand
+ * repo, and the names of the resources it acts on (the run row's target: the resource-kind
+ * positionals and options `consoleTargetOf` keeps, never a sensitive value). The client computes it from the request it seals, and the executor recomputes it from the
  * request it opened and refuses the run when any field differs, so a descriptor that lies about
  * its run never reaches a machine.
  *
@@ -14,6 +15,7 @@
  */
 
 import { stepDigest } from '../advisory/step-digest.js';
+import { type ConsoleTarget, consoleTargetOf } from '../audit/console-events.js';
 import { targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
 import type { ContractCommand } from '../cli-contract/types.js';
@@ -29,7 +31,16 @@ export interface RunDescriptor {
   digest: string;
   preview: boolean;
   grand: boolean;
+  /** The resource names the run acts on (`consoleTargetOf`), which the run row records. */
+  target: ConsoleTarget;
 }
+
+/** The longest RUN_DESCRIPTOR_HEADER value a reader accepts. */
+const MAX_DESCRIPTOR_CHARS = 8192;
+/** Bounds of a descriptor's target: keys, list items and the characters of one name. */
+const MAX_TARGET_KEYS = 32;
+const MAX_TARGET_ITEMS = 64;
+const MAX_TARGET_CHARS = 512;
 
 /** The contract fields the descriptor reads. */
 export interface DescribedCommand
@@ -68,7 +79,44 @@ export async function describeRun(
     }),
     preview: isPreviewRun(entry, request.params),
     grand: targetsGrand(entry, request),
+    target: consoleTargetOf(entry, {
+      params: request.params,
+      positionals: request.positionals ?? {},
+    }),
   };
+}
+
+function isTargetName(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= MAX_TARGET_CHARS;
+}
+
+/** A descriptor's target as read from the wire, or null when it is malformed or out of bounds. */
+function parseTarget(raw: unknown): ConsoleTarget | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
+  const entries = Object.entries(raw as Record<string, unknown>);
+  if (entries.length > MAX_TARGET_KEYS) return null;
+  const target: ConsoleTarget = {};
+  for (const [key, value] of entries) {
+    if (key.length === 0 || key.length > 128) return null;
+    if (isTargetName(value)) target[key] = value;
+    else if (
+      Array.isArray(value) &&
+      value.length <= MAX_TARGET_ITEMS &&
+      value.every((item) => isTargetName(item))
+    ) {
+      target[key] = value as string[];
+    } else return null;
+  }
+  return target;
+}
+
+/** The target in one canonical form (keys sorted), so two equal targets compare equal. */
+function canonicalTarget(target: ConsoleTarget): string {
+  return JSON.stringify(
+    Object.keys(target)
+      .sort()
+      .map((key) => [key, target[key]])
+  );
 }
 
 export function encodeRunDescriptor(descriptor: RunDescriptor): string {
@@ -77,7 +125,7 @@ export function encodeRunDescriptor(descriptor: RunDescriptor): string {
 
 /** The descriptor a RUN_DESCRIPTOR_HEADER value carries, or null when it is malformed. */
 export function decodeRunDescriptor(value: string | undefined | null): RunDescriptor | null {
-  if (!value || value.length > 4096) return null;
+  if (!value || value.length > MAX_DESCRIPTOR_CHARS) return null;
   try {
     const d = JSON.parse(new TextDecoder().decode(fromBase64Url(value))) as Partial<RunDescriptor>;
     if (
@@ -92,12 +140,15 @@ export function decodeRunDescriptor(value: string | undefined | null): RunDescri
       typeof d.preview === 'boolean' &&
       typeof d.grand === 'boolean'
     ) {
+      const target = parseTarget(d.target);
+      if (!target) return null;
       return {
         pathKey: d.pathKey,
         requestId: d.requestId,
         digest: d.digest,
         preview: d.preview,
         grand: d.grand,
+        target,
       };
     }
   } catch {
@@ -129,6 +180,12 @@ export async function verifyRunDescriptor(
         'EXEC_RUN_DESCRIPTOR_MISMATCH'
       );
     }
+  }
+  if (canonicalTarget(clear.target) !== canonicalTarget(actual.target)) {
+    throw new ExecChannelError(
+      "The run descriptor's target does not match the sealed request.",
+      'EXEC_RUN_DESCRIPTOR_MISMATCH'
+    );
   }
   return actual;
 }

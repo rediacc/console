@@ -453,6 +453,8 @@ describe('run descriptor', () => {
     };
     const descriptor = await describeRun(entry, request);
     expect(descriptor.grand).toBe(true);
+    // The run row's target travels in clear: the resource names, never a parameter value.
+    expect(descriptor.target).toEqual({ ref: 'app' });
     expect(decodeRunDescriptor(encodeRunDescriptor(descriptor))).toEqual(descriptor);
     await expect(verifyRunDescriptor(descriptor, entry, request)).resolves.toEqual(descriptor);
   });
@@ -471,6 +473,9 @@ describe('run descriptor', () => {
       { ...honest, preview: true },
       { ...honest, requestId: 'r-10' },
       { ...honest, digest: '0'.repeat(64) },
+      { ...honest, target: { ref: 'other' } },
+      { ...honest, target: {} },
+      { ...honest, target: { ref: 'app', machine: 'm1' } },
     ]) {
       expect(await refusal(verifyRunDescriptor(lie, entry, request))).toBe(
         'EXEC_RUN_DESCRIPTOR_MISMATCH'
@@ -480,6 +485,27 @@ describe('run descriptor', () => {
       'EXEC_RUN_DESCRIPTOR_MISMATCH'
     );
     expect(decodeRunDescriptor('garbage')).toBeNull();
+  });
+
+  it('refuses a header whose target is missing, malformed or out of bounds', async () => {
+    if (!entry) throw new Error('repo delete is not in the contract');
+    const honest = await describeRun(entry, {
+      pathKey: 'repo delete',
+      requestId: 'r-9',
+      params: {},
+      positionals: { ref: 'app' },
+    });
+    const header = (value: unknown) =>
+      toBase64Url(new TextEncoder().encode(JSON.stringify(value)));
+    const { target: _target, ...untargeted } = honest;
+    expect(decodeRunDescriptor(header(untargeted))).toBeNull();
+    expect(decodeRunDescriptor(header({ ...honest, target: ['app'] }))).toBeNull();
+    expect(decodeRunDescriptor(header({ ...honest, target: { ref: 7 } }))).toBeNull();
+    expect(decodeRunDescriptor(header({ ...honest, target: { ref: 'x'.repeat(513) } }))).toBeNull();
+    expect(decodeRunDescriptor(header({ ...honest, target: { refs: ['a', 'b'] } }))).toEqual({
+      ...honest,
+      target: { refs: ['a', 'b'] },
+    });
   });
 });
 
