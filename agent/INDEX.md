@@ -511,7 +511,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-editor.md` | approved | 40 | 9 | 0 | 9432 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 201 | 9 | 1 | 24541 |
-| `agent/plans/PLAN-config-unlock-security.md` | approved | 389 | 70 | 0 | 60635 |
+| `agent/plans/PLAN-config-unlock-security.md` | approved | 390 | 69 | 1 | 60843 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 166 | 1 | 16 | 34892 |
 | `agent/plans/PLAN-console-ai-credits.md` | approved | 140 | 4 | 11 | 26570 |
 | `agent/plans/PLAN-console-ai-feedback.md` | approved | 102 | 1 | 8 | 17778 |

@@ -1207,8 +1207,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 70,
-      "done": 0,
+      "open": 69,
+      "done": 1,
       "open_sigs": [
         "001ebe85",
         "0348313e",
@@ -1225,7 +1225,6 @@
         "1cf9dec8",
         "1fa03717",
         "23eee944",
-        "28254f3e",
         "2d19394c",
         "3030a273",
         "32644a3e",
@@ -1281,7 +1280,9 @@
         "f85cfd6a",
         "fcd89842"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "28254f3e"
+      ]
     },
     "agent/plans/PLAN-console-ai-assistant.md": {
       "status": "approved",

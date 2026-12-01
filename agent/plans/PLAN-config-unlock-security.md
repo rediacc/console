@@ -219,9 +219,10 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 
 ### Phase 0: survey
 
-- [ ] SV1 [writer] Read-only D1 survey across the shared and company D1s (Design C2, E9, F4): `config_security_survey.py --region <r>` reads the company list from the `control-<region>` registry (registry.py, control_db.py, read paths only) and surveys the shared D1 and each company D1 `account-<c>`.
+- [x] SV1 [writer] Read-only D1 survey across the shared and company D1s (Design C2, E9, F4): `config_security_survey.py --region <r>` reads the company list from the `control-<region>` registry (registry.py, control_db.py, read paths only) and surveys the shared D1 and each company D1 `account-<c>`.
   It counts passkey credentials by provider flag, slots per store, stores with a member public key but no wrapped private half, open handoffs and unconsumed challenges, one row per D1. It writes nothing, and a registry read failure exits non-zero instead of reporting the shared D1 alone.
   Tests run it against a fixture registry with two companies and check that no INSERT, UPDATE or DELETE is sent. Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_config_security_survey.py` rc 0
+    (ticked) 2026-12-01T19:36:00Z by d778be9d: SV1 survey tool landed commit:ff6d4ebe, pytest test_config_security_survey.py 17 passed rc=0 DEPS-WAIVED: prerequisite plans are unrelated to a read-only survey
 
 ### Phase 1: two keys, safe mode, docs (no crypto format change)
 
