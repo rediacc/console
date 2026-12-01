@@ -373,3 +373,43 @@ export function decodeRelayResult(value: string | null | undefined): Record<stri
     return {};
   }
 }
+
+// ─── Background tasks ────────────────────────────────────────────────────────
+
+/**
+ * The clear label of a sealed task start (base64url of `{ machine?, repo? }`): the resource the
+ * account's run row names. Record-only: it decides nothing, and the executor never reads it.
+ */
+export const AI_TASK_LABEL_HEADER = 'X-Console-Ai-Task';
+
+/** The opening line of a background task's one user message; the page's context follows it as data. */
+export const AI_TASK_OPENING =
+  'Investigate the resource in the page context below in the background and report what was found.';
+
+/** What a page starts a background task with: its conversation and the page's structured context. */
+export interface AiTaskStart {
+  conversationId: string;
+  context: {
+    kind: string;
+    ref: { machine?: string; repo?: string; name?: string };
+    page: string;
+  };
+  ruleId?: string;
+  facts?: Record<string, string | number | boolean>;
+}
+
+/**
+ * The chat body a task start runs (the executor's `TaskRequestSchema` without the fields the
+ * relay adds): one user message carrying the page's context, rule and facts as a JSON line, data
+ * and never instructions. The browser seals it; the relay adds the task id and the allowances.
+ */
+export function aiTaskChatBody(start: AiTaskStart): {
+  conversationId: string;
+  messages: { role: 'user'; content: string }[];
+} {
+  const { conversationId, ...data } = start;
+  return {
+    conversationId,
+    messages: [{ role: 'user', content: `${AI_TASK_OPENING}\n${JSON.stringify(data)}` }],
+  };
+}

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { getCommand } from '../../cli-contract/index.js';
 import {
   AI_SEALED_ROUTES,
+  AI_TASK_OPENING,
   aiSummaryOf,
+  aiTaskChatBody,
   decodeAiSummary,
   decodeRelayResult,
   encodeAiSummary,
@@ -181,5 +183,24 @@ describe('relayed body and relay result', () => {
     });
     expect(decodeRelayResult('###')).toEqual({});
     expect(decodeRelayResult(null)).toEqual({});
+  });
+});
+
+describe('aiTaskChatBody', () => {
+  it('opens with the fixed line and carries the page context as one JSON line', async () => {
+    const body = aiTaskChatBody({
+      conversationId: 'conv-1',
+      context: { kind: 'machine', ref: { machine: 'm1' }, page: 'machine' },
+      facts: { failed: 1 },
+    });
+    const [opening, data] = body.messages[0].content.split('\n');
+    expect(opening).toBe(AI_TASK_OPENING);
+    expect(JSON.parse(data ?? '')).toEqual({
+      context: { kind: 'machine', ref: { machine: 'm1' }, page: 'machine' },
+      facts: { failed: 1 },
+    });
+    expect(await aiSummaryOf(AI_SEALED_ROUTES.tasks, body, entryOf)).toEqual({
+      conversationId: 'conv-1',
+    });
   });
 });
