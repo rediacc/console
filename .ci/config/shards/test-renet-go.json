@@ -1,7 +1,7 @@
 {
   "lane": "test-renet-go",
   "of": 2,
-  "generatedAt": "2026-12-01T17:25:11.360Z",
+  "generatedAt": "2026-12-02T05:33:40.619Z",
   "legs": [
     {
       "index": 1,
@@ -73,6 +73,7 @@
         "github.com/rediacc/renet/pkg/detect/kernels",
         "github.com/rediacc/renet/pkg/dns",
         "github.com/rediacc/renet/pkg/dockergrant",
+        "github.com/rediacc/renet/pkg/dockerhostcfg",
         "github.com/rediacc/renet/pkg/dockerpolicy",
         "github.com/rediacc/renet/pkg/dockerproxy",
         "github.com/rediacc/renet/pkg/dockerstore",
@@ -129,7 +130,9 @@
         "github.com/rediacc/renet/pkg/restorepath",
         "github.com/rediacc/renet/pkg/runpaths",
         "github.com/rediacc/renet/pkg/sandbox",
+        "github.com/rediacc/renet/pkg/schedule",
         "github.com/rediacc/renet/pkg/ssh",
+        "github.com/rediacc/renet/pkg/sshca",
         "github.com/rediacc/renet/pkg/statfs",
         "github.com/rediacc/renet/pkg/storage",
         "github.com/rediacc/renet/pkg/telemetry",

@@ -553,6 +553,41 @@
       ]
     },
     {
+      "glob": "pkg/dockerhostcfg/**",
+      "packages": [
+        "pkg/dockerhostcfg"
+      ],
+      "dependents": [
+        "cmd/renet",
+        "pkg/backuphook",
+        "pkg/certexport",
+        "pkg/chunkstore",
+        "pkg/compose",
+        "pkg/convergeguard",
+        "pkg/daemon",
+        "pkg/egress",
+        "pkg/functions",
+        "pkg/hub",
+        "pkg/kube/csidriver",
+        "pkg/kube/distro",
+        "pkg/kubecsi",
+        "pkg/kubevolume",
+        "pkg/list",
+        "pkg/netaudit",
+        "pkg/netaudit/collector",
+        "pkg/netaudit/ship",
+        "pkg/netaudit/spool",
+        "pkg/netaudit/trigger",
+        "pkg/orchestration",
+        "pkg/prune",
+        "pkg/ps",
+        "pkg/reporuntime",
+        "pkg/repository",
+        "pkg/restorepath",
+        "pkg/trim"
+      ]
+    },
+    {
       "glob": "pkg/dockerpolicy/**",
       "packages": [
         "pkg/dockerpolicy"
