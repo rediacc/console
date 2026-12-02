@@ -175,6 +175,10 @@ async function mint(ctx: Ctx, req: Any): Promise<Any> {
   if (teamId !== null && !orgConfig) throw new Error('org_config_missing: the store lists no org-level config');
   const pulled = await pull(chain, entry.configId, teamId);
   const wrap = envelopeConfigKeyWrap(pulled.envelope);
+  if (!wrap && pulled.envelope.envelopeVersion !== ENVELOPE_VERSION) {
+    // An older envelope may well carry a wrap; no current reader opens it (bench 2026-12-02: the v4 fixture).
+    throw new Error(`config_envelope_stale: config ${cut8(entry.configId)} is stored as envelope v${pulled.envelope.envelopeVersion} and this client reads v${ENVELOPE_VERSION} only; bench_store provision reseeds the fixture`);
+  }
   if (!wrap) throw new Error('config_key_missing: the config carries no content key');
   const binding = { storeId, configId: entry.configId, teamId };
   const full = await decryptConfigPullPayload(payloadOf(pulled), {

@@ -131,6 +131,46 @@ def _ai_seeds(monkeypatch):
     return calls
 
 
+CURRENT = {"config": "b58c2f1a", "team": False, "version": 3, "envelopeVersion": 5}
+FRESH = {**CURRENT, "wrapped": True, "stale": False, "reseeded": False}
+# The bench state of 2026-12-02: the fixture seeded on 2026-11-30 as envelope v4, wrap and all.
+STALE_V4 = {
+    **CURRENT,
+    "version": 2,
+    "envelopeVersion": 4,
+    "wrapped": True,
+    "stale": True,
+    "reseeded": False,
+}
+
+
+# The real child runner, kept before the autouse fixture below swaps in the fake.
+REAL_RUN_FIXTURE = bench_store.run_fixture
+
+
+class FakeFixture:
+    """bench-store-fixture.ts as the orchestrator sees it: one answer per mode, every call recorded."""
+
+    def __init__(self, check=None, reseed=None):
+        self.answers = {
+            "check": {"current": 5, "configs": check if check is not None else [FRESH]},
+            "reseed": {"current": 5, "configs": reseed if reseed is not None else [FRESH]},
+        }
+        self.calls: list[tuple[str, str, str, dict, str]] = []
+
+    def __call__(self, mode, origin, store_id, material, code, _env):
+        self.calls.append((mode, origin, store_id, material, code))
+        return self.answers[mode]
+
+
+@pytest.fixture(autouse=True, name="fixture_child")
+def _fixture_child(monkeypatch):
+    """The fixture child, answering current configs unless a test says otherwise."""
+    fake = FakeFixture()
+    monkeypatch.setattr(bench_store, "run_fixture", fake)
+    return fake
+
+
 def _never_unwrap(_material, _code):
     raise AssertionError("the unlock probe ran")
 
@@ -295,6 +335,160 @@ def test_status_probes_only_the_recorded_store(tmp_path):
     )
     reads = [r for m, r, _ in account.requests if m == "GET"]
     assert not any(OPERATOR_ORG in r or OPERATOR_STORE in r for r in reads)
+
+
+def _agent_account(tmp_path):
+    """The recorded agent org and its store, which the code opens."""
+    bench_store.write_state("eu", str(tmp_path), {"orgId": AGENT_ORG, "orgName": "Agent bench"})
+    return FakeAccount(
+        orgs=[{"id": AGENT_ORG, "name": "Agent bench", "role": "owner"}],
+        stores={AGENT_ORG: NEW_STORE},
+        slots={NEW_STORE: ["recovery"]},
+    )
+
+
+def test_status_fails_a_store_that_opens_but_holds_a_stale_fixture(tmp_path, capsys, fixture_child):
+    """Bench 2026-12-02: the code opened store dc140240 and status exited 0 while its fixture was envelope v4, so the agent-grant mint failed with config_key_missing."""
+    account = _agent_account(tmp_path)
+    fixture_child.answers["check"]["configs"] = [STALE_V4]
+    rc = bench_store.status(
+        "eu", ENV, **_kw(api=account, unwrap=lambda _m, _c: True, directory=str(tmp_path))
+    )
+    assert rc == 1
+    out = capsys.readouterr()
+    assert "envelope v4 (current v5)" in out.out + out.err
+    assert "bench_store provision --region eu" in out.out + out.err
+    _assert_no_code(out.out + out.err)
+
+
+def test_status_checks_with_the_probe_answer_and_adds_no_recovery_use(tmp_path, fixture_child):
+    account = _agent_account(tmp_path)
+    rc = bench_store.status(
+        "eu", ENV, **_kw(api=account, unwrap=lambda _m, _c: True, directory=str(tmp_path))
+    )
+    assert rc == 0
+    assert [c[0] for c in fixture_child.calls] == ["check"]
+    _mode, origin, store, material, code = fixture_child.calls[0]
+    assert origin == "https://bench-eu.rediacc.cloud"
+    assert store == NEW_STORE
+    assert material["wrappedCek"] == "x"
+    assert code == CODE
+    assert account.posts().count("/account/api/v1/configs/bootstrap-session") == 1
+
+
+def test_status_fails_an_empty_store(tmp_path, fixture_child):
+    account = _agent_account(tmp_path)
+    fixture_child.answers["check"]["configs"] = []
+    rc = bench_store.status(
+        "eu", ENV, **_kw(api=account, unwrap=lambda _m, _c: True, directory=str(tmp_path))
+    )
+    assert rc == 1
+
+
+def test_provision_reseeds_a_stale_fixture_in_the_recorded_agent_store(
+    tmp_path, fixture_child, ai_seeds
+):
+    account = _agent_account(tmp_path)
+    edges = Edges()
+    fixture_child.answers["reseed"]["configs"] = [{**FRESH, "version": 3, "reseeded": True}]
+    rc = bench_store.provision(
+        "eu",
+        ENV,
+        **_kw(
+            api=account,
+            unwrap=lambda _m, _c: True,
+            capture=edges.capture,
+            run=edges.run,
+            setup=edges.setup,
+            directory=str(tmp_path),
+        ),
+    )
+    assert rc == 0
+    assert [c[0] for c in fixture_child.calls] == ["reseed"]
+    # The reseed replaced the config that carried the AI profile, so the profile is seeded again.
+    assert len(ai_seeds) == 1
+    assert ai_seeds[0][2]["code"] == CODE
+    assert edges.setups == []
+    assert edges.captured == []
+    assert not any(r.endswith("/org/create") for r in account.posts())
+
+
+def test_provision_writes_nothing_in_a_store_it_did_not_record(tmp_path, fixture_child, ai_seeds):
+    """The code opens an operator store (no state recorded): its stale config is reported, never reseeded."""
+    account = FakeAccount()
+    fixture_child.answers["check"]["configs"] = [STALE_V4]
+    rc = bench_store.provision(
+        "eu",
+        ENV,
+        **_kw(
+            api=account,
+            unwrap=lambda _m, _c: True,
+            capture=Edges().capture,
+            run=Edges().run,
+            setup=Edges().setup,
+            directory=str(tmp_path),
+        ),
+    )
+    assert rc == 1
+    assert [c[0] for c in fixture_child.calls] == ["check"]
+    assert ai_seeds == []
+
+
+def test_provision_fails_when_a_config_stays_stale_after_the_reseed(
+    tmp_path, fixture_child, ai_seeds
+):
+    """A stale config of another id is left alone by the child, and provision says so."""
+    account = _agent_account(tmp_path)
+    fixture_child.answers["reseed"]["configs"] = [{**STALE_V4, "config": "deadbeef"}]
+    rc = bench_store.provision(
+        "eu",
+        ENV,
+        **_kw(
+            api=account,
+            unwrap=lambda _m, _c: True,
+            capture=Edges().capture,
+            run=Edges().run,
+            setup=Edges().setup,
+            directory=str(tmp_path),
+        ),
+    )
+    assert rc == 1
+    assert ai_seeds == []
+
+
+@pytest.mark.parametrize(("mode", "code_bound"), [("check", False), ("reseed", True)])
+def test_run_fixture_keeps_the_code_to_the_reseed_and_the_token_on_stdin(
+    monkeypatch, mode, code_bound
+):
+    seen = {}
+
+    def fake_run(argv, **kw):
+        seen.update(kw, argv=argv)
+        return subprocess.CompletedProcess(argv, 0, '{"current": 5, "configs": []}\n', "")
+
+    monkeypatch.setattr(bench_store.subprocess, "run", fake_run)
+    material = {"token": "cfg-token-secret", "wrappedCek": "x"}
+    answer = REAL_RUN_FIXTURE(
+        mode, "https://bench-eu.rediacc.cloud", NEW_STORE, material, CODE, {**ENV, "PATH": "/bin"}
+    )
+    assert answer == {"current": 5, "configs": []}
+    assert seen["argv"][-1].endswith("bench-store-fixture.ts")
+    assert json.loads(seen["input"]) == {"mode": mode, "material": material}
+    assert (seen["env"].get(bench_store.CODE_ENV) == CODE) is code_bound
+    assert seen["env"][bench_store.FIXTURE_STORE_ENV] == NEW_STORE
+    assert not any("cfg-token-secret" in str(a) for a in seen["argv"])
+
+
+def test_run_fixture_raises_on_a_failed_child(monkeypatch):
+    monkeypatch.setattr(
+        bench_store.subprocess,
+        "run",
+        lambda argv, **_kw: subprocess.CompletedProcess(
+            argv, 1, "", "bench-store-fixture: GET /configs answered HTTP 500\n"
+        ),
+    )
+    with pytest.raises(login_bench.LoginError, match="exit 1"):
+        REAL_RUN_FIXTURE("check", "https://bench-eu.rediacc.cloud", NEW_STORE, {}, CODE, ENV)
 
 
 def test_totp_off_is_refused_with_the_login_remedy(tmp_path):

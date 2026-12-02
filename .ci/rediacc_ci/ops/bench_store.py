@@ -7,9 +7,9 @@ Config storage opens only with a slot secret (a passkey PRF output or a recovery
 
 BENCH ONLY. The region must be a bench region (`login_bench.target_for`, regions.json `bench`); every request goes to that bench origin, and the run re-executes under that bench's `bench-login-<region>` profile when it is not bound yet (another bench's login profile bound is refused, exit 2).
 
-STATUS signs in as the bench login user (password, then the TOTP code from the seed; TOTP off is refused with the `npm run login:bench` remedy, which enrols it) and reports whether the stored code opens a store that user can reach. The store probed is the one `.ci/cache/bench-store/<region>.json` names when a provision recorded one, else every store of every org the user belongs to that holds a recovery slot for the user (`GET /configs/slots`, a read). The probe is `POST /configs/bootstrap-session` with `method: recovery`, and the unwrap of the CEK runs locally (HKDF-SHA256 and AES-256-GCM, the `@rediacc/shared/config-crypto` pipeline, in a `node` child that receives the code on stdin). The server records that request as a recovery-code use and tells every member of the store once per use (config-recovery-alert.service.ts): the one server-side mark of the probe; it changes no slot, key or config. Exit 0: the code opens a store. Exit 1: it opens none, or no code is bound.
+STATUS signs in as the bench login user (password, then the TOTP code from the seed; TOTP off is refused with the `npm run login:bench` remedy, which enrols it) and reports whether the stored code opens a store that user can reach, and then whether every config of that store sits in the envelope version current clients read, with its content-key wrap (`private/account/e2e/scripts/bench-store-fixture.ts`, a `tsx` child fed the probe's own bootstrap answer on stdin, so the check adds no second recovery-code use and decrypts nothing). The store probed is the one `.ci/cache/bench-store/<region>.json` names when a provision recorded one, else every store of every org the user belongs to that holds a recovery slot for the user (`GET /configs/slots`, a read). The probe is `POST /configs/bootstrap-session` with `method: recovery`, and the unwrap of the CEK runs locally (HKDF-SHA256 and AES-256-GCM, the `@rediacc/shared/config-crypto` pipeline, in a `node` child that receives the code on stdin). The server records that request as a recovery-code use and tells every member of the store once per use (config-recovery-alert.service.ts): the one server-side mark of the probe; it changes no slot, key or config. Exit 0: the code opens a store and its configs are current. Exit 1: it opens none, no code is bound, or a config there is stale (an older envelope or no content-key wrap: the 2026-12-02 bench state, where the v5 clean break left the v4 fixture readable by no client and the agent-grant mint refused it as `config_key_missing`).
 
-PROVISION runs the status probe first and stops at exit 0 when the code already opens a store. Otherwise:
+PROVISION runs the status probe first. When the code already opens a store, it runs the fixture check instead of creating anything: in the agent store `.ci/cache/bench-store/<region>.json` records, a stale console fixture (its own config id, org level) is pushed again as the next version in the current envelope, and the AI provider is seeded again (step 7), since the reseed replaces the config that carried it; a stale config of another id, or a stale config in any other store, is reported and exits 1 with nothing written. Otherwise:
 
   1. Refreshes the bench IP allowlist (`bench_access add-current`) and accepts the current Terms when they are not (`login_bench.accept_terms`, the bench-only ruling).
   2. Picks the agent org: the first org the user owns named `Agent bench` (then `Agent bench 2`, `Agent bench 3`, ...) that has NO store yet, or creates the next such name (`POST /portal/org/create`). An org that already has a store is skipped, never reused, so no existing store is ever touched. A refused create exits 3 ("no org slot left").
@@ -36,6 +36,7 @@ import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
+from typing import NamedTuple
 from urllib.parse import quote
 
 from rediacc_ci import log, paths
@@ -52,6 +53,9 @@ ORG_API = "/account/api/v1/portal/org/"
 CONFIGS_API = "/account/api/v1/configs/"
 STATE_PARTS = (".ci", "cache", "bench-store")
 SETUP_SCRIPT_PARTS = ("scripts", "bench-store-setup.ts")
+FIXTURE_SCRIPT_PARTS = ("scripts", "bench-store-fixture.ts")
+FIXTURE_STORE_ENV = "BENCH_STORE_ID"
+FIXTURE_TIMEOUT_S = 180
 E2E_PARTS = ("private", "account", "e2e")
 TSX_PARTS = ("private", "account", "node_modules", ".bin", "tsx")
 SETUP_TIMEOUT_S = 600
@@ -104,6 +108,7 @@ Runner = Callable[[Sequence[str], Mapping[str, str]], int]
 Capture = Callable[[Sequence[str], Mapping[str, str]], tuple[int, str]]
 Unwrap = Callable[[dict, str], bool]
 RunSetup = Callable[[str, str, str, str, Mapping[str, str]], int]
+Fixture = Callable[[str, str, str, dict, str, Mapping[str, str]], dict]
 
 
 def usage() -> str:
@@ -309,19 +314,108 @@ def has_recovery_slot(account: login_bench.Poster, store_id: str) -> bool:
     )
 
 
-def opens(account: login_bench.Poster, store_id: str, code: str, unwrap: Unwrap) -> bool:
-    """POST /configs/bootstrap-session (method recovery), then the local unwrap. The server records the request as one recovery-code use. Only a 404 (the store has no recovery slot to hand out) reads as "does not open"; a 403 is a refusal on a reachable store (not a member, passkeys required), so it raises instead of letting provision create a new org and overwrite the stored code (review b3d576e4.3)."""
+def open_material(
+    account: login_bench.Poster, store_id: str, code: str, unwrap: Unwrap
+) -> dict | None:
+    """POST /configs/bootstrap-session (method recovery), then the local unwrap; the answer (its config token unspent) when `code` opens the store, else None. The server records the request as one recovery-code use. Only a 404 (the store has no recovery slot to hand out) reads as "does not open"; a 403 is a refusal on a reachable store (not a member, passkeys required), so it raises instead of letting provision create a new org and overwrite the stored code (review b3d576e4.3)."""
     status, material = account.post(
         CONFIGS_API + "bootstrap-session", {"storeId": store_id, "method": "recovery"}
     )
     if status == 404:
-        return False
+        return None
     if status != 200:
         raise LoginError(
             "POST /configs/bootstrap-session for store %s answered HTTP %d"
             % (cut(store_id), status)
         )
-    return unwrap(material, code)
+    return material if unwrap(material, code) else None
+
+
+def opens(account: login_bench.Poster, store_id: str, code: str, unwrap: Unwrap) -> bool:
+    """`open_material` as a yes or no."""
+    return open_material(account, store_id, code, unwrap) is not None
+
+
+# ── the fixture envelope ─────────────────────────────────────────────────
+
+
+def run_fixture(
+    mode: str, origin: str, store_id: str, material: dict, code: str, env: Mapping[str, str]
+) -> dict:
+    """bench-store-fixture.ts in private/account/e2e: `check` reads every config's envelope, `reseed` also pushes the console fixture over a stale one. The bootstrap answer (its config token) rides stdin, the code the environment; the child answers one JSON line. A failed child raises LoginError."""
+    root = paths.repo_root()
+    child = _clean_env(env)
+    child.pop(CODE_ENV, None)
+    child.update({SETUP_ORIGIN_ENV: origin, FIXTURE_STORE_ENV: store_id})
+    if mode == "reseed":
+        child[CODE_ENV] = code
+    try:
+        done = subprocess.run(
+            [str(root.joinpath(*TSX_PARTS)), os.path.join(*FIXTURE_SCRIPT_PARTS)],
+            cwd=str(root.joinpath(*E2E_PARTS)),
+            env=child,
+            input=json.dumps({"mode": mode, "material": material}),
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=FIXTURE_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired:
+        raise LoginError(
+            "bench-store-fixture %s ran past %d s" % (mode, FIXTURE_TIMEOUT_S)
+        ) from None
+    if done.stderr:
+        sys.stderr.write(done.stderr)
+    answer = None
+    for line in reversed(done.stdout.splitlines()):
+        if line.startswith("{"):
+            try:
+                answer = json.loads(line)
+            except ValueError:
+                continue
+            break
+    if done.returncode != 0 or not isinstance(answer, dict):
+        raise LoginError(
+            "bench-store-fixture %s for store %s failed (exit %d)"
+            % (mode, cut(store_id), done.returncode)
+        )
+    return answer
+
+
+def stale_configs(answer: dict) -> list[dict]:
+    """The configs of a fixture answer that no current client reads (another envelope version, or no content-key wrap)."""
+    configs = answer.get("configs")
+    if not isinstance(configs, list):
+        raise LoginError("bench-store-fixture answered no config list")
+    return [c for c in configs if not isinstance(c, dict) or c.get("stale") is not False]
+
+
+def report_fixture(answer: dict, label: str) -> list[dict]:
+    """Log one line per config of `answer` and return the stale ones. An empty store is stale too: nothing a grant could be cut from."""
+    current = answer.get("current")
+    stale = stale_configs(answer)
+    configs = answer.get("configs") or []
+    if not configs:
+        log.step("%s holds no config: the console fixture is missing" % label)
+        return [{"config": "", "stale": True}]
+    for entry in configs:
+        if not isinstance(entry, dict):
+            continue
+        line = "%s config %s%s: envelope v%s (current v%s), %s, version %s%s" % (
+            label,
+            cut(entry.get("config")),
+            " (team)" if entry.get("team") else "",
+            entry.get("envelopeVersion"),
+            current,
+            "content key wrapped" if entry.get("wrapped") else "NO content-key wrap",
+            entry.get("version"),
+            ", reseeded" if entry.get("reseeded") else "",
+        )
+        if entry in stale:
+            log.step(line + ": STALE, no current client reads it")
+        else:
+            log.step(line)
+    return stale
 
 
 def candidates(account: login_bench.Poster, state: dict | None) -> list[tuple[str, str, str]]:
@@ -349,6 +443,13 @@ def stored_code(env: Mapping[str, str]) -> str | None:
     return raw
 
 
+class Opened(NamedTuple):
+    org_id: str
+    store_id: str
+    material: dict
+    code: str
+
+
 def probe(
     account: login_bench.Poster,
     env: Mapping[str, str],
@@ -356,8 +457,8 @@ def probe(
     state: dict | None,
     unwrap: Unwrap,
     try_unlock: bool,
-) -> tuple[str, str] | None:
-    """(org id, store id) of the store the stored code opens, or None. Without `try_unlock` only the reads run, and None is returned."""
+) -> Opened | None:
+    """The store the stored code opens (org id, store id, the bootstrap answer with its config token unspent, the canonical code), or None. Without `try_unlock` only the reads run, and None is returned."""
     entry = login_bench.store_name(CODE_ENV, region)
     raw = stored_code(env)
     if raw is None:
@@ -376,9 +477,10 @@ def probe(
         if not try_unlock:
             log.step("%s: holds a recovery slot; the unlock probe is skipped" % label)
             continue
-        if opens(account, store_id, code, unwrap):
+        material = open_material(account, store_id, code, unwrap)
+        if material is not None:
             log.success("%s opens %s" % (entry, label))
-            return org_id, store_id
+            return Opened(org_id, store_id, material, code)
         log.step("%s does not open %s" % (entry, label))
     return None
 
@@ -465,13 +567,72 @@ def status(
     *,
     api: login_bench.Poster | None = None,
     unwrap: Unwrap = node_unwrap,
+    fixture: Fixture | None = None,
     directory: str | None = None,
     now: Callable[[], float] = time.time,
     sleep: Callable[[float], None] = time.sleep,
 ) -> int:
-    _target, _values, account = _session(region, env, api, now, sleep)
+    # Read at call time, so a test's stand-in for run_fixture is the one run.
+    fixture = fixture or run_fixture
+    target, _values, account = _session(region, env, api, now, sleep)
     state = read_state(region, directory or state_dir())
-    return 0 if probe(account, env, region, state, unwrap, try_unlock=True) else 1
+    opened = probe(account, env, region, state, unwrap, try_unlock=True)
+    if opened is None:
+        return 1
+    answer = fixture("check", target.server, opened.store_id, opened.material, opened.code, env)
+    stale = report_fixture(answer, "store %s" % cut(opened.store_id))
+    if stale:
+        log.error(
+            "the code opens store %s, but %d config(s) there are in no envelope a current client "
+            "reads, so no agent grant can be cut from them; `bench_store provision --region %s` "
+            "reseeds the console fixture" % (cut(opened.store_id), len(stale), region)
+        )
+        return 1
+    return 0
+
+
+def refresh_fixture(
+    target: login_bench.Target,
+    env: Mapping[str, str],
+    account: login_bench.Poster,
+    opened: Opened,
+    state: dict | None,
+    directory: str,
+    fixture: Fixture,
+    seed_ai: Callable[..., str],
+) -> int:
+    """The provision step for a store the code already opens: reseed a stale console fixture, then restore the AI provider the reseed dropped. Only the agent store this tool recorded is written; any other store is checked and reported."""
+    label = "store %s" % cut(opened.store_id)
+    ours = state is not None and state.get("orgId") == opened.org_id
+    answer = fixture(
+        "reseed" if ours else "check",
+        target.server,
+        opened.store_id,
+        opened.material,
+        opened.code,
+        env,
+    )
+    stale = report_fixture(answer, label)
+    if stale:
+        log.error(
+            "%s still holds %d config(s) no current client reads%s"
+            % (
+                label,
+                len(stale),
+                ""
+                if ours
+                else ": it is not the agent store recorded in %s, so nothing was written"
+                % state_path(target.region, directory),
+            )
+        )
+        return 1
+    if any(isinstance(c, dict) and c.get("reseeded") for c in answer.get("configs") or []):
+        log.success("%s: the console fixture was reseeded in the current envelope" % label)
+        ai = seed_ai(target, env, account=account, code=opened.code, directory=directory)
+        log.info("AI provider of the reseeded store: %s" % ai)
+        return 0
+    log.success("Nothing to provision: the stored code opens a store whose configs are current")
+    return 0
 
 
 def provision(
@@ -485,19 +646,21 @@ def provision(
     run: Runner = _subprocess_runner,
     setup: RunSetup = run_setup,
     seed_ai: Callable[..., str] | None = None,
+    fixture: Fixture | None = None,
     directory: str | None = None,
     now: Callable[[], float] = time.time,
     sleep: Callable[[float], None] = time.sleep,
 ) -> int:
-    # Read at call time, so a test's stand-in for bench_ai_provider.seed_agent_store is the one run.
+    # Read at call time, so a test's stand-in for bench_ai_provider.seed_agent_store (or run_fixture) is the one run.
     seed_ai = seed_ai or bench_ai_provider.seed_agent_store
+    fixture = fixture or run_fixture
     directory = directory or state_dir()
     target, values, account = _session(region, env, api, now, sleep)
     entry = login_bench.store_name(CODE_ENV, region)
     state = read_state(region, directory)
-    if probe(account, env, region, state, unwrap, try_unlock=not dry_run):
-        log.success("Nothing to provision: the stored code already opens a store")
-        return 0
+    opened = probe(account, env, region, state, unwrap, try_unlock=not dry_run)
+    if opened is not None:
+        return refresh_fixture(target, env, account, opened, state, directory, fixture, seed_ai)
     org_id, name = pick_agent_org(account)
     if dry_run:
         org_line = (
@@ -508,6 +671,7 @@ def provision(
         for line in (
             "probe %s against the stores above (POST /configs/bootstrap-session, skipped in a dry run)"
             % entry,
+            "when it opens the recorded agent store, check every config's envelope and reseed a stale console fixture (bench-store-fixture.ts)",
             "then, when it opens none, refresh the bench IP allowlist and accept the current Terms",
             org_line,
             "elevate the session through the reauth mail (deploy-bench-%s child)" % region,

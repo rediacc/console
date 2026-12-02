@@ -399,3 +399,13 @@ def test_the_portal_child_wraps_a_leaf_slice_with_its_intent_key_and_sends_no_se
         agp.CHILD_CODE_ENV,
     ):
         assert "need('%s')" % name in ts
+
+
+def test_the_mint_names_an_older_envelope_rather_than_a_missing_key():
+    """Bench 2026-12-02: the agent store's fixture was envelope v4, and the mint said 'the config carries no content key' with no remedy."""
+    ts = agp.PORTAL_TS
+    stale = ts.index("config_envelope_stale")
+    missing = ts.index("config_key_missing")
+    # The version check runs first, so an older envelope never reads as a missing key.
+    assert stale < missing
+    assert "bench_store provision" in ts[stale:missing]
