@@ -1,15 +1,16 @@
 /**
  * A fake account server for agent-grant sessions, with REAL ciphertext: the config is sealed under a content key
- * exactly as a CLI push seals it, and that key is wrapped for the grant with `wrapConfigKeyForAgentGrant`, the
- * browser's own function. Nothing about the crypto is stubbed, so a session that could not truly open its grant
- * would hold nothing and every assertion over it would fail.
+ * exactly as a CLI push seals it, the grant's slice is cut from that key with `cutSliceKeys` and wrapped for the grant
+ * with `wrapSliceForAgentGrant`, the browser's own functions. Nothing about the crypto is stubbed, so a session that
+ * could not truly open its grant would hold nothing and every assertion over it would fail.
  *
  * The policy records are real too: sealed with `encryptPolicyRecord` under the grant's CEK, and their policy keys
- * wrapped for the grant with `wrapPolicyKeyForAgentGrant`, one wrap for a grant on the org-level config and two (its
- * own config's and the org-level config's) for a team grant, as the console mints them.
+ * carried in the slice, one for a grant on the org-level config and two (its own config's and the org-level
+ * config's) for a team grant, as the console cuts them.
  */
 
 import {
+  cutSliceKeys,
   deriveAuthTag,
   derivePolicyKey,
   encryptPolicyRecord,
@@ -21,13 +22,15 @@ import {
   hashAuthTag,
   newAgentGrantSecret,
   type PolicyRecord,
-  randomBytes,
+  type RunSlicePolicyKey,
+  runSlicePolicyKey,
+  type SliceKeys,
   sdkDerive,
   toBase64,
-  wrapConfigKeyForAgentGrant,
-  wrapPolicyKeyForAgentGrant,
+  wrapSliceForAgentGrant,
 } from '@rediacc/shared/config-crypto';
 import { buildConfigPushPayload, type RdcConfig } from '@rediacc/shared/config-schema';
+import { leafPointersOf, wireSections } from '@rediacc/shared/config-slices';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { expect } from 'vitest';
 
@@ -42,13 +45,6 @@ export const OPEN_POLICY: PolicyDocument = {
   version: 1,
   defaults: { commands: { allow: ['*'] } },
 };
-
-/** One wrapped policy key, as `agent-session` answers it. */
-interface FakePolicyKey {
-  policyConfigId: string;
-  policyTeamId: string | null;
-  wrapped: string;
-}
 
 const pointerOf = (configId: string, teamId: string | null) => `${configId}/${teamId ?? ''}`;
 
@@ -68,8 +64,10 @@ export interface FakeGrant {
   version: number;
   /** What the grant's config looks like now. */
   config: RdcConfig;
-  wrappedConfigKey: string;
-  serverSecret: string;
+  /** The grant's leaf keys; wrapped with its policy keys on every open, as the account serves the stored wrap. */
+  slice: SliceKeys;
+  /** The leaf pointers the slice carries keys for. */
+  pointers: string[];
   configKeyVersion: number;
   cekGeneration: number;
   payload: Awaited<ReturnType<typeof buildConfigPushPayload>>;
@@ -78,8 +76,8 @@ export interface FakeGrant {
   orgRole: 'owner' | 'admin' | 'member';
   userEmail: string;
   teamSlug: string | null;
-  /** The policy keys wrapped for the grant; empty for a grant minted with none. */
-  policyKeys: FakePolicyKey[];
+  /** The policy keys the grant's slice carries; empty for a grant minted with none. */
+  policyKeys: RunSlicePolicyKey[];
   /** `configId/teamId` -> the policy record the store holds for it. */
   policyRecords: Map<string, PolicyRecord>;
 }
@@ -129,20 +127,17 @@ export function configOf(id: string, machine: string): RdcConfig {
 }
 
 /**
- * The policy records that apply to a grant, sealed under its CEK, and the policy keys wrapped for it: its own config,
- * and for a team grant the org-level config too (one wrap or two, as the console mints them).
+ * The policy records that apply to a grant, sealed under its CEK, and the policy keys its slice carries: its own
+ * config, and for a team grant the org-level config too (one key or two, as the console cuts them).
  */
 async function sealPolicies(input: {
-  grantId: string;
   configId: string;
   teamId: string | null;
   cek: CryptoKey;
-  secretBytes: Uint8Array;
-  serverSecretBytes: Uint8Array;
   cekGeneration: number;
   policies: { org?: PolicyDocument; team?: PolicyDocument } | undefined;
   wraps: boolean;
-}): Promise<{ policyKeys: FakePolicyKey[]; policyRecords: Map<string, PolicyRecord> }> {
+}): Promise<{ policyKeys: RunSlicePolicyKey[]; policyRecords: Map<string, PolicyRecord> }> {
   const { cek, cekGeneration } = input;
   const org = input.policies?.org ?? OPEN_POLICY;
   const pointers: { configId: string; teamId: string | null; document?: PolicyDocument }[] =
@@ -152,7 +147,7 @@ async function sealPolicies(input: {
           { configId: input.configId, teamId: input.teamId, document: input.policies?.team },
           { configId: ORG_CONFIG_ID, teamId: null, document: org },
         ];
-  const policyKeys: FakePolicyKey[] = [];
+  const policyKeys: RunSlicePolicyKey[] = [];
   const policyRecords = new Map<string, PolicyRecord>();
   for (const pointer of pointers) {
     const binding = { storeId: STORE_ID, configId: pointer.configId, teamId: pointer.teamId };
@@ -164,23 +159,12 @@ async function sealPolicies(input: {
     }
     if (!input.wraps) continue;
     const policyKey = await derivePolicyKey(cek, { ...binding, cekGeneration });
-    policyKeys.push({
-      policyConfigId: pointer.configId,
-      policyTeamId: pointer.teamId,
-      wrapped: await wrapPolicyKeyForAgentGrant(
-        policyKey,
-        input.secretBytes,
-        input.serverSecretBytes,
-        {
-          grantId: input.grantId,
-          storeId: STORE_ID,
-          configId: input.configId,
-          cekGeneration,
-          policyConfigId: pointer.configId,
-          policyTeamId: pointer.teamId,
-        }
-      ),
-    });
+    policyKeys.push(
+      await runSlicePolicyKey(
+        { configId: pointer.configId, teamId: pointer.teamId, cekGeneration },
+        policyKey
+      )
+    );
   }
   return { policyKeys, policyRecords };
 }
@@ -227,8 +211,10 @@ export async function makeGrant(input: {
   policies?: { org?: PolicyDocument; team?: PolicyDocument };
   orgRole?: FakeGrant['orgRole'];
   userEmail?: string;
-  /** False mints the grant with no policy key wrapped, as no grant may be any more. */
+  /** False mints the grant with no policy key in its slice, as no grant may be any more. */
   wraps?: boolean;
+  /** The leaves the grant's slice carries keys for; every leaf of the config by default. */
+  pointers?: (config: RdcConfig) => string[];
 }): Promise<FakeGrant & { cek: CryptoKey; sdkDerived: CryptoKey; configKey: CryptoKey }> {
   const teamId = input.teamId ?? null;
   const secretBytes = newAgentGrantSecret();
@@ -237,22 +223,8 @@ export async function makeGrant(input: {
   const authTagHash = await hashAuthTag(await deriveAuthTag(secretBytes));
   const cek = await generateCek();
   const configKey = await generateConfigKey();
-  const serverSecretBytes = randomBytes(32);
   const cekGeneration = 1;
   const configKeyVersion = 1;
-  const wrappedConfigKey = await wrapConfigKeyForAgentGrant(
-    configKey,
-    secretBytes,
-    serverSecretBytes,
-    {
-      grantId: input.grantId,
-      storeId: STORE_ID,
-      configId: input.configId,
-      teamId,
-      configKeyVersion,
-      cekGeneration,
-    }
-  );
   const sdkEpoch = 777;
   const sdkDerived = await sdkDerive(generateSdkMaster(), sdkEpoch);
   const config = configOf(input.configId, input.machine);
@@ -267,16 +239,16 @@ export async function makeGrant(input: {
     configKey: { key: configKey, version: configKeyVersion, cekGeneration },
   });
   const { policyKeys, policyRecords } = await sealPolicies({
-    grantId: input.grantId,
     configId: input.configId,
     teamId,
     cek,
-    secretBytes,
-    serverSecretBytes,
     cekGeneration,
     policies: input.policies,
     wraps: input.wraps !== false,
   });
+  const binding = { storeId: STORE_ID, configId: input.configId, teamId };
+  const pointers = (input.pointers ?? ((c: RdcConfig) => leafPointersOf(wireSections(c))))(config);
+  const slice = await cutSliceKeys(configKey, { ...binding, configKeyVersion }, pointers);
   return {
     grantId: input.grantId,
     teamId,
@@ -289,8 +261,8 @@ export async function makeGrant(input: {
     expiresAt: input.expiresAt ?? new Date(Date.now() + 3_600_000).toISOString(),
     version: 4,
     config,
-    wrappedConfigKey,
-    serverSecret: toBase64(serverSecretBytes),
+    slice,
+    pointers,
     configKeyVersion,
     cekGeneration,
     payload,
@@ -336,10 +308,21 @@ export function fakeAccount(
     if (!grant || !tagMatches || account.refused.has(body.grantId)) {
       return json({ error: 'refused', code: 'agent_session_refused' }, 403);
     }
+    const wrappedSlice = await wrapSliceForAgentGrant(
+      { v: 1, slice: grant.slice, baseVersion: 4, policy: grant.policyKeys },
+      grant.secretBytes,
+      {
+        grantId: grant.grantId,
+        storeId: STORE_ID,
+        configId: grant.configId,
+        teamId: grant.teamId,
+        configKeyVersion: grant.configKeyVersion,
+        cekGeneration: grant.cekGeneration,
+      }
+    );
     return json({
-      wrappedConfigKey: grant.wrappedConfigKey,
+      wrappedSlice,
       configKeyVersion: grant.configKeyVersion,
-      serverSecret: grant.serverSecret,
       cekGeneration: grant.cekGeneration,
       storeId: STORE_ID,
       configId: grant.configId,
@@ -348,7 +331,6 @@ export function fakeAccount(
       expiresAt: grant.expiresAt,
       overrides: grant.overrides,
       scope: grant.scope,
-      policyKeys: grant.policyKeys,
       orgRole: grant.orgRole,
       userEmail: grant.userEmail,
       teamSlug: grant.teamSlug,

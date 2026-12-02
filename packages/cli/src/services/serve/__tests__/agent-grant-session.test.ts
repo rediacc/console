@@ -140,7 +140,7 @@ describe('agent grant sessions', () => {
       agentGrantId: 'g_person',
     });
     // Two wraps for a team grant; the org record was read from the org-level config the listing names.
-    expect(grant.policyKeys.map((entry) => entry.policyConfigId)).toEqual(['cfg-a', ORG_CONFIG_ID]);
+    expect(grant.policyKeys.map((entry) => entry.configId)).toEqual(['cfg-a', ORG_CONFIG_ID]);
     expect(account.count(`GET /configs/${ORG_CONFIG_ID}/policy`)).toBe(1);
     const effective = boundEffectivePolicy(handle.config);
     expect(effective?.org).toEqual(OPEN_POLICY);
@@ -250,7 +250,7 @@ describe('agent grant sessions', () => {
       configId: 'cfg-a',
       machine: 'machine-a',
     });
-    grant.policyKeys = grant.policyKeys.filter((entry) => entry.policyConfigId === 'cfg-a');
+    grant.policyKeys = grant.policyKeys.filter((entry) => entry.configId === 'cfg-a');
     const account = fakeAccount([grant]);
     const sessions = new AgentGrantSessions({
       accountUrl: 'https://account.test',
@@ -387,11 +387,13 @@ describe('agent grant sessions', () => {
     await sessions.acquire(a.grantId, a.secret);
     expect(account.count('GET /configs/cfg-a')).toBe(1);
 
-    await account.bump(a.grantId, configOf('cfg-a', 'machine-a2'));
+    const moved = configOf('cfg-a', 'machine-a');
+    (moved.resources?.machines?.['machine-a'] as { ip: string }).ip = '10.9.9.10';
+    await account.bump(a.grantId, moved);
     const next = await sessions.acquire(a.grantId, a.secret);
 
     expect(account.count('GET /configs/cfg-a')).toBe(2);
-    expect(machinesOf(next.config)).toEqual(['machine-a2']);
+    expect(next.config.resources?.machines?.['machine-a']?.ip).toBe('10.9.9.10');
     // Only the newest version's document is kept, under a key that names the version.
     const store = (
       sessions as unknown as { sessions: Map<string, { documents: Map<string, unknown> }> }

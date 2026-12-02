@@ -4,7 +4,8 @@
  *
  * The MCP Worker forwards `{grantId, secret, tool, args, requestId, attachMs}` through the proxy's
  * `McpExecutor` RPC (workers/proxy/src/org-executor.ts `mcpCall`), and this route answers
- * `{result: CallToolResult}` or `{job: {jobId, machine}}`. In the container it is reachable only through that
+ * `{result: CallToolResult}` or `{job: {jobId, machine}}`, with `configIntents` beside either when the run
+ * changed its copy of the grant's document (write intents; a grant run never pushes). In the container it is reachable only through that
  * RPC: the Durable Object's public forward refuses the path. A daemon (Design 8 of PLAN-rmcp-agent-grants.md)
  * has no MCP Worker in front of it, and the on-premise caller posts the same body to it directly. Neither
  * placement takes a bearer on this route: the split secret IS the grant's credential, and the account server
@@ -57,6 +58,7 @@ import {
 } from './mcp-call-result.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
 import { pageOf } from './result-page.js';
+import { sliceRecorderOf } from './sliced-config.js';
 
 /** The reason a local-only tool gives when its registry entry states none. */
 const NOT_SERVED_REMOTELY = 'it is not served remotely';
@@ -309,7 +311,10 @@ export function registerMcpCallRoute(
       const outside = toolError('POLICY_DENIED', `The tool ${tool} is outside this grant's scope.`);
       return c.json({ result: outside });
     }
-    return c.json(await answerCall({ deps, options, handle, entry, requestId, attachMs }, args));
+    const answer = await answerCall({ deps, options, handle, entry, requestId, attachMs }, args);
+    // A grant run changes only its own copy of the document: the change leaves as write intents beside the answer.
+    const configIntents = sliceRecorderOf(handle.config)?.intents();
+    return c.json(configIntents ? { ...answer, configIntents } : answer);
   });
 
   // A daemon's revoke route takes a bearer of an org owner or admin (box AG-OP1): the account server's push arrives over HTTP.

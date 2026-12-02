@@ -1,5 +1,5 @@
 /**
- * The wire half of agent-grant-session.ts: the account's `agent-session` answer and policy-key shapes, and the pure readers over them (the grant secret, the overrides, the principal, the cache keys). Moved out so the session class stays under the line budget.
+ * The wire half of agent-grant-session.ts: the account's `agent-session` answer shape, and the pure readers over them (the grant secret, the overrides, the principal, the cache keys). Moved out so the session class stays under the line budget.
  */
 import { AGENT_GRANT_SECRET_BYTES } from '@rediacc/shared/config-crypto';
 import type { AgentGrantScopeAnswer } from './agent-grant-session.js';
@@ -12,18 +12,11 @@ const REMINT_REASONS = new Set(['token_exhausted', 'token_expired', 'invalid_tok
 /** An override axis in the account's shape: exact names, every one, or nothing. */
 type OverrideAxis = '*' | string[] | null;
 
-/** One policy key wrapped for the grant: it opens the records of `policyConfigId` (team `policyTeamId`). */
-export interface WrappedPolicyKey {
-  policyConfigId: string;
-  policyTeamId: string | null;
-  wrapped: string;
-}
-
 /** The `agent-session` answer (private/account/src/dto/agent-grant.dto.ts `agentSessionResponse`). */
 export interface AgentSessionAnswer {
-  wrappedConfigKey: string;
+  /** The grant's slice (its leaf keys, base version and policy keys), wrapped under the grant's slot key. */
+  wrappedSlice: string;
   configKeyVersion: number;
-  serverSecret: string;
   cekGeneration: number;
   storeId: string;
   configId: string;
@@ -32,8 +25,6 @@ export interface AgentSessionAnswer {
   expiresAt: string;
   overrides: { grandRepos: OverrideAxis; clusterOps: OverrideAxis };
   scope: AgentGrantScopeAnswer;
-  /** The policy keys wrapped for the grant: its own config's and the org-level config's. */
-  policyKeys: WrappedPolicyKey[];
   /** The grant user's org role, email and team slug, read live by the account. */
   orgRole: SessionPrincipal['orgRole'];
   userEmail: string;
@@ -97,15 +88,4 @@ export function principalOf(
     orgRole: answer.orgRole,
     agentGrantId: grantId,
   };
-}
-
-export function isWrappedPolicyKey(entry: unknown): entry is WrappedPolicyKey {
-  const item = entry as Partial<WrappedPolicyKey> | null;
-  return (
-    item !== null &&
-    typeof item === 'object' &&
-    typeof item.policyConfigId === 'string' &&
-    (item.policyTeamId === null || typeof item.policyTeamId === 'string') &&
-    typeof item.wrapped === 'string'
-  );
 }

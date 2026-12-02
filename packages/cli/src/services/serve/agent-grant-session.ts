@@ -10,8 +10,9 @@
  * missing, opening it. It is never stored, never logged and never part of an error message. What a session
  * holds is what the account server's `POST /configs/agent-session` answered, with `S` already spent:
  *
- *   - the config's content key, unwrapped into a NON-extractable AES-GCM key (the container never holds the
- *     org CEK for an agent principal, D56), kept in this process only;
+ *   - the grant's SLICE (PLAN-config-unlock-security E10): the leaf keys of the leaves the grant's scope covers,
+ *     the version they were cut from, and the policy keys of its records, unwrapped with `S` alone. Never the org
+ *     CEK (D56) and never the config's content key, so the session opens those leaves and nothing else;
  *   - the rotating config-token chain the answer carried (`X-Config-Token`), which fetches that one config;
  *   - the SHA-256 of the auth tag, so a later call is checked against the grant without keeping `S`;
  *   - the grant's scope and overrides, and its expiry.
@@ -25,39 +26,40 @@
  * serve is not held. An unavailable account server is not a refusal, it throws {@link AgentSessionUnavailable}
  * and the session is kept.
  *
- * NO WRITEBACK. The session holds the content key, not the CEK a push must wrap it under, so its config is
- * handed out unbound: a command that writes the spec is refused by the request scope before any host job
- * (CONFIG_WRITE_UNAVAILABLE, services/core/request-context.ts), and a state write lives for the request only.
+ * NO PUSH. The session holds leaf keys, which could never seal a push. Each call is handed its own copy of the
+ * document with a write-intent recorder bound (sliced-config.ts `SliceIntentRecorder`): a write applies to that
+ * copy only, and the call's net change leaves as write intents beside its result (`configIntents`), for a browser
+ * holding the key to check, apply and push.
  *
  * POLICY. The agent is judged as its person, narrowed by the grant (operator ruling ASKED:2026-11-25T19:55Z).
  * The principal carries the grant user's real org role, email and team slug from the `agent-session` answer,
  * and `authorize` makes it an agent through the grant's overrides. The policy is read from the records, as
  * the user-keyed loader reads it (config-writeback.ts): the org-level config's record as the ceiling, the
  * grant config's own record narrowing it. The grant holds no CEK, so each record opens under the policy key
- * wrapped for that one pointer (`policyKeys`, unwrapped at open into non-extractable decrypt-only keys):
- * the grant config's and the org-level config's, and no other. A grant that carries no policy key for its
- * own config is refused (clean break), and a record whose pointer the grant holds no key for refuses the
- * grant too, since nothing about it could be judged. The effective policy is bound to every document the
+ * its slice carries for that one pointer (imported at open into non-extractable keys): the grant config's
+ * and the org-level config's, and no other. A grant whose slice carries no policy key for its own config is
+ * refused (clean break), and a record whose pointer the grant holds no key for refuses the grant too, since
+ * nothing about it could be judged. The effective policy is bound to every document the
  * session pulls, so the authorizer reads the records' verdict and never a `policy` field in the document.
  */
 
-import type { EncryptedConfigPayload } from '@rediacc/shared/config-crypto';
+import type { EncryptedConfigPayload, RunSlicePolicyKey } from '@rediacc/shared/config-crypto';
 import {
   deriveAuthTag,
   ENVELOPE_VERSION,
   fromBase64,
   hashAuthTag,
   importAesKey,
+  importRunSlicePolicyKey,
   type PolicyKey,
-  selectiveDecryptWithConfigKey,
-  unwrapConfigKeyForAgentGrant,
-  unwrapPolicyKeyForAgentGrant,
+  type SliceKeys,
+  selectiveDecryptSlice,
+  unwrapSliceForAgentGrant,
 } from '@rediacc/shared/config-crypto';
 import { fullConfigToRdcConfig } from '@rediacc/shared/config-crypto/rotation';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { EffectivePolicy } from '@rediacc/shared/policy';
 import {
-  bindEffectivePolicy,
   loadEffectivePolicy,
   memoryPolicyHighWater,
   type PolicyHighWater,
@@ -68,7 +70,6 @@ import { deadlineFetch, describeFetchError } from './account-fetch.js';
 import {
   type AgentSessionAnswer,
   documentKey,
-  isWrappedPolicyKey,
   overridesOf,
   parseSecret,
   pointerKey,
@@ -77,6 +78,7 @@ import {
 } from './agent-grant-wire.js';
 import type { AgentGrantOverrides } from './policy.js';
 import { SessionError, type SessionPrincipal } from './sessions.js';
+import { SliceIntentRecorder } from './sliced-config.js';
 
 const API = '/account/api/v1';
 
@@ -118,14 +120,22 @@ export interface AgentGrantHandle {
   config: RdcConfig;
 }
 
+/** One decrypted document of a session and the effective policy its records give. */
+interface OpenedDocument {
+  config: RdcConfig;
+  effective: EffectivePolicy;
+}
+
 interface SessionRecord {
   grantId: string;
   authTagHash: string;
   storeId: string;
   configId: string;
   teamId: string | null;
-  /** The config's content key, non-extractable. */
-  configKey: CryptoKey;
+  /** The grant's leaf keys: the leaves its scope covers, and no others. */
+  slice: SliceKeys;
+  /** The config version the slice was cut from; the base of the write intents a call returns. */
+  baseVersion: number;
   /** The chain's newest token; the store rotates it on every request. */
   token: string;
   expiresAtMs: number;
@@ -133,10 +143,12 @@ interface SessionRecord {
   scope: AgentGrantScopeAnswer;
   /** The principal the grant runs as: its user's role, email and team, from the open. */
   principal: SessionPrincipal;
-  /** `pointerKey` of a policy record's config -> the policy key unwrapped for that pointer. */
+  /** `pointerKey` of a policy record's config -> the policy key the slice carries for that pointer. */
   policyKeys: Map<string, PolicyKey>;
-  /** Config version -> the config decrypted at it; only the newest is kept. */
-  documents: Map<string, RdcConfig>;
+  /** Config version -> the config decrypted at it and its effective policy; only the newest is kept. */
+  documents: Map<string, OpenedDocument>;
+  /** The copy the newest call was handed, for the loader (`currentConfig`). */
+  live: RdcConfig | undefined;
   /** The version `documents` last held, for the one-entry eviction. */
   current: { version: number; key: string } | undefined;
   /** Requests of this session run one at a time, so the token never has two holders. */
@@ -242,7 +254,15 @@ export class AgentGrantSessions {
     try {
       const authTagHash = await hashAuthTag(await deriveAuthTag(bytes));
       const record = await this.recordFor(grantId, bytes, authTagHash);
-      const config = await this.settled(record, bytes);
+      const opened = await this.settled(record, bytes);
+      // Each call writes to its own copy, so its intents never carry another call's change.
+      const config = new SliceIntentRecorder(
+        structuredClone(opened.config),
+        { storeId: record.storeId, configId: record.configId, teamId: record.teamId },
+        record.baseVersion,
+        opened.effective
+      ).config;
+      record.live = config;
       return {
         grantId,
         principal: record.principal,
@@ -261,7 +281,7 @@ export class AgentGrantSessions {
    */
   currentConfig(principal: SessionPrincipal): RdcConfig {
     const record = principal.agentGrantId ? this.sessions.get(principal.agentGrantId) : undefined;
-    const held = record?.current ? record.documents.get(record.current.key) : undefined;
+    const held = record?.live;
     if (!record || !held || this.now() >= record.expiresAtMs) {
       throw new SessionError(
         'This agent grant has no open session. Open it again with its secret.'
@@ -325,33 +345,29 @@ export class AgentGrantSessions {
     authTagHash: string
   ): Promise<SessionRecord> {
     const answer = await this.agentSession(grantId, await deriveAuthTag(secret));
-    let configKey: CryptoKey;
+    let grantSlice: Awaited<ReturnType<typeof unwrapSliceForAgentGrant>>;
     try {
-      configKey = await unwrapConfigKeyForAgentGrant(
-        answer.wrappedConfigKey,
-        secret,
-        fromBase64(answer.serverSecret),
-        {
-          grantId,
-          storeId: answer.storeId,
-          configId: answer.configId,
-          teamId: answer.teamId,
-          configKeyVersion: answer.configKeyVersion,
-          cekGeneration: answer.cekGeneration,
-        }
-      );
+      grantSlice = await unwrapSliceForAgentGrant(answer.wrappedSlice, secret, {
+        grantId,
+        storeId: answer.storeId,
+        configId: answer.configId,
+        teamId: answer.teamId,
+        configKeyVersion: answer.configKeyVersion,
+        cekGeneration: answer.cekGeneration,
+      });
     } catch {
       // A wrap that does not open under this grant's slot key is a grant the executor cannot serve: refused, and not held.
       throw new AgentSessionRefused();
     }
-    const policyKeys = await this.unwrapPolicyKeys(grantId, secret, answer);
+    const policyKeys = await this.importPolicyKeys(answer, grantSlice.policy);
     const record: SessionRecord = {
       grantId,
       authTagHash,
       storeId: answer.storeId,
       configId: answer.configId,
       teamId: answer.teamId,
-      configKey,
+      slice: grantSlice.slice,
+      baseVersion: grantSlice.baseVersion,
       token: answer.configToken,
       expiresAtMs: Date.parse(answer.expiresAt),
       overrides: overridesOf(answer.overrides),
@@ -359,6 +375,7 @@ export class AgentGrantSessions {
       principal: principalOf(this.options.orgId, grantId, answer),
       policyKeys,
       documents: new Map(),
+      live: undefined,
       current: undefined,
       tail: Promise.resolve(),
     };
@@ -369,42 +386,22 @@ export class AgentGrantSessions {
   }
 
   /**
-   * The grant's policy keys, each unwrapped for its own pointer. A grant with no key for its own config is
-   * refused (clean break: no grant is served without the policy its person is judged by), and so is one
-   * whose wrap does not open under this grant's slot key and pointer.
+   * The grant's policy keys, as its slice carries them, each for its own pointer. A grant with no key for its own
+   * config is refused (clean break: no grant is served without the policy its person is judged by).
    */
-  private async unwrapPolicyKeys(
-    grantId: string,
-    secret: Uint8Array,
-    answer: AgentSessionAnswer
+  private async importPolicyKeys(
+    answer: AgentSessionAnswer,
+    policy: RunSlicePolicyKey[]
   ): Promise<Map<string, PolicyKey>> {
     const own = pointerKey(answer.configId, answer.teamId);
-    const wrapsOwn = answer.policyKeys.some(
-      (entry) => pointerKey(entry.policyConfigId, entry.policyTeamId) === own
-    );
-    if (!wrapsOwn) {
+    if (!policy.some((entry) => pointerKey(entry.configId, entry.teamId) === own)) {
       throw new AgentSessionRefused(
         'This agent grant carries no policy key for its config, so its policy cannot be read. Create the grant again.'
       );
     }
-    const serverSecret = fromBase64(answer.serverSecret);
     const keys = new Map<string, PolicyKey>();
-    for (const entry of answer.policyKeys) {
-      try {
-        keys.set(
-          pointerKey(entry.policyConfigId, entry.policyTeamId),
-          await unwrapPolicyKeyForAgentGrant(entry.wrapped, secret, serverSecret, {
-            grantId,
-            storeId: answer.storeId,
-            configId: answer.configId,
-            cekGeneration: answer.cekGeneration,
-            policyConfigId: entry.policyConfigId,
-            policyTeamId: entry.policyTeamId,
-          })
-        );
-      } catch {
-        throw new AgentSessionRefused();
-      }
+    for (const entry of policy) {
+      keys.set(pointerKey(entry.configId, entry.teamId), await importRunSlicePolicyKey(entry));
     }
     return keys;
   }
@@ -436,15 +433,9 @@ export class AgentGrantSessions {
       );
     }
     const body = (await response.json().catch(() => null)) as AgentSessionAnswer | null;
-    if (body && !(Array.isArray(body.policyKeys) && body.policyKeys.every(isWrappedPolicyKey))) {
-      // No wraps at all, or wraps in no shape the executor reads: a grant whose policy cannot be opened is refused.
-      throw new AgentSessionRefused(
-        'This agent grant carries no policy keys, so its policy cannot be read. Create the grant again.'
-      );
-    }
     if (
       !body ||
-      typeof body.wrappedConfigKey !== 'string' ||
+      typeof body.wrappedSlice !== 'string' ||
       typeof body.configToken !== 'string' ||
       typeof body.configId !== 'string' ||
       Number.isNaN(Date.parse(body.expiresAt)) ||
@@ -458,13 +449,13 @@ export class AgentGrantSessions {
   }
 
   /** The record's config at the store's current version, serialized with every other request of the session. */
-  private settled(record: SessionRecord, secret: Uint8Array): Promise<RdcConfig> {
+  private settled(record: SessionRecord, secret: Uint8Array): Promise<OpenedDocument> {
     const run = record.tail.then(() => this.revalidate(record, secret));
     record.tail = run.catch(() => undefined);
     return run;
   }
 
-  private async revalidate(record: SessionRecord, secret: Uint8Array): Promise<RdcConfig> {
+  private async revalidate(record: SessionRecord, secret: Uint8Array): Promise<OpenedDocument> {
     const listing = await this.storeRequest(record, secret, `${API}/configs`);
     if (listing.status >= 400) {
       throw new AgentSessionUnavailable(
@@ -500,18 +491,23 @@ export class AgentGrantSessions {
   }
 
   /** Make `config` the session's current document, evicting the one it replaces. */
-  private seat(record: SessionRecord, version: number, key: string, config: RdcConfig): RdcConfig {
+  private seat(
+    record: SessionRecord,
+    version: number,
+    key: string,
+    opened: OpenedDocument
+  ): OpenedDocument {
     if (record.current && record.current.key !== key) record.documents.delete(record.current.key);
-    record.documents.set(key, config);
+    record.documents.set(key, opened);
     record.current = { version, key };
-    return config;
+    return opened;
   }
 
   private async pull(
     record: SessionRecord,
     secret: Uint8Array,
     orgConfigId: string | null
-  ): Promise<RdcConfig> {
+  ): Promise<OpenedDocument> {
     const query = record.teamId ? `?teamId=${encodeURIComponent(record.teamId)}` : '';
     const answer = await this.storeRequest(
       record,
@@ -533,9 +529,9 @@ export class AgentGrantSessions {
       encryptedBlob: pulled.configData,
       hmac: pulled.hmac,
     };
-    const decrypted = await selectiveDecryptWithConfigKey(
+    const decrypted = await selectiveDecryptSlice(
       payload,
-      record.configKey,
+      record.slice,
       await importAesKey(fromBase64(pulled.sdk_derived)),
       { storeId: record.storeId, configId: record.configId, teamId: record.teamId }
     ).catch(() => {
@@ -548,8 +544,7 @@ export class AgentGrantSessions {
       ...fullConfigToRdcConfig(decrypted),
       version: pulled.envelope.version,
     };
-    bindEffectivePolicy(config, effective);
-    return config;
+    return { config, effective };
   }
 
   /**
