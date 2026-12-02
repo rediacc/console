@@ -40,6 +40,8 @@ const TEMPLATE_FILES = [
   'advisory.ts',
   // Added 2026-12-01 (PLAN-ai-security-fixes-mobile UW1 follow-up): the stopped-agent mail of an unattended window.
   'unattended.ts',
+  // Added 2026-12-02 (PLAN-pricing-free-professional FP3): the free Professional expiry, audit and Community notice mails.
+  'eligibility.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */
