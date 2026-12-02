@@ -211,3 +211,54 @@ def test_the_stop_hook_passes_the_survey_cache_and_every_record():
 def test_the_facts_template_carries_both_sections():
     assert "%(finished)s" in M.JUDGE_FACTS
     assert "%(blocked)s" in M.JUDGE_FACTS
+
+
+# ---- the fold keeps the note that introduced a block, and the display line shows it ---------------
+
+S = wlfix.import_wl("wl_store")
+INTRO = "W2.6 needs W2.3+W2.5 and W2.4 on one tree BLOCKED_BY:#bd56a02f"
+
+
+def folded(*notes):
+    """The record `_fold_events` builds for one item that takes each note as an --update, in order."""
+    add = {
+        "ev": "add",
+        "id": "f0da7369",
+        "at": "2026-11-17T17:00:00Z",
+        "by": "x",
+        "s": ">",
+        "o": ME,
+    }
+    events = [dict(add, t="W2.6 drop the hand edits")]
+    for n, note in enumerate(notes):
+        at = "2026-11-17T17:%02d:00Z" % (n + 1)
+        events.append({"ev": "update", "id": "f0da7369", "at": at, "by": "x", "note": note})
+    return S._fold_events(events)[0]["f0da7369"]
+
+
+def test_the_fold_keeps_the_note_that_introduced_the_block():
+    rec = folded(INTRO, "still waiting")
+    assert rec["blocked_note"] == INTRO
+    assert "BLOCKED_BY:#bd56a02f" in rec["text"]
+
+
+def test_an_in_flight_item_shows_the_blocking_note_in_its_display_line():
+    rec = folded(INTRO, "still waiting")
+    line = S.brief_text(rec)
+    assert "LATEST: still waiting" in line
+    assert "BLOCKED_BY #bd56a02f: " + INTRO[:120] in line
+
+
+def test_a_blocking_note_equal_to_the_latest_note_adds_nothing():
+    assert "BLOCKED_BY #" not in S.brief_text(folded(INTRO))
+
+
+def test_an_item_without_a_block_adds_nothing():
+    assert "BLOCKED_BY #" not in S.brief_text(folded("progress", "more progress"))
+
+
+def test_the_judges_blocked_fact_carries_the_folded_reason():
+    rec = folded(INTRO, "still waiting")
+    by_id = {"bd56a02f": BLOCKER, "f0da7369": rec}
+    got = facts([rec], by_id=by_id)["blocked"]["f0da7369"][0]
+    assert got["note"] == INTRO

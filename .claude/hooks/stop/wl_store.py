@@ -1211,12 +1211,18 @@ def brief_text(rec, cap=None):
     if not base:
         base = str(rec.get("text", "")).strip().split("  ", 1)[0]
     note = str(rec.get("lastnote", "")).strip()
+    # An in-flight item whose blocking note was overwritten by a later update still shows why it waits.
+    blocked = ""
+    refs = LH.blocked_by(rec.get("text", ""))
+    why = str(rec.get("blocked_note", "")).strip()
+    if refs and why and why != note:
+        blocked = "  BLOCKED_BY #%s: %s" % (",#".join(refs), why[:120])
     if not note or note == base or note in base:
-        return base[:cap] if cap else base
+        return (base[:cap] if cap else base) + blocked
     if cap:
         half = max(30, cap // 2 - 6)
-        return "%s ... LATEST: %s" % (base[:half], note[:half])
-    return "%s  LATEST: %s" % (base, note)
+        return "%s ... LATEST: %s%s" % (base[:half], note[:half], blocked)
+    return "%s  LATEST: %s%s" % (base, note, blocked)
 
 
 def brief_line(rec):
@@ -1408,6 +1414,8 @@ def _fold_events(events, statuses=None):
                 for _ref in LH.blocked_by(note):
                     if _ref not in _have:
                         rec["text"] = (rec["text"] + "  BLOCKED_BY:#" + _ref).strip()
+                        # The note that introduced the block is the reason; `lastnote` is overwritten by the next --update, so the reason is kept apart for the display line and the judge's BLOCKED fact.
+                        rec["blocked_note"] = note
             elif kind == "lease":
                 rec["state"] = ">"
                 rec["until"] = str(ev.get("until", ""))
