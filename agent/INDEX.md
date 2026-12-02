@@ -460,7 +460,7 @@ What `--plan-why <path>` answers from. Each row is a path a compacted plan cited
 
 ## Plan census
 
-Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 337 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
+Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 338 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
@@ -561,6 +561,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-forensics-reports.md` | approved | 127 | 2 | 12 | 25477 |
 | `agent/plans/PLAN-forensics-shipping.md` | approved | 139 | 4 | 12 | 35514 |
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32022 |
+| `agent/plans/PLAN-funnel-metrics.md` | approved | 66 | 9 | 0 | 12092 |
 | `agent/plans/PLAN-gh-swallow-gates-audit.md` | compacted | 49 | 0 | 6 | 4454 |
 | `agent/plans/PLAN-ghcr-registry-cleanup.md` | proposed | 54 | 7 | 0 | 13094 |
 | `agent/plans/PLAN-git-history-media-rewrite.md` | compacted | 37 | 0 | 0 | 2958 |
@@ -592,7 +593,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-page-docs.md` | approved | 130 | 2 | 17 | 21398 |
 | `agent/plans/PLAN-partner-sales-track.md` | proposed | 85 | 13 | 0 | 17874 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 35 | 3 | 0 | 3779 |
-| `agent/plans/PLAN-portal-analytics.md` | proposed | 62 | 10 | 0 | 13832 |
+| `agent/plans/PLAN-portal-analytics.md` | superseded | 63 | 10 | 0 | 13850 |
 | `agent/plans/PLAN-portal-shell.md` | approved | 61 | 1 | 7 | 19474 |
 | `agent/plans/PLAN-pr-loop-single-source.md` | approved | 188 | 2 | 7 | 32280 |
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 87 | 9 | 4 | 22173 |
@@ -802,7 +803,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-www-solution-video-gaps.md` | done | 65 | 0 | 0 | 6663 |
 | `agent/plans/_removed/PLAN-deletion-budget.md` | removed | 418 | 28 | 0 | 55796 |
 
-337 plan(s), 275 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
+338 plan(s), 276 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
 
 ## Expired plans
 

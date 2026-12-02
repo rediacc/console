@@ -1,0 +1,66 @@
+# PLAN: funnel metrics -- the account server counts each signup cohort through verification, activation, free Professional, upgrade, payment, coupon and partner steps from its own tables, with no analytics script on the portal.
+
+Status: approved -- drafted 2026-12-02 to supersede PLAN-portal-analytics.md; approved ASKED:2026-12-02T11:15Z.
+Owner: d778be9d.
+First-Seen: 2026-12-02.
+Depends-On: no-dep for FM1-FM4 and FM6-FM7; FM5 waits on PLAN-pricing-billing-upgrade.md#BU2, #BU3, PLAN-pricing-free-professional.md#FP1, PLAN-pricing-coupons.md#CP2 and PLAN-pricing-public-calculator.md#PC3 as box dependencies rather than a plan edge.
+Priority: P2 -- the free Professional tier and coupon campaigns exist to raise registrations, and without a baseline counted before they open no change in registrations can be attributed to them.
+Concurrency: parallel -- private/account/src/db/schema.ts and drizzle/meta/_journal.json are shared with every pricing plan (other tables only), packages/www/src/i18n/translations/en.json with PLAN-pricing-free-professional.md (other legal keys); block_plan_concurrency serializes writers on the overlap.
+Owns: agent/plans/PLAN-funnel-metrics.md, private/account (gitlink bump only), private/account/src/services/funnel.service.ts (new), private/account/src/routes/root.ts (the /admin/funnel route only), private/account/src/dto/root.dto.ts (the funnel response only), private/account/src/services/auth.service.ts (the sendMagicLink user insert only), private/account/src/services/session.service.ts (the first-sign-in stamp in openSession only), private/account/src/types/user.ts (magicLinkRequestSchema only), private/account/src/db/schema.ts (users.first_sign_in_at and users.signup_source only), private/account/drizzle/*_funnel_signup.sql (new), private/account/tests/integration/funnel.test.ts (new), private/account/web/src/pages/Login.tsx (the magic-link source params only), private/account/web/src/api/endpoints.ts (requestMagicLink and register only), private/account/web/src/pages/admin/Overview.tsx, private/account/web/src/pages/admin/__tests__/funnel-card.test.tsx (new), private/account/web/src/i18n/locales/*/admin.json (the funnel keys only), packages/www/src/i18n/translations/*.json (the cookiePolicy and privacyPolicy keys only).
+Live-Proof: bench -- the route, the stamp and the signup source run on the account worker; the receipt is taken on the eu bench after deploy_bench.
+
+## Rulings
+
+- R1 (ASKED:2026-12-02T11:15Z): "New server-side plan" -- PLAN-portal-analytics.md is superseded; no analytics script on the portal origin, the shared CSP and Trusted Types policy do not change, Plausible stays on www.
+- R2 (ASKED:2026-12-02T11:15Z): "Store on the user, disclose" -- signup source (utm source, medium, campaign) is stored on the new user row and disclosed in the privacy policy.
+- R3 (ASKED:2026-12-02T11:15Z): "Disclose in the policy" -- the www tracker sessionStorage keys `__pa_utm`, `__pa_referrer` and `__pa_last_solution` are listed in the cookie policy, English first then the locales, wording to the lawyer review with the consent texts.
+- R4 (ASKED:2026-12-02T11:15Z): "Promote now, P2" -- FM1-FM3 land before free Professional and coupons open, as the baseline.
+
+## Ask
+
+The operator asked to re-analyze product analytics after Stripe checkout was removed. PLAN-portal-analytics.md measured `trial_start` and `purchase` on a Stripe return page that no longer exists, through a Plausible script the portal's shared CSP and Trusted Types refuse. This plan measures the funnel the pricing redesign creates, on the server, from the account database, and leaves Plausible on www as the top-of-funnel source.
+
+## Context (checked 2026-12-02 against the tree)
+
+1. Accounts, the default org and the COMMUNITY subscription are created when a magic link is requested for a new email (private/account/src/services/auth.service.ts:685-768), and no event is logged then.
+2. Refresh tokens are deleted on logout, revoke and expiry (private/account/src/services/session.service.ts:234-241, private/account/src/services/retention-sweep.service.ts:68-72), so token history cannot mark a first sign-in.
+3. event_log keeps unpaid-org rows 90 days (private/account/src/services/event-log.service.ts:32-35), and `auth.login.magic_link` rows carry the email (private/account/src/routes/auth.ts:477-483).
+4. The portal CSP is one policy for the shared and company Workers, the Hono app and on-prem nginx (packages/shared/src/security/csp.ts:1-8, :43, :48), and it admits no analytics origin (workers/account/src/security-headers.ts:3).
+5. The cookie policy covers the marketing site only (packages/www/src/i18n/translations/en.json:1827); the www tracker's sessionStorage keys `__pa_utm`, `__pa_referrer` and `__pa_last_solution` (packages/www/public/scripts/tracker.js:153-201) are not disclosed in it.
+6. www already forwards utm_* params to the portal host (packages/www/src/utils/marketing-host.ts:62-76) and fires `account_link_click` and `region_selected` (packages/www/src/layouts/BaseLayout.astro:467-468, packages/www/src/components/RegionPickerModal.tsx:153).
+7. `authApi.register` in private/account/web/src/api/endpoints.ts:393-396 has no caller in web/src.
+
+## Design
+
+1. **Server-side only.** No analytics script, beacon or attribution storage is added to the portal origin, and CONSOLE_CSP does not change. Plausible stays on www unchanged.
+2. **Cohort funnel.** `funnel.service.ts` counts, for users created in a window `[from, to)` with role customer, how many reached each step by now. The steps are account_created (users.created_at), email_verified (users.first_sign_in_at), activated (a subscription_activations row on the user's subscription), teammate_joined (a non-owner membership in the user's default org), free_professional (an active org_eligibility row), upgraded (an upgrade_requests row), invoice_paid (a paid manual invoice), reverted_unpaid (the dunning revert of BU4), coupon_redeemed (a campaign_redemptions row) and partner_sourced (a partner_customers.customer_org_id link or a partner-routed public quote).
+3. **Side counters.** Per window, not per cohort: accountless free licences issued (`free_license.issued`), partner eval licences issued (the only trial path left) and public quotes stored.
+4. **Step registry.** Each step is one entry with an id, a query and the plan box that creates its table. A step whose table does not exist yet is absent from the response rather than reported as zero.
+5. **First sign-in.** `users.first_sign_in_at`, nullable, is set by `openSession` with `WHERE first_sign_in_at IS NULL`, so every login path stamps it once. The migration backfills created_at for users with a refresh token or an `auth.login.*` event, and the response states the backfill cutoff.
+6. **Signup source.** `magicLinkRequestSchema` gains optional `utm_source`, `utm_medium` and `utm_campaign`, each lowercased, limited to `[a-z0-9._-]` and 64 characters, and dropped otherwise. Login.tsx forwards them from its URL. They are stored as `users.signup_source` only when the request creates the user; an existing user's row is never rewritten. Coupon attribution is campaign_redemptions and is not duplicated here.
+7. **Output shape.** `GET /admin/funnel?from&to` (root session or root API token) returns integers per step, broken down by signup_source.campaign and coupon campaign code only. It returns no user, org or subscription id, email, name or address, enforced by the `responds()` DTO.
+8. **Config confidentiality.** funnel.service.ts reads no config, config-store, config-version or blob table and imports no config service; a unit test reads the module's imports and fails on any.
+9. **Per region.** Each region answers for its own D1. The admin Overview shows the funnel of the region it is served from.
+10. **Legal text.** The privacy policy names signup source and first sign-in time under account data, and the cookie policy lists the tracker's three sessionStorage keys with their purpose and duration. Both are English first, then the locale pipeline.
+11. **Cleanup.** The unused web `authApi.register` client is deleted; `POST /auth/register` stays for the CLI and tests.
+
+## Boxes
+
+- [ ] FM1 [writer] Migration and schema for `users.first_sign_in_at` and `users.signup_source` with the Design 5 backfill, the `openSession` stamp and the Design 6 schema and insert; integration tests, controls first: a second login leaves the stamp unchanged, a logout then login leaves it unchanged, an existing user's request never writes signup_source, and a value with a disallowed character is dropped. Accept: `cd private/account && npx tsc --noEmit && npx vitest run tests/integration/funnel.test.ts` rc 0.
+- [ ] FM2 [writer] funnel.service.ts with the Design 2-4 steps that exist on the tree (account_created, email_verified, activated, teammate_joined and the side counters), the Design 7 route and DTO, and the Design 8 import test; tests seed two cohorts and assert exact step counts and that the response holds no id or email. Accept: `cd private/account && npx vitest run tests/integration/funnel.test.ts tests/integration/dto-conformance.test.ts tests/integration/admin-root-token-coverage.test.ts` rc 0.
+- [ ] FM3 [writer] Login.tsx forwards the three utm params on the magic-link request, with a test landing on the login path with `?utm_source=hn&utm_campaign=launch` and asserting the request body; endpoints.ts drops `register`. Accept: `cd private/account && npm run typecheck:web` rc 0 and `cd private/account/web && npx vitest run src/pages/__tests__` rc 0.
+- [ ] FM4 [writer] Admin Overview funnel card with a window picker, step counts and the two breakdowns, English then the 12 locales by a sonnet writer per docs/i18n/CONVENTIONS.md. Accept: `cd private/account/web && npx vitest run src/pages/admin/__tests__/funnel-card.test.tsx` rc 0 and `npm run check:ci-i18n-completeness` rc 0.
+- [ ] FM5 [writer] Register free_professional, upgraded, invoice_paid, reverted_unpaid, coupon_redeemed and partner_sourced, each after its source box lands, with one seeded test per step. Depends on: PLAN-pricing-free-professional.md#FP1, PLAN-pricing-billing-upgrade.md#BU2, #BU3, #BU4, PLAN-pricing-coupons.md#CP2, PLAN-pricing-public-calculator.md#PC3. Accept: `cd private/account && npx vitest run tests/integration/funnel.test.ts` rc 0.
+- [ ] FM6 [writer] Design 10 legal text in en.json, then the locale pipeline for the stale keys. Accept: `npm run check:i18n` rc 0.
+- [ ] FM7 [lead] Mark PLAN-portal-analytics.md `Status: superseded` with a `Ruling:` line quoting the operator's answer, and add a dated correction line to PLAN-www-funnel-truthfulness.md O1 naming `account_link_click` and `region_selected` as the www goals in place of `checkout_start`, `trial_start` and `purchase`; then regenerate. Accept: `npm run check:ci-plan-boxes -- --update` rc 0 and `npm run check:ci-plan-record` rc 0.
+- [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after FM1-FM4 land. Accept: live-proof bench account-smoke.
+- [ ] FM-L1 [live] eu bench: a fresh email requests a magic link from `/account/login?utm_source=fmtest&utm_campaign=fm` and signs in; `GET /admin/funnel` with a root API token then shows account_created and email_verified each one higher than before, campaign `fm` in the breakdown, and no id or email in the body. Accept: the before and after transcripts recorded under `## Outcome`.
+
+## Risks
+
+- Cohort counts on a few users identify individuals to anyone who sees them; the route is root-only, and root already sees every customer.
+- The backfill marks older users verified at their creation time, so email_verified before the cutoff is an approximation; the response names the cutoff.
+- Signup source depends on the region-picker URL reaching Login.tsx with its query intact; FM3's test and FM-L1 both check it.
+- The www-to-portal join is a ratio between two systems (Plausible region_selected against server account_created per day), not a per-visitor path.
+
+## Outcome

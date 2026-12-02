@@ -2507,6 +2507,26 @@
         "ea847388"
       ]
     },
+    "agent/plans/PLAN-funnel-metrics.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 9,
+      "done": 0,
+      "open_sigs": [
+        "0b331968",
+        "112492ba",
+        "142d6a47",
+        "3582bae0",
+        "3b6cdc1b",
+        "b61cacdd",
+        "b9479c12",
+        "bac40960",
+        "c0384c17"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-gh-swallow-gates-audit.md": {
       "status": "compacted",
       "owner": "f4da5c2e",
@@ -3198,7 +3218,7 @@
       "done_sigs": []
     },
     "agent/plans/PLAN-portal-analytics.md": {
-      "status": "proposed",
+      "status": "superseded",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
@@ -3216,7 +3236,8 @@
         "d47cedfd",
         "e69ab68f"
       ],
-      "done_sigs": []
+      "done_sigs": [],
+      "ruling": "#75653e7f"
     },
     "agent/plans/PLAN-portal-shell.md": {
       "status": "approved",
