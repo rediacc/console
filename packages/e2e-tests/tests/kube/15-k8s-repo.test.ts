@@ -310,6 +310,72 @@ spec:
     requests:
       storage: 1Gi
 ${dataSource ?? ''}`;
+    // The node-side footprint of one dynamically provisioned CSI volume (#87): the PV object, the `.img`, the dm mapper and the canonical symlink. kubelet refused to unstage a volume whose device had a second mount reference, so all four survived the PVC's deletion; #98 fixed that and these probes prove it against a real kubelet.
+    type CsiFootprint = { pv: string; img: string; mapper: string; canonical: string };
+    const csiFootprints = new Map<string, CsiFootprint>();
+    // Each probe prints name=1 or name=0 so no exit code or `$` expansion has to cross the three shells of executeViaBridge.
+    const csiProbe = async (fp: CsiFootprint): Promise<Record<string, boolean>> => {
+      const flag = async (name: string, cmd: string): Promise<[string, boolean]> => {
+        const res = await w1.executeViaBridge(`sudo ${cmd} && echo ${name}=1 || echo ${name}=0`);
+        return [name, res.stdout.includes(`${name}=1`)];
+      };
+      const pv = (await kubectl(`get pv ${fp.pv} --no-headers --ignore-not-found`)).stdout.trim();
+      return Object.fromEntries([
+        ['pv', pv.length > 0],
+        await flag('img', `test -f ${fp.img}`),
+        await flag('mapper', `test -e /dev/mapper/${fp.mapper}`),
+        await flag('canonical', `test -L ${fp.canonical}`),
+      ]);
+    };
+    // While the pod runs: record the volume's footprint and assert every part of it exists.
+    const csiAssertPresent = async (ns: string, pvc: string): Promise<void> => {
+      const pv = (
+        await kubectl(`-n ${ns} get pvc ${pvc} -o jsonpath="{.spec.volumeName}"`)
+      ).stdout.trim();
+      expect(pv, `${pvc} has a bound PV`).not.toBe('');
+      const handle = (
+        await kubectl(`get pv ${pv} -o jsonpath="{.spec.csi.volumeHandle}"`)
+      ).stdout.trim();
+      // volumeHandle is repos/<repo>/volumes/<base>.img, relative to the datastore mount.
+      const base = handle.replace(/^.*\//, '').replace(/\.img$/, '');
+      const fp: CsiFootprint = {
+        pv,
+        img: `${DATA_MOUNT}/${handle}`,
+        mapper: `rediacc-vol-${ns}-${base}`,
+        canonical: `${DATA_MOUNT}/mounts/volumes/${ns}/${base}`,
+      };
+      const present = await csiProbe(fp);
+      expect(present, `${ns}/${pvc} footprint while its pod runs: ${JSON.stringify(fp)}`).toEqual({
+        pv: true,
+        img: true,
+        mapper: true,
+        canonical: true,
+      });
+      csiFootprints.set(`${ns}/${pvc}`, fp);
+    };
+    // After the pod and PVC are deleted: the PV, the .img, the mapper and the canonical symlink are all gone within 120s.
+    const csiReclaimed = async (ns: string, pvc: string): Promise<void> => {
+      const fp = csiFootprints.get(`${ns}/${pvc}`);
+      expect(fp, `${ns}/${pvc} footprint was recorded while its pod ran`).toBeDefined();
+      if (!fp) return;
+      let last: Record<string, boolean> = {};
+      const gone = await poll(
+        async () => {
+          last = await csiProbe(fp);
+          return Object.values(last).every((v) => !v);
+        },
+        120_000,
+        3_000
+      );
+      process.stdout.write(
+        `[suite15 csi reclaim ${ns}/${pvc}] ${JSON.stringify(fp)} remaining=${JSON.stringify(last)}\n`
+      );
+      expect(gone, `${ns}/${pvc} not reclaimed (still present: ${JSON.stringify(last)})`).toBe(
+        true
+      );
+      csiFootprints.delete(`${ns}/${pvc}`);
+    };
+
     // Delete a bare pod + its PVC and wait for the volume to actually release (reclaimPolicy Delete ⇒ the driver removes the .img). Keeps the CSI battery
     // from leaking mounts into test 10's no-leak assertion.
     const csiCleanup = async (pods: string[], pvcs: string[]): Promise<void> => {
@@ -318,6 +384,10 @@ ${dataSource ?? ''}`;
       }
       for (const c of pvcs) {
         await kubectl(`-n ${NS} delete pvc ${c} --ignore-not-found --wait=true --timeout=60s`);
+        // A PVC whose footprint was recorded while its pod ran must leave none of it behind (#87 / #98).
+        if (csiFootprints.has(`${NS}/${c}`)) {
+          await csiReclaimed(NS, c);
+        }
       }
     };
 
@@ -874,6 +944,7 @@ ${dataSource ?? ''}`;
       // The marker the pod seeded is present in the CSI volume.
       expect(await poll(async () => (await podMarker(NS, 'csi-writer')).length > 0)).toBe(true);
       expect(await podMarker(NS, 'csi-writer')).toBe('csi-original');
+      await csiAssertPresent(NS, 'csi-dyn');
     });
 
     test('8. CSI VolumeSnapshot restore is point-in-time (snapshot precedes the 2nd write)', async () => {
@@ -918,6 +989,7 @@ spec:
       // Point-in-time: the restore carries the pre-snapshot marker, not the later write.
       expect(await poll(async () => (await podMarker(NS, 'csi-restored')).length > 0)).toBe(true);
       expect(await podMarker(NS, 'csi-restored')).toBe('csi-original');
+      await csiAssertPresent(NS, 'csi-restore');
     });
 
     test('9. CSI clone (PVC→PVC dataSource) is independent of its parent', async () => {
@@ -939,6 +1011,7 @@ spec:
       expect(wc.code, wc.stderr).toBe(0);
       expect(await podMarker(NS, 'csi-cloned')).toBe('clone-only');
       expect(await podMarker(NS, 'csi-writer')).toBe('csi-second');
+      await csiAssertPresent(NS, 'csi-clone');
     });
 
     test('9b. CSI negative: an oversize PVC stays Pending with a teaching event; battery cleans up', async () => {
