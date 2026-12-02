@@ -357,3 +357,11 @@ def test_a_git_c_read_resolves_the_path_the_way_git_does(tmp_path, monkeypatch):
     assert discharges("git -C private/account show HEAD~1:src/a.ts", sub)
     assert not discharges("git -C private/account show HEAD~1:private/account/src/a.ts", sub)
     assert not discharges("git -C private/account show HEAD~1:src/a.ts")
+    # `../` that escapes the submodule resolves into no repository; one that stays inside it is read.
+    assert not discharges(
+        "git -C private/account show HEAD~1:../../packages/www/public/search-index.json"
+    )
+    assert not discharges(
+        "git -C private/account/src show HEAD~1:../../../packages/www/public/search-index.json"
+    )
+    assert discharges("git -C private/account/src show HEAD~1:../src/a.ts", sub)

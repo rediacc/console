@@ -354,7 +354,11 @@ def _git_show_reads(wanted, words):
             continue
         # git reads `<rev>:<path>` from the repository root, and from the working directory only for `./` and `../`.
         base = cwd if path.startswith(("./", "../")) else top
-        full = os.path.relpath(os.path.normpath(os.path.join(base, path)), _REPO_ROOT)
+        target = os.path.normpath(os.path.join(base, path))
+        # A `../` that leaves the -C directory's own repository reads nothing git would resolve.
+        if os.path.relpath(target, top).split(os.sep)[0] == "..":
+            continue
+        full = os.path.relpath(target, _REPO_ROOT)
         if any(_covers(full, want) for want in wanted):
             return True
     return False
