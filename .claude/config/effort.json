@@ -449,6 +449,9 @@
     "judge-contentless": {
       "advise": "smart"
     },
+    "judge-away-ask": {
+      "advise": "smart"
+    },
     "judge-finished-reraise": {
       "advise": "smart"
     },

@@ -11,6 +11,7 @@ Every case has its inverse, and the last two drive the real Stop hook.
 from __future__ import annotations
 
 import calendar
+import inspect
 import json
 import os
 import stat
@@ -678,3 +679,71 @@ def test_a_short_remaining_list_is_unchanged(judge):
     _verdict, err = ask_remaining(["- [ ] (deadbeef) #cafe0001 short"])
     assert err is None, err
     assert "  - [ ] (deadbeef) #cafe0001 short\n" in judge.prompt()
+
+
+# ---- the operator away (R20261125.5) --------------------------------------------------------------
+
+AWAY_SINCE = "2026-11-25T22:00:00.000Z"
+PARKED_DEFAULT = {
+    "id": "fe286806",
+    "state": "?",
+    "owner": ME,
+    "text": "pick the ring  DEFAULT: ship ring 1",
+}
+PARKED_BARE = {"id": "0badd00d", "state": "?", "owner": ME, "text": "pick the colour"}
+ASK_ORDER = {
+    "verdict": "continue",
+    "reason": "a decision waits",
+    "next_action": "Use AskUserQuestion to put #fe286806 to the operator",
+}
+
+
+def away_facts(recs, away=AWAY_SINCE):
+    return CK._judge_facts(
+        ME, recs, [], "/nonexistent", reports=[], read_only=frozenset(), away=away
+    )
+
+
+def test_the_away_flag_and_the_parked_defaults_are_facts():
+    got = away_facts([PARKED_DEFAULT, PARKED_BARE])
+    assert got["away"] == AWAY_SINCE
+    assert got["parked"] == {"fe286806": True, "0badd00d": False}
+    assert "OPERATOR AWAY: since %s" % AWAY_SINCE in J.render_facts(got)
+    assert away_facts([PARKED_DEFAULT], away=None)["away"] is None
+    assert "OPERATOR AWAY: no, the operator is present" in J.render_facts(
+        away_facts([PARKED_DEFAULT], away=None)
+    )
+
+
+def test_the_22_40_06_ask_reads_as_stop_while_away_over_a_parked_default():
+    got = J.settle_away_ask(dict(ASK_ORDER), away_facts([PARKED_DEFAULT]))
+    assert got["verdict"] == "stop"
+    assert got["next_action"] == ""
+    assert got["away_ask"]
+    assert "operator is away" in got["reason"]
+
+
+def test_without_the_away_flag_the_ask_stays_continue():
+    got = J.settle_away_ask(dict(ASK_ORDER), away_facts([PARKED_DEFAULT], away=None))
+    assert got == ASK_ORDER
+
+
+def test_a_parked_item_with_no_default_keeps_the_ask_while_away():
+    both = away_facts([PARKED_DEFAULT, PARKED_BARE])
+    unnamed = dict(ASK_ORDER, next_action="Use AskUserQuestion about the parked decisions")
+    assert J.settle_away_ask(dict(unnamed), both) == unnamed
+    bare_only = dict(ASK_ORDER, next_action="AskUserQuestion about #0badd00d")
+    assert J.settle_away_ask(dict(bare_only), both) == bare_only
+    assert J.settle_away_ask(dict(ASK_ORDER), both)["verdict"] == "stop"
+
+
+def test_an_order_that_is_not_a_question_or_no_parked_item_is_unchanged():
+    work = dict(ASK_ORDER, next_action="Finish the migration")
+    assert J.settle_away_ask(dict(work), away_facts([PARKED_DEFAULT])) == work
+    assert J.settle_away_ask(dict(ASK_ORDER), away_facts([])) == ASK_ORDER
+
+
+def test_the_stop_hook_reads_the_away_flag_and_queues_the_verdict():
+    body = inspect.getsource(CK._stop_judge)
+    assert "away=_away_since(" in body
+    assert "judge-away-ask" in body

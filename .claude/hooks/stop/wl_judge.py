@@ -1124,6 +1124,7 @@ def run_judge(
         out = settle_status_demand(out, (facts or {}).get("tracked"))
         out = settle_closed_reraise(out, [c[0] for c in closed or ()])
         out = settle_finished_reraise(out, facts)
+        out = settle_away_ask(out, facts)
         out = settle_by_effort(out, effort_level, receipt_run=receipt_run)
     return sanitize_next_action(out, receipt_run=receipt_run), None
 
@@ -1191,6 +1192,12 @@ def render_facts(facts):
         "freshness": _render_freshness(facts.get("freshness")),
         "changes": _render_changes(facts.get("changes")),
         "wake": "armed, fires at %s" % until if until else "none armed",
+        "away": (
+            "since %s; no question reaches the operator until their next message, and a parked [?] with a DEFAULT executes when its window closes"
+            % facts["away"]
+            if facts.get("away")
+            else "no, the operator is present"
+        ),
         "workers": "\n".join(rows) or "  (no remaining item has had a worker)",
         "finished": _render_finished(facts.get("finished_in_lease")),
         "blocked": _render_blocked(facts.get("blocked")),
@@ -1634,4 +1641,35 @@ def sanitize_next_action(out, receipt_run=None):
     if receipt_run and RECEIPT_ORDERS.search(action) and not RECEIPT_ORDER_OK.search(action):
         out["next_action"] = M.V_JUDGE_RECEIPT_ORDER_REJECTED % (receipt_run, action[:120])
         return out
+    return out
+
+
+# ---- A QUESTION ORDERED WHILE THE OPERATOR IS AWAY (agent/plans/PLAN-stop-hook-retro-20261125.md R20261125.5) --------
+# On 2026-11-25 (22:40:06Z) the judge ordered an AskUserQuestion for #fe286806 while the operator was marked away, and the pre-ask guard refused it. A `[?]` with a DEFAULT executes when its window closes, so there is nothing to ask.
+_ASK_ORDER = re.compile(r"\bAskUserQuestion\b|/ask\b", re.IGNORECASE)
+
+
+def settle_away_ask(out, facts):
+    """`out` with a `continue` whose order demands AskUserQuestion read as `stop` (text kept as `away_ask`, queued by wl_checks under `judge-away-ask`) while the operator is away (`facts["away"]`, wl_away.away) and every parked item it names (every parked item when it names none) is a `[?]` with a DEFAULT (`facts["parked"]`: {item id: has DEFAULT}). A parked item without a DEFAULT, no parked item, or an operator who is present leaves the order alone."""
+    if out.get("verdict") != "continue":
+        return out
+    facts = facts or {}
+    action = str(out.get("next_action") or "")
+    if not facts.get("away") or not _ASK_ORDER.search(action):
+        return out
+    parked = facts.get("parked") or {}
+    named = [
+        i for i in parked if re.search(r"(?<![0-9a-f])%s(?![0-9a-f])" % re.escape(str(i)), action)
+    ]
+    targets = named or list(parked)
+    if not targets or not all(parked[i] for i in targets):
+        return out
+    out = dict(out)
+    out["verdict"] = "stop"
+    out["away_ask"] = M.N_JUDGE_AWAY_ASK % (action[:200], facts["away"])
+    out["reason"] = (
+        "%s [read as stop: the judge said continue, but its only order is a question while the operator is away and the parked item(s) %s carry a DEFAULT]"
+        % (out.get("reason", ""), ", ".join("#" + str(i) for i in targets))
+    )[:400]
+    out["next_action"] = ""
     return out
