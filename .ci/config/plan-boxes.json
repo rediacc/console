@@ -140,6 +140,26 @@
         "f14deb25"
       ]
     },
+    "agent/plans/PLAN-ai-ask-form.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 9,
+      "done": 0,
+      "open_sigs": [
+        "0ed7e676",
+        "1c04a072",
+        "2dce6876",
+        "3f70328f",
+        "4cfd1266",
+        "7fa0972b",
+        "d2d954f4",
+        "e2261b86",
+        "f85ea3d9"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-ai-composer.md": {
       "status": "approved",
       "owner": "d778be9d",
