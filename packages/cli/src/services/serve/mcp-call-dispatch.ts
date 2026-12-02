@@ -219,9 +219,8 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
       repo: targetFrom(entry.repoOption, entry.repoPositional, request.params, request.positionals),
     });
 
-    // The run opens with the turn's wait before this call; the page reads it once the dispatch
-    // settles, after the run's own events. The request's legs (account, routing, a cold start)
-    // belong to the turn's first call alone: a later call did not wait on them again.
+    // The run opens with the turn's wait before this call; the page reads it once the dispatch settles, after the run's own events.
+    // The request's legs (account, routing, a cold start) belong to the turn's first call alone: a later call did not wait on them again.
     const opening = call.timing ? openingSteps(legsOnce(call.timing), 'ai_turn') : [];
     for (const step of opening) indexed?.stepDone(step);
     let job: { jobId: string; machine: string | undefined } | undefined;
