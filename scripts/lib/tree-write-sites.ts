@@ -1421,6 +1421,8 @@ class Evaluator {
     });
     if (vals.length === 0) return dflt ? combine(UNRES, this.ev(dflt, scope)) : UNRES;
     const tree = vals.filter((v) => v.o !== 'NONE' && finalOrigin(v) === 'TREE');
+    // Relative literals stay REL over many calls, as they do over one: neutral inside a join, TREE only as the whole target (finalOrigin). Until 2026-12-02 two different literals (`'de'`, `'en'`) collapsed to TREE, so `path.join(<mkdtemp dir>, `${dir}/${locale}.json`)` read as a proven tree write in check-terms-version's selftest.
+    if (tree.length > 0 && tree.every((v) => v.o === 'REL')) return tree.reduce(combine, NONE);
     if (tree.length > 0) return tree.length === 1 && tree[0] ? tree[0] : { o: 'TREE', rel: null };
     const out = vals.reduce(combine, NONE);
     return out.o === 'NONE' ? UNRES : out;
@@ -2177,6 +2179,18 @@ const PLANTS: Plant[] = [
         .filter((x) => x.sink === 'fs.copyFile')
         .map((x) => x.origin)
         .join(',') === 'TREE,TEMP',
+  },
+  {
+    label:
+      'REL PARAM: a parameter fed two different relative literals stays neutral in a join under an unresolved dir (UNRESOLVED), and is TREE as the whole target',
+    entry: 'g.ts',
+    files: {
+      'g.ts':
+        "import fs from 'node:fs';\nimport path from 'node:path';\nfunction put(dir: string, rel: string): void { fs.writeFileSync(path.join(dir, rel), ''); }\nconst wrap = (dir: string, name: string) => put(dir, `x/${name}.json`);\nexport const cases = [(d: string) => { wrap(d, 'de'); wrap(d, 'en'); }];\nfunction bare(rel: string): void { fs.rmSync(rel); }\nbare('a');\nbare('b');\n",
+    },
+    want: (st) =>
+      st.map((x) => `${x.line}:${x.sink}:${x.origin}`).join(' ') ===
+      '3:fs.writeFile:UNRESOLVED 6:fs.rm:TREE',
   },
   {
     label: 'C10 SCRATCH: .ci/cache under the root is scratch; packages/www/dist is tree',

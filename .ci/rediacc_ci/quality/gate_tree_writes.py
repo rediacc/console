@@ -937,6 +937,13 @@ FIXTURE: dict[str, str] = {
     "c14/a.mjs": "import { execFileSync } from 'node:child_process';\nexecFileSync('node', ['c14/b.mjs', '--write']);\n",
     "c14/b.mjs": "import fs from 'node:fs';\nif (process.argv.includes('--write')) fs.writeFileSync('b.json', '');\n",
     "c14m/a.mjs": "import { execFileSync } from 'node:child_process';\nexecFileSync('node', ['c14/b.mjs']);\n",
+    # A module-level dispatch table of lambdas and bare references (the local_common `_BOOL_VERBS` shape): importing the module for another name does not make the table's writers live (c15); referencing the table does (c15m).
+    "c15/lib.py": 'import pathlib\n\n\ndef write(rest):\n    pathlib.Path("tracked.txt").write_text("x")\n\n\ndef stamp():\n    pathlib.Path("stamp.txt").write_text("x")\n\n\ndef harmless():\n    return 1\n\n\nVERBS = {"write": write, "stamp": lambda _rest: stamp()}\n',
+    "c15/gate.py": "import lib\n\nlib.harmless()\n",
+    "c15m/lib.py": 'import pathlib\n\n\ndef write(rest):\n    pathlib.Path("tracked.txt").write_text("x")\n\n\ndef stamp():\n    pathlib.Path("stamp.txt").write_text("x")\n\n\ndef harmless():\n    return 1\n\n\nVERBS = {"write": write, "stamp": lambda _rest: stamp()}\n',
+    "c15m/gate.py": "import sys\n\nimport lib\n\nlib.VERBS[sys.argv[1]]([])\n",
+    # A parameter fed two different relative literals stays REL (neutral in a join), so a write under an unresolved dir is UNRESOLVED rather than a proven TREE write; the same literals as the whole target are still TREE.
+    "c16/gate.py": 'import pathlib\nimport sys\n\n\ndef put(d, rel):\n    (pathlib.Path(d) / rel).write_text("x")\n\n\ndef wrap(d, name):\n    put(d, name + ".json")\n\n\ndef case(d):\n    wrap(d, "de")\n    wrap(d, "en")\n\n\ndef bare(rel):\n    pathlib.Path(rel).write_text("x")\n\n\nHANDLERS = {"case": case}\nHANDLERS[sys.argv[1]](sys.argv[2])\nbare("a")\nbare("b")\n',
 }
 
 CONTROL_LOCK: list[dict] = [
@@ -996,6 +1003,9 @@ CONTROL_LOCK: list[dict] = [
     {"id": "c13v", "run": "vitest run", "gate": True},
     {"id": "c14", "run": "node c14/a.mjs", "gate": True},
     {"id": "c14m", "run": "node c14m/a.mjs", "gate": True},
+    {"id": "c15", "run": "c15/gate.py", "gate": True},
+    {"id": "c15m", "run": "c15m/gate.py", "gate": True},
+    {"id": "c16", "run": "c16/gate.py", "gate": True},
 ]
 CONTROL_REQUIRED = {
     "c4": "c4/d.mjs",
@@ -1192,6 +1202,23 @@ def run_controls(repo: pathlib.Path, check: object) -> None:
             not _red(res, "c14m")
             and [v.bucket for v in res.verdicts if v.entry == "c14m" and v.site.file == "c14/b.mjs"]
             == ["MODE-GATED"],
+        )
+        _call(
+            record,
+            "C15: a module imported for one name does not make its dispatch table's lambda and bare-reference writers live",
+            not _red(res, "c15") and _buckets(res, "c15") == [],
+        )
+        _call(
+            record,
+            "C15': a gate that calls through the table reaches both writers, and is red",
+            sorted(v.site.line for v in res.verdicts if v.entry == "c15m" and v.bucket == "TREE")
+            == [5, 9],
+        )
+        _call(
+            record,
+            "C16: two relative literals into one parameter under an unresolved dir are UNRESOLVED, not TREE; as the whole target they are TREE",
+            sorted((v.site.line, v.bucket) for v in res.verdicts if v.entry == "c16")
+            == [(6, "UNRESOLVED"), (19, "TREE")],
         )
     with tempfile.TemporaryDirectory(prefix="gate-tree-writes-noconf-") as tmp:
         root = pathlib.Path(tmp)
