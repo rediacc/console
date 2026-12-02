@@ -449,6 +449,9 @@
     "judge-contentless": {
       "advise": "smart"
     },
+    "archival-due-soon": {
+      "advise": "smart"
+    },
     "judge-away-ask": {
       "advise": "smart"
     },

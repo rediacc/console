@@ -3620,6 +3620,14 @@ V_WORKTREE_UNLANDED = (
     "  A dirty path gets committed in the lease first, or `gc` lists the tree for a decision."
 )
 
+# R20261117.7: the per-commit review directories the archival gate reds on within two days. Positionals: the count, the lead time in hours, the rows.
+N_ARCHIVAL_DUE_SOON = (
+    "ARCHIVAL DUE SOON: %d per-commit review directory(ies) fall past the retention within %.0f h, "
+    "and `check:ci-agent-session-archival` reds on them then, on whichever PR runs it next:\n%s\n"
+    "  Prune them now, on purpose:\n"
+    "    .ci/scripts/quality/check_agent_session_archival.py --prune-reviews --write"
+)
+
 N_WORKTREE_REPORT = "LEASE TREES (nothing blocks on these):\n%s"
 
 N_WORKTREE_VMCHECK = (

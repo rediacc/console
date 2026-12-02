@@ -6559,6 +6559,93 @@ def _stop_sched_red(ns):
     ns.update(R.exports(locals(), ("exc",)))
 
 
+# The advisory's own cache: the merge dates come from GitHub, so a stop asks at most once per window and otherwise reuses the last answer (R20261117.7).
+ARCHIVAL_DUE_TTL_S = 6 * 3600
+ARCHIVAL_GH_TIMEOUT_S = 20
+
+
+def _archival_merged_at(branch):
+    """When `branch`'s PR merged (the newest), or None when none did or GitHub cannot say: `gh pr list --state merged --head <branch>`. The advisory never raises and never blocks, so an unreachable GitHub is no answer."""
+    try:
+        from rediacc_ci.well_known import GH_REPO
+
+        repo = os.environ.get("GITHUB_REPOSITORY") or GH_REPO
+        done = subprocess.run(
+            [
+                "gh",
+                "pr",
+                "list",
+                "--repo",
+                repo,
+                "--state",
+                "merged",
+                "--head",
+                branch,
+                "--json",
+                "mergedAt",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=ARCHIVAL_GH_TIMEOUT_S,
+            check=False,
+        )
+        if done.returncode != 0:
+            return None
+        import datetime as _dt
+
+        stamps = [r.get("mergedAt") for r in json.loads(done.stdout or "[]") if r.get("mergedAt")]
+        return max((_dt.datetime.fromisoformat(s).timestamp() for s in stamps), default=None)
+    except (
+        ImportError,
+        OSError,
+        subprocess.SubprocessError,
+        ValueError,
+        TypeError,
+        AttributeError,
+    ):
+        return None
+
+
+def archival_due_soon_text(root, now=None, *, merged_at=None, retention_days=None):
+    """The `archival-due-soon` advisory (R20261117.7): the per-commit review directories whose branch merged and that the archival gate (`check:ci-agent-session-archival`, S2) reds on within `agent_session_archival.DUE_SOON_HOURS`, with the prune command; "" when none. Only a branch whose newest review commit is old enough to be near the limit is asked about (a merge is never older than its last commit's date), so most stops cost one listing and one log read per directory. `merged_at` and `retention_days` are the seams a test plants."""
+    from rediacc_ci.quality import agent_session_archival as asa
+
+    now = time.time() if now is None else now
+    if retention_days is None:
+        retention_days = asa.retention_days(pathlib.Path(root))
+    merged_at = merged_at or _archival_merged_at
+    tracked = C._git(root, "ls-files", asa.REVIEWS_DIR).splitlines()
+    current = C._git(root, "branch", "--show-current")
+    floor = float(retention_days) * 86400 - asa.DUE_SOON_HOURS * 3600
+    dirs = []
+    for branch in asa.review_branches(tracked):
+        if branch == current:
+            continue
+        last = C._git(root, "log", "-1", "--format=%ct", "--", "%s/%s" % (asa.REVIEWS_DIR, branch))
+        if not last.isdigit() or now - float(last) < floor:
+            continue
+        dirs.append(asa.ReviewDir(branch, merged_at(branch)))
+    rows = asa.due_soon_rows(dirs, retention_days=retention_days, now=now, current=current)
+    if not rows:
+        return ""
+    return M.N_ARCHIVAL_DUE_SOON % (
+        len(rows),
+        asa.DUE_SOON_HOURS,
+        "\n".join("  " + r for r in rows),
+    )
+
+
+def archival_due_soon_cached(root, state_doc, now=None):
+    """`archival_due_soon_text` under its own cache in `state_doc["archival_due"]` ({"at", "text"}): the last answer stands for ARCHIVAL_DUE_TTL_S."""
+    now = time.time() if now is None else now
+    cached = state_doc.get("archival_due")
+    if isinstance(cached, dict) and now - float(cached.get("at") or 0) < ARCHIVAL_DUE_TTL_S:
+        return str(cached.get("text") or "")
+    text = archival_due_soon_text(root, now)
+    state_doc["archival_due"] = {"at": now, "text": text}
+    return text
+
+
 def _stop_sched_fresh(ns):
     """Segment "sched-fresh" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     if "exc" in ns:
@@ -6589,6 +6676,15 @@ def _stop_sched_fresh(ns):
             1,
             refresh_min=60,
         )
+    # ---- ARCHIVAL LEAD TIME (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.7). The archival gate reds on a review directory once its branch merged more than the retention ago, which turns up on an unrelated PR with no warning. Advisory only, two days ahead.
+    try:
+        _ad_text = archival_due_soon_cached(root, state_doc)
+        if _ad_text:
+            outq_add(
+                worklist, session_id, state_doc, "archival-due-soon", _ad_text, 2, refresh_min=720
+            )
+    except Exception as exc:
+        note_read_failure("archival-due-soon", exc)
     ns.update(R.exports(locals(), ("exc",)))
 
 

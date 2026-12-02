@@ -337,6 +337,54 @@ def due_reviews(
     ]
 
 
+#: How far ahead of the prune the lead is told (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.7): a review directory is a finding only once its branch merged more than `retention_days` ago, and a finding that turns up red on an unrelated PR gives no time to prune it on purpose.
+DUE_SOON_HOURS = 48.0
+
+
+def due_soon_reviews(
+    dirs: list[ReviewDir],
+    *,
+    retention_days: float,
+    now: float,
+    current: str,
+    within_hours: float = DUE_SOON_HOURS,
+) -> list[ReviewDir]:
+    """Every review directory whose branch merged, that is NOT yet due (`due_reviews`), and that becomes due within `within_hours`. The current branch and an unmerged branch never are. Disjoint from `due_reviews`: a directory is one or the other, so the status row and the gate never name the same directory."""
+    limit = float(retention_days) * SECONDS_PER_DAY
+    soon = float(within_hours) * SECONDS_PER_HOUR
+    return [
+        d
+        for d in dirs
+        if d.branch != current
+        and d.merged_at is not None
+        and limit - soon <= now - d.merged_at <= limit
+    ]
+
+
+def due_soon_rows(
+    dirs: list[ReviewDir],
+    *,
+    retention_days: float,
+    now: float,
+    current: str,
+    within_hours: float = DUE_SOON_HOURS,
+) -> list[str]:
+    """One row per `due_soon_reviews` directory: its path, how long ago its branch merged and the hours left before the gate reds on it."""
+    limit = float(retention_days) * SECONDS_PER_DAY
+    return [
+        "%s/%s/ merged %.1f days ago, due in %.1f h"
+        % (
+            REVIEWS_DIR,
+            d.branch,
+            (now - float(d.merged_at or 0)) / SECONDS_PER_DAY,
+            (limit - (now - float(d.merged_at or 0))) / SECONDS_PER_HOUR,
+        )
+        for d in due_soon_reviews(
+            dirs, retention_days=retention_days, now=now, current=current, within_hours=within_hours
+        )
+    ]
+
+
 def finding_s2(
     dirs: list[ReviewDir], *, retention_days: float, now: float, current: str
 ) -> list[Finding]:
