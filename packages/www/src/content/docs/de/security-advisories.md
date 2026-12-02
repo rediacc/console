@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: de
-sourceHash: "80918c4380f7d593"
-sourceCommit: "22965a8093b04bca39db5ec0fa47924c44ed51c9"
+sourceHash: "8117b50e44767293"
+sourceCommit: "aa931698b82ad88411d3961713e3e40129811a40"
 ---
 
 # Sicherheitshinweise
@@ -35,7 +35,7 @@ Die Karte **Sicherheitshinweise** in den Einstellungen steuert, was ein Benutzer
 
 Ein Broadcast ist ein Hinweis, den Rediacc an jedes Team sendet, weil die Betroffenheit erst nach einer Prüfung bekannt ist. Standardmäßig gehen sie an den Inhaber und die Team-Admins, und jeder Benutzer kann sie abbestellen. Teams mit Stack-Labels erhalten außerdem die Hinweise, die zu ihren Labels passen. Siehe [Agentische Abläufe](/de/docs/agentic-operations#stack-labels).
 
-Browser-Benachrichtigungen übermitteln den Hinweis. Der Browser zeigt auch bei geschlossenem Tab eine Systembenachrichtigung, zum Beispiel „Freigabe für nginx-Korrektur nötig“, und von den Daten des Repositorys steckt nichts in der Benachrichtigung. Siehe [Mobile App](/de/docs/mobile-app).
+Browser-Benachrichtigungen übermitteln den Hinweis. Der Browser zeigt auch bei geschlossenem Tab eine Systembenachrichtigung, zum Beispiel „Freigabe erforderlich“, und von den Daten des Repositorys steckt nichts in der Benachrichtigung. Siehe [Mobile App](/de/docs/mobile-app).
 
 ## Die Fall-Übersicht
 

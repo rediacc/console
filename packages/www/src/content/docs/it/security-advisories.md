@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: it
-sourceHash: "80918c4380f7d593"
-sourceCommit: "22965a8093b04bca39db5ec0fa47924c44ed51c9"
+sourceHash: "8117b50e44767293"
+sourceCommit: "aa931698b82ad88411d3961713e3e40129811a40"
 ---
 
 # Avvisi di sicurezza
@@ -35,7 +35,7 @@ La scheda **Avvisi di sicurezza** nelle impostazioni controlla ciò che riceve u
 
 Una diffusione è un avviso che Rediacc invia a ogni team perché l'impatto è noto solo dopo la verifica. I destinatari predefiniti sono il proprietario e gli amministratori del team, e ogni utente può disattivarle. I team con etichette di stack ricevono anche gli avvisi che corrispondono alle loro etichette. Vedi [Operazioni agentiche](/it/docs/agentic-operations#stack-labels).
 
-Gli avvisi del browser consegnano la notifica. Il browser mostra una notifica di sistema anche con la scheda chiusa, per esempio «Serve l'approvazione per la correzione di nginx», e nell'avviso non c'è nulla dei dati del repository. Vedi [App mobile](/it/docs/mobile-app).
+Gli avvisi del browser consegnano la notifica. Il browser mostra una notifica di sistema anche con la scheda chiusa, per esempio «Serve l'approvazione», e nell'avviso non c'è nulla dei dati del repository. Vedi [App mobile](/it/docs/mobile-app).
 
 ## La bacheca dei casi
 

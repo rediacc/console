@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: et
-sourceHash: "80918c4380f7d593"
-sourceCommit: "22965a8093b04bca39db5ec0fa47924c44ed51c9"
+sourceHash: "8117b50e44767293"
+sourceCommit: "aa931698b82ad88411d3961713e3e40129811a40"
 ---
 
 # Turvanõuanded
@@ -35,7 +35,7 @@ Seadete kaart **Turvanõuanded** juhib seda, mida kasutaja saab:
 
 Levitus on nõuanne, mille Rediacc saadab igale meeskonnale, sest mõju selgub alles kontrollimisel. Vaikimisi saajad on omanik ja meeskonna administraatorid ning iga kasutaja võib loobuda. Stackimärgenditega meeskonnad saavad ka nende märgenditele vastavaid nõuandeid. Vt [Agentne tegevus](/et/docs/agentic-operations#stack-labels).
 
-Teate toimetavad kohale brauserihoiatused. Brauser näitab süsteemiteavitust ka siis, kui vaheleht on suletud, näiteks «Vaja kinnitust nginxi paranduseks», ning hoiatuses pole hoidla andmetest midagi. Vt [Mobiilirakendus](/et/docs/mobile-app).
+Teate toimetavad kohale brauserihoiatused. Brauser näitab süsteemiteavitust ka siis, kui vaheleht on suletud, näiteks «Vaja kinnitust», ning hoiatuses pole hoidla andmetest midagi. Vt [Mobiilirakendus](/et/docs/mobile-app).
 
 ## Juhtumitahvel
 

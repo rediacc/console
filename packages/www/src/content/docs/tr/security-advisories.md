@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: tr
-sourceHash: "80918c4380f7d593"
-sourceCommit: "22965a8093b04bca39db5ec0fa47924c44ed51c9"
+sourceHash: "8117b50e44767293"
+sourceCommit: "aa931698b82ad88411d3961713e3e40129811a40"
 ---
 
 # Güvenlik Bültenleri
@@ -35,7 +35,7 @@ Ayarlardaki **Güvenlik bültenleri** kartı, bir kullanıcının ne alacağın�
 
 Yayın, etkilenme kontrol edilene kadar bilinmediği için Rediacc'in her ekibe gönderdiği bültendir. Varsayılan alıcılar sahip ve ekip yöneticileridir; her kullanıcı vazgeçebilir. Yığın etiketi olan ekipler, etiketlerine uyan bültenleri de alır. Bkz. [Ajan Tabanlı Operasyonlar](/tr/docs/agentic-operations#stack-labels).
 
-Bildirimi tarayıcı uyarıları iletir. Tarayıcı, sekme kapalıyken bile bir sistem bildirimi gösterir; örneğin "nginx düzeltmesi için onay gerekli". Uyarıda deponun verilerinden hiçbir şey yoktur. Bkz. [Mobil Uygulama](/tr/docs/mobile-app).
+Bildirimi tarayıcı uyarıları iletir. Tarayıcı, sekme kapalıyken bile bir sistem bildirimi gösterir; örneğin "Onay gerekli". Uyarıda deponun verilerinden hiçbir şey yoktur. Bkz. [Mobil Uygulama](/tr/docs/mobile-app).
 
 ## Vaka Panosu
 

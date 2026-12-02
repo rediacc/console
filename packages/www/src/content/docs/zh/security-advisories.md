@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: zh
-sourceHash: "80918c4380f7d593"
-sourceCommit: "22965a8093b04bca39db5ec0fa47924c44ed51c9"
+sourceHash: "8117b50e44767293"
+sourceCommit: "aa931698b82ad88411d3961713e3e40129811a40"
 ---
 
 # 安全公告
@@ -35,7 +35,7 @@ Rediacc 监测公开的漏洞来源，筛选出重要条目，并以案例的形
 
 广播是 Rediacc 发给每个团队的公告，因为在检查之前并不知道是否受影响。默认接收者是所有者和团队管理员，每位用户都可以选择退出。设置了技术栈标签的团队还会收到与其标签匹配的公告。参见[智能体运维](/zh/docs/agentic-operations#stack-labels)。
 
-浏览器提醒负责送达通知。即使标签页已关闭，浏览器也会显示系统通知，例如“nginx 修复需要审批”，提醒中不含任何仓库数据。参见[移动应用](/zh/docs/mobile-app)。
+浏览器提醒负责送达通知。即使标签页已关闭，浏览器也会显示系统通知，例如“需要审批”，提醒中不含任何仓库数据。参见[移动应用](/zh/docs/mobile-app)。
 
 ## 案例看板
 

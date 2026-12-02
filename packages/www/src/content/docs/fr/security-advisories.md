@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 15
 language: fr
-sourceHash: "80918c4380f7d593"
-sourceCommit: "22965a8093b04bca39db5ec0fa47924c44ed51c9"
+sourceHash: "8117b50e44767293"
+sourceCommit: "aa931698b82ad88411d3961713e3e40129811a40"
 ---
 
 # Avis de sécurité
@@ -35,7 +35,7 @@ La carte **Avis de sécurité** des paramètres contrôle ce que reçoit un util
 
 Une diffusion est un avis que Rediacc envoie à toutes les équipes, parce que l'impact n'est connu qu'après vérification. Les destinataires par défaut sont le propriétaire et les administrateurs de l'équipe, et chaque utilisateur peut se désabonner. Les équipes dotées d'étiquettes de stack reçoivent aussi les avis qui correspondent à leurs étiquettes. Voir [Opérations agentiques](/fr/docs/agentic-operations#stack-labels).
 
-Les alertes du navigateur transmettent l'avis. Le navigateur affiche une notification système même lorsque l'onglet est fermé, par exemple « Approbation requise pour le correctif nginx », et l'alerte ne contient aucune donnée du dépôt. Voir [Application mobile](/fr/docs/mobile-app).
+Les alertes du navigateur transmettent l'avis. Le navigateur affiche une notification système même lorsque l'onglet est fermé, par exemple « Approbation requise », et l'alerte ne contient aucune donnée du dépôt. Voir [Application mobile](/fr/docs/mobile-app).
 
 ## Le tableau des cas
 
