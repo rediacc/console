@@ -472,7 +472,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-agent-hints-implementation.md` | compacted | 60 | 0 | 0 | 4623 |
 | `agent/plans/PLAN-agent-hints-in-stop-hook.md` | compacted | 51 | 0 | 0 | 3640 |
 | `agent/plans/PLAN-agent-tree-lifecycle.md` | mostly-done | 74 | 1 | 6 | 12129 |
-| `agent/plans/PLAN-ai-ask-form.md` | approved | 130 | 9 | 0 | 28889 |
+| `agent/plans/PLAN-ai-ask-form.md` | approved | 130 | 9 | 0 | 29544 |
 | `agent/plans/PLAN-ai-composer.md` | approved | 39 | 1 | 6 | 7469 |
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 80 | 1 | 12 | 23019 |
 | `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 365 | 15 | 46 | 86356 |
@@ -606,7 +606,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pricing-free-professional.md` | approved | 53 | 5 | 0 | 7767 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 52 | 2 | 3 | 6866 |
 | `agent/plans/PLAN-pricing-plan-model.md` | approved | 62 | 1 | 3 | 9660 |
-| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 62 | 4 | 3 | 9729 |
+| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 62 | 4 | 3 | 9815 |
 | `agent/plans/PLAN-pricing-seat-repo-caps.md` | approved | 48 | 3 | 2 | 6088 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 230 | 3 | 25 | 48262 |
@@ -667,7 +667,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-retro-20261117.md` | ready | 224 | 3 | 6 | 27700 |
 | `agent/plans/PLAN-stop-hook-retro-20261122.md` | ready | 118 | 2 | 1 | 14043 |
 | `agent/plans/PLAN-stop-hook-retro-20261125.md` | ready | 214 | 1 | 5 | 19909 |
-| `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 387 | 8 | 2 | 37941 |
+| `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 387 | 8 | 2 | 37985 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 207 | 3 | 6 | 26150 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
 | `agent/plans/PLAN-stripe-disable.md` | approved | 89 | 2 | 6 | 15555 |

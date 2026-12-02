@@ -25,7 +25,7 @@ Live-Proof: bench -- the public pricing routes run on the account worker and the
 
 - The engine prices Enterprise capacity only and is a pure `computeQuote(offer, catalog)`; its customer-price half is already a separate step, computeCapacityPricing at private/account/src/pricing/engine.ts:277, returning CapacityPricing (private/account/src/pricing/types.ts:462, commented "everything the customer sees; no partner economics").
 - `GET /partner/catalog` returns the whole catalog, every tier's discount and the kicker tables, to any partner member (private/account/src/routes/partner-offers.ts:44).
-- The customer proposal prints the registered-deal percentage, which only moves partner cost (private/account/src/pricing/engine.ts:1423).
+- The offer builder prints the registered-deal percentage (private/account/web/src/pages/partner/offer/sections/CapacitySection.tsx:229), which only moves partner cost (private/account/src/pricing/partner-engine.ts:201-213).
 - www publishes the Enterprise price despite "Contact us": structured data at packages/www/src/pages/[lang]/pricing.astro:60 and the card's data attribute at packages/www/src/components/CfPricingCard.astro:63.
 - The ROI calculator assumes $100 per server per month, a third price matching nothing (packages/www/src/components/solution-pages/roi-compute.ts:179).
 - Hand-typed prices sit in the llms text (packages/www/src/components/LlmsInlineScript.astro) and the refund policy copy; the 12 non-English locales carry stale tier limits.

@@ -48,7 +48,7 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
 
 **Fixed before or during this window, not re-ranked:**
 - **bg-orphan and stuck-shell ordering kills of real work** (hints 2026-11-26T11:43Z and 12:31Z; the cf_retire verify blocked 3 times at 11:43-11:44Z, offsets 1994055134 to 1994230313).
-  - `wl_bgsweep.live_command` and the live-work rule in `wl_stuckshell.py:12` (2026-11-26) now report such a shell instead of killing it.
+  - `wl_bgsweep.live_command` and the live-work rule in `.claude/hooks/stop/wl_stuckshell.py:12` (2026-11-26) now report such a shell instead of killing it.
   - stuck-shell led no block after 2026-11-26T13:18Z (offset 1998888252).
   - The bg-orphan blocks after 11-29 (2123375784 to 2237474436, and 2261218445) are duplicate or stale wait loops and a shell starved on stdin. Each one named a real leftover.
 - **worktree-unlanded on a staged index another agent left** (hint 2026-11-25T17:32Z). `N_WORKTREE_STAGED` (`.claude/hooks/stop/wl_checks.py:3230-3240`) covers it.
@@ -77,7 +77,7 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
 
 | Rank | Point | Count in this window | Turns lost | Already fixed by? |
 |---|---|---|---|---|
-| 1 | Stop-hook wall time, mostly the judge, which no report measures (section 6) | 744 passing stops (transcript `stop_hook_summary.durationMs`) took 11.19 h: p50 21.0 s, p90 150.8 s, max 673.3 s; 142 took over 60 s. 384 blocked stops (blocklog `ms`) took 6.73 h, of which the judge took 17,254 s (71.2%) over 83 rows: p50 159.9 s, 17 over the 240 s single-call timeout. | No turns. About 17.9 h of stop-hook wall time; on 11-26 and 11-27 (judge on) the passing-stop p50 was 238.0 s and 150.8 s, against 17.0 to 27.4 s on 11-28 to 12-02 (judge off) | Partly: SP3 (0092052bb6) records blocked-stop timing. Passing stops record none, and `wl_hookreport.py:73` prints UNMEASURED. |
+| 1 | Stop-hook wall time, mostly the judge, which no report measures (section 6) | 744 passing stops (transcript `stop_hook_summary.durationMs`) took 11.19 h: p50 21.0 s, p90 150.8 s, max 673.3 s; 142 took over 60 s. 384 blocked stops (blocklog `ms`) took 6.73 h, of which the judge took 17,254 s (71.2%) over 83 rows: p50 159.9 s, 17 over the 240 s single-call timeout. | No turns. About 17.9 h of stop-hook wall time; on 11-26 and 11-27 (judge on) the passing-stop p50 was 238.0 s and 150.8 s, against 17.0 to 27.4 s on 11-28 to 12-02 (judge off) | Partly: SP3 (0092052bb6) records blocked-stop timing. Passing stops record none, and `.claude/hooks/stop/wl_hookreport.py:73` prints UNMEASURED. |
 | 2 | roster-dead calls a writer finished while the harness says it waits on its own background work (section 1) | 21 of 122 roster-dead turns. The named agent's last task notification read "is waiting on its own background work". Offsets 1933954849 to 2215629215 (list in section 1). | 21 stop turns, 4 hint proposals (2026-11-25T14:34Z, 16:44Z; 2026-11-26T06:34Z; 2026-11-30T20:20Z), and workarounds: 3 resumes that woke a live agent (1996276134, 1996415290, 2201898442), a lease moved onto the raw shell (1996513441), a lease released on live work (2202040659) | no |
 | 3 | writers-now-due orders a new round when the survey has no free cluster and HEAD moved, even though no box moved (section 2) | 14 turns after 2cf59e2de2 landed (11-26T23:11Z): 2038661789 to 2045451994, plus 2055014444 and 2055532593. All read "no unstaffed startable cluster left" over 347 open boxes. | 14 stop turns and 11 survey rounds (93c8cfaf to 9c9012ed, then 304249b5 and 85922b20) that re-sorted the same 347 boxes | Partly: 2cf59e2de2 added the movement test, but any HEAD commit counts as movement |
 | 4 | unread-reports blocks on reports from sub-agents' own sub-agents, and on progress notes from checkers waiting on theirs (section 7) | 5 blocks in 5 min 42 s (09:10:38Z to 09:16:20Z). 47 store rows in those minutes were of this kind: 33 nested captures and 14 wait notes without `interim`. Hint 2026-12-02T09:11:19Z. | 5 stop turns, 29 report ids marked read by hand in 5 `--read` calls, 2 failed id-extraction probes (2258400834, 2258415877), 1 hint proposal | no |
@@ -223,8 +223,8 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
 **What happened.**
 - **The blocks.** At 09:09:36Z to 09:09:55Z the lead dispatched six read-only triage agents over 1,005 open review findings (2257853657 to 2257898465). Several split their share across sub-agents of their own. Then 5 unread-reports blocks fired, at 09:10:38Z, 09:11:09Z, 09:14:04Z ("20 on branch 1121-1"), 09:16:01Z and 09:16:20Z.
 - **The rows they named.** The report store (`~/.claude/agent-reports/home_developer_console/index.jsonl`) between 09:09:59Z and 09:16:08Z holds:
-  - **33 nested captures.** These agents' meta sidecars carry `spawnDepth: 2` and a `parentAgentId` that is a sub-agent: a79d2e99, ad57ae5c, af7adf72, a1cc4b52 and aaa28163. Their results went to their parent, not to the lead. 14 of them carry `[SILENT]` only because their verdict line is under `SILENT_FLOOR = 200` (`.claude/hooks/stop/wl_report.py:54`, `:931`). Example: 149b0331944c, "PRESENT: 35, NOT_A_BUG: 8, STALE: 5", 53 bytes.
-  - **14 coordinator wait notes without `interim`.** f72e18aa2d74 and -2 to -5 ("Five shard agents are running"), e5c4d078f778 and -2 to -7, and 16321952a5f9 and -2. Only 16321952a5f9-3 and -4 carried `interim`, from a Monitor.
+  - **33 nested captures.** These agents' meta sidecars carry `spawnDepth: 2` and a `parentAgentId` that is a sub-agent: a79d2e99, ad57ae5c, af7adf72, a1cc4b52 and aaa28163. Their results went to their parent, not to the lead. 14 of them carry `[SILENT]` only because their verdict line is under `SILENT_FLOOR = 200` (`.claude/hooks/stop/wl_report.py:54`, `:931`). Example: 149b0331, "PRESENT: 35, NOT_A_BUG: 8, STALE: 5", 53 bytes.
+  - **14 coordinator wait notes without `interim`.** f72e18aa and -2 to -5 ("Five shard agents are running"), e5c4d078 and -2 to -7, and 16321952 and -2. Only 16321952-3 and -4 carried `interim`, from a Monitor.
 - **What the lead did.**
   - It marked 29 ids read by hand: 3 (2258025155), 1 (2258089349), 20 (2258441447), 4 (2258584417) and 1 (2258620003).
   - Two attempts failed to parse the id column first (2258400834, 2258415877).
@@ -233,7 +233,7 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
 
 **Root cause.**
 - `unread` (`.claude/hooks/stop/wl_report.py:293-334`) has no lineage test. Every capture of the session is the lead's to read, whoever spawned the agent.
-- The lineage data is already there: `wl_roster.load_metas` (`.claude/hooks/stop/wl_roster.py:209-256`) exposes `parent`, `depth` and `finished` for every agent. `wl_roster_resume.py:12` already rules that "a nested agent is its parent agent's to resume".
+- The lineage data is already there: `wl_roster.load_metas` (`.claude/hooks/stop/wl_roster.py:209-256`) exposes `parent`, `depth` and `finished` for every agent. `.claude/hooks/stop/wl_roster_resume.py:12` already rules that "a nested agent is its parent agent's to resume".
 - At capture, `interim` comes only from an armed shell or Monitor (`.claude/hooks/stop/wl_report.py:1054-1066`). `_still_waiting` (`:366-392`) asks the same two things. A coordinator that ended its turn to wait on background sub-agents is neither, so its wait note is a [SILENT] report.
 - Auto-read cannot save either kind:
   - `mark_delivered` never auto-reads a silent entry (`:770`).
@@ -251,7 +251,7 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
 
 - **D1 (friction 1).**
   - DEFAULT: reuse the live-work rule and read the harness notice. No new lease state.
-  - WHY: 21 blocks named agents doing real work. The kill-side fix already proves the descendant test (`wl_stuckshell.py:210`).
+  - WHY: 21 blocks named agents doing real work. The kill-side fix already proves the descendant test (`.claude/hooks/stop/wl_stuckshell.py:210`).
   - HOW: a `live` predicate passed into `classify`, `taskId` added to `_ARMED`, and the notice rule in `armed_waiters`.
 - **D2 (friction 2).**
   - DEFAULT: the queue signature replaces HEAD time.
@@ -354,10 +354,10 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
   - The SubagentStop capture (`:1054-1066`) sets `interim = "agents:<n>"` when unfinished metas name the agent as parent. `_still_waiting` (`:366-392`) returns True while any such child is unfinished.
 
   Fixtures, built from the 2026-12-02T09:10Z rows:
-  - 149b0331944c (depth 2, parent aaa2816321952a5f9 unfinished): held;
+  - 149b0331 (depth 2, parent aaa2816321952a5f9 unfinished): held;
   - the same after the parent's transcript carries `<task-id>a82ce149b0331944c</task-id>` completed: held;
   - the parent finished with no such notification: visible;
-  - f72e18aa2d74 captured with 5 unfinished child metas: interim, held while waiting, superseded by f72e18aa2d74-6;
+  - f72e18aa captured with 5 unfinished child metas: interim, held while waiting, superseded by f72e18aa-6;
   - a depth-1 agent with no children and a 53-byte final: visible as today.
 
   Test: .claude/rediacc_hooks/tests/test_wl_report_inbox.py.
