@@ -314,6 +314,9 @@ describe('vault enable on a linked config stored in an older envelope', () => {
     // Versions only, never the content.
     expect(messages.join('\n')).not.toContain(SECRET_IP);
     expect(messages.some((m) => m.includes('version 6'))).toBe(true);
+    expect(
+      messages.some((m) => m.includes('is re-sealed in the current envelope and pushed'))
+    ).toBe(true);
   });
 
   it('REDIACC_YES=1 confirms the way it confirms an overwrite', async () => {
@@ -335,6 +338,10 @@ describe('vault enable on a linked config stored in an older envelope', () => {
     expect(error.message).toContain('--reseal');
     expect(pushSpy).not.toHaveBeenCalled();
     expect(server).toMatchObject({ version: 5, envelopeVersion: 4 });
+    // No push follows, so no line announces one.
+    expect(
+      messages.some((m) => m.includes('is re-sealed in the current envelope and pushed'))
+    ).toBe(false);
   });
 
   it('refuses a cache behind the stored version, naming both versions, and pushes nothing', async () => {

@@ -191,5 +191,9 @@ describe('RemoteConfigAdapter: envelope skew between rdc releases', () => {
     expect(message).not.toContain(CONFIG_ID);
     expect(message).toMatch(/Upgrade rdc/);
     expect(message).not.toMatch(/key slot|enrolled|different key/i);
+    // The wording is pinned whole: the reader's own envelope version fills it, and no placeholder is left.
+    expect(message).toContain('this version reads envelope v5 only');
+    expect(message).toContain('Nothing was changed on this device.');
+    expect(message).not.toMatch(/\{\{|undefined/);
   });
 });

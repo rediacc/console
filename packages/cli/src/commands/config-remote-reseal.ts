@@ -7,8 +7,9 @@
  * local cache still holds it in plaintext:
  *
  * - The cache's stamp (`remote.cachedVersion`) must equal the version the server holds. A cache at
- *   any other version, or one with no stamp (a purged cache), is refused naming both versions: the
- *   server's copy is not the one this device holds, and pushing over it would lose a newer edit.
+ *   any other version is refused naming both versions, and one with no stamp (a purged cache) is
+ *   refused naming the stored version beside `-`: the server's copy is not the one this device
+ *   holds, and pushing over it would lose a newer edit.
  * - The push is compare-and-swap on that version: it is sent as the next version, and the server
  *   refuses it with a version conflict when another push landed first.
  * - It asks first. A non-interactive run aborts unless `--reseal` (or REDIACC_YES=1) confirms, the
@@ -66,6 +67,8 @@ export async function resealOldEnvelope(
 ): Promise<number> {
   const { storedVersion } = refusal;
   assertSameVersion(configName, linked.cachedVersion, storedVersion);
+  await confirmReseal(configName, storedVersion, options.reseal === true);
+  // Said after the confirmation, so a declined or aborted run never announces a push.
   outputService.info(
     t('commands.vault.enable.resealing', {
       name: configName,
@@ -73,7 +76,6 @@ export async function resealOldEnvelope(
       version: String(storedVersion),
     })
   );
-  await confirmReseal(configName, storedVersion, options.reseal === true);
 
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
   const local = await configFileStorage.loadDecrypted(configName);

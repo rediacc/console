@@ -1,5 +1,5 @@
 {
-  "version": "033b4087cf51228d",
+  "version": "1347ae7db52caf1a",
   "languages": [
     "ar",
     "de",
@@ -13489,7 +13489,6 @@
       "keywords": [
         "maintenance",
         "pause",
-        "read-only",
         "downtime",
         "writes"
       ],

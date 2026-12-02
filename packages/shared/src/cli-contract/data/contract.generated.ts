@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '033b4087cf51228d';
+export const CLI_CONTRACT_VERSION = '1347ae7db52caf1a';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "033b4087cf51228d",
+  "version": "1347ae7db52caf1a",
   "languages": [
     "ar",
     "de",
@@ -13497,7 +13497,6 @@ export const CLI_CONTRACT: CliContract = {
       "keywords": [
         "maintenance",
         "pause",
-        "read-only",
         "downtime",
         "writes"
       ],

@@ -147,9 +147,10 @@ bindStepHandler('renderRouteResult', ({ output }) => {
         count: String(res.rewritten?.length ?? 0),
       })
     );
-  } else {
+  } else if (res.action === 'reset') {
     outputService.info(t('commands.repo.route.reset.reset', { parent }));
   }
+  // An action renet did not name is never reported as a reset; the gaps below still print.
   warnRouteGaps(res);
   return Promise.resolve();
 });

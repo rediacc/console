@@ -25,7 +25,7 @@ export const COMMAND_KEYWORDS: Record<string, readonly string[]> = {
   'repo migrate': ['move', 'relocate', 'transfer', 'cutover'],
   'repo diff': ['compare', 'delta', 'changes'],
   'repo promote': ['publish', 'finalize', 'graduate', 'merge'],
-  'repo freeze': ['maintenance', 'pause', 'read-only', 'downtime', 'writes'],
+  'repo freeze': ['maintenance', 'pause', 'downtime', 'writes'],
   'repo thaw': ['unfreeze', 'resume', 'maintenance', 'writes'],
   'repo route switch': ['blue-green', 'cutover', 'traffic', 'fork'],
   'repo route reset': ['blue-green', 'rollback', 'traffic', 'revert'],

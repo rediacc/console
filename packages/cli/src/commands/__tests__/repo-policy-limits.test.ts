@@ -281,6 +281,8 @@ describe('egressLine', () => {
     ).toContain('commands.repo.policy.egress.shellsBound');
     expect(egressLine({ egress: { effective: 'open', shells: 'exempt' } })).not.toContain('shells');
     expect(egressLine({ egress: 'none' })).not.toContain('shells');
+    // The set answer follows the same rule: an open policy binds nothing, so no shells line.
+    expect(egressLine({ egress: 'open', egress_shells: 'exempt' })).not.toContain('shells');
   });
 
   it('reads the set answer (a string) and the get answer (an object)', () => {

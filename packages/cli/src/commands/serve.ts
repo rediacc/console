@@ -204,7 +204,8 @@ export function registerServeCommand(program: Command): void {
         // A container gets SIGTERM and then 15 minutes before SIGKILL. Stop accepting new work immediately, but let commands already in flight finish rather than orphaning an operation halfway through a machine. Every unattended run drops its key first.
         const shutdown = () => {
           outputService.info(t('commands.serve.draining'));
-          void Promise.all([windows.stopAll(), stopMachineKey()]).finally(() =>
+          // allSettled: a stop that rejects must not leave the server open or the rejection unhandled.
+          void Promise.allSettled([windows.stopAll(), stopMachineKey()]).then(() =>
             server.close(() => process.exit(0))
           );
         };
@@ -220,7 +221,7 @@ export function registerServeCommand(program: Command): void {
  * The machine-key options checked before anything listens: `--machine-key-init` prints the key and ends the command
  * (true); `--machine-key` is refused outside a daemon.
  */
-async function machineKeyOnly(options: ServeOptions): Promise<boolean> {
+export async function machineKeyOnly(options: ServeOptions): Promise<boolean> {
   if (options.machineKeyInit) {
     await printMachineKey();
     return true;

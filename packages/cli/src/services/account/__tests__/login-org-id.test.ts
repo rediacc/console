@@ -46,6 +46,40 @@ describe("resolveLoginOrgId", () => {
     expect(mockFetch).toHaveBeenCalledTimes(1);
   });
 
+  it("does not cache a failed lookup: the next call asks again", async () => {
+    mockState.current = ready("t-failing");
+    mockFetch.mockRejectedValueOnce(new Error("server error"));
+    await expect(resolveLoginOrgId()).rejects.toThrow("server error");
+    mockFetch.mockResolvedValue({
+      subscriptionId: "s",
+      planCode: "p",
+      status: "active",
+      orgId: "org-3",
+    });
+    expect(await resolveLoginOrgId()).toBe("org-3");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not keep the org of a login that changed while the report was in flight", async () => {
+    mockState.current = ready("t-old");
+    mockFetch.mockImplementationOnce(() => {
+      mockState.current = ready("t-new");
+      return Promise.resolve({
+        subscriptionId: "s",
+        planCode: "p",
+        status: "active",
+        orgId: "org-old",
+      });
+    });
+    mockFetch.mockResolvedValueOnce({
+      subscriptionId: "s",
+      planCode: "p",
+      status: "active",
+      orgId: "org-new",
+    });
+    expect(await resolveLoginOrgId()).toBe("org-new");
+  });
+
   it("is undefined when there is no login", async () => {
     mockState.current = { kind: "missing" };
     expect(await resolveLoginOrgId()).toBeUndefined();

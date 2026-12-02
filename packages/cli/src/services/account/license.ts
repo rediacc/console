@@ -82,22 +82,33 @@ const loginOrgIds = new Map<string, Promise<string | undefined>>();
  * The organization of the active login. A stored token records it at login; a REDIACC_TOKEN env
  * token records nothing, so the server is asked once (the license report names the token's org)
  * and the answer is reused for every org-bound call of this process. Undefined when there is no
- * login or the server names no org.
+ * login or the server names no org. The promise rejects when the license report request fails
+ * (the failure is not cached, so a later call asks again).
  */
 export function resolveLoginOrgId(): Promise<string | undefined> {
+  const key = loginKeyOf();
+  if (key === undefined) return Promise.resolve(undefined);
   const state = getSubscriptionTokenState();
-  if (state.kind !== "ready") return Promise.resolve(undefined);
-  if (state.token.orgId) return Promise.resolve(state.token.orgId);
-  const key = `${state.token.serverUrl}|${state.token.token}`;
+  if (state.kind === "ready" && state.token.orgId) return Promise.resolve(state.token.orgId);
   let known = loginOrgIds.get(key);
   if (!known) {
-    known = fetchSubscriptionLicenseReportOrThrow().then(
-      (report) => report?.orgId,
-    );
+    known = fetchSubscriptionLicenseReportOrThrow().then((report) => {
+      // The report read the token again: when the login changed between the two reads, the org
+      // belongs to the new token, so it is not kept under this key and the new login is asked.
+      if (loginKeyOf() === key) return report?.orgId;
+      loginOrgIds.delete(key);
+      return resolveLoginOrgId();
+    });
     known.catch(() => loginOrgIds.delete(key));
     loginOrgIds.set(key, known);
   }
   return known;
+}
+
+/** The server and token of the active login, or undefined when there is none. */
+function loginKeyOf(): string | undefined {
+  const state = getSubscriptionTokenState();
+  return state.kind === "ready" ? `${state.token.serverUrl}|${state.token.token}` : undefined;
 }
 
 /**

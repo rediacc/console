@@ -187,7 +187,8 @@ export function egressLine(parsed: Record<string, unknown>): string | undefined 
       typeof parsed.egress_pending === 'string'
         ? t('commands.repo.policy.egress.pending', { policy: egress })
         : t('commands.repo.policy.egress.enforced', { policy: egress });
-    return withShellsLine(policy, parsed.egress_shells);
+    // An open policy binds nothing, so its shells setting says nothing (the same rule as `get`).
+    return egress === 'open' ? policy : withShellsLine(policy, parsed.egress_shells);
   }
   if (egress && typeof egress === 'object') return egressStatusLine(egress as EgressStatus);
   return undefined;

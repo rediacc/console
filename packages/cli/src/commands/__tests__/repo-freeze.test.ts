@@ -233,6 +233,27 @@ describe('rdc repo route switch|reset', () => {
     ]);
     expect(mocks.info).toHaveBeenCalledWith('commands.repo.route.reset.none');
   });
+
+  it('reset reports a reset only for the action reset, never for a missing or unknown one', async () => {
+    const reset = (action?: string) => {
+      mocks.info.mockClear();
+      mocks.executeRepoFunction.mockResolvedValue({
+        success: true,
+        stdout: JSON.stringify({
+          ...(action ? { action } : {}),
+          switch: { parent_guid: 'g-1', parent_name: 'app' },
+          router_applied: true,
+        }),
+      });
+      return run(['route', 'reset', 'app']);
+    };
+    await reset('reset');
+    expect(mocks.info.mock.calls[0][0]).toContain('commands.repo.route.reset.reset');
+    await reset();
+    expect(mocks.info).not.toHaveBeenCalled();
+    await reset('rewound');
+    expect(mocks.info).not.toHaveBeenCalled();
+  });
 });
 
 describe('freeze and route status lines', () => {

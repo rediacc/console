@@ -77,5 +77,9 @@ describe('rdc job logs -o json', () => {
     const out = await run('table');
     expect(out).not.toContain('"data"');
     expect(replayJobLogs).toHaveBeenCalledTimes(1);
+    // The replay's events reach the real renderer: the terminal shows the spool's own lines.
+    // (An info log line is not shown on a terminal, only renet's output lines and the steps.)
+    expect(out).toContain('forked mail:anim3');
+    expect(out).not.toContain('step_start');
   });
 });
