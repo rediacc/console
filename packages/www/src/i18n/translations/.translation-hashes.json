@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6073,
-    "sourceCommit": "8822609218e0df1079fe4bbc02c85112bf709ee5"
+    "keyCount": 6074,
+    "sourceCommit": "c6afae529f22c7751473e618cdb0d427045d18ec"
   },
   "hashes": {
     "announcement.link": "767605c6",
@@ -183,7 +183,8 @@
     "legal.consent.cliPrompt": "e11f253a",
     "legal.consent.cliRefusal": "f8b1958d",
     "legal.consent.stripeCheckout": "1aafb30c",
-    "legal.consent.webCheckbox": "f35392ee",
+    "legal.consent.webCheckbox": "fe630009",
+    "legal.consent.webUsNotice": "cdc89551",
     "navigation.account": "b28b6f38",
     "navigation.blog": "6027fe7d",
     "navigation.browseAllDocs": "8bb232ac",

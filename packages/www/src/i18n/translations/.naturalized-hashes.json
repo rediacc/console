@@ -2425,7 +2425,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -2496,7 +2496,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "de": {
       "announcement.text": "6a7bf2ae",
@@ -4898,7 +4899,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -4969,7 +4970,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "es": {
       "announcement.text": "6a7bf2ae",
@@ -7369,7 +7371,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -7440,7 +7442,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "fr": {
       "announcement.text": "6a7bf2ae",
@@ -9842,7 +9845,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -9913,7 +9916,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "it": {
       "announcement.text": "6a7bf2ae",
@@ -12315,7 +12319,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -12385,7 +12389,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "pt": {
       "announcement.text": "6a7bf2ae",
@@ -14787,7 +14792,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -14857,7 +14862,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "ar": {
       "announcement.text": "6a7bf2ae",
@@ -17259,7 +17265,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -17330,7 +17336,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "ru": {
       "announcement.text": "6a7bf2ae",
@@ -19731,7 +19738,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -19802,7 +19809,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "zh": {
       "announcement.text": "6a7bf2ae",
@@ -22203,7 +22211,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -22274,7 +22282,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "ja": {
       "announcement.text": "6a7bf2ae",
@@ -24676,7 +24685,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -24747,7 +24756,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "ko": {
       "announcement.text": "6a7bf2ae",
@@ -27150,7 +27160,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -27220,7 +27230,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     },
     "et": {
       "announcement.text": "6a7bf2ae",
@@ -29622,7 +29633,7 @@
       "pages.enterpriseLicense.contact.title": "dd0a3b6f",
       "pages.enterpriseLicense.contact.description": "7ec02b3f",
       "pages.enterpriseLicense.related.title": "875be44c",
-      "legal.consent.webCheckbox": "f35392ee",
+      "legal.consent.webCheckbox": "fe630009",
       "legal.consent.cliPrompt": "e11f253a",
       "legal.consent.cliRefusal": "f8b1958d",
       "legal.consent.stripeCheckout": "1aafb30c",
@@ -29692,7 +29703,8 @@
       "pages.partners.growth.items.3.body": "2655e8b8",
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
-      "pages.partners.stance": "a576c71a"
+      "pages.partners.stance": "a576c71a",
+      "legal.consent.webUsNotice": "cdc89551"
     }
   }
 }
