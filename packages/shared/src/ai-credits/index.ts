@@ -1,13 +1,4 @@
 export {
-  actualCredits,
-  BYTES_PER_INPUT_TOKEN,
-  clampMaxTokens,
-  estimateInputTokens,
-  MAX_TOKENS_CLAMP,
-  type TokenUsage,
-  worstCaseCredits,
-} from './reserve-math.js';
-export {
   type AiPriceRow,
   type AiPriceTier,
   CREDIT_USD,
@@ -20,3 +11,12 @@ export {
   TIER_MARGIN,
   UNIFIED_BILLING_FEE,
 } from './price-table.js';
+export {
+  actualCredits,
+  BYTES_PER_INPUT_TOKEN,
+  clampMaxTokens,
+  estimateInputTokens,
+  MAX_TOKENS_CLAMP,
+  type TokenUsage,
+  worstCaseCredits,
+} from './reserve-math.js';

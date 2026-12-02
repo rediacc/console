@@ -51,8 +51,15 @@ export type { AiUserRun, AiUserRunRef };
 const ESC = String.fromCharCode(27);
 const BEL = String.fromCharCode(7);
 
-/** CSI and OSC escape sequences, which a terminal colours and titles output with. */
-const ANSI = new RegExp(`${ESC}(?:\\[[0-?]*[ -/]*[@-~]|\\][^${BEL}]*${BEL})`, 'g');
+/**
+ * CSI and OSC escape sequences, which a terminal colours, titles and links output with. An OSC runs to
+ * BEL or ST (`ESC \`); its body stops at ESC, BEL and a newline, so a stray `ESC ]` never eats the
+ * text up to a later terminator.
+ */
+const ANSI = new RegExp(
+  `${ESC}(?:\\[[0-?]*[ -/]*[@-~]|\\][^${ESC}${BEL}\\n]*(?:${BEL}|${ESC}\\\\))`,
+  'g'
+);
 
 /**
  * Printed output trimmed for a user run: escape sequences removed, and a longer text cut to its

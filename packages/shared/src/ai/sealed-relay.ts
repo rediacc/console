@@ -150,7 +150,11 @@ async function approvalSummary(
       target: entry ? consoleTargetOf(entry, { params, positionals }) : {},
     } satisfies CommandSummary,
   };
-  if (isObject(body.remember)) summary.remember = body.remember;
+  // Only the fields the relay reads travel in clear: a client-added field never rides beside the digest.
+  const repos = record(body.remember).repos;
+  if (repos === '*' || (Array.isArray(repos) && repos.every((r) => typeof r === 'string'))) {
+    summary.remember = { repos };
+  }
   return summary;
 }
 
@@ -292,6 +296,7 @@ function parseClaims(token: string): { claims: RelayClaims; mac: Uint8Array } {
   } catch {
     throw refuse();
   }
+  if (!isObject(parsed)) throw refuse();
   const c = parsed.claims;
   if (
     c?.v !== 1 ||

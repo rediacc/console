@@ -92,7 +92,7 @@ const SVG_FORBIDDEN: readonly RegExp[] = [
   /<\s*(script|foreignObject|iframe|object|embed|use|image|animate|set|handler)\b/i,
   /\son[a-z]+\s*=/i,
   /javascript:/i,
-  /\b(?:xlink:)?href\s*=\s*["']?(?!#)/i,
+  /\b(?:xlink:)?href\s*=\s*(?:["'](?!#)|(?!["']|#))/i,
   /<!\[CDATA\[/i,
 ];
 

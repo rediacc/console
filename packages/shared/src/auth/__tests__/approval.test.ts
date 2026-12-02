@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ContractCommand } from '../../cli-contract/types.js';
+import { parseRef } from '../../ref/index.js';
 import { alwaysAskReasons, isDeleteCommand, runNeedsApproval, targetsGrand } from '../approval.js';
 
 const repoEntry = (over: Partial<ContractCommand> = {}) =>
@@ -49,6 +50,39 @@ describe('alwaysAskReasons', () => {
     expect(alwaysAskReasons(repoEntry(), { params: {}, positionals: { repo: 'mail:t1' } })).toEqual(
       []
     );
+  });
+
+  it('an unparseable ref fails closed as grand, in a positional and in a repo option', () => {
+    const bad = 'a:b:c:d';
+    expect(() => parseRef(bad)).toThrow();
+    expect(targetsGrand(repoEntry(), { params: {}, positionals: { repo: bad } })).toBe(true);
+    const optionEntry = repoEntry({
+      positionals: [],
+      options: [{ long: 'repo', kinds: ['repo'] }],
+    } as unknown as Partial<ContractCommand>);
+    expect(targetsGrand(optionEntry, { params: { repo: bad } })).toBe(true);
+    expect(targetsGrand(optionEntry, { params: { repo: 'mail:t1' } })).toBe(false);
+  });
+
+  it('an array-valued repo argument is grand when any element is', () => {
+    const optionEntry = repoEntry({
+      positionals: [],
+      options: [{ long: 'repo', kinds: ['repo'] }],
+    } as unknown as Partial<ContractCommand>);
+    expect(targetsGrand(optionEntry, { params: { repo: ['mail:t1', 'mail'] } })).toBe(true);
+    expect(targetsGrand(optionEntry, { params: { repo: ['mail:t1', 'web:t2'] } })).toBe(false);
+    expect(targetsGrand(optionEntry, { params: { repo: [] } })).toBe(false);
+  });
+
+  it('the reasons ignore a preview that runNeedsApproval honours', () => {
+    const entry = repoEntry({
+      pathKey: 'repo delete',
+      severity: 'destructive',
+      preview: { flag: 'dry-run', polarity: 'opt-in' },
+    } as unknown as Partial<ContractCommand>);
+    const request = { params: { 'dry-run': true }, positionals: { repo: 'mail:t1' } };
+    expect(runNeedsApproval(entry, request)).toBe(false);
+    expect(alwaysAskReasons(entry, request)).toEqual(['delete']);
   });
 
   it('a bare ref or the base tag is grand, a fork tag is not', () => {

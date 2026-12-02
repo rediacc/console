@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { importNonExtractableCek } from '../../config-crypto/cek-companions.js';
 import {
   collectBabysitFindings,
   dedupeFindings,
@@ -51,9 +52,49 @@ describe('babysitter producers and subject HMAC', () => {
     const out = await collectBabysitFindings({
       machines: async () => ['m1'],
       health: async () => 'garbage',
-      containers: async () => [],
+      containers: async () => ({ containers: [] }),
     } as unknown as Parameters<typeof collectBabysitFindings>[0]);
     expect(out.failures).toEqual([expect.objectContaining({ source: 'health', machine: 'm1' })]);
+    // Failed means unread: health is not among the sources that resolve open findings (review 1011e1cc.1).
+    expect(out.sources).not.toContain('health');
+    expect(out.sources).toContain('forensics');
+  });
+
+  it('counts forensics unchecked when a container listing cannot be read (review f83754e5.2, .3)', async () => {
+    for (const listing of [
+      {},
+      'garbage',
+      { containers: ['web'] },
+      { containers: [{ name: 'web', state: 'exited', status: 'Exited' }] },
+    ]) {
+      expect(() => findingsFromContainers(listing, 'm1')).toThrow(/machine status for m1/);
+      const out = await collectBabysitFindings({
+        machines: async () => ['m1'],
+        health: async () => ({ findings: [] }),
+        containers: async () => listing,
+      } as unknown as Parameters<typeof collectBabysitFindings>[0]);
+      expect(out.failures).toEqual([
+        expect.objectContaining({ source: 'forensics', machine: 'm1' }),
+      ]);
+      expect(out.sources).toEqual(['health']);
+    }
+    // Control: a readable, empty listing counts forensics as checked.
+    const clean = await collectBabysitFindings({
+      machines: async () => ['m1'],
+      health: async () => ({ findings: [] }),
+      containers: async () => ({ containers: [] }),
+    } as unknown as Parameters<typeof collectBabysitFindings>[0]);
+    expect(clean.sources).toEqual(['health', 'forensics']);
+    expect(clean.failures).toEqual([]);
+  });
+
+  it('derives a pinned subject hash, the same from raw CEK bytes and from the session key (review 0ea2ded1.2)', async () => {
+    const f = { subject: 'm1: shop/web', target: { container: 'web' } };
+    const fromBytes = await subjectHash(await deriveSubjectKey(CEK, 'org-a'), f);
+    expect(fromBytes).toBe('48d980d5aefe5503c6ad1f9ec8f370529e28a4d5e7d49d6862512a73806900b8');
+    const sessionKey = await importNonExtractableCek(CEK.slice());
+    expect(sessionKey.extractable).toBe(false);
+    expect(await subjectHash(await deriveSubjectKey(sessionKey, 'org-a'), f)).toBe(fromBytes);
   });
 
   it('reads exited and OOM-killed containers from a listing', () => {

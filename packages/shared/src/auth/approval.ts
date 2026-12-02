@@ -6,6 +6,11 @@
  * A run needs a tap when its command is `destructive` or a delete command and the run is not a
  * preview. A run always asks, whatever a Dangerously allow window says, when it is a delete
  * command, acts on a grand repo, or was proposed by the AI in a user's chat.
+ *
+ * `runNeedsApproval` is the decision whether a run asks at all, and honours a preview run.
+ * `alwaysAskReasons` only names why an asking run cannot ride a Dangerously allow window: it
+ * ignores the preview flag, so a dry-run of a delete command still lists `delete` while
+ * `runNeedsApproval` says it needs no tap. A caller reads the reasons for a run that needs approval.
  */
 import type { ContractCommand } from '../cli-contract/types.js';
 import { parseRef } from '../ref/index.js';
@@ -89,7 +94,7 @@ function namesGrandTarget(
 
 /**
  * Whether a run acts on a grand repo (Design B3): the command creates one, or a repo-ref positional
- * or option names a bare ref. The server holds no config, so a bare ref counts as grand whatever the
+ * or option names a grand ref (bare, tagged `base`, or one that does not parse, which fails closed). The server holds no config, so a bare ref counts as grand whatever the
  * config says; a command that only reads the grand repo and writes a fork does not count.
  */
 export function targetsGrand(

@@ -72,8 +72,8 @@ function credits(row: AiPriceRow, input: InputSplit, outTokens: number): number 
 
 /**
  * Credits a reservation holds: estimated input plus the clamped output, the input at the dearer of
- * the uncached and cache write rates, since the request does not say how much of it the provider
- * will write to its cache.
+ * the uncached, cache write and cache read rates, since the request does not say how much of it the
+ * provider will write to or read from its cache.
  */
 export function worstCaseCredits(
   row: AiPriceRow,
@@ -81,11 +81,13 @@ export function worstCaseCredits(
   requestedMaxTokens: number | undefined
 ): number {
   const inTokens = estimateInputTokens(bodyBytes);
-  const input =
-    row.creditsPerMTokCacheWrite > row.creditsPerMTokIn
-      ? { uncached: 0, cacheRead: 0, cacheWrite: inTokens }
-      : { uncached: inTokens, cacheRead: 0, cacheWrite: 0 };
-  return credits(row, input, clampMaxTokens(requestedMaxTokens));
+  const outTokens = clampMaxTokens(requestedMaxTokens);
+  const splits: InputSplit[] = [
+    { uncached: inTokens, cacheRead: 0, cacheWrite: 0 },
+    { uncached: 0, cacheRead: inTokens, cacheWrite: 0 },
+    { uncached: 0, cacheRead: 0, cacheWrite: inTokens },
+  ];
+  return Math.max(...splits.map((split) => credits(row, split, outTokens)));
 }
 
 /**

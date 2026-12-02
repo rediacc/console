@@ -21,6 +21,17 @@ describe('trimUserRunOutput', () => {
     expect(trimUserRunOutput(`${esc}[32mok${esc}[0m done`)).toBe('ok done');
   });
 
+  it('removes OSC sequences ended by BEL or ST, an OSC 8 link included, and keeps stray ones', () => {
+    const esc = String.fromCharCode(27);
+    const bel = String.fromCharCode(7);
+    expect(trimUserRunOutput(`${esc}]0;title${bel}shown`)).toBe('shown');
+    expect(
+      trimUserRunOutput(`${esc}]8;;https://example.test${esc}\\link${esc}]8;;${esc}\\ ok`)
+    ).toBe('link ok');
+    // A stray ESC ] with no terminator on its line keeps the text up to a later BEL.
+    expect(trimUserRunOutput(`a${esc}]b\nc${bel}d`)).toBe(`a${esc}]b\nc${bel}d`);
+  });
+
   it('keeps head and tail of a long output under the bound', () => {
     const long = `HEAD${'x'.repeat(20_000)}TAIL`;
     const trimmed = trimUserRunOutput(long);

@@ -88,6 +88,56 @@ describe('aiSummaryOf', () => {
     expect(sameSummary(summary, swapped)).toBe(false);
   });
 
+  it('carries only the known remember fields in clear, and no digest for an unknown command', async () => {
+    const base = {
+      conversationId: 'conv-1',
+      toolCallId: 'call-2',
+      decision: 'approve',
+      grand: false,
+      command: { pathKey: 'repo delete', params: {}, positionals: { ref: 'mail' } },
+    };
+    const kept = await aiSummaryOf(
+      AI_SEALED_ROUTES.approval,
+      { ...base, remember: { repos: ['mail'], note: 'browser-added text' } },
+      entryOf
+    );
+    expect(kept.remember).toEqual({ repos: ['mail'] });
+    expect(JSON.stringify(kept)).not.toContain('browser-added');
+    expect(
+      (await aiSummaryOf(AI_SEALED_ROUTES.approval, { ...base, remember: { repos: '*' } }, entryOf))
+        .remember
+    ).toEqual({ repos: '*' });
+    const bad = await aiSummaryOf(
+      AI_SEALED_ROUTES.approval,
+      { ...base, remember: { x: 1 } },
+      entryOf
+    );
+    expect(bad).not.toHaveProperty('remember');
+  });
+
+  it('forces preview false and an empty target for a pathKey the contract does not hold', async () => {
+    const summary = await aiSummaryOf(
+      AI_SEALED_ROUTES.approval,
+      {
+        conversationId: 'c',
+        toolCallId: 't',
+        decision: 'approve',
+        grand: false,
+        command: {
+          pathKey: 'no such command',
+          params: { dryRun: true },
+          positionals: { ref: 'x' },
+        },
+      },
+      entryOf
+    );
+    expect(summary.command).toMatchObject({
+      pathKey: 'no such command',
+      preview: false,
+      target: {},
+    });
+  });
+
   it('summarizes a mode change and leaves the per-profile routes empty', async () => {
     expect(
       await aiSummaryOf(AI_SEALED_ROUTES.mode, { conversationId: 'c', mode: 'auto' }, entryOf)
@@ -106,6 +156,19 @@ describe('aiSummaryOf', () => {
 });
 
 describe('relay claims', () => {
+  it('refuses a token that decodes to JSON null as invalid claims, not a TypeError', async () => {
+    const token = btoa('null').replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+    await expect(
+      verifyRelayClaims(token, BEARER, {
+        route: AI_SEALED_ROUTES.chat,
+        userId: 'u1',
+        orgId: 'o1',
+        sessionId: 's1',
+        now: NOW,
+      })
+    ).rejects.toMatchObject({ code: 'AI_RELAY_CLAIMS_INVALID' });
+  });
+
   const claims = {
     route: AI_SEALED_ROUTES.chat,
     userId: 'u1',

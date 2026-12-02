@@ -59,7 +59,7 @@ function hkdfBase(
   return cekIkmKey(key);
 }
 
-/** The per-org HMAC key the subject hashes use, derived from the raw CEK. */
+/** The per-org HMAC key the subject hashes use, derived from the CEK (its raw bytes, or the session key's HKDF companion). */
 export async function deriveSubjectKey(
   cek: CryptoKey | Uint8Array,
   orgId: string
@@ -203,6 +203,19 @@ function settledHealth(
   }
 }
 
+/** One machine's settled container listing as its findings, or the error that leaves forensics unchecked. */
+function settledContainers(
+  containers: PromiseSettledResult<unknown>,
+  machine: string
+): { findings: AgenticFinding[] } | { error: string } {
+  if (containers.status === 'rejected') return { error: message(containers.reason) };
+  try {
+    return { findings: findingsFromContainers(containers.value, machine) };
+  } catch (e) {
+    return { error: message(e) };
+  }
+}
+
 /** `Exited (137) 3 minutes ago` -> 137. */
 function exitCodeOf(status: string): number | null {
   const m = /exited\s*\((\d+)\)/i.exec(status);
@@ -212,13 +225,20 @@ function exitCodeOf(status: string): number | null {
 /**
  * The forensics read of one machine's container listing (`machine status --containers` data, `ContainersResult`): a
  * container that exited non-zero is `container.exited`, one the kernel killed for memory (`oom_killed`) is
- * `container.oom-killed`. The exit code and status line go into the sealed detail.
+ * `container.oom-killed`. The exit code and status line go into the sealed detail. Like `findingsFromHealth`, a
+ * listing that cannot be read throws, so the collector counts forensics as unchecked instead of resolving open
+ * findings: an answer with no `containers` array, an entry that is not a named object, or an exited container whose
+ * status carries no exit code.
  */
 export function findingsFromContainers(data: unknown, machine: string): AgenticFinding[] {
-  const list = isRecord(data) && Array.isArray(data.containers) ? data.containers : [];
+  if (!isRecord(data) || !Array.isArray(data.containers)) {
+    throw new Error(`machine status for ${machine} answered without a containers list`);
+  }
   const out: AgenticFinding[] = [];
-  for (const c of list) {
-    if (!isRecord(c) || typeof c.name !== 'string') continue;
+  for (const c of data.containers) {
+    if (!isRecord(c) || typeof c.name !== 'string') {
+      throw new Error(`machine status for ${machine} listed a container without a name`);
+    }
     const state = typeof c.state === 'string' ? c.state.toLowerCase() : '';
     const status = typeof c.status === 'string' ? c.status : '';
     if (state === 'running' || state === 'restarting') continue;
@@ -238,6 +258,9 @@ export function findingsFromContainers(data: unknown, machine: string): AgenticF
       continue;
     }
     const exit = exitCodeOf(status);
+    if (state === 'exited' && exit === null) {
+      throw new Error(`machine status for ${machine} gave exited container ${c.name} no exit code`);
+    }
     if (state === 'exited' && exit !== null && exit !== 0) {
       out.push(
         toAgenticFinding('forensics', {
@@ -414,11 +437,12 @@ export async function collectBabysitFindings(
       } else {
         for (const f of read.findings) add(f.source, [f]);
       }
-      if (containers.status === 'fulfilled') {
-        add('forensics', findingsFromContainers(containers.value, machine));
-      } else {
+      const forensics = settledContainers(containers, machine);
+      if ('error' in forensics) {
         failed.add('forensics');
-        failures.push({ source: 'forensics', machine, error: message(containers.reason) });
+        failures.push({ source: 'forensics', machine, error: forensics.error });
+      } else {
+        add('forensics', forensics.findings);
       }
     })
   );

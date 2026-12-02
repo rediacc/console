@@ -99,5 +99,25 @@ describe('reserve math', () => {
       expect(worst).toBeGreaterThanOrEqual(allWritten);
       expect(worst).toBeGreaterThan(worstCaseCredits(row, bodyBytes, 2000));
     });
+
+    it('reserves at the cache read rate when a row makes it the dearest', () => {
+      const dearRead = {
+        ...cached,
+        creditsPerMTokIn: 100,
+        creditsPerMTokCacheWrite: 50,
+        creditsPerMTokCacheRead: 900,
+      };
+      const bodyBytes = 30_000;
+      const allRead = actualCredits(dearRead, {
+        promptTokens: estimateInputTokens(bodyBytes),
+        completionTokens: 2000,
+        cacheReadTokens: estimateInputTokens(bodyBytes),
+      });
+      const worst = worstCaseCredits(dearRead, bodyBytes, 2000);
+      expect(worst).toBeGreaterThanOrEqual(allRead);
+      expect(worst).toBeGreaterThan(
+        worstCaseCredits({ ...dearRead, creditsPerMTokCacheRead: 1 }, bodyBytes, 2000)
+      );
+    });
   });
 });

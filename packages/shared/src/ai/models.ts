@@ -7,7 +7,8 @@
  * (packages/cli/src/services/ai/models.ts) and answers a `ModelListResult`; the settings page
  * merges that list with the fallback below, so the model field offers the Claude family or the
  * preset's suggested model when the listing is unavailable (nothing for an OpenAI-compatible
- * profile without a suggested model). The model stays free text either way.
+ * profile, or any preset-owned endpoint such as DeepSeek's Anthropic-format one, without a
+ * suggested model). The model stays free text either way.
  */
 import { WK_CLAUDE_HAIKU_MODEL } from '../config/well-known.generated.js';
 import type { EffortLevel, ProfileFormat } from './profile.js';
