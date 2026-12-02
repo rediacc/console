@@ -323,7 +323,8 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
   - `shape_cluster_diff` on the scope: still discharges.
 
   Test: .claude/rediacc_hooks/tests/test_wl_proofcheck_discharge.py.
-- [ ] **R20261202.4** In `commit_ref_problem` (`.claude/hooks/stop/wl_cli.py:1704-1743`), with no `commit:<sha>` match, try bare 7-40 hex tokens, longest first, at most `EVIDENCE_CANDIDATES`, through `_commit_ref_landed`. Add a `CLI_TICK_COMMIT_REF_DETAIL["empty"]` entry for `commit:` with no hex after it.
+- [x] **R20261202.4** In `commit_ref_problem` (`.claude/hooks/stop/wl_cli.py:1704-1743`), with no `commit:<sha>` match, try bare 7-40 hex tokens, longest first, at most `EVIDENCE_CANDIDATES`, through `_commit_ref_landed`. Add a `CLI_TICK_COMMIT_REF_DETAIL["empty"]` entry for `commit:` with no hex after it.
+    (ticked) 2026-12-02T14:13:41Z by d778be9d: writer TICK done: landed 8677b5037457; commit:8677b5037457 .claude/hooks/stop/wl_cli.py:1
 
   Fixtures:
   - `"U2+U7 landed <real landed sha>; gates rc=0"` ticks;

@@ -472,7 +472,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-agent-hints-implementation.md` | compacted | 60 | 0 | 0 | 4623 |
 | `agent/plans/PLAN-agent-hints-in-stop-hook.md` | compacted | 51 | 0 | 0 | 3640 |
 | `agent/plans/PLAN-agent-tree-lifecycle.md` | mostly-done | 74 | 1 | 6 | 12129 |
-| `agent/plans/PLAN-ai-ask-form.md` | approved | 131 | 8 | 1 | 29698 |
+| `agent/plans/PLAN-ai-ask-form.md` | approved | 136 | 3 | 6 | 30450 |
 | `agent/plans/PLAN-ai-composer.md` | approved | 39 | 1 | 6 | 7469 |
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 80 | 1 | 12 | 23019 |
 | `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 365 | 15 | 46 | 86356 |
@@ -592,7 +592,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 80 | 2 | 11 | 13942 |
 | `agent/plans/PLAN-page-docs.md` | approved | 130 | 2 | 17 | 21398 |
-| `agent/plans/PLAN-partner-sales-track.md` | proposed | 86 | 12 | 1 | 17939 |
+| `agent/plans/PLAN-partner-sales-track.md` | proposed | 89 | 9 | 4 | 18562 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 35 | 3 | 0 | 3779 |
 | `agent/plans/PLAN-portal-analytics.md` | superseded | 63 | 10 | 0 | 13850 |
 | `agent/plans/PLAN-portal-shell.md` | approved | 61 | 1 | 7 | 19474 |
@@ -602,12 +602,12 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-preview-signer.md` | approved | 354 | 13 | 24 | 76115 |
 | `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 57 | 8 | 0 | 9689 |
 | `agent/plans/PLAN-pricing-coupons.md` | approved | 52 | 5 | 0 | 7570 |
-| `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 57 | 4 | 3 | 8915 |
+| `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 58 | 3 | 4 | 9198 |
 | `agent/plans/PLAN-pricing-free-professional.md` | approved | 53 | 5 | 0 | 7767 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 52 | 2 | 3 | 6866 |
 | `agent/plans/PLAN-pricing-plan-model.md` | approved | 62 | 1 | 3 | 9660 |
 | `agent/plans/PLAN-pricing-public-calculator.md` | approved | 62 | 4 | 3 | 9815 |
-| `agent/plans/PLAN-pricing-seat-repo-caps.md` | approved | 48 | 3 | 2 | 6088 |
+| `agent/plans/PLAN-pricing-seat-repo-caps.md` | approved | 49 | 2 | 3 | 6371 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 230 | 3 | 25 | 48262 |
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
@@ -667,7 +667,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-hook-retro-20261117.md` | ready | 224 | 3 | 6 | 27700 |
 | `agent/plans/PLAN-stop-hook-retro-20261122.md` | ready | 118 | 2 | 1 | 14043 |
 | `agent/plans/PLAN-stop-hook-retro-20261125.md` | ready | 214 | 1 | 5 | 19909 |
-| `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 387 | 8 | 2 | 37985 |
+| `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 388 | 7 | 3 | 38122 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 207 | 3 | 6 | 26150 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
 | `agent/plans/PLAN-stripe-disable.md` | approved | 89 | 2 | 6 | 15555 |

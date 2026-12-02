@@ -38,8 +38,9 @@ Live-Proof: bench -- org membership and licence issuance run on the account work
 - [x] SR2 [writer] account repositories: the migration, the table, repository-count.service.ts and the issuance check per Design 2; tests, controls first (a fork never counts; renewal of an existing original past the cap succeeds; the 26th original on free Professional is refused).
   Accept: `cd private/account && npx vitest run tests/integration/seat-repo-caps.test.ts` rc 0
     (ticked) 2026-12-02T12:07:24Z by d778be9d: writer TICK done: landed private/account@c8278593 private/account@1e79e339; commit:05a74e38e819 private/account/drizzle/0163_subscription_repositories.sql:1 private/account/src/app.ts:1
-- [ ] SR3 [writer] portal and CLI copy per Design 3, English first, the 12 other locales through the i18n pipeline.
+- [x] SR3 [writer] portal and CLI copy per Design 3, English first, the 12 other locales through the i18n pipeline.
   Accept: `cd private/account/web && npx tsc --noEmit` rc 0 and `npm run check:ci-i18n-completeness` rc 0
+    (ticked) 2026-12-02T14:13:43Z by d778be9d: writer TICK done: landed private/account@4dabfbc4 3886893f96cb; commit:9592a515d23e private/account/web/src/api/endpoints.ts:1 commit:3886893f96cb packages/cli/src/i18n/locales/.translation-hashes.json:1 gate:check:ci-i18n-completeness
 - [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after SR1 and SR2 land.
   Accept: live-proof bench account-smoke
 - [ ] SR-L1 [live] eu bench: on a free-Professional test org, invite up to the cap and one more (refused), and license originals up to a temporarily lowered cap and one more (refused) while a fork still succeeds.
