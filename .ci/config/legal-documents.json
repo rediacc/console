@@ -61,6 +61,12 @@
           "effective": "2026-11-26",
           "material": false,
           "sha256": "508897a4c9be709583a833322618b81fe039abab5d0ac5307002e7ef435aa27f"
+        },
+        {
+          "version": "2026-12-02",
+          "effective": "2026-12-02",
+          "material": false,
+          "sha256": "ac268ee1301773dd74e7b3728719b66033f7af6bba44705bf2ce088d5bcf61d8"
         }
       ]
     },

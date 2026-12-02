@@ -64,6 +64,13 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         sha256: '508897a4c9be709583a833322618b81fe039abab5d0ac5307002e7ef435aa27f',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/privacy-policy-2026-11-26.txt`,
       },
+      {
+        version: '2026-12-02',
+        effective: '2026-12-02',
+        material: false,
+        sha256: 'ac268ee1301773dd74e7b3728719b66033f7af6bba44705bf2ce088d5bcf61d8',
+        archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/privacy-policy-2026-12-02.txt`,
+      },
     ],
   },
   'acceptable-use-policy': {
