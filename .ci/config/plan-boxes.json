@@ -4779,6 +4779,23 @@
         "fc7bc128"
       ]
     },
+    "agent/plans/PLAN-stop-hook-retro-20261202.md": {
+      "status": "ready",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 6,
+      "done": 0,
+      "open_sigs": [
+        "02cf1142",
+        "0d35006b",
+        "1aa921e1",
+        "61b8b5d2",
+        "6f7c12f8",
+        "a56aadec"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-stop-hook-store-status.md": {
       "status": "approved",
       "owner": "d778be9d",
