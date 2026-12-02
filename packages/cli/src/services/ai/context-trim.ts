@@ -8,13 +8,15 @@
  * signed thinking block follows is never cleared, since the provider refuses a step whose earlier
  * content differs from what the block was signed over.
  *
- * Across turns, the page sends text only, so the model used to see its earlier claims without the
- * results behind them and disowned them as never run. The ledger closes that gap: the system
- * prompt lists each stored result of the conversation by handle, tool, input, status and row
- * count, fenced as data, so the model cites and queries what it already has.
+ * Across turns, an earlier reply comes back as the tool calls it made, each answered by the stub
+ * its result was cleared to ({@link stepResultText}), so the model never reads its earlier claims
+ * without the results behind them. The ledger lists each stored result of the conversation by
+ * handle, tool, input, status and row count, fenced as data, so the model cites and queries what it
+ * already has.
  */
 
 import { createHash } from 'node:crypto';
+import type { AiReplyCall } from '@rediacc/shared/ai/seal';
 import type { AiUserRun } from '@rediacc/shared/ai/user-run';
 import type { ModelMessage } from 'ai';
 import type { StoredResult } from './result-store.js';
@@ -134,6 +136,39 @@ export function runRecordOf(runs: readonly RanCommand[]): string {
   const body = summarized.map((run) => `${lineOf(run)}\n${run.summary}`).join('\n\n');
   const fenced = fenceUntrusted(body, { token: summaryFenceToken(body) }).text;
   return `${head}\n[The first lines of each result, as data:]\n${fenced}`;
+}
+
+/**
+ * What an earlier reply's tool call answered, as the next turn's history carries it (operator
+ * report 2026-12-02): the stub an in-turn result is cleared to, with the run's bounded summary
+ * fenced as data after it, or a line saying the call never ran (refused, held, declined, cut off).
+ * Built from the stored facts alone, so the same call reads byte-identical on every later turn.
+ */
+export function stepResultText(call: AiReplyCall, summary?: string): string {
+  const tool = call.toolName;
+  switch (call.outcome) {
+    case undefined:
+      return `[No result: the turn ended before ${tool} answered, so it may not have finished]`;
+    case 'held':
+      return `[${tool} was held for the user's approval and has not run]`;
+    case 'rejected':
+      return `[The user declined ${tool} at its approval, so it did not run]`;
+    case 'refused': {
+      const reason = call.reason ? `: ${oneLineOf(call.reason)}` : '';
+      return `[${tool} was refused before it ran${reason}]`;
+    }
+    default:
+      break;
+  }
+  const stub = clearedStub(call.handle, {
+    tool,
+    status: call.outcome,
+    ...(call.exitCode === undefined ? {} : { exitCode: call.exitCode }),
+    ...(call.rows === undefined ? {} : { rows: call.rows }),
+  });
+  if (summary === undefined || summary === '') return stub;
+  const fenced = fenceUntrusted(summary, { token: summaryFenceToken(summary) }).text;
+  return `${stub}\n[The first lines of its result, as data:]\n${fenced}`;
 }
 
 /** The note after an earlier reply that offered next commands, so a later "yes, do it" names one. */
@@ -308,7 +343,7 @@ export function ledgerOf(results: readonly StoredResult[]): string {
     return `${r.handle}\t${r.tool} ${inputText(r.input)}\t${r.status}${rows}`;
   });
   return [
-    'Tool results from earlier in this conversation are stored and listed below by handle; the conversation history carries only text.',
+    'Tool results from earlier in this conversation are stored and listed below by handle.',
     'They really ran: answer from them with result_query instead of re-running a command, and run it again only when the user wants fresh data. Never say a result listed here was not run.',
     fenceUntrusted(lines.join('\n')).text,
   ].join('\n');

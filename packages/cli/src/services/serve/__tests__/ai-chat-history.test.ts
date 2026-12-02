@@ -107,6 +107,13 @@ describe('replyFold', () => {
     expect(fold.extras()).toEqual({
       runs: [{ toolCallId: 'c1', runId: 'conv-1:c1', pathKey: 'repo list', ok: true, rows: 17 }],
       error: { code: 'AI_PROVIDER_ERROR', message: 'The AI provider answered 429: slow down' },
+      // The steps keep every call, the result query included, each with what answered it.
+      steps: [
+        {
+          calls: [{ toolCallId: 'c1', toolName: 'repo_list', input: {}, outcome: 'ok', rows: 17 }],
+        },
+        { calls: [{ toolCallId: 'q1', toolName: 'result_query', input: {} }], textChars: 7 },
+      ],
     });
   });
 
@@ -266,7 +273,7 @@ describe('transcriptOf', () => {
 });
 
 describe('the three-turn conversation of the operator report', () => {
-  it('keeps the evidence of turn 1 in front of the model on turn 3, read back from the stored reply', async () => {
+  it('keeps the evidence of turn 1 in front of the model on turn 3, read back from a reply stored before steps were kept', async () => {
     const one = await turn(
       [{ role: 'user', content: 'list the repos on hostinger' }],
       [callStep(), textStep('hostinger has 17 repositories.')]
@@ -305,8 +312,10 @@ describe('the three-turn conversation of the operator report', () => {
     ]);
 
     const prompt = three.mock.doStreamCalls[0]?.prompt ?? [];
+    // The system prompt no longer explains a record: a reply with steps carries none, and an older
+    // one's record says on its own that its commands really ran.
     const system = JSON.stringify(prompt.find((m) => m.role === 'system'));
-    expect(system).toContain('never say they did not run');
+    expect(system).not.toContain(RUN_RECORD_PREFIX);
     const assistant = prompt.filter((m) => m.role === 'assistant');
     expect(JSON.stringify(assistant[0])).toContain(
       `${RUN_RECORD_PREFIX} rdc repo list (succeeded, 17 rows). These commands really ran`

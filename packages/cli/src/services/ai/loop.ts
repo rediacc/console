@@ -30,7 +30,7 @@ import {
   streamText,
   type ToolSet,
 } from 'ai';
-import { clearConsumedToolResults, RUN_RECORD_PREFIX } from './context-trim.js';
+import { clearConsumedToolResults } from './context-trim.js';
 import {
   UNVERIFIED_CARD_ID,
   UNVERIFIED_TEXT,
@@ -85,7 +85,6 @@ export const SYSTEM_PROMPT = [
   'Run read-only commands without asking first.',
   'A command result arrives as a compact table with a row count and a handle; the full output stays stored, so when a field, a row or a count is not shown, query the handle with result_query rather than running the command again, and never guess the missing rows.',
   "State facts about the user's machines and repositories (counts, names, statuses) only from tool results of this turn or of earlier turns of this conversation; with no such result, run the command first.",
-  `An earlier reply in the history may open with a record that starts "${RUN_RECORD_PREFIX}": the executor adds it, those commands really ran and their results were real even though their output was trimmed, so never say they did not run, and never write such a record yourself.`,
   'A tool result shown as cleared from context after use also really ran; query its handle with result_query instead of doubting it.',
   TOOL_OUTPUT_RULE,
 ].join(' ');
@@ -192,7 +191,7 @@ class TurnFold {
   private calledTool = false;
   /** The offer decisions of failed runs, settled by {@link settled} once the stream ends. */
   private readonly offers: Promise<void>[] = [];
-  /** The ids of this turn's helper tool calls (a stored-result read), which stream no step. */
+  /** The ids of this turn's helper tool calls (a stored-result read), which the page shows no row for. */
   private readonly helperCalls = new Set<string>();
   /** The turn's shown next steps, shared by the `suggest` tool's answer and its event. */
   readonly suggestions: SuggestionBudget;
@@ -220,8 +219,9 @@ class TurnFold {
         this.toolResult(part);
         break;
       case 'tool-error':
-        // A helper tool's failure is the model's to read; the page shows no step for it.
-        if (this.isHelper(part)) break;
+        // A UI tool's failure is the model's to read; a stored-result read's failure streams so the
+        // reply's steps keep its outcome, and the page shows no step for it (no command row).
+        if (UI_TOOL_NAMES.has(String(part.toolName))) break;
         // A tool that threw (an audit record that could not be delivered, a cancelled run): the model reads the failure, and so does the client.
         emit({
           type: 'tool_result',
@@ -297,9 +297,16 @@ class TurnFold {
     // A UI tool's call streams as its own event once its result arrives.
     if (UI_TOOL_NAMES.has(String(part.toolName))) return;
     this.calledTool = true;
-    // A stored-result read runs no command, so the page never shows it as one.
+    // A stored-result read runs no command, so the page never shows it as one; its call and result
+    // still stream (no command line), so the reply's steps keep it for the next turn's history.
     if (String(part.toolName) === RESULT_QUERY_TOOL) {
       this.helperCalls.add(String(part.toolCallId));
+      this.input.emit({
+        type: 'tool_call',
+        toolCallId: String(part.toolCallId),
+        name: RESULT_QUERY_TOOL,
+        input: part.input,
+      });
       return;
     }
     const commandLine = this.input.commandLineOf?.(String(part.toolName), part.input);
@@ -312,17 +319,14 @@ class TurnFold {
     });
   }
 
-  /** Whether a part belongs to a UI or helper tool call, which the page never shows as a command. */
-  private isHelper(part: StreamPart): boolean {
-    return (
-      UI_TOOL_NAMES.has(String(part.toolName)) || this.helperCalls.has(String(part.toolCallId))
-    );
-  }
-
   private toolResult(part: StreamPart): void {
     const toolCallId = String(part.toolCallId);
     const toolName = String(part.toolName);
-    if (this.helperCalls.has(toolCallId)) return;
+    if (this.helperCalls.has(toolCallId)) {
+      // No bug-report offer: a stored-result read runs no command.
+      this.input.emit(toolResultEventOf({ toolCallId, output: part.output }));
+      return;
+    }
     if (UI_TOOL_NAMES.has(toolName)) {
       const event = uiEventOf({ toolCallId, toolName, input: part.input }, this.suggestions);
       if (event) this.input.emit(event);

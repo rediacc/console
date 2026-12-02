@@ -8,7 +8,13 @@ import {
   AI_CHAT_RUNS_MAX,
 } from '@rediacc/shared/ai/chat-request';
 import { AiAskedQuestionsSchema, AiQuestionAnswerRecordSchema } from '@rediacc/shared/ai/question';
-import { AI_AUTHOR_NAME_MAX } from '@rediacc/shared/ai/seal';
+import {
+  AI_AUTHOR_NAME_MAX,
+  AI_REPLY_CALL_FIELDS,
+  AI_REPLY_STEP_CALLS_MAX,
+  AI_REPLY_STEP_FIELDS,
+  AI_REPLY_STEPS_MAX,
+} from '@rediacc/shared/ai/seal';
 import { AiSuggestionsSchema } from '@rediacc/shared/ai/suggestion';
 import { AI_USER_RUNS_MAX, AiUserRunSchema } from '@rediacc/shared/ai/user-run';
 import { z } from 'zod';
@@ -48,7 +54,12 @@ export const AllowanceSchema = z.strictObject({
   createdAt: z.string().min(1).max(64),
 });
 
-const MAX_MESSAGES = 200;
+/**
+ * The most messages one request carries: the account store's cap of one conversation, so a long
+ * thread is never refused. The model reads the newest of them (ai-chat-history.ts
+ * `MODEL_MESSAGES_MAX`); the recorder still chains every one by id.
+ */
+const MAX_MESSAGES = 1000;
 const MAX_MESSAGE_CHARS = 100_000;
 const GRANT_ID = /^[A-Za-z0-9_-]{1,128}$/;
 const ProfileNameSchema = z.string().min(1).max(128);
@@ -59,6 +70,12 @@ const ProfileNameSchema = z.string().min(1).max(128);
  */
 const ChatRunSchema = z.object(AI_CHAT_RUN_FIELDS);
 const ChatReplyErrorSchema = z.object(AI_CHAT_REPLY_ERROR_FIELDS);
+
+/** One model step of an earlier reply (shared `ai/seal.ts`), not strict for the same reason. */
+const ChatReplyStepSchema = z.object({
+  textChars: AI_REPLY_STEP_FIELDS.textChars,
+  calls: z.array(z.object(AI_REPLY_CALL_FIELDS)).max(AI_REPLY_STEP_CALLS_MAX).optional(),
+});
 
 const ChatMessageSchema = z.object({
   role: z.enum(['user', 'assistant']),
@@ -71,6 +88,11 @@ const ChatMessageSchema = z.object({
   suggestions: AiSuggestionsSchema.optional(),
   /** The commands the user ran from the console prompt before a user message (context only). */
   userRuns: z.array(AiUserRunSchema).max(AI_USER_RUNS_MAX).optional(),
+  /**
+   * The model steps of an assistant reply (its streamed events, or its stored body): the next
+   * turn's model reads each step's tool calls and their results, not only the reply's text.
+   */
+  steps: z.array(ChatReplyStepSchema).max(AI_REPLY_STEPS_MAX).optional(),
   /** The question card an assistant reply put to the user (its `question` event, or its stored body). */
   question: AiAskedQuestionsSchema.optional(),
   /** The answers a user message gives to a question card; the model reads them as that call's result. */

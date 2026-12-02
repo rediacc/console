@@ -189,7 +189,7 @@ describe('the suggest tool', () => {
 });
 
 describe('a stored-result read', () => {
-  it('streams no command step, so the page never shows result_query as a command', async () => {
+  it('streams its call with no command line and records no run, so the page never shows result_query as a command', async () => {
     const tools = {
       [RESULT_QUERY_TOOL]: tool({
         description: 'read a stored result',
@@ -201,7 +201,18 @@ describe('a stored-result read', () => {
       [callStep(RESULT_QUERY_TOOL, { handle: 'r1' }, 'q1'), doneStep()],
       tools
     );
-    expect(events.map((e) => e.type)).toEqual(['usage', 'finish']);
+    // The call and result stream so the reply's steps keep the query for the next turn's history.
+    expect(events.map((e) => e.type)).toEqual(['tool_call', 'tool_result', 'usage', 'finish']);
+    const call = events[0];
+    expect(call?.type === 'tool_call' ? call.commandLine : 'not a call').toBeUndefined();
+    const fold = replyFold('conv');
+    for (const event of events) fold.take(event);
+    expect(fold.extras().runs).toBeUndefined();
+    expect(fold.extras().steps?.[0]?.calls?.[0]).toMatchObject({
+      toolCallId: 'q1',
+      toolName: RESULT_QUERY_TOOL,
+      outcome: 'ok',
+    });
   });
 
   it('control: a registry tool call still streams its step', async () => {

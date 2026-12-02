@@ -20,6 +20,8 @@
  */
 
 import { z } from 'zod';
+import { maskParams } from '../cli-contract/mask.js';
+import type { AiEvent } from '../cli-contract/wire.js';
 import {
   aesDecryptFromString,
   aesEncryptToString,
@@ -27,8 +29,17 @@ import {
   toBase64,
 } from '../config-crypto/aes.js';
 import { hkdfDeriveKey } from '../config-crypto/hkdf.js';
-import { AiAskedQuestionsSchema, AiQuestionAnswerRecordSchema } from './question.js';
-import { AiSuggestionsSchema } from './suggestion.js';
+import {
+  AI_ASK_USER_TOOL,
+  AiAskedQuestionsSchema,
+  AiQuestionAnswerRecordSchema,
+} from './question.js';
+import {
+  AI_PLAN_TOOL,
+  AI_PRESENT_TOOL,
+  AI_SUGGEST_TOOL,
+  AiSuggestionsSchema,
+} from './suggestion.js';
 import { AI_USER_RUNS_MAX, AiUserRunRefSchema } from './user-run.js';
 
 /** HKDF info string of the conversation subkey. */
@@ -119,6 +130,285 @@ type AiMessageAuthor = z.infer<typeof AiMessageAuthorSchema>;
 
 export type { AiMessageAuthor };
 
+// ─── Reply steps ──────────────────────────────────────────────────────────────
+
+/** The most model steps one reply keeps: the 12 tool steps of a turn and its resume, with headroom. */
+export const AI_REPLY_STEPS_MAX = 24;
+/** The most tool calls one step keeps. */
+export const AI_REPLY_STEP_CALLS_MAX = 16;
+/** The most tool calls one reply keeps across its steps. */
+export const AI_REPLY_CALLS_MAX = 48;
+/** The longest input one call keeps, in characters of its JSON; a longer one is replaced by a stub. */
+export const AI_REPLY_CALL_INPUT_MAX = 4000;
+/** The most input characters one reply keeps across its calls, so a body stays far below the sealed limit. */
+export const AI_REPLY_CALL_INPUTS_TOTAL_MAX = 16_000;
+/** The longest refusal reason one call keeps, in characters. */
+export const AI_REPLY_CALL_REASON_MAX = 500;
+
+/**
+ * How one call of a step ended: it ran (`ok`, `warnings`, `failed`), the executor refused it
+ * before it ran, it waits on the user's approval (`held`), or the user declined that approval
+ * (`rejected`). Absent: the turn ended before the call answered.
+ */
+export const AI_REPLY_CALL_OUTCOMES = [
+  'ok',
+  'warnings',
+  'failed',
+  'refused',
+  'held',
+  'rejected',
+] as const;
+
+/**
+ * One tool call of a reply step, as the next turn's model reads it again: its id, tool and input
+ * (masked, never a secret), and the facts of its result (never the output itself, which the
+ * conversation's result store keeps under the handle).
+ */
+export const AI_REPLY_CALL_FIELDS = {
+  toolCallId: z.string().min(1).max(200),
+  /** A provider's tool name rule (letters, digits, `_` and `-`), so a rebuilt call is never refused. */
+  toolName: z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^[A-Za-z0-9_-]+$/),
+  input: z.record(z.string(), z.unknown()).optional(),
+  outcome: z.enum(AI_REPLY_CALL_OUTCOMES).optional(),
+  exitCode: z.number().int().optional(),
+  rows: z.number().int().nonnegative().optional(),
+  handle: z.string().min(1).max(200).optional(),
+  reason: z.string().min(1).max(AI_REPLY_CALL_REASON_MAX).optional(),
+};
+
+/**
+ * One model step of a reply (operator report 2026-12-02: the model disowned its own earlier
+ * steps because a later turn saw only their text). `textChars` is how many characters of the
+ * reply's text the step wrote, in order, so the text is never stored twice; `calls` are the tool
+ * calls the step made, each answered by its own result in the next turn's history.
+ */
+export const AI_REPLY_STEP_FIELDS = {
+  textChars: z.number().int().nonnegative().optional(),
+  calls: z.array(z.strictObject(AI_REPLY_CALL_FIELDS)).max(AI_REPLY_STEP_CALLS_MAX).optional(),
+};
+
+const AiReplyStepSchema = z.strictObject(AI_REPLY_STEP_FIELDS);
+
+/** The steps of one reply, as the sealed body keeps them. */
+export const AiReplyStepsSchema = z.array(AiReplyStepSchema).max(AI_REPLY_STEPS_MAX);
+
+type AiReplyStep = z.infer<typeof AiReplyStepSchema>;
+type AiReplyCall = NonNullable<AiReplyStep['calls']>[number];
+
+export type { AiReplyCall, AiReplyStep };
+
+/** The tools whose calls a reply's steps never keep: the user's answer and the offer note carry them. */
+const UNKEPT_STEP_TOOLS: ReadonlySet<string> = new Set([AI_ASK_USER_TOOL, AI_SUGGEST_TOOL]);
+
+/** The id of the executor guard's notice card, which no model call made (cli fact-guard.ts). */
+const GUARD_CARD_ID = 'unverified-facts';
+
+function plainRecord(value: unknown): Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+/** The characters of call inputs `steps` keeps so far. */
+function inputCharsOf(steps: readonly AiReplyStep[]): number {
+  let used = 0;
+  for (const step of steps) {
+    for (const call of step.calls ?? []) {
+      if (call.input !== undefined) used += JSON.stringify(call.input).length;
+    }
+  }
+  return used;
+}
+
+/**
+ * A call's input as a step keeps it: every value under a name that looks secret masked, and an
+ * input over its own bound or the reply's remaining budget replaced by a note of its size.
+ */
+function keptInput(steps: readonly AiReplyStep[], input: unknown): Record<string, unknown> {
+  const masked = maskParams(undefined, plainRecord(input));
+  const chars = JSON.stringify(masked).length;
+  if (
+    chars > AI_REPLY_CALL_INPUT_MAX ||
+    inputCharsOf(steps) + chars > AI_REPLY_CALL_INPUTS_TOTAL_MAX
+  ) {
+    return { omitted: `${chars} characters of input, trimmed from the stored history` };
+  }
+  return masked;
+}
+
+/** Where a call with `toolCallId` sits in `steps`, or null. */
+function callAt(
+  steps: readonly AiReplyStep[],
+  toolCallId: string
+): { step: number; call: number } | null {
+  for (const [s, step] of steps.entries()) {
+    const c = (step.calls ?? []).findIndex((call) => call.toolCallId === toolCallId);
+    if (c >= 0) return { step: s, call: c };
+  }
+  return null;
+}
+
+/** `steps` with the call at `at` replaced by `update(call)`. */
+function withCallAt(
+  steps: readonly AiReplyStep[],
+  at: { step: number; call: number },
+  update: (call: AiReplyCall) => AiReplyCall
+): AiReplyStep[] {
+  return steps.map((step, s) =>
+    s === at.step
+      ? {
+          ...step,
+          calls: (step.calls ?? []).map((call, c) => (c === at.call ? update(call) : call)),
+        }
+      : step
+  );
+}
+
+/** Whether a result already answered a call of `step`: the model's next output is a new step. */
+function answered(step: AiReplyStep | undefined): boolean {
+  return (step?.calls ?? []).some((call) => call.outcome !== undefined);
+}
+
+/** `steps` ending in a step that takes new output: the last one, unless a result closed it. */
+function openStep(steps: readonly AiReplyStep[]): AiReplyStep[] {
+  const last = steps.at(-1);
+  if (last && (!answered(last) || steps.length >= AI_REPLY_STEPS_MAX)) return [...steps];
+  return [...steps, {}];
+}
+
+/** `steps` with `call` appended to the open step, unless that step is full. */
+function withNewCall(steps: readonly AiReplyStep[], call: AiReplyCall): AiReplyStep[] {
+  const kept = steps.reduce((n, step) => n + (step.calls?.length ?? 0), 0);
+  if (kept >= AI_REPLY_CALLS_MAX || !/^[A-Za-z0-9_-]{1,64}$/.test(call.toolName)) return [...steps];
+  const out = openStep(steps);
+  const last = out.at(-1) as AiReplyStep;
+  const calls = last.calls ?? [];
+  if (calls.length >= AI_REPLY_STEP_CALLS_MAX) return [...steps];
+  out[out.length - 1] = { ...last, calls: [...calls, call] };
+  return out;
+}
+
+/** The outcome and result facts of a `tool_result` event. */
+function resultFacts(event: Extract<AiEvent, { type: 'tool_result' }>): Partial<AiReplyCall> {
+  const output = plainRecord(event.output);
+  const refused = output.status === 'refused';
+  const reason = refused ? refusalOf(output) : undefined;
+  const exitCode = integerOf(output.exitCode);
+  const rows = integerOf(output.rows);
+  return {
+    outcome: refused ? 'refused' : outcomeOf(event),
+    ...(exitCode === undefined ? {} : { exitCode }),
+    ...(rows === undefined || rows < 0 ? {} : { rows }),
+    ...(typeof output.handle === 'string' && output.handle !== ''
+      ? { handle: output.handle.slice(0, 200) }
+      : {}),
+    ...(reason ? { reason } : {}),
+  };
+}
+
+/** How a run that was not refused ended. */
+function outcomeOf(event: { ok: boolean; warnings?: boolean }): AiReplyCall['outcome'] {
+  if (event.ok) return 'ok';
+  return event.warnings === true ? 'warnings' : 'failed';
+}
+
+function integerOf(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) ? value : undefined;
+}
+
+/** A refusal's reason, bounded; undefined when it gave none. */
+function refusalOf(output: Record<string, unknown>): string | undefined {
+  const reason = typeof output.reason === 'string' ? output.reason : output.error;
+  return typeof reason === 'string' && reason !== ''
+    ? reason.slice(0, AI_REPLY_CALL_REASON_MAX)
+    : undefined;
+}
+
+/** A UI card's call (`plan`, `present`), which streams once its result is in: called and answered at once. */
+function withCard(
+  steps: readonly AiReplyStep[],
+  toolCallId: string,
+  toolName: string,
+  input: Record<string, unknown>
+): AiReplyStep[] {
+  if (toolCallId === GUARD_CARD_ID || callAt(steps, toolCallId)) return [...steps];
+  return withNewCall(steps, {
+    toolCallId,
+    toolName,
+    input: keptInput(steps, input),
+    outcome: 'ok',
+  });
+}
+
+/** A call the model made, or a held call a resume turn runs again under its own id. */
+function withCall(
+  steps: readonly AiReplyStep[],
+  event: Extract<AiEvent, { type: 'tool_call' }>
+): AiReplyStep[] {
+  if (UNKEPT_STEP_TOOLS.has(event.name)) return [...steps];
+  const at = callAt(steps, event.toolCallId);
+  if (at) {
+    // The resumed call answers in the step that held it, so the id appears once.
+    return withCallAt(steps, at, ({ outcome: _held, ...call }) => call);
+  }
+  return withNewCall(steps, {
+    toolCallId: event.toolCallId,
+    toolName: event.name,
+    input: keptInput(steps, event.input),
+  });
+}
+
+/**
+ * Fold one turn event into a reply's steps; the same fold runs in the browser (live) and in the
+ * executor (the stored body), so both keep the same steps for the same events. A step ends when a
+ * result answers one of its calls; the text or call after it opens the next step.
+ */
+export function foldReplyStep(steps: readonly AiReplyStep[], event: AiEvent): AiReplyStep[] {
+  switch (event.type) {
+    case 'text_delta': {
+      if (event.text === '') return [...steps];
+      const out = openStep(steps);
+      const last = out.at(-1) as AiReplyStep;
+      out[out.length - 1] = { ...last, textChars: (last.textChars ?? 0) + event.text.length };
+      return out;
+    }
+    case 'tool_call':
+      return withCall(steps, event);
+    case 'tool_result': {
+      const at = callAt(steps, event.toolCallId);
+      return at
+        ? withCallAt(steps, at, (call) => ({ ...call, ...resultFacts(event) }))
+        : [...steps];
+    }
+    case 'approval_required': {
+      const at = callAt(steps, event.toolCallId);
+      if (at) return withCallAt(steps, at, (call) => ({ ...call, outcome: 'held' }));
+      if (UNKEPT_STEP_TOOLS.has(event.name)) return [...steps];
+      return withNewCall(steps, {
+        toolCallId: event.toolCallId,
+        toolName: event.name,
+        input: keptInput(steps, event.input),
+        outcome: 'held',
+      });
+    }
+    case 'plan':
+      return withCard(steps, event.toolCallId, AI_PLAN_TOOL, { steps: event.steps });
+    case 'present':
+      return withCard(steps, event.toolCallId, AI_PRESENT_TOOL, { card: event.card });
+    default:
+      return [...steps];
+  }
+}
+
+/** Whether a reply's steps hold a tool call, which the next turn's history must answer. */
+export function stepsCall(steps: readonly AiReplyStep[] | undefined): boolean {
+  return (steps ?? []).some((step) => (step.calls?.length ?? 0) > 0);
+}
+
 /**
  * The plaintext of one message. Strict, so a field the schema does not name (command output, a
  * provider key) is refused at sealing and at opening alike.
@@ -144,6 +434,12 @@ export const AiMessageBodySchema = z
     question: AiAskedQuestionsSchema.optional(),
     /** The answers a user message gave to a question card, with the questions they answer. */
     questionAnswer: AiQuestionAnswerRecordSchema.optional(),
+    /** The model steps of an assistant reply: its text split by step and the tool calls of each. */
+    steps: AiReplyStepsSchema.optional(),
+  })
+  .refine((body) => body.role === 'assistant' || body.steps === undefined, {
+    message: 'only an assistant reply carries model steps',
+    path: ['steps'],
   })
   .refine((body) => body.role === 'user' || body.author === undefined, {
     message: 'only a user message names an author',
