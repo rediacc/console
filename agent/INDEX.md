@@ -464,7 +464,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
-| `agent/plans/PLAN-account-api-health.md` | approved | 86 | 10 | 2 | 21115 |
+| `agent/plans/PLAN-account-api-health.md` | approved | 87 | 9 | 3 | 21180 |
 | `agent/plans/PLAN-account-notices.md` | approved | 160 | 1 | 16 | 44157 |
 | `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 439 | 3 | 12 | 65125 |
 | `agent/plans/PLAN-add-chunkstore-backup-verb.md` | compacted | 64 | 0 | 0 | 5651 |
@@ -591,7 +591,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 80 | 2 | 11 | 13942 |
 | `agent/plans/PLAN-page-docs.md` | approved | 130 | 2 | 17 | 21398 |
-| `agent/plans/PLAN-partner-sales-track.md` | proposed | 85 | 13 | 0 | 17874 |
+| `agent/plans/PLAN-partner-sales-track.md` | proposed | 86 | 12 | 1 | 17939 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 35 | 3 | 0 | 3779 |
 | `agent/plans/PLAN-portal-analytics.md` | superseded | 63 | 10 | 0 | 13850 |
 | `agent/plans/PLAN-portal-shell.md` | approved | 61 | 1 | 7 | 19474 |
@@ -601,11 +601,11 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-preview-signer.md` | approved | 354 | 13 | 24 | 76115 |
 | `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 57 | 8 | 0 | 9689 |
 | `agent/plans/PLAN-pricing-coupons.md` | approved | 52 | 5 | 0 | 7570 |
-| `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 56 | 5 | 2 | 8850 |
+| `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 57 | 4 | 3 | 8915 |
 | `agent/plans/PLAN-pricing-free-professional.md` | approved | 53 | 5 | 0 | 7767 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 52 | 2 | 3 | 6866 |
 | `agent/plans/PLAN-pricing-plan-model.md` | approved | 62 | 1 | 3 | 9660 |
-| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 60 | 6 | 1 | 9599 |
+| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 62 | 4 | 3 | 9729 |
 | `agent/plans/PLAN-pricing-seat-repo-caps.md` | approved | 48 | 3 | 2 | 6088 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 230 | 3 | 25 | 48262 |

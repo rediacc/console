@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 154 plans done, 1837 of 2582 boxes done (71%).
+Promoted: 1 of 154 plans done, 1842 of 2582 boxes done (71%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -169,12 +169,12 @@ Promoted: 1 of 154 plans done, 1837 of 2582 boxes done (71%).
 | 106 | PLAN-pricing-plan-model.md | 3/4 | 1 open |
 | 107 | PLAN-pricing-partner-directory.md | 3/5 | 2 open |
 | 108 | PLAN-pricing-seat-repo-caps.md | 2/5 | 3 open |
-| 109 | PLAN-pricing-cpu-ceiling.md | 2/7 | 5 open |
+| 109 | PLAN-pricing-cpu-ceiling.md | 3/7 | 4 open |
 | 110 | PLAN-pricing-free-professional.md | 0/5 | 5 open |
 | 111 | PLAN-pricing-billing-upgrade.md | 0/8 | 8 open |
 | 112 | PLAN-pricing-coupons.md | 0/5 | 5 open |
-| 113 | PLAN-pricing-public-calculator.md | 1/7 | 6 open |
-| 114 | PLAN-account-api-health.md | 2/12 | 10 open |
+| 113 | PLAN-pricing-public-calculator.md | 3/7 | 4 open |
+| 114 | PLAN-account-api-health.md | 3/12 | 9 open |
 | 115 | PLAN-cloud-inventory.md | 12/30 | 18 open |
 | 116 | PLAN-preprod-simulation.md | 0/11 | 11 open |
 | 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
@@ -209,7 +209,7 @@ Promoted: 1 of 154 plans done, 1837 of 2582 boxes done (71%).
 | 146 | PLAN-multicluster-local-suite.md | 0/6 | 6 open |
 | 147 | PLAN-terms-region-notice.md | 1/10 | 9 open |
 | 148 | PLAN-www-funnel-truthfulness.md | 0/12 | 12 open |
-| 149 | PLAN-partner-sales-track.md | 0/13 | 13 open |
+| 149 | PLAN-partner-sales-track.md | 1/13 | 12 open |
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 151 | PLAN-family-loop-migrate.md | 1/10 | 9 open |
 | 152 | PLAN-zot-manifest-list-commit.md | 1/9 | 8 open |

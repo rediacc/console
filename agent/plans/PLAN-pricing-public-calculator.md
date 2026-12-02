@@ -41,10 +41,12 @@ Live-Proof: bench -- the public pricing routes run on the account worker and the
 
 ## Tasks
 
-- [ ] PC1 [writer] Engine split per Design 1 with the parity test and a test that `toPublicCatalog` output contains none of the partner-only keys.
+- [x] PC1 [writer] Engine split per Design 1 with the parity test and a test that `toPublicCatalog` output contains none of the partner-only keys.
   Accept: `cd private/account && npx tsc --noEmit && npx vitest run tests/pricing` rc 0
-- [ ] PC2 [writer] plan-resolver.ts per Design 2 with a table test covering every R8 reason (free, user cap, repo cap, CPU ceiling, not eligible, startup, Enterprise size).
+    (ticked) 2026-12-02T12:12:26Z by d778be9d: commit:16808db9b7
+- [x] PC2 [writer] plan-resolver.ts per Design 2 with a table test covering every R8 reason (free, user cap, repo cap, CPU ceiling, not eligible, startup, Enterprise size).
   Accept: `cd private/account && npx vitest run tests/pricing` rc 0
+    (ticked) 2026-12-02T12:12:28Z by d778be9d: commit:16808db9b7
 - [ ] PC3 [writer] Routes, table, PDF and lead routing per Design 3; tests, controls first (no consent never shares a lead; the quote response carries no partner field; a quote's catalog version is pinned).
   Accept: `cd private/account && npx vitest run tests/integration/pricing-public.test.ts` rc 0
 - [x] PC4 [writer] Partner fixes per Design 4 with tests on the proposal sections and payload.
