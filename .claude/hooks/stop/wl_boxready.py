@@ -336,7 +336,20 @@ def _names_box(text: str, stem: re.Pattern[str], box: _Box) -> bool:
     )
 
 
+# (rel, text) -> the parsed open boxes. `writer_clear` re-reads a prerequisite once per dependent box, and the parse was half of a `ready_boxes` call over the whole Promoted queue (measured 2026-12-02: 319 parses of about 120 plans, 0.8 of 1.5 seconds). The key holds the text itself, so an edited plan parses again.
+_BOX_CACHE: dict[tuple[str, str], list[_Box]] = {}
+
+
 def _open_boxes(rel: str, text: str) -> list[_Box]:
+    hit = _BOX_CACHE.get((rel, text))
+    if hit is not None:
+        return list(hit)
+    out = _parse_open_boxes(rel, text)
+    _BOX_CACHE[(rel, text)] = out
+    return list(out)
+
+
+def _parse_open_boxes(rel: str, text: str) -> list[_Box]:
     import wl_plandeps as D
     import wl_planrec as R
 

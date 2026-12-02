@@ -8,6 +8,8 @@ THE CAPACITY REFILL (operator asks 2026-11-25 and 2026-11-26). The clock alone l
 
 THE LIVE STAFFING (operator order 2026-11-27). Rounds r77 to r81 each ended "no startable cluster" over 230 startable live boxes with no runner staffed for six hours, because the check read only the CODE clusters. `capacity` also counts each live target's startable boxes from the survey's section 1 rows (or its `## Staffing` table) and reads the worklist tokens `runner:<target>` (staffed) and `runner-hold:<target> -- <reason>` (held, for HOLD_MAX_MIN minutes after the item's last update), target one of bench, hostinger, vm, prod; `assess` orders STAFF RUNNERS for every unstaffed target ahead of any new survey. A cluster of a "blocked behind" subsection whose named blocker boxes have all closed joins the free clusters.
 
+THE MECHANICAL READY VERDICT (operator order 2026-12-02). A survey's held clusters are its agent's reading, and on 2026-12-02 six rounds held or dropped eleven pricing `[writer]` boxes that `wl_boxready.ready_boxes` named ready. `start_round` writes that verdict beside the survey (`<survey stem>-ready.md`) for the survey agent, and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one `READY-<plan>` cluster per plan (`missed_ready`).
+
 THE SEEDS (WN3). A repeat round re-surveys the same plan text, so work that surfaced only in this session's own records stays invisible to it. `collect_seeds` lists, since the previous round of this session (or LOOKBACK_H hours without one): the open items this session added or updated (not the ones a worker holds), the `BLOCKED_BY:` items whose every blocker is now closed (at any age), the per-commit review findings still open that were reviewed in the window, and the "owed", "outside Owns" and "for the lead" lines of the sub-agent reports `wl_report` captured for this session in the window. `--writers-now-start` writes them to `<survey stem>-seeds.md`, and the skill hands that file to the survey agent, which classifies every seed.
 """
 
@@ -348,10 +350,16 @@ REFRESH_TICKS = 5
 REFRESH_GAP_MIN = 5
 # How many free clusters one message lists before it says how many more the survey holds.
 REFILL_LIST_MAX = 16
-# The survey's cluster section and the bullets of its startable run (`- **CL-<id> (...)**: <plan> <BOX> <sig8> + ... Files: ...`).
-CLUSTERS_HEAD_RE = re.compile(r"^## 4\. CODE boxes clustered by shared files", re.MULTILINE)
-STARTABLE_HEAD = "### Startable now"
-CLUSTER_RE = re.compile(r"^- \*\*(CL-[A-Za-z0-9_-]+)[^*]*\*\*:\s*(.*)$")
+# The survey's cluster section (`## 4. CODE boxes ...`, or `## CODE boxes ...` with no number, the shape every survey of 2026-12-02 wrote) and the rows of its startable run: a bullet (`- **CL-<id> (...)**: <plan> <BOX> <sig8> + ... Files: ...`) or a table row (`| CL-<id> | <plan> | <boxes> | <files> | ... |`).
+CLUSTERS_HEAD_RE = re.compile(
+    r"^## (?:\d+\.\s*)?CODE boxes clustered by shared files", re.MULTILINE | re.IGNORECASE
+)
+# A startable run opens at a `###` heading that starts with "Startable now" in any case (`### STARTABLE now (not staffed, blockers closed)`) and ends at the next heading.
+STARTABLE_HEAD_RE = re.compile(r"^###\s+startable[- ]now\b", re.IGNORECASE)
+CLUSTER_RE = re.compile(r"^- \*\*(CL-[A-Za-z0-9_.-]+)[^*]*\*\*:\s*(.*)$")
+TABLE_CLUSTER_RE = re.compile(r"^\|\s*(CL-[A-Za-z0-9_.-]+)\s*\|(.*)$")
+# A table column whose header names files: its cells list paths, never the cluster's boxes.
+FILES_COLUMN_RE = re.compile(r"files|shared", re.IGNORECASE)
 # A box row of the survey's plan tables, whose first cell is the box sig.
 TABLE_SIG_RE = re.compile(r"^\|\s*([0-9a-f]{8})\s*\|", re.MULTILINE)
 # An 8-hex token; a `#` in front makes it an item id, not a box sig.
@@ -367,34 +375,61 @@ WHY_CLOCK = "no counting round in the last %d minutes" % WINDOW_MIN
 def parse_survey(text) -> tuple[list[dict] | None, set[str]]:
     """(startable clusters, box sigs of the plan tables) of one survey.
 
-    The clusters are the `CL-` bullets of `### Startable now` under section 4, up to the first bold paragraph (the review-finding, in-flight and lead blocks) or the next heading. Each carries its id, the sigs named before `Files:` that a plan table lists (so a commit sha or a date is never read as a box), and that head clipped. None when the section or its startable heading is missing: an unreadable layout is unknown, never an empty survey.
+    The clusters are the `CL-` rows of each startable run under section 4 (`STARTABLE_HEAD_RE`), up to the first bold paragraph (the review-finding, in-flight and lead blocks) or the next heading, bullets and table rows alike (`cluster_rows`); an id seen twice counts once. Each carries its id, the sigs named before `Files:` (outside a table's files column) that a plan table lists (so a commit sha or a date is never read as a box), and that head clipped. None when the section or a startable heading is missing: an unreadable layout is unknown, never an empty survey.
     """
     text = text or ""
     sigs = set(TABLE_SIG_RE.findall(text))
-    m = CLUSTERS_HEAD_RE.search(text)
-    if not m:
+    body = _section(text, CLUSTERS_HEAD_RE)
+    if body is None:
         return None, sigs
-    lines = text[m.end() :].splitlines()
-    start = next((i for i, ln in enumerate(lines) if ln.strip() == STARTABLE_HEAD), None)
-    if start is None:
+    runs = [rows for heading, rows in cluster_rows(body) if STARTABLE_HEAD_RE.match(heading)]
+    if not runs:
         return None, sigs
     clusters = []
-    for ln in lines[start + 1 :]:
-        if ln.startswith(("#", "**")):
-            break
-        got = CLUSTER_RE.match(ln)
-        if not got:
+    seen: set[str] = set()
+    for cid, head in (row for rows in runs for row in rows):
+        if cid in seen:
             continue
-        head = got.group(2).split("Files:", 1)[0].strip()
+        seen.add(cid)
         named = list(dict.fromkeys(t for t in SIG_TOKEN_RE.findall(head) if t in sigs))
         if named:
-            clusters.append({"id": got.group(1), "sigs": named, "head": _clip_to(head)})
+            clusters.append({"id": cid, "sigs": named, "head": _clip_to(head)})
         elif REVIEW_BOX_RE.search(head):
             # A review-finding cluster (`box none`) names no plan sig; it is staffed by an item naming its id (see `capacity`).
-            clusters.append(
-                {"id": got.group(1), "sigs": [], "head": _clip_to(head), "review": True}
-            )
+            clusters.append({"id": cid, "sigs": [], "head": _clip_to(head), "review": True})
     return clusters, sigs
+
+
+def cluster_rows(body) -> list[tuple[str, list[tuple[str, str]]]]:
+    """[(`###` heading, [(cluster id, head)])] of section 4's body, one entry per subsection. A row is a bullet (`- **CL-X ...**: head`, `- CL-X: head`, the head cut at `Files:`) or a table row (`| CL-X | cell | ... |`, the head its cells joined with every column whose header names files or shared files left out). A run ends at a heading or a bold paragraph."""
+    out: list[tuple[str, list[tuple[str, str]]]] = []
+    rows: list[tuple[str, str]] | None = None
+    files_cols: set[int] = set()
+    for ln in body.splitlines():
+        if ln.startswith("#"):
+            rows = []
+            files_cols = set()
+            out.append((ln.strip(), rows))
+            continue
+        if rows is None:
+            continue
+        if ln.startswith("**"):
+            rows = None
+            continue
+        if ln.startswith("|"):
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            got = TABLE_CLUSTER_RE.match(ln.strip())
+            if got is None:
+                if cells and cells[0].lower() == "id":
+                    files_cols = {i for i, c in enumerate(cells) if FILES_COLUMN_RE.search(c)}
+                continue
+            head = " | ".join(c for i, c in enumerate(cells[1:], 1) if i not in files_cols)
+            rows.append((cells[0], head.split("Files:", 1)[0].strip()))
+            continue
+        got = CLUSTER_RE.match(ln) or HELD_BULLET_RE.match(ln)
+        if got:
+            rows.append((got.group(1), got.group(2).split("Files:", 1)[0].lstrip("*: ").strip()))
+    return out
 
 
 REVIEW_BOX_RE = re.compile(r"\bbox none\b", re.IGNORECASE)
@@ -702,22 +737,17 @@ def held_clusters(text, rows) -> list[dict]:
     if body is None:
         return []
     out = []
-    inside = False
-    for ln in body.splitlines():
-        if ln.startswith("#"):
-            inside = bool(HELD_HEAD_RE.match(ln))
-            continue
-        got = HELD_BULLET_RE.match(ln) if inside else None
-        if not got:
-            continue
-        head = got.group(2).split("Files:", 1)[0]
+    held_rows = [
+        row for heading, rows in cluster_rows(body) if HELD_HEAD_RE.match(heading) for row in rows
+    ]
+    for cid, head in held_rows:
         tokens = list(dict.fromkeys(SIG_TOKEN_RE.findall(head)))
         own = [t for t in tokens if rows.get(t, ("", ""))[0] == "CODE"]
         boxed = list(dict.fromkeys(BOX_TOKEN_RE.findall(head)))
         blockers = [b for b in (boxed or tokens) if b not in own]
         out.append(
             {
-                "id": got.group(1),
+                "id": cid,
                 "own": own,
                 "blockers": blockers,
                 "boxed": bool(boxed),
@@ -759,6 +789,105 @@ def unblocked(held, done, open_sigs, named) -> list[dict]:
     return out
 
 
+# ---- the mechanical ready verdict -------------------------------------------------
+#
+# WHY (operator order 2026-12-02: fix the writers-now analyzer and find why it missed the rest of the ready work). Six rounds that day (surveys 1148Z to 1414Z) never staffed the code boxes of PLAN-pricing-free-professional (FP1-FP3), PLAN-pricing-billing-upgrade (BU1-BU6) and PLAN-pricing-public-calculator (PC3, PC5), although `wl_boxready.ready_boxes` named all eleven ready. The survey agent held them by its own reading (a plan edge whose prerequisite had only `[live]` and `[lead]` boxes left, a `[lead]` box, a shared schema.ts or migration number, a tick still owed), the 1414Z survey dropped the clusters altogether, and `capacity` read only the clusters the survey called startable. The IDLE CAPACITY block, which does run `ready_boxes`, reads only the open PR's plan set, so no check compared the survey's verdict with the machine's. So the verdict is mechanical twice: `start_round` writes it beside the survey for the survey agent (`<survey stem>-ready.md`), and `capacity` adds every ready box the survey left out of its startable clusters to the free work, one cluster per plan (`missed_ready`).
+
+READY_CLUSTER_PREFIX = "READY-"
+# The survey groups that leave a machine-ready box with someone other than a writer: the lead's tick batch, a runner, the PR, the operator.
+NOT_WRITER_GROUPS = frozenset(
+    {
+        "PRESENT",
+        "LIVE-BENCH",
+        "LIVE-VM",
+        "LIVE-HOSTINGER",
+        "LIVE-PROD",
+        "GITHUB",
+        "TIME",
+        "OPERATOR",
+    }
+)
+
+
+def ready_path_for(survey) -> pathlib.Path:
+    """`<survey stem>-ready.md` beside the survey, the seeds file's sibling."""
+    p = pathlib.Path(survey)
+    return p.with_name(p.stem + "-ready.md")
+
+
+def promoted_ready(root, items):
+    """(ready, skipped) of `wl_boxready.ready_boxes` over every Promoted plan, `items` the worklist records (a box an open, deferred or leased item names is skipped there as tracked). ([], []) without a QUEUE.md, before any graph is loaded."""
+    import wl_boxready
+    import wl_planqueue as PQ
+
+    if not (pathlib.Path(root) / PQ.QUEUE_REL).is_file():
+        return [], []
+    return wl_boxready.ready_boxes(str(root), items=list(items or ()))
+
+
+def missed_ready(ready, clusters, rows, done, named) -> list[dict]:
+    """The machine-ready boxes the survey left out of its startable clusters, as free clusters, one per plan in `ready` order.
+
+    A box counts when no startable cluster names its sig (staffed or not), it is not ticked (`done`) or named by an item of this session (`named`), and the survey's section 1 did not route it to a non-writer group (`rows`; a box the tables never listed counts as dropped). Each cluster carries `ready: True` and the box ids in its head."""
+    covered = {s for cl in clusters or () for s in cl.get("sigs") or ()}
+    per: dict[str, list] = {}
+    for b in ready or ():
+        if b.sig in covered or b.sig in done or b.sig in named:
+            continue
+        if rows.get(b.sig, ("", ""))[0] in NOT_WRITER_GROUPS:
+            continue
+        per.setdefault(b.rel, []).append(b)
+    out = []
+    for rel, boxes in per.items():
+        base = pathlib.Path(rel).name
+        stem = base.removesuffix(".md").removeprefix("PLAN-")
+        ids = " ".join(b.id or b.sig for b in boxes)
+        out.append(
+            {
+                "id": READY_CLUSTER_PREFIX + stem,
+                "sigs": [b.sig for b in boxes],
+                "head": _clip_to(
+                    "(ready by wl_boxready, not startable in the survey) %s %s" % (base, ids)
+                ),
+                "ready": True,
+            }
+        )
+    return out
+
+
+def _cell(text, limit) -> str:
+    return " ".join(str(text or "").split())[:limit].replace("|", "/")
+
+
+def render_ready(ready, skipped, round_id) -> str:
+    """The `<survey stem>-ready.md` text: every `[writer]` box of the Promoted plans with the mechanical verdict, the ready ones first, then each held one with the reason `ready_boxes` gives."""
+    lines = [
+        "# writers-now round %s: the mechanical ready verdict" % round_id,
+        "",
+        "Written by `worklist.py --writers-now-start` from `wl_boxready.ready_boxes` over every Promoted plan, the rule the IDLE CAPACITY block, `--lease` and `--plan-tick` read. A READY box is startable CODE: the survey puts it in a startable cluster (boxes sharing a file share one writer, in order) or routes it to PRESENT with the evidence, and never marks it blocked. A HELD box waits for exactly the reason given.",
+        "",
+        "## READY (%d)" % len(ready),
+        "",
+        "| plan | sig8 | box |",
+        "|---|---|---|",
+    ]
+    lines += [
+        "| %s | %s | %s |" % (pathlib.Path(b.rel).name, b.sig, _cell(b.text, 90)) for b in ready
+    ]
+    lines += [
+        "",
+        "## HELD (%d)" % len(skipped),
+        "",
+        "| plan | sig8 | box | why |",
+        "|---|---|---|---|",
+    ]
+    lines += [
+        "| %s | %s | %s | %s |" % (pathlib.Path(k.rel).name, k.sig, k.id, _cell(k.why, 160))
+        for k in skipped
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def capacity(
     rows,
     session,
@@ -771,12 +900,15 @@ def capacity(
     live_ids=(),
     open_sigs=None,
     vm_verified=None,
+    ready=None,
 ) -> dict:
     """The refill facts of this session's newest round.
 
     `live_writers` is the count of live writers the roster sees (code writers and live runners alike; None when it cannot count, which never refills). `done_sigs` is a callable returning the Promoted plans' ticked sigs, called once the survey file reads (the live targets need it even when section 4 does not parse), so an unreadable queue raises there and the callers catch it. In the facts, `free` lists the startable clusters with at least one unticked sig and no sig named by an open, deferred or leased item of this session (each carrying only its unticked sigs), `ticked` counts the survey's table sigs ticked since, `age` is the survey file's age in minutes, and `moved` is True when a box was ticked or a HEAD commit is newer than the survey (or git cannot answer); `read` is False when there is no round, no survey file or no parseable cluster section.
 
     The live half: `targets` holds one `live_targets` row per target whenever the survey file reads, section 4 or not (`live_ids` the live worker ids, `vm_verified` the VERIFIED vm:check probe); and a cluster of a "blocked behind" subsection joins `free` once every blocker it names has closed (`held_clusters`, `unblocked`: a `BOX:` blocker no Promoted plan knows keeps it held; `open_sigs` a callable returning the Promoted plans' open sigs, asked only when a held cluster names a blocker).
+
+    The mechanical half: `ready` is a callable returning the `wl_boxready.ReadyBox` list of the Promoted plans (None reads it through `promoted_ready(root, items)`), and every ready box the survey left out of its startable clusters joins `free` as one `READY-<plan>` cluster per plan (`missed_ready`), counted in `missed`. A read that raises leaves the survey's verdict standing and names the error in `ready_error`. A section 4 that does not parse no longer hides the machine's verdict: `layout` names it, and the missed boxes alone make the facts `read`.
     """
     now = now or C.utcnow()
     mine = _mine(rows, session)
@@ -804,9 +936,21 @@ def capacity(
     clusters, table = parse_survey(text)
     done = set(done_sigs())
     facts["targets"] = live_targets(text, done, items, session, now, live_ids, vm_verified)
-    if clusters is None:
-        return facts
     named = named_sigs(items, session)
+    table_rows = survey_rows(text)
+    try:
+        boxes = ready() if ready is not None else promoted_ready(root, items)[0]
+    except Exception as exc:
+        facts["ready_error"] = "%s: %s" % (type(exc).__name__, str(exc)[:120])
+        boxes = []
+    if clusters is None:
+        # An unreadable section 4 leaves the survey's clusters unknown, but not the machine's verdict: every ready box the survey's tables did not route away from a writer is free work.
+        facts["layout"] = "section 4 or its startable run is unreadable"
+        missed = missed_ready(boxes, [], table_rows, done, named)
+        facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
+        if not missed:
+            return facts
+        clusters = []
     facts["read"] = True
     facts["age"] = (now.timestamp() - mtime) / 60.0
     # The survey's plan tables list the OPEN boxes of its round (the /writers-now survey sorts every open box), so a table sig ticked now was ticked after the survey was written, which is what WHY_TICKED and REFRESH_TICKS count (review 7d036d68.1).
@@ -824,8 +968,12 @@ def capacity(
         left = [s for s in cl["sigs"] if s not in done]
         if left and not any(s in named for s in cl["sigs"]):
             facts["free"].append({**cl, "sigs": left})
-    held = held_clusters(text, survey_rows(text))
+    held = held_clusters(text, table_rows)
     facts["free"].extend(unblocked(held, done, open_sigs, named))
+    seen = {s for cl in facts["free"] for s in cl.get("sigs") or ()}
+    missed = missed_ready(boxes, clusters, table_rows, done, named | seen)
+    facts["free"].extend(missed)
+    facts["missed"] = sum(len(cl["sigs"]) for cl in missed)
     return facts
 
 
@@ -1183,9 +1331,9 @@ def gather_reviews(root):
 
 
 def start_round(
-    root, session, survey, now, items, review_records, reports_since
+    root, session, survey, now, items, review_records, reports_since, ready=None
 ) -> tuple[dict, str]:
-    """WN1 + WN3: build the seeds since this session's previous round, write the seeds file beside the survey, append the round row. `reports_since(since)` returns the [(index entry, body)] pairs (gather_reports in the verb). Returns (row, seeds text)."""
+    """WN1 + WN3: build the seeds since this session's previous round, write the seeds file beside the survey, write the mechanical ready verdict beside it (`<survey stem>-ready.md`, from `ready()` or `promoted_ready(root, items)`), append the round row. `reports_since(since)` returns the [(index entry, body)] pairs (gather_reports in the verb). Returns (row, seeds text)."""
     rows = read_rounds(root)
     mine = _mine(rows, session)
     prev = mine[-1] if mine else None
@@ -1207,6 +1355,9 @@ def start_round(
     text = render_seeds(seeds, round_id, session, since)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
+    ready_list, held = ready() if ready is not None else promoted_ready(root, items)
+    ready_file = ready_path_for(survey)
+    ready_file.write_text(render_ready(ready_list, held, round_id), encoding="utf-8")
     row = append_round(
         root,
         session,
@@ -1215,6 +1366,8 @@ def start_round(
         round_id,
         seeds=str(path),
         seed_count=len(seeds),
+        ready=str(ready_file),
+        ready_count=len(ready_list),
         started=now.timestamp(),
         prev_survey_digest=prev_digest,
     )
