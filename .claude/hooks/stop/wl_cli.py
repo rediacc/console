@@ -908,6 +908,7 @@ def _plannew_cli(argv):
 _CLOSE_PTR_RE = re.compile(
     r"(?<![\w-])(blob|tree|commit|ancestor|fileline|gate|plan|trap):([^\s,;'\"`()]+)"
 )
+_CLOSE_SHA_RE = re.compile(r"(?<![0-9a-zA-Z#@/.:-])([0-9a-f]{9,40})(?![0-9a-zA-Z])")
 _NPM_RUN_RE = re.compile(r"\bnpm run\s+([A-Za-z0-9:_.-]+)")
 _ACCEPT_GATE_RE = re.compile(r"(?<![\w-])(check:[A-Za-z0-9:_.-]+)")
 
@@ -961,12 +962,15 @@ def _first_changed(root, key, landed):
 
 def tick_pointers(root, rel, text, row, picks):
     """The `<kind>:<token>` pointers an applied TICK row's investigation cites: the landed console commit and the first file each landed commit changed, every pointer the TICK close line names (`kind:token`, a bare `path:line`, `npm run <gate>`), the box's `Accept:` gates, and `plan:<rel>` only when fewer than two kinds resolve otherwise. Each one is resolved here first, so one dead token in a close line cannot sink the whole row; a row left with fewer than two kinds is the verb's own refusal."""
+    import wl_planbox as PB
     import wl_planrec as R
 
     cands = []
     for key, landed in picks:
-        if key == ".":
-            cands.append(("commit", landed[:12]))
+        # A submodule's own sha is no citation: check:ci-plan-citations resolves objects in the console alone, so the console commit that moved the gitlink to it is cited instead (wl_planbox.gitlink_commit).
+        cited = landed if key == "." else PB.gitlink_commit(root, key, landed)
+        if cited:
+            cands.append(("commit", cited[:12]))
         fl = _first_changed(root, key, landed)
         if fl:
             cands.append(tuple(fl.split(":", 1)))
@@ -975,15 +979,23 @@ def tick_pointers(root, rel, text, row, picks):
     cands.extend(
         ("fileline", "%s:%s" % (m.group(1), m.group(2))) for m in CK.CITE_RE.finditer(close)
     )
+    # A bare sha the close line names (`present at e60b367ffd, an ancestor of HEAD`) is a commit pointer once HEAD reaches it. A lease sha HEAD does not reach is dropped by the resolver below; an 8-hex `#sig`, a `kind:` token and an all-digit run never match.
+    cands.extend(
+        ("commit", m.group(1)) for m in _CLOSE_SHA_RE.finditer(close) if not m.group(1).isdigit()
+    )
     accept = _box_accept(text, row.get("sig"))
     for src in (close, accept):
         cands += [("gate", g) for g in _NPM_RUN_RE.findall(src)]
     cands += [("gate", g) for g in _ACCEPT_GATE_RE.findall(accept)]
     out, kinds = [], set()
     for kind, tok in dict.fromkeys(cands):
+        # The verb's own resolver, so a pointer kept here is one `--plan-investigate` accepts (a `gate:` must also be reachable from `npm run ci`, which `resolve` alone does not ask).
         try:
-            ok, _why = R.resolve(root, kind, tok)
-        except (ValueError, OSError):
+            ok = R.resolve_pointers(root, [(kind, tok)])[0][1]
+            if ok:
+                # And the plan-citations gate's own reading, which the verb runs on the note: a fileline it judges gitignored, or an object it cannot reach, is dropped here rather than sinking the row.
+                R.refuse_unresolved_citations(root, "%s:%s" % (kind, tok), "the pointer")
+        except (ValueError, OSError, R.RecordError):
             ok = False
         if ok:
             out.append("%s:%s" % (kind, tok))
@@ -996,7 +1008,7 @@ def tick_pointers(root, rel, text, row, picks):
 def _applyticks_cli(argv):
     """--apply-ticks <me> [--write] (operator 2026-11-24): turn the TICK rows finished writers reported into ticks.
 
-    The SubagentStop hook queues each `present`/`done` TICK row (wl_planbox pending-tick queue); this verb takes each READY row (every lease commit reachable from HEAD by ancestry or its `-x` line, or no commit named) and runs `--plan-investigate ... present` when the box has no investigation row, then `--plan-tick`, as processes, so each verb's own refusals and exit codes stand. A dry run prints the commands. `--write` runs them, prints OK or REFUSED with the reason per row, retires the OK rows (and rows whose box is already closed) with an `applied` event, keeps the refused ones, and exits 1 when any row was refused. NEVER COMMITS.
+    The SubagentStop hook queues each `present`/`done` TICK row (wl_planbox pending-tick queue); this verb takes each READY row (every lease commit reachable from HEAD by ancestry or its `-x` line, or no commit named) and runs `--plan-tick`, with `--investigate present <pointers>` when the box has no investigation row, as a process, so the verb's own refusals and exit codes stand. A dry run runs the same call without `--write` and prints READY only when the verb accepted it, so READY means the write succeeds. `--write` runs it, prints OK or REFUSED with the reason per row, retires the OK rows (and rows whose box is already closed) with an `applied` event, keeps the refused ones, and exits 1 when any row was refused. NEVER COMMITS.
     """
 
     def die(msg):
@@ -1058,7 +1070,8 @@ def _applyticks_cli(argv):
         rel, text = resolved
         pointers = tick_pointers(root, rel, text, row, picks)
         cites = " ".join(p.split(":", 1)[1] if p.startswith("fileline:") else p for p in pointers)
-        landed = " ".join("%s%s" % ("" if k == "." else k + "@", s[:12]) for k, s in picks)
+        # A submodule sha is written as 8 hex, below check:ci-plan-citations' object floor, so it is plain text there; the console commit that moved the gitlink to it is among the pointers and is what the plan cites.
+        landed = " ".join(s[:12] if k == "." else "%s@%s" % (k, s[:8]) for k, s in picks)
         # Neither the agent id nor the raw close line is written into the plan: an agent id is a hex run a citation reader takes for a commit, and a close line may cite a lease sha that never lands under that name. The pointers carry what the close line held, each already resolved.
         evidence = "writer TICK %s: %s%s" % (
             row["state"],
@@ -1081,25 +1094,15 @@ def _applyticks_cli(argv):
                 )
             )
             continue
+        # ONE CALL, and the dry run makes it too. `--plan-tick ... --investigate present <pointers>` vets the investigation row and the tick together, so a dry run without `--write` meets every refusal the write would (2026-12-02: a dry run printed 8 rows READY and the write refused all 8 on citations nothing had checked).
+        cmd = ["--plan-tick", me, rel, row["sig"], evidence]
         if latest is None:
-            note = "post-landing: a writer reported TICK %s%s, read against the tree at HEAD" % (
-                row["state"],
-                (", landed " + landed) if landed else "",
-            )
-            cmds.append(
-                ["--plan-investigate", me, rel, row["sig"], "present", *pointers, "--", note]
-            )
-        cmds.append(["--plan-tick", me, rel, row["sig"], evidence])
-        if not write:
-            tally["ready"] += 1
-            print("  READY    %s" % label)
-            for cmd in cmds:
-                print("    worklist.py %s --write" % " ".join(shlex.quote(a) for a in cmd))
-            continue
+            cmd += ["--investigate", "present", *pointers]
+        cmds.append(cmd)
         why = ""
         for cmd in cmds:
             done = subprocess.run(
-                [sys.executable, tool, *cmd, "--write"],
+                [sys.executable, tool, *cmd, *(["--write"] if write else [])],
                 cwd=str(root),
                 capture_output=True,
                 text=True,
@@ -1118,6 +1121,12 @@ def _applyticks_cli(argv):
             tally["refused"] += 1
             refused += 1
             print("  REFUSED  %s: %s (row kept)" % (label, why))
+            continue
+        if not write:
+            tally["ready"] += 1
+            print("  READY    %s" % label)
+            for cmd in cmds:
+                print("    worklist.py %s --write" % " ".join(shlex.quote(a) for a in cmd))
             continue
         PB.mark_applied(root, me8, row["key"], "ticked", C.stamp_now())
         tally["ok"] += 1

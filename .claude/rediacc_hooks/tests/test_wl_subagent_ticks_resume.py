@@ -274,7 +274,7 @@ def test_apply_ticks_dry_run_then_write_ticks_the_box_and_retires_the_row(wl):
     dry = wl.cli("--apply-ticks", ME)
     assert dry.rc == 0, (dry.out, dry.err)
     assert "READY" in dry.out, dry.out
-    assert "--plan-investigate" in dry.out, dry.out
+    assert "--investigate present" in dry.out, dry.out
     plan = wl.proj / "agent" / "plans" / "PLAN-fx.md"
     assert "- [ ] O1" in plan.read_text(encoding="utf-8"), "a dry run wrote the plan"
     got = wl.cli("--apply-ticks", ME, "--write")
@@ -312,7 +312,8 @@ def test_apply_ticks_refused_row_is_kept_and_the_verb_exits_1(wl):
     got = wl.cli("--apply-ticks", ME, "--write")
     assert got.rc == 1, (got.rc, got.out, got.err)
     assert "REFUSED" in got.out, got.out
-    assert "--plan-investigate rc=2" in got.out, got.out
+    assert "--plan-tick rc=2" in got.out, got.out
+    assert "at least 2 are required" in got.out, got.out
     assert len(PB.pending_rows(wl.proj, ME)) == 1
 
 

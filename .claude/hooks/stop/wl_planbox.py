@@ -866,6 +866,33 @@ def landing_of(root, sha):
     return None, None
 
 
+GITLINK_SCAN_MAX = 200
+
+
+def gitlink_commit(root, key, sha):
+    """The console commit that first moved submodule `key`'s gitlink to a commit holding `sha` (full sha), or None when no commit HEAD reaches does.
+
+    A SUBMODULE SHA IS NEVER A CITATION. check:ci-plan-citations resolves every object token in the console repo alone, so a note naming `private/account`'s landed sha reds the plan it is written into (2026-12-02: `--apply-ticks --write` refused all 8 submodule rows). The console commit that bumped the gitlink is what a plan cites. The walk is newest first over the commits that touched the gitlink and stops at the first whose gitlink no longer holds `sha`, so the answer is the earliest bump of the newest run that holds it, read in at most GITLINK_SCAN_MAX steps.
+    """
+    if key in (".", "", None) or not _HEX_ARG_RE.match((sha or "").strip().lower()):
+        return None
+    log = _git(root, "log", "--format=%H", "-n", str(GITLINK_SCAN_MAX), "HEAD", "--", key)
+    if log is None or log.returncode != 0:
+        return None
+    sub = Path(root, key)
+    found = None
+    for commit in log.stdout.split():
+        tree = _git(root, "ls-tree", commit, "--", key)
+        parts = (tree.stdout.split() if tree is not None and tree.returncode == 0 else []) or [""]
+        if len(parts) < 3 or parts[1] != "commit":
+            break
+        anc = _git(sub, "merge-base", "--is-ancestor", sha, parts[2])
+        if anc is None or anc.returncode != 0:
+            break
+        found = commit
+    return found
+
+
 def box_open(root, plan, sig):
     """True when `sig` is still an open box of `plan`, False when the plan resolves and holds no such open box, None when the plan does not resolve."""
     import wl_planrec as R
@@ -880,7 +907,7 @@ def box_open(root, plan, sig):
 
 
 def readiness(root, row):
-    """`(verdict, detail, picks)` for one queued row. Verdicts: `ready` (every commit landed, or none was named), `waiting` (a commit is not landed yet), `closed` (the box is no longer open), `refused` (the plan or a commit cannot be found). `picks` is `[(key, landed sha)]` for a ready row."""
+    """`(verdict, detail, picks)` for one queued row. Verdicts: `ready` (every commit landed, or none was named), `waiting` (a commit is not landed yet, or landed in a submodule whose gitlink no console commit has moved to it, see `gitlink_commit`), `closed` (the box is no longer open), `refused` (the plan or a commit cannot be found). `picks` is `[(key, landed sha)]` for a ready row."""
     is_open = box_open(root, row.get("plan"), row.get("sig"))
     if is_open is None:
         return "refused", "plan %s does not resolve under agent/plans/" % row.get("plan"), []
@@ -900,6 +927,11 @@ def readiness(root, row):
             return "refused", "no repository here knows commit %s" % sha, []
         if not landed:
             waiting.append("%s (%s)" % (sha[:12], key))
+            continue
+        if key != "." and gitlink_commit(root, key, landed) is None:
+            waiting.append(
+                "%s (landed in %s, no console commit moves its gitlink to it yet)" % (sha[:12], key)
+            )
             continue
         picks.append((key, landed))
     if waiting:
