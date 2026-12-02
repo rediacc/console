@@ -87,7 +87,14 @@ function harness(answer: (line: StreamLine, acks: IntentAcks) => void) {
   return { order, lines, acks, executor, emit };
 }
 
-function ack(line: StreamLine, acks: IntentAcks, reply: Omit<ConfigIntentsAck, 'flushId'>) {
+/** One ack without its flush id; Omit over the union would keep only the shared keys. */
+type AckReply = ConfigIntentsAck extends infer A
+  ? A extends unknown
+    ? Omit<A, 'flushId'>
+    : never
+  : never;
+
+function ack(line: StreamLine, acks: IntentAcks, reply: AckReply) {
   if (line.kind !== 'config-intents') return;
   expect(acks.answer({ ...reply, flushId: line.flushId } as ConfigIntentsAck, OWNER)).toBe(true);
 }

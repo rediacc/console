@@ -475,7 +475,7 @@ describe('a turn in a conversation shared read+reply (PLAN-chat-sync-share Desig
     userEmail: 'm@example.com',
     orgRole: 'member',
     tokenId: 'tok-2',
-  } as Parameters<typeof turnRecordOf>[1];
+  } as Parameters<typeof turnRecordOf>[1]['principal'];
   const key = { cekGeneration: 1, cek: () => Promise.resolve(new Uint8Array(32)) };
 
   function recordedTurn(body: Record<string, unknown>) {
