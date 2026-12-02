@@ -644,10 +644,13 @@ ${dataSource ?? ''}`;
         const canary = by('canary');
         return stable && canary ? [stable.weight, canary.weight] : [];
       };
-      const countAnswers = async (host: string): Promise<Partial<Record<string, number>>> => {
+      const countAnswers = async (
+        host: string,
+        requests = CANARY_REQUESTS
+      ): Promise<Partial<Record<string, number>>> => {
         // No shell variables: executeViaBridge relays through shells that expand them.
         const res = await w1.executeViaBridge(
-          `seq ${CANARY_REQUESTS} | xargs -I{} curl -s -m 5 -H "Host: ${host}" http://127.0.0.1/`,
+          `seq ${requests} | xargs -I{} curl -s -m 5 -H "Host: ${host}" http://127.0.0.1/`,
           180_000
         );
         const counts: Partial<Record<string, number>> = {};
@@ -723,6 +726,14 @@ ${dataSource ?? ''}`;
         await poll(async () => (await weights()).join(',') === '0,100', 90_000, 3_000),
         `weighted ${stableService} at 0/100`
       ).toBe(true);
+      // Traefik polls the router every 5 s (providers.http.pollInterval), so the flip reaches it after routes.json does: counting at once measured the previous 70/30 split (60 canary of 200, 2026-12-02). Wait for a short probe to answer canary only, then count.
+      const canaryOnly = async (): Promise<boolean> => {
+        const probe = await countAnswers(host, 10);
+        return (probe[CANARY_CANARY] ?? 0) === 10;
+      };
+      expect(await poll(() => canaryOnly(), 60_000, 3_000), `Traefik applied weight 100`).toBe(
+        true
+      );
       const at100 = await countAnswers(host);
       process.stdout.write(`[suite15 canary weight 100] ${JSON.stringify(at100)}\n`);
       expect(at100[CANARY_CANARY] ?? 0, `answers at 100: ${JSON.stringify(at100)}`).toBe(
