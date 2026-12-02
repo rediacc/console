@@ -1,0 +1,65 @@
+{
+  "_comment": "check:ci-config-parity (.ci/scripts/quality/check_config_parity.py) exemptions: a production [vars] key a bench or preview config may lack, each with its BLOCKER reason. SHRINK-ONLY: every run prints each entry, an entry the target no longer needs reds as STALE, and --drain removes only stale entries. Never add an entry to get past the gate; carry the key in the target instead.",
+  "exemptions": [
+    {
+      "target": "wrangler.bench-eu.toml",
+      "key": "ACCOUNT_FORENSICS_S3_BUCKET",
+      "reason": "BLOCKER: bench carries the forensics bucket as a Worker SECRET that deploy_bench pushes beside the triple (.ci/rediacc_ci/ops/deploy_bench.py secrets_payload), and Cloudflare refuses a [vars] key named like an existing secret; region_consistency_offline.py (the bench want_vars branch, BENCH_FORENSICS_SECRETS) and test_ops_deploy_bench.py test_no_bench_config_carries_a_forensics_var refuse the var on bench. Those three files move together with the var (PLAN-account-api-health.md B2), and this entry then reads STALE."
+    },
+    {
+      "target": "wrangler.bench-eu.toml",
+      "key": "ACCOUNT_FORENSICS_S3_REGION",
+      "reason": "BLOCKER: bench carries the forensics region as a Worker SECRET that deploy_bench pushes beside the triple (.ci/rediacc_ci/ops/deploy_bench.py secrets_payload), and Cloudflare refuses a [vars] key named like an existing secret; region_consistency_offline.py (the bench want_vars branch, BENCH_FORENSICS_SECRETS) and test_ops_deploy_bench.py test_no_bench_config_carries_a_forensics_var refuse the var on bench. Those three files move together with the var (PLAN-account-api-health.md B2), and this entry then reads STALE."
+    },
+    {
+      "target": "wrangler.bench-us.toml",
+      "key": "ACCOUNT_FORENSICS_S3_BUCKET",
+      "reason": "BLOCKER: bench carries the forensics bucket as a Worker SECRET that deploy_bench pushes beside the triple (.ci/rediacc_ci/ops/deploy_bench.py secrets_payload), and Cloudflare refuses a [vars] key named like an existing secret; region_consistency_offline.py (the bench want_vars branch, BENCH_FORENSICS_SECRETS) and test_ops_deploy_bench.py test_no_bench_config_carries_a_forensics_var refuse the var on bench. Those three files move together with the var (PLAN-account-api-health.md B2), and this entry then reads STALE."
+    },
+    {
+      "target": "wrangler.bench-us.toml",
+      "key": "ACCOUNT_FORENSICS_S3_REGION",
+      "reason": "BLOCKER: bench carries the forensics region as a Worker SECRET that deploy_bench pushes beside the triple (.ci/rediacc_ci/ops/deploy_bench.py secrets_payload), and Cloudflare refuses a [vars] key named like an existing secret; region_consistency_offline.py (the bench want_vars branch, BENCH_FORENSICS_SECRETS) and test_ops_deploy_bench.py test_no_bench_config_carries_a_forensics_var refuse the var on bench. Those three files move together with the var (PLAN-account-api-health.md B2), and this entry then reads STALE."
+    },
+    {
+      "target": "wrangler.bench-asia.toml",
+      "key": "ACCOUNT_FORENSICS_S3_BUCKET",
+      "reason": "BLOCKER: bench carries the forensics bucket as a Worker SECRET that deploy_bench pushes beside the triple (.ci/rediacc_ci/ops/deploy_bench.py secrets_payload), and Cloudflare refuses a [vars] key named like an existing secret; region_consistency_offline.py (the bench want_vars branch, BENCH_FORENSICS_SECRETS) and test_ops_deploy_bench.py test_no_bench_config_carries_a_forensics_var refuse the var on bench. Those three files move together with the var (PLAN-account-api-health.md B2), and this entry then reads STALE."
+    },
+    {
+      "target": "wrangler.bench-asia.toml",
+      "key": "ACCOUNT_FORENSICS_S3_REGION",
+      "reason": "BLOCKER: bench carries the forensics region as a Worker SECRET that deploy_bench pushes beside the triple (.ci/rediacc_ci/ops/deploy_bench.py secrets_payload), and Cloudflare refuses a [vars] key named like an existing secret; region_consistency_offline.py (the bench want_vars branch, BENCH_FORENSICS_SECRETS) and test_ops_deploy_bench.py test_no_bench_config_carries_a_forensics_var refuse the var on bench. Those three files move together with the var (PLAN-account-api-health.md B2), and this entry then reads STALE."
+    },
+    {
+      "target": "deploy_www PREVIEW_TOML",
+      "key": "ACCOUNT_FORENSICS_S3_BUCKET",
+      "reason": "BLOCKER: PREVIEW_TOML (.ci/rediacc_ci/deploy/deploy_www.py) is compared byte for byte with the frozen golden .ci/rediacc_ci/tests/goldens/twins/deploy.deploy-www.jsonl by test_deploy_deploy_www.py, so the key lands only beside a Rule-T re-record of that golden (rediacc_ci.tests.regolden --source port); the preview also has no forensics bucket of its own to name (PLAN-account-api-health.md B2)."
+    },
+    {
+      "target": "deploy_www PREVIEW_TOML",
+      "key": "ACCOUNT_FORENSICS_S3_REGION",
+      "reason": "BLOCKER: PREVIEW_TOML (.ci/rediacc_ci/deploy/deploy_www.py) is compared byte for byte with the frozen golden .ci/rediacc_ci/tests/goldens/twins/deploy.deploy-www.jsonl by test_deploy_deploy_www.py, so the key lands only beside a Rule-T re-record of that golden (rediacc_ci.tests.regolden --source port); the preview also has no forensics bucket of its own to name (PLAN-account-api-health.md B2)."
+    },
+    {
+      "target": "deploy_www PREVIEW_TOML",
+      "key": "OPS_HEALTH_INGEST_URL",
+      "reason": "BLOCKER: PREVIEW_TOML (.ci/rediacc_ci/deploy/deploy_www.py) is compared byte for byte with the frozen golden .ci/rediacc_ci/tests/goldens/twins/deploy.deploy-www.jsonl by test_deploy_deploy_www.py, so the key lands only beside a Rule-T re-record of that golden (rediacc_ci.tests.regolden --source port) (PLAN-account-api-health.md B2)."
+    },
+    {
+      "target": "deploy_www PREVIEW_TOML",
+      "key": "REGION",
+      "reason": "BLOCKER: PREVIEW_TOML (.ci/rediacc_ci/deploy/deploy_www.py) is compared byte for byte with the frozen golden .ci/rediacc_ci/tests/goldens/twins/deploy.deploy-www.jsonl by test_deploy_deploy_www.py, so the key lands only beside a Rule-T re-record of that golden (rediacc_ci.tests.regolden --source port) (PLAN-account-api-health.md B2)."
+    },
+    {
+      "target": "deploy_www PREVIEW_TOML",
+      "key": "WEBAUTHN_ORIGIN",
+      "reason": "BLOCKER: PREVIEW_TOML (.ci/rediacc_ci/deploy/deploy_www.py) is compared byte for byte with the frozen golden .ci/rediacc_ci/tests/goldens/twins/deploy.deploy-www.jsonl by test_deploy_deploy_www.py, so the key lands only beside a Rule-T re-record of that golden (rediacc_ci.tests.regolden --source port); the value is the per-PR preview host, which preview_toml does not format today (PLAN-account-api-health.md B2)."
+    },
+    {
+      "target": "deploy_www PREVIEW_TOML",
+      "key": "WEBAUTHN_RP_ID",
+      "reason": "BLOCKER: PREVIEW_TOML (.ci/rediacc_ci/deploy/deploy_www.py) is compared byte for byte with the frozen golden .ci/rediacc_ci/tests/goldens/twins/deploy.deploy-www.jsonl by test_deploy_deploy_www.py, so the key lands only beside a Rule-T re-record of that golden (rediacc_ci.tests.regolden --source port); the value is the per-PR preview host, which preview_toml does not format today (PLAN-account-api-health.md B2)."
+    }
+  ]
+}

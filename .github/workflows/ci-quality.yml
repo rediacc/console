@@ -517,6 +517,9 @@ jobs:
       - name: Proxy deploy dry run
         if: ${{ !cancelled() && steps.proxy-deps.outcome == 'success' }}
         run: npm run check:ci-proxy-deploy-dry-run
+      - name: Account config parity
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-config-parity
 
       - name: CI executes only tracked paths
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -3235,6 +3238,10 @@ jobs:
       - name: Check scope registry audit
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-account-scope-audit
+
+      - name: Account boot matrix
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-account-boot-matrix
 
       - name: Assert no NODE_ENV branching in account routes
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}

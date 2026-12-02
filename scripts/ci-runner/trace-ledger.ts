@@ -51,6 +51,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 2.4,
     seconds: 202.2,
   },
+  'check:ci-account-boot-matrix': {
+    tracedAt: '2026-12-02T11:48Z',
+    tree: '28f6dd7c6361c4851ac4d71d1e6b55382923bb78',
+    verdict: 'paths',
+    reads: 343,
+    listed: 27,
+    coveragePct: 2.8,
+    seconds: 20.5,
+  },
   'check:ci-account-bounded-lists': {
     tracedAt: '2026-11-30T13:15Z',
     tree: 'a8769e40e6e6964a30aa21227fb424152c95fa93',
@@ -618,6 +627,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     listed: 18,
     coveragePct: 0.6,
     seconds: 2,
+  },
+  'check:ci-config-parity': {
+    tracedAt: '2026-12-02T11:48Z',
+    tree: '28f6dd7c6361c4851ac4d71d1e6b55382923bb78',
+    verdict: 'paths',
+    reads: 82,
+    listed: 14,
+    coveragePct: 0.5,
+    seconds: 1.6,
   },
   'check:ci-config-server-key-constant': {
     tracedAt: '2026-11-24T08:58Z',
