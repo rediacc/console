@@ -5227,7 +5227,20 @@ def _stop_wake_timer(ns):
     # a session stops into that deadlock anyway, and in T_OWED beside bg-report: the work being waited on is the party owed a look.
     # An armed action still waiting on its trigger is a wait too (agent/plans/PLAN-armed-actions.md Design 5): a time, receipt or tick trigger has no task to exit, so with no timer the stop at which it holds never comes. The condition is `(live_bg or unfired arms) and not _wakers`.
     _unfired = armed_world(ns)["unfired"]
-    if live_bg and not _wakers:
+    # A timer task still listed whose lock says it is gone (fired, or its process died) covers nothing (wl_wake.dead_lock, R20261117.5).
+    _fired_at = wl_wake.dead_lock(me8) if _wakers and (live_bg or _unfired) else None
+    if _fired_at is not None:
+        vadd(
+            "wake-timer",
+            True,
+            M.V_WAKE_TIMER_FIRED
+            % (
+                time.strftime("%H:%MZ", time.gmtime(_fired_at)) if _fired_at else "an unknown time",
+                wl_wake.harness_timeout_ms(),
+                wl_wake.arm_command(me8),
+            ),
+        )
+    elif live_bg and not _wakers:
         vadd(
             "wake-timer",
             True,

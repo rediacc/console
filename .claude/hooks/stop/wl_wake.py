@@ -15,6 +15,7 @@ No environment reads: the session prefix is an argument, like every worklist ver
 from __future__ import annotations
 
 import atexit
+import contextlib
 import json
 import os
 import pathlib
@@ -79,7 +80,7 @@ def acquire(me: str, minutes: float, pid: int | None = None, now: float | None =
         except FileExistsError:
             holder = read_lock(me)
             if holder is not None and is_waker_pid(holder.get("pid")):
-                return False, holder
+                return False, extend(me, holder, doc["until"])
             # Stale: its process is gone or is not a timer. Replaced once; a second collision means a live start raced this one.
             path.unlink(missing_ok=True)
             continue
@@ -88,6 +89,41 @@ def acquire(me: str, minutes: float, pid: int | None = None, now: float | None =
         return True, doc
     holder = read_lock(me)
     return False, holder or {}
+
+
+def extend(me: str, holder: dict, requested_until: float) -> dict:
+    """The lock a live timer holds, with `until` raised to `requested_until` when that is later (R20261117.5): an arm whose sleep outlasts the holder's lengthens the live timer instead of being dropped, and the sleeper re-reads `until` on each tick. The lock is rewritten in place, atomically; the holder is returned unchanged when its own time is later or the lock cannot be rewritten."""
+    try:
+        held = float(holder.get("until") or 0)
+    except (TypeError, ValueError):
+        held = 0.0
+    if requested_until <= held:
+        return holder
+    doc = dict(holder, until=requested_until)
+    path = lock_path(me)
+    tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
+    try:
+        tmp.write_text(json.dumps(doc), encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        tmp.unlink(missing_ok=True)
+        return holder
+    return doc
+
+
+def dead_lock(me: str, now: float | None = None):
+    """The fire time (epoch) of a lock that no longer covers a wait, else None: a lock file whose process is gone or is not a timer, or whose `until` has passed. No lock file at all is None: a timer that has not written its lock yet, or never needed one, is judged by the harness task list alone (R20261117.5)."""
+    now = time.time() if now is None else now
+    doc = read_lock(me)
+    if doc is None:
+        return None
+    try:
+        until = float(doc.get("until") or 0)
+    except (TypeError, ValueError):
+        until = 0.0
+    if not is_waker_pid(doc.get("pid")) or until <= now:
+        return until
+    return None
 
 
 def release(me: str, pid: int | None = None) -> None:
@@ -207,8 +243,14 @@ def main(argv) -> int:
     print(
         "ARMED: session %s wakes at %s (%g min)." % (me, _hhmm(doc["until"]), minutes), flush=True
     )
-    while time.time() < doc["until"]:
-        time.sleep(min(30.0, max(0.0, doc["until"] - time.time())))
+    # `until` is re-read from the lock on every tick, so a later ARM that lengthens the wait (extend) lengthens this sleeper too.
+    until = doc["until"]
+    while time.time() < until:
+        time.sleep(min(30.0, max(0.0, until - time.time())))
+        held = read_lock(me)
+        if held is not None and held.get("pid") == os.getpid():
+            with contextlib.suppress(TypeError, ValueError):
+                until = float(held.get("until"))
     root = pathlib.Path(__file__).resolve().parents[3]
     print(wake_report(me, minutes, root), flush=True)
     return 0

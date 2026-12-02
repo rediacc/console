@@ -454,6 +454,16 @@ V_WAKE_TIMER = (
     "harmless."
 )
 
+# R20261117.5: the session's timer task is still listed but its lock says it is gone (fired, or its process died). Fields: the fire time, the harness timeout ms, the arm command.
+V_WAKE_TIMER_FIRED = (
+    "WAKE-UP TIMER GONE: the session's timer fired at %s (its lock names a dead process or a past "
+    "fire time), so it no longer covers this wait, though its task may still be listed. Arm a new one, "
+    "as a BACKGROUND Bash call (run_in_background: true, timeout: %d):\n"
+    "    %s\n"
+    "A start while a live timer holds the lock prints ALREADY ARMED with its fire time, and a longer "
+    "request lengthens that timer."
+)
+
 V_PR_FINISH = (
     "THE WAVE IS NOT FINISHED. A pr-babysit round log is live for this branch "
     "(%s) and PR #%s has not reached the finish line stated in "

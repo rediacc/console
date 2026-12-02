@@ -90,7 +90,7 @@ def test_wk3_release_drops_only_its_own_lock(monkeypatch, tmp_path):
 def test_wk4_the_cli_refuses_a_second_start_and_fires_when_its_time_is_up(tmp_path):
     proc, _lock = _spawn_timer(tmp_path, minutes="0.05")
     second = subprocess.run(
-        [sys.executable, str(wlfix.HOOK.parent / "wl_wake.py"), ME, "--minutes", "1"],
+        [sys.executable, str(wlfix.HOOK.parent / "wl_wake.py"), ME, "--minutes", "0.01"],
         capture_output=True,
         text=True,
         env={"TMPDIR": str(tmp_path), "PATH": "/usr/bin:/bin"},
@@ -231,3 +231,89 @@ def test_wk11_main_caps_the_default_sleep_at_the_due_time_and_keeps_an_explicit_
     monkeypatch.setattr(wake, "_writers_now_due_in", lambda _me, _root=None: 999.0)
     assert wake.main(["wl_wake.py", ME]) == 0
     assert armed[-1] == float(wake.WAKE_DEFAULT_MIN)
+
+
+# ---- an honest timer (R20261117.5) ----------------------------------------------------------------
+
+
+def test_wk12_a_longer_arm_lengthens_the_live_timer_and_a_shorter_one_changes_nothing(
+    monkeypatch, tmp_path
+):
+    """A held lock until 19:21Z and an arm of 60 minutes at 19:09Z gives a lock until 20:09Z."""
+    wake = _wake(monkeypatch, tmp_path)
+    proc, lock = _spawn_timer(tmp_path, minutes="1")
+    try:
+        held = json.loads(lock.read_text(encoding="utf-8"))
+        now = held["start"]
+        held["until"] = now + 12 * 60  # 19:21Z when now is 19:09Z
+        lock.write_text(json.dumps(held), encoding="utf-8")
+        taken, doc = wake.acquire(ME, 60, now=now)
+        assert not taken
+        assert doc["until"] == now + 60 * 60
+        assert json.loads(lock.read_text(encoding="utf-8"))["until"] == now + 60 * 60
+        assert doc["pid"] == proc.pid
+        # CONTROL: an arm that ends before the holder's own time leaves the lock alone.
+        taken, doc = wake.acquire(ME, 5, now=now)
+        assert not taken
+        assert doc["until"] == now + 60 * 60
+        assert json.loads(lock.read_text(encoding="utf-8"))["until"] == now + 60 * 60
+    finally:
+        proc.kill()
+        proc.communicate()
+
+
+def test_wk13_the_sleeper_reads_until_from_its_lock_on_every_tick(tmp_path):
+    """A timer armed for 0.05 minutes whose lock is pushed out is still asleep after its first deadline."""
+    proc, lock = _spawn_timer(tmp_path, minutes="0.05")
+    try:
+        held = json.loads(lock.read_text(encoding="utf-8"))
+        held["until"] = time.time() + 600
+        lock.write_text(json.dumps(held), encoding="utf-8")
+        time.sleep(4.5)  # past the original 3 s, inside the first 30 s tick's re-read
+        assert proc.poll() is None, "the sleeper fired at its original deadline"
+    finally:
+        proc.kill()
+        proc.communicate()
+
+
+def test_wk14_dead_lock_names_the_fire_time_of_a_gone_timer(monkeypatch, tmp_path):
+    wake = _wake(monkeypatch, tmp_path)
+    assert wake.dead_lock(ME) is None, "no lock file is not a dead timer"
+    past = time.time() - 300
+    wake.lock_path(ME).write_text(json.dumps({"pid": 1, "until": past}), encoding="utf-8")
+    assert wake.dead_lock(ME) == past
+    # CONTROL: a live timer process with its time ahead is not dead.
+    wake.lock_path(ME).unlink()
+    proc, lock = _spawn_timer(tmp_path, minutes="1")
+    try:
+        assert wake.dead_lock(ME) is None
+        held = json.loads(lock.read_text(encoding="utf-8"))
+        held["until"] = past
+        lock.write_text(json.dumps(held), encoding="utf-8")
+        assert wake.dead_lock(ME) == past, "a live pid with a passed fire time still covers nothing"
+    finally:
+        proc.kill()
+        proc.communicate()
+
+
+def test_wk15_a_listed_timer_with_a_dead_lock_blocks_and_names_when_it_fired(wl):
+    lockdir = wl.base / "tmp" / "claude-worklist" / "wake"
+    lockdir.mkdir(parents=True, exist_ok=True)
+    lock = lockdir / "deadbeef.json"
+    wl.setup()
+    wl.brief_now()
+    wl.hand_now()
+    wl.bg = json.dumps([WATCH])
+    # CONTROL: no lock file, a timer listed by the harness: covered.
+    wl.say(SAID)
+    got = wl.run()
+    assert "WAKE-UP TIMER GONE" not in got.out, got.out[:600]
+    # The lock names a process that is gone and a fire time in the past.
+    fired = time.time() - 600
+    lock.write_text(json.dumps({"pid": 999999, "until": fired}), encoding="utf-8")
+    wl.newturn()
+    wl.say(SAID)
+    got = wl.run()
+    assert "WAKE-UP TIMER GONE" in got.out, got.out[:600]
+    assert "fired at %s" % time.strftime("%H:%MZ", time.gmtime(fired)) in got.out, got.out[:600]
+    assert "wl_wake.py deadbeef --minutes 30" in got.out, got.out[:600]
