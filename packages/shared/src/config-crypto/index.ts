@@ -42,6 +42,18 @@ export {
   unwrapSliceForAgentGrant,
   wrapSliceForAgentGrant,
 } from './agent-grant.js';
+// Sealed config changes of an agent grant (PLAN-config-unlock-security E4, E7)
+export type { AgentIntentBinding } from './agent-intents.js';
+export {
+  AGENT_INTENT_INFO,
+  AGENT_INTENT_KEY_BYTES,
+  agentIntentAad,
+  agentIntentKeyPointer,
+  deriveAgentIntentKey,
+  openAgentIntents,
+  parseAgentIntentKey,
+  sealAgentIntents,
+} from './agent-intents.js';
 export type { CommitmentValueKind } from './canonical.js';
 // Canonical serialization for field-commitment HMACs
 export { canonicalize, valueKind } from './canonical.js';

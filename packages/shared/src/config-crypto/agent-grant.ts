@@ -12,9 +12,10 @@
  *
  * What the slot key wraps is the grant's SLICE: the leaf keys of the leaves its scope covers
  * (config-slices `scopedPointers`, leaf-keys.ts `SliceKeys`) and the policy keys of the grant's own
- * config and of the org-level config (run-slice.ts `RunSlicePolicyKey`). Never the CEK and never the
- * config's content key, so the bearer opens those leaves and no sibling, and a grant holds no key
- * that could seal a push: its config changes leave as write intents.
+ * config and of the org-level config (run-slice.ts `RunSlicePolicyKey`), and the grant's intent key
+ * (agent-intents.ts). Never the CEK and never the config's content key, so the bearer opens those
+ * leaves and no sibling, and a grant holds no key that could seal a push: its config changes leave
+ * as write intents sealed under the intent key, for a person to approve.
  *
  * The slice is the grant's whole exposure, so the bearer alone unwraps it; the account server
  * holds the wrap and the tag hash, never `S`, and no server secret takes part. The AAD pins the wrap
@@ -26,6 +27,7 @@
  */
 
 import { aesDecryptFromString, aesEncryptToString, randomBytes, toBase64 } from './aes.js';
+import { parseAgentIntentKey } from './agent-intents.js';
 import { canonicalize } from './canonical.js';
 import { ConfigIntegrityError } from './errors.js';
 import { parseSliceKeys, type SliceKeys } from './leaf-keys.js';
@@ -139,6 +141,11 @@ export interface AgentGrantSlice {
   baseVersion: number;
   /** The policy keys of the grant's own config and of the org-level config. */
   policy: RunSlicePolicyKey[];
+  /**
+   * The grant's intent key, base64 (agent-intents.ts): the executor seals each call's config change
+   * under it for a person to approve. A grant without one has no way to return a change.
+   */
+  intentKey?: string;
 }
 
 /** A parsed bearer. */
@@ -357,10 +364,16 @@ export function parseAgentGrantSlice(raw: unknown): AgentGrantSlice {
     throw new Error('A grant slice must be a v1 object.');
   }
   const run = parseRunSlice({ ...(raw as object), expiresAt: 0 });
+  const { intentKey } = raw as { intentKey?: unknown };
+  if (intentKey !== undefined) {
+    if (typeof intentKey !== 'string') throw new Error('A grant slice intent key must be base64.');
+    parseAgentIntentKey(intentKey);
+  }
   return {
     v: 1,
     slice: parseSliceKeys(run.slice),
     baseVersion: run.baseVersion,
     policy: run.policy,
+    ...(intentKey === undefined ? {} : { intentKey }),
   };
 }
