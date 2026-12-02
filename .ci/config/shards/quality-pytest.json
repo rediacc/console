@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 7,
-  "generatedAt": "2026-12-01T18:24:16.975Z",
+  "generatedAt": "2026-12-02T05:42:54.347Z",
   "legs": [
     {
       "index": 1,
@@ -360,6 +360,7 @@
         "pytest:.ci/rediacc_ci/tests/test_check_pytest_slow_wired.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_publish_verdict.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_trace_scheduled.py",
+        "pytest:.ci/rediacc_ci/tests/test_config_security_survey.py",
         "pytest:.ci/rediacc_ci/tests/test_controls.py",
         "pytest:.ci/rediacc_ci/tests/test_core_account_lifecycle_reset.py",
         "pytest:.ci/rediacc_ci/tests/test_core_age.py",
@@ -600,6 +601,7 @@
         "pytest:.ci/rediacc_ci/tests/test_release_update_homebrew_tap.py",
         "pytest:.ci/rediacc_ci/tests/test_release_validate_stage_artifacts.py",
         "pytest:.ci/rediacc_ci/tests/test_renet_test_map_parity.py",
+        "pytest:.ci/rediacc_ci/tests/test_rings_company_format.py",
         "pytest:.ci/rediacc_ci/tests/test_run_bare.py",
         "pytest:.ci/rediacc_ci/tests/test_security_rdc_sh_env_check.py",
         "pytest:.ci/rediacc_ci/tests/test_setup_aws_cli.py",
@@ -886,6 +888,7 @@
         "pytest:.ci/rediacc_ci/tests/test_drills_tenant_isolation.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_win_check.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_cli_errors.py",
+        "pytest:.ci/rediacc_ci/tests/test_enterprise_executor_key.py",
         "pytest:.ci/rediacc_ci/tests/test_enterprise_lifecycle_adapters.py",
         "pytest:.ci/rediacc_ci/tests/test_env_create_e2e_env.py",
         "pytest:.ci/rediacc_ci/tests/test_feedback_ai_context.py",

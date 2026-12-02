@@ -1,7 +1,7 @@
 {
   "lane": "test-account-e2e",
   "of": 4,
-  "generatedAt": "2026-11-30T14:27:31.753Z",
+  "generatedAt": "2026-12-02T05:42:36.952Z",
   "legs": [
     {
       "index": 1,
@@ -29,7 +29,10 @@
         "account-e2e:27-console/27-60-forensics-reports.test.ts",
         "account-e2e:27-console/27-40-ai-pages.test.ts",
         "account-e2e:20-config-storage/20-13-shared-unlock.test.ts",
-        "account-e2e:30-crawl/30-00-controls.test.ts"
+        "account-e2e:30-crawl/30-00-controls.test.ts",
+        "account-e2e:20-config-storage/20-15-key-change.test.ts",
+        "account-e2e:20-config-storage/20-92-live-key-change.test.ts",
+        "account-e2e:27-console/27-94-live-ssh-pass.test.ts"
       ]
     },
     {
@@ -58,7 +61,9 @@
         "account-e2e:21-partner-portal/21-07-drill-badges.test.ts",
         "account-e2e:24-offer-builder/24-01-offer-builder-smoke.test.ts",
         "account-e2e:25-partner-admin/25-04-deal-reauth.test.ts",
-        "account-e2e:25-partner-grant/25-01-grant-flow.test.ts"
+        "account-e2e:25-partner-grant/25-01-grant-flow.test.ts",
+        "account-e2e:27-console/27-70-safe-mode.test.ts",
+        "account-e2e:29-agentic-ops/29-01-agentic-ops.test.ts"
       ]
     },
     {
@@ -93,7 +98,10 @@
         "account-e2e:14-refund/14-01-refund-eligibility.test.ts",
         "account-e2e:23-partner-deals/23-01-deal-lifecycle.test.ts",
         "account-e2e:01-auth/01-06-route-protection.test.ts",
-        "account-e2e:27-console/27-31-ai-context-note.test.ts"
+        "account-e2e:27-console/27-31-ai-context-note.test.ts",
+        "account-e2e:20-config-storage/20-14-key-roles.test.ts",
+        "account-e2e:20-config-storage/20-91-live-unlock-noprf.test.ts",
+        "account-e2e:27-console/27-71-live-safe-mode.test.ts"
       ]
     },
     {
@@ -124,7 +132,10 @@
         "account-e2e:07-navigation/07-90-live-sidebar.test.ts",
         "account-e2e:27-console/27-30-ai-feedback.test.ts",
         "account-e2e:27-console/27-41-ai-task-card.test.ts",
-        "account-e2e:30-crawl/30-01-crawl.test.ts"
+        "account-e2e:30-crawl/30-01-crawl.test.ts",
+        "account-e2e:20-config-storage/20-90-live-unlock-prf.test.ts",
+        "account-e2e:20-config-storage/20-93-live-company.test.ts",
+        "account-e2e:28-advisories/28-01-advisories.test.ts"
       ]
     }
   ]
