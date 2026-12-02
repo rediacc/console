@@ -22,4 +22,4 @@ Body-Sig: 421c1e77c63f1cc9
 Anchor: in-diff
 Claim: keyCount drops from 3575 to 3560 while the diff adds only one hash entry (console.vscodePopupBlocked); if keyCount is meant to equal the number of hashes, it should be 3576, so any check that compares them will fail or the manifest is wrong.
 Class: other
-Resolution: open
+Resolution: fixed eb52112408a458546aae3f9c14352e1656a3533d | d778be9d 2026-12-02T09:14:32Z

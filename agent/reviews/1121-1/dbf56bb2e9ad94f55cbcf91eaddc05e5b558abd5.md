@@ -46,4 +46,4 @@ Resolution: open
 Anchor: in-diff
 Claim: isSessionUnknown now matches any object with status 404 and the EXECUTOR_SESSION_UNKNOWN code, not only ConsoleStreamError instances as before, so unrelated errors with that shape trigger a session forget and re-grant.
 Class: other
-Resolution: open
+Resolution: not-a-bug | web/src/lib/session-unknown.ts:1-8 documents reading by shape deliberately (no transport import, works under mocked transport), and requires both status 404 and the specific code | d778be9d 2026-12-02T09:14:27Z

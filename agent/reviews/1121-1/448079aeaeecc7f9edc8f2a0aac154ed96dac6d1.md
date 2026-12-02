@@ -22,10 +22,10 @@ Body-Sig: 435616f772edbca7
 Anchor: in-diff
 Claim: The page's leave effect calls leaveNote(current.id) in its cleanup on every mount, so under a development StrictMode double mount it leaves the conversation the user is still viewing, and if that conversation's runs are already tracked its one offer is consumed early (production is unaffected).
 Class: other
-Resolution: open
+Resolution: fixed 80367692d434d8f8899ba1fd2d9be2298bc3cf4e | d778be9d 2026-12-02T09:14:35Z
 
 ### 448079ae.2 [low] web/src/components/ai/feedback/__tests__/leave-hook.test.tsx:191
 Anchor: in-diff
 Claim: The test 'a run id is the executor job request id of the tool call' only checks runIdOf's own string format and never compares against the request id the server uses, so it cannot fail if the id the card sends stops matching the job request id.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed 80367692d434d8f8899ba1fd2d9be2298bc3cf4e | d778be9d 2026-12-02T09:14:35Z

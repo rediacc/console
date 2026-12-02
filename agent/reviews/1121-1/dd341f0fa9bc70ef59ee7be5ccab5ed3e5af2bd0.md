@@ -22,10 +22,10 @@ Body-Sig: 11aa253bc385c845
 Anchor: in-diff
 Claim: `renet sshca status` no longer prints the machine-readable `cut-off true|false` line; it prints a translated prose label (`State: cut off` in en, `Zustand: gesperrt` in de), so any script that greps the old line breaks in every locale, and the new active/cut-off text is only checked for the English cut-off case.
 Class: other
-Resolution: open
+Resolution: not-a-bug | cmd/renet/sshca.go:258-262 --json is the machine-readable form; the prose status line is localized by design, there are no external consumers, and cmd/renet/sshca_test.go:144 now pins both states. | d778be9d 2026-12-02T09:15:02Z
 
 ### dd341f0f.2 [low] pkg/sshca/sshca_test.go:396
 Anchor: in-diff
 Claim: The watcher test now stops on `strings.Contains(line, "Applied")`, which matches only the English catalog text; if the test process resolves to a non-English locale the cancel never fires and the test ends on the 5s deadline rather than context.Canceled, and the diff does not pin the locale.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed bf42c2e8beba1d4fa3904c7d00cdc981157c4f55 | d778be9d 2026-12-02T09:15:03Z
