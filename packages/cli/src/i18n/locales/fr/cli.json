@@ -3520,6 +3520,37 @@
           "paidNote": "Sans connexion, seules les licences qui se renouvellent d'elles-mêmes le sont (licences FREE) ; les licences payantes nécessitent \"rdc auth login\"."
         }
       },
+      "redeem": {
+        "descriptionShort": "Utiliser un code de campagne pour l'organisation",
+        "description": "Utilise un code de campagne pour l'organisation de la connexion en cours. Les conditions de la campagne s'affichent d'abord et le code s'utilise une fois par organisation et une fois par e-mail vérifié. Une connexion faite avant l'existence de cette commande demande de relancer rdc auth login.",
+        "argCode": "Le code de campagne",
+        "badCode": "\"{{code}}\" n'est pas un code de campagne : 3 à 32 lettres, chiffres ou tirets.",
+        "campaign": "Campagne {{name}} ({{code}})",
+        "window": "Utilisable du {{from}} au {{to}}.",
+        "effectLine": "{{dimension}} : {{value}}, {{duration}}",
+        "durationPermanent": "tant que le compte reste actif",
+        "durationUntil": "jusqu'au {{date}}",
+        "durationDays": "pendant {{days}} jours après l'utilisation du code",
+        "statusPaused": "Cette campagne est en pause. Elle ne peut pas être utilisée avant sa reprise.",
+        "statusEnded": "Cette campagne est terminée.",
+        "needsYes": "L'utilisation du code demande une confirmation, et stdin n'est pas un terminal. Ajoutez --yes pour confirmer.",
+        "confirm": "Utiliser {{name}} dans ces conditions ?",
+        "success": "{{name}} a été utilisé. Les nouvelles limites s'appliquent dès maintenant.",
+        "needsRelogin": "Cette connexion ne peut pas encore utiliser de codes. Relancez rdc auth login pour obtenir le droit campaign:redeem.",
+        "dimension": {
+          "maxRepositorySizeGb": "Taille des dépôts",
+          "maxRepoLicenseIssuancesPerMonth": "Licences de dépôt par mois",
+          "storageQuotaBytes": "Stockage de sauvegardes hébergé",
+          "forensicsQuotaBytes": "Stockage d'analyse forensique",
+          "maxUsers": "Utilisateurs",
+          "maxRepositories": "Dépôts",
+          "maxCpusPerMachine": "CPU par machine",
+          "floatingLicences": "Licences flottantes",
+          "plan": "Forfait",
+          "discountPercent": "Remise",
+          "discountFixedCents": "Remise fixe"
+        }
+      },
       "retire": {
         "description": "Retire la licence d'un dépôt qui n'existe plus, pour qu'elle disparaisse des totaux de licences et des avis.",
         "descriptionShort": "Retire la licence d'un dépôt qui n'existe plus, pour qu'elle disparaisse des totaux de licences et des avis",

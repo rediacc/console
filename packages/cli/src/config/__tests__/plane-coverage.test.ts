@@ -169,8 +169,9 @@ describe('command plane coverage', () => {
     // 246 -> 250, machine 128 -> 132: `repo freeze|thaw` and `repo route switch|reset` run the repository_freeze, repository_thaw, repository_route_switch and repository_route_reset renet functions on the repository's machine (PLAN-ai-security-fixes-mobile RV3, RV4).
     // 250 -> 251, machine 132 -> 133: `stack propose` reads the repository's containers through renet's container_list and container_exec (PLAN-ai-security-fixes-mobile SL2).
     // 251 -> 257, config 58 -> 64: `config master-password set|change|remove` and `config seal status|on|off` read and write the local config file's seal and reach no machine (PLAN-config-sealed-local W5).
-    expect(COMMANDS.length).toBe(257);
-    expect(counts).toEqual({ config: 64, machine: 133, other: 60 });
+    // 257 -> 258, other 60 -> 61: `plan redeem` calls the account server's redeem route with the login token and reaches no machine (PLAN-pricing-coupons CP3).
+    expect(COMMANDS.length).toBe(258);
+    expect(counts).toEqual({ config: 64, machine: 133, other: 61 });
   });
 
   it('records the interactive commands', () => {

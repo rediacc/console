@@ -7993,6 +7993,20 @@
           "subcommands": []
         },
         {
+          "name": "redeem",
+          "descriptionKey": "commands.plan.redeem.description",
+          "options": [],
+          "arguments": [
+            {
+              "name": "code",
+              "required": true,
+              "variadic": false,
+              "defaultValue": null
+            }
+          ],
+          "subcommands": []
+        },
+        {
           "name": "refresh",
           "descriptionKey": "commands.plan.refresh.description",
           "options": [

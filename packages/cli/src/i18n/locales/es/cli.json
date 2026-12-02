@@ -3520,6 +3520,37 @@
           "paidNote": "Sin iniciar sesión solo se renuevan las licencias que se renuevan por sí solas (licencias FREE); las licencias de pago requieren \"rdc auth login\"."
         }
       },
+      "redeem": {
+        "descriptionShort": "Canjear un código de campaña para la organización",
+        "description": "Canjea un código de campaña para la organización del inicio de sesión actual. Primero se muestran las condiciones de la campaña, y el código se canjea una vez por organización y una vez por correo verificado. Un inicio de sesión anterior a este comando necesita volver a ejecutar rdc auth login.",
+        "argCode": "El código de campaña",
+        "badCode": "«{{code}}» no es un código de campaña: de 3 a 32 letras, dígitos o guiones.",
+        "campaign": "Campaña {{name}} ({{code}})",
+        "window": "Se puede canjear del {{from}} al {{to}}.",
+        "effectLine": "{{dimension}}: {{value}}, {{duration}}",
+        "durationPermanent": "mientras la cuenta siga activa",
+        "durationUntil": "hasta el {{date}}",
+        "durationDays": "durante {{days}} días tras el canje",
+        "statusPaused": "Esta campaña está en pausa. No se puede canjear hasta que se reanude.",
+        "statusEnded": "Esta campaña ha terminado.",
+        "needsYes": "Canjear requiere confirmación y stdin no es un terminal. Usa --yes para confirmar.",
+        "confirm": "¿Canjear {{name}} con estas condiciones?",
+        "success": "Se canjeó {{name}}. Los nuevos límites se aplican ya.",
+        "needsRelogin": "Este inicio de sesión aún no puede canjear códigos. Ejecuta rdc auth login de nuevo para obtener el ámbito campaign:redeem.",
+        "dimension": {
+          "maxRepositorySizeGb": "Tamaño del repositorio",
+          "maxRepoLicenseIssuancesPerMonth": "Licencias de repositorio al mes",
+          "storageQuotaBytes": "Almacenamiento de copias de seguridad alojado",
+          "forensicsQuotaBytes": "Almacenamiento forense",
+          "maxUsers": "Usuarios",
+          "maxRepositories": "Repositorios",
+          "maxCpusPerMachine": "CPU por máquina",
+          "floatingLicences": "Licencias flotantes",
+          "plan": "Plan",
+          "discountPercent": "Descuento",
+          "discountFixedCents": "Descuento fijo"
+        }
+      },
       "retire": {
         "description": "Retira la licencia de un repositorio que ya no existe, para que salga de los recuentos de licencias y de los avisos.",
         "descriptionShort": "Retira la licencia de un repositorio que ya no existe, para que salga de los recuentos de licencias y de los avisos",

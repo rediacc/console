@@ -3520,6 +3520,37 @@
           "paidNote": "Ilma sisselogimiseta uuendatakse ainult litsentse, mis uuenevad ise (FREE litsentsid); tasulised litsentsid nõuavad käsku \"rdc auth login\"."
         }
       },
+      "redeem": {
+        "descriptionShort": "Lunasta organisatsiooni jaoks kampaaniakood",
+        "description": "Lunastab kampaaniakoodi praeguse sisselogimise organisatsiooni jaoks. Kampaania tingimused näidatakse esmalt ja kood lunastatakse üks kord organisatsiooni kohta ning üks kord kinnitatud e-posti kohta. Enne selle käsu lisandumist tehtud sisselogimine vajab uuesti käsku rdc auth login.",
+        "argCode": "Kampaaniakood",
+        "badCode": "\"{{code}}\" ei ole kampaaniakood: 3 kuni 32 tähte, numbrit või kriipsu.",
+        "campaign": "Kampaania {{name}} ({{code}})",
+        "window": "Lunastatav ajavahemikus {{from}} kuni {{to}}.",
+        "effectLine": "{{dimension}}: {{value}}, {{duration}}",
+        "durationPermanent": "seni, kuni konto jääb aktiivseks",
+        "durationUntil": "kuni {{date}}",
+        "durationDays": "{{days}} päeva pärast lunastamist",
+        "statusPaused": "See kampaania on peatatud. Seda ei saa lunastada enne jätkamist.",
+        "statusEnded": "See kampaania on lõppenud.",
+        "needsYes": "Lunastamine vajab kinnitust ja stdin ei ole terminal. Kinnitamiseks lisa --yes.",
+        "confirm": "Kas lunastada {{name}} nendel tingimustel?",
+        "success": "{{name}} lunastati. Uued piirid kehtivad kohe.",
+        "needsRelogin": "See sisselogimine ei saa veel koode lunastada. Käivita uuesti rdc auth login, et saada õigus campaign:redeem.",
+        "dimension": {
+          "maxRepositorySizeGb": "Hoidla suurus",
+          "maxRepoLicenseIssuancesPerMonth": "Hoidla litsentsid kuus",
+          "storageQuotaBytes": "Hostitud varukoopiate salvestusruum",
+          "forensicsQuotaBytes": "Forensika salvestusruum",
+          "maxUsers": "Kasutajad",
+          "maxRepositories": "Hoidlad",
+          "maxCpusPerMachine": "Protsessoreid masina kohta",
+          "floatingLicences": "Ujuvlitsentsid",
+          "plan": "Pakett",
+          "discountPercent": "Allahindlus",
+          "discountFixedCents": "Fikseeritud allahindlus"
+        }
+      },
       "retire": {
         "description": "Tagastab kadunud hoidla litsentsi, et see kaoks litsentside kogusummast ja teadetest.",
         "descriptionShort": "Tagastab kadunud hoidla litsentsi, et see kaoks litsentside kogusummast ja teadetest",

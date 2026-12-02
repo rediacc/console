@@ -3565,6 +3565,37 @@
           "paidNote": "Without a login only licenses that renew on their own are renewed (FREE licenses); paid licenses need \"rdc auth login\"."
         }
       },
+      "redeem": {
+        "descriptionShort": "Redeem a campaign code for the organization",
+        "description": "Redeem a campaign code for the organization of the current sign-in. The campaign terms are shown first and the code redeems once per organization and once per verified email. A login made before this command existed needs rdc auth login again.",
+        "argCode": "The campaign code",
+        "badCode": "\"{{code}}\" is not a campaign code: 3 to 32 letters, digits or dashes.",
+        "campaign": "Campaign {{name}} ({{code}})",
+        "window": "Redeemable from {{from}} to {{to}}.",
+        "effectLine": "{{dimension}}: {{value}}, {{duration}}",
+        "durationPermanent": "for as long as the account stays active",
+        "durationUntil": "until {{date}}",
+        "durationDays": "for {{days}} days after redemption",
+        "statusPaused": "This campaign is paused. It cannot be redeemed until it resumes.",
+        "statusEnded": "This campaign has ended.",
+        "needsYes": "Redeeming needs confirmation, and stdin is not a terminal. Pass --yes to confirm.",
+        "confirm": "Redeem {{name}} on these terms?",
+        "success": "{{name}} was redeemed. The new limits apply now.",
+        "needsRelogin": "This login cannot redeem codes yet. Run rdc auth login again to get the campaign:redeem scope.",
+        "dimension": {
+          "maxRepositorySizeGb": "Repository size",
+          "maxRepoLicenseIssuancesPerMonth": "Repository licenses per month",
+          "storageQuotaBytes": "Hosted backup storage",
+          "forensicsQuotaBytes": "Forensics storage",
+          "maxUsers": "Users",
+          "maxRepositories": "Repositories",
+          "maxCpusPerMachine": "CPUs per machine",
+          "floatingLicences": "Floating licenses",
+          "plan": "Plan",
+          "discountPercent": "Discount",
+          "discountFixedCents": "Fixed discount"
+        }
+      },
       "retire": {
         "description": "Retire the license of a repository that is gone, so it leaves the license counts and notices.",
         "descriptionShort": "Retire the license of a repository that is gone, so it leaves the license counts and notices",

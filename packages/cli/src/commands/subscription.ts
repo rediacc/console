@@ -41,6 +41,7 @@ import {
 import { executeSubscriptionNotices } from './subscription-notices.js';
 import { outputSubscriptionScope } from './subscription-output.js';
 import { executeProxyToken } from './subscription-proxy-token.js';
+import { executeSubscriptionRedeem } from './subscription-redeem.js';
 import { executeSubscriptionRetire } from './subscription-retire.js';
 
 /** Clear session and notify when the server URL has changed. */
@@ -504,7 +505,7 @@ export function registerAuthCommands(program: Command): void {
     });
 }
 
-/** `rdc plan status|refresh|retire`: the plan, its machine slots and the repository licences. */
+/** `rdc plan status|refresh|retire|redeem`: the plan, its machine slots and the repository licences. */
 export function registerPlanCommands(program: Command): void {
   const plan = program
     .command('plan')
@@ -544,6 +545,20 @@ export function registerPlanCommands(program: Command): void {
     .action(async (guid: string | undefined, options) => {
       try {
         await executeSubscriptionRetire(guid, options);
+      } catch (error) {
+        handleError(error);
+      }
+    });
+
+  // plan redeem <code>; -y/--yes is the global option (the confirmation after the terms).
+  plan
+    .command('redeem')
+    .summary(t('commands.plan.redeem.descriptionShort'))
+    .description(t('commands.plan.redeem.description'))
+    .argument('<code>', t('commands.plan.redeem.argCode'))
+    .action(async (code: string, options) => {
+      try {
+        await executeSubscriptionRedeem(code, options);
       } catch (error) {
         handleError(error);
       }

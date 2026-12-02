@@ -3520,6 +3520,37 @@
           "paidNote": "Ohne Anmeldung werden nur Lizenzen erneuert, die sich selbst erneuern (FREE-Lizenzen); kostenpflichtige Lizenzen erfordern \"rdc auth login\"."
         }
       },
+      "redeem": {
+        "descriptionShort": "Einen Aktionscode für die Organisation einlösen",
+        "description": "Löst einen Aktionscode für die Organisation der aktuellen Anmeldung ein. Zuerst werden die Bedingungen der Aktion angezeigt, und der Code lässt sich pro Organisation und pro verifizierter E-Mail-Adresse einmal einlösen. Eine Anmeldung, die vor diesem Befehl erstellt wurde, erfordert erneut rdc auth login.",
+        "argCode": "Der Aktionscode",
+        "badCode": "„{{code}}“ ist kein Aktionscode: 3 bis 32 Buchstaben, Ziffern oder Bindestriche.",
+        "campaign": "Aktion {{name}} ({{code}})",
+        "window": "Einlösbar vom {{from}} bis {{to}}.",
+        "effectLine": "{{dimension}}: {{value}}, {{duration}}",
+        "durationPermanent": "solange das Konto aktiv bleibt",
+        "durationUntil": "bis {{date}}",
+        "durationDays": "für {{days}} Tage nach dem Einlösen",
+        "statusPaused": "Diese Aktion ist pausiert. Sie kann erst nach der Fortsetzung eingelöst werden.",
+        "statusEnded": "Diese Aktion ist beendet.",
+        "needsYes": "Das Einlösen erfordert eine Bestätigung, und stdin ist kein Terminal. Mit --yes bestätigen.",
+        "confirm": "{{name}} zu diesen Bedingungen einlösen?",
+        "success": "{{name}} wurde eingelöst. Die neuen Limits gelten ab sofort.",
+        "needsRelogin": "Mit dieser Anmeldung können noch keine Codes eingelöst werden. Führen Sie rdc auth login erneut aus, um den Scope campaign:redeem zu erhalten.",
+        "dimension": {
+          "maxRepositorySizeGb": "Repository-Größe",
+          "maxRepoLicenseIssuancesPerMonth": "Repository-Lizenzen pro Monat",
+          "storageQuotaBytes": "Gehosteter Backup-Speicher",
+          "forensicsQuotaBytes": "Forensik-Speicher",
+          "maxUsers": "Benutzer",
+          "maxRepositories": "Repositories",
+          "maxCpusPerMachine": "CPUs pro Maschine",
+          "floatingLicences": "Floating-Lizenzen",
+          "plan": "Tarif",
+          "discountPercent": "Rabatt",
+          "discountFixedCents": "Fester Rabatt"
+        }
+      },
       "retire": {
         "description": "Die Lizenz eines nicht mehr vorhandenen Repositorys zurückgeben, damit sie aus Lizenzsummen und Hinweisen verschwindet.",
         "descriptionShort": "Die Lizenz eines nicht mehr vorhandenen Repositorys zurückgeben, damit sie aus Lizenzsummen und Hinweisen verschwindet",

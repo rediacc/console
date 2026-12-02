@@ -250,6 +250,8 @@ export type ApiTokenScope =
   | 'proxy:attest'
   // Config plane: `config:enroll` lets a headless CLI enroll against a machine secret and add its key slot to its own config-store membership (rdc vault enable --machine-secret). Creatable by any member — not privileged.
   | 'config:enroll'
+  // Campaign plane: `campaign:redeem` lets a CLI login redeem a campaign code for its creator's org (`rdc plan redeem <code>`, POST /redeem/token). Creatable by any member, like the portal's redeem route, and part of every CLI login.
+  | 'campaign:redeem'
   // Backup plane: `backup:read` lets a CLI query the subscription's backup storage state through the tunnel (usage, manifest index, verify). Read-only, creatable by any member — not privileged. The MACHINE never holds this: it commits its own manifests via the license-blob storage session.
   | 'backup:read'
   // `backup:manage` declares the server-enforced GFS retention policy, which SCHEDULES DELETIONS. It is deliberately not folded into `backup:read`: a token minted to show a usage bar must not be able to shrink history.

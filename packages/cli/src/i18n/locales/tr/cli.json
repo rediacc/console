@@ -3520,6 +3520,37 @@
           "paidNote": "Oturum açılmadan yalnızca kendi kendine yenilenen lisanslar (FREE lisanslar) yenilenir; ücretli lisanslar için \"rdc auth login\" gerekir."
         }
       },
+      "redeem": {
+        "descriptionShort": "Kuruluş için bir kampanya kodu kullan",
+        "description": "Mevcut oturumun kuruluşu için bir kampanya kodu kullanır. Önce kampanya koşulları gösterilir; kod, kuruluş başına bir kez ve doğrulanmış e-posta başına bir kez kullanılabilir. Bu komuttan önce yapılan bir oturum açma için rdc auth login komutunu yeniden çalıştırmak gerekir.",
+        "argCode": "Kampanya kodu",
+        "badCode": "\"{{code}}\" bir kampanya kodu değil: 3 ile 32 arasında harf, rakam veya tire olmalı.",
+        "campaign": "Kampanya {{name}} ({{code}})",
+        "window": "{{from}} ile {{to}} arasında kullanılabilir.",
+        "effectLine": "{{dimension}}: {{value}}, {{duration}}",
+        "durationPermanent": "hesap etkin kaldığı sürece",
+        "durationUntil": "{{date}} tarihine kadar",
+        "durationDays": "kullanımdan sonra {{days}} gün boyunca",
+        "statusPaused": "Bu kampanya duraklatıldı. Yeniden başlayana kadar kullanılamaz.",
+        "statusEnded": "Bu kampanya sona erdi.",
+        "needsYes": "Kullanmak için onay gerekir ve stdin bir terminal değil. Onaylamak için --yes verin.",
+        "confirm": "{{name}} bu koşullarla kullanılsın mı?",
+        "success": "{{name}} kullanıldı. Yeni sınırlar artık geçerli.",
+        "needsRelogin": "Bu oturum henüz kod kullanamıyor. campaign:redeem kapsamını almak için rdc auth login komutunu yeniden çalıştırın.",
+        "dimension": {
+          "maxRepositorySizeGb": "Depo boyutu",
+          "maxRepoLicenseIssuancesPerMonth": "Aylık depo lisansı",
+          "storageQuotaBytes": "Barındırılan yedek depolama",
+          "forensicsQuotaBytes": "Adli analiz depolaması",
+          "maxUsers": "Kullanıcılar",
+          "maxRepositories": "Depolar",
+          "maxCpusPerMachine": "Makine başına CPU",
+          "floatingLicences": "Yüzen lisanslar",
+          "plan": "Paket",
+          "discountPercent": "İndirim",
+          "discountFixedCents": "Sabit indirim"
+        }
+      },
       "retire": {
         "description": "Artık var olmayan bir deponun lisansını iade eder; lisans sayımlarından ve bildirimlerden çıkar.",
         "descriptionShort": "Artık var olmayan bir deponun lisansını emekliye ayırır, böylece lisans sayımlarından ve bildirimlerden çıkar",

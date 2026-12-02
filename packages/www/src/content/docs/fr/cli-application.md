@@ -7,7 +7,7 @@ order: 2
 language: fr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/fr/cli.json
-sourceHash: "b9135d1be064e1f8"
+sourceHash: "a852bcef9f33f01d"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -3518,8 +3518,17 @@ rdc plan refresh [options]
 | `--adopt-origin` | {{t:cli.commands.plan.refresh.adoptOrigin}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
+<a id="cli-local-plan-redeem"></a>
+### 15.3 redeem
+
+{{t:cli.commands.plan.redeem.description}}
+
+```bash
+rdc plan redeem <code>
+```
+
 <a id="cli-local-plan-retire"></a>
-### 15.3 retire
+### 15.4 retire
 
 {{t:cli.commands.plan.retire.description}}
 

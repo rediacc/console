@@ -3520,6 +3520,37 @@
           "paidNote": "ログインなしで更新されるのは自己更新できるライセンス (FREE ライセンス) のみです。有料ライセンスには \"rdc auth login\" が必要です。"
         }
       },
+      "redeem": {
+        "descriptionShort": "組織のキャンペーンコードを利用する",
+        "description": "現在のサインインの組織で、キャンペーンコードを利用します。先にキャンペーンの条件が表示され、コードは組織ごと、確認済みメールアドレスごとに1回だけ利用できます。このコマンドが追加される前に行ったログインは、もう一度 rdc auth login が必要です。",
+        "argCode": "キャンペーンコード",
+        "badCode": "\"{{code}}\" はキャンペーンコードではありません。英字、数字、ハイフンで3〜32文字にしてください。",
+        "campaign": "キャンペーン {{name}} ({{code}})",
+        "window": "{{from}} から {{to}} まで利用できます。",
+        "effectLine": "{{dimension}}: {{value}}、{{duration}}",
+        "durationPermanent": "アカウントが有効な間はずっと",
+        "durationUntil": "{{date}} まで",
+        "durationDays": "利用から {{days}} 日間",
+        "statusPaused": "このキャンペーンは一時停止中です。再開されるまで利用できません。",
+        "statusEnded": "このキャンペーンは終了しました。",
+        "needsYes": "利用には確認が必要ですが、標準入力が端末ではありません。確認するには --yes を指定してください。",
+        "confirm": "この条件で {{name}} を利用しますか?",
+        "success": "{{name}} を利用しました。新しい上限がただちに適用されます。",
+        "needsRelogin": "このログインでは、まだコードを利用できません。rdc auth login をもう一度実行して、campaign:redeem スコープを取得してください。",
+        "dimension": {
+          "maxRepositorySizeGb": "リポジトリのサイズ",
+          "maxRepoLicenseIssuancesPerMonth": "月あたりのリポジトリライセンス数",
+          "storageQuotaBytes": "ホスト型バックアップストレージ",
+          "forensicsQuotaBytes": "フォレンジックストレージ",
+          "maxUsers": "ユーザー",
+          "maxRepositories": "リポジトリ",
+          "maxCpusPerMachine": "マシンあたりの CPU",
+          "floatingLicences": "フローティングライセンス",
+          "plan": "プラン",
+          "discountPercent": "割引",
+          "discountFixedCents": "定額割引"
+        }
+      },
       "retire": {
         "description": "存在しなくなったリポジトリのライセンスを返却し、ライセンス数とお知らせから外します。",
         "descriptionShort": "存在しなくなったリポジトリのライセンスを返却し、ライセンス数と通知から外す",

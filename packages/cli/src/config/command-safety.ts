@@ -264,6 +264,7 @@ export const COMMAND_SEVERITY: Readonly<Record<string, CommandSeverity>> = {
   'auth token': 'caution',
   'plan refresh': 'caution',
   'auth register': 'caution',
+  'plan redeem': 'caution',
   'plan retire': 'destructive',
   'plan status': 'none',
   'term connect': 'caution',

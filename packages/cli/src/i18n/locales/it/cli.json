@@ -3520,6 +3520,37 @@
           "paidNote": "Senza accesso vengono rinnovate solo le licenze che si rinnovano da sole (licenze FREE); le licenze a pagamento richiedono \"rdc auth login\"."
         }
       },
+      "redeem": {
+        "descriptionShort": "Riscatta un codice campagna per l'organizzazione",
+        "description": "Riscatta un codice campagna per l'organizzazione dell'accesso corrente. Le condizioni della campagna vengono mostrate prima e il codice si riscatta una volta per organizzazione e una volta per e-mail verificata. Un accesso effettuato prima che questo comando esistesse richiede di eseguire di nuovo rdc auth login.",
+        "argCode": "Il codice campagna",
+        "badCode": "\"{{code}}\" non è un codice campagna: da 3 a 32 lettere, cifre o trattini.",
+        "campaign": "Campagna {{name}} ({{code}})",
+        "window": "Riscattabile dal {{from}} al {{to}}.",
+        "effectLine": "{{dimension}}: {{value}}, {{duration}}",
+        "durationPermanent": "finché l'account resta attivo",
+        "durationUntil": "fino al {{date}}",
+        "durationDays": "per {{days}} giorni dopo il riscatto",
+        "statusPaused": "Questa campagna è in pausa. Non si può riscattare finché non riprende.",
+        "statusEnded": "Questa campagna è terminata.",
+        "needsYes": "Il riscatto richiede una conferma e stdin non è un terminale. Passa --yes per confermare.",
+        "confirm": "Riscattare {{name}} a queste condizioni?",
+        "success": "{{name}} è stato riscattato. I nuovi limiti valgono da subito.",
+        "needsRelogin": "Questo accesso non può ancora riscattare codici. Esegui di nuovo rdc auth login per ottenere lo scope campaign:redeem.",
+        "dimension": {
+          "maxRepositorySizeGb": "Dimensione del repository",
+          "maxRepoLicenseIssuancesPerMonth": "Licenze repository al mese",
+          "storageQuotaBytes": "Spazio per i backup ospitati",
+          "forensicsQuotaBytes": "Spazio per l'analisi forense",
+          "maxUsers": "Utenti",
+          "maxRepositories": "Repository",
+          "maxCpusPerMachine": "CPU per macchina",
+          "floatingLicences": "Licenze flottanti",
+          "plan": "Piano",
+          "discountPercent": "Sconto",
+          "discountFixedCents": "Sconto fisso"
+        }
+      },
       "retire": {
         "description": "Ritira la licenza di un repository che non esiste più, così esce dai conteggi delle licenze e dagli avvisi.",
         "descriptionShort": "Ritira la licenza di un repository che non esiste più, così esce dai conteggi delle licenze e dagli avvisi",

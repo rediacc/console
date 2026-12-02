@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '8a1a4ceb34e31eb2';
+export const CLI_CONTRACT_VERSION = 'b3a65578343554c1';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "8a1a4ceb34e31eb2",
+  "version": "b3a65578343554c1",
   "languages": [
     "ar",
     "de",
@@ -10549,6 +10549,42 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "redeem"
+      ],
+      "pathKey": "plan redeem",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.redeem.description",
+      "label": "Redeem a campaign code for the organization of the current sign-in. The campaign terms are shown first and the code redeems once per organization and once per verified email. A login made before this command existed needs rdc auth login again.",
+      "summaryKey": "commands.plan.redeem.descriptionShort",
+      "summary": "Redeem a campaign code for the organization",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "code",
+          "kind": "plain",
+          "required": true,
+          "variadic": false,
+          "descriptionKey": "commands.plan.redeem.argCode",
+          "label": "The campaign code"
+        }
+      ],
       "hasSubcommands": false,
       "interactive": false,
       "proxyCapable": false,

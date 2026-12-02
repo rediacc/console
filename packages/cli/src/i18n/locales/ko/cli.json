@@ -3520,6 +3520,37 @@
           "paidNote": "로그인하지 않으면 자체 갱신되는 라이선스(FREE 라이선스)만 갱신됩니다. 유료 라이선스는 \"rdc auth login\"이 필요합니다."
         }
       },
+      "redeem": {
+        "descriptionShort": "조직의 캠페인 코드 사용",
+        "description": "현재 로그인한 조직에서 캠페인 코드를 사용합니다. 캠페인 조건이 먼저 표시되며, 코드는 조직당, 인증된 이메일당 한 번만 사용할 수 있습니다. 이 명령이 생기기 전에 한 로그인은 rdc auth login을 다시 실행해야 합니다.",
+        "argCode": "캠페인 코드",
+        "badCode": "\"{{code}}\"은(는) 캠페인 코드가 아닙니다. 영문, 숫자, 대시로 3~32자여야 합니다.",
+        "campaign": "캠페인 {{name}} ({{code}})",
+        "window": "{{from}}부터 {{to}}까지 사용할 수 있습니다.",
+        "effectLine": "{{dimension}}: {{value}}, {{duration}}",
+        "durationPermanent": "계정이 활성 상태인 동안 계속",
+        "durationUntil": "{{date}}까지",
+        "durationDays": "사용 후 {{days}}일 동안",
+        "statusPaused": "이 캠페인은 일시 중지되었습니다. 재개될 때까지 사용할 수 없습니다.",
+        "statusEnded": "이 캠페인은 종료되었습니다.",
+        "needsYes": "코드를 사용하려면 확인이 필요하지만 stdin이 터미널이 아닙니다. 확인하려면 --yes를 전달하세요.",
+        "confirm": "이 조건으로 {{name}}을(를) 사용할까요?",
+        "success": "{{name}}을(를) 사용했습니다. 새 한도가 지금 적용됩니다.",
+        "needsRelogin": "이 로그인으로는 아직 코드를 사용할 수 없습니다. rdc auth login을 다시 실행해 campaign:redeem 스코프를 받으세요.",
+        "dimension": {
+          "maxRepositorySizeGb": "저장소 크기",
+          "maxRepoLicenseIssuancesPerMonth": "월별 저장소 라이선스",
+          "storageQuotaBytes": "호스팅 백업 스토리지",
+          "forensicsQuotaBytes": "포렌식 스토리지",
+          "maxUsers": "사용자",
+          "maxRepositories": "저장소",
+          "maxCpusPerMachine": "머신당 CPU",
+          "floatingLicences": "플로팅 라이선스",
+          "plan": "요금제",
+          "discountPercent": "할인",
+          "discountFixedCents": "정액 할인"
+        }
+      },
       "retire": {
         "description": "더 이상 없는 저장소의 라이선스를 반납해 라이선스 집계와 알림에서 제외합니다.",
         "descriptionShort": "더 이상 없는 리포지토리의 라이선스를 반납해 라이선스 수와 알림에서 제외합니다",

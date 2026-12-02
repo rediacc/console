@@ -2671,6 +2671,10 @@ Retire the license of a repository that is gone, so it leaves the license counts
 - `--expired`: List every hard-expired license of a repository that is gone: deleted, not in this config, or absent from its machine
 - `--apply`: With --expired: retire the listed licenses (without it, --expired only lists them)
 
+### rdc plan redeem <code>
+
+Redeem a campaign code for the organization of the current sign-in. The campaign terms are shown first and the code redeems once per organization and once per verified email. A login made before this command existed needs rdc auth login again.
+
 ### rdc plan refresh
 
 Refresh licenses from the account server.

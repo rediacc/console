@@ -3520,6 +3520,37 @@
           "paidNote": "未登录时只会续期可自行续期的许可证（FREE 许可证）；付费许可证需要先运行 \"rdc auth login\"。"
         }
       },
+      "redeem": {
+        "descriptionShort": "为组织兑换活动代码",
+        "description": "为当前登录所属的组织兑换活动代码。会先显示活动条款；每个代码每个组织限兑换一次，每个已验证邮箱也限兑换一次。在此命令出现之前完成的登录，需要重新运行 rdc auth login。",
+        "argCode": "活动代码",
+        "badCode": "“{{code}}”不是活动代码：应为 3 到 32 个字母、数字或连字符。",
+        "campaign": "活动 {{name}}（{{code}}）",
+        "window": "可兑换时间：{{from}} 至 {{to}}。",
+        "effectLine": "{{dimension}}：{{value}}，{{duration}}",
+        "durationPermanent": "只要账户保持有效",
+        "durationUntil": "至 {{date}}",
+        "durationDays": "兑换后 {{days}} 天内",
+        "statusPaused": "该活动已暂停，恢复后才能兑换。",
+        "statusEnded": "该活动已结束。",
+        "needsYes": "兑换需要确认，而 stdin 不是终端。请传入 --yes 确认。",
+        "confirm": "按这些条款兑换 {{name}}？",
+        "success": "{{name}} 已兑换。新的额度现已生效。",
+        "needsRelogin": "当前登录暂时无法兑换代码。请重新运行 rdc auth login 以获取 campaign:redeem 权限范围。",
+        "dimension": {
+          "maxRepositorySizeGb": "仓库大小",
+          "maxRepoLicenseIssuancesPerMonth": "每月仓库许可证数",
+          "storageQuotaBytes": "托管备份存储",
+          "forensicsQuotaBytes": "取证存储",
+          "maxUsers": "用户数",
+          "maxRepositories": "仓库数",
+          "maxCpusPerMachine": "每台机器的 CPU 数",
+          "floatingLicences": "浮动许可证",
+          "plan": "套餐",
+          "discountPercent": "折扣",
+          "discountFixedCents": "固定折扣"
+        }
+      },
       "retire": {
         "description": "退还已不存在的仓库的许可证,使其从许可证统计和通知中消失。",
         "descriptionShort": "注销已不存在的仓库的许可证，使其不再计入许可证数量和通知",
