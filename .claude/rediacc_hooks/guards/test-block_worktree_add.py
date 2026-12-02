@@ -262,6 +262,38 @@ LANDING_ROWS = [
 ]
 REFUSED += LANDING_ROWS
 
+# WHERE GIT RUNS, read the way git reads its global options (class sweep of the release-guard `-C` fix, 2026-12-02): the `-C` options chain, an absolute one restarting the path, each a chdir(2) that resolves `<link>/..` on disk (`_git_target.place`), and a `--git-dir`/`--work-tree` in either spelling leaves the run's repository unknown, so a bare landing suffix stays refused (`_GIT_REPO_REDIRECT`).
+_LINKS = tempfile.mkdtemp(prefix="guard-wt-links-")
+atexit.register(shutil.rmtree, _LINKS, True)
+LINK_TO_HOOKS = os.path.join(_LINKS, "to-hooks")
+os.symlink(os.path.join(ROOT, ".claude", "hooks"), LINK_TO_HOOKS)
+GLOBAL_OPTION_ROWS = [
+    ("a -C chain into a lease", "git -C .claude -C worktrees/x worktree remove ."),
+    (
+        "an absolute -C restarts the chain",
+        "git -C /tmp -C %s/.claude/worktrees/x worktree remove ." % ROOT,
+    ),
+    ("-c key=val beside a -C chain", "git -c a.b=c -C .claude/worktrees/x worktree remove ."),
+    ("a -C through a link and its ..", "git -C %s/.. worktree remove worktrees/x" % LINK_TO_HOOKS),
+    (
+        "landing: --git-dir= and the bare suffix",
+        "git --git-dir=/other/.git worktree remove %s" % LANDING_NAME,
+    ),
+    (
+        "landing: --git-dir and the bare suffix",
+        "git --git-dir /other/.git worktree remove %s" % LANDING_NAME,
+    ),
+    (
+        "landing: --work-tree and the bare suffix",
+        "git --work-tree /other worktree remove %s" % LANDING_NAME,
+    ),
+    (
+        "landing: a -C chain onto its parent",
+        "git -C / -C %s worktree remove %s" % (LANDING_PARENT, LANDING_NAME),
+    ),
+]
+REFUSED += GLOBAL_OPTION_ROWS
+
 # The design review of dd6898eb0: adjacency alone let a script keep the two words apart and still run the verb. Each of these names the phrase in CODE (not a comment), so it is refused.
 APART = {
     "helper.js": (
@@ -614,6 +646,10 @@ ALLOWED = [
     ("a variable script path, no words", "python3 $G/unrelated.py"),
     # A bare name aimed at another checkout says nothing about this checkout's trees.
     ("a bare name in another checkout", "git -C /other/repo worktree remove w2-proof"),
+    (
+        "an absolute -C restarts the chain away from a lease",
+        "git -C .claude/worktrees/x -C /other/repo worktree remove w2-proof",
+    ),
     # The lease tool is the sanctioned road.
     ("the lease tool", "./run.sh worktree lease"),
     ("the lease tool, named", "./run.sh worktree lease --name w6 --owner abcd1234"),

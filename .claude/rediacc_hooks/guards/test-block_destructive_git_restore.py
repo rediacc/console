@@ -44,6 +44,10 @@ pathlib.Path(_FOREIGN_DIR, ".gitmodules").write_text(
     '[submodule "sub"]\n\tpath = sub\n\turl = ./sub\n', encoding="utf-8"
 )
 _ROOT = str(pathlib.Path(__file__).resolve().parents[3])
+# A link from outside this checkout into it: `git -C <link>/..` is a chdir(2), so it lands in this checkout (the link target's parent), not beside the link.
+_LINK = os.path.join(RUN_TMP, "into-checkout")
+os.symlink(os.path.join(_ROOT, "packages"), _LINK)
+os.symlink(os.path.join(_ROOT, "packages"), os.path.join(_FOREIGN_DIR, "into-checkout"))
 
 DISPATCH = str(pathlib.Path(__file__).resolve().parents[1] / "dispatch.py")
 GUARD_ARGV = [sys.executable, DISPATCH, "block_destructive_git_restore"]
@@ -199,6 +203,16 @@ CWD_CASES = [
     # A nested payload aimed back at this checkout is refused whichever stand-down the top level reaches (review fae7c16a.1): the ambiguous "" of a foreign cwd, and a top-level target resolved outside.
     (_FOREIGN_DIR, "git submodule foreach 'git -C %s reset --hard'" % _ROOT, 2),
     (_FOREIGN_DIR, "git -C sub submodule foreach 'git -C %s reset --hard'" % _ROOT, 2),
+    # WHERE GIT RUNS, read the way git reads its global options (class sweep of the release-guard `-C` fix, 2026-12-02). `commit_policy.scoped_repo` places the run from the walk's `-C` chain (each `-C` a chdir(2), an absolute one restarting it, a `<link>/..` resolved on disk by `_git_target.land`), and `--git-dir`/`--work-tree` in either spelling are a doubt judged as this checkout (`shellscan.git_globals_doubt`).
+    (_FOREIGN_DIR, "git -C / -C %s checkout -- ." % _ROOT, 2),
+    (_FOREIGN_DIR, "git -C %s -C %s checkout -- ." % (_ROOT, _FOREIGN_DIR), 0),
+    (_FOREIGN_DIR, "git --git-dir=%s/.git checkout -- ." % _ROOT, 2),
+    (_FOREIGN_DIR, "git --git-dir %s/.git checkout -- ." % _ROOT, 2),
+    (_FOREIGN_DIR, "git --work-tree %s checkout -- ." % _ROOT, 2),
+    (_FOREIGN_DIR, "git -c a.b=c -C %s checkout -- ." % _ROOT, 2),
+    (_FOREIGN_DIR, "git -c a.b=c -C %s checkout -- ." % _FOREIGN_DIR, 0),
+    (_FOREIGN_DIR, "git -C %s/.. reset --hard" % _LINK, 2),
+    (_FOREIGN_DIR, "git -C %s -C into-checkout/.. reset --hard" % _FOREIGN_DIR, 2),
 ]
 
 

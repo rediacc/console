@@ -23,6 +23,7 @@ BRANCH = "0101-1"
 WL_GIT_REL = ".claude/hooks/stop/wl_git.py"
 STANDDOWN_MARK = "would rebase the main checkout onto"
 DIRT_MARK = "would start over uncommitted tracked work"
+BLIND_MARK = "points git at a tree this guard does not read"
 
 
 def _env(project=None):
@@ -96,6 +97,8 @@ def build(base):
     git(repo, "worktree", "add", "-q", "--detach", str(linked))
     if git(repo, "status", "--porcelain") or git(linked, "status", "--porcelain"):
         raise SystemExit("the fixture trees are not clean")
+    # A link into the main checkout from outside it: `git -C <link>/..` is a chdir(2), so it lands in the checkout itself, while `cd <link>/..` is bash's logical step back to `base`.
+    os.symlink(str(repo / "src"), str(base / "link"))
     return repo, linked
 
 
@@ -206,6 +209,79 @@ def rows_hold(base):
             "",
         ),
         ("CONTROL: the linked tree is never probed", "git rebase origin/old", linked, False, 0, ""),
+        # WHERE GIT RUNS, read the way git reads its global options (class sweep of the release-guard `-C` fix, 2026-12-02): the `-C` options chain, an absolute one restarting the path, and each is a chdir(2), so `<link>/..` is the link target's parent. `--git-dir` and `--work-tree`, either spelling, move git to a tree the guard does not read and are refused as blind (`_blind`).
+        (
+            "a -C chain into the main checkout",
+            "git -C %s -C console rebase origin/main" % base,
+            repo,
+            True,
+            2,
+            DIRT_MARK,
+        ),
+        (
+            "a -C through a link and its .. (the kernel's step)",
+            "git -C %s/link/.. rebase origin/main" % base,
+            repo,
+            True,
+            2,
+            DIRT_MARK,
+        ),
+        (
+            "a -C chain whose last step climbs a link",
+            "git -C %s -C link/.. rebase origin/main" % base,
+            repo,
+            True,
+            2,
+            DIRT_MARK,
+        ),
+        (
+            "--git-dir=<dir> before the verb",
+            "git --git-dir=%s/.git rebase origin/main" % repo,
+            repo,
+            False,
+            2,
+            BLIND_MARK,
+        ),
+        (
+            "--git-dir <dir> before the verb",
+            "git --git-dir %s/.git rebase origin/main" % repo,
+            repo,
+            False,
+            2,
+            BLIND_MARK,
+        ),
+        (
+            "--work-tree <dir> before the verb",
+            "git --work-tree %s rebase origin/main" % repo,
+            repo,
+            False,
+            2,
+            BLIND_MARK,
+        ),
+        (
+            "-c key=val with a -C chain onto the old base",
+            "git -c a.b=c -C / -C %s rebase origin/old" % repo,
+            repo,
+            False,
+            2,
+            STANDDOWN_MARK,
+        ),
+        (
+            "CONTROL: an absolute -C restarts the chain outside",
+            "git -C %s -C %s rebase origin/main" % (repo, base),
+            repo,
+            True,
+            0,
+            "",
+        ),
+        (
+            "CONTROL: bash's cd steps back from the link by text",
+            "cd %s/link/.. && git rebase origin/main" % base,
+            repo,
+            True,
+            0,
+            "",
+        ),
     ]
     failures = 0
     for label, cmd, tree, dirty, want, mark in rows:

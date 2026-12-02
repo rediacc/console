@@ -27,8 +27,8 @@ import shlex
 import urllib.parse
 
 from rediacc_hooks import commit_policy, hookio, shellscan
+from rediacc_hooks.guards import _git_target, tables
 from rediacc_hooks.guards import block_worktree_add as programs
-from rediacc_hooks.guards import tables
 
 __getattr__ = tables("block_origin_clone", "EDGE_CASES", "_CONSOLE", "_GHO", "_MIRROR", "_RENET")
 
@@ -423,14 +423,39 @@ def _judge(word, directory, world, hops=0, parts_of=url_parts):
     return None
 
 
-def _rewrite(source, before_verb):
-    """`source` under the `-c url.<base>.insteadOf=<prefix>` the command line sets."""
-    for k, word in enumerate(before_verb[:-1]):
-        if word == "-c":
-            found = INSTEAD_OF.match(before_verb[k + 1])
-            if found and source.startswith(found.group(2)):
-                return found.group(1) + source[len(found.group(2)) :]
-    return source
+def _rewrite(source, before_verb, env=None):
+    """`source` under the `url.<base>.insteadOf=<prefix>` rules the command line sets, read the way git applies them: from `-c` and from `--config-env` (both spellings, the prefix read from the named variable in the run's environment or the hook's), and the LONGEST matching prefix wins wherever it stands. Until 2026-12-02 the first `-c` whose prefix matched won and `--config-env` was not read, so `git -c url.X.insteadOf=z -c url.<ours>.insteadOf=zz/ clone zz/console.git` and `V=zz/ git --config-env=url.<ours>.insteadOf=V clone zz/console.git` were admitted."""
+    rules = []
+    k = 0
+    while k < len(before_verb):
+        word = before_verb[k]
+        setting = None
+        if word in ("-c", "--config-env") and k + 1 < len(before_verb):
+            setting = before_verb[k + 1]
+            k += 2
+        elif word.startswith("--config-env="):
+            setting = word.split("=", 1)[1]
+            k += 1
+        elif word in _git_target.VALUE_OPTS:
+            k += 2
+            continue
+        else:
+            k += 1
+            continue
+        found = INSTEAD_OF.match(setting)
+        if not found:
+            continue
+        prefix = found.group(2)
+        if word.startswith("--config-env"):
+            prefix = (env or {}).get(prefix, os.environ.get(prefix))
+            if prefix is None:
+                continue
+        rules.append((found.group(1), prefix))
+    best = None
+    for base, prefix in rules:
+        if source.startswith(prefix) and (best is None or len(prefix) > len(best[1])):
+            best = (base, prefix)
+    return best[0] + source[len(best[1]) :] if best else source
 
 
 def _fed_words(run_):
@@ -483,7 +508,7 @@ def _judge_git(run_, world, inits):
     if verb == "clone":
         before = words[:verb_at]
         source = clone_source(after)
-        candidates = ([_rewrite(source, before)] if source else []) + _fed_words(run_)
+        candidates = ([_rewrite(source, before, run_.env)] if source else []) + _fed_words(run_)
         for candidate in candidates:
             why = _judge(candidate, directory, world)
             if why:

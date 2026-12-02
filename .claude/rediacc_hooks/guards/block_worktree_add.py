@@ -31,7 +31,7 @@ import zipfile
 from typing import Any
 
 from rediacc_hooks import commit_policy, hookio, shellscan
-from rediacc_hooks.guards import _repo_scope, tables
+from rediacc_hooks.guards import _git_target, _repo_scope, tables
 
 __getattr__ = tables("block_worktree_add", "EDGE_CASES")
 
@@ -193,13 +193,14 @@ def runs_lease_verb(cmd):
             continue
         # A variable the walk knows a literal for is the word bash runs (#3dc774ff): `w=worktree; git $w remove .claude/worktrees/x` and `v=remove; git worktree $v ...` ran with rc 0 before.
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
-        at, where = shellscan._git_verb_at(argv)
+        at, _ = shellscan._git_verb_at(argv)
         if at is None or argv[at] != "worktree":
             continue
         args = argv[at + 1 :]
         if not args or args[0] not in LEASE_VERBS:
             continue
-        here = os.path.join(run_.cwd or "", where)
+        # Each `-C` is a chdir(2), so a `<link>/..` lands where the kernel steps (`_git_target.place`).
+        here = _git_target.place(run_.cwd or "", argv[:at])
         if LEASE_PATH.search(os.path.normpath(here or ".")):
             return True
         if names is None:
@@ -253,13 +254,13 @@ def runs_landing_verb(cmd, base, landings, same_store=None):
         if run_.name.rsplit("/", 1)[-1] != "git":
             continue
         argv = [_with_assigned_values(run_, w) for w in run_.argv]
-        at, where = shellscan._git_verb_at(argv)
+        at, _ = shellscan._git_verb_at(argv)
         if at is None or argv[at] != "worktree":
             continue
         args = argv[at + 1 :]
         if not args or args[0] not in LEASE_VERBS:
             continue
-        here = os.path.join(base, run_.cwd or "", where)
+        here = _git_target.place(_git_target.land(base, run_.cwd or ""), argv[:at])
         # git also takes its repository from GIT_DIR / GIT_COMMON_DIR / GIT_WORK_TREE and --git-dir / --work-tree (an assignment, an export earlier in the command, or an option), which `here` cannot see; a command naming any of them is not placed elsewhere, so the bare-name refusal applies (review c6f3f605.1).
         redirected = bool(_GIT_REPO_REDIRECT.search(cmd))
         bare = same_store is None or redirected or same_store(here)

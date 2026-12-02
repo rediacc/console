@@ -103,6 +103,10 @@ OLD_CLONE = _repo("old-clone", origin=CONSOLE)
 OLD_LOCAL = _repo("old-local", origin=ROOT)
 # git reads an existing directory as a path before a colon as a host.
 _repo("%s:%s" % (GH_HOST, wellknown.GH_REPO))
+# A link to the store of a tree with our origin: `<link>/..` is that tree to chdir(2), and the link's own directory to text.
+(TMP / "links").mkdir()
+LINK_TO_OLD = str(TMP / "links" / "to-old")
+os.symlink(os.path.join(OLD_CLONE, ".git"), LINK_TO_OLD)
 EMPTY_DIR = TMP / "scripts"
 EMPTY_DIR.mkdir()
 X = str(TMP / "x")
@@ -293,11 +297,34 @@ REFUSED = [
     ("a local tree with our origin", "git clone %s /tmp/y" % OLD_CLONE),
     ("a local tree cloned from the checkout", "git clone %s /tmp/y" % OLD_LOCAL),
     ("a fetch of a named remote that is ours", "git -C %s fetch origin" % OLD_CLONE),
+    # WHERE GIT RUNS AND WHAT IT FETCHES, read the way git reads its global options (class sweep of the release-guard `-C` fix, 2026-12-02): the `-C` options chain, each a chdir(2) that resolves `<link>/..` on disk, `--git-dir` in either spelling names the repository (`_git_dir_of`), and the `url.<base>.insteadOf` rules come from `-c` and `--config-env` alike, the longest prefix winning (`_rewrite`).
+    ("a -C chain into a tree with our origin", "git -C %s -C old-clone fetch origin" % TMP),
+    ("a -C through a link and its ..", "git -C %s/.. fetch origin" % LINK_TO_OLD),
+    ("--git-dir <dir> fetch", "git --git-dir /tmp/x/.git fetch %s" % CONSOLE),
+    ("--git-dir= of a tree with our origin", "git --git-dir=%s/.git fetch origin" % OLD_CLONE),
+    (
+        "the longest insteadOf prefix wins",
+        "git -c url.https://example.invalid/.insteadOf=g -c url.<GHO>/.insteadOf=gh: clone gh:<GH> /x",
+    ),
+    (
+        "a rewrite by --config-env=",
+        "V=gh: git --config-env=url.<GHO>/.insteadOf=V clone gh:<GH> /x",
+    ),
+    ("a rewrite by --config-env", "V=gh: git --config-env url.<GHO>/.insteadOf=V clone gh:<GH> /x"),
 ]
 
 ALLOWED = [
     # Sources with no origin of ours.
     ("a missing fixture path", "git clone /tmp/fixture /tmp/y"),
+    (
+        "a longer foreign insteadOf prefix wins",
+        "git -c url.<GHO>/.insteadOf=gh: -c url.https://example.invalid/x.insteadOf=gh:<GH> clone gh:<GH> /x",
+    ),
+    (
+        "an absolute -C restarts the chain",
+        "git -C %s -C %s fetch origin" % (OLD_CLONE, FIXTURE_FOREIGN),
+    ),
+    ("--work-tree leaves the repository in place", "git --work-tree /tmp/x fetch %s" % CONSOLE),
     ("a real fixture", "git clone %s /tmp/y" % FIXTURE),
     ("a real fixture with a foreign origin", "git clone %s /tmp/y" % FIXTURE_FOREIGN),
     ("a fixture into this checkout", "git clone %s private/zz-probe" % FIXTURE),

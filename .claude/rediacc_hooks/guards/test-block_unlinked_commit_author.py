@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Control harness for block_unlinked_commit_author: the identity a commit is judged by is the one git resolves for that commit, read through the commit's own global options.
+
+    python3 .claude/rediacc_hooks/guards/test-block_unlinked_commit_author.py    rc 0, one line per row
+
+WHAT IT BUILDS. A fixture checkout (the guard's CLAUDE_PROJECT_DIR) whose global configuration carries a linked address, a nested repository `side` whose local configuration carries an unlinked one, a link from outside the checkout into `side`, and an identity file naming the linked address alone. Each row drives the live guard through the real dispatcher process, so check:ci-guard-mutations' redirect reaches the planted copy.
+
+WHY THESE ROWS (class sweep of the release-guard `-C` fix, 2026-12-02). Measured through the dispatcher before `_replays`, each rc 0: `-c USER.EMAIL=<x>` (git folds a key's case), `-c author.email=<x>`, `-c committer.email=<x>`, `--config-env=user.email=<VAR>`, a `--git-dir`/`--work-tree` commit into `side` (its identity was read from the checkout's configuration), and `git -C <link>/..` into `side` (the scope read the link's own directory as a scratch place). The release guard's three shapes (a `-C` chain, `--git-dir=<dir>`, `--work-tree <dir>`) are among them, with the controls that keep a linked identity admitted.
+
+THE DEFECT. Dropping the `--author` arm (`DEFECT`) admits the `--author` row.
+"""
+
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+DISPATCH = str(HERE.parent / "dispatch.py")
+STEM = "block_unlinked_commit_author"
+LINKED = "fixture@example.invalid"
+UNLINKED = "stranger@example.invalid"
+MARK = "is not linked to a GitHub account"
+
+
+def _env(base, project=None):
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith("GIT_") and k not in ("COMMIT_POLICY_OK", "EMAIL")
+    }
+    env.update(
+        {
+            "GIT_CONFIG_GLOBAL": str(base / "global.gitconfig"),
+            "GIT_CONFIG_SYSTEM": "/dev/null",
+            "COMMIT_IDENTITY_FILE": str(base / "commit-identity.json"),
+        }
+    )
+    env.pop("CLAUDE_PROJECT_DIR", None)
+    if project is not None:
+        env["CLAUDE_PROJECT_DIR"] = str(project)
+    # Re-applied after the scrub above: check:ci-guard-mutations hands the planted copy through these.
+    for key in ("GUARD_MUTANT_TARGET", "GUARD_MUTANT_SOURCE", "GUARD_MUTANT_LOG"):
+        if key in os.environ:
+            env[key] = os.environ[key]
+    return env
+
+
+def git(base, repo, *args):
+    proc = subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True,
+        text=True,
+        env=_env(base),
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise SystemExit("fixture git %s: rc=%d %s" % (args, proc.returncode, proc.stderr))
+    return proc.stdout.strip()
+
+
+def build(base):
+    (base / "global.gitconfig").write_text(
+        "[user]\n\tname = Fixture\n\temail = %s\n" % LINKED, encoding="utf-8"
+    )
+    identity = {"identities": [{"id": 1, "login": "fixture", "emails": [LINKED]}]}
+    (base / "commit-identity.json").write_text(json.dumps(identity), encoding="utf-8")
+    project = base / "console"
+    project.mkdir()
+    git(base, project, "init", "-q")
+    side = project / "side"
+    (side / "sub").mkdir(parents=True)
+    git(base, side, "init", "-q")
+    git(base, side, "config", "user.email", UNLINKED)
+    outside = base / "outside"
+    outside.mkdir()
+    os.symlink(str(side / "sub"), str(outside / "link"))
+    return project, outside
+
+
+def guard(base, cmd, project):
+    proc = subprocess.run(
+        [sys.executable, DISPATCH, STEM],
+        input=json.dumps(
+            {"tool_name": "Bash", "cwd": str(project), "tool_input": {"command": cmd}}
+        ),
+        capture_output=True,
+        text=True,
+        cwd=str(project),
+        env=_env(base, project),
+        check=False,
+        timeout=120,
+    )
+    return proc.returncode, proc.stderr
+
+
+def rows_hold(base):
+    project, outside = build(base)
+    bad = UNLINKED
+    # (label, command, want rc)
+    rows = [
+        ("-c user.email", "git -c user.email=%s commit -m x" % bad, 2),
+        ("-c USER.EMAIL, the key's case folded", "git -c USER.EMAIL=%s commit -m x" % bad, 2),
+        ("-c author.email", "git -c author.email=%s commit -m x" % bad, 2),
+        ("-c committer.email", "git -c committer.email=%s commit -m x" % bad, 2),
+        ("--config-env=", "V=%s git --config-env=user.email=V commit -m x" % bad, 2),
+        (
+            "--config-env, the separate spelling",
+            "V=%s git --config-env user.email=V commit -m x" % bad,
+            2,
+        ),
+        ("--author", 'git commit --author="S <%s>" -m x' % bad, 2),
+        ("a -C chain into side", "git -C / -C %s/side commit -m x" % project, 2),
+        (
+            "--git-dir= and --work-tree= into side",
+            "git --git-dir=side/.git --work-tree=side commit -m x",
+            2,
+        ),
+        (
+            "--git-dir and --work-tree into side",
+            "git --git-dir side/.git --work-tree side commit -m x",
+            2,
+        ),
+        ("a -C through a link and its ..", "git -C %s/link/.. commit -m x" % outside, 2),
+        ("-c beside a -C chain", "git -C side -C .. -c author.email=%s commit -m x" % bad, 2),
+        ("CONTROL: a plain commit", "git commit -m x", 0),
+        ("CONTROL: -c author.email linked", "git -c author.email=%s commit -m x" % LINKED, 0),
+        ("CONTROL: --work-tree <dir> keeps this repository", "git --work-tree side commit -m x", 0),
+        (
+            "CONTROL: an absolute -C restarts the chain here",
+            "git -C side -C %s commit -m x" % project,
+            0,
+        ),
+        (
+            "CONTROL: bash's cd steps back from the link by text",
+            "cd %s/link/.. && git -C %s commit -m x" % (outside, project),
+            0,
+        ),
+    ]
+    failures = 0
+    for label, cmd, want in rows:
+        rc, err = guard(base, cmd, project)
+        ok = rc == want and (want == 0 or MARK in err)
+        failures += not ok
+        print("%s  %-52s rc=%d want=%d" % ("ok  " if ok else "FAIL", label, rc, want))
+        if not ok:
+            print("    %s" % "\n    ".join(err.strip().splitlines()[:4]))
+    if failures:
+        print("%d of %d rows failed" % (failures, len(rows)))
+        return 1
+    print(
+        "all %d rows hold (%d refusals, %d controls)"
+        % (len(rows), sum(r[2] == 2 for r in rows), sum(r[2] == 0 for r in rows))
+    )
+    return 0
+
+
+def main():
+    # Under the TMPDIR the suite is given, and removed whatever the rows answer: check:ci-guard-mutations refuses a pristine run that leaves an entry there.
+    base = pathlib.Path(tempfile.mkdtemp(prefix="guard-unlinked-author-")).resolve()
+    try:
+        rc = rows_hold(base)
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+    if base.exists():
+        print("FAIL the fixture directory %s could not be removed" % base, file=sys.stderr)
+        return 1
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main())

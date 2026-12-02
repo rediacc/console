@@ -36,7 +36,7 @@ import pathlib
 import re
 
 from rediacc_hooks import commit_policy, hookio, shellscan
-from rediacc_hooks.guards import _repo_scope, tables
+from rediacc_hooks.guards import _git_target, _repo_scope, tables
 
 __getattr__ = tables("block_unlinked_commit_author", "EDGE_CASES")
 
@@ -74,8 +74,8 @@ def _sed_ident(text):
     return hookio._command_substitution(hookio._grep_out(out))
 
 
-def _resolve(which, target, cflags, env_overrides):
-    """`env <overrides> git -C <target> <-c flags> var <which>`, then the sed.
+def _resolve(which, target, cflags, env_overrides, replay=None):
+    """`env <overrides> git -C <target> <-c flags> var <which>`, then the sed; with a `replay` (`_replays`), `git -C <its directory> <its options> var <which>` in its environment instead.
 
     A command substitution, so a git failure is an empty answer rather than an error: the caller's next test is `[ -z "$AUTHOR_EMAIL" ]`, which is the "git cannot resolve an author identity" refusal.
     """
@@ -83,15 +83,51 @@ def _resolve(which, target, cflags, env_overrides):
     for pair in env_overrides:
         key, _, value = pair.partition("=")
         env[key] = value
-    argv = ["git", "-C", target]
-    for kv in cflags:
-        argv.extend(["-c", kv])
+    if replay is not None:
+        start, options, run_env = replay
+        env.update(run_env)
+        argv = ["git", "-C", start, *options]
+    else:
+        argv = ["git", "-C", target]
+        for kv in cflags:
+            argv.extend(["-c", kv])
     argv.extend(["var", which])
     try:
         proc = hookio.run(argv, capture_output=True, check=False, env=env)
     except OSError:
         return ""
     return _sed_ident(proc.stdout.decode("utf-8", "surrogateescape"))
+
+
+# THE OPTIONS A COMMIT'S IDENTITY HANGS ON, replayed to `git var` as the commit spells them (class sweep of the release-guard `-C` fix, 2026-12-02). The text reading below sees only `-c user.email=` in that spelling, so `-c USER.EMAIL=<x>` (git folds the key's case), `-c author.email=<x>`, `-c committer.email=<x>` and `--config-env=user.email=<VAR>` each committed under an unlinked address with rc 0, and a `--git-dir`/`--work-tree` commit had its identity read from this checkout's configuration instead of the repository it names. Every `-C`, `-c`, `--config-env`, `--git-dir` and `--work-tree` is kept in order, both spellings, with `--bare`; the rest (a pager, `--help`, `--exec-path`) cannot change an identity and is dropped.
+REPLAYED_VALUE = ("-C", "-c", "--config-env", "--git-dir", "--work-tree")
+REPLAYED_ATTACHED = ("--config-env=", "--git-dir=", "--work-tree=")
+REPLAYED_FLAGS = ("--bare",)
+
+
+def _replays(cmd, base):
+    """`[(directory, options, environment)]`, one per `git commit` the walk places, for `_resolve`: the directory its `cd` leaves it in (`base` after a `cd` that cannot happen), the identity options of `REPLAYED_VALUE`, and the variables assigned on the run. Empty when the walk places none or a word is not known before the command runs, and the text reading then judges alone."""
+    out = []
+    for run_ in commit_policy.git_runs(cmd, "commit"):
+        argv = run_.xargv if run_.xargv is not None else run_.argv
+        globs, _sub, _rest = commit_policy.git_split(argv)
+        run_env = dict(run_.env or {})
+        if any(_repo_scope.unknown_word(w) for w in [*globs, *run_env.values(), run_.cwd or ""]):
+            return []
+        options = []
+        k = 0
+        while k < len(globs):
+            word = globs[k]
+            if word in REPLAYED_VALUE and k + 1 < len(globs):
+                options.extend(globs[k : k + 2])
+                k += 2
+                continue
+            if word.startswith(REPLAYED_ATTACHED) or word in REPLAYED_FLAGS:
+                options.append(word)
+            k += 2 if word in _git_target.VALUE_OPTS else 1
+        start = _git_target.land(base, run_.cwd or "")
+        out.append((start if os.path.isdir(start) else base, options, run_env))
+    return out
 
 
 def _allowed(email, identity):
@@ -177,8 +213,15 @@ def run(ev):
     cflags = [kv for kv in cflags if kv != ""]
     env_overrides = [kv for kv in hookio.grep_o(ENV_FLAG, pre) if kv != ""]
 
-    author_email = _resolve("GIT_AUTHOR_IDENT", target, cflags, env_overrides)
-    committer_email = _resolve("GIT_COMMITTER_IDENT", target, cflags, env_overrides)
+    # One identity pair per walked commit, each asked of git as that commit runs (`_replays`); the text reading answers when the walk places none.
+    replays = _replays(cmd, ev.field("cwd") or root) or [None]
+    pairs = [
+        [
+            _resolve("GIT_AUTHOR_IDENT", target, cflags, env_overrides, replay),
+            _resolve("GIT_COMMITTER_IDENT", target, cflags, env_overrides, replay),
+        ]
+        for replay in replays
+    ]
 
     # --author= wins for the author field, and getting at it took two corrections.
     #
@@ -220,9 +263,10 @@ def run(ev):
                 printed.append(m2.group(1))
         override = printed[0] if printed else ""
     if override:
-        author_email = override
+        for pair in pairs:
+            pair[0] = override
 
-    if author_email == "":
+    if any(pair[0] == "" for pair in pairs):
         ev.warn("BLOCKED: git cannot resolve an author identity for this commit.")
         ev.warn("")
         ev.warn("It would be attributed to a guessed user@hostname, which is the same defect")
@@ -237,7 +281,9 @@ def run(ev):
         # `jq -e ... >/dev/null 2>&1` on an unreadable or malformed file exits non-zero, which the bash reads as "not allowed".
         identity = None
 
-    for field, email in (("author", author_email), ("committer", committer_email)):
+    for field, email in (
+        (field, pair[k]) for pair in pairs for k, field in enumerate(("author", "committer"))
+    ):
         if email == "":
             continue
         # Bot addresses attribute on GitHub and are never this guard's business. NOT hookio.case_glob: its `_glob_to_re` reads a bracketed literal like `[bot]` as a character class, so `*[bot]@users.noreply.github.com` never matches the literal string it names. The oracle avoids this because a quoted `case` pattern has no bracket semantics -- `*'[bot]@users.noreply.github.com'`
