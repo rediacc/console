@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 33
 language: it
-sourceHash: "bc882e94bf1ac3ef"
+sourceHash: "e8392230e28c66f1"
 sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
@@ -141,6 +141,9 @@ Ogni grant consente 60 chiamate al minuto e 5 chiamate in corso contemporaneamen
 
 | Strumento | Distruttivo | Descrizione |
 |---|---|---|
+| `advisory_check` | no | Esegue la sonda di un avviso su ogni container in esecuzione dei repository indicati (su tutti i repository della configurazione se non ne è indicato nessuno) e stampa un verdetto per container: `exposed`, `vulnerable-unreachable`, `unaffected` o `unknown`. |
+| `advisory_list` | no | Elenca gli avvisi curati del feed firmato del server dell'account e dei file di feed importati con rdc advisory import. |
+| `advisory_show` | no | Mostra un avviso curato: gravità, il flag KEV, gli id delle fonti, i componenti, la specifica della sonda e la sua pubblicazione. |
 | `backup_browse` | no | Elenca i file contenuti in un repository. |
 | `backup_cancel` | no | Annulla un backup in esecuzione su una macchina remota. |
 | `backup_check` | no | Verifica che uno snapshot archiviato si apra con la passphrase, ripristinando un file. |

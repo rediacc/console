@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 33
 language: es
-sourceHash: "bc882e94bf1ac3ef"
+sourceHash: "e8392230e28c66f1"
 sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
@@ -141,6 +141,9 @@ Cada grant admite 60 llamadas por minuto y 5 llamadas en curso a la vez. Una lla
 
 | Herramienta | Destructiva | Descripción |
 |---|---|---|
+| `advisory_check` | no | Ejecuta la sonda de un aviso en cada contenedor en ejecución de los repositorios indicados (en todos los repositorios de la configuración si no se indica ninguno) e imprime un veredicto por contenedor: `exposed`, `vulnerable-unreachable`, `unaffected` o `unknown`. |
+| `advisory_list` | no | Lista los avisos seleccionados del feed firmado del servidor de cuentas y de los archivos de feed importados con rdc advisory import. |
+| `advisory_show` | no | Muestra un aviso seleccionado: gravedad, la marca KEV, los identificadores de origen, los componentes, la especificación de la sonda y su publicación. |
 | `backup_browse` | no | Lista los archivos que contiene un repositorio. |
 | `backup_cancel` | no | Cancela una copia de seguridad en curso en una máquina remota. |
 | `backup_check` | no | Comprueba que una instantánea almacenada se abre con la frase de contraseña, restaurando un archivo. |

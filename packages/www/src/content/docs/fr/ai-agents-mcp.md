@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 33
 language: fr
-sourceHash: "bc882e94bf1ac3ef"
+sourceHash: "e8392230e28c66f1"
 sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
@@ -141,6 +141,9 @@ Chaque grant autorise 60 appels par minute et 5 appels simultanés. Un appel au-
 
 | Outil | Destructif | Description |
 |---|---|---|
+| `advisory_check` | non | Exécuter la sonde d'un avis sur chaque conteneur en cours d'exécution des dépôts nommés (sur tous les dépôts de la configuration si aucun n'est nommé) et afficher un verdict par conteneur : `exposed`, `vulnerable-unreachable`, `unaffected` ou `unknown`. |
+| `advisory_list` | non | Lister les avis sélectionnés du flux signé du serveur de compte et des fichiers de flux importés avec rdc advisory import. |
+| `advisory_show` | non | Afficher un avis sélectionné : gravité, indicateur KEV, identifiants de source, composants, spécification de la sonde et sa publication. |
 | `backup_browse` | non | Lister les fichiers que contient un dépôt. |
 | `backup_cancel` | non | Annuler une sauvegarde en cours sur une machine distante. |
 | `backup_check` | non | Vérifier qu'un instantané stocké s'ouvre avec la phrase secrète, en restaurant un fichier. |

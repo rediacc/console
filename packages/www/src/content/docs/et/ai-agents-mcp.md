@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 33
 language: et
-sourceHash: "bc882e94bf1ac3ef"
+sourceHash: "e8392230e28c66f1"
 sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
@@ -141,6 +141,9 @@ Iga grant lubab 60 kutset minutis ja 5 samaaegset kutset. Kutse, mis ületab kum
 
 | Tööriist | Hävitav | Kirjeldus |
 |---|---|---|
+| `advisory_check` | ei | Käivitab nõuande sondi nimetatud repositooriumide igas töötavas konteineris (kui ühtegi pole nimetatud, siis konfiguratsiooni kõigis repositooriumides) ja väljastab iga konteineri kohta ühe otsuse: `exposed`, `vulnerable-unreachable`, `unaffected` või `unknown`. |
+| `advisory_list` | ei | Loetleb kontoserveri allkirjastatud voo ja käsuga rdc advisory import imporditud voofailide kureeritud nõuanded. |
+| `advisory_show` | ei | Näitab üht kureeritud nõuannet: raskusaste, KEV-lipp, allikate ID-d, komponendid, sondi kirjeldus ja selle avaldamine. |
 | `backup_browse` | ei | Loetleb repositooriumi sisalduvad failid. |
 | `backup_cancel` | ei | Tühistab kaugmasinas käimasoleva varundamise. |
 | `backup_check` | ei | Tõestab, et salvestatud hetktõmmis avaneb parooliga, taastades ühe faili. |

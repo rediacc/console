@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 33
 language: ja
-sourceHash: "bc882e94bf1ac3ef"
+sourceHash: "e8392230e28c66f1"
 sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
@@ -141,6 +141,9 @@ Workerは、PKCE（S256のみ）に対応したOAuth 2.1認可サーバーです
 
 | Tool | 破壊的 | 説明 |
 |---|---|---|
+| `advisory_check` | いいえ | 指定したリポジトリで稼働中の各コンテナに対してアドバイザリのプローブを実行し(指定がなければ設定内の全リポジトリが対象)、コンテナごとに判定を1つ出力します: `exposed`、`vulnerable-unreachable`、`unaffected`、`unknown`のいずれか。 |
+| `advisory_list` | いいえ | アカウントサーバーの署名付きフィードと、rdc advisory importでインポートしたフィードファイルに含まれる厳選アドバイザリを一覧表示します。 |
+| `advisory_show` | いいえ | 厳選アドバイザリを1件表示します(重大度、KEVフラグ、ソースID、コンポーネント、プローブ仕様、公開情報)。 |
 | `backup_browse` | いいえ | リポジトリに含まれるファイルを一覧表示します。 |
 | `backup_cancel` | いいえ | リモートマシンで実行中のバックアップをキャンセルします。 |
 | `backup_check` | いいえ | ファイルを1つリストアして、保存済みスナップショットがパスフレーズで開けることを確認します。 |

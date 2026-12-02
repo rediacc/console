@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 33
 language: pt
-sourceHash: "bc882e94bf1ac3ef"
+sourceHash: "e8392230e28c66f1"
 sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
@@ -141,6 +141,9 @@ Cada grant permite 60 chamadas por minuto e 5 chamadas em simultâneo. Uma chama
 
 | Ferramenta | Destrutiva | Descrição |
 |---|---|---|
+| `advisory_check` | não | Executa a sonda de um aviso em cada contêiner em execução dos repositórios indicados (em todos os repositórios da configuração quando nenhum é indicado) e imprime um veredito por contêiner: `exposed`, `vulnerable-unreachable`, `unaffected` ou `unknown`. |
+| `advisory_list` | não | Lista os avisos selecionados do feed assinado do servidor de contas e dos arquivos de feed importados com rdc advisory import. |
+| `advisory_show` | não | Mostra um aviso selecionado: gravidade, a marca KEV, os ids de origem, os componentes, a especificação da sonda e a sua publicação. |
 | `backup_browse` | não | Lista os arquivos que um repositório contém. |
 | `backup_cancel` | não | Cancela um backup em execução em uma máquina remota. |
 | `backup_check` | não | Comprova que um snapshot armazenado abre com a senha (passphrase), restaurando um arquivo. |

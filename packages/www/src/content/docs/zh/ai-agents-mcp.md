@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 33
 language: zh
-sourceHash: "bc882e94bf1ac3ef"
+sourceHash: "e8392230e28c66f1"
 sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
@@ -141,6 +141,9 @@ Worker 是支持 PKCE（仅 S256）的 OAuth 2.1 授权服务器。客户端通�
 
 | 工具 | 破坏性 | 描述 |
 |---|---|---|
+| `advisory_check` | 否 | 在指定仓库的每个运行中容器上运行公告的探测(未指定时为配置中的所有仓库)，并为每个容器输出一个判定：`exposed`、`vulnerable-unreachable`、`unaffected` 或 `unknown`。 |
+| `advisory_list` | 否 | 列出账户服务器签名源以及通过 rdc advisory import 导入的源文件中的精选公告。 |
+| `advisory_show` | 否 | 显示一条精选公告：严重程度、KEV 标记、来源 ID、组件、探测规格及其发布信息。 |
 | `backup_browse` | 否 | 列出仓库包含的文件。 |
 | `backup_cancel` | 否 | 取消远程机器上正在运行的备份。 |
 | `backup_check` | 否 | 通过恢复一个文件，验证已存储的快照能否用口令打开。 |

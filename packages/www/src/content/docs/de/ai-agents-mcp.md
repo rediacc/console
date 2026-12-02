@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 33
 language: de
-sourceHash: "bc882e94bf1ac3ef"
+sourceHash: "e8392230e28c66f1"
 sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
@@ -141,6 +141,9 @@ Jeder Grant erlaubt 60 Aufrufe pro Minute und 5 gleichzeitig laufende Aufrufe. E
 
 | Tool | Destruktiv | Beschreibung |
 |---|---|---|
+| `advisory_check` | nein | Die Sonde eines Hinweises über jeden laufenden Container der genannten Repositories ausführen (über alle Repositories der Konfiguration, wenn keines genannt ist) und je Container ein Urteil ausgeben: `exposed`, `vulnerable-unreachable`, `unaffected` oder `unknown`. |
+| `advisory_list` | nein | Die kuratierten Hinweise aus dem signierten Feed des Kontoservers und aus den mit rdc advisory import importierten Feed-Dateien auflisten. |
+| `advisory_show` | nein | Einen kuratierten Hinweis anzeigen: Schweregrad, KEV-Kennzeichen, Quell-IDs, Komponenten, die Sondenspezifikation und ihre Veröffentlichung. |
 | `backup_browse` | nein | Die Dateien auflisten, die ein Repository enthält. |
 | `backup_cancel` | nein | Ein laufendes Backup auf einer Remote-Maschine abbrechen. |
 | `backup_check` | nein | Prüfen, dass sich ein gespeicherter Snapshot mit der Passphrase öffnen lässt, indem eine Datei wiederhergestellt wird. |

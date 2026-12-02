@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 33
 language: ko
-sourceHash: "bc882e94bf1ac3ef"
+sourceHash: "e8392230e28c66f1"
 sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
@@ -141,6 +141,9 @@ Worker는 PKCE(S256만 지원)를 쓰는 OAuth 2.1 인증 서버입니다. 클�
 
 | 도구 | 파괴적 | 설명 |
 |---|---|---|
+| `advisory_check` | 아니요 | 지정한 리포지토리에서 실행 중인 모든 컨테이너에 어드바이저리의 프로브를 실행하고(지정하지 않으면 설정의 모든 리포지토리), 컨테이너마다 판정 하나를 출력합니다: `exposed`, `vulnerable-unreachable`, `unaffected`, `unknown` 중 하나. |
+| `advisory_list` | 아니요 | 계정 서버의 서명된 피드와 rdc advisory import로 가져온 피드 파일에 담긴 큐레이션된 어드바이저리를 나열합니다. |
+| `advisory_show` | 아니요 | 큐레이션된 어드바이저리 하나를 표시합니다(심각도, KEV 플래그, 소스 ID, 구성 요소, 프로브 명세, 게시 정보). |
 | `backup_browse` | 아니요 | 리포지토리에 들어 있는 파일을 나열합니다. |
 | `backup_cancel` | 아니요 | 원격 머신에서 실행 중인 백업을 취소합니다. |
 | `backup_check` | 아니요 | 파일 하나를 복원해 저장된 스냅샷이 암호문으로 열리는지 확인합니다. |

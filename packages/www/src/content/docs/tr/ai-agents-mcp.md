@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 33
 language: tr
-sourceHash: "bc882e94bf1ac3ef"
+sourceHash: "e8392230e28c66f1"
 sourceCommit: "73f2f9b5e4c3c9460f189b8c5cf3f10f40ca092b"
 ---
 
@@ -141,6 +141,9 @@ Her grant dakikada 60 çağrıya ve aynı anda 5 devam eden çağrıya izin veri
 
 | Araç | Yıkıcı | Açıklama |
 |---|---|---|
+| `advisory_check` | hayır | Bir bültenin sondasını adı verilen depoların çalışan her konteynerinde çalıştırır (hiçbiri verilmezse yapılandırmadaki tüm depolarda) ve konteyner başına bir karar yazdırır: `exposed`, `vulnerable-unreachable`, `unaffected` ya da `unknown`. |
+| `advisory_list` | hayır | Hesap sunucusunun imzalı akışındaki ve rdc advisory import ile içe aktarılan akış dosyalarındaki seçilmiş bültenleri listeler. |
+| `advisory_show` | hayır | Seçilmiş bir bülteni gösterir: önem derecesi, KEV işareti, kaynak kimlikleri, bileşenler, sonda tanımı ve yayımlanma bilgisi. |
 | `backup_browse` | hayır | Bir deponun içerdiği dosyaları listeler. |
 | `backup_cancel` | hayır | Uzak bir makinede çalışan yedeklemeyi iptal eder. |
 | `backup_check` | hayır | Saklanan bir anlık görüntünün parola ile açılabildiğini, bir dosyayı geri yükleyerek kanıtlar. |
