@@ -169,7 +169,9 @@ describe('runFormResume', () => {
       toolCallId: 'call-1_form0',
       commandLine: expect.stringContaining(MASKED),
     });
-    expect(revoked).toEqual([MASKED_DNS]);
+    // The run's own grant, and the grant of the command the failure stopped, are both withdrawn.
+    expect(revoked).toContainEqual(MASKED_DNS);
+    expect(revoked).toContainEqual(DOMAIN);
   });
 
   it('runs a form once: a second resume runs nothing and says so', async () => {
@@ -207,6 +209,42 @@ describe('runFormResume', () => {
     );
     expect(messages.map((m) => m.role)).toEqual(['assistant', 'tool']);
     expect(JSON.stringify(messages)).not.toContain(SENTINEL);
+  });
+});
+
+describe('every exit of a form resume withdraws the grants (review b481489e.1)', () => {
+  it('a secret handle that is gone refuses the command, runs nothing and withdraws its grant', async () => {
+    let runs = 0;
+    const { host, revoked, events } = setup(() => {
+      runs += 1;
+      return Promise.resolve({ status: 'ok', exitCode: 0, output: 'ran' } satisfies AiToolResult);
+    });
+    // The first handle is good; a second one, for another secret field, is not a live handle.
+    const answered = host.answers.take(PRINCIPAL, 'conv-1', 'call-1');
+    const first = answered?.plan[0];
+    if (!answered || !first) throw new Error('no answered form');
+    host.answers.put(PRINCIPAL, 'conv-1', 'call-1', {
+      ...answered,
+      plan: [
+        { ...first, secrets: [...first.secrets, { field: 'current', handle: 'not-a-handle' }] },
+        ...answered.plan.slice(1),
+      ],
+    });
+    const messages = await runFormResume(
+      { toolCallId: 'call-1', tool: AI_ASK_FORM_TOOL, input: {} },
+      host
+    );
+    expect(runs).toBe(0);
+    expect(events).toEqual([]);
+    expect(JSON.stringify(messages)).toContain('"outcome":"refused"');
+    expect(revoked).toContainEqual(MASKED_DNS);
+    expect(revoked).toContainEqual(DOMAIN);
+  });
+
+  it('a run that throws still withdraws its grant', async () => {
+    const { host, revoked } = setup(() => Promise.reject(new Error('boom')));
+    await runFormResume({ toolCallId: 'call-1', tool: AI_ASK_FORM_TOOL, input: {} }, host);
+    expect(revoked).toContainEqual(MASKED_DNS);
   });
 });
 

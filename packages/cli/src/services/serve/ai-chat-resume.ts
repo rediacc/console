@@ -275,8 +275,21 @@ async function runPlanned(
   index: number,
   planned: PlannedCommand & { masked: AiApprovalCommand }
 ): Promise<AiFormCommandRun> {
-  const { masked } = planned;
-  const entry = getCommand(masked.pathKey) as ContractCommand;
+  try {
+    return await runWithSecrets(host, toolCallId, index, planned);
+  } finally {
+    // Every exit, a refused handle and a throw included, withdraws the grant the submit left.
+    host.revokeGrant(planned.masked);
+  }
+}
+
+/** The secrets of a planned command taken once from their handles, or the refusal of the first that is gone. */
+function takenSecrets(
+  host: FormResumeHost,
+  toolCallId: string,
+  index: number,
+  planned: PlannedCommand & { masked: AiApprovalCommand }
+): Map<string, string> | AiFormCommandRun {
   const values = new Map<string, string>();
   for (const { field, handle } of planned.secrets) {
     const taken = host.forms.takeSecret(handle, {
@@ -285,11 +298,25 @@ async function runPlanned(
       toolCallId,
       command: index,
       field,
-      argv: masked,
+      argv: planned.masked,
     });
     if (!taken.ok) return { outcome: 'refused', why: taken.message };
     values.set(field, taken.value);
   }
+  return values;
+}
+
+/** One planned command run with its secrets, scrubbed; {@link runPlanned} withdraws its grant. */
+async function runWithSecrets(
+  host: FormResumeHost,
+  toolCallId: string,
+  index: number,
+  planned: PlannedCommand & { masked: AiApprovalCommand }
+): Promise<AiFormCommandRun> {
+  const { masked } = planned;
+  const values = takenSecrets(host, toolCallId, index, planned);
+  if (!(values instanceof Map)) return values;
+  const entry = getCommand(masked.pathKey) as ContractCommand;
   const secrets = [...values.values()];
   const scrub = <T>(value: T): T => scrubSecrets(value, secrets);
   const spec = formSpecOf(entry);
@@ -323,8 +350,6 @@ async function runPlanned(
       exitCode: 1,
       output: scrub(error instanceof Error ? error.message : String(error)),
     };
-  } finally {
-    host.revokeGrant(masked);
   }
   host.emit(toolResultEventOf({ toolCallId: subId, output: result }));
   return runOf(result);
@@ -357,6 +382,11 @@ function runOne(
   return runPlanned(host, toolCallId, index, { ...planned, masked });
 }
 
+/** Withdraw the grant of every command of a plan; withdrawing a spent grant changes nothing. */
+function revokeAll(host: FormResumeHost, plan: readonly PlannedCommand[]): void {
+  for (const { masked } of plan) if (masked) host.revokeGrant(masked);
+}
+
 /** Each command of an answered form in order; the first that does not succeed stops the rest. */
 async function runAnswered(
   host: FormResumeHost,
@@ -365,13 +395,18 @@ async function runAnswered(
 ): Promise<AiFormCommandRun[]> {
   const runs: AiFormCommandRun[] = [];
   let going = true;
-  for (const [index, planned] of plan.entries()) {
-    const run =
-      going && !host.abortSignal?.aborted
-        ? await runOne(host, toolCallId, index, planned)
-        : AFTER_FAILURE;
-    if (run.outcome === 'failed' || run.outcome === 'refused') going = false;
-    runs.push(run);
+  try {
+    for (const [index, planned] of plan.entries()) {
+      const run =
+        going && !host.abortSignal?.aborted
+          ? await runOne(host, toolCallId, index, planned)
+          : AFTER_FAILURE;
+      if (run.outcome === 'failed' || run.outcome === 'refused') going = false;
+      runs.push(run);
+    }
+  } finally {
+    // A command the form never reached (after a failure, an abort or a throw) leaves no grant behind.
+    revokeAll(host, plan);
   }
   return runs;
 }
