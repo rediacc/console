@@ -21,7 +21,13 @@ import {
   resolveAaaa,
   resolveWithin,
 } from './connect-helpers.js';
-import { execCommand, execStreaming, openExecSession } from './exec.js';
+import {
+  execCommand,
+  execStreaming,
+  openExecSession,
+  type PipeExecResult,
+  pipeExec,
+} from './exec.js';
 import { fileEntryToFileInfo, statsToFileInfo } from './file-info.js';
 import type { ExecSessionHandle, Ipv6Resolver, SFTPClientConfig } from './types.js';
 
@@ -620,6 +626,14 @@ export class SFTPClient {
     options: { onStderr?: (data: Buffer) => void } = {}
   ): Promise<ExecSessionHandle> {
     return openExecSession(this.requireSsh(), command, options);
+  }
+
+  /**
+   * Run `srcCommand` here and `dstCommand` on `dst`, piping this side's stdout into the other side's stdin through this host.
+   * See `pipeExec` for the failure contract.
+   */
+  async pipeTo(dst: SFTPClient, srcCommand: string, dstCommand: string): Promise<PipeExecResult> {
+    return pipeExec(this.requireSsh(), srcCommand, dst.requireSsh(), dstCommand);
   }
 
   /** The live ssh2 client, or a throw when not connected. */
