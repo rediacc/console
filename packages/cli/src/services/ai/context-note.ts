@@ -187,7 +187,9 @@ function addRepositories(resources: NonNullable<RdcConfig['resources']>, into: S
 function addStores(resources: NonNullable<RdcConfig['resources']>, into: Set<string>): void {
   for (const [name, store] of Object.entries(resources.datastores ?? {})) {
     into.add(name);
-    stringLeaves([store.backend, store.cluster, store.parent], into);
+    // The backend `kind` (`local`, `rbd`) is an enum word, not a name the executor holds.
+    const { kind: _kind, ...backend } = store.backend;
+    stringLeaves([backend, store.cluster, store.parent], into);
   }
   for (const [name, strategy] of Object.entries(resources.backupStrategies ?? {})) {
     into.add(name);
@@ -213,15 +215,19 @@ export function contextNoteNames(config: RdcConfig, principal: ContextNotePrinci
   addKeys(resources.cloudProviders, names);
   addKeys(resources.clusters, names);
   stringLeaves([config.account?.team, config.defaults?.machine], names);
+  // The enum words (`local`, `rbd`) come out of the walk only: a machine, datastore or repository
+  // that is really called `local` stays held, since it was added by name above.
+  const walked = new Set<string>();
   for (const { value, meta } of walkSensitive(config)) {
-    if (meta.kind !== 'public') stringLeaves(value, names);
+    if (meta.kind !== 'public') stringLeaves(value, walked);
   }
+  walked.delete('local');
+  walked.delete('rbd');
+  for (const name of walked) names.add(name);
   stringLeaves(
     [principal.orgId, principal.userId, principal.userEmail, principal.teamId, principal.teamSlug],
     names
   );
-  names.delete('local');
-  names.delete('rbd');
   return [...names].filter((name) => name.trim() !== '');
 }
 

@@ -199,7 +199,10 @@ export const PREFIX_CACHE_CONTROL = { type: 'ephemeral', ttl: '1h' } as const;
 
 /**
  * The top-level marker that caches the conversation up to its last block: five minutes, the gap
- * between the steps of one turn and between the turns of a live chat. With the two prefix markers
+ * between the steps of one turn. Across turns the stored-result ledger rides the last user message
+ * (loop.ts `withLedger`), so the previous turn's last user message loses it and its bytes change:
+ * only what comes before that message, with the tools and the system prompt, can still be read from
+ * the cache on the next turn. With the two prefix markers
  * a request carries three of the four breakpoints Anthropic admits, and the 1h ones come first as
  * Anthropic requires of mixed lifetimes.
  */

@@ -460,7 +460,9 @@ export function turnSystem(model: LanguageModel, text: string): string | SystemM
 
 /**
  * The messages of a turn with the ledger added as the last text block of the last user message,
- * and the system text: the bare prompt, unless no user message exists to carry the ledger.
+ * and the system text: the bare prompt, unless no user message exists to carry the ledger. The
+ * next turn carries its own ledger on its own last user message, so this one's bytes change then
+ * (provider.ts `HISTORY_CACHE_CONTROL`): the history marker hits between the steps of a turn.
  */
 export function withLedger(
   messages: ModelMessage[],

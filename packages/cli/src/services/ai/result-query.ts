@@ -90,18 +90,18 @@ interface Query extends z.infer<typeof ResultQueryInputSchema> {}
 
 type Where = NonNullable<Query['where']>[number];
 
-/** The number a value is written as in full (`72`, `-3.5`, `72%`), or undefined for any other text. */
+/** The number a value is written as, with an optional short unit (`72`, `-3.5`, `72%`, `10 GB`), or undefined for any other text. */
 function numberOf(value: Json | undefined): number | undefined {
   if (typeof value === 'number') return value;
   const text = String(value).trim();
-  return /^-?\d+(\.\d+)?%?$/.test(text) ? Number.parseFloat(text) : undefined;
+  return /^-?\d+(\.\d+)?\s?[A-Za-z%]{0,4}$/.test(text) ? Number.parseFloat(text) : undefined;
 }
 
 function compare(a: Json | undefined, b: Json | undefined): number {
   if (typeof a === 'number' && typeof b === 'number') return a - b;
   const numA = numberOf(a);
   const numB = numberOf(b);
-  // "72%" and "71%" compare as numbers; names and dates ("2026-11-30 03:53:29") compare as text.
+  // "72%", "71%" and "9 GB", "10 GB" compare as numbers; names and dates ("2026-11-30 03:53:29") compare as text.
   if (numA !== undefined && numB !== undefined && typeof b !== 'boolean') return numA - numB;
   return String(a ?? '').localeCompare(String(b ?? ''));
 }

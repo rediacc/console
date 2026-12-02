@@ -191,6 +191,17 @@ describe('contextNoteNames', () => {
     expect(names).not.toContain('local');
   });
 
+  it('keeps a machine really named local, while the local backend kind stays a word', () => {
+    const config = fixtureConfig();
+    config.resources = {
+      ...config.resources,
+      machines: { local: { ip: '10.2.2.2', user: 'deployer', port: 22 } },
+    };
+    const names = contextNoteNames(config, PRINCIPAL);
+    expect(names).toContain('local');
+    expect(contextNoteNames(fixtureConfig(), PRINCIPAL)).not.toContain('local');
+  });
+
   it('matches long names as substrings and short ones as whole tokens, ignoring case', () => {
     expect(namesAny('The ATLAS machine was slow', ['atlas'])).toBe(true);
     expect(namesAny('atlases are maps', ['atlas'])).toBe(true);

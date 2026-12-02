@@ -36,6 +36,9 @@ export function approverCard(questions: readonly AiQuestion[]): AskUserInput {
   }) as AskUserInput;
 }
 
+/** The second option of a strategy card that has only one strategy to offer. */
+export const STOP_OPTION = 'Stop here, change nothing';
+
 /**
  * The strategy card (Design G1): the eligible strategies, recommended first, at most four options;
  * a strategy beyond the fourth stays reachable through the card's own-answer field, named in the
@@ -50,11 +53,17 @@ export function strategyQuestion(eligible: readonly FixStrategy[]): AiQuestion {
       rest.length > 0
         ? `Which strategy should the fix use? Also possible as an own answer: ${rest.join('; ')}.`
         : 'Which strategy should the fix use?',
-    options: shown.map((s) => ({
-      label: `${s.id} ${s.title}`,
-      description: clip(`Data loss ${s.dataLoss.level}: ${s.dataLoss.reason} ${s.notes}`),
-      ...(s.recommended ? { recommended: true } : {}),
-    })),
+    options: [
+      ...shown.map((s) => ({
+        label: `${s.id} ${s.title}`,
+        description: clip(`Data loss ${s.dataLoss.level}: ${s.dataLoss.reason} ${s.notes}`),
+        ...(s.recommended ? { recommended: true } : {}),
+      })),
+      // A card needs two options: with one strategy eligible (only S8) the way out stands beside it.
+      ...(shown.length < 2
+        ? [{ label: STOP_OPTION, description: 'Change nothing and end the fix here.' }]
+        : []),
+    ],
     approver: true,
   };
 }

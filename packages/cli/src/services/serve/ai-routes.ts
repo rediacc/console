@@ -202,24 +202,17 @@ export function registerAiRoutes(
   }
 
   /**
-   * The turn as the caller may send it, its answer to a question card re-read against the card this
-   * executor asked, or the refusal that answers it: a field only the account sets is refused or
-   * dropped from any other caller, an approver card takes the approver role the account attested,
-   * and the model reads the stored card back, never the page's copy (fix-question-cards.ts).
+   * Every answer in the page-supplied history is judged, not only the last: an earlier message
+   * carrying a forged answer would otherwise reach the model unjudged in the same request.
    */
-  function answeredTurn<B extends ChatRequest>(
+  function judgeHistory(
     principal: SessionPrincipal,
-    requested: B
-  ): { body: B } | { refusal: { error: string; code: string }; status: 403 | 422 } {
-    const attested = principal.attested === true;
-    // The fields only the account's own leg sets are screened first (ai-request-schemas.ts).
-    const screened = screenAttestedFields(requested, attested);
-    if ('refusal' in screened) return screened;
-    const { body } = screened;
-    if (!body.messages.some((m) => m.questionAnswer)) return { body };
-    // Every answer in the page-supplied history is judged, not only the last: an earlier message
-    // carrying a forged answer would otherwise reach the model unjudged in the same request.
-    const messages: typeof body.messages = [];
+    body: ChatRequest,
+    attested: boolean
+  ):
+    | { messages: ChatRequest['messages'] }
+    | { refusal: { error: string; code: string }; status: 403 | 422 } {
+    const messages: ChatRequest['messages'] = [];
     for (const m of body.messages) {
       if (!m.questionAnswer) {
         messages.push(m);
@@ -235,7 +228,27 @@ export function registerAiRoutes(
       }
       messages.push({ ...m, questionAnswer: verdict.record });
     }
-    return { body: { ...body, messages } };
+    return { messages };
+  }
+
+  /**
+   * The turn as the caller may send it, its answer to a question card re-read against the card this
+   * executor asked, or the refusal that answers it: a field only the account sets is refused or
+   * dropped from any other caller, an approver card takes the approver role the account attested,
+   * and the model reads the stored card back, never the page's copy (fix-question-cards.ts).
+   */
+  function answeredTurn<B extends ChatRequest>(
+    principal: SessionPrincipal,
+    requested: B
+  ): { body: B } | { refusal: { error: string; code: string }; status: 403 | 422 } {
+    const attested = principal.attested === true;
+    // The fields only the account's own leg sets are screened first (ai-request-schemas.ts).
+    const screened = screenAttestedFields(requested, attested);
+    if ('refusal' in screened) return screened;
+    const { body } = screened;
+    const judged = judgeHistory(principal, body, attested);
+    if ('refusal' in judged) return judged;
+    return { body: { ...body, messages: judged.messages } };
   }
 
   /**

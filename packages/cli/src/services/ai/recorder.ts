@@ -103,7 +103,7 @@ async function readSessionKey(
   try {
     const limit = new Promise<string>((resolve) => {
       timer = setTimeout(
-        () => resolve('the session config key read timed out, so the message cannot be sealed'),
+        () => resolve('the conversation key read timed out, so the message cannot be sealed'),
         timeoutMs
       );
     });

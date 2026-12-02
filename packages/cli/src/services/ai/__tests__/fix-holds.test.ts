@@ -122,6 +122,25 @@ describe('AI_HOLD_DATA_LOSS', () => {
     }
   });
 
+  it('a step the plan lists twice takes the higher data loss, whichever comes first', async () => {
+    const twice: FixPlan = {
+      ...plan,
+      steps: [
+        { ...MERGE, repo: 'shop', dataLoss: 'none' },
+        { ...MERGE, repo: 'shop', dataLoss: 'certain' },
+      ],
+    };
+    const hash = await planHash(twice);
+    const fix = await context({
+      plan: twice,
+      planHash: hash,
+      approval: { ...(await context()).approval!, planHash: hash },
+    });
+    const state = await fixHoldState(fix, { command: MERGE, risk: 'caution' });
+    expect(state.dataLoss).toBe('certain');
+    expect((await holdOf(fix, MERGE, 'caution', { mode: 'ask' }))?.code).toBe(AI_HOLD_DATA_LOSS);
+  });
+
   it('clears on the answered card plus the approval, and only for that step', async () => {
     const fix = await context({ dataLossAnswered: [await fixStepDigest(MERGE)] });
     expect(await holdOf(fix, MERGE, 'caution', { mode: 'ask' })).toBeNull();

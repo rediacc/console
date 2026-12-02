@@ -43,7 +43,9 @@ export function clearedStub(handle: string | undefined, facts: ClearedFacts = {}
   const tail = handle
     ? `; query it with result_query handle ${handle}]`
     : '; run the command again for its rows]';
-  return `${head}. The command really ran; its full output was cleared from context after use to save space${tail}`;
+  // A result_query reads a stored result and runs no contract command, so it states only that the query ran.
+  const ran = facts.tool === 'result_query' ? 'The query really ran' : 'The command really ran';
+  return `${head}. ${ran}; its full output was cleared from context after use to save space${tail}`;
 }
 
 function valueOf(output: unknown): Record<string, unknown> {
@@ -95,6 +97,18 @@ function summaryFenceToken(text: string): string {
 }
 
 /**
+ * A page-supplied command line as one line of the record: line breaks and runs of whitespace
+ * collapse, and a look-alike record opening is defused, so the line cannot break the one-line-per-run
+ * layout or pass as a record line the executor wrote.
+ */
+function oneLineOf(commandLine: string): string {
+  return commandLine
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\[Executor record/gi, '(Executor record');
+}
+
+/**
  * The record in front of an earlier assistant reply that ran commands. The page sends the history
  * as text, so without it a later turn saw the reply's claims with nothing behind them and called
  * them invented (operator report 2026-11-30); the record says the commands really ran, names each
@@ -107,7 +121,8 @@ export function runRecordOf(runs: readonly RanCommand[]): string {
     if (run.ok === undefined) return 'ran';
     return run.ok ? 'succeeded' : 'failed';
   };
-  const lineOf = (run: RanCommand): string => run.commandLine ?? `rdc ${run.pathKey}`;
+  const lineOf = (run: RanCommand): string =>
+    run.commandLine === undefined ? `rdc ${run.pathKey}` : oneLineOf(run.commandLine);
   const lines = runs.map((run) => {
     const outcome = outcomeOf(run);
     const rows = run.rows === undefined ? '' : `, ${run.rows} rows`;
@@ -144,7 +159,7 @@ export function userRunNote(runs: readonly AiUserRun[]): string {
     const outcome = run.ok ? 'succeeded' : 'failed';
     const exit =
       run.exitCode === undefined || run.exitCode === null ? '' : `, exit ${run.exitCode}`;
-    const head = `${run.commandLine} (${outcome}${exit})`;
+    const head = `${oneLineOf(run.commandLine)} (${outcome}${exit})`;
     if (run.output === undefined || run.output === '') return head;
     return `${head}, output:\n${fenceUntrusted(run.output, { limitBytes: USER_RUN_OUTPUT_LIMIT_BYTES }).text}`;
   });

@@ -178,7 +178,10 @@ describe('a background fix task', () => {
     expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('needs_answer');
     // A verdict judged in another conversation, for a card with the same toolCallId, resumes nothing here.
     const elsewhere = new FixQuestionCards();
-    elsewhere.remember('org', 'conv-other', { toolCallId: 'q-strategy', questions: CARD.questions });
+    elsewhere.remember('org', 'conv-other', {
+      toolCallId: 'q-strategy',
+      questions: CARD.questions,
+    });
     const crossed = elsewhere.judge(
       'org',
       'conv-other',

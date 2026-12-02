@@ -7,9 +7,9 @@
  * does not depend on the model obeying it. It fires only when all three hold: the turn called no
  * command, the conversation holds no earlier command result (no run record in the history and no
  * stored result in the ledger), and the reply names resource facts, meaning a count of resources
- * ("17 repositories") or a configured machine or repository name beside a status word ("mail is
- * running"). A conversational answer ("a fork shares its parent's data") names neither, so it
- * passes untouched.
+ * ("17 repositories") or a configured machine or repository name together with a status word
+ * anywhere in the reply ("mail is running", and also "mail is the repo. It is running fine"). A
+ * conversational answer ("a fork shares its parent's data") names neither, so it passes untouched.
  *
  * Firing does not re-prompt: the reply has already streamed to the page, and a second answer under
  * it would read as two replies. The turn ends with a warning card instead, and the stored reply

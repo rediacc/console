@@ -111,6 +111,12 @@ describe('the card builders', () => {
     expect(approverCard([q]).questions).toHaveLength(1);
   });
 
+  it('keeps the strategy card at two options when only S8 is eligible', () => {
+    const q = strategyQuestion(eligibleStrategies(new Set()));
+    expect(q.options.length).toBeGreaterThanOrEqual(2);
+    expect(() => approverCard([q])).not.toThrow();
+  });
+
   it('builds the scope card with every coverage and reads the coverage back', () => {
     const [s1] = eligibleStrategies(new Set(['fixed-image-available']));
     if (!s1) throw new Error('S1 not eligible');

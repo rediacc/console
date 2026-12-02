@@ -44,8 +44,8 @@ export interface ShapedOutput {
 
 /**
  * The bounded summary of one result view: its leading whole lines within
- * {@link AI_RUN_SUMMARY_MAX} characters, with the count of the lines left out. Undefined for an
- * empty view.
+ * {@link AI_RUN_SUMMARY_MAX} characters, with the count of the lines left out; when even the first
+ * line is over the room, that one line is cut mid-line to it. Undefined for an empty view.
  */
 export function runSummaryOf(viewText: string, limit = AI_RUN_SUMMARY_MAX): string | undefined {
   const lines = viewText.split('\n').filter((line) => line.trim() !== '');

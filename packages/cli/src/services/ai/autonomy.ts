@@ -25,8 +25,10 @@
  *   - `AI_HOLD_TEAM_ADMIN`: a grand-repo change or a data-loss step waits until a team admin
  *     approved exactly this plan (an attested approval whose plan hash matches) and the call is one
  *     of the plan's steps; an off-plan production change waits for a revised plan;
- *   - `AI_HOLD_DATA_LOSS`: a step whose data loss is not `none`, and every destructive or grand
- *     call, waits until its own data-loss card was answered by a team admin and the plan approved.
+ *   - `AI_HOLD_DATA_LOSS`: a step whose data loss is not `none`, and an off-plan destructive or
+ *     grand call (read as `possible`), waits until its own data-loss card was answered by a team
+ *     admin and the plan approved; an on-plan grand step the plan marks `none` needs the team
+ *     admin's approval of the plan, not a data-loss card.
  *
  * Neither is cleared by a mode (Skip included), an allowance (`*` included), a grant an approval
  * token left, or an unattended window: {@link UNGRANTABLE_HOLDS} keeps the tool path from spending
@@ -254,6 +256,8 @@ export interface AiFixHoldState {
   teamAdminRequired: boolean;
 }
 
+const DATA_LOSS_RANK: Record<DataLossLevel, number> = { none: 0, possible: 1, certain: 2 };
+
 /**
  * The fix hold state of one call. The plan hash is recomputed from the plan, so a context whose plan
  * was changed after the approval clears nothing; an approval the worker did not attest, or one for
@@ -272,10 +276,16 @@ export async function fixHoldState(
     >
   );
   const digests = await Promise.all(fix.plan.steps.map((step) => fixStepDigest(step)));
-  const index = digests.indexOf(digest);
-  const step = index >= 0 ? fix.plan.steps[index] : undefined;
+  // A plan may list one step twice; the call takes the highest data loss of every step it matches.
+  const matching = fix.plan.steps.filter((_, i) => digests[i] === digest);
+  const step = matching[0];
   const offPlanLoss = call.risk === 'grand' || call.risk === 'destructive' ? 'possible' : 'none';
-  const dataLoss: DataLossLevel = step ? step.dataLoss : offPlanLoss;
+  const dataLoss: DataLossLevel = step
+    ? matching.reduce<DataLossLevel>(
+        (worst, m) => (DATA_LOSS_RANK[m.dataLoss] > DATA_LOSS_RANK[worst] ? m.dataLoss : worst),
+        step.dataLoss
+      )
+    : offPlanLoss;
   const approval = fix.approval;
   const hashHolds =
     approval !== null &&

@@ -236,6 +236,20 @@ function fittingColumns(shape: TableShape, header: string[], options: RenderOpti
   }
 }
 
+/** One row as a tab-separated line, each cell cut at {@link CELL_MAX_CHARS}; `cut` says a cell was. */
+function cutRow(row: Record<string, string>, columns: string[]): { line: string; cut: boolean } {
+  let cut = false;
+  const line = columns
+    .map((c) => {
+      const value = row[c] ?? '';
+      if (value.length <= CELL_MAX_CHARS) return value;
+      cut = true;
+      return `${value.slice(0, CELL_MAX_CHARS)}...`;
+    })
+    .join('\t');
+  return { line, cut };
+}
+
 /**
  * The table text within `budget` tokens: every row when the name-and-state columns fit, columns
  * dropped from the least useful end first, then rows cut, each cut stated with its count.
@@ -253,22 +267,18 @@ export function renderTable(
   }
   // Even the narrowest table is over budget: cut rows, never mid-row.
   const lines: string[] = [];
-  let clipped = false;
+  const cuts: boolean[] = [];
   for (const row of shape.rows) {
     // One row with a very long field must not break the budget: cells are cut.
-    const line = columns
-      .map((c) => {
-        const value = row[c] ?? '';
-        if (value.length <= CELL_MAX_CHARS) return value;
-        clipped = true;
-        return `${value.slice(0, CELL_MAX_CHARS)}...`;
-      })
-      .join('\t');
+    const { line, cut: cutHere } = cutRow(row, columns);
     const candidate = [...header, columns.join('\t'), ...lines, line].join('\n');
     // The range line and the hint after the rows take about 40 tokens.
     if (estimateTokens(candidate) > options.budget - 40 && lines.length > 0) break;
     lines.push(line);
+    cuts.push(cutHere);
   }
+  // Only a row that is shown counts: a row the budget drops cuts nothing the reader sees.
+  const clipped = cuts.some(Boolean);
   const start = options.offset ?? 0;
   const cut = clipped ? ` Long cells are cut at ${CELL_MAX_CHARS} characters.` : '';
   const range = `showing rows ${start + 1}-${start + lines.length} of ${start + shape.rows.length}.${cut}`;
