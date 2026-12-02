@@ -547,12 +547,26 @@ def test_r4_inverse_a_real_landed_sha_beside_a_fabricated_token_is_refused(wl):
     assert state_of(wl, item) == "open"
 
 
+def _plant_plan(wl) -> str:
+    """A plan file holding one open box; the box's sig8 as wl_planrec reads it."""
+    planrec = wlfix.import_wl("wl_planrec")
+    plans = wl.proj / "agent" / "plans"
+    plans.mkdir(parents=True, exist_ok=True)
+    text = "# PLAN-x\n\n## Tasks\n\n- [ ] **X.1** do the first thing in the plan\n"
+    (plans / "PLAN-x.md").write_text(text, encoding="utf-8")
+    boxes = planrec.open_boxes(text)
+    assert boxes, "FIXTURE BROKEN: the plan has no open box"
+    return boxes[0][3]
+
+
 def test_r4_control_a_landed_sha_beside_ids_and_digit_runs_ticks(wl):
     wl.reg_repo()
     item = added(wl)
-    text = "landed %s for #%s, box PLAN-x.md#6f7c12f8, run 20261202 rc=0" % (
+    sig = _plant_plan(wl)
+    text = "landed %s for #%s, box PLAN-x.md#%s, run 20261202 rc=0" % (
         head(wl.proj)[:12],
         item,
+        sig,
     )
     got = wl.cli("--tick", wlfix.ME, item, text)
     assert got.rc == 0, got.err[:400]
@@ -572,4 +586,24 @@ def test_r4_inverse_a_hash_hex_that_is_no_item_id_is_probed(wl):
     wl.reg_repo()
     item = added(wl)
     got = wl.cli("--tick", wlfix.ME, item, "landed %s #deadbee1 rc=0" % head(wl.proj)[:12])
+    assert got.rc != 0, got.out[:300]
+
+
+def test_r4_inverse_a_fabricated_hex_after_md_hash_is_probed(wl):
+    """Review 65c3c101.1: any hex after `.md#` used to be skipped."""
+    wl.reg_repo()
+    item = added(wl)
+    _plant_plan(wl)
+    got = wl.cli(
+        "--tick", wlfix.ME, item, "landed %s PLAN-x.md#0123456789ab rc=0" % head(wl.proj)[:12]
+    )
+    assert got.rc != 0, got.out[:300]
+    assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
+
+
+def test_r4_inverse_an_unknown_8_hex_sig_after_md_hash_is_probed(wl):
+    wl.reg_repo()
+    item = added(wl)
+    _plant_plan(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s PLAN-x.md#deadbee1 rc=0" % head(wl.proj)[:12])
     assert got.rc != 0, got.out[:300]

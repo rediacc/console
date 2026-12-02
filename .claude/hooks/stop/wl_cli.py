@@ -1768,16 +1768,34 @@ def commit_ref_problem(root, text, transcript=None, known_ids=()):
     return None
 
 
+def _plan_sig_named(root, before, tok):
+    """True when `before` ends in `<plan>.md#` and the plan file of that name (under agent/plans, its `_done` or `_removed`) holds a box whose sig is `tok`, open or done."""
+    import wl_planrec as PR
+
+    m = re.search(r"([\w.-]+\.md)#$", before)
+    if not m or "/" in m.group(1):
+        return False
+    for folder in PR.PLAN_FOLDERS:
+        path = os.path.join(str(root), folder, m.group(1))
+        try:
+            with open(path, encoding="utf-8") as fh:
+                plan = fh.read()
+        except OSError:
+            continue
+        return any(b[3] == tok for b in (*PR.open_boxes(plan), *PR.done_boxes(plan)))
+    return False
+
+
 def _bare_sha_problem(root, text, known_ids=()):
-    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated. ("missing", "") when no token qualifies. A plan box sig after `.md#`, a `#<id>` naming an item in `known_ids`, and an all-digit run are not sha candidates. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim."""
+    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated. ("missing", "") when no token qualifies. A real plan box sig after `.md#`, a `#<id>` naming an item in `known_ids`, and an all-digit run are not sha candidates. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim."""
     import wl_git
 
     cands = []
     for m in BARE_SHA_RE.finditer(text or ""):
         tok = m.group(0).lower()
         before = (text or "")[: m.start()]
-        # Not a sha: a plan box sig after `.md#`, and `#<id>` exactly 8 or 12 hex that names an item of the store. Any other `#<hex>` is still probed (review 77dddc25.1).
-        if before.endswith(".md#"):
+        # Not a sha: an 8-hex plan box sig after `<plan>.md#` that the plan file holds (review 65c3c101.1), and `#<id>` exactly 8 or 12 hex that names an item of the store. Any other `#<hex>` is still probed (review 77dddc25.1).
+        if len(tok) == 8 and _plan_sig_named(root, before, tok):
             continue
         if before.endswith("#") and len(tok) in (8, 12) and tok in known_ids:
             continue
