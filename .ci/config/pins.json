@@ -2043,6 +2043,57 @@
       "literals": []
     },
     {
+      "id": "toolchain:sonobuoy",
+      "kind": "leaf",
+      "name": "sonobuoy (CNCF conformance runner, local lab only)",
+      "driver": "toolchain",
+      "source": {
+        "type": "github-release",
+        "repo": "vmware-tanzu/sonobuoy",
+        "tagPrefix": "v"
+      },
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": ".",
+          "file": ".ci/rediacc_ci/ops/k8s_conformance.py",
+          "role": "version",
+          "match": "^SONOBUOY_VERSION = \"(?<value>[^\"]+)\"$",
+          "label": "k8s_conformance.py SONOBUOY_VERSION",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".ci/rediacc_ci/ops/k8s_conformance.py",
+          "role": "sha256:linux-amd64",
+          "match": "^SONOBUOY_SHA256_LINUX_AMD64 = \"(?<value>[0-9a-f]{64})\"$",
+          "label": "k8s_conformance.py SONOBUOY_SHA256_LINUX_AMD64",
+          "asset": "sonobuoy_{version}_linux_amd64.tar.gz",
+          "expect": 1
+        },
+        {
+          "repo": ".",
+          "file": ".ci/rediacc_ci/ops/k8s_conformance.py",
+          "role": "sha256:linux-arm64",
+          "match": "^SONOBUOY_SHA256_LINUX_ARM64 = \"(?<value>[0-9a-f]{64})\"$",
+          "label": "k8s_conformance.py SONOBUOY_SHA256_LINUX_ARM64",
+          "asset": "sonobuoy_{version}_linux_arm64.tar.gz",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
       "id": "toolchain:shfmt",
       "kind": "leaf",
       "name": "shfmt",
