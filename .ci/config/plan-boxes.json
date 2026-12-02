@@ -5013,7 +5013,7 @@
       "folder": "agent/plans",
       "moved_at": "",
       "open": 8,
-      "done": 0,
+      "done": 9,
       "open_sigs": [
         "01c830e9",
         "21e0e6bc",
@@ -5024,7 +5024,17 @@
         "e1fe5ee9",
         "eb2c7e91"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "4e9bbed2",
+        "5a21251b",
+        "763cb4b2",
+        "7ac51121",
+        "84e15b9a",
+        "87f2d008",
+        "9f1d0364",
+        "9fbba32f",
+        "a759b037"
+      ]
     },
     "agent/plans/PLAN-tutorial-rerecord.md": {
       "status": "proposed",
