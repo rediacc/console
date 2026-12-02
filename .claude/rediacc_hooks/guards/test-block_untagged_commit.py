@@ -321,6 +321,8 @@ def two_trees(record=True):
 
 TT_M, TT_L = two_trees()
 NR_M, NR_L = two_trees(record=False)
+TT_L_SUB = TT_L / "sub"
+TT_L_SUB.mkdir()
 _C = 'git -C %s commit -m "feat: x%s" -- a'
 TWO_TREE_CASES = [
     # (name, command, root, cwd, want_blocked, flips under TWO_TREE_DEFECT)
@@ -359,6 +361,23 @@ TWO_TREE_CASES = [
         False,
     ),
     ("no record: no trailer in the sibling tree", _C % (NR_L, ""), NR_M, None, False, False),
+    # A relative `-C` composes from the cwd, as git composes it (class sweep of 2026-12-02): resolved from the root, `..` from `<landing>/sub` left every repository and the commit was admitted unjudged.
+    (
+        "landing root: -C .. from a subdirectory, no trailer",
+        _C % ("..", ""),
+        TT_L,
+        TT_L_SUB,
+        True,
+        False,
+    ),
+    (
+        "CONTROL landing root: -C .. from the root names no repository",
+        _C % ("..", ""),
+        TT_L,
+        None,
+        False,
+        False,
+    ),
 ]
 _TT_NS: dict[str, object] = {}
 for _line in GUARD.read_text(encoding="utf-8").split("\n"):

@@ -867,7 +867,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/guard_cases/block_plan_concurrency.py | (none) | via .claude/hooks/stop/test-always-tier.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_plan_without_depends.py | (none) | via .claude/hooks/stop/wl_plandeps.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_plan_without_tasks.py | (none) | via .claude/rediacc_hooks/guards/block_plan_without_tasks.py | py |
-| .claude/rediacc_hooks/tests/guard_cases/block_pr_freeze_commit.py | (none) | via .claude/rediacc_hooks/guards/block_pr_freeze_commit.py | py |
+| .claude/rediacc_hooks/tests/guard_cases/block_pr_freeze_commit.py | (none) | via .claude/rediacc_hooks/guards/_repo_scope.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_premature_ready.py | (none) | via .claude/rediacc_hooks/guards/block_premature_ready.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_prose_style_commit.py | (none) | via .claude/hooks/context/stop-hook-edit-check.py | py |
 | .claude/rediacc_hooks/tests/guard_cases/block_prose_style_edit.py | (none) | via .claude/rediacc_hooks/guards/__init__.py | py |

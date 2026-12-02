@@ -139,6 +139,18 @@ def git_targets(cmd, base, pick, expected, created=False):
     return targets
 
 
+def placed_top(cmd, base, pick, expected, fallback):
+    """The toplevel every git run of `cmd` that `pick` selects acts in, resolved from `base` (the event's `cwd`) the way git resolves it: the run's `cd`, then each `-C` as a chdir(2) (`run_target`). `fallback` on every doubt `git_targets` names and when the runs land in different repositories; "" for a directory that names no repository.
+
+    WHY FROM `base` AND NOT FROM THE ROOT (class sweep of 2026-12-02). `shellscan.target_root(scan, root)` joins a relative `cd`/`-C` onto the project root, so from a `cwd` of `<root>/packages/cli` the push `git -C ../.. push` (this checkout) resolved to the root's grandparent, a directory naming no repository, and block_unverified_push, block_pr_freeze_commit and block_untagged_commit each stood down for a command acting on this checkout.
+    """
+    targets = git_targets(cmd, base, pick, expected, created=True)
+    if targets is None:
+        return fallback
+    tops = {commit_policy.toplevel(target) for target in targets}
+    return tops.pop() if len(tops) == 1 else fallback
+
+
 def elsewhere(cmd, base, root, pick, expected):
     """Does every git run of `cmd` that `pick` selects act outside this checkout and its submodules? `root` is this checkout's toplevel; the rest is `git_targets`'s, with `created=True`. False on every doubt, so the caller judges the command as this checkout.
 

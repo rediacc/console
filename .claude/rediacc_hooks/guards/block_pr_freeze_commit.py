@@ -6,11 +6,12 @@ ORDER is the end of the pre-bash chain: the registry admits no tie, and a positi
 """
 
 import contextlib
+import os
 import pathlib
 import re
 
 from rediacc_hooks import commit_policy, hookio, pr_freeze, shellscan
-from rediacc_hooks.guards import tables
+from rediacc_hooks.guards import _repo_scope, tables
 
 __getattr__ = tables(
     "block_pr_freeze_commit",
@@ -83,13 +84,15 @@ def run(ev):
     if not COMMIT_AT_COMMAND_POS.search(scan):
         return hookio.ALLOW
     root = ev.env("CLAUDE_PROJECT_DIR") or hookio.git_out(["rev-parse", "--show-toplevel"])
-    if not root or shellscan.target_root(scan, root, verb="commit", cmd=cmd) != "":
+    if not root:
         return hookio.ALLOW
     cwd = ev.field("cwd")
-    if cwd and cwd != root:
-        other = hookio.git_out(["-C", cwd, "rev-parse", "--show-toplevel"], want_rc=True)
-        if other is not None and other.strip() not in ("", root):
-            return hookio.ALLOW
+    # Where the commit lands, read from the tool call's `cwd` the way git reads it (`_repo_scope.placed_top`): resolved from the root instead, `git -C .. commit` typed in `<landing>/sub` landed outside every repository and was admitted (class sweep of 2026-12-02). A doubt judges this checkout.
+    base = cwd if cwd and os.path.isabs(cwd) else root
+    expected = _repo_scope.text_matches(COMMIT_AT_COMMAND_POS, scan)
+    top = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("commit"), expected, root)
+    if os.path.realpath(top or "/") != os.path.realpath(root):
+        return hookio.ALLOW
     msg = _message(cmd, root, cwd or "")
     if not re.sub(r"\s", "", msg):
         return hookio.ALLOW

@@ -121,6 +121,24 @@ def main():
         got, out = run(repo, store, "git commit -F rel-msg.txt -- f.txt", cwd=sub)
         if not got:
             fails.append("-F file relative to the cwd: not refused\n%s" % out[-400:])
+        # A relative `-C` or `cd` composes from the tool call's cwd, as git and bash compose it (class sweep of 2026-12-02): resolved from the root, `..` left every repository and the feat was admitted.
+        up = "'feat(ci): up from sub' -- f.txt"
+        for label, cmd in (
+            ("-C ..", "git -C .. commit -m " + up),
+            ("cd ..", "cd .. && git commit -m " + up),
+        ):
+            got, out = run(repo, store, cmd, cwd=sub)
+            if not got:
+                fails.append(
+                    "%s from sub lands in the landing tree: not refused\n%s" % (label, out[-400:])
+                )
+        # CONTROL: the same `-C ..` from the root leaves the tree for a directory naming no repository, which is not this checkout's commit.
+        got, out = run(repo, store, "git -C .. commit -m " + up)
+        if got:
+            fails.append(
+                "CONTROL: -C .. from the root names no repository and must be admitted\n%s"
+                % out[-400:]
+            )
         # No pathspec: the staged paths are judged (review 84a5679f.3): a staged record file alone is admitted, a staged code file is refused.
         rec = repo / "agent" / "reviews" / "1120-1" / "clean.jsonl"
         rec.parent.mkdir(parents=True)
@@ -208,7 +226,7 @@ def main():
             fails.append("UNKNOWN: a fix needs no PR read and must be admitted\n%s" % out[-400:])
     for f in fails:
         print("FAIL", f)
-    total = len(CASES) + 13
+    total = len(CASES) + 16
     if fails:
         print("%d of %d case(s) failed" % (len(fails), total))
         return 1

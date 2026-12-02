@@ -39,7 +39,7 @@ import pathlib
 import re
 
 from rediacc_hooks import commit_policy, hookio, shellscan
-from rediacc_hooks.guards import tables
+from rediacc_hooks.guards import _repo_scope, tables
 
 __getattr__ = tables("block_untagged_commit", "EDGE_CASES", "ENVS", "FIXTURES", "_fixture")
 
@@ -216,27 +216,23 @@ def run(ev):
     # (one that cannot possibly name an epic for a repo it has never heard of), so every such commit was refused for a trailer no epic file could ever supply. Detect a `cd`/`git -C` into another repo anywhere on the line -- a cd applies to every later segment, so this is deliberately line-wide, matching hook_target_repo's convention in lib/command-scan.sh -- and if the git root
     # THAT resolves to is a real repo distinct from this one, this guard has nothing to check: that repo's commits are not this repo's epics' business. THE RESOLUTION MOVED TO lib/command-scan.sh when a third guard needed it. Two siblings had the same defect -- block-unverified-push.sh refused a foreign repo's push against THIS tree's gate stamp (reproduced live), and
     # warn-remote-drift.sh has the same shape latently -- so the walk this file pioneered is now shared rather than copied twice more.
-    target = shellscan.target_root(scan, root, verb="commit", cmd=cmd)
-    if target != "":
-        # The other bound tree is not foreign: its commit is judged there (`_judged_root`).
-        root = _judged_root(target, root)
-        if not root:
-            return hookio.ALLOW
 
     # THE TOOL CALL'S OWN `cwd` IS A SECOND, MORE RELIABLE SIGNAL than the text-parsed `cd`/`-C` hint above -- reproduced live 2026-09-23: a session ran `git commit` with the Bash tool's `cwd` field pointed at an independent local clone (`/home/developer/console-ci-fix-scratch`, cloned to keep a risky change out of this shared tree), with no `cd`/`-C` anywhere in the command text
     # itself, so `target_root` found no hint at all and this guard judged the commit against THIS repo's stale index and its `agent/pr/<this-branch>.md` epic snapshot -- the exact wrong-tree failure the comment above already fixed for the text-hint case, reachable from a second direction the fix never covered. `ev.field("cwd") or root` is the same fallback
     # `block_unproven_bulk_transform.py:262` already uses for this exact field.
     # A repository variable or a moving global option outranks the cwd: `GIT_DIR=<this checkout>/.git git commit` from a scratch cwd commits here (#f2e3507a, `shellscan.git_scope_doubt`).
+    #
+    # ONE READING FOR BOTH SIGNALS (class sweep of 2026-12-02). The `cd`/`-C` hint was resolved from the root and the cwd read only when no hint placed the commit, so from `<root>/sub` the commit `git -C .. commit` (this checkout) resolved to the root's parent, a directory naming no repository, and was admitted unjudged. `_repo_scope.placed_top` composes each commit's `cd` and `-C` onto the cwd the way bash and git do; a doubt judges this checkout. The other bound tree is not foreign: its commit is judged there (`_judged_root`).
     _cwd = ev.field("cwd")
-    # A `cd`/`-C` hint that placed the commit in the other bound tree above already decided where it is judged.
-    if target == "" and _cwd and _cwd != root and not shellscan.git_scope_doubt(cmd):
-        _cwd_root = hookio.git_out(["-C", _cwd, "rev-parse", "--show-toplevel"], want_rc=True)
-        if _cwd_root is not None and _cwd_root.strip() not in ("", root):
-            # A cwd in the other bound tree moves the judgement there.
-            other = _judged_root(_cwd_root.strip(), root)
-            if not other:
-                return hookio.ALLOW
-            root = other
+    base = _cwd if _cwd and os.path.isabs(_cwd) else root
+    expected = _repo_scope.text_matches(COMMIT_AT_COMMAND_POS, scan)
+    top = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("commit"), expected, root)
+    if not top:
+        return hookio.ALLOW
+    if os.path.realpath(top) != os.path.realpath(root):
+        root = _judged_root(top, root)
+        if not root:
+            return hookio.ALLOW
 
     # A `-F <file>` this same command writes first holds an earlier command's bytes (shellscan.writes_file, #9ec22810). Skipping it used to leave the message "unreadable", so the commit was ALLOWED unjudged; the four commit-message guards now refuse it alike, naming the write (commit_policy.written_message_refusal, #9888de00).
     for commit in commit_policy.git_runs(cmd, "commit"):
