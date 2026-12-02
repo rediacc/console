@@ -22,4 +22,4 @@ Body-Sig: f8d510f021a35c13
 Anchor: in-diff
 Claim: The new company-host case passes only `{ target: 'company' }` and the diff never sets `expectedHost`, so the host checked is the default window host; the refusal may come from the target alone, and the test does not prove the company-host path it claims to cover.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | web/src/api/__tests__/executor-session.test.ts:379-382 target:'company' is what selects the company-host path; expectedHost is the unrelated window-host input. | d778be9d 2026-12-02T09:16:37Z

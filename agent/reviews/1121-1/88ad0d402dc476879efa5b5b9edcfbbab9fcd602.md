@@ -28,7 +28,7 @@ Resolution: open
 Anchor: in-diff
 Claim: The endpoint upsert moves an existing row to whichever user posts that endpoint and keys (userId is overwritten at line 140), so a user holding another browser's endpoint and auth key takes over that device's alerts and the victim's row changes owner without notice.
 Class: other
-Resolution: open
+Resolution: not-a-bug | src/services/push/push.service.ts:99,137-140 documented replace of keys and owner; needs the victim device endpoint plus auth key secrets | d778be9d 2026-12-02T09:16:43Z
 
 ### 88ad0d40.3 [low] src/services/push/push.service.ts:209
 Anchor: in-diff
