@@ -6564,8 +6564,15 @@ ARCHIVAL_DUE_TTL_S = 6 * 3600
 ARCHIVAL_GH_TIMEOUT_S = 20
 
 
+class ArchivalLookupError(Exception):
+    """GitHub could not say whether a branch's PR merged: `gh` failed, timed out or answered unreadably. Distinct from the answer `no PR merged`, which is a successful lookup."""
+
+
+ARCHIVAL_LOOKUP_FAILED = "ARCHIVAL LOOKUP FAILED: GitHub could not say whether these review branches merged, so their due dates are unknown and the lookup is retried at the next stop:\n%s"
+
+
 def _archival_merged_at(branch):
-    """When `branch`'s PR merged (the newest), or None when none did or GitHub cannot say: `gh pr list --state merged --head <branch>`. The advisory never raises and never blocks, so an unreachable GitHub is no answer."""
+    """When `branch`'s PR merged (the newest), or None when none did: `gh pr list --state merged --head <branch>`. Raises ArchivalLookupError when GitHub cannot say, so a failure is never read as `no merge`."""
     try:
         from rediacc_ci.well_known import GH_REPO
 
@@ -6590,7 +6597,9 @@ def _archival_merged_at(branch):
             check=False,
         )
         if done.returncode != 0:
-            return None
+            raise ArchivalLookupError(
+                "gh pr list exited %d: %s" % (done.returncode, (done.stderr or "")[:200].strip())
+            )
         import datetime as _dt
 
         stamps = [r.get("mergedAt") for r in json.loads(done.stdout or "[]") if r.get("mergedAt")]
@@ -6602,12 +6611,12 @@ def _archival_merged_at(branch):
         ValueError,
         TypeError,
         AttributeError,
-    ):
-        return None
+    ) as exc:
+        raise ArchivalLookupError("%s: %s" % (type(exc).__name__, str(exc)[:200])) from exc
 
 
-def archival_due_soon_text(root, now=None, *, merged_at=None, retention_days=None):
-    """The `archival-due-soon` advisory (R20261117.7): the per-commit review directories whose branch merged and that the archival gate (`check:ci-agent-session-archival`, S2) reds on within `agent_session_archival.DUE_SOON_HOURS`, with the prune command; "" when none. Only a branch whose newest review commit is old enough to be near the limit is asked about (a merge is never older than its last commit's date), so most stops cost one listing and one log read per directory. `merged_at` and `retention_days` are the seams a test plants."""
+def archival_due_soon_text(root, now=None, *, merged_at=None, retention_days=None, failed=None):
+    """The `archival-due-soon` advisory (R20261117.7): the per-commit review directories whose branch merged and that the archival gate (`check:ci-agent-session-archival`, S2) reds on within `agent_session_archival.DUE_SOON_HOURS`, with the prune command; "" when none. Only a branch whose newest review commit is old enough to be near the limit is asked about (a merge is never older than its last commit's date), so most stops cost one listing and one log read per directory. A branch whose lookup raised ArchivalLookupError is named in a trailing line and appended to `failed` (review 6694bec7.1), so the caller never caches the answer. `merged_at` and `retention_days` are the seams a test plants."""
     from rediacc_ci.quality import agent_session_archival as asa
 
     now = time.time() if now is None else now
@@ -6618,31 +6627,43 @@ def archival_due_soon_text(root, now=None, *, merged_at=None, retention_days=Non
     current = C._git(root, "branch", "--show-current")
     floor = float(retention_days) * 86400 - asa.DUE_SOON_HOURS * 3600
     dirs = []
+    lookup_failures = []
     for branch in asa.review_branches(tracked):
         if branch == current:
             continue
         last = C._git(root, "log", "-1", "--format=%ct", "--", "%s/%s" % (asa.REVIEWS_DIR, branch))
         if not last.isdigit() or now - float(last) < floor:
             continue
-        dirs.append(asa.ReviewDir(branch, merged_at(branch)))
+        try:
+            merged = merged_at(branch)
+        except ArchivalLookupError as exc:
+            lookup_failures.append("  %s (%s)" % (branch, exc))
+            if failed is not None:
+                failed.append(branch)
+            continue
+        dirs.append(asa.ReviewDir(branch, merged))
     rows = asa.due_soon_rows(dirs, retention_days=retention_days, now=now, current=current)
-    if not rows:
-        return ""
-    return M.N_ARCHIVAL_DUE_SOON % (
-        len(rows),
-        asa.DUE_SOON_HOURS,
-        "\n".join("  " + r for r in rows),
-    )
+    parts = []
+    if rows:
+        parts.append(
+            M.N_ARCHIVAL_DUE_SOON
+            % (len(rows), asa.DUE_SOON_HOURS, "\n".join("  " + r for r in rows))
+        )
+    if lookup_failures:
+        parts.append(ARCHIVAL_LOOKUP_FAILED % "\n".join(lookup_failures))
+    return "\n".join(parts)
 
 
-def archival_due_soon_cached(root, state_doc, now=None):
-    """`archival_due_soon_text` under its own cache in `state_doc["archival_due"]` ({"at", "text"}): the last answer stands for ARCHIVAL_DUE_TTL_S."""
+def archival_due_soon_cached(root, state_doc, now=None, **seams):
+    """`archival_due_soon_text` under its own cache in `state_doc["archival_due"]` ({"at", "text"}): the last answer stands for ARCHIVAL_DUE_TTL_S. An answer with a failed lookup is returned but never stored (review 6694bec7.1). `seams` pass through to the text function for a test."""
     now = time.time() if now is None else now
     cached = state_doc.get("archival_due")
     if isinstance(cached, dict) and now - float(cached.get("at") or 0) < ARCHIVAL_DUE_TTL_S:
         return str(cached.get("text") or "")
-    text = archival_due_soon_text(root, now)
-    state_doc["archival_due"] = {"at": now, "text": text}
+    failed: list = []
+    text = archival_due_soon_text(root, now, failed=failed, **seams)
+    if not failed:
+        state_doc["archival_due"] = {"at": now, "text": text}
     return text
 
 

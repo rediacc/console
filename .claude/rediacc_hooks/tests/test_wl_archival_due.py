@@ -163,6 +163,45 @@ def test_the_answer_is_cached_for_its_window_and_asked_again_after_it(repo, monk
     assert len(calls) == 2
 
 
+def test_a_failed_lookup_is_named_and_never_cached(repo):
+    """Review 6694bec7.1: a transient `gh` failure used to read as `no merge`, and the empty answer was cached for 6 hours."""
+    commit(repo, "old-pr", 13.0)
+
+    def broken(_branch):
+        raise CK.ArchivalLookupError("gh pr list exited 1: rate limited")
+
+    doc: dict = {}
+    failed: list = []
+    text = CK.archival_due_soon_text(
+        repo, NOW, merged_at=broken, retention_days=RETENTION, failed=failed
+    )
+    assert failed == ["old-pr"]
+    assert "old-pr" in text
+    assert "rate limited" in text
+    assert "ARCHIVAL DUE SOON: 1" not in text
+    # Through the cache: the failure is not stored, so the next stop asks again.
+    CK.archival_due_soon_cached(repo, doc, NOW, merged_at=broken, retention_days=RETENTION)
+    assert "archival_due" not in doc
+
+
+def test_control_a_successful_empty_lookup_is_still_cached(repo):
+    commit(repo, "open-pr", 13.0)
+    doc: dict = {}
+    CK.archival_due_soon_cached(repo, doc, NOW, merged_at=lambda _b: None, retention_days=RETENTION)
+    assert doc["archival_due"] == {"at": NOW, "text": ""}
+
+
+def test_the_default_lookup_raises_on_a_gh_failure_and_not_on_no_merge(monkeypatch):
+    def run(rc, out):
+        return lambda *_a, **_k: subprocess.CompletedProcess([], rc, out, "boom")
+
+    monkeypatch.setattr(subprocess, "run", run(1, ""))
+    with pytest.raises(CK.ArchivalLookupError):
+        CK._archival_merged_at("b")
+    monkeypatch.setattr(subprocess, "run", run(0, "[]"))
+    assert CK._archival_merged_at("b") is None
+
+
 # ---- the wiring ---------------------------------------------------------------------------------
 
 
