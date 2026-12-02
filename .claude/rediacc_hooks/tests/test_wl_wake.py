@@ -317,3 +317,42 @@ def test_wk15_a_listed_timer_with_a_dead_lock_blocks_and_names_when_it_fired(wl)
     assert "WAKE-UP TIMER GONE" in got.out, got.out[:600]
     assert "fired at %s" % time.strftime("%H:%MZ", time.gmtime(fired)) in got.out, got.out[:600]
     assert "wl_wake.py deadbeef --minutes 30" in got.out, got.out[:600]
+
+
+# ---- the arms branch aims the timer at the earliest time arm (R20261202.5) -----------------------
+
+CK = wlfix.import_wl("wl_checks")
+NOW = datetime.datetime(2026, 12, 2, 12, 0, 0, tzinfo=datetime.UTC)
+
+
+def _arm(*when):
+    return ({"id": "aaaa0001"}, {"when": list(when)})
+
+
+def _at(minutes, seconds=0):
+    when = NOW + datetime.timedelta(minutes=minutes, seconds=seconds)
+    return "NOT-BEFORE:%s" % when.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def test_wk16_the_earliest_time_arm_sets_the_minutes_rounded_up():
+    assert CK.wake_arm_minutes([_arm(_at(45))], NOW) == 45
+    assert CK.wake_arm_minutes([_arm(_at(45, 1))], NOW) == 46
+    assert CK.wake_arm_minutes([_arm(_at(90)), _arm(_at(20))], NOW) == 20
+
+
+def test_wk17_the_minutes_are_clamped_between_one_and_the_timer_ceiling():
+    wake = wlfix.import_wl("wl_wake")
+    assert CK.wake_arm_minutes([_arm(_at(-30))], NOW) == 1
+    assert CK.wake_arm_minutes([_arm(_at(600))], NOW) == wake.WAKE_MAX_MIN
+
+
+def test_wk18_an_arm_that_waits_on_an_event_or_an_unparsed_time_has_no_time_to_aim_at():
+    # CONTROL: the same time arm beside an event arm leaves the default sleep.
+    assert CK.wake_arm_minutes([_arm(_at(45)), _arm("CI-QUICK:verified")], NOW) is None
+    assert CK.wake_arm_minutes([_arm(_at(45), "TICKED:#bbbb0002")], NOW) is None
+    assert CK.wake_arm_minutes([_arm("NOT-BEFORE:not-a-time")], NOW) is None
+    assert CK.wake_arm_minutes([], NOW) is None
+
+
+def test_wk19_an_and_arm_fires_at_its_latest_not_before():
+    assert CK.wake_arm_minutes([_arm(_at(10), _at(30))], NOW) == 30

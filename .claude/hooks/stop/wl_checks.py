@@ -8,6 +8,7 @@ import datetime
 import functools
 import hashlib
 import json
+import math
 import os
 import pathlib
 import random
@@ -110,6 +111,24 @@ COMMIT_REMIND_MIN = wl_uncommitted.COMMIT_REMIND_MIN
 def wake_arm_label(rec, arm) -> str:
     """`#<id> on <when>` for an unfired wake-up arm, capped at 90 characters (the cap covers the whole line, a long `when` list included)."""
     return ("#%s on %s" % (rec["id"], " AND ".join(arm.get("when") or [])))[:90]
+
+
+def wake_arm_minutes(unfired, now=None):
+    """The minutes to arm the wake-up timer for when only time-triggered arms wait (R20261202.5), else None. An arm is time-triggered when every token of its `when` is NOT-BEFORE; it cannot fire before the latest of them. The answer is the minutes to the earliest such arm, rounded up and clamped to 1..wl_wake.WAKE_MAX_MIN, so a stop at the instant wakes the session instead of the default 30 minutes later; None when `unfired` is empty or any arm waits on an event, which has no time to aim at."""
+    now = now or C.utcnow()
+    firing = []
+    for _rec, arm in unfired:
+        whens = [str(w) for w in (arm.get("when") or [])]
+        if not whens or not all(w.startswith("NOT-BEFORE:") for w in whens):
+            return None
+        instants = [WA.parse_instant(w.partition(":")[2]) for w in whens]
+        if any(i is None for i in instants):
+            return None
+        firing.append(max(instants))
+    if not firing:
+        return None
+    left = (min(firing) - now).total_seconds() / 60.0
+    return int(min(max(math.ceil(left), 1), wl_wake.WAKE_MAX_MIN))
 
 
 def cadence_on(settings) -> bool:
@@ -5255,6 +5274,9 @@ def _stop_wake_timer(ns):
             ),
         )
     elif _unfired and not _wakers:
+        # Only time-triggered arms and no task to wait on: the timer is aimed at the earliest of them (R20261202.5).
+        _aim = wake_arm_minutes(_unfired) if not live_bg else None
+        _aim_min = _aim or wl_wake.WAKE_DEFAULT_MIN
         vadd(
             "wake-timer",
             True,
@@ -5262,8 +5284,8 @@ def _stop_wake_timer(ns):
             % (
                 len(_unfired),
                 ", ".join(wake_arm_label(rec, arm) for rec, arm in _unfired[:4]),
-                wl_wake.harness_timeout_ms(),
-                wl_wake.arm_command(me8),
+                wl_wake.harness_timeout_ms(_aim_min),
+                wl_wake.arm_command(me8, _aim_min),
             ),
         )
     if bgwait_due:

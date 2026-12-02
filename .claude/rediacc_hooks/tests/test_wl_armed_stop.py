@@ -484,7 +484,8 @@ def test_f_an_unfired_arm_with_no_waker_raises_wake_timer_and_a_waker_silences_i
     got = stop(wl)
     assert "NO WAKE-UP TIMER: 1 armed action(s)" in got.out, got.out[:2000]
     assert "#7777cccc on NOT-BEFORE:" in got.out, got.out[:2000]
-    assert "wl_wake.py deadbeef --minutes 30" in got.out, got.out[:2000]
+    # R20261202.5: aimed at the earliest time-triggered arm, clamped to the timer's ceiling (the arm is 120 minutes out).
+    assert "wl_wake.py deadbeef --minutes 110" in got.out, got.out[:2000]
 
     # CONTROL: the session's timer is running.
     wl.bg = json.dumps([dict(wlfix.WAKER_TASK)])
