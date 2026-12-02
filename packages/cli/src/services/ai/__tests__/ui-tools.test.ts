@@ -11,7 +11,8 @@ import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 import { describe, expect, it } from 'vitest';
 import { runAiTurn } from '../loop.js';
-import { PLAN_TOOL, PRESENT_TOOL, UI_TOOL_NAMES, uiEventOf } from '../ui-tools.js';
+import { buildAiTools } from '../tools.js';
+import { ASK_FORM_TOOL, PLAN_TOOL, PRESENT_TOOL, UI_TOOL_NAMES, uiEventOf } from '../ui-tools.js';
 
 type StreamPart =
   Awaited<ReturnType<MockLanguageModelV4['doStream']>>['stream'] extends ReadableStream<infer P>
@@ -48,6 +49,38 @@ describe('the UI tools', () => {
   it('reserve names no registry tool uses', () => {
     const registry = new Set(listProxyTools().map((t) => t.name));
     for (const name of UI_TOOL_NAMES) expect(registry.has(name)).toBe(false);
+  });
+
+  it('reserve ask_form: no registry tool and no built AI tool is named ask_form', () => {
+    expect(UI_TOOL_NAMES.has(ASK_FORM_TOOL)).toBe(true);
+    expect(listProxyTools().some((t) => t.name === ASK_FORM_TOOL)).toBe(false);
+    const built = buildAiTools({
+      principal: {
+        orgId: 'o',
+        teamId: null,
+        userId: 'u',
+        userEmail: 'u@example.com',
+        orgRole: 'owner',
+      },
+      config: { schemaVersion: 3, id: 'x', version: 1 } as never,
+      run: () => Promise.reject(new Error('nothing runs')),
+    });
+    expect(Object.hasOwn(built, ASK_FORM_TOOL)).toBe(false);
+  });
+
+  it('turn a shown ask_form call into a form event with the minted token, and nothing else', () => {
+    const form = { title: 'Add a machine', commands: [{ pathKey: 'machine add' }] };
+    const shown = { status: 'form_shown' };
+    const issue = () => 'tok';
+    const part = { toolCallId: 'f1', toolName: ASK_FORM_TOOL, input: form, output: shown };
+    const event = uiEventOf(part, undefined, issue);
+    expect(event).toMatchObject({ type: 'form', toolCallId: 'f1', formToken: 'tok', form });
+    expect(AiEventSchema.parse(event)).toEqual(event);
+    // A refused call, a call with no minter, and a call that never answered show no card.
+    const refused = { ...part, output: { status: 'refused', code: 'X', problems: ['p'] } };
+    expect(uiEventOf(refused, undefined, issue)).toBeNull();
+    expect(uiEventOf(part)).toBeNull();
+    expect(uiEventOf({ ...part, output: undefined }, undefined, issue)).toBeNull();
   });
 
   it('turn a plan and a present call into typed events that parse on the wire', () => {

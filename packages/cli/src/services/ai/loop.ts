@@ -16,7 +16,10 @@
  * tools (tools.ts) from the verified session and passes them in, with `issueApproval`, which mints
  * the single-use token (approvals.ts) each `approval_required` event carries. The UI tools
  * (ui-tools.ts) are offered beside them, and their calls stream as typed `plan` and `present`
- * events in place of a `tool_call`/`tool_result` pair.
+ * events in place of a `tool_call`/`tool_result` pair. A host that offers the `ask_form` tool
+ * (form-tool.ts) among its tools passes `issueForm`, which mints the single-use token
+ * (form-ledger.ts) the `form` event of a shown form carries; the turn ends after that step
+ * ({@link stopOnForm}).
  */
 
 import type { EffortLevel } from '@rediacc/shared/ai';
@@ -38,12 +41,20 @@ import {
   unverifiedReply,
 } from './fact-guard.js';
 import { decideFeedbackOffer, type FeedbackOfferDeps } from './feedback-offer.js';
+import { stopOnForm } from './form-tool.js';
 import { isAnthropicMessagesModel, PREFIX_CACHE_OPTIONS, turnProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
 import { SuggestionBudget } from './suggest.js';
 import { approvalResultOf, stopOnApproval, toolResultEventOf } from './tools.js';
-import { ASK_USER_RULE, stopOnQuestion, UI_TOOL_NAMES, uiEventOf, uiTools } from './ui-tools.js';
+import {
+  ASK_USER_RULE,
+  type FormIssuer,
+  stopOnQuestion,
+  UI_TOOL_NAMES,
+  uiEventOf,
+  uiTools,
+} from './ui-tools.js';
 import { TOOL_OUTPUT_RULE } from './untrusted.js';
 import type { AiModelCall } from './usage.js';
 
@@ -104,6 +115,11 @@ export interface AiTurnInput {
   feedback?: AiFeedbackHost;
   /** Mints the single-use token of one held tool call, bound by the host to its principal and conversation. */
   issueApproval: (request: { toolCallId: string; command: AiApprovalCommand }) => string;
+  /**
+   * Mints the single-use token of one shown form (form-ledger.ts), bound by the host to its principal
+   * and conversation; a host offering the `ask_form` tool passes it, and without it no form card shows.
+   */
+  issueForm?: FormIssuer;
   /**
    * The conversation's stored-result ledger (context-trim.ts), sent as a text block of the last user
    * message so the system prompt stays byte-identical from turn to turn and stays in the prompt cache.
@@ -328,7 +344,11 @@ class TurnFold {
       return;
     }
     if (UI_TOOL_NAMES.has(toolName)) {
-      const event = uiEventOf({ toolCallId, toolName, input: part.input }, this.suggestions);
+      const event = uiEventOf(
+        { toolCallId, toolName, input: part.input, output: part.output },
+        this.suggestions,
+        this.input.issueForm
+      );
       if (event) this.input.emit(event);
       return;
     }
@@ -500,7 +520,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
       prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages, cleared) }),
       tools: turnTools(input.model, uiTools(fold.suggestions), input.tools),
-      stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval, stopOnQuestion],
+      stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval, stopOnQuestion, stopOnForm],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       ...turnOptionsOf(input),
       // The customer's provider decides when to back off; a retry here would hide a rate limit from the page.

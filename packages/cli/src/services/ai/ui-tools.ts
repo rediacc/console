@@ -10,15 +10,29 @@
  * the wire schema, the loop turns the call into its own typed `plan` or `present` event in place of
  * a `tool_call`/`tool_result` pair, and the model reads a one-line acknowledgement.
  *
- * The names are reserved: a registry tool can never be called `plan`, `present`, `suggest` or
- * `ask_user`, and a test holds that.
+ * `ask_form` (agent/plans/PLAN-ai-ask-form.md D2) is reserved here too, but it is not one of
+ * {@link uiTools}: its check needs the chat's config, principal and policy, so the serve tool host
+ * builds it (form-tool.ts). Its call streams no `tool_call`; a shown form streams as the typed `form`
+ * event carrying the token the host mints ({@link uiEventOf} with a {@link FormIssuer}), and a
+ * refused one streams nothing, since the model reads the refusal and corrects the call.
+ *
+ * The names are reserved: a registry tool can never be called `plan`, `present`, `suggest`,
+ * `ask_user` or `ask_form`, and a test holds that.
  */
 
+import {
+  AI_ASK_FORM_TOOL,
+  type AskFormInput,
+  AskFormInputSchema,
+  formLayoutOf,
+} from '@rediacc/shared/ai/form';
 import { AI_ASK_USER_TOOL, AskUserInputSchema } from '@rediacc/shared/ai/question';
 import { AI_PLAN_TOOL, AI_PRESENT_TOOL, AI_SUGGEST_TOOL } from '@rediacc/shared/ai/suggestion';
+import { getCommand } from '@rediacc/shared/cli-contract';
 import { type AiEvent, AiPresentCardSchema } from '@rediacc/shared/cli-contract/wire';
 import { type StopCondition, type ToolSet, tool } from 'ai';
 import { z } from 'zod';
+import { isFormShown } from './form-tool.js';
 import {
   SUGGEST_DESCRIPTION,
   SuggestInputSchema,
@@ -30,6 +44,10 @@ export const PLAN_TOOL = AI_PLAN_TOOL;
 export const PRESENT_TOOL = AI_PRESENT_TOOL;
 export const SUGGEST_TOOL = AI_SUGGEST_TOOL;
 export const ASK_USER_TOOL = AI_ASK_USER_TOOL;
+export const ASK_FORM_TOOL = AI_ASK_FORM_TOOL;
+
+/** Mints the single-use token of one shown form, bound by the host to its principal and conversation. */
+export type FormIssuer = (request: { toolCallId: string; form: AskFormInput }) => string;
 
 /** The tool names the loop renders as their own events. */
 export const UI_TOOL_NAMES: ReadonlySet<string> = new Set([
@@ -37,6 +55,7 @@ export const UI_TOOL_NAMES: ReadonlySet<string> = new Set([
   PRESENT_TOOL,
   SUGGEST_TOOL,
   ASK_USER_TOOL,
+  ASK_FORM_TOOL,
 ]);
 
 /** The system prompt's rule for the question card. */
@@ -96,15 +115,32 @@ export function uiTools(budget: SuggestionBudget = new SuggestionBudget()): Tool
   };
 }
 
-/** The typed event of a UI tool call, or null when the name is not a UI tool or the input does not parse. */
+/**
+ * The typed event of a UI tool call, or null when the name is not a UI tool or the input does not
+ * parse. An `ask_form` call is an event only when its check answered that the form shows and the
+ * host lends `issueForm`, which mints the token the event carries.
+ */
 export function uiEventOf(
   part: {
     toolCallId: string;
     toolName: string;
     input: unknown;
+    output?: unknown;
   },
-  budget: SuggestionBudget = new SuggestionBudget()
+  budget: SuggestionBudget = new SuggestionBudget(),
+  issueForm?: FormIssuer
 ): AiEvent | null {
+  if (part.toolName === ASK_FORM_TOOL) return formEventOf(part, issueForm);
+  if (part.toolName === SUGGEST_TOOL) return suggestEventOf(part.toolCallId, part.input, budget);
+  return cardEventOf(part);
+}
+
+/** The event of a `plan`, `present` or `ask_user` call, or null for another name or an input outside its schema. */
+function cardEventOf(part: {
+  toolCallId: string;
+  toolName: string;
+  input: unknown;
+}): AiEvent | null {
   if (part.toolName === PLAN_TOOL) {
     const parsed = PlanInputSchema.safeParse(part.input);
     return parsed.success
@@ -123,9 +159,25 @@ export function uiEventOf(
       ? { type: 'question', toolCallId: part.toolCallId, questions: parsed.data.questions }
       : null;
   }
-  return part.toolName === SUGGEST_TOOL
-    ? suggestEventOf(part.toolCallId, part.input, budget)
-    : null;
+  return null;
+}
+
+/** The `form` event of a shown `ask_form` call: its input, the layout the executor computes once, and a fresh token. */
+function formEventOf(
+  part: { toolCallId: string; input: unknown; output?: unknown },
+  issueForm: FormIssuer | undefined
+): AiEvent | null {
+  if (!issueForm || !isFormShown(part.output)) return null;
+  const parsed = AskFormInputSchema.safeParse(part.input);
+  if (!parsed.success) return null;
+  const form = parsed.data;
+  return {
+    type: 'form',
+    toolCallId: part.toolCallId,
+    formToken: issueForm({ toolCallId: part.toolCallId, form }),
+    form,
+    layout: formLayoutOf(form, getCommand),
+  };
 }
 
 /**
