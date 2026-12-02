@@ -148,7 +148,8 @@ describe('schema tree review fixes (5ff74cd0)', () => {
     const node = describeSchema(z.object({ id: z.uuid() })).root as {
       fields: Record<string, Parameters<typeof emptyValueFor>[0]>;
     };
-    const original = globalThis.crypto.randomUUID;
+    // randomUUID may be inherited from the prototype: restore the own descriptor only if one existed.
+    const own = Object.getOwnPropertyDescriptor(globalThis.crypto, 'randomUUID');
     Object.defineProperty(globalThis.crypto, 'randomUUID', {
       value: undefined,
       configurable: true,
@@ -158,11 +159,11 @@ describe('schema tree review fixes (5ff74cd0)', () => {
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
       );
     } finally {
-      Object.defineProperty(globalThis.crypto, 'randomUUID', {
-        value: original,
-        configurable: true,
-      });
+      if (own) Object.defineProperty(globalThis.crypto, 'randomUUID', own);
+      else Reflect.deleteProperty(globalThis.crypto, 'randomUUID');
     }
+    expect(Object.getOwnPropertyDescriptor(globalThis.crypto, 'randomUUID')).toEqual(own);
+    expect(typeof globalThis.crypto.randomUUID).toBe('function');
   });
 
   it('answers undefined for a pointer naming an inherited Object member', () => {

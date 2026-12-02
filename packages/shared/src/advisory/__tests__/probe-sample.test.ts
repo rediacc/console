@@ -93,6 +93,38 @@ describe('judgeSample', () => {
     expect((await runtime.exec('other', command as string)).ok).toBe(false);
   });
 
+  it('answers every probe that builds the same command, whichever id the sample keys the output under', async () => {
+    const twin = (id: string, pattern: string) => ({
+      id,
+      component: 'nginx',
+      kind: 'config-match' as const,
+      root: '/etc' as const,
+      path: 'nginx/nginx.conf',
+      pattern,
+    });
+    const advisory: typeof NGINX = {
+      ...NGINX,
+      probe: { version: 1, probes: [twin('first', 'resolver'), twin('second', 'listen')] },
+    };
+    const command = probeCommand(
+      advisory.probe.probes[0] as (typeof advisory.probe.probes)[number]
+    );
+    expect(command).toBe(
+      probeCommand(advisory.probe.probes[1] as (typeof advisory.probe.probes)[number])
+    );
+    for (const id of ['first', 'second']) {
+      const runtime = sampleRuntime(
+        advisory,
+        sample([{ name: 'c', outputs: { [id]: 'listen 80;' } }])
+      );
+      expect(await runtime.exec('c', command as string)).toEqual({
+        ok: true,
+        exitCode: 0,
+        output: 'listen 80;',
+      });
+    }
+  });
+
   it('refuses a sample that is not JSON or not the sample shape', () => {
     expect(() => parseProbeSample('nope')).toThrow(ProbeSampleError);
     expect(() => parseProbeSample('{"containers":[]}')).toThrow(/malformed at containers/);

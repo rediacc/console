@@ -6,7 +6,11 @@
  * reader of `feedback_reports` (export, quarantine, classification, triage) takes it unchanged.
  */
 import { z } from 'zod';
-import { consoleFeedbackPreviewResponseSchema, type FeedbackReport } from './schema.js';
+import {
+  consoleFeedbackPreviewResponseSchema,
+  FEEDBACK_LIMITS,
+  type FeedbackReport,
+} from './schema.js';
 
 export const AI_CONTEXT_CATEGORIES = ['docs', 'commands', 'tools', 'errors', 'other'] as const;
 
@@ -48,7 +52,15 @@ export const aiContextNoteSchema = z.strictObject({
     .min(1)
     .max(AI_CONTEXT_LIMITS.suggestion)
     .refine((text) => !/[\r\n]/.test(text), 'The suggestion is one paragraph'),
-  cites: z.array(citeSchema).max(AI_CONTEXT_LIMITS.cites),
+  cites: z
+    .array(citeSchema)
+    .max(AI_CONTEXT_LIMITS.cites)
+    // The report body stores the cites joined with ', ' as its errorMessage, so a note whose joined
+    // cites outgrow that field would be schema-valid here and refused by feedbackReportSchema.
+    .refine(
+      (cites) => cites.join(', ').length <= FEEDBACK_LIMITS.errorMessage,
+      'The citations joined with ", " fit the report error message'
+    ),
 });
 type AiContextNote = z.infer<typeof aiContextNoteSchema>;
 

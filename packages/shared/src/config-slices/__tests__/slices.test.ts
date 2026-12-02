@@ -227,6 +227,22 @@ describe('write intents', () => {
     expect(applyWriteIntents(empty, intents)).toEqual(after);
   });
 
+  it('an empty section appearing or vanishing yields no intent, a non-empty one still does', () => {
+    const withEmpty = { ...sections, state: {} };
+    expect(diffSections(sections, withEmpty)).toEqual([]);
+    expect(diffSections(withEmpty, sections)).toEqual([]);
+    const withoutRepos = { ...sections, repositories: {} };
+    expect(diffSections(sections, withoutRepos)).toEqual(
+      Object.keys(sections.repositories as object)
+        .sort((a, b) => a.localeCompare(b))
+        .map((name) => ({ op: 'delete', pointer: `/repositories/${name}` }))
+    );
+    // Control: a section gaining its first child is a change.
+    expect(diffSections(withEmpty, { ...sections, state: { a: 1 } })).toEqual([
+      { op: 'set', pointer: '/state/a', value: 1 },
+    ]);
+  });
+
   it('parses only well-formed intent sets', () => {
     const good = {
       v: 1,

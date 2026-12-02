@@ -84,6 +84,23 @@ describe('scopeTreeOf', () => {
     });
   });
 
+  it('leaves a repository unplaced when its local datastore anchors on a machine the document does not hold', () => {
+    const sections = (anchor: string) => ({
+      machines: { prod: {} },
+      repositories: { blog: { placement: { datastore: 'fast' } } },
+      datastores: { fast: { backend: { kind: 'local', machine: anchor, path: '/mnt/fast' } } },
+    });
+    // Control: the same document with the anchor present places the repository.
+    expect(scopeTreeOf(sections('prod'))).toEqual({
+      machines: [{ name: 'prod', repos: ['blog'] }],
+      unplaced: [],
+    });
+    expect(scopeTreeOf(sections('absent'))).toEqual({
+      machines: [{ name: 'prod', repos: [] }],
+      unplaced: ['blog'],
+    });
+  });
+
   it('merges documents: one row per machine, a repository placed in either leaves the unplaced list', () => {
     const merged = mergeScopeTrees([
       { machines: [{ name: 'a', repos: ['x'] }], unplaced: ['y'] },

@@ -151,10 +151,6 @@ function checkRaw(raw: Uint8Array): Uint8Array {
   return raw;
 }
 
-/**
- * Parse a certificate line (or bare base64 blob) and verify its signature under the authority it
- * names. Pass `trustedAuthority` to also require that authority.
- */
 interface CertificateBody {
   nonce: Uint8Array;
   subjectPublicKey: Uint8Array;

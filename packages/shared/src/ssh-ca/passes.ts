@@ -84,13 +84,19 @@ export interface PresignInput {
   windows: readonly PassWindow[];
 }
 
-/** A random serial below 2^53, so it survives a JSON number and an SQLite integer intact. */
+/** A random serial from 1 to 2^53 - 1, so it survives a JSON number and an SQLite integer intact. */
 function randomSerial(): number {
   const b = crypto.getRandomValues(new Uint32Array(2));
-  return (b[0] & 0x1f_ffff) * 0x1_0000_0000 + b[1] + 1;
+  // 21 random high bits and 32 low ones fill 0 to 2^53 - 1; a zero serial (odds 2^-53) becomes 1.
+  return (b[0] & 0x1f_ffff) * 0x1_0000_0000 + b[1] || 1;
 }
 
 async function presignForKey(input: PresignInput, key: PassKeyToSign): Promise<PresignedPass[]> {
+  if (!key.principal.startsWith(`${key.kind}:`)) {
+    throw new Error(
+      `a ${key.kind} pass names a ${key.kind}:<id> principal, not "${key.principal}"`
+    );
+  }
   const subject = parsePublicKeyLine(key.publicKey);
   const isMember = key.kind === 'member';
   const forced = isMember ? undefined : (key.forceCommand ?? undefined);

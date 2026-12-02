@@ -75,10 +75,12 @@ export function parseProbeSample(text: string): ProbeSample {
 
 /** A runtime that answers the engine from the sample: each built command maps back to its probe id. */
 export function sampleRuntime(advisory: JudgedAdvisory, sample: ProbeSample): ContainerRuntime {
-  const byCommand = new Map<string, string>();
+  // Two probes can build the identical command (config-match probes on one path with different
+  // patterns): a command maps to every probe id that builds it, and the real run would answer both alike.
+  const byCommand = new Map<string, string[]>();
   for (const probe of advisory.probe.probes) {
     const command = probeCommand(probe);
-    if (command !== null) byCommand.set(command, probe.id);
+    if (command !== null) byCommand.set(command, [...(byCommand.get(command) ?? []), probe.id]);
   }
   const containers = new Map(sample.containers.map((c) => [c.name, c]));
   return {
@@ -96,8 +98,9 @@ export function sampleRuntime(advisory: JudgedAdvisory, sample: ProbeSample): Co
       return Promise.resolve(details);
     },
     exec: (name, command): Promise<ExecOutcome> => {
-      const probeId = byCommand.get(command);
-      const answer = probeId === undefined ? undefined : containers.get(name)?.outputs[probeId];
+      const outputs = containers.get(name)?.outputs ?? {};
+      const probeId = byCommand.get(command)?.find((id) => outputs[id] !== undefined);
+      const answer = probeId === undefined ? undefined : outputs[probeId];
       if (answer === undefined) return Promise.resolve({ ok: false, exitCode: 127, output: '' });
       const { exitCode, output } =
         typeof answer === 'string' ? { exitCode: 0, output: answer } : answer;

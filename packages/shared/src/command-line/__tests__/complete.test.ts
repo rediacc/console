@@ -47,8 +47,12 @@ describe('complete: command path', () => {
 
   it('offers domains after rdc, in contract order', () => {
     const rows = at('rdc ');
-    // The first domain is whatever the contract lists first, so a rename never breaks this.
-    const first = (CLI_CONTRACT.commands[0] as { path: string[] }).path[0];
+    // The first row is whatever the contract lists first, so a rename never breaks this; it is a
+    // domain only when that first entry has a subcommand under it, else a top-level command.
+    const entry = CLI_CONTRACT.commands[0] as { path: string[] };
+    const first = entry.path[0];
+    const isDomain = entry.path.length > 1;
+    expect(rows.find((r) => r.label === first)?.kind).toBe(isDomain ? 'domain' : 'command');
     expect(rows[0].label).toBe(first);
     expect(rows.find((r) => r.label === 'repo')?.kind).toBe('domain');
     expect(rows.find((r) => r.label === 'doctor')?.kind).toBe('command');

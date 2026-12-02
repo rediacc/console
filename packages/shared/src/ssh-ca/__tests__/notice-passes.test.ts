@@ -143,7 +143,10 @@ describe('pass windows', () => {
   it('clamps the horizon to 1..30 days with 7 as the default', () => {
     expect(clampHorizonDays(0)).toBe(1);
     expect(clampHorizonDays(45)).toBe(30);
-    expect(clampHorizonDays('7')).toBe(7);
+    // A numeric string is not an integer: it is ignored for the default (7), never parsed ('9' would give 9).
+    expect(clampHorizonDays('9')).toBe(7);
+    expect(clampHorizonDays('30')).toBe(7);
+    expect(clampHorizonDays(9)).toBe(9);
     expect(clampHorizonDays(undefined)).toBe(7);
     expect(clampHorizonDays(14)).toBe(14);
   });
@@ -198,6 +201,32 @@ describe('presignPasses and the authority seal', () => {
     expect(j.principals).toEqual(['job:nightly', 'rediacc-job']);
     expect(j.forceCommand).toBe('renet backup push');
     expect(j.extensions).toEqual([]);
+  });
+
+  it('refuses a key whose principal prefix does not match its kind', async () => {
+    const authority = await generateEd25519KeyPair();
+    const key = await generateEd25519KeyPair();
+    const attempt = (kind: 'member' | 'job' | 'agent', principal: string) =>
+      presignPasses({
+        authorityPrivateKey: authority.privateKey,
+        authorityPublicKey: authority.publicKey,
+        windows: passWindows(new Date(), 1),
+        keys: [
+          {
+            passKeyId: 'k',
+            kind,
+            principal,
+            publicKey: formatPublicKeyLine(key.publicKey),
+            forceCommand: 'renet backup push',
+          },
+        ],
+      });
+    await expect(attempt('member', 'job:x')).rejects.toThrow(/member:<id>/);
+    await expect(attempt('job', 'member:u-1')).rejects.toThrow(/job:<id>/);
+    await expect(attempt('agent', 'job:x')).rejects.toThrow(/agent:<id>/);
+    // Controls: the matching pairs sign.
+    await expect(attempt('member', 'member:u-1')).resolves.toBeDefined();
+    await expect(attempt('agent', 'agent:a-1')).resolves.toBeDefined();
   });
 
   it('refuses a job pass with no forced command', async () => {

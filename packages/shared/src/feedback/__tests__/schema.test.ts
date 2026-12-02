@@ -7,6 +7,9 @@ import {
   FEEDBACK_LIMITS,
   feedbackReportSchema,
   feedbackSettingsSchema,
+  SHARE_FEEDBACK_FINDINGS,
+  shareFeedbackPreviewRequestSchema,
+  shareFeedbackSendRequestSchema,
 } from '../schema.js';
 
 const valid = {
@@ -118,5 +121,44 @@ describe('console feedback additions', () => {
     expect(consoleFeedbackSendRequestSchema.safeParse({ runId: 'r1', digest }).success).toBe(true);
     expect(consoleFeedbackDeclineRequestSchema.safeParse({ runId: 'r1' }).success).toBe(true);
     expect(consoleFeedbackDeclineRequestSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe('share feedback requests', () => {
+  const digest = 'a'.repeat(64);
+  const preview = (patch: Record<string, unknown>) =>
+    shareFeedbackPreviewRequestSchema.safeParse({ message: 'it broke', ...patch });
+
+  it('trims the text, then needs at least one character', () => {
+    expect(preview({}).success).toBe(true);
+    expect(preview({ message: '  padded  ' }).data?.message).toBe('padded');
+    expect(preview({ message: '' }).success).toBe(false);
+    expect(preview({ message: ' \n\t ' }).success).toBe(false);
+    expect(shareFeedbackPreviewRequestSchema.safeParse({}).success).toBe(false);
+  });
+
+  it('caps the text at the message limit, counted after the trim', () => {
+    expect(preview({ message: 'x'.repeat(FEEDBACK_LIMITS.message) }).success).toBe(true);
+    expect(preview({ message: `  ${'x'.repeat(FEEDBACK_LIMITS.message)}  ` }).success).toBe(true);
+    expect(preview({ message: 'x'.repeat(FEEDBACK_LIMITS.message + 1) }).success).toBe(false);
+  });
+
+  it('takes the two finding codes or none, and nothing else', () => {
+    for (const finding of SHARE_FEEDBACK_FINDINGS) expect(preview({ finding }).success).toBe(true);
+    expect(preview({ finding: undefined }).success).toBe(true);
+    expect(preview({ finding: 'advisory-exposed' }).success).toBe(false);
+    expect(preview({ finding: null }).success).toBe(false);
+  });
+
+  it('send needs a 64-character lowercase hex digest on top of the preview fields', () => {
+    const send = (patch: Record<string, unknown>) =>
+      shareFeedbackSendRequestSchema.safeParse({ message: 'it broke', digest, ...patch }).success;
+    expect(send({})).toBe(true);
+    expect(shareFeedbackSendRequestSchema.safeParse({ message: 'it broke' }).success).toBe(false);
+    expect(send({ digest: 'a'.repeat(63) })).toBe(false);
+    expect(send({ digest: 'a'.repeat(65) })).toBe(false);
+    expect(send({ digest: 'A'.repeat(64) })).toBe(false);
+    expect(send({ digest: 'g'.repeat(64) })).toBe(false);
+    expect(send({ message: '' })).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 /**
  * The advisory case wire contract (PLAN-ai-security-fixes-mobile AD6, Design H1, H2, H6): the one shape the account
  * server answers and the portal board reads. A case row carries the advisory's own title, severity and KEV flag, the
- * claimer as a display name, the pending fix approvals and the per-repo verdicts, so the board renders from one page
+ * claimer as a member object (user id and display name), the pending fix approvals and the per-repo verdicts, so the board renders from one page
  * without a second request. The detail adds the advisory's summary, components, fixed versions and references.
  *
  * A pending question is not part of the contract: the model's question cards ride the sealed chat messages, so the

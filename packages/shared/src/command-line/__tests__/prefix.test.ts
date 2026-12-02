@@ -57,10 +57,14 @@ describe('the fixed rdc prefix', () => {
   it('drops a typed or pasted leading rdc and never doubles it', () => {
     expect(stripRdcPrefix('rdc repo list')).toBe('repo list');
     expect(stripRdcPrefix('  rdc   repo')).toBe('repo');
-    expect(stripRdcPrefix('rdc')).toBe('rdc');
+    expect(stripRdcPrefix('rdc')).toBe('');
+    expect(stripRdcPrefix('  rdc  ')).toBe('');
     expect(stripRdcPrefix('rdcx')).toBe('rdcx');
     expect(withRdcPrefix('rdc repo')).toBe('rdc repo');
     expect(withRdcPrefix('')).toBe(RDC_PREFIX);
+    // A bare typed or pasted `rdc` is dropped too, so the line is never `rdc rdc`.
+    expect(withRdcPrefix('rdc')).toBe(RDC_PREFIX);
+    expect(withRdcPrefix('rdcx')).toBe(`${RDC_PREFIX}rdcx`);
   });
 
   it('names the command words and count of a path row', () => {

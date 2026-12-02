@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { STEP_UP_METHODS } from '../auth/step-up.js';
 import type { ContractCommand } from '../cli-contract/types.js';
 import { type CommandRequest, MAX_RUN_ID_CHARS } from '../cli-contract/wire.js';
+import { FEEDBACK_LIMITS, SHARE_FEEDBACK_FINDINGS } from '../feedback/schema.js';
 
 export const CONSOLE_AUDIT_TYPES = [
   'console.command.run',
@@ -206,8 +207,8 @@ const sharedReportSent = z.strictObject({
   feedbackId: z.string().min(1).max(100),
   fingerprint: z.string().min(1).max(128),
   digest,
-  finding: z.enum(['feedback.crash', 'feedback.turn-failed']).nullable(),
-  messageLength: z.number().int().min(0),
+  finding: z.enum(SHARE_FEEDBACK_FINDINGS).nullable(),
+  messageLength: z.number().int().min(0).max(FEEDBACK_LIMITS.message),
 });
 
 const feedbackSent = z.strictObject({

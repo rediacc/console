@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   ADVISORY_CASE_STATES,
+  advisoryCaseConversationResponseSchema,
+  advisoryCaseDetailResponseSchema,
   advisoryCaseDetailSchema,
   advisoryCaseListResponseSchema,
+  advisoryCaseResponseSchema,
   advisoryCaseRowSchema,
 } from '../case.js';
 
@@ -42,6 +45,39 @@ describe('advisory case contract', () => {
     expect(
       advisoryCaseListResponseSchema.parse({ cases: [row], nextCursor: null }).cases
     ).toHaveLength(1);
+  });
+
+  it('parses the single-case and conversation response wrappers, and refuses a drifted one', () => {
+    const detail = {
+      ...row,
+      summary: 's',
+      components: [],
+      fixedVersions: [],
+      references: [],
+      decidedBy: null,
+      decidedAt: null,
+      reason: null,
+    };
+    expect(advisoryCaseResponseSchema.parse({ case: row }).case).toEqual(row);
+    expect(advisoryCaseDetailResponseSchema.parse({ case: detail }).case).toEqual(detail);
+    const conversation = {
+      case: row,
+      conversationId: 'conv-1',
+      bound: true,
+      shared: 2,
+      unshared: 1,
+    };
+    expect(advisoryCaseConversationResponseSchema.parse(conversation)).toEqual(conversation);
+    expect(
+      advisoryCaseResponseSchema.safeParse({ case: { ...row, claimedBy: 'u1' } }).success
+    ).toBe(false);
+    expect(advisoryCaseDetailResponseSchema.safeParse({ case: row }).success).toBe(false);
+    expect(
+      advisoryCaseConversationResponseSchema.safeParse({ ...conversation, shared: 1.5 }).success
+    ).toBe(false);
+    expect(
+      advisoryCaseConversationResponseSchema.safeParse({ case: row, conversationId: 'c' }).success
+    ).toBe(false);
   });
 
   it('refuses the bare claimer id and an unknown state, so a drifted server fails here', () => {

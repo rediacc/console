@@ -13,8 +13,8 @@ import type { ResourceSource } from './state.js';
 /** The prefix every line of a prefixed box starts with. */
 export const RDC_PREFIX = 'rdc ';
 
-/** A leading `rdc` word typed or pasted into the editable text, with the whitespace after it. */
-const LEADING_RDC = /^\s*rdc\s+/;
+/** A leading `rdc` word typed or pasted into the editable text, with the whitespace after it (or alone). */
+const LEADING_RDC = /^\s*rdc(?:\s+|$)/;
 
 /** The editable text without a leading `rdc ` the user typed or pasted. */
 export function stripRdcPrefix(text: string): string {

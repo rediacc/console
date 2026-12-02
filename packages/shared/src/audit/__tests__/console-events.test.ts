@@ -5,6 +5,7 @@ import type {
   ContractPositional,
 } from '../../cli-contract/types.js';
 import { MAX_RUN_ID_CHARS } from '../../cli-contract/wire.js';
+import { FEEDBACK_LIMITS, SHARE_FEEDBACK_FINDINGS } from '../../feedback/schema.js';
 import {
   CONSOLE_AUDIT_TYPES,
   ConsoleAuditEventSchema,
@@ -174,6 +175,28 @@ describe('ConsoleAuditEventSchema', () => {
     expect(parse('console.feedback.sent', { ...shared, finding: null })).toBe(true);
     expect(parse('console.feedback.sent', { ...shared, message: 'text' })).toBe(false);
     expect(parse('console.feedback.sent', { ...shared, finding: 'advisory-exposed' })).toBe(false);
+    // The length is bounded by the 2048-character text the request schema admits.
+    expect(
+      parse('console.feedback.sent', { ...shared, messageLength: FEEDBACK_LIMITS.message })
+    ).toBe(true);
+    expect(
+      parse('console.feedback.sent', { ...shared, messageLength: FEEDBACK_LIMITS.message + 1 })
+    ).toBe(false);
+    expect(parse('console.feedback.sent', { ...shared, messageLength: -1 })).toBe(false);
+    // The finding list is the request schema's own: every code it admits is audited.
+    for (const finding of SHARE_FEEDBACK_FINDINGS) {
+      expect(parse('console.feedback.sent', { ...shared, finding })).toBe(true);
+    }
+  });
+
+  it('console.feedback.declined admits a note decline by source and refuses a mixed or bare one', () => {
+    const parse = (data: Record<string, unknown>) =>
+      ConsoleAuditEventSchema.safeParse(event('console.feedback.declined', data)).success;
+    expect(parse({ source: 'ai-context' })).toBe(true);
+    expect(parse({ source: 'ai-context', runId: 'run-1' })).toBe(false);
+    expect(parse({ source: 'ai-context', note: 'text' })).toBe(false);
+    expect(parse({ source: 'cli' })).toBe(false);
+    expect(parse({})).toBe(false);
   });
 
   it('a feedback event takes the longest run id the run index keeps, and no longer', () => {

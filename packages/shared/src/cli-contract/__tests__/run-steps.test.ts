@@ -32,6 +32,28 @@ describe('boundRunSteps', () => {
     expect(RunStepSchema.safeParse(step).success).toBe(true);
   });
 
+  it('merges two long names that share their first characters into one step, the later duration winning', () => {
+    const prefix = 'p'.repeat(MAX_RUN_STEP_NAME_CHARS);
+    const steps = boundRunSteps([
+      { name: `${prefix}-alpha`, duration_ms: 10 },
+      { name: 'other', duration_ms: 3 },
+      { name: `${prefix}-beta`, duration_ms: 99 },
+    ]);
+    expect(steps).toEqual([
+      { name: prefix, durationMs: 99 },
+      { name: 'other', durationMs: 3 },
+    ]);
+  });
+
+  it('keeps first-report (finish) order, not start order, for overlapping steps', () => {
+    const steps = boundRunSteps([
+      { name: 'inner', duration_ms: 5, start_offset_ms: 20 },
+      { name: 'outer', duration_ms: 50, start_offset_ms: 0 },
+    ]);
+    expect(steps.map((s) => s.name)).toEqual(['inner', 'outer']);
+    expect(steps.map((s) => s.startedAtMs)).toEqual([20, 0]);
+  });
+
   it(`keeps at most ${MAX_RUN_STEPS} steps`, () => {
     const many = Array.from({ length: MAX_RUN_STEPS + 10 }, (_, i) => ({
       name: `step-${i}`,

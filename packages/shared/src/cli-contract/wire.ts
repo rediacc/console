@@ -85,7 +85,11 @@ type RunStep = z.infer<typeof RunStepSchema>;
 
 export type { RunStep };
 
-/** A run's steps, in the order they started, at most {@link MAX_RUN_STEPS}. */
+/**
+ * A run's steps in the order their first report arrived, at most {@link MAX_RUN_STEPS}. Renet reports a
+ * step when it finishes, so steps that overlap are stored in finish order; a reader that wants start
+ * order sorts by `startedAtMs`.
+ */
 export const RunStepsSchema = z.array(RunStepSchema).max(MAX_RUN_STEPS);
 
 /** A raw step report: a renet `step_done` event's name, duration and optional detail. */
@@ -114,7 +118,8 @@ function offsetOf(value: unknown): number | undefined {
  * Fold raw step reports into the stored shape: a repeated name keeps its first position and takes
  * the latest duration, a name is cut to {@link MAX_RUN_STEP_NAME_CHARS}, a detail becomes the flag
  * and its text is dropped, a report without a name or a finite duration is skipped, and steps past
- * the {@link MAX_RUN_STEPS}th are dropped.
+ * the {@link MAX_RUN_STEPS}th are dropped. Names are compared after the cut, so two long names that share
+ * their first {@link MAX_RUN_STEP_NAME_CHARS} characters are one step: the later report's duration wins.
  */
 export function boundRunSteps(reports: Iterable<RawRunStep>): RunStep[] {
   const byName = new Map<string, RunStep>();

@@ -13,7 +13,7 @@ import {
   isCommandPathCite,
 } from '../ai-context.js';
 import { feedbackFingerprint } from '../fingerprint.js';
-import { feedbackReportSchema, feedbackSettingsSchema } from '../schema.js';
+import { FEEDBACK_LIMITS, feedbackReportSchema, feedbackSettingsSchema } from '../schema.js';
 
 const ENV = { cliVersion: '1.2.3', os: 'linux', arch: 'x64' };
 const NOTE = {
@@ -42,6 +42,19 @@ describe('aiContextNoteSchema', () => {
     expect(aiContextNoteSchema.safeParse({ ...NOTE, suggestion: `${atCap}a` }).success).toBe(false);
     const cites = Array.from({ length: AI_CONTEXT_LIMITS.cites + 1 }, (_, i) => `doc-${i}`);
     expect(aiContextNoteSchema.safeParse({ ...NOTE, cites }).success).toBe(false);
+  });
+
+  it('keeps the joined citations inside the report error message, so a valid note is storable', () => {
+    const cite = (i: number) => `${String(i)}${'a'.repeat(AI_CONTEXT_LIMITS.cite - 1)}`;
+    const many = (count: number) => Array.from({ length: count }, (_, i) => cite(i));
+    // Eight full-length citations join to 1038 characters, past the 1024 of errorMessage.
+    expect(many(8).join(', ').length).toBeGreaterThan(FEEDBACK_LIMITS.errorMessage);
+    expect(aiContextNoteSchema.safeParse({ ...NOTE, cites: many(8) }).success).toBe(false);
+    const seven = aiContextNoteSchema.safeParse({ ...NOTE, cites: many(7) });
+    expect(seven.success).toBe(true);
+    if (seven.success) {
+      expect(feedbackReportSchema.safeParse(aiContextReportOf(seven.data, ENV)).success).toBe(true);
+    }
   });
 
   it('refuses a citation shaped like neither a command path nor a slug', () => {
