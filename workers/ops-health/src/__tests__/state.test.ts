@@ -39,33 +39,29 @@ function world(): World {
 }
 
 /** The SES answer for one mail send, recording the mail unless the world refuses it. */
-function sesAnswer(w: World, init: RequestInit | undefined, n: number): Response {
+function sesAnswer(w: World, init: RequestInit | undefined, nextId: () => number): Response {
   if (w.sesStatus !== 200) return new Response(w.sesBody, { status: w.sesStatus });
   const payload = JSON.parse(String(init?.body));
-  if (w.sesFailEmergency && payload.Content.Simple.Subject.Data.startsWith('[EMERGENCY]')) {
+  const simple = payload.Content.Simple;
+  if (w.sesFailEmergency && simple.Subject.Data.startsWith('[EMERGENCY]')) {
     return new Response('{"message":"emergency refused"}', { status: 400 });
   }
+  const { ToAddresses: to } = payload.Destination;
   w.mails.push({
-    subject: payload.Content.Simple.Subject.Data,
-    to: payload.Destination.ToAddresses,
+    subject: simple.Subject.Data,
+    to,
     from: payload.FromEmailAddress,
-    text: payload.Content.Simple.Body.Text.Data,
+    text: simple.Body.Text.Data,
   });
-  return Response.json({ MessageId: `msg-${n}` });
+  return Response.json({ MessageId: `msg-${nextId()}` });
 }
 
 function fetchFor(w: World) {
   let n = 0;
   return fakeFetch((url, init) => {
-    if (url.hostname.startsWith('email.')) {
-      const answered = sesAnswer(w, init, n + 1);
-      if (answered.ok) n += 1;
-      return answered;
-    }
+    if (url.hostname.startsWith('email.')) return sesAnswer(w, init, () => ++n);
     if (url.hostname === 'app.example.test') return new Response('', { status: w.appStatus });
-    if (url.hostname.startsWith('routine-')) {
-      return new Response('', { status: w.routineStatus });
-    }
+    if (url.hostname.startsWith('routine-')) return new Response('', { status: w.routineStatus });
     return new Response('{}', { status: 200 });
   });
 }

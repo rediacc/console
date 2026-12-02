@@ -8,6 +8,7 @@ Each fact has its control that must stay silent.
 
 from __future__ import annotations
 
+import datetime
 import inspect
 
 import pytest
@@ -221,17 +222,22 @@ INTRO = "W2.6 needs W2.3+W2.5 and W2.4 on one tree BLOCKED_BY:#bd56a02f"
 
 def folded(*notes):
     """The record `_fold_events` builds for one item that takes each note as an --update, in order."""
+    start = datetime.datetime.now(datetime.UTC).replace(second=0, microsecond=0)
+
+    def stamp(minutes):
+        return (start + datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     add = {
         "ev": "add",
         "id": "f0da7369",
-        "at": "2026-11-17T17:00:00Z",
+        "at": stamp(0),
         "by": "x",
         "s": ">",
         "o": ME,
     }
     events = [dict(add, t="W2.6 drop the hand edits")]
     for n, note in enumerate(notes):
-        at = "2026-11-17T17:%02d:00Z" % (n + 1)
+        at = stamp(n + 1)
         events.append({"ev": "update", "id": "f0da7369", "at": at, "by": "x", "note": note})
     return S._fold_events(events)[0]["f0da7369"]
 

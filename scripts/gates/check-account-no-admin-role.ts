@@ -17,6 +17,10 @@
  * away, or whose list is built from identifiers, would otherwise pass with
  * nothing checked.
  *
+ * A list IMPORTED from `@rediacc/shared/<sub>` resolves too: the `export const NAME = [...]` of that
+ * module's directory (`packages/shared/src/<sub>/`) is read, so a shared list holding `admin` beside
+ * `customer` or `root` is policed like a same-file one. A name that resolves nowhere is still refused.
+ *
  * ---- gate ----
  * step: Check no admin user role (must be root)
  * needs: node, submodules
@@ -26,6 +30,7 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { dispatchSelftest, selftestFailer } from '../lib/controls.js';
 import { isEntryPoint } from '../lib/entry-point.js';
@@ -42,8 +47,12 @@ const quotedValues = (body: string): string[] =>
   [...body.matchAll(/['"`]([^'"`]*)['"`]/g)].map((v) => v[1] as string);
 
 /** Every `const NAME = [..]` array in `src` (an `as const` suffix or a type annotation allowed), by name. */
-function constArrays(src: string): Map<string, string[]> {
+function constArrays(
+  src: string,
+  known: ReadonlyMap<string, string[]> = new Map()
+): Map<string, string[]> {
   const out = new Map<string, string[]>();
+  const lookup = (name: string): string[] | undefined => out.get(name) ?? known.get(name);
   const re = /\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*\[([^\]]*)\]/g;
   for (let m = re.exec(src); m; m = re.exec(src)) {
     const body = m[2] ?? '';
@@ -51,10 +60,21 @@ function constArrays(src: string): Map<string, string[]> {
       .split(',')
       .map((e) => e.trim())
       .filter((e) => e !== '');
-    // Only a list of string literals is readable; one built from identifiers (`[CUSTOMER, ADMIN]`)
-    // stays unresolved, so the enum that uses it is refused rather than read as empty (review ed8786f4.3).
-    if (elements.every((e) => /^(['"`])[^'"`]*\1$/.test(e)))
-      out.set(m[1] as string, quotedValues(body));
+    // Only a list of string literals is readable, plus a spread of a list already read (`[...OTHER, 'x']`); one
+    // built from other identifiers (`[CUSTOMER, ADMIN]`) stays unresolved, so the enum that uses it is refused
+    // rather than read as empty (review ed8786f4.3).
+    const values: string[] = [];
+    const readable = elements.every((e) => {
+      if (/^(['"`])[^'"`]*\1$/.test(e)) {
+        values.push(...quotedValues(e));
+        return true;
+      }
+      const spread = /^\.\.\.([A-Za-z_$][\w$]*)$/.exec(e);
+      const inner = spread ? lookup(spread[1] as string) : undefined;
+      if (inner) values.push(...inner);
+      return inner !== undefined;
+    });
+    if (readable) out.set(m[1] as string, values);
   }
   return out;
 }
@@ -64,10 +84,13 @@ function constArrays(src: string): Map<string, string[]> {
  * `enum(NAME)` / `enum: NAME` reference resolved through a same-file `const NAME = [..]`
  * (review 5fe6ca54.3). A reference that does not resolve is returned in `unresolved`.
  */
-export function enumArrays(src: string): EnumHit[] & { unresolved?: EnumHit[] } {
+export function enumArrays(
+  src: string,
+  imported: ReadonlyMap<string, string[]> = new Map()
+): EnumHit[] & { unresolved?: EnumHit[] } {
   const out: EnumHit[] & { unresolved?: EnumHit[] } = [];
   const unresolved: EnumHit[] = [];
-  const consts = constArrays(src);
+  const consts = new Map([...imported, ...constArrays(src, imported)]);
   const lineOf = (index: number): number => src.slice(0, index).split('\n').length;
   const literal = /\benum\s*(?::|\()\s*\[([^\]]*)\]/g;
   for (let m = literal.exec(src); m; m = literal.exec(src)) {
@@ -83,6 +106,32 @@ export function enumArrays(src: string): EnumHit[] & { unresolved?: EnumHit[] } 
   return out;
 }
 
+/**
+ * The string-literal lists a file imports from `@rediacc/shared/<sub>`: every `const NAME = [...]` of the .ts files
+ * (tests aside) in `packages/shared/src/<sub>/`, kept for the names the file imports.
+ */
+export function importedLists(src: string, sharedRoot: string): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const importRe = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'@rediacc\/shared\/([\w/-]+)'/g;
+  for (let m = importRe.exec(src); m; m = importRe.exec(src)) {
+    const dir = path.join(sharedRoot, m[2] as string);
+    if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) continue;
+    const names = (m[1] ?? '')
+      .split(',')
+      .map((n) => n.replace(/^\s*type\s+/, '').trim())
+      .filter((n) => n !== '');
+    for (const file of fs.readdirSync(dir)) {
+      if (!file.endsWith('.ts') || file.endsWith('.test.ts') || file.endsWith('.d.ts')) continue;
+      const lists = constArrays(fs.readFileSync(path.join(dir, file), 'utf-8'));
+      for (const name of names) {
+        const values = lists.get(name);
+        if (values) out.set(name, values);
+      }
+    }
+  }
+  return out;
+}
+
 export interface Verdict {
   userEnums: number;
   bad: EnumHit[];
@@ -94,8 +143,8 @@ export interface Verdict {
  * that dropped 'customer' but kept 'root' beside 'admin' is still policed (review 5fe6ca54.4);
  * the org ('owner','admin','member') and partner roles hold neither.
  */
-export function judge(src: string): Verdict {
-  const all = enumArrays(src);
+export function judge(src: string, imported?: ReadonlyMap<string, string[]>): Verdict {
+  const all = enumArrays(src, imported);
   const user = all.filter((e) => e.values.includes('customer') || e.values.includes('root'));
   return {
     userEnums: user.length,
@@ -150,6 +199,29 @@ function selftest(): void {
     fail('an unresolvable enum reference was not reported');
   console.log('  PASS  an unresolvable enum reference is reported (main() refuses it)');
 
+  const sharedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'no-admin-role-'));
+  fs.mkdirSync(path.join(sharedDir, 'roles'));
+  fs.writeFileSync(
+    path.join(sharedDir, 'roles', 'index.ts'),
+    "export const SHARED_ROLES = ['customer', 'admin'] as const;\nexport const SHARED_OK = ['customer', 'root'] as const;\n"
+  );
+  const imp = "import { SHARED_ROLES, SHARED_OK } from '@rediacc/shared/roles';\n";
+  const lists = importedLists(imp, sharedDir);
+  const viaImport = judge(`${imp}z.enum(SHARED_ROLES);\nz.enum(SHARED_OK);`, lists);
+  if (viaImport.bad.length !== 1 || viaImport.unresolved.length !== 0)
+    fail(`an imported shared list was not resolved and policed ${JSON.stringify(viaImport)}`);
+  console.log('  PASS  an imported shared list is resolved, and the one holding admin is caught');
+  if (judge(`${imp}z.enum(OTHER_ROLES);`, lists).unresolved.length !== 1)
+    fail('an imported name that resolves nowhere was read as resolved');
+  console.log('  PASS  an imported name the shared module does not define stays unresolved');
+  fs.rmSync(sharedDir, { recursive: true, force: true });
+
+  const spread = "const BASE = ['customer'];\nconst R = [...BASE, 'admin'];\nz.enum(R);";
+  if (judge(spread).bad.length !== 1) fail('a spread of a same-file list was not read');
+  console.log(
+    '  PASS  a spread of a list already read is resolved, and the admin beside it is caught'
+  );
+
   const idents = 'const R = [CUSTOMER, ADMIN];\nconst UserRole = z.enum(R);';
   if (judge(idents).unresolved.length !== 1)
     fail('a list built from identifiers was read as resolved');
@@ -157,7 +229,7 @@ function selftest(): void {
 }
 
 function main(): void {
-  if (dispatchSelftest('check-account-no-admin-role', selftest, ' (10 controls)')) return;
+  if (dispatchSelftest('check-account-no-admin-role', selftest, ' (13 controls)')) return;
   let checked = 0;
   let failed = false;
   for (const rel of TARGETS) {
@@ -169,7 +241,8 @@ function main(): void {
       failed = true;
       continue;
     }
-    const v = judge(fs.readFileSync(p, 'utf-8'));
+    const text = fs.readFileSync(p, 'utf-8');
+    const v = judge(text, importedLists(text, path.join(ROOT, 'packages', 'shared', 'src')));
     if (v.userEnums === 0) {
       console.error(
         `✗ ${rel} holds no enum containing 'customer' or 'root'; the user-role enum moved or was renamed, so this gate sees nothing. Update TARGETS.`
