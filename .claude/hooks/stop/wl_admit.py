@@ -52,6 +52,7 @@ import time
 import wl_common
 import wl_core as C
 import wl_judge
+import wl_store
 
 # Families are deliberately broad. They decide only whether to SPEND a model call, never whether an admission exists. Measured over 39,228 real turn-final messages: A 0.45%, B 0.20%, C 0.42%, union 1.06%. The strict conjunction (A or C) and B drops that to 0.01% and takes five of the seven real admissions
 # with it, both clobbers included, which is why the union is the design.
@@ -135,9 +136,9 @@ def turn_sig(text):
 
 
 def admit_log_path(worklist, session_id):
-    """Tier R log. Beside the worklist, per session, append-only."""
+    """Tier R log. In the ledger directory (wl_store.ledger_path, R20261117.8), beside the worklist where there is none; per session, append-only."""
     sid = (session_id or "unknown")[:8]
-    return pathlib.Path(str(worklist) + ".admissions-%s.jsonl" % sid)
+    return wl_store.ledger_path(pathlib.Path(str(worklist) + ".admissions-%s.jsonl" % sid))
 
 
 def record_hits(worklist, session_id, hits, sig, extra=None):
@@ -157,7 +158,9 @@ def record_hits(worklist, session_id, hits, sig, extra=None):
     if extra:
         row.update(extra)
     try:
-        with open(admit_log_path(worklist, session_id), "a", encoding="utf-8") as f:
+        log = admit_log_path(worklist, session_id)
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with open(log, "a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
         return True
     except OSError:
@@ -768,8 +771,13 @@ def _selftest():
         settled, corrupt = load_settled(wl, "abcdefgh")
         check("a saved verdict round-trips", settled == {"sig1": "none"} and not corrupt)
         # Tier R must land even with no verdict at all.
-        wrote = record_hits(wl, "abcdefgh", prefilter(real), turn_sig(real))
-        line = admit_log_path(wl, "abcdefgh").read_text(encoding="utf-8").strip()
+        # The ledger directory is this checkout's git dir unless a store override says otherwise; the selftest writes into its own temp directory.
+        os.environ["WORKLIST_STORE_DIR"] = td
+        try:
+            wrote = record_hits(wl, "abcdefgh", prefilter(real), turn_sig(real))
+            line = admit_log_path(wl, "abcdefgh").read_text(encoding="utf-8").strip()
+        finally:
+            os.environ.pop("WORKLIST_STORE_DIR", None)
         # Parenthesised deliberately: `a and b or c` parses as `(a and b) or c`, so the sloppy form passes on `c` alone even when nothing was written.
         check(
             "Tier R records the hit with no model call",

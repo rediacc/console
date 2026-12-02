@@ -1655,13 +1655,17 @@ def _lead_transcript(me):
 
 
 def _log_tick_refusal(worklist, me, item_id, evidence, why, also=()):
-    """One row per refused `--tick` in `.tick-refusals-<me8>.jsonl`, so the next retro counts refusals without grepping a transcript (agent/plans/PLAN-stop-hook-retro-20260924.md R.8). A log that cannot be written never changes the refusal."""
+    """One row per refused `--tick` in `.tick-refusals-<me8>.jsonl` (the ledger directory, wl_store.ledger_path), so the next retro counts refusals without grepping a transcript (agent/plans/PLAN-stop-hook-retro-20260924.md R.8). A log that cannot be written never changes the refusal."""
     row = {"at": C.stamp_now(), "id": item_id, "why": why, "evidence": (evidence or "")[:300]}
     if also:
         row["also"] = list(also)
-    log = worklist.with_suffix(".tick-refusals-%s.jsonl" % me[:8])
-    with contextlib.suppress(OSError), log.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(row) + "\n")
+    import wl_store
+
+    log = wl_store.ledger_path(worklist.with_suffix(".tick-refusals-%s.jsonl" % me[:8]))
+    with contextlib.suppress(OSError):
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with log.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row) + "\n")
 
 
 # THE COMMIT REF ON A TICK (agent/plans/PLAN-commit-as-you-go.md section 3.4, box T6). Verified work is committed before its item is ticked (CLAUDE.md rule 1), so a tick names the commit or says why there is none. Shape-only beside the door gate: whether the commit holds the work is the judge's question. The two message strings belong in worklist_messages.py; they sit here while another writer owns that file.

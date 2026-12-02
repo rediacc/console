@@ -660,3 +660,50 @@ def test_r8_with_only_the_old_path_the_retro_reads_it_and_names_one_path(tmp_pat
     legacy.write_text(row("2026-12-02T10:00:00Z", "old-a"))
     assert [r["key"] for r in retro._ledger_since(legacy, "", repo)] == ["old-a"]
     assert retro._ledger_shown(legacy, repo) == str(legacy)
+
+
+def lease_of(repo):
+    """A linked tree of `repo` the way a lease is cut: a `.git` file naming an admin dir with a `commondir`."""
+    admin = repo / ".git" / "worktrees" / "lease1"
+    admin.mkdir(parents=True)
+    (admin / "commondir").write_text("../..\n")
+    tree = repo / ".claude" / "worktrees" / "lease1"
+    tree.mkdir(parents=True)
+    (tree / ".git").write_text("gitdir: %s\n" % admin)
+    return tree
+
+
+def test_r8_the_admissions_and_tick_refusal_logs_land_in_the_common_git_dir_from_a_lease(
+    tmp_path, monkeypatch
+):
+    admit = wlfix.import_wl("wl_admit")
+    cli = wlfix.import_wl("wl_cli")
+    monkeypatch.setattr(cli, "C", wlfix.import_wl("wl_core"))
+    repo, worklist = ledger_world(tmp_path, monkeypatch)
+    tree = lease_of(repo)
+    monkeypatch.chdir(tree)
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tree))
+    home = repo / ".git" / "rediacc-worklist"
+    assert admit.record_hits(worklist, "deadbeef", [("fam", "span")], "sig1")
+    cli._log_tick_refusal(worklist, "deadbeef", "abc12345", "evidence", "why")
+    assert (home / "wl.md.admissions-deadbeef.jsonl").is_file()
+    assert (home / "wl.tick-refusals-deadbeef.jsonl").is_file()
+    assert not list(worklist.parent.glob("*admissions*"))
+    assert not list(worklist.parent.glob("*tick-refusals*"))
+    rows = [
+        json.loads(ln) for ln in (home / "wl.tick-refusals-deadbeef.jsonl").read_text().splitlines()
+    ]
+    assert [r["id"] for r in rows] == ["abc12345"]
+
+
+def test_r8_with_a_store_override_both_logs_stay_beside_the_worklist(tmp_path, monkeypatch):
+    admit = wlfix.import_wl("wl_admit")
+    cli = wlfix.import_wl("wl_cli")
+    monkeypatch.setattr(cli, "C", wlfix.import_wl("wl_core"))
+    repo, worklist = ledger_world(tmp_path, monkeypatch)
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(tmp_path))
+    assert admit.record_hits(worklist, "deadbeef", [("fam", "span")], "sig1")
+    cli._log_tick_refusal(worklist, "deadbeef", "abc12345", "evidence", "why")
+    assert (worklist.parent / "wl.md.admissions-deadbeef.jsonl").is_file()
+    assert (worklist.parent / "wl.tick-refusals-deadbeef.jsonl").is_file()
+    assert not (repo / ".git" / "rediacc-worklist").exists()
