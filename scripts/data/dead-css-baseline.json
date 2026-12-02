@@ -27,7 +27,6 @@
   "packages/www/public/styles/main.css:video-element",
   "packages/www/public/styles/main.css:video-player",
   "packages/www/public/styles/main.css:video-wrapper",
-  "packages/www/public/styles/responsive.css:hero-cta-primary",
   "packages/www/public/styles/responsive.css:scenario-grid",
   "packages/www/public/styles/responsive.css:solution-benefits",
   "packages/www/public/styles/responsive.css:solution-card",

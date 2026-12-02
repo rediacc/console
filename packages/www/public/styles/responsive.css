@@ -174,7 +174,7 @@
   }
 
   /* Display URLs for external links */
-  a[href^='http']:not(.btn):not(.hero-cta-primary)::after {
+  a[href^='http']:not(.btn)::after {
     content: ' (' attr(href) ')';
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);

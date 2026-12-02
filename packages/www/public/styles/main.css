@@ -916,14 +916,14 @@ a:focus-visible {
 }
 
 /* Body text links have underlines for accessibility */
-p a:not(.hero-cta-primary),
+p a,
 li a:not(:where(.sidebar-link, .nav-link)) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
-p a:not(.hero-cta-primary):hover,
+p a:hover,
 li a:not(:where(.sidebar-link, .nav-link)):hover {
   color: var(--color-brand-primary);
 }
@@ -944,7 +944,7 @@ li a:not(:where(.sidebar-link, .nav-link)):hover {
    to make it bigger. Neither reference site decorates an external link with
    an icon.
 
-p a:not(.hero-cta-primary):hover,
+p a:hover,
 li a:not(:where(.sidebar-link, .nav-link)):hover {
   text-decoration-thickness: 2px;
 }

@@ -395,6 +395,24 @@ export const VOCABULARY: readonly VocabularyNoun[] = [
     },
   },
   {
+    id: 'advisory',
+    cli: {
+      kind: 'cli-only',
+      path: 'advisory',
+      reason:
+        'Reads the signed advisory feed and runs its probe over a repository; the advisory board of the portal works on cases, a different surface.',
+    },
+  },
+  {
+    id: 'stack',
+    cli: {
+      kind: 'cli-only',
+      path: 'stack',
+      reason:
+        'Proposes stack labels from the evidence of running containers; the portal sets the labels on the repository page.',
+    },
+  },
+  {
     id: 'doctor',
     cli: {
       kind: 'cli-only',
