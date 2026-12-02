@@ -2,7 +2,8 @@
  * The executor's record of the cards its model asked (review findings 7fe1bb4f.1 and 7fe1bb4f.2 of
  * PLAN-ai-security-fixes-mobile FX3): an approver card is answered only by an attested approver
  * whatever the page says about the card, the step digest comes from the stored card, and a card the
- * executor no longer holds fails closed. Each refusal has a control that passes.
+ * executor no longer holds takes an attested approver for any answer. Each refusal has a control
+ * that passes.
  */
 
 import {
@@ -120,7 +121,7 @@ describe('FixQuestionCards', () => {
     });
   });
 
-  it('fails closed on a card it no longer holds: a fix run, an approver claim or an unattested bearer takes an approver', () => {
+  it('fails closed on a card it no longer holds: every answer takes an attested approver', () => {
     const cards = new FixQuestionCards();
     // A fix run: the page calls the card plain, and the member is still refused.
     expect(cards.judge(ORG, CONV, answer(DATA_LOSS, PROCEED, STRIPPED), MEMBER)).toMatchObject({
@@ -136,8 +137,21 @@ describe('FixQuestionCards', () => {
       stepDigest: null,
     });
     expect(cards.confirmedSteps(ORG, CONV)).toEqual([]);
-    // Control: a plain card of an ordinary chat through the account is answered by a member.
+    // Review finding b1e631b5.2: an ordinary chat through the account, the page stripping the
+    // approver flag from a lost data-loss card, is still refused for a member.
     const plainChat = { attested: true, attestedApprover: false, fixRun: false };
+    expect(cards.judge(ORG, CONV, answer(DATA_LOSS, PROCEED, STRIPPED), plainChat)).toMatchObject({
+      ok: false,
+      status: 403,
+      code: FIX_QUESTION_APPROVER_REQUIRED,
+    });
+    // Nothing trusted tells a stripped card from a plain one, so a lost plain card is refused too.
+    expect(cards.judge(ORG, CONV, answer(PLAIN, 'shop:a'), plainChat)).toMatchObject({
+      ok: false,
+      code: FIX_QUESTION_APPROVER_REQUIRED,
+    });
+    // Control: the same plain card, still held, is answered by the member.
+    cards.remember(ORG, CONV, PLAIN);
     expect(cards.judge(ORG, CONV, answer(PLAIN, 'shop:a'), plainChat)).toMatchObject({ ok: true });
   });
 

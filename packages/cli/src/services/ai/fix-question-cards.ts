@@ -16,8 +16,9 @@
  *     (autonomy.ts `fixHoldState` reads {@link FixQuestionCards.confirmedSteps}).
  *
  * A card this executor no longer holds (a restart, an evicted entry) takes an attested approver
- * in a fix conversation, when the page calls it an approver card, or when the answer did not come
- * through the account, and its answer clears no data-loss step, so a lost record fails closed.
+ * whatever the page says about it: no trusted source then proves the card carried no approver
+ * question (the page can strip the flag, and approver cards also reach chats with no fix run), so a
+ * member's answer is refused. Its answer clears no data-loss step, so a lost record fails closed.
  */
 
 import {
@@ -99,6 +100,15 @@ const APPROVER_REQUIRED: AnswerVerdict = {
   error: 'Only a team admin of this team can answer this question',
 };
 
+/** The refusal of a member's answer to a card this executor no longer holds (same code, so the page routes it the same way). */
+const LOST_CARD_APPROVER_REQUIRED: AnswerVerdict = {
+  ok: false,
+  status: 403,
+  code: FIX_QUESTION_APPROVER_REQUIRED,
+  error:
+    'This executor no longer holds the question card, so only a team admin of this team can answer it',
+};
+
 export class FixQuestionCards {
   private readonly cards = new Map<string, HeldCard>();
   private readonly confirmed = new Map<string, string[]>();
@@ -140,13 +150,9 @@ export class FixQuestionCards {
   ): AnswerVerdict {
     const card = this.held(orgId, conversationId, answer.toolCallId);
     if (!card) {
-      // Not held: the page's word about the card is all there is.
-      // So an approver card, any card of a fix run, and any card answered past the account (whose fix context nobody attests) takes an attested approver.
-      // No data-loss step clears from it.
-      const unproven = !who.attested || who.fixRun || isApproverCard(answer.questions);
-      if (unproven && !who.attestedApprover) {
-        return APPROVER_REQUIRED;
-      }
+      // Not held: the page's word about the card is all there is, and the page can strip the approver flag, so nothing trusted proves the card had no approver question.
+      // Only an attested approver answers it, and no data-loss step clears from it.
+      if (!who.attestedApprover) return LOST_CARD_APPROVER_REQUIRED;
       return issued({ record: answer, stepDigest: null, attestedApprover: who.attestedApprover });
     }
     const reread = AiQuestionAnswerRecordSchema.safeParse({

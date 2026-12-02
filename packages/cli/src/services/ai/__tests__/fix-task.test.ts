@@ -12,6 +12,7 @@ import {
   type FixRunContext,
   planHash,
 } from '@rediacc/shared/advisory';
+import { FIX_QUESTION_APPROVER_REQUIRED } from '@rediacc/shared/ai/question';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { describe, expect, it } from 'vitest';
 import { taskResumeMessage } from '../../serve/ai-task-routes.js';
@@ -140,16 +141,24 @@ describe('a background fix task', () => {
     );
     expect(other.ok && h.tasks.answer(OWNER, 'conv-fix', other, 'Ada')).toBe(false);
     // The card the task's own step streamed is an approver card, so an answer the account did not attest as an approver's leaves the task waiting (review finding 7fe1bb4f.1).
-    // That holds even when a page rewrote the card's approver flags away and a judge that never held the card let it through.
-    const rewritten = new FixQuestionCards().judge(
+    // A judge that never held the card refuses a member's answer to a page copy with the approver flags rewritten away (review finding b1e631b5.2).
+    const stripped = CARD.questions.map(({ approver: _approver, ...q }) => q);
+    const member = { attested: true, attestedApprover: false, fixRun: false };
+    const lost = new FixQuestionCards().judge(
       'org',
       'conv-fix',
-      {
-        toolCallId: 'q-strategy',
-        questions: CARD.questions.map(({ approver: _approver, ...q }) => q),
-        answers,
-      },
-      { attested: true, attestedApprover: false, fixRun: false }
+      { toolCallId: 'q-strategy', questions: stripped, answers },
+      member
+    );
+    expect(lost).toMatchObject({ ok: false, code: FIX_QUESTION_APPROVER_REQUIRED });
+    // The task still holds its own line: a member's answer judged against a held copy without the flags leaves it waiting.
+    const strippedCards = new FixQuestionCards();
+    strippedCards.remember('org', 'conv-fix', { toolCallId: 'q-strategy', questions: stripped });
+    const rewritten = strippedCards.judge(
+      'org',
+      'conv-fix',
+      { toolCallId: 'q-strategy', questions: stripped, answers },
+      member
     );
     expect(rewritten.ok).toBe(true);
     expect(rewritten.ok && h.tasks.answer(OWNER, 'conv-fix', rewritten, 'Cem')).toBe(false);
