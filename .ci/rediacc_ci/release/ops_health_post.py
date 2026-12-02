@@ -84,6 +84,27 @@ def _post(
     return 1
 
 
+def post(
+    *,
+    source: str,
+    state: str,
+    detail: str,
+    env: Mapping[str, str] | None = None,
+    connect: Connector | None = None,
+    sleep: Callable[[float], None] | None = None,
+) -> int:
+    """POST one verdict without a file, for another release step (the emergency mail posts `red` as source `release-smoke`); the exit code of `main`."""
+    return _post(
+        source=source,
+        state=state,
+        detail=detail,
+        at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        env=os.environ if env is None else env,
+        connect=connect or http.client.HTTPSConnection,
+        sleep=sleep or time.sleep,
+    )
+
+
 def _read_verdict(path: pathlib.Path, now: datetime) -> tuple[str, str, str]:
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     try:

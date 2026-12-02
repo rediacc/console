@@ -52,6 +52,7 @@ from typing import TYPE_CHECKING
 from rediacc_ci import log, paths
 from rediacc_ci.core import bws_env, resource_lock, wrangler
 from rediacc_ci.deploy import (
+    account_api_smoke,
     deploy_account,
     deploy_record,
     deploy_signer,
@@ -963,7 +964,6 @@ def bench_assets_refusal(worker_dir, region: str = DEFAULT_REGION) -> str | None
 
 # Secrets the account Worker must never hold: `requireSignerOnly` (private/account/src/entry/cloudflare.ts) refuses to serve, HTTP 500 "Server misconfiguration", while the retired private key is present.
 RETIRED_SECRETS = (deploy_signer.PRIVATE_KEY,)
-SMOKE_PATH = "/account/api/v1/.well-known/server-info"
 SMOKE_ATTEMPTS = 5
 SMOKE_WAIT_S = 3.0
 
@@ -1074,25 +1074,25 @@ def _http_status(url: str) -> int:
 
 
 def smoke(
-    fetch: Callable[[str], int] | None = None,
+    fetch: account_api_smoke.Fetch | None = None,
     sleep: Callable[[float], None] = time.sleep,
     region: str = DEFAULT_REGION,
 ) -> None:
-    """The deployed Worker must serve: GET server-info answers 200, retried while the new version propagates. A last status other than 200 is a DeployError naming it."""
-    fetch = fetch or _http_status
-    url = "https://%s%s" % (target(region).domain, SMOKE_PATH)
-    status = 0
-    for attempt in range(SMOKE_ATTEMPTS):
-        status = fetch(url)
-        if status == 200:
-            log.info("bench smoke: %s answered 200" % url)
-            return
-        if attempt + 1 < SMOKE_ATTEMPTS:
-            sleep(SMOKE_WAIT_S)
-    raise DeployError(
-        "bench smoke failed: GET %s answered %d%s"
-        % (url, status, _blocked_hint(status) if status == 403 else "")
+    """The deployed Worker must serve its API: the account API smoke (health, server-info, portal/me 401, telemetry/config) retried while the new version propagates. A route still red is a DeployError naming each, and a 403 carries the block hint."""
+    origin = "https://%s" % target(region).domain
+    outcomes = account_api_smoke.run(
+        origin,
+        attempts=SMOKE_ATTEMPTS,
+        wait_s=SMOKE_WAIT_S,
+        fetch=fetch or account_api_smoke.http_fetch,
+        sleep=sleep,
     )
+    red = account_api_smoke.failures(outcomes)
+    if not red:
+        log.info("bench smoke: %s answered every probe as expected" % origin)
+        return
+    hint = _blocked_hint(403) if any(o.status == 403 for o in outcomes) else ""
+    raise DeployError("bench smoke failed: %s: %s%s" % (origin, "; ".join(red), hint))
 
 
 def _require_deployable(region: str, root) -> Target:

@@ -158,3 +158,29 @@ def test_a_401_is_not_retried(tmp_path: pathlib.Path) -> None:
     )
     assert rc == 1
     assert len(log) == 1
+
+
+def test_post_sends_a_red_without_a_file() -> None:
+    connect, log, hosts = connector(200)
+    rc = ops_health_post.post(
+        source="release-smoke",
+        state="red",
+        detail="eu portal-me answered 500",
+        env={"OPS_HEALTH_INGEST_TOKEN": "tok", "OPS_HEALTH_URL": "https://ingest.example"},
+        connect=connect,
+        sleep=no_sleep,
+    )
+    assert rc == 0
+    assert hosts == [("ingest.example", 443)]
+    assert log[0]["body"]["source"] == "release-smoke"
+    assert log[0]["body"]["state"] == "red"
+    assert log[0]["headers"]["Authorization"] == "Bearer tok"
+
+
+def test_post_without_a_token_is_a_setup_error() -> None:
+    connect, log, _hosts = connector(200)
+    rc = ops_health_post.post(
+        source="release-smoke", state="red", detail="x", env={}, connect=connect, sleep=no_sleep
+    )
+    assert rc == 2
+    assert log == []

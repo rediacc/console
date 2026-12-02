@@ -1236,7 +1236,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/ci | 35 | .py 35 |
 | .ci/rediacc_ci/ci_signal | 2 | .py 2 |
 | .ci/rediacc_ci/core | 43 | .py 43 |
-| .ci/rediacc_ci/deploy | 47 | .py 47 |
+| .ci/rediacc_ci/deploy | 48 | .py 48 |
 | .ci/rediacc_ci/dev | 14 | .py 14 |
 | .ci/rediacc_ci/diagnostics | 3 | .py 3 |
 | .ci/rediacc_ci/docker | 5 | .py 5 |
@@ -1256,7 +1256,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/proof | 5 | .py 5 |
 | .ci/rediacc_ci/proxies | 10 | .py 10 |
 | .ci/rediacc_ci/quality | 211 | .py 211 |
-| .ci/rediacc_ci/release | 43 | .py 43 |
+| .ci/rediacc_ci/release | 44 | .py 44 |
 | .ci/rediacc_ci/review | 8 | .py 8 |
 | .ci/rediacc_ci/review/prompts | 2 | .md 2 |
 | .ci/rediacc_ci/security | 10 | .py 10 |
@@ -1264,7 +1264,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 16 | .py 16 |
 | .ci/rediacc_ci/testrun/onprem_suites | 8 | .py 8 |
-| .ci/rediacc_ci/tests | 704 | .py 704 |
+| .ci/rediacc_ci/tests | 706 | .py 706 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |
 | .ci/rediacc_ci/tests/fixtures/budget_drift | 1 | .json 1 |

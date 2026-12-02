@@ -166,8 +166,8 @@ def test_the_deploy_removes_retired_secrets_then_smokes(monkeypatch, tmp_path):
 
 
 def test_smoke_failing_on_500_makes_main_exit_nonzero(monkeypatch, capsys):
-    with pytest.raises(deploy_bench.DeployError, match=r"server-info answered 500"):
-        deploy_bench.smoke(lambda _u: 500, lambda _s: None)
+    with pytest.raises(deploy_bench.DeployError, match=r"server-info answered 500, expected 200"):
+        deploy_bench.smoke(lambda _u: (500, ""), lambda _s: None)
     monkeypatch.setattr(deploy_bench, "_reexec_under_profile", lambda _a, _r="eu": None)
     monkeypatch.setattr(deploy_bench.shutil, "which", lambda _c: "/bin/x")
     auth = deploy_bench.cf_auth.Auth(token="t")
@@ -175,24 +175,29 @@ def test_smoke_failing_on_500_makes_main_exit_nonzero(monkeypatch, capsys):
     monkeypatch.setattr(deploy_bench.cf_auth, "self_destruct", lambda _a: None)
 
     def failing(_a, _r, *_x):
-        deploy_bench.smoke(lambda _u: 500, lambda _s: None)
+        deploy_bench.smoke(lambda _u: (500, ""), lambda _s: None)
 
     monkeypatch.setattr(deploy_bench, "_deploy", failing)
     assert deploy_bench.main([]) == 1
     assert "answered 500" in capsys.readouterr().err
 
 
-def test_smoke_passes_on_200_and_retries_a_propagation_lag():
+def test_smoke_passes_on_every_expected_code_and_retries_a_propagation_lag():
     urls: list[str] = []
-    answers = iter([502, 200])
+    answered: set[str] = set()
 
     def fetch(url):
         urls.append(url)
-        return next(answers)
+        path = url.split(deploy_bench.DOMAIN)[1]
+        if path.endswith("/health") and path not in answered:
+            answered.add(path)
+            return 502, ""
+        return (401 if path.endswith("/portal/me") else 200), ""
 
     waits: list[float] = []
     deploy_bench.smoke(fetch, waits.append)
-    assert urls == ["https://%s/account/api/v1/.well-known/server-info" % deploy_bench.DOMAIN] * 2
+    assert len(urls) == 5
+    assert any(u.endswith("/portal/me") for u in urls)
     assert len(waits) == 1
 
 
@@ -201,11 +206,11 @@ def test_smoke_stops_asking_after_its_attempts():
 
     def fetch(_u):
         n.append(1)
-        return 0
+        return 0, "refused"
 
     with pytest.raises(deploy_bench.DeployError, match="answered 0"):
         deploy_bench.smoke(fetch, lambda _s: None)
-    assert len(n) == deploy_bench.SMOKE_ATTEMPTS
+    assert len(n) == deploy_bench.SMOKE_ATTEMPTS * 4
 
 
 def test_an_unset_path_leaves_no_empty_entry(monkeypatch, tmp_path):
@@ -214,13 +219,3 @@ def test_an_unset_path_leaves_no_empty_entry(monkeypatch, tmp_path):
     path = control_db.wrangler_env(root=tmp_path)["PATH"]
     assert path.startswith(str(bin_dir))
     assert "" not in path.split(":"), "an empty PATH entry searches the working directory"
-
-
-def test_a_missing_curl_reads_as_no_answer(monkeypatch):
-    def missing(*_a, **_k):
-        raise FileNotFoundError("curl")
-
-    monkeypatch.setattr(deploy_bench.subprocess, "run", missing)
-    assert deploy_bench._http_status("https://bench.example/") == 0
-    with pytest.raises(deploy_bench.DeployError):
-        deploy_bench.smoke(sleep=lambda _s: None)
