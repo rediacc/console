@@ -470,6 +470,33 @@ def test_another_sessions_edit_to_the_same_file_is_never_committed(tmp_path) -> 
     assert _sh(tmp_path, "git", "rev-list", "--count", "HEAD") == "1"
 
 
+def test_an_unreadable_status_is_unknown_and_refuses_commit_and_restore(tmp_path) -> None:
+    """Review a635e2d1.1: a failed `git status` is unknown, never clean. Nothing is committed and nothing is restored; the clean path still commits."""
+    _bump_repo(tmp_path)
+    restores = []
+
+    def runner(_r, argv):
+        restores.append(argv)
+        return 0, ""
+
+    def failing_git(_repo, _args):
+        return 128, "fatal: boom"
+
+    before = SP.dirty_paths(tmp_path, git=failing_git)
+    assert before == {".": None}
+    res = SP.commit_report(tmp_path, runner=runner, dirty_before=before)
+    assert res["state"] == "stuck"
+    assert "unreadable" in res["error"]
+    assert restores == []
+    assert _sh(tmp_path, "git", "rev-list", "--count", "HEAD") == "1"
+    # A repo absent from dirty_before is unknown too.
+    assert SP.commit_report(tmp_path, runner=runner, dirty_before={})["state"] == "stuck"
+    # Control: a readable status that holds only another session's file commits.
+    res = SP.commit_report(tmp_path, runner=runner, dirty_before={".": {"other.txt"}})
+    assert res["state"] == "committed"
+    assert _sh(tmp_path, "git", "rev-list", "--count", "HEAD") == "2"
+
+
 def test_dirty_paths_reads_the_tracked_changes_of_the_checkout(tmp_path) -> None:
     _bump_repo(tmp_path)
     assert SP.dirty_paths(tmp_path)["."] == {"pin.env", "other.txt"}

@@ -82,7 +82,7 @@ def _run(root, argv):
 
 
 def dirty_paths(root, git=None):
-    """{repo: set of paths with uncommitted changes} for the root checkout and each submodule path in .gitmodules, read before the verb writes (review d1592fc1.3). An unreadable repo is absent."""
+    """{repo: set of paths with uncommitted changes} for the root checkout and each submodule path in .gitmodules, read before the verb writes (review d1592fc1.3). A repo whose `git status` fails maps to None, meaning unknown: `commit_report` refuses to commit or restore in it, because an unreadable status cannot show that the verb's paths are free of another session's edits (review a635e2d1.1)."""
     git = git or _git
     repos = ["."]
     try:
@@ -93,13 +93,16 @@ def dirty_paths(root, git=None):
     found = {}
     for repo in repos:
         rc, out = git(pathlib.Path(root) / repo, ["status", "--porcelain", "--untracked-files=no"])
-        if rc == 0:
-            found[repo] = {line[3:].split(" -> ")[-1].strip('"') for line in out.splitlines()}
+        found[repo] = (
+            {line[3:].split(" -> ")[-1].strip('"') for line in out.splitlines()}
+            if rc == 0
+            else None
+        )
     return found
 
 
 def commit_report(root, since=0.0, git=None, runner=None, task=None, dirty_before=None):
-    """Commit what the verb just wrote, one commit per repo (submodules first), so no bump stays uncommitted in the checkout. Returns {"state": ...}: `none` (the verb wrote nothing this run), `committed` (with `commits`), `restored` (no PR-TASK resolved or the first commit failed, and the writes were given back by `pins verify --restore`) or `stuck` (a commit failed after another landed, the restore failed, or a path the verb wrote already held another session's uncommitted edits per `dirty_before`; `error` says why). Never raises."""
+    """Commit what the verb just wrote, one commit per repo (submodules first), so no bump stays uncommitted in the checkout. Returns {"state": ...}: `none` (the verb wrote nothing this run), `committed` (with `commits`), `restored` (no PR-TASK resolved or the first commit failed, and the writes were given back by `pins verify --restore`) or `stuck` (a commit failed after another landed, the restore failed, or a path the verb wrote already held another session's uncommitted edits per `dirty_before`, or `dirty_before` has no readable status for a repo the verb wrote to; the shared-edit check runs for every repo before anything is committed or restored, and `error` says why). `dirty_before=None` skips the check. Never raises."""
     git = git or _git
     runner = runner or _run
     try:
@@ -118,6 +121,29 @@ def commit_report(root, since=0.0, git=None, runner=None, task=None, dirty_befor
         )
         base = pathlib.Path(root).resolve()
         commits = []
+        if dirty_before is not None:
+            # Fail closed before any commit or restore: both take whole working-tree files, so another session's edit to a verb path would be committed or reverted. A repo with no readable status (None, or absent) is unknown, not clean.
+            for r in repos:
+                name = r.get("repo") or "."
+                held = dirty_before.get(name)
+                if held is None:
+                    return {
+                        "state": "stuck",
+                        "error": ("git status of %s was unreadable before the verb ran" % name)[
+                            :300
+                        ],
+                        "commits": commits,
+                    }
+                shared = sorted(set(r["paths"]) & held)
+                if shared:
+                    return {
+                        "state": "stuck",
+                        "error": (
+                            "%s held uncommitted edits before the verb ran: %s"
+                            % (name, ", ".join(shared))
+                        )[:300],
+                        "commits": commits,
+                    }
 
         def fail(why):
             stamp = doc.get("stamp")
@@ -131,18 +157,6 @@ def commit_report(root, since=0.0, git=None, runner=None, task=None, dirty_befor
             repo = (base / (r.get("repo") or ".")).resolve()
             if repo != base and base not in repo.parents:
                 return fail("repo %r is outside the checkout" % r.get("repo"))
-            held = (dirty_before or {}).get(r.get("repo") or ".", set())
-            shared = sorted(set(r["paths"]) & held)
-            if shared:
-                # `git commit -- <path>` takes the whole working-tree file: another session's edit to it would ride this commit.
-                return {
-                    "state": "stuck",
-                    "error": (
-                        "%s held uncommitted edits before the verb ran: %s"
-                        % (r.get("repo"), ", ".join(shared))
-                    )[:300],
-                    "commits": commits,
-                }
             body = pathlib.Path(r["draft"]).read_text(encoding="utf-8") if r.get("draft") else ""
             if not body.strip():
                 return fail("no drafted message for %s" % r.get("repo"))
