@@ -2270,19 +2270,41 @@ def test_a_us_bench_deploy_records_beside_the_eu_record_not_over_it(tmp_path: pa
     assert not _bench_record(world.root).exists()
 
 
-def test_a_submodule_that_moved_during_the_deploy_records_nothing(tmp_path: pathlib.Path) -> None:
-    """The identity carries both submodules' pointer and checkout, so a checkout that moves after the build refuses the record even when the console head, tree and inputs did not move."""
+def test_a_submodule_the_image_does_not_ship_moving_mid_deploy_still_records(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Another session in a shared checkout moves renet or account during the deploy; proxy and cli ship neither, so the record is written against the start identity."""
     world = World(tmp_path / "console")
     built = port.bench_identity(world.root)
-    # The control: nothing moved, so the record is written.
+    world.renet_commit({"cmd/renet/moved.go": "package main\n"})
+    now = port.bench_identity(world.root)
+    assert now["submodules"] != built["submodules"], "control: the submodule did move"
+    record = port.record_bench_version(
+        world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
+    )
+    assert record["submodules"] == built["submodules"]
+    assert "worktree_inputs" not in record
+    assert json.loads(_bench_record(world.root).read_text(encoding="utf-8")) == record
+
+
+def test_an_unrelated_dirty_file_mid_deploy_still_records(tmp_path: pathlib.Path) -> None:
+    world = World(tmp_path / "console")
+    built = port.bench_identity(world.root)
+    _write(world.root, "docs/another-sessions-scratch.md", "uncommitted\n")
     port.record_bench_version(
         world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
     )
-    _bench_record(world.root).unlink()
-    world.renet_commit({"cmd/renet/moved.go": "package main\n"})
-    now = port.bench_identity(world.root)
-    assert now["submodules"] != built["submodules"]
-    with pytest.raises(port.RefusedError, match="submodules"):
+    assert _bench_record(world.root).is_file()
+
+
+def test_an_uncommitted_edit_of_the_proxy_source_mid_deploy_records_nothing(
+    tmp_path: pathlib.Path,
+) -> None:
+    """Control: the image's own inputs changed in the worktree after the build, so no record."""
+    world = World(tmp_path / "console")
+    built = port.bench_identity(world.root)
+    _write(world.root, "workers/proxy/src/index.ts", "export const edited = 1;\n")
+    with pytest.raises(port.RefusedError, match="worktree_inputs"):
         port.record_bench_version(
             world.root, port.BENCH_WORKER, "wrangler.bench-eu.toml", NEW_ID, built
         )
