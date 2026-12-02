@@ -5086,6 +5086,16 @@ def _stop_guide(ns):
     )
 
 
+def _lead_covered_now(ns):
+    """True when `wl_leasehelp.lead_covered` holds at this stop (R20261122.1): a running background task of this session, the wake-up timer included, will wake the lead, so `worker:lead` is a live lease target. A reader that raises reads as not covered."""
+    try:
+        running = list(ns.get("live_bg") or []) + list(ns.get("_wakers") or [])
+        return wl_leasehelp.lead_covered(running, ns.get("bg_verdicts") or {})
+    except Exception as exc:
+        note_read_failure("roster-lead-covered", exc)
+        return False
+
+
 def _stop_roster(ns):
     """Segment "roster" of run_stop (wl_stopregistry.REGISTRY): the lines are the ones that sat inline, reading the earlier segments' locals from `ns` and leaving the ones later segments read."""
     _loop = ns["_loop"]
@@ -5120,7 +5130,8 @@ def _stop_roster(ns):
             vadd(
                 "roster-dead",
                 True,
-                M.V_ROSTER_DEAD % (len(_roster["leased_dead"]), _rrows["dead"], me8, me8),
+                M.V_ROSTER_DEAD % (len(_roster["leased_dead"]), _rrows["dead"], me8, me8)
+                + (M.V_ROSTER_DEAD_LEAD % me8 if _lead_covered_now(ns) else ""),
             )
         if _roster.get("queue_start"):
             vadd(

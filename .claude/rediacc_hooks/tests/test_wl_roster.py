@@ -2318,3 +2318,47 @@ def test_the_full_proof_and_the_cache_recheck_share_one_durable_predicate(wl, la
         assert (verdict, is_durable) == (True, True)
     else:
         assert verdict is False
+
+
+# ---- worker:lead named as a re-lease target in LEASED TO A FINISHED WORKER (R20261122.1) ----------
+
+LEAD_LINE = "worklist.py --lease deadbeef <id> +120 worker:lead"
+DEAD_HEAD = "LEASED TO A FINISHED WORKER"
+LIVE_SHELL = {
+    "id": "lead-shell",
+    "type": "shell",
+    "status": "running",
+    "description": "receipt run",
+}
+
+
+def dead_lease_world(fix, bg):
+    fix.brief_now()
+    fix.hand_now()
+    mk_sub(fix, W1, "general-purpose", 30, last="end_turn", running=False)
+    plant_lease(fix, "dead1", W1)
+    fix.bg = json.dumps(bg)
+    fix.say(SAID)
+    return fix.run()
+
+
+def test_rl1_a_dead_lease_names_worker_lead_while_a_background_shell_is_live(wl):
+    got = dead_lease_world(wl, [LIVE_SHELL])
+    assert DEAD_HEAD in got.out, got.out[:1200]
+    assert LEAD_LINE in got.out, got.out[:1600]
+
+
+def test_rl2_with_no_live_task_and_no_timer_the_worker_lead_line_is_absent(wl):
+    got = dead_lease_world(wl, [])
+    assert DEAD_HEAD in got.out, got.out[:1200]
+    assert LEAD_LINE not in got.out, got.out[:1600]
+
+
+def test_rl3_a_lease_already_on_worker_lead_with_a_live_shell_raises_no_roster_dead(wl):
+    wl.brief_now()
+    wl.hand_now()
+    plant_lease(wl, "lead1", "lead")
+    wl.bg = json.dumps([LIVE_SHELL])
+    wl.say(SAID)
+    got = wl.run()
+    assert DEAD_HEAD not in got.out, got.out[:1200]
