@@ -7,6 +7,7 @@ THE BUDGETS (#1198cd5a). In a blob:none partial clone, `git cat-file --batch-che
 
 import ast
 import contextlib
+import importlib
 import io
 import json
 import os
@@ -580,3 +581,45 @@ def test_no_untimed_subprocess_call_on_the_hook_path():
     )
     # An exemption nothing matches any more is a stale one; drop it rather than let it shelter a future call.
     assert exempted == UNTIMED_BY_DESIGN, "stale exemption(s): %s" % (UNTIMED_BY_DESIGN - exempted)
+
+
+# --------------------------------------------------------------------------- block_unverified_push under a git deadline (review 7ee091c4.1-3)
+
+UP = importlib.import_module("rediacc_hooks.guards.block_unverified_push")
+
+
+def _push_timed_out(_argv):
+    return subprocess.CompletedProcess(_argv, hookio.TIMED_OUT_RC, stdout=b"", stderr=b"deadline")
+
+
+def _push_absent(_argv):
+    return subprocess.CompletedProcess(_argv, 128, stdout=b"", stderr=b"path does not exist")
+
+
+def test_unverified_push_an_overrun_of_the_guard_refuses():
+    assert UP.ON_TIMEOUT == "closed"
+
+
+def test_unverified_push_a_timed_out_carry_read_is_unparseable_not_nothing_carried(monkeypatch):
+    monkeypatch.setattr(UP, "_show_blob", _push_timed_out)
+    assert UP.UNPARSEABLE in (UP._carried_at_head("/x") or {})
+
+
+def test_unverified_push_an_absent_carry_file_is_still_nothing_carried(monkeypatch):
+    """Control: the same call with a real 'no such path' answer stays None."""
+    monkeypatch.setattr(UP, "_show_blob", _push_absent)
+    assert UP._carried_at_head("/x") is None
+
+
+def test_unverified_push_a_timed_out_record_policy_read_says_so(monkeypatch):
+    monkeypatch.setattr(UP, "_show_blob", _push_timed_out)
+    records, error = UP._record_policy_at("/x", "HEAD^{tree}")
+    assert records == []
+    assert "timed out" in error
+    assert "has no" not in error
+
+
+def test_unverified_push_an_absent_record_policy_is_still_reported_as_absent(monkeypatch):
+    monkeypatch.setattr(UP, "_show_blob", _push_absent)
+    _records, error = UP._record_policy_at("/x", "HEAD^{tree}")
+    assert "has no" in error

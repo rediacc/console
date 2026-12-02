@@ -78,6 +78,8 @@ __getattr__ = tables(
 )
 
 CHAIN = "pre-bash"
+# An overrun of this guard's budget REFUSES (dispatch.GUARD_BUDGET_S, #1198cd5a): its whole job is to refuse an unverified push, and a refusal that never ran is not an allow (review 7ee091c4.3).
+ON_TIMEOUT = "closed"
 # Re-keyed from 39 to 40 on 2026-09-22 to make room for block_push_to_protected_branch.py at 39: "this branch may not be pushed to at all" is checked before "is this tree gate-verified".
 ORDER = 39
 # This guard's row of the push-receipt table (`_push_receipts`, box CR6): the receipt files, the admit line and the readers, `read_receipt` and ORIGIN_READERS below, are declared there.
@@ -195,6 +197,9 @@ def _carried_at_head(root):
         proc = _show_blob(["git", "-C", root, "show", "HEAD:%s" % CARRIED_REL])
     except OSError:
         return None
+    if proc.returncode == hookio.TIMED_OUT_RC:
+        # A bounded read that timed out did not find "no file": reading it as nothing carried is the silent drop above (review 7ee091c4.1).
+        return {UNPARSEABLE: "git show %s timed out" % CARRIED_REL}
     if proc.returncode != 0:
         return None
     # UnicodeDecodeError is a ValueError, so a non-UTF-8 blob is the corrupt-file case below.
@@ -943,6 +948,8 @@ def _record_policy_at(root, tree):
         proc = _show_blob(["git", "-C", root, "show", "%s:%s" % (tree, RECORD_POLICY_REL)])
     except OSError as exc:
         return [], "git could not read %s (%s)" % (RECORD_POLICY_REL, exc)
+    if proc.returncode == hookio.TIMED_OUT_RC:
+        return [], "git timed out reading %s from the pushed tree" % RECORD_POLICY_REL
     if proc.returncode != 0:
         return [], "the pushed tree has no %s" % RECORD_POLICY_REL
     try:
