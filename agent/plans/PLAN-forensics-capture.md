@@ -1,6 +1,6 @@
 # PLAN: Forensics capture -- renet eBPF flow, DNS and sensitive file-open capture per repo, three levels with a spike trigger, and a root-owned collector writing a signed, hash-chained local spool
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #772cfd55 (agent/programs/breach-forensics/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: no-dep -- the first plan of agent/programs/breach-forensics/README.md; every box builds on renet and console code at the 1121-1 tip, and the gate-registration box waits on PLAN-tooling-code-reduction.md#CR2 as a box edge only
 Priority: P1 -- no record of what software inside a repo sends or reads exists today (agent/programs/breach-forensics/01-verified-context.md section 1), and plans 2 to 6 of the program read this plan's spool

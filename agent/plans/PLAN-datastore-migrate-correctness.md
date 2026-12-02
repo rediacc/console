@@ -1,7 +1,7 @@
 # PLAN: datastore and migrate correctness (phase-1 base prune, fork-ref slugs, slug collisions, datastore presence, zot image pin)
 
 Status: proposed -- converted from console#523 on 2026-11-16; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- every file it edits is outside the open plans' Owns at conversion time; PLAN-zot-manifest-list-commit.md waits on this one, not the reverse
 Priority: P2 -- the slug collision is reachable today because `repo fork` already carries a kube parent, and a clean migrate leaks a full repo image on both machines

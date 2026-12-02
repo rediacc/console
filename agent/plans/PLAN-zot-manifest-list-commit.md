@@ -1,7 +1,7 @@
 # PLAN: zot pull-through cache commits manifest-list images and serves them from cache (#96)
 
 Status: proposed -- converted from console#523 (item #96) on 2026-11-16; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: PLAN-datastore-migrate-correctness.md
 Priority: P3 -- pulls still succeed through containerd's upstream fallback, so nothing is down; the cache's fork/migrate purpose (spec/04 section 7b) is defeated until this lands

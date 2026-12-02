@@ -1,7 +1,7 @@
 # PLAN: partner sales track -- one partner handbook the exam cites, a sales practice drill, objection roleplay and sales diagrams
 
 Status: proposed -- converted from account#57, account#59, account#60 and account#61 on 2026-11-16; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- builds on landed portal code only (account PR #64, cb84255, shipped the spot-mistake sales widgets); phases H, D, R and G are ordered inside this plan
 Priority: P3 -- the sales track works today; the rot is real (14 of 17 en.json citations no longer match) but costs exam provenance, not a user-facing failure

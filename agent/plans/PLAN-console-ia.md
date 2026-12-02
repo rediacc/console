@@ -1,6 +1,6 @@
 # PLAN: Console information architecture -- Variant A labels, a runs-where badge on every command, grouped reference, terminal-only pages and a real landing
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-console-contract-semantics.md -- cards and palette rows show the contract `summary`, and the terminal-only page shows the translated `proxyBlockedReasonKey`, both added by that plan, and that plan's CS11 moves the console pages onto the lazy contract this plan builds on
 Priority: P1 -- 69 commands (47 on plane `other`, 22 non-proxyable on plane `machine`) show an enabled Run that the executor refuses, and the landing's 22 domain cards all open the same unfiltered list

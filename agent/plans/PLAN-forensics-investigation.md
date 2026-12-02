@@ -1,6 +1,6 @@
 # PLAN: Forensics investigation -- one incident timeline per repo or machine, browser-side evidence verification, Declare incident with deadline clocks, step-up and support-grant access, Ask AI and the rdc incident and forensics verbs
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #772cfd55 (agent/programs/breach-forensics/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-forensics-shipping.md, PLAN-forensics-detection.md, PLAN-console-audit-r2.md, PLAN-console-run-index.md, PLAN-console-confirm-stepup.md -- the timeline reads the forensics store and quota hold of shipping, the anomaly marks and destination enrichment of detection, the audit day files of audit-r2, the run rows of run-index, and opens behind the step-up of confirm-stepup; FI11 names PLAN-console-ai-in-pages.md#AX1 and PLAN-rmcp-decide.md#D3, FI8 names PLAN-rmcp-local-mcp.md#LM1 and FI14 names PLAN-forensics-capture.md#FC7 as box edges, so those plans do not join this PR's plan set
 Priority: P1 -- F1's two questions ("when was data stolen", "what data was stolen") are answered only on this page and by these verbs; plans 1 to 3 record evidence that no screen or command reads today

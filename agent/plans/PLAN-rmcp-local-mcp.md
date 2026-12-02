@@ -1,13 +1,13 @@
 # PLAN: Local MCP on SDK v2 and one tool registry shared with the remote server
 
 Status: approved -- operator ruling 2026-11-20 in session 6c87d631 ("approved but do not promote", agent/programs/remote-mcp/02-decisions.md D51); promoted by the operator 2026-11-23
-Owner: 6c87d631
+Owner: d778be9d (adopted from 6c87d631 2026-12-02)
 Depends-On: PLAN-rmcp-decide.md, PLAN-rmcp-executor-hardening.md#EHOP2, PLAN-rmcp-writeback.md#WB1, PLAN-rmcp-writeback.md#WB4 -- LM4 removes the guards in tools.ts and calls decide(), which that plan creates; every other box starts at once LM-OP-L1 runs on the on-premise harness and scenario runner EHOP2 ships. LM10 moves config-plane writes onto the executor, which needs the request-scoped remote state (WB1) and the writable chain (WB4).
 Priority: P1 -- PLAN-rmcp-remote-worker.md builds its tools/list from the registry this plan creates, so the remote Worker cannot start until LM1 lands
 Concurrency: parallel -- Wave 1 runs LM1 (registry + generator) and LM2 (surface table, read-only survey) as two writers with disjoint files. Wave 2 (LM3, LM5, LM6, LM7) starts after LM1 lands. LM4 waits for PLAN-rmcp-decide.md DC boxes. packages/cli/src/config/command-metadata.ts is shared with PLAN-rmcp-decide.md: this plan edits only the `mcp`, `mcpExcludeReason` and new `mcpSurface` fields, that plan only the guard fields; each writer runs block_plan_concurrency before its first edit.
 Owns: agent/plans/PLAN-rmcp-local-mcp.md, packages/cli/src/commands/mcp/**, packages/cli/src/config/command-metadata.ts (mcp, mcpExcludeReason and mcpSurface fields only), packages/shared/src/mcp/**, packages/cli/scripts/generate-mcp-registry.ts, packages/cli/package.json, package-lock.json, packages/cli/src/i18n/locales/*/cli.json (commands.mcp keys only), .ci/config/mcp-surface.json, .ci/rediacc_ci/testrun/onprem_suites/local_mcp.py, .ci/rediacc_ci/tests/test_onprem_suite_local_mcp.py, packages/cli/src/commands/mcp/__tests__/surface-executor.test.ts
 Live-Proof: bench -- LM9 drives `rdc mcp serve` with the SDK v2 client against the eu-bench config (bench-cli runner); the remote half of the parity snapshot is proved in PLAN-rmcp-remote-worker.md.; the stdio server against an on-premise config is proved locally in LM-OP-L1
-Updated: 2026-11-20
+Updated: 2026-12-02
 First-Seen: 2026-11-20
 
 ## Ask

@@ -1,6 +1,6 @@
 # PLAN: Forensics detection -- Go-native detectors on the machine and on ingest, SIMD kernels with runtime dispatch, signed model bundles on data.rediacc.com, and the air-gapped bundle path
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #772cfd55 (agent/programs/breach-forensics/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-forensics-capture.md, PLAN-forensics-shipping.md -- the machine detectors read the capture records and fill its trigger seam; the server detector reads the batches shipping stores and verifies them with its batch reader
 Priority: P1 -- without detectors the capture records but never reacts or alerts (F10), and PLAN-forensics-alerts-notices.md and PLAN-forensics-investigation.md read the findings this plan writes

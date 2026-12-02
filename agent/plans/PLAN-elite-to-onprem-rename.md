@@ -1,7 +1,7 @@
 # PLAN: retire the "Elite" name -- the on-premise server stack becomes `onprem` everywhere (repo, submodule, template, env, CI, CLI, docs)
 
 Status: proposed -- operator ruling ASKED:2026-11-16T08:59Z ("Full rename plan"): retire the old "Elite" name for the on-premise server stack; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: PLAN-product-domain-rename.md, PLAN-onprem-relicence-inbox.md
 Priority: P3 -- a naming clean-up with no behaviour change; the public product name is already "on-premise server", and only CLI help, one doc code sample and the internals still say Elite

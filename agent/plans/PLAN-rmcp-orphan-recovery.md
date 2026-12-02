@@ -2,12 +2,12 @@
 
 Status: approved -- operator ruling 2026-11-20 in session 6c87d631 ("approved but do not promote", agent/programs/remote-mcp/02-decisions.md D51); promoted by the operator 2026-11-23
 Depends-On: PLAN-rmcp-writeback.md#WB0, PLAN-rmcp-executor-hardening.md#EHOP2 -- the sweep is final only once WB0 stops new orphans from appearing; OR-OP-L1 runs on the on-premise harness and scenario runner EHOP2 ships
-Owner: 6c87d631
+Owner: d778be9d (adopted from 6c87d631 2026-12-02)
 Priority: P1 -- every proxied `repo create` or `repo fork` before WB0 may have left an image on a host with no config entry and no key
 Concurrency: parallel -- one writer for the ops tool (OR1, OR2) and one for the CLI listing (OR3); the sweep boxes run after both land
 Owns: agent/plans/PLAN-rmcp-orphan-recovery.md, .ci/rediacc_ci/ops/executor_orphans.py, .ci/rediacc_ci/tests/test_ops_executor_orphans.py, .ci/config/secret-supply.json, packages/cli/src/commands/repo-admin-orphan.ts, packages/cli/src/services/repo/orphan-repos.ts, packages/cli/src/services/repo/__tests__/orphan-repos-executor.test.ts, packages/cli/src/i18n/locales/*/cli.json, .ci/rediacc_ci/testrun/onprem_suites/orphan.py, .ci/rediacc_ci/tests/test_onprem_suite_orphan.py
 Live-Proof: bench -- the tool and the listing are proved against the eu bench first (OR-L1); the production test orgs of D32 are swept afterwards with the same tool (OR-L2); detection against an on-premise account server is proved locally in OR-OP-L1
-Updated: 2026-11-20
+Updated: 2026-12-02
 First-Seen: 2026-11-20
 
 ## Ask

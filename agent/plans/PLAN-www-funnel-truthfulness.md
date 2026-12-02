@@ -1,7 +1,7 @@
 # PLAN: www funnel truthfulness -- every CTA label names its destination, the fabricated social proof is deleted, and the dead purchase page goes
 
 Status: proposed -- converted from console#519 on 2026-11-16; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- builds on landed www code only; PLAN-portal-analytics.md moves the purchase event to the portal and touches no file here, so either may land first
 Priority: P2 -- the fabricated quotes no longer render, but 17 solution pages, the pricing page and the home page still promise one thing and open another, and the invented content still ships in 13 locale files

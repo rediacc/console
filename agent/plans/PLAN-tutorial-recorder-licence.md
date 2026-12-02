@@ -1,7 +1,7 @@
 # PLAN: the tutorial recorder licenses its repositories through the local dev gateway and records the real activation
 
 Status: approved -- converted from console#421 on 2026-11-16; redesigned 2026-12-01 to the local dev gateway on the operator ruling "Does it really need bench? rdc.sh ops should already have what we need"
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- PLAN-free-license.md F1 (skip switch removed) and F5 (FREE offer) are ticked, and PLAN-production-key-only.md's single licensed renet is what the bridge builds; no box here waits on their open live boxes
 Priority: P2 -- every tutorial that creates or forks a repository cannot be re-recorded today, so any CLI change that touches those casts leaves them stale; the published casts still show the old bypass output

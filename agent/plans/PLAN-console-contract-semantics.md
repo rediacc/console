@@ -1,6 +1,6 @@
 # PLAN: Console contract semantics -- summaries, severity, preview polarity, error origin and a real version in the CLI contract, loaded lazily by the web console
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: no-dep -- every box builds on the 1121-1 tip; CS9 waits on PLAN-tooling-code-reduction.md#CR2 as a box dependency rather than a plan edge, so the two plans do not join one PR plan set
 Priority: P1 -- plans 2 to 12 of agent/programs/console-rework read these fields; `repo prune --apply` carries no destructive flag today, 118 of 231 commands have no summary, and the contract version is always `dev`, so the executor's mismatch check never fires

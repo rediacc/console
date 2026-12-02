@@ -1,7 +1,7 @@
 # PLAN: a local-only multi-cluster e2e suite (concurrent `cluster fork`, `cluster rehearse`, cross-site `cluster migrate`) sized for one host
 
 Status: proposed -- converted from console#521 (operator picked this item 2026-11-16); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: PLAN-cluster-crosssite-transport.md
 Priority: P2 -- cross-site cluster migrate is designed, documented and refused at run time, and no run proves the rdc-driven fork, rehearse or migrate across two clusters

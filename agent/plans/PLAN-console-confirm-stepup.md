@@ -1,6 +1,6 @@
 # PLAN: Console confirm and step-up -- severity-tiered dialogs, server-enforced step-up at /console/exec, passkey and password elevation, the org minimum, production popups and audited reveal
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-console-contract-semantics.md -- the dialogs and the server check read that plan's `severity` and `preview` contract fields; CF7 names PLAN-rmcp-policy-record.md#A1 and #W1 as box edges, so the policy-record plan does not join this PR's plan set
 Priority: P1 -- the executor forces `--yes` (packages/cli/src/services/serve/command-dispatch.ts:303), so the browser dialog is the only confirmation, it runs only in the client, and `repo prune --apply` deletes with none at all

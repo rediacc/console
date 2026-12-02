@@ -1,7 +1,7 @@
 # PLAN: kubepods nested under rediacc.slice by default (kubelet hugetlb controller enablement)
 
 Status: proposed -- converted from console#518 on 2026-11-16 (the operator picked this item of the #518 residue); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- k3s argv, the k3s unit renderer and suite 17 are outside every open plan's Owns; the zot and datastore plans touch other files
 Priority: P2 -- pods run in a top-level kubepods.slice outside the rediacc.slice resource and eBPF envelope (S1 verdict 4), on every cluster node

@@ -1,6 +1,6 @@
 # PLAN: Console command line -- an own core in packages/shared behind a plain command box in the run panel, above every form and in Cmd+K, with team recipes and real shell completions
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-console-contract-semantics.md, PLAN-console-run-index.md -- completion reads that plan's summaries, severity and blocked reasons through its lazy contract (C6, C10, CS10, CS11); the panel prompt fills the run panel's prompt slot and history reads the server history of the run index plan (C22, C26); the dialogs of PLAN-console-confirm-stepup.md are box-level edges (CL6, CL7, CL10), so that plan does not join this PR's plan set
 Priority: P2 -- no shell completions exist (agent/programs/console-rework/01-verified-context.md section 5) and the only typed surface is a read-only CLI line under each form (private/account/web/src/components/console/CommandForm.tsx:217); nothing is broken, and the core is the base for PLAN-console-ai-assistant.md

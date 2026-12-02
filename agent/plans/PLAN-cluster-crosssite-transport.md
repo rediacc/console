@@ -1,7 +1,7 @@
 # PLAN: the cross-site cluster transport -- `renet datastore send|receive` over a host-relayed rbd stream, and `cluster migrate` routed cross-site when the two Ceph fsids differ
 
 Status: proposed -- split out of PLAN-multicluster-local-suite.md by operator ruling ASKED:2026-11-16T08:59Z ("Own plan"); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- the transport adds new renet and CLI files on code already on main; PLAN-multicluster-local-suite.md and PLAN-cluster-live-proofs.md (its A4) consume it, not the reverse
 Priority: P2 -- cross-site cluster migrate is designed and documented, refused at run time, and blocks both the local multi-cluster suite and the Linode cross-DC demo

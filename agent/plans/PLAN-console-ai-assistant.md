@@ -1,6 +1,6 @@
 # PLAN: Console AI assistant -- an action timeline with risk-grouped approvals, a simple view, three autonomy modes enforced in the executor, and an encrypted conversation store
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-console-run-index.md, PLAN-console-command-line.md, PLAN-console-ai-providers.md, PLAN-rmcp-decide.md, PLAN-rmcp-agent-grants.md -- the timeline extends plan 4's block stream, the composer reuses plan 5's core, the loop host and provider profiles come from plan 8, and every AI command goes through decide() with an agent principal (C40)
 Priority: P2 -- no LLM product code exists in the tree (agent/programs/console-rework/01-verified-context.md section 5); the assistant waits on five plans and nothing shipped today regresses without it

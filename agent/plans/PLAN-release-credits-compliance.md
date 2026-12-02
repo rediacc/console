@@ -1,7 +1,7 @@
 # PLAN: release-time credits and licence compliance -- real Go and npm reports, canonical licence texts, the exact Node version, and a live third-party source mirror on R2
 
 Status: proposed -- converted from console#606 (operator picked this item 2026-11-16); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- builds on landed code only (rdc credits, renet credits, the embed-credits generator and gate, prepare_cli_assets, release:local); PLAN-terms-acceptance.md's legal command already points at rdc credits --licenses and is not changed here
 Priority: P1 -- every published rdc since at least v3.0.1 ships a THIRD_PARTY_LICENSES with no Go dependency report, no GPL text and a wrong Node version, and the written offer names a source mirror that answers 404

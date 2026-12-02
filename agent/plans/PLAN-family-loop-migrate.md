@@ -1,7 +1,7 @@
 # PLAN: `rdc repo migrate` moves a repository together with its forks, and reflink sharing survives on the destination
 
 Status: proposed -- converted from console#606 (operator picked this item 2026-11-16); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: PLAN-datastore-migrate-correctness.md, PLAN-detached-jobs.md
 Priority: P3 -- a family with forks cannot migrate at all today, but it refuses loudly with a teaching message and `repo push` per fork is a working manual path

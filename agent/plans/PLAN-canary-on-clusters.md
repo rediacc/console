@@ -1,7 +1,7 @@
 # PLAN: `rdc repo canary` splits real traffic on cluster repos -- the router runs on the cluster control node and reads the cluster kubeconfig
 
 Status: proposed -- converted from console#523 (item #42) on 2026-11-16; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- no live plan owns pkg/router/kube.go or cmd/renet/kube_install.go; PLAN-enterprise-tenants.md owns pkg/router/routes.go, which this plan does not edit
 Priority: P2 -- `rdc repo canary` writes its annotations on every cluster repo and nothing consumes them, so the release ladder's rung 2 is inert

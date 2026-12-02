@@ -1,7 +1,7 @@
 # PLAN: a repo change never silently re-points a machine's backup units at another account server
 
 Status: proposed -- found 2026-11-16 while running the console#522 spike on hostinger; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- PLAN-hostinger-to-bench.md moves hostinger's units on purpose with --adopt-origin; this plan only stops an implicit move, and it is correct before, during and after that move
 Priority: P1 -- a repo create, delete, fork, rename, promote or migrate through the wrong config rewrites production backup units so that renet refuses every scheduled run; today only an in-flight backup prevented it

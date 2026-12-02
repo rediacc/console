@@ -1,7 +1,7 @@
 # PLAN: GHCR registry cleanup -- no elite/bridge packages remain; restore the stalled version retention without deleting the channel images
 
 Status: proposed -- converted from console#606 (operator picked this item 2026-11-16); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- the housekeeping module and its workflow are landed code; PLAN-ci-vm-image-followups.md shares cleanup_versions.py, but its retention half (ci-vm-bake in GHCR_PACKAGES) has already landed, so no box here waits on it
 Priority: P2 -- the cleanup itself is a chore, but the retention phase that would do it is one secret fix away from deleting server:stable and, from 2026-11-18, the 3.0.1 edge/stable images

@@ -1,6 +1,6 @@
 # PLAN: Console audit in R2 -- one object per console action, a nightly hash-chained day file per org, paid visibility with an admin "show from" date, and plan-based retention for R2 and D1
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-console-confirm-stepup.md -- the `console.stepup` and `console.reveal` events and the step-up method recorded on a run come from that plan; AU3 waits on PLAN-tooling-code-reduction.md#CR2 and AU7 on PLAN-rmcp-policy-record.md#A1 as box edges, so neither plan joins this PR's plan set
 Priority: P1 -- console runs land only as `cli.*` telemetry in Analytics Engine (private/account/src/services/event-log.service.ts:35), config pushes carry no org id, and the D1 purge drops every org's audit at 90 days, so no org can see who ran what in its console

@@ -1,6 +1,6 @@
 # PLAN: Console AI in pages -- "Ask about this" bars on resource pages, inline suggestions from observed state, and background investigations that report into the AI timeline
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-console-ai-assistant.md -- the bars, suggestions and background tasks feed plan 9's timeline, conversation store and approval gate (C34)
 Priority: P2 -- stage C of C34; resource pages today offer contract actions only (private/account/web/src/pages/console/MachineDetail.tsx:44), and the timeline it extends ships in plan 9 first

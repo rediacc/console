@@ -1,7 +1,7 @@
 # PLAN: the scheduled Console CI run on main goes green and stays green
 
 Status: proposed -- converted from console#604 on 2026-11-16; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- the drift split it builds on is already ticked (PLAN-health-checks-local.md D1-D5, N1, N2, N4-N6); no box here waits on that plan's open boxes
 Priority: P1 -- the scheduled run is the only full suite that validates main, and it has been red every night since 2026-11-05 (issue #604, eleven consecutive red or cancelled runs)

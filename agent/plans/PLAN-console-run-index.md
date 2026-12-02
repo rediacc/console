@@ -1,6 +1,6 @@
 # PLAN: Console run index -- every run recorded per org on the server, the executor kept awake until a dispatch ends, and a block-stream panel on every account page
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-console-contract-semantics.md -- run blocks read the summary and severity that plan exports (C5, C6) through its lazy contract provider (CS11), and that plan edits Layout.tsx, CommandPalette.tsx, RunHistory.tsx, api/console.ts and the console pages first; the remote-mcp edges are box-level (RI3, RI6) so this plan does not wait for that program's promotion (C40)
 Priority: P1 -- a synchronous console run whose client left loses its in-flight count when the body is cancelled (workers/proxy/src/org-executor-support.ts:311-313) and the container may stop 2 minutes later (workers/proxy/src/org-executor.ts:96) while the dispatch still runs; no run record exists on any server, and the Jobs page needs a typed machine name (private/account/web/src/pages/console/Jobs.tsx:66)

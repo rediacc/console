@@ -2,12 +2,12 @@
 
 Status: approved -- operator ruling 2026-11-20 in session 6c87d631 ("approved but do not promote", agent/programs/remote-mcp/02-decisions.md D51); promoted by the operator 2026-11-23
 Depends-On: no-dep -- the first plan of the remote-mcp program; it needs nothing, and later program plans wait on it
-Owner: 6c87d631
+Owner: d778be9d (adopted from 6c87d631 2026-12-02)
 Priority: P0 -- a proxied `repo create` today creates an encrypted volume on the host and drops its only key when the container sleeps
 Concurrency: parallel -- three file-disjoint writer groups after WB0: CLI write path (WB1-WB3, WB6, WB7), account and egress (WB4, WB5), audit and jobs (WB8, WB9). `packages/cli/src/services/serve/command-dispatch.ts` is shared with PLAN-rmcp-decide.md: this plan edits only the `unpersistedConfigWrites` lines and lands first. The on-premise suite (WB-OP1) adds one module under `.ci/rediacc_ci/testrun/onprem_suites/`, a directory PLAN-rmcp-executor-hardening.md creates; that plan depends on this one, so the run of the suite (WB-OP-L1) is ordered after EHOP2 by this note rather than by a header edge, which would close a cycle.
 Owns: agent/plans/PLAN-rmcp-writeback.md, packages/cli/src/services/core/request-context.ts, packages/cli/src/adapters/config-file-storage.ts, packages/cli/src/services/config/synced-write.ts, packages/cli/src/services/config/resource-state.ts, packages/cli/src/services/serve/server.ts, packages/cli/src/services/serve/container-config.ts, packages/cli/src/services/serve/audit.ts, packages/cli/src/services/serve/job-poll.ts, packages/cli/src/services/serve/job-routes.ts, packages/cli/src/services/serve/command-dispatch.ts, packages/cli/src/commands/repo-create-delete.ts, packages/cli/src/commands/repo-fork.ts, packages/cli/src/services/serve/__tests__/writeback*.test.ts, packages/cli/src/services/serve/__tests__/audit-failclosed.test.ts, packages/cli/src/services/serve/__tests__/job-terminal-idempotent.test.ts, packages/cli/src/i18n/locales/*/cli.json, workers/proxy/src/egress.ts, workers/proxy/src/__tests__/egress.test.ts, private/account (gitlink bump only), private/account/src/routes/configs.ts, private/account/src/services/config.service.ts, private/account/tests/integration/executor-write-chain*.test.ts, .ci/rediacc_ci/testrun/onprem_suites/writeback.py, .ci/rediacc_ci/tests/test_onprem_suite_writeback.py
 Live-Proof: bench -- the proxy executor and the account write chain are proved on the eu bench: a proxied create, delete and fork with the container slept between write and read (WB-L1, WB-L2); the daemon executor of an on-premise stack is proved locally in WB-OP-L1
-Updated: 2026-11-20
+Updated: 2026-12-02
 First-Seen: 2026-11-20
 
 ## Ask

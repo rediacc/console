@@ -1,6 +1,6 @@
 # PLAN: Forensics reports -- staged 24 hour, 72 hour and final incident reports as signed PDF, JSON and STIX 2.1 with a QR verify link and a regulatory field map
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #772cfd55 (agent/programs/breach-forensics/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-forensics-investigation.md -- a report is built from that plan's incident row, deadline clocks, timeline read service and evidence stamp, and extends its `rdc incident export` and `rdc forensics verify` verbs
 Priority: P2 -- a customer whose repo is breached owes NIS2, GDPR or DORA notices on fixed clocks; without these exports the timeline's facts are retyped by hand into each template, but nothing shipped regresses while it waits on plan 4

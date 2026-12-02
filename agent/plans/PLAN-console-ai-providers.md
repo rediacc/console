@@ -1,6 +1,6 @@
 # PLAN: Console AI providers -- customer provider profiles in the encrypted config and the AI loop host in the org container executor
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-console-contract-semantics.md, PLAN-rmcp-decide.md, PLAN-rmcp-agent-grants.md -- tool definitions read the contract summaries and severities of plan 1 (C5, C6), every tool call is enforced through decide() (C33, C40), and the agent principal and its opt-in overrides come from the grant row and its executor session (remote-mcp D22, D23)
 Priority: P1 -- no LLM product code exists (agent/programs/console-rework/01-verified-context.md section 5), and plans 9 to 12 of the program cannot start without a loop host and a provider

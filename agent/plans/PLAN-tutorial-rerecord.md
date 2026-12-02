@@ -1,7 +1,7 @@
 # PLAN: re-record the whole tutorial set, narrate it in every locale, and keep a stale cast from going unnoticed again
 
 Status: proposed -- converted from console#606 (operator picked this item 2026-11-16); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: PLAN-tutorial-recorder-licence.md
 Priority: P3 -- every published cast is stale against its script, but the casts still play and the storyboard commands still resolve; the cost is wrong output on screen, not a broken page

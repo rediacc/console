@@ -2,12 +2,12 @@
 
 Status: approved -- operator ruling 2026-11-20 in session 6c87d631 ("approved but do not promote", agent/programs/remote-mcp/02-decisions.md D51); promoted by the operator 2026-11-23
 Depends-On: PLAN-rmcp-policy-record.md
-Owner: 6c87d631
+Owner: d778be9d (adopted from 6c87d631 2026-12-02)
 Priority: P1 -- today a local agent ignores the org policy entirely and the local and executor grand-repo guards disagree on five inputs (findings 1-6); the remote MCP must not ship a third variant
 Concurrency: parallel -- Wave 1: D1 (shared decide and fixture) alone. Wave 2 after D1: D2 (local adapters and CLI enforcement point) and D3 (executor enforcement point) are file-disjoint. Wave 3: D4 (call-site removal across commands/, one writer, after D2), D5 (lint rule), D6 (parity harness). D3 edits packages/cli/src/services/serve/server.ts, which PLAN-rmcp-writeback.md and PLAN-rmcp-executor-hardening.md also edit; D4 edits command files PLAN-rmcp-writeback.md touches (repo-create-delete.ts). Each writer runs block_plan_concurrency before its first edit. PLAN-rmcp-config-edit-removal.md and PLAN-rmcp-local-mcp.md wait for this plan, so commands/mcp/tools.ts and agent-guard.ts are edited here first.
 Owns: agent/plans/PLAN-rmcp-decide.md, packages/shared/src/policy/decide.ts, packages/shared/src/policy/decision-codes.ts, packages/shared/src/policy/__tests__/decide.test.ts, packages/shared/src/policy/__fixtures__/decision-table.json, packages/cli/src/services/policy/**, packages/cli/src/utils/agent-guard.ts, packages/cli/src/utils/grand-env.ts, packages/cli/src/utils/cluster-env.ts, packages/cli/src/utils/command-policy.ts, packages/cli/src/utils/ops-vm.ts, packages/cli/src/utils/process-ancestry.ts, packages/cli/src/utils/__tests__/agent-guard.test.ts, packages/cli/src/utils/__tests__/command-policy*.test.ts, packages/cli/src/cli.ts, packages/cli/src/services/serve/policy.ts, packages/cli/src/services/serve/command-dispatch.ts, packages/cli/src/services/serve/server.ts, packages/cli/src/services/serve/__tests__/policy*.test.ts, packages/cli/src/commands/mcp/tools.ts, packages/cli/src/commands/**/*.ts (assertCommandPolicy call-site removal only), packages/cli/src/i18n/locales/*/cli.json (errors.agent.* decision messages), eslint-rules/no-direct-guard-call.js, eslint-rules/__tests__/no-direct-guard-call.test.js, eslint.config.js, packages/cli/src/services/policy/__tests__/parity-onprem.test.ts
 Live-Proof: bench -- the executor half reaches the eu bench proxy through deploy_bench, and the decision-table fixture runs once through `./rdc.sh --config eu-bench --proxy` against it; the local half is proved by the CLI and local-MCP legs of D6, which need no deploy. On-premise (D49): the same fixture runs against the local on-premise stack of PLAN-rmcp-executor-hardening.md#EHOP* in D8 and D-OP-L1.
-Updated: 2026-11-20
+Updated: 2026-12-02
 First-Seen: 2026-11-20
 
 ## Ask

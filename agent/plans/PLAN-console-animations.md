@@ -1,6 +1,6 @@
 # PLAN: Console animations -- run blocks animate from the step ids renet already emits, with an indeterminate fallback and reduced motion honoured
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-console-run-index.md -- the animations render inside the run blocks and through the animation slot that plan's RI8 builds (C22, C29)
 Priority: P2 -- the shadcn `animate-in` classes on dialogs, menus and popovers are dead today (zero `animate-in` or `@keyframes enter` rules in the built private/account/web/dist/assets CSS, measured 2026-11-23), and a running block shows only a step list

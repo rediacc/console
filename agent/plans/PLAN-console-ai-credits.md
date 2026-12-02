@@ -1,6 +1,6 @@
 # PLAN: Console AI credits -- Rediacc-provided AI for enterprise orgs on prepaid credits, behind a per-org ledger and every spend guard
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #b785e9ff (agent/programs/console-rework/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-console-ai-providers.md -- the Rediacc tier is one more provider of the loop host, profile resolution and stream lines that plan builds (C30, C32)
 Priority: P2 -- customers bring their own key first (C31); this tier adds revenue and convenience for enterprise orgs only and moves real money, so it lands after the customer-key path is proved

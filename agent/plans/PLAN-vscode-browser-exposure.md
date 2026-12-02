@@ -1,7 +1,7 @@
 # PLAN: open a repo's VS Code from the web console, gated by a portal token, with no SSH key
 
 Status: proposed -- converted from console#522 on 2026-11-16 after its Phase A spike ran on hostinger; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- the spike's evidence is recorded below; no open plan owns the router gate, the vscode verbs or the console RepoDetail page
 Priority: P3 -- convenience feature; the SSH-tunnel flow (`rdc vscode connect --browser`) keeps working meanwhile

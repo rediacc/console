@@ -2,12 +2,12 @@
 
 Status: approved -- operator ruling 2026-11-20 in session 6c87d631 ("approved but do not promote", agent/programs/remote-mcp/02-decisions.md D51); promoted by the operator 2026-11-23
 Depends-On: PLAN-rmcp-decide.md, PLAN-rmcp-executor-hardening.md#EHOP2 -- the removal builds on the guard code decide() reshapes; R-OP-L1 runs on the on-premise harness and scenario runner EHOP2 ships
-Owner: 6c87d631
+Owner: d778be9d (adopted from 6c87d631 2026-12-02)
 Priority: P1 -- the override lets an agent rewrite the whole config, including the policy that limits it, delete repo entries whose LUKS credential then exists nowhere, and skip the --current proof on secrets (findings 1-4)
 Concurrency: exclusive -- one writer: the removal spans edit.ts, mutation-gate.ts, agent-guard.ts, process-ancestry.ts and the CLI locale files, which must change together for the suite to stay green at each commit. It starts after PLAN-rmcp-decide.md has landed, since that plan rewrites agent-guard.ts and process-ancestry.ts first.
 Owns: agent/plans/PLAN-rmcp-config-edit-removal.md, packages/cli/src/commands/config/edit.ts, packages/cli/src/commands/config/field.ts, packages/cli/src/services/core/mutation-gate.ts, packages/cli/src/utils/agent-guard.ts, packages/cli/src/utils/process-ancestry.ts, packages/cli/src/utils/__tests__/agent-guard.test.ts, packages/cli/src/utils/__tests__/process-ancestry.test.ts, packages/cli/src/services/__tests__/mutation-gate.test.ts, packages/cli/src/commands/__tests__/repo-secret.test.ts, packages/cli/src/commands/config/__tests__/edit*.test.ts, packages/cli/src/i18n/locales/*/cli.json, packages/cli/README.md, .ci/config/env-manifest.json, .ci/rediacc_ci/quality/env_manifest.py, scripts/data/doc-registry.md, scripts/gates/check-docs-render-parity.ts, .ci/scripts/quality/check_removed_env_vars.py, .ci/rediacc_ci/tests/test_check_removed_env_vars.py, .ci/config/removed-env-vars.json, .ci/rediacc_ci/testrun/onprem_suites/config_edit.py, .ci/rediacc_ci/tests/test_onprem_suite_config_edit.py
 Live-Proof: bench -- the built CLI from this branch runs `./rdc.sh --config eu-bench config edit --apply` and `config field rotate` in an agent environment with the old var exported, and both refuse with the eu-bench remote config left at the same version (box LP-bench); the same refusal against an on-premise config store is proved locally in R-OP-L1
-Updated: 2026-11-20
+Updated: 2026-12-02
 First-Seen: 2026-11-20
 
 ## Ask

@@ -1,7 +1,7 @@
 # PLAN: PR-triggered CI jobs use throwaway credentials, never production ones
 
 Status: proposed -- converted from account#65 on 2026-11-16; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- extends PLAN-scope-bws-signing-key-to-consuming-step.md, whose code boxes S1-S8 are ticked; its open S9/S10 are GitHub waits on the same workflows and no box here needs their outcome
 Priority: P2 -- deliberately deferred in the source issue (no external contributors, fork PRs reach no secret); the realistic threat is a compromised account or a malicious transitive npm dependency running inside a PR job

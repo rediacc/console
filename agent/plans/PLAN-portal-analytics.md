@@ -1,7 +1,7 @@
 # PLAN: portal analytics -- the account portal counts signups, trials and purchases, keeps the marketing attribution across the region hop, and offers a way back to the site
 
 Status: proposed -- converted from console#519 on 2026-11-16; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- builds on landed portal code only; PLAN-www-funnel-truthfulness.md deletes the dead www purchase page and touches no file here
 Priority: P2 -- every signup, trial and purchase is invisible today, so no funnel number the audit asked for can be measured

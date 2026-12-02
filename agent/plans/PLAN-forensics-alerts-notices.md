@@ -1,6 +1,6 @@
 # PLAN: Forensics alerts and security notices -- anomaly notices and emails with offline delivery, a staged security-incident notice for Rediacc's own incidents, the org security contact, security.txt, disclosure and incident-response pages, and one CRA intake
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #772cfd55 (agent/programs/breach-forensics/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-forensics-detection.md -- the anomaly half (FN10 to FN13) delivers what that plan's machine and server detectors raise; the Rediacc-incident half (FN1 to FN9) has no dependency, and none of its boxes names a prerequisite outside this plan, so it starts first
 Priority: P1 -- the CRA reporting duties apply from 11 September 2026 (03-external-research.md), yet no security-incident notice kind, security contact, `security.txt` or disclosure policy exists, while the DPA promises breach notice within 72 hours (packages/www/src/i18n/translations/en.json:2442)

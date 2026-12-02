@@ -1,6 +1,6 @@
 # PLAN: Tooling speed -- a fast Stop hook, trustworthy profiler data, fewer processes per tool call, no blind CI retries
 Status: approved -- operator /ask 2026-11-22: two plans with speed first; profiler fixes and per-check timing live here; wrangler-dev-e2e gets a native-Linux CI lane; the reggate debt fold is redesigned off the stop path
-Owner: fee07197
+Owner: d778be9d (adopted from fee07197 2026-12-02)
 First-Seen: 2026-11-22
 Depends-On: no-dep -- builds on the Stop hook, lifecycle runner and profiler at the 1121-1 tip; ordering against other live plans is box-level and named under Ordering
 Priority: P1 -- every stop costs 15-40 s and every Bash call starts about 16 Python processes, which slows every session and every writer

@@ -1,7 +1,7 @@
 # PLAN: reggate debt collection -- capped regression-gate demands come back as items and a CI gate
 
 Status: proposed -- converted from console#588 on 2026-11-16; awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- extends the compacted PLAN-reggate-effort-cap.md record (steps 1-3 landed); no live plan owns wl_reggate.py or agent/reggate/
 Priority: P2 -- 103 capped findings sit in agent/reggate/ with nothing forcing them back; the cap is a permanent deferral until this lands

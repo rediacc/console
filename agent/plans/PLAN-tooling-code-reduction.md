@@ -1,6 +1,6 @@
 # PLAN: Tooling code reduction -- finish the migration cleanup, one declaration per gate, rule tables for hooks, and a loop that measures and retires
 Status: approved -- operator /ask 2026-11-22: two plans (this is the second); the gate generator goes first and rewrites the other plans' Accept lines; the push-guard rule table covers all four push guards and is built by session ace763dd; the 18 never-fired guards stay, trimmed; PLAN-deletion-budget.md text moves here and that plan is archived
-Owner: fee07197
+Owner: d778be9d (adopted from fee07197 2026-12-02)
 First-Seen: 2026-11-22
 Depends-On: no-dep -- every box builds on code at the 1121-1 tip; CR8 reads the per-check timing of PLAN-tooling-speed.md SP3, named as a box dependency rather than a plan edge so the two plans do not join one PR plan set
 Priority: P1 -- tooling is about 1:1 with product code (622k source and 489k test lines against 633k and 497k), grows 100-230k lines a month, and adding one gate touches 8-13 files

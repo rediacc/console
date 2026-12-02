@@ -1,7 +1,7 @@
 # PLAN: drain the renet hardcoded-string baseline to zero and delete it, instead of ratcheting a list that keeps growing
 
 Status: proposed -- converted from console#606 (operator picked this item 2026-11-16); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- the extractor, the gate script and the 13 locale catalogues are landed code; no open plan changes pkg/i18n/extract.go or the gate script
 Priority: P3 -- no user-visible break today, but every renet error and help line on the list prints English to all 12 other locales, and the list grew from 2402 to 3014 entries since June

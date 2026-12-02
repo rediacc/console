@@ -1,6 +1,6 @@
 # PLAN: Forensics docs and legal wording -- feature docs in 13 locales, the over-claims rewritten to what the program ships, the DPA text for forensics data, and the public-data bucket documented
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #772cfd55 (agent/programs/breach-forensics/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-forensics-capture.md, PLAN-forensics-shipping.md, PLAN-forensics-detection.md, PLAN-forensics-investigation.md, PLAN-forensics-alerts-notices.md, PLAN-forensics-reports.md -- F23 makes this the program's last step: every sentence it writes describes a shipped behaviour, so each plan it documents lands first; FL11 waits on PLAN-tooling-code-reduction.md#CR2 as a box edge, so that plan does not join this PR's plan set
 Priority: P2 -- the legal pages and the NIS2 blog today claim a "forensic trail", "detection" and "forensic-grade artefacts" that no shipped code provides (Context 1-4), so a buyer reads promises before the program exists; the correction is wording, and the features it describes ship in plans 1 to 6

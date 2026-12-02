@@ -1,6 +1,6 @@
 # PLAN: Forensics shipping -- licence-minted create-only log grants, signed hash-chained 30-second batches in a locked R2 bucket, nightly compaction, plan quotas with FIFO past the 7-day lock, and the paid-only licence claim
 Status: approved -- operator /ask 2026-11-23 in session 9b22c347, worklist #772cfd55 (agent/programs/breach-forensics/02-decisions.md)
-Owner: 9b22c347
+Owner: d778be9d (adopted from 9b22c347 2026-12-02)
 First-Seen: 2026-11-23
 Depends-On: PLAN-forensics-capture.md -- the shipper drains the netaudit collector's signed spool through `spool.Reader`, verified against the machine key at `/etc/rediacc/netaudit/spool.ed25519`, and replaces its `Entitlement` implementation, all built there (its D8, D12); FS12 waits on PLAN-tooling-code-reduction.md#CR2 as a box edge for regions.json and .ci/**, so that plan does not join this PR's plan set
 Priority: P1 -- no flow or file-open record leaves the machine today (private/renet/pkg/proxy/infra.go:260 logs to container stdout only), so a compromised host can erase every trace, and plans 3 to 6 all read what this plan stores

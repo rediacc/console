@@ -1,7 +1,7 @@
 # PLAN: CSI staging redesign (#87) proven against a real kubelet, then CSI on worker nodes through a control-plane signed certificate (#86)
 
 Status: proposed -- converted from console#606 (operator picked this item 2026-11-16); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- the #87 node-side redesign already landed as #98, so #86 waits on nothing; suite 15 is also in the Owns of PLAN-canary-on-clusters.md and PLAN-zot-manifest-list-commit.md (both proposed), and block_plan_concurrency serialises writers on that one file
 Priority: P2 -- every dynamic CSI volume on a worker node stays Pending today, and the one fix that makes dynamic volumes reclaimable has no assertion that would catch it coming back

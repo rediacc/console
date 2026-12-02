@@ -1,7 +1,7 @@
 # PLAN: cluster live proofs -- the Linode cross-DC migrate demo, live re-runs of `cluster rehearse` and `replicate remove`, and Spegel on a multi-node cluster
 
 Status: proposed -- converted from console#606 (operator picked this item 2026-11-16); awaiting operator approval
-Owner: e0f36861
+Owner: d778be9d (adopted from e0f36861 2026-12-02)
 First-Seen: 2026-11-16
 Depends-On: no-dep -- workstreams B and S run today; only box A4 waits on the cross-site transport that PLAN-cluster-crosssite-transport.md builds, and a plan-level edge would hold B and S for no reason
 Priority: P2 -- three headline cluster features (cross-site migrate, rehearse, Spegel) have never run end to end, and the #95 fix has only unit proof
