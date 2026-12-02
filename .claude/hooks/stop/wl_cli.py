@@ -1675,6 +1675,14 @@ COMMIT_REF_RE = re.compile(r"(?<![\w-])commit:([0-9a-fA-F]{7,40})(?![\w])")
 NOCOMMIT_RE = re.compile(r"(?<![\w-])nocommit:([\w-]+)")
 
 
+# `commit:` with no 7 to 40 hex sha after it (R20261202.4); `nocommit:` never matches, its `o` is a word character.
+EMPTY_COMMIT_RE = re.compile(r"(?<![\w-])commit:(?![0-9a-fA-F]{7,40}(?![\w]))")
+
+
+# A bare hex token in free evidence, tried when the text carries no `commit:` ref at all (R20261202.4).
+BARE_SHA_RE = re.compile(r"(?<![\w-])[0-9a-fA-F]{7,40}(?![\w-])")
+
+
 NOCOMMIT_REASONS = ("no-tracked-change", "research", "operator-deferred")
 
 
@@ -1704,6 +1712,8 @@ CLI_TICK_COMMIT_REF_DETAIL = {
     "reason": " nocommit:%s is not one of the three reasons.",
     # A probe that failed is named, never read as `not landed` and never as a pass (R20261123.6).
     "probe": " commit:%s could not be checked, so the reference is not accepted.",
+    # `commit:` typed with nothing after it (R20261202.4): named, so a retry supplies the sha and not another guess.
+    "empty": " %s names no hex sha after it (7 to 40 hex characters).",
 }
 
 
@@ -1729,7 +1739,9 @@ def commit_ref_problem(root, text, transcript=None):
         # A named last-resort door (CK.DOOR_RE) already says why nothing was committed: the work was handed to the operator or lies outside this session's write access, and CLAUDE.md rule 2 closes such an item with the door alone.
         if CK.DOOR_RE.search(text or "") or CK._asked_in_transcript(text, transcript):
             return None
-        return ("missing", "")
+        if EMPTY_COMMIT_RE.search(text or ""):
+            return ("empty", "commit:")
+        return _bare_sha_problem(root, text)
     for reason in reasons:
         if reason not in NOCOMMIT_REASONS:
             return ("reason", reason)
@@ -1754,6 +1766,47 @@ def commit_ref_problem(root, text, transcript=None):
         if not found:
             return ("unresolved", sha)
     return None
+
+
+def _bare_sha_problem(root, text):
+    """None when a bare 7 to 40 hex token of `text` is landed (R20261202.4), longest first and at most EVIDENCE_CANDIDATES of them, else ("probe", why) for a failed probe, ("unresolved", sha) for a real commit that has not landed, or ("missing", "") when no token names a commit. One landed token is enough: free text carries ids and hashes that are not commits, and `commit:<sha>` stays the form that must pass in full."""
+    import wl_git
+
+    seen = []
+    for m in BARE_SHA_RE.finditer(text or ""):
+        tok = m.group(0).lower()
+        if tok not in seen:
+            seen.append(tok)
+    cands = sorted(seen, key=lambda t: (-len(t), seen.index(t)))[: CK.EVIDENCE_CANDIDATES]
+    if not cands:
+        return ("missing", "")
+    repos = [str(root)]
+    repos += [
+        os.path.join(str(root), p)
+        for p, _b in wl_git.submodules(str(root))
+        if os.path.exists(os.path.join(str(root), p, ".git"))
+    ]
+    branch = (_local_landing_record(root) or {}).get("branch", "")
+    probe = None
+    unlanded = None
+    for sha in cands:
+        for repo in repos:
+            landed, why = _commit_ref_landed(wl_git, repo, sha, branch)
+            if landed:
+                return None
+            if why:
+                probe = probe or ("probe", "%s: %s" % (sha, why))
+            elif unlanded is None and _is_commit(wl_git, repo, sha):
+                unlanded = ("unresolved", sha)
+    return probe or unlanded or ("missing", "")
+
+
+def _is_commit(wl_git, repo, sha):
+    """True when `repo` holds `sha` as a commit object, landed or not."""
+    rc, full, _err = wl_git.run_git(
+        ["rev-parse", "--verify", "--quiet", "%s^{commit}" % sha], cwd=repo
+    )
+    return rc == 0 and bool(full)
 
 
 def _commit_ref_tips(wl_git, repo, branch):

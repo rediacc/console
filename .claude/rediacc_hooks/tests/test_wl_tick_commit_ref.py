@@ -482,3 +482,56 @@ def test_r6_a_failed_ancestry_probe_names_its_exit_code_and_stderr():
     assert "exited 128: fatal: bad object" in why
     assert "merge-base --is-ancestor" in why
     assert cli._commit_ref_landed(_FakeGit(0), "/r", "aaaa", "") == (True, "")
+
+
+# ---- R20261202.4: a bare landed sha stands in for `commit:<sha>`, and an empty `commit:` is named ----
+
+
+def test_r4_a_bare_landed_sha_in_the_evidence_ticks(wl):
+    wl.reg_repo()
+    item = added(wl)
+    sha = head(wl.proj)
+    got = wl.cli("--tick", wlfix.ME, item, "U2+U7 landed %s; gates rc=0" % sha[:12])
+    assert got.rc == 0, got.err[:400]
+    assert state_of(wl, item) == "closed"
+
+
+def test_r4_inverse_a_real_sha_that_has_not_landed_is_unresolved(wl):
+    wl.reg_repo()
+    base = wl.git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
+    wl.git("checkout", "-q", "-b", "elsewhere")
+    (wl.proj / "other.txt").write_text("x\n", encoding="utf-8")
+    wl.git("add", "-A")
+    wl.git("commit", "-qm", "elsewhere")
+    off = head(wl.proj)
+    wl.git("checkout", "-q", base)
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "U2+U7 landed %s; gates rc=0" % off[:12])
+    assert got.rc != 0, got.out[:300]
+    assert "is not a commit reachable from HEAD" in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_inverse_a_fabricated_bare_token_is_refused(wl):
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed 0123456789ab; gates rc=0")
+    assert got.rc != 0, got.out[:300]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_an_empty_commit_ref_is_named(wl):
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "CF token id 22fe248d rotated, rc=0 commit:")
+    assert got.rc != 0, got.out[:300]
+    assert "names no hex sha after it" in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_control_a_bare_sha_beside_a_commit_ref_is_not_consulted(wl):
+    """With a `commit:<sha>` present the bare tokens stay unread, so a fabricated one beside it changes nothing."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "commit:%s id 22fe248d rc=0" % head(wl.proj)[:10])
+    assert got.rc == 0, got.err[:400]
