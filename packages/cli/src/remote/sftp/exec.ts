@@ -2,8 +2,8 @@
  * Exec channels over an established ssh2 connection: buffered, streaming and line-protocol sessions.
  */
 
-import type { ClientChannel, Client as SSHClient } from "ssh2";
-import type { ExecSessionHandle } from "./types.js";
+import type { ClientChannel, Client as SSHClient } from 'ssh2';
+import type { ExecSessionHandle } from './types.js';
 
 /**
  * Execute a command on the remote machine via SSH
@@ -20,28 +20,26 @@ export function execCommand(ssh: SSHClient, command: string): Promise<string> {
         return;
       }
 
-      let stdout = "";
-      let stderr = "";
+      let stdout = '';
+      let stderr = '';
 
-      channel.on("data", (data: Buffer) => {
+      channel.on('data', (data: Buffer) => {
         stdout += data.toString();
       });
 
-      channel.stderr.on("data", (data: Buffer) => {
+      channel.stderr.on('data', (data: Buffer) => {
         stderr += data.toString();
       });
 
-      channel.on("close", (code: number) => {
+      channel.on('close', (code: number) => {
         if (code === 0) {
           resolve(stdout);
         } else {
-          reject(
-            new Error(`Command exited with code ${code}: ${stderr || stdout}`),
-          );
+          reject(new Error(`Command exited with code ${code}: ${stderr || stdout}`));
         }
       });
 
-      channel.on("error", (channelErr: Error) => {
+      channel.on('error', (channelErr: Error) => {
         reject(new Error(`Channel error: ${channelErr.message}`));
       });
     });
@@ -63,7 +61,7 @@ export function execStreaming(
     stdin?: string;
     onStdout?: (data: Buffer) => void;
     onStderr?: (data: Buffer) => void;
-  },
+  }
 ): Promise<number> {
   return new Promise((resolve, reject) => {
     ssh.exec(command, (err, channel) => {
@@ -79,23 +77,23 @@ export function execStreaming(
         channel.end();
       }
 
-      channel.on("data", (data: Buffer) => {
+      channel.on('data', (data: Buffer) => {
         if (options.onStdout) {
           options.onStdout(data);
         }
       });
 
-      channel.stderr.on("data", (data: Buffer) => {
+      channel.stderr.on('data', (data: Buffer) => {
         if (options.onStderr) {
           options.onStderr(data);
         }
       });
 
-      channel.on("close", (code: number) => {
+      channel.on('close', (code: number) => {
         resolve(code);
       });
 
-      channel.on("error", (channelErr: Error) => {
+      channel.on('error', (channelErr: Error) => {
         reject(new Error(`Channel error: ${channelErr.message}`));
       });
     });
@@ -129,7 +127,7 @@ export async function pipeExec(
   srcSsh: SSHClient,
   srcCommand: string,
   dstSsh: SSHClient,
-  dstCommand: string,
+  dstCommand: string
 ): Promise<PipeExecResult> {
   const src = await openChannel(srcSsh, srcCommand);
   let dst: ClientChannel;
@@ -144,8 +142,8 @@ export async function pipeExec(
     let srcEnded = false;
     let srcCode: number | null = null;
     let dstCode: number | null = null;
-    let srcErr = "";
-    let dstErr = "";
+    let srcErr = '';
+    let dstErr = '';
     let settled = false;
     const fail = (message: string): void => {
       if (settled) return;
@@ -159,34 +157,30 @@ export async function pipeExec(
       settled = true;
       resolve({ srcCode, dstCode, bytes });
     };
-    const detail = (text: string): string =>
-      text.trim() ? `: ${text.trim()}` : "";
+    const detail = (text: string): string => (text.trim() ? `: ${text.trim()}` : '');
 
-    src.on("data", (data: Buffer) => {
+    src.on('data', (data: Buffer) => {
       bytes += data.length;
     });
-    src.on("end", () => {
+    src.on('end', () => {
       srcEnded = true;
     });
-    src.stderr.on("data", (data: Buffer) => {
+    src.stderr.on('data', (data: Buffer) => {
       srcErr += data.toString();
     });
-    dst.stderr.on("data", (data: Buffer) => {
+    dst.stderr.on('data', (data: Buffer) => {
       dstErr += data.toString();
     });
     // The payload flows source to destination, so the destination's own stdout is drained and dropped.
     dst.resume();
     src.pipe(dst);
 
-    const exitText = (
-      code: number | null | undefined,
-      signal: string | undefined,
-    ): string =>
-      typeof code === "number"
+    const exitText = (code: number | null | undefined, signal: string | undefined): string =>
+      typeof code === 'number'
         ? `exited with code ${code}`
-        : `was killed${signal ? ` by signal ${signal}` : " without an exit status"}`;
-    src.on("close", (code: number | null | undefined, signal?: string) => {
-      if (typeof code !== "number" || code !== 0) {
+        : `was killed${signal ? ` by signal ${signal}` : ' without an exit status'}`;
+    src.on('close', (code: number | null | undefined, signal?: string) => {
+      if (typeof code !== 'number' || code !== 0) {
         fail(`Pipe source ${exitText(code, signal)}${detail(srcErr)}`);
         return;
       }
@@ -197,20 +191,16 @@ export async function pipeExec(
       srcCode = code;
       finish();
     });
-    dst.on("close", (code: number | null | undefined, signal?: string) => {
-      if (typeof code !== "number" || code !== 0) {
+    dst.on('close', (code: number | null | undefined, signal?: string) => {
+      if (typeof code !== 'number' || code !== 0) {
         fail(`Pipe destination ${exitText(code, signal)}${detail(dstErr)}`);
         return;
       }
       dstCode = code;
       finish();
     });
-    src.on("error", (e: Error) =>
-      fail(`Pipe source channel error: ${e.message}`),
-    );
-    dst.on("error", (e: Error) =>
-      fail(`Pipe destination channel error: ${e.message}`),
-    );
+    src.on('error', (e: Error) => fail(`Pipe source channel error: ${e.message}`));
+    dst.on('error', (e: Error) => fail(`Pipe destination channel error: ${e.message}`));
   });
 }
 
@@ -223,7 +213,7 @@ export async function pipeExec(
 export function openExecSession(
   ssh: SSHClient,
   command: string,
-  options: { onStderr?: (data: Buffer) => void } = {},
+  options: { onStderr?: (data: Buffer) => void } = {}
 ): Promise<ExecSessionHandle> {
   return new Promise((resolve, reject) => {
     ssh.exec(command, (err, channel) => {
@@ -239,11 +229,11 @@ export function openExecSession(
 /** Line-buffer an open exec channel's stdout and expose it as an ExecSessionHandle. */
 function wireExecSession(
   channel: ClientChannel,
-  options: { onStderr?: (data: Buffer) => void },
+  options: { onStderr?: (data: Buffer) => void }
 ): ExecSessionHandle {
   const lines: string[] = [];
   const waiters: ((line: string | null) => void)[] = [];
-  let partial = "";
+  let partial = '';
   let closed = false;
   let resolveExit: (code: number | null) => void = () => undefined;
   const exit = new Promise<number | null>((r) => {
@@ -254,29 +244,29 @@ function wireExecSession(
     if (waiter) waiter(line);
     else if (line !== null) lines.push(line);
   };
-  channel.on("data", (data: Buffer) => {
+  channel.on('data', (data: Buffer) => {
     partial += data.toString();
-    let nl = partial.indexOf("\n");
+    let nl = partial.indexOf('\n');
     while (nl >= 0) {
-      push(partial.slice(0, nl).replace(/\r$/, ""));
+      push(partial.slice(0, nl).replace(/\r$/, ''));
       partial = partial.slice(nl + 1);
-      nl = partial.indexOf("\n");
+      nl = partial.indexOf('\n');
     }
   });
-  channel.stderr.on("data", (data: Buffer) => options.onStderr?.(data));
-  channel.on("close", (code: number | null) => {
+  channel.stderr.on('data', (data: Buffer) => options.onStderr?.(data));
+  channel.on('close', (code: number | null) => {
     if (partial) push(partial);
-    partial = "";
+    partial = '';
     closed = true;
     while (waiters.length > 0) waiters.shift()?.(null);
-    resolveExit(typeof code === "number" ? code : null);
+    resolveExit(typeof code === 'number' ? code : null);
   });
-  channel.on("error", () => {
+  channel.on('error', () => {
     // A channel error is followed by close, which settles every waiter and the exit promise.
   });
   return {
     write: (line: string) => {
-      if (!closed) channel.write(line.endsWith("\n") ? line : `${line}\n`);
+      if (!closed) channel.write(line.endsWith('\n') ? line : `${line}\n`);
     },
     end: () => {
       if (!closed) channel.end();
