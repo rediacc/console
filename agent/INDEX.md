@@ -472,7 +472,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-agent-hints-implementation.md` | compacted | 60 | 0 | 0 | 4623 |
 | `agent/plans/PLAN-agent-hints-in-stop-hook.md` | compacted | 51 | 0 | 0 | 3640 |
 | `agent/plans/PLAN-agent-tree-lifecycle.md` | mostly-done | 74 | 1 | 6 | 12129 |
-| `agent/plans/PLAN-ai-ask-form.md` | approved | 130 | 9 | 0 | 29544 |
+| `agent/plans/PLAN-ai-ask-form.md` | approved | 131 | 8 | 1 | 29698 |
 | `agent/plans/PLAN-ai-composer.md` | approved | 39 | 1 | 6 | 7469 |
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 80 | 1 | 12 | 23019 |
 | `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 365 | 15 | 46 | 86356 |
