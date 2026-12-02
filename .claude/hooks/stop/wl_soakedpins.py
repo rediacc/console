@@ -10,6 +10,7 @@ import datetime
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import time
@@ -21,12 +22,105 @@ MAX_AGE_H = 72
 
 MAX_LISTED = 8
 
-# THE DAILY LOCAL ROUTE (agent/plans/PLAN-ciquick-gate-contract.md K6). The Stop hook of the development tree runs `npm run pins -- apply-soaked` once per UTC day, so a freshness bump lands at a loop boundary and never depends on a GitHub trigger. The verb edits files and never commits; the per-repo commits are the lead's. The stamp is written BEFORE the verb starts (a claim: a second stop on the same day finds it and does nothing, and a verb that dies is not retried until tomorrow), and the detached runner rewrites it with the result.
+# THE DAILY LOCAL ROUTE (agent/plans/PLAN-ciquick-gate-contract.md K6). The Stop hook of the development tree runs `npm run pins -- apply-soaked` once per UTC day, so a freshness bump lands at a loop boundary and never depends on a GitHub trigger. The verb edits files and never commits, so the detached runner (`commit_report`) commits each repo's drafted message itself once the verb exits, with a PR-TASK it resolves (`resolve_task`), and restores the writes with `pins verify --restore` when it cannot: the shared checkout is never left holding an uncommitted bump (worklist #cdc8ca10). The stamp is written BEFORE the verb starts (a claim: a second stop on the same day finds it and does nothing, and a verb that dies is not retried until tomorrow), and the detached runner rewrites it with the result.
 STAMP_REL = ".ci/cache/pins-soaked/last-run.json"
 LANDING = "landing"
 VERB = ["npm", "run", "pins", "--", "apply-soaked", "--json", "--out", ".ci/cache/pins-soaked"]
 # The verb's own budget; the Stop hook's is 900 s and the hook only claims and spawns, so it spends milliseconds.
 VERB_TIMEOUT_S = 600
+
+PINS_VERIFY = ["npm", "run", "pins", "--", "verify", "--restore"]
+TRAILERS = "Plan-Box: none -- daily soaked pin bump\nRelease-Note: none -- toolchain pin bump\n"
+_TASK_RE = re.compile(r"^[ \t]*`?PR-TASK:[ \t]*([0-9a-f]{6,32})`?[ \t]*$", re.MULTILINE)
+
+
+def _git(repo, args):
+    p = subprocess.run(
+        ["git", "-C", str(repo), *args], capture_output=True, text=True, check=False, timeout=120
+    )
+    return p.returncode, p.stdout + p.stderr
+
+
+def _declared_epics(root):
+    try:
+        return (pathlib.Path(root) / "agent/worklist/epics.jsonl").read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+
+def resolve_task(root, git=None):
+    """The PR-TASK id a pins commit carries: the newest trailer on a `chore(pins)` commit, else on any recent commit, and only an id the epic ledger declares (when the ledger exists). None when nothing resolves."""
+    git = git or _git
+    ledger = _declared_epics(root)
+    for args in (
+        ["log", "-60", "--grep=^chore(pins)", "--format=%B%x00"],
+        ["log", "-200", "--format=%B%x00"],
+    ):
+        rc, out = git(root, args)
+        if rc != 0:
+            continue
+        for body in out.split("\x00"):
+            for task in reversed(_TASK_RE.findall(body)):
+                if ledger is None or task in ledger:
+                    return task
+    return None
+
+
+def _run(root, argv):
+    p = subprocess.run(
+        argv, cwd=str(root), capture_output=True, text=True, timeout=VERB_TIMEOUT_S, check=False
+    )
+    return p.returncode, p.stdout + p.stderr
+
+
+def commit_report(root, since=0.0, git=None, runner=None, task=None):
+    """Commit what the verb just wrote, one commit per repo (submodules first), so no bump stays uncommitted in the checkout. Returns {"state": ...}: `none` (the verb wrote nothing this run), `committed` (with `commits`), `restored` (no PR-TASK resolved or the first commit failed, and the writes were given back by `pins verify --restore`) or `stuck` (a commit failed after another landed, or the restore failed; `error` says why). Never raises."""
+    git = git or _git
+    runner = runner or _run
+    try:
+        path = report_path(root)
+        if not path.exists() or path.stat().st_mtime < since:
+            return {"state": "none"}
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        repos = [r for r in doc.get("repos") or [] if isinstance(r, dict) and r.get("paths")]
+        if not repos:
+            return {"state": "none"}
+        repos.sort(key=lambda r: r.get("repo") == ".")
+        tid = task or doc.get("task") or resolve_task(root, git)
+        commits = []
+
+        def fail(why):
+            stamp = doc.get("stamp")
+            if not commits and stamp and runner(root, [*PINS_VERIFY, str(stamp)])[0] == 0:
+                return {"state": "restored", "error": why[:300]}
+            return {"state": "stuck", "error": why[:300], "commits": commits}
+
+        if not tid:
+            return fail("no PR-TASK resolved")
+        for r in repos:
+            repo = pathlib.Path(root) / (r.get("repo") or ".")
+            body = pathlib.Path(r["draft"]).read_text(encoding="utf-8") if r.get("draft") else ""
+            if not body.strip():
+                return fail("no drafted message for %s" % r.get("repo"))
+            if not _TASK_RE.search(body):
+                body = body.rstrip("\n") + "\n\nPR-TASK: %s\n%s" % (tid, TRAILERS)
+            msg = path.parent / (
+                "commit-%s.msg" % re.sub(r"\W+", "-", str(r.get("repo") or "root"))
+            )
+            msg.write_text(body, encoding="utf-8")
+            if r.get("added"):
+                rc, out = git(repo, ["add", "--", *r["added"]])
+                if rc != 0:
+                    return fail("git add failed: " + out)
+            rc, out = git(repo, ["commit", "-F", str(msg), "--", *r["paths"]])
+            if rc != 0:
+                return fail("git commit failed in %s: %s" % (r.get("repo"), out))
+            commits.append(
+                {"repo": r.get("repo"), "sha": git(repo, ["rev-parse", "HEAD"])[1].strip()}
+            )
+        return {"state": "committed", "commits": commits}
+    except Exception as exc:
+        return {"state": "stuck", "error": "%s: %s" % (type(exc).__name__, exc)}
 
 
 def report_path(root):
@@ -158,7 +252,7 @@ def _spawn(root):
     )
 
 
-def run_verb(root, runner=None, clock=time.monotonic):
+def run_verb(root, runner=None, clock=time.monotonic, committer=None):
     """Run the verb and record its result (rc, seconds, tail of its output) in the stamp, keeping the claim's day. `runner(root)` returns (rc, text) and defaults to the real verb."""
     day = _today(None)
     try:
@@ -167,6 +261,7 @@ def run_verb(root, runner=None, clock=time.monotonic):
     except (OSError, ValueError):
         pass
     started = clock()
+    wall = time.time()
 
     def real(r):
         p = subprocess.run(
@@ -185,6 +280,7 @@ def run_verb(root, runner=None, clock=time.monotonic):
         "seconds": round(clock() - started, 3),
         "tail": text[-400:],
     }
+    result["commit"] = (committer or commit_report)(root, wall)
     _write_stamp(root, result)
     return result
 

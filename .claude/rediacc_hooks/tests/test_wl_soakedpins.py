@@ -8,6 +8,8 @@ from __future__ import annotations
 import ast
 import datetime
 import json
+import subprocess
+import time
 
 import pytest
 
@@ -339,3 +341,91 @@ def test_run_stop_calls_the_daily_route() -> None:
     source = (wlfix.STOP_DIR / "wl_checks.py").read_text(encoding="utf-8")
     assert "_soaked_pins_daily(" in source
     assert "wl_soakedpins.run_daily(root, role)" in source
+
+
+# THE RUNNER COMMITS ITS OWN BUMP (worklist #cdc8ca10): real git in a scratch repo, so the commit, the trailers and the pathspec are the real ones.
+
+
+def _sh(cwd, *args):
+    out = subprocess.run(args, cwd=cwd, capture_output=True, text=True, check=True)
+    return out.stdout.strip()
+
+
+def _bump_repo(tmp_path, with_task=True):
+    _sh(tmp_path, "git", "init", "-q")
+    _sh(tmp_path, "git", "config", "user.email", "t@example.com")
+    _sh(tmp_path, "git", "config", "user.name", "t")
+    (tmp_path / "pin.env").write_text("v=1\n")
+    (tmp_path / "other.txt").write_text("keep\n")
+    _sh(tmp_path, "git", "add", ".")
+    trailer = "\n\nPR-TASK: abcd1234\n" if with_task else "\n"
+    _sh(tmp_path, "git", "commit", "-q", "-m", "chore(pins): bump old 0 to 1" + trailer)
+    epics = tmp_path / "agent/worklist"
+    epics.mkdir(parents=True)
+    (epics / "epics.jsonl").write_text('{"id": "abcd1234"}\n')
+    # The verb's writes: a modified tracked site, plus someone else's dirty file the commit must not take.
+    (tmp_path / "pin.env").write_text("v=2\n")
+    (tmp_path / "other.txt").write_text("someone else's edit\n")
+    draft = tmp_path / ".ci/cache/pins/s1/console.msg"
+    draft.parent.mkdir(parents=True)
+    draft.write_text("chore(pins): bump x 1 to 2\n\nbody\n")
+    put(
+        tmp_path,
+        {
+            "now": FRESH,
+            "stamp": "s1",
+            "task": None,
+            "pins": [],
+            "repos": [{"repo": ".", "paths": ["pin.env"], "added": [], "draft": str(draft)}],
+        },
+    )
+
+
+def test_the_runner_commits_its_bump_with_a_resolved_task(tmp_path) -> None:
+    _bump_repo(tmp_path)
+    res = SP.commit_report(tmp_path)
+    assert res["state"] == "committed", res
+    body = _sh(tmp_path, "git", "log", "-1", "--format=%B")
+    assert "PR-TASK: abcd1234" in body
+    assert "Plan-Box: none -- " in body
+    assert "Release-Note: none -- " in body
+    assert _sh(tmp_path, "git", "show", "--name-only", "--format=", "HEAD") == "pin.env"
+    # Another session's dirty file is left exactly as it was, and the bump itself is no longer dirty.
+    assert _sh(tmp_path, "git", "status", "--short", "--", "pin.env") == ""
+    assert (tmp_path / "other.txt").read_text() == "someone else's edit\n"
+
+
+def test_no_resolvable_task_restores_the_writes_instead_of_leaving_them(tmp_path) -> None:
+    # CONTROL for the case above: the same bump with no epic anywhere in history is not committed, and the restore verb runs.
+    _bump_repo(tmp_path, with_task=False)
+    calls = []
+
+    def fake(_root, argv):
+        calls.append(argv)
+        return 0, ""
+
+    res = SP.commit_report(tmp_path, runner=fake)
+    assert res["state"] == "restored"
+    assert calls == [[*SP.PINS_VERIFY, "s1"]]
+    assert _sh(tmp_path, "git", "rev-list", "--count", "HEAD") == "1"
+
+
+def test_a_task_the_ledger_does_not_declare_is_not_used(tmp_path) -> None:
+    _bump_repo(tmp_path)
+    (tmp_path / "agent/worklist/epics.jsonl").write_text('{"id": "ffffffff"}\n')
+    assert SP.resolve_task(tmp_path) is None
+
+
+def test_a_report_older_than_this_run_is_not_committed(tmp_path) -> None:
+    _bump_repo(tmp_path)
+    assert SP.commit_report(tmp_path, since=time.time() + 60)["state"] == "none"
+    assert SP.commit_report(tmp_path / "nowhere")["state"] == "none"
+
+
+def test_run_verb_records_the_commit_outcome_in_the_stamp(tmp_path) -> None:
+    SP.run_daily(tmp_path, "development", DAY1, spawn=lambda _r: None)
+    res = SP.run_verb(
+        tmp_path, runner=lambda _r: (1, "x"), committer=lambda _r, _s: {"state": "committed"}
+    )
+    assert res["commit"] == {"state": "committed"}
+    assert json.loads(SP.stamp_path(tmp_path).read_text())["commit"]["state"] == "committed"
