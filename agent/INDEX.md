@@ -664,10 +664,10 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-state-md-session-isolation.md` | compacted | 40 | 0 | 0 | 2556 |
 | `agent/plans/PLAN-stop-always-tier.md` | compacted | 39 | 0 | 0 | 3145 |
 | `agent/plans/PLAN-stop-hook-cadence.md` | compacted | 38 | 0 | 0 | 2622 |
-| `agent/plans/PLAN-stop-hook-retro-20261117.md` | ready | 220 | 7 | 2 | 27141 |
-| `agent/plans/PLAN-stop-hook-retro-20261122.md` | ready | 117 | 3 | 0 | 13903 |
-| `agent/plans/PLAN-stop-hook-retro-20261125.md` | ready | 213 | 2 | 4 | 19774 |
-| `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 385 | 10 | 0 | 37657 |
+| `agent/plans/PLAN-stop-hook-retro-20261117.md` | ready | 224 | 3 | 6 | 27700 |
+| `agent/plans/PLAN-stop-hook-retro-20261122.md` | ready | 118 | 2 | 1 | 14043 |
+| `agent/plans/PLAN-stop-hook-retro-20261125.md` | ready | 214 | 1 | 5 | 19909 |
+| `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 387 | 8 | 2 | 37941 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 207 | 3 | 6 | 26150 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
 | `agent/plans/PLAN-stripe-disable.md` | approved | 89 | 2 | 6 | 15555 |

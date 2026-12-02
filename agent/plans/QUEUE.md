@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 3682 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 3694 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 8 live (session d778be9d): worker:afe358ec9f7476ac7, worker:a0db28e2b822ad27e, worker:a3d7d0d48a67c2737, worker:a35c1a9e2b2266574, worker:ab844023ce08ab80c, worker:a6f37dbe532ffc78b, worker:a0aa7903e46f5f41b, worker:a71ea78342fc72f3b.
-- Leased items: 8: #26b4d630 (worker:a35c1a9e2b2266574, d778be9d), #758fe93c (worker:a0aa7903e46f5f41b, d778be9d), #84903274 (worker:a71ea78342fc72f3b, d778be9d), #9e555d3f (worker:a6f37dbe532ffc78b, d778be9d), #a22266db (worker:a0db28e2b822ad27e, d778be9d), #abfe71b0 (worker:ab844023ce08ab80c, d778be9d), #cc81fa2b (worker:a3d7d0d48a67c2737, d778be9d), #f42c9c23 (worker:afe358ec9f7476ac7, d778be9d).
+- Writers: 4 live (session d778be9d): worker:afe358ec9f7476ac7, worker:a6f37dbe532ffc78b, worker:a71ea78342fc72f3b, worker:a79adb864d9169c1a.
+- Leased items: 4: #358cdb09 (worker:a79adb864d9169c1a, d778be9d), #84903274 (worker:a71ea78342fc72f3b, d778be9d), #9e555d3f (worker:a6f37dbe532ffc78b, d778be9d), #f42c9c23 (worker:afe358ec9f7476ac7, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 155 plans done, 1852 of 2591 boxes done (71%).
+Promoted: 1 of 155 plans done, 1860 of 2591 boxes done (71%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -198,10 +198,10 @@ Promoted: 1 of 155 plans done, 1852 of 2591 boxes done (71%).
 | 135 | PLAN-tutorial-recorder-licence.md | 9/17 | 8 open |
 | 136 | PLAN-fix-upgrade-drills-flat-daemon-bringup.md | 0/2 | 2 open |
 | 137 | PLAN-ghcr-registry-cleanup.md | 2/7 | 5 open |
-| 138 | PLAN-stop-hook-retro-20261117.md | 2/9 | 7 open |
-| 139 | PLAN-stop-hook-retro-20261122.md | 0/3 | 3 open |
-| 140 | PLAN-stop-hook-retro-20261125.md | 4/6 | 2 open |
-| 141 | PLAN-stop-hook-retro-20261202.md | 0/10 | 10 open |
+| 138 | PLAN-stop-hook-retro-20261117.md | 6/9 | 3 open |
+| 139 | PLAN-stop-hook-retro-20261122.md | 1/3 | 2 open |
+| 140 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open |
+| 141 | PLAN-stop-hook-retro-20261202.md | 2/10 | 8 open |
 | 142 | PLAN-cluster-crosssite-transport.md | 3/7 | 4 open |
 | 143 | PLAN-csi-staging-redesign.md | 2/12 | 10 open |
 | 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 4/8 | 4 open |

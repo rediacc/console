@@ -4781,20 +4781,20 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 2,
+      "open": 3,
+      "done": 6,
       "open_sigs": [
         "15d489b7",
-        "3d7ffc57",
         "40accdd4",
-        "92ee81e6",
-        "c5f18401",
-        "d85acb7f",
-        "f705e6d5"
+        "92ee81e6"
       ],
       "done_sigs": [
+        "3d7ffc57",
         "ac1aa11f",
-        "e1f2997f"
+        "c5f18401",
+        "d85acb7f",
+        "e1f2997f",
+        "f705e6d5"
       ]
     },
     "agent/plans/PLAN-stop-hook-retro-20261122.md": {
@@ -4802,27 +4802,28 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 0,
+      "open": 2,
+      "done": 1,
       "open_sigs": [
-        "4df47096",
         "5829ee2c",
         "7b3f3966"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "4df47096"
+      ]
     },
     "agent/plans/PLAN-stop-hook-retro-20261125.md": {
       "status": "ready",
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 2,
-      "done": 4,
+      "open": 1,
+      "done": 5,
       "open_sigs": [
-        "43b1dd50",
-        "56e3fe94"
+        "43b1dd50"
       ],
       "done_sigs": [
+        "56e3fe94",
         "75ecf0fc",
         "a9334e2a",
         "f455bccb",
@@ -4834,21 +4835,22 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 10,
-      "done": 0,
+      "open": 8,
+      "done": 2,
       "open_sigs": [
         "02cf1142",
-        "0d35006b",
         "1aa921e1",
         "2e7d6a2e",
         "61b8b5d2",
         "6f7c12f8",
         "83f6b57f",
-        "a56aadec",
         "a79ff497",
         "e458335f"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "0d35006b",
+        "a56aadec"
+      ]
     },
     "agent/plans/PLAN-stop-hook-store-status.md": {
       "status": "approved",

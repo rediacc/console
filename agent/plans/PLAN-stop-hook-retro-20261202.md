@@ -311,9 +311,10 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
   - a round row without `open_sig`: due (unknown counts as moved).
 
   Test: .claude/rediacc_hooks/tests/test_wl_writersnow.py.
-- [ ] **R20261202.3** `wl_proofcheck.enforce` (`.claude/hooks/stop/wl_proofcheck.py:229-268`) stores the instruction's gate name and paths in the demand. `proof_evidenced` (`:181-193`) also discharges on either of these after `since`:
+- [x] **R20261202.3** `wl_proofcheck.enforce` (`.claude/hooks/stop/wl_proofcheck.py:229-268`) stores the instruction's gate name and paths in the demand. `proof_evidenced` (`:181-193`) also discharges on either of these after `since`:
   - a Bash call, with its result back, that runs that gate or reads a scope path through `git show <rev>:`;
   - a worklist `--update` or `--tick` whose text starts with `PROOF` and names a scope path.
+    (ticked) 2026-12-02T12:58:05Z by d778be9d: writer TICK done: landed b7a892faae81; commit:b7a892faae81 .claude/hooks/stop/wl_proofcheck.py:1
 
   Fixtures:
   - the 02:51Z demand (scope `packages/www/public/search-index*.json`, instruction `Run check:ci-search-index ...`), then `run.ts --only check:ci-search-index` with a result: discharged;
@@ -331,7 +332,8 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
   - a fabricated 12-hex token refuses.
 
   Test: .claude/rediacc_hooks/tests/test_wl_tick_commit_ref.py.
-- [ ] **R20261202.5** In the arms branch of the wake-timer check (`.claude/hooks/stop/wl_checks.py:5117-5129`), when there is no live background task and only time-triggered unfired arms, print `wl_wake.arm_command(me8, clamp(minutes_to_earliest, 1, WAKE_MAX_MIN))`.
+- [x] **R20261202.5** In the arms branch of the wake-timer check (`.claude/hooks/stop/wl_checks.py:5117-5129`), when there is no live background task and only time-triggered unfired arms, print `wl_wake.arm_command(me8, clamp(minutes_to_earliest, 1, WAKE_MAX_MIN))`.
+    (ticked) 2026-12-02T12:58:03Z by d778be9d: writer TICK done: landed 9f6f1462f4c6; commit:9f6f1462f4c6 .claude/hooks/stop/wl_checks.py:1
 
   Fixtures:
   - an arm with NOT-BEFORE 48 h away prints `--minutes 110`;
