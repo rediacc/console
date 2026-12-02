@@ -3,7 +3,7 @@
  * command reads, the approved machines and repositories, nothing they reference.
  */
 import { describe, expect, it } from 'vitest';
-import { missingScopeNames, scopedPointers } from '../scoped.js';
+import { mergeScopeTrees, missingScopeNames, scopedPointers, scopeTreeOf } from '../scoped.js';
 
 const SECTIONS: Record<string, unknown> = {
   account: { server: 'https://example' },
@@ -55,5 +55,52 @@ describe('scopedPointers', () => {
     expect(
       missingScopeNames(SECTIONS, { machines: ['gone', 'prod'], repos: ['shop', 'x'] })
     ).toEqual({ machines: ['gone'], repos: ['x'] });
+  });
+});
+
+describe('scopeTreeOf', () => {
+  it('groups each repository under the machine its placement or local datastore names', () => {
+    const tree = scopeTreeOf({
+      machines: { prod: {}, db: {}, idle: {} },
+      repositories: {
+        shop: { placement: { machine: 'db' } },
+        blog: { placement: { datastore: 'fast' } },
+        ceph: { placement: { datastore: 'pool' } },
+        stray: { placement: { machine: 'gone' } },
+        bare: {},
+      },
+      datastores: {
+        fast: { backend: { kind: 'local', machine: 'prod', path: '/mnt/fast' } },
+        pool: { backend: { kind: 'rbd', pool: 'p', image: 'i' } },
+      },
+    });
+    expect(tree).toEqual({
+      machines: [
+        { name: 'db', repos: ['shop'] },
+        { name: 'idle', repos: [] },
+        { name: 'prod', repos: ['blog'] },
+      ],
+      unplaced: ['bare', 'ceph', 'stray'],
+    });
+  });
+
+  it('merges documents: one row per machine, a repository placed in either leaves the unplaced list', () => {
+    const merged = mergeScopeTrees([
+      { machines: [{ name: 'a', repos: ['x'] }], unplaced: ['y'] },
+      {
+        machines: [
+          { name: 'a', repos: ['y'] },
+          { name: 'b', repos: [] },
+        ],
+        unplaced: ['z'],
+      },
+    ]);
+    expect(merged).toEqual({
+      machines: [
+        { name: 'a', repos: ['x', 'y'] },
+        { name: 'b', repos: [] },
+      ],
+      unplaced: ['z'],
+    });
   });
 });

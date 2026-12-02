@@ -16,7 +16,15 @@ export {
   type SlicedCommand,
   type SliceRequest,
 } from './resolve.js';
-export { missingScopeNames, type ScopeNames, scopedPointers } from './scoped.js';
+export {
+  mergeScopeTrees,
+  missingScopeNames,
+  type ScopeNames,
+  type ScopeTree,
+  type ScopeTreeMachine,
+  scopedPointers,
+  scopeTreeOf,
+} from './scoped.js';
 export {
   BASE_ACCOUNT,
   BASE_MACHINE,
