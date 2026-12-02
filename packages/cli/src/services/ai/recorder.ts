@@ -321,6 +321,10 @@ export interface TranscriptMessage {
   questionAnswer?: AiMessageBody['questionAnswer'];
   /** The reply's model steps: its tool calls and how each ended, rebuilt as tool messages on the next turn. */
   steps?: AiMessageBody['steps'];
+  /** The form card an assistant reply asked (never its token; PLAN-ai-ask-form D8). */
+  form?: AiMessageBody['form'];
+  /** The answer a user message gave to a form card: masked values, never a secret. */
+  formAnswer?: AiMessageBody['formAnswer'];
 }
 
 /** One chat turn as the route received it. */
@@ -347,6 +351,8 @@ export interface ReplyExtras {
   question?: AiMessageBody['question'];
   /** The reply's model steps (see TranscriptMessage.steps). */
   steps?: AiMessageBody['steps'];
+  /** The form card the reply asked, or whose answer its resume ran (see TranscriptMessage.form). */
+  form?: AiMessageBody['form'];
 }
 
 /**
@@ -366,6 +372,7 @@ function userExtrasOf(message: TranscriptMessage): Partial<AiMessageBody> {
     ...(message.author ? { author: message.author } : {}),
     ...(message.userRuns && message.userRuns.length > 0 ? { userRuns: message.userRuns } : {}),
     ...(message.questionAnswer ? { questionAnswer: message.questionAnswer } : {}),
+    ...(message.formAnswer ? { formAnswer: message.formAnswer } : {}),
   };
 }
 
@@ -379,12 +386,23 @@ function assistantExtrasOf(message: TranscriptMessage): Partial<AiMessageBody> {
       : {}),
     ...(message.question ? { question: message.question } : {}),
     ...(message.steps && message.steps.length > 0 ? { steps: message.steps } : {}),
+    ...(message.form ? { form: message.form } : {}),
+  };
+}
+
+/** The cards a reply put to the user: the next commands it offered, a question card, a form card. */
+function replyCards(extras: ReplyExtras): Partial<AiMessageBody> {
+  const { suggestions, question, form } = extras;
+  return {
+    ...(suggestions && suggestions.length > 0 ? { suggestions } : {}),
+    ...(question ? { question } : {}),
+    ...(form ? { form } : {}),
   };
 }
 
 /** The sealed body of an assistant reply: its text and model, and whichever extras it carries. */
 function replyBody(text: string, model: string | undefined, extras: ReplyExtras): AiMessageBody {
-  const { runs, error, unverified, suggestions, question, steps } = extras;
+  const { runs, error, unverified, steps } = extras;
   return {
     role: 'assistant',
     text,
@@ -392,8 +410,7 @@ function replyBody(text: string, model: string | undefined, extras: ReplyExtras)
     ...(runs && runs.length > 0 ? { runs } : {}),
     ...(error ? { error } : {}),
     ...(unverified ? { unverified: true as const } : {}),
-    ...(suggestions && suggestions.length > 0 ? { suggestions } : {}),
-    ...(question ? { question } : {}),
+    ...replyCards(extras),
     ...(steps && steps.length > 0 ? { steps } : {}),
   };
 }
@@ -578,8 +595,17 @@ export class AiTranscripts {
     extras: ReplyExtras = {}
   ): Promise<void> {
     const ran = extras.runs?.some((run) => run.ok !== undefined) === true;
-    // A reply that only asked a question is kept, so a reload still shows the card to answer.
-    if (text === '' && !extras.error && !ran && !extras.question && !extras.steps?.length) return;
+    // A reply that only asked a question or a form is kept, so a reload still shows the card.
+    if (
+      text === '' &&
+      !extras.error &&
+      !ran &&
+      !extras.question &&
+      !extras.form &&
+      !extras.steps?.length
+    ) {
+      return;
+    }
     const idKey = await this.idKeyOf(turn);
     if (!idKey) return;
     const parentId = transcriptIds(turn, idKey).at(-1) ?? null;

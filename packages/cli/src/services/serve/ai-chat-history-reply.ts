@@ -3,7 +3,7 @@
  * seals, and the fold of a turn's events into that reply (see ai-chat-history.ts for the history in).
  */
 
-import type { AiAskedForm, AiFormAnswerRecord } from '@rediacc/shared/ai/form';
+import type { AiAskedForm } from '@rediacc/shared/ai/form';
 import { type AiAskedQuestions } from '@rediacc/shared/ai/question';
 import {
   AI_RUN_SUMMARIES_TOTAL_MAX,
@@ -75,14 +75,12 @@ function runRefsOf(conversationId: string, runs: readonly ChatRun[] | undefined)
 }
 
 /**
- * A transcript message with an assistant reply's steps, inputs masked, and the form card fields (an
- * asked form, a user's answer record; PLAN-ai-ask-form D8, never a secret). The recorder seals each
- * once its own TranscriptMessage and ReplyExtras name the field (recorder.ts); until then a field it
- * does not name rides along unread.
+ * A transcript message with an assistant reply's steps, inputs masked, and the form card fields
+ * (an asked form, a user's answer record; PLAN-ai-ask-form D8, never a secret), all of which the
+ * recorder seals (recorder.ts TranscriptMessage and ReplyExtras).
  */
-type FormFields = { form?: AiAskedForm; formAnswer?: AiFormAnswerRecord };
-type StepTranscriptMessage = TranscriptMessage & { steps?: AiReplyStep[] } & FormFields;
-type StepReplyExtras = ReplyExtras & { steps?: AiReplyStep[]; form?: AiAskedForm };
+type StepTranscriptMessage = TranscriptMessage;
+type StepReplyExtras = ReplyExtras;
 
 /**
  * The transcript the recorder seals: each message with an assistant's runs, steps, failure and offers,

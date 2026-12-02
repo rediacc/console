@@ -14,11 +14,14 @@ import {
   type AskFormInput,
   formLayoutOf,
 } from '@rediacc/shared/ai/form';
+import { openAiMessage } from '@rediacc/shared/ai/seal';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { MASKED } from '@rediacc/shared/cli-contract/mask';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
+import { randomBytes } from '@rediacc/shared/config-crypto';
 import { describe, expect, it } from 'vitest';
 import { AiFormLedger } from '../../ai/form-ledger.js';
+import { AiTranscripts, createAiRecorder, type TranscriptTurn } from '../../ai/recorder.js';
 import type { AiToolResult } from '../../ai/tools.js';
 import { messagesOf } from '../ai-chat-history.js';
 import {
@@ -295,5 +298,78 @@ describe('an answered form in the history', () => {
     const text = JSON.stringify(messagesOf(body));
     expect(text).toContain('"provided"');
     expect(text).not.toContain('Put a form to the user');
+  });
+});
+
+describe('the recorder keeps a form card', () => {
+  const CEK = randomBytes(32);
+  const asked: AiAskedForm = {
+    toolCallId: 'call-1',
+    form: FORM,
+    layout: formLayoutOf(FORM, getCommand),
+  };
+  const CTX = { orgId: 'org-1', userId: 'user-1', conversationId: 'conv-1', cekGeneration: 2 };
+
+  function recording() {
+    const posted: { messageId: string; parentId: string | null; seq: number; body: string }[] = [];
+    const fetchImpl = ((_url: string | URL, init?: RequestInit) => {
+      posted.push(JSON.parse(init?.body as string));
+      return Promise.resolve(Response.json({ ok: true }));
+    }) as typeof fetch;
+    const transcripts = new AiTranscripts(
+      createAiRecorder({ accountUrl: 'https://account.test', executorToken: 'rdt_x', fetchImpl })
+    );
+    const turn = (messages: TranscriptTurn['messages']): TranscriptTurn => ({
+      // The recorder posts on behalf of the session's token.
+      principal: { ...PRINCIPAL, tokenId: 'tok-1' },
+      conversationId: 'conv-1',
+      messages,
+      key: { cekGeneration: 2, key: () => Promise.resolve(CEK) },
+    });
+    const open = (at: number) => {
+      const sent = posted[at];
+      return openAiMessage(
+        CEK,
+        CTX,
+        {
+          messageId: sent?.messageId as string,
+          parentId: sent?.parentId ?? null,
+          seq: sent?.seq ?? 0,
+        },
+        sent?.body as string
+      );
+    };
+    return { posted, transcripts, turn, open };
+  }
+
+  it('stores a reply that only asked a form with its form, so a reload reads it', async () => {
+    const { posted, transcripts, turn, open } = recording();
+    const opening = turn([{ role: 'user', content: 'set up dns' }]);
+    await transcripts.opening(opening);
+    await transcripts.reply(opening, '', 'model-a', { form: asked });
+    expect(posted).toHaveLength(2);
+    expect(await open(1)).toEqual({ role: 'assistant', text: '', model: 'model-a', form: asked });
+  });
+
+  it('seals a user message with its form answer record, never a secret value', async () => {
+    const { posted, transcripts, turn, open } = recording();
+    await transcripts.opening(
+      turn([
+        { role: 'user', content: 'set up dns' },
+        { role: 'assistant', content: 'Here is the form.', form: asked },
+        { role: 'user', content: 'submitted', formAnswer: RECORD },
+      ])
+    );
+    expect(posted).toHaveLength(3);
+    expect(await open(1)).toMatchObject({ role: 'assistant', form: asked });
+    expect(await open(2)).toEqual({ role: 'user', text: 'submitted', formAnswer: RECORD });
+  });
+
+  it('control: a text-less reply with no form, no question and no run records nothing', async () => {
+    const { posted, transcripts, turn } = recording();
+    const opening = turn([{ role: 'user', content: 'set up dns' }]);
+    await transcripts.opening(opening);
+    await transcripts.reply(opening, '', 'model-a', {});
+    expect(posted).toHaveLength(1);
   });
 });
