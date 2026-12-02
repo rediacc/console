@@ -212,7 +212,7 @@ describe('key loss, online (D7)', () => {
 describe('key loss, offline (D7)', () => {
   it('a public read still serves, and a secret read names the refresh command', async () => {
     await sealAndLoseKey();
-    h.pull.mockRejectedValue(new RemoteUnreachableError('offline'));
+    h.pull.mockRejectedValue(new RemoteUnreachableError('https://account.invalid', { code: 'ECONNREFUSED' }));
 
     const publicRead = await configFileStorage.load(NAME);
     expect(publicRead.remote?.storeId).toBe('22222222-3333-4444-8555-666666666666');

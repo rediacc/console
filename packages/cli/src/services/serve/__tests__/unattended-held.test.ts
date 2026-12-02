@@ -32,7 +32,11 @@ import {
 
 const HOUR = 60 * 60_000;
 
-function call(code: string, cls: string | undefined, dataLoss = 'none'): UnattendedCall {
+function call(
+  code: string,
+  cls: string | undefined,
+  dataLoss: UnattendedCall['dataLoss'] = 'none'
+): UnattendedCall {
   return {
     finding: {
       source: 'health',

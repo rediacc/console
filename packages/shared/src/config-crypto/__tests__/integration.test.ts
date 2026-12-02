@@ -498,7 +498,7 @@ describe('Selective Encryption', () => {
     // Simulate a v1 envelope arriving from the wire.
     const v1Payload = {
       ...payload,
-      envelope: { ...payload.envelope, envelopeVersion: 1 as unknown as 4 },
+      envelope: { ...payload.envelope, envelopeVersion: 1 as unknown as 5 },
     };
     await expect(selectiveDecrypt(v1Payload, cek, sdkKey, bindingOf(payload))).rejects.toThrow(
       /Unsupported envelope version/

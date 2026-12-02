@@ -18,7 +18,7 @@ import {
   AiEventSchema,
 } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { listProxyTools } from '@rediacc/shared/mcp/registry';
+import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
@@ -34,7 +34,6 @@ import {
   type AiToolContext,
   type AiToolResult,
   type AiToolRun,
-  type AiToolSpec,
   buildAiTools,
   COMMAND_REJECTED,
   requestOf,
@@ -113,7 +112,7 @@ const CALL = { toolCallId: 'call-1' };
 const byName = (a: string, b: string): number => a.localeCompare(b);
 
 /** The registry entry of a tool the executor serves. */
-function spec(name: string): AiToolSpec {
+function spec(name: string): McpToolEntry {
   const entry = listProxyTools().find((e) => e.name === name);
   if (!entry) throw new Error(`${name} is not an executor-served registry tool`);
   return entry;

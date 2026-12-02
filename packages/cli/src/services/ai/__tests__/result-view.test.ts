@@ -170,7 +170,7 @@ describe('exact value counts (rdc feedback bench fbd7bb1d568c)', () => {
   it('carries the exact total into a shaped tool result, which the model reads', () => {
     const shaped = shapeOutput(repoListOutput(), { tool: 'repo_list', input: {}, status: 'ok' });
     expect(shaped.rows).toBe(17);
-    const model = modelOutputOf(shaped) as { value: { rows?: number; output: string } };
+    const model = modelOutputOf(shaped) as unknown as { value: { rows?: number; output: string } };
     expect(model.value.rows).toBe(17);
     expect(model.value.output).toContain('rows: 17');
     expect(model.value.output).toContain('is_fork (empty)=12, true=5');
