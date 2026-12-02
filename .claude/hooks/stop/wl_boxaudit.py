@@ -351,11 +351,23 @@ def _judge(root, a, base, head, me):
             a.why = "open clause(s) %s" % (",".join(i for i in ids if i not in a.covered) or "?")
     if not a.investigated and last:
         a.investigate = (
-            "worklist.py --plan-investigate %s %s %s %s commit:%s plan:%s -- post-landing: box %s "
+            "worklist.py --plan-investigate %s %s %s %s --owed %s commit:%s plan:%s -- post-landing: box %s "
             "has landed work in %s and no investigation row; the box text was read against that diff "
-            "--write" % (me, a.plan, a.sig, "partial", last[:12], a.plan, a.sig, last[:12])
+            "--write"
+            % (me, a.plan, a.sig, "partial", _owed_kind(owed), last[:12], a.plan, a.sig, last[:12])
         )
     return a
+
+
+_OWED_KINDS = ("live", "ci", "post-push", "operator", "code")
+
+
+def _owed_kind(owed) -> str:
+    """The `--owed` kind a `partial` investigation needs (the verb refuses a partial without one): the first owed clause's kind when it names a known one, else `code`, the open remainder of a box whose code landed with no owed clause recorded."""
+    for _clause, kind in owed or ():
+        if kind in _OWED_KINDS:
+            return kind
+    return "code"
 
 
 def latest_investigations(rows) -> dict[Any, Any]:

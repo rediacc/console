@@ -304,7 +304,21 @@ def test_live_owed_box_is_linked_by_its_report_through_the_x_line(world):
     assert a.owed == [("C2", "live")]
     assert a.lp == [], "a receipt taken before the landed code proves nothing"
     assert "--plan-investigate" in a.investigate
+    assert " partial --owed live " in a.investigate, "the verb refuses a partial without --owed"
     assert world.shas["lease"][:12] not in a.investigate
+
+
+def test_a_landed_box_with_nothing_owed_suggests_a_partial_owed_code(world):
+    """The suggested --plan-investigate must be one the verb accepts: a `partial` without `--owed` prints 'Nothing was written' (2026-12-02, eight boxes the stop hook kept naming)."""
+    root = world.root
+    body = "J17 a landed thing with no investigation. Accept: unit test rc=0."
+    plan = root / REL
+    plan.write_text(plan.read_text(encoding="utf-8") + "- [ ] %s\n" % body, encoding="utf-8")
+    sig = R.box_sig(body)
+    _commit(root, "y-%s.txt" % sig, "feat: y\n\nPlan-Box: %s#%s clauses=all\n" % (PLAN, sig))
+    a = _by_sig(BA.audit(root, ME)[0])[sig]
+    assert a.verdict == "linked"
+    assert " partial --owed code " in a.investigate
 
 
 def test_stale_investigation_names_the_unreachable_head(world):
