@@ -393,3 +393,47 @@ def test_prune_refuses_when_a_tracked_file_cannot_be_read(monkeypatch, tmp_path,
     err = capsys.readouterr().err
     assert "locked.txt" in err
     assert "dir-or-link" not in err
+
+
+# --------------------------------------------------------------------------- `--status` names the review directories due within 48 hours (R20261117.7).
+
+
+def _status_world(monkeypatch, dirs):
+    gate = _gate_module()
+    monkeypatch.setattr(gate, "_gather", lambda _root: (_sessions(("a", 1.0, False)), 0))
+    monkeypatch.setattr(gate, "_refuse_vacuity", lambda _root, _sessions: None)
+    monkeypatch.setattr(gate, "_review_dirs", lambda _root: dirs)
+    monkeypatch.setattr(gate, "_current_branch", lambda _root: "work")
+    monkeypatch.setattr(ASA, "retention_days", lambda _root: 14.0)
+    monkeypatch.setattr(gate.time, "time", lambda: NOW)
+    return gate
+
+
+def test_status_prints_the_review_directory_due_in_36_hours(monkeypatch, tmp_path, capsys):
+    day = ASA.SECONDS_PER_DAY
+    gate = _status_world(monkeypatch, [ASA.ReviewDir("old-pr", NOW - 12.5 * day)])
+    assert gate.status(tmp_path, 14.0) == 0
+    out = capsys.readouterr().out
+    assert "DUE SOON  agent/reviews/old-pr/ merged 12.5 days ago, due in 36.0 h" in out
+    assert "1 review directory due within 48 h" in out
+
+
+def test_status_names_no_directory_already_due_or_not_yet_near(monkeypatch, tmp_path, capsys):
+    day = ASA.SECONDS_PER_DAY
+    dirs = [ASA.ReviewDir("past", NOW - 14.1 * day), ASA.ReviewDir("young", NOW - 3 * day)]
+    gate = _status_world(monkeypatch, dirs)
+    assert gate.status(tmp_path, 14.0) == 0
+    out = capsys.readouterr().out
+    assert "DUE SOON" not in out
+    assert "0 review directories due within 48 h" in out
+
+
+def test_status_stays_exit_0_when_the_merge_dates_cannot_be_read(monkeypatch, tmp_path, capsys):
+    gate = _status_world(monkeypatch, [])
+
+    def refuse(_root):
+        raise gate.CannotRunError("no gh")
+
+    monkeypatch.setattr(gate, "_review_dirs", refuse)
+    assert gate.status(tmp_path, 14.0) == 0
+    assert "not read (no gh)" in capsys.readouterr().out

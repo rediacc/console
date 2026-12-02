@@ -642,6 +642,21 @@ def status(root: pathlib.Path, grace_days: float) -> int:
         "%d session(s), %d abandoned, %d overdue past the %.0f-day grace, %d with no STATE.md"
         % (len(sessions), len([s for s in sessions if s.dead]), len(due), grace_days, silent)
     )
+    # The review directories S2 reds on within DUE_SOON_HOURS (R20261117.7): a lead time, so a prune can be done on purpose. Never a verdict; a merge date that cannot be read is named and the exit stays 0.
+    try:
+        dirs = _review_dirs(root) or []
+        rows = ASA.due_soon_rows(
+            dirs, retention_days=ASA.retention_days(root), now=now, current=_current_branch(root)
+        )
+    except (CannotRunError, OSError, KeyError, ValueError) as exc:
+        print("review directories due soon: not read (%s)" % exc)
+        return 0
+    for row in rows:
+        print("DUE SOON  %s" % row)
+    print(
+        "%d review director%s due within %.0f h"
+        % (len(rows), "y" if len(rows) == 1 else "ies", ASA.DUE_SOON_HOURS)
+    )
     return 0
 
 
