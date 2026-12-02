@@ -24,6 +24,7 @@ STEM = "block_unlinked_commit_author"
 LINKED = "fixture@example.invalid"
 UNLINKED = "stranger@example.invalid"
 MARK = "is not linked to a GitHub account"
+DOUBT = "cannot be read before the command runs"
 
 
 def _env(base, project=None):
@@ -100,7 +101,7 @@ def guard(base, cmd, project):
 def rows_hold(base):
     project, outside = build(base)
     bad = UNLINKED
-    # (label, command, want rc)
+    # (label, command, want rc[, the mark a refusal carries, MARK by default])
     rows = [
         ("-c user.email", "git -c user.email=%s commit -m x" % bad, 2),
         ("-c USER.EMAIL, the key's case folded", "git -c USER.EMAIL=%s commit -m x" % bad, 2),
@@ -134,16 +135,43 @@ def rows_hold(base):
             "git -C side -C %s commit -m x" % project,
             0,
         ),
+        # Read by text, bash's `cd` lands beside the link, a directory outside the checkout naming no repository, so the commit is elsewhere; read physically it would land in `side`, whose unlinked address refuses it (review e36ce592.2).
         (
             "CONTROL: bash's cd steps back from the link by text",
-            "cd %s/link/.. && git -C %s commit -m x" % (outside, project),
+            "cd %s/link/.. && git commit -m x" % outside,
             0,
         ),
+        ("cd -P steps through the link", "cd -P %s/link/.. && git commit -m x" % outside, 2),
+        # EACH COMMIT IS READ ON ITS OWN (review e36ce592.1): an unknown word in one commit used to send every commit back to the text reading, which does not see `--config-env`. An unknown place costs that commit its `-C` alone; an unknown word an identity hangs on refuses.
+        (
+            "an unknown -C beside a readable --config-env commit",
+            'git -C "$D" commit -m a; V=%s git --config-env=user.email=V commit -m b' % bad,
+            2,
+        ),
+        (
+            "an unknown -C keeps the commit's own -c",
+            'git -C "$D" -c author.email=%s commit -m x' % bad,
+            2,
+        ),
+        ("an unknown -c value", 'git -c user.email="$E" commit -m x', 2, DOUBT),
+        (
+            "an unknown --config-env variable",
+            'V="$E" git --config-env=user.email=V commit -m x',
+            2,
+            DOUBT,
+        ),
+        ("an unknown identity variable", 'GIT_AUTHOR_EMAIL="$E" git commit -m x', 2, DOUBT),
+        ("an unknown --git-dir", 'git --git-dir="$G" commit -m x', 2, DOUBT),
+        ("--git-dir beside an unknown -C", 'git -C "$D" --git-dir=side/.git commit -m x', 2, DOUBT),
+        ("CONTROL: an unknown -C alone is read at this checkout", 'git -C "$D" commit -m x', 0),
+        ("CONTROL: an unknown unrelated variable", 'FOO="$X" git commit -m x', 0),
     ]
     failures = 0
-    for label, cmd, want in rows:
+    for row in rows:
+        label, cmd, want = row[:3]
+        mark = row[3] if len(row) > 3 else MARK
         rc, err = guard(base, cmd, project)
-        ok = rc == want and (want == 0 or MARK in err)
+        ok = rc == want and (want == 0 or mark in err)
         failures += not ok
         print("%s  %-52s rc=%d want=%d" % ("ok  " if ok else "FAIL", label, rc, want))
         if not ok:

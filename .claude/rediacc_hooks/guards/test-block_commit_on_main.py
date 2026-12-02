@@ -425,6 +425,28 @@ AGENT_CASES.append(
         False,
     )
 )
+# An alias's own `-C` is a chdir(2) too (`_git_target.compose`, review 8c57cd96.1): `<link>/..` is the link target's parent, so a link into the main checkout's store climbs into the checkout, while read as text it named the run directory beside the link, no repository at all.
+for _link, _target in (("link-feature", FEATURE), ("link-outside", OUTSIDE)):
+    os.symlink(os.path.join(str(_target), ".git"), os.path.join(RUN_TMP, _link))
+AGENT_CASES.append(
+    (
+        "a writer cherry-picks through an alias whose -C climbs a link into the checkout",
+        "git -C %s -c 'alias.lp=-C %s/link-feature/.. cherry-pick' lp -x 0123abc"
+        % (OUTSIDE, RUN_TMP),
+        FEATURE,
+        "general-purpose",
+        True,
+    )
+)
+AGENT_CASES.append(
+    (
+        "a writer's alias whose -C climbs a link out of the checkout",
+        "git -c 'alias.lp=-C %s/link-outside/.. cherry-pick' lp -x 0123abc" % RUN_TMP,
+        FEATURE,
+        "general-purpose",
+        False,
+    )
+)
 print()
 for name, command, root, agent, want in AGENT_CASES:
     got, err = run(command, root, agent=agent)

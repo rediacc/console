@@ -84,9 +84,9 @@ def _resolve(which, target, cflags, env_overrides, replay=None):
         key, _, value = pair.partition("=")
         env[key] = value
     if replay is not None:
-        start, options, run_env = replay
+        start, options, run_env, _doubt = replay
         env.update(run_env)
-        argv = ["git", "-C", start, *options]
+        argv = ["git", "-C", start or target, *options]
     else:
         argv = ["git", "-C", target]
         for kv in cflags:
@@ -105,28 +105,82 @@ REPLAYED_ATTACHED = ("--config-env=", "--git-dir=", "--work-tree=")
 REPLAYED_FLAGS = ("--bare",)
 
 
+# The variables a commit's identity is read from: every `GIT_*` (an author or committer variable, `GIT_CONFIG_*`, `GIT_DIR`), `EMAIL`, the two that move the global configuration, and each variable a `--config-env` names.
+IDENTITY_ENV = ("EMAIL", "HOME", "XDG_CONFIG_HOME")
+
+
+def _config_env_vars(options):
+    """The variables the `--config-env <key>=<VAR>` options of `options` read, both spellings."""
+    names = set()
+    for k, opt in enumerate(options):
+        if opt.startswith("--config-env="):
+            setting = opt.split("=", 1)[1]
+        elif opt == "--config-env" and k + 1 < len(options):
+            setting = options[k + 1]
+        else:
+            continue
+        if "=" in setting:
+            names.add(setting.rsplit("=", 1)[1])
+    return names
+
+
 def _replays(cmd, base):
-    """`[(directory, options, environment)]`, one per `git commit` the walk places, for `_resolve`: the directory its `cd` leaves it in (`base` after a `cd` that cannot happen), the identity options of `REPLAYED_VALUE`, and the variables assigned on the run. Empty when the walk places none or a word is not known before the command runs, and the text reading then judges alone."""
+    """`[(directory, options, environment, doubt)]`, one per `git commit` the walk places, for `_resolve`: the directory its `cd` leaves it in (`base` after a `cd` that cannot happen; None when a `cd` or `-C` word is not known before the command runs, and `_resolve` then reads `target`), the identity options of `REPLAYED_VALUE`, the variables assigned on the run, and `doubt`, the first word an identity hangs on that is not known before the command runs ("" when none).
+
+    EACH COMMIT IS READ ON ITS OWN (review e36ce592.1). An unknown word in one commit used to send every commit of the command back to the text reading, which does not see `--config-env`, so `git -C "$D" commit -m a; V=<unlinked> git --config-env=user.email=V commit -m b` was admitted. An unknown place now costs only that commit its `-C` (it is read at `target` with its other options), and an unknown identity word (a `-c`, `--config-env`, `--git-dir` or `--work-tree` value, an identity variable's value, or a `--git-dir`/`--work-tree` beside an unknown place) is a doubt the caller refuses."""
+    unknown = _repo_scope.unknown_word
     out = []
     for run_ in commit_policy.git_runs(cmd, "commit"):
         argv = run_.xargv if run_.xargv is not None else run_.argv
         globs, _sub, _rest = commit_policy.git_split(argv)
-        run_env = dict(run_.env or {})
-        if any(_repo_scope.unknown_word(w) for w in [*globs, *run_env.values(), run_.cwd or ""]):
-            return []
         options = []
+        doubt = ""
+        place_known = not unknown(run_.cwd or "")
         k = 0
         while k < len(globs):
             word = globs[k]
             if word in REPLAYED_VALUE and k + 1 < len(globs):
+                value = globs[k + 1]
+                if word == "-C":
+                    place_known = place_known and not unknown(value)
+                elif unknown(value):
+                    doubt = doubt or "%s %s" % (word, value)
                 options.extend(globs[k : k + 2])
                 k += 2
                 continue
             if word.startswith(REPLAYED_ATTACHED) or word in REPLAYED_FLAGS:
+                if unknown(word):
+                    doubt = doubt or word
                 options.append(word)
             k += 2 if word in _git_target.VALUE_OPTS else 1
-        start = _git_target.land(base, run_.cwd or "")
-        out.append((start if os.path.isdir(start) else base, options, run_env))
+        named = _config_env_vars(options)
+        run_env = {}
+        for name, value in (run_.env or {}).items():
+            if not unknown(value):
+                run_env[name] = value
+            elif name.startswith("GIT_") or name in IDENTITY_ENV or name in named:
+                doubt = doubt or "%s=%s" % (name, value)
+        if place_known:
+            start = _git_target.land(base, run_.cwd or "")
+            out.append((start if os.path.isdir(start) else base, options, run_env, doubt))
+            continue
+        if any(
+            o in ("--git-dir", "--work-tree") or o.startswith(("--git-dir=", "--work-tree="))
+            for o in options
+        ):
+            doubt = (
+                doubt
+                or "a --git-dir or --work-tree beside a directory not known before the command runs"
+            )
+        kept = []
+        j = 0
+        while j < len(options):
+            if options[j] == "-C":
+                j += 2
+                continue
+            kept.append(options[j])
+            j += 1
+        out.append((None, kept, run_env, doubt))
     return out
 
 
@@ -215,6 +269,16 @@ def run(ev):
 
     # One identity pair per walked commit, each asked of git as that commit runs (`_replays`); the text reading answers when the walk places none.
     replays = _replays(cmd, ev.field("cwd") or root) or [None]
+    doubts = [replay[3] for replay in replays if replay is not None and replay[3]]
+    if doubts:
+        ev.warn(
+            "BLOCKED: a commit's author identity cannot be read before the command runs: `%s`."
+            % doubts[0]
+        )
+        ev.warn("")
+        ev.warn("git resolves the identity from that word at run time, so this guard cannot")
+        ev.warn("check it against a linked address. Spell the value out on the command line.")
+        return hookio.DENY
     pairs = [
         [
             _resolve("GIT_AUTHOR_IDENT", target, cflags, env_overrides, replay),
