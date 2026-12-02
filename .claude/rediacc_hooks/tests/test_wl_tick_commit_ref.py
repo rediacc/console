@@ -535,3 +535,21 @@ def test_r4_control_a_bare_sha_beside_a_commit_ref_is_not_consulted(wl):
     item = added(wl)
     got = wl.cli("--tick", wlfix.ME, item, "commit:%s id 22fe248d rc=0" % head(wl.proj)[:10])
     assert got.rc == 0, got.err[:400]
+
+
+def test_r4_inverse_a_real_landed_sha_beside_a_fabricated_token_is_refused(wl):
+    """Review 8677b503.1: one landed bare sha used to pass the whole line."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s and 0123456789ab; rc=0" % head(wl.proj)[:12])
+    assert got.rc != 0, got.out[:300]
+    assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_control_a_landed_sha_beside_ids_and_digit_runs_ticks(wl):
+    wl.reg_repo()
+    item = added(wl)
+    text = "landed %s for #68e9453a, box f.md#6f7c12f8, run 20261202 rc=0" % head(wl.proj)[:12]
+    got = wl.cli("--tick", wlfix.ME, item, text)
+    assert got.rc == 0, got.err[:400]

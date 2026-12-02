@@ -1680,7 +1680,7 @@ EMPTY_COMMIT_RE = re.compile(r"(?<![\w-])commit:(?![0-9a-fA-F]{7,40}(?![\w]))")
 
 
 # A bare hex token in free evidence, tried when the text carries no `commit:` ref at all (R20261202.4).
-BARE_SHA_RE = re.compile(r"(?<![\w-])[0-9a-fA-F]{7,40}(?![\w-])")
+BARE_SHA_RE = re.compile(r"(?<![\w#-])[0-9a-fA-F]{7,40}(?![\w-])")
 
 
 NOCOMMIT_REASONS = ("no-tracked-change", "research", "operator-deferred")
@@ -1769,15 +1769,14 @@ def commit_ref_problem(root, text, transcript=None):
 
 
 def _bare_sha_problem(root, text):
-    """None when a bare 7 to 40 hex token of `text` is landed (R20261202.4), longest first and at most EVIDENCE_CANDIDATES of them, else ("probe", why) for a failed probe, ("unresolved", sha) for a real commit that has not landed, or ("missing", "") when no token names a commit. One landed token is enough: free text carries ids and hashes that are not commits, and `commit:<sha>` stays the form that must pass in full."""
+    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated. ("missing", "") when no token qualifies. A `#<id>` (worklist item, plan box sig) and an all-digit run are not sha candidates: BARE_SHA_RE skips the first and the loop the second. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim."""
     import wl_git
 
-    seen = []
+    cands = []
     for m in BARE_SHA_RE.finditer(text or ""):
         tok = m.group(0).lower()
-        if tok not in seen:
-            seen.append(tok)
-    cands = sorted(seen, key=lambda t: (-len(t), seen.index(t)))[: CK.EVIDENCE_CANDIDATES]
+        if not tok.isdigit() and tok not in cands:
+            cands.append(tok)
     if not cands:
         return ("missing", "")
     repos = [str(root)]
@@ -1787,26 +1786,19 @@ def _bare_sha_problem(root, text):
         if os.path.exists(os.path.join(str(root), p, ".git"))
     ]
     branch = (_local_landing_record(root) or {}).get("branch", "")
-    probe = None
-    unlanded = None
     for sha in cands:
+        probe = None
+        found = False
         for repo in repos:
             landed, why = _commit_ref_landed(wl_git, repo, sha, branch)
             if landed:
-                return None
+                found = True
+                break
             if why:
                 probe = probe or ("probe", "%s: %s" % (sha, why))
-            elif unlanded is None and _is_commit(wl_git, repo, sha):
-                unlanded = ("unresolved", sha)
-    return probe or unlanded or ("missing", "")
-
-
-def _is_commit(wl_git, repo, sha):
-    """True when `repo` holds `sha` as a commit object, landed or not."""
-    rc, full, _err = wl_git.run_git(
-        ["rev-parse", "--verify", "--quiet", "%s^{commit}" % sha], cwd=repo
-    )
-    return rc == 0 and bool(full)
+        if not found:
+            return probe or ("unresolved", sha)
+    return None
 
 
 def _commit_ref_tips(wl_git, repo, branch):
