@@ -36,28 +36,28 @@ Findings at HEAD, 2026-12-01.
 **Enrollment trusts a client claim and refuses Bitwarden outright.** `private/account/web/src/lib/passkey-ceremony.ts:67-71` throws `PrfUnsupportedError` when `clientExtensionResults.prf.enabled` is not `true` at create.
 `private/account/src/services/passkey.service.ts:132-136` copies the same claim into `prfSupported`, and `private/account/src/routes/configs.ts:318-327` refuses the credential with `prf_unsupported`.
 Some providers report `enabled: false` (or nothing) at create and still return PRF results at get, so a passkey that can unlock is refused, and a passkey that cannot unlock but could approve is not stored at all.
-The route's own comment (configs.ts:284-298) already calls the gate an integrity guard rather than a security control.
+The route's own comment (private/account/src/routes/configs.ts:284-298) already calls the gate an integrity guard rather than a security control.
 
 **The unlock copy is wrong.** `private/account/web/src/i18n/locales/en/configStorage.json:17` (`unlockError_prf-unsupported`) says to try again, which cannot succeed.
-`configStorage.json:21-22` names providers without giving a role, and `private/account/web/src/i18n/locales/en/console.json:352` (`sessionErrorPrfUnsupported`) offers only the recovery code.
+`private/account/web/src/i18n/locales/en/configStorage.json:21-22` names providers without giving a role, and `private/account/web/src/i18n/locales/en/console.json:352` (`sessionErrorPrfUnsupported`) offers only the recovery code.
 
 **An unlock assertion can raise a session.** `passkey_challenges` (`private/account/src/db/config-schema.ts:647-660`) has no purpose column.
-Config unlock (`routes/configs.ts:2505`), magic-link step-up (`routes/auth.ts:603`) and the verify paths (`routes/auth.ts:701`, `routes/configs.ts:2521`) all draw from one pool keyed by user and challenge.
-`POST /configs/passkey/auth-verify` raises the session whenever the body says `elevate: true` (configs.ts:2519-2529), so the unlock ceremony and the step-up ceremony differ only by a client flag.
+Config unlock (`private/account/src/routes/configs.ts:2505`), magic-link step-up (`private/account/src/routes/auth.ts:603`) and the verify paths (`private/account/src/routes/auth.ts:701`, `private/account/src/routes/configs.ts:2521`) all draw from one pool keyed by user and challenge.
+`POST /configs/passkey/auth-verify` raises the session whenever the body says `elevate: true` (private/account/src/routes/configs.ts:2519-2529), so the unlock ceremony and the step-up ceremony differ only by a client flag.
 
 **One step-up admits everything for 10 minutes.** `ELEVATED_SESSION_TTL_MS` is 10 minutes (`private/account/src/constants.ts:29`).
 `/console/exec` admits a destructive run on any live elevation (`private/account/src/routes/console.ts:384-392`), and the AI approve path does the same (`private/account/src/routes/console-ai.ts:1743-1761`).
-`stepDigest` exists but is private to recipe grants (`private/account/src/services/console-stepup.ts:74`), and a recipe grant lives 60 minutes and admits each listed step any number of times (`console-stepup.ts:33`, `:98`, `:130`).
+`stepDigest` exists but is private to recipe grants (`private/account/src/services/console-stepup.ts:74`), and a recipe grant lives 60 minutes and admits each listed step any number of times (`private/account/src/services/console-stepup.ts:33`, `:98`, `:130`).
 
 **A key change seals to private keys nobody holds.** `distributeNewCek` (`packages/shared/src/config-crypto/rotation.ts:162-172`) seals the new CEK to each member's stored `x25519PublicKey`.
 Setup creates that key pair as extractable and returns only the public half (`private/account/web/src/lib/config-setup-material.ts:62-74`); the private half is never stored, so no rotation handoff can be opened.
-The invite flow instead creates a throwaway pair and puts the private key in a URL fragment (`private/account/web/src/pages/ConfigMembers.tsx:312-326`), opened in `ConfigMemberAccept.tsx:139-146`.
+The invite flow instead creates a throwaway pair and puts the private key in a URL fragment (`private/account/web/src/pages/ConfigMembers.tsx:312-326`), opened in `private/account/web/src/pages/ConfigMemberAccept.tsx:139-146`.
 
 **The design doc describes a scheme the code does not run.** docs/DESIGN-CONFIG-STORAGE.md:139-165 and :246 describe two PRF salts and an X25519 private key derived on the fly from PRF.
-The code runs one PRF secret per slot and a randomly generated X25519 pair (config-setup-material.ts:62-65); the flows at :441-442, :501 and :527 repeat the stale claim.
+The code runs one PRF secret per slot and a randomly generated X25519 pair (private/account/web/src/lib/config-setup-material.ts:62-65); the flows at :441-442, :501 and :527 repeat the stale claim.
 
-**The raw CEK leaves the key object six times.** `exportAesKey` is called at `private/account/web/src/providers/ConfigSessionProvider.tsx:686` (executor seal) and `:713` (run tail), at `pages/ConfigMembers.tsx:301` (invite), and at `private/account/web/src/api/config-session.ts:452`, `:469` and `:482` (AI titles and messages).
-The comment at ConfigSessionProvider.tsx:683 states the dependency: "exportAesKey works because config CEKs are extractable".
+**The raw CEK leaves the key object six times.** `exportAesKey` is called at `private/account/web/src/providers/ConfigSessionProvider.tsx:686` (executor seal) and `:713` (run tail), at `private/account/web/src/pages/ConfigMembers.tsx:301` (invite), and at `private/account/web/src/api/config-session.ts:452`, `:469` and `:482` (AI titles and messages).
+The comment at private/account/web/src/providers/ConfigSessionProvider.tsx:683 states the dependency: "exportAesKey works because config CEKs are extractable".
 
 **CSP is partial on cloud and absent on-premise.** `workers/account/src/security-headers.ts` sets `base-uri 'self'` and `object-src 'none'` but no `worker-src` and no Trusted Types. The on-premise Hono app sets only HSTS, X-Frame-Options and Referrer-Policy (`private/account/src/app.ts:272-276`), and `.ci/docker/web/nginx-https.conf:37-41` adds no CSP.
 The console's only innerHTML sink is `private/account/web/src/components/study/ArchitectureDiagram.tsx:112` (a static SVG); www has two more (`packages/www/src/scripts/video-theater.ts:108`, `packages/www/src/components/TutorialVideoPlayer.tsx:122`).
@@ -65,7 +65,7 @@ The console's only innerHTML sink is `private/account/web/src/components/study/A
 **The command service holds more than one command needs.** The browser seals the whole CEK to an executor session (`private/account/web/src/api/executor-session.ts`, offer signed per `packages/shared/src/config-crypto/executor-identity.ts`), and every request then rides the session in clear past the account Worker.
 Agent grants split a secret between the bearer and `serverSecret` (`packages/shared/src/config-crypto/agent-grant.ts:7-16`). The six `EXECUTOR_IDENTITY_KEY_*` values wait on an off-argv bws write (worklist #2e4a5315).
 
-**Company hosts refuse every console grant.** `executorTargetForHost` (`packages/shared/src/config-crypto/executor-identity.ts:133-150`) returns null for any host that is not a region domain, a bench host or a local host, and a null target refuses (executor-identity.ts:203).
+**Company hosts refuse every console grant.** `executorTargetForHost` (`packages/shared/src/config-crypto/executor-identity.ts:133-150`) returns null for any host that is not a region domain, a bench host or a local host, and a null target refuses (packages/shared/src/config-crypto/executor-identity.ts:203).
 `packages/shared/src/config-crypto/executor-identity-keys.ts` pins keys only for region, bench and dev targets.
 Each company's account Worker already binds the regional signer with fixed props `{ tier = "enterprise", companyId, region }` (`workers/account/enterprise.template.toml:89`), and `workers/signer/src/index.ts` reads the caller's scope from those props.
 
@@ -234,21 +234,31 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 - [x] A1 [writer] Server roles and probe (Design A1-A2): drop the `prfSupported` claim (passkey.service.ts:132-136) and the refusal (configs.ts:318-327); bind every verified credential; set `prf_capable` only when a slot bound to it is written; unlock options list only credentials with a slot.
   Tests use the soft authenticator in three variants: `enabled: false` at create with results at get (binds `both`), no PRF at all (binds `approval`), PRF at both. Accept: `(cd private/account && npx vitest run tests/integration/passkey.service.test.ts tests/integration/config-setup-passkey-bind.test.ts tests/integration/config-passkey-probe.test.ts)` rc 0
     (ticked) 2026-12-02T00:40:33Z by d778be9d: A1 landed 05555423f3, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `passkey.service.ts:132-136` now at `private/account/src/services/passkey.service.ts:132-136`
+    (corrected 2026-12-02, runner) `configs.ts:318-327` now at `private/account/src/routes/configs.ts:318-327`
 - [x] A2 [writer] Purpose-tagged challenges and approval key (Design A3-A4): `startAuthentication(userId, purpose, opts)` and `verifyAuthentication(userId, response, purpose)` with single consumption; callers at configs.ts:2505, :2521 and auth.ts:603, :701 pass their purpose; the `elevate` flag (configs.ts:2519-2529) removed; approval-key enroll route and the org enforcement.
   Tests: an unlock challenge presented to step-up refused, a step-up challenge presented to unlock refused, a challenge replayed refused, an org with enforcement refusing a `both` key for approval. Accept: `(cd private/account && npx vitest run tests/integration/passkey-challenge-purpose.test.ts tests/integration/config-approval-key.test.ts tests/integration/reauth-methods.test.ts)` rc 0
     (ticked) 2026-12-02T00:40:34Z by d778be9d: A2 landed 05555423f3, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `configs.ts:2505` now at `private/account/src/routes/configs.ts:2505`
+    (corrected 2026-12-02, runner) `auth.ts:603` now at `private/account/src/routes/auth.ts:603`
+    (corrected 2026-12-02, runner) `configs.ts:2519-2529` now at `private/account/src/routes/configs.ts:2519-2529`
 - [x] I1 [writer] Copy for phase 1 (Design A5, B): fix configStorage.json:17, :21-22 and console.json:352, add the role, hint, approval, safe-mode and Dangerously-allow keys in en, then naturalize the 12 other locales per docs/i18n/CONVENTIONS.md.
   Accept: `npm run check:i18n` rc 0
     (ticked) 2026-12-02T00:40:45Z by d778be9d: I1 landed 70ab7eb158, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `configStorage.json:17` now at `private/account/web/src/i18n/locales/en/configStorage.json:17`
+    (corrected 2026-12-02, runner) `console.json:352` now at `private/account/web/src/i18n/locales/en/console.json:352`
 - [x] A3 [writer] Ceremony probe (Design A2): remove the gate at passkey-ceremony.ts:67-71; `enrollConfigPasskey` returns `{role: 'both'|'approval'}` after the pinned get; unlock reads only credentials with a slot. A mocked navigator covers `enabled: false` at create with results at get.
   Accept: `(cd private/account/web && npx vitest run src/lib/__tests__/passkey-ceremony.test.ts)` rc 0
     (ticked) 2026-12-02T00:40:36Z by d778be9d: A3 landed 0081048764, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `passkey-ceremony.ts:67-71` now at `private/account/web/src/lib/passkey-ceremony.ts:67-71`
 - [x] A4 [writer] Role hints UI (Design A5): `KeyRoleHints.tsx`, the setup chooser and result screen, PrfMissingNotice reworded as "approval key", approval-key enrollment in config settings, the org toggle for admins.
   Accept: `(cd private/account/web && npx vitest run src/components/config/__tests__)` rc 0
     (ticked) 2026-12-02T00:40:37Z by d778be9d: A4 landed 0081048764, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] B1 [writer] Per-action approval (Design B1-B2): `action-approval.service.ts`; `stepDigest` exported; the elevation checks at console.ts:384-392 and console-ai.ts:1743-1761 replaced by `X-Console-Approval`; recipe steps consumable once.
   Tests: approval replayed refused, approval for request A presented with request B refused, unlock assertion refused, a live 10-minute elevation admitting nothing, a recipe step run twice asking twice. Accept: `(cd private/account && npx vitest run tests/integration/console-action-approval.test.ts tests/integration/console-stepup.test.ts tests/integration/console-recipe-grant.test.ts tests/integration/console-stepup-grant.test.ts)` rc 0
     (ticked) 2026-12-02T00:40:39Z by d778be9d: B1 landed 3e4db6d40a, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `console.ts:384-392` now at `private/account/src/routes/console.ts:384-392`
+    (corrected 2026-12-02, runner) `console-ai.ts:1743-1761` now at `private/account/src/routes/console-ai.ts:1743-1761`
 - [x] B2 [writer] Dangerously allow (Design B3): `dangerous-allow.service.ts`, org setting routes (owner or admin, cap 15 to 480 minutes), window start (one tap), end on lock, expiry, stop and org disable, audit events; grand, whole-repo delete and AI-chat commands always ask.
   Accept: `(cd private/account && npx vitest run tests/integration/console-dangerous-allow.test.ts)` rc 0
     (ticked) 2026-12-02T00:40:41Z by d778be9d: B2 landed 3e4db6d40a, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
@@ -272,12 +282,19 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 - [x] G1 [writer] Non-extractable CEK in the SharedWorker (Design G): the worker imports the CEK with `extractable: false` and exposes seal-to-executor, open-run-tail, open-AI-title and open-AI-message and seal-for-member. The six `exportAesKey` sites (ConfigSessionProvider.tsx:686, :713, ConfigMembers.tsx:301, config-session.ts:452, :469, :482) call it.
   A containment test fails on any `exportAesKey` import under web/src outside lib/config-session/. Raw buffers inside the worker are zeroed after use. Accept: `(cd private/account/web && npx vitest run src/lib/config-session/__tests__)` rc 0
     (ticked) 2026-12-02T00:40:48Z by d778be9d: G1 landed 115b5bb796, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `ConfigSessionProvider.tsx:686` now at `private/account/web/src/providers/ConfigSessionProvider.tsx:686`
+    (corrected 2026-12-02, runner) `ConfigMembers.tsx:301` now at `private/account/web/src/pages/ConfigMembers.tsx:301`
+    (corrected 2026-12-02, runner) `config-session.ts:452` now at `private/account/web/src/api/config-session.ts:452`
 - [x] G2 [writer] Masked tree and per-leaf reveal: secret leaves render masked in every tab; a reveal shows one leaf and clears on a 60-second expiry, window blur, visibilitychange and lock; decoded buffers are zeroed.
   Accept: `(cd private/account/web && npx vitest run src/components/config-editor/__tests__)` rc 0
     (ticked) 2026-12-02T00:40:49Z by d778be9d: G2 landed 115b5bb796, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] G3 [writer] CSP everywhere: one policy constant in packages/shared/src/security/csp.ts adding `worker-src 'self'`, `require-trusted-types-for 'script'` and `trusted-types rediacc-static-svg`; used by security-headers.ts (shared and company account Workers), by app.ts:272-276 (`contentSecurityPolicy`) and written into nginx-https.conf.
   ArchitectureDiagram.tsx:112 goes through the named policy. A parity test compares the three. The www sinks (video-theater.ts:108, TutorialVideoPlayer.tsx:122) are filed as a worklist item. Accept: `(cd workers/account && npx vitest run)` rc 0 and `(cd private/account && npx vitest run tests/integration/security-headers.test.ts)` rc 0
     (ticked) 2026-12-02T00:40:51Z by d778be9d: G3 landed 85a01ca149, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `app.ts:272-276` now at `private/account/src/app.ts:272-276`
+    (corrected 2026-12-02, runner) `ArchitectureDiagram.tsx:112` now at `private/account/web/src/components/study/ArchitectureDiagram.tsx:112`
+    (corrected 2026-12-02, runner) `video-theater.ts:108` now at `packages/www/src/scripts/video-theater.ts:108`
+    (corrected 2026-12-02, runner) `TutorialVideoPlayer.tsx:122` now at `packages/www/src/components/TutorialVideoPlayer.tsx:122`
 - [x] I2 [writer] Copy for phase 2 (reveal, masked, CSP error page) in en and 12 locales. Accept: `npm run check:i18n` rc 0
     (ticked) 2026-12-02T00:40:52Z by d778be9d: I2 landed 70ab7eb158, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] H2 [writer] SECURITY-CONFIG-STORAGE.md browser section matches G1-G3 as built (what non-extractability prevents and what it leaves open), present tense.
@@ -292,12 +309,15 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 - [x] C2 [writer] Shared member keys and rotation (Design C1-C2): `member-key.ts` (generate, wrap under a slot key, unwrap, verification code); `distributeNewCek` (rotation.ts:150-176) seals to member keys; content-key rotation with `configKeyVersion` + 1 and history re-encryption; server-secret rotation.
   Tests: a seal opens only with the member's private key, a wrap moved to another slot fails, the code matches a fixed vector. Accept: `(cd packages/shared && npx vitest run src/config-crypto)` rc 0
     (ticked) 2026-12-02T00:40:56Z by d778be9d: C2 landed 0b01199fa9, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `rotation.ts:150-176` now at `packages/shared/src/config-crypto/rotation.ts:150-176`
 - [x] C3 [writer] Key change server (Design C2-C3): `config-keys.ts` routes and `config-key-change.service.ts` for member keys, verification marks (admin), a generation-checked key-change batch, and the re-invite setting. It ends every executor session and agent grant for the store and audits the event.
   Tests: a stale generation refused, executor sessions and agent grants ended, a removed member receiving no seal. Accept: `(cd private/account && npx vitest run tests/integration/config-key-change.test.ts tests/integration/config-member-add.test.ts tests/integration/config-rotation-slots.test.ts)` rc 0
     (ticked) 2026-12-02T00:40:57Z by d778be9d: C3 landed 0b01199fa9, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] C5 [writer] Session side (Design C3-C4): unlock detects a newer generation, opens the seal with the member key and re-wraps every own slot in the worker; setup stores the member private key wrapped (config-setup-material.ts:62-74 fixed); invites seal to the invitee's member key and the URL-fragment key (ConfigMembers.tsx:312-326) goes.
   Accept: `(cd private/account/web && npx vitest run src/lib/config-session/__tests__ src/pages/__tests__/ConfigMembers.test.tsx)` rc 0
     (ticked) 2026-12-02T00:40:59Z by d778be9d: C5 landed 0b01199fa9, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `config-setup-material.ts:62-74` now at `private/account/web/src/lib/config-setup-material.ts:62-74`
+    (corrected 2026-12-02, runner) `ConfigMembers.tsx:312-326` now at `private/account/web/src/pages/ConfigMembers.tsx:312-326`
 - [x] C6 [writer] Key change UI under components/config/keys/: wizard, member codes with mark verified, unverified flagged in the confirm step, the re-invite toggle.
   Accept: `(cd private/account/web && npx vitest run src/components/config/keys/__tests__)` rc 0
     (ticked) 2026-12-02T00:41:00Z by d778be9d: C6 landed 0b01199fa9, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
@@ -329,12 +349,14 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 - [x] E9S [writer] Signer certification (Design E9): `workers/signer/src/index.ts` gains `certifyExecutorKey(publicKeySpki)`, admitted only for an `enterprise` caller and certifying for exactly the props' `companyId`, `region` and `host`; `executor-cert.service.ts` builds and signs the certificate; the enterprise template adds `host` to the signer props (enterprise.template.toml:89).
   Tests: a shared or preview caller refused, the certificate names only the caller's company and host, an expired certificate refused at verification. Accept: `(cd workers/signer && npx vitest run)` rc 0 and `(cd private/account && npx vitest run tests/integration/executor-cert.test.ts)` rc 0
     (ticked) 2026-12-02T00:41:10Z by d778be9d: E9S landed dbc5de5f25, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `enterprise.template.toml:89` now at `workers/account/enterprise.template.toml:89`
 - [x] E9K [writer] Company executor key at onboarding (Design E9): onboarding.py draws the key, secrets.py stores the private half as the `proxy-<c>` secret and records the public half; reapply rotates it. Tests use the onboarding fixtures and assert no key value reaches argv or a log line.
   Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_enterprise_executor_key.py` rc 0
     (ticked) 2026-12-02T00:41:12Z by d778be9d: E9K landed dbc5de5f25, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] E9C [writer] Client verification (Design E9): `executor-identity-keys.ts` pins each region's certificate root under target class `company`; `executorTargetForHost` (executor-identity.ts:133-150) returns `company` for a host that is not a region, bench or local host; an offer for `company` verifies only with a certificate naming that host under its region's root.
   Tests: a certificate for company A presented on company B's host refused, a certificate under another region's root refused, region and bench targets unchanged. Accept: `(cd packages/shared && npx vitest run src/config-crypto)` rc 0
     (ticked) 2026-12-02T00:41:13Z by d778be9d: E9C landed dbc5de5f25, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `executor-identity.ts:133-150` now at `packages/shared/src/config-crypto/executor-identity.ts:133-150`
 - [x] E9X [writer] Company executor offers: the executor signs with the company key and attaches the certificate the account Worker obtained; renewal at start and on expiry within 7 days.
   Accept: `(cd packages/cli && npx vitest run src/services/serve src/services/executor)` rc 0
     (ticked) 2026-12-02T00:41:15Z by d778be9d: E9X landed dbc5de5f25, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
@@ -365,6 +387,7 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 - [x] E10 [writer] Server for unattended slices and leaf-key agent grants (Design E6-E7): `executor-slices.ts` (list, approve, revoke) and agent-grant.service.ts on leaf-key wraps, with the S/serverSecret split (agent-grant.ts:7-16) retired.
   Accept: `(cd private/account && npx vitest run tests/integration/executor-slices.test.ts tests/integration/agent-grant*.test.ts)` rc 0
     (ticked) 2026-12-02T03:46:29Z by d778be9d: E10: landed commit:2e400f52cb, verified on the landed tree (account slices/grants/unattended/key-change/retention 178 passed); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
+    (corrected 2026-12-02, runner) `agent-grant.ts:7-16` now at `private/account/src/types/agent-grant.ts:7-16`
 - [x] E11 [writer] AgentGrants.tsx and the unattended-slice approval list on leaf keys.
   Accept: `(cd private/account/web && npx vitest run src/pages/__tests__/AgentGrants.test.tsx)` rc 0
     (ticked) 2026-12-02T03:46:30Z by d778be9d: E11: landed commit:2e400f52cb, verified on the landed tree (web agent-grants+config-session 50 passed); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
@@ -396,6 +419,7 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 - [x] F4 [writer] CLI certificate login: remote/ssh loads the member's pass (key plus certificate) for SSH, SFTP and rsync; `privateKey` removed from SSHCredentialsSchema (schemas.ts:230-234).
   Accept: `(cd packages/cli && npx vitest run src/remote)` rc 0 and `(cd packages/shared && npx vitest run src/config-schema)` rc 0
     (ticked) 2026-12-02T00:41:29Z by d778be9d: F4 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+    (corrected 2026-12-02, runner) `schemas.ts:230-234` now at `packages/shared/src/config-schema/schemas.ts:230-234`
 - [x] F5 [writer] Machine identity route in KS: the executor scan result and the admin confirmation write; automatic record over a trusted path. Accept: `(cd private/account && npx vitest run tests/integration/ssh-pass.test.ts)` rc 0
     (ticked) 2026-12-02T00:41:30Z by d778be9d: F5 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] F6 [writer] `IdentityBadge.tsx`: the "identity not recorded" badge and fix button.
