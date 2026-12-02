@@ -239,8 +239,11 @@ def _split_operators(command):
     """`command` cut into segment strings at every UNQUOTED `;`, `&`, `|` and newline (so `&&` and `||` split too), keeping quotes and backslash escapes intact for the word split. A quoted separator stays inside its word. None when a quote is left open."""
     segments, cur, quote, i = [], [], "", 0
     text = command or ""
+    escaped = False
     while i < len(text):
         ch = text[i]
+        # `was_escaped`: the previous iteration consumed a backslash pair, so a space just appended is part of the word and a `#` after it starts no comment.
+        was_escaped, escaped = escaped, False
         if quote:
             if ch == "\\" and quote == '"' and i + 1 < len(text):
                 cur.append(ch)
@@ -253,7 +256,8 @@ def _split_operators(command):
             cur.append(ch)
             cur.append(text[i + 1])
             i += 1
-        elif ch == "#" and (not cur or cur[-1].isspace()):
+            escaped = True
+        elif ch == "#" and not was_escaped and (not cur or cur[-1].isspace()):
             # An unquoted `#` at the start of a word is a shell comment: it runs to the end of the line, and nothing in it counts.
             while i + 1 < len(text) and text[i + 1] != "\n":
                 i += 1
@@ -309,9 +313,15 @@ def _runs_gate(gates, words):
 
 def _git_show_reads(wanted, words):
     """True when simple command `words` is `git show` with a `<rev>:<path>` operand whose path covers one of `wanted`."""
-    if os.path.basename(words[0]) != "git" or "show" not in words[1:3]:
+    if os.path.basename(words[0]) != "git":
         return False
-    for operand in words[2:]:
+    # The subcommand is the first word that is not a global option (`-C <dir>` and `-c <k=v>` take a value).
+    i = 1
+    while i < len(words) and words[i].startswith("-"):
+        i += 2 if words[i] in ("-C", "-c", "--git-dir", "--work-tree", "--namespace") else 1
+    if i >= len(words) or words[i] != "show":
+        return False
+    for operand in words[i + 1 :]:
         _rev, sep, path = operand.partition(":")
         if sep and any(_covers(path, want) for want in wanted):
             return True

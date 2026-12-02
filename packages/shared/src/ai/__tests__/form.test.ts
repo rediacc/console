@@ -103,6 +103,34 @@ describe('ask_form input', () => {
       true
     );
   });
+  it('refuses link groups that chain two different prefills through a merged bucket', () => {
+    const chained = (last: string) =>
+      formInputProblems(
+        input(
+          [
+            { pathKey: 'machine setup', values: { name: 'a' } },
+            { pathKey: 'machine setup' },
+            { pathKey: 'machine infra set' },
+            { pathKey: 'machine infra set', values: { machine: last } },
+          ],
+          [
+            [
+              { command: 0, field: 'name' },
+              { command: 1, field: 'name' },
+            ],
+            [
+              { command: 2, field: 'machine' },
+              { command: 3, field: 'machine' },
+            ],
+          ]
+        ),
+        entryOf
+      );
+    // Command 1's name and command 2's machine share the empty-prefill machine bucket.
+    expect(chained('b').some((p) => p.includes('prefilled differently'))).toBe(true);
+    // CONTROL: the same chain with equal prefills is admitted.
+    expect(chained('a')).toEqual([]);
+  });
 });
 
 describe('formLayoutOf', () => {

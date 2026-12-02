@@ -296,3 +296,29 @@ def test_a_comment_ends_at_the_line_and_a_quoted_or_embedded_hash_is_no_comment(
     assert PF.proof_evidenced(demand(), on_next_line) is True
     quoted = transcript(tmp_path, ["echo '#' && npm run check:ci-search-index"])
     assert PF.proof_evidenced(demand(), quoted) is True
+
+
+# ---- reviews 8f1398eb.1, 26a8f273.2 and 26a8f273.3 ---------------------------------------------------
+
+
+def test_an_escaped_space_before_a_hash_is_no_comment(tmp_path):
+    assert PF.simple_commands("echo a\\ #b; ls") == [["echo", "a #b"], ["ls"]]
+    escaped = transcript(tmp_path, ["echo a\\ #b; npm run check:ci-search-index"])
+    assert PF.proof_evidenced(demand(), escaped) is True
+    # CONTROL: a hash after an unescaped space still starts a comment.
+    assert PF.simple_commands("echo a #b; ls") == [["echo", "a"]]
+
+
+def test_a_newline_separates_commands_so_a_cd_line_does_not_hide_the_gate(tmp_path):
+    command = "cd packages/www\nnpx tsx run.ts --only check:ci-search-index"
+    assert PF.simple_commands(command)[1][0] == "npx"
+    assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is True
+
+
+def test_only_git_show_reads_a_scope_path(tmp_path):
+    path = "packages/www/public/search-index.json"
+    for command in (f"git grep show HEAD~1:{path}", f"git log show HEAD~1:{path}"):
+        assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is False
+    # CONTROL: git show, also behind global options, still reads it.
+    for command in (f"git show HEAD~1:{path}", f"git -C . show HEAD~1:{path}"):
+        assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is True

@@ -334,6 +334,26 @@ function linkProblems(
   return problems;
 }
 
+/** Why links that pass alone still merge two different prefills: groups chain through a shared bucket (R2 of the layout). */
+function chainProblems(
+  input: AskFormInput,
+  entries: readonly (FormCommandEntry | undefined)[],
+  linked: readonly string[]
+): string[] {
+  if (linked.some((problem) => problem.endsWith('prefilled differently'))) return [];
+  const { groups, prefillOf } = mergeGroups(input, entries);
+  const conflicted = groups.some(
+    (members) =>
+      new Set(
+        members
+          .map(prefillOf)
+          .filter(isGiven)
+          .map((v) => JSON.stringify(v))
+      ).size > 1
+  );
+  return conflicted ? ['links chain fields prefilled differently into one shared field'] : [];
+}
+
 /**
  * Everything the contract refuses in a form (D2), in order: an unknown pathKey, a command the
  * executor cannot run, a secret positional, an undeclared field, a value that does not fit its
@@ -346,11 +366,13 @@ export function formInputProblems(
   entryOf: (pathKey: string) => FormCommandEntry | undefined
 ): string[] {
   const entries = input.commands.map((command) => entryOf(command.pathKey));
+  const linked = (input.links ?? []).flatMap((group, g) =>
+    linkProblems(input, entries, group, `link ${g + 1}`)
+  );
   return [
     ...input.commands.flatMap((command, index) => commandProblems(index, command, entries[index])),
-    ...(input.links ?? []).flatMap((group, g) =>
-      linkProblems(input, entries, group, `link ${g + 1}`)
-    ),
+    ...linked,
+    ...chainProblems(input, entries, linked),
   ];
 }
 
@@ -453,18 +475,10 @@ function formFields(input: AskFormInput, entries: readonly (FormCommandEntry | u
   return { order, prefillOf, targetOf, mergeable };
 }
 
-/**
- * The card's layout (D3). Fields merge into the Shared block by two rules, never by flag names:
- * (a) target fields the contract binds to the same resource kind whose prefills are equal or both
- * empty; (b) every `links` group. A secret field never merges. A target whose prefill differs from
- * its siblings stays in its own section. Call it on an input {@link formInputProblems} admitted.
- */
-export function formLayoutOf(
-  input: AskFormInput,
-  entryOf: (pathKey: string) => FormCommandEntry | undefined
-): AiFormLayout {
-  const entries = input.commands.map((command) => entryOf(command.pathKey));
-  const { order, prefillOf, targetOf, mergeable } = formFields(input, entries);
+/** Every merge group of a form, singletons included: rule (a) target buckets and rule (b) link groups, joined transitively. */
+function mergeGroups(input: AskFormInput, entries: readonly (FormCommandEntry | undefined)[]) {
+  const fields = formFields(input, entries);
+  const { order, prefillOf, targetOf, mergeable } = fields;
   const { find, union } = unionFind();
   const join = (members: readonly AiFormFieldRef[]): void => {
     for (const ref of members.slice(1)) union(keyOf(members[0]), keyOf(ref));
@@ -486,7 +500,22 @@ export function formLayoutOf(
     const root = find(keyOf(ref));
     groups.set(root, [...(groups.get(root) ?? []), ref]);
   }
-  const shared: AiFormSharedField[] = [...groups.values()]
+  return { ...fields, groups: [...groups.values()] };
+}
+
+/**
+ * The card's layout (D3). Fields merge into the Shared block by two rules, never by flag names:
+ * (a) target fields the contract binds to the same resource kind whose prefills are equal or both
+ * empty; (b) every `links` group. A secret field never merges. A target whose prefill differs from
+ * its siblings stays in its own section. Call it on an input {@link formInputProblems} admitted.
+ */
+export function formLayoutOf(
+  input: AskFormInput,
+  entryOf: (pathKey: string) => FormCommandEntry | undefined
+): AiFormLayout {
+  const entries = input.commands.map((command) => entryOf(command.pathKey));
+  const { order, prefillOf, targetOf, groups } = mergeGroups(input, entries);
+  const shared: AiFormSharedField[] = groups
     .filter((members) => members.length >= 2)
     .map((members) => {
       const value = members.map(prefillOf).find(isGiven);
