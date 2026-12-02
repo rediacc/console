@@ -6,7 +6,7 @@ THE TRIGGERS, each computed from the export aggregates, the Stage 2 outcome and 
 
   (a) 5 or more distinct reporters, or 3 or more orgs, within 24 h. The account's export carries `distinctReporters24h` / `distinctOrgs24h` (the owners and orgs of member reports seen in the last 24 h; `rediacc_ci.feedback.client.export` refuses a half or non-integer pair), and those counts decide. An account deployed before them sends only totals, and then the window is a fingerprint whose first and last report both fall inside the last 24 h.
   (b) a core path broken (install, update, login, repo up/down, backup or restore) that the reproduction confirmed, with no workaround found.
-  (c) the AI cannot decide: the Stage 2 classifier quarantined the report (it flagged it suspicious, or its reply broke the schema), or a clean reproduction disagrees with a high-count report. A Stage 1 deterministic quarantine is NOT a trigger by itself: those rules fire on any URL, `curl` or backtick span, so most of their hits are ordinary error text, and a widespread one still reaches the operator through (a).
+  (c) the AI cannot decide: the Stage 2 classifier quarantined the report (it flagged it suspicious, or its reply broke the schema), or a clean reproduction disagrees with a high-count report. A Stage 1 deterministic quarantine is NOT a trigger by itself: those rules fire on any URL, `curl` or backtick span holding a shell operator, so most of their hits are ordinary error text, and a widespread one still reaches the operator through (a).
   (d) unresolved past 14 days with occurrences still growing (a report in the last 24 h).
   (e) docs contradict code, AI-confirmed: a `docs` report the reproduction confirmed.
 

@@ -4,6 +4,7 @@
         [--no-classify | --replies <dir>] [--me <session-prefix>] [--plans-root <dir>] [--orders <path>] [--critical-state <path>]
     PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage repro --region <r> --fingerprint <64 hex> --result reproduced|clean|inconclusive
         [--workaround] [--dry-run] [--me <session-prefix>] [--plans-root <dir>] [--orders <path>] [--critical-state <path>]
+    PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage release --region <r> --fingerprint <64 hex> --me <session-prefix> [--dry-run] [--cursor <path>]
 
 Without `--region` the three production regions run in turn; `bench` (the eu bench) runs only when named.
 
@@ -20,6 +21,8 @@ RUN, per region:
 
 REPRO records the result of a reproduction the agent ran from an order: `reproduced` confirms the fingerprint, `clean` rejects it when its count is low (and is the R8 (c) disagreement when it is high), `inconclusive` leaves it in `screening`. The R8 triggers that need a reproduction ((b) and (e)) are evaluated here, a confirmed fingerprint gets its plan at once, and once the verdict is written the fingerprint's order leaves the orders file.
 
+RELEASE is the operator's way back out of a quarantine (worklist e4da4a95): a `quarantined` fingerprint moves to `new` with its category cleared, the triage note recording who released it, when, and the stage and rule it was quarantined under (never the text that matched). The release re-screens the report under the current Stage 1 rules first and refuses (rc 1, nothing written) while a rule still matches, since the next run would quarantine it again; a Stage 1 rule that was wrong is fixed in quarantine.py, not released around. When the region's cursor is past the report's `lastSeenAt` the cursor is moved back to it, because the export reads `lastSeenAt >= since`, so a cursor past the report keeps it out of the next run; the reports between are exported again, which every stage already treats as idempotent (a held cursor does the same).
+
 One line per item names the region, the short fingerprint and the decision; no report field is ever printed.
 
 CREDENTIALS. The run re-executes itself under the Bitwarden profile its regions need (`root-login` for eu, us and asia; `bench-login-eu` for bench) through `rediacc_ci.core.bws_env exec`, unless that profile is already bound; production and bench in one process are refused, because each needs its own profile. Stage 2 over the API reads `ANTHROPIC_CLAUDE_CODE_OAUTH_TOKEN` from the same environment. Nothing secret reaches argv or output.
@@ -33,6 +36,7 @@ import argparse
 import importlib
 import json
 import os
+import re
 import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
@@ -82,6 +86,15 @@ class ReproOptions:
     plans_root: Path | None = None
     critical_state: Path | None = None
     orders: Path | None = None
+
+
+@dataclass
+class ReleaseOptions:
+    region: str
+    fingerprint: str
+    me: str
+    dry_run: bool = False
+    cursor: Path | None = None
 
 
 @dataclass
@@ -176,6 +189,12 @@ def _parser() -> argparse.ArgumentParser:
     repro_p.add_argument("--result", choices=critical.REPRO_RESULTS, required=True)
     repro_p.add_argument("--workaround", action="store_true")
     repro_p.add_argument("--dry-run", action="store_true")
+    release_p = sub.add_parser("release", help="move a quarantined report back to new")
+    release_p.add_argument("--region", choices=client.REGIONS, required=True)
+    release_p.add_argument("--fingerprint", required=True)
+    release_p.add_argument("--me", required=True)
+    release_p.add_argument("--dry-run", action="store_true")
+    release_p.add_argument("--cursor", type=Path)
     for p in (run_p, repro_p):
         p.add_argument("--orders", type=Path)
         p.add_argument("--me")
@@ -191,7 +210,7 @@ def _me(value: str | None) -> str | None:
     return value
 
 
-def parse_any(argv: Sequence[str]) -> Options | ReproOptions:
+def parse_any(argv: Sequence[str]) -> Options | ReproOptions | ReleaseOptions:
     parser = _parser()
     try:
         ns = parser.parse_args(list(argv))
@@ -201,9 +220,11 @@ def parse_any(argv: Sequence[str]) -> Options | ReproOptions:
             raise client.FeedbackError("", rc=0) from exc
         raise client.FeedbackError(parser.format_usage().strip(), rc=2) from exc
     me = _me(ns.me)
+    if ns.verb in ("repro", "release") and not client.FINGERPRINT.match(ns.fingerprint):
+        raise client.FeedbackError("--fingerprint takes 64 lowercase hex", rc=2)
+    if ns.verb == "release":
+        return ReleaseOptions(ns.region, ns.fingerprint, ns.me, ns.dry_run, ns.cursor)
     if ns.verb == "repro":
-        if not client.FINGERPRINT.match(ns.fingerprint):
-            raise client.FeedbackError("--fingerprint takes 64 lowercase hex", rc=2)
         return ReproOptions(
             ns.region,
             ns.fingerprint,
@@ -794,6 +815,88 @@ def repro(opts: ReproOptions, deps: Deps | None = None) -> tuple[int, RegionResu
     return (1 if failed else 0), result
 
 
+# ---- release -------------------------------------------------------------------------------------
+
+RELEASE_NOTE_PREFIX = "operator release"
+_STAGE1_NOTE = re.compile(
+    r"^%s: rule ([a-z0-9-]+) matched field ([A-Za-z]+)$" % re.escape(quarantine.NOTE_PREFIX)
+)
+
+
+def _quarantined_under(note: Any) -> str:
+    """The stage and rule a quarantine note names, rebuilt from pipeline vocabulary only: a Stage 2 note can quote the classifier's reply, so none of its text is carried over."""
+    text = note if isinstance(note, str) else ""
+    match = _STAGE1_NOTE.match(text)
+    if match and match.group(1) in quarantine.RULE_NAMES:
+        return "stage1 rule %s" % match.group(1)
+    if text.startswith(classify.NOTE_QUARANTINE):
+        return "stage2"
+    return "unrecorded"
+
+
+def release(opts: ReleaseOptions, deps: Deps | None = None) -> tuple[int, dict[str, Any] | None]:
+    """Move one quarantined fingerprint back to `new` (module docstring, RELEASE). Returns the exit status and the verdict built."""
+    deps = deps or Deps()
+    short = opts.fingerprint[:SHORT_FP]
+    cursor = opts.cursor or client.cursor_path()
+    try:
+        rows = client.read_cursor(cursor)
+        transport = deps.open_region(opts.region, not opts.dry_run)
+        items = client.export(transport, None, OPEN_STATUSES)
+    except client.FeedbackError as exc:
+        log.error("%s: %s" % (opts.region, exc))
+        return exc.rc, None
+    item = next((i for i in items if i["fingerprint"] == opts.fingerprint), None)
+    if item is None:
+        log.error("%s: %s is not an open fingerprint" % (opts.region, short))
+        return 1, None
+    if item["status"] != "quarantined":
+        log.error(
+            "%s: %s is %s, not quarantined; only a quarantine is released"
+            % (opts.region, short, item["status"])
+        )
+        return 2, None
+    hit = quarantine.screen(item)
+    if hit is not None:
+        log.error(
+            "%s: %s still matches Stage 1 rule %s in field %s; the next run would quarantine it "
+            "again, so nothing was written (a wrong rule is fixed in rediacc_ci/feedback/quarantine.py)"
+            % (opts.region, short, hit.rule, hit.field)
+        )
+        return 1, None
+    now = deps.now()
+    was = _quarantined_under(item.get("triageNote"))
+    note = "%s by %s at %s: was quarantined under %s" % (
+        RELEASE_NOTE_PREFIX,
+        opts.me,
+        critical.stamp(now),
+        was,
+    )
+    body = client.verdict(opts.fingerprint, status="new", category=None, triageNote=note)
+    since = client.cursor_since(rows, opts.region)
+    seen = str(item.get("lastSeenAt") or "")
+    rewind = since is not None and client.ISO_INSTANT.match(seen) is not None and seen < since
+    tail = ", cursor moved back to its last-seen instant" if rewind else ""
+    if opts.dry_run:
+        deps.out(
+            "%s %s dry run: would release to new (was %s)%s; nothing written"
+            % (opts.region, short, was, tail)
+        )
+        return 0, body
+    try:
+        client.write_verdicts(transport, [body])
+    except client.FeedbackError as exc:
+        log.error("%s: %s" % (opts.region, exc))
+        return exc.rc, body
+    if rewind:
+        ran_at = (rows.get(opts.region) or {}).get("ranAt") or now.strftime(
+            "%Y-%m-%dT%H:%M:%S.000Z"
+        )
+        client.write_cursor(cursor, opts.region, seen, ran_at)
+    deps.out("%s %s released to new (was %s)%s" % (opts.region, short, was, tail))
+    return 0, body
+
+
 # ---- credentials and entry -----------------------------------------------------------------------
 
 
@@ -873,6 +976,9 @@ def main(
         return exc.rc
     if isinstance(opts, ReproOptions):
         rc, _ = repro(opts, deps)
+        return rc
+    if isinstance(opts, ReleaseOptions):
+        rc, _ = release(opts, deps)
         return rc
     rc, _ = run(opts, deps)
     return rc

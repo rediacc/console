@@ -59,6 +59,12 @@ PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage repro --region <r> --finger
 
 `reproduced` confirms the fingerprint and drafts its plan; `clean` rejects a low-count report and raises R8 (c) on a high-count one; `inconclusive` leaves it in `screening`. A reproduced core path with no workaround raises R8 (b), a reproduced docs report R8 (e).
 
+A quarantine the operator judges wrong is released, never reproduced in place: `release` moves the fingerprint back to `new` with its category cleared, records the release in its triage note, and moves the region's cursor back to the report so the next run classifies it. It refuses while a current Stage 1 rule still matches the report; a wrong rule is fixed in `.ci/rediacc_ci/feedback/quarantine.py` first.
+
+```
+PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage release --region <r> --fingerprint <64 hex> --me <me> [--dry-run]
+```
+
 ### 5. Land what it wrote
 
-The drafted plans, the refreshed snapshot and any ticks follow the session's commit rules. `--dry-run` on either verb decides the same and writes no verdict, cursor, order, plan, snapshot or worklist item.
+The drafted plans, the refreshed snapshot and any ticks follow the session's commit rules. `--dry-run` on any verb decides the same and writes no verdict, cursor, order, plan, snapshot or worklist item.
