@@ -150,7 +150,12 @@ describe('a tool call naming a resource the session config does not hold', () =>
 
   it('refuses an unknown repository, listing names only and never a record field', async () => {
     const { runs, run } = recorder();
-    const result = await runAiTool(contextOf(run), spec('repo_up'), { ref: 'shpo' }, CALL);
+    // A grand-repo opt-in lets policy allow the call, so the refusal is the unknown name's own.
+    const ctx = {
+      ...contextOf(run),
+      agentGrant: { allowGrandRepos: true, allowClusterOps: false },
+    };
+    const result = await runAiTool(ctx, spec('repo_up'), { ref: 'shpo' }, CALL);
     expect(result).toEqual({
       status: 'refused',
       code: COMMAND_REJECTED,
@@ -159,6 +164,17 @@ describe('a tool call naming a resource the session config does not hold', () =>
     });
     expect(JSON.stringify(result)).not.toContain('secret-credential-value');
     expect(JSON.stringify(result)).not.toContain('11111111');
+    expect(runs).toHaveLength(0);
+  });
+
+  it('keeps the decision code of a policy refusal on an unknown repository, and still names the repositories', async () => {
+    const { runs, run } = recorder();
+    // No opt-in: decide() refuses an unresolved target for the agent, and that code is the answer (the parity table's null-agent-unresolved-no-optin row).
+    const result = await runAiTool(contextOf(run), spec('repo_up'), { ref: 'shpo' }, CALL);
+    expect(result).toMatchObject({ status: 'refused', code: 'AGENT_OPT_IN_MISSING' });
+    expect((result as { reason: string }).reason).toContain(
+      'There is no repository "shpo" in this config. The repositories in this config: shop:latest, shop:trial.'
+    );
     expect(runs).toHaveLength(0);
   });
 

@@ -206,6 +206,15 @@ function storeAnswer(
   });
 }
 
+/** The config a grant is minted over: the one named, else `configOf(configId, machine)`. */
+function grantConfigOf(input: {
+  configId: string;
+  machine: string;
+  config?: RdcConfig;
+}): RdcConfig {
+  return input.config ?? configOf(input.configId, input.machine);
+}
+
 export async function makeGrant(input: {
   grantId: string;
   teamId?: string | null;
@@ -224,6 +233,8 @@ export async function makeGrant(input: {
   pointers?: (config: RdcConfig) => string[];
   /** False mints the grant with no intent key in its slice (a grant that cannot return a change). */
   intents?: boolean;
+  /** The config the grant is minted over, its slice cut from this config's leaves; `configOf(configId, machine)` by default. */
+  config?: RdcConfig;
 }): Promise<FakeGrant & { cek: CryptoKey; sdkDerived: CryptoKey; configKey: CryptoKey }> {
   const teamId = input.teamId ?? null;
   const secretBytes = newAgentGrantSecret();
@@ -236,7 +247,7 @@ export async function makeGrant(input: {
   const configKeyVersion = 1;
   const sdkEpoch = 777;
   const sdkDerived = await sdkDerive(generateSdkMaster(), sdkEpoch);
-  const config = configOf(input.configId, input.machine);
+  const config = grantConfigOf(input);
   const payload = await buildConfigPushPayload(config, {
     storeId: STORE_ID,
     ...(teamId ? { teamId } : {}),

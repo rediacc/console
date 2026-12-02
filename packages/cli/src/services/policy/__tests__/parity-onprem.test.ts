@@ -24,7 +24,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
+import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
   DECISION_CODES,
@@ -253,6 +253,29 @@ function stopDaemon(daemon: Daemon): void {
   }
 }
 
+/** A valid value per format, for the mandatory options a real client fills in. */
+const MANDATORY_SAMPLES: Record<string, string> = { size: '20G' };
+
+/**
+ * The params a real client sends for the row's command: a value for each mandatory option, as the
+ * CLI and every client require (the daemon refuses a call without one before policy, as a malformed
+ * call). A mandatory option of a format with no sample fails here, loudly, rather than as a 400.
+ */
+function paramsFor(row: FixtureRow): Record<string, string> {
+  const entry = getCommand(row.command.pathKey);
+  if (!entry)
+    throw new Error(`Row ${row.id} names "${row.command.pathKey}", which the contract lacks.`);
+  const params: Record<string, string> = {};
+  for (const option of entry.options.filter((o) => o.mandatory)) {
+    const sample = option.choices?.[0] ?? MANDATORY_SAMPLES[option.format ?? ''];
+    if (sample === undefined) {
+      throw new Error(`No sample value for the mandatory --${option.long} of "${entry.pathKey}".`);
+    }
+    params[option.long] = sample;
+  }
+  return params;
+}
+
 async function viaDaemon(row: FixtureRow): Promise<Expectation> {
   const daemon = await startDaemon(row.id);
   try {
@@ -267,7 +290,7 @@ async function viaDaemon(row: FixtureRow): Promise<Expectation> {
         contractVersion: CLI_CONTRACT_VERSION,
         pathKey: row.command.pathKey,
         positionals: { ref: row.target.repo?.name ?? '' },
-        params: {},
+        params: paramsFor(row),
       }),
     });
     const body = await response.text();

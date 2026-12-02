@@ -168,10 +168,13 @@ async function hostFor(row: FixtureRow): Promise<Hosted> {
   const org = row.policy?.org;
   const orgRole = ORG_ROLES.find((role) => role === row.principal.orgRole);
   if (orgRole === undefined) throw new Error(`row ${row.id} names an unknown org role`);
+  const configId = `cfg-${grantId}`.slice(0, 60);
+  // The grant is minted over the row's config, as a real grant is cut over the config it opens: its slice carries the leaf keys of that config's leaves and no others.
   const made = await makeGrant({
     grantId,
     teamId: null,
-    configId: `cfg-${grantId}`.slice(0, 60),
+    configId,
+    config: configFor(row, configId),
     machine: 'm1',
     orgRole,
     overrides: {
@@ -183,7 +186,6 @@ async function hostFor(row: FixtureRow): Promise<Hosted> {
   // The harness seals an allow-all org record unless a case names one; a row with no org tier (no policy, or a policy naming no org document) has no record at all, so the session loads no policy and `decide` sees the missing-policy default.
   if (org === undefined) made.policyRecords.clear();
   const account = fakeAccount([made]);
-  await account.bump(grantId, configFor(row, made.configId));
   const sessions = new AgentGrantSessions({
     accountUrl: 'https://account.test',
     executorToken: EXECUTOR_TOKEN,

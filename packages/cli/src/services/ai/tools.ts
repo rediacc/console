@@ -272,7 +272,9 @@ function printedOutput(outcome: DispatchOutcome, status: 'ok' | 'warnings' | 'fa
  * A checked call, or the refusal of one the contract or `prepareCommand` will not run: an unknown
  * command, an undeclared field or flag, a missing required positional or mandatory option, a value
  * outside an option's choices or its format (contract-values.ts), and, given the session config, a
- * machine or repository that config does not hold (config-refs.ts).
+ * machine or repository that config does not hold (config-refs.ts). A run passes no config here:
+ * an unresolved target is a decide() input (the table's `unresolved` state), so `decideCall` asks
+ * policy first and answers an unknown name only for a call policy did not refuse.
  */
 function prepareCall(
   spec: AiToolSpec,
@@ -391,6 +393,22 @@ function policyAnswer(
 }
 
 /**
+ * The refusal a call gets before any hold or grant: policy's, keeping its decision code (an unknown
+ * name only adds its note, so a typo is still named), else an unknown machine or repository's.
+ */
+function refusalFirst(
+  decision: PolicyDenied['decision'] | null,
+  unknownRef: string | false | undefined
+): AiToolResult | null {
+  if (decision && decision.verdict !== 'needs_confirmation') {
+    const { code, reason, next } = decision;
+    const said = unknownRef ? `${reason} ${unknownRef}` : reason;
+    return { status: 'refused', code, reason: said, ...(next ? { next } : {}) };
+  }
+  return unknownRef ? { status: 'refused', code: COMMAND_REJECTED, reason: unknownRef } : null;
+}
+
+/**
  * The answer for a prepared call: null when it may run, the refusal or approval request otherwise.
  * `decide()` answers first; a confirmation it asks for, or a hold the mode places on a call it
  * allowed, is satisfied only by a grant an approved token left for exactly this command, consumed
@@ -427,10 +445,11 @@ async function decideCall(
   });
 
   const decision = policyAnswer(ctx, entry, target, machineName, false);
-  if (decision && decision.verdict !== 'needs_confirmation') {
-    const { code, reason, next } = decision;
-    return { status: 'refused', code, reason, ...(next ? { next } : {}) };
-  }
+  const refused = refusalFirst(
+    decision,
+    ctx.config && unknownRefProblem(entry, params, positionals, ctx.config)
+  );
+  if (refused) return refused;
   // A fix hold is read before any grant is spent, a policy confirmation's included: a grant an
   // approval token left never stands in for a data-loss card or a team admin's plan approval.
   const call: AiGateCall = { toolCallId, command, entry, target, risk };
@@ -469,7 +488,7 @@ export async function runAiTool(
   input: Record<string, unknown>,
   call: { toolCallId: string; abortSignal?: AbortSignal }
 ): Promise<AiToolResult> {
-  const checked = prepareCall(spec, input, ctx.config);
+  const checked = prepareCall(spec, input, undefined);
   if ('status' in checked) return checked;
   const { prepared, request } = checked;
   const held = await decideCall(ctx, prepared, request, call.toolCallId);
