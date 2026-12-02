@@ -99,7 +99,7 @@ def _resolve(which, target, cflags, env_overrides, replay=None):
     return _sed_ident(proc.stdout.decode("utf-8", "surrogateescape"))
 
 
-# THE OPTIONS A COMMIT'S IDENTITY HANGS ON, replayed to `git var` as the commit spells them (class sweep of the release-guard `-C` fix, 2026-12-02). The text reading below sees only `-c user.email=` in that spelling, so `-c USER.EMAIL=<x>` (git folds the key's case), `-c author.email=<x>`, `-c committer.email=<x>` and `--config-env=user.email=<VAR>` each committed under an unlinked address with rc 0, and a `--git-dir`/`--work-tree` commit had its identity read from this checkout's configuration instead of the repository it names. Every `-C`, `-c`, `--config-env`, `--git-dir` and `--work-tree` is kept in order, both spellings, with `--bare`; the rest (a pager, `--help`, `--exec-path`) cannot change an identity and is dropped.
+# THE OPTIONS A COMMIT'S IDENTITY HANGS ON, replayed to `git var` as the commit spells them (class sweep of the release-guard `-C` fix, 2026-12-02). The text reading below sees only `-c user.email=` in that spelling, so `-c USER.EMAIL=<x>` (git folds the key's case), `-c author.email=<x>`, `-c committer.email=<x>` and `--config-env=user.email=<VAR>` each committed under an unlinked address with rc 0, and a `--git-dir`/`--work-tree` commit had its identity read from this checkout's configuration instead of the repository it names. Every `-C`, `-c`, `--config-env`, `--git-dir` and `--work-tree` is kept in order, both spellings, with `--bare`; the rest (a pager, `--help`, `--exec-path`) cannot change an identity and is dropped. A commit whose place is not known before the command runs is replayed without its `-C` words, and only when its identity is pinned (`_pinned`); otherwise it is refused.
 REPLAYED_VALUE = ("-C", "-c", "--config-env", "--git-dir", "--work-tree")
 REPLAYED_ATTACHED = ("--config-env=", "--git-dir=", "--work-tree=")
 REPLAYED_FLAGS = ("--bare",)
@@ -107,6 +107,34 @@ REPLAYED_FLAGS = ("--bare",)
 
 # The variables a commit's identity is read from: every `GIT_*` (an author or committer variable, `GIT_CONFIG_*`, `GIT_DIR`), `EMAIL`, the two that move the global configuration, and each variable a `--config-env` names.
 IDENTITY_ENV = ("EMAIL", "HOME", "XDG_CONFIG_HOME")
+
+# THE KEYS AND VARIABLES THAT PIN EACH SIDE OF A COMMIT'S IDENTITY above every repository's own configuration (review 2d6b257d.1). A command-line `-c` outranks a repository's file only for the SAME key: measured with git 2.53.0, `git -c user.email=<a> var GIT_AUTHOR_IDENT` in a repository whose local configuration sets `author.email=<b>` answers `<b>`, so `user.email` pins neither side, and `EMAIL` sits below every key.
+AUTHOR_PINS = ("author.email", "GIT_AUTHOR_EMAIL")
+COMMITTER_PINS = ("committer.email", "GIT_COMMITTER_EMAIL")
+
+
+def _pinned(options, run_env, author):
+    """Do the commit's own words fix both its author and its committer email, whatever repository it lands in? `options` are its replayed global options, `run_env` the variables assigned on the run whose value is known, `author` its `--author` value ("" when none)."""
+    pins = {name for name, value in run_env.items() if value}
+    for k, opt in enumerate(options):
+        if opt == "-c" and k + 1 < len(options):
+            key, eq, value = options[k + 1].partition("=")
+            if eq and value:
+                pins.add(key.lower())
+            continue
+        if opt.startswith("--config-env="):
+            setting = opt.split("=", 1)[1]
+        elif opt == "--config-env" and k + 1 < len(options):
+            setting = options[k + 1]
+        else:
+            continue
+        key, eq, var = setting.rpartition("=")
+        if eq and run_env.get(var):
+            pins.add(key.lower())
+    by_author = (
+        bool(author) and not _repo_scope.unknown_word(author) and IDENT_EMAIL.fullmatch(author)
+    )
+    return bool(by_author or pins & set(AUTHOR_PINS)) and bool(pins & set(COMMITTER_PINS))
 
 
 def _config_env_vars(options):
@@ -125,24 +153,31 @@ def _config_env_vars(options):
 
 
 def _replays(cmd, base):
-    """`[(directory, options, environment, doubt)]`, one per `git commit` the walk places, for `_resolve`: the directory its `cd` leaves it in (`base` after a `cd` that cannot happen; None when a `cd` or `-C` word is not known before the command runs, and `_resolve` then reads `target`), the identity options of `REPLAYED_VALUE`, the variables assigned on the run, and `doubt`, the first word an identity hangs on that is not known before the command runs ("" when none).
+    """`[(directory, options, environment, doubt)]`, one per `git commit` the walk places, for `_resolve`: the directory its `cd` leaves it in (`base` after a `cd` that cannot happen; None when a `cd` or `-C` word is not known before the command runs, and `_resolve` then reads `target`, which answers for the commit only when `_pinned` holds), the identity options of `REPLAYED_VALUE`, the variables assigned on the run, and `doubt`, the first word an identity hangs on that is not known before the command runs ("" when none).
 
-    EACH COMMIT IS READ ON ITS OWN (review e36ce592.1). An unknown word in one commit used to send every commit of the command back to the text reading, which does not see `--config-env`, so `git -C "$D" commit -m a; V=<unlinked> git --config-env=user.email=V commit -m b` was admitted. An unknown place now costs only that commit its `-C` (it is read at `target` with its other options), and an unknown identity word (a `-c`, `--config-env`, `--git-dir` or `--work-tree` value, an identity variable's value, or a `--git-dir`/`--work-tree` beside an unknown place) is a doubt the caller refuses."""
+    EACH COMMIT IS READ ON ITS OWN (review e36ce592.1). An unknown word in one commit used to send every commit of the command back to the text reading, which does not see `--config-env`, so `git -C "$D" commit -m a; V=<unlinked> git --config-env=user.email=V commit -m b` was admitted. An unknown place now costs only that commit its `-C` (it is read at `target` with its other options) when its identity is pinned, and is a doubt otherwise (review 2d6b257d.1: `git -C "$D" commit` read at `target` admitted a `$D` whose own configuration carries an unlinked address); an unknown identity word (a `-c`, `--config-env`, `--git-dir` or `--work-tree` value, an identity variable's value, or a `--git-dir`/`--work-tree` beside an unknown place) is a doubt the caller refuses."""
     unknown = _repo_scope.unknown_word
     out = []
     for run_ in commit_policy.git_runs(cmd, "commit"):
         argv = run_.xargv if run_.xargv is not None else run_.argv
         globs, _sub, _rest = commit_policy.git_split(argv)
+        # The words as the command spells them, for the refusal: an expanded word reads as a placeholder.
+        spelled = commit_policy.git_split(run_.argv)[0]
         options = []
         doubt = ""
         place_known = not unknown(run_.cwd or "")
+        place_word = "" if place_known else "cd %s" % run_.cwd
         k = 0
         while k < len(globs):
             word = globs[k]
             if word in REPLAYED_VALUE and k + 1 < len(globs):
                 value = globs[k + 1]
                 if word == "-C":
-                    place_known = place_known and not unknown(value)
+                    if unknown(value) and place_known:
+                        place_known = False
+                        place_word = "-C %s" % (
+                            spelled[k + 1] if len(spelled) == len(globs) else value
+                        )
                 elif unknown(value):
                     doubt = doubt or "%s %s" % (word, value)
                 options.extend(globs[k : k + 2])
@@ -171,6 +206,12 @@ def _replays(cmd, base):
             doubt = (
                 doubt
                 or "a --git-dir or --work-tree beside a directory not known before the command runs"
+            )
+        author = shellscan.git_commit_args(commit_policy.git_split(argv)[2]).last("author") or ""
+        if not _pinned(options, run_env, author):
+            doubt = doubt or (
+                "%s, a directory whose own configuration git reads the identity from, while the "
+                "author and committer emails are not both pinned on the command line" % place_word
             )
         kept = []
         j = 0
@@ -277,7 +318,8 @@ def run(ev):
         )
         ev.warn("")
         ev.warn("git resolves the identity from that word at run time, so this guard cannot")
-        ev.warn("check it against a linked address. Spell the value out on the command line.")
+        ev.warn("check it against a linked address. Spell the value out on the command line,")
+        ev.warn("or pin both sides: -c author.email=<linked> -c committer.email=<linked>.")
         return hookio.DENY
     pairs = [
         [

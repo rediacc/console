@@ -25,6 +25,8 @@ LINKED = "fixture@example.invalid"
 UNLINKED = "stranger@example.invalid"
 MARK = "is not linked to a GitHub account"
 DOUBT = "cannot be read before the command runs"
+# Both sides of an identity pinned on the command line, so the repository a commit lands in cannot change it.
+PIN = "-c author.email=%s -c committer.email=%s" % (LINKED, LINKED)
 
 
 def _env(base, project=None):
@@ -145,12 +147,13 @@ def rows_hold(base):
         # EACH COMMIT IS READ ON ITS OWN (review e36ce592.1): an unknown word in one commit used to send every commit back to the text reading, which does not see `--config-env`. An unknown place costs that commit its `-C` alone; an unknown word an identity hangs on refuses.
         (
             "an unknown -C beside a readable --config-env commit",
-            'git -C "$D" commit -m a; V=%s git --config-env=user.email=V commit -m b' % bad,
+            'git -C "$D" %s commit -m a; V=%s git --config-env=user.email=V commit -m b'
+            % (PIN, bad),
             2,
         ),
         (
             "an unknown -C keeps the commit's own -c",
-            'git -C "$D" -c author.email=%s commit -m x' % bad,
+            'git -C "$D" -c author.email=%s -c committer.email=%s commit -m x' % (bad, LINKED),
             2,
         ),
         ("an unknown -c value", 'git -c user.email="$E" commit -m x', 2, DOUBT),
@@ -163,7 +166,58 @@ def rows_hold(base):
         ("an unknown identity variable", 'GIT_AUTHOR_EMAIL="$E" git commit -m x', 2, DOUBT),
         ("an unknown --git-dir", 'git --git-dir="$G" commit -m x', 2, DOUBT),
         ("--git-dir beside an unknown -C", 'git -C "$D" --git-dir=side/.git commit -m x', 2, DOUBT),
-        ("CONTROL: an unknown -C alone is read at this checkout", 'git -C "$D" commit -m x', 0),
+        # AN UNKNOWN PLACE FAILS CLOSED (review 2d6b257d.1): read at this checkout, `$D`'s own unlinked address was admitted. Only a commit whose words pin both sides is read without its place; `-c user.email` pins neither, since a repository's own `author.email` outranks it.
+        ("an unknown -C alone", 'git -C "$D" commit -m x', 2, DOUBT),
+        ("an unknown cd alone", 'cd "$D" && git commit -m x', 2, DOUBT),
+        (
+            "an unknown -C with -c user.email alone",
+            'git -C "$D" -c user.email=%s commit -m x' % LINKED,
+            2,
+            DOUBT,
+        ),
+        (
+            "an unknown -C with the author side alone pinned",
+            'git -C "$D" -c author.email=%s commit -m x' % LINKED,
+            2,
+            DOUBT,
+        ),
+        (
+            "an unknown -C with --author and no committer pin",
+            'git -C "$D" commit --author="F <%s>" -m x' % LINKED,
+            2,
+            DOUBT,
+        ),
+        (
+            "CONTROL: an unknown -C with both sides pinned by -c",
+            'git -C "$D" %s commit -m x' % PIN,
+            0,
+        ),
+        (
+            "CONTROL: an unknown cd with both sides pinned by -c",
+            'cd "$D" && git %s commit -m x' % PIN,
+            0,
+        ),
+        (
+            "CONTROL: an unknown -C pinned by --author and committer.email",
+            'git -C "$D" -c committer.email=%s commit --author="F <%s>" -m x' % (LINKED, LINKED),
+            0,
+        ),
+        (
+            "CONTROL: an unknown -C pinned by the two variables",
+            'GIT_AUTHOR_EMAIL=%s GIT_COMMITTER_EMAIL=%s git -C "$D" commit -m x' % (LINKED, LINKED),
+            0,
+        ),
+        (
+            "CONTROL: an unknown -C pinned by --config-env",
+            'A=%s git -C "$D" --config-env=AUTHOR.EMAIL=A -c committer.email=%s commit -m x'
+            % (LINKED, LINKED),
+            0,
+        ),
+        (
+            "an unknown -C pinned to an unlinked author",
+            'git -C "$D" -c author.email=%s -c committer.email=%s commit -m x' % (bad, LINKED),
+            2,
+        ),
         ("CONTROL: an unknown unrelated variable", 'FOO="$X" git commit -m x', 0),
     ]
     failures = 0
