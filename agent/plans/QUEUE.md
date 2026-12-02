@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 155 plans done, 1860 of 2591 boxes done (71%).
+Promoted: 1 of 155 plans done, 1863 of 2591 boxes done (71%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -174,7 +174,7 @@ Promoted: 1 of 155 plans done, 1860 of 2591 boxes done (71%).
 | 111 | PLAN-pricing-billing-upgrade.md | 0/8 | 8 open |
 | 112 | PLAN-pricing-coupons.md | 0/5 | 5 open |
 | 113 | PLAN-pricing-public-calculator.md | 3/7 | 4 open |
-| 114 | PLAN-account-api-health.md | 3/12 | 9 open |
+| 114 | PLAN-account-api-health.md | 4/12 | 8 open |
 | 115 | PLAN-cloud-inventory.md | 12/30 | 18 open |
 | 116 | PLAN-preprod-simulation.md | 0/11 | 11 open |
 | 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
@@ -202,7 +202,7 @@ Promoted: 1 of 155 plans done, 1860 of 2591 boxes done (71%).
 | 139 | PLAN-stop-hook-retro-20261122.md | 1/3 | 2 open |
 | 140 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open |
 | 141 | PLAN-stop-hook-retro-20261202.md | 2/10 | 8 open |
-| 142 | PLAN-cluster-crosssite-transport.md | 3/7 | 4 open |
+| 142 | PLAN-cluster-crosssite-transport.md | 5/7 | 2 open |
 | 143 | PLAN-csi-staging-redesign.md | 2/12 | 10 open |
 | 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 4/8 | 4 open |
 | 145 | PLAN-cluster-live-proofs.md | 1/16 | 15 open |

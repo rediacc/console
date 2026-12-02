@@ -6,20 +6,20 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 3,
+      "open": 8,
+      "done": 4,
       "open_sigs": [
         "14bdbe0d",
         "2dbcd19d",
         "466bfbde",
         "4e9e9751",
         "695d48d5",
-        "791325cc",
         "87b2a45d",
         "8da92f6a",
         "c9eb63a2"
       ],
       "done_sigs": [
+        "791325cc",
         "91a9405e",
         "a67b11ad",
         "baa82c17"
@@ -1104,18 +1104,18 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 3,
+      "open": 2,
+      "done": 5,
       "open_sigs": [
         "35db2b2f",
-        "35f51140",
-        "b8b80576",
-        "cdde9dbb"
+        "b8b80576"
       ],
       "done_sigs": [
+        "35f51140",
         "4c1225f1",
         "6b571beb",
-        "bcfb4e7e"
+        "bcfb4e7e",
+        "cdde9dbb"
       ]
     },
     "agent/plans/PLAN-cluster-live-proofs.md": {
