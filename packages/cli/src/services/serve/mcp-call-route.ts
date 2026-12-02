@@ -4,8 +4,9 @@
  *
  * The MCP Worker forwards `{grantId, secret, tool, args, requestId, attachMs}` through the proxy's
  * `McpExecutor` RPC (workers/proxy/src/org-executor.ts `mcpCall`), and this route answers
- * `{result: CallToolResult}` or `{job: {jobId, machine}}`, with `configIntents` beside either when the run
- * changed its copy of the grant's document (write intents; a grant run never pushes). In the container it is reachable only through that
+ * `{result: CallToolResult}` or `{job: {jobId, machine}}`, with `configChange` beside either when the run
+ * changed its copy of the grant's document: its write intents are sealed under the grant's intent key and posted to
+ * the account server for approval (agent-grant-intents.ts), never returned in clear; a grant run never pushes. In the container it is reachable only through that
  * RPC: the Durable Object's public forward refuses the path. A daemon (Design 8 of PLAN-rmcp-agent-grants.md)
  * has no MCP Worker in front of it, and the on-premise caller posts the same body to it directly. Neither
  * placement takes a bearer on this route: the split secret IS the grant's credential, and the account server
@@ -36,6 +37,7 @@ import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { Hono } from 'hono';
 import { z } from 'zod';
 import { type AiToolResult, requestOf, runAiTool } from '../ai/tools.js';
+import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-intents.js';
 import { registerAgentGrantRevokeRoute } from './agent-grant-revoke-route.js';
 import {
   type AgentGrantHandle,
@@ -286,6 +288,14 @@ function unservedTool(tool: string, entry: McpToolEntry | undefined): CallToolRe
   return toolError('INVALID_REQUEST', refusal);
 }
 
+/** The answer with what became of its config change: a note in the result's text, and the state beside it. */
+function withChangeNote(answer: Answer, change: AgentIntentsOutcome) {
+  const configChange = { state: change.state, note: change.note };
+  if (!('result' in answer)) return { ...answer, configChange };
+  const content = [...(answer.result.content ?? []), { type: 'text' as const, text: change.note }];
+  return { result: { ...answer.result, content }, configChange };
+}
+
 /** Register `POST /v1/mcp/call` in both placements, and the revoke route of each: see the module doc. */
 export function registerMcpCallRoute(
   app: Hono,
@@ -312,9 +322,16 @@ export function registerMcpCallRoute(
       return c.json({ result: outside });
     }
     const answer = await answerCall({ deps, options, handle, entry, requestId, attachMs }, args);
-    // A grant run changes only its own copy of the document: the change leaves as write intents beside the answer.
+    // A grant run changes only its own copy of the document. The change never leaves in clear: it is sealed under the
+    // grant's intent key and waits on the account server for its person's approval, or is dropped, and the call says which.
     const configIntents = sliceRecorderOf(handle.config)?.intents();
-    return c.json(configIntents ? { ...answer, configIntents } : answer);
+    if (!configIntents) return c.json(answer);
+    const change = await postAgentGrantIntents(
+      sessions,
+      { grantId, secret, requestId },
+      configIntents
+    );
+    return c.json(withChangeNote(answer, change));
   });
 
   // A daemon's revoke route takes a bearer of an org owner or admin (box AG-OP1): the account server's push arrives over HTTP.

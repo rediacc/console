@@ -52,6 +52,7 @@ import {
   importAesKey,
   importRunSlicePolicyKey,
   type PolicyKey,
+  parseAgentIntentKey,
   type SliceKeys,
   selectiveDecryptSlice,
   unwrapSliceForAgentGrant,
@@ -136,6 +137,10 @@ interface SessionRecord {
   slice: SliceKeys;
   /** The config version the slice was cut from; the base of the write intents a call returns. */
   baseVersion: number;
+  /** The content-key version the slice was cut under; part of every intent seal's binding. */
+  configKeyVersion: number;
+  /** The key a call's write intents are sealed under (agent-intents.ts), when the grant's slice carries one. */
+  intentKey: Uint8Array | undefined;
   /** The chain's newest token; the store rotates it on every request. */
   token: string;
   expiresAtMs: number;
@@ -248,6 +253,36 @@ export class AgentGrantSessions {
    * @throws AgentSessionRefused when `secret` is not the grant's, or the account will not open the grant.
    * @throws AgentSessionUnavailable when the account server could not answer.
    */
+  /**
+   * What sealing a call's write intents needs of a live grant session (agent-grant-intents.ts): its config binding,
+   * the slice's base version and its intent key (undefined for a grant whose slice carries none). Undefined for a
+   * grant with no live session.
+   */
+  intentContext(grantId: string):
+    | {
+        storeId: string;
+        configId: string;
+        teamId: string | null;
+        configKeyVersion: number;
+        baseVersion: number;
+        intentKey: Uint8Array | undefined;
+      }
+    | undefined {
+    const record = this.sessions.get(grantId);
+    if (!record) return undefined;
+    const { storeId, configId, teamId, configKeyVersion, baseVersion, intentKey } = record;
+    return { storeId, configId, teamId, configKeyVersion, baseVersion, intentKey };
+  }
+
+  /** The account server base URL and executor token the grant sessions call with. */
+  accountClient(): { accountUrl: string; executorToken: string; fetch: typeof fetch } {
+    return {
+      accountUrl: this.accountUrl,
+      executorToken: this.options.executorToken,
+      fetch: this.fetch,
+    };
+  }
+
   async acquire(grantId: string, secret: string): Promise<AgentGrantHandle> {
     const bytes = parseSecret(secret);
     if (!bytes || this.isRevoked(grantId)) throw new AgentSessionRefused();
@@ -368,6 +403,9 @@ export class AgentGrantSessions {
       teamId: answer.teamId,
       slice: grantSlice.slice,
       baseVersion: grantSlice.baseVersion,
+      configKeyVersion: answer.configKeyVersion,
+      intentKey:
+        grantSlice.intentKey === undefined ? undefined : parseAgentIntentKey(grantSlice.intentKey),
       token: answer.configToken,
       expiresAtMs: Date.parse(answer.expiresAt),
       overrides: overridesOf(answer.overrides),

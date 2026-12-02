@@ -11,6 +11,7 @@
 
 import {
   cutSliceKeys,
+  deriveAgentIntentKey,
   deriveAuthTag,
   derivePolicyKey,
   encryptPolicyRecord,
@@ -50,6 +51,8 @@ const pointerOf = (configId: string, teamId: string | null) => `${configId}/${te
 
 export interface FakeGrant {
   grantId: string;
+  /** The grant's intent key, when its slice carries one. */
+  intentKey?: Uint8Array;
   teamId: string | null;
   configId: string;
   /** The agent secret, as the Worker posts it (base64url of `S`). */
@@ -97,6 +100,10 @@ export interface FakeAccount {
   failNextOpenWith?: number;
   /** While set, every agent-session call waits for it before it is answered (a slow account, for races). */
   holdOpens?: Promise<void>;
+  /** Bodies posted to agent-grant-intents (a call's sealed config change). */
+  intentPosts: Record<string, unknown>[];
+  /** Answer this status to the next agent-grant-intents post. */
+  failNextIntentsWith?: number;
   /** Re-seal a grant's config at a new version. */
   bump(grantId: string, config: RdcConfig): Promise<void>;
   count(prefix: string): number;
@@ -215,6 +222,8 @@ export async function makeGrant(input: {
   wraps?: boolean;
   /** The leaves the grant's slice carries keys for; every leaf of the config by default. */
   pointers?: (config: RdcConfig) => string[];
+  /** False mints the grant with no intent key in its slice (a grant that cannot return a change). */
+  intents?: boolean;
 }): Promise<FakeGrant & { cek: CryptoKey; sdkDerived: CryptoKey; configKey: CryptoKey }> {
   const teamId = input.teamId ?? null;
   const secretBytes = newAgentGrantSecret();
@@ -249,7 +258,12 @@ export async function makeGrant(input: {
   const binding = { storeId: STORE_ID, configId: input.configId, teamId };
   const pointers = (input.pointers ?? ((c: RdcConfig) => leafPointersOf(wireSections(c))))(config);
   const slice = await cutSliceKeys(configKey, { ...binding, configKeyVersion }, pointers);
+  const intentKey =
+    input.intents === false
+      ? undefined
+      : await deriveAgentIntentKey(configKey, { ...binding, configKeyVersion }, input.grantId);
   return {
+    intentKey,
     grantId: input.grantId,
     teamId,
     configId: input.configId,
@@ -309,7 +323,13 @@ export function fakeAccount(
       return json({ error: 'refused', code: 'agent_session_refused' }, 403);
     }
     const wrappedSlice = await wrapSliceForAgentGrant(
-      { v: 1, slice: grant.slice, baseVersion: 4, policy: grant.policyKeys },
+      {
+        v: 1,
+        slice: grant.slice,
+        baseVersion: 4,
+        policy: grant.policyKeys,
+        ...(grant.intentKey ? { intentKey: toBase64(grant.intentKey) } : {}),
+      },
       grant.secretBytes,
       {
         grantId: grant.grantId,
@@ -351,8 +371,22 @@ export function fakeAccount(
     return storeAnswer(grant, url, path, mint(grant.grantId));
   };
 
+  /** `POST /agent-grant-intents` under the executor's bearer: the sealed change of one call. */
+  const postIntents = (init?: RequestInit): Response => {
+    expect(init?.headers).toMatchObject({ authorization: `Bearer ${EXECUTOR_TOKEN}` });
+    const body = JSON.parse(init?.body as string) as Record<string, unknown>;
+    account.intentPosts.push(body);
+    if (account.failNextIntentsWith) {
+      const status = account.failNextIntentsWith;
+      account.failNextIntentsWith = undefined;
+      return json({ error: 'refused', code: 'agent_intents_refused' }, status);
+    }
+    return json({ id: `ai-${account.intentPosts.length}` });
+  };
+
   const account: FakeAccount = {
     grants: byId,
+    intentPosts: [],
     calls: [],
     openBodies: [],
     refused: new Set(),
@@ -383,6 +417,9 @@ export function fakeAccount(
       account.calls.push(`${method} ${path}`);
       if (path === '/configs/agent-session' && method === 'POST') {
         return (account.holdOpens ?? Promise.resolve()).then(() => openSession(init));
+      }
+      if (path === '/agent-grant-intents' && method === 'POST') {
+        return Promise.resolve(postIntents(init));
       }
       return Promise.resolve(storeRequest(String(url), path, init));
     }) as unknown as typeof fetch,

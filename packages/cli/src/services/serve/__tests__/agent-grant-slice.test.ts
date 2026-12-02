@@ -1,9 +1,11 @@
 /**
  * Agent grants on leaf keys (PLAN-config-unlock-security E10): a grant session opens only the leaves its wrapped
- * slice carries keys for, and a grant run never pushes: its write applies to the call's own copy of the document and
- * leaves as write intents beside the answer (`configIntents`).
+ * slice carries keys for, and a grant run never pushes: its write applies to the call's own copy of the document, and
+ * the change leaves sealed under the grant's intent key to the account server for approval, never in clear in the
+ * answer; a grant with no intent key drops the change and the answer says so.
  */
 
+import { deriveAuthTag, openAgentIntents } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { leafPointersOf, wireSections } from '@rediacc/shared/config-slices';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -136,8 +138,13 @@ describe('a grant session on its slice', () => {
   });
 });
 
-async function bootRoute() {
-  const grant = await makeGrant({ grantId: 'g_r', configId: 'cfg-o', machine: 'machine-a' });
+async function bootRoute(options: { intents?: boolean } = {}) {
+  const grant = await makeGrant({
+    grantId: 'g_r',
+    configId: 'cfg-o',
+    machine: 'machine-a',
+    ...(options.intents === false ? { intents: false } : {}),
+  });
   const account = fakeAccount([grant]);
   const sessions = sessionsOver(account);
   const deps: ServeDeps = {
@@ -172,32 +179,98 @@ async function bootRoute() {
       }),
     });
     expect(response.status).toBe(200);
-    return (await response.json()) as {
-      result?: { isError?: boolean };
-      configIntents?: { baseVersion: number; intents: { op: string; pointer: string }[] };
+    const text = await response.text();
+    return {
+      text,
+      ...(JSON.parse(text) as {
+        result?: { isError?: boolean; content?: { type: string; text?: string }[] };
+        configIntents?: unknown;
+        configChange?: { state: string; note: string };
+      }),
     };
   };
-  return { account, call };
+  return { account, call, grant };
+}
+
+/** The account saw no write but the sealed change post: the store itself was never pushed. */
+function storeUntouched(account: ReturnType<typeof fakeAccount>): boolean {
+  return account.calls.every(
+    (call) =>
+      call.startsWith('GET ') ||
+      call === 'POST /configs/agent-session' ||
+      call === 'POST /agent-grant-intents'
+  );
 }
 
 describe('POST /v1/mcp/call on a grant slice', () => {
-  it('answers no intents for a run that writes nothing (control)', async () => {
+  it('answers no change and posts nothing for a run that writes nothing (control)', async () => {
     const { account, call } = await bootRoute();
     const answer = await call();
     expect(answer.result?.isError).toBe(false);
     expect(answer.configIntents).toBeUndefined();
+    expect(answer.configChange).toBeUndefined();
+    expect(account.intentPosts).toHaveLength(0);
     expect(pushedNothing(account)).toBe(true);
   });
 
-  it('returns the config change of a run as write intents beside the result and pushes nothing', async () => {
-    const { account, call } = await bootRoute();
+  it('seals the change under the grant intent key and posts it, never answering it in clear', async () => {
+    const { account, call, grant } = await bootRoute();
     dispatchStub.writes = true;
     const answer = await call();
     expect(answer.result?.isError).toBe(false);
-    expect(answer.configIntents?.baseVersion).toBe(4);
-    expect(answer.configIntents?.intents).toEqual([
+    // Nothing of the change rides the answer: no intents, no machine name or address.
+    expect(answer.configIntents).toBeUndefined();
+    expect(answer.text).not.toContain('machine-new');
+    expect(answer.text).not.toContain('10.7.7.7');
+    expect(answer.configChange?.state).toBe('pending');
+    expect(answer.result?.content?.at(-1)?.text).toContain('waits for the grant owner to approve');
+
+    expect(account.intentPosts).toHaveLength(1);
+    const post = account.intentPosts[0] as {
+      grantId: string;
+      authTag: string;
+      requestId: string;
+      sealed: string;
+      baseVersion: number;
+    };
+    expect(post.grantId).toBe(grant.grantId);
+    expect(post.baseVersion).toBe(4);
+    expect(post.authTag).toBe(await deriveAuthTag(grant.secretBytes));
+    // The post carries sealed bytes only; the browser opens them with the key it derives from the content key.
+    expect(post.sealed).not.toContain('machine-new');
+    const opened = (await openAgentIntents(grant.intentKey as Uint8Array, post.sealed, {
+      grantId: grant.grantId,
+      storeId: 'store-1',
+      configId: grant.configId,
+      teamId: null,
+      configKeyVersion: grant.configKeyVersion,
+      requestId: post.requestId,
+    })) as { baseVersion: number; intents: { op: string; pointer: string }[] };
+    expect(opened.intents).toEqual([
       expect.objectContaining({ op: 'set', pointer: '/machines/machine-new' }),
     ]);
+    expect(storeUntouched(account)).toBe(true);
+  });
+
+  it('drops the change of a grant with no intent key, saying so, and posts nothing', async () => {
+    const { account, call } = await bootRoute({ intents: false });
+    dispatchStub.writes = true;
+    const answer = await call();
+    expect(answer.configIntents).toBeUndefined();
+    expect(answer.text).not.toContain('machine-new');
+    expect(answer.configChange?.state).toBe('dropped');
+    expect(answer.result?.content?.at(-1)?.text).toContain('was not saved');
+    expect(account.intentPosts).toHaveLength(0);
     expect(pushedNothing(account)).toBe(true);
+  });
+
+  it('says the change was dropped when the account server refuses the post', async () => {
+    const { account, call } = await bootRoute();
+    account.failNextIntentsWith = 403;
+    dispatchStub.writes = true;
+    const answer = await call();
+    expect(answer.configChange?.state).toBe('dropped');
+    expect(answer.configChange?.note).toContain('agent_intents_refused');
+    expect(answer.text).not.toContain('machine-new');
   });
 });
