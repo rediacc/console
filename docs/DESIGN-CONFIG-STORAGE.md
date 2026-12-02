@@ -22,7 +22,8 @@ Config storage syncs CLI configs (SSH keys, machine addresses, credentials) betw
 | Area | The server can | The server cannot |
 |---|---|---|
 | Content | Remove its own two layers (SDK and org passphrase) | Remove the CEK layer: it holds no CEK, unlock secret or private key |
-| Metadata | Read the plaintext envelope: config id, team, version, SDK epoch, last-modified time, blob size, the number of committed fields and each one's value kind, plus request times and client IPs | Read machine, repository or storage names: commitment keys are blinded, and a fresh salt per push hides which values changed |
+| Metadata | Read the plaintext envelope: config id, team, version, SDK epoch, last-modified time, blob size, the number of leaves and of committed fields and each field's value kind, the path key of each console command it relays, plus request times and client IPs | Read machine, repository or storage names: commitment keys are blinded, leaves are stored under blinded ids, and a fresh salt per push hides which values changed |
+| Command traffic | Relay sealed command requests, output, slices and write intents | Open them: they are sealed end to end between the browser and the command service ([Sealed channel](#sealed-channel)) |
 | Substitution | Refuse, delay or drop any request | Serve one config's blob as another config's, another team's or another version's, or next to edited commitments: the GCM tag fails |
 | Key distribution | Relay sealed keys | Substitute a member's public key unnoticed by an admin who compares verification codes; substitute a command service key (pinned in the clients) |
 | Rollback | Serve an old version to a device that never saw a newer one | Serve the CLI a version older than its high-water mark |
@@ -38,7 +39,9 @@ Unlock key (passkey PRF output, recovery code, or a device secret)
   │
   ├─ HKDF(unlock_secret ‖ server_secret) → slot wrapping key
   │    └─ unwraps → CEK
-  │         ├─ unwraps → per-config content key → config blob (CEK layer)
+  │         ├─ unwraps → per-config content key
+  │         │    ├─ derives → leaf keys, one per leaf → config blob (CEK layer)
+  │         │    └─ derives → agent grant intent keys (pseudo-leaf `#agent-intents/<grantId>`)
   │         ├─ derives → policy keys (one per config entry)
   │         └─ unwraps → machine authority (SSH CA private key, admins only)
   │
@@ -46,9 +49,14 @@ Unlock key (passkey PRF output, recovery code, or a device secret)
        └─ unwraps → member private key (X25519)
             └─ opens → CEK seal (a new CEK, after a key change or an invite)
 
-Machine secret / agent grant
-  └─ HKDF(secret ‖ server_secret) → wrap of the CEK (machine secret)
-                                   or of one content key and two policy keys (agent grant)
+Machine secret
+  └─ HKDF(secret ‖ server_secret) → wrap of the CEK
+
+Agent grant secret S
+  └─ HKDF(S) → slot key → wrap of the grant's slice (leaf keys, policy keys, intent key)
+
+Executor encryption key (X25519) or machine key
+  └─ opens → unattended slice (leaf keys and policy keys of the approved scope)
 
 Server (never leaves the server)
   ├─ sdkMaster → HKDF(sdkMaster, epoch) → SDK layer key (5-minute windows)
@@ -68,6 +76,10 @@ Server (never leaves the server)
 | Member public key | Server DB, plaintext (`member_keys`) | Public; its verification code lets an admin confirm it |
 | CEK seal | Server DB (`cek_seals`), one per member awaiting a new CEK | Opens only with that member's private key; deleted once the member's slots hold the new CEK |
 | Per-config content key | Inside the config envelope, wrapped under the CEK | CEK |
+| Leaf keys | Derived from the content key; travel only inside a slice (a run slice in a sealed request, an agent grant's wrap, an unattended slice sealed to its recipient) | The slice's own seal |
+| Agent grant slice | Server DB (`config_agent_grants.wrapped_slice`) | Opens only with the grant's secret `S`, which the server never holds |
+| Unattended slice | Server DB (`executor_slices.sealed`) | Opens only with the recipient's X25519 private key |
+| Agent grant config change | Server DB (`agent_grant_intents.sealed`), until its person decides | Opens only with the grant's intent key |
 | `server_secret` | Server DB | Served only to current members; replaced on a key change |
 | `sdkMaster` | Server DB | Never transmitted |
 | Org passphrase | Server DB, sealed under `ACCOUNT_CONFIG_SERVER_KEY` | The Worker secret is not in the database |
@@ -180,13 +192,39 @@ The command service (the executor) is the CLI running as `rdc serve`. The hosted
 
 The `dev` target signs with a key whose private half is public by design (`EXECUTOR_IDENTITY_DEV_PRIVATE_KEY`); a client accepts `dev` only from a local host (`localhost`, `*.localhost`, a loopback address). A host no pinned key serves is refused. The console header shows the fingerprint of the key the service proved itself with.
 
-### Per-command material
+### Sealed channel
 
-The browser keeps the CEK. For each command it builds a sealed request under the session key: the command intent, the approval, and only the secrets that command needs (the target machine's address, user, host key and SSH key, and the repository credential). The service opens it, runs the command, streams the output back sealed under the same session key, and drops the material when the command ends. The account server and the edge carry only ciphertext.
+Every request and response body on a session is sealed end to end (`packages/shared/src/config-crypto/exec-channel.ts`), so the account Worker and the edge between the browser and the service carry only ciphertext.
 
-A command that writes config (for example `repo create` saving a credential) returns its config edit sealed to the browser, which applies it and pushes the new version through the ordinary compare-and-swap path before the host job runs.
+- **Keys.** The browser's ECDH with the offer's ephemeral key yields a shared secret, and HKDF derives one AES-256-GCM key per direction. Neither side sends a channel key.
+- **Counters.** Requests carry a counter `n` from 1 that rises by exactly one, and the service opens request `n` only after `n - 1`: a replay, a gap and a reorder refuse. Response frames carry their request's `n`, a sequence `q` from 0 and a final `fin` flag, so a frame moved between responses, a dropped frame and a cut-off stream refuse at the browser. Every frame's AAD is `(v, sessionId, orgId, target, direction, n, q, fin)`.
+- **Approvals under sealing.** The browser names the digest `d = stepDigest(request)` and receives a challenge `c = SHA-256("rediacc-approve-v1" ‖ d ‖ nonce)`; `c`, the nonce and the passkey assertion go inside the sealed request. The account server verifies the assertion against `c`, consumes `c` and adds a signed attestation of `(c, user, org, session)` on the leg to the service. The service recomputes `d` and `c` from what it opened and verifies the attestation, so a request swapped after the tap fails there.
+- **What stays clear.** The relay reads only the command's path key, which it needs for the severity decision and rate limits.
 
-Unattended work (scheduled routines, agent grants) reaches the service with a standing grant covering only the machines and repositories approved for it.
+### Slices
+
+The browser keeps the CEK and the content keys. Each sealed command carries a run slice (`packages/shared/src/config-crypto/run-slice.ts`): the leaf keys of the leaves that command reads, the config version they were cut from, the policy keys of the config's records and an expiry 5 minutes out.
+
+- **The slice map.** `packages/shared/src/config-slices/` maps each contract path key to the leaves its command reads: the target machine and its base leaves, the named repository, and nothing else. A name the request carries that the document lacks travels as `absent`, never as a key.
+- **Opening.** The service pulls the blob with its own config token and opens exactly the slice's leaves ([Envelope v5](#envelope-v5-leaves-binding-and-deletion)). A leaf key opens its leaf and no sibling, and the slice never carries the manifest key or the content key.
+- **An AI turn.** The assistant may run any command over any resource, so its request carries the whole document of the config it runs against, cut as a slice the same way, with the org-level config's `ai` leaves beside a team config's.
+
+### Write intents
+
+A service holding a slice cannot push. A command that changes config (for example `repo create` adding a repository) returns its change as write intents (`packages/shared/src/config-slices/write-intents.ts`): `set` a leaf to a value or `delete` a leaf, bound to the store, config, team and base version.
+
+- **Reach.** An intent may touch a leaf of the slice, or create a leaf the document did not hold when the slice was cut. Any other leaf refuses the whole set, so a compromised service cannot rewrite a machine or a credential the command never read.
+- **Saving.** On an interactive run the intents return inside the sealed response. The browser checks them, applies them to its newest copy and pushes with compare-and-swap, replaying a version conflict on a fresh pull.
+- **Agent grants.** An agent grant's calls have no browser on the line; their intents wait sealed for the grant's person ([Agent grants](#agent-grants)).
+
+### Unattended slices
+
+Work that runs while nobody watches (an unattended window, a routine, a permanent machine key) runs only on a slice a person approved for it (`packages/shared/src/config-crypto/unattended-slice.ts`).
+
+- **The payload.** Per config, the leaf keys of the approved machines and repositories and of the base leaves a machine command reads, the policy keys of the config's records, the version it was cut from, and an expiry of at most 30 days. Never the CEK or a content key.
+- **The recipient.** The payload is sealed to an X25519 key: the service's encryption key, which the browser accepts only from a statement the service's pinned identity key signed (`executor-enc-key.ts`; a company service's statement carries its regional certificate), or a machine key's own public key. The seal binds the slice id, org, kind, recipient fingerprint and expiry, so a slice moved or relabelled does not open.
+- **The server.** `executor_slices` holds the sealed payload, the approved names sealed again under a CEK-derived key for the settings list, and the clear facts it needs to list and expire it: kind, recipient fingerprint, expiry, counts and a scope digest. A change to the approved set is a new slice; there is no update. Revoking one, or a key change of the store, ends it at once, and the service refuses a slice past its expiry.
+- **Machine-side schedules.** A scheduled job's repository password is sealed to the machine's renet key and held on the machine, so no server holds it between runs.
 
 The self-hosted service and the CLI derive the keys on the organization's own host, so no Rediacc system sees a secret.
 
@@ -220,29 +258,37 @@ Team scoping is server-side access control, not cryptographic isolation. One CEK
 
 **What this does not stop.** A member of team X holds the key that opens team Y's ciphertext, and decrypts it if it arrives another way (a storage dump, a leaked backup, an authorization bug). Isolation between teams takes one config store per team, each with its own CEK and members.
 
-## Envelope v4: binding and deletion
+## Envelope v5: leaves, binding and deletion
 
-A config blob is sealed under the config's own content key, which the envelope carries wrapped under the CEK:
+A config blob is a set of leaves, each sealed under its own leaf key, derived from the config's content key, which the envelope carries wrapped under the CEK:
 
 ```
 wrappedConfigKey = AES-GCM(CEK, contentKey,
   aad = 'rediacc-config-key-v1' NUL canonical({ storeId, configId, teamId | null,
                                                 configKeyVersion, cekGeneration }))
 
-blob AAD = 'rediacc-config-aad-v4' NUL canonical({
-  v: 4, storeId, configId, teamId | null, version, sdkEpoch, configKeyVersion,
-  commitments: SHA-256(canonical({ alg, fckSalt, fields })),
+leafKey = HKDF-SHA256(contentKey, salt = empty,
+  info = 'rediacc-config-leaf-v1' NUL canonical({ storeId, configId, teamId | null,
+                                                 configKeyVersion, pointer }))
+
+leaf AAD = 'rediacc-config-leaf-aad-v5' NUL canonical({
+  v: 5, storeId, configId, teamId | null, version, sdkEpoch, configKeyVersion,
+  commitments: SHA-256(canonical({ alg, fckSalt, fields })), pointer,
 })
+
+blob = { v: 5, manifest, leaves: { <leaf id>: <sealed leaf> } }
 ```
 
 A reader rebuilds the AAD from its own pointer (the CLI's `remote` block, the portal's store and config choice), never from the pull response.
 
+- **Leaves.** A section whose value is a non-empty object is one leaf per child (`/machines/<name>`); any other section is one leaf. Each leaf is stored under a blinded id, HMAC-SHA256 over its pointer under a key derived from the content key, so the server sees how many leaves a config holds and never their names.
+- **Manifest.** The sorted list of leaf pointers is a leaf too (pointer `#manifest`): a reader with the content key refuses a blob that drops, adds or swaps a leaf. A slice never carries the manifest key, and its holder checks that each of its own leaves is present.
 - **Blinded names.** A commitment key is `base64(HMAC(PBK, pointer))` with `PBK = HKDF(contentKey, salt = configId, info = 'rediacc-config-ptr-v1')`. One pointer keeps one key across pushes, and the same name in two configs gets unrelated keys.
 - **Tombstones.** A push that drops a committed path carries the stored commitment, recomputed by the client from the value it saw. The server lets a stored key vanish only against a matching tombstone, so deleting a value requires knowing it.
 - **High-water mark.** The CLI records the highest version it has pulled or pushed per config in its token file and refuses a pull below it.
-- **Content key scope.** The field-commitment and pointer-blinding keys derive from the content key, so a holder of one config's content key (an agent grant) reads and writes that config and no other.
+- **Key scope.** Every leaf key, the field-commitment key and the pointer-blinding key derive from the content key and the config's binding, so a leaf key opens one leaf of one config at one content-key version, and a content-key rotation retires every leaf key cut under the old one.
 
-The server refuses a push in any envelope version other than 4. A pull from a client that predates the `x-config-envelope` header answers 426 `CONFIG_ENVELOPE_UNSUPPORTED`.
+The server and every client refuse an envelope in any version other than 5. A pull from a client that predates the `x-config-envelope` header answers 426 `CONFIG_ENVELOPE_UNSUPPORTED`.
 
 **Residual risk.** A device that has never seen a newer version has nothing to hold the server against. Freshness against a malicious server needs an external witness, which this design does not have.
 
@@ -253,7 +299,7 @@ At rest: orgEnc( contentKeyEnc( sdkEnc( document ) ) )
 ```
 
 - **SDK layer.** `sdk_derived = HKDF(sdkMaster, epoch)`, `epoch = floor(push_time / 300)`. The server re-derives it on pull from the stored epoch and refuses a push sealed more than one window from its current epoch. It stops a holder of the CEK and a blob who has no valid config token; it does not stop the server.
-- **CEK layer.** The config's content key, wrapped under the CEK. Out of the server's reach.
+- **CEK layer.** Each leaf's leaf key, derived from the config's content key, which is wrapped under the CEK. Out of the server's reach.
 - **Org-passphrase layer.** Added by the server before the blob is stored.
 
 ### The layer-3 server key
@@ -266,17 +312,20 @@ The org passphrase is stored in `config_stores.server_recoverable_org_passphrase
 
 ## Agent grants
 
-An agent grant hands an MCP agent one config's content key and the policy keys its person would read, without the CEK (`packages/shared/src/config-crypto/agent-grant.ts`). The browser draws a 32-byte secret `S` and shows it once as the bearer `rmcp_<grantId>.<base64url(S)>`. A grant lives 7 days by default and 30 days at most, reaches one config, and belongs to one region.
+An agent grant hands an MCP agent the leaf keys of one config's scope, never the CEK or a content key (`packages/shared/src/config-crypto/agent-grant.ts`). The browser cuts the slice from the content key it opened (`scopedPointers` over the grant's machines and repositories), draws a 32-byte secret `S` and shows it once as the bearer `rmcp_<grantId>.<base64url(S)>`. A grant lives 7 days by default and 30 days at most, reaches one config, and belongs to one region.
 
 | Value | Derivation | Held by |
 |---|---|---|
 | `authTag` | HMAC-SHA256(S, `rediacc-agent-grant-auth-v1`) | the account server stores SHA-256(authTag) only |
 | `K` | HKDF-SHA256(S, salt grantId, info `rediacc-agent-grant-wrap-v1`) | derived by the command service from the bearer |
-| slot key | HKDF-SHA256(K ‖ server_secret, salt grantId, info `rediacc-agent-grant-slot-v1\|grantId\|storeId\|cekGeneration\|configId`) | derived by the command service while it holds both halves |
+| slot key | HKDF-SHA256(K, salt grantId, info `rediacc-agent-grant-slice-v2\|grantId\|storeId\|cekGeneration\|configId`) | derived by the command service from the bearer alone |
+| intent key | the leaf key of the pseudo-pointer `#agent-intents/<grantId>` | derived by the browser from the content key; carried in the grant's slice |
 
-The slot key wraps the config's content key, the policy key of the grant's config and the policy key of the org-level config. Each wrap's AAD pins it to its grant, store, config, team, key version and CEK generation, so a wrap moved elsewhere or carried past a key change does not open. Every dangerous command an agent proposes waits for a person's approval ([Approvals](#approvals)).
+The slot key wraps the grant's slice: the leaf keys of its scope, the version they were cut from, the policy keys of the grant's config and of the org-level config, and the intent key. The wrap's AAD pins it to its grant, store, config, team, content-key version and CEK generation, so a wrap moved elsewhere or carried past a key change does not open. No server secret takes part: the bearer alone unwraps it, and the account server holds only the wrap and the tag hash. Every dangerous command an agent proposes waits for a person's approval ([Approvals](#approvals)).
 
-A leaked bearer acts as its user on that one config until it expires or is revoked; the CEK is never derivable from it.
+**Config changes.** A grant's call runs on its own copy of the document, and the call's net change leaves as write intents. The service seals them under the intent key (`packages/shared/src/config-crypto/agent-intents.ts`, AES-256-GCM with AAD `rediacc-agent-grant-intents-v1` NUL canonical({grantId, storeId, configId, teamId or null, configKeyVersion, requestId})) and posts the sealed set to `POST /agent-grant-intents` with the grant id and auth tag. The account server stores it unread in `agent_grant_intents`, at most 50 undecided sets per grant. The grant's person sees the sets on the Agent grants page; the unlocked browser derives the intent key again, opens each set, and shows what it sets and deletes. Approve checks the set against the grant's scope over the newest copy, applies it and pushes with compare-and-swap; Decline drops it. Either decision deletes the row, an undecided row is swept 30 days after it arrived, and a set sealed before a content-key change cannot be opened after it and can only be declined.
+
+A leaked bearer opens the leaves of that one grant's scope, as its user, until it expires or is revoked; the CEK and the content key are never derivable from it, and its config changes save only once a person approves them.
 
 ## Policy record
 
@@ -350,7 +399,7 @@ The request lives for 10 minutes; a user holds at most 5 pending requests. Ctrl+
 
 ### Push
 
-A push is two requests under one token lease: `POST /configs/session` returns the rotated token, the store's `server_secret` and the current epoch's SDK key; the CLI opens the CEK through its device slot, commits fields, seals both client layers under the v4 AAD, and sends `PUT /configs/:id` with the version it replaces. The server checks the token, IP, envelope version, epoch window, version and tombstones, adds the org-passphrase layer, writes a new blob key, and moves the row by compare-and-swap. A losing push gets a conflict, and the CLI replays its edit on the fresh copy.
+A push is two requests under one token lease: `POST /configs/session` returns the rotated token, the store's `server_secret` and the current epoch's SDK key; the CLI opens the CEK through its device slot, commits fields, seals each leaf's two client layers under the v5 leaf AAD, and sends `PUT /configs/:id` with the version it replaces. The server checks the token, IP, envelope version, epoch window, version and tombstones, adds the org-passphrase layer, writes a new blob key, and moves the row by compare-and-swap. A losing push gets a conflict, and the CLI replays its edit on the fresh copy.
 
 ### Pull
 
@@ -436,7 +485,7 @@ SETUP
 CRYPTO OPERATIONS (return the rotated token and the member's key material)
   POST   /configs/session                 Current epoch key (first request of a push)
   GET    /configs/:id                     Pull
-  PUT    /configs/:id                     Push: v4 only, epoch within ±1 window, compare-and-swap
+  PUT    /configs/:id                     Push: v5 only, epoch within ±1 window, compare-and-swap
   GET    /configs/:id/versions/:v         Read one archived version
 
 OTHER
@@ -465,6 +514,20 @@ MEMBER KEYS AND KEY CHANGE
   POST   /configs/key-change/begin        Snapshot for a key change (owner, admin, elevated, 2FA)
   POST   /configs/key-change/complete     Commit the key change (owner, admin, elevated, 2FA)
   GET    /configs/key-change/status       Members still catching up (owner, admin)
+
+AGENT GRANTS AND UNATTENDED SLICES
+  POST   /agent-grants                    Record a grant's slice wrap and tag hash (elevated, 2FA)
+  GET    /agent-grants, /agent-grants/org Own grants; every grant of the store (owner, admin)
+  DELETE /agent-grants/:id                Revoke a grant
+  POST   /configs/agent-session           Open a grant (command service, proxy:exec)
+  POST   /agent-grant-intents             Store one call's sealed config change (command service, proxy:exec)
+  GET    /agent-grant-intents             Own grants' undecided changes
+  POST   /agent-grant-intents/:id/resolve Record approve or decline and drop the change
+  GET    /portal/executor-slices/recipient  The service's signed encryption-key statement (owner, admin)
+  GET    /portal/executor-slices          The org's unattended slices, without the sealed payload
+  POST   /portal/executor-slices          Record an approval (owner, admin, elevated)
+  DELETE /portal/executor-slices/:id      Revoke a slice
+  GET    /portal/executor-slices/:id/sealed, /:id/configs   The recipient reads its slice (proxy:exec)
 ```
 
 ## Audit logging

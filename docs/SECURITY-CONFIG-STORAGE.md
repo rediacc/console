@@ -12,10 +12,11 @@ One organization key, the CEK, encrypts every team's configs. The server stores 
 |---|---|---|
 | CEK (organization key) | Every config's content key and policy key | Each current member, sealed to their personal key pair; never the server |
 | Per-config content key | One config | Wrapped under the CEK inside that config's envelope |
+| Leaf key | One leaf of one config (one machine, one repository) | Derived from the content key; travels only inside a sealed slice |
 | Personal key pair (X25519) | The member's sealed copy of the CEK | The member; the private key is wrapped by each of the member's unlock keys |
 | Unlock key | The member's personal private key | A passkey that produces a PRF secret, or the recovery code |
 | Approval key | Nothing; it signs approvals | Any passkey |
-| Server secret | Half of every machine-secret and agent-grant wrap | The server, served only to current members |
+| Server secret | Half of every machine-secret wrap | The server, served only to current members |
 | SDK key and org passphrase | The two server-side layers around the CEK layer | The server |
 | Command service identity key (Ed25519) | Proves a hosted command service is genuine | The deployed service; the public half is pinned in the web app and the CLI |
 | Machine authority (SSH CA, Ed25519) | Signs short-lived machine passes and the signed authority notices machines apply | Owners and admins; the private key is sealed to each one's personal key pair, never the server |
@@ -60,7 +61,19 @@ The command service (the executor) runs CLI commands for the web console. It is 
 - **Only what a command needs.** The hosted service receives, per command, only the secrets that command needs (one machine's address and key, one repository's credential), and drops them when the command ends. Unattended work receives only the machines and repositories approved for it.
 - **Known machines only.** The service refuses a machine with no recorded host identity (`SSH_HOST_KEY_UNPINNED`). An admin records it once: the console scans the machine's host key and the admin confirms the fingerprint.
 
-The honest claim: the hosted service sees only what one command needs, for minutes. A self-hosted service and the CLI run on the organization's own hosts, so no Rediacc system sees a secret.
+## The claim
+
+The claim has two tiers, and the console states both (`TrustClaim.tsx`, on the Permissions page and the console landing):
+
+1. **Storage and relay.** Rediacc servers and Cloudflare store and relay only sealed data and cannot read configs.
+2. **The hosted command service.** A hosted command service sees only the slice of config one command needs, for that command. A self-hosted service and the CLI run on the organization's own hosts, so no Rediacc system sees a config there.
+
+What the claim does not cover:
+
+- **A served web app.** A server that serves a tampered web app can use the key while the config is unlocked ([The browser](#the-browser)). The CLI and a self-hosted console do not depend on the served app.
+- **The unlocked browser.** Developer tools and browser extensions in an unlocked browser see what that browser decrypted.
+- **Standing access.** An agent grant or an approved unattended slice opens the leaves of its own machines and repositories until it expires or is revoked, not for one command.
+- **Metadata.** Servers see which configs exist, their sizes, versions and leaf counts, the path key of each command they relay, and when requests arrive.
 
 ## Machine access
 
@@ -81,7 +94,9 @@ The member's unlock keys, personal key, seals, pending invitations and tokens ar
 
 ## Agent grants
 
-An agent grant hands one MCP agent one config's content key and the policy keys of its team and organization, never the CEK. It lives 7 days by default and 30 days at most, reaches one config in one region, and does not count as a key holder. Its dangerous commands still wait for a person's approval. A leaked grant acts as its user on that one config until it expires or is revoked.
+An agent grant hands one MCP agent the leaf keys of the machines and repositories its scope names in one config, and the policy keys of its team and organization, never the CEK or a content key. Only the bearer's secret unwraps them; the server holds the wrap and a hash of the bearer's tag. A grant lives 7 days by default and 30 days at most, reaches one config in one region, and does not count as a key holder. Its dangerous commands still wait for a person's approval.
+
+A grant cannot save a config change. Each change its calls make is sealed under a key only the command service of the call and a holder of the CEK derive, waits on the server unread, and is saved only when the grant's person opens and approves it on the Agent grants page. A leaked grant opens its own leaves, as its user, until it expires or is revoked.
 
 ## The browser
 
@@ -114,7 +129,7 @@ Each config blob carries three layers: the SDK layer (server key, changes every 
 | Replayed or altered approval | Refused: each approval covers one command, once |
 | Removed member | No new key after a key change; no further machine pass is released, and a released one expires within about 8 hours or ends with a rotation or cut-off |
 | Machine that misses the cut-off (offline) | Trusts the authority until it fetches the notice; a pass already released there stays valid until it expires |
-| Leaked agent grant | One config, as that user, until expiry or revocation; dangerous commands still ask a person |
+| Leaked agent grant | The leaves of its scope in one config, as that user, until expiry or revocation; dangerous commands still ask a person, and config changes save only once a person approves them |
 | Lost device | Another unlock key or the recovery code opens the config |
 | Malicious web app served | Not prevented; see the browser limits above |
 
