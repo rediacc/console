@@ -1189,19 +1189,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 4,
+      "open": 5,
+      "done": 5,
       "open_sigs": [
         "38a8f72c",
         "469bf3fc",
         "6091bdf1",
-        "61544488",
         "91f6c1b2",
         "b9ffb165"
       ],
       "done_sigs": [
         "1580e62a",
         "580f6ded",
+        "61544488",
         "c09ef770",
         "dac78187"
       ]

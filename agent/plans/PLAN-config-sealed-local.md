@@ -129,7 +129,7 @@ English source wording follows the prose style: no first or second person. Examp
   Accept: `npm run check:ci-i18n-www-content`, `npm run check:ci-docs-structure-parity` and `npm run check:ci-prose-style` rc 0, plus `grep -n "encrypted-at-rest read cache" docs/DESIGN-CONFIG-STORAGE.md` empty
 
 ### Wave 2
-- [ ] W2 [writer] Storage and the password service, model opus.
+- [x] W2 [writer] Storage and the password service, model opus.
   - D4 stubs for every sealed mode.
   - D5 seal on next write, including cache writes, the keyring-before-rename order with rollback, and the `.bak` overwrite.
   - D6 refusal.
@@ -147,6 +147,7 @@ English source wording follows the prose style: no first or second person. Examp
   - a stacked config fails with the right key and the wrong password, and with the right password and the wrong key.
   Also the existing persist-unification, storage and remote-cache tests pass.
   After: W1
+    (ticked) 2026-12-02T12:11:50Z by d778be9d: commit:8b78211796
 - [x] W4 [writer] Token sealing, model opus. D9 for `.tokens` (only the confidential fields sealed, counters plaintext), the slot-secret cache in `deriveCek`, and the api-token seal with the sync unseal.
   Owns: packages/cli/src/adapters/remote-token-storage.ts, packages/cli/src/adapters/remote-config-adapter.ts, packages/cli/src/services/account/subscription-auth.ts, packages/cli/src/adapters/__tests__/remote-token-storage-seal.test.ts, packages/cli/src/services/account/__tests__/subscription-auth-seal.test.ts
   Accept: vitest rc 0. Controls:

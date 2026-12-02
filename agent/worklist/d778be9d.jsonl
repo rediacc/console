@@ -7818,3 +7818,6 @@
 {"ev":"state","id":"1af0eb13","at":"2026-12-02T12:09:47Z","by":"d778be9d","s":"x","note":"K1-K3 landed commit:aeea907a25 (renet 09efbd42..4505fe5c); kube+daemon tests rc=0","h":"02f93d58","br":"1121-1","ns":1796213387852695053}
 {"ev":"add","id":"25661602","at":"2026-12-02T12:10:11Z","by":"d778be9d","s":" ","o":"d778be9d","t":"(d778be9d) writers-now survey round 0dee1645 a53ce90d64bf7a365: /tmp/writers-now/1121-1-20261202T1209Z.md","h":"02f93d58","br":"1121-1","ns":1796213411219987278}
 {"ev":"lease","id":"4db4f961","at":"2026-12-02T12:10:12Z","by":"d778be9d","until":"2026-12-02T13:10Z","worker":"a53ce90d64bf7a365","note":"","worker_verified":false,"h":"02f93d58","br":"1121-1","ns":1796213412593034512}
+{"ev":"unlease","id":"4db4f961","at":"2026-12-02T12:11:22Z","by":"d778be9d","t":"worker finished; no successor rides this","h":"02f93d58","br":"1121-1","ns":1796213482431524883}
+{"ev":"update","id":"4db4f961","at":"2026-12-02T12:11:23Z","by":"d778be9d","note":"lease set by mistake at 12:10Z (an id captured from --add output); released, back to its prior state","h":"02f93d58","br":"1121-1","ns":1796213483259960881}
+{"ev":"lease","id":"25661602","at":"2026-12-02T12:11:23Z","by":"d778be9d","until":"2026-12-02T13:11Z","worker":"a53ce90d64bf7a365","note":"","worker_verified":true,"h":"02f93d58","br":"1121-1","ns":1796213483934749009}
