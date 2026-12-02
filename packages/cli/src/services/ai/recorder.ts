@@ -135,8 +135,7 @@ export interface AiRecorderOptions {
 const REFUSAL_HINTS: Readonly<Record<string, string>> = {
   AI_STALE_CEK_GENERATION:
     'Unlock the config again to save this conversation under the current key.',
-  AI_CONFIG_STORE_MISSING:
-    'Set up config storage for the organization to save this conversation.',
+  AI_CONFIG_STORE_MISSING: 'Set up config storage for the organization to save this conversation.',
 };
 
 /**
@@ -320,6 +319,8 @@ export interface TranscriptMessage {
   question?: AiMessageBody['question'];
   /** The answers a user message gave to a question card. */
   questionAnswer?: AiMessageBody['questionAnswer'];
+  /** The reply's model steps: its tool calls and how each ended, rebuilt as tool messages on the next turn. */
+  steps?: AiMessageBody['steps'];
 }
 
 /** One chat turn as the route received it. */
@@ -344,6 +345,8 @@ export interface ReplyExtras {
   suggestions?: AiMessageBody['suggestions'];
   /** The question card the reply put to the user; the turn ended on it. */
   question?: AiMessageBody['question'];
+  /** The reply's model steps (see TranscriptMessage.steps). */
+  steps?: AiMessageBody['steps'];
 }
 
 /**
@@ -375,12 +378,13 @@ function assistantExtrasOf(message: TranscriptMessage): Partial<AiMessageBody> {
       ? { suggestions: message.suggestions }
       : {}),
     ...(message.question ? { question: message.question } : {}),
+    ...(message.steps && message.steps.length > 0 ? { steps: message.steps } : {}),
   };
 }
 
 /** The sealed body of an assistant reply: its text and model, and whichever extras it carries. */
 function replyBody(text: string, model: string | undefined, extras: ReplyExtras): AiMessageBody {
-  const { runs, error, unverified, suggestions, question } = extras;
+  const { runs, error, unverified, suggestions, question, steps } = extras;
   return {
     role: 'assistant',
     text,
@@ -390,6 +394,7 @@ function replyBody(text: string, model: string | undefined, extras: ReplyExtras)
     ...(unverified ? { unverified: true as const } : {}),
     ...(suggestions && suggestions.length > 0 ? { suggestions } : {}),
     ...(question ? { question } : {}),
+    ...(steps && steps.length > 0 ? { steps } : {}),
   };
 }
 
@@ -574,7 +579,7 @@ export class AiTranscripts {
   ): Promise<void> {
     const ran = extras.runs?.some((run) => run.ok !== undefined) === true;
     // A reply that only asked a question is kept, so a reload still shows the card to answer.
-    if (text === '' && !extras.error && !ran && !extras.question) return;
+    if (text === '' && !extras.error && !ran && !extras.question && !extras.steps?.length) return;
     const idKey = await this.idKeyOf(turn);
     if (!idKey) return;
     const parentId = transcriptIds(turn, idKey).at(-1) ?? null;
