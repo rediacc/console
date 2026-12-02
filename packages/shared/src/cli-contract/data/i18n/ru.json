@@ -2274,7 +2274,6 @@
   "commands.serve.optionTlsKey": "Файл закрытого ключа PEM для --tls-cert",
   "commands.serve.summary": "Запуск в роли исполнителя для удалённых клиентов",
   "commands.serve.unattendedHeld": "Автономный запуск отложил {{finding}} на {{subject}} ({{code}}): {{reason}}",
-  "commands.serve.unattendedQuestionFailed": "Задержанный вызов не дошёл до команды в виде карточки с вопросом; следующая проверка спросит снова: {{reason}}",
   "commands.server.backup.description": "Вывести пакет восстановления (ключи) установленного сервера или записать его в файл",
   "commands.server.backup.descriptionShort": "Выводит пакет восстановления (ключи) установленного сервера или записывает его в файл",
   "commands.server.backup.examples.out": "Сохранить пакет восстановления в файл, доступный для чтения только владельцу.",

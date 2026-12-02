@@ -2689,7 +2689,6 @@
       "optionMachineKeyInit": "Criar o par de chaves desta máquina para uma chave de máquina permanente, mostrar a chave pública e sair",
       "optionMachineKey": "Executar as verificações não assistidas com a chave de máquina permanente deste id (apenas daemon)",
       "unattendedHeld": "A execução não assistida reteve {{finding}} em {{subject}} ({{code}}): {{reason}}",
-      "unattendedQuestionFailed": "A chamada retida não chegou à equipe como cartão de pergunta; a próxima verificação pergunta de novo: {{reason}}",
       "machineKey": {
         "created": "Chave de máquina gravada em {{path}} (legível apenas por este usuário).",
         "exists": "Já existe uma chave de máquina em {{path}}; ela é mantida.",

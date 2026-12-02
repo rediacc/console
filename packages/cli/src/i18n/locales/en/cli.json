@@ -2811,7 +2811,6 @@
       "optionMachineKeyInit": "Create this machine's key pair for a permanent machine key, print its public key, then exit",
       "optionMachineKey": "Run the unattended checks under the permanent machine key with this id (daemon only)",
       "unattendedHeld": "Unattended run held {{finding}} on {{subject}} ({{code}}): {{reason}}",
-      "unattendedQuestionFailed": "The held call did not reach the team as a question card, and the next check asks again: {{reason}}",
       "machineKey": {
         "created": "Machine key written to {{path}} (readable by this user only).",
         "exists": "A machine key already exists at {{path}}; it is kept.",

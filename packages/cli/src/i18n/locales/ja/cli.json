@@ -2689,7 +2689,6 @@
       "optionMachineKeyInit": "永続マシンキー用にこのマシンの鍵ペアを作成し、公開鍵を表示して終了します",
       "optionMachineKey": "この ID の永続マシンキーで無人チェックを実行します(daemon のみ)",
       "unattendedHeld": "無人実行が {{subject}} の {{finding}} を保留しました({{code}}): {{reason}}",
-      "unattendedQuestionFailed": "保留した呼び出しを質問カードとしてチームに届けられませんでした。次回のチェックで再度確認します: {{reason}}",
       "machineKey": {
         "created": "マシンキーを {{path}} に書き込みました(このユーザーのみ読み取り可能)。",
         "exists": "{{path}} にマシンキーが既にあります。そのまま保持します。",
