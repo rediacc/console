@@ -22,10 +22,10 @@ Body-Sig: 7b995505a3068488
 Anchor: in-diff
 Claim: Only step 05 changed in the de timeline; steps 01-04 keep pre-re-record replay times (e.g. step 05 replayStartSec stays 23.990538 while en moved it to 35.337667), so the German tutorial replays windows that no longer match the re-recorded cast and step windows overlap. The same stale pattern appears in all 12 non-English monitoring and backup-restore timelines.
 Class: other
-Resolution: open
+Resolution: fixed 716d8dfb4d1d1e3698f594c6aed85b599524e0e9 | d778be9d 2026-12-02T08:57:29Z
 
 ### 292e26a5.2 [high] packages/www/src/data/tutorial-timeline/de/tutorial-backup-restore.json:1772
 Anchor: in-diff
 Claim: Only step 08 changed in the de backup-restore timeline; replayStartSec for step 08 stays 45.900768 while en moved it to 50.444457, and steps 01-07 keep old timings, so playback of the German tutorial seeks to the wrong cast moments for the new recording.
 Class: other
-Resolution: open
+Resolution: fixed 716d8dfb4d1d1e3698f594c6aed85b599524e0e9 | d778be9d 2026-12-02T08:57:29Z
