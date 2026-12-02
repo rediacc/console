@@ -1,21 +1,21 @@
-import { TELEMETRY_SUBSCRIPTION_SOURCES } from "@rediacc/shared/telemetry";
-import { t } from "../../i18n/index.js";
-import type { SFTPClient } from "../../remote/sftp/index.js";
-import type { MachineConfig } from "../../types/index.js";
-import { ValidationError } from "../../utils/errors.js";
-import { expectedAccountServerOrigin } from "../backup/backup-store-universe.js";
-import { outputService } from "../core/output.js";
+import { TELEMETRY_SUBSCRIPTION_SOURCES } from '@rediacc/shared/telemetry';
+import { t } from '../../i18n/index.js';
+import type { SFTPClient } from '../../remote/sftp/index.js';
+import type { MachineConfig } from '../../types/index.js';
+import { ValidationError } from '../../utils/errors.js';
+import { expectedAccountServerOrigin } from '../backup/backup-store-universe.js';
+import { outputService } from '../core/output.js';
+import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
+import { telemetryService } from '../telemetry/telemetry.js';
+import { accountServerFetch } from './account-client.js';
+import { readLocalMachineId } from './client-machine-id.js';
+import { freeLicensesToAdopt, reposWithForeignLicenseOrigin } from './license-batch.js';
 import {
-  sftpConfigForMachine,
-  withSharedOrPooledSftp,
-} from "../machine/machine-connection.js";
-import { telemetryService } from "../telemetry/telemetry.js";
-import { accountServerFetch } from "./account-client.js";
-import { readLocalMachineId } from "./client-machine-id.js";
-import {
-  freeLicensesToAdopt,
-  reposWithForeignLicenseOrigin,
-} from "./license-batch.js";
+  CPU_CEILING_EXCEEDED,
+  type CpuCeilingStatus,
+  REPOSITORY_LIMIT_REACHED,
+  warnCpuCeiling,
+} from './license-cpu.js';
 import {
   clusterIdFor,
   DEFAULT_DATASTORE,
@@ -24,29 +24,23 @@ import {
   scanRemoteLicenseStatuses,
   scanRemoteRepoLicenses,
   writeRepoLicense,
-} from "./license-machine.js";
-import {
-  CPU_CEILING_EXCEEDED,
-  type CpuCeilingStatus,
-  REPOSITORY_LIMIT_REACHED,
-  warnCpuCeiling,
-} from "./license-cpu.js";
+} from './license-machine.js';
 import type {
   MachineActivationStatus,
   RuntimeRepoLicenseStatus,
   SubscriptionLicenseReport,
-} from "./license-types.js";
-import { getSubscriptionTokenState } from "./subscription-auth.js";
+} from './license-types.js';
+import { getSubscriptionTokenState } from './subscription-auth.js';
 
-export { refreshRepoLicensesBatch } from "./license-batch.js";
-export { isDatastoreScopedId } from "./license-machine.js";
+export { refreshRepoLicensesBatch } from './license-batch.js';
+export { isDatastoreScopedId } from './license-machine.js';
 export type {
   MachineActivationStatus,
   RepoBatchRecoveryFailureMode,
   RepoBatchRefreshResult,
   RuntimeRepoLicenseStatus,
   SubscriptionLicenseReport,
-} from "./license-types.js";
+} from './license-types.js';
 
 /**
  * Fetch the account license report, propagating the server's own failure.
@@ -61,13 +55,13 @@ export type {
  */
 export async function fetchSubscriptionLicenseReportOrThrow(): Promise<SubscriptionLicenseReport | null> {
   const tokenState = getSubscriptionTokenState();
-  if (tokenState.kind !== "ready") {
+  if (tokenState.kind !== 'ready') {
     return null;
   }
 
   try {
     const report = await accountServerFetch<SubscriptionLicenseReport>(
-      "/account/api/v1/licenses/report",
+      '/account/api/v1/licenses/report'
     );
     telemetryService.setUserContext({
       subscriptionId: report.subscriptionId,
@@ -77,31 +71,40 @@ export async function fetchSubscriptionLicenseReportOrThrow(): Promise<Subscript
     });
     return report;
   } catch (error) {
-    telemetryService.trackError(error, { operation: "license.fetch_report" });
+    telemetryService.trackError(error, { operation: 'license.fetch_report' });
     throw error;
   }
 }
 
 const loginOrgIds = new Map<string, Promise<string | undefined>>();
 
+/** The account route that names the org behind the bearer itself (`self: true`). */
+export const PROXY_INTROSPECT_PATH = '/account/api/v1/proxy/introspect';
+
 /**
  * The organization of the active login. A stored token records it at login; a REDIACC_TOKEN env
- * token records nothing, so the server is asked once (the license report names the token's org)
- * and the answer is reused for every org-bound call of this process. Undefined when there is no
- * login or the server names no org. The promise rejects when the license report request fails
- * (the failure is not cached, so a later call asks again).
+ * token records nothing, so the server is asked once and the answer is reused for every org-bound
+ * call of this process. The one caller is the `--proxy` path, whose env token is the proxy:exec
+ * token `rdc auth token` mints, so the question is the token's own introspection (proxy:exec),
+ * never the license report: that one needs license:read, which a proxy token never carries.
+ * Undefined when there is no login, the token is inactive or the server names no org. The promise
+ * rejects when the request fails (the failure is not cached, so a later call asks again).
  */
 export function resolveLoginOrgId(): Promise<string | undefined> {
   const key = loginKeyOf();
   if (key === undefined) return Promise.resolve(undefined);
   const state = getSubscriptionTokenState();
-  if (state.kind === "ready" && state.token.orgId) return Promise.resolve(state.token.orgId);
+  if (state.kind === 'ready' && state.token.orgId) return Promise.resolve(state.token.orgId);
   let known = loginOrgIds.get(key);
   if (!known) {
-    known = fetchSubscriptionLicenseReportOrThrow().then((report) => {
-      // The report read the token again: when the login changed between the two reads, the org
+    known = accountServerFetch<{ active: boolean; orgId?: string }>(PROXY_INTROSPECT_PATH, {
+      method: 'POST',
+      // `self: true` introspects the bearer; the route still requires a non-empty `token`.
+      body: { token: 'self', self: true },
+    }).then((answer) => {
+      // The request read the token again: when the login changed between the two reads, the org
       // belongs to the new token, so it is not kept under this key and the new login is asked.
-      if (loginKeyOf() === key) return report?.orgId;
+      if (loginKeyOf() === key) return answer.active ? answer.orgId : undefined;
       loginOrgIds.delete(key);
       return resolveLoginOrgId();
     });
@@ -114,7 +117,7 @@ export function resolveLoginOrgId(): Promise<string | undefined> {
 /** The server and token of the active login, or undefined when there is none. */
 function loginKeyOf(): string | undefined {
   const state = getSubscriptionTokenState();
-  return state.kind === "ready" ? `${state.token.serverUrl}|${state.token.token}` : undefined;
+  return state.kind === 'ready' ? `${state.token.serverUrl}|${state.token.token}` : undefined;
 }
 
 /**
@@ -135,10 +138,10 @@ export function readMachineActivationStatus(
   machine: MachineConfig,
   sshPrivateKey: string,
   remoteRenetPath?: string,
-  sharedSftp?: SFTPClient,
+  sharedSftp?: SFTPClient
 ): Promise<MachineActivationStatus | null> {
   const tokenState = getSubscriptionTokenState();
-  if (tokenState.kind !== "ready") {
+  if (tokenState.kind !== 'ready') {
     return Promise.resolve(null);
   }
 
@@ -153,7 +156,7 @@ export function readMachineActivationStatus(
       }
 
       const activation = report.machineSlots.machines.find(
-        (entry) => entry.machineId === machineId,
+        (entry) => entry.machineId === machineId
       );
       return {
         machineId,
@@ -162,18 +165,15 @@ export function readMachineActivationStatus(
         activeCount: report.machineSlots.active,
         maxCount: report.machineSlots.max,
       };
-    },
+    }
   );
 }
 
 export function readRuntimeRepoLicenseStatuses(
   machineName: string,
-  machine: MachineConfig,
+  machine: MachineConfig
 ): Promise<RuntimeRepoLicenseStatus[]> {
-  return scanRemoteLicenseStatuses(
-    machineName,
-    machine.datastore ?? DEFAULT_DATASTORE,
-  );
+  return scanRemoteLicenseStatuses(machineName, machine.datastore ?? DEFAULT_DATASTORE);
 }
 
 export function issueRepoLicense(
@@ -183,7 +183,7 @@ export function issueRepoLicense(
   params: {
     repositoryGuid: string;
     grandGuid?: string;
-    kind: "grand" | "fork";
+    kind: 'grand' | 'fork';
     requestedSizeGb: number;
     luksUuid?: string;
     storageFingerprint?: string;
@@ -191,10 +191,10 @@ export function issueRepoLicense(
     cpuCount?: number;
   },
   remoteRenetPath?: string,
-  sharedSftp?: SFTPClient,
+  sharedSftp?: SFTPClient
 ): Promise<boolean> {
   const tokenState = getSubscriptionTokenState();
-  if (tokenState.kind !== "ready") return Promise.resolve(false);
+  if (tokenState.kind !== 'ready') return Promise.resolve(false);
 
   return withSharedOrPooledSftp(
     sharedSftp,
@@ -222,26 +222,21 @@ export function issueRepoLicense(
       warnCpuCeiling(cpuCeiling);
       // The blob must land in the population renet reads for THIS datastore,
       // which is the same identity that was just stamped into the payload.
-      await writeRepoLicense(
-        machineName,
-        params.repositoryGuid,
-        license,
-        params.datastoreId,
-      );
+      await writeRepoLicense(machineName, params.repositoryGuid, license, params.datastoreId);
       return true;
-    },
+    }
   );
 }
 
 /** POST /licenses/activate-repo; a cap refusal (repository count, CPU ceiling) is rethrown with one hint line appended. */
 async function activateRepoOrHint(
-  body: Record<string, unknown>,
+  body: Record<string, unknown>
 ): Promise<{ license: unknown; cpuCeiling?: CpuCeilingStatus }> {
   try {
     return await accountServerFetch<{
       license: unknown;
       cpuCeiling?: CpuCeilingStatus;
-    }>("/account/api/v1/licenses/activate-repo", { method: "POST", body });
+    }>('/account/api/v1/licenses/activate-repo', { method: 'POST', body });
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (
@@ -250,8 +245,8 @@ async function activateRepoOrHint(
     ) {
       error.message = `${error.message}\n${t(
         code === REPOSITORY_LIMIT_REACHED
-          ? "errors.subscription.repositoryLimitHint"
-          : "errors.subscription.cpuCeilingExceededHint",
+          ? 'errors.subscription.repositoryLimitHint'
+          : 'errors.subscription.cpuCeilingExceededHint'
       )}`;
     }
     throw error;
@@ -280,7 +275,7 @@ async function readRepoLicenseInputs(
   machineName: string,
   datastore: string,
   repositoryGuid: string,
-  callerDatastoreId?: string,
+  callerDatastoreId?: string
 ): Promise<{
   luksUuid?: string;
   storageFingerprint?: string;
@@ -298,15 +293,13 @@ async function readRepoLicenseInputs(
     // A scan that throws proves no identity either: issuing from here would bind the licence to nothing, so it refuses on the same path as a scan with no entry.
     throw new RepoIdentityUnreadableError(
       repositoryGuid,
-      error instanceof Error ? error.message : String(error),
+      error instanceof Error ? error.message : String(error)
     );
   }
   // A byte-clone fork keeps its parent's GUID, and the scan walks the primary datastore and then the attached ones by name, so a replica attached beside its parent is listed after it. The first entry alone would license that fork under the parent's datastore id.
   const entry =
     scanned.find(
-      (repo) =>
-        repo.repositoryGuid === repositoryGuid &&
-        repo.datastoreId === callerDatastoreId,
+      (repo) => repo.repositoryGuid === repositoryGuid && repo.datastoreId === callerDatastoreId
     ) ?? scanned.find((repo) => repo.repositoryGuid === repositoryGuid);
   if (!entry) {
     // The scan answered and this repository is not in it. renet's scan is fail-closed: an image whose LUKS header cannot be read gets no entry rather than a fingerprint minted in place of its UUID. Issuing from here would bind the licence to no identity at all, so refuse.
@@ -336,7 +329,7 @@ function assertRepoLicenseOriginAllowed(
   repositoryGuid: string,
   currentRenewalUrl: string | undefined,
   currentSubscriptionId: string | undefined,
-  adoptOrigin: boolean,
+  adoptOrigin: boolean
 ): void {
   if (adoptOrigin || !currentRenewalUrl) return;
   const entries = [
@@ -349,8 +342,7 @@ function assertRepoLicenseOriginAllowed(
   ];
   const foreign = reposWithForeignLicenseOrigin(entries, machineName);
   if (!foreign.has(repositoryGuid)) return;
-  if (freeLicensesToAdopt(entries, foreign, machineName).has(repositoryGuid))
-    return;
+  if (freeLicensesToAdopt(entries, foreign, machineName).has(repositoryGuid)) return;
   let licenseOrigin = currentRenewalUrl;
   try {
     licenseOrigin = new URL(currentRenewalUrl).origin;
@@ -358,12 +350,12 @@ function assertRepoLicenseOriginAllowed(
     // An unparseable renewalUrl is reported as written.
   }
   throw new ValidationError(
-    t("errors.license.foreignOriginSkipped", {
+    t('errors.license.foreignOriginSkipped', {
       repo: repositoryGuid,
       machine: machineName,
       licenseOrigin,
-      configOrigin: expectedAccountServerOrigin() ?? "",
-    }),
+      configOrigin: expectedAccountServerOrigin() ?? '',
+    })
   );
 }
 
@@ -371,15 +363,13 @@ function assertRepoLicenseOriginAllowed(
 class RepoIdentityUnreadableError extends Error {
   constructor(
     readonly repositoryGuid: string,
-    scanFailure?: string,
+    scanFailure?: string
   ) {
     super(
       `Repository ${repositoryGuid} was not issued a license: the machine could not read its LUKS header, so the identity to bind the license to is unknown (an unbound license would be accepted for any image). Check the image with "rdc machine status" and "renet repository license-scan" on the machine.` +
-        (scanFailure === undefined
-          ? ""
-          : ` The license scan itself failed: ${scanFailure}`),
+        (scanFailure === undefined ? '' : ` The license scan itself failed: ${scanFailure}`)
     );
-    this.name = "RepoIdentityUnreadableError";
+    this.name = 'RepoIdentityUnreadableError';
   }
 }
 
@@ -390,7 +380,7 @@ export function refreshRepoLicenseIdentity(
   params: {
     repositoryGuid: string;
     grandGuid?: string;
-    kind: "grand" | "fork";
+    kind: 'grand' | 'fork';
     requestedSizeGb?: number;
     /**
      * The datastore identity the CALLER already resolved (the placement it just
@@ -424,10 +414,10 @@ export function refreshRepoLicenseIdentity(
     adoptOrigin?: boolean;
   },
   remoteRenetPath?: string,
-  sharedSftp?: SFTPClient,
+  sharedSftp?: SFTPClient
 ): Promise<boolean> {
   const tokenState = getSubscriptionTokenState();
-  if (tokenState.kind !== "ready") return Promise.resolve(false);
+  if (tokenState.kind !== 'ready') return Promise.resolve(false);
 
   return withSharedOrPooledSftp(
     sharedSftp,
@@ -441,7 +431,7 @@ export function refreshRepoLicenseIdentity(
           machineName,
           datastore,
           params.repositoryGuid,
-          params.datastoreId,
+          params.datastoreId
         );
       } catch (error) {
         if (!(error instanceof RepoIdentityUnreadableError)) throw error;
@@ -454,7 +444,7 @@ export function refreshRepoLicenseIdentity(
         params.repositoryGuid,
         scanned.currentRenewalUrl,
         scanned.currentSubscriptionId,
-        adoptOrigin === true,
+        adoptOrigin === true
       );
       const requestedSizeGb =
         params.requestedSizeGb ??
@@ -478,8 +468,8 @@ export function refreshRepoLicenseIdentity(
           cpuCount: scanned.cpuCount,
         },
         remoteRenetPath,
-        sftp,
+        sftp
       );
-    },
+    }
   );
 }
