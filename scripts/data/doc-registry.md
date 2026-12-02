@@ -1164,7 +1164,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/config-parity-allowlist.json | 12 | JSON value |
 | .ci/config/directive-quotes-allowlist.txt | 2 | prose only (no live entry) |
 | .ci/config/docker-npm-pin-exclusions.json | 1 | JSON value |
-| .ci/config/live-state-tables.json | 6 | JSON value |
+| .ci/config/live-state-tables.json | 9 | JSON value |
 | .ci/config/pins.json | 22 | JSON value |
 | .ci/config/prose-style-rules.json | 10 | JSON value |
 | .ci/config/retired-terms.json | 11 | JSON value |

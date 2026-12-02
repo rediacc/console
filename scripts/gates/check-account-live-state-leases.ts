@@ -25,9 +25,11 @@
  * LEASED_STATES is read statically (no import), so the gate needs no account dependencies installed.
  *
  * THE CLASS FILE is .ci/config/live-state-tables.json, `{ "entries": [ { table, column, kind, reason,
- * boundedBy? } ] }`. kind `human`: the row waits on a person (an invitee, an approver, a confirming click), so
- * nothing is lost when it waits. kind `expiry`: a client job bounded by a deadline column, which `boundedBy`
- * names and the gate checks exists. Every reason starts `BLOCKER:` and passes the shared quality validator. A
+ * boundedBy?, retriedBy? } ] }`. kind `human`: the row waits on a person (an invitee, an approver, a confirming
+ * click), so nothing is lost when it waits. kind `expiry`: a client job bounded by a deadline column, which
+ * `boundedBy` names and the gate checks exists. kind `retry`: no writer claims the row; the scheduled handler
+ * re-reads every waiting row each tick through `retriedBy` (`Class.method`), which the gate checks is reached the
+ * way a reconciler is, so a dead writer strands nothing (a VAT check waiting on VIES). Every reason starts `BLOCKER:` and passes the shared quality validator. A
  * classed column that holds a live word is refused (lease it), and an entry naming a column that is gone or no
  * longer pending is STALE. Every classed column is printed on every run. SHRINK-ONLY: CEILING below equals the
  * entry count.
@@ -80,8 +82,8 @@ export const LIVE_WORDS = [
 /** A waiting value that is either leased or classed with a reason. */
 export const PENDING_WORDS = ['pending'] as const;
 /** Shrink-only: the number of entries in the class file. Lower it as entries go; never raise it to dodge a lease. */
-export const CEILING = 6;
-const KINDS = ['human', 'expiry'] as const;
+export const CEILING = 9;
+const KINDS = ['human', 'expiry', 'retry'] as const;
 type Kind = (typeof KINDS)[number];
 
 export interface Column {
@@ -117,6 +119,8 @@ export interface ClassEntry {
   kind: Kind;
   reason: string;
   boundedBy: string | null;
+  /** kind `retry`: the `Class.method` the scheduled handler runs to re-read every waiting row. */
+  retriedBy: string | null;
 }
 
 const isNode = (v: unknown): v is Node =>
@@ -161,11 +165,37 @@ const snake = (s: string): string => s.replace(/[A-Z]/g, (m) => `_${m.toLowerCas
 /** Columns that name states the live-state words are judged on. */
 const STATE_PROPS = /^(state|status|phase)$/i;
 
-/** Every table in one schema module, with each column's value set. Pure. A shape the reader cannot follow (a `sqliteTable` whose name or columns are not inline literals, a column that is no builder call) is pushed to `unread` and never dropped silently (reviews 1c8e3f96.1 and .3). */
-export function parseTables(file: string, src: string, unread: string[] = []): Table[] {
+/** Answers the string literals of a `const <imported> = [...]` that module `source` exports, or null when it cannot follow it. */
+export type ImportResolver = (source: string, imported: string) => string[] | null;
+
+/** Every table in one schema module, with each column's value set. Pure. A shape the reader cannot follow (a `sqliteTable` whose name or columns are not inline literals, a column that is no builder call) is pushed to `unread` and never dropped silently (reviews 1c8e3f96.1 and .3). A value set imported from another module (`ADVISORY_CASE_STATES` from `@rediacc/shared/advisory`) is read through `resolveImport`; one it cannot follow stays unresolved, which is a finding. */
+export function parseTables(
+  file: string,
+  src: string,
+  unread: string[] = [],
+  resolveImport: ImportResolver = () => null
+): Table[] {
   const ast = parse(file, src);
   const arrays = new Map<string, string[]>();
   const aliases = new Map<string, Node>();
+  const imports = new Map<string, { source: string; imported: string }>();
+  for (const st of kids(ast, 'body')) {
+    if (st.type !== 'ImportDeclaration' || st.importKind === 'type') continue;
+    const source = strOf(child(st, 'source'));
+    if (!source) continue;
+    for (const sp of kids(st, 'specifiers')) {
+      if (sp.type !== 'ImportSpecifier' || sp.importKind === 'type') continue;
+      const local = nameOf(child(sp, 'local'));
+      const imported = nameOf(child(sp, 'imported')) ?? strOf(child(sp, 'imported'));
+      if (local && imported) imports.set(local, { source, imported });
+    }
+  }
+  const arrayOf = (name: string): string[] | null => {
+    const own = arrays.get(name);
+    if (own) return own;
+    const imp = imports.get(name);
+    return imp ? resolveImport(imp.source, imp.imported) : null;
+  };
   walk(ast, (n) => {
     if (n.type === 'VariableDeclarator') {
       const name = nameOf(child(n, 'id'));
@@ -194,7 +224,7 @@ export function parseTables(file: string, src: string, unread: string[] = []): T
       const inner = q?.type === 'TSParenthesizedType' ? child(q, 'typeAnnotation') : q;
       if (inner?.type === 'TSTypeQuery') {
         const ref = nameOf(child(inner, 'exprName'));
-        return ref ? (arrays.get(ref) ?? []) : [];
+        return ref ? (arrayOf(ref) ?? []) : [];
       }
     }
     if (t.type === 'TSParenthesizedType') return typeValues(child(t, 'typeAnnotation'), depth + 1);
@@ -233,7 +263,7 @@ export function parseTables(file: string, src: string, unread: string[] = []): T
       for (const p of kids(opts, 'properties')) {
         if (keyOf(p) !== 'enum') continue;
         const v = child(p, 'value');
-        values = literalArray(v) ?? (nameOf(v) ? (arrays.get(nameOf(v) as string) ?? null) : null);
+        values = literalArray(v) ?? (nameOf(v) ? arrayOf(nameOf(v) as string) : null);
       }
       if (sawType && typed.length > 0) values = [...new Set([...(values ?? []), ...typed])];
       // A value set this file cannot resolve (an enum naming an imported const, a `$type<Imported>()`) matters on a state-shaped column only: other enums and json blobs are typed the same way and hold no live word the gate looks for.
@@ -284,6 +314,79 @@ export function parseTables(file: string, src: string, unread: string[] = []): T
     return false;
   });
   return tables;
+}
+
+/**
+ * The module file an import specifier names, seen from `fromFile`: a relative path (`.js` read as its `.ts` source,
+ * or a directory's `index.ts`), or a `@rediacc/shared/<sub>` subpath read from `sharedSrc` (packages/shared/src). Any
+ * other package is not followed, so a value set it holds stays unresolved and is a finding.
+ */
+export function moduleFileFor(
+  fromFile: string,
+  source: string,
+  sharedSrc: string,
+  exists: (file: string) => boolean
+): string | null {
+  const candidates: string[] = [];
+  if (source.startsWith('.')) {
+    const base = path.resolve(path.dirname(fromFile), source).replace(/\.js$/, '');
+    candidates.push(`${base}.ts`, path.join(base, 'index.ts'));
+  } else {
+    const sub = /^@rediacc\/shared\/(.+)$/.exec(source)?.[1];
+    if (sub)
+      candidates.push(path.join(sharedSrc, `${sub}.ts`), path.join(sharedSrc, sub, 'index.ts'));
+  }
+  return candidates.find(exists) ?? null;
+}
+
+/**
+ * The string literals of the `const <name> = [...] as const` module `file` exports, followed through `export { x }
+ * from`, `export * from` and an imported-then-re-exported name, at most four hops. Null when any step cannot be
+ * followed: an unresolved set is reported, never read as empty.
+ */
+export function exportedArray(
+  file: string,
+  name: string,
+  read: (file: string) => string | null,
+  locate: (fromFile: string, source: string) => string | null,
+  depth = 0
+): string[] | null {
+  if (depth > 4) return null;
+  const src = read(file);
+  if (src === null) return null;
+  const ast = parse(file, src);
+  const follow = (source: string | null, imported: string): string[] | null => {
+    const next = source ? locate(file, source) : null;
+    return next ? exportedArray(next, imported, read, locate, depth + 1) : null;
+  };
+  const stars: string[] = [];
+  for (const st of kids(ast, 'body')) {
+    const decl = st.type === 'ExportNamedDeclaration' ? child(st, 'declaration') : st;
+    if (decl?.type === 'VariableDeclaration')
+      for (const d of kids(decl, 'declarations'))
+        if (nameOf(child(d, 'id')) === name) return literalArray(child(d, 'init'));
+    if (st.type === 'ExportNamedDeclaration' && child(st, 'source'))
+      for (const sp of kids(st, 'specifiers')) {
+        const exported = nameOf(child(sp, 'exported')) ?? strOf(child(sp, 'exported'));
+        const local = nameOf(child(sp, 'local')) ?? strOf(child(sp, 'local'));
+        if (exported === name && local) return follow(strOf(child(st, 'source')), local);
+      }
+    if (st.type === 'ImportDeclaration')
+      for (const sp of kids(st, 'specifiers'))
+        if (sp.type === 'ImportSpecifier' && nameOf(child(sp, 'local')) === name) {
+          const imported = nameOf(child(sp, 'imported')) ?? strOf(child(sp, 'imported'));
+          return imported ? follow(strOf(child(st, 'source')), imported) : null;
+        }
+    if (st.type === 'ExportAllDeclaration' && !child(st, 'exported')) {
+      const source = strOf(child(st, 'source'));
+      if (source) stars.push(source);
+    }
+  }
+  for (const source of stars) {
+    const got = follow(source, name);
+    if (got) return got;
+  }
+  return null;
 }
 
 /** LEASED_STATES as declared in lease.ts, read statically. Problems name each field it could not read. */
@@ -385,6 +488,13 @@ export function readClasses(
       problems.push(`${where}: kind "expiry" needs "boundedBy", the deadline column`);
       continue;
     }
+    const retriedBy = typeof ent.retriedBy === 'string' ? ent.retriedBy : null;
+    if (ent.kind === 'retry' && !/^\w+\.\w+$/.test(retriedBy ?? '')) {
+      problems.push(
+        `${where}: kind "retry" needs "retriedBy", the Class.method the scheduled handler runs over every waiting row`
+      );
+      continue;
+    }
     const r = blockerReason(key, ent.reason, file, 'say who or what ends the wait');
     if ('problem' in r) {
       problems.push(r.problem);
@@ -401,6 +511,7 @@ export function readClasses(
       kind: ent.kind as Kind,
       reason: r.reason,
       boundedBy,
+      retriedBy,
     });
   }
   return { problems, entries };
@@ -549,7 +660,7 @@ export function judge(
   specs: LeaseSpec[],
   classes: ClassEntry[],
   classFile: string,
-  reconciler: (spec: LeaseSpec) => ReconcilerFacts
+  reconciler: (spec: Pick<LeaseSpec, 'reconciler'>) => ReconcilerFacts
 ): Verdict {
   const v: Verdict = { unleased: [], unclassed: [], classed: [], leased: [], problems: [] };
   const byName = new Map(tables.map((t) => [t.name, t]));
@@ -592,6 +703,15 @@ export function judge(
           `${classFile}: ${key} is bounded by ${cls.boundedBy}, which ${t.name} has no column named`
         );
         continue;
+      }
+      if (cls.retriedBy) {
+        const facts = reconciler({ reconciler: cls.retriedBy });
+        if (!facts.methodSource || !facts.scheduledPath) {
+          v.problems.push(
+            `${classFile}: ${key} is retried by ${cls.retriedBy}, which ${facts.methodSource ? 'no function the scheduled handler of src/entry/cloudflare.ts reaches calls on a new instance' : 'is no method of a class under private/account/src'}, so a waiting row is never re-read`
+          );
+          continue;
+        }
       }
       v.classed.push({ table: t, column: c, entry: cls });
     }
@@ -696,7 +816,10 @@ async function purgeJobs(env) { await new JobService(db(env)).purgeExpired(); }
 async function runRetentionSweeps(env) { await Promise.allSettled([purgeJobs(env)]); }
 export default { scheduled: (c, env, ctx) => { ctx.waitUntil(runRetentionSweeps(env)); } };`;
 
-function fixtureFacts(service: string, entry: string): (s: LeaseSpec) => ReconcilerFacts {
+function fixtureFacts(
+  service: string,
+  entry: string
+): (s: Pick<LeaseSpec, 'reconciler'>) => ReconcilerFacts {
   return (s) => {
     const [cls = '', method = ''] = s.reconciler.split('.');
     const has = new RegExp(`class\\s+${cls}\\b`).test(service);
@@ -721,6 +844,7 @@ export function controls(): ControlCase[] {
     kind: 'human',
     reason: GOOD_REASON,
     boundedBy: 'expires_at',
+    retriedBy: null,
   };
   const run = (
     schema = FIX_SCHEMA,
@@ -961,6 +1085,92 @@ export function controls(): ControlCase[] {
     viaVar
   );
 
+  // An imported value set is read from the module that declares it, through `export *` and a re-exported import.
+  const modules: Record<string, string> = {
+    '/r/shared/src/advisory/index.ts': "export * from './case.js';\nexport * from './other.js';",
+    '/r/shared/src/advisory/other.ts': "export const OTHER = ['a'] as const;",
+    '/r/shared/src/advisory/case.ts':
+      "import { BASE } from './base.js';\nexport { BASE };\nexport const CASE_STATES = ['new', 'in_progress', 'fixed'] as const;",
+    '/r/shared/src/advisory/base.ts': "export const BASE = ['pending', 'done'] as const;",
+  };
+  const readFixture = (f: string): string | null => modules[f] ?? null;
+  const locateFixture = (from: string, source: string): string | null =>
+    moduleFileFor(from, source, '/r/shared/src', (f) => f in modules);
+  const resolveFixture: ImportResolver = (source, imported) => {
+    const target = locateFixture('/r/account/src/db/schema.ts', source);
+    return target ? exportedArray(target, imported, readFixture, locateFixture) : null;
+  };
+  const importedSchema = `import { CASE_STATES, BASE } from '@rediacc/shared/advisory';\n${FIX_SCHEMA}\nexport const cases = sqliteTable('cases', { state: text('state', { enum: CASE_STATES }).notNull() });\nexport const outbox = sqliteTable('outbox', { status: text('status').$type<(typeof BASE)[number]>() });`;
+  const resolved = parseTables('schema.ts', importedSchema, [], resolveFixture);
+  const casesCol = resolved.find((t) => t.name === 'cases')?.columns[0];
+  const outboxCol = resolved.find((t) => t.name === 'outbox')?.columns[0];
+  add(
+    'an enum imported from @rediacc/shared is read through export * and its live word is judged',
+    casesCol?.values?.join() === 'new,in_progress,fixed' && casesCol.unresolved !== true,
+    casesCol
+  );
+  add(
+    'a (typeof X)[number] type over an imported-then-re-exported const is read',
+    outboxCol?.values?.join() === 'pending,done',
+    outboxCol
+  );
+  const blind = parseTables('schema.ts', importedSchema);
+  add(
+    'CONTROL: without the resolver the same imported enum stays unresolved, a finding',
+    blind.find((t) => t.name === 'cases')?.columns[0]?.unresolved === true,
+    blind
+  );
+  const foreign = parseTables(
+    'schema.ts',
+    `import { CASE_STATES } from 'some-package';\nexport const f = sqliteTable('f', { state: text('state', { enum: CASE_STATES }) });`,
+    [],
+    resolveFixture
+  );
+  add(
+    'an enum imported from a package outside the workspace stays unresolved',
+    foreign[0]?.columns[0]?.unresolved === true,
+    foreign
+  );
+
+  // kind `retry`: the retrier must be a method the scheduled handler reaches.
+  const retryEntry: ClassEntry = {
+    ...invite,
+    kind: 'retry',
+    boundedBy: null,
+    retriedBy: 'JobService.purgeExpired',
+  };
+  const retried = run(FIX_SCHEMA, FIX_LEASE, [retryEntry]);
+  add(
+    'a retry entry whose retrier the scheduled handler reaches is classed',
+    clean(retried) && retried.classed[0]?.entry.kind === 'retry',
+    retried
+  );
+  const retryUnreached = run(
+    FIX_SCHEMA,
+    FIX_LEASE,
+    [retryEntry],
+    FIX_SERVICE,
+    FIX_ENTRY.replace('[purgeJobs(env)]', '[]')
+  );
+  add(
+    'a retry entry whose retrier the scheduled handler never reaches is a finding',
+    retryUnreached.problems.some((p) => p.includes('so a waiting row is never re-read')),
+    retryUnreached.problems
+  );
+  const retryGhost = run(FIX_SCHEMA, FIX_LEASE, [
+    { ...retryEntry, retriedBy: 'JobService.retryNothing' },
+  ]);
+  add(
+    'a retry entry naming no method is a finding',
+    retryGhost.problems.some((p) => p.includes('is no method of a class')),
+    retryGhost.problems
+  );
+  const retryShape = readClasses(
+    { entries: [{ table: 'a', column: 'b', kind: 'retry', reason: GOOD_REASON }] },
+    'f'
+  );
+  add('kind retry without retriedBy is refused', retryShape.problems.length === 1, retryShape);
+
   add('more class entries than the ceiling fails', ceilingProblems(7, 6, 'f').length === 1);
   add(
     'fewer class entries than the ceiling fails until it is lowered',
@@ -1040,10 +1250,18 @@ function main(): void {
     .filter((f) => /schema\.ts$/.test(f) && !f.endsWith('.d.ts'))
     .map((f) => path.join(dbDir, f));
   const unread: string[] = [];
+  // An imported value set (`ADVISORY_CASE_STATES` from `@rediacc/shared/advisory`) is read from its source module in the workspace.
+  const sharedSrc = path.resolve(import.meta.dirname, '..', '..', 'packages', 'shared', 'src');
+  const read = (f: string): string | null => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null);
+  const locate = (from: string, source: string): string | null =>
+    moduleFileFor(from, source, sharedSrc, (f) => fs.existsSync(f));
   // A file oxc cannot parse is a named problem, never a stack trace that reads as flake.
   const tables = schemaFiles.flatMap((f) => {
     try {
-      return parseTables(rel(f), fs.readFileSync(f, 'utf8'), unread);
+      return parseTables(rel(f), fs.readFileSync(f, 'utf8'), unread, (source, imported) => {
+        const target = locate(f, source);
+        return target ? exportedArray(target, imported, read, locate) : null;
+      });
     } catch (e) {
       unread.push(e instanceof Error ? e.message : String(e));
       return [];
@@ -1067,7 +1285,7 @@ function main(): void {
 
   const sources = tsFiles(srcDir);
   const entrySrc = fs.readFileSync(entryFile, 'utf8');
-  const facts = (s: LeaseSpec): ReconcilerFacts => {
+  const facts = (s: Pick<LeaseSpec, 'reconciler'>): ReconcilerFacts => {
     const [cls = '', method = ''] = s.reconciler.split('.');
     const re = new RegExp(`\\bclass\\s+${cls}\\b`);
     for (const f of sources) {
@@ -1090,7 +1308,7 @@ function main(): void {
     );
   for (const { table, column, entry } of v.classed)
     console.log(
-      `${YELLOW}!${NC} classed (${entry.kind}${entry.boundedBy ? `, bounded by ${entry.boundedBy}` : ''}): ${table.name}.${column.name} (${table.file}:${column.line})`
+      `${YELLOW}!${NC} classed (${entry.kind}${entry.boundedBy ? `, bounded by ${entry.boundedBy}` : ''}${entry.retriedBy ? `, retried by ${entry.retriedBy}` : ''}): ${table.name}.${column.name} (${table.file}:${column.line})`
     );
 
   const problems = [
@@ -1128,7 +1346,7 @@ function main(): void {
           `    ${table.name}.${column.name}  (private/account/${table.file}:${column.line})`
         );
       console.error(
-        `  Fix: when a process ends the wait, lease it in LEASED_STATES; when a person does, class it in ${classRel} as kind "human" (or "expiry" with its deadline column) with a BLOCKER reason naming who ends it, and CEILING rises with it in review.`
+        `  Fix: when a process ends the wait, lease it in LEASED_STATES; when a person does, class it in ${classRel} as kind "human" (or "expiry" with its deadline column, or "retry" with the scheduled Class.method that re-reads it) with a BLOCKER reason naming who ends it, and CEILING rises with it in review.`
       );
     }
     exitWithProblems(problems, shape);

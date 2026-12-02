@@ -39,6 +39,26 @@
       "kind": "expiry",
       "boundedBy": "expires_at",
       "reason": "BLOCKER: a CEK rotation is a two-phase client job, and ConfigService.getLiveRotation aborts a pending rotation past expires_at on read, so a client that died mid-rotation never holds the store"
+    },
+    {
+      "table": "fix_approvals",
+      "column": "status",
+      "kind": "human",
+      "boundedBy": "expires_at",
+      "reason": "BLOCKER: a fix approval waits on a team admin approving or declining the plan; every reader gates a pending row on expires_at (fix-case.service.ts views, fix-approval.service.ts request and decidable, which marks it expired), and a stale approving claim is taken over after APPROVING_STALE_MS"
+    },
+    {
+      "table": "startup_applications",
+      "column": "status",
+      "kind": "human",
+      "reason": "BLOCKER: a startup application waits on root approving or rejecting it in the admin queue (eligibility.service.ts decideStartup); no process holds it, so a lapsed writer cannot strand it and nothing shows it as working"
+    },
+    {
+      "table": "billing_profiles",
+      "column": "vat_status",
+      "kind": "retry",
+      "retriedBy": "BillingProfileService.retryPending",
+      "reason": "BLOCKER: a pending VAT status means VIES did not answer; no writer claims the row, and the hourly cron re-checks every pending profile through BillingProfileService.retryPending until VIES answers valid or invalid"
     }
   ]
 }
