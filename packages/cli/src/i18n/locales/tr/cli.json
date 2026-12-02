@@ -886,7 +886,7 @@
           "withServer": "Belirli bir hesap sunucusuna işaret eden profil oluştur."
         },
         "optionMasterPassword": "Kaynakları bir ana şifreyle şifreleyin",
-        "optionMasterPasswordFile": "Ana parolayı sormak yerine bir dosyadan okur (stdin için -)",
+        "optionMasterPasswordFile": "Ana parolayı bir dosyadan okur (stdin için -), böylece komut satırında görünmez",
         "serverKeyMissing": "Hesap sunucusu {{server}} bir şifreleme anahtarı bildirmedi. İlk başarılı istekte bulunacak.",
         "serverKeyUnreachable": "Şifreleme anahtarını senkronize etmek için hesap sunucusu {{server}}'a ulaşılamadı ({{error}}). İlk başarılı istekte bulunacak.",
         "success": "\"{{name}}\" yapılandırması başlatıldı"
@@ -1016,8 +1016,8 @@
         "sealed": "{{name}} yapılandırması işletim sistemi anahtarlığındaki bir anahtarla mühürlü (mod {{mode}}).",
         "optedOut": "{{name}} yapılandırması mühürlemeden çıkarıldı; sırları bu cihazda düz metin olarak kalır.",
         "keyLostResealed": "{{name}} yapılandırması: mühür anahtarı işletim sistemi anahtarlığında yoktu; depodan yeniden çekildi ve yeni bir anahtarla mühürlendi.",
-        "keyLostOffline": "{{name}} yapılandırması: mühür anahtarı işletim sistemi anahtarlığında yok ve depoya ulaşılamıyor. Herkese açık alanlar okunmaya devam eder; çevrim içi olunca yeniden çekip mühürlemek için `rdc config remote refresh` komutunu çalıştırın.",
-        "keyLostApiToken": "Kayıtlı hesap belirteci mühür anahtarı olmadan okunamaz; yeniden oturum açmak için `rdc subscription login` komutunu çalıştırın.",
+        "keyLostOffline": "{{name}} yapılandırması: mühür anahtarı işletim sistemi anahtarlığında yok ve depoya ulaşılamıyor. Herkese açık alanlar okunmaya devam eder; çevrim içi olunca yeniden çekip mühürlemek için `rdc vault refresh` komutunu çalıştırın.",
+        "keyLostApiToken": "Kayıtlı hesap belirteci mühür anahtarı olmadan okunamaz; yeniden oturum açmak için `rdc auth login` komutunu çalıştırın.",
         "fileStoreRefused": "{{name}} yapılandırması mühürlenmedi: REDIACC_SECRET_STORE=file anahtarları düz bir dosyada tutar, bu yüzden mühür hiçbir şeyi korumaz.",
         "localOnlyRefused": "{{name}} yapılandırması yalnızca yerel olduğundan anahtarlık mührü yoktur. `rdc config master-password set` ile koruyun.",
         "unsealedOnDisable": "{{name}} yapılandırmasının mührü kaldırıldı ve mühür anahtarı işletim sistemi anahtarlığından silindi."
@@ -1038,6 +1038,7 @@
         "promptNew": "Yeni ana parolayı girin:",
         "promptConfirm": "Ana parolayı doğrulayın:",
         "mismatch": "Parolalar eşleşmiyor.",
+        "empty": "Ana parola boş olamaz.",
         "notSet": "{{name}} yapılandırmasının ana parolası yok.",
         "alreadySet": "{{name}} yapılandırmasının zaten bir ana parolası var; değiştirmek için `rdc config master-password change` kullanın.",
         "setDone": "{{name}} yapılandırması için ana parola belirlendi.",

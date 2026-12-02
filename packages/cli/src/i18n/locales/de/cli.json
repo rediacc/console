@@ -886,7 +886,7 @@
           "withServer": "Ein Profil erstellen, das auf einen bestimmten Account-Server zeigt."
         },
         "optionMasterPassword": "Ressourcen mit einem Master-Passwort verschlüsseln",
-        "optionMasterPasswordFile": "Master-Passwort aus einer Datei lesen (oder - für stdin), statt abzufragen",
+        "optionMasterPasswordFile": "Master-Passwort aus einer Datei lesen (oder - für stdin), damit es nicht in der Befehlszeile steht",
         "serverKeyMissing": "Account-Server {{server}} hat keinen Verschlüsselungskey angekündigt. Er wird bei der ersten erfolgreichen Anfrage ermittelt.",
         "serverKeyUnreachable": "Account-Server {{server}} konnte nicht erreicht werden, um seinen Verschlüsselungskey zu synchronisieren ({{error}}). Er wird bei der ersten erfolgreichen Anfrage ermittelt.",
         "success": "Konfiguration \"{{name}}\" initialisiert"
@@ -1016,8 +1016,8 @@
         "sealed": "Konfiguration {{name}} ist mit einem Schlüssel aus dem Schlüsselbund des Betriebssystems versiegelt (Modus {{mode}}).",
         "optedOut": "Konfiguration {{name}} ist von der Versiegelung ausgenommen; ihre Geheimnisse bleiben auf diesem Gerät im Klartext.",
         "keyLostResealed": "Konfiguration {{name}}: Der Versiegelungsschlüssel fehlte im Schlüsselbund des Betriebssystems; aus dem Speicher neu geladen und mit einem neuen Schlüssel versiegelt.",
-        "keyLostOffline": "Konfiguration {{name}}: Der Versiegelungsschlüssel fehlt im Schlüsselbund des Betriebssystems, und der Speicher ist nicht erreichbar. Öffentliche Felder sind weiter lesbar; mit `rdc config remote refresh` online neu laden und erneut versiegeln.",
-        "keyLostApiToken": "Das gespeicherte Konto-Token ist ohne den Versiegelungsschlüssel nicht lesbar; mit `rdc subscription login` erneut anmelden.",
+        "keyLostOffline": "Konfiguration {{name}}: Der Versiegelungsschlüssel fehlt im Schlüsselbund des Betriebssystems, und der Speicher ist nicht erreichbar. Öffentliche Felder sind weiter lesbar; mit `rdc vault refresh` online neu laden und erneut versiegeln.",
+        "keyLostApiToken": "Das gespeicherte Konto-Token ist ohne den Versiegelungsschlüssel nicht lesbar; mit `rdc auth login` erneut anmelden.",
         "fileStoreRefused": "Die Konfiguration {{name}} wurde nicht versiegelt: REDIACC_SECRET_STORE=file legt Schlüssel in einer einfachen Datei ab, eine Versiegelung würde also nichts schützen.",
         "localOnlyRefused": "Konfiguration {{name}} ist nur lokal und hat daher keine Versiegelung im Schlüsselbund. Mit `rdc config master-password set` schützen.",
         "unsealedOnDisable": "Die Versiegelung von Konfiguration {{name}} wurde aufgehoben, und ihr Schlüssel wurde aus dem Schlüsselbund des Betriebssystems entfernt."
@@ -1038,6 +1038,7 @@
         "promptNew": "Neues Master-Passwort eingeben:",
         "promptConfirm": "Master-Passwort bestätigen:",
         "mismatch": "Die Passwörter stimmen nicht überein.",
+        "empty": "Das Master-Passwort darf nicht leer sein.",
         "notSet": "Konfiguration {{name}} hat kein Master-Passwort.",
         "alreadySet": "Konfiguration {{name}} hat bereits ein Master-Passwort; dafür `rdc config master-password change` verwenden.",
         "setDone": "Master-Passwort für Konfiguration {{name}} gesetzt.",

@@ -886,7 +886,7 @@
           "withServer": "Créer un profil pointant vers un serveur de compte spécifique."
         },
         "optionMasterPassword": "Chiffrer les ressources avec un mot de passe principal",
-        "optionMasterPasswordFile": "Lire le mot de passe maître depuis un fichier (ou - pour stdin) au lieu de le demander",
+        "optionMasterPasswordFile": "Lire le mot de passe maître depuis un fichier (ou - pour stdin), pour qu'il reste hors de la ligne de commande",
         "serverKeyMissing": "Le serveur de compte {{server}} n'a pas annoncé de clé de chiffrement. Elle sera découverte à la première requête réussie.",
         "serverKeyUnreachable": "Impossible de contacter le serveur de compte {{server}} pour synchroniser sa clé de chiffrement ({{error}}). Elle sera découverte à la première requête réussie.",
         "success": "Configuration \"{{name}}\" initialisée"
@@ -1016,8 +1016,8 @@
         "sealed": "La configuration {{name}} est scellée avec une clé du trousseau du système (mode {{mode}}).",
         "optedOut": "La configuration {{name}} est exclue du scellement ; ses secrets restent en clair sur cet appareil.",
         "keyLostResealed": "Configuration {{name}} : sa clé de scellement manquait dans le trousseau du système ; elle a été récupérée depuis le stockage et scellée avec une nouvelle clé.",
-        "keyLostOffline": "Configuration {{name}} : sa clé de scellement manque dans le trousseau du système et le stockage est injoignable. Les champs publics restent lisibles ; lancez `rdc config remote refresh` une fois en ligne pour la récupérer et la sceller de nouveau.",
-        "keyLostApiToken": "Le jeton de compte enregistré est illisible sans la clé de scellement ; lancez `rdc subscription login` pour vous reconnecter.",
+        "keyLostOffline": "Configuration {{name}} : sa clé de scellement manque dans le trousseau du système et le stockage est injoignable. Les champs publics restent lisibles ; lancez `rdc vault refresh` une fois en ligne pour la récupérer et la sceller de nouveau.",
+        "keyLostApiToken": "Le jeton de compte enregistré est illisible sans la clé de scellement ; lancez `rdc auth login` pour vous reconnecter.",
         "fileStoreRefused": "La configuration {{name}} n'a pas été scellée : REDIACC_SECRET_STORE=file conserve les clés dans un simple fichier, un scellement ne protégerait donc rien.",
         "localOnlyRefused": "La configuration {{name}} est locale uniquement et n'a donc pas de scellement par trousseau. Protégez-la avec `rdc config master-password set`.",
         "unsealedOnDisable": "La configuration {{name}} a été descellée et sa clé de scellement a été retirée du trousseau du système."
@@ -1038,6 +1038,7 @@
         "promptNew": "Saisissez le nouveau mot de passe maître :",
         "promptConfirm": "Confirmez le mot de passe maître :",
         "mismatch": "Les mots de passe ne correspondent pas.",
+        "empty": "Le mot de passe maître ne peut pas être vide.",
         "notSet": "La configuration {{name}} n'a pas de mot de passe maître.",
         "alreadySet": "La configuration {{name}} a déjà un mot de passe maître ; utilisez `rdc config master-password change`.",
         "setDone": "Mot de passe maître défini pour la configuration {{name}}.",

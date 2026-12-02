@@ -886,7 +886,7 @@
           "withServer": "特定のアカウントサーバーを指すプロファイルを作成する"
         },
         "optionMasterPassword": "マスターパスワードでリソースを暗号化する",
-        "optionMasterPasswordFile": "プロンプトの代わりに、マスターパスワードをファイルから読み取ります (- で stdin)",
+        "optionMasterPasswordFile": "マスターパスワードをファイル (- で stdin) から読み取り、コマンドラインに残さないようにします",
         "serverKeyMissing": "アカウントサーバー {{server}} は暗号化キーを通知しませんでした。最初のリクエストが成功した時点で検出されます。",
         "serverKeyUnreachable": "アカウントサーバー {{server}} に接続できず、暗号化キーを同期できませんでした（{{error}}）。最初のリクエストが成功した時点で検出されます。",
         "success": "設定 \"{{name}}\" が初期化されました"
@@ -1016,8 +1016,8 @@
         "sealed": "設定 {{name}} は OS のキーリングのキーで封印されています (モード {{mode}})。",
         "optedOut": "設定 {{name}} は封印の対象外です。機密情報はこのデバイス上で平文のままです。",
         "keyLostResealed": "設定 {{name}}: 封印キーが OS のキーリングにありませんでした。ストアから再取得し、新しいキーで封印しました。",
-        "keyLostOffline": "設定 {{name}}: 封印キーが OS のキーリングになく、ストアにも接続できません。公開フィールドは引き続き読めます。オンラインになったら `rdc config remote refresh` を実行して再取得と再封印を行ってください。",
-        "keyLostApiToken": "保存済みのアカウントトークンは封印キーがないと読めません。`rdc subscription login` を実行して再度サインインしてください。",
+        "keyLostOffline": "設定 {{name}}: 封印キーが OS のキーリングになく、ストアにも接続できません。公開フィールドは引き続き読めます。オンラインになったら `rdc vault refresh` を実行して再取得と再封印を行ってください。",
+        "keyLostApiToken": "保存済みのアカウントトークンは封印キーがないと読めません。`rdc auth login` を実行して再度サインインしてください。",
         "fileStoreRefused": "設定 {{name}} は封印しませんでした。REDIACC_SECRET_STORE=file ではキーが通常のファイルに保存されるため、封印しても何も守れないためです。",
         "localOnlyRefused": "設定 {{name}} はローカル専用のため、キーリングによる封印はありません。`rdc config master-password set` で保護してください。",
         "unsealedOnDisable": "設定 {{name}} の封印を解除し、その封印キーを OS のキーリングから削除しました。"
@@ -1038,6 +1038,7 @@
         "promptNew": "新しいマスターパスワードを入力してください:",
         "promptConfirm": "マスターパスワードをもう一度入力してください:",
         "mismatch": "パスワードが一致しません。",
+        "empty": "マスターパスワードを空にすることはできません。",
         "notSet": "設定 {{name}} にはマスターパスワードがありません。",
         "alreadySet": "設定 {{name}} にはすでにマスターパスワードがあります。変更するには `rdc config master-password change` を使ってください。",
         "setDone": "設定 {{name}} のマスターパスワードを設定しました。",

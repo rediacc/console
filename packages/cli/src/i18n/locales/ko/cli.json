@@ -886,7 +886,7 @@
           "withServer": "특정 계정 서버를 가리키는 프로필을 생성합니다."
         },
         "optionMasterPassword": "마스터 비밀번호로 리소스를 암호화합니다",
-        "optionMasterPasswordFile": "프롬프트 대신 파일에서 마스터 비밀번호를 읽습니다 (-이면 stdin)",
+        "optionMasterPasswordFile": "마스터 비밀번호를 파일(-이면 stdin)에서 읽어 명령줄에 남지 않게 합니다",
         "serverKeyMissing": "계정 서버 {{server}}가 암호화 키를 알리지 않았습니다. 첫 번째 요청이 성공하면 검색됩니다.",
         "serverKeyUnreachable": "계정 서버 {{server}}에 연결할 수 없어 암호화 키를 동기화하지 못했습니다 ({{error}}). 첫 번째 요청이 성공하면 검색됩니다.",
         "success": "설정 \"{{name}}\" 초기화 완료"
@@ -1016,8 +1016,8 @@
         "sealed": "구성 {{name}}은(는) OS 키링의 키로 봉인되어 있습니다 (모드 {{mode}}).",
         "optedOut": "구성 {{name}}은(는) 봉인에서 제외되어 있으며, 비밀 정보가 이 기기에 평문으로 남아 있습니다.",
         "keyLostResealed": "구성 {{name}}: 봉인 키가 OS 키링에 없어 저장소에서 다시 가져온 뒤 새 키로 봉인했습니다.",
-        "keyLostOffline": "구성 {{name}}: 봉인 키가 OS 키링에 없고 저장소에도 연결할 수 없습니다. 공개 필드는 계속 읽을 수 있습니다. 온라인이 되면 `rdc config remote refresh`를 실행해 다시 가져오고 봉인하세요.",
-        "keyLostApiToken": "저장된 계정 토큰은 봉인 키 없이는 읽을 수 없습니다. `rdc subscription login`을 실행해 다시 로그인하세요.",
+        "keyLostOffline": "구성 {{name}}: 봉인 키가 OS 키링에 없고 저장소에도 연결할 수 없습니다. 공개 필드는 계속 읽을 수 있습니다. 온라인이 되면 `rdc vault refresh`를 실행해 다시 가져오고 봉인하세요.",
+        "keyLostApiToken": "저장된 계정 토큰은 봉인 키 없이는 읽을 수 없습니다. `rdc auth login`을 실행해 다시 로그인하세요.",
         "fileStoreRefused": "구성 {{name}}은(는) 봉인하지 않았습니다. REDIACC_SECRET_STORE=file은 키를 일반 파일에 보관하므로 봉인해도 보호되는 것이 없습니다.",
         "localOnlyRefused": "구성 {{name}}은(는) 로컬 전용이라 키링 봉인이 없습니다. `rdc config master-password set`으로 보호하세요.",
         "unsealedOnDisable": "구성 {{name}}의 봉인을 해제했고, 봉인 키를 OS 키링에서 삭제했습니다."
@@ -1038,6 +1038,7 @@
         "promptNew": "새 마스터 비밀번호를 입력하세요:",
         "promptConfirm": "마스터 비밀번호를 다시 입력하세요:",
         "mismatch": "비밀번호가 일치하지 않습니다.",
+        "empty": "마스터 비밀번호는 비워 둘 수 없습니다.",
         "notSet": "구성 {{name}}에는 마스터 비밀번호가 없습니다.",
         "alreadySet": "구성 {{name}}에는 이미 마스터 비밀번호가 있습니다. 변경하려면 `rdc config master-password change`를 사용하세요.",
         "setDone": "구성 {{name}}의 마스터 비밀번호를 설정했습니다.",

@@ -886,7 +886,7 @@
           "withServer": "Crea un profilo puntato a un account server specifico."
         },
         "optionMasterPassword": "Cifra le risorse con una password principale",
-        "optionMasterPasswordFile": "Leggi la password principale da un file (o - per stdin) invece di chiederla",
+        "optionMasterPasswordFile": "Leggi la password principale da un file (o - per stdin), così non compare nella riga di comando",
         "serverKeyMissing": "Il server account {{server}} non ha annunciato una chiave di cifratura. Verrà scoperta alla prima richiesta riuscita.",
         "serverKeyUnreachable": "Impossibile contattare il server account {{server}} per sincronizzare la sua chiave di cifratura ({{error}}). Verrà scoperta alla prima richiesta riuscita.",
         "success": "Configurazione \"{{name}}\" inizializzata"
@@ -1016,8 +1016,8 @@
         "sealed": "La configurazione {{name}} è sigillata con una chiave del portachiavi del sistema (modalità {{mode}}).",
         "optedOut": "La configurazione {{name}} è esclusa dal sigillo; i suoi segreti restano in chiaro su questo dispositivo.",
         "keyLostResealed": "Configurazione {{name}}: la sua chiave di sigillo mancava nel portachiavi del sistema; è stata riscaricata dall'archivio e sigillata con una chiave nuova.",
-        "keyLostOffline": "Configurazione {{name}}: la sua chiave di sigillo manca nel portachiavi del sistema e l'archivio non è raggiungibile. I campi pubblici restano leggibili; esegui `rdc config remote refresh` una volta online per riscaricarla e sigillarla di nuovo.",
-        "keyLostApiToken": "Il token dell'account salvato non è leggibile senza la chiave di sigillo; esegui `rdc subscription login` per accedere di nuovo.",
+        "keyLostOffline": "Configurazione {{name}}: la sua chiave di sigillo manca nel portachiavi del sistema e l'archivio non è raggiungibile. I campi pubblici restano leggibili; esegui `rdc vault refresh` una volta online per riscaricarla e sigillarla di nuovo.",
+        "keyLostApiToken": "Il token dell'account salvato non è leggibile senza la chiave di sigillo; esegui `rdc auth login` per accedere di nuovo.",
         "fileStoreRefused": "La configurazione {{name}} non è stata sigillata: REDIACC_SECRET_STORE=file conserva le chiavi in un normale file, quindi il sigillo non proteggerebbe nulla.",
         "localOnlyRefused": "La configurazione {{name}} è solo locale, quindi non ha un sigillo nel portachiavi. Proteggila con `rdc config master-password set`.",
         "unsealedOnDisable": "La configurazione {{name}} è stata dissigillata e la sua chiave di sigillo è stata rimossa dal portachiavi del sistema."
@@ -1038,6 +1038,7 @@
         "promptNew": "Inserisci la nuova password principale:",
         "promptConfirm": "Conferma la password principale:",
         "mismatch": "Le password non coincidono.",
+        "empty": "La password principale non può essere vuota.",
         "notSet": "La configurazione {{name}} non ha una password principale.",
         "alreadySet": "La configurazione {{name}} ha già una password principale; usa `rdc config master-password change`.",
         "setDone": "Password principale impostata per la configurazione {{name}}.",

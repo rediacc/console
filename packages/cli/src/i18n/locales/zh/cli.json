@@ -886,7 +886,7 @@
           "withServer": "创建一个指向特定账户服务器的配置文件。"
         },
         "optionMasterPassword": "使用主密码加密资源",
-        "optionMasterPasswordFile": "从文件读取主密码（- 表示 stdin），而不是提示输入",
+        "optionMasterPasswordFile": "从文件读取主密码（- 表示 stdin），使其不出现在命令行中",
         "serverKeyMissing": "账户服务器 {{server}} 未公布加密密钥。将在首次成功请求时发现。",
         "serverKeyUnreachable": "无法连接账户服务器 {{server}} 以同步其加密密钥（{{error}}）。将在首次成功请求时发现。",
         "success": "配置 \"{{name}}\" 已初始化"
@@ -1016,8 +1016,8 @@
         "sealed": "配置 {{name}} 已用系统密钥环中的密钥加封（模式 {{mode}}）。",
         "optedOut": "配置 {{name}} 已退出加封；其机密在此设备上以明文保存。",
         "keyLostResealed": "配置 {{name}}：系统密钥环中缺少其加封密钥；已从存储重新拉取，并用新密钥重新加封。",
-        "keyLostOffline": "配置 {{name}}：系统密钥环中缺少其加封密钥，且无法连接存储。公开字段仍可读取；联网后运行 `rdc config remote refresh` 以重新拉取并重新加封。",
-        "keyLostApiToken": "没有加封密钥就无法读取已保存的账户令牌；请运行 `rdc subscription login` 重新登录。",
+        "keyLostOffline": "配置 {{name}}：系统密钥环中缺少其加封密钥，且无法连接存储。公开字段仍可读取；联网后运行 `rdc vault refresh` 以重新拉取并重新加封。",
+        "keyLostApiToken": "没有加封密钥就无法读取已保存的账户令牌；请运行 `rdc auth login` 重新登录。",
         "fileStoreRefused": "配置 {{name}} 未加封：REDIACC_SECRET_STORE=file 会把密钥保存在普通文件中，加封起不到任何保护作用。",
         "localOnlyRefused": "配置 {{name}} 仅限本地，因此没有密钥环加封。请用 `rdc config master-password set` 保护它。",
         "unsealedOnDisable": "配置 {{name}} 已解除加封，其加封密钥已从系统密钥环中删除。"
@@ -1038,6 +1038,7 @@
         "promptNew": "请输入新的主密码：",
         "promptConfirm": "请再次输入主密码以确认：",
         "mismatch": "两次输入的密码不一致。",
+        "empty": "主密码不能为空。",
         "notSet": "配置 {{name}} 没有主密码。",
         "alreadySet": "配置 {{name}} 已有主密码；请使用 `rdc config master-password change`。",
         "setDone": "已为配置 {{name}} 设置主密码。",
