@@ -886,6 +886,7 @@
           "withServer": "特定のアカウントサーバーを指すプロファイルを作成する"
         },
         "optionMasterPassword": "マスターパスワードでリソースを暗号化する",
+        "optionMasterPasswordFile": "プロンプトの代わりに、マスターパスワードをファイルから読み取ります (- で stdin)",
         "serverKeyMissing": "アカウントサーバー {{server}} は暗号化キーを通知しませんでした。最初のリクエストが成功した時点で検出されます。",
         "serverKeyUnreachable": "アカウントサーバー {{server}} に接続できず、暗号化キーを同期できませんでした（{{error}}）。最初のリクエストが成功した時点で検出されます。",
         "success": "設定 \"{{name}}\" が初期化されました"
@@ -1000,7 +1001,49 @@
         "summaryDryRun": "設定 \"{{from}}\" からマシン \"{{machine}}\" の変更が {{count}} 件コピーされます。"
       },
       "seal": {
-        "fileStoreRefused": "設定 {{name}} は封印しませんでした。REDIACC_SECRET_STORE=file ではキーが通常のファイルに保存されるため、封印しても何も守れないためです。"
+        "descriptionShort": "設定がディスク上でどのように封印されるかを表示または変更します",
+        "description": "リモート保存を有効にした設定は、既定で封印されます。機密情報は OS のキーリングに保管されたランダムなキーで暗号化されてディスクに置かれ、その上にマスターパスワードを重ねることもできます。サブコマンド: status、on、off。",
+        "status": {
+          "descriptionShort": "設定の封印モードを表示します"
+        },
+        "on": {
+          "descriptionShort": "リモート保存を有効にした設定を OS のキーリングのキーで封印します"
+        },
+        "off": {
+          "descriptionShort": "設定を封印の対象から外し、機密情報を平文のまま保持します"
+        },
+        "statusLine": "設定 {{name}}: {{mode}}",
+        "sealed": "設定 {{name}} は OS のキーリングのキーで封印されています (モード {{mode}})。",
+        "optedOut": "設定 {{name}} は封印の対象外です。機密情報はこのデバイス上で平文のままです。",
+        "keyLostResealed": "設定 {{name}}: 封印キーが OS のキーリングにありませんでした。ストアから再取得し、新しいキーで封印しました。",
+        "keyLostOffline": "設定 {{name}}: 封印キーが OS のキーリングになく、ストアにも接続できません。公開フィールドは引き続き読めます。オンラインになったら `rdc config remote refresh` を実行して再取得と再封印を行ってください。",
+        "keyLostApiToken": "保存済みのアカウントトークンは封印キーがないと読めません。`rdc subscription login` を実行して再度サインインしてください。",
+        "fileStoreRefused": "設定 {{name}} は封印しませんでした。REDIACC_SECRET_STORE=file ではキーが通常のファイルに保存されるため、封印しても何も守れないためです。",
+        "localOnlyRefused": "設定 {{name}} はローカル専用のため、キーリングによる封印はありません。`rdc config master-password set` で保護してください。",
+        "unsealedOnDisable": "設定 {{name}} の封印を解除し、その封印キーを OS のキーリングから削除しました。"
+      },
+      "masterPassword": {
+        "descriptionShort": "設定のマスターパスワードを設定、変更、削除します",
+        "description": "設定の機密情報をマスターパスワードで保護します。リモート保存を有効にした設定では、キーリングによる封印の上にパスワードが重なります。パスワードはプロンプト (2 回入力)、--password-file、またはパスが - のときは stdin から読み取ります。",
+        "set": {
+          "descriptionShort": "設定にマスターパスワードを設定します"
+        },
+        "change": {
+          "descriptionShort": "設定のマスターパスワードを変更します"
+        },
+        "remove": {
+          "descriptionShort": "設定からマスターパスワードを削除します"
+        },
+        "optionPasswordFile": "パスワードをファイルから読み取ります。パスが - の場合は stdin から読み取ります",
+        "promptNew": "新しいマスターパスワードを入力してください:",
+        "promptConfirm": "マスターパスワードをもう一度入力してください:",
+        "mismatch": "パスワードが一致しません。",
+        "notSet": "設定 {{name}} にはマスターパスワードがありません。",
+        "alreadySet": "設定 {{name}} にはすでにマスターパスワードがあります。変更するには `rdc config master-password change` を使ってください。",
+        "setDone": "設定 {{name}} のマスターパスワードを設定しました。",
+        "changed": "設定 {{name}} のマスターパスワードを変更しました。",
+        "removed": "設定 {{name}} からマスターパスワードを削除しました。",
+        "removeNeedsYes": "ローカル設定 {{name}} のマスターパスワードを削除すると、機密情報が平文になります。確認するには --yes を付けて再実行してください。"
       }
     },
     "credits": {
@@ -4208,7 +4251,8 @@
       "leaveDeclined": "プレビュー {{name}} は終了しませんでした: サーバーを元に戻す操作が確認されませんでした。",
       "machineNotTouched": "{{machine}} はプレビュー {{name}} の renet 上にありません。",
       "machineUnnamed": "プレビュー {{name}} は有効ですが、この呼び出しは設定内のマシンを指定していません（\"{{machine}}\"）。置き換える renet を記録できなかったため、何も置き換えていません。"
-    }
+    },
+    "sealKeyLost": "設定 {{name}} の封印キーが OS のキーリングにありません。"
   },
   "feedback": {
     "ambiguousId": "\"{{id}}\" で始まるレポートが複数あります。ID をもう少し長く指定してください。",

@@ -886,6 +886,7 @@
           "withServer": "Belirli bir hesap sunucusuna işaret eden profil oluştur."
         },
         "optionMasterPassword": "Kaynakları bir ana şifreyle şifreleyin",
+        "optionMasterPasswordFile": "Ana parolayı sormak yerine bir dosyadan okur (stdin için -)",
         "serverKeyMissing": "Hesap sunucusu {{server}} bir şifreleme anahtarı bildirmedi. İlk başarılı istekte bulunacak.",
         "serverKeyUnreachable": "Şifreleme anahtarını senkronize etmek için hesap sunucusu {{server}}'a ulaşılamadı ({{error}}). İlk başarılı istekte bulunacak.",
         "success": "\"{{name}}\" yapılandırması başlatıldı"
@@ -1000,7 +1001,49 @@
         "summaryDryRun": "\"{{machine}}\" makinesi için \"{{from}}\" yapılandırmasından {{count}} değişiklik kopyalanacak."
       },
       "seal": {
-        "fileStoreRefused": "{{name}} yapılandırması mühürlenmedi: REDIACC_SECRET_STORE=file anahtarları düz bir dosyada tutar, bu yüzden mühür hiçbir şeyi korumaz."
+        "descriptionShort": "Bir yapılandırmanın diskte nasıl mühürlendiğini gösterir veya değiştirir",
+        "description": "Uzak depolaması açık bir yapılandırma varsayılan olarak mühürlüdür: sırları, işletim sistemi anahtarlığında tutulan rastgele bir anahtarla şifrelenerek diske yazılır ve üzerine bir ana parola eklenebilir. Alt komutlar: status, on, off.",
+        "status": {
+          "descriptionShort": "Bir yapılandırmanın mühür modunu gösterir"
+        },
+        "on": {
+          "descriptionShort": "Uzak depolaması açık bir yapılandırmayı işletim sistemi anahtarlığındaki bir anahtarla mühürler"
+        },
+        "off": {
+          "descriptionShort": "Bir yapılandırmayı mühürlemeden çıkarır ve sırlarını düz metin olarak tutar"
+        },
+        "statusLine": "{{name}} yapılandırması: {{mode}}",
+        "sealed": "{{name}} yapılandırması işletim sistemi anahtarlığındaki bir anahtarla mühürlü (mod {{mode}}).",
+        "optedOut": "{{name}} yapılandırması mühürlemeden çıkarıldı; sırları bu cihazda düz metin olarak kalır.",
+        "keyLostResealed": "{{name}} yapılandırması: mühür anahtarı işletim sistemi anahtarlığında yoktu; depodan yeniden çekildi ve yeni bir anahtarla mühürlendi.",
+        "keyLostOffline": "{{name}} yapılandırması: mühür anahtarı işletim sistemi anahtarlığında yok ve depoya ulaşılamıyor. Herkese açık alanlar okunmaya devam eder; çevrim içi olunca yeniden çekip mühürlemek için `rdc config remote refresh` komutunu çalıştırın.",
+        "keyLostApiToken": "Kayıtlı hesap belirteci mühür anahtarı olmadan okunamaz; yeniden oturum açmak için `rdc subscription login` komutunu çalıştırın.",
+        "fileStoreRefused": "{{name}} yapılandırması mühürlenmedi: REDIACC_SECRET_STORE=file anahtarları düz bir dosyada tutar, bu yüzden mühür hiçbir şeyi korumaz.",
+        "localOnlyRefused": "{{name}} yapılandırması yalnızca yerel olduğundan anahtarlık mührü yoktur. `rdc config master-password set` ile koruyun.",
+        "unsealedOnDisable": "{{name}} yapılandırmasının mührü kaldırıldı ve mühür anahtarı işletim sistemi anahtarlığından silindi."
+      },
+      "masterPassword": {
+        "descriptionShort": "Bir yapılandırmanın ana parolasını belirler, değiştirir veya kaldırır",
+        "description": "Bir yapılandırmanın sırlarını ana parolayla korur. Uzak depolaması açık bir yapılandırmada parola, anahtarlık mührünün üzerine eklenir. Parola bir istemden (iki kez girilir), --password-file ile veya yol - ise stdin'den okunur.",
+        "set": {
+          "descriptionShort": "Bir yapılandırmaya ana parola belirler"
+        },
+        "change": {
+          "descriptionShort": "Bir yapılandırmanın ana parolasını değiştirir"
+        },
+        "remove": {
+          "descriptionShort": "Bir yapılandırmanın ana parolasını kaldırır"
+        },
+        "optionPasswordFile": "Parolayı bir dosyadan okur; yol - ise stdin'den okur",
+        "promptNew": "Yeni ana parolayı girin:",
+        "promptConfirm": "Ana parolayı doğrulayın:",
+        "mismatch": "Parolalar eşleşmiyor.",
+        "notSet": "{{name}} yapılandırmasının ana parolası yok.",
+        "alreadySet": "{{name}} yapılandırmasının zaten bir ana parolası var; değiştirmek için `rdc config master-password change` kullanın.",
+        "setDone": "{{name}} yapılandırması için ana parola belirlendi.",
+        "changed": "{{name}} yapılandırmasının ana parolası değiştirildi.",
+        "removed": "{{name}} yapılandırmasının ana parolası kaldırıldı.",
+        "removeNeedsYes": "{{name}} yerel yapılandırmasının ana parolası kaldırılırsa sırları düz metin olarak kalır. Onaylamak için komutu --yes ile yeniden çalıştırın."
       }
     },
     "credits": {
@@ -4208,7 +4251,8 @@
       "leaveDeclined": "{{name}} önizlemesinden çıkılmadı: sunucuların geri alınması onaylanmadı.",
       "machineNotTouched": "{{machine}}, {{name}} önizlemesinin renet'inde değil.",
       "machineUnnamed": "{{name}} önizlemesi etkin ve bu çağrı yapılandırmadaki hiçbir makineyi belirtmiyor (\"{{machine}}\"); bu yüzden değiştirilecek renet kaydedilemedi. Hiçbir şey değiştirilmedi."
-    }
+    },
+    "sealKeyLost": "{{name}} yapılandırmasının mühür anahtarı işletim sistemi anahtarlığında yok."
   },
   "feedback": {
     "ambiguousId": "Birden fazla rapor \"{{id}}\" ile başlıyor; kimliğin daha fazlasını girin.",

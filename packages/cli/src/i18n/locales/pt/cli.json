@@ -886,6 +886,7 @@
           "withServer": "Cria um perfil apontado para um account server específico."
         },
         "optionMasterPassword": "Encriptar recursos com uma palavra-passe mestra",
+        "optionMasterPasswordFile": "Ler a senha mestra de um arquivo (ou - para stdin) em vez de perguntar",
         "serverKeyMissing": "O servidor de conta {{server}} não anunciou uma chave de encriptação. Será descoberta no primeiro pedido bem-sucedido.",
         "serverKeyUnreachable": "Não foi possível contactar o servidor de conta {{server}} para sincronizar a sua chave de encriptação ({{error}}). Será descoberta no primeiro pedido bem-sucedido.",
         "success": "Configuração \"{{name}}\" inicializada"
@@ -1000,7 +1001,49 @@
         "summaryDryRun": "{{count}} alterações seriam copiadas para a máquina \"{{machine}}\" a partir da configuração \"{{from}}\"."
       },
       "seal": {
-        "fileStoreRefused": "A configuração {{name}} não foi selada: REDIACC_SECRET_STORE=file guarda as chaves num arquivo comum, então a selagem não protegeria nada."
+        "descriptionShort": "Mostrar ou alterar como uma configuração é selada no disco",
+        "description": "Uma configuração com armazenamento remoto é selada por padrão: seus segredos são cifrados no disco com uma chave aleatória guardada no chaveiro do sistema, e uma senha mestra pode ser somada por cima. Subcomandos: status, on, off.",
+        "status": {
+          "descriptionShort": "Mostrar o modo de selagem de uma configuração"
+        },
+        "on": {
+          "descriptionShort": "Selar uma configuração com armazenamento remoto com uma chave do chaveiro do sistema"
+        },
+        "off": {
+          "descriptionShort": "Excluir uma configuração da selagem e manter seus segredos em texto simples"
+        },
+        "statusLine": "Configuração {{name}}: {{mode}}",
+        "sealed": "A configuração {{name}} está selada com uma chave do chaveiro do sistema (modo {{mode}}).",
+        "optedOut": "A configuração {{name}} está excluída da selagem; seus segredos ficam em texto simples neste dispositivo.",
+        "keyLostResealed": "Configuração {{name}}: a chave de selagem estava ausente do chaveiro do sistema; foi baixada de novo do armazenamento e selada com uma chave nova.",
+        "keyLostOffline": "Configuração {{name}}: a chave de selagem está ausente do chaveiro do sistema e o armazenamento está inacessível. Os campos públicos continuam legíveis; execute `rdc config remote refresh` quando estiver online para baixá-la e selá-la de novo.",
+        "keyLostApiToken": "O token de conta salvo não pode ser lido sem a chave de selagem; execute `rdc subscription login` para entrar de novo.",
+        "fileStoreRefused": "A configuração {{name}} não foi selada: REDIACC_SECRET_STORE=file guarda as chaves num arquivo comum, então a selagem não protegeria nada.",
+        "localOnlyRefused": "A configuração {{name}} é apenas local, então não tem selagem no chaveiro. Proteja-a com `rdc config master-password set`.",
+        "unsealedOnDisable": "A configuração {{name}} foi desselada e sua chave de selagem foi removida do chaveiro do sistema."
+      },
+      "masterPassword": {
+        "descriptionShort": "Definir, alterar ou remover a senha mestra de uma configuração",
+        "description": "Protege os segredos de uma configuração com uma senha mestra. Em uma configuração com armazenamento remoto, a senha se soma à selagem do chaveiro. A senha é lida de um prompt (digitada duas vezes), de --password-file ou de stdin quando o caminho é -.",
+        "set": {
+          "descriptionShort": "Definir uma senha mestra em uma configuração"
+        },
+        "change": {
+          "descriptionShort": "Alterar a senha mestra de uma configuração"
+        },
+        "remove": {
+          "descriptionShort": "Remover a senha mestra de uma configuração"
+        },
+        "optionPasswordFile": "Ler a senha de um arquivo, ou de stdin quando o caminho é -",
+        "promptNew": "Digite a nova senha mestra:",
+        "promptConfirm": "Confirme a senha mestra:",
+        "mismatch": "As senhas não coincidem.",
+        "notSet": "A configuração {{name}} não tem senha mestra.",
+        "alreadySet": "A configuração {{name}} já tem uma senha mestra; use `rdc config master-password change`.",
+        "setDone": "Senha mestra definida para a configuração {{name}}.",
+        "changed": "Senha mestra alterada para a configuração {{name}}.",
+        "removed": "Senha mestra removida da configuração {{name}}.",
+        "removeNeedsYes": "Remover a senha mestra da configuração local {{name}} deixa seus segredos em texto simples. Execute de novo com --yes para confirmar."
       }
     },
     "credits": {
@@ -4208,7 +4251,8 @@
       "leaveDeclined": "Não se saiu da pré-visualização {{name}}: a devolução dos servidores não foi confirmada.",
       "machineNotTouched": "{{machine}} não está no renet da pré-visualização {{name}}.",
       "machineUnnamed": "A pré-visualização {{name}} está ativa e esta chamada não indica nenhuma máquina da configuração (\"{{machine}}\"), por isso não foi possível registar o renet que seria substituído. Nada foi substituído."
-    }
+    },
+    "sealKeyLost": "A chave de selagem da configuração {{name}} está ausente do chaveiro do sistema."
   },
   "feedback": {
     "ambiguousId": "Mais de um relatório começa com \"{{id}}\"; informe mais caracteres do ID.",

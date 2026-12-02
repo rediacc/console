@@ -886,6 +886,7 @@
           "withServer": "Ein Profil erstellen, das auf einen bestimmten Account-Server zeigt."
         },
         "optionMasterPassword": "Ressourcen mit einem Master-Passwort verschlüsseln",
+        "optionMasterPasswordFile": "Master-Passwort aus einer Datei lesen (oder - für stdin), statt abzufragen",
         "serverKeyMissing": "Account-Server {{server}} hat keinen Verschlüsselungskey angekündigt. Er wird bei der ersten erfolgreichen Anfrage ermittelt.",
         "serverKeyUnreachable": "Account-Server {{server}} konnte nicht erreicht werden, um seinen Verschlüsselungskey zu synchronisieren ({{error}}). Er wird bei der ersten erfolgreichen Anfrage ermittelt.",
         "success": "Konfiguration \"{{name}}\" initialisiert"
@@ -1000,7 +1001,49 @@
         "summaryDryRun": "{{count}} Änderungen für Maschine \"{{machine}}\" aus Konfiguration \"{{from}}\" würden übernommen."
       },
       "seal": {
-        "fileStoreRefused": "Die Konfiguration {{name}} wurde nicht versiegelt: REDIACC_SECRET_STORE=file legt Schlüssel in einer einfachen Datei ab, eine Versiegelung würde also nichts schützen."
+        "descriptionShort": "Anzeigen oder ändern, wie eine Konfiguration auf dem Datenträger versiegelt ist",
+        "description": "Eine Konfiguration mit aktiviertem Remote-Speicher ist standardmäßig versiegelt: Ihre Geheimnisse liegen verschlüsselt auf dem Datenträger, geschützt durch einen zufälligen Schlüssel im Schlüsselbund des Betriebssystems, optional zusätzlich durch ein Master-Passwort. Unterbefehle: status, on, off.",
+        "status": {
+          "descriptionShort": "Den Versiegelungsmodus einer Konfiguration anzeigen"
+        },
+        "on": {
+          "descriptionShort": "Eine Remote-Konfiguration mit einem Schlüssel aus dem Schlüsselbund des Betriebssystems versiegeln"
+        },
+        "off": {
+          "descriptionShort": "Eine Konfiguration von der Versiegelung ausnehmen und ihre Geheimnisse im Klartext belassen"
+        },
+        "statusLine": "Konfiguration {{name}}: {{mode}}",
+        "sealed": "Konfiguration {{name}} ist mit einem Schlüssel aus dem Schlüsselbund des Betriebssystems versiegelt (Modus {{mode}}).",
+        "optedOut": "Konfiguration {{name}} ist von der Versiegelung ausgenommen; ihre Geheimnisse bleiben auf diesem Gerät im Klartext.",
+        "keyLostResealed": "Konfiguration {{name}}: Der Versiegelungsschlüssel fehlte im Schlüsselbund des Betriebssystems; aus dem Speicher neu geladen und mit einem neuen Schlüssel versiegelt.",
+        "keyLostOffline": "Konfiguration {{name}}: Der Versiegelungsschlüssel fehlt im Schlüsselbund des Betriebssystems, und der Speicher ist nicht erreichbar. Öffentliche Felder sind weiter lesbar; mit `rdc config remote refresh` online neu laden und erneut versiegeln.",
+        "keyLostApiToken": "Das gespeicherte Konto-Token ist ohne den Versiegelungsschlüssel nicht lesbar; mit `rdc subscription login` erneut anmelden.",
+        "fileStoreRefused": "Die Konfiguration {{name}} wurde nicht versiegelt: REDIACC_SECRET_STORE=file legt Schlüssel in einer einfachen Datei ab, eine Versiegelung würde also nichts schützen.",
+        "localOnlyRefused": "Konfiguration {{name}} ist nur lokal und hat daher keine Versiegelung im Schlüsselbund. Mit `rdc config master-password set` schützen.",
+        "unsealedOnDisable": "Die Versiegelung von Konfiguration {{name}} wurde aufgehoben, und ihr Schlüssel wurde aus dem Schlüsselbund des Betriebssystems entfernt."
+      },
+      "masterPassword": {
+        "descriptionShort": "Master-Passwort einer Konfiguration setzen, ändern oder entfernen",
+        "description": "Schützt die Geheimnisse einer Konfiguration mit einem Master-Passwort. Bei einer Remote-Konfiguration kommt das Passwort zusätzlich zur Versiegelung im Schlüsselbund hinzu. Das Passwort wird per Eingabeaufforderung (zweimal), mit --password-file oder von stdin gelesen, wenn der Pfad - lautet.",
+        "set": {
+          "descriptionShort": "Master-Passwort für eine Konfiguration setzen"
+        },
+        "change": {
+          "descriptionShort": "Master-Passwort einer Konfiguration ändern"
+        },
+        "remove": {
+          "descriptionShort": "Master-Passwort einer Konfiguration entfernen"
+        },
+        "optionPasswordFile": "Passwort aus einer Datei lesen, bei dem Pfad - von stdin",
+        "promptNew": "Neues Master-Passwort eingeben:",
+        "promptConfirm": "Master-Passwort bestätigen:",
+        "mismatch": "Die Passwörter stimmen nicht überein.",
+        "notSet": "Konfiguration {{name}} hat kein Master-Passwort.",
+        "alreadySet": "Konfiguration {{name}} hat bereits ein Master-Passwort; dafür `rdc config master-password change` verwenden.",
+        "setDone": "Master-Passwort für Konfiguration {{name}} gesetzt.",
+        "changed": "Master-Passwort von Konfiguration {{name}} geändert.",
+        "removed": "Master-Passwort von Konfiguration {{name}} entfernt.",
+        "removeNeedsYes": "Wird das Master-Passwort der lokalen Konfiguration {{name}} entfernt, liegen ihre Geheimnisse im Klartext vor. Zur Bestätigung erneut mit --yes ausführen."
       }
     },
     "credits": {
@@ -4208,7 +4251,8 @@
       "leaveDeclined": "Vorschau {{name}} nicht verlassen: Das Zurückwechseln der Server wurde nicht bestätigt.",
       "machineNotTouched": "{{machine}} nutzt nicht das renet der Vorschau {{name}}.",
       "machineUnnamed": "Vorschau {{name}} ist aktiv, und dieser Aufruf nennt keine Konfigurationsmaschine (\"{{machine}}\"), daher ließ sich das zu ersetzende renet nicht festhalten. Es wurde nichts ersetzt."
-    }
+    },
+    "sealKeyLost": "Der Versiegelungsschlüssel von Konfiguration {{name}} fehlt im Schlüsselbund des Betriebssystems."
   },
   "feedback": {
     "ambiguousId": "Mehr als ein Bericht beginnt mit \"{{id}}\"; gib mehr von der ID an.",

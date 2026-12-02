@@ -886,6 +886,7 @@
           "withServer": "创建一个指向特定账户服务器的配置文件。"
         },
         "optionMasterPassword": "使用主密码加密资源",
+        "optionMasterPasswordFile": "从文件读取主密码（- 表示 stdin），而不是提示输入",
         "serverKeyMissing": "账户服务器 {{server}} 未公布加密密钥。将在首次成功请求时发现。",
         "serverKeyUnreachable": "无法连接账户服务器 {{server}} 以同步其加密密钥（{{error}}）。将在首次成功请求时发现。",
         "success": "配置 \"{{name}}\" 已初始化"
@@ -1000,7 +1001,49 @@
         "summaryDryRun": "将从配置 \"{{from}}\" 为机器 \"{{machine}}\" 复制 {{count}} 项变更。"
       },
       "seal": {
-        "fileStoreRefused": "配置 {{name}} 未加封：REDIACC_SECRET_STORE=file 会把密钥保存在普通文件中，加封起不到任何保护作用。"
+        "descriptionShort": "显示或更改配置在磁盘上的加封方式",
+        "description": "启用远程存储的配置默认会加封：其机密以系统密钥环中保存的随机密钥加密后写入磁盘，还可以在其上叠加主密码。子命令：status、on、off。",
+        "status": {
+          "descriptionShort": "显示配置的加封模式"
+        },
+        "on": {
+          "descriptionShort": "用系统密钥环中的密钥为启用远程存储的配置加封"
+        },
+        "off": {
+          "descriptionShort": "让配置退出加封，其机密以明文保存"
+        },
+        "statusLine": "配置 {{name}}：{{mode}}",
+        "sealed": "配置 {{name}} 已用系统密钥环中的密钥加封（模式 {{mode}}）。",
+        "optedOut": "配置 {{name}} 已退出加封；其机密在此设备上以明文保存。",
+        "keyLostResealed": "配置 {{name}}：系统密钥环中缺少其加封密钥；已从存储重新拉取，并用新密钥重新加封。",
+        "keyLostOffline": "配置 {{name}}：系统密钥环中缺少其加封密钥，且无法连接存储。公开字段仍可读取；联网后运行 `rdc config remote refresh` 以重新拉取并重新加封。",
+        "keyLostApiToken": "没有加封密钥就无法读取已保存的账户令牌；请运行 `rdc subscription login` 重新登录。",
+        "fileStoreRefused": "配置 {{name}} 未加封：REDIACC_SECRET_STORE=file 会把密钥保存在普通文件中，加封起不到任何保护作用。",
+        "localOnlyRefused": "配置 {{name}} 仅限本地，因此没有密钥环加封。请用 `rdc config master-password set` 保护它。",
+        "unsealedOnDisable": "配置 {{name}} 已解除加封，其加封密钥已从系统密钥环中删除。"
+      },
+      "masterPassword": {
+        "descriptionShort": "设置、更改或移除配置的主密码",
+        "description": "用主密码保护配置的机密。对启用远程存储的配置，密码叠加在密钥环加封之上。密码通过提示（输入两次）、--password-file 读取，路径为 - 时则从 stdin 读取。",
+        "set": {
+          "descriptionShort": "为配置设置主密码"
+        },
+        "change": {
+          "descriptionShort": "更改配置的主密码"
+        },
+        "remove": {
+          "descriptionShort": "移除配置的主密码"
+        },
+        "optionPasswordFile": "从文件读取密码；路径为 - 时从 stdin 读取",
+        "promptNew": "请输入新的主密码：",
+        "promptConfirm": "请再次输入主密码以确认：",
+        "mismatch": "两次输入的密码不一致。",
+        "notSet": "配置 {{name}} 没有主密码。",
+        "alreadySet": "配置 {{name}} 已有主密码；请使用 `rdc config master-password change`。",
+        "setDone": "已为配置 {{name}} 设置主密码。",
+        "changed": "已更改配置 {{name}} 的主密码。",
+        "removed": "已移除配置 {{name}} 的主密码。",
+        "removeNeedsYes": "移除本地配置 {{name}} 的主密码后，其机密将以明文保存。请加上 --yes 重新运行以确认。"
       }
     },
     "credits": {
@@ -4208,7 +4251,8 @@
       "leaveDeclined": "未退出预览 {{name}}：未确认切回服务器。",
       "machineNotTouched": "{{machine}} 不在预览 {{name}} 的 renet 上。",
       "machineUnnamed": "预览 {{name}} 已启用，但此次调用没有指定配置中的机器（\"{{machine}}\"），因此无法记录将被替换的 renet。未替换任何内容。"
-    }
+    },
+    "sealKeyLost": "系统密钥环中缺少配置 {{name}} 的加封密钥。"
   },
   "feedback": {
     "ambiguousId": "有多份报告以 \"{{id}}\" 开头;请提供更长的 ID。",

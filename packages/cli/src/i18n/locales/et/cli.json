@@ -886,6 +886,7 @@
           "withServer": "Loo profiil, mis viitab kindlale kontoserverile."
         },
         "optionMasterPassword": "Krüpteeri ressursid peaparooliga",
+        "optionMasterPasswordFile": "Loeb ülemparooli failist (või - korral stdin-ist) küsimise asemel",
         "serverKeyMissing": "Kontoserver {{server}} ei teatanud krüptovõtmest. See avastatakse esimese õnnestunud päringu käigus.",
         "serverKeyUnreachable": "Kontoserveriga {{server}} ei saanud ühendust, et sünkroonida selle krüptovõtit ({{error}}). See avastatakse esimese õnnestunud päringu käigus.",
         "success": "Konfiguratsioon \"{{name}}\" lähtestatud"
@@ -1000,7 +1001,49 @@
         "summaryDryRun": "Masina \"{{machine}}\" jaoks kopeeritaks konfiguratsioonist \"{{from}}\" {{count}} muudatust."
       },
       "seal": {
-        "fileStoreRefused": "Konfiguratsiooni {{name}} ei pitseeritud: REDIACC_SECRET_STORE=file hoiab võtmeid tavalises failis, seega ei kaitseks pitsat mitte midagi."
+        "descriptionShort": "Näitab või muudab, kuidas konfiguratsioon kettal pitseeritakse",
+        "description": "Kaugsalvestusega konfiguratsioon on vaikimisi pitseeritud: selle saladused krüpteeritakse kettal juhusliku võtmega, mida hoitakse operatsioonisüsteemi võtmehoidlas, ja selle peale saab lisada ülemparooli. Alamkäsud: status, on, off.",
+        "status": {
+          "descriptionShort": "Näitab konfiguratsiooni pitseerimisrežiimi"
+        },
+        "on": {
+          "descriptionShort": "Pitseerib kaugsalvestusega konfiguratsiooni operatsioonisüsteemi võtmehoidla võtmega"
+        },
+        "off": {
+          "descriptionShort": "Jätab konfiguratsiooni pitseerimisest välja ja hoiab selle saladusi lihttekstina"
+        },
+        "statusLine": "Konfiguratsioon {{name}}: {{mode}}",
+        "sealed": "Konfiguratsioon {{name}} on pitseeritud operatsioonisüsteemi võtmehoidla võtmega (režiim {{mode}}).",
+        "optedOut": "Konfiguratsioon {{name}} on pitseerimisest välja jäetud; selle saladused jäävad sellesse seadmesse lihttekstina.",
+        "keyLostResealed": "Konfiguratsioon {{name}}: pitseerimisvõti puudus operatsioonisüsteemi võtmehoidlast; andmed tõmmati salvestusest uuesti ja pitseeriti uue võtmega.",
+        "keyLostOffline": "Konfiguratsioon {{name}}: pitseerimisvõti puudub operatsioonisüsteemi võtmehoidlast ja salvestus pole kättesaadav. Avalikud väljad on endiselt loetavad; kui oled ühenduses, käivita `rdc config remote refresh`, et andmed uuesti tõmmata ja pitseerida.",
+        "keyLostApiToken": "Salvestatud konto tunnust ei saa ilma pitseerimisvõtmeta lugeda; uuesti sisselogimiseks käivita `rdc subscription login`.",
+        "fileStoreRefused": "Konfiguratsiooni {{name}} ei pitseeritud: REDIACC_SECRET_STORE=file hoiab võtmeid tavalises failis, seega ei kaitseks pitsat mitte midagi.",
+        "localOnlyRefused": "Konfiguratsioon {{name}} on ainult kohalik, seega pole sellel võtmehoidla pitserit. Kaitse seda käsuga `rdc config master-password set`.",
+        "unsealedOnDisable": "Konfiguratsiooni {{name}} pitser eemaldati ja selle pitseerimisvõti kustutati operatsioonisüsteemi võtmehoidlast."
+      },
+      "masterPassword": {
+        "descriptionShort": "Määrab, muudab või eemaldab konfiguratsiooni ülemparooli",
+        "description": "Kaitseb konfiguratsiooni saladusi ülemparooliga. Kaugsalvestusega konfiguratsioonil lisandub parool võtmehoidla pitsatile. Parool loetakse küsimusest (sisestatakse kaks korda), valikuga --password-file või stdin-ist, kui tee on -.",
+        "set": {
+          "descriptionShort": "Määrab konfiguratsioonile ülemparooli"
+        },
+        "change": {
+          "descriptionShort": "Muudab konfiguratsiooni ülemparooli"
+        },
+        "remove": {
+          "descriptionShort": "Eemaldab konfiguratsiooni ülemparooli"
+        },
+        "optionPasswordFile": "Loeb parooli failist või stdin-ist, kui tee on -",
+        "promptNew": "Sisesta uus ülemparool:",
+        "promptConfirm": "Kinnita ülemparool:",
+        "mismatch": "Paroolid ei kattu.",
+        "notSet": "Konfiguratsioonil {{name}} pole ülemparooli.",
+        "alreadySet": "Konfiguratsioonil {{name}} on ülemparool juba olemas; kasuta käsku `rdc config master-password change`.",
+        "setDone": "Konfiguratsiooni {{name}} ülemparool on määratud.",
+        "changed": "Konfiguratsiooni {{name}} ülemparool on muudetud.",
+        "removed": "Konfiguratsiooni {{name}} ülemparool on eemaldatud.",
+        "removeNeedsYes": "Kohaliku konfiguratsiooni {{name}} ülemparooli eemaldamisel jäävad selle saladused lihttekstina. Kinnitamiseks käivita käsk uuesti valikuga --yes."
       }
     },
     "credits": {
@@ -4208,7 +4251,8 @@
       "leaveDeclined": "Eelvaatest {{name}} ei lahutud: serverite tagasilülitamist ei kinnitatud.",
       "machineNotTouched": "{{machine}} ei ole eelvaate {{name}} renet'is.",
       "machineUnnamed": "Eelvaade {{name}} on aktiivne ja see kutse ei nimeta ühtegi konfiguratsiooni masinat (\"{{machine}}\"), seega ei saanud asendatavat renet'i salvestada. Midagi ei asendatud."
-    }
+    },
+    "sealKeyLost": "Konfiguratsiooni {{name}} pitseerimisvõti puudub operatsioonisüsteemi võtmehoidlast."
   },
   "feedback": {
     "ambiguousId": "Rohkem kui üks aruanne algab tekstiga \"{{id}}\"; anna ID-st rohkem.",

@@ -250,6 +250,7 @@
         "descriptionShort": "Create a new named config file",
         "description": "Create a new named config file",
         "optionMasterPassword": "Encrypt resources with a master password",
+        "optionMasterPasswordFile": "Read the master password from a file (or - for stdin) instead of prompting",
         "alreadyExists": "Config \"{{name}}\" already exists",
         "success": "Config \"{{name}}\" initialized",
         "bareForm": "The default config is created automatically; use 'config init <name>' for a named config, or pass a flag (--ssh-key, --server, ...) to set an option on the default.",
@@ -510,7 +511,49 @@
         "summaryDryRun": "{{count}} changes would be copied for machine \"{{machine}}\" from config \"{{from}}\"."
       },
       "seal": {
-        "fileStoreRefused": "Config {{name}} was not sealed: REDIACC_SECRET_STORE=file keeps keys in a plain file, so a seal would protect nothing."
+        "descriptionShort": "Show or change how a config is sealed on disk",
+        "description": "A remote-enabled config is sealed by default: its secrets are encrypted on disk under a random key held in the OS keyring, and a master password can be stacked on top. Subcommands: status, on, off.",
+        "status": {
+          "descriptionShort": "Show the seal mode of a config"
+        },
+        "on": {
+          "descriptionShort": "Seal a remote-enabled config under an OS keyring key"
+        },
+        "off": {
+          "descriptionShort": "Opt a config out of sealing and keep its secrets in plaintext"
+        },
+        "statusLine": "Config {{name}}: {{mode}}",
+        "sealed": "Config {{name}} is sealed under an OS keyring key (mode {{mode}}).",
+        "optedOut": "Config {{name}} is opted out of sealing; its secrets stay in plaintext on this device.",
+        "keyLostResealed": "Config {{name}}: its seal key was missing from the OS keyring; re-pulled from the store and sealed under a new key.",
+        "keyLostOffline": "Config {{name}}: its seal key is missing from the OS keyring and the store is unreachable. Public fields still read; run `rdc config remote refresh` once online to re-pull and re-seal.",
+        "keyLostApiToken": "The saved account token cannot be read without the seal key; run `rdc subscription login` to sign in again.",
+        "fileStoreRefused": "Config {{name}} was not sealed: REDIACC_SECRET_STORE=file keeps keys in a plain file, so a seal would protect nothing.",
+        "localOnlyRefused": "Config {{name}} is local-only, so it has no keyring seal. Protect it with `rdc config master-password set`.",
+        "unsealedOnDisable": "Config {{name}} was unsealed and its seal key was removed from the OS keyring."
+      },
+      "masterPassword": {
+        "descriptionShort": "Set, change or remove the master password of a config",
+        "description": "Protect a config's secrets with a master password. On a remote-enabled config the password stacks on top of the keyring seal. The password comes from a prompt (entered twice), from --password-file, or from stdin when the path is -.",
+        "set": {
+          "descriptionShort": "Set a master password on a config"
+        },
+        "change": {
+          "descriptionShort": "Change the master password of a config"
+        },
+        "remove": {
+          "descriptionShort": "Remove the master password from a config"
+        },
+        "optionPasswordFile": "Read the password from a file, or from stdin when the path is -",
+        "promptNew": "Enter the new master password:",
+        "promptConfirm": "Confirm the master password:",
+        "mismatch": "The passwords do not match.",
+        "notSet": "Config {{name}} has no master password.",
+        "alreadySet": "Config {{name}} already has a master password; use `rdc config master-password change`.",
+        "setDone": "Master password set for config {{name}}.",
+        "changed": "Master password changed for config {{name}}.",
+        "removed": "Master password removed from config {{name}}.",
+        "removeNeedsYes": "Removing the master password of local config {{name}} leaves its secrets in plaintext. Run it again with --yes to confirm."
       }
     },
     "machine": {
@@ -4157,7 +4200,8 @@
       "leaveDeclined": "Preview {{name}} was not left: switching the servers back was not confirmed.",
       "machineNotTouched": "{{machine}} is not on the renet of preview {{name}}.",
       "machineUnnamed": "Preview {{name}} is active and this call names no config machine (\"{{machine}}\"), so the renet it would replace could not be recorded. Nothing was replaced."
-    }
+    },
+    "sealKeyLost": "The seal key of config {{name}} is missing from the OS keyring."
   },
   "feedback": {
     "ambiguousId": "More than one report starts with \"{{id}}\"; give more of the id.",

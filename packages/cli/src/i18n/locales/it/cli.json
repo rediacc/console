@@ -886,6 +886,7 @@
           "withServer": "Crea un profilo puntato a un account server specifico."
         },
         "optionMasterPassword": "Cifra le risorse con una password principale",
+        "optionMasterPasswordFile": "Leggi la password principale da un file (o - per stdin) invece di chiederla",
         "serverKeyMissing": "Il server account {{server}} non ha annunciato una chiave di cifratura. Verrà scoperta alla prima richiesta riuscita.",
         "serverKeyUnreachable": "Impossibile contattare il server account {{server}} per sincronizzare la sua chiave di cifratura ({{error}}). Verrà scoperta alla prima richiesta riuscita.",
         "success": "Configurazione \"{{name}}\" inizializzata"
@@ -1000,7 +1001,49 @@
         "summaryDryRun": "Verrebbero copiate {{count}} modifiche per la macchina \"{{machine}}\" dalla configurazione \"{{from}}\"."
       },
       "seal": {
-        "fileStoreRefused": "La configurazione {{name}} non è stata sigillata: REDIACC_SECRET_STORE=file conserva le chiavi in un normale file, quindi il sigillo non proteggerebbe nulla."
+        "descriptionShort": "Mostra o cambia come una configurazione è sigillata su disco",
+        "description": "Una configurazione con archivio remoto è sigillata per impostazione predefinita: i suoi segreti sono cifrati su disco con una chiave casuale custodita nel portachiavi del sistema, e sopra si può aggiungere una password principale. Sottocomandi: status, on, off.",
+        "status": {
+          "descriptionShort": "Mostra la modalità di sigillo di una configurazione"
+        },
+        "on": {
+          "descriptionShort": "Sigilla una configurazione con archivio remoto con una chiave del portachiavi del sistema"
+        },
+        "off": {
+          "descriptionShort": "Escludi una configurazione dal sigillo e lascia i suoi segreti in chiaro"
+        },
+        "statusLine": "Configurazione {{name}}: {{mode}}",
+        "sealed": "La configurazione {{name}} è sigillata con una chiave del portachiavi del sistema (modalità {{mode}}).",
+        "optedOut": "La configurazione {{name}} è esclusa dal sigillo; i suoi segreti restano in chiaro su questo dispositivo.",
+        "keyLostResealed": "Configurazione {{name}}: la sua chiave di sigillo mancava nel portachiavi del sistema; è stata riscaricata dall'archivio e sigillata con una chiave nuova.",
+        "keyLostOffline": "Configurazione {{name}}: la sua chiave di sigillo manca nel portachiavi del sistema e l'archivio non è raggiungibile. I campi pubblici restano leggibili; esegui `rdc config remote refresh` una volta online per riscaricarla e sigillarla di nuovo.",
+        "keyLostApiToken": "Il token dell'account salvato non è leggibile senza la chiave di sigillo; esegui `rdc subscription login` per accedere di nuovo.",
+        "fileStoreRefused": "La configurazione {{name}} non è stata sigillata: REDIACC_SECRET_STORE=file conserva le chiavi in un normale file, quindi il sigillo non proteggerebbe nulla.",
+        "localOnlyRefused": "La configurazione {{name}} è solo locale, quindi non ha un sigillo nel portachiavi. Proteggila con `rdc config master-password set`.",
+        "unsealedOnDisable": "La configurazione {{name}} è stata dissigillata e la sua chiave di sigillo è stata rimossa dal portachiavi del sistema."
+      },
+      "masterPassword": {
+        "descriptionShort": "Imposta, cambia o rimuovi la password principale di una configurazione",
+        "description": "Protegge i segreti di una configurazione con una password principale. Su una configurazione con archivio remoto la password si somma al sigillo del portachiavi. La password viene letta da un prompt (inserita due volte), da --password-file o da stdin quando il percorso è -.",
+        "set": {
+          "descriptionShort": "Imposta una password principale per una configurazione"
+        },
+        "change": {
+          "descriptionShort": "Cambia la password principale di una configurazione"
+        },
+        "remove": {
+          "descriptionShort": "Rimuovi la password principale da una configurazione"
+        },
+        "optionPasswordFile": "Leggi la password da un file, o da stdin quando il percorso è -",
+        "promptNew": "Inserisci la nuova password principale:",
+        "promptConfirm": "Conferma la password principale:",
+        "mismatch": "Le password non coincidono.",
+        "notSet": "La configurazione {{name}} non ha una password principale.",
+        "alreadySet": "La configurazione {{name}} ha già una password principale; usa `rdc config master-password change`.",
+        "setDone": "Password principale impostata per la configurazione {{name}}.",
+        "changed": "Password principale cambiata per la configurazione {{name}}.",
+        "removed": "Password principale rimossa dalla configurazione {{name}}.",
+        "removeNeedsYes": "Rimuovere la password principale della configurazione locale {{name}} lascia i suoi segreti in chiaro. Esegui di nuovo con --yes per confermare."
       }
     },
     "credits": {
@@ -4208,7 +4251,8 @@
       "leaveDeclined": "Non si è usciti dall'anteprima {{name}}: il ritorno dei server non è stato confermato.",
       "machineNotTouched": "{{machine}} non è sul renet dell'anteprima {{name}}.",
       "machineUnnamed": "L'anteprima {{name}} è attiva e questa chiamata non indica alcuna macchina della configurazione (\"{{machine}}\"), quindi il renet da sostituire non è stato registrato. Non è stato sostituito nulla."
-    }
+    },
+    "sealKeyLost": "La chiave di sigillo della configurazione {{name}} manca nel portachiavi del sistema."
   },
   "feedback": {
     "ambiguousId": "Più di una segnalazione inizia con \"{{id}}\"; indica una parte più lunga dell'ID.",
