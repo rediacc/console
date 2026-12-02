@@ -283,7 +283,7 @@ async function undoDest(s: RunState): Promise<void> {
 
 /**
  * Restart the source control plane after a failed cutover, in the order of the in-Ceph rollback: re-attach the control datastore (forced), then an identity rewrite to its own IP (CA kept).
- * Both steps are tried even when the first fails; a phase still running reports 'running', any other failure 'failed'.
+ * Both steps are tried even when the first fails, except that a phase still running reports 'running' at once: the next step needs its result. Any other failure reports 'failed'.
  */
 async function restartSource(s: RunState): Promise<RollbackState> {
   const { control, controlDs, controlDsMount } = s.ctx;
