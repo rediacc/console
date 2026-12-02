@@ -175,16 +175,32 @@ function fromHealthFinding(raw: unknown): AgenticFinding | null {
 /**
  * The findings of one `machine health` (or `repo health`) result: the `findings` array of the command's data, each
  * mapped through the table with the producer its code belongs to. `machine` is prefixed to the subject so the same
- * repo name on two machines stays two findings.
+ * repo name on two machines stays two findings. A result with no `findings` array is not a clean machine: it throws,
+ * so the collector counts health as unchecked rather than resolving every open health finding.
  */
 export function findingsFromHealth(data: unknown, machine: string): AgenticFinding[] {
-  const list = isRecord(data) && Array.isArray(data.findings) ? data.findings : [];
+  if (!isRecord(data) || !Array.isArray(data.findings)) {
+    throw new Error(`machine health for ${machine} answered without a findings list`);
+  }
   const out: AgenticFinding[] = [];
-  for (const raw of list) {
+  for (const raw of data.findings) {
     const f = fromHealthFinding(raw);
     if (f) out.push({ ...f, subject: `${machine}: ${f.subject}` });
   }
   return out;
+}
+
+/** One machine's settled health read as its findings, or the error that leaves health unchecked. */
+function settledHealth(
+  health: PromiseSettledResult<unknown>,
+  machine: string
+): { findings: AgenticFinding[] } | { error: string } {
+  if (health.status === 'rejected') return { error: message(health.reason) };
+  try {
+    return { findings: findingsFromHealth(health.value, machine) };
+  } catch (e) {
+    return { error: message(e) };
+  }
 }
 
 /** `Exited (137) 3 minutes ago` -> 137. */
@@ -390,12 +406,13 @@ export async function collectBabysitFindings(
         producers.health(machine),
         producers.containers(machine),
       ]);
-      if (health.status === 'fulfilled') {
-        // A health finding's code decides its source: backup.* codes of machine health stay `health`.
-        for (const f of findingsFromHealth(health.value, machine)) add(f.source, [f]);
-      } else {
+      // A health finding's code decides its source: backup.* codes of machine health stay `health`.
+      const read = settledHealth(health, machine);
+      if ('error' in read) {
         failed.add('health');
-        failures.push({ source: 'health', machine, error: message(health.reason) });
+        failures.push({ source: 'health', machine, error: read.error });
+      } else {
+        for (const f of read.findings) add(f.source, [f]);
       }
       if (containers.status === 'fulfilled') {
         add('forensics', findingsFromContainers(containers.value, machine));

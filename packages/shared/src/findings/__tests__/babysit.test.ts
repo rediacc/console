@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  collectBabysitFindings,
   dedupeFindings,
   deriveSubjectKey,
   findingsFromBackupStreams,
@@ -40,7 +41,19 @@ describe('babysitter producers and subject HMAC', () => {
       ['health', 'backup.stale', 'm1: shop'],
     ]);
     expect(out[0]?.fix?.class).toBe('auto-safe');
-    expect(findingsFromHealth('garbage', 'm1')).toEqual([]);
+    // A result with no findings list is not a clean machine (review f83754e5.1).
+    expect(() => findingsFromHealth('garbage', 'm1')).toThrow(/without a findings list/);
+    expect(() => findingsFromHealth({ status: 'ok' }, 'm1')).toThrow(/without a findings list/);
+    expect(findingsFromHealth({ findings: [] }, 'm1')).toEqual([]);
+  });
+
+  it('counts health unchecked when machine health answers an unexpected shape', async () => {
+    const out = await collectBabysitFindings({
+      machines: async () => ['m1'],
+      health: async () => 'garbage',
+      containers: async () => [],
+    } as unknown as Parameters<typeof collectBabysitFindings>[0]);
+    expect(out.failures).toEqual([expect.objectContaining({ source: 'health', machine: 'm1' })]);
   });
 
   it('reads exited and OOM-killed containers from a listing', () => {
