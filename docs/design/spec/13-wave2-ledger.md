@@ -62,9 +62,9 @@ freshness-deferred until 2026-07-17 UTC, then DEMANDED. Bump rides the push.
     2026-07-16, superseding spec/12's separate-PR note. The verify-don't-churn method
     survived intact (the `unita` false-positive control held).
 11. **Deferred by standing rulings, unchanged from spec/12:** the family-loop migrate
-    (reflink question), #84 PSA/seccomp decision, #87 CSI staging redesign sequencing
-    with #86 worker-node mint, the 188-command tutorial re-record debt, P7's docs
-    rewrite baselines.
+    (reflink question), #84 PSA/seccomp decision, the 188-command tutorial re-record debt,
+    P7's docs rewrite baselines. The #87 CSI staging redesign has since landed as #98, and
+    the #86 worker-node mint is carried by `agent/plans/PLAN-csi-staging-redesign.md`.
 
 12. **Migrate's phase-1 delta base outlives its own prune (found during the routing
     live-verification).** After a clean `repo migrate`, the temporary phase-1 base

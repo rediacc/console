@@ -4,9 +4,11 @@
 
 Status at the P4 gate (2026-07-14). Bug numbering continues the program ledger, which stands at **87**.
 
-## EXIT-blocking — must be decided before the CSI driver ships
+## Formerly EXIT-blocking — #87 is closed by #98 and no longer blocks the CSI driver
 
 ### #87 — every dynamically provisioned CSI volume leaks its LUKS image, permanently
+**STATUS: node-side redesign LANDED as #98; the ruling below is REVERSED, kept as history.** The as-built design is spec 09 §5 (`docs/design/spec/09-csi-driver.md`, "REVERSED by #98"): `NodeStageVolume` mounts the LUKS device only at kubelet's `staging_target_path` and the canonical path is a symlink to it (`private/renet/pkg/kubecsi/node.go`), so option (b) was the design that shipped, and the "(b) REJECTED" verdict below no longer stands. The real-kubelet regression proof is the reclaim assertion in suite 15 tests 7-9b (`PLAN-csi-staging-redesign.md` boxes S1 and V1), and V1's live run is what closes the item for good.
+
 Live-proven, 100% leak rate (3/3 volumes: 3 orphaned `.img`, 3 open dm mappers, 6 live mounts, 0 reclaimed). Delete the pod + PVC and the PV stays `Released` forever; the datastore fills and never reclaims. There is no sweeper that recovers it.
 
 **Root cause is the design, not a defect in it.** spec 09 §5 prescribes staging the LUKS device at a canonical mount (`<ds-mount>/mounts/volumes/<repo>/<vol>/`) *and* bind-mounting that to kubelet's `staging_target_path`. kubelet's `UnmountDevice` refuses to call `NodeUnstageVolume` while `GetDeviceMountRefs` sees a second reference to the same device — and that second reference is

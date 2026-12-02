@@ -513,6 +513,7 @@ These three items are settled AS-BUILT: surfaced by the prescribed csi-sanity su
     context that is not mount-derivable — DEFERRED (no CLI touch, no fabricated
     node→CP channel). It rides the multi-node worker-attach design item (P4-or-later).
     Live proof of the covered halves is carried by the next fresh cluster create.
+    The residual is carried by the #86 boxes (W1 to W5, V1) of `agent/plans/PLAN-csi-staging-redesign.md`: a CSR split in which the worker keeps its key and the control plane signs only a certificate for `CN=rediacc-csi:<node>`.
 
 ## 15. Sources (research pass dated 2026-07-11)
 
