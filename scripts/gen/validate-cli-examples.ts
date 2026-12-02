@@ -21,6 +21,8 @@ import { fileURLToPath } from 'node:url';
 import { glob } from 'glob';
 // The positional-detector control runs at import and exits 1 on a failed case, so the gate proves its detector before it validates anything
 import '../__tests__/positional-cli-detector.control.ts';
+// Same for the corrected-box skip: a superseded plan box is only skipped when the sanctioned sub-line exists
+import '../__tests__/corrected-box.control.ts';
 // Curated contract examples (also parsed and gated by the contract generator;
 // validated here too so this script stays the one place that proves every `rdc …` line in the repo against the command tree)
 import { COMMAND_EXAMPLES } from '../../packages/cli/src/config/command-docs.ts';
@@ -32,6 +34,7 @@ import {
 } from '../../packages/www/scripts/lib/cli-reference-catalog.js';
 
 // Shared stale-command-path detector (commands that no longer exist)
+import { correctedCommands, findCorrectedBoxes, maskCorrectedBoxes } from '../lib/corrected-box.ts';
 import { scanShellText, scanSourceOptions, scanSourceText } from '../lib/command-path-checker.ts';
 // Shared positional-syntax detector (zero-positional commands)
 import { scanText as scanPositional } from '../lib/positional-cli-detector.ts';
@@ -749,8 +752,26 @@ async function main(): Promise<void> {
     const absPath = path.join(ROOT, relPath);
     if (!fs.existsSync(absPath)) continue;
 
-    const content = fs.readFileSync(absPath, 'utf-8');
+    let content = fs.readFileSync(absPath, 'utf-8');
     const ext = path.extname(relPath);
+
+    // A plan box corrected by a sanctioned `(corrected ASKED:<minute>Z) <form>` sub-line is skipped, and the corrected form is validated in its place.
+    if (ext === '.md') {
+      const lines = content.split(/\r?\n/);
+      for (const box of findCorrectedBoxes(lines))
+        for (const cmd of correctedCommands(box.form)) {
+          validateCommand(normaliseInvocation(cmd), relPath, box.correctedLine + 1, violations);
+          for (const hit of scanPositional(cmd))
+            violations.push({
+              file: relPath,
+              line: box.correctedLine + 1,
+              command: hit.match,
+              reason: 'positional-syntax',
+              detail: `Positional syntax for "rdc ${hit.commandPath}" — use named options instead`,
+            });
+        }
+      content = maskCorrectedBoxes(content);
+    }
 
     // Whole-file positional-syntax scan. Catches wrapped forms that the narrow per-filetype extractors miss (command substitution, inline prose, markdown list items, table cells, comments).
     scanFileForPositional(content, relPath, violations);

@@ -178,6 +178,8 @@ Operator ruling R2 of 2026-11-11 (`agent/plans/PLAN-local-first-delivery.md` Des
 
 `GitHub-only:` keeps the wait and names its kind: `CD` (only the release pipeline deploys it), `CI parity` (the proof is that CI agrees), `native-runner` (a platform no local machine has), `soak` (calendar time on a released channel) or `preview` (a per-PR preview no local deploy reproduces). `Local-route:` moves the box onto local runners, each an id of `tiers.live.local_runners`. A tag inside a later `(corrected ...)` line supersedes an earlier one, and the value of a tag is not searched for phrases.
 
+**A corrected command.** A box whose text names a command form the CLI no longer takes is corrected by an indented `(corrected ASKED:<YYYY-MM-DDTHH:MM>Z) <form>` sub-line, the form in backticks. `check:cli-examples` skips the superseded box (its line and continuation lines) and validates the corrected form instead (`scripts/lib/corrected-box.ts`); a `(corrected ...)` tag without `ASKED:<minute>Z` skips nothing.
+
 **The `Needs:` sub-line.** What a box waits for before it can start, as a third sub-line beside the two tags (`agent/plans/PLAN-push-decoupling.md` Design 3). It sits on an indented line under the box, or inside an indented `(corrected ...)` line, never on the box line, whose first 120 normalized characters are the box signature:
 
     Needs: none|bench-deploy|verified-vmcheck|pushed-head
