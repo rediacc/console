@@ -74,7 +74,7 @@ BLOCK_SQL = (
     ),
     (
         "UPDATE config_agent_grants SET revoked_at = '@NOW@', revoked_reason = 'console_blocked', "
-        "wrapped_config_key = NULL WHERE org_id = '@ORG@' AND revoked_at IS NULL;"
+        "wrapped_slice = NULL WHERE org_id = '@ORG@' AND revoked_at IS NULL;"
     ),
     (
         "DELETE FROM config_tokens WHERE agent_grant_id IN "
