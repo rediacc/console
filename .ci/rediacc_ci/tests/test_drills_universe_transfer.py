@@ -485,8 +485,59 @@ def test_cache_encryption_reads_the_mode_and_ignores_garbage() -> None:
 
 
 def test_unlink_seal_key_only_touches_a_seal_entry() -> None:
-    assert not transfer.unlink_seal_key("rediacc-drill-keyring-probe")
-    assert not transfer.unlink_seal_key("")
+    assert transfer.unlink_seal_key("rediacc-drill-keyring-probe") == ""
+    assert transfer.unlink_seal_key("") == ""
+
+
+class _Tools:
+    """A fake `subprocess.run` for keyctl and secret-tool: `held` is where the entry lives (`keyctl`, `secret-service` or nowhere)."""
+
+    def __init__(self, held: str) -> None:
+        self.held = held
+        self.calls: list[list[str]] = []
+
+    def __call__(self, argv: list[str], **_kw: object) -> subprocess.CompletedProcess:
+        self.calls.append(argv)
+        tool, verb = argv[0], argv[1]
+        if tool == "keyctl" and verb == "search":
+            out = "123\n" if self.held == "keyctl" else ""
+            return subprocess.CompletedProcess(argv, 0 if out else 1, out, "")
+        if tool == "keyctl" and verb == "unlink":
+            self.held = ""
+            return subprocess.CompletedProcess(argv, 0, "", "")
+        if tool == "secret-tool" and verb == "lookup":
+            return subprocess.CompletedProcess(argv, 0 if self.held == "secret-service" else 1)
+        if tool == "secret-tool" and verb == "clear":
+            self.held = ""
+            return subprocess.CompletedProcess(argv, 0)
+        raise AssertionError(argv)
+
+
+@pytest.mark.parametrize("held", ["keyctl", "secret-service", ""])
+def test_unlink_seal_key_finds_the_entry_where_the_cli_stored_it(
+    monkeypatch: pytest.MonkeyPatch, held: str
+) -> None:
+    """A vm:check run found the seal key in the Secret Service while the drill looked only in `@u` and got False."""
+    monkeypatch.setattr(shutil, "which", lambda tool: "/usr/bin/" + tool)
+    tools = _Tools(held)
+    key = "rdc:seal:c7237c76-9591-451e-afb7-2e93f6207f18"
+    assert transfer.unlink_seal_key(key, tools) == held
+    assert tools.held == ""
+    if held == "secret-service":
+        assert ["secret-tool", "clear", "service", "rdc-config", "account", key] in tools.calls
+    # Only the named entry: no call ever carries another description.
+    assert all(key in call or call[1] == "unlink" for call in tools.calls)
+
+
+def test_the_secret_service_name_is_the_clis_own() -> None:
+    text = (ROOT / "packages/cli/src/utils/secure-storage.ts").read_text()
+    assert "const SERVICE_NAME = '%s';" % transfer.SECRET_SERVICE_NAME in text
+
+
+def test_squash_folds_the_clis_line_wrapping() -> None:
+    wrapped = "Error: Config x was not sealed: REDIACC_SECRET_STORE=file keeps\nkeys in a plain file, so a seal would protect nothing."
+    assert transfer.squash(transfer.FILE_STORE_REFUSAL) in transfer.squash(wrapped)
+    assert transfer.FILE_STORE_REFUSAL not in wrapped
 
 
 def test_the_pinned_notice_and_refusal_are_the_clis_own_lines() -> None:
@@ -529,6 +580,9 @@ class _Recorder:
     def assert_stderr_contains(self, needle: str, desc: str) -> None:
         self.rows.append(("err", needle, self.stderr, desc))
 
+    def stderr_text(self) -> str:
+        return self.stderr
+
     def failed(self) -> list[tuple[str, str, str]]:
         bad = []
         for kind, a, b, desc in self.rows:
@@ -558,7 +612,7 @@ def test_sealed_cache_phase_passes_on_a_sealed_cache_and_a_recovery(
     t = _transfer(tmp_path, rec)
     _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:old"}})
     unlinked: list[str] = []
-    monkeypatch.setattr(transfer, "unlink_seal_key", lambda k: unlinked.append(k) or True)
+    monkeypatch.setattr(transfer, "unlink_seal_key", lambda k: unlinked.append(k) or "keyctl")
 
     def cli(_home: str, *_args: str, **_env: str) -> None:
         # The CLI re-pulls and re-seals: a new keyring id and the notice.
@@ -596,7 +650,7 @@ def test_sealed_cache_phase_fails_each_broken_claim(
     elif case == "no-notice":
         notice = ""
     _write_cache(t, body)
-    monkeypatch.setattr(transfer, "unlink_seal_key", lambda _k: True)
+    monkeypatch.setattr(transfer, "unlink_seal_key", lambda _k: "keyctl")
 
     def cli(_home: str, *_args: str, **_env: str) -> None:
         _write_cache(t, {"encryption": after})
@@ -636,6 +690,14 @@ def test_file_store_phase_passes_on_the_refusal(
     assert rec.failed() == []
     assert all(store == "file" for _args, store in seen)
     assert [args for args, _s in seen] == [("vault", "enable"), ("config", "seal")]
+
+
+def test_file_store_phase_accepts_a_wrapped_refusal(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wrapped = transfer.FILE_STORE_REFUSAL.replace("keeps keys", "keeps\nkeys")
+    rec, _seen = _file_store_run(tmp_path, monkeypatch, 2, "Error: " + wrapped)
+    assert rec.failed() == []
 
 
 def test_file_store_phase_fails_when_the_seal_is_not_refused(

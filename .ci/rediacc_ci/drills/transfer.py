@@ -21,6 +21,7 @@ import os
 import shutil
 import subprocess
 import sys
+import typing
 
 from rediacc_ci import log
 from rediacc_ci.drills import lib
@@ -37,6 +38,8 @@ FILE_STORE_REFUSAL = (
     "REDIACC_SECRET_STORE=file keeps keys in a plain file, so a seal would protect nothing."
 )
 SEAL_KEY_PREFIX = "rdc:seal:"
+# `SERVICE_NAME` of secure-storage.ts, the Secret Service attribute the seal key is stored under.
+SECRET_SERVICE_NAME = "rdc-config"
 FILE_STORE_ENV = {"REDIACC_SECRET_STORE": "file"}
 
 
@@ -65,21 +68,49 @@ def holds_key_material(raw: str, marker: str) -> str:
     return "1" if not marker or marker in raw else "0"
 
 
-def unlink_seal_key(keyring_id: str) -> bool:
-    """`keyctl unlink` of exactly the `rdc:seal:` entry named `keyring_id` from `@u`; anything else (the slot secret, the probe) is never touched. False when the entry is not there."""
-    if not keyring_id.startswith(SEAL_KEY_PREFIX) or not shutil.which("keyctl"):
-        return False
-    found = subprocess.run(
-        ["keyctl", "search", "@u", "user", keyring_id], capture_output=True, text=True, check=False
-    ).stdout.strip()
-    if not found:
-        return False
-    return (
-        subprocess.run(
-            ["keyctl", "unlink", found, "@u"], capture_output=True, check=False
-        ).returncode
-        == 0
-    )
+def squash(text: str) -> str:
+    """The text with every whitespace run as one space: the CLI wraps its stderr at a terminal width, so a line of cli.json arrives split across lines."""
+    return " ".join(text.split())
+
+
+def unlink_seal_key(keyring_id: str, run: typing.Callable[..., typing.Any] = subprocess.run) -> str:
+    """Remove exactly the `rdc:seal:` entry `keyring_id` from wherever the CLI keeps it, and name that place; "" when it is nowhere.
+
+    The CLI picks its backend (`packages/cli/src/utils/secure-storage.ts`): the Secret Service through `secret-tool` (service `rdc-config`, account `<id>`) when a session bus answers, else the kernel keyring (`keyctl`, type `user`, description `<id>`, in `@u`). Both are tried; anything else (the slot secret, the probe key) is never touched, and a removal counts only when the entry is gone afterwards."""
+    if not keyring_id.startswith(SEAL_KEY_PREFIX):
+        return ""
+    if shutil.which("keyctl"):
+        found = run(
+            ["keyctl", "search", "@u", "user", keyring_id],
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.strip()
+        if (
+            found
+            and run(["keyctl", "unlink", found, "@u"], capture_output=True, check=False).returncode
+            == 0
+        ):
+            return "keyctl"
+    if shutil.which("secret-tool"):
+        attributes = ["service", SECRET_SERVICE_NAME, "account", keyring_id]
+
+        def present() -> bool:
+            return (
+                run(
+                    ["secret-tool", "lookup", *attributes],
+                    capture_output=True,
+                    check=False,
+                    timeout=10,
+                ).returncode
+                == 0
+            )
+
+        if present():
+            run(["secret-tool", "clear", *attributes], capture_output=True, check=False, timeout=10)
+            if not present():
+                return "secret-service"
+    return ""
 
 
 def _without_secret(raw: str) -> str:
@@ -466,6 +497,11 @@ class Transfer:
             "and at the same config inside it (device 2 joined, it did not fork a new one)",
         )
 
+    def _assert_stderr_squashed(self, needle: str, desc: str) -> None:
+        """`assert_stderr_contains` with whitespace runs (the CLI's line wrapping) folded on both sides."""
+        found = squash(needle) in squash(self.d.stderr_text())
+        self.d.assert_equal("1", "1" if found else "0", desc)
+
     def _config_file(self, home: str) -> str:
         return os.path.join(home, "rediacc", "%s.json" % CONFIG_NAME)
 
@@ -502,10 +538,18 @@ class Transfer:
         )
         d.start_shim()
         d.note("server reachable again for the key-loss leg")
-        d.last_cmd = "keyctl unlink <%s> @u" % old_id
+        d.last_cmd = "remove the seal key entry <%s> (keyctl, else secret-tool)" % old_id
+        where = unlink_seal_key(old_id)
+        if not where:
+            d.note(
+                "the seal key %s is in neither the kernel keyring (@u) nor the Secret Service (rdc-config): the CLI did not store it where either backend holds it"
+                % old_id
+            )
+        else:
+            d.note("seal key removed from the %s backend" % where)
         d.assert_equal(
             "1",
-            "1" if unlink_seal_key(old_id) else "0",
+            "1" if where else "0",
             "the seal key entry is unlinked from the keyring",
         )
         # A secret read needs the key; with it gone and the store reachable the CLI re-pulls and re-seals.
@@ -518,7 +562,7 @@ class Transfer:
             REDIACC_DEFAULT_OUTPUT="table",
         )
         d.assert_exit(0, "a secret read after the key loss succeeds online")
-        d.assert_stderr_contains(
+        self._assert_stderr_squashed(
             KEY_LOST_NOTICE, "and says on stderr that the key was re-pulled and re-sealed"
         )
         new_id = str(cache_encryption(self._raw_cache(self.device1)).get("keyringId", ""))
@@ -566,7 +610,7 @@ class Transfer:
             **FILE_STORE_ENV,
         )
         d.assert_exit(2, "`config seal on` refuses with the validation exit code")
-        d.assert_stderr_contains(FILE_STORE_REFUSAL, "and names the file store as the reason")
+        self._assert_stderr_squashed(FILE_STORE_REFUSAL, "and names the file store as the reason")
         d.assert_equal(
             "plaintext",
             str(cache_encryption(self._raw_cache(self.device3)).get("mode", "plaintext")),
