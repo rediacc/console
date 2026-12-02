@@ -3057,6 +3057,54 @@ def release_local_running(root, proc="/proc"):
     return False
 
 
+# A drill (`rediacc_ci.drills.<name>`, or `.ci/rediacc_ci/drills/<name>.py` run directly) proves a live system from this checkout's tree. vm_check is left out: it has its own hold and its pinned form builds from a kept clone (`vm_check_running`).
+DRILL_MODULE_PREFIX = "rediacc_ci.drills."
+DRILL_SCRIPT_DIR = "rediacc_ci/drills/"
+DRILL_EXCLUDED = frozenset(("vm_check",))
+
+
+def argv_drill(words):
+    """True when `words` is an interpreter run (RUNNER_ARGV0) of a drill: the module after `-m`, or the first operand script, names `rediacc_ci.drills.<name>` or `rediacc_ci/drills/<name>.py` with a <name> other than DRILL_EXCLUDED. A drill named only as an argument of another program is no run."""
+    if not words or not RUNNER_ARGV0.match(os.path.basename(words[0])):
+        return False
+    rest = iter(words[1:])
+    for word in rest:
+        if word in RUNNER_VALUE_OPTS:
+            next(rest, None)
+            continue
+        if word != "-m" and word.startswith("-"):
+            continue
+        target = next(rest, "") if word == "-m" else word
+        if target.startswith(DRILL_MODULE_PREFIX):
+            name = target[len(DRILL_MODULE_PREFIX) :].split(".")[0]
+        elif DRILL_SCRIPT_DIR in target and target.endswith(".py"):
+            name = target.rsplit("/", 1)[-1][: -len(".py")]
+        else:
+            return False
+        return bool(name) and name not in DRILL_EXCLUDED
+    return False
+
+
+def drill_running(root, proc="/proc"):
+    """True when a live process of THIS checkout runs a drill (`argv_drill`): the drill reads this tree's CLI and renet code on each call, so landing a lease commit mid-run changes what it proves, as it does for a running vm:check (R20261117.6). A process of another checkout, or an unreadable /proc, reads False."""
+    try:
+        pids = [d.name for d in pathlib.Path(proc).iterdir() if d.name.isdigit()]
+    except OSError:
+        return False
+    for pid in pids:
+        try:
+            words = [
+                a.decode("utf-8", "replace")
+                for a in pathlib.Path(proc, pid, "cmdline").read_bytes().split(b"\0")
+                if a
+            ]
+        except OSError:
+            continue
+        if argv_drill(words) and _same_checkout(int(pid), root, proc):
+            return True
+    return False
+
+
 # ---- ARMED ACTIONS (agent/plans/PLAN-armed-actions.md Design 4-6, wl_armed). A held item carries a trigger and a prepared action; the stop that first sees every token hold appends the latch (`armfire`), and `armed-action-due` blocks until `--armed-start` or `--disarm`. Before the fire the hold is legitimate waiting: the unlanded-lease block and an expired deferral's demand stand down for what an arm covers, and `wake-timer` makes sure a stop will come.
 
 
@@ -3240,6 +3288,16 @@ def worktree_check(
             state_doc,
             "worktree-orphan",
             M.N_WORKTREE_RELEASE % wl_worktrees.unlanded_lines(got),
+            3,
+        )
+    elif got["unlanded"] and drill_running(root):
+        # A drill of this checkout reads its tree on each call (R20261117.6): landing now changes what it proves. The lease waits for it: reported, not blocked.
+        outq_add(
+            worklist,
+            session_id,
+            state_doc,
+            "worktree-orphan",
+            M.N_WORKTREE_DRILL % wl_worktrees.unlanded_lines(got),
             3,
         )
     elif got["unlanded"] and (
@@ -3668,6 +3726,8 @@ def _lease_hold(root):
             return "vm:check"
         if release_local_running(root):
             return "release:local"
+        if drill_running(root):
+            return "a drill"
         if staged_index_paths(root):
             return "a staged index"
         if green_receipt_on_unpushed_head(root):

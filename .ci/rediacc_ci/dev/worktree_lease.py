@@ -44,6 +44,8 @@ SEED_SLOT_WAIT_S = 120.0
 # A link is not a directory, so a `.venv/` ignore rule misses it. These stay anchored, because a linked tree reads the main checkout's info/exclude.
 EXCLUDE_LINES = ("/.ci/cache/toolchain", "/.ci/cache/bin", "/.venv")
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+# `--superseded-by <lease-sha>=pending:<lease-id>`: the commit's change waits in another live lease (R20261117.6).
+PENDING_PREFIX = "pending:"
 GITLINK_MODE = "160000"
 CONSOLE = "."
 DEFAULT_OWNER = "cli"
@@ -1256,6 +1258,11 @@ commits are landed. `--write --id <id>` exits 1 when that lease was kept.
      paths for that one tree, after the lead has shown they are already on the
      live tip or superseded there (the reason, at least 20 characters, is printed
      with the deletion). Every other rule still applies, unlanded commits included.
+  --superseded-by <lease-sha>=pending:<lease-id> --reason '<why>'  with --write --id only:
+     name an unlanded commit whose change waits in a second lease that is still live (the
+     id of another lease of this store). The Stop hook reads the commit as landed only
+     while that lease has a holder or unlanded commits, so collecting it makes the commit
+     unlanded again.
   --superseded-by <lease-sha>=<landed-sha> --reason '<why>'  with --write --id only:
      name an unlanded commit of that lease whose change already landed through
      another commit (a duplicate fix whose pick conflicts). One flag per commit, or a
@@ -2025,6 +2032,27 @@ def _resolve_superseded(world, lease_id, pairs, reason, drops=()):
         if sha in named:
             problems.append("unlanded commit %s is named twice" % sha[:SHA_SHOWN])
             continue
+        if landed.startswith(PENDING_PREFIX):
+            # R20261117.6: the change waits in a second lease that is still live. The Stop hook waives this commit only while that lease has a holder or unlanded commits, so collecting it makes this commit unlanded again.
+            waiting = landed[len(PENDING_PREFIX) :]
+            if not ID_RE.match(waiting) or waiting == lease_id or waiting not in world.records:
+                problems.append(
+                    "%s names no other lease: %s needs the id of another lease of this store"
+                    % (landed, PENDING_PREFIX)
+                )
+                continue
+            named.add(sha)
+            rows.append(
+                {
+                    "sha": sha,
+                    "landed": "",
+                    "pending": waiting,
+                    "lease": lease_id,
+                    "reason": reason,
+                    "at": datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                }
+            )
+            continue
         refused.add(sha)
         repo = world.root / key
         record = world.records.get(lease_id)
@@ -2168,8 +2196,10 @@ def run_gc(root, *, write=False, only="", discard_dirty="", superseded=(), reaso
                             "; ".join(waived),
                             discard_dirty,
                         )
-                if any(r.get("dropped") for r in recorded) and judged.lease_id == only:
-                    # Every unlanded commit of the tree is named by now, and the ledger waives a drop for the Stop hook only through a landed twin, so the dropped ones are lifted off rule 4 here.
+                if any(r.get("dropped") or r.get("pending") for r in recorded) and (
+                    judged.lease_id == only
+                ):
+                    # Every unlanded commit of the tree is named by now. The ledger waives a drop for the Stop hook only through a landed twin, and a `pending:` row only while its lease is live, so those commits are lifted off rule 4 here.
                     row = row._replace(why=[w for w in row.why if not _is_unlanded_problem(w)])
                 if row.why:
                     if recorded:
@@ -2209,7 +2239,13 @@ def run_gc(root, *, write=False, only="", discard_dirty="", superseded=(), reaso
                             row.lease_id,
                             len(kept_up),
                             "; ".join(
-                                "%s by %s" % (r["sha"][:SHA_SHOWN], r["landed"][:SHA_SHOWN])
+                                "%s by %s"
+                                % (
+                                    r["sha"][:SHA_SHOWN],
+                                    r["landed"][:SHA_SHOWN]
+                                    if r["landed"]
+                                    else PENDING_PREFIX + r["pending"],
+                                )
                                 for r in kept_up
                             )
                             + "; "

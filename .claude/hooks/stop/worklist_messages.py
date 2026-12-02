@@ -3614,6 +3614,9 @@ V_WORKTREE_UNLANDED = (
     "%s\n"
     "  Each commit lands through the lines `land` prints, and `gc` then collects the tree:\n"
     "    ./run.sh worktree gc --write --id <id>\n"
+    "  A commit whose change already landed through another commit is named to gc, `--superseded-by "
+    "<lease-sha>=<landed-sha>`, and one whose change waits in a second lease that is still live, "
+    "`--superseded-by <lease-sha>=pending:<lease-id>` (each with --reason).\n"
     "  A dirty path gets committed in the lease first, or `gc` lists the tree for a decision."
 )
 
@@ -3630,6 +3633,12 @@ N_WORKTREE_RELEASE = (
     "UNLANDED LEASE, held for the running release:local: a branch release ships HEAD only while "
     "it is the pushed tip with receipts on HEAD^{tree}, so landing now makes it refuse. Land these "
     "once it ends:\n%s"
+)
+
+N_WORKTREE_DRILL = (
+    "UNLANDED LEASE, held for the running drill of this checkout: a drill reads this tree's CLI and "
+    "renet code on each call, so landing a commit now changes what it proves. Land these once it "
+    "ends:\n%s"
 )
 
 N_WORKTREE_STAGED = (

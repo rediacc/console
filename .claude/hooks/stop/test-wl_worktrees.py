@@ -1426,6 +1426,159 @@ def control_real_hook(tmp):
     check("a peer's lease is reported once", got.out.count("peer lease w1"), 1)
 
 
+def _remove_lease(tmp, main, lease_id):
+    """Collect a lease the way `gc --write` ends one: the tree, its administrative entry and its record."""
+    git(tmp, main, "worktree", "remove", "--force", main / ".claude/worktrees" / lease_id)
+    (main / ".git/rediacc-worktrees" / ("%s.json" % lease_id)).unlink()
+
+
+def control_pending(tmp):
+    """R20261117.6: a ledger row `pending: <lease-id>` waives a lease commit while that lease is live (a holder or unlanded commits of its own), and only then."""
+    main = lease_main_repo(tmp, "pending")
+    first = new_lease(tmp, main, "w1")
+    sha = commit_in(tmp, first, "a.txt", "lease wording\n")
+    second = new_lease(tmp, main, "w2")
+    commit_in(tmp, second, "b.txt", "pending twin\n")
+    check(
+        "without a ledger row both leases are unlanded",
+        ids(read(tmp, main)["unlanded"]),
+        ["w1", "w2"],
+    )
+    ledger = pathlib.Path(main) / ".git" / "rediacc-worktrees" / "superseded.jsonl"
+    row = {"sha": sha, "landed": "", "pending": "w2", "lease": "w1"}
+    ledger.write_text(json.dumps(row) + "\n")
+    check(
+        "a pending row waives the commit while the pending lease holds unlanded commits",
+        ids(read(tmp, main)["unlanded"]),
+        ["w2"],
+    )
+    # CONTROL: the pending lease collected, the same row waives nothing and the commit reads unlanded again.
+    _remove_lease(tmp, main, "w2")
+    check(
+        "a collected pending lease leaves the commit unlanded again",
+        ids(read(tmp, main)["unlanded"]),
+        ["w1"],
+    )
+
+    # CONTROL: a pending lease that holds nothing (no commit, no holder) keeps no waiver alive.
+    main = lease_main_repo(tmp, "pending-empty")
+    first = new_lease(tmp, main, "w1")
+    sha = commit_in(tmp, first, "a.txt", "lease wording\n")
+    new_lease(tmp, main, "w2")
+    ledger = pathlib.Path(main) / ".git" / "rediacc-worktrees" / "superseded.jsonl"
+    ledger.write_text(json.dumps({"sha": sha, "landed": "", "pending": "w2", "lease": "w1"}) + "\n")
+    check("an empty pending lease waives nothing", ids(read(tmp, main)["unlanded"]), ["w1"])
+    # CONTROL: a pending lease named by no record waives nothing.
+    ledger.write_text(
+        json.dumps({"sha": sha, "landed": "", "pending": "ghost", "lease": "w1"}) + "\n"
+    )
+    check("an unknown pending lease waives nothing", ids(read(tmp, main)["unlanded"]), ["w1"])
+    # CONTROL: a lease is no pending lease of itself.
+    ledger.write_text(json.dumps({"sha": sha, "landed": "", "pending": "w1", "lease": "w1"}) + "\n")
+    check("a lease cannot wait on itself", ids(read(tmp, main)["unlanded"]), ["w1"])
+    # A live holder keeps a commitless pending lease alive.
+    main = lease_main_repo(tmp, "pending-held")
+    first = new_lease(tmp, main, "w1")
+    sha = commit_in(tmp, first, "a.txt", "lease wording\n")
+    new_lease(tmp, main, "w2", agent="holder1")
+    ledger = pathlib.Path(main) / ".git" / "rediacc-worktrees" / "superseded.jsonl"
+    ledger.write_text(json.dumps({"sha": sha, "landed": "", "pending": "w2", "lease": "w1"}) + "\n")
+    held = read(tmp, main, live={"ids": ["holder1"], "trees": []})
+    check("a pending lease with a live holder keeps the waiver", ids(held["unlanded"]), [])
+
+
+def control_pending_cli(tmp):
+    """R20261117.6: `gc --superseded-by <sha>=pending:<lease-id>` records a pending row for a lease of the store, and refuses an id that names no other lease."""
+    import types
+
+    ci_root = str(_CI.parent)
+    if ci_root not in sys.path:
+        sys.path.insert(0, ci_root)
+    from rediacc_ci.dev import worktree_lease as lease
+
+    sha = "ab" * 20
+    world = types.SimpleNamespace(records={"w1": {}, "w2": {}}, root=tmp)
+    real = lease._unlanded_of
+    lease._unlanded_of = lambda _world, _lease_id: {".": [sha]}
+    why = "the change waits in the second lease"
+    try:
+        rows, problems = lease._resolve_superseded(world, "w1", [("", "pending:w2")], why)
+        check("a pending row names the other lease and no landed sha", problems, [])
+        check("the row carries the pending lease", [r["pending"] for r in rows], ["w2"])
+        check("the row carries no landed sha", [r["landed"] for r in rows], [""])
+        check("the row names its own lease", [r["lease"] for r in rows], ["w1"])
+        # CONTROLS: a lease cannot wait on itself, an unknown id and an empty id name no lease.
+        for bad in ("pending:w1", "pending:ghost", "pending:"):
+            rows, problems = lease._resolve_superseded(world, "w1", [("", bad)], why)
+            check(
+                "%s is refused" % bad,
+                (rows, "names no other lease" in problems[0]),
+                ([], True),
+            )
+    finally:
+        lease._unlanded_of = real
+
+
+def control_drill(tmp):
+    """R20261117.6: a drill of this checkout holds the unlanded-lease block like vm:check, read over a fake /proc."""
+    _by_file("paths").on_sys_path(SOURCE / "hooks/stop")
+    import wl_checks
+
+    root = tmp / "drill-root"
+    root.mkdir()
+    other = tmp / "drill-other"
+    other.mkdir()
+    fake = tmp / "drillproc"
+    pid = 5151
+    (fake / str(pid)).mkdir(parents=True)
+
+    def run(*words, cwd=root):
+        (fake / str(pid) / "cmdline").write_bytes(b"\0".join(w.encode() for w in words) + b"\0")
+        link = fake / str(pid) / "cwd"
+        link.unlink(missing_ok=True)
+        link.symlink_to(cwd)
+        return wl_checks.drill_running(str(root), proc=str(fake))
+
+    check(
+        "a drill module run of this checkout holds",
+        run("python3", "-m", "rediacc_ci.drills.license"),
+        True,
+    )
+    check(
+        "a drill file run of this checkout holds",
+        run("python3", ".ci/rediacc_ci/drills/transfer.py"),
+        True,
+    )
+    check(
+        "a drill of another checkout does not hold",
+        run("python3", "-m", "rediacc_ci.drills.license", cwd=other),
+        False,
+    )
+    check(
+        "a tail of a drill file is no run",
+        run("tail", "-f", ".ci/rediacc_ci/drills/transfer.py"),
+        False,
+    )
+    check(
+        "a script that only takes a drill as an argument is no run",
+        run("python3", "tools/lint.py", ".ci/rediacc_ci/drills/transfer.py"),
+        False,
+    )
+    check(
+        "vm:check has its own hold, not the drill's",
+        run("python3", "-m", "rediacc_ci.drills.vm_check"),
+        False,
+    )
+    check(
+        "an unrelated module does not hold", run("python3", "-m", "rediacc_ci.quality.thing"), False
+    )
+    check(
+        "an unreadable /proc reads False",
+        wl_checks.drill_running(str(root), proc=str(tmp / "nope")),
+        False,
+    )
+
+
 def control_probes(tmp):
     """The vm:check lock-owner reader, called directly over a fake /proc: the argv must be an interpreter run of the script (a `tail` or `grep` that carries the path is not one) and an `Infinity` pid reads False (reviews a90d9cb2.1, d640b348.1 to .3)."""
     _by_file("paths").on_sys_path(SOURCE / "hooks/stop")
@@ -1477,6 +1630,9 @@ def section_stop():
     control_lander(tmp)
     control_effort_table(tmp)
     control_real_hook(tmp)
+    control_pending(tmp)
+    control_pending_cli(tmp)
+    control_drill(tmp)
     control_probes(tmp)
 
 

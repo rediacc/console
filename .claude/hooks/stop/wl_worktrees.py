@@ -416,8 +416,8 @@ def _holder(lease_id, record, live, leases, cwds):
     return ""
 
 
-def signature(repos, tips, pins):
-    """What the cached figures of one lease rest on. Reads files only, so an unmoved lease costs no git call."""
+def signature(repos, tips, pins, pending=frozenset()):
+    """What the cached figures of one lease rest on. Reads files only, so an unmoved lease costs no git call. The live `pending` leases a waiver may name are part of it, so a collected pending tree reads the commit unlanded again."""
     parts = []
     for repo in sorted(repos):
         row = repos[repo]
@@ -430,11 +430,12 @@ def signature(repos, tips, pins):
             except OSError:
                 stamp = []
         parts.append([repo, row["head"], tips.get(repo, ""), pins.get(repo, ""), stamp])
+    parts.append(sorted(pending))
     return hashlib.sha1(json.dumps(parts).encode("utf-8")).hexdigest()[:16]
 
 
-def unlanded_commits(tree, head, pin, tip, base):
-    """The commits of `head` and `pin` the live tip does not hold, or None when git could not say. `base` only narrows the history searched for a `-x` line."""
+def unlanded_commits(tree, head, pin, tip, base, pending=frozenset()):
+    """The commits of `head` and `pin` the live tip does not hold, or None when git could not say. `base` only narrows the history searched for a `-x` line. `pending` is the set of lease ids a `--superseded-by <sha>=pending:<lease-id>` waiver may name while they are live (`pending_alive`)."""
     found: list[str] = []
     for ref in dict.fromkeys(r for r in (head, pin) if r):
         text = _git(tree, "cherry", tip, ref)
@@ -462,7 +463,7 @@ def unlanded_commits(tree, head, pin, tip, base):
     }
     left = [sha for sha in found if PICKED_LINE % sha not in text and sha not in recorded]
     if left:
-        waived = superseded_commits(tree, set(left), tip)
+        waived = superseded_commits(tree, set(left), tip, pending)
         left = [sha for sha in left if sha not in waived]
     return _drop_revert_pairs(tree, left)
 
@@ -479,24 +480,39 @@ def ledger_path(tree):
     return None
 
 
-def superseded_commits(tree, shas, tip):
-    """The members of `shas` the ledger waives, each only while its landed sha is still an ancestor of `tip`."""
+def ledger_rows(tree):
+    """The dict rows of the superseded ledger as seen from `tree`, [] when there is none or it cannot be read."""
     path = ledger_path(tree)
-    if path is None or not tip:
-        return set()
+    if path is None:
+        return []
     try:
         text = path.read_text(encoding="utf-8")
     except OSError:
-        return set()
-    out = set()
+        return []
+    rows = []
     for line in text.splitlines():
         try:
             row = json.loads(line)
         except ValueError:
             continue
-        if not isinstance(row, dict):
-            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
+
+
+def superseded_commits(tree, shas, tip, pending=frozenset()):
+    """The members of `shas` the ledger waives, each only while its landed sha is still an ancestor of `tip`, or, for a row recorded as `pending:<lease-id>` (R20261117.6), while that lease is in `pending` (`pending_alive`): the change waits in a second live lease, so this commit is no work of its own, and the waiver ends with that lease."""
+    if not tip:
+        return set()
+    out = set()
+    for row in ledger_rows(tree):
         sha, landed = str(row.get("sha") or ""), str(row.get("landed") or "")
+        waiting = str(row.get("pending") or "")
+        if sha in shas and waiting and not landed:
+            # A lease cannot wait on itself: its own commits are the work.
+            if waiting in pending and waiting != str(row.get("lease") or ""):
+                out.add(sha)
+            continue
         # A change split across commits records them joined with "+"; every one must still be on the tip, and a row with no part at all ("+", "++") waives nothing (review 918cfd41.2).
         parts = [part for part in landed.split("+") if part]
         if (
@@ -509,6 +525,33 @@ def superseded_commits(tree, shas, tip):
         ):
             out.add(sha)
     return out
+
+
+def pending_alive(world, root, live, leases, cwds):
+    """The lease ids that `pending:<lease-id>` ledger rows name and that are live (R20261117.6): a record and a tree exist, and the lease has a holder or unlanded commits of its own (read without any pending waiver, so two leases cannot keep each other alive)."""
+    names = {
+        str(row.get("pending") or "")
+        for row in ledger_rows(pathlib.Path(root))
+        if row.get("pending") and not row.get("landed")
+    }
+    alive = set()
+    for lease_id in sorted(names):
+        record = world["records"].get(lease_id)
+        repos = world["leases"].get(lease_id)
+        if not isinstance(record, dict) or record.get("broken") or not repos:
+            continue
+        if live is not None and _holder(lease_id, record, live, leases, cwds):
+            alive.add(lease_id)
+            continue
+        got = figures(
+            repos,
+            world["tips"],
+            world["pins"].get(lease_id) or {},
+            record.get("base") or {},
+        )
+        if got.get("commits"):
+            alive.add(lease_id)
+    return alive
 
 
 def _patch_id(tree, *diff_args):
@@ -580,8 +623,8 @@ def _drop_revert_pairs(tree, left):
     return [sha for sha in left_all if sha not in dropped]
 
 
-def figures(repos, tips, pins, base):
-    """{"dirty", "commits"} for one lease, or {"doubt"} naming the repo git could not read."""
+def figures(repos, tips, pins, base, pending=frozenset()):
+    """{"dirty", "commits"} for one lease, or {"doubt"} naming the repo git could not read. `pending` is `pending_alive`'s set."""
     dirty, commits = 0, {}
     for repo in sorted(repos):
         row = repos[repo]
@@ -590,7 +633,12 @@ def figures(repos, tips, pins, base):
             return {"doubt": "git status failed in %s" % repo}
         dirty += dirty_count(status)
         left = unlanded_commits(
-            row["path"], row["head"], pins.get(repo, ""), tips.get(repo, ""), base.get(repo, "")
+            row["path"],
+            row["head"],
+            pins.get(repo, ""),
+            tips.get(repo, ""),
+            base.get(repo, ""),
+            pending,
         )
         if left is None:
             return {"doubt": "the landed reading failed in %s" % repo}
@@ -671,6 +719,7 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
     cwds = wl_scratch.process_cwds()
     landing = C.landing_record(pathlib.Path(root))
     landing_branch = landing["branch"] if landing else ""
+    pending = pending_alive(world, root, live, leases, cwds)
     for lease_id, record in mine:
         if live is None:
             out["unknown"].append(lease_id)
@@ -699,10 +748,10 @@ def survey(root, session_id, items, live_fn, cache, role="", armed=None):
             if why:
                 out["doubts"].append("%s: %s" % (lease_id, why))
                 continue
-        sig = signature(repos, tips, pins)
+        sig = signature(repos, tips, pins, pending)
         entry = cache.get(lease_id) if isinstance(cache, dict) else None
         if not isinstance(entry, dict) or entry.get("sig") != sig:
-            entry = figures(repos, tips, pins, record.get("base") or {})
+            entry = figures(repos, tips, pins, record.get("base") or {}, pending)
             if "doubt" in entry:
                 out["doubts"].append("%s: %s" % (lease_id, entry["doubt"]))
                 continue
