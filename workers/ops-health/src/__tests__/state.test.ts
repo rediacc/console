@@ -38,23 +38,29 @@ function world(): World {
   };
 }
 
+/** The SES answer for one mail send, recording the mail unless the world refuses it. */
+function sesAnswer(w: World, init: RequestInit | undefined, n: number): Response {
+  if (w.sesStatus !== 200) return new Response(w.sesBody, { status: w.sesStatus });
+  const payload = JSON.parse(String(init?.body));
+  if (w.sesFailEmergency && payload.Content.Simple.Subject.Data.startsWith('[EMERGENCY]')) {
+    return new Response('{"message":"emergency refused"}', { status: 400 });
+  }
+  w.mails.push({
+    subject: payload.Content.Simple.Subject.Data,
+    to: payload.Destination.ToAddresses,
+    from: payload.FromEmailAddress,
+    text: payload.Content.Simple.Body.Text.Data,
+  });
+  return Response.json({ MessageId: `msg-${n}` });
+}
+
 function fetchFor(w: World) {
   let n = 0;
   return fakeFetch((url, init) => {
     if (url.hostname.startsWith('email.')) {
-      if (w.sesStatus !== 200) return new Response(w.sesBody, { status: w.sesStatus });
-      const payload = JSON.parse(String(init?.body));
-      if (w.sesFailEmergency && payload.Content.Simple.Subject.Data.startsWith('[EMERGENCY]')) {
-        return new Response('{"message":"emergency refused"}', { status: 400 });
-      }
-      w.mails.push({
-        subject: payload.Content.Simple.Subject.Data,
-        to: payload.Destination.ToAddresses,
-        from: payload.FromEmailAddress,
-        text: payload.Content.Simple.Body.Text.Data,
-      });
-      n += 1;
-      return Response.json({ MessageId: `msg-${n}` });
+      const answered = sesAnswer(w, init, n + 1);
+      if (answered.ok) n += 1;
+      return answered;
     }
     if (url.hostname === 'app.example.test') return new Response('', { status: w.appStatus });
     if (url.hostname.startsWith('routine-')) {
@@ -510,7 +516,7 @@ describe('D-mail alert classes', () => {
     expect(w.mails[0].text).not.toContain('routine-a');
   });
 
-  it('a failed emergency send is not erased by the same run\'s successful daily digest', async () => {
+  it("a failed emergency send is not erased by the same run's successful daily digest", async () => {
     const { env } = harness({ OPS_HEALTH_TARGETS: MIXED_TARGETS });
     const w = world();
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -522,7 +528,9 @@ describe('D-mail alert classes', () => {
     await cron(env, w, day + 2 * HOUR);
     await cron(env, w, day + 3 * HOUR);
     await cron(env, w, day + 6 * HOUR); // emergency refused, daily digest sent
-    expect(w.mails.map((m) => m.subject)).toEqual(['[rediacc ops] daily digest: 2 red, 0 recovered']);
+    expect(w.mails.map((m) => m.subject)).toEqual([
+      '[rediacc ops] daily digest: 2 red, 0 recovered',
+    ]);
     const s = await status(env, day + 7 * HOUR, 'read-token', '?mail=1');
     expect(s.body.mail_errors?.alert?.detail).toContain('emergency refused');
     expect(s.body.mail_errors?.daily).toBeUndefined();

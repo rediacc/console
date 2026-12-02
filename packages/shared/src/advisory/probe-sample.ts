@@ -51,7 +51,7 @@ const sampleContainerSchema = z.strictObject({
 export const probeSampleSchema = z.strictObject({
   containers: z.array(sampleContainerSchema).min(1).max(PROBE_SAMPLE_MAX_CONTAINERS),
 });
-export type ProbeSample = z.infer<typeof probeSampleSchema>;
+export interface ProbeSample extends z.infer<typeof probeSampleSchema> {}
 
 /** Why a sample was refused: not JSON, or not the sample shape (with the first issue). */
 export class ProbeSampleError extends Error {}

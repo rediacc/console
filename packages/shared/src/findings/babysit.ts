@@ -236,44 +236,62 @@ export function findingsFromContainers(data: unknown, machine: string): AgenticF
   }
   const out: AgenticFinding[] = [];
   for (const c of data.containers) {
-    if (!isRecord(c) || typeof c.name !== 'string') {
-      throw new Error(`machine status for ${machine} listed a container without a name`);
-    }
-    const state = typeof c.state === 'string' ? c.state.toLowerCase() : '';
-    const status = typeof c.status === 'string' ? c.status : '';
-    if (state === 'running' || state === 'restarting') continue;
-    const repository = typeof c.repository === 'string' ? c.repository : undefined;
-    const target = { container: c.name, ...(repository ? { repository } : {}) };
-    const subject = `${machine}: ${repository ? `${repository}/` : ''}${c.name}`;
-    if (c.oom_killed === true || c.oomKilled === true) {
-      out.push(
-        toAgenticFinding('forensics', {
-          code: 'container.oom-killed',
-          severity: 'error',
-          subject,
-          detail: `killed for running out of memory; ${status}`.trim(),
-          target,
-        })
-      );
-      continue;
-    }
-    const exit = exitCodeOf(status);
-    if (state === 'exited' && exit === null) {
-      throw new Error(`machine status for ${machine} gave exited container ${c.name} no exit code`);
-    }
-    if (state === 'exited' && exit !== null && exit !== 0) {
-      out.push(
-        toAgenticFinding('forensics', {
-          code: 'container.exited',
-          severity: 'error',
-          subject,
-          detail: `exit code ${exit}; ${status}`,
-          target,
-        })
-      );
-    }
+    const finding = findingFromContainer(c, machine);
+    if (finding) out.push(finding);
   }
   return out;
+}
+
+interface ContainerFacts {
+  name: string;
+  state: string;
+  status: string;
+  target: { container: string; repository?: string };
+  subject: string;
+  oomKilled: boolean;
+}
+
+function containerFacts(c: unknown, machine: string): ContainerFacts {
+  if (!isRecord(c) || typeof c.name !== 'string') {
+    throw new Error(`machine status for ${machine} listed a container without a name`);
+  }
+  const repository = typeof c.repository === 'string' ? c.repository : undefined;
+  return {
+    name: c.name,
+    state: typeof c.state === 'string' ? c.state.toLowerCase() : '',
+    status: typeof c.status === 'string' ? c.status : '',
+    target: { container: c.name, ...(repository ? { repository } : {}) },
+    subject: `${machine}: ${repository ? `${repository}/` : ''}${c.name}`,
+    oomKilled: c.oom_killed === true || c.oomKilled === true,
+  };
+}
+
+/** The finding one listed container yields, or null for a running, restarting or cleanly exited one. */
+function findingFromContainer(c: unknown, machine: string): AgenticFinding | null {
+  const { name, state, status, target, subject, oomKilled } = containerFacts(c, machine);
+  if (state === 'running' || state === 'restarting') return null;
+  if (oomKilled) {
+    return toAgenticFinding('forensics', {
+      code: 'container.oom-killed',
+      severity: 'error',
+      subject,
+      detail: `killed for running out of memory; ${status}`.trim(),
+      target,
+    });
+  }
+  if (state !== 'exited') return null;
+  const exit = exitCodeOf(status);
+  if (exit === null) {
+    throw new Error(`machine status for ${machine} gave exited container ${name} no exit code`);
+  }
+  if (exit === 0) return null;
+  return toAgenticFinding('forensics', {
+    code: 'container.exited',
+    severity: 'error',
+    subject,
+    detail: `exit code ${exit}; ${status}`,
+    target,
+  });
 }
 
 /** One backup stream's status as the account serves it; extra fields are ignored. */
@@ -298,32 +316,42 @@ export function findingsFromBackupStreams(
 ): AgenticFinding[] {
   const out: AgenticFinding[] = [];
   for (const r of rows) {
-    const subject = r.label ? `${r.label} (${r.streamId})` : r.streamId;
-    if (r.lastRunStatus && /fail|error/i.test(r.lastRunStatus)) {
-      out.push(
-        toAgenticFinding('backup', {
-          code: 'backup.failed',
-          severity: 'error',
-          subject,
-          detail: `last run ${r.lastRunAt ?? 'at an unknown time'} failed: ${r.lastRunReasonCode ?? 'other'}`,
-        })
-      );
-      continue;
-    }
-    const late = r.nextExpectedAt ? Date.parse(r.nextExpectedAt) < now.getTime() : false;
-    if (late || (r.consecutiveMisses ?? 0) > 0) {
-      out.push(
-        toAgenticFinding('backup', {
-          code: 'backup.missed',
-          severity: 'warning',
-          subject,
-          detail: `expected by ${r.nextExpectedAt ?? 'unknown'}; ${r.consecutiveMisses ?? 0} target(s) missed in a row`,
-        })
-      );
-    }
+    const finding = findingFromBackupStream(r, now);
+    if (finding) out.push(finding);
   }
   return out;
 }
+
+/** A stream past its next expected run, or one that missed targets in a row. */
+function isBackupLate(r: BackupStreamStatusRow, now: Date): boolean {
+  const late = r.nextExpectedAt ? Date.parse(r.nextExpectedAt) < now.getTime() : false;
+  return late || (r.consecutiveMisses ?? 0) > 0;
+}
+
+function findingFromBackupStream(r: BackupStreamStatusRow, now: Date): AgenticFinding | null {
+  const subject = r.label ? `${r.label} (${r.streamId})` : r.streamId;
+  if (r.lastRunStatus && /fail|error/i.test(r.lastRunStatus)) {
+    return toAgenticFinding('backup', {
+      code: 'backup.failed',
+      severity: 'error',
+      subject,
+      detail: `last run ${r.lastRunAt ?? 'at an unknown time'} failed: ${r.lastRunReasonCode ?? 'other'}`,
+    });
+  }
+  if (!isBackupLate(r, now)) return null;
+  return toAgenticFinding('backup', {
+    code: 'backup.missed',
+    severity: 'warning',
+    subject,
+    detail: `expected by ${r.nextExpectedAt ?? 'unknown'}; ${r.consecutiveMisses ?? 0} target(s) missed in a row`,
+  });
+}
+
+const FIX_CLASS_NOTE: Record<NonNullable<AgenticFinding['fix']>['class'], string> = {
+  'auto-safe': 'auto-safe; one click runs it',
+  'auto-with-backup': 'runs only after a snapshot and an answer',
+  'operator-only': 'operator only; never run automatically',
+};
 
 /**
  * The deterministic first message of a finding's automated chat. English, because the sealed body is one text for
@@ -337,14 +365,7 @@ export function firstMessageText(finding: AgenticFinding): string {
   ];
   if (finding.detail) lines.push('', finding.detail);
   if (finding.fix) {
-    lines.push(
-      '',
-      finding.fix.class === 'auto-safe'
-        ? `Suggested fix: ${finding.fix.action} (auto-safe; one click runs it).`
-        : finding.fix.class === 'auto-with-backup'
-          ? `Suggested fix: ${finding.fix.action} (runs only after a snapshot and an answer).`
-          : `Suggested fix: ${finding.fix.action} (operator only; never run automatically).`
-    );
+    lines.push('', `Suggested fix: ${finding.fix.action} (${FIX_CLASS_NOTE[finding.fix.class]}).`);
   }
   lines.push('', 'Reply here to have the assistant look into it.');
   return lines.join('\n');

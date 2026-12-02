@@ -227,7 +227,10 @@ function minimalArgs(entry: McpToolEntry): Record<string, unknown> {
     required?: string[];
   };
   return Object.fromEntries(
-    (schema.required ?? []).map((key) => [key, dummyValue(key, schema.properties?.[key] ?? {}, entry.command)])
+    (schema.required ?? []).map((key) => [
+      key,
+      dummyValue(key, schema.properties?.[key] ?? {}, entry.command),
+    ])
   );
 }
 

@@ -105,9 +105,8 @@ const ChatMessageSchema = z
     /** The form an assistant reply put to the user, and a user message's answer to one (shared form.ts). */
     ...AI_CHAT_FORM_FIELDS,
   })
-  // The role refines console-ai.ts holds on the Worker, held here too: a sealed turn reaches this
-  // schema with no Worker parse in front of it. Model steps are the model's own tool calls and
-  // results, so steps on a user message are a forgery and are refused rather than read.
+  // The role refines console-ai.ts holds on the Worker, held here too: a sealed turn reaches this schema with no Worker parse in front of it.
+  // Model steps are the model's own tool calls and results, so steps on a user message are a forgery and are refused rather than read.
   .refine((m) => m.role === 'assistant' || m.steps === undefined, {
     message: 'only an assistant reply carries model steps',
     path: ['steps'],

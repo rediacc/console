@@ -21,7 +21,8 @@ import type { Probe, ProbeVerdict } from './probe.js';
 import type { CuratedAdvisory } from './schema.js';
 
 /** What the engine reads of an advisory: its components, affected ranges and probe spec. */
-export type JudgedAdvisory = Pick<CuratedAdvisory, 'components' | 'affected' | 'probe'>;
+export interface JudgedAdvisory
+  extends Pick<CuratedAdvisory, 'components' | 'affected' | 'probe'> {}
 
 /** A container as the listing names it. */
 export interface ContainerSummary {

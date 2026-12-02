@@ -96,8 +96,14 @@ describe('ops-health alert classes', () => {
 
   it('emergencyFrom falls back to OPS_MAIL_FROM for a blank or whitespace-only emergency sender', () => {
     const base = { OPS_MAIL_FROM: 'alerts@example.test' };
-    expect(emergencyFrom({ ...base, OPS_MAIL_FROM_EMERGENCY: '   ' } as unknown as Env)).toBe('alerts@example.test');
-    expect(emergencyFrom({ ...base, OPS_MAIL_FROM_EMERGENCY: '' } as unknown as Env)).toBe('alerts@example.test');
-    expect(emergencyFrom({ ...base, OPS_MAIL_FROM_EMERGENCY: ' e@example.test ' } as unknown as Env)).toBe('e@example.test');
+    expect(emergencyFrom({ ...base, OPS_MAIL_FROM_EMERGENCY: '   ' } as unknown as Env)).toBe(
+      'alerts@example.test'
+    );
+    expect(emergencyFrom({ ...base, OPS_MAIL_FROM_EMERGENCY: '' } as unknown as Env)).toBe(
+      'alerts@example.test'
+    );
+    expect(
+      emergencyFrom({ ...base, OPS_MAIL_FROM_EMERGENCY: ' e@example.test ' } as unknown as Env)
+    ).toBe('e@example.test');
   });
 });

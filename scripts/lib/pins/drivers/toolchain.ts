@@ -299,9 +299,7 @@ export function createToolchainDriver(
         const digests = new Map(hit?.digests ?? []);
         if (signed) {
           const assets = [
-            ...new Set(
-              hashed.flatMap((s) => (s.asset ? [assetName(s.asset, to.version)] : []))
-            ),
+            ...new Set(hashed.flatMap((s) => (s.asset ? [assetName(s.asset, to.version)] : []))),
           ];
           const v = await verifySignedRelease(
             entry.id,

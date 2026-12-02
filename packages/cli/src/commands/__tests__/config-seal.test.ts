@@ -92,7 +92,7 @@ async function writeRaw(name: string, config: RdcConfig): Promise<void> {
   });
 }
 
-async function rawText(name: string): Promise<string> {
+function rawText(name: string): Promise<string> {
   return fs.readFile(join(h.dir.current, `${name}.json`), 'utf-8');
 }
 

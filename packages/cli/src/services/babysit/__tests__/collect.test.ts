@@ -32,7 +32,11 @@ describe('collectBabysitFindings', () => {
       new Date('2026-12-01T12:00:00Z')
     );
     expect(out.sources).toEqual(['health', 'forensics', 'backup']);
-    expect(out.findings.map((f) => [f.source, f.code, f.subject]).sort()).toEqual([
+    expect(
+      out.findings
+        .map((f) => [f.source, f.code, f.subject])
+        .sort((a, b) => a.join().localeCompare(b.join()))
+    ).toEqual([
       ['backup', 'backup.failed', 's1'],
       ['forensics', 'container.exited', 'm2: shop/worker'],
       ['health', 'container.restart-loop', 'm1: shop/web'],
@@ -43,10 +47,10 @@ describe('collectBabysitFindings', () => {
   it('leaves a source unchecked when one machine cannot be read, so nothing looks cleared', async () => {
     const out = await collectBabysitFindings({
       machines: async () => ['m1', 'm2'],
-      health: async (m) => {
-        if (m === 'm2') throw new Error('ssh: connection refused');
-        return restartLoop;
-      },
+      health: (m) =>
+        m === 'm2'
+          ? Promise.reject(new Error('ssh: connection refused'))
+          : Promise.resolve(restartLoop),
       containers: async () => exited,
     });
     expect(out.sources).toEqual(['forensics']);
@@ -58,9 +62,7 @@ describe('collectBabysitFindings', () => {
 
   it('checks nothing from the machines when the machine list cannot be read', async () => {
     const out = await collectBabysitFindings({
-      machines: async () => {
-        throw new Error('config locked');
-      },
+      machines: () => Promise.reject(new Error('config locked')),
       health: async () => healthy,
       containers: async () => ({ containers: [] }),
     });
@@ -91,17 +93,17 @@ describe('collectBabysitFindings', () => {
     const out = await collectBabysitFindings(
       commandProducers({
         machines: async () => ['m1'],
-        read: async (pathKey, machine, params) => {
+        read: (pathKey, machine, params) => {
           calls.push([pathKey, machine, params]);
-          return pathKey === 'machine health' ? restartLoop : exited;
+          return Promise.resolve(pathKey === 'machine health' ? restartLoop : exited);
         },
       })
     );
-    expect(calls.sort()).toEqual([
+    expect(calls.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))).toEqual([
       ['machine health', 'm1', {}],
       ['machine status', 'm1', { containers: true }],
     ]);
-    expect(out.findings.map((f) => f.code).sort()).toEqual([
+    expect(out.findings.map((f) => f.code).sort((a, b) => a.localeCompare(b))).toEqual([
       'container.exited',
       'container.restart-loop',
     ]);

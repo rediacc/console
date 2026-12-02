@@ -156,7 +156,12 @@ describe('babysitter producers and subject HMAC', () => {
     expect(kept?.severity).toBe('critical');
     if (!kept) throw new Error('none kept');
     const report = await toBabysitReport(await deriveSubjectKey(CEK, 'o'), kept);
-    expect(Object.keys(report).sort()).toEqual(['code', 'severity', 'source', 'subjectHash']);
+    expect(Object.keys(report).sort((a, b) => a.localeCompare(b))).toEqual([
+      'code',
+      'severity',
+      'source',
+      'subjectHash',
+    ]);
   });
 
   it('builds a deterministic first message naming the subject and the fix class', () => {
