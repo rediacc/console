@@ -135,6 +135,8 @@ export interface AiRecorderOptions {
 const REFUSAL_HINTS: Readonly<Record<string, string>> = {
   AI_STALE_CEK_GENERATION:
     'Unlock the config again to save this conversation under the current key.',
+  AI_CONFIG_STORE_MISSING:
+    'Set up config storage for the organization to save this conversation.',
 };
 
 /**
