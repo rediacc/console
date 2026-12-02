@@ -33,6 +33,7 @@ import {
   toBase64,
 } from './aes.js';
 import { canonicalize } from './canonical.js';
+import { importNonExtractableCek } from './cek-companions.js';
 import { ConfigIntegrityError } from './errors.js';
 import type { PolicyKey } from './policy-record.js';
 
@@ -342,10 +343,9 @@ export async function unwrapConfigKeyForAgentGrant(
     );
   }
   try {
-    return await crypto.subtle.importKey('raw', buf(raw), { name: 'AES-GCM', length: 256 }, false, [
-      'encrypt',
-      'decrypt',
-    ]);
+    // Non-extractable, with the HKDF and HMAC companions an envelope v5 reader derives leaf keys,
+    // leaf ids and commitment keys through (cek-companions.ts).
+    return await importNonExtractableCek(raw);
   } finally {
     raw.fill(0);
   }

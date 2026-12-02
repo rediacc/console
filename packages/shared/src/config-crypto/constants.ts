@@ -10,7 +10,7 @@ export const HKDF_INFO = {
   SDK_DERIVE: 'rediacc-config-sdk-v1',
   WRAPPING_KEY: 'rediacc-config-wrapping-key-v1',
   FIELD_COMMITMENT: 'rediacc-config-fck-v1',
-  /** Envelope v3 and v4: the key that blinds commitment pointers (commitments.ts `derivePointerBlindingKey`). */
+  /** The key that blinds commitment pointers (commitments.ts `derivePointerBlindingKey`). */
   POINTER_BLIND: 'rediacc-config-ptr-v1',
   RECOVERY_SLOT: 'rediacc-recovery-slot-v1',
   /** A machine secret's wrapping secret (slots.ts `deriveMachineSecretSlotSecret`, D46). */
@@ -34,26 +34,14 @@ export function prfEvalSalt(): Uint8Array {
 }
 
 /**
- * The envelope version every client writes (D56, config-key.ts): the blob is sealed under the
- * config's own content key, which the envelope carries wrapped under the CEK (`wrappedConfigKey`,
- * `configKeyVersion`, `cekGeneration`), and the AES-GCM AAD binds it to its config (selective.ts
- * `envelopeAadV4`). The server refuses any other version on push.
+ * The one envelope version every client reads and writes (PLAN-config-unlock-security Design E5):
+ * the blob is sealed leaf by leaf under keys derived from the config's own content key
+ * (leaf-keys.ts), which the envelope carries wrapped under the CEK (`wrappedConfigKey`,
+ * `configKeyVersion`, `cekGeneration`). Every leaf AAD binds it to its config, version and pointer
+ * (selective.ts `leafAad`). The server refuses any other version on push, and readers refuse any
+ * other version on pull: clean break, no older envelope opens.
  */
-export const ENVELOPE_VERSION = 4;
-
-/**
- * The CEK-bound envelope (selective.ts `envelopeAad`), READ only: a store still holding a v3
- * envelope opens under the CEK and upgrades to `ENVELOPE_VERSION` on its next push. No client
- * writes it.
- */
-export const BOUND_ENVELOPE_VERSION = 3;
-
-/**
- * The oldest envelope version, READ for one release (operator ruling D2): a store still holding a
- * v2 envelope opens with its blob HMAC and upgrades on its next push. Delete the v2 read path
- * (selective.ts) the release after.
- */
-export const LEGACY_ENVELOPE_VERSION = 2;
+export const ENVELOPE_VERSION = 5;
 
 /** HMAC info */
 export const HMAC_ALGORITHM = 'SHA-256';

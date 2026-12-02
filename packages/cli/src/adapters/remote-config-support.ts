@@ -10,7 +10,6 @@ import {
   deriveWrappingKey,
   ENVELOPE_VERSION,
   fromBase64,
-  LEGACY_ENVELOPE_VERSION,
 } from '@rediacc/shared/config-crypto';
 import { envelopeConfigKeyWrap } from '@rediacc/shared/config-schema';
 import { t } from '../i18n/index.js';
@@ -64,7 +63,7 @@ export function refuseRollback(
   }
 }
 
-/** The sync record of a pulled or pushed envelope: its version, salt, (v4) content-key wrap, and the generation. */
+/** The sync record of a pulled or pushed envelope: its version, salt, content-key wrap, and the generation. */
 export function buildSyncRecord(
   bindingKey: string,
   envelope: Pick<PulledEnvelope['envelope'], 'envelopeVersion' | 'commitments'> & {
@@ -93,8 +92,8 @@ export function buildSyncRecord(
  * Turn a selectiveDecrypt failure into something the user can act on.
  *
  * The two failure modes carry different meanings and different recoveries, and
- * the protocol does distinguish them: the CEK layer (the v4 content-key wrap
- * and the blob tag under the v4 AAD, the v3 AAD, or the v2 blob HMAC) fails
+ * the protocol does distinguish them: the CEK layer (the content-key wrap and
+ * each leaf's tag under its envelope v5 AAD) fails
  * when the blob is not the one sealed for this config, version and team, or was
  * sealed under a different CEK than the slot handed this device, while a
  * failure PAST it means the CEK layer opened and the server-derived session
@@ -117,7 +116,7 @@ export function classifyDecryptFailure(
       t('commands.vault.envelopeTooNew', {
         config: configName,
         envelope: error.envelopeVersion,
-        legacy: LEGACY_ENVELOPE_VERSION,
+        legacy: ENVELOPE_VERSION,
         current: ENVELOPE_VERSION,
       })
     );
@@ -189,19 +188,4 @@ export async function unwrapDeviceCek(
   } catch {
     throw new RemoteStaleSlotError(undefined, configName);
   }
-}
-
-/** Config names whose old-envelope warning was already printed in this process. */
-const legacyEnvelopeWarned = new Set<string>();
-
-/** True the first time it is asked for `configName` in this process: the warning prints once per config. */
-export function firstLegacyEnvelopeWarning(configName: string): boolean {
-  if (legacyEnvelopeWarned.has(configName)) return false;
-  legacyEnvelopeWarned.add(configName);
-  return true;
-}
-
-/** Forget the printed warnings (tests only). */
-export function resetLegacyEnvelopeWarnings(): void {
-  legacyEnvelopeWarned.clear();
 }

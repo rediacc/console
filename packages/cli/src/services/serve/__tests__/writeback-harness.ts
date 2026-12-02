@@ -95,7 +95,7 @@ interface StoredCommitments {
 }
 
 interface StoredEnvelope {
-  envelopeVersion: 2 | 3 | 4;
+  envelopeVersion: number;
   configId: string;
   version: number;
   teamId: string | null;
@@ -254,13 +254,13 @@ export async function createFakeConfigStore(
     };
   };
 
-  /** The server's envelope rule: v4 only, carrying its wrap under the store's generation, never lowering the content-key version. */
+  /** The server's envelope rule: v5 only, carrying its wrap under the store's generation, never lowering the content-key version. */
   const envelopeRefusal = (
     envelope: StoredEnvelope,
     rotated: Record<string, string>
   ): Response | undefined => {
-    if (envelope.envelopeVersion !== 4) {
-      return json({ ...rotated, error: 'requires v4', code: 'unsupported_envelope_version' }, 400);
+    if (envelope.envelopeVersion !== 5) {
+      return json({ ...rotated, error: 'requires v5', code: 'unsupported_envelope_version' }, 400);
     }
     const keyVersionLowered =
       (stored.envelope.configKeyVersion ?? 0) > (envelope.configKeyVersion ?? 0);
@@ -269,7 +269,7 @@ export async function createFakeConfigStore(
       envelope.cekGeneration !== FAKE_CEK_GENERATION ||
       keyVersionLowered
     ) {
-      return json({ ...rotated, error: 'envelope v4 key fields', code: 'envelope_mismatch' }, 400);
+      return json({ ...rotated, error: 'envelope v5 key fields', code: 'envelope_mismatch' }, 400);
     }
     return undefined;
   };
@@ -445,7 +445,7 @@ export async function createFakeConfigStore(
         cek,
         cekGeneration: FAKE_CEK_GENERATION,
         prior: {
-          envelopeVersion: stored.envelope.envelopeVersion,
+          envelopeVersion: 5,
           fckSalt: stored.envelope.commitments.fckSalt,
           base,
           configKey: envelopeConfigKeyWrap(stored.envelope),

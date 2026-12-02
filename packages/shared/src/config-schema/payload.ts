@@ -2,9 +2,9 @@
  * Config push/pull payload composition.
  *
  * The bridge between the config DOCUMENT (this package) and the config CRYPTO
- * (packages/shared/src/config-crypto): it turns an `RdcConfig` into the v4
- * envelope the account server accepts, and turns a decrypted envelope (v4, v3, or
- * v2 for one release) back into an `RdcConfig`.
+ * (packages/shared/src/config-crypto): it turns an `RdcConfig` into the v5
+ * envelope the account server accepts, and turns a decrypted v5 envelope back
+ * into an `RdcConfig`.
  *
  * It lives here, not in config-crypto, to keep the layering one-directional:
  * config-crypto stays a generic crypto library that knows nothing about the
@@ -71,7 +71,7 @@ const ENVELOPE_KEYS: ReadonlySet<string> = new Set([
 
 /**
  * Document roots whose children ride one level up in the blob: `resources.machines` travels as
- * `machines`, `credentials.ssh` as `ssh`. That is the v2 wire encoding every existing blob uses; it
+ * `machines`, `credentials.ssh` as `ssh`. That is the wire encoding every blob uses; it
  * is structural (every child is hoisted, none is chosen), so it decides WHERE a key travels, never
  * WHETHER it does.
  */
@@ -217,7 +217,7 @@ export function removedCommitEntries(base: RdcConfig, next: RdcConfig): CommitEn
     .map((pointer) => ({ pointer, value: getByPointer(baseDoc, pointer) }));
 }
 
-/** A stored envelope v4's content-key wrap: the three fields the envelope carries. */
+/** A stored envelope's content-key wrap: the three fields the envelope carries. */
 export interface StoredConfigKeyWrap {
   wrappedConfigKey: string;
   configKeyVersion: number;
@@ -225,7 +225,7 @@ export interface StoredConfigKeyWrap {
 }
 
 /**
- * The content-key wrap of an envelope, when it is a v4 one carrying all three fields; undefined for
+ * The content-key wrap of an envelope, when it is a v5 one carrying all three fields; undefined for
  * any other envelope. Clients record it from a pull or a push answer and hand it back as
  * `PushPrior.configKey`.
  */
@@ -253,8 +253,7 @@ export function envelopeConfigKeyWrap(envelope: {
 /**
  * The envelope the server stores for the config being pushed, as the pushing device last pulled it,
  * plus the document it pulled. A push built from it proves every deletion (a tombstone per committed
- * path `base` held and the pushed document drops), upgrades a v2 or v3 store's keys, and reuses a v4
- * store's content key. Without it a push can only add and change values: the server refuses a push
+ * path `base` held and the pushed document drops) and reuses the store's content key. Without it a push can only add and change values: the server refuses a push
  * that drops a committed path.
  */
 export interface PushPrior {
@@ -263,7 +262,7 @@ export interface PushPrior {
   fckSalt: string;
   /** The document as pulled at the version this push replaces; omit when nothing is deleted. */
   base?: RdcConfig;
-  /** The stored envelope v4's content-key wrap; required when `envelopeVersion` is 4. */
+  /** The stored envelope's content-key wrap; required. */
   configKey?: StoredConfigKeyWrap;
 }
 
@@ -283,8 +282,8 @@ export class ConfigPolicyFieldError extends Error {
 }
 
 /**
- * The content key a push is sealed under: the explicit one, else the prior v4 envelope's, unwrapped
- * with `cek` under this config's binding, else a fresh key at version 1 (a config's first v4 push).
+ * The content key a push is sealed under: the explicit one, else the prior envelope's, unwrapped
+ * with `cek` under this config's binding, else a fresh key at version 1 (a config's first push).
  * The key is always rewrapped under `cekGeneration`, the generation `cek` belongs to.
  */
 async function resolveConfigKey(
@@ -323,7 +322,7 @@ async function resolveConfigKey(
 
 /**
  * Compose the encrypted payload for a config push: commitments from the schema
- * walker, envelope v4 from the document, ciphertext from the crypto layer under the
+ * walker, envelope v5 from the document, leaf ciphertexts from the crypto layer under the
  * config's content key (see `resolveConfigKey`). Refuses a document carrying
  * `policy` (ConfigPolicyFieldError).
  */
@@ -384,8 +383,7 @@ export async function buildConfigPushPayload(
  * Inverse of `buildConfigPushPayload`: decrypt a pulled envelope. `fromFullConfig` turns the result
  * back into a document; the device-local pointers (DEVICE_LOCAL_POINTERS) are absent, because they
  * never left the pushing device. `binding` is what the READER expects (its own pointer, never the
- * pull response): a v4 or v3 blob opens only under it. Refuses any envelope version but 4, 3 and 2,
- * the last read for one release.
+ * pull response): every leaf opens only under it. Refuses any envelope version but 5.
  */
 export function decryptConfigPullPayload(
   payload: EncryptedConfigPayload,

@@ -495,8 +495,7 @@ describe('run descriptor', () => {
       params: {},
       positionals: { ref: 'app' },
     });
-    const header = (value: unknown) =>
-      toBase64Url(new TextEncoder().encode(JSON.stringify(value)));
+    const header = (value: unknown) => toBase64Url(new TextEncoder().encode(JSON.stringify(value)));
     const { target: _target, ...untargeted } = honest;
     expect(decodeRunDescriptor(header(untargeted))).toBeNull();
     expect(decodeRunDescriptor(header({ ...honest, target: ['app'] }))).toBeNull();

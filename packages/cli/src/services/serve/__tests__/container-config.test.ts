@@ -352,7 +352,7 @@ describe('container-tier config loading', () => {
         expect((init?.headers as Record<string, string>)['X-Config-Token']).toBe(
           'rct_executor_scoped'
         );
-        // A pull that declares less than v4 (or no header) gets 426 (the R1 and Design 8 clean breaks).
+        // A pull that declares less than v5 (or no header) gets 426 (the R1 and Design 8 clean breaks).
         expect((init?.headers as Record<string, string>)['x-config-envelope']).toBe(
           String(ENVELOPE_VERSION)
         );
@@ -495,8 +495,8 @@ describe('container-tier config loading', () => {
     await response.text();
 
     expect(executed).toHaveLength(1);
-    // The blob it opened is an envelope v4, sealed under the config's content key.
-    expect(servedEnvelopeVersion).toBe(4);
+    // The blob it opened is an envelope v5, sealed leaf by leaf under the config's content key.
+    expect(servedEnvelopeVersion).toBe(5);
 
     // The config policy ran against is the DECRYPTED one. If the executor had failed to open the blob, these fields could not exist.
     expect(authorizedAgainst).toHaveLength(1);
@@ -845,7 +845,7 @@ describe('createExecutorGrantRecorder status mapping', () => {
   });
 });
 
-describe('the executor loader on envelope v4 (PLAN-rmcp-policy-record.md SK3)', () => {
+describe('the executor loader on envelope v5 (PLAN-rmcp-policy-record.md SK3)', () => {
   /** A session store opened straight through the chain, as the container loader opens one. */
   async function openDirect(store: FakeConfigStore): Promise<SessionConfigStore> {
     const sessionId = 'session-v4';
@@ -902,16 +902,16 @@ describe('the executor loader on envelope v4 (PLAN-rmcp-policy-record.md SK3)', 
     expect(cekGenerationOf(seeded())).toBeUndefined();
   });
 
-  it('pulls a v4 config and pushes v4 under the same content key', async () => {
+  it('pulls a v5 config and pushes v5 under the same content key', async () => {
     const store = await createFakeConfigStore(seeded(), OPEN_POLICY);
-    expect(store.storedEnvelope().envelopeVersion).toBe(4);
+    expect(store.storedEnvelope().envelopeVersion).toBe(5);
     const pulledWrap = store.storedEnvelope().wrappedConfigKey;
     const session = await openDirect(store);
     expect(session.config.resources?.machines).toHaveProperty('m1');
 
     await session.write(addMachine);
     expect(store.puts).toHaveLength(1);
-    expect(store.puts[0]).toMatchObject({ status: 200, envelopeVersion: 4, configKeyVersion: 1 });
+    expect(store.puts[0]).toMatchObject({ status: 200, envelopeVersion: 5, configKeyVersion: 1 });
     // A fresh wrap (new IV) of the same key at the same version: the store's copy still opens under the session key.
     expect(store.puts[0]?.wrappedConfigKey).toBeTruthy();
     expect(store.puts[0]?.wrappedConfigKey).not.toBe(pulledWrap);
@@ -923,7 +923,7 @@ describe('the executor loader on envelope v4 (PLAN-rmcp-policy-record.md SK3)', 
       delete machines.m2;
       return { ...config, resources: { ...config.resources, machines } };
     });
-    expect(store.puts[1]).toMatchObject({ status: 200, envelopeVersion: 4, configKeyVersion: 1 });
+    expect(store.puts[1]).toMatchObject({ status: 200, envelopeVersion: 5, configKeyVersion: 1 });
     expect(store.puts[1]?.removedKeys.length).toBeGreaterThan(0);
   });
 

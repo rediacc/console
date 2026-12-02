@@ -38,7 +38,7 @@ import {
 } from '../index.js';
 import type { EncryptedConfigPayload, FullConfig } from '../types.js';
 
-/** A fresh content key at version 1: every push is sealed as envelope v4 under one. */
+/** A fresh content key at version 1: every push is sealed as envelope v5 under one. */
 async function contentKey(): Promise<ConfigContentKey> {
   return { key: await generateConfigKey(), version: 1, cekGeneration: 1 };
 }
@@ -347,7 +347,7 @@ function bindingOf(payload: EncryptedConfigPayload) {
 
 describe('Selective Encryption', () => {
   const sampleConfig: FullConfig = {
-    envelopeVersion: 2,
+    envelopeVersion: 5,
     id: '550e8400-e29b-41d4-a716-446655440000',
     version: 42,
     teamId: 'team-xyz',
@@ -397,7 +397,7 @@ describe('Selective Encryption', () => {
     expect(payload.envelope.version).toBe(42);
     expect(payload.envelope.sdkEpoch).toBe(5913166);
     expect(payload.envelope.teamId).toBe('team-xyz');
-    expect(payload.envelope.envelopeVersion).toBe(4);
+    expect(payload.envelope.envelopeVersion).toBe(5);
     expect(payload.envelope.commitments.alg).toBe('HMAC-SHA256');
   });
 
@@ -435,7 +435,7 @@ describe('Selective Encryption', () => {
 
   it('handles config with missing optional fields', async () => {
     const minimalConfig: FullConfig = {
-      envelopeVersion: 2,
+      envelopeVersion: 5,
       id: 'minimal-id',
       version: 1,
       sdkEpoch: 1,
@@ -458,7 +458,7 @@ describe('Selective Encryption', () => {
     expect(result.ssh).toBeUndefined();
   });
 
-  it('envelope v4 stores field commitments under pointers blinded by the content key', async () => {
+  it('envelope v5 stores field commitments under pointers blinded by the content key', async () => {
     const sdkKey = await generateAesKey();
     const cek = await generateCek();
     const configKey = await contentKey();
@@ -530,7 +530,7 @@ describe('Full Lifecycle', () => {
 
     // CLI encrypts config (Layer 1: SDK, Layer 2: CEK)
     const config: FullConfig = {
-      envelopeVersion: 2,
+      envelopeVersion: 5,
       id: 'push-test',
       version: 1,
       sdkEpoch: epoch,
@@ -620,7 +620,7 @@ describe('Full Lifecycle', () => {
     const cek = await generateCek();
 
     const config: FullConfig = {
-      envelopeVersion: 2,
+      envelopeVersion: 5,
       id: 'readable-id',
       version: 99,
       sdkEpoch: 12345,

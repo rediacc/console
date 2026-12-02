@@ -1,11 +1,13 @@
 /**
- * The CLI on envelope v4 (PLAN-rmcp-policy-record.md SK3): real crypto through `RemoteConfigAdapter`,
- * with only the HTTP boundary (`config-server-client`) replaced by a one-config store.
+ * The CLI on envelope v5 (PLAN-rmcp-policy-record.md SK3, PLAN-config-unlock-security Design E5):
+ * real crypto through `RemoteConfigAdapter`, with only the HTTP boundary (`config-server-client`)
+ * replaced by a one-config store.
  *
- * - A pull of a v4 config opens through its content key and records the wrap in the sync record.
- * - A push is sealed as v4 under that same content key: the key version stays, the commitment keys
+ * - A pull of a v5 config opens through its content key and records the wrap in the sync record.
+ * - A push is sealed as v5 under that same content key: the key version stays, the commitment keys
  *   stay, and the recorded wrap moves to the pushed one.
- * - A pulled envelope below the version this device recorded is refused as a downgrade.
+ * - A pulled envelope below the version this device recorded is refused as a downgrade, and an
+ *   older envelope never opens (clean break).
  * - A push with no known CEK generation fails before the PUT.
  */
 
@@ -26,16 +28,10 @@ vi.mock('../config-server-client.js', () => ({
 }));
 
 import {
-  computeCommitments,
-  configEncrypt,
-  deriveFieldCommitmentKey,
-  derivePointerBlindingKey,
   deriveRecoverySlotSecret,
   type EncryptedConfigPayload,
-  envelopeAad,
   exportAesKey,
   generateCek,
-  generateFckSalt,
   generateRecoveryCode,
   generateServerSecret,
   importAesKey,
@@ -45,15 +41,8 @@ import {
   unwrapEnvelopeConfigKey,
   wrapCekForSlot,
 } from '@rediacc/shared/config-crypto';
-import {
-  buildCommitEntries,
-  buildConfigPushPayload,
-  toFullConfig,
-} from '@rediacc/shared/config-schema';
-import {
-  RemoteConfigAdapter,
-  RemoteRollbackError,
-} from '../../../adapters/remote-config-adapter.js';
+import { buildConfigPushPayload } from '@rediacc/shared/config-schema';
+import { RemoteConfigAdapter } from '../../../adapters/remote-config-adapter.js';
 import type { RemoteTokenStorage, SyncRecord } from '../../../adapters/remote-token-storage.js';
 import type { RdcConfig, RemoteConfig } from '../../../types/index.js';
 import { omitKey } from '../../../utils/omit-key.js';
@@ -190,39 +179,21 @@ async function world(options: { sessionGeneration?: number | null } = {}) {
   };
   const adapter = new RemoteConfigAdapter(
     REMOTE,
-    'envelope-v4',
+    'envelope-v5',
     tokens as unknown as RemoteTokenStorage,
     secure
   );
 
-  /** Replace the stored copy with an envelope v3 at `version`, as a pre-v4 client sealed it. */
-  async function storeV3(version: number) {
-    const config = doc(version, M1);
-    const full = toFullConfig(config, { version, sdkEpoch: SDK_EPOCH });
-    const fckSalt = generateFckSalt();
-    const commitments = await computeCommitments(
-      await deriveFieldCommitmentKey(cek, fckSalt),
-      fckSalt,
-      buildCommitEntries(config),
-      await derivePointerBlindingKey(cek, CONFIG_ID)
-    );
-    const envelope = {
-      envelopeVersion: 3 as const,
-      id: CONFIG_ID,
+  /** Serve the stored copy again at `version`, its envelope labelled `envelopeVersion` (an older format). */
+  function storeRelabelled(version: number, envelopeVersion: number) {
+    const { payload } = state.stored;
+    state.stored = {
       version,
-      sdkEpoch: SDK_EPOCH,
-      commitments,
+      payload: {
+        ...payload,
+        envelope: { ...payload.envelope, version, envelopeVersion: envelopeVersion as 5 },
+      },
     };
-    const blob = ['envelopeVersion', 'id', 'version', 'sdkEpoch', 'commitments'].reduce<
-      Record<string, unknown>
-    >((rest, key) => omitKey(rest, key), full);
-    const encryptedBlob = await configEncrypt(
-      JSON.stringify(blob),
-      sdkDerived,
-      cek,
-      await envelopeAad(BINDING, envelope)
-    );
-    state.stored = { version, payload: { envelope, encryptedBlob } };
   }
 
   /** The raw bytes of the content key an envelope wraps. */
@@ -230,22 +201,22 @@ async function world(options: { sessionGeneration?: number | null } = {}) {
     return toBase64(await exportAesKey(await unwrapEnvelopeConfigKey(envelope, cek, BINDING)));
   }
 
-  return { adapter, state, storeV3, contentKeyOf, sync: () => current.sync };
+  return { adapter, state, storeRelabelled, contentKeyOf, sync: () => current.sync };
 }
 
-describe('the CLI on envelope v4', () => {
+describe('the CLI on envelope v5', () => {
   beforeEach(() => {
     mockConfigServerFetch.mockReset();
   });
 
-  it('a pull of a v4 config opens and records the content-key wrap', async () => {
+  it('a pull of a v5 config opens and records the content-key wrap', async () => {
     const w = await world();
     const pulled = await w.adapter.pull();
     expect(pulled.version).toBe(1);
     expect(pulled.config.resources?.machines).toEqual(M1);
     const stored = w.state.stored.payload.envelope;
     expect(w.sync()).toMatchObject({
-      envelopeVersion: 4,
+      envelopeVersion: 5,
       highWater: 1,
       cekGeneration: GENERATION,
       configKey: {
@@ -256,7 +227,7 @@ describe('the CLI on envelope v4', () => {
     });
   });
 
-  it('pushes v4 under the pulled content key, records the new wrap, and a second push keeps the key', async () => {
+  it('pushes v5 under the pulled content key, records the new wrap, and a second push keeps the key', async () => {
     const w = await world();
     await w.adapter.pull();
     const seeded = w.state.stored.payload.envelope;
@@ -264,7 +235,7 @@ describe('the CLI on envelope v4', () => {
 
     await w.adapter.push(doc(1, M1_M2), 1, { base: doc(1, M1) });
     const first = w.state.puts[0];
-    expect(first?.envelope.envelopeVersion).toBe(4);
+    expect(first?.envelope.envelopeVersion).toBe(5);
     expect(first?.envelope.configKeyVersion).toBe(1);
     expect(first?.envelope.cekGeneration).toBe(GENERATION);
     expect(first?.cekGeneration).toBe(GENERATION);
@@ -275,7 +246,7 @@ describe('the CLI on envelope v4', () => {
       expect(first?.envelope.commitments.fields).toHaveProperty([key]);
     }
     expect(w.sync()).toMatchObject({
-      envelopeVersion: 4,
+      envelopeVersion: 5,
       highWater: 2,
       configKey: { wrappedConfigKey: first?.envelope.wrappedConfigKey, configKeyVersion: 1 },
     });
@@ -287,22 +258,20 @@ describe('the CLI on envelope v4', () => {
     expect(Object.keys(second?.envelope.commitments.removed ?? {}).length).toBeGreaterThan(0);
   });
 
-  // The v3 copy is newer by config version (5 over a highWater of 1) and is refused for its ENVELOPE version: this device recorded a v4 envelope, and v3 is below it.
-  it('refuses a pulled v3 envelope after this device recorded a v4 envelope', async () => {
+  // The relabelled copy is newer by config version (5 over a highWater of 1) and is refused for its ENVELOPE version before anything is recorded.
+  it('refuses a pulled v4 envelope after this device recorded a v5 envelope', async () => {
     const w = await world();
     await w.adapter.pull();
-    await w.storeV3(5);
-    await expect(w.adapter.pull()).rejects.toBeInstanceOf(RemoteRollbackError);
-    expect(w.sync()).toMatchObject({ envelopeVersion: 4, highWater: 1 });
+    w.storeRelabelled(5, 4);
+    await expect(w.adapter.pull()).rejects.toThrow(/reads envelope v5 only/);
+    expect(w.sync()).toMatchObject({ envelopeVersion: 5, highWater: 1 });
   });
 
-  it('control: the same v3 copy opens for a device that recorded no newer envelope', async () => {
+  it('a v4 envelope does not open for a device that recorded nothing either (clean break)', async () => {
     const w = await world();
-    await w.storeV3(5);
-    const pulled = await w.adapter.pull();
-    expect(pulled.version).toBe(5);
-    expect(w.sync()).toMatchObject({ envelopeVersion: 3, highWater: 5 });
-    expect(w.sync()?.configKey).toBeUndefined();
+    w.storeRelabelled(5, 4);
+    await expect(w.adapter.pull()).rejects.toThrow(/reads envelope v5 only/);
+    expect(w.sync()).toBeUndefined();
   });
 
   it('a push with no known CEK generation fails before the PUT', async () => {
@@ -312,10 +281,10 @@ describe('the CLI on envelope v4', () => {
     expect(mockConfigServerFetch.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(false);
   });
 
-  it('control: the same push with the generation named by /session goes through as v4', async () => {
+  it('control: the same push with the generation named by /session goes through as v5', async () => {
     const w = await world();
     await w.adapter.push(doc(1, M1_M2), 1);
     expect(w.state.puts).toHaveLength(1);
-    expect(w.state.puts[0]?.envelope.envelopeVersion).toBe(4);
+    expect(w.state.puts[0]?.envelope.envelopeVersion).toBe(5);
   });
 });

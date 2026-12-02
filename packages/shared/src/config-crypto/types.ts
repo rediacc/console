@@ -7,16 +7,14 @@ import type { FieldCommitments } from './commitments.js';
 /**
  * Plaintext envelope — server can read these fields without decryption.
  *
- * Every client WRITES v4 and READS v3, and v2 for one release (operator ruling D2). v3 binds the
- * blob to `(storeId, configId, teamId, version, sdkEpoch, commitments)` through the AES-GCM AAD
- * (selective.ts `envelopeAad`), retires the blob HMAC, and keys the commitments by blinded pointers
- * (commitments.ts). v4 seals the blob under a per-config content key wrapped under the CEK
- * (config-key.ts) and adds `configKeyVersion` to the AAD. The server refuses any push but v4.
+ * Every client reads and writes v5 only (selective.ts): the blob is sealed leaf by leaf under keys
+ * derived from a per-config content key wrapped under the CEK (config-key.ts, leaf-keys.ts), each
+ * leaf AAD binding `(storeId, configId, teamId, version, sdkEpoch, configKeyVersion, commitments,
+ * pointer)`. The server refuses any push but v5.
  *
- * Envelope v2 added per-field commitment HMACs so the server can enforce the
- * "knowledge-gates-capability" precondition on sensitive-field mutations
- * without ever seeing plaintext. The HMAC key (FCK) is derived client-side
- * from CEK via HKDF; the server cannot derive it.
+ * Per-field commitment HMACs let the server enforce the "knowledge-gates-capability" precondition
+ * on sensitive-field mutations without ever seeing plaintext. The HMAC key (FCK) is derived
+ * client-side from the content key via HKDF; the server cannot derive it.
  *
  * Server-stored envelope is the source of truth for the current commitment
  * state. On push, the client may submit a `precondition.expectedCommitments`
@@ -24,7 +22,7 @@ import type { FieldCommitments } from './commitments.js';
  * previously-stored envelope's `commitments.fields`.
  */
 export interface ConfigEnvelope {
-  envelopeVersion: 2 | 3 | 4;
+  envelopeVersion: 5;
   id: string;
   version: number;
   teamId?: string;
@@ -32,17 +30,17 @@ export interface ConfigEnvelope {
   lastModified?: string;
   sdkEpoch: number;
   /**
-   * Envelope v4 only (config-key.ts): the config's content key wrapped under the CEK, bound to
-   * (storeId, configId, teamId, configKeyVersion, cekGeneration).
+   * The config's content key wrapped under the CEK (config-key.ts), bound to (storeId, configId,
+   * teamId, configKeyVersion, cekGeneration).
    */
   wrappedConfigKey?: string;
-  /** Envelope v4 only: the content key's version; part of the wrap AAD and of the blob AAD. */
+  /** The content key's version; part of the wrap AAD and of every leaf AAD. */
   configKeyVersion?: number;
-  /** Envelope v4 only: the CEK generation the content key is wrapped under. */
+  /** The CEK generation the content key is wrapped under. */
   cekGeneration?: number;
   /**
-   * Per-field commitment HMACs. Always present (v2, v3 and v4). The server rejects any
-   * push that is not v4 with HTTP 400 `unsupported_envelope_version`.
+   * Per-field commitment HMACs. The server rejects any push that is not v5 with HTTP 400
+   * `unsupported_envelope_version`.
    */
   commitments: FieldCommitments;
 }
@@ -50,7 +48,7 @@ export interface ConfigEnvelope {
 /**
  * What a reader expects a pulled blob to be sealed for, taken from its OWN pointer (the CLI's
  * `remote`, the portal's store and config choice, the executor's grant), never from the pull
- * response: the envelope AAD (v3 and v4) is rebuilt from it, so a blob the server serves for another store,
+ * response: every leaf AAD is rebuilt from it, so a blob the server serves for another store,
  * config or team does not open.
  */
 export interface ConfigBinding {
@@ -97,10 +95,11 @@ export interface ConfigSensitiveData {
 /** Result of selective encryption: plaintext envelope + encrypted blob */
 export interface EncryptedConfigPayload {
   envelope: ConfigEnvelope;
-  encryptedBlob: string; // base64(clientEnc_CEK(serverKeyEnc_SDK(sensitiveData)))
+  /** The v5 leaf blob: JSON `{ v: 5, manifest, leaves }` (selective.ts). */
+  encryptedBlob: string;
   /**
-   * Envelope v2 only: HMAC-SHA256 over encryptedBlob, keyed with the CEK. A v3 or v4 payload carries none
-   * (the GCM tag under the AAD authenticates the blob AND its binding, which the HMAC never did).
+   * The server still answers a pull with this field (always null for a v5 blob); no reader consults
+   * it: every leaf's GCM tag under its AAD authenticates the leaf and its binding.
    */
   hmac?: string | null;
 }

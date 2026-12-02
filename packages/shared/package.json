@@ -130,6 +130,10 @@
       "types": "./dist/encryption/*.d.ts",
       "default": "./dist/encryption/*.js"
     },
+    "./config-slices": {
+      "types": "./dist/config-slices/index.d.ts",
+      "default": "./dist/config-slices/index.js"
+    },
     "./config-crypto": {
       "types": "./dist/config-crypto/index.d.ts",
       "default": "./dist/config-crypto/index.js"

@@ -1,5 +1,5 @@
 /**
- * Per-config content keys (envelope v4, D56): known answers from fixed keys, round trips, and the
+ * Per-config content keys under envelope v5: known answers from fixed keys, round trips, and the
  * negative cases that make a leaked content key or a moved wrap useless outside its own config.
  */
 
@@ -10,25 +10,24 @@ import {
   type ConfigContentKey,
   ConfigIntegrityError,
   type ConfigKeyBinding,
-  configDecrypt,
   configKeyWrapAad,
   derivePointerBlindingKey,
-  envelopeAadV4,
   exportAesKey,
   generateAesKey,
   generateCek,
   generateConfigKey,
   importAesKey,
+  leafAad,
   selectiveDecrypt,
   selectiveDecryptWithConfigKey,
   selectiveEncrypt,
   toBase64,
+  UnsupportedEnvelopeVersionError,
   unwrapConfigKey,
   unwrapEnvelopeConfigKey,
   wrapConfigKey,
 } from '../index.js';
 import type { EncryptedConfigPayload, FullConfig } from '../types.js';
-import { sealEnvelopeV3 } from './fixtures/envelope-v3.js';
 
 const bytesToHex = (data: Uint8Array): string =>
   Array.from(data, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -48,7 +47,7 @@ const wrapBinding: ConfigKeyBinding = {
 };
 
 const fullConfig = (id: string, teamId?: string): FullConfig => ({
-  envelopeVersion: 4,
+  envelopeVersion: 5,
   id,
   version: 7,
   sdkEpoch: 5913166,
@@ -103,19 +102,20 @@ describe('content key wrap: known answers from fixed keys', () => {
     expect(bytesToHex(await exportAesKey(key))).toBe(bytesToHex(CONFIG_KEY_RAW));
   });
 
-  it('pins the v4 blob AAD bytes', async () => {
-    const aad = await envelopeAadV4(
-      { storeId: STORE, configId: CONFIG_A, teamId: 'team-1' },
+  it('pins the v5 leaf AAD bytes', () => {
+    const aad = leafAad(
       {
+        binding: { storeId: STORE, configId: CONFIG_A, teamId: 'team-1' },
         version: 7,
         sdkEpoch: 5913166,
         configKeyVersion: 1,
-        commitments: { alg: 'HMAC-SHA256', fckSalt: 'AAAAAAAAAAAAAAAAAAAAAA==', fields: {} },
-      }
+        commitmentsDigest: '8Tfyz7yfUcD5/NhnTCnOkFPK5UJJzUXjgxzdCO3yU+w=',
+      },
+      '/machines/server1'
     );
-    expect(new TextDecoder().decode(aad.slice(0, 22))).toBe('rediacc-config-aad-v4\0');
+    expect(new TextDecoder().decode(aad.slice(0, 27))).toBe('rediacc-config-leaf-aad-v5\0');
     expect(toBase64(aad)).toMatchInlineSnapshot(
-      `"cmVkaWFjYy1jb25maWctYWFkLXY0AAUAAAAIAAAAC2NvbW1pdG1lbnRzAwAAACw4VGZ5ejd5ZlVjRDUvTmhuVENuT2tGUEs1VUpKelVYamd4emRDTzN5VSt3PQAAAAhjb25maWdJZAMAAAAkNTUwZTg0MDAtZTI5Yi00MWQ0LWE3MTYtNDQ2NjU1NDQwMDBhAAAAEGNvbmZpZ0tleVZlcnNpb24CMQAAAAhzZGtFcG9jaAI1OTEzMTY2AAAAB3N0b3JlSWQDAAAACHN0b3JlLXY0AAAABnRlYW1JZAMAAAAGdGVhbS0xAAAAAXYCNAAAAAd2ZXJzaW9uAjc="`
+      `"cmVkaWFjYy1jb25maWctbGVhZi1hYWQtdjUABQAAAAkAAAALY29tbWl0bWVudHMDAAAALDhUZnl6N3lmVWNENS9OaG5UQ25Pa0ZQSzVVSkp6VVhqZ3h6ZENPM3lVK3c9AAAACGNvbmZpZ0lkAwAAACQ1NTBlODQwMC1lMjliLTQxZDQtYTcxNi00NDY2NTU0NDAwMGEAAAAQY29uZmlnS2V5VmVyc2lvbgIxAAAAB3BvaW50ZXIDAAAAES9tYWNoaW5lcy9zZXJ2ZXIxAAAACHNka0Vwb2NoAjU5MTMxNjYAAAAHc3RvcmVJZAMAAAAIc3RvcmUtdjQAAAAGdGVhbUlkAwAAAAZ0ZWFtLTEAAAABdgI1AAAAB3ZlcnNpb24CNw=="`
     );
   });
 });
@@ -161,10 +161,10 @@ describe('content key wrap: round trip and moved wraps', () => {
   });
 });
 
-describe('envelope v4', () => {
-  it('seals a v4 envelope carrying the wrap, the key version and the generation', async () => {
+describe('envelope v5', () => {
+  it('seals a v5 envelope carrying the wrap, the key version and the generation', async () => {
     const { payload } = await sealV4();
-    expect(payload.envelope.envelopeVersion).toBe(4);
+    expect(payload.envelope.envelopeVersion).toBe(5);
     expect(payload.envelope.configKeyVersion).toBe(1);
     expect(payload.envelope.cekGeneration).toBe(2);
     expect(typeof payload.envelope.wrappedConfigKey).toBe('string');
@@ -175,7 +175,7 @@ describe('envelope v4', () => {
     const out = await selectiveDecrypt(payload, cek, sdkKey, bindingOf(payload));
     expect(out.machines).toEqual({ server1: { ip: '10.0.0.1', port: 22 } });
     expect(out.credentials).toEqual({ token: 'secret' });
-    expect(out.envelopeVersion).toBe(4);
+    expect(out.envelopeVersion).toBe(5);
   });
 
   it('round-trips through the content key alone (an agent grant)', async () => {
@@ -191,15 +191,19 @@ describe('envelope v4', () => {
 
   it('keeps the envelope fields out of the blob', async () => {
     const { sdkKey, configKey, payload } = await sealV4();
-    const aad = await envelopeAadV4(bindingOf(payload), {
-      ...payload.envelope,
-      configKeyVersion: 1,
-    });
-    const json = JSON.parse(await configDecrypt(payload.encryptedBlob, configKey.key, sdkKey, aad));
-    expect(Object.keys(json).sort((a, b) => a.localeCompare(b))).toEqual([
-      'credentials',
-      'machines',
-    ]);
+    const blob = JSON.parse(payload.encryptedBlob) as { v: number; leaves: Record<string, string> };
+    expect(blob.v).toBe(5);
+    // One leaf per child of the two object sections: /credentials/token and /machines/server1.
+    expect(Object.keys(blob.leaves)).toHaveLength(2);
+    expect(payload.encryptedBlob).not.toContain('server1');
+    const out = await selectiveDecryptWithConfigKey(
+      payload,
+      configKey.key,
+      sdkKey,
+      bindingOf(payload)
+    );
+    expect(out.machines).toEqual({ server1: { ip: '10.0.0.1', port: 22 } });
+    expect(out.credentials).toEqual({ token: 'secret' });
   });
 
   it('refuses a blob decrypted with the CEK instead of its content key', async () => {
@@ -253,7 +257,7 @@ describe('envelope v4', () => {
     ).rejects.toBeInstanceOf(ConfigIntegrityError);
   });
 
-  it('refuses a v4 blob served for another team or store', async () => {
+  it('refuses a v5 blob served for another team or store', async () => {
     const { sdkKey, cek, payload } = await sealV4(CONFIG_A, 'team-1');
     await expect(
       selectiveDecrypt(payload, cek, sdkKey, { ...bindingOf(payload), teamId: 'team-2' })
@@ -263,7 +267,7 @@ describe('envelope v4', () => {
     ).rejects.toBeInstanceOf(ConfigIntegrityError);
   });
 
-  it('refuses a v4 envelope missing its wrap fields', async () => {
+  it('refuses a v5 envelope missing its wrap fields', async () => {
     const { sdkKey, cek, payload } = await sealV4();
     const rest = omitKey(payload.envelope, 'wrappedConfigKey');
     await expect(
@@ -271,18 +275,20 @@ describe('envelope v4', () => {
     ).rejects.toThrow(/must carry wrappedConfigKey/);
   });
 
-  it('refuses a content key on a v3 envelope', async () => {
-    const sdkKey = await generateAesKey();
-    const cek = await generateCek();
-    const v3 = await sealEnvelopeV3(fullConfig(CONFIG_A), sdkKey, cek, {
-      storeId: STORE,
-      sdkEpoch: 5913166,
-      commitEntries: [],
-    });
-    expect(v3.envelope.envelopeVersion).toBe(3);
-    await expect(
-      selectiveDecryptWithConfigKey(v3, await generateConfigKey(), sdkKey, bindingOf(v3))
-    ).rejects.toThrow(/opens only envelope v4/);
+  it('refuses an envelope labelled v4, v3 or v2 (clean break)', async () => {
+    const { sdkKey, cek, configKey, payload } = await sealV4();
+    for (const version of [4, 3, 2]) {
+      const older = {
+        ...payload,
+        envelope: { ...payload.envelope, envelopeVersion: version },
+      } as unknown as EncryptedConfigPayload;
+      await expect(selectiveDecrypt(older, cek, sdkKey, bindingOf(payload))).rejects.toBeInstanceOf(
+        UnsupportedEnvelopeVersionError
+      );
+      await expect(
+        selectiveDecryptWithConfigKey(older, configKey.key, sdkKey, bindingOf(payload))
+      ).rejects.toBeInstanceOf(UnsupportedEnvelopeVersionError);
+    }
   });
 
   it('unwrapEnvelopeConfigKey returns the sealing content key', async () => {
@@ -292,7 +298,7 @@ describe('envelope v4', () => {
   });
 });
 
-describe('envelope v4: commitments under the content key and the upgrade push', () => {
+describe('envelope v5: commitments under the content key and the rotation push', () => {
   it('blinds commitment keys under the content key, not the CEK', async () => {
     const { cek, configKey, payload } = await sealV4();
     const [key] = Object.keys(payload.envelope.commitments.fields);
@@ -308,7 +314,7 @@ describe('envelope v4: commitments under the content key and the upgrade push', 
     expect(key).not.toBe(underCek);
   });
 
-  it('a v3 store pushed as v4 maps each stored (CEK-blinded) key to its v4 key, and tombstones under the stored keys', async () => {
+  it('control: a push with the stored content key sends no key map', async () => {
     const sdkKey = await generateAesKey();
     const cek = await generateCek();
     const configKey: ConfigContentKey = {
@@ -321,39 +327,7 @@ describe('envelope v4: commitments under the content key and the upgrade push', 
       sdkEpoch: 5913166,
       commitEntries: [{ pointer: '/credentials/token', value: 'secret' }],
       configKey,
-      prior: {
-        envelopeVersion: 3,
-        fckSalt: 'AAAAAAAAAAAAAAAAAAAAAA==',
-        removed: [{ pointer: '/credentials/old', value: 'gone' }],
-      },
-    });
-    const cekBlind = await derivePointerBlindingKey(cek, CONFIG_A);
-    const contentBlind = await derivePointerBlindingKey(configKey.key, CONFIG_A);
-    expect(payload.envelope.commitments.migrated).toEqual({
-      [await blindPointer(cekBlind, '/credentials/token')]: await blindPointer(
-        contentBlind,
-        '/credentials/token'
-      ),
-    });
-    expect(Object.keys(payload.envelope.commitments.removed ?? {})).toEqual([
-      await blindPointer(cekBlind, '/credentials/old'),
-    ]);
-  });
-
-  it('control: a v4 store pushed with the same content key sends no key map', async () => {
-    const sdkKey = await generateAesKey();
-    const cek = await generateCek();
-    const configKey: ConfigContentKey = {
-      key: await generateConfigKey(),
-      version: 1,
-      cekGeneration: 0,
-    };
-    const payload = await selectiveEncrypt(fullConfig(CONFIG_A), sdkKey, cek, {
-      storeId: STORE,
-      sdkEpoch: 5913166,
-      commitEntries: [{ pointer: '/credentials/token', value: 'secret' }],
-      configKey,
-      prior: { envelopeVersion: 4, fckSalt: 'AAAAAAAAAAAAAAAAAAAAAA==', removed: [] },
+      prior: { envelopeVersion: 5, fckSalt: 'AAAAAAAAAAAAAAAAAAAAAA==', removed: [] },
     });
     expect(payload.envelope.commitments.migrated).toBeUndefined();
   });
@@ -373,7 +347,7 @@ describe('envelope v4: commitments under the content key and the upgrade push', 
       commitEntries: [{ pointer: '/credentials/token', value: 'secret' }],
       configKey,
       prior: {
-        envelopeVersion: 4,
+        envelopeVersion: 5,
         fckSalt: 'AAAAAAAAAAAAAAAAAAAAAA==',
         removed: [],
         configKey: oldKey,
@@ -403,7 +377,7 @@ describe('envelope v4: commitments under the content key and the upgrade push', 
       commitEntries: [{ pointer: '/credentials/token', value: 'secret' }],
       configKey,
       prior: {
-        envelopeVersion: 4,
+        envelopeVersion: 5,
         fckSalt: 'AAAAAAAAAAAAAAAAAAAAAA==',
         removed: [{ pointer: '/credentials/old', value: 'gone' }],
         configKey: oldKey,

@@ -35,7 +35,6 @@ import {
   type PolicyHighWater,
   parsePolicyRecordField,
 } from '../services/config/policy-record.js';
-import { outputService } from '../services/core/output.js';
 import type { RdcConfig, RemoteConfig } from '../types/index.js';
 import type { SecureStorage, SyncReadableSecureStorage } from '../utils/secure-storage.js';
 import { clearSealKeyCache, readCachedSecret } from './config-seal-key.js';
@@ -50,7 +49,6 @@ import { LeasedConfigFetch, type RemoteAdapterTransport } from './remote-config-
 import {
   buildSyncRecord,
   classifyDecryptFailure,
-  firstLegacyEnvelopeWarning,
   optionalFields,
   refuseRollback,
   unwrapDeviceCek,
@@ -166,12 +164,6 @@ export class RemoteConfigAdapter {
         seen
       )
     );
-    if (
-      envelope.envelopeVersion !== ENVELOPE_VERSION &&
-      firstLegacyEnvelopeWarning(this.configName)
-    ) {
-      outputService.warn(t('commands.vault.legacyEnvelope', { config: this.configName }));
-    }
     return result;
   }
 
@@ -395,7 +387,7 @@ export class RemoteConfigAdapter {
     const { envelope } = data;
     const payload: EncryptedConfigPayload = {
       envelope: {
-        envelopeVersion: envelope.envelopeVersion,
+        envelopeVersion: envelope.envelopeVersion as typeof ENVELOPE_VERSION,
         id: envelope.configId,
         version: envelope.version,
         sdkEpoch: envelope.sdkEpoch,
@@ -431,10 +423,10 @@ export class RemoteConfigAdapter {
 
   /**
    * Push an updated config to the remote server: `/session` then PUT, under one token lease, the
-   * PUT sending the token `/session` rotated to. The envelope is v4 (sealed under the config's
-   * content key, AAD-bound to this device's pointer). What this device last saw of the server copy
-   * (the token file's sync record) supplies the stored salt for tombstones, the stored content-key
-   * wrap and, on a v3 or v2 store, the upgrade; see PushOptions.
+   * PUT sending the token `/session` rotated to. The envelope is v5 (sealed leaf by leaf under keys
+   * derived from the config's content key, AAD-bound to this device's pointer). What this device last
+   * saw of the server copy (the token file's sync record) supplies the stored salt for tombstones and
+   * the stored content-key wrap; see PushOptions.
    */
   push(config: RdcConfig, currentVersion: number, options: PushOptions = {}): Promise<PushResult> {
     // Before the lease and the first request: a remote config's policy is its own record, and a push that carries one is refused without spending a token.
@@ -494,7 +486,7 @@ export class RemoteConfigAdapter {
 
   /**
    * What the server holds, as this device last saw it, when that is the version being replaced:
-   * the stored envelope version, salt and (v4) content-key wrap, plus the document the edit came
+   * the stored envelope version, salt and content-key wrap, plus the document the edit came
    * from. Any other version
    * means this device has not seen the copy it overwrites; the push then goes without one (and a
    * version conflict or a precondition refusal follows).
@@ -507,8 +499,10 @@ export class RemoteConfigAdapter {
     const seen = this.syncRecord(lease);
     // A record kept across a re-enrollment may lack its salt until the next pull records it again.
     if (seen?.highWater !== currentVersion || seen.fckSalt === undefined) return undefined;
+    // A record of an older envelope names a copy no client opens any more (clean break): no prior.
+    if (seen.envelopeVersion !== ENVELOPE_VERSION) return undefined;
     return {
-      envelopeVersion: seen.envelopeVersion,
+      envelopeVersion: ENVELOPE_VERSION,
       fckSalt: seen.fckSalt,
       ...(base ? { base } : {}),
       ...(seen.configKey ? { configKey: seen.configKey } : {}),
@@ -516,9 +510,9 @@ export class RemoteConfigAdapter {
   }
 
   /**
-   * The server names refused paths by their STORED envelope key, a blinded pointer: under the
-   * config's content key for a v4 store (the one the pushed envelope wraps), under the CEK for a v3
-   * store. Map each back to the pointer it blinds under either key, among the paths this push and
+   * The server names refused paths by their STORED envelope key, a blinded pointer under the
+   * config's content key (the one the pushed envelope wraps). Map each back to the pointer it blinds
+   * under that key (or the CEK, for a key another device's older push left), among the paths this push and
    * its base commit; a key that matches none (a value another device added) stays as the server
    * sent it.
    */

@@ -38,7 +38,6 @@ import {
   unwrapMemberPrivateKey,
   wrapMemberPrivateKey,
 } from '../index.js';
-import { sealEnvelopeV3 } from './fixtures/envelope-v3.js';
 
 /** Every payload of this file lives in one store; a reader binds to the config it asked for. */
 const STORE_ID = 'store-1';
@@ -126,7 +125,7 @@ describe('org key change', () => {
 
     expect(reencrypted.envelope.version).toBe(2);
     // The content key is rotated: the next key version, wrapped under the new CEK generation.
-    expect(reencrypted.envelope.envelopeVersion).toBe(4);
+    expect(reencrypted.envelope.envelopeVersion).toBe(5);
     expect(reencrypted.envelope.configKeyVersion).toBe(
       (pulled.envelope.configKeyVersion as number) + 1
     );
@@ -283,49 +282,5 @@ describe('org key change', () => {
         configId: TEST_CONFIG.id,
       })
     ).rejects.toThrow(/generation/);
-  });
-
-  it('a stored v3 config gets a fresh content key at version 1', async () => {
-    const sdkMaster = generateSdkMaster();
-    const oldCek = await generateCek();
-    const newCek = await generateCek();
-    const sdk = await sdkDerive(sdkMaster, 5913166);
-    const pulled = await sealEnvelopeV3(
-      {
-        envelopeVersion: 3,
-        id: TEST_CONFIG.id,
-        version: 4,
-        sdkEpoch: 5913166,
-        teamId: 'team-1',
-        commitments: { alg: 'HMAC-SHA256', fckSalt: '', fields: {} },
-        machines: { prod: { ip: '10.0.0.1', user: 'rediacc' } },
-      },
-      sdk,
-      oldCek,
-      { storeId: STORE_ID, sdkEpoch: 5913166, commitEntries: [] }
-    );
-    const reencrypted = await reencryptConfig({
-      pulled,
-      oldCek,
-      newCek,
-      newConfigKey: await rotatedConfigKey(pulled.envelope, 3),
-      sdkDerivedForPull: sdk,
-      sdkDerivedForPush: sdk,
-      sdkEpoch: 5913166,
-      version: 5,
-      newCekGeneration: 3,
-      storeId: STORE_ID,
-      configId: TEST_CONFIG.id,
-      teamId: 'team-1',
-    });
-    expect(reencrypted.envelope.envelopeVersion).toBe(4);
-    expect(reencrypted.envelope.configKeyVersion).toBe(1);
-    expect(reencrypted.envelope.cekGeneration).toBe(3);
-    const view = await decryptConfigPullPayload(reencrypted, {
-      cek: newCek,
-      sdkDerived: sdk,
-      binding: readerBinding(reencrypted),
-    });
-    expect(view.machines).toEqual({ prod: { ip: '10.0.0.1', user: 'rediacc' } });
   });
 });

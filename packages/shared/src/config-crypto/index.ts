@@ -82,12 +82,10 @@ export {
 } from './config-key.js';
 // Constants
 export {
-  BOUND_ENVELOPE_VERSION,
   ENVELOPE_FIELDS,
   ENVELOPE_VERSION,
   HKDF_INFO,
   HMAC_ALGORITHM,
-  LEGACY_ENVELOPE_VERSION,
   PRF_EVAL_SALT_VALUE,
   prfEvalSalt,
   SDK_WINDOW_SECONDS,
@@ -221,6 +219,21 @@ export { hkdfDeriveKey, hkdfDeriveRaw, hkdfDeriveRawFromKey } from './hkdf.js';
 export { hmacCompute, hmacVerify } from './hmac.js';
 // Triple-layer encryption
 export { configDecrypt, configEncrypt, orgDecrypt, orgEncrypt } from './layers.js';
+// Per-leaf keys and slices (envelope v5, Design E4-E5)
+export type { Leaf, LeafKeyBinding, SliceKeys } from './leaf-keys.js';
+export {
+  cutSliceKeys,
+  deriveLeafIdKey,
+  deriveLeafKey,
+  deriveLeafKeyBytes,
+  joinLeaves,
+  leafId,
+  leafPointer,
+  leafSegments,
+  MANIFEST_POINTER,
+  parseSliceKeys,
+  splitLeaves,
+} from './leaf-keys.js';
 // Member keys: per-member X25519 pairs wrapped under the member's slots, CEK seals, codes (Design C1)
 export type {
   CekSealContext,
@@ -274,13 +287,15 @@ export {
 // SDK time-windowed derivation
 export { generateSdkMaster, sdkDerive, sdkGetEpoch } from './sdk.js';
 // Selective encryption
-export type { PriorEnvelope, SelectiveEncryptOptions } from './selective.js';
+export type { LeafAadContext, PriorEnvelope, SelectiveEncryptOptions } from './selective.js';
 export {
-  envelopeAad,
-  envelopeAadV4,
+  leafAad,
+  SliceMismatchError,
   selectiveDecrypt,
+  selectiveDecryptSlice,
   selectiveDecryptWithConfigKey,
   selectiveEncrypt,
+  UnsupportedEnvelopeVersionError,
   unwrapEnvelopeConfigKey,
 } from './selective.js';
 // CEK key slots (passkey / recovery-code) and machine secrets (D46)

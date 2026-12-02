@@ -1,0 +1,36 @@
+/**
+ * Per-command config slices (PLAN-config-unlock-security Design E4): the slice map keyed by
+ * contract path key, its resolver over a document's wire sections, and the write intents a run on a
+ * slice returns instead of writing the config. The keys that seal a slice live in
+ * config-crypto/leaf-keys.ts.
+ */
+
+export { documentFromSections, wireSections } from './document.js';
+export {
+  leafPointersOf,
+  type ResolvedSlice,
+  requestSeeds,
+  resolveRule,
+  resolveSlice,
+  type SlicedCommand,
+  type SliceRequest,
+} from './resolve.js';
+export {
+  BASE_ACCOUNT,
+  BASE_MACHINE,
+  KIND_SECTIONS,
+  planeDefault,
+  RESOURCE_SECTIONS,
+  SLICE_OVERRIDES,
+  type SliceRule,
+  sliceRuleFor,
+} from './slice-map.js';
+export {
+  applyWriteIntents,
+  checkWriteIntents,
+  diffSections,
+  parseWriteIntents,
+  type WriteIntent,
+  WriteIntentRefusedError,
+  type WriteIntents,
+} from './write-intents.js';

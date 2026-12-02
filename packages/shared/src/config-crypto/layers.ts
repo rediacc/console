@@ -20,7 +20,7 @@ const decoder = new TextDecoder();
  * @param plaintext - JSON string of sensitive config data
  * @param sdkDerived - Time-windowed SDK key from server
  * @param cek - Client Encryption Key
- * @param aad - Envelope v3 binding (selective.ts `envelopeAad`), authenticated by both layers
+ * @param aad - The binding (an envelope v5 leaf AAD, selective.ts `leafAad`), authenticated by both layers
  * @returns Base64-encoded doubly-encrypted blob
  */
 export async function configEncrypt(

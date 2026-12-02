@@ -78,7 +78,7 @@ describe('config push payload', () => {
 
   it('toFullConfig writes the incremented version, not the pulled one', () => {
     const full = toFullConfig(sampleConfig(), { version: 5, sdkEpoch: 7 });
-    expect(full.envelopeVersion).toBe(4);
+    expect(full.envelopeVersion).toBe(5);
     expect(full.version).toBe(5);
     expect(full.sdkEpoch).toBe(7);
     expect(full.machines).toEqual({ 'web-1': { ip: '10.0.0.1', user: 'deploy', port: 22 } });
@@ -98,7 +98,7 @@ describe('config push payload', () => {
       cekGeneration: 1,
     });
 
-    expect(payload.envelope.envelopeVersion).toBe(4);
+    expect(payload.envelope.envelopeVersion).toBe(5);
     expect(payload.envelope.version).toBe(5);
     expect(payload.envelope.commitments.alg).toBe('HMAC-SHA256');
     expect(payload.envelope.commitments.fckSalt).not.toBe('');

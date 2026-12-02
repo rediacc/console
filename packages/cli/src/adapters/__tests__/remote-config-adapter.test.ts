@@ -36,7 +36,7 @@ vi.mock('../../services/config/config-server-client.js', () => ({
 }));
 
 vi.mock('@rediacc/shared/config-crypto', () => ({
-  ENVELOPE_VERSION: 4,
+  ENVELOPE_VERSION: 5,
   generateConfigKey: vi.fn(() => Promise.resolve({})),
   unwrapConfigKey: vi.fn(() => Promise.resolve({})),
   unwrapEnvelopeConfigKey: vi.fn(() => Promise.resolve({})),
@@ -65,7 +65,6 @@ import {
   RemoteUnreachableError,
   RemoteVersionConflictError,
 } from '../remote-config-adapter.js';
-import { resetLegacyEnvelopeWarnings } from '../remote-config-support.js';
 import type { RemoteTokenStorage } from '../remote-token-storage.js';
 
 // ─── Test Fixtures ───────────────────────────────────────────────────────
@@ -80,9 +79,9 @@ const REMOTE: RemoteConfig = {
 
 const CONFIG_NAME = 'test-config';
 
-/** What the (mocked) sealing step returns: a v4 envelope with its commitment salt and content-key wrap. */
+/** What the (mocked) sealing step returns: a v5 envelope with its commitment salt and content-key wrap. */
 const SEALED_ENVELOPE = {
-  envelopeVersion: 4,
+  envelopeVersion: 5,
   id: 'cfg-id',
   version: 6,
   sdkEpoch: 10,
@@ -102,13 +101,14 @@ function pullBody() {
     sdk_derived: 'c2Rr',
     configData: 'blob',
     envelope: {
-      envelopeVersion: 3,
+      envelopeVersion: 5,
       configId: 'c',
       version: 1,
       teamId: null,
       lastModified: 'x',
       sdkEpoch: 1,
       commitments: { alg: 'HMAC-SHA256', fckSalt: 'salt', fields: {} },
+      ...SEALED_WRAP,
     },
     hmac: null,
   };
@@ -182,7 +182,6 @@ describe('RemoteConfigAdapter', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    resetLegacyEnvelopeWarnings();
 
     tokenStorage = createMockTokenStorage();
     secureStorage = createMockSecureStorage();
@@ -220,7 +219,7 @@ describe('RemoteConfigAdapter', () => {
           server_secret: 'c2Vy',
           configData: 'encrypted-blob',
           envelope: {
-            envelopeVersion: 3,
+            envelopeVersion: 5,
             commitments: { alg: 'HMAC-SHA256', fckSalt: 's', fields: {} },
             configId: 'config-001',
             version: 3,
@@ -260,7 +259,7 @@ describe('RemoteConfigAdapter', () => {
           sdk_derived: 'c2RrX2Rlcml2ZWQ=',
           configData: 'encrypted-blob',
           envelope: {
-            envelopeVersion: 3,
+            envelopeVersion: 5,
             commitments: { alg: 'HMAC-SHA256', fckSalt: 's', fields: {} },
             configId: 'config-001',
             version: 5,
@@ -302,7 +301,7 @@ describe('RemoteConfigAdapter', () => {
           sdk_derived: 'c2Rr',
           configData: 'blob',
           envelope: {
-            envelopeVersion: 3,
+            envelopeVersion: 5,
             commitments: { alg: 'HMAC-SHA256', fckSalt: 's', fields: {} },
             configId: 'c',
             version: 1,
@@ -630,24 +629,24 @@ describe('RemoteConfigAdapter', () => {
       expect(result).toBe(false);
     });
   });
-  // ─── envelope v3: high-water mark, v2 read, tombstones (T8/T9) ──────────
+  // ─── envelope v5: high-water mark, the clean break, tombstones (T8/T9) ──────────
 
   describe('envelope guards', () => {
     const BINDING = 'store-001/config-001/team-001';
-    const seen = (highWater: number, envelopeVersion: 2 | 3 | 4 = 3) => ({
+    const seen = (highWater: number, envelopeVersion = 5) => ({
       binding: BINDING,
       highWater,
       envelopeVersion,
       fckSalt: 'stored-salt',
     });
-    const pulledAt = (version: number, envelopeVersion: 2 | 3 | 4 = 3) => ({
+    const pulledAt = (version: number, envelopeVersion = 5) => ({
       data: {
         ...pullBody(),
         envelope: {
           ...pullBody().envelope,
           version,
           envelopeVersion,
-          ...(envelopeVersion === 4 ? SEALED_WRAP : {}),
+          ...(envelopeVersion === 5 ? SEALED_WRAP : {}),
         },
       },
     });
@@ -663,34 +662,28 @@ describe('RemoteConfigAdapter', () => {
       expect(tokenStorage.recordSync).not.toHaveBeenCalled();
     });
 
-    it('refuses the v2 envelope once the device has seen v3 for this config', async () => {
+    it('refuses an older envelope label once the device has seen v5 for this config', async () => {
       tokenStorage.get.mockResolvedValue({ token: 't', wrappedCek: 'w', sync: seen(5) });
-      mockConfigServerFetch.mockResolvedValueOnce(pulledAt(6, 2));
+      mockConfigServerFetch.mockResolvedValueOnce(pulledAt(6, 4));
       await expect(adapter.pull()).rejects.toBeInstanceOf(RemoteRollbackError);
+      expect(tokenStorage.recordSync).not.toHaveBeenCalled();
     });
 
     it('names the config, not its GUID, when it refuses an envelope downgrade', async () => {
       tokenStorage.get.mockResolvedValue({ token: 't', wrappedCek: 'w', sync: seen(5) });
-      mockConfigServerFetch.mockResolvedValueOnce(pulledAt(6, 2));
+      mockConfigServerFetch.mockResolvedValueOnce(pulledAt(6, 4));
       const err = await adapter.pull().catch((e: unknown) => e);
       expect((err as Error).message).toContain(CONFIG_NAME);
       expect((err as Error).message).not.toContain(REMOTE.configId);
     });
 
-    it('refuses the v3 envelope once the device has seen v4 for this config', async () => {
-      tokenStorage.get.mockResolvedValue({ token: 't', wrappedCek: 'w', sync: seen(5, 4) });
-      mockConfigServerFetch.mockResolvedValueOnce(pulledAt(6, 3));
-      await expect(adapter.pull()).rejects.toBeInstanceOf(RemoteRollbackError);
-      expect(tokenStorage.recordSync).not.toHaveBeenCalled();
-    });
-
-    it('control: a v4 pull over a recorded v4 opens and records the wrap', async () => {
-      tokenStorage.get.mockResolvedValue({ token: 't', wrappedCek: 'w', sync: seen(5, 4) });
-      mockConfigServerFetch.mockResolvedValueOnce(pulledAt(6, 4));
+    it('control: a v5 pull over a recorded v5 opens and records the wrap', async () => {
+      tokenStorage.get.mockResolvedValue({ token: 't', wrappedCek: 'w', sync: seen(5) });
+      mockConfigServerFetch.mockResolvedValueOnce(pulledAt(6));
       await expect(adapter.pull()).resolves.toMatchObject({ version: 6 });
       expect(tokenStorage.recordSync).toHaveBeenCalledWith(
         CONFIG_NAME,
-        expect.objectContaining({ envelopeVersion: 4, configKey: SEALED_WRAP })
+        expect.objectContaining({ envelopeVersion: 5, configKey: SEALED_WRAP })
       );
     });
 
@@ -704,37 +697,8 @@ describe('RemoteConfigAdapter', () => {
       await expect(adapter.pull()).resolves.toMatchObject({ version: 2 });
     });
 
-    it('reads a v2 store with a warning, and records it for the upgrading push', async () => {
-      const { outputService } = await import('../../services/core/output.js');
-      const warn = vi.spyOn(outputService, 'warn').mockImplementation(() => undefined);
-      mockConfigServerFetch.mockResolvedValueOnce(pulledAt(4, 2));
-      await adapter.pull();
-      expect(warn).toHaveBeenCalledTimes(1);
-      expect(tokenStorage.recordSync).toHaveBeenCalledWith(CONFIG_NAME, {
-        binding: BINDING,
-        highWater: 4,
-        envelopeVersion: 2,
-        fckSalt: 'salt',
-      });
-      warn.mockRestore();
-    });
-
-    it('names the config, not its GUID, and warns once per config per process', async () => {
-      const { outputService } = await import('../../services/core/output.js');
-      const warn = vi.spyOn(outputService, 'warn').mockImplementation(() => undefined);
-      mockConfigServerFetch.mockResolvedValueOnce(pulledAt(4, 2));
-      await adapter.pull();
-      mockConfigServerFetch.mockResolvedValueOnce(pulledAt(4, 2));
-      await adapter.pull();
-      expect(warn).toHaveBeenCalledTimes(1);
-      const text = String(warn.mock.calls[0]?.[0]);
-      expect(text).toContain(CONFIG_NAME);
-      expect(text).not.toContain(REMOTE.configId);
-      warn.mockRestore();
-    });
-
-    it('a push from the version the device saw carries that envelope as its prior, and moves the mark', async () => {
-      tokenStorage.get.mockResolvedValue({ token: 't', wrappedCek: 'w', sync: seen(5, 2) });
+    it('a record of an older envelope is no prior: the push seals under a fresh content key, and moves the mark', async () => {
+      tokenStorage.get.mockResolvedValue({ token: 't', wrappedCek: 'w', sync: seen(5, 4) });
       mockConfigServerFetch.mockResolvedValueOnce({
         data: { server_secret: 'c2Vy', sdk_derived: 'c2Rr', sdkEpoch: 10, cekGeneration: 1 },
       });
@@ -749,13 +713,12 @@ describe('RemoteConfigAdapter', () => {
         configKey: { version: number; cekGeneration: number };
       };
       expect(options.storeId).toBe('store-001');
-      expect(options.prior).toMatchObject({ envelopeVersion: 2, fckSalt: 'stored-salt' });
-      // A v2 store gets a fresh content key at version 1, wrapped under the session's generation.
+      expect(options.prior).toBeUndefined();
       expect(options.configKey).toMatchObject({ version: 1, cekGeneration: 1 });
       expect(tokenStorage.recordSync).toHaveBeenCalledWith(CONFIG_NAME, {
         binding: BINDING,
         highWater: 6,
-        envelopeVersion: 4,
+        envelopeVersion: 5,
         fckSalt: 'fresh-salt',
         configKey: SEALED_WRAP,
         cekGeneration: 1,
@@ -856,8 +819,9 @@ describe('RemoteConfigAdapter', () => {
       const synced = {
         binding: BINDING,
         highWater: 3,
-        envelopeVersion: 3,
+        envelopeVersion: 5,
         fckSalt: 'salt',
+        configKey: SEALED_WRAP,
         policyHighWater: marks,
       };
       tokenStorage.get.mockResolvedValue({ token: 't', wrappedCek: 'w', sync: synced });
@@ -949,7 +913,7 @@ describe('RemoteConfigAdapter', () => {
     });
 
     describe('kept for an unreachable server (vm:check A2.2, 2026-11-27)', () => {
-      const SYNCED = { binding: BINDING, highWater: 3, envelopeVersion: 3, fckSalt: 'salt' };
+      const SYNCED = { binding: BINDING, highWater: 3, envelopeVersion: 5, fckSalt: 'salt' };
       const KEPT = {
         principal: { orgRole: 'member', userEmail: 'm@example.com' },
         policy: { locked: [], ignoredLocked: [] },

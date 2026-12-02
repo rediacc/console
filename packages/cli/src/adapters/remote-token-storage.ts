@@ -44,7 +44,7 @@ export interface SyncRecord {
   /** The newest version this device pulled or pushed; a pull older than it is a rollback. */
   highWater: number;
   /** The envelope version the server held at `highWater` (a pull below it is refused as a downgrade). */
-  envelopeVersion: 2 | 3 | 4;
+  envelopeVersion: number;
   /**
    * That envelope's `commitments.fckSalt`: the key of this device's tombstone proofs. Absent only
    * when a re-enrollment kept the counters of a sealed record it could no longer open (the slot

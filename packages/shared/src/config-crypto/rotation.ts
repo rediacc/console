@@ -94,8 +94,8 @@ export function fullConfigToRdcConfig(decrypted: FullConfig): RdcConfig {
 }
 
 /**
- * The content key a key change gives one config: fresh, at the pulled `configKeyVersion` + 1 (a v2
- * or v3 config, which has none, starts at 1), wrapped under the generation the change commits. The
+ * The content key a key change gives one config: fresh, at the pulled `configKeyVersion` + 1,
+ * wrapped under the generation the change commits. The
  * current version and every archived version of the config are re-encrypted under this one key.
  */
 export async function rotatedConfigKey(
@@ -110,7 +110,7 @@ export async function rotatedConfigKey(
 }
 
 /**
- * Re-encrypt one pulled config version under a new CEK and a new content key, as envelope v4. A
+ * Re-encrypt one pulled config version under a new CEK and a new content key, as envelope v5. A
  * fresh FCK salt is generated (by omitting `fckSalt`), so every commitment of the old envelope is
  * dead. The server applies no anti-downgrade check to a key change, so no prior is sent.
  *

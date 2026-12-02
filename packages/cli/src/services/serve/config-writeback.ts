@@ -273,7 +273,7 @@ function storedEnvelopeOf(envelope: EncryptedConfigPayload['envelope']): StoredE
 
 /**
  * The CEK generation each served document's content key is wrapped under, keyed by the very object
- * the store hands out. A v4 envelope names it; an older one does not, and its document has no entry.
+ * the store hands out: the envelope names it.
  */
 const cekGenerations = new WeakMap<RdcConfig, number>();
 
