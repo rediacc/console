@@ -315,19 +315,27 @@ def _runs_gate(gates, words):
 _REPO_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 
+def _toplevel(directory):
+    """The root of the repository `directory` is in: the nearest ancestor holding a `.git` (a submodule has its own), else this repository's root."""
+    here = directory
+    while here != _REPO_ROOT and here != os.path.dirname(here):
+        if os.path.exists(os.path.join(here, ".git")):
+            return here
+        here = os.path.dirname(here)
+    return _REPO_ROOT
+
+
 def _git_show_reads(wanted, words):
     """True when simple command `words` is `git show` with a `<rev>:<path>` operand whose path covers one of `wanted`."""
     if os.path.basename(words[0]) != "git":
         return False
     # The subcommand is the first word that is not a global option. `-c <k=v>` and flags are skipped; `-C <dir>` counts only for this repository or a path inside it; `--git-dir`, `--work-tree` and `--namespace` read another tree and refuse.
-    i, prefix = 1, ""
+    i, cwd = 1, os.getcwd()
     while i < len(words) and words[i].startswith("-"):
         if words[i] == "-C" and i + 1 < len(words):
-            rel = os.path.relpath(os.path.realpath(words[i + 1]), _REPO_ROOT)
-            if rel == ".." or rel.startswith("../"):
+            cwd = os.path.realpath(os.path.join(cwd, words[i + 1]))
+            if os.path.relpath(cwd, _REPO_ROOT).split(os.sep)[0] == "..":
                 return False
-            prefix = os.path.normpath(os.path.join(prefix, rel))
-            prefix = "" if prefix == "." else prefix
             i += 2
         elif words[i] == "-c":
             i += 2
@@ -339,11 +347,15 @@ def _git_show_reads(wanted, words):
             i += 1
     if i >= len(words) or words[i] != "show":
         return False
+    top = _toplevel(cwd)
     for operand in words[i + 1 :]:
         _rev, sep, path = operand.partition(":")
-        if sep and any(
-            _covers(os.path.join(prefix, path) if prefix else path, want) for want in wanted
-        ):
+        if not sep:
+            continue
+        # git reads `<rev>:<path>` from the repository root, and from the working directory only for `./` and `../`.
+        base = cwd if path.startswith(("./", "../")) else top
+        full = os.path.relpath(os.path.normpath(os.path.join(base, path)), _REPO_ROOT)
+        if any(_covers(full, want) for want in wanted):
             return True
     return False
 

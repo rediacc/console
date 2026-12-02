@@ -332,3 +332,28 @@ def test_only_git_show_reads_a_scope_path(tmp_path):
         f"git -c core.x=y show HEAD~1:{path}",
     ):
         assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is True
+
+
+def test_a_git_c_read_resolves_the_path_the_way_git_does(tmp_path, monkeypatch):
+    root = tmp_path / "repo"
+    (root / "packages/www/public").mkdir(parents=True)
+    (root / "private/account/src").mkdir(parents=True)
+    (root / "private/account/.git").write_text("gitdir: x\n")
+    monkeypatch.setattr(PF, "_REPO_ROOT", str(root.resolve()))
+    monkeypatch.chdir(root)
+    path = "packages/www/public/search-index.json"
+
+    def discharges(command, dem=None):
+        return PF.proof_evidenced(dem or demand(), transcript(tmp_path, [command])) is True
+
+    # A plain subdirectory: the path is relative to the repository root, unless it starts with ./ or ../.
+    assert discharges(f"git -C packages/www show HEAD~1:{path}")
+    assert not discharges("git -C packages/www show HEAD~1:public/search-index.json")
+    assert discharges("git -C packages/www show HEAD~1:./public/search-index.json")
+    assert discharges("git -C packages/www/public show HEAD~1:../public/search-index.json")
+    assert not discharges("git -C packages/www show HEAD~1:../../x/search-index.json")
+    # A submodule is its own repository: the path is relative to its root.
+    sub = demand(scope="private/account/src/a.ts", instruction="Compare private/account/src/a.ts.")
+    assert discharges("git -C private/account show HEAD~1:src/a.ts", sub)
+    assert not discharges("git -C private/account show HEAD~1:private/account/src/a.ts", sub)
+    assert not discharges("git -C private/account show HEAD~1:src/a.ts")
