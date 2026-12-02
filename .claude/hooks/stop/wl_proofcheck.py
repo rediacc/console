@@ -228,7 +228,6 @@ def _covers(have, want):
     )
 
 
-_SEPARATORS = frozenset((";", "&&", "||", "|", "&", "(", ")"))
 # The programs that EXECUTE a gate named among their arguments; a program that merely carries the name (echo, grep, cat, a commit message) discharges nothing.
 _GATE_RUNNERS = frozenset(
     ("npm", "npx", "pnpm", "yarn", "tsx", "node", "bun", "deno", "bash", "sh")
@@ -236,24 +235,54 @@ _GATE_RUNNERS = frozenset(
 _ENV_WORD = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 
 
-def simple_commands(command):
-    """The simple commands of `command`, each a word list with leading `VAR=value` words dropped, split on `;`, `&&`, `||`, `|` and `&` (R20261202.3, review b7a892fa). A command shlex cannot read yields none, so nothing discharges on it."""
-    try:
-        lex = shlex.shlex(command or "", posix=True, punctuation_chars=True)
-        lex.whitespace_split = True
-        words = list(lex)
-    except ValueError:
-        return []
-    out, cur = [], []
-    for word in [*words, ";"]:
-        if word in _SEPARATORS:
-            while cur and _ENV_WORD.match(cur[0]):
-                cur = cur[1:]
-            if cur:
-                out.append(cur)
+def _split_operators(command):
+    """`command` cut into segment strings at every UNQUOTED `;`, `&`, `|` and newline (so `&&` and `||` split too), keeping quotes and backslash escapes intact for the word split. A quoted separator stays inside its word. None when a quote is left open."""
+    segments, cur, quote, i = [], [], "", 0
+    text = command or ""
+    while i < len(text):
+        ch = text[i]
+        if quote:
+            if ch == "\\" and quote == '"' and i + 1 < len(text):
+                cur.append(ch)
+                i += 1
+                ch = text[i]
+            elif ch == quote:
+                quote = ""
+            cur.append(ch)
+        elif ch == "\\" and i + 1 < len(text):
+            cur.append(ch)
+            cur.append(text[i + 1])
+            i += 1
+        elif ch in "'\"":
+            quote = ch
+            cur.append(ch)
+        elif ch in ";&|\n()":
+            segments.append("".join(cur))
             cur = []
         else:
-            cur.append(word)
+            cur.append(ch)
+        i += 1
+    if quote:
+        return None
+    segments.append("".join(cur))
+    return segments
+
+
+def simple_commands(command):
+    """The simple commands of `command`, each a word list with leading `VAR=value` words dropped, split on unquoted `;`, `&&`, `||`, `|` and `&` (R20261202.3, reviews b7a892fa and 26a8f273). A command that cannot be read (an open quote) yields none, so nothing discharges on it."""
+    segments = _split_operators(command)
+    if segments is None:
+        return []
+    out = []
+    for segment in segments:
+        try:
+            words = shlex.split(segment)
+        except ValueError:
+            return []
+        while words and _ENV_WORD.match(words[0]):
+            words = words[1:]
+        if words:
+            out.append(words)
     return out
 
 
@@ -266,7 +295,8 @@ def _runs_gate(gates, words):
     if _is_python(words[0]):
         operands = [w for w in words[1:] if not w.startswith("-")]
         return any(o.removeprefix("./") in gates for o in operands)
-    if words[0].removeprefix("./") in gates:
+    # A gate NAMED by a registry id is never a program; only a script path run directly is.
+    if "/" in words[0] and words[0].removeprefix("./") in gates:
         return True
     if os.path.basename(words[0]) in _GATE_RUNNERS:
         return any(w.removeprefix("./") in gates for w in words[1:])

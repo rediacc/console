@@ -236,3 +236,36 @@ def test_a_show_that_is_only_echoed_keeps_the_demand(tmp_path):
     assert PF.proof_evidenced(demand(), echoed) is False
     real = transcript(tmp_path, ["git show HEAD~1:packages/www/public/search-index.json | wc -l"])
     assert PF.proof_evidenced(demand(), real) is True
+
+
+# ---- review 26a8f273: a quoted separator is not a separator ------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        'echo ";" check:ci-search-index',
+        "echo ';' check:ci-search-index",
+        'echo "&&" check:ci-search-index',
+        "echo '|' check:ci-search-index",
+        "echo a\\; check:ci-search-index",
+        "check:ci-search-index",
+        'echo "unclosed ; check:ci-search-index',
+    ],
+)
+def test_a_quoted_separator_or_a_bare_gate_id_keeps_the_demand(tmp_path, command):
+    assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is False
+
+
+def test_quoted_separators_stay_inside_their_word():
+    assert PF.simple_commands("echo ';' x && npm run y | tail") == [
+        ["echo", ";", "x"],
+        ["npm", "run", "y"],
+        ["tail"],
+    ]
+    assert PF.simple_commands('echo "a | b"; ls') == [["echo", "a | b"], ["ls"]]
+
+
+def test_control_a_real_gate_run_after_a_quoted_separator_still_discharges(tmp_path):
+    command = "echo ';' && npm run check:ci-search-index"
+    assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is True
