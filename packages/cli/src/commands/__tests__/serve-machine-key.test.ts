@@ -21,7 +21,7 @@ await vi.hoisted(async () => {
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
 });
 
-describe('rdc serve machine-key options', () => {
+describe('the serve machine-key options', () => {
   it('refuses --machine-key on a container, before anything listens', async () => {
     await expect(
       machineKeyOnly({ port: '8080', mode: 'container', machineKey: 'k1' })

@@ -53,7 +53,7 @@ describe('ask_form input', () => {
       ]),
       entryOf
     );
-    expect(problems.some((p) => p.includes('machine nosuch) is not an rdc command'))).toBe(true);
+    expect(problems.some((p) => p.includes('machine nosuch) is not a command of the CLI'))).toBe(true);
     expect(
       problems.some((p) => p.includes('repo secret set) cannot run through the executor'))
     ).toBe(true);

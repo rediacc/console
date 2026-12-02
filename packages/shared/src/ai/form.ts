@@ -71,7 +71,7 @@ function commandProblems(
   entry: FormCommandEntry | undefined
 ): string[] {
   const at = `command ${index + 1} (${command.pathKey})`;
-  if (!entry) return [`${at} is not an rdc command`];
+  if (!entry) return [`${at} is not a command of the CLI`];
   const problems: string[] = [];
   if (!entry.proxyCapable) {
     problems.push(

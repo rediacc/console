@@ -311,7 +311,7 @@ async function planCommand(
   const submitted = sc.body.commands[index] as FormRequest['commands'][number];
   const entry = getCommand(submitted.pathKey);
   if (submitted.skipped) return notRun('skipped by the user');
-  if (!entry) return refused(`"rdc ${submitted.pathKey}" is not an rdc command`);
+  if (!entry) return refused(`"rdc ${submitted.pathKey}" is not a command of the CLI`);
   const hidden = hiddenField(asked.commands[index], submitted);
   if (hidden) return refused(`a form never sets --${hidden}`);
   const typed = new Map(
