@@ -11,7 +11,12 @@ Phases (default `preflight plan`):
   verify       assert zero survivors in `tofu state list` and in the Linode API; exit 4 on any
   canary       [--yes] prove `rdc repo canary` splits real traffic on the cluster (PLAN-canary-on-clusters D5): a cluster data datastore and repo on the control node, a stable fixture brought up with `rdc repo up`, `rdc repo canary create --weight 30`, 200 Host-header requests against the control node's public IP (canary share within 30 plus or minus 10 percent), `rdc repo canary weight --weight 100` (200 of 200 on the canary), then `rdc repo canary remove`; exit 5 when a split misses its window. BILLABLE (runs on provisioned instances)
   destroy      [--yes] `rdc cluster destroy --force`, verify, remove the workdir
+  crossdc      [--yes] migrate the lab cluster `CROSSDC_SOURCE` to this Linode cluster and back (PLAN-cluster-live-proofs D2): `rdc cluster migrate <source> --to <linode control node>`, the marker row read back through `rdc repo exec`, `rdc cluster migrate <source> --to <lab control node>`, the marker row read again, and both `Cutover downtime` lines printed; exit 7 when a marker read or a downtime line is missing. BILLABLE (runs on provisioned instances)
   idempotency  [--yes] provision -> canary -> destroy -> verify
+
+`preflight` also prints a cost estimate and refuses before anything is provisioned (PLAN-cluster-live-proofs D3): the pools' instance types are priced from `GET /linode/types/<type>` (`price.hourly`), block-storage volumes at $0.10 per GB-month, over `CROSSDC_HOURS` hours (default 3); an estimate above `COST_CAP_USD` (default 1.00) exits 3, and a provider region whose `GET /regions/<id>` capabilities lack `Vlans` exits 6.
+
+The crossdc phase reads `CROSSDC_SOURCE` (the lab cluster), `CROSSDC_MARKER_REPO` (the Postgres fixture repo), `CROSSDC_MARKER_VALUE` (the marker the row must hold), `CROSSDC_MARKER_CONTAINER` (default `postgres`) and `CROSSDC_MARKER_SQL` (default `SELECT value FROM marker ORDER BY id DESC LIMIT 1`).
 
 Config (environment): `CLUSTER_NAME` (default `lval`), `CLUSTER_POOLS` (default `k8s:k8s-server:2:g6-nanode-1`), `PROVIDER` (default `my-linode`), `NETWORK_CIDR` (default `10.0.0.0/24`). The canary phase reads `CANARY_REPO` (default `<cluster>-canaryapp`), `CANARY_DATASTORE` (default `<cluster>-canaryds`), `CANARY_DATASTORE_SIZE` (default `2G`), `CANARY_SERVICE` (default `web`, the stable fixture's Service), `CANARY_IMAGE` (default `traefik/whoami:v1.10`), `CANARY_PORT` (default `80`), `CANARY_MARKER` (default `<repo>-canary` with each `:` in the repo name replaced by `-`, the canary set name, which the whoami body carries in its Hostname line), `CANARY_REQUESTS` (default `200`), `CANARY_POLL_SECONDS` (default `3`) and `CANARY_POLL_ATTEMPTS` (default `60`). The control node is the cluster's `controlNode`, else `<cluster>-<first k8s-server pool>-1`, and its public IP is that machine's `ip` in the config. The Linode API token is the `apiToken` of the PROVIDER entry in `~/.config/rediacc/rediacc.json`. `rdc` is `./rdc.sh`.
 
@@ -29,6 +34,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -38,9 +44,22 @@ import time
 from rediacc_ci import paths
 from rediacc_ci.core import curl_stdin
 
-PHASES = ("preflight", "plan", "provision", "canary", "verify", "destroy", "idempotency")
+PHASES = (
+    "preflight",
+    "plan",
+    "provision",
+    "canary",
+    "crossdc",
+    "verify",
+    "destroy",
+    "idempotency",
+)
 API = "https://api.linode.com/v4"
 CAMPAIGN_PREFIXES = ("rediacc", "linode", "lval")
+HOURS_PER_MONTH = 730
+VOLUME_USD_PER_GB_MONTH = 0.10
+VLAN_CAPABILITY = "Vlans"
+DOWNTIME_PATTERN = re.compile(r"Cutover downtime: ([0-9.]+)s")
 HELP = __doc__ or ""
 
 
@@ -90,6 +109,16 @@ class Validation:
         self.canary_requests = int(os.environ.get("CANARY_REQUESTS") or "200")
         self.canary_poll_seconds = float(os.environ.get("CANARY_POLL_SECONDS") or "3")
         self.canary_poll_attempts = int(os.environ.get("CANARY_POLL_ATTEMPTS") or "60")
+        self.cost_hours = float(os.environ.get("CROSSDC_HOURS") or "3")
+        self.cost_cap = float(os.environ.get("COST_CAP_USD") or "1.00")
+        self.crossdc_source = os.environ.get("CROSSDC_SOURCE") or ""
+        self.marker_repo = os.environ.get("CROSSDC_MARKER_REPO") or ""
+        self.marker_value = os.environ.get("CROSSDC_MARKER_VALUE") or ""
+        self.marker_container = os.environ.get("CROSSDC_MARKER_CONTAINER") or "postgres"
+        self.marker_sql = (
+            os.environ.get("CROSSDC_MARKER_SQL")
+            or "SELECT value FROM marker ORDER BY id DESC LIMIT 1"
+        )
 
     # ------------------------------------------------------------------ Linode API
 
@@ -211,6 +240,90 @@ class Validation:
             )
             raise PhaseError(2)
         log("Preflight CLEAN: no live billable instances/volumes matching campaign prefixes.")
+        self.check_region()
+        self.check_cost()
+
+    # ------------------------------------------------------------------ cost and region (D3)
+
+    def provider_entry(self) -> dict:
+        try:
+            cfg = json.loads(self.config_json.read_text(encoding="utf-8"))
+            entry = cfg["resources"]["cloudProviders"][self.provider]
+        except (OSError, ValueError, KeyError, TypeError):
+            return {}
+        return entry if isinstance(entry, dict) else {}
+
+    def check_region(self) -> None:
+        """Refuse a provider region whose capabilities lack `Vlans`: the cluster's private network is a VLAN."""
+        region = str(self.provider_entry().get("region") or "")
+        if not region:
+            warn(
+                "provider '%s' names no region; the Vlans capability was not checked"
+                % self.provider
+            )
+            return
+        capabilities = self._api_page("/regions/%s" % region).get("capabilities") or []
+        if VLAN_CAPABILITY not in capabilities:
+            raise PhaseError(
+                6,
+                "region %s lacks the %s capability (capabilities: %s); pick a region with VLANs"
+                % (region, VLAN_CAPABILITY, ", ".join(str(c) for c in capabilities) or "none"),
+            )
+        log("Region %s offers %s." % (region, VLAN_CAPABILITY))
+
+    def estimate_cost(self) -> dict:
+        """Hourly and window cost of `CLUSTER_POOLS`: instance prices from `/linode/types/<type>`, volumes at the per-GB-month rate."""
+        prices: dict[str, float] = {}
+        instances = 0
+        volumes = 0
+        volume_gb = 0
+        instance_hourly = 0.0
+        for pool in parse_pools(self.pools):
+            if not pool["size"]:
+                raise PhaseError(
+                    1,
+                    "pool '%s' names no instance type, so its cost cannot be estimated"
+                    % pool["name"],
+                )
+            if pool["size"] not in prices:
+                price = self._api_page("/linode/types/%s" % pool["size"]).get("price")
+                hourly = price.get("hourly") if isinstance(price, dict) else None
+                if not isinstance(hourly, (int, float)):
+                    raise PhaseError(1, "the Linode type %s carries no price.hourly" % pool["size"])
+                prices[pool["size"]] = float(hourly)
+            instances += pool["count"]
+            instance_hourly += prices[pool["size"]] * pool["count"]
+            volumes += pool["count"] * len(pool["disks"])
+            volume_gb += pool["count"] * sum(pool["disks"])
+        hourly = instance_hourly + volume_gb * VOLUME_USD_PER_GB_MONTH / HOURS_PER_MONTH
+        return {
+            "instances": instances,
+            "volumes": volumes,
+            "volume_gb": volume_gb,
+            "hourly": hourly,
+            "total": hourly * self.cost_hours,
+        }
+
+    def check_cost(self) -> None:
+        cost = self.estimate_cost()
+        log(
+            "Cost estimate: %d instance(s) and %d volume(s) (%d GB) at $%.4f/h over %g h = $%.2f (cap $%.2f)"
+            % (
+                cost["instances"],
+                cost["volumes"],
+                cost["volume_gb"],
+                cost["hourly"],
+                self.cost_hours,
+                cost["total"],
+                self.cost_cap,
+            )
+        )
+        if cost["total"] > self.cost_cap:
+            raise PhaseError(
+                3,
+                "the estimate $%.2f exceeds COST_CAP_USD $%.2f; shorten CROSSDC_HOURS, shrink the pools or raise the cap"
+                % (cost["total"], self.cost_cap),
+            )
 
     def phase_plan(self) -> None:
         log("Dry-run: generating tf.json via the real generator + terraform plan (free)")
@@ -346,30 +459,37 @@ class Validation:
 
     # ------------------------------------------------------------------ canary (D5)
 
-    def control_node(self) -> tuple[str, str]:
-        """The cluster's control machine and its public IP, read from the config the CLI wrote at provision."""
+    def control_node(self, cluster_name: str | None = None) -> tuple[str, str]:
+        """The cluster's control machine and its public IP, read from the config the CLI wrote at provision. `cluster_name` names another cluster of the config (the crossdc source), whose pools come from the config and not from `CLUSTER_POOLS`."""
+        name = cluster_name or self.cluster
         try:
             cfg = json.loads(self.config_json.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             cfg = {}
         resources = cfg.get("resources") if isinstance(cfg, dict) else None
         resources = resources if isinstance(resources, dict) else {}
-        cluster = (resources.get("clusters") or {}).get(self.cluster) or {}
+        cluster = (resources.get("clusters") or {}).get(name) or {}
         control = cluster.get("controlNode") if isinstance(cluster, dict) else None
         if not control:
+            if cluster_name:
+                pools = [
+                    "%s:%s" % (p.get("name"), p.get("role"))
+                    for p in (cluster.get("pools") or [])
+                    if isinstance(p, dict)
+                ]
+            else:
+                pools = self.pools.split(",")
             server = next(
                 (
                     spec.split(":")[0]
-                    for spec in self.pools.split(",")
+                    for spec in pools
                     if spec.split(":")[1:2] in (["k8s-server"], ["hyperconverged"])
                 ),
                 None,
             )
             if server is None:
-                raise PhaseError(
-                    1, "cluster '%s' has no k8s-server pool in %s" % (self.cluster, self.pools)
-                )
-            control = "%s-%s-1" % (self.cluster, server)
+                raise PhaseError(1, "cluster '%s' has no k8s-server pool in %s" % (name, pools))
+            control = "%s-%s-1" % (name, server)
         machine = (resources.get("machines") or {}).get(control) or {}
         ip = machine.get("ip") if isinstance(machine, dict) else None
         if not ip:
@@ -571,6 +691,84 @@ class Validation:
             shutil.rmtree(work, ignore_errors=True)
         log("Canary proven on cluster '%s': 30 then 100." % self.cluster)
 
+    # ------------------------------------------------------------------ crossdc (D2)
+
+    def _read_marker(self, leg: str) -> None:
+        """The marker row, read through `rdc repo exec` on the fixture's database container; it must hold `CROSSDC_MARKER_VALUE`."""
+        proc = subprocess.run(
+            [
+                self.rdc,
+                "repo",
+                "exec",
+                self.marker_repo,
+                "-c",
+                self.marker_container,
+                "--",
+                "psql",
+                "-U",
+                "postgres",
+                "-tA",
+                "-c",
+                self.marker_sql,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        sys.stderr.write(proc.stderr)
+        rows = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+        if proc.returncode != 0 or self.marker_value not in rows:
+            raise PhaseError(
+                7,
+                "marker row %s: expected %r, read %s (rdc exit %d)"
+                % (leg, self.marker_value, rows, proc.returncode),
+            )
+        log("Marker row %s: %r" % (leg, self.marker_value))
+
+    def _migrate_leg(self, leg: str, to_machine: str) -> float:
+        """One `rdc cluster migrate`; returns the cutover downtime in seconds, which the CLI prints on success."""
+        argv = [self.rdc, "cluster", "migrate", self.crossdc_source, "--to", to_machine]
+        proc = subprocess.run(argv, capture_output=True, text=True, check=False)
+        sys.stdout.write(proc.stdout)
+        sys.stderr.write(proc.stderr)
+        if proc.returncode != 0:
+            raise PhaseError(
+                proc.returncode,
+                "rdc cluster migrate %s --to %s failed (exit %d)"
+                % (self.crossdc_source, to_machine, proc.returncode),
+            )
+        found = DOWNTIME_PATTERN.search(proc.stdout + proc.stderr)
+        if not found:
+            raise PhaseError(7, "the %s leg printed no 'Cutover downtime' line" % leg)
+        seconds = float(found.group(1))
+        log("Cutover downtime (%s): %gs" % (leg, seconds))
+        return seconds
+
+    def phase_crossdc(self) -> None:
+        self._require_yes("crossdc")
+        source = self.crossdc_source
+        if not source:
+            raise PhaseError(1, "crossdc needs CROSSDC_SOURCE, the lab cluster to migrate")
+        if not self.marker_repo or not self.marker_value:
+            raise PhaseError(1, "crossdc needs CROSSDC_MARKER_REPO and CROSSDC_MARKER_VALUE")
+        lab_control, _ = self.control_node(source)
+        site_control, _ = self.control_node()
+        log("Cross-site there and back: %s <-> %s (%s)" % (source, self.cluster, site_control))
+        self._read_marker("before")
+        there = self._migrate_leg("there", site_control)
+        try:
+            self._read_marker("after there")
+            back = self._migrate_leg("back", lab_control)
+        except PhaseError:
+            # The cluster may now sit on the Linode side; destroy must not run before it is back.
+            warn(
+                "cluster '%s' may be on the Linode site; bring it back with: %s cluster migrate %s --to %s"
+                % (source, self.rdc, source, lab_control)
+            )
+            raise
+        self._read_marker("after back")
+        log("Cross-site proven: downtime there %gs, back %gs." % (there, back))
+
     def phase_idempotency(self) -> None:
         self._require_yes("idempotency")
         log("Idempotency loop: bare provision -> canary -> destroy -> verify")
@@ -589,6 +787,34 @@ class Validation:
                     raise
                 log("destroy also failed while the canary was failing: %s" % exc)
         log("Idempotency loop complete: clean create/destroy with zero orphans.")
+
+
+def parse_pools(spec: str) -> list[dict]:
+    """`name:role:count[:size][#devicePath@sizeGB...]` entries joined by commas, as `rdc cluster create --pool` takes them."""
+    pools: list[dict] = []
+    for entry in spec.split(","):
+        pool_part, *disk_parts = entry.split("#")
+        parts = pool_part.split(":")
+        if len(parts) < 3 or not parts[2].isdecimal() or int(parts[2]) < 1:
+            raise PhaseError(
+                1, "pool spec %r must be name:role:count[:size][#devicePath@sizeGB]" % entry
+            )
+        disks: list[int] = []
+        for disk in disk_parts:
+            _, _, size = disk.partition("@")
+            if not size.isdecimal():
+                raise PhaseError(1, "disk spec %r must be devicePath@sizeGB" % disk)
+            disks.append(int(size))
+        pools.append(
+            {
+                "name": parts[0],
+                "role": parts[1],
+                "count": int(parts[2]),
+                "size": parts[3] if len(parts) > 3 else "",
+                "disks": disks,
+            }
+        )
+    return pools
 
 
 ROUTER_PORT = 7111
@@ -652,8 +878,13 @@ const { generateClusterTfJson } = await import(join(spec.root, 'packages/cli/src
 const cfg = JSON.parse(readFileSync(join(homedir(), '.config/rediacc/rediacc.json'), 'utf-8'));
 const pc = cfg.resources.cloudProviders[spec.provider];
 const pools = spec.pools.split(',').map((s) => {
-  const [name, role, count, size] = s.split(':');
-  return { name, role, count: Number(count), ...(size ? { size } : {}) };
+  const [poolPart, ...diskParts] = s.split('#');
+  const [name, role, count, size] = poolPart.split(':');
+  const disks = diskParts.map((d) => {
+    const [purpose, gb] = d.split('@');
+    return { purpose, size: gb };
+  });
+  return { name, role, count: Number(count), ...(size ? { size } : {}), ...(disks.length > 0 ? { disks } : {}) };
 });
 const tf = generateClusterTfJson({
   clusterName: spec.cluster,

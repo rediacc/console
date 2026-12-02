@@ -109,12 +109,32 @@ def _urls(calls: list[dict]) -> list[str]:
     return [c["url"] for c in calls if c["tool"] == "curl"]
 
 
+def types_route(hourly: float, type_id: str = "g6-nanode-1") -> dict:
+    return {
+        "method": "GET",
+        "match": "/linode/types/%s" % type_id,
+        "body": {"id": type_id, "price": {"hourly": hourly, "monthly": hourly * 730}},
+    }
+
+
 def test_preflight_clean_matches_bash(world: h.World) -> None:
-    b, p, calls_b, calls_p = _both(world, ["preflight"])
-    _same(b, p)
-    assert p[0] == 0
+    """The frozen bash twin never priced the pools: the port prints what bash printed, then the estimate, and asks the API for each pool's type once more."""
+    e = world.env(TMPDIR=str(world.root / "tmp"))
+    b = world.twin_run(SUBJECT, ["preflight"], e)
+    calls_b = world.calls()
+    world.reset_log()
+    world.add_routes(types_route(0.01))
+    p = world.port(MODULE, ["preflight"], e)
+    calls_p = world.calls()
+    assert b[0] == p[0] == 0
+    bash_lines = h.strip(b[1]).splitlines()[:-1]  # all but "Done: preflight"
+    assert h.strip(p[1]).splitlines()[: len(bash_lines)] == bash_lines
     assert "Preflight CLEAN" in p[1]
-    assert _urls(calls_b) == _urls(calls_p)
+    assert (
+        "Cost estimate: 2 instance(s) and 0 volume(s) (0 GB) at $0.0200/h over 3 h = $0.06 (cap $1.00)"
+        in h.strip(p[1])
+    )
+    assert _urls(calls_p) == [*_urls(calls_b), "https://api.linode.com/v4/linode/types/g6-nanode-1"]
     assert all(
         c["headers"] == ["Authorization: Bearer linode-token"]
         for c in calls_p
@@ -573,3 +593,235 @@ def test_rdc_tolerating_exists_rejects_does_not_exist(monkeypatch: pytest.Monkey
         v._rdc_tolerating_exists(["x"], "step")
     monkeypatch.setattr(m.subprocess, "run", fake("repository already exists", 1))
     v._rdc_tolerating_exists(["x"], "step")
+
+
+# ---------------------------------------------------------------- cost cap, VLAN capability and crossdc (PLAN-cluster-live-proofs A1)
+#
+# No bash twin exists for these, so they run the port only.
+
+XDC_POOLS = "ceph:ceph:3:g6-standard-2#/dev/sdc@40,k8s:k8s-server:1:g6-standard-2"
+STANDARD_2 = {"id": "g6-standard-2", "price": {"hourly": 0.036, "monthly": 24.0}}
+TYPES_FIXTURE = {"id": "g6-nanode-1", "price": {"hourly": 0.0075, "monthly": 5.0}}
+
+
+def test_cost_estimate_prices_the_instances_and_the_volumes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """4 instances at the fixture hourly price plus 120 GB of volumes at $0.10 per GB-month over 730 hours."""
+    v = m.Validation(yes=False)
+    v.pools = XDC_POOLS
+    v.cost_hours = 3.0
+    asked: list[str] = []
+
+    def page(path: str) -> dict:
+        asked.append(path)
+        return STANDARD_2
+
+    monkeypatch.setattr(v, "_api_page", page)
+    cost = v.estimate_cost()
+    assert asked == ["/linode/types/g6-standard-2"]  # one lookup per distinct type
+    assert (cost["instances"], cost["volumes"], cost["volume_gb"]) == (4, 3, 120)
+    assert cost["hourly"] == pytest.approx(4 * 0.036 + 120 * 0.10 / 730)
+    assert cost["total"] == pytest.approx(3 * (4 * 0.036 + 120 * 0.10 / 730))
+    assert cost["total"] < 0.50  # the plan's expected ceiling for the demo
+
+
+def test_a_pool_with_no_instance_type_cannot_be_priced() -> None:
+    v = m.Validation(yes=False)
+    v.pools = "k8s:k8s-server:1"
+    with pytest.raises(m.PhaseError) as exc:
+        v.estimate_cost()
+    assert exc.value.status == 1
+    assert "names no instance type" in str(exc.value.message)
+
+
+def test_preflight_prints_the_estimate_and_passes_under_the_cap(world: h.World) -> None:
+    world.add_routes({"method": "GET", "match": "/linode/types/g6-standard-2", "body": STANDARD_2})
+    world.reset_log()
+    p = world.port(
+        MODULE,
+        ["preflight"],
+        world.env(TMPDIR=str(world.root / "tmp"), CLUSTER_NAME="xdc", CLUSTER_POOLS=XDC_POOLS),
+    )
+    assert p[0] == 0, p[2]
+    expected = "4 instance(s) and 3 volume(s) (120 GB) at $0.1604/h over 3 h = $0.48 (cap $1.00)"
+    assert expected in h.strip(p[1])
+
+
+def test_preflight_refuses_an_estimate_above_the_cap_with_exit_3(world: h.World) -> None:
+    world.add_routes({"method": "GET", "match": "/linode/types/g6-standard-2", "body": STANDARD_2})
+    p = world.port(
+        MODULE,
+        ["preflight"],
+        world.env(
+            TMPDIR=str(world.root / "tmp"),
+            CLUSTER_NAME="xdc",
+            CLUSTER_POOLS=XDC_POOLS,
+            COST_CAP_USD="0.40",
+        ),
+    )
+    assert p[0] == 3
+    assert "exceeds COST_CAP_USD $0.40" in h.strip(p[2])
+
+
+def _set_region(world: h.World, region: str) -> None:
+    cfg = world.root / ".config/rediacc/rediacc.json"
+    data = json.loads(cfg.read_text())
+    data["resources"]["cloudProviders"]["my-linode"]["region"] = region
+    cfg.write_text(json.dumps(data))
+
+
+def test_preflight_refuses_a_region_without_the_vlans_capability(world: h.World) -> None:
+    _set_region(world, "xx-1")
+    world.add_routes(
+        {
+            "method": "GET",
+            "match": "/regions/xx-1",
+            "body": {"capabilities": ["Linodes", "Block Storage"]},
+        },
+        {"method": "GET", "match": "/linode/types/", "body": TYPES_FIXTURE},
+    )
+    p = world.port(MODULE, ["preflight"], world.env(TMPDIR=str(world.root / "tmp")))
+    assert p[0] == 6
+    assert "region xx-1 lacks the Vlans capability" in h.strip(p[2])
+
+
+def test_preflight_accepts_a_region_with_the_vlans_capability(world: h.World) -> None:
+    _set_region(world, "de-fra-2")
+    world.add_routes(
+        {
+            "method": "GET",
+            "match": "/regions/de-fra-2",
+            "body": {"capabilities": ["Linodes", "Vlans"]},
+        },
+        {"method": "GET", "match": "/linode/types/", "body": TYPES_FIXTURE},
+    )
+    p = world.port(MODULE, ["preflight"], world.env(TMPDIR=str(world.root / "tmp")))
+    assert p[0] == 0, p[2]
+    assert "Region de-fra-2 offers Vlans." in h.strip(p[1])
+
+
+CROSSDC_FAKE_RDC = """#!{py}
+import json, os, sys
+argv = sys.argv[1:]
+with open(os.environ["FAKE_LOG"], "a") as fh:
+    fh.write(json.dumps({{"tool": "rdc", "argv": argv}}) + "\\n")
+if argv[:2] == ["cluster", "migrate"]:
+    leg = "there" if argv[-1] == "xdc-k8s-1" else "back"
+    if os.environ.get("FAKE_NO_DOWNTIME") != leg:
+        print("Cluster migrated (cross-site). Cutover downtime: %ss." % os.environ.get("FAKE_DOWNTIME_" + leg.upper(), "1.0"))
+    if os.environ.get("FAKE_MIGRATE_FAIL") == leg:
+        sys.stderr.write("migrate broke")
+        sys.exit(9)
+if argv[:2] == ["repo", "exec"]:
+    n = os.path.join(os.environ["FAKE_ROOT"], "marker-reads")
+    reads = int(open(n).read()) if os.path.exists(n) else 0
+    open(n, "w").write(str(reads + 1))
+    bad = os.environ.get("FAKE_MARKER_BAD_AT")
+    print("" if bad == str(reads) else "xdc-marker-1")
+sys.exit(0)
+"""
+
+
+@pytest.fixture
+def crossdc_world(world: h.World) -> h.World:
+    h.World._write_exec(world.root / "rdc.sh", CROSSDC_FAKE_RDC.format(py=sys.executable))
+    cfg = world.root / ".config/rediacc/rediacc.json"
+    data = json.loads(cfg.read_text())
+    data["resources"]["clusters"] = {"lab-a": {"controlNode": "lab-a-ctl-1"}}
+    data["resources"]["machines"] = {
+        "lab-a-ctl-1": {"ip": "192.168.113.10", "user": "root"},
+        "xdc-k8s-1": {"ip": "203.0.113.9", "user": "root"},
+    }
+    cfg.write_text(json.dumps(data))
+    return world
+
+
+def _crossdc(world: h.World, args: list[str], **env: str):
+    world.reset_log()
+    defaults = {
+        "TMPDIR": str(world.root / "tmp"),
+        "CLUSTER_NAME": "xdc",
+        "CLUSTER_POOLS": XDC_POOLS,
+        "CROSSDC_SOURCE": "lab-a",
+        "CROSSDC_MARKER_REPO": "pgfixture",
+        "CROSSDC_MARKER_VALUE": "xdc-marker-1",
+    }
+    p = world.port(MODULE, args, world.env(**{**defaults, **env}))
+    return p, [c["argv"] for c in world.calls() if c["tool"] == "rdc"]
+
+
+MARKER_READ = [
+    "repo",
+    "exec",
+    "pgfixture",
+    "-c",
+    "postgres",
+    "--",
+    "psql",
+    "-U",
+    "postgres",
+    "-tA",
+    "-c",
+    "SELECT value FROM marker ORDER BY id DESC LIMIT 1",
+]
+
+
+def test_crossdc_needs_yes_and_runs_nothing_without_it(crossdc_world: h.World) -> None:
+    p, rdc = _crossdc(crossdc_world, ["crossdc"])
+    assert p[0] == 3
+    assert "'crossdc' is BILLABLE and needs --yes" in h.strip(p[2])
+    assert rdc == []
+
+
+def test_crossdc_migrates_there_and_back_reading_the_marker_after_each_leg(
+    crossdc_world: h.World,
+) -> None:
+    p, rdc = _crossdc(
+        crossdc_world, ["crossdc", "--yes"], FAKE_DOWNTIME_THERE="4.2", FAKE_DOWNTIME_BACK="3.1"
+    )
+    assert p[0] == 0, p[2]
+    assert rdc == [
+        MARKER_READ,
+        ["cluster", "migrate", "lab-a", "--to", "xdc-k8s-1"],
+        MARKER_READ,
+        ["cluster", "migrate", "lab-a", "--to", "lab-a-ctl-1"],
+        MARKER_READ,
+    ]
+    out = h.strip(p[1])
+    assert "Cutover downtime (there): 4.2s" in out
+    assert "Cutover downtime (back): 3.1s" in out
+
+
+def test_crossdc_a_missing_marker_after_a_leg_exits_7_and_names_the_way_back(
+    crossdc_world: h.World,
+) -> None:
+    p, rdc = _crossdc(crossdc_world, ["crossdc", "--yes"], FAKE_MARKER_BAD_AT="1")
+    assert p[0] == 7
+    err = h.strip(p[2])
+    assert "marker row after there" in err
+    assert "bring it back with:" in err
+    assert "cluster migrate lab-a --to lab-a-ctl-1" in err
+    # It stops there: the way back is printed, not run.
+    assert ["cluster", "migrate", "lab-a", "--to", "lab-a-ctl-1"] not in rdc
+
+
+def test_crossdc_a_leg_that_prints_no_downtime_exits_7(crossdc_world: h.World) -> None:
+    p, _ = _crossdc(crossdc_world, ["crossdc", "--yes"], FAKE_NO_DOWNTIME="there")
+    assert p[0] == 7
+    assert "printed no 'Cutover downtime' line" in h.strip(p[2])
+
+
+def test_crossdc_a_failed_migrate_keeps_its_exit_status(crossdc_world: h.World) -> None:
+    p, _ = _crossdc(crossdc_world, ["crossdc", "--yes"], FAKE_MIGRATE_FAIL="there")
+    assert p[0] == 9
+
+
+def test_crossdc_needs_its_source_and_marker_settings(crossdc_world: h.World) -> None:
+    p, rdc = _crossdc(crossdc_world, ["crossdc", "--yes"], CROSSDC_SOURCE="")
+    assert p[0] == 1
+    assert "needs CROSSDC_SOURCE" in h.strip(p[2])
+    assert rdc == []
+    p, rdc = _crossdc(crossdc_world, ["crossdc", "--yes"], CROSSDC_MARKER_VALUE="")
+    assert p[0] == 1
+    assert rdc == []
