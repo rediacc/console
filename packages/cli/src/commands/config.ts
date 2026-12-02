@@ -59,7 +59,7 @@ async function buildSelfHostedDisplay(
  * `--master-password-file` (a path, or `-` for stdin), as a v2 verifier under a fresh 600k kdf. The
  * password is remembered for that verifier so the write seals under it.
  */
-async function handleMasterPasswordSetup(
+export async function handleMasterPasswordSetup(
   options: { masterPassword?: string; masterPasswordFile?: string },
   loadConfigId: () => Promise<string>
 ): Promise<Partial<RdcConfig>> {
@@ -72,7 +72,8 @@ async function handleMasterPasswordSetup(
       password = (await readFile(options.masterPasswordFile, 'utf-8')).replace(/\r?\n$/, '');
     }
   }
-  if (!password) return {};
+  if (password === undefined) return {};
+  if (password === '') throw new ValidationError(t('commands.config.masterPassword.empty'));
   const { newPasswordRecord, rememberMasterPassword } = await import(
     '../services/core/master-password.js'
   );
