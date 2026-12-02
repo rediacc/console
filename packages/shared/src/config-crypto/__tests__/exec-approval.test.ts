@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { stepDigest } from '../../advisory/step-digest.js';
+import {
+  APPROVAL_ATTESTATION_TTL_MS,
+  approvalChallenge,
+  EXEC_APPROVAL_PURPOSES,
+  isExecApprovalPurpose,
+  newApprovalNonce,
+  REMOTE_ACTION_PURPOSE,
+  signApprovalAttestation,
+  verifySealedApproval,
+} from '../exec-approval.js';
+import { ExecChannelError, toBase64Url } from '../exec-channel.js';
+
+const BEARER = 'leg-bearer';
+const WHO = { userId: 'u-1', orgId: 'o-1', sessionId: 's-1' };
+
+async function tapFor(digest: string) {
+  const nonce = newApprovalNonce();
+  const challenge = toBase64Url(await approvalChallenge(digest, nonce));
+  const attestation = await signApprovalAttestation(
+    { challenge, ...WHO, expiresAt: Date.now() + APPROVAL_ATTESTATION_TTL_MS },
+    BEARER
+  );
+  return { approval: { challenge, nonce }, attestation };
+}
+
+describe('the remote-action purpose', () => {
+  it('is an exec approval purpose beside approve-action, and nothing else is', () => {
+    expect(REMOTE_ACTION_PURPOSE).toBe('remote-action');
+    expect(EXEC_APPROVAL_PURPOSES).toEqual(['approve-action', 'remote-action']);
+    expect(isExecApprovalPurpose('remote-action')).toBe(true);
+    expect(isExecApprovalPurpose('approve-action')).toBe(true);
+    expect(isExecApprovalPurpose('login')).toBe(false);
+  });
+
+  it('a remote tap for digest A admits the sealed run of A and is refused for digest B', async () => {
+    const a = await stepDigest({ pathKey: 'repo delete', positionals: { ref: 'app:t1' } });
+    const b = await stepDigest({ pathKey: 'repo delete', positionals: { ref: 'app' } });
+    const tap = await tapFor(a);
+    const base = { ...tap, bearer: BEARER, ...WHO, now: Date.now() };
+    await expect(verifySealedApproval({ ...base, digest: a })).resolves.toBe(true);
+    const refused = await verifySealedApproval({ ...base, digest: b }).catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(ExecChannelError);
+    expect((refused as ExecChannelError).code).toBe('EXEC_APPROVAL_UNBOUND');
+  });
+});

@@ -51,6 +51,24 @@ export async function approvalChallenge(digest: string, nonce: string): Promise<
   return new Uint8Array(await crypto.subtle.digest('SHA-256', buf(bytes)));
 }
 
+/**
+ * The passkey purpose of a tap given on a second device for an action request a requester raised (the CLI, the
+ * portal AI chat or an MCP grant; PLAN-cli-approval-tap D2). The account server issues the challenge bound to the
+ * request id, and the browser signs the same `approvalChallenge(digest, nonce)` an in-tab `approve-action` tap
+ * signs, so the receipt the requester redeems admits a run, and passes `verifySealedApproval`, exactly as such a
+ * tap does: the challenge is recomputed from the digest of the command actually run.
+ */
+export const REMOTE_ACTION_PURPOSE = 'remote-action';
+
+/** The passkey purposes whose challenge is `approvalChallenge(digest, nonce)`. */
+export const EXEC_APPROVAL_PURPOSES = ['approve-action', REMOTE_ACTION_PURPOSE] as const;
+export type ExecApprovalPurpose = (typeof EXEC_APPROVAL_PURPOSES)[number];
+
+/** Whether a passkey purpose signs an exec approval challenge. */
+export function isExecApprovalPurpose(value: unknown): value is ExecApprovalPurpose {
+  return (EXEC_APPROVAL_PURPOSES as readonly unknown[]).includes(value);
+}
+
 /** The signed claims of an approval attestation. */
 export interface ApprovalAttestationClaims {
   v: 1;

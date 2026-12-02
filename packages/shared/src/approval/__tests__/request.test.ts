@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest';
+import { stepDigest } from '../../advisory/step-digest.js';
+import { getCommand } from '../../cli-contract/index.js';
+import type { ContractCommand } from '../../cli-contract/types.js';
+import { approvalChallenge, newApprovalNonce } from '../../config-crypto/exec-approval.js';
+import { toBase64Url } from '../../config-crypto/exec-channel.js';
+import { handoffPollVerifier } from '../../config-crypto/handoff.js';
+import {
+  type ActionReceipt,
+  actionMatchCode,
+  actionPollVerifier,
+  checkActionReceipt,
+  gateReasons,
+  isGatedRun,
+  MATCH_CODE_LENGTH,
+  newActionPollSecret,
+  perCommandReasons,
+  RaiseActionRequestSchema,
+  statedDigestMatches,
+  windowMayAdmit,
+} from '../request.js';
+
+function entry(pathKey: string): ContractCommand {
+  const found = getCommand(pathKey);
+  if (!found) throw new Error(`no contract entry for ${pathKey}`);
+  return found;
+}
+
+const STEP_A = { pathKey: 'repo delete', params: {}, positionals: { ref: 'app:t1' } };
+const STEP_B = { pathKey: 'repo delete', params: {}, positionals: { ref: 'app:t2' } };
+
+async function receiptFor(
+  digest: string,
+  over: Partial<ActionReceipt> = {}
+): Promise<ActionReceipt> {
+  const nonce = newApprovalNonce();
+  const challenge = toBase64Url(await approvalChallenge(digest, nonce));
+  const clientData = toBase64Url(
+    new TextEncoder().encode(JSON.stringify({ type: 'webauthn.get', challenge }))
+  );
+  return {
+    requestId: 'req-1',
+    digest,
+    userId: 'u-1',
+    requesterId: 'dev-1',
+    nonce,
+    assertion: {
+      id: 'cred-1',
+      response: { clientDataJSON: clientData, authenticatorData: 'AA', signature: 'AA' },
+    },
+    expiresAt: Date.now() + 60_000,
+    ...over,
+  };
+}
+
+describe('receipts (D2)', () => {
+  it('a receipt for digest A admits A and fails against digest B', async () => {
+    const a = await stepDigest(STEP_A);
+    const b = await stepDigest(STEP_B);
+    const receipt = await receiptFor(a);
+    const ok = await checkActionReceipt(receipt, {
+      digest: a,
+      requesterId: 'dev-1',
+      now: Date.now(),
+    });
+    expect(ok.ok).toBe(true);
+    if (ok.ok) expect(ok.approval.nonce).toBe(receipt.nonce);
+    expect(
+      await checkActionReceipt(receipt, { digest: b, requesterId: 'dev-1', now: Date.now() })
+    ).toEqual({ ok: false, reason: 'digest-mismatch' });
+  });
+
+  it('a receipt whose stated digest was rewritten fails the challenge recompute', async () => {
+    const a = await stepDigest(STEP_A);
+    const b = await stepDigest(STEP_B);
+    const forged = { ...(await receiptFor(a)), digest: b };
+    expect(
+      await checkActionReceipt(forged, { digest: b, requesterId: 'dev-1', now: Date.now() })
+    ).toEqual({ ok: false, reason: 'challenge-mismatch' });
+  });
+
+  it('a receipt minted for one requester is refused for another, and after its expiry', async () => {
+    const a = await stepDigest(STEP_A);
+    const receipt = await receiptFor(a, { requesterId: 'grant-A' });
+    expect(
+      await checkActionReceipt(receipt, { digest: a, requesterId: 'grant-B', now: Date.now() })
+    ).toEqual({ ok: false, reason: 'other-requester' });
+    expect(
+      await checkActionReceipt(receipt, {
+        digest: a,
+        requesterId: 'grant-A',
+        now: receipt.expiresAt,
+      })
+    ).toEqual({ ok: false, reason: 'expired' });
+  });
+
+  it('a malformed receipt is refused', async () => {
+    const a = await stepDigest(STEP_A);
+    expect(
+      await checkActionReceipt({ digest: a }, { digest: a, requesterId: 'dev-1', now: 0 })
+    ).toEqual({ ok: false, reason: 'malformed' });
+  });
+});
+
+describe('match code', () => {
+  it('is stable for one digest and request id and differs for another', async () => {
+    const a = await stepDigest(STEP_A);
+    const b = await stepDigest(STEP_B);
+    const code = await actionMatchCode(a, 'req-1');
+    expect(code).toMatch(new RegExp(`^[A-HJ-NP-Z2-9]{${MATCH_CODE_LENGTH}}$`));
+    expect(await actionMatchCode(a, 'req-1')).toBe(code);
+    expect(await actionMatchCode(b, 'req-1')).not.toBe(code);
+    expect(await actionMatchCode(a, 'req-2')).not.toBe(code);
+  });
+});
+
+describe('raise', () => {
+  it('a stated digest must be the recomputed one', async () => {
+    const a = await stepDigest(STEP_A);
+    expect(await statedDigestMatches(STEP_A, a)).toBe(true);
+    expect(await statedDigestMatches(STEP_B, a)).toBe(false);
+  });
+
+  it('the poll verifier is the relay handoff shape and the schema takes it', async () => {
+    const { pollSecret, pollVerifier } = await newActionPollSecret();
+    expect(await actionPollVerifier(pollSecret)).toBe(pollVerifier);
+    const raw = new Uint8Array(32).fill(7);
+    expect(await actionPollVerifier(toBase64Url(raw))).toBe(await handoffPollVerifier(raw));
+    const body = {
+      requesterKind: 'cli',
+      requesterId: 'dev-1',
+      step: STEP_A,
+      stepDigest: await stepDigest(STEP_A),
+      summary: {
+        command: 'rdc repo delete app:t1',
+        machine: 'm1',
+        repo: 'app:t1',
+        grand: false,
+        requesterLabel: 'laptop',
+        deviceLabel: null,
+      },
+      pollVerifier,
+    };
+    expect(RaiseActionRequestSchema.safeParse(body).success).toBe(true);
+    expect(RaiseActionRequestSchema.safeParse({ ...body, requesterKind: 'robot' }).success).toBe(
+      false
+    );
+  });
+});
+
+describe('gated set and always per command (D3)', () => {
+  const cli = { kind: 'cli' } as const;
+
+  it('config field rotate is gated and always per command', () => {
+    const rotate = entry('config field rotate');
+    expect(gateReasons(rotate, { params: {} })).toContain('key-change');
+    expect(perCommandReasons(rotate, { params: {} }, cli)).toContain('key-change');
+    expect(windowMayAdmit(rotate, { params: {} }, cli)).toBe(false);
+  });
+
+  it('a grand target is always per command, a fork target of the same command is not', () => {
+    const up = entry('repo up');
+    const grand = { params: {}, positionals: { ref: 'app' } };
+    const fork = { params: {}, positionals: { ref: 'app:t1' } };
+    expect(perCommandReasons(up, grand, cli)).toContain('grand');
+    expect(isGatedRun(up, fork)).toBe(false);
+  });
+
+  it('a delete of a fork is gated, always per command, and its preview is not gated', () => {
+    const del = entry('repo delete');
+    const fork = { params: {}, positionals: { ref: 'app:t1' } };
+    expect(perCommandReasons(del, fork, cli)).toEqual(['delete']);
+    expect(isGatedRun(del, { params: { 'dry-run': true }, positionals: { ref: 'app' } })).toBe(
+      false
+    );
+  });
+
+  it('a destructive non-delete command and a secret reveal may ride a window from the CLI', () => {
+    const restore = entry('vault restore');
+    expect(windowMayAdmit(restore, { params: {} }, cli)).toBe(true);
+    const get = entry('config field get');
+    expect(isGatedRun(get, { params: { pointer: '/x' } })).toBe(false);
+    expect(gateReasons(get, { params: { pointer: '/x', reveal: true } })).toEqual([
+      'secret-reveal',
+    ]);
+    expect(windowMayAdmit(get, { params: { reveal: true } }, cli)).toBe(true);
+  });
+
+  it('an AI-proposed run and every MCP grant run tap per command', () => {
+    const restore = entry('vault restore');
+    expect(perCommandReasons(restore, { params: {} }, { kind: 'ai-chat' })).toEqual([
+      'ai-proposed',
+    ]);
+    expect(perCommandReasons(restore, { params: {} }, { kind: 'mcp-grant' })).toEqual([
+      'mcp-grant',
+    ]);
+    expect(perCommandReasons(restore, { params: {} }, { kind: 'cli', aiProposed: true })).toEqual([
+      'ai-proposed',
+    ]);
+  });
+
+  it('a machine-secret enrolment is gated; a read of a grand repo is not', () => {
+    expect(gateReasons(entry('vault enable'), { params: { 'machine-secret': 'ms-1' } })).toEqual([
+      'machine-secret',
+    ]);
+    expect(isGatedRun(entry('vault enable'), { params: {} })).toBe(false);
+    const verify = entry('backup verify');
+    expect(verify.severity).toBe('none');
+    expect(isGatedRun(verify, { params: {}, positionals: { 'repo-ref': 'app' } })).toBe(false);
+  });
+});

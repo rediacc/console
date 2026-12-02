@@ -1,0 +1,364 @@
+/**
+ * The shared vocabulary of an action request (PLAN-cli-approval-tap D1-D3): one risky command a requester (the
+ * CLI, the portal AI chat or an MCP grant) raises, its approver taps once on a second device, and the requester
+ * redeems once as a receipt bound to the command's step digest.
+ *
+ * The account server stores and decides requests, the approve page draws them, and the CLI raises, polls and runs
+ * on the receipt; all three read the schemas, the gated-set predicates and the match code from here, so they
+ * cannot drift apart.
+ */
+import { z } from 'zod';
+import { type DigestStep, stepDigest } from '../advisory/step-digest.js';
+import { type GrandEntry, isDeleteCommand, targetsGrand } from '../auth/approval.js';
+import { isPreviewRun } from '../auth/preview-run.js';
+import type { ContractCommand } from '../cli-contract/types.js';
+import { approvalChallenge } from '../config-crypto/exec-approval.js';
+import { fromBase64Url, toBase64Url } from '../config-crypto/exec-channel.js';
+import type { SealedApproval } from '../config-crypto/exec-transport.js';
+import { handoffPollVerifier } from '../config-crypto/handoff.js';
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+// ─── Vocabulary ──────────────────────────────────────────────────────────────
+
+/** Who raised a request: a person at the CLI, the portal AI chat agent, or an MCP agent grant. */
+export const REQUESTER_KINDS = ['cli', 'ai-chat', 'mcp-grant'] as const;
+export type RequesterKind = (typeof REQUESTER_KINDS)[number];
+export const RequesterKindSchema = z.enum(REQUESTER_KINDS);
+
+/** The life of a request; `consumed` follows the first redeem of an `approved` one. */
+export const ACTION_REQUEST_STATUSES = [
+  'pending',
+  'approved',
+  'declined',
+  'expired',
+  'consumed',
+] as const;
+export type ActionRequestStatus = (typeof ACTION_REQUEST_STATUSES)[number];
+export const ActionRequestStatusSchema = z.enum(ACTION_REQUEST_STATUSES);
+
+/** The event-log rows of a request, one per transition. */
+export const ACTION_REQUEST_EVENTS = [
+  'action_request.raised',
+  'action_request.approved',
+  'action_request.declined',
+  'action_request.expired',
+  'action_request.consumed',
+] as const;
+export type ActionRequestEvent = (typeof ACTION_REQUEST_EVENTS)[number];
+
+/** A request expires this long after it is raised, for every requester kind (Open question 2). */
+export const ACTION_REQUEST_TTL_MS = 10 * 60_000;
+
+/** The rate limits of D2. */
+export const ACTION_REQUEST_LIMITS = {
+  /** Raises one user may make in a minute; the next answers 429. */
+  raisesPerUserPerMinute: 10,
+  /** Requests one org may hold pending at once. */
+  pendingPerOrg: 30,
+  /** The shortest interval between two polls of one request. */
+  pollIntervalMs: 1_000,
+} as const;
+
+// ─── Wire schemas ────────────────────────────────────────────────────────────
+
+const HEX_DIGEST = /^[0-9a-f]{64}$/;
+const BASE64URL = /^[A-Za-z0-9_-]+$/;
+
+/** A lowercase hex SHA-256 step digest. */
+export const StepDigestSchema = z.string().regex(HEX_DIGEST);
+
+/** The step a request is for: the `{pathKey, params, positionals}` `stepDigest` covers. */
+export const DigestStepSchema = z.object({
+  pathKey: z.string().min(1).max(200),
+  params: z.record(z.string(), z.unknown()).optional(),
+  positionals: z.record(z.string(), z.unknown()).optional(),
+});
+
+/**
+ * What the approve page draws. `command` is the command line with its sensitive params masked (`maskParams`), so
+ * the summary never carries a secret; the server only stores it beside a digest it recomputed from the step.
+ */
+export const ActionRequestSummarySchema = z.object({
+  command: z.string().min(1).max(4_096),
+  machine: z.string().max(200).nullable(),
+  repo: z.string().max(200).nullable(),
+  grand: z.boolean(),
+  requesterLabel: z.string().max(200),
+  deviceLabel: z.string().max(200).nullable(),
+});
+type ActionRequestSummary = z.infer<typeof ActionRequestSummarySchema>;
+
+/** The base64url SHA-256 of a 32-byte poll secret: 43 characters. */
+export const PollVerifierSchema = z.string().length(43).regex(BASE64URL);
+
+/** The body of `POST /action-requests`. */
+export const RaiseActionRequestSchema = z.object({
+  requesterKind: RequesterKindSchema,
+  /** The device id, conversation id or grant id. */
+  requesterId: z.string().min(1).max(200),
+  step: DigestStepSchema,
+  /** The digest the requester states; the server refuses one that differs from `stepDigest(step)`. */
+  stepDigest: StepDigestSchema,
+  summary: ActionRequestSummarySchema,
+  pollVerifier: PollVerifierSchema,
+});
+type RaiseActionRequest = z.infer<typeof RaiseActionRequestSchema>;
+
+/** What the read route answers and the approve page draws. */
+export const ActionRequestViewSchema = z.object({
+  id: z.string().min(1),
+  status: ActionRequestStatusSchema,
+  requesterKind: RequesterKindSchema,
+  requesterId: z.string(),
+  stepDigest: StepDigestSchema,
+  summary: ActionRequestSummarySchema,
+  matchCode: z.string(),
+  createdAt: z.string(),
+  expiresAt: z.string(),
+  decidedAt: z.string().nullable(),
+});
+type ActionRequestView = z.infer<typeof ActionRequestViewSchema>;
+
+/** The body of `POST /action-requests/:id/poll`: the poll secret only the requester holds, base64url. */
+export const PollActionRequestSchema = z.object({
+  pollSecret: z.string().length(43).regex(BASE64URL),
+});
+
+/** The WebAuthn assertion a receipt carries, in its JSON form; the account server verifies its signature. */
+export const ReceiptAssertionSchema = z.looseObject({
+  id: z.string().min(1),
+  rawId: z.string().optional(),
+  type: z.string().optional(),
+  response: z.looseObject({
+    clientDataJSON: z.string().min(1),
+    authenticatorData: z.string().min(1),
+    signature: z.string().min(1),
+    userHandle: z.string().optional(),
+  }),
+});
+type ReceiptAssertion = z.infer<typeof ReceiptAssertionSchema>;
+
+/**
+ * The single-use receipt an approved request redeems into (D2). `nonce` and the assertion's challenge make the
+ * same `{challenge, nonce}` pair an in-tab tap seals, so `admitRun` and `verifySealedApproval` accept it as one.
+ */
+export const ActionReceiptSchema = z.object({
+  requestId: z.string().min(1),
+  digest: StepDigestSchema,
+  userId: z.string().min(1),
+  requesterId: z.string().min(1),
+  nonce: z.string().min(1).regex(BASE64URL),
+  assertion: ReceiptAssertionSchema,
+  /** Epoch milliseconds. */
+  expiresAt: z.number().int().positive(),
+});
+type ActionReceipt = z.infer<typeof ActionReceiptSchema>;
+
+export type {
+  ActionReceipt,
+  ActionRequestSummary,
+  ActionRequestView,
+  RaiseActionRequest,
+  ReceiptAssertion,
+};
+
+// ─── Digest, poll secret and match code ──────────────────────────────────────
+
+/** Whether the digest a requester states is the one the server recomputes from the step it submitted. */
+export async function statedDigestMatches(step: DigestStep, stated: string): Promise<boolean> {
+  return (await stepDigest(step)) === stated;
+}
+
+/** A fresh poll secret (32 random bytes, base64url) and the verifier the server stores for it. */
+export async function newActionPollSecret(): Promise<{ pollSecret: string; pollVerifier: string }> {
+  const raw = crypto.getRandomValues(new Uint8Array(32));
+  return { pollSecret: toBase64Url(raw), pollVerifier: await handoffPollVerifier(raw) };
+}
+
+/**
+ * The verifier of a base64url poll secret: base64url SHA-256 over its 32 raw bytes, the relay handoff's shape
+ * (`handoffPollVerifier`). Rejects a secret that is not base64url.
+ */
+export async function actionPollVerifier(pollSecret: string): Promise<string> {
+  return await handoffPollVerifier(fromBase64Url(pollSecret));
+}
+
+/** 32 symbols, 5 bits each, without the letters that read like zero and one (the relay pairing alphabet). */
+const MATCH_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const MATCH_CODE_LENGTH = 6;
+const MATCH_DOMAIN = 'rediacc-action-match-v1';
+
+/**
+ * The match code the CLI prints and the approve page shows beside the command: the first 30 bits of
+ * SHA-256("rediacc-action-match-v1" || 0x00 || digest || 0x00 || requestId) over the 32-symbol alphabet. One
+ * digest and request id always give one code, and a swapped command or request gives another.
+ */
+export async function actionMatchCode(digest: string, requestId: string): Promise<string> {
+  const bytes = encoder.encode(`${MATCH_DOMAIN}\0${digest}\0${requestId}`);
+  const hash = new Uint8Array(
+    await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>)
+  );
+  let code = '';
+  for (let i = 0; i < MATCH_CODE_LENGTH; i++) {
+    const bit = i * 5;
+    const byte = bit >> 3;
+    const window = ((hash[byte] as number) << 8) | (hash[byte + 1] as number);
+    code += MATCH_ALPHABET[(window >> (11 - (bit & 7))) & 0x1f];
+  }
+  return code;
+}
+
+// ─── Receipts ────────────────────────────────────────────────────────────────
+
+/** Why a receipt does not admit the run in hand. */
+export type ReceiptRefusal =
+  | 'malformed'
+  | 'digest-mismatch'
+  | 'challenge-mismatch'
+  | 'other-requester'
+  | 'expired';
+
+/** The challenge a receipt's assertion signed, read from its clientDataJSON; null when unreadable. */
+export function receiptChallenge(receipt: Pick<ActionReceipt, 'assertion'>): string | null {
+  try {
+    const client = JSON.parse(
+      decoder.decode(fromBase64Url(receipt.assertion.response.clientDataJSON))
+    ) as { challenge?: unknown };
+    return typeof client.challenge === 'string' && client.challenge.length > 0
+      ? client.challenge
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The requester's check before it dispatches a run on a receipt: the receipt names the digest of the run in hand,
+ * its assertion signed `approvalChallenge(digest, nonce)` for that digest, it was minted for this requester (an MCP
+ * receipt for grant A never runs for grant B), and it has not expired. The signature and the single use stay the
+ * account server's and the executor's to verify; this check refuses early what they would refuse later.
+ */
+export async function checkActionReceipt(
+  receipt: unknown,
+  expected: { digest: string; requesterId: string; now: number }
+): Promise<{ ok: true; approval: SealedApproval } | { ok: false; reason: ReceiptRefusal }> {
+  const parsed = ActionReceiptSchema.safeParse(receipt);
+  if (!parsed.success) return { ok: false, reason: 'malformed' };
+  const r = parsed.data;
+  if (r.digest !== expected.digest) return { ok: false, reason: 'digest-mismatch' };
+  if (r.requesterId !== expected.requesterId) return { ok: false, reason: 'other-requester' };
+  const signed = receiptChallenge(r);
+  if (signed === null) return { ok: false, reason: 'malformed' };
+  let recomputed: string;
+  try {
+    recomputed = toBase64Url(await approvalChallenge(expected.digest, r.nonce));
+  } catch {
+    return { ok: false, reason: 'malformed' };
+  }
+  if (recomputed !== signed) return { ok: false, reason: 'challenge-mismatch' };
+  if (r.expiresAt <= expected.now) return { ok: false, reason: 'expired' };
+  return { ok: true, approval: { challenge: signed, nonce: r.nonce } };
+}
+
+// ─── What is gated, and what always taps (D3) ────────────────────────────────
+
+/** Commands that change a key, a slot or a policy: gated, and always one tap per command. */
+export const KEY_CHANGE_COMMANDS: ReadonlySet<string> = new Set([
+  'vault rotate-key',
+  'config field rotate',
+  'config master-password set',
+  'config master-password change',
+  'config master-password remove',
+  'config access add',
+  'config access remove',
+  'config ssh set',
+  'config ssh remove',
+  'machine access push',
+  'backup toc-key sync',
+  'repo policy set',
+  'repo privilege grant',
+]);
+
+/** Params whose truthy value turns a run into a secret reveal or export. */
+const SECRET_REVEAL_PARAMS = ['reveal'] as const;
+
+/** The param whose value enrolls or changes a machine secret. */
+const MACHINE_SECRET_PARAM = 'machine-secret';
+
+/** Why a run is gated: it needs a tap from the approver before it runs. */
+export type GateReason =
+  | 'destructive'
+  | 'delete'
+  | 'grand'
+  | 'secret-reveal'
+  | 'key-change'
+  | 'machine-secret';
+
+/** Why a gated run needs a tap of its own, whatever an elevation window says. */
+export type PerCommandReason = 'delete' | 'grand' | 'ai-proposed' | 'key-change' | 'mcp-grant';
+
+/** The slice of a contract entry the gate reads. */
+export type GatedEntry = GrandEntry & Pick<ContractCommand, 'pathKey' | 'severity' | 'preview'>;
+
+/** The run the gate decides on. */
+export interface GatedRun {
+  params: Record<string, unknown>;
+  positionals?: Record<string, unknown>;
+}
+
+function given(value: unknown): boolean {
+  return value !== undefined && value !== null && value !== false && value !== '';
+}
+
+/**
+ * Why a run is gated, empty when it is not. A preview never is, since it cannot act. A grand-repo target gates a
+ * run of severity `caution` or above; a read of a grand repo (severity `none`) does not.
+ */
+export function gateReasons(entry: GatedEntry, run: GatedRun): GateReason[] {
+  if (isPreviewRun(entry, run.params)) return [];
+  const reasons: GateReason[] = [];
+  if (entry.severity === 'destructive') reasons.push('destructive');
+  if (isDeleteCommand(entry.pathKey)) reasons.push('delete');
+  if (entry.severity !== 'none' && targetsGrand(entry, run)) reasons.push('grand');
+  if (SECRET_REVEAL_PARAMS.some((p) => given(run.params[p]))) reasons.push('secret-reveal');
+  if (KEY_CHANGE_COMMANDS.has(entry.pathKey)) reasons.push('key-change');
+  if (given(run.params[MACHINE_SECRET_PARAM])) reasons.push('machine-secret');
+  return reasons;
+}
+
+/** Whether a run needs an approver's tap before it runs. */
+export function isGatedRun(entry: GatedEntry, run: GatedRun): boolean {
+  return gateReasons(entry, run).length > 0;
+}
+
+/**
+ * Why a gated run taps once per command even inside an elevation window: a delete, a grand target, a command an AI
+ * proposed, a key, slot or policy change, and every receipt an MCP grant redeems. Empty for a run that is not
+ * gated, and for a gated run a live window may admit.
+ */
+export function perCommandReasons(
+  entry: GatedEntry,
+  run: GatedRun,
+  requester: { kind: RequesterKind; aiProposed?: boolean }
+): PerCommandReason[] {
+  const gated = gateReasons(entry, run);
+  if (gated.length === 0) return [];
+  const reasons: PerCommandReason[] = [];
+  if (gated.includes('delete')) reasons.push('delete');
+  if (gated.includes('grand')) reasons.push('grand');
+  if (requester.kind === 'ai-chat' || requester.aiProposed === true) reasons.push('ai-proposed');
+  if (gated.includes('key-change')) reasons.push('key-change');
+  if (requester.kind === 'mcp-grant') reasons.push('mcp-grant');
+  return reasons;
+}
+
+/** Whether a gated run may ride a live elevation window instead of a tap of its own. */
+export function windowMayAdmit(
+  entry: GatedEntry,
+  run: GatedRun,
+  requester: { kind: RequesterKind; aiProposed?: boolean }
+): boolean {
+  return isGatedRun(entry, run) && perCommandReasons(entry, run, requester).length === 0;
+}
