@@ -178,4 +178,34 @@ describe('migrateCrossSite', () => {
     expect(h.calls.filter((c) => c.fn === 'datastore_forget')).toHaveLength(2);
     expect(h.log).not.toContain('gate@site-b-cp-1');
   });
+
+  it('re-attaches the source control datastore, then rewrites, when a failure comes after the source went down', async () => {
+    const h = harness({ failOn: 'datastore_attach@site-b-cp-1' });
+    await expect(migrateCrossSite(ctx, h.deps)).rejects.toThrow(/ROLLED BACK/);
+    const down = h.log.indexOf('kube_prep_fork@prod-cp-1');
+    const reattach = h.log.indexOf('datastore_attach@prod-cp-1');
+    const rewrite = h.log.indexOf('kube_identity_rewrite@prod-cp-1');
+    expect(down).toBeGreaterThan(-1);
+    expect(reattach).toBeGreaterThan(down);
+    expect(rewrite).toBeGreaterThan(reattach);
+    const call = h.calls.find((c) => c.fn === 'datastore_attach' && c.machine === 'prod-cp-1');
+    expect(call?.params).toEqual({ name: 'ds-control-prod', force: true });
+  });
+
+  it('control: a failure before the down never touches the source datastore', async () => {
+    const h = harness({ failOn: 'datastore_adopt@site-b-cp-1' });
+    await expect(migrateCrossSite(ctx, h.deps)).rejects.toThrow(/datastore_adopt boom/);
+    expect(h.log).not.toContain('datastore_attach@prod-cp-1');
+    expect(h.log).not.toContain('kube_identity_rewrite@prod-cp-1');
+  });
+
+  it('reports the rollback as failed when the source re-attach fails, and still tries the rewrite', async () => {
+    const h = harness({ failOn: 'datastore_attach@prod-cp-1' });
+    // The dest attach succeeds here, so make the final diff fail to reach the rollback.
+    const pipe = h.deps.pipe;
+    h.deps.pipe = (a, src, b, dst) =>
+      src.includes('-final') ? Promise.reject(new Error('pipe boom')) : pipe(a, src, b, dst);
+    await expect(migrateCrossSite(ctx, h.deps)).rejects.toThrow(/did NOT finish/);
+    expect(h.log).toContain('kube_identity_rewrite@prod-cp-1');
+  });
 });

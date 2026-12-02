@@ -281,22 +281,32 @@ async function undoDest(s: RunState): Promise<void> {
   }
 }
 
-/** Restart the source control plane after a failed cutover (an identity rewrite to its own IP, CA kept). */
+/**
+ * Restart the source control plane after a failed cutover, in the order of the in-Ceph rollback: re-attach the control datastore (forced), then an identity rewrite to its own IP (CA kept).
+ * Both steps are tried even when the first fails; a phase still running reports 'running', any other failure 'failed'.
+ */
 async function restartSource(s: RunState): Promise<RollbackState> {
-  try {
-    await rpc(s, 'kube_identity_rewrite', s.ctx.control.name, {
-      mount_path: s.ctx.controlDsMount,
-      operation: 'migrate',
-      mode: 'server',
-      new_node_ip: s.ctx.control.ip,
-    });
-    return 'rolled-back';
-  } catch (err) {
-    outputService.warn(
-      `  rollback not finished: ${err instanceof Error ? err.message : String(err)}`
-    );
-    return err instanceof ClusterPhasePendingError ? 'running' : 'failed';
+  const { control, controlDs, controlDsMount } = s.ctx;
+  const steps: [string, Record<string, unknown>][] = [
+    ['datastore_attach', { name: controlDs, force: true }],
+    [
+      'kube_identity_rewrite',
+      { mount_path: controlDsMount, operation: 'migrate', mode: 'server', new_node_ip: control.ip },
+    ],
+  ];
+  let state: RollbackState = 'rolled-back';
+  for (const [fn, params] of steps) {
+    try {
+      await rpc(s, fn, control.name, params);
+    } catch (err) {
+      outputService.warn(
+        `  rollback ${fn} on ${control.name} not finished: ${err instanceof Error ? err.message : String(err)}`
+      );
+      if (err instanceof ClusterPhasePendingError) return 'running';
+      state = 'failed';
+    }
   }
+  return state;
 }
 
 /** Final diff, then attach on site B. A failure restarts the source and reports the step that failed. */
