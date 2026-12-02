@@ -58,7 +58,8 @@ export interface AlertsDoc {
   ct_cache: Record<string, CtCacheEntry>;
   last_digest_at: string | null;
   last_daily_digest_at?: string | null;
-  last_mail_error: { at: string; detail: string } | null;
+  /** The latest failed send per mail class; a successful send clears only its own class. */
+  mail_errors?: Partial<Record<MailKind, { at: string; detail: string }>>;
 }
 
 export interface IngestRecord {
@@ -119,6 +120,7 @@ export interface StatusView {
   verdict: TriState;
   mail_log?: MailLogEntry[];
   last_mail_error?: { at: string; detail: string } | null;
+  mail_errors?: Partial<Record<MailKind, { at: string; detail: string }>>;
 }
 
 const HOUR_MS = 3_600_000;
@@ -131,7 +133,7 @@ function emptyAlerts(): AlertsDoc {
     ct_cache: {},
     last_digest_at: null,
     last_daily_digest_at: null,
-    last_mail_error: null,
+    mail_errors: {},
   };
 }
 
@@ -377,7 +379,7 @@ export class OpsStateCore {
       stampMailed(items, alerts, ingest, at);
       if (kind === 'digest') alerts.last_digest_at = at;
       else if (kind === 'daily') alerts.last_daily_digest_at = at;
-      alerts.last_mail_error = null;
+      if (alerts.mail_errors) delete alerts.mail_errors[kind];
       alerts.mail_log = [
         ...alerts.mail_log,
         { at, kind, probes: items.map((item) => item.id), message_id: messageId },
@@ -397,10 +399,10 @@ export class OpsStateCore {
   }
 
   /** Records a failed send; nothing is marked mailed, so the next run retries it. */
-  recordMailError(at: string, detail: string): Promise<void> {
+  recordMailError(kind: MailKind, at: string, detail: string): Promise<void> {
     return this.serial(async () => {
       const alerts = await this.alerts();
-      alerts.last_mail_error = { at, detail };
+      alerts.mail_errors = { ...alerts.mail_errors, [kind]: { at, detail } };
       await this.storage.put('alerts', alerts);
     });
   }
@@ -466,7 +468,10 @@ export class OpsStateCore {
       };
       if (withMail) {
         view.mail_log = alerts.mail_log;
-        view.last_mail_error = alerts.last_mail_error;
+        const errors = alerts.mail_errors ?? {};
+        view.mail_errors = errors;
+        view.last_mail_error =
+          Object.values(errors).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null;
       }
       return view;
     });
@@ -507,8 +512,8 @@ export class OpsState extends DurableObject<Env> {
     return this.core.markDailyChecked(at);
   }
 
-  recordMailError(at: string, detail: string): Promise<void> {
-    return this.core.recordMailError(at, detail);
+  recordMailError(kind: MailKind, at: string, detail: string): Promise<void> {
+    return this.core.recordMailError(kind, at, detail);
   }
 
   ingest(entry: IngestInput, receivedAt: string): Promise<{ transition: boolean }> {

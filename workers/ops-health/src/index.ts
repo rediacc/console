@@ -68,7 +68,7 @@ async function mailByClass(
       from: emergencyFrom(env),
     });
     if (sent.ok) await stub.markMailed(emergency, at, sent.messageId, 'alert');
-    else await stub.recordMailError(at, sent.detail);
+    else await stub.recordMailError('alert', at, sent.detail);
   }
   if (!dailyDigestDue(at, await stub.lastDailyDigestAt())) return;
   const routine = due.filter((item) => item.class !== 'emergency');
@@ -81,7 +81,7 @@ async function mailByClass(
     text: dailyDigestBody(routine, at),
   });
   if (sent.ok) await stub.markMailed(routine, at, sent.messageId, 'daily');
-  else await stub.recordMailError(at, sent.detail);
+  else await stub.recordMailError('daily', at, sent.detail);
 }
 
 /** One cron run: probe, apply, mail the due transitions, then the digest when due. A failed send leaves its transitions unmailed. */
@@ -136,7 +136,7 @@ export async function runCron(env: Env, rt: Runtime): Promise<void> {
       text: digestBody(view, at),
     });
     if (sent.ok) await stub.markMailed([], at, sent.messageId, 'digest');
-    else await stub.recordMailError(at, sent.detail);
+    else await stub.recordMailError('digest', at, sent.detail);
   }
 }
 
