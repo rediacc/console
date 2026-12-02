@@ -14,7 +14,10 @@
  *
  * A body never carries a command's whole output: a command is named by the plan-4 run id whose
  * sealed tail the browser opens on demand, beside a bounded summary of its first rows
- * ({@link AI_RUN_SUMMARY_MAX}) so a later turn still knows what an earlier command answered.
+ * ({@link AI_RUN_SUMMARY_MAX}), and each step call keeps a bounded copy of the view the model read
+ * ({@link AI_REPLY_CALL_OUTPUT_MAX_BYTES} per call, {@link AI_REPLY_OUTPUTS_TOTAL_MAX_BYTES} per
+ * reply), so a later turn still reads what an earlier command answered after the executor's result
+ * store is gone (operator report 2026-12-02).
  *
  * Web Crypto only, so it runs in Node, Workers and browsers.
  */
@@ -145,6 +148,15 @@ export const AI_REPLY_CALL_INPUT_MAX = 4000;
 export const AI_REPLY_CALL_INPUTS_TOTAL_MAX = 16_000;
 /** The longest refusal reason one call keeps, in characters. */
 export const AI_REPLY_CALL_REASON_MAX = 500;
+/** The most UTF-8 bytes of output one call keeps: the head of the view the model read. */
+export const AI_REPLY_CALL_OUTPUT_MAX_BYTES = 4 * 1024;
+/**
+ * The most output bytes one reply keeps across its calls. With the inputs and the run summaries at
+ * their own budgets, a reply stays far below {@link AI_MESSAGE_MAX_BYTES}.
+ */
+export const AI_REPLY_OUTPUTS_TOTAL_MAX_BYTES = 24 * 1024;
+/** Below this many bytes of room left in the reply's budget, a call keeps no output at all. */
+const OUTPUT_MIN_KEPT_BYTES = 512;
 
 /**
  * How one call of a step ended: it ran (`ok`, `warnings`, `failed`), the executor refused it
@@ -162,8 +174,8 @@ export const AI_REPLY_CALL_OUTCOMES = [
 
 /**
  * One tool call of a reply step, as the next turn's model reads it again: its id, tool and input
- * (masked, never a secret), and the facts of its result (never the output itself, which the
- * conversation's result store keeps under the handle).
+ * (masked, never a secret), the facts of its result, and the head of the output view the model
+ * read (unfenced, bounded), which a later turn reads again once the result store lost the handle.
  */
 export const AI_REPLY_CALL_FIELDS = {
   toolCallId: z.string().min(1).max(200),
@@ -179,6 +191,14 @@ export const AI_REPLY_CALL_FIELDS = {
   rows: z.number().int().nonnegative().optional(),
   handle: z.string().min(1).max(200).optional(),
   reason: z.string().min(1).max(AI_REPLY_CALL_REASON_MAX).optional(),
+  output: z
+    .string()
+    .min(1)
+    .max(AI_REPLY_CALL_OUTPUT_MAX_BYTES)
+    .refine((text) => utf8Bytes(text) <= AI_REPLY_CALL_OUTPUT_MAX_BYTES, {
+      message: `a call keeps at most ${AI_REPLY_CALL_OUTPUT_MAX_BYTES} bytes of output`,
+    })
+    .optional(),
 };
 
 /**
@@ -195,7 +215,12 @@ export const AI_REPLY_STEP_FIELDS = {
 const AiReplyStepSchema = z.strictObject(AI_REPLY_STEP_FIELDS);
 
 /** The steps of one reply, as the sealed body keeps them. */
-export const AiReplyStepsSchema = z.array(AiReplyStepSchema).max(AI_REPLY_STEPS_MAX);
+export const AiReplyStepsSchema = z
+  .array(AiReplyStepSchema)
+  .max(AI_REPLY_STEPS_MAX)
+  .refine((steps) => outputBytesOf(steps) <= AI_REPLY_OUTPUTS_TOTAL_MAX_BYTES, {
+    message: `a reply keeps at most ${AI_REPLY_OUTPUTS_TOTAL_MAX_BYTES} bytes of call output`,
+  });
 
 type AiReplyStep = z.infer<typeof AiReplyStepSchema>;
 type AiReplyCall = NonNullable<AiReplyStep['calls']>[number];
@@ -211,6 +236,84 @@ const UNKEPT_STEP_TOOLS: ReadonlySet<string> = new Set([
 
 /** The id of the executor guard's notice card, which no model call made (cli fact-guard.ts). */
 const GUARD_CARD_ID = 'unverified-facts';
+
+const utf8 = new TextEncoder();
+const utf8Out = new TextDecoder();
+
+function utf8Bytes(text: string): number {
+  return utf8.encode(text).length;
+}
+
+/** The output bytes `steps` keeps across its calls. */
+function outputBytesOf(steps: readonly { calls?: readonly { output?: string }[] }[]): number {
+  let used = 0;
+  for (const step of steps) {
+    for (const call of step.calls ?? []) {
+      if (call.output !== undefined) used += utf8Bytes(call.output);
+    }
+  }
+  return used;
+}
+
+/** `text` cut to at most `max` UTF-8 bytes, ending on a character boundary. */
+function cutText(text: string, max: number): string {
+  const bytes = utf8.encode(text);
+  return bytes.length <= max ? text : utf8Out.decode(cutToBytes(bytes, max));
+}
+
+/**
+ * The untrusted-output fence the executor wraps a tool result in (cli ai/untrusted.ts
+ * `fenceUntrusted`): a step keeps the payload only, and the next turn fences it again.
+ */
+const FENCED = /^BEGIN UNTRUSTED TOOL OUTPUT (\S+)\n([\s\S]*)\nEND UNTRUSTED TOOL OUTPUT \1$/;
+
+/**
+ * The text of a result as a step keeps it: the view the model read, unfenced and without the
+ * leading `handle:` line (the handle dies with the executor's result store), cut to `max` bytes.
+ */
+function outputTextOf(value: Record<string, unknown>, max: number): string | undefined {
+  let said: string | undefined;
+  if (typeof value.output === 'string') said = value.output;
+  else if (typeof value.error === 'string') said = value.error;
+  if (said === undefined) return undefined;
+  const inner = FENCED.exec(said)?.[2] ?? said;
+  const text = inner.replace(/^handle: \S+\n/, '').trim();
+  if (text === '') return undefined;
+  const kept = cutText(text, max).trimEnd();
+  return kept === '' ? undefined : kept;
+}
+
+/** The output bytes a call may keep given what `steps` already keeps; 0 when none. */
+function outputRoom(used: number): number {
+  const room = Math.min(AI_REPLY_CALL_OUTPUT_MAX_BYTES, AI_REPLY_OUTPUTS_TOTAL_MAX_BYTES - used);
+  return room < OUTPUT_MIN_KEPT_BYTES ? 0 : room;
+}
+
+/**
+ * `steps` with every call's output held to its own bound and the reply's budget, in order: an
+ * output past the room left is cut to it, and dropped when too little room is left. The fold
+ * already keeps a live reply within both; this holds a page-sent history to the same line.
+ */
+export function boundedStepOutputs(steps: readonly AiReplyStep[]): AiReplyStep[] {
+  let used = 0;
+  return steps.map((step) => {
+    if (!step.calls) return step;
+    return {
+      ...step,
+      calls: step.calls.map((call) => {
+        if (call.output === undefined) return call;
+        const room = outputRoom(used);
+        const output = room === 0 ? '' : cutText(call.output, room).trimEnd();
+        if (output === '') {
+          const { output: _dropped, ...rest } = call;
+          return rest;
+        }
+        used += utf8Bytes(output);
+        return { ...call, output };
+      }),
+    };
+  });
+}
 
 function plainRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -333,6 +436,26 @@ function refusalOf(output: Record<string, unknown>): string | undefined {
     : undefined;
 }
 
+/**
+ * `steps` with a result's facts on the call it answers, and the head of its output within the
+ * reply's budget; a refused call ran nothing, so it keeps no output.
+ */
+function withResult(
+  steps: readonly AiReplyStep[],
+  event: Extract<AiEvent, { type: 'tool_result' }>
+): AiReplyStep[] {
+  const at = callAt(steps, event.toolCallId);
+  if (!at) return [...steps];
+  const facts = resultFacts(event);
+  const room = facts.outcome === 'refused' ? 0 : outputRoom(outputBytesOf(steps));
+  const output = room === 0 ? undefined : outputTextOf(plainRecord(event.output), room);
+  return withCallAt(steps, at, ({ output: _earlier, ...call }) => ({
+    ...call,
+    ...facts,
+    ...(output === undefined ? {} : { output }),
+  }));
+}
+
 /** A UI card's call (`plan`, `present`), which streams once its result is in: called and answered at once. */
 function withCard(
   steps: readonly AiReplyStep[],
@@ -383,12 +506,8 @@ export function foldReplyStep(steps: readonly AiReplyStep[], event: AiEvent): Ai
     }
     case 'tool_call':
       return withCall(steps, event);
-    case 'tool_result': {
-      const at = callAt(steps, event.toolCallId);
-      return at
-        ? withCallAt(steps, at, (call) => ({ ...call, ...resultFacts(event) }))
-        : [...steps];
-    }
+    case 'tool_result':
+      return withResult(steps, event);
     case 'approval_required': {
       const at = callAt(steps, event.toolCallId);
       if (at) return withCallAt(steps, at, (call) => ({ ...call, outcome: 'held' }));
@@ -415,8 +534,8 @@ export function stepsCall(steps: readonly AiReplyStep[] | undefined): boolean {
 }
 
 /**
- * The plaintext of one message. Strict, so a field the schema does not name (command output, a
- * provider key) is refused at sealing and at opening alike.
+ * The plaintext of one message. Strict, so a field the schema does not name (a command's whole
+ * output, a provider key) is refused at sealing and at opening alike.
  */
 export const AiMessageBodySchema = z
   .strictObject({

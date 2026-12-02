@@ -4,7 +4,7 @@
  * ai-chat-history.ts and ai-chat-history-reply.ts).
  */
 
-import type { AiReplyStep } from '@rediacc/shared/ai/seal';
+import { type AiReplyStep, boundedStepOutputs } from '@rediacc/shared/ai/seal';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { maskParams } from '@rediacc/shared/cli-contract/mask';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
@@ -73,9 +73,12 @@ export function maskedStepInput(
   );
 }
 
-/** `steps` with every call input masked (see {@link maskedStepInput}). */
+/**
+ * `steps` with every call input masked (see {@link maskedStepInput}) and the call outputs held to
+ * their bounds (shared `boundedStepOutputs`), so a page-sent history seals as the live fold does.
+ */
 export function maskedSteps(steps: readonly AiReplyStep[]): AiReplyStep[] {
-  return steps.map((step) =>
+  return boundedStepOutputs(steps).map((step) =>
     step.calls
       ? {
           ...step,

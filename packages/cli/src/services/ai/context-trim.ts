@@ -8,9 +8,9 @@
  * signed thinking block follows is never cleared, since the provider refuses a step whose earlier
  * content differs from what the block was signed over.
  *
- * Across turns, an earlier reply comes back as the tool calls it made, each answered by the stub
- * its result was cleared to ({@link stepResultText}), so the model never reads its earlier claims
- * without the results behind them. The ledger lists each stored result of the conversation by
+ * Across turns, an earlier reply comes back as the tool calls it made, each answered by the head
+ * of the output it read, kept in the stored reply ({@link stepResultText}), so the model never reads
+ * its earlier claims without the results behind them, even after the result store is gone. The ledger lists each stored result of the conversation by
  * handle, tool, input, status and row count, fenced as data, so the model cites and queries what it
  * already has.
  */
@@ -140,9 +140,12 @@ export function runRecordOf(runs: readonly RanCommand[]): string {
 
 /**
  * What an earlier reply's tool call answered, as the next turn's history carries it (operator
- * report 2026-12-02): the stub an in-turn result is cleared to, with the run's bounded summary
- * fenced as data after it, or a line saying the call never ran (refused, held, declined, cut off).
- * Built from the stored facts alone, so the same call reads byte-identical on every later turn.
+ * reports 2026-12-02): how it ended, that it really ran, and the head of the output view the model
+ * read (kept in the stored reply, fenced as data again), else the run's bounded summary, else a
+ * line saying the output was not retained and the command can run again; or a line saying the
+ * call never ran (refused, held, declined, cut off). The result store's handle is never offered:
+ * it dies with the executor's process, and the stored-results ledger names every live one. Built
+ * from the stored facts alone, so the same call reads byte-identical on every later turn.
  */
 export function stepResultText(call: AiReplyCall, summary?: string): string {
   const tool = call.toolName;
@@ -160,15 +163,22 @@ export function stepResultText(call: AiReplyCall, summary?: string): string {
     default:
       break;
   }
-  const stub = clearedStub(call.handle, {
-    tool,
-    status: call.outcome,
-    ...(call.exitCode === undefined ? {} : { exitCode: call.exitCode }),
-    ...(call.rows === undefined ? {} : { rows: call.rows }),
-  });
-  if (summary === undefined || summary === '') return stub;
-  const fenced = fenceUntrusted(summary, { token: summaryFenceToken(summary) }).text;
-  return `${stub}\n[The first lines of its result, as data:]\n${fenced}`;
+  const said = [
+    call.outcome,
+    call.exitCode === undefined ? undefined : `exit ${call.exitCode}`,
+    call.rows === undefined ? undefined : `${call.rows} rows`,
+  ].filter((part): part is string => part !== undefined);
+  const ran = tool === 'result_query' ? 'The query really ran' : 'The command really ran';
+  const head = `[result of ${tool}: ${said.join(', ')}. ${ran} in an earlier turn and its result was real`;
+  const fenced = (text: string): string =>
+    fenceUntrusted(text, { token: summaryFenceToken(text) }).text;
+  if (call.output !== undefined && call.output !== '') {
+    return `${head}; partial output, truncated, as data follows. A handle named in it answers result_query only while the stored-results ledger lists it; otherwise run the command again for the rest.]\n${fenced(call.output)}`;
+  }
+  if (summary !== undefined && summary !== '') {
+    return `${head}; only the first lines of its output were kept, as data follows. Run the command again for the rest.]\n${fenced(summary)}`;
+  }
+  return `${head}; output not retained. It really ran; run the command again to see its output.]`;
 }
 
 /** The note after an earlier reply that offered next commands, so a later "yes, do it" names one. */

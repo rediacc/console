@@ -98,7 +98,7 @@ export const SYSTEM_PROMPT = [
   'Run read-only commands without asking first.',
   'A command result arrives as a compact table with a row count and a handle; the full output stays stored, so when a field, a row or a count is not shown, query the handle with result_query rather than running the command again, and never guess the missing rows.',
   "State facts about the user's machines and repositories (counts, names, statuses) only from tool results of this turn or of earlier turns of this conversation; with no such result, run the command first.",
-  'A tool result shown as cleared from context after use also really ran; query its handle with result_query instead of doubting it.',
+  'A tool result shown as cleared, partial or not retained also really ran: query a handle the stored-results ledger lists with result_query, else run the command again; never retract it or call it invented.',
   TOOL_OUTPUT_RULE,
 ].join(' ');
 

@@ -3,8 +3,9 @@
  *
  * In: the page sends the conversation with each earlier assistant reply's model steps beside its
  * text. The model reads such a reply again as the assistant messages it wrote, each step's text
- * and tool calls, every call answered by a result message (context-trim.ts `stepResultText`: the
- * cleared stub with its handle and summary, or the line saying it never ran), so a later turn never
+ * and tool calls, every call answered by a result message (context-trim.ts `stepResultText`: how
+ * it ended with the head of the output the model read, kept in the reply, or the line saying it
+ * never ran), so a later turn never
  * reads its own earlier steps as invented, and a reply shown only as a card stays in the history.
  * A reply stored before steps were kept reads as text with the executor's run record in front of
  * it (`runRecordOf`), and a failed reply carries a failure note. The newest
@@ -28,7 +29,12 @@ import {
   type AiQuestionAnswerRecord,
   questionToolResult,
 } from '@rediacc/shared/ai/question';
-import { type AiReplyCall, stepsCall } from '@rediacc/shared/ai/seal';
+import {
+  type AiReplyCall,
+  type AiReplyStep,
+  boundedStepOutputs,
+  stepsCall,
+} from '@rediacc/shared/ai/seal';
 import { AI_PLAN_TOOL, AI_PRESENT_TOOL } from '@rediacc/shared/ai/suggestion';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { AssistantContent, ModelMessage, ToolContent } from 'ai';
@@ -156,8 +162,8 @@ function laterCallIds(body: {
  * user message; this holds the same line where the history is rebuilt, so a user message's steps
  * never replay as the model's own tool calls and results.
  */
-function stepsOf(m: ChatRequestMessage | undefined): NonNullable<ChatRequestMessage['steps']> {
-  return m?.role === 'assistant' ? (m.steps ?? []) : [];
+function stepsOf(m: ChatRequestMessage | undefined): AiReplyStep[] {
+  return m?.role === 'assistant' ? boundedStepOutputs(m.steps ?? []) : [];
 }
 
 /** The UI card tools, whose calls the model read answered with ui-tools.ts `SHOWN`. */

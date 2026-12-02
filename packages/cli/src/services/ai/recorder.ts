@@ -319,7 +319,11 @@ export interface TranscriptMessage {
   question?: AiMessageBody['question'];
   /** The answers a user message gave to a question card. */
   questionAnswer?: AiMessageBody['questionAnswer'];
-  /** The reply's model steps: its tool calls and how each ended, rebuilt as tool messages on the next turn. */
+  /**
+   * The reply's model steps: its tool calls, how each ended and the head of each output the model
+   * read (shared ai/seal.ts, bounded per call and per reply), rebuilt as tool messages on the next
+   * turn, so the next turn reads what a command answered after the executor's result store is gone.
+   */
   steps?: AiMessageBody['steps'];
   /** The form card an assistant reply asked (never its token; PLAN-ai-ask-form D8). */
   form?: AiMessageBody['form'];

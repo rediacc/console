@@ -27,7 +27,10 @@ export const RAW_FOR_PAGE_LIMIT = 256 * 1024;
 
 /** What a ran command hands back: the fenced view the model reads, and the page's extras. */
 export interface ShapedOutput {
-  /** The fenced compact view; the only text of the result the model reads. */
+  /**
+   * The fenced compact view; the only text of the result the model reads. The reply's steps keep
+   * its head unfenced (shared ai/seal.ts `foldReplyStep`), so a later turn reads it again.
+   */
   output: string;
   /** The stored result's handle, when the chat keeps a store. */
   handle?: string;

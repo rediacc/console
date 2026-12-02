@@ -149,7 +149,9 @@ describe('an earlier reply that ran a command', () => {
     const result = toolMessage(messages)?.content[0];
     expect(result).toMatchObject({ type: 'tool-result', toolCallId: 'c1', toolName: 'repo_list' });
     const said = JSON.stringify(result);
-    expect(said).toContain('result_query handle r1');
+    // The handle dies with the executor's result store, so the replay never offers it.
+    expect(said).not.toContain('handle r1');
+    expect(said).toContain('only the first lines of its output were kept');
     expect(said).toContain('2 rows');
     expect(said).toContain('mail\\nshop');
     // No executor record line: the call itself is the evidence.

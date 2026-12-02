@@ -171,7 +171,10 @@ class ReplyFold {
   private asked: AiAskedQuestions | undefined;
   /** The form card the reply put to the user, or the one its resume ran; never its token. */
   private form: AiAskedForm | undefined;
-  /** The reply's model steps, folded as the page folds them (shared ai/seal.ts `foldReplyStep`). */
+  /**
+   * The reply's model steps, folded as the page folds them (shared ai/seal.ts `foldReplyStep`),
+   * each call with the head of the output the model read, within the reply's output budget.
+   */
   private steps: AiReplyStep[] = [];
 
   constructor(private readonly conversationId: string) {}

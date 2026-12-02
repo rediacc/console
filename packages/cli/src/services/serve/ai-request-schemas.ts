@@ -72,7 +72,10 @@ const ProfileNameSchema = z.string().min(1).max(128);
 const ChatRunSchema = z.object(AI_CHAT_RUN_FIELDS);
 const ChatReplyErrorSchema = z.object(AI_CHAT_REPLY_ERROR_FIELDS);
 
-/** One model step of an earlier reply (shared `ai/seal.ts`), not strict for the same reason. */
+/**
+ * One model step of an earlier reply (shared `ai/seal.ts`), not strict for the same reason; each
+ * call may carry the head of its output, which ai-chat-history.ts holds to the reply's budget.
+ */
 const ChatReplyStepSchema = z.object({
   textChars: AI_REPLY_STEP_FIELDS.textChars,
   calls: z.array(z.object(AI_REPLY_CALL_FIELDS)).max(AI_REPLY_STEP_CALLS_MAX).optional(),
