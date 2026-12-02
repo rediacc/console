@@ -61,8 +61,14 @@ import { registerMcpCallRoute } from './mcp-call-route.js';
 import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
 import { openingSteps, requestTimingOf } from './request-timing.js';
 import { type JobFollow, settledRunState } from './run-index.js';
-import { refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
+import {
+  refuseUnboundSealedRun,
+  sealedChannelMiddleware,
+  sealedContextOf,
+} from './sealed-channel.js';
 import { registerSessionRoutes } from './session-routes.js';
+import type { SessionPrincipal } from './sessions.js';
+import { sliceRecorderOf } from './sliced-config.js';
 import { registerUnattendedRoute } from './unattended.js';
 
 /**
@@ -196,7 +202,7 @@ export function createServeApp(deps: ServeDeps): Hono {
     try {
       // A named session must exist and belong to the REQUEST principal, the same ownership rule grantCek enforces, before it may select the config the command runs against. Validated here, above the loader, so the rule holds in every tier, including a daemon whose loader ignores sessions.
       if (configSessionId) deps.sessions.sessionForExec(principal, configSessionId);
-      const config = await deps.loadConfig(principal, configSessionId);
+      const config = await runConfig(deps, c.req.raw, principal, configSessionId);
       requestConfig = requestScopedConfig(deps, config);
       const machineName = targetFrom(
         entry.machineOption,
@@ -375,6 +381,8 @@ export function createServeApp(deps: ServeDeps): Hono {
       }
       clearInterval(heartbeat);
       const { functionName, functionParams, machineName, stdout, stderr } = dispatched;
+      // A run on a config slice changed only its own document: the change leaves as write intents on the result line.
+      const configIntents = requestConfig ? sliceRecorderOf(requestConfig)?.intents() : undefined;
       let { result } = dispatched;
 
       // The audited function is the one the command actually called, observed as it went past, not one reconstructed from a table. A command that reached no machine has none, and is audited by its path alone.
@@ -436,6 +444,7 @@ export function createServeApp(deps: ServeDeps): Hono {
             ? { stdoutBase64: Buffer.from(dispatched.stdoutBytes).toString('base64') }
             : {}),
           stderr: withNotices(stderr, [auditWarning, outcomeNotice]),
+          ...(configIntents ? { configIntents } : {}),
         });
       } finally {
         // The response closes at the result line; the end report may take minutes against a slow account server, so it
@@ -538,6 +547,24 @@ async function auditOutcome(
  * reads its enrolled config file, which the dispatched command reads too, and
  * whose writes must land on disk, so it gets none.
  */
+/**
+ * The config a command runs against: cut to the slice the client sealed beside it when it sealed
+ * one and the executor opens slices (PLAN-config-unlock-security E12), else the session config. An
+ * agent grant's principal always runs on its own grant config.
+ */
+function runConfig(
+  deps: ServeDeps,
+  request: Request,
+  principal: SessionPrincipal,
+  configSessionId: string | undefined
+): Promise<RdcConfig> {
+  const slice = sealedContextOf(request)?.slice;
+  if (slice && configSessionId && deps.loadSlicedConfig && !principal.agentGrantId) {
+    return deps.loadSlicedConfig(principal, configSessionId, slice);
+  }
+  return deps.loadConfig(principal, configSessionId);
+}
+
 function requestScopedConfig(deps: ServeDeps, config: RdcConfig): RdcConfig | undefined {
   return deps.mode === 'container' ? config : undefined;
 }

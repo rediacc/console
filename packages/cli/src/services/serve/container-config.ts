@@ -29,6 +29,7 @@
  */
 
 import type { AiConfigs } from '@rediacc/shared/ai';
+import type { RunSlice } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { memoryPolicyHighWater } from '../config/policy-record.js';
 import { deadlineFetch } from './account-fetch.js';
@@ -36,6 +37,7 @@ import type { AgentGrantSessions } from './agent-grant-session.js';
 import { AuthError } from './auth.js';
 import { ConfigChain, type ExecutorGrant, SessionConfigStore } from './config-writeback.js';
 import { SessionError, type SessionPrincipal, SessionStore } from './sessions.js';
+import { openSlicedConfig } from './sliced-config.js';
 
 export interface ContainerConfigLoaderOptions {
   /** Account server base URL, e.g. https://eu.rediacc.cloud */
@@ -69,6 +71,28 @@ export interface ContainerConfigLoaderOptions {
 export function createContainerConfigLoader(
   options: ContainerConfigLoaderOptions
 ): (principal: SessionPrincipal, configSessionId?: string) => Promise<RdcConfig> {
+  return createContainerConfigLoaders(options).loadConfig;
+}
+
+/** The two loaders of the container tier: the session config, and a run's config slice. */
+export interface ContainerConfigLoaders {
+  loadConfig: (principal: SessionPrincipal, configSessionId?: string) => Promise<RdcConfig>;
+  /**
+   * The document of one run cut to its slice (sliced-config.ts, PLAN-config-unlock-security E12):
+   * pulled with the session's chain, opened with the slice's leaf keys only, and bound to a write
+   * recorder instead of a push. The session must be the principal's and still granted.
+   */
+  loadSlicedConfig: (
+    principal: SessionPrincipal,
+    configSessionId: string,
+    slice: RunSlice
+  ) => Promise<RdcConfig>;
+}
+
+/** Both container-tier loaders over one set of chains (see `createContainerConfigLoader`). */
+export function createContainerConfigLoaders(
+  options: ContainerConfigLoaderOptions
+): ContainerConfigLoaders {
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   const { sessions, executorToken } = options;
 
@@ -132,7 +156,60 @@ export function createContainerConfigLoader(
     });
   };
 
-  return async function loadConfig(
+  /** `${sessionId}\0${teamId}` -> what the session's grant names: the store, the target and the org config. */
+  const grants = new Map<
+    string,
+    Promise<{
+      storeId: string;
+      target: { configId: string; teamId: string | null };
+      orgConfigId: string | null;
+    }>
+  >();
+
+  const grantFor = (principal: SessionPrincipal, sessionId: string) => {
+    const key = storeKey(sessionId, principal.teamId);
+    let grant = grants.get(key);
+    if (!grant) {
+      grant = chainFor(principal)
+        .mint(sessionId)
+        .then((minted) => ({
+          storeId: minted.storeId,
+          target: pickConfig(minted.configs, principal.teamId),
+          orgConfigId: minted.configs.find((entry) => entry.teamId === null)?.configId ?? null,
+        }));
+      grants.set(key, grant);
+      grant.catch(() => {
+        if (grants.get(key) === grant) grants.delete(key);
+      });
+    }
+    return grant;
+  };
+
+  const loadSlicedConfig = async (
+    principal: SessionPrincipal,
+    configSessionId: string,
+    slice: RunSlice
+  ): Promise<RdcConfig> => {
+    // Ownership first, as for the session config: a session another user opened is unknown here.
+    const sessionId = sessions.sessionForExec(principal, configSessionId);
+    if (!sessionId) {
+      throw new SessionError(
+        'This session is not granted. Complete the key grant before running commands.'
+      );
+    }
+    const grant = await grantFor(principal, sessionId);
+    const recorder = await openSlicedConfig({
+      chain: chainFor(principal),
+      sessionId,
+      target: { storeId: grant.storeId, ...grant.target },
+      orgConfigId: grant.orgConfigId,
+      policyHighWater,
+      slice,
+    });
+    return recorder.config;
+  };
+
+  const loadConfig = async function loadConfig(
     principal: SessionPrincipal,
     configSessionId?: string
   ): Promise<RdcConfig> {
@@ -174,6 +251,7 @@ export function createContainerConfigLoader(
       throw error;
     }
   };
+  return { loadConfig, loadSlicedConfig };
 }
 
 /**

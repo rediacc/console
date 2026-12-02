@@ -40,7 +40,7 @@ import type { PolicyDocument } from '@rediacc/shared/policy';
 import { omitKey } from '../../../utils/omit-key.js';
 import type { ExecuteOptions, ExecuteResult, Executor } from '../../executor/types.js';
 import { AuthVerifier } from '../auth.js';
-import { createContainerConfigLoader, createExecutorGrantRecorder } from '../container-config.js';
+import { createContainerConfigLoaders, createExecutorGrantRecorder } from '../container-config.js';
 import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
 import { authorize } from '../policy.js';
@@ -108,7 +108,7 @@ interface StoredEnvelope {
 }
 
 /** The store's CEK generation: the one the fake's key belongs to, named by /session and every pull. */
-const FAKE_CEK_GENERATION = 1;
+export const FAKE_CEK_GENERATION = 1;
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -519,6 +519,12 @@ export function bootContainerExecutor(
   overrides: Partial<ServeDeps> = {}
 ): Promise<ContainerExecutor> {
   const sessions = new SessionStore();
+  const loaders = createContainerConfigLoaders({
+    accountUrl: ACCOUNT_URL,
+    executorToken: EXECUTOR_TOKEN,
+    sessions,
+    fetchImpl: store.fetch,
+  });
   const deps: ServeDeps = {
     mode: 'container',
     auth: new AuthVerifier({
@@ -529,12 +535,8 @@ export function bootContainerExecutor(
     sessions,
     crypto: serveCrypto,
     executor,
-    loadConfig: createContainerConfigLoader({
-      accountUrl: ACCOUNT_URL,
-      executorToken: EXECUTOR_TOKEN,
-      sessions,
-      fetchImpl: store.fetch,
-    }),
+    loadConfig: loaders.loadConfig,
+    loadSlicedConfig: loaders.loadSlicedConfig,
     recordGrant: createExecutorGrantRecorder({
       accountUrl: ACCOUNT_URL,
       executorToken: EXECUTOR_TOKEN,

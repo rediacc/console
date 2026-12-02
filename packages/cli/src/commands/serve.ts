@@ -33,7 +33,7 @@ import { createExecutorAudit } from '../services/serve/audit.js';
 import { AuthVerifier, resolveExecutorOrgId } from '../services/serve/auth.js';
 import { resolveServeBind, serveListenOptions } from '../services/serve/bind.js';
 import {
-  createContainerConfigLoader,
+  createContainerConfigLoaders,
   createExecutorGrantRecorder,
   routeAgentPrincipals,
   teamOverSharedAiConfigs,
@@ -123,7 +123,7 @@ export function registerServeCommand(program: Command): void {
         const sessions = new SessionStore({ identity });
 
         // The daemon reads its enrolled config off disk. The container has no disk and no enrollment: it pulls the config encrypted and opens it with the key the caller granted for the session.
-        const { loadConfig, agentGrants } = configLoading({
+        const loading = configLoading({
           mode: options.mode,
           accountUrl,
           executorToken,
@@ -137,8 +137,7 @@ export function registerServeCommand(program: Command): void {
           sessions,
           executor: localExecutorService,
           crypto: serveCrypto,
-          loadConfig,
-          agentGrants,
+          ...loading,
           // The container's config token is minted only under a grant the account server recorded (PLAN-backup-program S7).
           ...(options.mode === 'container'
             ? { recordGrant: createExecutorGrantRecorder({ accountUrl, executorToken }) }
@@ -154,7 +153,12 @@ export function registerServeCommand(program: Command): void {
               );
             },
           }),
-          ...aiChatDeps({ mode: options.mode, accountUrl, executorToken, loadConfig }),
+          ...aiChatDeps({
+            mode: options.mode,
+            accountUrl,
+            executorToken,
+            loadConfig: loading.loadConfig,
+          }),
           audit: createExecutorAudit({
             accountUrl,
             executorToken,
@@ -344,19 +348,24 @@ export function configLoading(input: {
   sessions: SessionStore;
   orgId: string;
   fetchImpl?: typeof fetch;
-}): { loadConfig: ServeDeps['loadConfig']; agentGrants: AgentGrantSessions } {
+}): Pick<ServeDeps, 'loadConfig' | 'loadSlicedConfig'> & { agentGrants: AgentGrantSessions } {
   const { mode, accountUrl, executorToken, sessions, orgId, fetchImpl } = input;
-  const baseLoader =
+  const container =
     mode === 'container'
-      ? createContainerConfigLoader({ accountUrl, executorToken, sessions })
-      : loadDaemonConfig;
+      ? createContainerConfigLoaders({ accountUrl, executorToken, sessions })
+      : undefined;
+  const baseLoader = container?.loadConfig ?? loadDaemonConfig;
   const agentGrants = new AgentGrantSessions({
     accountUrl,
     executorToken,
     orgId,
     ...(fetchImpl ? { fetchImpl } : {}),
   });
-  return { loadConfig: routeAgentPrincipals(baseLoader, agentGrants), agentGrants };
+  return {
+    loadConfig: routeAgentPrincipals(baseLoader, agentGrants),
+    ...(container ? { loadSlicedConfig: container.loadSlicedConfig } : {}),
+    agentGrants,
+  };
 }
 
 /**

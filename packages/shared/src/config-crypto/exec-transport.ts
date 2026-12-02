@@ -7,6 +7,7 @@ import {
   parseRequestFrame,
   toBase64Url,
 } from './exec-channel.js';
+import { parseRunSlice, type RunSlice } from './run-slice.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -23,8 +24,9 @@ export interface SealedApproval {
 
 /**
  * What a sealed request carries: the executor route and query it is for, its body and content
- * type, and an approval when the run was approved with a tap. The executor serves the sealed
- * method, path and query, never the clear ones.
+ * type, an approval when the run was approved with a tap, and the run's config slice when the client
+ * cut one (run-slice.ts). The executor serves the sealed method, path and query, never the clear
+ * ones.
  */
 export interface SealedRequestPayload {
   method: string;
@@ -34,6 +36,8 @@ export interface SealedRequestPayload {
   /** base64 of the body bytes. */
   body?: string;
   approval?: SealedApproval;
+  /** The leaves the run reads, sealed for this one run (Design E4). */
+  slice?: RunSlice;
 }
 
 /** The first frame of a sealed response: the status and content type the executor answered. */
@@ -71,7 +75,19 @@ export function parseSealedRequestPayload(bytes: Uint8Array): SealedRequestPaylo
       'EXEC_CHANNEL_MALFORMED'
     );
   }
-  return p as SealedRequestPayload;
+  if (p.slice === undefined) return p as SealedRequestPayload;
+  return { ...(p as SealedRequestPayload), slice: sliceOf(p.slice) };
+}
+
+function sliceOf(raw: unknown): RunSlice {
+  try {
+    return parseRunSlice(raw);
+  } catch (error) {
+    throw new ExecChannelError(
+      `The sealed request payload is malformed: ${(error as Error).message}`,
+      'EXEC_CHANNEL_MALFORMED'
+    );
+  }
 }
 
 function parseHead(bytes: Uint8Array): SealedResponseHead {

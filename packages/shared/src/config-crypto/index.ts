@@ -284,6 +284,16 @@ export {
   targetsGrand,
   verifyRunDescriptor,
 } from './run-descriptor.js';
+// The slice of one run, sealed beside its command (Design E4)
+export type { RunSlice, RunSlicePolicyKey } from './run-slice.js';
+export {
+  assertRunSliceLive,
+  importRunSlicePolicyKey,
+  parseRunSlice,
+  RUN_SLICE_TTL_MS,
+  RunSliceError,
+  runSlicePolicyKey,
+} from './run-slice.js';
 // SDK time-windowed derivation
 export { generateSdkMaster, sdkDerive, sdkGetEpoch } from './sdk.js';
 // Selective encryption

@@ -9,6 +9,7 @@
 
 import type { AiConfigs } from '@rediacc/shared/ai';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
+import type { RunSlice } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { PolicyDecision } from '@rediacc/shared/policy';
 import type { AiRecorder } from '../ai/recorder.js';
@@ -72,6 +73,17 @@ export interface ServeDeps {
    * latest grant. A loader with its own config (the daemon tier) ignores it.
    */
   loadConfig: (principal: SessionPrincipal, configSessionId?: string) => Promise<RdcConfig>;
+  /**
+   * The document of one run cut to the slice the client sealed beside it (sliced-config.ts,
+   * PLAN-config-unlock-security E12): opened with the slice's leaf keys only, its writes returned
+   * as write intents. Set by the container tier; a daemon reads its own enrolled config and ignores
+   * a slice.
+   */
+  loadSlicedConfig?: (
+    principal: SessionPrincipal,
+    configSessionId: string,
+    slice: RunSlice
+  ) => Promise<RdcConfig>;
   /**
    * Record with the account server that the bearer's user granted this session
    * its config key (PLAN-backup-program S7). Called once the CEK grant leg

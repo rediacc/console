@@ -35,6 +35,7 @@ import {
   fromBase64,
   parseSealedRequestPayload,
   RUN_DESCRIPTOR_HEADER,
+  type RunSlice,
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
   SEALED_RESPONSE_CONTENT_TYPE,
@@ -57,6 +58,8 @@ export interface SealedRequestContext {
   approval?: SealedApproval;
   /** The relay claims a relayed request carried beside its frame (shared ai/sealed-relay.ts). */
   relayClaims?: string;
+  /** The config slice the client sealed for this one run (PLAN-config-unlock-security E4, E12). */
+  slice?: RunSlice;
 }
 
 const sealedRequests = new WeakMap<Request, SealedRequestContext>();
@@ -281,6 +284,7 @@ async function serveOpened(
       sessionId,
       n: opened.n,
       ...(payload.approval ? { approval: payload.approval } : {}),
+      ...(payload.slice ? { slice: payload.slice } : {}),
       ...(opened.relayClaims ? { relayClaims: opened.relayClaims } : {}),
     });
     c.req.raw = request;

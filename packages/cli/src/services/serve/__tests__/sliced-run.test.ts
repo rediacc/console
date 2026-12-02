@@ -1,0 +1,190 @@
+/**
+ * Box E12 end to end (PLAN-config-unlock-security Design E4): a sealed command that carries a config
+ * slice runs on that slice, and its config change comes back on the sealed result line as write
+ * intents instead of a push. Control: the same command without a slice pushes through the session
+ * key as before.
+ *
+ * The real serve app runs over real HTTP with a sealed (v3) session; the account server and renet
+ * are fakes.
+ */
+
+import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
+import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
+import {
+  describeRun,
+  ExecChannelClient,
+  encodeRunDescriptor,
+  exportAesKey,
+  openResponseStream,
+  RUN_DESCRIPTOR_HEADER,
+  type RunSlice,
+  SEALED_REQUEST_CONTENT_TYPE,
+  type SignedSessionOffer,
+  sealRequest,
+  toBase64,
+} from '@rediacc/shared/config-crypto';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../utils/agent-guard.js')>()),
+  isAgentEnvironment: () => false,
+}));
+
+await vi.hoisted(async () => {
+  const { mkdtempSync } = await import('node:fs');
+  const os = await import('node:os');
+  const scratch = mkdtempSync(`${os.tmpdir()}/rdc-sliced-run-`);
+  process.env.XDG_CONFIG_HOME = scratch;
+  process.env.XDG_STATE_HOME = scratch;
+  process.env.XDG_CACHE_HOME = scratch;
+  process.env.REDIACC_TELEMETRY_DISABLED = '1';
+});
+
+import { offerClaims, sealToOfferWithChannel } from './grant-fixture.js';
+import { cutRunSlice, type RunRequest } from './slice-fixture.js';
+import {
+  bootContainerExecutor,
+  type ContainerExecutor,
+  createFakeConfigStore,
+  fakeRenet,
+  OPEN_POLICY,
+  OWNER_TOKEN,
+} from './writeback-harness.js';
+
+function storedConfig(): RdcConfig {
+  return {
+    schemaVersion: 3,
+    id: '00000000-0000-4000-8000-0000000000ca',
+    version: 1,
+    credentials: { ssh: { privateKey: 'KEY' } },
+    resources: {
+      machines: { m1: { ip: '10.1.1.1', user: 'root', port: 22 } },
+      repositories: {},
+    },
+    encryption: { mode: 'plaintext' },
+  } as unknown as RdcConfig;
+}
+
+let booted: ContainerExecutor | undefined;
+
+afterEach(async () => {
+  await booted?.close();
+  booted = undefined;
+});
+
+async function bootSealed() {
+  const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
+  const executor = await bootContainerExecutor(store, fakeRenet().executor);
+  booted = executor;
+  const opened = await fetch(`${executor.baseUrl}${PROXY_ROUTES.session}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${OWNER_TOKEN}` },
+  });
+  const { sessionId, offer } = (await opened.json()) as {
+    sessionId: string;
+    offer: SignedSessionOffer;
+  };
+  const { blob, channel } = await sealToOfferWithChannel(await exportAesKey(store.cek), offer);
+  const granted = await fetch(`${executor.baseUrl}${PROXY_ROUTES.sessionCek(sessionId)}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
+    body: JSON.stringify(blob),
+  });
+  expect(granted.status).toBe(200);
+  const claims = offerClaims(offer);
+  const client = new ExecChannelClient(channel, {
+    sessionId,
+    orgId: claims.orgId,
+    target: claims.target,
+  });
+  return { executor, store, sessionId, client };
+}
+
+type Booted = Awaited<ReturnType<typeof bootSealed>>;
+
+interface ResultLine {
+  kind: string;
+  result: { success: boolean; error?: string };
+  configIntents?: unknown;
+}
+
+async function sealedRun(s: Booted, run: RunRequest & { requestId: string }, slice?: RunSlice) {
+  const entry = getCommand(run.pathKey);
+  if (!entry) throw new Error(`${run.pathKey} is not in the contract`);
+  const frame = await sealRequest(s.client, {
+    method: 'POST',
+    path: PROXY_ROUTES.command,
+    contentType: 'application/json',
+    body: toBase64(
+      new TextEncoder().encode(JSON.stringify({ contractVersion: CLI_CONTRACT_VERSION, ...run }))
+    ),
+    ...(slice ? { slice } : {}),
+  });
+  const response = await fetch(`${s.executor.baseUrl}${PROXY_ROUTES.command}`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${OWNER_TOKEN}`,
+      'content-type': SEALED_REQUEST_CONTENT_TYPE,
+      'x-config-session': s.sessionId,
+      [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await describeRun(entry, run)),
+    },
+    body: JSON.stringify(frame),
+  });
+  if (!response.body) throw new Error('no body');
+  const opened = await openResponseStream(s.client, frame.n, response.body);
+  const text = await new Response(opened.body).text();
+  const result = text
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as ResultLine)
+    .find((line) => line.kind === 'result');
+  return { status: opened.head.status, text, result };
+}
+
+const ADD: RunRequest & { requestId: string } = {
+  pathKey: 'machine add',
+  params: { ip: '10.2.2.2', user: 'root' },
+  positionals: { name: 'm2' },
+  requestId: 'r-add',
+};
+
+describe('a sealed run on a config slice (E12)', () => {
+  it('returns its config change as write intents on the result line and pushes nothing', async () => {
+    const s = await bootSealed();
+    const slice = await cutRunSlice(s.store, ADD);
+    const run = await sealedRun(s, ADD, slice);
+    expect(run.status).toBe(200);
+    expect(run.result?.result.success).toBe(true);
+    const intents = run.result?.configIntents as {
+      configId: string;
+      baseVersion: number;
+      intents: { op: string; pointer: string; value?: { ip?: string } }[];
+    };
+    expect(intents.baseVersion).toBe(1);
+    expect(intents.intents).toEqual([
+      expect.objectContaining({ op: 'set', pointer: '/machines/m2' }),
+    ]);
+    expect(intents.intents[0]?.value?.ip).toBe('10.2.2.2');
+    expect(s.store.puts).toHaveLength(0);
+    expect((await s.store.current()).resources?.machines?.m2).toBeUndefined();
+  });
+
+  it('control: the same run without a slice pushes through the session key', async () => {
+    const s = await bootSealed();
+    const run = await sealedRun(s, ADD);
+    expect(run.result?.result.success).toBe(true);
+    expect(run.result?.configIntents).toBeUndefined();
+    expect(s.store.puts).toHaveLength(1);
+    expect((await s.store.current()).resources?.machines?.m2).toBeDefined();
+  });
+
+  it('refuses an expired slice and runs nothing', async () => {
+    const s = await bootSealed();
+    const slice = await cutRunSlice(s.store, ADD, { expiresAt: Date.now() - 1 });
+    const run = await sealedRun(s, ADD, slice);
+    expect(run.status).toBeGreaterThanOrEqual(400);
+    expect(run.text).toMatch(/expired/);
+    expect(s.store.puts).toHaveLength(0);
+  });
+});

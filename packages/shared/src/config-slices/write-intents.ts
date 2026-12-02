@@ -68,11 +68,26 @@ function valueAt(sections: Record<string, unknown>, pointer: string): unknown {
 
 const canonical = (value: unknown): string => JSON.stringify(value);
 
-/** The leaf-level change from `before` to `after` (both wire sections). Deletes come first. */
+/** Sections without the empty-object ones: an empty section and an absent one mean the same document. */
+function withoutEmptySections(sections: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(sections).filter(
+      ([, value]) => !(isPlainObject(value) && Object.keys(value).length === 0)
+    )
+  );
+}
+
+/**
+ * The leaf-level change from `before` to `after` (both wire sections). Deletes come first. An
+ * empty section appearing or vanishing is no change (a command's normalization adds `state: {}` or
+ * drops `repositories: {}`), so it yields no intent.
+ */
 export function diffSections(
-  before: Record<string, unknown>,
-  after: Record<string, unknown>
+  beforeSections: Record<string, unknown>,
+  afterSections: Record<string, unknown>
 ): WriteIntent[] {
+  const before = withoutEmptySections(beforeSections);
+  const after = withoutEmptySections(afterSections);
   const was = new Set(leafPointersOf(before));
   const now = new Set(leafPointersOf(after));
   const deletes: WriteIntent[] = [...was]

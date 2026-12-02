@@ -561,6 +561,13 @@ export const StreamLineSchema = z.discriminatedUnion('kind', [
      */
     stdoutBase64: z.string().optional(),
     stderr: z.string().optional(),
+    /**
+     * The run's config change, when it ran on a config slice and changed its document
+     * (PLAN-config-unlock-security E4, E12): leaf-level write intents for the client to check against
+     * the slice it cut, apply to its own copy and push. Parsed by the client with
+     * `parseWriteIntents` (shared config-slices); the executor never pushes a sliced run's writes.
+     */
+    configIntents: z.unknown().optional(),
   }),
   z.object({
     kind: z.literal('job'),
