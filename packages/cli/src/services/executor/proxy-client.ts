@@ -548,7 +548,8 @@ export class ProxyClient {
     const { response, pollSlice } = sent;
     if (await sessionLost(response)) {
       // The session is gone or out of step: the next poll goes out on a fresh grant, from the same line.
-      await this.regrantSession();
+      // A grant that fails now (transport, a 5xx at the new offer) is one more poll to retry, not a thrown follow.
+      await this.regrantSession().catch(() => undefined);
       return undefined;
     }
     if (!response.ok) {

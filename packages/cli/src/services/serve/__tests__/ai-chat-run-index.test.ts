@@ -6,7 +6,7 @@
  * is empty, so the leave card never appears.
  */
 
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../config/network-id-discovery.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../config/network-id-discovery.js')>()),
@@ -40,6 +40,7 @@ vi.mock('../../config/config-resources.js', () => ({
   },
 }));
 
+const TELEMETRY_BEFORE = process.env.REDIACC_TELEMETRY_DISABLED;
 process.env.REDIACC_TELEMETRY_DISABLED = '1';
 
 import { runTailKeyGrant } from '@rediacc/shared/config-crypto';
@@ -49,6 +50,12 @@ import { prepareCommand } from '../command-dispatch.js';
 import { dispatcher } from '../mcp-call-dispatch.js';
 import { createRunIndex, type JobFollow } from '../run-index.js';
 import { setSealedContext } from '../sealed-channel.js';
+
+// Set before the imports above read it, put back when the file is done.
+afterAll(() => {
+  if (TELEMETRY_BEFORE === undefined) delete process.env.REDIACC_TELEMETRY_DISABLED;
+  else process.env.REDIACC_TELEMETRY_DISABLED = TELEMETRY_BEFORE;
+});
 
 const principal = { userId: 'u1', orgId: 'o1', userEmail: 'u1@customer.test' };
 const TAIL_KEY = new Uint8Array(32).fill(7);

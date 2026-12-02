@@ -321,7 +321,9 @@ export function createServeApp(deps: ServeDeps): Hono {
       });
 
       const started = Date.now();
-      // The run opens with the legs before this executor and its own wait to dispatch. The run index keeps them now; the stream carries them once the dispatch returns, so the job line still comes before any event.
+      // The run opens with the legs before this executor and its own wait to dispatch. The run index
+      // keeps them now; the stream carries them once the dispatch returns, so the job line still
+      // comes before any event.
       const opening = openingSteps(timing, 'executor_admit', started);
       for (const step of opening) run?.stepDone(step);
       // Only the dispatch sits in the try: the success audit and the result write come after it, so a throw while writing the result (a closed stream) can never reach the failure audit and ship a second event for the same command.

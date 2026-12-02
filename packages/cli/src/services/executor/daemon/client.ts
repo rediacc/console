@@ -199,7 +199,9 @@ async function connectOrSpawn(deps: ResolvedDeps): Promise<net.Socket> {
   const spawned = await waitForSocket(deps.socketPath, deps.spawnWaitMs, abandon);
   if (spawned) return spawned;
   throw new DaemonUnavailable(
-    exitReason ? `daemon exited before listening (${exitReason})` : 'no daemon after spawn'
+    exitReason
+      ? `the spawned daemon exited before the socket answered (${exitReason})`
+      : 'no daemon after spawn'
   );
 }
 

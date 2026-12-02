@@ -110,6 +110,20 @@ const started =
     finished_at: '2026-10-29T10:00:01Z',
   });
 
+/** The env values this file overwrote, as they were before the first test: restored, never just deleted. */
+const SAVED_ENV = new Map<string, string | undefined>();
+
+function setEnv(name: string, value: string): void {
+  if (!SAVED_ENV.has(name)) SAVED_ENV.set(name, process.env[name]);
+  process.env[name] = value;
+}
+
+function restoreEnv(name: string): void {
+  const before = SAVED_ENV.get(name);
+  if (before === undefined) delete process.env[name];
+  else process.env[name] = before;
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   mockExecStreaming.mockReset();
@@ -117,8 +131,8 @@ beforeEach(() => {
     handlers.onStdout?.(Buffer.from(started));
     return Promise.resolve(0);
   });
-  process.env.REDIACC_TELEMETRY_DISABLED = '1';
-  process.env.REDIACC_CONFIG = `execcert${Date.now()}`;
+  setEnv('REDIACC_TELEMETRY_DISABLED', '1');
+  setEnv('REDIACC_CONFIG', `execcert${Date.now()}`);
   resetInvocationMinter('inv-1');
   setJobExecutionTiming({ sleep: () => Promise.resolve() });
   setOutputFormat('table');
@@ -137,8 +151,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
-  delete process.env.REDIACC_TELEMETRY_DISABLED;
-  delete process.env.REDIACC_CONFIG;
+  restoreEnv('REDIACC_TELEMETRY_DISABLED');
+  restoreEnv('REDIACC_CONFIG');
   setJobExecutionTiming();
   resetInvocationMinter();
 });

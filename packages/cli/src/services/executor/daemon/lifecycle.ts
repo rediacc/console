@@ -234,7 +234,8 @@ export function waitForSocket(
     };
     void abandon?.then(() => {
       abandoned = true;
-      // Cut a scheduled retry short; an attempt in flight sees the flag on its next failure.
+      // Cut a scheduled retry short. An attempt in flight still fails once more and schedules a retry; that retry, which
+      // reads the flag when it starts, is the one more attempt (a start race may have been lost to a daemon now listening).
       if (pending) {
         clearTimeout(pending);
         attempt();

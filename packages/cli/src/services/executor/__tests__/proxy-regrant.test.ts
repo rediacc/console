@@ -57,6 +57,12 @@ interface Executor {
   polls: { clearUrl: string; sealedPath: string }[];
   /** Refuse the next command in clear with this channel code, its frame unopened. */
   refuseNext(code: string): void;
+  /** Refuse the next job poll in clear with this channel code. */
+  refuseNextPoll(code: string): void;
+  /** Fail the next session open with a 503 (a grant that cannot be made). */
+  failNextOpen(): void;
+  /** Make the next job poll fail at the transport, before the executor sees it. */
+  dropNextPoll(): void;
 }
 
 interface SealedRun {
@@ -81,12 +87,19 @@ async function fakeContainerExecutor(
   const live = new Set<string>();
   const rawBodies: string[] = [];
   let refusal: string | undefined;
+  let pollRefusal: string | undefined;
+  let openFails = false;
+  let pollDropped = false;
   const polls: Executor['polls'] = [];
   const sealed = sealedExecutorFake(keyPair.privateKey);
   let opened = 0;
 
   /** POST /v1/session: a signed offer for the next session id. */
   async function openSession(): Promise<Response> {
+    if (openFails) {
+      openFails = false;
+      return Response.json({ error: 'unavailable' }, { status: 503 });
+    }
     opened += 1;
     const sessionId = `s${opened}`;
     live.add(sessionId);
@@ -112,6 +125,11 @@ async function fakeContainerExecutor(
   /** GET /v1/jobs/job-1/poll: served sealed, recording the clear URL and the sealed path. */
   function poll(url: string, init?: RequestInit): Promise<Response> {
     const headers = (init?.headers ?? {}) as Record<string, string>;
+    if (pollRefusal) {
+      const code = pollRefusal;
+      pollRefusal = undefined;
+      return Promise.resolve(Response.json({ error: 'out of step', code }, { status: 400 }));
+    }
     return sealed.serve(String(headers['x-config-session']), init, (request) => {
       polls.push({ clearUrl: url, sealedPath: request.path });
       return Response.json({
@@ -135,6 +153,10 @@ async function fakeContainerExecutor(
     const path = new URL(String(url)).pathname;
     calls.push(`${init?.method ?? 'GET'} ${path}`);
     if (path.endsWith('/cek')) return grant(path, init);
+    if (pollDropped && path === PROXY_ROUTES.jobPoll('job-1')) {
+      pollDropped = false;
+      return Promise.reject(new TypeError('fetch failed'));
+    }
     const route = routes[path];
     return route ? route(String(url), init) : Promise.reject(new Error(`unexpected call ${path}`));
   }) as typeof fetch;
@@ -196,6 +218,15 @@ async function fakeContainerExecutor(
     polls,
     refuseNext: (code) => {
       refusal = code;
+    },
+    refuseNextPoll: (code) => {
+      pollRefusal = code;
+    },
+    failNextOpen: () => {
+      openFails = true;
+    },
+    dropNextPoll: () => {
+      pollDropped = true;
     },
   };
 }
@@ -329,6 +360,42 @@ describe('ProxyClient re-grant and cross-run reuse', () => {
     expect(outcome.exitCode).toBe(0);
     expect(sessionOpens(executor)).toBe(2);
     expect(executor.commands.at(-1)?.session).toBe('s2');
+  });
+
+  it('re-grants when a sealed poll is refused as out of step, and resumes from the same line', async () => {
+    const executor = await fakeContainerExecutor();
+    const proxy = client(executor);
+    await proxy.run('repo list', {}, {}, () => undefined);
+    executor.refuseNextPoll('EXEC_CHANNEL_GAP');
+
+    const status = await proxy.followJob('m1', 'job-1', 0, () => undefined);
+    expect(status?.state).toBe('succeeded');
+    expect(sessionOpens(executor)).toBe(2);
+    expect(executor.polls).toHaveLength(1);
+  });
+
+  it('a re-grant that fails during a poll is a poll to retry, not a thrown follow', async () => {
+    const executor = await fakeContainerExecutor();
+    const proxy = client(executor);
+    await proxy.run('repo list', {}, {}, () => undefined);
+    executor.refuseNextPoll('EXEC_CHANNEL_GAP');
+    executor.failNextOpen();
+
+    const status = await proxy.followJob('m1', 'job-1', 0, () => undefined);
+    expect(status?.state).toBe('succeeded');
+  });
+
+  it('gives the counter back when a sealed request fails at the transport, so the next one is not a gap', async () => {
+    const executor = await fakeContainerExecutor();
+    const proxy = client(executor);
+    await proxy.run('repo list', {}, {}, () => undefined);
+    executor.dropNextPoll();
+
+    // The dropped poll retries on the same counter; a counter that was spent would be a gap, answered with a re-grant.
+    const status = await proxy.followJob('m1', 'job-1', 0, () => undefined);
+    expect(status?.state).toBe('succeeded');
+    expect(sessionOpens(executor)).toBe(1);
+    expect(executor.polls).toHaveLength(1);
   });
 
   it('does not re-grant on a 400 that names no channel code (control)', async () => {
