@@ -55,7 +55,7 @@ export function emergencySubject(items: DueItem[]): string {
 }
 
 /** The sender of an emergency mail: OPS_MAIL_FROM_EMERGENCY, or the routine sender while that var is not deployed yet, so an emergency is never dropped for a missing var. */
-export function emergencyFrom(env: Env & { OPS_MAIL_FROM_EMERGENCY?: string }): string | undefined {
+export function emergencyFrom(env: Env): string | undefined {
   return env.OPS_MAIL_FROM_EMERGENCY?.trim() || env.OPS_MAIL_FROM;
 }
 
