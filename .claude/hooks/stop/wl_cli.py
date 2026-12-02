@@ -1680,7 +1680,7 @@ EMPTY_COMMIT_RE = re.compile(r"(?<![\w-])commit:(?![0-9a-fA-F]{7,40}(?![\w]))")
 
 
 # A bare hex token in free evidence, tried when the text carries no `commit:` ref at all (R20261202.4).
-BARE_SHA_RE = re.compile(r"(?<![\w#-])[0-9a-fA-F]{7,40}(?![\w-])")
+BARE_SHA_RE = re.compile(r"(?<![\w-])[0-9a-fA-F]{7,40}(?![\w-])")
 
 
 NOCOMMIT_REASONS = ("no-tracked-change", "research", "operator-deferred")
@@ -1724,7 +1724,7 @@ COMMIT_REF_EXTRA_REFS = ("refs/remotes/origin/main",)
 COMMIT_REF_PICKED_LINE = "(cherry picked from commit %s)"
 
 
-def commit_ref_problem(root, text, transcript=None):
+def commit_ref_problem(root, text, transcript=None, known_ids=()):
     """None when `text` carries a valid commit ref, else (kind, token): ("missing", "") for no ref at all, or a CLI_TICK_COMMIT_REF_DETAIL key and the offending token.
 
     `commit:<sha>` must name a commit of `root` or one of its submodules that `_commit_ref_landed` reads as landed: an ancestor of HEAD, `refs/remotes/origin/main` or the landing record's branch, a patch-equivalent of a commit on HEAD (`git cherry`), or a commit a `(cherry picked from commit <sha>)` line on HEAD names (R20261123.6: a rebase, the landing tree and an operator hotfix each moved a real commit off HEAD). A fabricated or foreign sha is still refused, and a probe that fails refuses as ("probe", "<sha>: <why>") rather than being read either way. `nocommit:<reason>` must use a reason from NOCOMMIT_REASONS, and a named door (`door:operator-only` and its siblings) stands in for one.
@@ -1741,7 +1741,7 @@ def commit_ref_problem(root, text, transcript=None):
             return None
         if EMPTY_COMMIT_RE.search(text or ""):
             return ("empty", "commit:")
-        return _bare_sha_problem(root, text)
+        return _bare_sha_problem(root, text, known_ids)
     for reason in reasons:
         if reason not in NOCOMMIT_REASONS:
             return ("reason", reason)
@@ -1768,13 +1768,19 @@ def commit_ref_problem(root, text, transcript=None):
     return None
 
 
-def _bare_sha_problem(root, text):
-    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated. ("missing", "") when no token qualifies. A `#<id>` (worklist item, plan box sig) and an all-digit run are not sha candidates: BARE_SHA_RE skips the first and the loop the second. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim."""
+def _bare_sha_problem(root, text, known_ids=()):
+    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated. ("missing", "") when no token qualifies. A plan box sig after `.md#`, a `#<id>` naming an item in `known_ids`, and an all-digit run are not sha candidates. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim."""
     import wl_git
 
     cands = []
     for m in BARE_SHA_RE.finditer(text or ""):
         tok = m.group(0).lower()
+        before = (text or "")[: m.start()]
+        # Not a sha: a plan box sig after `.md#`, and `#<id>` exactly 8 or 12 hex that names an item of the store. Any other `#<hex>` is still probed (review 77dddc25.1).
+        if before.endswith(".md#"):
+            continue
+        if before.endswith("#") and len(tok) in (8, 12) and tok in known_ids:
+            continue
         if not tok.isdigit() and tok not in cands:
             cands.append(tok)
     if not cands:
@@ -2159,7 +2165,7 @@ def _item_cli(argv, worklist):
         # BOTH GATES ARE EVALUATED BEFORE EITHER REFUSES (R20261101.1): the evidence gate and the commit-reference gate used to answer one at a time, so a refusal named only the next requirement.
         evidence_ok = bool(rest) and CK.completion_evidence(root, rest, transcript)
         # v16 THE DOOR GATE. completion_evidence passes on ANY URL by shape, so a bare issue link closed a finding: filing WAS a resolution, in code, whatever the prose said. An issue now settles an item only when the tick names the last-resort door that made filing the right answer. Shape-only; whether the door is TRUE is the judge's question, and every tick already flows into that path.
-        bad = commit_ref_problem(root, rest, transcript)
+        bad = commit_ref_problem(root, rest, transcript, fold.by_id)
         if evidence_ok and CK.issue_only_evidence(root, rest):
             _log_tick_refusal(
                 worklist,

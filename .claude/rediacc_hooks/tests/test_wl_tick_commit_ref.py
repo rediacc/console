@@ -155,7 +155,7 @@ def test_t6_mutation_accepting_bare_evidence_flips_the_refusal(wl):
     shutil.copytree(wlfix.STOP_DIR, hooks / "stop", ignore=shutil.ignore_patterns("__pycache__"))
     path = hooks / "stop" / "wl_cli.py"
     src = path.read_text(encoding="utf-8")
-    old = "        bad = commit_ref_problem(root, rest, transcript)\n"
+    old = "        bad = commit_ref_problem(root, rest, transcript, fold.by_id)\n"
     assert src.count(old) == 1, "MUTATION FIXTURE BROKEN"
     path.write_text(src.replace(old, "        bad = None\n"), encoding="utf-8")
     wl.hook = hooks / "stop" / "worklist.py"
@@ -550,6 +550,26 @@ def test_r4_inverse_a_real_landed_sha_beside_a_fabricated_token_is_refused(wl):
 def test_r4_control_a_landed_sha_beside_ids_and_digit_runs_ticks(wl):
     wl.reg_repo()
     item = added(wl)
-    text = "landed %s for #68e9453a, box f.md#6f7c12f8, run 20261202 rc=0" % head(wl.proj)[:12]
+    text = "landed %s for #%s, box PLAN-x.md#6f7c12f8, run 20261202 rc=0" % (
+        head(wl.proj)[:12],
+        item,
+    )
     got = wl.cli("--tick", wlfix.ME, item, text)
     assert got.rc == 0, got.err[:400]
+
+
+def test_r4_inverse_a_fabricated_hex_after_a_hash_is_still_probed(wl):
+    """Review 77dddc25.1: `#<hex>` hid the token from the check."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s #0123456789ab rc=0" % head(wl.proj)[:12])
+    assert got.rc != 0, got.out[:300]
+    assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_inverse_a_hash_hex_that_is_no_item_id_is_probed(wl):
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s #deadbee1 rc=0" % head(wl.proj)[:12])
+    assert got.rc != 0, got.out[:300]
