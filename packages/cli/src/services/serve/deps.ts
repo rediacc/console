@@ -9,7 +9,7 @@
 
 import type { AiConfigs } from '@rediacc/shared/ai';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
-import type { RunSlice } from '@rediacc/shared/config-crypto';
+import type { ExecutorIdentity, RunSlice } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { PolicyDecision } from '@rediacc/shared/policy';
 import type { AiRecorder } from '../ai/recorder.js';
@@ -154,4 +154,9 @@ export interface ServeDeps {
    * `rdc serve`; without it `POST /v1/unattended/window` is not registered.
    */
   unattended?: UnattendedWindows;
+  /**
+   * The executor identity whose encryption key `GET /v1/identity/encryption-key` signs (PLAN-config-unlock-security
+   * Design E6). `rdc serve` passes the one its environment provisions; absent, the `dev` identity.
+   */
+  identity?: () => Promise<ExecutorIdentity>;
 }

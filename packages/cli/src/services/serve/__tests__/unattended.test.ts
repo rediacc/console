@@ -1,27 +1,29 @@
 /**
- * The executor side of an unattended window (PLAN-ai-security-fixes-mobile Design C1-C2, C4, C5; box UW2): only
- * auto-safe fixes run, an `auto-with-backup` fix is held, a data-loss hold survives the window, the CEK is gone after
- * the end, continue waits for the running task within the 2-hour cap, and a machine key's sealed copy opens only with
- * the machine's private key.
+ * The executor side of an unattended window (PLAN-ai-security-fixes-mobile Design C1-C2, C4, C5; box UW2;
+ * PLAN-config-unlock-security E7): only auto-safe fixes on the slice's machines run, an `auto-with-backup` fix and a
+ * call on another machine are held, a data-loss hold survives the window, the slice payload is gone after the end,
+ * at the slice's own expiry and on a 410, and continue waits for the running task within the 2-hour cap.
  */
-import { cekHandoffEncrypt, exportAesKey, importAesKey } from '@rediacc/shared/config-crypto';
+import type { UnattendedSlicePayload } from '@rediacc/shared/config-crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { AI_HOLD_DATA_LOSS } from '../../ai/autonomy.js';
-import { openMachineKeyCopy } from '../machine-key.js';
 import {
   admitUnattended,
   HEARTBEAT_INTERVAL_MS,
   type HeartbeatAnswer,
   UNATTENDED_HOLD_NOT_AUTO_SAFE,
+  UNATTENDED_HOLD_OUT_OF_SCOPE,
   UNATTENDED_HOLD_WINDOW_ENDED,
   type UnattendedCall,
   UnattendedRun,
 } from '../unattended.js';
+import { AccountCallError } from '../unattended-account.js';
 
 const MIN = 60_000;
 const ENDS = 8 * 60 * MIN;
 
 const restart: UnattendedCall = {
+  machine: 'm1',
   finding: {
     code: 'container.restart-loop',
     subject: 'shop/web',
@@ -29,6 +31,7 @@ const restart: UnattendedCall = {
   },
 };
 const backupFirst: UnattendedCall = {
+  machine: 'm1',
   finding: {
     code: 'repo.disk.high',
     subject: 'shop',
@@ -36,6 +39,7 @@ const backupFirst: UnattendedCall = {
   },
 };
 const operatorOnly: UnattendedCall = {
+  machine: 'm1',
   finding: {
     code: 'service.failed',
     subject: 'shop/cron',
@@ -56,11 +60,21 @@ function answer(over: Partial<HeartbeatAnswer> = {}): HeartbeatAnswer {
   };
 }
 
-function cek(): Promise<CryptoKey> {
-  return importAesKey(crypto.getRandomValues(new Uint8Array(32)));
+/** A payload as a run holds it once opened; the seal and the leaf keys are the window and machine-key tests' part. */
+function payload(expiresAt = ENDS + 24 * 60 * MIN): UnattendedSlicePayload {
+  return {
+    v: 1,
+    sliceId: 'slice-1',
+    orgId: 'org-1',
+    kind: 'window',
+    scope: { machines: ['m1'], repos: [] },
+    configs: [],
+    expiresAt,
+    approvedBy: 'user-alice',
+  };
 }
 
-async function harness(calls: UnattendedCall[]) {
+function harness(calls: UnattendedCall[], expiresAt?: number) {
   let t = 0;
   let beat = answer();
   let running = false;
@@ -85,7 +99,7 @@ async function harness(calls: UnattendedCall[]) {
   };
   const run = new UnattendedRun({
     mode: 'window',
-    cek: await cek(),
+    payload: payload(expiresAt),
     checkIntervalMs: 15 * MIN,
     deps,
   });
@@ -123,6 +137,18 @@ describe('admission', () => {
     });
   });
 
+  it('holds a call on a machine outside the slice, or naming none, before its class is read', () => {
+    expect(admitUnattended(restart, false, ['m1'])).toEqual({ run: true });
+    expect(admitUnattended({ ...restart, machine: 'm2' }, false, ['m1'])).toMatchObject({
+      run: false,
+      code: UNATTENDED_HOLD_OUT_OF_SCOPE,
+    });
+    expect(admitUnattended({ finding: restart.finding }, false, ['m1'])).toMatchObject({
+      run: false,
+      code: UNATTENDED_HOLD_OUT_OF_SCOPE,
+    });
+  });
+
   it('holds a data-loss call whatever its class, and nothing new after the end', () => {
     expect(admitUnattended(lossy)).toMatchObject({ run: false, code: AI_HOLD_DATA_LOSS });
     expect(admitUnattended(lossy, true)).toMatchObject({ run: false, code: AI_HOLD_DATA_LOSS });
@@ -135,7 +161,7 @@ describe('admission', () => {
 
 describe('UnattendedRun', () => {
   it('applies the auto-safe fix and holds the auto-with-backup and data-loss calls', async () => {
-    const h = await harness([restart, backupFirst, lossy]);
+    const h = harness([restart, backupFirst, lossy]);
     await h.run.tick();
     expect(h.deps.heartbeat).toHaveBeenCalledTimes(1);
     expect(h.applied).toEqual(['container.restart-loop']);
@@ -147,7 +173,7 @@ describe('UnattendedRun', () => {
   });
 
   it('beats every 2 minutes and checks on the team interval', async () => {
-    const h = await harness([restart]);
+    const h = harness([restart]);
     await h.run.tick();
     h.at(MIN);
     await h.run.tick();
@@ -161,8 +187,43 @@ describe('UnattendedRun', () => {
     expect(h.deps.runChecks).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps the data-loss hold after the window ends and drops the CEK', async () => {
-    const h = await harness([lossy]);
+  it('applies a fix on a slice machine and holds the same fix on another machine', async () => {
+    const h = harness([restart, { ...restart, machine: 'm2' }]);
+    await h.run.tick();
+    expect(h.applied).toEqual(['container.restart-loop']);
+    expect(h.holds.map((x) => x.code)).toEqual([UNATTENDED_HOLD_OUT_OF_SCOPE]);
+  });
+
+  it('drops the payload once the slice expiry passes, with no heartbeat asked', async () => {
+    const h = harness([restart], 30 * MIN);
+    await h.run.tick();
+    expect(h.run.hasKey()).toBe(true);
+    h.at(30 * MIN);
+    await h.run.tick();
+    expect(h.run.hasKey()).toBe(false);
+    expect(h.run.state()).toBe('finished');
+    expect(h.deps.heartbeat).toHaveBeenCalledTimes(1);
+    expect(h.deps.runChecks).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops the payload when the account answers 410 for the slice, and keeps it on another failure', async () => {
+    const h = harness([restart]);
+    h.deps.runChecks.mockImplementationOnce(() =>
+      Promise.reject(new AccountCallError('configs answered 503', 503))
+    );
+    await expect(h.run.tick()).rejects.toThrow(/503/);
+    expect(h.run.hasKey()).toBe(true);
+    h.deps.runChecks.mockImplementationOnce(() =>
+      Promise.reject(new AccountCallError('configs answered 410', 410, 'EXECUTOR_SLICE_GONE'))
+    );
+    h.at(15 * MIN);
+    await h.run.tick();
+    expect(h.run.hasKey()).toBe(false);
+    expect(h.deps.removeContainer).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the data-loss hold after the window ends and drops the payload', async () => {
+    const h = harness([lossy]);
     await h.run.tick();
     expect(h.run.hasKey()).toBe(true);
     h.at(ENDS + MIN);
@@ -182,7 +243,7 @@ describe('UnattendedRun', () => {
   });
 
   it('starts no new work at the end, waits for the running task under continue, and stops at the cap', async () => {
-    const h = await harness([restart]);
+    const h = harness([restart]);
     await h.run.tick();
     h.task(true);
     h.at(ENDS + MIN);
@@ -204,7 +265,7 @@ describe('UnattendedRun', () => {
   });
 
   it('ends at once at the end when no task runs and the opener has not answered', async () => {
-    const h = await harness([restart]);
+    const h = harness([restart]);
     await h.run.tick();
     h.at(ENDS + MIN);
     h.beat({ state: 'ending', stopNewWork: true });
@@ -213,7 +274,7 @@ describe('UnattendedRun', () => {
   });
 
   it('drops the key when the server marks the window stopped', async () => {
-    const h = await harness([restart]);
+    const h = harness([restart]);
     await h.run.tick();
     h.at(20 * MIN);
     h.beat({ state: 'stopped', stopNewWork: true, dropKey: true });
@@ -226,7 +287,7 @@ describe('UnattendedRun', () => {
     const holds: string[] = [];
     const run = new UnattendedRun({
       mode: 'machine-key',
-      cek: await cek(),
+      payload: payload(),
       checkIntervalMs: MIN,
       deps: {
         runChecks: async () => [restart, backupFirst],
@@ -242,26 +303,5 @@ describe('UnattendedRun', () => {
     expect(holds).toEqual([UNATTENDED_HOLD_NOT_AUTO_SAFE]);
     await run.end();
     expect(run.hasKey()).toBe(false);
-  });
-});
-
-describe('openMachineKeyCopy', () => {
-  it('opens the owner-sealed copy with the machine private key only', async () => {
-    const machine = (await crypto.subtle.generateKey({ name: 'X25519' }, true, [
-      'deriveBits',
-    ])) as CryptoKeyPair;
-    const raw = crypto.getRandomValues(new Uint8Array(32));
-    const wrappedCek = await cekHandoffEncrypt(raw, machine.publicKey);
-    const key = await openMachineKeyCopy(
-      { id: 'k1', publicKey: 'pk', wrappedCek },
-      machine.privateKey
-    );
-    expect([...(await exportAesKey(key))]).toEqual([...raw]);
-    const other = (await crypto.subtle.generateKey({ name: 'X25519' }, true, [
-      'deriveBits',
-    ])) as CryptoKeyPair;
-    await expect(
-      openMachineKeyCopy({ id: 'k1', publicKey: 'pk', wrappedCek }, other.privateKey)
-    ).rejects.toThrow();
   });
 });

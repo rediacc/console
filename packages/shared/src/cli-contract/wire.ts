@@ -668,8 +668,10 @@ export const PROXY_ROUTES = {
   busy: '/v1/busy',
   /** One hosted MCP `tools/call` under an agent grant, `{grantId, secret, tool, args, requestId, attachMs}`. Posted only by the proxy's OrgExecutor `mcpCall` from inside; the forward refuses it from outside. */
   mcpCall: '/v1/mcp/call',
-  /** Hand an unattended window the session whose key it runs under, `{sessionId, windowId, interval}` (PLAN-ai-security-fixes-mobile Design C1); relayed by the account's `POST /portal/unattended/windows/:id/attach`. */
+  /** Hand an unattended window the slice its opener approved, `{windowId, sliceId, expiresAt, checkIntervalMs}` (PLAN-config-unlock-security Design E7); relayed by the account's `POST /portal/unattended/windows/:id/attach`. */
   unattendedWindow: '/v1/unattended/window',
+  /** The executor's encryption key signed by its identity, `{statement}` (PLAN-config-unlock-security Design E6); relayed by the account's `GET /portal/executor-slices/recipient`. */
+  identityEncryptionKey: '/v1/identity/encryption-key',
   /** One pushed grant revocation, `{grantId}`, answered `{dropped}`. Posted only by the proxy's OrgExecutor `revokeGrant` from inside; the forward refuses it from outside. */
   mcpRevoke: '/v1/mcp/revoke',
 } as const;

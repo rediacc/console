@@ -1,38 +1,47 @@
 /**
  * The executor side of an unattended window and of a permanent machine key (PLAN-ai-security-fixes-mobile Design
- * C1-C2, C4, C5; box UW2).
+ * C1-C2, C4, C5; PLAN-config-unlock-security Design E6-E7, box E12 clause 2).
  *
- * A window keeps the org CEK in this process's memory, never on disk, from the moment the team admin's browser grants
- * it until the window ends. While it runs, the controller:
+ * Unattended work runs only on a slice a user approved and sealed to this executor's encryption key (a window) or to
+ * the machine's key file (a machine key), with an unexpired expiry: the leaf keys of the approved machines and
+ * repositories, never the CEK. The opened payload lives in this process's memory, never on disk. While a run holds it,
+ * the controller:
  *
- * - posts a heartbeat to the account server every {@link HEARTBEAT_INTERVAL_MS} and acts on the state it answers;
- * - runs the team's checks on the team interval and applies only `auto-safe` fixes. Every other fix class, and every
- *   call that can lose data, is held: it waits as a question card for a team admin in the finding's automated chat. A data-loss hold is
- *   `AI_HOLD_DATA_LOSS`, which no window, allowance or grant clears, so it outlives the window and is never dropped by
- *   it;
+ * - posts a heartbeat to the account server every {@link HEARTBEAT_INTERVAL_MS} (a window) and acts on the state it
+ *   answers;
+ * - runs the team's checks on the team interval, on the slice's machines only, and applies only `auto-safe` fixes.
+ *   Every other fix class, every call that can lose data, and every call naming a machine outside the slice is held
+ *   in the executor's hold store. A data-loss hold is `AI_HOLD_DATA_LOSS`, which no window, allowance or grant
+ *   clears, so it outlives the window and is never dropped by it;
  * - at the window's end (`stopNewWork`) starts no new check or fix and lets the running task finish; when the server
- *   says `dropKey` (closed by remove, Stop or the 2-hour cap, or marked stopped) or the cap instant passes, it drops
- *   the CEK and removes the container, or finishes the task first when the opener chose continue and it is still
- *   inside the cap.
+ *   says `dropKey` (closed by remove, Stop or the 2-hour cap, marked stopped, or its slice revoked) or the cap instant
+ *   passes, it drops the payload and removes the container, or finishes the task first when the opener chose continue
+ *   and it is still inside the cap;
+ * - drops the payload once the slice's own expiry passes, or the account answers 410 for the slice.
  *
- * A permanent machine key runs the same check loop and the same admission with no window: the CEK is unwrapped from
- * the owner-sealed copy the account server serves (machine-key.ts), and only a revoke (410) or the process ending
- * drops it.
+ * A permanent machine key runs the same check loop and the same admission with no window (machine-key.ts).
  *
- * Siblings: unattended-account.ts (the account calls: heartbeat, sealed copy, configs, held question cards),
- * unattended-work.ts (the checks and fixes a run makes, and the hold store) and machine-key.ts (the machine key).
+ * Siblings: unattended-account.ts (the account calls: heartbeat, sealed slices, configs), unattended-slice.ts (the
+ * configs a slice opens), unattended-work.ts (the checks and fixes a run makes, and the hold store) and
+ * machine-key.ts (the machine key).
  */
 
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
+import {
+  type ExecutorIdentity,
+  openUnattendedSlice,
+  UnattendedSliceError,
+  type UnattendedSlicePayload,
+} from '@rediacc/shared/config-crypto';
 import type { AgenticFinding } from '@rediacc/shared/findings';
 import type { Hono } from 'hono';
 import { z } from 'zod';
 import { AI_HOLD_DATA_LOSS } from '../ai/autonomy.js';
-import { AuthError } from './auth.js';
+import { authenticateBearer } from './auth.js';
 import type { ServeDeps } from './deps.js';
 import { statusFor } from './error-status.js';
-import type { SessionPrincipal, SessionStore } from './sessions.js';
-import { AccountCallError } from './unattended-account.js';
+import type { SessionPrincipal } from './sessions.js';
+import { AccountCallError, type SealedSlice } from './unattended-account.js';
 
 /** The account server's heartbeat cadence for a window (Design C3). */
 export const HEARTBEAT_INTERVAL_MS = 2 * 60_000;
@@ -41,6 +50,8 @@ export const HEARTBEAT_INTERVAL_MS = 2 * 60_000;
 export const UNATTENDED_HOLD_NOT_AUTO_SAFE = 'UNATTENDED_HOLD_NOT_AUTO_SAFE';
 /** The hold every call takes once the window has reached its end: no new work starts. */
 export const UNATTENDED_HOLD_WINDOW_ENDED = 'UNATTENDED_HOLD_WINDOW_ENDED';
+/** The hold of a call naming a machine the run's slice was not approved for, or naming none. */
+export const UNATTENDED_HOLD_OUT_OF_SCOPE = 'UNATTENDED_HOLD_OUT_OF_SCOPE';
 
 /** What the account server's heartbeat answers (account `UnattendedWindowService.heartbeat`). */
 export interface HeartbeatAnswer {
@@ -54,34 +65,42 @@ export interface HeartbeatAnswer {
 
 /** A fix the checks want to run, or a call the agent wants to make, as the admission reads it. */
 export interface UnattendedCall {
-  /**
-   * The finding the call fixes; its table fix class is the autonomy contract. Its source and severity name it to the
-   * account when a held call is put to the team as a question card.
-   */
+  /** The finding the call fixes; its table fix class is the autonomy contract. */
   finding: Pick<AgenticFinding, 'code' | 'subject' | 'fix'> &
     Partial<Pick<AgenticFinding, 'source' | 'severity' | 'detail'>>;
   /** The call's data loss: anything but `none` is an `AI_HOLD_DATA_LOSS`. */
   dataLoss?: 'none' | 'possible' | 'certain' | string;
   /** The machine the finding was read on; the fix runs there. */
   machine?: string;
-  /** The config the finding was read from, when a run reads several (a machine key). */
+  /** The config the finding was read from, when a run reads several. */
   configId?: string;
 }
 
 export type Admission = { run: true } | { run: false; code: string; reason: string };
 
 /**
- * The admission of one call in an unattended run. Only an `auto-safe` fix with no data loss runs; a data-loss call is
- * `AI_HOLD_DATA_LOSS` whatever its class; anything else waits for a team admin; and after the window's end nothing
- * new runs.
+ * The admission of one call in an unattended run. Only an `auto-safe` fix with no data loss, on a machine of the
+ * run's slice, runs; a data-loss call is `AI_HOLD_DATA_LOSS` whatever its class; a call on another machine is
+ * `UNATTENDED_HOLD_OUT_OF_SCOPE`; anything else waits for a team admin; and after the window's end nothing new runs.
  */
-export function admitUnattended(call: UnattendedCall, stopNewWork = false): Admission {
+export function admitUnattended(
+  call: UnattendedCall,
+  stopNewWork = false,
+  machines?: readonly string[]
+): Admission {
   const loss = call.dataLoss ?? 'none';
   if (loss !== 'none') {
     return {
       run: false,
       code: AI_HOLD_DATA_LOSS,
       reason: `${call.finding.code} can lose data (${loss}); it waits for its own data-loss question to be answered by a team admin, which no unattended run clears.`,
+    };
+  }
+  if (machines && !(call.machine && machines.includes(call.machine))) {
+    return {
+      run: false,
+      code: UNATTENDED_HOLD_OUT_OF_SCOPE,
+      reason: `${call.finding.code} names ${call.machine ? `machine ${call.machine}` : 'no machine'}, which the approved unattended slice does not cover.`,
     };
   }
   if (stopNewWork) {
@@ -101,14 +120,6 @@ export function admitUnattended(call: UnattendedCall, stopNewWork = false): Admi
   return { run: true };
 }
 
-/** A held call as the question card asks it: the call, its hold, and the key the card is sealed under. */
-export interface HeldAsk {
-  call: UnattendedCall;
-  code: string;
-  reason: string;
-  cek: CryptoKey;
-}
-
 /** Holds outlive the window: the store belongs to the executor, not to the controller. */
 export interface HoldStore {
   hold(entry: { code: string; reason: string; finding: string; subject: string }): Promise<void>;
@@ -117,40 +128,41 @@ export interface HoldStore {
 export interface UnattendedDeps {
   /** POST /portal/unattended/windows/:id/heartbeat with the executor id; absent for a machine key. */
   heartbeat?: () => Promise<HeartbeatAnswer>;
-  /** The team's checks: health, backup and forensics findings with their table fixes. */
-  runChecks: (cek: CryptoKey) => Promise<UnattendedCall[]>;
+  /** The team's checks on the slice's machines: health, backup and forensics findings with their table fixes. */
+  runChecks: (payload: UnattendedSlicePayload) => Promise<UnattendedCall[]>;
   /** Run one admitted auto-safe fix. */
-  applyFix: (call: UnattendedCall, cek: CryptoKey) => Promise<void>;
+  applyFix: (call: UnattendedCall, payload: UnattendedSlicePayload) => Promise<void>;
   holds: HoldStore;
   /** Whether a task (a fix run) is still in flight; continue waits for it within the cap. */
   taskRunning: () => boolean;
   /** Remove this executor's container at the end of the window. */
   removeContainer: () => Promise<void>;
-  /**
-   * Put a held call to the team as a question card in the finding's automated chat (a window); a failure is the
-   * asker's to report, and the hold stands either way.
-   */
-  ask?: (held: HeldAsk) => Promise<void>;
   now?: () => number;
 }
 
 export type UnattendedPhase = 'running' | 'ending' | 'finished';
 
 export interface UnattendedOptions {
-  /** `window` posts heartbeats and ends; `machine-key` runs until revoked or stopped. */
+  /** `window` posts heartbeats and ends; `machine-key` runs until revoked, expired or stopped. */
   mode: 'window' | 'machine-key';
-  cek: CryptoKey;
+  /** The opened slice the run works on; dropped at its expiry, on `dropKey`, on a 410, or at the end. */
+  payload: UnattendedSlicePayload;
   /** The team check interval in milliseconds. */
   checkIntervalMs: number;
   deps: UnattendedDeps;
 }
 
+/** Whether an account call answered 410: the slice (or its machine key) is revoked or past its expiry. */
+export function sliceGone(error: unknown): boolean {
+  return error instanceof AccountCallError && error.status === 410;
+}
+
 /**
  * One unattended run. `tick()` is called by a timer (or by a test) and does at most one heartbeat and one check pass;
- * {@link UnattendedRun.end} drops the key and removes the container.
+ * {@link UnattendedRun.end} drops the payload and removes the container.
  */
 export class UnattendedRun {
-  private cek: CryptoKey | null;
+  private payload: UnattendedSlicePayload | null;
   private phase: UnattendedPhase = 'running';
   private lastCheckAt = Number.NEGATIVE_INFINITY;
   private lastBeatAt = Number.NEGATIVE_INFINITY;
@@ -159,27 +171,42 @@ export class UnattendedRun {
   private readonly now: () => number;
 
   constructor(private readonly options: UnattendedOptions) {
-    this.cek = options.cek;
+    this.payload = options.payload;
     this.now = options.deps.now ?? Date.now;
   }
 
-  /** Whether the CEK is still held. */
+  /** Whether the slice payload is still held. */
   hasKey(): boolean {
-    return this.cek !== null;
+    return this.payload !== null;
   }
 
   state(): UnattendedPhase {
     return this.phase;
   }
 
-  /** One step: the heartbeat when due, the end handling, then a check pass when due and allowed. */
+  /** One step: the expiry, the heartbeat when due, the end handling, then a check pass when due and allowed. */
   async tick(): Promise<void> {
     if (this.phase === 'finished') return;
     const t = this.now();
+    if (this.payload && t >= this.payload.expiresAt) {
+      await this.end();
+      return;
+    }
     if (this.options.mode === 'window' && !(await this.windowStep(t))) return;
-    if (t - this.lastCheckAt >= this.options.checkIntervalMs) {
-      this.lastCheckAt = t;
+    // The `off` interval is infinite: never due, also on the first tick (where -Infinity would make it due).
+    const interval = this.options.checkIntervalMs;
+    if (!Number.isFinite(interval) || t - this.lastCheckAt < interval) return;
+    this.lastCheckAt = t;
+    await this.guardedPass();
+  }
+
+  /** A check pass; a 410 for the slice ends the run, any other failure is the caller's. */
+  private async guardedPass(): Promise<void> {
+    try {
       await this.checkPass();
+    } catch (error) {
+      if (!sliceGone(error)) throw error;
+      await this.end();
     }
   }
 
@@ -210,31 +237,29 @@ export class UnattendedRun {
   }
 
   private async checkPass(): Promise<void> {
-    const cek = this.cek;
-    if (!cek) return;
-    for (const call of await this.options.deps.runChecks(cek)) {
-      const admission = admitUnattended(call, this.phase !== 'running');
+    const payload = this.payload;
+    if (!payload) return;
+    for (const call of await this.options.deps.runChecks(payload)) {
+      const admission = admitUnattended(call, this.phase !== 'running', payload.scope.machines);
       if (admission.run) {
-        await this.options.deps.applyFix(call, cek);
+        await this.options.deps.applyFix(call, payload);
         continue;
       }
+      // The hold stays in the executor's store. No question card is posted: a slice holds no CEK to seal one under.
       await this.options.deps.holds.hold({
         code: admission.code,
         reason: admission.reason,
         finding: call.finding.code,
         subject: call.finding.subject,
       });
-      await this.options.deps
-        .ask?.({ call, code: admission.code, reason: admission.reason, cek })
-        .catch(() => undefined);
     }
   }
 
-  /** Drop the CEK and remove the container. Holds stay in the store. Idempotent. */
+  /** Drop the payload and remove the container. Holds stay in the store. Idempotent. */
   async end(): Promise<void> {
     if (this.phase === 'finished') return;
     this.phase = 'finished';
-    this.cek = null;
+    this.payload = null;
     await this.options.deps.removeContainer();
   }
 }
@@ -285,17 +310,27 @@ export const INTERVAL_MS: Readonly<Record<UnattendedInterval, number>> = {
 export const UNATTENDED_WINDOW_NOT_OPEN = 'UNATTENDED_WINDOW_NOT_OPEN';
 /** The window already runs on this executor. */
 export const UNATTENDED_WINDOW_ATTACHED = 'UNATTENDED_WINDOW_ATTACHED';
+/** The account serves another kind, id or expiry for the slice than the attach names. */
+export const UNATTENDED_SLICE_MISMATCH = 'UNATTENDED_SLICE_MISMATCH';
+/** The account answers 410 for the slice: revoked or past its expiry. */
+export const UNATTENDED_SLICE_GONE = 'UNATTENDED_SLICE_GONE';
 
-/** The body the account relays to `POST /v1/unattended/window`. */
+/**
+ * The body the account relays to `POST /v1/unattended/window`. `checkIntervalMs` is the team interval in
+ * milliseconds; null is the `off` interval (JSON carries no infinity), which runs only the heartbeat.
+ */
 export const AttachWindowSchema = z.strictObject({
-  sessionId: z.string().min(1).max(128),
   windowId: z.string().regex(/^[A-Za-z0-9-]{1,64}$/),
-  interval: z.enum(UNATTENDED_INTERVALS),
+  sliceId: z.string().regex(/^[A-Za-z0-9_-]{1,128}$/),
+  expiresAt: z.number().int().positive(),
+  checkIntervalMs: z.number().int().positive().nullable(),
 });
 export interface AttachWindowInput {
-  sessionId: string;
   windowId: string;
-  interval: UnattendedInterval;
+  sliceId: string;
+  /** Epoch milliseconds: the expiry the account lists for the slice. */
+  expiresAt: number;
+  checkIntervalMs: number | null;
 }
 
 /** A refused attach (409), with its code. */
@@ -309,7 +344,7 @@ export class UnattendedRefused extends Error {
   }
 }
 
-/** What a window does on each pass: the team's checks, an admitted fix, and whether a fix is still running. */
+/** What a run does on each pass: the team's checks, an admitted fix, and whether a fix is still running. */
 export interface WindowWork {
   runChecks: UnattendedDeps['runChecks'];
   applyFix: UnattendedDeps['applyFix'];
@@ -317,15 +352,16 @@ export interface WindowWork {
 }
 
 export interface UnattendedWindowsOptions {
-  sessions: SessionStore;
+  /** The executor identity; its encryption key opens a window's slice. */
+  identity: () => Promise<ExecutorIdentity>;
+  /** `GET /portal/executor-slices/:id/sealed` with the executor's token. */
+  fetchSlice: (sliceId: string) => Promise<SealedSlice>;
   /** The heartbeat of one window, posted with this executor's id. */
   heartbeatFor: (windowId: string) => () => Promise<HeartbeatAnswer>;
-  /** The checks and fixes of a window, run as its opener under the held session. */
-  workFor: (principal: SessionPrincipal, sessionId: string) => WindowWork;
+  /** The checks and fixes of a window, run as its opener on the configs its slice opens. */
+  workFor: (principal: SessionPrincipal, sliceId: string) => WindowWork;
   /** The executor's hold store: holds outlive every window. */
   holds: HoldStore;
-  /** The question-card asker of one window (unattended-account.ts `createHeldQuestionPoster`); absent: holds only. */
-  askFor?: (windowId: string) => UnattendedDeps['ask'];
   /** Starts a run's timer; {@link startUnattendedRun} by default. */
   start?: (run: UnattendedRun) => () => Promise<void>;
   now?: () => number;
@@ -334,15 +370,30 @@ export interface UnattendedWindowsOptions {
 interface LiveWindow {
   run: UnattendedRun;
   stop: () => Promise<void>;
-  sessionId: string;
+}
+
+/** Throw the attach refusal for a slice the account serves with another id, kind or expiry than the attach names. */
+function assertSliceMatches(sealed: SealedSlice, input: AttachWindowInput): void {
+  if (sealed.id !== input.sliceId || sealed.kind !== 'window') {
+    throw new UnattendedRefused(
+      `Slice ${input.sliceId} is not a window slice (the account serves a ${sealed.kind} slice).`,
+      UNATTENDED_SLICE_MISMATCH
+    );
+  }
+  if (sealed.expiresAt !== input.expiresAt) {
+    throw new UnattendedRefused(
+      `Slice ${input.sliceId} expires at ${new Date(sealed.expiresAt).toISOString()}, not at the instant the attach names.`,
+      UNATTENDED_SLICE_MISMATCH
+    );
+  }
 }
 
 /**
- * The windows this executor runs. An attach takes a session the window's opener granted in this process, asks the
- * account for the window's state (the heartbeat, which also proves the window was opened for this executor), holds
- * the session for the window (sessions.ts `holdForWindow`: the idle TTL and the 8-hour cap stop applying, 24 hours at
- * most), and starts the run. When the run ends the session is closed, so the CEK leaves memory with it; in the
- * container tier the container then goes idle and the proxy's alarm stops it, which is how the container is removed.
+ * The windows this executor runs. An attach asks the account for the window's state (the heartbeat, which also proves
+ * the window was opened for this executor), fetches the window's approved slice, opens it with this executor's
+ * encryption key, and starts the run on the opened payload. When the run ends the payload leaves memory with it; in
+ * the container tier the container then goes idle and the proxy's alarm stops it, which is how the container is
+ * removed.
  */
 export class UnattendedWindows {
   private readonly live = new Map<string, LiveWindow>();
@@ -361,11 +412,7 @@ export class UnattendedWindows {
   async attach(
     principal: SessionPrincipal,
     input: AttachWindowInput
-  ): Promise<{ windowId: string; endsAt: string; sessionUntil: string }> {
-    const { sessions } = this.options;
-    // Ownership first: a session another user opened is refused as unknown, before the account is asked anything.
-    sessions.sessionForExec(principal, input.sessionId);
-    const cek = sessions.requireCek(input.sessionId);
+  ): Promise<{ windowId: string; endsAt: string; runUntil: string }> {
     this.running();
     if (this.live.has(input.windowId)) {
       throw new UnattendedRefused(
@@ -377,23 +424,20 @@ export class UnattendedWindows {
     const answer = await heartbeat();
     if (answer.dropKey || answer.state !== 'open' || answer.stopNewWork) {
       throw new UnattendedRefused(
-        `The window is ${answer.state}; only an open window takes a key.`,
+        `The window is ${answer.state}; only an open window takes a slice.`,
         UNATTENDED_WINDOW_NOT_OPEN
       );
     }
-    const until = sessions.holdForWindow(input.sessionId, principal, Date.parse(answer.removeBy));
-    const sessionId = input.sessionId;
+    const payload = await this.openSlice(principal, input);
     const run = new UnattendedRun({
       mode: 'window',
-      cek,
-      checkIntervalMs: INTERVAL_MS[input.interval],
+      payload,
+      checkIntervalMs: input.checkIntervalMs ?? INTERVAL_MS.off,
       deps: {
-        ...this.options.workFor(principal, sessionId),
+        ...this.options.workFor(principal, input.sliceId),
         heartbeat,
         holds: this.options.holds,
-        ...(this.options.askFor ? { ask: this.options.askFor(input.windowId) } : {}),
         removeContainer: () => {
-          sessions.close(sessionId);
           this.live.delete(input.windowId);
           return Promise.resolve();
         },
@@ -401,15 +445,49 @@ export class UnattendedWindows {
       },
     });
     const stop = (this.options.start ?? startUnattendedRun)(run);
-    this.live.set(input.windowId, { run, stop, sessionId });
+    this.live.set(input.windowId, { run, stop });
+    const until = Math.min(payload.expiresAt, Date.parse(answer.removeBy));
     return {
       windowId: input.windowId,
       endsAt: answer.endsAt,
-      sessionUntil: new Date(until).toISOString(),
+      runUntil: new Date(until).toISOString(),
     };
   }
 
-  /** End every run: the keys are dropped and the sessions closed (process shutdown). */
+  /** The window's slice, fetched, checked against the attach, and opened with this executor's encryption key. */
+  private async openSlice(
+    principal: SessionPrincipal,
+    input: AttachWindowInput
+  ): Promise<UnattendedSlicePayload> {
+    let sealed: SealedSlice;
+    try {
+      sealed = await this.options.fetchSlice(input.sliceId);
+    } catch (error) {
+      if (!sliceGone(error)) throw error;
+      throw new UnattendedRefused(
+        `Slice ${input.sliceId} is revoked or past its expiry; a user approves a new one.`,
+        UNATTENDED_SLICE_GONE
+      );
+    }
+    assertSliceMatches(sealed, input);
+    const { encryptionKey } = await this.options.identity();
+    try {
+      return await openUnattendedSlice(sealed.sealed, encryptionKey.privateKey, {
+        sliceId: input.sliceId,
+        orgId: principal.orgId,
+        kind: 'window',
+        recipientSpki: encryptionKey.publicKeySpki,
+        expiresAt: input.expiresAt,
+        now: this.now(),
+      });
+    } catch (error) {
+      if (error instanceof UnattendedSliceError)
+        throw new UnattendedRefused(error.message, error.code);
+      throw error;
+    }
+  }
+
+  /** End every run: the payloads are dropped (process shutdown). */
   async stopAll(): Promise<void> {
     const all = [...this.live.values()];
     this.live.clear();
@@ -417,12 +495,8 @@ export class UnattendedWindows {
   }
 }
 
-function bearerOf(header: string | undefined): string | undefined {
-  return /^Bearer\s+(\S+)$/i.exec(header?.trim() ?? '')?.[1];
-}
-
 /**
- * `POST /v1/unattended/window`: the account relays an opened window and the session whose key it runs under. The
+ * `POST /v1/unattended/window`: the account relays an opened window and the slice its opener approved for it. The
  * caller is the window's opener (a short-lived bearer the account minted for that user); registered only when the
  * executor runs windows (`deps.unattended`).
  */
@@ -431,9 +505,7 @@ export function registerUnattendedRoute(app: Hono, deps: ServeDeps): void {
   if (!windows) return;
   app.post(PROXY_ROUTES.unattendedWindow, async (c) => {
     try {
-      const token = bearerOf(c.req.header('authorization'));
-      if (!token) throw new AuthError('This request carried no token.', 401);
-      const principal = await deps.auth.verify(token);
+      const principal = await authenticateBearer(c.req.header('authorization'), deps.auth);
       const parsed = AttachWindowSchema.safeParse(await c.req.json().catch(() => null));
       if (!parsed.success) {
         return c.json({ error: 'The window request is malformed.', code: 'INVALID_REQUEST' }, 400);

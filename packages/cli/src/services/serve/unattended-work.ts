@@ -1,9 +1,11 @@
 /**
- * What an unattended run does (PLAN-ai-security-fixes-mobile Design C2, C5): the babysitter's checks and the admitted
- * auto-safe fixes against a window's held session or a machine key's configs, and the executor's hold store.
+ * What an unattended run does (PLAN-ai-security-fixes-mobile Design C2, C5; PLAN-config-unlock-security E7): the
+ * babysitter's checks and the admitted auto-safe fixes against the configs an approved slice opens, on the machines
+ * the slice was approved for only, and the executor's hold store.
  */
 
 import { getCommand } from '@rediacc/shared/cli-contract';
+import type { UnattendedSlicePayload } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { type AgenticFinding, collectBabysitFindings } from '@rediacc/shared/findings';
 import { commandProducers } from '../babysit/collect.js';
@@ -11,6 +13,7 @@ import { dispatchCommand, prepareCommand } from './command-dispatch.js';
 import type { ServeDeps } from './deps.js';
 import type { SessionPrincipal } from './sessions.js';
 import type { HoldStore, UnattendedCall, WindowWork } from './unattended.js';
+import { type OpenedConfig, sliceAdmitsMachine } from './unattended-slice.js';
 
 /** The machine `subject` prefix the babysit collector writes (`<machine>: <subject>`). */
 function machineOf(finding: Pick<AgenticFinding, 'subject'>): string | undefined {
@@ -28,52 +31,38 @@ function envelopeData(stdout: string): unknown {
 }
 
 /**
- * The window's work inside `rdc serve`: the babysitter's reads (`machine health`, `machine status --containers`) of
- * every machine of the opener's config, mapped to findings through the one `FINDING_TABLE`, and an admitted fix as
- * `machine repair <machine> --code <code>` (auto-safe fixes only; never `--with-backup`). Every command is
- * authorized as the opener, against the config the held session opens, exactly as `/v1/command` authorizes it; a
- * fix is audited as started before it runs and refused when that record cannot be delivered.
- */
-export function serveWindowWork(
-  deps: ServeDeps,
-  principal: SessionPrincipal,
-  sessionId: string
-): WindowWork {
-  return configWork(deps, principal, () => deps.loadConfig(principal, sessionId), false);
-}
-
-/**
- * The checks and fixes against one config. `served` hands the config to every dispatch, so a daemon runs against it
- * rather than its enrolled config file (a machine key's configs); the container tier always hands it.
+ * The checks and fixes against one opened config, on the slice's approved machines only. The config is handed to
+ * every dispatch, so a daemon runs against it rather than its enrolled config file.
  */
 function configWork(
   deps: ServeDeps,
   principal: SessionPrincipal,
-  load: () => Promise<RdcConfig>,
-  served: boolean
+  config: RdcConfig,
+  admits: (machine: string) => boolean
 ): WindowWork {
   let inFlight = 0;
 
-  const run = async (pathKey: string, machine: string, params: Record<string, unknown>) => {
+  const run = (pathKey: string, machine: string, params: Record<string, unknown>) => {
     const entry = getCommand(pathKey);
     const positional = entry?.positionals[0]?.name;
     if (!entry || !positional) throw new Error(`rdc ${pathKey} takes no machine positional`);
-    const config = await load();
+    if (!admits(machine)) {
+      throw new Error(`Machine ${machine} is outside the approved unattended slice.`);
+    }
     deps.authorize({ principal, commandPath: pathKey, config, machineName: machine });
     const prepared = prepareCommand(pathKey, params, { [positional]: machine });
     return dispatchCommand({
       prepared,
       executor: deps.executor,
       onEvent: () => undefined,
-      ...(served || deps.mode === 'container' ? { config } : {}),
+      config,
       ...(principal.tokenId ? { principalTokenId: principal.tokenId } : {}),
     });
   };
 
   return {
     runChecks: async () => {
-      const config = await load();
-      const machines = Object.keys(config.resources?.machines ?? {});
+      const machines = Object.keys(config.resources?.machines ?? {}).filter(admits);
       const collection = await collectBabysitFindings(
         commandProducers({
           machines: () => Promise.resolve(machines),
@@ -132,42 +121,34 @@ function configWork(
   };
 }
 
-/** One config a machine key opened (machine-key.ts `openMachineKeyConfigs`). */
-export interface OpenedConfig {
-  configId: string;
-  teamId: string | null;
-  config: RdcConfig;
-}
-
 /**
- * The work of a permanent machine key: every config the key opens is checked, each call tagged with the config it was
- * read from, and an admitted fix runs against that config. `open` is given the CEK the run holds, so the configs are
- * opened with the key the owner sealed to this machine, never read from the daemon's disk.
+ * The work of an unattended run: every config the slice opens is checked on its approved machines, each call tagged
+ * with the config it was read from, and an admitted fix runs against that config. `open` is given the payload the run
+ * holds, so the configs are opened with the slice's leaf keys, never read from the daemon's disk.
  */
-export function machineKeyWork(
+export function sliceWork(
   deps: ServeDeps,
   principal: SessionPrincipal,
-  open: (cek: CryptoKey) => Promise<OpenedConfig[]>
+  open: (payload: UnattendedSlicePayload) => Promise<OpenedConfig[]>
 ): WindowWork {
   const works = new Map<string, WindowWork>();
-  const workOf = (opened: OpenedConfig): WindowWork =>
-    configWork(deps, principal, () => Promise.resolve(opened.config), true);
   return {
-    runChecks: async (cek) => {
+    runChecks: async (payload) => {
       works.clear();
+      const admits = (machine: string) => sliceAdmitsMachine(payload, machine);
       const calls: UnattendedCall[] = [];
-      for (const opened of await open(cek)) {
-        const work = workOf(opened);
+      for (const opened of await open(payload)) {
+        const work = configWork(deps, principal, opened.config, admits);
         works.set(opened.configId, work);
-        for (const call of await work.runChecks(cek))
+        for (const call of await work.runChecks(payload))
           calls.push({ ...call, configId: opened.configId });
       }
       return calls;
     },
-    applyFix: async (call, cek) => {
+    applyFix: async (call, payload) => {
       const work = call.configId ? works.get(call.configId) : undefined;
-      if (!work) throw new Error(`${call.finding.code} names no config this key opened`);
-      await work.applyFix(call, cek);
+      if (!work) throw new Error(`${call.finding.code} names no config this slice opened`);
+      await work.applyFix(call, payload);
     },
     taskRunning: () => [...works.values()].some((w) => w.taskRunning()),
   };

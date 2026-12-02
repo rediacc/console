@@ -1,62 +1,78 @@
 /**
  * The `rdc serve` side of an unattended window and of a permanent machine key (PLAN-ai-security-fixes-mobile Design
- * C1-C5, follow-ups of boxes UW2 and UW3):
+ * C1-C5; PLAN-config-unlock-security E7, box E12 clause 2):
  *
- * - a session held for a window outlives the 30-minute idle TTL and the 8-hour cap up to the window's end, never more
- *   than 24 hours, while an ordinary session keeps both caps (the control);
- * - `POST /v1/unattended/window` attaches an open window to the opener's granted session, refuses another user's
- *   session, a window that is not open, and a second attach, and the run's end closes the session (the CEK leaves);
- * - the machine key file is created once with mode 0600 and kept on a second run, its sealed copy opens with its
- *   private key, and a revoke (410) ends the machine-key run.
+ * - `POST /v1/unattended/window` opens a window only on a slice sealed to this executor's encryption key, of kind
+ *   `window`, with the expiry the relay names and an unexpired one; the run checks only the slice's machines, and
+ *   drops the payload at the slice's expiry and on a 410. A slice sealed to another key, an expired slice, a slice of
+ *   another kind, an expiry that differs from the relay's, a revoked slice, a window that is not open and a second
+ *   attach are refused with their codes;
+ * - the machine key file is created once with mode 0600 and kept on a second run, its slice opens with its private
+ *   key (a slice sealed to another key does not), and a revoke (410) ends the machine-key run.
  */
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
-import {
-  cekHandoffEncrypt,
-  exportAesKey,
-  fromBase64,
-  generateCek,
-} from '@rediacc/shared/config-crypto';
 import { Hono } from 'hono';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { serveCrypto } from '../crypto.js';
+
+// The window's reads reach no machine: each dispatch answers an empty envelope, and the authorizer records the machine.
+vi.mock('../command-dispatch.js', async (original) => ({
+  ...(await original<typeof import('../command-dispatch.js')>()),
+  dispatchCommand: () =>
+    Promise.resolve({
+      result: { success: true, exitCode: 0, durationMs: 1 },
+      stdout: '{"success":true,"data":{}}',
+      stderr: '',
+    }),
+}));
+
 import type { ServeDeps } from '../deps.js';
-import { createMachineKeyFile, readMachineKeyFile, startMachineKeyRun } from '../machine-key.js';
 import {
-  SESSION_MAX_AGE_MS,
-  type SessionPrincipal,
-  SessionStore,
-  WINDOW_SESSION_MAX_MS,
-} from '../sessions.js';
+  createMachineKeyFile,
+  MACHINE_KEY_MISMATCH,
+  readMachineKeyFile,
+  startMachineKeyRun,
+} from '../machine-key.js';
+import { devExecutorIdentity, type SessionPrincipal } from '../sessions.js';
 import {
   type HeartbeatAnswer,
   INTERVAL_MS,
   registerUnattendedRoute,
+  UNATTENDED_SLICE_GONE,
+  UNATTENDED_SLICE_MISMATCH,
   UNATTENDED_WINDOW_ATTACHED,
   UNATTENDED_WINDOW_NOT_OPEN,
   type UnattendedRun,
   UnattendedWindows,
   type WindowWork,
 } from '../unattended.js';
-import { AccountCallError } from '../unattended-account.js';
-import { createExecutorHolds } from '../unattended-work.js';
-import { sealToOffer } from './grant-fixture.js';
+import { AccountCallError, fetchSealedSlice } from '../unattended-account.js';
+import { openSliceConfigs } from '../unattended-slice.js';
+import { createExecutorHolds, sliceWork } from '../unattended-work.js';
+import {
+  ACCOUNT,
+  fakeSliceAccount,
+  ORG_ID,
+  type SliceStore,
+  sliceStore,
+  TEAM_CONFIG,
+  x25519,
+} from './unattended-slice-fixture.js';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 
 const ALICE: SessionPrincipal = {
-  orgId: 'org-1',
+  orgId: ORG_ID,
   teamId: 'team-1',
   userId: 'user-alice',
   userEmail: 'alice@example.com',
   orgRole: 'admin',
 };
-const BOB: SessionPrincipal = { ...ALICE, userId: 'user-bob', userEmail: 'bob@example.com' };
 
-function clock(start = 1_000_000) {
+function clock(start = Date.now()) {
   let t = start;
   return {
     now: () => t,
@@ -64,17 +80,6 @@ function clock(start = 1_000_000) {
       t += ms;
     },
   };
-}
-
-async function grantedSession(store: SessionStore, principal: SessionPrincipal): Promise<string> {
-  const opened = await store.open(
-    principal,
-    serveCrypto.generateEphemeralKeyPair,
-    serveCrypto.exportPublicKey
-  );
-  const raw = await exportAesKey(await generateCek());
-  await store.grantCek(opened.sessionId, await sealToOffer(raw, opened.offer), principal);
-  return opened.sessionId;
 }
 
 function answer(t: number, over: Partial<HeartbeatAnswer> = {}): HeartbeatAnswer {
@@ -95,160 +100,212 @@ const idleWork = (): WindowWork => ({
   taskRunning: () => false,
 });
 
-describe('SessionStore window hold', () => {
-  it('keeps an ordinary session to its idle TTL and 8-hour cap (control)', async () => {
-    const c = clock();
-    const store = new SessionStore({ now: c.now });
-    const idle = await grantedSession(store, ALICE);
-    c.advance(31 * MIN);
-    expect(() => store.requireCek(idle)).toThrow(/Unknown or expired session/);
+interface WindowCase {
+  /** The key the slice is sealed to; this executor's encryption key by default. */
+  recipientSpki?: string;
+  sealedKind?: 'window' | 'routine' | 'machine-key';
+  servedKind?: 'window' | 'routine' | 'machine-key';
+  /** The slice's expiry, from the clock's start. */
+  expiresIn?: number;
+  beat?: (t: number) => Promise<HeartbeatAnswer>;
+}
 
-    const busy = await grantedSession(store, ALICE);
-    for (let spent = 0; spent <= SESSION_MAX_AGE_MS; spent += 20 * MIN) {
-      c.advance(20 * MIN);
-      if (spent + 20 * MIN < SESSION_MAX_AGE_MS) store.requireCek(busy);
-    }
-    expect(() => store.requireCek(busy)).toThrow(/Unknown or expired session/);
+async function windowApp(spec: WindowCase = {}) {
+  const c = clock();
+  const identity = await devExecutorIdentity();
+  const store: SliceStore = await sliceStore();
+  const expiresAt = c.now() + (spec.expiresIn ?? 6 * HOUR);
+  const { sealed } = await store.seal({
+    recipientSpki: spec.recipientSpki ?? identity.encryptionKey.publicKeySpki,
+    kind: spec.sealedKind ?? 'window',
+    expiresAt,
+    machines: ['m1'],
   });
-
-  it('holds a window session past the idle TTL and the 8-hour cap until the window instant', async () => {
-    const c = clock();
-    const store = new SessionStore({ now: c.now });
-    const id = await grantedSession(store, ALICE);
-    const until = store.holdForWindow(id, ALICE, c.now() + 14 * HOUR);
-    expect(until).toBe(c.now() + 14 * HOUR);
-    c.advance(13 * HOUR + 59 * MIN);
-    expect(store.requireCek(id)).toBeDefined();
-    c.advance(MIN);
-    expect(() => store.requireCek(id)).toThrow(/Unknown or expired session/);
+  const account = fakeSliceAccount({
+    store,
+    slices: {
+      'slice-1': {
+        id: 'slice-1',
+        kind: spec.servedKind ?? 'window',
+        sealed,
+        expiresAt,
+        recipientFingerprint: '0'.repeat(64),
+        configIds: [TEAM_CONFIG],
+      },
+    },
   });
-
-  it('never holds a window session longer than 24 hours', async () => {
-    const c = clock();
-    const store = new SessionStore({ now: c.now });
-    const id = await grantedSession(store, ALICE);
-    expect(store.holdForWindow(id, ALICE, c.now() + 48 * HOUR)).toBe(
-      c.now() + WINDOW_SESSION_MAX_MS
-    );
-    c.advance(WINDOW_SESSION_MAX_MS);
-    expect(() => store.requireCek(id)).toThrow(/Unknown or expired session/);
-  });
-
-  it("refuses to hold another user's session or a keyless one", async () => {
-    const store = new SessionStore();
-    const id = await grantedSession(store, ALICE);
-    expect(() => store.holdForWindow(id, BOB, Date.now() + HOUR)).toThrow(
-      /Unknown or expired session/
-    );
-    const keyless = await store.open(
-      ALICE,
-      serveCrypto.generateEphemeralKeyPair,
-      serveCrypto.exportPublicKey
-    );
-    expect(() => store.holdForWindow(keyless.sessionId, ALICE, Date.now() + HOUR)).toThrow(
-      /no config key yet/
-    );
-  });
-});
-
-function windowApp(store: SessionStore, beat: () => Promise<HeartbeatAnswer>) {
-  const stops: Array<() => Promise<void>> = [];
+  const options = { accountUrl: ACCOUNT, executorToken: 'exec', fetchImpl: account.fetch };
+  const authorized: (string | undefined)[] = [];
+  const deps = {
+    mode: 'container',
+    executor: { execute: () => Promise.reject(new Error('the dispatch is scripted')) },
+    authorize: (args: { machineName?: string }) => {
+      authorized.push(args.machineName);
+    },
+  } as unknown as ServeDeps;
   const runs: UnattendedRun[] = [];
-  const heartbeatFor = vi.fn((_windowId: string) => beat);
+  const heartbeatFor = vi.fn(
+    (_windowId: string) => () => (spec.beat ?? ((t) => Promise.resolve(answer(t))))(c.now())
+  );
   const windows = new UnattendedWindows({
-    sessions: store,
+    identity: devExecutorIdentity,
+    fetchSlice: (sliceId) => fetchSealedSlice(options, sliceId),
     heartbeatFor,
-    workFor: idleWork,
+    workFor: (principal, sliceId) =>
+      sliceWork(deps, principal, (payload) => openSliceConfigs(options, sliceId, payload)),
     holds: createExecutorHolds(() => undefined),
     start: (run) => {
       runs.push(run);
-      const stop = () => run.end();
-      stops.push(stop);
-      return stop;
+      return () => run.end();
     },
+    now: c.now,
   });
-  const verify = vi.fn((token: string) => Promise.resolve(token === 'bob' ? BOB : ALICE));
-  const deps = { auth: { verify }, unattended: windows } as unknown as ServeDeps;
+  const verify = vi.fn(() => Promise.resolve(ALICE));
   const app = new Hono();
-  registerUnattendedRoute(app, deps);
-  const attach = (token: string, body: unknown) =>
+  registerUnattendedRoute(app, { auth: { verify }, unattended: windows } as unknown as ServeDeps);
+  const attach = (body: Record<string, unknown> = {}) =>
     app.request(PROXY_ROUTES.unattendedWindow, {
       method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+      headers: { authorization: 'Bearer alice', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        windowId: 'w-1',
+        sliceId: 'slice-1',
+        expiresAt,
+        checkIntervalMs: HOUR,
+        ...body,
+      }),
     });
-  return { app, attach, windows, runs, heartbeatFor };
+  return { c, attach, windows, runs, heartbeatFor, account, authorized, expiresAt };
 }
 
+const codeOf = async (res: Response) => ((await res.json()) as { code?: string }).code;
+
 describe('POST /v1/unattended/window', () => {
-  it('attaches an open window to the opener session, holds it, and drops the key when the run ends', async () => {
-    const store = new SessionStore();
-    const sessionId = await grantedSession(store, ALICE);
-    const now = Date.now();
-    const h = windowApp(store, () => Promise.resolve(answer(now)));
-
-    const res = await h.attach('alice', { sessionId, windowId: 'w-1', interval: '1h' });
+  it('opens a slice sealed to this executor and checks only its machines (control)', async () => {
+    const h = await windowApp();
+    const res = await h.attach();
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { windowId: string; sessionUntil: string };
+    const body = (await res.json()) as { windowId: string; runUntil: string };
     expect(body.windowId).toBe('w-1');
-    expect(Date.parse(body.sessionUntil)).toBe(Date.parse(answer(now).removeBy));
+    expect(Date.parse(body.runUntil)).toBe(h.expiresAt);
     expect(h.heartbeatFor).toHaveBeenCalledWith('w-1');
+    expect(h.account.calls).toEqual(['/portal/executor-slices/slice-1/sealed']);
     expect(h.windows.running()).toBe(1);
+    expect(h.runs[0]?.hasKey()).toBe(true);
 
-    const again = await h.attach('alice', { sessionId, windowId: 'w-1', interval: '1h' });
+    await h.runs[0]?.tick();
+    expect(h.account.calls).toContain('/portal/executor-slices/slice-1/configs');
+    // The team config holds m1 and m2; the slice was approved for m1, so only m1 is read.
+    expect(new Set(h.authorized)).toEqual(new Set(['m1']));
+
+    const again = await h.attach();
     expect(again.status).toBe(409);
-    expect(((await again.json()) as { code: string }).code).toBe(UNATTENDED_WINDOW_ATTACHED);
-
-    await h.runs[0]?.end();
-    expect(h.runs[0]?.hasKey()).toBe(false);
-    expect(h.windows.running()).toBe(0);
-    expect(() => store.requireCek(sessionId)).toThrow(/Unknown or expired session/);
+    expect(await codeOf(again)).toBe(UNATTENDED_WINDOW_ATTACHED);
   });
 
-  it("refuses another user's session before asking the account", async () => {
-    const store = new SessionStore();
-    const sessionId = await grantedSession(store, ALICE);
-    const h = windowApp(store, () => Promise.resolve(answer(Date.now())));
-    const res = await h.attach('bob', { sessionId, windowId: 'w-1', interval: '1h' });
-    expect(res.status).toBe(404);
-    expect(h.heartbeatFor).not.toHaveBeenCalled();
-    expect(h.windows.running()).toBe(0);
-  });
-
-  it('refuses a window the account does not answer as open, and holds nothing', async () => {
-    const store = new SessionStore();
-    const sessionId = await grantedSession(store, ALICE);
-    const h = windowApp(store, () =>
-      Promise.resolve(answer(Date.now(), { state: 'stopped', dropKey: true }))
-    );
-    const res = await h.attach('alice', { sessionId, windowId: 'w-1', interval: '15m' });
+  it('refuses a slice sealed to another key', async () => {
+    const h = await windowApp({ recipientSpki: (await x25519()).publicKeySpki });
+    const res = await h.attach();
     expect(res.status).toBe(409);
-    expect(((await res.json()) as { code: string }).code).toBe(UNATTENDED_WINDOW_NOT_OPEN);
+    expect(await codeOf(res)).toBe('UNATTENDED_SLICE_WRONG_BINDING');
     expect(h.windows.running()).toBe(0);
+  });
+
+  it('refuses an expired slice', async () => {
+    const h = await windowApp({ expiresIn: -MIN });
+    const res = await h.attach();
+    expect(res.status).toBe(409);
+    expect(await codeOf(res)).toBe('UNATTENDED_SLICE_EXPIRED');
+    expect(h.windows.running()).toBe(0);
+  });
+
+  it('refuses a slice the account serves as another kind, and one sealed as another kind', async () => {
+    const served = await windowApp({ servedKind: 'routine' });
+    const res = await served.attach();
+    expect(res.status).toBe(409);
+    expect(await codeOf(res)).toBe(UNATTENDED_SLICE_MISMATCH);
+
+    const sealedAs = await windowApp({ sealedKind: 'routine' });
+    const other = await sealedAs.attach();
+    expect(other.status).toBe(409);
+    expect(await codeOf(other)).toBe('UNATTENDED_SLICE_WRONG_BINDING');
+    expect(sealedAs.windows.running()).toBe(0);
+  });
+
+  it("refuses an expiry that differs from the relay's", async () => {
+    const h = await windowApp();
+    const res = await h.attach({ expiresAt: h.expiresAt + HOUR });
+    expect(res.status).toBe(409);
+    expect(await codeOf(res)).toBe(UNATTENDED_SLICE_MISMATCH);
+    expect(h.windows.running()).toBe(0);
+  });
+
+  it('refuses a slice the account answers 410 for', async () => {
+    const h = await windowApp();
+    h.account.gone.add('slice-1');
+    const res = await h.attach();
+    expect(res.status).toBe(409);
+    expect(await codeOf(res)).toBe(UNATTENDED_SLICE_GONE);
+  });
+
+  it('drops the payload at the slice expiry', async () => {
+    const h = await windowApp({ expiresIn: 3 * HOUR });
+    expect((await h.attach()).status).toBe(200);
+    const run = h.runs[0] as UnattendedRun;
+    await run.tick();
+    h.c.advance(3 * HOUR);
+    await run.tick();
+    expect(run.hasKey()).toBe(false);
+    expect(h.windows.running()).toBe(0);
+  });
+
+  it('drops the payload when the account answers 410 for the slice', async () => {
+    const h = await windowApp();
+    expect((await h.attach()).status).toBe(200);
+    const run = h.runs[0] as UnattendedRun;
+    await run.tick();
+    expect(run.hasKey()).toBe(true);
+    h.account.gone.add('slice-1');
+    h.c.advance(HOUR);
+    await run.tick();
+    expect(run.hasKey()).toBe(false);
+    expect(run.state()).toBe('finished');
+  });
+
+  it('refuses a window the account does not answer as open, before the slice is fetched', async () => {
+    const h = await windowApp({
+      beat: (t) => Promise.resolve(answer(t, { state: 'stopped', dropKey: true })),
+    });
+    const res = await h.attach();
+    expect(res.status).toBe(409);
+    expect(await codeOf(res)).toBe(UNATTENDED_WINDOW_NOT_OPEN);
+    expect(h.account.calls).toEqual([]);
   });
 
   it('relays an executor id the window was not opened for as the account refusal', async () => {
-    const store = new SessionStore();
-    const sessionId = await grantedSession(store, ALICE);
-    const h = windowApp(store, () =>
-      Promise.reject(
-        new AccountCallError('heartbeat answered 403', 403, 'UNATTENDED_EXECUTOR_MISMATCH')
-      )
-    );
-    const res = await h.attach('alice', { sessionId, windowId: 'w-1', interval: '1h' });
+    const h = await windowApp({
+      beat: () =>
+        Promise.reject(
+          new AccountCallError('heartbeat answered 403', 403, 'UNATTENDED_EXECUTOR_MISMATCH')
+        ),
+    });
+    const res = await h.attach();
     expect(res.status).toBe(403);
-    expect(((await res.json()) as { code: string }).code).toBe('UNATTENDED_EXECUTOR_MISMATCH');
+    expect(await codeOf(res)).toBe('UNATTENDED_EXECUTOR_MISMATCH');
   });
 
   it('refuses a malformed body', async () => {
-    const h = windowApp(new SessionStore(), () => Promise.resolve(answer(Date.now())));
-    const res = await h.attach('alice', { sessionId: 's', windowId: 'w-1', interval: '2h' });
-    expect(res.status).toBe(400);
+    const h = await windowApp();
+    expect((await h.attach({ sessionId: 's' })).status).toBe(400);
+    expect((await h.attach({ expiresAt: 'soon' })).status).toBe(400);
   });
 
-  it('runs no checks for the off interval', () => {
+  it('runs no checks for the off interval', async () => {
     expect(INTERVAL_MS.off).toBe(Number.POSITIVE_INFINITY);
-    expect(INTERVAL_MS['15m']).toBe(15 * MIN);
+    const h = await windowApp();
+    expect((await h.attach({ checkIntervalMs: null })).status).toBe(200);
+    await h.runs[0]?.tick();
+    expect(h.authorized).toEqual([]);
   });
 });
 
@@ -271,37 +328,41 @@ describe('machine key, machine side', () => {
     expect((await readMachineKeyFile(path)).privateKey).toBe(first.file.privateKey);
   });
 
-  it('opens the owner-sealed copy, runs, and ends on a revoke (410)', async () => {
+  async function machineKeyWorld(sealTo: 'own' | 'other', publicKey: 'own' | 'other' = 'own') {
     dir = await mkdtemp(join(tmpdir(), 'rdc-machine-key-'));
-    const { file } = await createMachineKeyFile(join(dir, 'machine-key.json'));
-    const publicKey = await crypto.subtle.importKey(
-      'spki',
-      new Uint8Array(fromBase64(file.publicKey)),
-      { name: 'X25519' },
-      true,
-      []
-    );
-    const wrappedCek = await cekHandoffEncrypt(await exportAesKey(await generateCek()), publicKey);
-    const revoked = new Set<string>();
-    const fetchImpl = vi.fn((url: string | URL | Request) => {
-      expect(String(url)).toBe(
-        'https://account.test/account/api/v1/portal/unattended/machine-keys/mk-1/sealed'
-      );
-      return Promise.resolve(
-        revoked.has('mk-1')
-          ? new Response(JSON.stringify({ error: 'revoked', code: 'MACHINE_KEY_REVOKED' }), {
-              status: 410,
-            })
-          : new Response(JSON.stringify({ id: 'mk-1', publicKey: file.publicKey, wrappedCek }))
-      );
-    }) as unknown as typeof fetch;
+    const { file } = await createMachineKeyFile(join(dir, 'a.json'));
+    const other = await createMachineKeyFile(join(dir, 'b.json'));
+    const store = await sliceStore();
+    const expiresAt = Date.now() + 24 * HOUR;
+    const { sealed } = await store.seal({
+      sliceId: 'slice-mk',
+      kind: 'machine-key',
+      recipientSpki: sealTo === 'own' ? file.publicKey : other.file.publicKey,
+      expiresAt,
+    });
+    const account = fakeSliceAccount({
+      store,
+      machineKeys: {
+        'mk-1': {
+          id: 'mk-1',
+          publicKey: publicKey === 'own' ? file.publicKey : other.file.publicKey,
+          slice: { id: 'slice-mk', sealed, expiresAt, configIds: [TEAM_CONFIG] },
+        },
+      },
+    });
+    return { file, account };
+  }
+
+  it('opens its slice with the key file, runs, and ends on a revoke (410)', async () => {
+    const { file, account } = await machineKeyWorld('own');
     const runChecks = vi.fn(() => Promise.resolve([]));
     const onEnd = vi.fn();
     const c = clock();
     const { run } = await startMachineKeyRun({
       now: c.now,
-      account: { accountUrl: 'https://account.test', executorToken: 'exec', fetchImpl },
+      account: { accountUrl: ACCOUNT, executorToken: 'exec', fetchImpl: account.fetch },
       keyId: 'mk-1',
+      orgId: ORG_ID,
       file,
       checkIntervalMs: HOUR,
       work: { ...idleWork(), runChecks },
@@ -312,8 +373,13 @@ describe('machine key, machine side', () => {
     expect(run.hasKey()).toBe(true);
     await run.tick();
     expect(runChecks).toHaveBeenCalledTimes(1);
+    expect((runChecks.mock.calls[0] as unknown[])[0]).toMatchObject({
+      sliceId: 'slice-mk',
+      kind: 'machine-key',
+      scope: { machines: ['m1'] },
+    });
 
-    revoked.add('mk-1');
+    account.gone.add('mk-1');
     c.advance(HOUR);
     await run.tick();
     expect(runChecks).toHaveBeenCalledTimes(1);
@@ -322,24 +388,13 @@ describe('machine key, machine side', () => {
     expect(onEnd).toHaveBeenCalledWith('revoked');
   });
 
-  it('refuses a sealed copy made for another public key', async () => {
-    dir = await mkdtemp(join(tmpdir(), 'rdc-machine-key-'));
-    const { file } = await createMachineKeyFile(join(dir, 'a.json'));
-    const other = await createMachineKeyFile(join(dir, 'b.json'));
-    const fetchImpl = (() =>
-      Promise.resolve(
-        new Response(
-          JSON.stringify({
-            id: 'mk-1',
-            publicKey: other.file.publicKey,
-            wrappedCek: { v: 1, eph: 'AA==', salt: 'AA==', iv: 'AA==', ct: 'AA==' },
-          })
-        )
-      )) as unknown as typeof fetch;
+  it('refuses a slice sealed to another key', async () => {
+    const { file, account } = await machineKeyWorld('other');
     await expect(
       startMachineKeyRun({
-        account: { accountUrl: 'https://account.test', executorToken: 'exec', fetchImpl },
+        account: { accountUrl: ACCOUNT, executorToken: 'exec', fetchImpl: account.fetch },
         keyId: 'mk-1',
+        orgId: ORG_ID,
         file,
         checkIntervalMs: HOUR,
         work: idleWork(),
@@ -347,6 +402,23 @@ describe('machine key, machine side', () => {
         onEnd: () => undefined,
         start: () => () => Promise.resolve(),
       })
-    ).rejects.toThrow(/sealed to another public key/);
+    ).rejects.toMatchObject({ code: 'UNATTENDED_SLICE_WRONG_BINDING' });
+  });
+
+  it('refuses a machine key made for another public key', async () => {
+    const { file, account } = await machineKeyWorld('own', 'other');
+    await expect(
+      startMachineKeyRun({
+        account: { accountUrl: ACCOUNT, executorToken: 'exec', fetchImpl: account.fetch },
+        keyId: 'mk-1',
+        orgId: ORG_ID,
+        file,
+        checkIntervalMs: HOUR,
+        work: idleWork(),
+        holds: createExecutorHolds(() => undefined),
+        onEnd: () => undefined,
+        start: () => () => Promise.resolve(),
+      })
+    ).rejects.toMatchObject({ code: MACHINE_KEY_MISMATCH });
   });
 });

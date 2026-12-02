@@ -1,17 +1,42 @@
 /**
  * The two legs of the config-key grant an executor serves: open a session (an ephemeral X25519 key
- * in a signed offer, carrying a company executor's regional certificate) and accept the sealed CEK.
- * Split out of server.ts, which registers it.
+ * in a signed offer, carrying a company executor's regional certificate) and accept the sealed CEK;
+ * and the signed statement of the executor's encryption key, which a browser verifies before it
+ * seals an unattended slice to it. Split out of server.ts, which registers it.
  */
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
-import { decodeExecutorCertHeader, EXECUTOR_CERT_HEADER } from '@rediacc/shared/config-crypto';
+import {
+  decodeExecutorCertHeader,
+  EXECUTOR_CERT_HEADER,
+  signExecutorEncryptionKey,
+} from '@rediacc/shared/config-crypto';
 import type { Hono } from 'hono';
 import { authenticateBearer, bearerOf } from './auth.js';
 import type { ServeDeps } from './deps.js';
 import { statusFor } from './error-status.js';
 import { CekHandoffBlobSchema } from './handoff-schema.js';
+import { devExecutorIdentity } from './sessions.js';
 
 export function registerSessionRoutes(app: Hono, deps: ServeDeps): void {
+  /**
+   * The executor's encryption key, signed by its identity key (PLAN-config-unlock-security Design
+   * E6). The account relays it to the approving browser unread; a company executor's statement
+   * carries the regional certificate the account Worker hands over (EXECUTOR_CERT_HEADER), exactly
+   * as its session offers do.
+   */
+  app.get(PROXY_ROUTES.identityEncryptionKey, async (c) => {
+    try {
+      await authenticateBearer(c.req.header('authorization'), deps.auth);
+      const identity = await (deps.identity ?? devExecutorIdentity)();
+      const certificate = decodeExecutorCertHeader(c.req.header(EXECUTOR_CERT_HEADER));
+      const statement = await signExecutorEncryptionKey(identity, { certificate, now: Date.now() });
+      return c.json({ statement });
+    } catch (error) {
+      const { status, message, code } = statusFor(error);
+      return c.json({ error: message, ...(code ? { code } : {}) }, status);
+    }
+  });
+
   /**
    * Open a session: mint an ephemeral X25519 keypair so the client can seal the
    * config key to it, and sign the offer with the executor identity so the client

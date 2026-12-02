@@ -20,6 +20,7 @@
  */
 
 import { serve as honoServe } from '@hono/node-server';
+import type { ExecutorIdentity } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
@@ -44,7 +45,6 @@ import { serveExecutorIdentity } from '../services/serve/identity.js';
 import {
   createMachineKeyFile,
   machineKeyPath,
-  openMachineKeyConfigs,
   readMachineKeyFile,
   startMachineKeyRun,
 } from '../services/serve/machine-key.js';
@@ -53,15 +53,9 @@ import { createRunIndex } from '../services/serve/run-index.js';
 import { createServeApp } from '../services/serve/server.js';
 import { type SessionPrincipal, SessionStore } from '../services/serve/sessions.js';
 import { INTERVAL_MS, UnattendedWindows } from '../services/serve/unattended.js';
-import {
-  createHeldQuestionPoster,
-  createWindowHeartbeat,
-} from '../services/serve/unattended-account.js';
-import {
-  createExecutorHolds,
-  machineKeyWork,
-  serveWindowWork,
-} from '../services/serve/unattended-work.js';
+import { createWindowHeartbeat, fetchSealedSlice } from '../services/serve/unattended-account.js';
+import { openSliceConfigs } from '../services/serve/unattended-slice.js';
+import { createExecutorHolds, sliceWork } from '../services/serve/unattended-work.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 
 interface ServeOptions {
@@ -133,6 +127,7 @@ export function registerServeCommand(program: Command): void {
 
         const deps: ServeDeps = {
           mode: options.mode,
+          identity,
           auth: new AuthVerifier({ accountUrl, executorToken, pinnedOrgId: orgId }),
           sessions,
           executor: localExecutorService,
@@ -168,18 +163,16 @@ export function registerServeCommand(program: Command): void {
             },
           }),
         };
-        // Unattended windows (PLAN-ai-security-fixes-mobile Design C1-C4): an opened window hands this executor a granted session.
+        // Unattended windows (PLAN-config-unlock-security Design E7): an opened window hands this executor a slice sealed to its encryption key.
         const holds = createExecutorHolds((held) => {
           outputService.warn(t('commands.serve.unattendedHeld', { ...held }));
         });
         const windows = unattendedWindows({
           deps,
-          sessions,
           identity,
           accountUrl,
           executorToken,
           holds,
-          orgId,
         });
         deps.unattended = windows;
 
@@ -238,35 +231,27 @@ async function machineKeyOnly(options: ServeOptions): Promise<boolean> {
 
 /**
  * The executor's unattended windows. The heartbeat names this executor by its identity key id, the id the browser
- * opened the window for; the window's checks and fixes run as its opener under the held session.
+ * opened the window for; the window's slice opens with the identity's encryption key, and its checks and fixes run as
+ * its opener on the configs the slice opens.
  */
 function unattendedWindows(input: {
   deps: ServeDeps;
-  sessions: SessionStore;
-  identity: () => Promise<{ keyId: string }>;
+  identity: () => Promise<ExecutorIdentity>;
   accountUrl: string;
   executorToken: string;
   holds: ReturnType<typeof createExecutorHolds>;
-  orgId: string;
 }): UnattendedWindows {
-  const account = {
-    accountUrl: input.accountUrl,
-    executorToken: input.executorToken,
-    executorId: async () => (await input.identity()).keyId,
-  };
+  const account = { accountUrl: input.accountUrl, executorToken: input.executorToken };
   return new UnattendedWindows({
-    sessions: input.sessions,
-    heartbeatFor: createWindowHeartbeat(account),
-    workFor: (principal, sessionId) => serveWindowWork(input.deps, principal, sessionId),
-    holds: input.holds,
-    // A held call reaches the team as a question card in the finding's automated chat, not only as this warning.
-    askFor: createHeldQuestionPoster({
+    identity: input.identity,
+    fetchSlice: (sliceId) => fetchSealedSlice(account, sliceId),
+    heartbeatFor: createWindowHeartbeat({
       ...account,
-      orgId: input.orgId,
-      onFailure: (reason) => {
-        outputService.warn(t('commands.serve.unattendedQuestionFailed', { reason }));
-      },
+      executorId: async () => (await input.identity()).keyId,
     }),
+    workFor: (principal, sliceId) =>
+      sliceWork(input.deps, principal, (payload) => openSliceConfigs(account, sliceId, payload)),
+    holds: input.holds,
   });
 }
 
@@ -285,10 +270,10 @@ async function printMachineKey(): Promise<void> {
 }
 
 /**
- * `rdc serve --machine-key <id>` on a daemon: open the owner-sealed CEK copy with the key file's private key and run
+ * `rdc serve --machine-key <id>` on a daemon: open the key's approved slice with the key file's private key and run
  * the unattended checks with no window, as a machine principal of the executor's org. The checks run against the
- * org's configs the account serves to the key, opened with that CEK; a revoke ends the run and drops the key, and the
- * executor keeps serving.
+ * configs the slice opens, on its approved machines; a revoke or the slice's expiry ends the run and drops the
+ * payload, and the executor keeps serving.
  */
 async function runMachineKey(input: {
   /** Absent: no machine key runs, and the stop does nothing. */
@@ -312,11 +297,12 @@ async function runMachineKey(input: {
   const { stop } = await startMachineKeyRun({
     account: input.account,
     keyId,
+    orgId: input.orgId,
     file,
     checkIntervalMs: INTERVAL_MS[MACHINE_KEY_INTERVAL],
-    // The configs come from the account, opened with the CEK the key unwrapped, never from the daemon's disk.
-    work: machineKeyWork(input.deps, principal, (cek) =>
-      openMachineKeyConfigs(input.account, keyId, cek)
+    // The configs come from the account, opened with the slice's leaf keys, never from the daemon's disk.
+    work: sliceWork(input.deps, principal, (payload) =>
+      openSliceConfigs(input.account, payload.sliceId, payload)
     ),
     holds: input.holds,
     onEnd: (reason) => {
