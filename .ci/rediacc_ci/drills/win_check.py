@@ -1,21 +1,22 @@
 """`PYTHONPATH=.ci python3 -m rediacc_ci.drills.win_check`: drive `rdc` on a Windows VM over SSH, judge the `RDC-STEP` lines its PowerShell suites print, and write a receipt (agent/plans/PLAN-windows-lane.md D7, D8).
 
     PYTHONPATH=.ci python3 -m rediacc_ci.drills.win_check [--vm <ip>] [--user <name>] [--key <path>] [--domain <libvirt domain>]
-                      [--suite keys,guard,term,dpapi,vscode,sync,gotest] [--target fleet|hostinger --fork <repo:tag> --remote-config <name>]
-                      [--worker <ip>] [--worker-name <name>] [--worker-user <name>] [--wait <s>] [--skip-build] [--dry-run] [--selftest]
+                      [--suite keys,guard,term,dpapi,vscode,sync,unit,gotest] [--target fleet|hostinger --fork <repo:tag> --remote-config <name>]
+                      [--worker <ip>] [--worker-name <name>] [--worker-user <name>] [--wait <s>] [--min-free-ram-mib <n>] [--skip-build] [--dry-run] [--selftest]
 
 THE FLOW, in order. Everything outside this process goes through one `Host`, which the tests replace whole.
   LOCK     the `fleet` resource of `rediacc_ci.core.resource_lock` (the file vm:check and `./rdc.sh ops up|down` take), waited for up to `--wait` seconds. A run that gives up there judged nothing: NOT_VERIFIED `fleet-busy`, recorded only under `runs/<run id>/`, never as `receipt.json`.
+  RAM      the host's `MemAvailable` (`/proc/meminfo`) against `--min-free-ram-mib` (default RAM_FLOOR_MIB), read once the lock is held and before anything else is touched: the Windows VM and the fleet share this machine's memory, so a run below the floor judged nothing, NOT_VERIFIED `low-ram`.
   REACH    one SSH probe of the Windows VM (`--vm`, default 192.168.111.31, the first id of the Windows client range D11 reserves). SSH's own failure (exit 255) or a probe that prints no answer is NOT_VERIFIED `win-vm-unavailable`. A VM that answers without `node` on its PATH is NOT_VERIFIED `win-bake-missing`: the bake (D3) installs the toolchain, the harness does not. `C:\\rediacc-image.json`, when the bake wrote one, rides into the receipt as `image`.
   WORKER   `ssh-keyscan` of the fleet worker (`--worker`, default 192.168.111.11) from this host. No key is NOT_VERIFIED `worker-unavailable`. The keys are what the keys suite compares the Windows config's stored host keys against.
   BUILD    `./rdc.sh --version` (the CLI bundle and the Linux renet, `local_common.prepare_cli`), then `renet-windows-amd64.exe` through renet's own `build.sh _go_build` with the licence key `local_common.resolve_renet_account_key` resolves, and, when the gotest suite is selected, `GOOS=windows go test -c` for each GOTEST_PKGS entry into `private/renet/bin/<name>.test.exe`. A failure is NOT_VERIFIED `build-failed`. `--skip-build` stages what is already built.
-  STAGE    over scp: the bundle as `C:\\rdc\\cli-bundle.cjs`, `renet.exe` and `renet-linux-amd64` into `C:\\rdc\\renet`, the fleet key as `<profile>\\.ssh\\fleet_rsa` (owner-only ACL), and every file of `.ci/rediacc_ci/drills/windows/` plus this run's `params.json` into `C:\\rdc\\suites`, and, with the gotest suite, each `<name>.test.exe` into `C:\\rdc\\gotest`. A failure is NOT_VERIFIED `stage-failed`.
+  STAGE    over scp: the bundle as `C:\\rdc\\cli-bundle.cjs`, `renet.exe` and `renet-linux-amd64` into `C:\\rdc\\renet`, the fleet key as `<profile>\\.ssh\\fleet_rsa` (owner-only ACL), and every file of `.ci/rediacc_ci/drills/windows/` plus this run's `params.json` into `C:\\rdc\\suites`, and, with the unit suite, the repository as `C:\\rdc\\repo.zip` (a zip of `git ls-files`, files only, so no ignored build output or `node_modules` rides along; D7 revised), and, with the gotest suite, each `<name>.test.exe` into `C:\\rdc\\gotest`. A failure is NOT_VERIFIED `stage-failed`.
   SUITES   each requested suite runs as `powershell -NoProfile -ExecutionPolicy Bypass -File C:\\rdc\\suites\\<suite>.ps1` over SSH, in SUITE_ORDER. guard, term and vscode use the config the keys suite creates, so asking for one of them adds keys. `--target hostinger` adds sync and a term step against the hostinger fork, both under `--remote-config`, a config already present on the VM; `REDIACC_NO_PROVISION=1` holds for every call, and the sync suite writes only under the fork's `winspike-test/` and removes it.
   EVIDENCE each suite's stdout and stderr are kept in `.ci/cache/win-check/runs/<run id>/<suite>.log|.err`, beside `params.json`; after the vscode suite a `virsh screenshot` of `--domain` is kept as `vscode.png` (evidence only, never judged). The newest RUNS_KEEP run directories are kept.
 
 THE JUDGE reads lines, never prose. A suite step prints `RDC-STEP {"id": "<suite>.<step>", "rc": <int>, "expect": <int>|"nonzero", "ok": <bool>, ...}`, optionally with `"match": <bool>` when the step also asserted a pattern of its output. The driver re-derives `ok` from `rc` and `expect` (and `match`); a step whose own `ok` disagrees, a malformed line, a step id outside its suite and a repeated id are each a failed row. A suite that ran to its end prints `RDC-SUITE {"suite": "<suite>", "steps": <n>}` with `n` equal to the step lines it printed; a suite without that line, with another count, or with a non-zero exit after it did not complete. SSH failing (255) during a suite is `win-vm-unavailable`.
 
-VERDICTS follow vm:check. VERIFIED exit 0: steps ran, none failed, every requested suite completed. FAILED exit 1: a step failed. NOT_VERIFIED exit 77: the check could not judge (`fleet-busy`, `win-vm-unavailable`, `win-bake-missing`, `worker-unavailable`, `build-failed`, `stage-failed`, `no-assertions` when no step line came back at all, `phase-not-run` when a requested suite did not complete). A failed step outranks every could-not-judge class.
+VERDICTS follow vm:check. VERIFIED exit 0: steps ran, none failed, every requested suite completed. FAILED exit 1: a step failed. NOT_VERIFIED exit 77: the check could not judge (`fleet-busy`, `win-vm-unavailable`, `win-bake-missing`, `worker-unavailable`, `build-failed`, `stage-failed`, `no-assertions` when no step line came back at all, `low-ram` below the free-RAM floor, `phase-not-run` when a requested suite did not complete). A failed step outranks every could-not-judge class.
 
 THE RECEIPT is `.ci/cache/win-check/receipt.json`: the envelope of `rediacc_ci.proof.receipt` (identity of the `cli`, `cli-remote` and `renet` surfaces) with `tier` `win`, plus `reason`, `runId`, `runDir`, `vm`, `target`, `suites`, `steps`, `assertions`, `image`, `bundleSha256` and `renetExeSha256`. Nothing reads it to admit a push (D9: `win:check` is a local runner, not a push gate).
 
@@ -38,6 +39,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import zipfile
 from functools import partial
 from typing import TYPE_CHECKING, Any
 
@@ -74,7 +76,7 @@ GUARD_HOST = "fleet-guard-probe"
 WIN_CLIENT_NET = "192.168.111."
 WIN_CLIENT_IDS = range(31, 40)
 
-SUITE_ORDER = ("keys", "guard", "term", "sync", "dpapi", "vscode", "gotest")
+SUITE_ORDER = ("keys", "guard", "term", "sync", "dpapi", "vscode", "unit", "gotest")
 FLEET_SUITES = ("keys", "guard", "term", "dpapi", "vscode")
 SUITE_NEEDS = {"guard": ("keys",), "term": ("keys",), "vscode": ("keys",)}
 
@@ -83,6 +85,10 @@ REMOTE_SUITES = REMOTE_ROOT + "/suites"
 REMOTE_RENET = REMOTE_ROOT + "/renet"
 REMOTE_BUNDLE = REMOTE_ROOT + "/cli-bundle.cjs"
 REMOTE_GOTEST = REMOTE_ROOT + "/gotest"
+REMOTE_REPO_ZIP = REMOTE_ROOT + "/repo.zip"
+REPO_ZIP = "repo.zip"
+# The host memory (MiB, `MemAvailable`) a run needs free before it starts: the Windows VM (about 6 GiB) and the fleet workers share it.
+RAM_FLOOR_MIB = 8192
 
 BUNDLE = "packages/cli/dist/cli-bundle.cjs"
 RENET_LINUX = "private/renet/bin/renet-linux-amd64"
@@ -318,6 +324,7 @@ class Options:
     fleet_key: str = ""
     wait_s: float = DEFAULT_WAIT_S
     skip_build: bool = False
+    min_free_ram_mib: int = RAM_FLOOR_MIB
 
 
 def plan_suites(asked: Sequence[str] | None, target: str) -> tuple[str, ...]:
@@ -348,6 +355,8 @@ def params_for(
         "bundle": REMOTE_BUNDLE.replace("/", "\\"),
         "renetDir": REMOTE_RENET.replace("/", "\\"),
         "gotestDir": REMOTE_GOTEST.replace("/", "\\"),
+        "repoZip": REMOTE_REPO_ZIP.replace("/", "\\"),
+        "repoDir": (REMOTE_ROOT + "/repo").replace("/", "\\"),
         "config": DEFAULT_CONFIG,
         "key": profile + "\\.ssh\\fleet_rsa",
         "worker": {"ip": opts.worker, "name": opts.worker_name, "user": opts.worker_user},
@@ -426,6 +435,24 @@ class Host:
         except OSError as exc:
             return Result(127, "", str(exc))
         return Result(done.returncode, done.stdout, done.stderr)
+
+    def free_ram_mib(self) -> int | None:
+        """`MemAvailable` of this machine in MiB, None when `/proc/meminfo` cannot be read."""
+        try:
+            text = pathlib.Path("/proc/meminfo").read_text(encoding="utf-8")
+        except OSError:
+            return None
+        found = re.search(r"^MemAvailable:\s+(\d+) kB", text, re.MULTILINE)
+        return int(found.group(1)) // 1024 if found else None
+
+    def tracked_files(self) -> list[str]:
+        """`git ls-files` of the repository, the files a clean checkout holds."""
+        res = self.run(["git", "ls-files", "-z"], timeout=PROBE_TIMEOUT_S)
+        if res.rc != 0:
+            raise NotVerifiedError(
+                "stage-failed", "git ls-files exited %d: %s" % (res.rc, clip(res.err, 160))
+            )
+        return [name for name in res.out.split("\0") if name]
 
     @contextlib.contextmanager
     def fleet_lock(self, wait_s: float) -> Iterator[None]:
@@ -511,6 +538,28 @@ class Check:
         )
 
     # ---- phases
+
+    def check_ram(self) -> None:
+        free = self.host.free_ram_mib()
+        floor = self.opts.min_free_ram_mib
+        if free is None:
+            raise NotVerifiedError("low-ram", "this host's free memory cannot be read")
+        if free < floor:
+            raise NotVerifiedError(
+                "low-ram",
+                "%d MiB available on this host, below the floor of %d MiB (--min-free-ram-mib)"
+                % (free, floor),
+            )
+
+    def zip_repo(self) -> pathlib.Path:
+        """The tracked files as `repo.zip` beside params.json; directories (submodule gitlinks) and deleted paths are skipped."""
+        path = self.run_dir / REPO_ZIP
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zf:
+            for rel in self.host.tracked_files():
+                src = self.root / rel
+                if src.is_file() and not src.is_symlink():
+                    zf.write(src, rel)
+        return path
 
     def reach(self) -> None:
         res = self.ssh(encoded(PROBE_PS))
@@ -617,6 +666,7 @@ class Check:
             lacking.append("common.ps1")
         if lacking:
             raise NotVerifiedError("stage-failed", "%s lacks %s" % (SUITES_DIR, ", ".join(lacking)))
+        repo_zip = self.zip_repo() if "unit" in self.suites else None
         params = self.run_dir / "params.json"
         params.write_text(
             json.dumps(params_for(self.opts, self.run_id, host_keys, self.profile), indent=2)
@@ -660,6 +710,8 @@ class Check:
             ("fleet key", lambda: self.scp([self.opts.fleet_key], key_dest), ""),
             ("fleet key ACL", lambda: self.ssh(encoded(acl)), "RDC-PROBE acl=0"),
         ]
+        if repo_zip is not None:
+            steps.append(("repo.zip", lambda: self.scp([str(repo_zip)], REMOTE_REPO_ZIP), ""))
         if "gotest" in self.suites:
             steps.extend(
                 ("%s.test.exe" % name, partial(self.scp_gotest, name), "") for name in GOTEST_PKGS
@@ -702,6 +754,7 @@ class Check:
         self.run_dir.mkdir(parents=True, exist_ok=True)
         reason: tuple[str, str] | None = None
         try:
+            self.check_ram()
             self.reach()
             host_keys = self.worker_keys()
             self.build()
@@ -822,6 +875,12 @@ def dry_run(opts: Options, say: Callable[[str], None]) -> int:
     say("  stage     %s, %s, %s, %s/*" % (BUNDLE, RENET_EXE, RENET_LINUX, SUITES_DIR))
     if "gotest" in opts.suites:
         say("  gotest    GOOS=windows go test -c: %s" % ", ".join(sorted(GOTEST_PKGS.values())))
+    if "unit" in opts.suites:
+        say(
+            "  unit      git ls-files as %s, then npm.cmd ci and vitest.windows.config.ts on the VM"
+            % REPO_ZIP
+        )
+    say("  ram       at least %d MiB available on this host" % opts.min_free_ram_mib)
     say("  suites    %s" % ", ".join(opts.suites))
     say("  receipt   %s/%s; best verdict VERIFIED (exit 0)" % (CACHE_DIR, LATEST))
     return 0
@@ -864,6 +923,12 @@ def parse_args(
     p.add_argument(
         "--wait", type=float, default=DEFAULT_WAIT_S, help="seconds to wait for the fleet lock"
     )
+    p.add_argument(
+        "--min-free-ram-mib",
+        type=int,
+        default=RAM_FLOOR_MIB,
+        help="refuse to start below this much available host memory (default %(default)s)",
+    )
     p.add_argument("--skip-build", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--selftest", action="store_true")
@@ -893,6 +958,7 @@ def parse_args(
         fleet_key=fleet_key,
         wait_s=ns.wait,
         skip_build=ns.skip_build,
+        min_free_ram_mib=ns.min_free_ram_mib,
     )
     return ns, opts
 

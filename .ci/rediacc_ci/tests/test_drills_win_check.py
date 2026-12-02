@@ -10,6 +10,7 @@ import contextlib
 import datetime
 import json
 import re
+import zipfile
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -80,6 +81,7 @@ class FakeHost(win_check.Host):
         }
         self.answers: dict[str, win_check.Result] = {}
         self.busy = False
+        self.free_mib: int | None = 65536
         self.timeouts: list[float] = []
         self.waits: list[float] = []
         gotest = [win_check.gotest_rel(n) for n in win_check.GOTEST_PKGS]
@@ -126,6 +128,12 @@ class FakeHost(win_check.Host):
         if key == "ssh-keyscan":
             return win_check.Result(0, KEYSCAN)
         return win_check.Result(0, "")
+
+    def free_ram_mib(self) -> int | None:
+        return self.free_mib
+
+    def tracked_files(self) -> list[str]:
+        return ["package.json", "packages/cli/package.json", "gone.txt", "private/renet"]
 
     @contextlib.contextmanager
     def fleet_lock(self, wait_s: float) -> Iterator[None]:
@@ -272,6 +280,57 @@ def test_gotest_failed_binary_step_is_failed(host: FakeHost) -> None:
     host.suites["gotest"] = (1, suite_out("gotest", [step("gotest", "sshexec", 1)]))
     _, receipt, _ = run(host, suites=("gotest",))
     assert receipt["status"] == "FAILED"
+
+
+def test_low_free_ram_refuses_before_touching_the_vm(host: FakeHost) -> None:
+    host.free_mib = win_check.RAM_FLOOR_MIB - 1
+    rc, receipt, _ = run(host)
+    assert rc == 77
+    assert receipt["reason"]["class"] == "low-ram"
+    assert host.calls == []
+
+
+def test_unreadable_free_ram_is_low_ram(host: FakeHost) -> None:
+    host.free_mib = None
+    _, receipt, _ = run(host)
+    assert receipt["reason"]["class"] == "low-ram"
+
+
+def test_ram_floor_is_an_option(host: FakeHost) -> None:
+    host.free_mib = 1000
+    rc, _, _ = run(host, min_free_ram_mib=1000)
+    assert rc == 0
+
+
+def test_unit_stages_the_tracked_files_as_a_zip(host: FakeHost) -> None:
+    (host.root / "package.json").write_text("{}", encoding="utf-8")
+    (host.root / "packages/cli").mkdir(parents=True, exist_ok=True)
+    (host.root / "packages/cli/package.json").write_text("{}", encoding="utf-8")
+    (host.root / "private/renet").mkdir(parents=True, exist_ok=True)
+    rc, receipt, _ = run(host, suites=("unit",))
+    assert rc == 0
+    assert receipt["status"] == "VERIFIED"
+    keys = [FakeHost.key(c) for c in host.calls]
+    assert "scp:" + win_check.REMOTE_REPO_ZIP in keys
+    assert keys.index("scp:" + win_check.REMOTE_REPO_ZIP) < keys.index("suite:unit")
+    (run_dir,) = list((host.root / win_check.CACHE_DIR / win_check.RUNS_DIR).iterdir())
+    with zipfile.ZipFile(run_dir / win_check.REPO_ZIP) as zf:
+        assert sorted(zf.namelist()) == ["package.json", "packages/cli/package.json"]
+    params = json.loads((run_dir / "params.json").read_text(encoding="utf-8"))
+    assert params["repoZip"] == "C:\\rdc\\repo.zip"
+    assert params["repoDir"] == "C:\\rdc\\repo"
+
+
+def test_unit_failed_step_is_failed(host: FakeHost) -> None:
+    host.suites["unit"] = (1, suite_out("unit", [step("unit", "vitest", 1)]))
+    _, receipt, _ = run(host, suites=("unit",))
+    assert receipt["status"] == "FAILED"
+
+
+def test_default_run_stages_no_repo_zip(host: FakeHost) -> None:
+    run(host)
+    assert "scp:" + win_check.REMOTE_REPO_ZIP not in [FakeHost.key(c) for c in host.calls]
+    assert "unit" not in win_check.FLEET_SUITES
 
 
 def test_default_run_builds_and_stages_no_test_binary(host: FakeHost) -> None:
