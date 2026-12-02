@@ -551,7 +551,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 1 Şubat 2026",
+        "effectiveDate": "Yürürlük Tarihi: 2 Aralık 2026",
         "title": "Çerezleri Nasıl Kullanıyoruz"
       },
       "meta": {
@@ -602,6 +602,12 @@
                 "<strong>Ad:</strong> <code>rediacc_region</code><br><strong>Tür:</strong> Birinci taraf tarayıcı yerel depolaması, çerez değil, kesinlikle gerekli<br><strong>Süre:</strong> Tarayıcı verilerinizi silene kadar<br><strong>Amaç:</strong> Seçtiğiniz hesap bölgesini (Avrupa, Amerika Birleşik Devletleri veya Asya Pasifik) hatırlar; böylece giriş sayfası onu önceden seçebilir. Tarayıcınızda kalır ve web sitesi tarafından sunucularımıza asla gönderilmez."
               ],
               "title": "3.2 Bölge Tercihi (Yerel Depolama)"
+            },
+            "visitAttribution": {
+              "content": [
+                "<strong>Adlar:</strong> <code>__pa_utm</code>, <code>__pa_referrer</code> ve <code>__pa_last_solution</code><br><strong>Tür:</strong> Birinci taraf tarayıcı oturum depolaması, çerez değil<br><strong>Süre:</strong> Tarayıcı sekmesi kapanana kadar<br><strong>Amaç:</strong> Yalnızca geçerli ziyaret boyunca, sizi buraya getiren bağlantının kampanya parametrelerini (utm), geldiğiniz harici sayfanın adresini ve en son baktığınız çözüm sayfasını hatırlar. Bunlar, ziyaret sırasında gönderilen anonim analiz olaylarına ve gönderdiğiniz formlara eklenir; kampanya parametreleri de sizinle birlikte giriş sayfasına taşınır. Böylece bir kayıt ya da talep, kendisine yol açan kampanyaya veya sayfaya atfedilebilir. Herhangi bir tanımlayıcı içermezler ve ziyaretler arasında asla birleştirilmezler."
+              ],
+              "title": "3.3 Ziyaret Kaynağı (Oturum Depolaması)"
             }
           },
           "title": "3. Kullandığımız Çerezler"
@@ -2550,7 +2556,7 @@
         "title": "Sorularınız mı var?"
       },
       "hero": {
-        "effectiveDate": "Yürürlük Tarihi: 26 Kasım 2026",
+        "effectiveDate": "Yürürlük Tarihi: 2 Aralık 2026",
         "title": "Gizlilik Taahhüdümüz"
       },
       "meta": {
@@ -2625,7 +2631,8 @@
           "subsections": {
             "accountData": {
               "content": [
-                "Rediacc hesabı oluştururken adınızı, e-postanızı, kuruluş adınızı ve fatura bilgilerinizi topluyoruz."
+                "Rediacc hesabı oluştururken adınızı, e-postanızı, kuruluş adınızı ve fatura bilgilerinizi topluyoruz.",
+                "Hesapla birlikte ilk ne zaman giriş yaptığını ve kaydın bunları taşıyan bir bağlantıdan başlaması hâlinde, o bağlantının kampanya kaynağını, ortamını ve adını (<code>utm_source</code>, <code>utm_medium</code> ve <code>utm_campaign</code> parametreleri) da saklıyoruz. Bunları yalnızca sayı olarak kullanıyoruz; kaç kaydın e-postasını doğrulayıp platformu kullanmaya başladığını ve hangi kampanyaların bu kayıtları getirdiğini görmek için. Hesapla birlikte tutulur ve hesapla birlikte silinir."
               ],
               "title": "2.2 Hesap Verileri"
             },

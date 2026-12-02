@@ -560,7 +560,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 1. Februar 2026",
+        "effectiveDate": "Gültig ab: 2. Dezember 2026",
         "title": "So nutzen wir Cookies"
       },
       "meta": {
@@ -611,6 +611,12 @@
                 "<strong>Name:</strong> <code>rediacc_region</code><br><strong>Typ:</strong> Erstanbieter, Local Storage des Browsers, kein Cookie, unbedingt erforderlich<br><strong>Dauer:</strong> Bis Sie Ihre Browserdaten löschen<br><strong>Zweck:</strong> Merkt sich die gewählte Konto-Region (Europa, USA oder Asien-Pazifik), damit die Anmeldeseite sie vorauswählen kann. Sie bleibt in Ihrem Browser und wird von der Website nie an unsere Server gesendet."
               ],
               "title": "3.2 Regionseinstellung (Local Storage)"
+            },
+            "visitAttribution": {
+              "content": [
+                "<strong>Namen:</strong> <code>__pa_utm</code>, <code>__pa_referrer</code> und <code>__pa_last_solution</code><br><strong>Typ:</strong> Erstanbieter, Session Storage des Browsers, keine Cookies<br><strong>Dauer:</strong> Bis der Browser-Tab geschlossen wird<br><strong>Zweck:</strong> Merken sich nur für den aktuellen Besuch die Kampagnenparameter (UTM) des Links, über den Sie zu uns gekommen sind, die Adresse der externen Seite, von der Sie kamen, und die zuletzt angesehene Lösungsseite. Sie werden den anonymen Analyseereignissen und den Formularen beigefügt, die Sie während dieses Besuchs absenden, und die Kampagnenparameter werden zur Anmeldeseite mitgenommen, damit eine Registrierung oder Anfrage der Kampagne oder Seite zugeordnet werden kann, die dazu geführt hat. Sie enthalten keine Kennung und werden nie über mehrere Besuche hinweg verknüpft."
+              ],
+              "title": "3.3 Herkunft des Besuchs (Session Storage)"
             }
           },
           "title": "3. Von uns verwendete Cookies"
@@ -2564,7 +2570,7 @@
         "title": "Fragen?"
       },
       "hero": {
-        "effectiveDate": "Gültig ab: 26. November 2026",
+        "effectiveDate": "Gültig ab: 2. Dezember 2026",
         "title": "Unser Datenschutzversprechen"
       },
       "meta": {
@@ -2643,7 +2649,8 @@
           "subsections": {
             "accountData": {
               "content": [
-                "Bei der Erstellung eines Rediacc-Kontos erheben wir Ihren Namen, Ihre E-Mail-Adresse, den Organisationsnamen und Rechnungsinformationen."
+                "Bei der Erstellung eines Rediacc-Kontos erheben wir Ihren Namen, Ihre E-Mail-Adresse, den Organisationsnamen und Rechnungsinformationen.",
+                "Zum Konto speichern wir außerdem, wann es sich erstmals angemeldet hat, und, sofern die Registrierung über einen Link mit entsprechenden Angaben begann, Quelle, Medium und Namen der Kampagne dieses Links (die Parameter <code>utm_source</code>, <code>utm_medium</code> und <code>utm_campaign</code>). Wir verwenden sie ausschließlich als Zählwerte, um zu sehen, wie viele Registrierungen ihre E-Mail-Adresse bestätigen und die Plattform nutzen und welche Kampagnen sie bringen; sie werden mit dem Konto gespeichert und zusammen mit ihm gelöscht."
               ],
               "title": "2.2 Kontodaten"
             },

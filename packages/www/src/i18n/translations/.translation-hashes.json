@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6074,
-    "sourceCommit": "c6afae529f22c7751473e618cdb0d427045d18ec"
+    "keyCount": 6077,
+    "sourceCommit": "a85698fcabcddea7d711fc8381504596effa4236"
   },
   "hashes": {
     "announcement.link": "767605c6",
@@ -361,7 +361,7 @@
     "pages.contact.meta.title": "eec8bc87",
     "pages.cookiePolicy.contact.description": "a8c2fe5b",
     "pages.cookiePolicy.contact.title": "dd0a3b6f",
-    "pages.cookiePolicy.hero.effectiveDate": "7e3bb1a0",
+    "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
     "pages.cookiePolicy.hero.title": "8a40379e",
     "pages.cookiePolicy.meta.description": "d7a218d5",
     "pages.cookiePolicy.meta.keywords": "5a0b8e3e",
@@ -387,6 +387,8 @@
     "pages.cookiePolicy.sections.cookiesWeUse.subsections.languageCookie.title": "c4cef611",
     "pages.cookiePolicy.sections.cookiesWeUse.subsections.regionStorage.content.0": "42d9f630",
     "pages.cookiePolicy.sections.cookiesWeUse.subsections.regionStorage.title": "b8c8a347",
+    "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8",
+    "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
     "pages.cookiePolicy.sections.cookiesWeUse.title": "4425f5f9",
     "pages.cookiePolicy.sections.introduction.content.0": "496c5578",
     "pages.cookiePolicy.sections.introduction.id": "f5005424",
@@ -1428,7 +1430,7 @@
     "pages.pricing.ui.taxDisclaimer": "5cbbabd2",
     "pages.privacyPolicy.contact.description": "58ddefa0",
     "pages.privacyPolicy.contact.title": "dd0a3b6f",
-    "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+    "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
     "pages.privacyPolicy.hero.title": "1e02988c",
     "pages.privacyPolicy.meta.description": "10798a85",
     "pages.privacyPolicy.meta.keywords": "06748eca",
@@ -1474,6 +1476,7 @@
     "pages.privacyPolicy.sections.informationWeCollect.subsections.acceptanceRecords.content.2": "ec16f4f6",
     "pages.privacyPolicy.sections.informationWeCollect.subsections.acceptanceRecords.title": "f0153551",
     "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+    "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
     "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
     "pages.privacyPolicy.sections.informationWeCollect.subsections.analyticsData.content.0": "5fbc358d",
     "pages.privacyPolicy.sections.informationWeCollect.subsections.analyticsData.title": "5d39a3bd",

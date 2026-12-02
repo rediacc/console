@@ -560,7 +560,7 @@
         "title": "Questions ?"
       },
       "hero": {
-        "effectiveDate": "Date d'effet : 1er février 2026",
+        "effectiveDate": "Date d'effet : 2 décembre 2026",
         "title": "Comment nous utilisons les cookies"
       },
       "meta": {
@@ -613,6 +613,12 @@
                 "<strong>Nom :</strong> <code>rediacc_region</code><br><strong>Type :</strong> Stockage local du navigateur de première partie, pas un cookie, strictement nécessaire<br><strong>Durée :</strong> Jusqu'à ce que vous effaciez les données de votre navigateur<br><strong>Objectif :</strong> Mémorise la région de compte que vous avez choisie (Europe, États-Unis ou Asie-Pacifique) afin que la page de connexion puisse la présélectionner. Elle reste dans votre navigateur et n'est jamais envoyée à nos serveurs par le site web."
               ],
               "title": "3.2 Préférence de région (stockage local)"
+            },
+            "visitAttribution": {
+              "content": [
+                "<strong>Noms :</strong> <code>__pa_utm</code>, <code>__pa_referrer</code> et <code>__pa_last_solution</code><br><strong>Type :</strong> Stockage de session du navigateur de première partie, pas des cookies<br><strong>Durée :</strong> Jusqu'à la fermeture de l'onglet du navigateur<br><strong>Objectif :</strong> Mémorisent, pour la visite en cours uniquement, les paramètres de campagne (utm) du lien qui vous a amené ici, l'adresse de la page externe d'où vous venez et la dernière page de solution consultée. Ils sont joints aux événements d'analyse anonymes et aux formulaires que vous envoyez pendant cette visite, et les paramètres de campagne vous suivent jusqu'à la page de connexion, afin qu'une inscription ou une demande puisse être attribuée à la campagne ou à la page qui y a mené. Ils ne contiennent aucun identifiant et ne sont jamais croisés d'une visite à l'autre."
+              ],
+              "title": "3.3 Attribution des visites (stockage de session)"
             }
           },
           "title": "3. Cookies que nous utilisons"
@@ -2566,7 +2572,7 @@
         "title": "Questions ?"
       },
       "hero": {
-        "effectiveDate": "Date d'entrée en vigueur : 26 novembre 2026",
+        "effectiveDate": "Date d'entrée en vigueur : 2 décembre 2026",
         "title": "Notre engagement en matière de confidentialité"
       },
       "meta": {
@@ -2643,7 +2649,8 @@
           "subsections": {
             "accountData": {
               "content": [
-                "Lors de la création d'un compte Rediacc, nous collectons votre nom, adresse e-mail, nom d'organisation et informations de facturation."
+                "Lors de la création d'un compte Rediacc, nous collectons votre nom, adresse e-mail, nom d'organisation et informations de facturation.",
+                "Avec le compte, nous conservons aussi la date de sa première connexion et, lorsque l'inscription est partie d'un lien qui les portait, la source, le support et le nom de la campagne de ce lien (ses paramètres <code>utm_source</code>, <code>utm_medium</code> et <code>utm_campaign</code>). Nous ne les utilisons que sous forme de totaux, pour voir combien d'inscriptions vérifient leur adresse e-mail et commencent à utiliser la plateforme, et quelles campagnes les amènent ; ils sont conservés avec le compte et supprimés avec lui."
               ],
               "title": "2.2 Données de compte"
             },

@@ -1148,7 +1148,7 @@
       },
       "hero": {
         "title": "Our Privacy Commitment",
-        "effectiveDate": "Effective Date: November 26, 2026"
+        "effectiveDate": "Effective Date: December 2, 2026"
       },
       "toc": {
         "title": "Table of Contents"
@@ -1178,7 +1178,8 @@
             "accountData": {
               "title": "2.2 Account Data",
               "content": [
-                "When you create a Rediacc account to use our platform, we collect your name, email address, organization name, and billing information. Payment processing is handled by our third-party payment processor; we do not store full credit card numbers."
+                "When you create a Rediacc account to use our platform, we collect your name, email address, organization name, and billing information. Payment processing is handled by our third-party payment processor; we do not store full credit card numbers.",
+                "With the account we also store when it first signed in and, when the sign-up started from a link that carried them, the campaign source, medium and name of that link (its <code>utm_source</code>, <code>utm_medium</code> and <code>utm_campaign</code> parameters). We use them only as counts, to see how many sign-ups verify their email and start using the platform and which campaigns bring them; they are kept with the account and deleted with it."
               ]
             },
             "analyticsData": {
@@ -1771,7 +1772,7 @@
       },
       "hero": {
         "title": "How We Use Cookies",
-        "effectiveDate": "Effective Date: February 1, 2026"
+        "effectiveDate": "Effective Date: December 2, 2026"
       },
       "toc": {
         "title": "Table of Contents"
@@ -1807,6 +1808,12 @@
               "title": "3.2 Region Preference (Local Storage)",
               "content": [
                 "<strong>Name:</strong> <code>rediacc_region</code><br><strong>Type:</strong> First-party browser local storage, not a cookie, strictly necessary<br><strong>Duration:</strong> Until you clear your browser data<br><strong>Purpose:</strong> Remembers the account region you chose (Europe, United States or Asia Pacific) so the sign-in page can preselect it. It stays in your browser and is never sent to our servers by the website."
+              ]
+            },
+            "visitAttribution": {
+              "title": "3.3 Visit Attribution (Session Storage)",
+              "content": [
+                "<strong>Names:</strong> <code>__pa_utm</code>, <code>__pa_referrer</code> and <code>__pa_last_solution</code><br><strong>Type:</strong> First-party browser session storage, not cookies<br><strong>Duration:</strong> Until the browser tab is closed<br><strong>Purpose:</strong> Remember, for the current visit only, the campaign parameters (utm) of the link that brought you here, the address of the external page you came from, and the last solution page you viewed. They are attached to the anonymous analytics events and the forms you send during that visit, and the campaign parameters travel with you to the sign-in page, so a sign-up or a request can be credited to the campaign or page that led to it. They hold no identifier and are never combined across visits."
               ]
             }
           }

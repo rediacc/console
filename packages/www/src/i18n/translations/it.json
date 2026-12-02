@@ -560,7 +560,7 @@
         "title": "Domande?"
       },
       "hero": {
-        "effectiveDate": "Data di entrata in vigore: 1 febbraio 2026",
+        "effectiveDate": "Data di entrata in vigore: 2 dicembre 2026",
         "title": "Come Utilizziamo i Cookie"
       },
       "meta": {
@@ -615,6 +615,12 @@
                 "<strong>Nome:</strong> <code>rediacc_region</code><br><strong>Tipo:</strong> Local storage del browser di prima parte, non un cookie, strettamente necessario<br><strong>Durata:</strong> Fino alla cancellazione dei dati del browser<br><strong>Finalità:</strong> Memorizza la regione dell'account scelta (Europa, Stati Uniti o Asia-Pacifico) in modo che la pagina di accesso possa preselezionarla. Resta nel browser e non viene mai inviata ai nostri server dal sito web."
               ],
               "title": "3.2 Preferenza della regione (Local Storage)"
+            },
+            "visitAttribution": {
+              "content": [
+                "<strong>Nomi:</strong> <code>__pa_utm</code>, <code>__pa_referrer</code> e <code>__pa_last_solution</code><br><strong>Tipo:</strong> Session storage del browser di prima parte, non cookie<br><strong>Durata:</strong> Fino alla chiusura della scheda del browser<br><strong>Finalità:</strong> Memorizzano, solo per la visita in corso, i parametri di campagna (utm) del link che vi ha portato qui, l'indirizzo della pagina esterna da cui provenite e l'ultima pagina di soluzione visualizzata. Vengono associati agli eventi di analisi anonimi e ai moduli inviati durante quella visita, e i parametri di campagna vi seguono fino alla pagina di accesso, così che una registrazione o una richiesta possa essere attribuita alla campagna o alla pagina che l'ha generata. Non contengono alcun identificativo e non vengono mai combinati tra visite diverse."
+              ],
+              "title": "3.3 Attribuzione delle visite (Session Storage)"
             }
           },
           "title": "3. Cookie che Utilizziamo"
@@ -2568,7 +2574,7 @@
         "title": "Domande?"
       },
       "hero": {
-        "effectiveDate": "Data di efficacia: 26 novembre 2026",
+        "effectiveDate": "Data di efficacia: 2 dicembre 2026",
         "title": "Il Nostro Impegno per la Privacy"
       },
       "meta": {
@@ -2647,7 +2653,8 @@
           "subsections": {
             "accountData": {
               "content": [
-                "Quando create un account Rediacc per utilizzare la nostra piattaforma, raccogliamo il vostro nome, indirizzo e-mail, nome dell'organizzazione e informazioni di fatturazione. Il trattamento dei pagamenti è gestito dal nostro processore di pagamenti terzo; non conserviamo i numeri completi delle carte di credito."
+                "Quando create un account Rediacc per utilizzare la nostra piattaforma, raccogliamo il vostro nome, indirizzo e-mail, nome dell'organizzazione e informazioni di fatturazione. Il trattamento dei pagamenti è gestito dal nostro processore di pagamenti terzo; non conserviamo i numeri completi delle carte di credito.",
+                "Insieme all'account conserviamo anche la data del primo accesso e, quando la registrazione è partita da un link che li conteneva, la sorgente, il mezzo e il nome della campagna di quel link (i parametri <code>utm_source</code>, <code>utm_medium</code> e <code>utm_campaign</code>). Li usiamo solo come conteggi, per vedere quante registrazioni verificano l'e-mail e iniziano a usare la piattaforma e quali campagne le portano; vengono conservati con l'account e cancellati insieme a esso."
               ],
               "title": "2.2 Dati dell'Account"
             },

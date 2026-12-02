@@ -551,7 +551,7 @@
         "title": "Küsimused?"
       },
       "hero": {
-        "effectiveDate": "Jõustumiskuupäev: 1. veebruar 2026",
+        "effectiveDate": "Jõustumiskuupäev: 2. detsember 2026",
         "title": "Kuidas me küpsiseid kasutame"
       },
       "meta": {
@@ -604,6 +604,12 @@
                 "<strong>Nimi:</strong> <code>rediacc_region</code><br><strong>Tüüp:</strong> Esimese osapoole brauseri kohalik salvestusruum, mitte küpsis, hädavajalik<br><strong>Kestus:</strong> Kuni teie brauseriandmete kustutamiseni<br><strong>Eesmärk:</strong> Jätab meelde teie valitud konto piirkonna (Euroopa, Ameerika Ühendriigid või Aasia ja Vaikse ookeani piirkond), et sisselogimislehel saaks selle eelvalida. See jääb teie brauserisse ja veebisait ei saada seda kunagi meie serveritesse."
               ],
               "title": "3.2 Piirkonna eelistus (kohalik salvestusruum)"
+            },
+            "visitAttribution": {
+              "content": [
+                "<strong>Nimed:</strong> <code>__pa_utm</code>, <code>__pa_referrer</code> ja <code>__pa_last_solution</code><br><strong>Tüüp:</strong> Esimese osapoole brauseri seansi salvestusruum, mitte küpsised<br><strong>Kestus:</strong> Kuni brauseri vahelehe sulgemiseni<br><strong>Eesmärk:</strong> Jätavad meelde ainult selle külastuse ajaks teid siia toonud lingi kampaaniaparameetrid (utm), välise lehe aadressi, kust tulite, ja viimati vaadatud lahenduse lehe. Need lisatakse selle külastuse ajal anonüümsetele analüütikasündmustele ja teie saadetud vormidele ning kampaaniaparameetrid liiguvad teiega sisselogimislehele, et registreerimise või päringu saaks seostada kampaaniaga või lehega, mis selleni viis. Neil pole tunnust ning neid ei ühendata kunagi eri külastuste vahel."
+              ],
+              "title": "3.3 Külastuse allikas (seansi salvestusruum)"
             }
           },
           "title": "3. Meie kasutatavad küpsised"
@@ -2557,7 +2563,7 @@
         "title": "Küsimused?"
       },
       "hero": {
-        "effectiveDate": "Jõustumiskuupäev: 26. november 2026",
+        "effectiveDate": "Jõustumiskuupäev: 2. detsember 2026",
         "title": "Meie privaatsuskohustus"
       },
       "meta": {
@@ -2636,7 +2642,8 @@
           "subsections": {
             "accountData": {
               "content": [
-                "Kui loote Rediacc konto platvormi kasutamiseks, kogume teie nime, e-posti aadressi, organisatsiooni nime ja arveldusandmeid. Maksete töötlemist teostab meie kolmanda osapoole maksetöötleja; me ei salvesta täielikke krediitkaardinumbreid."
+                "Kui loote Rediacc konto platvormi kasutamiseks, kogume teie nime, e-posti aadressi, organisatsiooni nime ja arveldusandmeid. Maksete töötlemist teostab meie kolmanda osapoole maksetöötleja; me ei salvesta täielikke krediitkaardinumbreid.",
+                "Kontoga koos salvestame ka selle esimese sisselogimise aja ning kui registreerimine algas lingilt, mis neid kandis, selle lingi kampaania allika, kanali ja nime (parameetrid <code>utm_source</code>, <code>utm_medium</code> ja <code>utm_campaign</code>). Kasutame neid ainult loendurina, et näha, mitu registreerunut kinnitab oma e-posti aadressi ja hakkab platvormi kasutama ning millised kampaaniad nad toovad; neid hoitakse koos kontoga ja kustutatakse koos sellega."
               ],
               "title": "2.2 Kontoandmed"
             },

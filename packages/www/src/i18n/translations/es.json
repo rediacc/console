@@ -560,7 +560,7 @@
         "title": "¿Preguntas?"
       },
       "hero": {
-        "effectiveDate": "Fecha de vigencia: 1 de febrero de 2026",
+        "effectiveDate": "Fecha de vigencia: 2 de diciembre de 2026",
         "title": "Cómo usamos las cookies"
       },
       "meta": {
@@ -611,6 +611,12 @@
                 "<strong>Nombre:</strong> <code>rediacc_region</code><br><strong>Tipo:</strong> Almacenamiento local del navegador de primera parte, no es una cookie, estrictamente necesario<br><strong>Duración:</strong> Hasta que borre los datos del navegador<br><strong>Propósito:</strong> Recuerda la región de cuenta que eligió (Europa, Estados Unidos o Asia-Pacífico) para que la página de inicio de sesión pueda preseleccionarla. Permanece en su navegador y el sitio web nunca la envía a nuestros servidores."
               ],
               "title": "3.2 Preferencia de región (almacenamiento local)"
+            },
+            "visitAttribution": {
+              "content": [
+                "<strong>Nombres:</strong> <code>__pa_utm</code>, <code>__pa_referrer</code> y <code>__pa_last_solution</code><br><strong>Tipo:</strong> Almacenamiento de sesión del navegador de primera parte, no son cookies<br><strong>Duración:</strong> Hasta que se cierre la pestaña del navegador<br><strong>Propósito:</strong> Recuerdan, solo durante la visita actual, los parámetros de campaña (utm) del enlace que le trajo hasta aquí, la dirección de la página externa de la que viene y la última página de solución que consultó. Se adjuntan a los eventos de analítica anónimos y a los formularios que envíe durante esa visita, y los parámetros de campaña le acompañan hasta la página de inicio de sesión, de modo que un registro o una solicitud pueda atribuirse a la campaña o la página que lo originó. No contienen ningún identificador y nunca se combinan entre visitas."
+              ],
+              "title": "3.3 Atribución de visitas (almacenamiento de sesión)"
             }
           },
           "title": "3. Cookies que utilizamos"
@@ -2564,7 +2570,7 @@
         "title": "¿Preguntas?"
       },
       "hero": {
-        "effectiveDate": "Fecha de entrada en vigor: 26 de noviembre de 2026",
+        "effectiveDate": "Fecha de entrada en vigor: 2 de diciembre de 2026",
         "title": "Nuestro compromiso de privacidad"
       },
       "meta": {
@@ -2641,7 +2647,8 @@
           "subsections": {
             "accountData": {
               "content": [
-                "Al crear una cuenta Rediacc, recopilamos su nombre, correo electrónico, nombre de la organización e información de facturación."
+                "Al crear una cuenta Rediacc, recopilamos su nombre, correo electrónico, nombre de la organización e información de facturación.",
+                "Junto con la cuenta también guardamos la fecha de su primer inicio de sesión y, cuando el registro comenzó desde un enlace que los incluía, el origen, el medio y el nombre de la campaña de ese enlace (sus parámetros <code>utm_source</code>, <code>utm_medium</code> y <code>utm_campaign</code>). Los usamos únicamente como recuentos, para saber cuántos registros verifican su correo electrónico y empiezan a usar la plataforma y qué campañas los traen; se conservan con la cuenta y se eliminan junto con ella."
               ],
               "title": "2.2 Datos de la cuenta"
             },

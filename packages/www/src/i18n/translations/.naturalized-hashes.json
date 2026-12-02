@@ -2436,7 +2436,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -2497,7 +2497,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "de": {
       "announcement.text": "6a7bf2ae",
@@ -4910,7 +4916,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -4971,7 +4977,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "es": {
       "announcement.text": "6a7bf2ae",
@@ -7382,7 +7394,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -7443,7 +7455,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "fr": {
       "announcement.text": "6a7bf2ae",
@@ -9856,7 +9874,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -9917,7 +9935,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "it": {
       "announcement.text": "6a7bf2ae",
@@ -12329,7 +12353,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -12390,7 +12414,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "pt": {
       "announcement.text": "6a7bf2ae",
@@ -14802,7 +14832,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -14863,7 +14893,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "ar": {
       "announcement.text": "6a7bf2ae",
@@ -17276,7 +17312,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -17337,7 +17373,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "ru": {
       "announcement.text": "6a7bf2ae",
@@ -19749,7 +19791,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -19810,7 +19852,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "zh": {
       "announcement.text": "6a7bf2ae",
@@ -22222,7 +22270,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -22283,7 +22331,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "ja": {
       "announcement.text": "6a7bf2ae",
@@ -24696,7 +24750,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -24757,7 +24811,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "ko": {
       "announcement.text": "6a7bf2ae",
@@ -27170,7 +27230,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -27231,7 +27291,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     },
     "et": {
       "announcement.text": "6a7bf2ae",
@@ -29643,7 +29709,7 @@
       "pages.dataProcessingAgreement.sections.details.items.6": "d776875e",
       "pages.dataProcessingAgreement.sections.details.items.7": "337c92e1",
       "pages.dataProcessingAgreement.sections.details.items.8": "d3e5d66b",
-      "pages.privacyPolicy.hero.effectiveDate": "1f47ef9c",
+      "pages.privacyPolicy.hero.effectiveDate": "48d936e5",
       "pages.privacyPolicy.sections.dataSharing.items.2": "1f7a3674",
       "pages.telemetryPolicy.hero.effectiveDate": "1f47ef9c",
       "pages.telemetryPolicy.sections.dataProcessing.items.3": "e8c14ab9",
@@ -29704,7 +29770,13 @@
       "pages.partners.leads.title": "2acf0560",
       "pages.partners.leads.body": "af88d4a7",
       "pages.partners.stance": "a576c71a",
-      "legal.consent.webUsNotice": "cdc89551"
+      "legal.consent.webUsNotice": "cdc89551",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.title": "9f4777ac",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.0": "3ed53e9c",
+      "pages.privacyPolicy.sections.informationWeCollect.subsections.accountData.content.1": "840c0f18",
+      "pages.cookiePolicy.hero.effectiveDate": "48d936e5",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.title": "9d3bb3ee",
+      "pages.cookiePolicy.sections.cookiesWeUse.subsections.visitAttribution.content.0": "af66a0a8"
     }
   }
 }

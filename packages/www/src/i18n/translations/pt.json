@@ -551,7 +551,7 @@
         "title": "Dúvidas?"
       },
       "hero": {
-        "effectiveDate": "Data de entrada em vigor: 1 de fevereiro de 2026",
+        "effectiveDate": "Data de entrada em vigor: 2 de dezembro de 2026",
         "title": "Como Utilizamos Cookies"
       },
       "meta": {
@@ -604,6 +604,12 @@
                 "<strong>Nome:</strong> <code>rediacc_region</code><br><strong>Tipo:</strong> Armazenamento local do navegador de primeira parte, não é um cookie, estritamente necessário<br><strong>Duração:</strong> Até limpar os dados do navegador<br><strong>Finalidade:</strong> Memoriza a região da conta que escolheu (Europa, Estados Unidos ou Ásia-Pacífico) para que a página de início de sessão a possa pré-selecionar. Permanece no seu navegador e nunca é enviada pelo sítio web para os nossos servidores."
               ],
               "title": "3.2 Preferência de região (armazenamento local)"
+            },
+            "visitAttribution": {
+              "content": [
+                "<strong>Nomes:</strong> <code>__pa_utm</code>, <code>__pa_referrer</code> e <code>__pa_last_solution</code><br><strong>Tipo:</strong> Armazenamento de sessão do navegador de primeira parte, não são cookies<br><strong>Duração:</strong> Até fechar o separador do navegador<br><strong>Finalidade:</strong> Memorizam, apenas durante a visita atual, os parâmetros de campanha (utm) da ligação que o trouxe até aqui, o endereço da página externa de onde veio e a última página de solução que consultou. São associados aos eventos de análise anónimos e aos formulários que enviar durante essa visita, e os parâmetros de campanha acompanham-no até à página de início de sessão, para que um registo ou um pedido possa ser atribuído à campanha ou à página que o originou. Não contêm qualquer identificador e nunca são combinados entre visitas."
+              ],
+              "title": "3.3 Atribuição de visitas (armazenamento de sessão)"
             }
           },
           "title": "3. Cookies que Utilizamos"
@@ -2563,7 +2569,7 @@
         "title": "Tem dúvidas?"
       },
       "hero": {
-        "effectiveDate": "Data de entrada em vigor: 26 de novembro de 2026",
+        "effectiveDate": "Data de entrada em vigor: 2 de dezembro de 2026",
         "title": "O Nosso Compromisso com a Privacidade"
       },
       "meta": {
@@ -2642,7 +2648,8 @@
           "subsections": {
             "accountData": {
               "content": [
-                "Quando cria uma conta Rediacc para utilizar a nossa plataforma, recolhemos o seu nome, endereço de correio eletrónico, nome da organização e dados de faturação. O processamento de pagamentos é efetuado pelo nosso processador de pagamentos terceiro; não armazenamos os números completos de cartões de crédito."
+                "Quando cria uma conta Rediacc para utilizar a nossa plataforma, recolhemos o seu nome, endereço de correio eletrónico, nome da organização e dados de faturação. O processamento de pagamentos é efetuado pelo nosso processador de pagamentos terceiro; não armazenamos os números completos de cartões de crédito.",
+                "Com a conta, guardamos também a data do primeiro início de sessão e, quando o registo começou a partir de uma ligação que os incluía, a origem, o meio e o nome da campanha dessa ligação (os parâmetros <code>utm_source</code>, <code>utm_medium</code> e <code>utm_campaign</code>). Utilizamo-los apenas como contagens, para ver quantos registos confirmam o correio eletrónico e começam a utilizar a plataforma e que campanhas os trazem; são conservados com a conta e eliminados juntamente com ela."
               ],
               "title": "2.2 Dados da Conta"
             },
