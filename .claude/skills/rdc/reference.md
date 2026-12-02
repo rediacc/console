@@ -137,6 +137,10 @@ List machines
 
 Scan SSH host keys for machines in the current config
 
+**Options:**
+
+- `--dry-run`: Show what would be done without making changes
+
 > MCP tool
 
 ### rdc machine setup <name>

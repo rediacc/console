@@ -308,6 +308,29 @@ export function keyBlobAlgorithm(base64Key: string): string {
   }
 }
 
+/** Host-key algorithms in the order a single identity fingerprint is chosen from a scan. */
+const IDENTITY_KEY_ORDER = [
+  'ssh-ed25519',
+  'ecdsa-sha2-nistp256',
+  'ecdsa-sha2-nistp384',
+  'ecdsa-sha2-nistp521',
+];
+
+/**
+ * The one fingerprint that stands for a machine's identity (PLAN-config-unlock-security Design F3):
+ * the ed25519 key's when the host offers one, else an ECDSA key's, else the first key's. Undefined
+ * when the known_hosts text holds no key. The account server records this fingerprint, and the
+ * console admin compares it before the scanned lines are written as `knownHosts`.
+ */
+export function identityFingerprint(knownHosts: string): string | undefined {
+  const entries = parseKnownHosts(knownHosts);
+  for (const type of IDENTITY_KEY_ORDER) {
+    const hit = entries.find((e) => e.type === type);
+    if (hit) return fingerprint(hit.key);
+  }
+  return entries[0] ? fingerprint(entries[0].key) : undefined;
+}
+
 /** Abbreviate a fingerprint for table output: `SHA256:abcd…wxyz`. */
 export function shortFingerprint(base64Key: string): string {
   const full = fingerprint(base64Key).slice('SHA256:'.length);

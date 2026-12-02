@@ -15,6 +15,7 @@ import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { accountServerFetch } from '../account/account-client.js';
 import { readRemoteMachineId } from '../account/license-machine.js';
+import { recordTrustedIdentity, SSH_IDENTITY_MISMATCH } from '../account/machine-identity.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
@@ -223,6 +224,11 @@ export async function createCloudMachine(
   try {
     const keyscan = await scanHostKeys(ipv4, sshPort);
     await configService.updateMachine(machineName, { knownHosts: keyscan });
+    // rdc created this VM and read its key on first contact: a trusted path, so the console needs no admin confirmation (PLAN-config-unlock-security Design F3).
+    const recorded = await recordTrustedIdentity(machineName, keyscan, 'rdc-provision');
+    if (recorded.kind === 'refused' && recorded.code === SSH_IDENTITY_MISMATCH) {
+      outputService.warn(`Machine identity for "${machineName}" not recorded: ${recorded.reason}`);
+    }
   } catch (error) {
     outputService.warn(
       `${t('commands.machine.scanKeys.noKeys', { name: machineName })}: ${error instanceof Error ? error.message : String(error)}`

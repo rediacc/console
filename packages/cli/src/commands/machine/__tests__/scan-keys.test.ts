@@ -118,3 +118,52 @@ describe('machine scan-keys exit status', () => {
     expect(h.exitCode).toBe(EXIT_CODES.NETWORK_ERROR);
   });
 });
+
+describe('machine scan-keys --dry-run', () => {
+  const ED = 'AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl';
+  const RSA = 'AAAAB3NzaC1yc2EAAAADAQABAAABAQC7';
+
+  beforeEach(() => {
+    h.machines = { good: { ip: '10.0.0.1', knownHosts: `10.0.0.1 ssh-rsa ${RSA}` } };
+    h.scan = (ip) => Promise.resolve(`${ip} ssh-rsa ${RSA}\n${ip} ssh-ed25519 ${ED}`);
+  });
+
+  it('prints the keys, the ed25519 identity fingerprint and the knownHosts lines, and writes nothing', async () => {
+    const { fingerprint } = await import('../../../utils/host-keys.js');
+    await run(['scan-keys', 'good', '--dry-run'], 'json');
+    expect(h.updated).toEqual([]);
+    expect(h.printed).toEqual([
+      {
+        name: 'good',
+        fingerprint: fingerprint(ED),
+        knownHosts: `10.0.0.1 ssh-rsa ${RSA}\n10.0.0.1 ssh-ed25519 ${ED}`,
+        keys: [
+          { type: 'ssh-rsa', fingerprint: fingerprint(RSA), change: 'unchanged' },
+          { type: 'ssh-ed25519', fingerprint: fingerprint(ED), change: 'pinned' },
+        ],
+      },
+    ]);
+  });
+
+  it('a failed dry-run scan still throws a NETWORK_ERROR', async () => {
+    h.scan = (ip) => Promise.reject(new HostKeyScanError(ip, 22, 'timeout', 'no answer'));
+    const err = (await run(['scan-keys', 'good', '--dry-run']).catch((e: unknown) => e)) as Error;
+    expect(err).toMatchObject({ code: 'NETWORK_ERROR' });
+    expect(h.updated).toEqual([]);
+  });
+
+  it('all machines: one report row per machine, failures as error rows, nothing written', async () => {
+    h.machines = { good: { ip: '10.0.0.1' }, bad: { ip: '10.0.0.2' } };
+    h.scan = (ip) =>
+      ip === '10.0.0.2'
+        ? Promise.reject(new HostKeyScanError(ip, 22, 'unreachable', 'refused'))
+        : Promise.resolve(`${ip} ssh-ed25519 ${ED}`);
+    await run(['scan-keys', '--dry-run'], 'json');
+    expect(h.updated).toEqual([]);
+    const rows = h.printed[0] as { name: string; ok?: boolean; fingerprint?: string }[];
+    expect(rows.map((r) => r.name)).toEqual(['good', 'bad']);
+    expect(rows[0]?.fingerprint).toMatch(/^SHA256:/);
+    expect(rows[1]).toMatchObject({ ok: false });
+    expect(h.exitCode).toBe(EXIT_CODES.NETWORK_ERROR);
+  });
+});

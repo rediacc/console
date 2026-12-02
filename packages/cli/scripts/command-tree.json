@@ -361,7 +361,14 @@
         {
           "name": "scan-keys",
           "descriptionKey": "commands.machine.scanKeys.descriptionShort",
-          "options": [],
+          "options": [
+            {
+              "flags": "--dry-run",
+              "descriptionKey": "options.dryRun",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
           "arguments": [
             {
               "name": "name",

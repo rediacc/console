@@ -18,7 +18,13 @@ import { ERROR_CODES } from '../../types/errors.js';
 import { EXIT_CODES, type OutputFormat } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { handleError } from '../../utils/errors.js';
-import { classifyKeyChange, scanHostKeys, shortFingerprint } from '../../utils/host-keys.js';
+import {
+  classifyKeyChange,
+  fingerprint,
+  identityFingerprint,
+  scanHostKeys,
+  shortFingerprint,
+} from '../../utils/host-keys.js';
 import { convergeAfterSetup } from './converge.js';
 import { reposOn, settleMachineRepos } from './provision.js';
 
@@ -113,6 +119,82 @@ async function scanSingleMachine(machineName: string): Promise<void> {
   }
   await configService.updateMachine(machineName, { knownHosts: keyscan });
   reportKeyChanges(machineName, previous, keyscan);
+}
+
+/**
+ * What a `--dry-run` scan read from one machine, written nowhere. `fingerprint` is the identity
+ * fingerprint the account server records (identityFingerprint); `knownHosts` the lines a confirming
+ * admin writes into the config; each key carries what a real scan would do to its pin.
+ */
+export interface HostKeyReport {
+  name: string;
+  fingerprint: string;
+  knownHosts: string;
+  keys: { type: string; fingerprint: string; change: 'pinned' | 'unchanged' | 'replaced' }[];
+}
+
+function hostKeyReport(name: string, previous: string, keyscan: string): HostKeyReport {
+  return {
+    name,
+    fingerprint: identityFingerprint(keyscan) ?? '',
+    knownHosts: keyscan,
+    keys: classifyKeyChange(previous, keyscan).map((c) => ({
+      type: c.type,
+      fingerprint: fingerprint(c.newKey),
+      change: c.kind,
+    })),
+  };
+}
+
+function printReportTable(report: HostKeyReport): void {
+  for (const key of report.keys) {
+    outputService.print(`${report.name}  ${key.type.padEnd(22)} ${key.fingerprint}  ${key.change}`);
+  }
+}
+
+/**
+ * `scan-keys <name> --dry-run`: read the host keys and print them with their fingerprints, leaving
+ * the config alone. The web console runs this through the executor (Design F3): the scan is a
+ * report a member sends to the account server, and an admin confirms the fingerprint before the
+ * lines are written.
+ */
+async function dryRunSingleMachine(machineName: string, format: OutputFormat): Promise<void> {
+  const machine = await configService.getLocalMachine(machineName);
+  let keyscan: string;
+  try {
+    keyscan = await scanHostKeys(machine.ip, machine.port ?? DEFAULTS.SSH.PORT);
+  } catch (error) {
+    throw new CliExitError(ERROR_CODES.NETWORK_ERROR, scanFailure(machineName, error), {
+      retryable: true,
+    });
+  }
+  const report = hostKeyReport(machineName, machine.knownHosts ?? '', keyscan);
+  if (format === 'table') printReportTable(report);
+  else outputService.print(report, format);
+}
+
+async function dryRunAllMachines(format: OutputFormat): Promise<void> {
+  const machines = await configService.listMachines();
+  const rows: (HostKeyReport | ScanKeysRow)[] = [];
+  const failed: string[] = [];
+  for (const m of machines) {
+    try {
+      const keyscan = await scanHostKeys(m.config.ip, m.config.port ?? DEFAULTS.SSH.PORT);
+      const report = hostKeyReport(m.name, m.config.knownHosts ?? '', keyscan);
+      if (format === 'table') printReportTable(report);
+      rows.push(report);
+    } catch (error) {
+      outputService.warn(scanFailure(m.name, error));
+      failed.push(scanFailure(m.name, error));
+      rows.push({
+        name: m.name,
+        ok: false,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  if (failed.length > 0) outputService.fail(EXIT_CODES.NETWORK_ERROR, failed.join('; '));
+  if (format !== 'table') outputService.print(rows, format);
 }
 
 /** The "could not scan" line with the scan's own reason appended. */
@@ -292,12 +374,16 @@ function registerScanKeys(machine: Command, program: Command): void {
     .argument('[name]', t('options.name'))
     .summary(t('commands.machine.scanKeys.descriptionShort'))
     .description(t('commands.machine.scanKeys.description'))
-    .action(async (name: string | undefined) => {
+    .option('--dry-run', t('options.dryRun'))
+    .action(async (name: string | undefined, options: { dryRun?: boolean }) => {
       try {
-        if (name) {
+        const format = program.opts().output as OutputFormat;
+        if (options.dryRun) {
+          await (name ? dryRunSingleMachine(name, format) : dryRunAllMachines(format));
+        } else if (name) {
           await scanSingleMachine(name);
         } else {
-          await scanAllMachines(program.opts().output as OutputFormat);
+          await scanAllMachines(format);
         }
       } catch (error) {
         handleError(error);

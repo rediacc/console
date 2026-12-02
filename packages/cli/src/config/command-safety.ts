@@ -291,6 +291,7 @@ export const COMMAND_PREVIEW: Readonly<Record<string, CommandPreview>> = {
   'machine converge': { flag: 'dry-run', polarity: 'opt-in' },
   'machine prune': { flag: 'dry-run', polarity: 'opt-in' },
   'machine repair': { flag: 'dry-run', polarity: 'opt-in' },
+  'machine scan-keys': { flag: 'dry-run', polarity: 'opt-in' },
   'repo admin orphan delete': { flag: 'dry-run', polarity: 'opt-in' },
   'repo admin ownership': { flag: 'dry-run', polarity: 'opt-in' },
   'repo delete': { flag: 'dry-run', polarity: 'opt-in' },

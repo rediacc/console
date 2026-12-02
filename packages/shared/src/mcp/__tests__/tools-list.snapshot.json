@@ -1609,6 +1609,10 @@
         "name": {
           "type": "string",
           "description": "Resource name"
+        },
+        "dry_run": {
+          "type": "boolean",
+          "description": "Show what would be done without making changes"
         }
       }
     },

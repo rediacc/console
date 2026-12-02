@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '5e6125b4f0abaaa3';
+export const CLI_CONTRACT_VERSION = '970d571111d365ee';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "5e6125b4f0abaaa3",
+  "version": "970d571111d365ee",
   "languages": [
     "ar",
     "de",
@@ -9426,7 +9426,23 @@ export const CLI_CONTRACT: CliContract = {
       "summaryKey": "commands.machine.scanKeys.descriptionShort",
       "summary": "Scan SSH host keys for machines in the current config",
       "severity": "none",
-      "options": [],
+      "preview": {
+        "flag": "dry-run",
+        "polarity": "opt-in"
+      },
+      "options": [
+        {
+          "flags": "--dry-run",
+          "long": "dry-run",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.dryRun",
+          "label": "Show what would be done without making changes"
+        }
+      ],
       "positionals": [
         {
           "name": "name",

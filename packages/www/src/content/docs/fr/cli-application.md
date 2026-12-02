@@ -7,7 +7,7 @@ order: 2
 language: fr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/fr/cli.json
-sourceHash: "79aa975868756039"
+sourceHash: "ae15889d17879dce"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -880,8 +880,13 @@ rdc machine restart-services <name> [options]
 {{t:cli.commands.machine.scanKeys.description}}
 
 ```bash
-rdc machine scan-keys [name]
+rdc machine scan-keys [name] [options]
 ```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--dry-run` | {{t:cli.options.dryRun}} | {{t:cli.docs.optionLabels.no}} | - |
+
 
 <a id="cli-local-machine-setup"></a>
 ### 3.13 setup

@@ -144,9 +144,9 @@ describe('command safety table', () => {
     expect(COMMAND_PREVIEW['plan retire']).toEqual({ flag: 'apply', polarity: 'default' });
   });
 
-  it('previews every --dry-run command: 22 opt-in rows plus repo gc, repo prune and plan retire', () => {
-    expect(Object.keys(COMMAND_PREVIEW).length).toBe(25);
-    expect(COMMANDS.filter((c) => c.longs.includes('dry-run')).length).toBe(22);
+  it('previews every --dry-run command: 23 opt-in rows plus repo gc, repo prune and plan retire', () => {
+    expect(Object.keys(COMMAND_PREVIEW).length).toBe(26);
+    expect(COMMANDS.filter((c) => c.longs.includes('dry-run')).length).toBe(23);
     expect(dryRunProblems(COMMANDS, COMMAND_PREVIEW)).toEqual([]);
     // Controls: a dropped row and a wrong-polarity row are each named.
     const dry = COMMANDS.find((c) => c.longs.includes('dry-run'))?.pathKey ?? '';
