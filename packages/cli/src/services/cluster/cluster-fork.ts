@@ -35,6 +35,12 @@ import {
   resolveK8sMembers,
   serverUrl,
 } from './cluster-kube.js';
+import {
+  captureDatastoreRecord,
+  detectCrossSite,
+  runCrossSite,
+  verifyDatastoreRegistered,
+} from './cluster-migrate-cross-site.js';
 import { describeMigrateAttachFailure, type RollbackState } from './cluster-migrate-messages.js';
 
 export interface ForkClusterOptions {
@@ -499,11 +505,9 @@ export interface MigrateClusterOptions {
  * Node-to-node moves inside one Ceph reach stop being "migrate" and become this
  * failover; today's backup_push block transfer disappears for this case.
  *
- * Cross-site migrate (different Ceph reach: rbd-mirror / iterated export-diff
- * between separate ceph clusters, or ceph→local) needs a datastore-level transfer
- * transport that is NOT a landed primitive (the old backup_push was repo-image
- * level, from the pre-anchor model), it is a documented P3 follow-up; this path
- * refuses cleanly rather than do a half-correct transfer.
+ * A dest machine in a cluster whose Ceph fsid differs from the source's is routed to
+ * the cross-site arm (cluster-migrate-cross-site.ts: a host-relayed rbd stream per
+ * datastore); the same fsid keeps this remap. A local-tier source refuses cleanly.
  */
 export async function migrateCluster(
   clusterName: string,
@@ -519,14 +523,35 @@ export async function migrateCluster(
   if (resolveControlDsBackend(source, {}) !== 'ceph') {
     throw new Error(
       `cluster migrate "${clusterName}" currently supports the in-Ceph fenced remap only ` +
-        `(ceph-backed control datastore). Cross-site / local-tier cluster migrate (datastore ` +
-        `transfer via rbd-mirror or export-diff) is a P3 follow-up.`
+        `(ceph-backed control datastore). Local-tier cluster migrate is a P3 follow-up.`
     );
   }
 
   const destMachine = await configService.getLocalMachine(options.to);
   const controlDs = controlDatastore(clusterName);
   const controlDsMount = controlDatastoreMount(clusterName);
+
+  // Route by fact: a different Ceph fsid on the dest's cluster is the cross-site arm.
+  const crossSite = await detectCrossSite(
+    clusterName,
+    source.pools.filter((p) => p.role === 'ceph'),
+    options.to,
+    destMachine
+  );
+  if (crossSite) {
+    await runCrossSite({
+      clusterName,
+      control,
+      options,
+      destMachine,
+      crossSite,
+      controlDs,
+      controlDsMount,
+      listDatastores: listClusterCephDatastores,
+      healthGate: clusterHealthGate,
+    });
+    return;
+  }
 
   outputService.info(
     `Migrate "${clusterName}" -> "${options.to}" (in-Ceph fenced remap, zero copy)...`
@@ -653,49 +678,6 @@ export async function migrateCluster(
     `Cluster "${clusterName}" migrated to "${options.to}" (zero-copy in-Ceph remap). ` +
       `Cutover downtime: ${(downtimeMs / 1000).toFixed(1)}s.`
   );
-}
-
-/**
- * Capture a datastore's full registry record (base64 of its JSON) from
- * `datastore_list` on a machine, the migrate record-ferry (finding #18), mirroring
- * how the fork path ferries `datastore fork --json`. The list emits each row as the
- * flattened Record plus its `name`, so the captured object carries the ceph
- * pool/image + cluster backref the dest needs to reconstruct the row.
- */
-async function captureDatastoreRecord(
-  machineName: string,
-  name: string,
-  debug?: boolean
-): Promise<string> {
-  const res = await dispatch('datastore_list', machineName, {}, { debug, capture: true });
-  const records = parseCapturedJson<Record<string, unknown>[]>(res.stdout);
-  const rec = records.find((r) => r.name === name);
-  if (!rec) {
-    throw new Error(
-      `Datastore "${name}" is not registered on ${machineName}; cannot migrate its cluster.`
-    );
-  }
-  return Buffer.from(JSON.stringify(rec)).toString('base64');
-}
-
-/**
- * Post-adopt gate: confirm a datastore name is now in a machine's registry. Runs
- * BEFORE the source is downed, so a registry miss aborts cleanly with the source
- * still serving (finding #18: the failure can never strand a downed source).
- */
-async function verifyDatastoreRegistered(
-  machineName: string,
-  name: string,
-  debug?: boolean
-): Promise<void> {
-  const res = await dispatch('datastore_list', machineName, {}, { debug, capture: true });
-  const records = parseCapturedJson<{ name: string }[]>(res.stdout);
-  if (!records.some((r) => r.name === name)) {
-    throw new Error(
-      `Migrate pre-flight failed: after adopt, "${name}" is still not registered on ${machineName}. ` +
-        `Refusing to down the source. Nothing destructive has happened.`
-    );
-  }
 }
 
 /**
