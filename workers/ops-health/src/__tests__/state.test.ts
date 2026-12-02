@@ -23,6 +23,8 @@ interface World {
   routineStatus: number;
   sesStatus: number;
   sesBody: string;
+  /** Refuse only the [EMERGENCY] mail with a 400. */
+  sesFailEmergency?: boolean;
   mails: Array<{ subject: string; to: string[]; text: string; from: string }>;
 }
 
@@ -42,6 +44,9 @@ function fetchFor(w: World) {
     if (url.hostname.startsWith('email.')) {
       if (w.sesStatus !== 200) return new Response(w.sesBody, { status: w.sesStatus });
       const payload = JSON.parse(String(init?.body));
+      if (w.sesFailEmergency && payload.Content.Simple.Subject.Data.startsWith('[EMERGENCY]')) {
+        return new Response('{"message":"emergency refused"}', { status: 400 });
+      }
       w.mails.push({
         subject: payload.Content.Simple.Subject.Data,
         to: payload.Destination.ToAddresses,
@@ -73,6 +78,7 @@ interface StatusBody {
   ingest: { source: string; state: string }[];
   mail_log: { message_id: string; kind: string }[];
   last_mail_error: { detail: string } | null;
+  mail_errors?: Record<string, { detail: string }>;
   deploy: { code_sha: string | null; secret_digests: Record<string, string> };
 }
 
@@ -502,6 +508,31 @@ describe('D-mail alert classes', () => {
     expect(w.mails).toHaveLength(1);
     expect(w.mails[0].subject).toBe('[EMERGENCY] 1 red, 0 recovered');
     expect(w.mails[0].text).not.toContain('routine-a');
+  });
+
+  it('a failed emergency send is not erased by the same run\'s successful daily digest', async () => {
+    const { env } = harness({ OPS_HEALTH_TARGETS: MIXED_TARGETS });
+    const w = world();
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const day = Date.parse('2026-11-10T00:00:00.000Z');
+    await cron(env, w, day + HOUR);
+    w.routineStatus = 500;
+    w.appStatus = 500;
+    w.sesFailEmergency = true;
+    await cron(env, w, day + 2 * HOUR);
+    await cron(env, w, day + 3 * HOUR);
+    await cron(env, w, day + 6 * HOUR); // emergency refused, daily digest sent
+    expect(w.mails.map((m) => m.subject)).toEqual(['[rediacc ops] daily digest: 2 red, 0 recovered']);
+    const s = await status(env, day + 7 * HOUR, 'read-token', '?mail=1');
+    expect(s.body.mail_errors?.alert?.detail).toContain('emergency refused');
+    expect(s.body.mail_errors?.daily).toBeUndefined();
+    expect(s.body.last_mail_error?.detail).toContain('emergency refused');
+    w.sesFailEmergency = false;
+    await cron(env, w, day + 8 * HOUR); // the emergency send succeeds and clears only its own class
+    const ok = await status(env, day + 9 * HOUR, 'read-token', '?mail=1');
+    expect(ok.body.mail_errors?.alert).toBeUndefined();
+    expect(ok.body.last_mail_error).toBeNull();
+    errors.mockRestore();
   });
 
   it('a routine red after the day digest waited on no mail waits for the next day, not the next run', async () => {
