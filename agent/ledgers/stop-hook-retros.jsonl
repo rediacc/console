@@ -55,3 +55,6 @@
 {"at": "2026-11-25T01:59:40Z", "band": "early", "epoch": 2, "ev": "ordered", "from_off": 1747609620, "session": "d778be9d", "state_md_at": "2026-11-25T01:59:39Z", "threshold": 967000, "to_off": 1918359412, "transcript": "/home/developer/.claude/projects/-home-developer-console/d778be9d-a8e6-4b88-a419-e8a03e7e9888.jsonl", "usage": 776870}
 {"at": "2026-11-25T01:59:47Z", "band": "early", "ev": "tracked", "item": "deda0678", "session": "d778be9d"}
 {"at": "2026-11-25T02:33:54Z", "band": "early", "ev": "saved", "item": "deda0678", "plan": "agent/plans/PLAN-stop-hook-retro-20261125.md", "session": "d778be9d", "tasks_open": 6, "tasks_total": 6}
+{"at": "2026-12-02T02:00:52Z", "band": "late", "ev": "rearmed", "session": "d778be9d"}
+{"at": "2026-12-02T02:00:52Z", "band": "late", "epoch": 22, "ev": "ordered", "from_off": 1918359412, "session": "d778be9d", "state_md_at": "2026-12-02T02:00:50Z", "threshold": 967000, "to_off": 2248460275, "transcript": "/home/developer/.claude/projects/-home-developer-console/d778be9d-a8e6-4b88-a419-e8a03e7e9888.jsonl", "usage": 950139}
+{"at": "2026-12-02T02:01:51Z", "band": "late", "ev": "tracked", "item": "25361ac0", "session": "d778be9d"}

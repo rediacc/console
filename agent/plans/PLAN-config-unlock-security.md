@@ -353,24 +353,32 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 - [x] AP4 [writer] Relay: console.ts and console-ai.ts forward sealed bodies unread, keep only the clear path key for severity, and issue the attestation of Design E3. Ships in the same release as E7.
   Accept: `(cd private/account && npx vitest run tests/integration/console-action-approval.test.ts tests/integration/console-sealed-relay.test.ts)` rc 0
     (ticked) 2026-12-02T00:41:20Z by d778be9d: AP4 landed 9611983df1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
-- [ ] E9V [writer] Slices and envelope v5 (Design E4-E5): the slice map from contract path keys, per-leaf key derivation, envelope v5 read and write (v4 refused: clean break).
+- [x] E9V [writer] Slices and envelope v5 (Design E4-E5): the slice map from contract path keys, per-leaf key derivation, envelope v5 read and write (v4 refused: clean break).
   Tests: a slice opens only its leaves, a leaf key opens no sibling. Accept: `(cd packages/shared && npx vitest run src/config-crypto src/config-slices)` rc 0
-- [ ] E8 [writer] Browser slices and write-back: an interactive run seals only its slice; the browser applies the executor's sealed write intents and pushes with compare-and-swap.
+    (ticked) 2026-12-02T03:46:26Z by d778be9d: E9V: landed commit:6b534293b7, verified on the landed tree (shared config-crypto+slices 331 passed, account config 653 passed); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
+- [x] E8 [writer] Browser slices and write-back: an interactive run seals only its slice; the browser applies the executor's sealed write intents and pushes with compare-and-swap.
   Accept: `(cd private/account/web && npx vitest run src/lib/config-session/__tests__)` rc 0
-- [ ] E12 [writer] Executor emits sealed write intents instead of writing config (container-config.ts), and runs unattended work only on a slice sealed to its identity with an unexpired expiry.
+    (ticked) 2026-12-02T03:46:28Z by d778be9d: E8: landed commit:be81670fcb, verified on the landed tree (web config-session 50 passed, cli serve/executor/ai/adapters 1934 passed); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
+- [x] E12 [writer] Executor emits sealed write intents instead of writing config (container-config.ts), and runs unattended work only on a slice sealed to its identity with an unexpired expiry.
   Accept: `(cd packages/cli && npx vitest run src/services/serve src/services/executor)` rc 0
-- [ ] E10 [writer] Server for unattended slices and leaf-key agent grants (Design E6-E7): `executor-slices.ts` (list, approve, revoke) and agent-grant.service.ts on leaf-key wraps, with the S/serverSecret split (agent-grant.ts:7-16) retired.
+    (ticked) 2026-12-02T03:46:32Z by d778be9d: E12: landed commit:be81670fcb, verified on the landed tree (cli serve+executor 1293 then 1934 passed, both clauses landed); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
+- [x] E10 [writer] Server for unattended slices and leaf-key agent grants (Design E6-E7): `executor-slices.ts` (list, approve, revoke) and agent-grant.service.ts on leaf-key wraps, with the S/serverSecret split (agent-grant.ts:7-16) retired.
   Accept: `(cd private/account && npx vitest run tests/integration/executor-slices.test.ts tests/integration/agent-grant*.test.ts)` rc 0
-- [ ] E11 [writer] AgentGrants.tsx and the unattended-slice approval list on leaf keys.
+    (ticked) 2026-12-02T03:46:29Z by d778be9d: E10: landed commit:2e400f52cb, verified on the landed tree (account slices/grants/unattended/key-change/retention 178 passed); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
+- [x] E11 [writer] AgentGrants.tsx and the unattended-slice approval list on leaf keys.
   Accept: `(cd private/account/web && npx vitest run src/pages/__tests__/AgentGrants.test.tsx)` rc 0
+    (ticked) 2026-12-02T03:46:30Z by d778be9d: E11: landed commit:2e400f52cb, verified on the landed tree (web agent-grants+config-session 50 passed); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
 - [x] E13 [writer] renet machine-side schedules (Design E8): `renet schedule` holds each job's repo password sealed to the machine key and runs it with no server round-trip.
   Accept: `(cd private/renet && go test ./pkg/schedule/... ./cmd/renet/...)` rc 0 and `npm run vm:check -- --changed` VERIFIED
     (ticked) 2026-12-02T00:41:33Z by d778be9d: E13 landed cc1aedceb1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
-- [ ] I4 [writer] Copy for phase 4 (slices, unattended approvals, the claim panel) in en and 12 locales. Accept: `npm run check:i18n` rc 0
-- [ ] H5 [writer] `TrustClaim.tsx`: the two-tier claim panel in console settings and on the executor picker (Design H), after E8 and E12 land.
+- [x] I4 [writer] Copy for phase 4 (slices, unattended approvals, the claim panel) in en and 12 locales. Accept: `npm run check:i18n` rc 0
+    (ticked) 2026-12-02T03:46:38Z by d778be9d: I4: landed commit:bfe934b2ad, verified on the landed tree (13 locales, check:i18n rc=0); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
+- [x] H5 [writer] `TrustClaim.tsx`: the two-tier claim panel in console settings and on the executor picker (Design H), after E8 and E12 land.
   Accept: `(cd private/account/web && npx vitest run src/components/console/__tests__/TrustClaim.test.tsx)` rc 0
-- [ ] H4 [writer] DESIGN-CONFIG-STORAGE.md sealed channel, slices, leaf keys, unattended slices and agent grants match E2-E9 as built, present tense.
+    (ticked) 2026-12-02T03:46:35Z by d778be9d: H5: landed commit:bfe934b2ad, verified on the landed tree (web agent-grants/trust/lib/pages 1199 passed); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
+- [x] H4 [writer] DESIGN-CONFIG-STORAGE.md sealed channel, slices, leaf keys, unattended slices and agent grants match E2-E9 as built, present tense.
   Accept: `.ci/scripts/quality/check_prose_style.py check docs/DESIGN-CONFIG-STORAGE.md` rc 0 and `! grep -nEi 'previously|used to|no longer|formerly|until (phase|box)|will be' docs/DESIGN-CONFIG-STORAGE.md` rc 0
+    (ticked) 2026-12-02T03:46:37Z by d778be9d: H4: landed commit:bfe934b2ad, verified on the landed tree (DESIGN and SECURITY config-storage docs, prose check rc=0); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
 
 ### Phase 5: machine access
 
@@ -390,8 +398,9 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
     (ticked) 2026-12-02T00:41:29Z by d778be9d: F4 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [x] F5 [writer] Machine identity route in KS: the executor scan result and the admin confirmation write; automatic record over a trusted path. Accept: `(cd private/account && npx vitest run tests/integration/ssh-pass.test.ts)` rc 0
     (ticked) 2026-12-02T00:41:30Z by d778be9d: F5 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
-- [ ] F6 [writer] `IdentityBadge.tsx`: the "identity not recorded" badge and fix button.
+- [x] F6 [writer] `IdentityBadge.tsx`: the "identity not recorded" badge and fix button.
   Accept: `(cd private/account/web && npx vitest run src/components/machines/__tests__/IdentityBadge.test.tsx)` rc 0
+    (ticked) 2026-12-02T03:46:34Z by d778be9d: F6: landed commit:504c8f2ffb, verified on the landed tree (web machines+console 220 passed, check:ci-cli-contract rc=0); HEAD commit:808614bce4 DEPS-WAIVED: dependency boxes landed in the same wave on this branch
 - [ ] F7 [lead] Re-enroll the few machines by hand: install the authority line with F3, confirm certificate login, record each host key, then delete `credentials.ssh.privateKey` from every config (shared and bench company stores) through an unlocked CLI.
   Accept: a local CLI count over each unlocked config shows zero `privateKey` fields
 - [x] H6 [writer] SECURITY-CONFIG-STORAGE.md SSH section matches F1-F5 as built (passes, cut-off reach, the offline-machine window), present tense.
