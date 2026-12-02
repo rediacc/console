@@ -38,6 +38,7 @@ const BEARER_ROUTES: ReadonlySet<string> = new Set([
   `POST ${API}/console/runs/events`,
   `POST ${API}/console/ai/messages`,
   `POST ${API}/console/ai/usage`,
+  `POST ${API}/agent-grant-intents`,
 ]);
 
 /** One executor account route: the method, the full path pattern under `/account/api/v1/proxy/account/`, and the exact query names admitted (each at most once; empty admits no query). */

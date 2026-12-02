@@ -65,6 +65,7 @@ function executorPaths(): string[] {
 
 /** The executor-bearer calls: the placeholder leaves as the issued token. */
 const BEARER = [
+  '/agent-grant-intents',
   '/configs/agent-session',
   '/configs/executor-grant',
   '/configs/executor-token',
