@@ -163,6 +163,10 @@ function repointed(local: RdcConfig, pointer: RemoteConfig, configName: string):
  * (commands/config-remote-reenroll.ts) changes the device's key id, and the pointer and the
  * content it opened must land together.
  *
+ * `discardSealed` is the key-loss recovery (services/config/seal-recovery.ts): the local file's sealed
+ * leaves are dropped instead of opened, and the pulled copy supplies every one of them (no sealed
+ * pointer is device-local, so nothing is lost), sealed under a new key.
+ *
  * Returns the merged PLAINTEXT document, exactly what the cache now holds, so an in-memory
  * reader sees the same device-local pointers and merged `state` the file does.
  */
@@ -170,14 +174,19 @@ export async function writeRemoteCache(
   configName: string,
   pulled: RdcConfig,
   version: number,
-  pointer?: RemoteConfig
+  pointer?: RemoteConfig,
+  opts: { discardSealed?: boolean } = {}
 ): Promise<RdcConfig> {
   let merged: RdcConfig | undefined;
-  await configFileStorage.updateCache(configName, (local) => {
-    const base = pointer ? repointed(local, pointer, configName) : local;
-    merged = mergeRemoteIntoCache(base, pulled, version);
-    return merged;
-  });
+  await configFileStorage.updateCache(
+    configName,
+    (local) => {
+      const base = pointer ? repointed(local, pointer, configName) : local;
+      merged = mergeRemoteIntoCache(base, pulled, version);
+      return merged;
+    },
+    opts
+  );
   if (!merged) throw new Error(`Config "${configName}" cache write did not run its merge`);
   return merged;
 }

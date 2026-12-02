@@ -340,3 +340,18 @@ export async function decryptConfigFields(
 
   return { ...result, encryption: { ...encryption, encryptedFields: {} } };
 }
+
+/**
+ * The at-rest view of a sealed config with every sealed leaf dropped (D7): the stubs `injectEncryptedStubs`
+ * put in the tree are removed and `encryptedFields` is emptied, so nothing in it needs the lost key. The mode
+ * and the seal parameters stay (a stacked config keeps its password and kdf salt). Not sealed: unchanged.
+ */
+export function discardSealedFields(config: RdcConfig): RdcConfig {
+  const encryption = config.encryption;
+  if (!encryption || !isSealed(config)) return config;
+  let result: RdcConfig = config;
+  for (const pointer of Object.keys(encryption.encryptedFields ?? {})) {
+    result = setByPointer(result, pointer, undefined) as RdcConfig;
+  }
+  return { ...result, encryption: { ...encryption, encryptedFields: {} } };
+}

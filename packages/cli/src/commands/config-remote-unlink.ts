@@ -185,14 +185,20 @@ export async function disableLocal(configName: string, opts: { yes?: boolean }):
     return;
   }
 
+  const { unsealForLocal, releaseSealKey } = await import('../services/config/seal-recovery.js');
+  let released: string | undefined;
   await configFileStorage.update(configName, (cache) => {
     if (!hasRemoteConfig(cache)) {
       throw new ValidationError(t('commands.vault.disable.notEnabled'));
     }
     const unlinked: RdcConfig = { ...cache };
     delete unlinked.remote;
-    return unlinked;
+    // Unsealed in the same write (D10); the keyring entry goes once the write has landed.
+    const unsealed = unsealForLocal(unlinked);
+    released = unsealed.released;
+    return unsealed.config;
   });
+  await releaseSealKey(configName, released);
 
   const { remoteTokenStorage } = await import('../adapters/remote-token-storage.js');
   await remoteTokenStorage.delete(configName);

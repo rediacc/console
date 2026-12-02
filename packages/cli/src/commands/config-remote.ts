@@ -81,11 +81,17 @@ async function disableRemote(configName: string): Promise<void> {
   // `defaults.language` comes from the store like the rest of `defaults` (operator ruling D3, all synced): a remote config
   // holds no device-only language, so preferring the local copy here only brought back a stale cached value.
   const { overlayDeviceLocal } = await import('../services/config/remote-cache.js');
+  const { unsealForLocal, releaseSealKey } = await import('../services/config/seal-recovery.js');
+  let released: string | undefined;
   await configFileStorage.update(configName, (local) => {
     const restored: RdcConfig = overlayDeviceLocal(fullConfig, local);
     delete restored.remote;
-    return restored;
+    // The config leaves its store: it is unsealed in this same write (D10), and its keyring entry goes once the write has landed.
+    const unsealed = unsealForLocal(restored);
+    released = unsealed.released;
+    return unsealed.config;
   });
+  await releaseSealKey(configName, released);
 
   // Clean up credentials. The slot secret belongs to the (store, user) enrollment, which another local config may
   // share: it goes only when no other config names it (F17 sibling).

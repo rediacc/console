@@ -11,7 +11,9 @@ import {
   type RdcConfig,
   RdcConfigSchema,
   runMigrations,
+  SEAL_KEYRING_ID,
   stringifyConfig,
+  usesKeyring,
   usesMasterPassword,
 } from '@rediacc/shared/config-schema';
 import { getConfigDir } from '@rediacc/shared/paths';
@@ -22,6 +24,7 @@ import { currentRequestConfig } from '../services/core/request-context.js';
 import { parseJsonText } from '../utils/json-text.js';
 import {
   decryptConfigFields,
+  discardSealedFields,
   encryptConfigFields,
   injectEncryptedStubs,
 } from './config-field-crypto.js';
@@ -36,13 +39,22 @@ import {
   upgradeVerifier,
   writeScoped,
 } from './config-file-ops.js';
-import { dropKey, SealKeyLostError } from './config-seal-key.js';
+import { dropKey, mintKey, SealKeyLostError } from './config-seal-key.js';
 import { nodeCryptoProvider } from './crypto.js';
 
 export { resetFileStoreRefusalNotice } from './config-file-ops.js';
 
 const CONFIG_DIR = getConfigDir();
 const DEFAULT_CONFIG_NAME = 'rediacc';
+
+/** Delete `path`, tolerating its absence. */
+async function removeIfPresent(path: string): Promise<void> {
+  try {
+    await fs.unlink(path);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+}
 
 /**
  * Called when a sealed config's keyring key is lost (D7): services/config/seal-recovery.ts pulls the
@@ -430,10 +442,13 @@ export class ConfigFileStorage {
     name: string,
     updater: (config: RdcConfig) => RdcConfig,
     bumpVersion: boolean,
-    opts: { createIfMissing?: boolean } = {}
+    opts: { createIfMissing?: boolean; discardSealed?: boolean } = {}
   ): Promise<RdcConfig> {
     const scoped = currentRequestConfig();
     if (scoped) return writeScoped(scoped, updater, bumpVersion ? 'spec' : 'state');
+    if (opts.discardSealed) {
+      return this.withLock(name, () => this.rekeyedWrite(name, updater, bumpVersion), opts);
+    }
     return this.withLock(
       name,
       () =>
@@ -447,6 +462,43 @@ export class ConfigFileStorage {
         }),
       opts
     );
+  }
+
+  /**
+   * The write that recovers a lost seal key (D7): the sealed leaves of the at-rest file are dropped
+   * instead of opened, the updater supplies their replacements (a pull), and the result is sealed under
+   * a freshly minted key. The new key is stored before the rename, deleted when the write does not land,
+   * and the old entry is deleted once it has. A stacked config keeps its password and kdf salt.
+   */
+  private async rekeyedWrite(
+    name: string,
+    updater: (config: RdcConfig) => RdcConfig,
+    bumpVersion: boolean
+  ): Promise<RdcConfig> {
+    this.cache.delete(name);
+    const raw = await this.loadUnlocked(name);
+    const updated = updater(discardSealedFields(raw));
+    const previousKey = raw.encryption?.keyringId;
+    if (!usesKeyring(raw.encryption?.mode)) {
+      await this.saveUnlocked(updated, name, bumpVersion);
+      return this.cache.get(name)!;
+    }
+    const keyringId = await mintKey();
+    try {
+      await this.saveUnlocked(
+        {
+          ...updated,
+          encryption: { ...updated.encryption, mode: raw.encryption!.mode, keyringId },
+        },
+        name,
+        bumpVersion
+      );
+    } catch (error) {
+      await dropKey(keyringId).catch(() => undefined);
+      throw error;
+    }
+    if (previousKey) await dropKey(previousKey).catch(() => undefined);
+    return this.cache.get(name)!;
   }
 
   /**
@@ -502,8 +554,15 @@ export class ConfigFileStorage {
    * copy, not declared intent). Same contract as updateState: never bumps the
    * version counter, never resurrects a deleted config, a cache refresh
    * racing a `config delete` must not bring the file back from the dead.
+   *
+   * `discardSealed` is the key-loss recovery (D7): the sealed leaves are dropped instead of opened, the
+   * updater supplies them from a pull, and the result is sealed under a new key.
    */
-  async updateCache(name: string, updater: (config: RdcConfig) => RdcConfig): Promise<RdcConfig> {
+  async updateCache(
+    name: string,
+    updater: (config: RdcConfig) => RdcConfig,
+    opts: { discardSealed?: boolean } = {}
+  ): Promise<RdcConfig> {
     const scoped = currentRequestConfig();
     if (scoped) return writeScoped(scoped, updater, 'cache');
     try {
@@ -511,7 +570,7 @@ export class ConfigFileStorage {
     } catch {
       throw new Error(`Config "${name}" does not exist; refusing to create it for a cache write`);
     }
-    return this.mutate(name, updater, false, { createIfMissing: false });
+    return this.mutate(name, updater, false, { createIfMissing: false, ...opts });
   }
 
   /**
@@ -590,6 +649,7 @@ export class ConfigFileStorage {
       throw new Error('Cannot delete the default config "rediacc"');
     }
     const configPath = this.getPath(name);
+    const sealKey = await this.sealKeyOf(name);
     try {
       await fs.unlink(configPath);
     } catch (error) {
@@ -598,21 +658,21 @@ export class ConfigFileStorage {
       }
       throw new Error(`Config "${name}" not found`);
     }
+    // The file that named the seal key is gone, so the key is dead weight in the keyring (D10).
+    if (sealKey) await dropKey(sealKey).catch(() => undefined);
     // The config file is gone: the cache entry goes with it even when a later unlink fails.
     this.cache.delete(name);
+    await removeIfPresent(this.getBackupPath(name));
+    await removeIfPresent(getSubscriptionTokenFile(name, this.configDir));
+  }
+
+  /** The `keyringId` the config file names, read without touching secure storage; undefined when unsealed or unreadable. */
+  private async sealKeyOf(name: string): Promise<string | undefined> {
     try {
-      await fs.unlink(this.getBackupPath(name));
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-        throw error;
-      }
-    }
-    try {
-      await fs.unlink(getSubscriptionTokenFile(name, this.configDir));
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
-        throw error;
-      }
+      const keyringId = (await this.loadUnlocked(name)).encryption?.keyringId;
+      return keyringId && SEAL_KEYRING_ID.test(keyringId) ? keyringId : undefined;
+    } catch {
+      return undefined;
     }
   }
 

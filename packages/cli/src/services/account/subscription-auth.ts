@@ -234,6 +234,22 @@ export function saveStoredSubscriptionToken(token: StoredSubscriptionToken): voi
   writeFileSync(tokenFile, JSON.stringify(stored, null, 2), { mode: 0o600 });
 }
 
+/** True when config `configName` has an api-token file whose token is sealed under seal key `keyringId`. */
+export function hasApiTokenSealedUnder(
+  configName: string,
+  keyringId: string,
+  configDir?: string
+): boolean {
+  try {
+    const file = parseJsonText(
+      readFileSync(getSubscriptionTokenFile(configName, configDir), 'utf-8')
+    ) as StoredTokenFile;
+    return file.sealed !== undefined && file.keyringId === keyringId;
+  } catch {
+    return false;
+  }
+}
+
 export function deleteStoredSubscriptionToken(): void {
   const tokenFile = getSubscriptionTokenFile();
   try {
