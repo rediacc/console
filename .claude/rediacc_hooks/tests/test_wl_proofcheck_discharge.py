@@ -319,6 +319,16 @@ def test_only_git_show_reads_a_scope_path(tmp_path):
     path = "packages/www/public/search-index.json"
     for command in (f"git grep show HEAD~1:{path}", f"git log show HEAD~1:{path}"):
         assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is False
-    # CONTROL: git show, also behind global options, still reads it.
-    for command in (f"git show HEAD~1:{path}", f"git -C . show HEAD~1:{path}"):
+    # Another tree or git dir is not this repository.
+    for command in (
+        f"git -C /tmp/other show HEAD~1:{path}",
+        f"git --git-dir=/tmp/other/.git show HEAD~1:{path}",
+    ):
+        assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is False
+    # CONTROL: git show, also behind this repository's -C and a -c override, still reads it.
+    for command in (
+        f"git show HEAD~1:{path}",
+        f"git -C . show HEAD~1:{path}",
+        f"git -c core.x=y show HEAD~1:{path}",
+    ):
         assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is True

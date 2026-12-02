@@ -311,19 +311,39 @@ def _runs_gate(gates, words):
     return False
 
 
+# The repository this hook runs from: a `git -C <dir>` read counts only inside it.
+_REPO_ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+
 def _git_show_reads(wanted, words):
     """True when simple command `words` is `git show` with a `<rev>:<path>` operand whose path covers one of `wanted`."""
     if os.path.basename(words[0]) != "git":
         return False
-    # The subcommand is the first word that is not a global option (`-C <dir>` and `-c <k=v>` take a value).
-    i = 1
+    # The subcommand is the first word that is not a global option. `-c <k=v>` and flags are skipped; `-C <dir>` counts only for this repository or a path inside it; `--git-dir`, `--work-tree` and `--namespace` read another tree and refuse.
+    i, prefix = 1, ""
     while i < len(words) and words[i].startswith("-"):
-        i += 2 if words[i] in ("-C", "-c", "--git-dir", "--work-tree", "--namespace") else 1
+        if words[i] == "-C" and i + 1 < len(words):
+            rel = os.path.relpath(os.path.realpath(words[i + 1]), _REPO_ROOT)
+            if rel == ".." or rel.startswith("../"):
+                return False
+            prefix = os.path.normpath(os.path.join(prefix, rel))
+            prefix = "" if prefix == "." else prefix
+            i += 2
+        elif words[i] == "-c":
+            i += 2
+        elif words[i] in ("--git-dir", "--work-tree", "--namespace") or words[i].startswith(
+            ("--git-dir=", "--work-tree=", "--namespace=")
+        ):
+            return False
+        else:
+            i += 1
     if i >= len(words) or words[i] != "show":
         return False
     for operand in words[i + 1 :]:
         _rev, sep, path = operand.partition(":")
-        if sep and any(_covers(path, want) for want in wanted):
+        if sep and any(
+            _covers(os.path.join(prefix, path) if prefix else path, want) for want in wanted
+        ):
             return True
     return False
 
