@@ -53,7 +53,7 @@ Machine secret
   └─ HKDF(secret ‖ server_secret) → wrap of the CEK
 
 Agent grant secret S
-  └─ HKDF(S) → slot key → wrap of the grant's slice (leaf keys, policy keys, intent key)
+  └─ HKDF-SHA256(S, salt grantId, info rediacc-agent-grant-wrap-v1) = K → HKDF(K, …) → slot key → wrap of the grant's slice (leaf keys, policy keys, intent key)
 
 Executor encryption key (X25519) or machine key
   └─ opens → unattended slice (leaf keys and policy keys of the approved scope)
@@ -198,7 +198,7 @@ Every request and response body on a session is sealed end to end (`packages/sha
 
 - **Keys.** The browser's ECDH with the offer's ephemeral key yields a shared secret, and HKDF derives one AES-256-GCM key per direction. Neither side sends a channel key.
 - **Counters.** Requests carry a counter `n` from 1 that rises by exactly one, and the service opens request `n` only after `n - 1`: a replay, a gap and a reorder refuse. Response frames carry their request's `n`, a sequence `q` from 0 and a final `fin` flag, so a frame moved between responses, a dropped frame and a cut-off stream refuse at the browser. Every frame's AAD is `(v, sessionId, orgId, target, direction, n, q, fin)`.
-- **Approvals under sealing.** The browser names the digest `d = stepDigest(request)` and receives a challenge `c = SHA-256("rediacc-approve-v1" ‖ d ‖ nonce)`; `c`, the nonce and the passkey assertion go inside the sealed request. The account server verifies the assertion against `c`, consumes `c` and adds a signed attestation of `(c, user, org, session)` on the leg to the service. The service recomputes `d` and `c` from what it opened and verifies the attestation, so a request swapped after the tap fails there.
+- **Approvals under sealing.** The browser names the digest `d = stepDigest(request)` and receives a challenge `c = SHA-256("rediacc-approve-v1" ‖ d ‖ nonce)`; `c` and the nonce go inside the sealed request, while the passkey assertion travels beside it in the clear `X-Console-Approval` header, the one field the server can read. The account server verifies the assertion against `c`, consumes `c` and adds a signed attestation of `(c, user, org, session)` on the leg to the service. The service recomputes `d` and `c` from what it opened and verifies the attestation, so a request swapped after the tap fails there.
 - **What stays clear.** The relay reads only the command's path key, which it needs for the severity decision and rate limits.
 
 ### Slices

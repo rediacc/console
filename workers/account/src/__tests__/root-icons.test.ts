@@ -23,6 +23,7 @@ vi.mock('cloudflare:workers', () => ({
 vi.mock('../../../../private/account/src/entry/cloudflare.js', () => ({ default: {} }));
 
 const { default: worker } = await import('../index.js');
+const { SECURITY_HEADERS } = await import('../security-headers.js');
 
 function envWithAssets(seen: string[]) {
   return {
@@ -48,6 +49,9 @@ describe('root icon routes', () => {
     );
     expect(res.status).toBe(200);
     expect(seen).toEqual([asset]);
+    // The icon answer passes through withSecurityHeaders like every other response (review 1b2c4b98.1).
+    for (const [name, value] of Object.entries(SECURITY_HEADERS))
+      expect(res.headers.get(name)).toBe(value);
   });
 
   it('keeps redirecting the bare root to the portal', async () => {

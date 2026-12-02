@@ -46,7 +46,9 @@ function scanFixedPaths(source: string): string[] {
   for (const line of source.split('\n')) {
     const code = line.trim();
     if (code.startsWith('*') || code.startsWith('/*') || code.startsWith('//')) continue;
-    for (const match of code.matchAll(/(?:\/account\/api\/v1|\$\{API\})(\/[A-Za-z0-9_/-]+)['`]/g)) {
+    for (const match of code.matchAll(
+      /(?:\/account\/api\/v1|\$\{API\})(\/[A-Za-z0-9_/.?=&%-]+)['`]/g
+    )) {
       found.add(match[1] as string);
     }
   }
@@ -88,6 +90,15 @@ describe('the account paths the executor calls are admitted by the egress', () =
       '/console/ai/messages',
     ]);
     expect(scanFixedPaths(' * `/account/api/v1/never/called` in prose')).toEqual([]);
+    // A dot or a query string does not hide a fixed path from the scan (review ebb9dfdb.2).
+    expect(scanFixedPaths("const P = '/account/api/v1/files/export.json';")).toEqual([
+      '/files/export.json',
+    ]);
+    expect(scanFixedPaths('fetch(`${API}/console/runs/events?since=0`)')).toEqual([
+      '/console/runs/events?since=0',
+    ]);
+    // An interpolated tail is still not a fixed path.
+    expect(scanFixedPaths('fetch(`${API}/console/runs/${id}`)')).toEqual([]);
     expect(scanFixedPaths('fetch(`${base}${API}/configs/agent-session`, {')).toEqual([
       '/configs/agent-session',
     ]);

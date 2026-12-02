@@ -3,7 +3,7 @@
  *
  * The account Worker's `ExecutorIssuer` entrypoint mints a short-lived token (scopes `proxy:exec` and `audit:write`, ip binding `service-binding`) for one org on each `issue(orgId)` call (agent/plans/PLAN-proxy-cd-six-targets.md, Design items 3 and 5; agent/plans/PLAN-console-executor-multi-org.md, Design item 2). No long-lived token is configured anywhere: the Worker asks for an org's token when it first needs it, keeps it in module scope per org (at most MAX_CACHED_ORGS, least recently used forgotten first), and asks again at 80% of its life.
  *
- * A failed renewal is remembered per org for FAILURE_BACKOFF_MS, so a failing issuer is asked at most once per window however many requests arrive.
+ * A failed renewal is remembered per org for FAILURE_BACKOFF_MS, so once a failure is on record no request asks the issuer again inside the window. Requests already in flight when it fails have each asked once (see the next paragraph).
  *
  * Each request that finds an org's token due calls `issue()` itself: a promise another request started can never settle in this one (the Workers runtime refuses it), so only the resolved token is shared. A renewal that fails while the cached token has not yet expired keeps serving the cached token, and the first request after the FAILURE_BACKOFF_MS window tries again.
  *

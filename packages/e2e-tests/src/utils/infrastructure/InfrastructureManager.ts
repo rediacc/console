@@ -47,10 +47,10 @@ const OPS_UP_RENET_PATH = '"$(readlink -f /usr/bin/renet)"';
 const OPS_UP_RENET_MD5_COMMAND = `md5sum ${OPS_UP_RENET_PATH} 2>/dev/null | cut -d" " -f1`;
 // An active rediacc-router whose /proc/<pid>/exe reads "(deleted)" runs a replaced binary: re-render its unit and restart it (refreshStaleRouter).
 const ROUTER_STALE_REFRESH_COMMAND =
-  'systemctl is-active --quiet rediacc-router' +
-  ' && sudo readlink "/proc/$(systemctl show -p MainPID --value rediacc-router)/exe" | grep -q "(deleted)"' +
-  ` && sudo ${VM_RENET_INSTALL_PATH} proxy install >/dev/null 2>&1` +
-  ' && sudo systemctl restart rediacc-router && echo ROUTER-RESTARTED || true';
+  'if systemctl is-active --quiet rediacc-router' +
+  ' && sudo readlink "/proc/$(systemctl show -p MainPID --value rediacc-router)/exe" | grep -q "(deleted)";' +
+  ` then sudo ${VM_RENET_INSTALL_PATH} proxy install >/dev/null 2>&1` +
+  ' && sudo systemctl restart rediacc-router && echo ROUTER-RESTARTED; fi';
 
 /**
  * The marker `renet setup` writes on completion for the default uid 7111 (config.SetupMarkerPath in private/renet/pkg/config/paths.go).
@@ -540,6 +540,12 @@ export class InfrastructureManager {
     const result = await this.sshExecutor.execute(ip, ROUTER_STALE_REFRESH_COMMAND, {
       execTimeout: 60000,
     });
+    // An inactive or current router exits 0 without the marker. A stale one whose reinstall or restart failed exits non-zero: it would keep serving the previous build's routes, so the run stops here instead of failing later in a route assertion.
+    if (!result.success) {
+      throw new Error(
+        `${ip}: refreshing the stale rediacc-router failed: ${(result.stderr || result.stdout).slice(0, 300)}`
+      );
+    }
     if (result.stdout.includes('ROUTER-RESTARTED')) {
       log(`  ✓ ${ip}: rediacc-router restarted onto the installed renet`);
     }

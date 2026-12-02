@@ -132,6 +132,19 @@ describe('OrgExecutor.mcpCall', () => {
     expect(await h.executor.mcpCall(forward())).not.toHaveProperty('reason');
   });
 
+  it('cuts the reason on a code point, never inside a surrogate pair (review 8d985a9d.2)', async () => {
+    const h = harness();
+    await h.ready;
+    await h.executor.pin(ORG, 0, 'light');
+    // 299 ASCII characters then one emoji (two UTF-16 units): a unit-based cut at 300 would keep a lone high surrogate.
+    h.container.app = () =>
+      Response.json({ error: `${'x'.repeat(299)}\u{1F600}tail` }, { status: 500 });
+    const cut = (await h.executor.mcpCall(forward())) as { reason?: string };
+    expect(Array.from(cut.reason ?? '')).toHaveLength(300);
+    expect(cut.reason?.endsWith('\u{1F600}')).toBe(true);
+    expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(cut.reason ?? '')).toBe(false);
+  });
+
   it('refuses every spelling of the MCP call route on the public forward, which never reaches the container', async () => {
     const h = harness();
     await h.ready;

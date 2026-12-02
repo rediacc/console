@@ -125,7 +125,7 @@ Each config blob carries three layers: the SDK layer (server key, changes every 
 | Full server compromise | The server layers fall; the CEK layer holds, because no CEK, unlock secret or private key is on the server |
 | Rewritten key exchange (TLS interception, the edge, the account server) | The substituted key fails the pinned identity check; nothing is sealed to it |
 | Substituted machine | Refused: its host key does not match the recorded identity |
-| Stolen unlocked laptop | Safe mode still asks for the approval key for each dangerous command; a separate approval key keeps the laptop alone from approving |
+| Stolen unlocked laptop | Safe mode still asks for an approval for each dangerous command; the unlock key doubles as the approval key by default, so the laptop alone is stopped only where a separate approval key is required |
 | Replayed or altered approval | Refused: each approval covers one command, once |
 | Removed member | No new key after a key change; no further machine pass is released, and a released one expires within about 8 hours or ends with a rotation or cut-off |
 | Machine that misses the cut-off (offline) | Trusts the authority until it fetches the notice; a pass already released there stays valid until it expires |

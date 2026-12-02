@@ -54,7 +54,7 @@ export {
  * of the Durable Object that only the account Worker's own routes call.
  */
 
-/** Concurrent streams, conversation token cap and loop depth defaults of D5. */
+/** The ledger's decision core over a SQL seam: reserve, commit and release, serialized by the caller. */
 export class CreditLedgerCore {
   constructor(
     private readonly sql: LedgerSql,

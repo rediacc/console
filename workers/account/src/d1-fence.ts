@@ -205,9 +205,13 @@ export class D1Fence {
       this.states.set(target, state);
     }
     if (this.now() - state.checkedAt < this.ttlMs) return state.frozen;
+    const started = this.now();
     const frozen = await probeFence(target);
-    state.frozen = frozen;
-    state.checkedAt = this.now();
+    // Concurrent stale-cache requests each probe, so an older probe can resolve after a newer one: it answers its own caller but never overwrites a newer cached answer.
+    if (started >= state.checkedAt) {
+      state.frozen = frozen;
+      state.checkedAt = started;
+    }
     return frozen;
   }
 

@@ -57,7 +57,7 @@ async function answerRefusal(
   const code = typeof body?.code === 'string' && body.code !== '' ? body.code : 'EXECUTOR_FAILED';
   const reason =
     typeof body?.error === 'string' && body.error !== ''
-      ? body.error.slice(0, REASON_MAX)
+      ? Array.from(body.error).slice(0, REASON_MAX).join('')
       : undefined;
   return { ok: false, code, status: response.status, ...(reason ? { reason } : {}) };
 }

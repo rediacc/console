@@ -610,6 +610,16 @@ ${dataSource ?? ''}`;
       expect(seen.stdout.trim()).toBe(APP_SECRET_VALUE);
     });
 
+    // The two canary fixture Deployments are removed after a failed 4b too, so a red run does not leave echo-stable and echo-canary behind. A passing 4b already removed them and cleared the flag.
+    let canaryFixturesLive = false;
+    test.afterEach(async () => {
+      if (!canaryFixturesLive) return;
+      canaryFixturesLive = false;
+      await kubectl(
+        `-n ${NS} delete deploy,svc ${CANARY_STABLE} ${CANARY_CANARY} --ignore-not-found --wait=true --timeout=60s`
+      );
+    });
+
     test('4b. canary split on the cluster: kube install started rediacc-router, routes.json carries the weighted service, Traefik splits 30/70 then 100/0', async () => {
       // PLAN-canary-on-clusters C3 (D4). The overlay rides `renet kube apply` (the command kube_apply builds, the transport `rdc repo canary` uses), stamped with the cluster so the router's annotation contract holds.
       const applyCanary = async (weight: number): Promise<void> => {
@@ -623,13 +633,17 @@ ${dataSource ?? ''}`;
       type RouterHttp = { routers?: Record<string, unknown>; services?: Record<string, unknown> };
       const daemonId = `kube-${CLUSTER}-${NS}`;
       const stableService = `auto-${daemonId}-${CANARY_STABLE}`;
+      // The last routes.json body that did not parse, so a malformed or non-JSON answer reads in the failure message as itself and not as "the router has not rewritten the route yet".
+      let unparsedRoutes = 'none';
       const routes = async (): Promise<RouterHttp> => {
         const res = await w1.executeViaBridge(
           `curl -s http://127.0.0.1:${ROUTER_PORT}/routes.json`
         );
         try {
+          unparsedRoutes = 'none';
           return (JSON.parse(res.stdout) as { http?: RouterHttp }).http ?? {};
         } catch {
+          unparsedRoutes = res.stdout.slice(0, 300);
           return {};
         }
       };
@@ -660,6 +674,7 @@ ${dataSource ?? ''}`;
         return counts;
       };
 
+      canaryFixturesLive = true;
       await applyCanary(30);
       for (const app of [CANARY_STABLE, CANARY_CANARY]) {
         expect(
@@ -680,7 +695,7 @@ ${dataSource ?? ''}`;
       // D2: the router found the ds-control kubeconfig and rewrote the stable route into the split.
       expect(
         await poll(async () => (await weights()).join(',') === '70,30', 90_000, 3_000),
-        `weighted ${stableService} at 70/30; routes.json services: ${Object.keys((await routes()).services ?? {}).join(' ')}`
+        `weighted ${stableService} at 70/30; routes.json services: ${Object.keys((await routes()).services ?? {}).join(' ')}; unparsed routes.json: ${unparsedRoutes}`
       ).toBe(true);
       const httpRouter = (await routes()).routers?.[`${stableService}-http`] as
         | { rule?: string }
@@ -745,6 +760,7 @@ ${dataSource ?? ''}`;
         `-n ${NS} delete deploy,svc ${CANARY_STABLE} ${CANARY_CANARY} --ignore-not-found --wait=true --timeout=60s`
       );
       expect(del.code, `canary cleanup: ${del.stderr}`).toBe(0);
+      canaryFixturesLive = false;
     });
 
     test('5. F5 hazard: stock k3s local-path is the DEFAULT SC; the rediacc SC is not', async () => {
