@@ -314,14 +314,24 @@ ${dataSource ?? ''}`;
     type CsiFootprint = { pv: string; img: string; mapper: string; canonical: string };
     const csiFootprints = new Map<string, CsiFootprint>();
     // Each probe prints name=1 or name=0 so no exit code or `$` expansion has to cross the three shells of executeViaBridge.
+    // Fails closed: a probe whose output lacks its `name=0|1` marker (bridge or ssh failure, empty stdout) or whose PV lookup exits non-zero throws, so it can never read as "absent".
     const csiProbe = async (fp: CsiFootprint): Promise<Record<string, boolean>> => {
       const flag = async (name: string, cmd: string): Promise<[string, boolean]> => {
         const res = await w1.executeViaBridge(`sudo ${cmd} && echo ${name}=1 || echo ${name}=0`);
-        return [name, res.stdout.includes(`${name}=1`)];
+        const m = new RegExp(`(?:^|\\s)${name}=([01])(?:\\s|$)`).exec(res.stdout);
+        if (!m) {
+          throw new Error(
+            `csi probe ${name} printed no ${name}=0|1 marker (code ${res.code}): stdout=${JSON.stringify(res.stdout)} stderr=${JSON.stringify(res.stderr)}`
+          );
+        }
+        return [name, m[1] === '1'];
       };
-      const pv = (await kubectl(`get pv ${fp.pv} --no-headers --ignore-not-found`)).stdout.trim();
+      const pvRes = await kubectl(`get pv ${fp.pv} --no-headers --ignore-not-found`);
+      if (pvRes.code !== 0) {
+        throw new Error(`csi probe pv lookup failed (code ${pvRes.code}): ${pvRes.stderr}`);
+      }
       return Object.fromEntries([
-        ['pv', pv.length > 0],
+        ['pv', pvRes.stdout.trim().length > 0],
         await flag('img', `test -f ${fp.img}`),
         await flag('mapper', `test -e /dev/mapper/${fp.mapper}`),
         await flag('canonical', `test -L ${fp.canonical}`),
