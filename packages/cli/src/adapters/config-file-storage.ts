@@ -29,6 +29,14 @@ import {
   injectEncryptedStubs,
 } from './config-field-crypto.js';
 import {
+  createBackup,
+  ensureConfigFile,
+  ensureDirectory,
+  readBackupInfo,
+  removeIfPresent,
+  writeBackup,
+} from './config-file-backup.js';
+import {
   encryptionOfText,
   hasLegacyBlobs,
   hasUnopenedBlobs,
@@ -46,15 +54,6 @@ export { resetFileStoreRefusalNotice } from './config-file-ops.js';
 
 const CONFIG_DIR = getConfigDir();
 const DEFAULT_CONFIG_NAME = 'rediacc';
-
-/** Delete `path`, tolerating its absence. */
-async function removeIfPresent(path: string): Promise<void> {
-  try {
-    await fs.unlink(path);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-  }
-}
 
 /**
  * Called when a sealed config's keyring key is lost (D7): services/config/seal-recovery.ts pulls the
@@ -158,54 +157,24 @@ export class ConfigFileStorage {
     this.sealKeyLostHandler = handler;
   }
 
+  private createBackup(name: string): Promise<string | null> {
+    return createBackup(this.getPath(name), this.getBackupPath(name));
+  }
+
+  private ensureDirectory(): Promise<void> {
+    return ensureDirectory(this.configDir);
+  }
+
+  private ensureConfigFile(name: string): Promise<void> {
+    return ensureConfigFile(this.configDir, this.getPath(name));
+  }
+
   /**
-   * Copy the current config file to a .bak backup and return the text it held; null when there
-   * is no file yet (first-ever write).
+   * Get metadata about a backup file.
+   * Returns null if no backup exists.
    */
-  private async createBackup(name: string): Promise<string | null> {
-    const backupPath = this.getBackupPath(name);
-    let previous: string;
-    try {
-      previous = await fs.readFile(this.getPath(name), 'utf-8');
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        return null;
-      }
-      throw error;
-    }
-    await this.writeBackup(backupPath, previous);
-    return previous;
-  }
-
-  private async writeBackup(backupPath: string, content: string): Promise<void> {
-    await fs.writeFile(backupPath, content, { mode: 0o600 });
-    await fs.chmod(backupPath, 0o600);
-  }
-
-  private async ensureDirectory(): Promise<void> {
-    try {
-      await fs.mkdir(this.configDir, { recursive: true, mode: 0o700 });
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
-        throw error;
-      }
-    }
-  }
-
-  private async ensureConfigFile(name: string): Promise<void> {
-    await this.ensureDirectory();
-    const configPath = this.getPath(name);
-    try {
-      await fs.access(configPath);
-    } catch {
-      const emptyConfig = createEmptyRdcConfig();
-      try {
-        // 'wx': never truncate a file a concurrent caller created (and may already have written to) since the access check.
-        await fs.writeFile(configPath, stringifyConfig(emptyConfig), { mode: 0o600, flag: 'wx' });
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-      }
-    }
+  getBackupInfo(name: string = DEFAULT_CONFIG_NAME) {
+    return readBackupInfo(this.getBackupPath(name));
   }
 
   /**
@@ -415,7 +384,7 @@ export class ConfigFileStorage {
     }
 
     if (previousText !== null && sealIdentity(previous) !== sealIdentity(encrypted.encryption)) {
-      await this.writeBackup(this.getBackupPath(name), content);
+      await writeBackup(this.getBackupPath(name), content);
     }
 
     this.cache.set(name, encrypted);
@@ -696,29 +665,6 @@ export class ConfigFileStorage {
       this.cache.delete(name);
       return this.loadUnlocked(name);
     });
-  }
-
-  /**
-   * Get metadata about a backup file.
-   * Returns null if no backup exists.
-   */
-  async getBackupInfo(
-    name: string = DEFAULT_CONFIG_NAME
-  ): Promise<{ path: string; version: number; id: string; modifiedAt: Date } | null> {
-    const backupPath = this.getBackupPath(name);
-    try {
-      const stat = await fs.stat(backupPath);
-      const content = await fs.readFile(backupPath, 'utf-8');
-      const config = parseJsonText(content) as RdcConfig;
-      return {
-        path: backupPath,
-        version: config.version,
-        id: config.id,
-        modifiedAt: stat.mtime,
-      };
-    } catch {
-      return null;
-    }
   }
 
   /**

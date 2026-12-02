@@ -68,30 +68,18 @@
  * ai-profile-routes.ts.
  */
 
-import { type AiConfigs, type Profile, resolveProfile } from '@rediacc/shared/ai';
+import { type AiConfigs, type Profile } from '@rediacc/shared/ai';
 import { type AiEvent, PROXY_ROUTES, type StreamLine } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { type LanguageModel } from 'ai';
 import type { Context, Hono } from 'hono';
 import { streamText } from 'hono/streaming';
 import { z } from 'zod';
 import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import { FixQuestionCards } from '../ai/fix-question-cards.js';
-import {
-  createJudgeTally,
-  type JudgeInput,
-  type JudgeVerdict,
-  judgeModelOf,
-  runJudge,
-} from '../ai/judge.js';
+import { createJudgeTally } from '../ai/judge.js';
 import { runAiTurn } from '../ai/loop.js';
-import {
-  createProviderModel,
-  type ProviderModelOptions,
-  ProviderProfileError,
-  promptCacheKeyOf,
-} from '../ai/provider.js';
+import { promptCacheKeyOf } from '../ai/provider.js';
 import { SuggestionBudget } from '../ai/suggest.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
 import { turnUsage } from '../ai/usage.js';
@@ -104,7 +92,6 @@ import { cancelChatJob, judgedCall } from './ai-chat-guards.js';
 import { historyRanCommands, messagesOf, replyFold, resourceNamesOf } from './ai-chat-history.js';
 import { runResumedCalls } from './ai-chat-resume.js';
 import {
-  type BuiltModel,
   type ChatSession,
   type ChatToolHost,
   chatResultsOf,
@@ -126,7 +113,8 @@ import {
   TaskRequestSchema,
   TestRequestSchema,
 } from './ai-request-schemas.js';
-import { AI_PROFILE_UNRESOLVED, type AiRouteDeps } from './ai-route-types.js';
+import { type AiRouteDeps } from './ai-route-types.js';
+import { modelBuildersOf } from './ai-routes-model.js';
 import {
   AI_TASK_ROUTES,
   type PreparedTask,
@@ -302,33 +290,7 @@ export function registerAiRoutes(
     return (await ai.chat?.aiConfigs?.(principal, config, configSessionId)) ?? { team: config.ai };
   }
 
-  /** The ids a Rediacc tier call is billed under: the authenticated person and a conversation (the smoke route names the fixed `smoke-test`). */
-  const rediaccOf = (
-    principal: SessionPrincipal,
-    conversationId: string
-  ): ProviderModelOptions => ({
-    rediacc: { userId: principal.userId, conversationId },
-  });
-
-  const modelOf = (profile: Profile, options: ProviderModelOptions): LanguageModel =>
-    (ai.chat?.createModel ?? createProviderModel)(profile, options);
-
-  /** The Auto-mode judge: the seam when given, else the profile's judge model. */
-  const judgeOf = (profile: Profile, options: ProviderModelOptions) => (input: JudgeInput) => {
-    if (ai.chat?.judge) return ai.chat.judge(profile, input);
-    // The same builder as the chat's, so a Rediacc tier judge is billed to the caller's ids too.
-    try {
-      return runJudge(profile, input, {
-        model: modelOf({ ...profile, model: judgeModelOf(profile) }, options),
-      });
-    } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      return Promise.resolve<JudgeVerdict>({
-        verdict: 'block',
-        reason: `The judge could not be asked: ${detail}`.slice(0, 2000),
-      });
-    }
-  };
+  const { rediaccOf, modelOf, judgeOf, buildModel } = modelBuildersOf(ai);
 
   /** The Auto-mode judge's verdict on one call the policy allowed; true for an allow (ai-chat-guards.ts). */
   const judged = (
@@ -555,29 +517,6 @@ export function registerAiRoutes(
         },
       });
     });
-  }
-
-  /** The model of the profile a request resolves to, or the refusal that answers it. */
-  function buildModel(
-    sources: AiConfigs,
-    name: string | undefined,
-    options: ProviderModelOptions,
-    modelId?: string
-  ): BuiltModel | { refusal: { error: string; code: string }; status: 404 | 422 } {
-    const resolved = resolveProfile(sources, name);
-    if (!resolved.ok) {
-      return { status: 404, refusal: { error: resolved.message, code: AI_PROFILE_UNRESOLVED } };
-    }
-    // The turn's model choice replaces the profile's model for this turn only; the judge stays on the profile's own.
-    const profile: Profile = modelId
-      ? { ...resolved.profile, model: modelId, judgeModel: judgeModelOf(resolved.profile) }
-      : resolved.profile;
-    try {
-      return { model: modelOf(profile, options), profile, name: resolved.name };
-    } catch (error) {
-      if (!(error instanceof ProviderProfileError)) throw error;
-      return { status: 422, refusal: { error: error.message, code: AI_PROFILE_UNRESOLVED } };
-    }
   }
 
   app.post(AI_ROUTES.chat, async (c) => {
