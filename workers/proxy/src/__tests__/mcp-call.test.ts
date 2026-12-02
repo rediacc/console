@@ -94,6 +94,7 @@ describe('OrgExecutor.mcpCall', () => {
       ok: false,
       code: 'EXECUTOR_START_FAILED',
       status: 503,
+      reason: 'The executor could not be started.',
     });
     h.container.app = () => Response.json({ code: 'EXECUTOR_SESSION_UNKNOWN' }, { status: 401 });
     await h.executor.pin(ORG, 0, 'light');
@@ -108,6 +109,27 @@ describe('OrgExecutor.mcpCall', () => {
       code: 'EXECUTOR_FAILED',
       status: 502,
     });
+  });
+
+  it("carries the container's error text on as the refusal's reason, capped, and none when the body names none", async () => {
+    const h = harness();
+    await h.ready;
+    await h.executor.pin(ORG, 0, 'light');
+    const said = 'The pulled config did not open under this grant: it was not sealed for it.';
+    h.container.app = () =>
+      Response.json({ error: said, code: 'EXECUTOR_FAILED' }, { status: 502 });
+    expect(await h.executor.mcpCall(forward())).toEqual({
+      ok: false,
+      code: 'EXECUTOR_FAILED',
+      status: 502,
+      reason: said,
+    });
+    h.container.app = () => Response.json({ error: 'x'.repeat(1000) }, { status: 500 });
+    const long = await h.executor.mcpCall(forward());
+    expect(long).toMatchObject({ ok: false, code: 'EXECUTOR_FAILED', status: 500 });
+    expect((long as { reason?: string }).reason).toHaveLength(300);
+    h.container.app = () => Response.json({ code: 'EXECUTOR_SESSION_UNKNOWN' }, { status: 401 });
+    expect(await h.executor.mcpCall(forward())).not.toHaveProperty('reason');
   });
 
   it('refuses every spelling of the MCP call route on the public forward, which never reaches the container', async () => {

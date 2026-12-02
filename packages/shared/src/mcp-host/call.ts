@@ -138,25 +138,32 @@ function jobHandle(job: Record<string, unknown>): CallToolResult | undefined {
   };
 }
 
-/** Read the container's answer: a tool result passes through, a job becomes its handle, anything else is a server error. */
-function fromAnswer(entry: McpToolEntry, answer: McpCallAnswer): CallToolResult {
-  if (!answer.ok) {
-    if (answer.code === 'EXECUTOR_CAPACITY') {
-      return toolError('SERVER_ERROR', 'No executor capacity is free right now; retry shortly.', {
-        executorCode: answer.code,
-        retryAfterSeconds: CAPACITY_RETRY_SECONDS,
-      });
-    }
-    if (answer.code === 'EXECUTOR_RELOCATED') {
-      return toolError('SERVER_ERROR', 'The executor moved to a new placement; retry the call.', {
-        executorCode: answer.code,
-        retryAfterSeconds: RELOCATED_RETRY_SECONDS,
-      });
-    }
-    return toolError('SERVER_ERROR', 'The executor refused the call.', {
+/** A refused or failed executor answer as a tool error: capacity and relocation ask for a retry; any other code, its status and the container's reason pass on as they came. A policy decision is never on this path: the container answers it as a tool result. */
+function refusalOf(answer: Extract<McpCallAnswer, { ok: false }>): CallToolResult {
+  if (answer.code === 'EXECUTOR_CAPACITY') {
+    return toolError('SERVER_ERROR', 'No executor capacity is free right now; retry shortly.', {
       executorCode: answer.code,
+      retryAfterSeconds: CAPACITY_RETRY_SECONDS,
     });
   }
+  if (answer.code === 'EXECUTOR_RELOCATED') {
+    return toolError('SERVER_ERROR', 'The executor moved to a new placement; retry the call.', {
+      executorCode: answer.code,
+      retryAfterSeconds: RELOCATED_RETRY_SECONDS,
+    });
+  }
+  // A 4xx is the executor refusing the call, anything else the executor failing it.
+  const said =
+    answer.status < 500 ? 'The executor refused the call' : 'The executor failed the call';
+  return toolError('SERVER_ERROR', answer.reason ? `${said}: ${answer.reason}` : `${said}.`, {
+    executorCode: answer.code,
+    executorStatus: answer.status,
+  });
+}
+
+/** Read the container's answer: a tool result passes through, a job becomes its handle, anything else is a server error. */
+function fromAnswer(entry: McpToolEntry, answer: McpCallAnswer): CallToolResult {
+  if (!answer.ok) return refusalOf(answer);
   const body = answer.answer;
   if (isRecord(body) && isRecord(body.result) && Array.isArray(body.result.content)) {
     return withSizeMeta(entry, body.result as CallToolResult);

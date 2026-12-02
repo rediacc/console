@@ -313,4 +313,32 @@ describe('executor refusals', () => {
     );
     expect(shapeless.structuredContent).toMatchObject({ code: 'SERVER_ERROR' });
   });
+
+  it("names a 4xx a refusal and a 5xx a failure, and passes the executor's code, status and reason on", async () => {
+    const reason = 'The pulled config did not open under this grant: it was not sealed for it.';
+    const failed = await callTool(
+      deps(() => Promise.resolve({ ok: false, code: 'EXECUTOR_FAILED', status: 502, reason })),
+      caller(),
+      'repo_list',
+      {}
+    );
+    expect(failed.structuredContent).toEqual({
+      code: 'SERVER_ERROR',
+      message: `The executor failed the call: ${reason}`,
+      executorCode: 'EXECUTOR_FAILED',
+      executorStatus: 502,
+    });
+    const refused = await callTool(
+      deps(() => Promise.resolve({ ok: false, code: 'INVALID_REQUEST', status: 400 })),
+      caller(),
+      'repo_list',
+      {}
+    );
+    expect(refused.structuredContent).toEqual({
+      code: 'SERVER_ERROR',
+      message: 'The executor refused the call.',
+      executorCode: 'INVALID_REQUEST',
+      executorStatus: 400,
+    });
+  });
 });

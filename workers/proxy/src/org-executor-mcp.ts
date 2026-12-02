@@ -31,7 +31,7 @@ export interface McpCallForward {
  */
 export type McpCallAnswer =
   | { ok: true; answer: unknown }
-  | { ok: false; code: string; status: number };
+  | { ok: false; code: string; status: number; reason?: string };
 
 /** Whether `pathname` reaches the container's MCP call route, decoded and with repeated and trailing slashes folded the way the container's router reads it; a pathname that does not decode fails closed. */
 export function isMcpCallPath(pathname: string): boolean {
@@ -44,10 +44,27 @@ export function isMcpCallPath(pathname: string): boolean {
   return decoded.replace(/\/{2,}/g, '/').replace(/\/+$/, '') === MCP_CALL_PATH;
 }
 
-/** The code of a refused or failed container answer: the body's `code` when it names one, else a code for the HTTP status. */
+/** The longest container reason a refusal carries on. */
+const REASON_MAX = 300;
+
+/** The code of a refused or failed container answer (the body's `code` when it names one, else EXECUTOR_FAILED) and the body's `error` text as its reason, when it has one. */
+async function answerRefusal(
+  response: Response
+): Promise<{ ok: false; code: string; status: number; reason?: string }> {
+  const body = (await response.json().catch(() => undefined)) as
+    | { code?: unknown; error?: unknown }
+    | undefined;
+  const code = typeof body?.code === 'string' && body.code !== '' ? body.code : 'EXECUTOR_FAILED';
+  const reason =
+    typeof body?.error === 'string' && body.error !== ''
+      ? body.error.slice(0, REASON_MAX)
+      : undefined;
+  return { ok: false, code, status: response.status, ...(reason ? { reason } : {}) };
+}
+
+/** The code of a refused or failed container answer, for the answers that carry no reason. */
 async function answerCode(response: Response): Promise<string> {
-  const body = (await response.json().catch(() => undefined)) as { code?: unknown } | undefined;
-  return typeof body?.code === 'string' && body.code !== '' ? body.code : 'EXECUTOR_FAILED';
+  return (await answerRefusal(response)).code;
 }
 
 /**
@@ -63,7 +80,7 @@ export async function callMcp(
     body: JSON.stringify(forward),
   });
   const response = await send(request);
-  if (!response.ok) return { ok: false, code: await answerCode(response), status: response.status };
+  if (!response.ok) return answerRefusal(response);
   try {
     return { ok: true, answer: await response.json() };
   } catch {
