@@ -106,9 +106,8 @@ export function selftest({ validateCastFile, TUTORIAL_COLS }) {
       true,
     ],
     [
-      // The exemption that lets `rdc vscode connect --browser` through. Pinned so a
-      // future widening of it shows up here rather than silently disarming the
-      // width check, which is what the first version of it did.
+      // The exemption that lets `rdc vscode connect --browser` through.
+      // Pinned so a future widening of it shows up here rather than silently disarming the width check, which is what the first version of it did.
       'a lone over-long URL is EXEMPT (wrapping one makes it uncopyable)',
       cast([
         [1, 'm', 'rdc vscode connect my-app --browser --no-open'],

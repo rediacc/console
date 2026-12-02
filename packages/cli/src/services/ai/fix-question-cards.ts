@@ -140,9 +140,9 @@ export class FixQuestionCards {
   ): AnswerVerdict {
     const card = this.held(orgId, conversationId, answer.toolCallId);
     if (!card) {
-      // Not held: the page's word about the card is all there is, so an approver card, any card
-      // of a fix run, and any card answered past the account (whose fix context nobody attests)
-      // takes an attested approver, and no data-loss step clears from it.
+      // Not held: the page's word about the card is all there is.
+      // So an approver card, any card of a fix run, and any card answered past the account (whose fix context nobody attests) takes an attested approver.
+      // No data-loss step clears from it.
       const unproven = !who.attested || who.fixRun || isApproverCard(answer.questions);
       if (unproven && !who.attestedApprover) {
         return APPROVER_REQUIRED;

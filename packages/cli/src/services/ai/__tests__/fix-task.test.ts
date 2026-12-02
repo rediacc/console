@@ -139,9 +139,8 @@ describe('a background fix task', () => {
       { attested: true, attestedApprover: true, fixRun: false }
     );
     expect(other.ok && h.tasks.answer(OWNER, 'conv-fix', other, 'Ada')).toBe(false);
-    // The card the task's own step streamed is an approver card, so an answer the account did not
-    // attest as an approver's leaves the task waiting (review finding 7fe1bb4f.1), even when a page
-    // rewrote the card's approver flags away and a judge that never held the card let it through.
+    // The card the task's own step streamed is an approver card, so an answer the account did not attest as an approver's leaves the task waiting (review finding 7fe1bb4f.1).
+    // That holds even when a page rewrote the card's approver flags away and a judge that never held the card let it through.
     const rewritten = new FixQuestionCards().judge(
       'org',
       'conv-fix',
