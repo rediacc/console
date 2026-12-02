@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 3669 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 3676 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 6 live (session d778be9d): worker:afe358ec9f7476ac7, worker:ad953bd992cba4d10, worker:acf34cce20becf13c, worker:a0db28e2b822ad27e, worker:a91894dd94fe602d0, worker:a53ce90d64bf7a365.
-- Leased items: 6: #226d5f95 (worker:acf34cce20becf13c, d778be9d), #25661602 (worker:a53ce90d64bf7a365, d778be9d), #a22266db (worker:a0db28e2b822ad27e, d778be9d), #b8f6b6c7 (worker:a91894dd94fe602d0, d778be9d), #c5621956 (worker:ad953bd992cba4d10, d778be9d), #f42c9c23 (worker:afe358ec9f7476ac7, d778be9d).
+- Writers: 6 live (session d778be9d): worker:afe358ec9f7476ac7, worker:ad953bd992cba4d10, worker:a0db28e2b822ad27e, worker:a35c1a9e2b2266574, worker:a91894dd94fe602d0, worker:a66740f1ed27c2f3a.
+- Leased items: 7: #25661602 (worker:a53ce90d64bf7a365, d778be9d), #26b4d630 (worker:a35c1a9e2b2266574, d778be9d), #99dad1a0 (worker:a66740f1ed27c2f3a, d778be9d), #a22266db (worker:a0db28e2b822ad27e, d778be9d), #b8f6b6c7 (worker:a91894dd94fe602d0, d778be9d), #c5621956 (worker:ad953bd992cba4d10, d778be9d), #f42c9c23 (worker:afe358ec9f7476ac7, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 154 plans done, 1843 of 2582 boxes done (71%).
+Promoted: 1 of 154 plans done, 1847 of 2582 boxes done (71%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -162,7 +162,7 @@ Promoted: 1 of 154 plans done, 1843 of 2582 boxes done (71%).
 | 99 | PLAN-release-notes.md | 4/13 | 9 open |
 | 100 | PLAN-pr-path-ephemeral-credentials.md | 4/13 | 9 open |
 | 101 | PLAN-plan-verbs.md | 0/3 | 3 open |
-| 102 | PLAN-windows-lane.md | 5/32 | 27 open |
+| 102 | PLAN-windows-lane.md | 6/32 | 26 open |
 | 103 | PLAN-config-sealed-local.md | 5/10 | 5 open |
 | 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 1/6 | 5 open |
 | 105 | PLAN-executor-account-routes.md | 3/8 | 5 open |
@@ -207,7 +207,7 @@ Promoted: 1 of 154 plans done, 1843 of 2582 boxes done (71%).
 | 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 4/8 | 4 open |
 | 145 | PLAN-cluster-live-proofs.md | 1/16 | 15 open |
 | 146 | PLAN-multicluster-local-suite.md | 0/6 | 6 open |
-| 147 | PLAN-terms-region-notice.md | 1/10 | 9 open |
+| 147 | PLAN-terms-region-notice.md | 4/10 | 6 open |
 | 148 | PLAN-www-funnel-truthfulness.md | 0/12 | 12 open |
 | 149 | PLAN-partner-sales-track.md | 1/13 | 12 open |
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
