@@ -2274,6 +2274,7 @@
   "commands.serve.optionTlsKey": "--tls-cert에 대응하는 PEM 개인 키 파일",
   "commands.serve.summary": "원격 클라이언트를 위한 실행기로 실행",
   "commands.serve.unattendedHeld": "무인 실행이 {{subject}}의 {{finding}}을(를) 보류했습니다({{code}}): {{reason}}",
+  "commands.serve.unattendedQuestionFailed": "보류된 호출을 질문 카드로 팀에 전달하지 못했습니다. 다음 점검에서 다시 묻습니다: {{reason}}",
   "commands.server.backup.description": "설치된 서버의 복구 번들(키)을 출력하거나 파일에 저장",
   "commands.server.backup.descriptionShort": "설치된 서버의 복구 번들(키)을 출력하거나 파일로 저장합니다",
   "commands.server.backup.examples.out": "소유자만 읽을 수 있는 파일에 복구 번들을 저장합니다.",

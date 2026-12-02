@@ -56,19 +56,17 @@ import { cekGenerationOf } from './config-writeback.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { createEgressReporter, EGRESS_UNREACHABLE_CODE, egressGuidance } from './egress-report.js';
 import { statusFor } from './error-status.js';
+import { IntentAcks, intentFlusher, registerIntentAckRoute } from './intent-flush.js';
 import { type JobRouteHelpers, pollJobStatus, registerJobRoutes } from './job-routes.js';
 import { registerMcpCallRoute } from './mcp-call-route.js';
 import { clusterSubjectOf, isReadOnlyCommand, resolveExecutorTarget } from './policy.js';
+import { conversationGenerationOf, conversationKeyReader, tailKeyReader } from './request-keys.js';
 import { openingSteps, requestTimingOf } from './request-timing.js';
+import { runConfig } from './run-config.js';
 import { type JobFollow, settledRunState } from './run-index.js';
-import {
-  refuseUnboundSealedRun,
-  sealedChannelMiddleware,
-  sealedContextOf,
-} from './sealed-channel.js';
+import { refuseUnboundSealedRun, sealedChannelMiddleware } from './sealed-channel.js';
 import { registerSessionRoutes } from './session-routes.js';
-import type { SessionPrincipal } from './sessions.js';
-import { sliceRecorderOf } from './sliced-config.js';
+import { currentRunConfig, sliceRecorderOf } from './sliced-config.js';
 import { registerUnattendedRoute } from './unattended.js';
 
 /**
@@ -104,6 +102,8 @@ export function createServeApp(deps: ServeDeps): Hono {
   const app = new Hono();
   // Dispatches running now, which the proxy's alarm asks before it stops an idle container.
   const busy = createBusyCounter();
+  // The config changes of sliced runs waiting for their client to save them (intent-flush.ts).
+  const intentAcks = new IntentAcks();
 
   // Ahead of every route: a request naming a sealed session is opened here and its answer sealed (box E7).
   app.use(
@@ -202,7 +202,10 @@ export function createServeApp(deps: ServeDeps): Hono {
     try {
       // A named session must exist and belong to the REQUEST principal, the same ownership rule grantCek enforces, before it may select the config the command runs against. Validated here, above the loader, so the rule holds in every tier, including a daemon whose loader ignores sessions.
       if (configSessionId) deps.sessions.sessionForExec(principal, configSessionId);
-      const config = await runConfig(deps, c.req.raw, principal, configSessionId);
+      const config = await runConfig(deps, c.req.raw, principal, configSessionId, {
+        entry,
+        request,
+      });
       requestConfig = requestScopedConfig(deps, config);
       const machineName = targetFrom(
         entry.machineOption,
@@ -272,27 +275,26 @@ export function createServeApp(deps: ServeDeps): Hono {
     }
 
     // The run index records the command from here: authorized, audited, about to dispatch. A run refused above never reaches it.
-    const run = deps.runIndex?.begin({
-      principal,
-      ...(request.requestId ? { runId: request.requestId } : {}),
-      pathKey: request.pathKey,
-      ...(requestedMachine ? { machine: requestedMachine } : {}),
-      ...optionalRepo(
-        targetFrom(entry.repoOption, entry.repoPositional, request.params, request.positionals)
-      ),
-      // The executor follows a job it handed back itself, so the run ends without a client poll. The config is re-read per follow from the live session and never held; a session that is gone ends the follow, and the run's lease lapses to `lost`.
-      followJob: (jobId, machine) =>
-        followHandedBackJob(deps, principal, configSessionId, jobId, machine),
-      // Read at sealing time, so the recorder never holds key material.
-      cek: () => {
-        try {
-          return deps.sessions.cekBytes(deps.sessions.sessionForExec(principal, configSessionId));
-        } catch {
-          return Promise.resolve(undefined);
-        }
-      },
-      originMs: timing.originMs,
-    });
+    const run: ReturnType<NonNullable<ServeDeps['runIndex']>['begin']> | undefined =
+      deps.runIndex?.begin({
+        principal,
+        ...(request.requestId ? { runId: request.requestId } : {}),
+        pathKey: request.pathKey,
+        ...(requestedMachine ? { machine: requestedMachine } : {}),
+        ...optionalRepo(
+          targetFrom(entry.repoOption, entry.repoPositional, request.params, request.positionals)
+        ),
+        // The executor follows a job it handed back itself, so the run ends without a client poll. A run on a slice follows on its own document (the slice it was sealed, held for the command's life); any other run re-reads the config per follow from the live session. A session that is gone ends the follow, and the run's lease lapses to `lost`.
+        followJob: (jobId, machine) =>
+          followHandedBackJob(deps, principal, configSessionId, jobId, machine, requestConfig),
+        // Read at sealing time, so the recorder never holds key material: the tail scope key the client sealed beside this run.
+        tailKey: () =>
+          tailKeyReader(
+            { request: c.req.raw, sessions: deps.sessions, principal, configSessionId },
+            run?.runId ?? request.requestId ?? ''
+          )(),
+        originMs: timing.originMs,
+      });
 
     return streamText(c, (stream) => busy.track(() => runDispatch(stream)));
 
@@ -309,6 +311,14 @@ export function createServeApp(deps: ServeDeps): Hono {
       const heartbeat = setInterval(() => {
         safeWrite({ kind: 'heartbeat', ts: new Date().toISOString() });
       }, heartbeatIntervalMs());
+      // A run on a slice hands its config change to the client before each machine call (intent-flush.ts).
+      const beforeMachineCall = intentFlusher({
+        config: requestConfig,
+        acks: intentAcks,
+        sessionId: configSessionId,
+        principal,
+        emit: write,
+      });
 
       const started = Date.now();
       // The run opens with the legs before this executor and its own wait to dispatch. The run index keeps them now; the stream carries them once the dispatch returns, so the job line still comes before any event.
@@ -322,6 +332,7 @@ export function createServeApp(deps: ServeDeps): Hono {
           executor: deps.executor,
           ...(requestConfig ? { config: requestConfig } : {}),
           ...(principal.tokenId ? { principalTokenId: principal.tokenId } : {}),
+          beforeMachineCall,
           caller: {
             userId: principal.userId,
             orgId: principal.orgId,
@@ -463,10 +474,12 @@ export function createServeApp(deps: ServeDeps): Hono {
       const trimmed = header?.trim();
       return trimmed === '' ? undefined : trimmed;
     },
-    followJob: (principal, configSessionId, jobId, machine) =>
-      followHandedBackJob(deps, principal, configSessionId, jobId, machine),
+    followJob: (principal, configSessionId, jobId, machine, runConfig) =>
+      followHandedBackJob(deps, principal, configSessionId, jobId, machine, runConfig),
+    intentAcks,
   };
   registerJobRoutes(app, deps, routeHelpers);
+  registerIntentAckRoute(app, deps, intentAcks);
 
   // The AI mode, approval, chat and test routes (AP7 of PLAN-console-ai-providers).
   registerAiRoutes(app, deps, routeHelpers, {
@@ -547,51 +560,36 @@ async function auditOutcome(
  * reads its enrolled config file, which the dispatched command reads too, and
  * whose writes must land on disk, so it gets none.
  */
-/**
- * The config a command runs against: cut to the slice the client sealed beside it when it sealed
- * one and the executor opens slices (PLAN-config-unlock-security E12), else the session config. An
- * agent grant's principal always runs on its own grant config.
- */
-function runConfig(
-  deps: ServeDeps,
-  request: Request,
-  principal: SessionPrincipal,
-  configSessionId: string | undefined
-): Promise<RdcConfig> {
-  const slice = sealedContextOf(request)?.slice;
-  if (slice && configSessionId && deps.loadSlicedConfig && !principal.agentGrantId) {
-    return deps.loadSlicedConfig(principal, configSessionId, slice);
-  }
-  return deps.loadConfig(principal, configSessionId);
-}
-
 function requestScopedConfig(deps: ServeDeps, config: RdcConfig): RdcConfig | undefined {
   return deps.mode === 'container' ? config : undefined;
 }
 
 /**
- * How the chat route records a turn: sealed under the session's granted key, at the CEK generation
- * the config store wrapped the session's config under. A config the store named no generation for
- * (the daemon's enrolled file) cannot be sealed for the store, and the turn goes unrecorded.
+ * How the chat route records a turn: sealed under the conversation key the client sealed beside the
+ * turn (shared config-crypto scoped-keys.ts), at the CEK generation that key was cut at. A v2
+ * session derives the key from its CEK at the generation its config store named. A turn with
+ * neither (the daemon's enrolled file) cannot be sealed for the store, and goes unrecorded.
  */
 export function chatRecording(deps: ServeDeps, recorder: NonNullable<ServeDeps['aiRecorder']>) {
   const recording: AiChatRecording = {
     transcripts: new AiTranscripts(recorder),
-    keyOf: (principal, config, configSessionId) => {
-      const cekGeneration = cekGenerationOf(config);
+    keyOf: ({ principal, config, configSessionId, request, conversationId, ownerUserId }) => {
+      const cekGeneration = conversationGenerationOf(request) ?? cekGenerationOf(config);
       if (cekGeneration === undefined) {
-        return 'the config store named no CEK generation for this config, so its messages cannot be sealed';
+        return 'the turn carries no conversation key and the config store named no CEK generation, so its messages cannot be sealed';
       }
       return {
         cekGeneration,
         // Read at sealing time, so the recorder never holds key material.
-        cek: () => {
-          try {
-            return deps.sessions.cekBytes(deps.sessions.sessionForExec(principal, configSessionId));
-          } catch {
-            return Promise.resolve(undefined);
+        key: conversationKeyReader(
+          { request, sessions: deps.sessions, principal, configSessionId },
+          {
+            orgId: principal.orgId,
+            userId: ownerUserId ?? principal.userId,
+            conversationId,
+            cekGeneration,
           }
-        },
+        ),
       };
     },
     onUnrecorded: (reason, conversationId) => {
@@ -625,19 +623,28 @@ function withNotices(stderr: string, notices: (string | undefined)[]): string {
   return [stderr, ...notices].filter((line): line is string => !!line).join('\n');
 }
 
-/** One read of a handed-back job for the run index (run-index.ts JobFollow). */
+/**
+ * One read of a handed-back job for the run index (run-index.ts JobFollow). A run on a slice reads
+ * on its own document (`runConfig`, the slice it was sealed); any other run loads the session config.
+ */
 export async function followHandedBackJob(
   deps: ServeDeps,
   principal: Awaited<ReturnType<AuthVerifier['verify']>>,
   configSessionId: string | undefined,
   jobId: string,
-  machine: string | undefined
+  machine: string | undefined,
+  runConfig?: RdcConfig
 ): Promise<JobFollow> {
   if (!machine) return 'unfollowable';
   let config: RdcConfig;
   try {
     if (configSessionId) deps.sessions.sessionForExec(principal, configSessionId);
-    config = await deps.loadConfig(principal, configSessionId);
+    if (runConfig && sliceRecorderOf(runConfig)) {
+      config = currentRunConfig(runConfig);
+    } else {
+      if (deps.loadSlicedConfig && deps.sessions.isSealed(configSessionId)) return 'unfollowable';
+      config = await deps.loadConfig(principal, configSessionId);
+    }
   } catch {
     return 'unfollowable';
   }

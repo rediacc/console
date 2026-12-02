@@ -1,35 +1,35 @@
 /**
- * Per-session CEK grants.
+ * Executor sessions and their grants.
  *
- * The account server is zero-knowledge: it cannot hand the executor the key that
- * decrypts a config, because it does not have it. So a client who DOES have it
- * grants it, for one session, using the same CekHandoffBlob primitive that
- * member invites already use:
+ * The account server is zero-knowledge: it cannot hand the executor a key that
+ * decrypts a config, because it does not have one. A client grants a session:
  *
  *   1. The client opens a session. The executor mints an ephemeral X25519
- *      keypair and returns the public half.
- *   2. The client unwraps the CEK locally (passkey PRF in the browser, or the
- *      enrolled headless key in the CLI), seals it to that public key, and posts
- *      the blob back.
- *   3. The executor opens the blob and holds the CEK in memory for the life of
- *      the session. Nothing is written to disk.
+ *      keypair and returns the public half, in an offer its identity signs.
+ *   2. The client seals a grant to that public key and posts the blob back.
+ *   3. The executor opens the blob. A v3 grant (every console and CLI client)
+ *      opens the session's sealed exec channel and carries NO key: each request
+ *      on the session carries the config slice and the scoped keys it needs
+ *      (shared config-crypto run-slice.ts, scoped-keys.ts), and the executor
+ *      holds those for that request alone (PLAN-config-unlock-security Design
+ *      E4). A v2 grant carries the CEK and opens no channel; only the
+ *      unattended window still asks for one, until its slices are sealed to the
+ *      executor identity (Design E6).
  *
- * TRUST BOUNDARY, stated plainly: a CEK that is in the executor's RAM cannot be
- * revoked by the server. Rotating tokens and SDK epochs gate re-DERIVING a key,
- * not one already held. The executor's memory is the boundary, in both the
- * container tier and the customer-hosted tier. Sessions therefore expire, and
- * they are the only thing that holds a key.
+ * TRUST BOUNDARY, stated plainly: a key in the executor's RAM cannot be revoked
+ * by the server. A sealed session holds none; a v2 session holds the CEK in
+ * memory for its life, and nothing is written to disk. Sessions expire.
  */
 
 import { randomUUID } from 'node:crypto';
 import {
   type CekHandoffBlob,
   cekHandoffDecrypt,
-  cekHandoffDecryptWithChannel,
   EXECUTOR_DEV_TARGET,
   EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
   ExecChannelExecutor,
   type ExecutorIdentity,
+  execChannelGrantDecrypt,
   executorSessionBinding,
   HANDOFF_CHANNEL_VERSION,
   HandoffBindingError,
@@ -89,17 +89,19 @@ interface SessionEntry {
   orgId: string;
   /** Ephemeral X25519 private key, discarded once the CEK arrives. */
   ephemeralPrivateKey?: CryptoKey;
-  /** The granted config-encryption key. RAM only, never persisted. */
+  /** The config-encryption key a v2 grant carried (the unattended window's session). RAM only, never persisted. */
   cek?: CryptoKey;
   /**
    * The sealed exec channel a v3 grant opened (PLAN-config-unlock-security Design E2). A session
-   * that has one is SEALED: every request naming it must be a sealed frame (sealed-channel.ts), and
-   * the grant index never hands its key to a request that does not name it.
+   * that has one is SEALED and holds no key: every request naming it must be a sealed frame
+   * (sealed-channel.ts) carrying its own slice and scoped keys, and the grant index never returns it.
    */
   channel?: ExecChannelExecutor;
+  /** Whether the grant arrived (a v3 grant leaves no key behind, so the key cannot say so). */
+  granted?: true;
   createdAt: number;
   lastUsedAt: number;
-  /** When the CEK arrived; orders a principal's live grants (newest wins in sessionFor). */
+  /** When the grant arrived; orders a principal's live grants (newest wins in sessionFor). */
   grantedAt?: number;
   /** The target the offer was signed for; part of the grant's binding. */
   target: string;
@@ -223,9 +225,11 @@ export class SessionStore {
    * and a blob sealed for another session or org fails to decrypt, so a grant
    * a client meant for one session cannot be replayed into another.
    *
-   * SEALING: a v3 blob also derives the session's sealed exec channel from the
-   * same ECDH, and the session is sealed from then on. A v3 blob relabelled v2
-   * does not open (its HKDF info differs), so a hop cannot strip the channel.
+   * SEALING: a v3 blob derives the session's sealed exec channel from the same
+   * ECDH and carries no key, and the session is sealed and keyless from then on.
+   * A v3 blob relabelled v2 does not open (its HKDF info differs), so a hop
+   * cannot strip the channel, and a v3 blob sealing anything but the grant
+   * marker is refused (HANDOFF_CARRIES_KEY).
    */
   async grantCek(
     sessionId: string,
@@ -246,16 +250,11 @@ export class SessionStore {
       orgId: session.orgId,
       target: session.target,
     });
-    let raw: Uint8Array;
+    let raw: Uint8Array | undefined;
     try {
       if (blob.v === HANDOFF_CHANNEL_VERSION) {
-        const opened = await cekHandoffDecryptWithChannel(
-          blob,
-          session.ephemeralPrivateKey,
-          binding
-        );
-        raw = opened.cek;
-        session.channel = new ExecChannelExecutor(opened.channel, {
+        const channel = await execChannelGrantDecrypt(blob, session.ephemeralPrivateKey, binding);
+        session.channel = new ExecChannelExecutor(channel, {
           sessionId: session.id,
           orgId: session.orgId,
           target: session.target,
@@ -271,8 +270,11 @@ export class SessionStore {
         'EXECUTOR_GRANT_UNBOUND'
       );
     }
-    session.cek = await importAesKey(raw);
-    raw.fill(0);
+    if (raw) {
+      session.cek = await importAesKey(raw);
+      raw.fill(0);
+    }
+    session.granted = true;
     session.ephemeralPrivateKey = undefined;
     session.lastUsedAt = this.now();
     session.grantedAt = session.lastUsedAt;
@@ -284,9 +286,13 @@ export class SessionStore {
     this.grantsByUser.set(key, granted);
   }
 
-  /** The CEK for a session, or an error naming the fix if it has none yet. */
+  /**
+   * The CEK of a v2 session, or an error naming the fix. A sealed session holds no key: its
+   * requests carry their slice (SliceRequiredError).
+   */
   requireCek(sessionId: string): CryptoKey {
     const session = this.require(sessionId);
+    if (session.channel) throw new SliceRequiredError();
     if (!session.cek) {
       throw new SessionError(
         'This session has no config key yet. Complete the key grant before running commands.'
@@ -317,10 +323,16 @@ export class SessionStore {
     return session.channel;
   }
 
+  /** Whether a session is sealed (a v3 grant): it holds no key, and its requests carry their slice. */
+  isSealed(sessionId: string | undefined): boolean {
+    if (!sessionId) return false;
+    return this.sessions.get(sessionId)?.channel !== undefined;
+  }
+
   /**
-   * The raw CEK bytes of a session, for sealing a run tail, or undefined when the session is
-   * unknown or holds no key. Never throws and does not refresh the idle clock: a recorder
-   * reading it must not keep a session alive.
+   * The raw CEK bytes of a v2 session (the unattended window's), for deriving a run tail or
+   * conversation key, or undefined when the session is unknown, sealed or holds no key. Never
+   * throws and does not refresh the idle clock: a recorder reading it must not keep a session alive.
    */
   async cekBytes(sessionId: string | undefined): Promise<Uint8Array | undefined> {
     if (!sessionId) return undefined;
@@ -378,7 +390,7 @@ export class SessionStore {
     return newest?.id;
   }
 
-  /** The most recently granted session in `granted` that still holds a key and belongs to `principal`; drops the key-less ones. */
+  /** The most recently granted session in `granted` that is still live and belongs to `principal`; drops the gone ones. */
   private newestLiveGrant(
     granted: Set<string>,
     principal: SessionPrincipal
@@ -386,7 +398,7 @@ export class SessionStore {
     let newest: SessionEntry | undefined;
     for (const sessionId of granted) {
       const session = this.sessions.get(sessionId);
-      if (!session?.cek) {
+      if (!session?.granted) {
         granted.delete(sessionId);
       } else if (
         // A sealed session serves only requests that name it and arrive sealed.
@@ -455,7 +467,7 @@ export class SessionStore {
     const idleCutoff = now - this.ttlMs;
     const ageCutoff = now - this.maxAgeMs;
     for (const [id, session] of this.sessions) {
-      const keylessPastOffer = !session.cek && now > session.offerExpiresAt;
+      const keylessPastOffer = !session.granted && now > session.offerExpiresAt;
       if (session.lastUsedAt < idleCutoff || session.createdAt < ageCutoff || keylessPastOffer) {
         this.forget(id);
       }
@@ -507,11 +519,30 @@ export class SessionError extends Error {
   }
 }
 
-/** Wire codes of a refused key grant: an unbound (v1) or wrongly bound blob, or a bound blob on an unbound route. */
+/** Wire codes of a refused key grant: an unbound (v1) or wrongly bound blob, a bound blob on an unbound route, or a channel grant that seals a key. */
 export type GrantRefusedCode =
   | 'HANDOFF_UNBOUND_REFUSED'
   | 'HANDOFF_BOUND_UNEXPECTED'
+  | 'HANDOFF_CARRIES_KEY'
   | 'EXECUTOR_GRANT_UNBOUND';
+
+/** Wire code of a request on a sealed session that carries no config slice. */
+export const SLICE_REQUIRED_CODE = 'EXEC_SLICE_REQUIRED';
+
+/**
+ * A request on a sealed session that needs the config and carries no slice: the session holds no
+ * key, so the executor has nothing to open the config with (400, coded).
+ */
+export class SliceRequiredError extends Error {
+  readonly code = SLICE_REQUIRED_CODE;
+
+  constructor(
+    message = 'This sealed session holds no config key: a request that reads the config carries its config slice. Run the command again from an unlocked console.'
+  ) {
+    super(message);
+    this.name = 'SliceRequiredError';
+  }
+}
 
 /** A key grant the session refused to open (400): the session stays open for a correctly bound grant. */
 export class GrantRefusedError extends Error {

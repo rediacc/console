@@ -1,13 +1,17 @@
 /**
- * Review 7703789b.2, .3: the production wiring that records an AI chat turn (server.ts chatRecording).
+ * The production wiring that records an AI chat turn (server.ts chatRecording), against a real
+ * SessionStore (PLAN-config-unlock-security Design E4).
  *
- * A config the store named a CEK generation for is sealed under the session's granted key at that
- * generation. A config with none (the daemon's enrolled file) is refused with the reason, which is
- * how the chat route warns instead of recording a turn the store could not open. The ai-routes tests
- * inject their own recording object, so this binding is tested here against a real SessionStore.
+ * A turn on a sealed session is sealed under the conversation key the client sealed beside the
+ * request, at the generation that key was cut at, and only when the key names exactly this
+ * conversation and owner; the session itself holds no key. A v2 session (the unattended window's,
+ * which still holds the CEK) derives the same conversation key from its CEK at the generation its
+ * store named. A turn with neither is refused with the reason.
  */
 
 import {
+  conversationKeyGrant,
+  deriveAiConversationKey,
   exportAesKey,
   generateCek,
 } from '@rediacc/shared/config-crypto';
@@ -24,6 +28,7 @@ vi.mock('../config-writeback.js', async (importOriginal) => ({
 import { outputService } from '../../core/output.js';
 import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
+import { setSealedContext } from '../sealed-channel.js';
 import { chatRecording } from '../server.js';
 import { type SessionPrincipal, SessionStore } from '../sessions.js';
 
@@ -35,7 +40,7 @@ const ALICE: SessionPrincipal = {
   orgRole: 'owner',
 };
 
-async function grantedSession(store: SessionStore) {
+async function v2Session(store: SessionStore) {
   const { sessionId, offer } = await store.open(
     ALICE,
     serveCrypto.generateEphemeralKeyPair,
@@ -57,38 +62,87 @@ function recording(store: SessionStore) {
 
 const withGeneration = (gen?: number) => ({ gen }) as unknown as RdcConfig;
 
+function turn(
+  config: RdcConfig,
+  extra: { request?: Request; principal?: SessionPrincipal; ownerUserId?: string } = {}
+) {
+  return {
+    principal: extra.principal ?? ALICE,
+    config,
+    configSessionId: undefined,
+    request: extra.request,
+    conversationId: 'conv-1',
+    ownerUserId: extra.ownerUserId,
+  };
+}
+
+/** A request whose sealed context carries a conversation key grant for `scope`. */
+async function sealedTurnRequest(scope: { userId: string; cekGeneration: number }) {
+  const cek = await exportAesKey(await generateCek());
+  const full = { orgId: ALICE.orgId, conversationId: 'conv-1', ...scope };
+  const key = await deriveAiConversationKey(cek, full);
+  const request = new Request('http://executor/v1/ai/chat', { method: 'POST' });
+  setSealedContext(request, {
+    sessionId: 's-1',
+    n: 1,
+    keys: { v: 1, conversation: conversationKeyGrant(full, key) },
+  });
+  return { request, key };
+}
+
 describe('chatRecording (the chat route production wiring)', () => {
-  it('seals under the granted session key at the generation the store named', async () => {
-    const store = new SessionStore();
-    const { rawCek } = await grantedSession(store);
-
-    const key = recording(store).keyOf(ALICE, withGeneration(3), undefined);
-
-    expect(typeof key).toBe('object');
-    if (typeof key === 'string') return;
-    expect(key.cekGeneration).toBe(3);
-    expect(Array.from((await key.cek()) ?? [])).toEqual(Array.from(rawCek));
+  it('seals a sealed turn under the conversation key it carries, at its generation', async () => {
+    const { request, key } = await sealedTurnRequest({ userId: ALICE.userId, cekGeneration: 4 });
+    const answer = recording(new SessionStore()).keyOf(
+      turn(withGeneration(undefined), { request })
+    );
+    expect(typeof answer).toBe('object');
+    if (typeof answer === 'string') return;
+    expect(answer.cekGeneration).toBe(4);
+    expect(Array.from((await answer.key()) ?? [])).toEqual(Array.from(key));
   });
 
-  it('refuses a config with no CEK generation, naming why (the daemon case)', async () => {
+  it('control: a carried key for another owner is no key at all', async () => {
+    const { request } = await sealedTurnRequest({ userId: 'someone-else', cekGeneration: 4 });
+    const answer = recording(new SessionStore()).keyOf(
+      turn(withGeneration(undefined), { request })
+    );
+    if (typeof answer === 'string') throw new Error(answer);
+    await expect(answer.key()).resolves.toBeUndefined();
+  });
+
+  it('a v2 session derives the conversation key from its CEK, never handing the CEK out', async () => {
     const store = new SessionStore();
-    await grantedSession(store);
+    const { rawCek } = await v2Session(store);
+    const answer = recording(store).keyOf(turn(withGeneration(3)));
+    if (typeof answer === 'string') throw new Error(answer);
+    expect(answer.cekGeneration).toBe(3);
+    const key = (await answer.key()) ?? new Uint8Array();
+    expect(Array.from(key)).not.toEqual(Array.from(rawCek));
+    const expected = await deriveAiConversationKey(rawCek, {
+      orgId: ALICE.orgId,
+      userId: ALICE.userId,
+      conversationId: 'conv-1',
+      cekGeneration: 3,
+    });
+    expect(Array.from(key)).toEqual(Array.from(expected));
+  });
 
-    const key = recording(store).keyOf(ALICE, withGeneration(undefined), undefined);
-
-    expect(key).toMatch(/named no CEK generation/);
+  it('refuses a turn with no conversation key and no CEK generation, naming why (the daemon case)', async () => {
+    const store = new SessionStore();
+    await v2Session(store);
+    expect(recording(store).keyOf(turn(withGeneration(undefined)))).toMatch(
+      /no conversation key and the config store named no CEK generation/
+    );
   });
 
   it('control: a principal with no granted session gets no key bytes, and no throw', async () => {
     const store = new SessionStore();
-    await grantedSession(store);
+    await v2Session(store);
     const stranger = { ...ALICE, userId: 'user-bob' };
-
-    const key = recording(store).keyOf(stranger, withGeneration(1), undefined);
-
-    expect(typeof key).toBe('object');
-    if (typeof key === 'string') return;
-    await expect(key.cek()).resolves.toBeUndefined();
+    const answer = recording(store).keyOf(turn(withGeneration(1), { principal: stranger }));
+    if (typeof answer === 'string') throw new Error(answer);
+    await expect(answer.key()).resolves.toBeUndefined();
   });
 
   it('warns through the output service when a turn is not recorded', () => {

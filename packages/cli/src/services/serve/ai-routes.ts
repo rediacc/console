@@ -138,6 +138,7 @@ import { createBusyCounter } from './busy.js';
 import type { ServeDeps } from './deps.js';
 import { type JobRouteHelpers } from './job-routes.js';
 import { type RequestTiming, requestTimingOf } from './request-timing.js';
+import { aiConfig } from './run-config.js';
 import type { SessionPrincipal } from './sessions.js';
 
 export { UNRECORDED_CARD_ID } from './ai-turn-record.js';
@@ -189,11 +190,15 @@ export function registerAiRoutes(
     return { principal, body: parsed.data, ...(await sessionOf(c, principal)) };
   }
 
-  /** The config of the request's session, once the principal owns it (shared by every route, the transcription one included). */
+  /**
+   * The config of the request's session, once the principal owns it (shared by every route, the
+   * transcription one included): on a sealed session, the slice the client sealed beside the
+   * request (run-config.ts; a team config's turn also carries the shared config's AI profiles).
+   */
   async function sessionOf(c: Context, principal: SessionPrincipal) {
     const configSessionId = helpers.configSession(c.req.header('x-config-session'));
     if (configSessionId) deps.sessions.sessionForExec(principal, configSessionId);
-    return { config: await deps.loadConfig(principal, configSessionId), configSessionId };
+    return { config: await aiConfig(deps, c.req.raw, principal, configSessionId), configSessionId };
   }
 
   /**
@@ -250,7 +255,8 @@ export function registerAiRoutes(
     principal: SessionPrincipal,
     config: RdcConfig,
     grant: ChatRequest['grant'],
-    configSessionId: string | undefined
+    configSessionId: string | undefined,
+    request?: Request
   ): Promise<OpenedChat> {
     if (grant) return await openGrant(deps, grant);
     const handle: AgentGrantHandle = {
@@ -261,7 +267,10 @@ export function registerAiRoutes(
       config: helpers.requestScopedConfig(config) ?? config,
     };
     const sources = await profileSources(principal, config, configSessionId);
-    return { session: { handle, sources, ...(configSessionId ? { configSessionId } : {}) } };
+    // The turn request's sealed keys seal each run's tail under the conversation's scope key.
+    const keySource = request && { request, sessions: deps.sessions, principal, configSessionId };
+    const session = { handle, sources, ...(configSessionId ? { configSessionId } : {}) };
+    return { session: keySource ? { ...session, keySource } : session };
   }
 
   async function profileSources(
@@ -364,7 +373,8 @@ export function registerAiRoutes(
     if (!followJob || session.handle.grantId !== '') return {};
     const { principal } = session.handle;
     return {
-      followJob: (jobId, machine) => followJob(principal, session.configSessionId, jobId, machine),
+      followJob: (jobId, machine) =>
+        followJob(principal, session.configSessionId, jobId, machine, session.handle.config),
     };
   };
 
@@ -375,9 +385,11 @@ export function registerAiRoutes(
     gate: AiToolGate,
     forensicsTicket?: string,
     runLog?: ToolRunLog,
-    timing?: RequestTiming
+    timing?: RequestTiming,
+    intents?: ChatToolHost['intents']
   ): ChatToolHost => ({
     ...(runLog ? { runLog } : {}),
+    ...(intents ? { intents } : {}),
     ...(timing ? { timing } : {}),
     ...followOf(session),
     ...(forensicsTicket ? { forensicsTicket: new ForensicsTicket(forensicsTicket) } : {}),
@@ -404,6 +416,12 @@ export function registerAiRoutes(
     ai.modes.restoreAllowances(session.handle.principal, body.conversationId, body.allowances);
   }
 
+  /** The config change channel of a turn a client streams (intent-flush.ts); none for a task. */
+  const turnIntents = (
+    emitLine: ((line: StreamLine) => Promise<void>) | undefined
+  ): ChatToolHost['intents'] =>
+    emitLine && helpers.intentAcks ? { emit: emitLine, acks: helpers.intentAcks } : undefined;
+
   /** One turn of a chat or a task: recorded, gated and run, its events handed to `emit`. */
   async function runTurn(
     turn: RecordedTurn,
@@ -413,6 +431,8 @@ export function registerAiRoutes(
       forward: (line: StreamLine) => void;
       /** The user message of a turn that resumes after an approval. */
       resume?: string;
+      /** Writes a config change line to the client reading the turn; absent for a task (intent-flush.ts). */
+      emitLine?: (line: StreamLine) => Promise<void>;
     }
   ): Promise<void> {
     const { built, session, body, record } = turn;
@@ -436,7 +456,8 @@ export function registerAiRoutes(
         chatGate(session, profile, body),
         body.forensicsTicket,
         runLog,
-        turn.timing
+        turn.timing,
+        turnIntents(io.emitLine)
       )
     );
     const emit = (event: AiEvent): void => {
@@ -508,6 +529,9 @@ export function registerAiRoutes(
         signal: abort.signal,
         forward,
         emit: (event) => forward({ kind: 'ai', ai: event }),
+        emitLine: async (line) => {
+          await stream.write(`${JSON.stringify(line)}\n`);
+        },
       });
     });
   }
@@ -544,7 +568,7 @@ export function registerAiRoutes(
       const answered = answeredTurn(principal, admitted.body);
       if ('refusal' in answered) return c.json(answered.refusal, answered.status);
       const { body } = answered;
-      const opened = await openChat(principal, config, body.grant, configSessionId);
+      const opened = await openChat(principal, config, body.grant, configSessionId, c.req.raw);
       if ('refusal' in opened) return c.json(opened.refusal, opened.status);
       const { session } = opened;
       const built = buildModel(
@@ -559,7 +583,13 @@ export function registerAiRoutes(
         session,
         body,
         timing,
-        ...recordedTurnOf(ai.chat?.recording, principal, config, body, configSessionId),
+        ...recordedTurnOf(ai.chat?.recording, {
+          principal,
+          config,
+          body,
+          configSessionId,
+          request: c.req.raw,
+        }),
       });
     } catch (error) {
       return refusal(c, error);
@@ -573,7 +603,7 @@ export function registerAiRoutes(
     const answered = answeredTurn(principal, admitted.body);
     if ('refusal' in answered) return c.json(answered.refusal, answered.status);
     const { body } = answered;
-    const opened = await openChat(principal, config, body.grant, configSessionId);
+    const opened = await openChat(principal, config, body.grant, configSessionId, c.req.raw);
     if ('refusal' in opened) return c.json(opened.refusal, opened.status);
     const { session } = opened;
     const built = buildModel(
@@ -587,7 +617,13 @@ export function registerAiRoutes(
       built,
       session,
       body,
-      ...recordedTurnOf(ai.chat?.recording, principal, config, body, configSessionId),
+      ...recordedTurnOf(ai.chat?.recording, {
+        principal,
+        config,
+        body,
+        configSessionId,
+        request: c.req.raw,
+      }),
     };
     return {
       principal,

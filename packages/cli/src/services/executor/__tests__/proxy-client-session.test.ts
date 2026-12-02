@@ -1,21 +1,20 @@
 /**
- * B4: the `--proxy` client grants its config key to a CONTAINER executor.
+ * B4: the `--proxy` client grants a session at a CONTAINER executor.
  *
- * Before this, ProxyClient called only /v1/command, /v1/server-info and
- * /v1/jobs. A container executor starts with no key, so it answered every
- * command "This session has no config key yet", and only the web console could
- * complete the grant. These pin the client half: it opens a session, seals the
- * CEK to the executor's X25519 key (for real: the test opens the blob with the
- * executor's private key), posts it once per process, and never sends it to a
- * daemon.
+ * These pin the client half: it opens a session, verifies the executor's signed
+ * offer, posts a v3 grant to the executor's X25519 key (for real: the test opens
+ * the blob with the executor's private key) once per process, and grants a
+ * daemon nothing. Since PLAN-config-unlock-security Design E4 the grant seals no
+ * key: the CEK is not even read for it, and each request carries its own slice
+ * (proxy-client-slice.test.ts).
  */
 
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
   type CekHandoffBlob,
   cekHandoffDecrypt,
-  cekHandoffDecryptWithChannel,
   EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
+  execChannelGrantDecrypt,
   executorSessionBinding,
   exportAesKey,
   generateCek,
@@ -140,7 +139,7 @@ describe('ProxyClient.ensureSession', () => {
     });
   }
 
-  it('seals the CEK to the container executor key as a v3 grant, which opens it to the same key', async () => {
+  it('posts the container executor a v3 grant that opens its channel and seals no key', async () => {
     const executor = await fakeExecutor('container');
 
     await client(executor).ensureSession();
@@ -154,13 +153,13 @@ describe('ProxyClient.ensureSession', () => {
     // A v3 grant: the session is sealed, so every command on it travels sealed (Design E2).
     expect(executor.blobs[0].v).toBe(HANDOFF_CHANNEL_VERSION);
     const binding = executorSessionBinding({ sessionId: 's1', orgId: ORG, target: 'dev' });
-    // The executor's private key opens it under the session's binding, and inside is exactly the caller's CEK.
-    const opened = await cekHandoffDecryptWithChannel(
-      executor.blobs[0],
-      executor.privateKey,
-      binding
-    );
-    expect(toBase64(opened.cek)).toBe(toBase64(await exportAesKey(cek)));
+    // The executor's private key opens it under the session's binding as a channel-only grant: the
+    // reader refuses a grant whose sealed payload is anything but the grant marker, a key included.
+    await expect(
+      execChannelGrantDecrypt(executor.blobs[0], executor.privateKey, binding)
+    ).resolves.toBeDefined();
+    // The CEK is not even read for the grant.
+    expect(cekReads).toBe(0);
     // An unsealed (v2) reader refuses it: the grant cannot be taken as an unsealed session.
     await expect(
       cekHandoffDecrypt(executor.blobs[0], executor.privateKey, binding)
@@ -177,7 +176,7 @@ describe('ProxyClient.ensureSession', () => {
 
     expect(executor.calls.filter((c) => c === 'POST /v1/session')).toHaveLength(1);
     expect(executor.blobs).toHaveLength(1);
-    expect(cekReads).toBe(1);
+    expect(cekReads).toBe(0);
   });
 
   it('grants again for a different caller token', async () => {

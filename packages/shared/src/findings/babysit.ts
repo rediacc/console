@@ -49,9 +49,12 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 const SEVERITIES = new Set<string>(['info', 'warning', 'error', 'critical']);
 
 /** The HKDF base over the CEK: imported from raw bytes, or the session key's non-extractable companion. */
-function hkdfBase(key: CryptoKey | Uint8Array): Promise<CryptoKey> {
+function hkdfBase(
+  key: CryptoKey | Uint8Array,
+  usage: 'deriveKey' | 'deriveBits' = 'deriveKey'
+): Promise<CryptoKey> {
   if (key instanceof Uint8Array) {
-    return crypto.subtle.importKey('raw', key as BufferSource, 'HKDF', false, ['deriveKey']);
+    return crypto.subtle.importKey('raw', key as BufferSource, 'HKDF', false, [usage]);
   }
   return cekIkmKey(key);
 }
@@ -70,6 +73,39 @@ export async function deriveSubjectKey(
       info: new TextEncoder().encode(SUBJECT_KEY_INFO),
     },
     base,
+    { name: 'HMAC', hash: 'SHA-256', length: 256 },
+    false,
+    ['sign']
+  );
+}
+
+/**
+ * The bytes of the per-org subject key (the same HKDF as {@link deriveSubjectKey}): what an
+ * unattended window's slice carries so the executor names a held finding by its subject hash
+ * without the CEK.
+ */
+export async function deriveSubjectKeyBytes(
+  cek: CryptoKey | Uint8Array,
+  orgId: string
+): Promise<Uint8Array> {
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: 'HKDF',
+      hash: 'SHA-256',
+      salt: new TextEncoder().encode(orgId),
+      info: new TextEncoder().encode(SUBJECT_KEY_INFO),
+    },
+    await hkdfBase(cek, 'deriveBits'),
+    256
+  );
+  return new Uint8Array(bits);
+}
+
+/** A subject key from its bytes ({@link deriveSubjectKeyBytes}). */
+export function importSubjectKey(raw: Uint8Array): Promise<CryptoKey> {
+  return crypto.subtle.importKey(
+    'raw',
+    raw as BufferSource,
     { name: 'HMAC', hash: 'SHA-256', length: 256 },
     false,
     ['sign']

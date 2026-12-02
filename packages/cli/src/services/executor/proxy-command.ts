@@ -18,11 +18,12 @@ import { getCommand } from '@rediacc/shared/cli-contract';
 import type { Command } from 'commander';
 import { getOutputFormat } from '../../utils/errors.js';
 import { formatStepDuration, getActiveLabel, getDoneLine } from '../../utils/timeline.js';
-import { rdcCommand } from '../config/config-name.js';
 import { exitProcess, writeStderr, writeStdout } from '../core/request-context.js';
 import { backgroundEnvelope, backgroundStartedHint } from './job-client.js';
 import { ProxyClient, type ProxyCommandOutcome } from './proxy-client.js';
 import { ProxySessionCache } from './proxy-session-cache.js';
+import { lazyProxySlicer, type ProxySlicer } from './proxy-slice.js';
+import { activeSliceStore, openActiveRemote } from './proxy-slice-store.js';
 import type { RenetEvent } from './types.js';
 
 /**
@@ -243,8 +244,10 @@ export interface ProxyRunContext {
   getOrgId?: () => Promise<string | undefined>;
   contractVersion: string;
   fetchImpl?: typeof fetch;
-  /** The config key to grant a container executor. Defaults to the enrolled one. */
+  /** The config key a container run's slices and tail keys derive from. Defaults to the enrolled one. */
   getCek?: () => Promise<CryptoKey>;
+  /** Cuts each sealed request's config slice and saves a run's write intents. Defaults to the active config's store. */
+  slicer?: ProxySlicer;
   /** `-b` / `--background`: ask the executor for the job's ticket at once instead of following the job. */
   background?: boolean;
   /** Where the granted session is kept between runs. Defaults to the file cache beside the config tokens. */
@@ -254,31 +257,12 @@ export interface ProxyRunContext {
 /**
  * This device's config key, unwrapped from its `vault` enrollment.
  *
- * Only a container executor asks for it (ProxyClient.ensureSession), and it is
- * sealed to that executor's session key before it leaves this process. Reads
- * the local config POINTER only: the config itself is never pulled here.
+ * Only a container executor's run reads it, and it never leaves this process:
+ * the slices and run tail keys of each sealed request derive from it here.
+ * Reads the local config POINTER only: the config itself is not pulled here.
  */
 async function loadEnrolledCek(): Promise<CryptoKey> {
-  const { configFileStorage } = await import('../../adapters/config-file-storage.js');
-  const { configService } = await import('../config/config-resources.js');
-  const { hasRemoteConfig } = await import('../../types/index.js');
-  const name = configService.getEffectiveConfigName();
-  const config = await configFileStorage.load(name);
-  if (!hasRemoteConfig(config)) {
-    throw new Error(
-      `This executor runs in a container, and it can open your config only with the config key from config storage. ` +
-        `Config "${name}" is not in config storage yet: run "${rdcCommand('vault enable', name)}", then retry.`
-    );
-  }
-  const { RemoteConfigAdapter } = await import('../../adapters/remote-config-adapter.js');
-  const { remoteTokenStorage } = await import('../../adapters/remote-token-storage.js');
-  const { getSecureStorage } = await import('../../utils/secure-storage.js');
-  return new RemoteConfigAdapter(
-    config.remote,
-    name,
-    remoteTokenStorage,
-    getSecureStorage()
-  ).unwrapCek();
+  return (await openActiveRemote()).adapter.unwrapCek();
 }
 
 /** The CEK provider for a run: the injected one, else the enrolled key. */
@@ -310,6 +294,8 @@ export async function runCommandThroughProxy(
     contractVersion: context.contractVersion,
     ...(context.fetchImpl ? { fetchImpl: context.fetchImpl } : {}),
     getCek: cekProviderFor(context),
+    // Opened only when a container run first cuts a slice, so a daemon run never reads config storage.
+    slicer: context.slicer ?? lazyProxySlicer(activeSliceStore),
     ...(context.getOrgId ? { getOrgId: context.getOrgId } : {}),
     // Consecutive runs reuse the session granted by the last one (PLAN-rmcp-executor-hardening Design 7).
     sessionCache: context.sessionCache ?? new ProxySessionCache(),

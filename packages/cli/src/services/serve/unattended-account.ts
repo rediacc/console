@@ -43,7 +43,7 @@ export interface ExecutorAccountOptions {
   fetchImpl?: typeof fetch;
 }
 
-async function accountJson(
+export async function accountJson(
   options: ExecutorAccountOptions,
   path: string,
   init: RequestInit

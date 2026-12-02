@@ -1,7 +1,8 @@
 /**
  * The client half of a run slice, cut from a fake config store the way the browser cuts one
  * (PLAN-config-unlock-security E8): the command's leaves resolved against the document, their leaf
- * keys from the config's content key, and the policy key of the config's own records.
+ * keys from the config's content key (a named resource the document lacks named absent), and the
+ * policy key of the config's own records.
  */
 
 import { getCommand } from '@rediacc/shared/cli-contract';
@@ -12,9 +13,10 @@ import {
   RUN_SLICE_TTL_MS,
   type RunSlice,
   runSlicePolicyKey,
+  splitAbsent,
   unwrapEnvelopeConfigKey,
 } from '@rediacc/shared/config-crypto';
-import { resolveSlice, wireSections } from '@rediacc/shared/config-slices';
+import { leafPointersOf, resolveSlice, wireSections } from '@rediacc/shared/config-slices';
 import {
   CONFIG_ID,
   FAKE_CEK_GENERATION,
@@ -39,7 +41,10 @@ export async function cutRunSlice(
   const entry = getCommand(run.pathKey);
   if (!entry) throw new Error(`${run.pathKey} is not in the contract`);
   const document = await store.current();
-  const pointers = options.pointers ?? resolveSlice(entry, run, wireSections(document)).pointers;
+  const sections = wireSections(document);
+  const resolved = options.pointers ?? resolveSlice(entry, run, sections).pointers;
+  // A named resource the document does not hold is named absent, never cut (run-slice.ts).
+  const { leaves: pointers, absent } = splitAbsent(resolved, leafPointersOf(sections));
   const envelope = store.storedEnvelope() as unknown as ConfigEnvelope;
   const contentKey = await unwrapEnvelopeConfigKey(envelope, store.cek, BINDING);
   const slice = await cutSliceKeys(
@@ -55,5 +60,6 @@ export async function cutRunSlice(
     baseVersion: store.version(),
     policy: [await runSlicePolicyKey(pointer, policyKey)],
     expiresAt: options.expiresAt ?? Date.now() + RUN_SLICE_TTL_MS,
+    ...(absent.length > 0 ? { absent } : {}),
   };
 }

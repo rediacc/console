@@ -2689,6 +2689,7 @@
       "optionMachineKeyInit": "Crea la coppia di chiavi di questa macchina per una chiave macchina permanente, stampa la chiave pubblica ed esci",
       "optionMachineKey": "Esegui i controlli non presidiati con la chiave macchina permanente con questo id (solo daemon)",
       "unattendedHeld": "L'esecuzione non presidiata ha trattenuto {{finding}} su {{subject}} ({{code}}): {{reason}}",
+      "unattendedQuestionFailed": "La chiamata trattenuta non è arrivata al team come scheda di domanda; il prossimo controllo la riproporrà: {{reason}}",
       "machineKey": {
         "created": "Chiave macchina scritta in {{path}} (leggibile solo da questo utente).",
         "exists": "In {{path}} esiste già una chiave macchina; viene mantenuta.",

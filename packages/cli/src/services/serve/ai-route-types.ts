@@ -118,15 +118,19 @@ export interface AiChatDeps {
   modelsFetch?: typeof globalThis.fetch;
 }
 
-/** Where a chat's turns are recorded, and the session key each is sealed under. */
+/** Where a chat's turns are recorded, and the conversation key each is sealed under. */
 export interface AiChatRecording {
   transcripts: AiTranscripts;
-  /** The key a turn of this session is sealed under, or why the session has none. */
-  keyOf: (
-    principal: SessionPrincipal,
-    config: RdcConfig,
-    configSessionId: string | undefined
-  ) => TranscriptKey | string;
+  /** The conversation key a turn is sealed under (its request's sealed keys), or why it has none. */
+  keyOf: (turn: {
+    principal: SessionPrincipal;
+    config: RdcConfig;
+    configSessionId: string | undefined;
+    request: Request | undefined;
+    conversationId: string;
+    /** The conversation's owner when the turn runs on another member's conversation. */
+    ownerUserId: string | undefined;
+  }) => TranscriptKey | string;
   /** Told why a turn was not recorded. */
   onUnrecorded?: (reason: string, conversationId: string) => void;
 }

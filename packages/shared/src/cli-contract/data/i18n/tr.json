@@ -2274,6 +2274,7 @@
   "commands.serve.optionTlsKey": "--tls-cert için PEM özel anahtar dosyası",
   "commands.serve.summary": "Uzak istemciler için yürütücü olarak çalıştır",
   "commands.serve.unattendedHeld": "Gözetimsiz çalışma {{subject}} üzerindeki {{finding}} bulgusunu beklemeye aldı ({{code}}): {{reason}}",
+  "commands.serve.unattendedQuestionFailed": "Bekletilen çağrı ekibe soru kartı olarak ulaşmadı; bir sonraki kontrol yeniden soracak: {{reason}}",
   "commands.server.backup.description": "Kurulu bir sunucunun kurtarma paketini (anahtarları) yazdır veya bir dosyaya yaz",
   "commands.server.backup.descriptionShort": "Kurulu bir sunucunun kurtarma paketini (anahtarları) yazdırır veya bir dosyaya yazar",
   "commands.server.backup.examples.out": "Kurtarma paketini yalnızca sahibinin okuyabileceği bir dosyaya kaydet.",

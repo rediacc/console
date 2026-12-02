@@ -2301,6 +2301,7 @@
     "commands.serve.optionTlsKey": "d410d2fc",
     "commands.serve.summary": "da3f8e8b",
     "commands.serve.unattendedHeld": "afd887e0",
+    "commands.serve.unattendedQuestionFailed": "6f9f9f87",
     "commands.server.backup.description": "76abbca9",
     "commands.server.backup.descriptionShort": "76abbca9",
     "commands.server.backup.examples.out": "7cdb2077",

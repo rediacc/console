@@ -4,10 +4,7 @@
  * silently replaces the first. Real X25519; no account server involved.
  */
 
-import {
-  exportAesKey,
-  generateCek,
-} from '@rediacc/shared/config-crypto';
+import { exportAesKey, generateCek } from '@rediacc/shared/config-crypto';
 import { describe, expect, it } from 'vitest';
 import { serveCrypto } from '../crypto.js';
 import { type SessionPrincipal, SessionStore } from '../sessions.js';

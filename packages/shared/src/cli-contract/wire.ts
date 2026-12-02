@@ -580,6 +580,20 @@ export const StreamLineSchema = z.discriminatedUnion('kind', [
     overlaps: z.array(JobOverlapSchema).optional(),
   }),
   /**
+   * A config change a run on a slice made before its next machine call (PLAN-config-unlock-security
+   * Design E4): the run waits, before that call starts, until the client has checked the intents
+   * against the slice it cut, applied them to its own copy, pushed them with compare-and-swap and
+   * answered `POST /v1/command/intents` with this `flushId` ({@link ConfigIntentsAckSchema}). A
+   * change the client could not save fails the run before the machine is touched, so a stream lost
+   * after the machine call never loses the change (a created repo's credential, say).
+   */
+  z.object({
+    kind: z.literal('config-intents'),
+    flushId: z.string().min(1).max(100),
+    /** Leaf-level write intents, parsed by the client with `parseWriteIntents` (shared config-slices). */
+    intents: z.unknown(),
+  }),
+  /**
    * Written every 10 s of a quiet attach window, so a mobile NAT mapping and
    * the client's idle timers stay alive while a job runs without output.
    */
@@ -611,6 +625,12 @@ export const JobPollResponseSchema = z.object({
     finishedAt: z.string().optional(),
     function: z.string(),
   }),
+  /**
+   * The config change of the steps this poll settled (a handed-back job's success or failure
+   * steps), when the poll ran on a config slice: write intents for the client to check against the
+   * slice it sealed beside the poll, apply and push, as a command's result line carries them.
+   */
+  configIntents: z.unknown().optional(),
 });
 
 type JobPollResponse = z.infer<typeof JobPollResponseSchema>;
@@ -624,6 +644,28 @@ export const VersionMismatchSchema = z.object({
   executorContractVersion: z.string(),
   executorCliVersion: z.string(),
 });
+
+/**
+ * The client's answer to a `config-intents` line, posted to `POST /v1/command/intents` on the same
+ * sealed session: saved (with the config version the push produced) or not (with the reason, which
+ * fails the run before its machine call).
+ */
+export const ConfigIntentsAckSchema = z.discriminatedUnion('ok', [
+  z.strictObject({
+    flushId: z.string().min(1).max(100),
+    ok: z.literal(true),
+    version: z.number().int().nonnegative(),
+  }),
+  z.strictObject({
+    flushId: z.string().min(1).max(100),
+    ok: z.literal(false),
+    message: z.string().max(2000),
+  }),
+]);
+
+type ConfigIntentsAck = z.infer<typeof ConfigIntentsAckSchema>;
+
+export type { ConfigIntentsAck };
 
 type VersionMismatch = z.infer<typeof VersionMismatchSchema>;
 
@@ -646,6 +688,8 @@ export type { ServerInfo };
 export const PROXY_ROUTES = {
   /** Run a command. The only execution route: both clients speak it. */
   command: '/v1/command',
+  /** The client's answer to a run's `config-intents` line, sealed on the run's session ({@link ConfigIntentsAckSchema}). */
+  commandIntents: '/v1/command/intents',
   health: '/v1/health',
   serverInfo: '/v1/server-info',
   session: '/v1/session',

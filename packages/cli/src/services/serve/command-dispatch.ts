@@ -59,9 +59,9 @@ import {
   type TelemetryCaller,
 } from '../telemetry/request-telemetry.js';
 import { telemetryService } from '../telemetry/telemetry.js';
-import { currentSessionConfig } from './config-writeback.js';
 import { missingMandatoryProblem, optionValueProblem } from './contract-values.js';
 import { stampedStep } from './request-timing.js';
+import { currentRunConfig } from './sliced-config.js';
 
 /** A request the executor refuses before running anything. Answered as a 400. */
 export class CommandRejected extends Error {
@@ -128,6 +128,13 @@ export interface DispatchArgs {
    * The introspected caller's token id. A container-mode dispatch (the one that carries `config`) sends its licence calls to the executor routes on this principal's behalf (services/account/executor-principal.ts); absent, those calls fail named.
    */
   principalTokenId?: string;
+  /**
+   * Awaited before each machine call that is not a probe (PLAN-config-unlock-security Design E4):
+   * a run on a config slice hands its pending config change to the client here and waits until the
+   * client saved it, so the machine never acts on a change the config does not hold. A throw fails
+   * the command before the call.
+   */
+  beforeMachineCall?: () => Promise<void>;
 }
 
 export interface DispatchOutcome {
@@ -483,6 +490,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
         functionParams = options.params;
         recordedRank = rank;
       }
+      if (args.beforeMachineCall && options.probe !== true) await args.beforeMachineCall();
       let result: ExecuteResult;
       try {
         result = await args.executor.execute({
@@ -522,7 +530,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     executor: recordingExecutor,
     ...(args.background ? { background: true } : {}),
     // The session store's newest document, not the snapshot the caller holds: a chat turn passes the config it loaded at the turn's start to every tool call, so a fork registered by one call was missing from the next call's `repo list` (bench-eu 2026-11-30).
-    ...(args.config ? { config: createRequestConfigScope(currentSessionConfig(args.config)) } : {}),
+    ...(args.config ? { config: createRequestConfigScope(currentRunConfig(args.config)) } : {}),
   };
 
   const parse = async () => {

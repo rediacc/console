@@ -8,6 +8,7 @@
 export { documentFromSections, wireSections } from './document.js';
 export {
   leafPointersOf,
+  missingSlicePointers,
   type ResolvedSlice,
   requestSeeds,
   resolveRule,

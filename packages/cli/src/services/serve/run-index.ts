@@ -89,8 +89,11 @@ interface RunBegin {
   pathKey: string;
   machine?: string;
   repo?: string;
-  /** The session CEK, read when the tail is sealed (never held by the recorder). */
-  cek?: () => Promise<Uint8Array | undefined>;
+  /**
+   * The run's tail scope key (shared config-crypto scoped-keys.ts), read when the tail is sealed and
+   * never held by the recorder: the key the client sealed beside the request, for this run's scope.
+   */
+  tailKey?: () => Promise<Uint8Array | undefined>;
   /** Read the job a detached run handed off to; absent, only a client poll ends the run. A throw is a transient failure. */
   followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
   /**
@@ -386,9 +389,9 @@ class Run implements RunHandle {
 
   private async sealedTail(outcome: RunOutcome): Promise<string | undefined> {
     const text = [outcome.stdout, outcome.stderr].filter(Boolean).join('\n');
-    if (!this.begun.cek || text === '') return undefined;
+    if (!this.begun.tailKey || text === '') return undefined;
     try {
-      const key = await this.begun.cek();
+      const key = await this.begun.tailKey();
       return key ? await sealRunTail(key, this.begun.principal.orgId, this.runId, text) : undefined;
     } catch {
       return undefined;

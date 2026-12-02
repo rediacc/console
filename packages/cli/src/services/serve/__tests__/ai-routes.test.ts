@@ -1999,7 +1999,8 @@ describe('the approval token, end to end', () => {
       expect.objectContaining({ userId: OWNER_PRINCIPAL.userId }),
       undefined,
       'job-9',
-      'm1'
+      'm1',
+      expect.anything()
     );
   });
 
@@ -2094,7 +2095,7 @@ describe('the approval token, end to end', () => {
           fetchImpl,
         })
       ),
-      keyOf: () => ({ cekGeneration: 1, cek: () => Promise.resolve(new Uint8Array(32).fill(7)) }),
+      keyOf: () => ({ cekGeneration: 1, key: () => Promise.resolve(new Uint8Array(32).fill(7)) }),
     };
     return { rows, usage, recording };
   }
@@ -2164,7 +2165,7 @@ describe('the approval token, end to end', () => {
           fetchImpl,
         })
       ),
-      keyOf: () => ({ cekGeneration: 1, cek: () => Promise.resolve(new Uint8Array(32).fill(7)) }),
+      keyOf: () => ({ cekGeneration: 1, key: () => Promise.resolve(new Uint8Array(32).fill(7)) }),
     };
     return { posted, usagePosted, recording };
   }

@@ -24,13 +24,24 @@ const HANDOFF_HKDF_INFO = 'rediacc-cek-handoff-v1';
 /** The v2 info prefix: a bound blob derives its key from this prefix plus the binding, and seals the binding as AES-GCM additional data. */
 const HANDOFF_V2_HKDF_INFO = 'rediacc-cek-handoff-v2';
 
-/** The v3 info prefix: a bound grant that also opens a sealed exec channel (exec-channel.ts). */
-const HANDOFF_V3_HKDF_INFO = 'rediacc-cek-handoff-v3';
+/**
+ * The v3 info prefix: a bound executor grant that opens a sealed exec channel (exec-channel.ts) and
+ * carries no key at all (PLAN-config-unlock-security Design E4).
+ */
+const HANDOFF_V3_HKDF_INFO = 'rediacc-exec-channel-grant-v3';
 
 /**
- * Handoff blob versions: v1 is unbound (member invites), v2 binds a context string (an executor
- * session grant), v3 binds it too and derives the session's sealed exec channel from the same ECDH.
- * v3 has its own HKDF info, so a v3 blob relabelled v2 (to strip the channel) does not open.
+ * The plaintext a v3 grant seals: a fixed marker, never a key. Opening checks it, so a grant whose
+ * sealed payload is anything else (a CEK) is refused rather than taken.
+ */
+const EXEC_CHANNEL_GRANT_MARKER = new TextEncoder().encode('rediacc exec channel grant v3');
+
+/**
+ * Handoff blob versions: v1 is unbound (member invites), v2 binds a context string (an unattended
+ * window's executor session, which still needs the CEK), v3 binds it too, derives the session's
+ * sealed exec channel from the same ECDH and seals no key: an executor holding a v3 grant gets the
+ * keys of each request beside that request (scoped-keys.ts, run-slice.ts), never the CEK. v3 has
+ * its own HKDF info, so a v3 blob relabelled v2 does not open.
  */
 export const HANDOFF_UNBOUND_VERSION = 1;
 export const HANDOFF_BOUND_VERSION = 2;
@@ -40,7 +51,7 @@ export const HANDOFF_CHANNEL_VERSION = 3;
 export class HandoffBindingError extends Error {
   constructor(
     message: string,
-    readonly code: 'HANDOFF_UNBOUND_REFUSED' | 'HANDOFF_BOUND_UNEXPECTED'
+    readonly code: 'HANDOFF_UNBOUND_REFUSED' | 'HANDOFF_BOUND_UNEXPECTED' | 'HANDOFF_CARRIES_KEY'
   ) {
     super(message);
     this.name = 'HandoffBindingError';
@@ -242,16 +253,21 @@ export async function cekHandoffDecrypt(
 }
 
 /**
- * Seal a CEK to an executor session as a v3 grant and derive the session's sealed exec channel
- * keys from the same ECDH (exec-channel.ts `deriveExecChannelKeys`). The shared secret is zeroed
- * before this returns; only the blob and the two non-extractable channel keys leave.
+ * Open an executor session's sealed exec channel as a v3 grant: the blob seals only a fixed marker
+ * under `binding`, and the session's channel keys derive from the same ECDH (exec-channel.ts
+ * `deriveExecChannelKeys`). No key is sealed; the shared secret is zeroed before this returns, and
+ * only the blob and the two non-extractable channel keys leave.
  */
-export async function cekHandoffEncryptWithChannel(
-  cekRaw: Uint8Array,
+export async function execChannelGrantEncrypt(
   recipientPublicKey: CryptoKey,
   binding: string
 ): Promise<{ blob: CekHandoffBlob; channel: ExecChannelKeys }> {
-  const sealed = await sealHandoff(cekRaw, recipientPublicKey, binding, HANDOFF_CHANNEL_VERSION);
+  const sealed = await sealHandoff(
+    EXEC_CHANNEL_GRANT_MARKER,
+    recipientPublicKey,
+    binding,
+    HANDOFF_CHANNEL_VERSION
+  );
   try {
     const channel = await deriveExecChannelKeys(sealed.sharedSecret, sealed.salt, binding);
     return { blob: sealed.blob, channel };
@@ -261,27 +277,41 @@ export async function cekHandoffEncryptWithChannel(
 }
 
 /**
- * Open a v3 executor grant: the CEK and the session's sealed exec channel keys. Only a v3 blob
- * opens here (HANDOFF_UNBOUND_REFUSED otherwise), and only under exactly `binding`.
+ * Open a v3 executor grant: the session's sealed exec channel keys. Only a v3 blob opens here
+ * (HANDOFF_UNBOUND_REFUSED otherwise), only under exactly `binding`, and only when it seals the
+ * grant marker (HANDOFF_CARRIES_KEY for any other payload, a key included).
  */
-export async function cekHandoffDecryptWithChannel(
+export async function execChannelGrantDecrypt(
   blob: CekHandoffBlob,
   recipientPrivateKey: CryptoKey,
   binding: string
-): Promise<{ cek: Uint8Array; channel: ExecChannelKeys }> {
+): Promise<ExecChannelKeys> {
   if (blob.v !== HANDOFF_CHANNEL_VERSION) {
     throw new HandoffBindingError(
-      `A sealed-channel key grant must be a v${HANDOFF_CHANNEL_VERSION} handoff blob; a v${blob.v} blob is refused.`,
+      `A sealed-channel grant must be a v${HANDOFF_CHANNEL_VERSION} handoff blob; a v${blob.v} blob is refused.`,
       'HANDOFF_UNBOUND_REFUSED'
     );
   }
   const opened = await openHandoff(blob, recipientPrivateKey, binding);
   try {
-    const channel = await deriveExecChannelKeys(opened.sharedSecret, opened.salt, binding);
-    return { cek: opened.cek, channel };
+    if (!sameBytes(opened.cek, EXEC_CHANNEL_GRANT_MARKER)) {
+      throw new HandoffBindingError(
+        'A sealed-channel grant seals no key; this one seals a payload other than the grant marker and is refused.',
+        'HANDOFF_CARRIES_KEY'
+      );
+    }
+    return await deriveExecChannelKeys(opened.sharedSecret, opened.salt, binding);
   } finally {
+    opened.cek.fill(0);
     opened.sharedSecret.fill(0);
   }
+}
+
+function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.byteLength !== b.byteLength) return false;
+  let diff = 0;
+  for (let i = 0; i < a.byteLength; i++) diff |= (a[i] as number) ^ (b[i] as number);
+  return diff === 0;
 }
 
 // ─── CLI relay handoff: key fingerprint and pairing code ─────────────────────

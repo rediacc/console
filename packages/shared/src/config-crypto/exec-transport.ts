@@ -8,6 +8,7 @@ import {
   toBase64Url,
 } from './exec-channel.js';
 import { parseRunSlice, type RunSlice } from './run-slice.js';
+import { parseRequestKeys, type RequestKeys } from './scoped-keys.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -24,8 +25,10 @@ export interface SealedApproval {
 
 /**
  * What a sealed request carries: the executor route and query it is for, its body and content
- * type, an approval when the run was approved with a tap, and the run's config slice when the client
- * cut one (run-slice.ts). The executor serves the sealed method, path and query, never the clear
+ * type, an approval when the run was approved with a tap, the run's config slice (run-slice.ts),
+ * and the scoped keys of the request (scoped-keys.ts: its run tail scope key, its conversation
+ * key). A session holds no key of its own, so the slice and keys are everything the executor can
+ * open for this request. The executor serves the sealed method, path and query, never the clear
  * ones.
  */
 export interface SealedRequestPayload {
@@ -38,6 +41,13 @@ export interface SealedRequestPayload {
   approval?: SealedApproval;
   /** The leaves the run reads, sealed for this one run (Design E4). */
   slice?: RunSlice;
+  /**
+   * The slice of the org's shared config beside a team config's (an AI turn reads the shared
+   * config's AI profiles under a team's): its `ai` leaves only.
+   */
+  sharedSlice?: RunSlice;
+  /** The scoped keys of this request: its run tail scope key, its conversation key. */
+  keys?: RequestKeys;
 }
 
 /** The first frame of a sealed response: the status and content type the executor answered. */
@@ -75,8 +85,24 @@ export function parseSealedRequestPayload(bytes: Uint8Array): SealedRequestPaylo
       'EXEC_CHANNEL_MALFORMED'
     );
   }
-  if (p.slice === undefined) return p as SealedRequestPayload;
-  return { ...(p as SealedRequestPayload), slice: sliceOf(p.slice) };
+  const payload = p as SealedRequestPayload;
+  return {
+    ...payload,
+    ...(p.slice === undefined ? {} : { slice: sliceOf(p.slice) }),
+    ...(p.sharedSlice === undefined ? {} : { sharedSlice: sliceOf(p.sharedSlice) }),
+    ...(p.keys === undefined ? {} : { keys: keysOf(p.keys) }),
+  };
+}
+
+function keysOf(raw: unknown): RequestKeys {
+  try {
+    return parseRequestKeys(raw);
+  } catch (error) {
+    throw new ExecChannelError(
+      `The sealed request payload is malformed: ${(error as Error).message}`,
+      'EXEC_CHANNEL_MALFORMED'
+    );
+  }
 }
 
 function sliceOf(raw: unknown): RunSlice {

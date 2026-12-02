@@ -1,9 +1,11 @@
 /**
  * Sealed AI conversation messages (D7 of agent/plans/PLAN-console-ai-assistant.md).
  *
- * The executor seals every message of a console AI chat with AES-GCM under an HKDF subkey of the
- * session's config key (info `rediacc/ai-conversation/v1`) before it posts the message to the
- * account server, which stores ciphertext only. The unlocked browser opens it again. The AAD binds
+ * The executor seals every message of a console AI chat with AES-GCM under an HKDF subkey (info
+ * `rediacc/ai-conversation/v2`) of that one conversation's key (config-crypto/scoped-keys.ts
+ * `deriveAiConversationKey`), which the browser derives from the CEK and hands the executor beside
+ * the turn, before it posts the message to the account server, which stores ciphertext only. The
+ * executor never holds the CEK. The unlocked browser opens the message again. The AAD binds
  * a body to its org, user, conversation, message, place in the tree (parent id and seq) and CEK
  * generation, so a body copied onto another row, another user's conversation or a rotated
  * generation fails to open, and a server that re-parents or reorders a message breaks it rather
@@ -18,14 +20,19 @@
  */
 
 import { z } from 'zod';
-import { aesDecryptFromString, aesEncryptToString } from '../config-crypto/aes.js';
+import {
+  aesDecryptFromString,
+  aesEncryptToString,
+  fromBase64,
+  toBase64,
+} from '../config-crypto/aes.js';
 import { hkdfDeriveKey } from '../config-crypto/hkdf.js';
 import { AiAskedQuestionsSchema, AiQuestionAnswerRecordSchema } from './question.js';
 import { AiSuggestionsSchema } from './suggestion.js';
 import { AI_USER_RUNS_MAX, AiUserRunRefSchema } from './user-run.js';
 
 /** HKDF info string of the conversation subkey. */
-export const AI_CONVERSATION_INFO = 'rediacc/ai-conversation/v1';
+export const AI_CONVERSATION_INFO = 'rediacc/ai-conversation/v2';
 
 /** IV (12 bytes) plus the GCM tag (16 bytes) that sealing adds to a plaintext. */
 const SEAL_OVERHEAD_BYTES = 28;
@@ -174,8 +181,9 @@ export class AiMessageTooLargeError extends Error {
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 
-function conversationKey(cek: Uint8Array): Promise<CryptoKey> {
-  return hkdfDeriveKey(cek, new Uint8Array(0), AI_CONVERSATION_INFO);
+/** The AES key a conversation's values are sealed under, from the conversation key. */
+function conversationKey(key: Uint8Array): Promise<CryptoKey> {
+  return hkdfDeriveKey(key, new Uint8Array(0), AI_CONVERSATION_INFO);
 }
 
 function assertGeneration(cekGeneration: number): void {
@@ -232,14 +240,14 @@ function cutToBytes(bytes: Uint8Array, max: number): Uint8Array {
  * schema and {@link AiMessageTooLargeError} for one over the store's limit.
  */
 export async function sealAiMessage(
-  cek: Uint8Array,
+  key: Uint8Array,
   ctx: AiSealContext,
   place: AiMessagePlace,
   body: AiMessageBody
 ): Promise<string> {
   const plaintext = encoder.encode(JSON.stringify(AiMessageBodySchema.parse(body)));
   if (plaintext.length > AI_MESSAGE_MAX_BYTES) throw new AiMessageTooLargeError(plaintext.length);
-  return aesEncryptToString(await conversationKey(cek), plaintext, messageAad(ctx, place));
+  return aesEncryptToString(await conversationKey(key), plaintext, messageAad(ctx, place));
 }
 
 /**
@@ -247,13 +255,13 @@ export async function sealAiMessage(
  * sealing call's, and when the opened body is outside the schema.
  */
 export async function openAiMessage(
-  cek: Uint8Array,
+  key: Uint8Array,
   ctx: AiSealContext,
   place: AiMessagePlace,
   sealed: string
 ): Promise<AiMessageBody> {
   const plaintext = await aesDecryptFromString(
-    await conversationKey(cek),
+    await conversationKey(key),
     sealed,
     messageAad(ctx, place)
   );
@@ -262,20 +270,71 @@ export async function openAiMessage(
 
 /** Seal a conversation title; one over {@link AI_TITLE_MAX_BYTES} is cut at a character boundary. */
 export async function sealAiTitle(
-  cek: Uint8Array,
+  key: Uint8Array,
   ctx: AiSealContext,
   title: string
 ): Promise<string> {
   const plaintext = cutToBytes(encoder.encode(title), AI_TITLE_MAX_BYTES);
-  return aesEncryptToString(await conversationKey(cek), plaintext, titleAad(ctx));
+  return aesEncryptToString(await conversationKey(key), plaintext, titleAad(ctx));
 }
 
 /** Open a sealed conversation title. Throws on any key, AAD or ciphertext mismatch. */
 export async function openAiTitle(
-  cek: Uint8Array,
+  key: Uint8Array,
   ctx: AiSealContext,
   sealed: string
 ): Promise<string> {
-  const plaintext = await aesDecryptFromString(await conversationKey(cek), sealed, titleAad(ctx));
+  const plaintext = await aesDecryptFromString(await conversationKey(key), sealed, titleAad(ctx));
   return decoder.decode(plaintext);
+}
+
+// ─── Unattended question cards ────────────────────────────────────────────────
+
+/** The marker an unattended window's card starts with, inside its base64: `uc1:<windowId>:`. */
+const CARD_MARKER = 'uc1:';
+const MAX_WINDOW_ID_CHARS = 128;
+
+/**
+ * Seal an unattended window's held-call card. The conversation the card lands in is the account's
+ * choice at hold time, so the card is sealed under the window's card key (config-crypto scoped-keys.ts
+ * `deriveUnattendedCardKey`) with the same message AAD, and names its window so the browser derives
+ * that key: base64(`uc1:<windowId>:` + iv + ciphertext + tag).
+ */
+export async function sealUnattendedCard(
+  cardKey: Uint8Array,
+  windowId: string,
+  ctx: AiSealContext,
+  place: AiMessagePlace,
+  body: AiMessageBody
+): Promise<string> {
+  if (windowId === '' || windowId.length > MAX_WINDOW_ID_CHARS || windowId.includes(':')) {
+    throw new RangeError(
+      'An unattended card names a window id of 1 to 128 characters with no colon'
+    );
+  }
+  const inner = fromBase64(await sealAiMessage(cardKey, ctx, place, body));
+  const marker = encoder.encode(`${CARD_MARKER}${windowId}:`);
+  const out = new Uint8Array(marker.length + inner.length);
+  out.set(marker);
+  out.set(inner, marker.length);
+  return toBase64(out);
+}
+
+/** The window an unattended card names and its inner sealed value, or null for any other message. */
+export function unattendedCardOf(sealed: string): { windowId: string; inner: string } | null {
+  let bytes: Uint8Array;
+  try {
+    bytes = fromBase64(sealed);
+  } catch {
+    return null;
+  }
+  const head = new TextDecoder().decode(
+    bytes.subarray(0, CARD_MARKER.length + MAX_WINDOW_ID_CHARS + 1)
+  );
+  if (!head.startsWith(CARD_MARKER)) return null;
+  const end = head.indexOf(':', CARD_MARKER.length);
+  if (end <= CARD_MARKER.length) return null;
+  const windowId = head.slice(CARD_MARKER.length, end);
+  const markerBytes = encoder.encode(`${CARD_MARKER}${windowId}:`).length;
+  return { windowId, inner: toBase64(bytes.subarray(markerBytes)) };
 }

@@ -9,7 +9,13 @@ import { InvalidJobIdError } from '../executor/job-client.js';
 import { AuthError } from './auth.js';
 import { CommandRejected } from './command-dispatch.js';
 import { PolicyDenied } from './policy.js';
-import { ConfigStoreError, GrantRefusedError, SessionError } from './sessions.js';
+import {
+  ConfigStoreError,
+  GrantRefusedError,
+  SessionError,
+  SliceRequiredError,
+} from './sessions.js';
+import { SliceMissingLeafError } from './sliced-config.js';
 
 /** A refusal's reason followed by the step past it, when the decision names one (D21). */
 function decisionMessage(error: PolicyDenied): string {
@@ -33,6 +39,10 @@ function identityRefusal(
     return { status: 503, message: error.message, code: error.code };
   }
   if (error instanceof GrantRefusedError) {
+    return { status: 400, message: error.message, code: error.code };
+  }
+  // A sealed session's request with no slice, or a run that reached a leaf its slice does not carry.
+  if (error instanceof SliceRequiredError || error instanceof SliceMissingLeafError) {
     return { status: 400, message: error.message, code: error.code };
   }
   if (error instanceof ExecChannelError) return channelRefusal(error);

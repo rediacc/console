@@ -2274,6 +2274,7 @@
   "commands.serve.optionTlsKey": "ملف المفتاح الخاص PEM المقابل لـ --tls-cert",
   "commands.serve.summary": "التشغيل كمنفّذ للعملاء عن بُعد",
   "commands.serve.unattendedHeld": "أوقف التشغيل غير المراقب {{finding}} على {{subject}} ({{code}}): {{reason}}",
+  "commands.serve.unattendedQuestionFailed": "لم يصل الاستدعاء المعلَّق إلى الفريق كبطاقة سؤال، وسيُطرح السؤال مجددًا في الفحص التالي: {{reason}}",
   "commands.server.backup.description": "اطبع حزمة الاسترداد (المفاتيح) لخادم مثبّت، أو اكتبها في ملف",
   "commands.server.backup.descriptionShort": "اطبع حزمة الاسترداد (المفاتيح) لخادم مثبّت، أو اكتبها في ملف",
   "commands.server.backup.examples.out": "احفظ حزمة الاسترداد في ملف لا يقرأه سوى مالكه.",

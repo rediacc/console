@@ -5,13 +5,15 @@
  * no client state (request timeout and fetchWithTimeout, the session-unknown
  * check, host and failure text for a wrapped network error and whether that
  * request can have reached the executor, the Web Crypto buffer view, page
- * delivery).
+ * delivery, and the ticket a followed job is noted on).
  */
 
 import { type JobPollResponse, VersionMismatchSchema } from '@rediacc/shared/cli-contract/wire';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
+import { getEffectiveConfigName } from '../config/config-name.js';
+import { TicketStore } from '../jobs/ticket-store.js';
 import { isTerminalState } from './proxy-follow.js';
 import type { RenetEvent } from './types.js';
 
@@ -260,4 +262,41 @@ export async function describeProxyFailure(response: Response): Promise<string> 
     return `Proxy rejected this request (${response.status}). The token may be expired, or policy may not allow this command. ${detail}`;
   }
   return `Proxy request failed (${response.status} ${response.statusText}). ${detail}`;
+}
+
+/** The ticket store of a proxied run: the injected one (`null` writes none), else the active config's. */
+export function openProxyTicket(injected: TicketStore | null | undefined): TicketStore | undefined {
+  if (injected !== undefined) return injected ?? undefined;
+  try {
+    return new TicketStore(getEffectiveConfigName());
+  } catch {
+    return undefined;
+  }
+}
+
+/** A ticket that cannot be written never fails the command: the job runs on regardless. */
+export function recordTicket(
+  ticket: TicketStore | undefined,
+  kind: Parameters<TicketStore['append']>[0],
+  requestId: string,
+  input: Parameters<TicketStore['append']>[2]
+): void {
+  try {
+    ticket?.append(kind, requestId, input);
+  } catch {
+    // Left as is.
+  }
+}
+
+/** Note a followed job's terminal state on its ticket. */
+export function recordTicketFinished(
+  ticket: TicketStore | undefined,
+  requestId: string,
+  status: JobPollResponse['status']
+): void {
+  recordTicket(ticket, 'finished', requestId, {
+    state: status.state,
+    ...(status.exitCode === undefined ? {} : { exitCode: status.exitCode }),
+    ...(status.finishedAt ? { finishedAt: status.finishedAt } : {}),
+  });
 }

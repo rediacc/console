@@ -1,27 +1,35 @@
 /**
  * Sealed run tail (agent/plans/PLAN-console-run-index.md D3).
  *
- * The executor seals the last RUN_TAIL_MAX_BYTES of a run's stdout and stderr under an HKDF subkey
- * of the session CEK, so the account server stores the tail without ever reading command output.
- * The browser opens it only while the config is unlocked. The AAD binds the ciphertext to its run:
- * a tail copied onto another run row fails to open.
+ * The executor seals the last RUN_TAIL_MAX_BYTES of a run's stdout and stderr under a key of that
+ * one run, so the account server stores the tail without ever reading command output. The key is an
+ * HKDF subkey of the run's tail scope key (scoped-keys.ts: `run:<runId>` for a console command,
+ * `conversation:<id>` for an AI chat's runs), which the browser derives from the CEK and hands the
+ * executor beside the request; the executor never holds the CEK. The browser opens a tail only
+ * while the config is unlocked, deriving the scope from the run id. The AAD binds the ciphertext to
+ * its run: a tail copied onto another run row fails to open.
  *
  * Web Crypto only, so it runs in Node, Workers and browsers.
  */
 
 import { aesDecryptFromString, aesEncryptToString } from './aes.js';
 import { hkdfDeriveKey } from './hkdf.js';
+import { deriveRunTailScopeKey, runTailScopeOf } from './scoped-keys.js';
 
-/** HKDF info string of the run-tail subkey. */
-export const RUN_TAIL_INFO = 'rediacc/run-tail/v1';
+/** HKDF info prefix of one run's tail key, derived from its tail scope key. */
+export const RUN_TAIL_INFO = 'rediacc/run-tail/v2';
 /** Largest tail kept, in UTF-8 bytes. */
 export const RUN_TAIL_MAX_BYTES = 8 * 1024;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
 
-function tailKey(cek: Uint8Array): Promise<CryptoKey> {
-  return hkdfDeriveKey(cek, new Uint8Array(0), RUN_TAIL_INFO);
+function tailKey(scopeKey: Uint8Array, orgId: string, runId: string): Promise<CryptoKey> {
+  return hkdfDeriveKey(
+    scopeKey,
+    new Uint8Array(0),
+    `${RUN_TAIL_INFO}\0${JSON.stringify([orgId, runId])}`
+  );
 }
 
 function tailAad(orgId: string, runId: string): Uint8Array {
@@ -40,28 +48,54 @@ function cutFromFront(bytes: Uint8Array): Uint8Array {
   return bytes.subarray(start);
 }
 
-/** Seal a run's output tail: base64(iv + ciphertext). A text over 8 KiB is cut from the front first. */
+/**
+ * Seal a run's output tail under its tail scope key: base64(iv + ciphertext). A text over 8 KiB is
+ * cut from the front first.
+ */
 export async function sealRunTail(
-  cek: Uint8Array,
+  scopeKey: Uint8Array,
   orgId: string,
   runId: string,
   text: string
 ): Promise<string> {
   const plaintext = cutFromFront(encoder.encode(text));
-  return aesEncryptToString(await tailKey(cek), plaintext, tailAad(orgId, runId));
+  return aesEncryptToString(
+    await tailKey(scopeKey, orgId, runId),
+    plaintext,
+    tailAad(orgId, runId)
+  );
 }
 
-/** Open a sealed tail. Throws when the CEK, the org or the run id differ from the sealing call's. */
+/** Open a sealed tail with its tail scope key. Throws when the key, the org or the run id differ. */
 export async function openRunTail(
+  scopeKey: Uint8Array,
+  orgId: string,
+  runId: string,
+  sealed: string
+): Promise<string> {
+  const plaintext = await aesDecryptFromString(
+    await tailKey(scopeKey, orgId, runId),
+    sealed,
+    tailAad(orgId, runId)
+  );
+  try {
+    return decoder.decode(plaintext);
+  } finally {
+    plaintext.fill(0);
+  }
+}
+
+/** Open a sealed tail with the CEK: the tail scope key is derived from the run id (the browser's path). */
+export async function openRunTailWithCek(
   cek: Uint8Array,
   orgId: string,
   runId: string,
   sealed: string
 ): Promise<string> {
-  const plaintext = await aesDecryptFromString(await tailKey(cek), sealed, tailAad(orgId, runId));
+  const scopeKey = await deriveRunTailScopeKey(cek, orgId, runTailScopeOf(runId));
   try {
-    return decoder.decode(plaintext);
+    return await openRunTail(scopeKey, orgId, runId, sealed);
   } finally {
-    plaintext.fill(0);
+    scopeKey.fill(0);
   }
 }

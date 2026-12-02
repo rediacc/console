@@ -406,13 +406,24 @@ const UNRECORDED: TurnRecord = {
 /** How a chat on the caller's own session records its turn; a no-op for one that records none. */
 export function turnRecordOf(
   recording: AiChatRecording | undefined,
-  principal: SessionPrincipal,
-  config: RdcConfig,
-  body: ChatRequest,
-  configSessionId: string | undefined
+  turnOf: {
+    principal: SessionPrincipal;
+    config: RdcConfig;
+    body: ChatRequest;
+    configSessionId: string | undefined;
+    request?: Request;
+  }
 ): TurnRecord {
+  const { principal, config, body, configSessionId, request } = turnOf;
   if (!recording || body.grant) return UNRECORDED;
-  const key = recording.keyOf(principal, config, configSessionId);
+  const key = recording.keyOf({
+    principal,
+    config,
+    configSessionId,
+    request,
+    conversationId: body.conversationId,
+    ownerUserId: body.conversationOwner?.userId,
+  });
   if (typeof key === 'string') {
     recording.onUnrecorded?.(key, body.conversationId);
     return UNRECORDED;

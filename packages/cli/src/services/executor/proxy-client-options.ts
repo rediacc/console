@@ -5,6 +5,7 @@
 
 import type { TicketStore } from '../jobs/ticket-store.js';
 import type { ProxySessionCache } from './proxy-session-cache.js';
+import type { ProxySlicer } from './proxy-slice.js';
 
 export interface ProxyClientOptions {
   /** Base URL of the executor, e.g. https://proxy.rediacc.com or http://localhost:8080 */
@@ -18,11 +19,18 @@ export interface ProxyClientOptions {
   /** Milliseconds the executor has to answer a request. Defaults to REDIACC_PROXY_TIMEOUT_MS, then 60s. */
   timeoutMs?: number;
   /**
-   * Unwraps this device's config key (CEK). Called only when the executor is a
-   * CONTAINER, which holds no key of its own and can open the config only with
-   * one granted per session. A daemon derives its own and is never sent one.
+   * Unwraps this device's config key (CEK). Read only when the executor is a
+   * CONTAINER, and never sent to it: the slices and run tail keys each sealed
+   * request carries derive from it here (proxy-slice.ts). A daemon derives its
+   * own key and is sent none of them.
    */
   getCek?: () => Promise<CryptoKey>;
+  /**
+   * Cuts the config slice of each sealed request and saves the write intents a
+   * run comes back with (proxy-slice.ts). Absent, sealed requests carry no slice,
+   * which a container executor refuses for any request that reads the config.
+   */
+  slicer?: ProxySlicer;
   /**
    * The organization of this login, from the stored token. A container grant verifies the
    * executor's signed session offer against it and binds the sealed key to it; a grant without it

@@ -2274,6 +2274,7 @@
   "commands.serve.optionTlsKey": "File della chiave privata PEM per --tls-cert",
   "commands.serve.summary": "Esegui come esecutore per client remoti",
   "commands.serve.unattendedHeld": "L'esecuzione non presidiata ha trattenuto {{finding}} su {{subject}} ({{code}}): {{reason}}",
+  "commands.serve.unattendedQuestionFailed": "La chiamata trattenuta non è arrivata al team come scheda di domanda; il prossimo controllo la riproporrà: {{reason}}",
   "commands.server.backup.description": "Mostrare il pacchetto di ripristino (le chiavi) di un server installato oppure scriverlo in un file",
   "commands.server.backup.descriptionShort": "Mostrare il pacchetto di ripristino (le chiavi) di un server installato oppure scriverlo in un file",
   "commands.server.backup.examples.out": "Salvare il pacchetto di ripristino in un file leggibile solo dal suo proprietario.",

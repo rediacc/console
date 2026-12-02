@@ -1,11 +1,12 @@
 /**
  * The run recorder inside the real serve app (agent/plans/PLAN-console-run-index.md D4): a client that
  * disconnects mid-dispatch still produces the end event, an unreachable account route leaves the
- * command's result unchanged, and the sealed tail opens with the session CEK.
+ * command's result unchanged, and the sealed tail (under a key derived from the v2 session's CEK) opens
+ * with that CEK in the browser.
  */
 
 import { exportAesKey } from '@rediacc/shared/config-crypto';
-import { openRunTail } from '@rediacc/shared/config-crypto/run-tail';
+import { openRunTailWithCek } from '@rediacc/shared/config-crypto/run-tail';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -198,11 +199,11 @@ describe('the run recorder inside the serve app', () => {
     expect(tail).toBeDefined();
     expect(tail).not.toContain('visible');
     const cek = await exportAesKey(store.cek);
-    expect(await openRunTail(cek, 'org-1', RUN_ID, tail as string)).toContain(
+    expect(await openRunTailWithCek(cek, 'org-1', RUN_ID, tail as string)).toContain(
       'visible only sealed'
     );
     await expect(
-      openRunTail(new Uint8Array(32), 'org-1', RUN_ID, tail as string)
+      openRunTailWithCek(new Uint8Array(32), 'org-1', RUN_ID, tail as string)
     ).rejects.toThrow();
   });
 

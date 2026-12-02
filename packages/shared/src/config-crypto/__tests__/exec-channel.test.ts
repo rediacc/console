@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { getCommand } from '../../cli-contract/index.js';
+import { fromBase64 } from '../aes.js';
 import {
   APPROVAL_ATTESTATION_TTL_MS,
   approvalChallenge,
@@ -35,8 +36,9 @@ import {
 import { executorSessionBinding } from '../executor-identity.js';
 import {
   cekHandoffDecrypt,
-  cekHandoffDecryptWithChannel,
-  cekHandoffEncryptWithChannel,
+  cekHandoffEncrypt,
+  execChannelGrantDecrypt,
+  execChannelGrantEncrypt,
   HANDOFF_BOUND_VERSION,
   HANDOFF_CHANNEL_VERSION,
   HandoffBindingError,
@@ -69,53 +71,66 @@ async function grantedPair(ctx: ExecChannelContext = CTX) {
   const executorKeys = (await crypto.subtle.generateKey({ name: 'X25519' }, false, [
     'deriveBits',
   ])) as CryptoKeyPair;
-  const cek = crypto.getRandomValues(new Uint8Array(32));
   const binding = executorSessionBinding(ctx);
-  const sealed = await cekHandoffEncryptWithChannel(cek, executorKeys.publicKey, binding);
-  const opened = await cekHandoffDecryptWithChannel(sealed.blob, executorKeys.privateKey, binding);
+  const sealed = await execChannelGrantEncrypt(executorKeys.publicKey, binding);
+  const opened = await execChannelGrantDecrypt(sealed.blob, executorKeys.privateKey, binding);
   return {
-    cek,
     sealed,
     opened,
     executorKeys,
     binding,
     client: new ExecChannelClient(sealed.channel, ctx),
-    executor: new ExecChannelExecutor(opened.channel, ctx),
+    executor: new ExecChannelExecutor(opened, ctx),
   };
 }
 
 const text = (s: string) => new TextEncoder().encode(s);
 const read = (b: Uint8Array) => new TextDecoder().decode(b);
 
-describe('v3 key grant', () => {
-  it('carries the CEK and derives the same channel keys on both sides', async () => {
-    const { cek, sealed, opened, client, executor } = await grantedPair();
+describe('v3 channel grant', () => {
+  it('seals no key and derives the same channel keys on both sides', async () => {
+    const { sealed, opened, client, executor } = await grantedPair();
     expect(sealed.blob.v).toBe(HANDOFF_CHANNEL_VERSION);
-    expect(Array.from(opened.cek)).toEqual(Array.from(cek));
-    for (const key of [sealed.channel.c2e, sealed.channel.e2c, opened.channel.c2e]) {
+    // The sealed payload is the short grant marker plus the GCM tag: no 32-byte key fits in it.
+    const ct = fromBase64(sealed.blob.ct);
+    expect(ct.byteLength - 16).toBe(
+      new TextEncoder().encode('rediacc exec channel grant v3').length
+    );
+    expect(Object.keys(opened)).toEqual(expect.arrayContaining(['c2e', 'e2c']));
+    expect(Object.keys(opened)).toHaveLength(2);
+    for (const key of [sealed.channel.c2e, sealed.channel.e2c, opened.c2e]) {
       expect(key.extractable).toBe(false);
     }
     const frame = await client.sealRequest(text('hello'));
     expect(read((await executor.openRequest(frame)).plaintext)).toBe('hello');
   });
 
-  it('refuses a v3 grant relabelled v2, and a v2 grant on the channel path', async () => {
+  it('refuses a v3 grant relabelled v2, and a v2 key grant on the channel path', async () => {
     const { sealed, executorKeys, binding } = await grantedPair();
     const relabelled = { ...sealed.blob, v: HANDOFF_BOUND_VERSION };
     await expect(cekHandoffDecrypt(relabelled, executorKeys.privateKey, binding)).rejects.toThrow();
     await expect(
-      cekHandoffDecryptWithChannel(relabelled, executorKeys.privateKey, binding)
+      execChannelGrantDecrypt(relabelled, executorKeys.privateKey, binding)
     ).rejects.toBeInstanceOf(HandoffBindingError);
+    // A grant that seals a CEK, relabelled v3 to reach the channel path, does not open there.
+    const keyGrant = await cekHandoffEncrypt(
+      crypto.getRandomValues(new Uint8Array(32)),
+      executorKeys.publicKey,
+      binding
+    );
+    await expect(
+      execChannelGrantDecrypt(
+        { ...keyGrant, v: HANDOFF_CHANNEL_VERSION },
+        executorKeys.privateKey,
+        binding
+      )
+    ).rejects.toThrow();
   });
 
   it('does not open under another session binding', async () => {
     const { sealed, executorKeys } = await grantedPair();
     await expect(
-      cekHandoffDecryptWithChannel(
-        sealed.blob,
-        executorKeys.privateKey,
-        executorSessionBinding(OTHER)
-      )
+      execChannelGrantDecrypt(sealed.blob, executorKeys.privateKey, executorSessionBinding(OTHER))
     ).rejects.toThrow();
   });
 });
@@ -511,7 +526,7 @@ describe('run descriptor', () => {
 describe('channel keys', () => {
   it('a key of one direction does not open the other', async () => {
     const { sealed, opened } = await grantedPair();
-    const crossed: ExecChannelKeys = { c2e: opened.channel.e2c, e2c: opened.channel.c2e };
+    const crossed: ExecChannelKeys = { c2e: opened.e2c, e2c: opened.c2e };
     const client = new ExecChannelClient(sealed.channel, CTX);
     const wrongExecutor = new ExecChannelExecutor(crossed, CTX);
     expect(await refusal(wrongExecutor.openRequest(await client.sealRequest(text('x'))))).toBe(

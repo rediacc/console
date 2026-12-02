@@ -20,11 +20,11 @@ import {
   type ExecRequestFrame,
   encodeFrameHeader,
   encodeRunDescriptor,
-  exportAesKey,
   newApprovalNonce,
   openResponseStream,
   RUN_DESCRIPTOR_HEADER,
   type RunDescriptor,
+  type RunSlice,
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
   SEALED_RESPONSE_CONTENT_TYPE,
@@ -55,6 +55,7 @@ await vi.hoisted(async () => {
 
 import type { ExecuteOptions } from '../../executor/types.js';
 import { offerClaims, sealToOfferWithChannel } from './grant-fixture.js';
+import { cutRunSlice } from './slice-fixture.js';
 import {
   bootContainerExecutor,
   type ContainerExecutor,
@@ -128,7 +129,7 @@ async function bootSealed(): Promise<Sealed> {
     sessionId: string;
     offer: SignedSessionOffer;
   };
-  const { blob, channel } = await sealToOfferWithChannel(await exportAesKey(store.cek), offer);
+  const { blob, channel } = await sealToOfferWithChannel(offer);
   const granted = await fetch(`${executor.baseUrl}${PROXY_ROUTES.sessionCek(sessionId)}`, {
     method: 'POST',
     headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
@@ -184,7 +185,8 @@ function sealCommand(
   client: Client,
   run: Run,
   approval?: SealedApproval,
-  path: string = PROXY_ROUTES.command
+  path: string = PROXY_ROUTES.command,
+  slice?: RunSlice
 ) {
   return sealRequest(client, {
     method: 'POST',
@@ -192,6 +194,7 @@ function sealCommand(
     contentType: 'application/json',
     body: toBase64(new TextEncoder().encode(commandBody(run))),
     ...(approval ? { approval } : {}),
+    ...(slice ? { slice } : {}),
   });
 }
 
@@ -235,7 +238,9 @@ async function sealedRun(
   extra: Record<string, string> = {},
   approval?: SealedApproval
 ) {
-  const frame = await sealCommand(s.client, run, approval);
+  // A sealed session holds no key: every run carries its slice (PLAN-config-unlock-security E4).
+  const slice = await cutRunSlice(s.store, run);
+  const frame = await sealCommand(s.client, run, approval, PROXY_ROUTES.command, slice);
   const response = await postFrame(s, frame, {
     [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await descriptorOf(run)),
     ...extra,

@@ -36,6 +36,7 @@ import {
 import {
   buildCommitEntries,
   buildConfigPushPayload,
+  envelopeConfigKeyWrap,
   type RdcConfig,
   toFullConfig,
 } from '@rediacc/shared/config-schema';
@@ -51,11 +52,12 @@ import {
   runInRequestContext,
 } from '../../core/request-context.js';
 import { resetProxySessions } from '../../executor/proxy-client.js';
+import type { SliceStore } from '../../executor/proxy-slice.js';
 import type { ExecuteOptions, ExecuteResult } from '../../executor/types.js';
 import { AuthVerifier } from '../auth.js';
 import { ConfigChain, cekGenerationOf, SessionConfigStore } from '../config-writeback.js';
 import {
-  createContainerConfigLoader,
+  createContainerConfigLoaders,
   createExecutorGrantRecorder,
   teamOverSharedAiConfigs,
 } from '../container-config.js';
@@ -140,6 +142,18 @@ vi.mock('../../../adapters/remote-config-adapter.js', async (original) => ({
       });
     }
   },
+}));
+
+// A container session holds no key, so the real `rdc --proxy` cuts each run's slice from the config it holds in config storage (executor/proxy-slice-store.ts). The store it reads is the one boot() sealed for the executor: the same blob, the same content-key wrap. Every key the slice carries is then derived by production code.
+const { sliceSource } = vi.hoisted(() => ({
+  sliceSource: { store: undefined as SliceStore | undefined },
+}));
+vi.mock('../../executor/proxy-slice-store.js', async (original) => ({
+  ...(await original<Record<string, unknown>>()),
+  activeSliceStore: () =>
+    sliceSource.store
+      ? Promise.resolve(sliceSource.store)
+      : Promise.reject(new Error('no slice store in this test')),
 }));
 
 // Telemetry would otherwise try the network on every dispatched command.
@@ -279,6 +293,18 @@ describe('container-tier config loading', () => {
             configKey: { key: await generateConfigKey(), version: 1, cekGeneration: 1 },
           });
     servedEnvelopeVersion = payload.envelope.envelopeVersion;
+    // What the client's config storage holds: this blob's document and content-key wrap (see sliceSource).
+    const wrap = envelopeConfigKeyWrap(payload.envelope);
+    sliceSource.store = {
+      storeId: 'store-1',
+      configId: CONFIG_ID,
+      teamId: null,
+      pull: () =>
+        Promise.resolve({ config: structuredClone(config), version: 4, wrap, cekGeneration: 1 }),
+      orgConfigId: () => Promise.resolve(undefined),
+      push: () =>
+        Promise.resolve({ ok: false, conflict: 'other', message: 'this test saves no change' }),
+    };
     const sdkDerivedB64 = toBase64(await exportAesKey(sdkDerived));
     const policyRecord =
       policy === undefined
@@ -406,7 +432,8 @@ describe('container-tier config loading', () => {
           return { success: true, exitCode: 0, durationMs: 1, stdout: 'ok' };
         },
       },
-      loadConfig: createContainerConfigLoader({
+      // Both container-tier loaders, as the executor wires them: a sealed run opens its slice.
+      ...createContainerConfigLoaders({
         accountUrl: 'https://account.test',
         executorToken: EXECUTOR_TOKEN,
         sessions,

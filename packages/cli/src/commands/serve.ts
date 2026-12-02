@@ -54,6 +54,7 @@ import { createServeApp } from '../services/serve/server.js';
 import { type SessionPrincipal, SessionStore } from '../services/serve/sessions.js';
 import { INTERVAL_MS, UnattendedWindows } from '../services/serve/unattended.js';
 import { createWindowHeartbeat, fetchSealedSlice } from '../services/serve/unattended-account.js';
+import { createHeldQuestionPoster } from '../services/serve/unattended-question.js';
 import { openSliceConfigs } from '../services/serve/unattended-slice.js';
 import { createExecutorHolds, sliceWork } from '../services/serve/unattended-work.js';
 import { handleError, ValidationError } from '../utils/errors.js';
@@ -173,6 +174,7 @@ export function registerServeCommand(program: Command): void {
           accountUrl,
           executorToken,
           holds,
+          orgId,
         });
         deps.unattended = windows;
 
@@ -240,18 +242,26 @@ function unattendedWindows(input: {
   accountUrl: string;
   executorToken: string;
   holds: ReturnType<typeof createExecutorHolds>;
+  orgId: string;
 }): UnattendedWindows {
   const account = { accountUrl: input.accountUrl, executorToken: input.executorToken };
+  const executorId = async () => (await input.identity()).keyId;
   return new UnattendedWindows({
     identity: input.identity,
     fetchSlice: (sliceId) => fetchSealedSlice(account, sliceId),
-    heartbeatFor: createWindowHeartbeat({
-      ...account,
-      executorId: async () => (await input.identity()).keyId,
-    }),
+    heartbeatFor: createWindowHeartbeat({ ...account, executorId }),
     workFor: (principal, sliceId) =>
       sliceWork(input.deps, principal, (payload) => openSliceConfigs(account, sliceId, payload)),
     holds: input.holds,
+    // A held call reaches the team as a question card, sealed under the window's card key its slice carries.
+    askFor: createHeldQuestionPoster({
+      ...account,
+      executorId,
+      orgId: input.orgId,
+      onFailure: (reason) => {
+        outputService.warn(t('commands.serve.unattendedQuestionFailed', { reason }));
+      },
+    }),
   });
 }
 

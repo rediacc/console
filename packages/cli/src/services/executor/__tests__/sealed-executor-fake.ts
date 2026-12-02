@@ -1,17 +1,20 @@
 /**
  * The executor half of a sealed session for the proxy client's fake executors: it opens a v3 grant
- * into the session's channel, opens each sealed request strictly in counter order (a refusal in
- * clear, as serve/sealed-channel.ts answers one), and seals the handler's answer.
+ * into the session's channel (refusing one that seals a key, as the executor does), opens each
+ * sealed request strictly in counter order (a refusal in clear, as serve/sealed-channel.ts answers
+ * one), and seals the handler's answer.
  */
 import {
   type CekHandoffBlob,
-  cekHandoffDecryptWithChannel,
   decodeFrameHeader,
   ExecChannelError,
   ExecChannelExecutor,
+  execChannelGrantDecrypt,
   executorSessionBinding,
   fromBase64,
   parseSealedRequestPayload,
+  type RequestKeys,
+  type RunSlice,
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
   SEALED_RESPONSE_CONTENT_TYPE,
@@ -24,11 +27,15 @@ export interface OpenedRequest {
   path: string;
   body: unknown;
   headers: Record<string, string | undefined>;
+  /** The run's config slice the request carried, if any. */
+  slice?: RunSlice;
+  /** The scoped keys the request carried, if any. */
+  keys?: RequestKeys;
 }
 
 export interface SealedExecutorFake {
-  /** Open a grant for `sessionId`; answers the CEK bytes it carried. */
-  acceptGrant(sessionId: string, blob: CekHandoffBlob): Promise<Uint8Array>;
+  /** Open a channel-only grant for `sessionId`; one that seals any key is refused (HANDOFF_CARRIES_KEY). */
+  acceptGrant(sessionId: string, blob: CekHandoffBlob): Promise<void>;
   /** Whether a request carries a sealed frame. */
   isSealed(init: RequestInit | undefined): boolean;
   /** Open a sealed request, answer it with `handler`, and seal the answer; a refusal is clear. */
@@ -69,6 +76,22 @@ function bodyOf(payload: { body?: string }): unknown {
     : (JSON.parse(new TextDecoder().decode(fromBase64(payload.body))) as unknown);
 }
 
+/** The request an opened frame carries: its route, body, and the slice and keys beside it. */
+function requestOf(
+  plaintext: Uint8Array,
+  headers: Record<string, string | undefined>
+): OpenedRequest {
+  const payload = parseSealedRequestPayload(plaintext);
+  return {
+    method: payload.method,
+    path: payload.path,
+    body: bodyOf(payload),
+    headers,
+    ...(payload.slice ? { slice: payload.slice } : {}),
+    ...(payload.keys ? { keys: payload.keys } : {}),
+  };
+}
+
 export function sealedExecutorFake(
   privateKey: CryptoKey,
   context: { orgId: string; target: string } = { orgId: 'org-1', target: 'dev' }
@@ -95,23 +118,17 @@ export function sealedExecutorFake(
       const code = error instanceof ExecChannelError ? error.code : 'EXEC_CHANNEL_MALFORMED';
       return Response.json({ error: String(error), code }, { status: 400 });
     }
-    const payload = parseSealedRequestPayload(opened.plaintext);
-    return {
-      channel,
-      n: opened.n,
-      request: { method: payload.method, path: payload.path, body: bodyOf(payload), headers },
-    };
+    return { channel, n: opened.n, request: requestOf(opened.plaintext, headers) };
   }
 
   return {
     async acceptGrant(sessionId, blob) {
-      const opened = await cekHandoffDecryptWithChannel(
+      const channel = await execChannelGrantDecrypt(
         blob,
         privateKey,
         executorSessionBinding({ sessionId, ...context })
       );
-      channels.set(sessionId, new ExecChannelExecutor(opened.channel, { sessionId, ...context }));
-      return opened.cek;
+      channels.set(sessionId, new ExecChannelExecutor(channel, { sessionId, ...context }));
     },
 
     isSealed(init) {

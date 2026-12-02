@@ -1,23 +1,23 @@
 /**
- * The config-key grant a container executor needs before it runs a command: open a session,
- * verify the executor identity's signed offer, and seal the CEK to the offered key as a v3 handoff
- * whose ECDH also yields the session's sealed exec channel (PLAN-config-unlock-security Design
- * E2), kept in this process alone. Split out of ProxyClient, which supplies the transport; beside
- * it, the clear run descriptor a sealed command carries and the reading of a clear refusal as a
- * lost session.
+ * The session grant a container executor needs before it runs a command: open a session, verify
+ * the executor identity's signed offer, and post a v3 grant to the offered key. The grant seals no
+ * key (PLAN-config-unlock-security Design E4): its ECDH yields only the session's sealed exec
+ * channel (Design E2), kept in this process alone, and each request then carries the keys it needs
+ * beside it (proxy-slice-run.ts). The CEK never leaves this process. Split out of ProxyClient,
+ * which supplies the transport; beside it, the clear run descriptor a sealed command carries and
+ * the reading of a clear refusal as a lost session.
  */
 
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { type CommandRequest, PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
-  cekHandoffEncryptWithChannel,
   describeRun,
   ExecChannelClient,
   ExecutorIdentityError,
   encodeRunDescriptor,
+  execChannelGrantEncrypt,
   executorSessionBinding,
   executorTargetForHost,
-  exportAesKey,
   fromBase64,
   RUN_DESCRIPTOR_HEADER,
   verifyExecutorSessionOffer,
@@ -33,7 +33,6 @@ import { createSealedProxySession, type SealedProxySession } from './proxy-seale
 /** What a grant needs of its client. */
 export interface GrantContext {
   baseUrl: string;
-  getCek: () => Promise<CryptoKey>;
   getOrgId: (() => Promise<string | undefined>) | undefined;
   post: (path: string, body: unknown) => Promise<Response>;
   fetchTimed: (url: string, init: RequestInit) => Promise<Response>;
@@ -56,16 +55,16 @@ async function openedSession(answer: Response): Promise<{ sessionId: string; off
 }
 
 /**
- * Open a session at a container executor and grant it the CEK as a v3 handoff: the CEK is sealed
- * only to a key the executor identity signed for this session, org and target, and the same ECDH
- * yields the session's sealed channel, kept in this process alone.
+ * Open a session at a container executor and grant it a v3 handoff: bound to a key the executor
+ * identity signed for this session, org and target, sealing no key, and whose ECDH yields the
+ * session's sealed channel, kept in this process alone.
  */
 export async function grantExecutorSession(context: GrantContext): Promise<SealedProxySession> {
   // The org is this login's own record, never the executor's or the account server's word for it.
   const orgId = await context.getOrgId?.();
   if (!orgId) {
     throw new ExecutorIdentityError(
-      'Granting the config key to a container executor needs the organization of this login, and the stored login names none. Run "rdc auth login", then retry.',
+      'Granting a session at a container executor needs the organization of this login, and the stored login names none. Run "rdc auth login", then retry.',
       'EXECUTOR_IDENTITY_ORG_UNKNOWN'
     );
   }
@@ -73,7 +72,7 @@ export async function grantExecutorSession(context: GrantContext): Promise<Seale
   const target = executorTargetForHost(host);
   const { sessionId, offer } = await openedSession(await context.post(PROXY_ROUTES.session, {}));
 
-  // A key substituted on the way is refused here (shared executor-identity.ts), before the CEK is read.
+  // A key substituted on the way is refused here (shared executor-identity.ts), before any grant is sealed.
   const { claims } = await verifyExecutorSessionOffer(offer, {
     sessionId,
     orgId,
@@ -89,17 +88,7 @@ export async function grantExecutorSession(context: GrantContext): Promise<Seale
     []
   );
   const channelContext = { sessionId, orgId, target: claims.target };
-  const raw = await exportAesKey(await context.getCek());
-  let sealed: Awaited<ReturnType<typeof cekHandoffEncryptWithChannel>>;
-  try {
-    sealed = await cekHandoffEncryptWithChannel(
-      raw,
-      executorKey,
-      executorSessionBinding(channelContext)
-    );
-  } finally {
-    raw.fill(0);
-  }
+  const sealed = await execChannelGrantEncrypt(executorKey, executorSessionBinding(channelContext));
 
   const granted = await context.post(PROXY_ROUTES.sessionCek(sessionId), sealed.blob);
   if (!granted.ok) throw new Error(await describeProxyFailure(granted));

@@ -42,6 +42,7 @@ import type { ServeDeps } from './deps.js';
 import { statusFor } from './error-status.js';
 import type { SessionPrincipal } from './sessions.js';
 import { AccountCallError, type SealedSlice } from './unattended-account.js';
+import type { HeldAsk } from './unattended-question.js';
 
 /** The account server's heartbeat cadence for a window (Design C3). */
 export const HEARTBEAT_INTERVAL_MS = 2 * 60_000;
@@ -137,6 +138,11 @@ export interface UnattendedDeps {
   taskRunning: () => boolean;
   /** Remove this executor's container at the end of the window. */
   removeContainer: () => Promise<void>;
+  /**
+   * Put a held call to the team as a question card (unattended-question.ts); absent for a run whose slice carries no
+   * card keys. A card that cannot be posted is the asker's to report, and the hold stands either way.
+   */
+  ask?: (held: HeldAsk) => Promise<void>;
   now?: () => number;
 }
 
@@ -245,13 +251,14 @@ export class UnattendedRun {
         await this.options.deps.applyFix(call, payload);
         continue;
       }
-      // The hold stays in the executor's store. No question card is posted: a slice holds no CEK to seal one under.
+      // The hold stays in the executor's store, and reaches the team as a question card sealed under the window's card key.
       await this.options.deps.holds.hold({
         code: admission.code,
         reason: admission.reason,
         finding: call.finding.code,
         subject: call.finding.subject,
       });
+      await this.options.deps.ask?.({ call, code: admission.code, reason: admission.reason });
     }
   }
 
@@ -362,6 +369,11 @@ export interface UnattendedWindowsOptions {
   workFor: (principal: SessionPrincipal, sliceId: string) => WindowWork;
   /** The executor's hold store: holds outlive every window. */
   holds: HoldStore;
+  /** The question-card asker of one window, given the card keys its slice carries (unattended-question.ts). */
+  askFor?: (
+    windowId: string,
+    cards: UnattendedSlicePayload['cards']
+  ) => (held: HeldAsk) => Promise<void>;
   /** Starts a run's timer; {@link startUnattendedRun} by default. */
   start?: (run: UnattendedRun) => () => Promise<void>;
   now?: () => number;
@@ -437,6 +449,7 @@ export class UnattendedWindows {
         ...this.options.workFor(principal, input.sliceId),
         heartbeat,
         holds: this.options.holds,
+        ...(this.options.askFor ? { ask: this.options.askFor(input.windowId, payload.cards) } : {}),
         removeContainer: () => {
           this.live.delete(input.windowId);
           return Promise.resolve();

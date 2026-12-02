@@ -14,7 +14,6 @@ import {
   describeRun,
   ExecChannelClient,
   encodeRunDescriptor,
-  exportAesKey,
   openResponseStream,
   RUN_DESCRIPTOR_HEADER,
   type RunSlice,
@@ -85,7 +84,7 @@ async function bootSealed() {
     sessionId: string;
     offer: SignedSessionOffer;
   };
-  const { blob, channel } = await sealToOfferWithChannel(await exportAesKey(store.cek), offer);
+  const { blob, channel } = await sealToOfferWithChannel(offer);
   const granted = await fetch(`${executor.baseUrl}${PROXY_ROUTES.sessionCek(sessionId)}`, {
     method: 'POST',
     headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
@@ -170,13 +169,43 @@ describe('a sealed run on a config slice (E12)', () => {
     expect((await s.store.current()).resources?.machines?.m2).toBeUndefined();
   });
 
-  it('control: the same run without a slice pushes through the session key', async () => {
+  it('refuses a run without a slice on a sealed session: the session holds no key, nothing is pushed', async () => {
     const s = await bootSealed();
     const run = await sealedRun(s, ADD);
-    expect(run.result?.result.success).toBe(true);
-    expect(run.result?.configIntents).toBeUndefined();
-    expect(s.store.puts).toHaveLength(1);
-    expect((await s.store.current()).resources?.machines?.m2).toBeDefined();
+    expect(run.status).toBe(400);
+    expect(run.text).toMatch(/EXEC_SLICE_REQUIRED/);
+    expect(s.store.puts).toHaveLength(0);
+    expect((await s.store.current()).resources?.machines?.m2).toBeUndefined();
+  });
+
+  it('refuses a slice that does not carry a resource the request names, naming the pointer', async () => {
+    const s = await bootSealed();
+    const status: RunRequest & { requestId: string } = {
+      pathKey: 'machine status',
+      params: {},
+      positionals: { name: 'm1' },
+      requestId: 'r-status',
+    };
+    const slice = await cutRunSlice(s.store, status, { pointers: ['/ssh/privateKey'] });
+    const run = await sealedRun(s, status, slice);
+    expect(run.status).toBe(400);
+    expect(run.text).toMatch(/EXEC_SLICE_MISSING_LEAF/);
+    expect(run.text).toContain('/machines/m1');
+  });
+
+  it('runs a request naming a resource the config lacks, named absent: the command reports it in its own words', async () => {
+    const s = await bootSealed();
+    const status: RunRequest & { requestId: string } = {
+      pathKey: 'machine status',
+      params: {},
+      positionals: { name: 'ghost' },
+      requestId: 'r-ghost',
+    };
+    const slice = await cutRunSlice(s.store, status);
+    expect(slice.absent).toEqual(['/machines/ghost']);
+    const run = await sealedRun(s, status, slice);
+    expect(run.text).not.toMatch(/EXEC_SLICE_MISSING_LEAF|EXEC_SLICE_REQUIRED|integrity/);
+    expect(run.result?.result.success).toBe(false);
   });
 
   it('refuses an expired slice and runs nothing', async () => {

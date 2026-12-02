@@ -20,6 +20,7 @@ import type { TicketState } from '../jobs/ticket-store.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import type { AuthVerifier } from './auth.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
+import type { IntentAcks } from './intent-flush.js';
 import {
   buildJobPollArgv,
   createTerminalLedger,
@@ -28,7 +29,9 @@ import {
   parseJobPollOutput,
 } from './job-poll.js';
 import { withRouteSpan } from './route-span.js';
+import { runConfig } from './run-config.js';
 import type { JobFollow } from './run-index.js';
+import { sliceRecorderOf } from './sliced-config.js';
 
 type Principal = Awaited<ReturnType<AuthVerifier['verify']>>;
 
@@ -59,8 +62,12 @@ export interface JobRouteHelpers {
     principal: Principal,
     configSessionId: string | undefined,
     jobId: string,
-    machine: string | undefined
+    machine: string | undefined,
+    /** The run's own document when it ran on a slice: the follow reads on it (server.ts). */
+    runConfig?: RdcConfig
   ) => Promise<JobFollow>;
+  /** The config changes of sliced runs waiting for their client (intent-flush.ts). */
+  intentAcks?: IntentAcks;
 }
 
 function intParam(raw: string | undefined, fallback: number): number {
@@ -74,6 +81,7 @@ export function registerJobRoutes(app: Hono, deps: ServeDeps, helpers: JobRouteH
 
   /** Authenticate, validate the id and machine, and authorize the contract command; the config comes back for the exec. */
   async function admit(
+    raw: Request,
     header: string | undefined,
     sessionHeader: string | undefined,
     rawId: string,
@@ -85,7 +93,8 @@ export function registerJobRoutes(app: Hono, deps: ServeDeps, helpers: JobRouteH
     if (!machine) throw new BadJobRequest('The "machine" query parameter is required.');
     const session = helpers.configSession(sessionHeader);
     if (session) deps.sessions.sessionForExec(principal, session);
-    const config = await deps.loadConfig(principal, session);
+    // A poll on a sealed session reads on the slice the client sealed beside it (the run's command's), never a session key.
+    const config = await runConfig(deps, raw, principal, session);
     deps.authorize({ principal, commandPath, config, machineName: machine });
     return { principal, jobId, machine, config: helpers.requestScopedConfig(config) };
   }
@@ -96,6 +105,7 @@ export function registerJobRoutes(app: Hono, deps: ServeDeps, helpers: JobRouteH
   ): Promise<Admitted | Response> {
     try {
       return await admit(
+        c.req.raw,
         c.req.header('authorization'),
         c.req.header('x-config-session'),
         c.req.param('id') ?? '',
@@ -133,7 +143,9 @@ export function registerJobRoutes(app: Hono, deps: ServeDeps, helpers: JobRouteH
           checked.body.events.map((entry) => entry.event)
         );
         await recordJobEnd(deps, jobId, checked.status);
-        return c.json(checked.body);
+        // The settle steps of a poll on a slice changed only its document: the change rides the answer as write intents.
+        const configIntents = config ? sliceRecorderOf(config)?.intents() : undefined;
+        return c.json(configIntents ? { ...checked.body, configIntents } : checked.body);
       } catch (error) {
         return pollFailure(c, error);
       }

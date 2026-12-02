@@ -27,6 +27,7 @@ import {
   importAesKey,
   importRunSlicePolicyKey,
   type RunSlice,
+  runSlicePointers,
   selectiveDecryptSlice,
 } from '@rediacc/shared/config-crypto';
 import { fullConfigToRdcConfig } from '@rediacc/shared/config-crypto/rotation';
@@ -41,7 +42,7 @@ import {
   parsePolicyRecordField,
 } from '../config/policy-record.js';
 import { bindConfigWriteback, type ConfigWriteback } from '../core/request-context.js';
-import type { ChainOperation, ConfigChain } from './config-writeback.js';
+import { type ChainOperation, type ConfigChain, currentSessionConfig } from './config-writeback.js';
 import { ConfigStoreError, SessionError } from './sessions.js';
 
 /** The config a session's commands run against, as the store addresses it. */
@@ -67,20 +68,62 @@ export function sliceRecorderOf(config: RdcConfig): SliceIntentRecorder | undefi
   return recorders.get(config);
 }
 
+/** The org's shared config slice a team config's run was handed beside it (an AI turn's profiles). */
+const sharedConfigs = new WeakMap<RdcConfig, RdcConfig>();
+
+/** Hand a sliced run the slice of the org's shared config beside its own. */
+export function attachSharedConfig(config: RdcConfig, shared: RdcConfig): void {
+  sharedConfigs.set(config, shared);
+}
+
+/** The shared config slice a sliced run was handed, if any. */
+export function sharedConfigOf(config: RdcConfig): RdcConfig | undefined {
+  return sharedConfigs.get(config);
+}
+
+/**
+ * The newest document of a run: a sliced run's current document (a chat turn hands its first
+ * document to every tool call, and a fork one call registered must be in the next call's view),
+ * else the session store's newest (config-writeback.ts `currentSessionConfig`).
+ */
+export function currentRunConfig(config: RdcConfig): RdcConfig {
+  return recorders.get(config)?.config ?? currentSessionConfig(config);
+}
+
+/** A run that reached a resource its slice does not carry: refused naming the pointers (400, coded). */
+export class SliceMissingLeafError extends Error {
+  readonly code = 'EXEC_SLICE_MISSING_LEAF';
+
+  constructor(
+    readonly pathKey: string,
+    readonly pointers: readonly string[]
+  ) {
+    super(
+      `The config slice of "rdc ${pathKey}" does not carry ${pointers.join(', ')}, which the command reads. Nothing ran; run it again from an unlocked console, which cuts the slice for this request.`
+    );
+    this.name = 'SliceMissingLeafError';
+  }
+}
+
 /**
  * The writeback of a sliced run: writes apply to the run's own document, and `intents` answers the
  * net change from the document the slice opened to the one the run ended with.
  */
 export class SliceIntentRecorder implements ConfigWriteback {
   private document: RdcConfig;
+  /** The document as the client last saved it: the slice's own, then each acknowledged flush's. */
+  private saved: RdcConfig;
 
   constructor(
-    private readonly base: RdcConfig,
-    private readonly target: SlicedTarget,
-    private readonly baseVersion: number,
-    private readonly effective: EffectivePolicy
+    base: RdcConfig,
+    readonly target: SlicedTarget,
+    private baseVersion: number,
+    private readonly effective: EffectivePolicy,
+    /** The pointers the slice carries: its leaves and those it names absent (run-slice.ts `runSlicePointers`). */
+    readonly pointers: ReadonlySet<string> = new Set()
   ) {
     this.document = base;
+    this.saved = base;
     this.bind(base);
   }
 
@@ -88,17 +131,26 @@ export class SliceIntentRecorder implements ConfigWriteback {
     return this.document;
   }
 
+  /**
+   * The client saved the change up to the current document (it acknowledged a flush, at
+   * `version`): later intents are diffed from here and apply to that version.
+   */
+  markSaved(version: number): void {
+    this.saved = this.document;
+    this.baseVersion = version;
+  }
+
   write(edit: (config: RdcConfig) => RdcConfig): Promise<RdcConfig> {
     // On a copy: an edit may mutate the document it is given, and the base must stay what the slice opened.
     const next = edit(structuredClone(this.document));
-    this.document = { ...next, version: this.base.version };
+    this.document = { ...next, version: this.saved.version };
     this.bind(this.document);
     return Promise.resolve(this.document);
   }
 
-  /** The run's net config change, or undefined when it changed nothing. */
+  /** The run's net config change since the client last saved it, or undefined when there is none. */
   intents(): WriteIntents | undefined {
-    const intents = diffSections(wireSections(this.base), wireSections(this.document));
+    const intents = diffSections(wireSections(this.saved), wireSections(this.document));
     if (intents.length === 0) return undefined;
     return {
       v: 1,
@@ -212,7 +264,13 @@ export async function openSlicedConfig(
   });
   const version = pulled.envelope.version;
   const config: RdcConfig = { ...fullConfigToRdcConfig(decrypted), version };
-  return new SliceIntentRecorder(config, target, slice.baseVersion, effective);
+  return new SliceIntentRecorder(
+    config,
+    target,
+    slice.baseVersion,
+    effective,
+    runSlicePointers(slice)
+  );
 }
 
 /** The slice's policy key of one pointer; a slice without it cannot judge the run. */

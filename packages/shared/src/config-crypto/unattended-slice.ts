@@ -56,6 +56,17 @@ export interface UnattendedConfigSlice {
   policy: RunSlicePolicyKey[];
 }
 
+/**
+ * What a window's slice carries for its held-call question cards (PLAN-config-unlock-security
+ * Design E4): the window's card key (scoped-keys.ts `deriveUnattendedCardKey`) and the org's subject
+ * key bytes (findings `deriveSubjectKeyBytes`), both base64, never the CEK.
+ */
+export interface UnattendedCardKeys {
+  windowId: string;
+  cardKey: string;
+  subjectKey: string;
+}
+
 export interface UnattendedSlicePayload {
   v: 1;
   sliceId: string;
@@ -67,6 +78,8 @@ export interface UnattendedSlicePayload {
   expiresAt: number;
   /** The user who approved it. */
   approvedBy: string;
+  /** A window's question-card keys; absent for a routine or a machine key. */
+  cards?: UnattendedCardKeys;
 }
 
 export type UnattendedSliceErrorCode =
@@ -188,7 +201,7 @@ function parseConfigSlice(raw: unknown): UnattendedConfigSlice {
 /** Parse a payload from JSON input; UNATTENDED_SLICE_MALFORMED names what is wrong. */
 export function parseUnattendedSlicePayload(raw: unknown): UnattendedSlicePayload {
   if (!isPlainObject(raw) || raw.v !== 1) throw malformed('must be a v1 object');
-  const { sliceId, orgId, kind, scope, configs, expiresAt, approvedBy } = raw;
+  const { sliceId, orgId, kind, scope, configs, expiresAt, approvedBy, cards } = raw;
   if (typeof sliceId !== 'string' || typeof orgId !== 'string' || typeof approvedBy !== 'string') {
     throw malformed('must name its id, org and approver');
   }
@@ -208,7 +221,29 @@ export function parseUnattendedSlicePayload(raw: unknown): UnattendedSlicePayloa
     configs: configs.map(parseConfigSlice),
     expiresAt,
     approvedBy,
+    ...(cards === undefined ? {} : { cards: parseCards(cards) }),
   };
+}
+
+function isKeyText(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  try {
+    return fromBase64(value).byteLength === 32;
+  } catch {
+    return false;
+  }
+}
+
+function parseCards(raw: unknown): UnattendedCardKeys {
+  const ok =
+    isPlainObject(raw) &&
+    typeof raw.windowId === 'string' &&
+    raw.windowId !== '' &&
+    isKeyText(raw.cardKey) &&
+    isKeyText(raw.subjectKey);
+  if (!ok) throw malformed('cards must name the window and carry two 32-byte keys');
+  const { windowId, cardKey, subjectKey } = raw as unknown as UnattendedCardKeys;
+  return { windowId, cardKey, subjectKey };
 }
 
 /** Refuse a payload past its expiry. */

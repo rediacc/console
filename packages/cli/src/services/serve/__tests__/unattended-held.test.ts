@@ -3,7 +3,7 @@
  * PLAN-config-unlock-security E7):
  *
  * - a run holds every held call (an `auto-with-backup` fix, a data-loss call) in the executor's hold store, while an
- *   `auto-safe` fix runs and is not held; a slice holds no CEK, so no question card is sealed or posted;
+ *   `auto-safe` fix runs and is not held (the question card a held call becomes is in unattended-question.test.ts);
  * - each config the account serves for the slice opens with the payload's slice for that config only: its approved
  *   machines and nothing else, its policy bound from the records with the payload's policy keys, its writes kept as
  *   intents; a config the payload carries no slice for is never opened, and a slice whose policy keys are missing

@@ -15,6 +15,7 @@
 import type { AddressInfo } from 'node:net';
 import { serve } from '@hono/node-server';
 import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
+import { generateConfigKey, wrapConfigKey } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -46,6 +47,7 @@ import {
 } from '../../services/core/request-context.js';
 import { ProxyClient } from '../../services/executor/proxy-client.js';
 import { runCommandThroughProxy } from '../../services/executor/proxy-command.js';
+import { createProxySlicer, type ProxySlicer } from '../../services/executor/proxy-slice.js';
 import { AuthVerifier } from '../../services/serve/auth.js';
 import { serveCrypto } from '../../services/serve/crypto.js';
 import type { ServeDeps } from '../../services/serve/deps.js';
@@ -86,6 +88,31 @@ const CONFIG = {
   },
   encryption: { mode: 'plaintext' },
 } as unknown as RdcConfig;
+
+/**
+ * The slicer of a client whose config storage holds CONFIG, its content key wrapped under `cek`: a
+ * container session holds no key, so the run's slice is cut from it here, by production code.
+ */
+async function slicerOver(cek: CryptoKey): Promise<ProxySlicer> {
+  const binding = { storeId: 'store-1', configId: CONFIG.id, teamId: null };
+  const wrap = {
+    wrappedConfigKey: await wrapConfigKey(await generateConfigKey(), cek, {
+      ...binding,
+      configKeyVersion: 1,
+      cekGeneration: 1,
+    }),
+    configKeyVersion: 1,
+    cekGeneration: 1,
+  };
+  return createProxySlicer({
+    ...binding,
+    pull: () =>
+      Promise.resolve({ config: structuredClone(CONFIG), version: 1, wrap, cekGeneration: 1 }),
+    orgConfigId: () => Promise.resolve(undefined),
+    push: () =>
+      Promise.resolve({ ok: false, conflict: 'other', message: 'this test saves no change' }),
+  });
+}
 
 /** Bytes no UTF-8 decoder round-trips: a PNG header, a lone 0xff, NUL, 0x80. */
 const BINARY = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff, 0x00, 0x80]);
@@ -197,6 +224,7 @@ describe('repo cat through the executor', () => {
       'encrypt',
       'decrypt',
     ]);
+    const slicer = await slicerOver(cek);
     const exit = await runInRequestContext(captured, () =>
       runCommandThroughProxy('repo cat', parsed, {
         baseUrl,
@@ -204,6 +232,7 @@ describe('repo cat through the executor', () => {
         getOrgId: () => Promise.resolve('org-1'),
         contractVersion: CLI_CONTRACT_VERSION,
         getCek: () => Promise.resolve(cek),
+        slicer,
       })
     ).catch((error: unknown) => error);
 

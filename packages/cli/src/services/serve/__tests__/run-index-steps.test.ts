@@ -183,7 +183,9 @@ describe('step timing (operator report 2026-12-01)', () => {
       started_at_ms: 950,
       place: 'machine',
     });
-    expect(stampedStep<RenetEvent>({ type: 'step_start', name: 'x' }, 1_000).started_at_ms).toBe(1_000);
+    expect(stampedStep<RenetEvent>({ type: 'step_start', name: 'x' }, 1_000).started_at_ms).toBe(
+      1_000
+    );
     const own = {
       type: 'step_done' as const,
       name: 'c',

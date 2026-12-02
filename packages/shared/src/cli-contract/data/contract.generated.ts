@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '970d571111d365ee';
+export const CLI_CONTRACT_VERSION = '95dcbb7de3ded43e';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "970d571111d365ee",
+  "version": "95dcbb7de3ded43e",
   "languages": [
     "ar",
     "de",
@@ -19629,6 +19629,14 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "environment"
     },
     {
+      "code": "CONFIG_INTENTS_NOT_SAVED",
+      "origin": "environment"
+    },
+    {
+      "code": "CONFIG_INTENTS_UNKNOWN",
+      "origin": "environment"
+    },
+    {
       "code": "CONFIRMATION_REQUIRED",
       "origin": "user"
     },
@@ -19650,6 +19658,22 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "code": "EXECUTOR_SESSION_UNKNOWN",
+      "origin": "environment"
+    },
+    {
+      "code": "EXEC_CHANNEL_CLEAR_REFUSED",
+      "origin": "environment"
+    },
+    {
+      "code": "EXEC_CHANNEL_TRUNCATED",
+      "origin": "environment"
+    },
+    {
+      "code": "EXEC_SLICE_MISSING_LEAF",
+      "origin": "environment"
+    },
+    {
+      "code": "EXEC_SLICE_REQUIRED",
       "origin": "environment"
     },
     {

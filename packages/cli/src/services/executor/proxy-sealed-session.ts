@@ -1,7 +1,7 @@
 /**
  * The `--proxy` client's sealed executor session (PLAN-config-unlock-security Design E2).
  *
- * A container grant is a v3 handoff: the ECDH that seals the CEK to the executor's session key also
+ * A container grant is a v3 handoff that seals no key: its ECDH with the executor's session key
  * yields the session's exec channel keys, one AES-GCM key per direction, and from then on every
  * request on the session is sealed and every answer opened (shared exec-channel.ts). The channel
  * keys and the request counter live only in this process's memory, which is why a sealed session
@@ -22,6 +22,8 @@ import {
   type ExecRequestFrame,
   encodeFrameHeader,
   openResponseStream,
+  type RequestKeys,
+  type RunSlice,
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
   SEALED_RESPONSE_CONTENT_TYPE,
@@ -43,6 +45,10 @@ export interface SealedProxyRequest {
   headers: Record<string, string>;
   /** The JSON body, sealed. */
   body?: string;
+  /** The run's config slice, sealed beside the body (Design E4): the session holds no key. */
+  slice?: RunSlice;
+  /** The request's scoped keys (its run tail scope key), sealed beside the body. */
+  keys?: RequestKeys;
 }
 
 export type SealedProxyFetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -60,13 +66,22 @@ function isSealedAnswer(response: Response): boolean {
   return (response.headers.get('content-type') ?? '').startsWith(SEALED_RESPONSE_CONTENT_TYPE);
 }
 
-/** The sealed payload of one request: its executor route, and its JSON body when it has one. */
+/**
+ * The sealed payload of one request: its executor route, its JSON body when it has one, and the
+ * run's slice and scoped keys when it carries them.
+ */
 function payloadOf(request: SealedProxyRequest) {
   const body =
     request.body === undefined
       ? {}
       : { body: toBase64(new TextEncoder().encode(request.body)), contentType: 'application/json' };
-  return { method: request.method, path: request.executorPath, ...body };
+  return {
+    method: request.method,
+    path: request.executorPath,
+    ...body,
+    ...(request.slice ? { slice: request.slice } : {}),
+    ...(request.keys ? { keys: request.keys } : {}),
+  };
 }
 
 /** The fetch init that carries a frame: in the body of a POST, base64url in a header of a GET. */

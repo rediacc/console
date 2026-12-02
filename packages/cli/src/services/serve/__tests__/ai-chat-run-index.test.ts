@@ -42,14 +42,27 @@ vi.mock('../../config/config-resources.js', () => ({
 
 process.env.REDIACC_TELEMETRY_DISABLED = '1';
 
+import { runTailKeyGrant } from '@rediacc/shared/config-crypto';
 import type { ExecuteOptions, ExecuteResult, Executor } from '../../executor/types.js';
 import { toolRequestId } from '../ai-chat-tools.js';
 import { prepareCommand } from '../command-dispatch.js';
 import { dispatcher } from '../mcp-call-dispatch.js';
 import { createRunIndex, type JobFollow } from '../run-index.js';
+import { setSealedContext } from '../sealed-channel.js';
 
 const principal = { userId: 'u1', orgId: 'o1', userEmail: 'u1@customer.test' };
-const CEK = new Uint8Array(32).fill(7);
+const TAIL_KEY = new Uint8Array(32).fill(7);
+
+/** A turn request whose sealed keys carry the conversation's tail scope key. */
+function turnRequest(scope = 'conversation:conv-1'): Request {
+  const request = new Request('http://executor/v1/ai/chat', { method: 'POST' });
+  setSealedContext(request, {
+    sessionId: 'console-session',
+    n: 1,
+    keys: { v: 1, tail: runTailKeyGrant(scope, TAIL_KEY) },
+  });
+  return request;
+}
 
 function fakeIndex() {
   const handle = {
@@ -72,12 +85,14 @@ function call(
   extra: {
     grantId?: string;
     configSessionId?: string;
+    request?: Request;
     followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
   } = {}
 ) {
   const sessions = {
     sessionForExec: vi.fn((_p: unknown, id?: string) => id ?? 'latest-session'),
-    cekBytes: vi.fn((id: string | undefined) => Promise.resolve(id ? CEK : undefined)),
+    isSealed: vi.fn(() => true),
+    cekBytes: vi.fn(() => Promise.resolve(undefined)),
   };
   const run = dispatcher(
     {
@@ -92,6 +107,16 @@ function call(
       requestId: toolRequestId('conv-1', 'call-1'),
       windowMs: 10_000,
       ...(extra.configSessionId ? { configSessionId: extra.configSessionId } : {}),
+      ...(extra.request
+        ? {
+            keySource: {
+              request: extra.request,
+              sessions,
+              principal,
+              configSessionId: extra.configSessionId,
+            },
+          }
+        : {}),
       ...(extra.followJob ? { followJob: extra.followJob } : {}),
     } as never,
     { params: {}, positionals: { ref: 'alpha' } } as never
@@ -114,7 +139,10 @@ const ok: Executor = {
 describe('the run index row of a chat tool call', () => {
   it('begins under the tool call request id and ends with the outcome and output', async () => {
     const { index, begin, handle } = fakeIndex();
-    const { done, sessions } = call(ok, index, { configSessionId: 'console-session' });
+    const { done, sessions } = call(ok, index, {
+      configSessionId: 'console-session',
+      request: turnRequest(),
+    });
     await done;
     await vi.waitFor(() => expect(handle.end).toHaveBeenCalledTimes(1));
     expect(begin).toHaveBeenCalledTimes(1);
@@ -125,10 +153,23 @@ describe('the run index row of a chat tool call', () => {
       repo: 'alpha',
     });
     expect(handle.end.mock.calls[0]?.[0]).toMatchObject({ state: 'succeeded', exitCode: 0 });
-    // The tail is sealed under the console session the chat named.
-    const cek = (begin.mock.calls[0]?.[0] as { cek: () => Promise<Uint8Array | undefined> }).cek;
-    expect(await cek()).toBe(CEK);
-    expect(sessions.sessionForExec).toHaveBeenCalledWith(principal, 'console-session');
+    // The tail is sealed under the conversation's tail scope key the turn request carried, never a session key.
+    const tailKey = (begin.mock.calls[0]?.[0] as { tailKey: () => Promise<Uint8Array | undefined> })
+      .tailKey;
+    expect(Array.from((await tailKey()) ?? [])).toEqual(Array.from(TAIL_KEY));
+    expect(sessions.cekBytes).not.toHaveBeenCalled();
+  });
+
+  it('control: a carried tail key of another scope seals nothing', async () => {
+    const { index, begin } = fakeIndex();
+    const { done } = call(ok, index, {
+      configSessionId: 'console-session',
+      request: turnRequest('conversation:other'),
+    });
+    await done;
+    const tailKey = (begin.mock.calls[0]?.[0] as { tailKey: () => Promise<Uint8Array | undefined> })
+      .tailKey;
+    expect(await tailKey()).toBeUndefined();
   });
 
   it('passes each finished step to the run, start and done alike (PLAN-console-run-timings RT2)', async () => {
@@ -158,10 +199,9 @@ describe('the run index row of a chat tool call', () => {
 
   it('control: a grant-bound call is indexed with no key to seal its tail', async () => {
     const { index, begin } = fakeIndex();
-    const { done, sessions } = call(ok, index, { grantId: 'grant-1' });
+    const { done, sessions } = call(ok, index, { grantId: 'grant-1', request: turnRequest() });
     await done;
-    const cek = (begin.mock.calls[0]?.[0] as { cek: () => Promise<Uint8Array | undefined> }).cek;
-    expect(await cek()).toBeUndefined();
+    expect(begin.mock.calls[0]?.[0]).not.toHaveProperty('tailKey');
     expect(sessions.cekBytes).not.toHaveBeenCalled();
   });
 

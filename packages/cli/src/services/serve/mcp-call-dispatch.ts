@@ -14,6 +14,7 @@
  * `/v1/command` run, so its row ends `succeeded` or `failed` instead of lapsing to `lost`.
  */
 
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { AiToolRun, requestOf } from '../ai/tools.js';
 import type { ForensicsTicket } from '../forensics/client.js';
 import type { AgentGrantHandle } from './agent-grant-session.js';
@@ -21,10 +22,13 @@ import { AuditUnavailableError } from './audit.js';
 import type { BusyCounter } from './busy.js';
 import { type DispatchOutcome, dispatchCommand } from './command-dispatch.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
+import { IntentSaveError } from './intent-flush.js';
 import { targetFrom } from './mcp-call-scope.js';
 import { isReadOnlyCommand } from './policy.js';
+import { type KeySource, tailKeyReader } from './request-keys.js';
 import { openingSteps, type RequestTiming } from './request-timing.js';
 import { type JobFollow, settledRunState } from './run-index.js';
+import { sliceRecorderOf } from './sliced-config.js';
 
 /** A run that started a job and passed the answer window: the job keeps running, the call answers its handle. */
 export class HandedBack extends Error {
@@ -50,8 +54,16 @@ export interface DispatchCall {
   onJobStarted?: (jobId: string, machine: string | undefined) => void;
   /** The request's single-use forensics read ticket, handed to the dispatch (PLAN-forensics-investigation D8). */
   forensicsTicket?: ForensicsTicket;
-  /** The console config session of a chat on the caller's own config, whose key seals the run's output tail. */
+  /** The console config session of a chat on the caller's own config. */
   configSessionId?: string;
+  /** Where the run's tail scope key comes from: the turn request's sealed keys (request-keys.ts). */
+  keySource?: KeySource;
+  /**
+   * Hands the run's pending config change to the client and waits until it is saved
+   * (intent-flush.ts): before each machine call, and once more when the dispatch ends. Absent, a
+   * run that changes the config fails at its first machine call (nobody can save the change).
+   */
+  flushIntents?: () => Promise<void>;
   /**
    * One read of the job a handed-back run started (server.ts `followHandedBackJob`, injected through the route helpers),
    * so this process ends the detached row `succeeded`/`failed` once the job does; absent, the row waits for a client poll
@@ -67,15 +79,16 @@ export interface DispatchCall {
 }
 
 /**
- * The run index row of one dispatch, or undefined when the executor keeps no index. The tail is sealed under the caller's
- * own session key; a grant-bound call (an agent grant names no console session) records its row with no tail.
+ * The run index row of one dispatch, or undefined when the executor keeps no index. The tail is sealed under the tail
+ * scope key the turn request carried (its conversation's); a grant-bound call (an agent grant names no console
+ * session) records its row with no tail.
  */
 function beginRun(
   call: DispatchCall,
   pathKey: string,
   target: { machine: string | undefined; repo: string | undefined }
 ) {
-  const { deps, handle, requestId, configSessionId, followJob, timing } = call;
+  const { deps, handle, requestId, keySource, followJob, timing } = call;
   const { principal } = handle;
   const ownSession = handle.grantId === '';
   return deps.runIndex?.begin({
@@ -86,15 +99,24 @@ function beginRun(
     ...(timing ? { originMs: timing.originMs } : {}),
     ...present('machine', target.machine),
     ...present('repo', target.repo),
-    cek: () => {
-      if (!ownSession) return Promise.resolve(undefined);
-      try {
-        return deps.sessions.cekBytes(deps.sessions.sessionForExec(principal, configSessionId));
-      } catch {
-        return Promise.resolve(undefined);
-      }
-    },
+    ...(ownSession && keySource ? { tailKey: tailKeyReader(keySource, requestId) } : {}),
   });
+}
+
+/**
+ * The flush of a run that has no client to save its change (an AI task, which streams to nobody): a
+ * run on a slice that changed the config fails, naming why, instead of acting on a change nobody
+ * saves. A run on no slice, or one that changed nothing, passes.
+ */
+function refuseUnsavedChange(config: RdcConfig): () => Promise<void> {
+  return () => {
+    if (!sliceRecorderOf(config)?.intents()) return Promise.resolve();
+    return Promise.reject(
+      new IntentSaveError(
+        'This run changes the config, and nothing here can save the change: run the command from the console or a chat.'
+      )
+    );
+  };
 }
 
 /** `{[key]: value}` when `value` is present, else nothing: keeps the optional audit fields out of the branch count. */
@@ -190,11 +212,17 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
     const opening = call.timing ? openingSteps(call.timing, 'ai_turn') : [];
     for (const step of opening) indexed?.stepDone(step);
     let job: { jobId: string; machine: string | undefined } | undefined;
-    const dispatched = call.busy.track(() =>
-      dispatchCommand({
+    // An agent grant's run returns its change beside the result (mcp-call-route.ts); a chat's run on the caller's
+    // own slice with no stream to save it through (an AI task) refuses the change instead.
+    const flush =
+      call.flushIntents ??
+      (handle.grantId === '' ? refuseUnsavedChange(handle.config) : () => Promise.resolve());
+    const dispatched = call.busy.track(async () => {
+      const outcome = await dispatchCommand({
         prepared: run.prepared,
         executor: deps.executor,
         config: handle.config,
+        beforeMachineCall: flush,
         ...(principal.tokenId ? { principalTokenId: principal.tokenId } : {}),
         caller: {
           userId: principal.userId,
@@ -214,8 +242,11 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
           if (event.type === 'step_done') indexed?.stepDone(event);
           run.onEvent(event);
         },
-      })
-    );
+      });
+      // A change made after the last machine call (a settle step) is saved before the call answers.
+      await flush();
+      return outcome;
+    });
     void dispatched.then(
       () => {
         for (const step of opening) run.onEvent(step);

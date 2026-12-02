@@ -495,7 +495,12 @@ describe('a turn in a conversation shared read+reply (PLAN-chat-sync-share Desig
       messages: [{ role: 'user', content: 'hello' }],
       ...body,
     });
-    void turnRecordOf(recording, principal, {} as never, parsed, undefined).opening();
+    void turnRecordOf(recording, {
+      principal,
+      config: {} as never,
+      body: parsed,
+      configSessionId: undefined,
+    }).opening();
     return opened[0] as { ownerUserId?: string; principal: { userId: string } };
   }
 

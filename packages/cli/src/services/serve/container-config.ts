@@ -36,8 +36,13 @@ import { deadlineFetch } from './account-fetch.js';
 import type { AgentGrantSessions } from './agent-grant-session.js';
 import { AuthError } from './auth.js';
 import { ConfigChain, type ExecutorGrant, SessionConfigStore } from './config-writeback.js';
-import { SessionError, type SessionPrincipal, SessionStore } from './sessions.js';
-import { openSlicedConfig } from './sliced-config.js';
+import {
+  SessionError,
+  type SessionPrincipal,
+  SessionStore,
+  SliceRequiredError,
+} from './sessions.js';
+import { openSlicedConfig, sharedConfigOf, sliceRecorderOf } from './sliced-config.js';
 
 export interface ContainerConfigLoaderOptions {
   /** Account server base URL, e.g. https://eu.rediacc.cloud */
@@ -290,9 +295,28 @@ export function teamOverSharedAiConfigs(
 ) => Promise<AiConfigs> {
   return async (principal, config, configSessionId) => {
     if (principal.agentGrantId || !principal.teamId) return { team: config.ai };
+    const sliced = slicedAiSources(config);
+    if (sliced) return sliced;
     const shared = await loadConfig({ ...principal, teamId: null }, configSessionId);
     return { team: config.ai, shared: shared.ai };
   };
+}
+
+/**
+ * The AI profile sources of a turn on a slice, or undefined for a turn on no slice: the shared
+ * profiles come from the shared slice sealed beside it, and a slice of the shared config itself (a
+ * team with no config of its own) is both sources. A team slice with no shared slice is refused.
+ */
+function slicedAiSources(config: RdcConfig): AiConfigs | undefined {
+  const sliced = sliceRecorderOf(config);
+  if (!sliced) return undefined;
+  const shared = sharedConfigOf(config) ?? (sliced.target.teamId === null ? config : undefined);
+  if (!shared) {
+    throw new SliceRequiredError(
+      "This AI turn runs on a team config's slice and carries no slice of the shared config, whose AI profiles it reads. Send the turn again from an unlocked console."
+    );
+  }
+  return { team: config.ai, shared: shared.ai };
 }
 
 export interface ExecutorGrantRecorderOptions {

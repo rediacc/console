@@ -33,7 +33,13 @@ export interface SliceRequest {
 /** The leaves of one run, and whether it reads the whole document. */
 export interface ResolvedSlice {
   whole: boolean;
-  /** Leaf pointers present in the document, sorted. Every leaf when `whole`. */
+  /**
+   * Leaf pointers, sorted: the leaves present in the document the run reads (every leaf when
+   * `whole`), plus every resource the request names, present or not. A named resource's key is cut
+   * even when it is absent (its leaf opens to nothing), so the executor tells a resource the config
+   * does not have from one its slice does not carry (`missingSlicePointers`), and a run that creates
+   * it writes inside its slice.
+   */
   pointers: string[];
 }
 
@@ -64,21 +70,43 @@ function asNames(value: unknown): string[] {
   return [];
 }
 
-/** The entry name a value of a kind addresses: a repo ref's family, or the value itself. */
-function entryName(kind: string, value: string): string | null {
-  if (KIND_SECTIONS[kind] !== 'repositories') return value;
-  try {
-    return parseRef(value).name;
-  } catch {
-    return null;
+/** The kinds whose value is a repository ref (`name[:tag][@place]`). */
+const REF_KINDS: ReadonlySet<string> = new Set(['repo', 'repo-ref', 'artifact-ref']);
+
+/**
+ * The (section, name) pairs one value of `kind` names. A repository ref names its family and, with
+ * `@place`, a machine or a cluster (the grammar allows either, so both are named; the absent one
+ * opens to nothing). A `target` names a machine, a cluster or a repository ref.
+ */
+function seedsOf(kind: string, value: string): [string, string][] {
+  const place = (at: string | null): [string, string][] =>
+    at
+      ? [
+          ['machines', at],
+          ['clusters', at],
+        ]
+      : [];
+  if (kind === 'target') {
+    const ref = refOf(value);
+    return [
+      ['machines', value],
+      ['clusters', value],
+      ...(ref ? ([['repositories', ref.name], ...place(ref.place)] as [string, string][]) : []),
+    ];
   }
+  if (REF_KINDS.has(kind)) {
+    const ref = refOf(value);
+    return ref ? [['repositories', ref.name], ...place(ref.place)] : [];
+  }
+  const section = KIND_SECTIONS[kind];
+  return section ? [[section, value]] : [];
 }
 
-/** The machine a repo ref names with `@place`, when it names one. */
-function placeOf(kind: string, value: string): string | null {
-  if (KIND_SECTIONS[kind] !== 'repositories') return null;
+/** A repository ref's family and place, or null when the value is not a ref. */
+function refOf(value: string): { name: string; place: string | null } | null {
   try {
-    return parseRef(value).place ?? null;
+    const ref = parseRef(value);
+    return { name: ref.name, place: ref.place ?? null };
   } catch {
     return null;
   }
@@ -92,14 +120,7 @@ function camelCase(long: string): string {
 export function requestSeeds(entry: SlicedCommand, request: SliceRequest): [string, string][] {
   const seeds: [string, string][] = [];
   const add = (kind: string, raw: unknown) => {
-    const section = KIND_SECTIONS[kind];
-    if (!section) return;
-    for (const value of asNames(raw)) {
-      const name = entryName(kind, value);
-      if (name) seeds.push([section, name]);
-      const place = placeOf(kind, value);
-      if (place) seeds.push(['machines', place]);
-    }
+    for (const value of asNames(raw)) seeds.push(...seedsOf(kind, value));
   };
   for (const positional of entry.positionals) {
     add(positional.kind, request.positionals?.[positional.name]);
@@ -194,7 +215,29 @@ export function resolveRule(
   const reached = referenceClosure(sections, start, scan);
   const present = new Set(all);
   for (const pointer of reached) if (present.has(pointer)) fixed.add(pointer);
+  for (const pointer of seeds) fixed.add(pointer);
   return { whole: false, pointers: [...fixed].sort(byCodeUnit) };
+}
+
+/**
+ * The resources a run names that its slice does not carry, checked where only the slice is open
+ * (the executor). A slice carries every resource its request names, present or not (see
+ * ResolvedSlice), so a named resource missing from it means the slice was cut for another request
+ * or by a client that skipped it: the run is refused before it starts, naming the pointers, instead
+ * of failing deep inside the command with a resource it cannot find. Empty for a whole-document or
+ * seedless run. The references of the named resources are the cutter's closure (`resolveRule`); the
+ * executor cannot follow them, because a name absent from the slice is not a name it knows.
+ */
+export function missingSlicePointers(
+  entry: SlicedCommand,
+  request: SliceRequest,
+  slicePointers: Iterable<string>
+): string[] {
+  const rule = sliceRuleFor(entry);
+  if (rule.kind === 'whole' || !rule.resources) return [];
+  const carried = new Set(slicePointers);
+  const seeds = requestSeeds(entry, request).map(([section, name]) => leafPointer(section, name));
+  return [...new Set(seeds)].filter((pointer) => !carried.has(pointer)).sort(byCodeUnit);
 }
 
 /** The slice of one run: the command's rule resolved against the document's wire sections. */

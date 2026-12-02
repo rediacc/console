@@ -38,6 +38,31 @@ export interface RunSlice {
   policy: RunSlicePolicyKey[];
   /** Epoch milliseconds after which the executor refuses the slice. */
   expiresAt: number;
+  /**
+   * The pointers the request names that the document the slice was cut from does not hold. Their
+   * keys are not cut (a slice key whose leaf the blob lacks fails the integrity check, which is what
+   * catches a server dropping a leaf), so the client says they are absent: the executor counts them
+   * as carried, the command reports them missing in its own words, and a run creating one writes
+   * inside its slice. Absent when the request names nothing absent.
+   */
+  absent?: string[];
+}
+
+/** Split a resolved slice's pointers into the leaves the document holds and those it does not. */
+export function splitAbsent(
+  pointers: Iterable<string>,
+  present: Iterable<string>
+): { leaves: string[]; absent: string[] } {
+  const held = new Set(present);
+  const leaves: string[] = [];
+  const absent: string[] = [];
+  for (const pointer of pointers) (held.has(pointer) ? leaves : absent).push(pointer);
+  return { leaves, absent };
+}
+
+/** Every pointer a run slice counts as carried: its leaves and the pointers it names absent. */
+export function runSlicePointers(slice: RunSlice): Set<string> {
+  return new Set([...slice.slice.leaves.map((leaf) => leaf.pointer), ...(slice.absent ?? [])]);
 }
 
 /** A run slice past its expiry, or one that does not parse. */
@@ -99,7 +124,18 @@ export function parseRunSlice(raw: unknown): RunSlice {
   if (!isPlainObject(raw) || raw.v !== 1) {
     throw new RunSliceError('A run slice must be a v1 object.', 'RUN_SLICE_MALFORMED');
   }
-  const { slice, baseVersion, policy, expiresAt } = raw;
+  const { slice, baseVersion, policy, expiresAt, absent } = raw;
+  const absentOk =
+    absent === undefined ||
+    (Array.isArray(absent) &&
+      absent.length <= 1000 &&
+      absent.every((p) => typeof p === 'string' && p.startsWith('/')));
+  if (!absentOk) {
+    throw new RunSliceError(
+      'A run slice names its absent pointers as a list of pointers.',
+      'RUN_SLICE_MALFORMED'
+    );
+  }
   const numbers =
     typeof baseVersion === 'number' &&
     Number.isInteger(baseVersion) &&
@@ -126,6 +162,7 @@ export function parseRunSlice(raw: unknown): RunSlice {
     baseVersion: baseVersion as number,
     policy: (policy as unknown[]).map(parsePolicyEntry),
     expiresAt: expiresAt as number,
+    ...(absent === undefined ? {} : { absent: absent as string[] }),
   };
 }
 

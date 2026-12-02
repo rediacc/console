@@ -218,9 +218,9 @@ export {
 // X25519 CEK handoff
 export {
   cekHandoffDecrypt,
-  cekHandoffDecryptWithChannel,
   cekHandoffEncrypt,
-  cekHandoffEncryptWithChannel,
+  execChannelGrantDecrypt,
+  execChannelGrantEncrypt,
   HANDOFF_BOUND_VERSION,
   HANDOFF_CHANNEL_VERSION,
   HANDOFF_UNBOUND_VERSION,
@@ -308,8 +308,31 @@ export {
   parseRunSlice,
   RUN_SLICE_TTL_MS,
   RunSliceError,
+  runSlicePointers,
   runSlicePolicyKey,
+  splitAbsent,
 } from './run-slice.js';
+// Scoped keys a hosted executor holds in place of the CEK (Design E4)
+export type {
+  AiConversationScope,
+  ConversationKeyGrant,
+  RequestKeys,
+  RunTailKeyGrant,
+} from './scoped-keys.js';
+export {
+  AI_CONVERSATION_KEY_INFO,
+  conversationKeyGrant,
+  conversationTailScope,
+  deriveAiConversationKey,
+  deriveRunTailScopeKey,
+  deriveUnattendedCardKey,
+  parseRequestKeys,
+  RequestKeysError,
+  RUN_TAIL_SCOPE_INFO,
+  runTailKeyGrant,
+  runTailScopeOf,
+  UNATTENDED_CARD_KEY_INFO,
+} from './scoped-keys.js';
 // SDK time-windowed derivation
 export { generateSdkMaster, sdkDerive, sdkGetEpoch } from './sdk.js';
 // Selective encryption
@@ -364,6 +387,7 @@ export type {
 // Unattended slices: user-approved leaf keys sealed to the executor or machine key that runs them (PLAN-config-unlock-security E6)
 export type {
   ExpectedUnattendedSlice,
+  UnattendedCardKeys,
   UnattendedConfigSlice,
   UnattendedScope,
   UnattendedSliceBinding,

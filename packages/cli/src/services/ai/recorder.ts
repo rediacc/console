@@ -35,7 +35,8 @@ import type { SessionPrincipal } from '../serve/sessions.js';
 import { type AiUsageReport, createAiUsageReporter } from './usage.js';
 
 /** Why a message cannot be sealed when the session's config holds no key. */
-const NO_CONFIG_KEY = 'the session holds no config key, so the message cannot be sealed';
+const NO_CONFIG_KEY =
+  'the turn carries no conversation key for this conversation, so the message cannot be sealed';
 
 /** The undelivered reason reported when the outcome carries none. */
 const UNDELIVERED_REASON = 'the message was not delivered';
@@ -62,10 +63,13 @@ export interface AiMessageRecord {
   body: AiMessageBody;
   /** The conversation title, sealed beside the message; sent with the first message only. */
   title?: string;
-  /** The generation of the config key `cek` returns, named by the session's store. */
+  /** The CEK generation the conversation key was derived at. */
   cekGeneration: number;
-  /** The session's config key, read at sealing time so the recorder never holds key material. */
-  cek: () => Promise<Uint8Array | undefined>;
+  /**
+   * The conversation key (shared config-crypto scoped-keys.ts), read at sealing time so the
+   * recorder never holds key material; never the CEK.
+   */
+  key: () => Promise<Uint8Array | undefined>;
 }
 
 interface AiRecordOutcome {
@@ -90,9 +94,9 @@ export interface AiRecorder {
 /** How long a delivery waits for the session's config key before it gives up on the message. */
 const AI_KEY_TIMEOUT_MS = 30_000;
 
-/** The session's config key read through `cek` within `timeoutMs`, or why there is none. */
+/** The conversation key read through `read` within `timeoutMs`, or why there is none. */
 async function readSessionKey(
-  cek: () => Promise<Uint8Array | undefined>,
+  read: () => Promise<Uint8Array | undefined>,
   timeoutMs: number
 ): Promise<Uint8Array | string> {
   let timer: NodeJS.Timeout | undefined;
@@ -103,8 +107,8 @@ async function readSessionKey(
         timeoutMs
       );
     });
-    const read = cek().then((key) => key ?? NO_CONFIG_KEY);
-    return await Promise.race([read, limit]);
+    const answer = read().then((key) => key ?? NO_CONFIG_KEY);
+    return await Promise.race([answer, limit]);
   } catch (error) {
     return `the session's config key could not be read: ${describeFetchError(error)}`;
   } finally {
@@ -166,7 +170,7 @@ interface AttemptFailure {
 async function sealedWrite(
   message: AiMessageRecord,
   messageId: string,
-  cek: Uint8Array,
+  key: Uint8Array,
   onBehalfOfTokenId: string
 ) {
   const ctx = {
@@ -176,14 +180,14 @@ async function sealedWrite(
     cekGeneration: message.cekGeneration,
   };
   const titleSealed =
-    message.title === undefined ? undefined : await sealAiTitle(cek, ctx, message.title);
+    message.title === undefined ? undefined : await sealAiTitle(key, ctx, message.title);
   return {
     conversationId: message.conversationId,
     messageId,
     parentId: message.parentId,
     seq: message.seq,
     body: await sealAiMessage(
-      cek,
+      key,
       ctx,
       { messageId, parentId: message.parentId, seq: message.seq },
       message.body
@@ -236,17 +240,17 @@ export function createAiRecorder(options: AiRecorderOptions): AiRecorder {
 
   /** The session's config key, or why there is none. */
   function readKey(message: AiMessageRecord): Promise<Uint8Array | string> {
-    return readSessionKey(message.cek, options.keyTimeoutMs ?? AI_KEY_TIMEOUT_MS);
+    return readSessionKey(message.key, options.keyTimeoutMs ?? AI_KEY_TIMEOUT_MS);
   }
 
   /** Seal the message; a reason string when it cannot be sealed. */
   async function seal(message: AiMessageRecord, messageId: string) {
     const tokenId = message.principal.tokenId;
     if (!tokenId) return 'the principal carries no token id to write on behalf of';
-    const cek = await readKey(message);
-    if (typeof cek === 'string') return cek;
+    const key = await readKey(message);
+    if (typeof key === 'string') return key;
     try {
-      return await sealedWrite(message, messageId, cek, tokenId);
+      return await sealedWrite(message, messageId, key, tokenId);
     } catch (error) {
       return `the message could not be sealed: ${error instanceof Error ? error.message : String(error)}`;
     }
@@ -293,10 +297,10 @@ export function createAiRecorder(options: AiRecorderOptions): AiRecorder {
   };
 }
 
-/** How the messages of one turn are sealed: the session key's generation and a reader for the key. */
+/** How the messages of one turn are sealed: the CEK generation and a reader for the conversation key. */
 export interface TranscriptKey {
   cekGeneration: number;
-  cek: () => Promise<Uint8Array | undefined>;
+  key: () => Promise<Uint8Array | undefined>;
 }
 
 /** One message of a turn's transcript; an assistant reply may carry its runs and its failure. */
@@ -396,9 +400,11 @@ const REMEMBERED_CONVERSATIONS = 1000;
 /** HKDF info of the transcript id key, so it is never the key a body or title is sealed under. */
 const TRANSCRIPT_ID_INFO = 'rediacc ai transcript message id v1';
 
-/** The key transcript message ids are computed under: an HKDF subkey of the session config key. */
-export function transcriptIdKey(cek: Uint8Array): Uint8Array {
-  return new Uint8Array(hkdfSync('sha256', cek, new Uint8Array(0), TRANSCRIPT_ID_INFO, 32));
+/** The key transcript message ids are computed under: an HKDF subkey of the conversation key. */
+export function transcriptIdKey(conversationKey: Uint8Array): Uint8Array {
+  return new Uint8Array(
+    hkdfSync('sha256', conversationKey, new Uint8Array(0), TRANSCRIPT_ID_INFO, 32)
+  );
 }
 
 /**
@@ -513,7 +519,7 @@ export class AiTranscripts {
       body,
       ...(place.seq === 0 && firstText !== undefined ? { title: titleOf(firstText) } : {}),
       cekGeneration: turn.key.cekGeneration,
-      cek: turn.key.cek,
+      key: turn.key.key,
     });
   }
 
@@ -583,9 +589,9 @@ export class AiTranscripts {
 
   /** The turn's transcript id key, or undefined once the reason there is none was reported. */
   private async idKeyOf(turn: TranscriptTurn): Promise<Uint8Array | undefined> {
-    const cek = await readSessionKey(turn.key.cek, this.recorder.keyTimeoutMs ?? AI_KEY_TIMEOUT_MS);
-    if (typeof cek !== 'string') return transcriptIdKey(cek);
-    this.undelivered({ messageId: '', delivered: false, reason: cek });
+    const key = await readSessionKey(turn.key.key, this.recorder.keyTimeoutMs ?? AI_KEY_TIMEOUT_MS);
+    if (typeof key !== 'string') return transcriptIdKey(key);
+    this.undelivered({ messageId: '', delivered: false, reason: key });
     return undefined;
   }
 }

@@ -4,8 +4,8 @@
  * an unreachable account route that never reaches the command.
  */
 
-import { generateCek } from '@rediacc/shared/config-crypto';
-import { openRunTail } from '@rediacc/shared/config-crypto/run-tail';
+import { deriveRunTailScopeKey, generateCek, runTailScopeOf } from '@rediacc/shared/config-crypto';
+import { openRunTail, openRunTailWithCek } from '@rediacc/shared/config-crypto/run-tail';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   createRunIndex,
@@ -160,9 +160,10 @@ describe('run recorder', () => {
     expect(posted).toHaveLength(count);
   });
 
-  it('seals the tail so it opens with the CEK and not without it', async () => {
+  it('seals the tail under its tail scope key, so it opens with the CEK and not without it', async () => {
     const { posted, fetchImpl } = capture();
     const cek = new Uint8Array(await crypto.subtle.exportKey('raw', await generateCek()));
+    const scopeKey = await deriveRunTailScopeKey(cek, 'org-1', runTailScopeOf('run-4'));
     const index = createRunIndex({
       accountUrl: 'https://account.test',
       executorToken: 't',
@@ -172,19 +173,23 @@ describe('run recorder', () => {
       principal: PRINCIPAL,
       runId: 'run-4',
       pathKey: 'repo list',
-      cek: () => Promise.resolve(cek),
+      tailKey: () => Promise.resolve(scopeKey),
     });
     await run.end({ state: 'succeeded', exitCode: 0, stdout: 'hello out', stderr: 'oops err' });
 
     const tail = posted.at(-1)?.tail;
     expect(tail).toBeDefined();
     expect(tail).not.toContain('hello');
-    expect(await openRunTail(cek, 'org-1', 'run-4', tail as string)).toBe('hello out\noops err');
+    expect(await openRunTailWithCek(cek, 'org-1', 'run-4', tail as string)).toBe(
+      'hello out\noops err'
+    );
     const other = new Uint8Array(32).fill(7);
-    await expect(openRunTail(other, 'org-1', 'run-4', tail as string)).rejects.toThrow();
+    await expect(openRunTailWithCek(other, 'org-1', 'run-4', tail as string)).rejects.toThrow();
+    // The CEK itself is not the tail key: a tail opened straight with it fails.
+    await expect(openRunTail(cek, 'org-1', 'run-4', tail as string)).rejects.toThrow();
   });
 
-  it('control: no CEK means no tail', async () => {
+  it('control: no tail key means no tail', async () => {
     const { posted, fetchImpl } = capture();
     const index = createRunIndex({
       accountUrl: 'https://account.test',

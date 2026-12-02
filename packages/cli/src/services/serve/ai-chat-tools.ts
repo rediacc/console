@@ -36,12 +36,14 @@ import {
   AgentSessionUnavailable,
 } from './agent-grant-session.js';
 import { type BusyCounter } from './busy.js';
-import { currentSessionConfig } from './config-writeback.js';
 import type { ServeDeps } from './deps.js';
+import { type IntentAcks, intentFlusher } from './intent-flush.js';
 import { type DispatchCall, dispatcher, HandedBack } from './mcp-call-dispatch.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
+import type { KeySource } from './request-keys.js';
 import type { RequestTiming } from './request-timing.js';
 import type { JobFollow } from './run-index.js';
+import { currentRunConfig } from './sliced-config.js';
 
 /** Refusal code of the chat route when the request's agent grant cannot be opened. */
 export const AI_GRANT_UNAVAILABLE = 'AI_GRANT_UNAVAILABLE';
@@ -55,8 +57,10 @@ export const NO_GRANT_OVERRIDES = { allowGrandRepos: false, allowClusterOps: fal
 export interface ChatSession {
   handle: AgentGrantHandle;
   sources: AiConfigs;
-  /** The console config session a chat on the caller's own config runs under; its key seals each run's tail. */
+  /** The console config session a chat on the caller's own config runs under. */
   configSessionId?: string;
+  /** The turn request's sealed keys (its conversation's tail scope key), for a chat on the caller's own config. */
+  keySource?: KeySource;
 }
 
 /** The model a chat runs on, and the profile it came from (the judge reads the profile). */
@@ -152,6 +156,11 @@ export interface ChatToolHost {
   followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
   /** The turn request's timing, which each tool run's steps are measured from. */
   timing?: RequestTiming;
+  /**
+   * Writes a line to the client still reading the turn's stream, with the config change waits of
+   * sliced runs (intent-flush.ts); absent for a turn nobody streams (an AI task).
+   */
+  intents?: { emit: (line: StreamLine) => Promise<void>; acks: IntentAcks };
 }
 
 /** One finished tool run, as the bug-report offer reads it: the outcome and the end of what it printed. */
@@ -225,12 +234,28 @@ export function judgeArgvOf(command: AiApprovalCommand): string[] {
 
 type RegistryTool = ReturnType<typeof listProxyTools>[number];
 
-/** The optional dispatch fields a chat host carries: the session key, the forensics ticket and the job follow. */
+/** The optional dispatch fields a chat host carries: the session and its keys, the forensics ticket, the job follow and the config change flush. */
 function dispatchOptionsOf(
   host: ChatToolHost
-): Pick<DispatchCall, 'configSessionId' | 'forensicsTicket' | 'followJob' | 'timing'> {
+): Pick<
+  DispatchCall,
+  'configSessionId' | 'keySource' | 'forensicsTicket' | 'followJob' | 'timing' | 'flushIntents'
+> {
+  const { intents } = host;
   return {
     ...(host.session.configSessionId ? { configSessionId: host.session.configSessionId } : {}),
+    ...(host.session.keySource ? { keySource: host.session.keySource } : {}),
+    ...(intents
+      ? {
+          flushIntents: intentFlusher({
+            config: host.session.handle.config,
+            acks: intents.acks,
+            sessionId: host.session.configSessionId,
+            principal: host.session.handle.principal,
+            emit: intents.emit,
+          }),
+        }
+      : {}),
     ...(host.forensicsTicket ? { forensicsTicket: host.forensicsTicket } : {}),
     ...(host.followJob ? { followJob: host.followJob } : {}),
     ...(host.timing ? { timing: host.timing } : {}),
@@ -253,7 +278,7 @@ async function runChatTool(
     handle.scope,
     command,
     request,
-    currentSessionConfig(handle.config)
+    currentRunConfig(handle.config)
   );
   if (outside) return { status: 'refused', code: 'POLICY_DENIED', reason: outside };
   const jobs = new ToolCallJobs(call.abortSignal, host.cancelJob);
@@ -300,7 +325,7 @@ function unrunnable(host: ChatToolHost): AiToolContext {
   return {
     results: host.results ?? chatResultsOf(host.session, host.conversationId),
     principal: handle.principal,
-    config: currentSessionConfig(handle.config),
+    config: currentRunConfig(handle.config),
     // The agent principal: set here from the verified session, never from the request body.
     agentGrant: handle.overrides,
     authorize: host.deps.authorize,

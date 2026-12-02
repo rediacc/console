@@ -64,7 +64,7 @@ function message(overrides: Partial<AiMessageRecord> = {}): AiMessageRecord {
     seq: 0,
     body: { role: 'user', text: 'list my machines' },
     cekGeneration: 2,
-    cek: () => Promise.resolve(CEK),
+    key: () => Promise.resolve(CEK),
     ...overrides,
   };
 }
@@ -258,9 +258,9 @@ describe('AI conversation recorder', () => {
         throw new Error('reporter broke');
       },
     });
-    const noKey = await recorder.record(message({ cek: () => Promise.resolve(undefined) }));
+    const noKey = await recorder.record(message({ key: () => Promise.resolve(undefined) }));
     const keyThrows = await recorder.record(
-      message({ conversationId: 'conv-2', cek: () => Promise.reject(new Error('session gone')) })
+      message({ conversationId: 'conv-2', key: () => Promise.reject(new Error('session gone')) })
     );
     const withoutToken = omitKey(PRINCIPAL, 'tokenId');
     const noToken = await recorder.record(
@@ -304,7 +304,7 @@ describe('AI conversation recorder', () => {
       release = resolve;
     });
     const parent = recorder.record(
-      message({ conversationId: 'busy', messageId: 'parent', cek: () => held })
+      message({ conversationId: 'busy', messageId: 'parent', key: () => held })
     );
     const others = Array.from({ length: 1100 }, (_, n) =>
       recorder.record(message({ conversationId: `other-${n}`, messageId: `o-${n}` }))
@@ -345,7 +345,7 @@ describe('AI conversation recorder', () => {
       onFailure: (reason) => failures.push(reason),
     });
     const outcome = await recorder.record(
-      message({ conversationId: 'stuck', cek: () => new Promise<Uint8Array>(() => undefined) })
+      message({ conversationId: 'stuck', key: () => new Promise<Uint8Array>(() => undefined) })
     );
     await Promise.resolve();
     expect(outcome.delivered).toBe(false);
@@ -371,13 +371,13 @@ describe('AI transcripts', () => {
       principal: PRINCIPAL,
       conversationId: 'stuck-key',
       messages: [{ role: 'user', content: 'hi' }],
-      key: { cekGeneration: 1, cek: () => new Promise<Uint8Array>(() => undefined) },
+      key: { cekGeneration: 1, key: () => new Promise<Uint8Array>(() => undefined) },
     });
     expect(Date.now() - started).toBeLessThan(5000);
     expect(told[0]).toContain('timed out');
   });
 
-  const key = { cekGeneration: 2, cek: () => Promise.resolve(CEK) };
+  const key = { cekGeneration: 2, key: () => Promise.resolve(CEK) };
   const turn = (messages: TranscriptTurn['messages']): TranscriptTurn => ({
     principal: PRINCIPAL,
     conversationId: 'conv-1',
@@ -630,7 +630,7 @@ describe('AI transcripts', () => {
       const { posted, fetchImpl } = capture();
       await new AiTranscripts(recorderOn(fetchImpl)).opening({
         ...turn([{ role: 'user', content: text }]),
-        key: { cekGeneration: 2, cek: () => Promise.resolve(cek) },
+        key: { cekGeneration: 2, key: () => Promise.resolve(cek) },
       });
       return posted[0]?.messageId;
     };

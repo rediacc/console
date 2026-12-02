@@ -34,6 +34,7 @@ import {
   type ExecChannelExecutor,
   fromBase64,
   parseSealedRequestPayload,
+  type RequestKeys,
   RUN_DESCRIPTOR_HEADER,
   type RunSlice,
   SEALED_REQUEST_CONTENT_TYPE,
@@ -60,6 +61,10 @@ export interface SealedRequestContext {
   relayClaims?: string;
   /** The config slice the client sealed for this one run (PLAN-config-unlock-security E4, E12). */
   slice?: RunSlice;
+  /** The `ai` leaves of the org's shared config, beside a team config's slice (an AI turn's profiles). */
+  sharedSlice?: RunSlice;
+  /** The scoped keys of this request (its run tail scope key, its conversation key). */
+  keys?: RequestKeys;
 }
 
 const sealedRequests = new WeakMap<Request, SealedRequestContext>();
@@ -67,6 +72,11 @@ const sealedRequests = new WeakMap<Request, SealedRequestContext>();
 /** The sealed context of the request a route is serving, or undefined for a clear request. */
 export function sealedContextOf(request: Request): SealedRequestContext | undefined {
   return sealedRequests.get(request);
+}
+
+/** Record the sealed context of a request opened in process (the middleware's own step; a test's seam). */
+export function setSealedContext(request: Request, context: SealedRequestContext): void {
+  sealedRequests.set(request, context);
 }
 
 /** Carry a sealed request's context over to the request a later middleware rebuilt from it. */
@@ -285,6 +295,8 @@ async function serveOpened(
       n: opened.n,
       ...(payload.approval ? { approval: payload.approval } : {}),
       ...(payload.slice ? { slice: payload.slice } : {}),
+      ...(payload.sharedSlice ? { sharedSlice: payload.sharedSlice } : {}),
+      ...(payload.keys ? { keys: payload.keys } : {}),
       ...(opened.relayClaims ? { relayClaims: opened.relayClaims } : {}),
     });
     c.req.raw = request;

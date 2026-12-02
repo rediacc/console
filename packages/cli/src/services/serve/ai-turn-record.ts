@@ -39,10 +39,14 @@ export interface RecordedTurn {
  */
 export function recordedTurnOf(
   base: AiChatRecording | undefined,
-  principal: SessionPrincipal,
-  config: RdcConfig,
-  body: ChatRequest,
-  configSessionId: string | undefined
+  turn: {
+    principal: SessionPrincipal;
+    config: RdcConfig;
+    body: ChatRequest;
+    configSessionId: string | undefined;
+    /** The turn request, whose sealed keys carry the conversation key. */
+    request?: Request;
+  }
 ): Pick<RecordedTurn, 'record' | 'unrecorded'> {
   const unrecorded: string[] = [];
   const note = (reason: string): void => {
@@ -57,7 +61,7 @@ export function recordedTurnOf(
     },
   };
   return {
-    record: turnRecordOf(recording, principal, config, body, configSessionId),
+    record: turnRecordOf(recording, turn),
     unrecorded,
   };
 }

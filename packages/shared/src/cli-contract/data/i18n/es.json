@@ -2274,6 +2274,7 @@
   "commands.serve.optionTlsKey": "Archivo de clave privada PEM para --tls-cert",
   "commands.serve.summary": "Ejecutar como ejecutor para clientes remotos",
   "commands.serve.unattendedHeld": "La ejecución desatendida retuvo {{finding}} en {{subject}} ({{code}}): {{reason}}",
+  "commands.serve.unattendedQuestionFailed": "La llamada retenida no llegó al equipo como tarjeta de pregunta; la próxima comprobación volverá a preguntar: {{reason}}",
   "commands.server.backup.description": "Mostrar el paquete de recuperación (las claves) de un servidor instalado o escribirlo en un archivo",
   "commands.server.backup.descriptionShort": "Mostrar el paquete de recuperación (las claves) de un servidor instalado o escribirlo en un archivo",
   "commands.server.backup.examples.out": "Guardar el paquete de recuperación en un archivo que solo su propietario pueda leer.",
