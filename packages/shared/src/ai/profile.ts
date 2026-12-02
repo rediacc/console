@@ -70,7 +70,7 @@ export type { Profile };
 /** The `ai` leaf of the config: named profiles and the name used when none is chosen. */
 export const AiConfigSchema = z.strictObject({
   providers: z.record(z.string().min(1), ProfileSchema),
-  default: z.string().min(1).optional(),
+  default: z.string().min(1).meta({ ref: 'aiProviders' }).optional(),
 });
 type AiConfig = z.infer<typeof AiConfigSchema>;
 

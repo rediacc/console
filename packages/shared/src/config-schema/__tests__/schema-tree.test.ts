@@ -43,6 +43,11 @@ describe('describeSchema on RdcConfigSchema', () => {
     }
   });
 
+  it('annotates ai.default as an aiProviders reference', () => {
+    const node = schemaNodeAt(realTree(), {}, '/ai/default');
+    expect(node?.ref).toBe('aiProviders');
+  });
+
   it('every collection pointer is a record node', () => {
     const root = realTree();
     for (const [name, pointer] of Object.entries(CONFIG_REF_COLLECTIONS)) {
