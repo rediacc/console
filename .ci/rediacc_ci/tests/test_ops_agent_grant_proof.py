@@ -12,10 +12,11 @@ import pytest
 
 from rediacc_ci.ops import agent_grant_proof as agp
 from rediacc_ci.proof import live_tier as LT
+from rediacc_ci.well_known import BENCH_ORIGIN
 
 STORE = "store-0123456789"
 ORG = "org-0123456789"
-SERVER = "https://bench-eu.rediacc.cloud"
+SERVER = BENCH_ORIGIN
 
 
 class FakeBench:
@@ -259,7 +260,10 @@ def test_parse_args_refuses_anything_else(argv: list[str]) -> None:
 
 
 def test_mcp_url_is_the_mcp_host_of_the_bench() -> None:
-    assert agp.mcp_url(SERVER, "eu_abc") == "https://mcp.bench-eu.rediacc.cloud/g/eu_abc"
+    assert (
+        agp.mcp_url(SERVER, "eu_abc")
+        == "https://mcp." + BENCH_ORIGIN.removeprefix("https://") + "/g/eu_abc"
+    )
 
 
 def test_tool_call_body_is_one_json_rpc_tools_call() -> None:

@@ -4,6 +4,12 @@
  */
 import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import {
+  WK_ACCOUNT_DEFAULT_ORIGIN,
+  WK_BENCH_ORIGIN,
+  WK_PRODUCT_DOMAIN,
+  WK_PROXY_US_HOST,
+} from '../../config/well-known.generated.js';
 import { exportAesKey, toBase64 } from '../aes.js';
 import { generateCek } from '../cek.js';
 import {
@@ -212,9 +218,9 @@ describe('the pinned key list', () => {
 
 describe('executorTargetForHost', () => {
   it.each([
-    ['eu.rediacc.cloud', 'eu'],
-    ['proxy.us.rediacc.cloud', 'us'],
-    ['bench-eu.rediacc.cloud', 'bench-eu'],
+    [new URL(WK_ACCOUNT_DEFAULT_ORIGIN).host, 'eu'],
+    [WK_PROXY_US_HOST, 'us'],
+    [new URL(WK_BENCH_ORIGIN).host, 'bench-eu'],
     ['proxy.bench-asia.rediacc.cloud', 'bench-asia'],
     ['localhost:5173', 'dev'],
     ['console-6c-account.localhost', 'dev'],
@@ -224,11 +230,11 @@ describe('executorTargetForHost', () => {
   });
 
   it.each([
-    'rediacc.cloud',
+    WK_PRODUCT_DOMAIN,
     'evil.example',
     'eu.rediacc.cloud.evil.example',
     'company.example.com',
-    'Acme.rediacc.cloud:443',
+    `Acme.${WK_PRODUCT_DOMAIN}:443`,
   ])('%s is a company host, verified only through a certificate', (host) => {
     expect(executorTargetForHost(host)).toBe('company');
   });

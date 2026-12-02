@@ -3,6 +3,7 @@
  * its pinned key, with a coded error naming the secret; the dev target signs with the public dev key.
  */
 import { generateKeyPairSync } from 'node:crypto';
+import { WK_PRODUCT_DOMAIN } from '@rediacc/shared/config/well-known.generated';
 import {
   decodeExecutorCertHeader,
   EXECUTOR_CERT_VALIDITY_MS,
@@ -102,7 +103,7 @@ describe('company executor identity', () => {
   const ROOTS: readonly ExecutorCertRoot[] = [
     { keyId: 'root-eu-test', region: 'eu', targets: ['company'], publicKeySpki: ROOT.spki },
   ];
-  const HOST = 'acme.rediacc.cloud';
+  const HOST = `acme.${WK_PRODUCT_DOMAIN}`;
 
   async function certFor(publicKeySpki: string, issuedAt = Date.now()) {
     const signer = await loadExecutorCertSigner(ROOT.pkcs8, ROOTS);

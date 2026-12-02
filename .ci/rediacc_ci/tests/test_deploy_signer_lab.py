@@ -12,6 +12,7 @@ from rediacc_ci import paths
 from rediacc_ci.deploy import deploy_signer as ds
 from rediacc_ci.enterprise import lab, proof
 from rediacc_ci.ops import bench_production
+from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 KEYS = {
     "CLOUDFLARE_API_TOKEN": "t",
@@ -200,7 +201,7 @@ def test_expected_props_shared_and_company():
         "tier": "enterprise",
         "companyId": "c0123456789abcdef",
         "region": "us",
-        "hosts": "acme.rediacc.cloud,acme-proxy.rediacc.cloud",
+        "hosts": f"acme.{PRODUCT_DOMAIN},acme-proxy.{PRODUCT_DOMAIN}",
     }
     with pytest.raises(proof.LabError):
         ds.expected_props("account-nobody", companies=companies)

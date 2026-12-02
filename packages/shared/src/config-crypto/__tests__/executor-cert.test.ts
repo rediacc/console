@@ -4,6 +4,7 @@
  */
 import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { WK_ACCOUNT_DEFAULT_ORIGIN, WK_PRODUCT_DOMAIN } from '../../config/well-known.generated.js';
 import { fromBase64, toBase64 } from '../aes.js';
 import {
   EXECUTOR_CERT_VALIDITY_MS,
@@ -46,8 +47,8 @@ const ROOTS: readonly ExecutorCertRoot[] = [
   { keyId: 'root-eu-test', region: 'eu', targets: ['company'], publicKeySpki: ROOT_EU.spki },
   { keyId: 'root-us-test', region: 'us', targets: ['company'], publicKeySpki: ROOT_US.spki },
 ];
-const A_HOSTS = ['acme.rediacc.cloud', 'acme-proxy.rediacc.cloud'];
-const B_HOSTS = ['globex.rediacc.cloud'];
+const A_HOSTS = [`acme.${WK_PRODUCT_DOMAIN}`, `acme-proxy.${WK_PRODUCT_DOMAIN}`];
+const B_HOSTS = [`globex.${WK_PRODUCT_DOMAIN}`];
 
 async function certFor(
   options: Partial<{
@@ -152,7 +153,7 @@ describe('verifyExecutorCert', () => {
   it('accepts a certificate under its pinned root, on a listed host, unexpired (control)', async () => {
     const claims = await verifyExecutorCert(
       await certFor(),
-      { now: NOW, host: 'ACME.rediacc.cloud:443' },
+      { now: NOW, host: `ACME.${WK_PRODUCT_DOMAIN}:443` },
       ROOTS
     );
     expect(claims).toMatchObject({ companyId: 'c0123456789abcdef', region: 'eu', hosts: A_HOSTS });
@@ -189,7 +190,7 @@ describe('verifyExecutorCert', () => {
 
   it('refuses a payload changed after signing', async () => {
     const cert = await certFor();
-    const widened = cert.payload.replace('"acme.rediacc.cloud"', '"globex.rediacc.cloud"');
+    const widened = cert.payload.replace(`"${A_HOSTS[0]}"`, `"${B_HOSTS[0]}"`);
     expect(widened).not.toBe(cert.payload);
     expect(await code(verifyExecutorCert({ ...cert, payload: widened }, { now: NOW }, ROOTS))).toBe(
       'EXECUTOR_CERT_BAD_SIGNATURE'
@@ -213,7 +214,9 @@ describe('verifyExecutorCert', () => {
 
   it('the signer refuses claims every client would refuse, instead of issuing them', async () => {
     expect(await code(certFor({ region: 'us' }))).toBe('EXECUTOR_CERT_WRONG_REGION');
-    expect(await code(certFor({ hosts: ['Acme.rediacc.cloud'] }))).toBe('EXECUTOR_CERT_MALFORMED');
+    expect(await code(certFor({ hosts: [`Acme.${WK_PRODUCT_DOMAIN}`] }))).toBe(
+      'EXECUTOR_CERT_MALFORMED'
+    );
     expect(await code(certFor({ companyId: '' }))).toBe('EXECUTOR_CERT_MALFORMED');
     expect(await code(certFor({ hosts: [] }))).toBe('EXECUTOR_CERT_MALFORMED');
     expect(await code(certFor())).not.toBe('EXECUTOR_CERT_MALFORMED');
@@ -313,7 +316,7 @@ describe('company session offers', () => {
       await code(
         verifyExecutorSessionOffer(
           offer,
-          { ...expectedOn('eu.rediacc.cloud'), target: 'eu' },
+          { ...expectedOn(new URL(WK_ACCOUNT_DEFAULT_ORIGIN).host), target: 'eu' },
           EXECUTOR_IDENTITY_KEYS,
           ROOTS
         )

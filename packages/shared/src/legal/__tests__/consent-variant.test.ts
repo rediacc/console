@@ -6,14 +6,9 @@ import { consentNoticeFor } from '../index.js';
  * the catalogs carry today (agent/plans/PLAN-terms-region-notice.md G1). legal.test.ts holds the
  * real generated module to the same contract.
  */
-vi.mock('../consent.generated.js', () => {
-  const per = <T>(v: T) =>
-    Object.fromEntries(
-      ['en', 'de', 'es', 'fr', 'ja', 'ar', 'ru', 'tr', 'zh', 'et', 'ko', 'pt', 'it'].map((l) => [
-        l,
-        v,
-      ])
-    );
+vi.mock('../consent.generated.js', async () => {
+  const { SUPPORTED_LANGUAGES } = await import('../../i18n/types.js');
+  const per = <T>(v: T) => Object.fromEntries(SUPPORTED_LANGUAGES.map((l) => [l, v]));
   return {
     CONSENT_NOTICES: {
       ...per({

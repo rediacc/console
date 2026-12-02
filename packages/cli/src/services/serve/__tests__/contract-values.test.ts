@@ -5,6 +5,7 @@
  */
 
 import { type ContractOption, type FormatHint, getCommand } from '@rediacc/shared/cli-contract';
+import { WK_PRODUCT_DOMAIN } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import { CommandRejected, prepareCommand } from '../command-dispatch.js';
 import { missingMandatoryProblem, optionValueProblem } from '../contract-values.js';
@@ -98,7 +99,7 @@ describe('an option with a format', () => {
     ['ipv4', ['::1', '300.1.1.1'], ['203.0.113.10']],
     ['ipv6', ['10.0.0.1', 'zz::1'], ['2001:db8::10']],
     ['cidr', ['10.0.0.0', '10.0.0.0/33', 'net/24'], ['10.0.0.0/24', '2001:db8::/64']],
-    ['domain', ['localhost', '-bad.com', 'a..b'], ['example.com', 'rediacc.cloud.']],
+    ['domain', ['localhost', '-bad.com', 'a..b'], ['example.com', `${WK_PRODUCT_DOMAIN}.`]],
     ['url', ['example.com', 'ftp://x.y'], ['https://example.com', 'http://10.0.0.1:8080/p']],
     ['path', [], ['/mnt/data', 'relative/dir', 'anything at all']],
   ];

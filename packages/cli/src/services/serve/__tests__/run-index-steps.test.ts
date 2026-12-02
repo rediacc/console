@@ -5,11 +5,14 @@
  * text never reaches the wire.
  */
 
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import type { RenetEvent } from '../../executor/types.js';
 import { openingSteps, requestTimingOf, stampedStep } from '../request-timing.js';
 import { createRunIndex } from '../run-index.js';
 import type { SessionPrincipal } from '../sessions.js';
+
+const SECRET_MOUNT = `${WK_DATASTORE_PATH}/mounts/secret`;
 
 const PRINCIPAL = {
   userId: 'user-1',
@@ -48,7 +51,7 @@ describe('run steps', () => {
   it('the terminal end carries the steps in run order, and nothing else is posted for them', async () => {
     const { index, posted, bodies } = recorder();
     const run = index.begin({ principal: PRINCIPAL, runId: 'run-1', pathKey: 'repo up' });
-    run.stepDone({ name: 'mount', duration_ms: 120, detail: '/mnt/rediacc/mounts/secret' });
+    run.stepDone({ name: 'mount', duration_ms: 120, detail: SECRET_MOUNT });
     run.stepDone({ name: 'compose up', duration_ms: 3400 });
     await run.end({ state: 'succeeded', exitCode: 0 });
 
@@ -60,7 +63,7 @@ describe('run steps', () => {
       { name: 'mount', durationMs: 120, detail: true },
       { name: 'compose up', durationMs: 3400, detail: undefined },
     ]);
-    expect(bodies.join('\n')).not.toContain('/mnt/rediacc/mounts/secret');
+    expect(bodies.join('\n')).not.toContain(SECRET_MOUNT);
   });
 
   it('control: a run with no finished step posts no steps field', async () => {

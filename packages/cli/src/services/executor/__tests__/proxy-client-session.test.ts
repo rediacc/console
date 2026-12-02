@@ -10,6 +10,7 @@
  */
 
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
+import { WK_PROXY_EU_HOST } from '@rediacc/shared/config/well-known.generated';
 import {
   type CekHandoffBlob,
   cekHandoffDecrypt,
@@ -243,7 +244,7 @@ describe('ProxyClient.ensureSession', () => {
     const executor = await fakeExecutor('container');
 
     await expect(
-      client(executor, 'rdt_owner', 'https://proxy.eu.rediacc.cloud').ensureSession()
+      client(executor, 'rdt_owner', `https://${WK_PROXY_EU_HOST}`).ensureSession()
     ).rejects.toMatchObject({ code: 'EXECUTOR_IDENTITY_WRONG_TARGET' });
     await expect(
       client(executor, 'rdt_owner2', 'https://executor.example').ensureSession()

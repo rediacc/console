@@ -224,7 +224,7 @@ def test_company_account_binds_its_regions_signer_with_its_props(bench, region, 
                 "tier": "enterprise",
                 "companyId": COMPANY_ID,
                 "region": region,
-                "hosts": ["acme.rediacc.cloud", "acme-proxy.rediacc.cloud"],
+                "hosts": [f"acme.{PRODUCT_DOMAIN}", f"acme-proxy.{PRODUCT_DOMAIN}"],
             },
         }
     ]
@@ -243,16 +243,16 @@ def test_generated_props_are_the_props_the_lab_expects():
 @pytest.mark.parametrize(
     "hosts",
     [
-        '["acme.rediacc.cloud"]',
-        '["acme.rediacc.cloud", "other.rediacc.cloud", "acme-proxy.rediacc.cloud"]',
+        f'["acme.{PRODUCT_DOMAIN}"]',
+        f'["acme.{PRODUCT_DOMAIN}", "other.{PRODUCT_DOMAIN}", "acme-proxy.{PRODUCT_DOMAIN}"]',
         "[]",
-        '["acme.rediacc.cloud", "acme.rediacc.cloud"]',
-        '"acme.rediacc.cloud"',
+        f'["acme.{PRODUCT_DOMAIN}", "acme.{PRODUCT_DOMAIN}"]',
+        f'"acme.{PRODUCT_DOMAIN}"',
     ],
 )
 def test_a_signer_host_list_other_than_the_companys_is_refused(hosts):
     out = _gen()
-    good = 'hosts = ["acme.rediacc.cloud", "acme-proxy.rediacc.cloud"]'
+    good = f'hosts = ["acme.{PRODUCT_DOMAIN}", "acme-proxy.{PRODUCT_DOMAIN}"]'
     assert good in out.account
     assert not configs.account_refusals(
         "acme", "eu", out.account, company_id=COMPANY_ID, bench=False, root=ROOT

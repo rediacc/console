@@ -6,6 +6,7 @@
  * exists, so the checks that run before a signature are what this file drives.
  */
 import { describe, expect, it } from 'vitest';
+import { WK_PRODUCT_DOMAIN } from '../../../../packages/shared/src/config/well-known.generated.js';
 import { LicenseSigner } from '../index.js';
 
 async function ed25519(): Promise<{ spki: string; pkcs8: string }> {
@@ -38,7 +39,7 @@ const ENTERPRISE = {
   tier: 'enterprise',
   companyId: 'c0123456789abcdef',
   region: 'eu',
-  hosts: ['acme.rediacc.cloud'],
+  hosts: [`acme.${WK_PRODUCT_DOMAIN}`],
 };
 
 describe('LicenseSigner.certifyExecutorKey', () => {

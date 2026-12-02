@@ -6,6 +6,7 @@
  */
 
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
+import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import {
   EXECUTOR_CERT_HEADER,
   encodeExecutorCertHeader,
@@ -68,7 +69,7 @@ describe('GET /v1/identity/encryption-key', () => {
     await expect(
       verifyExecutorEncryptionKey(statement, {
         target: 'eu',
-        host: 'eu.rediacc.cloud',
+        host: new URL(WK_ACCOUNT_DEFAULT_ORIGIN).host,
         now: Date.now(),
       })
     ).rejects.toMatchObject({ code: expect.stringMatching(/^EXECUTOR_IDENTITY_/) });

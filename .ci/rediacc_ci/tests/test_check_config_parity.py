@@ -12,6 +12,7 @@ import sys
 import typing
 
 from rediacc_ci import paths
+from rediacc_ci.well_known import BENCH_ORIGIN
 
 if typing.TYPE_CHECKING:
     import pathlib
@@ -75,7 +76,12 @@ def test_an_unplanted_copy_passes(tmp_path) -> None:
 
 def test_a_key_deleted_from_a_bench_config_reds_naming_file_and_key(tmp_path) -> None:
     root = _tree(tmp_path)
-    _edit(root, "wrangler.bench-eu.toml", 'WEBAUTHN_RP_ID = "bench-eu.rediacc.cloud"\n', "")
+    _edit(
+        root,
+        "wrangler.bench-eu.toml",
+        'WEBAUTHN_RP_ID = "%s"\n' % BENCH_ORIGIN.removeprefix("https://"),
+        "",
+    )
     proc = _run("--root", str(root))
     assert proc.returncode == 1, proc.stdout + proc.stderr
     assert "P1 wrangler.bench-eu.toml lacks the [vars] key WEBAUTHN_RP_ID" in proc.stderr

@@ -21,6 +21,7 @@ from rediacc_ci import __main__ as entry
 from rediacc_ci import paths
 from rediacc_ci.core import run_verbs, wrangler
 from rediacc_ci.enterprise import cli, configs, dns, lab, onboarding, registry
+from rediacc_ci.well_known import PRODUCT_DOMAIN
 
 _REAL_LIVE_CF_ROWS = onboarding.live_cf_rows
 
@@ -1195,7 +1196,7 @@ def test_a_failed_deploy_names_the_childs_stated_cause_with_the_label_masked(tmp
     def deploy(module, _argv):
         if module.endswith("deploy_account"):
             return onboarding.Ran(
-                1, "Portal smoke UNKNOWN on https://acme.rediacc.cloud: answered 403"
+                1, f"Portal smoke UNKNOWN on https://acme.{PRODUCT_DOMAIN}: answered 403"
             )
         return 0
 

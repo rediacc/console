@@ -1,14 +1,15 @@
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MachineConfig } from '../../../types/index.js';
 import { auditService } from '../../core/audit.js';
 import { outputService } from '../../core/output.js';
+import { ClusterPhasePendingError } from '../cluster-job.js';
 import {
   type CrossSiteContext,
   type CrossSiteDeps,
   migrateCrossSite,
   repointRecord,
 } from '../cluster-migrate-cross-site.js';
-import { ClusterPhasePendingError } from '../cluster-job.js';
 
 const MIB = 1024 * 1024;
 const sourceRecord = (name: string) => ({
@@ -88,7 +89,7 @@ function harness(opts: { pipeBytes?: number[]; failOn?: string } = {}): Harness 
         },
       ]),
     allocateAgentNetworkId: () => Promise.resolve(4096),
-    clusterMount: (c) => `/mnt/rediacc/${c}`,
+    clusterMount: (c) => `${WK_DATASTORE_PATH}/${c}`,
     serverUrl: (ip) => `https://${ip}:6443`,
   };
   return { log, calls, pipes, deps };
