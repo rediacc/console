@@ -147,8 +147,26 @@ def test_live_worker_ids_collects_a_shell_waiter_failure(monkeypatch):
     assert BOOM in problems[0]
 
 
+def test_live_worker_ids_hands_the_lead_transcript_to_shell_waiters(monkeypatch):
+    """Review 16f0d083.1: the reader passes the event's `transcript_path` as `lead`, so a waiter the harness reported as waiting in the lead transcript is live. Dropping the argument returns no waiter."""
+    seen: dict[str, Any] = {}
+
+    def waiters(_running, _metas, _now, _start, lead=None, **_k):
+        seen["lead"] = lead
+        return {"aw1": "bshell01"} if lead == "/lead/transcript.jsonl" else {}
+
+    monkeypatch.setattr(wl_roster, "shell_waiters", waiters)
+    monkeypatch.setattr(wl_roster, "load_metas", lambda *_a: {})
+    monkeypatch.setattr(wl_roster, "session_subagents_dir", lambda *_a: None)
+    event = {"transcript_path": "/lead/transcript.jsonl"}
+    assert wl_liveness.live_worker_ids(event, [], "/nowhere", "s") == {"aw1"}
+    assert seen["lead"] == "/lead/transcript.jsonl"
+    # Control: with no transcript the same waiter is not named.
+    assert wl_liveness.live_worker_ids({}, [], "/nowhere", "s") == set()
+
+
 def test_live_worker_ids_control_a_clean_read_names_nothing(monkeypatch):
-    monkeypatch.setattr(wl_roster, "shell_waiters", lambda *_a: ["w1"])
+    monkeypatch.setattr(wl_roster, "shell_waiters", lambda *_a, **_k: ["w1"])
     monkeypatch.setattr(wl_roster, "load_metas", lambda *_a: {})
     monkeypatch.setattr(wl_roster, "session_subagents_dir", lambda *_a: None)
     problems: list[str] = []
@@ -216,7 +234,7 @@ def test_live_worker_ids_without_a_problems_list_says_so_on_stderr(monkeypatch, 
 
 
 def test_live_worker_ids_control_a_clean_read_without_problems_prints_nothing(monkeypatch, capsys):
-    monkeypatch.setattr(wl_roster, "shell_waiters", lambda *_a: ["w1"])
+    monkeypatch.setattr(wl_roster, "shell_waiters", lambda *_a, **_k: ["w1"])
     monkeypatch.setattr(wl_roster, "load_metas", lambda *_a: {})
     monkeypatch.setattr(wl_roster, "session_subagents_dir", lambda *_a: None)
     assert wl_liveness.live_worker_ids({}, [], "/nowhere", "s") == {"w1"}

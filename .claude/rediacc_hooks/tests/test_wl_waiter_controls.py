@@ -448,6 +448,32 @@ def test_r1_control_the_same_shell_with_only_a_sleep_under_it_is_stuck(tmp_path)
     assert R.shell_waiters(running, metas, now, work=lambda _ids: {}) == {}
 
 
+def test_r1_a_failed_shell_work_read_is_said_and_no_shell_counts_as_working(
+    tmp_path, capsys
+) -> None:
+    """Review aa62dfb4.1: the probe raising is the ladder's choice too (no shell does real work), and stderr names it; the waiter the harness reported waiting stays live."""
+
+    def boom(_ids):
+        raise RuntimeError("probe-sentinel-7")
+
+    metas, running = _shell_waiter(tmp_path)
+    now = R._epoch(LAUNCH_AT) + 60 * 60
+    assert R.shell_waiters(running, metas, now, work=boom) == {}
+    err = capsys.readouterr().err
+    assert "shell-work read failed" in err, err
+    assert "probe-sentinel-7" in err, err
+    # Control: a probe that answers says nothing on stderr and spares the waiter.
+    assert R.shell_waiters(running, metas, now, work=lambda _ids: {"bshell01": CF_RETIRE}) == {
+        "aw1": "bshell01"
+    }
+    assert capsys.readouterr().err == ""
+    # Under the runtime bound the probe is never asked, so its failure costs nothing.
+    assert R.shell_waiters(running, metas, R._epoch(LAUNCH_AT) + 60, work=boom) == {
+        "aw1": "bshell01"
+    }
+    assert capsys.readouterr().err == ""
+
+
 def test_r1_classify_keeps_a_live_runtime_waiter_and_still_drops_a_captured_report(
     tmp_path,
 ) -> None:

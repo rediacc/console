@@ -1356,7 +1356,9 @@ BRIEF = "Coordinator ruling: own exactly these files and nothing else.\n" + "Det
 SHORT_REPORT = "DONE: commit abc1234, tests rc=0."
 
 
-def plant_meta(sc: Scratch, aid: str, parent: str = "", sub: str = "", name: str = "") -> None:
+def plant_meta(
+    sc: Scratch, aid: str, parent: str = "", sub: str = "", name: str = "", finished: bool = False
+) -> None:
     """The meta sidecar the harness writes beside a sub-agent transcript; `parent` is its `parentAgentId` ("" for one the lead spawned), `sub` a `workflows/<run>` subdirectory."""
     where = sc.subagents_dir() / sub if sub else sc.subagents_dir()
     where.mkdir(parents=True, exist_ok=True)
@@ -1365,6 +1367,8 @@ def plant_meta(sc: Scratch, aid: str, parent: str = "", sub: str = "", name: str
         info["parentAgentId"] = parent
     if name:
         info["name"] = name
+    if finished:
+        info["finished"] = True
     (where / ("agent-%s.meta.json" % aid)).write_text(json.dumps(info), encoding="utf-8")
 
 
@@ -1443,6 +1447,8 @@ def test_31j_direction_a_childs_short_report_to_its_parent_is_shown(sc):
     # CONTROL: the shape rule alone hides this exact capture.
     assert report.judge([], [(PARENT_ID, SHORT_REPORT)], "Sent.")[0] is True
     family(sc)
+    # The coordinator is done, so nothing relays the child's report: it is the lead's (R20261202.7).
+    plant_meta(sc, PARENT_ID, finished=True)
     entry = stop_with(sc, CHILD_ID, [(PARENT_ID, SHORT_REPORT)], "Sent.")
     assert entry["relay"] is False, entry
     assert entry["title"] == SHORT_REPORT, entry["title"]
@@ -1528,6 +1534,7 @@ def test_31o_direction_rows_without_the_field_read_as_before(sc):
     """A row captured before `dir` keeps its stored `relay` (it carries `out`, so `rejudge` leaves it alone), and a legacy row with no `out` is still re-judged by the shape rule."""
     report = wlfix.import_wl("wl_report")
     family(sc)
+    plant_meta(sc, PARENT_ID, finished=True)
     shown = stop_with(sc, CHILD_ID, [(PARENT_ID, SHORT_REPORT)], "Sent.")
     assert shown["dir"] == "up", shown
     assert shown["relay"] is False, shown
@@ -1656,3 +1663,108 @@ def test_10c_a_live_peers_report_is_its_own_to_read(sc):
     assert row["id"] in _ids(report.unread(store, branch, owner, peer_live=lambda _o: True)), (
         "the owner always sees its own report"
     )
+
+
+# ---- agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.7: lineage in the inbox ----
+
+
+def _stop_child(sc: Scratch, agent: str, body: str) -> None:
+    tx = write_transcript(
+        sc.subagents_dir() / ("agent-%s.jsonl" % agent), sends_records(agent, [], body)
+    )
+    sc.raw_stop(
+        {
+            "agent_id": agent,
+            "agent_type": "general-purpose",
+            "session_id": READER,
+            "cwd": str(sc.repo),
+            "agent_transcript_path": str(tx),
+            "last_assistant_message": body,
+        }
+    )
+
+
+def _unread_ids(sc: Scratch) -> set[str]:
+    report = wlfix.import_wl("wl_report")
+    return {str(e["id"]) for e in report.unread(sc.store, "testbr", READER)}
+
+
+def _parent_notes(sc: Scratch, child: str) -> None:
+    """The parent's transcript with a completed task notification for `child`."""
+    now = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    rec = {
+        "type": "user",
+        "timestamp": now,
+        "message": {
+            "content": "<task-notification>\n<task-id>%s</task-id>\n<status>completed</status>"
+            % child
+        },
+    }
+    write_transcript(sc.subagents_dir() / ("agent-%s.jsonl" % PARENT_ID), [rec])
+
+
+def test_r7_lineage_a_depth_two_report_is_held_while_its_parent_is_unfinished(sc):
+    plant_meta(sc, PARENT_ID)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID)
+    _stop_child(sc, CHILD_ID, "CHILD FINDINGS\n" + BIG)
+    assert CHILD_ID[-12:] not in _unread_ids(sc)
+
+
+def test_r7_lineage_the_parent_holding_the_completed_notification_keeps_it_held(sc):
+    plant_meta(sc, PARENT_ID, finished=True)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID)
+    _parent_notes(sc, CHILD_ID)
+    _stop_child(sc, CHILD_ID, "CHILD FINDINGS\n" + BIG)
+    assert CHILD_ID[-12:] not in _unread_ids(sc)
+
+
+def test_r7_lineage_control_a_finished_parent_with_no_notification_shows_it(sc):
+    plant_meta(sc, PARENT_ID, finished=True)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID)
+    _stop_child(sc, CHILD_ID, "CHILD FINDINGS\n" + BIG)
+    assert CHILD_ID[-12:] in _unread_ids(sc)
+
+
+def test_r7_lineage_control_a_depth_one_agent_with_no_children_is_visible(sc):
+    plant_meta(sc, PARENT_ID)
+    _stop_child(sc, PARENT_ID, "Done.\n" + "x" * 53)
+    assert PARENT_ID[-12:] in _unread_ids(sc)
+
+
+def test_r7_lineage_a_silent_stop_with_unfinished_children_is_interim_and_held(sc):
+    plant_meta(sc, PARENT_ID)
+    for kid in (CHILD_ID, SIBLING_ID):
+        plant_meta(sc, kid, parent=PARENT_ID)
+    _stop_child(sc, PARENT_ID, "Waiting.")
+    row = json.loads(sc.index_lines()[-1])
+    assert row.get("interim") == "agents:2", row
+    assert PARENT_ID[-12:] not in _unread_ids(sc)
+    # Superseded by its later capture, as any interim wait is.
+    _stop_child(sc, PARENT_ID, "FINAL REPORT\n" + BIG)
+    ids = _unread_ids(sc)
+    assert any(i.endswith("-2") and PARENT_ID[-12:] in i for i in ids), ids
+    assert PARENT_ID[-12:] not in ids
+
+
+def test_r7_lineage_children_all_finished_leave_the_silent_stop_visible(sc):
+    plant_meta(sc, PARENT_ID)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID, finished=True)
+    _stop_child(sc, PARENT_ID, "Waiting.")
+    assert "interim" not in json.loads(sc.index_lines()[-1])
+    assert PARENT_ID[-12:] in _unread_ids(sc)
+
+
+# ---- agent/plans/PLAN-stop-hook-retro-20261122.md R20261122.2: the CLI lists what the hook counts ----
+
+
+def test_r2_list_unread_matches_the_hook_count_and_says_what_it_held_back(sc):
+    plant_meta(sc, PARENT_ID)
+    plant_meta(sc, CHILD_ID, parent=PARENT_ID)
+    _stop_child(sc, CHILD_ID, "CHILD FINDINGS\n" + BIG)
+    sc.stop_event("aother-one-5656565656565656", "other", "VISIBLE REPORT\n" + BIG)
+    got = sc.report_py("--list", "--unread")
+    assert "VISIBLE REPORT" in got.out, got.out
+    assert CHILD_ID[-12:] not in got.out, got.out
+    assert "1 unread held back" in got.out, got.out
+    report = wlfix.import_wl("wl_report")
+    assert len(report.unread(sc.store, "testbr", READER)) == 1

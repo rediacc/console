@@ -312,6 +312,8 @@ def unread(store, branch=None, reader=None, peer_live=None):
         ev = rejudge(store, row)
         if ev.get("relay"):
             continue
+        if _held_by_parent(ev):
+            continue
         if ev.get("interim"):
             base = str(ev["id"]).split("-", 1)[0]
             if any(str(e.get("id") or "").split("-", 1)[0] == base for e in entries[pos + 1 :]):
@@ -363,6 +365,44 @@ def _foreign_and_live(entry, reader, peer_live):
         return False
 
 
+def _lineage(entry):
+    """(agent id, metas of its directory) for an entry whose transcript is `<dir>/agent-<id>.jsonl`, else ("", {}).
+
+    The meta files sit beside the transcript, so the report's own `transcript` field is the whole path to them: no roster scan and no session id. A transcript that is not an agent's, or a directory that cannot be read, answers an empty lineage, which holds nothing (the entry stays visible)."""
+    import wl_roster
+
+    path = pathlib.Path(str(entry.get("transcript") or ""))
+    name = path.name
+    if not (name.startswith("agent-") and name.endswith(".jsonl")):
+        return "", {}
+    return name[len("agent-") : -len(".jsonl")], wl_roster.load_metas(path.parent)
+
+
+def _unfinished_children(entry):
+    """The ids of the agents whose meta names this entry's agent as parent and is not marked finished."""
+    aid, metas = _lineage(entry)
+    if not aid:
+        return []
+    return [k for k, m in metas.items() if m.get("parent") == aid and not m.get("finished")]
+
+
+def _held_by_parent(entry):
+    """True for the report of a depth-2 agent that its parent has not taken yet (agent/plans/PLAN-stop-hook-retro-20261202.md R20261202.7).
+
+    A sub-agent's own sub-agents report to it, and it relays what matters to the lead, so the child's report is the parent's inbox item. It is held while the parent is not `finished`, and while the parent's transcript holds a completed notification for the child (the parent has it in hand). A parent that finished without such a notification will never relay it, so the report is the lead's: visible. An entry with no meta, a depth-1 agent, or a parent with no meta of its own is never held."""
+    aid, metas = _lineage(entry)
+    meta = metas.get(aid) if aid else None
+    if not meta or not isinstance(meta.get("depth"), int) or meta["depth"] < 2:
+        return False
+    parent = metas.get(meta.get("parent") or "")
+    if not parent:
+        return False
+    if not parent.get("finished"):
+        return True
+    delivered, _cur = delivered_ids(parent.get("jsonl"), require_result=False)
+    return short_id(aid) in delivered
+
+
 def _still_waiting(entry, now=None):
     """True while the agent behind an interim capture is still alive on work of its own, read from its transcript alone.
 
@@ -375,6 +415,9 @@ def _still_waiting(entry, now=None):
     path = str(entry.get("transcript") or "")
     if not path:
         return False
+    # An agent whose own sub-agents are unfinished is waiting on them (R20261202.7).
+    if _unfinished_children(entry):
+        return True
     jsonl = pathlib.Path(path)
     now = time.time() if now is None else now
     if wl_roster.transcript_armed(jsonl, now) or armed_monitors(jsonl, now):
@@ -1064,6 +1107,12 @@ def handle_subagent_stop(event):
                 # An agent that ended its turn to wait on a Monitor alone is interim too.
                 mons = armed_monitors(pathlib.Path(transcript), time.time())
                 interim = mons[-1] if mons else ""
+    if tx == "ok" and not interim:
+        # An agent that ended its turn while its own sub-agents still run is waiting on them.
+        with contextlib.suppress(Exception):
+            kids = _unfinished_children({"transcript": transcript})
+            if kids:
+                interim = "agents:%d" % len(kids)
     capture(
         store,
         _branch_of(start),
@@ -1559,6 +1608,15 @@ MODES = (
 )
 
 
+def _peer_live(start):
+    """The Stop hook's session-liveness reading as `unread` takes it, or None when it cannot be built (every report then stays visible)."""
+    try:
+        worklist = C.worklist_for(start)
+    except Exception:
+        return None
+    return lambda owner: S.session_liveness(worklist, owner)[0] == "live"
+
+
 def _hook_path():
     return "python3 %s" % pathlib.Path(__file__).resolve()
 
@@ -1617,7 +1675,27 @@ def main(argv):
         entries = [rejudge(store, e) for e in entries]
         if "--unread" in rest:
             before = len(entries)
-            entries = [e for e in entries if str(e["id"]) not in marks and not e.get("relay")]
+            # THE HOOK'S OWN READING (R20261122.2): `unread` also holds a live peer's reports, other sessions' stale ones, interim waits and a child its parent has not taken, so the CLI lists exactly the reports the Stop hook counts and says how many it held back.
+            here = {str(e["id"]) for e in entries}
+            counted = [
+                e
+                for e in unread(
+                    store,
+                    None if "--all" in rest else branch,
+                    who,
+                    peer_live=_peer_live(start),
+                )
+                if str(e["id"]) in here
+            ]
+            held = len(
+                [e for e in entries if str(e["id"]) not in marks and not e.get("relay")]
+            ) - len(counted)
+            entries = counted
+            if held > 0:
+                print(
+                    "(%d unread held back: a live peer's report, an interim wait, a child its parent has not taken, or a stale foreign one)"
+                    % held
+                )
         if not entries:
             # TWO DIFFERENT FACTS, and one sentence used to state both. "no reports indexed" was printed for an index holding 349 entries all of which this reader had read, which reads as "the capture mechanism is broken" when the truth is "you are up to date" -- exactly the wrong direction to be wrong in for a mechanism whose whole job is to prove an agent said something.
             if "--unread" in rest and before:

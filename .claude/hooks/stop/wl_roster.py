@@ -28,6 +28,7 @@ import json
 import os
 import pathlib
 import re
+import sys
 import tempfile
 import time
 from typing import Any
@@ -700,8 +701,13 @@ def shell_waiters(running, metas, now=None, start=None, lead=None, work=None):
             if not busy:
                 try:
                     busy.update((work or S.shell_work)(set(out.values())) or {})
-                except Exception:
-                    busy["__failed__"] = ""
+                except Exception as exc:
+                    # THE SAME CHOICE AS THE LADDER'S shell-work read (wl_liveness.ladder): a probe that fails reads as "no shell does real work", so a runtime-stuck waiter is called stuck, and the failure is SAID on stderr rather than swallowed (review aa62dfb4.1). Only the work exemption is lost: a waiter under the runtime bound, and one the harness reported waiting, stay live.
+                    print(
+                        "wl_roster: shell-work read failed (%s: %s); no shell counts as working"
+                        % (type(exc).__name__, exc),
+                        file=sys.stderr,
+                    )
             return sid in busy
 
         for aid in S.classify(out, metas, entries, now, live=live):

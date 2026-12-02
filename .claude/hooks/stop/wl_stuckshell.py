@@ -26,7 +26,7 @@ STUCK_SHELL_MIN = 45
 
 
 def launched_at(jsonl, sid):
-    """Epoch seconds of the newest transcript record carrying `"backgroundTaskId":"<sid>"`, or None when the transcript cannot be read or no such record carries a parseable `timestamp`."""
+    """Epoch seconds of the newest transcript record carrying `"backgroundTaskId":"<sid>"` (a shell launch) or `"taskId":"<sid>"` (a Monitor launch), or None when the transcript cannot be read or no such record carries a parseable `timestamp`."""
     import wl_roster as R
 
     needles = (('"backgroundTaskId":"%s"' % sid).encode(), ('"taskId":"%s"' % sid).encode())
