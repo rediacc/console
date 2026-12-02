@@ -468,7 +468,7 @@
     },
     "agent/plans/PLAN-backup-program.md": {
       "status": "approved",
-      "owner": "5cc33087",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 2,
@@ -714,7 +714,7 @@
     },
     "agent/plans/PLAN-backup-schedule-origin-guard.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 1,
@@ -762,7 +762,7 @@
     },
     "agent/plans/PLAN-canary-on-clusters.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 3,
@@ -1080,7 +1080,7 @@
     },
     "agent/plans/PLAN-cluster-crosssite-transport.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 6,
@@ -1099,7 +1099,7 @@
     },
     "agent/plans/PLAN-cluster-live-proofs.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 15,
@@ -1127,7 +1127,7 @@
     },
     "agent/plans/PLAN-cncf-conformance.md": {
       "status": "approved",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 5,
@@ -1287,7 +1287,7 @@
     },
     "agent/plans/PLAN-console-ai-assistant.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 1,
@@ -1316,7 +1316,7 @@
     },
     "agent/plans/PLAN-console-ai-credits.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -1343,7 +1343,7 @@
     },
     "agent/plans/PLAN-console-ai-feedback.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 1,
@@ -1364,7 +1364,7 @@
     },
     "agent/plans/PLAN-console-ai-in-pages.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 1,
@@ -1386,7 +1386,7 @@
     },
     "agent/plans/PLAN-console-ai-providers.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 2,
@@ -1413,7 +1413,7 @@
     },
     "agent/plans/PLAN-console-animations.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 2,
@@ -1434,7 +1434,7 @@
     },
     "agent/plans/PLAN-console-audit-r2.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 2,
@@ -1459,7 +1459,7 @@
     },
     "agent/plans/PLAN-console-command-line.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 2,
@@ -1487,7 +1487,7 @@
     },
     "agent/plans/PLAN-console-confirm-stepup.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 1,
@@ -1510,7 +1510,7 @@
     },
     "agent/plans/PLAN-console-contract-semantics.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -1579,7 +1579,7 @@
     },
     "agent/plans/PLAN-console-ia.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 2,
@@ -1644,7 +1644,7 @@
     },
     "agent/plans/PLAN-console-run-index.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 2,
@@ -1710,7 +1710,7 @@
     },
     "agent/plans/PLAN-csi-staging-redesign.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 11,
@@ -1811,7 +1811,7 @@
     },
     "agent/plans/PLAN-datastore-migrate-correctness.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 6,
@@ -1956,7 +1956,7 @@
     },
     "agent/plans/PLAN-elite-to-onprem-rename.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 18,
@@ -2180,7 +2180,7 @@
     },
     "agent/plans/PLAN-family-loop-migrate.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 9,
@@ -2297,7 +2297,7 @@
     },
     "agent/plans/PLAN-forensics-alerts-notices.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -2324,7 +2324,7 @@
     },
     "agent/plans/PLAN-forensics-capture.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 3,
@@ -2349,7 +2349,7 @@
     },
     "agent/plans/PLAN-forensics-detection.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 3,
@@ -2376,7 +2376,7 @@
     },
     "agent/plans/PLAN-forensics-docs-legal.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 1,
@@ -2401,7 +2401,7 @@
     },
     "agent/plans/PLAN-forensics-investigation.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 2,
@@ -2430,7 +2430,7 @@
     },
     "agent/plans/PLAN-forensics-reports.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 2,
@@ -2456,7 +2456,7 @@
     },
     "agent/plans/PLAN-forensics-shipping.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -2526,7 +2526,7 @@
     },
     "agent/plans/PLAN-ghcr-registry-cleanup.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 7,
@@ -2863,7 +2863,7 @@
     },
     "agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 7,
@@ -2997,7 +2997,7 @@
     },
     "agent/plans/PLAN-multicluster-local-suite.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 6,
@@ -3058,7 +3058,7 @@
     },
     "agent/plans/PLAN-nightly-green.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 8,
@@ -3161,7 +3161,7 @@
     },
     "agent/plans/PLAN-partner-sales-track.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 13,
@@ -3199,7 +3199,7 @@
     },
     "agent/plans/PLAN-portal-analytics.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 10,
@@ -3261,7 +3261,7 @@
     },
     "agent/plans/PLAN-pr-path-ephemeral-credentials.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 9,
@@ -3812,7 +3812,7 @@
     },
     "agent/plans/PLAN-reggate-debt-collection.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -3845,7 +3845,7 @@
     },
     "agent/plans/PLAN-release-credits-compliance.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 3,
@@ -4002,7 +4002,7 @@
     },
     "agent/plans/PLAN-renet-i18n-baseline-drain.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 12,
@@ -4142,7 +4142,7 @@
     },
     "agent/plans/PLAN-rmcp-agent-grants.md": {
       "status": "approved",
-      "owner": "6c87d631",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -4173,7 +4173,7 @@
     },
     "agent/plans/PLAN-rmcp-config-edit-removal.md": {
       "status": "approved",
-      "owner": "6c87d631",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -4194,7 +4194,7 @@
     },
     "agent/plans/PLAN-rmcp-decide.md": {
       "status": "approved",
-      "owner": "6c87d631",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 3,
@@ -4215,7 +4215,7 @@
     },
     "agent/plans/PLAN-rmcp-docs.md": {
       "status": "approved",
-      "owner": "6c87d631",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 10,
@@ -4247,7 +4247,7 @@
     },
     "agent/plans/PLAN-rmcp-executor-hardening.md": {
       "status": "approved",
-      "owner": "6c87d631",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 7,
@@ -4280,7 +4280,7 @@
     },
     "agent/plans/PLAN-rmcp-local-mcp.md": {
       "status": "approved",
-      "owner": "6c87d631",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -4305,7 +4305,7 @@
     },
     "agent/plans/PLAN-rmcp-orphan-recovery.md": {
       "status": "approved",
-      "owner": "6c87d631",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -4325,7 +4325,7 @@
     },
     "agent/plans/PLAN-rmcp-policy-record.md": {
       "status": "approved",
-      "owner": "6c87d631",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 9,
@@ -4363,7 +4363,7 @@
     },
     "agent/plans/PLAN-rmcp-remote-worker.md": {
       "status": "approved",
-      "owner": "6c87d631",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 10,
@@ -4402,7 +4402,7 @@
     },
     "agent/plans/PLAN-rmcp-writeback.md": {
       "status": "approved",
-      "owner": "6c87d631",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -4784,15 +4784,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
+      "open": 10,
       "done": 0,
       "open_sigs": [
         "02cf1142",
         "0d35006b",
         "1aa921e1",
+        "2e7d6a2e",
         "61b8b5d2",
         "6f7c12f8",
-        "a56aadec"
+        "83f6b57f",
+        "a56aadec",
+        "a79ff497",
+        "e458335f"
       ],
       "done_sigs": []
     },
@@ -4829,7 +4833,7 @@
     },
     "agent/plans/PLAN-stripe-disable.md": {
       "status": "approved",
-      "owner": "9b22c347",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 2,
@@ -4983,7 +4987,7 @@
     },
     "agent/plans/PLAN-tooling-code-reduction.md": {
       "status": "approved",
-      "owner": "fee07197",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -5006,7 +5010,7 @@
     },
     "agent/plans/PLAN-tooling-speed.md": {
       "status": "approved",
-      "owner": "fee07197",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 1,
@@ -5026,7 +5030,7 @@
     },
     "agent/plans/PLAN-tutorial-recorder-licence.md": {
       "status": "approved",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 8,
@@ -5055,7 +5059,7 @@
     },
     "agent/plans/PLAN-tutorial-rerecord.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 7,
@@ -5200,7 +5204,7 @@
     },
     "agent/plans/PLAN-vscode-browser-exposure.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 4,
@@ -5426,7 +5430,7 @@
     },
     "agent/plans/PLAN-www-funnel-truthfulness.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 12,
@@ -5449,7 +5453,7 @@
     },
     "agent/plans/PLAN-zot-manifest-list-commit.md": {
       "status": "proposed",
-      "owner": "e0f36861",
+      "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
       "open": 8,
