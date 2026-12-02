@@ -372,6 +372,16 @@ cases.append(
     (0, run_from(PUSH, _sub), "CONTROL: a plain push from a submodule cwd is that repo's push")
 )
 cases.append((2, run_from(PUSH, d), "the same push from this tree's own cwd is still judged"))
+# A RELATIVE `-C` OR `cd` COMPOSES FROM THE CWD, as git and bash compose it (class sweep of 2026-12-02): joined onto the toplevel instead, `..` from `<tree>/private` left every repository and the push went unjudged.
+_plain = os.path.join(d, "plain")
+os.makedirs(_plain, exist_ok=True)
+cases.append(
+    (2, run_from("git -C .. " + PUSH[4:], _plain), "-C .. from a subdirectory is this tree")
+)
+cases.append((2, run_from("cd .. && " + PUSH, _plain), "cd .. from a subdirectory is this tree"))
+cases.append(
+    (0, run_from("git -C .. " + PUSH[4:], d), "CONTROL: -C .. from the root names no repository")
+)
 cases.append(
     (
         2,
