@@ -297,7 +297,8 @@
             "private/renet/cmd/renet/repository_fork_kube.go",
             "private/renet/pkg/functions/commands/kube*.go",
             "private/renet/pkg/reporuntime/kube*.go",
-            "private/renet/pkg/nodeteardown/**"
+            "private/renet/pkg/nodeteardown/**",
+        "private/renet/pkg/router/**"
           ],
           "legs": [
             {
@@ -338,6 +339,31 @@
             "packages/e2e-tests/tests/kube/24-cluster-licensing.test.ts"
           ],
           "ci_jobs": ["e2e_k8s", "e2e_k8s_ceph", "e2e_k8s_multinode"]
+        },
+        "route": {
+          "what": "the router and the default proxy: the per-machine route table, the Traefik compose it fronts, and the proxy up/down path",
+          "globs": [
+            "private/renet/pkg/router/**",
+            "private/renet/pkg/proxy/**",
+            "private/renet/proxy/**"
+          ],
+          "legs": [
+            {
+              "id": "docker-route-35",
+              "kind": "external",
+              "fleet": "worker",
+              "what": "suite 35, a route frozen and switched through the proxy compose and the router on one worker",
+              "cmd": [
+                "PYTHONPATH=.ci python3 -m rediacc_ci.env.create_e2e_env --renet-path \"$PWD/private/renet/bin/renet\" --output packages/e2e-tests/.env --vm-workers \"11\"",
+                "PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test 35-freeze-route --fail-on-skip"
+              ]
+            }
+          ],
+          "suites": [
+            "packages/e2e-tests/tests/29-proxy-local-executor.test.ts",
+            "packages/e2e-tests/tests/35-freeze-route.test.ts"
+          ],
+          "ci_jobs": ["e2e_workers"]
         },
         "backup": {
           "what": "the chunk store, snapshot, push, pull, restore and prune paths, and the datastore they read",
