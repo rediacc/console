@@ -1101,6 +1101,27 @@ CASES = [
     ("a redirect after cd into the clone", "cd %s && echo x > a" % CLONE, None, B, "redirect"),
     ("git checkout in the clone", "git -C %s checkout -- ." % CLONE, None, B, "git checkout"),
     (
+        "git -C chain into the clone",
+        "git -C .ci/cache -C release/abc commit -m x",
+        None,
+        B,
+        "git commit inside",
+    ),
+    (
+        "git --git-dir naming the clone",
+        "git --git-dir=%s/.git commit -m x" % CLONE,
+        None,
+        B,
+        "git commit inside",
+    ),
+    (
+        "git --work-tree naming the clone",
+        "git --work-tree %s commit -m x" % CLONE,
+        None,
+        B,
+        "git commit inside",
+    ),
+    (
         "git commit after cd into the clone",
         "cd %s && git commit -m x" % CLONE,
         None,
@@ -1134,6 +1155,14 @@ CASES = [
     ("ls the release dir", "ls -la .ci/cache/release", None, A, ""),
     ("grep the clone", "grep -rn x %s" % CLONE, None, A, ""),
     ("git status in the clone", "git -C %s status --porcelain" % CLONE, None, A, ""),
+    (
+        "git -C chain leaving the clone",
+        "git -C .ci/cache/release/abc -C /tmp commit -m x",
+        None,
+        A,
+        "",
+    ),
+    ("git --git-dir read in the clone", "git --git-dir=%s/.git log -1" % CLONE, None, A, ""),
     ("git log after cd into the clone", "cd %s && git log -1" % CLONE, None, A, ""),
     ("cp out of the clone", "cp %s/a /tmp/a" % CLONE, None, A, ""),
     (

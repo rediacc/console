@@ -28,7 +28,7 @@ import re
 import shlex
 
 from rediacc_hooks import commit_policy, hookio, plan_gate, shellscan, syspath
-from rediacc_hooks.guards import tables
+from rediacc_hooks.guards import _git_target, tables
 from rediacc_hooks.guards.block_host_toolchain_run import _python_target
 
 __getattr__ = tables("block_unasked_release", "EDGE_CASES", "_ASK", "_PY")
@@ -1107,8 +1107,9 @@ def _run_write(run, cmd, cwd):
         return "dd of= the release clone"
     if name == "git":
         globals_, verb, _rest = commit_policy.git_split(argv)
-        directory = _option(globals_, "-C") or "."
-        if verb and verb not in GIT_READ and _in_release(directory, where, base):
+        # The `-C` options chain, and `--git-dir`/`--work-tree` move git into the clone as well (`_git_target`).
+        places = [_git_target.chain(globals_) or ".", *_git_target.redirects(globals_)]
+        if verb and verb not in GIT_READ and any(_in_release(p, where, base) for p in places):
             return "git %s inside the release clone" % verb
     for word, _how in shellscan.output_landings(run, argv, cwd):
         if _in_release(word, where, base):

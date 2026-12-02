@@ -27,7 +27,7 @@ import subprocess
 import typing
 
 from rediacc_hooks import commit_policy, hookio
-from rediacc_hooks.guards import tables
+from rediacc_hooks.guards import _git_target, tables
 
 __getattr__ = tables("block_commit_on_main", "EDGE_CASES", "ENVS", "HOTFIX")
 
@@ -305,9 +305,7 @@ def resolve(run, base, created=frozenset()):
             return done("`%s` does not split into words" % key)
         seen.add(verb.lower())
         a_opts, verb, a_args = commit_policy.git_split(words)
-        for k, word in enumerate(a_opts[:-1]):
-            if word == "-C":
-                directory = os.path.normpath(os.path.join(directory, a_opts[k + 1]))
+        directory = _git_target.compose(directory, a_opts)
         cfg += _config_opts(a_opts)
         args = a_args + args
         # A name the chain already expanded is a builtin git runs as is (git refuses a loop of aliases), and a writer verb or a plain one ends the chain.
