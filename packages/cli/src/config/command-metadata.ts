@@ -932,6 +932,14 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   'config ssh': {
     mcpExcludeReason: 'SSH key management: writes key material to config, use CLI directly',
   },
+  'config master-password': {
+    mcpExcludeReason:
+      'Sets the master password of a config: the password comes from a prompt or a file, never from a tool call, use CLI directly',
+  },
+  'config seal': {
+    mcpExcludeReason:
+      'Changes how a config is sealed on disk: a device-local storage choice, use CLI directly',
+  },
   vault: {
     mcpExcludeReason: 'Remote config management: interactive browser flow, use CLI directly',
   },

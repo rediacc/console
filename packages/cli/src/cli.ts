@@ -45,6 +45,7 @@ import { getSubscriptionTokenState } from './services/account/subscription-auth.
 import { setAcceptTermsFlag } from './services/account/terms.js';
 import { configService } from './services/config/config-resources.js';
 import { setInvocationCommand } from './services/config/push-visibility.js';
+import { registerSealRecovery } from './services/config/seal-recovery.js';
 import { auditService } from './services/core/audit.js';
 import { outputService } from './services/core/output.js';
 import {
@@ -455,6 +456,8 @@ export function createCli(): Command {
   registerProviderCommands(cli);
   registerBackupCommands(cli);
   registerRepoCommands(cli);
+  // A lost keyring key of a sealed config is recovered by a re-pull (D7).
+  registerSealRecovery();
   registerConfigCommands(cli);
   registerVaultCommands(cli);
   registerDoctorCommand(cli);

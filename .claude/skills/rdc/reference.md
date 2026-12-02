@@ -1993,6 +1993,7 @@ Create a new named config file
 - `--ssh-key <path>`: Path to SSH private key (e.g., ~/.ssh/id_rsa)
 - `--renet-path <path>`: Path to renet binary (default: renet in PATH)
 - `--master-password <password>`: Encrypt resources with a master password
+- `--master-password-file <path>`: Read the master password from a file (or - for stdin), which keeps it off the command line
 - `--server <url>`: Account server URL
 
 > MCP excluded: Creates a named config file. The operator decides what configs exist.
@@ -2018,6 +2019,42 @@ Show current config details
 Show the active config: name, file, resolved server and channel, token state
 
 > MCP tool
+
+### rdc config master-password set [name]
+
+Set a master password on a config
+
+**Options:**
+
+- `--password-file <path>`: Read the password from a file, or from stdin when the path is -
+
+### rdc config master-password change [name]
+
+Change the master password of a config
+
+**Options:**
+
+- `--password-file <path>`: Read the password from a file, or from stdin when the path is -
+
+### rdc config master-password remove [name]
+
+Remove the master password from a config
+
+**Options:**
+
+- `--yes`: Skip confirmation prompt
+
+### rdc config seal status [name]
+
+Show the seal mode of a config
+
+### rdc config seal on [name]
+
+Seal a remote-enabled config under an OS keyring key
+
+### rdc config seal off [name]
+
+Opt a config out of sealing and keep its secrets in plaintext
 
 ### rdc config delete <name>
 

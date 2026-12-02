@@ -1,5 +1,5 @@
 {
-  "version": "f7e34db9b223cbbe",
+  "version": "8a1a4ceb34e31eb2",
   "languages": [
     "ar",
     "de",
@@ -5172,6 +5172,18 @@
           "label": "Encrypt resources with a master password"
         },
         {
+          "flags": "--master-password-file <path>",
+          "long": "master-password-file",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.config.init.optionMasterPasswordFile",
+          "label": "Read the master password from a file (or - for stdin), which keeps it off the command line"
+        },
+        {
           "flags": "--server <url>",
           "long": "server",
           "valueTaking": true,
@@ -5261,6 +5273,155 @@
       "idempotent": true,
       "timeout": "read",
       "timeoutMs": 120000,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "config",
+        "master-password",
+        "change"
+      ],
+      "pathKey": "config master-password change",
+      "domain": "config",
+      "group": "TOOLS",
+      "plane": "config",
+      "descriptionKey": "commands.config.masterPassword.change.descriptionShort",
+      "label": "Change the master password of a config",
+      "summaryKey": "commands.config.masterPassword.change.descriptionShort",
+      "summary": "Change the master password of a config",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--password-file <path>",
+          "long": "password-file",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.config.masterPassword.optionPasswordFile",
+          "label": "Read the password from a file, or from stdin when the path is -"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "config",
+        "master-password",
+        "remove"
+      ],
+      "pathKey": "config master-password remove",
+      "domain": "config",
+      "group": "TOOLS",
+      "plane": "config",
+      "descriptionKey": "commands.config.masterPassword.remove.descriptionShort",
+      "label": "Remove the master password from a config",
+      "summaryKey": "commands.config.masterPassword.remove.descriptionShort",
+      "summary": "Remove the master password from a config",
+      "severity": "destructive",
+      "options": [
+        {
+          "flags": "--yes",
+          "long": "yes",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "config",
+        "master-password",
+        "set"
+      ],
+      "pathKey": "config master-password set",
+      "domain": "config",
+      "group": "TOOLS",
+      "plane": "config",
+      "descriptionKey": "commands.config.masterPassword.set.descriptionShort",
+      "label": "Set a master password on a config",
+      "summaryKey": "commands.config.masterPassword.set.descriptionShort",
+      "summary": "Set a master password on a config",
+      "severity": "caution",
+      "options": [
+        {
+          "flags": "--password-file <path>",
+          "long": "password-file",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "format": "path",
+          "tier": "advanced",
+          "descriptionKey": "commands.config.masterPassword.optionPasswordFile",
+          "label": "Read the password from a file, or from stdin when the path is -"
+        }
+      ],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
@@ -5505,6 +5666,117 @@
       ],
       "hasSubcommands": false,
       "mcpExcludeReason": "Rewrites a damaged config from backup; the operator must see what changed.",
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "config",
+        "seal",
+        "off"
+      ],
+      "pathKey": "config seal off",
+      "domain": "config",
+      "group": "TOOLS",
+      "plane": "config",
+      "descriptionKey": "commands.config.seal.off.descriptionShort",
+      "label": "Opt a config out of sealing and keep its secrets in plaintext",
+      "summaryKey": "commands.config.seal.off.descriptionShort",
+      "summary": "Opt a config out of sealing and keep its secrets in plaintext",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "config",
+        "seal",
+        "on"
+      ],
+      "pathKey": "config seal on",
+      "domain": "config",
+      "group": "TOOLS",
+      "plane": "config",
+      "descriptionKey": "commands.config.seal.on.descriptionShort",
+      "label": "Seal a remote-enabled config under an OS keyring key",
+      "summaryKey": "commands.config.seal.on.descriptionShort",
+      "summary": "Seal a remote-enabled config under an OS keyring key",
+      "severity": "caution",
+      "options": [],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localConfig",
+      "detachable": false,
+      "machineOption": null,
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "config",
+        "seal",
+        "status"
+      ],
+      "pathKey": "config seal status",
+      "domain": "config",
+      "group": "TOOLS",
+      "plane": "config",
+      "descriptionKey": "commands.config.seal.status.descriptionShort",
+      "label": "Show the seal mode of a config",
+      "summaryKey": "commands.config.seal.status.descriptionShort",
+      "summary": "Show the seal mode of a config",
+      "severity": "none",
+      "options": [],
+      "positionals": [
+        {
+          "name": "name",
+          "kind": "plain",
+          "required": false,
+          "variadic": false,
+          "descriptionKey": "options.name",
+          "label": "Resource name"
+        }
+      ],
+      "hasSubcommands": false,
       "interactive": false,
       "proxyCapable": false,
       "proxyBlockedReason": "Runs entirely against the local config and never reaches a machine, so there is nothing to proxy. Run it without --proxy.",

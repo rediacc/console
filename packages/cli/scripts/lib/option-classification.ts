@@ -222,6 +222,8 @@ export const FORMAT_BY_NAME: Readonly<Record<string, FormatHint>> = {
   folder: 'path',
   'ssh-key': 'path',
   'renet-path': 'path',
+  'password-file': 'path',
+  'master-password-file': 'path',
   'datastore-path': 'path',
   apply: 'path',
   'server-archive': 'path',

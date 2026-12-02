@@ -178,15 +178,14 @@ export async function writeRemoteCache(
   opts: { discardSealed?: boolean } = {}
 ): Promise<RdcConfig> {
   let merged: RdcConfig | undefined;
-  await configFileStorage.updateCache(
-    configName,
-    (local) => {
-      const base = pointer ? repointed(local, pointer, configName) : local;
-      merged = mergeRemoteIntoCache(base, pulled, version);
-      return merged;
-    },
-    opts
-  );
+  const merge = (local: RdcConfig): RdcConfig => {
+    const base = pointer ? repointed(local, pointer, configName) : local;
+    merged = mergeRemoteIntoCache(base, pulled, version);
+    return merged;
+  };
+  // The options travel only when the recovery asks for them, so a plain cache write keeps its two-argument call.
+  const extra: [{ discardSealed?: boolean }] | [] = opts.discardSealed ? [opts] : [];
+  await configFileStorage.updateCache(configName, merge, ...extra);
   if (!merged) throw new Error(`Config "${configName}" cache write did not run its merge`);
   return merged;
 }

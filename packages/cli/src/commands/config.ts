@@ -7,14 +7,17 @@ import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
 import type { OutputFormat, RdcConfig } from '../types/index.js';
 import { handleError, ValidationError } from '../utils/errors.js';
+import { readStdinValue } from '../utils/stdin.js';
 import { registerAuditCommands } from './config/audit.js';
 import { registerCurrentCommand } from './config/current.js';
 import { registerEditCommands } from './config/edit.js';
 import { registerFieldCommands } from './config/field.js';
 import { registerAccessCommands } from './config-access.js';
 import { registerImportMachineCommand } from './config-import-machine.js';
+import { registerMasterPasswordCommands } from './config-master-password.js';
 import { registerPruneCommand as registerConfigPruneCommand } from './config-prune-cmd.js';
 import { type ReconcileCliOptions, runReconcile } from './config-reconcile.js';
+import { registerSealCommands } from './config-seal.js';
 import { registerSSHCommands } from './config-ssh.js';
 
 /** Build display data for a self-hosted config. */
@@ -38,7 +41,7 @@ async function buildSelfHostedDisplay(
     id: config.id,
     version: config.version,
     adapter: 'local',
-    encrypted: config.encryption?.mode === 'master-password' ? 'yes' : 'no',
+    encrypted: config.encryption?.mode ?? 'plaintext',
     sshKey: config.credentials?.ssh?.privateKey ? '(inline)' : '-',
     renetPath: config.renetPath ?? DEFAULTS.CONTEXT.RENET_PATH,
     machines: machineCount,
@@ -51,19 +54,34 @@ async function buildSelfHostedDisplay(
   return display;
 }
 
-/** Encrypt master password if provided. Returns config updates. */
-async function handleMasterPasswordSetup(options: {
-  masterPassword?: string;
-}): Promise<Partial<RdcConfig>> {
-  if (!options.masterPassword) return {};
-  const { nodeCryptoProvider } = await import('../adapters/crypto.js');
-  const encrypted = await nodeCryptoProvider.encrypt(
-    options.masterPassword,
-    options.masterPassword
+/**
+ * The master-password pieces of `config init` (D8): the password from `--master-password` or from
+ * `--master-password-file` (a path, or `-` for stdin), as a v2 verifier under a fresh 600k kdf. The
+ * password is remembered for that verifier so the write seals under it.
+ */
+async function handleMasterPasswordSetup(
+  options: { masterPassword?: string; masterPasswordFile?: string },
+  loadConfigId: () => Promise<string>
+): Promise<Partial<RdcConfig>> {
+  let password = options.masterPassword;
+  if (options.masterPasswordFile !== undefined) {
+    if (options.masterPasswordFile === '-') {
+      password = await readStdinValue();
+    } else {
+      const { readFile } = await import('node:fs/promises');
+      password = (await readFile(options.masterPasswordFile, 'utf-8')).replace(/\r?\n$/, '');
+    }
+  }
+  if (!password) return {};
+  const { newPasswordRecord, rememberMasterPassword } = await import(
+    '../services/core/master-password.js'
   );
+  const configId = await loadConfigId();
+  const record = await newPasswordRecord(configId, password);
+  rememberMasterPassword(configId, record.verifier, password);
   return {
-    credentials: { masterPasswordVerifier: encrypted },
-    encryption: { mode: 'master-password' },
+    credentials: { masterPasswordVerifier: record.verifier },
+    encryption: { mode: 'master-password', kdf: record.kdf },
   };
 }
 
@@ -214,9 +232,16 @@ function hasInitFlags(options: {
   sshKey?: string;
   renetPath?: string;
   masterPassword?: string;
+  masterPasswordFile?: string;
   server?: string;
 }): boolean {
-  return !!(options.sshKey ?? options.renetPath ?? options.masterPassword ?? options.server);
+  return !!(
+    options.sshKey ??
+    options.renetPath ??
+    options.masterPassword ??
+    options.masterPasswordFile ??
+    options.server
+  );
 }
 
 /** Gate --reveal: refuse agents and non-TTY; emit audit log. */
@@ -287,6 +312,7 @@ ${t('help.examples')}
     .option('--ssh-key <path>', t('options.sshKey'))
     .option('--renet-path <path>', t('options.renetPath'))
     .option('--master-password <password>', t('commands.config.init.optionMasterPassword'))
+    .option('--master-password-file <path>', t('commands.config.init.optionMasterPasswordFile'))
     .option('--server <url>', t('options.serverUrl'))
     .action(async (name: string | undefined, options) => {
       try {
@@ -312,7 +338,10 @@ ${t('help.examples')}
 
         const accountUpdate = await buildInitAccountUpdate(options.server);
 
-        const mpUpdate = await handleMasterPasswordSetup(options);
+        const mpUpdate = await handleMasterPasswordSetup(
+          options,
+          async () => (await configFileStorage.load(configName)).id
+        );
         const parts = { renetPath: options.renetPath, accountUpdate, sshContent, mpUpdate };
         const { isRemoteConfigFile, updateSyncedConfig } = await import(
           '../services/config/synced-write.js'
@@ -396,6 +425,10 @@ ${t('help.examples')}
 
   // config current
   registerCurrentCommand(config, program);
+
+  // config master-password set|change|remove, config seal status|on|off
+  registerMasterPasswordCommands(config);
+  registerSealCommands(config, program);
 
   // config delete <name>
   config

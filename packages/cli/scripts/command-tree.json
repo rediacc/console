@@ -5278,6 +5278,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--master-password-file <path>",
+              "descriptionKey": "commands.config.init.optionMasterPasswordFile",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--server <url>",
               "descriptionKey": "options.serverUrl",
               "mandatory": false,
@@ -5321,6 +5327,127 @@
           "options": [],
           "arguments": [],
           "subcommands": []
+        },
+        {
+          "name": "master-password",
+          "descriptionKey": "commands.config.masterPassword.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": [
+            {
+              "name": "set",
+              "descriptionKey": "commands.config.masterPassword.set.descriptionShort",
+              "options": [
+                {
+                  "flags": "--password-file <path>",
+                  "descriptionKey": "commands.config.masterPassword.optionPasswordFile",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "change",
+              "descriptionKey": "commands.config.masterPassword.change.descriptionShort",
+              "options": [
+                {
+                  "flags": "--password-file <path>",
+                  "descriptionKey": "commands.config.masterPassword.optionPasswordFile",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "remove",
+              "descriptionKey": "commands.config.masterPassword.remove.descriptionShort",
+              "options": [
+                {
+                  "flags": "--yes",
+                  "descriptionKey": "options.yes",
+                  "mandatory": false,
+                  "defaultValue": null
+                }
+              ],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            }
+          ]
+        },
+        {
+          "name": "seal",
+          "descriptionKey": "commands.config.seal.description",
+          "options": [],
+          "arguments": [],
+          "subcommands": [
+            {
+              "name": "status",
+              "descriptionKey": "commands.config.seal.status.descriptionShort",
+              "options": [],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "on",
+              "descriptionKey": "commands.config.seal.on.descriptionShort",
+              "options": [],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            },
+            {
+              "name": "off",
+              "descriptionKey": "commands.config.seal.off.descriptionShort",
+              "options": [],
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": false,
+                  "variadic": false,
+                  "defaultValue": null
+                }
+              ],
+              "subcommands": []
+            }
+          ]
         },
         {
           "name": "delete",

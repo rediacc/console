@@ -7,7 +7,7 @@ order: 2
 language: fr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/fr/cli.json
-sourceHash: "91c8ea1b5c72d518"
+sourceHash: "b9135d1be064e1f8"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -88,6 +88,7 @@ rdc config init [name] [options]
 | `--ssh-key <path>` | {{t:cli.options.sshKey}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--renet-path <path>` | {{t:cli.options.renetPath}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--master-password <password>` | {{t:cli.commands.config.init.optionMasterPassword}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--master-password-file <path>` | {{t:cli.commands.config.init.optionMasterPasswordFile}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--server <url>` | {{t:cli.options.serverUrl}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
@@ -430,6 +431,24 @@ rdc config import-machine <machine> [options]
 | `--dry-run` | {{t:cli.commands.config.importMachine.optionDryRun}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--strategy-from-source` | {{t:cli.commands.config.importMachine.optionStrategyFromSource}} | {{t:cli.docs.optionLabels.no}} | - |
 
+
+<a id="cli-local-config-seal"></a>
+### 1.17 seal
+
+{{t:cli.commands.config.seal.description}}
+
+```bash
+rdc config seal
+```
+
+<a id="cli-local-config-master-password"></a>
+### 1.18 master-password
+
+{{t:cli.commands.config.masterPassword.description}}
+
+```bash
+rdc config master-password
+```
 
 ---
 
