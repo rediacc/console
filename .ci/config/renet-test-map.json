@@ -97,7 +97,9 @@
         "pkg/netaudit/ship",
         "pkg/netaudit/spool",
         "pkg/netaudit/trigger",
-        "pkg/restorepath"
+        "pkg/restorepath",
+        "pkg/schedule",
+        "pkg/sshca"
       ]
     },
     {
@@ -1015,7 +1017,9 @@
         "pkg/restorepath",
         "pkg/router",
         "pkg/sandbox",
+        "pkg/schedule",
         "pkg/ssh",
+        "pkg/sshca",
         "pkg/storage",
         "pkg/subscription",
         "pkg/thinpool",
@@ -1044,6 +1048,7 @@
         "cmd/renet",
         "pkg/functions",
         "pkg/functions/commands",
+        "pkg/functions/compatibility",
         "pkg/infra/ceph",
         "pkg/infra/mesh",
         "pkg/infra/vm",
@@ -1051,7 +1056,8 @@
         "pkg/infra/vm/kvm",
         "pkg/infra/vm/qemu",
         "pkg/infra/vm/terraform",
-        "pkg/infra/vm/windows"
+        "pkg/infra/vm/windows",
+        "pkg/ssh"
       ]
     },
     {
@@ -1665,6 +1671,7 @@
         "pkg/restorepath",
         "pkg/router",
         "pkg/sandbox",
+        "pkg/schedule",
         "pkg/trim"
       ]
     },
@@ -2185,6 +2192,24 @@
         "scripts"
       ],
       "dependents": []
+    },
+    {
+      "glob": "pkg/schedule/**",
+      "packages": [
+        "pkg/schedule"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
+    },
+    {
+      "glob": "pkg/sshca/**",
+      "packages": [
+        "pkg/sshca"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
     }
   ]
 }
