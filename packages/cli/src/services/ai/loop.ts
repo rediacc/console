@@ -41,6 +41,7 @@ import {
   unverifiedReply,
 } from './fact-guard.js';
 import { decideFeedbackOffer, type FeedbackOfferDeps } from './feedback-offer.js';
+import { ASK_FORM_RULE } from './form-guidance.js';
 import { stopOnForm } from './form-tool.js';
 import { isAnthropicMessagesModel, PREFIX_CACHE_OPTIONS, turnProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
@@ -91,6 +92,7 @@ export const SYSTEM_PROMPT = [
   'Call a tool only when the request needs it, and keep answers short.',
   'Before several commands, call plan with the steps; for a table, a status or a choice, call present.',
   ASK_USER_RULE,
+  ASK_FORM_RULE,
   CLI_FORM_RULE,
   SUGGEST_RULE,
   'Run read-only commands without asking first.',

@@ -38,6 +38,7 @@ import {
   resolveExecutorTarget,
 } from '../serve/policy.js';
 import { unknownRefProblem } from './config-refs.js';
+import { ASK_FORM_DESCRIPTION } from './form-guidance.js';
 import type { AiToolContext } from './tools.js';
 
 export const ASK_FORM_TOOL = AI_ASK_FORM_TOOL;
@@ -59,9 +60,6 @@ export interface AiFormToolContext
 
 /** The opt-ins of an agent bound to no grant: none, so `decide()` sees `source: 'none'`. */
 const NO_GRANT: AgentGrantOverrides = { allowGrandRepos: false, allowClusterOps: false };
-
-const ASK_FORM_DESCRIPTION =
-  'Puts a form to the user for one or several rdc commands (pathKey such as "machine add"), each in its own section, prefilled with the values the conversation already shows (keyed by option long name or positional name). The user edits, skips a section, or cancels with a reason; nothing runs until the user submits, and the submit approves exactly the commands it sends. A secret field (a token, a password) is never prefilled: the user types it, and its value is reported back only as "provided" or "empty". `links` joins fields of different commands that must hold one value, such as the name of `machine add` and of `machine setup`. The form is checked against the contract, the config and the policy before it shows; a refusal lists every problem to correct.';
 
 const entryOf = (pathKey: string): FormCommandEntry | undefined => getCommand(pathKey);
 
