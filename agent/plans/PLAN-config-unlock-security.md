@@ -225,95 +225,134 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 
 ### Phase 1: two keys, safe mode, docs (no crypto format change)
 
-- [ ] D1 [writer] docs/DESIGN-CONFIG-STORAGE.md describes the target (Design D): one PRF secret per slot and random member keys at :139-165 and :246, matching flows at :441-442, :501 and :527, and why salt rotation is unnecessary; present tense, no history.
+- [x] D1 [writer] docs/DESIGN-CONFIG-STORAGE.md describes the target (Design D): one PRF secret per slot and random member keys at :139-165 and :246, matching flows at :441-442, :501 and :527, and why salt rotation is unnecessary; present tense, no history.
   Accept: `.ci/scripts/quality/check_prose_style.py check docs/DESIGN-CONFIG-STORAGE.md` rc 0 and `! grep -nEi 'previously|used to|no longer|formerly|until (phase|box)|will be' docs/DESIGN-CONFIG-STORAGE.md` rc 0
-- [ ] M1 [writer] Migration numbered at write time (after 0150): `prf_capable` and `key_role` on passkey credentials; `passkey_challenges` recreated empty with `purpose`, `action_digest`, `consumed_at`; org columns `require_separate_approval_key`, `dangerous_allow_enabled`, `dangerous_allow_max_minutes`; tables `dangerous_allow_windows` and `action_approvals`, each classified and swept.
+    (ticked) 2026-12-02T00:40:46Z by d778be9d: D1 landed 3a27de8dcb, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] M1 [writer] Migration numbered at write time (after 0150): `prf_capable` and `key_role` on passkey credentials; `passkey_challenges` recreated empty with `purpose`, `action_digest`, `consumed_at`; org columns `require_separate_approval_key`, `dangerous_allow_enabled`, `dangerous_allow_max_minutes`; tables `dangerous_allow_windows` and `action_approvals`, each classified and swept.
   The migration applies to company D1s through deploy_account's per-company migrations unchanged. Accept: `(cd private/account && npx vitest run tests/integration/retention-sweep.test.ts)` rc 0 and `npm run check:ci-account-scope-audit` rc 0
-- [ ] A1 [writer] Server roles and probe (Design A1-A2): drop the `prfSupported` claim (passkey.service.ts:132-136) and the refusal (configs.ts:318-327); bind every verified credential; set `prf_capable` only when a slot bound to it is written; unlock options list only credentials with a slot.
+    (ticked) 2026-12-02T00:40:31Z by d778be9d: M1 landed 05555423f3, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] A1 [writer] Server roles and probe (Design A1-A2): drop the `prfSupported` claim (passkey.service.ts:132-136) and the refusal (configs.ts:318-327); bind every verified credential; set `prf_capable` only when a slot bound to it is written; unlock options list only credentials with a slot.
   Tests use the soft authenticator in three variants: `enabled: false` at create with results at get (binds `both`), no PRF at all (binds `approval`), PRF at both. Accept: `(cd private/account && npx vitest run tests/integration/passkey.service.test.ts tests/integration/config-setup-passkey-bind.test.ts tests/integration/config-passkey-probe.test.ts)` rc 0
-- [ ] A2 [writer] Purpose-tagged challenges and approval key (Design A3-A4): `startAuthentication(userId, purpose, opts)` and `verifyAuthentication(userId, response, purpose)` with single consumption; callers at configs.ts:2505, :2521 and auth.ts:603, :701 pass their purpose; the `elevate` flag (configs.ts:2519-2529) removed; approval-key enroll route and the org enforcement.
+    (ticked) 2026-12-02T00:40:33Z by d778be9d: A1 landed 05555423f3, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] A2 [writer] Purpose-tagged challenges and approval key (Design A3-A4): `startAuthentication(userId, purpose, opts)` and `verifyAuthentication(userId, response, purpose)` with single consumption; callers at configs.ts:2505, :2521 and auth.ts:603, :701 pass their purpose; the `elevate` flag (configs.ts:2519-2529) removed; approval-key enroll route and the org enforcement.
   Tests: an unlock challenge presented to step-up refused, a step-up challenge presented to unlock refused, a challenge replayed refused, an org with enforcement refusing a `both` key for approval. Accept: `(cd private/account && npx vitest run tests/integration/passkey-challenge-purpose.test.ts tests/integration/config-approval-key.test.ts tests/integration/reauth-methods.test.ts)` rc 0
-- [ ] I1 [writer] Copy for phase 1 (Design A5, B): fix configStorage.json:17, :21-22 and console.json:352, add the role, hint, approval, safe-mode and Dangerously-allow keys in en, then naturalize the 12 other locales per docs/i18n/CONVENTIONS.md.
+    (ticked) 2026-12-02T00:40:34Z by d778be9d: A2 landed 05555423f3, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] I1 [writer] Copy for phase 1 (Design A5, B): fix configStorage.json:17, :21-22 and console.json:352, add the role, hint, approval, safe-mode and Dangerously-allow keys in en, then naturalize the 12 other locales per docs/i18n/CONVENTIONS.md.
   Accept: `npm run check:i18n` rc 0
-- [ ] A3 [writer] Ceremony probe (Design A2): remove the gate at passkey-ceremony.ts:67-71; `enrollConfigPasskey` returns `{role: 'both'|'approval'}` after the pinned get; unlock reads only credentials with a slot. A mocked navigator covers `enabled: false` at create with results at get.
+    (ticked) 2026-12-02T00:40:45Z by d778be9d: I1 landed 70ab7eb158, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] A3 [writer] Ceremony probe (Design A2): remove the gate at passkey-ceremony.ts:67-71; `enrollConfigPasskey` returns `{role: 'both'|'approval'}` after the pinned get; unlock reads only credentials with a slot. A mocked navigator covers `enabled: false` at create with results at get.
   Accept: `(cd private/account/web && npx vitest run src/lib/__tests__/passkey-ceremony.test.ts)` rc 0
-- [ ] A4 [writer] Role hints UI (Design A5): `KeyRoleHints.tsx`, the setup chooser and result screen, PrfMissingNotice reworded as "approval key", approval-key enrollment in config settings, the org toggle for admins.
+    (ticked) 2026-12-02T00:40:36Z by d778be9d: A3 landed 0081048764, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] A4 [writer] Role hints UI (Design A5): `KeyRoleHints.tsx`, the setup chooser and result screen, PrfMissingNotice reworded as "approval key", approval-key enrollment in config settings, the org toggle for admins.
   Accept: `(cd private/account/web && npx vitest run src/components/config/__tests__)` rc 0
-- [ ] B1 [writer] Per-action approval (Design B1-B2): `action-approval.service.ts`; `stepDigest` exported; the elevation checks at console.ts:384-392 and console-ai.ts:1743-1761 replaced by `X-Console-Approval`; recipe steps consumable once.
+    (ticked) 2026-12-02T00:40:37Z by d778be9d: A4 landed 0081048764, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] B1 [writer] Per-action approval (Design B1-B2): `action-approval.service.ts`; `stepDigest` exported; the elevation checks at console.ts:384-392 and console-ai.ts:1743-1761 replaced by `X-Console-Approval`; recipe steps consumable once.
   Tests: approval replayed refused, approval for request A presented with request B refused, unlock assertion refused, a live 10-minute elevation admitting nothing, a recipe step run twice asking twice. Accept: `(cd private/account && npx vitest run tests/integration/console-action-approval.test.ts tests/integration/console-stepup.test.ts tests/integration/console-recipe-grant.test.ts tests/integration/console-stepup-grant.test.ts)` rc 0
-- [ ] B2 [writer] Dangerously allow (Design B3): `dangerous-allow.service.ts`, org setting routes (owner or admin, cap 15 to 480 minutes), window start (one tap), end on lock, expiry, stop and org disable, audit events; grand, whole-repo delete and AI-chat commands always ask.
+    (ticked) 2026-12-02T00:40:39Z by d778be9d: B1 landed 3e4db6d40a, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] B2 [writer] Dangerously allow (Design B3): `dangerous-allow.service.ts`, org setting routes (owner or admin, cap 15 to 480 minutes), window start (one tap), end on lock, expiry, stop and org disable, audit events; grand, whole-repo delete and AI-chat commands always ask.
   Accept: `(cd private/account && npx vitest run tests/integration/console-dangerous-allow.test.ts)` rc 0
-- [ ] B3 [writer] Routine admission (Design B4): a routine-origin run admitted only for an auto-safe fix class, never a deletion or grand change; otherwise it parks as an approval request and raises an alert. Tests cover a CVE patch admitted, a prune parked, a grand repo parked.
+    (ticked) 2026-12-02T00:40:41Z by d778be9d: B2 landed 3e4db6d40a, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] B3 [writer] Routine admission (Design B4): a routine-origin run admitted only for an auto-safe fix class, never a deletion or grand change; otherwise it parks as an approval request and raises an alert. Tests cover a CVE patch admitted, a prune parked, a grand repo parked.
   Accept: `(cd private/account && npx vitest run tests/integration/routine-admission.test.ts)` rc 0
-- [ ] B4 [writer] Approvals web: `ApprovalTap.tsx` in ConfirmRun and SessionApprovals (one tap per command), `DangerousAllowBanner.tsx` with countdown and stop, the org setting on Permissions.tsx, the api calls.
+    (ticked) 2026-12-02T00:40:43Z by d778be9d: B3 landed 3e4db6d40a, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] B4 [writer] Approvals web: `ApprovalTap.tsx` in ConfirmRun and SessionApprovals (one tap per command), `DangerousAllowBanner.tsx` with countdown and stop, the org setting on Permissions.tsx, the api calls.
   Accept: `(cd private/account/web && npx vitest run src/components/console/__tests__ src/components/ai/chat/__tests__/SessionApprovals.test.tsx)` rc 0
-- [ ] H1 [writer] docs/SECURITY-CONFIG-STORAGE.md describes the complete target in present tense: the two keys, purpose-tagged challenges, safe mode, Dangerously allow, member keys, sealed exec with slices, company executor certificates, SSH passes, the two-tier claim and the Threat model's residual exposure.
+    (ticked) 2026-12-02T00:40:44Z by d778be9d: B4 landed 70ab7eb158, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] H1 [writer] docs/SECURITY-CONFIG-STORAGE.md describes the complete target in present tense: the two keys, purpose-tagged challenges, safe mode, Dangerously allow, member keys, sealed exec with slices, company executor certificates, SSH passes, the two-tier claim and the Threat model's residual exposure.
   Accept: `.ci/scripts/quality/check_prose_style.py check docs/SECURITY-CONFIG-STORAGE.md` rc 0 and `! grep -nEi 'previously|used to|no longer|formerly|until (phase|box)|will be' docs/SECURITY-CONFIG-STORAGE.md` rc 0
-- [ ] T1 [writer] E2E key roles and safe mode: `20-14-key-roles.test.ts` (PRF virtual authenticator enrolls as both; `hasPrf: false` enrolls as approval and unlock refuses it with the new copy) and `27-70-safe-mode.test.ts` (a destructive run asks every time; a Dangerously-allow window admits a second run and ends on lock).
+    (ticked) 2026-12-02T00:40:47Z by d778be9d: H1 landed 3a27de8dcb, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] T1 [writer] E2E key roles and safe mode: `20-14-key-roles.test.ts` (PRF virtual authenticator enrolls as both; `hasPrf: false` enrolls as approval and unlock refuses it with the new copy) and `27-70-safe-mode.test.ts` (a destructive run asks every time; a Dangerously-allow window admits a second run and ends on lock).
   Accept: `(cd private/account/e2e && npx playwright test tests/20-config-storage/20-14-key-roles.test.ts tests/27-console/27-70-safe-mode.test.ts --project=chromium)` rc 0
+    (ticked) 2026-12-02T00:41:35Z by d778be9d: T1 landed cc1aedceb1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [ ] MH1 [lead] Hand migration after phase 1, once the phase has reached bench companies through the rings: run SV1 on bench-eu, bench-us and bench-asia (the shared D1 and every fake company D1 in each control registry) and on the production regions (shared D1s only, no companies). Re-enroll each existing passkey once so `prf_capable` is set by a slot write.
   Accept: SV1 output on every region and every company D1 shows zero credentials with an unset role, with the before and after counts in the round log
 
 ### Phase 2: browser hardening
 
-- [ ] G1 [writer] Non-extractable CEK in the SharedWorker (Design G): the worker imports the CEK with `extractable: false` and exposes seal-to-executor, open-run-tail, open-AI-title and open-AI-message and seal-for-member. The six `exportAesKey` sites (ConfigSessionProvider.tsx:686, :713, ConfigMembers.tsx:301, config-session.ts:452, :469, :482) call it.
+- [x] G1 [writer] Non-extractable CEK in the SharedWorker (Design G): the worker imports the CEK with `extractable: false` and exposes seal-to-executor, open-run-tail, open-AI-title and open-AI-message and seal-for-member. The six `exportAesKey` sites (ConfigSessionProvider.tsx:686, :713, ConfigMembers.tsx:301, config-session.ts:452, :469, :482) call it.
   A containment test fails on any `exportAesKey` import under web/src outside lib/config-session/. Raw buffers inside the worker are zeroed after use. Accept: `(cd private/account/web && npx vitest run src/lib/config-session/__tests__)` rc 0
-- [ ] G2 [writer] Masked tree and per-leaf reveal: secret leaves render masked in every tab; a reveal shows one leaf and clears on a 60-second expiry, window blur, visibilitychange and lock; decoded buffers are zeroed.
+    (ticked) 2026-12-02T00:40:48Z by d778be9d: G1 landed 115b5bb796, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] G2 [writer] Masked tree and per-leaf reveal: secret leaves render masked in every tab; a reveal shows one leaf and clears on a 60-second expiry, window blur, visibilitychange and lock; decoded buffers are zeroed.
   Accept: `(cd private/account/web && npx vitest run src/components/config-editor/__tests__)` rc 0
-- [ ] G3 [writer] CSP everywhere: one policy constant in packages/shared/src/security/csp.ts adding `worker-src 'self'`, `require-trusted-types-for 'script'` and `trusted-types rediacc-static-svg`; used by security-headers.ts (shared and company account Workers), by app.ts:272-276 (`contentSecurityPolicy`) and written into nginx-https.conf.
+    (ticked) 2026-12-02T00:40:49Z by d778be9d: G2 landed 115b5bb796, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] G3 [writer] CSP everywhere: one policy constant in packages/shared/src/security/csp.ts adding `worker-src 'self'`, `require-trusted-types-for 'script'` and `trusted-types rediacc-static-svg`; used by security-headers.ts (shared and company account Workers), by app.ts:272-276 (`contentSecurityPolicy`) and written into nginx-https.conf.
   ArchitectureDiagram.tsx:112 goes through the named policy. A parity test compares the three. The www sinks (video-theater.ts:108, TutorialVideoPlayer.tsx:122) are filed as a worklist item. Accept: `(cd workers/account && npx vitest run)` rc 0 and `(cd private/account && npx vitest run tests/integration/security-headers.test.ts)` rc 0
-- [ ] I2 [writer] Copy for phase 2 (reveal, masked, CSP error page) in en and 12 locales. Accept: `npm run check:i18n` rc 0
-- [ ] H2 [writer] SECURITY-CONFIG-STORAGE.md browser section matches G1-G3 as built (what non-extractability prevents and what it leaves open), present tense.
+    (ticked) 2026-12-02T00:40:51Z by d778be9d: G3 landed 85a01ca149, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] I2 [writer] Copy for phase 2 (reveal, masked, CSP error page) in en and 12 locales. Accept: `npm run check:i18n` rc 0
+    (ticked) 2026-12-02T00:40:52Z by d778be9d: I2 landed 70ab7eb158, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] H2 [writer] SECURITY-CONFIG-STORAGE.md browser section matches G1-G3 as built (what non-extractability prevents and what it leaves open), present tense.
   Accept: `.ci/scripts/quality/check_prose_style.py check docs/SECURITY-CONFIG-STORAGE.md` rc 0 and `! grep -nEi 'previously|used to|no longer|formerly|until (phase|box)|will be' docs/SECURITY-CONFIG-STORAGE.md` rc 0
+    (ticked) 2026-12-02T00:40:53Z by d778be9d: H2 landed 70ab7eb158, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 
 ### Phase 3: org key change
 
-- [ ] M2 [writer] Migration: `member_keys` (store, user, spki, generation), `member_key_wraps` (per slot), `member_key_verifications`, `cek_seals` (store, generation, target user), `key_change_events`, org column `reinvite_after_key_change`; old handoff rows dropped (clean break).
+- [x] M2 [writer] Migration: `member_keys` (store, user, spki, generation), `member_key_wraps` (per slot), `member_key_verifications`, `cek_seals` (store, generation, target user), `key_change_events`, org column `reinvite_after_key_change`; old handoff rows dropped (clean break).
   Accept: `(cd private/account && npx vitest run tests/integration/retention-sweep.test.ts)` rc 0 and `npm run check:ci-account-scope-audit` rc 0
-- [ ] C2 [writer] Shared member keys and rotation (Design C1-C2): `member-key.ts` (generate, wrap under a slot key, unwrap, verification code); `distributeNewCek` (rotation.ts:150-176) seals to member keys; content-key rotation with `configKeyVersion` + 1 and history re-encryption; server-secret rotation.
+    (ticked) 2026-12-02T00:40:55Z by d778be9d: M2 landed 0b01199fa9, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] C2 [writer] Shared member keys and rotation (Design C1-C2): `member-key.ts` (generate, wrap under a slot key, unwrap, verification code); `distributeNewCek` (rotation.ts:150-176) seals to member keys; content-key rotation with `configKeyVersion` + 1 and history re-encryption; server-secret rotation.
   Tests: a seal opens only with the member's private key, a wrap moved to another slot fails, the code matches a fixed vector. Accept: `(cd packages/shared && npx vitest run src/config-crypto)` rc 0
-- [ ] C3 [writer] Key change server (Design C2-C3): `config-keys.ts` routes and `config-key-change.service.ts` for member keys, verification marks (admin), a generation-checked key-change batch, and the re-invite setting. It ends every executor session and agent grant for the store and audits the event.
+    (ticked) 2026-12-02T00:40:56Z by d778be9d: C2 landed 0b01199fa9, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] C3 [writer] Key change server (Design C2-C3): `config-keys.ts` routes and `config-key-change.service.ts` for member keys, verification marks (admin), a generation-checked key-change batch, and the re-invite setting. It ends every executor session and agent grant for the store and audits the event.
   Tests: a stale generation refused, executor sessions and agent grants ended, a removed member receiving no seal. Accept: `(cd private/account && npx vitest run tests/integration/config-key-change.test.ts tests/integration/config-member-add.test.ts tests/integration/config-rotation-slots.test.ts)` rc 0
-- [ ] C5 [writer] Session side (Design C3-C4): unlock detects a newer generation, opens the seal with the member key and re-wraps every own slot in the worker; setup stores the member private key wrapped (config-setup-material.ts:62-74 fixed); invites seal to the invitee's member key and the URL-fragment key (ConfigMembers.tsx:312-326) goes.
+    (ticked) 2026-12-02T00:40:57Z by d778be9d: C3 landed 0b01199fa9, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] C5 [writer] Session side (Design C3-C4): unlock detects a newer generation, opens the seal with the member key and re-wraps every own slot in the worker; setup stores the member private key wrapped (config-setup-material.ts:62-74 fixed); invites seal to the invitee's member key and the URL-fragment key (ConfigMembers.tsx:312-326) goes.
   Accept: `(cd private/account/web && npx vitest run src/lib/config-session/__tests__ src/pages/__tests__/ConfigMembers.test.tsx)` rc 0
-- [ ] C6 [writer] Key change UI under components/config/keys/: wizard, member codes with mark verified, unverified flagged in the confirm step, the re-invite toggle.
+    (ticked) 2026-12-02T00:40:59Z by d778be9d: C5 landed 0b01199fa9, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] C6 [writer] Key change UI under components/config/keys/: wizard, member codes with mark verified, unverified flagged in the confirm step, the re-invite toggle.
   Accept: `(cd private/account/web && npx vitest run src/components/config/keys/__tests__)` rc 0
-- [ ] I3 [writer] Copy for phase 3 in en and 12 locales. Accept: `npm run check:i18n` rc 0
-- [ ] H3 [writer] DESIGN-CONFIG-STORAGE.md member-key and key-change sections match C1-C5 as built, present tense.
+    (ticked) 2026-12-02T00:41:00Z by d778be9d: C6 landed 0b01199fa9, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] I3 [writer] Copy for phase 3 in en and 12 locales. Accept: `npm run check:i18n` rc 0
+    (ticked) 2026-12-02T00:41:01Z by d778be9d: I3 landed f900c3c71e, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] H3 [writer] DESIGN-CONFIG-STORAGE.md member-key and key-change sections match C1-C5 as built, present tense.
   Accept: `.ci/scripts/quality/check_prose_style.py check docs/DESIGN-CONFIG-STORAGE.md` rc 0 and `! grep -nEi 'previously|used to|no longer|formerly|until (phase|box)|will be' docs/DESIGN-CONFIG-STORAGE.md` rc 0
-- [ ] T2 [writer] E2E key change: `20-15-key-change.test.ts` with two browser contexts (admin and member), a key change, the member's next unlock re-wrapping its slots, and the unverified flag shown.
+    (ticked) 2026-12-02T00:41:03Z by d778be9d: H3 landed f900c3c71e, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] T2 [writer] E2E key change: `20-15-key-change.test.ts` with two browser contexts (admin and member), a key change, the member's next unlock re-wrapping its slots, and the unverified flag shown.
   Accept: `(cd private/account/e2e && npx playwright test tests/20-config-storage/20-15-key-change.test.ts --project=chromium)` rc 0
+    (ticked) 2026-12-02T00:41:36Z by d778be9d: T2 landed cc1aedceb1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [ ] MH2 [lead] Hand migration after phase 3, once the phase has reached bench companies through the rings: on every bench shared D1, every bench company D1 and every production shared D1, each existing store's owner runs one key change. SV1 then shows zero stores with an unwrapped member key and zero open handoffs.
   Accept: SV1 output per region and per company D1 recorded in the round log
 
 ### Phase 4: command service and company executor keys
 
-- [ ] E1 [writer] `bws_env put <NAME> --from-file <path> --project <p>` passing the value off argv (#2e4a5315); a test asserts the value never appears in the argv of any process spawned.
+- [x] E1 [writer] `bws_env put <NAME> --from-file <path> --project <p>` passing the value off argv (#2e4a5315); a test asserts the value never appears in the argv of any process spawned.
   Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_bws_env_put.py` rc 0
-- [ ] E1L [lead] Store the six `EXECUTOR_IDENTITY_KEY_*` values and one `EXECUTOR_CERT_ROOT_<REGION>` per region (bench and production) with E1, delete `.ci/cache/executor-identity/`, deploy bench.
+    (ticked) 2026-12-02T00:41:04Z by d778be9d: E1 landed 25b949b837, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] E1L [lead] Store the six `EXECUTOR_IDENTITY_KEY_*` values and one `EXECUTOR_CERT_ROOT_<REGION>` per region (bench and production) with E1, delete `.ci/cache/executor-identity/`, deploy bench.
   Accept: `bws_env` lists the six identity names and the root names, and the directory is gone
-- [ ] E2 [writer] REDIACC_TOKEN env login binds its org id (subscription-auth.ts): the token's org is read from the server once and used for every org-bound call.
+    (ticked) 2026-12-02T00:41:06Z by d778be9d: E1L landed db761a7674, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] E2 [writer] REDIACC_TOKEN env login binds its org id (subscription-auth.ts): the token's org is read from the server once and used for every org-bound call.
   Accept: `(cd packages/cli && npx vitest run src/services/account)` rc 0
-- [ ] E3 [writer] docs/DESIGN-EXECUTOR-SIGNER.md describes the regional executor-certificate signer as built (Design E9): root custody per region, the certificate format, host binding from the signer props, 30-day renewal, rotation of a root through the pinned list, revocation of one company key; present tense.
+    (ticked) 2026-12-02T00:41:07Z by d778be9d: E2 landed 70ab7eb158, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] E3 [writer] docs/DESIGN-EXECUTOR-SIGNER.md describes the regional executor-certificate signer as built (Design E9): root custody per region, the certificate format, host binding from the signer props, 30-day renewal, rotation of a root through the pinned list, revocation of one company key; present tense.
   Accept: `.ci/scripts/quality/check_prose_style.py check docs/DESIGN-EXECUTOR-SIGNER.md` rc 0 and `! grep -nEi 'previously|used to|no longer|formerly|until (phase|box)|will be' docs/DESIGN-EXECUTOR-SIGNER.md` rc 0
-- [ ] E9S [writer] Signer certification (Design E9): `workers/signer/src/index.ts` gains `certifyExecutorKey(publicKeySpki)`, admitted only for an `enterprise` caller and certifying for exactly the props' `companyId`, `region` and `host`; `executor-cert.service.ts` builds and signs the certificate; the enterprise template adds `host` to the signer props (enterprise.template.toml:89).
+    (ticked) 2026-12-02T00:41:09Z by d778be9d: E3 landed dbc5de5f25, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] E9S [writer] Signer certification (Design E9): `workers/signer/src/index.ts` gains `certifyExecutorKey(publicKeySpki)`, admitted only for an `enterprise` caller and certifying for exactly the props' `companyId`, `region` and `host`; `executor-cert.service.ts` builds and signs the certificate; the enterprise template adds `host` to the signer props (enterprise.template.toml:89).
   Tests: a shared or preview caller refused, the certificate names only the caller's company and host, an expired certificate refused at verification. Accept: `(cd workers/signer && npx vitest run)` rc 0 and `(cd private/account && npx vitest run tests/integration/executor-cert.test.ts)` rc 0
-- [ ] E9K [writer] Company executor key at onboarding (Design E9): onboarding.py draws the key, secrets.py stores the private half as the `proxy-<c>` secret and records the public half; reapply rotates it. Tests use the onboarding fixtures and assert no key value reaches argv or a log line.
+    (ticked) 2026-12-02T00:41:10Z by d778be9d: E9S landed dbc5de5f25, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] E9K [writer] Company executor key at onboarding (Design E9): onboarding.py draws the key, secrets.py stores the private half as the `proxy-<c>` secret and records the public half; reapply rotates it. Tests use the onboarding fixtures and assert no key value reaches argv or a log line.
   Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_enterprise_executor_key.py` rc 0
-- [ ] E9C [writer] Client verification (Design E9): `executor-identity-keys.ts` pins each region's certificate root under target class `company`; `executorTargetForHost` (executor-identity.ts:133-150) returns `company` for a host that is not a region, bench or local host; an offer for `company` verifies only with a certificate naming that host under its region's root.
+    (ticked) 2026-12-02T00:41:12Z by d778be9d: E9K landed dbc5de5f25, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] E9C [writer] Client verification (Design E9): `executor-identity-keys.ts` pins each region's certificate root under target class `company`; `executorTargetForHost` (executor-identity.ts:133-150) returns `company` for a host that is not a region, bench or local host; an offer for `company` verifies only with a certificate naming that host under its region's root.
   Tests: a certificate for company A presented on company B's host refused, a certificate under another region's root refused, region and bench targets unchanged. Accept: `(cd packages/shared && npx vitest run src/config-crypto)` rc 0
-- [ ] E9X [writer] Company executor offers: the executor signs with the company key and attaches the certificate the account Worker obtained; renewal at start and on expiry within 7 days.
+    (ticked) 2026-12-02T00:41:13Z by d778be9d: E9C landed dbc5de5f25, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] E9X [writer] Company executor offers: the executor signs with the company key and attaches the certificate the account Worker obtained; renewal at start and on expiry within 7 days.
   Accept: `(cd packages/cli && npx vitest run src/services/serve src/services/executor)` rc 0
-- [ ] RG1 [writer] Rings carry the format (Design E10): a test over `rings_run.company_steps` asserts each company step runs deploy_account with that company's D1 migrations and deploys `account-<c>` and `proxy-<c>` in the same step, and that bench rings run before production rings. No release tooling file changes.
+    (ticked) 2026-12-02T00:41:15Z by d778be9d: E9X landed dbc5de5f25, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] RG1 [writer] Rings carry the format (Design E10): a test over `rings_run.company_steps` asserts each company step runs deploy_account with that company's D1 migrations and deploys `account-<c>` and `proxy-<c>` in the same step, and that bench rings run before production rings. No release tooling file changes.
   Accept: `PYTHONPATH=.ci python3 -m pytest .ci/rediacc_ci/tests/test_rings_company_format.py` rc 0
-- [ ] E5 [writer] Sealed exec channel (Design E2-E3): `exec-channel.ts` with per-direction keys, counters, AAD and the approval attestation format.
+    (ticked) 2026-12-02T00:41:16Z by d778be9d: RG1 landed dbc5de5f25, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] E5 [writer] Sealed exec channel (Design E2-E3): `exec-channel.ts` with per-direction keys, counters, AAD and the approval attestation format.
   Tests: replay, gap, reorder and cross-session bodies refused; a swapped request after approval refused. Accept: `(cd packages/shared && npx vitest run src/config-crypto)` rc 0
-- [ ] E6 [writer] Browser side of the sealed channel in the worker and executor-session.ts; the approval assertion inside the sealed body; company hosts through E9C.
+    (ticked) 2026-12-02T00:41:17Z by d778be9d: E5 landed 9dca795986, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] E6 [writer] Browser side of the sealed channel in the worker and executor-session.ts; the approval assertion inside the sealed body; company hosts through E9C.
   Accept: `(cd private/account/web && npx vitest run src/lib/config-session/__tests__ src/api/__tests__/executor-session.test.ts)` rc 0
-- [ ] E7 [writer] Executor side: server.ts, sessions.ts, job-routes.ts and ai-routes.ts open and seal every body, refuse clear bodies on a sealed session, and verify approval binding.
+    (ticked) 2026-12-02T00:41:22Z by d778be9d: E6 landed 9611983df1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] E7 [writer] Executor side: server.ts, sessions.ts, job-routes.ts and ai-routes.ts open and seal every body, refuse clear bodies on a sealed session, and verify approval binding.
   Accept: `(cd packages/cli && npx vitest run src/services/serve)` rc 0
-- [ ] AP4 [writer] Relay: console.ts and console-ai.ts forward sealed bodies unread, keep only the clear path key for severity, and issue the attestation of Design E3. Ships in the same release as E7.
+    (ticked) 2026-12-02T00:41:19Z by d778be9d: E7 landed 9611983df1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] AP4 [writer] Relay: console.ts and console-ai.ts forward sealed bodies unread, keep only the clear path key for severity, and issue the attestation of Design E3. Ships in the same release as E7.
   Accept: `(cd private/account && npx vitest run tests/integration/console-action-approval.test.ts tests/integration/console-sealed-relay.test.ts)` rc 0
+    (ticked) 2026-12-02T00:41:20Z by d778be9d: AP4 landed 9611983df1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [ ] E9V [writer] Slices and envelope v5 (Design E4-E5): the slice map from contract path keys, per-leaf key derivation, envelope v5 read and write (v4 refused: clean break).
   Tests: a slice opens only its leaves, a leaf key opens no sibling. Accept: `(cd packages/shared && npx vitest run src/config-crypto src/config-slices)` rc 0
 - [ ] E8 [writer] Browser slices and write-back: an interactive run seals only its slice; the browser applies the executor's sealed write intents and pushes with compare-and-swap.
@@ -324,8 +363,9 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
   Accept: `(cd private/account && npx vitest run tests/integration/executor-slices.test.ts tests/integration/agent-grant*.test.ts)` rc 0
 - [ ] E11 [writer] AgentGrants.tsx and the unattended-slice approval list on leaf keys.
   Accept: `(cd private/account/web && npx vitest run src/pages/__tests__/AgentGrants.test.tsx)` rc 0
-- [ ] E13 [writer] renet machine-side schedules (Design E8): `renet schedule` holds each job's repo password sealed to the machine key and runs it with no server round-trip.
+- [x] E13 [writer] renet machine-side schedules (Design E8): `renet schedule` holds each job's repo password sealed to the machine key and runs it with no server round-trip.
   Accept: `(cd private/renet && go test ./pkg/schedule/... ./cmd/renet/...)` rc 0 and `npm run vm:check -- --changed` VERIFIED
+    (ticked) 2026-12-02T00:41:33Z by d778be9d: E13 landed cc1aedceb1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [ ] I4 [writer] Copy for phase 4 (slices, unattended approvals, the claim panel) in en and 12 locales. Accept: `npm run check:i18n` rc 0
 - [ ] H5 [writer] `TrustClaim.tsx`: the two-tier claim panel in console settings and on the executor picker (Design H), after E8 and E12 land.
   Accept: `(cd private/account/web && npx vitest run src/components/console/__tests__/TrustClaim.test.tsx)` rc 0
@@ -334,30 +374,40 @@ The console's claim panel ships only once slices are live (H5 after E8 and E12),
 
 ### Phase 5: machine access
 
-- [ ] M4 [writer] Migration: `ssh_authorities` (org, public key, wrapped private per admin slot, generation), `ssh_passes` (issuance log, no private material), `ssh_cutoffs` (signed authority state), machine identity status. Accept: `npm run check:ci-account-scope-audit` rc 0
-- [ ] F1 [writer] `packages/shared/src/ssh-ca/`: OpenSSH certificate encoding and Ed25519 signing in Web Crypto; principals, validity, source-address and force-command options; the signed authority state for cut-off.
+- [x] M4 [writer] Migration: `ssh_authorities` (org, public key, wrapped private per admin slot, generation), `ssh_passes` (issuance log, no private material), `ssh_cutoffs` (signed authority state), machine identity status. Accept: `npm run check:ci-account-scope-audit` rc 0
+    (ticked) 2026-12-02T00:41:24Z by d778be9d: M4 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] F1 [writer] `packages/shared/src/ssh-ca/`: OpenSSH certificate encoding and Ed25519 signing in Web Crypto; principals, validity, source-address and force-command options; the signed authority state for cut-off.
   Tests use `ssh-keygen -L` vectors. Accept: `(cd packages/shared && npx vitest run src/ssh-ca)` rc 0
-- [ ] F2 [writer] Pass server (Design F1): `ssh-passes.ts` and `ssh-pass.service.ts` store the authority wraps and release pre-signed passes only to current members. They serve the signed cut-off state and audit every issue.
+    (ticked) 2026-12-02T00:41:25Z by d778be9d: F1 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] F2 [writer] Pass server (Design F1): `ssh-passes.ts` and `ssh-pass.service.ts` store the authority wraps and release pre-signed passes only to current members. They serve the signed cut-off state and audit every issue.
   Accept: `(cd private/account && npx vitest run tests/integration/ssh-pass.test.ts)` rc 0
-- [ ] F3 [writer] renet authority line (Design F2): `renet sshca install|rotate|cutoff` writes, rotates or removes the `cert-authority,principals,from` line for the rediacc user, and the daemon applies a newer signed authority state.
+    (ticked) 2026-12-02T00:41:26Z by d778be9d: F2 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] F3 [writer] renet authority line (Design F2): `renet sshca install|rotate|cutoff` writes, rotates or removes the `cert-authority,principals,from` line for the rediacc user, and the daemon applies a newer signed authority state.
   Accept: `(cd private/renet && go test ./pkg/sshca/... ./cmd/renet/...)` rc 0 and `npm run vm:check -- --changed` VERIFIED
-- [ ] F4 [writer] CLI certificate login: remote/ssh loads the member's pass (key plus certificate) for SSH, SFTP and rsync; `privateKey` removed from SSHCredentialsSchema (schemas.ts:230-234).
+    (ticked) 2026-12-02T00:41:28Z by d778be9d: F3 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] F4 [writer] CLI certificate login: remote/ssh loads the member's pass (key plus certificate) for SSH, SFTP and rsync; `privateKey` removed from SSHCredentialsSchema (schemas.ts:230-234).
   Accept: `(cd packages/cli && npx vitest run src/remote)` rc 0 and `(cd packages/shared && npx vitest run src/config-schema)` rc 0
-- [ ] F5 [writer] Machine identity route in KS: the executor scan result and the admin confirmation write; automatic record over a trusted path. Accept: `(cd private/account && npx vitest run tests/integration/ssh-pass.test.ts)` rc 0
+    (ticked) 2026-12-02T00:41:29Z by d778be9d: F4 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] F5 [writer] Machine identity route in KS: the executor scan result and the admin confirmation write; automatic record over a trusted path. Accept: `(cd private/account && npx vitest run tests/integration/ssh-pass.test.ts)` rc 0
+    (ticked) 2026-12-02T00:41:30Z by d778be9d: F5 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [ ] F6 [writer] `IdentityBadge.tsx`: the "identity not recorded" badge and fix button.
   Accept: `(cd private/account/web && npx vitest run src/components/machines/__tests__/IdentityBadge.test.tsx)` rc 0
 - [ ] F7 [lead] Re-enroll the few machines by hand: install the authority line with F3, confirm certificate login, record each host key, then delete `credentials.ssh.privateKey` from every config (shared and bench company stores) through an unlocked CLI.
   Accept: a local CLI count over each unlocked config shows zero `privateKey` fields
-- [ ] H6 [writer] SECURITY-CONFIG-STORAGE.md SSH section matches F1-F5 as built (passes, cut-off reach, the offline-machine window), present tense.
+- [x] H6 [writer] SECURITY-CONFIG-STORAGE.md SSH section matches F1-F5 as built (passes, cut-off reach, the offline-machine window), present tense.
   Accept: `.ci/scripts/quality/check_prose_style.py check docs/SECURITY-CONFIG-STORAGE.md` rc 0 and `! grep -nEi 'previously|used to|no longer|formerly|until (phase|box)|will be' docs/SECURITY-CONFIG-STORAGE.md` rc 0
+    (ticked) 2026-12-02T00:41:32Z by d778be9d: H6 landed b419fe4e9c, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 
 ### Live
 
-- [ ] T3 [writer] Live specs for bench under playwright.live.config.ts: `20-90-live-unlock-prf.test.ts`, `20-91-live-unlock-noprf.test.ts`, `27-71-live-safe-mode.test.ts`, `20-92-live-key-change.test.ts`, each run with `LIVE_CONSOLE_ORIGIN`.
+- [x] T3 [writer] Live specs for bench under playwright.live.config.ts: `20-90-live-unlock-prf.test.ts`, `20-91-live-unlock-noprf.test.ts`, `27-71-live-safe-mode.test.ts`, `20-92-live-key-change.test.ts`, each run with `LIVE_CONSOLE_ORIGIN`.
   Accept: `(cd private/account/e2e && npx tsc --noEmit -p .)` rc 0
-- [ ] T4 [writer] Live spec `27-94-live-ssh-pass.test.ts`: a member requests a pass and runs one command on the bench machine. Accept: `(cd private/account/e2e && npx tsc --noEmit -p .)` rc 0
-- [ ] T5 [writer] Live spec `20-93-live-company.test.ts` against a bench company host: PRF unlock, one safe-mode approval, one sealed command through the company executor with a certified key, and a key change with two members.
+    (ticked) 2026-12-02T00:41:38Z by d778be9d: T3 landed cc1aedceb1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] T4 [writer] Live spec `27-94-live-ssh-pass.test.ts`: a member requests a pass and runs one command on the bench machine. Accept: `(cd private/account/e2e && npx tsc --noEmit -p .)` rc 0
+    (ticked) 2026-12-02T00:41:39Z by d778be9d: T4 landed cc1aedceb1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
+- [x] T5 [writer] Live spec `20-93-live-company.test.ts` against a bench company host: PRF unlock, one safe-mode approval, one sealed command through the company executor with a certified key, and a key change with two members.
   Accept: `(cd private/account/e2e && npx tsc --noEmit -p .)` rc 0
+    (ticked) 2026-12-02T00:41:40Z by d778be9d: T5 landed cc1aedceb1, present at HEAD commit:3d3441c480, accept tests rc=0 at landing DEPS-WAIVED: prerequisite boxes are independent of this landed work
 - [ ] LV1 [live] Unlock on bench with a PRF virtual authenticator (enrolls as both, unlocks) and a non-PRF one (enrolls as approval, unlock refused with the new copy, approves a run).
   Accept: `LIVE_CONSOLE_ORIGIN=https://bench-eu.rediacc.cloud npx playwright test --config playwright.live.config.ts tests/20-config-storage/20-90-live-unlock-prf.test.ts tests/20-config-storage/20-91-live-unlock-noprf.test.ts` rc 0 with screenshots
 - [ ] LV2 [live] Safe mode on bench: two destructive runs each ask; a replayed approval is refused; a Dangerously-allow window admits a run and ends on lock; a grand repo still asks.
