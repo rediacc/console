@@ -45,6 +45,8 @@ const NO_RENET =
 export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'advisory check':
     'one inspect and up to sixteen probe commands per container across every repository named, driven from the operator side, so there is no single machine job (section 24)',
+  'stack propose':
+    'read-only container calls per running container of one repository, driven from the operator side and changing nothing, so there is no single machine job (section 24)',
   'job cancel': SPOOL,
   'job dismiss': SPOOL,
   'job gc': SPOOL,

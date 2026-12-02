@@ -2258,7 +2258,7 @@
   "commands.serve.examples.customPort": "Inicia o servidor executor numa porta específica.",
   "commands.serve.hint": "Aponte um cliente para ele com: rdc --proxy <url> <command>",
   "commands.serve.listening": "Executor escutando em {{scheme}}://{{host}}:{{port}} (modo: {{mode}})",
-  "commands.serve.machineKey.created": "Chave de máquina gravada em {{path}} (legível apenas por este usuário).",
+  "commands.serve.machineKey.created": "Chave de máquina gravada em {{path}} (legível apenas por este utilizador).",
   "commands.serve.machineKey.daemonOnly": "--machine-key só funciona em um executor daemon: um contêiner não tem configuração própria para as verificações.",
   "commands.serve.machineKey.ended": "A chave de máquina {{id}} terminou ({{reason}}); a chave da organização foi removida da memória.",
   "commands.serve.machineKey.exists": "Já existe uma chave de máquina em {{path}}; ela é mantida.",

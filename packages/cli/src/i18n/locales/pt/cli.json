@@ -2691,7 +2691,7 @@
       "unattendedHeld": "A execução não assistida reteve {{finding}} em {{subject}} ({{code}}): {{reason}}",
       "unattendedQuestionFailed": "A chamada retida não chegou à equipe como cartão de pergunta; a próxima verificação pergunta de novo: {{reason}}",
       "machineKey": {
-        "created": "Chave de máquina gravada em {{path}} (legível apenas por este usuário).",
+        "created": "Chave de máquina gravada em {{path}} (legível apenas por este utilizador).",
         "exists": "Já existe uma chave de máquina em {{path}}; ela é mantida.",
         "publicKey": "Chave pública para o cartão Chaves de máquina do portal:",
         "next": "Um proprietário da organização a cola no cartão Chaves de máquina; depois execute: rdc serve --machine-key <key-id>",
