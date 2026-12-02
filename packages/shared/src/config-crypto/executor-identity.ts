@@ -18,13 +18,10 @@
  * Web Crypto only: the executor (Node), the account Worker's mock and the browser share this file.
  */
 
-import regionsData from '../regions/data.json' with { type: 'json' };
 import { fromBase64, toBase64 } from './aes.js';
 import {
   ExecutorCertError,
   type ExecutorCertErrorCode,
-  isCertifiableHost,
-  normalizeExecutorHost,
   type SignedExecutorCert,
   verifyEd25519,
   verifyExecutorCert,
@@ -37,11 +34,12 @@ import {
   EXECUTOR_CERT_ROOTS,
   EXECUTOR_COMPANY_KEY_ID,
   EXECUTOR_COMPANY_TARGET,
-  EXECUTOR_DEV_TARGET,
   EXECUTOR_IDENTITY_KEYS,
   type ExecutorCertRoot,
   type ExecutorIdentityKey,
 } from './executor-identity-keys.js';
+
+export { executorTargetForHost } from './executor-target.js';
 
 /** The signed claims of a session offer. */
 export interface ExecutorSessionClaims {
@@ -153,28 +151,6 @@ export async function executorKeyFingerprint(publicKeySpki: string): Promise<str
   );
   const hex = Array.from(digest.subarray(0, 8), (b) => b.toString(16).padStart(2, '0')).join('');
   return hex.match(/.{4}/g)?.join('-') ?? hex;
-}
-
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
-
-/**
- * The executor target a host stands for. A region's account domain and its `proxy.` host give the
- * region id; a bench host gives `bench-<id>`; a local host gives `dev`; any other DNS name gives
- * `company`, whose offers verify only with a certificate naming that host under a pinned regional
- * root. Something that is not a DNS name (an empty host, an IP address) gives null, and a verifier
- * refuses rather than guess.
- */
-export function executorTargetForHost(host: string): string | null {
-  let name = normalizeExecutorHost(host);
-  if (LOCAL_HOSTS.has(name) || name.endsWith('.localhost')) return EXECUTOR_DEV_TARGET;
-  const full = name;
-  if (name.startsWith('proxy.')) name = name.slice('proxy.'.length);
-  for (const region of regionsData.regions) {
-    if (region.domain === name) return region.id;
-    if (region.bench?.host === name) return `bench-${region.id}`;
-  }
-  if (isCertifiableHost(full) && !/^[0-9.]+$/.test(full)) return EXECUTOR_COMPANY_TARGET;
-  return null;
 }
 
 function nonEmpty(value: unknown): value is string {
@@ -316,60 +292,65 @@ function asIdentityError(error: unknown): unknown {
     : error;
 }
 
+/** The signer of a payload an executor identity signed under some domain, once it verifies. */
+export interface VerifiedExecutorSigner {
+  keyId: string;
+  /** The signing key's public half, base64 SPKI: a pinned key, or the certified company key. */
+  publicKeySpki: string;
+  /** The targets the signing key signs for. */
+  targets: readonly string[];
+  /** A `company` signer only: the company and region its certificate names. */
+  company?: { companyId: string; region: string };
+}
+
 /**
- * A `company` offer: the certificate verifies under a pinned root and names the host, then the
- * offer's signature verifies under the certified key, then the claims.
+ * The key that signed `signed` under `domain`: the pinned key it names, or, for the `company`
+ * target, the certificate naming the host under a pinned regional root and then the certified key.
  */
-async function verifyCompanyOffer(
-  offer: SignedSessionOffer,
-  expected: ExpectedSession & { target: string },
+async function verifySigner(
+  signed: SignedSessionOffer,
+  expected: { target: string; host?: string; now: number },
+  domain: string,
+  keys: readonly ExecutorIdentityKey[],
   roots: readonly ExecutorCertRoot[]
-): Promise<VerifiedSessionOffer> {
+): Promise<VerifiedExecutorSigner> {
+  if (expected.target !== EXECUTOR_COMPANY_TARGET) {
+    const key = await verifiedSigner(signed, keys, domain);
+    return { keyId: key.keyId, publicKeySpki: key.publicKeySpki, targets: key.targets };
+  }
   if (expected.host === undefined) {
     throw new ExecutorIdentityError(
       'A company executor is verified against the host the client talks to, and none was given.',
       'EXECUTOR_IDENTITY_UNKNOWN_TARGET'
     );
   }
-  if (offer.keyId !== EXECUTOR_COMPANY_KEY_ID || offer.certificate === undefined) {
+  if (signed.keyId !== EXECUTOR_COMPANY_KEY_ID || signed.certificate === undefined) {
     throw new ExecutorIdentityError(
-      'This host is served by a company executor, and its session offer carries no certificate.',
+      'This host is served by a company executor, and what it signed carries no certificate.',
       'EXECUTOR_IDENTITY_CERT_MISSING'
     );
   }
   let cert: Awaited<ReturnType<typeof verifyExecutorCert>>;
   try {
     cert = await verifyExecutorCert(
-      offer.certificate,
+      signed.certificate,
       { now: expected.now, host: expected.host },
       roots
     );
   } catch (error) {
     throw asIdentityError(error);
   }
-  if (!(await verifyEd25519(cert.publicKeySpki, offer.signature, signedBytes(offer.payload)))) {
+  const bytes = signedBytes(signed.payload, domain);
+  if (!(await verifyEd25519(cert.publicKeySpki, signed.signature, bytes))) {
     throw new ExecutorIdentityError(
-      'The executor session signature does not verify under the certified company key.',
+      'The executor signature does not verify under the certified company key.',
       'EXECUTOR_IDENTITY_BAD_SIGNATURE'
     );
   }
-  const claims = parseClaims(offer.payload);
-  if (!claims) {
-    throw new ExecutorIdentityError(
-      'The executor session offer is malformed.',
-      'EXECUTOR_IDENTITY_MALFORMED'
-    );
-  }
-  const companyKey: ExecutorIdentityKey = {
-    keyId: EXECUTOR_COMPANY_KEY_ID,
-    targets: [EXECUTOR_COMPANY_TARGET],
-    publicKeySpki: cert.publicKeySpki,
-  };
-  checkClaims(claims, companyKey, expected);
   return {
-    claims,
     keyId: EXECUTOR_COMPANY_KEY_ID,
-    fingerprint: await executorKeyFingerprint(cert.publicKeySpki),
+    publicKeySpki: cert.publicKeySpki,
+    targets: [EXECUTOR_COMPANY_TARGET],
     company: { companyId: cert.companyId, region: cert.region },
   };
 }
@@ -377,7 +358,8 @@ async function verifyCompanyOffer(
 /**
  * Verify a signed session offer against the pinned keys and what the client expects. Returns the
  * claims to seal to, or throws ExecutorIdentityError naming the failed check. Order: the target the
- * client can name, the offer's shape, the key, the signature, then the claims.
+ * client can name, the offer's shape, the key (a company offer: its certificate and host first),
+ * the signature, then the claims.
  */
 export async function verifyExecutorSessionOffer(
   offer: unknown,
@@ -398,10 +380,7 @@ export async function verifyExecutorSessionOffer(
       'EXECUTOR_IDENTITY_MALFORMED'
     );
   }
-  if (target === EXECUTOR_COMPANY_TARGET) {
-    return verifyCompanyOffer(offer, { ...expected, target }, roots);
-  }
-  const key = await verifiedSigner(offer, keys);
+  const signer = await verifySigner(offer, { ...expected, target }, SIGNATURE_DOMAIN, keys, roots);
   const claims = parseClaims(offer.payload);
   if (!claims) {
     throw new ExecutorIdentityError(
@@ -409,32 +388,21 @@ export async function verifyExecutorSessionOffer(
       'EXECUTOR_IDENTITY_MALFORMED'
     );
   }
-  checkClaims(claims, key, { ...expected, target });
+  checkClaims(claims, signer, { ...expected, target });
   return {
     claims,
-    keyId: key.keyId,
-    fingerprint: await executorKeyFingerprint(key.publicKeySpki),
+    keyId: signer.keyId,
+    fingerprint: await executorKeyFingerprint(signer.publicKeySpki),
+    ...(signer.company ? { company: signer.company } : {}),
   };
-}
-
-/** The signer of a payload an executor identity signed under some domain, once it verifies. */
-export interface VerifiedExecutorSigner {
-  keyId: string;
-  /** The signing key's public half, base64 SPKI: a pinned key, or the certified company key. */
-  publicKeySpki: string;
-  /** The targets the signing key signs for. */
-  targets: readonly string[];
-  /** A `company` signer only: the company and region its certificate names. */
-  company?: { companyId: string; region: string };
 }
 
 /**
  * Verify a payload an executor identity signed under `domain` (anything but the session offer's
- * own domain, which {@link verifyExecutorSessionOffer} checks with its claims): the pinned key the
- * envelope names, or, for the `company` target, the certificate naming `host` under a pinned
- * regional root and then the certified key. The caller checks the payload's own claims.
+ * own domain, which {@link verifyExecutorSessionOffer} checks with its claims). The caller checks
+ * the payload's own claims.
  */
-export async function verifyExecutorSigned(
+export function verifyExecutorSigned(
   signed: unknown,
   expected: { target: string | null; host?: string; now: number },
   domain: string,
@@ -442,56 +410,24 @@ export async function verifyExecutorSigned(
   roots: readonly ExecutorCertRoot[] = EXECUTOR_CERT_ROOTS
 ): Promise<VerifiedExecutorSigner> {
   if (domain === SIGNATURE_DOMAIN) throw new Error('A session offer is verified with its claims.');
-  if (expected.target === null) {
-    throw new ExecutorIdentityError(
-      'This host is not a known executor target, so no pinned key can vouch for its executor.',
-      'EXECUTOR_IDENTITY_UNKNOWN_TARGET'
+  const target = expected.target;
+  if (target === null) {
+    return Promise.reject(
+      new ExecutorIdentityError(
+        'This host is not a known executor target, so no pinned key can vouch for its executor.',
+        'EXECUTOR_IDENTITY_UNKNOWN_TARGET'
+      )
     );
   }
   if (!isOffer(signed)) {
-    throw new ExecutorIdentityError(
-      'The executor statement is not a signed payload.',
-      'EXECUTOR_IDENTITY_MALFORMED'
+    return Promise.reject(
+      new ExecutorIdentityError(
+        'The executor statement is not a signed payload.',
+        'EXECUTOR_IDENTITY_MALFORMED'
+      )
     );
   }
-  if (expected.target !== EXECUTOR_COMPANY_TARGET) {
-    const key = await verifiedSigner(signed, keys, domain);
-    return { keyId: key.keyId, publicKeySpki: key.publicKeySpki, targets: key.targets };
-  }
-  if (expected.host === undefined || signed.certificate === undefined) {
-    throw new ExecutorIdentityError(
-      'A company executor statement is verified against its certificate and the host the client talks to.',
-      'EXECUTOR_IDENTITY_CERT_MISSING'
-    );
-  }
-  let cert: Awaited<ReturnType<typeof verifyExecutorCert>>;
-  try {
-    cert = await verifyExecutorCert(
-      signed.certificate,
-      { now: expected.now, host: expected.host },
-      roots
-    );
-  } catch (error) {
-    throw asIdentityError(error);
-  }
-  if (
-    !(await verifyEd25519(
-      cert.publicKeySpki,
-      signed.signature,
-      signedBytes(signed.payload, domain)
-    ))
-  ) {
-    throw new ExecutorIdentityError(
-      'The executor statement does not verify under the certified company key.',
-      'EXECUTOR_IDENTITY_BAD_SIGNATURE'
-    );
-  }
-  return {
-    keyId: EXECUTOR_COMPANY_KEY_ID,
-    publicKeySpki: cert.publicKeySpki,
-    targets: [EXECUTOR_COMPANY_TARGET],
-    company: { companyId: cert.companyId, region: cert.region },
-  };
+  return verifySigner(signed, { ...expected, target }, domain, keys, roots);
 }
 
 /** What a `company` identity attaches to an offer: the certificate the account Worker obtained. */

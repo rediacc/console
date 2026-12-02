@@ -146,7 +146,7 @@ export function policyKeyInfo(binding: PolicyKeyBinding): Uint8Array {
 
 /**
  * Derive the policy key of one pointer from the CEK (see the header). The key is extractable so the
- * browser can wrap it for an agent grant (agent-grant.ts `wrapPolicyKeyForAgentGrant`).
+ * browser can carry it in a slice (run-slice.ts `runSlicePolicyKey`, an agent grant's wrapped slice).
  */
 export async function derivePolicyKey(
   cek: CryptoKey,
