@@ -282,6 +282,8 @@ export class BackgroundTasks {
     task.sessionAlive = input.sessionAlive;
     task.abort = new AbortController();
     task.reason = undefined;
+    // The hold the task was suspended on belongs to the lapsed session; the step starts with none.
+    task.held = undefined;
     task.state = 'running';
     this.advance(task, true);
     return true;
@@ -410,7 +412,8 @@ export class BackgroundTasks {
   }
 
   private async finish(task: Task, state: TaskEnd['state'], reason?: string): Promise<void> {
-    if (!LIVE.has(task.state)) return;
+    // A suspended task is ended too (cancel); only a finished one is left alone.
+    if (!KEPT.has(task.state)) return;
     task.state = state;
     if (reason) task.reason = reason;
     await task.run

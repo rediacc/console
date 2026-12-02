@@ -39,6 +39,8 @@ export function findCorrectedBoxes(lines: readonly string[]): CorrectedBox[] {
     ) {
       const m = CORRECTED.exec(lines[k]);
       if (m) {
+        // A correction with no rdc form validates nothing, so it must not blank the box it would replace.
+        if (correctedCommands(m[1]).length === 0) break;
         found.push({ start: i, end: j, correctedLine: k, form: m[1] });
         break;
       }

@@ -57,6 +57,16 @@ check(
     "  (corrected ASKED:2026-12-02T10:15Z) `rdc repo list`",
   ]).length === 1,
 );
+check(
+  "CONTROL: a correction with no rdc form does not mask the box",
+  findCorrectedBoxes([
+    "- [ ] A names `" + BAD + "`",
+    "  (corrected ASKED:2026-12-02T10:15Z) see the docs",
+  ]).length === 0 &&
+    maskCorrectedBoxes(
+      "- [ ] A names `" + BAD + "`\n  (corrected ASKED:2026-12-02T10:15Z) see the docs",
+    ).includes(BAD),
+);
 const box = findCorrectedBoxes(plan.split("\n"))[0];
 check(
   "the corrected form is extracted as the command to validate",

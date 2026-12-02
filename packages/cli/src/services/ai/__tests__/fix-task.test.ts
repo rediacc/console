@@ -300,6 +300,40 @@ describe('a background fix task', () => {
     expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('succeeded');
   });
 
+  it('cancel ends a suspended task, and control: cancel of an unknown task is refused', async () => {
+    const hash = (await contextFor()).planHash;
+    const h = fixHarness([(i) => i.emit(TEAM_ADMIN_HOLD)], hash);
+    h.start();
+    await h.tasks.settled('conv-fix');
+    h.alive.value = false;
+    h.tasks.sweep();
+    expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('suspended');
+    expect(await h.tasks.cancel(OWNER, 'conv-fix')).toBe(true);
+    expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('cancelled');
+    expect(h.ended).toEqual([{ state: 'cancelled' }]);
+    expect(await h.tasks.cancel(OWNER, 'conv-fix')).toBe(false);
+    expect(await h.tasks.cancel(OWNER, 'nope')).toBe(false);
+  });
+
+  it('resume of a task suspended on a team-admin hold starts the step with no held call', async () => {
+    const hash = (await contextFor()).planHash;
+    const h = fixHarness([(i) => i.emit(TEAM_ADMIN_HOLD), () => undefined], hash);
+    h.start();
+    await h.tasks.settled('conv-fix');
+    expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('needs_approver');
+    h.alive.value = false;
+    h.tasks.sweep();
+    h.alive.value = true;
+    expect(h.tasks.resume(OWNER, 'conv-fix', { planHash: hash, sessionAlive: () => true })).toBe(
+      true
+    );
+    await h.tasks.settled('conv-fix');
+    expect(h.seen[1]?.resumed).toBe(true);
+    expect(h.seen[1]?.held).toBeUndefined();
+    expect(taskResumeMessage(h.seen[1] as TaskStep)).not.toMatch(/repo_promote/);
+    expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('succeeded');
+  });
+
   it('control: a task with no fix still ends failed when its session key lapses', async () => {
     const tasks = new BackgroundTasks();
     const alive = { value: true };
