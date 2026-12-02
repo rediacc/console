@@ -3575,6 +3575,12 @@
         "applyNeedsExpired": "--apply käib koos valikuga --expired.",
         "expiredListFailed": "Masina {{place}} hoidlaid ei õnnestunud loetleda ({{error}}). Sealsete hoidlate litsentsid jäetakse alles.",
         "optionApply": "Koos --expired: tagastab loetletud litsentsid (ilma selleta ainult loetleb --expired neid)"
+      },
+      "upgrade": {
+        "descriptionShort": "Ava portaali leht paketi uuendamiseks",
+        "description": "Avab portaali tellimuse lehe, kus organisatsiooni omanik valib paketi, ujuvlitsentsid ja perioodi. Pakett aktiveerub kohe ja sellele järgneb arve, mis tasutakse pangaülekandega.",
+        "optionNoOpen": "Prindi link brauserit avamata",
+        "message": "Uuendage aadressil {{url}}. Pakett aktiveerub kohe; arve järgneb ja selle maksetähtaeg on 14 päeva."
       }
     },
     "notices": {

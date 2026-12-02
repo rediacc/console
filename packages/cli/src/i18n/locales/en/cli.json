@@ -3620,6 +3620,12 @@
         "applyNeedsExpired": "--apply goes with --expired.",
         "expiredListFailed": "Could not list the repositories on {{place}} ({{error}}). Licenses of repositories there are kept.",
         "optionApply": "With --expired: retire the listed licenses (without it, --expired only lists them)"
+      },
+      "upgrade": {
+        "descriptionShort": "Open the portal page to upgrade the plan",
+        "description": "Open the portal Subscription page, where the organization owner picks a plan, floating licences and a term. The plan switches on at once and an invoice follows, payable by bank transfer.",
+        "optionNoOpen": "Print the link without opening a browser",
+        "message": "Upgrade at {{url}}. The plan switches on at once; the invoice follows and is due in 14 days."
       }
     },
     "notices": {

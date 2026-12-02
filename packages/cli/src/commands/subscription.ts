@@ -43,6 +43,7 @@ import { outputSubscriptionScope } from './subscription-output.js';
 import { executeProxyToken } from './subscription-proxy-token.js';
 import { executeSubscriptionRedeem } from './subscription-redeem.js';
 import { executeSubscriptionRetire } from './subscription-retire.js';
+import { executeSubscriptionUpgrade } from './subscription-upgrade.js';
 
 /** Clear session and notify when the server URL has changed. */
 function handleServerChange(currentServer: string | undefined, newServer: string): void {
@@ -559,6 +560,20 @@ export function registerPlanCommands(program: Command): void {
     .action(async (code: string, options) => {
       try {
         await executeSubscriptionRedeem(code, options);
+      } catch (error) {
+        handleError(error);
+      }
+    });
+
+  // plan upgrade [--no-open]: the portal Subscription page, where the owner upgrades (Design 2).
+  plan
+    .command('upgrade')
+    .summary(t('commands.plan.upgrade.descriptionShort'))
+    .description(t('commands.plan.upgrade.description'))
+    .option('--no-open', t('commands.plan.upgrade.optionNoOpen'))
+    .action((options) => {
+      try {
+        executeSubscriptionUpgrade({ open: options.open });
       } catch (error) {
         handleError(error);
       }

@@ -2675,6 +2675,14 @@ Retire the license of a repository that is gone, so it leaves the license counts
 
 Redeem a campaign code for the organization of the current sign-in. The campaign terms are shown first and the code redeems once per organization and once per verified email. A login made before this command existed needs rdc auth login again.
 
+### rdc plan upgrade
+
+Open the portal Subscription page, where the organization owner picks a plan, floating licences and a term. The plan switches on at once and an invoice follows, payable by bank transfer.
+
+**Options:**
+
+- `--no-open`: Print the link without opening a browser
+
 ### rdc plan refresh
 
 Refresh licenses from the account server.

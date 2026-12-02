@@ -7,7 +7,7 @@ order: 2
 language: de
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/de/cli.json
-sourceHash: "a852bcef9f33f01d"
+sourceHash: "bf39047cc84e7537"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -3541,6 +3541,20 @@ rdc plan retire [guid] [options]
 | `--force` | {{t:cli.commands.plan.retire.optionForce}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--expired` | {{t:cli.commands.plan.retire.optionExpired}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--apply` | {{t:cli.commands.plan.retire.optionApply}} | {{t:cli.docs.optionLabels.no}} | - |
+
+
+<a id="cli-local-plan-upgrade"></a>
+### 15.5 upgrade
+
+{{t:cli.commands.plan.upgrade.description}}
+
+```bash
+rdc plan upgrade [options]
+```
+
+| {{t:cli.docs.tableHeaders.flag}} | {{t:cli.docs.tableHeaders.description}} | {{t:cli.docs.tableHeaders.required}} | {{t:cli.docs.tableHeaders.default}} |
+|------|-------------|----------|---------|
+| `--no-open` | {{t:cli.commands.plan.upgrade.optionNoOpen}} | {{t:cli.docs.optionLabels.no}} | - |
 
 
 ---

@@ -3575,6 +3575,12 @@
         "applyNeedsExpired": "--apply, --expired ile birlikte kullanılır.",
         "expiredListFailed": "{{place}} üzerindeki depolar listelenemedi ({{error}}). Oradaki depoların lisansları korunur.",
         "optionApply": "--expired ile: listelenen lisansları iade eder (bu seçenek olmadan --expired yalnızca listeler)"
+      },
+      "upgrade": {
+        "descriptionShort": "Planı yükseltmek için portal sayfasını aç",
+        "description": "Kuruluş sahibinin plan, yüzen lisanslar ve süre seçtiği portal Abonelik sayfasını açar. Plan hemen etkinleşir, ardından banka havalesiyle ödenecek bir fatura gelir.",
+        "optionNoOpen": "Tarayıcı açmadan bağlantıyı yazdır",
+        "message": "Yükseltmek için {{url}} adresini açın. Plan hemen etkinleşir; fatura ardından gelir ve 14 gün içinde vadesi dolar."
       }
     },
     "notices": {

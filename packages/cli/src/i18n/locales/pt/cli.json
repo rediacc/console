@@ -3575,6 +3575,12 @@
         "applyNeedsExpired": "--apply vai junto com --expired.",
         "expiredListFailed": "Não foi possível listar os repositórios em {{place}} ({{error}}). As licenças dos repositórios de lá são mantidas.",
         "optionApply": "Com --expired: retira as licenças listadas (sem esta opção, --expired só as lista)"
+      },
+      "upgrade": {
+        "descriptionShort": "Abrir a página do portal para fazer upgrade do plano",
+        "description": "Abre a página de subscrição do portal, onde o proprietário da organização escolhe plano, licenças flutuantes e prazo. O plano ativa-se de imediato e segue-se uma fatura, a pagar por transferência bancária.",
+        "optionNoOpen": "Mostrar a ligação sem abrir um navegador",
+        "message": "Faça upgrade em {{url}}. O plano ativa-se de imediato; a fatura segue-se e vence em 14 dias."
       }
     },
     "notices": {

@@ -3575,6 +3575,12 @@
         "applyNeedsExpired": "--apply va usato con --expired.",
         "expiredListFailed": "Impossibile elencare i repository su {{place}} ({{error}}). Le licenze dei repository che si trovano lì restano.",
         "optionApply": "Con --expired: ritira le licenze elencate (senza questa opzione --expired si limita a elencarle)"
+      },
+      "upgrade": {
+        "descriptionShort": "Aprire la pagina del portale per fare l’upgrade del piano",
+        "description": "Apre la pagina Abbonamento del portale, dove il proprietario dell’organizzazione sceglie piano, licenze flottanti e durata. Il piano si attiva subito e segue una fattura, da pagare con bonifico bancario.",
+        "optionNoOpen": "Mostrare il link senza aprire un browser",
+        "message": "Faccia l’upgrade su {{url}}. Il piano si attiva subito; la fattura segue e scade tra 14 giorni."
       }
     },
     "notices": {

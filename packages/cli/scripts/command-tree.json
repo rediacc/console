@@ -8007,6 +8007,20 @@
           "subcommands": []
         },
         {
+          "name": "upgrade",
+          "descriptionKey": "commands.plan.upgrade.description",
+          "options": [
+            {
+              "flags": "--no-open",
+              "descriptionKey": "commands.plan.upgrade.optionNoOpen",
+              "mandatory": false,
+              "defaultValue": null
+            }
+          ],
+          "arguments": [],
+          "subcommands": []
+        },
+        {
           "name": "refresh",
           "descriptionKey": "commands.plan.refresh.description",
           "options": [

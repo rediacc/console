@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'b3a65578343554c1';
+export const CLI_CONTRACT_VERSION = '0789474f49f1c929';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "b3a65578343554c1",
+  "version": "0789474f49f1c929",
   "languages": [
     "ar",
     "de",
@@ -10784,6 +10784,45 @@ export const CLI_CONTRACT: CliContract = {
       "proxyCapable": true,
       "detachable": true,
       "machineOption": "machine",
+      "repoOption": null,
+      "machinePositional": null,
+      "repoPositional": null
+    },
+    {
+      "path": [
+        "plan",
+        "upgrade"
+      ],
+      "pathKey": "plan upgrade",
+      "domain": "plan",
+      "group": "TOOLS",
+      "plane": "other",
+      "descriptionKey": "commands.plan.upgrade.description",
+      "label": "Open the portal Subscription page, where the organization owner picks a plan, floating licences and a term. The plan switches on at once and an invoice follows, payable by bank transfer.",
+      "summaryKey": "commands.plan.upgrade.descriptionShort",
+      "summary": "Open the portal page to upgrade the plan",
+      "severity": "none",
+      "options": [
+        {
+          "flags": "--no-open",
+          "long": "no-open",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.plan.upgrade.optionNoOpen",
+          "label": "Print the link without opening a browser"
+        }
+      ],
+      "positionals": [],
+      "hasSubcommands": false,
+      "interactive": false,
+      "proxyCapable": false,
+      "proxyBlockedReason": "Local tooling that never reaches a machine, so there is nothing to proxy. Run it without --proxy.",
+      "proxyBlockedReasonKey": "commands.proxyBlocked.localTooling",
+      "detachable": false,
+      "machineOption": null,
       "repoOption": null,
       "machinePositional": null,
       "repoPositional": null

@@ -3575,6 +3575,12 @@
         "applyNeedsExpired": "--apply 需要与 --expired 一起使用。",
         "expiredListFailed": "无法列出 {{place}} 上的仓库({{error}})。那里的仓库的许可证予以保留。",
         "optionApply": "与 --expired 搭配:退还列出的许可证(不加此选项时 --expired 只列出)"
+      },
+      "upgrade": {
+        "descriptionShort": "打开门户页面以升级套餐",
+        "description": "打开门户的订阅页面，组织所有者在此选择套餐、浮动许可和期限。套餐立即生效，随后会开具发票，通过银行转账支付。",
+        "optionNoOpen": "只输出链接，不打开浏览器",
+        "message": "请在 {{url}} 升级。套餐立即生效；发票随后开具，14 天内到期。"
       }
     },
     "notices": {

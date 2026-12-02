@@ -3575,6 +3575,12 @@
         "applyNeedsExpired": "--apply는 --expired와 함께 사용합니다.",
         "expiredListFailed": "{{place}}의 리포지토리 목록을 읽지 못했습니다({{error}}). 그곳에 있는 리포지토리의 라이선스는 그대로 둡니다.",
         "optionApply": "--expired와 함께: 나열된 라이선스를 반납합니다(이 옵션이 없으면 --expired는 나열만 합니다)"
+      },
+      "upgrade": {
+        "descriptionShort": "요금제를 업그레이드하는 포털 페이지 열기",
+        "description": "조직 소유자가 요금제, 플로팅 라이선스, 기간을 고르는 포털의 구독 페이지를 엽니다. 요금제는 즉시 활성화되고, 이어서 계좌 이체로 결제하는 청구서가 발행됩니다.",
+        "optionNoOpen": "브라우저를 열지 않고 링크만 출력",
+        "message": "{{url}}에서 업그레이드하세요. 요금제는 즉시 활성화되며 청구서가 뒤따르고 납부 기한은 14일입니다."
       }
     },
     "notices": {

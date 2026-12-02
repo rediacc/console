@@ -3575,6 +3575,12 @@
         "applyNeedsExpired": "--apply gehört zu --expired.",
         "expiredListFailed": "Die Repositories auf {{place}} ließen sich nicht auflisten ({{error}}). Die Lizenzen der Repositories dort bleiben bestehen.",
         "optionApply": "Mit --expired: gibt die aufgelisteten Lizenzen zurück (ohne diese Option listet --expired sie nur auf)"
+      },
+      "upgrade": {
+        "descriptionShort": "Portalseite zum Upgrade des Tarifs öffnen",
+        "description": "Öffnet die Abonnementseite des Portals, auf der der Inhaber der Organisation Tarif, Floating-Lizenzen und Laufzeit wählt. Der Tarif wird sofort aktiv, danach folgt eine Rechnung zur Zahlung per Überweisung.",
+        "optionNoOpen": "Link ausgeben, ohne einen Browser zu öffnen",
+        "message": "Upgrade unter {{url}}. Der Tarif wird sofort aktiv; die Rechnung folgt und ist in 14 Tagen fällig."
       }
     },
     "notices": {

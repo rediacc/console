@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3584,
-    "sourceCommit": "3886893f96cb170eaa99b4125e873dee8d802bc9"
+    "keyCount": 3588,
+    "sourceCommit": "5b8ce974c2ec0b0b7e08a190f8eb2a3104ba2d0e"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -1569,6 +1569,10 @@
     "commands.plan.status.whereAbsent": "9586be0a",
     "commands.plan.status.whereDeleted": "eb3b4e33",
     "commands.plan.status.whereGone": "0c4349c4",
+    "commands.plan.upgrade.description": "abab33d6",
+    "commands.plan.upgrade.descriptionShort": "58541397",
+    "commands.plan.upgrade.message": "74e7804f",
+    "commands.plan.upgrade.optionNoOpen": "7f676562",
     "commands.preview.description": "ff9f4fc0",
     "commands.preview.descriptionShort": "dddf8328",
     "commands.preview.leave.description": "d0ed2fc6",

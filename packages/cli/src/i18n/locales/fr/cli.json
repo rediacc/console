@@ -3575,6 +3575,12 @@
         "applyNeedsExpired": "--apply s'utilise avec --expired.",
         "expiredListFailed": "Impossible de lister les dépôts de {{place}} ({{error}}). Les licences des dépôts qui s'y trouvent sont conservées.",
         "optionApply": "Avec --expired : retire les licences listées (sans cette option, --expired se contente de les lister)"
+      },
+      "upgrade": {
+        "descriptionShort": "Ouvrir la page du portail pour changer d’offre",
+        "description": "Ouvre la page Abonnement du portail, où le propriétaire de l’organisation choisit l’offre, les licences flottantes et la durée. L’offre est activée immédiatement et une facture suit, payable par virement bancaire.",
+        "optionNoOpen": "Afficher le lien sans ouvrir de navigateur",
+        "message": "Passez à l’offre sur {{url}}. L’offre est activée immédiatement ; la facture suit et arrive à échéance sous 14 jours."
       }
     },
     "notices": {
