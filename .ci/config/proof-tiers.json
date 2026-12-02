@@ -298,7 +298,7 @@
             "private/renet/pkg/functions/commands/kube*.go",
             "private/renet/pkg/reporuntime/kube*.go",
             "private/renet/pkg/nodeteardown/**",
-        "private/renet/pkg/router/**"
+            "private/renet/pkg/router/**"
           ],
           "legs": [
             {

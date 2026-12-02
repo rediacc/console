@@ -459,6 +459,16 @@ export function quickSelectSelftest(
         failOpen: false,
       }
     );
+    // K8 (review 6f1df5d5.2): a nested workspace lockfile touches exactly the gates whose paths or leaves reach its directory.
+    check(
+      pick(['g/package-lock.json']).join() === 'slow:touched,slow:untouched' &&
+        pick(['other/package-lock.json']).join() === 'slow:untouched',
+      'a nested lockfile must select the gates whose leaf files (g/) or paths (other/) reach its directory, and only those'
+    );
+    check(
+      pick(['zz/package-lock.json']).length === 0,
+      'CONTROL: a nested lockfile no paths glob and no leaf reaches selects no path-scoped slow gate'
+    );
     check(
       globalNamed.length === 1,
       'a change inside GLOBAL_INPUTS must select a lists-scoped gate with no paths, under --narrow too'

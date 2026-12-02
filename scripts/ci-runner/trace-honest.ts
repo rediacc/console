@@ -1190,6 +1190,16 @@ async function selftest(): Promise<number> {
       .length === 0,
     'CONTROL: declared reads, a global input and nothing else pass'
   );
+  // K8 (review 6f1df5d5.3): a nested lockfile is declared only when the globs or the leaf closure reach its directory.
+  check(
+    traceFindings(entry, attr(['z/p/package-lock.json']), 0, new Set()).length === 1,
+    'CONTROL: a nested lockfile no declared glob and no leaf reaches is a finding'
+  );
+  check(
+    traceFindings(entry, attr(['z/p/package-lock.json', 'z/p/run.js']), 0, new Set(['z/p/run.js']))
+      .length === 0,
+    'a nested lockfile under a leaf file of the closure is declared'
+  );
   // input-hash.ts lists the root `package-lock.json` beside `**/package-lock.json`, so the root lockfile is a global input too.
   check(
     traceFindings(entry, attr(['package-lock.json']), 0, new Set()).length === 0,

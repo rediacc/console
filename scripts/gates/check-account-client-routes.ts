@@ -132,6 +132,8 @@ function unwrap(n: Node): Node {
 /** The module's const bindings and same-module functions whose value is a path expression. */
 interface Bindings {
   consts: Map<string, Node>;
+  /** Names declared more than once in the module (a const twice, or a const and a parameter): the file-wide `consts` map cannot say which one a request argument means, so such a name never resolves. */
+  ambiguous: ReadonlySet<string>;
   fns: Map<string, { params: Set<string>; body: Node }>;
 }
 
@@ -157,9 +159,20 @@ function paramNames(fn: Node): Set<string> {
 function bindingsOf(ast: Node): Bindings {
   const consts = new Map<string, Node>();
   const fns = new Map<string, { params: Set<string>; body: Node }>();
+  const declared = new Map<string, number>();
+  const declare = (name: string | undefined) => {
+    if (name) declared.set(name, (declared.get(name) ?? 0) + 1);
+  };
   walk(ast, (n) => {
+    if (
+      n.type === 'FunctionDeclaration' ||
+      n.type === 'FunctionExpression' ||
+      n.type === 'ArrowFunctionExpression'
+    )
+      for (const p of paramNames(n)) declare(p);
     if (n.type === 'VariableDeclarator') {
       const name = nameOf(child(n, 'id'));
+      declare(name);
       const init = child(n, 'init');
       if (!name || !init) return true;
       const value = unwrap(init);
@@ -174,7 +187,8 @@ function bindingsOf(ast: Node): Bindings {
     }
     return true;
   });
-  return { consts, fns };
+  const ambiguous = new Set([...declared].filter(([, n]) => n > 1).map(([name]) => name));
+  return { consts, ambiguous, fns };
 }
 
 /** The path text of an expression (dynamic parts as DYN), or null when it is not a path expression. */
@@ -210,7 +224,7 @@ export function evalPath(
   }
   if (n.type === 'Identifier') {
     const name = nameOf(n);
-    if (!name || dynamic.has(name)) return null;
+    if (!name || dynamic.has(name) || b.ambiguous.has(name)) return null;
     const bound = b.consts.get(name);
     return bound ? again(bound) : null;
   }
@@ -498,6 +512,23 @@ function controls(): ControlCase[] {
         !pathMatches('/a/b/c', '/a/:id') &&
         pathMatches('/a/b?x=1', '/a/:id'),
     },
+    {
+      name: 'a parameter that shares its name with a module const is unresolved, never the const',
+      ok:
+        scanSource(
+          'shadow.ts',
+          "import { api } from '../../api/client';\nconst p = '/console/runs';\nexport const f = (p: string) => api.get(p);"
+        )[0]?.path === null,
+    },
+    {
+      name: 'CONTROL: the same const used under its own name still resolves',
+      ok:
+        scanSource(
+          'unshadowed.ts',
+          "import { api } from '../../api/client';\nconst RUNS = '/console/runs';\nexport const f = (q: string) => api.get(RUNS + q);"
+        )[0]?.path === `/account/api/v1/console/runs${DYN}`,
+    },
+    // The listed-file controls also build a `kind` case for baselines that carry a kind field; this baseline has none, so that case is dropped on purpose.
     ...listedFileControls(
       readBaseline,
       (over) => ({ file: 'f.ts', method: 'GET', path: '/x', ...over }),

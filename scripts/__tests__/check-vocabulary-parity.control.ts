@@ -101,7 +101,9 @@ function fixtureFiles(): { console: string[]; submodules: Map<string, string[]> 
     const one = all.find(
       (f) => isExcluded(f, [x]) && fs.lstatSync(path.join(REPO_ROOT, f)).isFile()
     );
-    if (one) out.add(one);
+    // A dead prefix is red in the gate, so a fixture that cannot hold a sample of it cannot be the clean baseline.
+    if (!one) throw new Error(`no tracked file under the excluded prefix ${x.prefix}`);
+    out.add(one);
   }
   const submodules = new Map<string, string[]>();
   for (const sm of SUBMODULE_ROOTS) {
@@ -207,13 +209,39 @@ async function main(): Promise<void> {
   const files = fixtureFiles();
   const roots: string[] = [];
   try {
-    const [clean, nav, doc, contract, stale] = Array.from({ length: 5 }, () => fixture(files));
-    roots.push(clean, nav, doc, contract, stale);
+    const [clean, nav, doc, contract, stale, ignored, dead] = Array.from({ length: 7 }, () =>
+      fixture(files)
+    );
+    roots.push(clean, nav, doc, contract, stale, ignored, dead);
+
+    // An EXCLUDED console entry: a retired command planted in its sample file is ignored (green), and the same entry
+    // with its sample file gone is a dead prefix (red). Together with the doc plant, which is red for the same text
+    // outside EXCLUDED, they pin both halves of what EXCLUDED means.
+    const excludedEntry = EXCLUDED.find(
+      (e) => !SUBMODULE_ROOTS.some((sm) => e.prefix.startsWith(`${sm}/`))
+    );
+    const excludedFile = excludedEntry
+      ? tracked(REPO_ROOT).find(
+          (f) =>
+            isExcluded(f, [excludedEntry]) &&
+            fs.lstatSync(path.join(REPO_ROOT, f)).isFile() &&
+            files.console.includes(f)
+        )
+      : undefined;
+    if (excludedFile) {
+      // tree-write: safe ignored is a fixture root; every fixture root is a mkdtemp directory fixture() made under os.tmpdir()
+      fs.appendFileSync(
+        path.join(ignored, excludedFile),
+        '\n# Probe\n\n```bash\nrdc subscription login\n```\n'
+      );
+      git(ignored, 'add', '--', excludedFile);
+      git(dead, 'rm', '-q', '-f', '--', excludedFile);
+    }
 
     plant(
       path.join(nav, NAV_REL),
-      "item('dashboard', `${A}/dashboard`, LayoutDashboard),",
-      "item('dashboard', `${A}/dashboard`, LayoutDashboard),\n        item('zzPlantedProbe', `${A}/zz-planted-probe`, Server),"
+      "item('dashboard', `${A}/dashboard`, Boxes, {}, 'nav:item.inventory'),",
+      "item('dashboard', `${A}/dashboard`, Boxes, {}, 'nav:item.inventory'),\n        item('zzPlantedProbe', `${A}/zz-planted-probe`, Server),"
     );
 
     const probe = 'docs/zz-planted-probe.md';
@@ -255,12 +283,17 @@ async function main(): Promise<void> {
       );
     }
 
-    const [base, r1, r2, r3, r4] = await Promise.all([
+    // The tree-write pragmas in the gate exempt writeBaseline only under --write-baseline: a plain run, even a red one, must leave the debt file and the gate's own DEBT_CEILING line alone.
+    const staleDebtBefore = fs.readFileSync(path.join(stale, DEBT_REL), 'utf8');
+    const gateSourceBefore = fs.readFileSync(path.join(REPO_ROOT, GATE), 'utf8');
+    const [base, r1, r2, r3, r4, r5, r6] = await Promise.all([
       gate(clean),
       gate(nav),
       gate(doc),
       gate(contract),
       gate(stale),
+      gate(ignored),
+      gate(dead),
     ]);
     check(
       'CONTROL OF THE CONTROL: the gate passes on the unplanted fixture',
@@ -282,6 +315,12 @@ async function main(): Promise<void> {
       r3.rc === 1 && r3.out.includes('a command at `rdc subscription login`, a reserved path'),
       r3
     );
+    check(
+      'CONTROL: a plain gate run (no --write-baseline), red or green, writes neither the debt file nor DEBT_CEILING',
+      fs.readFileSync(path.join(stale, DEBT_REL), 'utf8') === staleDebtBefore &&
+        fs.readFileSync(path.join(REPO_ROOT, GATE), 'utf8') === gateSourceBefore,
+      r4
+    );
     if (target)
       check(
         'PLANT: a debt-listed file whose hits were renamed is STALE until drained',
@@ -291,6 +330,22 @@ async function main(): Promise<void> {
     else
       console.log(
         '  (no console file in the debt file: the STALE plant has nothing to rename; its pure control still runs)'
+      );
+    if (excludedFile && excludedEntry) {
+      check(
+        'CONTROL: a retired command inside an EXCLUDED file is ignored (the doc plant above is red for the same text outside EXCLUDED)',
+        r5.rc === 0 && r5.out.includes('vocabulary parity:'),
+        r5
+      );
+      check(
+        'PLANT: an EXCLUDED prefix whose files are gone is red and named',
+        r6.rc === 1 &&
+          r6.out.includes(`excluded prefix \`${excludedEntry.prefix}\` matches no file`),
+        r6
+      );
+    } else
+      console.log(
+        '  (no console EXCLUDED entry with a tracked sample: the two EXCLUDED controls have nothing to run)'
       );
   } finally {
     // tree-write: safe roots holds only fixture() results; every fixture root is a mkdtemp directory fixture() made under os.tmpdir()

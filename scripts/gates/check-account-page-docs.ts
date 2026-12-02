@@ -261,7 +261,7 @@ export function rendersLinkUnconditionally(
   return conditional ? 'conditional' : 'ok';
 }
 
-/** A page header, or a page with its own header (AiChat) that draws the pill itself with <PageDocsLink />. */
+/** A page header, or a page with its own header (AiChat) that draws the pill itself with <PageDocsLink />. The match is file-wide: a <PageDocsLink /> inside a child component's markup in the same file counts too, so it proves the file draws a pill, not whose header it sits in. */
 const rendersPageHeader = (src: string | null): boolean =>
   src !== null && /<(?:PageHeader|PageDocsLink)\b/.test(src);
 

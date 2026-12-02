@@ -61,4 +61,4 @@ PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage repro --region <r> --finger
 
 ### 5. Land what it wrote
 
-The drafted plans, the refreshed snapshot and any ticks follow the session's commit rules. `--dry-run` on either verb decides the same and writes no verdict, cursor, order, plan or worklist item.
+The drafted plans, the refreshed snapshot and any ticks follow the session's commit rules. `--dry-run` on either verb decides the same and writes no verdict, cursor, order, plan, snapshot or worklist item.

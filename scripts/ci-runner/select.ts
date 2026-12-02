@@ -65,6 +65,8 @@ export interface PathScopedSpec {
   readonly names?: readonly string[];
   /** Refs whose commit the gate reads (GateSpec.refs). */
   readonly refs?: readonly string[];
+  /** The gate's leaf closure (GateSpec.leaves): input-hash.ts and quick-select.ts count a leaf under a lockfile's directory as reaching it. */
+  readonly leaves?: readonly string[];
 }
 
 /** One tracked entry of a listing: its mode and path, enough to build `list` and `name` lines. */
@@ -206,7 +208,9 @@ export function selectChanged<T extends PathScopedSpec>(
   // K8: a nested workspace lockfile reached by the gate's paths (input-hash.ts lockfileReachedBy) is in its hash, so a change to it selects the gate.
   const byPaths = (s: PathScopedSpec): boolean =>
     s.paths !== undefined &&
-    changeSet.files.some((f) => matches(f, s.paths ?? []) || lockfileReachedBy(f, s.paths ?? []));
+    changeSet.files.some(
+      (f) => matches(f, s.paths ?? []) || lockfileReachedBy(f, s.paths ?? [], s.leaves ?? [])
+    );
   // THE GLOBAL INPUTS SELECT EVERY SCOPED GATE, because input-hash.ts hashes them into every scoped gate's inputs and path-trace.ts drops a read inside them for exactly that reason. Selection that honoured only `paths` dropped a gate the hash said was touched: after 9a66691457 traced check:ci-test-gate-wiring, its read of scripts/ci-runner/manifest.ts was dropped as global, and a manifest.ts change no longer selected the gate that judges manifest.ts (review 9a666914.1).
   const globalTouched = changeSet.files.some((f) => matches(f, GLOBAL_INPUTS));
   // A ref may move with any change; it never scopes a gate, so it only widens one that paths or names already scope.
@@ -275,6 +279,8 @@ export function selectSelftest(matches: (file: string, globs: readonly string[])
     { id: 'g:refs', paths: ['docs/**'], refs: ['HEAD'] },
     { id: 'g:refsonly', refs: ['HEAD'] },
     { id: 'g:whole' },
+    { id: 'g:lockpaths', paths: ['workers/demo/src/**'] },
+    { id: 'g:lockleaf', paths: ['docs/**'], leaves: ['workers/leafy/scripts/x.js'] },
   ];
   const pick = (c: ChangeSet): string[] => selectChanged(specs, c, matches).chosen.map((s) => s.id);
 
@@ -369,6 +375,17 @@ export function selectSelftest(matches: (file: string, globs: readonly string[])
   check(
     !pick(cs(['scripts/gates/x.ts'], base)).includes('g:paths'),
     "CONTROL: a change outside GLOBAL_INPUTS and outside a gate's paths still leaves that gate unselected"
+  );
+  // K8 (review 6f1df5d5.1/.2): a nested workspace lockfile selects the gates whose paths or leaves reach its directory, and only those.
+  const lockPick = pick(cs(['workers/demo/package-lock.json'], base));
+  check(
+    lockPick.includes('g:lockpaths') && !lockPick.includes('g:lockleaf'),
+    `a nested lockfile selects the gate whose paths reach it and not the one whose leaves are elsewhere, got ${lockPick.join(',')}`
+  );
+  const leafPick = pick(cs(['workers/leafy/package-lock.json'], base));
+  check(
+    leafPick.includes('g:lockleaf') && !leafPick.includes('g:lockpaths'),
+    `a nested lockfile under a gate's leaf file selects that gate (the hash counts leaves), got ${leafPick.join(',')}`
   );
   const shape = selectChanged(specs, cs(['cfg/b.json'], [...base, ent('cfg/b.json')]), matches);
   check(
