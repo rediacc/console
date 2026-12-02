@@ -1713,7 +1713,7 @@ CLI_TICK_COMMIT_REF_DETAIL = {
     # A probe that failed is named, never read as `not landed` and never as a pass (R20261123.6).
     "probe": " commit:%s could not be checked, so the reference is not accepted.",
     # `commit:` typed with nothing after it (R20261202.4): named, so a retry supplies the sha and not another guess.
-    "empty": " %s names no hex sha after it (7 to 40 hex characters).",
+    "empty": " %s names no sha of 7 to 40 hex characters right after it.",
 }
 
 
@@ -1782,12 +1782,14 @@ def _plan_sig_named(root, before, tok):
                 plan = fh.read()
         except OSError:
             continue
-        return any(b[3] == tok for b in (*PR.open_boxes(plan), *PR.done_boxes(plan)))
+        # The sig may live in any copy (a later folder holds the plan once it moved); an earlier same-named copy without it does not decide (review 397f3130.2).
+        if any(b[3] == tok for b in (*PR.open_boxes(plan), *PR.done_boxes(plan))):
+            return True
     return False
 
 
 def _bare_sha_problem(root, text, known_ids=()):
-    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated. ("missing", "") when no token qualifies. A real plan box sig after `.md#`, a `#<id>` naming an item in `known_ids`, and an all-digit run are not sha candidates. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim."""
+    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated. ("missing", "") when no token qualifies. A real plan box sig after `.md#`, a `#<id>` naming an item in `known_ids`, and an all-digit run are not sha candidates. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim. Every distinct token costs one landed-probe per repository, uncapped on purpose (review 77dddc25.2): tick evidence is a line or two, and a cap would leave the tokens past it unread. A token with no digit that names no commit is read as a word and skipped."""
     import wl_git
 
     cands = []
@@ -1810,6 +1812,7 @@ def _bare_sha_problem(root, text, known_ids=()):
         if os.path.exists(os.path.join(str(root), p, ".git"))
     ]
     branch = (_local_landing_record(root) or {}).get("branch", "")
+    landed_any = False
     for sha in cands:
         probe = None
         found = False
@@ -1820,8 +1823,17 @@ def _bare_sha_problem(root, text, known_ids=()):
                 break
             if why:
                 probe = probe or ("probe", "%s: %s" % (sha, why))
-        if not found:
-            return probe or ("unresolved", sha)
+        if found:
+            landed_any = True
+        elif probe:
+            return probe
+        elif not any(c.isdigit() for c in sha):
+            # A token of only a-f letters ("defaced", "effaced") is as likely a word as a sha: refused only when no landed token backs the line, never on its own beside one (review 77dddc25.3).
+            continue
+        else:
+            return ("unresolved", sha)
+    if not landed_any:
+        return ("missing", "")
     return None
 
 

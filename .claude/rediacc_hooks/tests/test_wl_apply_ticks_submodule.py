@@ -219,3 +219,25 @@ def test_an_accept_gate_npm_run_ci_never_reaches_is_dropped_not_fatal(wl):
     text = plan_text(wl)
     assert "commit:%s" % landed[:12] in text, text
     assert "gate:check:fixture-gate" not in text, text
+
+
+def test_repo_colon_sha_commit_resolves_in_the_named_submodule(wl):
+    """A writer's `private/acct:<sha>` (and `acct:<sha>`) resolves in that repository and cites the console gitlink commit; a wrong repo prefix stays unknown."""
+    sig = seed(wl)
+    seed_submodule(wl)
+    wl.git("branch", "-M", "main")
+    lease, landed = lease_then_land(
+        wl, lambda *a: sgit(wl, *a), wl.proj / SUB / "src" / "feature.ts"
+    )
+    wl.git("add", SUB)
+    wl.git("commit", "-qm", "feat(submodules): bump acct")
+    bump = wl.git("rev-parse", "HEAD").stdout.strip()
+    assert PB.landing_of(wl.proj, "%s:%s" % (SUB, lease[:10])) == (SUB, landed)
+    assert PB.landing_of(wl.proj, "acct:%s" % lease[:10]) == (SUB, landed)
+    assert PB.landing_of(wl.proj, "private/other:%s" % lease[:10]) == (None, None)
+    row = queue(wl, sig, "a00000000000000c7", commits="%s:%s" % (SUB, lease[:10]))
+    verdict, detail, picks = PB.readiness(wl.proj, row)
+    assert (verdict, picks) == ("ready", [(SUB, landed)]), (verdict, detail)
+    got = wl.cli("--apply-ticks", ME, "--write")
+    assert got.rc == 0, (got.out, got.err)
+    assert "commit:%s" % bump[:12] in plan_text(wl)

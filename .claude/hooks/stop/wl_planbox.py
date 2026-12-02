@@ -845,9 +845,16 @@ def _repos(root):
 def landing_of(root, sha):
     """`(key, landed sha)` when lease commit `sha` is reachable from HEAD in the console or a submodule (itself an ancestor, or named by a `-x` line), `(key, None)` when its repo knows it but HEAD holds no landing, `(None, None)` when no repo knows it, and `("?", None)` when git could not answer."""
     s = (sha or "").strip().lower()
+    # A writer may cite `<repo>:<sha>` (`private/account:40e87cfd`, or `account:40e87cfd`): the prefix names the one repository to ask.
+    only = None
+    if ":" in s:
+        only, _sep, s = s.rpartition(":")
+        only = only.strip("/")
     if not _HEX_ARG_RE.match(s):
         return None, None
     for key, path in _repos(root):
+        if only is not None and only not in (key, key.rpartition("/")[2]):
+            continue
         known = _git(path, "rev-parse", "--verify", "--quiet", s + "^{commit}")
         if known is None:
             return "?", None

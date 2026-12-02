@@ -517,6 +517,9 @@ def test_r4_inverse_a_fabricated_bare_token_is_refused(wl):
     item = added(wl)
     got = wl.cli("--tick", wlfix.ME, item, "landed 0123456789ab; gates rc=0")
     assert got.rc != 0, got.out[:300]
+    # Review 8677b503.3: refused as unresolved by name, not for some other reason.
+    assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
+    assert last_refusal(wl)["why"] == "no-commit-ref"
     assert state_of(wl, item) == "open"
 
 
@@ -525,7 +528,7 @@ def test_r4_an_empty_commit_ref_is_named(wl):
     item = added(wl)
     got = wl.cli("--tick", wlfix.ME, item, "CF token id 22fe248d rotated, rc=0 commit:")
     assert got.rc != 0, got.out[:300]
-    assert "names no hex sha after it" in got.err, got.err[:400]
+    assert "names no sha of 7 to 40 hex characters" in got.err, got.err[:400]
     assert state_of(wl, item) == "open"
 
 
@@ -534,7 +537,10 @@ def test_r4_control_a_bare_sha_beside_a_commit_ref_is_not_consulted(wl):
     wl.reg_repo()
     item = added(wl)
     got = wl.cli("--tick", wlfix.ME, item, "commit:%s id 22fe248d rc=0" % head(wl.proj)[:10])
+    # 22fe248d names no commit, so a read of it would refuse: the tick passing shows it stayed unread (review 8677b503.2).
     assert got.rc == 0, got.err[:400]
+    assert "22fe248d" not in got.err, got.err[:400]
+    assert state_of(wl, item) == "closed"
 
 
 def test_r4_inverse_a_real_landed_sha_beside_a_fabricated_token_is_refused(wl):
@@ -587,6 +593,7 @@ def test_r4_inverse_a_hash_hex_that_is_no_item_id_is_probed(wl):
     item = added(wl)
     got = wl.cli("--tick", wlfix.ME, item, "landed %s #deadbee1 rc=0" % head(wl.proj)[:12])
     assert got.rc != 0, got.out[:300]
+    assert "deadbee1 is not a commit reachable" in got.err, got.err[:400]
 
 
 def test_r4_inverse_a_fabricated_hex_after_md_hash_is_probed(wl):
@@ -607,3 +614,66 @@ def test_r4_inverse_an_unknown_8_hex_sig_after_md_hash_is_probed(wl):
     _plant_plan(wl)
     got = wl.cli("--tick", wlfix.ME, item, "landed %s PLAN-x.md#deadbee1 rc=0" % head(wl.proj)[:12])
     assert got.rc != 0, got.out[:300]
+
+
+def test_r4_a_sig_of_a_done_box_is_not_a_sha_candidate(wl):
+    """Review 397f3130.1: the done-box half of `_plan_sig_named`."""
+    wl.reg_repo()
+    item = added(wl)
+    sig = _plant_plan(wl)
+    plan = wl.proj / "agent" / "plans" / "PLAN-x.md"
+    plan.write_text(plan.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
+    assert not wlfix.import_wl("wl_planrec").open_boxes(plan.read_text(encoding="utf-8"))
+    text = "landed %s, box PLAN-x.md#%s rc=0" % (head(wl.proj)[:12], sig)
+    got = wl.cli("--tick", wlfix.ME, item, text)
+    assert got.rc == 0, got.err[:400]
+
+
+def test_r4_a_same_named_earlier_plan_copy_without_the_sig_does_not_decide(wl):
+    """Review 397f3130.2: the sig lives in the `plans` copy while the earlier-searched `_done` copy lacks it."""
+    wl.reg_repo()
+    sig = _plant_plan(wl)
+    plans = wl.proj / "agent" / "plans"
+    done = plans / "_done"
+    done.mkdir(parents=True, exist_ok=True)
+    (done / "PLAN-x.md").write_text("# PLAN-x\n\nnothing here\n", encoding="utf-8")
+    cli = wlfix.import_wl("wl_cli")
+    assert cli._plan_sig_named(wl.proj, "PLAN-x.md#", sig)
+    assert not cli._plan_sig_named(wl.proj, "PLAN-x.md#", "0123abcd")
+
+
+def test_r4_a_letters_only_word_beside_a_landed_sha_is_not_a_claim(wl):
+    """Review 77dddc25.3: `defaced` reads as a hex token and must not refuse a line a landed sha backs."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s; defaced effaced rc=0" % head(wl.proj)[:12])
+    assert got.rc == 0, got.err[:400]
+
+
+def test_r4_inverse_a_letters_only_word_alone_is_no_commit_ref(wl):
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "the label was defaced rc=0")
+    assert got.rc != 0, got.out[:300]
+    assert state_of(wl, item) == "open"
+
+
+def test_r4_inverse_a_fabricated_token_among_many_is_named(wl):
+    """Review 77dddc25.2: the uncapped probe reads every token, so the one fabricated token past the first dozen is still named."""
+    wl.reg_repo()
+    item = added(wl)
+    real = head(wl.proj)
+    many = " ".join(real[: 7 + i] for i in range(20))
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s 0123456789ab rc=0" % many)
+    assert got.rc != 0, got.out[:300]
+    assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
+
+
+def test_r4_an_overlong_hex_run_after_commit_colon_is_named_as_no_valid_sha(wl):
+    """Review 8677b503.4: 41 hex characters is not `no hex`, and the message no longer says so."""
+    wl.reg_repo()
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "rc=0 commit:%s" % ("a1" * 21))
+    assert got.rc != 0, got.out[:300]
+    assert "no hex sha" not in got.err, got.err[:400]
+    assert "7 to 40 hex characters" in got.err, got.err[:400]
