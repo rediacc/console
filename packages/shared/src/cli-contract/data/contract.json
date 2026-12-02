@@ -1,5 +1,5 @@
 {
-  "version": "1347ae7db52caf1a",
+  "version": "f7e34db9b223cbbe",
   "languages": [
     "ar",
     "de",
@@ -50,7 +50,10 @@
         }
       ],
       "hasSubcommands": false,
-      "mcpExcludeReason": "The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.",
+      "destructive": false,
+      "idempotent": true,
+      "timeout": "read",
+      "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -114,7 +117,10 @@
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
-      "mcpExcludeReason": "The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.",
+      "destructive": false,
+      "idempotent": true,
+      "timeout": "read",
+      "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -150,7 +156,10 @@
         }
       ],
       "hasSubcommands": false,
-      "mcpExcludeReason": "The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.",
+      "destructive": false,
+      "idempotent": true,
+      "timeout": "read",
+      "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,

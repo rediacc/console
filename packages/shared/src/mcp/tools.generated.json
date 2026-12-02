@@ -2,6 +2,85 @@
   "schema": 1,
   "tools": [
     {
+      "name": "advisory_check",
+      "command": "advisory check",
+      "description": "Run an advisory's probe spec over every running container of the named repositories (every repository of the config when none is named) and print one verdict per container: exposed, vulnerable-unreachable, unaffected or unknown. The advisory's signature is verified before any probe runs. Versions are read from the package database first, so a backported distribution build reads as fixed, then from the image environment, then from the binary. No model is called, and an answer the probes cannot read is unknown, never unaffected. Exits 1 when a repository could not be read.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "advisory-id": {
+            "type": "string",
+            "description": "Advisory id (RDC-<year>-<number>)"
+          },
+          "repo-ref": {
+            "type": "string",
+            "description": "Repositories to check (default: every repository of the config)"
+          }
+        },
+        "required": ["advisory-id"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "read",
+      "attachWindow": false
+    },
+    {
+      "name": "advisory_list",
+      "command": "advisory list",
+      "description": "List the curated advisories of the account server's signed feed and of the feed files imported with rdc advisory import. Each entry is verified under the shipped signing keys; an entry that does not verify is reported on stderr and left out. A feed that cannot be reached is reported, and the imported advisories still answer.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "read",
+      "attachWindow": false
+    },
+    {
+      "name": "advisory_show",
+      "command": "advisory show",
+      "description": "Show one curated advisory: severity, the KEV flag, source ids, components, the probe spec and its publication. The advisory is verified under the shipped signing keys first.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "advisory-id": {
+            "type": "string",
+            "description": "Advisory id (RDC-<year>-<number>)"
+          }
+        },
+        "required": ["advisory-id"],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "destructiveHint": false,
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "surface": "proxy",
+      "localBasis": null,
+      "localReason": null,
+      "timeoutClass": "read",
+      "attachWindow": false
+    },
+    {
       "name": "backup_browse",
       "command": "backup browse",
       "description": "List the files a repository contains. By default this is a local read-only walk of the repository image: no account server and no network. An encrypted repository must be mounted, or have its keyfile deployed, before it can be opened; browse says so rather than listing nothing. With --at <time|snapshot>, it lists the file listing stored with a chunk-store snapshot instead, without restoring it. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",

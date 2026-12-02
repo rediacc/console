@@ -827,18 +827,28 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       'Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.',
   },
 
-  // Curated advisories (PLAN-ai-security-fixes-mobile CL1).
+  // Curated advisories (PLAN-ai-security-fixes-mobile CL1). The three read verbs are assistant tools: the chat answers "which advisories apply, and is this repository exposed" from their output (Design F8 runs `advisory check` in an unlocked session), and none of them changes a machine, a repository or the advisory store. `advisory import` stays out (below).
   'advisory list': {
-    mcpExcludeReason:
-      'The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.',
+    mcpSurface: PROXY,
+    mcp: { destructive: false, idempotent: true, timeout: 'read' },
   },
   'advisory show': {
-    mcpExcludeReason:
-      'The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.',
+    mcpSurface: PROXY,
+    mcp: {
+      destructive: false,
+      idempotent: true,
+      timeout: 'read',
+      requiredArgs: ['advisory-id'],
+    },
   },
   'advisory check': {
-    mcpExcludeReason:
-      'The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.',
+    mcpSurface: PROXY,
+    mcp: {
+      destructive: false,
+      idempotent: true,
+      timeout: 'read',
+      requiredArgs: ['advisory-id'],
+    },
   },
   // Stack labels (PLAN-ai-security-fixes-mobile SL2).
   'stack propose': {

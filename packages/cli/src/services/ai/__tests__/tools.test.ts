@@ -167,6 +167,39 @@ describe('the tool set', () => {
   });
 });
 
+describe('the advisory tools (rdc feedback bench fbd7bb1d568c)', () => {
+  it('offers the read-only advisory verbs and keeps the feed import out', () => {
+    const names = Object.keys(buildAiTools(contextOf({ run: recorder().run })));
+    expect(names).toEqual(
+      expect.arrayContaining(['advisory_list', 'advisory_show', 'advisory_check'])
+    );
+    expect(names).not.toContain('advisory_import');
+    for (const name of ['advisory_list', 'advisory_show', 'advisory_check']) {
+      expect(spec(name).annotations.readOnlyHint).toBe(true);
+    }
+  });
+
+  it('runs advisory_show and advisory_check through the executor path with no approval card', async () => {
+    const { runs, run } = recorder();
+    const ctx = contextOf({ run });
+    const show = await runAiTool(
+      ctx,
+      spec('advisory_show'),
+      { 'advisory-id': 'RDC-2026-0001' },
+      CALL
+    );
+    expect(show.status).toBe('ok');
+    const check = await runAiTool(
+      ctx,
+      spec('advisory_check'),
+      { 'advisory-id': 'RDC-2026-0001', 'repo-ref': 'shop' },
+      CALL
+    );
+    expect(check.status).toBe('ok');
+    expect(runs.map((r) => r.prepared.entry.pathKey)).toEqual(['advisory show', 'advisory check']);
+  });
+});
+
 describe('a grand-repo mutation by the agent', () => {
   it('is refused without a grant, and nothing is dispatched', async () => {
     const { runs, run } = recorder();

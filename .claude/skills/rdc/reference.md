@@ -2408,19 +2408,19 @@ Set the forensic capture level of a repository through the forensics_level funct
 
 List the curated advisories of the account server's signed feed and of the feed files imported with rdc advisory import. Each entry is verified under the shipped signing keys; an entry that does not verify is reported on stderr and left out. A feed that cannot be reached is reported, and the imported advisories still answer.
 
-> MCP excluded: The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.
+> MCP tool
 
 ### rdc advisory show <advisory-id>
 
 Show one curated advisory: severity, the KEV flag, source ids, components, the probe spec and its publication. The advisory is verified under the shipped signing keys first.
 
-> MCP excluded: The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.
+> MCP tool
 
 ### rdc advisory check <advisory-id> [repo-ref]
 
 Run an advisory's probe spec over every running container of the named repositories (every repository of the config when none is named) and print one verdict per container: exposed, vulnerable-unreachable, unaffected or unknown. The advisory's signature is verified before any probe runs. Versions are read from the package database first, so a backported distribution build reads as fixed, then from the image environment, then from the binary. No model is called, and an answer the probes cannot read is unknown, never unaffected. Exits 1 when a repository could not be read.
 
-> MCP excluded: The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.
+> MCP tool
 
 ### rdc advisory import <file>
 

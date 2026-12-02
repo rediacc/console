@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '1347ae7db52caf1a';
+export const CLI_CONTRACT_VERSION = 'f7e34db9b223cbbe';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "1347ae7db52caf1a",
+  "version": "f7e34db9b223cbbe",
   "languages": [
     "ar",
     "de",
@@ -58,7 +58,10 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "mcpExcludeReason": "The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.",
+      "destructive": false,
+      "idempotent": true,
+      "timeout": "read",
+      "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -122,7 +125,10 @@ export const CLI_CONTRACT: CliContract = {
       "options": [],
       "positionals": [],
       "hasSubcommands": false,
-      "mcpExcludeReason": "The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.",
+      "destructive": false,
+      "idempotent": true,
+      "timeout": "read",
+      "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
@@ -158,7 +164,10 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
-      "mcpExcludeReason": "The advisory case flow (PLAN-ai-security-fixes-mobile AD6) reaches these verbs through the executor dispatch, not through MCP; an assistant tool for them waits for that flow.",
+      "destructive": false,
+      "idempotent": true,
+      "timeout": "read",
+      "timeoutMs": 120000,
       "interactive": false,
       "proxyCapable": true,
       "detachable": false,
