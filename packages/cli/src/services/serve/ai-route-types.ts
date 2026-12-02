@@ -7,6 +7,7 @@ import type { LanguageModel } from 'ai';
 import { z } from 'zod';
 import type { AiApprovals } from '../ai/approvals.js';
 import type { AiConversationStore } from '../ai/autonomy.js';
+import type { AiForms } from '../ai/form-ledger.js';
 import type { JudgeInput, JudgeVerdict } from '../ai/judge.js';
 import type { ProviderModelOptions } from '../ai/provider.js';
 import type { AiTranscripts, TranscriptKey } from '../ai/recorder.js';
@@ -139,6 +140,8 @@ export interface AiRouteDeps {
   modes: AiConversationModes;
   approvals: AiApprovals;
   chat?: AiChatDeps;
+  /** The form cards' tokens and secret handles (form-ledger.ts); a fresh RAM ledger when absent. */
+  forms?: AiForms;
 }
 
 /** Refusal codes of the chat, test and transcription routes. */

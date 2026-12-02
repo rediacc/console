@@ -3,6 +3,7 @@
 import { fixRunContextSchema } from '@rediacc/shared/advisory';
 import { EFFORT_LEVELS } from '@rediacc/shared/ai';
 import {
+  AI_CHAT_FORM_FIELDS,
   AI_CHAT_REPLY_ERROR_FIELDS,
   AI_CHAT_RUN_FIELDS,
   AI_CHAT_RUNS_MAX,
@@ -98,6 +99,8 @@ const ChatMessageSchema = z
     question: AiAskedQuestionsSchema.optional(),
     /** The answers a user message gives to a question card; the model reads them as that call's result. */
     questionAnswer: AiQuestionAnswerRecordSchema.optional(),
+    /** The form an assistant reply put to the user, and a user message's answer to one (shared form.ts). */
+    ...AI_CHAT_FORM_FIELDS,
   })
   // The role refines console-ai.ts holds on the Worker, held here too: a sealed turn reaches this
   // schema with no Worker parse in front of it. Model steps are the model's own tool calls and
@@ -117,6 +120,14 @@ const ChatMessageSchema = z
   .refine((m) => m.role === 'user' || m.questionAnswer === undefined, {
     message: 'only a user message answers a question',
     path: ['questionAnswer'],
+  })
+  .refine((m) => m.role === 'assistant' || m.form === undefined, {
+    message: 'only an assistant reply asks a form',
+    path: ['form'],
+  })
+  .refine((m) => m.role === 'user' || m.formAnswer === undefined, {
+    message: 'only a user message answers a form',
+    path: ['formAnswer'],
   });
 
 /**

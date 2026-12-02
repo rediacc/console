@@ -5,6 +5,9 @@
  * Runs after the sealed channel opened the request (sealed-channel.ts) and before the AI route
  * parses it:
  *
+ *   0. a form submit's `secrets` list (PLAN-ai-ask-form D4) is taken out of the opened body before
+ *      anything else reads it and kept beside the request for the form route alone
+ *      ({@link formSecretsOf}), so no summary, claim, log or later middleware sees a secret;
  *   1. the fields only the account supplies (allowances, the conversation's owner, the author, the
  *      answerer's role, a fix run, a task id, an approval's step-up method) are stripped from the
  *      opened body, whoever sealed it;
@@ -44,7 +47,28 @@ const JSON_ROUTES = new Set<string>([
   AI_SEALED_ROUTES.approval,
   AI_SEALED_ROUTES.test,
   AI_SEALED_ROUTES.models,
+  AI_SEALED_ROUTES.form,
 ]);
+
+/** The secrets a sealed form submit carried, by the request the form route reads. */
+const formSecrets = new WeakMap<Request, unknown>();
+
+/**
+ * The secrets the sealed form submit `request` carried, taken out of its body by the relay check
+ * (step 0), or undefined for any other request. The form route validates them; nothing else reads them.
+ */
+export function formSecretsOf(request: Request): unknown {
+  return formSecrets.get(request);
+}
+
+/** The opened body without its `secrets`, which are kept aside for the form route. */
+function withoutSecrets(body: Record<string, unknown>): {
+  body: Record<string, unknown>;
+  secrets: unknown;
+} {
+  const { secrets, ...rest } = body;
+  return { body: rest, secrets };
+}
 
 const SEALED_AI_ROUTES = new Set<string>(Object.values(AI_SEALED_ROUTES));
 
@@ -137,9 +161,13 @@ async function admitRelayed(
   sealed: { sessionId: string; relayClaims?: string },
   authenticate: Authenticate
 ): Promise<void> {
+  // A form's secrets leave the body first, before the claims, the summary or any route reads it.
+  const opened = JSON_ROUTES.has(route) ? await bodyOf(c) : undefined;
+  const split = route === AI_SEALED_ROUTES.form && opened ? withoutSecrets(opened) : undefined;
+  if (split) replaceBody(c, split.body);
   const claims = await verifiedClaims(c, sealed.relayClaims, sealed.sessionId, authenticate);
-  if (!JSON_ROUTES.has(route)) return;
-  const body = await bodyOf(c);
+  if (!opened) return;
+  const body = split?.body ?? opened;
   if (claims && !sameSummary(claims.summary, await aiSummaryOf(route, body, getCommand))) {
     throw new RelayClaimsError(
       'The summary the account judged is not the sealed request.',
@@ -147,6 +175,7 @@ async function admitRelayed(
     );
   }
   replaceBody(c, rebuiltBody(route, body, claims?.fields));
+  if (split && split.secrets !== undefined) formSecrets.set(c.req.raw, split.secrets);
 }
 
 export function aiSealedRelayMiddleware(authenticate: Authenticate): MiddlewareHandler {

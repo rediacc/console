@@ -3,6 +3,7 @@
  * seals, and the fold of a turn's events into that reply (see ai-chat-history.ts for the history in).
  */
 
+import type { AiAskedForm, AiFormAnswerRecord } from '@rediacc/shared/ai/form';
 import { type AiAskedQuestions } from '@rediacc/shared/ai/question';
 import {
   AI_RUN_SUMMARIES_TOTAL_MAX,
@@ -74,12 +75,14 @@ function runRefsOf(conversationId: string, runs: readonly ChatRun[] | undefined)
 }
 
 /**
- * A transcript message with an assistant reply's steps, inputs masked. The recorder seals `steps`
- * once its own TranscriptMessage and ReplyExtras name the field (recorder.ts); until then the
- * field rides along unread.
+ * A transcript message with an assistant reply's steps, inputs masked, and the form card fields (an
+ * asked form, a user's answer record; PLAN-ai-ask-form D8, never a secret). The recorder seals each
+ * once its own TranscriptMessage and ReplyExtras name the field (recorder.ts); until then a field it
+ * does not name rides along unread.
  */
-type StepTranscriptMessage = TranscriptMessage & { steps?: AiReplyStep[] };
-type StepReplyExtras = ReplyExtras & { steps?: AiReplyStep[] };
+type FormFields = { form?: AiAskedForm; formAnswer?: AiFormAnswerRecord };
+type StepTranscriptMessage = TranscriptMessage & { steps?: AiReplyStep[] } & FormFields;
+type StepReplyExtras = ReplyExtras & { steps?: AiReplyStep[]; form?: AiAskedForm };
 
 /**
  * The transcript the recorder seals: each message with an assistant's runs, steps, failure and offers,
@@ -110,7 +113,7 @@ export function transcriptOf(
 function userTranscriptOf(
   m: ChatRequestMessage,
   author: ChatRequest['author'] | undefined
-): TranscriptMessage {
+): StepTranscriptMessage {
   // The store keeps what the user ran by reference only: its output never reaches the store.
   const userRuns = (m.userRuns ?? []).map(userRunRefOf);
   return {
@@ -119,6 +122,7 @@ function userTranscriptOf(
     ...(author ? { author } : {}),
     ...(userRuns.length > 0 ? { userRuns } : {}),
     ...(m.questionAnswer ? { questionAnswer: m.questionAnswer } : {}),
+    ...(m.formAnswer ? { formAnswer: m.formAnswer } : {}),
   };
 }
 
@@ -137,6 +141,7 @@ function assistantTranscriptOf(
     ...(m.error ? { error: m.error } : {}),
     ...(suggestions.length > 0 ? { suggestions } : {}),
     ...(m.question ? { question: m.question } : {}),
+    ...(m.form ? { form: m.form } : {}),
   };
 }
 
@@ -166,6 +171,8 @@ class ReplyFold {
   private readonly offered: AiSuggestion[] = [];
   /** The question card the reply put to the user; the turn ended on it. */
   private asked: AiAskedQuestions | undefined;
+  /** The form card the reply put to the user, or the one its resume ran; never its token. */
+  private form: AiAskedForm | undefined;
   /** The reply's model steps, folded as the page folds them (shared ai/seal.ts `foldReplyStep`). */
   private steps: AiReplyStep[] = [];
 
@@ -188,6 +195,8 @@ class ReplyFold {
   private takeCard(event: AiEvent): void {
     if (event.type === 'question') {
       this.asked ??= { toolCallId: event.toolCallId, questions: event.questions };
+    } else if (event.type === 'form') {
+      this.answeredForm({ toolCallId: event.toolCallId, form: event.form, layout: event.layout });
     } else if (event.type === 'suggest') {
       const room = AI_SUGGESTIONS_MAX - this.offered.length;
       this.offered.push(...event.suggestions.slice(0, Math.max(0, room)));
@@ -228,6 +237,11 @@ class ReplyFold {
     });
   }
 
+  /** The form this reply asked, or whose answer its resume ran, kept with the stored reply. */
+  answeredForm(form: AiAskedForm): void {
+    this.form ??= form;
+  }
+
   text(): string {
     return this.textSoFar;
   }
@@ -248,6 +262,7 @@ class ReplyFold {
       ...(this.unverified.size > 0 ? { unverified: true as const } : {}),
       ...(this.offered.length > 0 ? { suggestions: [...this.offered] } : {}),
       ...(this.asked ? { question: this.asked } : {}),
+      ...(this.form ? { form: this.form } : {}),
     };
   }
 }

@@ -12,6 +12,9 @@
  * message, so a tool call never loses its result. The recorder reads the same runs, steps and
  * failure as the stored body of each transcript message.
  *
+ * A form card reads back as its `ask_form` call and one result (ai-chat-history-forms.ts,
+ * agent/plans/PLAN-ai-ask-form.md D8): the runs its resume made fold into that result.
+ *
  * Out: {@link replyFold} folds the turn's events into what the stored reply carries: its text, its
  * steps (shared `ai/seal.ts` `foldReplyStep`, the fold the page runs live), the commands it ran
  * (each named by its run index id, with the command line the page showed and the bounded summary
@@ -37,6 +40,14 @@ import {
   userRunNote,
 } from '../ai/context-trim.js';
 import { recheckedSuggestions } from '../ai/suggest.js';
+import {
+  formAnswerMessages,
+  formRan,
+  formStepsOf,
+  formsOf,
+  type HistoryForms,
+  unansweredFormNote,
+} from './ai-chat-history-forms.js';
 import { maskedStepInput, pathKeyOfTool, ranCommandsOf } from './ai-chat-history-runs.js';
 import type { ChatRequest, ChatRequestMessage } from './ai-request-schemas.js';
 
@@ -74,15 +85,19 @@ export function messagesOf(body: {
   resume?: ChatRequest['resume'];
 }): ModelMessage[] {
   const answered = new Set(
-    body.messages.flatMap((m) => (m.questionAnswer ? [m.questionAnswer.toolCallId] : []))
+    body.messages.flatMap((m) => [
+      ...(m.questionAnswer ? [m.questionAnswer.toolCallId] : []),
+      ...(m.formAnswer ? [m.formAnswer.toolCallId] : []),
+    ])
   );
+  const forms = formsOf(body.messages);
   const callsLater = laterCallIds(body);
   const last = body.messages.length - 1;
   return trimmedHistory(
     body.messages.flatMap((m, index): ModelMessage[] => {
       if (m.role === 'user') {
         // The account names who sent the turn's new message, so the model knows who answered it.
-        return userMessagesOf(m, index === last ? body.author?.name : undefined);
+        return userMessagesOf(m, index === last ? body.author?.name : undefined, forms);
       }
       return replyMessagesOf(m, answered, callsLater[index] ?? new Set());
     })
@@ -90,8 +105,18 @@ export function messagesOf(body: {
 }
 
 /** A user message as the model reads it: an answered card's call and result, else its text. */
-function userMessagesOf(m: ChatRequestMessage, by: string | undefined): ModelMessage[] {
+function userMessagesOf(
+  m: ChatRequestMessage,
+  by: string | undefined,
+  forms: HistoryForms
+): ModelMessage[] {
   if (m.questionAnswer) return answerMessagesOf(m, m.questionAnswer, by);
+  if (m.formAnswer) {
+    const answer = formAnswerMessages(m.formAnswer, forms);
+    return m.content.trim() === ''
+      ? answer
+      : [...answer, { role: 'user', content: userContentOf(m) }];
+  }
   return [{ role: 'user', content: userContentOf(m) }];
 }
 
@@ -173,12 +198,17 @@ function stepMessagesOf(
     (m.runs ?? []).flatMap((run) => (run.summary ? [[run.toolCallId, run.summary] as const] : []))
   );
   const out: ModelMessage[] = [];
+  // A form's command runs fold into its `ask_form` result rather than replay as calls of their own.
+  const form = formStepsOf(m, answered);
   let offset = 0;
   for (const step of steps) {
     const chars = step.textChars ?? 0;
     const text = m.content.slice(offset, offset + chars).trim();
     offset += chars;
-    const calls = (step.calls ?? []).filter((call) => !callsLater.has(call.toolCallId));
+    out.push(...form.before(step));
+    const calls = (step.calls ?? []).filter(
+      (call) => !callsLater.has(call.toolCallId) && !form.ofForm(call)
+    );
     out.push(...oneStepMessages(text, calls, summaries));
   }
   const tail = [m.content.slice(offset).trim(), ...replyNotesOf(m, answered)]
@@ -234,6 +264,7 @@ function replyNotesOf(m: ChatRequestMessage, answered: ReadonlySet<string>): str
     offered.length > 0 ? suggestedReplyNote(offered) : '',
     m.error ? failedReplyNote(m.error) : '',
     m.question && !answered.has(m.question.toolCallId) ? unansweredQuestionNote(m.question) : '',
+    m.form && !answered.has(m.form.toolCallId) && !formRan(m) ? unansweredFormNote(m.form) : '',
   ].filter((part) => part !== '');
 }
 

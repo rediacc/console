@@ -3,6 +3,7 @@
  */
 
 import { type AiConfigs, type EffortLevel, type Profile } from '@rediacc/shared/ai';
+import { maskedFormCommand } from '@rediacc/shared/ai/form';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { maskParams } from '@rediacc/shared/cli-contract/mask';
 import {
@@ -12,6 +13,7 @@ import {
 } from '@rediacc/shared/cli-contract/wire';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, type LanguageModel, type ToolSet, tool } from 'ai';
+import { buildFormTool } from '../ai/form-tool.js';
 import { ProviderProfileError } from '../ai/provider.js';
 import {
   chatResultStore,
@@ -25,6 +27,7 @@ import {
   type AiToolContext,
   type AiToolGate,
   type AiToolResult,
+  type AiToolSpec,
   requestOf,
   runAiTool,
 } from '../ai/tools.js';
@@ -161,6 +164,10 @@ export interface ChatToolHost {
    * sliced runs (intent-flush.ts); absent for a turn nobody streams (an AI task).
    */
   intents?: { emit: (line: StreamLine) => Promise<void>; acks: IntentAcks };
+  /** Offer the `ask_form` tool (form-tool.ts): a streamed chat on the caller's own config only. */
+  offerForm?: boolean;
+  /** Keep no stored result of a run: a form command that carried a secret (ai-form-routes.ts). */
+  storeResults?: false;
 }
 
 /** One finished tool run, as the bug-report offer reads it: the outcome and the end of what it printed. */
@@ -234,6 +241,48 @@ export function judgeArgvOf(command: AiApprovalCommand): string[] {
 
 type RegistryTool = ReturnType<typeof listProxyTools>[number];
 
+/** A command as the gate and its grants read it: every secret field masked (shared form.ts). */
+function maskedCommand(command: AiApprovalCommand): AiApprovalCommand {
+  return { pathKey: command.pathKey, ...maskedFormCommand(getCommand(command.pathKey), command) };
+}
+
+/**
+ * The gate of a form command's run: the grant the submit left is bound to the MASKED command, and
+ * the hold (with the Auto-mode judge, a model) reads the masked command, so a secret never reaches
+ * the judge or a grant key.
+ */
+function maskedGate(gate: AiToolGate): AiToolGate {
+  const fixHold = gate.fixHold?.bind(gate);
+  return {
+    takeGrant: (command) => gate.takeGrant(maskedCommand(command)),
+    hold: (call) => gate.hold({ ...call, command: maskedCommand(call.command) }),
+    ...(fixHold
+      ? { fixHold: (call) => fixHold({ ...call, command: maskedCommand(call.command) }) }
+      : {}),
+  };
+}
+
+/**
+ * One approved command of an answered form (ai-form-routes.ts), run as a model's call is: the
+ * grant's globs, prepare, decide, the audited dispatch. Its gate reads the masked command, its
+ * renet events reach the page scrubbed, and a run carrying a secret keeps no stored result.
+ */
+export function runFormCommand(
+  host: ChatToolHost,
+  spec: AiToolSpec,
+  input: Record<string, unknown>,
+  call: { toolCallId: string; abortSignal?: AbortSignal },
+  options: { store: boolean; scrub: <T>(value: T) => T }
+): Promise<AiToolResult> {
+  const formHost: ChatToolHost = {
+    ...host,
+    gate: maskedGate(host.gate),
+    forward: (line) => host.forward(options.scrub(line)),
+    ...(options.store ? {} : { storeResults: false as const }),
+  };
+  return runChatTool(formHost, spec, input, call);
+}
+
 /** The optional dispatch fields a chat host carries: the session and its keys, the forensics ticket, the job follow and the config change flush. */
 function dispatchOptionsOf(
   host: ChatToolHost
@@ -265,7 +314,7 @@ function dispatchOptionsOf(
 /** One model-requested call: the grant's globs, then `runAiTool` (prepare, decide, dispatch with audit). */
 async function runChatTool(
   host: ChatToolHost,
-  entry: RegistryTool,
+  entry: AiToolSpec,
   input: Record<string, unknown>,
   call: { toolCallId: string; abortSignal?: AbortSignal }
 ): Promise<AiToolResult> {
@@ -323,7 +372,9 @@ async function runChatTool(
 function unrunnable(host: ChatToolHost): AiToolContext {
   const { handle } = host.session;
   return {
-    results: host.results ?? chatResultsOf(host.session, host.conversationId),
+    ...(host.storeResults === false
+      ? {}
+      : { results: host.results ?? chatResultsOf(host.session, host.conversationId) }),
     principal: handle.principal,
     config: currentRunConfig(handle.config),
     // The agent principal: set here from the verified session, never from the request body.
@@ -371,7 +422,18 @@ export function chatTools(host: ChatToolHost): ToolSet {
       toModelOutput: ({ output }) => modelOutputOf(output),
     });
   }
-  return withTurnMemo(tools, (name) => reads.has(name));
+  const memoized = withTurnMemo(tools, (name) => reads.has(name));
+  if (!host.offerForm) return memoized;
+  const { handle } = host.session;
+  return {
+    ...memoized,
+    ...buildFormTool({
+      principal: handle.principal,
+      config: currentRunConfig(handle.config),
+      agentGrant: handle.overrides,
+      authorize: host.deps.authorize,
+    }),
+  };
 }
 
 /** The effort of one turn: the conversation's choice, else the profile's default, else none. */

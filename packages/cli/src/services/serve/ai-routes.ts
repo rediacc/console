@@ -66,6 +66,11 @@
  *
  * The per-profile routes (`/v1/ai/transcribe`, `/v1/ai/test`, `/v1/ai/models`) live in
  * ai-profile-routes.ts.
+ *
+ * `POST /v1/ai/form` answers a form card (agent/plans/PLAN-ai-ask-form.md D6) and lives in
+ * ai-form-routes.ts. A streamed chat on the caller's own config offers the `ask_form` tool, mints
+ * the form token of each card it shows (form-ledger.ts), and a resume naming the `ask_form` call
+ * runs the commands the submit approved (ai-chat-resume.ts `runFormResume`).
  */
 
 import { type AiConfigs, type Profile } from '@rediacc/shared/ai';
@@ -77,6 +82,7 @@ import { z } from 'zod';
 import { autonomyHold, effectiveMode, fixHold, fixHoldState } from '../ai/autonomy.js';
 import { ledgerOf } from '../ai/context-trim.js';
 import { FixQuestionCards } from '../ai/fix-question-cards.js';
+import { AiFormLedger } from '../ai/form-ledger.js';
 import { createJudgeTally } from '../ai/judge.js';
 import { runAiTurn } from '../ai/loop.js';
 import { promptCacheKeyOf } from '../ai/provider.js';
@@ -90,7 +96,7 @@ import { BadAiRequest, disabledModesFor } from './ai-approval.js';
 import { AI_APPROVAL_ROUTES, registerApprovalRoutes } from './ai-approval-routes.js';
 import { cancelChatJob, judgedCall } from './ai-chat-guards.js';
 import { historyRanCommands, messagesOf, replyFold, resourceNamesOf } from './ai-chat-history.js';
-import { runResumedCalls } from './ai-chat-resume.js';
+import { formTurnOf, runResumedCalls } from './ai-chat-resume.js';
 import {
   type ChatSession,
   type ChatToolHost,
@@ -105,6 +111,7 @@ import {
   turnEffortOf,
 } from './ai-chat-tools.js';
 import { chatFeedbackHost } from './ai-feedback-host.js';
+import { AI_FORM_ROUTES, AiFormAnswers, registerFormRoute } from './ai-form-routes.js';
 import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js';
 import {
   type ChatRequest,
@@ -140,6 +147,7 @@ export const AI_ROUTES = {
   chat: PROXY_ROUTES.aiChat,
   ...AI_PROFILE_ROUTES,
   ...AI_TASK_ROUTES,
+  ...AI_FORM_ROUTES,
 } as const;
 
 export { AI_ALLOWANCE_UNKNOWN } from './ai-approval-routes.js';
@@ -166,6 +174,9 @@ export function registerAiRoutes(
   /** The question cards this executor's model asked, which every answer is judged against. */
   const cards = new FixQuestionCards();
   const judgeTally = createJudgeTally();
+  /** The form cards' tokens and secret handles, and the answered forms waiting for their resume. */
+  const forms = ai.forms ?? new AiFormLedger();
+  const answers = new AiFormAnswers();
   /** Authenticate, parse, and open the config of the request's session. */
   async function admit<T>(c: Context, schema: z.ZodType<T>) {
     const principal = await helpers.authenticate(c.req.header('authorization'));
@@ -431,18 +442,17 @@ export function registerAiRoutes(
     const runLog = new ToolRunLog();
     restoreAllowances(session, body);
     const stored = chatResultsOf(session, body.conversationId).list();
-    const tools = chatTools(
-      chatHost(
-        session,
-        body.conversationId,
-        io.forward,
-        chatGate(session, profile, body),
-        body.forensicsTicket,
-        runLog,
-        turn.timing,
-        turnIntents(io.emitLine)
-      )
+    const host = chatHost(
+      session,
+      body.conversationId,
+      io.forward,
+      chatGate(session, profile, body),
+      body.forensicsTicket,
+      runLog,
+      turn.timing,
+      turnIntents(io.emitLine)
     );
+    const { principal } = session.handle;
     const emit = (event: AiEvent): void => {
       reply.take(event);
       // The card is kept as streamed, so its answer is judged against it, never the page's copy.
@@ -454,6 +464,18 @@ export function registerAiRoutes(
       }
       io.emit(event);
     };
+    // A form card needs a page to answer it: a streamed chat on the caller's own config.
+    const form = formTurnOf(
+      { forms, answers, approvals: ai.approvals },
+      io.emitLine !== undefined,
+      host,
+      {
+        emit,
+        onAnswered: (asked) => reply.answeredForm(asked),
+        abortSignal: io.signal,
+      }
+    );
+    const tools = chatTools({ ...host, offerForm: form.offered });
     // The approved calls run first, each on its own grant, so the model reads their results.
     if (body.resume) {
       messages.push(
@@ -462,6 +484,7 @@ export function registerAiRoutes(
           emit,
           commandLineOf,
           abortSignal: io.signal,
+          formResume: form.resume,
         }))
       );
     }
@@ -490,7 +513,8 @@ export function registerAiRoutes(
       abortSignal: io.signal,
       emit,
       issueApproval: ({ toolCallId, command }) =>
-        ai.approvals.issue(session.handle.principal, body.conversationId, toolCallId, command),
+        ai.approvals.issue(principal, body.conversationId, toolCallId, command),
+      ...form.issuer,
       onModelCall: usage.take,
     });
     // Fire and forget: the usage report never holds the turn.
@@ -606,6 +630,7 @@ export function registerAiRoutes(
 
   const tasks = registerTaskRoutes(app, { deps, helpers, refusal, prepare: prepareTask });
   registerApprovalRoutes(app, { deps, helpers, ai, admit, refusal, tasks });
+  registerFormRoute(app, { deps, helpers, ai, forms, answers, admit, refusal });
 
   registerProfileRoutes(app, {
     helpers,

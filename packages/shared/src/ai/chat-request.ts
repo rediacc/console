@@ -11,6 +11,7 @@
  */
 
 import { z } from 'zod';
+import { AiAskedFormSchema, AiFormAnswerRecordSchema } from './form.js';
 import { AI_RUN_SUMMARY_MAX } from './seal.js';
 
 /** The most runs one earlier reply carries: the 12 tool steps of a turn, with headroom. */
@@ -39,6 +40,17 @@ export const AI_CHAT_RUN_FIELDS = {
 export const AI_CHAT_REPLY_ERROR_FIELDS = {
   code: z.string().min(1).max(100).optional(),
   message: z.string().max(2000),
+};
+
+/**
+ * The form card fields of a history message (agent/plans/PLAN-ai-ask-form.md D8): the form an
+ * assistant reply put to the user through `ask_form` (its input and layout, never its token), and
+ * the answer a user message gave to one (masked values, a secret only as provided or empty). The
+ * executor rebuilds them as the `ask_form` call and its result; neither ever holds a secret.
+ */
+export const AI_CHAT_FORM_FIELDS = {
+  form: AiAskedFormSchema.optional(),
+  formAnswer: AiFormAnswerRecordSchema.optional(),
 };
 
 /** A run as the account route takes it: a field the shape does not name is refused. */

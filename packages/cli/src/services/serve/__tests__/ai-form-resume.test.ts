@@ -1,0 +1,299 @@
+/**
+ * The resume of an answered form card (agent/plans/PLAN-ai-ask-form.md AF3, D5 and D8): the
+ * approved commands run in form order with their secrets taken once from their handles, every
+ * output, event and error reaches the page and the model scrubbed of each secret (raw, base64,
+ * URL-encoded), the model reads one `ask_form` result, a command after the first failure is
+ * `not_run`, and a second resume runs nothing. The history reads an answered form back as its
+ * `ask_form` call and result, and notes one the conversation wrote past.
+ */
+
+import {
+  AI_ASK_FORM_TOOL,
+  type AiAskedForm,
+  AiFormAnswerRecordSchema,
+  type AskFormInput,
+  formLayoutOf,
+} from '@rediacc/shared/ai/form';
+import { getCommand } from '@rediacc/shared/cli-contract';
+import { MASKED } from '@rediacc/shared/cli-contract/mask';
+import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
+import { describe, expect, it } from 'vitest';
+import { AiFormLedger } from '../../ai/form-ledger.js';
+import type { AiToolResult } from '../../ai/tools.js';
+import { messagesOf } from '../ai-chat-history.js';
+import {
+  AI_FORM_NOT_ANSWERED,
+  type FormResumeHost,
+  runFormResume,
+  runResumedCalls,
+  scrubSecrets,
+} from '../ai-chat-resume.js';
+import { AiFormAnswers } from '../ai-form-routes.js';
+import { ChatRequestSchema } from '../ai-request-schemas.js';
+import type { SessionPrincipal } from '../sessions.js';
+
+const SENTINEL = 'S3NTINEL-dns/token+value';
+const ENCODED = [
+  SENTINEL,
+  Buffer.from(SENTINEL).toString('base64'),
+  Buffer.from(SENTINEL).toString('base64url'),
+  encodeURIComponent(SENTINEL),
+];
+
+const PRINCIPAL: SessionPrincipal = {
+  orgId: 'org-1',
+  teamId: null,
+  userId: 'user-1',
+  userEmail: 'u@example.com',
+  orgRole: 'owner',
+};
+
+const FORM: AskFormInput = {
+  title: 'Set up DNS',
+  commands: [
+    { pathKey: 'machine infra set', values: { machine: 'm1' } },
+    { pathKey: 'machine infra set', values: { machine: 'm1', 'base-domain': 'example.com' } },
+  ],
+};
+
+const MASKED_DNS = {
+  pathKey: 'machine infra set',
+  params: { 'cf-dns-token': MASKED },
+  positionals: { machine: 'm1' },
+};
+const DOMAIN = {
+  pathKey: 'machine infra set',
+  params: { 'base-domain': 'example.com' },
+  positionals: { machine: 'm1' },
+};
+
+const RECORD = AiFormAnswerRecordSchema.parse({
+  toolCallId: 'call-1',
+  status: 'submitted',
+  commands: [
+    {
+      pathKey: 'machine infra set',
+      values: { machine: 'm1' },
+      secrets: { 'cf-dns-token': 'provided' },
+      edited: ['cf-dns-token'],
+    },
+    {
+      pathKey: 'machine infra set',
+      values: { machine: 'm1', 'base-domain': 'example.com' },
+      edited: [],
+    },
+  ],
+});
+
+/** An answered form whose first command carries the secret and whose run echoes it every way. */
+function setup(run: FormResumeHost['run']) {
+  const forms = new AiFormLedger();
+  const answers = new AiFormAnswers();
+  const handle = forms.putSecret(
+    {
+      principal: PRINCIPAL,
+      conversationId: 'conv-1',
+      toolCallId: 'call-1',
+      command: 0,
+      field: 'cf-dns-token',
+      argv: MASKED_DNS,
+    },
+    SENTINEL
+  );
+  answers.put(PRINCIPAL, 'conv-1', 'call-1', {
+    asked: FORM,
+    record: RECORD,
+    plan: [
+      { masked: MASKED_DNS, secrets: [{ field: 'cf-dns-token', handle }] },
+      { masked: DOMAIN, secrets: [] },
+    ],
+  });
+  const events: AiEvent[] = [];
+  const revoked: unknown[] = [];
+  const host: FormResumeHost = {
+    principal: PRINCIPAL,
+    conversationId: 'conv-1',
+    forms,
+    answers,
+    run,
+    revokeGrant: (command) => revoked.push(command),
+    emit: (event) => events.push(event),
+  };
+  return { host, events, revoked };
+}
+
+const echoing: FormResumeHost['run'] = (_spec, input, call, options) => {
+  // The run gets the filled value, and its page events go out through the scrub.
+  expect(input.cf_dns_token).toBe(SENTINEL);
+  expect(options.store).toBe(false);
+  expect(options.scrub({ line: `event ${SENTINEL}` })).toEqual({ line: 'event __redacted__' });
+  return Promise.resolve({
+    status: 'failed',
+    exitCode: 1,
+    errorCode: 'CF_AUTH',
+    output: `Cloudflare refused ${ENCODED.join(' and ')} for ${call.toolCallId}`,
+  } satisfies AiToolResult);
+};
+
+describe('runFormResume', () => {
+  it('scrubs a secret the command echoes from everything the model and the page read', async () => {
+    const { host, events, revoked } = setup(echoing);
+    const messages = await runFormResume(
+      { toolCallId: 'call-1', tool: AI_ASK_FORM_TOOL, input: {} },
+      host
+    );
+    const seen = JSON.stringify({ messages, events });
+    for (const spelling of ENCODED) expect(seen).not.toContain(spelling);
+    expect(seen).toContain('Cloudflare refused __redacted__');
+    // Control: the same text unscrubbed holds every spelling.
+    const raw = `Cloudflare refused ${ENCODED.join(' and ')}`;
+    for (const spelling of ENCODED) expect(raw).toContain(spelling);
+    expect(scrubSecrets(raw, [SENTINEL])).not.toContain(SENTINEL);
+
+    // The model reads one ask_form call and its one result.
+    expect(messages).toHaveLength(2);
+    const parts = messages[1]?.content as unknown as { output: { value: unknown } }[];
+    const result = parts[0]?.output.value as {
+      status: string;
+      commands: { outcome: string; values: object }[];
+    };
+    expect(result.status).toBe('submitted');
+    expect(result.commands.map((c) => c.outcome)).toEqual(['failed', 'not_run']);
+    expect(result.commands[0]?.values).toMatchObject({ 'cf-dns-token': 'provided' });
+    // The page saw the run as its own call under a provider-safe id, its line masked.
+    expect(events[0]).toMatchObject({
+      type: 'tool_call',
+      toolCallId: 'call-1_form0',
+      commandLine: expect.stringContaining(MASKED),
+    });
+    expect(revoked).toEqual([MASKED_DNS]);
+  });
+
+  it('runs a form once: a second resume runs nothing and says so', async () => {
+    let runs = 0;
+    const { host } = setup((spec, input, call, options) => {
+      runs += 1;
+      return echoing(spec, input, call, options);
+    });
+    await runFormResume({ toolCallId: 'call-1', tool: AI_ASK_FORM_TOOL, input: {} }, host);
+    const again = await runFormResume(
+      { toolCallId: 'call-1', tool: AI_ASK_FORM_TOOL, input: {} },
+      host
+    );
+    expect(runs).toBe(1);
+    expect(JSON.stringify(again)).toContain(AI_FORM_NOT_ANSWERED);
+  });
+
+  it('finds no answer for another principal, and runs nothing', async () => {
+    const { host } = setup(() => {
+      throw new Error('must not run');
+    });
+    const other = { ...host, principal: { ...PRINCIPAL, userId: 'user-2' } };
+    const messages = await runFormResume(
+      { toolCallId: 'call-1', tool: AI_ASK_FORM_TOOL, input: {} },
+      other
+    );
+    expect(JSON.stringify(messages)).toContain(AI_FORM_NOT_ANSWERED);
+  });
+
+  it('is what the chat resume runs for an ask_form call', async () => {
+    const { host } = setup(echoing);
+    const messages = await runResumedCalls(
+      [{ toolCallId: 'call-1', tool: AI_ASK_FORM_TOOL, input: {} }],
+      { tools: {}, emit: () => undefined, formResume: (call) => runFormResume(call, host) }
+    );
+    expect(messages.map((m) => m.role)).toEqual(['assistant', 'tool']);
+    expect(JSON.stringify(messages)).not.toContain(SENTINEL);
+  });
+});
+
+describe('an answered form in the history', () => {
+  const asked: AiAskedForm = {
+    toolCallId: 'call-1',
+    form: FORM,
+    layout: formLayoutOf(FORM, getCommand),
+  };
+
+  it('reads back as the ask_form call and one result, the runs folded in and not replayed', () => {
+    const body = ChatRequestSchema.parse({
+      conversationId: 'conv-1',
+      messages: [
+        { role: 'user', content: 'set up dns' },
+        {
+          role: 'assistant',
+          content: 'Done.',
+          form: asked,
+          steps: [
+            {
+              calls: [
+                {
+                  toolCallId: 'call-1_form0',
+                  toolName: 'machine_infra_set',
+                  input: { machine: 'm1', cf_dns_token: MASKED },
+                  outcome: 'failed',
+                  reason: 'CF_AUTH',
+                },
+              ],
+            },
+            { textChars: 5 },
+          ],
+        },
+        { role: 'user', content: 'why?' },
+      ],
+    });
+    const messages = messagesOf(body);
+    const calls = messages.flatMap((m) =>
+      Array.isArray(m.content) ? m.content.filter((p) => p.type === 'tool-call') : []
+    );
+    expect(calls.map((c) => (c as { toolName: string }).toolName)).toEqual([AI_ASK_FORM_TOOL]);
+    const text = JSON.stringify(messages);
+    expect(text).toContain('"outcome":"failed"');
+    expect(text).toContain('"outcome":"not_run"');
+    expect(text).not.toContain('call-1_form0');
+  });
+
+  it('notes a form the conversation wrote past', () => {
+    const body = ChatRequestSchema.parse({
+      conversationId: 'conv-1',
+      messages: [
+        { role: 'user', content: 'set up dns' },
+        { role: 'assistant', content: 'Here is the form.', form: asked },
+        { role: 'user', content: 'never mind' },
+      ],
+    });
+    expect(JSON.stringify(messagesOf(body))).toContain('Put a form to the user with ask_form');
+  });
+
+  it('refuses a form on a user message and an answer on a reply', () => {
+    const base = { conversationId: 'conv-1' };
+    expect(
+      ChatRequestSchema.safeParse({
+        ...base,
+        messages: [{ role: 'user', content: 'x', form: asked }],
+      }).success
+    ).toBe(false);
+    expect(
+      ChatRequestSchema.safeParse({
+        ...base,
+        messages: [
+          { role: 'assistant', content: 'x', formAnswer: RECORD },
+          { role: 'user', content: 'y' },
+        ],
+      }).success
+    ).toBe(false);
+  });
+
+  it('reads a user message answer record as the result, with the user values', () => {
+    const body = ChatRequestSchema.parse({
+      conversationId: 'conv-1',
+      messages: [
+        { role: 'user', content: 'set up dns' },
+        { role: 'assistant', content: 'Here is the form.', form: asked },
+        { role: 'user', content: '', formAnswer: RECORD },
+      ],
+    });
+    const text = JSON.stringify(messagesOf(body));
+    expect(text).toContain('"provided"');
+    expect(text).not.toContain('Put a form to the user');
+  });
+});

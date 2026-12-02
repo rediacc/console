@@ -88,3 +88,19 @@ export function maskedSteps(steps: readonly AiReplyStep[]): AiReplyStep[] {
       : step
   );
 }
+
+/**
+ * The tool call id a form's command runs under (ai-form-routes.ts): provider-safe and unique per
+ * command, so the history can fold the command's run back into the `ask_form` call's result.
+ */
+export function formSubCallId(toolCallId: string, index: number): string {
+  return `${toolCallId}_form${index}`;
+}
+
+/** The index of the form command `callId` runs, when it is one of the form `toolCallId`; else undefined. */
+export function formSubCallIndex(toolCallId: string, callId: string): number | undefined {
+  const prefix = `${toolCallId}_form`;
+  if (!callId.startsWith(prefix)) return undefined;
+  const rest = callId.slice(prefix.length);
+  return /^\d{1,2}$/.test(rest) ? Number(rest) : undefined;
+}
