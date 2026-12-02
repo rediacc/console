@@ -6,11 +6,13 @@
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
+import { aesDecryptFromString } from '../aes.js';
 import {
   AGENT_BEARER_PREFIX,
   type AgentGrantBinding,
   type AgentGrantSlice,
   agentGrantHkdf,
+  agentGrantWrapAad,
   ConfigIntegrityError,
   cutSliceKeys,
   deriveAgentGrantKey,
@@ -119,7 +121,31 @@ describe('slice wrap and unwrap (E7)', () => {
     expect(opened.slice.leaves.map((l) => l.pointer)).toEqual(['/account', '/machines/prod']);
   });
 
-  it('carries no content key: the wrap holds leaf keys only', async () => {
+  it('carries no content key: the wrapped plaintext holds leaf keys only', async () => {
+    // Decrypt under the slot key and read the raw JSON: parseAgentGrantSlice rebuilds its result from
+    // a fixed literal, so only the plaintext shows a stray content-key field.
+    const grantKey = await deriveAgentGrantKey(S, BINDING.grantId);
+    const slotRaw = await deriveAgentGrantSlotKeyRaw(grantKey, BINDING);
+    const slotKey = await crypto.subtle.importKey('raw', slotRaw.slice(), 'AES-GCM', false, [
+      'decrypt',
+    ]);
+    const plaintext = await aesDecryptFromString(slotKey, wrapped, agentGrantWrapAad(BINDING));
+    const raw = JSON.parse(new TextDecoder().decode(plaintext)) as Record<string, unknown>;
+    expect(Object.keys(raw).sort((a, b) => a.localeCompare(b))).toEqual([
+      'baseVersion',
+      'policy',
+      'slice',
+      'v',
+    ]);
+    expect(Object.keys(raw.slice as object).sort((a, b) => a.localeCompare(b))).toEqual([
+      'configId',
+      'configKeyVersion',
+      'leaves',
+      'storeId',
+      'teamId',
+      'v',
+    ]);
+    expect(JSON.stringify(raw)).not.toMatch(/contentKey|content_key/);
     const opened = await unwrapSliceForAgentGrant(wrapped, S, BINDING);
     expect(Object.keys(opened).sort((a, b) => a.localeCompare(b))).toEqual([
       'baseVersion',

@@ -23,8 +23,9 @@ function buf(data: Uint8Array): ArrayBuffer {
  * @param salt - Salt for HKDF (raw bytes)
  * @param info - Context/application-specific info string
  * @param extractable - Whether the subkey can be exported (default false). Only a key whose raw bytes are read
- *   back, such as a wrapping or SDK key a test pins, asks for true; a subkey that only encrypts and decrypts
- *   (run tail, AI conversation, token seal) stays non-extractable so a script in the page cannot read its bytes.
+ *   back asks for true: the CEK wrapping key (deriveWrappingKey) and the SDK epoch key (sdkDerive), in
+ *   production and in the golden tests that pin them. A subkey that only encrypts and decrypts (run tail,
+ *   AI conversation) stays non-extractable so a script in the page cannot read its bytes.
  * @returns Derived AES-256-GCM CryptoKey
  */
 export async function hkdfDeriveKey(

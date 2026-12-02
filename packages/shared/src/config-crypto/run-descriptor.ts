@@ -104,7 +104,9 @@ function parseTarget(raw: unknown): ConsoleTarget | null {
   if (entries.length > MAX_TARGET_KEYS) return null;
   const target: ConsoleTarget = {};
   for (const [key, value] of entries) {
-    if (key.length === 0 || key.length > 128) return null;
+    // `__proto__` would assign the prototype (or vanish) on a plain object, so the honest empty
+    // target and a poisoned one could not be told apart: refuse the key outright.
+    if (key.length === 0 || key.length > 128 || key === '__proto__') return null;
     const parsed = parseTargetValue(value);
     if (parsed === null) return null;
     target[key] = parsed;

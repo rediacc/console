@@ -14,7 +14,7 @@ import {
   importAesKey,
   randomBytes,
 } from './aes.js';
-import { cekCompanions } from './cek-companions.js';
+import { CekCompanionsMissingError, cekCompanions } from './cek-companions.js';
 import { HKDF_INFO } from './constants.js';
 import { hkdfDeriveKey } from './hkdf.js';
 
@@ -62,6 +62,7 @@ export async function cekWrap(cek: CryptoKey, wrappingKey: CryptoKey): Promise<s
   // A non-extractable CEK is wrapped by the custodian that still holds its bytes.
   const wrap = cek.extractable ? undefined : cekCompanions(cek)?.wrap;
   if (wrap) return wrap(wrappingKey);
+  if (!cek.extractable) throw new CekCompanionsMissingError();
   const cekRaw = await exportAesKey(cek);
   try {
     return await aesEncryptToString(wrappingKey, cekRaw);

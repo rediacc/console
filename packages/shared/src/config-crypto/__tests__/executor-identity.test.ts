@@ -16,6 +16,7 @@ import {
   SESSION_OFFER_TTL_MS,
   type SignedSessionOffer,
   verifyExecutorSessionOffer,
+  verifyExecutorSigned,
 } from '../executor-identity.js';
 import {
   EXECUTOR_IDENTITY_DEV_PRIVATE_KEY,
@@ -285,5 +286,45 @@ describe('bound handoff (v2)', () => {
     await expect(cekHandoffDecrypt(blob, priv)).rejects.toMatchObject({
       code: 'HANDOFF_BOUND_UNEXPECTED',
     });
+  });
+});
+
+describe('signed payloads and the offer domain', () => {
+  const OFFER_DOMAIN = 'rediacc-executor-session-v1';
+
+  it('signs a payload under another domain and verifies it (control)', async () => {
+    const identity = await loadExecutorIdentity(TEST.pkcs8, 'eu', TEST_KEYS);
+    const signed = await identity.signPayload('rediacc-test-domain-v1', '{"a":1}');
+    const verified = await verifyExecutorSigned(
+      signed,
+      { target: 'eu', now: NOW },
+      'rediacc-test-domain-v1',
+      TEST_KEYS
+    );
+    expect(verified.keyId).toBe('test-eu-1');
+  });
+
+  it('signPayload refuses the session-offer domain, so offers are signed only with claims', async () => {
+    const identity = await loadExecutorIdentity(TEST.pkcs8, 'eu', TEST_KEYS);
+    expect(await refusal(identity.signPayload(OFFER_DOMAIN, '{"a":1}'))).toBe(
+      'EXECUTOR_IDENTITY_MALFORMED'
+    );
+  });
+
+  it('verifyExecutorSigned reports every refusal as a rejected promise, never a sync throw', async () => {
+    const identity = await loadExecutorIdentity(TEST.pkcs8, 'eu', TEST_KEYS);
+    const signed = await identity.signPayload('rediacc-test-domain-v1', '{}');
+    const attempts = [
+      () => verifyExecutorSigned(signed, { target: 'eu', now: NOW }, OFFER_DOMAIN, TEST_KEYS),
+      () => verifyExecutorSigned(signed, { target: null, now: NOW }, 'd', TEST_KEYS),
+      () => verifyExecutorSigned('nope', { target: 'eu', now: NOW }, 'd', TEST_KEYS),
+    ];
+    for (const attempt of attempts) {
+      let promise: Promise<unknown> | undefined;
+      expect(() => {
+        promise = attempt();
+      }).not.toThrow();
+      await expect(promise).rejects.toBeDefined();
+    }
   });
 });

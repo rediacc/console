@@ -4,7 +4,7 @@
  */
 import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { toBase64 } from '../aes.js';
+import { fromBase64, toBase64 } from '../aes.js';
 import {
   EXECUTOR_CERT_VALIDITY_MS,
   ExecutorCertError,
@@ -70,6 +70,21 @@ async function certFor(
     issuedAt,
     notAfter: options.notAfter ?? issuedAt + EXECUTOR_CERT_VALIDITY_MS,
   });
+}
+
+/** A certificate the signer itself would refuse to issue, signed by hand under the EU root. */
+async function forgedCert(claims: unknown): Promise<SignedExecutorCert> {
+  const payload = JSON.stringify(claims);
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    fromBase64(ROOT_EU.pkcs8).slice(),
+    { name: 'Ed25519' },
+    false,
+    ['sign']
+  );
+  const bytes = new TextEncoder().encode(`rediacc-executor-cert-v1\0${payload}`);
+  const signature = await crypto.subtle.sign({ name: 'Ed25519' }, key, bytes);
+  return { payload, rootKeyId: 'root-eu-test', signature: toBase64(new Uint8Array(signature)) };
 }
 
 async function code(promise: Promise<unknown>): Promise<string> {
@@ -182,10 +197,26 @@ describe('verifyExecutorCert', () => {
   });
 
   it("refuses a certificate whose region is not its root's", async () => {
-    const cert = await certFor({ region: 'us' });
+    const cert = await forgedCert({
+      v: 1,
+      companyId: 'c0123456789abcdef',
+      region: 'us',
+      hosts: A_HOSTS,
+      publicKeySpki: COMPANY_A.spki,
+      issuedAt: NOW,
+      notAfter: NOW + EXECUTOR_CERT_VALIDITY_MS,
+    });
     expect(await code(verifyExecutorCert(cert, { now: NOW }, ROOTS))).toBe(
       'EXECUTOR_CERT_WRONG_REGION'
     );
+  });
+
+  it('the signer refuses claims every client would refuse, instead of issuing them', async () => {
+    expect(await code(certFor({ region: 'us' }))).toBe('EXECUTOR_CERT_WRONG_REGION');
+    expect(await code(certFor({ hosts: ['Acme.rediacc.cloud'] }))).toBe('EXECUTOR_CERT_MALFORMED');
+    expect(await code(certFor({ companyId: '' }))).toBe('EXECUTOR_CERT_MALFORMED');
+    expect(await code(certFor({ hosts: [] }))).toBe('EXECUTOR_CERT_MALFORMED');
+    expect(await code(certFor())).not.toBe('EXECUTOR_CERT_MALFORMED');
   });
 
   it('refuses a certificate for another key when the executor checks its own', async () => {

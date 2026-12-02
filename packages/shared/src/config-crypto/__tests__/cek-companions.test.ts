@@ -74,7 +74,7 @@ describe('non-extractable CEK companions', () => {
   it('wraps through the custodian companion, and refuses without one', async () => {
     const { sealed } = await pair();
     const wrappingKey = await deriveWrappingKey(new Uint8Array(32).fill(1), new Uint8Array(32));
-    await expect(cekWrap(sealed, wrappingKey)).rejects.toThrow();
+    await expect(cekWrap(sealed, wrappingKey)).rejects.toBeInstanceOf(CekCompanionsMissingError);
     const companions = cekCompanions(sealed);
     if (!companions) throw new Error('no companions');
     attachCekCompanions(sealed, {

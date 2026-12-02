@@ -283,6 +283,25 @@ describe('response frames', () => {
     expect(await bodyError(moved, 1)).toBe('EXEC_CHANNEL_TAMPERED');
   });
 
+  it('refuses a frame that arrives after the one saying fin (control: the stream without it resolves)', async () => {
+    const { client, executor } = await grantedPair();
+    await executor.openRequest(await client.sealRequest(text('1')));
+    const head = { status: 200, contentType: 'text/plain' };
+    const lines = await sealedLines(sealResponseStream(executor, 1, head, streamOf('x', 'y')));
+    const drain = async (sent: string[]) => {
+      try {
+        const opened = await openResponseStream(client, 1, linesStream(sent));
+        await collect(opened.body);
+      } catch (error) {
+        return code(error);
+      }
+      return 'resolved';
+    };
+    expect(await drain(lines)).toBe('resolved');
+    expect(await drain([...lines, lines[1]])).toBe('EXEC_CHANNEL_GAP');
+    expect(await drain([...lines, 'not json'])).toBe('EXEC_CHANNEL_MALFORMED');
+  });
+
   it('a request sealed for the executor does not open as a response (directions differ)', async () => {
     const { client } = await grantedPair();
     const frame = await client.sealRequest(encodeJson({ status: 200, contentType: null }));
@@ -500,6 +519,31 @@ describe('run descriptor', () => {
       'EXEC_RUN_DESCRIPTOR_MISMATCH'
     );
     expect(decodeRunDescriptor('garbage')).toBeNull();
+  });
+
+  it('keeps every parameter value out of the target, sensitive or not', async () => {
+    if (!entry) throw new Error('repo delete is not in the contract');
+    const descriptor = await describeRun(entry, {
+      pathKey: 'repo delete',
+      requestId: 'r-9',
+      params: { force: true, password: 'hunter2-secret', note: 'plain-note-value' },
+      positionals: { ref: 'app' },
+    });
+    expect(descriptor.target).toEqual({ ref: 'app' });
+    const wire = JSON.stringify(descriptor);
+    expect(wire).not.toContain('hunter2-secret');
+    expect(wire).not.toContain('plain-note-value');
+  });
+
+  it('refuses a header whose target carries a __proto__ key, as string or array', () => {
+    const header = (json: string) => toBase64Url(new TextEncoder().encode(json));
+    const base =
+      '"pathKey":"repo delete","requestId":"r-9","digest":"' +
+      'a'.repeat(64) +
+      '","preview":false,"grand":true';
+    expect(decodeRunDescriptor(header(`{${base},"target":{"ref":"app"}}`))).not.toBeNull();
+    expect(decodeRunDescriptor(header(`{${base},"target":{"__proto__":"x"}}`))).toBeNull();
+    expect(decodeRunDescriptor(header(`{${base},"target":{"__proto__":["x"]}}`))).toBeNull();
   });
 
   it('refuses a header whose target is missing, malformed or out of bounds', async () => {

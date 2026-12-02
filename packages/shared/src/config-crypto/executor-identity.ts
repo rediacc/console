@@ -402,7 +402,7 @@ export async function verifyExecutorSessionOffer(
  * own domain, which {@link verifyExecutorSessionOffer} checks with its claims). The caller checks
  * the payload's own claims.
  */
-export function verifyExecutorSigned(
+export async function verifyExecutorSigned(
   signed: unknown,
   expected: { target: string | null; host?: string; now: number },
   domain: string,
@@ -412,22 +412,18 @@ export function verifyExecutorSigned(
   if (domain === SIGNATURE_DOMAIN) throw new Error('A session offer is verified with its claims.');
   const target = expected.target;
   if (target === null) {
-    return Promise.reject(
-      new ExecutorIdentityError(
-        'This host is not a known executor target, so no pinned key can vouch for its executor.',
-        'EXECUTOR_IDENTITY_UNKNOWN_TARGET'
-      )
+    throw new ExecutorIdentityError(
+      'This host is not a known executor target, so no pinned key can vouch for its executor.',
+      'EXECUTOR_IDENTITY_UNKNOWN_TARGET'
     );
   }
   if (!isOffer(signed)) {
-    return Promise.reject(
-      new ExecutorIdentityError(
-        'The executor statement is not a signed payload.',
-        'EXECUTOR_IDENTITY_MALFORMED'
-      )
+    throw new ExecutorIdentityError(
+      'The executor statement is not a signed payload.',
+      'EXECUTOR_IDENTITY_MALFORMED'
     );
   }
-  return verifySigner(signed, { ...expected, target }, domain, keys, roots);
+  return await verifySigner(signed, { ...expected, target }, domain, keys, roots);
 }
 
 /** What a `company` identity attaches to an offer: the certificate the account Worker obtained. */
@@ -466,6 +462,16 @@ export interface ExecutorIdentity {
   ): Promise<SignedSessionOffer>;
 }
 
+/** `signPayload` is for other domains: a session offer is signed only through `sign`, with its claims. */
+function refuseOfferDomain(domain: string): void {
+  if (domain === SIGNATURE_DOMAIN) {
+    throw new ExecutorIdentityError(
+      'The session-offer domain is signed only through sign(), with its claims.',
+      'EXECUTOR_IDENTITY_MALFORMED'
+    );
+  }
+}
+
 /** The base64 raw public key (the JWK `x`, base64url) of a pinned SPKI: its last 32 bytes. */
 function rawPublicOf(spki: string): string {
   return toBase64(fromBase64(spki).subarray(-32));
@@ -477,10 +483,11 @@ function base64UrlToBase64(value: string): string {
 }
 
 /**
- * Load an executor's identity from its base64 PKCS8 private key, for one target. The key must be a
- * pinned key that lists the target, so an executor handed the wrong target's secret refuses to start
- * signing (EXECUTOR_IDENTITY_KEY_NOT_PINNED, EXECUTOR_IDENTITY_WRONG_TARGET) instead of signing
- * offers every client would refuse.
+ * Load an executor's identity from its base64 PKCS8 private key, for one target. A pinned target's
+ * key must be a pinned key that lists the target, so an executor handed the wrong target's secret
+ * refuses to start signing (EXECUTOR_IDENTITY_KEY_NOT_PINNED, EXECUTOR_IDENTITY_WRONG_TARGET)
+ * instead of signing offers every client would refuse. The `company` target is the exception: its
+ * key is unpinned (any Ed25519 key loads) and each signature is gated by the certificate instead.
  */
 export async function loadExecutorIdentity(
   privateKeyPkcs8: string,
@@ -558,7 +565,10 @@ export async function loadExecutorIdentity(
     publicKeySpki: key.publicKeySpki,
     encryptionKey,
     sign: (claims) => signPayload(SIGNATURE_DOMAIN, payloadOf({ v: 1, ...claims, target })),
-    signPayload: (domain, payload) => signPayload(domain, payload),
+    signPayload: async (domain, payload) => {
+      refuseOfferDomain(domain);
+      return await signPayload(domain, payload);
+    },
   };
 }
 
@@ -629,6 +639,9 @@ async function companyIdentity(
         payloadOf({ v: 1, ...claims, target: EXECUTOR_COMPANY_TARGET }),
         cert
       ),
-    signPayload,
+    signPayload: async (domain, payload, cert) => {
+      refuseOfferDomain(domain);
+      return await signPayload(domain, payload, cert);
+    },
   };
 }

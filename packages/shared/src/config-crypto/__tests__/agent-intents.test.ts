@@ -68,6 +68,10 @@ describe('intent key', () => {
   it('is no leaf key: its pointer is outside every section pointer', async () => {
     const pointer = agentIntentKeyPointer(SEAL.grantId);
     expect(pointer.startsWith('/')).toBe(false);
+    expect(pointer.startsWith('#agent-intents/')).toBe(true);
+    // Section pointers are JSON pointers: '' or '/...'; the '#' prefix never collides with one.
+    expect(pointer).not.toBe(`/${SEAL.grantId}`);
+    expect(agentIntentKeyPointer('eu_grant-2')).not.toBe(pointer);
     const leaf = await deriveLeafKeyBytes(contentKey, LEAF_BINDING, `/${SEAL.grantId}`);
     expect(hex(leaf)).not.toBe(hex(intentKey));
   });
@@ -82,6 +86,14 @@ describe('seal and open', () => {
     const sealed = await sealAgentIntents(intentKey, INTENTS, SEAL);
     expect(sealed).not.toContain('repositories');
     expect(await openAgentIntents(intentKey, sealed, SEAL)).toEqual(INTENTS);
+  });
+
+  it('reports a malformed binding as a plain error, not an integrity failure', async () => {
+    const sealed = await sealAgentIntents(intentKey, INTENTS, SEAL);
+    const bad = { ...SEAL, grantId: 'a.b' };
+    const error = await openAgentIntents(intentKey, sealed, bad).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(ConfigIntegrityError);
   });
 
   it('refuses a set moved to another call, grant, config, team or content-key version', async () => {

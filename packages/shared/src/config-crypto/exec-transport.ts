@@ -229,6 +229,14 @@ export async function openResponseStream(
   const opened = await reader.open(parse(first.value));
   const head = parseHead(opened.bytes);
   let ended = opened.fin;
+  let drained = false;
+  /** After `fin` the sealed stream must end: a trailing frame is opened only to be refused. */
+  const refuseTrailingFrame = async (): Promise<void> => {
+    if (drained) return;
+    drained = true;
+    const extra = await frames.next();
+    if (!extra.done) await reader.open(parse(extra.value));
+  };
   /** The next non-empty chunk of plaintext, or null at the end of the response. */
   const nextChunk = async (): Promise<Uint8Array | null> => {
     while (!ended) {
@@ -241,6 +249,7 @@ export async function openResponseStream(
       ended = frame.fin;
       if (frame.bytes.length > 0) return frame.bytes;
     }
+    await refuseTrailingFrame();
     return null;
   };
   const body = new ReadableStream<Uint8Array>({

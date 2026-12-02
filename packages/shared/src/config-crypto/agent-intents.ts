@@ -152,9 +152,11 @@ export async function openAgentIntents(
   binding: AgentIntentBinding
 ): Promise<unknown> {
   const key = await importIntentKey(intentKey, 'decrypt');
+  // A malformed binding is the caller's error, not an integrity failure, so it throws before the try.
+  const aad = agentIntentAad(binding);
   let plaintext: Uint8Array;
   try {
-    plaintext = await aesDecryptFromString(key, sealed, agentIntentAad(binding));
+    plaintext = await aesDecryptFromString(key, sealed, aad);
   } catch {
     throw new ConfigIntegrityError(
       'Agent grant config change integrity check failed: the change was not sealed for this grant, config and call.'

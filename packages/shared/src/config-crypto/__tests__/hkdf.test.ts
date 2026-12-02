@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AI_CONVERSATION_INFO, sealAiTitle } from '../../ai/seal.js';
+import { sealAiTitle } from '../../ai/seal.js';
 import { cekWrap, deriveWrappingKey } from '../cek.js';
 import { hkdfDeriveKey } from '../hkdf.js';
 import { sealRunTail } from '../run-tail.js';
@@ -58,7 +58,6 @@ describe('hkdfDeriveKey extractability', () => {
         )
       )
     ).toEqual([false]);
-    expect(AI_CONVERSATION_INFO).toContain('ai-conversation');
   });
 
   it('keeps the CEK wrapping path working: the wrapping and SDK keys are extractable', async () => {

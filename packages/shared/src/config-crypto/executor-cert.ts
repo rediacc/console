@@ -224,7 +224,7 @@ export interface ExpectedCert {
   revoked?: readonly string[];
 }
 
-/** The claim checks after the signature: region, expiry, host, key. Throws the first that fails. */
+/** The claim checks after the signature: region, revocation, expiry, host, key. Throws the first that fails. */
 function checkCertClaims(
   claims: ExecutorCertClaims,
   root: ExecutorCertRoot,
@@ -264,7 +264,8 @@ function checkCertClaims(
 
 /**
  * Verify a company executor certificate under the pinned roots. Returns its claims, or throws
- * ExecutorCertError naming the failed check. Order: shape, root, signature, claims, region, expiry,
+ * ExecutorCertError naming the failed check. Order: shape, root, signature, claims, region, revoked,
+ * expiry,
  * host, key.
  */
 export async function verifyExecutorCert(
@@ -307,7 +308,11 @@ export async function verifyExecutorCert(
 /** The signing half a regional signer holds: one pinned root. */
 export interface ExecutorCertSigner {
   root: ExecutorCertRoot;
-  /** Sign a certificate for the claims; `v` is added. */
+  /**
+   * Sign a certificate for the claims; `v` is added. Claims a client would refuse are refused here
+   * instead: malformed ones (a mixed-case host, an empty company id; EXECUTOR_CERT_MALFORMED) and a
+   * region other than the root's (EXECUTOR_CERT_WRONG_REGION).
+   */
   sign(claims: Omit<ExecutorCertClaims, 'v'>): Promise<SignedExecutorCert>;
 }
 
@@ -362,6 +367,19 @@ export async function loadExecutorCertSigner(
     root,
     async sign(claims) {
       const payload = executorCertPayload({ v: 1, ...claims });
+      const parsed = parseExecutorCertClaims(payload);
+      if (!parsed) {
+        throw new ExecutorCertError(
+          'The executor certificate claims are malformed; no client would accept them.',
+          'EXECUTOR_CERT_MALFORMED'
+        );
+      }
+      if (parsed.region !== root.region) {
+        throw new ExecutorCertError(
+          `The executor certificate names region "${parsed.region}", but root "${root.keyId}" serves "${root.region}".`,
+          'EXECUTOR_CERT_WRONG_REGION'
+        );
+      }
       const signature = await crypto.subtle.sign(
         { name: 'Ed25519' },
         signingKey,
