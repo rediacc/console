@@ -253,6 +253,10 @@ def _split_operators(command):
             cur.append(ch)
             cur.append(text[i + 1])
             i += 1
+        elif ch == "#" and (not cur or cur[-1].isspace()):
+            # An unquoted `#` at the start of a word is a shell comment: it runs to the end of the line, and nothing in it counts.
+            while i + 1 < len(text) and text[i + 1] != "\n":
+                i += 1
         elif ch in "'\"":
             quote = ch
             cur.append(ch)

@@ -269,3 +269,30 @@ def test_quoted_separators_stay_inside_their_word():
 def test_control_a_real_gate_run_after_a_quoted_separator_still_discharges(tmp_path):
     command = "echo ';' && npm run check:ci-search-index"
     assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is True
+
+
+# ---- review 5344008e: a shell comment hides everything after it ----------------------------------------
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "true # ; npm run check:ci-search-index",
+        "true # && npm run check:ci-search-index",
+        "echo hi # npm run check:ci-search-index",
+        "# npm run check:ci-search-index",
+    ],
+)
+def test_a_comment_hiding_a_separator_or_holding_the_gate_keeps_the_demand(tmp_path, command):
+    assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is False
+
+
+def test_a_comment_ends_at_the_line_and_a_quoted_or_embedded_hash_is_no_comment(tmp_path):
+    assert PF.simple_commands("true # ; x\nnpm run y") == [["true"], ["npm", "run", "y"]]
+    assert PF.simple_commands("echo '#' ; ls") == [["echo", "#"], ["ls"]]
+    assert PF.simple_commands("echo a#b ; ls") == [["echo", "a#b"], ["ls"]]
+    # CONTROL: a real run on the next line, or after a quoted hash, still discharges.
+    on_next_line = transcript(tmp_path, ["true # note\nnpm run check:ci-search-index"])
+    assert PF.proof_evidenced(demand(), on_next_line) is True
+    quoted = transcript(tmp_path, ["echo '#' && npm run check:ci-search-index"])
+    assert PF.proof_evidenced(demand(), quoted) is True
