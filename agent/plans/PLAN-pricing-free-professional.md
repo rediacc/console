@@ -39,8 +39,9 @@ Live-Proof: bench -- the attestation, activation and admin routes run on the acc
 
 ## Tasks
 
-- [ ] FP1 [writer] account: migration, eligibility.service.ts and the public and root routes per Design 1-4; integration tests, controls first (an ineligible answer never switches the plan; a government body is refused; a second org on the same company marker is refused; expiry returns to COMMUNITY).
+- [x] FP1 [writer] account: migration, eligibility.service.ts and the public and root routes per Design 1-4; integration tests, controls first (an ineligible answer never switches the plan; a government body is refused; a second org on the same company marker is refused; expiry returns to COMMUNITY).
   Accept: `cd private/account && npx tsc --noEmit && npx vitest run tests/integration/eligibility.test.ts` rc 0
+    (ticked) 2026-12-02T18:09:55Z by d778be9d: writer TICK done: landed private/account@0331848c; commit:4fe90e471b58 private/account/drizzle/0169_org_eligibility.sql:1
 - [ ] FP2 [writer] portal: the attestation form, UpgradePrompt per Design 5, the admin Eligibility page, English then the locale pipeline.
   Accept: `cd private/account/web && npx tsc --noEmit && npx vitest run` rc 0 and `npm run check:ci-i18n-completeness` rc 0
 - [ ] FP3 [writer] legal and emails: Design 6 text in en.json, the expiry and audit email templates, the Design 7 notice.

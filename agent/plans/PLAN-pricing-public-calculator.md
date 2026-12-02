@@ -47,8 +47,9 @@ Live-Proof: bench -- the public pricing routes run on the account worker and the
 - [x] PC2 [writer] plan-resolver.ts per Design 2 with a table test covering every R8 reason (free, user cap, repo cap, CPU ceiling, not eligible, startup, Enterprise size).
   Accept: `cd private/account && npx vitest run tests/pricing` rc 0
     (ticked) 2026-12-02T12:12:28Z by d778be9d: commit:16808db9b7
-- [ ] PC3 [writer] Routes, table, PDF and lead routing per Design 3; tests, controls first (no consent never shares a lead; the quote response carries no partner field; a quote's catalog version is pinned).
+- [x] PC3 [writer] Routes, table, PDF and lead routing per Design 3; tests, controls first (no consent never shares a lead; the quote response carries no partner field; a quote's catalog version is pinned).
   Accept: `cd private/account && npx vitest run tests/integration/pricing-public.test.ts` rc 0
+    (ticked) 2026-12-02T18:09:49Z by d778be9d: writer TICK done: landed private/account@2920a51b; commit:4fe90e471b58 private/account/drizzle/0173_public_quotes.sql:1
 - [x] PC4 [writer] Partner fixes per Design 4 with tests on the proposal sections and payload.
   Accept: `cd private/account && npx vitest run tests/pricing` rc 0 and `cd private/account/web && npx tsc --noEmit` rc 0
     (ticked) 2026-12-02T12:07:27Z by d778be9d: writer TICK done: landed private/account@1e5f7248; commit:af41a32a3d93 private/account/src/dto/partner-offers.dto.ts:1

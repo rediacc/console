@@ -1024,8 +1024,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 16,
-      "done": 0,
+      "open": 15,
+      "done": 1,
       "open_sigs": [
         "0a809ae4",
         "114bf0d2",
@@ -1041,10 +1041,11 @@
         "d6743a28",
         "dee2df8c",
         "e04e6958",
-        "eb8d4771",
-        "faff1787"
+        "eb8d4771"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "faff1787"
+      ]
     },
     "agent/plans/PLAN-cli-em-dash-lint-gate.md": {
       "status": "compacted",
@@ -3435,35 +3436,37 @@
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 0,
+      "open": 7,
+      "done": 1,
       "open_sigs": [
         "17da013b",
         "2f556844",
         "3d390030",
         "4a1fce65",
         "769c5aca",
-        "79ddd1a6",
         "bb1f62d5",
         "c0384c17"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "79ddd1a6"
+      ]
     },
     "agent/plans/PLAN-pricing-coupons.md": {
       "status": "approved",
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 0,
+      "open": 3,
+      "done": 2,
       "open_sigs": [
         "180b82dd",
-        "4b99a5ee",
         "8861fbd1",
-        "bf8f40e8",
         "c0384c17"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "4b99a5ee",
+        "bf8f40e8"
+      ]
     },
     "agent/plans/PLAN-pricing-cpu-ceiling.md": {
       "status": "approved",
@@ -3489,16 +3492,17 @@
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 0,
+      "open": 4,
+      "done": 1,
       "open_sigs": [
         "0aaaa4f7",
         "4d3c6df5",
         "c0384c17",
-        "db021ff3",
-        "ffb3cc77"
+        "db021ff3"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "ffb3cc77"
+      ]
     },
     "agent/plans/PLAN-pricing-partner-directory.md": {
       "status": "approved",
@@ -3538,17 +3542,17 @@
       "owner": "e08d0be9",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 4,
-      "done": 3,
+      "open": 3,
+      "done": 4,
       "open_sigs": [
         "599f49df",
         "5a96d024",
-        "aedd531c",
-        "d122d0d4"
+        "aedd531c"
       ],
       "done_sigs": [
         "50c3ce6f",
         "b2b07f78",
+        "d122d0d4",
         "d9b3db2d"
       ]
     },

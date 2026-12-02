@@ -43,21 +43,21 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 3758 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 3771 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 3 live (session d778be9d): worker:a946ded56c6c2f988, worker:a8b2bb3e38605b099, worker:ae28e8dc70c909c41.
-- Leased items: 6: #08095276 (worker:a946ded56c6c2f988, d778be9d), #2c85c82c (worker:lead, d778be9d), #38cecbb9 (worker:lead, d778be9d), #79ca4f94 (worker:ae28e8dc70c909c41, d778be9d), #ba08ca37 (worker:lead, d778be9d), #e4f8972a (worker:a8b2bb3e38605b099, d778be9d).
+- Writers: 2 live (session d778be9d): worker:a8b2bb3e38605b099, worker:ae28e8dc70c909c41.
+- Leased items: 3: #38cecbb9 (worker:lead, d778be9d), #79ca4f94 (worker:ae28e8dc70c909c41, d778be9d), #e4f8972a (worker:a8b2bb3e38605b099, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 155 plans done, 1877 of 2591 boxes done (72%).
+Promoted: 1 of 155 plans done, 1882 of 2591 boxes done (72%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -170,10 +170,10 @@ Promoted: 1 of 155 plans done, 1877 of 2591 boxes done (72%).
 | 107 | PLAN-pricing-partner-directory.md | 3/5 | 2 open |
 | 108 | PLAN-pricing-seat-repo-caps.md | 3/5 | 2 open |
 | 109 | PLAN-pricing-cpu-ceiling.md | 4/7 | 3 open |
-| 110 | PLAN-pricing-free-professional.md | 0/5 | 5 open |
-| 111 | PLAN-pricing-billing-upgrade.md | 0/8 | 8 open |
-| 112 | PLAN-pricing-coupons.md | 0/5 | 5 open |
-| 113 | PLAN-pricing-public-calculator.md | 3/7 | 4 open |
+| 110 | PLAN-pricing-free-professional.md | 1/5 | 4 open |
+| 111 | PLAN-pricing-billing-upgrade.md | 1/8 | 7 open |
+| 112 | PLAN-pricing-coupons.md | 2/5 | 3 open |
+| 113 | PLAN-pricing-public-calculator.md | 4/7 | 3 open |
 | 114 | PLAN-account-api-health.md | 4/12 | 8 open |
 | 115 | PLAN-cloud-inventory.md | 12/30 | 18 open |
 | 116 | PLAN-preprod-simulation.md | 0/11 | 11 open |
@@ -378,8 +378,8 @@ Promoted: 1 of 155 plans done, 1877 of 2591 boxes done (72%).
 
 <!-- queue:generated:begin -->
 1. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
-2. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
-3. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, not started, dep-blocked
+2. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (1 of 16 boxes ticked), dep-blocked
+3. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
 4. agent/plans/PLAN-console-private.md -- P1, proposed, not started
 5. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
 6. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked

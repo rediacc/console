@@ -502,7 +502,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ciquick-gate-contract.md` | approved | 83 | 1 | 17 | 23138 |
 | `agent/plans/PLAN-ciquick-green-then-batch.md` | approved | 35 | 0 | 7 | 7950 |
 | `agent/plans/PLAN-citation-fragility.md` | compacted | 49 | 0 | 6 | 5260 |
-| `agent/plans/PLAN-cli-approval-tap.md` | approved | 106 | 16 | 0 | 23719 |
+| `agent/plans/PLAN-cli-approval-tap.md` | approved | 107 | 15 | 1 | 23882 |
 | `agent/plans/PLAN-cli-em-dash-lint-gate.md` | compacted | 57 | 0 | 0 | 4340 |
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 66 | 1 | 16 | 11373 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 163 | 18 | 12 | 46221 |
@@ -601,13 +601,13 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 87 | 9 | 4 | 22173 |
 | `agent/plans/PLAN-preprod-simulation.md` | approved | 85 | 11 | 0 | 16974 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 354 | 13 | 24 | 76115 |
-| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 57 | 8 | 0 | 9689 |
-| `agent/plans/PLAN-pricing-coupons.md` | approved | 52 | 5 | 0 | 7570 |
+| `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 58 | 7 | 1 | 9873 |
+| `agent/plans/PLAN-pricing-coupons.md` | approved | 54 | 3 | 2 | 7880 |
 | `agent/plans/PLAN-pricing-cpu-ceiling.md` | approved | 58 | 3 | 4 | 9198 |
-| `agent/plans/PLAN-pricing-free-professional.md` | approved | 53 | 5 | 0 | 7767 |
+| `agent/plans/PLAN-pricing-free-professional.md` | approved | 54 | 4 | 1 | 7936 |
 | `agent/plans/PLAN-pricing-partner-directory.md` | approved | 52 | 2 | 3 | 6866 |
 | `agent/plans/PLAN-pricing-plan-model.md` | approved | 62 | 1 | 3 | 9660 |
-| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 62 | 4 | 3 | 9815 |
+| `agent/plans/PLAN-pricing-public-calculator.md` | approved | 63 | 3 | 4 | 9982 |
 | `agent/plans/PLAN-pricing-seat-repo-caps.md` | approved | 49 | 2 | 3 | 6371 |
 | `agent/plans/PLAN-printf-echo-pipefail-sweep.md` | compacted | 103 | 0 | 33 | 10281 |
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 230 | 3 | 25 | 48262 |
