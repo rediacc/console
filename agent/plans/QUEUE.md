@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 131 plans done, 1779 of 2355 boxes done (75%).
+Promoted: 1 of 153 plans done, 1813 of 2569 boxes done (70%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -192,6 +192,28 @@ Promoted: 1 of 131 plans done, 1779 of 2355 boxes done (75%).
 | 129 | PLAN-canary-on-clusters.md | 5/8 | 3 open |
 | 130 | PLAN-ai-security-fixes-mobile.md | 46/61 | 15 open |
 | 131 | PLAN-config-unlock-security.md | 60/70 | 10 open |
+| 132 | PLAN-agent-tree-lifecycle.md | 6/7 | 1 open |
+| 133 | PLAN-legal-wording-consistency.md | 8/10 | 2 open |
+| 134 | PLAN-config-editor.md | 0/9 | 9 open |
+| 135 | PLAN-tutorial-recorder-licence.md | 9/17 | 8 open |
+| 136 | PLAN-fix-upgrade-drills-flat-daemon-bringup.md | 0/2 | 2 open |
+| 137 | PLAN-ghcr-registry-cleanup.md | 0/7 | 7 open |
+| 138 | PLAN-stop-hook-retro-20261117.md | 0/9 | 9 open |
+| 139 | PLAN-stop-hook-retro-20261122.md | 0/3 | 3 open |
+| 140 | PLAN-stop-hook-retro-20261125.md | 4/6 | 2 open |
+| 141 | PLAN-stop-hook-retro-20261202.md | 0/6 | 6 open |
+| 142 | PLAN-cluster-crosssite-transport.md | 1/7 | 6 open |
+| 143 | PLAN-csi-staging-redesign.md | 1/12 | 11 open |
+| 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 1/8 | 7 open |
+| 145 | PLAN-cluster-live-proofs.md | 1/16 | 15 open |
+| 146 | PLAN-multicluster-local-suite.md | 0/6 | 6 open |
+| 147 | PLAN-terms-region-notice.md | 0/10 | 10 open |
+| 148 | PLAN-www-funnel-truthfulness.md | 0/12 | 12 open |
+| 149 | PLAN-partner-sales-track.md | 0/13 | 13 open |
+| 150 | PLAN-cncf-conformance.md | 0/5 | 5 open |
+| 151 | PLAN-family-loop-migrate.md | 1/10 | 9 open |
+| 152 | PLAN-zot-manifest-list-commit.md | 1/9 | 8 open |
+| 153 | PLAN-first-release-checks.md | 1/30 | 29 open |
 <!-- queue:progress:end -->
 
 1. agent/plans/PLAN-ciquick-cpu.md -- operator ruling ASKED:2026-11-16T11:35Z (fixes A+B+C) and operator 2026-11-17 ("we should prioritze the plan we haven't started to make the ci quick faster"): sound gate reuse, pytest by impact locally, faster slow tests; first in the queue
@@ -325,37 +347,37 @@ Promoted: 1 of 131 plans done, 1779 of 2355 boxes done (75%).
 129. agent/plans/PLAN-canary-on-clusters.md -- pulled in as an unfinished prerequisite of PLAN-ai-security-fixes-mobile.md (Depends-On), 2026-12-01
 130. agent/plans/PLAN-ai-security-fixes-mobile.md -- operator rulings 2026-12-01 (worklist #1bb3ca36, #8de41bed): agentic operations: findings, babysitter, unattended window, advisories, approvals, feedback, alerts, mobile
 131. agent/plans/PLAN-config-unlock-security.md -- operator rulings 2026-12-01 (worklist #cd7d8ce5, #2829493f, #acea06dd): unlock and approval keys, safe mode and Dangerously allow, member key pairs, browser hardening, sealed command service with slices, company executor keys, SSH passes
+132. agent/plans/PLAN-agent-tree-lifecycle.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+133. agent/plans/PLAN-legal-wording-consistency.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+134. agent/plans/PLAN-config-editor.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+135. agent/plans/PLAN-tutorial-recorder-licence.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+136. agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+137. agent/plans/PLAN-ghcr-registry-cleanup.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+138. agent/plans/PLAN-stop-hook-retro-20261117.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+139. agent/plans/PLAN-stop-hook-retro-20261122.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+140. agent/plans/PLAN-stop-hook-retro-20261125.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+141. agent/plans/PLAN-stop-hook-retro-20261202.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+142. agent/plans/PLAN-cluster-crosssite-transport.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+143. agent/plans/PLAN-csi-staging-redesign.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+144. agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+145. agent/plans/PLAN-cluster-live-proofs.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+146. agent/plans/PLAN-multicluster-local-suite.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+147. agent/plans/PLAN-terms-region-notice.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+148. agent/plans/PLAN-www-funnel-truthfulness.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+149. agent/plans/PLAN-partner-sales-track.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+150. agent/plans/PLAN-cncf-conformance.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+151. agent/plans/PLAN-family-loop-migrate.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+152. agent/plans/PLAN-zot-manifest-list-commit.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
+153. agent/plans/PLAN-first-release-checks.md -- operator promotion ASKED:2026-12-02T11:05Z (group review of the generated queue, 2026-12-02)
 
 ## Generated
 
 <!-- queue:generated:begin -->
-1. agent/plans/PLAN-agent-tree-lifecycle.md -- P1, mostly-done, in progress (6 of 7 boxes ticked)
-2. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
-3. agent/plans/PLAN-cluster-crosssite-transport.md -- P2, proposed, in progress (1 of 7 boxes ticked)
-4. agent/plans/PLAN-cluster-live-proofs.md -- P2, proposed, in progress (1 of 16 boxes ticked)
-5. agent/plans/PLAN-csi-staging-redesign.md -- P2, proposed, in progress (1 of 12 boxes ticked)
-6. agent/plans/PLAN-first-release-checks.md -- P2, approved, in progress (1 of 30 boxes ticked)
-7. agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md -- P2, proposed, in progress (1 of 8 boxes ticked)
-8. agent/plans/PLAN-legal-wording-consistency.md -- P2, draft, in progress (8 of 10 boxes ticked)
-9. agent/plans/PLAN-stop-hook-retro-20261125.md -- P2, ready, in progress (4 of 6 boxes ticked)
-10. agent/plans/PLAN-tutorial-recorder-licence.md -- P2, approved, in progress (9 of 17 boxes ticked)
-11. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
-12. agent/plans/PLAN-family-loop-migrate.md -- P3, proposed, in progress (1 of 10 boxes ticked), dep-blocked
-13. agent/plans/PLAN-zot-manifest-list-commit.md -- P3, proposed, in progress (1 of 9 boxes ticked), dep-blocked
-14. agent/plans/PLAN-console-private.md -- P1, proposed, not started
-15. agent/plans/PLAN-fix-upgrade-drills-flat-daemon-bringup.md -- P1, executing, not started
-16. agent/plans/PLAN-stop-hook-retro-20261117.md -- P1, ready, not started
-17. agent/plans/PLAN-terms-region-notice.md -- P1, proposed, not started
-18. agent/plans/PLAN-config-editor.md -- P2, approved, not started
-19. agent/plans/PLAN-ghcr-registry-cleanup.md -- P2, proposed, not started
-20. agent/plans/PLAN-multicluster-local-suite.md -- P2, proposed, not started, dep-blocked
-21. agent/plans/PLAN-portal-analytics.md -- P2, proposed, not started
-22. agent/plans/PLAN-stop-hook-retro-20261122.md -- P2, ready, not started
-23. agent/plans/PLAN-stop-hook-retro-20261202.md -- P2, ready, not started
-24. agent/plans/PLAN-www-funnel-truthfulness.md -- P2, proposed, not started
-25. agent/plans/PLAN-cncf-conformance.md -- P3, approved, not started
-26. agent/plans/PLAN-partner-sales-track.md -- P3, proposed, not started
-27. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
-28. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked
-29. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, not started, dep-blocked
+1. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
+2. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
+3. agent/plans/PLAN-console-private.md -- P1, proposed, not started
+4. agent/plans/PLAN-portal-analytics.md -- P2, proposed, not started
+5. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started
+6. agent/plans/PLAN-stripe-removal.md -- P3, active, not started, dep-blocked
+7. agent/plans/PLAN-tutorial-rerecord.md -- P3, proposed, not started, dep-blocked
 <!-- queue:generated:end -->
