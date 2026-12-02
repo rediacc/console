@@ -459,6 +459,45 @@ async function enableFirst(
   }
 }
 
+/**
+ * `enable` on a config that is already linked. It is refused only while this device can still open
+ * the config. Once its credentials are gone (the keyring that held the slot secret did not outlive a
+ * reboot, the token chain died with no login to renew it, the key was rotated), it enrolls THIS
+ * device again against the same store: `disable` needs those same credentials, so it was never a way
+ * out. A config the server holds in an envelope older than v5 is re-sealed from this device's cache.
+ */
+async function enableLinked(
+  configName: string,
+  remote: RemoteConfig,
+  options: { apiUrl?: string; configId?: string; machineSecret?: string; reseal?: boolean }
+): Promise<void> {
+  const { enrollmentUsable, reenroll } = await import('./config-remote-reenroll.js');
+  const { RemoteEnvelopeTooOldError } = await import('../adapters/remote-config-errors.js');
+  let usable: boolean;
+  try {
+    usable = await enrollmentUsable(remote, configName);
+  } catch (error) {
+    // The server holds an envelope older than v5: the credentials work, and the one way forward is re-sealing this device's cache over it.
+    if (!(error instanceof RemoteEnvelopeTooOldError)) throw error;
+    const { resealOldEnvelope } = await import('./config-remote-reseal.js');
+    await resealOldEnvelope(configName, remote, error, { reseal: options.reseal });
+    return;
+  }
+  if (usable) {
+    throw new ValidationError(
+      t('commands.vault.enable.alreadyEnabled', {
+        name: configName,
+        cmd: rdcCommand('vault disable', configName),
+      })
+    );
+  }
+  await reenroll(configName, remote, {
+    machineSecret: options.machineSecret,
+    apiUrl: options.apiUrl,
+    configId: options.configId,
+  });
+}
+
 /** `rdc vault enable|disable|status|versions|restore|refresh|rotate-key`: the encrypted config store synced through the account server. */
 export function registerVaultCommands(program: Command): void {
   const vault = program
@@ -474,6 +513,7 @@ export function registerVaultCommands(program: Command): void {
     .option('--machine-secret <id>', t('commands.vault.enable.optionMachineSecret'))
     .option('--api-url <url>', t('commands.vault.enable.optionApiUrl'))
     .option('--force', t('commands.vault.enable.optionForce'))
+    .option('--reseal', t('commands.vault.enable.optionReseal'))
     .option('--config-id <id>', t('commands.vault.enable.optionConfigId'))
     .action(async (options) => {
       try {
@@ -489,22 +529,8 @@ export function registerVaultCommands(program: Command): void {
         const { getSecureStorage } = await import('../utils/secure-storage.js');
         getSecureStorage();
 
-        // A linked config is refused only while this device can still open it. Once its credentials are gone (the keyring that held the slot secret did not outlive a reboot, the token chain died with no login to renew it, the key was rotated), enable enrolls THIS device again against the same store: `disable` needs those same credentials, so it was never a way out.
         if (hasRemoteConfig(config)) {
-          const { enrollmentUsable, reenroll } = await import('./config-remote-reenroll.js');
-          if (await enrollmentUsable(config.remote, configName)) {
-            throw new ValidationError(
-              t('commands.vault.enable.alreadyEnabled', {
-                name: configName,
-                cmd: rdcCommand('vault disable', configName),
-              })
-            );
-          }
-          await reenroll(configName, config.remote, {
-            machineSecret: options.machineSecret,
-            apiUrl: options.apiUrl,
-            configId: options.configId,
-          });
+          await enableLinked(configName, config.remote, options);
           return;
         }
 

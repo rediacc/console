@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '95dcbb7de3ded43e';
+export const CLI_CONTRACT_VERSION = 'b16028c9d2bd71c3';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "95dcbb7de3ded43e",
+  "version": "b16028c9d2bd71c3",
   "languages": [
     "ar",
     "de",
@@ -18817,6 +18817,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.vault.enable.optionForce",
           "label": "Replace differing local content with the server copy without confirmation"
+        },
+        {
+          "flags": "--reseal",
+          "long": "reseal",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.vault.enable.optionReseal",
+          "label": "Re-seal this device's copy over an older envelope on the server without confirmation"
         },
         {
           "flags": "--config-id <id>",

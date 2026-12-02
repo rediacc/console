@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3510,
-    "sourceCommit": "ac75e8220af58cbf81e0e3b44340c6f94b99846f"
+    "keyCount": 3518,
+    "sourceCommit": "6684a25afb653478fc082c132786277efcf8a74e"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -2725,6 +2725,7 @@
     "commands.vault.enable.optionConfigId": "4f321636",
     "commands.vault.enable.optionForce": "6c3cebd2",
     "commands.vault.enable.optionMachineSecret": "2083ee50",
+    "commands.vault.enable.optionReseal": "3528de96",
     "commands.vault.enable.overwriteAborted": "abfd52db",
     "commands.vault.enable.overwriteConfirm": "b6ed5a1d",
     "commands.vault.enable.pairingCode": "4cb170d2",
@@ -2745,12 +2746,19 @@
     "commands.vault.enable.reenrollStoreMismatch": "6f29356b",
     "commands.vault.enable.reenrollSuccess": "6ce4207e",
     "commands.vault.enable.relayRefused": "4d5905c2",
+    "commands.vault.enable.resealAborted": "c0422320",
+    "commands.vault.enable.resealConfirm": "9cf5a61b",
+    "commands.vault.enable.resealing": "ff97f1c5",
+    "commands.vault.enable.resealSuccess": "80085678",
+    "commands.vault.enable.resealVersionGap": "979f749f",
     "commands.vault.enable.seeded": "eefd5b14",
     "commands.vault.enable.serverUnreachableRetrying": "fa0b25b8",
     "commands.vault.enable.success": "8a6cb891",
     "commands.vault.enable.waitingUntil": "2dabbb04",
+    "commands.vault.envelopeArchivedTooOld": "480f864a",
     "commands.vault.envelopeDowngrade": "766db831",
     "commands.vault.envelopeTooNew": "831b1dc2",
+    "commands.vault.envelopeTooOld": "2052808c",
     "commands.vault.handoffUndecryptable": "ae23fbda",
     "commands.vault.integrityFailed": "0018705d",
     "commands.vault.localEditsConflict": "46d4f43d",

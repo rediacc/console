@@ -2238,6 +2238,7 @@ Link this config to remote encrypted storage
 - `--machine-secret <id>`: Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line
 - `--api-url <url>`: Account server URL
 - `--force`: Replace differing local content with the server copy without confirmation
+- `--reseal`: Re-seal this device's copy over an older envelope on the server without confirmation
 - `--config-id <id>`: Attach to this existing config of the store instead of creating a new entry
 
 ### rdc vault disable

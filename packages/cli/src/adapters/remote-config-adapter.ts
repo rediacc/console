@@ -40,6 +40,8 @@ import type { SecureStorage, SyncReadableSecureStorage } from '../utils/secure-s
 import { clearSealKeyCache, readCachedSecret } from './config-seal-key.js';
 import {
   findUnreachable,
+  RemoteConfigUndecryptableError,
+  RemoteEnvelopeTooOldError,
   RemotePreconditionError,
   RemoteRollbackError,
   RemoteStaleSlotError,
@@ -71,6 +73,7 @@ export {
   isNetworkError,
   RemoteAuthError,
   RemoteConfigUndecryptableError,
+  RemoteEnvelopeTooOldError,
   RemotePasskeySecretMissingError,
   RemotePreconditionError,
   RemoteRollbackError,
@@ -195,7 +198,18 @@ export class RemoteConfigAdapter {
         this.remote.teamId ? `?teamId=${this.remote.teamId}` : ''
       }`;
       const pulled = await this.fetch<PulledEnvelope>(lease, path);
-      const result = await this.open(lease, pulled.data);
+      // An archived version sealed before v5 stays unreadable: the re-seal `vault enable` runs replaces only the current copy.
+      const result = await this.open(lease, pulled.data).catch((error: unknown) => {
+        if (!(error instanceof RemoteEnvelopeTooOldError)) throw error;
+        throw new RemoteConfigUndecryptableError(
+          t('commands.vault.envelopeArchivedTooOld', {
+            config: this.configName,
+            version: String(version),
+            envelope: String(error.envelopeVersion),
+            current: ENVELOPE_VERSION,
+          })
+        );
+      });
       if (result.version !== version) {
         throw new RemoteRollbackError(
           t('commands.vault.rollback', {
@@ -408,8 +422,11 @@ export class RemoteConfigAdapter {
         this.remote.storeId,
         error,
         this.remote.configId,
-        this.configName
+        this.configName,
+        envelope.version
       );
+      // An old envelope is not a key problem: the CEK was derived, so no stale-slot reading applies.
+      if (failure instanceof RemoteEnvelopeTooOldError) throw failure;
       throw await this.staleOr(lease, failure, data.cekGeneration);
     }
 

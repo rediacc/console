@@ -5885,6 +5885,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--reseal",
+              "descriptionKey": "commands.vault.enable.optionReseal",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--config-id <id>",
               "descriptionKey": "commands.vault.enable.optionConfigId",
               "mandatory": false,

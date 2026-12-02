@@ -130,6 +130,23 @@ export class RemoteRollbackError extends Error {
 }
 
 /**
+ * The server holds the config in an envelope older than v5, which no client opens (the clean break
+ * of PLAN-config-unlock-security Design E5). `storedVersion` is the config version the server holds;
+ * `vault enable` re-seals this device's cached copy over it when the cache is at that same version.
+ * The credentials worked (the CEK was derived), so this is never a lost enrollment.
+ */
+export class RemoteEnvelopeTooOldError extends Error {
+  constructor(
+    public readonly envelopeVersion: unknown,
+    public readonly storedVersion: number,
+    message: string
+  ) {
+    super(message);
+    this.name = 'RemoteEnvelopeTooOldError';
+  }
+}
+
+/**
  * The config server could not be reached at all (DNS, refused connection,
  * timeout, or a 5xx). Distinct from auth/semantic failures: reads may fall
  * back to the offline cache on this error, writes must fail closed.

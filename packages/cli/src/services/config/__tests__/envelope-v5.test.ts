@@ -7,7 +7,7 @@
  * - A push is sealed as v5 under that same content key: the key version stays, the commitment keys
  *   stay, and the recorded wrap moves to the pushed one.
  * - A pulled envelope below the version this device recorded is refused as a downgrade, and an
- *   older envelope never opens (clean break).
+ *   older envelope never opens (clean break); a push at its stored version re-seals it as v5.
  * - A push with no known CEK generation fails before the PUT.
  */
 
@@ -42,7 +42,10 @@ import {
   wrapCekForSlot,
 } from '@rediacc/shared/config-crypto';
 import { buildConfigPushPayload } from '@rediacc/shared/config-schema';
-import { RemoteConfigAdapter } from '../../../adapters/remote-config-adapter.js';
+import {
+  RemoteConfigAdapter,
+  RemoteEnvelopeTooOldError,
+} from '../../../adapters/remote-config-adapter.js';
 import type { RemoteTokenStorage, SyncRecord } from '../../../adapters/remote-token-storage.js';
 import type { RdcConfig, RemoteConfig } from '../../../types/index.js';
 import { omitKey } from '../../../utils/omit-key.js';
@@ -270,8 +273,31 @@ describe('the CLI on envelope v5', () => {
   it('a v4 envelope does not open for a device that recorded nothing either (clean break)', async () => {
     const w = await world();
     w.storeRelabelled(5, 4);
-    await expect(w.adapter.pull()).rejects.toThrow(/reads envelope v5 only/);
+    const error = await w.adapter.pull().then(
+      () => undefined,
+      (e: unknown) => e
+    );
+    // The refusal carries the stored version the re-seal compares the cache with, and names `vault enable`.
+    expect(error).toBeInstanceOf(RemoteEnvelopeTooOldError);
+    expect(error).toMatchObject({ envelopeVersion: 4, storedVersion: 5 });
+    expect((error as Error).message).toMatch(/reads envelope v5 only/);
+    expect((error as Error).message).toContain('vault enable');
     expect(w.sync()).toBeUndefined();
+  });
+
+  it('the re-seal: a push at the stored version over a v4 envelope goes as v5, and the next pull opens it', async () => {
+    const w = await world();
+    w.storeRelabelled(5, 4);
+    await expect(w.adapter.pull()).rejects.toBeInstanceOf(RemoteEnvelopeTooOldError);
+
+    await w.adapter.push(doc(5, M1_M2), 5);
+
+    expect(w.state.puts).toHaveLength(1);
+    expect(w.state.puts[0]?.envelope).toMatchObject({ envelopeVersion: 5, version: 6 });
+    const pulled = await w.adapter.pull();
+    expect(pulled.version).toBe(6);
+    expect(pulled.config.resources?.machines).toEqual(M1_M2);
+    expect(w.sync()).toMatchObject({ envelopeVersion: 5, highWater: 6 });
   });
 
   it('a push with no known CEK generation fails before the PUT', async () => {

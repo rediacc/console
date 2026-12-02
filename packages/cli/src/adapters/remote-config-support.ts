@@ -10,6 +10,7 @@ import {
   deriveWrappingKey,
   ENVELOPE_VERSION,
   fromBase64,
+  UnsupportedEnvelopeVersionError,
 } from '@rediacc/shared/config-crypto';
 import { envelopeConfigKeyWrap } from '@rediacc/shared/config-schema';
 import { t } from '../i18n/index.js';
@@ -19,6 +20,7 @@ import {
   isNetworkError,
   type RemoteAuthError,
   RemoteConfigUndecryptableError,
+  RemoteEnvelopeTooOldError,
   RemotePasskeySecretMissingError,
   RemoteRollbackError,
   RemoteStaleSlotError,
@@ -103,9 +105,25 @@ export function classifyDecryptFailure(
   storeId: string,
   error: unknown,
   configId: string,
-  configName: string
+  configName: string,
+  storedVersion: number
 ): Error {
   const detail = error instanceof Error ? error.message : String(error);
+
+  // An envelope older than v5 opens in no client; the one way forward is the re-seal `vault enable` runs from a device whose cache is at the stored version.
+  if (error instanceof UnsupportedEnvelopeVersionError) {
+    return new RemoteEnvelopeTooOldError(
+      error.envelopeVersion,
+      storedVersion,
+      t('commands.vault.envelopeTooOld', {
+        config: configName,
+        envelope: String(error.envelopeVersion),
+        current: ENVELOPE_VERSION,
+        version: String(storedVersion),
+        cmd: rdcCommand('vault enable', configName),
+      })
+    );
+  }
 
   // The envelope-version guard already names its own problem.
   if (detail.includes('envelope version')) return error as Error;
