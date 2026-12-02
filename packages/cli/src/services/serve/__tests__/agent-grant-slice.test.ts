@@ -273,4 +273,14 @@ describe('POST /v1/mcp/call on a grant slice', () => {
     expect(answer.configChange?.note).toContain('agent_intents_refused');
     expect(answer.text).not.toContain('machine-new');
   });
+
+  it('says the change was dropped when the post to the account server throws', async () => {
+    const { account, call } = await bootRoute();
+    account.throwNextIntents = true;
+    dispatchStub.writes = true;
+    const answer = await call();
+    expect(answer.configChange?.state).toBe('dropped');
+    expect(answer.configChange?.note).toContain('could not be handed over for approval');
+    expect(answer.text).not.toContain('machine-new');
+  });
 });

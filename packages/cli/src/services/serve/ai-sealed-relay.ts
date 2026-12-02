@@ -16,6 +16,9 @@
  *      never runs;
  *   4. the claims' fields are put back into the body the route reads.
  *
+ * Steps 1, 3 and 4 apply to a JSON route only. A sealed request to a route that is not JSON (the
+ * transcription upload) has its claims verified and then discarded, and its body is not stripped.
+ *
  * A clear request (the CLI's own token, a test harness) passes untouched: the routes' own checks
  * govern it, and the account-only fields are read from an attested principal alone (ai-routes.ts).
  */

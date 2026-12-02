@@ -7,9 +7,10 @@
  * the next turn with `resume`, naming each approved call by its tool call id, tool and input. Each
  * one is run here through the chat's own tool, so `decide()`, the autonomy gate and the grant apply
  * exactly as on the first call, under the same tool call id, so the page's held step turns into the
- * run with its outcome. The grant is consumed by that run, so a call runs once: a resume whose grant
- * is gone (spent, rejected, expired, or another argv) runs nothing and answers
- * `AI_APPROVAL_SPENT` instead of minting a fresh approval card. The model then reads each call and
+ * run with its outcome. The grant is consumed by that run, so a held call runs once: a resume whose
+ * grant is gone (spent, rejected, expired, or another argv) runs nothing and answers
+ * `AI_APPROVAL_SPENT` instead of minting a fresh approval card. A call the autonomy gate allows
+ * with no approval has no grant to consume, so a resume that names it runs it again. The model then reads each call and
  * its result as its own tool step and goes on from there.
  */
 

@@ -54,11 +54,6 @@ const GRANT_ID = /^[A-Za-z0-9_-]{1,128}$/;
 const ProfileNameSchema = z.string().min(1).max(128);
 
 /**
- * What the browser sends. Not strict on purpose: a field this schema does not name (a `kind`, a
- * `principal`, an `agentGrant`) is dropped before anything reads the body, so none of them can
- * reach the principal the tools run as.
- */
-/**
  * One command an earlier assistant reply ran, and why a reply failed: the shared history fields
  * (shared `ai/chat-request.ts`), not strict here, so a field a newer account relays is dropped.
  */
@@ -92,6 +87,11 @@ export const ChatAuthorSchema = z.strictObject({
   name: z.string().min(1).max(AI_AUTHOR_NAME_MAX),
 });
 
+/**
+ * What the browser sends. Not strict on purpose: a field this schema does not name (a `kind`, a
+ * `principal`, an `agentGrant`) is dropped before anything reads the body, so none of them can
+ * reach the principal the tools run as.
+ */
 export const ChatRequestSchema = z.object({
   conversationId: IdSchema,
   author: ChatAuthorSchema.optional(),
@@ -108,8 +108,10 @@ export const ChatRequestSchema = z.object({
     .optional(),
   /**
    * The approved calls this turn runs before the model goes on (ai-chat-resume.ts): each held call
-   * the user approved, by its tool call id, tool and input. Each runs only on the grant its approval
-   * left, so a resume never runs a call that was not approved, and never one twice.
+   * the user approved, by its tool call id, tool and input. A call the gate holds for approval runs
+   * only on the grant its approval left, so it never runs unapproved, and never twice; a call the
+   * autonomy gate allows without a grant has none to spend, and runs again on every resume that
+   * names it.
    */
   resume: z
     .strictObject({

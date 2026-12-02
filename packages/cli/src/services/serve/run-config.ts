@@ -12,6 +12,9 @@ import { sealedContextOf } from './sealed-channel.js';
 import { type SessionPrincipal, SliceRequiredError } from './sessions.js';
 import { attachSharedConfig, SliceMissingLeafError, sliceRecorderOf } from './sliced-config.js';
 
+const SLICE_NO_SESSION =
+  'A request that carries a config slice names its session in X-Config-Session; none was sent.';
+
 /**
  * The config a command runs against: cut to the slice the client sealed beside it
  * (PLAN-config-unlock-security E4, E12), else the session config. A sealed session holds no key, so
@@ -29,6 +32,10 @@ export async function runConfig(
 ): Promise<RdcConfig> {
   if (principal.agentGrantId) return deps.loadConfig(principal, configSessionId);
   const slice = sealedContextOf(request)?.slice;
+  // A slice with no session to open it under must not fall through to the session config: the run
+  // would get the whole document and its writes would push, which a sliced run never does.
+  if (slice && deps.loadSlicedConfig && !configSessionId)
+    throw new SliceRequiredError(SLICE_NO_SESSION);
   if (slice && configSessionId && deps.loadSlicedConfig) {
     const config = await deps.loadSlicedConfig(principal, configSessionId, slice);
     if (run) assertSliceCovers(config, run);

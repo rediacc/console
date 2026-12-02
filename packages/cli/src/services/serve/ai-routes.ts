@@ -450,8 +450,8 @@ export function registerAiRoutes(
       signal: AbortSignal;
       emit: (event: AiEvent) => void;
       forward: (line: StreamLine) => void;
-      /** The user message of a turn that resumes after an approval. */
-      resume?: string;
+      /** The user message of a task turn that continues after an approval or an answer (not the page's `resume` call list). */
+      continuation?: string;
       /** Writes a config change line to the client reading the turn; absent for a task (intent-flush.ts). */
       emitLine?: (line: StreamLine) => Promise<void>;
     }
@@ -460,11 +460,11 @@ export function registerAiRoutes(
     const { model, profile } = built;
     const maxOutputTokens = profile.maxOutputTokens ?? ai.chat?.maxOutputTokens;
     // Before the model runs, so a page that reloads mid-turn finds the question stored.
-    if (!io.resume) await record.opening();
+    if (!io.continuation) await record.opening();
     warnUnrecorded(turn, io.emit);
     const reply = replyFold(body.conversationId);
     const messages = messagesOf(body);
-    if (io.resume) messages.push({ role: 'user', content: io.resume });
+    if (io.continuation) messages.push({ role: 'user', content: io.continuation });
     const usage = turnUsage(built.name, profile, body.conversationId);
     const runLog = new ToolRunLog();
     restoreAllowances(session, body);
@@ -659,7 +659,7 @@ export function registerAiRoutes(
           signal,
           emit,
           forward: () => undefined,
-          ...(resumed ? { resume: taskResumeMessage({ held, answered, fix }) } : {}),
+          ...(resumed ? { continuation: taskResumeMessage({ held, answered, fix }) } : {}),
         });
       },
     };

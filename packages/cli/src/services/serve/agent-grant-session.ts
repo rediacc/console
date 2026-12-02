@@ -192,6 +192,8 @@ export class AgentGrantSessions {
    * session back. An entry outlives the longest grant (30 days), so it is never needed after that.
    */
   private readonly revoked = new Map<string, number>();
+  /** The config each call's principal object was handed, by identity (see `acquire`). */
+  private readonly callConfigs = new WeakMap<SessionPrincipal, RdcConfig>();
   private readonly accountUrl: string;
   private readonly fetch: typeof fetch;
   private readonly now: () => number;
@@ -247,13 +249,6 @@ export class AgentGrantSessions {
   }
 
   /**
-   * The session of `grantId` for one call, opened or rebuilt from `secret` when none is held, with its
-   * config brought to the store's current version.
-   *
-   * @throws AgentSessionRefused when `secret` is not the grant's, or the account will not open the grant.
-   * @throws AgentSessionUnavailable when the account server could not answer.
-   */
-  /**
    * What sealing a call's write intents needs of a live grant session (agent-grant-intents.ts): its config binding,
    * the slice's base version and its intent key (undefined for a grant whose slice carries none). Undefined for a
    * grant with no live session.
@@ -283,6 +278,13 @@ export class AgentGrantSessions {
     };
   }
 
+  /**
+   * The session of `grantId` for one call, opened or rebuilt from `secret` when none is held, with its
+   * config brought to the store's current version.
+   *
+   * @throws AgentSessionRefused when `secret` is not the grant's, or the account will not open the grant.
+   * @throws AgentSessionUnavailable when the account server could not answer.
+   */
   async acquire(grantId: string, secret: string): Promise<AgentGrantHandle> {
     const bytes = parseSecret(secret);
     if (!bytes || this.isRevoked(grantId)) throw new AgentSessionRefused();
@@ -298,9 +300,13 @@ export class AgentGrantSessions {
         opened.effective
       ).config;
       record.live = config;
+      // The call's own principal object keys its own copy, so a second acquire on the same grant
+      // between this call's acquire and its loader read cannot hand it the other call's document.
+      const principal = { ...record.principal };
+      this.callConfigs.set(principal, config);
       return {
         grantId,
-        principal: record.principal,
+        principal,
         scope: record.scope,
         overrides: record.overrides,
         config,
@@ -316,7 +322,7 @@ export class AgentGrantSessions {
    */
   currentConfig(principal: SessionPrincipal): RdcConfig {
     const record = principal.agentGrantId ? this.sessions.get(principal.agentGrantId) : undefined;
-    const held = record?.live;
+    const held = this.callConfigs.get(principal) ?? record?.live;
     if (!record || !held || this.now() >= record.expiresAtMs) {
       throw new SessionError(
         'This agent grant has no open session. Open it again with its secret.'
@@ -439,7 +445,12 @@ export class AgentGrantSessions {
     }
     const keys = new Map<string, PolicyKey>();
     for (const entry of policy) {
-      keys.set(pointerKey(entry.configId, entry.teamId), await importRunSlicePolicyKey(entry));
+      try {
+        keys.set(pointerKey(entry.configId, entry.teamId), await importRunSlicePolicyKey(entry));
+      } catch {
+        // A policy key that does not unwrap is a grant the executor cannot serve: refused, never a raw error.
+        throw new AgentSessionRefused();
+      }
     }
     return keys;
   }

@@ -69,8 +69,8 @@ export interface UnattendedCall {
   /** The finding the call fixes; its table fix class is the autonomy contract. */
   finding: Pick<AgenticFinding, 'code' | 'subject' | 'fix'> &
     Partial<Pick<AgenticFinding, 'source' | 'severity' | 'detail'>>;
-  /** The call's data loss: anything but `none` is an `AI_HOLD_DATA_LOSS`. */
-  dataLoss?: 'none' | 'possible' | 'certain' | string;
+  /** The call's data loss, always classified by the caller: anything but `none` is an `AI_HOLD_DATA_LOSS`. */
+  dataLoss: 'none' | 'possible' | 'certain';
   /** The machine the finding was read on; the fix runs there. */
   machine?: string;
   /** The config the finding was read from, when a run reads several. */
@@ -89,7 +89,7 @@ export function admitUnattended(
   stopNewWork = false,
   machines?: readonly string[]
 ): Admission {
-  const loss = call.dataLoss ?? 'none';
+  const loss = call.dataLoss;
   if (loss !== 'none') {
     return {
       run: false,
@@ -238,7 +238,8 @@ export class UnattendedRun {
   /** At the end: remove now, or let the running task finish under continue while inside the cap. */
   private async maybeFinish(t: number): Promise<void> {
     const pastCap = this.removeBy !== null && t >= this.removeBy;
-    const waiting = this.endChoice !== 'remove' && this.options.deps.taskRunning();
+    // Only the opener's continue choice waits: no answer is not a choice, so the key does not outlive the window on it.
+    const waiting = this.endChoice === 'continue' && this.options.deps.taskRunning();
     if (pastCap || !waiting) await this.end();
   }
 
@@ -248,6 +249,8 @@ export class UnattendedRun {
     for (const call of await this.options.deps.runChecks(payload)) {
       const admission = admitUnattended(call, this.phase !== 'running', payload.scope.machines);
       if (admission.run) {
+        // end() may have run during an earlier await (a stop, a dropKey): no fix starts on a key that is gone.
+        if (this.payload !== payload) return;
         await this.options.deps.applyFix(call, payload);
         continue;
       }

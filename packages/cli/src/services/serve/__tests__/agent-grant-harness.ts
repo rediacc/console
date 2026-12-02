@@ -104,6 +104,8 @@ export interface FakeAccount {
   intentPosts: Record<string, unknown>[];
   /** Answer this status to the next agent-grant-intents post. */
   failNextIntentsWith?: number;
+  /** Throw a network error from the next agent-grant-intents post (the request never answers). */
+  throwNextIntents?: boolean;
   /** Re-seal a grant's config at a new version. */
   bump(grantId: string, config: RdcConfig): Promise<void>;
   count(prefix: string): number;
@@ -387,6 +389,10 @@ export function fakeAccount(
     expect(init?.headers).toMatchObject({ authorization: `Bearer ${EXECUTOR_TOKEN}` });
     const body = JSON.parse(init?.body as string) as Record<string, unknown>;
     account.intentPosts.push(body);
+    if (account.throwNextIntents) {
+      account.throwNextIntents = undefined;
+      throw new TypeError('fetch failed');
+    }
     if (account.failNextIntentsWith) {
       const status = account.failNextIntentsWith;
       account.failNextIntentsWith = undefined;

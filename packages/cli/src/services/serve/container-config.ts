@@ -117,12 +117,14 @@ export function createContainerConfigLoaders(
 
   /** Drop cached configs whose session has gone. Nothing decrypted outlives its key. */
   const pruneDeadSessions = (): void => {
-    for (const key of stores.keys()) {
-      const sessionId = key.slice(0, key.indexOf('\u0000'));
-      try {
-        sessions.principal(sessionId);
-      } catch {
-        stores.delete(key);
+    for (const map of [stores, grants]) {
+      for (const key of map.keys()) {
+        const sessionId = key.slice(0, key.indexOf('\u0000'));
+        try {
+          sessions.principal(sessionId);
+        } catch {
+          map.delete(key);
+        }
       }
     }
   };
@@ -195,6 +197,7 @@ export function createContainerConfigLoaders(
     configSessionId: string,
     slice: RunSlice
   ): Promise<RdcConfig> => {
+    pruneDeadSessions();
     // Ownership first, as for the session config: a session another user opened is unknown here.
     const sessionId = sessions.sessionForExec(principal, configSessionId);
     if (!sessionId) {
@@ -202,16 +205,25 @@ export function createContainerConfigLoaders(
         'This session is not granted. Complete the key grant before running commands.'
       );
     }
-    const grant = await grantFor(principal, sessionId);
-    const recorder = await openSlicedConfig({
-      chain: chainFor(principal),
-      sessionId,
-      target: { storeId: grant.storeId, ...grant.target },
-      orgConfigId: grant.orgConfigId,
-      policyHighWater,
-      slice,
-    });
-    return recorder.config;
+    try {
+      const grant = await grantFor(principal, sessionId);
+      const recorder = await openSlicedConfig({
+        chain: chainFor(principal),
+        sessionId,
+        target: { storeId: grant.storeId, ...grant.target },
+        orgConfigId: grant.orgConfigId,
+        policyHighWater,
+        slice,
+      });
+      return recorder.config;
+    } catch (error) {
+      // The account no longer grants this session: it is closed with its cached grant, as loadConfig does.
+      if (error instanceof SessionError && error.code) {
+        sessions.close(sessionId);
+        pruneDeadSessions();
+      }
+      throw error;
+    }
   };
 
   const loadConfig = async function loadConfig(

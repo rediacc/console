@@ -159,7 +159,7 @@ async function postHeldQuestion(
     parentId: target.last?.id ?? null,
     seq: target.last ? target.last.seq + 1 : 0,
   };
-  const dataLoss = (held.call.dataLoss ?? 'none') !== 'none';
+  const dataLoss = held.call.dataLoss !== 'none';
   const card = heldQuestionBody(finding, held, `held-${messageId}`, dataLoss);
   const ctx = {
     orgId: options.orgId,

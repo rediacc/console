@@ -92,6 +92,16 @@ function holdOpens(account: FakeAccount, sessions: AgentGrantSessions) {
 }
 
 describe('agent grant sessions', () => {
+  it('hands each call of one grant its own config to the loader, whatever acquired after it', async () => {
+    const { a, sessions } = await world();
+    const first = await sessions.acquire(a.grantId, a.secret);
+    const second = await sessions.acquire(a.grantId, a.secret);
+    expect(first.principal).not.toBe(second.principal);
+    expect(sessions.currentConfig(first.principal)).toBe(first.config);
+    expect(sessions.currentConfig(second.principal)).toBe(second.config);
+    expect(first.config).not.toBe(second.config);
+  });
+
   it('holds two sessions with two configs for two grants of one user (the cross-team regression)', async () => {
     const { a, b, sessions } = await world();
 

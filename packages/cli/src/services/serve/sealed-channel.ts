@@ -15,7 +15,9 @@
  *
  * A refusal before step 3 consumed a counter is answered in clear, which tells the client the
  * counter was not spent (it rewinds and reuses it). From step 3 on, every answer is sealed, so a
- * clear answer to an opened request cannot be forged by a hop.
+ * clear answer to an opened request cannot be forged by a hop. The one thing that stays clear beside
+ * a sealed answer is the relay-result header (an approval's minted allowance for the relaying
+ * account); nothing binds it to the sealed body, so a hop could alter it.
  */
 
 import {
@@ -150,6 +152,8 @@ function openedRequest(c: Context, payload: ReturnType<typeof parseSealedRequest
   });
 }
 
+const NULL_BODY_STATUSES: ReadonlySet<number> = new Set([204, 205, 304]);
+
 /** Seal the route's answer to request `n` and put it in place of the clear one. */
 function sealAnswer(c: Context, channel: ExecChannelExecutor, n: number): void {
   const clear = c.res;
@@ -164,7 +168,8 @@ function sealAnswer(c: Context, channel: ExecChannelExecutor, n: number): void {
   // Unset first: Hono's setter otherwise copies the clear answer's headers (a content length among them).
   c.res = undefined;
   c.res = new Response(sealed, {
-    status: clear.status,
+    // The real status rides inside the sealed frame; a null-body status (204, 205, 304) cannot carry the stream outside it.
+    status: NULL_BODY_STATUSES.has(clear.status) ? 200 : clear.status,
     headers: {
       'Content-Type': SEALED_RESPONSE_CONTENT_TYPE,
       'Cache-Control': 'no-store',

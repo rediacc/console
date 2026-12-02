@@ -1253,6 +1253,40 @@ describe('the approval token, end to end', () => {
     return aiEvents(await lines(await chat(hono)));
   }
 
+  it('wires the fix hold of the account-attached fix run into the chat gate', async () => {
+    const { hono, started } = flow();
+    const fix = {
+      caseId: 'case-1',
+      plan: {
+        advisoryId: 'RDC-2026-0001',
+        revision: 1,
+        strategy: 'S3',
+        repos: ['shop'],
+        coverage: 'strategy-repo',
+        steps: [{ ...UP_TRIAL, repo: 'shop', dataLoss: 'certain' }],
+      },
+      planHash: 'b'.repeat(64),
+      dataLossAnswered: [],
+      approval: null,
+    };
+    const held = aiEvents(
+      await lines(
+        await chat(
+          hono,
+          { ...CHAT, fix },
+          {
+            headers: { 'content-type': 'application/json', authorization: `Bearer ${LEG_TOKEN}` },
+          }
+        )
+      )
+    ).find((e) => e.type === 'approval_required');
+    expect(held).toMatchObject({ code: 'AI_HOLD_TEAM_ADMIN' });
+    expect(started()).toBe(0);
+    // Control: the same call with no fix run is held for an ordinary approval, not the fix hold.
+    const plain = (await turnEvents(hono)).find((e) => e.type === 'approval_required');
+    expect(plain?.code).not.toBe('AI_HOLD_TEAM_ADMIN');
+  });
+
   async function pendingApproval(hono: Hono) {
     const held = (await turnEvents(hono)).find((e) => e.type === 'approval_required');
     expect(held).toBeDefined();

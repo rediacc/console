@@ -1,10 +1,10 @@
-import { MAX_RUN_ID_CHARS } from '@rediacc/shared/cli-contract/wire';
 /**
  * `POST /v1/mcp/call` (agent/plans/PLAN-rmcp-agent-grants.md box AG-X, #749b6346): the container's handler for one hosted
  * MCP `tools/call`. The serve app is real, the account server is a fake with real ciphertext (agent-grant-harness.ts), and the
  * executor seam records what would have run on a machine. Each case is a call as the MCP Worker posts it.
  */
 
+import { MAX_RUN_ID_CHARS } from '@rediacc/shared/cli-contract/wire';
 import { Hono } from 'hono';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExecuteOptions, ExecuteResult } from '../../executor/types.js';
@@ -456,8 +456,9 @@ describe('POST /v1/mcp/call', () => {
           attachMs: 10,
         }),
       });
-    // At the bound the body parses (any later refusal is not the schema's 400 for the id).
+    // At the bound the body parses: the schema's 400 is absent, whatever the call does after.
     const atBound = await post('r'.repeat(MAX_RUN_ID_CHARS));
+    expect(atBound.status).not.toBe(400);
     expect(await atBound.text()).not.toMatch(/requestId/);
     const over = await post('r'.repeat(MAX_RUN_ID_CHARS + 1));
     expect(over.status).toBe(400);

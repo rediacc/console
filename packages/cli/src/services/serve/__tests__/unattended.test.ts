@@ -23,6 +23,7 @@ const MIN = 60_000;
 const ENDS = 8 * 60 * MIN;
 
 const restart: UnattendedCall = {
+  dataLoss: 'none',
   machine: 'm1',
   finding: {
     code: 'container.restart-loop',
@@ -31,6 +32,7 @@ const restart: UnattendedCall = {
   },
 };
 const backupFirst: UnattendedCall = {
+  dataLoss: 'none',
   machine: 'm1',
   finding: {
     code: 'repo.disk.high',
@@ -39,6 +41,7 @@ const backupFirst: UnattendedCall = {
   },
 };
 const operatorOnly: UnattendedCall = {
+  dataLoss: 'none',
   machine: 'm1',
   finding: {
     code: 'service.failed',
@@ -131,7 +134,9 @@ describe('admission', () => {
       run: false,
       code: UNATTENDED_HOLD_NOT_AUTO_SAFE,
     });
-    expect(admitUnattended({ finding: { code: 'advisory.exposed', subject: 'x' } })).toMatchObject({
+    expect(
+      admitUnattended({ dataLoss: 'none', finding: { code: 'advisory.exposed', subject: 'x' } })
+    ).toMatchObject({
       run: false,
       code: UNATTENDED_HOLD_NOT_AUTO_SAFE,
     });
@@ -143,7 +148,9 @@ describe('admission', () => {
       run: false,
       code: UNATTENDED_HOLD_OUT_OF_SCOPE,
     });
-    expect(admitUnattended({ finding: restart.finding }, false, ['m1'])).toMatchObject({
+    expect(
+      admitUnattended({ dataLoss: 'none', finding: restart.finding }, false, ['m1'])
+    ).toMatchObject({
       run: false,
       code: UNATTENDED_HOLD_OUT_OF_SCOPE,
     });
@@ -271,6 +278,28 @@ describe('UnattendedRun', () => {
     h.beat({ state: 'ending', stopNewWork: true });
     await h.run.tick();
     expect(h.run.hasKey()).toBe(false);
+  });
+
+  it('does not keep the key past the end for an opener who never answered, even with a task running', async () => {
+    const h = harness([restart]);
+    await h.run.tick();
+    h.task(true);
+    h.at(ENDS + MIN);
+    h.beat({ state: 'ending', endChoice: null, stopNewWork: true });
+    await h.run.tick();
+    expect(h.run.hasKey()).toBe(false);
+  });
+
+  it('starts no fix on a key that end() dropped during an earlier fix', async () => {
+    const h = harness([
+      restart,
+      { ...restart, finding: { ...restart.finding, subject: 'shop/api' } },
+    ]);
+    h.deps.applyFix.mockImplementationOnce(async () => {
+      await h.run.end();
+    });
+    await h.run.tick();
+    expect(h.deps.applyFix).toHaveBeenCalledTimes(1);
   });
 
   it('drops the key when the server marks the window stopped', async () => {
