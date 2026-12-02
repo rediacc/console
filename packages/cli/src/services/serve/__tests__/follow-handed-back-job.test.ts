@@ -7,7 +7,10 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { spool } = vi.hoisted(() => ({ spool: { stdout: '' } }));
+const { spool, runJobCommand } = vi.hoisted(() => ({
+  spool: { stdout: '' },
+  runJobCommand: vi.fn(),
+}));
 vi.mock('../../executor/job-remote.js', async (original) => ({
   ...(await original<Record<string, unknown>>()),
   connectForJobs: vi.fn((machine: string) =>
@@ -17,7 +20,7 @@ vi.mock('../../executor/job-remote.js', async (original) => ({
       lease: { release: vi.fn(), ensure: vi.fn() },
     })
   ),
-  runJobCommand: vi.fn(() => Promise.resolve(spool.stdout)),
+  runJobCommand,
 }));
 
 import type { ServeDeps } from '../deps.js';
@@ -54,6 +57,8 @@ function depsWith(overrides: Partial<ServeDeps> = {}, sessionOk = true): ServeDe
 describe('followHandedBackJob', () => {
   beforeEach(() => {
     spool.stdout = trailer({});
+    runJobCommand.mockReset();
+    runJobCommand.mockImplementation(() => Promise.resolve(spool.stdout));
   });
 
   it.each([
@@ -86,6 +91,11 @@ describe('followHandedBackJob', () => {
 });
 
 describe('pollJobStatus', () => {
+  beforeEach(() => {
+    runJobCommand.mockReset();
+    runJobCommand.mockImplementation(() => Promise.resolve(spool.stdout));
+  });
+
   it('reads the state and exit code of one status-only poll', async () => {
     spool.stdout = trailer({ state: 'succeeded', exit_code: 0 });
     expect(await pollJobStatus('hostinger', ID)).toEqual({ state: 'succeeded', exitCode: 0 });
@@ -99,6 +109,9 @@ describe('pollJobStatus', () => {
   });
 
   it('rejects a malformed job id before any poll runs', async () => {
+    // The spool parses, so only the id check can reject it, and nothing ran on the machine.
+    spool.stdout = trailer({ state: 'succeeded', exit_code: 0 });
     await expect(pollJobStatus('hostinger', '../x')).rejects.toThrow();
+    expect(runJobCommand).not.toHaveBeenCalled();
   });
 });

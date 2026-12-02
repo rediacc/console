@@ -14,7 +14,8 @@ vi.mock('../subscription-auth.js', () => ({
 }));
 vi.mock('../account-client.js', () => ({ accountServerFetch: vi.fn() }));
 
-const { recordTrustedIdentity, SSH_IDENTITY_MISMATCH } = await import('../machine-identity.js');
+const { recordTrustedIdentity, recordTrustedIdentityReported, SSH_IDENTITY_MISMATCH } =
+  await import('../machine-identity.js');
 
 const ED = 'AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl';
 const RSA = 'AAAAB3NzaC1yc2EAAAADAQABAAABAQC7';
@@ -56,17 +57,42 @@ describe('recordTrustedIdentity', () => {
   });
 
   it('returns a refusal with the server code instead of throwing', async () => {
-    const post = vi
-      .fn()
-      .mockRejectedValue(
-        Object.assign(new Error('a different host key is recorded'), {
-          code: SSH_IDENTITY_MISMATCH,
-        })
-      );
+    const post = vi.fn().mockRejectedValue(
+      Object.assign(new Error('a different host key is recorded'), {
+        code: SSH_IDENTITY_MISMATCH,
+      })
+    );
     expect(await recordTrustedIdentity('vm-1', LINES, 'rdc-provision', post)).toEqual({
       kind: 'refused',
       reason: 'a different host key is recorded',
       code: SSH_IDENTITY_MISMATCH,
     });
+  });
+});
+
+describe('recordTrustedIdentityReported', () => {
+  it('warns for a mismatch refusal and for any other refusal, and stays quiet on success and skip', async () => {
+    const warn = vi.fn();
+    const mismatch = Object.assign(new Error('another key is pinned'), {
+      code: SSH_IDENTITY_MISMATCH,
+    });
+    await recordTrustedIdentityReported('vm-1', LINES, 'rdc-provision', warn, () =>
+      Promise.reject(mismatch)
+    );
+    expect(warn).toHaveBeenLastCalledWith(
+      'Machine identity for "vm-1" not recorded: another key is pinned'
+    );
+    await recordTrustedIdentityReported('vm-1', LINES, 'rdc-provision', warn, () =>
+      Promise.reject(new Error('fetch failed'))
+    );
+    expect(warn).toHaveBeenLastCalledWith('Machine identity for "vm-1" not recorded: fetch failed');
+    expect(warn).toHaveBeenCalledTimes(2);
+
+    await recordTrustedIdentityReported('vm-1', LINES, 'rdc-provision', warn, () =>
+      Promise.resolve({})
+    );
+    h.token = false;
+    await recordTrustedIdentityReported('vm-1', LINES, 'rdc-provision', warn, vi.fn());
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 });

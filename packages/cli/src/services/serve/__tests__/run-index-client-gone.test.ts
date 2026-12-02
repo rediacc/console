@@ -159,9 +159,15 @@ describe('the run recorder inside the serve app', () => {
       ),
     ]);
     expect(body).toContain('"kind":"result"');
-    // The end report is still in flight and is delivered once the account answers.
-    await vi.waitFor(() => expect(posted.at(-1)?.state).toBe('succeeded'));
+    // The response is closed, but the held end report keeps the container counted busy, so it is not stopped mid-delivery.
+    const busyNow = async () =>
+      ((await (await fetch(`${executor?.baseUrl}${PROXY_ROUTES.busy}`)).json()) as { busy: number })
+        .busy;
+    expect(await busyNow()).toBeGreaterThanOrEqual(1);
     releaseEnd();
+    // The end report is delivered once the account answers, and the count falls back.
+    await vi.waitFor(() => expect(posted.at(-1)?.state).toBe('succeeded'));
+    await vi.waitFor(async () => expect(await busyNow()).toBe(0));
   });
 
   it('an unreachable account route leaves the command result unchanged', async () => {
@@ -253,5 +259,40 @@ describe('the run recorder inside the serve app', () => {
     // The session closes (its TTL, a redeploy): the follow ends instead of holding the config.
     executor.sessions.close(sessionId);
     await expect(followJob?.('j1', 'm1')).resolves.toBe('unfollowable');
+  });
+
+  it('passes each finished step of a direct run to its row', async () => {
+    const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
+    const stepDone = vi.fn();
+    const step = vi.fn();
+    const runIndex: RunIndex = {
+      begin: (run) => ({
+        runId: run.runId ?? 'r',
+        step,
+        stepDone,
+        job: () => undefined,
+        end: () => Promise.resolve(),
+      }),
+      jobEvents: () => undefined,
+      endJob: () => Promise.resolve(),
+    };
+    executor = await bootContainerExecutor(
+      store,
+      {
+        execute: (options) => {
+          options.onEvent?.({ type: 'step_start', name: 'mount' });
+          options.onEvent?.({ type: 'step_done', name: 'mount', duration_ms: 42 });
+          return Promise.resolve({ success: true, exitCode: 0, durationMs: 1 });
+        },
+      },
+      { runIndex }
+    );
+    await executor.grantKey();
+    await (await request()).text();
+    expect(step).toHaveBeenCalledWith('mount');
+    // The opening wait step is reported too; the executor's own finished step is the one with its duration.
+    expect(stepDone.mock.calls.map((c) => c[0])).toContainEqual(
+      expect.objectContaining({ name: 'mount', duration_ms: 42 })
+    );
   });
 });

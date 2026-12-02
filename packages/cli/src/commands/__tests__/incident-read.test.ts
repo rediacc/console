@@ -314,3 +314,34 @@ describe('incident export', () => {
     ).rejects.toMatchObject({ code: 'SERVER_ERROR', message: /forensics.rawFileTruncated/ });
   });
 });
+
+describe('the forensics timeline walk', () => {
+  /** A client over two scripted pages: the first names a cursor, the last ends the walk with a null one. */
+  function paged() {
+    const urls: string[] = [];
+    const pages = [
+      { rows: [{ id: 'a' }], nextCursor: 'c1', unreadable: 1 },
+      { rows: [{ id: 'b' }], nextCursor: null, unreadable: 2 },
+    ];
+    const fetchFn = vi.fn((path: string) => {
+      urls.push(path);
+      return Promise.resolve(pages[urls.length - 1]);
+    });
+    return { urls, client: new ForensicsClient(fetchFn as unknown as ForensicsFetch) };
+  }
+
+  it('asks for time order and the page size, follows the cursor, and stops at a null one', async () => {
+    const { urls, client: forensics } = paged();
+    const read = await forensics.timeline('inv-1', {
+      from: '2026-11-24T00:00:00.000Z',
+      to: '2026-11-25T00:00:00.000Z',
+    });
+    expect(urls).toHaveLength(2);
+    expect(urls[0]).toContain('sort=ts:asc');
+    expect(urls[0]).toContain('limit=100');
+    expect(urls[0]).not.toContain('cursor=');
+    expect(urls[1]).toContain('cursor=c1');
+    expect(read.rows.map((r) => (r as { id: string }).id)).toEqual(['a', 'b']);
+    expect(read.unreadable).toBe(3);
+  });
+});

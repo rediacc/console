@@ -7,6 +7,8 @@
 
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
+  EXECUTOR_CERT_HEADER,
+  encodeExecutorCertHeader,
   executorTargetForHost,
   type SignedSessionOffer,
   verifyExecutorEncryptionKey,
@@ -62,13 +64,70 @@ describe('GET /v1/identity/encryption-key', () => {
     const { statement } = (await (await app()('alice')).json()) as {
       statement: SignedSessionOffer;
     };
+    // The refusal is the target check itself, not an unrelated malformed or expired statement.
     await expect(
       verifyExecutorEncryptionKey(statement, {
         target: 'eu',
         host: 'eu.rediacc.cloud',
         now: Date.now(),
       })
-    ).rejects.toThrow();
+    ).rejects.toMatchObject({ code: expect.stringMatching(/^EXECUTOR_IDENTITY_/) });
+  });
+
+  it('hands the regional certificate in the request header to the identity that signs, and none when the header is absent or malformed', async () => {
+    const real = await devExecutorIdentity();
+    const seen: unknown[] = [];
+    const hono = new Hono();
+    registerSessionRoutes(hono, {
+      auth: { verify: () => Promise.resolve(ALICE) },
+      identity: () =>
+        Promise.resolve({
+          ...real,
+          signPayload: (domain: string, payload: string, cert?: { certificate?: unknown }) => {
+            seen.push(cert?.certificate);
+            return real.signPayload(domain, payload, cert as never);
+          },
+        }),
+    } as unknown as ServeDeps);
+    const cert = { payload: 'p', rootKeyId: 'root-1', signature: 'sig' };
+    const get = (header?: string) =>
+      hono.request(PROXY_ROUTES.identityEncryptionKey, {
+        headers: {
+          authorization: 'Bearer alice',
+          ...(header ? { [EXECUTOR_CERT_HEADER]: header } : {}),
+        },
+      });
+    expect((await get(encodeExecutorCertHeader(cert))).status).toBe(200);
+    expect((await get()).status).toBe(200);
+    expect((await get('not a certificate')).status).toBe(200);
+    expect(seen).toEqual([cert, undefined, undefined]);
+  });
+
+  it('the session route hands the same header to the session open', async () => {
+    const opened: unknown[] = [];
+    const hono = new Hono();
+    registerSessionRoutes(hono, {
+      auth: { verify: () => Promise.resolve(ALICE) },
+      crypto: { generateEphemeralKeyPair: () => undefined, exportPublicKey: () => undefined },
+      sessions: {
+        open: (_principal: unknown, _gen: unknown, _export: unknown, certificate: unknown) => {
+          opened.push(certificate);
+          return Promise.resolve({ sessionId: 's1', offer: {} });
+        },
+      },
+    } as unknown as ServeDeps);
+    const cert = { payload: 'p', rootKeyId: 'root-1', signature: 'sig' };
+    const post = (header?: string) =>
+      hono.request(PROXY_ROUTES.session, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer alice',
+          ...(header ? { [EXECUTOR_CERT_HEADER]: header } : {}),
+        },
+      });
+    expect((await post(encodeExecutorCertHeader(cert))).status).toBe(200);
+    expect((await post()).status).toBe(200);
+    expect(opened).toEqual([cert, undefined]);
   });
 
   it('refuses a caller with no token', async () => {

@@ -442,7 +442,7 @@ describe('a later turn knows what an earlier one ran (operator report 2026-12-01
     expect(transcript[0]?.runs?.[0]).toMatchObject({ summary: deleted });
   });
 
-  it('holds the summaries of one reply to the total budget, keeping the first runs', () => {
+  it('holds the summaries of one reply to the total budget, dropping one that overflows on its own', () => {
     const big = 'x'.repeat(400);
     const refs = Array.from({ length: 30 }, (_, i) => ({
       toolCallId: `c${i}`,
@@ -455,6 +455,48 @@ describe('a later turn knows what an earlier one ran (operator report 2026-12-01
     expect(total).toBeLessThanOrEqual(AI_RUN_SUMMARIES_TOTAL_MAX);
     expect(kept[0]?.summary).toBe(big);
     expect(kept.at(-1)?.summary).toBeUndefined();
+    // A later, shorter summary still fits after one that overflowed: 14 x 400 + 300 leaves 100.
+    const ref = (id: string, length: number) => ({
+      toolCallId: id,
+      runId: `conv:${id}`,
+      pathKey: 'repo list',
+      summary: 'y'.repeat(length),
+    });
+    const mixed = withinSummaryBudget([
+      ...Array.from({ length: 14 }, (_, i) => ref(`b${i}`, 400)),
+      ref('mid', 300),
+      ref('over', 150),
+      ref('short', 2),
+    ]);
+    expect(mixed.at(-2)?.summary).toBeUndefined();
+    expect(mixed.at(-1)?.summary).toBe('yy');
+  });
+
+  it('keeps the commands the user ran before answering a question card', () => {
+    const run = { commandLine: 'rdc repo list', ok: true };
+    const messages = messagesOf({
+      messages: [
+        {
+          role: 'user',
+          content: 'Strategy: S1',
+          userRuns: [run],
+          questionAnswer: {
+            toolCallId: 'q1',
+            questions: [
+              {
+                header: 'Strategy',
+                question: 'Which?',
+                options: [{ label: 'S1' }, { label: 'S2' }],
+              },
+            ],
+            answers: [{ selected: ['S1'] }],
+          },
+        },
+      ],
+    } as never);
+    const note = messages.at(-1);
+    expect(note).toEqual({ role: 'user', content: userRunNote([run] as never) });
+    expect(messages.map((m) => m.role)).toEqual(['assistant', 'tool', 'user']);
   });
 
   it('summarizes a view by its leading whole lines within the bound, naming what it left out', () => {

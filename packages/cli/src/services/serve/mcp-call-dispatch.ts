@@ -176,6 +176,18 @@ async function withinWindow(
   }
 }
 
+/** The turn timings whose request legs a call already took. */
+const LEGS_TAKEN = new WeakSet<RequestTiming>();
+
+/** `timing` for the first call of its turn, and the same timing with no legs for every later one. */
+function legsOnce(timing: RequestTiming): RequestTiming {
+  if (!LEGS_TAKEN.has(timing)) {
+    LEGS_TAKEN.add(timing);
+    return timing;
+  }
+  return { ...timing, legs: [] };
+}
+
 /** The `dispatch` step of `runAiTool` for one call: audit, run against the grant's config, audit the outcome, answer within the window. */
 export function dispatcher(call: DispatchCall, request: ReturnType<typeof requestOf>) {
   const { deps, handle, requestId } = call;
@@ -207,9 +219,10 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
       repo: targetFrom(entry.repoOption, entry.repoPositional, request.params, request.positionals),
     });
 
-    // The run opens with the turn's legs and the turn's wait before this call; the page reads
-    // them once the dispatch settles, after the run's own events.
-    const opening = call.timing ? openingSteps(call.timing, 'ai_turn') : [];
+    // The run opens with the turn's wait before this call; the page reads it once the dispatch
+    // settles, after the run's own events. The request's legs (account, routing, a cold start)
+    // belong to the turn's first call alone: a later call did not wait on them again.
+    const opening = call.timing ? openingSteps(legsOnce(call.timing), 'ai_turn') : [];
     for (const step of opening) indexed?.stepDone(step);
     let job: { jobId: string; machine: string | undefined } | undefined;
     // An agent grant's run returns its change beside the result (mcp-call-route.ts); a chat's run on the caller's
@@ -254,27 +267,30 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
       () => undefined
     );
     // The row ends whenever the dispatch does, also after the call answered a job handle; it never fails the call.
-    void dispatched.then(
-      (outcome) =>
-        indexed?.end({
-          state: settledRunState(
-            outcome.result,
-            outcome.stdout,
-            outcome.result.state === 'running'
-          ),
-          exitCode: outcome.result.exitCode,
-          ...present('errorCode', outcome.result.errorCode),
-          stdout: outcome.stdout,
-          stderr: outcome.stderr,
-        }),
-      (error: unknown) =>
-        indexed?.end({
-          state: 'failed',
-          exitCode: 1,
-          stderr:
-            error instanceof Error ? error.message : 'The executor failed to run this command.',
-        })
-    );
+    void dispatched
+      .then(
+        (outcome) =>
+          indexed?.end({
+            state: settledRunState(
+              outcome.result,
+              outcome.stdout,
+              outcome.result.state === 'running'
+            ),
+            exitCode: outcome.result.exitCode,
+            ...present('errorCode', outcome.result.errorCode),
+            stdout: outcome.stdout,
+            stderr: outcome.stderr,
+          }),
+        (error: unknown) =>
+          indexed?.end({
+            state: 'failed',
+            exitCode: 1,
+            stderr:
+              error instanceof Error ? error.message : 'The executor failed to run this command.',
+          })
+      )
+      // A row that cannot be ended is the index's report to make, never an unhandled rejection that can take the process down.
+      .catch(() => undefined);
     // The outcome is audited whenever the dispatch ends, also after the call answered a job handle; a job handed back after a `started` record is recorded by the poll that ends it.
     const audited = dispatched.then(async (outcome) => {
       if (outcome.result.state === 'running' && recordsIntent) return outcome;

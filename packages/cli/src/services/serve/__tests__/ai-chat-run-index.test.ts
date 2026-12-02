@@ -48,6 +48,7 @@ import type { ExecuteOptions, ExecuteResult, Executor } from '../../executor/typ
 import { toolRequestId } from '../ai-chat-tools.js';
 import { prepareCommand } from '../command-dispatch.js';
 import { dispatcher } from '../mcp-call-dispatch.js';
+import { type RequestTiming, requestTimingOf } from '../request-timing.js';
 import { createRunIndex, type JobFollow } from '../run-index.js';
 import { setSealedContext } from '../sealed-channel.js';
 
@@ -94,6 +95,8 @@ function call(
     configSessionId?: string;
     request?: Request;
     followJob?: (jobId: string, machine: string | undefined) => Promise<JobFollow>;
+    timing?: RequestTiming;
+    onEvent?: (event: unknown) => void;
   } = {}
 ) {
   const sessions = {
@@ -125,6 +128,7 @@ function call(
           }
         : {}),
       ...(extra.followJob ? { followJob: extra.followJob } : {}),
+      ...(extra.timing ? { timing: extra.timing } : {}),
     } as never,
     { params: {}, positionals: { ref: 'alpha' } } as never
   );
@@ -132,7 +136,7 @@ function call(
     sessions,
     done: run({
       prepared: prepareCommand('repo status', {}, { ref: 'alpha' }),
-      onEvent: () => {},
+      onEvent: extra.onEvent ?? (() => {}),
       background: false,
     } as never),
   };
@@ -194,6 +198,41 @@ describe('the run index row of a chat tool call', () => {
     expect(handle.step).toHaveBeenCalledWith('mount');
     expect(handle.stepDone).toHaveBeenCalledTimes(1);
     expect(handle.stepDone.mock.calls[0]?.[0]).toMatchObject({ name: 'mount', duration_ms: 42 });
+  });
+
+  it('does not let a row that cannot be ended become an unhandled rejection', async () => {
+    const { index, handle } = fakeIndex();
+    handle.end.mockRejectedValue(new Error('index down'));
+    await call(ok, index).done;
+    await vi.waitFor(() => expect(handle.end).toHaveBeenCalledTimes(1));
+    // Vitest fails the file on an unhandled rejection; give the chain a turn to surface one.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  });
+
+  it('opens only the first call of a turn with the request legs, the later ones with their wait alone', async () => {
+    const timing = requestTimingOf(
+      {
+        get: (name: string) =>
+          ({
+            'x-rediacc-leg-account-ms': '5',
+            'x-rediacc-leg-routing-ms': '900',
+            'x-rediacc-leg-start-ms': '800',
+          })[name] ?? null,
+      },
+      Date.now()
+    );
+    const opened = async () => {
+      const { index } = fakeIndex();
+      const events: { name?: string }[] = [];
+      await call(ok, index, { timing, onEvent: (e) => events.push(e as { name?: string }) }).done;
+      await vi.waitFor(() => expect(events.length).toBeGreaterThan(0));
+      return events.map((e) => e.name);
+    };
+    const first = await opened();
+    const second = await opened();
+    expect(first).toContain('executor_start');
+    expect(first).toContain('ai_turn');
+    expect(second).toEqual(['ai_turn']);
   });
 
   it('ends a dispatch that threw as failed', async () => {

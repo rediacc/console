@@ -59,3 +59,21 @@ export async function recordTrustedIdentity(
     };
   }
 }
+
+/**
+ * {@link recordTrustedIdentity}, with every refusal reported through `warn` (a network failure and a
+ * server rejection as much as an identity mismatch), so a record that did not land leaves a trace.
+ */
+export async function recordTrustedIdentityReported(
+  machineName: string,
+  knownHosts: string,
+  trustedPath: TrustedPath,
+  warn: (message: string) => void,
+  post?: IdentityPoster
+): Promise<TrustedRecordOutcome> {
+  const recorded = await recordTrustedIdentity(machineName, knownHosts, trustedPath, post);
+  if (recorded.kind === 'refused') {
+    warn(`Machine identity for "${machineName}" not recorded: ${recorded.reason}`);
+  }
+  return recorded;
+}

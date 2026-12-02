@@ -108,12 +108,23 @@ export function messagesOf(body: {
     if (m.role === 'user') {
       // The account names who sent the turn's new message, so the model knows who answered it.
       const by = index === last ? body.author?.name : undefined;
-      if (m.questionAnswer) return answeredQuestionMessages(m.questionAnswer, by);
+      if (m.questionAnswer) return answerMessagesOf(m, m.questionAnswer, by);
       return [{ role: 'user', content: userContentOf(m) }];
     }
     const content = assistantContentOf(m, answered);
     return content === '' ? [] : [{ role: 'assistant', content }];
   });
+}
+
+/** An answered card's messages, with the commands the user ran in the console before answering after its result. */
+function answerMessagesOf(
+  m: ChatRequestMessage,
+  record: AiQuestionAnswerRecord,
+  answeredBy: string | undefined
+): ModelMessage[] {
+  const answer = answeredQuestionMessages(record, answeredBy);
+  const runs = m.userRuns ?? [];
+  return runs.length > 0 ? [...answer, { role: 'user', content: userRunNote(runs) }] : answer;
 }
 
 /**
@@ -187,9 +198,10 @@ export function resourceNamesOf(config: RdcConfig): string[] {
 }
 
 /**
- * `refs` with their summaries held to the reply's budget: each kept in order while the total stays
- * within {@link AI_RUN_SUMMARIES_TOTAL_MAX}, the rest dropped, so a reply of many commands still
- * seals within the store's limit.
+ * `refs` with their summaries held to the reply's budget, in order: a summary is kept while the
+ * total stays within {@link AI_RUN_SUMMARIES_TOTAL_MAX}, and one that would overflow it is dropped
+ * on its own (a later, shorter one may still fit), so a reply of many commands still seals within
+ * the store's limit.
  */
 export function withinSummaryBudget(refs: readonly RunRef[]): RunRef[] {
   let used = 0;

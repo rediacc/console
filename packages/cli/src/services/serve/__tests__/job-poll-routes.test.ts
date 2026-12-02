@@ -82,6 +82,8 @@ function trailer(extra: Record<string, unknown> = {}): string {
 
 describe('job poll and cancel routes', () => {
   let ended: { jobId: string; state: string; exitCode?: number }[];
+  /** The job id and events each poll handed the run index for the detached run's row. */
+  let indexed: { jobId: string; events: unknown[] }[];
   let audited: { commandPath: string; destructive: boolean; success: boolean }[];
   let app: ReturnType<typeof createServeApp>;
   /** How many of the next audit deliveries fail, as an unreachable account server would. */
@@ -90,6 +92,7 @@ describe('job poll and cancel routes', () => {
   function boot(policy?: unknown) {
     audited = [];
     ended = [];
+    indexed = [];
     const deps: ServeDeps = {
       mode: 'daemon',
       auth: new AuthVerifier({
@@ -125,7 +128,9 @@ describe('job poll and cancel routes', () => {
         begin: () => {
           throw new Error('no run begins here');
         },
-        jobEvents: () => undefined,
+        jobEvents: (jobId, events) => {
+          indexed.push({ jobId, events: [...events] });
+        },
         endJob: (jobId, outcome) => {
           ended.push({ jobId, ...outcome });
           return Promise.resolve();
@@ -160,6 +165,17 @@ describe('job poll and cancel routes', () => {
     expect(unquoted(ran[0])).toContain('--since-line 3');
     expect(unquoted(ran[0])).toContain('--max-lines 100');
     expect(unquoted(ran[0])).toContain('--with-status');
+  });
+
+  it('hands the events a poll read to the run index, for the detached run row', async () => {
+    const res = await get(`${PROXY_ROUTES.jobPoll(ID)}?machine=hostinger&sinceLine=3&maxLines=100`);
+    expect(res.status).toBe(200);
+    expect(indexed).toHaveLength(1);
+    expect(indexed[0]?.jobId).toBe(ID);
+    expect(indexed[0]?.events).toEqual([
+      { type: 'output', msg: 'a' },
+      { type: 'output', msg: 'b' },
+    ]);
   });
 
   it('honours maxLines: a full page says more is waiting', async () => {
