@@ -162,6 +162,26 @@ def _jsonl_since(path, since):
     return out
 
 
+def _ledger_since(legacy, since, root=None):
+    """The rows of a stop-hook ledger newer than `since`, from its old path beside the worklist and its ledger directory (wl_store.ledger_paths, R20261117.8), each row once, in time order."""
+    import wl_store
+
+    rows = []
+    for path in wl_store.ledger_paths(legacy, root):
+        rows.extend(_jsonl_since(path, since))
+    return sorted(rows, key=_stamp_of)
+
+
+def _ledger_shown(legacy, root=None):
+    """The ledger path the brief names: the ledger directory's, with the old path as the home of older rows."""
+    import wl_store
+
+    paths = wl_store.ledger_paths(legacy, root)
+    if len(paths) == 1:
+        return str(paths[0])
+    return "%s (rows from before the move are in %s)" % (paths[1], paths[0])
+
+
 def _lines(rows, render):
     if not rows:
         return "  (none)"
@@ -250,29 +270,29 @@ def brief(worklist, root, me8, band, item):
         "transcript": ordered.get("transcript") or "(not recorded)",
         "from_off": from_off,
         "to_off": to_off,
-        "blocklog": blocklog,
-        "blocks": _block_counts(_jsonl_since(blocklog, since)),
+        "blocklog": _ledger_shown(blocklog, root),
+        "blocks": _block_counts(_ledger_since(blocklog, since, root)),
         "hints": _lines(
             [r for r in _jsonl_since(hintlog, since) if str(r.get("by") or "")[:8] == me8],
             lambda r: "%s %s" % (_stamp_of(r), r.get("text")),
         ),
-        "judgelog": judgelog,
+        "judgelog": _ledger_shown(judgelog, root),
         "judge": _lines(
-            _jsonl_since(judgelog, since),
+            _ledger_since(judgelog, since, root),
             lambda r: (
                 "%s %s: %s" % (_stamp_of(r), r.get("verdict"), r.get("reason") or r.get("error"))
             ),
         ),
-        "admitlog": admitlog,
+        "admitlog": _ledger_shown(admitlog, root),
         "admit": _lines(
-            _jsonl_since(admitlog, since),
+            _ledger_since(admitlog, since, root),
             lambda r: (
                 "%s %s %s" % (_stamp_of(r), r.get("families"), " | ".join(r.get("spans") or []))
             ),
         ),
-        "ticklog": ticklog,
+        "ticklog": _ledger_shown(ticklog, root),
         "ticks": _lines(
-            _jsonl_since(ticklog, since),
+            _ledger_since(ticklog, since, root),
             lambda r: (
                 "%s #%s %s: %s" % (_stamp_of(r), r.get("id"), r.get("why"), r.get("evidence"))
             ),

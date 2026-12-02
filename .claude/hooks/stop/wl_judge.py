@@ -22,6 +22,7 @@ import wl_effort
 import wl_models
 import wl_proc
 import wl_proofcheck as PF
+import wl_store
 import worklist_messages as M
 
 # v5: no cap. Kept as a name so the counter file (used only to TELL the judge it is repeating itself) reads clearly.
@@ -792,8 +793,8 @@ JUDGE_LOG_CAP = 400
 
 
 def judge_log_path(worklist, me8):
-    """Per-session, beside the store, same convention as the block counter."""
-    return worklist.with_suffix(".judge-%s.jsonl" % me8)
+    """Per-session, in the ledger directory (wl_store.ledger_path, R20261117.8), beside the worklist where there is none."""
+    return wl_store.ledger_path(worklist.with_suffix(".judge-%s.jsonl" % me8))
 
 
 def log_verdict(path, verdict, reason, error=None):
@@ -806,6 +807,7 @@ def log_verdict(path, verdict, reason, error=None):
         }
         if error:
             rec["error"] = str(error)[:200]
+        pathlib.Path(path).parent.mkdir(parents=True, exist_ok=True)
         with open(path, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec, sort_keys=True) + "\n")
         # Bounded: the file is per session, but a long autonomous night is long.

@@ -1437,7 +1437,7 @@ def outq_add(
 
 
 def blocklog(worklist, me8, key, named=(), judge=None):
-    """Append one row per BLOCKED stop to `.blocklog-<me8>.jsonl` beside the worklist: the key the block leads with, every other outstanding key it named, and the judge's flags when the judge blocked (agent/plans/PLAN-stop-hook-retro-20260924.md R.10).
+    """Append one row per BLOCKED stop to `.blocklog-<me8>.jsonl` in the ledger directory (wl_store.ledger_path, beside the worklist where there is none): the key the block leads with, every other outstanding key it named, and the judge's flags when the judge blocked (agent/plans/PLAN-stop-hook-retro-20260924.md R.10).
 
     The retro counts blocks per key from this file instead of grepping a 222 MB transcript. One small O_APPEND line; a log that cannot be written never changes the block.
 
@@ -1451,11 +1451,9 @@ def blocklog(worklist, me8, key, named=(), judge=None):
         "ms": R.durations(),
     }
     with contextlib.suppress(OSError):
-        fd = os.open(
-            str(worklist.with_suffix(".blocklog-%s.jsonl" % me8)),
-            os.O_WRONLY | os.O_CREAT | os.O_APPEND,
-            0o644,
-        )
+        path = S.ledger_path(worklist.with_suffix(".blocklog-%s.jsonl" % me8))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
         try:
             os.write(fd, (json.dumps(row) + "\n").encode("utf-8"))
         finally:

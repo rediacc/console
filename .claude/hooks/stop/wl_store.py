@@ -860,6 +860,35 @@ def journal_dir(root=None):
     return gd / JOURNAL_DIR_NAME if gd is not None else None
 
 
+# THE STOP-HOOK LEDGERS' HOME (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.8). The block log, the judge log, the admissions log and the tick-refusal log used to sit beside the worklist under $TMPDIR/claude-worklist, which a reboot or a tmp sweep empties: a retro window that spans one then counts nothing. They live in <git-common-dir>/rediacc-worklist/ now, shared by every tree of the repository and untracked; the file NAME is unchanged, so a reader that globs for `*.blocklog-*.jsonl` still finds it. DISABLED under $WORKLIST_STORE_DIR for the reason the journal is (a fixture or another tree's store has no business writing into this checkout's git dir), and where there is no git dir; the ledger then stays beside the worklist as before.
+LEDGER_DIR_NAME = "rediacc-worklist"
+
+
+def ledger_dir(root=None):
+    """The ledger directory (`<git-common-dir>/rediacc-worklist`), or None when there is no git dir or the store is overridden. Not created here."""
+    if os.environ.get("WORKLIST_STORE_DIR"):
+        return None
+    if root is None:
+        root = C.project_root(C.project_start())
+    dirs = C._git_dirs(pathlib.Path(root))
+    return dirs[1] / LEDGER_DIR_NAME if dirs is not None else None
+
+
+def ledger_path(legacy, root=None):
+    """Where a ledger is WRITTEN: `legacy` (its old path beside the worklist) moved into the ledger directory, same file name; `legacy` itself when there is no ledger directory. The directory is not made here: a writer makes its file's parent (`ledger_open`)."""
+    legacy = pathlib.Path(legacy)
+    d = ledger_dir(root)
+    return legacy if d is None else d / legacy.name
+
+
+def ledger_paths(legacy, root=None):
+    """Every path a ledger may be READ from: the old path beside the worklist, then the ledger directory's, when the two differ."""
+    legacy = pathlib.Path(legacy)
+    d = ledger_dir(root)
+    new = d / legacy.name if d is not None else legacy
+    return [legacy] if new == legacy else [legacy, new]
+
+
 def journal_twin(path, root=None):
     """The journal file mirroring tracked store file `path`, or None when `path` is not in the store or there is no journal."""
     jd = journal_dir(root)
