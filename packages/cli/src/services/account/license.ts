@@ -25,6 +25,12 @@ import {
   scanRemoteRepoLicenses,
   writeRepoLicense,
 } from "./license-machine.js";
+import {
+  CPU_CEILING_EXCEEDED,
+  type CpuCeilingStatus,
+  REPOSITORY_LIMIT_REACHED,
+  warnCpuCeiling,
+} from "./license-cpu.js";
 import type {
   MachineActivationStatus,
   RuntimeRepoLicenseStatus,
@@ -182,6 +188,7 @@ export function issueRepoLicense(
     luksUuid?: string;
     storageFingerprint?: string;
     datastoreId?: string;
+    cpuCount?: number;
   },
   remoteRenetPath?: string,
   sharedSftp?: SFTPClient,
@@ -199,24 +206,20 @@ export function issueRepoLicense(
       ]);
       if (!machineId || !clientMachineId) return false;
 
-      const { license } = await accountServerFetch<{ license: unknown }>(
-        "/account/api/v1/licenses/activate-repo",
-        {
-          method: "POST",
-          body: {
-            machineId,
-            clientMachineId,
-            repositoryGuid: params.repositoryGuid,
-            grandGuid: params.grandGuid,
-            kind: params.kind,
-            requestedSizeGb: params.requestedSizeGb,
-            luksUuid: params.luksUuid,
-            storageFingerprint: params.storageFingerprint,
-            datastoreId: params.datastoreId,
-            clusterId: clusterIdFor(machine),
-          },
-        },
-      );
+      const { license, cpuCeiling } = await activateRepoOrHint({
+        machineId,
+        clientMachineId,
+        repositoryGuid: params.repositoryGuid,
+        grandGuid: params.grandGuid,
+        kind: params.kind,
+        requestedSizeGb: params.requestedSizeGb,
+        luksUuid: params.luksUuid,
+        storageFingerprint: params.storageFingerprint,
+        datastoreId: params.datastoreId,
+        clusterId: clusterIdFor(machine),
+        cpuCount: params.cpuCount,
+      });
+      warnCpuCeiling(cpuCeiling);
       // The blob must land in the population renet reads for THIS datastore,
       // which is the same identity that was just stamped into the payload.
       await writeRepoLicense(
@@ -228,6 +231,31 @@ export function issueRepoLicense(
       return true;
     },
   );
+}
+
+/** POST /licenses/activate-repo; a cap refusal (repository count, CPU ceiling) is rethrown with one hint line appended. */
+async function activateRepoOrHint(
+  body: Record<string, unknown>,
+): Promise<{ license: unknown; cpuCeiling?: CpuCeilingStatus }> {
+  try {
+    return await accountServerFetch<{
+      license: unknown;
+      cpuCeiling?: CpuCeilingStatus;
+    }>("/account/api/v1/licenses/activate-repo", { method: "POST", body });
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+    if (
+      error instanceof Error &&
+      (code === REPOSITORY_LIMIT_REACHED || code === CPU_CEILING_EXCEEDED)
+    ) {
+      error.message = `${error.message}\n${t(
+        code === REPOSITORY_LIMIT_REACHED
+          ? "errors.subscription.repositoryLimitHint"
+          : "errors.subscription.cpuCeilingExceededHint",
+      )}`;
+    }
+    throw error;
+  }
 }
 
 /**
@@ -261,6 +289,7 @@ async function readRepoLicenseInputs(
   requestedSizeGb?: number;
   currentRenewalUrl?: string;
   currentSubscriptionId?: string;
+  cpuCount?: number;
 }> {
   let scanned: Awaited<ReturnType<typeof scanRemoteRepoLicenses>>;
   try {
@@ -293,6 +322,7 @@ async function readRepoLicenseInputs(
     // The account server that issued the installed licence, read from the same scan entry, so the foreign-origin check costs no second scan.
     currentRenewalUrl: entry.currentRenewalUrl,
     currentSubscriptionId: entry.currentSubscriptionId,
+    cpuCount: entry.cpuCount,
   };
 }
 
@@ -445,6 +475,7 @@ export function refreshRepoLicenseIdentity(
           luksUuid: scanned.luksUuid,
           storageFingerprint: scanned.storageFingerprint,
           datastoreId: scanned.datastoreId ?? params.datastoreId,
+          cpuCount: scanned.cpuCount,
         },
         remoteRenetPath,
         sftp,

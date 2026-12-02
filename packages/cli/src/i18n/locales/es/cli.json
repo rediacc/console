@@ -4106,7 +4106,11 @@
         "codeCommandMalformed": "imprimió algo distinto de un código de 6 dígitos",
         "stillMismatched": "El servidor de cuentas sigue viendo otra dirección IP después del traslado. Puede que tu conexión alterne entre direcciones (por ejemplo, IPv4 e IPv6). Vuelve a ejecutar el comando o ejecuta `rdc auth login`.",
         "attemptsExhausted": "Tres códigos incorrectos seguidos. Vuelve a ejecutar el comando para intentarlo de nuevo, o ejecuta `rdc auth login` para volver a iniciar sesión."
-      }
+      },
+      "repositoryLimitHint": "Los repositorios existentes siguen funcionando y renovándose. Elimine uno que ya no use o mejore el plan en la página Suscripción del portal.",
+      "cpuCeilingExceededHint": "Los sistemas en ejecución, las copias de seguridad y las restauraciones no se ven afectados. Use una máquina más pequeña o suba el límite con un pase de máquina grande o un cambio de plan en la página Máquinas del portal.",
+      "cpuCeilingWarning": "Esta máquina informa de {{count}} CPU lógicas, por encima de las {{ceiling}} que permite su plan. Los repositorios, forks y licencias nuevos siguen funcionando durante {{days}} días más. Los sistemas en ejecución y las copias de seguridad nunca se ven afectados. Suba el límite con un pase de máquina grande o un cambio de plan en la página Máquinas del portal.",
+      "cpuCeilingGraceEnded": "Esta máquina informa de {{count}} CPU lógicas, por encima de las {{ceiling}} que permite su plan, y el periodo de gracia de 30 días ha terminado, por lo que se rechazan los repositorios, forks y licencias nuevos en ella. Los sistemas en ejecución y las copias de seguridad nunca se ven afectados. Suba el límite con un pase de máquina grande o un cambio de plan en la página Máquinas del portal."
     },
     "sync": {
       "absolutePathBlocked": "La ruta --remote debe ser relativa, no absoluta. Use una ruta relativa a la raíz del repositorio.",

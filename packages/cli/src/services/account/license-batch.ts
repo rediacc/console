@@ -16,6 +16,7 @@ import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine
 import { telemetryService } from '../telemetry/telemetry.js';
 import { accountServerFetch } from './account-client.js';
 import { readLocalMachineId } from './client-machine-id.js';
+import { type CpuCeilingStatus, warnCpuCeiling } from './license-cpu.js';
 import {
   clusterIdFor,
   DEFAULT_DATASTORE,
@@ -507,12 +508,14 @@ async function runRepoLicenseBatch(
       license?: unknown;
       error?: string;
     }[];
+    cpuCeiling?: CpuCeilingStatus;
   }>('/account/api/v1/licenses/activate-repo-batch', {
     method: 'POST',
     body: {
       machineId,
       clientMachineId,
       clusterId: clusterIdFor(machine),
+      cpuCount: knownRemoteRepos.find((repo) => repo.cpuCount !== undefined)?.cpuCount,
       repos: knownRemoteRepos.map((repo) => {
         const forceReissue = forceReissueGuids.has(repo.repositoryGuid);
         return {
@@ -532,6 +535,8 @@ async function runRepoLicenseBatch(
       }),
     },
   });
+
+  warnCpuCeiling(body.cpuCeiling);
 
   // Each blob goes back to the population its repo was scanned from. Two repos in a batch can legitimately carry the SAME guid on one machine (a same-node datastore fork does not remint guids), which is exactly why the store is scoped by datastore and why this map is keyed the way the server keys its results.
   const datastoreIdByGuid = new Map(

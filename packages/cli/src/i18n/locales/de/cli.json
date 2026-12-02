@@ -4106,7 +4106,11 @@
         "codeCommandMalformed": "es hat etwas anderes als einen 6-stelligen Code ausgegeben",
         "stillMismatched": "Der Kontoserver sieht nach der Übertragung weiterhin eine andere IP-Adresse. Ihre Verbindung wechselt möglicherweise zwischen Adressen (zum Beispiel IPv4 und IPv6). Führen Sie den Befehl erneut aus oder führen Sie `rdc auth login` aus.",
         "attemptsExhausted": "Dreimal hintereinander ein falscher Code. Führen Sie den Befehl erneut aus, oder melden Sie sich mit `rdc auth login` neu an."
-      }
+      },
+      "repositoryLimitHint": "Bestehende Repositories laufen weiter und werden weiter erneuert. Entfernen Sie ein nicht mehr benötigtes Repository oder wechseln Sie im Portal auf der Seite Abonnement zu einem größeren Tarif.",
+      "cpuCeilingExceededHint": "Laufende Systeme, Backups und Wiederherstellungen bleiben unberührt. Nutzen Sie eine kleinere Maschine oder heben Sie die Obergrenze im Portal auf der Seite Maschinen mit einem Großmaschinen-Pass oder einem Tarifwechsel an.",
+      "cpuCeilingWarning": "Diese Maschine meldet {{count}} logische CPUs und liegt damit über den {{ceiling}}, die Ihr Tarif erlaubt. Neue Repositories, Forks und Lizenzen funktionieren noch {{days}} weitere Tage. Laufende Systeme und Backups sind nie betroffen. Heben Sie die Obergrenze im Portal auf der Seite Maschinen mit einem Großmaschinen-Pass oder einem Tarifwechsel an.",
+      "cpuCeilingGraceEnded": "Diese Maschine meldet {{count}} logische CPUs und liegt damit über den {{ceiling}}, die Ihr Tarif erlaubt. Die Frist von 30 Tagen ist abgelaufen, deshalb werden neue Repositories, Forks und Lizenzen für sie abgelehnt. Laufende Systeme und Backups sind nie betroffen. Heben Sie die Obergrenze im Portal auf der Seite Maschinen mit einem Großmaschinen-Pass oder einem Tarifwechsel an."
     },
     "sync": {
       "absolutePathBlocked": "Der Pfad von --remote muss relativ sein, nicht absolut. Verwenden Sie einen Pfad relativ zum Repository-Stammverzeichnis.",

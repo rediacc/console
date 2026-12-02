@@ -4106,7 +4106,11 @@
         "codeCommandMalformed": "6 haneli bir kod yerine başka bir çıktı verdi",
         "stillMismatched": "Taşımadan sonra hesap sunucusu hâlâ farklı bir IP adresi görüyor. Bağlantınız adresler arasında gidip geliyor olabilir (örneğin IPv4 ile IPv6). Komutu yeniden çalıştırın ya da `rdc auth login` çalıştırın.",
         "attemptsExhausted": "Art arda üç yanlış kod girildi. Yeniden denemek için komutu tekrar çalıştırın ya da yeniden giriş yapmak için `rdc auth login` çalıştırın."
-      }
+      },
+      "repositoryLimitHint": "Mevcut depolar çalışmaya ve yenilenmeye devam eder. Artık kullanmadığınız birini kaldırın ya da portaldaki Abonelik sayfasından planınızı yükseltin.",
+      "cpuCeilingExceededHint": "Çalışan sistemler, yedeklemeler ve geri yüklemeler etkilenmez. Daha küçük bir makine kullanın ya da portaldaki Makineler sayfasından büyük makine geçişi veya plan yükseltmesiyle üst sınırı artırın.",
+      "cpuCeilingWarning": "Bu makine {{count}} mantıksal CPU bildiriyor; bu, planınızın izin verdiği {{ceiling}} sınırının üzerinde. Yeni depolar, fork'lar ve lisanslar {{days}} gün daha çalışmaya devam eder. Çalışan sistemler ve yedeklemeler hiçbir zaman etkilenmez. Portaldaki Makineler sayfasından büyük makine geçişi veya plan yükseltmesiyle üst sınırı artırın.",
+      "cpuCeilingGraceEnded": "Bu makine {{count}} mantıksal CPU bildiriyor; bu, planınızın izin verdiği {{ceiling}} sınırının üzerinde ve 30 günlük ek süre doldu. Bu yüzden makinedeki yeni depolar, fork'lar ve lisanslar reddedilir. Çalışan sistemler ve yedeklemeler hiçbir zaman etkilenmez. Portaldaki Makineler sayfasından büyük makine geçişi veya plan yükseltmesiyle üst sınırı artırın."
     },
     "sync": {
       "absolutePathBlocked": "--remote yolu mutlak değil, göreli olmalıdır. Depo kök dizinine göre göreli bir yol kullanın.",

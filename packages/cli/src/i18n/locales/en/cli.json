@@ -4073,7 +4073,11 @@
         "codeCommandMalformed": "it printed something other than a 6-digit code",
         "stillMismatched": "The account server still sees a different IP address after the move. Your connection may be switching between addresses (for example IPv4 and IPv6). Run the command again, or run `rdc auth login`.",
         "attemptsExhausted": "Three wrong codes in a row. Run the command again to retry, or run `rdc auth login` to sign in again."
-      }
+      },
+      "repositoryLimitHint": "Existing repositories keep running and renewing. Remove one you no longer use, or upgrade the plan on the portal Subscription page.",
+      "cpuCeilingExceededHint": "Running systems, backups and restores are unaffected. Use a smaller machine, or raise the ceiling with a large-machine pass or a plan upgrade on the portal Machines page.",
+      "cpuCeilingWarning": "This machine reports {{count}} logical CPUs, above the {{ceiling}} your plan allows. New repositories, forks and licenses keep working for {{days}} more days. Running systems and backups are never affected. Raise the ceiling with a large-machine pass or a plan upgrade on the portal Machines page.",
+      "cpuCeilingGraceEnded": "This machine reports {{count}} logical CPUs, above the {{ceiling}} your plan allows, and the 30-day grace has ended, so new repositories, forks and licenses on it are refused. Running systems and backups are never affected. Raise the ceiling with a large-machine pass or a plan upgrade on the portal Machines page."
     },
     "sync": {
       "localPathNotFound": "Local path does not exist: {{path}}",

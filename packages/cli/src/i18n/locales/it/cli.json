@@ -4106,7 +4106,11 @@
         "codeCommandMalformed": "ha stampato qualcosa che non è un codice a 6 cifre",
         "stillMismatched": "Dopo lo spostamento il server degli account vede ancora un indirizzo IP diverso. La tua connessione potrebbe alternare più indirizzi (per esempio IPv4 e IPv6). Esegui di nuovo il comando oppure esegui `rdc auth login`.",
         "attemptsExhausted": "Tre codici errati di fila. Esegui di nuovo il comando per riprovare, oppure esegui `rdc auth login` per accedere di nuovo."
-      }
+      },
+      "repositoryLimitHint": "I repository esistenti continuano a funzionare e a rinnovarsi. Rimuovine uno che non usi più oppure passa a un piano superiore dalla pagina Abbonamento del portale.",
+      "cpuCeilingExceededHint": "I sistemi in esecuzione, i backup e i ripristini non sono toccati. Usa una macchina più piccola oppure alza il limite con un pass per macchina grande o con un cambio di piano dalla pagina Macchine del portale.",
+      "cpuCeilingWarning": "Questa macchina segnala {{count}} CPU logiche, oltre le {{ceiling}} consentite dal tuo piano. Nuovi repository, fork e licenze continuano a funzionare per altri {{days}} giorni. I sistemi in esecuzione e i backup non sono mai toccati. Alza il limite con un pass per macchina grande o con un cambio di piano dalla pagina Macchine del portale.",
+      "cpuCeilingGraceEnded": "Questa macchina segnala {{count}} CPU logiche, oltre le {{ceiling}} consentite dal tuo piano, e il periodo di tolleranza di 30 giorni è scaduto: nuovi repository, fork e licenze su di essa vengono rifiutati. I sistemi in esecuzione e i backup non sono mai toccati. Alza il limite con un pass per macchina grande o con un cambio di piano dalla pagina Macchine del portale."
     },
     "sync": {
       "absolutePathBlocked": "Il percorso --remote deve essere relativo, non assoluto. Usa un percorso relativo alla radice del repository.",

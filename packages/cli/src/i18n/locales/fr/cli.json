@@ -4106,7 +4106,11 @@
         "codeCommandMalformed": "il a affiché autre chose qu'un code à 6 chiffres",
         "stillMismatched": "Le serveur de comptes voit toujours une autre adresse IP après le transfert. Votre connexion alterne peut-être entre plusieurs adresses (par exemple IPv4 et IPv6). Relancez la commande ou lancez `rdc auth login`.",
         "attemptsExhausted": "Trois codes erronés d'affilée. Relancez la commande pour réessayer, ou lancez `rdc auth login` pour vous reconnecter."
-      }
+      },
+      "repositoryLimitHint": "Les dépôts existants continuent de fonctionner et de se renouveler. Supprimez-en un que vous n'utilisez plus, ou passez à une offre supérieure sur la page Abonnement du portail.",
+      "cpuCeilingExceededHint": "Les systèmes en cours d'exécution, les sauvegardes et les restaurations ne sont pas touchés. Utilisez une machine plus petite, ou relevez le plafond avec un pass grande machine ou une offre supérieure sur la page Machines du portail.",
+      "cpuCeilingWarning": "Cette machine signale {{count}} CPU logiques, au-dessus des {{ceiling}} autorisés par votre offre. Les nouveaux dépôts, forks et licences continuent de fonctionner pendant {{days}} jours. Les systèmes en cours d'exécution et les sauvegardes ne sont jamais touchés. Relevez le plafond avec un pass grande machine ou une offre supérieure sur la page Machines du portail.",
+      "cpuCeilingGraceEnded": "Cette machine signale {{count}} CPU logiques, au-dessus des {{ceiling}} autorisés par votre offre, et le délai de grâce de 30 jours est écoulé : les nouveaux dépôts, forks et licences y sont donc refusés. Les systèmes en cours d'exécution et les sauvegardes ne sont jamais touchés. Relevez le plafond avec un pass grande machine ou une offre supérieure sur la page Machines du portail."
     },
     "sync": {
       "absolutePathBlocked": "Le chemin --remote doit être relatif, pas absolu. Utilisez un chemin relatif à la racine du dépôt.",

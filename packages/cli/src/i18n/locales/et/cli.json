@@ -4106,7 +4106,11 @@
         "codeCommandMalformed": "see väljastas midagi muud kui 6-kohalise koodi",
         "stillMismatched": "Kontoserver näeb pärast tõstmist endiselt teist IP-aadressi. Sinu ühendus võib vahetada aadresse (näiteks IPv4 ja IPv6 vahel). Käivita käsk uuesti või käivita `rdc auth login`.",
         "attemptsExhausted": "Kolm valet koodi järjest. Uuesti proovimiseks käivita käsk uuesti või logi `rdc auth login` abil uuesti sisse."
-      }
+      },
+      "repositoryLimitHint": "Olemasolevad hoidlad töötavad ja uuenevad edasi. Eemaldage hoidla, mida te enam ei kasuta, või minge portaali lehel Tellimus kõrgemale paketile.",
+      "cpuCeilingExceededHint": "Töötavaid süsteeme, varukoopiaid ja taastamisi see ei mõjuta. Kasutage väiksemat masinat või tõstke ülempiiri portaali lehel Masinad suure masina pääsme või paketi vahetusega.",
+      "cpuCeilingWarning": "See masin teatab {{count}} loogilisest protsessorist, mis ületab teie paketi lubatud {{ceiling}}. Uued hoidlad, forgid ja litsentsid töötavad veel {{days}} päeva. Töötavaid süsteeme ja varukoopiaid see kunagi ei mõjuta. Tõstke ülempiiri portaali lehel Masinad suure masina pääsme või paketi vahetusega.",
+      "cpuCeilingGraceEnded": "See masin teatab {{count}} loogilisest protsessorist, mis ületab teie paketi lubatud {{ceiling}}, ja 30-päevane järelaeg on lõppenud, mistõttu uusi hoidlaid, forke ja litsentse sellel ei võeta vastu. Töötavaid süsteeme ja varukoopiaid see kunagi ei mõjuta. Tõstke ülempiiri portaali lehel Masinad suure masina pääsme või paketi vahetusega."
     },
     "sync": {
       "absolutePathBlocked": "--remote tee peab olema suhteline, mitte absoluutne. Kasuta teed, mis on suhteline repositooriumi juurkaustast.",

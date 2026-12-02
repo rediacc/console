@@ -22,6 +22,8 @@ export interface RemoteRepoLicenseScanEntry {
   currentRenewalUrl?: string;
   /** The subscription id of the installed licence; `free:<hash>` marks a FREE licence. Absent when the scan does not report it. */
   currentSubscriptionId?: string;
+  /** The machine's online logical CPUs, forwarded in the issuance request for the plan's CPU ceiling. Absent from an older renet. */
+  cpuCount?: number;
 }
 
 /** The persistent marker renet's backup gate writes when licensing refuses a backup. */
