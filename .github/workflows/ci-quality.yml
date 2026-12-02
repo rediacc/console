@@ -3260,6 +3260,10 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npx tsx scripts/gates/check-account-bounded-lists.ts --selftest && npx tsx scripts/gates/check-account-bounded-lists.ts
 
+      - name: Account portal request paths have a server route
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npx tsx scripts/gates/check-account-client-routes.ts --selftest && npx tsx scripts/gates/check-account-client-routes.ts
+
       - name: Portal and CLI share one vocabulary
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: npm run check:ci-vocabulary-parity

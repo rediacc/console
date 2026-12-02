@@ -60,6 +60,15 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     coveragePct: 0.1,
     seconds: 3.2,
   },
+  'check:ci-account-client-routes': {
+    tracedAt: '2026-12-02T00:36Z',
+    tree: '4e1785de7fa6afcbf0407e1b3f8b3daa29304002',
+    verdict: 'paths',
+    reads: 244,
+    listed: 53,
+    coveragePct: 2.1,
+    seconds: 19.3,
+  },
   'check:ci-account-config-auth': {
     tracedAt: '2026-11-24T09:10Z',
     tree: 'dbafcae177477c6154df23d1be9cc8f7f49d6db6',
