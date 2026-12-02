@@ -23,12 +23,26 @@ import type { ExecResult } from '../src/utils/renet-functions/types';
  * when the router serves no route for the fixture's service, is refused as having nothing to switch;
  * either answer is the verb's own, and a recorded switch is always reset before the suite ends.
  *
+ * Both sides run at once on the host network, so the fixture's nginx is started without the image's
+ * entrypoint, whose `10-listen-on-ipv6-by-default.sh` adds a `listen [::]:80`. renet moves an IPv4
+ * wildcard bind to each repository's own service address but leaves the IPv6 wildcard as it is
+ * (`socket_isolation.c`, handle_bind6), so the second nginx would fail on `[::]:80` held by the first.
+ *
+ * Freeze reads the route server's routes before it pauses anything, and refuses when it cannot
+ * (it cannot otherwise tell whether a 503 overlay must cover the repository's hosts), so the suite
+ * uses the machine's rediacc-router when it runs and otherwise starts `renet router` as a transient
+ * unit for its own duration, the way suite 34 does.
+ *
  * Expected substrings are lowercase: `getCombinedOutput` lowercases (`TestHelpers.ts`).
  */
 
 const DS = DEFAULT_DATASTORE_PATH;
 const PARENT_NET = String(DEFAULT_NETWORK_ID);
 const FORK_NET = String(FORK_NETWORK_ID_A);
+const ROUTER_UNIT = 'rediacc-router';
+const TRANSIENT_ROUTER = 'rediacc-e2e-freeze-router';
+const ROUTER_PORT = 7111;
+const ROUTER_DATA_DIR = '/var/lib/rediacc/router';
 
 test.describe
   .serial('Write freeze and route switch @bridge', () => {
@@ -36,6 +50,7 @@ test.describe
     const parent = e2eRepoGuid();
     const fork = e2eRepoGuid();
     let switched = false;
+    let ownRouter = false;
 
     const once = (fn: string, repo: string, net: string, extra = '') =>
       `sudo renet functions once --test-mode --function ${fn} --repository ${repo} --network-id ${net} --datastore-path ${DS}${extra}`;
@@ -58,6 +73,16 @@ test.describe
       }
     }
 
+    /** The nginx fixture under its own container name, listening on IPv4 only (see the header). */
+    function nginxCompose(name: string): string {
+      const image = '    image: nginx:alpine\n';
+      const compose = runner
+        .readFixture('bridge/docker-compose.nginx.yaml')
+        .replaceAll('${CONTAINER_NAME}', `nginx-${name}`);
+      if (!compose.includes(image)) throw new Error('nginx fixture no longer names nginx:alpine');
+      return compose.replace(image, `${image}    entrypoint: ["nginx", "-g", "daemon off;"]\n`);
+    }
+
     async function writeNginx(name: string): Promise<void> {
       must(
         `writing ${name}'s Rediaccfile`,
@@ -70,13 +95,29 @@ test.describe
       );
       must(
         `writing ${name}'s compose file`,
-        await runner.writeFileToRepository(
-          name,
-          'docker-compose.yaml',
-          runner
-            .readFixture('bridge/docker-compose.nginx.yaml')
-            .replaceAll('${CONTAINER_NAME}', `nginx-${name}`),
-          DS
+        await runner.writeFileToRepository(name, 'docker-compose.yaml', nginxCompose(name), DS)
+      );
+    }
+
+    /** Use the machine's rediacc-router when it runs, else start one as a transient unit. */
+    async function ensureRouter(): Promise<void> {
+      const active = await runner.executeViaBridge(`systemctl is-active ${ROUTER_UNIT}`);
+      if (active.stdout.trim() === 'active') return;
+      const renet = (await runner.executeViaBridge('command -v renet')).stdout.trim();
+      // A unit a crashed earlier run left behind would make systemd-run refuse the name.
+      await runner.executeViaBridge(`sudo systemctl stop ${TRANSIENT_ROUTER} 2>/dev/null || true`);
+      must(
+        'starting the route server',
+        await runner.executeViaBridge(
+          `sudo mkdir -p ${ROUTER_DATA_DIR} && sudo systemd-run --unit=${TRANSIENT_ROUTER} --collect ${renet} router --port=${ROUTER_PORT} --base-domain=renet.local --machine-name=e2e-freeze --data-dir=${ROUTER_DATA_DIR} --refresh-interval=3 --watchdog=false`
+        )
+      );
+      ownRouter = true;
+      must(
+        'waiting for the route server /health',
+        await runner.executeViaBridge(
+          `for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:${ROUTER_PORT}/health && exit 0; sleep 1; done; exit 1`,
+          60_000
         )
       );
     }
@@ -84,6 +125,7 @@ test.describe
     test.beforeAll(async () => {
       runner = RenetFunctionsTestRunner.forWorker();
       await runner.resetWorkerState();
+      await ensureRouter();
       must('datastore init', await runner.datastoreInitPool('10G', DS, true));
       // The order suite 28 uses: a fork is taken of an unmounted parent, and each side is mounted on its own network before its up.
       must('parent create', await runner.repositoryNew(parent, '1G', TEST_PASSWORD, DS));
@@ -92,9 +134,14 @@ test.describe
       must('fork create', await runner.createRepositoryFork(parent, fork, DS, FORK_NET));
       must('parent mount', await runner.repositoryMount(parent, TEST_PASSWORD, DS, PARENT_NET));
       must('parent up', await runner.repositoryUp(parent, DS, PARENT_NET));
-      must('fork mount', await runner.repositoryMount(fork, TEST_PASSWORD, DS, FORK_NET));
+      // The fork starts as the CLI starts it, naming its grand: renet re-reads the lineage on every
+      // start, and a fork started without it is recorded as a grand, which route_switch then reads.
+      must('fork mount', await runner.repositoryMount(fork, TEST_PASSWORD, DS, FORK_NET, parent));
       await writeNginx(fork);
-      must('fork up', await runner.repositoryUp(fork, DS, FORK_NET));
+      must(
+        'fork up',
+        await runner.repositoryUp(fork, DS, FORK_NET, { grand: parent, password: TEST_PASSWORD })
+      );
     });
 
     test.afterAll(async () => {
@@ -105,8 +152,10 @@ test.describe
       await runner.executeOnWorker(once('repository_thaw', fork, FORK_NET)).catch(() => {});
       await runner.repositoryDown(fork, DS, FORK_NET).catch(() => {});
       await runner.repositoryDown(parent, DS, PARENT_NET).catch(() => {});
-      await runner.repositoryRm(fork, DS).catch(() => {});
-      await runner.repositoryRm(parent, DS).catch(() => {});
+      await runner.repositoryRm(fork, DS, FORK_NET).catch(() => {});
+      await runner.repositoryRm(parent, DS, PARENT_NET).catch(() => {});
+      if (ownRouter)
+        await runner.executeViaBridge(`sudo systemctl stop ${TRANSIENT_ROUTER}`).catch(() => {});
     });
 
     test('repository_freeze answers a frozen record that repository_status carries', async () => {

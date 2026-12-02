@@ -1380,12 +1380,21 @@ export class RenetFunctionsTestRunner {
     this.repositoryMethods.repositoryNew(name, size, password, datastorePath);
   repositoryRm = (name: string, datastorePath?: string, networkId?: string) =>
     this.repositoryMethods.repositoryRm(name, datastorePath, networkId);
-  repositoryMount = (name: string, password?: string, datastorePath?: string, networkId?: string) =>
-    this.repositoryMethods.repositoryMount(name, password, datastorePath, networkId);
+  repositoryMount = (
+    name: string,
+    password?: string,
+    datastorePath?: string,
+    networkId?: string,
+    grand?: string
+  ) => this.repositoryMethods.repositoryMount(name, password, datastorePath, networkId, grand);
   repositoryUnmount = (name: string, datastorePath: string | undefined, networkId: string) =>
     this.repositoryMethods.repositoryUnmount(name, datastorePath, networkId);
-  repositoryUp = (name: string, datastorePath?: string, networkId?: string) =>
-    this.repositoryMethods.repositoryUp(name, datastorePath, networkId);
+  repositoryUp = (
+    name: string,
+    datastorePath?: string,
+    networkId?: string,
+    fork?: { grand: string; password: string }
+  ) => this.repositoryMethods.repositoryUp(name, datastorePath, networkId, fork);
   repositoryDown = (name: string, datastorePath?: string, networkId?: string) =>
     this.repositoryMethods.repositoryDown(name, datastorePath, networkId);
   repositoryList = (datastorePath?: string) => this.repositoryMethods.repositoryList(datastorePath);
