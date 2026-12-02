@@ -179,18 +179,110 @@ def _runs_proof_on(scope_list, command):
     return False
 
 
+# What names a gate in a proof instruction: a `check:<id>` registry id, or a script path (`.ci/scripts/quality/check_x.py`, `scripts/gen/y.ts`).
+_GATE_ID_RE = re.compile(r"(?<![\w:-])check:[A-Za-z0-9][\w.:-]*")
+_GATE_SCRIPT_RE = re.compile(r"[\w./-]*/[\w.-]+\.(?:py|ts|sh|mjs)\b")
+# The worklist verbs whose text can carry a proof sentence.
+_NOTE_VERBS = ("--update", "--tick")
+
+
+def gate_names(instruction):
+    """The gates a demand's `instruction` runs (R20261202.3): every `check:<id>` token and every script path in it, in order, without repeats."""
+    out = []
+    for tok in [
+        *_GATE_ID_RE.findall(instruction or ""),
+        *_GATE_SCRIPT_RE.findall(instruction or ""),
+    ]:
+        name = tok.strip().removeprefix("./").rstrip(".,;:")
+        if name and name not in out:
+            out.append(name)
+    return out
+
+
+def instruction_paths(instruction, gates=()):
+    """The path-shaped words of `instruction` that are not one of its `gates` (R20261202.3): the files the proof reads."""
+    return [p for p in scope_paths(instruction) if p not in set(gates)]
+
+
+def demand_record(payload):
+    """The fields a proof demand banks: the transform and scope as before, plus the instruction's gate names and paths (R20261202.3)."""
+    gates = gate_names(payload.get("instruction"))
+    return {
+        "transform_kind": payload["transform_kind"],
+        "scope": payload["scope"],
+        "gates": gates,
+        "paths": instruction_paths(payload.get("instruction"), gates),
+    }
+
+
+def _covers(have, want):
+    """True when path `have` is the same as `want`, a directory above it, or a path inside it, or shares its file name (a scope path may be spelled by its basename)."""
+    have = have.strip().removeprefix("./").rstrip("/")
+    if not have or have.startswith("-"):
+        return False
+    return (
+        have == want
+        or want.startswith(have + "/")
+        or have.startswith(want + "/")
+        or ("/" not in have and want.endswith("/" + have))
+    )
+
+
+def _git_show_reads(wanted, tokens):
+    """True when `tokens` hold `git show` and a `<rev>:<path>` operand whose path covers one of `wanted`."""
+    for i, tok in enumerate(tokens):
+        if tok != "show" or i == 0 or tokens[i - 1] != "git":
+            continue
+        for operand in tokens[i + 1 :]:
+            _rev, sep, path = operand.partition(":")
+            if sep and any(_covers(path, want) for want in wanted):
+                return True
+    return False
+
+
+def _note_proves(wanted, tokens):
+    """True when `tokens` are a worklist `--update` or `--tick` whose text starts with PROOF and names a path of `wanted`."""
+    if not any("worklist.py" in t for t in tokens):
+        return False
+    for i, tok in enumerate(tokens):
+        if tok in _NOTE_VERBS:
+            text = " ".join(tokens[i + 3 :])
+            return text.startswith("PROOF") and any(
+                want in text or want.rsplit("/", 1)[-1] in text for want in wanted
+            )
+    return False
+
+
+def _discharges(wanted, gates, command):
+    """True when Bash `command` answers a proof demand over `wanted` paths and `gates`: a shape-cluster diff on the scope (the original rule), a run of one of its gates, a `git show <rev>:<path>` read of the scope, or a PROOF note on the worklist naming it (R20261202.3)."""
+    if _runs_proof_on(wanted, command):
+        return True
+    try:
+        tokens = shlex.split(command or "")
+    except ValueError:
+        tokens = (command or "").split()
+    for gate in gates:
+        if re.search(r"(?<![\w:-])%s(?![\w-])" % re.escape(gate), command or ""):
+            return True
+    return _git_show_reads(wanted, tokens) or _note_proves(wanted, tokens)
+
+
 def proof_evidenced(outstanding, transcript):
-    """True when the lead transcript, AFTER the demand first fired, holds a Bash call that runs a shape-cluster diff on a path named in the demand's `scope`, and whose result came back (R20260924.18). The proof twin of `wl_classsweep.sweep_evidenced`, reading the same harness record.
+    """True when the lead transcript, AFTER the demand first fired, holds a Bash call, with its result back, that answers the demand (R20260924.18, R20261202.3): a shape-cluster diff on a path of the demand's `scope`, a run of the gate its instruction named, a `git show <rev>:<path>` read of a scope path, or a worklist `--update` or `--tick` whose text starts with PROOF and names one. The proof twin of `wl_classsweep.sweep_evidenced`, reading the same harness record.
 
     Fails toward "not evidenced": a scope naming no path, a call before the demand, another tool, another path, or a call with no result each keep the demand.
     """
     if not isinstance(outstanding, dict) or not transcript:
         return False
-    wanted = scope_paths(outstanding.get("scope") or "")
+    wanted = [
+        *scope_paths(outstanding.get("scope") or ""),
+        *[str(p) for p in outstanding.get("paths") or ()],
+    ]
+    gates = [str(g) for g in outstanding.get("gates") or ()]
     since = CS.demand_since(outstanding)
     if not wanted or since <= 0:
         return False
-    return CS.ran_after(transcript, since, lambda cmd: _runs_proof_on(wanted, cmd))
+    return CS.ran_after(transcript, since, lambda cmd: _discharges(wanted, gates, cmd))
 
 
 def discharge_if_evidenced(outstanding, transcript, path=None):
@@ -313,9 +405,7 @@ def load_outstanding(path=None):
 
 
 def save_outstanding(payload, prior=None, path=None):
-    PROOF_DEMAND.bank(
-        {"transform_kind": payload["transform_kind"], "scope": payload["scope"]}, prior, path
-    )
+    PROOF_DEMAND.bank(demand_record(payload), prior, path)
 
 
 def clear_outstanding(path=None):
@@ -342,11 +432,7 @@ def apply_verdict(out, outstanding=None, path=None, fixset_files=None, asked=Non
     if kind == "fire":
         if asked == "fresh":
             note = enforce(out, payload, fixset_files, displaced=outstanding)
-            PROOF_DEMAND.displace(
-                {"transform_kind": payload["transform_kind"], "scope": payload["scope"]},
-                head=outstanding,
-                path=path,
-            )
+            PROOF_DEMAND.displace(demand_record(payload), head=outstanding, path=path)
             return "fire", note
         note = enforce(out, payload, fixset_files)
         save_outstanding(payload, outstanding, path)

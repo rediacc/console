@@ -1077,6 +1077,7 @@ Scans: the `hooks` wiring in .claude/settings.json, closed transitively over the
 | .claude/rediacc_hooks/tests/test_wl_pr_scope_stop.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_priority_ladder.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_promote.py | (none) | via pytest (testpaths) | py |
+| .claude/rediacc_hooks/tests/test_wl_proofcheck_discharge.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_prreview.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_prscope.py | (none) | via pytest (testpaths) | py |
 | .claude/rediacc_hooks/tests/test_wl_queue_progress.py | (none) | via pytest (testpaths) | py |
