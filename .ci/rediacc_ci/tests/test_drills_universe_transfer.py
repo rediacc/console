@@ -492,8 +492,10 @@ def test_unlink_seal_key_only_touches_a_seal_entry() -> None:
 class _Tools:
     """A fake `subprocess.run` for keyctl and secret-tool: `held` is where the entry lives (`keyctl`, `secret-service` or nowhere)."""
 
-    def __init__(self, held: str) -> None:
+    def __init__(self, held: str, sticky: bool = False, hang: bool = False) -> None:
         self.held = held
+        self.sticky = sticky
+        self.hang = hang
         self.calls: list[list[str]] = []
 
     def __call__(self, argv: list[str], **_kw: object) -> subprocess.CompletedProcess:
@@ -503,12 +505,16 @@ class _Tools:
             out = "123\n" if self.held == "keyctl" else ""
             return subprocess.CompletedProcess(argv, 0 if out else 1, out, "")
         if tool == "keyctl" and verb == "unlink":
-            self.held = ""
+            if not self.sticky:
+                self.held = ""
             return subprocess.CompletedProcess(argv, 0, "", "")
+        if tool == "secret-tool" and self.hang:
+            raise subprocess.TimeoutExpired(argv, 10)
         if tool == "secret-tool" and verb == "lookup":
             return subprocess.CompletedProcess(argv, 0 if self.held == "secret-service" else 1)
         if tool == "secret-tool" and verb == "clear":
-            self.held = ""
+            if not self.sticky:
+                self.held = ""
             return subprocess.CompletedProcess(argv, 0)
         raise AssertionError(argv)
 
@@ -527,6 +533,39 @@ def test_unlink_seal_key_finds_the_entry_where_the_cli_stored_it(
         assert ["secret-tool", "clear", "service", "rdc-config", "account", key] in tools.calls
     # Only the named entry: no call ever carries another description.
     assert all(key in call or call[1] == "unlink" for call in tools.calls)
+
+
+@pytest.mark.parametrize("held", ["keyctl", "secret-service"])
+def test_unlink_seal_key_reports_an_entry_that_survives_the_removal(
+    monkeypatch: pytest.MonkeyPatch, held: str
+) -> None:
+    """A removal counts only when a second look finds the entry gone: an unlink that returns 0 but leaves the key is `stuck`, never a success."""
+    monkeypatch.setattr(shutil, "which", lambda tool: "/usr/bin/" + tool)
+    tools = _Tools(held, sticky=True)
+    assert transfer.unlink_seal_key("rdc:seal:abc", tools) == "stuck:" + (
+        "keyctl" if held == "keyctl" else "secret-service"
+    )
+
+
+def test_unlink_seal_key_survives_a_hung_secret_tool(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(shutil, "which", lambda tool: "/usr/bin/" + tool)
+    assert (
+        transfer.unlink_seal_key("rdc:seal:abc", _Tools("secret-service", hang=True))
+        == "stuck:secret-service"
+    )
+
+
+def test_unlink_seal_key_removes_a_seal_entry_through_keyctl(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The positive keyctl path: search, unlink the found key id from @u, search again."""
+    monkeypatch.setattr(
+        shutil, "which", lambda tool: "/usr/bin/keyctl" if tool == "keyctl" else None
+    )
+    tools = _Tools("keyctl")
+    assert transfer.unlink_seal_key("rdc:seal:abc", tools) == "keyctl"
+    assert ["keyctl", "unlink", "123", "@u"] in tools.calls
+    assert [c[1] for c in tools.calls] == ["search", "unlink", "search"]
 
 
 def test_the_secret_service_name_is_the_clis_own() -> None:
@@ -674,6 +713,11 @@ def _file_store_run(
 
     def cli(_home: str, *args: str, **env: str) -> None:
         seen.append((args[:2], env.get("REDIACC_SECRET_STORE")))
+        if args[:2] == ("vault", "enable"):
+            # Enrollment on the file store leaves a plaintext cache behind.
+            os.makedirs(os.path.join(_home, "rediacc"), exist_ok=True)
+            with open(t._config_file(_home), "w") as handle:
+                json.dump({"encryption": {"mode": "plaintext"}}, handle)
         is_seal = args[:2] == ("config", "seal")
         rec.code = seal_code if is_seal else 0
         rec.stderr = stderr if is_seal else ""
@@ -704,4 +748,60 @@ def test_file_store_phase_fails_when_the_seal_is_not_refused(
     tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rec, _seen = _file_store_run(tmp_path, monkeypatch, 0, "")
+    assert len(rec.failed()) == 2
+
+
+def test_sealed_cache_phase_fails_when_the_seal_key_survives_the_removal(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rec = _Recorder(tmp_path)
+    t = _transfer(tmp_path, rec)
+    _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:old"}})
+    monkeypatch.setattr(transfer, "unlink_seal_key", lambda _k: "stuck:secret-service")
+
+    def cli(_home: str, *_args: str, **_env: str) -> None:
+        _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:new"}})
+        rec.stderr = transfer.KEY_LOST_NOTICE
+
+    monkeypatch.setattr(t, "cli", cli)
+    t.phase_sealed_cache()
+    assert [desc for desc, _a, _b in rec.failed()] == [
+        "the seal key entry is unlinked from the keyring"
+    ]
+
+
+def test_sealed_cache_phase_fails_a_duplicated_notice(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rec = _Recorder(tmp_path)
+    t = _transfer(tmp_path, rec)
+    _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:old"}})
+    monkeypatch.setattr(transfer, "unlink_seal_key", lambda _k: "keyctl")
+
+    def cli(_home: str, *_args: str, **_env: str) -> None:
+        _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:new"}})
+        rec.stderr = "%s\n%s" % (transfer.KEY_LOST_NOTICE, transfer.KEY_LOST_NOTICE)
+
+    monkeypatch.setattr(t, "cli", cli)
+    t.phase_sealed_cache()
+    assert len(rec.failed()) == 1
+
+
+def test_file_store_phase_fails_when_the_device_cache_is_missing(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An unreadable cache file used to read as plaintext by default and pass blind."""
+    rec = _Recorder(tmp_path)
+    t = _transfer(tmp_path, rec)
+    t.server_url = "http://127.0.0.1:1"
+    monkeypatch.setattr(t, "init_config", lambda _home, _name: None)
+    monkeypatch.setattr(t, "mint_token", lambda _name: None)
+
+    def cli(_home: str, *args: str, **_env: str) -> None:
+        is_seal = args[:2] == ("config", "seal")
+        rec.code = 2 if is_seal else 0
+        rec.stderr = transfer.FILE_STORE_REFUSAL if is_seal else ""
+
+    monkeypatch.setattr(t, "cli", cli)
+    t.phase_file_store()
     assert len(rec.failed()) == 2
