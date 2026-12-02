@@ -8,17 +8,39 @@
  */
 import { WK_SITE_ORIGIN } from '../config/well-known.generated.js';
 import type { SupportedLanguage } from '../i18n/types.js';
-import { CONSENT_NOTICE_SHA256, CONSENT_NOTICES } from './consent.generated.js';
+import {
+  CONSENT_NOTICE_SHA256,
+  CONSENT_NOTICES,
+  CONSENT_WEB_US_NOTICE,
+  CONSENT_WEB_US_SHA256,
+} from './consent.generated.js';
 import { LEGAL_DOCUMENTS } from './documents.generated.js';
-import type { AcceptanceMethod, LegalDocumentId, LegalDocumentVersion } from './types.js';
+import type {
+  AcceptanceMethod,
+  ConsentNoticeText,
+  ConsentVariant,
+  LegalDocumentId,
+  LegalDocumentVersion,
+} from './types.js';
 
-export { CONSENT_NOTICE_SHA256, CONSENT_NOTICES } from './consent.generated.js';
+export {
+  CONSENT_MARKUP,
+  CONSENT_NOTICE_SHA256,
+  CONSENT_NOTICES,
+  CONSENT_WEB_US_NOTICE,
+  CONSENT_WEB_US_SHA256,
+} from './consent.generated.js';
 export { LEGAL_DOCUMENTS } from './documents.generated.js';
 export { LEGAL_ENTITY, type LegalEntity } from './entity.generated.js';
 export {
   ACCEPTANCE_METHODS,
   type AcceptanceMethod,
+  CONSENT_VARIANTS,
+  type ConsentMarkup,
   type ConsentNotices,
+  type ConsentNoticeText,
+  type ConsentPerLocale,
+  type ConsentVariant,
   LEGAL_DOCUMENT_IDS,
   type LegalDocument,
   type LegalDocumentId,
@@ -98,4 +120,33 @@ export function consentNotice(method: AcceptanceMethod, locale: SupportedLanguag
 /** sha256 (hex, UTF-8) of the canonical notice for `method` in `locale`; '' when the notice is empty. */
 export function noticeSha256(method: AcceptanceMethod, locale: SupportedLanguage): string {
   return CONSENT_NOTICE_SHA256[locale][method];
+}
+
+/**
+ * The canonical notice a user is shown for `method` in `locale` under `variant`, and its sha256
+ * (agent/plans/PLAN-terms-region-notice.md Design 2). Only `web-checkbox` differs by variant: its US
+ * text is the label, a newline, then the US line. Every other method shows one notice to every
+ * reader, so both variants return it. Both fields are '' when no catalog carries the text yet.
+ */
+export function consentNoticeFor(
+  method: AcceptanceMethod,
+  locale: SupportedLanguage,
+  variant: ConsentVariant
+): ConsentNoticeText {
+  if (method === 'web-checkbox' && variant === 'US') {
+    const label = CONSENT_NOTICES[locale][method];
+    const line = CONSENT_WEB_US_NOTICE[locale];
+    return label && line
+      ? { text: `${label}\n${line}`, sha256: CONSENT_WEB_US_SHA256[locale] }
+      : { text: '', sha256: '' };
+  }
+  return { text: consentNotice(method, locale), sha256: noticeSha256(method, locale) };
+}
+
+/** The version of the Privacy Policy in force at `now`. */
+export function privacyVersionAt(
+  now: Date,
+  versions: readonly LegalDocumentVersion[] = documentVersions('privacy-policy')
+): string {
+  return termsAt(now, versions).current.version;
 }

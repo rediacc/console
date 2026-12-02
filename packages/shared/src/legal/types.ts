@@ -45,6 +45,29 @@ export interface LegalDocument {
   readonly versions: readonly LegalDocumentVersion[];
 }
 
+/**
+ * Which consent notice a web user is shown (agent/plans/PLAN-terms-region-notice.md Design 1):
+ * DEFAULT is the checkbox label alone, US adds the arbitration line under it. The server resolves
+ * the variant; a client never chooses it.
+ */
+export const CONSENT_VARIANTS = ['DEFAULT', 'US'] as const;
+export type ConsentVariant = (typeof CONSENT_VARIANTS)[number];
+
 /** One string per locale and acceptance method: the consent notices, or their sha256. */
 export interface ConsentNotices
   extends Readonly<Record<SupportedLanguage, Readonly<Record<AcceptanceMethod, string>>>> {}
+
+/** One string per locale. */
+export interface ConsentPerLocale extends Readonly<Record<SupportedLanguage, string>> {}
+
+/** Per locale, the web label and the US line with their `<a>` tags kept, for the portal. */
+export interface ConsentMarkup
+  extends Readonly<
+    Record<SupportedLanguage, Readonly<{ webCheckbox: string; webUsNotice: string }>>
+  > {}
+
+/** A canonical notice and its sha256 (hex, UTF-8); both '' when no catalog carries it yet. */
+export interface ConsentNoticeText {
+  readonly text: string;
+  readonly sha256: string;
+}

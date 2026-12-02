@@ -1,14 +1,20 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { SUPPORTED_LANGUAGES } from '../../i18n/types.js';
 import {
   ACCEPTANCE_METHODS,
+  CONSENT_MARKUP,
   CONSENT_NOTICES,
+  CONSENT_VARIANTS,
+  CONSENT_WEB_US_NOTICE,
+  consentNoticeFor,
   documentVersions,
   LEGAL_DOCUMENTS,
   LEGAL_ENTITY,
   LEGAL_URLS,
   type LegalDocumentVersion,
   noticeSha256,
+  privacyVersionAt,
   satisfies,
   termsAt,
 } from '../index.js';
@@ -93,5 +99,48 @@ describe('the generated modules', () => {
     expect(LEGAL_ENTITY).not.toHaveProperty('licensorName');
     expect(LEGAL_ENTITY.countryCode).toMatch(/^[A-Z]{2}$/);
     expect(LEGAL_DOCUMENTS['terms-of-service']?.page).toBe('terms-of-service');
+  });
+});
+
+const sha = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex');
+
+describe('the consent variants of the generated module', () => {
+  it('every locale carries a US line and markup, and the variants are DEFAULT and US', () => {
+    expect([...CONSENT_VARIANTS]).toEqual(['DEFAULT', 'US']);
+    expect(Object.keys(CONSENT_WEB_US_NOTICE)).toEqual([...SUPPORTED_LANGUAGES]);
+    expect(Object.keys(CONSENT_MARKUP)).toEqual([...SUPPORTED_LANGUAGES]);
+  });
+
+  it('each hash consentNoticeFor returns is the sha256 of its text, or empty with it', () => {
+    const cases = SUPPORTED_LANGUAGES.flatMap((locale) =>
+      ACCEPTANCE_METHODS.flatMap((method) =>
+        CONSENT_VARIANTS.map((variant) => consentNoticeFor(method, locale, variant))
+      )
+    );
+    expect(cases).toHaveLength(SUPPORTED_LANGUAGES.length * ACCEPTANCE_METHODS.length * 2);
+    for (const { text, sha256 } of cases) expect(sha256).toBe(text ? sha(text) : '');
+  });
+
+  it('a US web text is the DEFAULT label, a newline and the US line', () => {
+    for (const locale of SUPPORTED_LANGUAGES) {
+      const us = consentNoticeFor('web-checkbox', locale, 'US');
+      const label = consentNoticeFor('web-checkbox', locale, 'DEFAULT').text;
+      if (us.text) expect(us.text).toBe(`${label}\n${CONSENT_WEB_US_NOTICE[locale]}`);
+      else expect(label === '' || CONSENT_WEB_US_NOTICE[locale] === '').toBe(true);
+    }
+  });
+});
+
+describe('privacyVersionAt', () => {
+  const PRIVACY = [v('2026-11-11', '2026-11-11', true), v('2026-11-24', '2026-11-24', false)];
+
+  it('returns the version in force at the instant, across two declared versions', () => {
+    expect(privacyVersionAt(new Date('2026-11-23T23:59:59Z'), PRIVACY)).toBe('2026-11-11');
+    expect(privacyVersionAt(new Date('2026-11-24T00:00:00Z'), PRIVACY)).toBe('2026-11-24');
+  });
+
+  it('reads the real manifest by default', () => {
+    const declared = documentVersions('privacy-policy').map((x) => x.version);
+    expect(declared).toContain(privacyVersionAt(new Date()));
   });
 });

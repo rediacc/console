@@ -24,8 +24,16 @@
  *      `effective` as an en-US long date in UTC, or the SUPERSEDED_ARCHIVES record is not the
  *      frozen set of the three archives published with a stale hero before this check existed
  *      (agent/plans/PLAN-legal-wording-consistency.md D4); every exemption is printed on every run
+ *   8. a locale lacks `legal.consent.webUsNotice` or carries it with a different set of
+ *      `{{tokens}}` than English, or any consent notice carries a different set of `<a href>`
+ *      targets than English (agent/plans/PLAN-terms-region-notice.md Design 2)
+ *   9. `consent.usOptOut` is not a boolean, or is true while a locale lacks a non-empty
+ *      `legal.consent.usOptOutSentence`
+ *   10. the English `pages.termsOfService.sections.usArbitration` is not titled `26. ...` or its id
+ *      is not `us-arbitration`: the US notice names the section by that number and anchor
+ *   Check 3 covers the US entries and the markup of consent.generated.ts as well.
  *
- * Checks 5 and 6 turn on with the legal rewrite: they are INACTIVE while en.json carries no
+ * Checks 5, 6, 8 and 10 turn on with the legal rewrite: they are INACTIVE while en.json carries no
  * `legal.consent` at all (the rewrite, boxes L1/L2, has not landed), and the run says so by name
  * every time rather than passing quietly. Once English carries the notices, every locale must,
  * and the empty placeholder notices in consent.generated.ts become a check-3 finding.
@@ -35,7 +43,9 @@
  * Controls (--selftest) plant into a temporary fixture tree, never the real one: an edited
  * paragraph, an edited archive and a missing consent key each turn the gate red, and so do an
  * edited generated module, a backwards version, a page without the version line and an empty
- * manifest (77). The clean fixture must be green first, or every red proves nothing.
+ * manifest (77); so do a missing US line, a US line with another token or link target, the opt-out
+ * switch on without its sentence, a renumbered or re-anchored section 26 and an edited US entry of
+ * the generated consent module. The clean fixture must be green first, or every red proves nothing.
  *
  * ---- gate ----
  * step: Terms version
@@ -66,11 +76,15 @@ import {
   MANIFEST_REL,
   type Manifest,
   noticeSubstitutions,
+  OPT_OUT_TOKEN,
   renderConsentTs,
   sha256,
   TRANSLATIONS_REL,
   tokensIn,
   tsNotice,
+  US_ARBITRATION_SECTION,
+  US_NOTICE_KEY,
+  US_OPT_OUT_KEY,
   WELL_KNOWN_REL,
 } from '../gen/gen-legal.ts';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.ts';
@@ -177,6 +191,13 @@ function validDate(s: string): boolean {
   return DATE.test(s) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
 }
 
+/** The `href` targets of the `<a>` tags in a notice, sorted, each once. */
+export function hrefsIn(text: string): string[] {
+  const out = new Set<string>();
+  for (const m of text.matchAll(/<a\s[^>]*href="([^"]*)"/gi)) out.add(m[1]);
+  return [...out].sort((a, b) => a.localeCompare(b));
+}
+
 function consentOf(catalog: Record<string, unknown>): Record<string, unknown> | undefined {
   const legal = catalog.legal as Record<string, unknown> | undefined;
   const consent = legal?.consent;
@@ -215,6 +236,11 @@ export function check(
           );
       }
     });
+  }
+
+  // 9. the opt-out switch is a boolean (its sentence is checked once the catalogs are loaded)
+  if (manifest.consent !== undefined && typeof manifest.consent.usOptOut !== 'boolean') {
+    findings.push(`9: ${MANIFEST_REL} consent.usOptOut is not a boolean`);
   }
 
   // 7. the hero line of every archive, and the frozen exemption record
@@ -363,6 +389,68 @@ export function check(
           }
         }
       }
+      // 8. the US line, and the link targets of every notice
+      const enUs = enConsent[US_NOTICE_KEY];
+      const enUsOk = typeof enUs === 'string' && enUs.trim() !== '';
+      const enUsTokens = enUsOk ? [...tokensIn(enUs)].sort((a, b) => a.localeCompare(b)) : [];
+      if (!enUsOk) {
+        findings.push(`8: en.json legal.consent.${US_NOTICE_KEY} is missing or empty`);
+      } else if (!enUsTokens.includes(OPT_OUT_TOKEN)) {
+        findings.push(
+          `8: en.json legal.consent.${US_NOTICE_KEY} carries no {{${OPT_OUT_TOKEN}}}, the slot the opt-out sentence fills`
+        );
+      }
+      for (const locale of locales) {
+        if (locale === 'en' || !enUsOk) continue;
+        const text = consentOf(src.catalogs[locale])?.[US_NOTICE_KEY];
+        if (typeof text !== 'string' || text.trim() === '') {
+          findings.push(`8: ${locale}.json legal.consent.${US_NOTICE_KEY} is missing or empty`);
+          continue;
+        }
+        const have = [...tokensIn(text)].sort((a, b) => a.localeCompare(b));
+        if (have.join(',') !== enUsTokens.join(',')) {
+          findings.push(
+            `8: ${locale}.json legal.consent.${US_NOTICE_KEY} carries tokens {${have.join(', ')}}, English carries {${enUsTokens.join(', ')}}`
+          );
+        }
+      }
+      for (const key of [...Object.values(CONSENT_KEYS), US_NOTICE_KEY]) {
+        const enText = enConsent[key];
+        if (typeof enText !== 'string') continue; // checks 5 and 8 report a missing English key
+        const want = hrefsIn(enText);
+        for (const locale of locales) {
+          if (locale === 'en') continue;
+          const text = consentOf(src.catalogs[locale])?.[key];
+          if (typeof text !== 'string') continue;
+          const have = hrefsIn(text);
+          if (have.join(' ') !== want.join(' ')) {
+            findings.push(
+              `8: ${locale}.json legal.consent.${key} links to {${have.join(', ')}}, English links to {${want.join(', ')}}`
+            );
+          }
+        }
+      }
+      // 10. section 26, which the US line names by number and anchor
+      const sections = termsSections(src.catalogs.en);
+      const s26 = sections?.[US_ARBITRATION_SECTION.key];
+      const where = `en.json pages.termsOfService.sections.${US_ARBITRATION_SECTION.key}`;
+      if (!s26) {
+        findings.push(`10: ${where} is missing; the US notice names it`);
+      } else {
+        if (s26.id !== US_ARBITRATION_SECTION.id) {
+          findings.push(
+            `10: ${where}.id is '${String(s26.id)}', the US notice links to #${US_ARBITRATION_SECTION.id}`
+          );
+        }
+        if (
+          typeof s26.title !== 'string' ||
+          !s26.title.startsWith(`${US_ARBITRATION_SECTION.number} `)
+        ) {
+          findings.push(
+            `10: ${where}.title '${String(s26.title)}' does not begin with '${US_ARBITRATION_SECTION.number} ', the number the US notice names`
+          );
+        }
+      }
       // 6. the version line
       const page = path.join(root, TERMS_PAGE_REL);
       const text = fs.existsSync(page) ? fs.readFileSync(page, 'utf8') : '';
@@ -372,8 +460,31 @@ export function check(
         );
       }
     }
+    // 9. the opt-out sentence, in every locale, while the switch is on
+    if (manifest.consent?.usOptOut === true) {
+      for (const locale of locales) {
+        const text = consentOf(src.catalogs[locale])?.[US_OPT_OUT_KEY];
+        if (typeof text !== 'string' || text.trim() === '') {
+          findings.push(
+            `9: ${MANIFEST_REL} consent.usOptOut is true but ${locale}.json legal.consent.${US_OPT_OUT_KEY} is missing or empty`
+          );
+        }
+      }
+    }
   }
   return { findings, notes, documents: docs.length, versions };
+}
+
+/** The sections of the English Terms, by key. */
+function termsSections(
+  catalog: Record<string, unknown>
+): Record<string, { id?: unknown; title?: unknown }> | undefined {
+  const pages = catalog.pages as Record<string, unknown> | undefined;
+  const terms = pages?.termsOfService as Record<string, unknown> | undefined;
+  const sections = terms?.sections;
+  return sections && typeof sections === 'object'
+    ? (sections as Record<string, { id?: unknown; title?: unknown }>)
+    : undefined;
 }
 
 /**
@@ -462,9 +573,17 @@ function fixtureCatalog(
     },
   };
   if (consent) {
+    const sections = (cat.pages as Record<string, Record<string, Record<string, unknown>>>)
+      .termsOfService.sections;
+    sections.usArbitration = {
+      id: 'us-arbitration',
+      title: '26. Arbitration for United States Users',
+      content: ['Disputes go to arbitration.'],
+    };
     cat.legal = {
       consent: {
         webCheckbox: `[${locale}] I accept the <a href="{{termsUrl}}">Terms</a> of {{legalName}}`,
+        webUsNotice: `[${locale}] US: see <a href="{{termsUrl}}#us-arbitration">Section 26</a>{{OPT_OUT_SENTENCE}}.`,
         cliPrompt: `[${locale}] Accept {{termsUrl}}?`,
         cliRefusal: `[${locale}] Pass --accept-terms or RDC_ACCEPT_TERMS=1 ({{termsUrl}})`,
         stripeCheckout: `[${locale}] I accept {{termsUrl}} and {{privacyUrl}}`,
@@ -474,9 +593,20 @@ function fixtureCatalog(
   return cat;
 }
 
+/** The fixture catalog with an opt-out sentence when the switch is on. */
+function withOptOut(
+  cat: Record<string, unknown>,
+  on: boolean,
+  locale: string
+): Record<string, unknown> {
+  const consent = (cat.legal as { consent?: Record<string, string> } | undefined)?.consent;
+  if (on && consent) consent.usOptOutSentence = `[${locale}] Opt out within 30 days`;
+  return cat;
+}
+
 function writeFixture(
   dir: string,
-  opts: { consent: boolean; page: boolean | 'comment-only'; hero?: string }
+  opts: { consent: boolean; page: boolean | 'comment-only'; hero?: string; optOut?: boolean }
 ): void {
   const put = (rel: string, content: string) => {
     // tree-write: safe dir is the fixture dir run() made with mkdtemp under os.tmpdir()
@@ -488,6 +618,7 @@ function writeFixture(
     MANIFEST_REL,
     `${JSON.stringify(
       {
+        consent: { usOptOut: opts.optOut === true },
         documents: {
           'terms-of-service': {
             page: 'terms-of-service',
@@ -509,7 +640,13 @@ function writeFixture(
   for (const locale of FIXTURE_LOCALES) {
     put(
       `${TRANSLATIONS_REL}/${locale}.json`,
-      JSON.stringify(fixtureCatalog('Agreement with', opts.consent, locale, opts.hero))
+      JSON.stringify(
+        withOptOut(
+          fixtureCatalog('Agreement with', opts.consent, locale, opts.hero),
+          opts.optOut === true,
+          locale
+        )
+      )
     );
   }
   put(
@@ -546,7 +683,7 @@ function selftest(): number {
   const run = (
     label: string,
     setup: (dir: string) => void,
-    expect: (v: Verdict, rc: number) => boolean,
+    expect: (v: Verdict, rc: number, dir: string) => boolean,
     superseded: Readonly<Record<string, SupersededArchive>> = {}
   ) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'terms-version-'));
@@ -554,7 +691,7 @@ function selftest(): number {
       setup(dir);
       const v = check(dir, FIXTURE_LOCALES, superseded);
       const rc = verdictRc(v);
-      const ok = expect(v, rc);
+      const ok = expect(v, rc, dir);
       console.log(
         `  ${ok ? 'PASS' : 'FAIL'}  ${label}${ok ? '' : ` -- rc=${rc} findings=${JSON.stringify(v.findings)}`}`
       );
@@ -618,6 +755,113 @@ function selftest(): number {
       edit(d, `${TRANSLATIONS_REL}/de.json`, (s) => s.replace('Accept {{termsUrl}}?', 'Accept?'));
     },
     (v, rc) => rc === 1 && has(v, '5: de.json legal.consent.cliPrompt carries tokens')
+  );
+  type FixtureCat = {
+    legal: { consent: Record<string, string> };
+    pages: { termsOfService: { sections: { usArbitration: { id: string; title: string } } } };
+  };
+  const editCatalog = (d: string, locale: string, fn: (cat: FixtureCat) => void) =>
+    edit(d, `${TRANSLATIONS_REL}/${locale}.json`, (s) => {
+      const cat = JSON.parse(s) as FixtureCat;
+      fn(cat);
+      return JSON.stringify(cat);
+    });
+  run(
+    'a locale without the US line is red (check 8)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      editCatalog(d, 'de', (cat) => {
+        delete cat.legal.consent.webUsNotice;
+      });
+    },
+    (v, rc) => rc === 1 && has(v, '8: de.json legal.consent.webUsNotice is missing or empty')
+  );
+  run(
+    'a US line with another token set is red (check 8)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      editCatalog(d, 'de', (cat) => {
+        cat.legal.consent.webUsNotice = cat.legal.consent.webUsNotice.replace(
+          '{{OPT_OUT_SENTENCE}}',
+          ''
+        );
+      });
+    },
+    (v, rc) => rc === 1 && has(v, '8: de.json legal.consent.webUsNotice carries tokens')
+  );
+  run(
+    'a US line linking to another target is red (check 8)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      editCatalog(d, 'de', (cat) => {
+        cat.legal.consent.webUsNotice = cat.legal.consent.webUsNotice.replace(
+          '#us-arbitration',
+          '#arbitration'
+        );
+      });
+    },
+    (v, rc) => rc === 1 && has(v, '8: de.json legal.consent.webUsNotice links to')
+  );
+  run(
+    'CONTROL: the opt-out switch on with a sentence in every locale is green and renders it',
+    (d) => writeFixture(d, { consent: true, page: true, optOut: true }),
+    (v, rc, d) =>
+      rc === 0 &&
+      v.notes.length === 0 &&
+      fs
+        .readFileSync(path.join(d, CONSENT_TS_REL), 'utf8')
+        .includes('/de/terms-of-service#us-arbitration>. [de] Opt out within 30 days.')
+  );
+  run(
+    'the opt-out switch on while a locale lacks the sentence is red (check 9)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true, optOut: true });
+      editCatalog(d, 'de', (cat) => {
+        delete cat.legal.consent.usOptOutSentence;
+      });
+    },
+    (v, rc) =>
+      rc === 1 &&
+      has(
+        v,
+        `9: ${MANIFEST_REL} consent.usOptOut is true but de.json legal.consent.usOptOutSentence`
+      )
+  );
+  run(
+    'an opt-out switch that is not a boolean is red (check 9)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      edit(d, MANIFEST_REL, (s) => s.replace('"usOptOut": false', '"usOptOut": "no"'));
+    },
+    (v, rc) => rc === 1 && has(v, `9: ${MANIFEST_REL} consent.usOptOut is not a boolean`)
+  );
+  run(
+    'a renumbered section 26 is red (check 10)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      editCatalog(d, 'en', (cat) => {
+        cat.pages.termsOfService.sections.usArbitration.title = '25. Arbitration';
+      });
+    },
+    (v, rc) => rc === 1 && has(v, '10: en.json pages.termsOfService.sections.usArbitration.title')
+  );
+  run(
+    'a re-anchored section 26 is red (check 10)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      editCatalog(d, 'en', (cat) => {
+        cat.pages.termsOfService.sections.usArbitration.id = 'arbitration';
+      });
+    },
+    (v, rc) => rc === 1 && has(v, '10: en.json pages.termsOfService.sections.usArbitration.id')
+  );
+  run(
+    'a hand-edited US entry of the generated consent module is red (check 3)',
+    (d) => {
+      writeFixture(d, { consent: true, page: true });
+      edit(d, CONSENT_TS_REL, (s) => s.replace('[de] US: see', '[de] US: read'));
+    },
+    (v, rc) => rc === 1 && has(v, `3: ${CONSENT_TS_REL}`)
   );
   run(
     'a hand-edited generated module is red',
@@ -787,10 +1031,14 @@ function selftest(): number {
   const rendered = renderConsentTs(
     {
       en: {
-        'web-checkbox': `Terms of ${LEGAL_ENTITY.legalName}`,
-        'cli-prompt': '',
-        'cli-flag-unattended': '',
-        'stripe-checkout': '',
+        notices: {
+          'web-checkbox': `Terms of ${LEGAL_ENTITY.legalName}`,
+          'cli-prompt': '',
+          'cli-flag-unattended': '',
+          'stripe-checkout': '',
+        },
+        usNotice: '',
+        markup: { webCheckbox: '', webUsNotice: '' },
       },
     },
     'https://www.example.invalid',

@@ -6,7 +6,9 @@
  * INPUTS
  *   .ci/config/legal-documents.json   hand-edited: per document, its www page, its catalog key
  *                                     under `pages.` of en.json, and its versions
- *                                     {version, effective, material, sha256}
+ *                                     {version, effective, material, sha256}; and
+ *                                     `consent.usOptOut`, the switch for the opt-out sentence of
+ *                                     the US web notice
  *   packages/www/src/i18n/translations/<locale>.json
  *                                     the English text of every document, and the
  *                                     `legal.consent.*` notices of every locale
@@ -26,6 +28,14 @@
  * (`{{legalName}}` ...) are substituted from the projection; tags are reduced to text and a link
  * keeps its target as `text <url>`; LF line endings, UTF-8. An unknown `{{token}}` refuses the
  * render rather than archiving a placeholder.
+ *
+ * THE CONSENT NOTICES (agent/plans/PLAN-terms-region-notice.md Design 1 and 2). Every notice is
+ * stored as the same `toText` render, so a link keeps its target as `text <url>`. The web checkbox
+ * has two variants: DEFAULT is the `webCheckbox` label alone, US is that label, a newline, then the
+ * `webUsNotice` line. `{{OPT_OUT_SENTENCE}}` in the US line is empty while `consent.usOptOut` is
+ * false, and a sentence break plus `legal.consent.usOptOutSentence` while it is true; the switch is
+ * build-time because the stored text and its sha256 come from the generated module.
+ * `CONSENT_MARKUP` keeps the label and the US line with their `<a>` tags for the portal.
  *
  * `--from-ref <ref>` renders from `git show <ref>:packages/www/src/i18n/translations/en.json`,
  * so a version can be archived from the text it was published with (E4 archives the ToS as
@@ -66,6 +76,21 @@ export const CONSENT_KEYS = {
 } as const;
 export type AcceptanceMethod = keyof typeof CONSENT_KEYS;
 
+/** The variant-only key under `legal.consent`: the US line shown under the web checkbox label. */
+export const US_NOTICE_KEY = 'webUsNotice';
+/** The opt-out sentence under `legal.consent`, read only while `consent.usOptOut` is true. */
+export const US_OPT_OUT_KEY = 'usOptOutSentence';
+/** The token of the US line that the opt-out sentence fills. */
+export const OPT_OUT_TOKEN = 'OPT_OUT_SENTENCE';
+/** Terms section 26, which the US line names by number and links to by anchor. */
+export const US_ARBITRATION_SECTION = {
+  key: 'usArbitration',
+  id: 'us-arbitration',
+  number: '26.',
+} as const;
+/** The sentence break placed before the opt-out sentence; a locale not listed uses `. `. */
+const SENTENCE_BREAK: Readonly<Record<string, string>> = { ja: '。', zh: '。' };
+
 export interface ManifestVersion {
   version: string;
   effective: string;
@@ -77,8 +102,13 @@ export interface ManifestDocument {
   catalogKey: string;
   versions: ManifestVersion[];
 }
+export interface ManifestConsent {
+  /** Whether the US web notice carries the opt-out sentence (Terms 26.6). */
+  usOptOut: boolean;
+}
 export interface Manifest {
   $comment?: string[];
+  consent?: ManifestConsent;
   documents: Record<string, ManifestDocument>;
 }
 
@@ -335,24 +365,67 @@ export function renderDocumentsTs(manifest: Manifest, _siteOrigin: string): stri
   );
 }
 
-/** Every locale's four consent notices, tokens substituted; '' where the catalog has none yet. */
-export function consentNotices(src: Sources): Record<string, Record<AcceptanceMethod, string>> {
-  const out: Record<string, Record<AcceptanceMethod, string>> = {};
+/** One locale's consent texts: the canonical notices, the US web line and the markup the portal renders. */
+export interface LocaleConsent {
+  /** Per method, the canonical notice (the DEFAULT variant for `web-checkbox`); '' where the catalog has none yet. */
+  notices: Record<AcceptanceMethod, string>;
+  /** The canonical US line of the web checkbox; '' where the catalog has none yet. */
+  usNotice: string;
+  /** The label and the US line with tokens substituted and their `<a>` tags kept. */
+  markup: { webCheckbox: string; webUsNotice: string };
+}
+
+/** Whether the manifest turns the opt-out sentence on. Anything but `true` is off. */
+export function usOptOutOn(manifest: Manifest): boolean {
+  return manifest.consent?.usOptOut === true;
+}
+
+/** The `{{OPT_OUT_SENTENCE}}` value for a locale: '' while the switch is off. */
+export function optOutSentence(src: Sources, locale: string): string {
+  if (!usOptOutOn(src.manifest)) return '';
+  const raw = get(src.catalogs[locale], `legal.consent.${US_OPT_OUT_KEY}`);
+  if (typeof raw !== 'string' || raw.trim() === '') {
+    throw new LegalError(
+      `${MANIFEST_REL} consent.usOptOut is true but ${locale}.json legal.consent.${US_OPT_OUT_KEY} is missing or empty`
+    );
+  }
+  return `${SENTENCE_BREAK[locale] ?? '. '}${raw.trim()}`;
+}
+
+/** The stored US web text: the label render, a newline, then the US line render; '' while either is missing. */
+export function webUsText(label: string, usNotice: string): string {
+  return label && usNotice ? `${label}\n${usNotice}` : '';
+}
+
+/** Every locale's consent texts, tokens substituted and links rendered as `text <url>`. */
+export function consentNotices(src: Sources): Record<string, LocaleConsent> {
+  const out: Record<string, LocaleConsent> = {};
   for (const locale of src.locales) {
+    const termsUrl = `${src.siteOrigin}/${locale}/terms-of-service`;
     const tokens = {
       ...entityTokens(src.entity, locale),
-      termsUrl: `${src.siteOrigin}/${locale}/terms-of-service`,
+      termsUrl,
       privacyUrl: `${src.siteOrigin}/${locale}/privacy-policy`,
+    };
+    const markupOf = (key: string, extra: Record<string, string> = {}): string => {
+      const raw = get(src.catalogs[locale], `legal.consent.${key}`);
+      return typeof raw === 'string'
+        ? substitute(raw, { ...tokens, ...extra }, `${locale}.json legal.consent.${key}`)
+        : '';
     };
     const notices = {} as Record<AcceptanceMethod, string>;
     for (const [method, key] of Object.entries(CONSENT_KEYS) as [AcceptanceMethod, string][]) {
-      const raw = get(src.catalogs[locale], `legal.consent.${key}`);
-      notices[method] =
-        typeof raw === 'string'
-          ? substitute(raw, tokens, `${locale}.json legal.consent.${key}`)
-          : '';
+      notices[method] = toText(markupOf(key), termsUrl);
     }
-    out[locale] = notices;
+    const hasUs = typeof get(src.catalogs[locale], `legal.consent.${US_NOTICE_KEY}`) === 'string';
+    const usMarkup = hasUs
+      ? markupOf(US_NOTICE_KEY, { [OPT_OUT_TOKEN]: optOutSentence(src, locale) })
+      : '';
+    out[locale] = {
+      notices,
+      usNotice: toText(usMarkup, termsUrl),
+      markup: { webCheckbox: markupOf(CONSENT_KEYS['web-checkbox']), webUsNotice: usMarkup },
+    };
   }
   return out;
 }
@@ -404,37 +477,58 @@ export function tsNotice(value: string, subs: [string, string][]): string {
 }
 
 export function renderConsentTs(
-  notices: Record<string, Record<AcceptanceMethod, string>>,
+  consent: Record<string, LocaleConsent>,
   siteOrigin: string,
   entity: Record<string, string>
 ): string {
   const methods = Object.keys(CONSENT_KEYS) as AcceptanceMethod[];
   const subs = noticeSubstitutions(siteOrigin, entity);
-  const block = (fn: (text: string) => string) =>
-    Object.entries(notices)
+  const entries = Object.entries(consent);
+  const hash = (t: string) => `'${t ? sha256(t) : ''}'`;
+  const perMethod = (fn: (text: string) => string) =>
+    entries
       .map(
-        ([locale, n]) =>
-          `  ${locale}: {\n${methods.map((m) => `    '${m}': ${fn(n[m])},\n`).join('')}  },\n`
+        ([locale, c]) =>
+          `  ${locale}: {\n${methods.map((m) => `    '${m}': ${fn(c.notices[m])},\n`).join('')}  },\n`
       )
       .join('');
-  const source = block((t) => tsNotice(t, subs));
-  const entityImport = source.includes('${LEGAL_ENTITY.')
+  const perLocale = (fn: (c: LocaleConsent) => string) =>
+    entries.map(([locale, c]) => `  ${locale}: ${fn(c)},\n`).join('');
+  const notices = perMethod((t) => tsNotice(t, subs));
+  const usNotices = perLocale((c) => tsNotice(c.usNotice, subs));
+  const markup = perLocale(
+    (c) =>
+      `{\n    webCheckbox: ${tsNotice(c.markup.webCheckbox, subs)},\n    webUsNotice: ${tsNotice(c.markup.webUsNotice, subs)},\n  }`
+  );
+  const entityImport = [notices, usNotices, markup].some((t) => t.includes('${LEGAL_ENTITY.'))
     ? "import { LEGAL_ENTITY } from './entity.generated.js';\n"
     : '';
   return (
     BANNER(
-      'the legal.consent.* keys of packages/www/src/i18n/translations/<locale>.json; the site origin and entity tokens are emitted as references to WK_SITE_ORIGIN and LEGAL_ENTITY'
+      'the legal.consent.* keys of packages/www/src/i18n/translations/<locale>.json and consent.usOptOut of .ci/config/legal-documents.json; the site origin and entity tokens are emitted as references to WK_SITE_ORIGIN and LEGAL_ENTITY'
     ) +
     "\nimport { WK_SITE_ORIGIN } from '../config/well-known.generated.js';\n" +
     entityImport +
-    "import type { ConsentNotices } from './types.js';\n\n" +
-    '/** The canonical consent notice per locale and method. An empty string is a notice no catalog carries yet. */\n' +
+    "import type { ConsentMarkup, ConsentNotices, ConsentPerLocale } from './types.js';\n\n" +
+    '/** The canonical consent notice per locale and method (the DEFAULT variant for web-checkbox). An empty string is a notice no catalog carries yet. */\n' +
     'export const CONSENT_NOTICES: ConsentNotices = {\n' +
-    source +
+    notices +
     '};\n\n' +
     '/** sha256 of each notice above (UTF-8); empty where the notice is empty. */\n' +
     'export const CONSENT_NOTICE_SHA256: ConsentNotices = {\n' +
-    block((t) => `'${t ? sha256(t) : ''}'`) +
+    perMethod(hash) +
+    '};\n\n' +
+    '/** The canonical US line shown under the web checkbox label; empty where no catalog carries it yet. */\n' +
+    'export const CONSENT_WEB_US_NOTICE: ConsentPerLocale = {\n' +
+    usNotices +
+    '};\n\n' +
+    '/** sha256 of the stored US web text (the label, a newline, the US line); empty while either is empty. */\n' +
+    'export const CONSENT_WEB_US_SHA256: ConsentPerLocale = {\n' +
+    perLocale((c) => hash(webUsText(c.notices['web-checkbox'], c.usNotice))) +
+    '};\n\n' +
+    '/** The web label and the US line with their <a> tags kept, for the portal to render as links. */\n' +
+    'export const CONSENT_MARKUP: ConsentMarkup = {\n' +
+    markup +
     '};\n'
   );
 }

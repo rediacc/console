@@ -3,8 +3,12 @@
     "Hand-edited: the published versions of each legal document (agent/plans/PLAN-terms-acceptance.md Design 2).",
     "Per document: `page` (the www slug), `catalogKey` (the key under `pages.` of en.json) and `versions`, oldest first.",
     "A version is {version, effective, material, sha256}; both dates are UTC YYYY-MM-DD and increase. A typo fix is a new version with material false; a material change is a new version effective at least 30 days later.",
-    "Declare a version without `sha256`: `npx tsx scripts/gen/gen-legal.ts --write` archives its canonical text under packages/www/public/legal/archive/ and fills the hash. An archive is immutable, and check:ci-terms-version holds the text, this file, the archives and the generated modules in step."
+    "Declare a version without `sha256`: `npx tsx scripts/gen/gen-legal.ts --write` archives its canonical text under packages/www/public/legal/archive/ and fills the hash. An archive is immutable, and check:ci-terms-version holds the text, this file, the archives and the generated modules in step.",
+    "`consent.usOptOut` (agent/plans/PLAN-terms-region-notice.md Design 1) switches the opt-out sentence of the US web notice: false renders {{OPT_OUT_SENTENCE}} empty, true renders a sentence break plus legal.consent.usOptOutSentence, which every locale must then carry. It is read at build time, so the stored notice and its sha256 always match a generated text."
   ],
+  "consent": {
+    "usOptOut": false
+  },
   "documents": {
     "terms-of-service": {
       "page": "terms-of-service",
