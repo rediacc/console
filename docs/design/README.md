@@ -82,7 +82,7 @@ sessions + the examples harness. A change without an executed local test is not 
 3. **Sub-agent models**: Fable for specs, hard seams, and gate reviews; Opus for the bulk of
 coding; Sonnet for all translation and naturalization.
 4. Environment prerequisites (must be exported in the shell that LAUNCHES agents, since the
-overrides are ancestry-verified and cannot be set later): `REDIACC_ALLOW_GRAND_REPO='*'`, `REDIACC_ALLOW_CLUSTER_OPS='*'`. Plus passwordless sudo for virsh/virt-install and roughly 20GB+ free RAM for the 6-VM ops fleet. `REDIACC_SKIP_MACHINE_ACTIVATION=1` on every call against ops VMs (they are license-less; forgetting this has bitten three separate agents).
+overrides are ancestry-verified and cannot be set later): `REDIACC_ALLOW_GRAND_REPO='*'`, `REDIACC_ALLOW_CLUSTER_OPS='*'`. Plus passwordless sudo for virsh/virt-install and roughly 20GB+ free RAM for the 6-VM ops fleet. The ops VMs enforce licensing like production, so a command that creates or forks a repository needs a real subscription token.
 5. Renet dev builds stay `--nolicense` (the `./rdc.sh` default). Licensing is out of scope.
 
 ## Review history

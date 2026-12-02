@@ -29,7 +29,7 @@ provable SQL rows ("fork has the row, parent doesn't"). Language policy: shell +
 ## 2. Conventions (verified against code; the footguns are real)
 
 - **run.sh preamble** (identical everywhere): `set -euo pipefail`; RDC indirection
-`if [[ -n "${RDC:-}" && "$RDC" != "rdc" ]]; then rdc() { $RDC "$@"; }; fi` (recursion- guarded, tutorial-helpers.sh pattern) so scripts call literal `rdc ...` — copy-pasteable AND statically checkable; `export REDIACC_CONFIG=examples`; `REDIACC_SKIP_MACHINE_ACTIVATION=1` (ops VMs are license-less).
+`if [[ -n "${RDC:-}" && "$RDC" != "rdc" ]]; then rdc() { $RDC "$@"; }; fi` (recursion- guarded, tutorial-helpers.sh pattern) so scripts call literal `rdc ...` — copy-pasteable AND statically checkable; `export REDIACC_CONFIG=examples`.
 - **FOOTGUN (verified)**: `config init` IGNORES `REDIACC_CONFIG` and merges flags into the
 user's real default config when `--name` is omitted (packages/cli/src/commands/config.ts). Examples must ALWAYS `rdc config init --name examples`. Harness self-check greps for violations.
 - Machine registration is the script's job (ops VMs are NOT auto-registered):
