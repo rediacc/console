@@ -9,15 +9,12 @@
  */
 
 import {
-  blindPointer,
   type ConfigBinding,
-  derivePointerBlindingKey,
   ENVELOPE_VERSION,
   type EncryptedConfigPayload,
   fromBase64,
   importAesKey,
   selectiveDecrypt,
-  unwrapEnvelopeConfigKey,
 } from '@rediacc/shared/config-crypto';
 import { fullConfigToRdcConfig } from '@rediacc/shared/config-crypto/rotation';
 import {
@@ -25,7 +22,6 @@ import {
   ConfigPolicyFieldError,
   envelopeConfigKeyWrap,
   type PushPrior,
-  pathsToCommit,
 } from '@rediacc/shared/config-schema';
 import { ORG_ROLES, type PolicyOrgRole } from '@rediacc/shared/policy';
 import { t } from '../i18n/index.js';
@@ -48,6 +44,7 @@ import {
   RemoteTokenExpiredError,
 } from './remote-config-errors.js';
 import { LeasedConfigFetch, type RemoteAdapterTransport } from './remote-config-fetch.js';
+import { namePreconditionPaths } from './remote-config-push-names.js';
 import {
   buildSyncRecord,
   classifyDecryptFailure,
@@ -485,7 +482,16 @@ export class RemoteConfigAdapter {
         { method: 'PUT', body }
       ).catch(async (error: unknown) => {
         if (!(error instanceof RemotePreconditionError)) throw error;
-        throw await this.namePaths(error, cek, encrypted.envelope, [config, options.base]);
+        throw await namePreconditionPaths(
+          error,
+          {
+            cek,
+            pushed: encrypted.envelope,
+            binding: this.binding(),
+            configId: this.remote.configId,
+          },
+          [config, options.base]
+        );
       });
 
       await lease.recordSync(
@@ -524,39 +530,6 @@ export class RemoteConfigAdapter {
       ...(base ? { base } : {}),
       ...(seen.configKey ? { configKey: seen.configKey } : {}),
     };
-  }
-
-  /**
-   * The server names refused paths by their STORED envelope key, a blinded pointer under the
-   * config's content key (the one the pushed envelope wraps). Map each back to the pointer it blinds
-   * under that key (or the CEK, for a key another device's older push left), among the paths this push and
-   * its base commit; a key that matches none (a value another device added) stays as the server
-   * sent it.
-   */
-  private async namePaths(
-    error: RemotePreconditionError,
-    cek: CryptoKey,
-    pushed: EncryptedConfigPayload['envelope'],
-    docs: (RdcConfig | undefined)[]
-  ): Promise<RemotePreconditionError> {
-    const contentKey = await unwrapEnvelopeConfigKey(pushed, cek, this.binding());
-    const blindings = await Promise.all([
-      derivePointerBlindingKey(contentKey, this.remote.configId),
-      derivePointerBlindingKey(cek, this.remote.configId),
-    ]);
-    const names = new Map<string, string>();
-    for (const doc of docs) {
-      if (!doc) continue;
-      for (const pointer of pathsToCommit(JSON.parse(JSON.stringify(doc)))) {
-        for (const blinding of blindings) {
-          names.set(await blindPointer(blinding, pointer), pointer);
-        }
-      }
-    }
-    return new RemotePreconditionError(
-      error.configName,
-      error.paths.map((key) => names.get(key) ?? key)
-    );
   }
 
   /**
