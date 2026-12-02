@@ -52,6 +52,19 @@ def test_the_committed_declaration_parses():
     assert isinstance(bench_production.load(), list)
 
 
+def test_the_committed_declaration_arms_the_guard_for_hostingers_eu_bench():
+    """PLAN-hostinger-to-bench L5: hostinger backs up through the eu bench, so the shipped file protects that subscription. An empty list left the enterprise proofs reporting the guard unarmed in every region (bench runner, 2026-12-02)."""
+    entries = bench_production.load()
+    assert [(e.region, e.machine) for e in entries] == [("eu", "hostinger")]
+    assert "production data" in (bench_production.reset_refusal(entries, "eu") or "")
+    assert "production data" in (
+        bench_production.signer_stop_refusal("signer-bench-eu", entries) or ""
+    )
+    # A region that holds no declared subscription is free again: the guard is armed, not empty.
+    assert bench_production.reset_refusal(entries, "us") is None
+    assert bench_production.signer_stop_refusal("signer-bench-us", entries) is None
+
+
 def test_an_empty_declaration_loads_empty_and_refuses_the_reset(tmp_path):
     assert bench_production.load(_write(tmp_path, {"protected": []})) == []
     for region in (None, "eu", "us", "asia"):
