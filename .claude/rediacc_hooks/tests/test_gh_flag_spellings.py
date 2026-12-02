@@ -665,6 +665,23 @@ def test_stale_branch_date_reads_head_in_every_spelling(world, control, want, ot
     assert rc == want, "%r answered rc=%d where %r answers rc=%d" % (other, rc, control, want)
 
 
+# A `gh pr create` reads its checkout where its own `cd` put it (class sweep of 2026-12-02): read from the tool call's cwd alone, `cd ../fresh && gh pr create` judged the stale `0101-1` checkout it left.
+def test_stale_branch_date_reads_the_checkout_the_create_runs_in(world):
+    today = hookcases.today_filled(TODAY)
+    if today == "0101":
+        pytest.skip("today is the fixture's own date")
+    root, _log = world
+    fresh = root.parent / "fresh"
+    fresh.mkdir()
+    _git(fresh, "init", "-q", "--initial-branch=%s-1" % today)
+    control = "gh pr create --draft -t x"
+    rc, _ = judge(world, "block_stale_pr_branch_date", control)
+    assert rc == 2, "control %r from the stale checkout answered rc=%d, not 2" % (control, rc)
+    moved = "cd ../fresh && " + control
+    rc, _ = judge(world, "block_stale_pr_branch_date", moved)
+    assert rc == 0, "%r runs on today's branch and answered rc=%d, not 0" % (moved, rc)
+
+
 # Residue 2. Whether a git verb skips the hooks is git's own parse: the last of `--no-verify`/`--verify` wins, a unique prefix is the option, `-n` is `--no-verify` on `commit` and `am` and something else on `push`, `merge` and `rebase`, and `cherry-pick` has no such option at all. Every row below was measured on git 2.53.0 in a scratch repository with every hook writing a marker (2026-10-07).
 @pytest.mark.parametrize(
     ("control", "want", "other"),

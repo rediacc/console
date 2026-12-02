@@ -40,6 +40,7 @@ import datetime
 import pathlib
 
 from rediacc_hooks import hookio, shellscan
+from rediacc_hooks.guards import _git_target
 
 CHAIN = "pre-bash"
 # An assignment's value may be bare or quoted with spaces inside (`TURBO_PUSH_REASON='ci-cd: ...'` is the form the turbo push guard demands on this same command), and the hatch may sit anywhere among the leading assignments.
@@ -125,6 +126,8 @@ def run(ev):
     # The branches these PRs would come from: an explicit --head wins, else the checkout. Each walked create reads its own head the way gh does (`shellscan.gh_args` over the expanded argv): `-dH x`, `-Hx`, `-H=x` and `--head=x` name x, `-t --head` titles a PR "--head" and names none, and `--head $B` names what B was assigned earlier in the command. A head the walk cannot evaluate (`--head "$(git branch --show-current)"`) falls back to the checkout, which is what such a substitution almost always names; the text reader the walk replaced did the same for any `$`.
     heads = []
     repos = []
+    # The directory each create runs in: the tool call's cwd with the run's own `cd` (`_git_target.land`). Read from the cwd alone, `cd ../stale && gh pr create` typed in a checkout on today's branch judged that checkout and admitted the stale branch's PR (class sweep of 2026-12-02).
+    dirs = []
     runs = shellscan.gh_pr_runs(cmd, "create")
     if runs:
         for run_ in runs:
@@ -134,6 +137,9 @@ def run(ev):
             head = parsed.last("head") or ""
             heads.append("" if shellscan.unresolved(head) else head)
             repos.append(parsed.last("repo") or "")
+            where = run_.cwd or ""
+            placed = _git_target.land(cwd, where) if not shellscan.unresolved(where) else cwd
+            dirs.append(placed if pathlib.Path(placed).is_dir() else cwd)
     else:
         matches = hookio.grep_o(HEAD_FLAG, hookio._printf_line(scan))
         heads.append(
@@ -141,21 +147,18 @@ def run(ev):
             if matches
             else ""
         )
-    checkout = None
+    checkouts = {}
     for i, head in enumerate(heads):
-        branch = head
-        if branch == "":
-            if checkout is None:
-                checkout = hookio.git_out(["-C", cwd, "branch", "--show-current"])
-            branch = checkout
+        here = dirs[i] if i < len(dirs) else cwd
+        if here not in checkouts:
+            checkouts[here] = hookio.git_out(["-C", here, "branch", "--show-current"])
+        checkout = checkouts[here]
+        branch = head or checkout
         # A submodule PR must carry the console's live branch name (the Submodule Branches check matches names), so a head equal to the console checkout's branch is admitted whatever its date; renaming the console branch would break the match with the open console PR (2026-10-23, `--repo rediacc/account --head 1020-1`).
         repo = repos[i] if i < len(repos) else ""
-        if repo in SUBMODULE_REPOS and branch != "":
-            if checkout is None:
-                checkout = hookio.git_out(["-C", cwd, "branch", "--show-current"])
-            if branch == checkout:
-                continue
-        refusal = _stale(branch, cwd)
+        if repo in SUBMODULE_REPOS and branch != "" and branch == checkout:
+            continue
+        refusal = _stale(branch, here)
         if refusal:
             ev.warn_raw(refusal)
             return hookio.DENY

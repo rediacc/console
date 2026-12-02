@@ -32,7 +32,7 @@ import pathlib
 import re
 
 from rediacc_hooks import hookio, shellscan
-from rediacc_hooks.guards import tables
+from rediacc_hooks.guards import _git_target, tables
 
 __getattr__ = tables("block_unscoped_formatter_run", "EDGE_CASES", "INCIDENT")
 
@@ -527,7 +527,8 @@ def _base_dir(ev, run):
         return base
     if _dynamic(run.cwd) or run.cwd in ("-", "~") or run.cwd.startswith("~"):
         return None
-    return base / run.cwd
+    # A `cd -P <link>/..` is the kernel's step, which the walk keeps as a pair (`_git_target.land`); joined as text, its `.` named the link's own directory and `cd -P l/.. && ruff format .` was refused as the whole tree from the link target's parent (class sweep of 2026-12-02).
+    return pathlib.Path(_git_target.land(str(base), run.cwd))
 
 
 def _scope_dir(word):
