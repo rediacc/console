@@ -203,6 +203,33 @@ def test_node_unwrap_raises_on_a_malformed_answer_instead_of_reading_it_as_a_wro
         bench_store.node_unwrap(material, CODE)
 
 
+def test_node_unwrap_raises_on_a_present_but_corrupt_wrapped_key():
+    """Review c8c5b8c6.3: a present wrappedCek too short to hold an auth tag is a broken check, not a wrong code."""
+    material = {
+        "kdfParams": {"salt": "AAAAAAAAAAAAAAAAAAAAAA=="},
+        "serverSecret": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+        "wrappedCek": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    }
+    material["wrappedCek"] = "AAAA"
+    with pytest.raises(login_bench.LoginError):
+        bench_store.node_unwrap(material, CODE)
+
+
+@pytest.mark.parametrize("status", [403, 500])
+def test_opens_raises_on_a_refusal_that_is_not_no_slot(status):
+    """Review b3d576e4.3: only a 404 reads as 'does not open'; a 403 must not lead provision to overwrite the code."""
+    account = FakeAccount()
+    account.post = lambda *_a: (status, {})
+    with pytest.raises(login_bench.LoginError):
+        bench_store.opens(account, OPERATOR_STORE, CODE, lambda _m, _c: True)
+
+
+def test_opens_reads_a_404_as_does_not_open():
+    account = FakeAccount()
+    account.post = lambda *_a: (404, {})
+    assert bench_store.opens(account, OPERATOR_STORE, CODE, lambda _m, _c: True) is False
+
+
 # ── status ───────────────────────────────────────────────────────────────
 
 

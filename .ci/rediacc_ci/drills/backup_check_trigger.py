@@ -666,7 +666,7 @@ def _stale_pointer(root: pathlib.Path, sub: str, have: object, want: str) -> str
     old = submodule_inputs(root, sub, have) if isinstance(have, str) else None
     new = submodule_inputs(root, sub, want)
     if old is None or new is None:
-        missing = [str(c)[:12] or "none" for c, d in ((have, old), (want, new)) if d is None]
+        missing = [str(c or "none")[:12] for c, d in ((have, old), (want, new)) if d is None]
         return f"and the backup paths at {', '.join(missing)} cannot be read in the local {sub}, so they are UNCHECKED"
     if old != new:
         return "and the backup paths differ between them"

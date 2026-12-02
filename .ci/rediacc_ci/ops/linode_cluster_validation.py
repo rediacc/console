@@ -575,11 +575,19 @@ class Validation:
         self._require_yes("idempotency")
         log("Idempotency loop: bare provision -> canary -> destroy -> verify")
         self.phase_provision()
+        canary_failed = True
         try:
             self.phase_canary()
+            canary_failed = False
         finally:
-            # A canary failure must not leave the billable cluster up.
-            self.phase_destroy()
+            # A canary failure must not leave the billable cluster up. A destroy failure during that
+            # failure is logged and does not replace the canary's PhaseError; on the success path it fails the phase.
+            try:
+                self.phase_destroy()
+            except PhaseError as exc:
+                if not canary_failed:
+                    raise
+                log("destroy also failed while the canary was failing: %s" % exc)
         log("Idempotency loop complete: clean create/destroy with zero orphans.")
 
 

@@ -526,6 +526,42 @@ def test_idempotency_destroys_the_cluster_when_the_canary_fails(
     assert order == ["provision", "canary", "destroy"]
 
 
+def test_a_destroy_failure_during_a_canary_failure_keeps_the_canary_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Review f79a3cb1.1/.2: the destroy error must not replace the canary PhaseError."""
+    v = m.Validation(yes=True)
+    monkeypatch.setattr(v, "phase_provision", lambda: None)
+
+    def canary() -> None:
+        raise m.PhaseError(5, "canary broke")
+
+    def destroy() -> None:
+        raise m.PhaseError(7, "destroy broke")
+
+    monkeypatch.setattr(v, "phase_canary", canary)
+    monkeypatch.setattr(v, "phase_destroy", destroy)
+    with pytest.raises(m.PhaseError) as exc:
+        v.phase_idempotency()
+    assert exc.value.status == 5
+
+
+def test_a_destroy_failure_after_a_good_canary_fails_the_phase(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    v = m.Validation(yes=True)
+    monkeypatch.setattr(v, "phase_provision", lambda: None)
+    monkeypatch.setattr(v, "phase_canary", lambda: None)
+
+    def destroy() -> None:
+        raise m.PhaseError(7, "destroy broke")
+
+    monkeypatch.setattr(v, "phase_destroy", destroy)
+    with pytest.raises(m.PhaseError) as exc:
+        v.phase_idempotency()
+    assert exc.value.status == 7
+
+
 def test_rdc_tolerating_exists_rejects_does_not_exist(monkeypatch: pytest.MonkeyPatch) -> None:
     v = m.Validation(yes=True)
 

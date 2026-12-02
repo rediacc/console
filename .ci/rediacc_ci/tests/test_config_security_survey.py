@@ -110,7 +110,7 @@ def test_survey_counts_and_covers_every_company():
     assert shared["slots_by_store"] == {"store000": {"passkey": 2, "recovery": 1}}
     assert shared["pending_seals"] is None
     assert shared["open_rotations"] == 1
-    assert shared["challenges_unconsumed"] == 2
+    assert shared["challenges_unconsumed"] is None  # no consumed_at column: null, not the total
     assert shared["challenges_live"] == 1
     assert shared["agent_grants"] == 2
     assert shared["agent_grants_active"] == 1
@@ -243,3 +243,31 @@ def test_bench_reads_bench_control_and_shared():
     assert [r["database"] for r in rows] == ["shared"]
     assert seen[0] == "control-bench-eu"
     assert "account-bench" in seen
+
+
+def test_a_guard_refusal_is_not_an_unreadable_database():
+    """Review ff6d4ebe.2: a write refused mid-read propagates instead of becoming an error row with exit 3."""
+    world = World()
+
+    def refusing(database, sql, params):
+        if database == "account-eu" and "FROM config_user_identities" in sql:
+            raise sv.WriteRefusedError("planted")
+        return world.query(database, sql, params)
+
+    with pytest.raises(sv.WriteRefusedError):
+        sv.survey(refusing, "eu", now=NOW)
+
+
+def test_a_malformed_transport_answer_is_one_error_row():
+    """Review ff6d4ebe.3: a TypeError from the transport is that database's error row, exit 3."""
+    world = World()
+
+    def broken(database, sql, params):
+        if database == "account-eu" and "FROM config_user_identities" in sql:
+            raise TypeError("planted")
+        return world.query(database, sql, params)
+
+    rows, code = sv.survey(broken, "eu", now=NOW)
+    assert code == sv.EXIT_DATABASE
+    assert rows[0] == {"database": "shared", "error": "TypeError"}
+    assert len(rows) == 3

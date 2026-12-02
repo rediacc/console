@@ -85,6 +85,7 @@ class Fake:
         self.last_next = None
         self.refused_next = None
         self.refuse_approval_next = True
+        self.refusal_text = "next names an approval page"
         self.forced_mail_next = None
         self.approve_bodies = []
         self.device_deleted = False
@@ -153,7 +154,7 @@ class Fake:
             if nxt and nxt.startswith("/account/authorize") and self.refuse_approval_next:
                 self.calls.append("magic-link-refused")
                 self.refused_next = nxt
-                return 400, {"error": "next names an approval page"}
+                return 400, {"error": self.refusal_text}
             self.calls.append("magic-link")
             self.last_next = nxt
             self.magic_jars.append(jar)
@@ -672,6 +673,14 @@ def test_a_server_that_accepts_an_approval_page_as_next_fails_the_step(capsys):
     assert go(fake) == 1
     out = capsys.readouterr().out
     assert re.search(r"STEP 6b handoff rc=1 .*want 400", out)
+
+
+def test_a_400_for_an_unrelated_reason_does_not_pass_the_hardening_check(capsys):
+    """Review 994fe8f8.1: the refusal must name the approval page, not just be HTTP 400."""
+    fake = Fake()
+    fake.refusal_text = "malformed body"
+    assert go(fake) == 1
+    assert re.search(r"not for the approval page", capsys.readouterr().out)
 
 
 def test_a_register_process_that_fails_fails_the_step(capsys):

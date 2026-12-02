@@ -343,7 +343,9 @@ def test_hydrate_refused_by_every_profile_is_2_and_a_filled_one_is_none(monkeypa
 
 def test_the_hydrate_test_leaves_no_credentials_in_the_environment():
     """Control for review b930a232.1: the test above runs first in this file and its teardown restores the names to absent."""
+    # The leaked values are the fake store's "t" and "a" (review 695372b3.1); an ambient value is not this test's concern.
     assert DI.os.environ.get("CLOUDFLARE_API_TOKEN") != "t"
+    assert DI.os.environ.get("CLOUDFLARE_ACCOUNT_ID") != "a"
 
 
 @pytest.mark.parametrize(

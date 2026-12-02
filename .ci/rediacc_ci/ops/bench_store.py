@@ -17,7 +17,7 @@ PROVISION runs the status probe first and stops at exit 0 when the code already 
   4. Runs the portal's own store setup in Chromium with the virtual authenticator WITH the PRF extension (`private/account/e2e/scripts/bench-store-setup.ts`): the passkey ceremony, the recovery kit and its save check, then seeds the new store with the console fixture config through the recovery slot (machines on 10.10.0.x that nothing reaches), so config-gated pages have content. The code comes back only through a 0600 file in a 0700 temp directory this process deletes.
   5. Writes the code to Bitwarden as `BENCH_STORE_RECOVERY_CODE_<REGION>` through `bws_env store-from-env` (the value rides the writer's environment as BENCH_STORE_RECOVERY_CODE_NEW, never argv).
   6. Records the org and store in `.ci/cache/bench-store/<region>.json` (untracked; the org id in full, because the crawl selects the org by it, the store id cut to 8 characters). The live crawl config reads that file and opens the portal in that org.
-  7. Seeds the bench AI provider into the new store (`bench_ai_provider.seed_agent_store`, the same session and the new code), so the agent org's chat has a profile; an unset Anthropic credential skips it with a warning.
+  7. Seeds the bench AI provider into the new store (`bench_ai_provider.seed_agent_store`, the same session and the new code), so the agent org's chat has a profile; an unset Anthropic credential skips it with a warning (`bench_ai_provider.seed_agent_store` logs it).
 
 `--dry-run` signs in and reads (org list, store info, slots), prints what a provision would do, and writes nothing: no allowlist change, no Terms acceptance, no recovery-code probe (it records a use), no org, no store, no Bitwarden write, no state file.
 
@@ -310,11 +310,11 @@ def has_recovery_slot(account: login_bench.Poster, store_id: str) -> bool:
 
 
 def opens(account: login_bench.Poster, store_id: str, code: str, unwrap: Unwrap) -> bool:
-    """POST /configs/bootstrap-session (method recovery), then the local unwrap. The server records the request as one recovery-code use."""
+    """POST /configs/bootstrap-session (method recovery), then the local unwrap. The server records the request as one recovery-code use. Only a 404 (the store has no recovery slot to hand out) reads as "does not open"; a 403 is a refusal on a reachable store (not a member, passkeys required), so it raises instead of letting provision create a new org and overwrite the stored code (review b3d576e4.3)."""
     status, material = account.post(
         CONFIGS_API + "bootstrap-session", {"storeId": store_id, "method": "recovery"}
     )
-    if status in (403, 404):
+    if status == 404:
         return False
     if status != 200:
         raise LoginError(
@@ -550,8 +550,9 @@ def provision(
     code = outcome.get("code")
     if not outcome.get("setupComplete") or not isinstance(code, str) or not code:
         raise LoginError(
-            "the store setup for org %s did not complete (exit %d); no store was created, and the "
-            "org is reused by the next provision" % (cut(org_id), rc)
+            "the store setup for org %s did not complete (exit %d); the store may already exist (the "
+            "setup can fail after creating it), and then the next provision skips the org and "
+            "creates another" % (cut(org_id), rc)
         )
     write_code(region, code, env, capture)
     store_id = str(outcome.get("storeId") or "")

@@ -584,3 +584,37 @@ def test_the_agent_seed_script_exists_where_the_child_runs_it():
     script = paths.from_root(*sut.E2E_PARTS, *sut.AGENT_SEED_SCRIPT)
     assert script.is_file()
     assert "BENCH_STORE_RECOVERY_CODE" in script.read_text(encoding="utf-8")
+
+
+def test_an_unset_credential_skips_with_a_warning_and_no_child(tmp_path, monkeypatch):
+    """Review dc7dbaf9.1/.2: the documented warning is printed and no child runs."""
+    warnings = []
+    monkeypatch.setattr(sut.log, "warn", warnings.append)
+    child = FakeChild()
+    env = {"PATH": "/usr/bin", "RDC_DEV": "1", "BENCH_STORE_RECOVERY_CODE": CODE}
+    assert (
+        REAL_SEED_AGENT_STORE(
+            login_bench.target_for("eu"),
+            env,
+            run=child,
+            account=FakeAccount(),
+            directory=_state(tmp_path),
+        )
+        == "skipped"
+    )
+    assert child.calls == []
+    assert len(warnings) == 1
+    assert sut.API_KEY_ENV in warnings[0]
+
+
+@pytest.mark.parametrize("outcome", ["[1]", '{"a": 1}'])
+def test_an_unhashable_outcome_is_a_login_error_not_a_crash(tmp_path, outcome):
+    """Review dc7dbaf9.3: a list or object outcome must not raise TypeError."""
+    with pytest.raises(login_bench.LoginError):
+        REAL_SEED_AGENT_STORE(
+            login_bench.target_for("eu"),
+            _env(BENCH_STORE_RECOVERY_CODE=CODE),
+            run=FakeChild(out='{"outcome": %s}' % outcome),
+            account=FakeAccount(),
+            directory=_state(tmp_path),
+        )

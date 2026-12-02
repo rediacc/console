@@ -391,6 +391,14 @@ def test_a_receipt_gitlink_missing_from_the_submodule_is_unchecked(tmp_path):
     assert "UNCHECKED" in verdict.message
 
 
+def test_a_none_receipt_gitlink_renders_as_none_in_the_unchecked_message(tmp_path, monkeypatch):
+    """Review 5f99e9e8.1: an absent receipt gitlink reads 'none', not 'None'."""
+    monkeypatch.setattr(bct, "submodule_inputs", lambda *_a: None)
+    why = bct._stale_pointer(tmp_path, "private/renet", None, "abcdef0123456789")
+    assert "at none, abcdef012345" in why
+    assert "None" not in why
+
+
 def test_a_checkout_off_the_pointer_is_refused(tmp_path):
     w = World(tmp_path / "c")
     w.sub_commit(bct.RENET_SUBMODULE, {"README.md": "ahead\n"})

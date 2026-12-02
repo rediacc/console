@@ -304,6 +304,10 @@ def seed_agent_store(
     _require_bench(target)
     chosen = credential(env)
     if chosen is None:
+        log.warn(
+            "neither %s nor %s is set: the agent org store is not seeded"
+            % (API_KEY_ENV, SIGN_IN_ENV)
+        )
         return "skipped"
     state = bench_store.read_state(target.region, directory or bench_store.state_dir())
     if state is None:
@@ -361,7 +365,7 @@ def seed_agent_store(
                 continue
             break
     outcome = answer.get("outcome") if isinstance(answer, dict) else None
-    if rc != 0 or outcome not in AGENT_OUTCOMES:
+    if rc != 0 or not isinstance(outcome, str) or outcome not in AGENT_OUTCOMES:
         raise login_bench.LoginError(
             "seeding the agent org store %s failed (exit %d)%s"
             % (bench_store.cut(store_id), rc, _remedy_hint(out)),

@@ -988,12 +988,18 @@ def _step_handoff(
         )
         # A sign-in link may not land on an approval page (sign-in hardening R1): the request naming
         # the authorize route as `next` is refused, and sign-up completes through a plain link.
-        nstatus, _ = d.call(
+        nstatus, nbody = d.call(
             "POST", API + "/auth/magic-link", {"email": email, "next": route}, {}, jar
         )
         if nstatus != 400:
             bad.append(
                 "magic-link request with next=%s http=%d want 400" % (AUTHORIZE_PATH, nstatus)
+            )
+        elif "approval page" not in json.dumps(nbody):
+            # A 400 for another reason (a malformed body) must not pass the hardening check (review 994fe8f8.1).
+            bad.append(
+                "magic-link request with next=%s refused http=400 but not for the approval page"
+                % AUTHORIZE_PATH
             )
         mstatus, _ = d.call("POST", API + "/auth/magic-link", {"email": email}, {}, jar)
         if mstatus != 200:

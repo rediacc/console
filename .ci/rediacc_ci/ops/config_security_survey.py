@@ -56,7 +56,7 @@ PRAGMA_SQL = {
 }
 CHALLENGES_SQL = {
     False: (
-        "SELECT COUNT(*) FROM passkey_challenges",
+        None,
         "SELECT COUNT(*) FROM passkey_challenges WHERE expires_at > ?",
     ),
     True: (
@@ -64,10 +64,14 @@ CHALLENGES_SQL = {
         "SELECT COUNT(*) FROM passkey_challenges WHERE consumed_at IS NULL AND expires_at > ?",
     ),
 }
-_TRANSIENT = (OSError, RuntimeError, ValueError, LookupError)
+# A malformed transport answer (TypeError, AttributeError) is one unreadable database like a network fault (review ff6d4ebe.3).
+_TRANSIENT = (OSError, RuntimeError, ValueError, LookupError, TypeError, AttributeError)
 
 
-class WriteRefusedError(RuntimeError):
+class WriteRefusedError(Exception):
+    # Not a RuntimeError: a guard refusal is a bug in this module's own statement, so the per-database
+    # handler must not read it as an unreadable database (review ff6d4ebe.2).
+
     """A statement that is not a single read-only SELECT."""
 
 
@@ -185,7 +189,8 @@ def survey_database(query: registry.Query, database: str, now: str) -> dict:
     chal = columns("passkey_challenges")
     if chal:
         total_sql, live_sql = CHALLENGES_SQL["consumed_at" in chal]
-        out["challenges_unconsumed"] = one(total_sql)
+        # Without consumed_at the unconsumed count is unknowable: null, never the total (review ff6d4ebe.1).
+        out["challenges_unconsumed"] = one(total_sql) if total_sql else None
         out["challenges_live"] = one(live_sql, [now])
     if "config_agent_grants" in tables:
         out["agent_grants"] = one("SELECT COUNT(*) FROM config_agent_grants")
