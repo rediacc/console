@@ -313,7 +313,15 @@ def live_worker_ids(event, live_bg, cwd, session_id, problems=None):
             if isinstance(b, dict) and b.get("status") == "running"
         ]
         metas = R.load_metas(R.session_subagents_dir(cwd, session_id))
-        ids |= set(R.shell_waiters(running, metas, None, C.project_start({"cwd": cwd})))
+        ids |= set(
+            R.shell_waiters(
+                running,
+                metas,
+                None,
+                C.project_start({"cwd": cwd}),
+                lead=event.get("transcript_path"),
+            )
+        )
     except Exception as exc:
         # The shell waiters are missing from `ids`. A caller that passes `problems` collects the failure; one that does not (the Stop hook's own call) gets it on stderr, never silence (review 91ecf84b.1).
         note = "shell waiters: %s: %s" % (type(exc).__name__, exc)
