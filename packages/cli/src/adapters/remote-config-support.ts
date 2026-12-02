@@ -116,7 +116,6 @@ export function classifyDecryptFailure(
       t('commands.vault.envelopeTooNew', {
         config: configName,
         envelope: error.envelopeVersion,
-        legacy: ENVELOPE_VERSION,
         current: ENVELOPE_VERSION,
       })
     );

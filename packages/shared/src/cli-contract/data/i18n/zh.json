@@ -2722,7 +2722,7 @@
   "commands.vault.enable.success": "远程配置已启用。配置 \"{{name}}\" 现已与 {{apiUrl}} 同步。",
   "commands.vault.enable.waitingUntil": "正在等待浏览器... 将于 {{time}} 过期。按 Ctrl+C 取消。",
   "commands.vault.envelopeDowngrade": "此设备已见过新的信封格式，但配置 {{config}} 仍以旧格式返回。服务器返回了旧副本，因此已被拒绝，此设备上未做任何更改。",
-  "commands.vault.envelopeTooNew": "配置 {{config}} 由更新版本的 CLI 写入(信封 v{{envelope}});当前版本可读取 v{{legacy}} 和 v{{current}}。请升级 rdc 后重新运行该命令。此设备上未做任何更改。",
+  "commands.vault.envelopeTooNew": "配置 {{config}} 由更新版本的 CLI 写入(信封 v{{envelope}});当前版本只能读取信封 v{{current}}。请升级 rdc 后重新运行该命令。此设备上未做任何更改。",
   "commands.vault.handoffUndecryptable": "服务器中继返回了此设备无法打开的交接数据（{{error}}）：它所用的密钥并非本次运行生成的密钥。请重新运行命令，并只打开它输出的链接。",
   "commands.vault.integrityFailed": "存储 {{storeId}} 中的配置 {{configId}} 未通过完整性校验：服务器返回的副本不是为此配置、团队和版本封装的，或者使用了与你的槽位所持密钥不同的密钥加密。此设备上未做任何更改。如果密钥不同，请让管理员在门户中（配置存储 > 密钥槽）将存储密钥重新共享给此设备。",
   "commands.vault.localEditsConflict": "配置“{{config}}”：本地文件包含服务器版本 {{cached}} 之后的修改（{{changes}}），而服务器已更新到版本 {{server}}。未覆盖任何内容。请先另存这些修改，运行“{{cmd}}”获取版本 {{server}}（会替换本地文件），再重新应用修改。",

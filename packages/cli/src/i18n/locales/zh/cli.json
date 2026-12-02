@@ -3651,7 +3651,7 @@
       "tokenInvalid": "配置服务器无法识别此设备的配置令牌。请重新认证: {{cmd}}",
       "tokenRejected": "配置服务器拒绝了此设备的配置令牌（{{reason}}）。请重新认证: {{cmd}}",
       "integrityFailed": "存储 {{storeId}} 中的配置 {{configId}} 未通过完整性校验：服务器返回的副本不是为此配置、团队和版本封装的，或者使用了与你的槽位所持密钥不同的密钥加密。此设备上未做任何更改。如果密钥不同，请让管理员在门户中（配置存储 > 密钥槽）将存储密钥重新共享给此设备。",
-      "envelopeTooNew": "配置 {{config}} 由更新版本的 CLI 写入(信封 v{{envelope}});当前版本可读取 v{{legacy}} 和 v{{current}}。请升级 rdc 后重新运行该命令。此设备上未做任何更改。",
+      "envelopeTooNew": "配置 {{config}} 由更新版本的 CLI 写入(信封 v{{envelope}});当前版本只能读取信封 v{{current}}。请升级 rdc 后重新运行该命令。此设备上未做任何更改。",
       "undecryptableSession": "配置 {{configId}} 已用你的密钥解锁，但服务器会话层拒绝打开它（{{detail}}）。请重试该命令；如果持续失败，请使用以下命令重新注册：{{cmd}}",
       "rollback": "配置 {{configId}} 返回的是版本 {{version}}，比此设备已见过的版本 {{highWater}} 更旧。服务器返回了旧副本，因此已被拒绝，此设备上未做任何更改。",
       "envelopeDowngrade": "此设备已见过新的信封格式，但配置 {{config}} 仍以旧格式返回。服务器返回了旧副本，因此已被拒绝，此设备上未做任何更改。",
