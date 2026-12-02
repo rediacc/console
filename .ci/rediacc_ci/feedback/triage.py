@@ -4,7 +4,7 @@
         [--no-classify | --replies <dir>] [--me <session-prefix>] [--plans-root <dir>] [--orders <path>] [--critical-state <path>]
     PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage repro --region <r> --fingerprint <64 hex> --result reproduced|clean|inconclusive
         [--workaround] [--dry-run] [--me <session-prefix>] [--plans-root <dir>] [--orders <path>] [--critical-state <path>]
-    PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage release --region <r> --fingerprint <64 hex> --me <session-prefix> [--dry-run] [--cursor <path>]
+    PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage release --region <r> --fingerprint <12 to 64 hex> --me <session-prefix> [--dry-run] [--cursor <path>]
 
 Without `--region` the three production regions run in turn; `bench` (the eu bench) runs only when named.
 
@@ -40,7 +40,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -55,6 +55,7 @@ OPEN_STATUSES = ("new", "screening", "quarantined", "confirmed", "planned")
 DEFAULT_STATUSES = OPEN_STATUSES
 SCREENABLE = ("new", "screening")
 SHORT_FP = 12
+FINGERPRINT_PREFIX = re.compile(r"^[0-9a-f]{%d,64}$" % SHORT_FP)
 ORDERS_PARTS = (".ci", "cache", "feedback")
 
 Runner = Callable[[Sequence[str], Mapping[str, str]], int]
@@ -220,8 +221,11 @@ def parse_any(argv: Sequence[str]) -> Options | ReproOptions | ReleaseOptions:
             raise client.FeedbackError("", rc=0) from exc
         raise client.FeedbackError(parser.format_usage().strip(), rc=2) from exc
     me = _me(ns.me)
-    if ns.verb in ("repro", "release") and not client.FINGERPRINT.match(ns.fingerprint):
+    if ns.verb == "repro" and not client.FINGERPRINT.match(ns.fingerprint):
         raise client.FeedbackError("--fingerprint takes 64 lowercase hex", rc=2)
+    if ns.verb == "release" and not FINGERPRINT_PREFIX.match(ns.fingerprint):
+        # A run prints the 12-character short form, so a release takes that or any longer prefix (matched against the export).
+        raise client.FeedbackError("--fingerprint takes 12 to 64 lowercase hex", rc=2)
     if ns.verb == "release":
         return ReleaseOptions(ns.region, ns.fingerprint, ns.me, ns.dry_run, ns.cursor)
     if ns.verb == "repro":
@@ -846,10 +850,18 @@ def release(opts: ReleaseOptions, deps: Deps | None = None) -> tuple[int, dict[s
     except client.FeedbackError as exc:
         log.error("%s: %s" % (opts.region, exc))
         return exc.rc, None
-    item = next((i for i in items if i["fingerprint"] == opts.fingerprint), None)
-    if item is None:
+    matches = [i for i in items if str(i["fingerprint"]).startswith(opts.fingerprint)]
+    if not matches:
         log.error("%s: %s is not an open fingerprint" % (opts.region, short))
         return 1, None
+    if len(matches) > 1:
+        log.error(
+            "%s: %s matches %d open fingerprints; give more of it"
+            % (opts.region, short, len(matches))
+        )
+        return 2, None
+    item = matches[0]
+    opts = replace(opts, fingerprint=str(item["fingerprint"]))
     if item["status"] != "quarantined":
         log.error(
             "%s: %s is %s, not quarantined; only a quarantine is released"

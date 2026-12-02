@@ -404,14 +404,14 @@ def _write_cursor(path, since):
     client.write_cursor(path, "bench", since, "2026-12-01T00:00:00.000Z")
 
 
-def _release(tmp_path, server, *extra, lines=None):
+def _release(tmp_path, server, *extra, lines=None, fingerprint=None):
     deps = triage.Deps(
         open_region=lambda _r, _w: server,
         now=lambda: datetime(2026, 12, 2, 9, 30, tzinfo=UTC),
         out=(lines.append if lines is not None else (lambda _line: None)),
         env={},
     )
-    argv = ["release", "--region", "bench", "--fingerprint", FP, "--me", ME]
+    argv = ["release", "--region", "bench", "--fingerprint", fingerprint or FP, "--me", ME]
     argv += ["--cursor", str(tmp_path / "cursor.json"), *extra]
     opts = triage.parse_any(argv)
     assert isinstance(opts, triage.ReleaseOptions)
@@ -463,6 +463,25 @@ def test_release_of_an_unknown_fingerprint_fails(tmp_path):
     server = _ExportServer([_report(fingerprint="a" * 64)])
     rc, _body = _release(tmp_path, server)
     assert (rc, server.posts) == (1, [])
+
+
+def test_release_takes_the_short_fingerprint_a_run_prints(tmp_path):
+    server = _ExportServer([_report(), _report(fingerprint="b" * 64)])
+    rc, body = _release(tmp_path, server, fingerprint=FP[:12])
+    assert rc == 0
+    assert body["fingerprint"] == FP
+
+
+def test_release_refuses_a_prefix_two_open_fingerprints_share(tmp_path):
+    twin = FP[:12] + ("0" if FP[12] != "0" else "1") + FP[13:]
+    server = _ExportServer([_report(), _report(fingerprint=twin)])
+    rc, _body = _release(tmp_path, server, fingerprint=FP[:12])
+    assert (rc, server.posts) == (2, [])
+
+
+def test_release_refuses_a_prefix_shorter_than_the_printed_form():
+    with pytest.raises(client.FeedbackError):
+        triage.parse_any(["release", "--region", "bench", "--fingerprint", FP[:11], "--me", ME])
 
 
 def test_release_dry_run_writes_nothing(tmp_path):

@@ -62,7 +62,7 @@ PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage repro --region <r> --finger
 A quarantine the operator judges wrong is released, never reproduced in place: `release` moves the fingerprint back to `new` with its category cleared, records the release in its triage note, and moves the region's cursor back to the report so the next run classifies it. It refuses while a current Stage 1 rule still matches the report; a wrong rule is fixed in `.ci/rediacc_ci/feedback/quarantine.py` first.
 
 ```
-PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage release --region <r> --fingerprint <64 hex> --me <me> [--dry-run]
+PYTHONPATH=.ci python3 -m rediacc_ci.feedback.triage release --region <r> --fingerprint <the 12-character short form or more> --me <me> [--dry-run]
 ```
 
 ### 5. Land what it wrote
