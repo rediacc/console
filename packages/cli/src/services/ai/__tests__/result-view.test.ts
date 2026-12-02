@@ -64,8 +64,8 @@ describe('the compact view', () => {
     const view = viewOf(repoListOutput(), { handle: 'r1', budget: 100 });
     expect(view.partial).toBe(true);
     expect(view.text).toMatch(/showing rows 1-\d+ of 17\. Query handle r1/);
-    // The header (the row count, the shared values, the dropped fields) always rides, so a tiny budget overruns by it alone.
-    expect(estimateTokens(view.text)).toBeLessThanOrEqual(130);
+    // The header (the row count, the shared values, the value counts, the dropped fields) always rides, so a tiny budget overruns by it alone.
+    expect(estimateTokens(view.text)).toBeLessThanOrEqual(170);
   });
 
   it('keeps one row with a very long field within the budget by cutting the cell', () => {
@@ -126,6 +126,54 @@ describe('row counts (worklist 3b7bc3fd)', () => {
     expect(
       shapeOutput('one\ntwo', { tool: 'repo_logs', input: {}, status: 'ok' })
     ).not.toHaveProperty('rows');
+  });
+});
+
+/** The fork rows of a view's table: rows whose is_fork cell reads true. */
+function shownForks(text: string): number {
+  const lines = text.split('\n');
+  const headerAt = lines.findIndex((line) => line.startsWith('name\t'));
+  if (headerAt < 0) return 0;
+  const forkAt = lines[headerAt].split('\t').indexOf('is_fork');
+  if (forkAt < 0) return 0;
+  return lines.slice(headerAt + 1).filter((line) => line.split('\t')[forkAt] === 'true').length;
+}
+
+describe('exact value counts (rdc feedback bench fbd7bb1d568c)', () => {
+  it('states the fork count of all 17 repositories, matching the stored copy', () => {
+    const view = viewOf(repoListOutput(), { handle: 'r1' });
+    expect(view.text).toMatch(/^counts over all 17 rows: is_fork \(empty\)=12, true=5(;|$)/m);
+    const { scope } = storeWith(repoListOutput());
+    const forks = runResultQuery(scope, {
+      handle: 'r1',
+      where: [{ field: 'is_fork', op: 'eq', value: true }],
+    });
+    expect(forks.rows).toBe(5);
+  });
+
+  it('keeps the exact count when rows are cut, where the shown rows undercount (control)', () => {
+    const view = viewOf(repoListOutput(), { handle: 'r1', budget: 100 });
+    expect(view.text).toMatch(/showing rows 1-\d+ of 17\./);
+    // The control: tallying the rows the model sees gives a wrong fork count.
+    expect(shownForks(view.text)).toBeLessThan(5);
+    expect(view.text).toContain('is_fork (empty)=12, true=5');
+  });
+
+  it('states no counts for a column of many distinct values or a single row', () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ name: `r${i}`, status: `s${i}` }));
+    expect(viewOf(JSON.stringify(many)).text).not.toContain('counts over all');
+    expect(viewOf(JSON.stringify([{ name: 'a', is_fork: true }])).text).not.toContain(
+      'counts over all'
+    );
+  });
+
+  it('carries the exact total into a shaped tool result, which the model reads', () => {
+    const shaped = shapeOutput(repoListOutput(), { tool: 'repo_list', input: {}, status: 'ok' });
+    expect(shaped.rows).toBe(17);
+    const model = modelOutputOf(shaped) as { value: { rows?: number; output: string } };
+    expect(model.value.rows).toBe(17);
+    expect(model.value.output).toContain('rows: 17');
+    expect(model.value.output).toContain('is_fork (empty)=12, true=5');
   });
 });
 

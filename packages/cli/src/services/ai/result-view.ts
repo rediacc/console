@@ -59,6 +59,16 @@ const STATE_KEY = /(status|state|running|mounted|health|enabled|error|fork)/;
 /** Keys that size or count a row, kept after the state. */
 const MEASURE_KEY = /(size_human|_count$|percent|^count$|^total$|free|used$)/;
 
+/** Keys whose per-value row counts a table header states: state flags and kinds. */
+const COUNT_KEY =
+  /(^is_|^has_|status|state|running|mounted|health|enabled|fork|^type$|^kind$|^role$|^verdict$|^severity$)/;
+
+/** The most distinct values a column may hold for its counts to be stated. */
+const COUNT_MAX_VALUES = 4;
+
+/** The most columns whose counts a table header states. */
+const COUNT_MAX_COLUMNS = 4;
+
 /** The most columns a first view shows: a concise answer first, the rest a query away. */
 export const VIEW_MAX_COLUMNS = 10;
 
@@ -216,7 +226,47 @@ function headerOf(shape: TableShape, label: string | undefined): string[] {
   if (shape.shared.length > 0) {
     header.push(`same in every row: ${capped(shape.shared.map(([k, v]) => `${k}=${v}`))}`);
   }
+  const counts = valueCounts(shape);
+  if (counts.length > 0) {
+    header.push(`counts over all ${shape.rows.length} rows: ${counts.join('; ')}`);
+  }
   return header;
+}
+
+/** The `value=count` pairs of one column over every row, most frequent first; null past {@link COUNT_MAX_VALUES} values. */
+function countsOf(rows: readonly Record<string, string>[], column: string): string | null {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const value = row[column] ?? '';
+    const key = value === '' ? '(empty)' : value;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (counts.size > COUNT_MAX_VALUES) return null;
+  }
+  const pairs = [...counts].sort((a, b) => b[1] - a[1]).map(([value, n]) => `${value}=${n}`);
+  return `${column} ${pairs.join(', ')}`;
+}
+
+/**
+ * Per-value row counts of the state and flag columns that vary, computed over every row before
+ * any row or column is cut. A model asked "how many forks" counted the `is_fork` cells of the rows
+ * it was shown and answered a number its own result contradicted (rdc feedback bench
+ * fbd7bb1d568c); the count it needs is stated here, exact, so it never has to tally cells.
+ */
+export function valueCounts(shape: TableShape): string[] {
+  if (shape.rows.length < 2) return [];
+  const lines: string[] = [];
+  // A fork column first: "how many forks" is the count the defect got wrong.
+  const candidates = shape.columns.filter((column) => COUNT_KEY.test(column));
+  const ordered = [
+    ...candidates.filter((column) => column.includes('fork')),
+    ...candidates.filter((column) => !column.includes('fork')),
+  ];
+  for (const column of ordered) {
+    if (lines.length >= COUNT_MAX_COLUMNS) break;
+    const line = countsOf(shape.rows, column);
+    if (line !== null) lines.push(line);
+  }
+  return lines;
 }
 
 function droppedNote(shape: TableShape, columns: readonly string[]): string[] {
