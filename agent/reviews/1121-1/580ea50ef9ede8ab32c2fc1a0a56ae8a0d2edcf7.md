@@ -34,4 +34,4 @@ Resolution: open
 Anchor: in-diff
 Claim: The key rdc read on first contact is posted to the account server as `trusted` with no admin confirmation, so a man-in-the-middle present during provisioning gets its key recorded as the trusted identity; this is a trust-policy decision the diff makes without any guard beyond the token check.
 Class: other
-Resolution: open
+Resolution: not-a-bug | packages/cli/src/services/tofu/provision.ts:227-228 rdc created the VM and pins its key via the same keyscan it already trusts for known_hosts (PLAN-config-unlock-security Design F3); the recorded value adds no trust beyond that pin, and the server refuses mismatches (SSH_IDENTITY_MISMATCH). | d778be9d 2026-12-02T09:15:12Z
