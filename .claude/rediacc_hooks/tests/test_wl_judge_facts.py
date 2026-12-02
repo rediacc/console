@@ -650,3 +650,31 @@ def test_the_stop_hook_queues_a_status_demand_instead_of_blocking(wl):
     assert "judge says continue" not in got.out, got.out[:800]
     shown = got.out + "".join(queued(wl).values())
     assert "JUDGE STATUS DEMAND" in shown, got.out[:1500]
+
+
+# ---- every remaining line reaches the judge (R20261117.4) ----------------------------------------
+
+
+def ask_remaining(lines):
+    return J.run_judge(lines, 1, "msg", 0, "none declared", with_riders=False, facts=facts(""))
+
+
+@pytest.mark.usefixtures("tmpdir_root")
+def test_all_27_remaining_lines_reach_the_prompt_each_cut_to_160(judge):
+    judge.answer(dict(STOP))
+    lines = ["- [ ] (deadbeef) #%08x %s" % (0xA0000000 + n, "x" * 300) for n in range(27)]
+    _verdict, err = ask_remaining(lines)
+    assert err is None, err
+    prompt = judge.prompt()
+    for n in range(27):
+        assert "#%08x" % (0xA0000000 + n) in prompt
+    assert "x" * 160 not in prompt
+    assert "x" * 100 in prompt
+
+
+@pytest.mark.usefixtures("tmpdir_root")
+def test_a_short_remaining_list_is_unchanged(judge):
+    judge.answer(dict(STOP))
+    _verdict, err = ask_remaining(["- [ ] (deadbeef) #cafe0001 short"])
+    assert err is None, err
+    assert "  - [ ] (deadbeef) #cafe0001 short\n" in judge.prompt()

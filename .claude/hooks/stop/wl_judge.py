@@ -957,7 +957,8 @@ def run_judge(
     extra = (extra or "") + ground_extra + sweep_extra + proof_extra + brave_extra
     prompt = M.JUDGE_PROMPT % {
         "streak": streak,
-        "remaining": "\n".join("  " + r for r in remaining_lines[:20]) or "  (none tracked)",
+        "remaining": "\n".join("  " + r[:REMAINING_LINE_CAP] for r in remaining_lines)
+        or "  (none tracked)",
         "leases": leases,
         "loop": loop_desc,
         "message": (message or "(the session produced no text)")[-6000:],
@@ -1344,6 +1345,10 @@ def settle_closed_reraise(out, closed_ids):
     )[:400]
     out["next_action"] = ""
     return out
+
+
+# Every remaining line reaches the judge (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.4), each cut to this many characters: the first twenty alone hid the later items, and an order naming one of them read as naming nothing tracked.
+REMAINING_LINE_CAP = 160
 
 
 # ---- AN ORDER FOR WORK THAT CANNOT MOVE (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.3) ---------------------
