@@ -351,9 +351,10 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
   - armed-action wake-timer turns (against 7).
 
   Test: .claude/rediacc_hooks/tests/test_wl_retro.py.
-- [ ] **R20261202.7** Two lineage rules in the report inbox:
+- [x] **R20261202.7** Two lineage rules in the report inbox:
   - `wl_report.unread` (`.claude/hooks/stop/wl_report.py:293-334`) holds an entry whose agent meta (`wl_roster.load_metas`, `.claude/hooks/stop/wl_roster.py:209`) has `depth >= 2` and a sub-agent `parent`. It holds while the parent is not `finished`, or while the parent's transcript holds a completed notification for the child (`delivered_ids(parent_jsonl, require_result=False)`).
   - The SubagentStop capture (`:1054-1066`) sets `interim = "agents:<n>"` when unfinished metas name the agent as parent. `_still_waiting` (`:366-392`) returns True while any such child is unfinished.
+    (ticked) 2026-12-02T18:16:13Z by d778be9d: writer TICK done: landed 89ef4cd0d38b; commit:89ef4cd0d38b .claude/hooks/stop/wl_report.py:1
 
   Fixtures, built from the 2026-12-02T09:10Z rows:
   - 149b0331 (depth 2, parent aaa2816321952a5f9 unfinished): held;

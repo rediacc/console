@@ -472,7 +472,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-agent-hints-implementation.md` | compacted | 60 | 0 | 0 | 4623 |
 | `agent/plans/PLAN-agent-hints-in-stop-hook.md` | compacted | 51 | 0 | 0 | 3640 |
 | `agent/plans/PLAN-agent-tree-lifecycle.md` | mostly-done | 74 | 1 | 6 | 12129 |
-| `agent/plans/PLAN-ai-ask-form.md` | approved | 137 | 2 | 7 | 30735 |
+| `agent/plans/PLAN-ai-ask-form.md` | approved | 138 | 1 | 8 | 30913 |
 | `agent/plans/PLAN-ai-composer.md` | approved | 39 | 1 | 6 | 7469 |
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 80 | 1 | 12 | 23019 |
 | `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 365 | 15 | 46 | 86356 |
@@ -593,7 +593,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 80 | 2 | 11 | 13942 |
 | `agent/plans/PLAN-page-docs.md` | approved | 130 | 2 | 17 | 21398 |
-| `agent/plans/PLAN-partner-sales-track.md` | proposed | 89 | 9 | 4 | 18562 |
+| `agent/plans/PLAN-partner-sales-track.md` | proposed | 92 | 6 | 7 | 19034 |
 | `agent/plans/PLAN-plan-verbs.md` | draft | 35 | 3 | 0 | 3779 |
 | `agent/plans/PLAN-portal-analytics.md` | superseded | 63 | 10 | 0 | 13850 |
 | `agent/plans/PLAN-portal-shell.md` | approved | 61 | 1 | 7 | 19474 |
@@ -666,9 +666,9 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stop-always-tier.md` | compacted | 39 | 0 | 0 | 3145 |
 | `agent/plans/PLAN-stop-hook-cadence.md` | compacted | 38 | 0 | 0 | 2622 |
 | `agent/plans/PLAN-stop-hook-retro-20261117.md` | ready | 224 | 3 | 6 | 27700 |
-| `agent/plans/PLAN-stop-hook-retro-20261122.md` | ready | 118 | 2 | 1 | 14043 |
+| `agent/plans/PLAN-stop-hook-retro-20261122.md` | ready | 119 | 1 | 2 | 14183 |
 | `agent/plans/PLAN-stop-hook-retro-20261125.md` | ready | 214 | 1 | 5 | 19909 |
-| `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 389 | 6 | 4 | 38187 |
+| `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 390 | 5 | 5 | 38327 |
 | `agent/plans/PLAN-stop-hook-store-status.md` | approved | 207 | 3 | 6 | 26150 |
 | `agent/plans/PLAN-stop-report-queue.md` | compacted | 38 | 0 | 0 | 2532 |
 | `agent/plans/PLAN-stripe-disable.md` | approved | 89 | 2 | 6 | 15555 |
