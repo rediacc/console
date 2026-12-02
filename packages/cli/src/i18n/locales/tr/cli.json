@@ -3656,7 +3656,6 @@
       "undecryptableSession": "{{configId}} yapılandırmasının kilidi anahtarınızla açıldı ancak sunucu oturum katmanı onu açmayı reddetti ({{detail}}). Komutu tekrar deneyin; hata sürerse şu komutla yeniden kaydolun: {{cmd}}",
       "rollback": "{{configId}} yapılandırması {{version}} sürümüyle geldi; bu, cihazın daha önce gördüğü {{highWater}} sürümünden eski. Sunucu eski bir kopya döndürdüğü için reddedildi ve bu cihazda hiçbir şey değiştirilmedi.",
       "envelopeDowngrade": "{{config}} yapılandırması, bu cihaz yeni zarf biçimini zaten görmüşken eski biçimde geldi. Sunucu eski bir kopya döndürdüğü için reddedildi ve bu cihazda hiçbir şey değiştirilmedi.",
-      "legacyEnvelope": "{{config}} yapılandırması hâlâ eski zarf biçiminde saklanıyor. Bu cihazdan gönderilecek bir sonraki değişiklik onu yükseltir.",
       "unreachable": "Yapılandırma sunucusu {{server}}'a ulaşılamıyor",
       "serverFailed": "Yapılandırma sunucusu {{server}} bir hatayla yanıt verdi (HTTP {{status}})",
       "writeFailedClosed": "Kaydedilemiyor: \"{{config}}\" yapılandırması, ulaşılamayan {{server}} üzerinde saklanıyor. Değişiklik KAYDEDİLMEDİ.",

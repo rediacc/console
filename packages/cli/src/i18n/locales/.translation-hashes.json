@@ -2753,7 +2753,6 @@
     "commands.vault.envelopeTooNew": "b93dca68",
     "commands.vault.handoffUndecryptable": "ae23fbda",
     "commands.vault.integrityFailed": "0018705d",
-    "commands.vault.legacyEnvelope": "c9e14189",
     "commands.vault.localEditsConflict": "46d4f43d",
     "commands.vault.localEditsPushed": "98a8f374",
     "commands.vault.localEditsUnverifiable": "ee70f1e6",

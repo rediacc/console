@@ -2726,7 +2726,6 @@
   "commands.vault.envelopeTooNew": "구성 {{config}}은(는) 더 새로운 버전의 CLI가 작성했습니다(봉투 v{{envelope}}). 이 버전은 v{{legacy}}와 v{{current}}만 읽을 수 있습니다. rdc를 업그레이드한 뒤 명령을 다시 실행하세요. 이 기기에서는 아무것도 변경되지 않았습니다.",
   "commands.vault.handoffUndecryptable": "서버 릴레이가 이 기기에서 열 수 없는 전달 데이터를 반환했습니다 ({{error}}). 이번 실행에서 만든 키가 아닌 다른 키로 봉인되어 있습니다. 명령을 다시 실행하고 그 명령이 출력한 링크만 여세요.",
   "commands.vault.integrityFailed": "스토어 {{storeId}}의 구성 {{configId}}이(가) 무결성 검사를 통과하지 못했습니다. 서버가 돌려준 사본이 이 구성·팀·버전용으로 봉인되지 않았거나, 슬롯에 있는 키와 다른 키로 암호화되었습니다. 이 기기에서는 아무것도 변경되지 않았습니다. 키가 다르면 관리자에게 포털(구성 저장소 > 키 슬롯)에서 이 기기에 스토어 키를 다시 공유해 달라고 요청하세요.",
-  "commands.vault.legacyEnvelope": "구성 {{config}}이(가) 아직 이전 봉투 형식으로 저장되어 있습니다. 이 기기에서 다음 변경을 보내면 새 형식으로 업그레이드됩니다.",
   "commands.vault.localEditsConflict": "구성 \"{{config}}\": 로컬 파일에 서버 버전 {{cached}} 이후의 편집({{changes}})이 있고 서버는 버전 {{server}}(으)로 이동했습니다. 아무것도 덮어쓰지 않았습니다. 편집 내용을 따로 복사하고 \"{{cmd}}\"로 버전 {{server}}을(를) 받은 뒤(로컬 파일이 교체됨) 다시 적용하세요.",
   "commands.vault.localEditsPushed": "구성 \"{{config}}\": 로컬 파일에 서버 버전 {{from}} 이후의 편집이 있어 버전 {{to}}(으)로 푸시했습니다: {{changes}}",
   "commands.vault.localEditsUnverifiable": "구성 \"{{config}}\": 로컬 파일이 서버 버전 {{server}}과(와) 다르고({{changes}}) 캐시 원본인 버전 {{cached}}을(를) 읽지 못해({{reason}}) 로컬 편집과 서버 변경을 구분할 수 없습니다. 아무것도 덮어쓰지 않았습니다. 편집 내용을 따로 복사하고 \"{{cmd}}\"로 버전 {{server}}을(를) 받은 뒤(로컬 파일이 교체됨) 다시 적용하세요.",

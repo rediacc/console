@@ -3656,7 +3656,6 @@
       "undecryptableSession": "La config {{configId}} si è sbloccata con la tua chiave, ma il livello di sessione del server si è rifiutato di aprirla ({{detail}}). Riprova il comando; se continua a fallire, reiscriviti con: {{cmd}}",
       "rollback": "La configurazione {{configId}} è tornata alla versione {{version}}, più vecchia della versione {{highWater}} che questo dispositivo aveva già visto. Il server ha restituito una copia vecchia: è stata rifiutata e su questo dispositivo non è stato modificato nulla.",
       "envelopeDowngrade": "La configurazione {{config}} è tornata nel vecchio formato di busta, mentre questo dispositivo aveva già visto quello nuovo. Il server ha restituito una copia vecchia: è stata rifiutata e su questo dispositivo non è stato modificato nulla.",
-      "legacyEnvelope": "La configurazione {{config}} è ancora salvata nel vecchio formato di busta. La prossima modifica inviata da questo dispositivo la aggiornerà.",
       "unreachable": "Il server di configurazione {{server}} non è raggiungibile",
       "serverFailed": "Il server di configurazione {{server}} ha risposto con un errore (HTTP {{status}})",
       "writeFailedClosed": "Impossibile salvare: la configurazione \"{{config}}\" è memorizzata su {{server}}, che non è raggiungibile. La modifica NON è stata salvata.",

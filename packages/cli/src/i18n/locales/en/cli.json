@@ -3696,7 +3696,6 @@
       "undecryptableSession": "Config {{configId}} unlocked with your key but the server session layer would not open it ({{detail}}). Retry the command; if it keeps failing, re-enroll with: {{cmd}}",
       "rollback": "Config {{configId}} came back at version {{version}}, older than version {{highWater}} that this device already saw. The server returned an old copy, so it was refused and nothing was changed on this device.",
       "envelopeDowngrade": "Config {{config}} came back in the old envelope format after this device had already seen the new one. The server returned an old copy, so it was refused and nothing was changed on this device.",
-      "legacyEnvelope": "Config {{config}} is still stored in the old envelope format. The next change pushed from this device upgrades it.",
       "handoffUndecryptable": "The server relay returned a handoff this device cannot open ({{error}}): it was sealed to a different key than this run generated. Run the command again and open only the link it prints.",
       "storeCopyGone": "Store {{storeId}} no longer holds remote config {{configId}}, which config \"{{name}}\" is linked to. Nothing was changed; the local file is the last copy this device saw. To drop the link and keep that copy as a local config, run: {{cmd}}",
       "secretStore": {

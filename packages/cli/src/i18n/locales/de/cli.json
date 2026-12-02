@@ -3656,7 +3656,6 @@
       "undecryptableSession": "Config {{configId}} wurde mit Ihrem Key entschlüsselt, aber die Server-Sitzungsschicht wollte sie nicht öffnen ({{detail}}). Wiederholen Sie den Befehl; wenn es weiterhin fehlschlägt, melden Sie sich erneut an mit: {{cmd}}",
       "rollback": "Konfiguration {{configId}} kam mit Version {{version}} zurück, älter als Version {{highWater}}, die dieses Gerät bereits kannte. Der Server lieferte eine alte Kopie; sie wurde abgelehnt, und auf diesem Gerät wurde nichts geändert.",
       "envelopeDowngrade": "Konfiguration {{config}} kam im alten Umschlagformat zurück, obwohl dieses Gerät bereits das neue kannte. Der Server lieferte eine alte Kopie; sie wurde abgelehnt, und auf diesem Gerät wurde nichts geändert.",
-      "legacyEnvelope": "Konfiguration {{config}} liegt noch im alten Umschlagformat vor. Die nächste Änderung, die dieses Gerät hochlädt, aktualisiert sie.",
       "unreachable": "Config-Server {{server}} ist nicht erreichbar",
       "serverFailed": "Config-Server {{server}} hat mit einem Fehler geantwortet (HTTP {{status}})",
       "writeFailedClosed": "Speichern nicht möglich: Konfiguration \"{{config}}\" liegt auf {{server}}, der nicht erreichbar ist. Die Änderung wurde NICHT gespeichert.",

@@ -3656,7 +3656,6 @@
       "undecryptableSession": "Konfiguratsioon {{configId}} avanes sinu võtmega, kuid serveri seansikiht ei tahtnud seda avada ({{detail}}). Proovi käsku uuesti; kui see ikka ebaõnnestub, registreeru uuesti käsuga: {{cmd}}",
       "rollback": "Konfiguratsioon {{configId}} tuli tagasi versioonina {{version}}, mis on vanem kui versioon {{highWater}}, mida see seade on juba näinud. Server tagastas vana koopia, seega lükati see tagasi ja selles seadmes ei muudetud midagi.",
       "envelopeDowngrade": "Konfiguratsioon {{config}} tuli tagasi vanas ümbrikuvormingus, kuigi see seade on uut vormingut juba näinud. Server tagastas vana koopia, seega lükati see tagasi ja selles seadmes ei muudetud midagi.",
-      "legacyEnvelope": "Konfiguratsioon {{config}} on endiselt salvestatud vanas ümbrikuvormingus. Järgmine sellest seadmest saadetud muudatus uuendab selle.",
       "unreachable": "Konfiguratsiooniserver {{server}} pole kättesaadav",
       "serverFailed": "Konfiguratsiooniserver {{server}} vastas veaga (HTTP {{status}})",
       "writeFailedClosed": "Salvestamine ebaõnnestus: konfiguratsioon \"{{config}}\" asub serveris {{server}}, mis pole kättesaadav. Muudatust EI salvestatud.",

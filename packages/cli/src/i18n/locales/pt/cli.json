@@ -3656,7 +3656,6 @@
       "undecryptableSession": "A config {{configId}} foi desbloqueada com a sua chave, mas a camada de sessão do servidor recusou-se a abri-la ({{detail}}). Repita o comando; se continuar a falhar, volte a inscrever-se com: {{cmd}}",
       "rollback": "A configuração {{configId}} voltou na versão {{version}}, mais antiga que a versão {{highWater}} que este dispositivo já tinha visto. O servidor devolveu uma cópia antiga; ela foi recusada e nada foi alterado neste dispositivo.",
       "envelopeDowngrade": "A configuração {{config}} voltou no formato de envelope antigo depois de este dispositivo já ter visto o novo. O servidor devolveu uma cópia antiga; ela foi recusada e nada foi alterado neste dispositivo.",
-      "legacyEnvelope": "A configuração {{config}} ainda está guardada no formato de envelope antigo. A próxima alteração enviada por este dispositivo vai atualizá-la.",
       "unreachable": "O servidor de configuração {{server}} está inacessível",
       "serverFailed": "O servidor de configuração {{server}} respondeu com um erro (HTTP {{status}})",
       "writeFailedClosed": "Não é possível guardar: a configuração \"{{config}}\" está armazenada em {{server}}, que está inacessível. A alteração NÃO foi guardada.",

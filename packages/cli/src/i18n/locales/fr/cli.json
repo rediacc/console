@@ -3656,7 +3656,6 @@
       "undecryptableSession": "La configuration {{configId}} a été déverrouillée avec votre clé, mais la couche de session du serveur a refusé de l'ouvrir ({{detail}}). Relancez la commande ; si l'échec persiste, réinscrivez-vous avec : {{cmd}}",
       "rollback": "La configuration {{configId}} est revenue en version {{version}}, plus ancienne que la version {{highWater}} déjà vue par cet appareil. Le serveur a renvoyé une ancienne copie : elle a été refusée et rien n'a été modifié sur cet appareil.",
       "envelopeDowngrade": "La configuration {{config}} est revenue dans l'ancien format d'enveloppe alors que cet appareil avait déjà vu le nouveau. Le serveur a renvoyé une ancienne copie : elle a été refusée et rien n'a été modifié sur cet appareil.",
-      "legacyEnvelope": "La configuration {{config}} est encore stockée dans l'ancien format d'enveloppe. La prochaine modification envoyée depuis cet appareil la mettra à niveau.",
       "unreachable": "Le serveur de configuration {{server}} est injoignable",
       "serverFailed": "Le serveur de configuration {{server}} a répondu par une erreur (HTTP {{status}})",
       "writeFailedClosed": "Impossible d'enregistrer : la configuration \"{{config}}\" est stockée sur {{server}}, qui est injoignable. La modification n'a PAS été enregistrée.",

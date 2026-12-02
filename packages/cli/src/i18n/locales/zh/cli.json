@@ -3656,7 +3656,6 @@
       "undecryptableSession": "配置 {{configId}} 已用你的密钥解锁，但服务器会话层拒绝打开它（{{detail}}）。请重试该命令；如果持续失败，请使用以下命令重新注册：{{cmd}}",
       "rollback": "配置 {{configId}} 返回的是版本 {{version}}，比此设备已见过的版本 {{highWater}} 更旧。服务器返回了旧副本，因此已被拒绝，此设备上未做任何更改。",
       "envelopeDowngrade": "此设备已见过新的信封格式，但配置 {{config}} 仍以旧格式返回。服务器返回了旧副本，因此已被拒绝，此设备上未做任何更改。",
-      "legacyEnvelope": "配置 {{config}} 仍以旧的信封格式存储。此设备下一次推送更改时会将其升级。",
       "unreachable": "配置服务器 {{server}} 不可达",
       "serverFailed": "配置服务器 {{server}} 返回了错误 (HTTP {{status}})",
       "writeFailedClosed": "无法保存：配置 \"{{config}}\" 存储在不可达的 {{server}} 上。更改未保存。",
