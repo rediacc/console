@@ -561,7 +561,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-forensics-reports.md` | approved | 127 | 2 | 12 | 25477 |
 | `agent/plans/PLAN-forensics-shipping.md` | approved | 139 | 4 | 12 | 35514 |
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32022 |
-| `agent/plans/PLAN-funnel-metrics.md` | approved | 66 | 9 | 0 | 12092 |
+| `agent/plans/PLAN-funnel-metrics.md` | approved | 66 | 9 | 0 | 11557 |
 | `agent/plans/PLAN-gh-swallow-gates-audit.md` | compacted | 49 | 0 | 6 | 4454 |
 | `agent/plans/PLAN-ghcr-registry-cleanup.md` | proposed | 54 | 7 | 0 | 13094 |
 | `agent/plans/PLAN-git-history-media-rewrite.md` | compacted | 37 | 0 | 0 | 2958 |
