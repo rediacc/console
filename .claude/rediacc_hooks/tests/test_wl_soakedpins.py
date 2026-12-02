@@ -429,3 +429,93 @@ def test_run_verb_records_the_commit_outcome_in_the_stamp(tmp_path) -> None:
     )
     assert res["commit"] == {"state": "committed"}
     assert json.loads(SP.stamp_path(tmp_path).read_text())["commit"]["state"] == "committed"
+
+
+def _report(tmp_path, **repo) -> None:
+    draft = tmp_path / ".ci/cache/pins/s1/console.msg"
+    base = {"repo": ".", "paths": ["pin.env"], "added": [], "draft": str(draft)}
+    put(
+        tmp_path,
+        {"now": FRESH, "stamp": "s1", "task": None, "pins": [], "repos": [{**base, **repo}]},
+    )
+
+
+def test_a_task_the_report_names_but_the_ledger_does_not_declare_is_refused(tmp_path) -> None:
+    """Review d1592fc1.1: the report's own `task` goes through the ledger like a resolved one."""
+    _bump_repo(tmp_path)
+    doc = json.loads(SP.report_path(tmp_path).read_text())
+    doc["task"] = "deadbeef"
+    SP.report_path(tmp_path).write_text(json.dumps(doc))
+    res = SP.commit_report(tmp_path, runner=lambda _r, _a: (0, ""))
+    assert res["state"] == "committed"
+    body = _sh(tmp_path, "git", "log", "-1", "--format=%B")
+    assert "PR-TASK: abcd1234" in body
+    assert "deadbeef" not in body
+
+
+def test_a_missing_ledger_fails_closed(tmp_path) -> None:
+    """Review d1592fc1.2: no epic ledger means no task resolves, and the writes are restored."""
+    _bump_repo(tmp_path)
+    (tmp_path / "agent/worklist/epics.jsonl").unlink()
+    assert SP.resolve_task(tmp_path) is None
+    assert SP.commit_report(tmp_path, runner=lambda _r, _a: (0, ""))["state"] == "restored"
+
+
+def test_another_sessions_edit_to_the_same_file_is_never_committed(tmp_path) -> None:
+    """Review d1592fc1.3: a path already dirty before the verb ran is left alone and reported stuck."""
+    _bump_repo(tmp_path)
+    res = SP.commit_report(tmp_path, dirty_before={".": {"pin.env"}})
+    assert res["state"] == "stuck"
+    assert "pin.env" in res["error"]
+    assert _sh(tmp_path, "git", "rev-list", "--count", "HEAD") == "1"
+
+
+def test_dirty_paths_reads_the_tracked_changes_of_the_checkout(tmp_path) -> None:
+    _bump_repo(tmp_path)
+    assert SP.dirty_paths(tmp_path)["."] == {"pin.env", "other.txt"}
+
+
+def test_a_report_without_a_drafted_message_is_stuck_or_restored(tmp_path) -> None:
+    """Review d1592fc1.4: the no-drafted-message branch, with the restore failing and then succeeding."""
+    _bump_repo(tmp_path)
+    _report(tmp_path, draft=None)
+    res = SP.commit_report(tmp_path, runner=lambda _r, _a: (1, "restore failed"))
+    assert res["state"] == "stuck"
+    assert "no drafted message" in res["error"]
+    assert SP.commit_report(tmp_path, runner=lambda _r, _a: (0, ""))["state"] == "restored"
+
+
+def test_a_later_repo_failing_after_a_commit_is_stuck_and_never_restored(tmp_path) -> None:
+    """Review d1592fc1.4: one commit landed (the submodule), then the root cannot commit, so the restore must not run."""
+    _bump_repo(tmp_path)
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    for args in (
+        ("init", "-q"),
+        ("config", "user.email", "t@example.com"),
+        ("config", "user.name", "t"),
+    ):
+        _sh(sub, "git", *args)
+    (sub / "x").write_text("1\n")
+    _sh(sub, "git", "add", ".")
+    _sh(sub, "git", "commit", "-q", "-m", "first")
+    (sub / "x").write_text("2\n")
+    doc = json.loads(SP.report_path(tmp_path).read_text())
+    draft = doc["repos"][0]["draft"]
+    doc["repos"][0]["paths"] = ["no-such-path"]
+    doc["repos"].append({"repo": "sub", "paths": ["x"], "added": [], "draft": draft})
+    SP.report_path(tmp_path).write_text(json.dumps(doc))
+    calls = []
+    res = SP.commit_report(tmp_path, runner=lambda _r, a: calls.append(a) or (0, ""))
+    assert res["state"] == "stuck", res
+    assert [c["repo"] for c in res["commits"]] == ["sub"]
+    assert calls == []
+
+
+def test_a_repo_outside_the_checkout_is_refused(tmp_path) -> None:
+    """Review d1592fc1.5: `..` or an absolute repo never reaches git."""
+    _bump_repo(tmp_path)
+    for bad in ("..", "/tmp"):
+        _report(tmp_path, repo=bad)
+        res = SP.commit_report(tmp_path, runner=lambda _r, _a: (0, ""))
+        assert "outside the checkout" in res["error"], res

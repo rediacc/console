@@ -957,7 +957,7 @@ def test_create_sends_value_on_stdin_only_and_prints_no_value(env, tmp_path, cap
     assert out.out.split() == ["NEW_NAME", NEW_ID, PROJECT]
     assert MARKER not in out.out + out.err
     (rec,) = env.written()
-    assert MARKER not in " ".join(rec["argv"])
+    assert not _marker_on_argv(env)
     request = json.loads(rec["stdin"])
     assert request["op"] == "create"
     assert request["value"] == MARKER
@@ -965,10 +965,16 @@ def test_create_sends_value_on_stdin_only_and_prints_no_value(env, tmp_path, cap
     assert env.refreshed == ["/bin/true"]
 
 
-def test_control_recorder_would_catch_a_value_on_argv() -> None:
-    """The control: the same check fails on a recording whose argv carries the marker."""
-    leaky = {"argv": ["bws", "secret", "create", "K", MARKER, PROJECT], "stdin": ""}
-    assert MARKER in " ".join(leaky["argv"])
+def _marker_on_argv(env: Env) -> bool:
+    """The check the stdin-only test makes: did any recorded writer call carry the marker on its argv."""
+    return any(MARKER in " ".join(rec["argv"]) for rec in env.written())
+
+
+def test_control_recorder_would_catch_a_value_on_argv(env, tmp_path, monkeypatch) -> None:
+    """The control (review 25b949b8.2): the real put path run with a writer whose argv carries the marker is caught by the same check."""
+    monkeypatch.setattr(bws_env, "WRITER_ARGV", (*bws_env.WRITER_ARGV, MARKER))
+    assert _run(["NEW_NAME", "--from-file", str(_value_file(tmp_path))]) == 0
+    assert _marker_on_argv(env)
 
 
 def test_existing_name_refused_without_update_and_nothing_written(env, tmp_path, capsys) -> None:
@@ -1010,6 +1016,29 @@ def test_loose_file_mode_is_refused_before_the_store_is_read(env, tmp_path, caps
     assert "0600" in out.err
     assert MARKER not in out.out + out.err
     assert env.written() == []
+
+
+def test_a_symlink_swapped_in_after_the_lstat_is_refused_at_read_time(
+    tmp_path, monkeypatch
+) -> None:
+    """Review 25b949b8.3: the lstat saw a regular 0600 file, the open meets a symlink."""
+    real = _value_file(tmp_path)
+    other = tmp_path / "other"
+    other.write_text("swapped\n")
+    other.chmod(0o600)
+    real_lstat = os.lstat
+
+    def lstat_then_swap(path, *a, **k):
+        info = real_lstat(path, *a, **k)
+        if str(path) == str(real):
+            os.unlink(path)
+            os.symlink(other, path)
+        return info
+
+    monkeypatch.setattr(bws_env.os, "lstat", lstat_then_swap)
+    value, why = bws_env._read_value_file(str(real))
+    assert value is None
+    assert "cannot read" in why or "changed" in why
 
 
 def test_symlink_and_empty_file_are_refused(env, tmp_path, capsys) -> None:

@@ -294,6 +294,32 @@ def test_a_sixth_key_on_a_version_2_row_is_refused(tmp_path):
         link.read_snapshot(path)
 
 
+def test_a_first_seen_that_is_not_a_calendar_date_is_refused_on_read(tmp_path):
+    """Review a3d9e7ce.3: 2026-02-31 has the shape of a date and is not one, so it is a SnapshotError (F4), not a crash in F5."""
+    path = tmp_path / "s.json"
+    row = {
+        "id": A,
+        "status": "new",
+        "fixed_in": None,
+        "source": "ai-context",
+        "first_seen": "2026-02-31",
+    }
+    path.write_text(json.dumps({"version": 2, "fingerprints": [row]}))
+    with pytest.raises(link.SnapshotError):
+        link.read_snapshot(path)
+
+
+def test_an_unknown_source_or_bad_date_is_named_not_silent(monkeypatch):
+    """Review a3d9e7ce.4: the fallback to cli / no date warns."""
+    seen = []
+    monkeypatch.setattr(link.log, "warn", seen.append)
+    row = link.snapshot_row(
+        {"fingerprint": FP_A, "status": "new", "source": "voice", "firstSeenAt": "2026-02-31T00:00"}
+    )
+    assert (row["source"], row["first_seen"]) == ("cli", None)
+    assert len(seen) == 2
+
+
 def test_triage_snapshot_applies_verdicts_to_the_exported_items(tmp_path):
     path = tmp_path / "s.json"
     item = {

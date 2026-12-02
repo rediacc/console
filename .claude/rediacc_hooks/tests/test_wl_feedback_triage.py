@@ -153,6 +153,14 @@ def test_an_8_day_old_untriaged_note_speaks_and_names_the_id(tmp_path):
     assert F.COMMAND in text
 
 
+def test_a_7_calendar_day_old_note_is_silent_even_past_midnight(tmp_path):
+    """Review a3d9e7ce.1: first_seen 7 days back is 7.5 days of epoch seconds at noon, and the gate calls it not over 7."""
+    root = _fresh_root(tmp_path)
+    _snapshot(root, _note(1, "new", 7))
+    assert NOW.hour >= 1
+    assert F.due(root, NOW) is None
+
+
 def test_a_6_day_old_note_is_silent(tmp_path):
     root = _fresh_root(tmp_path)
     _snapshot(root, _note(1, "new", 6))

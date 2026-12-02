@@ -318,8 +318,8 @@ USAGE = """bws_env -- the `bws-env.sh` fetch, without the shell mutation.
       0600 or tighter, not a symlink), through the stdin-only writer
       `store-from-env` uses, so the value is on neither argv nor stdout. The
       project is --project, else the map's `project`. An existing NAME is
-      refused unless --update, which overwrites it keeping its note and
-      project. Prints `NAME ID PROJECT` only, then refreshes
+      refused unless --update, which overwrites it keeping its note and,
+      unless --project is given (which moves it), its project. Prints `NAME ID PROJECT` only, then refreshes
       .ci/config/bws-secret-map.json through scripts/ops/bws-map-refresh.py.
 
   PYTHONPATH=.ci python3 -m rediacc_ci.core.bws_env park NAME [NAME ...]
@@ -1486,7 +1486,15 @@ def _read_value_file(path: str) -> tuple[str | None, str]:
     if info.st_mode & 0o077:
         return None, "%s must be mode 0600 or tighter (is %o)" % (path, stat.S_IMODE(info.st_mode))
     try:
-        with open(path, encoding="utf-8") as fh:
+        # O_NOFOLLOW and an fstat on the opened descriptor: a symlink swapped in after the lstat above is refused at read time.
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+        with os.fdopen(fd, encoding="utf-8") as fh:
+            opened = os.fstat(fh.fileno())
+            if not stat.S_ISREG(opened.st_mode) or (opened.st_dev, opened.st_ino) != (
+                info.st_dev,
+                info.st_ino,
+            ):
+                return None, "%s changed between the check and the read" % path
             value = fh.read()
     except (OSError, UnicodeDecodeError) as exc:
         return None, "cannot read %s (%s)" % (path, type(exc).__name__)

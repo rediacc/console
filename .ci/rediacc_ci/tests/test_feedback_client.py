@@ -585,6 +585,16 @@ def test_run_writes_the_snapshot_with_source_first_seen_and_the_verdict(tmp_path
     assert rows[FP_EVIL[:12]]["status"] == "quarantined"
 
 
+def test_a_foreign_committed_snapshot_fails_the_run(tmp_path):
+    """Review a3d9e7ce.2: the public snapshot was not refreshed, so the exit code says so."""
+    snap = tmp_path / "snap.json"
+    snap.write_text('{"version": 2}')
+    rc, results = _snapshot_run(tmp_path, snap)
+    assert rc == 1
+    assert results[0].snapshot_refused is True
+    assert snap.read_text() == '{"version": 2}'
+
+
 def test_a_dry_run_and_a_run_without_a_snapshot_path_write_no_snapshot(tmp_path):
     snap = tmp_path / "snap.json"
     _snapshot_run(tmp_path, snap, dry_run=True)

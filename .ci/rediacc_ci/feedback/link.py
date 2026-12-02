@@ -26,7 +26,7 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -217,7 +217,7 @@ def read_snapshot(path: Path) -> list[dict[str, Any]] | None:
                 )
                 raise SnapshotError(msg)
             seen = row["first_seen"]
-            if seen is not None and not (isinstance(seen, str) and FIRST_SEEN.match(seen)):
+            if seen is not None and not (isinstance(seen, str) and _is_utc_date(seen)):
                 msg = "%s row %d first_seen %r is neither null nor a UTC date" % (
                     path.name,
                     n,
@@ -237,17 +237,38 @@ def read_snapshot(path: Path) -> list[dict[str, Any]] | None:
     return out
 
 
+def _is_utc_date(text: str) -> bool:
+    """The `YYYY-MM-DD` shape of a real calendar date: 2026-02-31 matches the shape and is not one (review a3d9e7ce.3)."""
+    if not FIRST_SEEN.match(text):
+        return False
+    try:
+        date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
+
+
 def snapshot_row(item: Mapping[str, Any]) -> dict[str, Any]:
     """The public row of one export item: the short id, the status, the shipped version, the source and the UTC date of the first report, nothing else."""
     fixed = item.get("fixedIn")
     source = item.get("source")
     first = str(item.get("firstSeenAt") or "")[:10]
+    short = str(item.get("fingerprint"))[:SHORT_FP]
+    # The public row stays well formed, and the fallback is named rather than silent (review a3d9e7ce.4): a run must not stop after its verdicts are written.
+    if source is not None and source not in SNAPSHOT_SOURCES:
+        log.warn(
+            "item %s carries the unknown source %r: the snapshot row says cli" % (short, source)
+        )
+    if first and not _is_utc_date(first):
+        log.warn(
+            "item %s carries a firstSeenAt that is not a date: the snapshot row has none" % short
+        )
     return {
         "id": item["fingerprint"][:SHORT_FP],
         "status": item["status"],
         "fixed_in": fixed if isinstance(fixed, str) and fixed else None,
         "source": source if source in SNAPSHOT_SOURCES else "cli",
-        "first_seen": first if FIRST_SEEN.match(first) else None,
+        "first_seen": first if _is_utc_date(first) else None,
     }
 
 

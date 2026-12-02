@@ -5,8 +5,11 @@ Nothing downloads here. The pins are the real `.devcontainer/toolchain.env`, so 
 
 from __future__ import annotations
 
+import hashlib
 import io
 import stat
+import subprocess
+import tarfile
 import zipfile
 from typing import TYPE_CHECKING
 
@@ -43,10 +46,55 @@ def test_packages_follow_the_pins_and_the_host_abi() -> None:
     )
 
 
-def test_a_download_with_the_wrong_digest_is_refused(tmp_path: pathlib.Path) -> None:
-    with pytest.raises(mobile_toolchain.MobileToolchainError):
-        mobile_toolchain.download("http://example.invalid/x.zip", "0" * 64, tmp_path / "x.zip")
+def test_a_download_with_the_wrong_digest_is_refused(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The served bytes arrive, so the failure is the sha256 comparison and not a network error (review 7d80840e.1)."""
+    monkeypatch.setattr(mobile_toolchain.https, "urlopen", lambda *_a, **_k: io.BytesIO(b"payload"))
+    with pytest.raises(mobile_toolchain.MobileToolchainError, match="the pin is"):
+        mobile_toolchain.download("https://host.invalid/x.zip", "0" * 64, tmp_path / "x.zip")
     assert list(tmp_path.iterdir()) == []
+
+
+def test_a_download_with_the_pinned_digest_lands(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(mobile_toolchain.https, "urlopen", lambda *_a, **_k: io.BytesIO(b"payload"))
+    pin = hashlib.sha256(b"payload").hexdigest()
+    mobile_toolchain.download("https://host.invalid/x.zip", pin, tmp_path / "x.zip")
+    assert (tmp_path / "x.zip").read_bytes() == b"payload"
+
+
+@pytest.mark.parametrize("exc", [FileNotFoundError("rename"), tarfile.ReadError("bad tar")])
+def test_run_install_reports_an_os_or_archive_error_as_rc_1(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, exc: Exception
+) -> None:
+    """Review 7d80840e.2: an unlisted exception type must not escape the documented rc 1."""
+
+    def fail(*_args: object) -> None:
+        raise exc
+
+    monkeypatch.setattr(mobile_toolchain, "install", fail)
+    assert mobile_toolchain.run_install(Ctx(root=tmp_path, env={})) == 1
+
+
+def test_env_lines_quote_a_hostile_root_and_keep_path_live(tmp_path: pathlib.Path) -> None:
+    """Review 7d80840e.3: eval of `env` must not run a command smuggled in the checkout path."""
+    root = tmp_path / 'we"ird $(touch pwned)'
+    (root / ".devcontainer").mkdir(parents=True)
+    real = paths.repo_root() / ".devcontainer" / "toolchain.env"
+    (root / ".devcontainer" / "toolchain.env").write_text(real.read_text())
+    lines = mobile_toolchain.env_lines(root)
+    done = subprocess.run(
+        ["bash", "-c", "\n".join(lines) + '\nprintf %s "$JAVA_HOME"'],
+        capture_output=True,
+        text=True,
+        cwd=tmp_path,
+        check=True,
+    )
+    assert 'we"ird $(touch pwned)' in done.stdout
+    assert not (tmp_path / "pwned").exists()
+    assert any(line.startswith("export PATH=") and '"$PATH"' in line for line in lines)
 
 
 def test_extract_zip_keeps_the_executable_bit_and_refuses_a_traversal(

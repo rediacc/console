@@ -48,10 +48,18 @@ def _declared_epics(root):
         return None
 
 
+def task_declared(root, task):
+    """True when `task` is an id the epic ledger declares. An absent ledger declares nothing: the check fails closed (review d1592fc1.2)."""
+    ledger = _declared_epics(root)
+    return bool(task) and ledger is not None and str(task) in ledger
+
+
 def resolve_task(root, git=None):
-    """The PR-TASK id a pins commit carries: the newest trailer on a `chore(pins)` commit, else on any recent commit, and only an id the epic ledger declares (when the ledger exists). None when nothing resolves."""
+    """The PR-TASK id a pins commit carries: the newest trailer on a `chore(pins)` commit, else on any recent commit, and only an id the epic ledger declares. None when nothing resolves, and when the ledger is absent."""
     git = git or _git
     ledger = _declared_epics(root)
+    if ledger is None:
+        return None
     for args in (
         ["log", "-60", "--grep=^chore(pins)", "--format=%B%x00"],
         ["log", "-200", "--format=%B%x00"],
@@ -61,7 +69,7 @@ def resolve_task(root, git=None):
             continue
         for body in out.split("\x00"):
             for task in reversed(_TASK_RE.findall(body)):
-                if ledger is None or task in ledger:
+                if task in ledger:
                     return task
     return None
 
@@ -73,8 +81,25 @@ def _run(root, argv):
     return p.returncode, p.stdout + p.stderr
 
 
-def commit_report(root, since=0.0, git=None, runner=None, task=None):
-    """Commit what the verb just wrote, one commit per repo (submodules first), so no bump stays uncommitted in the checkout. Returns {"state": ...}: `none` (the verb wrote nothing this run), `committed` (with `commits`), `restored` (no PR-TASK resolved or the first commit failed, and the writes were given back by `pins verify --restore`) or `stuck` (a commit failed after another landed, or the restore failed; `error` says why). Never raises."""
+def dirty_paths(root, git=None):
+    """{repo: set of paths with uncommitted changes} for the root checkout and each submodule path in .gitmodules, read before the verb writes (review d1592fc1.3). An unreadable repo is absent."""
+    git = git or _git
+    repos = ["."]
+    try:
+        text = (pathlib.Path(root) / ".gitmodules").read_text(encoding="utf-8")
+        repos += re.findall(r"^\s*path\s*=\s*(\S+)\s*$", text, re.MULTILINE)
+    except OSError:
+        pass
+    found = {}
+    for repo in repos:
+        rc, out = git(pathlib.Path(root) / repo, ["status", "--porcelain", "--untracked-files=no"])
+        if rc == 0:
+            found[repo] = {line[3:].split(" -> ")[-1].strip('"') for line in out.splitlines()}
+    return found
+
+
+def commit_report(root, since=0.0, git=None, runner=None, task=None, dirty_before=None):
+    """Commit what the verb just wrote, one commit per repo (submodules first), so no bump stays uncommitted in the checkout. Returns {"state": ...}: `none` (the verb wrote nothing this run), `committed` (with `commits`), `restored` (no PR-TASK resolved or the first commit failed, and the writes were given back by `pins verify --restore`) or `stuck` (a commit failed after another landed, the restore failed, or a path the verb wrote already held another session's uncommitted edits per `dirty_before`; `error` says why). Never raises."""
     git = git or _git
     runner = runner or _run
     try:
@@ -86,7 +111,12 @@ def commit_report(root, since=0.0, git=None, runner=None, task=None):
         if not repos:
             return {"state": "none"}
         repos.sort(key=lambda r: r.get("repo") == ".")
-        tid = task or doc.get("task") or resolve_task(root, git)
+        doc_task = doc.get("task")
+        # A task the report names counts only when the epic ledger declares it, like a resolved one (review d1592fc1.1).
+        tid = (
+            task or (doc_task if task_declared(root, doc_task) else None) or resolve_task(root, git)
+        )
+        base = pathlib.Path(root).resolve()
         commits = []
 
         def fail(why):
@@ -98,7 +128,21 @@ def commit_report(root, since=0.0, git=None, runner=None, task=None):
         if not tid:
             return fail("no PR-TASK resolved")
         for r in repos:
-            repo = pathlib.Path(root) / (r.get("repo") or ".")
+            repo = (base / (r.get("repo") or ".")).resolve()
+            if repo != base and base not in repo.parents:
+                return fail("repo %r is outside the checkout" % r.get("repo"))
+            held = (dirty_before or {}).get(r.get("repo") or ".", set())
+            shared = sorted(set(r["paths"]) & held)
+            if shared:
+                # `git commit -- <path>` takes the whole working-tree file: another session's edit to it would ride this commit.
+                return {
+                    "state": "stuck",
+                    "error": (
+                        "%s held uncommitted edits before the verb ran: %s"
+                        % (r.get("repo"), ", ".join(shared))
+                    )[:300],
+                    "commits": commits,
+                }
             body = pathlib.Path(r["draft"]).read_text(encoding="utf-8") if r.get("draft") else ""
             if not body.strip():
                 return fail("no drafted message for %s" % r.get("repo"))
@@ -260,6 +304,7 @@ def run_verb(root, runner=None, clock=time.monotonic, committer=None):
         day = doc.get("day", day)
     except (OSError, ValueError):
         pass
+    before = dirty_paths(root)
     started = clock()
     wall = time.time()
 
@@ -280,7 +325,8 @@ def run_verb(root, runner=None, clock=time.monotonic, committer=None):
         "seconds": round(clock() - started, 3),
         "tail": text[-400:],
     }
-    result["commit"] = (committer or commit_report)(root, wall)
+    commit = committer or (lambda r, since: commit_report(r, since, dirty_before=before))
+    result["commit"] = commit(root, wall)
     _write_stamp(root, result)
     return result
 

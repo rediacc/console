@@ -88,10 +88,16 @@ def stale_notes(root, now_epoch):
             continue
         if row.get("status") not in ("new", "screening"):
             continue
-        seen = _epoch(row.get("first_seen"))
-        if seen is None or now_epoch - seen <= AI_CONTEXT_VERDICT_DAYS * 86400:
+        # Whole calendar days, as the check:ci-plan-feedback gate counts them (plan_feedback._age_days): a row seen
+        # 7 days ago at 00:00 UTC is not past 7 days at noon (review a3d9e7ce.1).
+        try:
+            seen_day = datetime.date.fromisoformat(str(row.get("first_seen")))
+        except ValueError:
             continue
-        found.append((seen, str(row.get("id"))))
+        today = datetime.datetime.fromtimestamp(now_epoch, datetime.UTC).date()
+        if (today - seen_day).days <= AI_CONTEXT_VERDICT_DAYS:
+            continue
+        found.append((seen_day.toordinal(), str(row.get("id"))))
     return [i for _seen, i in sorted(found)]
 
 

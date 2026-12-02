@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import os
 import platform
+import shlex
 import shutil
 import stat
 import subprocess
@@ -373,7 +374,14 @@ def env_lines(root: pathlib.Path) -> list[str]:
     pins = pins_of(root)
     env = tool_env(root, pins, {"PATH": "$PATH"})
     keys = ("JAVA_HOME", "ANDROID_HOME", "ANDROID_SDK_ROOT", "PATH")
-    return ['export %s="%s"' % (k, env[k]) for k in keys]
+    # Every value is shell-quoted (a checkout path may hold a quote or $(...)); PATH keeps its trailing $PATH live.
+    return ["export %s=%s" % (k, _shell_value(env[k])) for k in keys]
+
+
+def _shell_value(value: str) -> str:
+    return os.pathsep.join(
+        '"$PATH"' if part == "$PATH" else shlex.quote(part) for part in value.split(os.pathsep)
+    )
 
 
 def run_install(ctx) -> int:
@@ -381,7 +389,14 @@ def run_install(ctx) -> int:
     ctx.step("Mobile toolchain (MOBILE_TOOLCHAIN=1)")
     try:
         install(ctx.root, ctx.info)
-    except (MobileToolchainError, toolchain.PinError, subprocess.TimeoutExpired) as exc:
+    except (
+        MobileToolchainError,
+        toolchain.PinError,
+        subprocess.TimeoutExpired,
+        OSError,
+        tarfile.TarError,
+        zipfile.BadZipFile,
+    ) as exc:
         ctx.error("mobile toolchain: %s" % exc)
         return 1
     ctx.say()

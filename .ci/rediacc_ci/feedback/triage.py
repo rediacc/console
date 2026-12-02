@@ -105,6 +105,7 @@ class RegionResult:
     unavailable: str | None = None
     unavailable_rc: int = 0
     written: client.VerdictResult | None = None
+    snapshot_refused: bool = False
 
 
 @dataclass
@@ -285,7 +286,7 @@ NOTE_CITE_UNRESOLVED = "cite-unresolved"
 def note_decision(
     item: Mapping[str, Any], cls: classify.Classification, root: Path
 ) -> tuple[str, str]:
-    """(status, extra clause) of an AI context note, decided without reproduction (PLAN-ai-context-feedback D15): `confirmed` when the reply is meaningful, not suspicious and every citation resolves on the tree under `root`; otherwise `rejected`, the clause naming why."""
+    """(status, extra clause) of an AI context note, decided without reproduction (PLAN-ai-context-feedback D15): `confirmed` when the reply is meaningful, not suspicious and every citation resolves on the tree under `root` (a note with none passes, as PLAN-ai-context-feedback D15 words it); otherwise `rejected`, the clause naming why."""
     if not cls.meaningful or cls.suspicious:
         return "rejected", NOTE_NOT_MEANINGFUL
     if not classify.cites_resolve(classify.cites_of(item), root):
@@ -671,7 +672,10 @@ def run_region(region: str, opts: Options, cursor: Path, deps: Deps) -> RegionRe
     if result.orders:
         write_orders(orders_path(opts, region), region, result.orders, stamp)
     if opts.snapshot is not None:
-        _link().write_triage_snapshot(opts.snapshot, items, result.verdicts)
+        # None is a foreign committed snapshot left untouched: the public snapshot was not refreshed, so the run fails (review a3d9e7ce.2).
+        result.snapshot_refused = (
+            _link().write_triage_snapshot(opts.snapshot, items, result.verdicts) is None
+        )
     if not held:
         client.write_cursor(cursor, region, client.next_since(items, since), stamp)
     written = result.written or client.VerdictResult()
@@ -715,7 +719,7 @@ def run(opts: Options, deps: Deps | None = None) -> tuple[int, list[RegionResult
             log.error("%s: %s" % (region, result.unavailable))
             rc = max(rc, result.unavailable_rc or 1)
         rc = max(rc, *(1 for f in result.filed if not f.ok), 0)
-        if result.plan_errors:
+        if result.plan_errors or result.snapshot_refused:
             rc = max(rc, 1)
     return rc, results
 
