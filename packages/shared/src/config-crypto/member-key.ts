@@ -210,13 +210,18 @@ export async function sealCekToMember(
  * (the session custodian imports them non-extractable) and zero. A seal made for another member,
  * store or generation fails.
  */
-export async function openCekSeal(
+export function openCekSeal(
   sealed: string,
   memberPrivateKey: CryptoKey,
   ctx: CekSealContext
 ): Promise<Uint8Array> {
-  // async, so a malformed seal rejects instead of throwing before a promise exists.
-  const blob = JSON.parse(sealed) as CekHandoffBlob;
+  // A malformed seal rejects instead of throwing before a promise exists.
+  let blob: CekHandoffBlob;
+  try {
+    blob = JSON.parse(sealed) as CekHandoffBlob;
+  } catch (error) {
+    return Promise.reject(error);
+  }
   return cekHandoffDecrypt(blob, memberPrivateKey, cekSealBinding(ctx));
 }
 

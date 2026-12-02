@@ -90,6 +90,13 @@ function isTargetName(value: unknown): value is string {
   return typeof value === 'string' && value.length <= MAX_TARGET_CHARS;
 }
 
+/** One target value as read from the wire: a name or a bounded list of names, or null. */
+function parseTargetValue(value: unknown): string | string[] | null {
+  if (isTargetName(value)) return value;
+  if (!Array.isArray(value) || value.length > MAX_TARGET_ITEMS) return null;
+  return value.every((item) => isTargetName(item)) ? (value as string[]) : null;
+}
+
 /** A descriptor's target as read from the wire, or null when it is malformed or out of bounds. */
 function parseTarget(raw: unknown): ConsoleTarget | null {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null;
@@ -98,14 +105,9 @@ function parseTarget(raw: unknown): ConsoleTarget | null {
   const target: ConsoleTarget = {};
   for (const [key, value] of entries) {
     if (key.length === 0 || key.length > 128) return null;
-    if (isTargetName(value)) target[key] = value;
-    else if (
-      Array.isArray(value) &&
-      value.length <= MAX_TARGET_ITEMS &&
-      value.every((item) => isTargetName(item))
-    ) {
-      target[key] = value as string[];
-    } else return null;
+    const parsed = parseTargetValue(value);
+    if (parsed === null) return null;
+    target[key] = parsed;
   }
   return target;
 }
@@ -114,7 +116,7 @@ function parseTarget(raw: unknown): ConsoleTarget | null {
 function canonicalTarget(target: ConsoleTarget): string {
   return JSON.stringify(
     Object.keys(target)
-      .sort()
+      .sort((a, b) => Number(a > b) - Number(a < b))
       .map((key) => [key, target[key]])
   );
 }
