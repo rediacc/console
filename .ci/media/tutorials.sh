@@ -99,6 +99,14 @@ print("licence: dev gateway %s, %s" % (server, account.subscription_note()), fil
 PY
 }
 
+# Removes both copies of the recording licence environment: the host temp file named by
+# _TUTORIAL_LICENCE_HOST_FILE and the bridge file. Idempotent; the EXIT trap in www_tutorials_record runs it.
+_TUTORIAL_LICENCE_HOST_FILE=""
+_tutorial_licence_cleanup() {
+    [[ -n "$_TUTORIAL_LICENCE_HOST_FILE" ]] && rm -f "$_TUTORIAL_LICENCE_HOST_FILE"
+    _bridge_ssh 'rm -f /tmp/rec/.licence.env' || true
+}
+
 www_tutorials_record() {
     local force=false
     local keep_vms=false
@@ -284,6 +292,10 @@ TEOF
     # the function returns, on failure included.
     local licence_env
     licence_env="$(mktemp "${TMPDIR:-/tmp}/tutorial-licence-XXXXXXXX")"
+    # Under errexit a failed copy or rsync exits the script past any later cleanup line, so an EXIT
+    # trap removes both copies on every path; the explicit removals below stay for the normal flow.
+    _TUTORIAL_LICENCE_HOST_FILE="$licence_env"
+    trap _tutorial_licence_cleanup EXIT
     if ! _tutorial_licence_env "$licence_env"; then
         rm -f "$licence_env"
         log_error "No subscription token from the local dev gateway (./run.sh account dev); every repo create would refuse"
@@ -330,6 +342,7 @@ TEOF
     done
 
     _bridge_ssh 'rm -f /tmp/rec/.licence.env'
+    trap - EXIT
 
     # Teardown VMs (skip with --keep-vms when the video render stage needs
     # the cluster + staged repos right after recording).

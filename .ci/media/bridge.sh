@@ -179,12 +179,10 @@ _ensure_bridge_recording_tooling() {
     # Swap. The bridge VM has 1 GiB (renet opsconfig membudget.go bridgeMemoryMB) and
     # no swap, while one rdc SEA process peaks above 300 MB: tutorial-backup-restore's
     # two parallel `rdc machine setup` runs beside the executor daemon were OOM-killed
-    # on it (2026-12-01). A 2 GiB swap file absorbs the peak; it is created once.
-    if ! _bridge_ssh 'swapon --show --noheadings | grep -q .'; then
-        log_step "Adding a 2 GiB swap file on the bridge..."
-        _bridge_ssh 'sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && \
-            sudo mkswap -q /swapfile && sudo swapon /swapfile'
-    fi
+    # on it (2026-12-01). bridge-swap.sh adds a 2 GiB swap file and records it in fstab; it
+    # changes nothing when a swap is already active, so every bootstrap may run it.
+    log_step "Ensuring swap on the bridge..."
+    _bridge_ssh 'bash -s' <"$MEDIA_DIR/bridge-swap.sh"
 
     # Dev rdc SEA — build (cached) and transfer only when the checksum differs.
     _build_cli_sea_cached

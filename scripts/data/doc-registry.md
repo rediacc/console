@@ -1224,7 +1224,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/docker/web | 4 | .conf 2, (none) 1, .sh 1 |
 | .ci/docs | 2 | .md 2 |
 | .ci/keys | 1 | .asc 1 |
-| .ci/media | 10 | .sh 10 |
+| .ci/media | 11 | .sh 11 |
 | .ci/media/tools | 2 | .sh 2 |
 | .ci/media/tts | 2 | (none) 1, .toml 1 |
 | .ci/policy | 31 | (none) 18, .json 12, .md 1 |
