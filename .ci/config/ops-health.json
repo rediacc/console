@@ -5,6 +5,7 @@
     "Targets reach the Worker as the OPS_HEALTH_TARGETS secret at deploy time (rediacc_ci.ops.deploy_ops_health); per-service thresholds live in each repo's own health().",
     "ingest.expected: the sources that must keep reporting once they have posted; a heartbeat older than its max_age_h is red (workers/ops-health/src/state.ts ingestView). cron-ent-<job>-<key> is an Enterprise company Worker on Cloudflare, named by the masked key of its opaque id; a self-hosted install posts nothing (operator ruling ASKED:2026-11-28T18:14Z). retire_h drops a stale source only a <prefix>* key covers, so a removed company stops alerting after a week.",
     "targets: where the offbox check reads the ops repo's target file for the ops.targets.drift comparison (the same ref, config and path rediacc_ci.ops.deploy_ops_health is run with); OPS_HEALTH_TARGETS_REF, _PATH and _CONFIG override each. Config is eu-bench because the operator's eu-remote token is IP-bound.",
+    "alert_classes: the class of each probe id and ingest source (PLAN-account-api-health D-mail). An emergency transition (a customer-facing 5xx target) mails at the first red pair from OPS_MAIL_FROM_EMERGENCY with an [EMERGENCY] subject; every id they do not cover is routine and waits for the daily digest at worker.digest.daily_hour_utc. Keys are an exact id or a <prefix>* pattern.",
     "github_mentions: empty by operator ruling 4 (2026-11-16, agent/plans/PLAN-retire-nightlies-and-mentions.md): nothing @mentions anyone and no reader remains."
   ],
   "version": 1,
@@ -96,13 +97,23 @@
     "ct_max_pages": 5,
     "digest": {
       "weekday_utc": 1,
-      "hour_utc": 6
+      "hour_utc": 6,
+      "daily_hour_utc": 6
     }
   },
   "targets": {
     "ref": "ops@hostinger",
     "config": "eu-bench",
     "path": "ops-targets.json"
+  },
+  "alert_classes": {
+    "emergency": [
+      "health:*",
+      "account-api-*",
+      "www*",
+      "release-smoke",
+      "local-ci-presence"
+    ]
   },
   "github_mentions": []
 }

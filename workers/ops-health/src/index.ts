@@ -2,9 +2,19 @@ import { connect } from 'cloudflare:sockets';
 
 import { CONFIG } from './config';
 import type { Env } from './env';
-import { alertBody, alertSubject, digestBody, digestSubject, mailerState, sendSes } from './mail';
+import {
+  alertBody,
+  dailyDigestBody,
+  dailyDigestSubject,
+  digestBody,
+  digestSubject,
+  emergencyFrom,
+  emergencySubject,
+  mailerState,
+  sendSes,
+} from './mail';
 import { type ConnectFn, type CtAnswer, lookupCt, type ProbeResult, runProbes } from './probes';
-import type { CtCacheEntry, IngestInput } from './state';
+import type { CtCacheEntry, DueItem, IngestInput } from './state';
 import { loadTargets, regionEndpoints, type TriState } from './targets';
 
 export { OpsState } from './state';
@@ -34,6 +44,44 @@ export function digestDue(at: string, lastDigestAt: string | null): boolean {
   const { weekday_utc, hour_utc } = CONFIG.worker.digest;
   if (now.getUTCDay() !== weekday_utc || now.getUTCHours() < hour_utc) return false;
   return lastDigestAt === null || lastDigestAt.slice(0, 10) !== at.slice(0, 10);
+}
+
+/** Is the daily routine digest due at `at`: at or after `daily_hour_utc`, and none handled that day yet. */
+export function dailyDigestDue(at: string, lastDailyAt: string | null): boolean {
+  if (new Date(at).getUTCHours() < CONFIG.worker.digest.daily_hour_utc) return false;
+  return lastDailyAt === null || lastDailyAt.slice(0, 10) !== at.slice(0, 10);
+}
+
+/** D-mail classes: an emergency transition mails now from the emergency sender; a routine one is held (it stays due, unmailed) for the daily digest. */
+async function mailByClass(
+  env: Env,
+  rt: Runtime,
+  stub: ReturnType<typeof stateStub>,
+  due: DueItem[],
+  at: string
+): Promise<void> {
+  const emergency = due.filter((item) => item.class === 'emergency');
+  if (emergency.length > 0) {
+    const sent = await sendSes(env, rt.fetch, {
+      subject: emergencySubject(emergency),
+      text: alertBody(emergency, at),
+      from: emergencyFrom(env),
+    });
+    if (sent.ok) await stub.markMailed(emergency, at, sent.messageId, 'alert');
+    else await stub.recordMailError(at, sent.detail);
+  }
+  if (!dailyDigestDue(at, await stub.lastDailyDigestAt())) return;
+  const routine = due.filter((item) => item.class !== 'emergency');
+  if (routine.length === 0) {
+    await stub.markDailyChecked(at);
+    return;
+  }
+  const sent = await sendSes(env, rt.fetch, {
+    subject: dailyDigestSubject(routine),
+    text: dailyDigestBody(routine, at),
+  });
+  if (sent.ok) await stub.markMailed(routine, at, sent.messageId, 'daily');
+  else await stub.recordMailError(at, sent.detail);
 }
 
 /** One cron run: probe, apply, mail the due transitions, then the digest when due. A failed send leaves its transitions unmailed. */
@@ -79,14 +127,7 @@ export async function runCron(env: Env, rt: Runtime): Promise<void> {
     ct: fresh,
   });
 
-  if (due.length > 0) {
-    const sent = await sendSes(env, rt.fetch, {
-      subject: alertSubject(due),
-      text: alertBody(due, at),
-    });
-    if (sent.ok) await stub.markMailed(due, at, sent.messageId, 'alert');
-    else await stub.recordMailError(at, sent.detail);
-  }
+  await mailByClass(env, rt, stub, due, at);
 
   if (digestDue(at, await stub.lastDigestAt())) {
     const view = await stub.status(at, false);

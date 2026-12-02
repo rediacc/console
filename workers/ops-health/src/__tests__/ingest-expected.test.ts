@@ -116,22 +116,31 @@ describe('a stopped cron goes red (expected sources)', () => {
 
     const late = T0 + 2 * HOUR + 10 * MIN;
     await cron(env, mails, late);
-    expect(mails).toHaveLength(1);
-    expect(mails[0].text).toContain('cron-eu-hourly');
-    expect(mails[0].text).toContain('stale: no heartbeat since');
+    expect(mails).toHaveLength(0); // a cron source is routine (D-mail): it waits for the daily digest
     const stale = await view(env, late + MIN);
     expect(stale.verdict).toBe('red');
     const row = stale.ingest.find((r) => r.source === 'cron-eu-hourly');
     // The row carries the read time, so a reader judging freshness by `at` counts it red too.
     expect(row).toMatchObject({ state: 'red', at: new Date(late + MIN).toISOString() });
 
-    await cron(env, mails, late + 10 * MIN);
+    const digest1 = Date.parse('2026-11-05T06:00:00.000Z');
+    await cron(env, mails, digest1);
+    expect(mails).toHaveLength(1);
+    expect(mails[0].text).toContain('cron-eu-hourly');
+    expect(mails[0].text).toContain('stale: no heartbeat since');
+
+    await cron(env, mails, digest1 + 10 * MIN);
     expect(mails).toHaveLength(1); // no remail inside remail_hours
 
-    expect(
-      await post(env, beat('cron-eu-hourly', late + 20 * MIN), late + 20 * MIN, 'ingest-token')
-    ).toBe(200);
-    await cron(env, mails, late + 21 * MIN);
+    const back = digest1 + 20 * MIN;
+    expect(await post(env, beat('cron-eu-hourly', back), back, 'ingest-token')).toBe(200);
+    await cron(env, mails, back + MIN);
+    expect(mails).toHaveLength(1); // the recovery waits for the next daily digest
+    const next = digest1 + 24 * HOUR;
+    expect(await post(env, beat('cron-eu-hourly', next - MIN), next - MIN, 'ingest-token')).toBe(
+      200
+    );
+    await cron(env, mails, next);
     expect(mails).toHaveLength(2);
     expect(mails[1].subject).toContain('1 recovered');
   });

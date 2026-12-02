@@ -1,6 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
 
-import { CONFIG, ingestExpected, ingestMaxAgeHours, type OpsHealthConfig } from './config';
+import {
+  type AlertClass,
+  alertClass,
+  CONFIG,
+  ingestExpected,
+  ingestMaxAgeHours,
+  type OpsHealthConfig,
+} from './config';
 import type { Env } from './env';
 import type { ProbeResult } from './probes';
 import type { TriState } from './targets';
@@ -28,9 +35,12 @@ export interface ProbeRecord {
   mailed_state: TriState | null;
 }
 
+/** `alert` is an emergency mail, `daily` the routine digest, `digest` the weekly one. */
+export type MailKind = 'alert' | 'digest' | 'daily';
+
 export interface MailLogEntry {
   at: string;
-  kind: 'alert' | 'digest';
+  kind: MailKind;
   probes: string[];
   message_id: string;
 }
@@ -47,6 +57,7 @@ export interface AlertsDoc {
   mail_log: MailLogEntry[];
   ct_cache: Record<string, CtCacheEntry>;
   last_digest_at: string | null;
+  last_daily_digest_at?: string | null;
   last_mail_error: { at: string; detail: string } | null;
 }
 
@@ -81,6 +92,7 @@ export type DueReason = 'red' | 'still-red' | 'recovered';
 export interface DueItem {
   origin: 'probe' | 'ingest';
   id: string;
+  class: AlertClass;
   state: TriState;
   reason: DueReason;
   detail: string;
@@ -118,6 +130,7 @@ function emptyAlerts(): AlertsDoc {
     mail_log: [],
     ct_cache: {},
     last_digest_at: null,
+    last_daily_digest_at: null,
     last_mail_error: null,
   };
 }
@@ -237,6 +250,16 @@ function ingestRed(source: string, record: IngestRecord, now: number, config: Op
   return view.stale || (record.state === 'red' && ingestFresh(source, record, now, config));
 }
 
+/** Each item's state becomes its mailed state, so the same transition is not due again. */
+function stampMailed(items: DueItem[], alerts: AlertsDoc, ingest: IngestDoc, at: string): void {
+  for (const item of items) {
+    const record = item.origin === 'probe' ? alerts.probes[item.id] : ingest[item.id];
+    if (!record) continue;
+    record.mailed_state = item.state;
+    record.last_mailed_at = at;
+  }
+}
+
 export class OpsStateCore {
   private chain: Promise<unknown> = Promise.resolve();
 
@@ -313,7 +336,14 @@ export class OpsStateCore {
         this.config
       );
       if (reason)
-        out.push({ origin: 'probe', id, state: record.state, reason, detail: record.detail });
+        out.push({
+          origin: 'probe',
+          id,
+          class: alertClass(id, this.config),
+          state: record.state,
+          reason,
+          detail: record.detail,
+        });
     }
     for (const [source, record] of Object.entries(ingest)) {
       const view = ingestView(source, record, now, this.config);
@@ -330,6 +360,7 @@ export class OpsStateCore {
         out.push({
           origin: 'ingest',
           id: source,
+          class: alertClass(source, this.config),
           state: view.state,
           reason,
           detail: view.detail,
@@ -339,22 +370,13 @@ export class OpsStateCore {
   }
 
   /** Records a sent mail: each item's state becomes its mailed state, and the send is logged with its SES MessageId. */
-  markMailed(
-    items: DueItem[],
-    at: string,
-    messageId: string,
-    kind: 'alert' | 'digest'
-  ): Promise<void> {
+  markMailed(items: DueItem[], at: string, messageId: string, kind: MailKind): Promise<void> {
     return this.serial(async () => {
       const alerts = await this.alerts();
       const ingest = await this.ingestDoc();
-      for (const item of items) {
-        const record = item.origin === 'probe' ? alerts.probes[item.id] : ingest[item.id];
-        if (!record) continue;
-        record.mailed_state = item.state;
-        record.last_mailed_at = at;
-      }
+      stampMailed(items, alerts, ingest, at);
       if (kind === 'digest') alerts.last_digest_at = at;
+      else if (kind === 'daily') alerts.last_daily_digest_at = at;
       alerts.last_mail_error = null;
       alerts.mail_log = [
         ...alerts.mail_log,
@@ -362,6 +384,15 @@ export class OpsStateCore {
       ].slice(-this.config.worker.mail_log_size);
       await this.storage.put('alerts', alerts);
       await this.storage.put('ingest', ingest);
+    });
+  }
+
+  /** Marks today's daily digest done when no routine transition was due, so a routine red that turns up later the same day waits for tomorrow's digest instead of mailing at once. */
+  markDailyChecked(at: string): Promise<void> {
+    return this.serial(async () => {
+      const alerts = await this.alerts();
+      alerts.last_daily_digest_at = at;
+      await this.storage.put('alerts', alerts);
     });
   }
 
@@ -398,6 +429,10 @@ export class OpsStateCore {
 
   lastDigestAt(): Promise<string | null> {
     return this.serial(async () => (await this.alerts()).last_digest_at);
+  }
+
+  lastDailyDigestAt(): Promise<string | null> {
+    return this.serial(async () => (await this.alerts()).last_daily_digest_at ?? null);
   }
 
   /** The `/v1/status` body of D-record. */
@@ -464,13 +499,12 @@ export class OpsState extends DurableObject<Env> {
     return this.core.applyRun(input);
   }
 
-  markMailed(
-    items: DueItem[],
-    at: string,
-    messageId: string,
-    kind: 'alert' | 'digest'
-  ): Promise<void> {
+  markMailed(items: DueItem[], at: string, messageId: string, kind: MailKind): Promise<void> {
     return this.core.markMailed(items, at, messageId, kind);
+  }
+
+  markDailyChecked(at: string): Promise<void> {
+    return this.core.markDailyChecked(at);
   }
 
   recordMailError(at: string, detail: string): Promise<void> {
@@ -487,6 +521,10 @@ export class OpsState extends DurableObject<Env> {
 
   lastDigestAt(): Promise<string | null> {
     return this.core.lastDigestAt();
+  }
+
+  lastDailyDigestAt(): Promise<string | null> {
+    return this.core.lastDailyDigestAt();
   }
 
   status(at: string, withMail: boolean): Promise<StatusView> {

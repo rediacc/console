@@ -19,9 +19,13 @@ export interface OpsHealthConfig {
     mail_log_size: number;
     ct_cache_hours: number;
     ct_max_pages: number;
-    digest: { weekday_utc: number; hour_utc: number };
+    digest: { weekday_utc: number; hour_utc: number; daily_hour_utc: number };
   };
+  /** The alert class of each probe id and ingest source: `emergency` keys (an exact id or a `<prefix>*` pattern) mail at the first red pair, everything else is `routine` and waits for the daily digest. */
+  alert_classes: { emergency: string[] };
 }
+
+export type AlertClass = 'emergency' | 'routine';
 
 export const CONFIG: OpsHealthConfig = raw;
 
@@ -54,4 +58,12 @@ export function ingestExpected(
     if (key.endsWith('*') && source.startsWith(key.slice(0, -1))) return 'pattern';
   }
   return null;
+}
+
+/** The class of one probe id or ingest source under `alert_classes`: `emergency` when an exact key or a `<prefix>*` pattern covers it, else `routine`. */
+export function alertClass(id: string, config: OpsHealthConfig = CONFIG): AlertClass {
+  for (const key of config.alert_classes.emergency) {
+    if (key.endsWith('*') ? id.startsWith(key.slice(0, -1)) : key === id) return 'emergency';
+  }
+  return 'routine';
 }
