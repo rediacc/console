@@ -1,22 +1,25 @@
-## SESSION d778be9d 2026-12-02T10:59:56Z
+## SESSION d778be9d 2026-12-02T11:20:16Z
 
 ## Operator mode
-Operator present (2026-12-02). Effort high (5666abc221). Asked: full /writers-now round ed62db59 (survey agent writing /tmp/writers-now/1121-1-20261202T1059Z.md), plus analysis of the 29 generated (unpromoted) plans in QUEUE.md, offered to the operator group by group for promotion. Pricing round 49085231 (plans 106-113) already staffed.
+Operator present 2026-12-02, effort high. Full /writers-now round ed62db59 running (survey a0d7c0150261de39b writing /tmp/writers-now/1121-1-20261202T1059Z.md, now including 23 newly promoted plans). Rulings today: pricing SR1 free plan 1 user, partners exempt (ASKED 11:12Z); funnel metrics replace portal analytics (ASKED 11:15Z); production releases allowed now (first-release-checks promoted).
 
 ## Next action
-1. When the three generated-plan analysts report (genq.00/.01/.02 in ~/.cache/tmp): merge into thematic groups, ask the operator with AskUserQuestion group by group (recommended first), add chosen plans to QUEUE.md ## Promoted (feedback: an approved plan joins Promoted in the same commit), close ones marked CLOSE with evidence.
-2. When the full survey returns: PRESENT batch first, then one message with writers for every startable cluster (<=2 boxes each, leases), runners for bench/hostinger/vm as admitted, review-findings writers, the speed-up writer for the worst bottleneck; --add-many + --lease real ids.
-3. Land each report (submodules first), gc the lease, refill the slot; tick batch before ci:quick; push PR #607 after a VERIFIED vm:check.
+1. When the survey returns: PRESENT batch, then ONE message staffing every startable cluster (<=2 boxes per writer, leases), runners for bench (needs VERIFIED vm:check for LP receipts; no bench www Worker exists), VM fleet, production (authorized for first-release-checks; dry run first, record rollback + D1 bookmark), review-findings writers, the speed-up writer for the worst bottleneck. --add-many + --lease real ids.
+2. Land each report (submodules first), gc the lease, refill. Pricing CL-A2 (CC2+CC3) after CL-A1 lands; CL-C2 (PC4) next on PC files.
+3. Tick batch, then ci:quick + vm:check VERIFIED (route leg fix), push PR #607 with the no-external-quality label (#d9df7f61).
 
 ## Delegated
-- a13770944c5e8d47f (-272) pricing SR1/SR2; ac08a1984a958ffb2 (-273) pricing PC1/PC2; a4c91df44bf8d3104 (-274) operator feedback fbd7bb1d568c (AI lacks rdc advisory tools, wrong fork count); a02ee642888523bee (-271) vm:check route leg 35 fix; a7e91cc504b29c797 done? (B04 landed); mobile aaac9f462688bb780 (-207).
-- Bench runner ade19b49310d2bd21 reported blocked: LP needs VERIFIED vm:check or ASKED waiver; no bench www Worker exists (operator decision for partner-directory/public-calculator receipts).
+- a13770944c5e8d47f (-272): pricing SR1/SR2 + partner exemption + fixtures (#7d04e980).
+- a02ee642888523bee (-271): vm:check docker-route-35 repo start failure (#6b2d56a3).
+- aed67a75030a40827: resolve 21 unlanded leases (#290cd0f4).
+- a7127f61713d5ac87 (-275): review findings 20aa60b1.1, a635e2d1.1 (#70ba7443).
+- a0d7c0150261de39b: full survey (#675b5597). Mobile aaac9f462688bb780 (-207).
 
 ## Big pieces
-Review backlog: 1005 findings triaged, 679 PRESENT fixed by B01-B10 (landed 9ce9d04255 and before), 87 refused re-verdicted (refused.reverdicts.jsonl: mark them), LEAD-plans.json 17 plan findings for the lead.
+Promoted queue grew to 154 plans (22 from the generated queue + PLAN-funnel-metrics). PLAN-portal-analytics superseded (Ruling #75653e7f), still in agent/plans (move refused: open boxes need a live home).
 
 ## Owed ticks
-Pricing boxes after landing; unlock boxes LV1-5, LP-bench, LP-hostinger, F7, MH1/MH2.
+Pricing PC1 b2b07f78, PC2 50c3ce6f landed 16808db9b7 (DEPS-WAIVED). Operator feedback fbd7bb1d568c fixed cde38fec.
 
 ## Armed
 #0f42f15e rotation command (bws_env --profile rotation).
