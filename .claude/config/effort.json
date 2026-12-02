@@ -449,6 +449,9 @@
     "judge-contentless": {
       "advise": "smart"
     },
+    "judge-finished-reraise": {
+      "advise": "smart"
+    },
     "judge-status-demand": {
       "advise": "smart"
     },

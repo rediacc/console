@@ -262,3 +262,84 @@ def test_the_judges_blocked_fact_carries_the_folded_reason():
     by_id = {"bd56a02f": BLOCKER, "f0da7369": rec}
     got = facts([rec], by_id=by_id)["blocked"]["f0da7369"][0]
     assert got["note"] == INTRO
+
+
+# ---- settle_finished_reraise (R20261117.3) --------------------------------------------------------
+
+W_ITEM2 = dict(W_ITEM, id="e67fef60aa", text="W2.4 e67fef60 other contract", lease_workers=[PAST])
+OPEN_ITEM = {"id": "11112222", "state": " ", "owner": ME, "text": "W9 open work"}
+
+
+def reraise_facts(recs, by_id=None, prior=None, worktrees=None):
+    got = facts(recs, worktrees if worktrees is not None else CACHE, by_id=by_id)
+    got["prior_blocked_ask"] = prior
+    return got
+
+
+def order(text):
+    return {"verdict": "continue", "reason": "work remains", "next_action": text}
+
+
+def test_an_order_naming_only_finished_items_by_sig_or_box_token_reads_as_stop():
+    two = reraise_facts([W_ITEM, W_ITEM2])
+    # the 19:36:43 order of 2026-11-17: bare plan sigs from the items' base text
+    got = J.settle_finished_reraise(order("Start a Plan agent for ee3be061 and e67fef60"), two)
+    assert got["verdict"] == "stop"
+    assert got["next_action"] == ""
+    assert "finished in a lease" in got["reason"]
+    assert got["finished_reraise"]
+    assert J.settle_finished_reraise(order("Redo W2.3 now"), two)["verdict"] == "stop"
+    assert J.settle_finished_reraise(order("Redo #042aa19e now"), two)["verdict"] == "stop"
+
+
+def test_an_order_naming_a_finished_and_an_open_item_stays_continue():
+    got = reraise_facts([W_ITEM, OPEN_ITEM])
+    assert J.settle_finished_reraise(order("Do W2.3 and W9"), got)["verdict"] == "continue"
+    assert J.settle_finished_reraise(order("Do W9"), got)["verdict"] == "continue"
+    assert J.settle_finished_reraise(order("Do something unrelated"), got)["verdict"] == "continue"
+
+
+def test_no_finished_lease_leaves_the_order_alone():
+    got = reraise_facts([W_ITEM], worktrees={})
+    assert J.settle_finished_reraise(order("Redo W2.3"), got)["verdict"] == "continue"
+
+
+def test_a_stop_verdict_is_never_touched():
+    got = reraise_facts([W_ITEM])
+    stop = {"verdict": "stop", "reason": "r", "next_action": "Redo W2.3"}
+    assert J.settle_finished_reraise(stop, got) == stop
+
+
+def test_an_order_naming_only_blocked_items_stands_once_and_reads_as_stop_on_the_repeat():
+    by_id = {r["id"]: r for r in (BLOCKER, BLOCKED)}
+    first = J.settle_finished_reraise(
+        order("Start W2.6 now"), reraise_facts([BLOCKED], by_id=by_id, worktrees={})
+    )
+    assert first["verdict"] == "continue"
+    assert first["blocked_ask"]
+    again = J.settle_finished_reraise(
+        order("Start W2.6 now"),
+        reraise_facts([BLOCKED], by_id=by_id, prior=first["blocked_ask"], worktrees={}),
+    )
+    assert again["verdict"] == "stop"
+    assert "same open blocker" in again["reason"]
+
+
+def test_a_changed_blocker_resets_the_blocked_repeat():
+    by_id = {r["id"]: r for r in (BLOCKER, BLOCKED)}
+    first = J.settle_finished_reraise(
+        order("Start W2.6 now"), reraise_facts([BLOCKED], by_id=by_id, worktrees={})
+    )
+    moved = {**by_id, "bd56a02f": dict(BLOCKER, text="W2.3 reworked", basetext="W2.3 reworked")}
+    got = J.settle_finished_reraise(
+        order("Start W2.6 now"),
+        reraise_facts([BLOCKED], by_id=moved, prior=first["blocked_ask"], worktrees={}),
+    )
+    assert got["verdict"] == "continue"
+
+
+def test_the_stop_hook_banks_the_blocked_ask_and_queues_the_reraise():
+    body = inspect.getsource(CK._stop_judge)
+    assert "prior_blocked_ask=state_doc.get" in body
+    assert 'state_doc["judge_blocked_ask"]' in body
+    assert "judge-finished-reraise" in body

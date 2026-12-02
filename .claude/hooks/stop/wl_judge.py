@@ -1122,6 +1122,7 @@ def run_judge(
         out = settle_wait_only_continue(out)
         out = settle_status_demand(out, (facts or {}).get("tracked"))
         out = settle_closed_reraise(out, [c[0] for c in closed or ()])
+        out = settle_finished_reraise(out, facts)
         out = settle_by_effort(out, effort_level, receipt_run=receipt_run)
     return sanitize_next_action(out, receipt_run=receipt_run), None
 
@@ -1342,6 +1343,87 @@ def settle_closed_reraise(out, closed_ids):
         % (out.get("reason", ""), ", ".join("#" + r for r in sorted(refs)))
     )[:400]
     out["next_action"] = ""
+    return out
+
+
+# ---- AN ORDER FOR WORK THAT CANNOT MOVE (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.3) ---------------------
+# On 2026-11-17 the judge ordered W2.3, W2.4 and W10 four times while their work sat committed in finished writers' lease trees (19:36:43: "Start a Plan agent for ee3be061 and e67fef60"), and ordered W2.6 three times while it waited on an open blocker. The hook already measures both facts (`finished_in_lease`, `blocked`), so the order is read against them.
+_BOX_TOKEN = re.compile(
+    r"\b(?:[A-Z]{1,2}\d+(?:\.\d+)*|(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{8})\b"
+)
+
+
+def box_tokens(text):
+    """The box tokens (`W2.6`, `W10`, a plan sig such as `ee3be061`) a record's base text names, in order of appearance, without repeats."""
+    seen: list[str] = []
+    for tok in _BOX_TOKEN.findall(str(text or "")):
+        if tok not in seen:
+            seen.append(tok)
+    return seen
+
+
+def _named_items(action, box_tokens_by_id):
+    """The item ids `action` names: `#<id>`, the bare id, or a box token from the item's base text (`box_tokens_by_id`: {item id: [token]})."""
+    named = set()
+    action_tokens = set(_BOX_TOKEN.findall(action))
+    for raw_id, toks in (box_tokens_by_id or {}).items():
+        iid = str(raw_id)
+        if re.search(r"(?<![0-9a-f])%s(?![0-9a-f])" % re.escape(iid), action) or (
+            action_tokens & set(toks)
+        ):
+            named.add(iid)
+    return named
+
+
+def settle_finished_reraise(out, facts):
+    """`out` with a `continue` whose order names only items already finished in a lease read as `stop` (its text kept as `finished_reraise`, queued by wl_checks under `judge-finished-reraise`), and one that names only blocked items read as `stop` on the second identical ask while the blockers are unchanged.
+
+    The order names an item by `#<id>`, by the bare id or by a box token of the item's base text (`facts["box_tokens"]`). An order that names any other remaining item, or none, is unchanged. The first ask naming only blocked items stands and carries `blocked_ask` (a signature of the items and their blockers' state); `facts["prior_blocked_ask"]` is the signature of the stop before, which wl_checks banks."""
+    if out.get("verdict") != "continue":
+        return out
+    facts = facts or {}
+    named = _named_items(str(out.get("next_action") or ""), facts.get("box_tokens"))
+    if not named:
+        return out
+    finished = set(facts.get("finished_in_lease") or {})
+    blocked = facts.get("blocked") or {}
+    if not named <= (finished | set(blocked)):
+        return out
+    out = dict(out)
+    if named <= finished:
+        out["verdict"] = "stop"
+        out["finished_reraise"] = M.N_JUDGE_FINISHED_RERAISE % (
+            ", ".join("#" + i for i in sorted(named)),
+            str(out.get("next_action") or "")[:200],
+        )
+        out["reason"] = (
+            "%s [read as stop: the judge said continue, but its only order names item(s) finished in a lease %s]"
+            % (out.get("reason", ""), ", ".join("#" + i for i in sorted(named)))
+        )[:400]
+        out["next_action"] = ""
+        return out
+    sig = hashlib.sha1(
+        json.dumps(
+            [
+                [i, [(b.get("blocker"), b.get("state"), b.get("text")) for b in blocked.get(i, ())]]
+                for i in sorted(named & set(blocked))
+            ],
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()[:16]
+    if facts.get("prior_blocked_ask") == sig:
+        out["verdict"] = "stop"
+        out["finished_reraise"] = M.N_JUDGE_FINISHED_RERAISE % (
+            ", ".join("#" + i for i in sorted(named)),
+            str(out.get("next_action") or "")[:200],
+        )
+        out["reason"] = (
+            "%s [read as stop: the judge asked again for item(s) still blocked on the same open blocker %s]"
+            % (out.get("reason", ""), ", ".join("#" + i for i in sorted(named)))
+        )[:400]
+        out["next_action"] = ""
+        return out
+    out["blocked_ask"] = sig
     return out
 
 

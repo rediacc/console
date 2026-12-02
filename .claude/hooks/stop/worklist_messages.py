@@ -3518,6 +3518,12 @@ N_JUDGE_CONTENTLESS = (
 )
 
 # agent/plans/PLAN-stop-hook-store-status.md D5: the advisory a status-table judge continue becomes. Positionals: the reason, the next action.
+N_JUDGE_FINISHED_RERAISE = (
+    "JUDGE FINISHED RE-RAISE: the stop-gate judge ordered %s again with next action %r, but that work is "
+    "finished in a lease (or still waits on the same open blocker), so the stop was read as stop. "
+    "Land the lease with the command the hook prints, or clear the blocker. A run of these is a judge prompt defect for "
+    "agent/plans."
+)
 N_JUDGE_STATUS_DEMAND = (
     "JUDGE STATUS DEMAND: the stop-gate judge answered continue with reason %r and next action %r, "
     "which only ask for a status table the hook already renders from the store, so the stop was "
