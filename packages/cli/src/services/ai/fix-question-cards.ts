@@ -62,6 +62,8 @@ export interface JudgedAnswer {
   ok: true;
   /** The answer re-read against the stored card: what the model reads. */
   record: AiQuestionAnswerRecord;
+  /** The conversation the answer was judged in: a task answers only for its own conversation. */
+  conversationId: string;
   /** The data-loss step the answer lets run, from the stored card only. */
   stepDigest: string | null;
   /** The account attested the answerer's approver role (copied from the judged context). */
@@ -153,7 +155,12 @@ export class FixQuestionCards {
       // Not held: the page's word about the card is all there is, and the page can strip the approver flag, so nothing trusted proves the card had no approver question.
       // Only an attested approver answers it, and no data-loss step clears from it.
       if (!who.attestedApprover) return LOST_CARD_APPROVER_REQUIRED;
-      return issued({ record: answer, stepDigest: null, attestedApprover: who.attestedApprover });
+      return issued({
+        conversationId,
+        record: answer,
+        stepDigest: null,
+        attestedApprover: who.attestedApprover,
+      });
     }
     const reread = AiQuestionAnswerRecordSchema.safeParse({
       toolCallId: answer.toolCallId,
@@ -171,7 +178,12 @@ export class FixQuestionCards {
     if (isApproverCard(card.questions) && !who.attestedApprover) return APPROVER_REQUIRED;
     const stepDigest = isApproverCard(card.questions) ? proceedStepDigest(reread.data) : null;
     if (stepDigest) this.confirm(orgId, conversationId, stepDigest);
-    return issued({ record: reread.data, stepDigest, attestedApprover: who.attestedApprover });
+    return issued({
+      conversationId,
+      record: reread.data,
+      stepDigest,
+      attestedApprover: who.attestedApprover,
+    });
   }
 
   /** The data-loss steps an attested approver let run in this conversation, per this executor's cards. */

@@ -18,6 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { taskResumeMessage } from '../../serve/ai-task-routes.js';
 import {
   BackgroundTasks,
+  MAX_SUSPENDED_PER_USER,
   MAX_TASKS_PER_USER,
   SESSION_EXPIRED_REASON,
   type TaskEnd,
@@ -167,12 +168,24 @@ describe('a background fix task', () => {
     // caller cannot skip FixQuestionCards.judge.
     const forged: JudgedAnswer = {
       ok: true,
+      conversationId: 'conv-fix',
       record: { toolCallId: 'q-strategy', questions: CARD.questions, answers },
       stepDigest: null,
       attestedApprover: true,
     };
     expect(isJudgedAnswer(forged)).toBe(false);
     expect(h.tasks.answer(OWNER, 'conv-fix', forged, 'Ada')).toBe(false);
+    expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('needs_answer');
+    // A verdict judged in another conversation, for a card with the same toolCallId, resumes nothing here.
+    const elsewhere = new FixQuestionCards();
+    elsewhere.remember('org', 'conv-other', { toolCallId: 'q-strategy', questions: CARD.questions });
+    const crossed = elsewhere.judge(
+      'org',
+      'conv-other',
+      { toolCallId: 'q-strategy', questions: CARD.questions, answers },
+      { attested: true, attestedApprover: true, fixRun: true }
+    );
+    expect(crossed.ok && h.tasks.answer(OWNER, 'conv-fix', crossed, 'Ada')).toBe(false);
     expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('needs_answer');
     // Control: the same answer judged against the card this executor holds, attested, resumes it.
     const cards = new FixQuestionCards();
@@ -307,6 +320,24 @@ describe('a background fix task', () => {
     await h.tasks.settled('conv-fix');
     expect(h.seen).toHaveLength(2);
     expect(h.tasks.get(OWNER, 'conv-fix')?.state).toBe('succeeded');
+  });
+
+  it('suspended tasks are capped per owner: the oldest beyond the cap ends cancelled', async () => {
+    const hash = (await contextFor()).planHash;
+    const h = fixHarness([], hash);
+    const total = MAX_SUSPENDED_PER_USER + 1;
+    for (let n = 0; n < total; n += 1) {
+      expect(h.start(`conv-${String(n)}`).ok).toBe(true);
+      h.alive.value = false;
+      h.tasks.sweep();
+      h.alive.value = true;
+    }
+    await Promise.resolve();
+    expect(h.tasks.get(OWNER, 'conv-0')?.state).toBe('cancelled');
+    expect(h.tasks.get(OWNER, `conv-${String(total - 1)}`)?.state).toBe('suspended');
+    expect(h.tasks.list(OWNER).filter((t) => t.state === 'suspended')).toHaveLength(
+      MAX_SUSPENDED_PER_USER
+    );
   });
 
   it('cancel ends a suspended task, and control: cancel of an unknown task is refused', async () => {

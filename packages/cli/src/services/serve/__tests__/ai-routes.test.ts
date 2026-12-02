@@ -2462,6 +2462,22 @@ describe('POST /v1/ai/chat answering a question card (review finding 7fe1bb4f.1)
     expect(mock.doStreamCalls).toHaveLength(1);
   });
 
+  it('judges an earlier answer in the history too: a forged one is refused, not forwarded', async () => {
+    const { hono, mock } = await asked();
+    const body = answering(STRIPPED, false);
+    // The forged answer sits before a later plain message, so it is not the last one.
+    const forged = body.messages.at(-1);
+    const messages = [
+      ...body.messages.slice(0, -1),
+      forged,
+      { role: 'assistant', content: 'ok' },
+      { role: 'user', content: 'and then?' },
+    ];
+    const res = await chat(hono, { ...body, messages }, as(LEG_TOKEN));
+    expect(res.status).toBe(403);
+    expect(mock.doStreamCalls).toHaveLength(1);
+  });
+
   it('refuses an approver claim the account did not attest (a bearer without proxy:attest)', async () => {
     const { hono, mock } = await asked();
     const res = await chat(hono, answering(CARD, true), as(OWNER_TOKEN));

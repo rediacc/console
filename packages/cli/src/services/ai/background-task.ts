@@ -9,8 +9,9 @@
  * proposal ends the step with an `approval_required` event, and the task then waits as
  * `needs_approval` rather than running the command: only {@link BackgroundTasks.approve} runs the
  * next step, and {@link BackgroundTasks.reject} ends the task. At most {@link MAX_TASKS_PER_USER}
- * tasks are live per user (running or waiting for an approval), a third is refused, and a task
- * whose session key is gone ends `failed` with {@link SESSION_EXPIRED_REASON}.
+ * tasks are live per user (running, or waiting for an approval, an answer or an approver), a
+ * third is refused, and a task whose session key is gone ends `failed` with
+ * {@link SESSION_EXPIRED_REASON}.
  *
  * A fix task (FX4 of agent/plans/PLAN-ai-security-fixes-mobile.md, Design H2-H4) is a task
  * started by "Fix with AI" with the case id and the plan hash it works. It also pauses on a question
@@ -98,6 +99,9 @@ export interface HeldCall {
 
 /** D5: finished tasks kept per user for the result card; the oldest finished one goes first. */
 export const MAX_FINISHED_PER_USER = 20;
+
+/** Suspended fix tasks kept per user to be resumed; the oldest one beyond it ends `cancelled`. */
+export const MAX_SUSPENDED_PER_USER = 20;
 
 /** What one turn of a task is given. */
 export interface TaskStep {
@@ -254,7 +258,7 @@ export class BackgroundTasks {
    * its own leg token (`attestedApprover`, serve/auth.ts `attested`).
    */
   answer(owner: string, taskId: string, judged: JudgedAnswer, answeredBy: string): boolean {
-    if (!isJudgedAnswer(judged)) return false;
+    if (!isJudgedAnswer(judged) || judged.conversationId !== taskId) return false;
     const task = this.owned(owner, taskId);
     const { toolCallId } = judged.record;
     if (task?.state !== 'needs_answer' || task.asked?.toolCallId !== toolCallId) return false;
@@ -328,6 +332,14 @@ export class BackgroundTasks {
   private suspend(task: Task): void {
     task.state = 'suspended';
     task.reason = SESSION_EXPIRED_REASON;
+    // A suspended task counts against no live cap, so its own cap keeps the map bounded: the oldest
+    // suspended task of the owner beyond it is ended (cancelled), never kept for ever.
+    const suspended = [...this.tasks.values()].filter(
+      (t) => t.owner === task.owner && t.state === 'suspended'
+    );
+    for (const old of suspended.slice(0, Math.max(0, suspended.length - MAX_SUSPENDED_PER_USER))) {
+      this.finish(old, 'cancelled').catch(() => undefined);
+    }
   }
 
   /** True when the task is paused on the named call. */

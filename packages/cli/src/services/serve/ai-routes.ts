@@ -216,17 +216,25 @@ export function registerAiRoutes(
     const screened = screenAttestedFields(requested, attested);
     if ('refusal' in screened) return screened;
     const { body } = screened;
-    const last = body.messages.at(-1);
-    if (!last?.questionAnswer) return { body };
-    const verdict = cards.judge(principal.orgId, body.conversationId, last.questionAnswer, {
-      attested,
-      attestedApprover: attested && body.answerer?.approver === true,
-      fixRun: body.fix !== undefined,
-    });
-    if (!verdict.ok) {
-      return { status: verdict.status, refusal: { error: verdict.error, code: verdict.code } };
+    if (!body.messages.some((m) => m.questionAnswer)) return { body };
+    // Every answer in the page-supplied history is judged, not only the last: an earlier message
+    // carrying a forged answer would otherwise reach the model unjudged in the same request.
+    const messages: typeof body.messages = [];
+    for (const m of body.messages) {
+      if (!m.questionAnswer) {
+        messages.push(m);
+        continue;
+      }
+      const verdict = cards.judge(principal.orgId, body.conversationId, m.questionAnswer, {
+        attested,
+        attestedApprover: attested && body.answerer?.approver === true,
+        fixRun: body.fix !== undefined,
+      });
+      if (!verdict.ok) {
+        return { status: verdict.status, refusal: { error: verdict.error, code: verdict.code } };
+      }
+      messages.push({ ...m, questionAnswer: verdict.record });
     }
-    const messages = [...body.messages.slice(0, -1), { ...last, questionAnswer: verdict.record }];
     return { body: { ...body, messages } };
   }
 
