@@ -41,8 +41,9 @@ Live-Proof: bench, hostinger -- bench runs the account worker's ceiling, grace a
     (ticked) 2026-11-27T13:42:29Z by d778be9d: commit:5e311a7ab4; CC1 online cpu count (renet efb28a04, schema 25dabc9857); renet go test rc 0 landed, check:ci-renet-types rc 0
 - [ ] CC2 [writer] account: migration and tables per Design 2 and 4, machine-cpu.service.ts and the issuance/renewal hooks per Design 3; integration tests, controls first (renewal over the ceiling succeeds; a running repo's renewal after grace succeeds; issuance after grace refused; a missing count passes).
   Accept: `cd private/account && npx tsc --noEmit && npx vitest run tests/integration/cpu-ceiling.test.ts` rc 0
-- [ ] CC3 [writer] passes: machine-pass.service.ts and both routes per Design 4 with tests for the 4-per-machine and 3-machine limits and the paid-tier rule.
+- [x] CC3 [writer] passes: machine-pass.service.ts and both routes per Design 4 with tests for the 4-per-machine and 3-machine limits and the paid-tier rule.
   Accept: `cd private/account && npx vitest run tests/integration/cpu-ceiling.test.ts` rc 0
+    (ticked) 2026-12-02T12:07:35Z by d778be9d: writer TICK done: landed private/account@077de26b; commit:0182ee1b9c15 private/account/drizzle/0166_machine_cpu.sql:1
 - [ ] CC4 [writer] CLI and portal: the activate-repo body field, the Design 5 messages, English first and the other locales through the i18n pipeline.
   Accept: `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0, `cd private/account/web && npx tsc --noEmit` rc 0 and `npm run check:ci-i18n-completeness` rc 0
 - [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after CC2 and CC3 land.

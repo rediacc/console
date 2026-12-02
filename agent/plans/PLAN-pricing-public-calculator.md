@@ -47,8 +47,9 @@ Live-Proof: bench -- the public pricing routes run on the account worker and the
   Accept: `cd private/account && npx vitest run tests/pricing` rc 0
 - [ ] PC3 [writer] Routes, table, PDF and lead routing per Design 3; tests, controls first (no consent never shares a lead; the quote response carries no partner field; a quote's catalog version is pinned).
   Accept: `cd private/account && npx vitest run tests/integration/pricing-public.test.ts` rc 0
-- [ ] PC4 [writer] Partner fixes per Design 4 with tests on the proposal sections and payload.
+- [x] PC4 [writer] Partner fixes per Design 4 with tests on the proposal sections and payload.
   Accept: `cd private/account && npx vitest run tests/pricing` rc 0 and `cd private/account/web && npx tsc --noEmit` rc 0
+    (ticked) 2026-12-02T12:07:27Z by d778be9d: writer TICK done: landed private/account@1e5f7248; commit:af41a32a3d93 private/account/src/dto/partner-offers.dto.ts:1
 - [ ] PC5 [writer] www per Design 5, English first, then the locale pipeline; check-pricing-consistency (PM4) green on the result.
   Accept: `npm run build -w @rediacc/www` rc 0, `npx tsx scripts/gates/check-pricing-consistency.ts` rc 0 and `npm run check:ci-i18n-completeness` rc 0
 - [ ] LP-bench [live] Deploy the branch's account and www workers to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after PC1-PC5 land.
