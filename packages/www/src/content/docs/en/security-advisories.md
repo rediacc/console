@@ -33,7 +33,7 @@ The **Security advisories** card in the settings controls what a user receives:
 
 A broadcast is an advisory Rediacc sends to every team because affectedness is unknown until checked. The default recipients are the owner and the team admins, and each user can opt out. Teams with stack labels also receive the advisories that match their labels. See [Agentic Operations](/en/docs/agentic-operations#stack-labels).
 
-Browser alerts deliver the notice. The browser shows a system notification even when the tab is closed, for example "Approval needed for nginx fix on shop", and nothing of the repository's data is in the alert. See [Mobile App](/en/docs/mobile-app).
+Browser alerts deliver the notice. The browser shows a system notification even when the tab is closed, for example "Approval needed", and nothing of the repository's data is in the alert. See [Mobile App](/en/docs/mobile-app).
 
 ## The Case Board
 

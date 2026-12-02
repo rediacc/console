@@ -35,7 +35,7 @@ Ayarlardaki **Güvenlik bültenleri** kartı, bir kullanıcının ne alacağın�
 
 Yayın, etkilenme kontrol edilene kadar bilinmediği için Rediacc'in her ekibe gönderdiği bültendir. Varsayılan alıcılar sahip ve ekip yöneticileridir; her kullanıcı vazgeçebilir. Yığın etiketi olan ekipler, etiketlerine uyan bültenleri de alır. Bkz. [Ajan Tabanlı Operasyonlar](/tr/docs/agentic-operations#stack-labels).
 
-Bildirimi tarayıcı uyarıları iletir. Tarayıcı, sekme kapalıyken bile bir sistem bildirimi gösterir; örneğin "shop üzerinde nginx düzeltmesi için onay gerekli". Uyarıda deponun verilerinden hiçbir şey yoktur. Bkz. [Mobil Uygulama](/tr/docs/mobile-app).
+Bildirimi tarayıcı uyarıları iletir. Tarayıcı, sekme kapalıyken bile bir sistem bildirimi gösterir; örneğin "nginx düzeltmesi için onay gerekli". Uyarıda deponun verilerinden hiçbir şey yoktur. Bkz. [Mobil Uygulama](/tr/docs/mobile-app).
 
 ## Vaka Panosu
 

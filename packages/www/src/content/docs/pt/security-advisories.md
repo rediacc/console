@@ -35,7 +35,7 @@ O cartão **Avisos de segurança** nas definições controla o que um utilizador
 
 Uma difusão é um aviso que a Rediacc envia a todas as equipas porque o impacto só é conhecido depois de verificado. Os destinatários predefinidos são o proprietário e os administradores da equipa, e cada utilizador pode optar por não receber. As equipas com etiquetas de stack recebem também os avisos que correspondem às suas etiquetas. Consulte [Operações agênticas](/pt/docs/agentic-operations#stack-labels).
 
-Os alertas do navegador entregam o aviso. O navegador mostra uma notificação do sistema mesmo com o separador fechado, por exemplo «Aprovação necessária para a correção do nginx em shop», e o alerta não contém nada dos dados do repositório. Consulte [Aplicação móvel](/pt/docs/mobile-app).
+Os alertas do navegador entregam o aviso. O navegador mostra uma notificação do sistema mesmo com o separador fechado, por exemplo «Aprovação necessária para a correção do nginx», e o alerta não contém nada dos dados do repositório. Consulte [Aplicação móvel](/pt/docs/mobile-app).
 
 ## O quadro de casos
 

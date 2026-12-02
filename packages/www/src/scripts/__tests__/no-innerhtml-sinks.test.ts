@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
  * `require-trusted-types-for 'script'` without a policy for its own code.
  */
 const SRC = join(__dirname, '..', '..');
-const SINK = /\.(?:innerHTML|outerHTML)\s*(?:\+?=)(?!=)|\.insertAdjacentHTML\s*\(/;
+const SINK =
+  /(?:\.|\[\s*['"`])(?:innerHTML|outerHTML)(?:['"`]\s*\])?\s*(?:\+?=)(?!=)|(?:\.|\[\s*['"`])insertAdjacentHTML(?:['"`]\s*\])?\s*\(/;
 
 const COMMENT = /^\s*(?:\/\/|\*|\/\*)/;
 
@@ -26,7 +27,7 @@ function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return entry.name === '__tests__' ? [] : sources(path);
-    return /\.(?:ts|tsx|astro)$/.test(entry.name) ? [path] : [];
+    return /\.(?:[cm]?[jt]s|[jt]sx|astro)$/.test(entry.name) ? [path] : [];
   });
 }
 
@@ -36,6 +37,9 @@ describe('HTML sinks in the www sources', () => {
     expect(SINK.test('el.innerHTML += x')).toBe(true);
     expect(SINK.test('el.outerHTML = x')).toBe(true);
     expect(SINK.test("el.insertAdjacentHTML('beforeend', x)")).toBe(true);
+    expect(SINK.test("el['innerHTML'] = x")).toBe(true);
+    expect(SINK.test('el["outerHTML"] += x')).toBe(true);
+    expect(SINK.test("el['insertAdjacentHTML']('beforeend', x)")).toBe(true);
     expect(SINK.test('el.replaceChildren()')).toBe(false);
     expect(SINK.test('if (a.innerHTML === b) {}')).toBe(false);
   });

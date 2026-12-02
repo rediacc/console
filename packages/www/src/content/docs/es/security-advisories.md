@@ -35,7 +35,7 @@ La tarjeta **Avisos de seguridad** de los ajustes controla lo que recibe un usua
 
 Una difusión es un aviso que Rediacc envía a todos los equipos porque la afectación se desconoce hasta comprobarla. Los destinatarios predeterminados son el propietario y los administradores del equipo, y cada usuario puede darse de baja. Los equipos con etiquetas de stack también reciben los avisos que coinciden con sus etiquetas. Consulte [Operaciones agénticas](/es/docs/agentic-operations#stack-labels).
 
-Las alertas del navegador entregan el aviso. El navegador muestra una notificación del sistema aunque la pestaña esté cerrada, por ejemplo «Se necesita aprobación para la corrección de nginx en shop», y la alerta no contiene nada de los datos del repositorio. Consulte [Aplicación móvil](/es/docs/mobile-app).
+Las alertas del navegador entregan el aviso. El navegador muestra una notificación del sistema aunque la pestaña esté cerrada, por ejemplo «Se necesita aprobación para la corrección de nginx», y la alerta no contiene nada de los datos del repositorio. Consulte [Aplicación móvil](/es/docs/mobile-app).
 
 ## El tablero de casos
 
