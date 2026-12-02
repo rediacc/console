@@ -678,32 +678,75 @@ def _running(event):
     ]
 
 
-def shell_waiters(running, metas, now=None, start=None):
+def shell_waiters(running, metas, now=None, start=None, lead=None, work=None):
     """{agent id: shell id} for every LIVE shell waiter: the `armed_waiters` minus each agent `wl_stuckshell` calls stuck.
 
     A waiter whose final report is already captured, or whose shell has run past `wl_stuckshell.STUCK_SHELL_MIN`, is stuck and not live (agent/plans/PLAN-writers-now-cadence.md WN4): on 2026-11-23 writer a7f511c739e4aa739 reported a final TICK block and still counted live for hours behind its own narrow-CI shell. `start` is the project start the report store is found from; with None only the runtime bound applies.
+
+    The runtime bound spares two kinds of waiter (R20261202.1). A shell with a working descendant (`wl_stuckshell.shell_work`, the same reading as the stuck-shell block's TaskStop exemption): a 3-hour sha256 verify is work, not a hang. A waiter the harness itself reported as `is waiting on its own background work` in the lead transcript `lead`: it holds a Monitor, which has no process of its own to look for. `work` is the seam a test plants, `work({shell ids}) -> {shell id: command}`.
     """
     import wl_stuckshell as S
 
-    out = armed_waiters(running, metas, now)
+    said = waiting_notices(lead)
+    out = armed_waiters(running, metas, now, lead=lead, said=said)
     if out:
         entries = S.report_entries(start)
-        for aid in S.classify(out, metas, entries, now):
+        harness = {out[aid] for aid in said if aid in out}
+        busy: dict[str, Any] = {}
+
+        def live(sid):
+            if sid in harness:
+                return True
+            if not busy:
+                try:
+                    busy.update((work or S.shell_work)(set(out.values())) or {})
+                except Exception:
+                    busy["__failed__"] = ""
+            return sid in busy
+
+        for aid in S.classify(out, metas, entries, now, live=live):
             out.pop(aid)
     return out
 
 
-def armed_waiters(running, metas, now=None):
+# The harness's own notice that an agent ended its turn with background work still running (R20261202.1): `<summary>Agent "<name>" is waiting on its own background work</summary>` inside a `<task-notification>` whose `<task-id>` is the agent id. A later notice for the same agent with any other summary (completed, failed) supersedes it.
+_NOTICE = re.compile(rb"<task-id>([A-Za-z0-9_-]+)</task-id>.{0,600}?<summary>(.*?)</summary>")
+_NOTICE_WAITING = b"is waiting on its own background work"
+NOTICE_TAIL_BYTES = 16 * 1024 * 1024
+
+
+def waiting_notices(lead):
+    """The agent ids whose NEWEST `<task-notification>` in the lead transcript `lead` says `is waiting on its own background work`, read from the last NOTICE_TAIL_BYTES of it. An unreadable or absent transcript answers an empty set."""
+    if not lead:
+        return set()
+    try:
+        with open(lead, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            fh.seek(max(0, fh.tell() - NOTICE_TAIL_BYTES))
+            data = fh.read()
+    except (OSError, TypeError):
+        return set()
+    state: dict[bytes, bool] = {}
+    for m in _NOTICE.finditer(data):
+        state[m.group(1)] = _NOTICE_WAITING in m.group(2)
+    return {k.decode() for k, waiting in state.items() if waiting}
+
+
+def armed_waiters(running, metas, now=None, lead=None, said=None):
     """{agent id: shell id} for every agent the event does NOT list as running whose own transcript launched a shell that still runs.
 
-    An agent that armed a background command and ended its turn is WAITING, not finished: the harness resumes it when that shell exits, yet the event reports the agent itself as completed. Its launch leaves `"backgroundTaskId":"<id>"` in the agent's transcript, and that is the only link between the two, since the event's shell rows carry no owner. Stuck waiters are included; `shell_waiters` is the live subset.
+    An agent that armed a background command and ended its turn is WAITING, not finished: the harness resumes it when that shell exits, yet the event reports the agent itself as completed. Its launch leaves `"backgroundTaskId":"<id>"` (a Bash call) or `"taskId":"<id>"` (a Monitor) in the agent's transcript, and that is the only link between the two, since the event's shell rows carry no owner. Stuck waiters are included; `shell_waiters` is the live subset.
+
+    An agent the lead transcript's newest notice calls `waiting on its own background work` (`said`, or read from `lead`) is a waiter too while its transcript moved within WAIT_HORIZON_MIN and it still holds an armed task whose stream has not ended, listed by the event or not (R20261202.1).
     """
     listed = {str(b.get("id") or "") for b in running if b.get("type") == "subagent"}
     shell_ids = [
         str(b.get("id") or "") for b in running if b.get("type") == "shell" and b.get("id")
     ]
     out: dict[Any, Any] = {}
-    if not shell_ids:
+    if said is None:
+        said = waiting_notices(lead)
+    if not shell_ids and not said:
         return out
     now = time.time() if now is None else now
     for aid, m in metas.items():
@@ -719,10 +762,13 @@ def armed_waiters(running, metas, now=None):
             if sid in armed:
                 out[aid] = sid
                 break
+        else:
+            if aid in said and armed:
+                out[aid] = armed[-1]
     return out
 
 
-_ARMED = re.compile(rb'"backgroundTaskId":"([A-Za-z0-9_-]+)"')
+_ARMED = re.compile(rb'"(?:backgroundTaskId|taskId)":"([A-Za-z0-9_-]+)"')
 
 
 def armed_shells(jsonl):
@@ -838,7 +884,7 @@ def roster(
     running = _running(event)
     shells = {str(b.get("id") or ""): b for b in running if b.get("type") == "shell"}
     workflows = {str(b.get("id") or ""): b for b in running if b.get("type") == "workflow"}
-    waiters = shell_waiters(running, metas, now, start)
+    waiters = shell_waiters(running, metas, now, start, lead=event.get("transcript_path"))
     running = running + [{"id": aid, "type": "subagent", "status": "running"} for aid in waiters]
 
     # LIVE: the harness lists it AND its transcript is not proven finished. The `--reap` list is not consulted: a reaped id whose transcript is not proven finished is still a live writer, and one that is proven finished is excluded here anyway.
@@ -1954,7 +2000,9 @@ def live_writer_paths(cwd, session_id, event, now=None, fold=None):
         kids = children_map(metas)
         running = _running(event or {})
         start = C.project_start({"cwd": cwd})
-        waiters = shell_waiters(running, metas, now, start)
+        waiters = shell_waiters(
+            running, metas, now, start, lead=(event or {}).get("transcript_path")
+        )
         listed = {str(b.get("id") or "") for b in running if b.get("type") == "subagent"} | set(
             waiters
         )
@@ -2088,7 +2136,7 @@ def live_estimate(cwd, session_id, now=None):
         for b in _running(doc):
             if b.get("type") == "subagent" and b.get("id"):
                 types[str(b["id"])] = str(b.get("agent_type") or "")
-        waiters = shell_waiters(_running(doc), metas, now, start)
+        waiters = shell_waiters(_running(doc), metas, now, start, lead=doc.get("transcript_path"))
         for aid in waiters:
             types.setdefault(aid, metas[aid]["type"])
     except (OSError, ValueError, AttributeError, TypeError):

@@ -13,6 +13,9 @@ import time
 
 from rediacc_hooks.tests import wlfix
 
+R = wlfix.import_wl("wl_roster")
+SS = wlfix.import_wl("wl_stuckshell")
+
 SAID_THING = "answer\n\n## Remaining\n- #7 thing (pending)"
 SAID_DONE = "all done, nothing outstanding"
 
@@ -411,3 +414,113 @@ def test_163f_a_stale_stream_with_a_verified_alive_process_is_not_called_stuck(w
     label = "163f CONTROL: with the process dead the same worker is called out as stuck"
     assert_in(dead, "<- POSSIBLY STUCK", label)
     wl.check_quiet("VERIFIED ALIVE", label, result=dead)
+
+
+# ---- R20261202.1: a waiter with live work, a Monitor launch and the harness's own waiting notice ----
+
+LAUNCH_AT = "2026-12-02T10:00:00Z"
+CF_RETIRE = "python3 -m rediacc_ci.housekeeping.cf_retire archive"
+WAITING = 'Agent "x" is waiting on its own background work'
+
+
+def _agent(tmp_path, aid: str, lines: list, name: str = "t.jsonl"):
+    path = tmp_path / aid / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(json.dumps(x, separators=(",", ":")) for x in lines) + "\n")
+    return path
+
+
+def _shell_waiter(tmp_path, aid="aw1", sid="bshell01"):
+    path = _agent(tmp_path, aid, [{"timestamp": LAUNCH_AT, "backgroundTaskId": sid}])
+    return {aid: {"jsonl": path, "type": "general-purpose"}}, [{"type": "shell", "id": sid}]
+
+
+def test_r1_a_runtime_stuck_waiter_with_live_work_stays_a_waiter(tmp_path) -> None:
+    metas, running = _shell_waiter(tmp_path)
+    now = R._epoch(LAUNCH_AT) + 60 * 60
+    got = R.shell_waiters(running, metas, now, work=lambda _ids: {"bshell01": CF_RETIRE})
+    assert got == {"aw1": "bshell01"}
+
+
+def test_r1_control_the_same_shell_with_only_a_sleep_under_it_is_stuck(tmp_path) -> None:
+    metas, running = _shell_waiter(tmp_path)
+    now = R._epoch(LAUNCH_AT) + 60 * 60
+    assert R.shell_waiters(running, metas, now, work=lambda _ids: {}) == {}
+
+
+def test_r1_classify_keeps_a_live_runtime_waiter_and_still_drops_a_captured_report(
+    tmp_path,
+) -> None:
+    metas, _running = _shell_waiter(tmp_path)
+    now = R._epoch(LAUNCH_AT) + 60 * 60
+    assert SS.classify({"aw1": "bshell01"}, metas, [], now, live=lambda _sid: True) == {}
+    assert "aw1" in SS.classify({"aw1": "bshell01"}, metas, [], now, live=lambda _sid: False)
+    assert "aw1" in SS.classify({"aw1": "bshell01"}, metas, [], now)
+
+
+def _monitor_agent(tmp_path, aid="am1", sid="bd1e8o2cc", notified=False):
+    lines = [{"timestamp": LAUNCH_AT, "toolUseResult": {"taskId": sid}}]
+    if notified:
+        lines.append({"timestamp": LAUNCH_AT, "content": "<task-id>%s</task-id>" % sid})
+    return {aid: {"jsonl": _agent(tmp_path, aid, lines), "type": "general-purpose"}}
+
+
+def test_r1_a_monitor_taskid_launch_with_no_notification_is_a_waiter(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    got = R.armed_waiters([{"type": "shell", "id": "bd1e8o2cc"}], metas, time.time())
+    assert got == {"am1": "bd1e8o2cc"}
+
+
+def test_r1_control_the_same_launch_followed_by_its_notification_is_not(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path, notified=True)
+    assert R.armed_waiters([{"type": "shell", "id": "bd1e8o2cc"}], metas, time.time()) == {}
+
+
+def _lead(tmp_path, summaries: list):
+    recs = [
+        {
+            "type": "queue-operation",
+            "content": "<task-notification>\n<task-id>%s</task-id>\n<summary>%s</summary>\n</task-notification>"
+            % (aid, text),
+        }
+        for aid, text in summaries
+    ]
+    return _agent(tmp_path, "lead", recs)
+
+
+def test_r1_a_waiting_notice_with_an_armed_task_counts_as_a_waiter(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    lead = _lead(tmp_path, [("am1", WAITING)])
+    got = R.armed_waiters([], metas, time.time(), lead=lead)
+    assert got == {"am1": "bd1e8o2cc"}
+
+
+def test_r1_control_no_notice_means_no_waiter_when_the_event_lists_no_shell(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    assert R.armed_waiters([], metas, time.time(), lead=_lead(tmp_path, [])) == {}
+
+
+def test_r1_control_a_later_completed_notice_ends_the_waiting(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    lead = _lead(tmp_path, [("am1", WAITING), ("am1", 'Agent "x" completed')])
+    assert R.armed_waiters([], metas, time.time(), lead=lead) == {}
+
+
+def test_r1_control_a_waiting_notice_with_an_ended_stream_is_not_a_waiter(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path, notified=True)
+    lead = _lead(tmp_path, [("am1", WAITING)])
+    assert R.armed_waiters([], metas, time.time(), lead=lead) == {}
+
+
+def test_r1_control_a_waiting_notice_for_an_agent_quiet_past_the_horizon_is_not(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    lead = _lead(tmp_path, [("am1", WAITING)])
+    later = time.time() + (R.WAIT_HORIZON_MIN + 5) * 60
+    assert R.armed_waiters([], metas, later, lead=lead) == {}
+
+
+def test_r1_a_notice_waiter_is_not_stuck_by_the_runtime_bound(tmp_path) -> None:
+    metas = _monitor_agent(tmp_path)
+    lead = _lead(tmp_path, [("am1", WAITING)])
+    got = R.shell_waiters([], metas, time.time() + 90 * 60, lead=lead, work=lambda _ids: {})
+    assert got == {"am1": "bd1e8o2cc"}

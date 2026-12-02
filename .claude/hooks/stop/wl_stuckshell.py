@@ -29,14 +29,14 @@ def launched_at(jsonl, sid):
     """Epoch seconds of the newest transcript record carrying `"backgroundTaskId":"<sid>"`, or None when the transcript cannot be read or no such record carries a parseable `timestamp`."""
     import wl_roster as R
 
-    needle = ('"backgroundTaskId":"%s"' % sid).encode()
+    needles = (('"backgroundTaskId":"%s"' % sid).encode(), ('"taskId":"%s"' % sid).encode())
     try:
         data = pathlib.Path(jsonl).read_bytes()
     except (OSError, TypeError):
         return None
     at = None
     for line in data.splitlines():
-        if needle not in line:
+        if not any(n in line for n in needles):
             continue
         try:
             rec = json.loads(line)
@@ -86,8 +86,10 @@ def final_report(entries, aid, since):
     return newest if newest is not None and is_final(newest) else None
 
 
-def classify(waiters, metas, entries, now=None):
+def classify(waiters, metas, entries, now=None, live=None):
     """{agent id: row} for each stuck agent among `waiters` ({agent id: shell id}).
+
+    `live(shell id)` (R20261202.1) is a predicate for a shell that is doing work or is owned by a harness-reported wait: it spares a waiter from the runtime test only, never from the report test.
 
     Each row carries `shell`, `reason` ("report" or "runtime"), `report` (the report id, or ""), and `age_min` (the shell's runtime in minutes, or None when its launch time is unreadable). `entries` is the report index (`wl_report.read_index`), or None when it could not be read, which leaves only the runtime test."""
     now = time.time() if now is None else now
@@ -101,7 +103,7 @@ def classify(waiters, metas, entries, now=None):
         )
         if rep is not None:
             out[aid] = {"shell": sid, "reason": "report", "report": str(rep["id"]), "age_min": age}
-        elif age is not None and age > STUCK_SHELL_MIN:
+        elif age is not None and age > STUCK_SHELL_MIN and not (live is not None and live(sid)):
             out[aid] = {"shell": sid, "reason": "runtime", "report": "", "age_min": age}
     return out
 
