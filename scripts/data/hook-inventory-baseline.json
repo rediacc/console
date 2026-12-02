@@ -13,6 +13,7 @@
   ".claude/rediacc_hooks/guards/_backup_push.py",
   ".claude/rediacc_hooks/guards/_deploy_rows.py",
   ".claude/rediacc_hooks/guards/_edit_suite.py",
+  ".claude/rediacc_hooks/guards/_git_target.py",
   ".claude/rediacc_hooks/guards/_harness.py",
   ".claude/rediacc_hooks/guards/_hookpath.py",
   ".claude/rediacc_hooks/guards/_live_proof_ledger_suite.py",

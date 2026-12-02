@@ -1107,7 +1107,6 @@ def _run_write(run, cmd, cwd):
         return "dd of= the release clone"
     if name == "git":
         globals_, verb, _rest = commit_policy.git_split(argv)
-        # The `-C` options chain, and `--git-dir`/`--work-tree` move git into the clone as well (`_git_target`).
         places = [_git_target.chain(globals_) or ".", *_git_target.redirects(globals_)]
         if verb and verb not in GIT_READ and any(_in_release(p, where, base) for p in places):
             return "git %s inside the release clone" % verb
