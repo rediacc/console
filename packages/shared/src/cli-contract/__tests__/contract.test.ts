@@ -300,6 +300,7 @@ describe('CLI contract', () => {
       'repo migrate --strategy=auto|physical|shared',
       'repo policy set --auto-grow=true|false',
       'repo policy set --auto-trim=true|false',
+      'repo policy set --egress-shells=bound|exempt',
       'repo pull --strategy=auto|physical|shared',
       'repo push --strategy=auto|physical|shared',
       'repo secret set --mode=env|file',
