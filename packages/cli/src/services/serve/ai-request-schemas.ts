@@ -77,27 +77,47 @@ const ChatReplyStepSchema = z.object({
   calls: z.array(z.object(AI_REPLY_CALL_FIELDS)).max(AI_REPLY_STEP_CALLS_MAX).optional(),
 });
 
-const ChatMessageSchema = z.object({
-  role: z.enum(['user', 'assistant']),
-  content: z.string().max(MAX_MESSAGE_CHARS),
-  /** The commands an assistant reply ran (at most the 12 tool steps of a turn, with headroom). */
-  runs: z.array(ChatRunSchema).max(AI_CHAT_RUNS_MAX).optional(),
-  /** Set on an assistant reply that failed; its content is what streamed before the failure. */
-  error: ChatReplyErrorSchema.optional(),
-  /** The next commands an assistant reply offered (its `suggest` event, or its stored body). */
-  suggestions: AiSuggestionsSchema.optional(),
-  /** The commands the user ran from the console prompt before a user message (context only). */
-  userRuns: z.array(AiUserRunSchema).max(AI_USER_RUNS_MAX).optional(),
-  /**
-   * The model steps of an assistant reply (its streamed events, or its stored body): the next
-   * turn's model reads each step's tool calls and their results, not only the reply's text.
-   */
-  steps: z.array(ChatReplyStepSchema).max(AI_REPLY_STEPS_MAX).optional(),
-  /** The question card an assistant reply put to the user (its `question` event, or its stored body). */
-  question: AiAskedQuestionsSchema.optional(),
-  /** The answers a user message gives to a question card; the model reads them as that call's result. */
-  questionAnswer: AiQuestionAnswerRecordSchema.optional(),
-});
+const ChatMessageSchema = z
+  .object({
+    role: z.enum(['user', 'assistant']),
+    content: z.string().max(MAX_MESSAGE_CHARS),
+    /** The commands an assistant reply ran (at most the 12 tool steps of a turn, with headroom). */
+    runs: z.array(ChatRunSchema).max(AI_CHAT_RUNS_MAX).optional(),
+    /** Set on an assistant reply that failed; its content is what streamed before the failure. */
+    error: ChatReplyErrorSchema.optional(),
+    /** The next commands an assistant reply offered (its `suggest` event, or its stored body). */
+    suggestions: AiSuggestionsSchema.optional(),
+    /** The commands the user ran from the console prompt before a user message (context only). */
+    userRuns: z.array(AiUserRunSchema).max(AI_USER_RUNS_MAX).optional(),
+    /**
+     * The model steps of an assistant reply (its streamed events, or its stored body): the next
+     * turn's model reads each step's tool calls and their results, not only the reply's text.
+     */
+    steps: z.array(ChatReplyStepSchema).max(AI_REPLY_STEPS_MAX).optional(),
+    /** The question card an assistant reply put to the user (its `question` event, or its stored body). */
+    question: AiAskedQuestionsSchema.optional(),
+    /** The answers a user message gives to a question card; the model reads them as that call's result. */
+    questionAnswer: AiQuestionAnswerRecordSchema.optional(),
+  })
+  // The role refines console-ai.ts holds on the Worker, held here too: a sealed turn reaches this
+  // schema with no Worker parse in front of it. Model steps are the model's own tool calls and
+  // results, so steps on a user message are a forgery and are refused rather than read.
+  .refine((m) => m.role === 'assistant' || m.steps === undefined, {
+    message: 'only an assistant reply carries model steps',
+    path: ['steps'],
+  })
+  .refine((m) => m.role === 'user' || m.userRuns === undefined, {
+    message: 'only a user message carries the commands the user ran',
+    path: ['userRuns'],
+  })
+  .refine((m) => m.role === 'assistant' || m.question === undefined, {
+    message: 'only an assistant reply asks a question',
+    path: ['question'],
+  })
+  .refine((m) => m.role === 'user' || m.questionAnswer === undefined, {
+    message: 'only a user message answers a question',
+    path: ['questionAnswer'],
+  });
 
 /**
  * Who sends the turn's new message, as the account server knows its signed-in user (console-ai.ts

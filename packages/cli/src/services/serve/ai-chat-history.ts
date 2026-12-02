@@ -119,11 +119,20 @@ function laterCallIds(body: {
   const out: Set<string>[] = [];
   for (let index = body.messages.length - 1; index >= 0; index--) {
     out[index] = new Set(seen);
-    for (const step of body.messages[index]?.steps ?? []) {
+    for (const step of stepsOf(body.messages[index])) {
       for (const call of step.calls ?? []) seen.add(call.toolCallId);
     }
   }
   return out;
+}
+
+/**
+ * A message's model steps, read only off an assistant reply. The request schema refuses steps on a
+ * user message; this holds the same line where the history is rebuilt, so a user message's steps
+ * never replay as the model's own tool calls and results.
+ */
+function stepsOf(m: ChatRequestMessage | undefined): NonNullable<ChatRequestMessage['steps']> {
+  return m?.role === 'assistant' ? (m.steps ?? []) : [];
 }
 
 /** The UI card tools, whose calls the model read answered with ui-tools.ts `SHOWN`. */
@@ -158,13 +167,14 @@ function stepMessagesOf(
   answered: ReadonlySet<string>,
   callsLater: ReadonlySet<string>
 ): ModelMessage[] | undefined {
-  if (!stepsCall(m.steps)) return undefined;
+  const steps = stepsOf(m);
+  if (!stepsCall(steps)) return undefined;
   const summaries = new Map(
     (m.runs ?? []).flatMap((run) => (run.summary ? [[run.toolCallId, run.summary] as const] : []))
   );
   const out: ModelMessage[] = [];
   let offset = 0;
-  for (const step of m.steps ?? []) {
+  for (const step of steps) {
     const chars = step.textChars ?? 0;
     const text = m.content.slice(offset, offset + chars).trim();
     offset += chars;
