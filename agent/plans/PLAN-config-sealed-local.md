@@ -117,9 +117,10 @@ English source wording follows the prose style: no first or second person. Examp
   - a legacy 100k blob decrypts, and the same blob read as v2 fails;
   - with Windows mocked through the existing `vi.mock('node:child_process')` PowerShell fake from secure-storage.dpapi-timeout.test.ts, 50 field reads produce exactly 1 Unprotect spawn, and the control with the cache cleared produces 2;
   - the DEVICE_LOCAL-vs-encryptAtRest invariant fails when a fixture adds an offending pointer.
-- [ ] W6 [writer] i18n, model sonnet. Every key listed above, in all 13 cli.json files, translated.
+- [x] W6 [writer] i18n, model sonnet. Every key listed above, in all 13 cli.json files, translated.
   Owns: packages/cli/src/i18n/locales/*/cli.json
   Accept: `npm run check:ci-i18n-completeness` and `npm run check:ci-i18n-cross-locale-core` rc 0
+    (ticked) 2026-12-02T12:09:48Z by d778be9d: writer TICK done: landed 55b1daf06efd; commit:55b1daf06efd packages/cli/src/i18n/locales/.translation-hashes.json:1 gate:check:ci-i18n-completeness gate:check:ci-i18n-cross-locale-core
 - [ ] W7 [writer] Docs, model sonnet.
   - DESIGN-CONFIG-STORAGE.md: :70, :171 (add the Secret Service row and the D5/D7 behavior), :619. Add a section "Sealed local cache" covering modes, key source, key loss, file-store refusal and token files.
   - docs/environment-variables.md: `REDIACC_SECRET_STORE` now also controls the sealing refusal.
@@ -159,7 +160,7 @@ English source wording follows the prose style: no first or second person. Examp
     (ticked) 2026-11-27T13:42:08Z by d778be9d: commit:08f2a701b1; W4 token sealing; cli vitest src/adapters src/services/account rc 0 landed
 
 ### Wave 3
-- [ ] W3 [writer] Remote lifecycle, model opus. D7 recovery handler (pull, `discardSealed` write, new key, old key deleted, one notice, offline message) and D10 disable, unlink, enable and delete.
+- [x] W3 [writer] Remote lifecycle, model opus. D7 recovery handler (pull, `discardSealed` write, new key, old key deleted, one notice, offline message) and D10 disable, unlink, enable and delete.
   Owns: packages/cli/src/services/config/seal-recovery.ts, packages/cli/src/services/config/remote-cache.ts, packages/cli/src/commands/config-remote.ts, packages/cli/src/commands/config-remote-unlink.ts, packages/cli/src/commands/config-remote-enable.ts, packages/cli/src/services/config/__tests__/seal-recovery.test.ts
   Accept: vitest rc 0. Controls:
   - with the key deleted, online: one notice line, a new `keyringId`, the secret readable;
@@ -168,13 +169,15 @@ English source wording follows the prose style: no first or second person. Examp
   - a stacked config after key loss keeps its kdf salt.
   The existing config-remote-disable*.test.ts pass.
   After: W2, W4
-- [ ] W5 [writer] Commands, model sonnet. `config master-password set|change|remove` (prompt, `--password-file`, `-` for stdin), `config seal status|on|off`, `init --master-password-file`, the `encrypted` column, then contract regen.
+    (ticked) 2026-12-02T12:09:50Z by d778be9d: writer TICK done: landed a3e2b7c67a5a; commit:a3e2b7c67a5a packages/cli/src/adapters/config-field-crypto.ts:1
+- [x] W5 [writer] Commands, model sonnet. `config master-password set|change|remove` (prompt, `--password-file`, `-` for stdin), `config seal status|on|off`, `init --master-password-file`, the `encrypted` column, then contract regen.
   Owns: packages/cli/src/commands/config.ts, packages/cli/src/commands/config-master-password.ts, packages/cli/src/commands/config-seal.ts, packages/cli/scripts/lib/option-classification.ts, packages/shared/src/cli-contract/data/contract.generated.ts, packages/cli/src/commands/__tests__/config-master-password.test.ts, packages/cli/src/commands/__tests__/config-seal.test.ts
   Accept: vitest rc 0, plus `npm run generate:cli-contract -w packages/cli` with no diff afterwards, plus `npm run check:ci-cli-contract` and `npm run check:ci-i18n-cli-key-usage` rc 0. Controls:
   - no verb accepts a password value on argv;
   - `seal on` refuses a local-only config and a file store with exit 2;
   - `remove` on a local config without `--yes` refuses.
   After: W2, W3
+    (ticked) 2026-12-02T12:09:53Z by d778be9d: writer TICK done: landed 49a70f64d7cb; commit:49a70f64d7cb .claude/skills/rdc/reference.md:1 gate:check:ci-cli-contract gate:check:ci-i18n-cli-key-usage
 
 ### Wave 4
 - [ ] W8 [writer] Transfer drill, model sonnet. New phase after phase 2:

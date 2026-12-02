@@ -510,7 +510,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-editor.md` | approved | 41 | 8 | 1 | 9598 |
-| `agent/plans/PLAN-config-sealed-local.md` | approved | 201 | 9 | 1 | 24541 |
+| `agent/plans/PLAN-config-sealed-local.md` | approved | 204 | 6 | 4 | 25130 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 448 | 10 | 60 | 73204 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 166 | 1 | 16 | 34927 |
 | `agent/plans/PLAN-console-ai-credits.md` | approved | 140 | 4 | 11 | 26605 |
@@ -576,7 +576,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 55 | 1 | 10 | 12683 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
-| `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 57 | 7 | 1 | 11502 |
+| `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 60 | 4 | 4 | 12006 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 81 | 2 | 8 | 12771 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |

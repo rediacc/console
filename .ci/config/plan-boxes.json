@@ -1189,21 +1189,21 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 1,
+      "open": 6,
+      "done": 4,
       "open_sigs": [
-        "1580e62a",
         "38a8f72c",
         "469bf3fc",
         "6091bdf1",
         "61544488",
         "91f6c1b2",
-        "b9ffb165",
-        "c09ef770",
-        "dac78187"
+        "b9ffb165"
       ],
       "done_sigs": [
-        "580f6ded"
+        "1580e62a",
+        "580f6ded",
+        "c09ef770",
+        "dac78187"
       ]
     },
     "agent/plans/PLAN-config-unlock-security.md": {
@@ -2890,19 +2890,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 1,
+      "open": 4,
+      "done": 4,
       "open_sigs": [
-        "15b0b694",
         "4e19915d",
         "a339836c",
-        "a7b4383a",
-        "d854595a",
         "da87b91e",
         "fe8d71ec"
       ],
       "done_sigs": [
-        "677924f9"
+        "15b0b694",
+        "677924f9",
+        "a7b4383a",
+        "d854595a"
       ]
     },
     "agent/plans/PLAN-legal-wording-consistency.md": {

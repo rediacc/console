@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 154 plans done, 1830 of 2582 boxes done (70%).
+Promoted: 1 of 154 plans done, 1836 of 2582 boxes done (71%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -163,7 +163,7 @@ Promoted: 1 of 154 plans done, 1830 of 2582 boxes done (70%).
 | 100 | PLAN-pr-path-ephemeral-credentials.md | 4/13 | 9 open |
 | 101 | PLAN-plan-verbs.md | 0/3 | 3 open |
 | 102 | PLAN-windows-lane.md | 5/32 | 27 open |
-| 103 | PLAN-config-sealed-local.md | 1/10 | 9 open |
+| 103 | PLAN-config-sealed-local.md | 4/10 | 6 open |
 | 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 1/6 | 5 open |
 | 105 | PLAN-executor-account-routes.md | 3/8 | 5 open |
 | 106 | PLAN-pricing-plan-model.md | 3/4 | 1 open |
@@ -204,7 +204,7 @@ Promoted: 1 of 154 plans done, 1830 of 2582 boxes done (70%).
 | 141 | PLAN-stop-hook-retro-20261202.md | 0/10 | 10 open |
 | 142 | PLAN-cluster-crosssite-transport.md | 3/7 | 4 open |
 | 143 | PLAN-csi-staging-redesign.md | 1/12 | 11 open |
-| 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 1/8 | 7 open |
+| 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 4/8 | 4 open |
 | 145 | PLAN-cluster-live-proofs.md | 1/16 | 15 open |
 | 146 | PLAN-multicluster-local-suite.md | 0/6 | 6 open |
 | 147 | PLAN-terms-region-notice.md | 1/10 | 9 open |
