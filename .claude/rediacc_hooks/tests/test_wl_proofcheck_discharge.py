@@ -365,3 +365,29 @@ def test_a_git_c_read_resolves_the_path_the_way_git_does(tmp_path, monkeypatch):
         "git -C private/account/src show HEAD~1:../../../packages/www/public/search-index.json"
     )
     assert discharges("git -C private/account/src show HEAD~1:../src/a.ts", sub)
+
+
+def test_stacked_git_c_options_resolve_each_against_the_one_before(tmp_path, monkeypatch):
+    """Reviews da8835c5.2 and 63014a31.3: `-C packages -C www` is `-C packages/www`, never `www` against the hook's own directory, and a chain that leaves the repository or a submodule reads nothing."""
+    root = tmp_path / "repo"
+    (root / "packages/www/public").mkdir(parents=True)
+    (root / "private/account/src").mkdir(parents=True)
+    (root / "private/account/.git").write_text("gitdir: x\n")
+    (root / "www").mkdir()
+    monkeypatch.setattr(PF, "_REPO_ROOT", str(root.resolve()))
+    monkeypatch.chdir(root)
+    path = "packages/www/public/search-index.json"
+
+    def discharges(command, dem=None):
+        return PF.proof_evidenced(dem or demand(), transcript(tmp_path, [command])) is True
+
+    assert discharges(f"git -C packages -C www show HEAD~1:{path}")
+    assert discharges("git -C packages -C www show HEAD~1:./public/search-index.json")
+    # CONTROL: the second `-C` alone, resolved against the process directory instead of the chain, is the other `www`.
+    assert not discharges("git -C www show HEAD~1:./public/search-index.json")
+    # A chain that climbs out of the repository is another tree.
+    assert not discharges(f"git -C packages -C ../.. -C .. show HEAD~1:{path}")
+    # A chain into a submodule reads the submodule's root, and `../` out of it reads nothing.
+    sub = demand(scope="private/account/src/a.ts", instruction="Compare private/account/src/a.ts.")
+    assert discharges("git -C private -C account show HEAD~1:src/a.ts", sub)
+    assert not discharges("git -C private -C account show HEAD~1:../../packages/x", sub)
