@@ -1,41 +1,35 @@
 /**
- * Agent grants: a split secret that hands one config's content key to an MCP agent
- * (PLAN-rmcp-agent-grants.md Design 1, D9, D56).
+ * Agent grants: a bearer secret that hands an MCP agent the leaf keys of the machines and
+ * repositories its grant covers (PLAN-rmcp-agent-grants.md Design 1; PLAN-config-unlock-security
+ * Design E7).
  *
  * The browser draws `S` (32 random bytes) and shows it once as the bearer `rmcp_<grantId>.<base64url(S)>`.
  *
  *   authTag  = HMAC-SHA256(S, "rediacc-agent-grant-auth-v1")          the account server stores SHA-256(authTag) only
  *   K        = HKDF-SHA256(S, salt = grantId, info = "rediacc-agent-grant-wrap-v1")
- *   slot key = HKDF-SHA256(K || serverSecret, salt = grantId,
- *                info = "rediacc-agent-grant-slot-v1|" grantId "|" storeId "|" cekGeneration "|" configId)
+ *   slot key = HKDF-SHA256(K, salt = grantId,
+ *                info = "rediacc-agent-grant-slice-v2|" grantId "|" storeId "|" cekGeneration "|" configId)
  *
- * What the slot key wraps is the config's own content key (config-key.ts), never the org CEK, with the
- * existing AES-GCM wrap. The AAD of that wrap pins it to its grant, store, config, team, content-key version
- * and CEK generation, so a wrap moved to another grant or config, relabelled, or carried past a CEK rotation
- * does not open. Neither half alone opens it: the account server holds `serverSecret` and the tag hash, the
- * agent holds `S`, and the executor derives the slot key only while it holds both.
+ * What the slot key wraps is the grant's SLICE: the leaf keys of the leaves its scope covers
+ * (config-slices `scopedPointers`, leaf-keys.ts `SliceKeys`) and the policy keys of the grant's own
+ * config and of the org-level config (run-slice.ts `RunSlicePolicyKey`). Never the CEK and never the
+ * config's content key, so the bearer opens those leaves and no sibling, and a grant holds no key
+ * that could seal a push: its config changes leave as write intents.
  *
- * The same slot key also wraps the grant's policy keys (policy-record.ts `derivePolicyKey`, AG-P1): the policy
- * key of the grant's own config and the one of the org-level config, so the executor opens exactly the two
- * policy records its human would read and never the CEK. That wrap's AAD carries its own label
- * (`rediacc-agent-grant-policy-key-v1`) and names the policy record's pointer beside the grant's config, so a
- * content-key wrap presented as a policy-key wrap, or the reverse, or one pointer's wrap presented for another,
- * does not open.
+ * The slice is the grant's whole exposure, so the bearer alone unwraps it; the account server
+ * holds the wrap and the tag hash, never `S`, and no server secret takes part. The AAD pins the wrap
+ * to its grant, store, config, team, content-key version and CEK generation, so a wrap moved to
+ * another grant or config, relabelled, or carried past a CEK rotation does not open, and the opened
+ * slice must name the same config and content-key version.
  *
  * The account server imports only `parseAgentBearer` and `hashAuthTag`; it never calls the wrap or the unwrap.
  */
 
-import {
-  aesDecryptFromString,
-  aesEncryptToString,
-  exportAesKey,
-  randomBytes,
-  toBase64,
-} from './aes.js';
+import { aesDecryptFromString, aesEncryptToString, randomBytes, toBase64 } from './aes.js';
 import { canonicalize } from './canonical.js';
-import { importNonExtractableCek } from './cek-companions.js';
 import { ConfigIntegrityError } from './errors.js';
-import type { PolicyKey } from './policy-record.js';
+import { parseSliceKeys, type SliceKeys } from './leaf-keys.js';
+import { parseRunSlice, type RunSlicePolicyKey } from './run-slice.js';
 
 /** Length in bytes of the agent secret `S`, of `authTag`, of `K` and of the slot key. */
 export const AGENT_GRANT_SECRET_BYTES = 32;
@@ -43,13 +37,12 @@ export const AGENT_GRANT_SECRET_BYTES = 32;
 /** Prefix of the bearer form. */
 export const AGENT_BEARER_PREFIX = 'rmcp_';
 
-/** Domain-separation strings of the three derivations and of the wrap AAD. */
+/** Domain-separation strings of the derivations and of the wrap AAD. */
 export const AGENT_GRANT_INFO = {
   AUTH: 'rediacc-agent-grant-auth-v1',
   WRAP: 'rediacc-agent-grant-wrap-v1',
-  SLOT: 'rediacc-agent-grant-slot-v1',
-  WRAP_AAD: 'rediacc-agent-grant-key-v1',
-  POLICY_WRAP_AAD: 'rediacc-agent-grant-policy-key-v1',
+  SLOT: 'rediacc-agent-grant-slice-v2',
+  WRAP_AAD: 'rediacc-agent-grant-slice-key-v2',
 } as const;
 
 /** A grant id: the region prefix and the id, letters, digits, `_` and `-` only (no `.`, which ends it in the bearer). */
@@ -125,35 +118,27 @@ export async function agentGrantHkdf(
   return new Uint8Array(bits);
 }
 
-/** What a grant's wrapped content key is bound to. */
+/** What a grant's wrapped slice is bound to. */
 export interface AgentGrantBinding {
   grantId: string;
   storeId: string;
   configId: string;
   /** The config's team, or null/absent for the org-level config. */
   teamId?: string | null;
-  /** The wrapped content key's version (config-key.ts `ConfigKeyBinding.configKeyVersion`). */
+  /** The content-key version the slice's leaf keys were cut under. */
   configKeyVersion: number;
   /** The store's CEK generation the grant was made under. */
   cekGeneration: number;
 }
 
-/**
- * What a grant's wrapped policy key is bound to. `grantId`, `storeId`, `configId` and `cekGeneration` name the
- * grant (they derive the slot key); `policyConfigId` and `policyTeamId` name the policy record whose key is
- * wrapped: the grant's own config, or the store's org-level config (team null).
- */
-export interface AgentGrantPolicyKeyBinding {
-  grantId: string;
-  storeId: string;
-  /** The grant's config (the slot key's). */
-  configId: string;
-  /** The store's CEK generation the grant was made under, which the policy key is derived for too. */
-  cekGeneration: number;
-  /** The config whose policy record the wrapped key opens. */
-  policyConfigId: string;
-  /** That config's team, or null/absent for the org-level config. */
-  policyTeamId?: string | null;
+/** What a grant wraps: its leaf keys, the version they were cut from, and its policy keys. */
+export interface AgentGrantSlice {
+  v: 1;
+  slice: SliceKeys;
+  /** The config version the slice was cut from. */
+  baseVersion: number;
+  /** The policy keys of the grant's own config and of the org-level config. */
+  policy: RunSlicePolicyKey[];
 }
 
 /** A parsed bearer. */
@@ -245,23 +230,21 @@ export function agentGrantSlotInfo(
   ].join('|');
 }
 
-/** The slot key's 32 raw bytes, from `K` and `serverSecret` (see the header). */
+/** The slot key's 32 raw bytes, from `K` alone (see the header). */
 export function deriveAgentGrantSlotKeyRaw(
   grantKey: Uint8Array,
-  serverSecret: Uint8Array,
   binding: Pick<AgentGrantBinding, 'grantId' | 'storeId' | 'configId' | 'cekGeneration'>
 ): Promise<Uint8Array> {
   assertSecret('K', grantKey);
-  assertSecret('serverSecret', serverSecret);
   return agentGrantHkdf(
-    concat(grantKey, serverSecret),
+    grantKey,
     utf8(binding.grantId),
     utf8(agentGrantSlotInfo(binding)),
     AGENT_GRANT_SECRET_BYTES
   );
 }
 
-/** The additional authenticated data of a grant's content-key wrap. */
+/** The additional authenticated data of a grant's slice wrap. */
 export function agentGrantWrapAad(binding: AgentGrantBinding): Uint8Array {
   assertGrantId(binding.grantId);
   assertInteger('configKeyVersion', binding.configKeyVersion, 1);
@@ -277,131 +260,107 @@ export function agentGrantWrapAad(binding: AgentGrantBinding): Uint8Array {
   return concat(utf8(`${AGENT_GRANT_INFO.WRAP_AAD}\0`), body);
 }
 
-/** The additional authenticated data of a grant's policy-key wrap (a label distinct from the content-key wrap). */
-export function agentGrantPolicyWrapAad(binding: AgentGrantPolicyKeyBinding): Uint8Array {
-  assertGrantId(binding.grantId);
-  assertInteger('cekGeneration', binding.cekGeneration, 0);
-  const body = canonicalize({
-    grantId: binding.grantId,
-    storeId: binding.storeId,
-    configId: binding.configId,
-    policyConfigId: binding.policyConfigId,
-    policyTeamId: binding.policyTeamId ?? null,
-    cekGeneration: binding.cekGeneration,
-  });
-  return concat(utf8(`${AGENT_GRANT_INFO.POLICY_WRAP_AAD}\0`), body);
-}
-
 async function slotKey(
   secret: Uint8Array,
-  serverSecret: Uint8Array,
-  binding: Pick<AgentGrantBinding, 'grantId' | 'storeId' | 'configId' | 'cekGeneration'>,
+  binding: AgentGrantBinding,
   usage: 'encrypt' | 'decrypt'
 ): Promise<CryptoKey> {
-  const raw = await deriveAgentGrantSlotKeyRaw(
-    await deriveAgentGrantKey(secret, binding.grantId),
-    serverSecret,
-    binding
+  const grantKey = await deriveAgentGrantKey(secret, binding.grantId);
+  const raw = await deriveAgentGrantSlotKeyRaw(grantKey, binding);
+  grantKey.fill(0);
+  try {
+    return await crypto.subtle.importKey('raw', buf(raw), { name: 'AES-GCM', length: 256 }, false, [
+      usage,
+    ]);
+  } finally {
+    raw.fill(0);
+  }
+}
+
+function sliceFitsBinding(slice: SliceKeys, binding: AgentGrantBinding): boolean {
+  return (
+    slice.storeId === binding.storeId &&
+    slice.configId === binding.configId &&
+    (slice.teamId ?? null) === (binding.teamId ?? null) &&
+    slice.configKeyVersion === binding.configKeyVersion
   );
-  return crypto.subtle.importKey('raw', buf(raw), { name: 'AES-GCM', length: 256 }, false, [usage]);
 }
 
 /**
- * Wrap a config's content key for a grant. Runs in the browser, which holds `S`, `serverSecret` (from the
- * config session) and the content key it unwrapped with the CEK. Returns base64(iv + ciphertext).
+ * Wrap a grant's slice under its slot key. Runs in the browser, which holds `S` and cuts the slice
+ * from the content key it opened. Returns base64(iv + ciphertext).
  */
-export async function wrapConfigKeyForAgentGrant(
-  configKey: CryptoKey,
+export async function wrapSliceForAgentGrant(
+  grantSlice: AgentGrantSlice,
   secret: Uint8Array,
-  serverSecret: Uint8Array,
   binding: AgentGrantBinding
 ): Promise<string> {
-  const key = await slotKey(secret, serverSecret, binding, 'encrypt');
-  return aesEncryptToString(key, await exportAesKey(configKey), agentGrantWrapAad(binding));
+  assertSecret('secret', secret);
+  if (!sliceFitsBinding(grantSlice.slice, binding)) {
+    throw new Error(
+      "A grant slice must be cut for the grant's own config and content-key version."
+    );
+  }
+  const key = await slotKey(secret, binding, 'encrypt');
+  const plaintext = utf8(JSON.stringify(grantSlice));
+  try {
+    return await aesEncryptToString(key, plaintext, agentGrantWrapAad(binding));
+  } finally {
+    plaintext.fill(0);
+  }
 }
 
 /**
- * Unwrap a grant's content key into a NON-extractable AES-GCM key. Runs in the executor, which holds `S`
- * for the request and the `agent-session` answer (`serverSecret`, the wrap and its binding).
+ * Unwrap a grant's slice. Runs in the executor, which holds `S` for the request and the
+ * `agent-session` answer (the wrap and its binding).
  *
- * @throws Error when `S` or `serverSecret` is not 32 bytes.
- * @throws ConfigIntegrityError when the wrap does not open under this grant's slot key and binding.
+ * @throws Error when `S` is not 32 bytes.
+ * @throws ConfigIntegrityError when the wrap does not open under this grant's slot key and binding,
+ *   or opens to a slice of another config or content-key version.
  */
-export async function unwrapConfigKeyForAgentGrant(
-  wrappedConfigKey: string,
+export async function unwrapSliceForAgentGrant(
+  wrappedSlice: string,
   secret: Uint8Array,
-  serverSecret: Uint8Array,
   binding: AgentGrantBinding
-): Promise<CryptoKey> {
-  const key = await slotKey(secret, serverSecret, binding, 'decrypt');
-  let raw: Uint8Array;
+): Promise<AgentGrantSlice> {
+  assertSecret('secret', secret);
+  const key = await slotKey(secret, binding, 'decrypt');
+  let plaintext: Uint8Array;
   try {
-    raw = await aesDecryptFromString(key, wrappedConfigKey, agentGrantWrapAad(binding));
+    plaintext = await aesDecryptFromString(key, wrappedSlice, agentGrantWrapAad(binding));
   } catch {
     throw new ConfigIntegrityError(
-      'Agent grant key integrity check failed: the wrapped content key was not sealed for this grant, config and CEK generation.'
+      'Agent grant slice integrity check failed: the wrapped slice was not sealed for this grant, config and CEK generation.'
     );
   }
+  let parsed: AgentGrantSlice;
   try {
-    // Non-extractable, with the HKDF and HMAC companions an envelope v5 reader derives leaf keys,
-    // leaf ids and commitment keys through (cek-companions.ts).
-    return await importNonExtractableCek(raw);
-  } finally {
-    raw.fill(0);
-  }
-}
-
-/**
- * Wrap a policy key (policy-record.ts `derivePolicyKey`) for a grant. Runs in the browser, which holds `S`,
- * `serverSecret` and the CEK the policy key was derived from. Returns base64(iv + ciphertext).
- */
-export async function wrapPolicyKeyForAgentGrant(
-  policyKey: PolicyKey,
-  secret: Uint8Array,
-  serverSecret: Uint8Array,
-  binding: AgentGrantPolicyKeyBinding
-): Promise<string> {
-  const aad = agentGrantPolicyWrapAad(binding);
-  const key = await slotKey(secret, serverSecret, binding, 'encrypt');
-  const raw = await exportAesKey(policyKey.key);
-  try {
-    return await aesEncryptToString(key, raw, aad);
-  } finally {
-    raw.fill(0);
-  }
-}
-
-/**
- * Unwrap a grant's policy key into a NON-extractable, decrypt-only key that `decryptPolicyRecord` accepts in
- * place of the CEK. Runs in the executor.
- *
- * @throws Error when `S` or `serverSecret` is not 32 bytes.
- * @throws ConfigIntegrityError when the wrap does not open under this grant's slot key and binding.
- */
-export async function unwrapPolicyKeyForAgentGrant(
-  wrappedPolicyKey: string,
-  secret: Uint8Array,
-  serverSecret: Uint8Array,
-  binding: AgentGrantPolicyKeyBinding
-): Promise<PolicyKey> {
-  const aad = agentGrantPolicyWrapAad(binding);
-  const key = await slotKey(secret, serverSecret, binding, 'decrypt');
-  let raw: Uint8Array;
-  try {
-    raw = await aesDecryptFromString(key, wrappedPolicyKey, aad);
-  } catch {
+    parsed = parseAgentGrantSlice(JSON.parse(new TextDecoder().decode(plaintext)));
+  } catch (error) {
     throw new ConfigIntegrityError(
-      'Agent grant policy key integrity check failed: the wrapped policy key was not sealed for this grant, policy record and CEK generation.'
+      `Agent grant slice integrity check failed: ${(error as Error).message}`
+    );
+  } finally {
+    plaintext.fill(0);
+  }
+  if (!sliceFitsBinding(parsed.slice, binding)) {
+    throw new ConfigIntegrityError(
+      'Agent grant slice integrity check failed: the slice names another config or content-key version than its grant.'
     );
   }
-  try {
-    return {
-      kind: 'policy-key',
-      key: await crypto.subtle.importKey('raw', buf(raw), { name: 'AES-GCM', length: 256 }, false, [
-        'decrypt',
-      ]),
-    };
-  } finally {
-    raw.fill(0);
+  return parsed;
+}
+
+/** Parse a grant slice from JSON input, or throw a plain Error naming what is wrong. */
+export function parseAgentGrantSlice(raw: unknown): AgentGrantSlice {
+  if (raw === null || typeof raw !== 'object' || (raw as { v?: unknown }).v !== 1) {
+    throw new Error('A grant slice must be a v1 object.');
   }
+  const run = parseRunSlice({ ...(raw as object), expiresAt: 0 });
+  return {
+    v: 1,
+    slice: parseSliceKeys(run.slice),
+    baseVersion: run.baseVersion,
+    policy: run.policy,
+  };
 }

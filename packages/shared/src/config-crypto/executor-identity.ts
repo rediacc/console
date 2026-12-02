@@ -30,6 +30,10 @@ import {
   verifyExecutorCert,
 } from './executor-cert.js';
 import {
+  deriveExecutorEncryptionKey,
+  type ExecutorEncryptionKeyPair,
+} from './executor-enc-derive.js';
+import {
   EXECUTOR_CERT_ROOTS,
   EXECUTOR_COMPANY_KEY_ID,
   EXECUTOR_COMPANY_TARGET,
@@ -109,8 +113,8 @@ function buf(data: Uint8Array): ArrayBuffer {
   return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer;
 }
 
-function signedBytes(payload: string): Uint8Array {
-  return encoder.encode(`${SIGNATURE_DOMAIN}\0${payload}`);
+function signedBytes(payload: string, domain: string = SIGNATURE_DOMAIN): Uint8Array {
+  return encoder.encode(`${domain}\0${payload}`);
 }
 
 /** The payload text for a set of claims, keys in one fixed order. */
@@ -236,7 +240,8 @@ export interface ExpectedSession {
 /** The pinned key an offer names, once its signature over the payload verifies under it. */
 async function verifiedSigner(
   offer: SignedSessionOffer,
-  keys: readonly ExecutorIdentityKey[]
+  keys: readonly ExecutorIdentityKey[],
+  domain: string = SIGNATURE_DOMAIN
 ): Promise<ExecutorIdentityKey> {
   const key = keys.find((k) => k.keyId === offer.keyId);
   if (!key) {
@@ -258,7 +263,7 @@ async function verifiedSigner(
     { name: 'Ed25519' },
     await importVerifyKey(key.publicKeySpki),
     buf(signature),
-    buf(signedBytes(offer.payload))
+    buf(signedBytes(offer.payload, domain))
   );
   if (!valid) {
     throw new ExecutorIdentityError(
@@ -412,6 +417,83 @@ export async function verifyExecutorSessionOffer(
   };
 }
 
+/** The signer of a payload an executor identity signed under some domain, once it verifies. */
+export interface VerifiedExecutorSigner {
+  keyId: string;
+  /** The signing key's public half, base64 SPKI: a pinned key, or the certified company key. */
+  publicKeySpki: string;
+  /** The targets the signing key signs for. */
+  targets: readonly string[];
+  /** A `company` signer only: the company and region its certificate names. */
+  company?: { companyId: string; region: string };
+}
+
+/**
+ * Verify a payload an executor identity signed under `domain` (anything but the session offer's
+ * own domain, which {@link verifyExecutorSessionOffer} checks with its claims): the pinned key the
+ * envelope names, or, for the `company` target, the certificate naming `host` under a pinned
+ * regional root and then the certified key. The caller checks the payload's own claims.
+ */
+export async function verifyExecutorSigned(
+  signed: unknown,
+  expected: { target: string | null; host?: string; now: number },
+  domain: string,
+  keys: readonly ExecutorIdentityKey[] = EXECUTOR_IDENTITY_KEYS,
+  roots: readonly ExecutorCertRoot[] = EXECUTOR_CERT_ROOTS
+): Promise<VerifiedExecutorSigner> {
+  if (domain === SIGNATURE_DOMAIN) throw new Error('A session offer is verified with its claims.');
+  if (expected.target === null) {
+    throw new ExecutorIdentityError(
+      'This host is not a known executor target, so no pinned key can vouch for its executor.',
+      'EXECUTOR_IDENTITY_UNKNOWN_TARGET'
+    );
+  }
+  if (!isOffer(signed)) {
+    throw new ExecutorIdentityError(
+      'The executor statement is not a signed payload.',
+      'EXECUTOR_IDENTITY_MALFORMED'
+    );
+  }
+  if (expected.target !== EXECUTOR_COMPANY_TARGET) {
+    const key = await verifiedSigner(signed, keys, domain);
+    return { keyId: key.keyId, publicKeySpki: key.publicKeySpki, targets: key.targets };
+  }
+  if (expected.host === undefined || signed.certificate === undefined) {
+    throw new ExecutorIdentityError(
+      'A company executor statement is verified against its certificate and the host the client talks to.',
+      'EXECUTOR_IDENTITY_CERT_MISSING'
+    );
+  }
+  let cert: Awaited<ReturnType<typeof verifyExecutorCert>>;
+  try {
+    cert = await verifyExecutorCert(
+      signed.certificate,
+      { now: expected.now, host: expected.host },
+      roots
+    );
+  } catch (error) {
+    throw asIdentityError(error);
+  }
+  if (
+    !(await verifyEd25519(
+      cert.publicKeySpki,
+      signed.signature,
+      signedBytes(signed.payload, domain)
+    ))
+  ) {
+    throw new ExecutorIdentityError(
+      'The executor statement does not verify under the certified company key.',
+      'EXECUTOR_IDENTITY_BAD_SIGNATURE'
+    );
+  }
+  return {
+    keyId: EXECUTOR_COMPANY_KEY_ID,
+    publicKeySpki: cert.publicKeySpki,
+    targets: [EXECUTOR_COMPANY_TARGET],
+    company: { companyId: cert.companyId, region: cert.region },
+  };
+}
+
 /** What a `company` identity attaches to an offer: the certificate the account Worker obtained. */
 export interface OfferCertificate {
   certificate: SignedExecutorCert | undefined;
@@ -433,6 +515,17 @@ export interface ExecutorIdentity {
    */
   sign(
     claims: Omit<ExecutorSessionClaims, 'v' | 'target'>,
+    cert?: OfferCertificate
+  ): Promise<SignedSessionOffer>;
+  /** The X25519 key derived from this identity (executor-enc-derive.ts) that unattended slices are sealed to. */
+  encryptionKey: ExecutorEncryptionKeyPair;
+  /**
+   * Sign `payload` under `domain` with the identity key: the same envelope as an offer, with the
+   * certificate attached for a `company` identity (which then requires `cert`, as `sign` does).
+   */
+  signPayload(
+    domain: string,
+    payload: string,
     cert?: OfferCertificate
   ): Promise<SignedSessionOffer>;
 }
@@ -485,7 +578,14 @@ export async function loadExecutorIdentity(
     );
   }
   const raw = jwk.x ? base64UrlToBase64(jwk.x) : '';
-  if (target === EXECUTOR_COMPANY_TARGET) return companyIdentity(pkcs8, raw, roots);
+  if (!jwk.d) {
+    throw new ExecutorIdentityError(
+      'The executor identity key exported no private seed.',
+      'EXECUTOR_IDENTITY_MALFORMED'
+    );
+  }
+  const encryptionKey = await deriveExecutorEncryptionKey(jwk.d);
+  if (target === EXECUTOR_COMPANY_TARGET) return companyIdentity(pkcs8, raw, roots, encryptionKey);
   const key = keys.find((k) => rawPublicOf(k.publicKeySpki) === raw);
   if (!key) {
     throw new ExecutorIdentityError(
@@ -507,20 +607,22 @@ export async function loadExecutorIdentity(
     ['sign']
   );
   const fingerprint = await executorKeyFingerprint(key.publicKeySpki);
+  const signPayload = async (domain: string, payload: string): Promise<SignedSessionOffer> => {
+    const signature = await crypto.subtle.sign(
+      { name: 'Ed25519' },
+      signingKey,
+      buf(signedBytes(payload, domain))
+    );
+    return { payload, keyId: key.keyId, signature: toBase64(new Uint8Array(signature)) };
+  };
   return {
     keyId: key.keyId,
     target,
     fingerprint,
     publicKeySpki: key.publicKeySpki,
-    async sign(claims) {
-      const payload = payloadOf({ v: 1, ...claims, target });
-      const signature = await crypto.subtle.sign(
-        { name: 'Ed25519' },
-        signingKey,
-        buf(signedBytes(payload))
-      );
-      return { payload, keyId: key.keyId, signature: toBase64(new Uint8Array(signature)) };
-    },
+    encryptionKey,
+    sign: (claims) => signPayload(SIGNATURE_DOMAIN, payloadOf({ v: 1, ...claims, target })),
+    signPayload: (domain, payload) => signPayload(domain, payload),
   };
 }
 
@@ -536,7 +638,8 @@ const ED25519_SPKI_PREFIX = Uint8Array.from([
 async function companyIdentity(
   pkcs8: Uint8Array,
   rawPublic: string,
-  roots: readonly ExecutorCertRoot[]
+  roots: readonly ExecutorCertRoot[],
+  encryptionKey: ExecutorEncryptionKeyPair
 ): Promise<ExecutorIdentity> {
   const raw = fromBase64(rawPublic);
   const spki = new Uint8Array(ED25519_SPKI_PREFIX.length + raw.length);
@@ -550,35 +653,46 @@ async function companyIdentity(
     false,
     ['sign']
   );
+  const signPayload = async (
+    domain: string,
+    payload: string,
+    cert?: OfferCertificate
+  ): Promise<SignedSessionOffer> => {
+    if (cert?.certificate === undefined) {
+      throw new ExecutorIdentityError(
+        'This company executor holds no certificate for its key, so no client would trust what it signs. The account Worker supplies one on every session open.',
+        'EXECUTOR_IDENTITY_CERT_MISSING'
+      );
+    }
+    try {
+      await verifyExecutorCert(cert.certificate, { now: cert.now, publicKeySpki }, roots);
+    } catch (error) {
+      throw asIdentityError(error);
+    }
+    const signature = await crypto.subtle.sign(
+      { name: 'Ed25519' },
+      signingKey,
+      buf(signedBytes(payload, domain))
+    );
+    return {
+      payload,
+      keyId: EXECUTOR_COMPANY_KEY_ID,
+      signature: toBase64(new Uint8Array(signature)),
+      certificate: cert.certificate,
+    };
+  };
   return {
     keyId: EXECUTOR_COMPANY_KEY_ID,
     target: EXECUTOR_COMPANY_TARGET,
     fingerprint: await executorKeyFingerprint(publicKeySpki),
     publicKeySpki,
-    async sign(claims, cert) {
-      if (cert?.certificate === undefined) {
-        throw new ExecutorIdentityError(
-          'This company executor holds no certificate for its key, so no client would trust its session. The account Worker supplies one on every session open.',
-          'EXECUTOR_IDENTITY_CERT_MISSING'
-        );
-      }
-      try {
-        await verifyExecutorCert(cert.certificate, { now: cert.now, publicKeySpki }, roots);
-      } catch (error) {
-        throw asIdentityError(error);
-      }
-      const payload = payloadOf({ v: 1, ...claims, target: EXECUTOR_COMPANY_TARGET });
-      const signature = await crypto.subtle.sign(
-        { name: 'Ed25519' },
-        signingKey,
-        buf(signedBytes(payload))
-      );
-      return {
-        payload,
-        keyId: EXECUTOR_COMPANY_KEY_ID,
-        signature: toBase64(new Uint8Array(signature)),
-        certificate: cert.certificate,
-      };
-    },
+    encryptionKey,
+    sign: (claims, cert) =>
+      signPayload(
+        SIGNATURE_DOMAIN,
+        payloadOf({ v: 1, ...claims, target: EXECUTOR_COMPANY_TARGET }),
+        cert
+      ),
+    signPayload,
   };
 }

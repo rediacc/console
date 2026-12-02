@@ -22,14 +22,13 @@ export {
   randomBytes,
   toBase64,
 } from './aes.js';
-// Agent grants: split-secret wrap of one config's content key and its policy keys (PLAN-rmcp-agent-grants.md Design 1, AG-P1)
-export type { AgentBearer, AgentGrantBinding, AgentGrantPolicyKeyBinding } from './agent-grant.js';
+// Agent grants: a bearer that unwraps the leaf keys of its scope (PLAN-rmcp-agent-grants.md Design 1, PLAN-config-unlock-security E7)
+export type { AgentBearer, AgentGrantBinding, AgentGrantSlice } from './agent-grant.js';
 export {
   AGENT_BEARER_PREFIX,
   AGENT_GRANT_INFO,
   AGENT_GRANT_SECRET_BYTES,
   agentGrantHkdf,
-  agentGrantPolicyWrapAad,
   agentGrantSlotInfo,
   agentGrantWrapAad,
   deriveAgentGrantKey,
@@ -39,10 +38,9 @@ export {
   hashAuthTag,
   newAgentGrantSecret,
   parseAgentBearer,
-  unwrapConfigKeyForAgentGrant,
-  unwrapPolicyKeyForAgentGrant,
-  wrapConfigKeyForAgentGrant,
-  wrapPolicyKeyForAgentGrant,
+  parseAgentGrantSlice,
+  unwrapSliceForAgentGrant,
+  wrapSliceForAgentGrant,
 } from './agent-grant.js';
 export type { CommitmentValueKind } from './canonical.js';
 // Canonical serialization for field-commitment HMACs
@@ -169,6 +167,22 @@ export {
   parseExecutorCertClaims,
   verifyExecutorCert,
 } from './executor-cert.js';
+// Executor encryption key: the X25519 key unattended slices are sealed to, signed by the identity key
+export type { ExecutorEncryptionKeyPair } from './executor-enc-derive.js';
+export {
+  deriveExecutorEncryptionKey,
+  isX25519Spki,
+  x25519SpkiOf,
+} from './executor-enc-derive.js';
+export type {
+  ExecutorEncryptionKeyClaims,
+  VerifiedExecutorEncryptionKey,
+} from './executor-enc-key.js';
+export {
+  EXECUTOR_ENC_KEY_DOMAIN,
+  signExecutorEncryptionKey,
+  verifyExecutorEncryptionKey,
+} from './executor-enc-key.js';
 // Executor identity: the signed session offer a client verifies before sealing a CEK
 export type {
   ExecutorIdentity,
@@ -177,6 +191,7 @@ export type {
   ExpectedSession,
   OfferCertificate,
   SignedSessionOffer,
+  VerifiedExecutorSigner,
   VerifiedSessionOffer,
 } from './executor-identity.js';
 export {
@@ -188,6 +203,7 @@ export {
   SESSION_OFFER_CLOCK_SKEW_MS,
   SESSION_OFFER_TTL_MS,
   verifyExecutorSessionOffer,
+  verifyExecutorSigned,
 } from './executor-identity.js';
 export type { ExecutorCertRoot, ExecutorIdentityKey } from './executor-identity-keys.js';
 export {
@@ -345,3 +361,27 @@ export type {
   EncryptedString,
   FullConfig,
 } from './types.js';
+// Unattended slices: user-approved leaf keys sealed to the executor or machine key that runs them (PLAN-config-unlock-security E6)
+export type {
+  ExpectedUnattendedSlice,
+  UnattendedConfigSlice,
+  UnattendedScope,
+  UnattendedSliceBinding,
+  UnattendedSliceErrorCode,
+  UnattendedSliceKind,
+  UnattendedSlicePayload,
+} from './unattended-slice.js';
+export {
+  assertUnattendedSliceLive,
+  normalizeScope,
+  openSliceDescriptor,
+  openUnattendedSlice,
+  parseUnattendedSlicePayload,
+  recipientDigest,
+  sealSliceDescriptor,
+  sealUnattendedSlice,
+  UNATTENDED_SLICE_KINDS,
+  UNATTENDED_SLICE_MAX_MS,
+  UnattendedSliceError,
+  unattendedScopeDigest,
+} from './unattended-slice.js';
