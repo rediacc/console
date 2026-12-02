@@ -174,7 +174,7 @@ export type AiToolResult =
 export const COMMAND_REJECTED = 'COMMAND_REJECTED';
 
 /** The opt-ins of an agent bound to no grant: none, so `decide()` sees `source: 'none'`. */
-const NO_GRANT: AgentGrantOverrides = { allowGrandRepos: false, allowClusterOps: false };
+export const NO_GRANT: AgentGrantOverrides = { allowGrandRepos: false, allowClusterOps: false };
 
 /** The registry fields a tool call needs (a subset of McpToolEntry). */
 export interface AiToolSpec {
@@ -219,7 +219,7 @@ export function requestOf(
 }
 
 /** The ref or machine a command names, by flag or by positional (the executor route's own rule). */
-function targetFrom(
+export function targetFrom(
   option: string | null,
   positional: string | null,
   params: Record<string, unknown>,
@@ -348,9 +348,9 @@ export function checkedCommandOf(
  * (`repo create`) names it by its own positional, which decide()'s create rule reads, and its
  * `--datastore` carries the ops-VM test when no machine is named.
  */
-function callTargetRef(
+export function callTargetRef(
   entry: ContractCommand,
-  { params, positionals }: ReturnType<typeof requestOf>,
+  { params, positionals }: Pick<ReturnType<typeof requestOf>, 'params' | 'positionals'>,
   machine: string | undefined
 ): TargetRef {
   const created = entry.createsGrand?.namePositional ?? null;

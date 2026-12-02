@@ -42,7 +42,7 @@ import {
 } from './fact-guard.js';
 import { decideFeedbackOffer, type FeedbackOfferDeps } from './feedback-offer.js';
 import { ASK_FORM_RULE } from './form-guidance.js';
-import { stopOnForm } from './form-tool.js';
+import { ASK_FORM_TOOL, stopOnForm } from './form-tool.js';
 import { isAnthropicMessagesModel, PREFIX_CACHE_OPTIONS, turnProviderOptions } from './provider.js';
 import { rediaccErrorEvent } from './rediacc-provider.js';
 import { RESULT_QUERY_TOOL } from './result-query.js';
@@ -508,6 +508,13 @@ export function withLedger(
   return { messages: out, system: SYSTEM_PROMPT };
 }
 
+/** The host's tools; `ask_form` only when the host can mint the form token, since a card no event carries would end the turn silent. */
+function formToolsOf(input: AiTurnInput): ToolSet {
+  if (input.issueForm || !(ASK_FORM_TOOL in input.tools)) return input.tools;
+  const { [ASK_FORM_TOOL]: _withheld, ...rest } = input.tools;
+  return rest;
+}
+
 /** Run one chat turn, emitting `ai` events; resolves when the turn has ended, however it ended. */
 export async function runAiTurn(input: AiTurnInput): Promise<void> {
   const fold = new TurnFold(input);
@@ -521,7 +528,7 @@ export async function runAiTurn(input: AiTurnInput): Promise<void> {
       messages: prompt.messages,
       // A tool result the model already answered after leaves a stub with its handle (context-trim.ts).
       prepareStep: ({ messages }) => ({ messages: clearConsumedToolResults(messages, cleared) }),
-      tools: turnTools(input.model, uiTools(fold.suggestions), input.tools),
+      tools: turnTools(input.model, uiTools(fold.suggestions), formToolsOf(input)),
       stopWhen: [isStepCount(MAX_TOOL_STEPS), stopOnApproval, stopOnQuestion, stopOnForm],
       maxOutputTokens: input.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS,
       ...turnOptionsOf(input),

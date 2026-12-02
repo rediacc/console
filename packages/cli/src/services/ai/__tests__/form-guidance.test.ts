@@ -66,16 +66,28 @@ describe('the ask_form guidance (D9)', () => {
       commands: [{ pathKey: 'machine add', values: { name: 'web1', ip: '10.0.0.5' } }],
     };
     const model = new MockLanguageModelV4({
-      doStream: async () =>
-        step([
-          {
-            type: 'tool-call',
-            toolCallId: 'f1',
-            toolName: ASK_FORM_TOOL,
-            input: JSON.stringify(input),
-          },
-          { type: 'finish', usage: USAGE, finishReason: { unified: 'tool-calls', raw: 'tool_use' } },
-        ]),
+      // The model opens the form only when the system prompt tells it to; without the rule it answers in text.
+      doStream: async (options) =>
+        JSON.stringify(options.prompt).includes(ASK_FORM_RULE)
+          ? step([
+              {
+                type: 'tool-call',
+                toolCallId: 'f1',
+                toolName: ASK_FORM_TOOL,
+                input: JSON.stringify(input),
+              },
+              {
+                type: 'finish',
+                usage: USAGE,
+                finishReason: { unified: 'tool-calls', raw: 'tool_use' },
+              },
+            ])
+          : step([
+              { type: 'text-start', id: 't' },
+              { type: 'text-delta', id: 't', delta: 'Which name and address?' },
+              { type: 'text-end', id: 't' },
+              { type: 'finish', usage: USAGE, finishReason: { unified: 'stop', raw: 'end_turn' } },
+            ]),
     });
     const events: { type: string; [key: string]: unknown }[] = [];
     await runAiTurn({

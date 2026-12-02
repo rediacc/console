@@ -162,6 +162,38 @@ describe('the ask_form check (D2)', () => {
     expect((await checkAskForm(CTX, unlinked)).join('\n')).toMatch(/no machine "web1"/);
   });
 
+  it('does not exempt a name linked from an option of an earlier command', async () => {
+    const form = {
+      title: 'A form',
+      commands: [
+        { pathKey: 'machine add', values: { name: 'web1', ip: 'ghost' } },
+        { pathKey: 'machine setup', values: { name: 'ghost' } },
+      ],
+      links: [
+        [
+          { command: 0, field: 'ip' },
+          { command: 1, field: 'name' },
+        ],
+      ],
+    };
+    expect((await checkAskForm(CTX, form)).join('\n')).toMatch(/no machine "ghost"/);
+  });
+
+  it('reports the contract, config and policy problems of one form together', async () => {
+    const problems = await checkAskForm(CTX, {
+      title: 'A form',
+      commands: [
+        { pathKey: 'machine add', values: { colour: 'blue' } },
+        { pathKey: 'machine infra set', values: { machine: 'ghost' } },
+        { pathKey: 'repo delete', values: { ref: 'shop' } },
+      ],
+    });
+    const text = problems.join('\n');
+    expect(text).toMatch(/has no field colour/);
+    expect(text).toMatch(/no machine "ghost"/);
+    expect(text).toMatch(/command 3 \(repo delete\) is refused by policy/);
+  });
+
   it('refuses an input outside the tool schema', async () => {
     expect(await checkAskForm(CTX, { title: '', commands: [] })).not.toEqual([]);
   });
@@ -222,6 +254,22 @@ describe('the ask_form turn', () => {
     expect(events.some((e) => e.type === 'tool_call' || e.type === 'tool_result')).toBe(false);
     // The turn stopped after the asking step: the model was not called again.
     expect(model.doStreamCalls).toHaveLength(1);
+  });
+
+  it('withholds ask_form from a host that mints no form token, so the model is never stopped silent', async () => {
+    const events: AiEvent[] = [];
+    const model = new MockLanguageModelV4({ doStream: [callStep(ADD_MACHINE, 'f1'), doneStep()] });
+    await runAiTurn({
+      model,
+      tools: buildFormTool(CTX),
+      messages: [{ role: 'user', content: 'add a machine' }],
+      emit: (event) => events.push(event),
+      issueApproval: () => 'token',
+    });
+    expect(JSON.stringify(model.doStreamCalls[0]?.tools)).not.toContain(ASK_FORM_TOOL);
+    expect(events.some((e) => e.type === 'form')).toBe(false);
+    // The call met an unknown tool and the model went on to answer.
+    expect(model.doStreamCalls).toHaveLength(2);
   });
 
   it.each([

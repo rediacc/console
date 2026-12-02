@@ -29,17 +29,10 @@ import {
 } from '@rediacc/shared/ai/form';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import { type StopCondition, type ToolSet, tool } from 'ai';
-import type { TargetRef } from '../policy/target.js';
-import {
-  type AgentGrantOverrides,
-  authorize,
-  clusterSubjectOf,
-  PolicyDenied,
-  resolveExecutorTarget,
-} from '../serve/policy.js';
+import { authorize, PolicyDenied, resolveExecutorTarget } from '../serve/policy.js';
 import { unknownRefProblem } from './config-refs.js';
 import { ASK_FORM_DESCRIPTION } from './form-guidance.js';
-import type { AiToolContext } from './tools.js';
+import { type AiToolContext, callTargetRef, NO_GRANT, targetFrom } from './tools.js';
 
 export const ASK_FORM_TOOL = AI_ASK_FORM_TOOL;
 
@@ -58,13 +51,7 @@ export type AskFormResult =
 export interface AiFormToolContext
   extends Pick<AiToolContext, 'principal' | 'config' | 'agentGrant' | 'authorize'> {}
 
-/** The opt-ins of an agent bound to no grant: none, so `decide()` sees `source: 'none'`. */
-const NO_GRANT: AgentGrantOverrides = { allowGrandRepos: false, allowClusterOps: false };
-
 const entryOf = (pathKey: string): FormCommandEntry | undefined => getCommand(pathKey);
-
-const asString = (value: unknown): string | undefined =>
-  typeof value === 'string' && value !== '' ? value : undefined;
 
 /** A command's prefill split into the contract's positionals and options, as a dispatch takes them. */
 function splitValues(
@@ -89,9 +76,9 @@ function isTargetField(entry: ContractCommand, field: string): boolean {
 }
 
 /**
- * The target fields of command `index` a link joins to a plain field of an earlier command: a name
+ * The fields of command `index` a link joins to the name positional of an earlier command: a name
  * the form itself creates (`machine add <name>` before `machine setup <name>`), which the config
- * cannot hold yet.
+ * cannot hold yet. An option of the earlier command (`--ip`) names nothing the form creates.
  */
 function createdInForm(input: AskFormInput, index: number): Set<string> {
   const created = new Set<string>();
@@ -99,34 +86,16 @@ function createdInForm(input: AskFormInput, index: number): Set<string> {
     const createsEarlier = group.some((ref) => {
       const earlier =
         ref.command < index ? getCommand(input.commands[ref.command]?.pathKey ?? '') : undefined;
-      return earlier !== undefined && !isTargetField(earlier, ref.field);
+      return (
+        earlier !== undefined &&
+        !isTargetField(earlier, ref.field) &&
+        earlier.positionals.some((p) => p.name === ref.field)
+      );
     });
     if (!createsEarlier) continue;
     for (const ref of group) if (ref.command === index) created.add(ref.field);
   }
   return created;
-}
-
-/** The target `decide()` reads of a prefill: the ref, the machine, the cluster subject, the datastore. */
-function targetRefOf(
-  entry: ContractCommand,
-  params: Record<string, unknown>,
-  positionals: Record<string, unknown>,
-  machine: string | undefined
-): TargetRef {
-  const pick = (option: string | null, positional: string | null): string | undefined =>
-    asString(option ? params[option] : undefined) ??
-    asString(positional ? positionals[positional] : undefined);
-  const ref =
-    pick(entry.repoOption, entry.repoPositional) ??
-    pick(null, entry.createsGrand?.namePositional ?? null);
-  const datastore = entry.createsGrand ? asString(params.datastore) : undefined;
-  return {
-    ...(ref ? { ref } : {}),
-    ...(machine ? { machine } : {}),
-    subject: clusterSubjectOf(entry, positionals),
-    ...(datastore ? { datastore } : {}),
-  };
 }
 
 /** Why `authorize()` as the agent refuses a command's prefilled target, or null when it may show. */
@@ -137,12 +106,10 @@ async function policyProblem(
   params: Record<string, unknown>,
   positionals: Record<string, unknown>
 ): Promise<string | null> {
-  const machineName =
-    asString(entry.machineOption ? params[entry.machineOption] : undefined) ??
-    asString(entry.machinePositional ? positionals[entry.machinePositional] : undefined);
+  const machineName = targetFrom(entry.machineOption, entry.machinePositional, params, positionals);
   const target = await resolveExecutorTarget(
     entry,
-    targetRefOf(entry, params, positionals, machineName),
+    callTargetRef(entry, { params, positionals }, machineName),
     ctx.config
   );
   try {
@@ -197,9 +164,8 @@ export async function checkAskForm(ctx: AiFormToolContext, raw: unknown): Promis
     );
   }
   const input = parsed.data;
-  const contract = formInputProblems(input, entryOf);
-  if (contract.length > 0) return contract;
-  const problems: string[] = [];
+  // Every problem at once: a contract problem does not hide the config and policy problems of the same form.
+  const problems = [...formInputProblems(input, entryOf)];
   for (let index = 0; index < input.commands.length; index++) {
     problems.push(...(await sessionProblems(ctx, input, index)));
   }
