@@ -127,3 +127,4 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"b865822f","clause":"all","state":"landed","ref":"fb61103ca1d18c1bd84367390e5a9c90b1ac42da","at":"2026-11-30T09:43:21Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"93dfe830","clause":"all","state":"landed","ref":"1c8e3f96e04df72dc2227e0da32a3febf8642e70","at":"2026-11-30T09:43:22Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"3a98f3f4","clause":"all","state":"landed","ref":"1c8e3f96e04df72dc2227e0da32a3febf8642e70","at":"2026-11-30T09:43:22Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-csi-staging-redesign.md","sig":"81dec3d5","clause":"all","state":"live-owed","ref":"released #2416b48e","at":"2026-12-02T11:42:31Z"}

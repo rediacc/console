@@ -464,7 +464,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
-| `agent/plans/PLAN-account-api-health.md` | approved | 84 | 12 | 0 | 20813 |
+| `agent/plans/PLAN-account-api-health.md` | approved | 86 | 10 | 2 | 21115 |
 | `agent/plans/PLAN-account-notices.md` | approved | 160 | 1 | 16 | 44157 |
 | `agent/plans/PLAN-account-sidebar-redesign.md` | approved | 439 | 3 | 12 | 65125 |
 | `agent/plans/PLAN-add-chunkstore-backup-verb.md` | compacted | 64 | 0 | 0 | 5651 |
@@ -506,7 +506,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 163 | 18 | 12 | 46221 |
 | `agent/plans/PLAN-cluster-crosssite-transport.md` | proposed | 61 | 6 | 1 | 14901 |
 | `agent/plans/PLAN-cluster-live-proofs.md` | proposed | 73 | 15 | 1 | 20361 |
-| `agent/plans/PLAN-cncf-conformance.md` | approved | 58 | 5 | 0 | 10532 |
+| `agent/plans/PLAN-cncf-conformance.md` | approved | 60 | 3 | 2 | 10790 |
 | `agent/plans/PLAN-cold-path.md` | compacted | 52 | 0 | 0 | 4022 |
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-editor.md` | approved | 40 | 9 | 0 | 9432 |
@@ -663,7 +663,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-state-md-session-isolation.md` | compacted | 40 | 0 | 0 | 2556 |
 | `agent/plans/PLAN-stop-always-tier.md` | compacted | 39 | 0 | 0 | 3145 |
 | `agent/plans/PLAN-stop-hook-cadence.md` | compacted | 38 | 0 | 0 | 2622 |
-| `agent/plans/PLAN-stop-hook-retro-20261117.md` | ready | 218 | 9 | 0 | 26866 |
+| `agent/plans/PLAN-stop-hook-retro-20261117.md` | ready | 219 | 8 | 1 | 27005 |
 | `agent/plans/PLAN-stop-hook-retro-20261122.md` | ready | 117 | 3 | 0 | 13903 |
 | `agent/plans/PLAN-stop-hook-retro-20261125.md` | ready | 213 | 2 | 4 | 19774 |
 | `agent/plans/PLAN-stop-hook-retro-20261202.md` | ready | 385 | 10 | 0 | 37657 |

@@ -6,8 +6,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 12,
-      "done": 0,
+      "open": 10,
+      "done": 2,
       "open_sigs": [
         "14bdbe0d",
         "2dbcd19d",
@@ -17,12 +17,13 @@
         "791325cc",
         "87b2a45d",
         "8da92f6a",
-        "91a9405e",
-        "a67b11ad",
         "baa82c17",
         "c9eb63a2"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "91a9405e",
+        "a67b11ad"
+      ]
     },
     "agent/plans/PLAN-account-notices.md": {
       "status": "approved",
@@ -1130,16 +1131,17 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 5,
-      "done": 0,
+      "open": 3,
+      "done": 2,
       "open_sigs": [
         "36f8270f",
-        "ac0aecf4",
         "cd3945f2",
-        "d35de403",
-        "ed1e2a1f"
+        "d35de403"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "ac0aecf4",
+        "ed1e2a1f"
+      ]
     },
     "agent/plans/PLAN-cold-path.md": {
       "status": "compacted",
@@ -4753,8 +4755,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 9,
-      "done": 0,
+      "open": 8,
+      "done": 1,
       "open_sigs": [
         "15d489b7",
         "3d7ffc57",
@@ -4763,10 +4765,11 @@
         "ac1aa11f",
         "c5f18401",
         "d85acb7f",
-        "e1f2997f",
         "f705e6d5"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "e1f2997f"
+      ]
     },
     "agent/plans/PLAN-stop-hook-retro-20261122.md": {
       "status": "ready",
