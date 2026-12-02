@@ -961,6 +961,8 @@ export interface RepositoryPolicySetParams {
   trimInterval?: string;
   /** Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork's name */
   egress?: string;
+  /** Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; containers stay bound either way; needs the fork's name */
+  egressShells?: string;
 }
 
 /** Promote a fork over its grand repo (swap their data) */
@@ -1210,7 +1212,7 @@ export const RENET_FUNCTIONS = [
   'setup',
 ] as const;
 
-export const RENET_FUNCTIONS_VERSION = 'v4.0.1-221-g79c4545e';
+export const RENET_FUNCTIONS_VERSION = 'v4.0.1-241-g95f12b58';
 
 export type RenetFunctionName = (typeof RENET_FUNCTIONS)[number];
 
@@ -4140,6 +4142,11 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       egress: {
         type: 'string',
         help: 'Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork\'s name',
+      },
+      egressShells: {
+        type: 'string',
+        help: 'Whether the fork\'s egress policy binds its terminal and VS Code shells: bound (default) or exempt; containers stay bound either way; needs the fork\'s name',
+        options: ['bound', 'exempt'],
       },
     },
   },

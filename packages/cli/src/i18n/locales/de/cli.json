@@ -2237,6 +2237,7 @@
           "clearLimitsOption": "Alle Limits und das RAM-Volume des Repositorys entfernen",
           "forceOption": "Eine Speicherobergrenze unter dem aktuellen Speicherverbrauch des Repositorys zulassen",
           "egressOption": "Egress-Richtlinie des Forks: none, registry, open oder eine kommagetrennte Hostliste (die Registry bleibt erlaubt)",
+          "egressShellsOption": "Ob die Egress-Richtlinie des Forks auch seine Terminal- und VS-Code-Shells erfasst: bound (Standard) oder exempt; die Container bleiben in jedem Fall gebunden",
           "examples": {
             "egress": "Einem Fork nur den Zugriff auf die Container-Registry erlauben."
           }
@@ -2248,12 +2249,15 @@
           "failed": "Limit-Vorgang fehlgeschlagen"
         },
         "egressNeedsRef": "--egress braucht die Ref eines Repositorys: eine Egress-Richtlinie gehört zu genau einem Fork",
+        "egressShellsNeedsRef": "--egress-shells braucht die Ref eines Repositorys: eine Egress-Richtlinie gehört zu genau einem Fork",
         "egressGrand": "\"{{name}}\" ist ein Grand-Repository; Egress-Richtlinien gelten nur für Forks. Mit 'rdc repo fork' einen Fork anlegen und die Richtlinie dort setzen",
         "egress": {
           "enforced": "Ausgehender Datenverkehr: {{policy}} (durchgesetzt)",
           "pending": "Ausgehender Datenverkehr: {{policy}} (wird beim Start des Forks durchgesetzt)",
           "effective": "Ausgehender Datenverkehr: {{policy}}",
-          "unreadable": "Ausgehender Datenverkehr: nicht lesbar ({{error}})"
+          "unreadable": "Ausgehender Datenverkehr: nicht lesbar ({{error}})",
+          "shellsBound": "Shells: an die Egress-Richtlinie gebunden",
+          "shellsExempt": "Shells: von der Egress-Richtlinie ausgenommen (die Container bleiben gebunden)"
         }
       },
       "promote": {

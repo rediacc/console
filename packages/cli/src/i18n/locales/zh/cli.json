@@ -2237,6 +2237,7 @@
           "clearLimitsOption": "移除仓库的所有限制和 RAM 卷",
           "forceOption": "允许内存上限低于仓库当前的内存用量",
           "egressOption": "分叉的出站策略：none、registry、open，或以逗号分隔的主机列表（镜像仓库始终允许）",
+          "egressShellsOption": "分叉的出站策略是否同样约束其终端和 VS Code shell：bound（默认）或 exempt；容器始终受约束",
           "examples": {
             "egress": "只允许分叉访问容器镜像仓库。"
           }
@@ -2248,12 +2249,15 @@
           "failed": "限制操作失败"
         },
         "egressNeedsRef": "--egress 需要仓库引用：出站策略只属于一个分叉",
+        "egressShellsNeedsRef": "--egress-shells 需要仓库引用：出站策略只属于一个分叉",
         "egressGrand": "“{{name}}”是主仓库；出站策略只适用于分叉，请先用 'rdc repo fork' 创建分叉，再在分叉上设置策略",
         "egress": {
           "enforced": "出站：{{policy}}（已执行）",
           "pending": "出站：{{policy}}（分叉启动时执行）",
           "effective": "出站：{{policy}}",
-          "unreadable": "出站：无法读取（{{error}}）"
+          "unreadable": "出站：无法读取（{{error}}）",
+          "shellsBound": "Shell：受出站策略约束",
+          "shellsExempt": "Shell：不受出站策略约束（容器仍受约束）"
         }
       },
       "promote": {

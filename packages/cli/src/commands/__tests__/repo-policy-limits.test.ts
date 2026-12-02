@@ -243,7 +243,46 @@ describe('rdc repo policy set --egress (PLAN-ai-security-fixes-mobile RV2)', () 
   });
 });
 
+describe('rdc repo policy set --egress-shells (worklist b8c5a61b)', () => {
+  it('sends egress_shells to repository_policy_set for a fork, alone or beside --egress', async () => {
+    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'f-app', grandGuid: 'g-app' });
+    await run(['set', 'x', '--egress-shells', 'exempt']);
+    await run(['set', 'x', '--egress', 'none', '--egress-shells', 'bound']);
+    const params = mocks.runCommandJob.mock.calls.map(
+      (c) => (c[1] as { params: Record<string, unknown> }).params
+    );
+    expect(params).toEqual([
+      { name: 'f-app', egress_shells: 'exempt' },
+      { name: 'f-app', egress: 'none', egress_shells: 'bound' },
+    ]);
+    expect(limitCalls()).toHaveLength(0);
+  });
+
+  it('refuses a grand repository, a missing ref and an unknown value, before any dispatch', async () => {
+    await expect(run(['set', 'x', '--egress-shells', 'exempt'])).rejects.toThrow(
+      'commands.repo.policy.egressGrand'
+    );
+    await expect(run(['set', '-m', 'm1', '--egress-shells', 'exempt'])).rejects.toThrow(
+      'commands.repo.policy.egressShellsNeedsRef'
+    );
+    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'f-app', grandGuid: 'g-app' });
+    await expect(run(['set', 'x', '--egress-shells', 'open'])).rejects.toThrow();
+    expect(mocks.runCommandJob).not.toHaveBeenCalled();
+  });
+});
+
 describe('egressLine', () => {
+  it('adds the shells line to a restricting policy, never to an open one', () => {
+    expect(egressLine({ egress: 'registry', egress_shells: 'exempt' })).toContain(
+      'commands.repo.policy.egress.shellsExempt'
+    );
+    expect(
+      egressLine({ egress: { effective: 'registry', enforced: true, shells: 'bound' } })
+    ).toContain('commands.repo.policy.egress.shellsBound');
+    expect(egressLine({ egress: { effective: 'open', shells: 'exempt' } })).not.toContain('shells');
+    expect(egressLine({ egress: 'none' })).not.toContain('shells');
+  });
+
   it('reads the set answer (a string) and the get answer (an object)', () => {
     expect(egressLine({ egress: 'registry', egress_pending: 'later' })).toContain(
       'commands.repo.policy.egress.pending'

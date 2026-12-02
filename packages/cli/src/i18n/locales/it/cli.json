@@ -2237,6 +2237,7 @@
           "clearLimitsOption": "Rimuovere tutti i limiti e il volume RAM del repository",
           "forceOption": "Consentire un tetto di memoria inferiore all'uso attuale del repository",
           "egressOption": "Policy di uscita del fork: none, registry, open o un elenco di host separati da virgole (il registry resta consentito)",
+          "egressShellsOption": "Se la policy di uscita del fork vale anche per le sue shell di terminale e di VS Code: bound (predefinito) o exempt; i container restano vincolati in ogni caso",
           "examples": {
             "egress": "Consentire a un fork di raggiungere solo il registry dei container."
           }
@@ -2248,12 +2249,15 @@
           "failed": "Operazione sui limiti non riuscita"
         },
         "egressNeedsRef": "--egress richiede il ref di un repository: una policy di uscita appartiene a un solo fork",
+        "egressShellsNeedsRef": "--egress-shells richiede il ref di un repository: una policy di uscita appartiene a un solo fork",
         "egressGrand": "\"{{name}}\" è un repository grand; le policy di uscita valgono solo per i fork, quindi creare un fork con 'rdc repo fork' e impostare lì la policy",
         "egress": {
           "enforced": "Uscita: {{policy}} (applicata)",
           "pending": "Uscita: {{policy}} (applicata all'avvio del fork)",
           "effective": "Uscita: {{policy}}",
-          "unreadable": "Uscita: illeggibile ({{error}})"
+          "unreadable": "Uscita: illeggibile ({{error}})",
+          "shellsBound": "Shell: vincolate dalla policy di uscita",
+          "shellsExempt": "Shell: esentate dalla policy di uscita (i container restano vincolati)"
         }
       },
       "promote": {

@@ -694,6 +694,7 @@ export const RepositoryPolicySetParamsSchema = z.object({
   autoTrim: z.string().optional().describe('Enable scheduled fstrim (true/false)'),
   trimInterval: z.string().optional().describe('Minimum hours between automatic trims'),
   egress: z.string().optional().describe('Fork egress policy: none, registry, open, or a comma-separated host list (registry stays allowed); needs the fork\'s name'),
+  egressShells: z.string().optional().describe('Whether the fork\'s egress policy binds its terminal and VS Code shells: bound (default) or exempt; containers stay bound either way; needs the fork\'s name'),
 });
 
 /** Promote a fork over its grand repo (swap their data) */

@@ -2237,6 +2237,7 @@
           "clearLimitsOption": "Deponun tüm sınırlarını ve RAM birimini kaldır",
           "forceOption": "Deponun mevcut bellek kullanımının altında bir bellek üst sınırına izin ver",
           "egressOption": "Çatalın çıkış politikası: none, registry, open ya da virgülle ayrılmış bir ana makine listesi (registry izinli kalır)",
+          "egressShellsOption": "Çatalın çıkış politikasının terminal ve VS Code kabuklarına da uygulanıp uygulanmayacağı: bound (varsayılan) ya da exempt; kapsayıcılar her durumda politikaya bağlı kalır",
           "examples": {
             "egress": "Bir fork'un yalnızca konteyner kayıt defterine erişmesine izin verin."
           }
@@ -2248,12 +2249,15 @@
           "failed": "Sınır işlemi başarısız oldu"
         },
         "egressNeedsRef": "--egress bir depo ref değeri gerektirir: çıkış politikası tek bir çatala aittir",
+        "egressShellsNeedsRef": "--egress-shells bir depo ref değeri gerektirir: çıkış politikası tek bir çatala aittir",
         "egressGrand": "\"{{name}}\" bir grand depodur; çıkış politikaları yalnızca çatallara uygulanır, bu yüzden 'rdc repo fork' ile bir çatal oluşturup politikayı çatalda ayarlayın",
         "egress": {
           "enforced": "Çıkış: {{policy}} (uygulanıyor)",
           "pending": "Çıkış: {{policy}} (çatal başladığında uygulanır)",
           "effective": "Çıkış: {{policy}}",
-          "unreadable": "Çıkış: okunamıyor ({{error}})"
+          "unreadable": "Çıkış: okunamıyor ({{error}})",
+          "shellsBound": "Kabuklar: çıkış politikasına bağlı",
+          "shellsExempt": "Kabuklar: çıkış politikasından muaf (kapsayıcılar bağlı kalır)"
         }
       },
       "promote": {

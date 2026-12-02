@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'b16028c9d2bd71c3';
+export const CLI_CONTRACT_VERSION = '033b4087cf51228d';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "b16028c9d2bd71c3",
+  "version": "033b4087cf51228d",
   "languages": [
     "ar",
     "de",
@@ -14667,6 +14667,21 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.repo.policy.set.egressOption",
           "label": "Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)"
+        },
+        {
+          "flags": "--egress-shells <mode>",
+          "long": "egress-shells",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "choices": [
+            "bound",
+            "exempt"
+          ],
+          "tier": "common",
+          "descriptionKey": "commands.repo.policy.set.egressShellsOption",
+          "label": "Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; the containers stay bound either way"
         },
         {
           "flags": "--force",

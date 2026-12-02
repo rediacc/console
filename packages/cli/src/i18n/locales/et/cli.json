@@ -2237,6 +2237,7 @@
           "clearLimitsOption": "Eemalda hoidla kõik piirangud ja RAM-köide",
           "forceOption": "Luba mälupiir, mis on hoidla praegusest mälukasutusest madalam",
           "egressOption": "Forki väljuva liikluse poliitika: none, registry, open või komadega eraldatud hostide loend (register jääb lubatuks)",
+          "egressShellsOption": "Kas forki väljuva liikluse poliitika kehtib ka tema terminali ja VS Code'i shellidele: bound (vaikimisi) või exempt; konteinerid jäävad igal juhul piiratuks",
           "examples": {
             "egress": "Luba forkil ühenduda ainult konteineriregistriga."
           }
@@ -2248,12 +2249,15 @@
           "failed": "Piirangutoiming nurjus"
         },
         "egressNeedsRef": "--egress vajab hoidla viidet: väljuva liikluse poliitika kuulub ühele forkile",
+        "egressShellsNeedsRef": "--egress-shells vajab hoidla viidet: väljuva liikluse poliitika kuulub ühele forkile",
         "egressGrand": "\"{{name}}\" on grand-hoidla; väljuva liikluse poliitikad kehtivad ainult forkidele, seega loo käsuga 'rdc repo fork' fork ja määra poliitika sellele",
         "egress": {
           "enforced": "Väljuv liiklus: {{policy}} (jõustatud)",
           "pending": "Väljuv liiklus: {{policy}} (jõustatakse forki käivitumisel)",
           "effective": "Väljuv liiklus: {{policy}}",
-          "unreadable": "Väljuv liiklus: loetamatu ({{error}})"
+          "unreadable": "Väljuv liiklus: loetamatu ({{error}})",
+          "shellsBound": "Shellid: väljuva liikluse poliitika kehtib ka neile",
+          "shellsExempt": "Shellid: väljuva liikluse poliitikast vabastatud (konteinerid jäävad piiratuks)"
         }
       },
       "promote": {

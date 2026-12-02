@@ -1616,6 +1616,7 @@ Set size policy fields. Only the flags you pass are changed; other stored fields
 - `--ram-volume <size>`: Size of the repository's RAM volume at <mount>/.ram (e.g. 8G, or max to remove); the memory cap must stay 1G above it
 - `--clear-limits`: Remove every limit and the RAM volume of the repository
 - `--egress <policy>`: Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)
+- `--egress-shells <mode>`: Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; the containers stay bound either way
 - `--force`: Allow a memory cap below the repository's current memory use
 - `-m, --machine <name>`: Target machine name
 - `--debug`: Enable debug output

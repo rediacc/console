@@ -1444,6 +1444,7 @@
           "clearLimitsOption": "Remove every limit and the RAM volume of the repository",
           "forceOption": "Allow a memory cap below the repository's current memory use",
           "egressOption": "Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)",
+          "egressShellsOption": "Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; the containers stay bound either way",
           "examples": {
             "egress": "Let a fork reach only the container registry."
           }
@@ -1459,12 +1460,15 @@
           "failed": "Limit operation failed"
         },
         "egressNeedsRef": "--egress needs a repository ref: an egress policy belongs to one fork",
+        "egressShellsNeedsRef": "--egress-shells needs a repository ref: an egress policy belongs to one fork",
         "egressGrand": "\"{{name}}\" is a grand repository; egress policies apply to forks only, so fork it with 'rdc repo fork' and set the policy on the fork",
         "egress": {
           "enforced": "Egress: {{policy}} (enforced)",
           "pending": "Egress: {{policy}} (enforced when the fork starts)",
           "effective": "Egress: {{policy}}",
-          "unreadable": "Egress: unreadable ({{error}})"
+          "unreadable": "Egress: unreadable ({{error}})",
+          "shellsBound": "Shells: bound by the egress policy",
+          "shellsExempt": "Shells: exempt from the egress policy (the containers stay bound)"
         }
       },
       "push": {

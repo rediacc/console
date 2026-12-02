@@ -7,7 +7,7 @@ order: 2
 language: ar
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/ar/cli.json
-sourceHash: "40b999fb74d57e20"
+sourceHash: "91c8ea1b5c72d518"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1772,6 +1772,7 @@ rdc repo policy set [ref] [options]
 | `--ram-volume <size>` | {{t:cli.commands.repo.policy.set.ramVolumeOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--clear-limits` | {{t:cli.commands.repo.policy.set.clearLimitsOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--egress <policy>` | {{t:cli.commands.repo.policy.set.egressOption}} | {{t:cli.docs.optionLabels.no}} | - |
+| `--egress-shells <mode>` | {{t:cli.commands.repo.policy.set.egressShellsOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--force` | {{t:cli.commands.repo.policy.set.forceOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `-m, --machine <name>` | {{t:cli.commands.repo.machineOption}} | {{t:cli.docs.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cli.docs.optionLabels.no}} | - |

@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3518,
-    "sourceCommit": "6684a25afb653478fc082c132786277efcf8a74e"
+    "keyCount": 3522,
+    "sourceCommit": "d259f47ff8fbaafae062e17893995fced5b6111c"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -1983,9 +1983,12 @@
     "commands.repo.policy.egress.effective": "2aa51a15",
     "commands.repo.policy.egress.enforced": "fdd6dbfe",
     "commands.repo.policy.egress.pending": "c0aabea7",
+    "commands.repo.policy.egress.shellsBound": "32baf78c",
+    "commands.repo.policy.egress.shellsExempt": "7aca966f",
     "commands.repo.policy.egress.unreadable": "0bd4ec16",
     "commands.repo.policy.egressGrand": "33dc1d56",
     "commands.repo.policy.egressNeedsRef": "126472cc",
+    "commands.repo.policy.egressShellsNeedsRef": "1c6f276a",
     "commands.repo.policy.failed": "a94b3939",
     "commands.repo.policy.get.description": "6d994c40",
     "commands.repo.policy.get.descriptionShort": "af62873a",
@@ -2002,6 +2005,7 @@
     "commands.repo.policy.set.description": "2a1e3f15",
     "commands.repo.policy.set.descriptionShort": "2f8b0af0",
     "commands.repo.policy.set.egressOption": "747f1f2e",
+    "commands.repo.policy.set.egressShellsOption": "3a39838c",
     "commands.repo.policy.set.examples.egress": "5c595acb",
     "commands.repo.policy.set.forceOption": "952728a3",
     "commands.repo.policy.set.growStepOption": "102deafa",

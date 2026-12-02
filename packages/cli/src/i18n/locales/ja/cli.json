@@ -2237,6 +2237,7 @@
           "clearLimitsOption": "リポジトリのすべての制限と RAM ボリュームを削除します",
           "forceOption": "リポジトリの現在のメモリ使用量を下回るメモリ上限を許可します",
           "egressOption": "フォークの送信ポリシー: none、registry、open、またはカンマ区切りのホスト一覧 (レジストリは常に許可)",
+          "egressShellsOption": "フォークの送信ポリシーをターミナルと VS Code のシェルにも適用するかどうか: bound (既定) または exempt。コンテナーにはどちらの場合も適用されます",
           "examples": {
             "egress": "フォークの接続先をコンテナレジストリだけに制限します。"
           }
@@ -2248,12 +2249,15 @@
           "failed": "制限の操作に失敗しました"
         },
         "egressNeedsRef": "--egress にはリポジトリの ref が必要です。送信ポリシーは 1 つのフォークに属します",
+        "egressShellsNeedsRef": "--egress-shells にはリポジトリの ref が必要です。送信ポリシーは 1 つのフォークに属します",
         "egressGrand": "「{{name}}」はグランドリポジトリです。送信ポリシーはフォークにのみ適用されるため、'rdc repo fork' でフォークを作り、そのフォークにポリシーを設定してください",
         "egress": {
           "enforced": "送信: {{policy}} (適用中)",
           "pending": "送信: {{policy}} (フォーク起動時に適用)",
           "effective": "送信: {{policy}}",
-          "unreadable": "送信: 読み取れません ({{error}})"
+          "unreadable": "送信: 読み取れません ({{error}})",
+          "shellsBound": "シェル: 送信ポリシーを適用中",
+          "shellsExempt": "シェル: 送信ポリシーの対象外 (コンテナーには引き続き適用)"
         }
       },
       "promote": {

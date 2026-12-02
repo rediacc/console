@@ -4040,6 +4040,12 @@
                   "defaultValue": null
                 },
                 {
+                  "flags": "--egress-shells <mode>",
+                  "descriptionKey": "commands.repo.policy.set.egressShellsOption",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
                   "flags": "--force",
                   "descriptionKey": "commands.repo.policy.set.forceOption",
                   "mandatory": false,

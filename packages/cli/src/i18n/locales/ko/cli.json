@@ -2237,6 +2237,7 @@
           "clearLimitsOption": "저장소의 모든 제한과 RAM 볼륨을 제거합니다",
           "forceOption": "저장소의 현재 메모리 사용량보다 낮은 메모리 상한을 허용합니다",
           "egressOption": "포크의 송신 정책: none, registry, open 또는 쉼표로 구분한 호스트 목록(레지스트리는 계속 허용)",
+          "egressShellsOption": "포크의 송신 정책을 터미널과 VS Code 셸에도 적용할지 여부: bound(기본값) 또는 exempt. 컨테이너에는 어느 쪽이든 계속 적용됩니다",
           "examples": {
             "egress": "포크가 컨테이너 레지스트리에만 접속하도록 허용합니다."
           }
@@ -2248,12 +2249,15 @@
           "failed": "제한 작업이 실패했습니다"
         },
         "egressNeedsRef": "--egress에는 저장소 ref가 필요합니다. 송신 정책은 하나의 포크에 속합니다",
+        "egressShellsNeedsRef": "--egress-shells에는 저장소 ref가 필요합니다. 송신 정책은 하나의 포크에 속합니다",
         "egressGrand": "\"{{name}}\"은(는) 그랜드 저장소입니다. 송신 정책은 포크에만 적용되므로 'rdc repo fork'로 포크를 만든 뒤 그 포크에 정책을 설정하세요",
         "egress": {
           "enforced": "송신: {{policy}} (적용됨)",
           "pending": "송신: {{policy}} (포크가 시작될 때 적용)",
           "effective": "송신: {{policy}}",
-          "unreadable": "송신: 읽을 수 없음 ({{error}})"
+          "unreadable": "송신: 읽을 수 없음 ({{error}})",
+          "shellsBound": "셸: 송신 정책 적용 중",
+          "shellsExempt": "셸: 송신 정책에서 제외됨(컨테이너에는 계속 적용)"
         }
       },
       "promote": {

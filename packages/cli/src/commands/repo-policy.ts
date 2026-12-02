@@ -34,6 +34,7 @@ interface PolicySetOptions {
   ramVolume?: string;
   clearLimits?: boolean;
   egress?: string;
+  egressShells?: string;
   force?: boolean;
   debug?: boolean;
 }
@@ -174,13 +175,19 @@ interface PolicyFields {
   trim_interval_hours?: number | null;
 }
 
-/** The egress line of a policy payload: `set --egress` reports the stored policy as a string, `get` an object with the effective one. */
+/**
+ * The egress lines of a policy payload: `set --egress`/`--egress-shells` reports the stored policy as a string and its
+ * shells setting as `egress_shells`, `get` an object with the effective one and `shells`. The shells line follows the
+ * policy line.
+ */
 export function egressLine(parsed: Record<string, unknown>): string | undefined {
   const egress = parsed.egress;
   if (typeof egress === 'string') {
-    return typeof parsed.egress_pending === 'string'
-      ? t('commands.repo.policy.egress.pending', { policy: egress })
-      : t('commands.repo.policy.egress.enforced', { policy: egress });
+    const policy =
+      typeof parsed.egress_pending === 'string'
+        ? t('commands.repo.policy.egress.pending', { policy: egress })
+        : t('commands.repo.policy.egress.enforced', { policy: egress });
+    return withShellsLine(policy, parsed.egress_shells);
   }
   if (egress && typeof egress === 'object') return egressStatusLine(egress as EgressStatus);
   return undefined;
@@ -189,8 +196,16 @@ export function egressLine(parsed: Record<string, unknown>): string | undefined 
 /** The egress status `repo policy get` reports (renet repoEgressStatus). */
 interface EgressStatus {
   effective?: unknown;
+  shells?: unknown;
   error?: unknown;
   enforced?: unknown;
+}
+
+/** Append the shells line (`bound` or `exempt`) to a policy line; any other value adds nothing. */
+function withShellsLine(policyLine: string, shells: unknown): string {
+  if (shells === 'exempt') return `${policyLine}\n${t('commands.repo.policy.egress.shellsExempt')}`;
+  if (shells === 'bound') return `${policyLine}\n${t('commands.repo.policy.egress.shellsBound')}`;
+  return policyLine;
 }
 
 function egressStatusLine(status: EgressStatus): string | undefined {
@@ -198,9 +213,12 @@ function egressStatusLine(status: EgressStatus): string | undefined {
     return t('commands.repo.policy.egress.unreadable', { error: status.error });
   }
   if (typeof status.effective !== 'string') return undefined;
-  return status.enforced === true
-    ? t('commands.repo.policy.egress.enforced', { policy: status.effective })
-    : t('commands.repo.policy.egress.effective', { policy: status.effective });
+  const policy =
+    status.enforced === true
+      ? t('commands.repo.policy.egress.enforced', { policy: status.effective })
+      : t('commands.repo.policy.egress.effective', { policy: status.effective });
+  // An open policy binds nothing, so its shells setting says nothing.
+  return status.effective === 'open' ? policy : withShellsLine(policy, status.shells);
 }
 
 /** Render the policy payload as a settings table (effective/override/default). */
@@ -409,20 +427,33 @@ function addSizeParams(params: Record<string, unknown>, options: PolicySetOption
   if (options.trimInterval) params.trim_interval = options.trimInterval;
 }
 
+/** True when an egress flag (`--egress`, `--egress-shells`) was given. */
+function hasEgressFlags(options: PolicySetOptions): boolean {
+  return options.egress !== undefined || options.egressShells !== undefined;
+}
+
 /** An egress policy belongs to one fork; the machine-wide form has none. */
 function assertEgressRef(ref: string | undefined, options: PolicySetOptions): void {
-  if (options.egress !== undefined && !ref) {
+  if (ref) return;
+  if (options.egress !== undefined) {
     throw new ValidationError(t('commands.repo.policy.egressNeedsRef'));
+  }
+  if (options.egressShells !== undefined) {
+    throw new ValidationError(t('commands.repo.policy.egressShellsNeedsRef'));
   }
 }
 
-/** Add `--egress` to the policy params; a grand repository is refused before anything runs, as renet refuses it. */
+/**
+ * Add `--egress` and `--egress-shells` to the policy params; a grand repository is refused before anything runs, as
+ * renet refuses it.
+ */
 function addEgressParam(target: PolicyTarget, options: PolicySetOptions): void {
-  if (options.egress === undefined) return;
+  if (!hasEgressFlags(options)) return;
   if (target.repo?.grand) {
     throw new ValidationError(t('commands.repo.policy.egressGrand', { name: target.repo.name }));
   }
-  target.params.egress = options.egress;
+  if (options.egress !== undefined) target.params.egress = options.egress;
+  if (options.egressShells !== undefined) target.params.egress_shells = options.egressShells;
 }
 
 async function handlePolicySet(ref: string | undefined, options: PolicySetOptions): Promise<void> {
@@ -439,7 +470,7 @@ async function handlePolicySet(ref: string | undefined, options: PolicySetOption
   addEgressParam(target, options);
   addSizeParams(target.params, options);
 
-  if (hasSizeFlags(options) || options.egress !== undefined || !wantsLimits) {
+  if (hasSizeFlags(options) || hasEgressFlags(options) || !wantsLimits) {
     await runPolicyFunction('repository_policy_set', target, options.debug);
   }
   if (wantsLimits && target.repo) {
@@ -493,6 +524,12 @@ export function registerRepoPolicyCommand(repo: Command): void {
     .option('--ram-volume <size>', t('commands.repo.policy.set.ramVolumeOption'))
     .option('--clear-limits', t('commands.repo.policy.set.clearLimitsOption'))
     .option('--egress <policy>', t('commands.repo.policy.set.egressOption'))
+    .addOption(
+      new Option(
+        '--egress-shells <mode>',
+        t('commands.repo.policy.set.egressShellsOption')
+      ).choices(['bound', 'exempt'])
+    )
     .option('--force', t('commands.repo.policy.set.forceOption'))
     .option('-m, --machine <name>', t('commands.repo.machineOption'))
     .option('--debug', t('options.debug'))
