@@ -29,6 +29,7 @@ import { isPreviewRun } from '../auth/preview-run.js';
 import type { ContractCommand } from '../cli-contract/types.js';
 import { canonicalize } from '../config-crypto/canonical.js';
 import { fromBase64Url, toBase64Url } from '../config-crypto/exec-channel.js';
+import { formStepDigest, maskedFormCommand } from './form.js';
 import { isApproverCard, proceedStepDigest } from './question.js';
 
 const encoder = new TextEncoder();
@@ -52,6 +53,8 @@ export const AI_SEALED_ROUTES = {
   test: '/v1/ai/test',
   models: '/v1/ai/models',
   transcribe: '/v1/ai/transcribe',
+  /** A form card's submit or cancel (PLAN-ai-ask-form D6): sealed, since it carries the user's secrets. */
+  form: '/v1/ai/form',
 } as const;
 
 /**
@@ -78,6 +81,7 @@ export const AI_ACCOUNT_FIELDS: Readonly<Record<string, readonly string[]>> = {
   [AI_SEALED_ROUTES.chat]: CHAT_ACCOUNT_FIELDS,
   [AI_SEALED_ROUTES.tasks]: [...CHAT_ACCOUNT_FIELDS, 'taskId'],
   [AI_SEALED_ROUTES.approval]: ['stepUpMethod', 'grand'],
+  [AI_SEALED_ROUTES.form]: ['stepUpMethod', 'grand'],
 };
 
 /** The contract fields an approval summary reads of its command. */
@@ -159,6 +163,55 @@ async function approvalSummary(
 }
 
 /**
+ * The summary of a form submit or cancel (PLAN-ai-ask-form D4, D6): per command its path, the
+ * digest of its MASKED command, its preview flag, its resource names and its skip, plus the commands
+ * the page marks grand. The secrets list is never read, and each digest is taken with every secret
+ * field replaced by the mask, so neither a secret nor a digest of one travels in clear.
+ */
+async function formSummary(
+  body: Json,
+  entryOf: (pathKey: string) => SummaryCommandEntry | undefined
+): Promise<Record<string, unknown>> {
+  const commands = Array.isArray(body.commands) ? body.commands : [];
+  const summarized = await Promise.all(
+    commands.map(async (raw) => {
+      const command = record(raw);
+      const pathKey = text(command.pathKey) ?? '';
+      const entry = entryOf(pathKey);
+      const masked = maskedFormCommand(entry, {
+        params: record(command.params),
+        positionals: record(command.positionals),
+      });
+      return {
+        ...({
+          pathKey,
+          digest: await formStepDigest(entry, { pathKey, ...masked }),
+          preview: entry ? isPreviewRun(entry, masked.params) : false,
+          target: entry ? consoleTargetOf(entry, masked) : {},
+        } satisfies CommandSummary),
+        skipped: command.skipped === true,
+      };
+    })
+  );
+  const marked = Array.isArray(body.grand) ? body.grand : [];
+  const grand = [
+    ...new Set(
+      marked.filter(
+        (i: unknown): i is number =>
+          Number.isInteger(i) && (i as number) >= 0 && (i as number) < commands.length
+      )
+    ),
+  ].sort((a, b) => a - b);
+  return {
+    conversationId: text(body.conversationId) ?? '',
+    toolCallId: text(body.toolCallId) ?? '',
+    cancelled: body.cancelled === true,
+    grand,
+    commands: summarized,
+  };
+}
+
+/**
  * The clear summary of a sealed AI request body, per route. The browser computes it from the body
  * it seals; the executor recomputes it from the body it opens. `entryOf` resolves a contract
  * command (an approval's preview flag and target read it). A route with nothing to judge answers
@@ -181,6 +234,8 @@ export function aiSummaryOf(
       });
     case AI_SEALED_ROUTES.approval:
       return approvalSummary(json, entryOf);
+    case AI_SEALED_ROUTES.form:
+      return formSummary(json, entryOf);
     default:
       return Promise.resolve({});
   }

@@ -29,6 +29,7 @@ import {
   toBase64,
 } from '../config-crypto/aes.js';
 import { hkdfDeriveKey } from '../config-crypto/hkdf.js';
+import { AI_ASK_FORM_TOOL, AiAskedFormSchema, AiFormAnswerRecordSchema } from './form.js';
 import {
   AI_ASK_USER_TOOL,
   AiAskedQuestionsSchema,
@@ -202,7 +203,11 @@ type AiReplyCall = NonNullable<AiReplyStep['calls']>[number];
 export type { AiReplyCall, AiReplyStep };
 
 /** The tools whose calls a reply's steps never keep: the user's answer and the offer note carry them. */
-const UNKEPT_STEP_TOOLS: ReadonlySet<string> = new Set([AI_ASK_USER_TOOL, AI_SUGGEST_TOOL]);
+const UNKEPT_STEP_TOOLS: ReadonlySet<string> = new Set([
+  AI_ASK_USER_TOOL,
+  AI_ASK_FORM_TOOL,
+  AI_SUGGEST_TOOL,
+]);
 
 /** The id of the executor guard's notice card, which no model call made (cli fact-guard.ts). */
 const GUARD_CARD_ID = 'unverified-facts';
@@ -436,6 +441,10 @@ export const AiMessageBodySchema = z
     questionAnswer: AiQuestionAnswerRecordSchema.optional(),
     /** The model steps of an assistant reply: its text split by step and the tool calls of each. */
     steps: AiReplyStepsSchema.optional(),
+    /** The form an assistant reply put to the user through `ask_form`, with its layout (form.ts). */
+    form: AiAskedFormSchema.optional(),
+    /** The answer a user message gave to a form card: masked values, never a secret (form.ts). */
+    formAnswer: AiFormAnswerRecordSchema.optional(),
   })
   .refine((body) => body.role === 'assistant' || body.steps === undefined, {
     message: 'only an assistant reply carries model steps',
@@ -456,6 +465,14 @@ export const AiMessageBodySchema = z
   .refine((body) => body.role === 'user' || body.questionAnswer === undefined, {
     message: 'only a user message answers a question',
     path: ['questionAnswer'],
+  })
+  .refine((body) => body.role === 'assistant' || body.form === undefined, {
+    message: 'only an assistant reply asks a form',
+    path: ['form'],
+  })
+  .refine((body) => body.role === 'user' || body.formAnswer === undefined, {
+    message: 'only a user message answers a form',
+    path: ['formAnswer'],
   });
 type AiMessageBody = z.infer<typeof AiMessageBodySchema>;
 

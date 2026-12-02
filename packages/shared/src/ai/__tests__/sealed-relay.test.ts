@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { stepDigest } from '../../advisory/step-digest.js';
 import { getCommand } from '../../cli-contract/index.js';
 import {
+  AI_ACCOUNT_FIELDS,
   AI_SEALED_ROUTES,
   AI_TASK_OPENING,
   aiSummaryOf,
@@ -136,6 +138,69 @@ describe('aiSummaryOf', () => {
       preview: false,
       target: {},
     });
+  });
+
+  it('summarizes a form submit by masked digests, never a secret or its digest', async () => {
+    const SECRET = 'S3NTINEL';
+    const typed = {
+      pathKey: 'machine infra set',
+      params: { 'cf-dns-token': SECRET, 'base-domain': 'example.com' },
+      positionals: { machine: 'web1' },
+    };
+    const body = {
+      conversationId: 'conv-1',
+      toolCallId: 'call-1',
+      formToken: 'tok',
+      // The page sends the masked command; one that leaks the value into params changes nothing.
+      commands: [
+        typed,
+        { pathKey: 'machine setup', params: {}, positionals: { name: 'web1' }, skipped: true },
+      ],
+      secrets: [{ command: 0, field: 'cf-dns-token', value: SECRET }],
+      grand: [1, 7, 1],
+    };
+    const summary = await aiSummaryOf(AI_SEALED_ROUTES.form, body, entryOf);
+    const clear = JSON.stringify(summary);
+    expect(clear).not.toContain(SECRET);
+    expect(clear).not.toContain(await stepDigest(typed));
+    for (const salt of [SECRET, { value: SECRET }]) {
+      const bytes = new TextEncoder().encode(JSON.stringify(salt));
+      const hex = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), (b) =>
+        b.toString(16).padStart(2, '0')
+      ).join('');
+      expect(clear).not.toContain(hex);
+    }
+    const masked = { ...typed, params: { ...typed.params, 'cf-dns-token': '__redacted__' } };
+    expect(summary).toEqual({
+      conversationId: 'conv-1',
+      toolCallId: 'call-1',
+      cancelled: false,
+      grand: [1],
+      commands: [
+        {
+          pathKey: 'machine infra set',
+          digest: await stepDigest(masked),
+          preview: false,
+          target: { machine: 'web1' },
+          skipped: false,
+        },
+        {
+          pathKey: 'machine setup',
+          digest: await stepDigest({ pathKey: 'machine setup', positionals: { name: 'web1' } }),
+          preview: false,
+          target: { name: 'web1' },
+          skipped: true,
+        },
+      ],
+    });
+    // The masked body summarizes the same, so the executor's recompute agrees with the page's.
+    const recomputed = await aiSummaryOf(
+      AI_SEALED_ROUTES.form,
+      { ...body, commands: [masked, body.commands[1]], secrets: [] },
+      entryOf
+    );
+    expect(sameSummary(summary, recomputed)).toBe(true);
+    expect(AI_ACCOUNT_FIELDS[AI_SEALED_ROUTES.form]).toEqual(['stepUpMethod', 'grand']);
   });
 
   it('summarizes a mode change and leaves the per-profile routes empty', async () => {

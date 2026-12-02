@@ -31,6 +31,7 @@
  */
 
 import { z } from 'zod';
+import { AiFormLayoutSchema, AskFormInputSchema } from '../ai/form.js';
 import { AiQuestionsSchema } from '../ai/question.js';
 import { AiSuggestionsSchema } from '../ai/suggestion.js';
 import { FEEDBACK_LIMITS } from '../feedback/schema.js';
@@ -359,6 +360,20 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     type: z.literal('question'),
     toolCallId: z.string().min(1),
     questions: AiQuestionsSchema,
+  }),
+  /**
+   * The form the model's `ask_form` tool puts to the user (ai/form.ts), checked against the contract,
+   * the config and the policy before it shows. It carries the validated input, the layout the
+   * executor computed and a single-use `formToken` bound to the principal, the conversation and the
+   * tool call; the turn ends after the step that asked, and the page posts the submit or cancel
+   * with the token to the sealed form route. It never carries a secret: the model cannot prefill one.
+   */
+  z.object({
+    type: z.literal('form'),
+    toolCallId: z.string().min(1),
+    formToken: z.string().min(1).max(4096),
+    form: AskFormInputSchema,
+    layout: AiFormLayoutSchema,
   }),
   /**
    * The turn's tokens. `inputTokens` counts every input token; the prompt cache reads and writes
