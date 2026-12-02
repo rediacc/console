@@ -7,6 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { WK_PRODUCT_DOMAIN } from '../../../../packages/shared/src/config/well-known.generated.js';
+import { omitKey } from '../../../../packages/shared/src/utils/omit-key.js';
 import { LicenseSigner } from '../index.js';
 
 async function ed25519(): Promise<{ spki: string; pkcs8: string }> {
@@ -59,7 +60,7 @@ describe('LicenseSigner.certifyExecutorKey', () => {
   });
 
   it('refuses an enterprise caller whose props carry no host list', async () => {
-    const { hosts: _hosts, ...hostless } = ENTERPRISE;
+    const hostless = omitKey(ENTERPRISE, 'hosts');
     expect(await signer(hostless).certifyExecutorKey(COMPANY_KEY)).toEqual({
       ok: false,
       reason: 'SIGNER_HOSTS_INVALID',

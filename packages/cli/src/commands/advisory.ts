@@ -28,6 +28,9 @@ import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 
+/** Shown for a refused entry that names no id. */
+const UNKNOWN_ID = '?';
+
 const defaultSourceDeps = (): AdvisorySourceDeps => ({
   fetchFeedPage: (since) =>
     accountServerFetch(
@@ -38,7 +41,7 @@ const defaultSourceDeps = (): AdvisorySourceDeps => ({
 });
 
 function refusedLine(r: RefusedEntry): string {
-  return t('advisory.refusedEntry', { id: r.id ?? '?', origin: r.origin, reason: r.reason });
+  return t('advisory.refusedEntry', { id: r.id ?? UNKNOWN_ID, origin: r.origin, reason: r.reason });
 }
 
 /** Feed failures and refused entries go to stderr, so the table and the JSON stay clean. */

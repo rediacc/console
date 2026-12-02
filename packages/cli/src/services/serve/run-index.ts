@@ -33,6 +33,9 @@ import { sealRunTail } from '@rediacc/shared/config-crypto/run-tail';
 import { deadlineFetch } from './account-fetch.js';
 import type { SessionPrincipal } from './sessions.js';
 
+/** The place an index row is booked to when the record names none. */
+const DEFAULT_PLACE = 'machine';
+
 /** Where the executor posts run events, relative to the account server. */
 const RUN_EVENTS_PATH = '/account/api/v1/console/runs/events';
 
@@ -369,7 +372,7 @@ class Run implements RunHandle {
     // A step that names no place is renet's, on the machine.
     return {
       ...rest,
-      place: rest.place ?? 'machine',
+      place: rest.place ?? DEFAULT_PLACE,
       start_offset_ms: Math.max(0, start - origin),
     };
   }

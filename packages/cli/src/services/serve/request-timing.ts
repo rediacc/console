@@ -15,6 +15,9 @@
 
 import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
 
+/** The place a timing event is booked to when it names none. */
+const DEFAULT_PLACE = 'machine';
+
 /** Milliseconds the account server held the request before it sent it to the routing service. */
 export const LEG_ACCOUNT_HEADER = 'x-rediacc-leg-account-ms';
 /** Milliseconds the routing service held the request before it reached the executor. */
@@ -101,7 +104,7 @@ export function openingSteps(
  */
 export function stampedStep<E extends WireEvent>(event: E, nowMs: number = Date.now()): E {
   if (event.type !== 'step_start' && event.type !== 'step_done') return event;
-  const place = event.place ?? 'machine';
+  const place = event.place ?? DEFAULT_PLACE;
   if (typeof event.started_at_ms === 'number') return { ...event, place };
   const duration = event.type === 'step_done' ? (event.duration_ms ?? 0) : 0;
   return { ...event, place, started_at_ms: nowMs - duration };

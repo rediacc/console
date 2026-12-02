@@ -16,6 +16,9 @@ import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 
+/** The encryption mode of a config file that carries no encryption block. */
+const PLAINTEXT_MODE = 'plaintext';
+
 async function storage() {
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
   return configFileStorage;
@@ -32,7 +35,7 @@ async function requireExisting(name: string) {
 async function runStatus(name: string, format: OutputFormat): Promise<void> {
   const files = await requireExisting(name);
   const encryption = (await files.load(name)).encryption;
-  const mode = encryption?.mode ?? 'plaintext';
+  const mode = encryption?.mode ?? PLAINTEXT_MODE;
   const optedOut = encryption?.sealOptOut === true;
   if (format !== 'table') {
     outputService.print(
@@ -60,7 +63,7 @@ async function runOn(name: string): Promise<void> {
     delete encryption.sealOptOut;
     return { ...current, encryption };
   });
-  const mode = (await files.load(name)).encryption?.mode ?? 'plaintext';
+  const mode = (await files.load(name)).encryption?.mode ?? PLAINTEXT_MODE;
   outputService.success(t('commands.config.seal.sealed', { name, mode }));
 }
 

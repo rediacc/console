@@ -20,6 +20,9 @@ import { isVersionAffected, schemeForEcosystem } from './osv-range.js';
 import type { Probe, ProbeVerdict } from './probe.js';
 import type { CuratedAdvisory } from './schema.js';
 
+/** Rank of an observation whose kind the table does not list: after every ranked source. */
+const UNRANKED = 9;
+
 /** What the engine reads of an advisory: its components, affected ranges and probe spec. */
 export interface JudgedAdvisory
   extends Pick<CuratedAdvisory, 'components' | 'affected' | 'probe'> {}
@@ -317,7 +320,7 @@ export function judgeComponent(
   component: string,
   observations: ProbeObservation[]
 ): { state: ComponentState; version: string | null } {
-  const rank = (o: ProbeObservation): number => SOURCE_RANK[o.kind] ?? 9;
+  const rank = (o: ProbeObservation): number => SOURCE_RANK[o.kind] ?? UNRANKED;
   const versionObs = observations
     .filter((o) => o.component === component && o.kind in SOURCE_RANK)
     .sort((a, b) => rank(a) - rank(b));

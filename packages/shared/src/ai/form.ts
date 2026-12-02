@@ -38,6 +38,9 @@ import {
 } from './form-base.js';
 import { AiFormLayoutSchema, mergeGroups } from './form-layout.js';
 
+/** The reason named when a blocked entry records none. */
+const NOT_PROXYABLE = 'not proxyable';
+
 export * from './form-answer.js';
 export * from './form-base.js';
 export * from './form-layout.js';
@@ -75,7 +78,7 @@ function commandProblems(
   const problems: string[] = [];
   if (!entry.proxyCapable) {
     problems.push(
-      `${at} cannot run through the executor: ${entry.proxyBlockedReason ?? 'not proxyable'}`
+      `${at} cannot run through the executor: ${entry.proxyBlockedReason ?? NOT_PROXYABLE}`
     );
   }
   // The contract cannot flag a positional secret, so a form cannot carry one (mask.ts names the gap).

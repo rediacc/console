@@ -314,7 +314,7 @@ const IDENTITY_KEY_ORDER = [
   'ecdsa-sha2-nistp256',
   'ecdsa-sha2-nistp384',
   'ecdsa-sha2-nistp521',
-];
+] as const;
 
 /**
  * The one fingerprint that stands for a machine's identity (PLAN-config-unlock-security Design F3):

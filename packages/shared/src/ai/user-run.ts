@@ -9,6 +9,7 @@
  * ({@link AiUserRunRefSchema}), so the store holds no command output.
  */
 import { z } from 'zod';
+import { omitKey } from '../utils/omit-key.js';
 
 /** The longest output a user run carries to the model, in characters. */
 export const AI_USER_RUN_OUTPUT_MAX = 4000;
@@ -75,6 +76,5 @@ export function trimUserRunOutput(text: string, max: number = AI_USER_RUN_OUTPUT
 
 /** The reference of a user run, without its output. */
 export function userRunRefOf(run: AiUserRun): AiUserRunRef {
-  const { output: _output, ...ref } = run;
-  return ref;
+  return omitKey(run, 'output');
 }

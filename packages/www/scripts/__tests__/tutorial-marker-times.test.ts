@@ -6,6 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 
+/** The replay end of the last marker, which has no successor. */
+const LAST_REPLAY_END_SEC = 10;
+
 /**
  * Marker times belong to the cast, which every locale shares (review 292e26a5.1): a re-record once
  * moved only the English transcript's `at`, and the 12 other locales kept replaying windows of the
@@ -53,7 +56,7 @@ function writePair(root: string, lang: string, ats: number[]): void {
         markerIndex: e.markerIndex,
         narrationText: e.text,
         replayStartSec: e.at,
-        replayEndSec: ats[i + 1] ?? 10,
+        replayEndSec: ats[i + 1] ?? LAST_REPLAY_END_SEC,
         audioSrc: `/assets/tutorials/audio/${lang}/C/${e.id}.mp3`,
       })),
     })

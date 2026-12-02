@@ -27,16 +27,10 @@
 import type { CommandPlane } from '../cli-contract/types.js';
 
 /** The leaves every machine-plane command reads: who it acts as, its defaults and how it reaches a host. */
-export const BASE_MACHINE: readonly string[] = [
-  '/account',
-  '/defaults',
-  '/ssh',
-  '/infra',
-  '/state',
-];
+export const BASE_MACHINE = ['/account', '/defaults', '/ssh', '/infra', '/state'] as const;
 
 /** The leaves an account-server call reads. */
-export const BASE_ACCOUNT: readonly string[] = ['/account'];
+export const BASE_ACCOUNT = ['/account'] as const;
 
 /**
  * The resource families of the wire encoding, keyed by the contract's resource kinds and positional
@@ -54,14 +48,14 @@ export const KIND_SECTIONS: Readonly<Record<string, string>> = {
 };
 
 /** The families a seedless machine command reads whole. */
-export const RESOURCE_SECTIONS: readonly string[] = [
+export const RESOURCE_SECTIONS = [
   'machines',
   'repositories',
   'datastores',
   'clusters',
   'backupStrategies',
   'cloudProviders',
-];
+] as const;
 
 /** A command's slice rule. */
 export type SliceRule =

@@ -22,8 +22,9 @@ import {
   signCertificate,
 } from '@rediacc/shared/ssh-ca';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { seamedSftpClient } from '../../../__tests__/sftp-client-seam.js';
 import { generateSSHKeyPair } from '../../../utils/ssh-keygen.js';
-import { SFTPClient } from '../../sftp/client.js';
+import type { SFTPClient } from '../../sftp/client.js';
 import {
   forgetPassCertificates,
   rememberPassCertificate,
@@ -133,7 +134,7 @@ describe.skipIf(!hasOpenSsh)('member pass login against a real sshd', () => {
   });
 
   function sftpClient(withCertificate: boolean): SFTPClient {
-    return new SFTPClient({
+    return seamedSftpClient({
       host: '127.0.0.1',
       port,
       username: user,

@@ -44,6 +44,9 @@ import type { SessionPrincipal } from './sessions.js';
 import { AccountCallError, type SealedSlice } from './unattended-account.js';
 import type { HeldAsk } from './unattended-question.js';
 
+/** The fix class named in a refusal when the finding carries no fix. */
+const NO_FIX_CLASS = 'no fix';
+
 /** The account server's heartbeat cadence for a window (Design C3). */
 export const HEARTBEAT_INTERVAL_MS = 2 * 60_000;
 
@@ -115,7 +118,7 @@ export function admitUnattended(
     return {
       run: false,
       code: UNATTENDED_HOLD_NOT_AUTO_SAFE,
-      reason: `${call.finding.code} has no auto-safe fix (${call.finding.fix?.class ?? 'no fix'}); it waits for a team admin.`,
+      reason: `${call.finding.code} has no auto-safe fix (${call.finding.fix?.class ?? NO_FIX_CLASS}); it waits for a team admin.`,
     };
   }
   return { run: true };

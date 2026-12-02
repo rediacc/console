@@ -24,6 +24,7 @@
 
 import type { EffortLevel } from '@rediacc/shared/ai';
 import type { AiApprovalCommand, AiEvent } from '@rediacc/shared/cli-contract/wire';
+import { omitKey } from '@rediacc/shared/utils/omit-key';
 import {
   APICallError,
   isStepCount,
@@ -511,8 +512,7 @@ export function withLedger(
 /** The host's tools; `ask_form` only when the host can mint the form token, since a card no event carries would end the turn silent. */
 function formToolsOf(input: AiTurnInput): ToolSet {
   if (input.issueForm || !(ASK_FORM_TOOL in input.tools)) return input.tools;
-  const { [ASK_FORM_TOOL]: _withheld, ...rest } = input.tools;
-  return rest;
+  return omitKey(input.tools, ASK_FORM_TOOL);
 }
 
 /** Run one chat turn, emitting `ai` events; resolves when the turn has ended, however it ended. */

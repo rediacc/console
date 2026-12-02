@@ -88,13 +88,13 @@ export function cspDirectivesCamelCase(): Record<string, string[]> {
   );
 }
 
-const SVG_FORBIDDEN: readonly RegExp[] = [
+const SVG_FORBIDDEN = [
   /<\s*(script|foreignObject|iframe|object|embed|use|image|animate|set|handler)\b/i,
   /\son[a-z]+\s*=/i,
   /javascript:/i,
   /\b(?:xlink:)?href\s*=\s*(?:["'](?!#)|(?!["']|#))/i,
   /<!\[CDATA\[/i,
-];
+] as const;
 
 /** The `rediacc-static-svg` rule: compile-time SVG markup with nothing that can run or load. */
 export function admitsStaticSvg(input: string): boolean {

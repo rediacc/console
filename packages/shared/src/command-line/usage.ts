@@ -10,6 +10,9 @@ import type { ContractCommand, ContractOption, ContractPositional } from '../cli
 import { positionalExample } from './contract-index.js';
 import type { ResourceSource } from './state.js';
 
+/** The metavar shown for a value that names none. */
+const VALUE_PLACEHOLDER = 'value';
+
 /** The prefix every line of a prefixed box starts with. */
 export const RDC_PREFIX = 'rdc ';
 
@@ -44,7 +47,7 @@ function positionalUsage(slot: ContractPositional, source: ResourceSource | unde
 /** The value placeholder Commander's flags string names (`<dir>`), or `<value>` when it names none. */
 function valuePlaceholder(option: ContractOption): string {
   const named = /[<[]([^>\]]+)[>\]]/.exec(option.flags);
-  return `<${named?.[1] ?? 'value'}>`;
+  return `<${named?.[1] ?? VALUE_PLACEHOLDER}>`;
 }
 
 function mandatoryUsage(option: ContractOption): string {

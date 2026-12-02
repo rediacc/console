@@ -30,6 +30,7 @@ import {
 } from '@rediacc/shared/ai/form';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
+import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { SessionPrincipal } from '../serve/sessions.js';
 import { APPROVAL_TTL_MS, argvHashOf } from './approvals.js';
 
@@ -193,7 +194,7 @@ export class AiFormLedger implements AiForms {
     if (bound(entry)) {
       this.forms.delete(key);
       capped(this.spent, MAX_SPENT);
-      const { form: _form, ...bindings } = entry as PendingForm;
+      const bindings = omitKey(entry as PendingForm, 'form');
       this.spent.set(key, { ...bindings, expiresAtMs: this.now() + APPROVAL_TTL_MS });
       return { ok: true, form: (entry as PendingForm).form };
     }

@@ -62,7 +62,7 @@ const COMMAND_KEYS = [
   'argv',
   'args',
   'entrypoint',
-];
+] as const;
 
 /** Fields that hold a pattern which is matched against output, never executed. */
 const PATTERN_FIELDS = new Set(['match', 'pattern']);

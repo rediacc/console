@@ -201,10 +201,18 @@ function holders(): string[] {
     const text = (texts as string[]).join('\n');
     if (SPELLINGS.some((spelling) => text.includes(spelling))) found.push(name);
   }
-  return found.sort();
+  return found.sort((a, b) => a.localeCompare(b));
 }
 
-const ALL_SURFACES = ['audit', 'log', 'page', 'prompts', 'recorder', 'runIndex', 'telemetry'];
+const ALL_SURFACES = [
+  'audit',
+  'log',
+  'page',
+  'prompts',
+  'recorder',
+  'runIndex',
+  'telemetry',
+] as const;
 
 /** An app whose recorder, run index, audit and executor all write into `surfaces`. */
 function app(model: MockLanguageModelV4, forms: AiFormLedger): Hono {

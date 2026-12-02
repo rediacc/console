@@ -100,7 +100,7 @@ const REFS: Readonly<Record<string, readonly string[]>> = {
   '/clusters/cl-main': ['/cloudProviders/cp-hetzner', '/machines/m-ctl'],
 };
 /** The entries the defaults section names. */
-const DEFAULTS_REFS: readonly string[] = ['/machines/m-default'];
+const DEFAULTS_REFS = ['/machines/m-default'] as const;
 
 /**
  * What each config-naming kind addresses, stated here independently of the resolver: a family, a

@@ -88,7 +88,12 @@ export function rebindSealedRequest(from: Request, to: Request): void {
 }
 
 /** Headers that describe the clear (sealed) body and must not describe the opened one. */
-const BODY_HEADERS = ['content-type', 'content-length', 'content-encoding', 'transfer-encoding'];
+const BODY_HEADERS = [
+  'content-type',
+  'content-length',
+  'content-encoding',
+  'transfer-encoding',
+] as const;
 
 function trimmedSession(c: Context): string | undefined {
   const value = c.req.header('x-config-session')?.trim();

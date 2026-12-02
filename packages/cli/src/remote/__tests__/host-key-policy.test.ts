@@ -5,6 +5,7 @@
  */
 import type { Client as SSHClient } from 'ssh2';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { seamedSftpClient } from '../../__tests__/sftp-client-seam.js';
 import { buildDeltaSshOptions } from '../../services/renet/renet-binary-transfer.js';
 import {
   assertHostKeyPinned,
@@ -12,7 +13,6 @@ import {
   HostKeyUnpinnedError,
   requiresPinnedHostKey,
 } from '../host-key-policy.js';
-import { SFTPClient } from '../sftp/client.js';
 
 const EXECUTOR = { REDIACC_EXECUTOR_ORG_ID: 'org-1' };
 const PINNED =
@@ -44,7 +44,7 @@ function plantedClient(): { client: SSHClient; connects: unknown[] } {
 
 function sftp(knownHosts?: string) {
   const planted = plantedClient();
-  const client = new SFTPClient(
+  const client = seamedSftpClient(
     {
       host: '10.0.0.5',
       port: 22,

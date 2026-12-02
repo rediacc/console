@@ -63,6 +63,9 @@ import { missingMandatoryProblem, optionValueProblem } from './contract-values.j
 import { stampedStep } from './request-timing.js';
 import { currentRunConfig } from './sliced-config.js';
 
+/** The place a step runs when no table row names one. */
+const DEFAULT_STEP_PLACE = 'executor';
+
 /** A request the executor refuses before running anything. Answered as a 400. */
 export class CommandRejected extends Error {
   constructor(message: string) {
@@ -449,7 +452,7 @@ export function cliStepEvents(result: Pick<ExecuteResult, 'cliSteps'>): RenetEve
         name: step.name,
         duration_ms: step.duration_ms,
         started_at_ms: step.startedAtMs,
-        place: CLI_STEP_PLACES[step.name] ?? 'executor',
+        place: CLI_STEP_PLACES[step.name] ?? DEFAULT_STEP_PLACE,
         ts: new Date(step.startedAtMs + step.duration_ms).toISOString(),
       },
     ];

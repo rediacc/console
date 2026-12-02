@@ -17,6 +17,7 @@ import { AI_SUGGESTIONS_MAX, type AiSuggestion } from '@rediacc/shared/ai/sugges
 import { userRunRefOf } from '@rediacc/shared/ai/user-run';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { omitKey } from '@rediacc/shared/utils/omit-key';
 import { UNVERIFIED_CARD_ID } from '../ai/fact-guard.js';
 import type { ReplyExtras, TranscriptMessage, TranscriptTurn } from '../ai/recorder.js';
 import { recheckedSuggestions } from '../ai/suggest.js';
@@ -48,8 +49,7 @@ export function withinSummaryBudget(refs: readonly RunRef[]): RunRef[] {
     if (ref.summary === undefined) return ref;
     const summary = ref.summary.slice(0, AI_RUN_SUMMARY_MAX);
     if (used + summary.length > AI_RUN_SUMMARIES_TOTAL_MAX) {
-      const { summary: _dropped, ...rest } = ref;
-      return rest;
+      return omitKey(ref, 'summary');
     }
     used += summary.length;
     return { ...ref, summary };

@@ -30,6 +30,9 @@ import { generateSSHKeyPair } from '../../utils/ssh-keygen.js';
 import { accountServerFetch } from './account-client.js';
 import { getSubscriptionTokenState } from './subscription-auth.js';
 
+/** The reason shown when the server's refusal carries no message. */
+const REFUSAL_FALLBACK = 'not a member of the organization';
+
 /** A pass this close to its end is replaced before use. */
 export const PASS_REFRESH_MARGIN_MS = 15 * 60_000;
 
@@ -211,7 +214,7 @@ export function accountPassServer(): PassServer {
     }
     if (e.status === 403) {
       throw new SshPassUnavailableError(
-        `The account server refused an SSH pass: ${e.message ?? 'not a member of the organization'}`,
+        `The account server refused an SSH pass: ${e.message ?? REFUSAL_FALLBACK}`,
         e.code,
         { cause: error }
       );

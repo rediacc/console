@@ -7,6 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { getCommand } from '../../cli-contract/index.js';
+import { omitKey } from '../../utils/omit-key.js';
 import { fromBase64 } from '../aes.js';
 import {
   APPROVAL_ATTESTATION_TTL_MS,
@@ -555,7 +556,7 @@ describe('run descriptor', () => {
       positionals: { ref: 'app' },
     });
     const header = (value: unknown) => toBase64Url(new TextEncoder().encode(JSON.stringify(value)));
-    const { target: _target, ...untargeted } = honest;
+    const untargeted = omitKey(honest, 'target');
     expect(decodeRunDescriptor(header(untargeted))).toBeNull();
     expect(decodeRunDescriptor(header({ ...honest, target: ['app'] }))).toBeNull();
     expect(decodeRunDescriptor(header({ ...honest, target: { ref: 7 } }))).toBeNull();

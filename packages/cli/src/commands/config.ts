@@ -20,6 +20,9 @@ import { type ReconcileCliOptions, runReconcile } from './config-reconcile.js';
 import { registerSealCommands } from './config-seal.js';
 import { registerSSHCommands } from './config-ssh.js';
 
+/** The encryption mode of a config file that carries no encryption block. */
+const PLAINTEXT_MODE = 'plaintext';
+
 /** Build display data for a self-hosted config. */
 async function buildSelfHostedDisplay(
   config: RdcConfig,
@@ -41,7 +44,7 @@ async function buildSelfHostedDisplay(
     id: config.id,
     version: config.version,
     adapter: 'local',
-    encrypted: config.encryption?.mode ?? 'plaintext',
+    encrypted: config.encryption?.mode ?? PLAINTEXT_MODE,
     sshKey: config.credentials?.ssh?.privateKey ? '(inline)' : '-',
     renetPath: config.renetPath ?? DEFAULTS.CONTEXT.RENET_PATH,
     machines: machineCount,

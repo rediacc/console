@@ -34,6 +34,7 @@ import {
   getCommand,
 } from '@rediacc/shared/cli-contract';
 import { type RdcConfig, walkSensitive } from '@rediacc/shared/config-schema';
+import { omitKey } from '@rediacc/shared/utils/omit-key';
 import { generateText, type LanguageModel } from 'ai';
 import { z } from 'zod';
 import { toolRequestId } from '../serve/ai-chat-tools.js';
@@ -188,7 +189,7 @@ function addStores(resources: NonNullable<RdcConfig['resources']>, into: Set<str
   for (const [name, store] of Object.entries(resources.datastores ?? {})) {
     into.add(name);
     // The backend `kind` (`local`, `rbd`) is an enum word, not a name the executor holds.
-    const { kind: _kind, ...backend } = store.backend;
+    const backend = omitKey(store.backend, 'kind');
     stringLeaves([backend, store.cluster, store.parent], into);
   }
   for (const [name, strategy] of Object.entries(resources.backupStrategies ?? {})) {

@@ -5,6 +5,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { WK_ACCOUNT_DEFAULT_ORIGIN, WK_PRODUCT_DOMAIN } from '../../config/well-known.generated.js';
+import { omitKey } from '../../utils/omit-key.js';
 import { fromBase64, toBase64 } from '../aes.js';
 import {
   EXECUTOR_CERT_VALIDITY_MS,
@@ -47,8 +48,8 @@ const ROOTS: readonly ExecutorCertRoot[] = [
   { keyId: 'root-eu-test', region: 'eu', targets: ['company'], publicKeySpki: ROOT_EU.spki },
   { keyId: 'root-us-test', region: 'us', targets: ['company'], publicKeySpki: ROOT_US.spki },
 ];
-const A_HOSTS = [`acme.${WK_PRODUCT_DOMAIN}`, `acme-proxy.${WK_PRODUCT_DOMAIN}`];
-const B_HOSTS = [`globex.${WK_PRODUCT_DOMAIN}`];
+const A_HOSTS = [`acme.${WK_PRODUCT_DOMAIN}`, `acme-proxy.${WK_PRODUCT_DOMAIN}`] as const;
+const B_HOSTS = [`globex.${WK_PRODUCT_DOMAIN}`] as const;
 
 async function certFor(
   options: Partial<{
@@ -298,13 +299,13 @@ describe('company session offers', () => {
 
   it('refuses a company offer without a certificate, and one checked with no host', async () => {
     const offer = await companyOffer(COMPANY_A.pkcs8, await certFor());
-    const { certificate: _dropped, ...bare } = offer;
+    const bare = omitKey(offer, 'certificate');
     expect(
       await code(
         verifyExecutorSessionOffer(bare, expectedOn(A_HOSTS[0]), EXECUTOR_IDENTITY_KEYS, ROOTS)
       )
     ).toBe('EXECUTOR_IDENTITY_CERT_MISSING');
-    const { host: _host, ...hostless } = expectedOn(A_HOSTS[0]);
+    const hostless = omitKey(expectedOn(A_HOSTS[0]), 'host');
     expect(
       await code(verifyExecutorSessionOffer(offer, hostless, EXECUTOR_IDENTITY_KEYS, ROOTS))
     ).toBe('EXECUTOR_IDENTITY_UNKNOWN_TARGET');

@@ -21,6 +21,9 @@ import {
   probeCommand,
 } from './probe-engine.js';
 
+/** The text shown when a schema issue carries no message. */
+const NO_ISSUE_MESSAGE = 'invalid';
+
 /** The most containers one sample may name. */
 export const PROBE_SAMPLE_MAX_CONTAINERS = 32;
 
@@ -68,7 +71,9 @@ export function parseProbeSample(text: string): ProbeSample {
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const where = issue?.path.length ? ` at ${issue.path.join('.')}` : '';
-    throw new ProbeSampleError(`The sample is malformed${where}: ${issue?.message ?? 'invalid'}`);
+    throw new ProbeSampleError(
+      `The sample is malformed${where}: ${issue?.message ?? NO_ISSUE_MESSAGE}`
+    );
   }
   return parsed.data;
 }

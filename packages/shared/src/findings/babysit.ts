@@ -25,6 +25,11 @@ import {
   toFindingReport,
 } from './index.js';
 
+/** Wording for a run record that lacks a time, a reason code or an expected time. */
+const UNKNOWN_TIME = 'at an unknown time';
+const OTHER_REASON = 'other';
+const UNKNOWN_DEADLINE = 'unknown';
+
 /** The HKDF info string of the per-org subject key. */
 export const SUBJECT_KEY_INFO = 'rediacc/ops-finding-subject/v1';
 
@@ -335,7 +340,7 @@ function findingFromBackupStream(r: BackupStreamStatusRow, now: Date): AgenticFi
       code: 'backup.failed',
       severity: 'error',
       subject,
-      detail: `last run ${r.lastRunAt ?? 'at an unknown time'} failed: ${r.lastRunReasonCode ?? 'other'}`,
+      detail: `last run ${r.lastRunAt ?? UNKNOWN_TIME} failed: ${r.lastRunReasonCode ?? OTHER_REASON}`,
     });
   }
   if (!isBackupLate(r, now)) return null;
@@ -343,7 +348,7 @@ function findingFromBackupStream(r: BackupStreamStatusRow, now: Date): AgenticFi
     code: 'backup.missed',
     severity: 'warning',
     subject,
-    detail: `expected by ${r.nextExpectedAt ?? 'unknown'}; ${r.consecutiveMisses ?? 0} target(s) missed in a row`,
+    detail: `expected by ${r.nextExpectedAt ?? UNKNOWN_DEADLINE}; ${r.consecutiveMisses ?? 0} target(s) missed in a row`,
   });
 }
 

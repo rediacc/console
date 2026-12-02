@@ -51,8 +51,12 @@ const ROUTES: ReadonlyArray<readonly [string, number]> = [
   ['/account/api/v1/telemetry/config', 200],
 ];
 
-const PRODUCTION = ['wrangler.eu.toml', 'wrangler.us.toml', 'wrangler.asia.toml'];
-const BENCH = ['wrangler.bench-eu.toml', 'wrangler.bench-us.toml', 'wrangler.bench-asia.toml'];
+const PRODUCTION = ['wrangler.eu.toml', 'wrangler.us.toml', 'wrangler.asia.toml'] as const;
+const BENCH = [
+  'wrangler.bench-eu.toml',
+  'wrangler.bench-us.toml',
+  'wrangler.bench-asia.toml',
+] as const;
 const PREVIEW = 'deploy_www PREVIEW_TOML';
 const CONFIGS = [...PRODUCTION, ...BENCH, PREVIEW];
 
@@ -114,7 +118,7 @@ const REQUIRED = [
   'ACCOUNT_SERVER_API_KEY',
   'ACCOUNT_X25519_PRIVATE_KEY',
   'ACCOUNT_X25519_PUBLIC_KEY',
-];
+] as const;
 
 /** Production: the names set_account_worker_secrets pushes (the store's suffixed sources resolved), plus the REPORT pair (FR12). The forensics bucket and region are [vars] there. */
 const PRODUCTION_SECRETS = Object.keys(DUMMY).filter(
@@ -274,7 +278,7 @@ function strictSubsets(keys: readonly string[]): string[][] {
 
 function secretsOf(config: string): string[] {
   if (config === PREVIEW) return PREVIEW_SECRETS;
-  return BENCH.includes(config) ? BENCH_SECRETS : PRODUCTION_SECRETS;
+  return (BENCH as readonly string[]).includes(config) ? BENCH_SECRETS : PRODUCTION_SECRETS;
 }
 
 function pick(keys: readonly string[]): Record<string, string> {

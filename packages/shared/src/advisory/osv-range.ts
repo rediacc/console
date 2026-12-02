@@ -6,6 +6,9 @@
  * never `not-affected`: an unknown verdict is shown as unknown, never as safe.
  */
 
+/** A version part the match leaves out reads as zero. */
+const ZERO_PART = '0';
+
 /** Which version order a comparison uses. */
 export type VersionScheme = 'semver' | 'dpkg' | 'apk';
 
@@ -48,7 +51,7 @@ function parseSemver(version: string): Semver | null {
   const m = SEMVER_RE.exec(version);
   if (!m) return null;
   return {
-    core: [BigInt(m[1] ?? '0'), BigInt(m[2] ?? '0'), BigInt(m[3] ?? '0')],
+    core: [BigInt(m[1] ?? ZERO_PART), BigInt(m[2] ?? ZERO_PART), BigInt(m[3] ?? ZERO_PART)],
     pre: m[4] ? m[4].split('.') : [],
   };
 }
@@ -107,7 +110,7 @@ function parseDpkg(version: string): Dpkg | null {
   const upstream = m[2] ?? '';
   // A colon in the upstream part is legal only with an explicit epoch.
   if (m[1] === undefined && upstream.includes(':')) return null;
-  return { epoch: BigInt(m[1] ?? '0'), upstream, revision: m[3] ?? '' };
+  return { epoch: BigInt(m[1] ?? ZERO_PART), upstream, revision: m[3] ?? '' };
 }
 
 const isDigit = (c: string | undefined): boolean => c !== undefined && c >= '0' && c <= '9';

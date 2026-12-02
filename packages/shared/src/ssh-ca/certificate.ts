@@ -51,7 +51,7 @@ export const AUTHORITY_LINE_PRINCIPALS: readonly string[] = [
 ];
 
 /** A member pass may open a terminal and forward ports; it never forwards an agent or X11. */
-export const MEMBER_PASS_EXTENSIONS: readonly string[] = ['permit-port-forwarding', 'permit-pty'];
+export const MEMBER_PASS_EXTENSIONS = ['permit-port-forwarding', 'permit-pty'] as const;
 
 /** Raised for a certificate that does not parse, or whose signature does not verify. */
 export class SshCertificateError extends Error {

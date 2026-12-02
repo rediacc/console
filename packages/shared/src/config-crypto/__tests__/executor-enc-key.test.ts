@@ -5,6 +5,7 @@
  */
 import { generateKeyPairSync } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { omitKey } from '../../utils/omit-key.js';
 import { toBase64 } from '../aes.js';
 import { loadExecutorCertSigner } from '../executor-cert.js';
 import { isX25519Spki } from '../executor-enc-derive.js';
@@ -191,7 +192,7 @@ describe('verifyExecutorEncryptionKey', () => {
       const identity = await loadExecutorIdentity(COMPANY.pkcs8, 'company', KEYS, ROOTS);
       const certificate = await certified([HOST]);
       const statement = await signExecutorEncryptionKey(identity, { certificate, now: NOW });
-      const { certificate: _dropped, ...bare } = statement;
+      const bare = omitKey(statement, 'certificate');
       expect(
         await refusal(
           verifyExecutorEncryptionKey(

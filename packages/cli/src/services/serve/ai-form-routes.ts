@@ -59,13 +59,16 @@ import type { JobRouteHelpers } from './job-routes.js';
 import type { SessionPrincipal } from './sessions.js';
 import { currentRunConfig } from './sliced-config.js';
 
+/** The state shown for a settled approval that records no outcome. */
+const DEFAULT_OUTCOME = 'approved';
+
 /** The form route's path; AI_ROUTES spreads it. */
 export const AI_FORM_ROUTES = { form: '/v1/ai/form' } as const;
 
 /** The code of a submit whose commands are not the ones the form asked. */
 export const AI_FORM_MISMATCH = 'AI_FORM_MISMATCH';
 /** The options the MCP registry hides from the model; a form may not set them either (AF2's open question). */
-const HIDDEN_FIELDS: readonly string[] = ['yes', 'debug'];
+const HIDDEN_FIELDS = ['yes', 'debug'] as const;
 
 /** Answered forms kept at once; the oldest is dropped beyond this. */
 const MAX_ANSWERED = 10_000;
@@ -405,7 +408,7 @@ function answerOf(body: FormRequest, plan: readonly PlannedCommand[], cancelled:
     status: cancelled ? 'cancelled' : 'submitted',
     stepUpMethod: body.stepUpMethod,
     commands: plan.map((p) => ({
-      state: p.settled?.outcome ?? 'approved',
+      state: p.settled?.outcome ?? DEFAULT_OUTCOME,
       ...(p.settled?.why ? { why: p.settled.why } : {}),
     })),
   };

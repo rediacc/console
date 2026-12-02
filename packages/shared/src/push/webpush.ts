@@ -13,6 +13,9 @@
  * happens to look like an id stays the caller's mistake.
  */
 
+/** The Urgency header sent when the caller names none. */
+const DEFAULT_URGENCY = 'normal';
+
 /** One browser subscription as `PushSubscription.toJSON()` reports it. */
 export interface WebPushSubscription {
   endpoint: string;
@@ -399,7 +402,7 @@ export async function buildWebPushRequest(
     'Content-Encoding': 'aes128gcm',
     'Content-Type': 'application/octet-stream',
     TTL: String(opts.ttlSeconds ?? 24 * 60 * 60),
-    Urgency: opts.urgency ?? 'normal',
+    Urgency: opts.urgency ?? DEFAULT_URGENCY,
   };
   if (opts.topic) {
     if (!/^[A-Za-z0-9_-]{1,32}$/.test(opts.topic)) throw new Error('topic is not base64url');

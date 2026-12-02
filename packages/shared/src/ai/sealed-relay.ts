@@ -64,13 +64,19 @@ export const AI_SEALED_ROUTES = {
  * the list, the account stages the note), so sealing them would hide nothing from it. The executor
  * admits them in clear only from an attested principal (the account's own leg).
  */
-export const AI_RELAY_AUTHORED_ROUTES: readonly string[] = [
+export const AI_RELAY_AUTHORED_ROUTES = [
   '/v1/ai/approvals',
   '/v1/ai/allowances/revoke',
   '/v1/ai/context-note',
-];
+] as const;
 
-const CHAT_ACCOUNT_FIELDS = ['allowances', 'conversationOwner', 'author', 'answerer', 'fix'];
+const CHAT_ACCOUNT_FIELDS = [
+  'allowances',
+  'conversationOwner',
+  'author',
+  'answerer',
+  'fix',
+] as const;
 
 /**
  * The body fields stripped from an opened body, per route, and taken from verified claims alone:

@@ -32,6 +32,7 @@ import {
   toBase64,
 } from '../config-crypto/aes.js';
 import { hkdfDeriveKey } from '../config-crypto/hkdf.js';
+import { omitKey } from '../utils/omit-key.js';
 import { AI_ASK_FORM_TOOL, AiAskedFormSchema, AiFormAnswerRecordSchema } from './form.js';
 import {
   AI_ASK_USER_TOOL,
@@ -305,8 +306,7 @@ export function boundedStepOutputs(steps: readonly AiReplyStep[]): AiReplyStep[]
         const room = outputRoom(used);
         const output = room === 0 ? '' : cutText(call.output, room).trimEnd();
         if (output === '') {
-          const { output: _dropped, ...rest } = call;
-          return rest;
+          return omitKey(call, 'output');
         }
         used += utf8Bytes(output);
         return { ...call, output };
