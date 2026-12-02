@@ -611,6 +611,24 @@ def test_enable_refusal_that_the_device_can_open_it_is_success():
     assert runner.calls[-1][0][-1] == "status"
 
 
+def test_enable_refusal_that_the_device_can_open_it_prints_one_note_not_the_json(capsys):
+    runner = FakeRunner(enable=ENABLE_REFUSED_CAN_OPEN)
+    _login(runner)
+    out = capsys.readouterr()
+    text = out.out + out.err
+    assert "already linked and this device can open it: nothing to enable" in text
+    assert '"success": false' not in text
+
+
+def test_enable_settled_is_success_for_the_refusal_and_failure_for_a_real_error():
+    assert login_bench.enable_settled(*ENABLE_REFUSED_CAN_OPEN) is True
+    assert (
+        login_bench.enable_settled(2, '{"success": false, "errors": [{"message": "bad flag"}]}')
+        is False
+    )
+    assert login_bench.enable_settled(1, ENABLE_REFUSED_CAN_OPEN[1]) is False
+
+
 @pytest.mark.parametrize(
     "result",
     [

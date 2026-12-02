@@ -893,7 +893,9 @@ def login(
 
     log.step("Enabling the remote config store (vault enable --machine-secret)")
     enable_rc, enable_out = capture(enable_argv, enable_env)
-    if enable_out:
+    if enable_rc == 2 and enable_settled(enable_rc, enable_out):
+        log.info("%s is already linked and this device can open it: nothing to enable" % config)
+    elif enable_out:
         print(enable_out, end="" if enable_out.endswith("\n") else "\n")
     if not enable_settled(enable_rc, enable_out):
         detail = ""
