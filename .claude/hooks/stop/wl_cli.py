@@ -2589,11 +2589,13 @@ def _migrate_cli(argv):
             print("now: commit agent/worklist/%s.jsonl and any adopted plan file by name." % me[:8])
         return
 
-    total_moved = 0
+    # Every argument is checked BEFORE anything moves (review finding ab0c340e.1): /writers-now allows `--migrate * --all --plans` and `--migrate * --candidates`, and a wildcard spans spaces, so `--migrate <me> <prefix> --all --plans` matches that rule. Checked one by one, the named prefix moved before the trailing `--all` was refused.
     for prev in rest:
         if not C.PREFIX_RE.match(prev):
             sys.stderr.write("not a session prefix: %s\n" % prev)
             sys.exit(2)
+    total_moved = 0
+    for prev in rest:
         try:
             total_moved += _migrate_move(worklist, fold, me, prev, projects, root)
         except ValueError as exc:

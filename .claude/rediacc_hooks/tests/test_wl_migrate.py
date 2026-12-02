@@ -887,3 +887,24 @@ def test_213_migrate_all_refuses_an_unknown_flag(wl):
     res = wl.cli("--migrate", "deadbeef", "--all", "--bogus", env=as_session(wl, "deadbeef"))
     assert res.rc == 2, combined(res)[:400]
     assert "--all [--plans]" in res.err, combined(res)[:400]
+
+
+def test_214_a_named_move_checks_every_argument_before_it_moves_anything(wl):
+    """Review finding ab0c340e.1: /writers-now allows `--migrate * --all --plans`, and the wildcard spans spaces.
+
+    `--migrate <me> <prefix> --all --plans` matches that rule. Checked one argument at a time, the named prefix moved before `--all` was refused, so the narrowed rule still let a per-prefix move through with no question. The control is the same peer named alone, which moves.
+    """
+    wl.say("done for now")
+    wl.brief_now()
+    mig_peer(wl, "namedpr1", "(namedpr1) work a trailing flag must not move")
+    res = wl.cli(
+        "--migrate", "deadbeef", "namedpr1", "--all", "--plans", env=as_session(wl, "deadbeef")
+    )
+    assert res.rc == 2, combined(res)[:400]
+    assert "not a session prefix: --all" in res.err, combined(res)[:400]
+    listing = wl.cli("--list").out
+    assert "migrated to #" not in listing, (
+        "the named prefix moved before the trailing flag was refused:\n%s" % listing[-600:]
+    )
+    # CONTROL: the same peer, named alone, moves.
+    assert "migrated 1 item" in mig(wl, "namedpr1")
