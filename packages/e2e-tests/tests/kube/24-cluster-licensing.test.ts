@@ -418,6 +418,21 @@ test.describe
 
       let cli: CliRunner;
       let w1: RenetFunctionsTestRunner;
+      let w2: RenetFunctionsTestRunner;
+
+      // The replica set's names, as repo-replicate.ts renders them: the set is `<repo slug>-replicas`, its StatefulSet carries that name and its Services are `<repo>-ro` and `<repo>-rw` in the repo's namespace.
+      const REPLICA_SET_NAME = `${CLUSTER_REPO.replaceAll(':', '-')}-replicas`;
+      const REPLICA_STATEFULSET = REPLICA_SET_NAME;
+      const CONTROL_KUBECONFIG = `/mnt/rediacc-ds/ds-control-${CLUSTER}/.rediacc/k3s/kubeconfig.yaml`;
+
+      /** The StatefulSets and Services in the repo namespace, read through the bridge on the control node. */
+      const replicaObjects = async (): Promise<string> => {
+        const res = await w1.executeViaBridge(
+          `sudo /usr/local/bin/rediacc-k3s kubectl --kubeconfig ${CONTROL_KUBECONFIG} -n ${CLUSTER_REPO} get statefulset,service --ignore-not-found --no-headers`
+        );
+        expect(res.code, `kubectl get: ${res.stderr.slice(-400)}`).toBe(0);
+        return res.stdout;
+      };
 
       /** `machine status <m> --licenses -o json` -> data.license_statuses[]. */
       const licenseStatuses = async (machine: string): Promise<LicenseStatus[]> => {
@@ -459,6 +474,7 @@ test.describe
 
       test.beforeAll(async () => {
         w1 = RenetFunctionsTestRunner.forWorker(1);
+        w2 = RenetFunctionsTestRunner.forWorker(2);
         await CliRunner.resetConfig(CFG);
         cli = CliRunner.create({
           configName: CFG,
@@ -655,6 +671,12 @@ test.describe
         expect(again.code, `second job wait: ${bothChannels(again).slice(-800)}`).toBe(0);
         expect(await issuanceCount(), 'a second wait spent a slot').toBe(issuedBefore + 2);
 
+        // Control for the survivor check below: while the set exists the same listing names it, so an empty listing after the remove is the remove's doing and not a dead query.
+        const before = await replicaObjects();
+        expect(before, 'the listing cannot see the set it is about to check for').toContain(
+          REPLICA_STATEFULSET
+        );
+
         // A refresh re-forks, and a re-fork mints a new id.
         const refreshed = await cli.run(['repo', 'replicate', 'refresh', CLUSTER_REPO]);
         expect(refreshed.code, `refresh: ${bothChannels(refreshed).slice(-800)}`).toBe(0);
@@ -663,6 +685,23 @@ test.describe
         const removed = await cli.run(['repo', 'replicate', 'remove', CLUSTER_REPO]);
         expect(removed.code, `remove: ${bothChannels(removed).slice(-800)}`).toBe(0);
         expect(await issuanceCount(), 'a remove spent a slot').toBe(issuedBefore + 4);
+
+        // Nothing of the set survives the remove: the StatefulSet and both Services are gone from the repo namespace, and no datastore record on either worker is a fork of the set.
+        const left = await replicaObjects();
+        for (const name of [REPLICA_STATEFULSET, `${CLUSTER_REPO}-ro`, `${CLUSTER_REPO}-rw`]) {
+          expect(left, `${name} survived the final remove:\n${left}`).not.toContain(name);
+        }
+        for (const runner of [w1, w2]) {
+          const registry = await runner.executeViaBridge('sudo renet datastore list --json');
+          expect(registry.code, `datastore list: ${registry.stderr.slice(-400)}`).toBe(0);
+          expect(registry.stdout.length, 'the datastore registry read back empty').toBeGreaterThan(
+            2
+          );
+          expect(
+            registry.stdout,
+            `a fork of ${REPLICA_SET_NAME} survived the final remove`
+          ).not.toContain(`${REPLICA_SET_NAME}-r`);
+        }
 
         // The chain really ran as those jobs, on the machines it names.
         const listings = await Promise.all(
