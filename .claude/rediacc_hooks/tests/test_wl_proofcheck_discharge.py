@@ -170,3 +170,69 @@ def test_an_old_demand_without_gates_or_paths_still_reads_by_scope(tmp_path):
         PF.proof_evidenced(old, transcript(tmp_path, ["run.ts --only check:ci-search-index"]))
         is False
     )
+
+
+# ---- review b7a892fa: only an executed command discharges ------------------------------------------
+
+CLI_DEMAND_ARGS = {"scope": CLI_SCOPE, "instruction": "Diff the generated contract."}
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "grep -r check:ci-search-index scripts/",
+        "echo check:ci-search-index",
+        "git commit -m 'ran check:ci-search-index' -- a.txt",
+        "cat notes.txt | grep check:ci-search-index",
+        "echo run && echo done; printf '%s' check:ci-search-index",
+    ],
+)
+def test_a_call_that_only_mentions_the_gate_keeps_the_demand(tmp_path, command):
+    assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is False
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "npm run check:ci-search-index",
+        "npx tsx scripts/ci-runner/run.ts --only check:ci-search-index",
+        "cd packages/www && npx tsx run.ts --only check:ci-search-index | tail -3",
+        "FOO=1 npm run check:ci-search-index; echo rc=$?",
+        "true && tsx scripts/ci-runner/run.ts --only check:ci-search-index",
+    ],
+)
+def test_a_real_invocation_of_the_gate_still_discharges(tmp_path, command):
+    assert PF.proof_evidenced(demand(), transcript(tmp_path, [command])) is True
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "echo .claude/hooks/stop/worklist.py --tick d778be9d abc12345 'PROOF cli.json compared'",
+        "grep -n worklist.py --tick d778be9d abc12345 'PROOF cli.json compared'",
+        "cat .claude/hooks/stop/worklist.py --update d778be9d abc12345 'PROOF cli.json compared'",
+    ],
+)
+def test_a_command_that_only_carries_the_worklist_words_keeps_the_demand(tmp_path, command):
+    cli_demand = demand(**CLI_DEMAND_ARGS)
+    assert PF.proof_evidenced(cli_demand, transcript(tmp_path, [command])) is False
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ".claude/hooks/stop/worklist.py --tick d778be9d abc12345 'PROOF cli.json compared'",
+        "python3 .claude/hooks/stop/worklist.py --update d778be9d abc12345 'PROOF cli.json compared'",
+        "cd x && python3 -u .claude/hooks/stop/worklist.py --tick d778be9d abc12345 'PROOF cli.json'",
+    ],
+)
+def test_a_real_worklist_proof_note_still_discharges(tmp_path, command):
+    cli_demand = demand(**CLI_DEMAND_ARGS)
+    assert PF.proof_evidenced(cli_demand, transcript(tmp_path, [command])) is True
+
+
+def test_a_show_that_is_only_echoed_keeps_the_demand(tmp_path):
+    echoed = transcript(tmp_path, ["echo git show HEAD~1:packages/www/public/search-index.json"])
+    assert PF.proof_evidenced(demand(), echoed) is False
+    real = transcript(tmp_path, ["git show HEAD~1:packages/www/public/search-index.json | wc -l"])
+    assert PF.proof_evidenced(demand(), real) is True

@@ -228,25 +228,73 @@ def _covers(have, want):
     )
 
 
-def _git_show_reads(wanted, tokens):
-    """True when `tokens` hold `git show` and a `<rev>:<path>` operand whose path covers one of `wanted`."""
-    for i, tok in enumerate(tokens):
-        if tok != "show" or i == 0 or tokens[i - 1] != "git":
-            continue
-        for operand in tokens[i + 1 :]:
-            _rev, sep, path = operand.partition(":")
-            if sep and any(_covers(path, want) for want in wanted):
-                return True
+_SEPARATORS = frozenset((";", "&&", "||", "|", "&", "(", ")"))
+# The programs that EXECUTE a gate named among their arguments; a program that merely carries the name (echo, grep, cat, a commit message) discharges nothing.
+_GATE_RUNNERS = frozenset(
+    ("npm", "npx", "pnpm", "yarn", "tsx", "node", "bun", "deno", "bash", "sh")
+)
+_ENV_WORD = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+
+
+def simple_commands(command):
+    """The simple commands of `command`, each a word list with leading `VAR=value` words dropped, split on `;`, `&&`, `||`, `|` and `&` (R20261202.3, review b7a892fa). A command shlex cannot read yields none, so nothing discharges on it."""
+    try:
+        lex = shlex.shlex(command or "", posix=True, punctuation_chars=True)
+        lex.whitespace_split = True
+        words = list(lex)
+    except ValueError:
+        return []
+    out, cur = [], []
+    for word in [*words, ";"]:
+        if word in _SEPARATORS:
+            while cur and _ENV_WORD.match(cur[0]):
+                cur = cur[1:]
+            if cur:
+                out.append(cur)
+            cur = []
+        else:
+            cur.append(word)
+    return out
+
+
+def _is_python(word):
+    return bool(re.fullmatch(r"python[0-9.]*", os.path.basename(word)))
+
+
+def _runs_gate(gates, words):
+    """True when simple command `words` executes one of `gates`: the gate is an argument of a runner (npm run, npx, tsx run.ts --only, node, bash), the program itself, or the script or module a python interpreter runs."""
+    if _is_python(words[0]):
+        operands = [w for w in words[1:] if not w.startswith("-")]
+        return any(o.removeprefix("./") in gates for o in operands)
+    if words[0].removeprefix("./") in gates:
+        return True
+    if os.path.basename(words[0]) in _GATE_RUNNERS:
+        return any(w.removeprefix("./") in gates for w in words[1:])
     return False
 
 
-def _note_proves(wanted, tokens):
-    """True when `tokens` are a worklist `--update` or `--tick` whose text starts with PROOF and names a path of `wanted`."""
-    if not any("worklist.py" in t for t in tokens):
+def _git_show_reads(wanted, words):
+    """True when simple command `words` is `git show` with a `<rev>:<path>` operand whose path covers one of `wanted`."""
+    if os.path.basename(words[0]) != "git" or "show" not in words[1:3]:
         return False
-    for i, tok in enumerate(tokens):
+    for operand in words[2:]:
+        _rev, sep, path = operand.partition(":")
+        if sep and any(_covers(path, want) for want in wanted):
+            return True
+    return False
+
+
+def _note_proves(wanted, words):
+    """True when simple command `words` runs `worklist.py` (the script itself, or through python) with `--update` or `--tick` and a text that starts with PROOF and names a path of `wanted`."""
+    if _is_python(words[0]):
+        words = words[1:]
+        while words and words[0].startswith("-"):
+            words = words[1:]
+    if not words or os.path.basename(words[0]) != "worklist.py":
+        return False
+    for i, tok in enumerate(words):
         if tok in _NOTE_VERBS:
-            text = " ".join(tokens[i + 3 :])
+            text = " ".join(words[i + 3 :])
             return text.startswith("PROOF") and any(
                 want in text or want.rsplit("/", 1)[-1] in text for want in wanted
             )
@@ -254,17 +302,13 @@ def _note_proves(wanted, tokens):
 
 
 def _discharges(wanted, gates, command):
-    """True when Bash `command` answers a proof demand over `wanted` paths and `gates`: a shape-cluster diff on the scope (the original rule), a run of one of its gates, a `git show <rev>:<path>` read of the scope, or a PROOF note on the worklist naming it (R20261202.3)."""
+    """True when Bash `command` answers a proof demand over `wanted` paths and `gates`: a shape-cluster diff on the scope (the original rule), and, as an executed simple command (never text inside another command's arguments), a run of one of its gates, a read of the scope through `git show <rev>:<path>`, or a PROOF note on the worklist naming it (R20261202.3)."""
     if _runs_proof_on(wanted, command):
         return True
-    try:
-        tokens = shlex.split(command or "")
-    except ValueError:
-        tokens = (command or "").split()
-    for gate in gates:
-        if re.search(r"(?<![\w:-])%s(?![\w-])" % re.escape(gate), command or ""):
-            return True
-    return _git_show_reads(wanted, tokens) or _note_proves(wanted, tokens)
+    return any(
+        _runs_gate(gates, words) or _git_show_reads(wanted, words) or _note_proves(wanted, words)
+        for words in simple_commands(command)
+    )
 
 
 def proof_evidenced(outstanding, transcript):
