@@ -248,7 +248,7 @@
     },
     {
       "file": "pages/partner/offer/OfferProposal.tsx",
-      "site": "OfferProposal quote.proposalSections.map",
+      "site": "OfferProposal sections.map",
       "kind": "bounded",
       "reason": "BLOCKER: one section per proposal section kind, keyed by kind, so a quote holds at most one of each kind"
     },

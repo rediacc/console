@@ -202,7 +202,10 @@ _ensure_bridge_recording_tooling() {
     # Tutorial scripts + post-processors, preserving record.sh's ROOT_DIR=../..
     # layout so it resolves the .mjs post-processors under /tmp/rec/.ci.
     log_step "Syncing tutorial scripts to the bridge..."
-    _bridge_ssh 'mkdir -p /tmp/rec/.ci/tutorials /tmp/rec/.ci/scripts/docs /tmp/rec/out'
+    _bridge_ssh 'mkdir -p /tmp/rec/.ci/tutorials /tmp/rec/.ci/scripts/docs /tmp/rec/.ci/rediacc_ci/core /tmp/rec/out'
     _bridge_rsync "$ROOT_DIR/.ci/tutorials/" "${bridge}:/tmp/rec/.ci/tutorials/"
     _bridge_rsync "$ROOT_DIR/.ci/scripts/docs/" "${bridge}:/tmp/rec/.ci/scripts/docs/"
+    # The recording licence file is read through rediacc_ci.core.env, which needs only these three stdlib-only files.
+    _bridge_rsync "$ROOT_DIR/.ci/rediacc_ci/__init__.py" "${bridge}:/tmp/rec/.ci/rediacc_ci/"
+    _bridge_rsync "$ROOT_DIR/.ci/rediacc_ci/core/__init__.py" "$ROOT_DIR/.ci/rediacc_ci/core/env.py" "${bridge}:/tmp/rec/.ci/rediacc_ci/core/"
 }

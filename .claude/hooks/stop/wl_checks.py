@@ -6572,46 +6572,32 @@ ARCHIVAL_LOOKUP_FAILED = "ARCHIVAL LOOKUP FAILED: GitHub could not say whether t
 
 
 def _archival_merged_at(branch):
-    """When `branch`'s PR merged (the newest), or None when none did: `gh pr list --state merged --head <branch>`. Raises ArchivalLookupError when GitHub cannot say, so a failure is never read as `no merge`."""
+    """When `branch`'s PR merged (the newest), or None when none did: `gh pr list --state merged --head <branch>`, read through `wl_gh.call` (the transient-retry policy). Raises ArchivalLookupError when GitHub cannot say, so a failure is never read as `no merge`."""
+    import datetime as _dt
+
+    import wl_gh
+
     try:
         from rediacc_ci.well_known import GH_REPO
 
-        repo = os.environ.get("GITHUB_REPOSITORY") or GH_REPO
-        done = subprocess.run(
-            [
-                "gh",
-                "pr",
-                "list",
-                "--repo",
-                repo,
-                "--state",
-                "merged",
-                "--head",
-                branch,
-                "--json",
-                "mergedAt",
-            ],
-            capture_output=True,
-            text=True,
-            timeout=ARCHIVAL_GH_TIMEOUT_S,
-            check=False,
-        )
-        if done.returncode != 0:
-            raise ArchivalLookupError(
-                "gh pr list exited %d: %s" % (done.returncode, (done.stderr or "")[:200].strip())
-            )
-        import datetime as _dt
-
-        stamps = [r.get("mergedAt") for r in json.loads(done.stdout or "[]") if r.get("mergedAt")]
+        argv = [
+            "pr",
+            "list",
+            "--repo",
+            GH_REPO,
+            "--state",
+            "merged",
+            "--head",
+            branch,
+            "--json",
+            "mergedAt",
+        ]
+        rows, why = wl_gh.call(argv, timeout=ARCHIVAL_GH_TIMEOUT_S)
+        if rows is None:
+            raise ArchivalLookupError(why[:200])
+        stamps = [r.get("mergedAt") for r in rows if r.get("mergedAt")]
         return max((_dt.datetime.fromisoformat(s).timestamp() for s in stamps), default=None)
-    except (
-        ImportError,
-        OSError,
-        subprocess.SubprocessError,
-        ValueError,
-        TypeError,
-        AttributeError,
-    ) as exc:
+    except (ImportError, ValueError, TypeError, AttributeError) as exc:
         raise ArchivalLookupError("%s: %s" % (type(exc).__name__, str(exc)[:200])) from exc
 
 

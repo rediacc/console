@@ -326,6 +326,8 @@ ORG_KEYED = (
     "ai_question_answers",
     "ai_usage_calls",
     "ai_usage_daily",
+    "ops_findings",
+    "executor_slices",
 )
 
 

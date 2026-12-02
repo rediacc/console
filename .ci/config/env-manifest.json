@@ -2312,6 +2312,7 @@
         "CLOUDFLARE_R2_ACCESS_KEY_ID",
         "CLOUDFLARE_R2_ENDPOINT",
         "CLOUDFLARE_R2_SECRET_ACCESS_KEY",
+        "GH_TOKEN",
         "GITHUB_ACTIONS",
         "IN_FLIGHT_VERSION",
         "MAX_DELETES_PER_RUN",
@@ -2380,6 +2381,9 @@
       ],
       ".ci/rediacc_ci/native.py": [
         "PYTHONPATH"
+      ],
+      ".ci/rediacc_ci/ops/agent_grant_proof.py": [
+        "REDIACC_BWS_PROFILES"
       ],
       ".ci/rediacc_ci/ops/apply_cf_redirect_rules.py": [
         "CF_EMAIL",
@@ -3422,6 +3426,9 @@
       ".ci/rediacc_ci/tests/gates/test_gate_mark_production.py": [
         "PATH"
       ],
+      ".ci/rediacc_ci/tests/gates/test_gate_media_bridge.py": [
+        "PATH"
+      ],
       ".ci/rediacc_ci/tests/gates/test_gate_media_helpers.py": [
         "PATH"
       ],
@@ -3661,6 +3668,7 @@
         "PATH"
       ],
       ".ci/rediacc_ci/tests/test_deploy_inventory_gate.py": [
+        "CLOUDFLARE_ACCOUNT_ID",
         "CLOUDFLARE_API_TOKEN"
       ],
       ".ci/rediacc_ci/tests/test_deploy_mirror_third_party_src.py": [
@@ -3824,6 +3832,9 @@
         "PATH"
       ],
       ".ci/rediacc_ci/tests/test_ops_executor_orphans.py": [
+        "PATH"
+      ],
+      ".ci/rediacc_ci/tests/test_ops_k8s_conformance.py": [
         "PATH"
       ],
       ".ci/rediacc_ci/tests/test_ops_mirror_config_store.py": [

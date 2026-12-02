@@ -26,6 +26,7 @@ rdc config:     init list show current delete set clear recover prune edit recon
                 access {add remove ranges list}
                 field {get set unset rotate list}    audit {log tail verify}
                 ssh {set show remove}
+                master-password {set change remove}    seal {status on off}
 rdc machine:    add remove list status setup scan-keys health repair prune converge restart-services
                 provision deprovision
                 access {set remove show push}
@@ -43,6 +44,7 @@ rdc repo:       create up down status list delete fork push pull migrate promote
                 canary {create status weight remove}
                 gpu {grant revoke}
                 privilege {grant revoke show}
+                freeze thaw    route {switch reset}
 rdc cluster:    create scale join evict destroy status kubeconfig snapshot {create list}
                 fork migrate rehearse
 rdc backup:     strategy {set remove list show bind unbind}  retention {set clear preview}  snapshots {delete}  schedule  run  status  cancel  list  snapshot  restore  verify  manifests  usage  browse  download  upload  purge  reconcile  check  repair  toc-key {sync}  immutability {show set}  undelete  churn
@@ -58,6 +60,8 @@ rdc provider:     add remove list
 rdc job:        list status logs cancel gc wait dismiss   (see §9)
 rdc tools:      install list
 rdc feedback:   report list show
+rdc advisory:   list show check import
+rdc stack:      propose
 rdc incident:   status export declare close
 rdc forensics:  verify level
 rdc doctor | notices | update | version | legal credits | legal terms | completion | serve | mcp serve | run (hidden)
@@ -65,7 +69,7 @@ rdc doctor | notices | update | version | legal credits | legal terms | completi
 
 ### 1.1 Where the shipped tree differs from the tree this section used to draw
 
-Forty-seven differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
+Fifty-two differences. The first thirteen are deliberate and each is traceable to a ruling: the first seven are the vocabulary renames of fe8578c51b, the next six are individual rulings. The fourteenth (`backup strategy`) IS drift, and is recorded as such: it is what this gate exists to catch. The next two are a whole program landing after this transcript was drawn, and the rest are later additions.
 
 | Was drawn as | Shipped as | Why |
 |---|---|---|
@@ -116,6 +120,11 @@ Forty-seven differences. The first thirteen are deliberate and each is traceable
 | no `incident` noun | `incident {status export declare close}` | PLAN-forensics-investigation D4, D7: incidents are declared in the web console or by `declare` (FI8), which writes the account record and its eviction hold first, then runs the forensic fork and the switch to full capture as child rdc commands, and `close` ends the hold; `status` lists them or shows one with its deadline clocks, and `export` writes the incident's window, raw chain files and their verification to a directory. An incident is neither a machine, a repository nor a job, so the verbs get a noun of their own. |
 | no `forensics` noun | `forensics {verify level}` | PLAN-forensics-investigation D5: `verify` recomputes the audit day-file chain and the signed batch chains of an evidence directory on the workstation, under machine keys from outside the directory (`--machine-key`, or the keys the account server pinned for the incident the directory names). `level` (FI8) sets a machine's capture level (basic, standard or full) as one forensics_level job on the machine plane. |
 | no web-exposed editor | `vscode {expose unexpose}` | PLAN-vscode-browser-exposure V3: `expose` runs the repository's pinned code-server container on its own Docker daemon behind the route server's portal-token gate as one repository_vscode_expose job and prints the editor's URL; `unexpose` removes the container as one repository_vscode_unexpose job. Both are machine-plane. The editor is opened from the web console, which mints the token, so no SSH tunnel is held. |
+| `config` with no `master-password` | `config master-password {set change remove}` | The master password stacks a second slot on top of the keyring seal of a remote-enabled config: `set` adds it from a prompt (entered twice), `--password-file` or stdin, `change` re-wraps the key under a new one, and `remove` returns the config to the keyring seal alone. |
+| `config` with no `seal` | `config seal {status on off}` | A remote-enabled config is sealed by default, its secrets encrypted on disk under a random key held in the OS keyring. `status` shows the mode, `on` seals a config again and `off` opts one out and keeps its secrets in plaintext. |
+| `repo` with no `freeze` or `thaw` | `repo {freeze thaw}` | `freeze` answers 503 on the repository's hosts and pauses its write-capable containers until `thaw` or the `--max` self-thaw, so a maintenance window never serves a half-written state. `thaw` resumes what `freeze` paused and restores the routes, and leaves a repository that is not frozen as it is. |
+| `repo` with no `route` | `repo route {switch reset}` | A blue-green switch: `switch` points a grand repository's public routes at the matching containers of one of its forks with no data swap, and `reset` points them back. Both repositories keep running on their own data. |
+| no `advisory` or `stack` noun | `advisory {list show check import}` + `stack propose` | The curated-advisory program: `advisory` lists, shows and imports the signed feed (every entry verified under the signing keys shipped with the CLI) and `check` runs an advisory's probe spec over a repository's running containers. `stack propose` reads a repository's containers and proposes the stack labels the evidence supports, calling no model and storing nothing. |
 
 Four families were built by operator commits AFTER this tree was drawn. They exist in the live CLI today, so P4 recontracts them; it does not invent them. **All four were ruled on 2026-07-13** (spec/03 §9) and are folded into the §1 tree above:
 

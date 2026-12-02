@@ -319,7 +319,8 @@ TEOF
         _bridge_ssh 'pkill -u "$(id -un)" -f "[r]dc executor-daemon run" || true'
         # No TUTORIAL_RDC_CMD: use the real rdc in the bridge PATH (setting it to
         # "rdc" would self-recurse — guarded in tutorial-helpers.sh regardless).
-        if ! _bridge_ssh "cd /tmp/rec && set -a && . /tmp/rec/.licence.env && set +a && \
+        # The licence file is read by rediacc_ci.core.env (staged by bridge.sh), never sourced: the shell wins over the file.
+        if ! _bridge_ssh "cd /tmp/rec && out=\"\$(PYTHONPATH=/tmp/rec/.ci python3 -m rediacc_ci.core.env export /tmp/rec/.licence.env)\" && eval \"\$out\" && unset out && \
             TUTORIAL_MACHINE_IP='$worker1' \
             TUTORIAL_MACHINE_USER='$vm_user' \
             TUTORIAL_SSH_KEY='$vm_home/.ssh/id_rsa' \
