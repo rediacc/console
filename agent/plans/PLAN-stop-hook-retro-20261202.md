@@ -290,10 +290,11 @@ The transcript of band early holds 7 `Stop hook feedback` turns, at offsets 2257
 
 ## Tasks
 
-- [ ] **R20261202.1** Three changes to roster liveness:
+- [x] **R20261202.1** Three changes to roster liveness:
   - `wl_stuckshell.classify` (`.claude/hooks/stop/wl_stuckshell.py:89-106`) takes `live(sid)` and keeps a runtime-stuck waiter whose shell has a `wl_bgsweep.live_command` descendant. `wl_roster.shell_waiters` (`.claude/hooks/stop/wl_roster.py:680-693`) passes it.
   - `_ARMED` (`:725`) also matches `"taskId":"<id>"`.
   - `armed_waiters` (`:696-722`) counts an agent whose newest lead-transcript task notification says "is waiting on its own background work" while it holds an armed task whose stream has not ended.
+    (ticked) 2026-12-02T14:16:41Z by d778be9d: commit:16f0d08376
 
   Fixtures:
   - a waiter 60 min into a shell whose child is `python3 -m rediacc_ci.housekeeping.cf_retire archive` is live;

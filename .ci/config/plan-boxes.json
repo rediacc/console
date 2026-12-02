@@ -145,14 +145,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 3,
-      "done": 6,
+      "open": 2,
+      "done": 7,
       "open_sigs": [
-        "0ed7e676",
         "2dce6876",
         "3f70328f"
       ],
       "done_sigs": [
+        "0ed7e676",
         "1c04a072",
         "4cfd1266",
         "7fa0972b",
@@ -1018,6 +1018,33 @@
         "7536e52e",
         "911d45dd"
       ]
+    },
+    "agent/plans/PLAN-cli-approval-tap.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 16,
+      "done": 0,
+      "open_sigs": [
+        "0a809ae4",
+        "114bf0d2",
+        "1cb22bb6",
+        "2dce6876",
+        "5ab66520",
+        "5f888bbc",
+        "62bc23ea",
+        "66fe5a12",
+        "7f2d5230",
+        "9e8b0089",
+        "d17dbb7e",
+        "d6743a28",
+        "dee2df8c",
+        "e04e6958",
+        "eb8d4771",
+        "faff1787"
+      ],
+      "done_sigs": []
     },
     "agent/plans/PLAN-cli-em-dash-lint-gate.md": {
       "status": "compacted",
@@ -4836,10 +4863,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 7,
-      "done": 3,
+      "open": 6,
+      "done": 4,
       "open_sigs": [
-        "02cf1142",
         "1aa921e1",
         "2e7d6a2e",
         "61b8b5d2",
@@ -4848,6 +4874,7 @@
         "e458335f"
       ],
       "done_sigs": [
+        "02cf1142",
         "0d35006b",
         "6f7c12f8",
         "a56aadec"
