@@ -2,7 +2,7 @@
 
     PYTHONPATH=.ci python3 -m rediacc_ci.drills.transfer [--selftest] [--no-restart] [--keep-work]
 
-WHAT IT PROVES. Config storage holds the only copy of an operator's universe, so the interesting cases are the ones where the server is NOT there: (1) SEED ON ENABLE, enrolling against an empty store pushes the local config as version 1 and says so; (2) OFFLINE READ, with the server unreachable reads still succeed from the encrypted local cache, the staleness warning goes to STDERR and stdout stays clean; (3) FAIL-CLOSED WRITE, an offline write refuses with the exact message and exit code and the cache is byte-identical afterwards; (4) SECOND DEVICE, a second box enrolls headlessly with the same machine secret, does not re-seed, and pulls what the first pushed, its account login going through the real two-factor challenge.
+WHAT IT PROVES. Config storage holds the only copy of an operator's universe, so the interesting cases are the ones where the server is NOT there: (1) SEED ON ENABLE, enrolling against an empty store pushes the local config as version 1 and says so; (2) OFFLINE READ, with the server unreachable reads still succeed from the encrypted local cache, the staleness warning goes to STDERR and stdout stays clean; (3) FAIL-CLOSED WRITE, an offline write refuses with the exact message and exit code and the cache is byte-identical afterwards; (4) SECOND DEVICE, a second box enrolls headlessly with the same machine secret, does not re-seed, and pulls what the first pushed, its account login going through the real two-factor challenge; (5) SEALED CACHE, the raw cache file holds no `config ssh set` key material and records `encryption.mode == "keyring"`, a lost keyring entry (`keyctl unlink` of the `rdc:seal:` key only) is re-pulled and re-sealed under a new `keyringId` with one stderr notice, and `REDIACC_SECRET_STORE=file` refuses to seal and stays plaintext (PLAN-config-sealed-local.md W8).
 
 COST. Headless: no VMs. It needs `./run.sh account dev` including its Docker side (the store is backed by RustFS); without it the store cannot be seeded and the drill fails fast saying so. Offline is simulated with the in-process shim in `rediacc_ci.drills.lib` rather than by stopping the gateway, because a restart may move the gateway to another port and strand the configs.
 
@@ -31,6 +31,55 @@ USAGE = "Usage: ./run.sh drill transfer [--selftest] [--no-restart] [--keep-work
 # `RemoteUnreachableError` maps to NETWORK_ERROR, which `packages/cli/src/types/index.ts` defines as exit 6 (`EXIT_CODES.NETWORK_ERROR`). The bash asserted exit 1 and failed on every live run (2026-10-01: "expected exit 1, got 6", assertion 19); a test pins this constant to the CLI's own table.
 OFFLINE_WRITE_EXIT = 6
 KEYRING_PROBE_KEY = "rediacc-drill-keyring-probe"
+# The notice `commands.config.seal.keyLostResealed` prints once, and the refusal `commands.config.seal.fileStoreRefused` prints for a file store (packages/cli/src/i18n/locales/en/cli.json); a test pins both to that file.
+KEY_LOST_NOTICE = "its seal key was missing from the OS keyring; re-pulled from the store and sealed under a new key."
+FILE_STORE_REFUSAL = (
+    "REDIACC_SECRET_STORE=file keeps keys in a plain file, so a seal would protect nothing."
+)
+SEAL_KEY_PREFIX = "rdc:seal:"
+FILE_STORE_ENV = {"REDIACC_SECRET_STORE": "file"}
+
+
+def key_marker(key_text: str) -> str:
+    """The longest base64 body line of a private key: a sealed cache must not hold it, while a plaintext one carries it verbatim or inside the escaped `privateKey` string."""
+    lines = [
+        line.strip()
+        for line in key_text.splitlines()
+        if line.strip() and not line.startswith("-----")
+    ]
+    return max(lines, key=len) if lines else ""
+
+
+def cache_encryption(raw: str) -> dict:
+    """The `encryption` object of a raw cache file, `{}` when the text is not a config or has none."""
+    try:
+        body = json.loads(raw or "{}")
+    except ValueError:
+        return {}
+    encryption = body.get("encryption") if isinstance(body, dict) else None
+    return encryption if isinstance(encryption, dict) else {}
+
+
+def holds_key_material(raw: str, marker: str) -> str:
+    """ "1" when the raw cache text carries the key body, else "0"; an empty marker counts as carrying it, so a drill with no key to look for fails instead of passing blind."""
+    return "1" if not marker or marker in raw else "0"
+
+
+def unlink_seal_key(keyring_id: str) -> bool:
+    """`keyctl unlink` of exactly the `rdc:seal:` entry named `keyring_id` from `@u`; anything else (the slot secret, the probe) is never touched. False when the entry is not there."""
+    if not keyring_id.startswith(SEAL_KEY_PREFIX) or not shutil.which("keyctl"):
+        return False
+    found = subprocess.run(
+        ["keyctl", "search", "@u", "user", keyring_id], capture_output=True, text=True, check=False
+    ).stdout.strip()
+    if not found:
+        return False
+    return (
+        subprocess.run(
+            ["keyctl", "unlink", found, "@u"], capture_output=True, check=False
+        ).returncode
+        == 0
+    )
 
 
 def _without_secret(raw: str) -> str:
@@ -55,6 +104,7 @@ class Transfer:
         self.email = lib.run_email("transfer")
         self.device1 = ""
         self.device2 = ""
+        self.device3 = ""
         self.server_url = ""
         self.minted_token = ""
         self.machine_secret_id = ""
@@ -416,6 +466,113 @@ class Transfer:
             "and at the same config inside it (device 2 joined, it did not fork a new one)",
         )
 
+    def _config_file(self, home: str) -> str:
+        return os.path.join(home, "rediacc", "%s.json" % CONFIG_NAME)
+
+    def _raw_cache(self, home: str) -> str:
+        try:
+            with open(self._config_file(home), encoding="utf-8") as handle:
+                return handle.read()
+        except OSError:
+            return ""
+
+    def phase_sealed_cache(self) -> None:
+        d = self.d
+        if d.work is None:
+            raise RuntimeError("d.work is not set")
+        d.step("Phase 2b: the cache is sealed at rest, and a lost seal key is re-pulled")
+        # The server is still down from phase 2: the raw-file checks need no server, and the offline read above already proved reads survive it.
+        d.last_cmd = "read %s" % self._config_file(self.device1)
+        raw = self._raw_cache(self.device1)
+        marker = key_marker((d.work / "id_ed25519").read_text())
+        d.assert_equal(
+            "0",
+            holds_key_material(raw, marker),
+            "the raw cache file lacks the key material `config ssh set` stored",
+        )
+        encryption = cache_encryption(raw)
+        d.assert_equal(
+            "keyring", str(encryption.get("mode", "")), "and records encryption.mode keyring"
+        )
+        old_id = str(encryption.get("keyringId", ""))
+        d.assert_equal(
+            "1",
+            "1" if old_id.startswith(SEAL_KEY_PREFIX) else "0",
+            "under an rdc:seal: keyring entry",
+        )
+        d.start_shim()
+        d.note("server reachable again for the key-loss leg")
+        d.last_cmd = "keyctl unlink <%s> @u" % old_id
+        d.assert_equal(
+            "1",
+            "1" if unlink_seal_key(old_id) else "0",
+            "the seal key entry is unlinked from the keyring",
+        )
+        # A secret read needs the key; with it gone and the store reachable the CLI re-pulls and re-seals.
+        self.cli(
+            self.device1,
+            "config",
+            "ssh",
+            "show",
+            REDIACC_CONFIG=CONFIG_NAME,
+            REDIACC_DEFAULT_OUTPUT="table",
+        )
+        d.assert_exit(0, "a secret read after the key loss succeeds online")
+        d.assert_stderr_contains(
+            KEY_LOST_NOTICE, "and says on stderr that the key was re-pulled and re-sealed"
+        )
+        new_id = str(cache_encryption(self._raw_cache(self.device1)).get("keyringId", ""))
+        d.assert_not_equal(old_id, new_id, "the config is sealed under a changed keyringId")
+        d.assert_equal(
+            "1",
+            "1" if new_id.startswith(SEAL_KEY_PREFIX) else "0",
+            "which is a fresh rdc:seal: entry",
+        )
+        d.stop_shim()
+        d.note("offline shim stopped again for phase 3")
+
+    def phase_file_store(self) -> None:
+        d = self.d
+        if d.work is None:
+            raise RuntimeError("d.work is not set")
+        d.step("Phase 5: REDIACC_SECRET_STORE=file refuses to seal and stays plaintext")
+        d.start_shim()
+        self.device3 = str(d.work / "device3")
+        os.makedirs(os.path.join(self.device3, "rediacc"), exist_ok=True)
+        self.init_config(self.device3, CONFIG_NAME)
+        self.mint_token("drill-transfer-d3")
+        self.cli(
+            self.device3,
+            "vault",
+            "enable",
+            "--machine-secret",
+            self.machine_secret_id,
+            "--api-url",
+            self.server_url,
+            REDIACC_CONFIG=CONFIG_NAME,
+            REDIACC_TOKEN=self.minted_token,
+            REDIACC_MACHINE_SECRET=self.machine_secret,
+            REDIACC_DEFAULT_OUTPUT="table",
+            **FILE_STORE_ENV,
+        )
+        d.assert_exit(0, "a device on the file secret store enrolls")
+        self.cli(
+            self.device3,
+            "config",
+            "seal",
+            "on",
+            REDIACC_CONFIG=CONFIG_NAME,
+            REDIACC_DEFAULT_OUTPUT="table",
+            **FILE_STORE_ENV,
+        )
+        d.assert_exit(2, "`config seal on` refuses with the validation exit code")
+        d.assert_stderr_contains(FILE_STORE_REFUSAL, "and names the file store as the reason")
+        d.assert_equal(
+            "plaintext",
+            str(cache_encryption(self._raw_cache(self.device3)).get("mode", "plaintext")),
+            "the config stays in plaintext mode",
+        )
+
 
 def main(argv: list[str]) -> int:
     selftest, keep_work, rest = lib.parse_common_args(argv)
@@ -445,8 +602,10 @@ def main(argv: list[str]) -> int:
         transfer.setup_store()
         transfer.phase_seed_on_enable()
         transfer.phase_offline_read()
+        transfer.phase_sealed_cache()
         transfer.phase_fail_closed_write()
         transfer.phase_second_device()
+        transfer.phase_file_store()
         rc = drill.summary()
     except SystemExit as exc:
         rc = int(exc.code) if isinstance(exc.code, int) else 1
