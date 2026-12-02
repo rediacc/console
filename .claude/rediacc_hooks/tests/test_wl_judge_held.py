@@ -1,0 +1,213 @@
+"""The judge is told which remaining items are finished in a lease and which wait on an open blocker (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.2).
+
+  finished_in_lease  On 2026-11-17 the judge ordered W2.3, W2.4 and W10 four times (18:22:18 to 19:36:43) while their work sat committed in finished writers' lease trees. The survey cache (state_doc["worktrees"]) already held those trees; `_judge_facts` now joins it on `agent-<worker>` for every worker an item was leased to.
+  blocked            The W2.6 item was ordered three times (17:39:09, 18:00:30, 18:03:58) while it carried BLOCKED_BY:#bd56a02f on a live lease. `_judge_facts` now names every open blocker of a remaining item, `[>]` included, with the note that introduced the token when the fold keeps it.
+
+Each fact has its control that must stay silent.
+"""
+
+from __future__ import annotations
+
+import inspect
+
+import pytest
+
+from rediacc_hooks.tests import wlfix
+
+J = wlfix.import_wl("wl_judge")
+CK = wlfix.import_wl("wl_checks")
+M = wlfix.import_wl("worklist_messages")
+
+ME = wlfix.ME
+PAST = "a79c195310d47dda4"
+CURRENT = "b03d49xpf"
+LEASE = "agent-" + PAST
+SHAS = ["3f1c2a9b7d" + "0" * 30, "8e04b1c5aa" + "1" * 30]
+W_ITEM = {
+    "id": "042aa19e",
+    "state": ">",
+    "owner": ME,
+    "worker": CURRENT,
+    "lease_workers": [PAST, CURRENT],
+    "text": "W2.3 ee3be061 hash contract",
+}
+CACHE = {LEASE: {"dirty": 0, "commits": {"console": SHAS}, "sig": "s"}}
+BLOCKER = {
+    "id": "bd56a02f",
+    "state": " ",
+    "owner": ME,
+    "basetext": "W2.3+W2.5 and W2.4 on one tree",
+    "text": "W2.3+W2.5 and W2.4 on one tree",
+}
+BLOCKED = {
+    "id": "f0da7369",
+    "state": ">",
+    "owner": ME,
+    "worker": "c1c1c1c1x",
+    "text": "W2.6 drop the hand edits  BLOCKED_BY:#bd56a02f",
+    "basetext": "W2.6 drop the hand edits",
+    "blocked_note": "W2.6 needs W2.3+W2.5 and W2.4 on one tree BLOCKED_BY:#bd56a02f",
+}
+
+
+@pytest.fixture(autouse=True)
+def _clean_failures():
+    CK.READ_FAILURES.clear()
+    yield
+    CK.READ_FAILURES.clear()
+
+
+def facts(recs, worktrees=None, by_id=None, hold="vm:check"):
+    return CK._judge_facts(
+        ME,
+        recs,
+        [],
+        "/nonexistent",
+        reports=[],
+        read_only=frozenset({"Plan"}),
+        worktrees=worktrees,
+        by_id=by_id,
+        hold=hold,
+    )
+
+
+# ---- finished_in_lease ---------------------------------------------------------------------------
+
+
+def test_a_past_workers_lease_with_commits_is_finished_and_held_for_vm_check():
+    got = facts([W_ITEM], CACHE)["finished_in_lease"]
+    assert got == {
+        "042aa19e": [
+            {
+                "lease": LEASE,
+                "worker": PAST,
+                "current": False,
+                "commits": {"console": SHAS},
+                "dirty": 0,
+                "hold": "vm:check",
+            }
+        ]
+    }
+    text = J.render_facts(facts([W_ITEM], CACHE))
+    assert "#042aa19e: lease %s (past worker %s)" % (LEASE, PAST) in text
+    assert "console 3f1c2a9b7d 8e04b1c5aa" in text
+    assert "held for vm:check" in text
+
+
+def test_no_cache_entry_no_commits_or_no_cache_is_no_fact():
+    """Controls: the current worker's tree is not in the cache (it is still held), an entry with only dirty paths, and no cache at all."""
+    assert (
+        facts([W_ITEM], {"agent-" + CURRENT: {"dirty": 0, "commits": {}}})["finished_in_lease"]
+        == {}
+    )
+    assert facts([W_ITEM], {LEASE: {"dirty": 3, "commits": {}}})["finished_in_lease"] == {}
+    assert facts([W_ITEM], None)["finished_in_lease"] == {}
+    text = J.render_facts(facts([W_ITEM], {}))
+    assert "(no remaining item has work waiting in a lease)" in text
+    assert "held for" not in text
+
+
+def test_the_hold_is_read_from_the_hold_chain_only_when_a_lease_is_finished(monkeypatch):
+    calls = []
+
+    def vm(*_a, **_k):
+        calls.append("vm")
+        return True
+
+    monkeypatch.setattr(CK, "vm_check_running", vm)
+    got = facts([W_ITEM], CACHE, hold=None)["finished_in_lease"]
+    assert got["042aa19e"][0]["hold"] == "vm:check"
+    assert calls == ["vm"]
+    calls.clear()
+    # Control: nothing finished, so no hold reader runs at all.
+    assert facts([W_ITEM], {}, hold=None)["finished_in_lease"] == {}
+    assert calls == []
+
+
+def test_no_hold_at_all_renders_the_land_command(monkeypatch):
+    for name in (
+        "vm_check_running",
+        "release_local_running",
+        "staged_index_paths",
+        "green_receipt_on_unpushed_head",
+    ):
+        monkeypatch.setattr(CK, name, lambda *_a, **_k: False)
+    got = facts([W_ITEM], CACHE, hold=None)
+    assert got["finished_in_lease"]["042aa19e"][0]["hold"] is None
+    text = J.render_facts(got)
+    assert "no hold, it lands with ./run.sh worktree land %s" % LEASE in text
+    assert "held for" not in text
+
+
+def test_a_hold_reader_that_raises_is_recorded_and_never_reads_as_no_hold(monkeypatch):
+    def boom(*_a, **_k):
+        raise RuntimeError("lock unreadable")
+
+    monkeypatch.setattr(CK, "vm_check_running", boom)
+    got = facts([W_ITEM], CACHE, hold=None)["finished_in_lease"]
+    assert got["042aa19e"][0]["hold"] == "unknown (the hold reading failed)"
+    assert "lock unreadable" in CK.READ_FAILURES["judge-lease-hold"]
+
+
+def test_a_cache_that_is_not_a_dict_is_recorded():
+    assert facts([W_ITEM], ["not", "a", "dict"])["finished_in_lease"] == {}
+    assert "worktree cache is list" in CK.READ_FAILURES["judge-worktrees"]
+    # Control: a dict cache records nothing.
+    CK.READ_FAILURES.clear()
+    facts([W_ITEM], CACHE)
+    assert "judge-worktrees" not in CK.READ_FAILURES
+
+
+# ---- blocked -------------------------------------------------------------------------------------
+
+
+def test_a_live_lease_with_an_open_blocker_is_blocked_with_its_note():
+    by_id = {r["id"]: r for r in (BLOCKER, BLOCKED)}
+    got = facts([BLOCKED], by_id=by_id)["blocked"]
+    assert got == {
+        "f0da7369": [
+            {
+                "blocker": "bd56a02f",
+                "state": " ",
+                "text": "W2.3+W2.5 and W2.4 on one tree",
+                "note": BLOCKED["blocked_note"],
+            }
+        ]
+    }
+    text = J.render_facts(facts([BLOCKED], by_id=by_id))
+    assert "#f0da7369 BLOCKED_BY #bd56a02f [ ] W2.3+W2.5 and W2.4 on one tree" in text
+    assert 'because: "W2.6 needs W2.3+W2.5 and W2.4 on one tree' in text
+
+
+def test_a_closed_blocker_or_no_token_is_not_blocked():
+    closed = dict(BLOCKER, state="x")
+    assert facts([BLOCKED], by_id={"bd56a02f": closed, "f0da7369": BLOCKED})["blocked"] == {}
+    assert facts([W_ITEM], by_id={"042aa19e": W_ITEM, "bd56a02f": BLOCKER})["blocked"] == {}
+    text = J.render_facts(facts([W_ITEM], by_id={"042aa19e": W_ITEM}))
+    assert "(no remaining item waits on an open blocker)" in text
+
+
+def test_a_blocked_item_without_a_kept_note_renders_without_one():
+    bare = {k: v for k, v in BLOCKED.items() if k != "blocked_note"}
+    text = J.render_facts(facts([bare], by_id={"bd56a02f": BLOCKER, "f0da7369": bare}))
+    assert "#f0da7369 BLOCKED_BY #bd56a02f [ ]" in text
+    assert "because:" not in text
+
+
+def test_the_stop_hook_passes_the_survey_cache_and_every_record():
+    """The facts read the cache worktree_check rewrote in this stop and the whole fold, not the remaining records alone."""
+    body = inspect.getsource(CK._stop_judge)
+    call = body[body.index("facts=_judge_facts(") :]
+    call = call[: call.index("store_first=_ss_first,") + 400]
+    call = call[: call.index("\n                ),")]
+    assert 'worktrees=state_doc.get("worktrees") or {}' in call
+    assert "by_id=fold.by_id" in call
+    # The cache is this stop's own survey: run_stop runs the roster stage (worktree_check) before the judge.
+    driver = inspect.getsource(CK.run_stop)
+    assert driver.index("_stop_roster(ns)") < driver.index("_stop_judge(ns)")
+    assert "worktree_check(" in inspect.getsource(CK._stop_roster)
+
+
+def test_the_facts_template_carries_both_sections():
+    assert "%(finished)s" in M.JUDGE_FACTS
+    assert "%(blocked)s" in M.JUDGE_FACTS

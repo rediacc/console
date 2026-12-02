@@ -3493,15 +3493,22 @@ V_JUDGE_RECEIPT_ORDER_REJECTED = (
     "%r. Treat this stop as having NO next action; local work during the run goes to a writer "
     "in a lease tree.]"
 )
-# R20261110.4 and .5, agent/plans/PLAN-stop-hook-store-status.md J1: what the hook measured for the checklist, appended to JUDGE_PROMPT on every judge call from the Stop hook. Keys: freshness, changes, wake, workers.
+# R20261110.4 and .5, agent/plans/PLAN-stop-hook-store-status.md J1, agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.2: what the hook measured for the checklist, appended to JUDGE_PROMPT on every judge call from the Stop hook. Keys: freshness, changes, wake, workers, finished, blocked.
 JUDGE_FACTS = """
-MEASURED FACTS, computed by the hook from its own store, locks and report index.
+MEASURED FACTS, computed by the hook from its own store, locks, lease survey and report index.
 They are not readings of the message; trust them over any reading of it.
   STORE FRESHNESS (the hook's verdict on every open item): %(freshness)s
   CHANGES SINCE LAST STOP: %(changes)s
   WAKE TIMER: %(wake)s
   ITEM WORKERS (every worker each remaining item was leased to):
 %(workers)s
+  FINISHED IN LEASE (the item's work is already committed in a finished writer's lease
+  tree and waits only to land; never order that work again, the only order is the landing,
+  and a hold named here is a legitimate reason to wait for it):
+%(finished)s
+  BLOCKED (the item waits on a blocker that is still open; its work cannot start until the
+  blocker closes, so order the blocker, or a slice that is genuinely separable from it):
+%(blocked)s
 """
 # R20261110.7: the advisory a content-free judge continue becomes. Positionals: the reason, the next action.
 N_JUDGE_CONTENTLESS = (

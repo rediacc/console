@@ -894,7 +894,7 @@ def run_judge(
 
     `receipt_run` is `"vm:check"` while an unpinned vm:check run is building a receipt on this tree (wl_checks.vm_check_running), else None (a ci:quick run and a pinned vm:check each judge a kept clone, so neither holds): the prompt carries M.JUDGE_RECEIPT_IN_FLIGHT and the sanitiser rewrites a main-checkout commit, edit, land or cherry-pick order (RECEIPT_ORDERS, R20261110.3).
 
-    `facts` is what the hook measured for the checklist (wl_checks._judge_facts, R20261110.4 and .5): `tracked`, `freshness`, `changes`, `wake_until` and `item_workers`, rendered as M.JUDGE_FACTS (`render_facts`). A continue whose order and reason carry nothing at all is read as stop first (`settle_contentless`, R20261110.7), and one that only demands a status table next (`settle_status_demand`, agent/plans/PLAN-stop-hook-store-status.md D5).
+    `facts` is what the hook measured for the checklist (wl_checks._judge_facts, R20261110.4 and .5, R20261117.2): `tracked`, `freshness`, `changes`, `wake_until`, `item_workers`, `finished_in_lease` and `blocked`, rendered as M.JUDGE_FACTS (`render_facts`). A continue whose order and reason carry nothing at all is read as stop first (`settle_contentless`, R20261110.7), and one that only demands a status table next (`settle_status_demand`, agent/plans/PLAN-stop-hook-store-status.md D5).
 
     `transcript` is the lead's transcript path: an outstanding sweep or proof demand it already answers is discharged before the prompt is built (wl_classsweep.discharge_if_evidenced, wl_proofcheck.discharge_if_evidenced).
 
@@ -1190,7 +1190,66 @@ def render_facts(facts):
         "changes": _render_changes(facts.get("changes")),
         "wake": "armed, fires at %s" % until if until else "none armed",
         "workers": "\n".join(rows) or "  (no remaining item has had a worker)",
+        "finished": _render_finished(facts.get("finished_in_lease")),
+        "blocked": _render_blocked(facts.get("blocked")),
     }
+
+
+# The shas a FINISHED IN LEASE row shows per repo, each cut to FINISHED_SHA_LEN characters.
+FINISHED_SHAS_SHOWN = 4
+FINISHED_SHA_LEN = 10
+
+
+def _render_finished(finished):
+    """The FINISHED IN LEASE rows (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.2): one per item lease with unlanded commits, naming the hold that keeps it waiting or the verb that lands it."""
+    lines = []
+    for item_id, rows in (finished or {}).items():
+        for row in rows:
+            commits = "; ".join(
+                "%s %s%s"
+                % (
+                    repo,
+                    " ".join(sha[:FINISHED_SHA_LEN] for sha in shas[:FINISHED_SHAS_SHOWN]),
+                    " +%d more" % (len(shas) - FINISHED_SHAS_SHOWN)
+                    if len(shas) > FINISHED_SHAS_SHOWN
+                    else "",
+                )
+                for repo, shas in sorted((row.get("commits") or {}).items())
+            )
+            hold = row.get("hold")
+            lines.append(
+                "  #%s: lease %s (%s %s), unlanded commits: %s; %s"
+                % (
+                    item_id,
+                    row.get("lease"),
+                    "current worker" if row.get("current") else "past worker",
+                    row.get("worker"),
+                    commits,
+                    "held for %s" % hold
+                    if hold
+                    else "no hold, it lands with ./run.sh worktree land %s" % row.get("lease"),
+                )
+            )
+    return "\n".join(lines) or "  (no remaining item has work waiting in a lease)"
+
+
+def _render_blocked(blocked):
+    """The BLOCKED rows (R20261117.2): one per open blocker of a remaining item, with the blocker's state and text and the note that introduced the token when the fold kept it."""
+    lines = []
+    for item_id, rows in (blocked or {}).items():
+        for row in rows:
+            note = str(row.get("note") or "")
+            lines.append(
+                "  #%s BLOCKED_BY #%s [%s] %s%s"
+                % (
+                    item_id,
+                    row.get("blocker"),
+                    row.get("state") or "?",
+                    row.get("text") or "(blocker text unknown)",
+                    ' because: "%s"' % note[:120] if note else "",
+                )
+            )
+    return "\n".join(lines) or "  (no remaining item waits on an open blocker)"
 
 
 # ---- A CONTENT-FREE VERDICT (R20261110.7). On 2026-11-09T21:21:05Z the judge returned continue with reason "Duplicate call ignored." and next action "Ignore.", which blocked the stop and drew a restated Remaining list. A continue carries an order. One whose order is empty or a non-order word (CONTENTLESS_ORDERS) is read as stop whatever its reason names, and so is one with a short reason and a short order that both name nothing; either is reported as the `judge-contentless` advisory.

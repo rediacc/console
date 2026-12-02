@@ -3516,6 +3516,9 @@ def _judge_facts(
     store_rows=(),
     store_changes=(),
     store_first=False,
+    worktrees=None,
+    by_id=None,
+    hold=None,
 ):
     """The judge's `facts` (agent/plans/PLAN-stop-hook-retro-20261110.md R20261110.4, .5; agent/plans/PLAN-stop-hook-store-status.md J1, D5): what the checklist asked the model to find by reading, measured here. Nothing here reads the message: the store is the status channel, so no fact asks the message to repeat an id.
 
@@ -3524,6 +3527,8 @@ def _judge_facts(
     changes       {"first": bool, "rows": [(id, kind, detail)], "more": n}: the change rows since the last stop (`store_changes`, wl_storestatus.changes) cut at wl_storestatus.CHANGES_CAP; `first` when no snapshot existed (`store_first`).
     wake_until    the fire time (epoch) of this session's wake timer, only while its lock names a live wl_wake process (wl_wake.read_lock, is_waker_pid).
     item_workers  {item id: [{id, current, type, kind, title}]}: every worker each item was leased to (the store's `lease_workers`, then `worker`), with the agent type and title of its newest report-index row (`reports`, wl_report.read_index) and `kind` "Plan", "read-only" or "writer" by type (`read_only`, wl_roster.read_only_types); the queue and lead placeholders are left out.
+    finished_in_lease  {item id: [{lease, worker, current, commits, dirty, hold}]} (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.2, D3): each worker of the item whose lease tree `agent-<worker>` sits in the unlanded-lease survey cache (`worktrees`, state_doc["worktrees"], which worktree_check rewrote earlier in this stop) with unlanded commits. The survey caches only finished leases (a held tree is skipped before its entry is written), so the work is committed and waits only to land. `commits` is {repo: [sha]}; `hold` is what keeps the landing waiting right now (`_lease_hold`), None when nothing does. `hold` is read once and only when some item has such a lease; a caller may pass it.
+    blocked       {item id: [{blocker, state, text, note}]} (R20261117.2): each still-open BLOCKED_BY blocker of a remaining item, `[>]` included (wl_leasehelp.waiting_on over `by_id`, every folded record; the remaining records alone when None), with the blocker's state and brief text and the note that introduced the token (`blocked_note`, "" while the fold does not keep it).
     """
     tracked = [str(r.get("id")) for r in recs if r.get("id")] + [str(t) for t in task_ids]
     counts: dict[str, int] = {}
@@ -3566,14 +3571,9 @@ def _judge_facts(
         read_only = wl_roster.read_only_types(root)
     workers: dict[str, list] = {}
     for rec in recs:
-        ids = list(rec.get("lease_workers") or ())
         cur = str(rec.get("worker") or "") if rec.get("state") == ">" else ""
-        if cur and cur not in ids:
-            ids.append(cur)
         rows = []
-        for wid in ids:
-            if not wid or wid in _PSEUDO_WORKERS:
-                continue
+        for wid in _item_worker_ids(rec):
             row = by_short.get(wl_report.short_id(wid)) or {}
             atype = str(row.get("type") or row.get("agent") or "")
             kind = ""
@@ -3598,7 +3598,105 @@ def _judge_facts(
         "changes": changes,
         "wake_until": wake_until,
         "item_workers": workers,
+        "finished_in_lease": _finished_in_lease(recs, worktrees, root, hold),
+        "blocked": _blocked_facts(recs, by_id),
     }
+
+
+# The lease tree a worker's writer commits in: `./run.sh worktree lease` names it after the agent id (.ci/rediacc_ci/dev/worktree_lease.py), and the survey cache is keyed on that name.
+LEASE_PREFIX = "agent-"
+
+
+def _item_worker_ids(rec):
+    """Every worker `rec` was leased to, first-lease order, the current `[>]` worker last when the history lacks it; placeholders and empty ids left out."""
+    ids = list(rec.get("lease_workers") or ())
+    cur = str(rec.get("worker") or "") if rec.get("state") == ">" else ""
+    if cur and cur not in ids:
+        ids.append(cur)
+    return [str(w) for w in ids if w and w not in _PSEUDO_WORKERS]
+
+
+def _lease_hold(root):
+    """What keeps a finished lease from landing right now, in worktree_check's order: "vm:check", "release:local", "a staged index", "a green ci:quick receipt awaiting its push", else None. A reader that raises is recorded (`judge-lease-hold`) and named as "unknown (the hold reading failed)", never as no hold."""
+    try:
+        if vm_check_running():
+            return "vm:check"
+        if release_local_running(root):
+            return "release:local"
+        if staged_index_paths(root):
+            return "a staged index"
+        if green_receipt_on_unpushed_head(root):
+            return "a green ci:quick receipt awaiting its push"
+    except Exception as exc:
+        note_read_failure("judge-lease-hold", exc)
+        return "unknown (the hold reading failed)"
+    return None
+
+
+def _finished_in_lease(recs, worktrees, root, hold=None):
+    """`finished_in_lease` of `_judge_facts`. A cache that is not a dict is recorded (`judge-worktrees`) and reads as no lease."""
+    if worktrees is None:
+        return {}
+    if not isinstance(worktrees, dict):
+        note_read_failure(
+            "judge-worktrees", TypeError("worktree cache is %s" % type(worktrees).__name__)
+        )
+        return {}
+    out: dict[str, list] = {}
+    for rec in recs:
+        cur = str(rec.get("worker") or "") if rec.get("state") == ">" else ""
+        rows = []
+        for wid in _item_worker_ids(rec):
+            lease = LEASE_PREFIX + wid
+            entry = worktrees.get(lease)
+            if not isinstance(entry, dict):
+                continue
+            commits = {
+                str(repo): [str(sha) for sha in shas]
+                for repo, shas in (entry.get("commits") or {}).items()
+                if shas
+            }
+            if not commits:
+                continue
+            rows.append(
+                {
+                    "lease": lease,
+                    "worker": wid,
+                    "current": wid == cur,
+                    "commits": commits,
+                    "dirty": int(entry.get("dirty") or 0),
+                }
+            )
+        if rows:
+            out[str(rec.get("id"))] = rows
+    if out:
+        held = _lease_hold(root) if hold is None else hold
+        for rows in out.values():
+            for row in rows:
+                row["hold"] = held
+    return out
+
+
+def _blocked_facts(recs, by_id=None):
+    """`blocked` of `_judge_facts`."""
+    if by_id is None:
+        by_id = {str(r.get("id")): r for r in recs if r.get("id")}
+    out: dict[str, list] = {}
+    for rec in recs:
+        rows = []
+        for rid in wl_leasehelp.waiting_on(rec, by_id):
+            blocker = by_id.get(rid) or {}
+            rows.append(
+                {
+                    "blocker": rid,
+                    "state": str(blocker.get("state") or ""),
+                    "text": S.brief_text(blocker, cap=120) if blocker else "",
+                    "note": str(rec.get("blocked_note") or ""),
+                }
+            )
+        if rows:
+            out[str(rec.get("id"))] = rows
+    return out
 
 
 def _remaining_recs(fold, session_id, open_items, deferred_recs, in_flight_recs):
@@ -8440,6 +8538,8 @@ def _stop_judge(ns):
                     store_rows=_ss_rows,
                     store_changes=_ss_changes,
                     store_first=_ss_first,
+                    worktrees=state_doc.get("worktrees") or {},
+                    by_id=fold.by_id,
                 ),
             )
         # The judge's own readers have run: a failure they recorded is named in this stop, not the next.
