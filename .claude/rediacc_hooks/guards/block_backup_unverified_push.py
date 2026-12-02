@@ -6,7 +6,7 @@ WHAT IS TOUCHED is never decided here. `rediacc_ci.drills.backup_check_trigger.c
 
 WHAT IS PUSHED is `block_vm_unverified_push`'s reading, called rather than copied (`VM._tips`): every refspec source resolved to a commit and judged on its own, `--all` and glob refspecs enumerated, `--mirror` and an unenumerable ref set judged blind (refused unless escaped as `not-runtime` or `deadline`).
 
-THE RECEIPT is judged by `backup_check_trigger.admit(root, tree, inputs_of_tree(root, tree), pointers_of_tree(root, tree))`: VERIFIED, both gitlinks equal to the pushed tree's (`stale-gitlink`), the same tree or the same console trigger digest (`other-inputs`), each submodule checkout equal to its pointer and unmodified. A receipt short of legs a-l or the on-premise variant is never VERIFIED (the module refuses to write one).
+THE RECEIPT is judged by `backup_check_trigger.admit(root, tree, inputs_of_tree(root, tree), pointers_of_tree(root, tree))`: VERIFIED, each gitlink equal to the pushed tree's or carrying the same backup trigger files (`submodule_inputs`; `stale-gitlink` otherwise), the same tree or the same console trigger digest (`other-inputs`), each submodule checkout equal to its pointer and unmodified. A receipt short of legs a-l or the on-premise variant is never VERIFIED (the module refuses to write one).
 
 THE ESCAPE is an environment assignment on the push itself, read from the shared lexer's walk (`run.env`) exactly as `VM_CHECK_PUSH_REASON` is:
 

@@ -138,12 +138,22 @@ def _admit(world: World, rev: str = "HEAD") -> bct.Verdict:
         (bct.renet_hit, "cmd/renet/datastore_init.go", True),
         (bct.renet_hit, "pkg/chunkstore/toccrypt/toc.go", True),
         (bct.renet_hit, "go.mod", True),
+        (bct.renet_hit, "pkg/snapshot/snap.go", True),
+        (bct.renet_hit, "pkg/restorepath/walk.go", True),
+        (bct.renet_hit, "pkg/snapshot/snap_test.go", False),
         (bct.renet_hit, "pkg/chunkstore/store_test.go", False),
         (bct.renet_hit, "pkg/license/x.go", False),
         (bct.renet_hit, "cmd/renet/sandbox_exec.go", False),
         (bct.account_hit, "src/services/backup-gc.service.ts", True),
         (bct.account_hit, "src/entry/on-premise.ts", True),
         (bct.account_hit, "src/routes/test.ts", True),
+        (bct.account_hit, "src/routes/backup-stores.ts", True),
+        (bct.account_hit, "src/dto/backup-replication.dto.ts", True),
+        (bct.account_hit, "src/entry/on-premise-env.ts", True),
+        (bct.account_hit, "src/routes/on-premise-index.ts", True),
+        (bct.account_hit, "src/entry/dev-gateway.ts", True),
+        (bct.account_hit, "tests/integration/sales-digest.test.ts", False),
+        (bct.account_hit, "web/src/build/__tests__/asset-guard.test.ts", False),
         (bct.account_hit, "drizzle/0049_backup_storage.sql", True),
         (bct.account_hit, "src/routes/licenses.ts", False),
         (bct.account_hit, "tests/integration/backup-lifecycle.test.ts", False),
@@ -295,22 +305,90 @@ def test_a_console_trigger_edit_after_the_run_is_other_inputs(tmp_path):
     assert _admit(w).code == "other-inputs"
 
 
-def test_a_renet_move_after_the_run_is_a_stale_gitlink(tmp_path):
+def test_a_renet_backup_change_after_the_run_is_a_stale_gitlink(tmp_path):
     w = World(tmp_path / "c")
     _record(w)
-    w.sub_commit(bct.RENET_SUBMODULE, {"README.md": "unrelated\n"})
+    w.sub_commit(bct.RENET_SUBMODULE, {RENET_FILE: "package chunkstore // changed\n"})
     w.commit("pointer")
     verdict = _admit(w)
     assert verdict.code == "stale-gitlink"
     assert "private/renet" in verdict.message
+    assert "backup paths differ" in verdict.message
 
 
-def test_an_account_move_after_the_run_is_a_stale_gitlink(tmp_path):
+def test_a_renet_change_in_the_vm_backup_area_alone_is_a_stale_gitlink(tmp_path):
+    """`pkg/snapshot/` is in the proof-tiers `backup` area and in no `RENET_PATHS` entry: vm:check reads this receipt for it, so the key must cover it."""
+    assert not bct.watched("pkg/snapshot/snap.go", bct.RENET_PATHS)
     w = World(tmp_path / "c")
     _record(w)
-    w.sub_commit(bct.ACCOUNT_SUBMODULE, {"README.md": "unrelated\n"})
+    w.sub_commit(bct.RENET_SUBMODULE, {"pkg/snapshot/snap.go": "package snapshot\n"})
     w.commit("pointer")
     assert _admit(w).code == "stale-gitlink"
+
+
+def test_an_unrelated_renet_move_after_the_run_keeps_the_key(tmp_path):
+    w = World(tmp_path / "c")
+    _record(w)
+    w.sub_commit(
+        bct.RENET_SUBMODULE,
+        {"README.md": "unrelated\n", "pkg/chunkstore/store_test.go": "package chunkstore\n"},
+    )
+    w.commit("pointer")
+    verdict = _admit(w)
+    assert (verdict.ok, verdict.code) == (True, "ok")
+
+
+def test_an_account_backup_route_change_after_the_run_is_a_stale_gitlink(tmp_path):
+    w = World(tmp_path / "c")
+    _record(w)
+    w.sub_commit(bct.ACCOUNT_SUBMODULE, {"src/routes/backups.ts": "export const r = 2;\n"})
+    w.commit("pointer")
+    verdict = _admit(w)
+    assert verdict.code == "stale-gitlink"
+    assert "private/account" in verdict.message
+
+
+# The two files of account e86c4f2d, the commit whose gitlink voided a VERIFIED receipt under the old exact-gitlink key (worklist #ed0350bf).
+ACCOUNT_TEST_ONLY = {
+    "tests/integration/sales-digest.test.ts": "it('pins a date', () => {});\n",
+    "web/src/build/__tests__/asset-guard.test.ts": "it('guards', () => {});\n",
+}
+
+
+def test_a_test_only_account_change_after_the_run_keeps_the_key(tmp_path):
+    w = World(tmp_path / "c")
+    _record(w)
+    w.sub_commit(bct.ACCOUNT_SUBMODULE, ACCOUNT_TEST_ONLY)
+    w.sub_commit(bct.ACCOUNT_SUBMODULE, {"src/routes/licenses.ts": "export const l = 1;\n"})
+    w.commit("pointer")
+    verdict = _admit(w)
+    assert (verdict.ok, verdict.code) == (True, "ok")
+
+
+def test_the_submodule_key_reads_the_trigger_table(tmp_path, monkeypatch):
+    """The control on the control: with a table that watches every account file, the same test-only move must void the receipt, so the green above comes from the table and not from a digest that ignores the submodule."""
+    w = World(tmp_path / "c")
+    _record(w)
+    w.sub_commit(bct.ACCOUNT_SUBMODULE, ACCOUNT_TEST_ONLY)
+    w.commit("pointer")
+    monkeypatch.setitem(bct._SUBMODULE_HIT, bct.ACCOUNT_SUBMODULE, lambda _p: True)
+    assert _admit(w).code == "stale-gitlink"
+
+
+def test_a_receipt_gitlink_missing_from_the_submodule_is_unchecked(tmp_path):
+    w = World(tmp_path / "c")
+    _record(w)
+    latest = bct.read_latest(w.root)
+    assert latest is not None
+    latest["renet"]["pointer"] = latest["renet"]["checkout"] = (
+        "0123456789abcdef0123456789abcdef01234567"
+    )
+    latest["tree"] = "f" * 40
+    bct.write(w.root, latest)
+    (w.root / bct.CACHE_DIR / ("%s.json" % w.tree())).unlink()
+    verdict = _admit(w)
+    assert verdict.code == "stale-gitlink"
+    assert "UNCHECKED" in verdict.message
 
 
 def test_a_checkout_off_the_pointer_is_refused(tmp_path):
