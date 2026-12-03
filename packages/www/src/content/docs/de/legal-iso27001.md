@@ -4,6 +4,7 @@ description: "Wie Rediacc den Kontrollen aus Anhang A von ISO 27001 für Asset-M
 category: "Legal"
 tags:
   - compliance
+  - security
 subcategory: frameworks
 order: 5
 language: de

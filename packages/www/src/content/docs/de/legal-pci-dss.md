@@ -4,6 +4,7 @@ description: "Wie die Verschlüsselung, die Isolation pro Repository und das Aud
 category: "Legal"
 tags:
   - compliance
+  - security
 subcategory: frameworks
 order: 6
 language: de

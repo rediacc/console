@@ -1,6 +1,6 @@
 ---
 title: Architektur
-description: Wie Rediacc funktioniert: die Aufteilung in rdc und renet, isolierte Docker-Daemons pro Repository und wo der Zustand liegt
+description: "Wie Rediacc funktioniert: die Aufteilung in rdc und renet, isolierte Docker-Daemons pro Repository und wo der Zustand liegt"
 category: Concepts
 tags:
   - repositories

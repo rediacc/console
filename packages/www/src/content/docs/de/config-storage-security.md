@@ -36,7 +36,7 @@ Entwicklerwerkzeuge im eigenen entsperrten Browser einer Person, ein Skript, das
 
 ## Im Browser
 
-- Der Organisationsschlüssel bleibt in einem Hintergrund-Worker des Browsers und lässt sich nicht exportieren. Ein Entsperren gilt für jeden offenen Tab.
+- Der Organisationsschlüssel bleibt in einem Hintergrund-Worker des Browsers und kann nicht ausgelesen werden. Ein Entsperren gilt für alle geöffneten Tabs.
 - Secrets erscheinen maskiert, und jeweils ein Wert wird für 2 Minuten sichtbar gemacht.
 - Die Config sperrt sich auf Anfrage, beim Abmelden oder nach der Leerlaufzeit, die das Mitglied wählt (5 Minuten bis 4 Stunden, Standard 30), begrenzt durch die Organisation. Eine Sperre beendet auch Befehlssitzungen und Dangerously allow.
 

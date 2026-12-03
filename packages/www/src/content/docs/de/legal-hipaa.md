@@ -4,6 +4,7 @@ description: "Wie die Verschlüsselungs- und Isolationsarchitektur von Rediacc d
 category: "Legal"
 tags:
   - compliance
+  - security
 subcategory: regulations
 order: 3
 language: de
