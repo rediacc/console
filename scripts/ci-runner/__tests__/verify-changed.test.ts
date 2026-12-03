@@ -223,6 +223,14 @@ try {
   const sha256 = 'a'.repeat(64);
   fs.writeFileSync(record, JSON.stringify({ id: 'agent-leasetest', base: { '.': sha256 } }));
   check('a SHA-256 object name is a base', leaseBase(path.join(parent, '.git'), lease) === sha256);
+  // A regular file where the records directory belongs (ENOTDIR) is a broken layout, not an absent record (review 9a91e5dd.1).
+  const flatCommon = path.join(tmp, 'flat-common');
+  fs.mkdirSync(flatCommon);
+  fs.writeFileSync(path.join(flatCommon, 'rediacc-worktrees'), 'not a directory');
+  check(
+    'a records path that is a regular file throws, never reads as absent',
+    throws(() => leaseBase(flatCommon, lease), /cannot be read: .*ENOTDIR/)
+  );
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
