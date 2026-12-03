@@ -98,6 +98,20 @@
       ]
     },
     {
+      "id": "docs-proof",
+      "paths": ["scripts/docs-proof/**"],
+      "home": "scripts/docs-proof",
+      "stays": true,
+      "why": "The proof engine behind check:ci-docs-proofs (scripts/gates/check-docs-proofs.ts): per-language symbol resolvers, the normalizer and the judge, with the sample sources they parse under __fixtures__. The gate and its control test import the modules by relative path, so the directory is a unit and stays where it is."
+    },
+    {
+      "id": "devbox-clipboard",
+      "paths": ["scripts/dev/bws-put-clipboard.py"],
+      "home": "scripts/dev",
+      "stays": true,
+      "why": "Operator tool that stores the clipboard in Bitwarden Secrets Manager entries (a human copies each secret by hand). It was added at scripts/dev beside bws-rotate.py and was never given a rule, so the partition gate listed it as unclassified."
+    },
+    {
       "id": "devbox-rotation",
       "paths": ["scripts/dev/bws-rotate.py"],
       "home": "scripts/dev",

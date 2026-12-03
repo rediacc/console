@@ -399,11 +399,13 @@ function writeOut(w: World, outDir: string, report: unknown, drafts: RepoDraft[]
     if (tracked.length)
       patch +=
         spawnSync('git', ['-C', repoAbs, 'diff', '--binary', '--', ...tracked], {
+          maxBuffer: 1 << 28,
           encoding: 'utf8',
         }).stdout ?? '';
     for (const a of d.added)
       patch +=
         spawnSync('git', ['-C', repoAbs, 'diff', '--no-index', '--binary', '--', '/dev/null', a], {
+          maxBuffer: 1 << 28,
           encoding: 'utf8',
         }).stdout ?? '';
     fs.writeFileSync(path.join(outDir, `${slug(d.repo)}.patch`), patch);
