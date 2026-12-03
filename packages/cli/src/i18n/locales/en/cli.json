@@ -3953,6 +3953,15 @@
       "confirmStale": "This confirmation no longer matches the call. Call the tool again to be asked again.",
       "confirmByArgument": "To go ahead, ask the user, then call {{tool}} again with the same arguments and confirm set to \"{{value}}\"."
     },
+    "approval": {
+      "needsTap": "This command needs an approval tap ({{reasons}}).",
+      "approveAt": "Approve it on a second device: {{url}}",
+      "matchCode": "Match code: {{code}}",
+      "expired": "The approval request expired unanswered.",
+      "declined": "The approver declined this command; it did not run.",
+      "receiptRefused": "The approval receipt does not admit this command ({{reason}}); it did not run.",
+      "tapUnavailable": "\"rdc {{command}}\" needs an approval tap, and the session that would raise it could not be opened, so nothing ran: {{error}}\n\nRestore access (rdc auth login, or rdc vault status), then run it again."
+    },
     "authRequired": "Authentication required. Run: rdc auth login",
     "cluster": {
       "targetExclusive": "Specify only one of -m/--machine or --cluster, not both",

@@ -108,6 +108,19 @@ export function sessionPrincipalOf(
   };
 }
 
+/**
+ * The session's `approvalTap` (PLAN-cli-approval-tap D4): absent or false asks no tap, true asks one. Any other
+ * value (the string "true", 1) is refused rather than read as false, so a malformed answer never turns the taps
+ * off unnoticed.
+ */
+export function sessionApprovalTapOf(value: unknown): boolean {
+  if (value === undefined || value === false) return false;
+  if (value === true) return true;
+  throw new Error(
+    `The config server answered a malformed approvalTap (${JSON.stringify(value)}) on /configs/session; only a boolean is read.`
+  );
+}
+
 /** True for the storage `getSecureStorage()` hands out (the only one that also reads synchronously); false for an injected one. */
 function isProcessStorage(storage: SecureStorage): storage is SyncReadableSecureStorage {
   return typeof (storage as Partial<SyncReadableSecureStorage>).getSync === 'function';
@@ -603,7 +616,7 @@ export class RemoteConfigAdapter {
       sdkEpoch: resp.data.sdkEpoch,
       cekGeneration: resp.data.cekGeneration,
       principal: sessionPrincipalOf(resp.data.orgRole, resp.data.userEmail),
-      approvalTap: resp.data.approvalTap === true,
+      approvalTap: sessionApprovalTapOf(resp.data.approvalTap),
     };
   }
 

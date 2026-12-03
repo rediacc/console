@@ -845,7 +845,10 @@ describe('RemoteConfigAdapter', () => {
     });
 
     /** Serve session, pull, the store's config list and `policy: null` for every policy read; collect the paths asked. */
-    function servePolicyContext(configs: Array<{ configId: string; teamId: string | null }>) {
+    function servePolicyContext(
+      configs: Array<{ configId: string; teamId: string | null }>,
+      sessionExtra: Record<string, unknown> = {}
+    ) {
       const asked: string[] = [];
       const session = {
         data: {
@@ -855,6 +858,7 @@ describe('RemoteConfigAdapter', () => {
           cekGeneration: 1,
           orgRole: 'member',
           userEmail: 'm@example.com',
+          ...sessionExtra,
         },
       };
       const answer = (path: string) =>
@@ -879,6 +883,30 @@ describe('RemoteConfigAdapter', () => {
       expect(context.principal).toEqual({ orgRole: 'member', userEmail: 'm@example.com' });
       expect(asked).toContain('/account/api/v1/configs/org-config/policy');
       expect(asked).toContain('/account/api/v1/configs/config-001/policy?teamId=team-001');
+    });
+
+    describe('the session approvalTap (review 8a89f5a1.4)', () => {
+      const ONE = [{ configId: 'config-001', teamId: 'team-001' }];
+
+      it('carries approvalTap true into the policy context', async () => {
+        servePolicyContext(ONE, { approvalTap: true });
+        expect((await adapter.policyContext()).approvalTap).toBe(true);
+      });
+
+      it('asks no tap when the session answers false or omits it (controls)', async () => {
+        servePolicyContext(ONE, { approvalTap: false });
+        expect((await adapter.policyContext()).approvalTap).toBeUndefined();
+        servePolicyContext(ONE);
+        expect((await adapter.policyContext()).approvalTap).toBeUndefined();
+      });
+
+      it.each([['true'], [1], [null]])(
+        'refuses a non-boolean approvalTap (%j), never reading it as no tap',
+        async (value) => {
+          servePolicyContext(ONE, { approvalTap: value });
+          await expect(adapter.policyContext()).rejects.toThrow(/malformed approvalTap/);
+        }
+      );
     });
 
     it('refuses a policy answer without the `policy` field as malformed, never as no policy', async () => {

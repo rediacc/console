@@ -16,7 +16,7 @@ import { getCommand } from '@rediacc/shared/cli-contract';
 import { approvalChallenge, newApprovalNonce, toBase64Url } from '@rediacc/shared/config-crypto';
 import { describe, expect, it, vi } from 'vitest';
 import type { ActionRequestPoll, ActionRequestServer } from '../action-request-client.js';
-import { maskedCommandLine, requestTap, type TapDeps, TapRefusedError } from '../tap.js';
+import { requestTap, type TapDeps, TapRefusedError } from '../tap.js';
 
 const DELETE = getCommand('repo delete');
 const LIST = getCommand('repo list');
@@ -216,18 +216,58 @@ describe('requestTap', () => {
     expect(server.raise).not.toHaveBeenCalled();
   });
 
-  it('masks a sensitive param in the command line the approve page draws', () => {
-    const line = maskedCommandLine(
-      {
-        pathKey: 'repo delete',
-        options: [
-          { long: 'password', sensitive: true },
-          { long: 'force', sensitive: false },
-        ],
-      } as never,
-      { params: { password: 'hunter2', force: true }, positionals: { ref: 'mail' } }
+  it('masks a sensitive param in the command line the approve page draws', async () => {
+    const { server, raised } = stubServer([
+      async (r) => ({ status: 'consumed', receipt: await receiptFor(r.stepDigest, 'req-1') }),
+    ]);
+    const rotate = getCommand('config field rotate');
+    if (!rotate) throw new Error('the contract lost config field rotate');
+    await requestTap(
+      { entry: rotate, run: { params: { new: 'hunter2' } }, requester: REQUESTER },
+      deps(server).d
     );
-    expect(line).not.toContain('hunter2');
-    expect(line).toContain('--force');
+    expect(raised[0]?.summary.command).toBe('rdc config field rotate --new __redacted__');
+  });
+
+  /** A clock the stubbed sleep advances, so a wait that never ends shows up as a test that never ends. */
+  function clockedDeps(server: ActionRequestServer) {
+    let now = Date.now();
+    const d: TapDeps = {
+      server,
+      write: () => undefined,
+      sleep: (ms) => {
+        now += ms;
+        return Promise.resolve();
+      },
+      now: () => now,
+    };
+    return d;
+  }
+
+  it('a server that answers 429 forever ends the wait at the expiry (review 8a89f5a1.2)', async () => {
+    const tooFast = Object.assign(new Error('Poll at most once a second'), { status: 429 });
+    const { server } = stubServer([() => Promise.reject(tooFast)]);
+    const outcome = await requestTap(
+      { entry: DELETE, run: RUN, requester: REQUESTER },
+      clockedDeps(server)
+    ).catch((error: unknown) => error);
+    expect(outcome).toBeInstanceOf(TapRefusedError);
+    expect((outcome as TapRefusedError).reason).toBe('expired');
+    // The stub's request lives ten minutes; polls at most every 5 s bound the count.
+    expect((server.poll as ReturnType<typeof vi.fn>).mock.calls.length).toBeLessThan(200);
+  });
+
+  it('a request whose expiry does not parse ends the wait as expired, never polls forever', async () => {
+    const { server } = stubServer([async () => ({ status: 'pending' })]);
+    const raise = server.raise;
+    server.raise = async (body) => {
+      const raised = await raise(body);
+      return { ...raised, request: { ...raised.request, expiresAt: 'not a date' } };
+    };
+    const outcome = await requestTap(
+      { entry: DELETE, run: RUN, requester: REQUESTER },
+      clockedDeps(server)
+    ).catch((error: unknown) => error);
+    expect((outcome as TapRefusedError).reason).toBe('expired');
   });
 });

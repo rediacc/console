@@ -11,6 +11,8 @@ import { z } from 'zod';
 import { type DigestStep, stepDigest } from '../advisory/step-digest.js';
 import { type GrandEntry, isDeleteCommand, targetsGrand } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
+import { getCommand } from '../cli-contract/index.js';
+import { maskParams } from '../cli-contract/mask.js';
 import type { ContractCommand } from '../cli-contract/types.js';
 import { approvalChallenge } from '../config-crypto/exec-approval.js';
 import { fromBase64Url, toBase64Url } from '../config-crypto/exec-channel.js';
@@ -77,8 +79,9 @@ export const DigestStepSchema = z.object({
 });
 
 /**
- * What the approve page draws. `command` is the command line with its sensitive params masked (`maskParams`), so
- * the summary never carries a secret; the server only stores it beside a digest it recomputed from the step.
+ * What the approve page draws. `command` is the command line with its sensitive params masked (`maskParams`). This
+ * schema only bounds the fields; the raise schema below holds `command` to `summaryCommandLine` of the submitted
+ * step, which is what keeps a secret out of it and the drawn command bound to the digest.
  */
 export const ActionRequestSummarySchema = z.object({
   command: z.string().min(1).max(4_096),
@@ -93,17 +96,53 @@ type ActionRequestSummary = z.infer<typeof ActionRequestSummarySchema>;
 /** The base64url SHA-256 of a 32-byte poll secret: 43 characters. */
 export const PollVerifierSchema = z.string().length(43).regex(BASE64URL);
 
+function shellWord(value: unknown): string {
+  const text = typeof value === 'string' ? value : JSON.stringify(value);
+  return /^[A-Za-z0-9_./:@=-]+$/.test(text) ? text : `'${text.replaceAll("'", `'\\''`)}'`;
+}
+
+/** Whether a flag value shows on the command line: a set value, never an unset or false one. */
+function shown(value: unknown): boolean {
+  return value !== undefined && value !== null && value !== false;
+}
+
+/**
+ * The command line the approve page draws for a step, with every sensitive value masked: an option by the
+ * contract's `sensitive` flag (by its name when the contract does not know it, failing closed), a positional by its
+ * name (`maskParams`). The requester builds `summary.command` with it, and the raise schema refuses a summary whose
+ * command is anything else, so the page never draws a command the digest does not cover, nor a secret.
+ */
+export function summaryCommandLine(entry: ContractCommand | undefined, step: DigestStep): string {
+  const positionals = Object.values(maskParams(undefined, step.positionals ?? {}))
+    .filter((value) => value !== undefined && value !== null)
+    .map(shellWord);
+  const flags = Object.entries(maskParams(entry, step.params ?? {}))
+    .filter(([, value]) => shown(value))
+    .map(([key, value]) => (value === true ? `--${key}` : `--${key} ${shellWord(value)}`));
+  return ['rdc', step.pathKey, ...positionals, ...flags].join(' ');
+}
+
 /** The body of `POST /action-requests`. */
-export const RaiseActionRequestSchema = z.object({
-  requesterKind: RequesterKindSchema,
-  /** The device id, conversation id or grant id. */
-  requesterId: z.string().min(1).max(200),
-  step: DigestStepSchema,
-  /** The digest the requester states; the server refuses one that differs from `stepDigest(step)`. */
-  stepDigest: StepDigestSchema,
-  summary: ActionRequestSummarySchema,
-  pollVerifier: PollVerifierSchema,
-});
+export const RaiseActionRequestSchema = z
+  .object({
+    requesterKind: RequesterKindSchema,
+    /** The device id, conversation id or grant id. */
+    requesterId: z.string().min(1).max(200),
+    step: DigestStepSchema,
+    /** The digest the requester states; the server refuses one that differs from `stepDigest(step)`. */
+    stepDigest: StepDigestSchema,
+    summary: ActionRequestSummarySchema,
+    pollVerifier: PollVerifierSchema,
+  })
+  .superRefine((body, ctx) => {
+    if (body.summary.command !== summaryCommandLine(getCommand(body.step.pathKey), body.step)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['summary', 'command'],
+        message: 'The summary command is not the masked command line of the submitted step',
+      });
+    }
+  });
 type RaiseActionRequest = z.infer<typeof RaiseActionRequestSchema>;
 
 /** What the read route answers and the approve page draws. */
@@ -281,7 +320,10 @@ export const KEY_CHANGE_COMMANDS: ReadonlySet<string> = new Set([
   'repo privilege grant',
 ]);
 
-/** Params whose truthy value turns a run into a secret reveal or export. */
+/**
+ * Params that turn a run into a secret reveal or export once given: any value but undefined, null, false or the
+ * empty string (`given`), so `0` and the string `'false'` gate too, failing closed.
+ */
 const SECRET_REVEAL_PARAMS = ['reveal'] as const;
 
 /** The param whose value enrolls or changes a machine secret. */

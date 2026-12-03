@@ -17,6 +17,7 @@ import {
   perCommandReasons,
   RaiseActionRequestSchema,
   statedDigestMatches,
+  summaryCommandLine,
   windowMayAdmit,
 } from '../request.js';
 
@@ -148,6 +149,47 @@ describe('raise', () => {
   });
 });
 
+describe('the summary a raise carries (review 066acae1.3)', () => {
+  const ROTATE = { pathKey: 'config field rotate', params: { new: 'hunter2' }, positionals: {} };
+
+  async function raiseBody(step: typeof ROTATE | typeof STEP_A, command: string) {
+    return {
+      requesterKind: 'cli',
+      requesterId: 'dev-1',
+      step,
+      stepDigest: await stepDigest(step),
+      summary: {
+        command,
+        machine: null,
+        repo: null,
+        grand: false,
+        requesterLabel: 'laptop',
+        deviceLabel: null,
+      },
+      pollVerifier: (await newActionPollSecret()).pollVerifier,
+    };
+  }
+
+  it('masks a contract-sensitive option whose name looks innocuous', () => {
+    const line = summaryCommandLine(entry('config field rotate'), ROTATE);
+    expect(line).not.toContain('hunter2');
+    expect(line).toBe('rdc config field rotate --new __redacted__');
+  });
+
+  it('refuses a summary command that carries the secret unmasked', async () => {
+    const leaked = await raiseBody(ROTATE, 'rdc config field rotate --new hunter2');
+    expect(RaiseActionRequestSchema.safeParse(leaked).success).toBe(false);
+    const masked = await raiseBody(ROTATE, 'rdc config field rotate --new __redacted__');
+    expect(RaiseActionRequestSchema.safeParse(masked).success).toBe(true);
+  });
+
+  it('refuses a summary command that is not the command of the step the digest covers', async () => {
+    // A benign line drawn over the digest of a delete of another repo.
+    const swapped = await raiseBody(STEP_A, 'rdc repo delete app:t2');
+    expect(RaiseActionRequestSchema.safeParse(swapped).success).toBe(false);
+  });
+});
+
 describe('gated set and always per command (D3)', () => {
   const cli = { kind: 'cli' } as const;
 
@@ -184,6 +226,16 @@ describe('gated set and always per command (D3)', () => {
       'secret-reveal',
     ]);
     expect(windowMayAdmit(get, { params: { reveal: true } }, cli)).toBe(true);
+  });
+
+  it('a reveal param gates once given, 0 and the string false included (review 066acae1.2)', () => {
+    const get = entry('config field get');
+    for (const reveal of [true, 1, 0, 'false', 'yes']) {
+      expect(gateReasons(get, { params: { reveal } })).toEqual(['secret-reveal']);
+    }
+    for (const reveal of [false, '', null, undefined]) {
+      expect(gateReasons(get, { params: { reveal } })).toEqual([]);
+    }
   });
 
   it('an AI-proposed run and every MCP grant run tap per command', () => {

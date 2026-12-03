@@ -33,6 +33,15 @@ vi.mock('../../commands/repo-delete-machine-gone.js', async (importOriginal) => 
   }),
 }));
 
+// `vault enable`'s action asks for secure storage before anything else: reaching it means the hook let it through.
+vi.mock('../secure-storage.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../secure-storage.js')>()),
+  getSecureStorage: vi.fn(() => {
+    m.reached();
+    throw new Error('REACHED the action');
+  }),
+}));
+
 const { createCli } = await import('../../cli.js');
 const { configService } = await import('../../services/config/config-resources.js');
 const { configFileStorage } = await import('../../adapters/config-file-storage.js');
@@ -210,5 +219,43 @@ describe('the needs_tap verdict', () => {
     await run(['repo', 'delete', 'mail:t']);
     expect(raised).toHaveLength(0);
     expect(m.reached).toHaveBeenCalled();
+  });
+});
+
+describe('a recovery run whose session could not be opened (review 8a89f5a1.3)', () => {
+  /** A remote config whose session fails; the device's record of its last session is `kept`. */
+  function withFailedSession(kept: Record<string, unknown> | undefined) {
+    vi.spyOn(configFileStorage, 'exists').mockResolvedValue(true);
+    vi.spyOn(configFileStorage, 'load').mockResolvedValue({ remote: REMOTE } as never);
+    vi.spyOn(configService, 'getActiveRemoteAdapter').mockResolvedValue({
+      policyContext: () => Promise.reject(new Error('session down')),
+      cachedPolicyContext: () => Promise.resolve(kept),
+    } as never);
+  }
+  const PRINCIPAL = { orgRole: 'owner', userEmail: 'owner@example.com' };
+  const POLICY = { locked: [], ignoredLocked: [] };
+
+  it('a gated run is refused when the last session asked for taps, and nothing is raised', async () => {
+    withFailedSession({ principal: PRINCIPAL, policy: POLICY, approvalTap: true });
+    await run(['vault', 'enable', '--machine-secret', 'ms-1']);
+    expect(m.reached).not.toHaveBeenCalled();
+    expect(raised).toHaveLength(0);
+    expect(errorDetails()[0]).toBe('APPROVAL_TAP_UNAVAILABLE');
+  });
+
+  it('a gated run is refused when the device holds no record of a session (fail closed)', async () => {
+    withFailedSession(undefined);
+    await run(['vault', 'enable', '--machine-secret', 'ms-1']);
+    expect(m.reached).not.toHaveBeenCalled();
+    expect(errorDetails()[0]).toBe('APPROVAL_TAP_UNAVAILABLE');
+  });
+
+  it('runs when the last session asked no taps, and a non-gated recovery run always runs (controls)', async () => {
+    withFailedSession({ principal: PRINCIPAL, policy: POLICY });
+    await run(['vault', 'enable', '--machine-secret', 'ms-1']);
+    expect(m.reached).toHaveBeenCalledTimes(1);
+    withFailedSession({ principal: PRINCIPAL, policy: POLICY, approvalTap: true });
+    await run(['vault', 'enable']);
+    expect(m.reached).toHaveBeenCalledTimes(2);
   });
 });

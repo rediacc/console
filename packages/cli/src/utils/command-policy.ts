@@ -235,6 +235,30 @@ interface LocalJudgement {
   tap?: { requesterId: string };
 }
 
+/**
+ * A recovery run (`SessionRecovery` `any`) left unjudged because its session could not be opened. No policy judged
+ * it, and whether the account server asks this device for approval taps is known only from the device's record of
+ * its last opened session (`tapOwed`). A gated run with a tap owed is refused, since the tap's request cannot be
+ * raised without the session (`enforceTap`).
+ */
+interface UnjudgedRun {
+  unjudged: true;
+  adapter: RemoteConfigAdapter | null;
+  error: unknown;
+}
+
+/** Whether the last opened session asked this device for taps; true too when no record says (fail closed). */
+async function tapOwed(run: UnjudgedRun): Promise<boolean> {
+  const kept = run.adapter
+    ? await run.adapter.cachedPolicyContext().catch(() => undefined)
+    : undefined;
+  return kept === undefined || kept.approvalTap === true;
+}
+
+function isUnjudged(judgement: LocalJudgement | UnjudgedRun | null): judgement is UnjudgedRun {
+  return judgement !== null && 'unjudged' in judgement;
+}
+
 /** One session per adapter per process: a command judged twice (variadic refs) asks once. */
 const remoteJudgements = new WeakMap<RemoteConfigAdapter, Promise<RemotePolicyContext>>();
 
@@ -259,7 +283,7 @@ const remoteJudgements = new WeakMap<RemoteConfigAdapter, Promise<RemotePolicyCo
 async function localJudgement(
   recovery: SessionRecovery,
   commandPath: string
-): Promise<LocalJudgement | null> {
+): Promise<LocalJudgement | UnjudgedRun | null> {
   const kind = isAgentEnvironment() ? 'agent' : 'human';
   const owner: DecisionPrincipal = { kind, userEmail: '', orgRole: 'owner' };
   if (recovery === 'creates-config') return { principal: owner, policy: null };
@@ -294,7 +318,7 @@ function remoteOrOwner(
   kind: DecisionPrincipal['kind'],
   recovery: SessionRecovery,
   run: RemoteRun
-): Promise<LocalJudgement | null> {
+): Promise<LocalJudgement | UnjudgedRun | null> {
   if (recovery === 'never-open') {
     return Promise.resolve({ principal: { kind, userEmail: '', orgRole: 'owner' }, policy: null });
   }
@@ -322,7 +346,7 @@ async function remoteJudgement(
   kind: DecisionPrincipal['kind'],
   recovery: SessionRecovery,
   run: RemoteRun
-): Promise<LocalJudgement | null> {
+): Promise<LocalJudgement | UnjudgedRun | null> {
   let adapter: RemoteConfigAdapter | null = null;
   try {
     adapter = await configService.getActiveRemoteAdapter();
@@ -343,14 +367,18 @@ async function remoteJudgement(
   }
 }
 
-/** A session that could not be opened: unjudged, judged from the record, or the error rethrown. */
+/**
+ * A session that could not be opened: unjudged, judged from the record, or the error rethrown. A closed server
+ * path leaves the run unjudged with no tap owed: the server no longer governs the config, so there is no one to
+ * tap for (`vault disable --local`, the way out of that state).
+ */
 async function sessionFailure(
   kind: DecisionPrincipal['kind'],
   recovery: SessionRecovery,
   run: RemoteRun,
   { adapter, error }: { adapter: RemoteConfigAdapter | null; error: unknown }
-): Promise<LocalJudgement | null> {
-  if (recovery === 'any') return null;
+): Promise<LocalJudgement | UnjudgedRun | null> {
+  if (recovery === 'any') return { unjudged: true, adapter, error };
   if (recovery === 'closed-server-path') {
     // Loaded only on this failure path; the unlink module owns the test of a closed server path.
     const { closedServerPath } = await import('../commands/config-remote-unlink.js');
@@ -565,10 +593,10 @@ async function enforceLocal(
   entry: ContractCommand | undefined,
   target: TargetRef,
   recovery: SessionRecovery = 'none'
-): Promise<LocalJudgement | null> {
+): Promise<LocalJudgement | UnjudgedRun | null> {
   if (currentRequestContext() !== undefined) return null;
   const judgement = await localJudgement(recovery, commandPath);
-  if (judgement === null) return null;
+  if (judgement === null || isUnjudged(judgement)) return judgement;
   const { principal, policy } = judgement;
   if (principal.kind === 'human' && policy === null) return judgement;
   await judge({ principal, command: decisionCommandOf(commandPath, entry), target, policy });
@@ -612,17 +640,37 @@ export function setTapDeps(next: () => TapDeps): () => TapDeps {
   return previous;
 }
 
+/** An unjudged recovery run passes when it is not gated or no tap is owed; otherwise it is refused (fail closed). */
+async function refuseOwedTap(
+  judgement: UnjudgedRun,
+  entry: ContractCommand | undefined,
+  run: GatedRun
+): Promise<null> {
+  if (!entry || gateReasons(entry, run).length === 0 || !(await tapOwed(judgement))) return null;
+  const error = judgement.error;
+  throw new CliExitError(
+    ERROR_CODES.PERMISSION_DENIED,
+    t('errors.approval.tapUnavailable', {
+      command: entry.pathKey,
+      error: error instanceof Error ? error.message : String(error),
+    }),
+    { details: ['APPROVAL_TAP_UNAVAILABLE'] }
+  );
+}
+
 /**
  * Turn a `needs_tap` verdict into the tap: raise, print the approve URL and match code, poll, and keep the
  * checked receipt for the run. A decline, an expiry or a receipt for another command throws before the action
- * runs; a run that is not gated, or a device the server asks no tap of, raises nothing.
+ * runs; a run that is not gated, or a device the server asks no tap of, raises nothing. A gated recovery run whose
+ * session failed while a tap may be owed is refused (fail closed): its request could not be raised.
  */
 export async function enforceTap(
-  judgement: LocalJudgement | null,
+  judgement: LocalJudgement | UnjudgedRun | null,
   entry: ContractCommand | undefined,
   run: GatedRun,
   target: TargetRef
 ): Promise<TapReceipt | null> {
+  if (isUnjudged(judgement)) return refuseOwedTap(judgement, entry, run);
   if (!judgement?.tap || !entry) return null;
   if (tapVerdict(entry, run, true).verdict === 'allow') return null;
   const deviceLabel = hostname();

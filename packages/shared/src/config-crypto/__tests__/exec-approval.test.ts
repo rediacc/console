@@ -34,6 +34,17 @@ describe('the remote-action purpose', () => {
     expect(isExecApprovalPurpose('login')).toBe(false);
   });
 
+  it('the challenge is the digest and the nonce only, so purpose separation is the fresh nonce the server issues', async () => {
+    // The executor recomputes the challenge from these two inputs alone; a third (a purpose) would be unverifiable.
+    expect(approvalChallenge.length).toBe(2);
+    const digest = await stepDigest({ pathKey: 'repo delete', positionals: { ref: 'app:t1' } });
+    const nonce = newApprovalNonce();
+    const once = toBase64Url(await approvalChallenge(digest, nonce));
+    expect(toBase64Url(await approvalChallenge(digest, nonce))).toBe(once);
+    // Two issuances for one digest (whatever their purposes) never share a challenge: the nonce is mixed in.
+    expect(toBase64Url(await approvalChallenge(digest, newApprovalNonce()))).not.toBe(once);
+  });
+
   it('a remote tap for digest A admits the sealed run of A and is refused for digest B', async () => {
     const a = await stepDigest({ pathKey: 'repo delete', positionals: { ref: 'app:t1' } });
     const b = await stepDigest({ pathKey: 'repo delete', positionals: { ref: 'app' } });

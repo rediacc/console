@@ -57,6 +57,13 @@ export async function approvalChallenge(digest: string, nonce: string): Promise<
  * request id, and the browser signs the same `approvalChallenge(digest, nonce)` an in-tab `approve-action` tap
  * signs, so the receipt the requester redeems admits a run, and passes `verifySealedApproval`, exactly as such a
  * tap does: the challenge is recomputed from the digest of the command actually run.
+ *
+ * The challenge bytes carry no purpose, deliberately: the executor recomputes them from the digest and the sealed
+ * nonce and never learns which purpose issued them, so a purpose input would be one the hop chooses. The purpose
+ * is held apart by the issuing account server instead: every challenge it issues is a fresh 32-byte nonce, stored
+ * with its purpose and consumed only under that purpose (`consumeKey` `<purpose>:<challenge>`,
+ * private/account/src/services/action-approval.service.ts `issue` and `consume`). A `remote-action` assertion
+ * therefore answers a challenge no `approve-action` row holds, and the reverse.
  */
 export const REMOTE_ACTION_PURPOSE = 'remote-action';
 

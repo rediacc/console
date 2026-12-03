@@ -18,10 +18,11 @@ import {
   newActionPollSecret,
   type ReceiptRefusal,
   type RequesterKind,
+  summaryCommandLine,
 } from '@rediacc/shared/approval';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
-import { maskParams } from '@rediacc/shared/cli-contract/mask';
 import type { SealedApproval } from '@rediacc/shared/config-crypto';
+import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import type { ActionRequestPoll, ActionRequestServer } from './action-request-client.js';
@@ -40,7 +41,7 @@ export interface TapRequester {
 }
 
 export interface TapInput {
-  entry: GatedEntry & Pick<ContractCommand, 'pathKey'>;
+  entry: GatedEntry & ContractCommand;
   run: GatedRun;
   requester: TapRequester;
   machine?: string | null;
@@ -77,35 +78,6 @@ export class TapRefusedError extends CliExitError {
   }
 }
 
-function shellWord(value: unknown): string {
-  const text = typeof value === 'string' ? value : JSON.stringify(value);
-  return /^[A-Za-z0-9_./:@=-]+$/.test(text) ? text : `'${text.replaceAll("'", `'\\''`)}'`;
-}
-
-/** Whether a flag value shows on the command line: a set value, never an unset or false one. */
-function shown(value: unknown): boolean {
-  return value !== undefined && value !== null && value !== false;
-}
-
-function flagWords(key: string, value: unknown): string {
-  return value === true ? `--${key}` : `--${key} ${shellWord(value)}`;
-}
-
-/** The command line the approve page draws, with every sensitive param masked. */
-export function maskedCommandLine(
-  entry: Pick<ContractCommand, 'pathKey'> & Partial<ContractCommand>,
-  run: GatedRun
-): string {
-  // A positional carries no contract flag, so its name alone decides (maskParams with no entry).
-  const positionals = Object.values(maskParams(undefined, run.positionals ?? {}))
-    .filter((value) => value !== undefined && value !== null)
-    .map(shellWord);
-  const flags = Object.entries(maskParams(entry as ContractCommand, run.params))
-    .filter(([, value]) => shown(value))
-    .map(([key, value]) => flagWords(key, value));
-  return ['rdc', entry.pathKey, ...positionals, ...flags].join(' ');
-}
-
 /** The next wait after `ms`: one and a half times longer, up to the ceiling. */
 export function nextTapDelay(ms: number): number {
   return Math.min(Math.round(ms * 1.5), TAP_POLL_MAX_MS);
@@ -115,10 +87,11 @@ function isTooFast(error: unknown): boolean {
   return (error as { status?: number } | null)?.status === 429;
 }
 
-const EXPIRED_MESSAGE = 'The approval request expired unanswered.';
-
 /** Raise the request for a gated run and print where to approve it; answers the request and the poll secret. */
 async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string[]) {
+  // The step goes out whole: the account server recomputes its digest and holds the summary to it, and the digest
+  // covers the raw values the executor recomputes from. Keeping a sensitive value off this wire needs a digest
+  // that commits to each value apart (review 8a89f5a1.1, reported to the plan).
   const step = {
     pathKey: input.entry.pathKey,
     params: input.run.params,
@@ -132,7 +105,7 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
     step,
     stepDigest: digest,
     summary: {
-      command: maskedCommandLine(input.entry, input.run),
+      command: summaryCommandLine(input.entry, step),
       machine: input.machine ?? null,
       repo: input.repo ?? null,
       grand: reasons.includes('grand'),
@@ -141,28 +114,32 @@ async function raiseFor(input: TapInput, deps: TapDeps, reasons: readonly string
     },
     pollVerifier,
   });
-  deps.write(`This command needs an approval tap (${reasons.join(', ')}).`);
-  deps.write(`Approve it on a second device: ${raised.approveUrl}`);
-  deps.write(`Match code: ${raised.request.matchCode}`);
+  deps.write(t('errors.approval.needsTap', { reasons: reasons.join(', ') }));
+  deps.write(t('errors.approval.approveAt', { url: raised.approveUrl }));
+  deps.write(t('errors.approval.matchCode', { code: raised.request.matchCode }));
   return { request: raised.request, digest, pollSecret };
 }
 
-/** One poll; null while the request waits (or the poll came too fast), the answer once it is decided. */
+/**
+ * One poll; null while the request waits (or the poll came too fast), the answer once it is decided. The wait is
+ * bounded by the request's expiry whatever the poll answered: a server that keeps answering 429, or `pending`, past
+ * it ends the wait as expired, and so does an expiry that does not parse.
+ */
 async function pollOnce(
   deps: TapDeps,
   request: { id: string; expiresAt: string },
   pollSecret: string
 ): Promise<ActionRequestPoll | null> {
-  let answer: ActionRequestPoll;
+  let answer: ActionRequestPoll | null;
   try {
     answer = await deps.server.poll(request.id, pollSecret);
   } catch (error) {
-    if (isTooFast(error)) return null;
-    throw error;
+    if (!isTooFast(error)) throw error;
+    answer = null;
   }
-  if (answer.status !== 'pending') return answer;
-  if (deps.now() > Date.parse(request.expiresAt) + TAP_POLL_MAX_MS) {
-    throw new TapRefusedError('expired', EXPIRED_MESSAGE, request.id);
+  if (answer && answer.status !== 'pending') return answer;
+  if (!(deps.now() <= Date.parse(request.expiresAt) + TAP_POLL_MAX_MS)) {
+    throw new TapRefusedError('expired', t('errors.approval.expired'), request.id);
   }
   return null;
 }
@@ -173,20 +150,16 @@ async function receiptOf(
   expected: { requestId: string; digest: string; requesterId: string; now: number }
 ): Promise<TapReceipt> {
   if (answer.status === 'declined') {
-    throw new TapRefusedError(
-      'declined',
-      'The approver declined this command; it did not run.',
-      expected.requestId
-    );
+    throw new TapRefusedError('declined', t('errors.approval.declined'), expected.requestId);
   }
   if (answer.status === 'expired') {
-    throw new TapRefusedError('expired', EXPIRED_MESSAGE, expected.requestId);
+    throw new TapRefusedError('expired', t('errors.approval.expired'), expected.requestId);
   }
   const checked = await checkActionReceipt(answer.receipt, expected);
   if (!checked.ok) {
     throw new TapRefusedError(
       checked.reason,
-      `The approval receipt does not admit this command (${checked.reason}); it did not run.`,
+      t('errors.approval.receiptRefused', { reason: checked.reason }),
       expected.requestId
     );
   }
