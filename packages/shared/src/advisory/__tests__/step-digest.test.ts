@@ -121,7 +121,9 @@ describe('stepDigest (AP15)', () => {
     const h = await hashStepValue('x');
     expect(isHashedStepValue(h)).toBe(true);
     expect(isHashedStepValue({ ...h, extra: 1 })).toBe(false);
-    expect(isHashedStepValue({ [HASHED_VALUE_KEY]: h[HASHED_VALUE_KEY].toUpperCase() })).toBe(false);
+    expect(isHashedStepValue({ [HASHED_VALUE_KEY]: h[HASHED_VALUE_KEY].toUpperCase() })).toBe(
+      false
+    );
     expect(isHashedStepValue({ [HASHED_VALUE_KEY]: 'ab' })).toBe(false);
     expect(isHashedStepValue([h[HASHED_VALUE_KEY]])).toBe(false);
     expect(isHashedStepValue(h[HASHED_VALUE_KEY])).toBe(false);

@@ -36,7 +36,9 @@ describe('pricing numeric facts match English', () => {
   it.each(locales)('%s', (file) => {
     const pricing = load(file).pages.pricing;
     const drift = facts
-      .filter(([path, english]) => numbers(at(pricing, path) ?? '').join() !== numbers(english).join())
+      .filter(
+        ([path, english]) => numbers(at(pricing, path) ?? '').join() !== numbers(english).join()
+      )
       .map(([path, english]) => `${path}: en "${english}" vs "${at(pricing, path)}"`);
     expect(drift).toEqual([]);
   });

@@ -64,9 +64,12 @@ describe('fixPlanSchema and planHash', () => {
       all.set(body, domain.length);
       return sha(all);
     };
-    const hashed = async (r: Record<string, unknown> | undefined): Promise<Record<string, string>> => {
+    const hashed = async (
+      r: Record<string, unknown> | undefined
+    ): Promise<Record<string, string>> => {
       const out: Record<string, string> = {};
-      for (const [k, v] of Object.entries(r ?? {})) if (v !== undefined) out[k] = await valueHash(v);
+      for (const [k, v] of Object.entries(r ?? {}))
+        if (v !== undefined) out[k] = await valueHash(v);
       return out;
     };
     const bytes = canonicalBytes({

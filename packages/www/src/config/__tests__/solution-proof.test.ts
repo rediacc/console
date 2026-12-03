@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { SOLUTION_PAGES } from '../solution-pages';
 
 const WWW_ROOT = resolve(__dirname, '../../..');
-const EN = JSON.parse(
-  readFileSync(resolve(WWW_ROOT, 'src/i18n/translations/en.json'), 'utf8')
-) as { pages: { solutionPages: Record<string, { proof?: { items?: ProofItem[] } }> } };
+const EN = JSON.parse(readFileSync(resolve(WWW_ROOT, 'src/i18n/translations/en.json'), 'utf8')) as {
+  pages: { solutionPages: Record<string, { proof?: { items?: ProofItem[] } }> };
+};
 
 interface ProofItem {
   value: string;
@@ -34,7 +34,8 @@ describe('measured proof section', () => {
     const broken: string[] = [];
     for (const [key, content] of withProof) {
       for (const item of content.proof?.items ?? []) {
-        if (!resolvesToContent(item.methodologyHref)) broken.push(`${key}: ${item.methodologyHref}`);
+        if (!resolvesToContent(item.methodologyHref))
+          broken.push(`${key}: ${item.methodologyHref}`);
       }
     }
     expect(broken).toEqual([]);
