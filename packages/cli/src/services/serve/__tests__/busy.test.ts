@@ -21,7 +21,6 @@ await vi.hoisted(async () => {
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
 });
 
-import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import type { ExecuteResult } from '../../executor/types.js';
 import { AuthVerifier } from '../auth.js';
@@ -35,7 +34,6 @@ import {
   type ContainerExecutor,
   createFakeConfigStore,
   OPEN_POLICY,
-  OWNER_TOKEN,
 } from './writeback-harness.js';
 
 describe('the busy counter', () => {
@@ -97,16 +95,13 @@ describe('GET /v1/busy', () => {
       (await (await fetch(`${executor?.baseUrl}${PROXY_ROUTES.busy}`)).json()) as { busy: number };
 
     expect(await busy()).toEqual({ busy: 0 });
-    const command = fetch(`${executor.baseUrl}${PROXY_ROUTES.command}`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        contractVersion: CLI_CONTRACT_VERSION,
+    const command = executor
+      .post({
         pathKey: 'repo list',
         params: { machine: 'm1' },
         positionals: {},
-      }),
-    }).then((response) => response.text());
+      })
+      .then((response) => response.text());
     await dispatching;
     expect(await busy()).toEqual({ busy: 1 });
 

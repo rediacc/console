@@ -5,7 +5,13 @@
  * with that CEK in the browser.
  */
 
-import { exportAesKey } from '@rediacc/shared/config-crypto';
+import {
+  deriveRunTailScopeKey,
+  exportAesKey,
+  type RequestKeys,
+  runTailKeyGrant,
+  runTailScopeOf,
+} from '@rediacc/shared/config-crypto';
 import { openRunTailWithCek } from '@rediacc/shared/config-crypto/run-tail';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -25,7 +31,6 @@ await vi.hoisted(async () => {
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
 });
 
-import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import type { ExecuteResult, Executor } from '../../executor/types.js';
 import { createRunIndex, type RunIndex } from '../run-index.js';
@@ -34,7 +39,6 @@ import {
   type ContainerExecutor,
   createFakeConfigStore,
   OPEN_POLICY,
-  OWNER_TOKEN,
 } from './writeback-harness.js';
 
 const RUN_ID = 'run-gone.1';
@@ -85,19 +89,16 @@ describe('the run recorder inside the serve app', () => {
     return { posted, store };
   }
 
-  const request = (signal?: AbortSignal) =>
-    fetch(`${executor?.baseUrl}${PROXY_ROUTES.command}`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        contractVersion: CLI_CONTRACT_VERSION,
+  const request = (signal?: AbortSignal, keys?: RequestKeys) =>
+    executor!.post(
+      {
         pathKey: 'repo list',
         params: { machine: 'm1' },
         positionals: {},
         requestId: RUN_ID,
-      }),
-      ...(signal ? { signal } : {}),
-    });
+      },
+      { ...(signal ? { signal } : {}), ...(keys ? { keys } : {}) }
+    );
 
   it('a client that disconnects mid-dispatch still produces the end event', async () => {
     let release: (result: ExecuteResult) => void = () => undefined;
@@ -194,11 +195,14 @@ describe('the run recorder inside the serve app', () => {
     expect(JSON.stringify(unreachable)).toBe(JSON.stringify(reachable));
   });
 
-  it('seals the tail so it opens with the CEK and not without it', async () => {
+  it('seals the tail under the tail key the run carries, so it opens with the CEK and not without it', async () => {
     const { posted, store } = await boot(() =>
       Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: 'visible only sealed' })
     );
-    await (await request()).text();
+    // The console cuts the run's tail scope key from the CEK and seals it beside the run.
+    const scope = runTailScopeOf(RUN_ID);
+    const tailKey = await deriveRunTailScopeKey(await exportAesKey(store.cek), 'org-1', scope);
+    await (await request(undefined, { v: 1, tail: runTailKeyGrant(scope, tailKey) })).text();
     await vi.waitFor(() => expect(posted.at(-1)?.state).toBe('succeeded'));
 
     const tail = posted.at(-1)?.tail;
@@ -211,6 +215,15 @@ describe('the run recorder inside the serve app', () => {
     await expect(
       openRunTailWithCek(new Uint8Array(32), 'org-1', RUN_ID, tail as string)
     ).rejects.toThrow();
+  });
+
+  it('control: a run that carries no tail key stores no tail', async () => {
+    const { posted } = await boot(() =>
+      Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: 'never stored' })
+    );
+    await (await request()).text();
+    await vi.waitFor(() => expect(posted.at(-1)?.state).toBe('succeeded'));
+    expect(posted.at(-1)?.tail).toBeUndefined();
   });
 
   it('hands the recorder a follow that reads the live session and stops once the session is gone (operator report 2026-11-30)', async () => {
@@ -236,21 +249,10 @@ describe('the run recorder inside the serve app', () => {
       { runIndex }
     );
     const sessionId = await executor.grantKey();
-    const response = await fetch(`${executor.baseUrl}${PROXY_ROUTES.command}`, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${OWNER_TOKEN}`,
-        'content-type': 'application/json',
-        'x-config-session': sessionId,
-      },
-      body: JSON.stringify({
-        contractVersion: CLI_CONTRACT_VERSION,
-        pathKey: 'repo list',
-        params: { machine: 'm1' },
-        positionals: {},
-        requestId: RUN_ID,
-      }),
-    });
+    const response = await executor.post(
+      { pathKey: 'repo list', params: { machine: 'm1' }, positionals: {}, requestId: RUN_ID },
+      { sessionId }
+    );
     await response.text();
     const followJob = begun[0]?.followJob;
     expect(followJob).toBeTypeOf('function');

@@ -1,15 +1,17 @@
 /**
- * Container tier: a session-granted key, a config pulled encrypted, a command run.
+ * Container tier: a sealed session, a config pulled encrypted, a command run on its slice.
  *
  * This is the test that proves the convenience tier is actually functional. It
- * boots the real serve app in container mode, does a genuine X25519 CEK grant
- * over the real HTTP surface, and serves REAL ciphertext from a fake account
+ * boots the real serve app in container mode, does a genuine X25519 v3 channel
+ * grant over the real HTTP surface, sends each command as a sealed frame
+ * carrying its run slice, and serves REAL ciphertext from a fake account
  * server, ciphertext produced by the same buildConfigPushPayload the CLI pushes
- * with. Nothing about the crypto is stubbed.
+ * with. Nothing about the crypto is stubbed. The executor holds no CEK
+ * (PLAN-config-modes D1): it opens only the leaves the slice carries.
  *
- * What that buys: if the executor could not truly decrypt, it would hold an
- * opaque blob and every assertion here would fail. A test that fed it plaintext
- * would prove nothing about the tier that matters.
+ * What that buys: if the executor could not truly open the slice, it would hold
+ * an opaque blob and every assertion here would fail. A test that fed it
+ * plaintext would prove nothing about the tier that matters.
  *
  * Lives in its own file rather than loopback.test.ts because that file is being
  * edited concurrently for /v1/command.
@@ -23,13 +25,19 @@ import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import { WK_OPENAI_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import {
   ENVELOPE_VERSION,
+  type ExecChannelClient,
+  encodeFrameHeader,
   encryptPolicyRecord,
   exportAesKey,
   generateCek,
   generateConfigKey,
   generateSdkMaster,
+  openResponseStream,
+  type RunSlice,
+  SEALED_REQUEST_HEADER,
   type SignedSessionOffer,
   sdkDerive,
+  sealRequest,
   selectiveEncrypt,
   toBase64,
 } from '@rediacc/shared/config-crypto';
@@ -45,7 +53,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { configFileStorage } from '../../../adapters/config-file-storage.js';
 import { createCli } from '../../../cli.js';
 import { configService } from '../../config/config-resources.js';
-import { boundEffectivePolicy, memoryPolicyHighWater } from '../../config/policy-record.js';
+import { boundEffectivePolicy } from '../../config/policy-record.js';
 import {
   createOutputState,
   DispatchExit,
@@ -55,7 +63,6 @@ import { resetProxySessions } from '../../executor/proxy-client.js';
 import type { SliceStore } from '../../executor/proxy-slice.js';
 import type { ExecuteOptions, ExecuteResult } from '../../executor/types.js';
 import { AuthVerifier } from '../auth.js';
-import { ConfigChain, cekGenerationOf, SessionConfigStore } from '../config-writeback.js';
 import {
   createContainerConfigLoaders,
   createExecutorGrantRecorder,
@@ -65,17 +72,9 @@ import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
 import { authorize } from '../policy.js';
 import { createServeApp } from '../server.js';
-import { SessionStore } from '../sessions.js';
-import { sealToOffer } from './grant-fixture.js';
-import {
-  createFakeConfigStore,
-  type FakeConfigStore,
-  CONFIG_ID as HARNESS_CONFIG_ID,
-  EXECUTOR_TOKEN as HARNESS_EXECUTOR_TOKEN,
-  OWNER_TOKEN as HARNESS_OWNER_TOKEN,
-  STORE_ID as HARNESS_STORE_ID,
-  OPEN_POLICY,
-} from './writeback-harness.js';
+import { NO_SESSION_MESSAGE, SessionStore } from '../sessions.js';
+import { sealToOfferWithChannel } from './grant-fixture.js';
+import { cutDocumentSlice, grantSealedSession, postSealed } from './writeback-harness.js';
 
 // NO configService mock. The dispatched command reads its config through the REAL configService and configFileStorage, which in container mode must serve the config decrypted for the session (B3). The config dir points at an empty scratch directory, so a dispatch that fell through to the disk would find no machine and no repo, and the developer's own config is never read.
 await vi.hoisted(async () => {
@@ -252,6 +251,12 @@ describe('container-tier config loading', () => {
   let refuseGrants: boolean;
   /** The envelope version of the payload the fake pull serves. */
   let servedEnvelopeVersion: number;
+  /** The slice of every leaf of the booted config, cut the way the console cuts a run's. */
+  let fullSlice: () => Promise<RunSlice>;
+  /** sessionId -> the client half of its sealed channel. */
+  let channels: Map<string, ExecChannelClient>;
+  /** The session the last grant opened, per bearer. */
+  let latestOf: Map<string, string>;
 
   /**
    * Boot the executor against `config`, with `policy` (when given) sealed as the
@@ -293,6 +298,19 @@ describe('container-tier config loading', () => {
             configKey: { key: await generateConfigKey(), version: 1, cekGeneration: 1 },
           });
     servedEnvelopeVersion = payload.envelope.envelopeVersion;
+    channels = new Map();
+    latestOf = new Map();
+    fullSlice = () =>
+      cutDocumentSlice({
+        cek,
+        envelope: payload.envelope,
+        document: config,
+        storeId: 'store-1',
+        configId: CONFIG_ID,
+        teamId: null,
+        cekGeneration: 1,
+        baseVersion: 4,
+      });
     // What the client's config storage holds: this blob's document and content-key wrap (see sliceSource).
     const wrap = envelopeConfigKeyWrap(payload.envelope);
     sliceSource.store = {
@@ -374,9 +392,9 @@ describe('container-tier config loading', () => {
       if (href.includes('/configs/executor-token')) return mintCall(init);
 
       if (href.includes('/configs/')) {
-        // The executor must present the token it was just minted, not its own.
-        expect((init?.headers as Record<string, string>)['X-Config-Token']).toBe(
-          'rct_executor_scoped'
+        // The executor must present the token it was minted (or the one the store rotated it to), never its own.
+        expect(['rct_executor_scoped', 'rct_rotated']).toContain(
+          (init?.headers as Record<string, string>)['X-Config-Token']
         );
         // A pull that declares less than v5 (or no header) gets 426 (the R1 and Design 8 clean breaks).
         expect((init?.headers as Record<string, string>)['x-config-envelope']).toBe(
@@ -471,39 +489,42 @@ describe('container-tier config loading', () => {
     });
   }
 
-  /** Open a session and seal the CEK to the executor's ephemeral key, for real. */
+  /** Open a session and grant it a v3 sealed channel, for real. */
   async function grantKey(token = OWNER_TOKEN): Promise<string> {
-    const opened = await fetch(`${baseUrl}/v1/session`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}` },
-    });
-    const { sessionId, offer } = (await opened.json()) as {
-      sessionId: string;
-      offer: SignedSessionOffer;
-    };
-
-    const blob = await sealToOffer(await exportAesKey(cek), offer);
-
-    const granted = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify(blob),
-    });
-    expect(granted.status).toBe(200);
+    const { sessionId, client } = await grantSealedSession(baseUrl, token);
+    channels.set(sessionId, client);
+    latestOf.set(token, sessionId);
     return sessionId;
   }
 
-  function runCommand(
+  /**
+   * Run the command as the console does: a sealed frame carrying its slice, on the session the
+   * X-Config-Session header names (else `token`'s last grant), under `token`.
+   */
+  async function runCommand(
     token = OWNER_TOKEN,
-    extraHeaders: Record<string, string> = {}
+    extraHeaders: { 'X-Config-Session'?: string } = {}
   ): Promise<Response> {
+    const own = latestOf.get(token) ?? latestOf.get(OWNER_TOKEN);
+    const sessionId = extraHeaders['X-Config-Session'] ?? own;
+    // Sealed under the named session's own channel; a session this test never granted borrows the caller's.
+    const client = (sessionId && channels.get(sessionId)) || (own && channels.get(own));
+    if (!sessionId || !client) throw new Error('no granted session to seal under');
+    return postSealed({
+      baseUrl,
+      client,
+      sessionId,
+      bearer: token,
+      body: { pathKey: COMMAND_PATH, params: {}, positionals: { ref: 'demo' } },
+      slice: await fullSlice(),
+    });
+  }
+
+  /** The same command in clear, naming no session: what a request without a sealed session sends. */
+  function runClear(token = OWNER_TOKEN): Promise<Response> {
     return fetch(`${baseUrl}${PROXY_ROUTES.command}`, {
       method: 'POST',
-      headers: {
-        authorization: `Bearer ${token}`,
-        'content-type': 'application/json',
-        ...extraHeaders,
-      },
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: JSON.stringify({
         contractVersion: CLI_CONTRACT_VERSION,
         pathKey: COMMAND_PATH,
@@ -540,19 +561,26 @@ describe('container-tier config loading', () => {
     ]);
   });
 
-  it('polls a job against the decrypted config too', async () => {
+  it('polls a job against the decrypted slice too', async () => {
     reattachResolved.length = 0;
-    await grantKey();
+    const sessionId = await grantKey();
+    const client = channels.get(sessionId) as ExecChannelClient;
+    const path = `${PROXY_ROUTES.jobPoll('j1a2b-0123abcd')}?machine=prod-1&sinceLine=0`;
+    const frame = await sealRequest(client, { method: 'GET', path, slice: await fullSlice() });
 
-    const response = await fetch(
-      `${baseUrl}${PROXY_ROUTES.jobPoll('j1a2b-0123abcd')}?machine=prod-1&sinceLine=0`,
-      { headers: { authorization: `Bearer ${OWNER_TOKEN}` } }
-    );
+    const sealed = await fetch(`${baseUrl}${PROXY_ROUTES.jobPoll('j1a2b-0123abcd')}`, {
+      headers: {
+        authorization: `Bearer ${OWNER_TOKEN}`,
+        'x-config-session': sessionId,
+        [SEALED_REQUEST_HEADER]: encodeFrameHeader(frame),
+      },
+    });
+    const opened = await openResponseStream(client, frame.n, sealed.body as ReadableStream);
     // The mocked connect throws before SSH, which the poll route answers as a 500 carrying the message.
-    expect(response.status).toBe(500);
-    const body = await response.text();
+    expect(opened.head.status).toBe(500);
+    const body = await new Response(opened.body).text();
 
-    // B3, poll route: the machine was looked up in the session's decrypted config (10.9.9.9). Before the fix the lookup read the empty container disk and failed with "has no machines configured".
+    // B3, poll route: the machine was looked up in the run's decrypted slice (10.9.9.9). Before the fix the lookup read the empty container disk and failed with "has no machines configured".
     expect(reattachResolved).toEqual(['10.9.9.9']);
     expect(body).toContain('stopped before SSH');
   });
@@ -688,8 +716,8 @@ describe('container-tier config loading', () => {
     expect(grantBodies).toEqual([{ sessionId, token: OWNER_TOKEN }]);
 
     await (await runCommand()).text();
-    // Minted writable: the session's config changes are pushed back through this chain (PLAN-rmcp-writeback.md WB1).
-    expect(mintBodies).toEqual([{ userId: 'user-owner', sessionId, write: true }]);
+    // Minted read-only: the executor holds no CEK, so it never pushes (PLAN-config-modes D1).
+    expect(mintBodies).toEqual([{ userId: 'user-owner', sessionId }]);
     expect(executed).toHaveLength(1);
   });
 
@@ -698,7 +726,7 @@ describe('container-tier config loading', () => {
     await grantKey();
 
     await (await runCommand(OWNER_TOKEN, { 'X-Config-Session': first })).text();
-    expect(mintBodies).toEqual([{ userId: 'user-owner', sessionId: first, write: true }]);
+    expect(mintBodies).toEqual([{ userId: 'user-owner', sessionId: first }]);
   });
 
   it('drops the session when the account server refuses to record the grant', async () => {
@@ -711,7 +739,7 @@ describe('container-tier config loading', () => {
       sessionId: string;
       offer: SignedSessionOffer;
     };
-    const blob = await sealToOffer(await exportAesKey(cek), offer);
+    const { blob } = await sealToOfferWithChannel(offer);
     const granted = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
       method: 'POST',
       headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
@@ -719,73 +747,70 @@ describe('container-tier config loading', () => {
     });
 
     expect(granted.status).toBe(403);
-    // The key the server will not serve a config under is not held.
+    // The session the server will not serve a config under is not held.
     expect(sessions.size()).toBe(0);
-    const response = await runCommand();
+    const response = await runClear();
     expect(response.status).toBeGreaterThanOrEqual(400);
     expect(executed).toHaveLength(0);
   });
 
   // ── Without a grant there is nothing to run against ──────────────────
 
-  it('refuses to run before the key grant, naming the fix', async () => {
-    const response = await runCommand();
+  it('refuses a request that names no session, naming the fix', async () => {
+    const response = await runClear();
 
     expect(response.status).toBeGreaterThanOrEqual(400);
     const body = (await response.json()) as { error: string };
-    expect(body.error).toMatch(/Complete the key grant before running commands/);
+    expect(body.error).toBe(NO_SESSION_MESSAGE);
     expect(executed).toHaveLength(0);
 
     // And it never even tried to fetch a config it could not have opened.
     expect(accountCalls.some((u) => u.includes('/configs/'))).toBe(false);
   });
 
-  it('does not lend one user the key another user granted', async () => {
+  it('does not lend one user the session another user granted', async () => {
     await grantKey(OWNER_TOKEN);
 
-    // A different real user in the same org, with no grant of their own.
-    const response = await runCommand(OTHER_TOKEN);
+    // A different real user in the same org, with no grant of their own: there is no lookup by principal to fall back on.
+    const response = await runClear(OTHER_TOKEN);
 
     expect(response.status).toBeGreaterThanOrEqual(400);
     const body = (await response.json()) as { error: string };
-    expect(body.error).toMatch(/Complete the key grant before running commands/);
+    expect(body.error).toBe(NO_SESSION_MESSAGE);
     expect(executed).toHaveLength(0);
   });
 
   // ── Warm-container economics ─────────────────────────────────────────
 
-  it('caches the decrypted config per session: the second command pulls nothing', async () => {
+  it('keeps the grant per session and opens each run fresh: one mint, one pull per command', async () => {
     await grantKey();
 
     await (await runCommand()).text();
-    const afterFirst = accountCalls.filter((u) => u.includes('/configs/')).length;
-
     await (await runCommand()).text();
-    const afterSecond = accountCalls.filter((u) => u.includes('/configs/')).length;
 
     expect(executed).toHaveLength(2);
-    // Exactly one mint + one pull, for two commands; the second pays one metadata listing and no pull.
-    expect(afterFirst).toBe(2);
-    expect(afterSecond).toBe(2);
-    expect(accountCalls.filter((u) => u.endsWith('/configs'))).toHaveLength(1);
+    // One mint for the session, then each run pulls the blob and opens only its own slice: no decrypted config is kept between runs.
+    expect(accountCalls.filter((u) => u.includes('/configs/executor-token'))).toHaveLength(1);
+    expect(accountCalls.filter((u) => u.endsWith(`/configs/${CONFIG_ID}`))).toHaveLength(2);
   });
 
-  it('drops the decrypted config when the session goes, so it never outlives its key', async () => {
+  it('drops the grant when the session goes: a run on it is refused, and a fresh grant mints again', async () => {
     const sessionId = await grantKey();
     await (await runCommand()).text();
-    expect(accountCalls.filter((u) => u.includes('/configs/'))).toHaveLength(2);
+    expect(accountCalls.filter((u) => u.includes('/configs/executor-token'))).toHaveLength(1);
 
-    // The session dies. The config it decrypted must die with it.
+    // The session dies, and what its grant named with it.
     sessions.close(sessionId);
 
-    const response = await runCommand();
-    expect(response.status).toBeGreaterThanOrEqual(400);
-    expect(((await response.json()) as { error: string }).error).toMatch(/Complete the key grant/);
+    const response = await runCommand(OWNER_TOKEN, { 'X-Config-Session': sessionId });
+    expect(response.status).toBe(404);
+    expect(((await response.json()) as { error: string }).error).toMatch(/unknown or expired/i);
 
-    // A fresh grant re-pulls rather than serving the dead session's plaintext.
+    // A fresh grant mints under the new session rather than reusing the dead one's.
     await grantKey();
     await (await runCommand()).text();
-    expect(accountCalls.filter((u) => u.includes('/configs/'))).toHaveLength(4);
+    expect(accountCalls.filter((u) => u.includes('/configs/executor-token'))).toHaveLength(2);
+    expect(executed).toHaveLength(2);
   });
 
   // ── X-Config-Session: the console names the session it granted through ──
@@ -800,21 +825,6 @@ describe('container-tier config loading', () => {
     // The command genuinely ran against the config that session's key opened.
     expect(executed).toHaveLength(1);
     expect(authorizedAgainst[0].credentials?.ssh?.privateKey).toBe('THE-SSH-KEY');
-  });
-
-  it('draws the key from the NAMED session, not the latest-grant index', async () => {
-    // Two live grants by the same user: the index points at the second, but the request names the first. The per-session config cache makes the selection observable: repeating the named-session request must pull NOTHING new,
-    // while the headerless fallback (the second session) pays its own pull.
-    const first = await grantKey();
-    await grantKey();
-
-    await (await runCommand(OWNER_TOKEN, { 'X-Config-Session': first })).text();
-    await (await runCommand(OWNER_TOKEN, { 'X-Config-Session': first })).text();
-    expect(accountCalls.filter((u) => u.includes('/configs/'))).toHaveLength(2);
-
-    await (await runCommand(OWNER_TOKEN)).text();
-    expect(accountCalls.filter((u) => u.includes('/configs/'))).toHaveLength(4);
-    expect(executed).toHaveLength(3);
   });
 
   it('refuses a header naming a session someone ELSE granted (principal mismatch)', async () => {
@@ -838,16 +848,6 @@ describe('container-tier config loading', () => {
     expect(response.status).toBe(404);
     expect(executed).toHaveLength(0);
   });
-
-  it('keeps the headerless CLI fallback intact alongside header-named sessions', async () => {
-    await grantKey(OWNER_TOKEN);
-
-    // No header: exactly the pre-header behavior, found via sessionFor().
-    const response = await runCommand(OWNER_TOKEN);
-    expect(response.status).toBe(200);
-    await response.text();
-    expect(executed).toHaveLength(1);
-  });
 });
 
 describe('createExecutorGrantRecorder status mapping', () => {
@@ -869,97 +869,6 @@ describe('createExecutorGrantRecorder status mapping', () => {
       expect(error).toBeInstanceOf(Error);
       expect((error as Error).name).not.toBe('AuthError');
     }
-  });
-});
-
-describe('the executor loader on envelope v5 (PLAN-rmcp-policy-record.md SK3)', () => {
-  /** A session store opened straight through the chain, as the container loader opens one. */
-  async function openDirect(store: FakeConfigStore): Promise<SessionConfigStore> {
-    const sessionId = 'session-v4';
-    await store.fetch('https://account.test/account/api/v1/configs/executor-grant', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${HARNESS_EXECUTOR_TOKEN}` },
-      body: JSON.stringify({ sessionId, token: HARNESS_OWNER_TOKEN }),
-    });
-    const chain = new ConfigChain({
-      accountUrl: 'https://account.test',
-      executorToken: HARNESS_EXECUTOR_TOKEN,
-      userId: 'user-owner',
-      fetchImpl: store.fetch,
-    });
-    await chain.mint(sessionId);
-    return SessionConfigStore.open({
-      chain,
-      sessionId,
-      cek: store.cek,
-      target: { storeId: HARNESS_STORE_ID, configId: HARNESS_CONFIG_ID, teamId: null },
-      orgConfigId: HARNESS_CONFIG_ID,
-      policyHighWater: memoryPolicyHighWater(),
-    });
-  }
-
-  const seeded = (): RdcConfig =>
-    ({
-      schemaVersion: 3,
-      id: HARNESS_CONFIG_ID,
-      version: 3,
-      resources: {
-        machines: { m1: { ip: '10.1.1.1', user: 'root', port: 22 } },
-        repositories: {},
-      },
-      encryption: { mode: 'plaintext' },
-    }) as unknown as RdcConfig;
-
-  const addMachine = (config: RdcConfig): RdcConfig => ({
-    ...config,
-    resources: {
-      ...config.resources,
-      machines: { ...config.resources?.machines, m2: { ip: '10.1.1.2', user: 'root', port: 22 } },
-    },
-  });
-
-  it('names the CEK generation the store wrapped each served document under', async () => {
-    const store = await createFakeConfigStore(seeded(), OPEN_POLICY);
-    const generation = (store.storedEnvelope() as { cekGeneration?: number }).cekGeneration;
-    expect(typeof generation).toBe('number');
-    const session = await openDirect(store);
-    expect(cekGenerationOf(session.config)).toBe(generation);
-    const written = await session.write(addMachine);
-    expect(cekGenerationOf(written)).toBe(generation);
-    expect(cekGenerationOf(seeded())).toBeUndefined();
-  });
-
-  it('pulls a v5 config and pushes v5 under the same content key', async () => {
-    const store = await createFakeConfigStore(seeded(), OPEN_POLICY);
-    expect(store.storedEnvelope().envelopeVersion).toBe(5);
-    const pulledWrap = store.storedEnvelope().wrappedConfigKey;
-    const session = await openDirect(store);
-    expect(session.config.resources?.machines).toHaveProperty('m1');
-
-    await session.write(addMachine);
-    expect(store.puts).toHaveLength(1);
-    expect(store.puts[0]).toMatchObject({ status: 200, envelopeVersion: 5, configKeyVersion: 1 });
-    // A fresh wrap (new IV) of the same key at the same version: the store's copy still opens under the session key.
-    expect(store.puts[0]?.wrappedConfigKey).toBeTruthy();
-    expect(store.puts[0]?.wrappedConfigKey).not.toBe(pulledWrap);
-    expect((await store.current()).resources?.machines).toHaveProperty('m2');
-
-    // The second write reuses the wrap the first one recorded, and proves the deletion against it.
-    await session.write((config) => {
-      const machines = { ...config.resources?.machines };
-      delete machines.m2;
-      return { ...config, resources: { ...config.resources, machines } };
-    });
-    expect(store.puts[1]).toMatchObject({ status: 200, envelopeVersion: 5, configKeyVersion: 1 });
-    expect(store.puts[1]?.removedKeys.length).toBeGreaterThan(0);
-  });
-
-  it('fails the write before the PUT when /session names no CEK generation', async () => {
-    const store = await createFakeConfigStore(seeded(), OPEN_POLICY);
-    const session = await openDirect(store);
-    store.sessionCekGeneration = undefined;
-    await expect(session.write(addMachine)).rejects.toThrow(/CEK generation/);
-    expect(store.puts).toHaveLength(0);
   });
 });
 

@@ -1,14 +1,11 @@
 /**
- * WB2 (agent/plans/PLAN-rmcp-writeback.md Design 5): concurrent dispatched writes
- * of one session are serialized, and the container holds one token chain.
+ * WB2 (agent/plans/PLAN-rmcp-writeback.md Design 5), on the sliced path (PLAN-config-modes D1):
+ * concurrent dispatched runs of one session share the container's one token chain.
  *
- * Ten `repo delete` commands of one session run at once, each archiving a
- * different repo (one push each). The session's config store runs one
- * pull/session/PUT sequence at a time, each on the version the previous one
- * left, so the store ends ten versions on with every archive kept, no push ever
- * loses the compare-and-swap, and the chain is never presented a spent token.
- * The control runs the same ten edits through the store's write body without the
- * serialization: pushes built on the same version collide.
+ * Ten `repo delete` runs of one session go at once, each archiving a different repo. The chain
+ * serializes their pulls, so it is never presented a spent token and mints once; the executor
+ * pushes nothing, and the client saves each run's write intents on its newest copy, so the store
+ * ends ten versions on with every repo gone.
  */
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
@@ -29,19 +26,13 @@ await vi.hoisted(async () => {
   process.env.REDIACC_TELEMETRY_DISABLED = '1';
 });
 
-import { memoryPolicyHighWater } from '../../config/policy-record.js';
-import { ConfigChain, SessionConfigStore } from '../config-writeback.js';
 import {
   bootContainerExecutor,
   CONFIG_ID,
   type ContainerExecutor,
   createFakeConfigStore,
-  EXECUTOR_TOKEN,
-  type FakeConfigStore,
   fakeRenet,
   OPEN_POLICY,
-  OWNER_TOKEN,
-  STORE_ID,
 } from './writeback-harness.js';
 
 const NAMES = Array.from({ length: 10 }, (_, i) => `r${i}`);
@@ -51,7 +42,7 @@ function storedConfig(): RdcConfig {
   NAMES.forEach((name, i) => {
     repositories[name] = {
       grand: 'latest',
-      // Placed on a machine the config no longer has: each delete is config-only, one push.
+      // Placed on a machine the config no longer has: each delete is config-only.
       placement: { machine: 'gone-host' },
       tags: {
         latest: {
@@ -71,41 +62,7 @@ function storedConfig(): RdcConfig {
   } as unknown as RdcConfig;
 }
 
-/** The archive edit `repo delete` makes, for the control's direct writes. */
-function archiveEdit(name: string) {
-  return (config: RdcConfig): RdcConfig => {
-    const repositories = { ...config.resources?.repositories };
-    delete repositories[name];
-    return { ...config, resources: { ...config.resources, repositories } };
-  };
-}
-
-/** A session store opened straight through the chain, as the loader opens one. */
-async function openDirect(store: FakeConfigStore): Promise<SessionConfigStore> {
-  const sessionId = 'session-direct';
-  await store.fetch('https://account.test/account/api/v1/configs/executor-grant', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${EXECUTOR_TOKEN}` },
-    body: JSON.stringify({ sessionId, token: OWNER_TOKEN }),
-  });
-  const chain = new ConfigChain({
-    accountUrl: 'https://account.test',
-    executorToken: EXECUTOR_TOKEN,
-    userId: 'user-owner',
-    fetchImpl: store.fetch,
-  });
-  await chain.mint(sessionId);
-  return SessionConfigStore.open({
-    chain,
-    sessionId,
-    cek: store.cek,
-    target: { storeId: STORE_ID, configId: CONFIG_ID, teamId: null },
-    orgConfigId: CONFIG_ID,
-    policyHighWater: memoryPolicyHighWater(),
-  });
-}
-
-describe('WB2: one session writes one push at a time, on one chain', () => {
+describe('WB2: one session runs on one chain', () => {
   let executor: ContainerExecutor | undefined;
 
   afterEach(async () => {
@@ -113,7 +70,7 @@ describe('WB2: one session writes one push at a time, on one chain', () => {
     executor = undefined;
   });
 
-  it('ten parallel dispatched writes make ten versions, no 409 and no spent token', async () => {
+  it('ten parallel dispatched deletes share one chain: one mint, no spent token, no executor push', async () => {
     const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
     executor = await bootContainerExecutor(store, fakeRenet().executor);
     await executor.grantKey();
@@ -123,33 +80,12 @@ describe('WB2: one session writes one push at a time, on one chain', () => {
     );
 
     expect(results.map((r) => r.result.success)).toEqual(NAMES.map(() => true));
-    expect(store.version()).toBe(1 + NAMES.length);
-    expect(store.puts.map((put) => put.status)).toEqual(NAMES.map(() => 200));
+    expect(store.puts).toEqual([]);
     expect(store.exhausted).toBe(0);
-    // One mint: the session's. No write needed a fresh chain.
+    // One mint: the session's. No run needed a fresh chain.
     expect(store.mints).toHaveLength(1);
-    const stored = await store.current();
-    expect(stored.resources?.repositories).toEqual({});
-    expect(stored.resources?.deletedRepositories).toHaveLength(NAMES.length);
-  });
-
-  it('control: the same ten writes without the serialization collide on the version', async () => {
-    const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
-    const session = await openDirect(store);
-
-    // The write body the serialization wraps, called ten times at once.
-    await Promise.allSettled(NAMES.map((name) => session.pushWithReplay(archiveEdit(name))));
-
-    expect(store.puts.some((put) => put.status === 409)).toBe(true);
-  });
-
-  it('the serialized write of the same session store does not collide', async () => {
-    const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
-    const session = await openDirect(store);
-
-    await Promise.all(NAMES.map((name) => session.write(archiveEdit(name))));
-
-    expect(store.puts.map((put) => put.status)).toEqual(NAMES.map(() => 200));
+    // The client saved each run's change once.
+    expect(store.version()).toBe(1 + NAMES.length);
     expect((await store.current()).resources?.repositories).toEqual({});
   });
 });

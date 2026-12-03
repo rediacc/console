@@ -4,13 +4,13 @@
  * table of every repository licence on the machine, and the list that followed named the earlier forks but
  * not the new one.
  *
- * Two causes, each pinned here against the real dispatch, the real fork orchestration and a real session
- * config store (fake account server, fake renet):
+ * Two causes, each pinned here against the real dispatch, the real fork orchestration and a real sliced
+ * run document (sliced-config.ts; fake account server, fake renet):
  *   1. The licence identity refresh after the fork runs a `license-scan` probe through the same executor,
  *      and the dispatch took the LAST machine call as the command's result, while the fork printed nothing
  *      on stdout under `--output json`. The model read the scan's stdout.
  *   2. A chat turn loads its config once and hands that object to every tool call of the turn. The fork's
- *      registration was pushed to the session store, but the next call still ran on the turn's snapshot.
+ *      registration landed in the run's document, but the next call still ran on the turn's snapshot.
  */
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
@@ -65,11 +65,14 @@ await vi.hoisted(async () => {
 import { memoryPolicyHighWater } from '../../config/policy-record.js';
 import type { ExecuteOptions, ExecuteResult } from '../../executor/types.js';
 import { type DispatchOutcome, dispatchCommand, prepareCommand } from '../command-dispatch.js';
-import { ConfigChain, SessionConfigStore } from '../config-writeback.js';
+import { ConfigChain } from '../config-writeback.js';
+import { openSlicedConfig, type SliceIntentRecorder, sliceRecorderOf } from '../sliced-config.js';
 import {
   CONFIG_ID,
   createFakeConfigStore,
+  cutDocumentSlice,
   EXECUTOR_TOKEN,
+  FAKE_CEK_GENERATION,
   type FakeConfigStore,
   fakeRenet,
   OPEN_POLICY,
@@ -101,8 +104,8 @@ function storedConfig(): RdcConfig {
   } as unknown as RdcConfig;
 }
 
-/** A session store opened straight through the chain, as the container loader opens one. */
-async function openSession(store: FakeConfigStore): Promise<SessionConfigStore> {
+/** A turn's document on a slice of every leaf, opened straight through the chain as the container loader opens one. */
+async function openSession(store: FakeConfigStore): Promise<SliceIntentRecorder> {
   const sessionId = 'session-chat';
   await store.fetch('https://account.test/account/api/v1/configs/executor-grant', {
     method: 'POST',
@@ -116,13 +119,22 @@ async function openSession(store: FakeConfigStore): Promise<SessionConfigStore> 
     fetchImpl: store.fetch,
   });
   await chain.mint(sessionId);
-  return SessionConfigStore.open({
+  return openSlicedConfig({
     chain,
     sessionId,
-    cek: store.cek,
     target: { storeId: STORE_ID, configId: CONFIG_ID, teamId: null },
     orgConfigId: CONFIG_ID,
     policyHighWater: memoryPolicyHighWater(),
+    slice: await cutDocumentSlice({
+      cek: store.cek,
+      envelope: store.storedEnvelope(),
+      document: await store.current(),
+      storeId: STORE_ID,
+      configId: CONFIG_ID,
+      teamId: null,
+      cekGeneration: FAKE_CEK_GENERATION,
+      baseVersion: store.version(),
+    }),
   });
 }
 
@@ -212,11 +224,13 @@ describe('a fork served to an AI chat', () => {
       config: turnConfig,
     });
     expect(fork.result.success).toBe(true);
-    // The registration reached the store.
-    const stored = (await store.current()).resources?.repositories?.mail as
+    // The registration is in the run's newest document and leaves as its write intents; the turn's snapshot is still the first document.
+    const newest = sliceRecorderOf(turnConfig)?.config.resources?.repositories?.mail as
       | { tags?: Record<string, unknown> }
       | undefined;
-    expect(Object.keys(stored?.tags ?? {})).toContain('anim3');
+    expect(Object.keys(newest?.tags ?? {})).toContain('anim3');
+    expect(sliceRecorderOf(turnConfig)?.intents()).toBeDefined();
+    expect(turnConfig).not.toBe(sliceRecorderOf(turnConfig)?.config);
 
     const list = await dispatchCommand({
       prepared: prepareCommand('repo list', { machine: 'm1' }),

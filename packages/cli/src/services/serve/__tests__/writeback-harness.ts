@@ -1,33 +1,52 @@
 /**
- * The write-back tests' account server and container executor
- * (agent/plans/PLAN-rmcp-writeback.md WB1-WB3, WB7).
+ * The container executor tests' account server and executor.
  *
  * The fake account server keeps one config the way the real one does: as the
  * ciphertext the last push sent, behind a compare-and-swap on its version, with
  * config tokens that rotate on every use and allow three uses each. A push must
  * prove every committed key it drops with a tombstone equal to the stored
- * commitment, as the server's anti-downgrade rule demands. Nothing about the
- * crypto is stubbed: the executor really pulls, decrypts with the session's
- * granted key, re-encrypts and pushes, and the test reads the result back by
- * decrypting what the fake stored.
+ * commitment, as the server's anti-downgrade rule demands. The executor never
+ * pushes (it holds no CEK, PLAN-config-modes D1); `externalPush` stands in for
+ * a client applying a run's write intents, and the test reads the result back
+ * by decrypting what the fake stored.
  *
  * `bootContainerExecutor` runs the real serve app in container mode over real
- * HTTP, with a real X25519 key grant, so the wiring from loader to request scope
- * to configFileStorage is the production one.
+ * HTTP, with a real X25519 v3 channel grant: every command is a sealed frame
+ * carrying the run slice the client cut from the store's current document
+ * (slice-fixture.ts), so the wiring from the sliced loader to request scope is
+ * the production one. Nothing about the crypto is stubbed.
  */
 
+import { randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { serve } from '@hono/node-server';
-import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
+import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
+  type ConfigEnvelope,
+  cutSliceKeys,
+  derivePolicyKey,
+  describeRun,
+  ExecChannelClient,
+  encodeFrameHeader,
+  encodeRunDescriptor,
   encryptPolicyRecord,
   exportAesKey,
   generateCek,
   generateSdkMaster,
+  openResponseStream,
+  type RequestKeys,
+  RUN_DESCRIPTOR_HEADER,
+  RUN_SLICE_TTL_MS,
+  type RunSlice,
+  runSlicePolicyKey,
+  SEALED_REQUEST_CONTENT_TYPE,
+  SEALED_REQUEST_HEADER,
   type SignedSessionOffer,
   sdkDerive,
+  sealRequest,
   toBase64,
+  unwrapEnvelopeConfigKey,
 } from '@rediacc/shared/config-crypto';
 import { fullConfigToRdcConfig } from '@rediacc/shared/config-crypto/rotation';
 import {
@@ -36,6 +55,13 @@ import {
   envelopeConfigKeyWrap,
   type RdcConfig,
 } from '@rediacc/shared/config-schema';
+import {
+  applyWriteIntents,
+  documentFromSections,
+  leafPointersOf,
+  type WriteIntents,
+  wireSections,
+} from '@rediacc/shared/config-slices';
 import type { PolicyDocument } from '@rediacc/shared/policy';
 import { omitKey } from '../../../utils/omit-key.js';
 import type { ExecuteOptions, ExecuteResult, Executor } from '../../executor/types.js';
@@ -46,7 +72,7 @@ import type { ServeDeps } from '../deps.js';
 import { authorize } from '../policy.js';
 import { createServeApp } from '../server.js';
 import { SessionStore } from '../sessions.js';
-import { sealToOffer } from './grant-fixture.js';
+import { offerClaims, sealToOfferWithChannel } from './grant-fixture.js';
 
 export const OWNER_TOKEN = 'rdt_owner';
 export const EXECUTOR_TOKEN = 'rdt_executor';
@@ -484,7 +510,7 @@ export function fakeRenet(answer?: (options: ExecuteOptions) => ExecuteResult): 
 }
 
 /** The result line of a /v1/command response. */
-interface CommandResultLine {
+export interface CommandResultLine {
   kind: 'result';
   result: {
     success: boolean;
@@ -495,13 +521,51 @@ interface CommandResultLine {
   };
   stdout?: string;
   stderr?: string;
+  /** The run's net config change, for the client to apply and push (sliced-config.ts). */
+  configIntents?: WriteIntents;
+}
+
+/** The clear request body of a command, sealed into its frame by `post`. */
+export interface CommandBody {
+  pathKey: string;
+  params: Record<string, unknown>;
+  positionals: Record<string, unknown>;
+  /** The run's id; a sealed run always carries one (its descriptor names it), generated when absent. */
+  requestId?: string;
+  background?: boolean;
+}
+
+export interface PostOptions {
+  signal?: AbortSignal;
+  /** The session to run under; the last one `grantKey` granted when absent. */
+  sessionId?: string;
+  /** The run's slice; cut from the store's current document for the command when absent, none when null. */
+  slice?: RunSlice | null;
+  /** The scoped keys sealed beside the run (its tail key, its conversation key). */
+  keys?: RequestKeys;
 }
 
 export interface ContainerExecutor {
   baseUrl: string;
   sessions: SessionStore;
-  /** Open a session and grant it the store's key over real X25519; answers the session id. */
+  /** Open a session and grant it a v3 sealed channel over real X25519; answers the session id. */
   grantKey(): Promise<string>;
+  /**
+   * POST one command as a sealed frame on a granted session, and answer the opened response: the
+   * executor's status and its plain body.
+   */
+  post(body: CommandBody, options?: PostOptions): Promise<Response>;
+  /**
+   * Poll a handed-back job as a sealed GET on the latest granted session, carrying the slice of the
+   * run that started it, the way the console does; the client saves the poll's write intents.
+   */
+  poll(
+    jobId: string,
+    query: string,
+    run: CommandBody,
+    /** The slice's pointers, when not the run's own resolution. */
+    pointers?: string[]
+  ): Promise<{ status: number; body: Record<string, unknown> }>;
   /** Run one command; answers its result line. */
   command(
     pathKey: string,
@@ -510,6 +574,230 @@ export interface ContainerExecutor {
     extra?: { background?: boolean }
   ): Promise<CommandResultLine>;
   close(): Promise<void>;
+}
+
+/**
+ * POST one command to `baseUrl` as a sealed frame on `sessionId`'s channel, the way the console
+ * does, and answer the opened response: the executor's status and its plain body. A refusal ahead
+ * of the channel (an unknown session, a malformed frame) is answered as it came, in clear JSON.
+ */
+export async function postSealed(call: {
+  baseUrl: string;
+  client: ExecChannelClient;
+  sessionId: string;
+  body: CommandBody;
+  slice?: RunSlice | null;
+  keys?: RequestKeys;
+  signal?: AbortSignal;
+  bearer?: string;
+  /**
+   * The store the client saves the run's config change to, as the console does: each flush
+   * (`config-intents` line) is applied and pushed, then confirmed to the executor, and the result
+   * line's remaining change is applied too. Absent, a flush is left unanswered.
+   */
+  saveTo?: FakeConfigStore;
+}): Promise<Response> {
+  const { client, slice } = call;
+  const body = { ...call.body, requestId: call.body.requestId ?? randomUUID() };
+  const entry = getCommand(body.pathKey);
+  if (!entry) throw new Error(`${body.pathKey} is not in the contract`);
+  const frame = await sealRequest(client, {
+    method: 'POST',
+    path: PROXY_ROUTES.command,
+    contentType: 'application/json',
+    body: toBase64(
+      new TextEncoder().encode(JSON.stringify({ contractVersion: CLI_CONTRACT_VERSION, ...body }))
+    ),
+    ...(slice ? { slice } : {}),
+    ...(call.keys ? { keys: call.keys } : {}),
+  });
+  const response = await fetch(`${call.baseUrl}${PROXY_ROUTES.command}`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${call.bearer ?? OWNER_TOKEN}`,
+      'content-type': SEALED_REQUEST_CONTENT_TYPE,
+      'x-config-session': call.sessionId,
+      [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await describeRun(entry, body)),
+    },
+    body: JSON.stringify(frame),
+    ...(call.signal ? { signal: call.signal } : {}),
+  });
+  if (!response.body || response.headers.get('content-type')?.includes('application/json')) {
+    return response;
+  }
+  const opened = await openResponseStream(client, frame.n, response.body);
+  let plain = opened.body;
+  let saved: Promise<void> = Promise.resolve();
+  if (call.saveTo) {
+    const [tapped, returned] = opened.body.tee();
+    saved = saveRunChanges(tapped, call.saveTo, (ack) => postIntentAck(call, ack));
+    plain = returned;
+  }
+  const answer = new Response(plain, {
+    status: opened.head.status,
+    ...(opened.head.contentType ? { headers: { 'content-type': opened.head.contentType } } : {}),
+  });
+  runSaves.set(answer, saved);
+  return answer;
+}
+
+/** The client's save of each run's config change, keyed by the response `postSealed` answered. */
+const runSaves = new WeakMap<Response, Promise<void>>();
+
+/** Settles once the client has saved every change of the run `response` answered. */
+export function savedOf(response: Response): Promise<void> {
+  return runSaves.get(response) ?? Promise.resolve();
+}
+
+/** Apply a run's write intents to the store the way the console does: on its newest copy, pushed. */
+function applyToStore(store: FakeConfigStore, intents: WriteIntents): Promise<void> {
+  // One save at a time per store, as the console's compare-and-swap push allows: each applies to the newest copy.
+  const save = (clientSaves.get(store) ?? Promise.resolve()).then(() =>
+    store.externalPush((base) =>
+      documentFromSections(applyWriteIntents(wireSections(base), intents.intents), {
+        id: base.id,
+        version: base.version,
+      })
+    )
+  );
+  clientSaves.set(
+    store,
+    save.catch(() => undefined)
+  );
+  return save;
+}
+
+/** The client's last save per store, so concurrent runs' saves apply one after another. */
+const clientSaves = new WeakMap<FakeConfigStore, Promise<void>>();
+
+/** Read a run's stream as the console does: save each flush and confirm it, and save the result's change. */
+async function saveRunChanges(
+  stream: ReadableStream<Uint8Array>,
+  store: FakeConfigStore,
+  ack: (answer: { flushId: string; ok: true; version: number }) => Promise<void>
+): Promise<void> {
+  const decoder = new TextDecoder();
+  const reader = stream.getReader();
+  let buffered = '';
+  const handle = async (line: string) => {
+    let parsed: {
+      kind?: string;
+      flushId?: string;
+      intents?: WriteIntents;
+      configIntents?: WriteIntents;
+    };
+    try {
+      parsed = JSON.parse(line) as typeof parsed;
+    } catch {
+      return;
+    }
+    if (parsed.kind === 'config-intents' && parsed.flushId && parsed.intents) {
+      await applyToStore(store, parsed.intents);
+      await ack({ flushId: parsed.flushId, ok: true, version: store.version() });
+    } else if (parsed.kind === 'result' && parsed.configIntents) {
+      await applyToStore(store, parsed.configIntents);
+    }
+  };
+  for (;;) {
+    const { done, value } = await reader.read().catch(() => ({ done: true, value: undefined }));
+    if (done) break;
+    buffered += decoder.decode(value, { stream: true });
+    let newline = buffered.indexOf('\n');
+    while (newline >= 0) {
+      await handle(buffered.slice(0, newline));
+      buffered = buffered.slice(newline + 1);
+      newline = buffered.indexOf('\n');
+    }
+  }
+  if (buffered.trim()) await handle(buffered);
+}
+
+/** `POST /v1/command/intents` on the run's sealed session: the client's answer to a flush. */
+async function postIntentAck(
+  call: { baseUrl: string; client: ExecChannelClient; sessionId: string; bearer?: string },
+  ack: { flushId: string; ok: true; version: number }
+): Promise<void> {
+  const frame = await sealRequest(call.client, {
+    method: 'POST',
+    path: PROXY_ROUTES.commandIntents,
+    contentType: 'application/json',
+    body: toBase64(new TextEncoder().encode(JSON.stringify(ack))),
+  });
+  const response = await fetch(`${call.baseUrl}${PROXY_ROUTES.commandIntents}`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${call.bearer ?? OWNER_TOKEN}`,
+      'content-type': SEALED_REQUEST_CONTENT_TYPE,
+      'x-config-session': call.sessionId,
+    },
+    body: JSON.stringify(frame),
+  });
+  await response.arrayBuffer();
+}
+
+/**
+ * Open a session on the executor at `baseUrl` and grant it a v3 sealed channel over real X25519:
+ * the session id and the client half of its channel.
+ */
+export async function grantSealedSession(
+  baseUrl: string,
+  bearer: string = OWNER_TOKEN
+): Promise<{ sessionId: string; client: ExecChannelClient }> {
+  const opened = await fetch(`${baseUrl}/v1/session`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${bearer}` },
+  });
+  const { sessionId, offer } = (await opened.json()) as {
+    sessionId: string;
+    offer: SignedSessionOffer;
+  };
+  const { blob, channel } = await sealToOfferWithChannel(offer);
+  const granted = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
+    body: JSON.stringify(blob),
+  });
+  if (granted.status !== 200) throw new Error(`grant failed: ${await granted.text()}`);
+  const claims = offerClaims(offer);
+  const client = new ExecChannelClient(channel, {
+    sessionId,
+    orgId: claims.orgId,
+    target: claims.target,
+  });
+  return { sessionId, client };
+}
+
+/**
+ * GET a job's poll as a sealed request on `sessionId`'s channel, carrying `slice`, and answer the
+ * opened status and body; the poll's write intents are saved to `saveTo`, as the console saves them.
+ */
+async function pollSealed(call: {
+  baseUrl: string;
+  client: ExecChannelClient;
+  sessionId: string;
+  jobId: string;
+  query: string;
+  slice: RunSlice;
+  saveTo: FakeConfigStore;
+}): Promise<{ status: number; body: Record<string, unknown> }> {
+  const route = PROXY_ROUTES.jobPoll(call.jobId);
+  const frame = await sealRequest(call.client, {
+    method: 'GET',
+    path: `${route}?${call.query}`,
+    slice: call.slice,
+  });
+  const response = await fetch(`${call.baseUrl}${route}`, {
+    headers: {
+      authorization: `Bearer ${OWNER_TOKEN}`,
+      'x-config-session': call.sessionId,
+      [SEALED_REQUEST_HEADER]: encodeFrameHeader(frame),
+    },
+  });
+  if (!response.body) throw new Error('no poll body');
+  const opened = await openResponseStream(call.client, frame.n, response.body);
+  const body = JSON.parse(await new Response(opened.body).text()) as Record<string, unknown>;
+  if (body.configIntents) await applyToStore(call.saveTo, body.configIntents as WriteIntents);
+  return { status: opened.head.status, body };
 }
 
 /** The real serve app in container mode, over real HTTP, against `store`. */
@@ -550,41 +838,48 @@ export function bootContainerExecutor(
   };
   const server = serve({ fetch: createServeApp(deps).fetch, port: 0 });
   const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  /** sessionId -> the client half of its sealed channel. */
+  const channels = new Map<string, ExecChannelClient>();
+  let latest: string | undefined;
+
+  const post = async (body: CommandBody, options: PostOptions = {}): Promise<Response> => {
+    const sessionId = options.sessionId ?? latest;
+    const client = sessionId ? channels.get(sessionId) : undefined;
+    if (!sessionId || !client) throw new Error('no granted session: call grantKey() first');
+    // Imported here: slice-fixture.ts reads this module's constants at its top level.
+    const { cutRunSlice } = await import('./slice-fixture.js');
+    const slice = options.slice === undefined ? await cutRunSlice(store, body) : options.slice;
+    return postSealed({ baseUrl, client, sessionId, body, slice, saveTo: store, ...options });
+  };
 
   return Promise.resolve({
     baseUrl,
     sessions,
     async grantKey() {
-      const opened = await fetch(`${baseUrl}/v1/session`, {
-        method: 'POST',
-        headers: { authorization: `Bearer ${OWNER_TOKEN}` },
-      });
-      const { sessionId, offer } = (await opened.json()) as {
-        sessionId: string;
-        offer: SignedSessionOffer;
-      };
-      const blob = await sealToOffer(await exportAesKey(store.cek), offer);
-      const granted = await fetch(`${baseUrl}/v1/session/${sessionId}/cek`, {
-        method: 'POST',
-        headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
-        body: JSON.stringify(blob),
-      });
-      if (granted.status !== 200) throw new Error(`grant failed: ${await granted.text()}`);
+      const { sessionId, client } = await grantSealedSession(baseUrl);
+      channels.set(sessionId, client);
+      latest = sessionId;
       return sessionId;
     },
+    post,
+    async poll(jobId, query, run, pointers) {
+      const sessionId = latest;
+      const client = sessionId ? channels.get(sessionId) : undefined;
+      if (!sessionId || !client) throw new Error('no granted session: call grantKey() first');
+      const { cutRunSlice } = await import('./slice-fixture.js');
+      const slice = await cutRunSlice(store, run, pointers ? { pointers } : {});
+      return pollSealed({ baseUrl, client, sessionId, jobId, query, slice, saveTo: store });
+    },
     async command(pathKey, params, positionals, extra = {}) {
-      const response = await fetch(`${baseUrl}${PROXY_ROUTES.command}`, {
-        method: 'POST',
-        headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          contractVersion: CLI_CONTRACT_VERSION,
-          pathKey,
-          params,
-          positionals,
-          ...(extra.background ? { background: true } : {}),
-        }),
+      const response = await post({
+        pathKey,
+        params,
+        positionals,
+        ...(extra.background ? { background: true } : {}),
       });
       const text = await response.text();
+      // The command answers once the client saved its change, as the console's run does.
+      await savedOf(response);
       if (response.status !== 200) throw new Error(`command refused (${response.status}): ${text}`);
       const lines = text
         .split('\n')
@@ -596,4 +891,41 @@ export function bootContainerExecutor(
     },
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   });
+}
+
+/**
+ * Every leaf of `document`, cut from its stored envelope the way the browser cuts a run's slice,
+ * with the policy key of the config's own records: for a test whose account fake is its own.
+ */
+export async function cutDocumentSlice(source: {
+  cek: CryptoKey;
+  envelope: unknown;
+  document: RdcConfig;
+  storeId: string;
+  configId: string;
+  teamId: string | null;
+  cekGeneration: number;
+  baseVersion: number;
+}): Promise<RunSlice> {
+  const binding = { storeId: source.storeId, configId: source.configId, teamId: source.teamId };
+  const envelope = source.envelope as ConfigEnvelope;
+  const contentKey = await unwrapEnvelopeConfigKey(envelope, source.cek, binding);
+  const slice = await cutSliceKeys(
+    contentKey,
+    { ...binding, configKeyVersion: envelope.configKeyVersion as number },
+    leafPointersOf(wireSections(source.document))
+  );
+  const pointer = {
+    configId: source.configId,
+    teamId: source.teamId,
+    cekGeneration: source.cekGeneration,
+  };
+  const policyKey = await derivePolicyKey(source.cek, { storeId: source.storeId, ...pointer });
+  return {
+    v: 1,
+    slice,
+    baseVersion: source.baseVersion,
+    policy: [await runSlicePolicyKey(pointer, policyKey)],
+    expiresAt: Date.now() + RUN_SLICE_TTL_MS,
+  };
 }

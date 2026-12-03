@@ -7,8 +7,6 @@
  * pool and key deployment the fork orchestration leases.
  */
 
-import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
-import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -53,7 +51,6 @@ import {
   createFakeConfigStore,
   fakeRenet,
   OPEN_POLICY,
-  OWNER_TOKEN,
 } from './writeback-harness.js';
 
 function storedConfig(): RdcConfig {
@@ -101,16 +98,11 @@ describe('the outcome event keeps the image-making call', () => {
       },
     });
     await executor.grantKey();
-    const response = await fetch(`${executor.baseUrl}${PROXY_ROUTES.command}`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        contractVersion: CLI_CONTRACT_VERSION,
-        pathKey,
-        params,
-        positionals: { ref: 'shop' },
-        requestId: 'req-fork-up.1',
-      }),
+    const response = await executor.post({
+      pathKey,
+      params,
+      positionals: { ref: 'shop' },
+      requestId: 'req-fork-up.1',
     });
     await response.text();
     return { events, calls: renet.calls };

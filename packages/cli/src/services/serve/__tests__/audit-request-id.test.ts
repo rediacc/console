@@ -1,14 +1,12 @@
 /**
  * Review 196c7829.1: the executor ships the command request's id on each audit event it records (the
  * `started` record before a mutating command, its terminal outcome, and the outcome of a dispatch that
- * threw), so the account Worker joins the event to the console run that caused it. A request without an id
- * ships events without the key.
+ * threw), so the account Worker joins the event to the console run that caused it. A sealed run always
+ * carries its id (its run descriptor names it), and each run's events carry its own.
  *
  * The real serve app runs; the audit sink and the machine (a fake renet) are faked.
  */
 
-import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
-import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -34,7 +32,6 @@ import {
   createFakeConfigStore,
   fakeRenet,
   OPEN_POLICY,
-  OWNER_TOKEN,
 } from './writeback-harness.js';
 
 const REQUEST_ID = 'req-audit.1';
@@ -77,7 +74,7 @@ describe('the audit events carry the command request id', () => {
     pathKey: string,
     params: Record<string, unknown>,
     positionals: Record<string, unknown>,
-    requestId: string | undefined,
+    requestId: string,
     renetFn: Parameters<typeof fakeRenet>[0]
   ) {
     const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
@@ -89,16 +86,11 @@ describe('the audit events carry the command request id', () => {
       },
     });
     await executor.grantKey();
-    const response = await fetch(`${executor.baseUrl}${PROXY_ROUTES.command}`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        contractVersion: CLI_CONTRACT_VERSION,
-        pathKey,
-        params,
-        positionals,
-        ...(requestId ? { requestId } : {}),
-      }),
+    const response = await executor.post({
+      pathKey,
+      params,
+      positionals,
+      requestId,
     });
     await response.text();
     return events;
@@ -145,9 +137,9 @@ describe('the audit events carry the command request id', () => {
     for (const event of events) expect(event.functionParams?.repository).toBeUndefined();
   });
 
-  it('control: a request without an id ships events without the key', async () => {
-    const events = await run('repo delete', { yes: true }, { ref: 'shop' }, undefined, ok);
+  it("control: a run under another id ships its own id, not the first run's", async () => {
+    const events = await run('repo delete', { yes: true }, { ref: 'shop' }, 'req-other', ok);
     expect(events.length).toBeGreaterThanOrEqual(2);
-    for (const event of events) expect(event).not.toHaveProperty('requestId');
+    for (const event of events) expect(event.requestId).toBe('req-other');
   });
 });

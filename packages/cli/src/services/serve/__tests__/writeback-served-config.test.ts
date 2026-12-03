@@ -1,9 +1,10 @@
 /**
  * The config-plane commands the console runs through the executor (EXECUTOR_SERVED in
  * packages/shared/src/cli-contract/executor-served.ts). Each one is dispatched through the real
- * serve app in container mode against the fake config store: a write lands in the store as one
- * accepted compare-and-swap push, the next pull of the store sees it, and no machine is called;
- * a read pushes nothing. The request-scope guards the serving needs are pinned beside them: a
+ * serve app in container mode, as a sealed run on its slice, against the fake config store. The
+ * executor holds no CEK and pushes nothing (PLAN-config-modes D1): a write comes back as write
+ * intents, which the client saves as one new version that the next pull sees, and no machine is
+ * called; a read returns no intents. The request-scope guards the serving needs are pinned beside them: a
  * value read from stdin, a device-local pointer, and the churn estimate the executor cannot make.
  */
 
@@ -73,6 +74,7 @@ function storedConfig(): RdcConfig {
       backupStrategies: {
         nightly: { destinations: [], schedule: '0 3 * * *' },
       },
+      repositories: {},
     },
     state: {
       certCache: {
@@ -97,7 +99,7 @@ interface WriteCase {
   pathKey: string;
   params: Record<string, unknown>;
   positionals: Record<string, unknown>;
-  /** What the store must hold after the push. */
+  /** What the store must hold after the client saved the run's change. */
   check(stored: Config): void;
 }
 
@@ -216,20 +218,22 @@ describe('the config-plane commands the console runs through the executor', () =
   });
 
   it.each(WRITES.map((c) => [c.pathKey, c] as const))(
-    '%s is pushed back as one accepted write, and the next pull sees it',
+    '%s comes back as write intents the client saves once, and the next pull sees it',
     async (_pathKey, c) => {
       const before = store.version();
       const ran = await executor!.command(c.pathKey, c.params, c.positionals);
 
       expect(ran.result.success, `${ran.stdout ?? ''}${ran.stderr ?? ''}`).toBe(true);
       expect(renet.calls).toEqual([]);
-      expect(store.puts.filter((put) => put.status === 200)).toHaveLength(1);
+      expect(ran.configIntents?.intents.length).toBeGreaterThan(0);
+      expect(store.puts).toEqual([]);
       expect(store.version()).toBe(before + 1);
       c.check((await store.current()) as Config);
     }
   );
 
-  it('machine access remove drops the binding machine access set wrote, one push each', async () => {
+  it('machine access remove drops the binding machine access set wrote, one save each', async () => {
+    const before = store.version();
     const set = await executor!.command('machine access set', { key: 'team' }, { machine: 'm1' });
     expect(set.result.success).toBe(true);
     expect((await store.current()).access?.keys?.team?.machines?.m1).toBeTruthy();
@@ -241,22 +245,26 @@ describe('the config-plane commands the console runs through the executor', () =
     );
     expect(removed.result.success, `${removed.stdout ?? ''}${removed.stderr ?? ''}`).toBe(true);
     expect((await store.current()).access?.keys?.team?.machines?.m1).toBeUndefined();
-    expect(store.puts.filter((put) => put.status === 200)).toHaveLength(2);
+    expect(store.version()).toBe(before + 2);
+    expect(store.puts).toEqual([]);
     expect(renet.calls).toEqual([]);
   });
 
   it.each(READS.map((c) => [c.pathKey, c] as const))(
-    '%s answers from the session config and pushes nothing',
+    '%s answers from its slice and changes nothing',
     async (_pathKey, c) => {
+      const before = store.version();
       const ran = await executor!.command(c.pathKey, c.params, {});
       expect(ran.result.success, `${ran.stdout ?? ''}${ran.stderr ?? ''}`).toBe(true);
       expect(`${ran.stdout ?? ''}${ran.stderr ?? ''}`).toMatch(c.stdout);
-      expect(store.puts).toEqual([]);
+      expect(ran.configIntents).toBeUndefined();
+      expect(store.version()).toBe(before);
       expect(renet.calls).toEqual([]);
     }
   );
 
   it('refuses a value passed as "-": the executor has no stdin of the caller', async () => {
+    const before = store.version();
     const ran = await executor!.command(
       'config field set',
       { pointer: '/resources/machines/m2/user', new: '-', current: 'root' },
@@ -264,10 +272,11 @@ describe('the config-plane commands the console runs through the executor', () =
     );
     expect(ran.result.success).toBe(false);
     expect(`${ran.result.error ?? ''}${ran.stdout ?? ''}${ran.stderr ?? ''}`).toMatch(/stdin/);
-    expect(store.puts).toEqual([]);
+    expect(store.version()).toBe(before);
   });
 
   it('refuses a device-local pointer: it names the executor copy, not the synced config', async () => {
+    const before = store.version();
     const ran = await executor!.command(
       'config field set',
       { pointer: '/renetPath', new: '/tmp/renet' },
@@ -277,7 +286,7 @@ describe('the config-plane commands the console runs through the executor', () =
     expect(`${ran.result.error ?? ''}${ran.stdout ?? ''}${ran.stderr ?? ''}`).toMatch(
       /device-local/
     );
-    expect(store.puts).toEqual([]);
+    expect(store.version()).toBe(before);
   });
 
   it('prices no RPO target from the executor host: the churn estimate needs --no-estimate there', async () => {
@@ -299,13 +308,14 @@ describe('the config-plane commands the console runs through the executor', () =
         },
       })
     );
+    const before = store.version();
     const refused = await executor!.command(
       'backup strategy set',
       { rpo: '6h' },
       { strategy: 'nightly' }
     );
     expect(refused.result.success).toBe(false);
-    expect(store.puts).toEqual([]);
+    expect(store.version()).toBe(before);
 
     const unestimated = await executor!.command(
       'backup strategy set',
@@ -316,6 +326,6 @@ describe('the config-plane commands the console runs through the executor', () =
       unestimated.result.success,
       `${unestimated.stdout ?? ''}${unestimated.stderr ?? ''}`
     ).toBe(true);
-    expect(store.puts.filter((put) => put.status === 200)).toHaveLength(1);
+    expect(store.version()).toBe(before + 1);
   });
 });

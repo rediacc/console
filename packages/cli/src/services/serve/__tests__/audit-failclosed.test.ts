@@ -12,8 +12,6 @@
  * audit route (unreachable) and the machine (a fake renet) are faked.
  */
 
-import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
-import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -45,7 +43,6 @@ import {
   EXECUTOR_TOKEN,
   fakeRenet,
   OPEN_POLICY,
-  OWNER_TOKEN,
 } from './writeback-harness.js';
 
 function storedConfig(): RdcConfig {
@@ -116,11 +113,7 @@ describe('WB8: audit fails closed for mutating commands', () => {
     params: Record<string, unknown>,
     positionals: Record<string, unknown>
   ) {
-    return fetch(`${executor!.baseUrl}${PROXY_ROUTES.command}`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ contractVersion: CLI_CONTRACT_VERSION, pathKey, params, positionals }),
-    });
+    return executor!.post({ pathKey, params, positionals });
   }
 
   it('an unreachable audit route refuses repo delete with AUDIT_UNAVAILABLE and no host call', async () => {

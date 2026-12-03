@@ -42,7 +42,7 @@ import {
   parsePolicyRecordField,
 } from '../config/policy-record.js';
 import { bindConfigWriteback, type ConfigWriteback } from '../core/request-context.js';
-import { type ChainOperation, type ConfigChain, currentSessionConfig } from './config-writeback.js';
+import type { ChainOperation, ConfigChain } from './config-writeback.js';
 import { ConfigStoreError, SessionError } from './sessions.js';
 
 /** The config a session's commands run against, as the store addresses it. */
@@ -84,10 +84,10 @@ export function sharedConfigOf(config: RdcConfig): RdcConfig | undefined {
 /**
  * The newest document of a run: a sliced run's current document (a chat turn hands its first
  * document to every tool call, and a fork one call registered must be in the next call's view),
- * else the session store's newest (config-writeback.ts `currentSessionConfig`).
+ * else `config` itself (a daemon's enrolled file, an agent grant's document).
  */
 export function currentRunConfig(config: RdcConfig): RdcConfig {
-  return recorders.get(config)?.config ?? currentSessionConfig(config);
+  return recorders.get(config)?.config ?? config;
 }
 
 /** A run that reached a resource its slice does not carry: refused naming the pointers (400, coded). */
@@ -207,10 +207,10 @@ function assertSliceFits(slice: RunSlice, target: SlicedTarget, now: number): vo
   }
 }
 
-function storeReason(status: number, body: Record<string, unknown>): string {
+function storeReason(status: number, body: Record<string, unknown>, what: string): string {
   const error = typeof body.error === 'string' ? `: ${body.error}` : '';
   const code = typeof body.code === 'string' ? ` (${body.code})` : '';
-  return `the config pull was refused with HTTP ${status}${error}${code}`;
+  return `${what} was refused with HTTP ${status}${error}${code}`;
 }
 
 /** Open the run's document: the slice's leaves, its policy from the records, and its intent recorder. */
@@ -228,7 +228,7 @@ export async function openSlicedConfig(
   );
   if (answer.status >= 400) {
     throw new ConfigStoreError(
-      `The executor could not fetch the config: ${storeReason(answer.status, answer.body)}.`
+      `The executor could not fetch the config: ${storeReason(answer.status, answer.body, 'the config pull')}.`
     );
   }
   const pulled = answer.body as unknown as PulledSlice;
@@ -254,7 +254,7 @@ export async function openSlicedConfig(
       );
       if (record.status >= 400) {
         throw new ConfigStoreError(
-          `The executor could not read the policy record of config ${configId}: ${storeReason(record.status, record.body)}.`
+          `The executor could not read the policy record of config ${configId}: ${storeReason(record.status, record.body, 'the policy record read')} (GET /configs/${encodeURIComponent(configId)}/policy).`
         );
       }
       return parsePolicyRecordField(record.body.policy);

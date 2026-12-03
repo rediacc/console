@@ -10,18 +10,19 @@
  * another session's grant), and every store refusal was answered 404 with no code, which claims
  * the session is unknown without the code that makes the console grant a new one.
  *
- * The real serve app, SessionStore, container loader, X25519 grant and config ciphertext run; only
- * the account server is a fake.
+ * The executor reads on slices only (PLAN-config-modes D1): every run pulls the config with the
+ * chain and opens the slice it carries, so the chain token a pull presents is where a lapsed grant
+ * shows. The real serve app, SessionStore, sliced loader, X25519 channel grant and config
+ * ciphertext run; only the account server is a fake.
  */
 
 import type { AddressInfo } from 'node:net';
 import { serve } from '@hono/node-server';
-import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
-import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
   exportAesKey,
   generateCek,
   generateSdkMaster,
+  type RunSlice,
   sdkDerive,
   toBase64,
 } from '@rediacc/shared/config-crypto';
@@ -29,7 +30,7 @@ import { buildConfigPushPayload, type RdcConfig } from '@rediacc/shared/config-s
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ExecuteOptions } from '../../executor/types.js';
 import { AuthVerifier } from '../auth.js';
-import { createContainerConfigLoader } from '../container-config.js';
+import { createContainerConfigLoaders } from '../container-config.js';
 import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
 import { authorize } from '../policy.js';
@@ -41,7 +42,8 @@ import {
   type SessionPrincipal,
   SessionStore,
 } from '../sessions.js';
-import { sealToOffer } from './grant-fixture.js';
+import { sealToOfferWithChannel } from './grant-fixture.js';
+import { cutDocumentSlice, grantSealedSession, postSealed } from './writeback-harness.js';
 
 const STORE_ID = 'store-1';
 const CONFIG_ID = '00000000-0000-0000-0000-0000000000c1';
@@ -67,10 +69,10 @@ const OWNER: SessionPrincipal = {
 interface AccountState {
   /** Whether a live grant names the session: false answers the mint 403 executor_grant_not_live. */
   grantLive: boolean;
-  /** Listings still to refuse 401 executor_grant_revoked. */
-  revokedListings: number;
-  /** A status every listing answers instead (an unavailable store), or undefined. */
-  listingStatus?: number;
+  /** Pulls still to refuse 401 executor_grant_revoked. */
+  revokedPulls: number;
+  /** A status every pull answers instead (an unavailable store), or undefined. */
+  pullStatus?: number;
   /** The config pull is never answered: the fetch rejects the way undici does for a refused connection. */
   pullUnanswered?: boolean;
   /** A status the policy record read answers instead of the empty `policy: null` answer, or undefined. */
@@ -109,19 +111,29 @@ async function fakeAccount(cek: CryptoKey, state: AccountState) {
     hmac: payload.hmac,
   };
 
-  return ((url: string | URL, init?: RequestInit) => {
+  const fetchImpl = ((url: string | URL, init?: RequestInit) => {
     const href = String(url);
     let answer: Response;
     if (href.endsWith('/configs/executor-token')) answer = mintAnswer(state, listed, init);
-    else if (href.endsWith('/configs')) answer = listingAnswer(state, listed);
     else if (new URL(href).pathname.endsWith('/policy')) answer = policyAnswer(state);
     else if (state.pullUnanswered) {
       return Promise.reject(
         Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } })
       );
-    } else answer = Response.json(pulled);
+    } else answer = pullAnswer(state, pulled);
     return Promise.resolve(answer);
   }) as typeof fetch;
+  const slice = await cutDocumentSlice({
+    cek,
+    envelope: payload.envelope,
+    document: config,
+    storeId: STORE_ID,
+    configId: CONFIG_ID,
+    teamId: null,
+    cekGeneration: 1,
+    baseVersion: 1,
+  });
+  return { fetchImpl, slice };
 }
 
 /** GET /configs/:id/policy: no record saved, or the status of a store that refuses the read. */
@@ -155,52 +167,56 @@ function mintAnswer(state: AccountState, listed: unknown[], init?: RequestInit):
   });
 }
 
-/** GET /configs: the listing, an unavailable store, or a chain token whose grant has ended. */
-function listingAnswer(state: AccountState, listed: unknown[]): Response {
-  if (state.listingStatus) {
-    return Response.json({ error: 'unavailable' }, { status: state.listingStatus });
+/** GET /configs/:id: the config, an unavailable store, or a chain token whose grant has ended. */
+function pullAnswer(state: AccountState, pulled: Record<string, unknown>): Response {
+  if (state.pullStatus) {
+    return Response.json({ error: 'unavailable' }, { status: state.pullStatus });
   }
-  if (state.revokedListings > 0) {
-    state.revokedListings -= 1;
+  if (state.revokedPulls > 0) {
+    state.revokedPulls -= 1;
     return Response.json(
       { error: 'Config auth failed: executor_grant_revoked', code: 'executor_grant_revoked' },
       { status: 401 }
     );
   }
-  return Response.json({ newServerToken: 'rct', configs: listed });
+  return Response.json(pulled);
 }
 
-async function grantedSession(sessions: SessionStore, cek: CryptoKey): Promise<string> {
+async function grantedSession(sessions: SessionStore): Promise<string> {
   const { sessionId, offer } = await sessions.open(
     OWNER,
     serveCrypto.generateEphemeralKeyPair,
     serveCrypto.exportPublicKey
   );
-  await sessions.grantCek(sessionId, await sealToOffer(await exportAesKey(cek), offer), OWNER);
+  await sessions.grantCek(sessionId, (await sealToOfferWithChannel(offer)).blob, OWNER);
   return sessionId;
 }
 
 async function setup(state: Partial<AccountState> = {}) {
-  const account: AccountState = { grantLive: true, revokedListings: 0, mints: 0, ...state };
+  const account: AccountState = { grantLive: true, revokedPulls: 0, mints: 0, ...state };
   const cek = await generateCek();
-  const fetchImpl = await fakeAccount(cek, account);
+  const { fetchImpl, slice } = await fakeAccount(cek, account);
   const sessions = new SessionStore();
-  const sessionId = await grantedSession(sessions, cek);
-  const load = createContainerConfigLoader({
+  const sessionId = await grantedSession(sessions);
+  const loaders = createContainerConfigLoaders({
     accountUrl: 'https://account.test',
     executorToken: 'rdt_executor',
     sessions,
     fetchImpl,
   });
-  return { account, sessions, sessionId, load, fetchImpl, cek };
+  const load = (principal: SessionPrincipal, id: string, cut: RunSlice = slice) =>
+    loaders.loadSlicedConfig(principal, id, cut);
+  return { account, sessions, sessionId, load, loaders, fetchImpl, slice };
 }
+
+const machinesOf = (config: RdcConfig) => Object.keys(config.resources?.machines ?? {});
 
 describe('a session whose grant has ended', () => {
   it('answers a lapsed grant as an unknown session and drops its key', async () => {
     const { account, sessions, sessionId, load } = await setup();
     await load(OWNER, sessionId);
 
-    account.revokedListings = 1;
+    account.revokedPulls = 1;
     account.grantLive = false;
     const refusal = await load(OWNER, sessionId).catch((error: unknown) => error);
 
@@ -211,16 +227,16 @@ describe('a session whose grant has ended', () => {
   });
 
   it("re-mints a chain token that names another session's ended grant under the asking session", async () => {
-    const { account, sessions, sessionId, load, cek } = await setup();
-    const first = await load(OWNER, sessionId);
+    const { account, sessions, sessionId, load } = await setup();
+    await load(OWNER, sessionId);
     // A second session of the same user mints last, so the chain's token now names it.
-    const other = await grantedSession(sessions, cek);
+    const other = await grantedSession(sessions);
     await load(OWNER, other);
 
-    account.revokedListings = 1;
+    account.revokedPulls = 1;
     const again = await load(OWNER, sessionId);
 
-    expect(again).toBe(first);
+    expect(machinesOf(again)).toEqual(['m1']);
     expect(account.mints).toBe(3);
     // The re-mint names the asking session, not the session that minted the chain last.
     expect(account.mintedFor).toEqual([sessionId, other, sessionId]);
@@ -238,12 +254,12 @@ describe('a session whose grant has ended', () => {
     const { account, sessions, sessionId, load } = await setup();
     await load(OWNER, sessionId);
 
-    account.listingStatus = 503;
+    account.pullStatus = 503;
     const refusal = await load(OWNER, sessionId).catch((error: unknown) => error);
 
     expect(refusal).toBeInstanceOf(ConfigStoreError);
     expect((refusal as SessionError).code).toBeUndefined();
-    expect((refusal as Error).message).toMatch(/could not check the config version.*503/);
+    expect((refusal as Error).message).toMatch(/could not fetch the config.*503/);
     expect(sessions.size()).toBe(1);
   });
 });
@@ -256,7 +272,7 @@ describe('a first pull the store did not serve', () => {
     expect(refusal).toBeInstanceOf(ConfigStoreError);
     expect((refusal as SessionError).code).toBeUndefined();
     expect((refusal as Error).message).toMatch(
-      /could not fetch the config: fetch failed \(ECONNREFUSED\)/
+      /could not reach config storage: fetch failed \(ECONNREFUSED\)/
     );
     expect(sessions.size()).toBe(1);
   });
@@ -266,7 +282,7 @@ describe('a first pull the store did not serve', () => {
     const refusal = await load(OWNER, sessionId).catch((error: unknown) => error);
 
     expect(refusal).toBeInstanceOf(ConfigStoreError);
-    expect((refusal as Error).message).toMatch(/the policy record read was refused with HTTP 500/);
+    expect((refusal as Error).message).toMatch(/policy record of config .* HTTP 500/);
   });
 });
 
@@ -299,34 +315,32 @@ describe('the status the executor answers for a config refusal', () => {
           return Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: 'ok' });
         },
       },
-      loadConfig: ctx.load,
+      loadConfig: ctx.loaders.loadConfig,
+      loadSlicedConfig: ctx.loaders.loadSlicedConfig,
+      recordGrant: () => Promise.resolve(),
       authorize,
       audit: () => Promise.resolve(),
       detach: () => false,
     };
     server = serve({ fetch: createServeApp(deps).fetch, port: 0 });
     const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const { sessionId, client } = await grantSealedSession(baseUrl, 'rdt_owner');
     const exec = () =>
-      fetch(`${baseUrl}${PROXY_ROUTES.command}`, {
-        method: 'POST',
-        headers: {
-          authorization: 'Bearer rdt_owner',
-          'content-type': 'application/json',
-          'x-config-session': ctx.sessionId,
-        },
-        body: JSON.stringify({
-          contractVersion: CLI_CONTRACT_VERSION,
-          pathKey: 'repo status',
-          positionals: { ref: 'shop' },
-        }),
+      postSealed({
+        baseUrl,
+        client,
+        sessionId,
+        bearer: 'rdt_owner',
+        body: { pathKey: 'machine status', params: {}, positionals: { name: 'm1' } },
+        slice: ctx.slice,
       });
-    return { ...ctx, exec };
+    return { ...ctx, sessionId, exec };
   }
 
   it('answers an ended grant 404 EXECUTOR_SESSION_UNKNOWN, so the console grants a new session', async () => {
     const { account, sessionId, load, exec } = await boot();
     await load(OWNER, sessionId);
-    account.revokedListings = 1;
+    account.revokedPulls = 1;
     account.grantLive = false;
 
     const response = await exec();
@@ -340,14 +354,14 @@ describe('the status the executor answers for a config refusal', () => {
   it('answers a store refusal 502 with the store status in the message, not an uncoded 404', async () => {
     const { account, sessionId, load, exec } = await boot();
     await load(OWNER, sessionId);
-    account.listingStatus = 503;
+    account.pullStatus = 503;
 
     const response = await exec();
     const body = (await response.json()) as { error: string; code?: string };
 
     expect(response.status).toBe(502);
     expect(body.code).toBeUndefined();
-    expect(body.error).toMatch(/the config listing was refused with HTTP 503/);
+    expect(body.error).toMatch(/the config pull was refused with HTTP 503/);
     expect(executed).toHaveLength(0);
   });
 
@@ -356,7 +370,6 @@ describe('the status the executor answers for a config refusal', () => {
 
     const response = await exec();
     const body = (await response.json()) as { error: string; code?: string };
-
     expect(response.status).toBe(502);
     expect(body.code).toBeUndefined();
     expect(body.error).toMatch(/fetch failed \(ECONNREFUSED\)/);

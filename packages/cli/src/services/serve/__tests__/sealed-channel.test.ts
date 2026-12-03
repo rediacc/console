@@ -416,16 +416,8 @@ describe('a sealed session (box E7)', () => {
       body: commandBody(READ),
     });
     expect(clear.status).not.toBe(200);
+    expect(await clear.text()).toContain('names no config session');
     expect(s.calls).toHaveLength(0);
-    expect(
-      s.executor.sessions.sessionFor({
-        orgId: 'org-1',
-        teamId: null,
-        userId: 'user-owner',
-        userEmail: 'owner@example.com',
-        orgRole: 'owner',
-      })
-    ).toBeUndefined();
   });
 
   it('refuses a sealed frame naming a session the executor does not hold', async () => {

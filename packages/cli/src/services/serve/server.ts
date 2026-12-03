@@ -52,7 +52,6 @@ import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import { type AuthVerifier, authenticateBearer } from './auth.js';
 import { createBusyCounter } from './busy.js';
 import { dispatchCommand, prepareCommand } from './command-dispatch.js';
-import { cekGenerationOf } from './config-writeback.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { createEgressReporter, EGRESS_UNREACHABLE_CODE, egressGuidance } from './egress-report.js';
 import { statusFor } from './error-status.js';
@@ -70,11 +69,11 @@ import { currentRunConfig, sliceRecorderOf } from './sliced-config.js';
 import { registerUnattendedRoute } from './unattended.js';
 
 /**
- * Names the session whose granted key a command should run under.
+ * Names the sealed session a request runs under.
  *
- * Sent by the web console (relayed opaquely by the account worker); absent for
- * CLI proxy clients, whose key is found by principal via sessionFor(). A
- * literal here and in the worker's console route, rather than a shared wire
+ * Sent by the web console (relayed opaquely by the account worker) and by the
+ * CLI proxy client (proxy-sealed-session.ts); a request that names none has no
+ * session to run under (NO_SESSION_MESSAGE). A literal here and in the worker's console route, rather than a shared wire
  * constant, because this wave pins the wire module (CommandRequestSchema and
  * friends) untouched, no regen.
  */
@@ -289,10 +288,7 @@ export function createServeApp(deps: ServeDeps): Hono {
           followHandedBackJob(deps, principal, configSessionId, jobId, machine, requestConfig),
         // Read at sealing time, so the recorder never holds key material: the tail scope key the client sealed beside this run.
         tailKey: () =>
-          tailKeyReader(
-            { request: c.req.raw, sessions: deps.sessions, principal, configSessionId },
-            run?.runId ?? request.requestId ?? ''
-          )(),
+          tailKeyReader({ request: c.req.raw }, run?.runId ?? request.requestId ?? '')(),
         originMs: timing.originMs,
       });
 
@@ -489,7 +485,7 @@ export function createServeApp(deps: ServeDeps): Hono {
     chat: {
       busy,
       ...(deps.aiConfigs ? { aiConfigs: deps.aiConfigs } : {}),
-      ...(deps.aiRecorder ? { recording: chatRecording(deps, deps.aiRecorder) } : {}),
+      ...(deps.aiRecorder ? { recording: chatRecording(deps.aiRecorder) } : {}),
     },
   });
 
@@ -567,23 +563,23 @@ function requestScopedConfig(deps: ServeDeps, config: RdcConfig): RdcConfig | un
 
 /**
  * How the chat route records a turn: sealed under the conversation key the client sealed beside the
- * turn (shared config-crypto scoped-keys.ts), at the CEK generation that key was cut at. A v2
- * session derives the key from its CEK at the generation its config store named. A turn with
- * neither (the daemon's enrolled file) cannot be sealed for the store, and goes unrecorded.
+ * turn (shared config-crypto scoped-keys.ts), at the CEK generation that key was cut at. A turn
+ * that carries none (the daemon's enrolled file) cannot be sealed for the store, and goes
+ * unrecorded.
  */
-export function chatRecording(deps: ServeDeps, recorder: NonNullable<ServeDeps['aiRecorder']>) {
+export function chatRecording(recorder: NonNullable<ServeDeps['aiRecorder']>) {
   const recording: AiChatRecording = {
     transcripts: new AiTranscripts(recorder),
-    keyOf: ({ principal, config, configSessionId, request, conversationId, ownerUserId }) => {
-      const cekGeneration = conversationGenerationOf(request) ?? cekGenerationOf(config);
+    keyOf: ({ principal, request, conversationId, ownerUserId }) => {
+      const cekGeneration = conversationGenerationOf(request);
       if (cekGeneration === undefined) {
-        return 'the turn carries no conversation key and the config store named no CEK generation, so its messages cannot be sealed';
+        return 'the turn carries no conversation key, so its messages cannot be sealed';
       }
       return {
         cekGeneration,
         // Read at sealing time, so the recorder never holds key material.
         key: conversationKeyReader(
-          { request, sessions: deps.sessions, principal, configSessionId },
+          { request },
           {
             orgId: principal.orgId,
             userId: ownerUserId ?? principal.userId,

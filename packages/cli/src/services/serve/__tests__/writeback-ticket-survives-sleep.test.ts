@@ -5,14 +5,13 @@
  * The poll then rebuilds the rollback from the machine's own record of the job.
  *
  * Setup as in WB7 (writeback-job-settle.test.ts): a proxied `repo create` registers the repo
- * (pushed to the store) and hands its job back as a ticket; the executor then restarts and the
- * client polls under a key granted again. Here the ticket is gone too, and no step is claimed on
+ * (saved by the client from the run's flush) and hands its job back as a ticket; the executor then
+ * restarts and the client polls sealed, on a session granted again, carrying the run's slice. Here the ticket is gone too, and no step is claimed on
  * the machine: the registration of a volume that was never made must still leave the store.
  */
 
 import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -77,7 +76,6 @@ import {
   createFakeConfigStore,
   fakeRenet,
   OPEN_POLICY,
-  OWNER_TOKEN,
 } from './writeback-harness.js';
 
 const JOB_ID = 'j1a2b-0123abcd';
@@ -133,7 +131,7 @@ describe('WB11: a create job settled after the container disk was dropped still 
     jobRecord.repoGuid = family?.tags[family.grand]?.repositoryGuid;
     expect(jobRecord.repoGuid).toBeTruthy();
 
-    // The container sleeps: its disk, and the ticket on it, is gone, together with the process's sessions and keys.
+    // The container sleeps: its disk, and the ticket on it, is gone, together with the process's sessions.
     const jobsDir = join(process.env.XDG_CONFIG_HOME ?? '', 'rediacc', 'jobs');
     expect(existsSync(jobsDir) && readdirSync(jobsDir).length > 0).toBe(true);
     rmSync(jobsDir, { recursive: true, force: true });
@@ -144,17 +142,27 @@ describe('WB11: a create job settled after the container disk was dropped still 
     await second.grantKey();
 
     jobStatus.state = 'failed';
-    const poll = await fetch(
-      `${second.baseUrl}${PROXY_ROUTES.jobPoll(JOB_ID)}?machine=m1&sinceLine=0`,
-      { headers: { authorization: `Bearer ${OWNER_TOKEN}` } }
+    // The console polls sealed, carrying a slice of the run that handed the job back. The rollback
+    // reads the registration it removes, which the `repo create` slice rule does not name, so the
+    // slice here carries it beside the run's own leaves.
+    const poll = await second.poll(
+      JOB_ID,
+      'machine=m1&sinceLine=0',
+      {
+        pathKey: 'repo create',
+        params: { machine: 'm1', size: '1G' },
+        positionals: { name: 'fresh' },
+      },
+      ['/machines/m1', '/ssh/privateKey', '/state', '/repositories/fresh']
     );
     expect(poll.status).toBe(200);
-    expect(((await poll.json()) as { status: { state: string } }).status.state).toBe('failed');
+    expect((poll.body as { status: { state: string } }).status.state).toBe('failed');
+    expect(poll.body.configIntents).toBeDefined();
 
-    // The ticket was gone, so no step was claimed on the machine; the rollback ran from the job record under the write-capable scope.
+    // The ticket was gone, so no step was claimed on the machine; the rollback ran from the job record, on the poll's slice.
     expect(claimed).toEqual([]);
     expect((await store.current()).resources?.repositories).toEqual({});
-    expect(store.puts.map((put) => put.status)).toEqual([200, 200]);
-    expect(store.puts[1]?.removedKeys.length).toBeGreaterThan(0);
+    // The executor pushed nothing: the registration and its rollback each reached the store through the client's save.
+    expect(store.puts).toEqual([]);
   });
 });

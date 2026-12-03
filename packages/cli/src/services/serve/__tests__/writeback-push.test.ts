@@ -1,13 +1,12 @@
 /**
- * WB1 (agent/plans/PLAN-rmcp-writeback.md Design 4): a command the container
- * executor dispatches pushes its config change back to config storage.
+ * WB1 (agent/plans/PLAN-rmcp-writeback.md Design 4), on the sliced path (PLAN-config-modes D1): a
+ * command the container executor dispatches returns its config change to the client, which saves it.
  *
- * `repo delete` of a repo whose machine left the config is config-only: it
- * archives the entry. Dispatched through the real serve app in container mode,
- * that archive must reach the store as exactly one push, which proves the
- * removal of every committed key of the repo with a tombstone (the server
- * refuses a push that drops a key without one), and the next command of the
- * same session must see the pushed version without pulling again.
+ * `repo delete` of a repo whose machine left the config is config-only: it archives the entry.
+ * Dispatched through the real serve app in container mode as a sealed run on its slice, the
+ * executor pushes nothing and mints no writable chain; the archive comes back as write intents,
+ * the client saves them as one new version, and the next run, cut from that version, sees the
+ * repo gone.
  */
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
@@ -70,7 +69,7 @@ function storedConfig(): RdcConfig {
   } as unknown as RdcConfig;
 }
 
-describe('WB1: a dispatched write is pushed back to config storage', () => {
+describe('WB1: a dispatched write comes back to the client, which saves it', () => {
   let executor: ContainerExecutor | undefined;
 
   afterEach(async () => {
@@ -78,7 +77,7 @@ describe('WB1: a dispatched write is pushed back to config storage', () => {
     executor = undefined;
   });
 
-  it('one dispatched delete is one PUT with tombstones, and the next dispatch reads the pushed version', async () => {
+  it('one dispatched delete pushes nothing from the executor; the client saves its intents once, and the next run sees them', async () => {
     const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
     const renet = fakeRenet();
     executor = await bootContainerExecutor(store, renet.executor);
@@ -89,14 +88,12 @@ describe('WB1: a dispatched write is pushed back to config storage', () => {
     expect(deleted.result.success).toBe(true);
     // Config-only: the machine is gone, so renet is never called.
     expect(renet.calls).toEqual([]);
-    // The chain was minted writable.
-    expect(store.mints.every((mint) => mint.write === true)).toBe(true);
-    // Exactly one push, accepted, carrying tombstones for the removed repo's committed keys.
-    expect(store.puts).toHaveLength(1);
-    expect(store.puts[0]).toMatchObject({ version: 6, status: 200 });
-    expect(store.puts[0]?.removedKeys.length).toBeGreaterThan(0);
+    // The executor holds no key that seals a push: its chain is read-only and it never PUTs.
+    expect(store.mints.every((mint) => mint.write !== true)).toBe(true);
+    expect(store.puts).toEqual([]);
+    expect(deleted.configIntents?.baseVersion).toBe(5);
 
-    // What the store now holds: the repo archived with its GUID and credential, gone from the live map, the other repo untouched.
+    // What the store now holds after the client's one save: the repo archived with its GUID and credential, gone from the live map, the other repo untouched.
     const stored = await store.current();
     expect(store.version()).toBe(6);
     expect(Object.keys(stored.resources?.repositories ?? {})).toEqual(['keep']);
@@ -105,42 +102,11 @@ describe('WB1: a dispatched write is pushed back to config storage', () => {
       credential: 'shop-credential',
     });
 
-    // The next dispatch of the same session reads the pushed version from the session's store, without pulling again: the deleted repo is not found.
-    const pullsBefore = store.pulls;
+    // The next run is cut from the saved version: the deleted repo is not found, and nothing changes.
     const again = await executor.command('repo delete', { yes: true }, { ref: 'shop' });
     expect(again.result.success).toBe(false);
-    expect(`${again.stdout ?? ''}${again.stderr ?? ''}`).toMatch(/shop/);
-    expect(store.pulls).toBe(pullsBefore);
-    expect(store.puts).toHaveLength(1);
-  });
-
-  it('control: a read-only chain refuses the push, and the command fails with the store unchanged', async () => {
-    const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
-    const renet = fakeRenet();
-    // The account server honours `write` only under a live grant; a chain minted read-only has its PUT refused.
-    executor = await bootContainerExecutor(store, renet.executor);
-    const realFetch = store.fetch;
-    store.fetch = ((url: string | URL, init?: RequestInit) => {
-      if (String(url).includes('/configs/executor-token') && init?.body) {
-        const body = JSON.parse(init.body as string) as Record<string, unknown>;
-        delete body.write;
-        return realFetch(url, { ...init, body: JSON.stringify(body) });
-      }
-      return realFetch(url, init);
-    }) as typeof fetch;
-    await executor.close();
-    executor = await bootContainerExecutor(store, renet.executor);
-    await executor.grantKey();
-
-    const deleted = await executor.command('repo delete', { yes: true }, { ref: 'shop' });
-
-    expect(deleted.result.success).toBe(false);
-    expect(deleted.result.errorCode).toBe('CONFIG_WRITE_FAILED');
-    expect(store.version()).toBe(5);
-    expect(
-      Object.keys((await store.current()).resources?.repositories ?? {}).sort((x, y) =>
-        x.localeCompare(y)
-      )
-    ).toEqual(['keep', 'shop']);
+    expect(`${again.stdout ?? ''}${again.stderr ?? ''}${again.result.error ?? ''}`).toMatch(/shop/);
+    expect(store.version()).toBe(6);
+    expect(store.puts).toEqual([]);
   });
 });

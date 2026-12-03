@@ -1,8 +1,8 @@
 /**
- * The faults of the config store that are not the session's: a request the account server never
- * answered, the account deadline included (config-writeback.ts StoreFaultError). The first pull and
- * the version check answer a 502 store error naming the cause, and a push still treats the fault as
- * retryable, so none of them is read as an unknown session.
+ * The faults of the config store that are not the session's, on the sliced path (PLAN-config-modes
+ * D1): a request the account server never answered, the account deadline included, is a 502 store
+ * error naming the cause (config-writeback.ts `storeFetch`), never an unknown session; and the
+ * policy record read answers its own refusal, naming its route.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -25,13 +25,15 @@ await vi.hoisted(async () => {
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { mergePolicies } from '@rediacc/shared/policy';
 import { boundEffectivePolicy, memoryPolicyHighWater } from '../../config/policy-record.js';
-import { ConfigWriteFailedError } from '../../core/config-write-errors.js';
-import { ConfigChain, SessionConfigStore } from '../config-writeback.js';
+import { ConfigChain } from '../config-writeback.js';
 import { ConfigStoreError } from '../sessions.js';
+import { openSlicedConfig } from '../sliced-config.js';
 import {
   CONFIG_ID,
   createFakeConfigStore,
+  cutDocumentSlice,
   EXECUTOR_TOKEN,
+  FAKE_CEK_GENERATION,
   type FakeConfigStore,
   OPEN_POLICY,
   OWNER_TOKEN,
@@ -50,7 +52,7 @@ const SEED = {
 const refused = () =>
   Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } });
 
-/** A store opened through a chain whose fetch is `store.fetch` seen through `wrap`. */
+/** A run's sliced document opened through a chain whose fetch is `store.fetch` seen through `wrap`. */
 async function openThrough(
   store: FakeConfigStore,
   wrap: (
@@ -76,14 +78,24 @@ async function openThrough(
     fetchImpl,
   });
   await chain.mint(sessionId);
+  const slice = await cutDocumentSlice({
+    cek: store.cek,
+    envelope: store.storedEnvelope(),
+    document: await store.current(),
+    storeId: STORE_ID,
+    configId: CONFIG_ID,
+    teamId: null,
+    cekGeneration: FAKE_CEK_GENERATION,
+    baseVersion: store.version(),
+  });
   const open = () =>
-    SessionConfigStore.open({
+    openSlicedConfig({
       chain,
       sessionId,
-      cek: store.cek,
       target: { storeId: STORE_ID, configId: CONFIG_ID, teamId: null },
       orgConfigId: CONFIG_ID,
       policyHighWater: memoryPolicyHighWater(),
+      slice,
     });
   return { open };
 }
@@ -113,39 +125,22 @@ describe('store faults that are not the session', () => {
     fault.on = true;
     const failure = await open().catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(ConfigStoreError);
-    expect((failure as Error).message).toMatch(/could not fetch the config: .*timed out/);
+    expect((failure as Error).message).toMatch(/could not reach config storage: .*timed out/);
   });
 
-  it('answers an unanswered version check as a store error naming the cause', async () => {
+  it('answers an unanswered pull as a store error naming the cause', async () => {
     const store = await createFakeConfigStore(SEED, OPEN_POLICY);
     const fault: { on: boolean } = { on: false };
     const { open } = await openThrough(store, (path, _init, next) =>
-      fault.on && path.endsWith('/configs') ? Promise.reject(refused()) : next()
+      fault.on && path.endsWith(`/configs/${CONFIG_ID}`) ? Promise.reject(refused()) : next()
     );
-    const session = await open();
     fault.on = true;
-    const failure = await session.revalidate().catch((error: unknown) => error);
+    const failure = await open().catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(ConfigStoreError);
+    expect((failure as ConfigStoreError).code).toBeUndefined();
     expect((failure as Error).message).toMatch(
-      /could not check the config version: fetch failed \(ECONNREFUSED\)/
+      /could not reach config storage: fetch failed \(ECONNREFUSED\)/
     );
-  });
-
-  it('keeps an unanswered push retryable, unlike a refused chain', async () => {
-    const store = await createFakeConfigStore(SEED, OPEN_POLICY);
-    const fault: { on: boolean } = { on: false };
-    const { open } = await openThrough(store, (path, _init, next) =>
-      fault.on && path.includes('/configs/session') ? Promise.reject(refused()) : next()
-    );
-    const session = await open();
-    fault.on = true;
-    const failure = await session
-      .write(
-        (config) => ({ ...config, defaults: { ...config.defaults, language: 'de' } }) as RdcConfig
-      )
-      .catch((error: unknown) => error);
-    expect(failure).toBeInstanceOf(ConfigWriteFailedError);
-    expect((failure as ConfigWriteFailedError).retryable).toBe(true);
   });
 });
 
@@ -171,9 +166,9 @@ describe('the policy record read answers', () => {
   }
 
   it('200 with policy null is no record', async () => {
-    const store = await openWith(() => reply({ policy: null }));
+    const run = await openWith(() => reply({ policy: null }));
     // No record means the empty merge, not the seeded OPEN_POLICY the fake store also holds.
-    expect(boundEffectivePolicy(store.config)).toEqual(mergePolicies());
+    expect(boundEffectivePolicy(run.config)).toEqual(mergePolicies());
   });
 
   it('200 without the policy key is a malformed record, never read as no policy', async () => {
@@ -182,7 +177,9 @@ describe('the policy record read answers', () => {
 
   it('404 is a clear error naming the route', async () => {
     await expect(openWith(() => reply({ error: 'not found' }, 404))).rejects.toThrow(
-      new RegExp(`was refused with HTTP 404: not found \\(GET /configs/${CONFIG_ID}/policy\\)`)
+      new RegExp(
+        `the policy record read was refused with HTTP 404: not found \\(GET /configs/${CONFIG_ID}/policy\\)`
+      )
     );
   });
 });
