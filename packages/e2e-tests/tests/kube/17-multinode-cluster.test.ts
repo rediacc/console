@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { WK_ETC_DIR } from '@rediacc/shared/config/well-known.generated';
 import { installRepoLicence } from '../../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../../src/utils/renet-functions/RenetFunctionsTestRunner';
 import type { ExecResult } from '../../src/utils/renet-functions/types';
@@ -54,7 +55,7 @@ const AGENT_MOUNT = `/mnt/rediacc-ds/${AGENT_DS}`;
 const AGENT_REPO = '5c0b15a0-1717-4a17-8a17-000000000002';
 const AGENT_REPO_NET = '3201';
 const AGENT_SC = `rediacc-csi-${AGENT_DS}`;
-const SIDECAR_KUBECONFIG = `/etc/rediacc/csi/${CLUSTER}/kubeconfig`;
+const SIDECAR_KUBECONFIG = `${WK_ETC_DIR}/csi/${CLUSTER}/kubeconfig`;
 const NODE1 = `rediacc${workers[0] ?? '11'}`;
 const NODE2 = `rediacc${workers[1] ?? '12'}`;
 
@@ -581,7 +582,7 @@ test.describe
       expect(subject.stdout).toMatch(new RegExp(`CN\\s*=\\s*rediacc-csi:${NODE2}`));
       // No admin kubeconfig exists on the agent.
       const admin = await w2.executeViaBridge(
-        `sudo find /mnt/rediacc-ds /etc/rancher /etc/rediacc -name kubeconfig.yaml -o -name k3s.yaml`
+        `sudo find /mnt/rediacc-ds /etc/rancher ${WK_ETC_DIR} -name kubeconfig.yaml -o -name k3s.yaml`
       );
       expect(admin.stdout.trim(), 'admin kubeconfig files on the agent').toBe('');
 

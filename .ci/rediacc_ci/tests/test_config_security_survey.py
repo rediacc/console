@@ -178,7 +178,12 @@ def test_only_select_is_ever_sent():
 )
 def test_guard_refuses_writes_control(sql):
     sent: list[str] = []
-    guarded = sv.read_only(lambda _d, s, _p: sent.append(s) or [])
+
+    def record(_d, s, _p):
+        sent.append(s)
+        return []
+
+    guarded = sv.read_only(record)
     with pytest.raises(sv.WriteRefusedError):
         guarded("account-eu", sql, [])
     assert sent == []
@@ -186,7 +191,12 @@ def test_guard_refuses_writes_control(sql):
 
 def test_guard_admits_select():
     sent: list[str] = []
-    sv.read_only(lambda _d, s, _p: sent.append(s) or [])("account-eu", "SELECT COUNT(*) FROM t", [])
+
+    def record(_d, s, _p):
+        sent.append(s)
+        return []
+
+    sv.read_only(record)("account-eu", "SELECT COUNT(*) FROM t", [])
     assert sent == ["SELECT COUNT(*) FROM t"]
 
 

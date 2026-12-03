@@ -7,6 +7,7 @@ import subprocess
 from typing import TYPE_CHECKING, Any
 
 from rediacc_ci.deploy import edge_region_smoke as edge
+from rediacc_ci.well_known import ACCOUNT_DEFAULT_ORIGIN
 
 if TYPE_CHECKING:
     import pathlib
@@ -137,7 +138,7 @@ def test_a_raising_mailer_still_prints_the_rollback_and_exits_1(
 
 
 def test_regions_json_resolves_the_production_origin() -> None:
-    assert edge.region_origin("eu") == "https://eu.rediacc.cloud"
+    assert edge.region_origin("eu") == ACCOUNT_DEFAULT_ORIGIN
 
 
 def test_a_bad_argument_exits_2(tmp_path: pathlib.Path) -> None:

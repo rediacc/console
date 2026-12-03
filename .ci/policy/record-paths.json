@@ -1169,6 +1169,10 @@
         {
           "id": "check:ci-runner-selftest",
           "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-removed-env-vars",
+          "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
         }
       ]
     },
@@ -1524,6 +1528,10 @@
         {
           "id": "check:ci-decision-ids",
           "evidence": ".ci/rediacc_ci/quality/plan_lifecycle.py:52 (cite) agent/plans"
+        },
+        {
+          "id": "check:ci-deploy-inventory",
+          "evidence": ".ci/rediacc_ci/quality/deploy_inventory.py:445 (cite) agent/plans/%s.md"
         },
         {
           "id": "check:ci-deploy-inventory-static",
@@ -2532,6 +2540,10 @@
         {
           "id": "check:ci-runner-selftest",
           "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-removed-env-vars",
+          "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
         }
       ]
     },
@@ -2771,6 +2783,10 @@
         {
           "id": "check:ci-runner-selftest",
           "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-removed-env-vars",
+          "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
         }
       ]
     },
@@ -3010,6 +3026,10 @@
         {
           "id": "check:ci-runner-selftest",
           "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-removed-env-vars",
+          "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
         }
       ]
     },
@@ -3285,6 +3305,10 @@
         {
           "id": "check:ci-runner-selftest",
           "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-removed-env-vars",
+          "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
         }
       ]
     },
@@ -3560,6 +3584,10 @@
         {
           "id": "check:ci-runner-selftest",
           "reason": "It imports scripts/ci-runner/run.ts, whose only citations of the record globs are the planAdvance parity corpus scripts/ci-runner/advance-parity.json (fixture data read only inside run.ts `selftest()`, through ADVANCE_PARITY_REL) and its selftest fixtures; the runner reads .ci/policy/record-paths.json for the globs and never opens a record file."
+        },
+        {
+          "id": "check:ci-removed-env-vars",
+          "reason": "Its `excluded` list in .ci/config/removed-env-vars.json names agent/ledgers/ and scan() skips an excluded path before it opens the file (.ci/scripts/quality/check_removed_env_vars.py:85), so no ledger is read; the only agent/ledgers strings in the module are the selftest fixture rows at :174-175, which the selftest feeds to its own throwaway repository."
         }
       ]
     },
@@ -3823,6 +3851,10 @@
           "evidence": ".ci/rediacc_ci/ci/detect_pointer_bump.py:130 (cite) agent/reviews/"
         },
         {
+          "id": "check:ci-removed-env-vars",
+          "evidence": ".ci/scripts/quality/check_removed_env_vars.py:174 (cite) agent/ledgers/x.jsonl"
+        },
+        {
           "id": "check:ci-resprofile",
           "evidence": ".ci/rediacc_ci/quality/resprofile.py:129 (cite) agent/plans/PLAN-resprofile-wave2.md"
         },
@@ -3908,6 +3940,10 @@
         }
       ],
       "notReaders": [
+        {
+          "id": "check:ci-deploy-inventory",
+          "reason": "Its only agent path is PLAN_FILES (.ci/rediacc_ci/quality/deploy_inventory.py:445), the one plan agent/plans/PLAN-cloud-inventory.md and its _done twin; the joined `agent` segment matches this glob's prefix, but no STATE.md is opened."
+        },
         {
           "id": "check:ci-env-file-adoption",
           "reason": "Its only citation of agent/ is rediacc_ci/record_dirs.py TOP_LEVEL, the record directory its source sweep SKIPS (a `git ls-files --exclude=/agent/`, a `:(exclude,top)agent/` pathspec or a walk that prunes agent/ before it stats it), so the path trace sees no agent/ listing. No file under agent/ is opened or judged, so no record's content can change this gate's verdict."

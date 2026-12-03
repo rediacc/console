@@ -311,7 +311,7 @@ def test_a_first_seen_that_is_not_a_calendar_date_is_refused_on_read(tmp_path):
 
 def test_an_unknown_source_or_bad_date_is_named_not_silent(monkeypatch):
     """Review a3d9e7ce.4: the fallback to cli / no date warns."""
-    seen = []
+    seen: list[str] = []
     monkeypatch.setattr(link.log, "warn", seen.append)
     row = link.snapshot_row(
         {"fingerprint": FP_A, "status": "new", "source": "voice", "firstSeenAt": "2026-02-31T00:00"}

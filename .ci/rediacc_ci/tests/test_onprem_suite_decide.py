@@ -106,7 +106,7 @@ def test_a_duplicate_or_malformed_row_is_a_usage_error(expected) -> None:
         decide.compare({}, run_of("bench", wanted, controls), wanted, controls)
 
 
-def write(path: pathlib.Path, run: dict) -> str:
+def write(path: pathlib.Path, run: object) -> str:
     path.write_text(json.dumps(run), encoding="utf-8")
     return str(path)
 

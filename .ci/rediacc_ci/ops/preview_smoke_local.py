@@ -24,6 +24,8 @@ import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
+from rediacc_ci.core import gh_retry
+
 RECEIPT_DIR = ".ci/cache/preview-smoke"
 
 # (argv, env overlay, cwd, capture) -> an object with .returncode and .stdout.
@@ -117,7 +119,11 @@ def _seed_env(out: str) -> dict[str, str]:
 def pr_head(pr: str, run: Runner = _run, cwd=None) -> tuple[int, str]:
     """(PR number, head sha) of PR `pr` (the current branch's when empty)."""
     argv = ["gh", "pr", "view", *([pr] if pr else []), "--json", "number,headRefOid,state"]
-    proc = run(argv, cwd=cwd, capture=True)
+    # Through gh_retry: a 5xx or connection fault is retried before the run is given up; a 4xx fails at once.
+    proc = gh_retry.retry_transient(
+        lambda: run(argv, cwd=cwd, capture=True),
+        lambda p: None if p.returncode == 0 else (getattr(p, "stderr", "") or "failed"),
+    )
     if proc.returncode != 0:
         raise RuntimeError("gh pr view failed")
     doc = json.loads(proc.stdout)

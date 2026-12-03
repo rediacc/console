@@ -1778,8 +1778,8 @@ def _plan_sig_named(root, before, tok):
 
 
 def _bare_sha_problem(root, text, known_ids=()):
-    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated. ("missing", "") when no token qualifies. A real plan box sig after `.md#`, a `#<id>` naming an item in `known_ids`, and an all-digit run are not sha candidates. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim. Every distinct token costs one landed-probe per repository, uncapped on purpose (review 77dddc25.2): tick evidence is a line or two, and a cap would leave the tokens past it unread.
-    A token that names no commit is refused, unless it is one of the English words in `HEX_LETTER_WORDS` (spelled in a-f only), which is skipped as a word."""
+    """None when EVERY bare 7 to 40 hex token of `text` is a landed commit (R20261202.4, review 8677b503.1), else ("probe", why) for a failed probe or ("unresolved", sha) for the first token that names no landed commit, real or fabricated.
+    ("missing", "") when no token qualifies. A real plan box sig after `.md#`, a `#<id>` naming an item in `known_ids`, and an all-digit run are not sha candidates. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim. Every distinct token costs one landed-probe per repository, uncapped on purpose (review 77dddc25.2): tick evidence is a line or two, and a cap would leave the tokens past it unread. A token that names no commit is refused, unless it is one of the English words in `HEX_LETTER_WORDS` (spelled in a-f only), which is skipped as a word."""
     import wl_git
 
     cands = []

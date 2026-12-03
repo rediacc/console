@@ -19,14 +19,14 @@ import sys
 import tempfile
 import time
 import types
-from typing import Any
+from typing import Any, NoReturn
 from unittest import mock
 
 # EVERY NON-ZERO EXIT NAMES ITS CAUSE ON STDOUT (#fa8772e4). On 2026-12-03 a run ended rc=1 with both streams discarded, and the worklist item recorded it as "no FAIL line": a fixture abort (a `git` fixture's CalledProcessError, a `SystemExit("...")`) ends the run with no FAILURES line and its cause on stderr alone, which reads exactly like a case-free failure. `_abort` and the excepthook print an `ABORTED` line on stdout as well, so even a caller that keeps only stdout sees why.
 ABORTED = "SUITE ABORTED before its verdict, so no FAILURES line follows: "
 
 
-def _abort(why):
+def _abort(why: str) -> NoReturn:
     print(ABORTED + why, flush=True)
     print(ABORTED + why, file=sys.stderr, flush=True)
     raise SystemExit(1)

@@ -244,9 +244,9 @@ def _run_chain(chain, payload, cwd, env, ledger, budget, chain_budget):
         err = [EMPTY_CHAIN % (chain, chain)]
         _record(chain, payload, hookio.DENY, None, [], [], started, ledger, err)
         return hookio.DENY, "", "".join(err)
-    out = []
+    out: list[str] = []
     err = []
-    crashed = []
+    crashed: list[str] = []
     timings = []
     timed_out = []
     for module in modules:

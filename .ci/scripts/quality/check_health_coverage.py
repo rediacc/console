@@ -34,6 +34,7 @@ import sys
 
 import _cipath
 import _gate_args
+from rediacc_ci.controls import plant
 
 
 class CannotRunError(Exception):
@@ -322,7 +323,10 @@ GOOD_TARGETS = """export function regionEndpoints(rows: RegionRow[] = regions.re
 }
 """
 GOOD_VERIFY = "def _region_health():\n    for d in ds:\n        edge.api_smoke_failures(d)\n"
-PLANT_ROWS = [{"id": "eu", "bench_host": "b.test"}, {"id": "us", "bench_host": None}]
+PLANT_ROWS: list[dict[str, str | None]] = [
+    {"id": "eu", "bench_host": "b.test"},
+    {"id": "us", "bench_host": None},
+]
 
 
 def selftest() -> bool:
@@ -336,20 +340,20 @@ def selftest() -> bool:
             ok = False
 
     control("a covering builder is clean", targets_gaps(GOOD_TARGETS, PLANT_ROWS) == {})
-    health_only = GOOD_TARGETS.replace("/account/api/v1/portal/me", "/account/api/v1/health")
+    health_only = plant(GOOD_TARGETS, "/account/api/v1/portal/me", "/account/api/v1/health")
     control(
         "probes on /health red every row",
         set(targets_gaps(health_only, PLANT_ROWS))
         == {"ops-health:eu", "ops-health:us", "ops-health-bench:eu"},
     )
-    no_bench = GOOD_TARGETS.replace("bench-account-api", "bench-other")
+    no_bench = plant(GOOD_TARGETS, "bench-account-api", "bench-other")
     control(
         "a missing bench probe reds the bench subject only",
         set(targets_gaps(no_bench, PLANT_ROWS)) == {"ops-health-bench:eu"},
     )
-    filtered = GOOD_TARGETS.replace("of rows)", "of rows.filter(keep))")
+    filtered = plant(GOOD_TARGETS, "of rows)", "of rows.filter(keep))")
     control("a row filter reds", bool(targets_gaps(filtered, PLANT_ROWS)))
-    named = GOOD_TARGETS.replace("'/account/api/v1/portal/me'", "GATE_PATH")
+    named = plant(GOOD_TARGETS, "'/account/api/v1/portal/me'", "GATE_PATH")
     control(
         "a path constant resolves",
         targets_gaps("const GATE_PATH = '/account/api/v1/portal/me';\n" + named, PLANT_ROWS) == {},

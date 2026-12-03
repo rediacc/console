@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+from typing import cast
 
 import pytest
 
@@ -37,8 +38,8 @@ class FakeBench:
         self.asleep = False
         self.rotated = False
 
-    def account(self, user: str) -> FakeAccount:
-        return FakeAccount(self, user)
+    def account(self, user: str) -> agp.Portal:
+        return cast("agp.Portal", FakeAccount(self, user))
 
     def end(self, grant_id: str, reason: str) -> None:
         self.grants[grant_id]["revokedAt"] = "2026-12-02T12:00:00Z"
@@ -46,7 +47,7 @@ class FakeBench:
 
     def child(self, seat: agp.Seat, org_id: str, store_id: str, request: dict) -> dict:
         assert (org_id, store_id) == (ORG, STORE)
-        user = seat.account.user
+        user = cast("FakeAccount", seat.account).user
         if request["mode"] == "mint":
             if user not in self.members:
                 raise agp.ProofError(
@@ -145,7 +146,14 @@ def bench_of(fake: FakeBench, *, member: bool = True) -> agp.Bench:
     owner = agp.Seat(fake.account("owner-id"), "RC1-OWNER", "owner")
     seat = agp.Seat(fake.account("member-id"), "RC1-MEMBER", "member") if member else None
     return agp.Bench(
-        "eu", ORG, STORE, owner, FakeMcp(fake), child=fake.child, sleep=fake.sleep, member=seat
+        "eu",
+        ORG,
+        STORE,
+        owner,
+        cast("agp.Mcp", FakeMcp(fake)),
+        child=fake.child,
+        sleep=fake.sleep,
+        member=seat,
     )
 
 
@@ -231,9 +239,9 @@ def test_cleanup_revokes_only_the_grants_the_run_did_not_see_end() -> None:
     assert fake.grants[grant_id]["revokedReason"] == agp.REASON_USER
     finished = bench_of(FakeBench())
     agp.rehydrate(finished)
-    deletes = list(finished.owner.account.deletes)
+    deletes = list(cast("FakeAccount", finished.owner.account).deletes)
     finished.cleanup()
-    assert finished.owner.account.deletes == deletes
+    assert cast("FakeAccount", finished.owner.account).deletes == deletes
 
 
 # ── the pure parts ───────────────────────────────────────────────────────

@@ -143,7 +143,7 @@ def test_a_failed_step_writes_no_receipt_and_stops_there(checkout, failing):
 
 def test_the_smoke_step_carries_the_seeded_token(checkout):
     root, head = checkout
-    seen = {}
+    seen: dict[str, str] = {}
 
     base, _ = fake(head)
 
@@ -185,3 +185,31 @@ def test_a_closed_pr_is_refused(checkout):
     run, _ = fake(head, state="MERGED")
     assert psl.main([], run=run, root=root) == 2
     assert not receipt(root, head).exists()
+
+
+def test_pr_head_retries_a_transient_gh_failure_and_not_a_4xx(monkeypatch):
+    naps: list[float] = []
+    monkeypatch.setattr(psl.gh_retry.time, "sleep", naps.append)
+    answers = [
+        Done(1, "", "HTTP 502: Bad Gateway"),
+        Done(0, json.dumps({"number": 7, "headRefOid": "a" * 40, "state": "OPEN"}), ""),
+    ]
+
+    def flaky(argv, env=None, cwd=None, capture=False):
+        del argv, env, cwd, capture
+        return answers.pop(0)
+
+    assert psl.pr_head("7", flaky) == (7, "a" * 40)
+    assert not answers
+    assert len(naps) == 1
+
+    calls: list[int] = []
+
+    def gone(argv, env=None, cwd=None, capture=False):
+        del argv, env, cwd, capture
+        calls.append(1)
+        return Done(1, "", "HTTP 404: Not Found")
+
+    with pytest.raises(RuntimeError):
+        psl.pr_head("7", gone)
+    assert len(calls) == 1

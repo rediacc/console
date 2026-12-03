@@ -593,6 +593,8 @@ class Validation:
         n = self.canary_requests
         canary = counts.get("canary", 0)
         answered = counts.get("stable", 0) + canary
+        low: float
+        high: float
         if weight in (0, 100):
             low = high = n * weight // 100
         else:

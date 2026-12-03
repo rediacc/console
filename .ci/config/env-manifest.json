@@ -554,6 +554,7 @@
       "RELEASE_GPG_PUBLIC_KEY_FILE",
       "RELEASE_MODE",
       "RELEASE_NOTES_JSON",
+      "RELEASE_SHA",
       "RELEASE_SIGNING_REQUIRED",
       "RENET_EMBED_CACHE_HIT",
       "RENET_TAG",
@@ -688,6 +689,7 @@
       "AGENT_SESSION_ARCHIVAL_ROOT",
       "AGE_FAIL_DAYS",
       "AGE_WARN_DAYS",
+      "API_SMOKE_STUB_RED",
       "APP_TOKEN_ACTION_FILE",
       "APP_TOKEN_PERMS_FILE",
       "BRANCH",
@@ -1259,7 +1261,14 @@
       "CONFIG_R2_ENDPOINT",
       "CONFIG_R2_SECRET_ACCESS_KEY",
       "CONFIG_RUSTFS_PORT",
+      "COST_CAP_USD",
       "CRIU_EXPECTED",
+      "CROSSDC_HOURS",
+      "CROSSDC_MARKER_CONTAINER",
+      "CROSSDC_MARKER_REPO",
+      "CROSSDC_MARKER_SQL",
+      "CROSSDC_MARKER_VALUE",
+      "CROSSDC_SOURCE",
       "CSI_SANITY_BASE",
       "CSI_SANITY_IMG",
       "CTX_BAND_DUMP",
@@ -1324,6 +1333,8 @@
       "LOCAL_ROOT_DIR",
       "LOG_DIR",
       "MACHINE_NAME",
+      "MULTICLUSTER_CONCURRENT",
+      "MULTICLUSTER_SUITE",
       "NETWORK_CIDR",
       "NET_SRC",
       "ONBOARD_NOTICE",
@@ -2519,6 +2530,13 @@
         "CANARY_SERVICE",
         "CLUSTER_NAME",
         "CLUSTER_POOLS",
+        "COST_CAP_USD",
+        "CROSSDC_HOURS",
+        "CROSSDC_MARKER_CONTAINER",
+        "CROSSDC_MARKER_REPO",
+        "CROSSDC_MARKER_SQL",
+        "CROSSDC_MARKER_VALUE",
+        "CROSSDC_SOURCE",
         "HOME",
         "NETWORK_CIDR",
         "PROVIDER"
@@ -3338,6 +3356,9 @@
         "PYTEST_CURRENT_TEST",
         "REDIACC_CI_REGOLDEN",
         "REDIACC_CI_REGOLDEN_ONLY"
+      ],
+      ".ci/rediacc_ci/tests/fixtures/api_smoke_stub/sitecustomize.py": [
+        "API_SMOKE_STUB_RED"
       ],
       ".ci/rediacc_ci/tests/gates/conftest.py": [
         "GATE_HARNESS_LEDGER"

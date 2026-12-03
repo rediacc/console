@@ -651,7 +651,12 @@ def test_sealed_cache_phase_passes_on_a_sealed_cache_and_a_recovery(
     t = _transfer(tmp_path, rec)
     _write_cache(t, {"encryption": {"mode": "keyring", "keyringId": "rdc:seal:old"}})
     unlinked: list[str] = []
-    monkeypatch.setattr(transfer, "unlink_seal_key", lambda k: unlinked.append(k) or "keyctl")
+
+    def unlink(k: str) -> str:
+        unlinked.append(k)
+        return "keyctl"
+
+    monkeypatch.setattr(transfer, "unlink_seal_key", unlink)
 
     def cli(_home: str, *_args: str, **_env: str) -> None:
         # The CLI re-pulls and re-seals: a new keyring id and the notice.

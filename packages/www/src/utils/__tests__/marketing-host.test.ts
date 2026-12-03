@@ -1,6 +1,8 @@
 import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
   WK_BENCH_ORIGIN,
+  WK_CONSOLE_ORIGIN,
+  WK_SANDBOX_ORIGIN,
   WK_SITE_ORIGIN,
 } from '@rediacc/shared/config/well-known.generated';
 import { BAKED_IN_REGIONS } from '@rediacc/shared/regions';
@@ -16,6 +18,8 @@ import {
 const BENCH_HOST = new URL(WK_BENCH_ORIGIN).host;
 const EU_HOST = new URL(WK_ACCOUNT_DEFAULT_ORIGIN).host;
 const SITE_HOST = new URL(WK_SITE_ORIGIN).host;
+const SANDBOX_HOST = new URL(WK_SANDBOX_ORIGIN).host;
+const CONSOLE_HOST = new URL(WK_CONSOLE_ORIGIN).host;
 
 describe('getHostKind', () => {
   it.each([
@@ -55,8 +59,8 @@ describe('isAnalyticsHost', () => {
   });
 
   it.each([
-    'sandbox.rediacc.com',
-    'console.rediacc.com',
+    SANDBOX_HOST,
+    CONSOLE_HOST,
     'pr-477.rediacc.workers.dev',
     'localhost',
     EU_HOST,

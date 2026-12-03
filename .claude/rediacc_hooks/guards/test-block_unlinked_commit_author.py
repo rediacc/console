@@ -50,9 +50,13 @@ def _env(base, project=None):
     if project is not None:
         env["CLAUDE_PROJECT_DIR"] = str(project)
     # Re-applied after the scrub above: check:ci-guard-mutations hands the planted copy through these.
-    for key in ("GUARD_MUTANT_TARGET", "GUARD_MUTANT_SOURCE", "GUARD_MUTANT_LOG"):
-        if key in os.environ:
-            env[key] = os.environ[key]
+    env.update(
+        {
+            key: value
+            for key, value in os.environ.items()
+            if key in ("GUARD_MUTANT_TARGET", "GUARD_MUTANT_SOURCE", "GUARD_MUTANT_LOG")
+        }
+    )
     return env
 
 
@@ -249,7 +253,7 @@ def rows_hold(base):
     ]
     failures = 0
     for row in rows:
-        label, cmd, want = row[:3]
+        label, cmd, want = str(row[0]), str(row[1]), int(str(row[2]))
         mark = row[3] if len(row) > 3 else (MARK if want else None)
         absent = row[5] if len(row) > 5 else None
         if (want == 0) != (mark is None):

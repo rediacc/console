@@ -226,7 +226,7 @@ with tempfile.TemporaryDirectory() as _tmp:
     subprocess.run(["git", "init", "-q", str(_top)], check=True)
     (_top / "a" / "b").mkdir(parents=True)
     (_top / "l").symlink_to(_top / "a" / "b")
-    for name, cmd, want in (
+    for name, cmd, want_rc in (
         ("cd -P link/.. is the link target's parent", "cd -P l/.. && ruff format .", 0),
         ("CONTROL: cd link/.. is the tree's root", "cd l/.. && ruff format .", 2),
     ):
@@ -238,11 +238,11 @@ with tempfile.TemporaryDirectory() as _tmp:
             check=False,
             cwd=str(_top),
         )
-        ok = p.returncode == want
+        ok = p.returncode == want_rc
         fails += not ok
         print(
             "%-42s want=rc %d got=rc %d %s"
-            % (name, want, p.returncode, "ok" if ok else "*** FAIL ***")
+            % (name, want_rc, p.returncode, "ok" if ok else "*** FAIL ***")
         )
 
 # Zero cases would be a green that verified nothing.

@@ -120,7 +120,7 @@ def commit_report(root, since=0.0, git=None, runner=None, task=None, dirty_befor
             task or (doc_task if task_declared(root, doc_task) else None) or resolve_task(root, git)
         )
         base = pathlib.Path(root).resolve()
-        commits = []
+        commits: list[dict[str, object]] = []
         if dirty_before is not None:
             # Fail closed before any commit or restore: both take whole working-tree files, so another session's edit to a verb path would be committed or reverted. A repo with no readable status (None, or absent) is unknown, not clean.
             for r in repos:

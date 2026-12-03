@@ -1614,7 +1614,8 @@ def _peer_live(start):
     """The Stop hook's session-liveness reading as `unread` takes it, or None when it cannot be built (every report then stays visible)."""
     try:
         worklist = C.worklist_for(start)
-    except Exception:
+    except (OSError, ValueError):
+        # No temp directory to hold the worklist path, or a start path that resolves to nothing: the liveness cannot be built, and None keeps every report visible.
         return None
     return lambda owner: S.session_liveness(worklist, owner)[0] == "live"
 

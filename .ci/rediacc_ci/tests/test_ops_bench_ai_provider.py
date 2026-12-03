@@ -588,7 +588,7 @@ def test_the_agent_seed_script_exists_where_the_child_runs_it():
 
 def test_an_unset_credential_skips_with_a_warning_and_no_child(tmp_path, monkeypatch):
     """Review dc7dbaf9.1/.2: the documented warning is printed and no child runs."""
-    warnings = []
+    warnings: list[str] = []
     monkeypatch.setattr(sut.log, "warn", warnings.append)
     child = FakeChild()
     env = {"PATH": "/usr/bin", "RDC_DEV": "1", "BENCH_STORE_RECOVERY_CODE": CODE}

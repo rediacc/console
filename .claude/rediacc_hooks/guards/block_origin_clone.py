@@ -447,7 +447,7 @@ def _rewrite(source, before_verb, env=None):
             continue
         prefix = found.group(2)
         if word.startswith("--config-env"):
-            prefix = (env or {}).get(prefix, os.environ.get(prefix))
+            prefix = (env or {}).get(prefix, dict(os.environ).get(prefix))
             if prefix is None:
                 continue
         rules.append((found.group(1), prefix))

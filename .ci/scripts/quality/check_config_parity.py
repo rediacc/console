@@ -190,7 +190,7 @@ def judge(
                 % (where, target, key, BLOCKER)
             )
             continue
-        pair = (target, key)
+        pair = (str(target), str(key))
         if pair in seen:
             findings.append("P2 %s (%s %s) is listed twice" % (where, target, key))
             continue

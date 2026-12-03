@@ -4,11 +4,12 @@ import base64
 import json
 import os
 import subprocess
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from rediacc_ci.ops import bench_ai_provider, bench_store, login_bench
+from rediacc_ci.well_known import BENCH_ORIGIN
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -46,9 +47,12 @@ class FakeAccount:
         self.create_status = create_status
         self.requests: list[tuple[str, str, dict | None]] = []
         self.cookies = {"access_token": "at-xyz", "refresh_token": "rt-xyz"}
+        self.post_status: int | None = None
 
     def post(self, route, body=None):
         self.requests.append(("POST", route, body))
+        if self.post_status is not None:
+            return self.post_status, {}
         if route == "login":
             return 200, ({"requiresTwoFactor": True, "challengeToken": "ch"} if self.totp else {})
         if route == "2fa/verify":
@@ -259,14 +263,14 @@ def test_node_unwrap_raises_on_a_present_but_corrupt_wrapped_key():
 def test_opens_raises_on_a_refusal_that_is_not_no_slot(status):
     """Review b3d576e4.3: only a 404 reads as 'does not open'; a 403 must not lead provision to overwrite the code."""
     account = FakeAccount()
-    account.post = lambda *_a: (status, {})
+    account.post_status = status
     with pytest.raises(login_bench.LoginError):
         bench_store.opens(account, OPERATOR_STORE, CODE, lambda _m, _c: True)
 
 
 def test_opens_reads_a_404_as_does_not_open():
     account = FakeAccount()
-    account.post = lambda *_a: (404, {})
+    account.post_status = 404
     assert bench_store.opens(account, OPERATOR_STORE, CODE, lambda _m, _c: True) is False
 
 
@@ -369,7 +373,7 @@ def test_status_checks_with_the_probe_answer_and_adds_no_recovery_use(tmp_path, 
     assert rc == 0
     assert [c[0] for c in fixture_child.calls] == ["check"]
     _mode, origin, store, material, code = fixture_child.calls[0]
-    assert origin == "https://bench-eu.rediacc.cloud"
+    assert origin == BENCH_ORIGIN
     assert store == NEW_STORE
     assert material["wrappedCek"] == "x"
     assert code == CODE
@@ -491,7 +495,7 @@ def test_a_malformed_config_entry_is_named_in_the_report(capsys):
 def test_run_fixture_keeps_the_code_to_the_reseed_and_the_token_on_stdin(
     monkeypatch, mode, code_bound
 ):
-    seen = {}
+    seen: dict[str, Any] = {}
 
     def fake_run(argv, **kw):
         seen.update(kw, argv=argv)
@@ -500,7 +504,7 @@ def test_run_fixture_keeps_the_code_to_the_reseed_and_the_token_on_stdin(
     monkeypatch.setattr(bench_store.subprocess, "run", fake_run)
     material = {"token": "cfg-token-secret", "wrappedCek": "x"}
     answer = REAL_RUN_FIXTURE(
-        mode, "https://bench-eu.rediacc.cloud", NEW_STORE, material, CODE, {**ENV, "PATH": "/bin"}
+        mode, BENCH_ORIGIN, NEW_STORE, material, CODE, {**ENV, "PATH": "/bin"}
     )
     assert answer == {"current": 5, "configs": []}
     assert seen["argv"][-1].endswith("bench-store-fixture.ts")
@@ -519,7 +523,7 @@ def test_run_fixture_raises_on_a_failed_child(monkeypatch):
         ),
     )
     with pytest.raises(login_bench.LoginError, match="exit 1"):
-        REAL_RUN_FIXTURE("check", "https://bench-eu.rediacc.cloud", NEW_STORE, {}, CODE, ENV)
+        REAL_RUN_FIXTURE("check", BENCH_ORIGIN, NEW_STORE, {}, CODE, ENV)
 
 
 def test_totp_off_is_refused_with_the_login_remedy(tmp_path):

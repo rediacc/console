@@ -686,11 +686,12 @@ def backfill_main(argv: list[str]) -> int:
     elif rest:
         print("%s: usage: --backfill [--dry-run] [--limit N]" % SELF, file=sys.stderr)
         return 2
-    writer = None
+    writer: tuple[str, float] | None = None
     if not dry:
-        writer = _backfill_writer()
-        if isinstance(writer, int):
-            return writer
+        granted = _backfill_writer()
+        if isinstance(granted, int):
+            return granted
+        writer = granted
     runs = list_stable_runs(limit)
     if runs is None:
         print(

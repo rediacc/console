@@ -533,7 +533,12 @@ def test_a_later_repo_failing_after_a_commit_is_stuck_and_never_restored(tmp_pat
     doc["repos"].append({"repo": "sub", "paths": ["x"], "added": [], "draft": draft})
     SP.report_path(tmp_path).write_text(json.dumps(doc))
     calls = []
-    res = SP.commit_report(tmp_path, runner=lambda _r, a: calls.append(a) or (0, ""))
+
+    def runner(_r, a):
+        calls.append(a)
+        return (0, "")
+
+    res = SP.commit_report(tmp_path, runner=runner)
     assert res["state"] == "stuck", res
     assert [c["repo"] for c in res["commits"]] == ["sub"]
     assert calls == []

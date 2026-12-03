@@ -195,7 +195,12 @@ def test_a_log_read_failure_mid_loop_exits_two_and_writes_nothing(seams, monkeyp
 def test_a_real_run_with_no_aws_cli_is_refused_before_anything_is_read(seams, monkeypatch) -> None:
     """f824edf2.2: --backfill returned before main's awscli.require()."""
     read: list[int] = []
-    monkeypatch.setattr(port, "list_stable_runs", lambda _limit: read.append(1) or list(RUNS))
+
+    def listed(_limit):
+        read.append(1)
+        return list(RUNS)
+
+    monkeypatch.setattr(port, "list_stable_runs", listed)
 
     def missing(*_a, **_k):
         raise port.common.RefusalError("no aws CLI")

@@ -2623,7 +2623,7 @@ def test_a_bench_deploy_with_its_identity_key_bound_uploads_it_with_the_version(
         root,
         ("--target", "bench"),
         EXECUTOR_IDENTITY_KEY_BENCH_EU="pkcs8-b64",
-        **BENCH_PROFILE_ENV,
+        REDIACC_BWS_PROFILES=BENCH_PROFILE_ENV["REDIACC_BWS_PROFILES"],
     )
     assert proc.returncode == 0, proc.stderr
     deploy = [line for line in calls.splitlines() if "\twrangler\tdeploy\t" in line]

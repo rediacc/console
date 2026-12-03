@@ -23,6 +23,7 @@ import pathlib
 import re
 import secrets
 import subprocess
+from typing import Any
 
 import wl_core as C
 
@@ -385,7 +386,7 @@ def parse_survey(text) -> tuple[list[dict] | None, set[str]]:
     runs = [rows for heading, rows in cluster_rows(body) if STARTABLE_HEAD_RE.match(heading)]
     if not runs:
         return None, sigs
-    clusters = []
+    clusters: list[dict[str, Any]] = []
     seen: set[str] = set()
     for cid, head in (row for rows in runs for row in rows):
         if cid in seen:

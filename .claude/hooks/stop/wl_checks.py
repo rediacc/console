@@ -121,8 +121,9 @@ def wake_arm_minutes(unfired, now=None):
         whens = [str(w) for w in (arm.get("when") or [])]
         if not whens or not all(w.startswith("NOT-BEFORE:") for w in whens):
             return None
-        instants = [WA.parse_instant(w.partition(":")[2]) for w in whens]
-        if any(i is None for i in instants):
+        parsed = [WA.parse_instant(w.partition(":")[2]) for w in whens]
+        instants = [i for i in parsed if i is not None]
+        if len(instants) != len(parsed):
             return None
         firing.append(max(instants))
     if not firing:

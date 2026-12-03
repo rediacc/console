@@ -1913,9 +1913,10 @@ class Housekeeping:
         children = manifest.get("manifests")
         if isinstance(children, list):
             digests = [c.get("digest") for c in children if isinstance(c, dict)]
-            if any(not isinstance(d, str) or not d for d in digests):
+            named = [d for d in digests if isinstance(d, str) and d]
+            if len(named) != len(digests):
                 return None
-            return digests
+            return named
         if "config" in manifest or "layers" in manifest:
             return []
         return None

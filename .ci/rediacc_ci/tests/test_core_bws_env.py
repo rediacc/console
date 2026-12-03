@@ -917,9 +917,12 @@ class Env:
         monkeypatch.setattr(bws_env, "with_token", lambda _e=None: dict(os.environ))
         monkeypatch.setattr(bws_env, "binary", lambda _e=None: "/bin/true")
         monkeypatch.setattr(bws_env, "listing", self.listing)
-        monkeypatch.setattr(
-            bws_env, "refresh_map", lambda bws, _env: self.refreshed.append(bws) or 0
-        )
+
+        def refresh(bws, _env) -> int:
+            self.refreshed.append(bws)
+            return 0
+
+        monkeypatch.setattr(bws_env, "refresh_map", refresh)
 
     def listing(self, *_a, **_k) -> list[dict]:
         """The store before a write, and the created entry after one."""

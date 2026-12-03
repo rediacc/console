@@ -17,8 +17,10 @@ import tempfile
 import _hookpath
 
 from rediacc_hooks.guards import _edit_suite
+from rediacc_hooks.wellknown import CF_API_BASE
 
 _ = _hookpath
+CF = CF_API_BASE
 WORLD = pathlib.Path(tempfile.mkdtemp(prefix="test-cf-create-"))
 atexit.register(shutil.rmtree, str(WORLD), True)
 
@@ -59,34 +61,18 @@ D1 = 'def go(run):\n    run("npx wrangler d1 create drill-db-1")\n'
 BUCKET = "run: npx wrangler r2 bucket create drill-bucket-1\n"
 QUEUE = "wrangler queues create drill-queue-1\n"
 ARGV = 'argv = [*wrangler.ARGV, "r2", "bucket", "create", name]\n'
-API = (
-    "import requests\n"
-    'requests.post("https://api.cloudflare.com/client/v4/accounts/%s/d1/database", json={})\n'
-)
-API_CURL = "curl -X POST https://api.cloudflare.com/client/v4/accounts/$ACCT/r2/buckets -d '{}'\n"
-API_READ = (
-    "import requests\n"
-    'requests.get("https://api.cloudflare.com/client/v4/accounts/%s/d1/database")\n'
-)
-API_QUERY = (
-    "import requests\n"
-    'requests.post(f"https://api.cloudflare.com/client/v4/accounts/{a}/d1/database/{db}/query")\n'
-)
-API_OBJECT = "curl -X PUT https://api.cloudflare.com/client/v4/accounts/$A/r2/buckets/b/objects/k\n"
-API_WORKER = "curl -X PUT https://api.cloudflare.com/client/v4/accounts/$A/workers/scripts/lab-w\n"
+API = 'import requests\nrequests.post("' + CF + '/accounts/%s/d1/database", json={})\n'
+API_CURL = "curl -X POST " + CF + "/accounts/$ACCT/r2/buckets -d '{}'\n"
+API_READ = 'import requests\nrequests.get("' + CF + '/accounts/%s/d1/database")\n'
+API_QUERY = 'import requests\nrequests.post(f"' + CF + '/accounts/{a}/d1/database/{db}/query")\n'
+API_OBJECT = "curl -X PUT " + CF + "/accounts/$A/r2/buckets/b/objects/k\n"
+API_WORKER = "curl -X PUT " + CF + "/accounts/$A/workers/scripts/lab-w\n"
 # Review 0c5146da.2: the argv list one word per line, as ruff and biome lay a long one out.
 ARGV_LINES = 'argv = [\n    *wrangler.ARGV,\n    "d1",\n    "create",\n    name,\n]\n'
 # Review 0c5146da.3: the generic request call and curl's long option.
-API_REQUEST = (
-    "import requests\n"
-    'requests.request("POST", f"https://api.cloudflare.com/client/v4/accounts/{a}/queues")\n'
-)
-API_LONG = (
-    'curl --request POST "https://api.cloudflare.com/client/v4/accounts/$A/storage/kv/namespaces"\n'
-)
-API_LONG_GET = (
-    'curl --request GET "https://api.cloudflare.com/client/v4/accounts/$A/storage/kv/namespaces"\n'
-)
+API_REQUEST = 'import requests\nrequests.request("POST", f"' + CF + '/accounts/{a}/queues")\n'
+API_LONG = 'curl --request POST "' + CF + '/accounts/$A/storage/kv/namespaces"\n'
+API_LONG_GET = 'curl --request GET "' + CF + '/accounts/$A/storage/kv/namespaces"\n'
 
 CASES = [
     # --- refused ---
