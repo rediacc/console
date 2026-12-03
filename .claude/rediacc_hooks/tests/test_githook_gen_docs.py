@@ -99,7 +99,7 @@ def _node() -> str:
 
 def _gen(repo: pathlib.Path, *argv: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [_node(), str(repo / GEN), *argv],
+        [_node(), *_resolve_flags(repo), str(repo / GEN), *argv],
         cwd=repo,
         capture_output=True,
         text=True,
@@ -109,11 +109,17 @@ def _gen(repo: pathlib.Path, *argv: str) -> subprocess.CompletedProcess:
     )
 
 
+def _resolve_flags(repo: pathlib.Path) -> list[str]:
+    """`--import` of the resolve hook the commit hook passes (githooks.GEN_RESOLVE), when the fixture holds it."""
+    path = repo / "scripts" / "lib" / "node-ts-resolve.mjs"
+    return ["--import", str(path)] if path.exists() else []
+
+
 def _closure(root: pathlib.Path) -> list[str]:
     """The generator and its relative imports, from the WORKING TREE (the overlay is what is under test)."""
     hooks = _load("githooks_for_closure", REPO_ROOT / HOOKS_REL / "githooks.py")
     seen: list[str] = []
-    queue = [GEN]
+    queue = [GEN] + [hooks.GEN_RESOLVE] * (root / hooks.GEN_RESOLVE).is_file()
     while queue:
         rel = queue.pop()
         if rel in seen:

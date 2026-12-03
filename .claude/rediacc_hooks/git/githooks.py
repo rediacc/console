@@ -1139,6 +1139,8 @@ def backup_receipt_refusal(repo: str, lines: list[list[str]]) -> str:
 # UNKNOWN IS A REFUSAL. A missing `node`, a timeout or a generator that cannot run is reported as UNCHECKED and refused with the fix; `shim()`'s fail-open on a git error never sees them. There is no escape hatch of its own: the one override is `COMMIT_POLICY_OK=1`, the operator's, shared by every hook here.
 
 GEN_ENTRY = "scripts/gen/gen-docs.ts"
+# Loaded with `node --import` before GEN_ENTRY: it maps a relative `.js` specifier that does not resolve onto the `.ts` source beside it, the spelling packages/shared (NodeNext) requires, so a provider may read a shared source file (the plan-limit table, 2026-12-03). The closure follows such a specifier to its `.ts` file.
+GEN_RESOLVE = "scripts/lib/node-ts-resolve.mjs"
 GEN_FIX = "npx tsx scripts/gen/gen-docs.ts --write"
 _IMPORT_RE = re.compile(r"""(?:from|import)\s*\(?\s*['"](\.[^'"\n]+)['"]""")
 _DRIFT_RE = re.compile(r"^DRIFT (\S+)", re.MULTILINE)
@@ -1168,6 +1170,9 @@ def generator_closure(repo: str) -> list[str]:
     """
     seen: list[str] = []
     queue = [GEN_ENTRY]
+    resolve_hook = _index_text(repo, GEN_RESOLVE) is not None
+    if resolve_hook:
+        queue.append(GEN_RESOLVE)
     while queue:
         rel = queue.pop()
         if rel in seen:
@@ -1177,6 +1182,21 @@ def generator_closure(repo: str) -> list[str]:
             raise UncheckedError("%s is not in the commit's index" % rel)
         seen.append(rel)
         for match in _IMPORT_RE.finditer(text):
+            spec_ts = posixpath.normpath(
+                posixpath.join(posixpath.dirname(rel), match.group(1).removesuffix(".js") + ".ts")
+            )
+            if (
+                match.group(1).endswith(".js")
+                and resolve_hook
+                and _index_text(
+                    repo, posixpath.normpath(posixpath.join(posixpath.dirname(rel), match.group(1)))
+                )
+                is None
+                and _index_text(repo, spec_ts) is not None
+            ):
+                # The resolve hook (GEN_RESOLVE) maps this specifier onto its `.ts` source at run time.
+                queue.append(spec_ts)
+                continue
             if match.group(1).endswith(".js"):
                 # Plain node strips types but never maps a `.js` specifier onto a `.ts` file, so this import would die as ERR_MODULE_NOT_FOUND inside the selector. Named here instead.
                 raise UncheckedError(
@@ -1195,6 +1215,12 @@ def generator_closure(repo: str) -> list[str]:
                 )
             queue.append(hit)
     return sorted(seen)
+
+
+def _resolve_flags(root: str) -> list[str]:
+    """`--import <GEN_RESOLVE>` when the checked-out tree under `root` carries the resolve hook, else nothing (an older committed tree)."""
+    path = os.path.join(root, GEN_RESOLVE)
+    return ["--import", path] if os.path.exists(path) else []
 
 
 def _git_path(repo: str, name: str) -> str:
@@ -1339,7 +1365,12 @@ def gen_docs_pre_commit() -> int:
         env = _gen_env(repo, scratch)
         shutil.rmtree(sel, ignore_errors=True)
         _run(["git", "checkout-index", "-f", "--prefix=%s/" % sel, "--", *closure], repo, env)
-        proc = _run([node, os.path.join(sel, GEN_ENTRY), "--affected"], repo, env, SELECT_TIMEOUT)
+        proc = _run(
+            [node, *_resolve_flags(sel), os.path.join(sel, GEN_ENTRY), "--affected"],
+            repo,
+            env,
+            SELECT_TIMEOUT,
+        )
         if proc.returncode != 0:
             why = "`gen-docs.ts --affected` exited %d: %s" % (
                 proc.returncode,
@@ -1419,7 +1450,12 @@ def _gen_docs_verify(node, repo, git_dir, tree, env, verdict):
     tree_env = dict(env, GIT_DIR=git_dir, GIT_WORK_TREE=tree)
     runs: list[list[str]] = [[]] + ([["--check-inputs"]] if verdict["machinery"] else [])
     for extra in runs:
-        proc = _run([node, os.path.join(tree, GEN_ENTRY), *extra], tree, tree_env, VERIFY_TIMEOUT)
+        proc = _run(
+            [node, *_resolve_flags(tree), os.path.join(tree, GEN_ENTRY), *extra],
+            tree,
+            tree_env,
+            VERIFY_TIMEOUT,
+        )
         if proc.returncode == 0:
             continue
         if extra or not _DRIFT_RE.findall(proc.stderr):
