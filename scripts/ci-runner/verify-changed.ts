@@ -10,32 +10,43 @@
  *
  * THE CHANGE SET. In a lease (the git dir differs from the common dir) it is the merge-base of HEAD with the main checkout's HEAD against the working tree, so the lease's own commits count. In the main checkout it is the working tree against HEAD plus untracked files. `--base <ref>` overrides the base in both.
  */
-import { spawnSync } from 'node:child_process';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { isEntryPoint } from '../lib/entry-point.js';
-import { CACHE_DIR, cacheFile } from './typecheck-incremental';
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { isEntryPoint } from "../lib/entry-point.js";
+import { CACHE_DIR, cacheFile } from "./typecheck-incremental";
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const REPO_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+  "..",
+);
 
 /** Packages whose tests run under their own vitest config (the root config refuses to run). */
-const VITEST_PACKAGES = ['packages/cli', 'packages/shared', 'packages/provisioning'] as const;
+const VITEST_PACKAGES = [
+  "packages/cli",
+  "packages/shared",
+  "packages/provisioning",
+] as const;
 
 /** Project roots a changed file can belong to, with the tsconfig that judges it. */
 const PROJECTS: readonly { dir: string; config: string }[] = [
-  { dir: 'packages/cli', config: 'packages/cli/tsconfig.test.json' },
-  { dir: 'packages/shared', config: 'packages/shared/tsconfig.test.json' },
-  { dir: 'packages/provisioning', config: 'packages/provisioning/tsconfig.test.json' },
-  { dir: 'packages/e2e-tests', config: 'packages/e2e-tests/tsconfig.json' },
-  { dir: 'private/account', config: 'private/account/tsconfig.json' },
-  { dir: 'scripts', config: 'scripts/tsconfig.json' },
+  { dir: "packages/cli", config: "packages/cli/tsconfig.test.json" },
+  { dir: "packages/shared", config: "packages/shared/tsconfig.test.json" },
+  {
+    dir: "packages/provisioning",
+    config: "packages/provisioning/tsconfig.test.json",
+  },
+  { dir: "packages/e2e-tests", config: "packages/e2e-tests/tsconfig.json" },
+  { dir: "private/account", config: "private/account/tsconfig.json" },
+  { dir: "scripts", config: "scripts/tsconfig.json" },
 ];
 
 export type Step =
-  | { kind: 'vitest'; label: string; cwd: string; args: string[] }
-  | { kind: 'pytest'; label: string }
-  | { kind: 'typecheck'; label: string; config: string };
+  | { kind: "vitest"; label: string; cwd: string; args: string[] }
+  | { kind: "pytest"; label: string }
+  | { kind: "typecheck"; label: string; config: string };
 
 const TS_RE = /\.(ts|tsx|mts)$/;
 const TEST_RE = /\.test\.(ts|tsx)$/;
@@ -47,10 +58,15 @@ function projectOf(file: string): { dir: string; config: string } | undefined {
 }
 
 /** The sibling test of a source file, when one exists on disk. */
-export function siblingTest(file: string, exists: (p: string) => boolean): string | undefined {
+export function siblingTest(
+  file: string,
+  exists: (p: string) => boolean,
+): string | undefined {
   const dir = path.posix.dirname(file);
-  const base = path.posix.basename(file).replace(TS_RE, '');
-  return [`${dir}/__tests__/${base}.test.ts`, `${dir}/${base}.test.ts`].find(exists);
+  const base = path.posix.basename(file).replace(TS_RE, "");
+  return [`${dir}/__tests__/${base}.test.ts`, `${dir}/${base}.test.ts`].find(
+    exists,
+  );
 }
 
 function put(map: Map<string, Set<string>>, key: string, value: string): void {
@@ -58,16 +74,20 @@ function put(map: Map<string, Set<string>>, key: string, value: string): void {
 }
 
 /** The plan for a change set: vitest steps per package, one pytest step when a `.py` changed, one typecheck per touched project. */
-export function planSteps(changed: readonly string[], exists: (p: string) => boolean): Step[] {
+export function planSteps(
+  changed: readonly string[],
+  exists: (p: string) => boolean,
+): Step[] {
   const steps: Step[] = [];
   const direct = new Map<string, Set<string>>();
   const related = new Map<string, Set<string>>();
   const touched = new Set<string>();
   let anyPy = false;
   for (const file of [...changed].sort((a, b) => a.localeCompare(b))) {
-    if (file.endsWith('.py')) anyPy = true;
+    if (file.endsWith(".py")) anyPy = true;
     const project = projectOf(file);
-    if (project && (TS_RE.test(file) || PROJECT_CONFIG_RE.test(file))) touched.add(project.config);
+    if (project && (TS_RE.test(file) || PROJECT_CONFIG_RE.test(file)))
+      touched.add(project.config);
     const pkg = VITEST_PACKAGES.find((p) => file.startsWith(`${p}/`));
     if (!pkg || !TS_RE.test(file) || !exists(file)) continue;
     const rel = (f: string): string => f.slice(pkg.length + 1);
@@ -81,42 +101,52 @@ export function planSteps(changed: readonly string[], exists: (p: string) => boo
   }
   for (const [pkg, files] of direct)
     steps.push({
-      kind: 'vitest',
-      label: `vitest ${pkg} (${[...files].join(' ')})`,
+      kind: "vitest",
+      label: `vitest ${pkg} (${[...files].join(" ")})`,
       cwd: pkg,
-      args: ['vitest', 'run', '--reporter=dot', ...files],
+      args: ["vitest", "run", "--reporter=dot", ...files],
     });
   for (const [pkg, files] of related)
     steps.push({
-      kind: 'vitest',
-      label: `vitest related ${pkg} (${[...files].join(' ')})`,
+      kind: "vitest",
+      label: `vitest related ${pkg} (${[...files].join(" ")})`,
       cwd: pkg,
-      args: ['vitest', 'related', '--run', '--passWithNoTests', '--reporter=dot', ...files],
+      args: [
+        "vitest",
+        "related",
+        "--run",
+        "--passWithNoTests",
+        "--reporter=dot",
+        ...files,
+      ],
     });
-  if (anyPy) steps.push({ kind: 'pytest', label: 'pytest (pytest_impact selection)' });
+  if (anyPy)
+    steps.push({ kind: "pytest", label: "pytest (pytest_impact selection)" });
   for (const config of [...touched].sort((a, b) => a.localeCompare(b)))
-    steps.push({ kind: 'typecheck', label: `typecheck ${config}`, config });
+    steps.push({ kind: "typecheck", label: `typecheck ${config}`, config });
   return steps;
 }
 
 function gitIn(root: string, args: string[]): string {
-  const r = spawnSync('git', args, {
+  const r = spawnSync("git", args, {
     cwd: root,
-    encoding: 'utf8',
+    encoding: "utf8",
     maxBuffer: 256 * 1024 * 1024,
   });
   if (r.status !== 0)
-    throw new Error(`git ${args.join(' ')}: ${r.error?.message ?? r.stderr.trim()}`);
+    throw new Error(
+      `git ${args.join(" ")}: ${r.error?.message ?? r.stderr.trim()}`,
+    );
   return r.stdout;
 }
 
-const lines = (s: string): string[] => s.split('\n').filter(Boolean);
+const lines = (s: string): string[] => s.split("\n").filter(Boolean);
 
 /** The paths of the gitlinks (submodules) the checkout records, from the index. */
 function gitlinkPaths(root: string): string[] {
-  return lines(gitIn(root, ['ls-files', '--stage']))
-    .filter((l) => l.startsWith('160000 '))
-    .map((l) => l.slice(l.indexOf('\t') + 1));
+  return lines(gitIn(root, ["ls-files", "--stage"]))
+    .filter((l) => l.startsWith("160000 "))
+    .map((l) => l.slice(l.indexOf("\t") + 1));
 }
 
 /**
@@ -125,39 +155,79 @@ function gitlinkPaths(root: string): string[] {
  */
 function submoduleChanges(root: string, from: string, sub: string): string[] {
   const subRoot = path.join(root, sub);
-  if (!fs.existsSync(path.join(subRoot, '.git'))) return [];
-  let pinned = 'HEAD';
+  if (!fs.existsSync(path.join(subRoot, ".git"))) return [];
+  let pinned = "HEAD";
   try {
-    const sha = gitIn(root, ['rev-parse', `${from}:${sub}`]).trim();
-    gitIn(subRoot, ['cat-file', '-e', `${sha}^{commit}`]);
+    const sha = gitIn(root, ["rev-parse", `${from}:${sub}`]).trim();
+    gitIn(subRoot, ["cat-file", "-e", `${sha}^{commit}`]);
     pinned = sha;
   } catch {
     // The base has no gitlink here (a new submodule) or the object is absent: HEAD is the best base left.
   }
-  const out = new Set(lines(gitIn(subRoot, ['diff', '--name-only', '--diff-filter=d', pinned])));
-  for (const f of lines(gitIn(subRoot, ['ls-files', '--others', '--exclude-standard']))) out.add(f);
+  const out = new Set(
+    lines(gitIn(subRoot, ["diff", "--name-only", "--diff-filter=d", pinned])),
+  );
+  for (const f of lines(
+    gitIn(subRoot, ["ls-files", "--others", "--exclude-standard"]),
+  ))
+    out.add(f);
   return [...out].map((f) => `${sub}/${f}`);
 }
 
+/**
+ * The commit a lease was cut at, from its record (`<common>/rediacc-worktrees/<id>.json`, `base["."]`), or '' when there is none.
+ * The main checkout's HEAD is no base: once it is rebased or reset it shares only an old ancestor with the lease, and every file changed since then reads as the lease's own change.
+ */
+function leaseBase(common: string, root: string): string {
+  try {
+    const file = path.join(
+      common,
+      "rediacc-worktrees",
+      `${path.basename(root)}.json`,
+    );
+    const base = (
+      JSON.parse(fs.readFileSync(file, "utf8")) as {
+        base?: Record<string, string>;
+      }
+    ).base?.["."];
+    return typeof base === "string" && /^[0-9a-f]{40}$/.test(base) ? base : "";
+  } catch {
+    return "";
+  }
+}
+
 /** The changed paths of the lease or the working tree, deleted files left out; a submodule gitlink is expanded into the files changed inside it. */
-export function changedFiles(base?: string, root: string = REPO_ROOT): string[] {
+export function changedFiles(
+  base?: string,
+  root: string = REPO_ROOT,
+): string[] {
   const git = (args: string[]): string => gitIn(root, args);
   const inLease =
-    git(['rev-parse', '--git-dir']).trim() !== git(['rev-parse', '--git-common-dir']).trim();
+    git(["rev-parse", "--git-dir"]).trim() !==
+    git(["rev-parse", "--git-common-dir"]).trim();
   let from = base;
   if (!from && inLease) {
-    // the main checkout is the parent of the common git dir
-    const main = path.dirname(path.resolve(root, git(['rev-parse', '--git-common-dir']).trim()));
-    // A failed read must stop the run: a silent fall back to HEAD would drop the lease's own commits from the change set.
-    const tip = git(['-C', main, 'rev-parse', 'HEAD']).trim();
-    from = git(['merge-base', 'HEAD', tip]).trim();
+    const common = path.resolve(
+      root,
+      git(["rev-parse", "--git-common-dir"]).trim(),
+    );
+    from = leaseBase(common, root);
+    if (!from) {
+      // No lease record: the main checkout is the parent of the common git dir.
+      // A failed read must stop the run: a silent fall back to HEAD would drop the lease's own commits from the change set.
+      const tip = git(["-C", path.dirname(common), "rev-parse", "HEAD"]).trim();
+      from = git(["merge-base", "HEAD", tip]).trim();
+    }
   }
-  const set = new Set(lines(git(['diff', '--name-only', '--diff-filter=d', from ?? 'HEAD'])));
-  for (const f of lines(git(['ls-files', '--others', '--exclude-standard']))) set.add(f);
+  const set = new Set(
+    lines(git(["diff", "--name-only", "--diff-filter=d", from ?? "HEAD"])),
+  );
+  for (const f of lines(git(["ls-files", "--others", "--exclude-standard"])))
+    set.add(f);
   // A gitlink path carries no file a step can map: replace it with what changed inside the submodule.
   for (const sub of gitlinkPaths(root)) {
     set.delete(sub);
-    for (const f of submoduleChanges(root, from ?? 'HEAD', sub)) set.add(f);
+    for (const f of submoduleChanges(root, from ?? "HEAD", sub)) set.add(f);
   }
   return [...set].sort((a, b) => a.localeCompare(b));
 }
@@ -172,7 +242,7 @@ interface Result {
 }
 
 /** The closing line and exit code: OK only when every step ran and passed; a skipped step makes it PARTIAL, never OK. */
-export function summarize(results: readonly Pick<Result, 'rc' | 'skipped'>[]): {
+export function summarize(results: readonly Pick<Result, "rc" | "skipped">[]): {
   line: string;
   rc: number;
 } {
@@ -184,73 +254,110 @@ export function summarize(results: readonly Pick<Result, 'rc' | 'skipped'>[]): {
       line: `verify: PARTIAL (${skipped} step(s) skipped, nothing ran for them; name their own acceptance check)`,
       rc: 0,
     };
-  return { line: 'verify: OK', rc: 0 };
+  return { line: "verify: OK", rc: 0 };
 }
 
-function run(cmd: string, args: string[], cwd: string, env?: NodeJS.ProcessEnv): number {
-  const r = spawnSync(cmd, args, { cwd, stdio: 'inherit', env: { ...process.env, ...env } });
+function run(
+  cmd: string,
+  args: string[],
+  cwd: string,
+  env?: NodeJS.ProcessEnv,
+): number {
+  const r = spawnSync(cmd, args, {
+    cwd,
+    stdio: "inherit",
+    env: { ...process.env, ...env },
+  });
   return r.status ?? 1;
 }
 
-function runPytest(base?: string): Omit<Result, 'label' | 'ms'> {
-  const env = { ...process.env, PYTHONPATH: '.ci' };
-  const args = ['-m', 'rediacc_ci.pytest_impact', '--json', ...(base ? ['--base', base] : [])];
-  const sel = spawnSync('python3', args, { cwd: REPO_ROOT, encoding: 'utf8', env });
+function runPytest(base?: string): Omit<Result, "label" | "ms"> {
+  const env = { ...process.env, PYTHONPATH: ".ci" };
+  const args = [
+    "-m",
+    "rediacc_ci.pytest_impact",
+    "--json",
+    ...(base ? ["--base", base] : []),
+  ];
+  const sel = spawnSync("python3", args, {
+    cwd: REPO_ROOT,
+    encoding: "utf8",
+    env,
+  });
   if (sel.status !== 0) {
     process.stderr.write(sel.stderr);
-    return { rc: sel.status ?? 1, note: 'selector failed' };
+    return { rc: sel.status ?? 1, note: "selector failed" };
   }
-  const out = JSON.parse(sel.stdout) as { pytestScope: string; reason: string; files: string[] };
-  if (out.pytestScope === 'full')
+  const out = JSON.parse(sel.stdout) as {
+    pytestScope: string;
+    reason: string;
+    files: string[];
+  };
+  if (out.pytestScope === "full")
     return {
       rc: 0,
       skipped: true,
       note: `SKIPPED: selector says FULL (${out.reason}); CI runs the whole suite`,
     };
-  if (out.files.length === 0) return { rc: 0, note: 'no test file selected' };
-  const rc = run('python3', ['-m', 'pytest', '-q', ...out.files], REPO_ROOT, { PYTHONPATH: '.ci' });
+  if (out.files.length === 0) return { rc: 0, note: "no test file selected" };
+  const rc = run("python3", ["-m", "pytest", "-q", ...out.files], REPO_ROOT, {
+    PYTHONPATH: ".ci",
+  });
   return { rc, note: `${out.files.length} file(s)` };
 }
 
-function execute(step: Step, base?: string): Omit<Result, 'label' | 'ms'> {
-  if (step.kind === 'vitest') return { rc: run('npx', step.args, path.join(REPO_ROOT, step.cwd)) };
-  if (step.kind === 'pytest') return runPytest(base);
+function execute(step: Step, base?: string): Omit<Result, "label" | "ms"> {
+  if (step.kind === "vitest")
+    return { rc: run("npx", step.args, path.join(REPO_ROOT, step.cwd)) };
+  if (step.kind === "pytest") return runPytest(base);
   fs.mkdirSync(CACHE_DIR, { recursive: true });
   const info = cacheFile(step.config);
   return {
     rc: run(
-      'npx',
-      ['tsc', '--noEmit', '--incremental', '--tsBuildInfoFile', info, '-p', step.config],
-      REPO_ROOT
+      "npx",
+      [
+        "tsc",
+        "--noEmit",
+        "--incremental",
+        "--tsBuildInfoFile",
+        info,
+        "-p",
+        step.config,
+      ],
+      REPO_ROOT,
     ),
   };
 }
 
 export function main(argv: string[]): number {
-  if (!argv.includes('--changed')) {
+  if (!argv.includes("--changed")) {
     process.stderr.write(
-      'usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--dry-run]\n'
+      "usage: npx tsx scripts/ci-runner/verify-changed.ts --changed [--base <ref>] [--dry-run]\n",
     );
     return 2;
   }
-  const bi = argv.indexOf('--base');
+  const bi = argv.indexOf("--base");
   const base = bi >= 0 ? argv[bi + 1] : undefined;
   if (bi >= 0 && !base) {
-    process.stderr.write('--base needs a ref\n');
+    process.stderr.write("--base needs a ref\n");
     return 2;
   }
   const changed = changedFiles(base);
-  const steps = planSteps(changed, (p) => fs.existsSync(path.join(REPO_ROOT, p)));
-  process.stdout.write(`verify: ${changed.length} changed file(s), ${steps.length} step(s)\n`);
+  const steps = planSteps(changed, (p) =>
+    fs.existsSync(path.join(REPO_ROOT, p)),
+  );
+  process.stdout.write(
+    `verify: ${changed.length} changed file(s), ${steps.length} step(s)\n`,
+  );
   for (const f of changed) process.stdout.write(`  changed ${f}\n`);
   // An OK over zero steps would read as a verified unit while nothing ran.
   if (steps.length === 0) {
     process.stderr.write(
-      `verify: VACUOUS: ${changed.length === 0 ? 'no changed file' : 'no step maps to the changed files'}, so nothing would be verified; name the unit's own acceptance check instead.\n`
+      `verify: VACUOUS: ${changed.length === 0 ? "no changed file" : "no step maps to the changed files"}, so nothing would be verified; name the unit's own acceptance check instead.\n`,
     );
     return 1;
   }
-  if (argv.includes('--dry-run')) {
+  if (argv.includes("--dry-run")) {
     for (const s of steps) process.stdout.write(`  plan ${s.label}\n`);
     return 0;
   }
@@ -262,11 +369,12 @@ export function main(argv: string[]): number {
   }
   for (const r of results)
     process.stdout.write(
-      `verify: rc=${r.rc} ${(r.ms / 1000).toFixed(1)}s ${r.label}${r.note ? ` [${r.note}]` : ''}\n`
+      `verify: rc=${r.rc} ${(r.ms / 1000).toFixed(1)}s ${r.label}${r.note ? ` [${r.note}]` : ""}\n`,
     );
   const sum = summarize(results);
   process.stdout.write(`${sum.line}\n`);
   return sum.rc;
 }
 
-if (isEntryPoint(import.meta.filename)) process.exit(main(process.argv.slice(2)));
+if (isEntryPoint(import.meta.filename))
+  process.exit(main(process.argv.slice(2)));
