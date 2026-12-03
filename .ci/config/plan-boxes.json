@@ -1220,8 +1220,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 14,
-      "done": 6,
+      "open": 13,
+      "done": 7,
       "open_sigs": [
         "035feeb8",
         "147325ef",
@@ -1233,7 +1233,6 @@
         "6b4dac62",
         "8620ba6b",
         "a5f144de",
-        "ccf7067f",
         "dc0d5a64",
         "e0569024",
         "fa8aff73"
@@ -1243,6 +1242,7 @@
         "15e7f071",
         "19c07816",
         "98ce453a",
+        "ccf7067f",
         "f148fd73",
         "f906730f"
       ]
@@ -2969,8 +2969,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 46,
-      "done": 4,
+      "open": 45,
+      "done": 5,
       "open_sigs": [
         "08e91b2d",
         "0a33e7e4",
@@ -2989,7 +2989,6 @@
         "51aa0a83",
         "5e44b118",
         "5eef403b",
-        "6893e9dd",
         "6de900a3",
         "7634c733",
         "789fafd2",
@@ -3022,6 +3021,7 @@
       "done_sigs": [
         "0daa322c",
         "5b2f2f3b",
+        "6893e9dd",
         "b260d1da",
         "eb29af03"
       ]
@@ -3103,26 +3103,27 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 15,
-      "done": 0,
+      "open": 7,
+      "done": 8,
       "open_sigs": [
-        "553d1073",
         "5c31a047",
-        "5e947261",
         "6efbc04b",
         "72d0faa2",
         "80883451",
         "8a1f06e9",
+        "c2d8d9ae",
+        "ff2a0ea6"
+      ],
+      "done_sigs": [
+        "553d1073",
+        "5e947261",
         "98d73a79",
         "b79858f5",
-        "c2d8d9ae",
         "c8c5738c",
         "d6819c63",
         "dd29cb28",
-        "f2a7add8",
-        "ff2a0ea6"
-      ],
-      "done_sigs": []
+        "f2a7add8"
+      ]
     },
     "agent/plans/PLAN-legal-wording-consistency.md": {
       "status": "draft",
@@ -3620,8 +3621,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 13,
-      "done": 24,
+      "open": 12,
+      "done": 25,
       "open_sigs": [
         "0e91f452",
         "1f5fa160",
@@ -3633,7 +3634,6 @@
         "b3422170",
         "b3b58f11",
         "b9074ceb",
-        "d2efe573",
         "d82e9f04",
         "e6458008"
       ],
@@ -3659,6 +3659,7 @@
         "b83673bc",
         "c36a1adc",
         "d19eccab",
+        "d2efe573",
         "d5786c0a",
         "f1bc8774",
         "f9763990"
@@ -5483,11 +5484,10 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 44,
-      "done": 0,
+      "open": 42,
+      "done": 2,
       "open_sigs": [
         "1ba0d96e",
-        "21723513",
         "2af51c39",
         "30930e26",
         "39baf23d",
@@ -5504,7 +5504,6 @@
         "71cfe6c7",
         "73fca03e",
         "7cdf3f27",
-        "87b57466",
         "88f9a591",
         "8d6b8824",
         "91384c8b",
@@ -5531,7 +5530,10 @@
         "fd8bae3d",
         "ff8b25e7"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "21723513",
+        "87b57466"
+      ]
     },
     "agent/plans/PLAN-unify-trap-corpus.md": {
       "status": "compacted",
