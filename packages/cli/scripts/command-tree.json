@@ -6028,6 +6028,12 @@
               "descriptionKey": "commands.vault.enable.optionConfigId",
               "mandatory": false,
               "defaultValue": null
+            },
+            {
+              "flags": "--name <name>",
+              "descriptionKey": "commands.vault.enable.optionName",
+              "mandatory": false,
+              "defaultValue": null
             }
           ],
           "arguments": [],
