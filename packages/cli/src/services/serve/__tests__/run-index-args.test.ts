@@ -46,21 +46,26 @@ async function keys(runId: string) {
   return { cek, scopeKey };
 }
 
+type Failure = [string, { runId: string; state: string; seq: number }];
+
 function begin(
   fetchImpl: typeof fetch,
-  scopeKey: Uint8Array | undefined,
-  args: Parameters<ReturnType<typeof createRunIndex>['begin']>[0]['args']
+  scopeKey: Uint8Array | undefined | (() => Promise<Uint8Array | undefined>),
+  args: Parameters<ReturnType<typeof createRunIndex>['begin']>[0]['args'],
+  failures: Failure[] = []
 ) {
   const index = createRunIndex({
     accountUrl: 'https://account.test',
     executorToken: 't',
     fetchImpl,
+    onFailure: (reason, event) => failures.push([reason, event]),
   });
+  const tailKey = typeof scopeKey === 'function' ? scopeKey : () => Promise.resolve(scopeKey);
   return index.begin({
     principal: PRINCIPAL,
     runId: 'run-a',
     pathKey: 'repo up',
-    ...(scopeKey ? { tailKey: () => Promise.resolve(scopeKey) } : {}),
+    ...(scopeKey ? { tailKey } : {}),
     args,
   });
 }
@@ -120,5 +125,45 @@ describe('run recorder sealed arguments', () => {
     const run = begin(fetchImpl, undefined, { params: { machine: 'm1' } });
     await run.end({ state: 'succeeded', exitCode: 0 });
     expect(posted.every((event) => event.argsSealed === undefined)).toBe(true);
+  });
+
+  it('reports arguments that fail to seal to onFailure and still delivers the event without them (review 0460a1b5.3)', async () => {
+    const { posted, fetchImpl } = capture();
+    const failures: Failure[] = [];
+    const run = begin(
+      fetchImpl,
+      () => Promise.reject(new Error('the key grant is gone')),
+      { params: { token: 's3cret' } },
+      failures
+    );
+    await run.end({ state: 'succeeded', exitCode: 0 });
+    expect(posted[0]?.seq).toBe(0);
+    expect(posted[0]?.argsSealed).toBeUndefined();
+    expect(JSON.stringify(posted)).not.toContain('s3cret');
+    const argsFailure = failures.find(([reason]) => reason.includes('arguments'));
+    expect(argsFailure?.[0]).toContain('the key grant is gone');
+    expect(argsFailure?.[1]).toEqual({ runId: 'run-a', state: 'running', seq: 0 });
+  });
+
+  it('reports a tail that fails to seal to onFailure, the end event delivered without it', async () => {
+    const { posted, fetchImpl } = capture();
+    const failures: Failure[] = [];
+    const run = begin(fetchImpl, () => Promise.reject(new Error('no key')), undefined, failures);
+    await run.end({ state: 'succeeded', exitCode: 0, stdout: 'secret output' });
+    expect(posted.at(-1)?.state).toBe('succeeded');
+    expect(JSON.stringify(posted)).not.toContain('secret output');
+    expect(failures.map(([reason]) => reason)).toEqual([
+      expect.stringMatching(/output tail .*no key/),
+    ]);
+  });
+
+  it('control: a run with no key reports nothing, and one that seals reports nothing', async () => {
+    const failures: Failure[] = [];
+    const none = begin(capture().fetchImpl, undefined, { params: { m: '1' } }, failures);
+    await none.end({ state: 'succeeded', exitCode: 0, stdout: 'x' });
+    const { scopeKey } = await keys('run-a');
+    const sealed = begin(capture().fetchImpl, scopeKey, { params: { m: '1' } }, failures);
+    await sealed.end({ state: 'succeeded', exitCode: 0, stdout: 'x' });
+    expect(failures).toEqual([]);
   });
 });

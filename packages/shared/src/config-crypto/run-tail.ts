@@ -102,13 +102,24 @@ export async function openRunTailWithCek(
 
 /** HKDF info prefix of one run's sealed-arguments key, derived from the same tail scope key (D11). */
 export const RUN_ARGS_INFO = 'rediacc/run-args/v1';
-/** The marker a sealed argument object starts with; a plaintext value never does. */
+/**
+ * The marker a sealed argument object starts with. The sealer always writes it, but nothing stops a
+ * plaintext value from starting with it too: the marker and {@link isSealedRunArgs}'s shape check
+ * catch a client that sends plaintext by mistake, and only the AEAD seal keeps a secret from the
+ * server, which holds no key and cannot tell a crafted value from a seal.
+ */
 export const RUN_ARGS_PREFIX = 'rra1.';
 /** Longest argument object sealed, in UTF-8 bytes of its JSON; a longer one is stored truncated. */
 export const RUN_ARGS_MAX_BYTES = 1024;
+/** AES-GCM iv and tag bytes around a sealed object's ciphertext. */
+const RUN_ARGS_IV_BYTES = 12;
+const RUN_ARGS_TAG_BYTES = 16;
+/** Shortest object sealed: `{"v":1}`. */
+const RUN_ARGS_MIN_BYTES = 7;
 /** Longest sealed form: the marker plus base64 of the iv, the plaintext cap and the GCM tag. */
 export const RUN_ARGS_MAX_SEALED_CHARS =
-  RUN_ARGS_PREFIX.length + Math.ceil((12 + RUN_ARGS_MAX_BYTES + 16) / 3) * 4;
+  RUN_ARGS_PREFIX.length +
+  Math.ceil((RUN_ARGS_IV_BYTES + RUN_ARGS_MAX_BYTES + RUN_ARGS_TAG_BYTES) / 3) * 4;
 
 /** The argument object a run records: masked values only. */
 export interface RunArgs {
@@ -168,15 +179,18 @@ export async function sealRunArgs(
   );
 }
 
-/** Whether `value` has the shape of a sealed argument object (marker, base64, a ciphertext's length), without opening it. */
+/**
+ * Whether `value` has the shape of a sealed argument object without opening it: the marker, then
+ * padded base64 decoding to an iv, a GCM tag and between the smallest object and the 1 KiB cap. A
+ * shape check only (see {@link RUN_ARGS_PREFIX}): it refuses plaintext sent by mistake, not a forgery.
+ */
 export function isSealedRunArgs(value: string): boolean {
   if (!value.startsWith(RUN_ARGS_PREFIX) || value.length > RUN_ARGS_MAX_SEALED_CHARS) return false;
   const body = value.slice(RUN_ARGS_PREFIX.length);
-  return (
-    /^[A-Za-z0-9+/]+={0,2}$/.test(body) &&
-    body.length % 4 === 0 &&
-    (body.length / 4) * 3 >= 12 + 16 + 1
-  );
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(body) || body.length % 4 !== 0) return false;
+  const padding = body.length - body.replace(/=+$/, '').length;
+  const ciphertext = (body.length / 4) * 3 - padding - RUN_ARGS_IV_BYTES - RUN_ARGS_TAG_BYTES;
+  return ciphertext >= RUN_ARGS_MIN_BYTES && ciphertext <= RUN_ARGS_MAX_BYTES;
 }
 
 /** Open sealed arguments with the tail scope key. Throws when the key, the org or the run id differ. */

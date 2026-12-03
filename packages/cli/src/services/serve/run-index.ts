@@ -6,7 +6,8 @@
  * hands off to a detached job, and `end` with the exit and error code and the output tail sealed
  * under the session CEK (the account server never reads command output). Events of one run are
  * delivered in order and carry a rising `seq`; the route keeps the highest. Delivery retries twice
- * and never fails or delays the command: every failure is reported to `onFailure` and dropped.
+ * and never fails or delays the command: every failure is reported to `onFailure` and dropped. A
+ * tail or argument object that fails to seal is reported the same way and its event goes without it.
  *
  * Every live run renews its row (a heartbeat, {@link RUN_HEARTBEAT_MS}): the account server
  * believes a `running` or `detached` row only under that lease and shows a row whose renewals
@@ -159,7 +160,7 @@ export interface RunIndexOptions {
   heartbeatMs?: number;
   followIntervalMs?: number;
   maxFollowMs?: number;
-  /** Called for an event that was not delivered. */
+  /** Called for an event that was not delivered, or whose sealed tail or arguments failed to seal and were left out. */
   onFailure?: (reason: string, event: { runId: string; state: RunState; seq: number }) => void;
 }
 
@@ -226,7 +227,7 @@ class Shipper {
     if (failed) this.report(failed.reason, event);
   }
 
-  private report(reason: string, event: RunEvent): void {
+  report(reason: string, event: Pick<RunEvent, 'runId' | 'state' | 'seq'>): void {
     try {
       this.options.onFailure?.(reason, { runId: event.runId, state: event.state, seq: event.seq });
     } catch {
@@ -330,7 +331,7 @@ class Run implements RunHandle {
   private postFirst(): Promise<void> {
     const seq = this.seq++;
     this.chain = this.chain.then(async () => {
-      const argsSealed = await this.sealedArgs();
+      const argsSealed = await this.sealedArgs(seq);
       await this.shipper.deliver({
         ...this.base,
         seq,
@@ -341,8 +342,8 @@ class Run implements RunHandle {
     return this.chain;
   }
 
-  /** The run's masked arguments sealed under its tail key; undefined when it has none or no key. */
-  private async sealedArgs(): Promise<string | undefined> {
+  /** The run's masked arguments sealed under its tail key; undefined when it has none, no key, or the seal failed (reported). */
+  private async sealedArgs(seq: number): Promise<string | undefined> {
     const { args, tailKey, pathKey } = { ...this.begun, pathKey: this.base.pathKey };
     if (!args || !tailKey) return undefined;
     try {
@@ -353,9 +354,23 @@ class Run implements RunHandle {
         ...(args.positionals ? { positionals: maskParams(entry, args.positionals) } : {}),
         ...(args.params ? { params: maskParams(entry, args.params) } : {}),
       });
-    } catch {
+    } catch (error) {
+      this.reportSealFailure('arguments', error, { state: 'running', seq });
       return undefined;
     }
+  }
+
+  /** A part that failed to seal is left out of its event, never sent in the clear, and reported. */
+  private reportSealFailure(
+    part: 'arguments' | 'output tail',
+    error: unknown,
+    event: { state: RunState; seq: number }
+  ): void {
+    const message = error instanceof Error ? error.message : String(error);
+    this.shipper.report(`sealing its ${part} failed (left out of the event): ${message}`, {
+      runId: this.runId,
+      ...event,
+    });
   }
 
   /** Queue one event behind the run's earlier ones; the sequence number is taken here, in order. */
@@ -432,13 +447,16 @@ class Run implements RunHandle {
     void this.post('running');
   }
 
+  /** The output tail sealed under the run's tail key; undefined when there is none, no key, or the seal failed (reported). */
   private async sealedTail(outcome: RunOutcome): Promise<string | undefined> {
     const text = [outcome.stdout, outcome.stderr].filter(Boolean).join('\n');
     if (!this.begun.tailKey || text === '') return undefined;
     try {
       const key = await this.begun.tailKey();
       return key ? await sealRunTail(key, this.begun.principal.orgId, this.runId, text) : undefined;
-    } catch {
+    } catch (error) {
+      // The event that carries the end is posted right after this returns, so it takes `this.seq`.
+      this.reportSealFailure('output tail', error, { state: outcome.state, seq: this.seq });
       return undefined;
     }
   }

@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { randomBytes } from '../aes.js';
-import { openRunTail, RUN_TAIL_MAX_BYTES, sealRunTail } from '../run-tail.js';
+import {
+  isSealedRunArgs,
+  openRunTail,
+  RUN_ARGS_MAX_BYTES,
+  RUN_ARGS_MAX_SEALED_CHARS,
+  RUN_ARGS_PREFIX,
+  RUN_TAIL_MAX_BYTES,
+  sealRunArgs,
+  sealRunTail,
+} from '../run-tail.js';
 
 const cek = randomBytes(32);
 
@@ -46,5 +55,56 @@ describe('run tail sealing', () => {
     const text = `€${'a'.repeat(RUN_TAIL_MAX_BYTES - 1)}`;
     const opened = await openRunTail(cek, 'o', 'r', await sealRunTail(cek, 'o', 'r', text));
     expect(opened).toBe('a'.repeat(RUN_TAIL_MAX_BYTES - 1));
+  });
+});
+
+/** Base64 of `bytes` zero bytes: the body of a value shaped like a seal of that many bytes. */
+function bodyOf(bytes: number): string {
+  return Buffer.alloc(bytes).toString('base64');
+}
+
+describe('isSealedRunArgs, the shape check the account server refuses plaintext with (review 0460a1b5.2)', () => {
+  it('accepts a real seal, the smallest and the largest', async () => {
+    expect(isSealedRunArgs(await sealRunArgs(cek, 'o', 'r', {}))).toBe(true);
+    const sealed = await sealRunArgs(cek, 'o', 'r', {
+      positionals: { name: 'x'.repeat(RUN_ARGS_MAX_BYTES - 40) },
+    });
+    expect(isSealedRunArgs(sealed)).toBe(true);
+    expect(sealed.length).toBeLessThanOrEqual(RUN_ARGS_MAX_SEALED_CHARS);
+  });
+
+  it('refuses a value without the marker', async () => {
+    const sealed = await sealRunArgs(cek, 'o', 'r', {});
+    expect(isSealedRunArgs(sealed.slice(RUN_ARGS_PREFIX.length))).toBe(false);
+    expect(isSealedRunArgs(`rra2.${sealed.slice(RUN_ARGS_PREFIX.length)}`)).toBe(false);
+    expect(isSealedRunArgs('{"v":1,"params":{"token":"s3cret"}}')).toBe(false);
+  });
+
+  it('refuses a body that is not base64', () => {
+    expect(isSealedRunArgs(`${RUN_ARGS_PREFIX}${'a'.repeat(39)}!`)).toBe(false);
+    expect(isSealedRunArgs(`${RUN_ARGS_PREFIX}${'a'.repeat(36)} abc`)).toBe(false);
+    expect(isSealedRunArgs(`${RUN_ARGS_PREFIX}${bodyOf(40)}===`)).toBe(false);
+  });
+
+  it('refuses a body whose length is not a multiple of four', () => {
+    expect(isSealedRunArgs(`${RUN_ARGS_PREFIX}${bodyOf(48).slice(0, -1)}`)).toBe(false);
+  });
+
+  it('refuses a body shorter than an iv, a tag and the smallest object', () => {
+    // 12-byte iv + 16-byte tag + `{"v":1}` (7 bytes) is the floor; one byte less is refused, padding counted.
+    expect(isSealedRunArgs(`${RUN_ARGS_PREFIX}${bodyOf(34)}`)).toBe(false);
+    expect(isSealedRunArgs(`${RUN_ARGS_PREFIX}${bodyOf(35)}`)).toBe(true);
+    expect(isSealedRunArgs(RUN_ARGS_PREFIX)).toBe(false);
+  });
+
+  it('refuses a body longer than the 1 KiB cap sealed', () => {
+    const most = 12 + RUN_ARGS_MAX_BYTES + 16;
+    expect(isSealedRunArgs(`${RUN_ARGS_PREFIX}${bodyOf(most)}`)).toBe(true);
+    expect(isSealedRunArgs(`${RUN_ARGS_PREFIX}${bodyOf(most + 1)}`)).toBe(false);
+  });
+
+  it('cannot tell a plaintext crafted in the sealed shape from a seal: the shape is all a keyless server checks (review 0460a1b5.1)', () => {
+    const crafted = `${RUN_ARGS_PREFIX}${Buffer.from('{"v":1,"params":{"token":"s3cret"}}').toString('base64')}`;
+    expect(isSealedRunArgs(crafted)).toBe(true);
   });
 });
