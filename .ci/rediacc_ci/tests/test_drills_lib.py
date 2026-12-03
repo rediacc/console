@@ -225,6 +225,33 @@ def test_stderr_needle_matches_prose_the_cli_hard_wrapped() -> None:
     assert "assertion 01 FAILED" not in err
 
 
+class _FixedStderr(lib.Drill):
+    def __init__(self, text: str) -> None:
+        self._text = text
+
+    def stderr_text(self) -> str:
+        return self._text
+
+
+@pytest.mark.parametrize(
+    ("needle", "stderr", "expected"),
+    [
+        (" ab", "xab", False),
+        (" ab", "x ab", True),
+        (" ab", "x\nab", True),
+        ("ab ", "abx", False),
+        ("ab ", "ab\nx", True),
+        (" ab", "ab", True),
+        ("a b", "a\nb", True),
+        ("ab", "xab", True),
+    ],
+)
+def test_stderr_needle_edge_whitespace_needs_a_boundary(
+    needle: str, stderr: str, expected: bool
+) -> None:
+    assert _FixedStderr(stderr)._stderr_has(needle) is expected
+
+
 @pytest.mark.parametrize(
     ("count", "failures", "selftest", "rc", "word", "forbidden"),
     [

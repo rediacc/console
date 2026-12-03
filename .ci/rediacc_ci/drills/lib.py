@@ -471,7 +471,15 @@ class Drill:
     def _stderr_has(self, needle: str) -> bool:
         """The CLI wraps stderr prose to the terminal width (80 columns when stderr is no TTY), so a sentence may span lines: match on whitespace-collapsed text, and on the raw text for a needle that itself spans lines."""
         text = self.stderr_text()
-        return needle in text or " ".join(needle.split()) in " ".join(text.split())
+        if needle in text:
+            return True
+        # Interior whitespace runs collapse (the CLI hard-wraps); an edge space of the needle stays and needs a whitespace boundary (text start and end count as one).
+        collapsed = " ".join(needle.split())
+        if not collapsed:
+            return False
+        lead = " " if needle[:1].isspace() else ""
+        trail = " " if needle[-1:].isspace() else ""
+        return lead + collapsed + trail in " " + " ".join(text.split()) + " "
 
     def assert_stderr_contains(self, needle: str, desc: str) -> None:
         if self._stderr_has(needle):
