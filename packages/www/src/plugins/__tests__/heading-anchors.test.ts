@@ -50,8 +50,8 @@ describe('englishAnchorsFor', () => {
   });
 
   it('slugs an ampersand heading the way github-slugger does', () => {
-    const anchors = englishAnchorsFor('docs', 'account-management.md');
-    expect(anchors.map((a) => a.id)).toContain('members--roles');
+    const anchors = englishAnchorsFor('docs', 'limits.md');
+    expect(anchors.map((a) => a.id)).toContain('limits--quotas');
   });
 
   it('throws for a document with no English source', () => {

@@ -360,10 +360,6 @@
   width: 100%;
 }
 
-.post-cta-section .guarantee-items .separator {
-  color: var(--color-border);
-}
-
 /* Enterprise CTA */
 .enterprise-cta {
   display: flex;

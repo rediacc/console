@@ -30,7 +30,6 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { subset } from "@rediacc/locales";
 import { GREEN, NC, RED, YELLOW } from "../lib/console.js";
 import { type ControlCase, summarizeControls } from "../lib/controls.js";
 import { findRegions } from "../lib/doc-regions.js";
@@ -70,33 +69,12 @@ export const PENDING_TABLE_TRANSLATION: readonly string[] = [];
  */
 export const RETIRED_FAMILIES: readonly string[] = ["agent", "term"];
 
-/** Every locale but English (its page was rewritten 2026-12-03 and no longer names them) as of 2026-11-25; used only to spell the baseline below. */
-const ALL_13 = subset("mcp-docs-stale-baseline", [
-  "ar",
-  "de",
-  "es",
-  "et",
-  "fr",
-  "it",
-  "ja",
-  "ko",
-  "pt",
-  "ru",
-  "tr",
-  "zh",
-]);
-
 /**
- * Stale tool mentions frozen on 2026-11-25: name -> the locales whose page still carries it.
- *
- * BLOCKER: the 12 locale pages were retranslated from the DO4 English page, so only the per-repo secret tools remain (the page names them to say they are CLI-only). A fixed mention reds this gate until its locale is removed from the entry (and the entry deleted once empty). Do not add a name or a locale here: a new stale mention is fixed in the page.
+ * Stale tool mentions frozen: name -> the locales whose page still carries it. Empty since the 12 locale pages were retranslated from the 2026-12-03 English page. A fixed mention reds this gate until its locale is removed from the entry (and the entry deleted once empty). Do not add a name or a locale here: a new stale mention is fixed in the page.
  */
 export const STALE_MENTION_BASELINE: Readonly<
   Record<string, readonly string[]>
-> = {
-  repo_secret_set: ALL_13,
-  repo_secret_unset: ALL_13,
-};
+> = {};
 
 /* ------------------------------------------------------------- pure helpers */
 

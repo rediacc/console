@@ -67,10 +67,7 @@ const MIN_PAIRS = 500;
  * disabled, which protects nothing. The debt is tracked instead, and the
  * improvement arm forces this entry to 0 the moment those two locales are fixed.
  */
-const BASELINE: Record<string, number> = {
-  'tools.md': 12, // every locale
-  'setup.md': 11,
-};
+const BASELINE: Record<string, number> = {};
 
 interface Shape {
   headings: number;
