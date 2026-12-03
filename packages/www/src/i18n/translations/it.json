@@ -2535,7 +2535,7 @@
             "floatingLicenses": "1",
             "jobsPerMonth": "100",
             "repositories": "5",
-            "repoSize": "20 GB",
+            "repoSize": "10 GB",
             "usersTeams": "1"
           },
           "enterprise": {

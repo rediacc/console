@@ -2361,7 +2361,7 @@
             "question": "计费是如何进行的？"
           },
           {
-            "answer": "试用期间取消，完全免费。之后取消付费方案的话，功能可以继续使用到计费周期结束，然后账户会降到免费的 Community 方案。你的仓库全程都在运行。",
+            "answer": "在 14 天试用期内取消，完全免费。之后取消付费方案的话，功能可以继续使用到计费周期结束，然后账户会降到免费的 Community 方案。你的仓库全程都在运行。",
             "question": "如果我取消订阅会怎样？"
           }
         ]
@@ -2503,7 +2503,7 @@
             "floatingLicenses": "1",
             "jobsPerMonth": "5,000+",
             "repositories": "250 每个许可证",
-            "repoSize": "200 GB",
+            "repoSize": "500 GB",
             "usersTeams": "无限"
           },
           "community": {
@@ -2531,7 +2531,7 @@
             "floatingLicenses": "1",
             "jobsPerMonth": "2,000+",
             "repositories": "100 每个许可证",
-            "repoSize": "50 GB",
+            "repoSize": "100 GB",
             "usersTeams": "25"
           }
         }

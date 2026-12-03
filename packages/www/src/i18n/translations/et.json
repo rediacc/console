@@ -2375,7 +2375,7 @@
             "question": "Kuidas arveldamine toimib?"
           },
           {
-            "answer": "Tühista prooviperioodi ajal - sinult ei võeta kunagi tasu. Tühista hiljem maksavat plaani - funktsioonid kehtivad kuni arveldusperioodi lõpuni, siis langeb konto tagasi tasuta Community versioonile. Hoidlad töötavad kogu aja katkematult.",
+            "answer": "Tühista 14-päevase prooviperioodi ajal - sinult ei võeta kunagi tasu. Tühista hiljem maksavat plaani - funktsioonid kehtivad kuni arveldusperioodi lõpuni, siis langeb konto tagasi tasuta Community versioonile. Hoidlad töötavad kogu aja katkematult.",
             "question": "Mis juhtub, kui tühistan?"
           }
         ]
@@ -2517,7 +2517,7 @@
             "floatingLicenses": "1",
             "jobsPerMonth": "5,000+",
             "repositories": "250 litsentsi kohta",
-            "repoSize": "200 GB",
+            "repoSize": "500 GB",
             "usersTeams": "Piiramatu"
           },
           "community": {
@@ -2545,7 +2545,7 @@
             "floatingLicenses": "1",
             "jobsPerMonth": "2,000+",
             "repositories": "100 litsentsi kohta",
-            "repoSize": "50 GB",
+            "repoSize": "100 GB",
             "usersTeams": "25"
           }
         }
@@ -2584,7 +2584,7 @@
       "ui": {
         "billingToggle": {
           "annual": "Aastane",
-          "annualSavings": "Säästa 17% - 2 kuud tasuta",
+          "annualSavings": "Säästa 15%",
           "ariaLabel": "Arvestusperiood",
           "monthly": "Igakuine"
         },

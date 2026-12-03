@@ -2519,7 +2519,7 @@
             "floatingLicenses": "1",
             "jobsPerMonth": "5,000+",
             "repositories": "250 ライセンスあたり",
-            "repoSize": "200 GB",
+            "repoSize": "500 GB",
             "usersTeams": "無制限"
           },
           "community": {
@@ -2547,7 +2547,7 @@
             "floatingLicenses": "1",
             "jobsPerMonth": "2,000+",
             "repositories": "100 ライセンスあたり",
-            "repoSize": "50 GB",
+            "repoSize": "100 GB",
             "usersTeams": "25"
           }
         }
