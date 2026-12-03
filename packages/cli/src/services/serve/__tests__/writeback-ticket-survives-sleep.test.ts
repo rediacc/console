@@ -142,9 +142,7 @@ describe('WB11: a create job settled after the container disk was dropped still 
     await second.grantKey();
 
     jobStatus.state = 'failed';
-    // The console polls sealed, carrying a slice of the run that handed the job back. The rollback
-    // reads the registration it removes, which the `repo create` slice rule does not name, so the
-    // slice here carries it beside the run's own leaves.
+    // The console polls sealed, carrying a slice of the run that handed the job back. The rollback reads the registration it removes, which the `repo create` slice rule does not name, so the slice here carries it beside the run's own leaves.
     const poll = await second.poll(
       JOB_ID,
       'machine=m1&sinceLine=0',

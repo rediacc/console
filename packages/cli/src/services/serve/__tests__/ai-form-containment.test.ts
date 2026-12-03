@@ -158,9 +158,7 @@ function captureSideChannels(): void {
       into.push(args.map((a) => (typeof a === 'string' ? a : JSON.stringify(a ?? null))).join(' '));
       return true;
     };
-  // Each call is recorded as the span receives it: the service anonymizes the args, options and
-  // context itself before it sets them (telemetry.ts startCommand, trackEvent, trackError), so the
-  // same anonymizers run here; annotateCommand sets its attributes as given.
+  // Each call is recorded as the span receives it: the service anonymizes the args, options and context itself before it sets them (telemetry.ts startCommand, trackEvent, trackError), so the same anonymizers run here; annotateCommand sets its attributes as given.
   const sanitized: Record<string, (args: unknown[]) => unknown[]> = {
     startCommand: ([name, opts]) => {
       const o = (opts ?? {}) as { args?: string[]; options?: Record<string, unknown> };
@@ -268,9 +266,7 @@ function app(model: MockLanguageModelV4, forms: AiFormLedger): Hono {
     }),
     sessions: new SessionStore(),
     crypto: serveCrypto,
-    // The run is a config write, which the dispatcher refuses (CONFIG_WRITE_UNAVAILABLE) before an
-    // executor runs, so this stub is never reached; if it is, it records what it was handed and
-    // fails, and the log scan below reads it.
+    // The run is a config write, which the dispatcher refuses (CONFIG_WRITE_UNAVAILABLE) before an executor runs, so this stub is never reached; if it is, it records what it was handed and fails, and the log scan below reads it.
     executor: {
       execute: (options) => {
         const echoed = `executor handed ${JSON.stringify(options)}`;
@@ -447,8 +443,7 @@ describe('a form secret is contained across every layer', () => {
     expect(surfaces.recorder.length).toBeGreaterThan(0);
     expect(surfaces.runIndex.length).toBeGreaterThan(0);
     expect(surfaces.audit.length).toBeGreaterThan(0);
-    // The telemetry spies fired on the run, so a clean scan read something. The log stays empty on
-    // a correct run (nothing prints); the control below proves the capture would hold a leak.
+    // The telemetry spies fired on the run, so a clean scan read something. The log stays empty on a correct run (nothing prints); the control below proves the capture would hold a leak.
     expect(surfaces.telemetry.length).toBeGreaterThan(0);
     expect(holders()).toEqual([]);
   });
