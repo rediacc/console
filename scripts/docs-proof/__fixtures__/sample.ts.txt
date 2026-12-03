@@ -1,0 +1,27 @@
+import { x } from './x';
+// The greeting, as the docs page describes it.
+export function greet(name: string): string {
+  // say hi
+  return `hi ${name}` + ' there';
+}
+
+export class Store {
+  count = 0;
+  bump(by: number): number {
+    this.count += by; // add
+    return this.count;
+  }
+  other(): void {
+    x();
+  }
+}
+
+export const TABLE = { alpha: 1, beta: { gamma: 'g' } } as const;
+
+const STATUSES = [
+  // docs-proof: run-status
+  'ok',
+  'failed', // terminal
+  // docs-proof-end: run-status
+];
+export type Status = (typeof STATUSES)[number];
