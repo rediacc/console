@@ -202,6 +202,32 @@ def test_the_default_lookup_raises_on_a_gh_failure_and_not_on_no_merge(monkeypat
     assert CK._archival_merged_at("b") is None
 
 
+@pytest.mark.parametrize(
+    "exc", [subprocess.TimeoutExpired(["gh"], 30), OSError("gh vanished"), ValueError("x")]
+)
+def test_a_lookup_that_raises_past_the_wrapper_is_still_an_archival_lookup_error(monkeypatch, exc):
+    """Review 7e40ce07.1: a `wl_gh.call` that raises a timeout or a spawn error is "GitHub cannot say", never an exception that aborts the stop."""
+    gh = wlfix.import_wl("wl_gh")
+
+    def boom(*_a, **_k):
+        raise exc
+
+    monkeypatch.setattr(gh, "call", boom)
+    with pytest.raises(CK.ArchivalLookupError, match=type(exc).__name__):
+        CK._archival_merged_at("b")
+
+
+def test_control_a_lookup_bug_outside_the_contract_still_raises_as_itself(monkeypatch):
+    gh = wlfix.import_wl("wl_gh")
+
+    def boom(*_a, **_k):
+        raise KeyError("a programming error")
+
+    monkeypatch.setattr(gh, "call", boom)
+    with pytest.raises(KeyError):
+        CK._archival_merged_at("b")
+
+
 # ---- the wiring ---------------------------------------------------------------------------------
 
 

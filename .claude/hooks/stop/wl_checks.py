@@ -6600,7 +6600,15 @@ def _archival_merged_at(branch):
             raise ArchivalLookupError(why[:200])
         stamps = [r.get("mergedAt") for r in rows if r.get("mergedAt")]
         return max((_dt.datetime.fromisoformat(s).timestamp() for s in stamps), default=None)
-    except (ImportError, ValueError, TypeError, AttributeError) as exc:
+    # OSError and SubprocessError too: `wl_gh.call` catches a runner that raises today, but this function's contract is its own, so a gh timeout or a spawn failure that ever escapes the wrapper still reads as "GitHub cannot say", never as an aborted stop (review 7e40ce07.1).
+    except (
+        ImportError,
+        ValueError,
+        TypeError,
+        AttributeError,
+        OSError,
+        subprocess.SubprocessError,
+    ) as exc:
         raise ArchivalLookupError("%s: %s" % (type(exc).__name__, str(exc)[:200])) from exc
 
 
