@@ -599,7 +599,7 @@
         "description": "クラスターを宣言・プロビジョニングする: マシン、Ceph プール、Kubernetes。--provider と --pool を渡すと1ステップで宣言できる。引数なしの create は、既に宣言済みのクラスターをプロビジョニングする",
         "descriptionShort": "設定済みのクラスターをプロビジョニングする",
         "dockerRegistryOption": "KVM: このクラスターの VM 内 Docker レジストリのエンドポイント",
-        "embeddedRegistryOption": "k3s 組み込みレジストリ (Spegel) を有効にし、ノード同士でイメージを取得できるようにします",
+        "embeddedRegistryOption": "k3s 組み込みレジストリ (Spegel) をコントロールプレーンで有効にします",
         "examples": {
           "basic": "プロバイダー上にクラスターを作成する",
           "declareOnly": "既存のコントロールノードを中心にクラスターを宣言する"
@@ -1061,6 +1061,8 @@
       "attach": {
         "attached": "データストア \"{{ref}}\" は {{machine}} にアタッチされました",
         "cowSizeOption": "--writes local 用のオーバーレイサイズ",
+        "csiWorkerEnabled": "\"{{ref}}\" の CSI を {{machine}} で有効にしました",
+        "csiWorkerStepFailed": "データストア \"{{ref}}\" は {{machine}} にアタッチされましたが、CSI の有効化が {{step}} で失敗しました: {{error}}。この手順が成功するまで、このデータストア上の動的 PVC は Pending のままです",
         "description": "データストアをマシンにアタッチする。常にちょうど1台のマシンだけがデータストアを保持するため、別のマシンへアタッチすると実質的に移動になる: 元の保持者が先に手放し、引き渡しに失敗した場合は元のアタッチがそのまま維持される。フォークは書き込み先（--writes）を指定する必要がある",
         "descriptionShort": "データストアをマシンにアタッチする",
         "examples": {

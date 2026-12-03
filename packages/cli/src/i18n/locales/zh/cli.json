@@ -599,7 +599,7 @@
         "description": "声明并配置集群：机器、Ceph 池和 Kubernetes。传入 --provider 和 --pool 可一步完成声明；不带参数的 create 则会配置已声明的集群。",
         "descriptionShort": "配置一个已定义的集群",
         "dockerRegistryOption": "KVM：此集群中 VM 内的 Docker 镜像仓库端点",
-        "embeddedRegistryOption": "启用 k3s 内置镜像仓库 (Spegel)，让节点之间互相拉取镜像",
+        "embeddedRegistryOption": "在控制平面上启用 k3s 内置镜像仓库 (Spegel)",
         "examples": {
           "basic": "在某个提供商上创建集群。",
           "declareOnly": "围绕现有控制节点声明一个集群。"
@@ -1061,6 +1061,8 @@
       "attach": {
         "attached": "数据存储 \"{{ref}}\" 已挂接到 {{machine}}。",
         "cowSizeOption": "--writes local 时使用的覆盖层大小",
+        "csiWorkerEnabled": "已在 {{machine}} 上为 \"{{ref}}\" 启用 CSI。",
+        "csiWorkerStepFailed": "数据存储 \"{{ref}}\" 已挂接到 {{machine}}，但启用 CSI 时在 {{step}} 失败：{{error}}。在该步骤成功之前，其上的动态 PVC 会一直处于 Pending 状态。",
         "description": "将数据存储挂接到机器。同一时刻只能有一台机器持有某个数据存储，因此将其挂接到别处即为迁移：旧持有者会先释放它，若移交失败则原有挂接保持不变。fork 必须指明其写入方式。",
         "descriptionShort": "将数据存储挂接到机器",
         "examples": {

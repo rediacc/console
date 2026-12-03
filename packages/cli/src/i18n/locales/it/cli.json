@@ -599,7 +599,7 @@
         "description": "Dichiara ed esegui il provisioning di un cluster: macchine, pool Ceph e Kubernetes. Passa --provider e --pool per dichiararlo in un solo passaggio; un create senza opzioni esegue il provisioning di un cluster già dichiarato.",
         "descriptionShort": "Esegui il provisioning di un cluster configurato",
         "dockerRegistryOption": "KVM: endpoint del registry Docker dentro la VM per questo cluster",
-        "embeddedRegistryOption": "Abilitare il registry integrato di k3s (Spegel) così i nodi scaricano le immagini l'uno dall'altro",
+        "embeddedRegistryOption": "Abilitare il registry integrato di k3s (Spegel) sul control plane",
         "examples": {
           "basic": "Crea un cluster presso un provider.",
           "declareOnly": "Dichiara un cluster attorno a un control node esistente."
@@ -1061,6 +1061,8 @@
       "attach": {
         "attached": "Il datastore \"{{ref}}\" è collegato a {{machine}}.",
         "cowSizeOption": "Dimensione dell'overlay per --writes local",
+        "csiWorkerEnabled": "CSI è abilitato per \"{{ref}}\" su {{machine}}.",
+        "csiWorkerStepFailed": "Il datastore \"{{ref}}\" è collegato a {{machine}}, ma l'abilitazione di CSI non è riuscita al passaggio {{step}}: {{error}}. I PVC dinamici su di esso restano in Pending finché il passaggio non riesce.",
         "description": "Collega un datastore a una macchina. Un datastore è detenuto da una sola macchina alla volta, quindi collegarlo altrove lo sposta: il vecchio detentore lo rilascia per primo, e un handoff fallito lascia intatto il collegamento originale. Un fork deve indicare dove vanno le sue scritture.",
         "descriptionShort": "Collega un datastore a una macchina",
         "examples": {

@@ -599,7 +599,7 @@
         "description": "클러스터를 선언하고 프로비저닝합니다: 머신, Ceph 풀, Kubernetes. --provider와 --pool을 전달하면 한 단계로 선언할 수 있습니다. 인자 없이 create를 실행하면 이미 선언된 클러스터를 프로비저닝합니다",
         "descriptionShort": "설정된 클러스터를 프로비저닝합니다",
         "dockerRegistryOption": "KVM: 이 클러스터의 VM 내 Docker 레지스트리 엔드포인트",
-        "embeddedRegistryOption": "k3s 내장 레지스트리(Spegel)를 활성화하여 노드끼리 이미지를 가져오게 합니다",
+        "embeddedRegistryOption": "k3s 내장 레지스트리(Spegel)를 컨트롤 플레인에서 활성화합니다",
         "examples": {
           "basic": "프로바이더에 클러스터를 생성합니다.",
           "declareOnly": "기존 컨트롤 노드를 중심으로 클러스터를 선언합니다."
@@ -1061,6 +1061,8 @@
       "attach": {
         "attached": "데이터스토어 \"{{ref}}\"가 {{machine}}에 어태치되었습니다",
         "cowSizeOption": "--writes local용 오버레이 크기",
+        "csiWorkerEnabled": "\"{{ref}}\"의 CSI가 {{machine}}에서 활성화되었습니다",
+        "csiWorkerStepFailed": "데이터스토어 \"{{ref}}\"가 {{machine}}에 어태치되었지만, {{step}} 단계에서 CSI 활성화에 실패했습니다: {{error}}. 이 단계가 성공할 때까지 해당 데이터스토어의 동적 PVC는 Pending 상태로 남습니다",
         "description": "데이터스토어를 머신에 어태치합니다. 항상 정확히 한 대의 머신만 데이터스토어를 보유하므로, 다른 곳에 어태치하면 실질적으로 이동하게 됩니다: 기존 보유 머신이 먼저 반납하며, 인계에 실패하면 원래의 어태치가 그대로 유지됩니다. 포크는 쓰기 대상(--writes)을 지정해야 합니다",
         "descriptionShort": "데이터스토어를 머신에 어태치합니다",
         "examples": {

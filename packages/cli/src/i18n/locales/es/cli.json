@@ -599,7 +599,7 @@
         "description": "Declara y aprovisiona un clúster: máquinas, pools de Ceph y Kubernetes. Pasa --provider y --pool para declararlo en un solo paso; un create sin argumentos aprovisiona un clúster ya declarado.",
         "descriptionShort": "Aprovisionar un clúster configurado",
         "dockerRegistryOption": "KVM: punto final del registro Docker dentro de la VM para este clúster",
-        "embeddedRegistryOption": "Activar el registro integrado de k3s (Spegel) para que los nodos obtengan imágenes unos de otros",
+        "embeddedRegistryOption": "Activar el registro integrado de k3s (Spegel) en el plano de control",
         "examples": {
           "basic": "Crea un clúster en un proveedor.",
           "declareOnly": "Declara un clúster alrededor de un nodo de control existente."
@@ -1061,6 +1061,8 @@
       "attach": {
         "attached": "El almacén de datos \"{{ref}}\" está acoplado a {{machine}}.",
         "cowSizeOption": "Tamaño del overlay para --writes local",
+        "csiWorkerEnabled": "CSI está activado para \"{{ref}}\" en {{machine}}.",
+        "csiWorkerStepFailed": "El almacén de datos \"{{ref}}\" está acoplado a {{machine}}, pero falló la activación de CSI en {{step}}: {{error}}. Los PVC dinámicos sobre él seguirán en Pending hasta que el paso se complete.",
         "description": "Acopla un almacén de datos a una máquina. Solo una máquina lo posee a la vez, así que acoplarlo en otro sitio lo mueve: la máquina anterior lo libera primero, y si el traspaso falla, el acoplamiento original queda intacto. Un fork debe indicar a dónde van sus escrituras.",
         "descriptionShort": "Acoplar un almacén de datos a una máquina",
         "examples": {

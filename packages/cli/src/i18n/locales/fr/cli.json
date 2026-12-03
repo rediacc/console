@@ -599,7 +599,7 @@
         "description": "Déclarer et provisionner un cluster : machines, pools Ceph et Kubernetes. Passez --provider et --pool pour déclarer en une étape ; un create seul provisionne un cluster déjà déclaré.",
         "descriptionShort": "Provisionner un cluster déclaré en configuration",
         "dockerRegistryOption": "KVM : point de terminaison du registre Docker dans la VM pour ce cluster",
-        "embeddedRegistryOption": "Activer le registre intégré de k3s (Spegel) pour que les nœuds tirent les images les uns des autres",
+        "embeddedRegistryOption": "Activer le registre intégré de k3s (Spegel) sur le plan de contrôle",
         "examples": {
           "basic": "Créer un cluster chez un provider.",
           "declareOnly": "Déclarer un cluster autour d'un control node existant."
@@ -1061,6 +1061,8 @@
       "attach": {
         "attached": "Le datastore \"{{ref}}\" est attaché à {{machine}}.",
         "cowSizeOption": "Taille de l'overlay pour --writes local",
+        "csiWorkerEnabled": "CSI est activé pour \"{{ref}}\" sur {{machine}}.",
+        "csiWorkerStepFailed": "Le datastore \"{{ref}}\" est attaché à {{machine}}, mais l'activation de CSI a échoué à l'étape {{step}} : {{error}}. Les PVC dynamiques qui l'utilisent restent en Pending tant que l'étape n'a pas réussi.",
         "description": "Attacher un datastore à une machine. Une seule machine détient un datastore à la fois, donc l'attacher ailleurs le déplace : l'ancien détenteur le libère d'abord, et un transfert échoué laisse l'attachement d'origine intact. Un fork doit indiquer où vont ses écritures.",
         "descriptionShort": "Attacher un datastore à une machine",
         "examples": {

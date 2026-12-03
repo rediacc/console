@@ -599,7 +599,7 @@
         "description": "Einen Cluster deklarieren und provisionieren: Maschinen, Ceph-Pools und Kubernetes. Übergeben Sie --provider und --pool, um in einem Schritt zu deklarieren; ein bloßes create provisioniert einen bereits deklarierten Cluster.",
         "descriptionShort": "Einen konfigurierten Cluster provisionieren",
         "dockerRegistryOption": "KVM: In-VM-Docker-Registry-Endpunkt für diesen Cluster",
-        "embeddedRegistryOption": "Die eingebettete k3s-Registry (Spegel) aktivieren, damit Knoten Images voneinander beziehen",
+        "embeddedRegistryOption": "Die eingebettete k3s-Registry (Spegel) auf der Control Plane aktivieren",
         "examples": {
           "basic": "Einen Cluster bei einem Provider erstellen.",
           "declareOnly": "Einen Cluster um einen bestehenden Control-Node herum deklarieren."
@@ -1061,6 +1061,8 @@
       "attach": {
         "attached": "Datenspeicher \"{{ref}}\" ist an {{machine}} angehängt.",
         "cowSizeOption": "Overlay-Größe für --writes local",
+        "csiWorkerEnabled": "CSI ist für \"{{ref}}\" auf {{machine}} aktiviert.",
+        "csiWorkerStepFailed": "Datenspeicher \"{{ref}}\" ist an {{machine}} angehängt, aber das Aktivieren von CSI ist bei {{step}} fehlgeschlagen: {{error}}. Dynamische PVCs darauf bleiben Pending, bis der Schritt gelingt.",
         "description": "Einen Datenspeicher an eine Maschine anhängen. Immer genau eine Maschine hält einen Datenspeicher; ihn woanders anzuhängen verschiebt ihn also: der bisherige Halter gibt ihn zuerst frei, und eine fehlgeschlagene Übergabe lässt die ursprüngliche Anbindung intakt. Ein Fork muss angeben, wohin seine Schreibvorgänge gehen.",
         "descriptionShort": "Einen Datenspeicher an eine Maschine anhängen",
         "examples": {

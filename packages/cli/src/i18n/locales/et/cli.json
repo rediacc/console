@@ -599,7 +599,7 @@
         "description": "Deklareeri ja valmista ette klaster: masinad, Ceph-puulid ja Kubernetes. Anna --provider ja --pool, et deklareerida ühe sammuga; pelk create valmistab ette juba deklareeritud klastri.",
         "descriptionShort": "Valmista ette konfigureeritud klaster",
         "dockerRegistryOption": "KVM: selle klastri Docker registri lõpp-punkt VM-i sees",
-        "embeddedRegistryOption": "Luba k3s sisseehitatud register (Spegel), et sõlmed tõmbaksid pilte üksteiselt",
+        "embeddedRegistryOption": "Luba k3s sisseehitatud register (Spegel) juhtmasinas",
         "examples": {
           "basic": "Loo klaster pakkuja juures.",
           "declareOnly": "Deklareeri klaster olemasoleva control node'i ümber."
@@ -1061,6 +1061,8 @@
       "attach": {
         "attached": "Andmehoidla \"{{ref}}\" on ühendatud masinaga {{machine}}.",
         "cowSizeOption": "Ülekatte suurus lipu --writes local jaoks",
+        "csiWorkerEnabled": "CSI on \"{{ref}}\" jaoks masinas {{machine}} lubatud.",
+        "csiWorkerStepFailed": "Andmehoidla \"{{ref}}\" on ühendatud masinaga {{machine}}, kuid CSI lubamine ebaõnnestus sammus {{step}}: {{error}}. Selle dünaamilised PVC-d jäävad olekusse Pending, kuni samm õnnestub.",
         "description": "Ühenda andmehoidla masinaga. Täpselt üks masin hoiab andmehoidlat korraga, seega selle ühendamine mujale liigutab selle: vana hoidja loobub sellest esmalt ning ebaõnnestunud üleandmine jätab algse ühenduse puutumata. Fork peab ütlema, kuhu selle kirjutused lähevad.",
         "descriptionShort": "Ühenda andmehoidla masinaga",
         "examples": {

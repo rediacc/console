@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3596,
-    "sourceCommit": "d56a795f407050278e535b7ebb7381c3f2b0266d"
+    "keyCount": 3598,
+    "sourceCommit": "ea51eccbe20c1950ca22bde8c0152f9a3b2f2275"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -547,7 +547,7 @@
     "commands.cluster.create.description": "d7ca0afe",
     "commands.cluster.create.descriptionShort": "0c2222d0",
     "commands.cluster.create.dockerRegistryOption": "2f84464c",
-    "commands.cluster.create.embeddedRegistryOption": "2ec7066c",
+    "commands.cluster.create.embeddedRegistryOption": "0a1b898d",
     "commands.cluster.create.examples.basic": "7a12b433",
     "commands.cluster.create.examples.declareOnly": "8fdfd800",
     "commands.cluster.create.netBaseOption": "efe8d164",
@@ -869,6 +869,8 @@
     "commands.credits.licensesUnavailable": "39688833",
     "commands.datastore.attach.attached": "4f758679",
     "commands.datastore.attach.cowSizeOption": "f7251e8b",
+    "commands.datastore.attach.csiWorkerEnabled": "cabc6a68",
+    "commands.datastore.attach.csiWorkerStepFailed": "1a06bb4f",
     "commands.datastore.attach.description": "ede14b68",
     "commands.datastore.attach.descriptionShort": "bbc55b78",
     "commands.datastore.attach.examples.basic": "50b1de17",
