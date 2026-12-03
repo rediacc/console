@@ -26,7 +26,7 @@ The levels, each a superset of the one before:
 No writer limit (operator ruling #3ca908ee, PLAN-unlimited-writers.md): no guard, Stop-hook check or lease-tool count caps live writers at any effort level; the harness concurrent-subagent ceiling is the only bound, and file ownership (`block_plan_concurrency`) still decides who edits what.
 
 ```stop-hook
-effort: high
+effort: smart -- operator 2026-12-03: smart until the batch landing finishes, then back to high
 ```
 
 ## In flight
@@ -34,7 +34,7 @@ effort: high
 What the loop is working on now, rendered between the markers by `.claude/hooks/stop/wl_planqueue.py` (`refresh_inflight`) on every stop and on every `worklist.py --queue-set` or `--phase`. It is runtime state: rewritten only when it changes, never compared by `npm run check:ci-plan-record`, and a committed copy is a snapshot from its commit.
 
 <!-- queue:inflight:begin -->
-- Mode: effort high; judge full; cadence on; agent_hint on; agent_pushback on.
+- Mode: effort smart; judge core; cadence on; agent_hint on; agent_pushback on.
 - Branch: 1121-1, PR #607 open.
 - Landing tree: branch 1104-1, PR #605 merged.
 - Development tree: branch 1121-1, draft PR #607 open.
@@ -43,14 +43,14 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 - Work outside the PR's plans (8 epic(s)):
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 1 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 09b8bdfa, plan agent/plans/PLAN-detached-jobs.md, outside the set, 1 commit(s) on the branch, 0 open item(s): detached jobs: proxied poll follow and job kinds
-  - epic 79b7e92e, no plan, 4310 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
+  - epic 79b7e92e, no plan, 4315 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 5c2856d0, plan agent/plans/PLAN-rmcp-writeback.md, outside the set, 44 commit(s) on the branch, 0 open item(s): remote-mcp program: ten plans for hosted MCP, write-back, policy record, key slots, on-premise (agent/programs/remote-mcp)
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
   - epic 29d3123a, plan agent/plans/PLAN-tooling-speed.md, outside the set, 1 commit(s) on the branch, 0 open item(s): Tooling speed: Stop hook, profiler, lifecycle, watchdog, wrangler lane
   - epic dfaac428, plan agent/plans/PLAN-tooling-code-reduction.md, outside the set, 5 commit(s) on the branch, 0 open item(s): Tooling code reduction: scaffolding, gate generator, env registry, gate tables, hook tables, fire ledger
   - epic dcc5af7a, plan agent/plans/PLAN-console-contract-semantics.md, outside the set, 8 commit(s) on the branch, 0 open item(s): Console rework program: plans and decisions (agent/programs/console-rework)
-- Writers: 5 live (session d778be9d): worker:a3825affdcdcf05a2, worker:a9450d8e0d04b4248, worker:a90695080f5664796, worker:a1e04c46e898b554b, worker:a3234e58c3daaa994.
-- Leased items: 8: #105ea85a (worker:a1e04c46e898b554b, d778be9d), #401d5201 (worker:a90695080f5664796, d778be9d), #836ecec9 (worker:lead, d778be9d), #8dc10806 (worker:a3234e58c3daaa994, d778be9d), #a76eb979 (worker:lead, d778be9d), #b48cf8f8 (worker:a9450d8e0d04b4248, d778be9d), #ba1a8af8 (worker:a3825affdcdcf05a2, d778be9d), #ec7edd86 (worker:lead, d778be9d).
+- Writers: 2 live (session d778be9d): worker:a3234e58c3daaa994, worker:a9450d8e0d04b4248.
+- Leased items: 5: #836ecec9 (worker:lead, d778be9d), #8dc10806 (worker:a3234e58c3daaa994, d778be9d), #a76eb979 (worker:lead, d778be9d), #b48cf8f8 (worker:a9450d8e0d04b4248, d778be9d), #ec7edd86 (worker:lead, d778be9d).
 - Next plan: agent/plans/PLAN-backup-program.md, Promoted entry 2; starts on the next branch after PR #607 merges.
 <!-- queue:inflight:end -->
 
