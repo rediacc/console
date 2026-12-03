@@ -1281,6 +1281,9 @@ jobs:
         id: gate_check_ci_selftest_reachability
         if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 1) }}
         run: npm run check:ci-selftest-reachability
+      - name: Settings page titles equal their menu labels
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: npm run check:ci-page-title-labels
       - name: Shape duplication
         id: gate_check_ci_shape_duplication
         if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.shard == 3) }}
