@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 155 plans done, 1927 of 2591 boxes done (74%).
+Promoted: 1 of 155 plans done, 1934 of 2591 boxes done (74%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -150,7 +150,7 @@ Promoted: 1 of 155 plans done, 1927 of 2591 boxes done (74%).
 | 87 | PLAN-native-host-rdc-feedback.md | 7/9 | 2 open |
 | 88 | PLAN-host-temp-disposal.md | 16/19 | 3 open |
 | 89 | PLAN-cf-token-hardening.md | 2/8 | 6 open |
-| 90 | PLAN-nightly-green.md | 7/15 | 8 open |
+| 90 | PLAN-nightly-green.md | 8/15 | 7 open |
 | 91 | PLAN-backup-schedule-origin-guard.md | 3/4 | 1 open |
 | 92 | PLAN-release-credits-compliance.md | 7/10 | 3 open |
 | 93 | PLAN-reggate-debt-collection.md | 7/11 | 4 open |
@@ -176,7 +176,7 @@ Promoted: 1 of 155 plans done, 1927 of 2591 boxes done (74%).
 | 113 | PLAN-pricing-public-calculator.md | 4/7 | 3 open |
 | 114 | PLAN-account-api-health.md | 6/12 | 6 open |
 | 115 | PLAN-cloud-inventory.md | 16/30 | 14 open |
-| 116 | PLAN-preprod-simulation.md | 3/11 | 8 open |
+| 116 | PLAN-preprod-simulation.md | 6/11 | 5 open |
 | 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
 | 118 | PLAN-netaudit-cost.md | 7/11 | 4 open |
 | 119 | PLAN-ui-defect-classes.md | 15/17 | 2 open |
@@ -203,11 +203,11 @@ Promoted: 1 of 155 plans done, 1927 of 2591 boxes done (74%).
 | 140 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open |
 | 141 | PLAN-stop-hook-retro-20261202.md | 5/10 | 5 open |
 | 142 | PLAN-cluster-crosssite-transport.md | 6/7 | 1 open |
-| 143 | PLAN-csi-staging-redesign.md | 4/12 | 8 open |
+| 143 | PLAN-csi-staging-redesign.md | 5/12 | 7 open |
 | 144 | PLAN-kubelet-cgroup-rediacc-slice.md | 4/8 | 4 open |
 | 145 | PLAN-cluster-live-proofs.md | 3/16 | 13 open |
 | 146 | PLAN-multicluster-local-suite.md | 0/6 | 6 open |
-| 147 | PLAN-terms-region-notice.md | 4/10 | 6 open |
+| 147 | PLAN-terms-region-notice.md | 6/10 | 4 open |
 | 148 | PLAN-www-funnel-truthfulness.md | 3/12 | 9 open |
 | 149 | PLAN-partner-sales-track.md | 10/13 | 3 open |
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
@@ -378,7 +378,7 @@ Promoted: 1 of 155 plans done, 1927 of 2591 boxes done (74%).
 
 <!-- queue:generated:begin -->
 1. agent/plans/PLAN-haiku-model-routing.md -- P1, executing, in progress (11 of 20 boxes ticked)
-2. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (2 of 17 boxes ticked), dep-blocked
+2. agent/plans/PLAN-cli-approval-tap.md -- P1, approved, in progress (4 of 17 boxes ticked), dep-blocked
 3. agent/plans/PLAN-elite-to-onprem-rename.md -- P3, proposed, in progress (1 of 19 boxes ticked), dep-blocked
 4. agent/plans/PLAN-console-private.md -- P1, proposed, not started
 5. agent/plans/PLAN-release-path-protection-2027.md -- P3, approved, not started

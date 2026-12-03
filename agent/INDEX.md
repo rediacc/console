@@ -502,7 +502,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ciquick-gate-contract.md` | approved | 83 | 1 | 17 | 23138 |
 | `agent/plans/PLAN-ciquick-green-then-batch.md` | approved | 35 | 0 | 7 | 7950 |
 | `agent/plans/PLAN-citation-fragility.md` | compacted | 49 | 0 | 6 | 5260 |
-| `agent/plans/PLAN-cli-approval-tap.md` | approved | 125 | 15 | 2 | 25814 |
+| `agent/plans/PLAN-cli-approval-tap.md` | approved | 127 | 13 | 4 | 26198 |
 | `agent/plans/PLAN-cli-em-dash-lint-gate.md` | compacted | 57 | 0 | 0 | 4340 |
 | `agent/plans/PLAN-cli-vocabulary.md` | approved | 66 | 1 | 16 | 11373 |
 | `agent/plans/PLAN-cloud-inventory.md` | approved | 167 | 14 | 16 | 46765 |
@@ -531,7 +531,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-run-index.md` | approved | 137 | 2 | 13 | 27517 |
 | `agent/plans/PLAN-console-run-timings.md` | approved | 44 | 1 | 5 | 11828 |
 | `agent/plans/PLAN-consolidation-pressure.md` | compacted | 60 | 0 | 10 | 5277 |
-| `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 75 | 8 | 4 | 14412 |
+| `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 76 | 7 | 5 | 14562 |
 | `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 96 | 17 | 5 | 21768 |
 | `agent/plans/PLAN-d1-scaling.md` | approved | 220 | 11 | 20 | 46070 |
 | `agent/plans/PLAN-datastore-migrate-correctness.md` | proposed | 87 | 6 | 7 | 19055 |
@@ -588,7 +588,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-multicluster-local-suite.md` | proposed | 62 | 6 | 0 | 12239 |
 | `agent/plans/PLAN-native-host-rdc-feedback.md` | approved | 49 | 2 | 7 | 10800 |
 | `agent/plans/PLAN-netaudit-cost.md` | approved | 134 | 4 | 7 | 21941 |
-| `agent/plans/PLAN-nightly-green.md` | proposed | 88 | 8 | 7 | 20900 |
+| `agent/plans/PLAN-nightly-green.md` | proposed | 89 | 7 | 8 | 21122 |
 | `agent/plans/PLAN-nightly-retry-and-watchdog-noise.md` | compacted | 39 | 0 | 0 | 2744 |
 | `agent/plans/PLAN-npm-ci-parallel-parity.md` | compacted | 40 | 0 | 0 | 3252 |
 | `agent/plans/PLAN-onprem-relicence-inbox.md` | approved | 80 | 2 | 11 | 13942 |
@@ -599,7 +599,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-portal-shell.md` | approved | 61 | 1 | 7 | 19474 |
 | `agent/plans/PLAN-pr-loop-single-source.md` | approved | 188 | 2 | 7 | 32280 |
 | `agent/plans/PLAN-pr-path-ephemeral-credentials.md` | proposed | 87 | 9 | 4 | 22173 |
-| `agent/plans/PLAN-preprod-simulation.md` | approved | 88 | 8 | 3 | 17421 |
+| `agent/plans/PLAN-preprod-simulation.md` | approved | 91 | 5 | 6 | 17850 |
 | `agent/plans/PLAN-preview-signer.md` | approved | 354 | 13 | 24 | 76115 |
 | `agent/plans/PLAN-pricing-billing-upgrade.md` | approved | 63 | 2 | 6 | 10988 |
 | `agent/plans/PLAN-pricing-coupons.md` | approved | 55 | 2 | 3 | 7945 |
@@ -675,7 +675,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-stripe-removal.md` | active | 35 | 3 | 0 | 2992 |
 | `agent/plans/PLAN-subagent-idle-detection.md` | compacted | 39 | 0 | 0 | 2696 |
 | `agent/plans/PLAN-sync-docker-latest-tag-with-releases.md` | compacted | 61 | 0 | 0 | 4171 |
-| `agent/plans/PLAN-terms-region-notice.md` | proposed | 113 | 6 | 4 | 28439 |
+| `agent/plans/PLAN-terms-region-notice.md` | proposed | 115 | 4 | 6 | 28715 |
 | `agent/plans/PLAN-test-advisor.md` | compacted | 39 | 0 | 0 | 2731 |
 | `agent/plans/PLAN-tested-on-bench.md` | approved | 336 | 4 | 16 | 48532 |
 | `agent/plans/PLAN-testing-surface-audit.md` | compacted | 38 | 0 | 0 | 3684 |

@@ -1024,8 +1024,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 15,
-      "done": 2,
+      "open": 13,
+      "done": 4,
       "open_sigs": [
         "0a809ae4",
         "114bf0d2",
@@ -1035,16 +1035,16 @@
         "5f888bbc",
         "62bc23ea",
         "7f2d5230",
-        "84b339d5",
         "9e8b0089",
         "d17dbb7e",
         "d6743a28",
-        "dee2df8c",
         "e04e6958",
         "eb8d4771"
       ],
       "done_sigs": [
         "66fe5a12",
+        "84b339d5",
+        "dee2df8c",
         "faff1787"
       ]
     },
@@ -1766,10 +1766,9 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 4,
+      "open": 7,
+      "done": 5,
       "open_sigs": [
-        "58254038",
         "5dba6edc",
         "7d8e5e2e",
         "81dec3d5",
@@ -1781,6 +1780,7 @@
       "done_sigs": [
         "1988f857",
         "53d0d289",
+        "58254038",
         "8225566c",
         "f01e742a"
       ]
@@ -3136,13 +3136,12 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 7,
+      "open": 7,
+      "done": 8,
       "open_sigs": [
         "007d2063",
         "1226aae7",
         "49ed0888",
-        "7d198bbe",
         "7d75a029",
         "9f5b850b",
         "da74651d",
@@ -3152,6 +3151,7 @@
         "0e1e0baf",
         "1c67f5f7",
         "748b334f",
+        "7d198bbe",
         "8ddf8945",
         "ddf56889",
         "ffd1c3b5",
@@ -3366,22 +3366,22 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 8,
-      "done": 3,
+      "open": 5,
+      "done": 6,
       "open_sigs": [
         "0347db95",
         "2240d656",
         "6353b5f4",
-        "95b9a5d0",
         "ab436fe5",
-        "aef5e490",
-        "b5c2617c",
         "eeca7db5"
       ],
       "done_sigs": [
         "005de1ab",
+        "95b9a5d0",
         "a21b98e3",
-        "a2d5af89"
+        "a2d5af89",
+        "aef5e490",
+        "b5c2617c"
       ]
     },
     "agent/plans/PLAN-preview-signer.md": {
@@ -4976,19 +4976,19 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 6,
-      "done": 4,
+      "open": 4,
+      "done": 6,
       "open_sigs": [
         "0ef5d82f",
-        "44aaeb1b",
         "608de8a7",
         "7d6ade7a",
-        "c588d95a",
         "e7b052a1"
       ],
       "done_sigs": [
         "2d7e96a5",
+        "44aaeb1b",
         "6ec8c7ad",
+        "c588d95a",
         "c8350b3a",
         "d8f5ebda"
       ]
