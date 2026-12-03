@@ -2048,7 +2048,7 @@ def _add_many_cli(argv, worklist, me):
         _dep_note(root, text, fold, "#%s" % rid)
         if hit is not None:
             print(
-                "WARNING: similar open item: #%s -- tick one if they track the same work" % hit[0],
+                "WARNING: similar open item: %s -- tick one if they track the same work" % hit[0],
                 file=sys.stderr,
             )
 
@@ -2116,7 +2116,9 @@ def _item_cli(argv, worklist):
         _add_many_cli(argv, worklist, me)
         return
     if mode == "--add":
-        text = " ".join(argv[2:]).replace("\n", " ").strip()
+        # `--id-only` (PLAN-landing-all.md D6): print the bare id and nothing else on stdout, so a caller captures it with `$(...)`.
+        id_only = argv[2:3] == ["--id-only"]
+        text = " ".join(argv[3:] if id_only else argv[2:]).replace("\n", " ").strip()
         if not text:
             die("an empty item tracks nothing")
         # BLOCKED_BY (agent/plans/PLAN-stop-hook-continuity.md P2.4) is refused on an unknown or closed blocker: a wait on nothing would hide the item forever.
@@ -2131,11 +2133,14 @@ def _item_cli(argv, worklist):
         fold = S.load(worklist, sync=True)
         hit = PF.match_item(text, _prepared_mine(fold, me))
         rid = S.add_item(worklist, me, text)
-        print("added #%s: %s" % (rid, text))
-        _dep_note(C.project_root(C.project_start()), text, fold, "#%s" % rid)
+        if id_only:
+            print(rid)
+        else:
+            print("added #%s: %s" % (rid, text))
+            _dep_note(C.project_root(C.project_start()), text, fold, "#%s" % rid)
         if hit is not None:
             print(
-                "WARNING: similar open item: #%s -- tick one if they track the same work" % hit[0],
+                "WARNING: similar open item: %s -- tick one if they track the same work" % hit[0],
                 file=sys.stderr,
             )
         return
@@ -2353,6 +2358,8 @@ def _item_cli(argv, worklist):
                 sys.exit(1)
             return
         _dep_gate(root, fold, rec, rest, "--lease")
+        replace = "--replace" in argv[4:]
+        argv = argv[:4] + [a for a in argv[4:] if a != "--replace"]
         until_arg = argv[3]
         if until_arg.startswith("+") and until_arg[1:].isdigit():
             minutes = min(int(until_arg[1:]), C.MAX_LEASE_MIN)
@@ -2405,6 +2412,9 @@ def _item_cli(argv, worklist):
                     % (len(_held), ", ".join("#" + r["id"] for r in _held), LH.LEAD_MAX)
                 )
         note = " ".join(a for a in argv[4:] if not a.startswith("worker:")).strip()
+        _old = _live_holder_check(worklist, me, rec, wm.split(":", 1)[1], replace, die)
+        if _old:
+            note = (note + " replaced:" + _old).strip()
         if wm == "worker:queue" and _held_by:
             # The stamp says WHY the work is queued, for anyone reading the store.
             note = (note + " " + " ".join("HELD_BY:" + p for p in _held_by)).strip()
@@ -2453,6 +2463,81 @@ def _item_cli(argv, worklist):
         print("leased #%s until %s on %s%s" % (item_id, until, wm, verified))
         return
     die("unknown item mode %s" % mode)
+
+
+def _live_holder_check(worklist, me, rec, wid, replace, die):
+    """The double-lease refusal (PLAN-landing-all.md D6): an item another worker holds fresh is not leased over silently.
+
+    Returns the old worker's id when `--replace` admitted the lease over a holder (recorded as `replaced:<old>`), else "". A holder that is the same worker, `lead` or `queue` (neither is a background task a snapshot could judge), a lease that is not fresh, or a holder absent from a readable snapshot is admitted (the last with a stderr line). An unreadable snapshot cannot clear a holder, so it refuses like a live one."""
+    if rec.get("state") != ">" or C.lease_state(rec.get("line") or "") != "fresh":
+        return ""
+    old = str(rec.get("worker") or "")
+    if not old or old == wid or old in (LH.LEAD_WORKER, "queue"):
+        return ""
+    try:
+        _ev = json.loads(
+            worklist.with_suffix(".lastevent-%s.json" % me[:8]).read_text(encoding="utf-8")
+        )
+        running = {
+            str(b.get("id") or "")
+            for b in (_ev.get("background_tasks") or [])
+            if b.get("status") == "running"
+        }
+    except (OSError, ValueError, AttributeError):
+        running = None
+    if running is not None and old not in running:
+        print(
+            "worker:%s held #%s fresh but is not among the harness's running tasks; "
+            "taking the lease over" % (old, rec["id"]),
+            file=sys.stderr,
+        )
+        return ""
+    if replace:
+        return old
+    die(
+        "#%s is held fresh by worker:%s, %s; a second lease would leave two writers on one item. "
+        "Add --replace to take it over (recorded as replaced:%s), or leave it with its holder."
+        % (
+            rec["id"],
+            old,
+            "which cannot be checked (the harness snapshot is unreadable)"
+            if running is None
+            else "which is still running",
+            old,
+        )
+    )
+    return ""
+
+
+def _plan_boxes_cli(argv):
+    """`--plan-boxes <plan>` (PLAN-landing-all.md D7): read-only, per open box in file order `sig8  clause-ids|all  <first 88 characters>`, then the ready `Plan-Box:` trailer. An unknown plan, or one with no open box, exits 2."""
+    import wl_planbox as PB
+    import wl_planrec as R
+
+    if len(argv) != 2:
+        print("usage: --plan-boxes <PLAN-file>.md", file=sys.stderr)
+        sys.exit(2)
+    root = C.project_root(C.project_start())
+    base = os.path.basename(argv[1])
+    try:
+        resolved = PB.resolve_plan(root, base)
+    except PB.PlanBoxError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(2)
+    if resolved is None:
+        print("no plan %s under agent/plans/" % base, file=sys.stderr)
+        sys.exit(2)
+    _rel, text = resolved
+    boxes = R.open_boxes(text)
+    if not boxes:
+        print("%s has no open box" % base, file=sys.stderr)
+        sys.exit(2)
+    rows = PB.read_progress(root)
+    for _i, _raw, body, sig in boxes:
+        cmap = PB.clause_map(root, base, sig, rows)
+        ids = ",".join(c["id"] for c in cmap) if cmap else "all"
+        print("%s  %s  %s" % (sig, ids, body[:88]))
+        print("Plan-Box: %s#%s clauses=%s" % (base, sig, ids))
 
 
 def _relay_cli(argv, worklist, me, die):
@@ -4448,6 +4533,9 @@ def main():
         sys.exit(CK.wl_effort_tune.cli(sys.argv[1:], root, _identity_or_die))
     if sys.argv[1:2] == ["--prune-scratch"]:
         _prune_scratch_cli(sys.argv[1:])
+        return True
+    if sys.argv[1:2] == ["--plan-boxes"]:
+        _plan_boxes_cli(sys.argv[1:])
         return True
     if sys.argv[1:2] == ["--queue-set"]:
         _queue_set_cli(sys.argv[1:])

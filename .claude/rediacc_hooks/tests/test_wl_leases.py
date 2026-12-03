@@ -479,7 +479,7 @@ def test_l9_add_warns_on_an_owned_near_duplicate(wl):
     second = wl.cli("--add", wlfix.ME, SECOND)
     assert second.rc == 0, second.err[:400]
     assert "added #" in second.out, second.out[:300]
-    assert "similar open item: #%s" % fid in second.err, second.err[:600]
+    assert "similar open item: %s" % fid in second.err, second.err[:600]
 
 
 def test_l9b_inverse_an_unrelated_add_does_not_warn(wl):
