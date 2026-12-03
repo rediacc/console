@@ -1,0 +1,72 @@
+---
+title: 配置存储注册与同步
+description: 把 CLI 连接到配置存储，注册无界面机器，读取离线数据并恢复版本
+category: Guides
+tags:
+  - account
+  - cli
+subcategory: account
+order: 8.2
+language: zh
+sourceHash: "c105feffbce711ba"
+sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+---
+
+# 注册与同步
+
+`rdc vault enable` 会把当前使用的 CLI 配置连接到加密存储。连接之后，配置会在每条命令执行时同步，读取可以离线进行，旧版本也可以恢复。
+
+## 连接 CLI
+
+1. 用 `rdc auth login` 登录。
+2. 运行 `rdc vault enable`。CLI 会打印一个链接和一个**配对码**，例如 `7KQ2-M9XD-P4RT`。
+3. 在已登录同一账户的浏览器中打开该链接，并输入终端中的配对码。
+4. 用解锁密钥解锁。
+5. CLI 把其设备密钥存入操作系统的密钥环，并报告成功。
+
+请求会在 10 分钟后过期，按 Ctrl+C 可取消。CLI 和浏览器从不直接通信，所以它在没有浏览器的服务器上、在浏览器位于 Windows 的 WSL 中，或使用手机时都能工作。被调包的链接会无法通过配对码比对，不会释放任何内容。
+
+当存储为空时，启用会用本地配置为其填充，并拉取回来以证明往返正常。当存储已有内容时，启用会与其对账，遇到真正的分歧时会中止，除非传入 `--force`。`--config-id <id>` 会连接到已有的配置。
+
+## 无界面机器
+
+没有浏览器的服务器或 CI 运行器使用机器密钥注册。
+
+1. 在存储处于解锁状态时，在 **Machine secrets** 页面生成密钥。`RM1-` 密钥连同其 ID 只显示一次，范围限于组织、某个团队或某一个配置。
+2. 创建带有 `config:enroll` 范围的 API 令牌。
+3. 注册：
+
+```bash
+export REDIACC_MACHINE_SECRET=RM1-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX
+rdc vault enable --machine-secret <id>
+```
+
+密钥来自 `REDIACC_MACHINE_SECRET`，否则来自标准输入，再否则来自隐藏的提示输入，绝不作为命令行参数。机器密钥以生成它的成员的身份行事。吊销它会停止新的注册及其令牌。
+
+## 离线读写
+
+- **读取可离线进行**，数据来自加密缓存，并带有过期警告，指明缓存的版本和时间。
+- **写入需要服务器**，并且失败即关闭。命令成功就意味着更改已经在服务器上。
+- **并发编辑**来自两台机器时，通过拉取、重放和推送来合并，所以别处同时进行的编辑不会被覆盖。
+- **没有 `remote` 块的本地配置**完全可以离线使用。
+
+## 同步的内容
+
+配置中的所有内容都会同步，只有这些设备本地的字段除外：`schemaVersion`、`version`、`remote`、`encryption`、`renetPath`、`credentials.masterPasswordVerifier`、`account.accountServer` 和 `account.e2ePublicKey`。
+
+## 版本与恢复
+
+服务器保留每个配置最近的 50 个版本。
+
+```bash
+rdc vault versions
+rdc vault restore <version>
+```
+
+恢复会把旧内容作为一个新版本发布到当前版本之上，每台设备在下次拉取时都会收到它。`rdc vault status` 显示连接状态，`rdc vault disable` 则断开连接。
+
+## 相关内容
+
+- [配置存储](/zh/docs/config-storage)
+- [密钥与恢复](/zh/docs/config-storage-keys)
+- [配置结构](/zh/docs/architecture-config)
