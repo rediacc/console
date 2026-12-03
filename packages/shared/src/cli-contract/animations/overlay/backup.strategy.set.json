@@ -1,0 +1,70 @@
+{
+  "command": "backup strategy set",
+  "family": "backup-vault",
+  "status": "gap",
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "steps": [
+    {
+      "id": "validate-options",
+      "titleKey": "console.animations.cmd.backup-strategy-set.steps.validate-options.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "save-strategy",
+      "titleKey": "console.animations.cmd.backup-strategy-set.steps.save-strategy.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "sync-replication",
+      "titleKey": "console.animations.cmd.backup-strategy-set.steps.sync-replication.title",
+      "emits": [],
+      "internal": []
+    },
+    {
+      "id": "push-retention",
+      "titleKey": "console.animations.cmd.backup-strategy-set.steps.push-retention.title",
+      "detailKey": "console.animations.cmd.backup-strategy-set.steps.push-retention.detail",
+      "emits": [],
+      "internal": []
+    }
+  ],
+  "data": {
+    "strategy": { "from": "args", "path": "strategy", "required": true },
+    "destination": { "from": "args", "path": "--destination" },
+    "cron": { "from": "args", "path": "--cron" },
+    "retention": { "from": "args", "path": "--retention" },
+    "dryRun": { "from": "args", "path": "--dry-run" },
+    "strategyConfig": { "from": "config", "path": "backupStrategies" }
+  },
+  "endStates": {
+    "succeeded": {
+      "badgeKey": "console.animations.cmd.backup-strategy-set.badge.saved",
+      "summaryKey": "console.animations.cmd.backup-strategy-set.end.succeeded",
+      "next": "backup strategy bind {strategy} -m {machine}"
+    },
+    "failed": {
+      "summaryKey": "console.animations.cmd.backup-strategy-set.end.failed",
+      "leftBehind": "none"
+    },
+    "cancelled": null
+  },
+  "backendGaps": [
+    "Config-local write; the replication sync and the retention push are optional account-server calls, each a warning on failure. No step events from any backend.",
+    "The retention push is skipped silently when there is no account token (a warning line only).",
+    "--dry-run stops after validation and the estimate with no write; the estimate comes from the RPO plan, not a backend event."
+  ],
+  "source": {
+    "files": [
+      "packages/cli/src/commands/backup-strategy.ts:83",
+      "packages/cli/src/commands/backup-strategy.ts:157",
+      "packages/cli/src/commands/backup-strategy.ts:161",
+      "packages/cli/src/commands/backup-strategy.ts:174",
+      "packages/cli/src/commands/backup-strategy.ts:299",
+      "packages/cli/src/commands/backup-strategy.ts:375"
+    ]
+  }
+}
