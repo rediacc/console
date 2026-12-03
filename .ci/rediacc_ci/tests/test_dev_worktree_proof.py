@@ -172,6 +172,34 @@ def test_a_move_refuses_while_a_run_lives_in_it(repo):
         make(repo, procs=lambda: [(4242, str(path / SUB))])
 
 
+def _no_proc(path):
+    """`os.listdir` as on a host without `/proc`: the process table cannot be read at all."""
+    if str(path) == "/proc":
+        raise FileNotFoundError(2, "No such file or directory", "/proc")
+    return _real_listdir(path)
+
+
+_real_listdir = os.listdir
+
+
+def test_live_processes_refuses_an_unreadable_process_table(monkeypatch):
+    """Review 45d1469a.1: no `/proc` is an unknown process table, never an empty one."""
+    assert isinstance(worktree_proof.live_processes(), list), "the control: a readable /proc lists"
+    monkeypatch.setattr(worktree_proof.os, "listdir", _no_proc)
+    with pytest.raises(worktree_proof.ProofRefusedError, match="cannot list the processes"):
+        worktree_proof.live_processes()
+
+
+def test_a_move_refuses_when_the_process_table_cannot_be_read(repo, monkeypatch):
+    path = make(repo)
+    before = head(path)
+    commit(repo, "c.txt")
+    monkeypatch.setattr(worktree_proof.os, "listdir", _no_proc)
+    with pytest.raises(worktree_proof.ProofRefusedError, match="cannot list the processes"):
+        make(repo, procs=worktree_proof.live_processes)
+    assert head(path) == before, "the tree did not move"
+
+
 def test_a_foreign_directory_at_the_path_refuses(repo):
     (repo.parent / "console-proof").mkdir()
     with pytest.raises(worktree_proof.ProofRefusedError, match="not a worktree"):
@@ -326,6 +354,15 @@ def test_assert_fresh_refuses_a_missing_snapshot(repo):
         worktree_proof.assert_fresh(path)
 
 
+def test_status_refuses_a_missing_snapshot_as_assert_fresh_does(repo):
+    """Review 45d1469a.2: status never prints `SNAPSHOT <HEAD>` for a tree every proof step refuses."""
+    path = make(repo)
+    assert worktree_proof.status_line(repo).startswith("SNAPSHOT "), "the control"
+    (path / worktree_proof.SNAPSHOT_REL).unlink()
+    with pytest.raises(worktree_proof.ProofStaleError, match="no snapshot"):
+        worktree_proof.status_line(repo)
+
+
 def test_the_bound_defaults_to_the_map(repo, monkeypatch):
     path = make(repo)
     commit(repo, "c.txt")
@@ -361,6 +398,17 @@ def test_gc_keeps_one_with_a_live_run(repo):
     )
     assert rc == 0
     assert any("KEEP" in line and "pid 777" in line for line in lines), lines
+    assert path.is_dir()
+
+
+def test_gc_keeps_a_tree_when_the_process_table_cannot_be_read(repo, monkeypatch):
+    path = make(repo)
+    age(path, DAY + 60)
+    assert worktree_proof.run_gc(repo, procs=list)[1][0].split()[0] == "DELETE", "the control"
+    monkeypatch.setattr(worktree_proof.os, "listdir", _no_proc)
+    rc, lines = worktree_proof.run_gc(repo, write=True, procs=worktree_proof.live_processes)
+    assert rc == 0
+    assert any("KEEP" in line and "cannot list the processes" in line for line in lines), lines
     assert path.is_dir()
 
 
