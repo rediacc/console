@@ -112,6 +112,19 @@ def _verdict(case_rows, crashed):
     return count, lines
 
 
+def _report(case_rows, crashed):
+    """Print the verdict lines and the FAILURES tally; the process exit code (1 on any failure, else 0)."""
+    bad, verdict_lines = _verdict(case_rows, crashed)
+    for line in verdict_lines:
+        print(line)
+    print(
+        f"FAILURES: {bad}  ({len(case_rows)} case(s), {sum(1 for w, _, _ in case_rows if w == 2)} block / "
+        f"{sum(1 for w, _, _ in case_rows if w == 0)} allow / "
+        f"{sum(1 for w, _, _ in case_rows if w is True)} message)"
+    )
+    return 1 if bad else 0
+
+
 # Inside RUN_TMP: the rmtree at the bottom runs only when the suite reaches it.
 d = tempfile.mkdtemp(dir=RUN_TMP)
 
@@ -3985,18 +3998,27 @@ def verdict_controls():
     )
     _guard_run([sys.executable, "-c", "raise SystemExit(2)"], capture_output=True, text=True)
     cases.append((True, len(CRASHED) == before, "CRASH CONTROL: exit 2 is a block, never a crash"))
+    # The tally and exit code of the final report: one mismatch or one crash is exit 1 with the FAILURES line; a clean run is exit 0.
+    sink = io.StringIO()
+    with contextlib.redirect_stdout(sink):
+        rc_bad = _report([(0, 2, "planted")], [])
+        rc_crash = _report([(0, 0, "ok")], ["guard child crashed rc=1 (boom) on x"])
+        rc_ok = _report([(0, 0, "ok"), (True, True, "ok")], [])
+    text = sink.getvalue()
+    cases.append(
+        (
+            True,
+            (rc_bad, rc_crash, rc_ok) == (1, 1, 0)
+            and "FAILURES: 1  (1 case(s), 0 block / 1 allow / 0 message)" in text
+            and "FAILURES: 0  (2 case(s), 0 block / 1 allow / 1 message)" in text
+            and "FAIL [0] planted (got 2)" in text,
+            "REPORT: a mismatch or a crash exits 1 with its tally line, a clean run exits 0",
+        )
+    )
 
 
 verdict_controls()
 
 shutil.rmtree(d, ignore_errors=True)
 
-bad, verdict_lines = _verdict(cases, CRASHED)
-for line in verdict_lines:
-    print(line)
-print(
-    f"FAILURES: {bad}  ({len(cases)} case(s), {sum(1 for w, _, _ in cases if w == 2)} block / "
-    f"{sum(1 for w, _, _ in cases if w == 0)} allow / "
-    f"{sum(1 for w, _, _ in cases if w is True)} message)"
-)
-sys.exit(1 if bad else 0)
+sys.exit(_report(cases, CRASHED))
