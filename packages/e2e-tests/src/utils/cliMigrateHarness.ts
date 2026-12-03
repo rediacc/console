@@ -71,6 +71,57 @@ export class CliMigrateSuite {
     return fam.tags?.[fam.grand ?? 'latest']?.repositoryGuid;
   };
 
+  // The GUID of one tag of a family (a fork's own image), read from the same config file.
+  readonly guidOfTag = async (name: string, tag: string): Promise<string | undefined> =>
+    (await this.readCliConfig()).resources?.repositories?.[name]?.tags?.[tag]?.repositoryGuid;
+
+  // Fork `name` on machine-11 under `tag` (brought up, so its filesystem is mounted and writable); the fork's GUID is remembered for the teardown sweep.
+  readonly forkRepo = async (name: string, tag: string): Promise<string> => {
+    const fork = await this.cli.run(['repo', 'fork', `${name}@${M1}`, '--tag', tag, '--up']);
+    expect(fork.code, `repo fork ${name}:${tag}: ${fork.stderr.slice(-600)}`).toBe(0);
+    const guid = await this.guidOfTag(name, tag);
+    expect(guid, `fork registered no GUID for ${name}:${tag}`).toBeTruthy();
+    this.guids[`${name}:${tag}`] = guid;
+    this.extraGuids.add(guid!);
+    return guid!;
+  };
+
+  // Write `mib` MiB of random bytes into a mounted repository on <runner>, flushed to disk.
+  readonly writeRandom = async (
+    runner: RenetFunctionsTestRunner,
+    guid: string,
+    file: string,
+    mib: number
+  ): Promise<void> => {
+    const res = await runner.executeViaBridge(
+      `sudo dd if=/dev/urandom of="${DS}/mounts/${guid}/${file}" bs=1M count=${mib} conv=fsync status=none`
+    );
+    expect(res.code, `write ${mib} MiB into ${guid}: ${res.stderr.slice(-400)}`).toBe(0);
+  };
+
+  readonly unmount = async (runner: RenetFunctionsTestRunner, guid: string): Promise<void> => {
+    const res = await runner.executeViaBridge(
+      `sudo renet repository unmount --name ${guid} --datastore ${DS}`
+    );
+    expect(res.code, `unmount ${guid}: ${res.stderr.slice(-400)}`).toBe(0);
+  };
+
+  // Bytes of an image's extents that no other file on the machine shares: the "Exclusive" column of `btrfs filesystem du`, which a reflink copy keeps near zero until it is written to.
+  readonly exclusiveBytes = async (
+    runner: RenetFunctionsTestRunner,
+    guid: string
+  ): Promise<number> => {
+    const res = await runner.executeViaBridge(
+      `sudo btrfs filesystem du --raw -s ${imagePath(guid)}`
+    );
+    expect(res.code, `btrfs filesystem du ${guid}: ${res.stderr.slice(-400)}`).toBe(0);
+    const row = res.stdout.trim().split('\n').at(-1) ?? '';
+    const columns = row.trim().split(/\s+/);
+    const exclusive = Number(columns[1]);
+    expect(Number.isFinite(exclusive), `unparsable du row: ${row}`).toBe(true);
+    return exclusive;
+  };
+
   // Bridge-side cross-check: does renet on <runner> report the repo present? The CLI claims placement; the bridge is ground truth (07 §9). TRANSCRIPT-CONFIRMED live: storage speaks GUID (#93) — the raw repository_list carries the GUID as the repo's name, never the config name — and with --debug the listing rides the logrus stream (stderr), so both channels are grepped.
   readonly repoPresentOnBridge = async (
     runner: RenetFunctionsTestRunner,
@@ -111,8 +162,12 @@ export class CliMigrateSuite {
   ];
 
   // Create a repo on machine-11, bring it up and install a Rediaccfile whose `up()` runs the body `upBody(guid)` returns, on whichever machine brings the repo up. The file lives in the repo image, so migrate carries it to the target.
-  readonly seedRepo = async (name: string, upBody: (guid: string) => string): Promise<string> => {
-    const create = await this.cli.run(['repo', 'create', name, '-m', M1, '--size', '1G']);
+  readonly seedRepo = async (
+    name: string,
+    upBody: (guid: string) => string,
+    size = '1G'
+  ): Promise<string> => {
+    const create = await this.cli.run(['repo', 'create', name, '-m', M1, '--size', size]);
     expect(create.code, `repo create ${name}: ${create.stderr}`).toBe(0);
     const guid = await this.guidOf(name);
     expect(guid, `create registered no GUID for ${name}`).toBeTruthy();
