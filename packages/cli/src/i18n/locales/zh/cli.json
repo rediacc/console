@@ -599,6 +599,7 @@
         "description": "声明并配置集群：机器、Ceph 池和 Kubernetes。传入 --provider 和 --pool 可一步完成声明；不带参数的 create 则会配置已声明的集群。",
         "descriptionShort": "配置一个已定义的集群",
         "dockerRegistryOption": "KVM：此集群中 VM 内的 Docker 镜像仓库端点",
+        "embeddedRegistryOption": "启用 k3s 内置镜像仓库 (Spegel)，让节点之间互相拉取镜像",
         "examples": {
           "basic": "在某个提供商上创建集群。",
           "declareOnly": "围绕现有控制节点声明一个集群。"

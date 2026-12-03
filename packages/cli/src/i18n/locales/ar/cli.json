@@ -599,6 +599,7 @@
         "description": "تصريح عنقود وتجهيزه: الأجهزة، وتجمعات Ceph، وKubernetes. مرّر --provider و--pool للتصريح في خطوة واحدة؛ التنفيذ المجرد لـ create يُجهِّز عنقودًا مُصرَّحًا به بالفعل.",
         "descriptionShort": "تجهيز عنقود مُعرَّف",
         "dockerRegistryOption": "KVM: نقطة نهاية سجل Docker داخل VM لهذا العنقود",
+        "embeddedRegistryOption": "تفعيل سجل k3s المضمّن (Spegel) لتسحب العقد الصور من بعضها",
         "examples": {
           "basic": "إنشاء عنقود لدى مزوّد خدمة.",
           "declareOnly": "تصريح عنقود حول عقدة تحكم موجودة مسبقًا."

@@ -520,6 +520,7 @@
   "commands.cluster.create.description": "クラスターを宣言・プロビジョニングする: マシン、Ceph プール、Kubernetes。--provider と --pool を渡すと1ステップで宣言できる。引数なしの create は、既に宣言済みのクラスターをプロビジョニングする",
   "commands.cluster.create.descriptionShort": "設定済みのクラスターをプロビジョニングする",
   "commands.cluster.create.dockerRegistryOption": "KVM: このクラスターの VM 内 Docker レジストリのエンドポイント",
+  "commands.cluster.create.embeddedRegistryOption": "k3s 組み込みレジストリ (Spegel) を有効にし、ノード同士でイメージを取得できるようにします",
   "commands.cluster.create.examples.basic": "プロバイダー上にクラスターを作成する",
   "commands.cluster.create.examples.declareOnly": "既存のコントロールノードを中心にクラスターを宣言する",
   "commands.cluster.create.netBaseOption": "KVM: ネットワークプレフィックス、最初の3オクテット（例: 192.168.112）",

@@ -599,6 +599,7 @@
         "description": "Déclarer et provisionner un cluster : machines, pools Ceph et Kubernetes. Passez --provider et --pool pour déclarer en une étape ; un create seul provisionne un cluster déjà déclaré.",
         "descriptionShort": "Provisionner un cluster déclaré en configuration",
         "dockerRegistryOption": "KVM : point de terminaison du registre Docker dans la VM pour ce cluster",
+        "embeddedRegistryOption": "Activer le registre intégré de k3s (Spegel) pour que les nœuds tirent les images les uns des autres",
         "examples": {
           "basic": "Créer un cluster chez un provider.",
           "declareOnly": "Déclarer un cluster autour d'un control node existant."

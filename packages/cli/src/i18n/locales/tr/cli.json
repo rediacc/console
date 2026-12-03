@@ -599,6 +599,7 @@
         "description": "Bir kümeyi tanımlayın ve hazırlayın: makineler, Ceph havuzları ve Kubernetes. Tek adımda tanımlamak için --provider ve --pool geçirin; seçeneksiz bir create, zaten tanımlanmış bir kümeyi hazırlar.",
         "descriptionShort": "Yapılandırılmış bir kümeyi hazırla",
         "dockerRegistryOption": "KVM: bu küme için VM içindeki Docker registry uç noktası",
+        "embeddedRegistryOption": "Düğümlerin imajları birbirinden çekmesi için k3s gömülü kayıt defterini (Spegel) etkinleştir",
         "examples": {
           "basic": "Bir sağlayıcıda küme oluştur.",
           "declareOnly": "Mevcut bir control node etrafında küme tanımla."

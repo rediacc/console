@@ -520,6 +520,7 @@
   "commands.cluster.create.description": "Einen Cluster deklarieren und provisionieren: Maschinen, Ceph-Pools und Kubernetes. Übergeben Sie --provider und --pool, um in einem Schritt zu deklarieren; ein bloßes create provisioniert einen bereits deklarierten Cluster.",
   "commands.cluster.create.descriptionShort": "Einen konfigurierten Cluster provisionieren",
   "commands.cluster.create.dockerRegistryOption": "KVM: In-VM-Docker-Registry-Endpunkt für diesen Cluster",
+  "commands.cluster.create.embeddedRegistryOption": "Die eingebettete k3s-Registry (Spegel) aktivieren, damit Knoten Images voneinander beziehen",
   "commands.cluster.create.examples.basic": "Einen Cluster bei einem Provider erstellen.",
   "commands.cluster.create.examples.declareOnly": "Einen Cluster um einen bestehenden Control-Node herum deklarieren.",
   "commands.cluster.create.netBaseOption": "KVM: Netzwerkpräfix, die ersten drei Oktette (z. B. 192.168.112)",

@@ -520,6 +520,7 @@
   "commands.cluster.create.description": "Deklareeri ja valmista ette klaster: masinad, Ceph-puulid ja Kubernetes. Anna --provider ja --pool, et deklareerida ühe sammuga; pelk create valmistab ette juba deklareeritud klastri.",
   "commands.cluster.create.descriptionShort": "Valmista ette konfigureeritud klaster",
   "commands.cluster.create.dockerRegistryOption": "KVM: selle klastri Docker registri lõpp-punkt VM-i sees",
+  "commands.cluster.create.embeddedRegistryOption": "Luba k3s sisseehitatud register (Spegel), et sõlmed tõmbaksid pilte üksteiselt",
   "commands.cluster.create.examples.basic": "Loo klaster pakkuja juures.",
   "commands.cluster.create.examples.declareOnly": "Deklareeri klaster olemasoleva control node'i ümber.",
   "commands.cluster.create.netBaseOption": "KVM: võrgu prefiks, esimesed kolm oktetti (nt 192.168.112)",

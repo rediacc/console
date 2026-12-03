@@ -599,6 +599,7 @@
         "description": "Declara y aprovisiona un clúster: máquinas, pools de Ceph y Kubernetes. Pasa --provider y --pool para declararlo en un solo paso; un create sin argumentos aprovisiona un clúster ya declarado.",
         "descriptionShort": "Aprovisionar un clúster configurado",
         "dockerRegistryOption": "KVM: punto final del registro Docker dentro de la VM para este clúster",
+        "embeddedRegistryOption": "Activar el registro integrado de k3s (Spegel) para que los nodos obtengan imágenes unos de otros",
         "examples": {
           "basic": "Crea un clúster en un proveedor.",
           "declareOnly": "Declara un clúster alrededor de un nodo de control existente."

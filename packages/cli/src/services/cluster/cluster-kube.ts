@@ -284,7 +284,8 @@ async function installControlPlane(
   cluster: ClusterConfig,
   control: K8sMember,
   controlDs: ControlDatastoreOptions,
-  debug?: boolean
+  debug?: boolean,
+  embeddedRegistry?: boolean
 ): Promise<string> {
   const dsName = controlDatastore(clusterName);
   const backend = resolveControlDsBackend(cluster, controlDs);
@@ -315,7 +316,13 @@ async function installControlPlane(
   await dispatch(
     'kube_install',
     control.name,
-    { mount_path: mount, network_id: serverNet, role: 'server', bind_ip: control.ip },
+    {
+      mount_path: mount,
+      network_id: serverNet,
+      role: 'server',
+      bind_ip: control.ip,
+      ...(embeddedRegistry ? { embedded_registry: true } : {}),
+    },
     { debug }
   );
   return mount;
@@ -331,7 +338,7 @@ export async function installK8s(
   clusterName: string,
   cluster: ClusterConfig,
   k8sPools: ClusterPool[],
-  options: { debug?: boolean; controlDs?: ControlDatastoreOptions } = {}
+  options: { debug?: boolean; controlDs?: ControlDatastoreOptions; embeddedRegistry?: boolean } = {}
 ): Promise<void> {
   const { debug } = options;
   const members = await resolveK8sMembers(clusterName, k8sPools);
@@ -348,7 +355,8 @@ export async function installK8s(
     cluster,
     control,
     options.controlDs ?? {},
-    debug
+    debug,
+    options.embeddedRegistry
   );
 
   // The CA-derived join token new nodes present. The agents' data-dir mount is a

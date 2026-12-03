@@ -60,11 +60,13 @@ function registerCreate(cluster: Command): void {
       ).choices(['local', 'ceph'])
     )
     .option('--control-ds-pool <pool>', t('commands.cluster.create.controlDsPoolOption'))
+    .option('--embedded-registry', t('commands.cluster.create.embeddedRegistryOption'))
     .option('--debug', t('options.debug'))
     .action(
       async (
         name: string,
         options: {
+          embeddedRegistry?: boolean;
           provider?: string;
           pool?: string[];
           declareOnly?: boolean;
@@ -116,6 +118,7 @@ function registerCreate(cluster: Command): void {
               backend: options.controlDsBackend as 'local' | 'ceph' | undefined,
               pool: options.controlDsPool,
             },
+            embeddedRegistry: options.embeddedRegistry,
             debug: options.debug,
           })
         );

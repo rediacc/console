@@ -520,6 +520,7 @@
   "commands.cluster.create.description": "Объявить и провизировать кластер: машины, пулы Ceph и Kubernetes. Передайте --provider и --pool, чтобы объявить кластер за один шаг; create без параметров провизирует уже объявленный кластер.",
   "commands.cluster.create.descriptionShort": "Провизировать настроенный кластер",
   "commands.cluster.create.dockerRegistryOption": "KVM: конечная точка реестра Docker внутри VM для этого кластера",
+  "commands.cluster.create.embeddedRegistryOption": "Включить встроенный реестр k3s (Spegel), чтобы узлы получали образы друг от друга",
   "commands.cluster.create.examples.basic": "Создать кластер у провайдера.",
   "commands.cluster.create.examples.declareOnly": "Объявить кластер вокруг существующего control-узла.",
   "commands.cluster.create.netBaseOption": "KVM: сетевой префикс, первые три октета (например, 192.168.112)",

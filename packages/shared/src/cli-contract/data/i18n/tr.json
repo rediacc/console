@@ -520,6 +520,7 @@
   "commands.cluster.create.description": "Bir kümeyi tanımlayın ve hazırlayın: makineler, Ceph havuzları ve Kubernetes. Tek adımda tanımlamak için --provider ve --pool geçirin; seçeneksiz bir create, zaten tanımlanmış bir kümeyi hazırlar.",
   "commands.cluster.create.descriptionShort": "Yapılandırılmış bir kümeyi hazırla",
   "commands.cluster.create.dockerRegistryOption": "KVM: bu küme için VM içindeki Docker registry uç noktası",
+  "commands.cluster.create.embeddedRegistryOption": "Düğümlerin imajları birbirinden çekmesi için k3s gömülü kayıt defterini (Spegel) etkinleştir",
   "commands.cluster.create.examples.basic": "Bir sağlayıcıda küme oluştur.",
   "commands.cluster.create.examples.declareOnly": "Mevcut bir control node etrafında küme tanımla.",
   "commands.cluster.create.netBaseOption": "KVM: ağ öneki, ilk üç oktet (ör. 192.168.112)",

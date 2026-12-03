@@ -6635,6 +6635,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--embedded-registry",
+              "descriptionKey": "commands.cluster.create.embeddedRegistryOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--debug",
               "descriptionKey": "options.debug",
               "mandatory": false,

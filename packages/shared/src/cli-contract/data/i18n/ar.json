@@ -520,6 +520,7 @@
   "commands.cluster.create.description": "تصريح عنقود وتجهيزه: الأجهزة، وتجمعات Ceph، وKubernetes. مرّر --provider و--pool للتصريح في خطوة واحدة؛ التنفيذ المجرد لـ create يُجهِّز عنقودًا مُصرَّحًا به بالفعل.",
   "commands.cluster.create.descriptionShort": "تجهيز عنقود مُعرَّف",
   "commands.cluster.create.dockerRegistryOption": "KVM: نقطة نهاية سجل Docker داخل VM لهذا العنقود",
+  "commands.cluster.create.embeddedRegistryOption": "تفعيل سجل k3s المضمّن (Spegel) لتسحب العقد الصور من بعضها",
   "commands.cluster.create.examples.basic": "إنشاء عنقود لدى مزوّد خدمة.",
   "commands.cluster.create.examples.declareOnly": "تصريح عنقود حول عقدة تحكم موجودة مسبقًا.",
   "commands.cluster.create.netBaseOption": "KVM: بادئة الشبكة، الأوكتيتات الثلاثة الأولى (مثلاً 192.168.112)",

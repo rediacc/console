@@ -44,6 +44,8 @@ export interface CreateClusterOptions {
   baseDomain?: string;
   /** Anchor control datastore knobs (spec 02 §1); backend defaults to the cluster's storage. */
   controlDs?: ControlDatastoreOptions;
+  /** Enable the k3s embedded (Spegel) registry on the control plane (`--embedded-registry`). */
+  embeddedRegistry?: boolean;
   debug?: boolean;
 }
 
@@ -188,7 +190,7 @@ async function bootstrapMembers(
 async function installComponents(
   clusterName: string,
   cluster: ClusterConfig,
-  options: { debug?: boolean; controlDs?: ControlDatastoreOptions } = {}
+  options: { debug?: boolean; controlDs?: ControlDatastoreOptions; embeddedRegistry?: boolean } = {}
 ): Promise<void> {
   const cephPools = cluster.pools.filter((p) => p.role === 'ceph');
   const k8sPools = cluster.pools.filter(
@@ -205,6 +207,7 @@ async function installComponents(
     await installK8s(clusterName, cluster, k8sPools, {
       debug: options.debug,
       controlDs: options.controlDs,
+      embeddedRegistry: options.embeddedRegistry,
     });
   }
 }
@@ -321,6 +324,7 @@ export async function createCluster(
   await installComponents(clusterName, cluster, {
     debug: options.debug,
     controlDs: options.controlDs,
+    embeddedRegistry: options.embeddedRegistry,
   });
 
   auditService.recordOperation({

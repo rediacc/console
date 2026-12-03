@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 3588,
-    "sourceCommit": "5b8ce974c2ec0b0b7e08a190f8eb2a3104ba2d0e"
+    "keyCount": 3589,
+    "sourceCommit": "6b89a6efb2f2792bebda676905d4bb4f428fe8a2"
   },
   "hashes": {
     "advisory.checkHeader": "9be1bab2",
@@ -547,6 +547,7 @@
     "commands.cluster.create.description": "d7ca0afe",
     "commands.cluster.create.descriptionShort": "0c2222d0",
     "commands.cluster.create.dockerRegistryOption": "2f84464c",
+    "commands.cluster.create.embeddedRegistryOption": "2ec7066c",
     "commands.cluster.create.examples.basic": "7a12b433",
     "commands.cluster.create.examples.declareOnly": "8fdfd800",
     "commands.cluster.create.netBaseOption": "efe8d164",

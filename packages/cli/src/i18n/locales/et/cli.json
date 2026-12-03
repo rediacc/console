@@ -599,6 +599,7 @@
         "description": "Deklareeri ja valmista ette klaster: masinad, Ceph-puulid ja Kubernetes. Anna --provider ja --pool, et deklareerida ühe sammuga; pelk create valmistab ette juba deklareeritud klastri.",
         "descriptionShort": "Valmista ette konfigureeritud klaster",
         "dockerRegistryOption": "KVM: selle klastri Docker registri lõpp-punkt VM-i sees",
+        "embeddedRegistryOption": "Luba k3s sisseehitatud register (Spegel), et sõlmed tõmbaksid pilte üksteiselt",
         "examples": {
           "basic": "Loo klaster pakkuja juures.",
           "declareOnly": "Deklareeri klaster olemasoleva control node'i ümber."

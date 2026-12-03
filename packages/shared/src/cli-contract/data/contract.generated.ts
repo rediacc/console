@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '337a74f34a85ead9';
+export const CLI_CONTRACT_VERSION = '2c95d1f4ee355912';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "337a74f34a85ead9",
+  "version": "2c95d1f4ee355912",
   "languages": [
     "ar",
     "de",
@@ -3388,6 +3388,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.cluster.create.controlDsPoolOption",
           "label": "Ceph rbd pool for the anchor control datastore (ceph backend)"
+        },
+        {
+          "flags": "--embedded-registry",
+          "long": "embedded-registry",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.cluster.create.embeddedRegistryOption",
+          "label": "Enable the k3s embedded (Spegel) registry so nodes pull images from each other"
         },
         {
           "flags": "--debug",

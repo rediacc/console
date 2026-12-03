@@ -520,6 +520,7 @@
   "commands.cluster.create.description": "Declara y aprovisiona un clúster: máquinas, pools de Ceph y Kubernetes. Pasa --provider y --pool para declararlo en un solo paso; un create sin argumentos aprovisiona un clúster ya declarado.",
   "commands.cluster.create.descriptionShort": "Aprovisionar un clúster configurado",
   "commands.cluster.create.dockerRegistryOption": "KVM: punto final del registro Docker dentro de la VM para este clúster",
+  "commands.cluster.create.embeddedRegistryOption": "Activar el registro integrado de k3s (Spegel) para que los nodos obtengan imágenes unos de otros",
   "commands.cluster.create.examples.basic": "Crea un clúster en un proveedor.",
   "commands.cluster.create.examples.declareOnly": "Declara un clúster alrededor de un nodo de control existente.",
   "commands.cluster.create.netBaseOption": "KVM: prefijo de red, los primeros tres octetos (p. ej. 192.168.112)",

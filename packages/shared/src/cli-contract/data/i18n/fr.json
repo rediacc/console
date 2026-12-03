@@ -520,6 +520,7 @@
   "commands.cluster.create.description": "Déclarer et provisionner un cluster : machines, pools Ceph et Kubernetes. Passez --provider et --pool pour déclarer en une étape ; un create seul provisionne un cluster déjà déclaré.",
   "commands.cluster.create.descriptionShort": "Provisionner un cluster déclaré en configuration",
   "commands.cluster.create.dockerRegistryOption": "KVM : point de terminaison du registre Docker dans la VM pour ce cluster",
+  "commands.cluster.create.embeddedRegistryOption": "Activer le registre intégré de k3s (Spegel) pour que les nœuds tirent les images les uns des autres",
   "commands.cluster.create.examples.basic": "Créer un cluster chez un provider.",
   "commands.cluster.create.examples.declareOnly": "Déclarer un cluster autour d'un control node existant.",
   "commands.cluster.create.netBaseOption": "KVM : préfixe réseau, les trois premiers octets (ex. 192.168.112)",
