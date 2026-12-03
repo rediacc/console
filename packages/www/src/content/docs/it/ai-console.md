@@ -1,6 +1,6 @@
 ---
-title: L'IA nel portale web
-description: La chat dell'assistente della console, l'elenco dei provider di IA e la pagina di utilizzo e crediti IA nel portale web Rediacc.
+title: L'AI nel portale web
+description: La chat dell'assistente della console, l'elenco dei provider AI e la pagina di utilizzo e crediti AI nel portale web di Rediacc.
 category: Guides
 tags:
   - account
@@ -8,51 +8,45 @@ tags:
 subcategory: account
 order: 17
 language: it
-sourceHash: "ec4ebd23e579d14a"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "9b262da1febb7d04"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-# L'IA nel portale web
-
-Il portale web offre tre pagine di IA: la chat dell'assistente, l'elenco dei provider da cui attinge la chat e una pagina che riporta l'utilizzo dei modelli e il saldo dei crediti Rediacc AI. Ogni sezione qui sotto indica a cosa serve la pagina e le sue azioni principali.
+Il portale web contiene tre pagine AI: la chat dell'assistente, l'elenco dei provider a cui attinge la chat e una pagina che riporta l'utilizzo dei modelli e il saldo dei crediti AI di Rediacc. La chat legge il proprio profilo AI dalla configurazione cifrata, quindi l'invio è disabilitato finché la configurazione è bloccata ([Archivio di configurazione](/it/docs/config-storage)).
 
 ## Chat dell'assistente
 
-La chat dell'assistente, su **/account/console/ai**, è una conversazione con un modello in grado di leggere e gestire l'infrastruttura dell'organizzazione con gli stessi comandi offerti dalla [console web](/it/docs/web-console). Serve per domande come quali repository sono in esecuzione, quando è stato eseguito l'ultimo backup di ciascuno o se qualcosa non funziona, e per agire sulla risposta.
+La chat su **/account/console/ai** è una conversazione con un modello che può leggere e gestire l'infrastruttura dell'organizzazione tramite gli stessi comandi della [console web](/it/docs/web-console). Risponde a domande come quali repository sono in esecuzione, quando è stato eseguito l'ultimo backup di ciascuno o se qualcosa non è integro, e agisce in base alla risposta.
 
-Azioni principali:
+1. Apri la chat e scrivi una domanda o un'istruzione. Stop interrompe una risposta ancora in streaming.
+2. Per non dover indicare una risorsa, apri la chat da una pagina di macchina o di repository, che la allega come contesto.
+3. Se vuoi, scegli il modello e l'impegno (effort). Entrambi seguono per impostazione predefinita il profilo del provider e valgono per il messaggio successivo.
+4. Approva ogni comando che modifica o elimina dati. La chat mostra il comando completo, e un tocco del tasto di approvazione esegue esattamente quel comando una volta. Vale in ogni modalità, Dangerously allow compresa ([Approvazioni](/it/docs/config-storage#approvals)).
 
-- **Fare una domanda o dare un'istruzione.** Il campo di composizione invia un messaggio, e Stop interrompe una risposta ancora in streaming. I suggerimenti iniziali nella chat vuota riguardano macchine, repository, backup e stato di salute.
-- **Aggiungere contesto.** Una chat aperta dalla pagina di una macchina o di un repository può allegare quella risorsa, così la domanda non richiede nomi.
-- **Scegliere modello ed effort.** Entrambi i selettori usano per impostazione predefinita l'impostazione del profilo del provider e valgono per il messaggio successivo.
-- **Approvare i comandi.** Ogni comando proposto dall'assistente che modifica o elimina dati chiede la propria approvazione: la chat mostra il comando completo e un tocco con la chiave di approvazione esegue esattamente quel comando, una sola volta. Vale in ogni modalità, Dangerously allow compreso, quindi l'assistente non esegue mai un comando pericoloso senza il tocco di una persona. Vedi [Approvazioni](/it/docs/config-storage#approvals).
-- **Modificare e creare rami.** Un messaggio modificato conserva la versione precedente, e le frecce di versione permettono di spostarsi tra i rami.
-- **Gestire la cronologia.** Le conversazioni sono ordinate per uso recente, possono essere fissate, riaperte ed eliminate. Per riaprire una conversazione salvata la configurazione deve essere sbloccata.
+Un messaggio modificato conserva la versione precedente, e le frecce di versione permettono di passare da un ramo all'altro. Le conversazioni sono elencate per uso recente e possono essere fissate, riaperte ed eliminate. Aprire una conversazione salvata richiede la configurazione sbloccata. Accanto a una risposta, i contatori di token mostrano i token in ingresso e in uscita, e un chip dei crediti mostra il saldo quando il provider è l'AI di Rediacc.
 
-La chat legge il profilo IA dalla configurazione cifrata, quindi l'invio è disattivato mentre la configurazione è bloccata. Per lo sblocco vedi [Archiviazione della configurazione](/it/docs/config-storage). I contatori di token accanto a una risposta mostrano i token di input e di output, e un indicatore dei crediti mostra il saldo quando il provider è Rediacc AI.
+## Provider AI
 
-## Provider di IA
+L'elenco su **/account/console/ai-providers** decide quali modelli può usare l'assistente. Un provider è un profilo: un preset (come Anthropic o un endpoint personalizzato), un URL di base, un modello, una dimensione massima di output e un effort predefinito facoltativo. Le chiavi vengono scritte nella configurazione cifrata e non vengono mai inviate a Rediacc.
 
-L'elenco dei provider, su **/account/console/ai-providers**, stabilisce quali modelli può usare l'assistente. Ogni provider è un profilo: un preset (per esempio Anthropic o un endpoint personalizzato), un URL di base, un modello, una dimensione massima di output e un effort predefinito facoltativo. Le chiavi vengono scritte nella configurazione cifrata e non vengono mai inviate a Rediacc.
+1. Seleziona **Add provider**, compila il profilo e salva. Edit modifica un profilo esistente, e una chiave lasciata vuota mantiene quella memorizzata.
+2. Seleziona **Test**. Una chiamata reale deve usare uno strumento di prova e rispondere. Il risultato mostra esito positivo o negativo con un motivo, lo stato HTTP, la latenza e le capacità osservate (streaming, strumenti).
+3. Seleziona **Make default** per impostare il profilo con cui parte l'assistente. **Remove** lo elimina dalla configurazione.
 
-Azioni principali:
+Ogni provider appartiene a una configurazione. Quelli dell'organizzazione valgono per ogni team che non ne ha di propri, e quelli del team hanno la precedenza per quel team. Proprietari e admin gestiscono i provider dell'organizzazione, e gli admin del team gestiscono quelli del proprio team. Il blocco della policy dei modelli nella stessa pagina limita i modelli che i membri possono usare.
 
-- **Aggiungi provider** apre il modulo del profilo, e Modifica cambia un profilo esistente. Una chiave lasciata vuota mantiene quella memorizzata.
-- **Test** esegue una chiamata reale in cui il modello deve richiamare uno strumento di prova e rispondere. Il risultato indica esito positivo o negativo con il motivo, lo stato HTTP, la latenza e le capacità osservate (streaming, strumenti).
-- **Imposta come predefinito** contrassegna il profilo con cui parte l'assistente.
-- **Rimuovi** elimina il profilo dalla configurazione.
+## Utilizzo e crediti AI
 
-I provider sono legati a una configurazione. I provider dell'organizzazione valgono per ogni team che non ne ha di propri, e i provider del team hanno la precedenza per quel team. Proprietari e amministratori gestiscono i provider dell'organizzazione, e gli amministratori del team quelli del proprio team. Un'organizzazione può anche limitare i modelli che i suoi membri possono usare, dal blocco della policy dei modelli nella stessa pagina.
+La pagina su **/account/ai-credits**, mostrata come scheda AI delle impostazioni dell'account, riporta l'utilizzo dei modelli e il saldo dei crediti AI di Rediacc.
 
-## Utilizzo dell'IA e crediti
+1. Scegli un periodo. Imposta la finestra per ogni tabella.
+2. Leggi l'utilizzo per giorno, per modello e per membro: chiamate, chiamate fallite e token in ingresso, in uscita e in cache. Proprietari e admin vedono ogni membro, mentre i membri vedono solo il proprio.
+3. Seleziona **Export CSV** per scaricare il periodo.
 
-La pagina su **/account/ai-credits**, mostrata come scheda IA delle impostazioni dell'account, riporta per cosa sono stati usati i modelli e qual è il saldo dei crediti Rediacc AI. Serve per controllare i costi e individuare un consumo inatteso.
+Nei piani che includono l'AI di Rediacc, i lotti di crediti mostrano quanto è stato concesso, quando scade ciascuno e il suo stato (active, expired o refunded). Un saldo basso viene segnalato e i crediti si aggiungono tramite il supporto. La pagina lo indica quando l'AI di Rediacc è disattivata per l'organizzazione o sospesa per tutti. Qui compare anche l'utilizzo con le chiavi dei provider dell'organizzazione.
 
-Azioni principali:
+## Correlati
 
-- **Scegliere un periodo.** Il selettore del periodo imposta la finestra di tutte le tabelle.
-- **Leggere l'utilizzo.** L'utilizzo è suddiviso per giorno, per modello e per membro, con chiamate, chiamate non riuscite e token di input, di output e in cache. Un proprietario o un amministratore vede tutti i membri su tutti i provider, mentre un membro vede solo il proprio utilizzo.
-- **Esporta CSV** scarica l'utilizzo del periodo.
-- **Leggere il saldo dei crediti.** Nei piani che includono Rediacc AI, il saldo e i lotti di crediti mostrano quanto è stato assegnato, quando scade ogni lotto e il suo stato (attivo, scaduto o rimborsato). Un saldo basso viene segnalato, e i crediti si aggiungono tramite il supporto. Quando Rediacc AI è disattivato per l'organizzazione, o in pausa per tutti, la pagina lo indica.
-
-Qui viene riportato anche l'utilizzo con le chiavi dei provider dell'organizzazione, che il piano includa o meno crediti Rediacc AI.
+- [Operazioni agentiche](/it/docs/agentic-operations)
+- [Console web](/it/docs/web-console)
+- [Archivio di configurazione](/it/docs/config-storage)
