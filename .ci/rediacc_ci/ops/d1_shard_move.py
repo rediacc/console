@@ -308,6 +308,7 @@ class Scope:
 # Tenant tables with no subscription column and an `org_id` column: they move with the org, selected by `org_id`.
 ORG_KEYED = (
     "config_stores",
+    "config_org_settings",
     "audit_compaction_state",
     "console_runs",
     "console_command_history",
