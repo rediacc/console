@@ -4141,6 +4141,12 @@
     "repoNotDeployed": "仓库 \"{{repository}}\" 未部署在 {{machine}} 上。\n\n请先部署：\n  rdc repo up {{repository}}",
     "repositoryAlreadyMounted": "仓库 \"{{name}}\" 已挂载在 \"{{machine}}\" 上。对活跃仓库进行迁移会导致数据损坏。请先执行: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "仓库 \"{{name}}\" 未找到",
+    "session": {
+      "orgMismatch": "此会话绑定到组织 {{orgId}},因此无法在请求所指定的组织中操作。请登录另一个组织,或先切换到该组织,然后重新运行命令。",
+      "rebind": "服务器已结束该会话({{reason}}),需要重新登录。请运行 `rdc auth login`,然后重新运行命令。",
+      "ssoRequired": "该组织要求使用其专属登录方式。请在 {{loginUrl}} 登录,然后重新运行命令。",
+      "ssoRequiredNoUrl": "该组织要求使用其专属登录方式。请通过该组织的单点登录页面登录,然后重新运行命令。"
+    },
     "ssh": {
       "noHostKey": "机器 '{{machine}}' 在保险箱中没有配置主机密钥",
       "noIpAddress": "机器 '{{machine}}' 没有配置 IP 地址",

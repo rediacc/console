@@ -4141,6 +4141,12 @@
     "repoNotDeployed": "リポジトリ \"{{repository}}\" は {{machine}} にデプロイされていません。\n\n先にデプロイしてください：\n  rdc repo up {{repository}}",
     "repositoryAlreadyMounted": "リポジトリ \"{{name}}\" は既に \"{{machine}}\" にマウントされています。稼働中のリポジトリに対する移行はデータを破損させます。先に実行してください: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "リポジトリ \"{{name}}\" が見つかりません",
+    "session": {
+      "orgMismatch": "このセッションは組織 {{orgId}} に紐づいているため、リクエストで指定された組織では操作できません。もう一方の組織にサインインするか、先にその組織へ切り替えてから、コマンドをもう一度実行してください。",
+      "rebind": "サーバーがセッションを終了しました({{reason}})。再度サインインが必要です。`rdc auth login` を実行してから、コマンドをもう一度実行してください。",
+      "ssoRequired": "この組織には専用のサインインが必要です。{{loginUrl}} でサインインしてから、コマンドをもう一度実行してください。",
+      "ssoRequiredNoUrl": "この組織には専用のサインインが必要です。組織のシングルサインオンのページからサインインしてから、コマンドをもう一度実行してください。"
+    },
     "ssh": {
       "noHostKey": "マシン '{{machine}}' のボルトにホストキーが設定されていません",
       "noIpAddress": "マシン '{{machine}}' に IP アドレスが設定されていません",

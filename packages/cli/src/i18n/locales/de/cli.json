@@ -4141,6 +4141,12 @@
     "repoNotDeployed": "Repository \"{{repository}}\" ist auf {{machine}} nicht bereitgestellt.\n\nZuerst bereitstellen:\n  rdc repo up {{repository}}",
     "repositoryAlreadyMounted": "Repository \"{{name}}\" ist bereits auf \"{{machine}}\" eingehängt. Eine Migration über ein aktives Repository würde es beschädigen. Führen Sie zuerst aus: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "Repository \"{{name}}\" nicht gefunden",
+    "session": {
+      "orgMismatch": "Diese Sitzung ist an die Organisation {{orgId}} gebunden und kann daher nicht in der Organisation handeln, die die Anfrage nennt. Melden Sie sich bei der anderen Organisation an oder wechseln Sie zuerst dorthin, und führen Sie den Befehl danach erneut aus.",
+      "rebind": "Der Server hat die Sitzung beendet ({{reason}}); sie muss sich neu anmelden. Führen Sie `rdc auth login` aus und wiederholen Sie danach den Befehl.",
+      "ssoRequired": "Diese Organisation verlangt eine eigene Anmeldung. Melden Sie sich unter {{loginUrl}} an und führen Sie den Befehl danach erneut aus.",
+      "ssoRequiredNoUrl": "Diese Organisation verlangt eine eigene Anmeldung. Melden Sie sich über die Single-Sign-on-Seite der Organisation an und führen Sie den Befehl danach erneut aus."
+    },
     "ssh": {
       "noHostKey": "Machine '{{machine}}' hat keinen Host-Schlüssel im Vault konfiguriert",
       "noIpAddress": "Machine '{{machine}}' hat keine IP-Adresse konfiguriert",

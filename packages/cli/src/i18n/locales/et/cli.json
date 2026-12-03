@@ -4141,6 +4141,12 @@
     "repoNotDeployed": "Repositoorium \"{{repository}}\" ei ole masinas {{machine}} kasutusele võetud.\n\nVõta see esmalt kasutusele:\n  rdc repo up {{repository}}",
     "repositoryAlreadyMounted": "Repositoorium \"{{name}}\" on juba masinas \"{{machine}}\" ühendatud. Aktiivse repositooriumi üle migreerimine rikuks selle. Käivita esmalt: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "Repositoorium \"{{name}}\" ei leitud",
+    "session": {
+      "orgMismatch": "See seanss on seotud organisatsiooniga {{orgId}}, seega ei saa see tegutseda organisatsioonis, mille päring nimetab. Logige sisse teise organisatsiooni või lülituge esmalt sellele ning käivitage käsk uuesti.",
+      "rebind": "Server lõpetas seansi ({{reason}}) ja see tuleb uuesti sisse logida. Käivitage `rdc auth login` ning seejärel käsk uuesti.",
+      "ssoRequired": "See organisatsioon nõuab oma sisselogimist. Logige sisse aadressil {{loginUrl}} ja käivitage käsk uuesti.",
+      "ssoRequiredNoUrl": "See organisatsioon nõuab oma sisselogimist. Logige sisse organisatsiooni ühtse sisselogimise lehe kaudu ja käivitage käsk uuesti."
+    },
     "ssh": {
       "noHostKey": "Masinal '{{machine}}' ei ole hosti võtit võlvis seadistatud",
       "noIpAddress": "Masinal '{{machine}}' ei ole IP-aadressi seadistatud",

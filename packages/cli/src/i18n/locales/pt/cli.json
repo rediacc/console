@@ -4141,6 +4141,12 @@
     "repoNotDeployed": "O repositório \"{{repository}}\" não está implementado em {{machine}}.\n\nImplemente-o primeiro:\n  rdc repo up {{repository}}",
     "repositoryAlreadyMounted": "O repositório \"{{name}}\" já está montado em \"{{machine}}\". Migrar sobre um repositório ativo corrompê-lo-ia. Execute primeiro: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "Repositório \"{{name}}\" não encontrado",
+    "session": {
+      "orgMismatch": "Esta sessão está vinculada à organização {{orgId}} e, por isso, não pode atuar na organização indicada na solicitação. Entre na outra organização, ou mude primeiro para ela, e execute o comando novamente.",
+      "rebind": "O servidor encerrou a sessão ({{reason}}) e é preciso entrar de novo. Execute `rdc auth login` e depois execute o comando novamente.",
+      "ssoRequired": "Esta organização exige o próprio login. Entre em {{loginUrl}} e execute o comando novamente.",
+      "ssoRequiredNoUrl": "Esta organização exige o próprio login. Entre pela página de login único da organização e execute o comando novamente."
+    },
     "ssh": {
       "noHostKey": "A máquina '{{machine}}' não tem uma chave de anfitrião configurada no cofre",
       "noIpAddress": "A máquina '{{machine}}' não tem um endereço IP configurado",

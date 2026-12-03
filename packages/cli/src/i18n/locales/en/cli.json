@@ -4108,6 +4108,12 @@
     "repoNotDeployed": "Repository \"{{repository}}\" is not deployed on {{machine}}.\n\nDeploy it first:\n  rdc repo up {{repository}}",
     "repositoryAlreadyMounted": "Repository \"{{name}}\" is already mounted on \"{{machine}}\". Migrating over a live repo would corrupt it. Run first: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "Repository \"{{name}}\" not found",
+    "session": {
+      "orgMismatch": "This session is bound to organization {{orgId}}, so it cannot act in the organization the request names. Sign in to the other organization, or switch to it first, then run the command again.",
+      "rebind": "The session was ended by the server ({{reason}}) and must sign in again. Run `rdc auth login`, then run the command again.",
+      "ssoRequired": "This organization requires its own sign-in. Sign in at {{loginUrl}}, then run the command again.",
+      "ssoRequiredNoUrl": "This organization requires its own sign-in. Sign in through the organization's single sign-on page, then run the command again."
+    },
     "ssh": {
       "noIpAddress": "Machine '{{machine}}' does not have an IP address configured",
       "noPrivateKey": "Team '{{team}}' does not have an SSH private key configured",

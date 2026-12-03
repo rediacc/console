@@ -560,6 +560,8 @@ function throwInnerStatusError(
   if (status === 403 && parsed.code === TERMS_ACCEPTANCE_REQUIRED) {
     throw termsRequiredError(parsed);
   }
+  const orgSession = orgSessionRefusalError(parsed, status);
+  if (orgSession) throw orgSession;
   if (status === 503 && parsed.code === DELEGATION_CERT_REFUSED) {
     throw Object.assign(
       new ValidationError(t('errors.delegationCertRefused', { code: DELEGATION_CERT_REFUSED })),
@@ -568,6 +570,48 @@ function throwInnerStatusError(
   }
   const msg = parsed.error ?? `Account server returned HTTP ${status}`;
   throw createAccountError(msg, status, parsed.code, parsed);
+}
+
+/**
+ * The organization-session refusals as one validation-class line each: a session bound to another organization
+ * (403 ORG_SESSION_MISMATCH), an organization that requires its own sign-in (403 SSO_REQUIRED) and a session the
+ * server revoked whole (401 SESSION_REBIND). The fields sit at the top level of the body or under `details`.
+ */
+const ORG_SESSION_REFUSAL_STATUS: Record<string, number> = {
+  ORG_SESSION_MISMATCH: 403,
+  SSO_REQUIRED: 403,
+  SESSION_REBIND: 401,
+};
+
+function orgSessionMessage(code: string, text: (key: string) => string): string {
+  if (code === 'ORG_SESSION_MISMATCH') {
+    return t('errors.session.orgMismatch', { orgId: text('sessionOrgId') });
+  }
+  if (code === 'SSO_REQUIRED') {
+    const loginUrl = text('loginUrl');
+    return loginUrl
+      ? t('errors.session.ssoRequired', { loginUrl })
+      : t('errors.session.ssoRequiredNoUrl');
+  }
+  return t('errors.session.rebind', { reason: text('reason') || 'unbound' });
+}
+
+function orgSessionRefusalError(
+  parsed: { code?: string; details?: Record<string, unknown> },
+  status: number
+): ValidationError | undefined {
+  const code = parsed.code ?? '';
+  if (ORG_SESSION_REFUSAL_STATUS[code] !== status) return undefined;
+  const fields = (parsed.details ?? parsed) as Record<string, unknown>;
+  const text = (key: string): string => {
+    const value = fields[key];
+    return typeof value === 'string' ? value : '';
+  };
+  return Object.assign(new ValidationError(orgSessionMessage(code, text)), {
+    status,
+    code,
+    details: fields,
+  });
 }
 
 /** The code an on-prem server answers with (503) while it runs on the free tier after refusing its cert at boot. */

@@ -4141,6 +4141,12 @@
     "repoNotDeployed": "Depo \"{{repository}}\" {{machine}} üzerinde dağıtılmamış.\n\nÖnce dağıtın:\n  rdc repo up {{repository}}",
     "repositoryAlreadyMounted": "\"{{name}}\" deposu zaten \"{{machine}}\" üzerinde bağlı. Aktif bir depo üzerinde taşıma işlemi veri bozulmasına yol açar. Önce şunu çalıştırın: rdc repo down {{name}} --unmount",
     "repositoryNotFound": "\"{{name}}\" deposu bulunamadı",
+    "session": {
+      "orgMismatch": "Bu oturum {{orgId}} kuruluşuna bağlı olduğundan istekte belirtilen kuruluşta işlem yapamaz. Diğer kuruluşta oturum açın ya da önce ona geçin, ardından komutu yeniden çalıştırın.",
+      "rebind": "Sunucu oturumu sonlandırdı ({{reason}}); yeniden oturum açmanız gerekiyor. `rdc auth login` komutunu çalıştırın, ardından komutu yeniden çalıştırın.",
+      "ssoRequired": "Bu kuruluş kendi oturum açma yöntemini zorunlu kılıyor. {{loginUrl}} adresinden oturum açın, ardından komutu yeniden çalıştırın.",
+      "ssoRequiredNoUrl": "Bu kuruluş kendi oturum açma yöntemini zorunlu kılıyor. Kuruluşun çoklu oturum açma sayfasından oturum açın, ardından komutu yeniden çalıştırın."
+    },
     "ssh": {
       "noHostKey": "\"{{machine}}\" makinesinin kasada yapılandırılmış bir ana bilgisayar anahtarı yok",
       "noIpAddress": "\"{{machine}}\" makinesinin yapılandırılmış bir IP adresi yok",
