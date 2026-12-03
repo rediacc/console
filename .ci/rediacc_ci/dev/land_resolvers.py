@@ -425,11 +425,13 @@ def with_block(text: str, block: str) -> str:
 
 def driver_command(root, name: str) -> str:
     """The `merge.rediacc-<name>.driver` value: this script over the console's `.ci`, from any repository store."""
+    if not re.match(r"^[a-z][a-z0-9-]*$", name):
+        raise ValueError("resolver name %r is not a lowercase slug" % name)
     root = pathlib.Path(root)
     return "PYTHONPATH=%s python3 %s driver %s %%O %%A %%B %%P" % (
         shlex.quote(str(root / ".ci")),
         shlex.quote(str(root / SCRIPT_REL)),
-        name,
+        shlex.quote(name),
     )
 
 

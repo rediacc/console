@@ -5,6 +5,8 @@ from __future__ import annotations
 import subprocess
 from typing import TYPE_CHECKING
 
+import pytest
+
 from rediacc_ci.setup import githooks as gh
 
 if TYPE_CHECKING:
@@ -121,3 +123,9 @@ def test_names_come_from_the_table_when_present(tmp_path, monkeypatch):
     assert gh.resolver_names(root) == ["identical", "json-3way"]
     _install(monkeypatch, root)
     assert "x.json merge=rediacc-json-3way" in gh._attributes_path(root / SUB).read_text()
+
+
+def test_driver_command_refuses_a_name_with_shell_text(tmp_path):
+    assert "driver json-3way" in gh.driver_command(tmp_path, "json-3way")
+    with pytest.raises(ValueError, match="not a lowercase slug"):
+        gh.driver_command(tmp_path, "x; touch /tmp/pwned")

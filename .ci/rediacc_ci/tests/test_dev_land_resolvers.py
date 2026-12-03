@@ -375,3 +375,9 @@ def test_attributes_block_is_reverse_table_order_and_idempotent():
 
 def test_the_real_table_check_is_clean():
     assert lr.check(ROOT) == []
+
+
+def test_driver_command_refuses_a_name_with_shell_text(tmp_path):
+    assert "driver union" in lr.driver_command(tmp_path, "union")
+    with pytest.raises(ValueError, match="not a lowercase slug"):
+        lr.driver_command(tmp_path, "union$(id)")

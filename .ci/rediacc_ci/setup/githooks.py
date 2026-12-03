@@ -18,6 +18,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import pathlib
+import re
 import shlex
 import subprocess
 import sys
@@ -138,9 +139,15 @@ def resolver_names(root: pathlib.Path) -> list[str]:
     return out
 
 
+_RESOLVER_NAME = re.compile(r"^[a-z][a-z0-9-]*$")
+
+
 def driver_command(root: pathlib.Path, name: str) -> str:
+    """The driver value; a resolver name read from the committed table must be a plain slug, never shell text."""
+    if not _RESOLVER_NAME.match(name):
+        raise ValueError("resolver name %r is not a lowercase slug" % name)
     script = shlex.quote(str(root.joinpath(*RESOLVER_SCRIPT)))
-    return "python3 %s driver %s %%O %%A %%B %%P" % (script, name)
+    return "python3 %s driver %s %%O %%A %%B %%P" % (script, shlex.quote(name))
 
 
 def wanted_config(root: pathlib.Path) -> dict[str, str]:
