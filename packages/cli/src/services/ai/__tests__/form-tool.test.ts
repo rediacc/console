@@ -112,7 +112,7 @@ describe('the ask_form check (D2)', () => {
   });
 
   it.each([
-    ['an unknown pathKey', { pathKey: 'machine teleport' }, /not an rdc command/],
+    ['an unknown pathKey', { pathKey: 'machine teleport' }, /is not a command of the CLI/],
     [
       'a command the executor cannot run',
       { pathKey: 'repo secret set', values: { ref: 'shop', key: 'k' } },
@@ -208,7 +208,7 @@ describe('the ask_form check (D2)', () => {
       } as never
     );
     expect(output).toMatchObject({ status: 'refused', code: AI_FORM_REFUSED });
-    expect((output as { problems: string[] }).problems[0]).toMatch(/not an rdc command/);
+    expect((output as { problems: string[] }).problems[0]).toMatch(/is not a command of the CLI/);
   });
 });
 
