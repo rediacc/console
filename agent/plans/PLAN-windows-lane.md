@@ -207,10 +207,11 @@ D15. The stable fix for the Windows host keys (operator decision a). The 3.0.1 b
     Needs: none
     Accept: `cd packages/cli && npx vitest run src/utils/__tests__/ops-vm.test.ts` rc 0, with cases 192.168.113.5 true, 127.0.0.1 false, 192.168.112.5 false and `192.168.113.5.example.com` false, and `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0.
     (ticked) 2026-11-27T08:08:57Z by d778be9d: landed as 2a617a4ccb; vitest ops-vm.test.ts 6 passed rc 0 on the landed tree
-- [ ] WL18 [writer] Step 0 of D13: `isolate-config-home.ts` sets `APPDATA` and `LOCALAPPDATA` under the throwaway home, and `vitest-run-tmp.ts` sets `TEMP` and `TMP` with `TMPDIR` and restores all three.
+- [x] WL18 [writer] Step 0 of D13: `isolate-config-home.ts` sets `APPDATA` and `LOCALAPPDATA` under the throwaway home, and `vitest-run-tmp.ts` sets `TEMP` and `TMP` with `TMPDIR` and restores all three.
     Owns: packages/cli/src/__tests__/isolate-config-home.ts, packages/cli/src/__tests__/isolate-config-home.test.ts, scripts/lib/vitest-run-tmp.ts
     Needs: none
     Accept: `cd packages/cli && npx vitest run src/__tests__/isolate-config-home.test.ts` rc 0, with tests that `APPDATA`, `LOCALAPPDATA`, `TEMP` and `TMP` lie under the run's temporary directory and that `getRediaccDirs()` with `process.platform` faked to win32 resolves inside the throwaway home.
+    (ticked) 2026-12-03T12:54:34Z by d778be9d: box audit tickable-now: landed in 4e0166c8f8 with a present investigation row; the box's clauses are covered by the landed commits
 - [x] WL19 [writer] POSIX-only CLI tests per D13: each of the nine files made portable where the code under test is portable, else `skipIf(process.platform === 'win32')` with a `BLOCKER:` comment naming the POSIX dependency.
     Owns: packages/cli/src/commands/__tests__/term-secret-env.test.ts, packages/cli/src/commands/__tests__/term-docker-socket.test.ts, packages/cli/src/remote/terminal/__tests__/launchers-secret-env.test.ts, packages/cli/src/remote/terminal/__tests__/launchers-windows-cleanup.test.ts, packages/cli/src/remote/ssh/__tests__/session-exit.test.ts, packages/cli/src/remote/vscode/__tests__/keyPersistence.test.ts, packages/cli/src/remote/sync/__tests__/sftp-fallback.test.ts, packages/cli/src/remote/vscode/__tests__/bootstrap-secret-env.test.ts, packages/cli/src/commands/mcp/__tests__/stdio-e2e.test.ts
     Needs: none

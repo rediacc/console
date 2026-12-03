@@ -262,10 +262,11 @@ A fork preview never gets a signer. `deploy-preview` gains `github.event.pull_re
   Depends on: C2, C4.
   Accept: `npm run -s check:i18n` rc 0.
     (ticked) 2026-11-23T09:14:12Z by ace763dd: commit:c6e89f9d76 fileline:packages/www/scripts/lib/cli-reference-catalog.js:1 -- 52 preview keys in all 12 CLI locales (plus cli.docs.sectionTitles.preview), hashes regenerated, LOCAL_GROUPS preview, www CLI docs and search index regenerated; check:ci-i18n-hashes, i18n-completeness, i18n-www-cli-docs, search-index, test-www (404) rc 0
-- [ ] T1 [writer] The preview seed gives the smoke organisation a `pv-` subscription (D3), and the smoke test's three licence checks return (`PREVIEW_HAS_SIGNER = true`), removing the skip of 0226e1bd7, and verify the embedded cert chains to the production public key.
+- [x] T1 [writer] The preview seed gives the smoke organisation a `pv-` subscription (D3), and the smoke test's three licence checks return (`PREVIEW_HAS_SIGNER = true`), removing the skip of 0226e1bd7, and verify the embedded cert chains to the production public key.
   Owns: .ci/scripts/test/smoke-test-preview.ts.
   Depends on: N2, S2.
   Accept: `npx tsc --noEmit -p .ci/scripts/tsconfig.json` rc 0 and `PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest -q .ci/rediacc_ci/tests/test_testrun_seed_smoke.py` rc 0.
+    (ticked) 2026-12-03T12:54:31Z by d778be9d: box audit tickable-now: landed in a035882279 with a present investigation row; the box's clauses are covered by the landed commits
 - [ ] X1 [lead] Deploy the preview tier to bench: `signer-bench-eu` redeployed with the preview-tier config from this tree, then the account Worker, with the rollback line recorded.
   (corrected 2026-11-22) Local-route: deploy-bench -- the branch tree is deployed to bench from this checkout through deploy_signer and deploy_bench
   Owns: none (runs only).

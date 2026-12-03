@@ -70,7 +70,8 @@ Worklist: #ad4d5f4e, PR-TASK 79b7e92e
 - [x] L3 [live] `./rdc.sh --config eu-bench config import-machine hostinger --from eu-remote --dry-run`, then for real. Accept: a second `--dry-run` reports 0 changes, and `repo list -m hostinger -o json` names every repo with no GUID-only row
     (ticked) 2026-11-16T17:29:08Z by d778be9d: run: ./rdc.sh --config eu-bench config import-machine hostinger --from eu-remote --strategy-from-source rc=0 changes=6, second --dry-run changes 0 rc=0, repo list 13 names, log=/tmp/live-hostinger/evidence.md
 - [ ] L4 [live] Write `HOSTINGER_REPO_CREDENTIALS_ESCROW` from eu-bench's hostinger tags through the environment. Accept: the profile's JSON entry count equals L3's tag count
-- [ ] L5 [live] Fill the protected subscription id in bench-production.json (a reviewed commit) and prove the guard. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.reset_bench --yes` exits 2 with the production refusal before any Cloudflare call
+- [x] L5 [live] Fill the protected subscription id in bench-production.json (a reviewed commit) and prove the guard. Accept: `PYTHONPATH=.ci python3 -m rediacc_ci.ops.reset_bench --yes` exits 2 with the production refusal before any Cloudflare call
+    (ticked) 2026-12-03T12:54:45Z by d778be9d: box audit tickable-now: landed in 856c142a2e with a present investigation row; the box's clauses are covered by the landed commits
 
 ### Wave 3: cutover (one window outside 01:45-03:00Z, right after a green eu run)
 - [x] C1 [live] Confirm the last eu run of hostinger's backup timer committed every repo, from the journal.

@@ -57,7 +57,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 ## Promoted
 
 <!-- queue:progress:begin -->
-Promoted: 1 of 161 plans done, 1998 of 2805 boxes done (71%).
+Promoted: 1 of 161 plans done, 2021 of 2805 boxes done (72%).
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -97,7 +97,7 @@ Promoted: 1 of 161 plans done, 1998 of 2805 boxes done (71%).
 | 34 | PLAN-enterprise-tenants.md | 32/47 | 15 open |
 | 35 | PLAN-onprem-relicence-inbox.md | 11/13 | 2 open |
 | 36 | PLAN-d1-eu-jurisdiction.md | 5/22 | 17 open |
-| 37 | PLAN-hostinger-to-bench.md | 15/22 | 7 open |
+| 37 | PLAN-hostinger-to-bench.md | 16/22 | 6 open |
 | 38 | PLAN-multi-region-bench.md | 19/23 | 4 open |
 | 39 | PLAN-root-api-token.md | 13/15 | 2 open |
 | 40 | PLAN-site-entry-points.md | 8/11 | 3 open |
@@ -110,12 +110,12 @@ Promoted: 1 of 161 plans done, 1998 of 2805 boxes done (71%).
 | 47 | PLAN-pr-loop-single-source.md | 7/9 | 2 open |
 | 48 | PLAN-two-track-merge-dev.md | 41/44 | 3 open |
 | 49 | PLAN-simple-two-tree-loop.md | 10/12 | 2 open |
-| 50 | PLAN-preview-signer.md | 25/37 | 12 open |
+| 50 | PLAN-preview-signer.md | 26/37 | 11 open |
 | 51 | PLAN-weekly-lessons.md | 6/8 | 2 open |
 | 52 | PLAN-tooling-speed.md | 7/8 | 1 open |
-| 53 | PLAN-tooling-code-reduction.md | 7/11 | 4 open |
+| 53 | PLAN-tooling-code-reduction.md | 8/11 | 3 open |
 | 54 | PLAN-silent-failure-sweep.md | 9/10 | 1 open |
-| 55 | PLAN-console-contract-semantics.md | 11/15 | 4 open |
+| 55 | PLAN-console-contract-semantics.md | 12/15 | 3 open |
 | 56 | PLAN-console-confirm-stepup.md | 10/11 | 1 open |
 | 57 | PLAN-console-audit-r2.md | 11/13 | 2 open |
 | 58 | PLAN-console-run-index.md | 13/15 | 2 open |
@@ -136,13 +136,13 @@ Promoted: 1 of 161 plans done, 1998 of 2805 boxes done (71%).
 | 73 | PLAN-rmcp-local-mcp.md | 9/13 | 4 open |
 | 74 | PLAN-rmcp-orphan-recovery.md | 4/8 | 4 open |
 | 75 | PLAN-rmcp-remote-worker.md | 17/27 | 10 open |
-| 76 | PLAN-rmcp-docs.md | 11/20 | 9 open |
+| 76 | PLAN-rmcp-docs.md | 12/20 | 8 open |
 | 77 | PLAN-stripe-disable.md | 6/8 | 2 open |
 | 78 | PLAN-forensics-capture.md | 10/13 | 3 open |
 | 79 | PLAN-forensics-shipping.md | 12/16 | 4 open |
 | 80 | PLAN-forensics-detection.md | 12/15 | 3 open |
 | 81 | PLAN-forensics-investigation.md | 15/17 | 2 open |
-| 82 | PLAN-forensics-alerts-notices.md | 12/15 | 3 open |
+| 82 | PLAN-forensics-alerts-notices.md | 13/15 | 2 open |
 | 83 | PLAN-forensics-reports.md | 12/14 | 2 open |
 | 84 | PLAN-forensics-docs-legal.md | 12/13 | 1 open |
 | 85 | PLAN-unlimited-writers.md | 4/5 | 1 open |
@@ -160,9 +160,9 @@ Promoted: 1 of 161 plans done, 1998 of 2805 boxes done (71%).
 | 97 | PLAN-backup-toc-exact-opt-in.md | 3/10 | 7 open |
 | 98 | PLAN-vscode-browser-exposure.md | 6/10 | 4 open |
 | 99 | PLAN-release-notes.md | 7/13 | 6 open |
-| 100 | PLAN-pr-path-ephemeral-credentials.md | 4/13 | 9 open |
+| 100 | PLAN-pr-path-ephemeral-credentials.md | 5/13 | 8 open |
 | 101 | PLAN-plan-verbs.md | 0/3 | 3 open |
-| 102 | PLAN-windows-lane.md | 7/32 | 25 open |
+| 102 | PLAN-windows-lane.md | 8/32 | 24 open |
 | 103 | PLAN-config-sealed-local.md | 5/10 | 5 open |
 | 104 | PLAN-proxied-licence-tunnel-auth-fix.md | 1/6 | 5 open |
 | 105 | PLAN-executor-account-routes.md | 3/8 | 5 open |
@@ -170,12 +170,12 @@ Promoted: 1 of 161 plans done, 1998 of 2805 boxes done (71%).
 | 107 | PLAN-pricing-partner-directory.md | 3/5 | 2 open |
 | 108 | PLAN-pricing-seat-repo-caps.md | 3/5 | 2 open |
 | 109 | PLAN-pricing-cpu-ceiling.md | 4/7 | 3 open |
-| 110 | PLAN-pricing-free-professional.md | 2/5 | 3 open |
+| 110 | PLAN-pricing-free-professional.md | 3/5 | 2 open |
 | 111 | PLAN-pricing-billing-upgrade.md | 6/8 | 2 open |
 | 112 | PLAN-pricing-coupons.md | 3/5 | 2 open |
 | 113 | PLAN-pricing-public-calculator.md | 4/7 | 3 open |
 | 114 | PLAN-account-api-health.md | 6/12 | 6 open |
-| 115 | PLAN-cloud-inventory.md | 16/30 | 14 open |
+| 115 | PLAN-cloud-inventory.md | 17/30 | 13 open |
 | 116 | PLAN-preprod-simulation.md | 6/11 | 5 open |
 | 117 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
 | 118 | PLAN-netaudit-cost.md | 7/11 | 4 open |
@@ -194,11 +194,11 @@ Promoted: 1 of 161 plans done, 1998 of 2805 boxes done (71%).
 | 131 | PLAN-config-unlock-security.md | 60/70 | 10 open |
 | 132 | PLAN-agent-tree-lifecycle.md | 6/7 | 1 open |
 | 133 | PLAN-legal-wording-consistency.md | 8/10 | 2 open |
-| 134 | PLAN-config-editor.md | 2/9 | 7 open |
-| 135 | PLAN-tutorial-recorder-licence.md | 9/17 | 8 open |
+| 134 | PLAN-config-editor.md | 4/9 | 5 open |
+| 135 | PLAN-tutorial-recorder-licence.md | 11/17 | 6 open |
 | 136 | PLAN-fix-upgrade-drills-flat-daemon-bringup.md | 0/2 | 2 open |
 | 137 | PLAN-ghcr-registry-cleanup.md | 2/7 | 5 open |
-| 138 | PLAN-stop-hook-retro-20261117.md | 6/9 | 3 open |
+| 138 | PLAN-stop-hook-retro-20261117.md | 8/9 | 1 open |
 | 139 | PLAN-stop-hook-retro-20261122.md | 2/3 | 1 open |
 | 140 | PLAN-stop-hook-retro-20261125.md | 5/6 | 1 open |
 | 141 | PLAN-stop-hook-retro-20261202.md | 5/10 | 5 open |
@@ -208,7 +208,7 @@ Promoted: 1 of 161 plans done, 1998 of 2805 boxes done (71%).
 | 145 | PLAN-cluster-live-proofs.md | 3/16 | 13 open |
 | 146 | PLAN-multicluster-local-suite.md | 0/6 | 6 open |
 | 147 | PLAN-terms-region-notice.md | 7/10 | 3 open |
-| 148 | PLAN-www-funnel-truthfulness.md | 3/12 | 9 open |
+| 148 | PLAN-www-funnel-truthfulness.md | 9/12 | 3 open |
 | 149 | PLAN-partner-sales-track.md | 10/13 | 3 open |
 | 150 | PLAN-cncf-conformance.md | 2/5 | 3 open |
 | 151 | PLAN-family-loop-migrate.md | 1/10 | 9 open |
@@ -216,7 +216,7 @@ Promoted: 1 of 161 plans done, 1998 of 2805 boxes done (71%).
 | 153 | PLAN-first-release-checks.md | 1/30 | 29 open |
 | 154 | PLAN-funnel-metrics.md | 5/9 | 4 open |
 | 155 | PLAN-ai-ask-form.md | 8/9 | 1 open |
-| 156 | PLAN-config-modes.md | 11/34 | 23 open |
+| 156 | PLAN-config-modes.md | 12/34 | 22 open |
 | 157 | PLAN-org-security-levels.md | 5/51 | 46 open |
 | 158 | PLAN-config-change-awareness.md | 8/20 | 12 open |
 | 159 | PLAN-identity-sso.md | 12/50 | 38 open |

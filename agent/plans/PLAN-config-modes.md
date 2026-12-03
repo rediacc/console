@@ -169,9 +169,10 @@ Checked: the PRF salt is per user credential and global, not per store (Context 
   Depends on: O3.
   Needs: none
     (ticked) 2026-12-03T09:29:30Z by d778be9d: config_exists_for_team answer landed commit:a028aea46b; cli vitest rc=0
-- [ ] O7 [writer] Docs and translations for step 1: docs/DESIGN-CONFIG-STORAGE.md (*Team scoping* gains the setting and the 409), packages/www/src/content/docs/en/config-storage.md (the setting, who changes it, the default), then the new en/configStorage.json and en/cli.json keys and the www page into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [x] O7 [writer] Docs and translations for step 1: docs/DESIGN-CONFIG-STORAGE.md (*Team scoping* gains the setting and the 409), packages/www/src/content/docs/en/config-storage.md (the setting, who changes it, the default), then the new en/configStorage.json and en/cli.json keys and the www page into the 12 other locales through the naturalization pipeline (sonnet), hashes locked. Accept: `npm run check:i18n` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: O4, O5, O6.
   Needs: none
+    (ticked) 2026-12-03T12:54:31Z by d778be9d: box audit tickable-now: landed in 936bf18fda with a present investigation row; the box's clauses are covered by the landed commits
 - [ ] LV1 [live] On bench eu with the branch deployed: an admin sets `one`, a second `rdc vault enable` for the same team is refused with 409 and attaches on the prompt; setting `multiple` admits a second config; switching back to `one` is refused naming the team; the portal opens the default on every reload; the `config.settings.changed` events read back. Accept: the CLI outputs, screenshots and the event rows recorded in the box tick.
   Depends on: O7.
   Needs: bench-deploy
