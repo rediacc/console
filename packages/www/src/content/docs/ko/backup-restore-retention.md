@@ -1,0 +1,69 @@
+---
+title: "백업 보존과 스토리지"
+description: "스냅샷 이력을 얼마나 보관할지 선언하고, 파괴적인 요청을 지연시키고, 사용 중인 스토리지와 대기 중인 스토리지를 읽습니다."
+category: "Guides"
+tags:
+  - backup
+  - storage
+subcategory: data-protection
+order: 7.4
+language: ko
+sourceHash: "672edd36514524eb"
+sourceCommit: "e74547261db50cfecb370f1611f0eb33b10900e4"
+---
+
+# 백업 보존과 스토리지
+
+서버가 청크 저장소에 대한 보존을 강제하므로 클라이언트 측 정리가 필요 없습니다. 정책은 리포지토리 계보에 속합니다. 리포지토리와 그 포크는 하나의 이력을 공유하며, 이름에 설정한 정책이 그 가족 전체를 다룹니다. 각 백업 스트림(머신 하나의 리포지토리 하나)도 개별적으로 보호되므로, 보존이 스트림의 최신 스냅샷이나 현재 앵커를 제거하는 일은 없으며, 이력을 정리하는 포크가 다른 스트림의 하한을 소모할 수도 없습니다.
+
+선언된 정책이 없으면 서버나 요금제의 기본값이 적용됩니다.
+
+## 정책 선언
+
+```bash
+rdc backup retention my-app
+rdc backup retention preview my-app
+rdc backup retention set my-app --keep-daily 7 --keep-weekly 4 --keep-monthly 6
+rdc backup retention set my-app --stream <stream-id> --keep-last 3
+rdc backup retention clear my-app
+```
+
+1. `rdc backup retention my-app`으로 적용 중인 정책과 그 출처를 읽습니다.
+2. `preview`를 실행해 다음 정리에서 삭제될 대상과 확보될 공간을 확인합니다. 아무것도 삭제되지 않습니다.
+3. 규칙을 하나 이상 주고 `set`을 실행합니다. `set`은 모든 규칙을 교체하므로 매번 정책 전체를 넘겨야 하며, 규칙 없는 `set`은 거부됩니다.
+4. `clear`를 실행해 기본값으로 되돌립니다. 아무것도 보관하지 않는다는 뜻도, 모든 것을 보관한다는 뜻도 아닙니다.
+
+| 규칙 | 보관하는 것 |
+|------|-------|
+| `--keep-last <n>` | 가장 최근 스냅샷 |
+| `--keep-hourly`, `--keep-daily`, `--keep-weekly`, `--keep-monthly`, `--keep-yearly <n>` | 그 개수만큼의 기간 각각에서 가장 최근 스냅샷 |
+| `--keep-within <duration>` | `24h`처럼 스트림의 최신 스냅샷으로부터 그 기간 안의 모든 스냅샷 |
+| `--stream <id>` | 정책을 스트림 하나에 적용 |
+
+전략은 자신의 리포지토리에 대한 정책을 가질 수 있습니다. `rdc backup strategy set daily --retention last=7,daily=7,weekly=4,monthly=6`이며 `--retention none`은 이를 제거합니다. 검사를 통과한 스냅샷도 보호됩니다. [검증과 복구](/en/docs/backup-restore-verify)를 참고하세요.
+
+스냅샷 하나는 `rdc backup snapshots delete my-app <snapshot-id>`로 삭제하며, 그것만 사용하던 데이터는 다음 가비지 컬렉션이 비웁니다.
+
+## 지연된 파기
+
+```bash
+rdc backup immutability show
+rdc backup immutability set 7
+rdc backup undelete <snapshot-id>
+```
+
+`D`일(0에서 30)의 기간이 있으면 스냅샷 삭제, 리포지토리 퍼지(`rdc backup purge`), 더 적게 보관하는 보존 변경은 모두 `D`일을 기다리며, 그때까지 `undelete`나 `purge --cancel`로 되돌릴 수 있습니다. 삭제된 스냅샷은 대기하는 동안에도 계속 복원되며, 소유자와 관리자에게 즉시 알림이 갑니다. 더 많이 보관하는 변경은 즉시 적용됩니다. 바이트는 요청 후 `D + 7`일에 제거됩니다.
+
+제한: 기간을 강제하는 것은 오브젝트 스토어가 아니라 계정 서버이므로 WORM 스토리지가 아닙니다. 이를 끝까지 기다리는 소유자나 관리자, 또는 대상이 하나뿐일 때 스토리지 자체의 손실로부터는 보호하지 않습니다.
+
+## 사용 중인 스토리지와 대기 중인 스토리지
+
+`rdc backup usage`는 두 가지 수치를 보고합니다. Live는 보관 중인 스냅샷이 복원할 수 있는 양이며 요금제 할당량에 포함되는 것은 이것뿐입니다. Waiting은 어떤 보관 스냅샷도 더 이상 이름을 대지 않는 스토리지로, 삭제 전에 7일의 유예 동안 유지되며 과금되지 않습니다.
+
+대기 중인 스토리지의 상한은 요금제 할당량의 두 배입니다. 상한을 넘으면 60분 이내에 커밋한 스트림은 줄어들 때까지 새 업로드가 거부되고, 그 실행은 목표 미달로 칩니다. 매시간 또는 더 느리게 실행되는 스트림은 거부되지 않습니다. `rdc backup reconcile --check`는 저장 바이트 원장을 저장소와 비교하며 다르면 1로 종료합니다.
+
+## 관련 문서
+
+- [백업 및 복원](/en/docs/backup-restore)
+- [정리](/en/docs/pruning)
+- [백업 대상](/en/docs/backup-destinations)

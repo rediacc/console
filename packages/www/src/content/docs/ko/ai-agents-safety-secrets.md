@@ -1,0 +1,70 @@
+---
+title: AI 에이전트를 위한 시크릿, 마스킹, 포크
+description: --current 전제 조건, 마스킹 스텁, 리포지토리별 시크릿이 AI 에이전트가 자격 증명을 읽거나 바꾸지 못하게 하는 방식과, 포크가 여전히 물려받는 것.
+category: Concepts
+tags:
+  - ai-agents
+  - security
+subcategory: ai-agents
+order: 36
+language: ko
+sourceHash: "2e351479d61ad4bc"
+sourceCommit: "92cd063828100d40fd8f3e78ee886fecc8e2905b"
+---
+
+민감한 변경은 `passwd(1)` 규칙을 따릅니다. 시크릿을 바꾸려면 현재 값을 알고 있음을 증명해야 합니다. 사람과 에이전트가 같은 관문을 통과하며 키보드 우회는 없습니다. 시크릿은 읽을 때도 마스킹되므로, 에이전트는 값을 보지 않고도 값을 추적할 수 있습니다.
+
+## --current 전제 조건
+
+1. 호출자가 `--current "$OLD"`로 현재 평문을 제공합니다.
+2. CLI가 이를 해시하고 해시를 저장된 값의 다이제스트와 비교합니다.
+3. 일치하면 변경을 기록합니다. 불일치하면 거부하고 감사에 기록합니다.
+
+```bash
+rdc config field get --pointer /credentials/cfDnsApiToken
+printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsApiToken --current "$OLD_CF_TOKEN" --new -
+```
+
+`--new -`는 표준 입력에서 새 값을 읽으므로 셸 기록과 프로세스 목록에 남지 않습니다. `--current`는 이전 값을 인수로 받습니다. 같은 `-` 형태가 `rdc repo secret set`의 `--value`에도 동작합니다.
+
+이전 값을 가진 적이 없는 에이전트는 관문을 만족시킬 수 없습니다. 이 관문은 조용한 교체를 막고, 평문을 알아내려는 탐색을 막고(다이제스트 응답에는 평문이 없음), 프로덕션 셸에서 테스트 값을 설정하는 실수를 잡아냅니다.
+
+이전 값 없이 교체하려면 대화형 터미널의 사람이 `rdc config field rotate --pointer <pointer> --new <value>`를 실행하거나, `rdc repo secret set`에 `--rotate-secret`을 줍니다. 터미널이 없는 에이전트와 스크립트는 여전히 `--current`가 필요합니다.
+
+호출자가 민감하게 다뤄야 하는 필드를 나열하려면 `rdc config field list --sensitive --output json`을 실행하세요. 각 포인터 템플릿과 그 종류(`secret`, `credential`, `pii`, `identifier`)를 돌려줍니다.
+
+### 다음 작업 힌트
+
+전제 조건 실패는 JSON 엔벨로프에 `errors[].next` 객체를 돌려줍니다. 에이전트는 명령을 지어내지 않고 `next.options[].run`을 사람에게 그대로 전달합니다. 교체 옵션은 사람이 실행하는 것이며 에이전트에게는 거부됩니다. 필드 구조는 [JSON 출력](/en/docs/ai-agents-json-output#structured-next-action-hints)에 있습니다.
+
+## 마스킹
+
+`config show`, `config field get`, `config edit --dump --redacted` 같은 읽기는 시크릿 필드에 대해 스텁을 돌려줍니다.
+
+```
+"cfDnsApiToken": "<redacted:secret>:abc12345"
+```
+
+8자 접미사는 짧은 다이제스트입니다. 두 값을 구별해 주며 되돌릴 수 없습니다. `--reveal`은 대화형 터미널의 사람에게만 동작합니다. 에이전트는 거부되며, 모든 허용과 거부는 감사에 기록됩니다.
+
+## Rediacc가 격리하지 않는 것
+
+포크는 부모 디스크의 쓰기 시 복사 복제본입니다. 코드, 데이터, `.env` 파일은 포크에서 동일합니다. 따라서 리포지토리 안에 있는 서드파티 서비스의 장기 자격 증명(결제 키, 클라우드 액세스 키)은 포크에서 일하는 에이전트가 읽을 수 있으며, 서드파티 서비스는 포크와 프로덕션을 구별할 수 없습니다.
+
+| 경계 | 담당 |
+|---|---|
+| 리포지토리 데이터, 접근 범위, 에이전트 가드, 감사 로그, 배포 시점의 시크릿 주입 | Rediacc |
+| 시크릿을 사용하는 애플리케이션 코드, 이미지에 포함된 자격 증명 | 리포지토리 개발자 |
+
+기본 제공 완화책은 [리포지토리별 시크릿](/en/docs/repositories-secrets)입니다. 이는 리포지토리 디스크와 따로 보관되고 포크로 복사되지 않으므로, 포크는 빈 시크릿 맵으로 부팅합니다. 같은 `--current` 관문이 이를 보호합니다. 한 리포지토리의 compose 파일은 다른 리포지토리의 시크릿을 참조할 수 없습니다.
+
+남은 틈은 두 가지 관행으로 막습니다.
+
+1. 프로덕션 자격 증명을 리포지토리 자체 파일에 두지 마세요. 이미지에 커밋된 `.env`나 `up()` 중에 볼륨에 기록한 자격 증명은 모든 포크로 복사됩니다. 기존의 것은 리포지토리별 시크릿으로 옮기세요.
+2. 애플리케이션이 허용하는 곳에서는 포크의 아웃바운드 네트워크를 제한하세요. 포크별 송신 허용 목록은 아직 제공되지 않습니다.
+
+## 관련 문서
+
+- [AI 에이전트 안전](/en/docs/ai-agents-safety)
+- [감사 로그](/en/docs/ai-agents-safety-audit)
+- [암호화된 구성 저장소](/en/docs/config-storage)
