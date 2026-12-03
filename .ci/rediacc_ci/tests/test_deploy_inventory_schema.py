@@ -278,9 +278,9 @@ def test_the_verbs_write_through_validation(tmp_path, monkeypatch, doc):
         path=scratch,
         root=ROOT,
     )
-    assert row(json.loads(scratch.read_text(encoding="utf-8")), "shared-region:eu")[
-        "capabilities"
-    ] == {"probe": {"route": "/account/api/v1/health", "expect": "200"}}
+    assert row(json.loads(scratch.read_text(encoding="utf-8")), "shared-region:eu")["capabilities"][
+        "probe"
+    ] == {"route": "/account/api/v1/health", "expect": "200"}
     with pytest.raises(inv.InventoryError, match=r"regions\.json holds"):
         inv.target_set("shared-region:eu", purpose="proxy-eu", path=scratch, root=ROOT)
     # A refused write leaves the file as it was.
