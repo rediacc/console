@@ -488,6 +488,11 @@ class WranglerD1:
                 "wrangler d1 execute --file on %s exited %d%s"
                 % (self.database, proc.returncode, executor_orgs.d1_cause(proc.stdout))
             )
+        if executor_orgs.parse_rows(proc.stdout) is None:
+            raise RefusedError(
+                "UNVERIFIED: wrangler d1 execute --file on %s did not report every statement a success"
+                % self.database
+            )
 
     def bookmark(self) -> str:
         try:
@@ -566,13 +571,16 @@ def run(
     if not total or not work:
         out("nothing to apply: no allowlisted store is present")
         return 0
+    stamp = now()
+    # Every region's batch is built before any bookmark or write: a refusal in region two must not follow a write in region one.
+    batches = [write_sql(plan, stamp) for plan, _ in work]
     for plan, d1 in work:
         mark = d1.bookmark()
         out("BOOKMARK %s %s" % (plan.database, mark))
         out("  restore: %s" % d1.restore_command(mark))
     left = 0
-    for plan, d1 in work:
-        d1.execute_file(write_sql(plan, now()))
+    for (plan, d1), batch in zip(work, batches, strict=True):
+        d1.execute_file(batch)
         residue = verify(d1, plan)
         remaining = sum(n for *_, n in residue)
         out("region %s: applied; %d row(s) still match" % (plan.region, remaining))

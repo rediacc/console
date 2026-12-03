@@ -539,3 +539,157 @@ def test_regions_default_to_all_three_in_order() -> None:
     assert isinstance(args, argparse.Namespace)
     assert args.region == ["eu", "us", "asia"]
     assert args.target == mod.PRODUCTION
+
+
+APPLY = ["--region", "eu", "--apply", "--confirm-production"]
+
+
+def _mutate(path: pathlib.Path, statement: str, *params: object) -> None:
+    conn = sqlite3.connect(path)
+    conn.execute(statement, params)
+    conn.commit()
+    conn.close()
+
+
+def _refused_with_nothing_written(path: pathlib.Path, capsys, needle: str) -> None:
+    before = snapshot(path)
+    log: list[str] = []
+    rc, _, err = drive(APPLY, FakeD1(path, log), capsys)
+    assert rc == 1
+    assert needle in err
+    assert "bookmark" not in log
+    assert "write" not in log
+    assert snapshot(path) == before
+
+
+def test_a_protected_org_is_never_deleted(eu, monkeypatch, capsys) -> None:
+    monkeypatch.setattr(mod, "PROTECTED_ORGS", ("35eb74dc", "86e61e8e"))
+    _refused_with_nothing_written(eu, capsys, "protected and is never deleted")
+
+
+def test_an_org_with_extra_members_is_refused(eu, capsys) -> None:
+    conn = sqlite3.connect(eu)
+    insert(
+        conn,
+        "org_memberships",
+        id="m2",
+        org_id=T11_ORG,
+        user_id=KEEP_USER,
+        role="member",
+        joined_at=NOW,
+    )
+    conn.commit()
+    conn.close()
+    _refused_with_nothing_written(eu, capsys, "members, more than")
+
+
+def test_an_enterprise_linked_org_is_refused(eu, capsys) -> None:
+    conn = sqlite3.connect(eu)
+    insert(conn, "company_orgs", company_id="co-1", org_id=T11_ORG, created_at=NOW)
+    conn.commit()
+    conn.close()
+    _refused_with_nothing_written(eu, capsys, "Enterprise company")
+
+
+def test_an_org_holding_another_store_is_refused(eu, capsys) -> None:
+    # The deployed schema makes org_id unique; the guard is the second line, so the index is dropped to reach it.
+    _mutate(eu, "DROP INDEX idx_config_stores_org")
+    conn = sqlite3.connect(eu)
+    insert(
+        conn,
+        "config_stores",
+        id="dddd0001-0000-4000-8000-000000000001",
+        org_id=T11_ORG,
+        created_at=NOW,
+        updated_at=NOW,
+    )
+    conn.commit()
+    conn.close()
+    _refused_with_nothing_written(eu, capsys, "another config store")
+
+
+@pytest.mark.parametrize("status", ["active", "grace"])
+def test_an_org_with_a_live_subscription_is_refused(eu, capsys, status) -> None:
+    _mutate(eu, "UPDATE subscriptions SET status = ? WHERE org_id = ?", status, T11_ORG)
+    _refused_with_nothing_written(eu, capsys, "live subscription")
+
+
+class BookmarkFails(FakeD1):
+    def bookmark(self) -> str:
+        self.log.append("bookmark")
+        raise mod.RefusedError("bookmark failed")
+
+
+def test_a_failed_bookmark_stops_the_run_with_nothing_written(eu, capsys) -> None:
+    before = snapshot(eu)
+    log: list[str] = []
+    fake = BookmarkFails(eu, log)
+    rc, _, err = drive(APPLY, fake, capsys)
+    assert rc == 1
+    assert "bookmark failed" in err
+    assert "write" not in log
+    assert fake.writes == []
+    assert snapshot(eu) == before
+
+
+def test_the_wrangler_bookmark_failure_is_a_refusal(monkeypatch) -> None:
+    def boom(*_a, **_k):
+        raise mod.deploy_record.RecordError("no bookmark")
+
+    monkeypatch.setattr(mod.deploy_record, "d1_bookmark", boom)
+    d1 = mod.WranglerD1(pathlib.Path("."), "wrangler.toml", "account-eu")
+    with pytest.raises(mod.RefusedError, match="no bookmark"):
+        d1.bookmark()
+
+
+def test_every_regions_sql_is_built_before_the_first_write(eu, monkeypatch, capsys) -> None:
+    entry = next(e for e in mod.ENTRIES if e.store == "84422891")
+    twin = mod.Entry("us", entry.store, entry.action, entry.org, "twin")
+    monkeypatch.setattr(mod, "ENTRIES", (*mod.ENTRIES, twin))
+    real = mod.write_sql
+    calls: list[int] = []
+
+    def second_refuses(plan, now, *a, **k):
+        calls.append(1)
+        if len(calls) == 2:
+            raise mod.RefusedError("builder refused region two")
+        return real(plan, now, *a, **k)
+
+    monkeypatch.setattr(mod, "write_sql", second_refuses)
+    before = snapshot(eu)
+    log: list[str] = []
+    fake = FakeD1(eu, log)
+    rc = mod.main(
+        ["--region", "eu", "--region", "us", "--apply", "--confirm-production"],
+        d1_for=lambda _r: fake,
+    )
+    _, err = capsys.readouterr()
+    assert rc == 1
+    assert "builder refused region two" in err
+    assert "write" not in log
+    assert snapshot(eu) == before
+
+
+class FakeProc:
+    def __init__(self, rc: int, stdout: str) -> None:
+        self.returncode = rc
+        self.stdout = stdout
+        self.stderr = ""
+
+
+@pytest.mark.parametrize(
+    "stdout",
+    ['[{"success": false, "results": []}]', "not json at all", "[]"],
+)
+def test_execute_file_refuses_an_unverified_statement_result(monkeypatch, stdout) -> None:
+    d1 = mod.WranglerD1(pathlib.Path("."), "wrangler.toml", "account-eu")
+    monkeypatch.setattr(d1, "_run", lambda _argv: FakeProc(0, stdout))
+    with pytest.raises(mod.RefusedError, match="UNVERIFIED"):
+        d1.execute_file("DELETE FROM x;\n")
+
+
+def test_execute_file_accepts_every_statement_a_success(monkeypatch) -> None:
+    d1 = mod.WranglerD1(pathlib.Path("."), "wrangler.toml", "account-eu")
+    ok = '[{"success": true, "results": []}, {"success": true, "results": []}]'
+    monkeypatch.setattr(d1, "_run", lambda _argv: FakeProc(0, ok))
+    d1.execute_file("DELETE FROM x;\n")
