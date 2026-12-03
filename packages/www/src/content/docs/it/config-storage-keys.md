@@ -1,0 +1,77 @@
+---
+title: Chiavi e ripristino dell'archivio di configurazione
+description: Chiavi di sblocco, chiavi di approvazione, kit di ripristino, membri e cambio della chiave dell'organizzazione
+category: Guides
+tags:
+  - account
+  - security
+subcategory: account
+order: 8.1
+language: it
+sourceHash: "aa2478f77b49d40d"
+sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
+---
+
+# Chiavi e ripristino
+
+Ogni membro apre la configurazione con le proprie chiavi di sblocco e approva i comandi pericolosi con una chiave di approvazione. Questa pagina tratta i tipi di chiave, il kit di ripristino, la gestione dei membri e il cambio della chiave dell'organizzazione. Per la configurazione iniziale, vedi [Archivio di configurazione](/it/docs/config-storage).
+
+## Tipi di chiave
+
+| Ruolo | Quali passkey | Cosa fa |
+|---|---|---|
+| **Unlock key** | Una passkey che produce un segreto PRF | Apre la configurazione |
+| **Approval key** | Qualsiasi passkey | Firma le approvazioni dei comandi pericolosi |
+| **Recovery code** | Codice `RC1-` del kit di ripristino | Apre la configurazione quando non si ha una passkey a portata di mano |
+
+Un'organizzazione che vuole lo sblocco solo con hardware attiva la policy **require passkey**, che consente soltanto passkey e codici di ripristino. Le chiavi di sblocco si aggiungono e si rimuovono dalla pagina Config Storage senza ricifrare nulla.
+
+## Compatibilità delle passkey
+
+| Provider | Chiave di sblocco | Chiave di approvazione |
+|---|:---:|:---:|
+| YubiKey e altre chiavi di sicurezza FIDO2 | Sì | Sì |
+| iCloud Keychain (macOS 15+, iOS 18+) | Sì | Sì |
+| Google Password Manager | Sì | Sì |
+| 1Password, Dashlane | Sì | Sì |
+| Estensione Bitwarden | No | Sì |
+| Windows Hello | No | Sì |
+
+Un desktop senza un autenticatore PRF locale può usare un telefono: il browser mostra un codice QR e il telefono approva la richiesta. Il PRF ibrido richiede iOS 18.4+ o un Android recente.
+
+## Kit di ripristino
+
+Ogni membro riceve un kit alla registrazione, con il nome dello store, l'email dell'account, il codice, un QR del codice e i passaggi di ripristino. Un controllo di salvataggio chiede gli ultimi 4 caratteri del codice o la scansione del suo QR prima di proseguire con la registrazione. L'uso del codice di ripristino avvisa ogni membro dello store, e il membro poi conserva il codice o lo sostituisce.
+
+## Protezione contro il blocco
+
+Il server rifiuta di eliminare una chiave di sblocco, rimuovere un membro o accettare l'uscita di un membro quando ne risulterebbero meno di due titolari di chiavi e nessun codice di ripristino. Né i segreti delle macchine né le concessioni degli agenti contano come titolari di chiavi. Se l'ultimo titolare perde tutte le chiavi di sblocco e il kit, lo store non può essere recuperato.
+
+## Membri
+
+Gestisci i membri in **Config Storage → Members**.
+
+1. **Add.** Il nuovo membro crea una coppia di chiavi nel browser, e il browser sbloccato di un admin sigilla per lui la chiave dell'organizzazione.
+2. **Verify.** La pagina dei membri mostra un breve codice di verifica per ogni membro, e il membro vede lo stesso codice nella propria pagina delle chiavi. Se coincidono, la chiave è davvero del membro.
+3. **Remove.** Le chiavi e i token del membro vengono eliminati subito. Richiede l'autenticazione a due fattori e una nuova autenticazione.
+
+## Cambiare la chiave dell'organizzazione
+
+Usa la pagina Config Storage oppure esegui:
+
+```bash
+rdc vault rotate-key
+```
+
+- La nuova chiave viene sigillata per ogni membro attuale, che mantiene le proprie chiavi di sblocco e il codice di ripristino.
+- Ogni configurazione, la sua cronologia e la sua policy vengono ricifrate.
+- Ai membri rimossi non arriva nulla.
+- Terminano anche i segreti delle macchine e le concessioni degli agenti, da emettere di nuovo.
+
+Un'organizzazione può scegliere invece **re-invite after a key change**: la nuova chiave va solo all'admin, e ogni altro membro si unisce di nuovo tramite un invito.
+
+## Correlati
+
+- [Archivio di configurazione](/it/docs/config-storage)
+- [Sicurezza](/it/docs/config-storage-security)
+- [Modello di sicurezza](/it/docs/security-model)
