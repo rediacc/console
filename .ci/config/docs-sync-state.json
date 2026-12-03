@@ -1,0 +1,17 @@
+{
+  "description": "Last code-to-docs sync point, read and written by the /docs-sync command (.claude/commands/docs-sync.md). The next run lists code changed since lastSync.commit to focus its scope.",
+  "lastSync": {
+    "commit": "6ec9b3d7d3",
+    "at": "2026-12-03T10:27Z",
+    "scope": "full English pass, groups backup, licensing/account, AI, repositories, infrastructure, getting started, operations/security, concepts, legal",
+    "pages": 64,
+    "findings": 0
+  },
+  "history": [],
+  "owed": [
+    "cross-page link pass and prose baseline drain (in flight 2026-12-03)",
+    "12-locale translation of every page the English pass changed or created",
+    "fixes for the findings the English pass reported (worklist items of 2026-12-03)",
+    "portal-screen pages of PLAN-ui-findings-docs-proof.md (A1-A4) with screenshots"
+  ]
+}

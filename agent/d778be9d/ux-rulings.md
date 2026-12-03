@@ -25,3 +25,10 @@
 - Q17 events (same answer): a readable sentence with relative time; the raw code in a hover tooltip.
 - Q3 locked view (ASKED:2026-12-03T10:15Z, answer "Full-page lock wall"): a run's Details page shows nothing until the config is unlocked (the consult's seal-only-output option was declined); the neutral "not available" page for purged, unknown or not-permitted runs still applies.
 - Q3 Run again (same answer, "Prefill + 'Run now'"): each run stores its masked arguments sealed under the CEK (secrets removed, about 1 KB cap, 30-day purge); "Run again" prefills the dock with the full line and empty fields for removed secrets; PLUS a one-click "Run now" for the author's own non-destructive commands, built in this plan, not later (operator: "stop saying later, plan and implement everything now"). "Run again"/"Run now" stay disabled until the previous run answers.
+
+## Other rulings of 2026-12-03 (operator questions after the docs wave)
+
+- OAuth apps (ASKED:2026-12-03T10:36Z): the session drives the four providers' developer consoles in the operator's Chrome; the operator signs in where needed and stores each secret in the vault personally (no secret passes through the session).
+- Hub access (same answer): an empty allowed-groups list refuses everyone and explains at startup how to set it (fail closed).
+- Release channels (ASKED:2026-12-03T10:45Z): one consistency plan now (edge = public service, stable = enterprise and self-hosted line, by audience); Docker `:latest` and the GitHub "Latest" badge move to edge; `release:local --channel stable` is allowed behind RELEASE_ASKED.
+- Landing tooling (ASKED:2026-12-03T10:22Z): all eight fixes in one plan (PLAN-landing-all.md).
