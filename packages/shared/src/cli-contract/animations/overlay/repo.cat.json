@@ -47,10 +47,6 @@
       "from": "args",
       "path": "--remote-file",
       "required": true
-    },
-    "bytes": {
-      "from": "output",
-      "path": "RDC_CAT_B64"
     }
   },
   "endStates": {

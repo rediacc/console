@@ -24,8 +24,7 @@
   "data": {
     "ref": { "from": "args", "path": "ref", "required": true },
     "container": { "from": "args", "path": "--container" },
-    "lines": { "from": "args", "path": "--lines" },
-    "logLines": { "from": "output", "path": "stdout", "required": true }
+    "lines": { "from": "args", "path": "--lines" }
   },
   "endStates": {
     "succeeded": {
