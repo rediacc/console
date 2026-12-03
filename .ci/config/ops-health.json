@@ -28,6 +28,7 @@
     "cf_usage": 10080,
     "dmarc": 1440,
     "root_grants": 360,
+    "ci_presence": 15,
     "offbox_read": 15
   },
   "telemetry": {

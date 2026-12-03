@@ -76,6 +76,7 @@ DEFAULTS: dict = {
         "cf_usage": 10080,
         "dmarc": 1440,
         "root_grants": 360,
+        "ci_presence": 15,
         "offbox_read": 15,
     },
     "stale": {"last_cron_minutes": 30},
@@ -91,6 +92,8 @@ SUBPROCESS_CHECKS: dict[str, tuple[str | None, str]] = {
     "cf-usage": ("cf-usage-report", "rediacc_ci.ops.cf_usage_report"),
     "dmarc": (None, "rediacc_ci.ops.dmarc_reports"),
     "root-grants": ("root-grants", "rediacc_ci.ops.root_grants"),
+    # An open PR head with no Console CI run 30 minutes after its push (PLAN-preprod-simulation D-presence, M2): a check inside CI cannot see a missing CI run, so it runs here. Source `local-ci-presence`, in the emergency class of .ci/config/ops-health.json.
+    "ci-presence": (None, "rediacc_ci.ops.ci_run_presence"),
 }
 # Sources the cache and ledger keep but the production alerter never receives: the DMARC verdict is local only, since the alerter mails on a red and the operator ruled out every notification for it (2026-11-16).
 LOCAL_ONLY_SOURCES = frozenset({"local-dmarc"})

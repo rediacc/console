@@ -399,3 +399,73 @@ def test_a_release_older_than_the_proxy_steps_fails_on_every_target(deploy, tmp_
 def test_no_proxy_step_is_skipped_on_a_presence_output(deploy):
     """The presence check refuses instead of gating: no later step may reference `proxy_cd` in any field (`if:`, `run:`, `env:` or `with:`), which is how the old stable skip worked."""
     assert [base_name(s) for s in deploy if "proxy_cd" in repr(s)] == []
+
+
+# ---- the preview stage and the real-edge smoke (agent/plans/PLAN-preprod-simulation.md D-order, box W2) ----
+
+PREVIEW = "Release preview stage"
+TEARDOWN = "Tear down the release preview"
+EDGE_SMOKE = "Real-edge smoke"
+
+
+def preview_order_problems(stps: list[dict]) -> list[str]:
+    """The region's order: the preview stage and its teardown before the account deploy, the real-edge smoke after the Worker secrets and before the proxy deploy."""
+    seq = [
+        PREVIEW,
+        TEARDOWN,
+        "Deploy account Worker",
+        "Set Worker secrets",
+        EDGE_SMOKE,
+        "Deploy proxy Worker",
+    ]
+    at = [index_of(stps, n) for n in seq]
+    return [
+        "%r runs before %r" % (seq[i + 1], seq[i]) for i in range(len(at) - 1) if at[i] > at[i + 1]
+    ]
+
+
+def test_the_regions_deploy_one_at_a_time(account):
+    strategy = account["jobs"]["deploy"]["strategy"]
+    assert strategy["max-parallel"] == 1
+    assert strategy["fail-fast"] is False
+
+
+def test_the_preview_stage_the_account_deploy_the_smoke_and_the_proxy_run_in_order(deploy):
+    assert preview_order_problems(deploy) == []
+
+
+def test_order_control_a_smoke_before_the_secrets_is_seen(deploy):
+    broken = copy.deepcopy(deploy)
+    smoke = broken.pop(index_of(broken, EDGE_SMOKE))
+    broken.insert(index_of(broken, "Deploy account Worker"), smoke)
+    assert preview_order_problems(broken) != []
+
+
+def test_the_preview_teardown_runs_always_and_only_after_a_preview_ran(deploy):
+    step = by_name(deploy, TEARDOWN)
+    assert str(step["if"]).startswith("always()")
+    assert "steps.release_preview.outcome != 'skipped'" in step["if"]
+    assert "release_preview teardown" in step["run"]
+
+
+def test_teardown_control_a_teardown_without_always_is_seen(deploy):
+    broken = copy.deepcopy(deploy)
+    by_name(broken, TEARDOWN)["if"] = "inputs.target == 'edge'"
+    assert not str(by_name(broken, TEARDOWN)["if"]).startswith("always()")
+
+
+def test_the_preview_and_the_smoke_are_edge_only_and_roll_nothing_back(deploy):
+    for name in (PREVIEW, EDGE_SMOKE):
+        step = by_name(deploy, name)
+        assert "inputs.target == 'edge'" in step["if"]
+        assert "rollback" not in step["run"].lower()
+    assert "release_preview stage" in by_name(deploy, PREVIEW)["run"]
+    assert "edge_region_smoke" in by_name(deploy, EDGE_SMOKE)["run"]
+
+
+def test_the_preview_signing_key_is_fetched_for_that_step_and_blanked_after_it(deploy):
+    stage = index_of(deploy, PREVIEW)
+    assert "ACCOUNT_X25519_PRIVATE_KEY" in deploy[stage - 1]["with"]["secrets"]
+    scrub = deploy[stage + 1]
+    assert scrub["uses"] == "./.github/actions/bws-scrub"
+    assert str(scrub["if"]).startswith("always()")

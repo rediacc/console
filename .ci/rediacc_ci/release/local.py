@@ -909,6 +909,25 @@ def _table() -> tuple[Step, ...]:
             per_region=True,
             **w,
         ),
+        # THE PREVIEW STAGE (PLAN-preprod-simulation D-order, W1): the exact build, deployed under the region's production [vars] to an ephemeral preview with a D1 copy and its own signer, smoked, and torn down in the stage's own `finally`. A red stops the run before this region's production rows, and `plan()` runs the regions one after another, so no later region's row runs either.
+        Step(
+            "release-preview",
+            "deploy",
+            (
+                *PY,
+                "rediacc_ci.deploy.release_preview",
+                "stage",
+                "--region",
+                "{region}",
+                "--sha",
+                "{sha}",
+                "--record",
+                "{out}/{region}/preview.json",
+            ),
+            profiles=("deploy-workers",),
+            per_region=True,
+            **w,
+        ),
         # THE SIGNER BEFORE THE ACCOUNT WORKER (finding fc8ad2fd). Every account config binds LICENSE_SIGNER to `signer-<region>`, and Cloudflare refuses the account deploy with error 10143 while that Worker is missing. The same two steps `deploy_bench._ensure_signers` runs on bench: the control database the signer binds (`control_db ensure`, which creates and migrates only what is missing), then the signer itself under the deploy-signer profile, the one profile that binds the signing key. Both are idempotent: a present database is left alone, and a present signer is redeployed from the same template with the same key.
         Step(
             "control-db",
@@ -950,6 +969,23 @@ def _table() -> tuple[Step, ...]:
                 "--region",
                 "{region}",
             ),
+            per_region=True,
+            **w,
+        ),
+        # THE REAL-EDGE SMOKE (PLAN-account-api-health S2, PLAN-preprod-simulation W1): right after this region's account deploy and secrets. A red mails the operator, prints the rollback commands of the `record-before` record and exits 1, which stops the run before the next region; nothing rolls the account Worker or D1 back.
+        Step(
+            "edge-region-smoke",
+            "deploy",
+            (
+                *PY,
+                "rediacc_ci.deploy.edge_region_smoke",
+                "--region",
+                "{region}",
+                "--record",
+                "{out}/{region}/before.json",
+            ),
+            # The `ops-health` profile carries the mail pair and recipients the red path sends through (emergency_mail).
+            profiles=("ops-health",),
             per_region=True,
             **w,
         ),
@@ -1020,6 +1056,27 @@ def _table() -> tuple[Step, ...]:
             per_region=True,
             on_failure=True,
             arm="record-before-{region}",
+            **w,
+        ),
+        # The preview's teardown again, whatever happened (the stage tears down in its own `finally`; a run killed between create and that `finally` is what this row is for). `teardown` reads each object back as gone, so a stage that already cleaned up makes this a green no-op.
+        Step(
+            "release-preview-teardown",
+            "deploy",
+            (
+                *PY,
+                "rediacc_ci.deploy.release_preview",
+                "teardown",
+                "--region",
+                "{region}",
+                "--sha",
+                "{sha}",
+                "--record",
+                "{out}/{region}/preview-teardown.json",
+            ),
+            profiles=("deploy-workers",),
+            per_region=True,
+            always=True,
+            arm="release-preview-{region}",
             **w,
         ),
         # ---- 9. smoke, then the deploy records with its rc
@@ -1233,6 +1290,14 @@ def plan(
     A release takes every row except the workers-only version row; `--workers-only` takes the `workers` rows only, so it reads the live edge version instead of cutting one, and builds, seals, tags and publishes nothing. `branch_release` hands `--branch-release` to the gates row, and `pinned` hands it `--commit {sha}`.
     """
     out: list[Step] = []
+    # A run of consecutive per-region rows is emitted REGION-MAJOR (PLAN-preprod-simulation D-order): every row of the first region, then every row of the next. The failure stops the run at the first red row, so a red in one region leaves every later region's rows unrun.
+    block: list[Step] = []
+
+    def flush() -> None:
+        for region in regions:
+            out.extend(row.for_region(region) for row in block)
+        block.clear()
+
     for row in steps:
         if workers_only and not row.workers:
             continue
@@ -1244,9 +1309,11 @@ def plan(
         if pinned and row.kind == "gates":
             step = dataclasses.replace(step, argv=(*step.argv, "--commit", "{sha}"))
         if step.per_region:
-            out.extend(step.for_region(r) for r in regions)
-        else:
-            out.append(step)
+            block.append(step)
+            continue
+        flush()
+        out.append(step)
+    flush()
     return out
 
 

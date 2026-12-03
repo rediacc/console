@@ -112,6 +112,9 @@ if a[:2] == ["pr", "view"]:
         "headRefName": os.environ["FX_HEAD_REF"],
         "body": os.environ.get("FX_BODY", ""),
     }
+    smoke = os.environ.get("FX_SMOKE", "SUCCESS")
+    if smoke != "ABSENT":
+        pr["statusCheckRollup"].append({"name": "Smoke Test Preview", "conclusion": smoke})
     if os.environ.get("FX_HEAD_OID"):
         pr["headRefOid"] = os.environ["FX_HEAD_OID"]
     if os.environ.get("FX_GH") == "nobody":
@@ -218,7 +221,7 @@ ADMIN_CASES = [
 ]
 
 
-def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None):
+def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None, smoke="SUCCESS"):
     env = dict(
         os.environ,
         PATH="%s:%s" % (STUB_DIR, os.environ["PATH"]),
@@ -227,6 +230,7 @@ def run(command, body, root=CHECKOUT, head=BRANCH, oid="", argv=None):
         # The reviewer's sidecars (TMPDIR/claude-worklist) land in the suite's own run directory, which runtmp removes.
         TMPDIR=tempfile.mkdtemp(prefix="tmp-", dir=RUN_TMP),
     )
+    env["FX_SMOKE"] = smoke
     env.pop("FX_HEAD_OID", None)
     if oid:
         env["FX_HEAD_OID"] = oid
@@ -267,6 +271,66 @@ for name, command, want in ADMIN_CASES:
     ok = got == want
     fails += not ok
     print("%-60s want=%-6s got=%-7s %s" % (name, want, got, "ok" if ok else "*** FAIL ***"))
+    if not ok:
+        print("    rc=%d stderr: %s" % (rc, err.strip().splitlines()[:3]))
+
+# ---- the preview smoke (box M1 of agent/plans/PLAN-preprod-simulation.md, D-merge) ----------
+# Each row runs a green, plan-ticked console PR whose only variable is the head's Smoke Test Preview job (`smoke`) and the receipts in its tree. `refused` means the refusal carries PREVIEW_MARK; `passes` means it does not (the merge is still refused further down in this fixture, which is not this suite's subject).
+PREVIEW_MARK = "has no green preview smoke"
+_syspath_stop = importlib.util.spec_from_file_location(
+    "_pv_syspath", HERE.parents[1] / "syspath.py"
+)
+if _syspath_stop is None or _syspath_stop.loader is None:
+    raise SystemExit("%s: syspath.py is missing" % __file__)
+_pv_sys = importlib.util.module_from_spec(_syspath_stop)
+_syspath_stop.loader.exec_module(_pv_sys)
+_pv_sys.on_sys_path(_pv_sys.STOP_DIR)
+wps = importlib.import_module("wl_previewsmoke")
+
+
+def _preview_world(receipt):
+    """A fresh checkout and its head sha; `receipt` is None, `match` (a receipt for the head) or `other` (a receipt for another sha)."""
+    d = _make_checkout()
+    sha = _git(d, "rev-parse", "HEAD")
+    if receipt == "match":
+        wps.write_receipt(d, sha)
+    elif receipt == "other":
+        (d / wps.RECEIPT_DIR).mkdir(parents=True)
+        (d / wps.receipt_path(d, "0" * 40).relative_to(d)).write_text(
+            json.dumps({"head_sha": "0" * 40, "tree": "x"}), encoding="utf-8"
+        )
+    elif receipt == "stale-tree":
+        wps.write_receipt(d, sha)
+        doc = json.loads(wps.receipt_path(d, sha).read_text(encoding="utf-8"))
+        doc["tree"] = "0" * 40
+        wps.receipt_path(d, sha).write_text(json.dumps(doc), encoding="utf-8")
+    return d, sha
+
+
+PREVIEW_CASES = [
+    # (name, smoke job conclusion or ABSENT, receipt, expected)
+    ("a success job admits", "SUCCESS", None, "passes"),
+    ("a skipped job is refused", "SKIPPED", None, "refused"),
+    ("a cancelled job is refused", "CANCELLED", None, "refused"),
+    ("a failed job is refused", "FAILURE", None, "refused"),
+    ("no job and no receipt is refused", "ABSENT", None, "refused"),
+    ("no job and a receipt for another sha is refused", "ABSENT", "other", "refused"),
+    ("no job and a receipt with another tree is refused", "ABSENT", "stale-tree", "refused"),
+    ("no job and a matching receipt admits", "ABSENT", "match", "passes"),
+    ("a skipped job and a matching receipt admits", "SKIPPED", "match", "passes"),
+]
+preview_verdicts = set()
+for name, smoke, receipt, want in PREVIEW_CASES:
+    world, head_sha = _preview_world(receipt)
+    rc, err = run(MERGE, _TICKED, root=world, oid=head_sha, smoke=smoke)
+    got = "refused" if (rc != 0 and PREVIEW_MARK in err) else "passes"
+    preview_verdicts.add(got)
+    ok = got == want
+    fails += not ok
+    print(
+        "%-60s want=%-7s got=%-7s %s"
+        % ("preview: " + name, want, got, "ok" if ok else "*** FAIL ***")
+    )
     if not ok:
         print("    rc=%d stderr: %s" % (rc, err.strip().splitlines()[:3]))
 
@@ -409,6 +473,7 @@ for label, seen in (
     ("plan-gate", verdicts),
     ("admin-ban", admin_verdicts),
     ("two-tree", two_tree_verdicts),
+    ("preview-smoke", preview_verdicts),
 ):
     if len(seen) < 2:
         print(
@@ -416,6 +481,6 @@ for label, seen in (
             % (label, seen)
         )
         fails += 1
-print("%d case(s)" % (len(CASES) + len(ADMIN_CASES) + len(TWO_TREE_CASES)))
+print("%d case(s)" % (len(CASES) + len(ADMIN_CASES) + len(PREVIEW_CASES) + len(TWO_TREE_CASES)))
 print("FAILURES: %d" % fails)
 sys.exit(1 if fails else 0)

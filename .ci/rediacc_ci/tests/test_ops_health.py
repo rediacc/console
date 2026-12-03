@@ -258,6 +258,7 @@ class Combined(Fleet):
             "cf_usage_report": 0,
             "dmarc_reports": 0,
             "root_grants": 0,
+            "ci_run_presence": 0,
         }
         self.sub_rc.update(sub_rc or {})
 
@@ -292,6 +293,7 @@ def test_refresh_writes_cache_posts_ingest_and_runs_under_profiles(tmp_path):
     posted = sorted(b["source"] for m, u, h, b in web.calls if m == "POST")
     assert posted == [
         "local-cf-usage",
+        "local-ci-presence",
         "local-machine-m1",
         "local-portal-captcha",
         "local-root-grants",
@@ -305,6 +307,28 @@ def test_refresh_writes_cache_posts_ingest_and_runs_under_profiles(tmp_path):
     assert "--profile telemetry-probe" in " ".join(argv_by_mod["telemetry_delivery"])
     assert "--profile cf-usage-report" in " ".join(argv_by_mod["cf_usage_report"])
     assert "bws_env" not in " ".join(argv_by_mod["portal_captcha"])
+
+
+def test_ci_presence_runs_as_source_local_ci_presence_and_a_red_is_posted(tmp_path):
+    """PLAN-preprod-simulation M2: a PR head with no Console CI run is red under `local-ci-presence`, which the Worker's emergency class mails; a green twin posts green."""
+    for rc, want in ((1, "red"), (0, "green"), (2, "unknown")):
+        root = tmp_path / ("rc%d" % rc)
+        root.mkdir()
+        runner, web = Combined(sub_rc={"ci_run_presence": rc}), Web(status_doc())
+        _rc, doc = run_refresh(root, runner, web)
+        assert doc["checks"]["ci-presence"]["state"] == want
+        assert any("rediacc_ci.ops.ci_run_presence" in " ".join(a) for a, _e in runner.calls)
+        assert oh.sources_of("ci-presence", doc["checks"]["ci-presence"]).keys() == {
+            "local-ci-presence"
+        }
+    assert (
+        oh.ttl_s(oh.load_config(pathlib.Path(__file__).resolve().parents[3]), "ci-presence")
+        == 15 * 60
+    )
+    emergency = json.loads(
+        (pathlib.Path(__file__).resolve().parents[3] / ".ci/config/ops-health.json").read_text()
+    )["alert_classes"]["emergency"]
+    assert "local-ci-presence" in emergency
 
 
 def test_dmarc_runs_as_a_local_only_check_its_red_never_posted(tmp_path):
@@ -322,6 +346,7 @@ def test_dmarc_runs_as_a_local_only_check_its_red_never_posted(tmp_path):
     assert "local-dmarc" not in posted
     assert posted == [
         "local-cf-usage",
+        "local-ci-presence",
         "local-machine-m1",
         "local-portal-captcha",
         "local-root-grants",
@@ -442,6 +467,7 @@ def test_refresh_without_named_configs_posts_no_machine_verdict(tmp_path):
     posted = sorted(b["source"] for m, u, h, b in web.calls if m == "POST")
     assert posted == [
         "local-cf-usage",
+        "local-ci-presence",
         "local-portal-captcha",
         "local-root-grants",
         "local-telemetry",
@@ -467,7 +493,7 @@ def test_unchanged_state_appends_no_ledger_row(tmp_path):
     web = Web(status_doc())
     run_refresh(tmp_path, Combined(), web, force=True)
     first = len(ledger_rows(tmp_path))
-    assert first == 6  # first sight of each source
+    assert first == 7  # first sight of each source
     run_refresh(tmp_path, Combined(), web, force=True, now=NOW + datetime.timedelta(minutes=1))
     assert len(ledger_rows(tmp_path)) == first
 
@@ -490,7 +516,7 @@ def test_failed_ingest_is_recorded_and_does_not_fail_refresh(tmp_path):
     rc, doc = run_refresh(tmp_path, Combined(), web)
     assert rc == 0
     assert doc["ingest"]["posted"] == []
-    assert len(doc["ingest"]["errors"]) == 5
+    assert len(doc["ingest"]["errors"]) == 6
     assert "500" in doc["ingest"]["errors"][0]
 
 
@@ -521,7 +547,8 @@ def test_only_due_checks_run(tmp_path):
     run_refresh(tmp_path, Combined(), web)
     runner = Combined()
     run_refresh(tmp_path, runner, web, now=NOW + datetime.timedelta(minutes=20))
-    assert runner.calls == []  # machines 30 min, the rest longer
+    # machines 30 min, ci-presence 15 min, the rest longer: only the 15-minute presence read is due at 20 minutes.
+    assert [a for a, _e in runner.calls if "ci_run_presence" not in " ".join(a)] == []
     runner2 = Combined()
     run_refresh(tmp_path, runner2, web, now=NOW + datetime.timedelta(minutes=31))
     joined = [" ".join(a) for a, _e in runner2.calls]

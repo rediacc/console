@@ -254,6 +254,8 @@ jobs:
     strategy:
       matrix: ${{ fromJson(needs.read-regions.outputs.matrix) }}
       fail-fast: false
+      # One region at a time, in regions.json order (PLAN-preprod-simulation D-order): a red preview or real-edge smoke in one region leaves the next region undeployed. No step rolls back.
+      max-parallel: 1
     environment:
       name: ${{ inputs.target }}-${{ matrix.id }}
       url: ${{ format('https://{0}', matrix.domain) }}
@@ -313,6 +315,8 @@ jobs:
             CONTACT_NOTIFY_EMAIL > BWS_CONTACT_NOTIFY_EMAIL
             ALERTS_NOTIFY_EMAIL > BWS_ALERTS_NOTIFY_EMAIL
             OPS_HEALTH_INGEST_TOKEN > BWS_OPS_HEALTH_INGEST_TOKEN
+            OPS_ALERT_EMAILS > BWS_OPS_ALERT_EMAILS
+            AWS_SES_REGION_EU > BWS_AWS_SES_REGION_EU
             SELLER_ADDRESS_LINE1 > BWS_SELLER_ADDRESS_LINE1
             SELLER_ADDRESS_LINE2 > BWS_SELLER_ADDRESS_LINE2
             SELLER_CITY > BWS_SELLER_CITY
@@ -533,6 +537,64 @@ jobs:
           --before "$RUNNER_TEMP/deploy-record/before.json"
           --record "$RUNNER_TEMP/deploy-record/proxy-bootstrap.json"
 
+      # ---- The ephemeral production-shaped preview (PLAN-preprod-simulation D-preview, D-order): the exact build under this region's production [vars] with a D1 copy and its own signer, the account API smoke against it, and its teardown, all before the production deploy below. A red stops the job here, and `max-parallel: 1` leaves every later region undeployed. Edge only: a stable promote of an older ref carries no release_preview module.
+      - name: Install signer worker dependencies
+        if: inputs.target == 'edge'
+        run: npm ci
+        working-directory: workers/signer
+
+      # Step-scoped (.ci/config/bws-step-scoped.json, check:ci-bws-step-scope): this fetch serves the preview stage only, and the scrub after it blanks the key.
+      - name: Fetch the step-scoped signing key(s) for the release preview only
+        if: inputs.target == 'edge'
+        uses: ./.github/actions/bws-secrets
+        with:
+          access-token: ${{ secrets.BWS_ACCESS_TOKEN }}
+          secrets: |
+            ACCOUNT_X25519_PRIVATE_KEY > BWS_ACCOUNT_X25519_PRIVATE_KEY
+      - name: Release preview stage (${{ matrix.id }})
+        id: release_preview
+        if: inputs.target == 'edge'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
+          ACCOUNT_X25519_PRIVATE_KEY: ${{ env.BWS_ACCOUNT_X25519_PRIVATE_KEY }}
+          ACCOUNT_X25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_X25519_PUBLIC_KEY }}
+          ACCOUNT_SERVER_API_KEY: ${{ env.BWS_ACCOUNT_SERVER_API_KEY }}
+          ACCOUNT_JWT_SECRET: ${{ env.BWS_ACCOUNT_JWT_SECRET }}
+          ROOT_EMAIL: ${{ env.BWS_ROOT_EMAIL }}
+          AWS_SES_ACCESS_KEY_ID: ${{ env.BWS_AWS_SES_ACCESS_KEY_ID_EU }}
+          AWS_SES_SECRET_ACCESS_KEY: ${{ env.BWS_AWS_SES_SECRET_ACCESS_KEY_EU }}
+          AWS_SES_REGION: ${{ matrix.sesRegion }}
+          AWS_SES_FROM: ${{ env.BWS_AWS_SES_FROM }}
+          AWS_SES_CONFIGURATION_SET: ${{ env.BWS_AWS_SES_CONFIGURATION_SET }}
+          CLOUDFLARE_TURNSTILE_SECRET_KEY: ${{ env.BWS_CLOUDFLARE_TURNSTILE_SECRET_KEY }}
+          REGION: ${{ matrix.id }}
+          RELEASE_SHA: ${{ inputs.ref }}
+        run: >-
+          PYTHONPATH=.ci python3 -m rediacc_ci.deploy.release_preview stage
+          --region "$REGION" --sha "$RELEASE_SHA"
+          --record "$RUNNER_TEMP/deploy-record/release-preview.json"
+      - name: Blank the step-scoped signing key(s) for the rest of the job (release preview)
+        if: always() && inputs.target == 'edge'
+        uses: ./.github/actions/bws-scrub
+        with:
+          names: |
+            BWS_ACCOUNT_X25519_PRIVATE_KEY
+
+      # The stage tears down in its own `finally`; this step is for a run killed between create and that `finally`, and reads each object back as gone, so a stage that cleaned up makes it a green no-op. A teardown failure is a red the run reports.
+      - name: Tear down the release preview (${{ matrix.id }})
+        if: always() && inputs.target == 'edge' && steps.release_preview.outcome != 'skipped'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ env.BWS_CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.BWS_CLOUDFLARE_ACCOUNT_ID }}
+          REGION: ${{ matrix.id }}
+          RELEASE_SHA: ${{ inputs.ref }}
+        run: >-
+          PYTHONPATH=.ci python3 -m rediacc_ci.deploy.release_preview teardown
+          --region "$REGION" --sha "$RELEASE_SHA"
+          --record "$RUNNER_TEMP/deploy-record/release-preview-teardown.json"
+
       - name: Deploy account Worker (${{ matrix.id }})
         run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.deploy_account --region ${{ steps.config.outputs.region }}
         env:
@@ -626,6 +688,21 @@ jobs:
         with:
           names: |
             BWS_ACCOUNT_X25519_PRIVATE_KEY
+
+      # The real-edge smoke of this region (PLAN-account-api-health S2, PLAN-preprod-simulation D-order): the account API against the production origin, right after the Worker secrets. A red mails the operator, prints the rollback commands of the record-before record and fails the job, so no later region deploys. Nothing rolls the account Worker or D1 back.
+      - name: Real-edge smoke (${{ matrix.id }})
+        id: edge_smoke
+        if: inputs.target == 'edge'
+        env:
+          OPS_ALERT_EMAILS: ${{ env.BWS_OPS_ALERT_EMAILS }}
+          AWS_SES_ACCESS_KEY_ID_EU: ${{ env.BWS_AWS_SES_ACCESS_KEY_ID_EU }}
+          AWS_SES_SECRET_ACCESS_KEY_EU: ${{ env.BWS_AWS_SES_SECRET_ACCESS_KEY_EU }}
+          AWS_SES_REGION_EU: ${{ env.BWS_AWS_SES_REGION_EU }}
+          OPS_HEALTH_INGEST_TOKEN: ${{ env.BWS_OPS_HEALTH_INGEST_TOKEN }}
+          REGION: ${{ matrix.id }}
+        run: >-
+          PYTHONPATH=.ci python3 -m rediacc_ci.deploy.edge_region_smoke
+          --region "$REGION" --record "$RUNNER_TEMP/deploy-record/before.json"
 
       - name: Deploy proxy Worker (${{ matrix.id }})
         id: proxy_deploy

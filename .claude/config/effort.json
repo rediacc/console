@@ -225,6 +225,10 @@
       "block": "high",
       "advise": "low"
     },
+    "preview-smoke": {
+      "block": "smart",
+      "advise": "low"
+    },
     "unstated": {
       "block": "smart",
       "advise": "low"

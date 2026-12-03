@@ -1410,7 +1410,9 @@ def test_a_failed_deploy_rolls_back_its_armed_region_and_still_writes_the_record
     assert run.execute(steps) == 1
     done = [r.id for r in run.results]
     assert run.failed == "account-deploy-us"
-    assert "proxy-deploy-eu" not in done  # the forward run stopped at the failure
+    # Region-major (PLAN-preprod-simulation D-order): eu finished before us started, and the run stopped at us.
+    assert "proxy-deploy-eu" in done
+    assert "proxy-deploy-us" not in done  # the forward run stopped at the failure
     # Both regions recorded a before, so both roll back.
     assert "rollback-eu" in done
     assert "rollback-us" in done

@@ -25,7 +25,11 @@
      several plans is refused); or the body carries an `Operational-Reason:`
      line.
      Both --auto and immediate merges; a body that cannot be read is refused.
-  5. An immediate merge (no --auto) must additionally prove CI green NOW.
+  5. The preview smoke, console PR only (box M1 of PLAN-preprod-simulation, D-merge): the PR head
+     needs a `success` Smoke Test Preview job in the head's check rollup (the rollup ci-trace reads),
+     or a matching receipt of the landing tree's local run (`wl_previewsmoke`); `skipped`,
+     `cancelled`, an absent job and a receipt for another sha each refuse. Both --auto and immediate.
+  6. An immediate merge (no --auto) must additionally prove CI green NOW.
      Console gets all checks; other rediacc repos get the hygiene checks
      (their thread state feeds console's Submodule Branches gate).
      Network paths are NOT covered by test-hooks.sh; verification
@@ -92,6 +96,13 @@ PLAN_MESSAGE = (
     "`Operational-Reason:` line saying why it merges anyway (a multi-plan PR included). Tick the boxes "
     "with their commits, or add the reason with "
     "`gh api repos/%s/pulls/%s -X PATCH -F body=@<file>`."
+)
+
+PREVIEW_MESSAGE = (
+    "❌ BLOCKED: console PR #%s has no green preview smoke on its head: %s. CI Complete treats a skipped "
+    "Smoke Test Preview as passing, so the merge reads the job itself (agent/plans/PLAN-preprod-simulation.md "
+    "D-merge). Wait for the job to succeed, or run `PYTHONPATH=.ci python3 -m rediacc_ci.ops.preview_smoke_local` "
+    "from the landing tree: its receipt for this head counts."
 )
 
 THREADS_MESSAGE = (
@@ -207,6 +218,27 @@ def _jq_head_oid(text):
         return ""
     value = doc.get("headRefOid") if isinstance(doc, dict) else None
     return value if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) else ""
+
+
+def _jq_rollup(text):
+    """`.statusCheckRollup` over PRDATA, None when absent or not a list."""
+    try:
+        doc = json.loads(text) if text else None
+    except ValueError:
+        return None
+    value = doc.get("statusCheckRollup") if isinstance(doc, dict) else None
+    return value if isinstance(value, list) else None
+
+
+def preview_refusal(rollup, tree, head_oid):
+    """ "" when the head has a green preview smoke or a matching receipt, else the reason. Fails CLOSED: a reader that does not import is a refusal."""
+    try:
+        syspath.on_sys_path(STOP_DIR)
+        import wl_previewsmoke
+
+        return wl_previewsmoke.refusal(rollup, tree, head_oid)
+    except Exception as exc:
+        return "the preview smoke check could not run (%s: %s)" % (type(exc).__name__, exc)
 
 
 def _jq_body(text):
@@ -364,6 +396,13 @@ def run(ev):
             refusal = plan_gate.plan_merge_refusal(tree, _jq_body(prdata), rev=rev)
             if refusal:
                 ev.warn(PLAN_MESSAGE % (num, refusal, repo, num))
+                return hookio.DENY
+
+        # The preview smoke (box M1), console only: a `success` job on the head, or the landing tree's receipt for it.
+        if repo == GH_REPO:
+            why = preview_refusal(_jq_rollup(prdata), tree, _jq_head_oid(prdata))
+            if why:
+                ev.warn(PREVIEW_MESSAGE % (num, why))
                 return hookio.DENY
 
         # The per-commit review precondition (both --auto and immediate), judged on the PR's head branch from the local tree. An unreadable head branch or a reviewer module that does not import refuses: the precondition is unverifiable, and unverifiable never merges.

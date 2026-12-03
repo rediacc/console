@@ -121,6 +121,8 @@ _PR_GUARD = frozenset(
         "gate-contract",
         # A deploy target row missing a capability the baseline does not hold (wl_deployinv, agent/plans/PLAN-cloud-inventory.md DI7): the inventory's fourth enforcement point beside the gate and the two guards, so neither loop profile parks it.
         "deploy-inventory",
+        # An open PR head with neither a success preview smoke nor a local receipt (wl_previewsmoke, agent/plans/PLAN-preprod-simulation.md M1): the landing tree's own finish condition.
+        "preview-smoke",
     }
 )
 

@@ -2677,6 +2677,8 @@ PRIORITY_LADDER = (
                 "gate-contract",
                 # A deploy target row missing a capability its kind requires, which the baseline does not hold (wl_deployinv, agent/plans/PLAN-cloud-inventory.md DI7): a coverage claim the inventory contradicts, beside gate-contract.
                 "deploy-inventory",
+                # An open PR head with neither a success Smoke Test Preview job nor a local receipt (wl_previewsmoke, agent/plans/PLAN-preprod-simulation.md M1): the merge guard refuses on the same reading.
+                "preview-smoke",
                 "unstated",
                 "mislabelled",
                 "loop-died",
@@ -7836,6 +7838,16 @@ def _stop_ci_waiting(ns):
             vadd("deploy-inventory", False, _di)
         elif _di:
             outq_add(worklist, session_id, state_doc, "deploy-inventory", _di, 2, refresh_min=360)
+    # THE PREVIEW-SMOKE CHECK (agent/plans/PLAN-preprod-simulation.md D-merge, box M1): the landing tree's stop blocks while an open ready PR head has neither a `success` Smoke Test Preview job nor a matching local receipt, the reading block_admin_merge refuses the merge on. Effort key `preview-smoke`; the development tree never reads it.
+    if getattr(ns.get("_loop"), "role", "") == wl_prscope.LANDING:
+        with contextlib.suppress(
+            Exception
+        ):  # a missing module or an unreadable gh answer must never wedge a stop
+            import wl_previewsmoke
+
+            _pv_text = wl_previewsmoke.text(root)
+            if _pv_text:
+                vadd("preview-smoke", False, _pv_text)
     if re.search(
         r"^[ \t>*_#-]{0,6}found,?[ \t]+not[ \t]+fixed\b",
         last_msg or "",
