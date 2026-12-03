@@ -123,7 +123,8 @@ const DEFINITIONS: StepDefinition[] = [
     // Config registration that follows the job: repo migrate's placement rewrite, on the source job's cutover marker (J0 Surprise 4).
     name: 'migratePlacement',
     on: 'marker:cutover_complete',
-    params: ['repo', 'machine'],
+    // `finalMember: false` marks a non-final member of a family migrate: placement is single-valued per family, so only the final member's marker flips it. Absent means a lone repo.
+    params: ['repo', 'machine', 'finalMember'],
     load: async () => {
       const [{ configService }, { outputService }, { t }] = await Promise.all([
         import('../config/config-resources.js'),
@@ -131,6 +132,7 @@ const DEFINITIONS: StepDefinition[] = [
         import('../../i18n/index.js'),
       ]);
       return async (ctx) => {
+        if (ctx.params.finalMember === false) return;
         const name = str(ctx.params, 'repo');
         const to = str(ctx.params, 'machine');
         await configService.setRepositoryPlacement(name, { machine: to });

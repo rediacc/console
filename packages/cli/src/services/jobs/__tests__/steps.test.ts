@@ -1,15 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { JOB_PLANS } from '../plans.js';
 import {
   dueSteps,
   listStepNames,
   pendingStepNames,
   planStep,
+  resolveStepHandler,
   stepIsDue,
   toSpoolSteps,
   toTicketSteps,
   triggerOf,
 } from '../steps.js';
+
+const setRepositoryPlacement = vi.fn();
+vi.mock('../../config/config-resources.js', () => ({
+  configService: { setRepositoryPlacement: (...a: unknown[]) => setRepositoryPlacement(...a) },
+}));
 
 describe('step registry', () => {
   it('registers the existing client-side steps by name', () => {
@@ -137,5 +143,39 @@ describe('pending steps', () => {
       size: '2G',
     });
     expect(step.params).toMatchObject({ repository: 'web', size: '2G' });
+  });
+});
+
+describe('migratePlacement family flag', () => {
+  async function runPlacement(params: Record<string, unknown>) {
+    const { initI18n } = await import('../../../i18n/index.js');
+    await initI18n('en');
+    setRepositoryPlacement.mockClear();
+    const handler = await resolveStepHandler('migratePlacement');
+    const step = planStep('migratePlacement', params);
+    await handler({ params: step.params } as Parameters<typeof handler>[0]);
+  }
+
+  it('keeps finalMember as a declared param', () => {
+    expect(
+      planStep('migratePlacement', { repo: 'web', machine: 'm2', finalMember: false }).params
+    ).toEqual({
+      repo: 'web',
+      machine: 'm2',
+      finalMember: false,
+    });
+  });
+
+  it('a non-final member marker leaves placement unchanged', async () => {
+    await runPlacement({ repo: 'web', machine: 'm2', finalMember: false });
+    expect(setRepositoryPlacement).not.toHaveBeenCalled();
+  });
+
+  it('the final member and a lone repo flip placement once', async () => {
+    await runPlacement({ repo: 'web', machine: 'm2', finalMember: true });
+    expect(setRepositoryPlacement).toHaveBeenCalledTimes(1);
+    expect(setRepositoryPlacement).toHaveBeenCalledWith('web', { machine: 'm2' });
+    await runPlacement({ repo: 'web', machine: 'm2' });
+    expect(setRepositoryPlacement).toHaveBeenCalledWith('web', { machine: 'm2' });
   });
 });

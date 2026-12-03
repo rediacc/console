@@ -707,7 +707,7 @@ async function runMigrateJob(
 
 /**
  * The steps a source job owes. A lone repo gets the placement rewrite, the result report and the target start. A
- * family member gets the report, and the placement rewrite only when it is the final member: the family is
+ * family member gets the report and the placement step, which flips only for the final member (`finalMember`): the family is
  * single-valued, so the flip happens once, and the starts and source deletes follow in the loop.
  */
 function migrateJobSteps(
@@ -722,9 +722,13 @@ function migrateJobSteps(
   member: FamilyMemberMode | undefined
 ): PlannedStep[] {
   const { name, repoKey, from, to, options, sourceDatastore } = ctx;
-  const placement = planStep('migratePlacement', { repo: name, machine: to });
+  const placement = planStep('migratePlacement', {
+    repo: name,
+    machine: to,
+    ...(member ? { finalMember: member.finalMember } : {}),
+  });
   const report = planStep('reportMigrateResult');
-  if (member) return member.finalMember ? [placement, report] : [report];
+  if (member) return [placement, report];
   return [
     placement,
     report,
