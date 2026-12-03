@@ -1,6 +1,6 @@
 ---
 title: Tehisintellekt veebiportaalis
-description: Konsooli assistendi vestlus, tehisintellekti pakkujate loend ning tehisintellekti kasutuse ja krediidi leht Rediacci veebiportaalis.
+description: Konsooli assistendi vestlus, AI pakkujate loend ning AI kasutuse ja krediitide leht Rediacci veebiportaalis.
 category: Guides
 tags:
   - account
@@ -8,51 +8,45 @@ tags:
 subcategory: account
 order: 17
 language: et
-sourceHash: "ec4ebd23e579d14a"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "9b262da1febb7d04"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-# Tehisintellekt veebiportaalis
-
-Veebiportaalis on kolm tehisintellekti lehte: assistendi vestlus, pakkujate loend, millele vestlus tugineb, ning leht, mis näitab mudelite kasutust ja Rediacc AI krediidijääki. Iga allpool olev jaotis ütleb, milleks leht on ja millised on selle peamised toimingud.
+Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacci AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud ([Konfiguratsioonisalv](/et/docs/config-storage)).
 
 ## Assistendi vestlus
 
-Assistendi vestlus aadressil **/account/console/ai** on vestlus mudeliga, mis oskab organisatsiooni infrastruktuuri lugeda ja käitada samade käskudega, mida pakub [veebikonsool](/et/docs/web-console). See sobib küsimusteks, näiteks millised hoidlad töötavad, millal tehti iga varukoopia viimati või kas midagi on korrast ära, ning vastuse põhjal tegutsemiseks.
+Vestlus aadressil **/account/console/ai** on vestlus mudeliga, mis saab organisatsiooni infrastruktuuri lugeda ja sellega töötada samade käskude kaudu nagu [veebikonsool](/et/docs/web-console). See vastab küsimustele, näiteks millised hoidlad töötavad, millal iga varukoopia viimati töötas või kas midagi on halvas seisus, ja tegutseb vastuse põhjal.
 
-Peamised toimingud:
+1. Ava vestlus ja kirjuta küsimus või juhis. Stop lõpetab vastuse, mis alles voogedastab.
+2. Ressursi nimetamise vältimiseks ava vestlus masina või hoidla lehelt, mis lisab selle kontekstina.
+3. Soovi korral vali mudel ja pingutus. Mõlemad on vaikimisi pakkuja profiilist ja kehtivad järgmisele sõnumile.
+4. Kinnita iga käsk, mis andmeid muudab või kustutab. Vestlus näitab täielikku käsku ja üks kinnitusvõtme puudutus käivitab täpselt selle käsu üks kord. See kehtib igas režiimis, Dangerously allow kaasa arvatud ([Kinnitused](/et/docs/config-storage#approvals)).
 
-- **Küsi või anna korraldus.** Sõnumiväli saadab sõnumi ja Peata katkestab vastuse, mis alles voogedastub. Tühja vestluse alustusettepanekud katavad masinad, hoidlad, varukoopiad ja tervise.
-- **Lisa kontekst.** Masina või hoidla lehelt avatud vestlusele saab selle ressursi lisada, nii et küsimuses pole nimesid vaja.
-- **Vali mudel ja pingutus.** Mõlema valija vaikeväärtus tuleb pakkuja profiilist ja kehtib järgmisele sõnumile.
-- **Käskude kinnitamine.** Iga assistendi pakutud käsk, mis muudab või kustutab andmeid, küsib oma kinnitust: vestlus näitab kogu käsku ja üks puudutus kinnitusvõtmega käivitab täpselt selle käsu ühe korra. See kehtib igas režiimis, ka Dangerously allow puhul, nii et assistent ei käivita ohtlikku käsku kunagi ilma inimese puudutuseta. Vt [Kinnitused](/et/docs/config-storage#approvals).
-- **Muuda ja hargne.** Muudetud sõnum säilitab varasema versiooni ja versiooninooled liiguvad harude vahel.
-- **Halda ajalugu.** Vestlused on järjestatud viimase kasutuse järgi ning neid saab kinnitada, uuesti avada ja kustutada. Salvestatud vestluse avamiseks peab konfiguratsioon olema lukustamata.
+Muudetud sõnum säilitab varasema versiooni ning versiooninooled liiguvad harude vahel. Vestlused on loetletud viimase kasutuse järgi ning neid saab kinnitada, uuesti avada ja kustutada. Salvestatud vestluse avamine vajab avatud konfiguratsiooni. Vastuse kõrval olevad tokeniloendurid näitavad sisend- ja väljundtokeneid ning krediidimärk näitab saldot, kui pakkuja on Rediacci AI.
 
-Vestlus loeb oma tehisintellekti profiili krüpteeritud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukus. Lukustuse avamise kohta vaata [Konfiguratsioonisalv](/et/docs/config-storage). Vastuse kõrval olevad märgendiloendurid näitavad sisend- ja väljundmärgendeid ning krediidimärk näitab jääki, kui pakkuja on Rediacc AI.
+## AI pakkujad
 
-## Tehisintellekti pakkujad
+Loend aadressil **/account/console/ai-providers** otsustab, milliseid mudeleid assistent kasutada saab. Pakkuja on profiil: eelseadistus (näiteks Anthropic või kohandatud lõpp-punkt), baas-URL, mudel, maksimaalne väljundi suurus ja valikuline vaikepingutus. Võtmed kirjutatakse krüptitud konfiguratsiooni ja neid ei saadeta kunagi Rediaccile.
 
-Pakkujate loend aadressil **/account/console/ai-providers** määrab, milliseid mudeleid assistent kasutada saab. Iga pakkuja on profiil: eelseadistus (näiteks Anthropic või oma lõpp-punkt), baas-URL, mudel, väljundi maksimaalne maht ja valikuline vaikepingutus. Võtmed kirjutatakse krüpteeritud konfiguratsiooni ning neid ei saadeta kunagi Rediaccile.
+1. Vali **Add provider**, täida profiil ja salvesta. Edit muudab olemasolevat profiili ja tühi võti säilitab salvestatud.
+2. Vali **Test**. Päris kutse peab kasutama testitööriista ja vastama. Tulemus näitab läbimist või ebaõnnestumist koos põhjuse, HTTP-oleku, latentsuse ja täheldatud võimekustega (voogedastus, tööriistad).
+3. Vali **Make default**, et seada profiil, millega assistent algab. **Remove** kustutab selle konfiguratsioonist.
 
-Peamised toimingud:
+Pakkujad on ulatatud konfiguratsioonile. Organisatsiooni pakkujad kehtivad igale meeskonnale, kellel oma pole, ja meeskonna pakkujad on selle meeskonna jaoks eelisjärjekorras. Organisatsiooni pakkujaid haldavad omanikud ja administraatorid ning meeskonna omi meeskonna administraatorid. Mudelipoliitika plokk samal lehel piirab, milliseid mudeleid liikmed kasutada tohivad.
 
-- **Lisa pakkuja** avab profiilivormi ja Muuda muudab olemasolevat profiili. Tühjaks jäetud võti jätab salvestatud võtme alles.
-- **Testi** teeb päris kutse, kus mudel peab kutsuma testtööriista ja vastama. Tulemus näitab õnnestumist või ebaõnnestumist koos põhjusega, HTTP olekut, viivitust ja täheldatud võimekusi (voogedastus, tööriistad).
-- **Määra vaikimisi** märgib profiili, millega assistent alustab.
-- **Eemalda** kustutab profiili konfiguratsioonist.
+## AI kasutus ja krediidid
 
-Pakkujad kuuluvad konfiguratsiooni juurde. Organisatsiooni pakkujad kehtivad igale tiimile, kellel oma pakkujat pole, ja tiimi pakkujatel on selle tiimi jaoks eelis. Omanikud ja administraatorid haldavad organisatsiooni pakkujaid, tiimi administraatorid oma tiimi omi. Organisatsioon saab samal lehel mudelipoliitika plokis ka piirata, milliseid mudeleid selle liikmed kasutada tohivad.
+Leht aadressil **/account/ai-credits**, mis on näha konto seadete vahekaardil AI, teatab mudeli kasutusest ja Rediacci AI krediidisaldost.
 
-## Tehisintellekti kasutus ja krediit
+1. Vali periood. See seab akna igale tabelile.
+2. Loe kasutust päeva, mudeli ja liikme järgi: kutsed, ebaõnnestunud kutsed ning sisend-, väljund- ja vahemällu salvestatud tokenid. Omanikud ja administraatorid näevad iga liiget ning liikmed ainult oma kasutust.
+3. Vali **Export CSV**, et periood alla laadida.
 
-Leht aadressil **/account/ai-credits**, mis on konto sätetes nähtav tehisintellekti vahekaardina, näitab, milleks mudeleid kasutati ja kui suur on Rediacc AI krediidijääk. See aitab kontrollida kulu ja leida ootamatut kulutajat.
+Plaanidel, mis sisaldavad Rediacci AI-d, näitavad krediidipartiid, mis anti, millal igaüks aegub ja selle olek (aktiivne, aegunud või tagasi makstud). Madal saldo märgitakse ja krediite lisatakse toe kaudu. Leht ütleb seda, kui Rediacci AI on organisatsioonile välja lülitatud või kõigile peatatud. Kasutus organisatsiooni enda pakkuja võtmetel ilmub siin samuti.
 
-Peamised toimingud:
+## Seotud
 
-- **Vali periood.** Perioodivalija määrab kõigi tabelite ajaakna.
-- **Loe kasutust.** Kasutus on jaotatud päeva, mudeli ja liikme kaupa, koos kutsete, ebaõnnestunud kutsete ning sisend-, väljund- ja vahemällu salvestatud märgenditega. Omanik või administraator näeb kõiki liikmeid kõigi pakkujate juures, liige näeb ainult isiklikku kasutust.
-- **Ekspordi CSV** laadib alla perioodi kasutuse.
-- **Loe krediidijääki.** Pakettides, mis sisaldavad Rediacc AI-d, näitavad jääk ja krediidipartiid, mis anti, millal iga partii aegub ja mis olekus see on (aktiivne, aegunud või tagasi makstud). Madal jääk märgitakse ning krediiti lisatakse klienditoe kaudu. Kui Rediacc AI on organisatsioonile välja lülitatud või kõigile peatatud, ütleb leht seda.
-
-Siin kajastub ka kasutus organisatsiooni enda pakkujavõtmetega, olenemata sellest, kas pakett sisaldab Rediacc AI krediiti.
+- [Agentne tegevus](/et/docs/agentic-operations)
+- [Veebikonsool](/et/docs/web-console)
+- [Konfiguratsioonisalv](/et/docs/config-storage)
