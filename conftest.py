@@ -117,7 +117,10 @@ def pytest_runtest_protocol(item: pytest.Item, nextitem: pytest.Item | None):
     group = _group_of(item)
     lock = item.config.stash.setdefault(_GROUP_LOCK, xdist_groups.MachineGroupLock())
     if group is not None:
-        lock.enter(group)
+        # A live holder past the bound gives the group up for this run: each of its items is skipped naming that holder, rather than the session aborting with INTERNALERROR.
+        reason = lock.enter_or_skip_reason(group)
+        if reason is not None:
+            item.add_marker(pytest.mark.skip(reason=reason))
     elif lock.held is not None:
         lock.release()
     # The write record ("Write attribution" below) names the test running when a tree write happened; setup, call and teardown all belong to it.

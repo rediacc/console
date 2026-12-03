@@ -18,6 +18,8 @@ What CAN go silently wrong, and is therefore what these tests hold:
 EVERY FIXTURE IS BUILT BY CONSTRUCTION, never by substituting into real source, so rewording the lock cannot silently void a control.
 """
 
+import contextlib
+import fcntl
 import json
 import os
 import pathlib
@@ -25,6 +27,7 @@ import re
 import socket
 import subprocess
 import sys
+import time
 
 import pytest
 from _pytest.nodeid import NodeId
@@ -605,12 +608,180 @@ def test_a_hung_holder_is_named_after_the_bound(tmp_path) -> None:
     try:
         lock = xdist_groups.MachineGroupLock(root=tmp_path, wait_s=0.5)
         with pytest.raises(
-            TimeoutError, match=r"held machine-wide by another run \(pid %d\)" % holder.pid
+            xdist_groups.GroupLockTimeoutError,
+            match=r"held machine-wide by another run, pid %d \(.*python" % holder.pid,
         ):
             lock.enter("stuck")
+        # Given up for the rest of the run: the group's next item does not wait the bound again.
+        started = time.monotonic()
+        assert lock.enter_or_skip_reason("stuck") is not None
+        assert time.monotonic() - started < 0.4
     finally:
         holder.kill()
         holder.wait()
+
+
+# A holder whose pid is gone while a forked child still carries its descriptor. The parent takes the group, forks a child WITHOUT exec (so O_CLOEXEC does not close the flock's descriptor), and exits; the child keeps the flock alive.
+_ORPHANING_HOLDER = """
+import os, sys, time
+sys.path.insert(0, %r)
+from rediacc_ci import xdist_groups
+lock = xdist_groups.MachineGroupLock(root=__import__("pathlib").Path(sys.argv[1]))
+lock.enter(sys.argv[2])
+child = os.fork()
+if child == 0:
+    os.setsid()
+    null = os.open(os.devnull, os.O_RDWR)
+    for stream in (0, 1, 2):
+        os.dup2(null, stream)
+    time.sleep(float(sys.argv[3]))
+    os._exit(0)
+print(child, flush=True)
+os._exit(0)
+"""
+
+
+def _orphan_holder(root, group: str, seconds: float) -> int:
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            _ORPHANING_HOLDER % str(paths.from_root(".ci")),
+            str(root),
+            group,
+            str(seconds),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+    return int(proc.stdout.strip())
+
+
+def _kill(pid: int) -> None:
+    with contextlib.suppress(ProcessLookupError):
+        os.kill(pid, 9)
+
+
+def test_a_lock_naming_a_dead_pid_is_reclaimed_at_once(tmp_path) -> None:
+    """CONTROL in the first assertion: before the reclaim, the orphaned child's flock kept the group, and this waited the full bound and raised."""
+    child = _orphan_holder(tmp_path, "orphaned", 60)
+    try:
+        with open(tmp_path / "orphaned.lock", "rb") as handle, pytest.raises(BlockingIOError):
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        lock = xdist_groups.MachineGroupLock(root=tmp_path, wait_s=5)
+        started = time.monotonic()
+        lock.enter("orphaned")
+        assert time.monotonic() - started < 2, "a lock naming a dead pid was waited on"
+        assert (
+            (tmp_path / "orphaned.lock")
+            .read_text(encoding="utf-8")
+            .startswith("pid %d " % os.getpid())
+        )
+        # The reclaimed lock still serialises: a second taker waits on it and names this process.
+        other = xdist_groups.MachineGroupLock(root=tmp_path, wait_s=0.5)
+        with pytest.raises(xdist_groups.GroupLockTimeoutError, match=r"pid %d \(" % os.getpid()):
+            other.enter("orphaned")
+        lock.release()
+        other = xdist_groups.MachineGroupLock(root=tmp_path, wait_s=0.5)
+        other.enter("orphaned")
+        other.release()
+    finally:
+        _kill(child)
+
+
+def test_a_live_holder_is_never_reclaimed(tmp_path) -> None:
+    """The other direction: a holder whose pid lives and holds the descriptor keeps the group, so the reclaim cannot buy speed by breaking the serialisation."""
+    holder = _hold(tmp_path, "alive", 30)
+    try:
+        inode = os.stat(tmp_path / "alive.lock")
+        text = (tmp_path / "alive.lock").read_text(encoding="utf-8")
+        assert not xdist_groups.holder_is_gone(text, (inode.st_dev, inode.st_ino))
+        lock = xdist_groups.MachineGroupLock(root=tmp_path, wait_s=0.5)
+        with pytest.raises(xdist_groups.GroupLockTimeoutError):
+            lock.enter("alive")
+        assert os.stat(tmp_path / "alive.lock").st_ino == inode.st_ino
+    finally:
+        holder.kill()
+        holder.wait()
+
+
+def test_two_conftest_copies_in_one_process_share_the_group(tmp_path, monkeypatch) -> None:
+    """The 2026-12-03 cause. A run in a lease tree loads the main checkout's root conftest and the lease's, and each builds its own MachineGroupLock on the default directory. CONTROL: with a hold per instance, the second waited on its own process for the bound and raised."""
+    monkeypatch.setenv("REDIACC_CORE_LEASE_DIR", str(tmp_path / "lease"))
+    # A fresh process hold, so the hold this very run's conftest keeps is not let go by the case.
+    monkeypatch.setattr(xdist_groups, "_PROCESS_HOLD", xdist_groups._Hold())
+    outer = xdist_groups.MachineGroupLock(wait_s=2)
+    inner = xdist_groups.MachineGroupLock(wait_s=2)
+    try:
+        outer.enter("lease-kept")
+        started = time.monotonic()
+        inner.enter("lease-kept")
+        assert time.monotonic() - started < 1, "the second copy waited on its own process"
+        assert inner.held == "lease-kept"
+        # Either copy leaving the group frees it machine-wide.
+        inner.release()
+        assert outer.held is None
+        other = xdist_groups.MachineGroupLock(root=tmp_path / "lease" / "groups", wait_s=0.5)
+        other.enter("lease-kept")
+        other.release()
+    finally:
+        outer.release()
+
+
+def test_a_holder_in_another_pid_namespace_is_not_judged(tmp_path) -> None:
+    lock_file = tmp_path / "ns.lock"
+    lock_file.write_text("pid 999999999 ns pid:[1]\n", encoding="utf-8")
+    st = os.stat(lock_file)
+    assert not xdist_groups.holder_is_gone(
+        lock_file.read_text(encoding="utf-8"), (st.st_dev, st.st_ino)
+    )
+    lock_file.write_text("pid 999999999\n", encoding="utf-8")
+    assert xdist_groups.holder_is_gone(
+        lock_file.read_text(encoding="utf-8"), (st.st_dev, st.st_ino)
+    )
+
+
+def test_the_root_conftest_skips_a_group_held_past_the_bound_naming_the_holder(tmp_path) -> None:
+    """The real conftest on the real declaring module, with its group held by a live process: every item is skipped naming the holder, where the session used to end in INTERNALERROR."""
+    lease = tmp_path / "lease"
+    holder = _hold(lease / "groups", "hooks-guards", 120)
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("PYTEST_", "CI_CORE_LEASE", "CI_RUNNER_CORES"))
+    }
+    env["REDIACC_CORE_LEASE_DIR"] = str(lease)
+    env[xdist_groups.GROUP_LOCK_WAIT_ENV] = "0.5"
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                "-rs",
+                "--basetemp",
+                str(tmp_path / "bt"),
+                DECLARING_MODULE,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            cwd=str(paths.repo_root()),
+            env=env,
+            timeout=300,
+        )
+    finally:
+        holder.kill()
+        holder.wait()
+    out = proc.stdout + proc.stderr
+    assert "INTERNALERROR" not in out, out[-3000:]
+    assert proc.returncode == 0, out[-3000:]
+    assert re.search(r"\d+ skipped", out), out[-3000:]
+    assert "passed" not in out.splitlines()[-1], out[-3000:]
+    assert "pid %d (" % holder.pid in out, out[-3000:]
 
 
 def test_a_queue_of_holders_is_busy_not_hung(tmp_path) -> None:

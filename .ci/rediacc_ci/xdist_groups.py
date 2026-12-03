@@ -230,9 +230,11 @@ def order_longest_first(files: list[str], durations: dict[str, float], default: 
 # --------------------------------------------------------------------------
 # What remains in a group is a resource machine-wide by construction (the docstring above): a driver pinning constant ports, a fixed tmp path. `--dist loadgroup` serialises a group inside ONE pytest run only. Once the core lease split the machine fairly between concurrent runs (agent/plans/PLAN-prepush-full-cpu.md B11), two runs at 12 workers each both ran `account-shadow-fixed-ports` at once and nine of its cases failed on "port 45210 is taken ... [Errno 98] Address already in use". So every group also takes a flock named for it, beside the core lease, from its first item to its last in a worker: one process holds at most one group lock at a time, so two runs cannot deadlock on two groups taken in opposite orders, and process death releases the lock.
 
-#: How long an item waits for ONE holder to leave its group before failing with that holder named. The largest group measured 217.3 s in one run (env-manifest, 2026-10-05); a holder that keeps it past this is hung, not busy. The bound is per holder: a queue of several runs taking the group in turn is busy, not hung, and on 2026-10-13 a waiter behind three writers' suites was failed as if one of them had hung.
+#: How long an item waits for ONE holder to leave its group before giving the group up with that holder named. The largest group measured 217.3 s in one run (env-manifest, 2026-10-05); a holder that keeps it past this is hung, not busy. The bound is per holder: a queue of several runs taking the group in turn is busy, not hung, and on 2026-10-13 a waiter behind three writers' suites was failed as if one of them had hung.
 GROUP_LOCK_WAIT_S = 900.0
 GROUP_LOCK_POLL_S = 0.2
+#: Overrides GROUP_LOCK_WAIT_S for a run, so a test can drive the give-up path through the real conftest in a second rather than in fifteen minutes.
+GROUP_LOCK_WAIT_ENV = "REDIACC_GROUP_LOCK_WAIT_S"
 
 
 def group_lock_dir() -> pathlib.Path:
@@ -278,47 +280,199 @@ def unstamp_group_ids(stamped: list[tuple[Any, Any]]) -> None:
         item._id = before
 
 
+# A LOCK NAMING A DEAD PID IS RECLAIMED AT ONCE (2026-12-03). A flock dies with the last descriptor on it, not with the process that took it: a child forked without exec inherits the descriptor (O_CLOEXEC covers only exec) and keeps the group after the pytest that took it has exited, and the next run waits the bound on a holder that no longer exists. So a waiter judges the holder its lock file names: when that pid is gone, or alive with no descriptor on this inode (the pid was reused), the file is unlinked and a fresh one taken.
+#
+# THE JUDGEMENT AND THE CLAIM SHARE ONE GUARD. A file a holder released still names that holder, so the next taker, between its flock and its own line, sits under a file naming a dead pid. A taker writes its line and re-checks that the path still names the inode it locked under the sibling `<group>.reclaim` flock, and a reclaimer re-reads and re-judges under the same flock before it unlinks: either the reclaimer sees the new line and leaves the file, or the taker sees the path moved and takes the fresh file.
+#
+# A holder in another pid namespace (a devbox beside its host), or one whose /proc entry is unreadable, cannot be judged from here and is waited on.
+#
+# A LIVE HOLDER PAST THE BOUND GIVES THE GROUP UP; it does not abort the run. `enter` raises GroupLockTimeoutError naming the holder's pid and command line, the root conftest turns that into a skip of the item carrying the message, and the process gives the group up for the rest of the run, so the group's other items skip at once instead of each waiting the bound again.
+
+
+class GroupLockTimeoutError(TimeoutError):
+    """A live holder kept the group past the bound; the message names it."""
+
+
+def _pid_ns() -> str:
+    try:
+        return os.readlink("/proc/self/ns/pid")
+    except OSError:
+        return ""
+
+
+def _holder_line() -> str:
+    return "pid %d ns %s\n" % (os.getpid(), _pid_ns() or "-")
+
+
+def _parse_holder(text: str) -> tuple[int | None, str | None]:
+    """`(pid, pid namespace)` from a lock file's line; the namespace is None for a line written before it was recorded."""
+    fields = text.split()
+    pid = (
+        int(fields[1]) if len(fields) >= 2 and fields[0] == "pid" and fields[1].isdigit() else None
+    )
+    ns = fields[3] if len(fields) >= 4 and fields[2] == "ns" and fields[3] != "-" else None
+    return pid, ns
+
+
+def holder_is_gone(text: str, inode: tuple[int, int]) -> bool:
+    """True only when the holder a lock file names provably holds no descriptor on `inode` (st_dev, st_ino): its pid is gone, or alive with no descriptor on it. Anything that cannot be judged counts as live."""
+    pid, ns = _parse_holder(text)
+    if pid is None or pid <= 0:
+        return False
+    if ns is not None and ns != _pid_ns():
+        return False
+    fd_dir = pathlib.Path("/proc/%d/fd" % pid)
+    try:
+        entries = os.listdir(fd_dir)
+    except FileNotFoundError:
+        # No such pid, judged only where /proc exists at all.
+        return pathlib.Path("/proc/self/fd").is_dir()
+    except OSError:
+        return False
+    for entry in entries:
+        try:
+            st = os.stat(fd_dir / entry)
+        except OSError:
+            continue
+        if (st.st_dev, st.st_ino) == inode:
+            return False
+    return True
+
+
+def describe_holder(text: str) -> str:
+    """`pid N (command line)` for a message; the raw line when it names no pid."""
+    pid, _ = _parse_holder(text)
+    if pid is None:
+        return text or "holder unknown"
+    try:
+        raw = pathlib.Path("/proc/%d/cmdline" % pid).read_bytes()
+        cmd = raw.replace(b"\0", b" ").decode("utf-8", "replace").strip()
+    except OSError:
+        cmd = ""
+    return "pid %d (%s)" % (pid, cmd[:200] if cmd else "command line unreadable")
+
+
+# ONE HOLD PER PROCESS ON THE MACHINE-WIDE DIRECTORY (2026-12-03). The holder that kept `dev-worktree-lease-kept` past the bound was the waiting run ITSELF. A lease tree sits under the main checkout (`.claude/worktrees/<id>`), and pytest registers every conftest.py from the rootdir's ancestors, so a run in a lease loads the main checkout's root conftest AND the lease's: two hookwrappers, two stash keys, two MachineGroupLock instances in one process. The first took the group's flock, the second waited 900 s on its own process and raised out of the hook as INTERNALERROR. So every instance on the default directory shares one process-wide hold, whichever conftest copy built it: the second `enter` of a group finds it held and returns. An instance on an explicit `root` keeps its own hold, which is how the tests stage two contending runs in one process.
+
+
+class _Hold:
+    def __init__(self) -> None:
+        self.held: str | None = None
+        self.fd: int | None = None
+        self.given_up: dict[str, str] = {}
+
+
+_PROCESS_HOLD = _Hold()
+
+
 class MachineGroupLock:
     """The one group lock a pytest process holds, if any. `enter(group)` waits for it machine-wide; `release()` lets it go."""
 
-    def __init__(self, root: pathlib.Path | None = None, wait_s: float = GROUP_LOCK_WAIT_S) -> None:
+    def __init__(self, root: pathlib.Path | None = None, wait_s: float | None = None) -> None:
         self._root = root
+        if wait_s is None:
+            raw = (os.environ.get(GROUP_LOCK_WAIT_ENV) or "").strip()
+            wait_s = float(raw) if raw else GROUP_LOCK_WAIT_S
         self._wait_s = wait_s
-        self.held: str | None = None
-        self._fd: int | None = None
+        self._s = _PROCESS_HOLD if root is None else _Hold()
+
+    @property
+    def held(self) -> str | None:
+        return self._s.held
 
     def enter(self, group: str) -> None:
-        if self.held == group:
+        if self._s.held == group:
             return
         self.release()
+        if group in self._s.given_up:
+            raise GroupLockTimeoutError(self._s.given_up[group])
         root = self._root if self._root is not None else group_lock_dir()
         root.mkdir(parents=True, exist_ok=True, mode=0o700)
-        path = root / ("%s.lock" % "".join(c if c.isalnum() or c in "-_" else "_" for c in group))
-        fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+        stem = "".join(c if c.isalnum() or c in "-_" else "_" for c in group)
+        path = root / ("%s.lock" % stem)
+        guard = root / ("%s.reclaim" % stem)
         deadline = time.monotonic() + self._wait_s
         seen = ""
         while True:
+            fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+            st = os.fstat(fd)
+            inode = (st.st_dev, st.st_ino)
             try:
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
             except BlockingIOError:
                 holder = os.pread(fd, 200, 0).decode("utf-8", "replace").strip()
+                if holder_is_gone(holder, inode):
+                    os.close(fd)
+                    _reclaim(guard, path, inode)
+                    continue
                 if holder != seen:
                     # Another run has the group now: the one waited on left, so the clock starts again for this one.
                     seen, deadline = holder, time.monotonic() + self._wait_s
+                os.close(fd)
                 if time.monotonic() >= deadline:
-                    os.close(fd)
-                    raise TimeoutError(
-                        "xdist group %r is held machine-wide by another run (%s) for over %g s; "
-                        "a group lock outliving that is a hung run"
-                        % (group, holder or "holder unknown", self._wait_s)
-                    ) from None
+                    message = (
+                        "xdist group %r is held machine-wide by another run, %s, for over %g s; "
+                        "a group lock outliving that is a hung run, so this run gives the group up"
+                        % (group, describe_holder(holder), self._wait_s)
+                    )
+                    self._s.given_up[group] = message
+                    raise GroupLockTimeoutError(message) from None
                 time.sleep(GROUP_LOCK_POLL_S)
-        os.ftruncate(fd, 0)
-        os.pwrite(fd, ("pid %d\n" % os.getpid()).encode(), 0)
-        self.held, self._fd = group, fd
+                continue
+            if _claim(guard, path, inode, fd):
+                break
+            # A reclaimer moved the path off the inode just locked, which serialises nothing any more: take the path's current file.
+            os.close(fd)
+        self._s.held, self._s.fd = group, fd
+
+    def enter_or_skip_reason(self, group: str) -> str | None:
+        """`enter`, returning the reason to skip the item instead of raising when the group is given up."""
+        try:
+            self.enter(group)
+        except GroupLockTimeoutError as exc:
+            return str(exc)
+        return None
 
     def release(self) -> None:
-        if self._fd is not None:
-            os.close(self._fd)
-        self.held, self._fd = None, None
+        if self._s.fd is not None:
+            os.close(self._s.fd)
+        self._s.held, self._s.fd = None, None
+
+
+def _same_inode(path: pathlib.Path, inode: tuple[int, int]) -> bool:
+    try:
+        st = os.stat(path)
+    except FileNotFoundError:
+        return False
+    return (st.st_dev, st.st_ino) == inode
+
+
+def _claim(guard: pathlib.Path, path: pathlib.Path, inode: tuple[int, int], fd: int) -> bool:
+    """Under the reclaim guard: write this process's line into the locked inode if the path still names it."""
+    gfd = os.open(guard, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+    try:
+        fcntl.flock(gfd, fcntl.LOCK_EX)
+        if not _same_inode(path, inode):
+            return False
+        os.ftruncate(fd, 0)
+        os.pwrite(fd, _holder_line().encode(), 0)
+        return True
+    finally:
+        os.close(gfd)
+
+
+def _reclaim(guard: pathlib.Path, path: pathlib.Path, inode: tuple[int, int]) -> None:
+    """Under the reclaim guard: unlink `path` if it still names `inode` and the holder its line names, read again, is still gone."""
+    gfd = os.open(guard, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+    try:
+        fcntl.flock(gfd, fcntl.LOCK_EX)
+        if not _same_inode(path, inode):
+            return
+        try:
+            holder = path.read_text(encoding="utf-8", errors="replace").strip()
+        except OSError:
+            return
+        if holder_is_gone(holder, inode) and _same_inode(path, inode):
+            os.unlink(path)
+    finally:
+        os.close(gfd)
