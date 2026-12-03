@@ -173,6 +173,30 @@ export class CliRunner {
     return this.exec(['--config', this.configName, ...args]);
   }
 
+  /**
+   * Run `rdc --config <namespace> <args>` with `input` on its stdin, for a value that must not ride
+   * argv (a private key: argv shows in the local and remote process lists, stdin does not).
+   */
+  runWithInput(args: string[], input: string): Promise<CliResult> {
+    return new Promise((resolve) => {
+      const child = spawn(this.bin, [...this.binPrefixArgs, '--config', this.configName, ...args], {
+        env: this.env,
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (d: Buffer) => {
+        stdout += d.toString();
+      });
+      child.stderr.on('data', (d: Buffer) => {
+        stderr += d.toString();
+      });
+      child.on('error', (err) => resolve({ code: 1, stdout, stderr: `${stderr}${err.message}` }));
+      child.on('close', (code) => resolve({ code: code ?? 1, stdout, stderr }));
+      child.stdin.end(input);
+    });
+  }
+
   /** The config namespace this runner drives (for messages and file reads). */
   get config(): string {
     return this.configName;

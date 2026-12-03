@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { CliRunner } from '../../src/utils/CliRunner';
 import {
+  apiProbe,
   bothChannels,
   CONTROL_DS,
   CTRL,
@@ -13,7 +14,9 @@ import {
   poll,
   SITE_A,
   sh,
+  shWithInput,
   sleep,
+  windowStamp,
 } from './support';
 
 /**
@@ -45,6 +48,7 @@ test.describe
     test.setTimeout(1_800_000);
     let runner: CliRunner;
     let loggerPid = '';
+    let windowStart = Number.NaN;
 
     const onParent = (args: string) => sh(runner, CTRL(SITE_A), kubectlCmd(PARENT_DS, args));
     const onFork = (args: string) => sh(runner, CTRL(FORK_DEST), kubectlCmd(FORK_DS, args));
@@ -61,17 +65,14 @@ test.describe
       };
     };
 
-    /** HTTP status of `/api` on `server` from `machine`, presenting the given base64 client certificate. */
+    /** HTTP status of `/api` on `server` from `machine`, presenting the given base64 client certificate; the key rides stdin, never argv. */
     const apiStatus = async (
       machine: string,
       server: string,
       cred: { cert: string; key: string }
     ): Promise<string> => {
-      const dir = '/tmp/mc-cred';
-      const cmd =
-        `mkdir -p ${dir} && echo ${cred.cert} | base64 -d > ${dir}/c.crt && echo ${cred.key} | base64 -d > ${dir}/c.key && ` +
-        `curl -sk -o /dev/null -w '%{http_code}' --cert ${dir}/c.crt --key ${dir}/c.key ${server}/api; rm -rf ${dir}`;
-      return (await sh(runner, machine, cmd)).out.trim().slice(-3);
+      const probe = apiProbe(server, cred);
+      return (await shWithInput(runner, machine, probe.cmd, probe.input)).out.trim().slice(-3);
     };
 
     test.beforeAll(() => {
@@ -88,10 +89,12 @@ test.describe
       const started = await sh(
         runner,
         CTRL(SITE_A),
-        `nohup bash -c 'while :; do if ${kubectlCmd(PARENT_DS, 'get --raw /readyz')} >/dev/null 2>&1; then date +%s.%N; fi; sleep 0.5; done' >${READYZ_LOG} 2>&1 & echo $!`
+        `echo START $(date +%s.%N); nohup bash -c 'while :; do if ${kubectlCmd(PARENT_DS, 'get --raw /readyz')} >/dev/null 2>&1; then date +%s.%N; fi; sleep 0.5; done' >${READYZ_LOG} 2>&1 & echo $!`
       );
       loggerPid = started.out.trim().split('\n').pop() ?? '';
       expect(loggerPid).toMatch(/^\d+$/);
+      windowStart = windowStamp(started.out, 'START') ?? Number.NaN;
+      expect(Number.isFinite(windowStart), started.out).toBe(true);
       await sleep(3000);
     });
 
@@ -110,13 +113,19 @@ test.describe
       ]);
       expect(res.code, bothChannels(res)).toBe(0);
       await sleep(3000);
-      const log = await sh(runner, CTRL(SITE_A), `kill ${loggerPid}; cat ${READYZ_LOG}`);
+      const log = await sh(
+        runner,
+        CTRL(SITE_A),
+        `end=$(date +%s.%N); kill ${loggerPid}; cat ${READYZ_LOG}; echo END $end`
+      );
+      const windowEnd = windowStamp(log.out, 'END');
+      expect(windowEnd, log.out).toBeDefined();
       const samples = log.out.split('\n').filter((l) => /^\d+\.\d+$/.test(l.trim()));
       expect(samples.length, 'the logger sampled the parent across the whole fork').toBeGreaterThan(
         20
       );
       expect(
-        maxGapSeconds(log.out),
+        maxGapSeconds(log.out, { start: windowStart, end: windowEnd }),
         `the parent API answered with no gap over ${MAX_PARENT_GAP_S}s from before the snapshot to after the fork`
       ).toBeLessThanOrEqual(MAX_PARENT_GAP_S);
     });

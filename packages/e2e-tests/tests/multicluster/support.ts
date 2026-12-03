@@ -126,6 +126,33 @@ export async function sh(runner: CliRunner, machine: string, cmd: string): Promi
   return { code: r.code, out: `${r.stdout}${r.stderr}` };
 }
 
+/** Run `cmd` on a cluster machine with `input` on its stdin (`rdc term` hands its stdin to the remote command). */
+export async function shWithInput(
+  runner: CliRunner,
+  machine: string,
+  cmd: string,
+  input: string
+): Promise<Shell> {
+  const r = await runner.runWithInput(['term', machine, '-c', cmd], input);
+  return { code: r.code, out: `${r.stdout}${r.stderr}` };
+}
+
+/**
+ * The `/api` probe of `server` with a base64 client certificate and key (review 86ea3e64.1): the command
+ * names neither, so the key never sits in the local or the remote argv; both arrive on stdin, one line
+ * each, and land in a 0700 temporary directory through shell builtins (`read`, `printf`).
+ */
+export function apiProbe(
+  server: string,
+  cred: { cert: string; key: string }
+): { cmd: string; input: string } {
+  const cmd =
+    `umask 077; d=$(mktemp -d) && IFS= read -r c && IFS= read -r k && ` +
+    `printf %s "$c" | base64 -d > "$d/c.crt" && printf %s "$k" | base64 -d > "$d/c.key" && ` +
+    `curl -sk -o /dev/null -w '%{http_code}' --cert "$d/c.crt" --key "$d/c.key" '${server}/api'; rm -rf "$d"`;
+  return { cmd, input: `${cred.cert}\n${cred.key}\n` };
+}
+
 /** `kubectl` of the cluster's own k3s against the kubeconfig inside its control datastore (or a fork's). */
 export function kubectlCmd(datastore: string, args: string): string {
   return `sudo ${K3S} kubectl --kubeconfig ${DS_MOUNT(datastore)}/.rediacc/k3s/kubeconfig.yaml ${args}`;
@@ -165,15 +192,27 @@ export async function poll(fn: () => Promise<boolean>, timeoutMs = 240_000, step
   return fn();
 }
 
-/** The largest gap in seconds between consecutive timestamps (one per line) of a readyz log; 0 for fewer than two. */
-export function maxGapSeconds(log: string): number {
+/**
+ * The largest gap in seconds between consecutive timestamps (one per line) of a readyz log; 0 for fewer than two.
+ * With `window`, its start and end bound the samples (review 86ea3e64.3): an outage that began before the first
+ * sample or ran past the last one counts up to the window's edge, where without it the gap was invisible.
+ */
+export function maxGapSeconds(log: string, window?: { start?: number; end?: number }): number {
   const stamps = log
     .split('\n')
     .map((l) => Number(l.trim()))
     .filter((n) => Number.isFinite(n) && n > 0);
+  if (window?.start !== undefined && Number.isFinite(window.start)) stamps.unshift(window.start);
+  if (window?.end !== undefined && Number.isFinite(window.end)) stamps.push(window.end);
   let gap = 0;
   for (let i = 1; i < stamps.length; i++) gap = Math.max(gap, stamps[i] - stamps[i - 1]);
   return gap;
+}
+
+/** The seconds of a `<MARK> <epoch>` line the readyz window prints, or undefined when it printed none. */
+export function windowStamp(text: string, mark: 'START' | 'END'): number | undefined {
+  const m = new RegExp(`^${mark} (\\d+(?:\\.\\d+)?)\\s*$`, 'm').exec(text);
+  return m ? Number(m[1]) : undefined;
 }
 
 /** The seconds of the verb's `Cutover downtime: <n>s.` line, or undefined when it printed none. */
@@ -190,6 +229,28 @@ export const bothChannels = (r: { stdout: string; stderr: string }): string =>
 export async function declaredClusters(runner: CliRunner): Promise<Set<string>> {
   const { json } = await runner.runJson<{ name: string }[]>(['cluster', 'status']);
   return new Set((Array.isArray(json) ? json : []).map((c) => c.name));
+}
+
+/**
+ * The clusters the global teardown destroys, from `cluster status`'s exit code and JSON. A status that
+ * failed or answered no array falls back to every `mc-*` name the suite declares, with a warning that
+ * names the failure, so a red run still tears down (review 86ea3e64.2).
+ */
+export function teardownTargets(
+  code: number,
+  json: unknown,
+  stderr: string
+): { targets: ClusterName[]; warning: string } {
+  if (code === 0 && Array.isArray(json)) {
+    const declared = new Set(json.map((c: unknown) => (c as { name?: unknown } | null)?.name));
+    return { targets: ALL_CLUSTERS.filter((c) => declared.has(c)), warning: '' };
+  }
+  return {
+    targets: [...ALL_CLUSTERS],
+    warning:
+      `cluster status exited ${code}${Array.isArray(json) ? '' : ' with no JSON list'}: ${stderr.slice(-400)}; ` +
+      `destroying every declared name (${ALL_CLUSTERS.join(', ')})`,
+  };
 }
 
 /** Create `cluster` unless it is already declared (a rerun under KEEP_CLUSTER=1 finds it again). Throws with the stderr tail on a non-zero exit. */
