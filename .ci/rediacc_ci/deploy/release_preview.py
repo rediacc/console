@@ -1,0 +1,562 @@
+"""The ephemeral production-shaped preview of one release and region (agent/plans/PLAN-preprod-simulation.md D-preview, boxes P1 to P4).
+
+    PYTHONPATH=.ci python3 -m rediacc_ci.deploy.release_preview stage    --region eu --sha <sha> [--record PATH]
+    PYTHONPATH=.ci python3 -m rediacc_ci.deploy.release_preview create   --region eu --sha <sha> [--record PATH]
+    PYTHONPATH=.ci python3 -m rediacc_ci.deploy.release_preview smoke    --region eu --sha <sha>
+    PYTHONPATH=.ci python3 -m rediacc_ci.deploy.release_preview teardown --region eu --sha <sha> [--record PATH]
+
+WHAT IT MAKES. Per release and region, three Cloudflare objects named from the release sha: the Worker `rel-<sha8>-<region>`, the D1 copy `rel-<sha8>-<region>-db` of the region's production database, and the preview signer `rel-<sha8>-<region>-signer` with its delegated key pair as secrets. The Worker's config is rendered from `workers/account/wrangler.<region>.toml`: every [vars] key and value copied (`ENVIRONMENT` becomes `preview` and `SIGNERLESS_PREVIEW` is added, the two keys a preview needs), no route, one D1 binding to the copy, the assets of the release build, the preview signer as `LICENSE_SIGNER`. No other production binding (R2, queues, durable objects) is carried, so the preview reaches nothing but its own copy.
+
+THE VERBS. `create` registers each object in the inventory registry (class `preview`, a two-hour TTL) and then makes it, so a crash leaves a registered row the reaper expires; it copies the database with `d1 export` and `d1 execute --file`, deploys the signer, deploys the Worker, pushes its secrets and waits for readiness. `smoke` is PLAN-account-api-health.md S1 (`account_api_smoke`) against the preview origin. `teardown` deletes the Worker, the signer and the D1 copy, reads each back as gone, and retires the registry row only on that read-back, so a failed delete leaves exactly that row. `stage` runs create, smoke and teardown with teardown in a `finally`: a create that fails halfway tears down what it made.
+
+THE RECORD. Every create and every delete is one row, `{op, kind, name, ok, detail}`, printed as JSON and written to `--record` (the release record's preview section). The detail never carries a secret value.
+
+THE D1 COPY HOLDS CUSTOMER ROWS. The preview has no route, never outlives the run, and the export file lives in a temporary directory removed afterwards. UNMEASURED HERE: whether `wrangler d1 export` holds writes on the production database while it runs; box L1 of the plan measures it on bench and records the figure before the stage is wired into a real release.
+
+Exit codes: 0 done (stage: smoke green and every delete read back as gone), 1 the smoke is red or a create failed, 3 a teardown failed (named on stderr, the surviving resource stays registered), 2 a bad argument.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import dataclasses
+import json
+import os
+import pathlib
+import re
+import shutil
+import sys
+import tempfile
+import time
+import tomllib
+from typing import TYPE_CHECKING
+
+from rediacc_ci import paths
+from rediacc_ci.core import wrangler
+from rediacc_ci.deploy import (
+    account_api_smoke,
+    clone_d1,
+    deploy_signer,
+    preview_signer,
+    set_preview_worker_secrets,
+)
+from rediacc_ci.housekeeping import cf_inventory
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
+
+SELF = "rediacc_ci.deploy.release_preview"
+PREFIX = "rel-"
+SIGNER_SUFFIX = "-signer"
+DB_SUFFIX = "-db"
+HOST_FMT = "%s.rediacc.workers.dev"
+OWNER = ".ci/rediacc_ci/deploy/release_preview.py"
+TTL_HOURS = 2
+ACCOUNT_REL = ("workers", "account")
+ACCOUNT_CONFIG_FMT = "wrangler.%s.toml"
+GENERATED_DIR = ".generated"
+SHA8_RE = re.compile(r"[0-9a-f]{8}")
+REGION_RE = re.compile(r"[a-z][a-z0-9]*")
+EXIT_RED = 1
+EXIT_USAGE = 2
+EXIT_TEARDOWN = 3
+# Keys a preview Worker's [vars] always carries, whatever production says.
+PREVIEW_OVERRIDES = {"ENVIRONMENT": "preview", "SIGNERLESS_PREVIEW": "true"}
+READY_STREAK = 3
+READY_ATTEMPTS = 60
+READY_INTERVAL_S = 2.0
+
+Runner = deploy_signer.Runner
+Result = deploy_signer.Result
+
+
+class PreviewError(Exception):
+    """A refusal or a failed step; the message never carries a secret value."""
+
+
+class CreateFailedError(PreviewError):
+    """A create that stopped halfway; `state` holds what was made, for teardown."""
+
+    def __init__(self, message: str, state: State) -> None:
+        super().__init__(message)
+        self.state = state
+
+
+@dataclasses.dataclass
+class Resource:
+    kind: str  # worker | signer | d1
+    name: str
+    ident: str = ""
+
+
+@dataclasses.dataclass
+class State:
+    region: str
+    sha8: str
+    resources: list[Resource] = dataclasses.field(default_factory=list)
+    rows: list[dict] = dataclasses.field(default_factory=list)
+
+    def record(self, op: str, kind: str, name: str, ok: bool, detail: str = "") -> None:
+        self.rows.append({"op": op, "kind": kind, "name": name, "ok": ok, "detail": detail})
+
+
+# ---- names -------------------------------------------------------------------
+
+
+def check_inputs(region: str, sha: str) -> str:
+    """The sha8 of `sha`; refuses a region or a sha that would shape a bad Worker name."""
+    if not REGION_RE.fullmatch(region):
+        raise PreviewError("%s: %r is not a region id" % (SELF, region))
+    sha8 = sha.lower()[:8]
+    if not SHA8_RE.fullmatch(sha8):
+        raise PreviewError("%s: the release sha does not start with 8 hex digits" % SELF)
+    return sha8
+
+
+def worker_name(sha8: str, region: str) -> str:
+    return "%s%s-%s" % (PREFIX, sha8, region)
+
+
+def signer_name(sha8: str, region: str) -> str:
+    return worker_name(sha8, region) + SIGNER_SUFFIX
+
+
+def db_name(sha8: str, region: str) -> str:
+    return worker_name(sha8, region) + DB_SUFFIX
+
+
+def origin(sha8: str, region: str) -> str:
+    return "https://" + HOST_FMT % worker_name(sha8, region)
+
+
+def ready_probe(url: str) -> bool:
+    """One readiness probe: health and server-info both answer, and server-info names the public key (the PR preview's own test)."""
+    health, _body = account_api_smoke.http_fetch(url + "/account/api/v1/health")
+    if health != 200:
+        return False
+    info, body = account_api_smoke.http_fetch(url + "/account/api/v1/.well-known/server-info")
+    return info == 200 and '"publicKeySpki"' in body
+
+
+# ---- the rendered configs ----------------------------------------------------
+
+
+def _toml_string(value: object) -> str:
+    return json.dumps(str(value))
+
+
+def render_worker_config(
+    production_text: str, *, name: str, signer: str, db: str, db_id: str
+) -> str:
+    """The preview Worker's config: every production [vars] key and value, the two preview keys, no route, one D1 binding to the copy."""
+    try:
+        doc = tomllib.loads(production_text)
+    except tomllib.TOMLDecodeError as exc:
+        raise PreviewError(
+            "%s: the production account config does not parse: %s" % (SELF, exc)
+        ) from None
+    variables = {**{k: str(v) for k, v in (doc.get("vars") or {}).items()}, **PREVIEW_OVERRIDES}
+    flags = ", ".join(_toml_string(f) for f in doc.get("compatibility_flags", ["nodejs_compat"]))
+    lines = [
+        "name = %s" % _toml_string(name),
+        'main = "../src/index.ts"',
+        "compatibility_date = %s" % _toml_string(doc.get("compatibility_date", "2026-01-20")),
+        "compatibility_flags = [%s]" % flags,
+        "workers_dev = true",
+        "",
+        "[vars]",
+        *("%s = %s" % (k, _toml_string(v)) for k, v in variables.items()),
+        "",
+        "[observability]",
+        "enabled = false",
+        "",
+        "[assets]",
+        'directory = "../dist"',
+        'binding = "ASSETS"',
+        'not_found_handling = "404-page"',
+        'run_worker_first = ["/*"]',
+        "",
+        "[[d1_databases]]",
+        'binding = "DB"',
+        "database_name = %s" % _toml_string(db),
+        "database_id = %s" % _toml_string(db_id),
+        'migrations_dir = "../../../private/account/drizzle"',
+        "",
+        "[[services]]",
+        'binding = "LICENSE_SIGNER"',
+        "service = %s" % _toml_string(signer),
+        'entrypoint = "LicenseSigner"',
+        'props = { tier = "shared", region = "eu" }',
+        "",
+    ]
+    return "\n".join(lines)
+
+
+PRODUCTION_BINDINGS = (
+    "r2_buckets",
+    "queues",
+    "durable_objects",
+    "kv_namespaces",
+    "analytics_engine_datasets",
+)
+
+
+def config_refusals(text: str, production_text: str, *, name: str, db: str) -> list[str]:
+    """Why a rendered preview config may not deploy: a production [vars] key dropped, a route, a second binding, a production resource."""
+    try:
+        doc = tomllib.loads(text)
+        prod = tomllib.loads(production_text)
+    except tomllib.TOMLDecodeError as exc:
+        return ["does not parse: %s" % exc]
+    out: list[str] = []
+    out.extend(
+        "[vars] key %s of production is missing" % key
+        for key in (prod.get("vars") or {})
+        if key not in (doc.get("vars") or {})
+    )
+    out.extend("has `%s`: a preview has no route" % k for k in ("route", "routes") if k in doc)
+    if doc.get("name") != name:
+        out.append("name is not %s" % name)
+    bindings = [(d.get("binding"), d.get("database_name")) for d in doc.get("d1_databases", [])]
+    if bindings != [("DB", db)]:
+        out.append("the D1 bindings are not exactly DB on the copy")
+    out.extend("binds production %s" % key for key in PRODUCTION_BINDINGS if key in doc)
+    return out
+
+
+# ---- the steps ---------------------------------------------------------------
+
+
+def _register(kind: str, name: str, purpose: str, inventory: pathlib.Path | None) -> None:
+    claim = cf_inventory.Claim(owner=OWNER, purpose=purpose, ttl_hours=TTL_HOURS, cls="preview")
+    cf_inventory.claim_for(kind, name, claim, path=inventory)
+
+
+def _retire(kind: str, name: str, inventory: pathlib.Path | None) -> None:
+    with contextlib.suppress(cf_inventory.InventoryError):
+        cf_inventory.forget(kind, name, path=inventory)
+
+
+def secrets_document(env: Mapping[str, str]) -> str:
+    """The preview Worker's secret bulk document, from the same names and guards the PR preview uses."""
+    for key in set_preview_worker_secrets.REQUIRED_NONEMPTY:
+        if not env.get(key, ""):
+            raise PreviewError("%s: %s is empty; the preview would serve without it" % (SELF, key))
+    return json.dumps({key: env.get(key, "") for key, _var in set_preview_worker_secrets.KEYS})
+
+
+def _must(res: Result, what: str) -> Result:
+    if res.rc != 0:
+        raise PreviewError("%s: %s failed (rc %d)" % (SELF, what, res.rc))
+    return res
+
+
+def _write(path: pathlib.Path, text: str) -> pathlib.Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _wait_ready(url: str, ready: Callable[[str], bool], sleep: Callable[[float], None]) -> None:
+    streak = 0
+    for _ in range(READY_ATTEMPTS):
+        streak = streak + 1 if ready(url) else 0
+        if streak >= READY_STREAK:
+            return
+        sleep(READY_INTERVAL_S)
+    raise PreviewError(
+        "%s: the preview Worker never held %d consecutive ready probes" % (SELF, READY_STREAK)
+    )
+
+
+def create(
+    repo_root: pathlib.Path,
+    *,
+    region: str,
+    sha: str,
+    env: Mapping[str, str],
+    run: Runner,
+    keygen: Callable[[], tuple[str, str]] = preview_signer.generate_keys,
+    ready: Callable[[str], bool] = ready_probe,
+    sleep: Callable[[float], None] = time.sleep,
+    inventory: pathlib.Path | None = None,
+    state: State | None = None,
+) -> State:
+    """Make the preview. A failure raises CreateFailedError carrying what was made."""
+    sha8 = check_inputs(region, sha)
+    state = state or State(region, sha8)
+    worker, signer, db = (
+        worker_name(sha8, region),
+        signer_name(sha8, region),
+        db_name(sha8, region),
+    )
+    account_dir = repo_root.joinpath(*ACCOUNT_REL)
+    signer_dir = repo_root.joinpath(*deploy_signer.SIGNER_REL)
+    production_rel = ACCOUNT_CONFIG_FMT % region
+    try:
+        production_text = (account_dir / production_rel).read_text(encoding="utf-8")
+        source_db, _id, _hosts = deploy_signer.shared_binding(production_text, production_rel)
+        document = secrets_document(env)
+        if not env.get("CLOUDFLARE_API_TOKEN"):
+            raise PreviewError("%s: CLOUDFLARE_API_TOKEN is not set" % SELF)
+
+        # The D1 copy: registered first, created, filled from the region's database.
+        _register("d1", db, "the D1 copy of release %s in %s" % (sha8, region), inventory)
+        state.resources.append(Resource("d1", db))
+        _must(run(cf_inventory.create_argv("d1", db), account_dir, None), "wrangler d1 create")
+        db_id = deploy_signer.control_db_id(run, account_dir, db)
+        state.resources[-1].ident = db_id
+        tmp = tempfile.mkdtemp(prefix="release-preview-")
+        try:
+            dump = os.path.join(tmp, "export.sql")
+            _must(run(clone_d1.export_argv(source_db, dump), account_dir, None), "d1 export")
+            _must(
+                run(clone_d1.execute_file_argv(db, [], dump), account_dir, None),
+                "d1 import into the copy",
+            )
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        state.record("create", "d1", db, True, "copied from %s" % source_db)
+
+        # The preview signer, with its own delegated key pair.
+        _register(
+            "script", signer, "the preview signer of release %s in %s" % (sha8, region), inventory
+        )
+        state.resources.append(Resource("signer", signer))
+        template = (signer_dir / preview_signer.TEMPLATE).read_text(encoding="utf-8")
+        signer_text = deploy_signer.render(
+            template,
+            {
+                "WORKER": signer,
+                "PREVIEW_NAME": worker,
+                "REGION": preview_signer.REGION,
+                "PREVIEW_HOST": HOST_FMT % worker,
+                "SHARED_DB": db,
+                "SHARED_DB_ID": db_id,
+                "CENTRAL_SIGNER": preview_signer.CENTRAL_SIGNER,
+            },
+        )
+        leftover = sorted(set(deploy_signer.TOKEN_RE.findall(signer_text)))
+        if leftover or deploy_signer.PRIVATE_KEY in signer_text:
+            raise PreviewError("%s: the preview signer config is refused (%s)" % (SELF, leftover))
+        signer_config = _write(
+            signer_dir / GENERATED_DIR / ("wrangler.%s.toml" % signer), signer_text
+        )
+        private_key, public_key = keygen()
+        keys = json.dumps(
+            {preview_signer.PRIVATE_KEY: private_key, preview_signer.PUBLIC_KEY: public_key}
+        )
+        _must(
+            run(deploy_signer.deploy_argv(signer_config, dry_run=False), signer_dir, None),
+            "signer deploy",
+        )
+        _must(
+            run(deploy_signer.secret_bulk_argv(signer_config), signer_dir, keys),
+            "signer secret push",
+        )
+        state.record("create", "signer", signer, True, "fresh delegated key; secrets pushed")
+
+        # The Worker.
+        _register(
+            "script", worker, "the preview Worker of release %s in %s" % (sha8, region), inventory
+        )
+        state.resources.append(Resource("worker", worker))
+        text = render_worker_config(production_text, name=worker, signer=signer, db=db, db_id=db_id)
+        reasons = config_refusals(text, production_text, name=worker, db=db)
+        if reasons:
+            raise PreviewError("%s: the preview config is refused: %s" % (SELF, "; ".join(reasons)))
+        config = _write(account_dir / GENERATED_DIR / ("wrangler.%s.toml" % worker), text)
+        _must(
+            run(deploy_signer.deploy_argv(config, dry_run=False), account_dir, None),
+            "worker deploy",
+        )
+        _must(
+            run(deploy_signer.secret_bulk_argv(config), account_dir, document), "worker secret push"
+        )
+        state.record("create", "worker", worker, True, "deployed; secrets pushed")
+        _wait_ready(origin(sha8, region), ready, sleep)
+    except (PreviewError, cf_inventory.InventoryError, deploy_signer.RefusedError, OSError) as exc:
+        lines = getattr(exc, "lines", None)
+        message = "; ".join(lines) if lines else str(exc)
+        last = state.resources[-1] if state.resources else Resource("-", "-")
+        state.record("create", last.kind, last.name, False, message[:300])
+        raise CreateFailedError(message, state) from None
+    return state
+
+
+def smoke(
+    sha8: str,
+    region: str,
+    *,
+    attempts: int = account_api_smoke.DEFAULT_ATTEMPTS,
+    fetch: account_api_smoke.Fetch = account_api_smoke.http_fetch,
+    sleep: Callable[[float], None] = time.sleep,
+) -> list[account_api_smoke.Outcome]:
+    """The account API smoke against the preview origin."""
+    return account_api_smoke.run(origin(sha8, region), attempts=attempts, fetch=fetch, sleep=sleep)
+
+
+def _delete_argv(resource: Resource) -> list[str]:
+    if resource.kind == "d1":
+        return [*wrangler.ARGV, "d1", "delete", resource.name, "--skip-confirmation"]
+    return [*wrangler.ARGV, "delete", "--name", resource.name, "--force"]
+
+
+def _gone(resource: Resource, run: Runner, cwd: pathlib.Path) -> bool:
+    """Read the resource back: a D1 is gone when `d1 list` omits it, a Worker when `deployments list` no longer answers."""
+    if resource.kind == "d1":
+        res = run([*wrangler.ARGV, "d1", "list", "--json"], cwd, None)
+        if res.rc != 0:
+            return False
+        try:
+            return all(row.get("name") != resource.name for row in json.loads(res.stdout))
+        except (ValueError, AttributeError, TypeError):
+            return False
+    res = run([*wrangler.ARGV, "deployments", "list", "--name", resource.name, "--json"], cwd, None)
+    return res.rc != 0
+
+
+def teardown(
+    repo_root: pathlib.Path,
+    state: State,
+    *,
+    run: Runner,
+    inventory: pathlib.Path | None = None,
+) -> list[Resource]:
+    """Delete everything `state` made, newest first, read each back, retire its registry row on that read-back. Returns the survivors."""
+    account_dir = repo_root.joinpath(*ACCOUNT_REL)
+    survivors: list[Resource] = []
+    for resource in reversed(state.resources):
+        done = run(_delete_argv(resource), account_dir, None)
+        gone = done.rc == 0 and _gone(resource, run, account_dir)
+        state.record(
+            "delete",
+            resource.kind,
+            resource.name,
+            gone,
+            "read back as gone" if gone else "delete rc %d; still present or unreadable" % done.rc,
+        )
+        if gone:
+            _retire("d1" if resource.kind == "d1" else "script", resource.name, inventory)
+        else:
+            survivors.append(resource)
+    return survivors
+
+
+def stage(
+    repo_root: pathlib.Path,
+    *,
+    region: str,
+    sha: str,
+    env: Mapping[str, str],
+    run: Runner,
+    fetch: account_api_smoke.Fetch = account_api_smoke.http_fetch,
+    sleep: Callable[[float], None] = time.sleep,
+    ready: Callable[[str], bool] = ready_probe,
+    keygen: Callable[[], tuple[str, str]] = preview_signer.generate_keys,
+    inventory: pathlib.Path | None = None,
+) -> tuple[int, State]:
+    """Create, smoke, teardown (always). The exit code and the state with every record row."""
+    sha8 = check_inputs(region, sha)
+    state = State(region, sha8)
+    code = 0
+    try:
+        create(
+            repo_root,
+            region=region,
+            sha=sha,
+            env=env,
+            run=run,
+            keygen=keygen,
+            ready=ready,
+            sleep=sleep,
+            inventory=inventory,
+            state=state,
+        )
+        failed = account_api_smoke.failures(smoke(sha8, region, fetch=fetch, sleep=sleep))
+        if failed:
+            print("%s: the preview smoke is red: %s" % (SELF, "; ".join(failed)), file=sys.stderr)
+            code = EXIT_RED
+    except CreateFailedError as exc:
+        print("%s: create failed: %s" % (SELF, exc), file=sys.stderr)
+        code = EXIT_RED
+    finally:
+        survivors = teardown(repo_root, state, run=run, inventory=inventory)
+    for resource in survivors:
+        print("%s: teardown left %s %s" % (SELF, resource.kind, resource.name), file=sys.stderr)
+    return (EXIT_TEARDOWN if survivors else code), state
+
+
+# ---- the command line --------------------------------------------------------
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog=SELF, description=__doc__.splitlines()[0])
+    parser.add_argument("verb", choices=("create", "smoke", "teardown", "stage"))
+    parser.add_argument("--region", required=True)
+    parser.add_argument("--sha", required=True)
+    parser.add_argument("--record", type=pathlib.Path)
+    return parser
+
+
+def _emit(state: State, record: pathlib.Path | None) -> None:
+    document = json.dumps(
+        {"region": state.region, "sha8": state.sha8, "rows": state.rows}, indent=2
+    )
+    print(document)
+    if record is not None:
+        record.write_text(document + "\n", encoding="utf-8")
+
+
+def _state_for(region: str, sha: str) -> State:
+    """The state of a preview already made: its three objects by name, for `teardown` run on its own."""
+    sha8 = check_inputs(region, sha)
+    state = State(region, sha8)
+    state.resources = [
+        Resource("d1", db_name(sha8, region)),
+        Resource("signer", signer_name(sha8, region)),
+        Resource("worker", worker_name(sha8, region)),
+    ]
+    return state
+
+
+def main(argv: Sequence[str] | None = None, *, run: Runner | None = None) -> int:
+    try:
+        args = _parser().parse_args(list(argv) if argv is not None else None)
+    except SystemExit as exc:
+        return EXIT_USAGE if exc.code else 0
+    runner = run or deploy_signer.run_process
+    root = paths.repo_root()
+    try:
+        if args.verb == "stage":
+            code, state = stage(root, region=args.region, sha=args.sha, env=os.environ, run=runner)
+            _emit(state, args.record)
+            return code
+        if args.verb == "create":
+            state = create(root, region=args.region, sha=args.sha, env=os.environ, run=runner)
+            _emit(state, args.record)
+            return 0
+        if args.verb == "smoke":
+            sha8 = check_inputs(args.region, args.sha)
+            outcomes = smoke(sha8, args.region)
+            for line in account_api_smoke.failures(outcomes):
+                print("%s: %s" % (SELF, line), file=sys.stderr)
+            return 0 if all(o.ok for o in outcomes) else EXIT_RED
+        state = _state_for(args.region, args.sha)
+        survivors = teardown(root, state, run=runner)
+        _emit(state, args.record)
+        for resource in survivors:
+            print("%s: teardown left %s %s" % (SELF, resource.kind, resource.name), file=sys.stderr)
+        return EXIT_TEARDOWN if survivors else 0
+    except CreateFailedError as exc:
+        print("%s: create failed: %s" % (SELF, exc), file=sys.stderr)
+        _emit(exc.state, args.record)
+        return EXIT_RED
+    except PreviewError as exc:
+        print(str(exc), file=sys.stderr)
+        return EXIT_USAGE
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
