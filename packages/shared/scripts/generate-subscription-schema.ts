@@ -94,6 +94,13 @@ function generateSchema(): SubscriptionSchema {
           advancedQueue: { type: 'boolean', jsonKey: 'advancedQueue' },
           customBranding: { type: 'boolean', jsonKey: 'customBranding' },
           dedicatedAccount: { type: 'boolean', jsonKey: 'dedicatedAccount' },
+          socialSignIn: { type: 'boolean', jsonKey: 'socialSignIn' },
+          orgSso: { type: 'boolean', jsonKey: 'orgSso' },
+          verifiedDomains: { type: 'boolean', jsonKey: 'verifiedDomains' },
+          jitProvisioning: { type: 'boolean', jsonKey: 'jitProvisioning' },
+          ssoEnforcement: { type: 'boolean', jsonKey: 'ssoEnforcement' },
+          scim: { type: 'boolean', jsonKey: 'scim' },
+          groupMapping: { type: 'boolean', jsonKey: 'groupMapping' },
         },
       },
       SubscriptionData: {

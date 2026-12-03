@@ -3,11 +3,23 @@
   "types": {
     "PlanCode": {
       "kind": "enum",
-      "values": ["FREE", "COMMUNITY", "PROFESSIONAL", "BUSINESS", "ENTERPRISE"]
+      "values": [
+        "FREE",
+        "COMMUNITY",
+        "PROFESSIONAL",
+        "BUSINESS",
+        "ENTERPRISE"
+      ]
     },
     "SubscriptionStatus": {
       "kind": "enum",
-      "values": ["ACTIVE", "INACTIVE", "EXPIRED", "SUSPENDED", "GRACE"]
+      "values": [
+        "ACTIVE",
+        "INACTIVE",
+        "EXPIRED",
+        "SUSPENDED",
+        "GRACE"
+      ]
     },
     "FeatureFlags": {
       "kind": "struct",
@@ -47,6 +59,34 @@
         "dedicatedAccount": {
           "type": "boolean",
           "jsonKey": "dedicatedAccount"
+        },
+        "socialSignIn": {
+          "type": "boolean",
+          "jsonKey": "socialSignIn"
+        },
+        "orgSso": {
+          "type": "boolean",
+          "jsonKey": "orgSso"
+        },
+        "verifiedDomains": {
+          "type": "boolean",
+          "jsonKey": "verifiedDomains"
+        },
+        "jitProvisioning": {
+          "type": "boolean",
+          "jsonKey": "jitProvisioning"
+        },
+        "ssoEnforcement": {
+          "type": "boolean",
+          "jsonKey": "ssoEnforcement"
+        },
+        "scim": {
+          "type": "boolean",
+          "jsonKey": "scim"
+        },
+        "groupMapping": {
+          "type": "boolean",
+          "jsonKey": "groupMapping"
         }
       }
     },
@@ -264,7 +304,14 @@
         "auditLog": false,
         "advancedQueue": false,
         "customBranding": false,
-        "dedicatedAccount": false
+        "dedicatedAccount": false,
+        "socialSignIn": true,
+        "orgSso": false,
+        "verifiedDomains": false,
+        "jitProvisioning": false,
+        "ssoEnforcement": false,
+        "scim": false,
+        "groupMapping": false
       },
       "COMMUNITY": {
         "permissionGroups": false,
@@ -275,7 +322,14 @@
         "auditLog": false,
         "advancedQueue": false,
         "customBranding": false,
-        "dedicatedAccount": false
+        "dedicatedAccount": false,
+        "socialSignIn": true,
+        "orgSso": false,
+        "verifiedDomains": false,
+        "jitProvisioning": false,
+        "ssoEnforcement": false,
+        "scim": false,
+        "groupMapping": false
       },
       "PROFESSIONAL": {
         "permissionGroups": true,
@@ -286,7 +340,14 @@
         "auditLog": true,
         "advancedQueue": false,
         "customBranding": true,
-        "dedicatedAccount": false
+        "dedicatedAccount": false,
+        "socialSignIn": true,
+        "orgSso": true,
+        "verifiedDomains": true,
+        "jitProvisioning": true,
+        "ssoEnforcement": false,
+        "scim": false,
+        "groupMapping": false
       },
       "BUSINESS": {
         "permissionGroups": true,
@@ -297,7 +358,14 @@
         "auditLog": true,
         "advancedQueue": true,
         "customBranding": true,
-        "dedicatedAccount": false
+        "dedicatedAccount": false,
+        "socialSignIn": true,
+        "orgSso": true,
+        "verifiedDomains": true,
+        "jitProvisioning": true,
+        "ssoEnforcement": true,
+        "scim": true,
+        "groupMapping": true
       },
       "ENTERPRISE": {
         "permissionGroups": true,
@@ -308,7 +376,14 @@
         "auditLog": true,
         "advancedQueue": true,
         "customBranding": true,
-        "dedicatedAccount": true
+        "dedicatedAccount": true,
+        "socialSignIn": true,
+        "orgSso": true,
+        "verifiedDomains": true,
+        "jitProvisioning": true,
+        "ssoEnforcement": true,
+        "scim": true,
+        "groupMapping": true
       }
     }
   }
