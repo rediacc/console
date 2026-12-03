@@ -1,6 +1,6 @@
 ---
 title: Claude Code'i ülesseadmise juhend
-description: Üksikasjalik samm-sammuline juhend Claude Code'i häälestamiseks Rediacc infrastruktuuri autonoomseks haldamiseks.
+description: Samm-sammuline juhend Claude Code'i seadistamiseks iseseisvaks Rediacci infrastruktuuri haldamiseks.
 category: Guides
 tags:
   - ai-agents
@@ -8,101 +8,72 @@ tags:
 subcategory: ai-agents
 order: 31
 language: et
-sourceHash: "81cd5da23b9747e0"
-sourceCommit: "29bdc2aca2ed2b968e47005622ff9cfbbb66e56a"
+sourceHash: "3202010b720b586d"
+sourceCommit: "d27ac9a5cb09b0f1f81db2fa7484d43029fd7d1d"
 ---
 
-Claude Code töötab Rediacciga natiivselt `rdc` CLI kaudu. See juhend käsitleb seadistust, lubasid ja levinud töövoogusid.
+Claude Code töötab Rediacciga `rdc` CLI kaudu. Projektifail annab sellele käsud ja reeglid üks kord ning CLI tunneb Claude Code'i ära agendina ja rakendab [agendi kaitsemeetmeid](/et/docs/ai-agents-safety): tundlikud muudatused vajavad `--current`, `rdc config edit` lükatakse tagasi ja grand-hoidlad jäävad suletuks, kui inimene seda ei luba.
 
-> **Turvalisus ennekõike**: Enne agendi ühendamist millega, mis puutub kokku saladustega, lugege [AI-agendi turvalisus ja kaitsemehhanismid](/et/docs/ai-agents-safety). `rdc` all töötav Claude Code tuvastatakse agendina. Tundlikud muutmised nõuavad nii inimestele kui agentidele `--current <eelmine-väärtus>` (passwd-stiilis eeltingimus); `--rotate-secret` (kinnitatud pööramine, auditeeritud) loeb ainult terminalis olevale inimesele. `rdc config edit` (interaktiivne, `--apply`, `--reveal`) lükatakse tagasi ilma ühegi ülekatteta ning grand-repod ja otsene masina SSH jäävad suletuks, kuni inimene on poliitika lubatud piirides sõnaselgelt nõusoleku andnud. Kui eeltingimus ebaõnnestub, annab JSON-ümbriku väli `errors[].next.options[].run` agendile täpse CLI-käsu, mida soovitada kasutajale käivitada. Edastage see sõna-sõnalt.
+## Seadistamine
 
-## Kiirseadistus
+1. Paigalda CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`.
+2. Kopeeri [AGENTS.md mall](/et/docs/agents-md-template) projekti juurkataloogi kui `CLAUDE.md`.
+3. Käivita Claude Code projekti kataloogis. See loeb `CLAUDE.md` käivitamisel ja hoiab selle kontekstina.
 
-1. Installige CLI: `curl -fsSL https://www.rediacc.com/install.sh | bash`
-2. Kopeerige [AGENTS.md mall](/et/docs/agents-md-template) oma projekti juurkausta nimena `CLAUDE.md`
-3. Käivitage Claude Code projekti kaustas
-
-Claude Code loeb käivitamisel `CLAUDE.md`-d ja kasutab seda püsiva kontekstina kõigi suhtluste jaoks.
-
-## CLAUDE.md konfiguratsioon
-
-Paigutage see oma projekti juurkausta. Täieliku versiooni jaoks vaadake [AGENTS.md malli](/et/docs/agents-md-template). Põhisektsioonid:
+Minimaalne `CLAUDE.md` vajab levinud toiminguid ja kolme reeglit:
 
 ```markdown
 # Rediacc Infrastructure
 
 ## CLI Tool: rdc
-
-### Common Operations
 - Status: rdc machine status <machine> -o json
-- Deploy: rdc repo up <repo>@<machine> --yes
 - Containers: rdc machine status <machine> --containers -o json
 - Health: rdc machine health <machine> -o json
-- SSH: rdc term connect <machine|repo-ref>
+- Deploy: rdc repo up <repo>@<machine> --yes
+- Shell: rdc term connect <repo>@<machine>
 
-### Rules
-- Always use --output json when parsing output
-- Always use --yes for automated confirmations
+## Rules
+- Use --output json when parsing output
+- Use --yes for automated confirmations
 - Use --dry-run before destructive operations
 ```
 
-## Tööriistaload
+## Kirjutuskaitstud käskude eelnev lubamine
 
-Claude Code küsib luba `rdc` käskude käivitamiseks. Saate levinud toimingud eelnevalt lubada, lisades oma Claude Code'i seadetesse:
+Claude Code küsib enne `rdc` käivitamist luba. Et jätta viip kirjutuskaitstud kontrollide puhul vahele, luba Claude Code'i seadetes need mustrid:
 
-- Lubage `rdc machine status *`, kirjutuskaitstud olekukontrollid
-- Lubage `rdc machine status * --containers`, konteinerite loetlemine
-- Lubage `rdc machine health *`, terviskontrollid
-- Lubage `rdc repo list`, repositooriumide loetlemine
+- `rdc machine status *`
+- `rdc machine health *`
+- `rdc repo list`
 
-Hävitavate toimingute puhul (`rdc repo up`, `rdc repo delete`) küsib Claude Code alati kinnitust, välja arvatud juhul, kui lubate need sõnaselgelt.
+Jäta `rdc repo up` ja `rdc repo delete` loetlemata, et Claude Code küsiks iga kord.
 
-## Näidistöövood
+## Näidisülesanded
 
-### Infrastruktuuri oleku kontrollimine
+Masina kontroll: küsi masina `prod-1` olekut. Claude Code käivitab `rdc machine status prod-1 -o json` ja loeb masina, hoidlad, konteinerid ja teenused.
 
-```
-Teie: "Mis on prod-1 olek?"
+Hoidla juurutamine:
 
-Claude Code käivitab: rdc machine status prod-1 -o json
-→ Kuvab masina oleku, repositooriumid, konteinerid, teenused
-```
+1. Palu juurutada `mail` masinasse `prod-1`.
+2. Claude Code teeb eelvaate käsuga `rdc repo up mail@prod-1 --dry-run -o json`.
+3. Pärast heakskiitu käivitab see `rdc repo up mail@prod-1 --yes`.
 
-### Repositooriumi juurutamine
+Halva tervisega konteineri diagnoosimine:
 
-```
-Teie: "Juuruta mail-repo prod-1-le"
+1. Claude Code loetleb konteinerite olekud käsuga `rdc machine status prod-1 --containers -o json --fields name,status,repository`.
+2. See loeb hiljutisi logisid käsuga `rdc repo logs nextcloud@prod-1 -c nextcloud-app --lines 50`.
 
-Claude Code käivitab: rdc repo up mail@prod-1 --dry-run -o json
-→ Näitab, mis juhtuks
-Claude Code käivitab: rdc repo up mail@prod-1 --yes
-→ Juurutab repositooriumi
-```
-
-### Konteineri probleemide diagnoosimine
-
-```
-Teie: "Miks on nextcloud'i konteiner ebaterve?"
-
-Claude Code käivitab: rdc machine status prod-1 --containers -o json --fields name,status,repository
-→ Loetleb konteinerite olekud
-Claude Code käivitab: rdc repo logs nextcloud@prod-1 -c nextcloud-app --lines 50
-→ Kontrollib hiljutisi logisid
-```
-
-### Failide sünkroonimine
-
-```
-Teie: "Laadi kohalik konfiguratsioon mail-repo-sse üles"
-
-Claude Code käivitab: rdc repo sync upload mail@prod-1 --local ./config --dry-run
-→ Näitab, milliseid faile sünkroonitaks
-Claude Code käivitab: rdc repo sync upload mail@prod-1 --local ./config
-→ Sünkroonib failid
-```
+Failide sünkroonimine: `rdc repo sync upload mail@prod-1 --local ./config --dry-run` teeb eelvaate ja sama käsk ilma `--dry-run` kannab üle.
 
 ## Näpunäited
 
-- Claude Code tuvastab automaatselt mitte-TTY-keskkonna ja lülitub JSON-väljundile, enamikul juhtudel ei ole vaja `-o json` täpsustada
-- Kasutage `rdc --help-all`, et lasta Claude Code'il avastada kõik saadaolevad käsud
-- Lipp `--fields` aitab kontekstiakna kasutust vähendada, kui vajate ainult konkreetseid andmeid
+- Claude Code töötab ilma terminalita, seega on väljund juba JSON ja `-o json` on valikuline.
+- `rdc --help-all` laseb Claude Code'il avastada iga käsu.
+- `--fields` hoiab kontekstikasutuse väikese, kui vaja on ainult mõnda võtit.
+- Kui eeltingimus ebaõnnestub, edastab Claude Code käsu vea väljalt `next.options[].run` kasutajale.
+
+## Seotud
+
+- [AI agendi ohutus](/et/docs/ai-agents-safety)
+- [MCP serveri seadistus](/et/docs/ai-agents-mcp)
+- [JSON-väljundi viide](/et/docs/ai-agents-json-output)
