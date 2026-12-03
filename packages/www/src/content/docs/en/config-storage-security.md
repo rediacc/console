@@ -1,0 +1,63 @@
+---
+title: Config Storage Security
+description: What config storage protects, what it cannot protect, and how to fix common errors
+category: Guides
+tags:
+  - account
+  - security
+subcategory: account
+order: 8.3
+language: en
+---
+
+# Security
+
+Config storage is built so that a compromise of the server's storage or code does not expose a config. This page states what is protected, what no design can stop and how to resolve common errors.
+
+## What is protected
+
+Stored configs stay confidential against a compromise of the server: it holds no organization key, no unlock secret and no private key. Every config is bound to its store, team and version, so the server cannot swap or alter one undetected.
+
+Teams are separated by **server-side access control, not cryptographic isolation**: one organization key encrypts every team's configs, and the server enforces which teams a member may read.
+
+## What no design can stop
+
+Developer tools on a person's own unlocked browser, a script running in the page while it is unlocked, a malicious web app served by an untrusted server, and browser extensions with access to the page.
+
+## What the server can and cannot do
+
+| The server can | The server cannot |
+|---|---|
+| See config ids, teams, version numbers, timestamps, blob sizes, field counts and types, and client IP addresses | See machine, repository or storage names (they are blinded) or any config value |
+| Refuse, delay or delete configs and their history | Serve one config's content as another's, or edit it, without the device detecting it |
+| Serve an old version to a device that never saw a newer one | Serve the CLI a version older than one it already saw |
+
+## In the browser
+
+- The organization key stays inside one background worker of the browser and cannot be exported. One unlock serves every open tab.
+- Secrets appear masked, and one value at a time is revealed for 2 minutes.
+- The config locks on request, on sign-out, or after the idle time the member chooses (5 minutes to 4 hours, default 30), capped by the organization. A lock also ends command sessions and Dangerously allow.
+
+## Other safeguards
+
+- **Deletion needs knowledge.** Removing a committed value requires proving the value was known, so an agent with partial access cannot silently drop fields.
+- **Rotating tokens.** Config tokens rotate on every request, are bound to the IP address of first use and expire after 7 days.
+- **Revocation.** Removing a member deletes their keys and tokens at once. What they already pulled stays on their device, and the next key change keeps their old key from opening later versions.
+
+## Troubleshooting
+
+| Error | Cause | Fix |
+|---|---|---|
+| PRF not supported | The passkey cannot produce a PRF secret | Use it as an approval key and unlock with a PRF provider or a phone over QR |
+| X25519 not supported | Browser too old | Update to Chrome 133+, Edge 133+, Firefox 130+ or Safari 17+ |
+| Already configured | A store exists for the organization | Manage it at `/account/config-storage` |
+| Token expired | No activity for 7 days, or a network change | Run `rdc auth login` or `rdc vault enable` |
+| Config came back at an older version | The server returned an older copy than the device already saw | Retry, and report it if it persists |
+| Cannot remove last member | It would lock the store permanently | Add another member first |
+| Approval refused | The command changed after approval, or the approval was used | Run the command again and approve it |
+
+## Related
+
+- [Config Storage](/en/docs/config-storage)
+- [Security Model](/en/docs/security-model)
+- [Proxy & Executor](/en/docs/proxy-and-executor)
