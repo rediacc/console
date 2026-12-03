@@ -8,7 +8,7 @@
  * deletes one leaf from a contract copy to prove the generator, and the script's `--check`, see it.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -138,6 +138,49 @@ describe('merge', () => {
     expect(() =>
       mergeAnimationSpec(forkStatics(), { ...forkOverlay(), command: 'repo up' })
     ).toThrow(/repo up/);
+  });
+});
+
+const OVERLAY_DIR = join(ROOT, 'packages/shared/src/cli-contract/animations/overlay');
+
+/** Merge every overlay through the same path the generator uses; one `file: message` line per refusal. */
+function overlayRefusals(dir: string, files: string[]): string[] {
+  const statics = deriveAnimationStatics(contract).commands;
+  const refused: string[] = [];
+  for (const file of files) {
+    try {
+      const overlay = JSON.parse(readFileSync(join(dir, file), 'utf8')) as { command?: string };
+      const leaf = statics.find((c) => c.command === overlay.command);
+      if (!leaf) throw new Error(`no contract leaf for command ${String(overlay.command)}`);
+      mergeAnimationSpec(leaf, overlay);
+    } catch (error) {
+      refused.push(`${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  return refused.sort(byText);
+}
+
+describe('committed overlays', () => {
+  it('every overlay file merges through mergeAnimationSpec', () => {
+    const files = readdirSync(OVERLAY_DIR).filter((f) => f.endsWith('.json')).sort(byText);
+    expect(files.length).toBeGreaterThan(0);
+    expect(overlayRefusals(OVERLAY_DIR, files)).toEqual([]);
+  });
+
+  it('control: a planted invalid overlay is refused, and named', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'overlay-control-'));
+    try {
+      writeFileSync(join(dir, 'good.json'), JSON.stringify(forkOverlay()));
+      writeFileSync(
+        join(dir, 'bad.json'),
+        JSON.stringify({ ...forkOverlay(), destructive: true })
+      );
+      const refused = overlayRefusals(dir, ['good.json', 'bad.json']);
+      expect(refused).toHaveLength(1);
+      expect(refused[0]).toMatch(/^bad\.json: .*destructive/s);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
