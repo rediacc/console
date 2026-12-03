@@ -6,7 +6,7 @@ The executor half of the table (`packages/shared/src/policy/__fixtures__/decisio
 
   * both runs name every executor row once, and no other row (a run that stopped early proves nothing);
   * the two runs agree on the verdict and code of every row, and each agrees with the hand-written expectation of the table (a row with an `executorDeviation` is held to that deviation, which is how the executor differs from the in-process legs on purpose);
-  * every control row (an expectation flipped on purpose) is reported as a mismatch by each run, so a run that copies the expectation instead of observing is caught.
+  * no control row (an expectation flipped on purpose) is reproduced by a run: a run that answers a control row with the flipped expectation is reported as a mismatch, so a run that copies the expectation instead of observing is caught, and a run that observes truthfully answers every control row differently and reports nothing for it.
 
 It prints one JSON line with both row counts and every mismatch, and exits 1 on any mismatch and 2 on a usage error. The scenario below only proves the table and the case file are well formed, because the executor rows need a policy and a repository per row that the stack's daemon and the bench's account hold in their own stores, which the producers of the two run files set up.
 """
@@ -144,6 +144,10 @@ def main(argv: list[str]) -> int:
         report = compare(runs[0], runs[1], wanted, controls)
     except CompareError as exc:
         sys.stderr.write("decide: %s\n" % exc)
+        return 2
+    except (KeyError, TypeError, AttributeError) as exc:
+        # A case or table entry missing a key (a `row` or `surfaces`) is a malformed input file, which is a usage error and not a traceback.
+        sys.stderr.write("decide: the table or the case file is malformed: %r\n" % exc)
         return 2
     print(json.dumps(report, sort_keys=True))
     return 1 if report["mismatches"] else 0

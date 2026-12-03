@@ -149,6 +149,28 @@ def test_the_command_exits_1_on_a_mismatch_and_2_on_usage(tmp_path: pathlib.Path
     assert cli("compare", good, str(tmp_path / "missing.json")).returncode == 2
 
 
+def test_a_malformed_case_or_table_is_a_usage_error_not_a_traceback(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, expected, capsys
+) -> None:
+    wanted, controls = expected
+    good = write(tmp_path / "a.json", run_of("onprem", wanted, controls))
+    for table, cases in (
+        ({"rows": []}, {"cases": [{"surfaces": ["executor"]}]}),  # a case without its `row`
+        (
+            {"rows": [{"id": "r1"}]},
+            {"cases": [{"row": "r1", "surfaces": ["executor"]}]},
+        ),  # a row without `expect`
+    ):
+        root = tmp_path / f"root{len(table['rows'])}"
+        for rel, body in ((decide.TABLE, table), (decide.CASES, cases)):
+            target = root / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(json.dumps(body), encoding="utf-8")
+        monkeypatch.setattr(paths, "repo_root", lambda root=root: root)
+        assert decide.main(["compare", good, good]) == 2
+        assert "malformed" in capsys.readouterr().err
+
+
 def test_the_scenario_is_registered_for_the_stack_only_and_passes_on_the_real_table() -> None:
     registry = onprem_suites.load_all()
     member = registry["decide"]["table_is_well_formed"]
