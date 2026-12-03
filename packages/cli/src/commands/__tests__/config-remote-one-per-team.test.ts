@@ -179,19 +179,42 @@ describe('rdc vault enable against a team that already holds a config', () => {
     expect(mockConfigFileStorage.save).not.toHaveBeenCalled();
   });
 
-  it('multiple mode: the push is admitted and the local config seeds the store', async () => {
-    setTty(false);
-    mockAdapterInstance.listConfigs.mockResolvedValue([]);
-    mockAdapterInstance.pull
-      .mockRejectedValueOnce(new ConfigServerError('Config not found', 404))
-      .mockResolvedValueOnce({ config: structuredClone(existingCopy), version: 1, sdkEpoch: 1 });
-    mockAdapterInstance.push.mockResolvedValue({ version: 1 });
+  it.each(['one', 'multiple'] as const)(
+    '%s mode: the server decides whether the create is admitted',
+    async (mode) => {
+      setTty(false);
+      // The fake server holds the mode: `one` refuses a create for a team that holds a config.
+      mockAdapterInstance.pull.mockReset();
+      mockAdapterInstance.push.mockReset();
+      mockAdapterInstance.listConfigs.mockResolvedValue([]);
+      mockAdapterInstance.pull
+        .mockRejectedValueOnce(new ConfigServerError('Config not found', 404))
+        .mockResolvedValueOnce({ config: structuredClone(existingCopy), version: 1, sdkEpoch: 1 });
+      mockAdapterInstance.push.mockImplementation(() =>
+        mode === 'one' ? Promise.reject(existsError()) : Promise.resolve({ version: 1 })
+      );
 
-    await finalizeEnable(pending, CONFIG_NAME);
+      const run = finalizeEnable(pending, CONFIG_NAME);
+      if (mode === 'one') {
+        await expect(run).rejects.toThrow(`--config-id ${EXISTING_ID}`);
+        expect(mockConfigFileStorage.save).not.toHaveBeenCalled();
+      } else {
+        await run;
+        expect(mockAdapterInstance.push).toHaveBeenCalledTimes(1);
+        expect(mockAskConfirm).not.toHaveBeenCalled();
+        expect(mockConfigFileStorage.save).toHaveBeenCalledTimes(1);
+      }
+    }
+  );
 
-    expect(mockAdapterInstance.push).toHaveBeenCalledTimes(1);
-    expect(mockAskConfirm).not.toHaveBeenCalled();
-    expect(mockConfigFileStorage.save).toHaveBeenCalledTimes(1);
+  it('TTY: a failing list on the attach path is refused, not guessed past', async () => {
+    setTty(true);
+    freshStoreRefusingPush();
+    mockAskConfirm.mockResolvedValue(true);
+    mockAdapterInstance.listConfigs.mockRejectedValue(new Error('list down'));
+
+    await expect(finalizeEnable(pending, CONFIG_NAME)).rejects.toThrow('list down');
+    expect(mockConfigFileStorage.save).not.toHaveBeenCalled();
   });
 
   it('any other push failure still propagates unchanged', async () => {

@@ -470,9 +470,8 @@ async function existingForTeam(
   if (!attach) {
     throw new ValidationError(t('commands.vault.enable.existsForTeamDeclined', { id: existingId }));
   }
-  const listed = (await adapter.listConfigs().catch(() => [])).find(
-    (e) => e.configId === existingId
-  );
+  // A failed list is refused like everywhere else here: attaching on a guess would hide the outage.
+  const listed = (await listEntries(adapter, true))?.find((e) => e.configId === existingId);
   return listed ?? { configId: existingId, version: 0, lastModified: '' };
 }
 

@@ -2279,6 +2279,7 @@ Link this config to remote encrypted storage
 - `--force`: Replace differing local content with the server copy without confirmation
 - `--reseal`: Re-seal this device's copy over an older envelope on the server without confirmation
 - `--config-id <id>`: Attach to this existing config of the store instead of creating a new entry
+- `--name <name>`: Name the config is registered under in the store (default: the local config name)
 
 ### rdc vault disable
 

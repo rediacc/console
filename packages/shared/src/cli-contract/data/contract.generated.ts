@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '7b25930c8801e4fb';
+export const CLI_CONTRACT_VERSION = '81165165679683a4';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "7b25930c8801e4fb",
+  "version": "81165165679683a4",
   "languages": [
     "ar",
     "de",
@@ -19220,6 +19220,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.vault.enable.optionConfigId",
           "label": "Attach to this existing config of the store instead of creating a new entry"
+        },
+        {
+          "flags": "--name <name>",
+          "long": "name",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.vault.enable.optionName",
+          "label": "Name the config is registered under in the store (default: the local config name)"
         }
       ],
       "positionals": [],

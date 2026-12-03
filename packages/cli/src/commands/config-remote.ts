@@ -26,7 +26,7 @@ const DEFAULT_OUTPUT_FORMAT: OutputFormat = 'table';
 async function enableRelay(
   apiUrl: string,
   configName: string,
-  opts: { force?: boolean; configId?: string } = {}
+  opts: { force?: boolean; configId?: string; name?: string } = {}
 ): Promise<void> {
   // Before any portal link: no login token, or a missing 2FA, refuses here instead of mid-flow in the browser.
   const { token, email } = await checkEnablePrerequisites(apiUrl);
@@ -440,12 +440,17 @@ export async function rotateCek(configName: string, apiUrl: string): Promise<voi
 // ─── Command Registration ────────────────────────────────────────────────
 
 /** The finalize options the `enable` flags carry. */
-function enableOptions(options: { force?: boolean; configId?: string }): {
+function enableOptions(
+  options: { force?: boolean; configId?: string; name?: string },
+  configName: string
+): {
   force: boolean;
   configId?: string;
+  name: string;
 } {
   return {
     force: Boolean(options.force),
+    name: options.name ?? configName,
     ...(options.configId ? { configId: options.configId } : {}),
   };
 }
@@ -453,10 +458,16 @@ function enableOptions(options: { force?: boolean; configId?: string }): {
 /** A first enable: a machine secret (headless) or the portal relay handoff. */
 async function enableFirst(
   configName: string,
-  options: { apiUrl?: string; force?: boolean; configId?: string; machineSecret?: string }
+  options: {
+    apiUrl?: string;
+    force?: boolean;
+    configId?: string;
+    name?: string;
+    machineSecret?: string;
+  }
 ): Promise<void> {
   const apiUrl = options.apiUrl ?? getSubscriptionServerUrl();
-  const opts = enableOptions(options);
+  const opts = enableOptions(options, configName);
   if (options.machineSecret) {
     const { enableMachineSecret } = await import('./config-remote-machine-secret.js');
     await enableMachineSecret(apiUrl, configName, options.machineSecret, opts);
@@ -521,6 +532,7 @@ export function registerVaultCommands(program: Command): void {
     .option('--force', t('commands.vault.enable.optionForce'))
     .option('--reseal', t('commands.vault.enable.optionReseal'))
     .option('--config-id <id>', t('commands.vault.enable.optionConfigId'))
+    .option('--name <name>', t('commands.vault.enable.optionName'))
     .action(async (options) => {
       try {
         // The machine secret's scope names the config; a second selector could only disagree with it.

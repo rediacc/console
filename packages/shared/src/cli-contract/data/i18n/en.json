@@ -2774,6 +2774,7 @@
   "commands.vault.enable.optionConfigId": "Attach to this existing config of the store instead of creating a new entry",
   "commands.vault.enable.optionForce": "Replace differing local content with the server copy without confirmation",
   "commands.vault.enable.optionMachineSecret": "Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line",
+  "commands.vault.enable.optionName": "Name the config is registered under in the store (default: the local config name)",
   "commands.vault.enable.optionReseal": "Re-seal this device's copy over an older envelope on the server without confirmation",
   "commands.vault.enable.overwriteAborted": "Enable aborted: local config \"{{config}}\" has content that differs from the server copy. Re-run with --force to replace it, or confirm in an interactive terminal.",
   "commands.vault.enable.overwriteConfirm": "Local config \"{{config}}\" has {{machines}} machine(s) and {{repos}} repository(ies) that will be replaced by the server copy (the previous file is kept at {{backupPath}}). Continue?",

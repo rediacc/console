@@ -3676,6 +3676,7 @@
         "optionForce": "Replace differing local content with the server copy without confirmation",
         "optionReseal": "Re-seal this device's copy over an older envelope on the server without confirmation",
         "optionConfigId": "Attach to this existing config of the store instead of creating a new entry",
+        "optionName": "Name the config is registered under in the store (default: the local config name)",
         "listFailedRefused": "Could not list the store's configs ({{error}}). Nothing was changed: enabling now could create a duplicate entry. Retry, or pass --config-id <id> to attach to a specific config.",
         "reenrollConfigIdMismatch": "Config \"{{name}}\" is linked to remote config {{linkedConfig}}, so --config-id {{requestedConfig}} cannot be used to re-enroll it. Nothing was changed. Re-run without --config-id, or with --config-id {{linkedConfig}}.",
         "configIdNotFound": "No config {{id}} is visible to you in this store. Available: {{available}}",
