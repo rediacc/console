@@ -3142,8 +3142,38 @@ def argv_land(words):
     return any(w in ("--all", "--batch", "--batch-all") for w in rest[2:])
 
 
+def land_lock_held(root):
+    """True when `<git-common-dir>/rediacc-land.lock` of `root` names a live pid in its first word (the file `worktree_land_run.take_land_lock` writes, live by the same `os.kill(pid, 0)` rule). No file, an unreadable or pidless one, and a dead pid read False."""
+    try:
+        common = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--git-common-dir"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        ).stdout.strip()
+        if not common:
+            return False
+        words = (
+            (pathlib.Path(root) / common / "rediacc-land.lock").read_text(encoding="utf-8").split()
+        )
+        if not words or not words[0].isdigit():
+            return False
+    except (OSError, subprocess.SubprocessError):
+        return False
+    try:
+        os.kill(int(words[0]), 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
 def land_running(root, proc="/proc"):
     """True when a live process of THIS checkout lands leases (`argv_land`). The unlanded-lease block orders the very landing that is already running, and a second `land` beside it would race its cherry-picks (worklist #4dba6a8d): every unlanded lease of the checkout waits for the run, including leases it does not touch (review 6f45ac78.1: the hold is per checkout by design, and N_WORKTREE_LANDING says the run may land some or none of them), reported, not blocked. A process of another checkout, or an unreadable /proc, reads False."""
+    if land_lock_held(root):
+        return True
     try:
         pids = [d.name for d in pathlib.Path(proc).iterdir() if d.name.isdigit()]
     except OSError:

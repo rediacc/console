@@ -47,8 +47,10 @@ def worktree_check_cases():
 
     got = {"unlanded": [{"id": "lease1"}], "cache": {}}
 
-    def drive(vm, rel, rcpt, staged=(), overlap=(), land=False):
+    def drive(vm, rel, rcpt, staged=(), overlap=(), land=False, cwd=None):
         notes, blocks = [], []
+        # land=None leaves the real land_running in place (the lock-file cases).
+        land_patch = wl_checks.land_running if land is None else stub(land)
 
         def queue(_wl, _sid, _state, _key, text, _prio, **_kw):
             notes.append(text)
@@ -61,7 +63,7 @@ def worktree_check_cases():
             mock.patch.object(wl_worktrees, "report_lines", stub("")),
             mock.patch.object(wl_worktrees, "unlanded_lines", stub("lease1")),
             mock.patch.object(wl_checks, "vm_check_running", stub(vm)),
-            mock.patch.object(wl_checks, "land_running", stub(land)),
+            mock.patch.object(wl_checks, "land_running", land_patch),
             mock.patch.object(wl_checks, "drill_running", stub(False)),
             mock.patch.object(wl_checks, "release_local_running", stub(rel)),
             mock.patch.object(wl_checks, "green_receipt_on_unpushed_head", stub(rcpt)),
@@ -75,7 +77,7 @@ def worktree_check_cases():
                 {},
                 types.SimpleNamespace(items={}),
                 None,
-                {"cwd": os.getcwd()},
+                {"cwd": cwd or os.getcwd()},
                 block,
             )
         return notes, blocks
@@ -121,6 +123,36 @@ def worktree_check_cases():
     check("the staged hold outranks the unpushed receipt", notes, [staged_note])
     notes, blocks = drive(True, False, False, staged=["a.txt"])
     check("vm:check outranks the staged hold", notes, [M.N_WORKTREE_VMCHECK % "lease1"])
+    land_lock_cases(drive)
+
+
+def land_lock_cases(drive):
+    """The land lock file of the checkout (a REAL one in a temp git dir, `land_running` unmocked): a live holder pid keeps the unlanded-lease check silent, a dead pid or no lock and no land process blocks."""
+    import subprocess
+    from unittest import mock
+
+    import worklist_messages as M
+
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = os.path.join(tmp, "repo")
+        os.makedirs(repo)
+        subprocess.run(["git", "init", "-q", repo], check=True)
+        with mock.patch.dict(os.environ, {"CLAUDE_PROJECT_DIR": repo}):
+            lock = os.path.join(repo, ".git", "rediacc-land.lock")
+            child = subprocess.Popen(["true"])
+            child.wait()
+            with open(lock, "w") as f:
+                f.write("%d lease-x\n" % os.getpid())
+            notes, blocks = drive(False, False, False, land=None, cwd=repo)
+            check("a lock naming a live pid keeps the check silent", blocks, [])
+            check("...and reports the landing note", notes, [M.N_WORKTREE_LANDING % "lease1"])
+            with open(lock, "w") as f:
+                f.write("%d lease-x\n" % child.pid)
+            notes, blocks = drive(False, False, False, land=None, cwd=repo)
+            check("a lock naming a dead pid blocks", blocks, ["worktree-unlanded"])
+            os.unlink(lock)
+            notes, blocks = drive(False, False, False, land=None, cwd=repo)
+            check("no lock and no land process blocks", blocks, ["worktree-unlanded"])
 
 
 # The child holds the lock the way vm_check.Lock.acquire does: an exclusive flock, then the payload written at offset 0. It prints "held" once the payload is on disk and sleeps until killed. Its file name ends in drills/vm_check.py, so wl_checks.argv_runs reads it as a vm:check run.
