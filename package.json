@@ -143,6 +143,7 @@
     "check:ci-sentence-wrapping": "tsx scripts/gates/check-sentence-wrapping.ts --selftest && tsx scripts/gates/check-sentence-wrapping.ts",
     "check:ci-docs-thumb-coverage": "tsx scripts/gates/check-docs-thumb-coverage.ts --selftest && tsx scripts/gates/check-docs-thumb-coverage.ts",
     "check:ci-docs-frontmatter": "tsx scripts/gates/check-docs-frontmatter.ts --selftest && tsx scripts/gates/check-docs-frontmatter.ts",
+    "docs:proof": "tsx scripts/docs-proof/cli.ts",
     "check:ci-docs-proofs": "tsx scripts/gates/check-docs-proofs.ts --selftest && tsx scripts/gates/check-docs-proofs.ts",
     "check:ci-docs-copy-units": "tsx scripts/gates/check-docs-copy-units.ts --selftest && tsx scripts/gates/check-docs-copy-units.ts",
     "check:ci-docs-browse-invariants": "tsx scripts/gates/check-docs-browse-invariants.ts --selftest && tsx scripts/gates/check-docs-browse-invariants.ts",
