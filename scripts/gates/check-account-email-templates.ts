@@ -42,6 +42,8 @@ const TEMPLATE_FILES = [
   'unattended.ts',
   // Added 2026-12-02 (PLAN-pricing-free-professional FP3): the free Professional expiry, audit and Community notice mails.
   'eligibility.ts',
+  // Added 2026-12-03 (PLAN-identity-sso F12 follow-up): the ownership transfer code, pending, cancel and completion mails.
+  'identity-transfer.ts',
 ];
 
 /** The CLDR plural categories `Intl.PluralRules` can select. */
