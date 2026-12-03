@@ -15,9 +15,9 @@
 - Q10 feedback flow (ASKED:2026-12-03T10:05Z): one collapsed grey chip ("Feedback interview started") that expands to show the exact instruction, then the assistant's question cards.
 - Q10b error offer (same answer): errors (failed runs, page crashes) trigger the bottom-right feedback card, rate-limited (once per error type per session, Not now / Don't ask again), but only for software bugs: a precheck first separates bugs from connection or environment errors (how the precheck runs is asked separately, since customer AI tokens are never spent without consent).
 - Q11 missing tool (same answer): a read-only "describe command" tool serving the CLI contract's --help text, and the assistant states a missing capability in its first sentence.
-- Q12 credits tile (same answer): "Using your own provider", with no request link, when the org is not on credits.
+- Q12 credits tile (same answer): `Using your own provider`, with no request link, when the org is not on credits.
 - Q10c bug precheck (ASKED:2026-12-03T10:08Z): a fixed classifier over the error code catalog decides first (network, timeout, auth, quota are not bugs; internal, contract mismatch, unhandled exception are); only an unknown code gets a small model call on Rediacc's own credits, never the customer's provider.
-- Q13 Settings (same answer): keep the modal; two labelled groups, "Your account" and "Organization".
+- Q13 Settings (same answer): keep the modal; two labelled groups, `Your account` and "Organization".
 - Q14 Language (same answer): the user menu switch plus one Settings tab with a heading and docs link; the duplicate mention is removed.
 - Q15 labels: operator recalls earlier naming rulings; check the history, then ask again.
 - Q15 labels (ASKED:2026-12-03T10:12Z): "Notifications" in the menu and as the page title (retires the 2026-11-19 "Communication preferences"); every page title equals the menu label that opens it ("Account", "Usage"), kept by a gate check.

@@ -1,4 +1,4 @@
-I read the code for each Part D item and did not run the app, so anything that needs a live run is marked CANNOT VERIFY. All paths below are under `private/account/web/src/` unless noted. No existing plan box covers any of these items. The only open boxes in the console and chat plans are the `LP-bench` and `CL-L1` live-proof steps and `IA9`, none of which touch these defects. The dock-prompt plan boxes DP1–DP11 are all ticked, which is why some popup behaviour already exists.
+The analyst read the code for each Part D item and did not run the app, so anything that needs a live run is marked CANNOT VERIFY. All paths below are under `private/account/web/src/` unless noted. No existing plan box covers any of these items. The only open boxes in the console and chat plans are the `LP-bench` and `CL-L1` live-proof steps and `IA9`, none of which touch these defects. The dock-prompt plan boxes DP1–DP11 are all ticked, which is why some popup behaviour already exists.
 
 ## Items
 
@@ -28,14 +28,14 @@ I read the code for each Part D item and did not run the app, so anything that n
 | Expanded run output is raw JSON; no "Run fix" | CONFIRMED | `RunBlock.tsx` `TailBody` prints the decrypted tail in a `<pre>`. Nothing parses `errors[].message` or offers a fix. | G2 |
 | `ai_turn` green check inside a failed run | CONFIRMED | `components/console/StepTimeline.tsx:97-112` `storedSteps` sets `done: true` for every stored step. `ai_turn` is a timing leg of an AI-originated call (`packages/cli/src/services/serve/request-timing.ts:88`). It has a label, `stepLabelAiTurn`. | G2 |
 | Run duration 0s versus a 4,868 ms step | CANNOT VERIFY | `RunBlock.tsx:49-52` formats `endedAt - startedAt` in whole seconds. Compare the stored `startedAt` and `endedAt` of that run on bench. | G2 |
-| Job page view creates sessions and bumps the config version | CANNOT VERIFY | The exec session is cached only in memory per tab (`api/executor-session.ts`, `providers/ConfigSessionProvider.tsx:769`). Every full page load or new tab opens and grants a session, which logs `config.executor.session_granted` (`private/account/src/services/config.service.ts:3974`) and re-writes the grant row. "Active sessions" on the Activity page comes from the session list API, and I did not trace what it counts. On bench, count the 191 by type and compare the config version before and after a bare page load. | G1 |
+| Job page view creates sessions and bumps the config version | CANNOT VERIFY | The exec session is cached only in memory per tab (`api/executor-session.ts`, `providers/ConfigSessionProvider.tsx:769`). Every full page load or new tab opens and grants a session, which logs `config.executor.session_granted` (`private/account/src/services/config.service.ts:3974`) and re-writes the grant row. "Active sessions" on the Activity page comes from the session list API, and what it counts was not traced. On bench, count the 191 by type and compare the config version before and after a bare page load. | G1 |
 
 **Chat**
 
 | Item | Status | Evidence | Cause |
 |---|---|---|---|
 | Feedback prompt shown as a user message | CONFIRMED | `components/ai/chat/ConversationView.tsx:339` calls `send(tf('share.prompt', …))`, which sends it as an ordinary user turn. The text is `aiFeedback.json:59`. | G3 |
-| Assistant does not say it has no tool for `advisory`; no `--help` | CONFIRMED (likely) | Tools are generated from the registry (`packages/cli/src/services/ai/tools.ts:~181-530`). I found no help or list tool and no capability-gap prompt. Verify by asking the chat about `advisory` on bench. | G3 |
+| Assistant does not say it has no tool for `advisory`; no `--help` | CONFIRMED (likely) | Tools are generated from the registry (`packages/cli/src/services/ai/tools.ts:~181-530`). No help or list tool was found and no capability-gap prompt. Verify by asking the chat about `advisory` on bench. | G3 |
 | Bars in "Used in this session" have no legend or tooltip | CONFIRMED | `components/console/StepBreakdown.tsx:~215-262` has one `aria-label` on the whole bar. Segments carry only `data-step`, with no `title`. | G2 |
 | "Recent conversations" duplicates the sidebar Recents | CONFIRMED | `components/ai/chat/ChatEmptyState.tsx:74` and `components/sidebar/SidebarChats.tsx:80`. | G3 |
 
@@ -50,14 +50,14 @@ I read the code for each Part D item and did not run the app, so anything that n
 | Item | Status | Evidence | Cause |
 |---|---|---|---|
 | Personal and organization settings mixed | CONFIRMED | `lib/nav-config.ts:246-290` groups the tabs with separators only (`SettingsShell.tsx:~13`) and no headings. Members, Language and Notifications are lumped together. | G7 |
-| Language in 3 places | CONFIRMED | `sidebar/NavUser.tsx:6,27` (user menu), `settings/LanguageSettings.tsx`, and "Your preferences" (`i18n/locales/en/ops.json:9`). I did not open the third component. | G7 |
+| Language in 3 places | CONFIRMED | `sidebar/NavUser.tsx:6,27` (user menu), `settings/LanguageSettings.tsx`, and the `Your preferences` card (`i18n/locales/en/ops.json:9`). The third component was not opened. | G7 |
 | Nav label differs from page title | CONFIRMED | `settings.json:58` "Communications" against nav "Notifications". `settings.json:16` "Account Settings" against nav "Account". "Overview" against "Usage" (`nav-config.ts:249`, `nav.json:29`). | G7 |
 | Account page about 1.5k words in one scroll | CANNOT VERIFY | `pages/Settings.tsx` is 663 lines. A word count and the rendered length need the page open. | G7 |
 | Raw event codes shown | CONFIRMED | `pages/Settings.tsx:254-256` prints `items[0].title`. `pages/ConfigStorage.tsx:277` has `rowLabel={(event) => event.type}`. | G7 |
 | URL does not change between sections | ALREADY FIXED | `components/settings/use-settings.ts:1-8` and `SettingsDialog.tsx` link tabs as `#settings/<slug>`. Each tab already deep-links by hash. The operator probably saw only the path stay the same. | n/a |
 | Email shown twice with no name | CONFIRMED | `sidebar/NavUser.tsx:77-79` sets `displayName = name \|\| email`, and line 117 prints `{email}` again. | G7 |
 | Close × overlaps "Open as full page" | CONFIRMED (likely, from geometry) | The dialog close button is `absolute top-4 right-4` (`ui/dialog.tsx:54`). The full-page link is `justify-end` at the top of the pane (`SettingsShell.tsx:124-133`). | G7 |
-| Language section has no heading or docs link | CONFIRMED (likely) | `LanguageSettings.tsx` is 61 lines. I did not check for a heading in it. | G7 |
+| Language section has no heading or docs link | CONFIRMED (likely) | `LanguageSettings.tsx` is 61 lines. A heading in it was not checked. | G7 |
 
 ## Shared root causes
 
@@ -85,7 +85,7 @@ I read the code for each Part D item and did not run the app, so anything that n
 4. **What should "Retry" be called?**
    - (a) "Reload" for the re-read, plus a separate "Run again" with a confirmation. This is the recommended default.
    - (b) Only "Reload", and no re-run from this page.
-5. **Does the Runs drawer close when I open a job?**
+5. **Does the Runs drawer close when a job is opened?**
    - (a) Yes, it closes on navigation. This is the recommended default.
    - (b) It stays open but moves aside.
 6. **What does the suggestion popup do?**
@@ -107,13 +107,13 @@ I read the code for each Part D item and did not run the app, so anything that n
     - (a) Add a read-only "list or describe command" tool and have the assistant state a missing capability in its first sentence. This is the recommended default.
     - (b) Only the first-sentence statement.
 12. **What does the Inventory AI-credits tile show when the org uses its own provider?**
-    - (a) "Using your own provider", with no request link. This is the recommended default.
+    - (a) `Using your own provider`, with no request link. This is the recommended default.
     - (b) Hide the tile.
 13. **Is Settings a modal or a page?**
-    - (a) Keep the modal and add two labelled groups, "Your account" and "Organization". This is the recommended default.
+    - (a) Keep the modal and add two labelled groups, `Your account` and "Organization". This is the recommended default.
     - (b) Move to a full page with a left menu. The modal already has a full-page link, so this is cheap.
 14. **Where does Language live?**
-    - (a) Only in the user menu, plus one Settings tab with a heading. Remove it from "Your preferences". This is the recommended default.
+    - (a) Only in the user menu, plus one Settings tab with a heading. Remove it from `Your preferences`. This is the recommended default.
     - (b) Only in Settings.
 15. **How are nav labels and page titles aligned?**
     - (a) Use the nav label as the page title ("Notifications", "Usage", "Account"). This is the recommended default.
