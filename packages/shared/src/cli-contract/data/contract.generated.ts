@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '2c95d1f4ee355912';
+export const CLI_CONTRACT_VERSION = 'b69b1e6c6ca6fde5';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "2c95d1f4ee355912",
+  "version": "b69b1e6c6ca6fde5",
   "languages": [
     "ar",
     "de",
@@ -3398,7 +3398,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.cluster.create.embeddedRegistryOption",
-          "label": "Enable the k3s embedded (Spegel) registry so nodes pull images from each other"
+          "label": "Enable the k3s embedded (Spegel) registry on the control plane"
         },
         {
           "flags": "--debug",

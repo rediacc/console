@@ -1,5 +1,5 @@
 {
-  "version": "2c95d1f4ee355912",
+  "version": "b69b1e6c6ca6fde5",
   "languages": [
     "ar",
     "de",
@@ -3390,7 +3390,7 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.cluster.create.embeddedRegistryOption",
-          "label": "Enable the k3s embedded (Spegel) registry so nodes pull images from each other"
+          "label": "Enable the k3s embedded (Spegel) registry on the control plane"
         },
         {
           "flags": "--debug",

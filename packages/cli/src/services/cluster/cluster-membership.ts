@@ -43,7 +43,7 @@ function serverUrl(ip: string): string {
 }
 
 /** The first control-plane (k3s server / hyperconverged) member of a cluster. */
-function controlMember(clusterName: string, cluster: ClusterConfig): { name: string } {
+export function controlMember(clusterName: string, cluster: ClusterConfig): { name: string } {
   if (cluster.controlNode) return { name: cluster.controlNode };
   const pool = cluster.pools.find((p) => p.role === 'k8s-server' || p.role === 'hyperconverged');
   if (!pool) {

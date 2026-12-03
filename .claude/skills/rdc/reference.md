@@ -839,7 +839,7 @@ Declare and provision a cluster: machines, Ceph pools, and Kubernetes. Pass --pr
 - `--control-ds-size <size>`: Anchor control datastore size (default 10G)
 - `--control-ds-backend <backend>`: Anchor control datastore backend: local | ceph (default: ceph if the cluster has ceph, else local)
 - `--control-ds-pool <pool>`: Ceph rbd pool for the anchor control datastore (ceph backend)
-- `--embedded-registry`: Enable the k3s embedded (Spegel) registry so nodes pull images from each other
+- `--embedded-registry`: Enable the k3s embedded (Spegel) registry on the control plane
 - `--debug`: Enable debug output
 
 > agent: BLOCKED | MCP excluded: Provisions cloud/VM infrastructure, not an agent operation

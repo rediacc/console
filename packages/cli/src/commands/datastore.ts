@@ -15,6 +15,7 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { enableCsiOnWorker, needsWorkerCsi } from '../services/cluster/csi-worker-enable.js';
 import {
   assertCreatableName,
   at,
@@ -527,12 +528,16 @@ function registerAttach(datastore: Command): void {
             return;
           }
 
+          // A cluster datastore on a non-control node has no admin kubeconfig to deploy CSI from; the CLI runs the CSR hops after the attach (W4).
+          const csiByClient =
+            record.cluster !== undefined && (await needsWorkerCsi(record.cluster, options.to));
           const outcome = await dispatchAsJob(
             'datastore attach',
             'datastore_attach',
             options.to,
             {
               name: ref,
+              ...(csiByClient && { csi_by_client: true }),
               ...(options.writes && { writes: options.writes }),
               ...(options.cowSize && { cow_size: options.cowSize }),
               ...(options.force && { force: true }),
@@ -555,6 +560,15 @@ function registerAttach(datastore: Command): void {
           outputService.success(
             t('commands.datastore.attach.attached', { ref, machine: options.to })
           );
+          if (csiByClient && record.cluster) {
+            // Warn-and-succeed: a failed hop names its step and leaves the attach in place.
+            await enableCsiOnWorker({
+              datastore: ref,
+              cluster: record.cluster,
+              machine: options.to,
+              debug: options.debug,
+            });
+          }
         } catch (error) {
           handleError(error);
         }

@@ -41,7 +41,7 @@
         "declared": "Declared cluster \"{{name}}\"",
         "declareOnlyOption": "Record the cluster in config without provisioning it",
         "dockerRegistryOption": "KVM: in-VM Docker registry endpoint for this cluster",
-        "embeddedRegistryOption": "Enable the k3s embedded (Spegel) registry so nodes pull images from each other",
+        "embeddedRegistryOption": "Enable the k3s embedded (Spegel) registry on the control plane",
         "netBaseOption": "KVM: network prefix, the first three octets (e.g. 192.168.112)",
         "netNameOption": "KVM: libvirt network for this cluster (e.g. renet12)",
         "netOffsetOption": "KVM: offset added to each VM id when deriving its address",
@@ -1036,6 +1036,8 @@
         "noAutoOption": "Do not re-attach this datastore automatically on boot",
         "forceOption": "Fence a stale holder that did not give the datastore up cleanly",
         "attached": "Datastore \"{{ref}}\" is attached to {{machine}}.",
+        "csiWorkerEnabled": "CSI is enabled for \"{{ref}}\" on {{machine}}.",
+        "csiWorkerStepFailed": "Datastore \"{{ref}}\" is attached to {{machine}}, but enabling CSI failed at {{step}}: {{error}}. Dynamic PVCs on it stay Pending until the step succeeds.",
         "noop": "Datastore \"{{ref}}\" is already attached to {{machine}} the same way. Nothing to do.",
         "relocating": "Moving \"{{ref}}\" from {{from}} to {{to}} (it detaches from {{from}} first)...",
         "examples": {
