@@ -217,7 +217,7 @@ check(
   );
   check(
     'cache: the cached verdict is still returned',
-    r2.results[0]?.status === 'edit' && r2.results[0]?.cached === true
+    r2.results[0]?.status === 'edit' && r2.results[0].cached === true
   );
   const s3 = stub(edit());
   const other = { ...stale('A'), newHash: 'e'.repeat(12) };

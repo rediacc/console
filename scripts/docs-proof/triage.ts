@@ -33,7 +33,9 @@ export interface Verdict {
   proposal?: string;
 }
 
-export type TriageCache = Record<string, Verdict>;
+export interface TriageCache {
+  [key: string]: Verdict;
+}
 export type Model = (prompt: string) => Promise<string>;
 
 export type TriageStatus = 'approved' | 'edit' | 'malformed' | 'error';
