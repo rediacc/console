@@ -1,0 +1,406 @@
+/**
+ * Leaf-level 3-way merge of config documents (PLAN-config-change-awareness.md D1).
+ *
+ * A conflict's `undefined` side means "absent": the key does not exist on that side.
+ */
+
+import { describe, expect, it } from 'vitest';
+import { CONFIG_KEYED_LISTS, merge3, resolve } from '../merge3.js';
+
+const machine = (host: string, extra: Record<string, unknown> = {}) => ({
+  ip: host,
+  user: 'root',
+  port: 22,
+  ...extra,
+});
+
+const doc = (machines: Record<string, unknown>, rest: Record<string, unknown> = {}) => ({
+  schemaVersion: 3,
+  resources: { machines },
+  ...rest,
+});
+
+describe('merge3: leaves', () => {
+  it('keeps disjoint leaf edits of one machine from both sides', () => {
+    const base = doc({ m1: machine('10.0.0.1') });
+    const local = doc({ m1: machine('10.0.0.2') });
+    const remote = doc({ m1: machine('10.0.0.1', { port: 2222 }) });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(doc({ m1: machine('10.0.0.2', { port: 2222 }) }));
+  });
+
+  it('reports the same leaf changed two ways as one conflict holding the remote value', () => {
+    const base = doc({ m1: machine('10.0.0.1') });
+    const local = doc({ m1: machine('10.0.0.2') });
+    const remote = doc({ m1: machine('10.0.0.3') });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([
+      {
+        pointer: '/resources/machines/m1/ip',
+        base: '10.0.0.1',
+        local: '10.0.0.2',
+        remote: '10.0.0.3',
+      },
+    ]);
+    expect(merged).toEqual(remote);
+  });
+
+  it('takes either side when both made the same change', () => {
+    const base = doc({ m1: machine('10.0.0.1') });
+    const both = doc({ m1: machine('10.0.0.9') });
+    const { merged, conflicts } = merge3(base, structuredClone(both), structuredClone(both));
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(both);
+  });
+
+  it('escapes pointer segments per RFC 6901', () => {
+    const base = { a: { 'x/y~z': 1 } };
+    const { conflicts } = merge3(base, { a: { 'x/y~z': 2 } }, { a: { 'x/y~z': 3 } });
+    expect(conflicts.map((c) => c.pointer)).toEqual(['/a/x~1y~0z']);
+  });
+
+  it('does not mutate its inputs', () => {
+    const base = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+    const local = doc({ m1: machine('10.0.0.2') });
+    const remote = doc({
+      m1: machine('10.0.0.1'),
+      m2: machine('10.0.0.5'),
+      m3: machine('10.0.0.7'),
+    });
+    const snapshot = JSON.stringify([base, local, remote]);
+    const { merged } = merge3(base, local, remote);
+    (merged as { resources: { machines: Record<string, unknown> } }).resources.machines.m9 = 1;
+    expect(JSON.stringify([base, local, remote])).toBe(snapshot);
+  });
+});
+
+describe('merge3: deletions', () => {
+  it('deletes a key deleted on one side and unchanged on the other (local deletes)', () => {
+    const base = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+    const local = doc({ m1: machine('10.0.0.1') });
+    const remote = doc({ m1: machine('10.0.0.1', { port: 2222 }), m2: machine('10.0.0.5') });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(doc({ m1: machine('10.0.0.1', { port: 2222 }) }));
+  });
+
+  it('deletes a key deleted on one side and unchanged on the other (remote deletes)', () => {
+    const base = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+    const local = doc({ m1: machine('10.0.0.2'), m2: machine('10.0.0.5') });
+    const remote = doc({ m1: machine('10.0.0.1') });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(doc({ m1: machine('10.0.0.2') }));
+  });
+
+  it('makes a leaf deleted on one side and changed on the other a conflict', () => {
+    const base = doc({ m1: machine('10.0.0.1', { label: 'a' }) });
+    const local = doc({ m1: machine('10.0.0.1') });
+    const remote = doc({ m1: machine('10.0.0.1', { label: 'b' }) });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([
+      { pointer: '/resources/machines/m1/label', base: 'a', local: undefined, remote: 'b' },
+    ]);
+    expect(merged).toEqual(remote);
+  });
+
+  it('makes a leaf changed locally and deleted remotely a conflict whose merged value is absent', () => {
+    const base = doc({ m1: machine('10.0.0.1', { label: 'a' }) });
+    const local = doc({ m1: machine('10.0.0.1', { label: 'b' }) });
+    const remote = doc({ m1: machine('10.0.0.1') });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([
+      { pointer: '/resources/machines/m1/label', base: 'a', local: 'b', remote: undefined },
+    ]);
+    expect(merged).toEqual(remote);
+    expect(Object.hasOwn((merged as typeof remote).resources.machines.m1, 'label')).toBe(false);
+  });
+
+  it('makes a subtree deleted on one side with an inner leaf changed on the other ONE conflict at the subtree', () => {
+    const base = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+    const local = doc({ m2: machine('10.0.0.5') });
+    const remote = doc({
+      m1: machine('10.0.0.1', { port: 2222, label: 'x' }),
+      m2: machine('10.0.0.5'),
+    });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toHaveLength(1);
+    expect(conflicts[0]).toEqual({
+      pointer: '/resources/machines/m1',
+      base: machine('10.0.0.1'),
+      local: undefined,
+      remote: machine('10.0.0.1', { port: 2222, label: 'x' }),
+    });
+    expect(merged).toEqual(remote);
+  });
+
+  it('makes a remote subtree deletion against a local inner change ONE conflict, never half a subtree', () => {
+    const base = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+    const local = doc({ m1: machine('10.0.0.2'), m2: machine('10.0.0.5') });
+    const remote = doc({ m2: machine('10.0.0.5') });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts.map((c) => c.pointer)).toEqual(['/resources/machines/m1']);
+    expect(conflicts[0]?.remote).toBeUndefined();
+    expect(merged).toEqual(remote);
+  });
+
+  it('deletes a key deleted on both sides', () => {
+    const base = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+    const local = doc({ m1: machine('10.0.0.2') });
+    const remote = doc({ m1: machine('10.0.0.1', { port: 2222 }) });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(doc({ m1: machine('10.0.0.2', { port: 2222 }) }));
+  });
+
+  it('keeps one copy of a key added on both sides with equal values', () => {
+    const base = doc({ m1: machine('10.0.0.1') });
+    const local = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+    const remote = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(remote);
+  });
+
+  it('makes a leaf added on both sides with unequal values a conflict', () => {
+    const base = doc({ m1: machine('10.0.0.1') });
+    const local = doc({ m1: machine('10.0.0.1', { label: 'mine' }) });
+    const remote = doc({ m1: machine('10.0.0.1', { label: 'theirs' }) });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([
+      { pointer: '/resources/machines/m1/label', base: undefined, local: 'mine', remote: 'theirs' },
+    ]);
+    expect(merged).toEqual(remote);
+  });
+
+  it('merges a record added on both sides leaf by leaf, a conflict only where the leaves differ', () => {
+    const base = doc({});
+    const local = doc({ m2: machine('10.0.0.5', { label: 'mine' }) });
+    const remote = doc({ m2: machine('10.0.0.5', { label: 'theirs' }) });
+
+    const { conflicts } = merge3(base, local, remote);
+
+    expect(conflicts.map((c) => c.pointer)).toEqual(['/resources/machines/m2/label']);
+  });
+
+  it('keeps an emptied section as {} when the deletions came from both sides', () => {
+    const base = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+    const local = doc({ m2: machine('10.0.0.5') });
+    const remote = doc({ m1: machine('10.0.0.1') });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(doc({}));
+    expect((merged as ReturnType<typeof doc>).resources.machines).toEqual({});
+  });
+
+  it('keeps an emptied section as {} when one side emptied it', () => {
+    const base = doc({ m1: machine('10.0.0.1') });
+    const local = doc({});
+    const remote = doc({ m1: machine('10.0.0.1') }, { renetPath: '/x' });
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(doc({}, { renetPath: '/x' }));
+  });
+});
+
+describe('merge3: arrays', () => {
+  const archived = (guid: string, deletedAt: string) => ({
+    name: `r-${guid}`,
+    tag: 'latest',
+    repositoryGuid: guid,
+    deletedAt,
+  });
+  const withArchive = (list: unknown[]) => ({ resources: { deletedRepositories: list } });
+
+  it('keeps both appends of the keyed archive list and drops a removal', () => {
+    const a = archived('g-a', '2026-01-01');
+    const b = archived('g-b', '2026-01-02');
+    const c = archived('g-c', '2026-01-03');
+    const d = archived('g-d', '2026-01-04');
+    const base = withArchive([a, b]);
+    const local = withArchive([b, c]); // removed a, appended c
+    const remote = withArchive([a, b, d]); // appended d
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(withArchive([b, d, c]));
+  });
+
+  it('drops a removal made remotely and keeps one copy of an entry both appended', () => {
+    const a = archived('g-a', '2026-01-01');
+    const b = archived('g-b', '2026-01-02');
+    const c = archived('g-c', '2026-01-03');
+    const base = withArchive([a, b]);
+    const local = withArchive([a, b, c]);
+    const remote = withArchive([b, c]);
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(withArchive([b, c]));
+  });
+
+  it('identifies an archive entry by its GUID and deletion time', () => {
+    const first = archived('g-a', '2026-01-01');
+    const again = archived('g-a', '2026-02-01');
+    const { merged } = merge3(withArchive([]), withArchive([first]), withArchive([again]));
+    expect(merged).toEqual(withArchive([again, first]));
+  });
+
+  it('creates the keyed list when only one side has it', () => {
+    const a = archived('g-a', '2026-01-01');
+    const { merged, conflicts } = merge3({ resources: {} }, withArchive([a]), { resources: {} });
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(withArchive([a]));
+  });
+
+  it('registers the archive list as the config schema keyed list', () => {
+    expect(Object.keys(CONFIG_KEYED_LISTS)).toEqual(['/resources/deletedRepositories']);
+  });
+
+  it('treats an array of objects as one atomic leaf', () => {
+    const pools = (a: number, b: number) => ({
+      resources: {
+        clusters: {
+          c1: {
+            pools: [
+              { name: 'p1', size: a },
+              { name: 'p2', size: b },
+            ],
+          },
+        },
+      },
+    });
+    const base = pools(1, 1);
+    const local = pools(2, 1);
+    const remote = pools(1, 2);
+
+    const { merged, conflicts } = merge3(base, local, remote);
+
+    expect(conflicts).toEqual([
+      {
+        pointer: '/resources/clusters/c1/pools',
+        base: base.resources.clusters.c1.pools,
+        local: local.resources.clusters.c1.pools,
+        remote: remote.resources.clusters.c1.pools,
+      },
+    ]);
+    expect(merged).toEqual(remote);
+  });
+
+  it('takes a changed array from the only side that changed it', () => {
+    const ports = (p: number[]) => ({ m: { tcpPorts: p } });
+    const { merged, conflicts } = merge3(ports([1]), ports([1]), ports([1, 2]));
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual(ports([1, 2]));
+  });
+
+  it('uses caller-supplied keyed lists, with * matching any segment', () => {
+    const base = { teams: { t1: { members: [{ id: 1 }] } } };
+    const local = { teams: { t1: { members: [{ id: 1 }, { id: 2 }] } } };
+    const remote = { teams: { t1: { members: [{ id: 1 }, { id: 3 }] } } };
+    const { merged, conflicts } = merge3(base, local, remote, {
+      keyedLists: { '/teams/*/members': (e) => String((e as { id: number }).id) },
+    });
+    expect(conflicts).toEqual([]);
+    expect(merged).toEqual({ teams: { t1: { members: [{ id: 1 }, { id: 3 }, { id: 2 }] } } });
+  });
+});
+
+describe('resolve', () => {
+  it('applies keep-local and keep-remote per pointer', () => {
+    const base = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+    const local = doc({ m1: machine('10.0.0.2'), m2: machine('10.0.0.6') });
+    const remote = doc({ m1: machine('10.0.0.3'), m2: machine('10.0.0.7') });
+    const result = merge3(base, local, remote);
+    expect(result.conflicts).toHaveLength(2);
+
+    const resolved = resolve(result, {
+      '/resources/machines/m1/ip': 'local',
+      '/resources/machines/m2/ip': 'remote',
+    });
+
+    expect(resolved).toEqual(doc({ m1: machine('10.0.0.2'), m2: machine('10.0.0.7') }));
+  });
+
+  it('applies keep-local where local is absent: the subtree is deleted', () => {
+    const base = doc({ m1: machine('10.0.0.1'), m2: machine('10.0.0.5') });
+    const local = doc({ m2: machine('10.0.0.5') });
+    const remote = doc({ m1: machine('10.0.0.1', { port: 2222 }), m2: machine('10.0.0.5') });
+    const result = merge3(base, local, remote);
+
+    const resolved = resolve(result, { '/resources/machines/m1': 'local' });
+
+    expect(resolved).toEqual(doc({ m2: machine('10.0.0.5') }));
+    expect(Object.hasOwn((resolved as typeof local).resources.machines, 'm1')).toBe(false);
+  });
+
+  it('applies keep-local where remote is absent: the local leaf comes back', () => {
+    const base = doc({ m1: machine('10.0.0.1', { label: 'a' }) });
+    const local = doc({ m1: machine('10.0.0.1', { label: 'b' }) });
+    const remote = doc({ m1: machine('10.0.0.1') });
+    const result = merge3(base, local, remote);
+
+    expect(resolve(result, { '/resources/machines/m1/label': 'local' })).toEqual(local);
+  });
+
+  it('applies keep-remote where remote is absent: the leaf stays deleted', () => {
+    const base = doc({ m1: machine('10.0.0.1', { label: 'a' }) });
+    const local = doc({ m1: machine('10.0.0.1', { label: 'b' }) });
+    const remote = doc({ m1: machine('10.0.0.1') });
+    const result = merge3(base, local, remote);
+
+    expect(resolve(result, { '/resources/machines/m1/label': 'remote' })).toEqual(remote);
+  });
+
+  it('keeps the remote value for a conflict with no choice, and does not mutate the result', () => {
+    const base = doc({ m1: machine('10.0.0.1') });
+    const local = doc({ m1: machine('10.0.0.2') });
+    const remote = doc({ m1: machine('10.0.0.3') });
+    const result = merge3(base, local, remote);
+    const before = JSON.stringify(result.merged);
+
+    expect(resolve(result, {})).toEqual(remote);
+    resolve(result, { '/resources/machines/m1/ip': 'local' });
+    expect(JSON.stringify(result.merged)).toBe(before);
+  });
+
+  it('refuses a choice for a pointer that is not a conflict', () => {
+    const result = merge3({ a: 1 }, { a: 2 }, { a: 3 });
+    expect(() => resolve(result, { '/b': 'local' })).toThrow(/not a conflict/);
+  });
+
+  it('resolves a whole-document conflict at the root pointer', () => {
+    const result = merge3(1, 2, 3);
+    expect(result.conflicts.map((c) => c.pointer)).toEqual(['']);
+    expect(resolve(result, { '': 'local' })).toBe(2);
+  });
+});

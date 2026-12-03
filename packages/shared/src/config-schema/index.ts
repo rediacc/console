@@ -15,6 +15,7 @@
  */
 
 export * from './coverage.js';
+export * from './merge3.js';
 export * from './migrations/index.js';
 export * from './normalize.js';
 export * from './payload.js';
