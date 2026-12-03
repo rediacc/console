@@ -157,6 +157,21 @@ try {
   }).de;
   if (proseHref.refused.map((r) => r.key).join() !== 'p.methodologyHref')
     fail('an English sentence under methodologyHref was stamped');
+  // 7626d411.2: a capitalised English word after a slash is prose, not a path; a real slug still passes.
+  const wordHref = planStamps({
+    enValues: { 'p.methodologyHref': '/Methodology', 'p.other.methodologyHref': '/blog/x-y' },
+    enHashes: { 'p.methodologyHref': '4', 'p.other.methodologyHref': '5' },
+    localeValues: {
+      de: { 'p.methodologyHref': '/Methodology', 'p.other.methodologyHref': '/blog/x-y' },
+    },
+    ledger: { languages: {} },
+    prefixes: ['p'],
+    langs: ['de'],
+  }).de;
+  if (wordHref.refused.map((r) => r.key).join() !== 'p.methodologyHref')
+    fail('a slash-prefixed English word under methodologyHref was stamped');
+  if (wordHref.stamp.map(([k]) => k).join() !== 'p.other.methodologyHref')
+    fail('a lowercase slug path under methodologyHref was refused');
 
   // (6) control: the scope assertion must reject the pre-dot matcher `k.startsWith(p)`,
   // which treats `legalNotes.c` as under `legal`. Real planner first, then the mutant.

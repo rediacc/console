@@ -75,8 +75,8 @@ const placeholders = (s: string) => (s.match(PLACEHOLDER) ?? []).sort().join('\u
 /** A value byte-identical to English is acceptable only where translating it is wrong. */
 export function identicalAllowed(key: string, value: string): boolean {
   if (/\.(id|slug)$/.test(key)) return true; // anchors and URL slugs stay byte-identical
-  // A site path stays byte-identical, but only a value that is one: a sentence under the same key is prose.
-  if (/\.methodologyHref$/.test(key) && /^\/\S*$/.test(value)) return true;
+  // A site path stays byte-identical, but only a value that is one: a lowercase slug path (`/blog/x`), never a sentence or a capitalised word like `/Methodology`.
+  if (/\.methodologyHref$/.test(key) && /^\/[a-z0-9][a-z0-9\-/]*$/.test(value)) return true;
   return !/\p{L}/u.test(value); // numbers, symbols, punctuation only
 }
 

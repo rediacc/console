@@ -98,6 +98,8 @@ const attachParams = () =>
 let restoreJobDeps: () => void;
 beforeEach(() => {
   vi.clearAllMocks();
+  // clearAllMocks keeps implementations; a test that rejects the lookup must not leak it into the next one.
+  mockGetCluster.mockReset();
   restoreJobDeps = installJobDeps((options) => mockExecute(options));
   mockGetDatastore.mockResolvedValue({ name: 'tier1', cluster: 'prod' });
   mockListDatastoreState.mockResolvedValue({});
