@@ -196,6 +196,7 @@ def test_touching_an_excluded_path_leaves_the_key_unchanged(renet: pathlib.Path,
         "cmd/renet/gpu_keys/CDF6BA43.pub",
         "cmd/renet/gpu_keys/1940C73E.pub",
         "cmd/renet/gpu_keys/3A8B5622.pub",
+        "cmd/renet/command_templates.go",
         "pkg/infra/pkgset/pkgset.go",
         "pkg/infra/opsconfig/images.go",
         "pkg/infra/image/one_shot_builder.go",
@@ -216,6 +217,23 @@ def test_control_touching_an_included_path_changes_the_key(renet: pathlib.Path, 
     else:
         _append(path, "\n// touched by test_infra_vm_bake_key\n" if rel.endswith(".go") else "\n")
     assert _key(renet) != before
+
+
+def test_the_command_templates_setup_renders_are_classified_and_hashed(
+    renet: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """setup_command.go renders aptMirrorSedFormat and the Docker key and repo templates from command_templates.go onto the baked disk; leaving the file unclassified is a finding, and hashing it moves the key."""
+    cmd_files = vbk.PACKAGES["cmd/renet"]
+    assert isinstance(cmd_files, dict)
+    assert cmd_files["command_templates.go"] == vbk.HASH
+    assert vbk.findings(renet) == []
+    # CONTROL: the same tree with the file unclassified reds, naming the symbol and the file.
+    unclassified = {k: v for k, v in cmd_files.items() if k != "command_templates.go"}
+    monkeypatch.setitem(vbk.PACKAGES, "cmd/renet", unclassified)
+    problems = vbk.findings(renet)
+    assert any("aptMirrorSedFormat" in p and "command_templates.go" in p for p in problems), (
+        problems
+    )
 
 
 def test_the_bake_driver_is_a_key_source() -> None:

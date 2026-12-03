@@ -33,13 +33,9 @@ import { fileURLToPath } from 'node:url';
 import { evaluate, parse as momoaParse } from '@humanwhocodes/momoa';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { grantedCores } from './lease-client';
-import { cacheDirFor } from './typecheck-cache-dir';
+import { CACHE_DIR, cacheFile } from './typecheck-cache-dir';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-/**
- * tsbuildinfo files and stamps, one directory per checkout, OUTSIDE the repository: check:ci-gate-tree-writes counts even the gitignored .ci/cache as the shared tree, and a cache nothing else reads has no reason to sit beside the gates that read the tree.
- */
-export const CACHE_DIR = cacheDirFor(REPO_ROOT);
 
 const WORKERS_CLAUSE = 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.typecheck_workers';
 const WWW_CLAUSE = 'npm run typecheck --workspace packages/www';
@@ -66,11 +62,6 @@ export interface Plan {
 }
 
 export class PlanRefusal extends Error {}
-
-/** `packages/cli/tsconfig.test.json` -> `packages_cli_tsconfig.test.json.tsbuildinfo`. */
-export function cacheFile(config: string, dir: string = CACHE_DIR): string {
-  return path.join(dir, `${config.replace(/[^A-Za-z0-9_.-]/g, '_')}.tsbuildinfo`);
-}
 
 function checkStep(label: string, config: string, dir: string = CACHE_DIR): TscStep {
   return {

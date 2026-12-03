@@ -65,6 +65,8 @@ PACKAGES: dict[str, str | dict[str, str]] = {
         "literals.go": HASH,
         "system_commands.go": HASH,
         "ceph_root.go": HASH,
+        # The shell and URL templates setup_command.go renders onto the baked disk: aptMirrorSedFormat rewrites the apt sources, dockerGPGFetchScript and dockerGPGURLFormat fetch the Docker apt key, dockerRepoFileURLFormat names the dnf repo file. httpStatusFormat is only an error label but shares the file, so the file is hashed whole.
+        "command_templates.go": HASH,
         "pkg_install_procgroup_unix.go": HASH,
         # GPU driver installs are part of setup (--install-amd-driver, --install-nvidia-driver); hostRunner is the runner they use.
         "gpu_drivers.go": HASH,
