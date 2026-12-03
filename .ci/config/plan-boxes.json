@@ -1239,8 +1239,8 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 34,
-      "done": 0,
+      "open": 33,
+      "done": 1,
       "open_sigs": [
         "02f632d9",
         "14407533",
@@ -1272,12 +1272,13 @@
         "b87f30b7",
         "bc03f6f7",
         "be0488fd",
-        "c1fad1e9",
         "e51d21ee",
         "fcf4b32e",
         "ffca56de"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "c1fad1e9"
+      ]
     },
     "agent/plans/PLAN-config-sealed-local.md": {
       "status": "approved",
