@@ -40,6 +40,9 @@ describe('registry entries of the existing knobs (R2)', () => {
         // T1: the org-wide 2FA requirement of D4 and its grace, on org_security_settings
         'identity.twoFactorRequired',
         'identity.twoFactorGraceDays',
+        // S1: the portal session limits of D5, on org_security_settings
+        'session.idleMinutes',
+        'session.absoluteHours',
       ].sort(byText)
     );
     expect(getSecuritySetting('config.approvalWindowMaxMinutes')).toBeUndefined();

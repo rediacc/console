@@ -143,6 +143,33 @@ export const SECURITY_SETTINGS = [
     controls: { soc2: ['CC6.1'], iso27001: ['A.8.5'] },
   },
   {
+    // D5: minutes without a person present before a portal session ends; null (off) is the
+    // loosest, so Standard is unbounded and the column defaults to null.
+    key: 'session.idleMinutes',
+    class: 'session',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['session_idle_minutes'] },
+    apply: { mode: 'preset' },
+    direction: 'lower-stricter',
+    levels: { standard: null, hardened: 720, strict: 60 },
+    tightenBy: 'none',
+    weight: 10,
+    controls: { soc2: ['CC6.1'], iso27001: ['A.8.5'] },
+  },
+  {
+    // D5: hours after sign-in at which a portal session ends; null (off) is the loosest.
+    key: 'session.absoluteHours',
+    class: 'session',
+    scope: 'org',
+    storage: { table: 'org_security_settings', columns: ['session_absolute_hours'] },
+    apply: { mode: 'preset' },
+    direction: 'lower-stricter',
+    levels: { standard: null, hardened: 168, strict: 24 },
+    tightenBy: 'none',
+    weight: 10,
+    controls: { soc2: ['CC6.1'], iso27001: ['A.8.5'] },
+  },
+  {
     key: 'config.maxIdleLockMinutes',
     class: 'config',
     scope: 'store',
