@@ -17,7 +17,10 @@ The operator's rulings behind this command (2026-12-03, agent/plans/PLAN-ui-find
 
 The default is a general code-to-docs sync, focused by what changed since the last recorded sync:
 
-- With a recorded sync and no `full`: list the code paths changed since it, `git log --name-only --format= <lastSync.commit>..HEAD -- packages private/account private/renet | sort -u`, and map them to docs pages: a CLI command path to the pages that name it (`grep -l` over `packages/www/src/content/docs/en/`), a portal page to its `PAGE_DOCS` row in `private/account/web/src/lib/page-docs.ts`, a plan-limit or pricing change to every page that links the limits. Pages the mapping finds come first; the rest of the English pages follow in the same run only when the arguments say `full`.
+- With a recorded sync and no `full`: list the code paths changed since it in the console AND inside every submodule, because a console diff only shows a submodule as one gitlink line:
+  - console: `git log --name-only --format= <lastSync.commit>..HEAD -- packages workers scripts | sort -u`
+  - each submodule in `lastSync.submodules` (today `private/account`, `private/renet`, `private/elite`, `private/homebrew-tap`): `git -C <path> log --name-only --format= <recorded sha>..HEAD | sort -u`, prefixed with the submodule path. A submodule with no recorded sha (new since the last sync) is scanned whole. Renet changes (commands, flags, defaults, machine behaviour) map to the CLI and operations pages; account changes (routes, portal pages under `web/src/pages`, `PAGE_DOCS` rows in `web/src/lib/page-docs.ts`, emails, limits) map to the portal, account and licensing pages.
+  Map the changed paths to docs pages: a CLI command path to the pages that name it (`grep -l` over `packages/www/src/content/docs/en/`), a portal page to its `PAGE_DOCS` row, a plan-limit or pricing change to every page that links the limits. Pages the mapping finds come first; the rest of the English pages follow in the same run only when the arguments say `full`.
 - With `full`, no recorded sync, or a `since <ref>` the state file does not hold: every English page over 500 words (`wc -w`), largest first, `cli-application.md` excepted.
 - With a slug or topic: only those pages and their children.
 
@@ -58,7 +61,7 @@ Once every group has landed, one writer (same brief, `Owns` the English docs, th
 
 ### 6. Record the sync point
 
-When the English pages, the findings fixes, the cross-page pass and the translations have landed, update `.ci/config/docs-sync-state.json`: `lastSync` becomes `{commit: <HEAD sha>, at: <UTC>, scope: <general|full|topic list>, pages: <count>, findings: <count fixed>}`, and the previous `lastSync` moves to the front of `history`, with an `owed` list of any page or finding left for the next run. Commit it with the run's last commit. A run that stopped early still records what it finished, with the rest under `owed`, so the next session starts from there.
+When the English pages, the findings fixes, the cross-page pass and the translations have landed, update `.ci/config/docs-sync-state.json`: `lastSync` becomes `{commit: <HEAD sha>, submodules: {<path>: <that submodule's HEAD sha>, ...} for every submodule in `git submodule status`, at: <UTC>, scope: <general|full|topic list>, pages: <count>, findings: <count fixed>}`, and the previous `lastSync` moves to the front of `history`, with an `owed` list of any page or finding left for the next run. Commit it with the run's last commit. A run that stopped early still records what it finished, with the rest under `owed`, so the next session starts from there.
 
 ### 7. Report
 
