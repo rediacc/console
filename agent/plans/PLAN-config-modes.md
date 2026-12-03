@@ -207,9 +207,10 @@ Checked: the PRF salt is per user credential and global, not per store (Context 
 
 ### Step 3: team isolation (6 to 10 weeks)
 
-- [ ] I1 [writer] Isolation schema per D7: migration `NNNN_config_modes_isolation.sql` (`config_stores.team_id`, the index swap, `config_entries.moved_to_store_id`), the rewritten invariant comment at config-schema.ts:99; tests first: two stores for two teams of one org are admitted, a second store for one (org, team) is refused, a second org store is refused, and an existing org keeps its one store with `team_id` NULL. Accept: `cd private/account && npx vitest run tests/integration/config-modes-store-schema.test.ts` rc 0.
+- [x] I1 [writer] Isolation schema per D7: migration `NNNN_config_modes_isolation.sql` (`config_stores.team_id`, the index swap, `config_entries.moved_to_store_id`), the rewritten invariant comment at config-schema.ts:99; tests first: two stores for two teams of one org are admitted, a second store for one (org, team) is refused, a second org store is refused, and an existing org keeps its one store with `team_id` NULL. Accept: `cd private/account && npx vitest run tests/integration/config-modes-store-schema.test.ts` rc 0.
   Depends on: N3.
   Needs: none
+    (ticked) 2026-12-03T20:03:34Z by d778be9d: commit:d9bbd4faf4 (private/account ba785042, in the committed gitlink) lands migration 0199_config_modes_isolation.sql (config_stores.team_id, index swap to (org_id, coalesce(team_id)), config_entries.moved_to_store_id) and the rewritten invariant comment in private/account/src/db/config-schema.ts:97; accept: cd private/account && npx vitest run tests/integration/config-modes-store-schema.test.ts rc=0 (8 passed)
 - [ ] I2 [writer] Store resolution in the service and config routes per D7: `getStoreFor(orgId, teamId)` in config.service.ts and the sites in configs.ts and config-keys.ts (Context 6); tests first: with isolation off every site resolves the org store exactly as before, with it on a team config resolves its team store, a member of team A naming team B gets 403 `team_forbidden`, and `GET /configs` groups by store. Accept: `cd private/account && npx vitest run tests/integration/config-modes-store-resolution.test.ts tests/integration/config-team-scope.test.ts` rc 0.
   Depends on: I1.
   Needs: none
