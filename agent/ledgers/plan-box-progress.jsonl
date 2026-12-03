@@ -128,3 +128,19 @@
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"93dfe830","clause":"all","state":"landed","ref":"1c8e3f96e04df72dc2227e0da32a3febf8642e70","at":"2026-11-30T09:43:22Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-defect-classes.md","sig":"3a98f3f4","clause":"all","state":"landed","ref":"1c8e3f96e04df72dc2227e0da32a3febf8642e70","at":"2026-11-30T09:43:22Z"}
 {"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-csi-staging-redesign.md","sig":"81dec3d5","clause":"all","state":"live-owed","ref":"released #2416b48e","at":"2026-12-02T11:42:31Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-rmcp-local-mcp.md","sig":"6beaba55","clause":"all","state":"live-owed","ref":"released #4a2dd54f","at":"2026-12-02T15:19:58Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-config-sealed-local.md","sig":"b9ffb165","clause":"all","state":"live-owed","ref":"released #14ab71f7","at":"2026-12-03T04:42:25Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-nightly-green.md","sig":"7d198bbe","clause":"all","state":"live-owed","ref":"released #14ab71f7","at":"2026-12-03T04:42:30Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-rmcp-executor-hardening.md","sig":"3b84027f","clause":"all","state":"live-owed","ref":"released #14ab71f7","at":"2026-12-03T04:42:38Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-multicluster-local-suite.md","sig":"a20e62ee","clause":"all","state":"live-owed","ref":"released #6ffc465a","at":"2026-12-03T15:05:02Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-tutorial-recorder-licence.md","sig":"01c830e9","clause":"all","state":"live-owed","ref":"released #6ffc465a","at":"2026-12-03T15:05:08Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-ui-findings-docs-proof.md","sig":"437627d2","clause":"all","state":"live-owed","ref":"released #b2f12626","at":"2026-12-03T15:07:18Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-weekly-lessons.md","sig":"c3833792","clause":"all","state":"live-owed","ref":"released #3c9ec272","at":"2026-12-03T15:08:34Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-renet-i18n-baseline-drain.md","sig":"404b5bbc","clause":"all","state":"live-owed","ref":"released #00b3114e","at":"2026-12-03T15:08:41Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-proof-tree.md","sig":"54fb3b75","clause":"all","state":"landed","ref":"bb0c83a301821b14ac1f3fa33c0887ecc659c604","at":"2026-12-03T15:09:52Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-proof-tree.md","sig":"04d2890a","clause":"all","state":"landed","ref":"3b9112d7796a2b27eb72cdb723a37084593a39d0","at":"2026-12-03T15:13:14Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-proof-tree.md","sig":"04d2890a","clause":"all","state":"landed","ref":"be7bde37046b64f023e75c46b74b251035acc052","at":"2026-12-03T15:13:14Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-proof-tree.md","sig":"793a901c","clause":"all","state":"landed","ref":"31d9b8b60828ca8d0c169440e81e1058b850943d","at":"2026-12-03T15:18:34Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-proof-tree.md","sig":"6691219c","clause":"all","state":"landed","ref":"45d1469ae58d021b571c8da4d1f681a57ee00d03","at":"2026-12-03T15:19:21Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"ece1add2","clause":"all","state":"landed","ref":"8c9b7e61642eeda959acfb50692d09e0cca2b560","at":"2026-12-03T15:23:09Z"}
+{"kind":"progress","by":"d778be9d","plan":"agent/plans/PLAN-run-animations.md","sig":"39bbf497","clause":"all","state":"landed","ref":"bff2ff31bcaee5cb6b56f1b548bb226aa64138cb","at":"2026-12-03T15:23:38Z"}

@@ -3936,15 +3936,14 @@
       "owner": "d778be9d",
       "folder": "agent/plans",
       "moved_at": "",
-      "open": 12,
-      "done": 0,
+      "open": 11,
+      "done": 1,
       "open_sigs": [
         "04d2890a",
         "125a53fc",
         "22dea0e2",
         "2b434c31",
         "2d3eec19",
-        "3a5e37ab",
         "54fb3b75",
         "6691219c",
         "71e84ee2",
@@ -3952,7 +3951,9 @@
         "b74bdf8e",
         "e8a5f03c"
       ],
-      "done_sigs": []
+      "done_sigs": [
+        "3a5e37ab"
+      ]
     },
     "agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md": {
       "status": "executing",
@@ -5951,20 +5952,6 @@
         "eb0f89f8"
       ]
     },
-    "agent/plans/_done/PLAN-app-wide-org-selection.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans/_done",
-      "moved_at": "2026-10-23",
-      "open": 0,
-      "done": 3,
-      "open_sigs": [],
-      "done_sigs": [
-        "14ca1c52",
-        "bc1fc81a",
-        "de02333f"
-      ]
-    },
     "agent/plans/_done/PLAN-armed-actions.md": {
       "status": "done",
       "owner": "d778be9d",
@@ -6382,26 +6369,6 @@
         "7692f2db",
         "b1ee5c7d"
       ]
-    },
-    "agent/plans/_done/PLAN-config-networkid-sync.md": {
-      "status": "superseded",
-      "owner": "d778be9d",
-      "folder": "agent/plans/_done",
-      "moved_at": "2026-10-23",
-      "open": 0,
-      "done": 8,
-      "open_sigs": [],
-      "done_sigs": [
-        "43a26f19",
-        "497bd19f",
-        "5bcae656",
-        "7febe0df",
-        "82c99ae0",
-        "86ae4693",
-        "ecf2fbb1",
-        "f46ceea9"
-      ],
-      "ruling": "#0c1cbd0d"
     },
     "agent/plans/_done/PLAN-config-passkey-optional.md": {
       "status": "done",
@@ -7548,24 +7515,6 @@
         "5537ebd2",
         "9c1373a2",
         "a81690de"
-      ]
-    },
-    "agent/plans/_done/PLAN-shell-sandbox-readonly-view.md": {
-      "status": "done",
-      "owner": "d778be9d",
-      "folder": "agent/plans/_done",
-      "moved_at": "2026-10-23",
-      "open": 0,
-      "done": 7,
-      "open_sigs": [],
-      "done_sigs": [
-        "35a8734b",
-        "88c84d61",
-        "a344b11a",
-        "a7ba8046",
-        "ce1f9881",
-        "fdd7c9d0",
-        "fe8a544f"
       ]
     },
     "agent/plans/_done/PLAN-signer-bench-stop-binding-reattach.md": {

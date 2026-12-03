@@ -460,7 +460,7 @@ What `--plan-why <path>` answers from. Each row is a path a compacted plan cited
 
 ## Plan census
 
-Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 348 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
+Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 345 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
@@ -618,7 +618,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 230 | 3 | 25 | 48262 |
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
 | `agent/plans/PLAN-promote-mutation-runner.md` | compacted | 39 | 0 | 0 | 2977 |
-| `agent/plans/PLAN-proof-tree.md` | approved | 129 | 12 | 0 | 27360 |
+| `agent/plans/PLAN-proof-tree.md` | approved | 130 | 11 | 1 | 27501 |
 | `agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md` | executing | 111 | 4 | 2 | 24088 |
 | `agent/plans/PLAN-proxy-cd-six-targets.md` | approved | 420 | 1 | 30 | 71332 |
 | `agent/plans/PLAN-push-decoupling.md` | approved | 258 | 3 | 20 | 36489 |
@@ -711,7 +711,6 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-zot-manifest-list-commit.md` | proposed | 69 | 8 | 1 | 11458 |
 | `agent/plans/_done/PLAN-account-env-to-bws.md` | done | 131 | 0 | 20 | 26622 |
 | `agent/plans/_done/PLAN-account-vm-check.md` | done | 144 | 0 | 7 | 28880 |
-| `agent/plans/_done/PLAN-app-wide-org-selection.md` | done | 258 | 0 | 3 | 25429 |
 | `agent/plans/_done/PLAN-armed-actions.md` | done | 107 | 0 | 6 | 29626 |
 | `agent/plans/_done/PLAN-backup-credential-isolation.md` | done | 55 | 0 | 8 | 12190 |
 | `agent/plans/_done/PLAN-backup-download-from-store.md` | done | 59 | 0 | 9 | 12958 |
@@ -731,7 +730,6 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-config-handoff-relay-only.md` | done | 483 | 0 | 11 | 46181 |
 | `agent/plans/_done/PLAN-config-mirror-reseal.md` | done | 24 | 0 | 2 | 3374 |
 | `agent/plans/_done/PLAN-config-networkid-discovery.md` | done | 190 | 0 | 8 | 26908 |
-| `agent/plans/_done/PLAN-config-networkid-sync.md` | superseded | 288 | 0 | 8 | 33021 |
 | `agent/plans/_done/PLAN-config-passkey-optional.md` | done | 133 | 0 | 4 | 15565 |
 | `agent/plans/_done/PLAN-config-server-key.md` | done | 78 | 0 | 7 | 10681 |
 | `agent/plans/_done/PLAN-config-sync-hardening.md` | done | 483 | 0 | 20 | 60520 |
@@ -784,7 +782,6 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-scope-mirrors.md` | done | 272 | 0 | 11 | 31109 |
 | `agent/plans/_done/PLAN-secret-namespace-migration.md` | done | 1780 | 0 | 34 | 198853 |
 | `agent/plans/_done/PLAN-settings-set-verb.md` | done | 70 | 0 | 4 | 11551 |
-| `agent/plans/_done/PLAN-shell-sandbox-readonly-view.md` | done | 124 | 0 | 7 | 20505 |
 | `agent/plans/_done/PLAN-signer-bench-stop-binding-reattach.md` | done | 37 | 0 | 3 | 6362 |
 | `agent/plans/_done/PLAN-snapshot-read-io-cap.md` | done | 264 | 0 | 16 | 38608 |
 | `agent/plans/_done/PLAN-split-cli-files-over-512-line-budget.md` | done | 39 | 0 | 7 | 5738 |
@@ -813,7 +810,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-www-solution-video-gaps.md` | done | 65 | 0 | 0 | 6663 |
 | `agent/plans/_removed/PLAN-deletion-budget.md` | removed | 418 | 28 | 0 | 55796 |
 
-348 plan(s), 286 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
+345 plan(s), 283 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
 
 ## Expired plans
 
@@ -822,6 +819,7 @@ A plan whose retention ran out. The FILE is gone and the full text is the blob b
 | Plan | Title | First seen | Expired | Full-Text-Blob |
 |---|---|---|---|---|
 | `agent/plans/_done/PLAN-agent-session-archival.md` | PLAN: Agent session archival: a deliberate verb, and a gate that only reds when someone is responsible | 2026-09-22 | 2026-11-03 | `2f03187765bb973a9f5efe3c3e05d709d67dc89e` |
+| `agent/plans/_done/PLAN-app-wide-org-selection.md` | PLAN: app-wide org selection -- refuse ambiguity instead of the first membership | 2026-09-24 | 2026-12-03 | `d534a5260cc37984bbe7cca52b5c88066f8843dc` |
 | `agent/plans/_done/PLAN-archival-tests-python-compliance.md` | PLAN: port test-agent-session-archival.sh to a pytest gate test, retire the bash gate-test entry | 2026-09-23 | 2026-11-03 | `25e0dec0399159eeac4cefcec3eeb6ce648fc7c9` |
 | `agent/plans/_done/PLAN-b2-emit-matrix.md` | PLAN: B2 emit the matrix (within-lane sharding for ci-quality.yml) | 2026-09-17 | 2026-11-12 | `6bea75a2ada407b9946a06c3ebd8b65d968d5ca7` |
 | `agent/plans/_done/PLAN-bgsweep-orphan-shells.md` | PLAN: a Stop-hook orphan background-shell sweep (notify-only, session-scoped) | 2026-09-23 | 2026-11-03 | `bcf6ce218b77cf34e5d86d2628a0f2165cf93464` |
@@ -842,6 +840,7 @@ A plan whose retention ran out. The FILE is gone and the full text is the blob b
 | `agent/plans/_done/PLAN-cleanup-context-state-files.md` | PLAN: Context state file cleanup — opportunistic TTL sweep on save | 2026-09-22 | 2026-11-03 | `1837de0891254cc1c1b8a6bb896a39c317537efc` |
 | `agent/plans/_done/PLAN-commit-as-you-go.md` | PLAN: commit each verified unit, one branch, one PR | 2026-09-25 | 2026-11-16 | `7ccef25a84e132b7c723006c57101b3a2712bf31` |
 | `agent/plans/_done/PLAN-commit-author-identity.md` | PLAN: commits must be attributable to a GitHub account | 2026-09-17 | 2026-11-03 | `ec2825e9f8470585b3ea7bcc4328dfed43ea3c2a` |
+| `agent/plans/_done/PLAN-config-networkid-sync.md` | PLAN: F20, share repo network IDs across devices by treating the machine as the authority and guarding each ID in renet | 2026-09-25 | 2026-12-03 | `b8c2152af104f333dd40443a487539c9b308c301` |
 | `agent/plans/_done/PLAN-config-passkey-optional.md` | PLAN: config storage without a PRF passkey, and a virtual-authenticator E2E matrix | 2026-09-24 | 2026-11-25 | `77c5d06191f1569f3cb832692efec7b7c1e56a5c` |
 | `agent/plans/_done/PLAN-config-team-scoping.md` | PLAN: enforce config team scoping on the server, and decide on per-team cryptographic isolation | 2026-09-25 | 2026-11-25 | `90c9fc3306cec682ce337baa61cc298caa1a164c` |
 | `agent/plans/_done/PLAN-defer-settle-classifier.md` | PLAN: an automated accept/reject classifier for [?] deferrals | 2026-09-23 | 2026-11-04 | `5d327617d9d34afdaa1af27c6f94f2b697c372a2` |
@@ -888,6 +887,7 @@ A plan whose retention ran out. The FILE is gone and the full text is the blob b
 | `agent/plans/_done/PLAN-rotation-gh-removal.md` | Removing `gh` from secret rotation | 2026-09-17 | 2026-11-04 | `ab1e9fdb4636aee6591e6cd38a7b94f53a1c0aa0` |
 | `agent/plans/_done/PLAN-scheduled-red-detector.md` | PLAN: scheduled-workflow reds and PR bot comments reach the agent session | 2026-10-04 | 2026-11-14 | `cc3c1167370058d19f562abc30ff11eac782a01c` |
 | `agent/plans/_done/PLAN-session-onboarding-marker.md` | PLAN: what a session is told at its FIRST TOUCH, and how we would know it changed anything | 2026-09-17 | 2026-11-03 | `087188ce3923ae3e124a60a0de238dc16df28ffa` |
+| `agent/plans/_done/PLAN-shell-sandbox-readonly-view.md` | PLAN: a repo shell runs in a read-only mount view with an explicit writable set, and refuses to run without Landlock | 2026-10-14 | 2026-12-03 | `efec4f80cb03de8bbae2377f5ab18d2b688ea692` |
 | `agent/plans/_done/PLAN-stop-hook-behavioral-hints.md` | PLAN: a rotating behavioral-hint line on the stop report | 2026-09-22 | 2026-11-03 | `df0f7caf881ca9e7b75a9527bcba48620fc6b793` |
 | `agent/plans/_done/PLAN-stop-hook-cap-saturated-wait.md` | PLAN: stand the stop hook down while every writer slot is live | 2026-09-24 | 2026-11-05 | `0bc6b86efaac6208591873b3138a65ee2e404124` |
 | `agent/plans/_done/PLAN-stop-hook-continuity.md` | PLAN: Stop-hook continuity. Make it surface what it computes, and stop generating turns | 2026-09-24 | 2026-11-12 | `28ad0cd1d4af80ea9269f8d606f86f5a41a157cd` |
@@ -908,4 +908,4 @@ A plan whose retention ran out. The FILE is gone and the full text is the blob b
 | `agent/plans/_done/PLAN-wl-wait-duplicate-listener.md` | PLAN: wl_wait duplicate listeners -- `--timeout 60` is SIXTY MINUTES and nothing refuses a second instance | 2026-09-23 | 2026-11-03 | `d95c15b4c60f39f75ab14f3e9e294745e280071a` |
 | `agent/plans/_removed/PLAN-uncommitted-work-exposure-check.md` | PLAN: a Stop-hook uncommitted-work exposure check (a push to commit, session-attributed) | 2026-10-04 | 2026-11-16 | `849e7060c1d52adf5602070c91b5096c723f41d7` |
 
-86 expired plan(s). The row is the receipt; the blob is the text.
+89 expired plan(s). The row is the receipt; the blob is the text.
