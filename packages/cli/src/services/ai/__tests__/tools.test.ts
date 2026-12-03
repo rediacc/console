@@ -238,6 +238,12 @@ describe('describe_command (R19)', () => {
     expect(runs).toHaveLength(0);
   });
 
+  it('states in its description that a path with no close group gets the group list', () => {
+    const tools = buildAiTools(contextOf({}));
+    const description = tools[DESCRIBE_COMMAND_TOOL].description ?? '';
+    expect(description).toMatch(/nearest group[^.]*(otherwise|else|none)[^.]*list/i);
+  });
+
   it('is not a registry tool name', () => {
     expect(listProxyTools().some((e) => e.name === DESCRIBE_COMMAND_TOOL)).toBe(false);
   });

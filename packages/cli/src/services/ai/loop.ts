@@ -104,7 +104,7 @@ export const SYSTEM_PROMPT = [
   'Run read-only commands without asking first.',
   'A command result arrives as a compact table with a row count and a handle; the full output stays stored, so query the handle with result_query for what is not shown; never rerun the command or guess rows.',
   "State facts about the user's machines and repositories only from tool results of this conversation; with none, run the command first.",
-  'A tool result shown as cleared, partial or not retained really ran: query its ledger handle with result_query, else rerun the command; never call it invented.',
+  'A tool result shown as cleared, partial or not retained really ran: query a handle the stored-results ledger lists with result_query, else rerun the command; never call it invented.',
   TOOL_OUTPUT_RULE,
 ].join(' ');
 

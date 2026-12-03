@@ -528,7 +528,7 @@ export const DESCRIBE_COMMAND_TOOL = 'describe_command';
 export const DESCRIBE_COMMAND_SEVERITY = 'none' as const;
 
 const DESCRIBE_COMMAND_DESCRIPTION =
-  'Returns the `--help` text of a CLI command or command group from the CLI contract: usage, options, examples and the group line. For a group it lists the commands under it; for an unknown path it names the nearest group. Runs nothing and reads no machine.';
+  'Returns the `--help` text of a CLI command or command group from the CLI contract: usage, options, examples and the group line. For a group it lists the commands under it; for an unknown path it names the nearest group, otherwise it lists every group. Runs nothing and reads no machine.';
 
 const DescribeCommandInputSchema = z.strictObject({ path: z.string().min(1).max(200) });
 
