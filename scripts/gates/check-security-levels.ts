@@ -15,8 +15,8 @@
  *              watched; no column or key is claimed twice.
  *   stale      a registry storage, mirror, NOT_SECURITY_COLUMNS line or POLICY_KEYS_OUTSIDE_LEVELS line
  *              naming a table, column or policy key that does not exist.
- *   monotonic  every preset entry carries levels, and each preset or recommend entry with levels has
- *              Hardened at least as strict as Standard and Strict at least as strict as Hardened.
+ *   monotonic  every preset and recommend entry carries levels, and each has Hardened at least as
+ *              strict as Standard and Strict at least as strict as Hardened.
  *   ceremony   a key in CEREMONY_KEYS is registered as `ceremony`; no ceremony or excluded entry carries
  *              levels; every `ceremony` entry is listed in CEREMONY_KEYS (the gate's independent witness).
  *   defaults   each preset or recommend entry's column default is AT LEAST AS STRICT as its Standard
@@ -403,12 +403,16 @@ function tryStricter(d: SettingDirection, a: unknown, b: unknown): boolean | str
 export function checkMonotonic(w: World): Finding[] {
   const out: Finding[] = [];
   for (const s of w.settings) {
-    if (s.apply.mode === 'preset' && !hasLevels(s)) {
+    // A preset or recommend entry with no levels would skip this check and `defaults` in silence.
+    if (levelled(s) && !hasLevels(s)) {
       out.push({
         check: 'monotonic',
         subject: s.key,
-        message: `${s.key} is a preset entry with no levels, so no preset can write it`,
-        fix: `give ${s.key} its standard, hardened and strict values in ${REGISTRY_REL}`,
+        message:
+          s.apply.mode === 'preset'
+            ? `${s.key} is a preset entry with no levels, so no preset can write it`
+            : `${s.key} is a recommend entry with no levels, so neither its order nor its column default can be checked against Standard`,
+        fix: `give ${s.key} its standard, hardened and strict values in ${REGISTRY_REL}, or register it as excluded with its reason`,
       });
       continue;
     }
@@ -521,6 +525,7 @@ export function checkDefaults(w: World): {
   const uncompared: string[] = [];
   let compared = 0;
   for (const s of w.settings) {
+    // A levelled entry with no levels is the monotonic check's finding; there is no Standard here.
     if (!levelled(s) || !s.levels) continue;
     const d = entryDefault(s, w.tables);
     if (d === null) {
@@ -924,6 +929,27 @@ export function selftestCases(): ControlCase[] {
     {
       name: 'monotonic fires on a preset with no levels',
       ok: ids(withSetting(w, 's.idle', { levels: undefined })).includes('monotonic:s.idle'),
+    },
+    {
+      // Without this, a recommend entry with no levels skips monotonic AND defaults in silence.
+      name: 'monotonic fires on a recommend entry with no levels',
+      ok: only(
+        withSetting(w, 's.idle', { apply: { mode: 'recommend', reason: 'r' }, levels: undefined }),
+        'monotonic:s.idle'
+      ),
+    },
+    {
+      name: 'CONTROL: a recommend entry with sound levels is no finding',
+      ok: ids(withSetting(w, 's.idle', { apply: { mode: 'recommend', reason: 'r' } })).length === 0,
+    },
+    {
+      name: 'defaults judges a recommend entry with levels like a preset',
+      ok: only(
+        withSetting(withColumn(w, col('idle', 480)), 's.idle', {
+          apply: { mode: 'recommend', reason: 'r' },
+        }),
+        'defaults:s.idle'
+      ),
     },
     {
       name: 'monotonic fires on a misshaped level instead of throwing',
