@@ -1,6 +1,6 @@
 ---
 title: "GPU"
-description: "Hoidla juurdepääs GPU-le CDI seadmeloa kaudu: masina GPU-de loetlemine, seadmete andmine ja tagasivõtmine hoidla kaupa, kaardi ainukasutuseks reserveerimine ja töö WSL-is."
+description: "Anna hoidlale juurdepääs GPU-le CDI seadmeloa kaudu: loetle masina GPU-d, anna ja võta tagasi seadmeid, reserveeri kaart ainukasutuseks ja käivita WSL-is."
 category: "Guides"
 tags:
   - containers
@@ -8,102 +8,62 @@ tags:
 subcategory: workloads
 order: 7
 language: et
-sourceHash: "9643e80c0e977946"
-sourceCommit: "80854ab96b06bee39cceae6b259e9efbc342f93a"
+sourceHash: "caa11265c095095e"
+sourceCommit: "6c39e8613a8277c7408560ddfe97dc92b0836fea"
 ---
 
 # GPU-d
 
 Hoidla pääseb GPU juurde ainult **seadmeloa** kaudu. Masin avaldab oma GPU-d nimega seadmetena ja operaator annab hoidlale nimed, mida see tohib kasutada. Loata hoidla GPU-d ei saa ning [hargnemine](/et/docs/repositories) algab ilma loata ka siis, kui lähtehoidlal on luba olemas.
 
-Nimed järgivad standardit Container Device Interface (CDI), millega Docker 25 ja uuemad kirjeldavad seadet ning kõike, mida konteiner selle kasutamiseks vajab. CDI nimi on kujul `<vendor>/<class>=<device>`, näiteks `nvidia.com/gpu=all`.
+Seadmenimed järgivad standardit Container Device Interface (CDI), mida kasutavad Docker 25 ja uuemad, kujul `<vendor>/<class>=<device>`, näiteks `nvidia.com/gpu=all`.
 
-## Mis on CDI luba
+## Kuidas luba töötab
 
-Iga hoidla käitab oma Dockeri deemonit API värava taga, mis keelab kõik viisid riistvara konteinerile külge panna, mistõttu GPU-ni ei jõua `docker run` lippudega. Luba on ainus uks. See salvestab ühe hoidla jaoks täpse CDI nime ja värav laseb seejärel läbi konteineri päringu, mis nimetab just seda seadet ja ühtegi teist mitte.
+Iga hoidla käitab oma Dockeri deemonit, mis keeldub kõigist viisidest riistvara konteinerile külge panna, seega ei jõua käsu `docker run` lipud GPU-ni. Luba on ainus uks.
 
-- Load jõustuvad järgmisest Dockeri päringust, deemoni taaskäivitust pole vaja.
-- Luba nimetab täpselt ühte seadet. Loa `nvidia.com/gpu=all` andmine lubab nime `nvidia.com/gpu=all`, kuid mitte nime `nvidia.com/gpu=0`. Hoidlale ühe kaardi andmiseks antakse selle kaardi nimi.
-- Luba kontrollitakse kirjutamisel masina seadmespetsifikatsioonide vastu, seega valesti kirjutatud nimi lükatakse tagasi, mitte ei salvestata.
-- Luba kuulub hoidlale, kelle jaoks see anti. Hargnemised ja koopiad vajavad oma luba.
+- Luba nimetab täpselt ühte seadet: `nvidia.com/gpu=all` lubab selle nime, mitte `nvidia.com/gpu=0`.
+- See jõustub järgmise Dockeri päringuga, ilma deemoni taaskäivituseta.
+- Valesti kirjutatud nimi lükatakse tagasi loa kirjutamisel.
+- Hargnemised ja koopiad vajavad oma luba.
 
 ## Masina seadistamine
 
-`rdc machine setup <machine>` tuvastab masina GPU-d ja salvestab tulemuse faili `/etc/rediacc/gpu/inventory.json`. Kui masinas on NVIDIA GPU, paigaldab seadistus ka NVIDIA Container Toolkiti ja loob CDI spetsifikatsiooni asukohta `/etc/cdi/nvidia.yaml`. GPU-ta masin saab samuti inventuurifaili, milles on tühjad loendid.
+`rdc machine setup <machine>` tuvastab masina GPU-d. Kui NVIDIA GPU on olemas, paigaldab seadistus ka NVIDIA Container Toolkiti ja avaldab selle seadmed ning värskendab neid igal seadistusel, et need järgiksid draiverimuudatusi.
 
-Tööriistakomplekti paigaldust juhib `renet setup` valik `--install-nvidia-toolkit`:
+Seadmenimed:
 
-| Väärtus | Käitumine |
-|---|---|
-| `auto` | Tööriistakomplekt paigaldatakse, kui masinas on NVIDIA GPU. See on vaikeväärtus. |
-| `true` | Tööriistakomplekt paigaldatakse igal juhul. |
-| `false` | Tööriistakomplekt jäetakse vahele ja NVIDIA spetsifikatsiooni ei looda. |
+- NVIDIA: `nvidia.com/gpu=all` ja üks nimi kaardi kohta.
+- Mis tahes renderisõlm, ilma hostil müüja tarkvarata: `rediacc.io/dri=renderD128`.
+- AMD: `rediacc.io/amd=gpu0` kaardi kohta või `all`. AMD arvutus vajab ROCm-i teeke konteineri tõmmise sees.
 
-Seadistus ei konfigureeri ühtegi konteinerikeskkonda, sest lubatud on ainult `runc`. Tööriistakomplekti kasutatakse üksnes spetsifikatsiooni jaoks ja spetsifikatsioon luuakse igal seadistusel uuesti, et see järgiks draiveri muutusi.
-
-Kaks seadmetüüpi pärinevad Rediaccilt endalt ega vaja tootja kasutajaruumi komponente, sest need vastendavad ainult seadmesõlmi:
-
-| Tüüp | Seadmed | Allikas |
-|---|---|---|
-| `rediacc.io/dri` | Üks iga renderdussõlme kohta, näiteks `rediacc.io/dri=renderD128` | `/dev/dri/renderD<N>` |
-| `rediacc.io/amd` | `gpu<N>` ühe AMD kaardi jaoks ja `all` | `/dev/kfd` pluss kaardi renderdussõlm |
-
-NVIDIA seadmed tulevad tööriistakomplekti spetsifikatsioonist: `nvidia.com/gpu=all` ja üks nimi kaardi kohta. AMD arvutuseks on vaja ROCm-i kasutajaruumi konteineri pildis, sest seadistus ROCm-i ei paigalda.
-
-## GPU-de loetlemine
+## Loetlemine, andmine ja tagasivõtmine
 
 ```bash
-rdc machine gpu list <machine>
-rdc machine gpu list <machine> -o json
+rdc machine gpu list server-1
+rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=all
+rdc repo gpu revoke my-app@server-1 --device nvidia.com/gpu=all
 ```
 
-Tabelis on iga GPU nimi, draiveri versioon ja mälu, platvorm (natiivne või WSL), inventuuri vanus ning iga CDI seadme nimi, mida saab anda. `-o json` väljastab inventuuri sellisena, nagu see masinas on salvestatud. Praegu kehtivad load loetakse masinast reaalajas.
+`gpu list` näitab iga GPU-d koos nime, draiveri versiooni, mälu ja platvormiga (natiivne või WSL), iga antava seadmenime ja hoidlatega, mis iga seadet hoiavad. Lisa `-o json` täieliku inventari jaoks. Nii `grant` kui `revoke` saab kordada erinevate `--device` väärtustega.
 
-## Andmine ja tagasivõtmine
+Pärast loa andmist töötab `docker run --rm --device nvidia.com/gpu=all ubuntu:24.04 nvidia-smi -L` selles hoidlas. Ilma loata keeldutakse sellest ja teade nimetab puuduva loa. Tagasi võetud seade jääb konteineritele, mis seda juba hoiavad, kuni need taaskäivituvad.
+
+## Ainukasutuse load
 
 ```bash
-rdc repo gpu grant <repo-ref> --device nvidia.com/gpu=all
-rdc repo gpu revoke <repo-ref> --device nvidia.com/gpu=all
+rdc repo gpu grant my-app@server-1 --device nvidia.com/gpu=0 --exclusive
 ```
 
-`<repo-ref>` on hoidla nimi, soovi korral koos masinaga, näiteks `gpu-a@wsl-gpu`. Mõlemat käsku võib korrata erinevate `--device` väärtustega. Pärast andmist käivitub selle hoidla konteiner koos seadmega:
+Ainukasutuse luba reserveerib seadme ühele hoidlale: sellest keeldutakse, kui teine hoidla nime hoiab, ja selle nime hilisematest lubadest keeldutakse, kuni see kehtib. See on reservatsioon, mitte ajakava koostaja, seega jagavad konteinerid loa saanud hoidla sees kaarti endiselt.
 
-```bash
-docker run --rm --device nvidia.com/gpu=all ubuntu:24.04 nvidia-smi -L
-```
+## Hosti tööriistad Rediaccfile'is
 
-Sama konteiner lükatakse tagasi hoidlas, millel luba pole, ja teade nimetab puuduva loa.
+Hosti tööriist, näiteks `nvidia-smi`, mida kutsutakse funktsioonist `up()` või `down()`, kasutab sama luba. Ilma selleta ebaõnnestub tööriist seadme puudumisega ja päevik nimetab loakäsu. Tööriist, mis vajab rohkemat kui seadet, vajab teeluba, vaata [Õigused](/et/docs/services-privileges).
 
-## Hosti-poolsed tööriistad Rediaccfile'is
+## Kirjapildid, mis jäävad keelatuks
 
-Enamik GPU-tööd käib Dockeri kaudu ja ülaltoodud seadmeluba on kõik, mida see vajab: `renet compose` koos `devices:`-ga ja `docker run --device` jõuavad seadmeni hoidla Dockeri deemoni kaudu ning CDI konksud töötavad selle all. Rediaccfile, mis kutsub `up()` või `down()` seest hosti tööriista nagu `nvidia-smi`, puudutab ise seadmesõlme. Need funktsioonid töötavad privilegeerimata universaalse kasutajana liivakastis, seega avab sama seadmeluba neile ka CDI spetsifikatsiooni seadmesõlmed ning lisab sõlme grupi (`video` või `render`) ainult siis, kui sõlme režiim seda nõuab. NVIDIA sõlmed asukohas `/dev/nvidia*` on tavaliselt kõigile ligipääsetavad ning `/dev/dri/renderD*` ja `/dev/kfd` kuuluvad tavaliselt gruppi `render`.
-
-Ilma seadmeloata ebaõnnestub `nvidia-smi` failis `up()` seadme puudumise tõttu ja žurnaal nimetab loa andmise käsu. Hosti tööriist, mis vajab enamat kui seadmesõlmed, vajab rajaluba, vt [Õigused](/et/docs/services#privileges).
-
-## Ainukasutusload
-
-```bash
-rdc repo gpu grant <repo-ref> --device nvidia.com/gpu=0 --exclusive
-```
-
-Ainukasutusluba reserveerib seadme ühele hoidlale. See lükatakse tagasi, kui sama nime hoiab mõni teine hoidla, ja kuni see kehtib, lükatakse tagasi selle nime andmine igale teisele hoidlale. Kontroll tehakse andmise hetkel, lukustuse all, mis katab kõik masina load.
-
-Ainukasutusluba on reservatsioon, mitte ajastaja. Kaks konteinerit samas loaga hoidlas jagavad kaarti endiselt.
-
-## Tagasilükatavad kirjapildid
-
-Iga muu tee GPU-ni jääb keelatuks, olgu luba olemas või mitte. CDI vorm asendab neist igaühe.
-
-| Keelatud | Kasuta selle asemel |
-|---|---|
-| `docker run --gpus all` | `docker run --device nvidia.com/gpu=all` |
-| `runtime: nvidia` Composes | `devices: [nvidia.com/gpu=all]` |
-| `deploy.resources.reservations.devices` Composes | `devices: [nvidia.com/gpu=all]` |
-| `gpus: all` Composes | `devices: [nvidia.com/gpu=all]` |
-| Toored `/dev/dri` või `/dev/kfd` seadmed või bind kataloogi `/dev` all | `rediacc.io/dri=renderD128` või `rediacc.io/amd=gpu0` |
-| Seadme cgroup-reeglid | Seadme CDI luba |
-
-Compose'i teenus, mis kasutab antud seadet, näeb välja selline:
+`docker run --gpus all`, `runtime: nvidia`, `gpus: all`, `deploy.resources.reservations.devices`, toored `/dev/dri` või `/dev/kfd` seadmed, bind-haakimised kataloogi `/dev` all ja seadme cgroup-reeglid on kõik keelatud, olenemata sellest, kas luba on antud. Kasuta selle asemel CDI nime (`--device nvidia.com/gpu=all` või `devices:` compose'is või `rediacc.io/dri=renderD128`). `group_add` koos `video` või `render` aktsepteeritakse, kuid see ei anna midagi.
 
 ```yaml
 services:
@@ -114,18 +74,12 @@ services:
       - nvidia.com/gpu=all
 ```
 
-Rühma, näiteks `video` või `render`, lisamine `group_add` kaudu on lubatud, kuid ei anna midagi, sest rühm ei ava ligipääsu seadmele, mida hoidlale pole antud.
-
 ## WSL
 
-WSL2-s pakub Windowsi draiver GPU-d läbi `/dev/dxg` ja teekide kataloogis `/usr/lib/wsl/lib`. Masin teatab oma platvormiks `wsl` ja seadistus loob NVIDIA spetsifikatsiooni WSL-i vormingus:
+WSL2-s annab GPU Windowsi draiver. Masin teatab oma platvormiks `wsl` ja seadistus avaldab NVIDIA seadmed WSL-i kujul. Windowsi draiveri uuendus tuvastatakse järgmisel `rdc machine setup` käivitamisel. Andmine, loetlemine ja tagasivõtmine töötavad nagu natiivses masinas.
 
-```bash
-nvidia-ctk cdi generate --mode=wsl --output=/etc/cdi/nvidia.yaml
-```
+## Seotud
 
-Draiver asub Windowsi poolel, seega võetakse seal tehtud uuendus arvesse järgmisel `rdc machine setup` käivitamisel. Andmise, loetlemise ja tagasivõtmise käsud töötavad samamoodi nagu natiivses masinas.
-
-## Natiivne NVIDIA
-
-Natiivses NVIDIA masinas loob tööriistakomplekti teenus `nvidia-cdi-refresh` spetsifikatsiooni uuesti pärast paigaldust, draiveri muutust ja käivitust. Seadistus suunab selle faili `/etc/cdi/nvidia.yaml`, ainsasse spetsifikatsioonikataloogi, mida hoidla Dockeri deemon loeb. Kui `nvidia-persistenced` töötab, tehakse selle sokkel hoidlate deemonitele nähtavaks, sest spetsifikatsioon ühendab selle konteineritesse.
+- [Õigused ja võimekused](/et/docs/services-privileges)
+- [Teenused](/et/docs/services)
+- [Repositooriumid](/et/docs/repositories)

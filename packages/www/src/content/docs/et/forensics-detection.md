@@ -1,6 +1,6 @@
 ---
-title: "Forensika: tuvastamine"
-description: "Kuidas forensika märgib ebanormaalset liiklust, lülitab hoidla täielikule jäädvustusele ja teavitab omanikke ning administraatoreid."
+title: "Kriminalistika: tuvastamine"
+description: "Kuidas kriminalistika märgib ebanormaalset liiklust, lülitab hoidla täielikule jäädvustusele ja teavitab omanikke ning administraatoreid."
 category: "Guides"
 tags:
   - security
@@ -12,7 +12,7 @@ sourceHash: "17f24deae4c1d0b2"
 sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-# Forensika: tuvastamine
+# Kriminalistika: tuvastamine
 
 Pelk jäädvustus näitab, mis juhtus, alles pärast seda, kui keegi vaatab. Tuvastus vaatab kirjeid nende saabudes, nii et hoidla, mis hakkab andmeid välja viima, märgitakse selle toimumise ajal. Iga hoidlat võrreldakse tema enda ajalooga, mitte kõigile ühise kindla lävendiga.
 
@@ -50,5 +50,5 @@ Tuvastajate parameetrid tarnitakse allkirjastatud komplektidena ja allkirjastama
 
 ## Seotud
 
-- [Forensika](/et/docs/forensics)
+- [Kriminalistika](/et/docs/forensics)
 - [Intsidentidele reageerimine](/et/docs/incident-response)

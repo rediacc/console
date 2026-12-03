@@ -1,6 +1,6 @@
 ---
 title: "Andmeregioonid"
-description: "Kus teie andmeid hoitakse ja kuidas töötab regionaalne andmeresidentsus."
+description: "Kus konto andmeid hoitakse, mida regiooni kohta garanteeritakse ja kuidas regionaalne andmete asukoht töötab."
 category: "Concepts"
 tags:
   - compliance
@@ -8,88 +8,65 @@ tags:
 subcategory: platform
 order: 3
 language: et
-sourceHash: "2450a52d31a9e19c"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "5c388d4b0080063f"
+sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
-Rediacci konto loomisel valite andmeregiooni. Kõik teie andmed jäävad sellesse regiooni. See valik on püsiv ega ole pärast registreerumist muudetav. Migratsiooniviis puudub. Valige regioon selle alusel, kus teie andmed seaduslikult asuda peavad, mitte kus teie serverid täna asuvad.
+# Andmeregioonid
 
-## Saadaolevad regioonid
+Konto luuakse ühes andmeregioonis ja kõik selle andmed jäävad sinna. Valik on püsiv: kontot ei saa teise regiooni viia ja migratsiooniteed pole. Regioon peaks järgima seda, kus andmed peavad õiguslikult asuma, mitte seda, kus serverid täna on.
 
-| Regioon | Asukoht | Domeen |
+## Regioonid
+
+| Regioon | Domeen | Asukoht |
 |---|---|---|
-| **Euroopa (EU)** | Euroopa Liit | `eu.rediacc.cloud` |
-| **Ameerika Ühendriigid (US)** | Põhja-Ameerika ida | `us.rediacc.cloud` |
-| **Aasia ja Vaikse ookeani piirkond** | Aasia ja Vaikse ookeani piirkond | `asia.rediacc.cloud` |
+| Euroopa (EU) | `eu.rediacc.cloud` | Euroopa Liit |
+| Ameerika Ühendriigid (US) | `us.rediacc.cloud` | Põhja-Ameerika ida |
+| Aasia ja Vaikse ookeani piirkond | `asia.rediacc.cloud` | Aasia ja Vaikse ookeani piirkond |
 
-Asukoha veerg nimetab Cloudflare'i regiooni, mitte andmekeskuse linna. Cloudflare ei luba ühtegi linna.
+Asukoht on Cloudflare'i regioon, mitte andmekeskuse linn, ja Cloudflare linna ei luba.
 
-Toode töötab nendel `rediacc.cloud` domeenidel. Kogu dokumentatsioon ja turundusveebisait asuvad aadressil `www.rediacc.com`, mis suunab sind regioonivalija kaudu õigesse regiooni.
+Toode töötab domeenidel `rediacc.cloud`. Dokumentatsioon ja turundussait asuvad aadressil `www.rediacc.com`, mille regioonivalija soovitab registreerimisel regiooni külastaja asukoha järgi ning suunab sisselogimisel konto regiooni pärast lühikest, tühistatavat loendust. Ettevõtted, kellel on oma juurutus, kasutavad valija valikut „Enterprise customer?“. Regiooni leidmiseks saadetakse ainult e-posti domeen ja aadress ainult eeltäidab sisselogimislehe.
 
-Registreerimisel pakub valija sinu asukoha põhjal regiooni, mille saad kinnitada või muuta. Sisselogimisel suunab see sind pärast lühikest tagasiloendust, mille saad tühistada või muuta, sinu regiooni. Kui sinu ettevõttel on oma juurutus, viib valija valik „Enterprise'i klient?“ sind sinna sinu töö e-posti aadressi alusel. Regiooni leidmiseks saadetakse ainult domeen; e-posti aadress täidab ainult sisselogimislehe ette.
+## Mis regiooni jääb
 
-## Mis jääb teie regiooni
-
-Neid andmetüüpe salvestatakse ja töödeldakse teie valitud regioonis, välja arvatud Aasia ja Vaikse ookeani piirkonna tehingute e-kirjad, mis saadetakse ELi lõpp-punkti kaudu (mis on tagatud, vaadake allpool jaotisest regionaalne infrastruktuur):
-
-- **Kontoandmed**: e-post, nimi, organisatsioon, meeskonnaliikmesused
-- **Arveldus- ja tellimiskirjed**: plaan, aktiveerimised, litsentsi väljastamised
-- **Krüpteeritud konfiguratsiooniplokid**: nullteadmiste krüpteering, kliendipoolne. Server ei suuda neid dekrüpteerida.
-- **Tehingulised e-kirjad**: parooli lähtestamine, maagialingid, teavitused. Saadetakse regionaalsest e-posti lõpp-punktist, välja arvatud Aasia ja Vaikse ookeani piirkond, mis kasutab ELi lõpp-punkti.
+- **Konto andmed:** e-post, nimi, organisatsiooni ja meeskonna liikmesus.
+- **Arvelduse ja tellimuse kirjed:** plaan, aktiveerimised ja litsentside väljastused.
+- **Krüptitud konfiguratsiooniplokid:** kliendis krüptitud, serverile loetamatud.
+- **Tehingu e-post:** paroolide lähtestused, võlulingid ja teavitused, saadetakse regionaalsest lõpp-punktist. Aasia ja Vaikse ookeani piirkond kasutab EU lõpp-punkti.
 
 ## Mis on globaalne
 
-Need ei ole regioonispetsiifilised:
+- **CLI väljalaske artefaktid:** avalikud binaarfailid globaalses CDN-is.
+- **Turundussait ja dokumentatsioon:** serveeritakse kogu maailmas servakohtadest.
+- **Maksed:** käsitleb Stripe oma andmetöötluslepingu all.
 
-- **CLI väljalaskeartefaktid**: avalikud binaarfailid globaalsel CDN-il
-- **Turundusveebisait ja dokumentatsioon**: `www.rediacc.com`, teenindatakse globaalselt servavasukohtadest
-- **Stripe'i maksete töötlemine**: haldab Stripe'i enda infrastruktuur nende andmetöötluslepingu alusel
+## Infrastruktuur regiooni kohta
 
-## Regionaalne infrastruktuur
-
-| Komponent | EU | US | Aasia |
+| Komponent | EU | US | Aasia ja Vaikse ookeani piirkond |
 |---|---|---|---|
-| Andmebaas (D1) | Ida-Euroopa vihje (EEUR) | Põhja-Ameerika ida vihje (ENAM) | Aasia ja Vaikse ookeani vihje (APAC) |
-| Konfiguratsioonitalletus (R2) | EL-i jurisdiktsioon (tagatud) | Jurisdiktsiooni pole (parim võimalus) | Jurisdiktsiooni pole (parim võimalus) |
-| E-post (SES) | Frankfurt (eu-central-1) | Virginia (us-east-1) | Frankfurt (eu-central-1) |
+| Andmebaas | Ida-Euroopa vihje | Põhja-Ameerika ida vihje | Aasia ja Vaikse ookeani piirkonna vihje |
+| Konfiguratsioonisalv | EU jurisdiktsioon (garanteeritud) | Jurisdiktsioon puudub (parim pingutus) | Jurisdiktsioon puudub (parim pingutus) |
+| E-post | Frankfurt | Virginia | Frankfurt |
 
-Tagatud jurisdiktsiooniga on seotud ainult EU konfiguratsioonisalvestus: Cloudflare hoiab EU jurisdiktsiooni all olevad R2 objektid EL-i piires. D1 andmebaasi paigutus ning US ja Aasia-Vaikse ookeani piirkonna salvestus kasutavad asukohavihjeid, mida järgitakse parima võimaluse korral. Cloudflare ei taga, et need töötavad vihjatud regioonis.
+Garanteeritud jurisdiktsiooniga on seotud ainult EU konfiguratsioonisalv, mida Cloudflare jõustab kõva piiranguna. Andmebaasi paigutus ning US ja Aasia ja Vaikse ookeani piirkonna salvestus kasutavad asukohavihjeid, mis on parima pingutuse alusel. Cloudflare ei garanteeri, et need töötavad vihjatud regioonis.
 
-Iga regioon töötab sõltumatu infrastruktuuriga. Regioonidevahelisi päringuid ega andmevooge regioonide vahel ei toimu.
+Iga regioon käitab sõltumatut infrastruktuuri. Regioonidevahelisi päringuid ega andmevoogusid pole.
 
-## EL-i andmegarantiid
+## Konfiguratsiooni krüptimine
 
-Kui te allute Euroopa andmeresidentsuse nõuetele, pakub EL-i regioon ühte kindlat garantiid ja parima võimaluse korral tehtavat paigutust:
+Konfiguratsiooniplokid krüptitakse kliendis enne üleslaadimist, seega hoiab server ainult šifritesti. Üks organisatsiooni võti krüptib iga konfiguratsiooni ja iga liige avab selle passkey või taastekoodiga. Server ei hoia seda võtit kunagi. Vaata [Konfiguratsioonisalv](/et/docs/config-storage).
 
-- **D1 andmebaas**: paigutatakse EEUR-i (Ida-Euroopa) asukohavihjega, mis on parima võimaluse põhimõttel, mitte garantii
-- **R2 konfiguratsioonisalvestus**: seotud EL-i jurisdiktsiooniga, mida Cloudflare tagab (range piirang, mitte ainult asukohavihje)
-- **E-post**: saadetakse Frankfurdist (eu-central-1)
+## Vastavuse ülevaateks
 
-Üksikasjaliku GDPR-i kaardistuse jaoks vaadake [GDPR-i vastavust](/et/docs/legal-gdpr).
+- Kasutajakonto on täpselt ühes regioonis.
+- Igal regioonil on oma andmebaas ja salvestusämber.
+- Stripe'i veebikonksu sündmused jõuavad kõigile regionaalsetele töölistele, kuid neid töötleb ainult regioon, kellele kliendikirje kuulub.
+- Konfiguratsiooni krüptimisvõtmed ei lahku kunagi kliendi seadmest.
 
-## Nullteadmiste krüpteering
+## Seotud
 
-R2-sse salvestatud konfiguratsiooniplokid krüpteeritakse kliendipoolselt enne üleslaadimist, kasutades X25519 võtmevahetust ja AES-256-GCM. Server hoiab ainult šifriteksti. Ei Rediacc ega ükski infrastruktuuriteenuse pakkuja ei suuda teie konfiguratsiooiandmeid lugeda.
-
-Üks organisatsiooni võti krüpteerib kõik konfiguratsioonid ja iga liige avab selle oma passkey või taastekoodiga. Server ei hoia seda võtit kunagi, mistõttu ta ei saa andmeid dekrüpteerida.
-
-Krüpteerimisarhitektuuri üksikasjade kohta vaadake [Konfiguratsioonitalletus](/et/docs/config-storage).
-
-## Kuidas valida
-
-- **Valige teile lähim regioon** väiksema latentsuse jaoks.
-- **Valige regioon, mida teie organisatsioon nõuab** vastavuse tagamiseks. Kui teie ettevõte nõuab EL-i andmeresidentsust, valige EU.
-- **Valik on püsiv.** Pärast registreerumist ei saa te oma kontot teise regiooni kolida.
-
-## Vastavusametnike jaoks
-
-Regionaalse arhitektuuri tehnilised omadused:
-
-- **Eraldi andmebaasid regiooni kohta**: igal regioonil on oma Cloudflare D1 andmebaas. Regioonidevahelisi päringuid pole.
-- **Eraldi talletus regiooni kohta**: igal regioonil on oma R2 ämber. Jurisdiktsiooniga on seotud ainult EU ämber; US ja Aasia-Vaikse ookeani piirkond paigutatakse parima võimaluse korral.
-- **E-posti edastus AWS SES kaudu**: tehingulised e-kirjad saadetakse AWS SES-i kaudu. EU ja US kasutavad pühendatud regionaalseid lõpp-punkte; Aasia ja Vaikse ookeani piirkond suunatakse läbi EU lõpp-punkti (eu-central-1).
-- **Üks kasutaja, üks regioon**: kasutajakonto eksisteerib täpselt ühes regioonis. See ei saa ulatuda mitmesse regiooni.
-- **Veebikonksu isoleerimine**: Stripe'i veebikonksu sündmused võtavad vastu kõik regionaalsed töötlejad, kuid töötlevad ainult selle regiooni, mis omab kliendikirjet.
-- **Nullteadmiste konfiguratsioonikrüpteering**: server ei suuda konfiguratsiooiandmeid lugeda. Krüpteerimisvõtmed ei lahku kunagi kliendiseadmest.
-
-Andmesuveräänsuse vastavuse laiema ülevaate jaoks vaadake [Andmesuveräänsus](/et/docs/legal-data-sovereignty).
+- [GDPR-i vastavus](/et/docs/legal-gdpr)
+- [Andmesuveräänsus](/et/docs/legal-data-sovereignty)
+- [Konfiguratsioonisalv](/et/docs/config-storage)
+- [Kontohaldus](/et/docs/account-management)
