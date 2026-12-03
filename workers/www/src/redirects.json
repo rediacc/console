@@ -156,9 +156,9 @@
       "rationale": "Self-map: adds /en/ prefix when accessed without a language. Lives at /[lang]/changelog."
     },
     "/checkout/success": {
-      "to": "/checkout/success",
-      "status": 301,
-      "rationale": "Page lives at packages/www/src/pages/[lang]/checkout/success.astro; root URL needs lang-prefix redirect."
+      "to": null,
+      "status": 410,
+      "rationale": "The page fired a purchase event that never ran: Stripe returns to the account portal subscription page, and nothing linked here. The page was deleted."
     },
     "/contact": {
       "to": "/contact",
@@ -920,7 +920,6 @@
   "allowed_non_manifest_targets": [
     "/account",
     "/account/partner/",
-    "/checkout/success",
     "/downloads",
     "/install",
     "/contact",

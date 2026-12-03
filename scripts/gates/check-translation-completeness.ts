@@ -510,6 +510,7 @@ const PLACEHOLDER_PATTERNS: RegExp[] = [
   /\.costVisual\.\w+\.items\.\d+\.name$/, // "dev-alice", "dev-bob"
   /\.costVisual\.\w+\.items\.\d+\.detail$/, // "idle 16h/day"
   // Logo wall categories Stat/metric numeric values (currencies, percentages, measurements)
+  /\.proof\.items\.\d+\.value$/, // "~46 s", measured figure
   /\.statCallouts\.\d+\.number$/, // "$6.9M/yr", "60-80%"
   /\.stats\.\d+\.number$/, // "<5min", "99.99%"
   /^metrics\.items\.\d+\.number$/, // "< 60s", "0 bytes"
@@ -519,8 +520,6 @@ const PLACEHOLDER_PATTERNS: RegExp[] = [
   /\.terminal\.lines\.\d+\.pairs\.\d+\.value$/, // "$0.003/hr", "142ms"
   // Pricing comparison symbols and values (✓, —, numeric values — language-neutral)
   /\.comparison\.categories\.\w+\.rows\.\d+\.(community|professional|business|enterprise)$/, // "✓", "—", "100,000+"
-  // Social proof impact metric values (numeric/percentage — not translated)
-  /\.socialProof\.impact\.(before|after)\.value$/, // "22s", "58%", "0%"
   // Terminal log entries with timestamps (audit trail output)
   /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/, // "2026-02-27 02:00:14    system    backup.create..."
   /^── .+ ──$/, // "── Scan #147 (2026-02-27 02:00 UTC) ──"

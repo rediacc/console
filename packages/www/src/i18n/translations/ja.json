@@ -216,7 +216,7 @@
   },
   "getStarted": {
     "cta": {
-      "primary": "Rediaccを無料でインストール",
+      "primary": "無料アカウントを作成",
       "secondary": "営業に相談"
     },
     "subtitle": "偽のステージング環境でテストして祈るのはもう終わり。本番をコピーして秒単位でテスト。危険な変更も本データで試せます。本番には影響ゼロ。",
@@ -466,16 +466,6 @@
       "subscribeTitle": "新しいリリースをいち早く知ろう",
       "subtitle": "新機能から修正、これからの予定まで。すべてのアップデートをチェック。",
       "title": "変更履歴"
-    },
-    "checkout": {
-      "success": {
-        "backToHome": "ホームに戻る",
-        "description": "サブスクリプションが確認されました",
-        "getStarted": "インストールを開始する",
-        "heading": "サブスクリプション確認済み",
-        "message": "サブスクリプションが有効になりました。ライセンスキーとセットアップ手順が記載されたメールが間もなく届きます。",
-        "title": "サブスクリプション確認済み"
-      }
     },
     "company": {
       "cta": {
@@ -1868,18 +1858,6 @@
           "ctaText": "CTO向け詳細を開く",
           "description": "技術チームがスタックとの相性を確認する必要があります。CTO向け詳細版を送ってください。彼らが聞く質問には全部答えが入ってます。",
           "title": "CTOに共有"
-        },
-        "socialProof": {
-          "author": "CEO",
-          "company": "SaaSスタートアップ、従業員45名",
-          "impact": {
-            "afterLabel": "Rediaccの場合",
-            "afterValue": "$6,800",
-            "beforeLabel": "月額コスト",
-            "beforeValue": "$18,000",
-            "improvement": "62%コスト削減、瞬時復旧"
-          },
-          "quote": "月額$18,000を支払っていた47のワークロードのクラウド費用。自社サーバーにRediaccを導入して移行したら、月額は$6,800に下がり、復旧時間は4時間から3分に短縮された。ROIは最初の月から明らかでした。"
         }
       },
       "forCtos": {
@@ -2036,18 +2014,6 @@
           "ctaText": "DevOps向け技術詳細を開く",
           "description": "エンジニアはCLI中心のワークフローと瞬時のプロビジョニングを求めます。技術詳細をDevOpsチームと共有しましょう。",
           "title": "DevOpsチームへの情報共有"
-        },
-        "socialProof": {
-          "author": "CTO",
-          "company": "SaaS企業、従業員200名",
-          "impact": {
-            "afterLabel": "Rediacc導入後",
-            "afterValue": "$6.8K/月",
-            "beforeLabel": "クラウド支出",
-            "beforeValue": "$18K/月",
-            "improvement": "インフラコスト62%削減"
-          },
-          "quote": "大手クラウド提供者から自社ハードウェア上のRediaccへ、47個の本番ワークロードを移しました。第1四半期でインフラコストが62%削減。初めてのインシデント時も、4時間かかると言われていたのが3分で復旧しました。"
         },
         "techDiff": {
           "description": "Rediaccは自社ハードウェア上で稼働。btrfsのコピーオンライト機能で瞬時のバックアップと復旧を実現します。すべてのスナップショットはファイルシステムレベルで不変。カーネルが守るデータはランサムウェアに暗号化されません。復旧は<span class=\"sp-emphasis\">テラバイト単位の復元ではなく、ポインタを切り替えるだけ</span>。",
@@ -2240,18 +2206,6 @@
         "relatedSolutions": {
           "title": "関連ソリューション"
         },
-        "socialProof": {
-          "author": "シニアDevOpsエンジニア",
-          "company": "フィンテック、開発者80名",
-          "impact": {
-            "afterLabel": "導入後",
-            "afterValue": "52秒",
-            "beforeLabel": "導入前",
-            "beforeValue": "3日",
-            "improvement": "環境構築が5,000倍高速化"
-          },
-          "quote": "環境プロビジョニングが3日から1分以内に短縮。開発者はチケット対応をやめ、デプロイに専念できるように。btrfsスナップショットはそのまま動く — 380 GB、52秒でクローン、追加ストレージはほぼゼロ。"
-        },
         "techDiff": {
           "description": "Rediaccがファイルシステムレベルでbtrfs CoWスナップショットを活用。380 GBの本番環境でも<span class=\"sp-emphasis\">サブ秒で完成</span>し、最初はストレージ追加ゼロ。クローンが分岐するにつれ、変わったブロックだけが新しいスペースを使う。",
           "rediaccLabel": "Rediacc（btrfs CoW）",
@@ -2430,10 +2384,10 @@
       },
       "finalCta": {
         "buttons": {
-          "startFree": "無料で始める",
+          "startFree": "無料アカウントを作成",
           "talkToSales": "営業担当者に相談する"
         },
-        "description": "5分でインストール。14日間無料で試しましょう。",
+        "description": "インストールは5分。無料アカウントを作成して始めましょう。",
         "heading": "インフラストラクチャを守ろう"
       },
       "freeLicense": {
@@ -3825,22 +3779,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "最高情報セキュリティ責任者",
-          "company": "欧州バンキングプラットフォーム、47台のサーバー、3データセンター",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "年52回"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "年1回"
-            },
-            "improvement": "週次自動ペンテスト"
-          },
-          "quote": "本番クローンに対して初めての自動ペンテストを実行し、23の脆弱性を発見しました — 3回の手動監査を生き延びた2つの重大なSQLインジェクションベクターを含む。次のコンプライアンスレビュー前にすべてをパッチし、今では年1回ではなく週1回ペンテストを実行しています。"
-        },
         "techDiff": {
           "description": "従来のペネトレーションテストは、作成から数日で本番と乖離するステージング環境を対象とします。Rediaccは実際の本番インフラのbtrfsコピーオンライトスナップショットを作成します — 同じデータ、同じ設定、同じ脆弱性 — そしてそれに対して自動攻撃シミュレーションを実行します。クローンはテスト後に破棄されます。本番は一切触れません。",
           "traditionalLabel": "従来のペネトレーションテスト",
@@ -4165,22 +4103,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "コンプライアンスディレクター",
-          "company": "フィンテック、28台のサーバー、SOC 2 + PCI DSS",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "30秒"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "2週間"
-            },
-            "improvement": "監査指摘4件→0件 · レポート生成40,320倍高速化"
-          },
-          "quote": "SOC 2 Type II監査中、監査人が28台のサーバーにわたる6ヶ月間のバックアップアクセスログを要求しました。以前のツールでは、2週間の手動ログ集約が必要でした — 昨年は不完全な記録から4件の指摘がありました。Rediaccで1コマンドを実行し、30秒で完全な暗号検証済みレポートを用意しました。監査人は15年間で見た中で最もクリーンな監査証跡だと言いました。指摘ゼロ。"
-        },
         "techDiff": {
           "description": "アプリケーションログはデバッグ用に設計されています — 変更可能で、不完全で、システム間に分散しています。Rediaccの監査証跡はコンプライアンス用に設計されています：すべての操作が暗号署名され、時系列で連鎖され、単一のレポートとしてエクスポート可能です。",
           "traditionalLabel": "変更可能なアプリケーションログ",
@@ -4457,22 +4379,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "インフラストラクチャリーダー",
-          "company": "マネージドホスティングプロバイダー、34台のサーバー、サーバーあたり8サービス",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "0%"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "58%"
-            },
-            "improvement": "未検出バックアップ障害を排除 · 初週に12の破損を検出"
-          },
-          "quote": "初週に自動検証を実行し、3つのサービスにわたる12の破損バックアップを発見しました — テーブルが切り詰められたMariaDBダンプ、古いNextcloud設定、6ヶ月前のRedisスナップショット。Rediaccがなければ、実際の災害時にこれらを発見していたでしょう。今では、作成から47秒以内にすべてのバックアップが検証されます。"
         },
         "techDiff": {
           "description": "従来のバックアップツールはファイルが書き込まれたことをチェックします。Rediaccはさらに進みます：バックアップをクローンし、すべてのコンテナを起動し、すべてのサービスに対してヘルスチェックを実行し、合格/不合格を報告します。ファイルチェックサムではなく、完全な復元テストです。",
@@ -4795,22 +4701,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "インフラストラクチャ担当VP",
-          "company": "SaaSプラットフォーム、本番サービス12、データセンター2箇所",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "22s"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "6時間"
-            },
-            "improvement": "982倍高速なフェイルオーバー"
-          },
-          "quote": "昨年3月のAWS us-east-1障害時、12の本番サービスが22秒でセカンダリデータセンターにフェイルオーバーしました。顧客は気づきませんでした。競合他社は6時間ダウンしました。その週、競合の顧客から3件の新しいエンタープライズ契約を獲得しました。"
-        },
         "techDiff": {
           "description": "Rediaccは前回から変わったデータだけをコピーします。380 GBの環境で、今日変わったのが2.4 GBだとします。Rediaccが転送するのは380 GBではなく2.4 GBです。これで<span class=\"sp-emphasis\">帯域を98%削減</span>できます。常時実行も、スケジュール実行も可能です。",
           "rediaccLabel": "Rediacc（btrfs send/receive）",
@@ -5024,22 +4914,6 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "socialProof": {
-          "author": "セキュリティエンジニアリング担当VP",
-          "company": "ミッドマーケットSaaSプラットフォーム、35台のサーバー、SOC 2 Type II準拠",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "1日"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "180日"
-            },
-            "improvement": "平均検出時間：99.4%削減"
-          },
-          "quote": "年次ペンテストから毎日の自動スキャンに移行しました。脆弱性検出の平均時間が180日から1日に短縮されました。最初の月に、次の年次レビューまで未検出のまま放置されていたであろう14の脆弱性を発見してパッチしました。"
         },
         "techDiff": {
           "description": "スケジュールされた各スキャンは、本番インフラの新しいbtrfsコピーオンライトスナップショットを作成し、完全なAIペンテストスイートを実行し、トレンド比較付きの優先順位レポートを生成し、クローンを破棄します。メンテナンスするステージング環境なし。ドリフトなし。古いデータなし。すべてのスキャンが、今実際に本番で動いているものをテストします。",
@@ -5363,22 +5237,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "最高情報セキュリティ責任者（CISO）",
-          "company": "SecNumCloud義務下のフランスOIV、従業員1,200名",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "CLOUD Act免除"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "移転リスク"
-            },
-            "improvement": "Microsoft Azure Backupを置き換え - 鍵管理: ベンダーから顧客へ - ANSSI監査: 合格"
-          },
-          "quote": "2025年6月のカルニオ上院証言後、SecNumCloud監査委員会は1つの質問をしました: バックアッププロバイダーが患者データを米国当局に開示するよう強制されないことを証明できますか? Microsoft Azure Backupではその質問に答えられませんでした。Rediaccでは答えはアーキテクチャ的です: 鍵は決してHSMから離れず、オペレーターに米国の親会社はなく、30秒で署名済み管理レポートを生成できます。それがANSSIを満足させる唯一の答えです。"
-        },
         "techDiff": {
           "description": "米国司法管轄のプロバイダーはフランクフルトにデータを保存しながら、米国の裁判所から開示を強制される可能性があります。Rediaccのアーキテクチャは強制ベクターを完全に除去します。提出できる鍵は存在せず、傍受できる通信チャネルもありません。",
           "traditionalLabel": "米国資本のプロバイダー",
@@ -5688,22 +5546,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "最高セキュリティ責任者",
-          "company": "ヘルスケアMSP、48台のサーバー、6つのコンプライアンスフレームワーク",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "0件のギャップ"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "3件のギャップ"
-            },
-            "improvement": "監査指摘ゼロ · 1つのCLIコマンドで鍵の管理状態を証明"
-          },
-          "quote": "ヘルスケアクライアントはHIPAA準拠のデータ主権を要求しています — 暗号化鍵がインフラ外に出てはいけません。すべての主要バックアップベンダーを評価しましたが、唯一の鍵を本当に保持できるのはRediaccだけでした。SOC 2監査中、監査人が鍵の管理状態を確認するよう求めました。1コマンドを実行し、鍵がベンダーシステムではなく自社のHSMにあることを示しました。監査結果：鍵管理のギャップゼロ。"
         },
         "techDiff": {
           "description": "ベンダー管理暗号化とは、ベンダーが鍵を保持することです。彼らがデータを復号できます。彼らの従業員がアクセスできます。彼ら側の侵害ですべてが露出します。Rediaccは顧客保持の鍵とゼロナレッジアーキテクチャを使用 — 平文も鍵も見ることはありません。",
@@ -6030,18 +5872,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "シニアDevOpsエンジニア",
-          "company": "フィンテック企業、開発者80名",
-          "impact": {
-            "afterLabel": "導入後",
-            "afterValue": "60s",
-            "beforeLabel": "導入前",
-            "beforeValue": "3日",
-            "improvement": "99.97%高速化"
-          },
-          "quote": "本番と同一のテスト環境12個を10分足らずで立ち上げました。どれも241 GBのPostgreSQLデータベース付きです。以前は手動でデータベースをダンプしてステージングに流しており、1環境につきエンジニア3名で2日かかっていました。"
-        },
         "techDiff": {
           "description": "秘密はここにあります。Rediaccはファイル単位ではなく、<span class=\"sp-emphasis\">ストレージ層</span>でコピーします。241 GBのコピーが1秒未満で終わり、追加の容量はほとんど使いません。変更された部分だけが、後から新しい容量を使います。241 GBの環境のコピー10個でも、12 GB未満に収まります。",
           "rediaccLabel": "Rediacc（btrfs CoW）",
@@ -6125,6 +5955,16 @@
             "revenue": "$0"
           },
           "withTag": "Rediaccテストあり"
+        },
+        "proof": {
+          "items": [
+            {
+              "value": "~46 s",
+              "label": "稼働中の2ノードKubernetesクラスターをforkするのにかかる時間。元のクラスターには影響しません。",
+              "methodLabel": "KVMテストラボで実測しました。測定方法を読む。",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
         },
         "comparison": {
           "capabilityLabel": "機能",
@@ -6353,22 +6193,6 @@
               "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
             }
           ]
-        },
-        "socialProof": {
-          "author": "プラットフォームエンジニアリング責任者",
-          "company": "SaaS企業、18サービス、エンジニア4名",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "月1回"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "年1回"
-            },
-            "improvement": "12倍の頻度 · 初回実行で3つの重大ギャップを発見"
-          },
-          "quote": "火曜日の朝に初めての自動フェイルオーバーテストを実行しました。3つの重大な問題が見つかりました。古いDNSレコード、セカンダリに不足していたSSL証明書、4分のデータベースレプリケーション遅延です。3つとも実際の障害を引き起こしていたはずです。午後のうちに修正しました。今は毎月テストして、ぐっすり眠れています。"
         },
         "techDiff": {
           "description": "従来のDRテストには、本番の停止、技術者が部屋いっぱいに集まる態勢、数週間の準備が必要でした。Rediaccなら環境まるごとを<span class=\"sp-emphasis\">数秒で</span>クローンできます。テストはコピー上で実行。本番は止まりません。",
@@ -6679,22 +6503,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "インフラストラクチャリーダー",
-          "company": "ヘルスケアSaaS、200台以上のサーバー",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "7分"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "24日"
-            },
-            "improvement": "復旧4,800倍高速化"
-          },
-          "quote": "土曜日の午前3時17分、ランサムウェアに襲われました。攻撃者はバックアップリポジトリを含む14台のサーバーを暗号化した、つもりでした。Rediaccのイミュータブルスナップショットは無傷でした。午前3時24分までに、14台すべてのサーバーが封印されたバックアップから復元されました。データ損失はゼロバイト。支払った身代金はゼロドルです。"
-        },
         "techDiff": {
           "description": "Rediaccは、ある時点のファイルを凍結した読み取り専用のコピーを作ります。このコピーが封印されると、<span class=\"sp-emphasis\">ストレージ層そのものが一切の変更を拒否</span>します。マルウェアが破れるソフトウェアのロックとは違います。最上位の管理者パスワードがあっても、ランサムウェアは封印されたコピーを暗号化も変更も削除もできません。",
           "rediaccLabel": "Rediacc（btrfsイミュータブル）",
@@ -6942,18 +6750,6 @@
               "url": "https://docs.railway.com/deployments/reference"
             }
           ]
-        },
-        "socialProof": {
-          "author": "プラットフォームエンジニアリングディレクター",
-          "company": "— Eコマース企業、開発者24名、本番サービス8つ",
-          "impact": {
-            "afterLabel": "導入後",
-            "afterValue": "$1,440/月",
-            "beforeLabel": "導入前",
-            "beforeValue": "$4,500/月",
-            "improvement": "68%削減 · 年間$36K節約"
-          },
-          "quote": "オンデマンドクローンに切り替えた後、月間インフラ費用が$4,500から$1,440に下がりました。稼働率30%で常時稼働していた15の開発環境がありました。今は必要に応じて起動し、4時間後に自動破棄します。年間$36Kの節約で、ジュニア開発者2名の給与を賄えました。"
         },
         "techDiff": {
           "description": "従来の開発環境はサーバー全体を複製します — すべてのデータバイト、すべての設定ファイル、すべてのライブラリ。Rediaccはbtrfsコピーオンライトを使用：クローンは本番環境と未変更ブロックを共有し、380 GBの環境でも追加ストレージはわずか1%です。",
@@ -7281,22 +7077,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "インフラストラクチャ担当VP",
-          "company": "B2B SaaS、22台のサーバー、環境あたり11サービス",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "4分"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "18時間"
-            },
-            "improvement": "270倍高速な復旧 · 導入後、週末インシデントゼロ"
-          },
-          "quote": "土曜日午前2時14分、プライマリデータベースサーバーが故障しました。原因はディスクコントローラーの破損です。以前のセットアップなら、11サービスのプロビジョニング、復元、再設定に丸一週末かかったでしょう。でも今回は、スマートフォンから1コマンド実行。午前2時18分には全復旧しました。MariaDB、API、Nginx、Redis、すべてです。同じ設定、同じ状態、同じデータ。オンコールエンジニアは眠りに戻りました。"
-        },
         "techDiff": {
           "description": "従来のやり方は、新しいサーバーを用意し、パッケージをインストールし、ファイルを1つずつ復元し、サービスを設定し直して、見落としがないことを祈るというものでした。Rediaccは違います。環境全体を一度にコピーします。ドライブ、設定、コンテナ、ネットワークまで、<span class=\"sp-emphasis\">すべてひとまとめ</span>です。",
           "rediaccLabel": "Rediacc",
@@ -7530,18 +7310,6 @@
               "url": "https://coder.com/docs/about"
             }
           ]
-        },
-        "socialProof": {
-          "author": "シニアDevOpsエンジニア",
-          "company": "— フィンテックスタートアップ、開発者18名、GitLab CI",
-          "impact": {
-            "afterLabel": "導入後",
-            "afterValue": "1行",
-            "beforeLabel": "導入前",
-            "beforeValue": "400行",
-            "improvement": "CI障害ゼロ · プロビジョニング25倍高速化"
-          },
-          "quote": "400行のCIプロビジョニングスクリプトを削除し、1行のwebhook設定に置き換えました。パイプラインは合成データでの22分のプロビジョニングから、52秒の本番クローンに変わりました。3ヶ月後、CI関連のインシデントはゼロです。Rediacc以前は月4件でした。"
         },
         "techDiff": {
           "description": "従来のCI/CDは空のコンテナをプロビジョニングし、合成データを投入します。Rediaccはインフラレベルで統合されます — すべてのpushで実データ、実設定、実サービスを備えた完全な本番クローンが得られます。",
@@ -7916,6 +7684,16 @@
           },
           "withTag": "Rediaccあり"
         },
+        "proof": {
+          "items": [
+            {
+              "value": "~16 s",
+              "label": "稼働中のKubernetesクラスターを、ホットプリコピーのあと別のマシンへ移すときの切り替え時間。",
+              "methodLabel": "KVMテストラボで実測しました。測定方法を読む。",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
+        },
         "comparison": {
           "capabilityLabel": "機能",
           "description": "ほとんどのバックアップツールは移行を後付けとして扱います。Rediaccは移行をファーストクラスの暗号化操作として扱います。",
@@ -8151,22 +7929,6 @@
               "url": "https://documentation.commvault.com/v11/software/undoing_failover.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "インフラストラクチャ責任者",
-          "company": "欧州SaaSプロバイダー、42台のサーバー、6リージョン",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "1週末"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "3週間"
-            },
-            "improvement": "露出ウィンドウゼロ · 10倍高速化"
-          },
-          "quote": "HetznerからOVHへ42台のサーバーを週末で移行。350 TBの暗号化データが1バイトも露出せずに転送できました。以前は8台のサーバーで3週間かかり、すべてをステージング領域に復号化する必要がありました。もう、そのリスクは負いません。"
         },
         "techDiff": {
           "description": "従来のツールは転送前にデータを復号し、危険な露出ウィンドウを作ります。Rediaccは復号しません。<span class=\"sp-emphasis\">暗号化のまま移行、始から終まで</span>。",
@@ -8464,18 +8226,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "エンジニアリング担当VP",
-          "company": "— B2B SaaSプラットフォーム、開発者32名、本番サービス11",
-          "impact": {
-            "afterLabel": "導入後",
-            "afterValue": "0",
-            "beforeLabel": "導入前",
-            "beforeValue": "14件/四半期",
-            "improvement": "環境バグを完全に排除"
-          },
-          "quote": "Rediaccクローンに切り替えた後、6ヶ月間のすべての本番インシデントを追跡しました。環境関連のバグは四半期あたり14件から文字通りゼロになりました。QAリーダーは追跡システムが壊れたと思ったほどです — ゼロは初めてだったのです。"
-        },
         "techDiff": {
           "description": "従来の開発環境は、ゼロから構築された近似物です — 手動でプロビジョニングし、別々に設定し、合成テストデータを使用。Rediaccはbtrfsコピーオンライトを通じて、ブロックレベルで実際の本番ファイルシステムをクローンします。",
           "rediaccLabel": "Rediacc",
@@ -8764,22 +8514,6 @@
               "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
             }
           ]
-        },
-        "socialProof": {
-          "author": "エンジニアリング担当VP",
-          "company": "Eコマースプラットフォーム、エンジニア50名",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "4分"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "3日"
-            },
-            "improvement": "復旧1,080倍高速化"
-          },
-          "quote": "3日の復旧プランから4分未満に。午前2時の実際のランサムウェア攻撃で、オンコール担当が1コマンド実行。午前2時4分までに8つの本番コンテナすべてがオンラインに。前のベンダーは72時間の見積もり、240秒で実現しました。"
         },
         "techDiff": {
           "description": "従来の復旧は、すべてをゼロから作り直します。システムの再インストール、ファイルの復元、サービスの再設定。Rediaccは違います。クリーンなコピーが<span class=\"sp-emphasis\">すでにディスク上にあります</span>。あとは有効にするだけ。再インストールも、セットアップも、時間のかかるデータ転送もいりません。",
@@ -9086,22 +8820,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "コンプライアンスオフィサー",
-          "company": "ヘルスケアSaaS、42台のサーバー、HIPAA + SOC2",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "4分"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "2週間"
-            },
-            "improvement": "5,040倍高速な監査準備 · コンプライアンスギャップゼロ"
-          },
-          "quote": "SOC2監査人が3年間のバックアップ保持証明を要求しました。以前は、ログを2週間かけて掘り返し、スプレッドシートと照合する作業でした。Rediaccでは、rdc retention report --framework soc2 を実行し、4分で完全なレポートを提出しました。監査人はこれまで見た中で最もクリーンな証跡だと言いました。"
         },
         "techDiff": {
           "description": "スプレッドシートでのコンプライアンス対応とは、バックアップの日付を手作業で追い、クリーンアップスクリプトを実行し、監査人が来る前に漏れがないことを祈ることです。Rediaccはバックアップの保持、検証、削除を<span class=\"sp-emphasis\">自動で</span>行います。人の手はいりません。",
@@ -9423,22 +9141,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "リードSRE",
-          "company": "マネージドホスティングプロバイダー、本番サーバー22台",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "18分"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "3週間"
-            },
-            "improvement": "1,680倍高速なパッチ検証"
-          },
-          "quote": "前四半期にOpenSSLの重大パッチがありました。通常ならメンテナンスウィンドウを設けて祈るところです。代わりに、本番サーバー22台すべてをクローンし、パッチを適用し、フルテストスイートを実行して、リグレッションがゼロであることを確認しました。すべて18分です。その日のうちに、確信を持って本番にパッチを適用できました。"
-        },
         "techDiff": {
           "description": "Rediaccは稼働中の環境まるごとを<span class=\"sp-emphasis\">数秒で</span>コピーします。OS、アプリ、データベース、すべての設定が対象です。コピーは専用の隔離ネットワーク上で、専用のDockerとともに動きます。コピーへのパッチが本物のサーバーに影響することはありません。コピーが壊れたら削除。うまく動いたら、同じパッチを本番に適用します。",
           "rediaccLabel": "Rediacc（btrfs CoW）",
@@ -9748,22 +9450,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "CTO",
-          "company": "デジタルエージェンシー、本番サービス14、従業員40名",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "$4.2K/月"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "$33K/月"
-            },
-            "improvement": "87%コスト削減"
-          },
-          "quote": "AWSの請求書が月$33Kに達し、年20%ずつ上昇していました。14の本番サービス — GitLab、Nextcloud、3つのデータベース、監視、その他すべて — を45分でHetznerに移行しました。月額コストは$4,200に低下。同じパフォーマンス。移行は8日で元が取れました。"
-        },
         "techDiff": {
           "description": "Rediaccはすべてのデータを標準のbtrfsサブボリュームに保存します — 独自フォーマットなし、ベンダー固有のエージェントなし。移行はbtrfs send/receiveを使用して任意のLinuxマシンに差分スナップショットを転送します。420 GBの環境で最後の同期から3.8 GBの変更がある場合、420 GBではなく3.8 GBが転送されます。",
           "traditionalLabel": "独自フォーマットによるロックイン",
@@ -9985,22 +9671,6 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "socialProof": {
-          "author": "インフラセキュリティ責任者",
-          "company": "欧州フィンテック、28台のサーバー、PCI DSS準拠",
-          "impact": {
-            "after": {
-              "label": "導入後",
-              "value": "4分未満"
-            },
-            "before": {
-              "label": "導入前",
-              "value": "3週間"
-            },
-            "improvement": "パッチ＋検証＋デプロイ時間"
-          },
-          "quote": "金曜日の午後に重大なCVEが発生しました。土曜日の朝までに本番をクローンし、パッチを適用し、影響を受けた4つのサービスすべてで検証して、デプロイしました。ダウンタイムはゼロです。従来のプロセスでは3週間と変更管理会議が必要でした。"
         },
         "techDiff": {
           "description": "従来のパッチ適用には、本番と同じ構成のステージングコピーが必要です。しかしステージングは数日でずれていきます。Rediaccなら、本番環境そのもののコピーを<span class=\"sp-emphasis\">数秒で</span>即座に作れます。パッチはそのコピーに適用します。実際のデータと実際の設定でテストします。うまくいけば本番にデプロイ。失敗したらコピーを捨てるだけです。本番には一切触れません。",
@@ -10709,6 +10379,9 @@
     },
     "mechanism": {
       "cow": "Rediaccはbtrfsを使ってストレージ層でコピーするため、コピーはデータを複製せず同じデータを指すだけで、100 GBのコピーも1 GBと同じ数秒で終わります。"
+    },
+    "proof": {
+      "title": "実測値と測定方法"
     },
     "references": {
       "title": "出典"

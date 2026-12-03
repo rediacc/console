@@ -2,7 +2,7 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 6158,
+    "keyCount": 5976,
     "sourceCommit": "d0d27685fd1794aec533a532eb11f8ac902e062e"
   },
   "hashes": {
@@ -164,7 +164,7 @@
     "footer.productLinks.pricing": "2a4c95af",
     "footer.productLinks.professionalServices": "a110705e",
     "footer.productLinks.solutions": "886175dd",
-    "getStarted.cta.primary": "706f27e8",
+    "getStarted.cta.primary": "869f2c46",
     "getStarted.cta.secondary": "baa24cd4",
     "getStarted.subtitle": "32e73015",
     "getStarted.title": "e99e0a37",
@@ -1374,9 +1374,9 @@
     "pages.pricing.faq.items.4.question": "45b3e8cd",
     "pages.pricing.faq.items.5.answer": "a282575d",
     "pages.pricing.faq.items.5.question": "962cb79f",
-    "pages.pricing.finalCta.buttons.startFree": "1da5e42d",
+    "pages.pricing.finalCta.buttons.startFree": "869f2c46",
     "pages.pricing.finalCta.buttons.talkToSales": "baa24cd4",
-    "pages.pricing.finalCta.description": "69699f31",
+    "pages.pricing.finalCta.description": "a0c66b2a",
     "pages.pricing.finalCta.heading": "d8d2842b",
     "pages.pricing.freeLicense.cta": "005f049f",
     "pages.pricing.freeLicense.description": "ff75e991",
@@ -6163,6 +6163,15 @@
     "whyNow.footer": "14a3499f",
     "whyNow.overline": "9d499bcd",
     "whyNow.title": "4667eef8",
-    "solutions.bottomCta.secondary": "dd2a39f1"
+    "solutions.bottomCta.secondary": "dd2a39f1",
+    "pages.solutionPages.failoverTesting.proof.items.0.label": "2d2c8a8f",
+    "pages.solutionPages.failoverTesting.proof.items.0.methodLabel": "3b3624ed",
+    "pages.solutionPages.failoverTesting.proof.items.0.methodologyHref": "9fad48c8",
+    "pages.solutionPages.failoverTesting.proof.items.0.value": "83e75b43",
+    "pages.solutionPages.migrationSafety.proof.items.0.label": "409d4420",
+    "pages.solutionPages.migrationSafety.proof.items.0.methodLabel": "3b3624ed",
+    "pages.solutionPages.migrationSafety.proof.items.0.methodologyHref": "9fad48c8",
+    "pages.solutionPages.migrationSafety.proof.items.0.value": "b439ab71",
+    "solutions.proof.title": "97f298b8"
   }
 }

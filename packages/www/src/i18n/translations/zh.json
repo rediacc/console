@@ -216,7 +216,7 @@
   },
   "getStarted": {
     "cta": {
-      "primary": "免费安装 Rediacc",
+      "primary": "创建免费账户",
       "secondary": "联系销售"
     },
     "subtitle": "别再靠虚拟测试环境碰运气了。秒级复制你的实时系统，在真实数据上跑风险变更，生产完全感觉不到。",
@@ -464,16 +464,6 @@
       "subscribeTitle": "订阅版本更新通知",
       "subtitle": "看我们发布了什么、修了什么，以及接下来有什么。",
       "title": "更新日志"
-    },
-    "checkout": {
-      "success": {
-        "backToHome": "返回首页",
-        "description": "您的订阅已确认",
-        "getStarted": "开始安装",
-        "heading": "订阅已确认",
-        "message": "您的订阅现已生效。您将很快收到一封包含许可证密钥和安装说明的电子邮件。",
-        "title": "订阅已确认"
-      }
     },
     "company": {
       "cta": {
@@ -1852,18 +1842,6 @@
           "ctaText": "打开CTO深度分析",
           "description": "技术团队需要验证兼容性。把 CTO 深度分析转发给他们，他们想问的所有技术细节都在里面。",
           "title": "分享给您的 CTO"
-        },
-        "socialProof": {
-          "author": "CEO兼创始人",
-          "company": "SaaS初创公司，45名员工",
-          "impact": {
-            "afterLabel": "使用 Rediacc",
-            "afterValue": "$6,800",
-            "beforeLabel": "月度成本",
-            "beforeValue": "$18,000",
-            "improvement": "成本削减 62%，恢复时间秒级"
-          },
-          "quote": "我们原来每月要花 $18,000 在云基础设施上，部署 47 个工作负载。迁到 Rediacc 自建后，月费降到 $6,800。最关键的是恢复时间从 4 小时变成 3 分钟。第一个月投资回报就看得见。"
         }
       },
       "forCtos": {
@@ -2020,18 +1998,6 @@
           "ctaText": "打开DevOps深度分析",
           "description": "工程师看重CLI优先工作流和即时环境。分享这份技术深度分析。",
           "title": "让DevOps团队快速上手"
-        },
-        "socialProof": {
-          "author": "CTO",
-          "company": "SaaS公司，200名员工",
-          "impact": {
-            "afterLabel": "使用 Rediacc",
-            "afterValue": "$6.8K/月",
-            "beforeLabel": "云支出",
-            "beforeValue": "$18K/月",
-            "improvement": "基础设施成本降低62%"
-          },
-          "quote": "我们将47个生产工作负载从一家大型云提供商迁移到了自有硬件上的Rediacc。基础设施成本在第一个季度下降了62%。当我们遇到第一次事故时，恢复用了3分钟，而我们之前的工具报价是4小时。"
         },
         "techDiff": {
           "description": "Rediacc 运行在您的硬件上，用 btrfs 写时复制快照实现秒级备份和恢复。每个快照在文件系统层都不可变——勒索软件根本加密不了内核保护的数据。恢复就是<span class=\"sp-emphasis\">切个指针，不用等 TB 级数据还原</span>。",
@@ -2224,18 +2190,6 @@
         "relatedSolutions": {
           "title": "相关解决方案"
         },
-        "socialProof": {
-          "author": "资深 DevOps 工程师",
-          "company": "金融科技，80 人工程团队",
-          "impact": {
-            "afterLabel": "之后",
-            "afterValue": "52 秒",
-            "beforeLabel": "之前",
-            "beforeValue": "3 天",
-            "improvement": "环境配置速度快 5,000 倍"
-          },
-          "quote": "我们的环境配置周期从 3 天缩短到了 1 分钟以内。开发者不再写工单，开始真正交付代码。btrfs 的快照就是可靠：380 GB 在 52 秒内完成克隆，几乎没有额外存储开销。"
-        },
         "techDiff": {
           "description": "Rediacc 在文件系统层使用 btrfs 写时复制快照。380 GB 生产环境<span class=\"sp-emphasis\">亚秒级</span>快照完成，初期零额外存储，仅改变的块占用新空间。",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -2414,10 +2368,10 @@
       },
       "finalCta": {
         "buttons": {
-          "startFree": "开始免费试用",
+          "startFree": "创建免费账户",
           "talkToSales": "联系销售"
         },
-        "description": "5 分钟快速安装，开始 14 天免费试用。",
+        "description": "5 分钟即可安装。创建免费账户即可开始。",
         "heading": "保护基础设施"
       },
       "freeLicense": {
@@ -3792,22 +3746,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "首席信息安全官",
-          "company": "欧洲银行平台，47 台服务器，3 个数据中心",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "52 次/年"
-            },
-            "before": {
-              "label": "之前",
-              "value": "1 次/年"
-            },
-            "improvement": "每周自动化渗透测试"
-          },
-          "quote": "我们在生产克隆上运行了第一次自动化渗透测试，发现了 23 个漏洞——包括 2 个经过三次手动审计仍未发现的关键 SQL 注入向量。我们在下次合规审查之前修补了所有漏洞，现在每周而非每年运行渗透测试。"
-        },
         "techDiff": {
           "description": "传统渗透测试针对的是在创建几天内就与生产环境偏差的预发布环境。Rediacc 创建实际生产基础设施的 btrfs 写时复制快照——相同的数据、相同的配置、相同的漏洞——并对其运行自动化攻击模拟。测试后克隆被销毁。生产环境永远不会被触及。",
           "traditionalLabel": "传统渗透测试",
@@ -4132,22 +4070,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "合规总监",
-          "company": "金融科技，28 台服务器，SOC 2 + PCI DSS",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "30 秒"
-            },
-            "before": {
-              "label": "之前",
-              "value": "2 周"
-            },
-            "improvement": "4 项审计发现 → 0 项发现 · 报告生成速度快 40,320 倍"
-          },
-          "quote": "在 SOC 2 Type II 审计期间，审计员要求所有 28 台服务器 6 个月的备份访问日志。使用之前的工具，那将是 2 周的手动日志汇总——去年我们因记录不完整有 4 项发现。我运行了一条 Rediacc 命令，30 秒内就有了一份完整的、加密验证的报告。审计员说这是她 15 年来见过的最干净的审计追踪。零发现。"
-        },
         "techDiff": {
           "description": "应用日志用于调试——它们是可变的、不完整的，分散在各个系统中。Rediacc 的审计追踪专为合规设计：每项操作都经过加密签名、按时间链式记录，并可导出为单一报告。",
           "traditionalLabel": "可变的应用日志",
@@ -4424,22 +4346,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "基础设施负责人",
-          "company": "托管服务提供商，34 台服务器，每台 8 个服务",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "0%"
-            },
-            "before": {
-              "label": "之前",
-              "value": "58%"
-            },
-            "improvement": "未检测到的备份失败被消除 · 第一周发现 12 个损坏"
-          },
-          "quote": "我们在第一周运行自动验证后发现了 3 个服务中的 12 个损坏备份——一个截断表的 MariaDB 导出、一个过期的 Nextcloud 配置、以及一个 6 个月前的 Redis 快照。没有 Rediacc，我们会在真正的灾难中才发现这些。现在每个备份在创建后 47 秒内就被验证。"
         },
         "techDiff": {
           "description": "传统备份工具检查文件是否已写入。Rediacc 更进一步：它克隆备份、启动每个容器、对每个服务运行健康检查并报告通过/失败。不是文件校验和——而是完整的恢复测试。",
@@ -4762,22 +4668,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "基础设施副总裁",
-          "company": "SaaS 平台，12 个生产服务，2 个数据中心",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "22s"
-            },
-            "before": {
-              "label": "之前",
-              "value": "6 小时"
-            },
-            "improvement": "故障转移速度快 982 倍"
-          },
-          "quote": "在去年三月的 AWS us-east-1 故障期间，我们的 12 个生产服务在 22 秒内故障转移到了备用数据中心。我们的客户毫无察觉。我们的竞争对手宕机了 6 小时。那周我们从他们的客户那里获得了三个新的企业合同。"
-        },
         "techDiff": {
           "description": "Rediacc 只复制自上次以来发生变化的数据。假设一个 380 GB 的环境，今天只变了 2.4 GB，Rediacc 只传输 2.4 GB，而不是 380 GB。这样<span class=\"sp-emphasis\">带宽可节省 98%</span>。它可以持续运行，也可以按计划运行。",
           "rediaccLabel": "Rediacc 方式（btrfs send/receive）",
@@ -4991,22 +4881,6 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "socialProof": {
-          "author": "安全工程副总裁",
-          "company": "中型 SaaS 平台，35 台服务器，SOC 2 Type II 合规",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "1 天"
-            },
-            "before": {
-              "label": "之前",
-              "value": "180 天"
-            },
-            "improvement": "平均检测时间：降低 99.4%"
-          },
-          "quote": "我们从年度渗透测试转为每日自动化扫描。我们的平均漏洞检测时间从 180 天降至 1 天。第一个月，我们发现并修补了 14 个在下次年度审查之前本会未被检测到的漏洞。"
         },
         "techDiff": {
           "description": "每次计划扫描都创建一个生产基础设施的全新 btrfs 写时复制快照，对其运行完整的 AI 渗透测试套件，生成带有趋势比较的优先级报告，然后销毁克隆。无需维护预发布环境。无偏差。无过时数据。每次扫描测试的是生产环境当前实际运行的内容。",
@@ -5330,22 +5204,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "首席信息安全官",
-          "company": "承担SecNumCloud义务的法国OIV，员工1,200人",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "CLOUD Act豁免"
-            },
-            "before": {
-              "label": "之前",
-              "value": "传输风险"
-            },
-            "improvement": "已替换Microsoft Azure Backup · 密钥托管：从供应商转至客户 · ANSSI审计：通过"
-          },
-          "quote": "2025年6月Carniaux参议院证词之后，我们的SecNumCloud审计委员会提出了一个问题：您能否证明您的备份提供商不会被强制向美国当局披露患者数据？使用Microsoft Azure Backup时，我们无法回答这个问题。使用Rediacc，答案是架构层面的：密钥永远不会离开我们的HSM，运营商没有美国母公司，我们可以在三十秒内生成签名的托管报告。这是唯一能令ANSSI满意的答案。"
-        },
         "techDiff": {
           "description": "美国司法管辖的提供商可以将您的数据存储在法兰克福，仍然可能被美国法院强制要求披露。Rediacc的架构从根本上消除了强制向量：没有密钥可以交出，没有回传通道可以拦截。",
           "traditionalLabel": "美资供应商",
@@ -5655,22 +5513,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "首席安全官",
-          "company": "医疗保健 MSP，48 台服务器，6 个合规框架",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "0 个差距"
-            },
-            "before": {
-              "label": "之前",
-              "value": "3 个差距"
-            },
-            "improvement": "零审计发现 · 密钥托管通过 1 条 CLI 命令证明"
-          },
-          "quote": "我们的医疗客户要求 HIPAA 合规的数据主权——加密密钥绝不能离开我们的基础设施。我们评估了每家主要备份厂商，Rediacc 是唯一一家我们真正持有唯一密钥的。在 SOC 2 审计期间，审计员要求验证密钥托管。我运行了一条命令，显示密钥在我们的 HSM 上，而不在任何厂商系统上。审计发现：密钥管理零差距。"
         },
         "techDiff": {
           "description": "厂商管理加密意味着你的厂商持有密钥。他们可以解密你的数据。他们的员工可以访问它。他们端的泄露会暴露一切。Rediacc 使用客户持有密钥和零知识架构——我们永远看不到你的明文或你的密钥。",
@@ -5997,18 +5839,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "高级 DevOps 工程师",
-          "company": "金融科技公司，80 名开发人员",
-          "impact": {
-            "afterLabel": "之后",
-            "afterValue": "60s",
-            "beforeLabel": "之前",
-            "beforeValue": "3 天",
-            "improvement": "快 99.97%"
-          },
-          "quote": "我们在不到 10 分钟内创建了 12 个与生产环境完全相同的测试环境——每个都包含完整的 241 GB PostgreSQL 数据库。我们之前的流程是手动将数据库导出到预发布环境，需要 3 名工程师和每个环境 2 天的时间。"
-        },
         "techDiff": {
           "description": "秘诀在于：Rediacc 在<span class=\"sp-emphasis\">存储层</span>复制，而不是在文件层面。241 GB 的副本不到一秒就能完成，几乎不占额外空间。之后只有变化的部分才会占用新空间。十份 241 GB 环境的副本，加起来不到 12 GB 就能放下。",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -6092,6 +5922,16 @@
             "revenue": "$0"
           },
           "withTag": "使用 Rediacc 测试"
+        },
+        "proof": {
+          "items": [
+            {
+              "value": "~46 s",
+              "label": "对运行中的 2 节点 Kubernetes 集群做 fork 所需的时间。原集群不受影响。",
+              "methodLabel": "在 KVM 测试实验室实测。查看测量方法。",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
         },
         "comparison": {
           "capabilityLabel": "功能",
@@ -6320,22 +6160,6 @@
               "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
             }
           ]
-        },
-        "socialProof": {
-          "author": "平台工程负责人",
-          "company": "SaaS 公司，18 个服务，4 名工程师",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "每月一次"
-            },
-            "before": {
-              "label": "之前",
-              "value": "每年一次"
-            },
-            "improvement": "频率提高 12 倍 · 首次运行发现 3 个关键差距"
-          },
-          "quote": "我们周二上午跑了第一次自动化故障转移测试。一下子发现 3 个关键问题：过期的 DNS 记录、备用系统上缺失的 SSL 证书，还有 4 分钟的数据库复制延迟。这三个都会导致真实故障。下午就全修了。现在每月测试一次，睡得踏实多了。"
         },
         "techDiff": {
           "description": "老派的 DR 测试需要生产停机、一屋子工程师和数周的规划。Rediacc 能在<span class=\"sp-emphasis\">数秒内</span>克隆整套环境。测试在副本上运行。生产永不停机。",
@@ -6646,22 +6470,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "基础设施负责人",
-          "company": "医疗保健 SaaS，200+ 台服务器",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "7 分钟"
-            },
-            "before": {
-              "label": "之前",
-              "value": "24 天"
-            },
-            "improvement": "恢复速度快 4,800 倍"
-          },
-          "quote": "周六凌晨 3:17，我们遭到勒索软件攻击。攻击者加密了 14 台服务器，包括备份库，至少他们是这么以为的。Rediacc 的不可变快照毫发无损。凌晨 3:24，全部 14 台服务器都已从封存的备份中恢复。数据丢失：0 字节。赎金支付：0 美元。"
-        },
         "techDiff": {
           "description": "Rediacc 会创建一个只读副本，也就是某一时刻文件的冻结快照。副本一旦封存，<span class=\"sp-emphasis\">存储层本身就会阻止任何改动</span>。这不是恶意软件能破解的软件锁。即使拿到最高管理员密码，勒索软件也无法加密、修改或删除已封存的副本。",
           "rediaccLabel": "Rediacc（btrfs 不可变）",
@@ -6909,18 +6717,6 @@
               "url": "https://docs.railway.com/deployments/reference"
             }
           ]
-        },
-        "socialProof": {
-          "author": "平台工程总监",
-          "company": "——电商公司，24 名开发人员，8 个生产服务",
-          "impact": {
-            "afterLabel": "之后",
-            "afterValue": "$1,440/月",
-            "beforeLabel": "之前",
-            "beforeValue": "$4,500/月",
-            "improvement": "降低 68% · 每年节省 $36K"
-          },
-          "quote": "我们的月度基础设施账单在切换到按需克隆后从 $4,500 降至 $1,440。我们之前有 15 个始终在线的开发环境，利用率仅 30%。现在我们按需启动，4 小时后自动销毁。$36K 的年度节省足以支付两名初级开发人员的薪资。"
         },
         "techDiff": {
           "description": "传统开发环境复制整个服务器——每个字节的数据、每个配置文件、每个库。Rediacc 使用 btrfs 写时复制：克隆与生产环境共享未更改的数据块，380 GB 环境仅使用 1% 的额外存储。",
@@ -7248,22 +7044,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "基础设施副总裁",
-          "company": "B2B SaaS，22 台服务器，每个环境 11 个服务",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "4 分钟"
-            },
-            "before": {
-              "label": "之前",
-              "value": "18 小时"
-            },
-            "improvement": "恢复速度快 270 倍 · 部署后零周末事故"
-          },
-          "quote": "我们的主数据库服务器在周六凌晨 2:14 故障了，原因是磁盘控制器损坏。按照旧方案，这需要整个周末来配置、恢复和重新设置 11 个服务。结果呢？我从手机上运行了一条命令。到 2:18，一切都恢复了：MariaDB、API、Nginx、Redis，全部。相同的配置、相同的状态、相同的数据。值班工程师回床上继续睡了。"
-        },
         "techDiff": {
           "description": "老办法是：搭一台新服务器，装软件包，逐个恢复文件，重新配置服务，然后祈祷没有遗漏。Rediacc 的做法不同，它一次性复制整套环境。磁盘、配置、容器、网络，<span class=\"sp-emphasis\">一步到位</span>。",
           "rediaccLabel": "Rediacc",
@@ -7497,18 +7277,6 @@
               "url": "https://coder.com/docs/about"
             }
           ]
-        },
-        "socialProof": {
-          "author": "高级 DevOps 工程师",
-          "company": "——金融科技初创公司，18 名开发人员，GitLab CI",
-          "impact": {
-            "afterLabel": "之后",
-            "afterValue": "1 行",
-            "beforeLabel": "之前",
-            "beforeValue": "400 行",
-            "improvement": "零 CI 失败 · 配置速度快 25 倍"
-          },
-          "quote": "我们删除了 400 行 CI 配置脚本，用一行 webhook 配置替代。我们的流水线从 22 分钟的合成数据配置变为 52 秒的生产克隆。三个月后，我们零 CI 相关事故。在使用 Rediacc 之前，每月有四次。"
         },
         "techDiff": {
           "description": "传统 CI/CD 配置空容器并填充合成数据。Rediacc 在基础设施层面集成——每次推送都获得一个包含真实数据、真实配置和真实服务的完整生产克隆。",
@@ -7883,6 +7651,16 @@
           },
           "withTag": "使用 Rediacc"
         },
+        "proof": {
+          "items": [
+            {
+              "value": "~16 s",
+              "label": "运行中的 Kubernetes 集群经热预拷贝后迁移到另一台机器时的切换时间。",
+              "methodLabel": "在 KVM 测试实验室实测。查看测量方法。",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
+        },
         "comparison": {
           "capabilityLabel": "功能",
           "description": "大多数备份工具将迁移视为附属功能。Rediacc 将其视为一等加密操作。",
@@ -8118,22 +7896,6 @@
               "url": "https://documentation.commvault.com/v11/software/undoing_failover.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "基础设施负责人",
-          "company": "欧洲 SaaS 供应商，42 台服务器，6 个区域",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "1 个周末"
-            },
-            "before": {
-              "label": "之前",
-              "value": "3 周"
-            },
-            "improvement": "零暴露窗口 · 速度快 10 倍"
-          },
-          "quote": "我们在一个周末将 42 台服务器从 Hetzner 迁移到 OVH。350 TB 的加密数据传输过程中没有一个字节暴露。我们之前的迁移——仅 8 台服务器——花了三周，且需要将所有数据解密到暂存区。那是我们最后一次接受这种风险。"
         },
         "techDiff": {
           "description": "传统工具在传输前解密数据，产生数据未受保护的暴露窗口。我们从不解密——加密的 btrfs 快照作为<span class=\"sp-emphasis\">封存块</span>从头到尾传输。",
@@ -8431,18 +8193,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "工程副总裁",
-          "company": "——B2B SaaS 平台，32 名开发人员，11 个生产服务",
-          "impact": {
-            "afterLabel": "之后",
-            "afterValue": "0",
-            "beforeLabel": "之前",
-            "beforeValue": "14/季度",
-            "improvement": "环境 Bug 被彻底消除"
-          },
-          "quote": "我们在切换到 Rediacc 克隆后跟踪了六个月的每一次生产事故。环境相关 Bug 从每季度 14 个降为零。我们的 QA 负责人以为跟踪系统坏了——她从未见过零的情况。"
-        },
         "techDiff": {
           "description": "传统开发环境是从零构建的近似模拟——手动配置、单独设置、使用合成测试数据。Rediacc 通过 btrfs 写时复制在数据块层面克隆实际的生产文件系统。",
           "rediaccLabel": "Rediacc",
@@ -8731,22 +8481,6 @@
               "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
             }
           ]
-        },
-        "socialProof": {
-          "author": "工程副总裁",
-          "company": "电商平台，50 名工程师",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "4 分钟"
-            },
-            "before": {
-              "label": "之前",
-              "value": "3 天"
-            },
-            "improvement": "恢复速度快 1,080 倍"
-          },
-          "quote": "我们从 3 天的恢复计划缩短到 4 分钟以内。凌晨 2 点的一次真实勒索软件事件中，值班工程师运行一条命令，2:04 时 8 个生产容器全部恢复上线。之前厂商的预估是 72 小时，我们用了 240 秒。"
         },
         "techDiff": {
           "description": "传统恢复要从头重建一切：重装系统、恢复文件、重新配置服务。Rediacc 的做法不同。一份干净的副本<span class=\"sp-emphasis\">早已在磁盘上</span>。我们只需启用它。无需重装，无需配置，也没有缓慢的数据传输。",
@@ -9053,22 +8787,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "合规官",
-          "company": "医疗保健 SaaS，42 台服务器，HIPAA + SOC2",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "4 分钟"
-            },
-            "before": {
-              "label": "之前",
-              "value": "2 周"
-            },
-            "improvement": "审计准备速度快 5,040 倍 · 零合规差距"
-          },
-          "quote": "我们的 SOC2 审计员要求提供 3 年的备份保留证明。之前这意味着 2 周的日志翻查和电子表格交叉引用。使用 Rediacc，我运行了 rdc retention report --framework soc2，4 分钟内交出了一份完整的报告。审计员说这是她见过的最干净的证据。"
         },
         "techDiff": {
           "description": "靠电子表格做合规，就是手工记录备份日期、运行清理脚本，再祈祷审计人员上门前没有遗漏。Rediacc 会<span class=\"sp-emphasis\">自动</span>保留、检查并清理备份。无需任何人工步骤。",
@@ -9390,22 +9108,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "首席 SRE",
-          "company": "托管服务提供商，22 台生产服务器",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "18 分钟"
-            },
-            "before": {
-              "label": "之前",
-              "value": "3 周"
-            },
-            "improvement": "补丁验证速度快 1,680 倍"
-          },
-          "quote": "上季度我们遇到一个关键的 OpenSSL 补丁。通常我们会排期维护窗口然后祈祷。这次不一样，我们克隆了全部 22 台生产服务器，应用补丁，跑完整个测试套件，确认零回归，全部在 18 分钟内完成。当天就满怀信心地给生产环境打了补丁。"
-        },
         "techDiff": {
           "description": "Rediacc 能在<span class=\"sp-emphasis\">数秒内</span>复制整套运行中的环境，包括操作系统、应用、数据库和所有配置。副本运行在独立的隔离网络中，拥有自己的 Docker。副本上的补丁永远不会碰到真实服务器。副本坏了就删掉；没问题就把同一个补丁正式打上去。",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -9715,22 +9417,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "CTO",
-          "company": "数字代理机构，14 个生产服务，40 名员工",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "$4.2K/月"
-            },
-            "before": {
-              "label": "之前",
-              "value": "$33K/月"
-            },
-            "improvement": "成本降低 87%"
-          },
-          "quote": "我们的 AWS 账单达到了 $33K/月且每年涨 20%。我们在 45 分钟内迁移了 14 个生产服务——GitLab、Nextcloud、3 个数据库、监控等全部——到 Hetzner。月度成本降至 $4,200。相同性能。迁移在 8 天内收回成本。"
-        },
         "techDiff": {
           "description": "Rediacc 将所有数据存储在标准 btrfs 子卷中——没有专有格式，没有厂商特定代理。迁移使用 btrfs send/receive 将增量快照传输到任何 Linux 机器。一个 420 GB 的环境如果自上次同步以来有 3.8 GB 的变更，就只传输 3.8 GB——而非 420 GB。",
           "traditionalLabel": "专有格式锁定",
@@ -9952,22 +9638,6 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "socialProof": {
-          "author": "基础设施安全负责人",
-          "company": "欧洲金融科技，28 台服务器，PCI DSS 合规",
-          "impact": {
-            "after": {
-              "label": "之后",
-              "value": "<4 分钟"
-            },
-            "before": {
-              "label": "之前",
-              "value": "3 周"
-            },
-            "improvement": "补丁 + 验证 + 部署时间"
-          },
-          "quote": "关键 CVE 在周五下午发布。周六上午，我们已经克隆生产、应用补丁、在所有 4 个受影响的服务上验证，并零停机完成部署。用之前的流程需要 3 周和一次变更管理会议。"
         },
         "techDiff": {
           "description": "传统打补丁需要一个与生产环境一致的预发布副本，但预发布环境几天内就会漂移。Rediacc 能在<span class=\"sp-emphasis\">数秒内</span>为真实的生产环境创建即时副本。把补丁打在副本上，用真实数据和真实配置测试。成功就部署到生产，失败就丢掉副本。生产环境始终不受影响。",
@@ -10668,6 +10338,9 @@
     },
     "mechanism": {
       "cow": "Rediacc通过btrfs在存储层进行复制，副本只是指向同一份数据而非重复写入，因此100 GB和1 GB耗时一样，只需几秒。"
+    },
+    "proof": {
+      "title": "实测数据，方法公开"
     },
     "references": {
       "title": "来源"

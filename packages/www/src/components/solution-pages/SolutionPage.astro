@@ -1,26 +1,4 @@
 ---
-// SOCIAL PROOF — DISABLED, do not re-enable until the content behind it is real.
-//
-// To restore, both halves:
-//   1. here in the frontmatter:  import SPSocialProof from './SPSocialProof.astro';
-//   2. at the marked spot in the template below:
-//        {has('socialProof') && (
-//          <SPSocialProof socialProof={(content as any).socialProof} />
-//        )}
-//
-// Every quote and impact metric in the i18n data is invented: named incidents,
-// timestamps, and dollar figures attributed to customers that do not exist.
-// Rediacc has no public customers, and the partner sales training tells sellers
-// never to invent one.
-//
-// The i18n keys are left in place for a future honest replacement (mechanism and
-// measured demo numbers, no attributed quote).
-//
-// This note lives in the frontmatter, not in a template comment: the
-// hardcoded-string gate reads template comment bodies as text nodes, and an HTML
-// comment would ship this reasoning to every visitor's page source.
-//
-// See rediacc/console#519.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StructuredData from '../StructuredData.astro';
 import SPHero from './SPHero.astro';
@@ -31,6 +9,7 @@ import { resolveDisclosureThumb } from '../../utils/disclosure-thumb';
 import SPHowItWorks from './SPHowItWorks.astro';
 import SPTechDiff from './SPTechDiff.astro';
 import SPBenefits from './SPBenefits.astro';
+import SPProof from './SPProof.astro';
 import SPComparisonTable from './SPComparisonTable.astro';
 import SPBottomCta from './SPBottomCta.astro';
 import SPDownloadShort from './SPDownloadShort.astro';
@@ -153,6 +132,10 @@ const breadcrumbItems = [
       <SPBenefits benefits={(content as any).benefits} />
     )}
 
+    {has('proof') && (
+      <SPProof lang={lang} title={t('solutions.proof.title')} proof={(content as any).proof} />
+    )}
+
     {/* B1+B2 put the two download CTAs in one row; this is the step after that.
         ONE card, not two. Both asked for the same PDF pair -- one behind an email
         gate, one direct -- so the gated variant is gone along with its scroll
@@ -177,7 +160,6 @@ const breadcrumbItems = [
       />
     )}
 
-    {/* SPSocialProof was rendered here — see the SOCIAL PROOF note in the frontmatter. */}
 
     {/* B3: the citations are the LAST content section, immediately above the black zone.
         They are rendered from data, not from `config.sections`: `has()` at :63 is a

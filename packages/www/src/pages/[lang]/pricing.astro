@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AccountLink from '../../components/AccountLink.astro';
 import CfPricingCard from '../../components/CfPricingCard.astro';
 import PricingComparison from '../../components/PricingComparison.astro';
 import FAQSection from '../../components/FAQSection.astro';
@@ -173,9 +174,13 @@ const faqSchema = faqItems ? {
         <h2>{t(`${ns}.finalCta.heading`)}</h2>
         <p>{t(`${ns}.finalCta.description`)}</p>
         <div class="cta-actions">
-          <a href={`/${lang}/install`} class="btn btn-primary btn-large">
-            {t(`${ns}.finalCta.buttons.startFree`)}
-          </a>
+          <AccountLink
+            label={t(`${ns}.finalCta.buttons.startFree`)}
+            className="btn btn-primary btn-large"
+            trackEvent="cta_click"
+            trackLabel="pricing-final-cta-account"
+            trackDest="account"
+          />
           <a
             href={EXTERNAL_LINKS.SCHEDULE_CONSULTATION}
             target="_blank"

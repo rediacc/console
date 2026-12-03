@@ -167,6 +167,11 @@ describe('fetch handler — 404 recovery integration', () => {
     expect(res.status).toBe(410);
   });
 
+  test('410 for the deleted purchase page: /en/checkout/success', async () => {
+    const res = await hit('/en/checkout/success', env);
+    expect(res.status).toBe(410);
+  });
+
   test('rdc-cheat-sheet pattern: /en/docs/rdc-cheat-sheet/setup -> 301 /en/docs/rdc-cheat-sheet', async () => {
     const res = await hit('/en/docs/rdc-cheat-sheet/setup', env);
     expect(res.status).toBe(301);
@@ -204,21 +209,21 @@ describe('fetch handler — 404 recovery integration', () => {
     expect(res.headers.get('Location')).toBe(`${WK_SITE_ORIGIN}/en/acceptable-use-policy`);
   });
 
-  test('self-redirect guard: /en/checkout/success does NOT infinite-loop', async () => {
-    // Rule /checkout/success -> /checkout/success exists to add lang when missing. When lang is already present, the Worker must fall through to ASSETS instead of 301-looping to itself.
+  test('self-redirect guard: /en/changelog does NOT infinite-loop', async () => {
+    // Rule /changelog -> /changelog exists to add lang when missing. When lang is already present, the Worker must fall through to ASSETS instead of 301-looping to itself.
     const successEnv = mkEnv((req) => {
       const url = new URL(req.url);
-      if (url.pathname === '/en/checkout/success') return new Response('ok', { status: 200 });
+      if (url.pathname === '/en/changelog') return new Response('ok', { status: 200 });
       return new Response('not found', { status: 404 });
     });
-    const res = await hit('/en/checkout/success', successEnv);
+    const res = await hit('/en/changelog', successEnv);
     expect(res.status).toBe(200);
   });
 
-  test('self-redirect from no-lang: /checkout/success -> 301 /en/checkout/success', async () => {
-    const res = await hit('/checkout/success', env);
+  test('self-redirect from no-lang: /changelog -> 301 /en/changelog', async () => {
+    const res = await hit('/changelog', env);
     expect(res.status).toBe(301);
-    expect(res.headers.get('Location')).toBe(`${WK_SITE_ORIGIN}/en/checkout/success`);
+    expect(res.headers.get('Location')).toBe(`${WK_SITE_ORIGIN}/en/changelog`);
   });
 
   test('live page passes through: /en/docs/installation -> 200 from ASSETS', async () => {

@@ -216,7 +216,7 @@
   },
   "getStarted": {
     "cta": {
-      "primary": "Rediacc Ücretsiz Kur",
+      "primary": "Ücretsiz hesap oluştur",
       "secondary": "Satış Ekibiyle Konuş"
     },
     "subtitle": "Çoğu takım test ortamında test eder, sonra dua eder. Canlı sisteminizi saniyeler içinde klonlayın, değişikliği gerçek verilerle test edin. Canlı sistem etkilenmez.",
@@ -457,16 +457,6 @@
       "subscribeTitle": "Yeni sürümleri takip et",
       "subtitle": "Neler yayınlandığını gör, neler düzeltildiğini öğren, neler geliyor takip et.",
       "title": "Sürüm Notları"
-    },
-    "checkout": {
-      "success": {
-        "backToHome": "Ana Sayfaya Dön",
-        "description": "Aboneliğiniz onaylandı",
-        "getStarted": "Kuruluma Başlayın",
-        "heading": "Abonelik Onaylandı",
-        "message": "Aboneliğiniz artık aktif. Lisans anahtarınız ve kurulum talimatlarını içeren bir e-posta kısa süre içinde gönderilecektir.",
-        "title": "Abonelik Onaylandı"
-      }
     },
     "company": {
       "cta": {
@@ -1859,18 +1849,6 @@
           "ctaText": "CTO Derinlemesini Aç",
           "description": "Teknik ekipiniz nasıl uyacağını kontrol etmek isteyecek. CTO derinlemesini gönderin — sorulacak tüm detaylar var.",
           "title": "CTO'nuza Gönder"
-        },
-        "socialProof": {
-          "author": "CEO",
-          "company": "SaaS girişimi, 45 çalışan",
-          "impact": {
-            "afterLabel": "Rediacc ile",
-            "afterValue": "$6.800",
-            "beforeLabel": "Aylık maliyet",
-            "beforeValue": "$18.000",
-            "improvement": "62% maliyet azalması, anında kurtarma"
-          },
-          "quote": "47 iş yükü için ayda $18,000'i bulut altyapısına harcıyorduk. Kendi sunucularımızda Rediacc'a geçtikten sonra faturamız $6,800. düştü. Kurtarma süresi 4 saatten 3 min'e indi. İlk ay ROI açıktı."
         }
       },
       "forCtos": {
@@ -2027,18 +2005,6 @@
           "ctaText": "DevOps Derinlemesini Aç",
           "description": "Mühendisler CLI-öncelikli akışları ve anında ortamları sever. Onlara teknik detayları göster.",
           "title": "DevOps Ekibini Harekete Geçir"
-        },
-        "socialProof": {
-          "author": "CTO",
-          "company": "SaaS Şirketi, 200 Çalışan",
-          "impact": {
-            "afterLabel": "Rediacc İle",
-            "afterValue": "$6,8K/ay",
-            "beforeLabel": "Bulut Harcaması",
-            "beforeValue": "$18K/ay",
-            "improvement": "%62 Maliyet Düşüşü"
-          },
-          "quote": "47 üretim iş yükünü büyük bir bulut sağlayıcısından kendi donanımımızda Rediacc'a taşıdık. Altyapı maliyetleri ilk çeyrekte 62% düştü. İlk olayımızda kurtarma, önceki aracımızın belirttiği 4 saat yerine 3 min sürdü."
         },
         "techDiff": {
           "description": "Rediacc kendi donanımında çalışır, anında yedekleme ve kurtarma için btrfs copy-on-write snapshot'larını kullanır. Her snapshot dosya sistemi düzeyinde değiştirilmez. Fidye yazılımı çekirdeğin koruduğunu şifreleyemez. Kurtarma, <span class=\"sp-emphasis\">terabayt geri yüklemek değil, bir işaretçiyi değiştirmek</span> demektir.",
@@ -2231,18 +2197,6 @@
         "relatedSolutions": {
           "title": "İlgili Çözümler"
         },
-        "socialProof": {
-          "author": "Kıdemli DevOps Mühendisi",
-          "company": "Fintech, 80 geliştirici",
-          "impact": {
-            "afterLabel": "Sonra",
-            "afterValue": "52 sn",
-            "beforeLabel": "Önce",
-            "beforeValue": "3 gün",
-            "improvement": "Ortam tedariki 5.000 kat daha hızlı"
-          },
-          "quote": "3 günlük ortam sağlama sürecinden bir dakikaya indirdik. Geliştiriciler talep yazmayı bırakıp ürün yayınlamaya başladı. btrfs snapshot'ları harika çalışıyor: 380 GB neredeyse sıfır ek depolamayla 52 saniyede klonlandı."
-        },
         "techDiff": {
           "description": "Rediacc, dosya sistemi düzeyinde btrfs copy-on-write anlık görüntülerini kullanır. 380 GB'lık bir üretim ortamının anlık görüntüsü <span class=\"sp-emphasis\">milisaniyeler içinde</span> tamamlanır ve başlangıçta sıfır ek depolama tüketir. Klon farklılaştıkça, yalnızca değişen bloklar yeni alan kullanır.",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -2421,10 +2375,10 @@
       },
       "finalCta": {
         "buttons": {
-          "startFree": "Ücretsiz Başlayın",
+          "startFree": "Ücretsiz hesap oluştur",
           "talkToSales": "Satışla Konuşun"
         },
-        "description": "5 dakikada kur. 14 günlük denemeyi başlat.",
+        "description": "5 dakikada kurun. Başlamak için ücretsiz bir hesap oluşturun.",
         "heading": "Altyapıyı Koruma Zamanı"
       },
       "freeLicense": {
@@ -3819,22 +3773,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Bilgi Güvenliği Baş Yetkilisi",
-          "company": "Avrupa Bankacılık Platformu, 47 sunucu, 3 veri merkezi",
-          "impact": {
-            "after": {
-              "label": "SONRA",
-              "value": "52x/yıl"
-            },
-            "before": {
-              "label": "ÖNCE",
-              "value": "1x/yıl"
-            },
-            "improvement": "Haftalık otomatik sızma testleri"
-          },
-          "quote": "Bir üretim klonunda ilk otomatik sızma testimizi çalıştırdık ve 23 güvenlik açığı bulduk — üç manuel denetimden sağ çıkmış 2 kritik SQL enjeksiyon vektörü dahil. Bir sonraki uyumluluk incelememizden önce hepsini yamaladık ve artık yılda bir yerine haftalık sızma testi yapıyoruz."
-        },
         "techDiff": {
           "description": "Geleneksel sızma testi oluşturulmasından günler içinde üretim ortamından sapan staging ortamlarını hedef alır. Rediacc, gerçek üretim altyapınızın — aynı veri, aynı yapılandırmalar, aynı güvenlik açıkları — btrfs copy-on-write anlık görüntüsünü oluşturur ve buna karşı otomatik saldırı simülasyonları çalıştırır. Klon test sonrası yok edilir. Üretim ortamına asla dokunulmaz.",
           "traditionalLabel": "Geleneksel sızma testi",
@@ -4159,22 +4097,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Uyumluluk Direktörü",
-          "company": "Fintech, 28 sunucu, SOC 2 + PCI DSS",
-          "impact": {
-            "after": {
-              "label": "SONRA",
-              "value": "30 sn"
-            },
-            "before": {
-              "label": "ÖNCE",
-              "value": "2 hafta"
-            },
-            "improvement": "4 denetim bulgusu → 0 bulgu · 40.320 kat daha hızlı rapor oluşturma"
-          },
-          "quote": "SOC 2 Tip II denetimimiz sırasında denetçi 28 sunucu genelinde 6 aylık yedekleme erişim günlükleri istedi. Önceki aracımızla bu 2 haftalık manuel günlük toplama olurdu — geçen yıl eksik kayıtlardan 4 bulgumuz vardı. Tek bir Rediacc komutu çalıştırdım ve 30 saniyede eksiksiz, kriptografik olarak doğrulanmış bir rapor aldım. Denetçi 15 yıldaki en temiz denetim izi olduğunu söyledi. Sıfır bulgu."
-        },
         "techDiff": {
           "description": "Uygulama günlükleri hata ayıklama için tasarlanmıştır — değiştirilebilir, eksik ve sistemler arasında dağınıktır. Rediacc'ın denetim izi uyumluluk için tasarlanmıştır: her işlem kriptografik olarak imzalanır, kronolojik olarak zincirlenir ve tek bir rapor olarak dışa aktarılabilir.",
           "traditionalLabel": "Değiştirilebilir uygulama günlükleri",
@@ -4451,22 +4373,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Altyapı Lideri",
-          "company": "Yönetilen barındırma sağlayıcısı, 34 sunucu, sunucu başına 8 hizmet",
-          "impact": {
-            "after": {
-              "label": "Sonra",
-              "value": "0%"
-            },
-            "before": {
-              "label": "Önce",
-              "value": "58%"
-            },
-            "improvement": "Tespit edilmemiş yedekleme hataları ortadan kalktı · İlk haftada 12 bozulma yakalandı"
-          },
-          "quote": "İlk haftamızda otomatik doğrulama çalıştırdık ve 3 hizmette 12 bozuk yedekleme bulduk — kesilmiş tablolarla bir MariaDB dökümü, eski bir Nextcloud yapılandırması ve 6 aylık bir Redis anlık görüntüsü. Rediacc olmadan bunları gerçek bir felaket sırasında keşfederdik. Artık her yedekleme oluşturulduktan 47 saniye içinde doğrulanıyor."
         },
         "techDiff": {
           "description": "Geleneksel yedekleme araçları dosyaların yazıldığını kontrol eder. Rediacc daha ileri gider: yedeklemeyi klonlar, her konteyneri başlatır, her hizmete karşı sağlık kontrolleri çalıştırır ve başarılı/başarısız raporu verir. Dosya sağlama toplamı değil — tam bir geri yükleme testi.",
@@ -4789,22 +4695,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Altyapı Başkan Yardımcısı",
-          "company": "SaaS platformu, 12 üretim hizmeti, 2 veri merkezi",
-          "impact": {
-            "after": {
-              "label": "Sonra",
-              "value": "22s"
-            },
-            "before": {
-              "label": "Önce",
-              "value": "6 saat"
-            },
-            "improvement": "982 kat daha hızlı yük devretme"
-          },
-          "quote": "Geçen Mart ayındaki AWS us-east-1 kesintisinde 12 üretim hizmetimiz 22 saniyede ikincil veri merkezimize devredildi. Müşterilerimiz fark etmedi. Rakiplerimiz 6 saat kapalı kaldı. O hafta onların müşterilerinden üç yeni kurumsal sözleşme aldık."
-        },
         "techDiff": {
           "description": "Rediacc yalnızca son seferden bu yana değişen verileri kopyalar. Bugün 2,4 GB'ı değişen 380 GB'lık bir ortam düşünün. Rediacc 380 GB'ı değil, 2,4 GB'ı taşır. Bu, <span class=\"sp-emphasis\">bant genişliğini %98 azaltır</span>. Sürekli ya da zamanlanmış çalışabilir.",
           "rediaccLabel": "Rediacc (btrfs send/receive)",
@@ -5018,22 +4908,6 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Güvenlik Mühendisliği Başkan Yardımcısı",
-          "company": "Orta Ölçekli SaaS Platformu, 35 sunucu, SOC 2 Tip II uyumlu",
-          "impact": {
-            "after": {
-              "label": "SONRA",
-              "value": "1 gün"
-            },
-            "before": {
-              "label": "ÖNCE",
-              "value": "180 gün"
-            },
-            "improvement": "Ortalama tespit süresi: %99,4 azalma"
-          },
-          "quote": "Yıllık sızma testlerinden günlük otomatik taramalara geçtik. Güvenlik açıklarını tespit etme ortalama süremiz 180 günden 1 güne düştü. İlk ayda, bir sonraki yıllık incelememize kadar tespit edilemeyecek 14 güvenlik açığını bulduk ve yamaladık."
         },
         "techDiff": {
           "description": "Her zamanlanmış tarama üretim altyapınızın taze bir btrfs copy-on-write anlık görüntüsünü oluşturur, tam AI sızma testi paketini buna karşı çalıştırır, trend karşılaştırmalı önceliklendirilmiş bir rapor oluşturur ve klonu yok eder. Bakım yapılacak staging ortamı yok. Sapma yok. Eski veri yok. Her tarama, şu anda üretimde gerçekten çalışanı test eder.",
@@ -5361,22 +5235,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Baş Bilgi Güvenliği Sorumlusu",
-          "company": "SecNumCloud yükümlülüğü altında Fransız KİT, 1.200 çalışan",
-          "impact": {
-            "after": {
-              "label": "SONRA",
-              "value": "CLOUD Act bağışıklığı"
-            },
-            "before": {
-              "label": "ÖNCE",
-              "value": "Aktarım riski"
-            },
-            "improvement": "Microsoft Azure Backup değiştirildi - Anahtar saklaması: satıcıdan müşteriye - ANSSI denetimi: geçti"
-          },
-          "quote": "Haziran 2025'teki Carniaux Senato ifadesinin ardından SecNumCloud denetim komitemiz tek bir soru sordu: yedekleme sağlayıcınızın hasta verilerini ABD makamlarına açıklamaya zorlanamayacağını kanıtlayabilir misiniz? Microsoft Azure Backup ile bu soruyu yanıtlayamıyorduk. Rediacc ile yanıt mimariseldir: anahtarlar hiçbir zaman HSM'imizden çıkmaz, operatörün ABD ana şirketi yoktur ve otuz saniyede imzalı bir saklama raporu oluşturabiliriz. Bu, ANSSI'yi tatmin eden tek yanıttır."
-        },
         "techDiff": {
           "description": "ABD yargı yetkisindeki bir sağlayıcı, verilerinizi Frankfurt'ta depolayabilir ve yine de ABD mahkemeleri tarafından bunları ifşa etmeye zorlanabilir. Rediacc'ın mimarisi, zorlama vektörünü tamamen ortadan kaldırır: teslim edilecek anahtar yoktur ve izlenecek geri arama kanalı yoktur.",
           "traditionalLabel": "ABD sahipli sağlayıcı",
@@ -5686,22 +5544,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Baş Güvenlik Yetkilisi",
-          "company": "Sağlık MSP, 48 sunucu, 6 uyumluluk çerçevesi",
-          "impact": {
-            "after": {
-              "label": "SONRA",
-              "value": "0 açık"
-            },
-            "before": {
-              "label": "ÖNCE",
-              "value": "3 açık"
-            },
-            "improvement": "Sıfır denetim bulgusu · Anahtar velayeti 1 CLI komutuyla kanıtlandı"
-          },
-          "quote": "Sağlık müşterilerimiz HIPAA uyumlu veri egemenliği gerektiriyor — şifreleme anahtarları altyapımızdan asla çıkmamalı. Her büyük yedekleme sağlayıcısını değerlendirdik ve Rediacc tek anahtarı gerçekten bizim tuttuğumuz tek sağlayıcıydı. SOC 2 denetimimizde denetçi anahtar velayetini doğrulamak istedi. Tek bir komut çalıştırdım ve anahtarın HSM'imizde olduğunu, herhangi bir sağlayıcı sisteminde olmadığını gösterdim. Denetim bulgusu: anahtar yönetiminde sıfır açık."
         },
         "techDiff": {
           "description": "Sağlayıcı tarafından yönetilen şifreleme, sağlayıcınızın anahtarları tutması anlamına gelir. Verilerinizin şifresini çözebilirler. Çalışanları erişebilir. Onlar tarafında bir ihlal her şeyi açığa çıkarır. Rediacc, sıfır bilgi mimarisiyle müşteri tutumlu anahtarlar kullanır — düz metninizi veya anahtarınızı asla görmeyiz.",
@@ -6028,18 +5870,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Kıdemli DevOps Mühendisi",
-          "company": "Fintech, 80 geliştirici",
-          "impact": {
-            "afterLabel": "Sonra",
-            "afterValue": "60s",
-            "beforeLabel": "Önce",
-            "beforeValue": "3 gün",
-            "improvement": "%99,97 daha hızlı"
-          },
-          "quote": "10 dakikadan kısa sürede 12 adet üretim ortamıyla birebir test ortamı oluşturduk — her biri tam 241 GB PostgreSQL veritabanıyla. Önceki sürecimiz staging'e manuel veritabanı dökümleriydi. Her ortam için 3 mühendis ve 2 gün gerekiyordu."
-        },
         "techDiff": {
           "description": "İşin püf noktası şu: Rediacc dosya düzeyinde değil, <span class=\"sp-emphasis\">depolama katmanında</span> kopyalar. 241 GB'lık bir kopya bir saniyeden kısa sürede biter ve neredeyse hiç ek yer kullanmaz. Sonradan yalnızca değişen kısımlar yeni yer kaplar. O 241 GB'lık ortamın on kopyası 12 GB'ın altına sığar.",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -6123,6 +5953,16 @@
             "revenue": "$0"
           },
           "withTag": "Rediacc Testiyle"
+        },
+        "proof": {
+          "items": [
+            {
+              "value": "~46 s",
+              "label": "Çalışan 2 düğümlü bir Kubernetes kümesini fork etme süresi. Ana küme olduğu gibi kalır.",
+              "methodLabel": "KVM test laboratuvarında ölçüldü. Yöntemi okuyun.",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
         },
         "comparison": {
           "capabilityLabel": "Özellik",
@@ -6351,22 +6191,6 @@
               "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Platform Mühendisliği Başkanı",
-          "company": "SaaS şirketi, 18 hizmet, 4 mühendis",
-          "impact": {
-            "after": {
-              "label": "Sonra",
-              "value": "Aylık"
-            },
-            "before": {
-              "label": "Önce",
-              "value": "Yıllık"
-            },
-            "improvement": "12 kat daha sık · İlk çalıştırmada 3 kritik açık bulundu"
-          },
-          "quote": "İlk otomatik failover testimizi Salı sabahı çalıştırdık. Üç kritik açık buldu: eski bir DNS kaydı, ikincil sunucudaki eksik SSL sertifikası ve 4 dakikalık veritabanı replikasyon gecikmesi. Üçü de gerçek kesintiye neden olurdu. Öğleden sonra hepsini düzelttik. Artık aylık test yapıyoruz ve daha rahat uyuyoruz."
         },
         "techDiff": {
           "description": "Eski usul felaket kurtarma testleri üretimde kesinti, odayı dolduran mühendisler ve haftalarca planlama gerektirir. Rediacc ortamın tamamını <span class=\"sp-emphasis\">saniyeler içinde</span> klonlar. Test kopya üzerinde çalışır. Üretim hiç durmaz.",
@@ -6677,22 +6501,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Altyapı Lideri",
-          "company": "Sağlık SaaS, 200+ sunucu",
-          "impact": {
-            "after": {
-              "label": "Sonra",
-              "value": "7 dk"
-            },
-            "before": {
-              "label": "Önce",
-              "value": "24 gün"
-            },
-            "improvement": "4.800 kat daha hızlı kurtarma"
-          },
-          "quote": "Cumartesi sabahı saat 3:17'de fidye yazılımı saldırısı aldık. Saldırganlar yedekleme deposu dahil 14 sunucuyu şifreledi, ya da sandılar. Rediacc'ın değişmez anlık görüntüleri dokunulmamıştı. 3:24'te tüm 14 sunucu mühürlü yedeklemelerden geri yüklendi. Veri kaybı: sıfır bayt. Ödenen fidye: sıfır dolar."
-        },
         "techDiff": {
           "description": "Rediacc salt okunur bir kopya alır; dosyaların belirli bir andaki dondurulmuş görüntüsüdür bu. Kopya mühürlendikten sonra <span class=\"sp-emphasis\">değişikliği depolama katmanının kendisi engeller</span>. Bu, kötü amaçlı yazılımın kırabileceği bir yazılım kilidi değildir. En üst yönetici parolası elde olsa bile fidye yazılımı mühürlü bir kopyayı şifreleyemez, değiştiremez ya da silemez.",
           "rediaccLabel": "Rediacc (btrfs değiştirilemez)",
@@ -6940,18 +6748,6 @@
               "url": "https://docs.railway.com/deployments/reference"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Platform Mühendisliği Direktörü",
-          "company": "— E-ticaret Şirketi, 24 geliştirici, 8 üretim hizmeti",
-          "impact": {
-            "afterLabel": "SONRA",
-            "afterValue": "$1,440/ay",
-            "beforeLabel": "ÖNCE",
-            "beforeValue": "$4,500/ay",
-            "improvement": "%68 azalma · Yıllık $36K tasarruf"
-          },
-          "quote": "İsteğe bağlı klonlara geçtikten sonra aylık altyapı faturamız $4,500'dan $1,440'a düştü. %30 kullanım oranıyla çalışan 15 her zaman açık geliştirme ortamımız vardı. Artık ihtiyaç duyduğumuzda ayağa kaldırıp 4 saat sonra otomatik yok ediyoruz. Yıllık $36K tasarruf, iki junior geliştirici maaşını finanse etti."
         },
         "techDiff": {
           "description": "Geleneksel geliştirme ortamları sunucuların tamamını kopyalar — her bayt veri, her yapılandırma dosyası, her kütüphane. Rediacc btrfs copy-on-write kullanır: klonlar değişmeyen blokları üretim ortamıyla paylaşır ve 380 GB'lık bir ortam için yalnızca %1 ek depolama kullanır.",
@@ -7279,22 +7075,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Altyapı Başkan Yardımcısı",
-          "company": "B2B SaaS, 22 sunucu, ortam başına 11 hizmet",
-          "impact": {
-            "after": {
-              "label": "Sonra",
-              "value": "4 dk"
-            },
-            "before": {
-              "label": "Önce",
-              "value": "18 saat"
-            },
-            "improvement": "270 kat daha hızlı kurtarma · Dağıtımdan bu yana sıfır hafta sonu olayı"
-          },
-          "quote": "Ana veritabanı sunucumuz bir Cumartesi sabahı saat 2:14'te, bozulan bir disk denetleyicisi yüzünden çöktü. Eski kurulumumuzla bu, 11 hizmetin hazırlanması, geri yüklenmesi ve yeniden yapılandırılmasıyla geçen koca bir hafta sonu demekti. Bunun yerine telefonumdan tek komut çalıştırdım. 2:18'de her şey geri gelmişti: MariaDB, API, Nginx, Redis, hepsi. Aynı yapılandırmalar, aynı durum, aynı veriler. Nöbetçi mühendis uyumaya geri döndü."
-        },
         "techDiff": {
           "description": "Eski yöntem: yeni bir sunucu kurmak, paketleri yüklemek, dosyaları tek tek geri yüklemek, servisleri yeniden yapılandırmak. Sonra da hiçbir şeyin atlanmadığını ummak. Rediacc farklı çalışır. Tüm ortamı tek seferde kopyalar. Sürücüler, yapılandırmalar, konteynerler, ağ, <span class=\"sp-emphasis\">hepsi tek hamlede</span>.",
           "rediaccLabel": "Rediacc",
@@ -7528,18 +7308,6 @@
               "url": "https://coder.com/docs/about"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Kıdemli DevOps Mühendisi",
-          "company": "— Fintech Girişim, 18 geliştirici, GitLab CI",
-          "impact": {
-            "afterLabel": "SONRA",
-            "afterValue": "1 satır",
-            "beforeLabel": "ÖNCE",
-            "beforeValue": "400 satır",
-            "improvement": "Sıfır CI hatası · 25 kat daha hızlı hazırlama"
-          },
-          "quote": "400 satırlık CI hazırlama betiğini sildik ve tek bir webhook yapılandırma satırıyla değiştirdik. Pipeline'ımız sentetik verili 22 dakikalık hazırlıklardan 52 saniyelik üretim klonlarına geçti. Üç ay sonra, sıfır CI kaynaklı olay yaşadık. Rediacc öncesi ayda dört oluyordu."
         },
         "techDiff": {
           "description": "Geleneksel CI/CD boş konteynerler hazırlar ve sentetik veri yükler. Rediacc altyapı seviyesinde entegre olur — her push gerçek verili, gerçek yapılandırmalı ve gerçek hizmetli tam bir üretim klonu alır.",
@@ -7920,6 +7688,16 @@
           },
           "withTag": "Rediacc ile"
         },
+        "proof": {
+          "items": [
+            {
+              "value": "~16 s",
+              "label": "Çalışan bir Kubernetes kümesi sıcak ön kopyalamanın ardından başka bir makineye taşınırken geçiş kesintisi.",
+              "methodLabel": "KVM test laboratuvarında ölçüldü. Yöntemi okuyun.",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
+        },
         "comparison": {
           "capabilityLabel": "Özellik",
           "description": "Çoğu yedekleme aracı göçü sonradan düşünür. Rediacc bunu birinci sınıf şifreli bir işlem olarak ele alır.",
@@ -8155,22 +7933,6 @@
               "url": "https://documentation.commvault.com/v11/software/undoing_failover.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Altyapı Başkanı",
-          "company": "Avrupa SaaS Sağlayıcısı, 42 sunucu, 6 bölge",
-          "impact": {
-            "after": {
-              "label": "Sonra",
-              "value": "1 hafta sonu"
-            },
-            "before": {
-              "label": "Önce",
-              "value": "3 hafta"
-            },
-            "improvement": "Sıfır maruz kalma penceresi · 10 kat daha hızlı"
-          },
-          "quote": "Bir hafta sonu boyunca 42 sunucuyu Hetzner'den OVH'ye göç ettirdik. 350 TB şifreli veri, tek bir bayt bile maruz kalmadan transfer edildi. Önceki göçümüz — sadece 8 sunucu — üç hafta sürdü ve verinin tamamını staging alanında şifresini çözmüştü. O riski kabul ettiğimiz son sefer oldu."
         },
         "techDiff": {
           "description": "Eski araçlar veriyi göndermeden önce şifre çözerler. Bu, dosyaların korumasız kaldığı bir pencere oluşturur. Biz hiçbir zaman şifre çözmeyiz. Şifreli kopyalar baştan sona <span class=\"sp-emphasis\">mühürlü bloklar</span> olarak taşınır.",
@@ -8468,18 +8230,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Mühendislik Başkan Yardımcısı",
-          "company": "— B2B SaaS Platformu, 32 geliştirici, 11 üretim hizmeti",
-          "impact": {
-            "afterLabel": "SONRA",
-            "afterValue": "0",
-            "beforeLabel": "ÖNCE",
-            "beforeValue": "14/çeyrek",
-            "improvement": "Ortam hataları tamamen ortadan kalktı"
-          },
-          "quote": "Rediacc klonlarına geçtikten sonra altı ay boyunca her üretim olayını takip ettik. Ortam kaynaklı hatalar çeyrek başına 14'ten tam anlamıyla sıfıra düştü. QA liderimiz takip sisteminin bozulduğunu düşündü — daha önce hiç sıfır görmemişti."
-        },
         "techDiff": {
           "description": "Geleneksel geliştirme ortamları sıfırdan oluşturulan yaklaşıklıklardır — manuel olarak hazırlanır, ayrı yapılandırılır, sentetik test verileriyle doldurulur. Rediacc, gerçek üretim dosya sistemini btrfs copy-on-write ile blok seviyesinde klonlar.",
           "rediaccLabel": "Rediacc",
@@ -8768,22 +8518,6 @@
               "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Mühendislik Başkan Yardımcısı",
-          "company": "E-ticaret platformu, 50 mühendis",
-          "impact": {
-            "after": {
-              "label": "SONRA",
-              "value": "4 dk"
-            },
-            "before": {
-              "label": "ÖNCE",
-              "value": "3 gün"
-            },
-            "improvement": "1.080 kat daha hızlı kurtarma"
-          },
-          "quote": "3 günlük kurtarma planından 4 dakikanın altına indik. Saat 2'de gerçek bir fidye yazılımı saldırısında nöbetçi mühendisimiz tek komut çalıştırdı ve 2:04'te 8 üretim konteyneri yeniden online'daydı. Önceki sağlayıcımız 72 saati tahmin etmişti, biz 240 saniyede bitirdik."
         },
         "techDiff": {
           "description": "Eski kurtarma her şeyi sıfırdan kurar: sistemi yeniden kur, dosyaları geri yükle, servisleri yeniden ayarla. Rediacc farklı çalışır. Temiz bir kopya <span class=\"sp-emphasis\">zaten diskte durur</span>. Biz sadece açarız. Yeniden kurulum yok, ayar yapmak yok, yavaş veri aktarımı yok.",
@@ -9090,22 +8824,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Uyumluluk Görevlisi",
-          "company": "Sağlık SaaS, 42 sunucu, HIPAA + SOC2",
-          "impact": {
-            "after": {
-              "label": "Sonra",
-              "value": "4 dk"
-            },
-            "before": {
-              "label": "Önce",
-              "value": "2 hafta"
-            },
-            "improvement": "5.040 kat daha hızlı denetim hazırlığı · Sıfır uyumluluk açığı bulundu"
-          },
-          "quote": "SOC2 denetçimiz 3 yıllık yedekleme saklama kanıtı istedi. Daha önce bu, 2 hafta boyunca günlükleri araştırmak ve elektronik tablolarla çapraz referans vermek anlamına geliyordu. Rediacc ile rdc retention report --framework soc2 çalıştırdım ve 4 dakikada eksiksiz bir rapor teslim ettim. Denetçi gördüğü en temiz kanıt olduğunu söyledi."
         },
         "techDiff": {
           "description": "Elektronik tablolarla uyumluluk; yedek tarihlerini elle takip etmek, temizlik betikleri çalıştırmak ve denetçi gelmeden önce hiçbir şeyin kaçmadığını ummak demektir. Rediacc yedekleri <span class=\"sp-emphasis\">kendi kendine</span> saklar, doğrular ve temizler. İnsan eli gerekmez.",
@@ -9427,22 +9145,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Baş SRE",
-          "company": "Yönetilen barındırma sağlayıcısı, 22 üretim sunucusu",
-          "impact": {
-            "after": {
-              "label": "Sonra",
-              "value": "18 dk"
-            },
-            "before": {
-              "label": "Önce",
-              "value": "3 hafta"
-            },
-            "improvement": "1.680 kat daha hızlı yama doğrulama"
-          },
-          "quote": "Geçen çeyrekte kritik OpenSSL yamağı vardı. Normalde bakım penceresine girer, dua ederdik. Bunun yerine 22 üretim sunucusunu klonladık, yamayı yükledik, tam test paketini çalıştırdık ve sıfır regresyon doğruladık, hepsi 18 dakikada. Aynı gün tam güvenle üretim ortamını yamaladık."
-        },
         "techDiff": {
           "description": "Rediacc, canlı bir ortamın tamamını <span class=\"sp-emphasis\">saniyeler içinde</span> kopyalar. İşletim sistemi, uygulamalar, veritabanları ve tüm ayarlar buna dahildir. Kopya, kendi yalıtılmış ağında ve kendi Docker'ıyla çalışır. Kopyadaki yamalar gerçek sunuculara asla dokunmaz. Kopya bozulursa silin. Çalışırsa aynı yamayı gerçekten uygulayın.",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -9752,22 +9454,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "CTO",
-          "company": "Dijital ajans, 14 üretim hizmeti, 40 çalışan",
-          "impact": {
-            "after": {
-              "label": "SONRA",
-              "value": "$4,2K/ay"
-            },
-            "before": {
-              "label": "ÖNCE",
-              "value": "$33K/ay"
-            },
-            "improvement": "%87 maliyet azaltma"
-          },
-          "quote": "AWS faturamız aylık $33K'ya ulaştı ve yılda %20 artıyordu. 14 üretim hizmetini — GitLab, Nextcloud, 3 veritabanı, izleme, hepsini — 45 dakikada Hetzner'e göç ettirdik. Aylık maliyet $4,200'a düştü. Aynı performans. Göç 8 günde kendini amorti etti."
-        },
         "techDiff": {
           "description": "Rediacc tüm verileri standart btrfs alt birimlerinde saklar — tescilli format yok, sağlayıcıya özel ajan yok. Göç, herhangi bir Linux makinesine artımlı bir anlık görüntü aktarmak için btrfs send/receive kullanır. Son senkronizasyondan bu yana 3,8 GB değişikliğe sahip 420 GB'lık bir ortam 3,8 GB transfer eder — 420 GB değil.",
           "traditionalLabel": "Tescilli format bağımlılığı",
@@ -9988,22 +9674,6 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Altyapı Güvenliği Başkanı",
-          "company": "Avrupa Fintech, 28 sunucu, PCI DSS uyumlu",
-          "impact": {
-            "after": {
-              "label": "Sonra",
-              "value": "<4 dk"
-            },
-            "before": {
-              "label": "Önce",
-              "value": "3 hafta"
-            },
-            "improvement": "Yama + doğrulama + dağıtım süresi"
-          },
-          "quote": "Bir Cuma öğleden sonra kritik bir CVE yayınlandı. Cumartesi sabahına kadar üretim ortamını klonladık, yamayı uyguladık, etkilenen 4 hizmetin tamamında doğruladık ve dağıttık — sıfır kesinti. Önceki sürecimiz 3 hafta ve bir değişiklik yönetimi toplantısı alırdı."
         },
         "techDiff": {
           "description": "Eski usul yamalama, üretimle aynı olan bir hazırlık (staging) kopyası gerektirir. Ama staging birkaç gün içinde üretimden uzaklaşır. Rediacc, gerçek üretim ortamının anlık bir kopyasını <span class=\"sp-emphasis\">saniyeler içinde</span> oluşturur. Yamayı kopyaya uygulayın. Gerçek veri ve gerçek ayarlarla test edin. Çalışırsa üretime dağıtın. Başarısız olursa kopyayı atın. Üretime dokunulmaz.",
@@ -10712,6 +10382,9 @@
     },
     "mechanism": {
       "cow": "Rediacc, btrfs ile depolama katmanında kopyalar; yani bir kopya veriyi çoğaltmak yerine aynı veriye işaret eder ve 100 GB, 1 GB ile aynı sürede tamamlanır."
+    },
+    "proof": {
+      "title": "Ölçülmüş, yöntemiyle birlikte"
     },
     "references": {
       "title": "Kaynaklar"

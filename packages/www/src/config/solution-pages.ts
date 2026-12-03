@@ -13,6 +13,7 @@ export type SectionType =
   | 'howItWorks'
   | 'techDiff'
   | 'benefits'
+  | 'proof'
   | 'competitorComparison'
   | 'bottomCta'
   | 'downloadShort'
@@ -81,6 +82,9 @@ const ALL_SECTIONS = [
   'exploreSolutions',
 ] as const satisfies readonly SectionType[];
 
+// A page opts in to the measured-proof section only when a published, method-backed figure exists for it.
+const WITH_PROOF = ALL_SECTIONS.flatMap((s) => (s === 'benefits' ? [s, 'proof' as const] : [s]));
+
 const SECTIONS_NO_COMPARISON = ALL_SECTIONS.filter((s) => s !== 'competitorComparison');
 
 /** The bottom CTA's two destinations for a page, relative to the locale root for the secondary. */
@@ -136,7 +140,7 @@ export const SOLUTION_PAGES: Record<string, SolutionPageConfig> = {
     contentKey: 'migrationSafety',
     role: 'test',
     category: 'encryption',
-    sections: ALL_SECTIONS,
+    sections: WITH_PROOF,
     calculatorPreset: 'migration-safety',
     competitors: ['Veeam', 'Rubrik', 'Commvault', 'Druva'],
   },
@@ -176,7 +180,7 @@ export const SOLUTION_PAGES: Record<string, SolutionPageConfig> = {
     contentKey: 'failoverTesting',
     role: 'test',
     category: 'multi-cloud',
-    sections: ALL_SECTIONS,
+    sections: WITH_PROOF,
     calculatorPreset: 'failover-testing',
     competitors: ['AWS Backup', 'Veeam', 'Zerto', 'Druva'],
   },

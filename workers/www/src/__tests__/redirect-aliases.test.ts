@@ -47,7 +47,7 @@ describe('EXACT redirect rules', () => {
   });
 
   test('no redirect chains (target must not itself redirect elsewhere)', () => {
-    // Self-maps like /checkout/success -> /checkout/success are legal — they trigger the lang-prefix addition when the request has no lang, and the Worker's self-redirect guard prevents actual loops when lang is already present.
+    // Self-maps like /changelog -> /changelog are legal — they trigger the lang-prefix addition when the request has no lang, and the Worker's self-redirect guard prevents actual loops when lang is already present.
     //
     // A rule like /apk/x86_64 -> /downloads pointing to a self-map target /downloads -> /downloads is ALSO legal: the Worker resolves the first redirect to /en/downloads in one hop (the lang-prefix is added in the same step), no chain is actually traversed.
     //

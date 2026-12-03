@@ -216,7 +216,7 @@
   },
   "getStarted": {
     "cta": {
-      "primary": "Installi Rediacc tasuta",
+      "primary": "Loo tasuta konto",
       "secondary": "Räägi müügiga"
     },
     "subtitle": "Enaikus meeskonnad testivad vale staginges — siis loodavad. Kopeeri oma aktiivset süsteemi sekunditega. Käivita riskantne muudatus päris andmetega. Tootmine ei tunne midagi.",
@@ -457,16 +457,6 @@
       "subscribeTitle": "Saa teavitus uutest väljalasetest",
       "subtitle": "Vaata, mida me välja lasime, mida parandasime ja mis tuleb järgmisena.",
       "title": "Muudatuste logi"
-    },
-    "checkout": {
-      "success": {
-        "backToHome": "Tagasi avalehele",
-        "description": "Teie tellimus on kinnitatud",
-        "getStarted": "Alusta paigaldamisega",
-        "heading": "Tellimus kinnitatud",
-        "message": "Teie tellimus on nüüd aktiivne. Varsti saadetakse teile e-kiri litsentsvõtme ja seadistamisjuhistega.",
-        "title": "Tellimus kinnitatud"
-      }
     },
     "company": {
       "cta": {
@@ -1866,18 +1856,6 @@
           "ctaText": "Ava CTO süvaanalüüs",
           "description": "Tehniline meeskond kontrollib, kuidas see sobib teie arhitektuuriga. Saada neile CTO süvaanalüüs - seal on kõik, mida nad küsivad.",
           "title": "Jaga oma CTO-ga"
-        },
-        "socialProof": {
-          "author": "Tegevjuht",
-          "company": "SaaS idufirma, 45 töötajat",
-          "impact": {
-            "afterLabel": "Rediacciga",
-            "afterValue": "6 800 $",
-            "beforeLabel": "Igakuine kulu",
-            "beforeValue": "18 000 $",
-            "improvement": "62% kulude vähenemine, kohene taastamine"
-          },
-          "quote": "Kulutasime 18 000 dollarit kuus 47 töökoormuse pilvinfrastruktuurile. Pärast Rediaccile oma serveritele migreerumist langes arve 6 800 dollarile – taastumisaeg läks 4 tunnilt 3 minutile. Esimesel kuul oli ROI ilmselge."
         }
       },
       "forCtos": {
@@ -2034,18 +2012,6 @@
           "ctaText": "Ava DevOpsi süvaanalüüs",
           "description": "Insenerid armstavad käsurea-esmast töövooge ja kiirvalmis keskkondi. Jaga neile tehnilist süvaaset.",
           "title": "Kaasage DevOps-tiim"
-        },
-        "socialProof": {
-          "author": "CTO",
-          "company": "SaaS-ettevõte, 200 töötajat",
-          "impact": {
-            "afterLabel": "Koos Rediaccga",
-            "afterValue": "6 800 $/kuus",
-            "beforeLabel": "Pilvekulud",
-            "beforeValue": "18 000 $/kuus",
-            "improvement": "Infrastruktuuri kulud 62% väiksem"
-          },
-          "quote": "Kolisime 47 tootmistöökoormust suure pilve pakkuja juurest Rediaccile oma riistvarale. Infrastruktuuri kulud langesid 62% esimese kvartaliga. Esimene intsident taastati 3 minutiga, mitte 4 tunniga nagu eelmine lahendus lubas."
         },
         "techDiff": {
           "description": "Rediacc töötab sinu riistvaral, kasutades btrfs copy-on-write hetktõmmiseid koheste varukoopiate ja taaste jaoks. Iga hetktõmmis on failisüsteemi tasemel muutmatu – lunavara ei suuda krüpteerida seda, mida kernel kaitseb. Taastamine on lihtsalt <span class=\"sp-emphasis\">osuti vahetus, mitte terabaidi kaupa andmete taastamine</span>.",
@@ -2238,18 +2204,6 @@
         "relatedSolutions": {
           "title": "Seotud lahendused"
         },
-        "socialProof": {
-          "author": "Vanem DevOps-insener",
-          "company": "Fintech, 80 arendajat",
-          "impact": {
-            "afterLabel": "Pärast",
-            "afterValue": "52 s",
-            "beforeLabel": "Enne",
-            "beforeValue": "3 päeva",
-            "improvement": "Keskkonna ettevalmistamine 5 000x kiiremini"
-          },
-          "quote": "Läksime 3-päevaselt keskkonna ettevalmistamise tsüklilt alla minuti. Arendajad lõpetasid piletite esitamise ja alustasid tarnimist. btrfs hetktõmmised toimivad lihtsalt: 380 GB kloonitud 52 sekundiga praktiliselt ilma lisasalvestuseta."
-        },
         "techDiff": {
           "description": "Rediacc kasutab btrfs copy-on-write hetktõmmiseid failisüsteemi tasemel. 380 GB tootmiskeskkonna hetktõmmis valmib <span class=\"sp-emphasis\">alam-sekunditega</span> ja ei kasuta algselt täiendavat salvestust. Kui kloon erineb, kasutavad ainult muutunud plokid uut ruumi.",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -2428,10 +2382,10 @@
       },
       "finalCta": {
         "buttons": {
-          "startFree": "Alusta tasuta prooviperioodi",
+          "startFree": "Loo tasuta konto",
           "talkToSales": "Räägi müügitiimiga"
         },
-        "description": "Paigaldus võtab 5 minutit. Alusta 14-päevast tasuta proovi.",
+        "description": "Alustamiseks loo tasuta konto. Paigaldus võtab 5 minutit.",
         "heading": "Kaitse infrastruktuuri."
       },
       "freeLicense": {
@@ -3840,22 +3794,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Peamine infoturbeametnik",
-          "company": "Euroopa pangaplatvorm, 47 serverit, 3 andmekeskust",
-          "impact": {
-            "after": {
-              "label": "PÄRAST",
-              "value": "52x/aastas"
-            },
-            "before": {
-              "label": "ENNE",
-              "value": "1x/aastas"
-            },
-            "improvement": "Iganädalased automatiseeritud pentestid"
-          },
-          "quote": "Käivitasime oma esimese automatiseeritud pentesti tootmiskloonil ja leidsime 23 haavatavust - sealhulgas 2 kriitilist SQL-süste vektorit, mis olid läbinud kolm manuaalset auditit. Paikendasime need kõik enne järgmist vastavusülevaatust ja nüüd korraldame penteste iganädalaselt, mitte aastase ajavahemiku tagant."
-        },
         "techDiff": {
           "description": "Traditsiooniline läbitungimistestimine suunab lavastuskeskkondadele, mis kalduvad tootmisest kõrvale juba päevade jooksul pärast loomist. Rediacc loob btrfs copy-on-write hetktõmmise teie tegelikust tootmisinfrastruktuurist - samad andmed, samad konfiguratsioonid, samad haavatavused - ja käivitab selle vastu automatiseeritud rünnakusimulatsioonid. Kloon hävitatakse pärast testimist. Tootmiskeskkond jääb puutumata.",
           "traditionalLabel": "Traditsiooniline pentest",
@@ -4180,22 +4118,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Vastavuse direktor",
-          "company": "Fintech, 28 serverit, SOC 2 + PCI DSS",
-          "impact": {
-            "after": {
-              "label": "PÄRAST",
-              "value": "30 sek"
-            },
-            "before": {
-              "label": "ENNE",
-              "value": "2 nädalat"
-            },
-            "improvement": "4 auditileiду → 0 leidu · 40 320x kiirem aruande genereerimine"
-          },
-          "quote": "SOC 2 Type II auditi ajal küsis audiitor 6 kuu varukoopiate juurdepääsulogisid kõigi 28 serveri kohta. Eelmise tööriistaga oleks see nõudnud 2 nädalat manuaalset log-agregeerimist - eelmisel aastal oli meil puudulike andmete tõttu 4 auditileiду. Käivitasin ühe Rediacc käsu ja sain täieliku, krüptograafiliselt kontrollitud aruande 30 sekundiga. Audiitor ütles, et see oli puhtaim auditirada, mida ta 15 aasta jooksul näinud oli. Null leidu."
-        },
         "techDiff": {
           "description": "Rakenduse logid on mõeldud silumiseks - need on muudetavad, puudulikud ja hajutatud üle süsteemide. Rediacci auditirada on mõeldud vastavuseks: iga operatsioon on krüptograafiliselt allkirjastatud, kronoloogiliselt aheldatud ja eksporditav ühe aruandena.",
           "traditionalLabel": "Muudetavad rakenduslogid",
@@ -4472,22 +4394,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Infrastruktuuri juht",
-          "company": "Hallatav hostingupakkuja, 34 serverit, 8 teenust serveri kohta",
-          "impact": {
-            "after": {
-              "label": "Pärast",
-              "value": "0%"
-            },
-            "before": {
-              "label": "Enne",
-              "value": "58%"
-            },
-            "improvement": "Avastamata varukoopiate ebaõnnestumised kõrvaldatud · 12 rikutust leitud 1. nädalal"
-          },
-          "quote": "Käivitasime automatiseeritud kontrollimise esimesel nädalal ja leidsime 12 rikutud varukoopiat 3 teenuse üleselt - MariaDB dump katkestatud tabelitega, vananenud Nextcloudi konfiguratsioon ja 6 kuu vanune Redise hetktõmmis. Ilma Rediaccita oleksime need avastanud tegeliku katastroofi ajal. Nüüd kontrollitakse iga varukoopia 47 sekundi jooksul pärast loomist."
         },
         "techDiff": {
           "description": "Traditsioonilised varukoopiatööriistad kontrollivad, et failid kirjutati. Rediacc läheb kaugemale: kloonib varukoopia, käivitab iga konteineri, käivitab tervisekontrolle iga teenuse vastu ja raporteerib läbitud/ebaõnnestunud. Mitte faili kontrollsumma - täielik taastetest.",
@@ -4810,22 +4716,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Infrastruktuuri asepresident",
-          "company": "SaaS-platvorm, 12 tootmisteenust, 2 andmekeskust",
-          "impact": {
-            "after": {
-              "label": "Pärast",
-              "value": "22s"
-            },
-            "before": {
-              "label": "Enne",
-              "value": "6 tundi"
-            },
-            "improvement": "982x kiirem tõrkesiire"
-          },
-          "quote": "AWS us-east-1 katkestuse ajal märtsis tegid meie 12 tootmisteenust tõrkesiirde sekundaarsesse andmekeskusesse 22 sekundiga. Meie kliendid ei märganud midagi. Meie konkurendid olid 6 tundi maas. Saime sel nädalal kolm uut ettevõtete lepingut nende klientidelt."
-        },
         "techDiff": {
           "description": "Rediacc kopeerib ainult andmed, mis on eelmisest korrast muutunud. Võtame 380 GB keskkonna, kus täna muutub 2,4 GB. Rediacc liigutab 2,4 GB, mitte 380 GB. See <span class=\"sp-emphasis\">vähendab ribalaiuse kasutust 98%</span>. See võib töötada pidevalt või ajakava järgi.",
           "rediaccLabel": "Rediacc (btrfs send/receive)",
@@ -5039,22 +4929,6 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Turvainseneride asepresident",
-          "company": "Keskmise suurusega SaaS-platvorm, 35 serverit, SOC 2 Type II vastavus",
-          "impact": {
-            "after": {
-              "label": "PÄRAST",
-              "value": "1 päev"
-            },
-            "before": {
-              "label": "ENNE",
-              "value": "180 päeva"
-            },
-            "improvement": "Tuvastamise keskmine aeg: 99,4% vähenemine"
-          },
-          "quote": "Läksime aastaselt pentestimiselt igapäevastele automatiseeritud skaneerimistele. Meie haavatavuste tuvastamise keskmine aeg langes 180 päevalt 1 päevale. Esimesel kuul leidsime ja paigaldasime 14 haavatavust, mis oleksid jäänud avastamata kuni järgmise aastauditi hetkeni."
         },
         "techDiff": {
           "description": "Iga ajakava järgi käivitatud skaneerimine loob värske btrfs copy-on-write hetktõmmise teie tootmisinfrastruktuurist, käivitab selle vastu täieliku tehisintellekti pentesti komplekti, genereerib prioritiseeritud aruande koos trendianalüüsiga ja hävitab klooni. Lavastuskeskkonda pole vaja hallata. Kaldumist pole. Vananenud andmeid pole. Iga skaneerimine testib seda, mis tegelikult tootmises praegu töötab.",
@@ -5382,22 +5256,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Infoturbe juht (CISO)",
-          "company": "Prantsuse OIV SecNumCloud kohustuse alusel, 1200 töötajat",
-          "impact": {
-            "after": {
-              "label": "PÄRAST",
-              "value": "CLOUD Act-ile immuunne"
-            },
-            "before": {
-              "label": "ENNE",
-              "value": "Edastusrisk"
-            },
-            "improvement": "Microsoft Azure Backup asendatud - Võtmehaldus: müüjalt kliendile - ANSSI audit: läbitud"
-          },
-          "quote": "Pärast Carniaux' senaadi tunnistust juunis 2025 esitas meie SecNumCloud audiitikomitee ühe küsimuse: kas suudate tõestada, et teie varukoopia teenusepakkujat ei saa kohustada avaldama patsiendi andmeid USA ametiasutustele? Microsoft Azure Backup-iga ei suutnud me sellele vastata. Rediacciga on vastus arhitektuuriline: võtmed ei lahku kunagi meie HSM-ist, operaatoril puudub USA emaettevõte ja saame genereerida allkirjastatud haldusaruande kolmekümnne sekundiga. See on ainus vastus, mis rahuldab ANSSI-d."
-        },
         "techDiff": {
           "description": "USA jurisdiktsiooni all olev teenusepakkuja saab teie andmeid hoida Frankfurdis ja USA kohtud saavad siiski kohustada neid andmeid avaldama. Rediacc-i arhitektuur eemaldab sunnivektori täielikult: pole võtmeid, mida üle anda, ja pole call-home kanalit, mida pealt kuulata.",
           "traditionalLabel": "USA-omanduses pakkuja",
@@ -5707,22 +5565,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Infoturbe juht",
-          "company": "Tervishoiu MSP, 48 serverit, 6 vastavusraamistikku",
-          "impact": {
-            "after": {
-              "label": "PÄRAST",
-              "value": "0 lünka"
-            },
-            "before": {
-              "label": "ENNE",
-              "value": "3 lünka"
-            },
-            "improvement": "Null auditi leidu · Võtme väärtpaberiühing tõendatud 1 CLI-käsuga"
-          },
-          "quote": "Meie tervishoiukliendid nõuavad HIPAA-nõuetele vastavat andmesuveräänsust — krüpteerimisvõtmed ei tohi kunagi meie infrastruktuurist lahkuda. Hindasime kõiki suuremaid varukoopiatarnijaid ja Rediacc oli ainus, kus peame tõesti ainsat võtit. SOC 2 auditi ajal palus audiitor kinnitada võtme väärtpaberiühist. Käivitasin ühe käsu ja näitasin, et võti on meie HSM-il, mitte ühelgi tarnijasüsteemil. Auditi tulemus: null lünka võtmehalduses."
         },
         "techDiff": {
           "description": "Tarnijahaldusega krüpteerimine tähendab, et tarnija hoiab võtmeid. Nad saavad teie andmeid dekrüpteerida. Nende töötajatel on juurdepääs. Nendepoolne turvarikkumine paljastab kõik. Rediacc kasutab kliendi omavõtmeid nullteadlikkuse arhitektuuriga — me ei näe kunagi teie selgeteksti ega teie võtit.",
@@ -6049,18 +5891,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Vanem DevOpsi insener",
-          "company": "Finteki ettevõte, 80 arendajat",
-          "impact": {
-            "afterLabel": "Pärast",
-            "afterValue": "60s",
-            "beforeLabel": "Enne",
-            "beforeValue": "3 päeva",
-            "improvement": "99,97% kiirem"
-          },
-          "quote": "Käivitasime 12 tootmisidentset testkeskkonda alla 10 minutiga, igaühes täielik 241 GB PostgreSQL andmebaas. Meie varasem protsess põhines käsitsi andmebaasi dumpidel staging-keskkonda. See nõudis 3 insenerit ja 2 päeva keskkonna kohta."
-        },
         "techDiff": {
           "description": "Nipp on selles: Rediacc kopeerib <span class=\"sp-emphasis\">salvestuskihi</span> tasemel, mitte failitasemel. 241 GB koopia valmib alla sekundiga ja ei kasuta peaaegu üldse lisaruumi. Hiljem võtavad uut ruumi ainult muutunud osad. Kümme koopiat sellest 241 GB keskkonnast mahuvad alla 12 GB.",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -6144,6 +5974,16 @@
             "revenue": "$0"
           },
           "withTag": "Rediacc-i testimisega"
+        },
+        "proof": {
+          "items": [
+            {
+              "value": "~46 s",
+              "label": "Aeg, mis kulub töötava 2-sõlmelise Kubernetese klastri forkimiseks. Algne klaster jääb puutumata.",
+              "methodLabel": "Mõõdetud KVM-i testilaboris. Loe meetodit.",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
         },
         "comparison": {
           "capabilityLabel": "Võimekus",
@@ -6372,22 +6212,6 @@
               "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Platvormitehnoloogia juht",
-          "company": "SaaS-ettevõte, 18 teenust, 4 insenerit",
-          "impact": {
-            "after": {
-              "label": "Pärast",
-              "value": "Igakuiselt"
-            },
-            "before": {
-              "label": "Enne",
-              "value": "Kord aastas"
-            },
-            "improvement": "12x sagedamini · 3 kriitilist lünka leitud esimesel käivitusel"
-          },
-          "quote": "Käivitasime oma esimese automatiseeritud tõrkesiire testi teisipäeva hommikul. See leidis 3 kriitilist lünka — aegunud DNS-kirje, puuduv SSL-sertifikaat teisel serveril ja andmebaasi replikatsiooni viivitus 4 minutit. Kõik kolm oleksid põhjustanud tõelise katkestuse. Parandasime need pärastlõunal. Nüüd testime igakuiselt ja magame rahulikumalt."
         },
         "techDiff": {
           "description": "Vanaviisi KT-testid nõuavad tootmise seisakut, tuppa täit insenere ja nädalatepikkust planeerimist. Rediacc kloonib kogu keskkonna <span class=\"sp-emphasis\">sekunditega</span>. Test jookseb koopial. Tootmine ei peatu kunagi.",
@@ -6698,22 +6522,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Infrastruktuuri juht",
-          "company": "Tervishoiu SaaS, 200+ serverit",
-          "impact": {
-            "after": {
-              "label": "Pärast",
-              "value": "7 min"
-            },
-            "before": {
-              "label": "Enne",
-              "value": "24 päeva"
-            },
-            "improvement": "Taastamine 4800x kiirem"
-          },
-          "quote": "Meid tabas lunavara kell 3:17 hommikul laupäeval. Ründajad krüpteerisid 14 serverit, sealhulgas meie varukoopia hoidla — või nii nad arvasid. Rediacc muutumatud hetktõmmised olid puutumata. Kell 3:24 olid kõik 14 serverit taastatud suletud varukoopiatest. Kokku andmekadu: null baiti. Kokku makstud lunaraha: null dollarit."
-        },
         "techDiff": {
           "description": "Rediacc teeb kirjutuskaitstud koopia, failide külmutatud hetktõmmise ühest ajahetkest. Kui koopia on lukustatud, <span class=\"sp-emphasis\">blokeerib muudatused salvestuskiht ise</span>. See pole tarkvaraline lukk, mida pahavara suudaks murda. Isegi kõrgeima administraatori parooliga ei saa lunavara lukustatud koopiat krüptida, muuta ega kustutada.",
           "rediaccLabel": "Rediacc (btrfs muutumatu)",
@@ -6961,18 +6769,6 @@
               "url": "https://docs.railway.com/deployments/reference"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Platvormitehnoloogia direktor",
-          "company": "E-kaubanduse ettevõte, 24 arendajat, 8 tootmisteenust",
-          "impact": {
-            "afterLabel": "PÄRAST",
-            "afterValue": "$1 440/kuus",
-            "beforeLabel": "ENNE",
-            "beforeValue": "$4 500/kuus",
-            "improvement": "68% vähenemine · $36K/aastas säästetud"
-          },
-          "quote": "Meie igakuine infrastruktuuriarve langes $4 500-lt $1 440-le pärast nõudmisel kloonidele üleminekut. Meil oli 15 alati-töötavat arenduskeskkonda 30% kasutusega. Nüüd käivitame need vastavalt vajadusele ja hävitatakse automaatselt 4 tunni pärast. $36K aastane sääst rahastab kahe noorema arendaja palga."
         },
         "techDiff": {
           "description": "Traditsioonilised arenduskeskkonnad dubleerivad terveid servereid — iga bait andmeid, iga konfiguratsioonifail, iga teek. Rediacc kasutab btrfs copy-on-write: kloonid jagavad muutumatuid plokke tootmisega, kasutades ainult 1% lisaruumi 380 GB keskkonna jaoks.",
@@ -7300,22 +7096,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Infrastruktuuri asepresident",
-          "company": "B2B SaaS, 22 serverit, 11 teenust keskkonna kohta",
-          "impact": {
-            "after": {
-              "label": "Pärast",
-              "value": "4 min"
-            },
-            "before": {
-              "label": "Enne",
-              "value": "18 tundi"
-            },
-            "improvement": "270x kiirem taastamine · Ühtegi nädalavahetuse intsidenti alates kasutuselevõtust"
-          },
-          "quote": "Meie peamine andmebaasiserver ebaõnnestus laupäeval kell 2:14 - rikutud kettakontroller. Vana süsteemiga oleks see tähendanud tervet nädalavahetust 11 teenuse seadistamise, taastamise ja uuesti konfigureerimisega. Selle asemel käivitasin ühe käsu telefonist. Kell 2:18 oli kõik tagasi - MariaDB, API, Nginx, Redis, kõik. Samad konfiguratsioonid, sama olek, samad andmed. Valveinseneer läks tagasi magama."
-        },
         "techDiff": {
           "description": "Vana viis: seadista uus server, paigalda paketid, taasta failid ükshaaval, konfigureeri teenused uuesti. Seejärel looda, et midagi ei jäänud vahele. Rediacc töötab teisiti. See kopeerib kogu keskkonna korraga. Kettad, seadistused, konteinerid, võrk, <span class=\"sp-emphasis\">kõik ühe liigutusega</span>.",
           "rediaccLabel": "Rediacc",
@@ -7549,18 +7329,6 @@
               "url": "https://coder.com/docs/about"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Vanem DevOps insener",
-          "company": "- Fintech startup, 18 arendajat, GitLab CI",
-          "impact": {
-            "afterLabel": "PÄRAST",
-            "afterValue": "1 rida",
-            "beforeLabel": "ENNE",
-            "beforeValue": "400 rida",
-            "improvement": "Null CI ebaõnnestumisi · 25x kiirem seadistamine"
-          },
-          "quote": "Kustutasime 400 rida CI seadistusskripte ja asendasime need ühe webhook-konfiguratsioonireaga. Meie torujuhe läks 22-minutilistest seadistustest sünteetiliste andmetega 52-sekundilistele tootmiskloonidele. Kolm kuud hiljem pole meil ühtegi CI-ga seotud intsidenti olnud. Enne Rediacci oli neid neli kuus."
         },
         "techDiff": {
           "description": "Traditsiooniline CI/CD seadistab tühjad konteinerid ja täidab need sünteetiliste andmetega. Rediacc integreerib infrastruktuuri tasemel - iga push saab täieliku tootmisklooni pärisandmete, pärisconfiguratsioonide ja päristeenustega.",
@@ -7941,6 +7709,16 @@
           },
           "withTag": "Rediacciga"
         },
+        "proof": {
+          "items": [
+            {
+              "value": "~16 s",
+              "label": "Ümberlülituse aeg, kui töötav Kubernetese klaster kolib kuumeelkopeerimise järel teisele masinale.",
+              "methodLabel": "Mõõdetud KVM-i testilaboris. Loe meetodit.",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
+        },
         "comparison": {
           "capabilityLabel": "Võimekus",
           "description": "Enamik varundustööriistu kohtleb migreerimist järelmõttena. Rediacc kohtleb seda esmaklassilise krüpteeritud operatsioonina.",
@@ -8176,22 +7954,6 @@
               "url": "https://documentation.commvault.com/v11/software/undoing_failover.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Infrastruktuuri juht",
-          "company": "Euroopa SaaS-teenusepakkuja, 42 serverit, 6 regiooni",
-          "impact": {
-            "after": {
-              "label": "Pärast",
-              "value": "1 nädalavahetus"
-            },
-            "before": {
-              "label": "Enne",
-              "value": "3 nädalat"
-            },
-            "improvement": "Null kokkupuute aknaid · 10x kiirem"
-          },
-          "quote": "Migreesime 42 serverit Hetzner-st OVH-le ühe nädalavahetusel. 350 TB krüpteeritud andmeid – ükski bait ei jäänud avastamata. Eelmise migreerimise ajal käis 8 serveriga kolm nädalat ja andmeid tuli dekrüpteerida vahekeskkonda. Nii suurt riski me enam ei võta."
         },
         "techDiff": {
           "description": "Tavapärased tööristad dekrüpteerivad enne saatmist – sellest tulevad kokkupuute aknakesed, kus andmed on avatud. Rediacc ei dekrüpteeri kunagi. Krüpteeritud hetktõmmised liiguvad <span class=\"sp-emphasis\">suletud plokkidena</span>.",
@@ -8489,18 +8251,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Insenerivaldkonna asepresident",
-          "company": "- B2B SaaS platvorm, 32 arendajat, 11 tootmisteenust",
-          "impact": {
-            "afterLabel": "PÄRAST",
-            "afterValue": "0",
-            "beforeLabel": "ENNE",
-            "beforeValue": "14/kvartal",
-            "improvement": "Keskkonnaga seotud vead täielikult likvideeritud"
-          },
-          "quote": "Jälgisime iga tootmisintsiidenti kuue kuu jooksul pärast Rediacc kloonidele üleminekut. Keskkonnaga seotud vead läksid 14-lt kvartalis sõna otseses mõttes nullile. Meie QA juht arvas, et jälgimissüsteem on katki - ta polnud varem nulli näinud."
-        },
         "techDiff": {
           "description": "Traditsioonilised arenduskeskkonnad on nullist üles ehitatud ligikaudsed koopiad - käsitsi seadistatud, eraldi konfigureeritud, sünteetiliste testaimedega. Rediacc kloonib tegeliku tootmise failisüsteemi ploki tasemel btrfs copy-on-write kaudu.",
           "rediaccLabel": "Rediacc",
@@ -8789,22 +8539,6 @@
               "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Insenerivaldkonna asepresident",
-          "company": "E-kaubanduse platvorm, 50 insenerit",
-          "impact": {
-            "after": {
-              "label": "PÄRAST",
-              "value": "4 min"
-            },
-            "before": {
-              "label": "ENNE",
-              "value": "3 päeva"
-            },
-            "improvement": "Taastamine 1080x kiirem"
-          },
-          "quote": "Läksime 3-päevaselt taastamisplaanilt alla 4 minuti peale. Tegeliku lunavararünnaku ajal kell 2 öösel käivitas valveinseneer ühe käsu ja kõik 8 tootmiskonteinerit olid võrgus kell 2:04. Meie eelmise tarnija hinnang oli 72 tundi - tegime selle 240 sekundiga."
         },
         "techDiff": {
           "description": "Vana taaste ehitab kõik nullist: paigalda süsteem uuesti, taasta failid, seadista teenused uuesti. Rediacc töötab teisiti. Puhas koopia <span class=\"sp-emphasis\">on juba kettal</span>. Me lihtsalt lülitame selle sisse. Ei mingit uuesti paigaldamist, seadistamist ega aeglast andmeedastust.",
@@ -9111,22 +8845,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Vastavusametnik",
-          "company": "Healthcare SaaS, 42 serverit, HIPAA + SOC2",
-          "impact": {
-            "after": {
-              "label": "Pärast",
-              "value": "4 min"
-            },
-            "before": {
-              "label": "Enne",
-              "value": "2 nädalat"
-            },
-            "improvement": "5040x kiirem auditiks ettevalmistus · Null vastavuslünki"
-          },
-          "quote": "Meie SOC2 audiitor nõudis 3 aasta varukoopiasäilitamise tõendust. Varem tähendas see 2 nädalat logide läbikaevamist ja tabelarvutuste ristkontrolli. Rediacciga käivitasin rdc retention report --framework soc2 ja andsin üle täieliku aruande 4 minutiga. Audiitor ütles, et see oli kõige korrektsem tõendus, mida nad olid näinud."
         },
         "techDiff": {
           "description": "Arvutustabelipõhine vastavus tähendab varukoopiate kuupäevade käsitsi jälgimist, puhastusskriptide käivitamist ja lootmist, et auditi eel poleks midagi märkamatuks jäänud. Rediacc säilitab, kontrollib ja puhastab varukoopiaid <span class=\"sp-emphasis\">ise</span>. Ühtegi käsitsi tehtavat sammu pole.",
@@ -9448,22 +9166,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Juhtiv SRE",
-          "company": "Hallatud hostimisteenus, 22 tootmisserverit",
-          "impact": {
-            "after": {
-              "label": "Pärast",
-              "value": "18 min"
-            },
-            "before": {
-              "label": "Enne",
-              "value": "3 nädalat"
-            },
-            "improvement": "1680x kiirem paigakontroll"
-          },
-          "quote": "Meil oli eelmisel kvartalil kriitiline OpenSSL-i paik. Tavaliselt oleksime kavandanud hooldusaken ja palvetanud. Selle asemel kloonisime kõik 22 tootmisserverit, rakendasime paiga, käivitasime täieliku testikomplekti ja kinnitasime nulli regressiooni - kõik 18 minutiga. Paigaldasime tootmise samal päeval täieliku kindlusega."
-        },
         "techDiff": {
           "description": "Rediacc kopeerib kogu töötava keskkonna <span class=\"sp-emphasis\">sekunditega</span>. See hõlmab operatsioonisüsteemi, rakendusi, andmebaase ja kõiki seadistusi. Koopia töötab oma isoleeritud võrgus oma Dockeriga. Koopiale pandud paigad ei puuduta päris servereid. Kui koopia läheb katki, kustuta see. Kui see töötab, rakenda sama paik päriselt.",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -9773,22 +9475,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "CTO",
-          "company": "Digiagensi, 14 tootmisteenust, 40 töötajat",
-          "impact": {
-            "after": {
-              "label": "PÄRAST",
-              "value": "$4,2K/kuu"
-            },
-            "before": {
-              "label": "ENNE",
-              "value": "$33K/kuu"
-            },
-            "improvement": "87% kulude vähenemine"
-          },
-          "quote": "Meie AWS arve jõudis $33K kuus ja kasvas 20% aastas. Migreerisime 14 tootmisteenust - GitLab, Nextcloud, 3 andmebaasi, monitooring ja muu - Hetznerisse 45 minutiga. Kuine kulu langes $4 200-le. Sama jõudlus. Migratsioon tasus end ära 8 päevaga."
-        },
         "techDiff": {
           "description": "Rediacc salvestab kõik andmed standardsetesse btrfs alamköidetesse - esialgseid vorminguid pole, tarnija-spetsiifilist agenti pole. Migratsioon kasutab btrfs send/receive inkrementaalse snapshot ülekandmiseks mis tahes Linuxi masinasse. 420 GB keskkond, mille viimase sünkimise ajast on muutunud 3,8 GB, kannab üle 3,8 GB - mitte 420 GB.",
           "traditionalLabel": "Patenteeritud vormingu lukustus",
@@ -10009,22 +9695,6 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Taristu turbejuht",
-          "company": "Euroopa fintech, 28 serverit, PCI DSS vastavuses",
-          "impact": {
-            "after": {
-              "label": "Pärast",
-              "value": "<4 min"
-            },
-            "before": {
-              "label": "Enne",
-              "value": "3 nädalat"
-            },
-            "improvement": "Paikamise + kontrollimise + paigaldamise aeg"
-          },
-          "quote": "Kriitiline CVE ilmus reedel pärastlõunal. Laupäeva hommikuks olime klooninud tootmise, rakendanud paiga, kontrollinud seda kõigi 4 mõjutatud teenuse vastu ja paigaldanud - null seisakut. Meie varasem protsess oleks võtnud 3 nädalat ja muudatuste haldamise koosoleku."
         },
         "techDiff": {
           "description": "Vana moodi paikamine vajab testkoopiat, mis vastab tootmiskeskkonnale. Kuid testkeskkond triivib mõne päevaga eemale. Rediacc teeb päris tootmiskeskkonnast kohese koopia <span class=\"sp-emphasis\">sekunditega</span>. Rakenda paik koopiale. Testi seda päris andmete ja päris seadistustega. Kui see töötab, võta see tootmises kasutusele. Kui ei tööta, viska koopia minema. Tootmine jääb puutumata.",
@@ -10733,6 +10403,9 @@
     },
     "mechanism": {
       "cow": "Rediacc kopeerib salvestuskihis btrfs-i abil, nii et koopia lihtsalt osutab samadele andmetele selle asemel, et neid dubleerida, ning 100 GB kopeerimine võtab sama palju aega kui 1 GB."
+    },
+    "proof": {
+      "title": "Mõõdetud, meetod avalik"
     },
     "references": {
       "title": "Allikad"

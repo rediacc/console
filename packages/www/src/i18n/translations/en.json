@@ -172,6 +172,9 @@
     "mechanism": {
       "cow": "Rediacc copies at the storage layer with btrfs, so a copy points at the same data instead of duplicating it, and 100 GB takes the same seconds as 1 GB."
     },
+    "proof": {
+      "title": "Measured, with the method shown"
+    },
     "references": {
       "title": "Sources"
     }
@@ -225,7 +228,7 @@
     "title": "Ready to Clone Your First Stack?",
     "subtitle": "Most teams test in fake staging, then pray. Copy your live system in seconds. Run the risky change on real data. Production never feels it.",
     "cta": {
-      "primary": "Install Rediacc Free",
+      "primary": "Create free account",
       "secondary": "Talk to Sales"
     }
   },
@@ -818,9 +821,9 @@
       },
       "finalCta": {
         "heading": "Protect the Infrastructure",
-        "description": "Install in 5 minutes. Start the 14-day free trial.",
+        "description": "Install in 5 minutes. Create a free account to begin.",
         "buttons": {
-          "startFree": "Start free trial",
+          "startFree": "Create free account",
           "talkToSales": "Talk to Sales"
         }
       },
@@ -1230,16 +1233,6 @@
       "help": {
         "title": "Need Help?",
         "description": "If you believe this is an error or you were expecting to find content here, please contact our support team. We're here to help you find what you're looking for."
-      }
-    },
-    "checkout": {
-      "success": {
-        "title": "Subscription Confirmed",
-        "description": "Your subscription has been confirmed",
-        "heading": "Subscription Confirmed",
-        "message": "Your subscription is now active. You'll receive an email with your license key and setup instructions shortly.",
-        "getStarted": "Get Started with Installation",
-        "backToHome": "Back to Home"
       }
     },
     "privacyPolicy": {
@@ -3189,18 +3182,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "We spun up 12 production-identical test environments in under 10 minutes, each with a full 241 GB PostgreSQL database. Our previous process was manual database dumps to staging. It took 3 engineers and 2 days per environment.",
-          "author": "Senior DevOps Engineer",
-          "company": "Fintech, 80 developers",
-          "impact": {
-            "beforeLabel": "Before",
-            "beforeValue": "3 days",
-            "afterLabel": "After",
-            "afterValue": "60s",
-            "improvement": "99.97% faster"
-          }
-        },
         "bottomCta": {
           "title": "Give developers their time back",
           "description": "Clone the first app in seconds. Start the 14-day free trial.",
@@ -3476,18 +3457,6 @@
               "refs": [0, 0, 8, 9, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "Our monthly infrastructure bill dropped from $4,500 to $1,440 after switching to on-demand clones. We had 15 always-on dev environments running at 30% utilization. Now we spin them up as needed and auto-destroy after 4 hours. The $36K annual savings funded two junior developer salaries.",
-          "author": "Director of Platform Engineering",
-          "company": "E-commerce Company, 24 developers, 8 production services",
-          "impact": {
-            "beforeLabel": "BEFORE",
-            "beforeValue": "$4,500/mo",
-            "afterLabel": "AFTER",
-            "afterValue": "$1,440/mo",
-            "improvement": "68% reduction · $36K/year saved"
-          }
         },
         "bottomCta": {
           "title": "Cut infrastructure costs today",
@@ -3789,18 +3758,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "We tracked every production incident for six months after switching to Rediacc clones. Environment-related bugs went from 14 per quarter to literally zero. Our QA lead thought the tracking system was broken; she’d never seen zero before.",
-          "author": "VP of Engineering",
-          "company": "B2B SaaS Platform, 32 developers, 11 production services",
-          "impact": {
-            "beforeLabel": "BEFORE",
-            "beforeValue": "14/quarter",
-            "afterLabel": "AFTER",
-            "afterValue": "0",
-            "improvement": "Environment bugs eliminated entirely"
-          }
-        },
         "bottomCta": {
           "title": "End environment mismatch forever",
           "description": "Match production from day one. Start the 14-day free trial.",
@@ -4018,18 +3975,6 @@
               "refs": [0, 12, 0, 0, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "We deleted 400 lines of CI provisioning scripts and replaced them with one webhook config line. Our pipeline went from 22-minute provisions with synthetic data to 52-second production clones. Three months later, we’ve had zero CI-related incidents. Before Rediacc, it was four per month.",
-          "author": "Senior DevOps Engineer",
-          "company": "Fintech Startup, 18 developers, GitLab CI",
-          "impact": {
-            "beforeLabel": "BEFORE",
-            "beforeValue": "400 lines",
-            "afterLabel": "AFTER",
-            "afterValue": "1 line",
-            "improvement": "Zero CI failures · 25x faster provisioning"
-          }
         },
         "bottomCta": {
           "title": "Simplify the CI/CD pipeline",
@@ -4295,22 +4240,6 @@
               "refs": [19, 20, 21, 0, 22, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "We got hit with ransomware at 3:17am on a Saturday. The attackers encrypted 14 servers including our backup repository, or so they thought. Rediacc’s immutable snapshots were untouched. By 3:24am all 14 servers were restored from sealed backups. Total data loss: zero bytes. Total ransom paid: zero dollars.",
-          "author": "Infrastructure Lead",
-          "company": "Healthcare SaaS, 200+ servers",
-          "impact": {
-            "before": {
-              "label": "Before",
-              "value": "24 days"
-            },
-            "after": {
-              "label": "After",
-              "value": "7 min"
-            },
-            "improvement": "Recovery 4,800x faster"
-          }
         },
         "bottomCta": {
           "title": "Stop worrying about ransomware",
@@ -4624,6 +4553,16 @@
             }
           ]
         },
+        "proof": {
+          "items": [
+            {
+              "value": "~16 s",
+              "label": "Cutover when a running Kubernetes cluster moves to another machine after a hot pre-copy.",
+              "methodLabel": "Measured in the KVM test lab. Read the method.",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
+        },
         "comparison": {
           "title": "What others can’t do during migration",
           "description": "Most backup tools bolt migration on as an afterthought. We built it in, locked from the start.",
@@ -4665,22 +4604,6 @@
               "refs": [0, 0, 13, 0, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "We migrated 42 servers from Hetzner to OVH over a weekend. 350 TB of encrypted data transferred without a single byte exposed. Our previous migration (just 8 servers) took three weeks and required decrypting everything to a staging area. That was the last time we accepted that risk.",
-          "author": "Head of Infrastructure",
-          "company": "European SaaS Provider, 42 servers, 6 regions",
-          "impact": {
-            "before": {
-              "label": "Before",
-              "value": "3 weeks"
-            },
-            "after": {
-              "label": "After",
-              "value": "1 weekend"
-            },
-            "improvement": "Zero exposure windows · 10x faster"
-          }
         },
         "bottomCta": {
           "title": "Migrate safely, every time",
@@ -4999,22 +4922,6 @@
               "refs": [12, 13, 14, 0, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "Our primary database server failed at 2:14 AM on a Saturday, taken down by a corrupted disk controller. With our old setup, this would have been a full weekend of provisioning, restoring, and reconfiguring 11 services. Instead, I ran one command from my phone. By 2:18 AM, everything was back: MariaDB, the API, Nginx, Redis, all of it. Same configs, same state, same data. The on-call engineer went back to sleep.",
-          "author": "VP of Infrastructure",
-          "company": "B2B SaaS, 22 servers, 11 services per environment",
-          "impact": {
-            "before": {
-              "label": "Before",
-              "value": "18 hrs"
-            },
-            "after": {
-              "label": "After",
-              "value": "4 min"
-            },
-            "improvement": "270x faster recovery · Zero weekend incidents since deployment"
-          }
         },
         "bottomCta": {
           "title": "Be back online in minutes, not days",
@@ -5336,22 +5243,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "We had a critical OpenSSL patch last quarter. Normally we’d schedule a maintenance window and pray. Instead, we cloned all 22 production servers, applied the patch, ran our full test suite, and confirmed zero regressions, all in 18 minutes. We patched production the same day with total confidence.",
-          "author": "Lead SRE",
-          "company": "Managed hosting provider, 22 production servers",
-          "impact": {
-            "before": {
-              "label": "Before",
-              "value": "3 weeks"
-            },
-            "after": {
-              "label": "After",
-              "value": "18 min"
-            },
-            "improvement": "1,680x faster patch validation"
-          }
-        },
         "bottomCta": {
           "title": "Patch with confidence",
           "description": "Copy, test, and verify with confidence. Start the 14-day free trial.",
@@ -5625,22 +5516,6 @@
               "refs": [0, 0, 0, 0, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "Our SOC2 auditor asked for 3 years of backup retention proof. Previously, that meant 2 weeks of digging through logs and cross-referencing spreadsheets. With Rediacc, I ran rdc retention report --framework soc2 and handed over a complete report in 4 minutes. The auditor said it was the cleanest evidence they’d seen.",
-          "author": "Compliance Officer",
-          "company": "Healthcare SaaS, 42 servers, HIPAA + SOC2",
-          "impact": {
-            "before": {
-              "label": "Before",
-              "value": "2 weeks"
-            },
-            "after": {
-              "label": "After",
-              "value": "4 min"
-            },
-            "improvement": "5,040x faster audit prep · Zero compliance gaps found"
-          }
         },
         "bottomCta": {
           "title": "Make compliance automatic",
@@ -5995,22 +5870,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "During the AWS us-east-1 outage last March, our 12 production services failed over to our secondary datacenter in 22 seconds. Our customers didn’t notice. Our competitors were down for 6 hours. We got three new enterprise contracts that week from their customers.",
-          "author": "VP of Infrastructure",
-          "company": "SaaS platform, 12 production services, 2 datacenters",
-          "impact": {
-            "before": {
-              "label": "Before",
-              "value": "6 hours"
-            },
-            "after": {
-              "label": "After",
-              "value": "22s"
-            },
-            "improvement": "982x faster failover"
-          }
-        },
         "bottomCta": {
           "title": "Don’t bet the business on one cloud",
           "description": "Copy data across sites. Start the 14-day free trial.",
@@ -6293,6 +6152,16 @@
             }
           ]
         },
+        "proof": {
+          "items": [
+            {
+              "value": "~46 s",
+              "label": "Time to fork a whole running 2-node Kubernetes cluster. The parent is left untouched.",
+              "methodLabel": "Measured in the KVM test lab. Read the method.",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
+        },
         "comparison": {
           "title": "DR testing tools compared",
           "description": "Most DR tools back up data. Few test the full failover. None do it in 4 minutes with zero production impact.",
@@ -6334,22 +6203,6 @@
               "refs": [0, 10, 11, 0, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "We ran our first automated failover test on a Tuesday morning. It found 3 critical gaps: a stale DNS record, a missing SSL cert on the secondary, and a database replication lag of 4 minutes. All three would have caused a real outage. We fixed them in an afternoon. Now we test monthly and sleep better.",
-          "author": "Head of Platform Engineering",
-          "company": "SaaS company, 18 services, 4 engineers",
-          "impact": {
-            "before": {
-              "label": "Before",
-              "value": "Annual"
-            },
-            "after": {
-              "label": "After",
-              "value": "Monthly"
-            },
-            "improvement": "12x more frequent · 3 critical gaps found on first run"
-          }
         },
         "bottomCta": {
           "title": "Test the failover plan today",
@@ -6611,22 +6464,6 @@
               "refs": [13, 14, 15, 0, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "We ran automated verification on our first week and found 12 corrupted backups across 3 services: a MariaDB dump with truncated tables, a stale Nextcloud config, and a Redis snapshot from 6 months ago. Without Rediacc, we’d have discovered these during an actual disaster. Now every backup is verified within 47 seconds of creation.",
-          "author": "Infrastructure Lead",
-          "company": "Managed hosting provider, 34 servers, 8 services per server",
-          "impact": {
-            "before": {
-              "label": "Before",
-              "value": "58%"
-            },
-            "after": {
-              "label": "After",
-              "value": "0%"
-            },
-            "improvement": "Undetected backup failures eliminated · 12 corruptions caught in week 1"
-          }
         },
         "bottomCta": {
           "title": "Never trust an unverified backup",
@@ -6894,22 +6731,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "A critical CVE dropped on a Friday afternoon. By Saturday morning we’d cloned production, applied the patch, verified it against all 4 affected services, and deployed with zero downtime. Our previous process would have taken 3 weeks and a change management meeting.",
-          "author": "Head of Infrastructure Security",
-          "company": "European Fintech, 28 servers, PCI DSS compliant",
-          "impact": {
-            "before": {
-              "label": "Before",
-              "value": "3 weeks"
-            },
-            "after": {
-              "label": "After",
-              "value": "<4 min"
-            },
-            "improvement": "Patch + verify + deploy time"
-          }
-        },
         "bottomCta": {
           "title": "Patch faster. Patch safer.",
           "description": "Verify the first patch in under 4 minutes. Start the 14-day free trial.",
@@ -7141,22 +6962,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "We ran our first automated pentest on a production clone and found 23 vulnerabilities, including 2 critical SQL injection vectors that had survived three manual audits. We patched all of them before our next compliance review, and we now run pentests weekly instead of annually.",
-          "author": "Chief Information Security Officer",
-          "company": "European Banking Platform, 47 servers, 3 data centers",
-          "impact": {
-            "before": {
-              "label": "BEFORE",
-              "value": "1x/year"
-            },
-            "after": {
-              "label": "AFTER",
-              "value": "52x/year"
-            },
-            "improvement": "Weekly automated pentests"
-          }
-        },
         "bottomCta": {
           "title": "Find the weak spots before attackers do",
           "description": "Run the first pentest in under 60 seconds. Start the 14-day free trial.",
@@ -7381,22 +7186,6 @@
               "refs": [19, 20, 21, 0, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "Our healthcare clients require HIPAA-compliant data sovereignty: the encryption keys must never leave our infrastructure. We evaluated every major backup vendor and Rediacc was the only one where we genuinely hold the only key. During our SOC 2 audit, the auditor asked to verify key custody. I ran one command and showed the key was on our HSM, not on any vendor system. Audit finding: zero gaps in key management.",
-          "author": "Chief Security Officer",
-          "company": "Healthcare MSP, 48 servers, 6 compliance frameworks",
-          "impact": {
-            "before": {
-              "label": "BEFORE",
-              "value": "3 gaps"
-            },
-            "after": {
-              "label": "AFTER",
-              "value": "0 gaps"
-            },
-            "improvement": "Zero audit findings · Key custody proven in 1 CLI command"
-          }
         },
         "bottomCta": {
           "title": "Own the encryption keys",
@@ -7696,22 +7485,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "We went from annual pentests to daily automated scans. Our mean time to detect vulnerabilities dropped from 180 days to 1 day. In the first month, we found and patched 14 vulnerabilities that would have sat undetected until our next annual review.",
-          "author": "VP of Security Engineering",
-          "company": "Mid-Market SaaS Platform, 35 servers, SOC 2 Type II compliant",
-          "impact": {
-            "before": {
-              "label": "BEFORE",
-              "value": "180 days"
-            },
-            "after": {
-              "label": "AFTER",
-              "value": "1 day"
-            },
-            "improvement": "Mean time to detect: 99.4% reduction"
-          }
-        },
         "bottomCta": {
           "title": "Close the window attackers count on",
           "description": "Set up the first daily test in 30 seconds. Start the 14-day free trial.",
@@ -7983,22 +7756,6 @@
               "refs": [11, 12, 13, 0, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "During our SOC 2 Type II audit, the auditor requested 6 months of backup access logs across all 28 servers. With our previous tool, that would have been 2 weeks of manual log aggregation; last year we had 4 findings from incomplete records. I ran one Rediacc command and had a complete, cryptographically verified report in 30 seconds. The auditor said it was the cleanest audit trail she'd seen in 15 years. Zero findings.",
-          "author": "Director of Compliance",
-          "company": "Fintech, 28 servers, SOC 2 + PCI DSS",
-          "impact": {
-            "before": {
-              "label": "BEFORE",
-              "value": "2 weeks"
-            },
-            "after": {
-              "label": "AFTER",
-              "value": "30 sec"
-            },
-            "improvement": "4 audit findings → 0 findings · 40,320x faster report generation"
-          }
         },
         "bottomCta": {
           "title": "See everything. Miss nothing.",
@@ -8322,22 +8079,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "After the Carniaux Senate testimony in June 2025, our SecNumCloud audit committee asked one question: can you prove your backup provider cannot be compelled to disclose patient data to US authorities? With Microsoft Azure Backup, we could not answer that. With Rediacc, the answer is architectural: the keys never leave our HSM, the operator has no US parent, and we can generate a signed custody report in thirty seconds. That is the only answer that satisfies ANSSI.",
-          "author": "Chief Information Security Officer",
-          "company": "French OIV under SecNumCloud obligation, 1,200 employees",
-          "impact": {
-            "before": {
-              "label": "BEFORE",
-              "value": "Transfer risk"
-            },
-            "after": {
-              "label": "AFTER",
-              "value": "CLOUD Act immune"
-            },
-            "improvement": "Microsoft Azure Backup replaced · Key custody: vendor to customer · ANSSI audit: passed"
-          }
-        },
         "bottomCta": {
           "title": "Stop renting data back from a US-owned provider.",
           "description": "Run the first key-custody check in under a minute. Start the 14-day free trial.",
@@ -8602,22 +8343,6 @@
               "refs": [15, 16, 17, 0, 18, 0]
             }
           ]
-        },
-        "socialProof": {
-          "quote": "We went from a 3-day recovery plan to under 4 minutes. During a real ransomware incident at 2am, our on-call engineer ran one command and all 8 production containers were back online by 2:04am. Our previous vendor's estimate was 72 hours; we did it in 240 seconds.",
-          "author": "VP of Engineering",
-          "company": "E-commerce platform, 50 engineers",
-          "impact": {
-            "before": {
-              "label": "BEFORE",
-              "value": "3 days"
-            },
-            "after": {
-              "label": "AFTER",
-              "value": "4 min"
-            },
-            "improvement": "Recovery 1,080x faster"
-          }
         },
         "bottomCta": {
           "title": "Don't let recovery be slower than the attack",
@@ -9232,22 +8957,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "Our AWS bill hit $33K/month and climbing 20% yearly. We migrated 14 production services (GitLab, Nextcloud, 3 databases, monitoring, the works) to Hetzner in 45 minutes. Monthly cost dropped to $4,200. Same performance. The migration paid for itself in 8 days.",
-          "author": "CTO",
-          "company": "Digital agency, 14 production services, 40 employees",
-          "impact": {
-            "before": {
-              "label": "BEFORE",
-              "value": "$33K/mo"
-            },
-            "after": {
-              "label": "AFTER",
-              "value": "$4.2K/mo"
-            },
-            "improvement": "87% cost reduction"
-          }
-        },
         "bottomCta": {
           "title": "Take back control of the infrastructure",
           "description": "Run it anywhere. Move it anytime. Start the 14-day free trial.",
@@ -9509,18 +9218,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "We went from a 3-day environment provisioning cycle to under a minute. Developers stopped filing tickets and started shipping. The btrfs snapshots just work: 380 GB cloned in 52 seconds with near-zero additional storage.",
-          "author": "Senior DevOps Engineer",
-          "company": "Fintech, 80 developers",
-          "impact": {
-            "beforeLabel": "Before",
-            "beforeValue": "3 days",
-            "afterLabel": "After",
-            "afterValue": "52 sec",
-            "improvement": "Environment provisioning 5,000x faster"
-          }
-        },
         "relatedSolutions": {
           "title": "Related solutions"
         },
@@ -9700,18 +9397,6 @@
             }
           ]
         },
-        "socialProof": {
-          "quote": "We moved 47 production workloads from a major cloud provider to Rediacc on our own hardware. Infrastructure costs dropped 62% in the first quarter. When we had our first incident, recovery took 3 minutes instead of the 4 hours our previous tool quoted.",
-          "author": "CTO",
-          "company": "SaaS company, 200 employees",
-          "impact": {
-            "beforeLabel": "Cloud spend",
-            "beforeValue": "$18K/mo",
-            "afterLabel": "With Rediacc",
-            "afterValue": "$6.8K/mo",
-            "improvement": "62% infrastructure cost reduction"
-          }
-        },
         "shareWithTeam": {
           "title": "Get the DevOps team started",
           "description": "Engineers care about CLI-first workflows and instant environments. Send them the technical deep-dive.",
@@ -9832,18 +9517,6 @@
               "icon": "shield"
             }
           ]
-        },
-        "socialProof": {
-          "quote": "We were spending $18,000 a month on cloud infrastructure for 47 workloads. After migrating to Rediacc on our own servers, our bill dropped to $6,800. Recovery time went from 4 hours to 3 minutes. The ROI was obvious in the first month.",
-          "author": "CEO",
-          "company": "SaaS startup, 45 employees",
-          "impact": {
-            "beforeLabel": "Monthly cost",
-            "beforeValue": "$18,000",
-            "afterLabel": "With Rediacc",
-            "afterValue": "$6,800",
-            "improvement": "62% cost reduction, instant recovery"
-          }
         },
         "shareWithTeam": {
           "title": "Share with the CTO",

@@ -216,7 +216,7 @@
   },
   "getStarted": {
     "cta": {
-      "primary": "Instala Rediacc Grátis",
+      "primary": "Criar conta gratuita",
       "secondary": "Fala com Vendas"
     },
     "subtitle": "Copia o teu sistema em segundos. Testa mudanças arriscadas em dados reais. A produção não percebe nada.",
@@ -457,16 +457,6 @@
       "subscribeTitle": "Receba notificações de novos lançamentos",
       "subtitle": "Veja o que lançamos, o que corrigimos e o que vem por aí.",
       "title": "Histórico"
-    },
-    "checkout": {
-      "success": {
-        "backToHome": "Voltar ao Início",
-        "description": "A sua subscrição foi confirmada",
-        "getStarted": "Começar com a Instalação",
-        "heading": "Subscrição Confirmada",
-        "message": "A sua subscrição está agora ativa. Receberá em breve um e-mail com a sua chave de licença e as instruções de configuração.",
-        "title": "Subscrição Confirmada"
-      }
     },
     "company": {
       "cta": {
@@ -1872,18 +1862,6 @@
           "ctaText": "Abrir o guia para o CTO",
           "description": "A equipa técnica vai querer saber como isto se encaixa no stack. Envie o deep-dive para CTO – tem tudo o que vão perguntar.",
           "title": "Compartilhe com o CTO"
-        },
-        "socialProof": {
-          "author": "CEO",
-          "company": "Startup SaaS, 45 colaboradores",
-          "impact": {
-            "afterLabel": "Com Rediacc",
-            "afterValue": "$6.800",
-            "beforeLabel": "Custo mensal",
-            "beforeValue": "$18.000",
-            "improvement": "62% de redução de custos, recuperação instantânea"
-          },
-          "quote": "Estávamos a gastar $18.000 por mês em infraestrutura na nuvem para 47 cargas de trabalho. Após migrar para Rediacc nos nossos próprios servidores, a fatura baixou para $6.800 e o tempo de recuperação passou de 4 horas para 3 minutos. O ROI foi evidente no primeiro mês."
         }
       },
       "forCtos": {
@@ -2040,18 +2018,6 @@
           "ctaText": "Abrir o guia técnico",
           "description": "Os teus engenheiros adoram workflows CLI-first e ambientes instantâneos. Envia-lhes o guia técnico completo.",
           "title": "Arranca com a tua equipa DevOps"
-        },
-        "socialProof": {
-          "author": "CTO",
-          "company": "Empresa SaaS, 200 colaboradores",
-          "impact": {
-            "afterLabel": "Com Rediacc",
-            "afterValue": "$6,8K/mês",
-            "beforeLabel": "Custos de nuvem",
-            "beforeValue": "$18K/mês",
-            "improvement": "62% de economia em custos de infraestrutura"
-          },
-          "quote": "Migrámos 47 cargas de trabalho de um grande provedor de nuvem para o Rediacc no nosso hardware. Os custos de infraestrutura caíram 62% no primeiro trimestre. Quando tivemos o primeiro incidente, a recuperação levou 3 minutos – não 4 horas como a ferramenta anterior estimava."
         },
         "techDiff": {
           "description": "Rediacc roda no teu hardware, usando snapshots btrfs copy-on-write para backups e recuperação instantânea. Cada snapshot é imutável a nível de sistema de ficheiros. O ransomware não consegue encriptar o que o kernel protege. Recuperar significa <span class=\"sp-emphasis\">trocar um ponteiro, não restaurar terabytes</span>.",
@@ -2244,18 +2210,6 @@
         "relatedSolutions": {
           "title": "Soluções Relacionadas"
         },
-        "socialProof": {
-          "author": "Engenheiro DevOps Sénior",
-          "company": "Fintech, 80 programadores",
-          "impact": {
-            "afterLabel": "Depois",
-            "afterValue": "52 seg",
-            "beforeLabel": "Antes",
-            "beforeValue": "3 dias",
-            "improvement": "Provisionamento de ambientes 5.000x mais rápido"
-          },
-          "quote": "Passámos de um ciclo de provisionamento de ambientes de 3 dias para menos de um minuto. Os nossos programadores deixaram de abrir tickets e começaram a entregar. Os snapshots btrfs simplesmente funcionam - 380 GB clonados em 52 segundos com armazenamento adicional quase nulo."
-        },
         "techDiff": {
           "description": "O Rediacc usa snapshots btrfs copy-on-write ao nível do sistema de ficheiros. Um snapshot de um ambiente de produção de 380 GB completa-se em <span class=\"sp-emphasis\">frações de segundo</span> e consome zero armazenamento adicional inicialmente. À medida que o clone diverge, apenas os blocos alterados ocupam novo espaço.",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -2434,10 +2388,10 @@
       },
       "finalCta": {
         "buttons": {
-          "startFree": "Começar grátis",
+          "startFree": "Criar conta gratuita",
           "talkToSales": "Falar com Vendas"
         },
-        "description": "Instala em 5 minutos. Começa agora os 14 dias grátis.",
+        "description": "Instale em 5 minutos. Crie uma conta gratuita para começar.",
         "heading": "Protege a tua infraestrutura"
       },
       "freeLicense": {
@@ -3848,22 +3802,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Diretor de Segurança da Informação",
-          "company": "Plataforma Bancária Europeia, 47 servidores, 3 centros de dados",
-          "impact": {
-            "after": {
-              "label": "DEPOIS",
-              "value": "52x/ano"
-            },
-            "before": {
-              "label": "ANTES",
-              "value": "1x/ano"
-            },
-            "improvement": "Pentests automatizados semanais"
-          },
-          "quote": "Executámos o nosso primeiro pentest automatizado num clone de produção e encontrámos 23 vulnerabilidades, incluindo 2 vetores críticos de injeção SQL que tinham sobrevivido a três auditorias manuais. Corrigimos todos antes da nossa próxima revisão de conformidade e agora executamos pentests semanalmente em vez de anualmente."
-        },
         "techDiff": {
           "description": "Os testes de intrusão tradicionais têm como alvo ambientes de staging que divergem da produção poucos dias após a sua criação. A Rediacc cria um snapshot btrfs copy-on-write da sua infraestrutura de produção real, com os mesmos dados, configurações e vulnerabilidades, e executa simulações de ataque automatizadas contra ele. O clone é destruído após os testes. A produção nunca é tocada.",
           "traditionalLabel": "Pentest tradicional",
@@ -4188,22 +4126,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Diretora de Conformidade",
-          "company": "Fintech, 28 servidores, SOC 2 + PCI DSS",
-          "impact": {
-            "after": {
-              "label": "DEPOIS",
-              "value": "30 seg"
-            },
-            "before": {
-              "label": "ANTES",
-              "value": "2 semanas"
-            },
-            "improvement": "4 constatações de auditoria → 0 constatações · geração de relatórios 40 320x mais rápida"
-          },
-          "quote": "Durante a nossa auditoria SOC 2 Tipo II, o auditor solicitou 6 meses de registos de acesso a backups de todos os 28 servidores. Com a ferramenta anterior, isso teria representado 2 semanas de agregação manual de registos; no ano passado tivemos 4 constatações por registos incompletos. Executei um único comando Rediacc e obtive um relatório completo e verificado criptograficamente em 30 segundos. A auditora disse que era o registo de auditoria mais limpo que tinha visto em 15 anos. Zero constatações."
-        },
         "techDiff": {
           "description": "Os registos de aplicação são concebidos para debugging: são mutáveis, incompletos e dispersos por vários sistemas. O registo de auditoria da Rediacc é concebido para conformidade: cada operação é assinada criptograficamente, encadeada cronologicamente e exportável como um único relatório.",
           "traditionalLabel": "Registos de aplicação mutáveis",
@@ -4480,22 +4402,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Responsável de Infraestrutura",
-          "company": "Fornecedor de hosting gerido, 34 servidores, 8 serviços por servidor",
-          "impact": {
-            "after": {
-              "label": "Depois",
-              "value": "0%"
-            },
-            "before": {
-              "label": "Antes",
-              "value": "58%"
-            },
-            "improvement": "Falhas de backup não detetadas eliminadas · 12 corrupções detetadas na primeira semana"
-          },
-          "quote": "Executámos a verificação automatizada na primeira semana e encontrámos 12 backups corrompidos em 3 serviços: um dump MariaDB com tabelas truncadas, uma configuração Nextcloud desatualizada e um snapshot Redis de 6 meses. Sem a Rediacc, teríamos descoberto isto durante um desastre real. Agora cada backup é verificado em 47 segundos após a sua criação."
         },
         "techDiff": {
           "description": "As ferramentas de backup tradicionais verificam se os ficheiros foram escritos. A Rediacc vai mais longe: clona o backup, inicia cada contentor, executa verificações de saúde em cada serviço e reporta aprovação/reprovação. Não uma verificação de checksum de ficheiro, mas um teste de restauro completo.",
@@ -4818,22 +4724,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "VP de Infraestrutura",
-          "company": "Plataforma SaaS, 12 serviços de produção, 2 datacenters",
-          "impact": {
-            "after": {
-              "label": "Depois",
-              "value": "22s"
-            },
-            "before": {
-              "label": "Antes",
-              "value": "6 horas"
-            },
-            "improvement": "Failover 982x mais rápido"
-          },
-          "quote": "Durante a interrupção da AWS us-east-1 em março passado, os nossos 12 serviços de produção fizeram failover para o nosso datacenter secundário em 22 segundos. Os nossos clientes não se aperceberam. Os nossos concorrentes estiveram em baixo 6 horas. Nessa semana obtivemos três novos contratos enterprise dos clientes deles."
-        },
         "techDiff": {
           "description": "A Rediacc copia apenas os dados que mudaram desde a última vez. Imagine um ambiente de 380 GB em que hoje mudam 2,4 GB. A Rediacc move 2,4 GB, não 380 GB. Isto <span class=\"sp-emphasis\">reduz a largura de banda em 98%</span>. Pode funcionar sempre ou de forma agendada.",
           "rediaccLabel": "Rediacc (btrfs send/receive)",
@@ -5047,22 +4937,6 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "socialProof": {
-          "author": "VP de Engenharia de Segurança",
-          "company": "Plataforma SaaS de mercado médio, 35 servidores, conforme com SOC 2 Tipo II",
-          "impact": {
-            "after": {
-              "label": "DEPOIS",
-              "value": "1 dia"
-            },
-            "before": {
-              "label": "ANTES",
-              "value": "180 dias"
-            },
-            "improvement": "Tempo médio de deteção: redução de 99,4%"
-          },
-          "quote": "Passámos de pentests anuais para scans automatizados diários. O nosso tempo médio de deteção de vulnerabilidades caiu de 180 dias para 1 dia. No primeiro mês, encontrámos e corrigimos 14 vulnerabilidades que teriam ficado por detetar até à nossa próxima revisão anual."
         },
         "techDiff": {
           "description": "Cada scan agendado cria um snapshot btrfs copy-on-write fresco da sua infraestrutura de produção, executa a suite completa de pentest com IA contra ele, gera um relatório priorizado com comparação de tendências e destrói o clone. Sem ambiente de staging a manter. Sem deriva. Sem dados obsoletos. Cada scan testa o que está realmente a correr na produção neste momento.",
@@ -5390,22 +5264,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Diretor de Segurança da Informação",
-          "company": "OIV francesa sujeita à obrigação SecNumCloud, 1.200 colaboradores",
-          "impact": {
-            "after": {
-              "label": "DEPOIS",
-              "value": "Imune ao CLOUD Act"
-            },
-            "before": {
-              "label": "ANTES",
-              "value": "Risco de transferência"
-            },
-            "improvement": "Microsoft Azure Backup substituído - Custódia de chaves: de fornecedor para cliente - Auditoria ANSSI: aprovada"
-          },
-          "quote": "Após o testemunho de Carniaux no Senado em junho de 2025, o nosso comité de auditoria SecNumCloud fez uma pergunta: consegue provar que o seu fornecedor de backup não pode ser obrigado a divulgar dados de doentes às autoridades dos EUA? Com o Microsoft Azure Backup, não conseguíamos responder. Com a Rediacc, a resposta é arquitetural: as chaves nunca saem do nosso HSM, o operador não tem empresa-mãe nos EUA e podemos gerar um relatório de custódia assinado em trinta segundos. Esta é a única resposta que satisfaz a ANSSI."
-        },
         "techDiff": {
           "description": "Um fornecedor sujeito à jurisdição dos EUA pode armazenar os seus dados em Frankfurt e ainda assim ser obrigado por tribunais dos EUA a divulgá-los. A arquitetura da Rediacc remove completamente o vetor de coerção: não há chaves a entregar nem canal de call-home a intercetar.",
           "traditionalLabel": "Fornecedor de capital dos EUA",
@@ -5715,22 +5573,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Diretor de Segurança",
-          "company": "Healthcare MSP, 48 servidores, 6 frameworks de conformidade",
-          "impact": {
-            "after": {
-              "label": "DEPOIS",
-              "value": "0 lacunas"
-            },
-            "before": {
-              "label": "ANTES",
-              "value": "3 lacunas"
-            },
-            "improvement": "Zero conclusões de auditoria · Custódia de chaves provada com 1 comando CLI"
-          },
-          "quote": "Os nossos clientes de saúde exigem soberania de dados conforme HIPAA — as chaves de encriptação nunca podem sair da nossa infraestrutura. Avaliámos todos os principais fornecedores de backup e a Rediacc foi o único em que genuinamente detemos a única chave. Durante a nossa auditoria SOC 2, o auditor pediu para verificar a custódia das chaves. Executei um comando e mostrei que a chave estava no nosso HSM, não em nenhum sistema do fornecedor. Resultado da auditoria: zero lacunas na gestão de chaves."
         },
         "techDiff": {
           "description": "A encriptação gerida pelo fornecedor significa que o fornecedor detém as chaves. Ele pode desencriptar os seus dados. Os seus funcionários podem aceder. Uma violação do lado deles expõe tudo. A Rediacc utiliza chaves na posse do cliente com uma arquitetura zero-knowledge — nunca vemos o seu texto simples nem a sua chave.",
@@ -6057,18 +5899,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Engenheiro Sénior de DevOps",
-          "company": "Fintech, 80 programadores",
-          "impact": {
-            "afterLabel": "Depois",
-            "afterValue": "60s",
-            "beforeLabel": "Antes",
-            "beforeValue": "3 dias",
-            "improvement": "99,97% mais rápido"
-          },
-          "quote": "Montámos 12 ambientes de teste idênticos à produção em menos de 10 minutos, cada um com 241 GB de PostgreSQL completo. O processo anterior era fazer dumps manuais para staging. Levava 3 engenheiros e 2 dias por ambiente."
-        },
         "techDiff": {
           "description": "O truque: a Rediacc copia na <span class=\"sp-emphasis\">camada de armazenamento</span>, não ao nível dos ficheiros. Uma cópia de 241 GB fica pronta em menos de um segundo e quase não usa espaço extra. Só as partes alteradas ocupam espaço novo mais tarde. Dez cópias desse ambiente de 241 GB cabem em menos de 12 GB.",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -6152,6 +5982,16 @@
             "revenue": "$0"
           },
           "withTag": "Com Testes da Rediacc"
+        },
+        "proof": {
+          "items": [
+            {
+              "value": "~46 s",
+              "label": "Tempo para fazer o fork de um cluster Kubernetes em execução com 2 nós. O original fica intacto.",
+              "methodLabel": "Medido no laboratório de testes KVM. Leia o método.",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
         },
         "comparison": {
           "capabilityLabel": "Capacidade",
@@ -6380,22 +6220,6 @@
               "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Responsável de Engenharia de Plataforma",
-          "company": "Empresa SaaS, 18 serviços, 4 engenheiros",
-          "impact": {
-            "after": {
-              "label": "Depois",
-              "value": "Mensal"
-            },
-            "before": {
-              "label": "Antes",
-              "value": "Anual"
-            },
-            "improvement": "12x mais frequente · 3 lacunas críticas encontradas na primeira execução"
-          },
-          "quote": "Executámos o nosso primeiro teste de failover automatizado numa terça-feira de manhã. Encontrou 3 lacunas críticas — um registo DNS obsoleto, um certificado SSL em falta no secundário e um atraso de replicação da base de dados de 4 minutos. As três teriam causado uma falha real. Corrigimo-las numa tarde. Agora testamos mensalmente e dormimos melhor."
         },
         "techDiff": {
           "description": "Os testes de DR à moda antiga exigem paragem da produção, uma sala cheia de engenheiros e semanas de planeamento. A Rediacc clona um ambiente inteiro <span class=\"sp-emphasis\">em segundos</span>. O teste corre na cópia. A produção nunca para.",
@@ -6706,22 +6530,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "Responsável de Infraestrutura",
-          "company": "Healthcare SaaS, 200+ servidores",
-          "impact": {
-            "after": {
-              "label": "Depois",
-              "value": "7 min"
-            },
-            "before": {
-              "label": "Antes",
-              "value": "24 dias"
-            },
-            "improvement": "Recuperação 4.800x mais rápida"
-          },
-          "quote": "Fomos alvo de ransomware às 3h17 de um sábado. Os atacantes encriptaram 14 servidores, incluindo o nosso repositório de backups, ou assim pensavam. Os snapshots imutáveis da Rediacc ficaram intactos. Às 3h24, todos os 14 servidores foram restaurados a partir de backups selados. Perda total de dados: zero bytes. Resgate pago: zero dólares."
-        },
         "techDiff": {
           "description": "A Rediacc cria uma cópia só de leitura, um instantâneo congelado dos ficheiros num determinado momento. Depois de a cópia ser selada, <span class=\"sp-emphasis\">é a própria camada de armazenamento que bloqueia qualquer alteração</span>. Não é um bloqueio de software que o malware consiga contornar. Mesmo com a palavra-passe do administrador de topo, o ransomware não consegue cifrar, alterar nem apagar uma cópia selada.",
           "rediaccLabel": "Rediacc (btrfs imutável)",
@@ -6969,18 +6777,6 @@
               "url": "https://docs.railway.com/deployments/reference"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Diretor de Engenharia de Plataforma",
-          "company": "— Empresa de E-commerce, 24 programadores, 8 serviços de produção",
-          "impact": {
-            "afterLabel": "DEPOIS",
-            "afterValue": "$1.440/mês",
-            "beforeLabel": "ANTES",
-            "beforeValue": "$4.500/mês",
-            "improvement": "Redução de 68% · $36K/ano poupados"
-          },
-          "quote": "A nossa fatura mensal de infraestrutura desceu de $4.500 para $1.440 após mudar para clones a pedido. Tínhamos 15 ambientes de desenvolvimento always-on a correr a 30% de utilização. Agora criamo-los conforme necessário e destruímo-los automaticamente após 4 horas. A poupança anual de $36K financiou dois salários de programadores júnior."
         },
         "techDiff": {
           "description": "Os ambientes de desenvolvimento tradicionais duplicam servidores inteiros — cada byte de dados, cada ficheiro de configuração, cada biblioteca. A Rediacc usa btrfs copy-on-write: os clones partilham blocos não alterados com a produção, usando apenas 1% de armazenamento adicional para um ambiente de 380 GB.",
@@ -7308,22 +7104,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "VP de Infraestrutura",
-          "company": "SaaS B2B, 22 servidores, 11 serviços por ambiente",
-          "impact": {
-            "after": {
-              "label": "Depois",
-              "value": "4 min"
-            },
-            "before": {
-              "label": "Antes",
-              "value": "18 h"
-            },
-            "improvement": "Recuperação 270x mais rápida · Zero incidentes ao fim de semana desde a implementação"
-          },
-          "quote": "O nosso servidor de base de dados principal falhou às 2:14 da manhã de um sábado, controlador de disco corrompido. Com o setup anterior, seria um fim de semana inteiro a provisionar, restaurar e reconfigurar 11 serviços. Em vez disso, executei um comando pelo telemóvel. Às 2:18, tudo estava de volta, MariaDB, a API, Nginx, Redis, tudo. Mesmas configurações, mesmo estado, mesmos dados. O engenheiro de permanência voltou a dormir."
-        },
         "techDiff": {
           "description": "A forma antiga: montar um servidor novo, instalar pacotes, restaurar ficheiros um a um, reconfigurar serviços. E depois esperar que nada tenha ficado esquecido. A Rediacc funciona de outra forma. Copia o ambiente inteiro de uma só vez. Discos, configurações, contentores, rede, <span class=\"sp-emphasis\">tudo num só movimento</span>.",
           "rediaccLabel": "Rediacc",
@@ -7557,18 +7337,6 @@
               "url": "https://coder.com/docs/about"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Engenheiro Sénior de DevOps",
-          "company": "— Startup Fintech, 18 programadores, GitLab CI",
-          "impact": {
-            "afterLabel": "DEPOIS",
-            "afterValue": "1 linha",
-            "beforeLabel": "ANTES",
-            "beforeValue": "400 linhas",
-            "improvement": "Zero falhas de CI · Provisionamento 25x mais rápido"
-          },
-          "quote": "Eliminámos 400 linhas de scripts de provisionamento CI e substituímo-las por uma linha de configuração de webhook. O nosso pipeline passou de provisionamentos de 22 minutos com dados sintéticos para clones de produção em 52 segundos. Três meses depois, não tivemos zero incidentes relacionados com CI. Antes da Rediacc, eram quatro por mês."
         },
         "techDiff": {
           "description": "O CI/CD tradicional provisiona contentores vazios e pré-carrega dados sintéticos. A Rediacc integra-se ao nível da infraestrutura — cada push recebe um clone completo de produção com dados reais, configurações reais e serviços reais.",
@@ -7949,6 +7717,16 @@
           },
           "withTag": "Com a Rediacc"
         },
+        "proof": {
+          "items": [
+            {
+              "value": "~16 s",
+              "label": "Tempo de corte quando um cluster Kubernetes em execução muda para outra máquina, depois de uma pré-cópia a quente.",
+              "methodLabel": "Medido no laboratório de testes KVM. Leia o método.",
+              "methodologyHref": "/blog/fork-a-running-kubernetes-cluster"
+            }
+          ]
+        },
         "comparison": {
           "capabilityLabel": "Capacidade",
           "description": "A maioria das ferramentas de cópia de segurança trata a migração como um acessório. A Rediacc trata-a como uma operação encriptada de primeira classe.",
@@ -8184,22 +7962,6 @@
               "url": "https://documentation.commvault.com/v11/software/undoing_failover.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Responsável de Infraestrutura",
-          "company": "Fornecedor Europeu de SaaS, 42 servidores, 6 regiões",
-          "impact": {
-            "after": {
-              "label": "Depois",
-              "value": "1 fim de semana"
-            },
-            "before": {
-              "label": "Antes",
-              "value": "3 semanas"
-            },
-            "improvement": "Zero janelas de exposição · 10x mais rápido"
-          },
-          "quote": "Migrámos 42 servidores de Hetzner para OVH num fim de semana. 350 TB de dados encriptados transferidos sem um único byte exposto. A migração anterior (apenas 8 servidores) demorou três semanas e exigiu desencriptar tudo para staging. Nunca mais aceitamos esse risco."
         },
         "techDiff": {
           "description": "Ferramentas antigas desencriptam antes de enviar, criando janelas onde os ficheiros ficam desprotegidos. Nunca desencriptamos nada. Cópias encriptadas viajam como <span class=\"sp-emphasis\">blocos fechados</span>, do início ao fim.",
@@ -8497,18 +8259,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "VP de Engenharia",
-          "company": "— Plataforma SaaS B2B, 32 programadores, 11 serviços de produção",
-          "impact": {
-            "afterLabel": "DEPOIS",
-            "afterValue": "0",
-            "beforeLabel": "ANTES",
-            "beforeValue": "14/trimestre",
-            "improvement": "Bugs de ambiente eliminados por completo"
-          },
-          "quote": "Acompanhámos cada incidente em produção durante seis meses após mudar para clones Rediacc. Os bugs relacionados com ambiente passaram de 14 por trimestre para literalmente zero. A nossa responsável de QA pensou que o sistema de rastreio estava avariado — nunca tinha visto zero antes."
-        },
         "techDiff": {
           "description": "Os ambientes de desenvolvimento tradicionais são aproximações construídas do zero — provisionadas manualmente, configuradas separadamente, com dados de teste sintéticos. A Rediacc clona o sistema de ficheiros real da produção ao nível do bloco via btrfs copy-on-write.",
           "rediaccLabel": "Rediacc",
@@ -8797,22 +8547,6 @@
               "url": "https://help.zerto.com/bundle/Install.VC.HTML/page/Installing_Zerto_Virtual_Replication_in_On-Premise_Environments.htm"
             }
           ]
-        },
-        "socialProof": {
-          "author": "VP de Engenharia",
-          "company": "Plataforma de comércio eletrónico, 50 engenheiros",
-          "impact": {
-            "after": {
-              "label": "DEPOIS",
-              "value": "4 min"
-            },
-            "before": {
-              "label": "ANTES",
-              "value": "3 dias"
-            },
-            "improvement": "Recuperação 1.080x mais rápida"
-          },
-          "quote": "Passámos de um plano de recuperação de 3 dias para menos de 4 minutos. Durante um incidente real de ransomware às 2 da manhã, o nosso engenheiro de permanência executou um comando e todos os 8 contentores de produção voltaram online às 2:04. A estimativa do nosso fornecedor anterior era de 72 horas, fizemo-lo em 240 segundos."
         },
         "techDiff": {
           "description": "A recuperação antiga reconstrói tudo de raiz: reinstalar o sistema, restaurar ficheiros, voltar a configurar os serviços. A Rediacc funciona de outra forma. Uma cópia limpa <span class=\"sp-emphasis\">já está no disco</span>. É só ligá-la. Sem reinstalação, sem configuração, sem transferência lenta de dados.",
@@ -9119,22 +8853,6 @@
               "url": "https://documentation.commvault.com/v11/software/initial_setup_self_service_deployments.html"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Responsável de Conformidade",
-          "company": "SaaS de Saúde, 42 servidores, HIPAA + SOC2",
-          "impact": {
-            "after": {
-              "label": "Depois",
-              "value": "4 min"
-            },
-            "before": {
-              "label": "Antes",
-              "value": "2 semanas"
-            },
-            "improvement": "5.040x mais rápido na preparação de auditoria · Zero lacunas de conformidade encontradas"
-          },
-          "quote": "O nosso auditor SOC2 pediu provas de 3 anos de retenção de backups. Anteriormente, isso significava 2 semanas a vasculhar registos e a cruzar folhas de cálculo. Com a Rediacc, executei rdc retention report --framework soc2 e entreguei um relatório completo em 4 minutos. O auditor disse que era a prova mais organizada que alguma vez tinha visto."
         },
         "techDiff": {
           "description": "A conformidade em folhas de cálculo significa registar datas de cópias de segurança à mão, executar scripts de limpeza e esperar que nada tenha escapado antes de o auditor chegar. A Rediacc guarda, verifica e limpa as cópias de segurança <span class=\"sp-emphasis\">por si só</span>. Sem passos manuais.",
@@ -9456,22 +9174,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "SRE Principal",
-          "company": "Fornecedor de hosting gerido, 22 servidores de produção",
-          "impact": {
-            "after": {
-              "label": "Depois",
-              "value": "18 min"
-            },
-            "before": {
-              "label": "Antes",
-              "value": "3 semanas"
-            },
-            "improvement": "1.680x mais rápido na validação de patches"
-          },
-          "quote": "Tivemos um patch crítico do OpenSSL no trimestre passado. Normalmente agendaríamos uma janela de manutenção e rezaríamos. Em vez disso, clonámos os 22 servidores de produção, aplicámos o patch, executámos a nossa suite completa de testes e confirmámos zero regressões -- tudo em 18 minutos. Aplicámos o patch em produção no mesmo dia com total confiança."
-        },
         "techDiff": {
           "description": "A Rediacc copia um ambiente ativo completo <span class=\"sp-emphasis\">em segundos</span>. Isto inclui o sistema operativo, as aplicações, as bases de dados e todas as definições. A cópia corre numa rede isolada própria, com o seu próprio Docker. Os patches na cópia nunca tocam nos servidores reais. Se a cópia avariar, apague-a. Se funcionar, aplique o mesmo patch a sério.",
           "rediaccLabel": "Rediacc (btrfs CoW)",
@@ -9781,22 +9483,6 @@
             }
           ]
         },
-        "socialProof": {
-          "author": "CTO",
-          "company": "Agência digital, 14 serviços de produção, 40 colaboradores",
-          "impact": {
-            "after": {
-              "label": "DEPOIS",
-              "value": "$4,2K/mês"
-            },
-            "before": {
-              "label": "ANTES",
-              "value": "$33K/mês"
-            },
-            "improvement": "87% de redução de custos"
-          },
-          "quote": "A nossa fatura AWS atingiu os $33.000/mês e subia 20% por ano. Migrámos 14 serviços de produção -- GitLab, Nextcloud, 3 bases de dados, monitorização e mais -- para a Hetzner em 45 minutos. O custo mensal baixou para $4.200. Mesmo desempenho. A migração pagou-se a si própria em 8 dias."
-        },
         "techDiff": {
           "description": "A Rediacc armazena todos os dados em subvolumes btrfs standard -- sem formato proprietário, sem agente específico de fornecedor. A migração usa btrfs send/receive para transferir um snapshot incremental para qualquer máquina Linux. Um ambiente de 420 GB com 3,8 GB de alterações desde a última sincronização transfere 3,8 GB, não 420 GB.",
           "traditionalLabel": "Dependência de formato proprietário",
@@ -10017,22 +9703,6 @@
               "url": "https://newsroom.ibm.com/2024-07-30-ibm-report-escalating-data-breach-disruption-pushes-costs-to-new-highs"
             }
           ]
-        },
-        "socialProof": {
-          "author": "Responsável de Segurança de Infraestrutura",
-          "company": "Fintech europeia, 28 servidores, conformidade PCI DSS",
-          "impact": {
-            "after": {
-              "label": "Depois",
-              "value": "<4 min"
-            },
-            "before": {
-              "label": "Antes",
-              "value": "3 semanas"
-            },
-            "improvement": "Tempo de patch + verificação + implementação"
-          },
-          "quote": "Um CVE crítico surgiu numa tarde de sexta-feira. Na manhã de sábado já tínhamos clonado a produção, aplicado o patch, verificado em todos os 4 serviços afetados e implementado -- zero tempo de inatividade. O nosso processo anterior teria demorado 3 semanas e uma reunião de gestão de mudanças."
         },
         "techDiff": {
           "description": "O patching tradicional precisa de uma cópia de staging igual à produção. Mas o staging desvia-se em poucos dias. A Rediacc cria uma cópia instantânea do ambiente real de produção <span class=\"sp-emphasis\">em segundos</span>. Aplique o patch na cópia. Teste-o com dados e definições reais. Se funcionar, publique em produção. Se falhar, deite a cópia fora. A produção fica intacta.",
@@ -10741,6 +10411,9 @@
     },
     "mechanism": {
       "cow": "A Rediacc copia na camada de armazenamento com btrfs, então uma cópia aponta para os mesmos dados em vez de duplicá-los, e 100 GB levam o mesmo tempo que 1 GB."
+    },
+    "proof": {
+      "title": "Medido, com o método à vista"
     },
     "references": {
       "title": "Fontes"
