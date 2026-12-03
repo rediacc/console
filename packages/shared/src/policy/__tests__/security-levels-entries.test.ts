@@ -43,6 +43,11 @@ describe('registry entries of the existing knobs (R2)', () => {
         // S1: the portal session limits of D5, on org_security_settings
         'session.idleMinutes',
         'session.absoluteHours',
+        // K1: the token, grant and unattended floors of D6, on org_security_settings
+        'token.apiMaxDays',
+        'token.apiExpiryRequired',
+        'token.agentGrantMaxDays',
+        'console.unattendedMaxHours',
       ].sort(byText)
     );
     expect(getSecuritySetting('config.approvalWindowMaxMinutes')).toBeUndefined();
