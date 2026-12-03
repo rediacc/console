@@ -20,9 +20,17 @@
  * TABLE, so every rebuild is judged, lossless or not: a false positive costs one
  * header line, a false negative costs production rows), or ALTER TABLE ... DROP
  * (`COLUMN` is optional in SQLite). Comments and single-quoted strings are
- * stripped first, so prose naming DELETE does not count. A `requires:` naming a
- * plan or box that does not resolve is a failure. A header line below the first
- * statement, or one that does not parse, is a failure, never skipped.
+ * stripped first, so prose naming DELETE does not count. A header line below the
+ * first statement, or one that does not parse, is a failure, never skipped.
+ *
+ * WHERE THE BOX-EXISTENCE CHECK LIVES. A `requires:` naming a plan or box that
+ * does not resolve is refused by
+ * .ci/rediacc_ci/tests/test_deploy_migration_guard.py
+ * (test_every_requires_box_on_the_real_tree_resolves, under check:ci-pytest), and
+ * again at deploy time, where an unresolvable box refuses like an open one. Not
+ * here: a plan is a RECORD (.ci/policy/record-paths.json), and a gate that reads
+ * one traces as whole-tree, which the gate contract refuses for a new id. This
+ * gate reads no plan, so its traced inputs stay scoped.
  *
  * Header-less destructive statements that predate the grammar are frozen in
  * .ci/config/destructive-migrations-baseline.json, keyed on a hash of file,
@@ -32,9 +40,10 @@
  * `--write-baseline` refuses to ADD an entry.
  *
  * TWO PARSERS, ONE GRAMMAR. The release step parses headers in Python; every run
- * asks it (`python3 -m rediacc_ci.deploy.migration_guard scan`) for its reading
- * of the same files and fails when the two disagree, and box resolution is the
- * Python side's (the Stop hook's plan-box tooling), never a second parser here.
+ * asks it (`python3 -m rediacc_ci.deploy.migration_guard scan --headers-only`)
+ * for its reading of the same files and fails when the two disagree. Box
+ * resolution is the Python side's (the Stop hook's plan-box tooling), never a
+ * second parser here.
  *
  * ---- gate ----
  * step: Destructive account migrations declare a prerequisite or a reason
@@ -433,15 +442,19 @@ function writeBaseline(b: Baseline): void {
 }
 
 function pythonScan(): Record<string, PyRow> {
-  const r = spawnSync('python3', ['-P', '-m', 'rediacc_ci.deploy.migration_guard', 'scan', DIR], {
-    cwd: ROOT,
-    encoding: 'utf-8',
-    env: { ...process.env, PYTHONPATH: path.join(ROOT, '.ci') },
-  });
+  const r = spawnSync(
+    'python3',
+    ['-P', '-m', 'rediacc_ci.deploy.migration_guard', 'scan', '--headers-only', DIR],
+    {
+      cwd: ROOT,
+      encoding: 'utf-8',
+      env: { ...process.env, PYTHONPATH: path.join(ROOT, '.ci') },
+    }
+  );
   if (r.error || r.status !== 0) {
     console.error(
-      `✗ the Python header reader failed (${r.error ? r.error.message : `exit ${String(r.status)}`}), so no requires: box was resolved.\n` +
-        `  run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.migration_guard scan ${DIR}\n${(r.stderr ?? '').trim()}`
+      `✗ the Python header reader failed (${r.error ? r.error.message : `exit ${String(r.status)}`}), so the two-parser header cross-check did not run.\n` +
+        `  run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.migration_guard scan --headers-only ${DIR}\n${(r.stderr ?? '').trim()}`
     );
     process.exit(1);
   }
@@ -479,21 +492,16 @@ function main(): void {
   let statements = 0;
   let headedRequires = 0;
   let headedOk = 0;
-  const boxLines: string[] = [];
+  const requiresLines: string[] = [];
   for (const file of files) {
     const text = fs.readFileSync(path.join(dir, file), 'utf-8');
     const header = parseHeader(text);
     for (const m of header.malformed) errors.push(`${DIR}/${file}: ${m}`);
     errors.push(...headerDrift(`${DIR}/${file}`, header, py[file]));
-    for (const r of py[file]?.requires ?? []) {
-      const ref = `${r.plan}#${r.selector}`;
-      if (r.state === 'missing')
-        errors.push(`${DIR}/${file}: requires ${ref}, which does not resolve: ${r.why}`);
-      else
-        boxLines.push(
-          `  ${file} requires ${ref} (${r.label}, sig ${r.sig}): ${r.state.toUpperCase()}${r.state === 'open' ? ' -- a deploy refuses it wherever it is still pending' : ''}`
-        );
-    }
+    for (const r of header.requires)
+      requiresLines.push(
+        `  ${file} requires ${r.plan}#${r.selector} (a deploy refuses it while pending and the box is open)`
+      );
     const found = destructiveFindings(text);
     if (found.length === 0) continue;
     destructiveFiles.add(file);
@@ -570,7 +578,7 @@ function main(): void {
   }
 
   const baselinedFiles = [...new Set(verdict.baselined.map((u) => u.file))];
-  for (const l of boxLines) console.log(l);
+  for (const l of requiresLines) console.log(l);
   console.log(`  baselined (pre-grammar, shrink-only): ${baselinedFiles.join(', ') || 'none'}`);
   if (errors.length > 0) {
     for (const e of errors) console.error(`✗ ${e}`);
@@ -580,7 +588,7 @@ function main(): void {
   console.log(
     `✓ destructive migrations: ${files.length} migration(s) scanned, ${statements} destructive statement(s) in ${destructiveFiles.size} file(s): ` +
       `${headedRequires} headed requires:, ${headedOk} headed destructive-ok:, ${baselinedFiles.length} baselined (${verdict.baselined.length} statement(s)), 0 new; ` +
-      `${boxLines.length} requires: box(es) resolved`
+      `${requiresLines.length} requires: header(s), box existence asserted by test_deploy_migration_guard.py`
   );
 }
 

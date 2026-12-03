@@ -295,6 +295,30 @@ def test_0095_names_the_k_m1_box() -> None:
     assert G.box_state(ROOT, head.requires[0]).label == "K-M1"
 
 
+def test_every_requires_box_on_the_real_tree_resolves() -> None:
+    """THE BOX-EXISTENCE HALF OF check:ci-destructive-migrations. A `requires:` naming a plan or box that does not resolve would read as an open prerequisite forever, so it is refused here, under check:ci-pytest (already a plan reader): the gate itself reads no plan, which keeps its traced input set scoped (a plan is a record, and a new record reader is a whole-tree gate the contract refuses)."""
+    rows = G.scan(ROOT, ROOT / "private/account/drizzle")
+    assert len(rows) >= 150
+    refs = [(name, r) for name, row in rows.items() for r in row["requires"]]
+    assert refs, "no migration carries a requires: header; 0095 must"
+    unresolved = [
+        "%s: %s#%s %s" % (n, r["plan"], r["selector"], r["why"])
+        for n, r in refs
+        if r["state"] == "missing"
+    ]
+    assert unresolved == []
+
+
+def test_every_requires_box_check_fires_on_a_missing_box(tmp_path: pathlib.Path) -> None:
+    """The control for the test above: the same scan over a migration naming a box its plan lacks reports it missing."""
+    root = _root(tmp_path, header="-- requires: PLAN-fx.md#deadbeef\n")
+    rows = G.scan(root, _drizzle(root))
+    assert rows["0002_guarded.sql"]["requires"][0]["state"] == "missing"
+    assert (
+        G.scan(root, _drizzle(root), boxes=False)["0002_guarded.sql"]["requires"][0]["state"] == ""
+    )
+
+
 def test_scan_cli_lists_every_migration() -> None:
     proc = subprocess.run(
         [

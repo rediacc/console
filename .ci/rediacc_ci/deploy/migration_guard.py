@@ -156,14 +156,18 @@ def migration_files(directory: pathlib.Path) -> list[pathlib.Path]:
     )
 
 
-def scan(root: pathlib.Path, directory: pathlib.Path) -> dict[str, dict]:
-    """{file name: {requires: [{plan, selector, state, sig, label, why}], destructive_ok, malformed}} for every migration in `directory`."""
+def scan(root: pathlib.Path, directory: pathlib.Path, *, boxes: bool = True) -> dict[str, dict]:
+    """{file name: {requires: [{plan, selector, state, sig, label, why}], destructive_ok, malformed}} for every migration in `directory`. `boxes=False` reads no plan (the gate's header cross-check, which must stay a scoped, non-record-reading gate) and leaves the box fields empty."""
     out: dict[str, dict] = {}
     for path in migration_files(directory):
         head = header_of(path.read_text(encoding="utf-8", errors="replace"))
         out[path.name] = {
             "requires": [
-                {"plan": r.plan, "selector": r.selector, **dataclasses.asdict(box_state(root, r))}
+                {
+                    "plan": r.plan,
+                    "selector": r.selector,
+                    **dataclasses.asdict(box_state(root, r) if boxes else BoxState("")),
+                }
                 for r in head.requires
             ],
             "destructive_ok": head.destructive_ok,
@@ -331,21 +335,23 @@ def judge(
 
 
 def main(argv: list[str]) -> int:
-    """`scan <migrations dir>`: the JSON `scan` returns, for the gate's cross-check."""
-    if len(argv) != 2 or argv[0] != "scan":
+    """`scan [--headers-only] <migrations dir>`: the JSON `scan` returns. The gate passes `--headers-only` for its two-parser cross-check; without it every `requires:` box is resolved (test_deploy_migration_guard asserts each one on the real tree does)."""
+    headers_only = "--headers-only" in argv
+    rest = [a for a in argv if a != "--headers-only"]
+    if len(rest) != 2 or rest[0] != "scan":
         print(
-            "usage: python3 -m rediacc_ci.deploy.migration_guard scan <migrations dir>",
+            "usage: python3 -m rediacc_ci.deploy.migration_guard scan [--headers-only] <migrations dir>",
             file=sys.stderr,
         )
         return 2
     root = paths.repo_root()
-    directory = pathlib.Path(argv[1])
+    directory = pathlib.Path(rest[1])
     if not directory.is_absolute():
         directory = root / directory
     if not directory.is_dir():
         print("x %s is not a directory" % directory, file=sys.stderr)
         return 1
-    print(json.dumps(scan(root, directory), sort_keys=True))
+    print(json.dumps(scan(root, directory, boxes=not headers_only), sort_keys=True))
     return 0
 
 
