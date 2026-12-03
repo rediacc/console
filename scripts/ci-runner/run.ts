@@ -3153,7 +3153,7 @@ async function selftest(): Promise<number> {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   }
-  // DT8: a lease's typecheck cache is seeded from the main checkout's, prefix rewritten, stamps left out, the main side untouched.
+  // DT8: a lease's typecheck cache is seeded from the main checkout's, prefixes rewritten in tsbuildinfo files and stamps alike, the main side untouched.
   {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ci-runner-lease-tscache-'));
     const live = path.join(dir, 'live');
@@ -3179,17 +3179,28 @@ async function selftest(): Promise<number> {
       const body = `{"packageJsons":["${prefixLive}/node_modules/a/package.json"]}`;
       // tree-write: safe under the mkdtemp dir passed to cacheDirFor as the cache root, never the tree
       fs.writeFileSync(path.join(src, 'p.tsbuildinfo'), body);
+      const stampBody = JSON.stringify({
+        v: 1,
+        args: ['--tsBuildInfoFile', path.join(src, 'p.tsbuildinfo')],
+        files: { [path.join(live, 'a.ts')]: null },
+      });
       // tree-write: safe under the mkdtemp dir passed to cacheDirFor as the cache root, never the tree
-      fs.writeFileSync(path.join(src, 'p.stamp.json'), '{}');
-      seedTypecheckCache(lease, live, dir);
+      fs.writeFileSync(path.join(src, 'p.stamp.json'), stampBody);
+      const note = seedTypecheckCache(lease, live, dir);
       const got = fs.readFileSync(path.join(cacheDirFor(lease, dir), 'p.tsbuildinfo'), 'utf8');
       require_(
         got === body.split(prefixLive).join(prefixLease) && prefixLive !== prefixLease,
         "the seeded tsbuildinfo must name the lease's files, not the main checkout's"
       );
+      const seededStamp = JSON.parse(
+        fs.readFileSync(path.join(cacheDirFor(lease, dir), 'p.stamp.json'), 'utf8')
+      ) as { args: string[]; files: Record<string, null> };
       require_(
-        !fs.existsSync(path.join(cacheDirFor(lease, dir), 'p.stamp.json')),
-        "a stamp holds the other tree's mtimes and must not be seeded"
+        seededStamp.args[1] === path.join(cacheDirFor(lease, dir), 'p.tsbuildinfo') &&
+          path.join(lease, 'a.ts') in seededStamp.files &&
+          !(path.join(live, 'a.ts') in seededStamp.files) &&
+          note.includes('1 stamp(s)'),
+        "a seeded stamp must name the lease's cache file and the lease's inputs, so its sha1 fallback judges the lease's own files"
       );
       require_(
         fs.readFileSync(path.join(src, 'p.tsbuildinfo'), 'utf8') === body,
