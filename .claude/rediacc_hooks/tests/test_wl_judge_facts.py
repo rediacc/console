@@ -673,6 +673,20 @@ def test_all_27_remaining_lines_reach_the_prompt_each_cut_to_160(judge):
     assert "x" * 100 in prompt
 
 
+def test_the_remaining_section_has_a_total_cap_and_counts_the_rest():
+    """Review e4873bfe.1: every line still reaches the judge up to the cap, and past it the rest are counted, never dropped silently."""
+    lines = ["- [ ] (deadbeef) #%08x %s" % (0xA0000000 + n, "x" * 300) for n in range(300)]
+    text = J.remaining_section(lines)
+    assert len(text) <= J.REMAINING_TOTAL_CAP + 120
+    shown = text.count("- [ ] (deadbeef)")
+    assert shown >= 190
+    assert "(+%d more tracked line(s) not shown" % (300 - shown) in text
+    # CONTROL: 27 lines sit far under the cap and come through whole, with no count line.
+    short = J.remaining_section(lines[:27])
+    assert short.count("- [ ] (deadbeef)") == 27
+    assert "more tracked line" not in short
+
+
 @pytest.mark.usefixtures("tmpdir_root")
 def test_a_short_remaining_list_is_unchanged(judge):
     judge.answer(dict(STOP))
@@ -743,7 +757,34 @@ def test_an_order_that_is_not_a_question_or_no_parked_item_is_unchanged():
     assert J.settle_away_ask(dict(ASK_ORDER), away_facts([])) == ASK_ORDER
 
 
-def test_the_stop_hook_reads_the_away_flag_and_queues_the_verdict():
+def test_an_unnamed_ask_about_a_fresh_decision_keeps_the_order():
+    """Review 8064910f.1: an ask that names no parked item and does not speak of the parked set may be a fresh decision no `[?]` carries, so it is not read against the unrelated parked items."""
+    fresh = dict(ASK_ORDER, next_action="Use AskUserQuestion to choose the new ring size")
+    assert J.settle_away_ask(dict(fresh), away_facts([PARKED_DEFAULT])) == fresh
+    # CONTROL: an unnamed ask about the parked set reads against every parked item, which here all carry a DEFAULT.
+    about = dict(ASK_ORDER, next_action="Use AskUserQuestion about the parked decisions")
+    assert J.settle_away_ask(dict(about), away_facts([PARKED_DEFAULT]))["verdict"] == "stop"
+
+
+def test_the_stop_hook_reads_the_away_flag_and_queues_the_verdict(tmp_path, monkeypatch):
+    """Review 8064910f.2: the reader and the queue, driven rather than grepped. The flag file the `/awk` command writes is read as `away`; the settled verdict is queued under `judge-away-ask`."""
+    flag = tmp_path / "away.json"
+    monkeypatch.setenv("WL_AWAY_STATE", str(flag))
+    assert CK._away_since(str(tmp_path / "transcript.jsonl")) is None
+    flag.write_text(json.dumps({"since": AWAY_SINCE, "note": ""}), encoding="utf-8")
+    assert CK._away_since(str(tmp_path / "transcript.jsonl")) == AWAY_SINCE
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(tmp_path / "store"))
+    settled = J.settle_away_ask(dict(ASK_ORDER), away_facts([PARKED_DEFAULT]))
+    state_doc: dict = {}
+    CK.queue_judge_settled(tmp_path / "wl.md", ME, state_doc, settled)
+    assert [e["key"] for e in CK._outq(state_doc)["items"]] == ["judge-away-ask"]
+    assert CK._outq(state_doc)["items"][0]["text"] == settled["away_ask"]
+    # CONTROL: an order the operator's presence leaves alone queues nothing.
+    present = J.settle_away_ask(dict(ASK_ORDER), away_facts([PARKED_DEFAULT], away=None))
+    empty: dict = {}
+    CK.queue_judge_settled(tmp_path / "wl.md", ME, empty, present)
+    assert CK._outq(empty)["items"] == []
+    # The stop segment hands both through: the facts take the reader, the queue takes the verdict.
     body = inspect.getsource(CK._stop_judge)
     assert "away=_away_since(" in body
-    assert "judge-away-ask" in body
+    assert "queue_judge_settled(worklist, session_id, state_doc, verdict)" in body

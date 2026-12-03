@@ -344,8 +344,44 @@ def test_a_changed_blocker_resets_the_blocked_repeat():
     assert got["verdict"] == "continue"
 
 
-def test_the_stop_hook_banks_the_blocked_ask_and_queues_the_reraise():
+def test_the_stop_hook_banks_the_blocked_ask_and_queues_the_reraise(tmp_path, monkeypatch):
+    """Review 5be72e80.2: the banking and the queue, driven rather than grepped. An answered stop banks the blocked-ask signature the next stop's facts read back; an unanswered one keeps the old one; a settled reraise is queued under `judge-finished-reraise`."""
+    by_id = {r["id"]: r for r in (BLOCKER, BLOCKED)}
+    first = J.settle_finished_reraise(
+        order("Start W2.6 now"), reraise_facts([BLOCKED], by_id=by_id, worktrees={})
+    )
+    state_doc: dict = {}
+    CK.bank_judge_answer(state_doc, first, None)
+    assert state_doc["judge_blocked_ask"] == first["blocked_ask"]
+    CK.bank_judge_answer(state_doc, None, "judge timed out after 240s")
+    assert state_doc["judge_blocked_ask"] == first["blocked_ask"]
+    again = J.settle_finished_reraise(
+        order("Start W2.6 now"),
+        reraise_facts([BLOCKED], by_id=by_id, prior=state_doc["judge_blocked_ask"], worktrees={}),
+    )
+    assert again["verdict"] == "stop"
+    monkeypatch.setenv("WORKLIST_STORE_DIR", str(tmp_path / "store"))
+    CK.queue_judge_settled(tmp_path / "wl.md", ME, state_doc, again)
+    items = CK._outq(state_doc)["items"]
+    assert [e["key"] for e in items] == ["judge-finished-reraise"]
+    assert items[0]["text"] == again["finished_reraise"]
+    # CONTROL: an answered stop that names no blocked item clears the bank.
+    CK.bank_judge_answer(state_doc, {"verdict": "stop"}, None)
+    assert state_doc["judge_blocked_ask"] == ""
+    # The stop segment hands both through.
     body = inspect.getsource(CK._stop_judge)
     assert "prior_blocked_ask=state_doc.get" in body
-    assert 'state_doc["judge_blocked_ask"]' in body
-    assert "judge-finished-reraise" in body
+    assert "bank_judge_answer(state_doc, verdict, err)" in body
+
+
+def test_a_generic_box_id_of_another_plan_does_not_name_a_finished_item():
+    """Review 5be72e80.1: `V2` or `W2.3` is not unique across plans, so an order naming another plan's box is not read as the finished item's."""
+    two = reraise_facts([W_ITEM, OPEN_ITEM])
+    other = J.settle_finished_reraise(order("Start W2.3 of PLAN-pricing-coupons.md"), two)
+    assert other["verdict"] == "continue"
+    # CONTROLS: the bare box id, the item's own plan, and its 8-hex sig still name it.
+    assert J.settle_finished_reraise(order("Redo W2.3 now"), two)["verdict"] == "stop"
+    mine = reraise_facts([dict(W_ITEM, text="W2.3 ee3be061 hash contract, PLAN-hash.md")])
+    assert J.settle_finished_reraise(order("Redo W2.3 of PLAN-hash.md"), mine)["verdict"] == "stop"
+    sig = J.settle_finished_reraise(order("Redo ee3be061 of PLAN-pricing-coupons.md"), two)
+    assert sig["verdict"] == "stop"

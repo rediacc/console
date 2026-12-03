@@ -1519,6 +1519,27 @@ def judge_flags(verdict, reggate=""):
     }
 
 
+def bank_judge_answer(state_doc, verdict, err):
+    """Bank what the next stop's judge reads from this one: the signature of a continue that named only blocked items (wl_judge.settle_finished_reraise, `blocked_ask`), cleared by an answered stop that names none. A judge that did not answer (`err`) changes nothing."""
+    if err is None:
+        state_doc["judge_blocked_ask"] = (verdict or {}).get("blocked_ask") or ""
+
+
+# The continues the judge's settle rules read as stop, each reported under its own key and never blocked on: a content-free continue (wl_judge.settle_contentless, R20261110.7), a continue for work finished in a lease or still blocked on the same blocker (settle_finished_reraise, R20261117.3), and a question ordered while the operator is away over parked items that all carry a DEFAULT (settle_away_ask, R20261125.5).
+JUDGE_SETTLED_KEYS = (
+    ("contentless", "judge-contentless"),
+    ("finished_reraise", "judge-finished-reraise"),
+    ("away_ask", "judge-away-ask"),
+)
+
+
+def queue_judge_settled(worklist, session_id, state_doc, verdict):
+    """Queue each settled continue of `verdict` (JUDGE_SETTLED_KEYS) as a priority-2 report section."""
+    for field, key in JUDGE_SETTLED_KEYS:
+        if verdict.get(field):
+            outq_add(worklist, session_id, state_doc, key, str(verdict[field]), 2)
+
+
 def outq_drain(worklist, session_id, state_doc, n, rng=None, only=None):
     """(texts, remaining): up to n entries, TIER ORDER preserved, same-tier choice randomized.
 
@@ -3667,6 +3688,7 @@ def _judge_facts(
     item_workers  {item id: [{id, current, type, kind, title}]}: every worker each item was leased to (the store's `lease_workers`, then `worker`), with the agent type and title of its newest report-index row (`reports`, wl_report.read_index) and `kind` "Plan", "read-only" or "writer" by type (`read_only`, wl_roster.read_only_types); the queue and lead placeholders are left out.
     finished_in_lease  {item id: [{lease, worker, current, commits, dirty, hold}]} (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.2, D3): each worker of the item whose lease tree `agent-<worker>` sits in the unlanded-lease survey cache (`worktrees`, state_doc["worktrees"], which worktree_check rewrote earlier in this stop) with unlanded commits. The survey caches only finished leases (a held tree is skipped before its entry is written), so the work is committed and waits only to land. `commits` is {repo: [sha]}; `hold` is what keeps the landing waiting right now (`_lease_hold`), None when nothing does. `hold` is read once and only when some item has such a lease; a caller may pass it.
     box_tokens    {item id: [token]}: the box tokens (`W2.6`) each remaining item's base text names; `wl_judge.settle_finished_reraise` (R20261117.3) matches an order against them.
+    plan_refs     {item id: [plan slug]}: the plans each remaining item's base text names; a box token names the item only when the order names no other plan (review 5be72e80.1).
     away          the stamp (`since`) of the operator's away flag while it stands (`away`, wl_away.away), else None; `parked` is {item id: has DEFAULT} for every `[?]` among the remaining records. `wl_judge.settle_away_ask` (R20261125.5) reads both.
     prior_blocked_ask  the signature of the previous stop's continue that named only blocked items (`prior_blocked_ask`), or None.
     blocked       {item id: [{blocker, state, text, note}]} (R20261117.2): each still-open BLOCKED_BY blocker of a remaining item, `[>]` included (wl_leasehelp.waiting_on over `by_id`, every folded record; the remaining records alone when None), with the blocker's state and brief text and the note that introduced the token (`blocked_note`, "" while the fold does not keep it).
@@ -3741,6 +3763,11 @@ def _judge_facts(
         "item_workers": workers,
         "finished_in_lease": _finished_in_lease(recs, worktrees, root, hold),
         "blocked": _blocked_facts(recs, by_id),
+        "plan_refs": {
+            str(r.get("id")): wl_judge.plan_refs(r.get("basetext") or r.get("text"))
+            for r in recs
+            if r.get("id")
+        },
         "box_tokens": {
             str(r.get("id")): wl_judge.box_tokens(r.get("basetext") or r.get("text"))
             for r in recs
@@ -8852,9 +8879,7 @@ def _stop_judge(ns):
             )
             # The judge call's own facts (R20261202.9) ride this stop's blocklog and timing rows.
             _STOPTIME["judge_call"] = wl_judge.last_call()
-            # The signature of a continue that named only blocked items (wl_judge.settle_finished_reraise): the next stop reads the same ask against it. A judged stop that names none clears it.
-            if err is None:
-                state_doc["judge_blocked_ask"] = verdict.get("blocked_ask") or ""
+            bank_judge_answer(state_doc, verdict, err)
         # The judge's own readers have run: a failure they recorded is named in this stop, not the next.
         if READ_FAILURES:
             name_read_failures(worklist, session_id, state_doc)
@@ -8878,24 +8903,7 @@ def _stop_judge(ns):
         # A continue the effort level reads as stop (wl_judge.settle_by_effort) rides its report key's own threshold instead of the block.
         for _ekey, _etext in verdict.get("effort_advised") or []:
             outq_add(worklist, session_id, state_doc, _ekey, _etext, 2)
-        # A content-free continue read as stop (wl_judge.settle_contentless, R20261110.7) is reported, never blocked on.
-        if verdict.get("contentless"):
-            outq_add(
-                worklist, session_id, state_doc, "judge-contentless", str(verdict["contentless"]), 2
-            )
-        # A continue for work finished in a lease or still blocked on the same blocker (wl_judge.settle_finished_reraise, R20261117.3) is read as stop and reported, never blocked on.
-        if verdict.get("finished_reraise"):
-            outq_add(
-                worklist,
-                session_id,
-                state_doc,
-                "judge-finished-reraise",
-                str(verdict["finished_reraise"]),
-                2,
-            )
-        # A question ordered while the operator is away over parked items that all carry a DEFAULT (wl_judge.settle_away_ask, R20261125.5) is read as stop and reported, never blocked on.
-        if verdict.get("away_ask"):
-            outq_add(worklist, session_id, state_doc, "judge-away-ask", str(verdict["away_ask"]), 2)
+        queue_judge_settled(worklist, session_id, state_doc, verdict)
         # A continue that only demands a status table (wl_judge.settle_status_demand, agent/plans/PLAN-stop-hook-store-status.md D5) is read as stop and reported, never blocked on: the hook renders the table from the store.
         if verdict.get("status_demand"):
             outq_add(

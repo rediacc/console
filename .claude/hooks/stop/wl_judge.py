@@ -1001,8 +1001,7 @@ def run_judge(
     extra = (extra or "") + ground_extra + sweep_extra + proof_extra + brave_extra
     prompt = M.JUDGE_PROMPT % {
         "streak": streak,
-        "remaining": "\n".join("  " + r[:REMAINING_LINE_CAP] for r in remaining_lines)
-        or "  (none tracked)",
+        "remaining": remaining_section(remaining_lines) or "  (none tracked)",
         "leases": leases,
         "loop": loop_desc,
         "message": (message or "(the session produced no text)")[-6000:],
@@ -1421,6 +1420,26 @@ def settle_closed_reraise(out, closed_ids):
 
 # Every remaining line reaches the judge (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.4), each cut to this many characters: the first twenty alone hid the later items, and an order naming one of them read as naming nothing tracked.
 REMAINING_LINE_CAP = 160
+# The whole section's bound (review e4873bfe.1): with no total cap the prompt grew with every open item. 32,000 characters is 200 full lines, far above the 27 a busy stop measured, and the lines past it are counted, never dropped silently.
+REMAINING_TOTAL_CAP = 32000
+
+
+def remaining_section(remaining_lines, cap=REMAINING_TOTAL_CAP):
+    """The prompt's remaining-items lines: each cut to REMAINING_LINE_CAP characters, in order, until the next one would pass `cap` characters, then one line counting the rest."""
+    out: list[str] = []
+    used = 0
+    lines = list(remaining_lines or ())
+    for i, r in enumerate(lines):
+        line = "  " + str(r)[:REMAINING_LINE_CAP]
+        if used + len(line) + 1 > cap:
+            out.append(
+                "  (+%d more tracked line(s) not shown: the section stops at %d characters)"
+                % (len(lines) - i, cap)
+            )
+            break
+        out.append(line)
+        used += len(line) + 1
+    return "\n".join(out)
 
 
 # ---- AN ORDER FOR WORK THAT CANNOT MOVE (agent/plans/PLAN-stop-hook-retro-20261117.md R20261117.3) ---------------------
@@ -1439,15 +1458,37 @@ def box_tokens(text):
     return seen
 
 
-def _named_items(action, box_tokens_by_id):
-    """The item ids `action` names: `#<id>`, the bare id, or a box token from the item's base text (`box_tokens_by_id`: {item id: [token]})."""
+# A plan file an order or an item names (`PLAN-<slug>.md`, `PLAN-<slug>`), compared by slug.
+_PLAN_REF = re.compile(r"\bPLAN-([A-Za-z0-9][\w.-]*?)(?:\.md)?(?![\w.-])")
+
+
+def plan_refs(text):
+    """The plan slugs a text names (`PLAN-<slug>.md` or `PLAN-<slug>`), in order of appearance, without repeats."""
+    seen: list[str] = []
+    for slug in _PLAN_REF.findall(str(text or "")):
+        if slug not in seen:
+            seen.append(slug)
+    return seen
+
+
+def _named_items(action, box_tokens_by_id, plan_refs_by_id=None):
+    """The item ids `action` names: `#<id>`, the bare id, or a box token from the item's base text (`box_tokens_by_id`: {item id: [token]}).
+
+    A box id such as `V2` or `CI1` is not unique across plans, so a token match alone does not name an item when the order names a plan the item does not (`plan_refs_by_id`: {item id: [plan slug]}): "start V2 of PLAN-other.md" is not the finished V2 of another plan (review 5be72e80.1). An id or an 8-hex sig names the item whatever plan the order names."""
     named = set()
     action_tokens = set(_BOX_TOKEN.findall(action))
+    action_plans = set(plan_refs(action))
     for raw_id, toks in (box_tokens_by_id or {}).items():
         iid = str(raw_id)
-        if re.search(r"(?<![0-9a-f])%s(?![0-9a-f])" % re.escape(iid), action) or (
-            action_tokens & set(toks)
-        ):
+        if re.search(r"(?<![0-9a-f])%s(?![0-9a-f])" % re.escape(iid), action):
+            named.add(iid)
+            continue
+        hits = action_tokens & set(toks)
+        if not hits:
+            continue
+        strong = any(re.fullmatch(r"[0-9a-f]{8}", t) for t in hits)
+        mine = set((plan_refs_by_id or {}).get(raw_id) or ())
+        if strong or not action_plans or action_plans & mine:
             named.add(iid)
     return named
 
@@ -1459,7 +1500,9 @@ def settle_finished_reraise(out, facts):
     if out.get("verdict") != "continue":
         return out
     facts = facts or {}
-    named = _named_items(str(out.get("next_action") or ""), facts.get("box_tokens"))
+    named = _named_items(
+        str(out.get("next_action") or ""), facts.get("box_tokens"), facts.get("plan_refs")
+    )
     if not named:
         return out
     finished = set(facts.get("finished_in_lease") or {})
@@ -1712,10 +1755,12 @@ def sanitize_next_action(out, receipt_run=None):
 # ---- A QUESTION ORDERED WHILE THE OPERATOR IS AWAY (agent/plans/PLAN-stop-hook-retro-20261125.md R20261125.5) --------
 # On 2026-11-25 (22:40:06Z) the judge ordered an AskUserQuestion for #fe286806 while the operator was marked away, and the pre-ask guard refused it. A `[?]` with a DEFAULT executes when its window closes, so there is nothing to ask.
 _ASK_ORDER = re.compile(r"\bAskUserQuestion\b|/ask\b", re.IGNORECASE)
+# An ask that names no parked item by id is about the parked set only when it says so ("the parked decisions", "the [?] items", "the deferrals"); any other unnamed ask may be a fresh decision no `[?]` carries yet, and is left alone (review 8064910f.1).
+_PARKED_SET = re.compile(r"\bparked\b|\[\?\]|\bdeferr(?:al|ed)s?\b", re.IGNORECASE)
 
 
 def settle_away_ask(out, facts):
-    """`out` with a `continue` whose order demands AskUserQuestion read as `stop` (text kept as `away_ask`, queued by wl_checks under `judge-away-ask`) while the operator is away (`facts["away"]`, wl_away.away) and every parked item it names (every parked item when it names none) is a `[?]` with a DEFAULT (`facts["parked"]`: {item id: has DEFAULT}). A parked item without a DEFAULT, no parked item, or an operator who is present leaves the order alone."""
+    """`out` with a `continue` whose order demands AskUserQuestion read as `stop` (text kept as `away_ask`, queued by wl_checks under `judge-away-ask`) while the operator is away (`facts["away"]`, wl_away.away) and every parked item it names (every parked item when it names none but speaks of the parked set, `_PARKED_SET`) is a `[?]` with a DEFAULT (`facts["parked"]`: {item id: has DEFAULT}). A parked item without a DEFAULT, no parked item, or an operator who is present leaves the order alone."""
     if out.get("verdict") != "continue":
         return out
     facts = facts or {}
@@ -1726,6 +1771,8 @@ def settle_away_ask(out, facts):
     named = [
         i for i in parked if re.search(r"(?<![0-9a-f])%s(?![0-9a-f])" % re.escape(str(i)), action)
     ]
+    if not named and not _PARKED_SET.search(action):
+        return out
     targets = named or list(parked)
     if not targets or not all(parked[i] for i in targets):
         return out
