@@ -1675,6 +1675,8 @@ def test_an_account_run_on_an_ancestor_deploy_records_a_row_verify_accepts(bed: 
     assert out.row["deploy"]["inputs"] == record["inputs"]
     assert out.log_path is not None
     assert "admitted (ancestor)" in out.log_path.read_text(encoding="utf-8")
+    code, lines = LP.verify(bed.root, PLAN_REL)
+    assert code == 0, lines
 
 
 # ------------------------------------------------------------------ --ledger-root (PLAN-proof-tree PT8, D5)
@@ -1805,6 +1807,23 @@ def test_a_ledger_root_that_is_not_a_checkout_refuses_before_running(
             ledger_root=tmp_path / "nowhere",
         )
     assert bed.fake.calls == []
+
+
+def test_a_ledger_root_inside_a_checkout_but_not_its_top_refuses(bed: Bed) -> None:
+    """Review d47af3ab.2: `rev-parse --show-toplevel` answers for any directory inside a checkout, so a subdirectory would take the row into `<subdir>/agent/ledgers`. THE CONTROL is the main checkout itself, which the record test above admits."""
+    proof = _proof_tree(bed)
+    sub = bed.root / "packages"
+    sub.mkdir(exist_ok=True)
+    assert LP.ledger_root_refusal(proof, bed.root) is None, "the control: the top admits"
+    why = LP.ledger_root_refusal(proof, sub)
+    assert why is not None
+    assert "not the top of its checkout" in why, why
+    with pytest.raises(LP.RequestError, match="not the top of its checkout"):
+        LP.record(
+            proof, bed.request("cli-bench"), write=True, world=bed.lp_world(), ledger_root=sub
+        )
+    assert bed.fake.calls == []
+    assert not (sub / "agent").exists()
 
 
 def _lease_of(bed: Bed) -> pathlib.Path:

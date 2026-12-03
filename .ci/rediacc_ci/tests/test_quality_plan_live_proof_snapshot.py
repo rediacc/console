@@ -94,7 +94,13 @@ def repo(tmp_path: pathlib.Path) -> Repo:
 
 
 def judge(
-    gate: Any, repo: Repo, row: dict[str, Any], tick: str, *, level: str = "plan"
+    gate: Any,
+    repo: Repo,
+    row: dict[str, Any],
+    tick: str,
+    *,
+    level: str = "plan",
+    inputs_at: Any = None,
 ) -> tuple[list[str], list[str]]:
     """(problems, advisories) of one row judged at `tick`, the oracles wired as `_transition_oracles` wires them (`served_commits`). Two controls: `level` "box" reads the box's own trailer commits only (the rule before the lead's plan-level ruling), and "none" finds no trailer commit, so the digest rule alone judges."""
     trailers = gate.trailer_commits(repo.root, repo.base)
@@ -118,7 +124,8 @@ def judge(
         validate=lambda _r: [],
         successor_of=lambda _s: None,
         ancestor_fn=ancestor,
-        inputs_at=lambda c, n: S.inputs(repo.root, _git(repo.root, "rev-parse", c + "^{tree}"), n),
+        inputs_at=inputs_at
+        or (lambda c, n: S.inputs(repo.root, _git(repo.root, "rev-parse", c + "^{tree}"), n)),
         box_commits=box_commits,
         stale_by=lambda old, new, n: gate.surface_commits(repo.root, old, new, n),
         advise=notes.append,
@@ -153,6 +160,22 @@ def test_a_row_containing_every_box_commit_is_admitted_with_stale_by(gate: Any, 
     assert "lp-fixture" in notes[0]
     assert SIG in notes[0]
     assert served[:12] not in notes[0], "the note counts drift, it does not name the box's commits"
+
+
+def test_an_unreadable_tick_digest_is_refused_even_under_the_snapshot_rule(
+    gate: Any, repo: Repo
+) -> None:
+    """Review d47af3ab.1: a digest the gate cannot read at the tick is unchecked, never admitted as `STALE-BY ?`. THE CONTROL is the admitted row above: the same shape with a readable digest has no problem."""
+    _commit(repo.root, {CLI: "a\n"}, "the box's code", SIG)
+    head = _commit(repo.root, {"README.md": "snapshot\n"}, "snapshot tip", None)
+    tick = _commit(repo.root, {"README.md": "tick\n"}, "tick", None)
+    row = repo.row(head)
+    assert judge(gate, repo, row, tick) == ([], []), "the control: a readable digest admits"
+    problems, notes = judge(gate, repo, row, tick, inputs_at=lambda _c, _n: None)
+    assert len(problems) == 1, problems
+    assert "cannot be read" in problems[0], problems
+    assert tick[:12] in problems[0]
+    assert notes == [], "an unchecked digest is a problem, not a STALE-BY advisory"
 
 
 def test_control_the_digest_rule_alone_refuses_the_admitted_row(gate: Any, repo: Repo) -> None:

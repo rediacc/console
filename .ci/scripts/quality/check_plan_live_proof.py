@@ -633,7 +633,13 @@ def judge_row(
     if not (isinstance(names, list) and names):
         return problems
     at_tick = inputs_at(commit, names)
-    if at_tick is not None and at_tick == row.get("inputs"):
+    if at_tick is None:
+        problems.append(
+            "the inputs digest at the ticking commit %s cannot be read, so the row's surfaces "
+            "are unchecked: fix the surface read and run the gate again" % commit[:12]
+        )
+        return problems
+    if at_tick == row.get("inputs"):
         return problems
     if not served:
         problems.append(
@@ -641,7 +647,7 @@ def judge_row(
             "code changed after the proof" % commit[:12]
         )
         return problems
-    n = stale_by(mapped, commit, names) if at_tick is not None else None
+    n = stale_by(mapped, commit, names)
     count = "?" if n is None else str(n)
     advise(
         "%s %s %s %s box %s: the %s inputs digest at the ticking commit %s differs from the "
