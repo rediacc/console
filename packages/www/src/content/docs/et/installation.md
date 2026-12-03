@@ -1,8 +1,6 @@
 ---
-sourceHash: "dee69e89a962aa32"
-sourceCommit: "9900c15aaef286077bf72464af2a52f248a555c5"
 title: "Installimine"
-description: "Installige Rediacci CLI Linuxi, macOS-i või Windowsi."
+description: "Paigalda, uuenda ja pööra tagasi rdc CLI Linuxis, macOS-is ja Windowsis."
 category: "Guides"
 tags:
   - getting-started
@@ -10,41 +8,37 @@ tags:
 subcategory: setup
 order: 1
 language: et
+sourceHash: "eb7deb7b51ab8f8d"
+sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
 ---
 
 # Installimine
 
-Installige `rdc` CLI oma tööjaamas. See on ainus tööriist, mille peate käsitsi installima -- kõik muu hallatakse automaatselt, kui seadistate kaugmasinaid.
+`rdc` on ainus tööriist, mis paigaldatakse käsitsi, ja see töötab töökohas. Serveripoolse binaarfaili `renet` laadib üles `rdc machine setup`. Vali allpool üks paigaldusviis ja kontrolli seejärel käsuga `rdc --version`.
 
-## Kiirintall
+## Paigaldusskript
 
-### Linux ja macOS
+Linux ja macOS:
 
 ```bash
 curl -fsSL https://www.rediacc.com/install.sh | bash
 ```
 
-See laadib `rdc` binaari alla asukohta `$HOME/.local/bin/`. Veenduge, et see kataloog oleks teie PATH-is:
+Binaarfail maandub kausta `$HOME/.local/bin`. Lisa see kataloog kestaprofiilis `PATH`-i, kui see puudub.
 
-```bash
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Lisage see rida oma shelli profiili (`~/.bashrc`, `~/.zshrc` jne), et muuta see püsivaks.
-
-### Windows
-
-Käivitage PowerShellis:
+Windows PowerShell:
 
 ```powershell
 irm https://www.rediacc.com/install.ps1 | iex
 ```
 
-See laadib `rdc.exe` alla asukohta `%LOCALAPPDATA%\rediacc\bin\`. Installer küsib, kas lisada see PATH-i, kui vajalik.
+Binaarfail maandub kausta `%LOCALAPPDATA%\rediacc\bin` ja paigaldaja pakub selle `PATH`-i lisamist.
 
-## Paketihaldid
+## Paketihaldurid
 
-### APT (Debian / Ubuntu)
+Kõik hoidlad asuvad aadressil `releases.rediacc.com/<format>/<channel>/`. Asenda `stable` sõnaga `edge`, et saada edge'i kanal.
+
+**APT (Debian, Ubuntu)**
 
 ```bash
 curl -fsSL https://releases.rediacc.com/apt/stable/gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/rediacc.gpg
@@ -52,16 +46,14 @@ echo "deb [signed-by=/usr/share/keyrings/rediacc.gpg] https://releases.rediacc.c
 sudo apt-get update && sudo apt-get install rediacc-cli
 ```
 
-### DNF (Fedora / RHEL-ühilduv)
+**DNF (Fedora, RHEL-ühilduv)**
 
 ```bash
 sudo curl -fsSL https://releases.rediacc.com/rpm/stable/rediacc.repo -o /etc/yum.repos.d/rediacc.repo
 sudo dnf install rediacc-cli
 ```
 
-Oracle Linux, AlmaLinux ja Rocky Linux kasutavad kõik sama DNF protsessi; mis tahes RHEL-ühilduv distributsioon koos `dnf`-iga saab ülaltoodud hoidla tõmmata. Märkus: **Oracle Linux 10 on ainus RHEL-perekonna distributsioon, mis on Rediacci serveri sihtmärgina ametlikult toetatud** (vaadake [Nõuded](/et/docs/requirements)). Rocky/Alma 10-l puudub renet andmetasandi jaoks vajalik btrfs-tuuma moodul, kuigi `rdc` CLI installub neile hästi.
-
-### Zypper (openSUSE Leap)
+**Zypper (openSUSE Leap 16.0+)**
 
 ```bash
 sudo zypper addrepo https://releases.rediacc.com/rpm/stable/rediacc.repo
@@ -69,160 +61,70 @@ sudo zypper --gpg-auto-import-keys refresh
 sudo zypper install rediacc-cli
 ```
 
-Testitud openSUSE Leap 16.0+ versiooniga.
-
-### APK (Alpine Linux)
+**APK (Alpine)**
 
 ```bash
 echo "https://releases.rediacc.com/apk/stable" | sudo tee -a /etc/apk/repositories
-sudo apk update
-sudo apk add --allow-untrusted rediacc-cli
+sudo apk update && sudo apk add --allow-untrusted rediacc-cli
 ```
 
-Märkus: `gcompat` pakett (glibc ühilduvuskiht) installitakse automaatselt sõltuvusena.
-
-### Pacman (Arch Linux)
+**Pacman (Arch)**
 
 ```bash
 echo "[rediacc]
 SigLevel = Optional TrustAll
 Server = https://releases.rediacc.com/archlinux/stable/\$arch" | sudo tee -a /etc/pacman.conf
-
 sudo pacman -Sy rediacc-cli
 ```
 
-### npm (Node.js)
+**npm** vajab Node.js 24.15 või uuemat:
 
 ```bash
 npm install -g https://releases.rediacc.com/npm/stable/rediacc-cli-latest.tgz
 ```
 
-Nõuab Node.js 22 või uuema versiooni. Konkreetse versiooni installimiseks:
-
-```bash
-npm install -g https://releases.rediacc.com/npm/stable/rediacc-cli-0.8.5.tgz
-```
+Need paketihaldurid paigaldavad ainult CLI. Serveri operatsioonisüsteemid on loetletud lehel [Nõuded](/et/docs/requirements); Rocky ja Alma 10 käitavad CLI-d, kuid mitte serveritena.
 
 ## Docker
 
-Tõmmake ja käivitage CLI konteinerina:
-
 ```bash
-docker pull ghcr.io/rediacc/rdc:stable
-
 docker run --rm ghcr.io/rediacc/rdc:stable --version
-```
-
-Looge alias mugavuse huvides:
-
-```bash
 alias rdc='docker run --rm -it -v $(pwd):/workspace ghcr.io/rediacc/rdc:stable'
 ```
 
-Saadaolevad Docker sildid:
+Sildid: `:stable` (ka `:latest`), `:edge` ja `:<version>` muutumatu kinnituse jaoks.
 
-| Silt | Kirjeldus |
-|-----|-------------|
-| `:stable` | Viimane stabiilne väljalase (soovitatav) |
-| `:edge` | Viimane edge väljalase |
-| `:0.8.4` | Fikseeritud versioon (muutumatu) |
-| `:latest` | `:stable` alias |
+## Uuendamine ja tagasipööramine
 
-## Installimise kontrollimine
+| Ülesanne | Käsk |
+|------|---------|
+| Uuenda | `rdc update` |
+| Kontrolli paigaldamata | `rdc update --check-only` |
+| Näita versiooni, kanalit ja olekut | `rdc update --status` |
+| Naase eelmisele versioonile | `rdc update --rollback` |
 
-```bash
-rdc --version
-```
+## Väljalaskekanalid
 
-## Uuendamine
+`stable` saab väljalaske seitsme päeva pärast kanalil `edge`; `edge` saab iga liitmise harusse main. Eelvaateversioonid kasutavad kanalit `pr-N`. Kanal kehtib võrdselt paigaldusskriptidele, paketihoidlatele, Dockeri siltidele ja käsule `rdc update`. Kompromisside kohta vaata [Väljalaskekanalid](/et/docs/release-channels).
 
-Uuendage uusimale versioonile:
+Paigaldusskriptid kasutavad vaikimisi kanalit `edge` või olemasolevas konfiguratsioonis juba salvestatud kanalit. Vali teine kanal, seades muutuja skripti käivitavas kestas:
 
 ```bash
-rdc update
+curl -fsSL https://www.rediacc.com/install.sh | REDIACC_CHANNEL=stable bash
+rdc update --channel stable
 ```
 
-Kontrollige uuendusi ilma installimiseta:
+Pull-requesti eelvaatesaidilt paigaldatud CLI seadistatakse selle eelvaate jaoks automaatselt: uuendused ja kontokäsud järgivad kanalit `pr-N` ja serverit.
 
-```bash
-rdc update --check-only
-```
+## Kaugbinaarfaili uuendused
 
-Vaadake praegust uuenduse olekut:
+Käsud, mis muudavad masinat, näiteks juurutused, varukoopiad ja `rdc machine setup`, paigaldavad sinna esmalt sobiva `renet`. Kui binaarfail muutub, taaskäivitub marsruutimisserver ühe kuni kahe sekundiga. Marsruudid teenindavad edasi oma viimasest konfiguratsioonist, olemasolevad ühendused ei mõjuta ja rakenduse konteinereid ei puututa. Ainult lugemise käsud ei asenda kunagi binaarfaili ja prindivad hoiatuse, kui versioonid erinevad.
 
-```bash
-rdc update --status
-```
+Jäta taaskäivitus vahele lipuga `--skip-router-restart` või `REDIACC_SKIP_ROUTER_RESTART=1`.
 
-Tagasipöördumine eelmisele versioonile:
+## Seotud
 
-```bash
-rdc update --rollback
-```
-
-## Väljalasekanalid
-
-Rediacc kasutab kanalipõhist väljalasesüsteemi. Kanal määrab, millise versiooni saate CLI uuenduste, paketihalduri installide ja Docker tõmmiste jaoks.
-
-| Kanal | Kirjeldus | Millal uuendatakse |
-|---------|-------------|--------------|
-| `stable` | Tootmine, edendatud edge'ist pärast 7-päevast leotamist | Iganädalane leotamisedendus |
-| `edge` | Pidevalt juurutatud tootmine | Iga ühendamine main-harusse |
-| `pr-N` | PR eelvaate koostamised | Automaatselt iga pull-requesti kohta |
-
-### Kanalite vahetamine
-
-```bash
-rdc update --channel edge      # Lülitu edge kanalile
-rdc update --channel stable    # Lülitu tagasi stable kanalile
-```
-
-www.rediacc.com ühe reaga installerid paigaldavad edge kanali. Stable kanali paigaldamiseks määrake `REDIACC_CHANNEL`:
-
-```bash
-REDIACC_CHANNEL=stable curl -fsSL https://www.rediacc.com/install.sh | bash
-```
-
-Pakethaldite puhul asendage hoidla URL-is `stable` sõnaga `edge`:
-
-```bash
-# APT edge
-echo "deb [signed-by=/usr/share/keyrings/rediacc.gpg] https://releases.rediacc.com/apt/edge stable main" | sudo tee /etc/apt/sources.list.d/rediacc.list
-
-# Docker edge
-docker pull ghcr.io/rediacc/rdc:edge
-```
-
-### Kuidas kanalid töötavad
-
-Kanal rakendub ühtlaselt kõigi tarnimismeetodite lõikes:
-
-- **Installiskriptid**: www ühe reaga installerid kasutavad vaikimisi kanalit `edge`; `REDIACC_CHANNEL` keskkonna muutuja valib mõne muu kanali
-- **Pakettide hoidlad**: `releases.rediacc.com/{format}/{channel}/`
-- **Docker sildid**: `ghcr.io/rediacc/rdc:{channel}`
-- **CLI uuendused**: `rdc update` kontrollib installimise ajal konfigureeritud kanalit
-
-### PR eelvaate automaatkonfiguratsioon
-
-Kui installite PR eelvaate juurutusest (nt `pr-420.rediacc.workers.dev`), konfigureeritakse kanal ja konto server automaatselt:
-
-- CLI binaer laaditakse alla `pr-420` kanalist
-- `rdc update` kontrollib uuendusi `pr-420` kanalist
-- Kõik konto/tellimuse käsud ühenduvad PR eelvaate serveriga
-- Docker käsud eelvaate saidil näitavad `cli:pr-420`
-
-Käsitsi konfiguratsiooni pole vaja. Installiskript tuvastab juurutamise konteksti URL-ist.
-
-## Kaugbinaari uuendused
-
-Masinat muutvad käsud, näiteks juurutused, varundused ja `rdc machine setup`, paigaldavad automaatselt sobiva `renet` binaari. Kui binaari uuendatakse, taaskäivitub marsruudi server (`rediacc-router`) automaatselt, et uus versioon kasutusele võtta. Ainult lugevad käsud, nagu `rdc machine status` ja `rdc repo list`, ei asenda binaari kunagi: need kasutavad masinas juba olevat versiooni ja kuvavad hoiatuse, kui see erineb CLI enda versioonist.
-
-Taaskäivitamine on läbipaistev ja ei põhjusta **seisakut**:
-
-- Marsruudi server taaskäivitub umbes 1-2 sekundiga.
-- Selle akna ajal jätkab Traefik liikluse teenindamist, kasutades oma viimast teadaolevat marsruutimiskonfiguratsiooni. Ühtegi marsruuti ei kaotata.
-- Traefik võtab uue konfiguratsiooni järgmisel küsimistsüklil (5 sekundi jooksul).
-- **Olemasolevaid klientühendusi (HTTP, TCP, UDP) ei mõjutata.** Marsruudi server on konfiguratsiooni pakkuja -- see ei ole andmeteel. Traefik haldab kogu liiklust otse.
-- Teie rakenduse konteinereid ei puututa -- taaskäivitatakse ainult süsteemitaseme marsruudi serveri protsess.
-
-Automaatse taaskäivitamise vahelejätmiseks lisage `--skip-router-restart` käsule, mis paigaldab renet binaari, või seadistage keskkonnamuutuja `REDIACC_SKIP_ROUTER_RESTART=1`.
+- [Nõuded](/et/docs/requirements)
+- [Kiirjuhend](/et/docs/quick-start)
+- [Väljalaskekanalid](/et/docs/release-channels)
+- [Tööriistad](/et/docs/tools)

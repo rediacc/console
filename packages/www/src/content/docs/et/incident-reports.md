@@ -1,6 +1,6 @@
 ---
 title: "Intsidendiaruanded: etapiviisilised, allkirjastatud ja kontrollitavad"
-description: "Koostage kliendi hoidlas toimunud intsidendi varajane hoiatus, teade ja lõpparuanne JSON-i, STIX 2.1 või PDF-vormingus. Iga aruanne on Ed25519-ga allkirjastatud, sisaldab QR-kontrollilinki ning seostab oma väljad NIS2, vormingu 2025/302 ja GDPR artikli 33 lõikega 3."
+description: "Koosta intsidendi varajane hoiatus, teavitus ja lõpparuanne JSON-i, STIX 2.1 või PDF-ina, allkirjastatud ja kontrollitavana, väljadega, mis on vastendatud NIS2-le ja GDPR-ile."
 category: "Guides"
 tags:
   - security
@@ -8,37 +8,30 @@ tags:
 subcategory: data-protection
 order: 11
 language: et
-sourceHash: "d7f6e084c5c1d0d9"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "c9d9d4f7c97a69a6"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
 # Intsidendiaruanded
 
-Deklareeritud intsident ([intsidentidele reageerimine](/et/docs/incident-response)) annab kolm etapiviisilist aruannet, mille klient esitab järelevalveasutusele. Rediacc koostab dokumendid tõendite põhjal. Kas intsident on oluline või teatamisele kuuluv, jääb kliendi hinnangu küsimuseks ja iga aruanne ütleb seda.
+Deklareeritud intsident ([Intsidentidele reageerimine](/et/docs/incident-response)) loob kolm etapiviisilist aruannet regulaatorile esitamiseks. Rediacc koostab dokumendid tõendite põhjal. See, kas intsident on oluline või teatamisele kuuluv, jääb kliendi hinnangule ja iga aruanne ütleb seda. Rediacc ei esita kliendi nimel midagi.
 
 ## Etapid
 
-Iga etapp lisab allpool loetletud sektsioonid ja kannab edasi eelmise etapi omad, nii et sektsioon, mida ükski etapp ei vaja, jäetakse välja, mitte tühjaks.
+Iga etapp kannab üle eelmise jaotised.
 
 | Etapp | Tähtaeg | Lisab |
 |---|---|---|
-| Varajane hoiatus | 24 tundi pärast teadasaamist | Päis, ajatelg, kompromiteerimisnäitajad, kahtlustatav pahatahtlik ja piiriülene mõju |
-| Teade | 72 tundi pärast teadasaamist | Esialgne hinnang, andmemõju (kategooriad, ligikaudsed arvud, liikmesriigid) ja ATT&CK tehnikad |
-| Lõplik | Üks kalendrikuu pärast teadet | Algpõhjus ja leevendusmeetmed |
+| Varajane hoiatus | 24 tundi pärast teadlikuks saamist | Päis, ajajoon, kompromiteerimisnäitajad, kahtlustatav pahatahtlik ja piiriülene mõju |
+| Teavitus | 72 tundi pärast teadlikuks saamist | Esialgne hinnang, andmemõju ja ATT&CK tehnikad |
+| Lõplik | Üks kalendrikuu pärast teavitust | Algpõhjus ja leevendussammud |
 
-Lõpparuanne järgneb teatele, seega koostatakse teade esimesena.
+Lõpparuanne järgneb teavitusele, seega koosta esmalt teavitus. Iga fakt ütleb, kuidas see on teada: täheldatud tõendites, kliendi sisestatud või järeldatud. Järeldatud fakt kannab usaldusväärsust ja põhjendust. Hinnang, andmekategooriad, liikmesriigid, kahtlustatav põhjus, võetud meetmed, kontaktpunkt ja tehnikad sisestatakse intsidendi lehel enne koostamist.
 
-Iga aruande fakt ütleb, kuidas seda teatakse: tõendites täheldatud, kliendi sisestatud või tuletatud. Tuletatud fakt kannab kindlust ja detektori põhjendust. Hinnang, andmekategooriad, liikmesriigid, kahtlustatav põhjus, võetud meetmed, kontaktpunkt ja tehnikad on sisendid, mille klient sisestab intsidendi lehel enne koostamist.
+## Aruande koostamine
 
-## Vormingud
-
-| Vorming | Kasutus |
-|---|---|
-| JSON | Kanooniline, kontrollitav vorm |
-| STIX 2.1 | Näitajate kimp ohuteabe tööriistade jaoks |
-| PDF | Loetav dokument manustatud Noto Sansiga (ladina, kirillitsa ja türgi) või Noto Sans Arabicuga; jaapani, korea ja hiina aruanded lükatakse tagasi, kuni nende fondid on kinnitatud. Iga lehe jaluses on lahtiütlus, QR-kood ja aruande räsi |
-
-Intsidendi lehel on igal etapil iga vormingu jaoks allalaadimisnupp. Käsurealt:
+1. Ava intsidendi leht ja täida etapi kliendi sisendid.
+2. Laadi etapp alla vajalikus vormingus või käivita:
 
 ```bash
 rdc incident export <id> --stage early-warning
@@ -46,42 +39,41 @@ rdc incident export <id> --stage notification --format stix
 rdc incident export <id> --stage final --format pdf --out ./reports
 ```
 
-Vaikevorming on JSON. `--format` kehtib ainult koos `--stage`-ga. Fail kirjutatakse oma aruande tunnuse all.
+`--format` kehtib ainult koos `--stage` ja on vaikimisi `json`. Fail nimetatakse aruande ID järgi.
 
-## Allkirjastamine ja kontrollimine
+| Vorming | Kasutus |
+|---|---|
+| JSON | Kanooniline, kontrollitav vorm |
+| STIX 2.1 | Näitajate komplekt ohuteabe tööriistadele |
+| PDF | Loetav dokument, mille igas jaluses on lahtiütlus, QR-kood ja aruande räsi |
 
-Iga aruanne allkirjastatakse Ed25519 aruandevõtmega ning aruande tunnus, etapp ja räsi on avalikus registris. Allkiri katab aruande kanoonilise sisu, nii et iga muudatus pärast allkirjastamist avastatakse.
+PDF-aruanded toetavad ladina, kirillitsa, türgi ja araabia teksti. Jaapani, korea ja hiina aruannetest keeldutakse.
 
-Aruannet kontrollitakse kolmes kohas:
+## Aruande kontrollimine
 
-- Kontrollileht aadressil `/account/verify/report/<id>`, mille avab PDF-i QR-kood. Kontroll töötab brauseris avaldatud aruandevõtme vastu ja midagi ei laadita üles. JSON-faili kontrollitakse täielikult. PDF-i ei saa brauseris uuesti räsida, seega kinnitab leht, et PDF kannab aruande räsi, ja viitab täieliku kontrolli jaoks JSON-failile.
-- Käsurida JSON-aruande jaoks:
+Iga aruanne on allkirjastatud, seega tuvastatakse mis tahes muudatus pärast allkirjastamist. Kontrolle on kolm:
 
-```bash
-rdc forensics verify --report ./reports/<report-id>.json
-```
+- **Kontrollileht.** PDF-i QR-kood avab `/account/verify/report/<id>`. Kontroll töötab brauseris ja midagi ei laadita üles. JSON-faili kontrollitakse täielikult. PDF-i saab ainult aruande räsiga vastavusse viia, seega kontrolli JSON-i, millest see tuli.
+- **CLI.** JSON-aruande jaoks:
 
-Käsk lõpeb koodiga 1, kui sisu või allkiri ei sobi. PDF-i kontrollitakse JSON-aruande kaudu, millest see tehti.
+  ```bash
+  rdc forensics verify --report ./reports/<report-id>.json
+  ```
 
-- Aruandesisene tõendite tempel, mis salvestab akna Verify evidence tulemuse: kes kontrollis, millise versiooniga ja millal.
+  Käsk väljub koodiga `1`, kui sisu või allkiri ei ühti.
+- **Tõendi tempel.** Iga aruande sees on akna **Verify evidence** tulemus.
 
-## Väljade vastavus
+## Väljade vastendus
 
-Iga aruande väli seostatakse režiimidega, mille alusel klient teatab, nii et sisu saab üle kanda uuesti trükkimata. Vastavus hõlmab kolme režiimi: NIS2 art 23 lg 4, rakendusmääruse (EL) 2025/302 intsidenditeate vorming ja GDPR art 33 lg 3. Näited:
-
-| Aruande väli | NIS2 | GDPR |
-|---|---|---|
-| Teadasaamise aeg | Art. 23(4)(a) | Art. 33(1) |
-| Kronoloogia | Art. 23(4)(d) | Art. 33(3)(a) |
-| Kontaktpunkt | Art. 23(4) | Art. 33(3)(b) |
-
-Väli, millel pole režiimis vastet, ütleb põhjuse, mitte ei jää välja. GDPR art 33 lg 3 teatel pole näiteks viitenumbrit ega sulgemisaega.
+Aruande väljad vastendatakse NIS2 art. 23(4), rakendusmääruse (EL) 2025/302 teavitusvormingu ja GDPR art. 33(3) külge, seega kandub sisu üle uuesti trükkimata. Näiteks teadlikuks saamise aeg vastab NIS2 art. 23(4)(a) ja GDPR art. 33(1) ning kronoloogia art. 23(4)(d) ja art. 33(3)(a). Väli, millel pole ühes korras vastet, ütleb, miks.
 
 ## Mida aruanne ei väida
 
-Igas etapis trükitakse kaks väidet:
+- Voogkirjed tõestavad mahtu ja sihtkohta, mitte sisu.
+- See, kas intsident on oluline või teatamisele kuuluv, on kliendi hinnang.
 
-- Voogude kirjed tõendavad mahtu ja sihtkohta, mitte sisu.
-- Kas intsident on oluline või teatamisele kuuluv, on kliendi hinnang.
+## Seotud
 
-Rediacc ei esita kliendi nimel järelevalveasutusele midagi.
+- [Intsidentidele reageerimine](/et/docs/incident-response)
+- [Kriminalistika](/et/docs/forensics)
+- [Turvaintsidentidele reageerimine](/et/docs/security-incident-response)

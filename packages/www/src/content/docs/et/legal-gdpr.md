@@ -1,60 +1,55 @@
 ---
 title: "GDPR-i vastavus"
-description: "Kuidas Rediacc'i ise majutatud arhitektuur vastab GDPR-i nõuetele andmekaitse ja privaatsuse valdkonnas."
+description: "Kuidas Rediacci isehostitud arhitektuur vastab GDPR-i nõuetele andmekaitse ja privaatsuse kohta."
 category: "Legal"
 tags:
   - compliance
 subcategory: regulations
 order: 1
 language: et
-sourceHash: "a5a25eb29510be7b"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "cc72407f01ae06dd"
+sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
 ---
 
-Isikuandmete kaitse üldmäärus (GDPR) on Euroopa Liidu andmekaitseõigus, mis jõustus 2018. aasta mais. See reguleerib, kuidas organisatsioonid koguvad, töötlevad ja salvestavad EL-i üksikisikute isikuandmeid.
+Isikuandmete kaitse üldmäärus (GDPR) reguleerib, kuidas EL-i isikute isikuandmeid kogutakse, töödeldakse ja salvestatakse. Täistekst: [määrus (EL) 2016/679](https://gdpr-info.eu/).
 
-Täistekst: [Määrus (EL) 2016/679](https://gdpr-info.eu/)
+Rediacc on isehostitud, seega jäävad hoidla andmed kliendi masinatesse ja klient otsustab, mida need sisaldavad. See leht vastendab asjakohased artiklid toote käitumisega. Õiguslik vastutus jääb vastutavale töötlejale.
 
-## Artiklite kaardistamine
+## Artiklite vastendus
 
-Alljärgnev tabel kaardistab konkreetsed GDPR-i artiklid Rediacc'i tehniliste võimalustega.
+| Artikkel | Nõue | Rediacci võimekus |
+|---------|-------------|--------------------|
+| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), põhimõtted | Minimeerimine, terviklikkus, konfidentsiaalsus | Hargnemised tehakse samas masinas ilma võrguedastuseta. Hoidlad on puhkeolekus LUKS2-ga krüptitud. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), kustutamine | Kustuta isikuandmed taotluse korral | `rdc repo delete` eemaldab hoidla ja selle andmed masinast. Varukoopiate kohta vaata allpool jaotist Kustutamine. |
+| [Art. 25](https://gdpr-info.eu/art-25-gdpr/), kavandatult | Privaatsus vaikimisi | Krüptimine on alati sees. Hoidlad on üksteisest eraldatud. Konfiguratsioonisalv on kliendis krüptitud. |
+| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), volitatud töötleja | Kolmanda osapoole töötlemine | Hoidla andmeid Rediaccile ei saadeta. Hargnemise, kloonimise ja varundamise toimingud töötavad kliendi masinatel ja valitud sihtkohtades. |
+| [Art. 30](https://gdpr-info.eu/art-30-gdpr/), kirjed | Töötlemistoimingute kirjed | Auditilogi katab autentimise, API tokenid, konfiguratsioonisalve toimingud, litsentsimise ja masinatoimingud, JSON-ekspordiga portaali tegevuslehelt. |
+| [Art. 32](https://gdpr-info.eu/art-32-gdpr/), turvalisus | Asjakohased tehnilised meetmed | Krüptimine puhkeolekus, hoidlapõhine eraldatus, ainult SSH-masinaligipääs, ulatatud API tokenid ja valikuline kaheastmeline autentimine. |
+| [Art. 33](https://gdpr-info.eu/art-33-gdpr/), rikkumisest teatamine | Teavitamine 72 tunni jooksul | Intsidendikellad loevad 72 tundi teadlikuks saamisest ja etapiviisilised aruanded vastendavad oma väljad art. 33(3) külge. |
 
-| Artikkel | Nõue | Rediacc'i võimekus |
-|---------|-------------|-------------------|
-| [Art. 5](https://gdpr-info.eu/art-5-gdpr/), Põhimõtted | Andmete minimeerimine, terviklus, konfidentsiaalsus | CoW-kloonid (`cp --reflink=always`) dubleerivad andmeid samal masinal ilma võrguülekandeta. LUKS2 AES-256 krüptib kõik puhkeolekus andmed. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), Õigus andmete kustutamisele | Kustutada isikuandmed taotluse alusel | `rdc repo delete` kustutab LUKS-mahu krüptograafiliselt. Hargi kustutamine eemaldab kloonitud koopia täielikult. |
-| [Art. 25](https://gdpr-info.eu/art-25-gdpr/), Lõimitud andmekaitse | Privaatsus vaikimisi | Krüptimine on kohustuslik, mitte vabatahtlik. Iga hoidla saab eraldatud Docker-deemoni ja võrgu. Hoidlate vahel andmeid ei jagata. Konfiguratsioonihoidla kasutab null-teadmise krüptimist: konfiguratsioonid krüptitakse kliendi poolel AES-256-GCM-iga enne üleslaadimist, seega server ei saa ühtegi avateksti lugeda. |
-| [Art. 28](https://gdpr-info.eu/art-28-gdpr/), Volitatud töötleja | Kolmanda osapoole andmetöötluse kohustused | Ise majutatud: Rediacc töötab teie infrastruktuuril. Andmed ei lahku teie masinast hargi, klooni ega varukoopia operatsioonide ajal. Ükski SaaS-komponent ei töötle isikuandmeid. |
-| [Art. 30](https://gdpr-info.eu/art-30-gdpr/), Töötlemistegevuste register | Pidada töötlemistegevuste arvestust | Auditlogi jälgib üle 70 sündmusetüübi: autentimine, API-žetoonid, konfiguratsioonihoidla toimingud, litsentsid ja CLI-masina toimingud (hoidla elutsükkel, varukoopia, sünkroonimine, terminal). Eksport haldusarmatuurlaua või portaali tegevuslehe kaudu (JSON-eksport saadaval). |
-| [Art. 32](https://gdpr-info.eu/art-32-gdpr/), Töötlemise turvalisus | Asjakohased tehnilised meetmed | LUKS2 AES-256 krüptimine puhkeolekus, võrgueraldus iptablesi ja eraldatud Docker-deemonite kaudu, loopback-IP-alamvõrgud (/26) hoidla kohta. Konfiguratsioonihoidla kasutab kolmekihilist krüptimist: ajapõhised SDK-võtmed, jagatud võtme CEK-tuletamine (pääsuvõti ja serveri saladus) ning organisatsiooni paroolilause krüptimine. |
-| [Art. 33](https://gdpr-info.eu/art-33-gdpr/), Rikkumisest teatamine | 72-tunnine teavitamine järelevalveasutusele | Etapiviisiline intsidendiaruanne sisaldab väljakaarti, mis seob iga aruandevälja Art. 33(3) sisuloendiga, ja intsidendikellad näitavad teadlikuks saamisest loetud 72 tundi. Võrgu voo kirjed (kus jäädvustamine on sisse lülitatud, tasulised plaanid) ja auditilogi annavad tõendeid toimunu kohta; voo kirjed näitavad mahtu ja sihtkohta, mitte sisu. Otsus, kas rikkumisest tuleb teatada ja mida esitada, jääb vastutava töötleja hinnata. Ise majutatud arhitektuur piirab kahjustuse ulatuse üksikute hoidlatega. |
+## Kustutamine
 
-## Andmete elukoht
+`rdc repo delete` eemaldab hoidla köite masinast. Kaks asja elavad sellest üle, kui neid ei käsitleta:
 
-CoW-kloonid ei lahku kunagi lähtemasinast. Käsk `rdc repo fork` loob failisüsteemi tasandi koopia refnkkide abil. Andmeid võrgu kaudu ei edastata.
+- **Pilvevarukoopiad** aeguvad oma ajakava järgi. Lisa `--purge-backups`, et need kohe kustutada.
+- **Arhiveeritud konfiguratsioonikirjed.** Kustutatud hargnemise konfiguratsioonikirje jääb taastatavaks, kuni see puhastatakse käsuga `rdc repo admin archive purge`.
 
-Masinate vahel toimuvatel toimingutel edastab `rdc repo push/pull` andmeid SSH kaudu. Varukoopia sihtkoht saab LUKS-krüptitud mahud, mida ei saa ilma operaatori volitusteta lugeda.
+Koopiad teistes masinates, varukoopiad teistes sihtkohtades ja eksportid jäävad kliendil eemaldada.
 
-## Keskkonna kloonimine ja andmete maskeerimine
+## Rikkumisest teatamine
 
-Tootmiskeskkondade kloonimiseks arendus- või testimisotstarbel käivitab Rediaccfile `up()` elutsükli konks pärast hargi loomist saniteerimiskriptid: eemaldab isikuandmed andmebaasidest, asendab päris e-posti aadressid testaadressidega, eemaldab API-žetoonid ja seansiandmed, anonümiseerib logifailid. Arenduskeskkond saab tootmisstruktuuri ilma tootmisidentiteetideta, rahuldades andmete minimeerimise põhimõtte ([Art. 5(1)(c)](https://gdpr-info.eu/art-5-gdpr/)).
+Tasulistel plaanidel salvestab intsidentidele reageerimine valitud hoidlate võrguvoo andmeid, annab uurimise ajajoone ning käivitab 24-tunni, 72-tunni ja ühe kuu kellad, kui intsident deklareeritakse. Voogkirjed näitavad mahtu ja sihtkohta, mitte sisu. See, kas rikkumine kuulub teatamisele ja mida esitatakse, jääb vastutava töötleja hinnangule. Vaata [Intsidendiaruanded](/et/docs/incident-reports).
 
-## Null-teadmise konfiguratsioonihoidla
+## Mitte-tootmiskoopiad
 
-Vabatahtlik konfiguratsioonihoidla võimaldab CLI-konfiguratsioonide sünkroonimist seadmete vahel. See on loodud nii, et serveril puudub igasugune teadmine konfiguratsiooni sisust:
+Tootmise hargnemine kannab tootmisandmeid. Rediaccfile'i konks `up()` saab pärast hargnemist käivitada puhastusskripte, näiteks eemaldada andmebaasidest isikuandmed ja seanssidest tokenid, nii et arenduskoopiad hoiavad struktuuri ilma identiteetideta. Rediacc ei käivita selliseid skripte automaatselt; need on kliendi enda.
 
-- **Kliendipoolne krüpteerimine**: Konfiguratsioonid krüpteeritakse enne üleslaadimist AES-256-GCM-iga ühe organisatsiooni võtmega (CEK), mida server kunagi ei hoia.
-- **Server näeb ainult läbipaistmatuid plokke**: SSH-võtmed, volitused, IP-aadressid, võrgutopoloogia. Ükski neist ei ole serverile nähtav. Ainult metaandmed (konfiguratsiooni ID-d, versioonid, ajatemplid) salvestatakse avatekstina.
-- **Liikmete ligipääs X25519 kaudu**: Igal liikmel on isiklik X25519 võtmepaar, mis avatakse tema enda passkey'de või taastekoodiga. CEK pitseeritakse iga liikme avaliku võtmega ja server edastab selle, nähes seda kunagi lahtise tekstina.
-- **Kohene tühistamine**: Liikme eemaldamine kustutab tema võtmed ja tühistab tema tokenid. Võtmevahetus pitseerib uue CEK-i ainult allesjäävatele liikmetele.
-- **Pöörlevad tokenid**: CLI autentimine kasutab ühekordseid pöörlevaid tokeneid (3 päringu armuaken), mis seotakse esimesel kasutusel IP-ga ja aeguvad 7 päeva pärast.
+## Vastutav töötleja ja volitatud töötleja
 
-Isegi täieliku serveri kompromiteerimise korral ei saa konfiguratsiooni sisu avaldada. Serveril ei ole kunagi võtit.
+Hoidla andmete puhul on klient nii vastutav kui volitatud töötleja. Rediacc käitab kontoteenust, mis töötleb konto andmeid, näiteks liikmete e-poste, litsentsikirjeid ja auditisündmusi, ning hoiab konfiguratsioonisalve šifritesti, mida see dekrüptida ei saa. Regiooni valik on püsiv: vaata [Andmeregioonid](/et/docs/data-regions).
 
-Lisateabe saamiseks vaadake [Konfiguratsiooni salvestust](/en/docs/config-storage).
+## Seotud
 
-## Andmete vastutav töötleja ja volitatud töötleja
-
-Kuna Rediacc on ise majutatud tarkvara, on teie organisatsioon nii andmete vastutav töötleja kui ka volitatud töötleja. Rediacc (ettevõttena) ei pääse teie andmetele ligi, ei töötle ega salvesta neid. Ise majutatud toote puhul ei ole Rediacc'iga vaja sõlmida andmetöötluslepingut, kuna isikuandmeid Rediacc'i infrastruktuuri ei voogla.
-
-Konfiguratsioonihoidla on ainus komponent, mis puudutab Rediacc'i servereid (sünkroonimiseks), kuid selle null-teadmise disain tähendab, et server salvestab ainult krüptitud plokke, mida ta ei suuda dekrüpteerida.
+- [Vastavuse ülevaade](/et/docs/legal-overview)
+- [Andmesuveräänsus](/et/docs/legal-data-sovereignty)
+- [Konfiguratsioonisalv](/et/docs/config-storage)
