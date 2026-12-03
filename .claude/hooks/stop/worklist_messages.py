@@ -3644,9 +3644,9 @@ N_WORKTREE_VMCHECK = (
 )
 
 N_WORKTREE_LANDING = (
-    "UNLANDED LEASE, held for the running `worktree land` of this checkout: it is landing these "
-    "now, and a second landing beside it would race its cherry-picks. Read its result once it "
-    "ends:\n%s"
+    "UNLANDED LEASE, held for the running `worktree land` of this checkout: it may land some or "
+    "none of these, and a second landing beside it would race its cherry-picks in the same tree. "
+    "Read its result once it ends, then land what is still listed:\n%s"
 )
 
 N_WORKTREE_RELEASE = (
