@@ -620,7 +620,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 230 | 3 | 25 | 48262 |
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
 | `agent/plans/PLAN-promote-mutation-runner.md` | compacted | 39 | 0 | 0 | 2977 |
-| `agent/plans/PLAN-proof-tree.md` | approved | 130 | 11 | 1 | 27501 |
+| `agent/plans/PLAN-proof-tree.md` | approved | 131 | 11 | 1 | 27855 |
 | `agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md` | executing | 112 | 3 | 3 | 24225 |
 | `agent/plans/PLAN-proxy-cd-six-targets.md` | approved | 420 | 1 | 30 | 71332 |
 | `agent/plans/PLAN-push-decoupling.md` | approved | 258 | 3 | 20 | 36489 |
