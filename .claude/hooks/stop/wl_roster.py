@@ -728,13 +728,10 @@ def waiting_notices(lead):
     """The agent ids whose NEWEST `<task-notification>` in the lead transcript `lead` says `is waiting on its own background work`, read from the last NOTICE_TAIL_BYTES of it. An unreadable or absent transcript answers an empty set."""
     if not lead:
         return set()
-    try:
-        with open(lead, "rb") as fh:
-            fh.seek(0, os.SEEK_END)
-            fh.seek(max(0, fh.tell() - NOTICE_TAIL_BYTES))
-            data = fh.read()
-    except (OSError, TypeError):
+    got = C.tail_bytes(lead, NOTICE_TAIL_BYTES)
+    if got is None:
         return set()
+    data = got[2]
     state: dict[bytes, bool] = {}
     for m in _NOTICE.finditer(data):
         state[m.group(1)] = _NOTICE_WAITING in m.group(2)
