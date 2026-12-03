@@ -476,7 +476,8 @@ class Drill:
         # Interior whitespace runs collapse (the CLI hard-wraps); an edge space of the needle stays and needs a whitespace boundary (text start and end count as one).
         collapsed = " ".join(needle.split())
         if not collapsed:
-            return False
+            # A whitespace-only needle is one whitespace run after the collapse: any whitespace in the text matches it.
+            return any(ch.isspace() for ch in text)
         lead = " " if needle[:1].isspace() else ""
         trail = " " if needle[-1:].isspace() else ""
         return lead + collapsed + trail in " " + " ".join(text.split()) + " "

@@ -244,6 +244,10 @@ class _FixedStderr(lib.Drill):
         (" ab", "ab", True),
         ("a b", "a\nb", True),
         ("ab", "xab", True),
+        (" ", "a\nb", True),
+        (" ", "ab", False),
+        ("\n", "a b", True),
+        ("", "ab", True),
     ],
 )
 def test_stderr_needle_edge_whitespace_needs_a_boundary(

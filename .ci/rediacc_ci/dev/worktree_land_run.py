@@ -1621,7 +1621,7 @@ def _batch_picks(leases, me, run, kw):
 
 
 def _batch_check(landed, run, narrow, common, lock, base=None):
-    """`{lease id: reason}` of the red leases. Every command runs with the land lock released (`unlocked_check`). Each lease's own Accept and Land-Check commands run once per distinct command (the tree is the same for all); the leases with none share ONE narrow run over the union of their landed paths and `common` (the regenerated outputs), bisected when red."""
+    """`{lease id: reason}` of the red leases. Every command runs with the land lock released (`unlocked_check`). Each lease's own Accept and Land-Check commands run once per distinct command (the tree is the same for all); the leases with none share ONE narrow run over the union of their landed paths and `common` (the regenerated outputs), bisected when red. A red union first probes `common` alone, and a red `common` withholds every pooled lease without bisecting."""
     red: dict = {}
     seen: dict = {}
 
@@ -1673,7 +1673,9 @@ def _batch_check(landed, run, narrow, common, lock, base=None):
         done = unlocked_check(lock, run, command, base)
         tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
         run.step(
-            "check narrow %s (%d path(s))" % (",".join(group), len(paths)), done.returncode, tail
+            "check narrow %s (%d path(s))" % (",".join(group) or "regenerated-outputs", len(paths)),
+            done.returncode,
+            tail,
         )
         timed_out = _timed_out(done)
         return done.returncode == 0
@@ -1685,6 +1687,16 @@ def _batch_check(landed, run, narrow, common, lock, base=None):
         for lease in group:
             red[lease] = "the narrow run over the set timed out with no verdict"
     elif not green:
+        # Every probe carries `common`, so a red `common` alone would bisect down to single leases and name each one red for a fault none of them caused.
+        if common and not probe([]):
+            reason = (
+                "the narrow run over the regenerated outputs alone timed out with no verdict"
+                if timed_out
+                else "the narrow run over the regenerated outputs alone is red, so no lease can be judged and none is ticked"
+            )
+            for lease in group:
+                red[lease] = reason
+            return red, runs
         named, unattributed, _count = bisect_red(group, probe)
         for lease in named:
             red[lease] = "the narrow run over its own paths is red"

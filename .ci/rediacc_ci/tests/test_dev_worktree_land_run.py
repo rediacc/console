@@ -2166,3 +2166,76 @@ def test_3a7b96b5_4_control_a_counted_take_holds_the_lock(repo):
     assert why == ""
     assert run._land_seq(repo) == 1
     path.unlink()
+
+
+def test_batch_a_red_regenerated_output_withholds_every_lease_without_bisecting(repo, tmp_path):
+    """19330b09.1: the regenerated outputs alone are red; no lease is named red for them by a bisection, all are withheld with that reason."""
+    registry_fixture(repo)
+    narrow, runs = fake_narrow(tmp_path, red=[CONTRACT])
+    one = batch_lease(repo, "l1", {"contract/input.txt": "one\n"})
+    two = batch_lease(repo, "l2", {"contract/other.txt": "two\n"})
+    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert runs() == [
+        ["contract/input.txt", "contract/other.txt"],
+        [CONTRACT, "contract/input.txt", "contract/other.txt"],
+        [CONTRACT],
+    ], "the base, the union, then the outputs alone"
+    for name in ("l1", "l2"):
+        reds = [line for line in lines if line.startswith("red: lease %s:" % name)]
+        assert reds, lines
+        assert "regenerated outputs alone" in reds[0], lines
+        assert "over its own paths" not in reds[0], lines
+    assert (one[1].ran, two[1].ran) == ([], []), lines
+
+
+def test_control_a_green_regenerated_output_still_bisects_to_the_red_lease(repo, tmp_path):
+    """Control for 19330b09.1: with the outputs green alone, the bisection still names the one red lease."""
+    registry_fixture(repo)
+    narrow, runs = fake_narrow(tmp_path, red=["contract/other.txt"])
+    one = batch_lease(repo, "l1", {"contract/input.txt": "one\n"})
+    two = batch_lease(repo, "l2", {"contract/other.txt": "two\n"})
+    rc, lines = land_batch([one[0], two[0]], narrow=narrow)
+    assert rc == 1, lines
+    assert runs()[2] == [CONTRACT], (
+        "after the base and the union, the outputs are probed alone before the halves"
+    )
+    assert any(
+        line.startswith("red: lease l2:") and "over its own paths" in line for line in lines
+    ), lines
+    assert not any(line.startswith("red: lease l1") for line in lines), lines
+    assert one[1].ran == FULL, lines
+
+
+def _landed(repo, lease_id, messages, paths):
+    plan = run.LandPlan(repo, lease_id, [], [], {})
+    item = run.BatchLease(plan, Calls(repo).steps())
+    return run._Landed(item, run.Context(repo), messages, paths)
+
+
+def test_batch_check_names_a_lease_whose_commits_change_no_path_red(repo, tmp_path):
+    """19330b09.2: a lease that landed commits changing no path is red, and the narrow run judges only the others."""
+    narrow, runs = fake_narrow(tmp_path)
+    lines: list[str] = []
+    landed = [
+        _landed(repo, "l1", [NONE_BOX], []),
+        _landed(repo, "l2", [NONE_BOX], ["f2.txt"]),
+    ]
+    red, count = run._batch_check(
+        landed, run.Runner(lines.append), narrow, [], run.LandLock(repo, "batch", lines.append)
+    )
+    assert red == {"l1": "it landed commits that change no path, so no narrow run can judge it"}
+    assert (count, runs()) == (1, [["f2.txt"]]), lines
+
+
+def test_batch_check_skips_a_lease_that_landed_no_commit(repo, tmp_path):
+    """19330b09.3: a lease with no landed commit message runs nothing, is noted, and is not red."""
+    narrow, runs = fake_narrow(tmp_path)
+    lines: list[str] = []
+    landed = [_landed(repo, "l1", [""], []), _landed(repo, "l2", [NONE_BOX], ["f2.txt"])]
+    red, count = run._batch_check(
+        landed, run.Runner(lines.append), narrow, [], run.LandLock(repo, "batch", lines.append)
+    )
+    assert red == {}, lines
+    assert "note: lease l1 landed no commit, so its check runs nothing" in lines
+    assert (count, runs()) == (1, [["f2.txt"]]), lines
