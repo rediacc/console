@@ -1,0 +1,60 @@
+---
+title: "Sorun Giderme: Dağıtımlar"
+description: "Desteklenen sunucu işletim sistemlerinde SELinux ve AppArmor reddetmelerini, paket yöneticisi hatalarını ve eksik bir btrfs modülünü düzeltin."
+category: "Guides"
+tags:
+  - operations
+subcategory: operations
+order: 10.1
+language: tr
+sourceHash: "26191e73191bd3e8"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+---
+
+# Sorun giderme: dağıtımlar
+
+Desteklenen sunucu işletim sistemleri Ubuntu 24.04, Debian 13, Fedora 43, openSUSE Leap 16.0 ve Oracle Linux 10'dur ([Gereksinimler](/en/docs/requirements)). Güvenlik politikası ve paket yöneticisi bakımından farklılaşırlar. Çoğu kurulum değişmeden çalışır; aşağıdaki durumlar istisnaları kapsar.
+
+## SELinux reddetmeleri
+
+Fedora 43 ve Oracle Linux 10, SELinux'u enforcing modunda çalıştırır. Kurulum özel bir politika yüklemez. Kurulum erişim reddetmeleriyle başarısız olduğunda bunları denetim günlüğünde bulun:
+
+```bash
+sudo ausearch -m AVC -ts recent | head -40
+```
+
+Bir reddetme bir dosya yolunu adlandırıyorsa SELinux'u devre dışı bırakmak yerine `restorecon -v /path` ile yeniden etiketleyin. SELinux'u geçici olarak elemek veya doğrulamak için `sudo setenforce 0` çalıştırın, ardından yeniden etiketleme tuttuğunda `sudo setenforce 1` çalıştırın.
+
+## AppArmor reddetmeleri
+
+Ubuntu 24.04 ve openSUSE Leap 16.0, AppArmor çalıştırır. Bir konteyner engellendiğinde reddetmeyi arayın:
+
+```bash
+dmesg | grep -i apparmor
+sudo aa-status
+```
+
+Kontrol noktası ve geri yükleme bilinen durumdur: `rediacc.checkpoint=true` etiketli konteynerler otomatik olarak kısıtlamasız çalışır. Başka bir profil yapılandırması gerekmez. Bkz. [Rediacc Kuralları](/en/docs/rules-of-rediacc).
+
+## Paket yöneticisi hataları
+
+| İşletim sistemi | Hata | Çözüm |
+|---|---|---|
+| Ubuntu, Debian | `File has unexpected size ... Mirror sync in progress?` | Bir önbellek kısa süreliğine geride. Yaklaşık 15 saniye sonra `apt-get update` komutunu yeniden deneyin |
+| Fedora, Oracle Linux | `nothing provides rediacc-cli` | Eski depo üst verisi. `sudo dnf clean all && sudo dnf makecache` çalıştırın |
+| openSUSE | `Repository 'rediacc' needs to be refreshed.` | `sudo zypper refresh rediacc` komutunu bir kez çalıştırın |
+
+## btrfs modülü bulunamadı
+
+RHEL 10, Rocky Linux 10 ve AlmaLinux 10 üzerinde `rdc machine setup` şu hatayla başarısız olur:
+
+```
+Module btrfs not found
+```
+
+Stok RHEL 10 çekirdeği btrfs olmadan gelir; bu bir dağıtım kararıdır, Rediacc hatası değildir. Bunun yerine Oracle Linux 10 kullanın: varsayılan Unbreakable Enterprise Kernel'i btrfs'yi korur. Bkz. [Gereksinimler](/en/docs/requirements).
+
+## İlgili sayfalar
+
+- [Sorun Giderme](/en/docs/troubleshooting)
+- [Gereksinimler](/en/docs/requirements)

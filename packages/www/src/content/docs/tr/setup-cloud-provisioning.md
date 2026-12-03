@@ -1,0 +1,78 @@
+---
+title: "Bulut Sağlama"
+description: "rdc CLI'ından bir bulut sağlayıcısında sunucular oluşturun ve yok edin; kurulum ve vekil sunucu yapılandırması dahil."
+category: "Guides"
+tags:
+  - getting-started
+  - cloud
+subcategory: setup
+order: 3.3
+language: tr
+sourceHash: "9e164a19dc17a4db"
+sourceCommit: "ec7f8614b5825d019205c042b202b82f0afe8a79"
+---
+
+# Bulut Sağlama
+
+Bir sunucuyu elle oluşturmak yerine bir bulut sağlayıcısını bir kez kaydedin ve `rdc machine provision` sanal makineyi oluştursun, kaydetsin ve kursun. Sağlama, iş istasyonunda kurulu olması gereken [OpenTofu](https://opentofu.org/) üzerinden çalışır.
+
+## Hazırlık
+
+1. OpenTofu'yu [opentofu.org/docs/intro/install](https://opentofu.org/docs/intro/install/) adresinden kurun.
+2. Yeni sunucuların güvenmesi için yapılandırmaya bir SSH anahtarı kaydedin:
+
+```bash
+rdc config ssh set --key ~/.ssh/id_ed25519
+```
+
+3. Sağlayıcı API token'ını bir ortam değişkeninde dışa aktarın. Token asla komut satırında verilmez.
+
+## Sağlayıcı ekleme
+
+```bash
+rdc provider add my-linode \
+  --provider linode/linode \
+  --token-env LINODE_API_TOKEN \
+  --region us-east \
+  --type g6-standard-2
+```
+
+| Seçenek | Açıklama |
+|--------|-------------|
+| `--provider <source>` | `linode/linode` veya `hetznercloud/hcloud` gibi bilinen sağlayıcı |
+| `--source <source>` | Özel bir sağlayıcının OpenTofu kaynağı; eşlemek için `--resource`, `--ipv4-output` ve `--ssh-key-attr` ile birlikte |
+| `--token-env <var>` | API token'ını tutan ortam değişkeni |
+| `--region <region>`, `--type <type>`, `--image <image>` | Yeni makineler için varsayılanlar |
+| `--ssh-user <user>` | SSH kullanıcısı, varsayılan olarak `root` |
+
+`--provider` veya `--source` değerlerinden biri zorunludur. `rdc provider list` kayıtlı sağlayıcıları gösterir ve `rdc provider remove <name>` birini siler.
+
+## Makine sağlama
+
+```bash
+rdc machine provision prod-2 --provider my-linode
+```
+
+Komut:
+
+1. Sanal makineyi oluşturur.
+2. SSH'yi bekler.
+3. Makineyi yapılandırmaya kaydeder.
+4. renet'i ve bağımlılıklarını kurar.
+5. Vekil sunucuyu ve DNS'i yapılandırır; `--base-domain` verilmedikçe temel alan adını kardeş makinelerden alır.
+
+`--region`, `--type` ve `--image`, sağlayıcı varsayılanlarını tek bir makine için geçersiz kılar. `--no-infra`, vekil sunucu ve DNS adımını atlar ve `--debug` ayrıntılı çıktı yazdırır.
+
+## Makine sağlamayı kaldırma
+
+```bash
+rdc machine deprovision prod-2
+```
+
+Komut sanal makineyi yok eder ve yapılandırmadan kaldırır. `--force` verilmedikçe onay ister ve yalnızca `machine provision` ile oluşturulan makineler için çalışır. `--archive-repos`, makineye yerleştirilen depoların yapılandırma girdilerini, kimlik bilgileri korunarak ve geri yüklenebilir olarak arşivler.
+
+## İlgili sayfalar
+
+- Elle oluşturulan sunucular için [Makine Kurulumu](/en/docs/setup)
+- Vekil sunucu ve DNS adımı için [Genel Trafik Kurulumu](/en/docs/setup-infrastructure)
+- Sağlamayı kaldırmadan önce depoları korumak için [Yedekleme ve Geri Yükleme](/en/docs/backup-restore)

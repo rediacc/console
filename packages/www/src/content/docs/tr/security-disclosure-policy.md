@@ -1,6 +1,6 @@
 ---
 title: "Güvenlik Açığı Bildirim Politikası"
-description: "Rediacc'te bir güvenlik açığının nasıl bildirileceği: kapsam, güvenli liman, bildirim yöntemi ve beklenen yanıt süreleri."
+description: "Rediacc'taki bir güvenlik açığının nasıl bildirileceği: kapsam, güvenli liman, nasıl bildirileceği ve beklenecek yanıt süreleri."
 category: "Legal"
 tags:
   - security
@@ -8,72 +8,72 @@ tags:
 subcategory: foundations
 order: 9
 language: tr
-sourceHash: "293a57e30cbaf170"
-sourceCommit: "f9ac63ac37dff49f6c980f00fdacb7e41099ce81"
+sourceHash: "a05083f327bd078d"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-Rediacc, ürün ve hizmetlerindeki güvenlik açıklarına ilişkin bildirimleri memnuniyetle karşılar. Bu politika, nelerin kapsamda olduğunu, bildirimin nasıl yapılacağını ve bildirimde bulunan kişinin karşılığında neler bekleyebileceğini anlatır. Makine tarafından okunabilir iletişim dosyası `/.well-known/security.txt` adresindedir (RFC 9116).
+Rediacc, ürünlerindeki ve hizmetlerindeki güvenlik açığı bildirimlerini memnuniyetle karşılar. Bu politika neyin kapsamda olduğunu, nasıl bildirileceğini ve bildirenin neler bekleyebileceğini belirtir. Makine tarafından okunabilir iletişim dosyası `/.well-known/security.txt` adresindedir (RFC 9116).
 
 ## Kapsam
 
-Kapsam dahilinde olanlar:
+Kapsam içinde:
 
-- `rdc` CLI'ı ve `renet` makine orkestratörü
-- hesap sunucusu, web portalı ve API'si
-- `rediacc.com` ve `rediacc.cloud` altındaki Rediacc web siteleri
-- sürüm çıktıları: ikili dosyalar, konteyner imajları ve yükleyiciler
+- `rdc` CLI'ı ve `renet` makine orkestratörü.
+- Hesap sunucusu, web portalı ve API'si.
+- `rediacc.com` ve `rediacc.cloud` altındaki Rediacc web siteleri.
+- Sürüm yapıtları: ikili dosyalar, konteyner imajları ve yükleyiciler.
 
-Kapsam dışında olanlar:
+Kapsam dışında:
 
-- bir makineye fiziksel erişim gerektiren bulgular veya bildirimde bulunan kişinin zaten kontrol ettiği ele geçirilmiş bir uç nokta
-- istek hacmiyle hizmet reddi, spam veya çalışanlara yönelik sosyal mühendislik
-- etkisi gösterilmemiş, otomatik tarayıcılardan gelen raporlar
-- Rediacc'in yalnızca değiştirmeden yeniden dağıttığı üçüncü taraf yazılımlardaki açıklar; bunlar ilgili yukarı akış projesine bildirilir, buraya da bir kopya gönderilmesi memnuniyetle karşılanır
+- Bir makineye fiziksel erişim gerektiren veya bildirenin zaten denetlediği bir uç nokta olan bulgular.
+- Hacimle hizmet reddi, istenmeyen posta ve personele yönelik sosyal mühendislik.
+- Gösterilmiş etkisi olmayan otomatik tarayıcı raporları.
+- Rediacc'ın değiştirmeden yeniden dağıttığı üçüncü taraf yazılımlardaki açıklar. Bunlar üst akış projesine gider; buraya bir kopya memnuniyetle karşılanır.
 
 ## Nasıl bildirilir
 
-Bildirimi [security@rediacc.com](mailto:security@rediacc.com) adresine gönderin. Şunları ekleyin:
+Bildirimi, mümkünse İngilizce olarak, [security@rediacc.com](mailto:security@rediacc.com) adresine şunlarla gönderin:
 
-- etkilenen ürün ve sürüm ya da URL
-- yeniden üretme adımları veya bir proof of concept
-- bildirimde bulunan kişinin öngördüğü etki
-- sorunun zaten herkese açık olup olmadığı veya istismar edilip edilmediği
-- takip için bir iletişim adresi ve adının anılmasının istenip istenmediği
+1. Etkilenen ürün ve sürüm ya da URL.
+2. Yeniden üretme adımları veya bir kavram kanıtı.
+3. Beklenen etki.
+4. Sorunun zaten herkese açık olup olmadığı veya istismar edilip edilmediği.
+5. Bir iletişim adresi ve itibar verilmesinin istenip istenmediği.
 
-İngilizce bildirimler tercih edilir. Gerçek müşteri verileri rapora eklenmez: erişimin asgari düzeyde bir kanıtı yeterlidir.
+Gerçek müşteri verisini bildirimin dışında tutun: asgari bir erişim kanıtı yeterlidir.
 
 ## Güvenli liman
 
-Rediacc, bu politika kapsamında iyi niyetle hareket eden bir bildirimci hakkında hukuki yola başvurmaz ve bunu desteklemez. İyi niyetli hareket etmek, bildirimcinin şunları yapması anlamına gelir:
+Rediacc, iyi niyetle hareket eden bir bildirene karşı hukuki işlem başlatmayacak veya desteklemeyecektir; bu, bildirenin şunları yapması demektir:
 
-- yalnızca kendi hesaplarında, makinelerinde ve verilerinde ya da Rediacc'in sahip olduğu varlıklarda test yapar
-- sorunu kanıtladığı noktada durur, başkalarına ait verileri okumaz, değiştirmez, kopyalamaz veya silmez
-- hizmeti diğer kullanıcılar için aksatmaz
-- gecikmeden bildirir ve aşağıda belirtilen koordineli ifşa tarihine kadar ayrıntıları gizli tutar
+- Yalnızca kendi hesaplarını, makinelerini ve verilerini ya da Rediacc'ın sahip olduğu varlıkları test eder.
+- Sorunu kanıtlamakla yetinir; başkalarının verisini okumaz, değiştirmez, kopyalamaz veya silmez.
+- Diğer kullanıcılar için hizmeti bozmaz.
+- Hızla bildirir ve ayrıntıları ifşa tarihine kadar gizli tutar.
 
-Bu sınırlar içinde kalan çalışmalar yetkili sayılır ve Rediacc, soran üçüncü bir tarafa bunu belirtir.
+Bu sınırlar içindeki çalışma yetkili sayılır ve Rediacc bunu soran bir üçüncü tarafa belirtir.
 
 ## Yanıt süreleri
 
 | Adım | Hedef |
-|------|-------|
-| Bildirimin alındığının teyidi | 2 iş günü |
-| Önem derecesini içeren ilk değerlendirme | 5 iş günü |
-| Açık olduğu sürece durum güncellemeleri | en az 14 günde bir |
-| Kritik bir sorun için düzeltme veya hafifletme | değerlendirmeden itibaren 14 gün |
-| Doğrulanmış diğer sorunlar için düzeltme veya hafifletme | değerlendirmeden itibaren 90 gün |
+|---|---|
+| Onay | 2 iş günü |
+| Önem dereceli ilk değerlendirme | 5 iş günü |
+| Açıkken durum güncellemeleri | En az 14 günde bir |
+| Düzeltme veya hafifletme, kritik sorun | Değerlendirmeden 14 gün |
+| Düzeltme veya hafifletme, diğer onaylanmış sorunlar | Değerlendirmeden 90 gün |
 
-Bu süreler hedeftir; daha fazla zaman gerektiren bir bildirime gerekçe ve yeni bir tarih verilir.
+Daha fazla zaman gerektiren bir bildirim bir açıklama ve yeni bir tarih alır.
 
 ## Koordineli ifşa
 
-Ayrıntılar düzeltmeyle birlikte, normalde ilk değerlendirmeden sonraki 90 gün içinde yayımlanır. Daha erken ya da daha geç yayımlanmasını isteyen bildirimci, tarihi raporda belirtir ve iki taraf bir tarih üzerinde anlaşır. Doğada zaten istismar edilen bir açık, [olay müdahale sayfasında](/tr/docs/security-incident-response) açıklandığı gibi bir olay olarak ele alınır.
+Ayrıntılar düzeltmeyle birlikte, normalde ilk değerlendirmeden 90 gün içinde yayımlanır. Daha erken veya daha geç yayımlama isteyen bir bildiren bir tarih belirtir ve iki taraf bir tarihte anlaşır. Zaten sahada istismar edilen bir açık bir olay olarak ele alınır ([Güvenlik olayı müdahalesi](/en/docs/security-incident-response)).
 
-## Teşekkür
+## İtibar
 
-Doğrulanan bir bildirim, sürüm notlarında veya güvenlik bülteninde bildirimcinin seçtiği ad ya da takma adla anılır. Rediacc ücretli bir ödül programı yürütmez.
+Onaylanmış bir bildirim, bildirenin seçtiği ad veya takma adla sürüm notlarında ya da duyuruda anılır. Rediacc ücretli bir ödül programı yürütmez.
 
 ## İlgili sayfalar
 
-- [Olay müdahalesi](/tr/docs/security-incident-response)
-- [Hesap güvenliği ve API](/tr/docs/account-security)
+- [Güvenlik olayı müdahalesi](/en/docs/security-incident-response)
+- [Hesap güvenliği ve API](/en/docs/account-security)

@@ -33,7 +33,7 @@ Deponun içindeki dosyalara yazılan kimlik bilgileri verilerle birlikte kopyala
 1. Depoyu fork'layın ve başlatın:
 
    ```bash
-   rdc depo fork my-app --tag feature-x --up
+   rdc repo fork my-app --tag feature-x --up
    ```
 
 2. Çıktıdaki vekil sunucu rotalarını okuyun ya da `rdc machine status server-1 --containers` çalıştırın. Fork rotaları üst deponun alt alan adı altındadır, örneğin `api-fork-feature-x.my-app.server-1.example.com`.
@@ -41,8 +41,8 @@ Deponun içindeki dosyalara yazılan kimlik bilgileri verilerle birlikte kopyala
 4. İşiniz bitince kaldırın:
 
    ```bash
-   rdc depo down my-app:feature-x --unmount
-   rdc depo delete my-app:feature-x
+   rdc repo down my-app:feature-x --unmount
+   rdc repo delete my-app:feature-x
    ```
 
 `rdc` bir komut satırı aracı olduğundan aynı komutlar bir betikten veya CI işinden çalışır. Sonraki adım servislerin hazır olmasını gerektirmiyorsa `--up` ile birlikte `--no-wait` ekleyin.
@@ -55,6 +55,6 @@ Yararlı çıkan bir fork, adlandırılmış bir commit'e dondurulabilir ve sonr
 
 - [Depolar](/en/docs/repositories)
 - [Git benzeri dallanma](/en/docs/repo-branching)
-- [rdc depo diff](/en/docs/repo-diff)
+- [rdc repo diff](/en/docs/repo-diff)
 - [Zamanda yolculukla kurtarma](/en/docs/time-travel-recovery)
 - [Riski olmayan yükseltmeler](/en/docs/risk-free-upgrades)

@@ -70,7 +70,7 @@ Bu, `app.example.com` adresinde TLS'li bir uygulama dağıtır. Veritabanı Trae
 4. Depoyu, `up()` işlevi `renet compose -- up -d` çalıştıran bir Rediaccfile'dan başlatın:
 
    ```bash
-   rdc depo up my-app
+   rdc repo up my-app
    ```
 
 Saniyeler içinde rota keşfedilir ve bir sertifika istenir; `https://app.example.com` canlıya geçer.

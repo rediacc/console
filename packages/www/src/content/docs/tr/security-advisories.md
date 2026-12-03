@@ -1,6 +1,6 @@
 ---
-title: Güvenlik Bültenleri
-description: Rediacc güvenlik bültenlerinin bir ekibe nasıl ulaştığı, etkilenmenin nasıl denetlendiği, düzeltmelerin nasıl seçilip onaylandığı ve alınanların nasıl kontrol edileceği.
+title: Güvenlik Duyuruları
+description: Güvenlik duyurularının bir ekibe nasıl ulaştığı, maruz kalmanın nasıl denetlendiği, bir düzeltmeyi kimin onayladığı ve alınanların nasıl denetleneceği.
 category: Guides
 tags:
   - account
@@ -8,96 +8,64 @@ tags:
 subcategory: account
 order: 15
 language: tr
-sourceHash: "8117b50e44767293"
-sourceCommit: "aa931698b82ad88411d3961713e3e40129811a40"
+sourceHash: "4bddf3761fee99f7"
+sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
 ---
 
-# Güvenlik Bültenleri
+# Güvenlik duyuruları
 
-Rediacc, herkese açık güvenlik açığı kaynaklarını izler, önemli kayıtları derler ve her ekibe bir vaka olarak iletir. Bir vaka, ekibin konteynerlerinin etkilenip etkilenmediğini, kimin ilgilendiğini ve hangi düzeltmenin seçilip onaylandığını kaydeder.
+Rediacc herkese açık güvenlik açığı kaynaklarını izler, önemli olan girdileri düzenler ve her ekibe bir vaka olarak iletir. Vaka, ekibin konteynerlerinin etkilenip etkilenmediğini, kimin ilgilendiğini ve hangi düzeltmenin seçilip onaylandığını kaydeder.
 
-## Kaynaklar ve Derlenmiş Akış
+## Kaynaklar ve düzenlenmiş akış
 
-Portalı iki katman besler:
+- **Kaynak kayıtları**, OSV veritabanından ve CISA Known Exploited Vulnerabilities listesinden gelir. Ulaşılamayan bir kaynak, temiz olarak değil, bir zamandan beri alınmamış olarak gösterilir.
+- **Düzenlenmiş duyurular**, Rediacc'ın yayımladığı girdilerdir: etkilenen bileşenler ve sürümler, bir maruz kalma sondası, bir düzeltme istemi, bir önem derecesi ve bilinen istismar bayrağı. İmzalı bir akış olarak gelirler ve her girdinin imzası kullanımdan önce doğrulanır.
 
-- **Kaynak kayıtları.** OSV veritabanı ve CISA'nın bilinen istismar edilen açıklar listesi; her kurulum bunları çeker. Ulaşılamayan bir kaynak, belirli bir saatten beri alınamadı olarak gösterilir, asla temiz olarak değil.
-- **Derlenmiş bültenler.** Rediacc'in yayımladığı kayıtlar: etkilenen bileşenler ve sürüm aralıkları, bir maruziyet sondası, ana düzeltme istemi, bir önem derecesi, bilinen istismar işareti ve bir yayın işareti. İmzalı bir akış olarak çekilirler ve her kaydın imzası kullanılmadan önce doğrulanır. Akışa ulaşamayan bir kurulum, kaynak kayıtlarını temel düzeltme istemiyle göstermeye devam eder.
-
-İnternetten yalıtılmış bir kurulum, bir akış dosyasını CLI'dan `rdc advisory import <file>` ile içe aktarır.
+İnternete kapalı kurulumlar bir akış dosyasını `rdc advisory import <file>` ile içe aktarır.
 
 ## Tercihler
 
-Ayarlardaki **Güvenlik bültenleri** kartı, bir kullanıcının ne alacağını belirler:
+Ayarlardaki **Security advisories** kartı bir asgari önem derecesini, atlanacak bileşenleri ve yayınların alınıp alınmayacağını belirler. Bir yayın her ekibe gider; çünkü etkilenme denetlenene kadar bilinmez. Varsayılan olarak sahibe ve ekip yöneticilerine ulaşır ve her kullanıcı vazgeçebilir. Yığın etiketleri olan ekipler ayrıca eşleşen duyuruları alır ([Ajan Operasyonları](/en/docs/agentic-operations#stack-labels)).
 
-- En düşük önem derecesi.
-- Atlanacak bileşenler.
-- Yayınların alınıp alınmayacağı.
+## Vaka panosu
 
-Yayın, etkilenme kontrol edilene kadar bilinmediği için Rediacc'in her ekibe gönderdiği bültendir. Varsayılan alıcılar sahip ve ekip yöneticileridir; her kullanıcı vazgeçebilir. Yığın etiketi olan ekipler, etiketlerine uyan bültenleri de alır. Bkz. [Ajan Tabanlı Operasyonlar](/tr/docs/agentic-operations#stack-labels).
+`/account/advisories`, bir ekibin vakalarını önem derecesi, durum, etkilenen depolar ve kararlar, sahiplenmeyi tutan kişi, ortak sohbet ve bekleyen sorularla listeler.
 
-Bildirimi tarayıcı uyarıları iletir. Tarayıcı, sekme kapalıyken bile bir sistem bildirimi gösterir; örneğin "Onay gerekli". Uyarıda deponun verilerinden hiçbir şey yoktur. Bkz. [Mobil Uygulama](/tr/docs/mobile-app).
+| Eylem | Etki |
+|---|---|
+| **Check now** | Maruz kalma denetimini çalıştırır |
+| **Fix with AI** | Modeli üyenin kendi sağlayıcısında başlatan onay tıklaması |
+| **Claim** | Üyeyi üzerinde çalışan olarak işaretler; diğerleri sahibini görür ve sohbete katılır |
+| **Skip with reason**, **Snooze** | Vakayı bir gerekçeyle kapatır ya da 1, 7 veya 30 gün gizler |
 
-## Vaka Panosu
+## Maruz kalma denetimi
 
-**/account/advisories**, bir ekibin vakalarını önem derecesi, bilinen istismar işareti, durum, etkilenen depolar ve kararları, üstlenmeyi kimin tuttuğu, ortak sohbet ile bekleyen sorular ve onaylarla birlikte listeler.
+`rdc advisory check <advisory-id> [<repo-ref>...]`, duyurunun sondasını model çağırmadan konteynerler üzerinde çalıştırır ve her konteynere bir karar verir: exposed, vulnerable but unreachable, unaffected veya unknown (asla güvenli sayılmaz). Bkz. [Güvenlik duyuruları: denetimler ve düzeltmeler](/en/docs/security-advisories-fixes#exposure-check).
 
-Bir vakanın durumu yeni, denetleniyor, etkilenmiyor, etkileniyor, sürüyor, onay bekliyor, düzeltildi, atlandı, ertelendi veya başarısız olur.
+## Düzeltme stratejileri
 
-Eylemler:
-
-- **Şimdi denetle** maruziyet denetimini çalıştırır.
-- **Yapay zekâyla düzelt**, modeli üyenin sağlayıcısında başlatan onay tıklamasıdır.
-- **Üstlen**, üzerinde çalışan üyeyi işaretler. Üstlenme 2 saat sürer ve her turda yenilenir. İkinci bir üye kimin tuttuğunu görür ve ortak sohbete katılır.
-- **Gerekçeyle atla** ve 1, 7 veya 30 gün için **Ertele**.
-
-## Maruziyet Denetimi
-
-`rdc advisory check <advisory-id> [<repo-ref>...]`, bültenin sondasını konteynerler üzerinde model çağrısı yapmadan çalıştırır. Bir sonda bir ikili dosyanın sürümünü, bir paket sürümünü, bir imaj ortam değerini, bir yapılandırma eşleşmesini ya da bir konteynerin etiketleri ve yayımlanan portları üzerinden maruziyetini okur. Sonda serbest komut taşımaz, yalnızca izin verilen ikili dosyalar ve argümanlar içerir; imzası çalıştırılmadan önce denetlenir.
-
-Her konteyner bir karar alır:
-
-- **Açıkta**: etkileniyor ve erişilebilir.
-- **Savunmasız, erişilemez**: etkileniyor ama erişilemiyor.
-- **Etkilenmiyor.**
-- **Bilinmiyor**: bilinmiyor olarak gösterilir, asla güvenli olarak değil.
-
-## Düzeltme Stratejileri
-
-Ajan uygun stratejileri, önerileni başa koyarak, kendi yanıtı için bir alanı olan tek bir soru kartı olarak sunar. Veri kaybı her birinde belirtilir.
-
-| Strateji | Ne olur | Veri kaybı |
-|---|---|---|
-| Fork üzerinde dene, sonra yerinde uygula | Düzeltme önce bir fork üzerinde, ardından bir anlık görüntüden sonra depoda çalışır. Önerilir. | Başarıda yok. Anlık görüntüye geri dönmek sonraki yazmaları kaybeder. |
-| Anlık görüntüyle yerinde | Anlık görüntü, uygula, doğrula. Yama düzeyindeki yükseltmeler için. | Geri dönüş sonraki yazmaları kaybeder. |
-| Fork üzerinde düzelt, sonra yükselt | Fork yükseltilir ve eski veriler yedek fork olarak saklanır. | Fork ile yükseltme arasındaki yazmalar kaybolur. Kart aradaki farkı dakika olarak belirtir. |
-| Yazma dondurmayla yükselt | Yazmalar dondurulur, son bir fork düzeltilip yükseltilir, ardından yazmalar çözülür. | Yok. Kesinti, dondurma süresine eşittir. |
-| Yetişmeyle yükselt | Fork'tan sonraki değişiklikler yükseltmeden önce birleştirilir. | Birleştirme dosyalar üzerinde çalıştığı için mümkündür. Veritabanı birimi olan depolarda kapalıdır. |
-| Rota değiştirerek blue-green | Trafik düzeltilmiş fork'a geçer ve anında geri dönebilir. | Fork'un görmediği yazmalar. |
-| Canary | Trafiğin ağırlıklı bir kısmı önce düzeltilmiş imaja gider. Yalnızca küme depoları. | Yok. |
-| Önce yedek | Yedek al, yerinde uygula, başarısızlıkta geri yükle. | Geri yükleme sonraki yazmaları kaybeder. |
-| Yükseltmeden hafiflet | Bir yapılandırma değişikliği tetikleyiciyi ortadan kaldırır. | Veri değil, erişilebilirlik. |
-| Atla, ertele veya riski kabul et | Vaka durumu bir gerekçeyle değişir. | Yok. |
-
-Bir prova fork'u başlamadan önce ajan ağ çıkışını sorar: yalnızca kayıt defteri, kayıt defteri artı listelenen sunucular, açık internet ya da hiçbiri. Ayrıca fork'un verilerinin salt okunur bağlanıp bağlanmayacağını sorar. En dar seçenek önerilir.
-
-Ajan ana istemi sohbette salt okunur olarak "Rediacc'ten istem, revizyon N" biçiminde gösterir.
+Ajan, her birinde veri kaybı belirtilmiş, uygun stratejileri sunar ([stratejiler](/en/docs/security-advisories-fixes#strategies)).
 
 ## Onaylar
 
-Strateji, onay kapsamı, her veri kaybı seçimi ve atlama, bir ekip yöneticisi tarafından yanıtlanır. Diğer üyeler "Bir ekip yöneticisi bekleniyor" görür ve her ekip yöneticisi bir bildirim ile bir uyarı alır. İlk yanıt geçerlidir ve yanıtlayanın adıyla kaydedilir. Üçüncü bir kişi "Yanıtlayan" görür ve yeniden yanıtlayamaz.
+Bir ekip yöneticisi stratejiyi, onay kapsamını, her veri kaybı seçimini ve her atlamayı yanıtlar. Diğer üyeler "Waiting for a team admin" görür ve her ekip yöneticisi bir bildirim alır. İlk yanıt kazanır ve yanıtlayanın adıyla kaydedilir.
 
-Bir onayın neyi kapsadığı ikinci bir sorudur: bu adım, bu depoda seçilen stratejinin veri kaybedemeyecek her adımı, ekibin etkilenen her deposunda aynı strateji ya da adı geçen depolarda bültenin güvenli adımları için kalıcı bir izin. Onay planın bir karmasına bağlıdır; bu yüzden farklı bir plan kendi onayını gerektirir ve onay 24 saat sonra sona erer.
-
-Veri kaybedebilecek bir adım önceden hiçbir zaman kapsanmaz. Her biri çalıştığında kendi sorusunu sorar, aradaki farkı belirtir ve hiçbir izin, yetki ya da gözetimsiz pencere bunu ortadan kaldırmaz.
+Bir onay tek bir adımı, seçilen stratejinin bir depodaki her veri açısından güvenli adımını, aynı stratejiyi etkilenen her depoda ya da duyurunun güvenli adımları için adlandırılmış depolarda kalıcı bir ödeneği kapsar. Bir onay plana bağlıdır; bu yüzden farklı bir plan kendi onayını ister ve 24 saat sonra sona erer. Veri kaybedebilecek bir adım asla önceden onaylanmaz: çalıştığı anda sorar ve hiçbir ödenek onu geçemez.
 
 ### Bir uyarıdan onaylama
 
-Bir uyarı, isteği gösteren **/account/approve/** sayfasını açar. Sayfa, herhangi bir şey sorulmadan önce planı gösterir. Bir ekip yöneticisi, meydan okuması bu isteğe ve plana bağlı bir passkey ile onaylar. Passkey yoksa sayfa, oturum açmış oturuma ve bir ek doğrulama denetimine geri döner.
+1. İsteği taşıyan `/account/approve/` adresine giden uyarıyı açın.
+2. Bir şey sorulmadan önce gösterilen planı okuyun.
+3. O isteğe bağlı bir passkey ile onaylayın. Passkey yoksa oturum açılmış oturum ve bir adım yükseltme denetimi kullanılır.
 
-Aynı sayfa, CLI, bir yapay zekâ sohbeti veya bir MCP izni tarafından oluşturulan komutu da onaylar. Grand depoyu, makineyi, depoyu, isteyeni, cihazı, isteğin ne kadar önce oluşturulduğunu ve bir eşleşme kodunu gösterir. Yalnızca kod, komutun çalıştığı yerde gösterilenle eşleşiyorsa onaylayın. Bir istek Beklemede, Onaylandı, Reddedildi, Süresi doldu veya Onaylandı ve zaten kullanıldı durumunda olur; süresi dolmuş istek artık onaylanamaz.
+Aynı sayfa CLI'ın, bir yapay zeka sohbetinin veya bir MCP grant'in oluşturduğu komutları bir eşleşme koduyla onaylar. Yalnızca komutun çalıştığı yerde gösterilen kodla eşleştiğinde onaylayın. Süresi dolmuş bir istek onaylanamaz.
 
-## Derleme (Kök)
+## Düzenleme (kök)
 
-**/account/admin/advisories**, yazım kurulumunun kök sayfasıdır. Kaynak kayıtlarını listeler, derlenmiş bültenleri oluşturur ve düzenler, bunları sonda test verilerine karşı önizler, yayımlar veya geri çeker. Her yayım revizyonu artırır ve bir konuşma, başladığı revizyonu kaydeder.
+`/account/admin/advisories`, kök kurulumun yazım sayfasıdır. Kaynak kayıtlarını listeler, düzenlenmiş duyuruları düzenler, sonda fikstürlerine karşı önizler ve yayımlar veya geri çeker. **Draft with AI**, Rediacc kredilerini kullanır. Bir yayın bayrağı her ekip için bir vaka açar.
 
-**Yapay zekâyla taslak oluştur**, Rediacc sağlayıcısını ve Rediacc kredilerini kullanır. Bir bültenin yayın işaretini ayarlamak her ekip için bir vaka açar.
+## İlgili sayfalar
+
+- [Güvenlik duyuruları: denetimler ve düzeltmeler](/en/docs/security-advisories-fixes)
+- [Ajan Operasyonları](/en/docs/agentic-operations)
+- [Yapay zeka ajanı güvenliği](/en/docs/ai-agents-safety)
