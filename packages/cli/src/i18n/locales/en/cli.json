@@ -4161,7 +4161,7 @@
     "terms": {
       "declined": "The Terms of Service were not accepted, so no free license was fetched.",
       "required": "The Terms of Service have not been accepted for this account. Accept them at {{url}}, then run the command again.",
-      "requiredAccept": "Read them at {{url}} and accept them at {{acceptUrl}}, then run the command again.",
+      "requiredAccept": "The Terms of Service in force have not been accepted for this account, so the server refused the request. Read them at {{url}} and accept them at {{acceptUrl}}, then run the command again.",
       "requiredFree": "The Terms of Service were not accepted for this free license. Read them at {{url}}, then pass {{flag}} or set {{env}}.",
       "upcoming": "New Terms of Service {{version}} take effect on {{effective}}. Read them at {{url}}."
     },
