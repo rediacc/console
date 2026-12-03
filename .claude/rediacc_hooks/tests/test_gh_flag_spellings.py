@@ -20,6 +20,7 @@ import json
 import os
 import pathlib
 import subprocess
+import time
 
 import pytest
 
@@ -27,20 +28,28 @@ from rediacc_hooks import commit_policy, dispatch, shellscan
 from rediacc_hooks.tests import hookcases
 from rediacc_hooks.wellknown import GH_ORIGIN, GH_REPO, RENET_REPO
 
+
+def _days_ago(days: int) -> str:
+    """The local MMDD of `days` ago, the form block_stale_pr_branch_date reads."""
+    return time.strftime("%m%d", time.localtime(time.time() - days * 86400))
+
+
+# A stale day is computed from today, never a literal that is some year's today: 150 and 200 days back differ from today and from each other, and from a run that crosses midnight.
+STALE_DAY = _days_ago(150)
+STALE_OTHER_DAY = _days_ago(200)
+STALE_BRANCH = STALE_DAY + "-1"
+
 FOOTER = "\U0001f916 " + "Generated " + "with [Claude Code](u)"
 
 # gh, stubbed: every call is logged, `pr list` answers one open PR for renet and none elsewhere, everything else answers nothing (so a merge or a ready flip a guard judges is refused as unresolvable, and the log says which repo and PR it asked about).
-GH_STUB = (
-    """#!/bin/sh
+GH_STUB = """#!/bin/sh
 echo "$*" >> "$GH_LOG"
 case "$*" in
-  "pr list --repo %s "*) echo '[{"number":7,"title":"t","headRefName":"0101-1","isDraft":false}]';;
+  "pr list --repo %s "*) echo '[{"number":7,"title":"t","headRefName":"%s","isDraft":false}]';;
   "pr list "*) echo '[]';;
 esac
 exit 0
-"""
-    % RENET_REPO
-)
+""" % (RENET_REPO, STALE_BRANCH)
 
 
 def _git(cwd, *args):
@@ -60,13 +69,13 @@ def _git(cwd, *args):
 
 @pytest.fixture
 def world(tmp_path, monkeypatch):
-    """A console-looking checkout on `0101-1`, one commit ahead of its origin, with `gh` stubbed on PATH."""
+    """A console-looking checkout on the stale branch, one commit ahead of its origin, with `gh` stubbed on PATH."""
     root = tmp_path / "repo"
     root.mkdir()
-    _git(root, "init", "-q", "--initial-branch=0101-1")
+    _git(root, "init", "-q", f"--initial-branch={STALE_BRANCH}")
     _git(root, "remote", "add", "origin", "%s/%s.git" % (GH_ORIGIN, GH_REPO))
     _git(root, "commit", "-q", "--allow-empty", "-m", "a")
-    _git(root, "update-ref", "refs/remotes/origin/0101-1", "HEAD")
+    _git(root, "update-ref", f"refs/remotes/origin/{STALE_BRANCH}", "HEAD")
     _git(root, "commit", "-q", "--allow-empty", "-m", "b")
     (root / "foot.md").write_text("prose\n\n%s\n" % FOOTER, encoding="utf-8")
     (root / "prose.md").write_text("prose only\n", encoding="utf-8")
@@ -486,10 +495,18 @@ def test_the_judged_pr_is_the_operand_whatever_the_flag_order(world, stem, contr
 @pytest.mark.parametrize(
     ("control", "want", "other"),
     [
-        ("gh pr create --draft --head 0229-7", 2, "gh pr create -dH 0229-7"),
+        (
+            f"gh pr create --draft --head {STALE_OTHER_DAY}-7",
+            2,
+            f"gh pr create -dH {STALE_OTHER_DAY}-7",
+        ),
         ("gh pr create --draft --head 0229-7", 2, "gh pr create --draft -H0229-7"),
         ("gh pr create --draft --head 0229-7", 2, "gh pr -R %s create --draft -H 0229-7" % GH_REPO),
-        ("gh pr create --draft --head=0101-1", 0, "gh pr create --draft -H=0101-1"),
+        (
+            f"gh pr create --draft --head={STALE_BRANCH}",
+            0,
+            f"gh pr create --draft -H={STALE_BRANCH}",
+        ),
         ("gh pr create --draft -t x --base main", 0, "gh pr create --draft -t --head --base main"),
         (
             "gh api repos/o/r/git/refs -X POST -f ref=refs/heads/0229-7 -f sha=abc",
@@ -517,7 +534,7 @@ def test_the_judged_pr_is_the_operand_whatever_the_flag_order(world, stem, contr
         ("git switch -c 0229-7", 2, "git switch -qc 0229-7"),
         ("git switch -c 0229-7", 2, "git switch --cr 0229-7"),
         ("git switch -c 0229-7", 2, "git switch --force-c=0229-7"),
-        ("git switch 0101-1", 0, "git switch -q --no-create 0101-1"),
+        (f"git switch {STALE_BRANCH}", 0, f"git switch -q --no-create {STALE_BRANCH}"),
     ],
 )
 def test_second_branch_reads_head_in_every_spelling(world, control, want, other):
@@ -637,7 +654,7 @@ def test_the_walk_records_the_environment_a_gh_call_gets(cmd, repo):
 TODAY = hookcases.TODAY_MARK
 
 
-# Residue 1. The head a `gh pr create` names is read by `shellscan.gh_args`: `-dH x` names `x`, and `-t --head` titles a PR "--head" and names no head at all. The fixture's checkout is `0101-1`, stale on every day but one; `0229-7` is stale on every day but one other.
+# Residue 1. The head a `gh pr create` names is read by `shellscan.gh_args`: `-dH x` names `x`, and `-t --head` titles a PR "--head" and names no head at all. The fixture's checkout and `STALE_OTHER_DAY` are both computed from today, so neither is ever today.
 @pytest.mark.parametrize(
     ("control", "want", "other"),
     [
@@ -649,15 +666,21 @@ TODAY = hookcases.TODAY_MARK
             0,
             "B=%s-9; gh pr create -d --head $B" % TODAY,
         ),
-        ("gh pr create --draft --head 0229-7", 2, "gh pr create -dH 0229-7"),
-        ("gh pr create --draft --head 0229-7", 2, "gh pr create -dH=0229-7"),
-        # `-t` takes `--head` as its value, so the head is the checkout's, and `0101-1` is stale.
+        (
+            f"gh pr create --draft --head {STALE_OTHER_DAY}-7",
+            2,
+            f"gh pr create -dH {STALE_OTHER_DAY}-7",
+        ),
+        (
+            f"gh pr create --draft --head {STALE_OTHER_DAY}-7",
+            2,
+            f"gh pr create -dH={STALE_OTHER_DAY}-7",
+        ),
+        # `-t` takes `--head` as its value, so the head is the checkout's, and it is stale.
         ("gh pr create --draft -t x --base main", 2, "gh pr create --draft -t --head --base main"),
     ],
 )
 def test_stale_branch_date_reads_head_in_every_spelling(world, control, want, other):
-    if hookcases.today_filled(TODAY) in ("0101", "0229"):
-        pytest.skip("today is the fixture's own date")
     control, other = hookcases.today_filled(control), hookcases.today_filled(other)
     rc, _ = judge(world, "block_stale_pr_branch_date", control)
     assert rc == want, "control %r answered rc=%d, not %d" % (control, rc, want)
@@ -665,11 +688,9 @@ def test_stale_branch_date_reads_head_in_every_spelling(world, control, want, ot
     assert rc == want, "%r answered rc=%d where %r answers rc=%d" % (other, rc, control, want)
 
 
-# A `gh pr create` reads its checkout where its own `cd` put it (class sweep of 2026-12-02): read from the tool call's cwd alone, `cd ../fresh && gh pr create` judged the stale `0101-1` checkout it left.
+# A `gh pr create` reads its checkout where its own `cd` put it (class sweep of 2026-12-02): read from the tool call's cwd alone, `cd ../fresh && gh pr create` judged the stale checkout it left.
 def test_stale_branch_date_reads_the_checkout_the_create_runs_in(world):
     today = hookcases.today_filled(TODAY)
-    if today == "0101":
-        pytest.skip("today is the fixture's own date")
     root, _log = world
     fresh = root.parent / "fresh"
     fresh.mkdir()
@@ -686,8 +707,6 @@ def test_stale_branch_date_reads_the_checkout_the_create_runs_in(world):
 @pytest.mark.parametrize("home_word", ["~", "$HOME"])
 def test_stale_branch_date_places_a_home_relative_cd(world, home_word):
     today = hookcases.today_filled(TODAY)
-    if today == "0101":
-        pytest.skip("today is the fixture's own date")
     root, _log = world
     fresh = root.parent / "fresh"
     fresh.mkdir()
@@ -711,10 +730,22 @@ def test_stale_branch_date_places_a_home_relative_cd(world, home_word):
         ("git commit -m x -- a", 0, "git commit --no-ver -m x -- a"),
         ("git commit --no-verify -m x -- a", 2, "git commit --verify -n -m x -- a"),
         ("git commit --no-verify -m x -- a", 2, "git commit --no-veri -m x -- a"),
-        ("git push origin 0101-1", 0, "git push --no-verify --verify origin 0101-1"),
-        ("git push origin 0101-1", 0, "git push --no-ver origin 0101-1"),
-        ("git push --no-verify origin 0101-1", 2, "git push --no-veri origin 0101-1"),
-        ("git push --no-verify origin 0101-1", 2, "git push origin 0101-1 --no-verify"),
+        (
+            f"git push origin {STALE_BRANCH}",
+            0,
+            f"git push --no-verify --verify origin {STALE_BRANCH}",
+        ),
+        (f"git push origin {STALE_BRANCH}", 0, f"git push --no-ver origin {STALE_BRANCH}"),
+        (
+            f"git push --no-verify origin {STALE_BRANCH}",
+            2,
+            f"git push --no-veri origin {STALE_BRANCH}",
+        ),
+        (
+            f"git push --no-verify origin {STALE_BRANCH}",
+            2,
+            f"git push origin {STALE_BRANCH} --no-verify",
+        ),
         ("git merge --no-edit side", 0, "git merge --no-verify --verify side"),
         ("git merge --no-edit side", 0, "git merge -n side"),
         ("git merge --no-edit side", 0, "git merge --no-veri side"),
@@ -939,7 +970,7 @@ def test_every_declaring_builtin_walks(builtin):
         ("git branch 0229-7", 2, "git branch --format x 0229-7"),
         ("git branch 0229-7", 2, "git branch --column=never 0229-7"),
         ("git branch 0229-7", 2, "git branch -d --no-delete 0229-7"),
-        ("git branch --copy 0101-1 0229-7", 2, "git branch --cop 0101-1 0229-7"),
+        (f"git branch --copy {STALE_BRANCH} 0229-7", 2, f"git branch --cop {STALE_BRANCH} 0229-7"),
         ("git branch --list 0229-7", 0, "git branch -d 0229-7"),
         ("git branch --list 0229-7", 0, "git branch --contains HEAD 0229-7"),
         ("git branch --list 0229-7", 0, "git branch --sh"),
@@ -972,13 +1003,17 @@ def test_a_global_option_with_a_value_does_not_hide_the_verb(world):
 @pytest.mark.parametrize(
     ("control", "want", "other"),
     [
-        ("git push --force origin 0101-1", 2, "git push -uf origin 0101-1"),
-        ("git push --force origin 0101-1", 2, "git push -qf origin 0101-1"),
-        ("git push --force origin 0101-1", 2, "git push --forc=x origin 0101-1 --force"),
+        (f"git push --force origin {STALE_BRANCH}", 2, f"git push -uf origin {STALE_BRANCH}"),
+        (f"git push --force origin {STALE_BRANCH}", 2, f"git push -qf origin {STALE_BRANCH}"),
+        (
+            f"git push --force origin {STALE_BRANCH}",
+            2,
+            f"git push --forc=x origin {STALE_BRANCH} --force",
+        ),
         ("git push --force-with-lease origin main", 2, "git push --force-with origin main"),
         ("git push --force-with-lease origin main", 2, "git push --force-with=main origin main"),
         ("git push --mirror origin", 2, "git push --mirr origin"),
-        ("git push -u origin 0101-1", 0, "git push -uq origin 0101-1"),
+        (f"git push -u origin {STALE_BRANCH}", 0, f"git push -uq origin {STALE_BRANCH}"),
     ],
 )
 def test_force_push_reads_push_the_way_git_does(world, control, want, other):
@@ -1010,13 +1045,13 @@ def test_protected_branch_reads_push_the_way_git_does(world, control, want, othe
 @pytest.mark.parametrize(
     ("args", "publishes"),
     [
-        (["push", "origin", "0101-1"], True),
-        (["push", "-n", "--no-dry-run", "origin", "0101-1"], True),
-        (["push", "-d", "--no-delete", "origin", "0101-1"], True),
-        (["push", "--dry", "origin", "0101-1"], False),
-        (["push", "-qn", "origin", "0101-1"], False),
-        (["push", "-o", "x", "origin", ":0101-1"], False),
-        (["push", "--del", "origin", "0101-1"], False),
+        (["push", "origin", f"{STALE_BRANCH}"], True),
+        (["push", "-n", "--no-dry-run", "origin", f"{STALE_BRANCH}"], True),
+        (["push", "-d", "--no-delete", "origin", f"{STALE_BRANCH}"], True),
+        (["push", "--dry", "origin", f"{STALE_BRANCH}"], False),
+        (["push", "-qn", "origin", f"{STALE_BRANCH}"], False),
+        (["push", "-o", "x", "origin", f":{STALE_BRANCH}"], False),
+        (["push", "--del", "origin", f"{STALE_BRANCH}"], False),
     ],
 )
 def test_unrecorded_reviews_reads_publishing_the_way_git_does(args, publishes):
@@ -1030,12 +1065,12 @@ def test_unrecorded_reviews_reads_publishing_the_way_git_does(args, publishes):
 @pytest.mark.parametrize(
     ("scan", "deletes_only"),
     [
-        ("git push --delete origin 0101-1", True),
-        ("git push -d --no-delete origin 0101-1", False),
-        ("git push --del origin 0101-1", True),
-        ("git push -o ci.skip origin :0101-1", True),
-        ("git push --tags origin :0101-1", False),
-        ("git push origin :0101-1", True),
+        (f"git push --delete origin {STALE_BRANCH}", True),
+        (f"git push -d --no-delete origin {STALE_BRANCH}", False),
+        (f"git push --del origin {STALE_BRANCH}", True),
+        (f"git push -o ci.skip origin :{STALE_BRANCH}", True),
+        (f"git push --tags origin :{STALE_BRANCH}", False),
+        (f"git push origin :{STALE_BRANCH}", True),
     ],
 )
 def test_delete_only_reads_push_the_way_git_does(scan, deletes_only):
@@ -1076,9 +1111,9 @@ def _post_bash(name):
     [
         ("git push origin HEAD:0728-2", ["0728-2"]),
         ("git push origin 0728-3", ["0728-3"]),
-        ("git push -o ci.skip origin 0101-1", ["0101-1"]),
-        ("git push upstream 0101-1", ["0101-1"]),
-        ("git push origin 0101-1 2>&1 | tail -3", ["0101-1"]),
+        (f"git push -o ci.skip origin {STALE_BRANCH}", [f"{STALE_BRANCH}"]),
+        (f"git push upstream {STALE_BRANCH}", [f"{STALE_BRANCH}"]),
+        (f"git push origin {STALE_BRANCH} 2>&1 | tail -3", [f"{STALE_BRANCH}"]),
         ("git push", []),
     ],
 )

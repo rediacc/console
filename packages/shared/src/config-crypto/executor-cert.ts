@@ -30,7 +30,7 @@ export interface ExecutorCertClaims {
   /** The region the certifying root serves (`eu`, `bench-eu`, ...), the root entry's `region`. */
   region: string;
   /** Every host the company serves its console from, lowercase, from the binding props. */
-  hosts: string[];
+  hosts: readonly string[];
   /** The company executor's Ed25519 public key, base64 SPKI. */
   publicKeySpki: string;
   /** Epoch milliseconds the certificate was issued. */

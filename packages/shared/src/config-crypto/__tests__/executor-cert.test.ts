@@ -56,7 +56,7 @@ async function certFor(
     root: string;
     companyId: string;
     region: string;
-    hosts: string[];
+    hosts: readonly string[];
     publicKeySpki: string;
     issuedAt: number;
     notAfter: number;

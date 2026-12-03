@@ -476,7 +476,6 @@
     "py-skip|.claude/rediacc_hooks/tests/test_bash_semantics.py|pytest.skip(|#1",
     "py-skip|.claude/rediacc_hooks/tests/test_bash_semantics.py|pytest.skip(|#2",
     "py-skip|.claude/rediacc_hooks/tests/test_dispatch.py|pytest.skip(\"no ported pre-bash guard refuses a force push yet\")|#1",
-    "py-skip|.claude/rediacc_hooks/tests/test_gh_flag_spellings.py|pytest.skip(\"today is the fixture's own date\")|#1",
     "py-skip|.claude/rediacc_hooks/tests/test_githook_release_run.py|pytest.skip(\"the release-run admission reads /proc; without it nothing is admitted\")|#1",
     "py-skip|.claude/rediacc_hooks/tests/test_proc.py|needs_proc = pytest.mark.skipif(|#1",
     "py-skip|.claude/rediacc_hooks/tests/test_proc.py|pytest.skip(\"%s is not present on this host\" % BASH)|#1",
