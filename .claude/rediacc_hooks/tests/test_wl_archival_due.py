@@ -240,3 +240,9 @@ def test_the_stop_hook_queues_the_advisory_under_its_own_key_and_the_table_advis
     assert EFFORT.advises("archival-due-soon", "low") is False
     # An advisory, never a violation: it is queued with outq_add, not vadd.
     assert 'vadd(\n            "archival-due-soon"' not in body
+
+
+def test_a_checkout_with_no_review_directories_needs_no_retention_config(tmp_path):
+    """Nothing tracked under agent/reviews/ means nothing to warn about, so the advisory never reads `.ci/config/commit-review.json` (a fixture world, or a checkout without one, must not raise a reader failure)."""
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    assert CK.archival_due_soon_text(str(tmp_path), NOW) == ""

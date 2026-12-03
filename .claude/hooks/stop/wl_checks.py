@@ -6691,10 +6691,12 @@ def archival_due_soon_text(root, now=None, *, merged_at=None, retention_days=Non
     from rediacc_ci.quality import agent_session_archival as asa
 
     now = time.time() if now is None else now
+    tracked = C._git(root, "ls-files", asa.REVIEWS_DIR).splitlines()
+    if not asa.review_branches(tracked):
+        return ""
     if retention_days is None:
         retention_days = asa.retention_days(pathlib.Path(root))
     merged_at = merged_at or _archival_merged_at
-    tracked = C._git(root, "ls-files", asa.REVIEWS_DIR).splitlines()
     current = C._git(root, "branch", "--show-current")
     floor = float(retention_days) * 86400 - asa.DUE_SOON_HOURS * 3600
     dirs = []
