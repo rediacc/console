@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>webcredentials:eu.rediacc.cloud</string>
+		<string>webcredentials:us.rediacc.cloud</string>
+		<string>webcredentials:asia.rediacc.cloud</string>
+		<string>applinks:eu.rediacc.cloud</string>
+		<string>applinks:us.rediacc.cloud</string>
+		<string>applinks:asia.rediacc.cloud</string>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,120 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mountOffline } from '../offline.js';
+import { mountPicker } from '../picker.js';
+import type { HttpGet } from '../servers.js';
+import type { ShellState } from '../shell.js';
+import { STRINGS } from '../strings.js';
+
+const s = STRINGS.en!;
+
+function fakeShell(state: ShellState) {
+  return {
+    state,
+    getState: vi.fn(() => Promise.resolve(state)),
+    saveList: vi.fn(({ json }: { json: string }) => {
+      state.saved = json;
+      return Promise.resolve();
+    }),
+    select: vi.fn(() => Promise.resolve()),
+    openPicker: vi.fn(() => Promise.resolve()),
+    retry: vi.fn(() => Promise.resolve()),
+  };
+}
+
+const flush = () => new Promise((r) => setTimeout(r, 0));
+const okGet: HttpGet = () => Promise.resolve({ status: 200, data: { apiVersion: 1 } });
+
+describe('server picker', () => {
+  let root: HTMLElement;
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="app"></div>';
+    root = document.getElementById('app')!;
+  });
+
+  it('shows the explanation, the cloud regions and the saved servers', async () => {
+    const shell = fakeShell({
+      selected: null,
+      saved: JSON.stringify([{ origin: 'https://rediacc.example.com' }]),
+    });
+    await mountPicker(root, { shell, get: okGet, strings: s });
+    expect(root.querySelector('[data-testid=explain]')?.textContent).toContain(
+      'https://rediacc.example.com'
+    );
+    const origins = [...root.querySelectorAll<HTMLButtonElement>('button.server')].map(
+      (b) => b.dataset.origin
+    );
+    expect(origins).toEqual([
+      'https://eu.rediacc.cloud',
+      'https://us.rediacc.cloud',
+      'https://asia.rediacc.cloud',
+      'https://rediacc.example.com',
+    ]);
+  });
+
+  it('probes a custom server, saves it and selects it', async () => {
+    const shell = fakeShell({ selected: null, saved: null });
+    const get = vi.fn(okGet);
+    await mountPicker(root, { shell, get, strings: s });
+    root.querySelector<HTMLInputElement>('#server-url')!.value = 'rediacc.example.com/whatever';
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    expect(get).toHaveBeenCalledWith(
+      'https://rediacc.example.com/account/api/v1/.well-known/server-info'
+    );
+    expect(JSON.parse(shell.state.saved!)).toEqual([
+      { origin: 'https://rediacc.example.com', label: 'rediacc.example.com', preset: false },
+    ]);
+    expect(shell.select).toHaveBeenCalledWith({ origin: 'https://rediacc.example.com' });
+  });
+
+  it('refuses an http address without probing it', async () => {
+    const shell = fakeShell({ selected: null, saved: null });
+    const get = vi.fn(okGet);
+    await mountPicker(root, { shell, get, strings: s });
+    root.querySelector<HTMLInputElement>('#server-url')!.value = 'http://rediacc.example.com';
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await flush();
+    expect(get).not.toHaveBeenCalled();
+    expect(root.querySelector('[data-testid=status]')?.textContent).toBe(s.errInsecure);
+    expect(shell.select).not.toHaveBeenCalled();
+  });
+
+  it('does not select a server that fails the probe', async () => {
+    const shell = fakeShell({ selected: null, saved: null });
+    await mountPicker(root, {
+      shell,
+      get: () => Promise.resolve({ status: 200, data: { apiVersion: 9 } }),
+      strings: s,
+    });
+    root.querySelector<HTMLButtonElement>('button.server')!.click();
+    await flush();
+    expect(root.querySelector('[data-testid=status]')?.textContent).toBe(s.errApiVersion);
+    expect(shell.select).not.toHaveBeenCalled();
+  });
+
+  it('removes a saved server', async () => {
+    const shell = fakeShell({
+      selected: null,
+      saved: JSON.stringify([{ origin: 'https://rediacc.example.com' }]),
+    });
+    await mountPicker(root, { shell, get: okGet, strings: s });
+    root.querySelector<HTMLButtonElement>('button.remove')!.click();
+    expect(root.querySelectorAll('button.server')).toHaveLength(3);
+    expect(JSON.parse(shell.state.saved!)).toEqual([]);
+  });
+});
+
+describe('offline page', () => {
+  it('offers retry and another server', async () => {
+    document.body.innerHTML = '<div id="app"></div>';
+    const root = document.getElementById('app')!;
+    const shell = fakeShell({ selected: 'https://rediacc.example.com', saved: null });
+    await mountOffline(root, { shell, strings: s });
+    expect(root.textContent).toContain('https://rediacc.example.com');
+    const [retry, change] = [...root.querySelectorAll('button')];
+    retry!.click();
+    change!.click();
+    expect(shell.retry).toHaveBeenCalled();
+    expect(shell.openPicker).toHaveBeenCalled();
+  });
+});
