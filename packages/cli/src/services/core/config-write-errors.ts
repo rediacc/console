@@ -16,8 +16,6 @@ import { currentRequestContext } from './request-context.js';
 
 /** The served result's error code for a config change the executor has no store to save to. */
 export const CONFIG_WRITE_UNAVAILABLE = 'CONFIG_WRITE_UNAVAILABLE';
-/** The served result's error code for a push that kept losing the compare-and-swap. */
-const CONFIG_CONFLICT = 'CONFIG_CONFLICT';
 /** The served result's error code for a push the config store refused or never answered. */
 const CONFIG_WRITE_FAILED = 'CONFIG_WRITE_FAILED';
 
@@ -30,28 +28,6 @@ export class ConfigWriteUnavailableError extends CliExitError {
   constructor(command: string) {
     super(CONFIG_WRITE_UNAVAILABLE, t('errors.proxy.configWriteUnavailable', { command }));
     this.name = 'ConfigWriteUnavailableError';
-  }
-}
-
-/** A push that lost the compare-and-swap on every replay: another writer kept changing the config. */
-export class ConfigConflictError extends CliExitError {
-  constructor(command: string, attempts: number) {
-    super(
-      CONFIG_CONFLICT,
-      t('errors.proxy.configConflict', { command, attempts: String(attempts) }),
-      { retryable: true }
-    );
-    this.name = 'ConfigConflictError';
-  }
-}
-
-/** A push the config store refused, or could not be reached for; `reason` is the store's own answer. */
-export class ConfigWriteFailedError extends CliExitError {
-  constructor(command: string, reason: string, options: { retryable?: boolean } = {}) {
-    super(CONFIG_WRITE_FAILED, t('errors.proxy.configWriteFailed', { command, reason }), {
-      retryable: options.retryable ?? false,
-    });
-    this.name = 'ConfigWriteFailedError';
   }
 }
 

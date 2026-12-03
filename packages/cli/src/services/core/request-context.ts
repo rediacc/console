@@ -153,7 +153,7 @@ export interface RequestConfigScope {
   writeback?: ConfigWriteback;
   /**
    * The error code of a config write this scope refused or failed to save
-   * (CONFIG_WRITE_UNAVAILABLE, CONFIG_CONFLICT, CONFIG_WRITE_FAILED). The command's
+   * (CONFIG_WRITE_UNAVAILABLE, or CONFIG_WRITE_FAILED). The command's
    * own error handling flattens the thrown error into an exit, so the dispatch
    * reads the code from here to put it on the served result.
    */

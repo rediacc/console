@@ -3248,8 +3248,6 @@
     "errors.preview.serversPending": "d64a216a",
     "errors.preview.unsupportedPlatform": "c6f10da9",
     "errors.preview.versionMismatch": "cbbf079f",
-    "errors.proxy.configConflict": "74172bbe",
-    "errors.proxy.configWriteFailed": "24b3d20c",
     "errors.proxy.configWriteUnavailable": "ca775286",
     "errors.proxy.timeout": "4ad7c44b",
     "errors.proxy.unreachable": "d485c7c8",

@@ -102,7 +102,6 @@ function call(
   const sessions = {
     sessionForExec: vi.fn((_p: unknown, id?: string) => id ?? 'latest-session'),
     isSealed: vi.fn(() => true),
-    cekBytes: vi.fn(() => Promise.resolve(undefined)),
   };
   const run = dispatcher(
     {
@@ -133,7 +132,6 @@ function call(
     { params: {}, positionals: { ref: 'alpha' } } as never
   );
   return {
-    sessions,
     done: run({
       prepared: prepareCommand('repo status', {}, { ref: 'alpha' }),
       onEvent: extra.onEvent ?? (() => {}),
@@ -150,7 +148,7 @@ const ok: Executor = {
 describe('the run index row of a chat tool call', () => {
   it('begins under the tool call request id and ends with the outcome and output', async () => {
     const { index, begin, handle } = fakeIndex();
-    const { done, sessions } = call(ok, index, {
+    const { done } = call(ok, index, {
       configSessionId: 'console-session',
       request: turnRequest(),
     });
@@ -168,7 +166,6 @@ describe('the run index row of a chat tool call', () => {
     const tailKey = (begin.mock.calls[0]?.[0] as { tailKey: () => Promise<Uint8Array | undefined> })
       .tailKey;
     expect(Array.from((await tailKey()) ?? [])).toEqual(Array.from(TAIL_KEY));
-    expect(sessions.cekBytes).not.toHaveBeenCalled();
   });
 
   it('control: a carried tail key of another scope seals nothing', async () => {
@@ -245,10 +242,9 @@ describe('the run index row of a chat tool call', () => {
 
   it('control: a grant-bound call is indexed with no key to seal its tail', async () => {
     const { index, begin } = fakeIndex();
-    const { done, sessions } = call(ok, index, { grantId: 'grant-1', request: turnRequest() });
+    const { done } = call(ok, index, { grantId: 'grant-1', request: turnRequest() });
     await done;
     expect(begin.mock.calls[0]?.[0]).not.toHaveProperty('tailKey');
-    expect(sessions.cekBytes).not.toHaveBeenCalled();
   });
 
   describe('a run handed back as a detached job', () => {
