@@ -8,6 +8,7 @@
  * server never sees which card waits.
  */
 import { z } from 'zod';
+import { lazySchema } from './lazy-schema.js';
 import { advisorySeveritySchema } from './schema.js';
 import { STRATEGY_IDS } from './strategies.js';
 
@@ -34,68 +35,84 @@ export const ADVISORY_CASE_VERDICTS = [
 export type AdvisoryCaseVerdict = (typeof ADVISORY_CASE_VERDICTS)[number];
 
 /** A member as the board names them: the id and the display name (the account name, else the email). */
-export const caseMemberSchema = z.object({ userId: z.string(), name: z.string() });
+export const caseMemberSchema = lazySchema(() =>
+  z.object({ userId: z.string(), name: z.string() })
+);
 type CaseMember = z.infer<typeof caseMemberSchema>;
 
 export type { CaseMember };
 
-export const caseRepoSchema = z.object({
-  repoRef: z.string(),
-  verdict: z.enum(ADVISORY_CASE_VERDICTS),
-  component: z.string().nullable(),
-  version: z.string().nullable(),
-  checkedAt: z.string().nullable(),
-});
+export const caseRepoSchema = lazySchema(() =>
+  z.object({
+    repoRef: z.string(),
+    verdict: z.enum(ADVISORY_CASE_VERDICTS),
+    component: z.string().nullable(),
+    version: z.string().nullable(),
+    checkedAt: z.string().nullable(),
+  })
+);
 type CaseRepo = z.infer<typeof caseRepoSchema>;
 
 export type { CaseRepo };
 
-export const advisoryCaseRowSchema = z.object({
-  id: z.string(),
-  advisoryId: z.string(),
-  advisoryRevision: z.number().int(),
-  /** The advisory's title; empty when the advisory row is gone. */
-  title: z.string(),
-  severity: advisorySeveritySchema,
-  kev: z.boolean(),
-  state: z.enum(ADVISORY_CASE_STATES),
-  snoozeUntil: z.string().nullable(),
-  claimedBy: caseMemberSchema.nullable(),
-  claimExpiresAt: z.string().nullable(),
-  conversationId: z.string().nullable(),
-  strategy: z.enum(STRATEGY_IDS).nullable(),
-  pendingApprovals: z.array(z.object({ id: z.string() })),
-  repos: z.array(caseRepoSchema),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-});
+export const advisoryCaseRowSchema = lazySchema(() =>
+  z.object({
+    id: z.string(),
+    advisoryId: z.string(),
+    advisoryRevision: z.number().int(),
+    /** The advisory's title; empty when the advisory row is gone. */
+    title: z.string(),
+    severity: advisorySeveritySchema,
+    kev: z.boolean(),
+    state: z.enum(ADVISORY_CASE_STATES),
+    snoozeUntil: z.string().nullable(),
+    claimedBy: caseMemberSchema.nullable(),
+    claimExpiresAt: z.string().nullable(),
+    conversationId: z.string().nullable(),
+    strategy: z.enum(STRATEGY_IDS).nullable(),
+    pendingApprovals: z.array(z.object({ id: z.string() })),
+    repos: z.array(caseRepoSchema),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+  })
+);
 type AdvisoryCaseRow = z.infer<typeof advisoryCaseRowSchema>;
 
 export type { AdvisoryCaseRow };
 
-export const advisoryCaseDetailSchema = advisoryCaseRowSchema.extend({
-  summary: z.string(),
-  components: z.array(z.string()),
-  fixedVersions: z.array(z.string()),
-  references: z.array(z.string()),
-  decidedBy: caseMemberSchema.nullable(),
-  decidedAt: z.string().nullable(),
-  reason: z.string().nullable(),
-});
+export const advisoryCaseDetailSchema = lazySchema(() =>
+  advisoryCaseRowSchema.extend({
+    summary: z.string(),
+    components: z.array(z.string()),
+    fixedVersions: z.array(z.string()),
+    references: z.array(z.string()),
+    decidedBy: caseMemberSchema.nullable(),
+    decidedAt: z.string().nullable(),
+    reason: z.string().nullable(),
+  })
+);
 type AdvisoryCaseDetail = z.infer<typeof advisoryCaseDetailSchema>;
 
 export type { AdvisoryCaseDetail };
 
-export const advisoryCaseListResponseSchema = z.object({
-  cases: z.array(advisoryCaseRowSchema),
-  nextCursor: z.string().nullable(),
-});
-export const advisoryCaseResponseSchema = z.object({ case: advisoryCaseRowSchema });
-export const advisoryCaseDetailResponseSchema = z.object({ case: advisoryCaseDetailSchema });
-export const advisoryCaseConversationResponseSchema = z.object({
-  case: advisoryCaseRowSchema,
-  conversationId: z.string(),
-  bound: z.boolean(),
-  shared: z.number().int(),
-  unshared: z.number().int(),
-});
+export const advisoryCaseListResponseSchema = lazySchema(() =>
+  z.object({
+    cases: z.array(advisoryCaseRowSchema),
+    nextCursor: z.string().nullable(),
+  })
+);
+export const advisoryCaseResponseSchema = lazySchema(() =>
+  z.object({ case: advisoryCaseRowSchema })
+);
+export const advisoryCaseDetailResponseSchema = lazySchema(() =>
+  z.object({ case: advisoryCaseDetailSchema })
+);
+export const advisoryCaseConversationResponseSchema = lazySchema(() =>
+  z.object({
+    case: advisoryCaseRowSchema,
+    conversationId: z.string(),
+    bound: z.boolean(),
+    shared: z.number().int(),
+    unshared: z.number().int(),
+  })
+);

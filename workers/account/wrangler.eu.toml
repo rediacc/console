@@ -8,6 +8,11 @@ routes = [
   { pattern = "eu.rediacc.cloud", custom_domain = true }
 ]
 
+# One zod copy in the bundle: packages/shared resolves the root node_modules/zod and private/account its own pinned copy, two
+# separate npm roots that cannot dedupe, so without this both copies build their schemas at Worker startup (Cloudflare 10021).
+[alias]
+"zod" = "../../private/account/node_modules/zod/index.js"
+
 [vars]
 REGION = "eu"
 ENVIRONMENT = "edge"

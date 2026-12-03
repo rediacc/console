@@ -13,6 +13,11 @@ routes = [
 
 # The last [vars] placeholder is the cron heartbeat (private/account/src/services/cron-heartbeat.ts): OPS_HEALTH_INGEST_URL and the
 # masked OPS_HEALTH_COMPANY_KEY for a company on Cloudflare, nothing for a bench company (rediacc_ci.enterprise.configs).
+# One zod copy in the bundle: packages/shared resolves the root node_modules/zod and private/account its own pinned copy, two
+# separate npm roots that cannot dedupe, so without this both copies build their schemas at Worker startup (Cloudflare 10021).
+[alias]
+"zod" = "../../private/account/node_modules/zod/index.js"
+
 [vars]
 REGION = "@@REGION@@"
 ENVIRONMENT = "@@ENVIRONMENT@@"

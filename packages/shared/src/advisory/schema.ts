@@ -6,11 +6,12 @@
  * (incident/canonical.ts); a CVSS score travels as a decimal string.
  */
 import { z } from 'zod';
+import { lazySchema } from './lazy-schema.js';
 import { componentIdSchema, probeSpecSchema } from './probe.js';
 
 export const ADVISORY_SEVERITIES = ['low', 'medium', 'high', 'critical'] as const;
 export type AdvisorySeverity = (typeof ADVISORY_SEVERITIES)[number];
-export const advisorySeveritySchema = z.enum(ADVISORY_SEVERITIES);
+export const advisorySeveritySchema = lazySchema(() => z.enum(ADVISORY_SEVERITIES));
 
 /** Severity order for floors: a severity passes a floor when its rank is at or above it. */
 export function severityRank(severity: AdvisorySeverity): number {
@@ -20,84 +21,96 @@ export function severityRank(severity: AdvisorySeverity): number {
 export const ADVISORY_SOURCES = ['osv', 'kev'] as const;
 export type AdvisorySource = (typeof ADVISORY_SOURCES)[number];
 
-const isoTimestamp = z.iso.datetime({ offset: true });
+const isoTimestamp = lazySchema(() => z.iso.datetime({ offset: true }));
 
 /** An OSV, CVE or GHSA identifier (`CVE-2024-6387`, `GHSA-xxxx-xxxx-xxxx`, `DEBIAN-CVE-...`). */
-export const vulnIdSchema = z.string().regex(/^[A-Za-z][A-Za-z0-9._:-]{2,127}$/);
+export const vulnIdSchema = lazySchema(() => z.string().regex(/^[A-Za-z][A-Za-z0-9._:-]{2,127}$/));
 
-const osvEventSchema = z.union([
-  z.strictObject({ introduced: z.string().min(1).max(128) }),
-  z.strictObject({ fixed: z.string().min(1).max(128) }),
-  z.strictObject({ last_affected: z.string().min(1).max(128) }),
-  z.strictObject({ limit: z.string().min(1).max(128) }),
-]);
+const osvEventSchema = lazySchema(() =>
+  z.union([
+    z.strictObject({ introduced: z.string().min(1).max(128) }),
+    z.strictObject({ fixed: z.string().min(1).max(128) }),
+    z.strictObject({ last_affected: z.string().min(1).max(128) }),
+    z.strictObject({ limit: z.string().min(1).max(128) }),
+  ])
+);
 
-export const osvRangeSchema = z.object({
-  type: z.enum(['SEMVER', 'ECOSYSTEM', 'GIT']),
-  events: z.array(osvEventSchema).min(1).max(64),
-});
+export const osvRangeSchema = lazySchema(() =>
+  z.object({
+    type: z.enum(['SEMVER', 'ECOSYSTEM', 'GIT']),
+    events: z.array(osvEventSchema).min(1).max(64),
+  })
+);
 
-export const osvAffectedSchema = z.object({
-  package: z.object({
-    ecosystem: z.string().min(1).max(64),
-    name: z.string().min(1).max(256),
-  }),
-  ranges: z.array(osvRangeSchema).max(32).optional(),
-  versions: z.array(z.string().min(1).max(128)).max(512).optional(),
-});
+export const osvAffectedSchema = lazySchema(() =>
+  z.object({
+    package: z.object({
+      ecosystem: z.string().min(1).max(64),
+      name: z.string().min(1).max(256),
+    }),
+    ranges: z.array(osvRangeSchema).max(32).optional(),
+    versions: z.array(z.string().min(1).max(128)).max(512).optional(),
+  })
+);
 
 /** One raw record from a source, as stored in `advisory_sources`. */
-export const advisorySourceRecordSchema = z.strictObject({
-  source: z.enum(ADVISORY_SOURCES),
-  sourceId: vulnIdSchema,
-  aliases: z.array(vulnIdSchema).max(64),
-  modified: isoTimestamp,
-  summary: z.string().max(1024),
-  /** The source's own severity when it states one; KEV records carry none. */
-  severity: advisorySeveritySchema.nullable(),
-  /** KEV `dateAdded` (YYYY-MM-DD); null for OSV records. */
-  kevDateAdded: z.iso.date().nullable(),
-  affected: z.array(osvAffectedSchema).max(128),
-});
+export const advisorySourceRecordSchema = lazySchema(() =>
+  z.strictObject({
+    source: z.enum(ADVISORY_SOURCES),
+    sourceId: vulnIdSchema,
+    aliases: z.array(vulnIdSchema).max(64),
+    modified: isoTimestamp,
+    summary: z.string().max(1024),
+    /** The source's own severity when it states one; KEV records carry none. */
+    severity: advisorySeveritySchema.nullable(),
+    /** KEV `dateAdded` (YYYY-MM-DD); null for OSV records. */
+    kevDateAdded: z.iso.date().nullable(),
+    affected: z.array(osvAffectedSchema).max(128),
+  })
+);
 type AdvisorySourceRecord = z.infer<typeof advisorySourceRecordSchema>;
 
 export type { AdvisorySourceRecord };
 
 /** A curated advisory id: `RDC-<year>-<4+ digits>`. */
-export const advisoryIdSchema = z.string().regex(/^RDC-\d{4}-\d{4,}$/);
+export const advisoryIdSchema = lazySchema(() => z.string().regex(/^RDC-\d{4}-\d{4,}$/));
 
 /** One affected package of a curated advisory: the component, its OSV package and the ranges. */
-export const curatedAffectedSchema = osvAffectedSchema.extend({
-  component: componentIdSchema,
-});
+export const curatedAffectedSchema = lazySchema(() =>
+  osvAffectedSchema.extend({
+    component: componentIdSchema,
+  })
+);
 
 /**
  * The curated advisory Rediacc publishes (Design F1): components, affected ranges, the probe spec,
  * the curated part of the fix prompt, severity, the KEV flag and the broadcast flag. `revision`
  * bumps on every publish; a conversation records the revision it started from.
  */
-export const curatedAdvisorySchema = z.strictObject({
-  id: advisoryIdSchema,
-  revision: z.number().int().min(1),
-  title: z.string().min(1).max(200),
-  summary: z.string().min(1).max(4000),
-  severity: advisorySeveritySchema,
-  /** CVSS base score as a decimal string (`"9.8"`), or null. */
-  cvss: z
-    .string()
-    .regex(/^(?:10\.0|\d\.\d)$/)
-    .nullable(),
-  kev: z.boolean(),
-  broadcast: z.boolean(),
-  sourceIds: z.array(vulnIdSchema).min(1).max(32),
-  components: z.array(componentIdSchema).min(1).max(16),
-  affected: z.array(curatedAffectedSchema).min(1).max(64),
-  probe: probeSpecSchema,
-  /** The curated section joined onto FIX_PROMPT_BASE (Design F7). */
-  fixPrompt: z.string().max(16000),
-  publishedAt: isoTimestamp,
-  withdrawnAt: isoTimestamp.nullable(),
-});
+export const curatedAdvisorySchema = lazySchema(() =>
+  z.strictObject({
+    id: advisoryIdSchema,
+    revision: z.number().int().min(1),
+    title: z.string().min(1).max(200),
+    summary: z.string().min(1).max(4000),
+    severity: advisorySeveritySchema,
+    /** CVSS base score as a decimal string (`"9.8"`), or null. */
+    cvss: z
+      .string()
+      .regex(/^(?:10\.0|\d\.\d)$/)
+      .nullable(),
+    kev: z.boolean(),
+    broadcast: z.boolean(),
+    sourceIds: z.array(vulnIdSchema).min(1).max(32),
+    components: z.array(componentIdSchema).min(1).max(16),
+    affected: z.array(curatedAffectedSchema).min(1).max(64),
+    probe: probeSpecSchema,
+    /** The curated section joined onto FIX_PROMPT_BASE (Design F7). */
+    fixPrompt: z.string().max(16000),
+    publishedAt: isoTimestamp,
+    withdrawnAt: isoTimestamp.nullable(),
+  })
+);
 type CuratedAdvisory = z.infer<typeof curatedAdvisorySchema>;
 
 export type { CuratedAdvisory };
@@ -116,14 +129,16 @@ const includeExclude = <T extends z.ZodType>(item: T) =>
  * exploited-only, component and repo filters, channels and the digest. A broadcast reaches owners
  * and admins whatever these say; only the org opt-out stops it.
  */
-export const advisoryPreferencesSchema = z.strictObject({
-  severityFloor: advisorySeveritySchema,
-  exploitedOnly: z.boolean(),
-  components: includeExclude(componentIdSchema),
-  repos: includeExclude(z.string().min(1).max(256)),
-  channels: z.strictObject({ inApp: z.boolean(), email: z.boolean(), browser: z.boolean() }),
-  digest: z.enum(ADVISORY_DIGESTS),
-});
+export const advisoryPreferencesSchema = lazySchema(() =>
+  z.strictObject({
+    severityFloor: advisorySeveritySchema,
+    exploitedOnly: z.boolean(),
+    components: includeExclude(componentIdSchema),
+    repos: includeExclude(z.string().min(1).max(256)),
+    channels: z.strictObject({ inApp: z.boolean(), email: z.boolean(), browser: z.boolean() }),
+    digest: z.enum(ADVISORY_DIGESTS),
+  })
+);
 type AdvisoryPreferences = z.infer<typeof advisoryPreferencesSchema>;
 
 export type { AdvisoryPreferences };
