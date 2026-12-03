@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pytest
 
+from rediacc_ci.core import ghx
 from rediacc_ci.deploy import promote_r2_to_stable as port
 
 RUN = port.StableRun
@@ -91,6 +92,8 @@ def seams(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(port, "read_run_log", LOGS.get)
     monkeypatch.setattr(port, "latest_release_version", lambda: "3.0.1")
     monkeypatch.setenv("CLOUDFLARE_R2_ENDPOINT", "https://r2.example.test")
+    monkeypatch.setenv("PROMOTE_RETRY_DELAY_S", "0")
+    monkeypatch.setattr(port.awscli, "require", lambda *_a, **_k: "/usr/bin/aws")
     written = Written([])
     monkeypatch.setattr(port, "update_history", written)
     return written
@@ -149,3 +152,81 @@ def test_a_real_run_without_the_r2_endpoint_is_refused(seams, monkeypatch) -> No
 
 def test_the_plain_promote_still_refuses_any_argument() -> None:
     assert port.main(["--bogus"]) != 0
+
+
+# ---- review f824edf2: read failures, pre-write checks, a full run page -------------------------------------------
+
+
+def _gh_answer(monkeypatch: pytest.MonkeyPatch, returncode: int, stdout: str, stderr: str) -> None:
+    monkeypatch.setattr(
+        port.gh_retry,
+        "gh",
+        lambda args, **_k: ghx.GhResult(["gh", *args], returncode, stdout, stderr),
+    )
+
+
+def test_a_log_github_no_longer_holds_reads_as_gone(monkeypatch) -> None:
+    _gh_answer(monkeypatch, 1, "", "failed to get run log: log not found")
+    assert port.read_run_log(7) is None
+
+
+@pytest.mark.parametrize(
+    "stderr", ["API rate limit exceeded for user", "HTTP 502: Bad Gateway", "Bad credentials"]
+)
+def test_any_other_log_read_failure_raises_never_reads_as_gone(monkeypatch, stderr: str) -> None:
+    """f824edf2.1: a transient failure once read as 'unreadable' and dropped a readable run's version."""
+    _gh_answer(monkeypatch, 1, "", stderr)
+    with pytest.raises(port.LogReadError):
+        port.read_run_log(7)
+
+
+def test_a_log_read_failure_mid_loop_exits_two_and_writes_nothing(seams, monkeypatch) -> None:
+    def flaky(run_id: int) -> str | None:
+        if run_id == 102:
+            raise port.LogReadError("run 102: rate limited")
+        return LOGS.get(run_id)
+
+    monkeypatch.setattr(port, "read_run_log", flaky)
+    monkeypatch.setattr(port.r2_promote, "Transfers", lambda *_a, **_k: object())
+    assert port.main(["--backfill"]) == 2
+    assert seams.calls == 0
+
+
+def test_a_real_run_with_no_aws_cli_is_refused_before_anything_is_read(seams, monkeypatch) -> None:
+    """f824edf2.2: --backfill returned before main's awscli.require()."""
+    read: list[int] = []
+    monkeypatch.setattr(port, "list_stable_runs", lambda _limit: read.append(1) or list(RUNS))
+
+    def missing(*_a, **_k):
+        raise port.common.RefusalError("no aws CLI")
+
+    monkeypatch.setattr(port.awscli, "require", missing)
+    assert port.main(["--backfill"]) == 1
+    assert seams.calls == 0
+    assert read == []
+
+
+@pytest.mark.usefixtures("seams")
+def test_a_dry_run_needs_no_aws_cli(monkeypatch) -> None:
+    def missing(*_a, **_k):
+        raise port.common.RefusalError("no aws CLI")
+
+    monkeypatch.setattr(port.awscli, "require", missing)
+    assert port.main(["--backfill", "--dry-run"]) == 0
+
+
+def test_a_non_numeric_retry_delay_is_a_structured_refusal(seams, monkeypatch, capsys) -> None:
+    """f824edf2.4: float() raised an uncaught ValueError traceback."""
+    monkeypatch.setenv("PROMOTE_RETRY_DELAY_S", "ten")
+    assert port.main(["--backfill"]) == 2
+    assert "PROMOTE_RETRY_DELAY_S must be a number" in capsys.readouterr().err
+    assert seams.calls == 0
+
+
+@pytest.mark.usefixtures("seams")
+def test_a_full_run_page_warns_that_older_runs_may_be_missing(capsys) -> None:
+    """f824edf2.5: the --limit cap dropped older promotes without a word."""
+    assert port.main(["--backfill", "--dry-run", "--limit", str(len(RUNS))]) == 0
+    assert "the run list is full at --limit %d" % len(RUNS) in capsys.readouterr().err
+    assert port.main(["--backfill", "--dry-run", "--limit", str(len(RUNS) + 1)]) == 0
+    assert "the run list is full" not in capsys.readouterr().err

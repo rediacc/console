@@ -63,7 +63,7 @@ import tempfile
 from typing import TYPE_CHECKING
 
 from rediacc_ci import well_known
-from rediacc_ci.core import awscli, common, gh_retry
+from rediacc_ci.core import awscli, common, gh_retry, ghx
 from rediacc_ci.deploy import cf_purge_urls, channel_snapshot, channel_stamp, r2_promote
 
 if TYPE_CHECKING:
@@ -537,7 +537,7 @@ def _purge(urls: list[str], zone: str) -> None:
 
 # ---- the one-shot backfill (PLAN-release-notes D9, box RN7) ---------------------------------------------------------------
 #
-# `--backfill [--dry-run] [--limit N]` writes the history the successful `cd-release-stable.yml` runs can PROVE. Each run's promoted version is the line `promote_r2_to_stable` itself prints, `R2 promotion complete: edge vX -> stable`, read from the run's log; a run whose log is gone (GitHub keeps logs for a limited time) or that prints no such line is counted as unreadable and writes no row, so the page marks the versions it never saw as unknown, not as never-stable. The row's `promoted_at` is the run's last update. The newest row is cross-checked against the version the Latest Release names (the release `mark_production` moves), and a disagreement exits 1 whether or not the record is written. An existing row always wins over a found one, so a rerun adds nothing.
+# `--backfill [--dry-run] [--limit N]` writes the history the successful `cd-release-stable.yml` runs can PROVE. Each run's promoted version is the line `promote_r2_to_stable` itself prints, `R2 promotion complete: edge vX -> stable`, read from the run's log; a run whose log is gone (GitHub keeps logs for a limited time) or that prints no such line is counted as unreadable and writes no row, so the page marks the versions it never saw as unknown, not as never-stable; any other log read failure (rate limit, auth, network) stops the backfill with exit 2 and writes nothing. The row's `promoted_at` is the run's last update. The newest row is cross-checked against the version the Latest Release names (the release `mark_production` moves), and a disagreement exits 1 whether or not the record is written. An existing row always wins over a found one, so a rerun adds nothing.
 BACKFILL_WORKFLOW = "cd-release-stable.yml"
 BACKFILL_RUN_LIMIT = 200
 PROMOTED_LINE = re.compile(r"R2 promotion complete: edge v?(\d+\.\d+\.\d+) -> stable")
@@ -618,9 +618,29 @@ def list_stable_runs(limit: int) -> list[StableRun] | None:
         return None
 
 
+class LogReadError(RuntimeError):
+    """A run log that could not be read for a reason other than GitHub no longer holding it (rate limit, auth, network)."""
+
+
+# What `gh run view --log` says for a log GitHub no longer holds. Any other failure is a LogReadError, so a
+# transient error never turns a readable run into an unreadable one and drops its version (review f824edf2.1).
+_LOG_GONE_MARKERS = ("not found", "http 404", "http 410", "expired", "no longer available")
+
+
 def read_run_log(run_id: int) -> str | None:
-    """The log of one run, or None when GitHub no longer has it."""
-    return _gh_text(["run", "view", str(run_id), "--repo", well_known.GH_REPO, "--log"])
+    """The log of one run, or None when GitHub no longer has it. Raises LogReadError for any other failure."""
+    result = gh_retry.gh(
+        ["run", "view", str(run_id), "--repo", well_known.GH_REPO, "--log"], timeout=180.0
+    )
+    if result.ok:
+        return result.stdout
+    lowered = (result.stderr or "").lower()
+    if result.failure == ghx.FAILURE_FAILED and any(m in lowered for m in _LOG_GONE_MARKERS):
+        return None
+    raise LogReadError(
+        "run %d: gh run view --log failed (%s): %s"
+        % (run_id, result.failure, (result.stderr or "").strip()[-300:] or "(no stderr)")
+    )
 
 
 def latest_release_version() -> str:
@@ -632,8 +652,32 @@ def latest_release_version() -> str:
         return ""
 
 
+def _backfill_writer() -> tuple[str, float] | int:
+    """(R2 endpoint, retry delay) a real backfill writes with, or the exit code that refuses it. Checked before anything is read, the same pre-write checks `main` runs (review f824edf2.2, f824edf2.4)."""
+    try:
+        awscli.require()
+    except common.RefusalError as exc:
+        exc.report()
+        return exc.code
+    env = environment()
+    endpoint = env["CLOUDFLARE_R2_ENDPOINT"]
+    if not endpoint:
+        print("%s: CLOUDFLARE_R2_ENDPOINT must be set to write the record" % SELF, file=sys.stderr)
+        return 2
+    try:
+        delay = float(env["PROMOTE_RETRY_DELAY_S"] or "0")
+    except ValueError:
+        print(
+            "%s: PROMOTE_RETRY_DELAY_S must be a number of seconds, not %r"
+            % (SELF, env["PROMOTE_RETRY_DELAY_S"]),
+            file=sys.stderr,
+        )
+        return 2
+    return endpoint, delay
+
+
 def backfill_main(argv: list[str]) -> int:
-    """`--backfill [--dry-run] [--limit N]`. Exit 0 done, 1 the newest row disagrees with the Latest Release, 2 a bad argument or an unreadable run list."""
+    """`--backfill [--dry-run] [--limit N]`. Exit 0 done, 1 the newest row disagrees with the Latest Release, 2 a bad argument, a refused writer, an unreadable run list or a run log that failed to read."""
     dry = "--dry-run" in argv
     rest = [a for a in argv if a != "--dry-run"]
     limit = BACKFILL_RUN_LIMIT
@@ -642,13 +686,29 @@ def backfill_main(argv: list[str]) -> int:
     elif rest:
         print("%s: usage: --backfill [--dry-run] [--limit N]" % SELF, file=sys.stderr)
         return 2
+    writer = None
+    if not dry:
+        writer = _backfill_writer()
+        if isinstance(writer, int):
+            return writer
     runs = list_stable_runs(limit)
     if runs is None:
         print(
             "%s: the run list of %s could not be read" % (SELF, BACKFILL_WORKFLOW), file=sys.stderr
         )
         return 2
-    rows, unreadable = evidence_rows(runs, read_run_log)
+    if len(runs) >= limit:
+        # GitHub lists newest first, so a full page may hide older promotes (review f824edf2.5).
+        print(
+            "%s: warning: the run list is full at --limit %d, so older successful runs may be missing "
+            "from the rows and the unreadable count; rerun with a larger --limit" % (SELF, limit),
+            file=sys.stderr,
+        )
+    try:
+        rows, unreadable = evidence_rows(runs, read_run_log)
+    except LogReadError as exc:
+        print("%s: %s; nothing written" % (SELF, exc), file=sys.stderr)
+        return 2
     for row in rows:
         print("%s  %s" % (row["version"], row["promoted_at"]))
     print(
@@ -662,18 +722,12 @@ def backfill_main(argv: list[str]) -> int:
         "the Latest Release names v%s; the newest backfilled row is v%s: %s"
         % (latest or "?", newest or "?", "agree" if agrees else "DISAGREE")
     )
-    if not dry:
-        env = environment()
-        endpoint = env["CLOUDFLARE_R2_ENDPOINT"]
-        if not endpoint:
-            print(
-                "%s: CLOUDFLARE_R2_ENDPOINT must be set to write the record" % SELF, file=sys.stderr
-            )
-            return 2
+    if writer is not None:
+        endpoint, delay = writer
         stage_root = tempfile.mkdtemp(prefix="promote-history-")
         try:
             added = update_history(
-                r2_promote.Transfers(SELF, endpoint, float(env["PROMOTE_RETRY_DELAY_S"] or "0")),
+                r2_promote.Transfers(SELF, endpoint, delay),
                 lambda existing: merge_backfill(existing, rows),
                 stage_root,
             )
