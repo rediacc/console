@@ -323,7 +323,11 @@ export class RemoteConfigAdapter {
       key: cek,
       highWater: this.policyHighWater(lease),
     });
-    return { principal: session.principal, policy };
+    return {
+      principal: session.principal,
+      policy,
+      ...(session.approvalTap ? { approvalTap: true } : {}),
+    };
   }
 
   /** `GET /configs/:id/policy`: the record, or null when the server holds none for that config. */
@@ -590,6 +594,7 @@ export class RemoteConfigAdapter {
       cekGeneration?: number;
       orgRole?: unknown;
       userEmail?: unknown;
+      approvalTap?: unknown;
     }>(lease, '/account/api/v1/configs/session', { method: 'POST' });
 
     return {
@@ -598,6 +603,7 @@ export class RemoteConfigAdapter {
       sdkEpoch: resp.data.sdkEpoch,
       cekGeneration: resp.data.cekGeneration,
       principal: sessionPrincipalOf(resp.data.orgRole, resp.data.userEmail),
+      approvalTap: resp.data.approvalTap === true,
     };
   }
 

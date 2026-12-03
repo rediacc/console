@@ -97,6 +97,8 @@ export interface SessionMaterial {
    * which a policy decision refuses rather than guess.
    */
   principal: SessionPrincipal | undefined;
+  /** The session's `approvalTap`: true when gated commands need an approval tap (PLAN-cli-approval-tap D4). */
+  approvalTap: boolean;
 }
 
 /** The caller a remote config's session names: its org role and email. */
@@ -109,4 +111,9 @@ export interface SessionPrincipal {
 export interface RemotePolicyContext {
   principal: SessionPrincipal;
   policy: EffectivePolicy;
+  /**
+   * The session asks this device for a passkey tap on a second device before a gated command runs
+   * (PLAN-cli-approval-tap D4); absent or false when it asks none.
+   */
+  approvalTap?: boolean;
 }

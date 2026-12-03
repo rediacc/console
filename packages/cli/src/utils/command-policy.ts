@@ -6,7 +6,14 @@
  * (services/policy/enforce.ts); the command flags (grandGuard, forkBlocked, agentBlocked) come
  * from the CLI contract, generated from command-metadata.ts.
  */
+import { hostname } from 'node:os';
 import path from 'node:path';
+import {
+  type GatedEntry,
+  type GatedRun,
+  type GateReason,
+  gateReasons,
+} from '@rediacc/shared/approval';
 import { CLI_CONTRACT, type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import { POLICY_DEFAULTS } from '@rediacc/shared/config/defaults';
 import {
@@ -28,11 +35,13 @@ import type {
 import { findUnreachable, RemoteAuthError } from '../adapters/remote-config-errors.js';
 import { COMMAND_METADATA } from '../config/command-metadata.js';
 import { t } from '../i18n/index.js';
+import { accountActionRequestServer } from '../services/approval/action-request-client.js';
+import { requestTap, type TapDeps, type TapReceipt } from '../services/approval/tap.js';
 import { configService } from '../services/config/config-resources.js';
 import { RemoteTokenRefreshError } from '../services/config/device-token-refresh.js';
 import { localPolicyCeiling } from '../services/config/policy-record.js';
 import { auditLog } from '../services/core/audit-log.js';
-import { currentRequestContext } from '../services/core/request-context.js';
+import { currentRequestContext, writeStderr } from '../services/core/request-context.js';
 import { paramsFromCommand, positionalsFromCommand } from '../services/executor/proxy-command.js';
 import { DecisionError, enforce } from '../services/policy/enforce.js';
 import { readEnvOverrides } from '../services/policy/overrides-env.js';
@@ -219,6 +228,11 @@ export function setConfirmGrand(value: string | undefined): void {
 interface LocalJudgement {
   principal: DecisionPrincipal;
   policy: EffectivePolicy | null;
+  /**
+   * Set when the account server asks this device for an approval tap on a gated command (the session's
+   * `approvalTap`, PLAN-cli-approval-tap D4): the requester id the request is raised under, the device's key id.
+   */
+  tap?: { requesterId: string };
 }
 
 /** One session per adapter per process: a command judged twice (variadic refs) asks once. */
@@ -318,8 +332,12 @@ async function remoteJudgement(
       pending = adapter.policyContext();
       remoteJudgements.set(adapter, pending);
     }
-    const { principal, policy } = await pending;
-    return { principal: { kind, ...principal }, policy };
+    const { principal, policy, approvalTap } = await pending;
+    return {
+      principal: { kind, ...principal },
+      policy,
+      ...(approvalTap === true ? { tap: { requesterId: run.remote.storageKeyId } } : {}),
+    };
   } catch (error) {
     return sessionFailure(kind, recovery, run, { adapter, error });
   }
@@ -355,7 +373,13 @@ async function cachedJudgement(
   error: unknown
 ): Promise<LocalJudgement> {
   const kept = await adapter.cachedPolicyContext();
-  if (kept) return { principal: { kind, ...kept.principal }, policy: kept.policy };
+  if (kept) {
+    return {
+      principal: { kind, ...kept.principal },
+      policy: kept.policy,
+      ...(kept.approvalTap === true ? { tap: { requesterId: run.remote.storageKeyId } } : {}),
+    };
+  }
   throw new CliExitError(
     ERROR_CODES.VALIDATION_ERROR,
     t('errors.agent.policyUnjudged', {
@@ -541,13 +565,79 @@ async function enforceLocal(
   entry: ContractCommand | undefined,
   target: TargetRef,
   recovery: SessionRecovery = 'none'
-): Promise<void> {
-  if (currentRequestContext() !== undefined) return;
+): Promise<LocalJudgement | null> {
+  if (currentRequestContext() !== undefined) return null;
   const judgement = await localJudgement(recovery, commandPath);
-  if (judgement === null) return;
+  if (judgement === null) return null;
   const { principal, policy } = judgement;
-  if (principal.kind === 'human' && policy === null) return;
+  if (principal.kind === 'human' && policy === null) return judgement;
   await judge({ principal, command: decisionCommandOf(commandPath, entry), target, policy });
+  return judgement;
+}
+
+// ─── The approval tap (PLAN-cli-approval-tap D3, D4) ─────────────────────────
+
+/**
+ * The tap verdict of a run the policy already allowed: `needs_tap` when the account server asks this device for
+ * approval taps and the run is gated (a destructive, delete, grand-repo, secret-reveal, key-change or
+ * machine-secret run that is not a preview), `allow` otherwise.
+ */
+export type TapVerdict = { verdict: 'allow' } | { verdict: 'needs_tap'; reasons: GateReason[] };
+
+export function tapVerdict(entry: GatedEntry, run: GatedRun, tapRequired: boolean): TapVerdict {
+  if (!tapRequired) return { verdict: 'allow' };
+  const reasons = gateReasons(entry, run);
+  return reasons.length === 0 ? { verdict: 'allow' } : { verdict: 'needs_tap', reasons };
+}
+
+/** The receipt this invocation's tap redeemed, which a sealed run carries as its approval; null before one. */
+let tapReceipt: TapReceipt | null = null;
+
+export function currentTapReceipt(): TapReceipt | null {
+  return tapReceipt;
+}
+
+/** The seam the tap flow runs through; tests replace it. */
+let tapDeps: () => TapDeps = () => ({
+  server: accountActionRequestServer(),
+  write: (line) => writeStderr(`${line}\n`),
+  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  now: () => Date.now(),
+});
+
+/** Replace the tap seam (tests); answers the previous one. */
+export function setTapDeps(next: () => TapDeps): () => TapDeps {
+  const previous = tapDeps;
+  tapDeps = next;
+  return previous;
+}
+
+/**
+ * Turn a `needs_tap` verdict into the tap: raise, print the approve URL and match code, poll, and keep the
+ * checked receipt for the run. A decline, an expiry or a receipt for another command throws before the action
+ * runs; a run that is not gated, or a device the server asks no tap of, raises nothing.
+ */
+export async function enforceTap(
+  judgement: LocalJudgement | null,
+  entry: ContractCommand | undefined,
+  run: GatedRun,
+  target: TargetRef
+): Promise<TapReceipt | null> {
+  if (!judgement?.tap || !entry) return null;
+  if (tapVerdict(entry, run, true).verdict === 'allow') return null;
+  const deviceLabel = hostname();
+  const receipt = await requestTap(
+    {
+      entry,
+      run,
+      requester: { kind: 'cli', id: judgement.tap.requesterId, label: deviceLabel, deviceLabel },
+      machine: target.machine ?? null,
+      repo: target.ref ?? null,
+    },
+    tapDeps()
+  );
+  tapReceipt = receipt;
+  return receipt;
 }
 
 /** A positional or flag value as the name it carries, or undefined. */
@@ -602,9 +692,24 @@ export async function enforceRootCommand(
   entry: ContractCommand | undefined,
   actionCommand: Command
 ): Promise<void> {
-  if (ACTION_RESOLVED_TARGETS.has(commandPath)) return;
+  const recovery = sessionRecoveryOf(commandPath, actionCommand);
   const target = entry ? targetOf(entry, actionCommand) : {};
-  await enforceLocal(commandPath, entry, target, sessionRecoveryOf(commandPath, actionCommand));
+  const run = entry
+    ? {
+        params: paramsFromCommand(entry, actionCommand),
+        positionals: positionalsFromCommand(entry, actionCommand),
+      }
+    : { params: {} };
+  if (ACTION_RESOLVED_TARGETS.has(commandPath)) {
+    // The action judges its own target; the tap is asked here, while the parsed arguments are in hand.
+    if (currentRequestContext() !== undefined || !entry || gateReasons(entry, run).length === 0) {
+      return;
+    }
+    await enforceTap(await localJudgement(recovery, commandPath), entry, run, target);
+    return;
+  }
+  const judgement = await enforceLocal(commandPath, entry, target, recovery);
+  await enforceTap(judgement, entry, run, target);
 }
 
 /**
