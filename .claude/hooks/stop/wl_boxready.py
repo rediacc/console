@@ -230,7 +230,7 @@ def vmcheck_admits(root, owns=()) -> bool:
 
 
 def default_probe(root) -> NeedsProbe:
-    """The probes against the checkout at `root`, each run at most once."""
+    """The probes against the checkout at `root`, each cached: `bench` and `pushed` run at most once, `vmcheck` once per distinct Owns tuple (its sides differ)."""
     return NeedsProbe(
         vmcheck=functools.cache(lambda owns=(): vmcheck_admits(root, tuple(owns))),
         bench=functools.cache(lambda: bench_at_branch(root)),
