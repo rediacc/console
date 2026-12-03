@@ -491,7 +491,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-bump-k3s-upstream-1-36-4.md` | compacted | 35 | 0 | 0 | 2420 |
 | `agent/plans/PLAN-canary-on-clusters.md` | proposed | 70 | 3 | 5 | 15561 |
 | `agent/plans/PLAN-cf-token-hardening.md` | draft | 61 | 6 | 2 | 9960 |
-| `agent/plans/PLAN-chat-sync-share.md` | approved | 57 | 1 | 6 | 17653 |
+| `agent/plans/PLAN-chat-sync-share.md` | approved | 58 | 1 | 6 | 17694 |
 | `agent/plans/PLAN-chunk-store-browse-DECISION.md` | compacted | 37 | 0 | 0 | 2572 |
 | `agent/plans/PLAN-chunk-store-browse-engine.md` | compacted | 56 | 0 | 0 | 5233 |
 | `agent/plans/PLAN-chunk-store-browse-server.md` | compacted | 48 | 0 | 0 | 4913 |
@@ -526,12 +526,12 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-console-command-line.md` | approved | 141 | 2 | 14 | 26935 |
 | `agent/plans/PLAN-console-confirm-stepup.md` | approved | 126 | 1 | 10 | 22943 |
 | `agent/plans/PLAN-console-contract-semantics.md` | approved | 138 | 3 | 12 | 27725 |
-| `agent/plans/PLAN-console-dock-prompt.md` | approved | 81 | 1 | 11 | 21597 |
+| `agent/plans/PLAN-console-dock-prompt.md` | approved | 82 | 1 | 11 | 21638 |
 | `agent/plans/PLAN-console-form-layout.md` | approved | 56 | 1 | 5 | 10461 |
 | `agent/plans/PLAN-console-ia.md` | approved | 101 | 2 | 8 | 18728 |
 | `agent/plans/PLAN-console-private.md` | proposed | 335 | 32 | 0 | 57212 |
 | `agent/plans/PLAN-console-run-index.md` | approved | 137 | 2 | 13 | 27517 |
-| `agent/plans/PLAN-console-run-timings.md` | approved | 44 | 1 | 5 | 11828 |
+| `agent/plans/PLAN-console-run-timings.md` | approved | 45 | 1 | 5 | 11869 |
 | `agent/plans/PLAN-consolidation-pressure.md` | compacted | 60 | 0 | 10 | 5277 |
 | `agent/plans/PLAN-csi-staging-redesign.md` | proposed | 79 | 4 | 8 | 15130 |
 | `agent/plans/PLAN-d1-eu-jurisdiction.md` | approved | 96 | 17 | 5 | 21768 |
@@ -565,7 +565,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-forensics-reports.md` | approved | 127 | 2 | 12 | 25477 |
 | `agent/plans/PLAN-forensics-shipping.md` | approved | 141 | 2 | 14 | 36068 |
 | `agent/plans/PLAN-free-license.md` | approved | 128 | 1 | 12 | 32022 |
-| `agent/plans/PLAN-funnel-metrics.md` | approved | 71 | 4 | 5 | 12393 |
+| `agent/plans/PLAN-funnel-metrics.md` | approved | 72 | 4 | 5 | 12434 |
 | `agent/plans/PLAN-gh-swallow-gates-audit.md` | compacted | 49 | 0 | 6 | 4454 |
 | `agent/plans/PLAN-ghcr-registry-cleanup.md` | proposed | 56 | 5 | 2 | 13406 |
 | `agent/plans/PLAN-git-history-media-rewrite.md` | compacted | 37 | 0 | 0 | 2958 |
@@ -654,7 +654,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 101 | 4 | 13 | 22248 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 327 | 8 | 11 | 35091 |
-| `agent/plans/PLAN-run-animations.md` | approved | 163 | 25 | 0 | 34094 |
+| `agent/plans/PLAN-run-animations.md` | approved | 169 | 27 | 0 | 34502 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
 | `agent/plans/PLAN-sandbox-tenant-separation.md` | approved | 123 | 1 | 7 | 25158 |
 | `agent/plans/PLAN-scope-bws-signing-key-to-consuming-step.md` | executing | 134 | 1 | 9 | 12472 |

@@ -36,6 +36,7 @@ Owner: d778be9d
 - [x] RT5 [writer] Translate the new console.json keys into the 12 other locales, naturalized per docs/i18n/CONVENTIONS.md, then `npm run i18n:generate-hashes -- --surface account-web`. Accept: `npm run check:i18n` rc 0
     (ticked) 2026-12-01T08:06:02Z by d778be9d: landed, gitlink commit:fb0db95dd0; shared build, account 18 and web 789 tests rc=0
 - [ ] LP-bench [live] Deploy the account and proxy Workers to the eu bench, run a chat command that reports steps (`repo status` on a bench machine), hover and tap its panel bar, reload the page and open the Jobs list. Accept: screenshots of the bar and card before and after the reload and of the Jobs Steps column, the run row's `steps` read through `GET /console/runs/<id>`, and `live_proof record`
+  Accept: live-proof bench account-smoke
 
 ## Risks
 

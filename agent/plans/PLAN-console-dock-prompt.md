@@ -73,6 +73,7 @@ Operator request 2026-12-01: the "Org config · v<n>" text moves to the top-righ
 - [x] DP11 [writer] Regression sweep: the Cmd+K palette's `rdc ` mode and the command page keep their behaviour (their suites unchanged and green), the web typecheck, biome on every touched file, and the page-docs gate. Accept: `(cd private/account/web && npx vitest run src/components/console/__tests__ src/pages/console/__tests__)` rc 0, `(cd private/account/web && npx tsc --noEmit)` rc 0, `npm run check:ci-account-page-docs` rc 0
     (ticked) 2026-12-01T06:16:47Z by d778be9d: landed console c1d4b11678 64eb2b471c 1704f7bc39, account gitlink commit:51c67540c5; shared 278, web 419, account 39 tests passed, check:i18n rc=0
 - [ ] LP-bench [live] Deploy the account Worker and the proxy executor to the eu bench; open /account/console/ai with a conversation, open the Runs dock, focus the box (list above, every group, side card on Down), run `rdc machine list`, see the card land with no model call, send a message and read a reply that refers to the run; measure the chat page scrollHeight equal to the viewport, and see the chip beside Lock config. Accept: screenshots, the network log showing no `/console/ai/chat` request between the run and the send, and `live_proof record`
+  Accept: live-proof bench account-smoke
 
 ## Risks
 

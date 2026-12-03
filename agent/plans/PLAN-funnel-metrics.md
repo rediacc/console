@@ -59,6 +59,7 @@ The operator asked to re-analyze product analytics after Stripe checkout was rem
     (ticked) 2026-12-02T12:41:28Z by d778be9d: writer TICK done: landed 67ac9f8675f7; commit:67ac9f8675f7 packages/www/src/i18n/translations/.naturalized-hashes.json:1
 - [ ] FM7 [lead] Mark PLAN-portal-analytics.md `Status: superseded` with a `Ruling:` line quoting the operator's answer, and add a dated correction line to PLAN-www-funnel-truthfulness.md O1 naming `account_link_click` and `region_selected` as the www goals in place of `checkout_start`, `trial_start` and `purchase`; then regenerate. Accept: `npm run check:ci-plan-boxes -- --update` rc 0 and `npm run check:ci-plan-record` rc 0.
 - [ ] LP-bench [live] Deploy the branch's account worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`) after FM1-FM4 land. Accept: live-proof bench account-smoke.
+  Accept: live-proof bench account-smoke
 - [ ] FM-L1 [live] eu bench: a fresh email requests a magic link from `/account/login?utm_source=fmtest&utm_campaign=fm` and signs in; `GET /admin/funnel` with a root API token then shows account_created and email_verified each one higher than before, campaign `fm` in the breakdown, and no id or email in the body. Accept: the before and after transcripts recorded under `## Outcome`.
 
 ## Risks
