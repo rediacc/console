@@ -123,6 +123,21 @@ describe('the organization-session refusals, in English', () => {
     expect(error.message).toContain(loginUrl);
   });
 
+  it('keeps a top-level sessionOrgId when `details` is present but lacks it', async () => {
+    const error = await refused(
+      403,
+      {
+        error: 'x',
+        code: 'ORG_SESSION_MISMATCH',
+        sessionOrgId: 'org_top_1',
+        details: { other: 1 },
+      },
+      '/account/api/v1/organization?orgId=org_other'
+    );
+    expect(error.message).toContain('org_top_1');
+    expect(error.message).not.toContain('{{');
+  });
+
   it('ORG_SESSION_MISMATCH without an organization id prints no empty slot', async () => {
     const error = await refused(
       403,
