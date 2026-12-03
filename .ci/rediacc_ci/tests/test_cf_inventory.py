@@ -338,12 +338,16 @@ def _grep_create(pattern: str, *where: str) -> set[str]:
         text=True,
         check=True,
     )
-    rx = re.compile(pattern)
+    return _scan(re.compile(pattern), paths.repo_root(), filter(None, done.stdout.split("\0")))
+
+
+def _scan(rx: re.Pattern[str], root, names) -> set[str]:
+    """The NAMES under ROOT whose whole text RX matches. A file that is not valid UTF-8 is still read, its undecodable bytes replaced, as `git grep` matched bytes (review 1000ab39.2); only a tracked path with no file behind it (deleted in the working tree, a submodule directory) is passed over, and any other read error fails the scan."""
     hits = set()
-    for name in filter(None, done.stdout.split("\0")):
+    for name in names:
         try:
-            text = (paths.repo_root() / name).read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
+            text = (root / name).read_bytes().decode("utf-8", errors="replace")
+        except (FileNotFoundError, IsADirectoryError):
             continue
         if rx.search(text):
             hits.add(name)
@@ -381,7 +385,14 @@ def test_the_create_grep_sees_the_argv_list_form(tmp_path):
     assert hits(CREATE_ARGV, one_line) == 3
     assert hits(CREATE_PROSE, per_line) == 0
     assert hits(CREATE_ARGV, per_line) == 1
-    # The planted file goes through the same scan the gate runs.
-    planted = tmp_path / "planted.py"
-    planted.write_text(per_line, encoding="utf-8")
-    assert re.compile(CREATE_ARGV).search(planted.read_text(encoding="utf-8"))
+    # The planted files go through the same scan the gate runs (review 1000ab39.3): one UTF-8, one with a byte that
+    # is not (review 1000ab39.2), one clean, and a tracked name with no file behind it.
+    (tmp_path / "planted.py").write_text(per_line, encoding="utf-8")
+    (tmp_path / "latin1.py").write_bytes(b"# caf\xe9\n" + per_line.encode("utf-8"))
+    (tmp_path / "clean.py").write_text("print('no create here')\n", encoding="utf-8")
+    found = _scan(
+        re.compile("%s|%s" % (CREATE_PROSE, CREATE_ARGV)),
+        tmp_path,
+        ["planted.py", "latin1.py", "clean.py", "gone.py"],
+    )
+    assert found == {"planted.py", "latin1.py"}

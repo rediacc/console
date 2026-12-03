@@ -57,8 +57,11 @@ API_VERB = re.compile(
     r"|\bmethod\b[^\n]{0,12}[\"'](?:POST|PUT)[\"']|\b(?:POST|PUT)[ \t]+https?://",
     re.IGNORECASE,
 )
+# A TOML `name = "..."` at a line start, or a JSON(C) `"name": "..."` at a line start or after `{` or `,`, so a one-line
+# `{"name": "lab-worker"}` is judged too (review 1000ab39.1).
 WORKER_NAME = re.compile(
-    r"^[ \t]*name[ \t]*=[ \t]*[\"'][^\"'\n]+[\"']|^[ \t]*[\"']name[\"'][ \t]*:[ \t]*[\"'][^\"'\n]+[\"']",
+    r"^[ \t]*name[ \t]*=[ \t]*[\"'][^\"'\n]+[\"']"
+    r"|(?:^|[{,])[ \t]*[\"']name[\"'][ \t]*:[ \t]*[\"'][^\"'\n]+[\"']",
     re.MULTILINE,
 )
 

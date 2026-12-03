@@ -118,6 +118,20 @@ CASES = [
         write(".ci/rediacc_ci/drills/fixtures/wrangler.jsonc", '{\n  "name": "lab-worker"\n}\n'),
         True,
     ),
+    # Review 1000ab39.1: a one-line JSON(C) config puts the name after `{` or `,`, not at a line start.
+    (
+        "a new Worker name in a one-line scratch wrangler.jsonc",
+        write(".ci/rediacc_ci/drills/fixtures/wrangler.one.jsonc", '{"name": "lab-worker"}\n'),
+        True,
+    ),
+    (
+        "a later key of a one-line scratch wrangler.jsonc",
+        write(
+            ".ci/rediacc_ci/drills/fixtures/wrangler.two.jsonc",
+            '{"main": "src/index.ts", "name": "lab-worker"}\n',
+        ),
+        True,
+    ),
     # Review 0c5146da.1: no directory is allowed whole, so a drill or script under .claude/, agent/ or docs/ is judged.
     (
         "a create in a hook drill under .claude/",
