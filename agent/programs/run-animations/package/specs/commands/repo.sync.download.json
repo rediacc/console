@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "repo sync download",
+  "status": "predicted",
+  "family": "transfer",
+  "priority": "P2",
+  "destructive": false,
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "summary": "Download files from a repository via rsync",
+  "animationIdea": "Files move from the card to a local folder.",
+  "docs": "§6.28",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing.",
+    "Cancel is predicted. Keep it only if the backend can really abort this command."
+  ]
+}

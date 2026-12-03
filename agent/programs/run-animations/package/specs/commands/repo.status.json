@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "repo status",
+  "status": "predicted",
+  "family": "inspect",
+  "priority": "P3",
+  "destructive": false,
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "summary": "Get repository status",
+  "animationIdea": "Result view: mount, daemon, container count, disk bar.",
+  "docs": "§6.3",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing.",
+    "Inspect family: no action animation. Show the step list while loading, then a clear result view."
+  ]
+}

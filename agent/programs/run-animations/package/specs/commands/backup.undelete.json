@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "backup undelete",
+  "status": "predicted",
+  "family": "backup-vault",
+  "priority": "P3",
+  "destructive": false,
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "summary": "Cancel a delayed snapshot delete",
+  "animationIdea": "The countdown is cancelled and the snapshot comes back.",
+  "docs": "§10.24",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing.",
+    "Cancel is predicted. Keep it only if the backend can really abort this command."
+  ]
+}

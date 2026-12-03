@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "backup schedule",
+  "status": "predicted",
+  "family": "backup-vault",
+  "priority": "P2",
+  "destructive": false,
+  "preview": "none",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "summary": "Deploy backup schedule (systemd timers)",
+  "animationIdea": "A clock attaches to the card; next-run ticks appear on a small timeline.",
+  "docs": "§10.8",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing.",
+    "Cancel is predicted. Keep it only if the backend can really abort this command."
+  ]
+}

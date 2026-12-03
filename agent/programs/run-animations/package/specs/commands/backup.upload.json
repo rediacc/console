@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "backup upload",
+  "status": "predicted",
+  "family": "transfer",
+  "priority": "P2",
+  "destructive": false,
+  "preview": "cross-machine",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "summary": "Send a downloaded image to a machine",
+  "animationIdea": "A downloaded image travels to a machine.",
+  "docs": "§10.17",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing.",
+    "Cancel is predicted. Keep it only if the backend can really abort this command."
+  ]
+}

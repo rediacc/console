@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "machine setup",
+  "status": "predicted",
+  "family": "machine-lifecycle",
+  "priority": "P1",
+  "destructive": false,
+  "preview": "none",
+  "cancel": "none",
+  "retry": "whole-command",
+  "summary": "Provision a remote machine for repositories",
+  "animationIdea": "Runtime layers (storage pool, Docker, renet) stack into the empty box.",
+  "docs": "§3.14",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing."
+  ]
+}

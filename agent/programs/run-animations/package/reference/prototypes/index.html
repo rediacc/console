@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>rdc run animation prototypes (reference only)</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #F7F6F2; color: #2c2c2a; margin: 0; }
+  main { max-width: 640px; margin: 24px auto; padding: 0 16px; }
+  .note { font-size: 13px; color: #6b6a65; background: #fff; border: 1px solid #e4e2da; border-radius: 10px; padding: 10px 12px; margin-bottom: 16px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li.run { background: #fff; border: 1px solid #e4e2da; border-radius: 10px; padding: 10px; }
+  li.run > .hdr { display: flex; align-items: center; gap: 8px; font-family: ui-monospace, monospace; font-size: 12px; }
+  .pill { margin-left: auto; font-family: system-ui, sans-serif; font-size: 11px; background: #EAF3DE; color: #27500A; border-radius: 10px; padding: 2px 8px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="note">
+    <b>Reference only.</b> These are the browser prototypes made on bench on 2026-12-03, copied here to run on their own.
+    v1 fork uses real run data with a scripted timeline. v1 push and v2 push are simulated: every number in them is invented.
+    v2 shows all scored decisions (docs/02-decisions.md); try its scenario, bytes and width buttons.
+  </div>
+  <ul>
+    <li class="run"><div class="hdr">rdc repo fork mail@hostinger --tag falcon<span class="pill">Succeeded</span></div></li>
+  </ul>
+</main>
+<script src="builder.js"></script>
+<script src="fork-v1.js"></script>
+<script src="push-v1.js"></script>
+<script src="push-v2.js"></script>
+</body>
+</html>

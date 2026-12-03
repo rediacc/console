@@ -103,6 +103,10 @@
         "reason": "BLOCKER: sub-agent working reports kept verbatim as program state (agent/plans/PLAN-program-state-in-repo.md D1); each is a writer's own report quoted as written, first person included, not repository prose. Rewriting one would falsify the record it exists to keep. Exempt rather than excluded, so the files are still counted on every run."
       },
       {
+        "glob": "agent/programs/*/package/**",
+        "reason": "BLOCKER: an external design package kept byte-for-byte as a plan's reference (agent/plans/PLAN-run-animations.md, operator 2026-12-03: the package's artifacts are the design the plan follows); its prose is the other author's, and rewriting it would break the diff against the source archive. Exempt rather than excluded, so the files are still counted on every run."
+      },
+      {
         "glob": "agent/reviews/**",
         "reason": "BLOCKER: machine-written per-commit review records (agent/plans/PLAN-per-commit-review.md section 9); each claim is haiku output quoted verbatim, not repository prose, and the renderer already normalises dashes and newlines. Exempt rather than excluded, so the files are still counted on every run."
       },

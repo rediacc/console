@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/command-animation.schema.json",
+  "command": "repo migrate",
+  "status": "predicted",
+  "family": "transfer",
+  "priority": "P1",
+  "destructive": false,
+  "preview": "cross-machine",
+  "cancel": "backend-abort",
+  "retry": "whole-command",
+  "summary": "Live-migrate a repository between machines",
+  "animationIdea": "Phase 1 bulk sync while the source keeps serving, phase 2 short pause and delta; route arrow swings to the new machine; source removed unless --keep-source.",
+  "docs": "§6.27",
+  "steps": [],
+  "data": {},
+  "endStates": {},
+  "decisions": [],
+  "backendGaps": [],
+  "source": {
+    "files": []
+  },
+  "tests": {
+    "fixtures": [],
+    "snapshots": []
+  },
+  "notes": [
+    "Predicted from outside the codebase. Verify the command name, steps, data and end states against the real code before implementing.",
+    "Cancel is predicted. Keep it only if the backend can really abort this command."
+  ]
+}
