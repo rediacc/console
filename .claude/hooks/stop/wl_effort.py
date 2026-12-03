@@ -142,6 +142,31 @@ def _literal_head(node, assigned):
     return None
 
 
+def _loop_heads(arg, node, parents, assigned):
+    """The check classes a loop variable key takes: `for field, key in CONST: outq_add(..., key, ...)` where CONST is a name assigned a tuple or list of tuples; the literal at the variable's position in each tuple. Empty for anything else."""
+    if not isinstance(arg, ast.Name):
+        return []
+    up = parents.get(node)
+    while up is not None and not isinstance(up, ast.For):
+        up = parents.get(up)
+    if up is None or not isinstance(up.target, ast.Tuple) or not isinstance(up.iter, ast.Name):
+        return []
+    names = [t.id if isinstance(t, ast.Name) else None for t in up.target.elts]
+    if arg.id not in names:
+        return []
+    pos = names.index(arg.id)
+    rows = assigned.get(up.iter.id)
+    if not isinstance(rows, (ast.Tuple, ast.List)):
+        return []
+    heads = []
+    for row in rows.elts:
+        if isinstance(row, (ast.Tuple, ast.List)) and len(row.elts) > pos:
+            head = _literal_head(row.elts[pos], {})
+            if head:
+                heads.append(head)
+    return heads
+
+
 def _call_name(node):
     fn = node.func
     return fn.id if isinstance(fn, ast.Name) else fn.attr if isinstance(fn, ast.Attribute) else ""
@@ -182,6 +207,8 @@ def produced_keys(stop_dir=None) -> tuple[set[str], set[str]]:
                 head = _literal_head(arg, assigned) if arg is not None else None
                 if head:
                     advisory.add(head)
+                elif arg is not None:
+                    advisory.update(_loop_heads(arg, node, parents, assigned))
             elif name == "_ckey" and node.args:
                 head = _literal_head(node.args[0], assigned)
                 if not head:

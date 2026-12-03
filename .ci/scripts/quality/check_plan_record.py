@@ -1670,6 +1670,20 @@ def selftest_effort():
     )
     clean = EF.table_problems(table, blocking, advisory) + TUNE.tuned_problems(table)
     ck("RE: the real table is silent", clean == [], "; ".join(clean[:3]))
+    with tempfile.TemporaryDirectory() as tmp:
+        pathlib.Path(tmp, "wl_loopkeys.py").write_text(
+            'PAIRS = (("a", "loop-key-one"), ("b", "loop-key-two"))\n'
+            "def f(w, s, d, v):\n"
+            "    for field, key in PAIRS:\n"
+            "        outq_add(w, s, d, key, v, 2)\n",
+            encoding="utf-8",
+        )
+        _b, loop_adv = EF.produced_keys(tmp)
+    ck(
+        "RE CONTROL: a key passed through a loop over a constant tuple of pairs is found",
+        {"loop-key-one", "loop-key-two"} <= loop_adv,
+        "found %s" % sorted(loop_adv),
+    )
 
     def planted(label, mutate, needle):
         copy = json.loads(json.dumps(table))
