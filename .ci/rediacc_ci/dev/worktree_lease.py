@@ -768,9 +768,36 @@ def cmd_pin(args):
 
 
 LAND_HELP = """\
-Usage: ./run.sh worktree land <id> [--run [--me <prefix>]] [--ticks [--run]]
+Usage: ./run.sh worktree land <id> [--all --me <prefix> | --run [--me <prefix>] | --ticks [--run]]
 
-Read-only without --run. Check that every unlanded commit of the lease carries a PR-TASK
+--all --me <prefix> is the landing routine: the whole landing as one run in
+the main checkout, one `step <name> rc=<n>` line per step, stopping at the
+first red one:
+  picks          the --run picks below, every conflict settled by the
+                 resolver table (.ci/config/land-resolvers.json) and a
+                 migration number HEAD holds renumbered to the next free one
+  generate       each registry artifact (.ci/config/generated-artifacts.json)
+                 whose inputs the picks changed runs its generator; moved
+                 outputs are committed once; an uncommitted input stops first
+  check          each served box's backticked Accept commands followed by
+                 `rc 0` and each `Land-Check: <command>` trailer, else
+                 `npm run ci -- --narrow`; the migration-journal test when a
+                 migration landed; a red one stops with the lease kept
+  ticks          land <id> --ticks --run
+  after-picks    shard placement and worklist.py --apply-ticks; a refused
+                 row of another lease's writer does not fail the step
+  review-commit  worklist.py --review-commit <prefix>
+  gc             gc --write of this lease only
+The tick writes are not committed: the run ends with the one combined
+`git add` and `git commit -F <msg> -- <paths>` to run. Refused inside a
+lease, with a staged change, with a pick, merge or rebase in progress, with
+uncommitted work in the lease, and while another land holds
+<git-common-dir>/rediacc-land.lock (this pid holds it for the run and it is
+removed on success and failure). --bench-unapplied <tag> (repeatable) is the
+typed decision that bench has not applied a migration tag the renumber would
+otherwise refuse to move.
+
+Without a flag: the dry reading. Check that every unlanded commit of the lease carries a PR-TASK
 trailer and a valid Plan-Box trailer and touches no gitlink and no agent/**
 path, then print the commands that land them, submodules first: the
 cherry-picks (-x, so the source sha is read as landed after a conflict), the
@@ -796,16 +823,22 @@ investigation row. No tick line ever names a lease sha.
 line per step with its rc. Refused inside a lease and with a staged change.
 Submodule picks, then the gitlink commit (the message names the landed
 submodule shas and the lease, with the PR-TASK and Plan-Box trailers of the
-picked commits), then the console picks one at a time. A conflict confined to
-gen-docs regions takes HEAD's copy, runs `npx tsx scripts/gen/gen-docs.ts
---write`, adds those paths and continues; any other conflict prints the paths
-and leaves the pick in progress. After the picks, a lane the shard coverage
+picked commits), then the console picks one at a time. A conflicted pick is
+settled from the index stages: a file whose hunks all sit in gen-docs
+regions takes HEAD's side and `npx tsx scripts/gen/gen-docs.ts --write`
+runs; any other path takes the first matching resolver-table rule, and a
+`generated` rule runs its registry generator. A path no rule settles (a code
+file, a JSON key set two ways) prints an `unresolved:` line with the reason,
+and the pick stops with every conflicted path named and left as git marked
+it. A submodule commit adding a drizzle migration lands through
+land_migrations, renumbered when HEAD holds its number. After the picks, a lane the shard coverage
 gate names is placed with `npm run shard:place` and the gate runs again; a
 lane the gate sends to another verb (`--rebalance`, `gate-bind`) is a stop
 for the lead, printed with the gate's own line. With --me <prefix>, each
 `Fixes-Review: <id>` trailer of a landed commit runs `worklist.py
 --review-mark <prefix> <id> fixed <landed sha>` after the picks, and
-`worklist.py --apply-ticks <prefix> --write` runs.
+`worklist.py --apply-ticks <prefix> --write` runs; a REFUSED row queued by
+another lease's writer is named and does not fail the step.
 """
 AGENT_PREFIX = "agent/"
 TRAILER_KEY = "PR-TASK"
@@ -1228,13 +1261,108 @@ def _say(line):
 def _cmd_run(lease_id, me):
     try:
         plan = _land_run_plan(paths.repo_root(), lease_id)
+        agent = str(_record_of(_main_checkout(paths.repo_root()), lease_id).get("agent") or "")
         rc = worktree_land_run.execute(plan, emit=_say, me=me)
         if rc == 0:
-            rc = worktree_land_run.after_picks(plan.live, me, emit=_say)
+            rc = worktree_land_run.after_picks(plan.live, me, emit=_say, agent=agent)
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         log.error("refused: %s" % exc)
         return 1
     return rc
+
+
+def _record_of(root, lease_id):
+    path = root / ".git" / RECORD_DIR / ("%s.json" % lease_id)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _lease_dirty(record):
+    """The uncommitted rows of the lease's console tree and each submodule tree it holds; a tree already gone holds none."""
+    rows = []
+    base = pathlib.Path(record["path"])
+    for key in [CONSOLE, *sorted(k for k in record.get("base", {}) if k != CONSOLE)]:
+        tree = base if key == CONSOLE else base / key
+        if not tree.is_dir():
+            continue
+        found = _dirty_rows(tree)
+        if found is None:
+            rows.append("%s: git could not read its status" % key)
+            continue
+        rows += [row if key == CONSOLE else "%s: %s" % (key, row) for row in found]
+    return rows
+
+
+def _box_text(root, plan, sig):
+    """The text of the OPEN box `sig` of the plan a `Plan-Box:` trailer names: its line and the indented lines under it, without the tick record lines. None when the plan or the open box is not found."""
+    resolved = _hook_module("wl_planbox").resolve_plan(root, plan)
+    if not resolved:
+        return None
+    lines = resolved[1].splitlines()
+    for index, raw, _body, found in _hook_module("wl_planrec").open_boxes(resolved[1]):
+        if found != sig:
+            continue
+        text = [raw]
+        for line in lines[index + 1 :]:
+            if not line.startswith((" ", "\t")) or not line.strip():
+                break
+            if line.strip().startswith(("(ticked)", "- [")):
+                break
+            text.append(line)
+        return "\n".join(text)
+    return None
+
+
+def _review_commit(root, me):
+    """`worklist.py --review-commit <me>` as a process: (rc, its output)."""
+    done = subprocess.run(
+        [sys.executable, str(root / WORKLIST_REL), "--review-commit", me],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return done.returncode, (done.stdout or "") + (done.stderr or "")
+
+
+def _cmd_all(lease_id, me, bench_unapplied):
+    """`land <id> --all --me <me>` (PLAN-landing-all D1): the whole landing as one run, `worktree_land_run.land_all` over this lease."""
+    try:
+        root = _main_checkout(paths.repo_root())
+        plan = _land_run_plan(root, lease_id)
+        record = _record_of(root, lease_id)
+        steps = worktree_land_run.AllSteps(
+            ticks=lambda: land_ticks(root, lease_id, run=True, me=me),
+            review_commit=lambda: _review_commit(root, me),
+            gc=lambda: run_gc(root, write=True, only=lease_id),
+            box_text=lambda plan_name, sig: _box_text(root, plan_name, sig),
+        )
+        return worktree_land_run.land_all(
+            plan,
+            me,
+            steps,
+            emit=_say,
+            agent=str(record.get("agent") or ""),
+            lease_dirty=_lease_dirty(record),
+            bench_unapplied=bench_unapplied,
+        )
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        log.error("refused: %s" % exc)
+        return 1
+
+
+def _take_values(args, flag):
+    """`(values, rest)`: every value given after `flag`, and the args without them; None for the values when one is missing."""
+    values, rest = [], []
+    it = iter(args)
+    for arg in it:
+        if arg != flag:
+            rest.append(arg)
+            continue
+        value = next(it, "")
+        if not value or value.startswith("-"):
+            return None, rest
+        values.append(value)
+    return values, rest
 
 
 def cmd_land(args):
@@ -1246,15 +1374,29 @@ def cmd_land(args):
         if not me or me.startswith("-"):
             log.error("--me takes a session id prefix")
             return 1
+    bench, args = _take_values(args, "--bench-unapplied")
+    if bench is None:
+        log.error("--bench-unapplied takes a migration tag")
+        return 1
     ids = [a for a in args if not a.startswith("-")]
     flags = [a for a in args if a.startswith("-")]
-    if len(ids) != 1 or any(f not in ("--ticks", "--run") for f in flags):
-        log.error("land takes one lease id, then --run [--me <prefix>] or --ticks [--run]")
+    if len(ids) != 1 or any(f not in ("--ticks", "--run", "--all") for f in flags):
+        log.error(
+            "land takes one lease id, then --all --me <prefix>, --run [--me <prefix>] or --ticks [--run]"
+        )
+        return 1
+    if "--all" in flags:
+        if len(flags) != 1 or not me:
+            log.error("--all stands alone and takes --me <prefix>")
+            return 1
+        return _cmd_all(ids[0], me, bench)
+    if bench:
+        log.error("--bench-unapplied belongs to --all")
         return 1
     if "--run" in flags and "--ticks" not in flags:
         return _cmd_run(ids[0], me)
     if me:
-        log.error("--me belongs to --run")
+        log.error("--me belongs to --run and --all")
         return 1
     if "--ticks" in flags:
         return _cmd_ticks(ids[0], flags)

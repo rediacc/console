@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -1018,3 +1019,381 @@ def test_a_submodule_sequence_resolves_a_conflict_and_continues(repo, account, m
     assert (account / "src/other.ts").is_file()
     assert "step resolve %s/config/flags.json json-3way rc=0" % ACCOUNT in lines, lines
     assert not (account / ".git" / "CHERRY_PICK_HEAD").exists()
+
+
+# ---- LA2 (PLAN-landing-all D1, D2): `land <id> --all` ----
+
+ALL_STEPS = ["picks", "generate", "check", "ticks", "after-picks", "review-commit", "gc"]
+FX_BOX = "PLAN-fx.md#abcd1234"
+BOX_TEXT = (
+    "F1 [writer] the fixture box. Accept: `touch accept.ran` rc 0 and `touch accept2.ran` rc 0."
+)
+NOOP_GATE = (sys.executable, "-c", "pass")
+
+
+class Calls:
+    """The fake steps of `land_all`, recording what ran and what the lock looked like meanwhile."""
+
+    def __init__(self, live, *, tick_write=None, gc_rc=0):
+        self.live = live
+        self.ran: list[str] = []
+        self.tick_write = tick_write
+        self.gc_rc = gc_rc
+        self.lock_seen: list[bool] = []
+
+    def steps(self, box_text=None):
+        def ticks():
+            self.ran.append("ticks")
+            if self.tick_write:
+                _write(self.live, self.tick_write, "ticked\n")
+            return ["BOX fixture ticked"], 0
+
+        def review_commit():
+            self.ran.append("review-commit")
+            return 0, "review records committed"
+
+        def gc():
+            self.ran.append("gc")
+            self.lock_seen.append(run.land_lock_path(self.live).exists())
+            return self.gc_rc, ["DELETE lease1"]
+
+        return run.AllSteps(
+            ticks=ticks,
+            review_commit=review_commit,
+            gc=gc,
+            box_text=box_text or (lambda _plan, _sig: None),
+        )
+
+
+def top_steps(lines):
+    """The top-level `step <name> rc=<n>` lines of `land_all`, in order."""
+    found = [re.match(r"^step (\S+) rc=\d+$", line) for line in lines]
+    return [m.group(1) for m in found if m and m.group(1) in ALL_STEPS]
+
+
+def land_all(repo, shas, calls, *, messages=None, box_text=None, **kw):
+    lines: list[str] = []
+    plan = run.LandPlan(repo, "lease1", [], shas, messages or {})
+    kw.setdefault("shard_check", NOOP_GATE)
+    kw.setdefault("after", lambda _live, _me, **_kw: 0)
+    rc = run.land_all(plan, "d778", calls.steps(box_text), emit=lines.append, **kw)
+    return rc, lines
+
+
+def boxed_message(extra=""):
+    return "feat: x\n\nPR-TASK: 1\nPlan-Box: %s clauses=all\n%s" % (FX_BOX, extra)
+
+
+def test_all_lands_with_one_rc_line_per_step_in_order_and_collects_the_tree(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    calls = Calls(repo)
+    rc, lines = land_all(
+        repo, [sha], calls, messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 0, lines
+    assert top_steps(lines) == ALL_STEPS, lines
+    assert all(line.endswith("rc=0") for line in lines if line.split(" ")[1:2] == ["gc"])
+    assert calls.ran == ["ticks", "review-commit", "gc"]
+    assert (repo / "code.txt").read_text() == "b\n"
+
+
+def test_all_ticks_are_written_not_committed_and_the_combined_commit_line_is_printed(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    calls = Calls(repo, tick_write="agent/plans/PLAN-fx.md")
+    rc, lines = land_all(
+        repo, [sha], calls, messages={sha: boxed_message()}, box_text=lambda _p, _s: BOX_TEXT
+    )
+    assert rc == 0, lines
+    head = sh(repo, "log", "-1", "--format=%B")
+    assert "cherry picked from commit %s" % sha in head, "nothing is committed after the pick"
+    commits = [line for line in lines if line.startswith("  git commit -F <msg> -- ")]
+    assert commits == ["  git commit -F <msg> -- agent/plans/PLAN-fx.md"], lines
+    assert "  git add -- agent/plans/PLAN-fx.md" in lines
+    assert "accept.ran" not in " ".join(commits), "the check step's own files are not tick writes"
+
+
+def test_all_a_tick_write_to_an_already_dirty_file_is_in_the_commit_line(repo):
+    (repo / "code.txt").write_text("a\nlocal\n")
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"doc.md": "intro\n" + REGION % "lease"}, message)
+    calls = Calls(repo, tick_write="code.txt")
+    rc, lines = land_all(repo, [sha], calls, messages={sha: message})
+    assert rc == 0, lines
+    assert "  git commit -F <msg> -- code.txt" in lines, lines
+
+
+def test_all_check_runs_each_box_accept_and_the_land_check_trailer(repo):
+    message = boxed_message("Land-Check: touch landcheck.ran\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    calls = Calls(repo)
+    rc, lines = land_all(
+        repo,
+        [sha],
+        calls,
+        messages={sha: message},
+        box_text=lambda p, s: BOX_TEXT if (p, s) == ("PLAN-fx.md", "abcd1234") else None,
+        narrow=("touch narrow.ran"),
+    )
+    assert rc == 0, lines
+    for name in ("accept.ran", "accept2.ran", "landcheck.ran"):
+        assert (repo / name).is_file(), lines
+    assert not (repo / "narrow.ran").exists()
+    assert "step check touch accept.ran rc=0" in lines, lines
+
+
+def test_all_check_falls_back_to_the_narrow_run(repo):
+    message = "feat: x\n\nPR-TASK: 1\nPlan-Box: none -- fixture with no box at all\n"
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    rc, lines = land_all(
+        repo, [sha], Calls(repo), messages={sha: message}, narrow="touch narrow.ran"
+    )
+    assert rc == 0, lines
+    assert (repo / "narrow.ran").is_file()
+
+
+def test_all_with_nothing_to_land_runs_no_check_and_still_collects(repo):
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [], calls, narrow="touch narrow.ran")
+    assert rc == 0, lines
+    assert not (repo / "narrow.ran").exists()
+    assert calls.ran == ["ticks", "review-commit", "gc"]
+
+
+def test_all_a_red_check_stops_with_the_lease_kept(repo):
+    message = boxed_message("Land-Check: exit 3\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: message})
+    assert rc == 1
+    assert "gc" not in calls.ran
+    assert "ticks" not in calls.ran
+    assert any(line.startswith("step check exit 3 rc=3") for line in lines), lines
+    assert any(line.startswith("stop: check") and "lease is kept" in line for line in lines), lines
+    assert top_steps(lines) == ["picks", "generate", "check"]
+
+
+def test_all_a_box_accept_with_a_placeholder_is_skipped_not_run(repo):
+    text = "X. Accept: `./run.sh worktree land <id> --all` rc 0 and `touch ok.ran` rc 0."
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    rc, lines = land_all(
+        repo, [sha], Calls(repo), messages={sha: boxed_message()}, box_text=lambda _p, _s: text
+    )
+    assert rc == 0, lines
+    assert (repo / "ok.ran").is_file()
+    assert any("placeholder" in line and "<id>" in line for line in lines), lines
+
+
+# ---- the generate step ----
+
+
+def registry_fixture(repo, *, gen_body=GEN_BODY, marker=False):
+    """A registry with one artifact whose inputs are contract/*.txt; with `marker` the generator also drops `generator.ran`."""
+    body = gen_body + ("pathlib.Path('generator.ran').write_text('x')\n" if marker else "")
+    registry = {
+        "schema": 1,
+        "artifacts": [
+            {
+                "id": "contract",
+                "outputs": [CONTRACT],
+                "inputs": ["contract/*.txt"],
+                "generator": "%s %s" % (sys.executable, GEN_SCRIPT),
+            }
+        ],
+    }
+    files = {
+        ".ci/config/generated-artifacts.json": _json(registry),
+        GEN_SCRIPT: body,
+        "contract/input.txt": "base\n",
+        "contract/other.txt": "other\n",
+        CONTRACT: "{\"generated\": 'base'}\n",
+    }
+    for rel, text in files.items():
+        _write(repo, rel, text)
+    sh(repo, "add", "--", *files)
+    sh(repo, "commit", "-q", "-m", "chore: registry", "--", *files)
+
+
+def test_all_generate_commits_once_when_an_output_moved(repo):
+    registry_fixture(repo)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 0, lines
+    assert (repo / CONTRACT).read_text() == "{\"generated\": 'lease'}\n"
+    log = sh(repo, "log", "-2", "--format=%s").splitlines()
+    assert log[0].startswith("chore(land): regenerate contract after lease lease1"), log
+    assert "cherry picked" not in sh(repo, "log", "-1", "--format=%B")
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+    assert "PR-TASK: 1" in sh(repo, "log", "-1", "--format=%B")
+
+
+def test_all_generate_commits_nothing_when_no_output_moved(repo):
+    registry_fixture(repo)
+    message = boxed_message("Land-Check: true\n")
+    unrelated = lease_commit(repo, {"code.txt": "b\n"}, message)
+    head = sh(repo, "rev-parse", "HEAD")
+    rc, lines = land_all(repo, [unrelated], Calls(repo), messages={unrelated: message})
+    assert rc == 0, lines
+    assert sh(repo, "rev-list", "--count", "%s..HEAD" % head) == "1", "only the pick landed"
+    assert not [line for line in lines if line.startswith("step generate contract")], lines
+
+
+def test_all_generate_with_an_unmoved_output_commits_nothing(repo):
+    """The generator runs and rewrites the same bytes: no commit."""
+    registry_fixture(repo, gen_body="pass\n")
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 0, lines
+    assert "step generate contract rc=0" in lines, lines
+    assert "cherry picked from commit %s" % sha in sh(repo, "log", "-1", "--format=%B")
+
+
+def test_all_a_dirty_generator_input_stops_before_any_generator(repo):
+    registry_fixture(repo, marker=True)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
+    (repo / "contract/other.txt").write_text("peer edit\n")
+    calls = Calls(repo)
+    rc, lines = land_all(repo, [sha], calls, messages={sha: message})
+    assert rc == 1
+    assert not (repo / "generator.ran").exists()
+    assert any(
+        line.startswith("stop: generate") and "contract/other.txt" in line for line in lines
+    ), lines
+    assert "gc" not in calls.ran
+
+
+def test_all_a_failing_generator_stops(repo):
+    registry_fixture(repo, gen_body=FAIL_GEN_BODY)
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"contract/input.txt": "lease\n"}, message)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 1
+    assert "step generate contract rc=4" in lines, lines
+    assert top_steps(lines)[-1] == "generate"
+
+
+# ---- refusals and the land lock ----
+
+
+def test_all_writes_the_land_lock_and_removes_it_on_success(repo):
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    calls = Calls(repo)
+    rc, _lines = land_all(repo, [sha], calls, messages={sha: message})
+    assert rc == 0
+    assert calls.lock_seen == [True]
+    assert not run.land_lock_path(repo).exists()
+
+
+def test_all_removes_the_land_lock_on_failure(repo):
+    message = boxed_message("Land-Check: false\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    rc, _lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 1
+    assert not run.land_lock_path(repo).exists()
+
+
+def test_all_refuses_while_another_live_land_holds_the_lock(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    holder = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    try:
+        run.land_lock_path(repo).write_text("%d other-lease\n" % holder.pid)
+        calls = Calls(repo)
+        rc, lines = land_all(repo, [sha], calls, messages={sha: boxed_message()})
+    finally:
+        holder.kill()
+        holder.wait()
+    assert rc == 1
+    assert any(line.startswith("refused:") and str(holder.pid) in line for line in lines), lines
+    assert run.land_lock_path(repo).read_text().split()[0] == str(holder.pid), (
+        "the holder's lock stays"
+    )
+    assert (repo / "code.txt").read_text() == "a\n"
+
+
+def test_all_takes_over_a_lock_whose_pid_is_gone(repo):
+    message = boxed_message("Land-Check: true\n")
+    sha = lease_commit(repo, {"code.txt": "b\n"}, message)
+    gone = subprocess.Popen([sys.executable, "-c", "pass"])
+    gone.wait()
+    run.land_lock_path(repo).write_text("%d old\n" % gone.pid)
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: message})
+    assert rc == 0, lines
+    assert not run.land_lock_path(repo).exists()
+
+
+def test_all_refuses_with_a_pick_in_progress(repo):
+    sha = lease_commit(repo, {"doc.md": "lease-intro\n" + REGION % "old"}, "feat: intro")
+    live_commit(repo, {"doc.md": "head-intro\n" + REGION % "old"}, "chore: intro head")
+    other = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    stopped = subprocess.run(
+        ["git", "cherry-pick", sha], cwd=str(repo), capture_output=True, check=False
+    )
+    assert stopped.returncode
+    rc, lines = land_all(repo, [other], Calls(repo), messages={other: boxed_message()})
+    assert rc == 1
+    assert any(line.startswith("refused:") and "in progress" in line for line in lines), lines
+
+
+def test_all_refuses_a_dirty_lease(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    rc, lines = land_all(
+        repo, [sha], Calls(repo), messages={sha: boxed_message()}, lease_dirty=["?? scratch.txt"]
+    )
+    assert rc == 1
+    assert any(line.startswith("refused:") and "scratch.txt" in line for line in lines), lines
+    assert (repo / "code.txt").read_text() == "a\n"
+
+
+def test_all_refuses_a_staged_change(repo):
+    sha = lease_commit(repo, {"code.txt": "b\n"}, boxed_message())
+    (repo / "doc.md").write_text("staged\n")
+    sh(repo, "add", "--", "doc.md")
+    rc, lines = land_all(repo, [sha], Calls(repo), messages={sha: boxed_message()})
+    assert rc == 1
+    assert any(line.startswith("refused: staged changes") for line in lines), lines
+
+
+# ---- after_picks: refused rows of other leases ----
+
+
+def fake_apply_ticks(root, out, rc):
+    script = root / ".claude" / "hooks" / "stop" / "worklist.py"
+    script.parent.mkdir(parents=True, exist_ok=True)
+    script.write_text("import sys\nprint(%r)\nsys.exit(%d)\n" % (out, rc), encoding="utf-8")
+
+
+OTHER_ROW = "  REFUSED  PLAN-x.md#11111111 present (agent 999999999999): --plan-tick rc=1: refused"
+MINE_ROW = "  REFUSED  PLAN-x.md#22222222 present (agent a30fdb2f0e71): --plan-tick rc=1: refused"
+
+
+def test_refused_rows_of_other_leases_do_not_fail_apply_ticks(tmp_path):
+    fake_apply_ticks(tmp_path, OTHER_ROW + "\napply-ticks: 1 row(s)", 1)
+    lines: list[str] = []
+    rc = run.after_picks(
+        tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent="ada00a30fdb2f0e71"
+    )
+    assert rc == 0, lines
+    assert any(line.startswith("step apply-ticks rc=0") and "other lease" in line for line in lines)
+    assert OTHER_ROW in lines, "the verb's own lines are still shown"
+
+
+def test_control_a_refused_row_of_this_lease_fails_apply_ticks(tmp_path):
+    fake_apply_ticks(tmp_path, MINE_ROW + "\n" + OTHER_ROW, 1)
+    lines: list[str] = []
+    rc = run.after_picks(
+        tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent="ada00a30fdb2f0e71"
+    )
+    assert rc == 1
+    assert any(line.startswith("step apply-ticks rc=1") for line in lines), lines
+
+
+def test_apply_ticks_failing_without_a_refused_row_still_fails(tmp_path):
+    fake_apply_ticks(tmp_path, "bad prefix", 2)
+    lines: list[str] = []
+    rc = run.after_picks(
+        tmp_path, "d778", emit=lines.append, shard_check=NOOP_GATE, agent="ada00a30fdb2f0e71"
+    )
+    assert rc == 1

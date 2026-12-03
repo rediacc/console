@@ -1,4 +1,4 @@
-"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12).
+"""`./run.sh worktree land <id> --run`: execute the picks `land` prints (PLAN-drain-throughput Design D, DT12); `--all` (`land_all`, PLAN-landing-all D1 and D2) runs the whole landing around them: picks, generate, check, ticks, after-picks, review-commit and gc, under the land lock.
 
 Order: each submodule's picks, then the gitlink commit that bumps it, then the console's picks one at a time. A conflicted pick is settled from git's index stages by the resolver table (`.ci/config/land-resolvers.json`, read through `land_resolvers`, PLAN-landing-all D1): a console file whose every hunk sits inside a `gen-docs` region takes HEAD's side and gen-docs runs; any other path takes the first matching rule, and a rule that keeps HEAD's copy of a generated output runs that artifact's registry generator before the pick continues. Every conflicted path is classified before any is written, so one path no rule settles (a code file, a same-key JSON edit) stops the pick with every unsettled path and its reason printed and the conflict left as git marked it. A submodule commit that adds a `drizzle/NNNN_<slug>.sql` migration lands through `land_migrations.land_pick` (D3): a number HEAD already holds is renumbered to the next free one with the journal rebuilt. A git step refused because another git process holds the index lock (a background reviewer running git in the same repository) waits and retries a bounded number of times, resuming a pick left in progress with `cherry-pick --continue`; a lock still held is named as a lock, never as a conflict. Afterwards new test files are placed on a shard and the queued TICK rows are applied. One line per step, with its rc.
 
@@ -8,6 +8,7 @@ Order: each submodule's picks, then the gitlink commit that bumps it, then the c
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import json
 import os
 import pathlib
@@ -46,6 +47,17 @@ RECORDS_REL = pathlib.PurePath(".ci", "cache", "live-deploys")
 GEN_DOCS_KEYS = ("doc-regions", "gen-docs-region")
 HAND_EDITED = "hand-edited"
 TAKE_HEAD = "take-head"
+# `--all` (D1): the lock `worktree refresh` and the review hook read, the check step's fallback and its migration check.
+LAND_LOCK = "rediacc-land.lock"
+NARROW = "npm run ci -- --narrow"
+JOURNAL_CHECK = "cd private/account && npx vitest run tests/integration/migration-journal.test.ts"
+# `--apply-ticks` labels each row `<plan>#<sig> <state> (agent <last 12 of the agent id>)`.
+REFUSED_ROW_RE = re.compile(r"^\s*REFUSED\s+.*?\(agent ([^)\s]+)\)", re.MULTILINE)
+PLAN_BOX_RE = re.compile(r"^Plan-Box:\s*(\S+?\.md)#([0-9a-f]{8})\b", re.MULTILINE)
+LAND_CHECK_RE = re.compile(r"^Land-Check:\s*(.+?)\s*$", re.MULTILINE)
+# Risk 4: only a backticked command followed by `rc 0` is taken from a box.
+ACCEPT_RE = re.compile(r"`([^`]+)`\s+rc 0\b")
+PLACEHOLDER_RE = re.compile(r"<[A-Za-z][\w-]*>")
 
 
 def continue_env():
@@ -632,10 +644,43 @@ def _coverage(live, shard_check):
     return done.returncode, done.stdout + done.stderr
 
 
-def after_picks(live, me, *, emit=print, shard_check=SHARD_CHECK) -> int:
+def _apply_ticks(live, me, agent, run):
+    """`worklist.py --apply-ticks <me> --write`, its lines shown as they are, as one step.
+
+    The verb exits 1 when any queued row was refused, and the queue holds every finished writer's rows, so a row of another lease (one left waiting on a commit not landed yet, or refused for its own reasons) used to fail a landing whose every pick succeeded (2026-12-03). With `agent`, the lease's own writer, the step fails only on a REFUSED row that writer queued; refused rows of other leases are named in the step line and kept. Without `agent`, or when the verb failed without a REFUSED row (a usage or identity error), its exit code stands.
+    """
+    script = pathlib.Path(live) / ".claude" / "hooks" / "stop" / "worklist.py"
+    done = subprocess.run(
+        [sys.executable, str(script), "--apply-ticks", me, "--write"],
+        cwd=str(live),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    output = (done.stdout or "") + (done.stderr or "")
+    for line in output.splitlines():
+        run.emit(line)
+    refused = REFUSED_ROW_RE.findall(done.stdout or "")
+    if not done.returncode or not agent or not refused:
+        run.step("apply-ticks", done.returncode)
+        return
+    mine = [a for a in refused if a == agent[-len(a) :] and a != "?"]
+    others = len(refused) - len(mine)
+    if mine:
+        run.step("apply-ticks", done.returncode, "%d refused row(s) of this lease" % len(mine))
+        return
+    run.step(
+        "apply-ticks",
+        0,
+        "%d refused row(s) of other lease writers kept in the queue; none of agent %s"
+        % (others, agent[-12:]),
+    )
+
+
+def after_picks(live, me, *, emit=print, shard_check=SHARD_CHECK, agent="") -> int:
     """Place new tests on a shard when the coverage gate names a lane, then apply the queued ticks for `me`.
 
-    A lane the gate sends to another verb (a bucketed lane's `check-lane-budget.ts --rebalance`, quality-code's `gate-bind`) is a stop for the lead: it is named with the gate's own line. After a placement the gate runs again, so a red gate is never reported green because `shard:place` itself succeeded.
+    A lane the gate sends to another verb (a bucketed lane's `check-lane-budget.ts --rebalance`, quality-code's `gate-bind`) is a stop for the lead: it is named with the gate's own line. After a placement the gate runs again, so a red gate is never reported green because `shard:place` itself succeeded. `agent` is the landed lease's writer, which `_apply_ticks` judges refused rows by.
     """
     run = Runner(emit)
     code, text = _coverage(live, shard_check)
@@ -663,11 +708,377 @@ def after_picks(live, me, *, emit=print, shard_check=SHARD_CHECK) -> int:
     elif code and not refused:
         run.step("shard-coverage", code, "names no lane to place")
     if me:
-        script = pathlib.Path(live) / ".claude" / "hooks" / "stop" / "worklist.py"
-        applied = subprocess.run(
-            [sys.executable, str(script), "--apply-ticks", me, "--write"],
-            cwd=str(live),
-            check=False,
-        )
-        run.step("apply-ticks", applied.returncode)
+        _apply_ticks(live, me, agent, run)
     return run.rc
+
+
+# ---------------------------------------------------------------- land <id> --all (PLAN-landing-all D1, D2)
+
+
+class AllSteps(NamedTuple):
+    """The steps of `land_all` that read the lease record and the worklist, supplied by `worktree_lease`.
+
+    `ticks()` -> (lines, rc) runs `land <id> --ticks --run`; `review_commit()` -> (rc, text) runs `worklist.py --review-commit <me>`; `gc()` -> (rc, lines) runs `run_gc(write=True, only=<id>)`; `box_text(plan, sig)` -> the open box's text, or None.
+    """
+
+    ticks: object
+    review_commit: object
+    gc: object
+    box_text: object
+
+
+def land_lock_path(live) -> pathlib.Path:
+    """`<git-common-dir>/rediacc-land.lock` of the checkout `live`, the file `worktree refresh` and the review hook read."""
+    common = git(live, "rev-parse", "--git-common-dir").stdout.strip() or ".git"
+    path = pathlib.Path(common)
+    return (path if path.is_absolute() else pathlib.Path(live) / path) / LAND_LOCK
+
+
+def _pid_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
+def take_land_lock(live, lease_id):
+    """`(path, "")` once the lock holds this pid, or `(None, reason)` while another live land holds it. A lock whose pid is gone is taken over; an unreadable one is held, since its holder cannot be shown gone."""
+    path = land_lock_path(live)
+    for _attempt in range(2):
+        try:
+            fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        except FileExistsError:
+            try:
+                words = path.read_text(encoding="utf-8").split()
+            except OSError:
+                words = []
+            if words and words[0].isdigit() and not _pid_alive(int(words[0])):
+                path.unlink(missing_ok=True)
+                continue
+            holder = " ".join(words[:2]) or "an unreadable holder"
+            return None, "another land holds %s (pid %s)" % (path, holder)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write("%d %s\n" % (os.getpid(), lease_id))
+        return path, ""
+    return None, "the land lock %s could not be taken" % path
+
+
+def _in_progress(dirs):
+    """The checkouts with a cherry-pick, a sequencer, a merge or a rebase in progress."""
+    found = []
+    for d in dirs:
+        names = ("sequencer", "MERGE_HEAD", "rebase-merge", "rebase-apply")
+        held = [
+            n
+            for n in names
+            if (pathlib.Path(d) / git(d, "rev-parse", "--git-path", n).stdout.strip()).exists()
+        ]
+        if _picking(d) or held:
+            found.append(str(d))
+    return found
+
+
+def _status_paths(live):
+    """The paths `git status` lists in `live`, untracked ones included."""
+    out = subprocess.run(
+        ["git", "status", "--porcelain=v1", "-z", "--untracked-files=all"],
+        cwd=str(live),
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
+    found, fields = [], out.split("\0")
+    i = 0
+    while i < len(fields):
+        entry = fields[i]
+        if len(entry) > 3:
+            found.append(entry[3:])
+            if entry[:1] in "RC":
+                i += 1
+        i += 1
+    return found
+
+
+def _dirty_digests(live):
+    """`{path: sha256 of its bytes}` of every path `git status` lists, so a tick write to a file already dirty is still seen."""
+    found = {}
+    for rel in _status_paths(live):
+        try:
+            found[rel] = hashlib.sha256((pathlib.Path(live) / rel).read_bytes()).hexdigest()
+        except OSError:
+            found[rel] = ""
+    return found
+
+
+def _bash(live, command):
+    return subprocess.run(
+        ["bash", "-c", command], cwd=str(live), capture_output=True, text=True, check=False
+    )
+
+
+def _registry(live):
+    try:
+        return json.loads((pathlib.Path(live) / REGISTRY_REL).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"artifacts": []}
+
+
+def _matches(globs, path):
+    return any(lr.glob_match(g, path) for g in globs)
+
+
+def _generate(plan, run, ctx, before, messages):
+    """Each registry artifact whose inputs the picks changed runs its generator; the moved outputs are committed once. True on success."""
+    live = plan.live
+    changed = git(live, "diff", "--name-only", "%s..HEAD" % before).stdout.split()
+    chosen = []
+    for artifact in _registry(live).get("artifacts", []):
+        inputs, skip = artifact.get("inputs", []), artifact.get("inputs_exclude", [])
+        hit = [p for p in changed if _matches(inputs, p) and not _matches(skip, p)]
+        if not hit or not artifact.get("generator"):
+            continue
+        if str(artifact["generator"]).startswith(HAND_EDITED) or artifact.get("hand_reviewed"):
+            run.emit(
+                "note: %s is hand-edited or hand-reviewed, so landing does not regenerate it (%s)"
+                % (artifact["id"], ", ".join(hit[:3]))
+            )
+            continue
+        chosen.append(artifact)
+    dirty = _status_paths(live)
+    held = sorted({p for a in chosen for p in dirty if _matches(a.get("inputs", []), p)})
+    if held:
+        run.step("generate", 1, "uncommitted input(s) in the checkout")
+        run.emit(
+            "stop: generate: uncommitted generator input(s) %s; nothing was regenerated"
+            % " ".join(held)
+        )
+        return False
+    for artifact in chosen:
+        argv = ctx.gen_cmd if artifact["id"] in GEN_DOCS_KEYS else ctx.generator(artifact["id"])
+        if not argv:
+            run.step("generate %s" % artifact["id"], 1, "the registry names no generator that runs")
+            return False
+        done = subprocess.run(
+            list(argv), cwd=str(live), capture_output=True, text=True, check=False
+        )
+        tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
+        if run.step("generate %s" % artifact["id"], done.returncode, tail):
+            run.emit("stop: generate %s failed; the picks stay landed" % artifact["id"])
+            return False
+    moved = [
+        p
+        for p in _status_paths(live)
+        if p not in dirty and any(_matches(a.get("outputs", []), p) for a in chosen)
+    ]
+    if not moved:
+        return True
+    ids = [a["id"] for a in chosen if any(_matches(a.get("outputs", []), p) for p in moved)]
+    body = [
+        "chore(land): regenerate %s after lease %s" % (", ".join(ids), plan.lease_id),
+        "",
+        "The picks of lease %s changed the inputs of %s; landing ran each generator and commits the moved outputs."
+        % (plan.lease_id, ", ".join(ids)),
+        "",
+        *_trailers(messages),
+        "Release-Note: none -- regenerated outputs of landed commits",
+    ]
+    fd, msg = tempfile.mkstemp(prefix="land-all-", suffix=".msg")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(body) + "\n")
+        rc = retry_lock(live, "add", "--", *moved).returncode
+        done = retry_lock(live, "commit", "-F", msg, "--", *moved) if not rc else None
+    finally:
+        os.unlink(msg)
+    rc = rc or done.returncode
+    detail = (done.stderr or done.stdout).strip()[-TAIL:] if done and rc else ""
+    if run.step("commit generated", rc, detail):
+        run.emit("stop: the regenerated outputs %s are left uncommitted" % " ".join(moved))
+        return False
+    return True
+
+
+def _boxes_of(messages):
+    """`[(plan, sig)]` the `Plan-Box:` trailers of the landed commits name, in order."""
+    found = []
+    for message in messages:
+        for plan, sig in PLAN_BOX_RE.findall(message):
+            if (plan, sig) not in found:
+                found.append((plan, sig))
+    return found
+
+
+def check_commands(messages, box_text, emit):
+    """The check step's commands: each served box's backticked Accept commands followed by `rc 0`, then each `Land-Check:` trailer, in order and once each. A command with a `<placeholder>` is named and skipped."""
+    found: list[str] = []
+    for plan, sig in _boxes_of(messages):
+        text = box_text(plan, sig) or ""
+        if not text:
+            emit("note: %s#%s is no open box, so it names no Accept command" % (plan, sig))
+            continue
+        accept = text.split("Accept:", 1)[1] if "Accept:" in text else text
+        for command in ACCEPT_RE.findall(accept):
+            if PLACEHOLDER_RE.search(command):
+                emit("note: skipped the Accept command with a placeholder: %s" % command)
+            elif command not in found:
+                found.append(command)
+    for message in messages:
+        for command in LAND_CHECK_RE.findall(message):
+            if command not in found:
+                found.append(command)
+    return found
+
+
+def _check(plan, run, ctx, box_text, narrow, messages):
+    """Run the check commands in the main checkout, stopping at the first red one. True when every one exited 0. With no commit landed there is nothing to check."""
+    if not messages:
+        run.emit("note: no commit landed, so the check step runs nothing")
+        return True
+    commands = check_commands(messages, box_text, run.emit) or [narrow]
+    if ctx.migrations:
+        commands.append(JOURNAL_CHECK)
+    for command in commands:
+        done = _bash(plan.live, command)
+        tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
+        if run.step("check %s" % command, done.returncode, tail):
+            run.emit(
+                "stop: check `%s` exited %d; the picks stay landed and the lease is kept"
+                % (command, done.returncode)
+            )
+            return False
+    return True
+
+
+def _tick_commit_lines(paths):
+    """The one combined commit of the tick writes, printed and not run."""
+    if not paths:
+        return ["ticks: nothing written, so there is nothing to commit"]
+    words = " ".join(shlex.quote(p) for p in paths)
+    return [
+        "ticks: written and not committed; commit them in one batch (a message file for -F):",
+        "  git add -- %s" % words,
+        "  git commit -F <msg> -- %s" % words,
+    ]
+
+
+def land_all(
+    plan: LandPlan,
+    me,
+    steps: AllSteps,
+    *,
+    emit=print,
+    agent="",
+    lease_dirty=(),
+    gen_cmd=GEN_DOCS,
+    narrow=NARROW,
+    shard_check=None,
+    after=None,
+    table=None,
+    generators=None,
+    records_dir=None,
+    bench_unapplied=(),
+) -> int:
+    """`./run.sh worktree land <id> --all --me <me>`: picks with resolvers, generate, check, ticks, after-picks, review-commit, gc, one `step <name> rc=<n>` line each, stopping at the first red. Returns 0 when every step passed.
+
+    Refused before anything runs: a dirty lease (`lease_dirty`, the status rows the caller read), a pick, sequencer, merge or rebase in progress, a staged change, and another live land holding the land lock. The lock holds this pid for the whole run and is removed on success and on failure. Tick writes are not committed: the one combined commit is printed.
+    """
+    run = Runner(emit)
+    dirs = [plan.live, *(d for _k, d, _s in plan.subs)]
+    if lease_dirty:
+        emit(
+            "refused: the lease has uncommitted work (%s); commit or discard it first"
+            % ", ".join(list(lease_dirty)[:5])
+        )
+        return 1
+    busy = _in_progress(dirs)
+    if busy:
+        emit("refused: a pick, merge or rebase is in progress in %s" % ", ".join(busy))
+        return 1
+    staged = _dirty_index(dirs)
+    if staged:
+        emit("refused: staged changes in %s" % ", ".join(staged))
+        return 1
+    lock, why = take_land_lock(plan.live, plan.lease_id)
+    if lock is None:
+        emit("refused: %s" % why)
+        return 1
+    try:
+        return _land_all_locked(
+            plan,
+            me,
+            steps,
+            run,
+            agent=agent,
+            gen_cmd=gen_cmd,
+            narrow=narrow,
+            shard_check=shard_check,
+            after=after,
+            table=table,
+            generators=generators,
+            records_dir=records_dir,
+            bench_unapplied=bench_unapplied,
+        )
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def _land_all_locked(plan, me, steps, run, **kw):
+    emit = run.emit
+    ctx = Context(plan.live)
+    before = git(plan.live, "rev-parse", "HEAD").stdout.strip()
+    rc = execute(
+        plan,
+        emit=emit,
+        gen_cmd=kw["gen_cmd"],
+        me=me,
+        table=kw["table"],
+        generators=kw["generators"],
+        records_dir=kw["records_dir"],
+        bench_unapplied=kw["bench_unapplied"],
+        ctx=ctx,
+    )
+    if run.step("picks", rc):
+        return 1
+    messages = [
+        plan.messages.get(sha, "")
+        for sha in [*(s for _k, _d, shas in plan.subs for s in shas), *plan.console]
+    ]
+    if run.step("generate", 0 if _generate(plan, run, ctx, before, messages) else 1):
+        return 1
+    if run.step(
+        "check", 0 if _check(plan, run, ctx, steps.box_text, kw["narrow"], messages) else 1
+    ):
+        return 1
+    dirty_before = _dirty_digests(plan.live)
+    lines, rc = steps.ticks()
+    for line in lines:
+        emit(line)
+    if run.step("ticks", rc):
+        return 1
+    after = kw["after"] or after_picks
+    shard = kw["shard_check"] or SHARD_CHECK
+    if run.step(
+        "after-picks", after(plan.live, me, emit=emit, shard_check=shard, agent=kw["agent"])
+    ):
+        return 1
+    written = [
+        p for p, digest in _dirty_digests(plan.live).items() if dirty_before.get(p) != digest
+    ]
+    rc, text = steps.review_commit()
+    for line in (text or "").splitlines():
+        emit(line)
+    if run.step("review-commit", rc):
+        return 1
+    rc, lines = steps.gc()
+    for line in lines:
+        emit(line)
+    if run.step("gc", rc):
+        return 1
+    # The review-commit step commits its own records; what is still uncommitted is the tick batch.
+    still = set(_status_paths(plan.live))
+    for line in _tick_commit_lines([p for p in written if p in still]):
+        emit(line)
+    return 0

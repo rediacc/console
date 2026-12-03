@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shlex
 import shutil
 import signal
@@ -1410,6 +1411,90 @@ def test_land_refuses_a_commit_touching_a_gitlink_or_agent_path(landing, kind):
     assert result.returncode == 1
     assert result.stdout == ""
     assert needle in result.stderr
+
+
+CHECK_TRUE = PR_TASK_ONLY + "Plan-Box: none -- fixture commit that serves no plan box\n"
+ALL_ORDER = ["picks", "generate", "check", "ticks", "after-picks", "review-commit", "gc"]
+
+
+def land_all_in_process(repo, monkeypatch, capsys, *extra):
+    """`land <id> --all --me feedface` run in this process against the fixture, with the two steps that run the real worklist and the shard gate recorded instead."""
+    for key, value in gc_env(repo.root).items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(paths, "repo_root", lambda: repo.root)
+    plant_session(repo.root)
+    seen: dict[str, list] = {"after": [], "review": []}
+
+    def after(live, me, **kw):
+        seen["after"].append((live, me, kw.get("agent")))
+        return 0
+
+    monkeypatch.setattr(lease.worktree_land_run, "after_picks", after)
+    monkeypatch.setattr(
+        lease, "_review_commit", lambda _root, me: seen["review"].append(me) or (0, "")
+    )
+    rc = lease.cmd_land([LAND_ID, "--all", "--me", "feedface", *extra])
+    return rc, capsys.readouterr(), seen
+
+
+def test_land_all_lands_the_lease_step_by_step_and_collects_the_tree(landing, monkeypatch, capsys):
+    repo, tree = landing.repo, landing.tree
+    lease_commit(tree, "chk.txt", CHECK_TRUE + "Land-Check: test -f chk.txt\n")
+    rc, out, seen = land_all_in_process(repo, monkeypatch, capsys)
+    assert rc == 0, out.out + out.err
+    tops = [re.match(r"^step (\S+) rc=\d+$", line) for line in out.out.splitlines()]
+    steps = [m.group(1) for m in tops if m and m.group(1) in ALL_ORDER]
+    assert steps == ALL_ORDER, out.out
+    assert (repo.root / "feat.txt").is_file()
+    assert (repo.root / "chk.txt").is_file()
+    assert (repo.root / SUB / "sub-new.txt").is_file()
+    assert "step check test -f chk.txt rc=0" in out.out.splitlines()
+    assert not tree.exists(), "gc --write of this lease removes the landed tree"
+    assert seen["review"] == ["feedface"]
+    assert [s[1] for s in seen["after"]] == ["feedface"]
+    assert not (repo.root / ".git" / "rediacc-land.lock").exists()
+
+
+def test_land_all_refuses_a_dirty_lease_and_lands_nothing(landing, monkeypatch, capsys):
+    repo, tree = landing.repo, landing.tree
+    spike.write(tree / "scratch.txt", "uncommitted\n")
+    head = spike.must(repo.root, "rev-parse", "HEAD")
+    rc, out, _seen = land_all_in_process(repo, monkeypatch, capsys)
+    assert rc == 1
+    assert "refused: the lease has uncommitted work" in out.out
+    assert "scratch.txt" in out.out
+    assert spike.must(repo.root, "rev-parse", "HEAD") == head
+    assert tree.is_dir()
+
+
+def test_land_all_refuses_inside_a_lease(tmp_path, monkeypatch, capsys):
+    inner = tmp_path / "lease"
+    inner.mkdir()
+    (inner / ".git").write_text("gitdir: /nowhere\n")
+    monkeypatch.setattr(paths, "repo_root", lambda: inner)
+    assert lease.cmd_land(["abc", "--all", "--me", "feedface"]) == 1
+    assert capsys.readouterr().out == ""
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("ld", "--all"),
+        ("ld", "--all", "--run", "--me", "feedface"),
+        ("ld", "--all", "--ticks", "--me", "feedface"),
+        ("ld", "--run", "--bench-unapplied", "0189_x"),
+        ("ld", "--all", "--me", "feedface", "--bench-unapplied"),
+    ],
+)
+def test_land_all_argument_refusals(args, capsys):
+    assert lease.cmd_land(list(args)) == 1
+    assert capsys.readouterr().out == ""
+
+
+def test_land_help_names_all_as_the_routine():
+    first = lease.LAND_HELP.splitlines()[0]
+    assert "--all --me <prefix>" in first
+    assert "rediacc-land.lock" in lease.LAND_HELP
 
 
 def test_land_unknown_lease_and_bad_arguments_exit_1(landing):
