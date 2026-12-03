@@ -2,6 +2,7 @@
   "schema": 1,
   "about": "The one surface map of agent/plans/PLAN-tested-on-bench.md Design item 2, read only through rediacc_ci.proof.surfaces. Globs are console-relative in the Owns grammar (wl_planconc.normalize_owns, then glob_regex). A surface with a glob under a submodule lives in that submodule; its gitlink pointer joins the inputs digest.",
   "submodules": ["private/renet", "private/account"],
+  "proof_tree": {"max_behind": 20},
   "surfaces": {
     "renet": {
       "globs": [
