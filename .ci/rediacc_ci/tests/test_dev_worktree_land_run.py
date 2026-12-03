@@ -284,6 +284,42 @@ def test_a_failed_review_mark_is_a_failed_step(repo):
     assert any(line.startswith("step review-mark abc12345.1") and "rc=2" in line for line in lines)
 
 
+def refusing_worklist(root):
+    script = root / ".claude" / "hooks" / "stop" / "worklist.py"
+    script.parent.mkdir(parents=True)
+    script.write_text(
+        "import sys\nprint('refused: abc does not touch x.py')\nsys.exit(1)\n", encoding="utf-8"
+    )
+
+
+def test_a_refused_review_mark_is_a_note_and_the_batch_continues(repo):
+    refusing_worklist(repo)
+    first = lease_commit(repo, {"code.txt": "b\n"}, "fix: b\n\nFixes-Review: abc12345.1")
+    lines: list[str] = []
+    plan = plan_for(repo, [first], {first: sh(repo, "log", "-1", "--format=%B", first)})
+    assert run.execute(plan, emit=lines.append, me="d778") == 0
+    assert any(
+        line.startswith("note: review-mark abc12345.1") and "refused: abc does not touch" in line
+        for line in lines
+    )
+    assert not any(line.startswith("step review-mark") and "rc=1" in line for line in lines)
+    # the lease commit is cut off the original live tip, so it still applies after the first pick
+    second = lease_commit(repo, {"doc.md": "intro2\n" + REGION % "old"}, "fix: z")
+    plan = plan_for(repo, [second], {second: "fix: z"})
+    assert run.execute(plan, emit=lines.append, me="d778") == 0
+    assert sh(repo, "log", "-1", "--format=%s") == "fix: z"
+
+
+def test_control_a_real_pick_failure_still_stops_beside_a_refused_mark(repo):
+    refusing_worklist(repo)
+    sha = lease_commit(repo, {"code.txt": "b\n"}, "fix: b\n\nFixes-Review: abc12345.1")
+    live_commit(repo, {"code.txt": "c\n"}, "live edit")
+    lines: list[str] = []
+    plan = plan_for(repo, [sha], {sha: sh(repo, "log", "-1", "--format=%B", sha)})
+    assert run.execute(plan, emit=lines.append, me="d778") == 1
+    assert any(line.startswith("stop:") for line in lines)
+
+
 # ---- after_picks: a lane `--run` cannot place, and a gate that stays red ----
 
 
