@@ -211,12 +211,14 @@ function carriesFrame(c: Context): boolean {
  * `AI_RELAY_AUTHORED_ROUTES`: the panel's list, an allowance revoke, a context note draft): served
  * in clear only on the account's own attested leg, never a member's token.
  */
+const RELAY_AUTHORED_PATHS: readonly string[] = AI_RELAY_AUTHORED_ROUTES;
+
 function relayAuthored(c: Context, principal: SessionPrincipal): boolean {
   return (
     principal.attested === true &&
     c.req.method === 'POST' &&
     !carriesFrame(c) &&
-    AI_RELAY_AUTHORED_ROUTES.includes(c.req.path)
+    RELAY_AUTHORED_PATHS.includes(c.req.path)
   );
 }
 
