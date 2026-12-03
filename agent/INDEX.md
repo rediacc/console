@@ -577,12 +577,12 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-health-checks-local.md` | approved | 716 | 14 | 67 | 133503 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 142 | 3 | 16 | 39275 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 114 | 7 | 15 | 25295 |
-| `agent/plans/PLAN-identity-sso.md` | approved | 340 | 44 | 6 | 61731 |
+| `agent/plans/PLAN-identity-sso.md` | approved | 342 | 42 | 8 | 62051 |
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 55 | 1 | 10 | 12683 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
 | `agent/plans/PLAN-kubelet-cgroup-rediacc-slice.md` | proposed | 60 | 4 | 4 | 12006 |
-| `agent/plans/PLAN-landing-all.md` | approved | 156 | 7 | 8 | 29155 |
+| `agent/plans/PLAN-landing-all.md` | approved | 157 | 6 | 9 | 29363 |
 | `agent/plans/PLAN-legal-wording-consistency.md` | draft | 81 | 2 | 8 | 12771 |
 | `agent/plans/PLAN-lint-css-ci-wiring.md` | compacted | 54 | 0 | 0 | 4377 |
 | `agent/plans/PLAN-lint-rule-matrix-probe.md` | compacted | 50 | 0 | 0 | 3583 |
