@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: et
-sourceHash: "927390ea0814ebb6"
+sourceHash: "eca7aea93f703123"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -81,7 +81,7 @@ Meeskonna ressursile esitatud päring peab läbima iga kehtiva kihi.
 
 ## AI agendid
 
-`rdc` liigitab iga väljakutse keskkonnasignaalide ja protsessipõlvnemise põhjal inimeseks või agendiks. Agendid saavad vähendatud õiguste hulga ja iga otsus kirjutatakse räsiahelaga auditilogisse. Kontrolli logi käsuga `rdc config audit verify`. Täielik maatriks on lehel [AI agendi ohutus ja turvamehhanismid](/et/docs/ai-agents-safety).
+`rdc` liigitab iga väljakutse keskkonnasignaalide ja protsessipõlvnemise põhjal inimeseks või agendiks. Agendid saavad vähendatud õiguste hulga ja iga otsus kirjutatakse CLI kohalikku auditilogisse, mis on fail masinas, kus `rdc` töötab. Kontrolli logi käsuga `rdc config audit verify`. Täielik maatriks on lehel [AI agendi ohutus ja turvamehhanismid](/et/docs/ai-agents-safety).
 
 ## Seotud
 

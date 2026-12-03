@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: fr
-sourceHash: "927390ea0814ebb6"
+sourceHash: "eca7aea93f703123"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -81,7 +81,7 @@ Une requête vers une ressource d'équipe doit passer toutes les couches qui s'a
 
 ## Agents IA
 
-`rdc` classe chaque invocation comme humaine ou comme agent à partir des signaux d'environnement et de la filiation des processus. Les agents reçoivent un jeu de permissions réduit, et chaque décision est écrite dans un journal d'audit chaîné par hachage. Vérifiez le journal avec `rdc config audit verify`. La matrice complète se trouve dans [Sécurité et garde-fous des agents IA](/fr/docs/ai-agents-safety).
+`rdc` classe chaque invocation comme humaine ou comme agent à partir des signaux d'environnement et de la filiation des processus. Les agents reçoivent un jeu de permissions réduit, et chaque décision est écrite dans le journal d'audit local de la CLI, un fichier sur la machine où `rdc` s'exécute. Vérifiez le journal avec `rdc config audit verify`. La matrice complète se trouve dans [Sécurité et garde-fous des agents IA](/fr/docs/ai-agents-safety).
 
 ## Voir aussi
 

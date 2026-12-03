@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: ko
-sourceHash: "e925a4ac4bf20c11"
+sourceHash: "4117d395b50a80e2"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -35,7 +35,7 @@ rdc job status <job-id>
 rdc job logs <job-id> --follow
 rdc job wait <job-id>
 rdc job cancel <job-id>
-rdc job gc
+rdc job gc -m <machine>
 ```
 
 `job wait`는 작업의 종료 코드로 종료합니다. follow 중에 Ctrl-C를 누르면 취소하지 않고 분리됩니다.

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: zh
-sourceHash: "927390ea0814ebb6"
+sourceHash: "eca7aea93f703123"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -81,7 +81,7 @@ rdc auth login
 
 ## AI 代理
 
-`rdc` 会根据环境信号和进程祖先关系，把每次调用归类为人工或代理。代理获得的是缩减后的权限集，每个决定都会写入哈希链式审计日志。用 `rdc config audit verify` 检查日志。完整的权限矩阵见 [AI 代理安全与防护措施](/zh/docs/ai-agents-safety)。
+`rdc` 会根据环境信号和进程祖先关系，把每次调用归类为人工或代理。代理获得的是缩减后的权限集，每个决定都会写入 CLI 的本地审计日志，即运行 `rdc` 的机器上的一个文件。用 `rdc config audit verify` 检查日志。完整的权限矩阵见 [AI 代理安全与防护措施](/zh/docs/ai-agents-safety)。
 
 ## 相关内容
 

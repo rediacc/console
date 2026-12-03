@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: it
-sourceHash: "927390ea0814ebb6"
+sourceHash: "eca7aea93f703123"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -81,7 +81,7 @@ Una richiesta a una risorsa del team deve superare ogni livello applicabile.
 
 ## Agenti AI
 
-`rdc` classifica ogni invocazione come umana o da agente in base ai segnali dell'ambiente e alla genealogia dei processi. Gli agenti ricevono un insieme ridotto di permessi, e ogni decisione viene scritta in un registro di audit con hash concatenati. Verifica il registro con `rdc config audit verify`. La matrice completa è in [Sicurezza degli AI Agent e Guardrail](/it/docs/ai-agents-safety).
+`rdc` classifica ogni invocazione come umana o da agente in base ai segnali dell'ambiente e alla genealogia dei processi. Gli agenti ricevono un insieme ridotto di permessi, e ogni decisione viene scritta nel registro di audit locale della CLI, un file sulla macchina in cui gira `rdc`. Verifica il registro con `rdc config audit verify`. La matrice completa è in [Sicurezza degli AI Agent e Guardrail](/it/docs/ai-agents-safety).
 
 ## Correlati
 

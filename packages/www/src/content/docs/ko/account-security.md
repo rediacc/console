@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: ko
-sourceHash: "927390ea0814ebb6"
+sourceHash: "eca7aea93f703123"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -81,7 +81,7 @@ rdc auth login
 
 ## AI 에이전트
 
-`rdc`는 환경 신호와 프로세스 조상 관계로 각 호출을 사람 또는 에이전트로 분류합니다. 에이전트는 축소된 권한 집합을 받으며, 모든 결정은 해시 체인 감사 로그에 기록됩니다. 로그는 `rdc config audit verify`로 확인하세요. 전체 표는 [AI 에이전트 안전과 가드레일](/en/docs/ai-agents-safety)에 있습니다.
+`rdc`는 환경 신호와 프로세스 조상 관계로 각 호출을 사람 또는 에이전트로 분류합니다. 에이전트는 축소된 권한 집합을 받으며, 모든 결정은 CLI의 로컬 감사 로그, 즉 `rdc`가 실행되는 머신의 파일에 기록됩니다. 로그는 `rdc config audit verify`로 확인하세요. 전체 표는 [AI 에이전트 안전과 가드레일](/ko/docs/ai-agents-safety)에 있습니다.
 
 ## 관련 문서
 

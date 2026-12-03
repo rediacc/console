@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: de
-sourceHash: "927390ea0814ebb6"
+sourceHash: "eca7aea93f703123"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -81,7 +81,7 @@ Eine Anfrage an eine Teamressource muss jede Ebene bestehen, die zutrifft.
 
 ## KI-Agenten
 
-`rdc` stuft jeden Aufruf anhand von Umgebungssignalen und der Prozesshierarchie als Mensch oder Agent ein. Agenten erhalten einen reduzierten Berechtigungssatz, und jede Entscheidung wird in einem Audit-Log mit Hash-Kette festgehalten. Das Log prüfen Sie mit `rdc config audit verify`. Die vollständige Matrix steht unter [Sicherheit & Schutzmaßnahmen für KI-Agenten](/de/docs/ai-agents-safety).
+`rdc` stuft jeden Aufruf anhand von Umgebungssignalen und der Prozesshierarchie als Mensch oder Agent ein. Agenten erhalten einen reduzierten Berechtigungssatz, und jede Entscheidung wird im lokalen Audit-Log der CLI festgehalten, einer Datei auf dem Rechner, auf dem `rdc` läuft. Das Log prüfen Sie mit `rdc config audit verify`. Die vollständige Matrix steht unter [Sicherheit & Schutzmaßnahmen für KI-Agenten](/de/docs/ai-agents-safety).
 
 ## Verwandte Themen
 

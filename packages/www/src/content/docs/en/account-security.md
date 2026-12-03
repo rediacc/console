@@ -79,7 +79,7 @@ A request to a team resource must pass every layer that applies.
 
 ## AI agents
 
-`rdc` classifies each invocation as human or agent from environment signals and process ancestry. Agents get a reduced permission set, and every decision is written to a hash-chained audit log. Check the log with `rdc config audit verify`. The full matrix is in [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety).
+`rdc` classifies each invocation as human or agent from environment signals and process ancestry. Agents get a reduced permission set, and every decision is written to the CLI's local audit log, a file on the machine where `rdc` runs. Check the log with `rdc config audit verify`. The full matrix is in [AI Agent Safety & Guardrails](/en/docs/ai-agents-safety).
 
 ## Related
 

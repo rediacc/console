@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: ja
-sourceHash: "927390ea0814ebb6"
+sourceHash: "eca7aea93f703123"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -81,7 +81,7 @@ Elevatedセッションは、パスワードやメールアドレスの変更、
 
 ## AIエージェント
 
-`rdc`は、環境のシグナルとプロセスの親子関係から、各呼び出しが人かエージェントかを判別します。エージェントには縮小された権限セットが与えられ、すべての判定はハッシュチェーンの監査ログに書き込まれます。ログは`rdc config audit verify`で検証できます。権限の全体像は[AIエージェントの安全性とガードレール](/ja/docs/ai-agents-safety)にあります。
+`rdc`は、環境のシグナルとプロセスの親子関係から、各呼び出しが人かエージェントかを判別します。エージェントには縮小された権限セットが与えられ、すべての判定は`rdc`を実行するマシン上のファイルである、CLIのローカル監査ログに書き込まれます。ログは`rdc config audit verify`で検証できます。権限の全体像は[AIエージェントの安全性とガードレール](/ja/docs/ai-agents-safety)にあります。
 
 ## 関連ページ
 

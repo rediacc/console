@@ -61,7 +61,7 @@ rdc --help-all
 
 1. Sostituisci `<machine>` e `<repo>` con nomi reali.
 2. Esegui `rdc repo list` per elencare i repository con le relative macchine e i GUID.
-3. Esegui `rdc machine status <machine>` per verificare che una macchina sia raggiungibile.
+3. Esegui `rdc machine status <machine>` per confermare che una macchina è raggiungibile.
 4. Esegui `rdc --help-all` per vedere tutti i comandi.
 
 ## Dove ogni strumento lo legge

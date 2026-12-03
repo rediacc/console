@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: tr
-sourceHash: "927390ea0814ebb6"
+sourceHash: "eca7aea93f703123"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -81,7 +81,7 @@ Bir ekip kaynağına yönelik istek, uygulanan her katmandan geçmelidir.
 
 ## Yapay zeka ajanları
 
-`rdc`, her çağrıyı ortam sinyallerinden ve süreç soyağacından yola çıkarak insan veya ajan olarak sınıflandırır. Ajanlar daha dar bir izin kümesi alır ve her karar, karma zincirli bir denetim günlüğüne yazılır. Günlüğü `rdc config audit verify` ile doğrulayın. Tam matris [Yapay Zeka Ajanı Güvenliği ve Koruma Önlemleri](/en/docs/ai-agents-safety) sayfasındadır.
+`rdc`, her çağrıyı ortam sinyallerinden ve süreç soyağacından yola çıkarak insan veya ajan olarak sınıflandırır. Ajanlar daha dar bir izin kümesi alır ve her karar, CLI'nin yerel denetim günlüğüne, yani `rdc`'nin çalıştığı makinedeki bir dosyaya yazılır. Günlüğü `rdc config audit verify` ile doğrulayın. Tam matris [Yapay Zeka Ajanı Güvenliği ve Koruma Önlemleri](/tr/docs/ai-agents-safety) sayfasındadır.
 
 ## İlgili sayfalar
 

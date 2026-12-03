@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 4.2
 language: ar
-sourceHash: "e925a4ac4bf20c11"
+sourceHash: "4117d395b50a80e2"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -35,7 +35,7 @@ rdc job status <job-id>
 rdc job logs <job-id> --follow
 rdc job wait <job-id>
 rdc job cancel <job-id>
-rdc job gc
+rdc job gc -m <machine>
 ```
 
 ينتهي `job wait` برمز خروج المهمة. وCtrl-C أثناء المتابعة ينفصل دون إلغاء.

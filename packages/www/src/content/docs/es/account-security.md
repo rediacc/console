@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13
 language: es
-sourceHash: "927390ea0814ebb6"
+sourceHash: "eca7aea93f703123"
 sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 ---
 
@@ -81,7 +81,7 @@ Una petición a un recurso de equipo debe superar todas las capas que le corresp
 
 ## Agentes de IA
 
-`rdc` clasifica cada invocación como humana o de agente a partir de señales del entorno y de la ascendencia de procesos. Los agentes reciben un conjunto reducido de permisos, y cada decisión se escribe en un registro de auditoría encadenado por hashes. Comprueba el registro con `rdc config audit verify`. La matriz completa está en [Seguridad y salvaguardas de los agentes de IA](/es/docs/ai-agents-safety).
+`rdc` clasifica cada invocación como humana o de agente a partir de señales del entorno y de la ascendencia de procesos. Los agentes reciben un conjunto reducido de permisos, y cada decisión se escribe en el registro de auditoría local de la CLI, un archivo en la máquina donde se ejecuta `rdc`. Comprueba el registro con `rdc config audit verify`. La matriz completa está en [Seguridad y salvaguardas de los agentes de IA](/es/docs/ai-agents-safety).
 
 ## Relacionado
 

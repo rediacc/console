@@ -33,7 +33,7 @@ rdc job status <job-id>
 rdc job logs <job-id> --follow
 rdc job wait <job-id>
 rdc job cancel <job-id>
-rdc job gc
+rdc job gc -m <machine>
 ```
 
 `job wait` exits with the job's exit code. Ctrl-C during a follow detaches without cancelling.
