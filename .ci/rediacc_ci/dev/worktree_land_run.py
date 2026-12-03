@@ -667,18 +667,42 @@ def execute(
     return run.rc
 
 
+# The test-file shapes `wl_review.is_test_path` accepts for `--review-mark ... --test`; test_dev_worktree_land_run.py holds the two patterns equal.
+TEST_PATH_RE = re.compile(
+    r"(^|/)(tests?|__tests__)/|(^|/)test[_-][^/]*$|[_.-]tests?\.[A-Za-z]+$|\.(test|spec)\.[A-Za-z]+$|[_.-]selftest\.[A-Za-z]+$"
+)
+
+
+def _commit_tests(plan, landed):
+    """The test files the landed commit touches, relative to the repository holding it (the console or one of the plan's submodules)."""
+    for cwd in [plan.live, *(d for _k, d, _s in plan.subs)]:
+        if git(cwd, "cat-file", "-e", "%s^{commit}" % landed).returncode:
+            continue
+        listed = git(cwd, "diff-tree", "--no-commit-id", "--name-only", "-r", landed).stdout
+        return [p for p in listed.splitlines() if TEST_PATH_RE.search(p)]
+    return []
+
+
 def _mark_reviews(plan, run, me):
-    """`worklist.py --review-mark <me> <id> fixed <landed sha>` for each `Fixes-Review:` trailer of a landed commit, one step line each."""
+    """`worklist.py --review-mark <me> <id> fixed <landed sha> [--test <path>]` for each `Fixes-Review:` trailer of a landed commit, one step line each.
+
+    A fix by a test whose file is not named after the finding's file is accepted only with `--test`, which takes one path: each test file the landed commit touches is offered in turn until one is accepted."""
     script = pathlib.Path(plan.live) / ".claude" / "hooks" / "stop" / "worklist.py"
     for lease_sha, landed in run.landed:
-        for finding in dict.fromkeys(FIXES_REVIEW_RE.findall(plan.messages.get(lease_sha, ""))):
-            done = subprocess.run(
-                [sys.executable, str(script), "--review-mark", me, finding, "fixed", landed],
-                cwd=str(plan.live),
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+        findings = dict.fromkeys(FIXES_REVIEW_RE.findall(plan.messages.get(lease_sha, "")))
+        tests = _commit_tests(plan, landed) if findings else []
+        for finding in findings:
+            for test in tests or [""]:
+                argv = [sys.executable, str(script), "--review-mark", me, finding, "fixed", landed]
+                done = subprocess.run(
+                    argv + (["--test", test] if test else []),
+                    cwd=str(plan.live),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if done.returncode == 0:
+                    break
             tail = (done.stderr or done.stdout).strip()[-TAIL:] if done.returncode else ""
             run.step("review-mark %s %s" % (finding, landed[:12]), done.returncode, tail)
 

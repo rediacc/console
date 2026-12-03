@@ -2,9 +2,9 @@
 
     python3 -m rediacc_ci.dev.land_migrations [--repo <account checkout>] [--records <dir>] [--bench-unapplied <tag>]... <sha>
 
-PLAN-landing-all D3 (box MG1). Two lease writers working in parallel both take the next free migration number, so the second one to land collides with the first (2026-12-03: two writers both numbered 0188 and the lead renumbered one by hand, d47f3485). This module is the lander's step for such a pick: it applies the commit with `cherry-pick -n`, and when HEAD already holds a migration number the commit adds, it renames the migration to the next free number (max + 1), rewrites its journal entry (`tag`, `idx`, `when`), rewrites the full old tag in the commit's own `tests/**` and `scripts/**` files, renames a `migration-NNNN-<slug>.test.ts` (and an added `drizzle/meta/NNNN_snapshot.json`), checks the journal oracle in process, and commits with the lease commit's message, author and a `(cherry picked from commit <sha>)` line, so the result reads as `cherry-pick -x` would. A free number is left as it is.
+PLAN-landing-all D3 (box MG1). Two lease writers working in parallel both take the next free migration number, so the second one to land collides with the first (2026-12-03: two writers both numbered 0188 and the lead renumbered one by hand, d47f3485). This module is the lander's step for such a pick: it applies the commit with `cherry-pick -n`, and when HEAD already holds a migration number the commit adds, it renames the migration to the next free number (max + 1), rewrites its journal entry (`tag`, `idx`, `when`), rewrites the old tag, a `migration NNNN` mention of the old number and an old `NNNN_snapshot` name in the lines the commit itself adds to its own paths, renames a `migration-NNNN-<slug>.test.ts` (and an added `drizzle/meta/NNNN_snapshot.json`), checks the journal oracle in process, and commits with the lease commit's message, author and a `(cherry picked from commit <sha>)` line, so the result reads as `cherry-pick -x` would. A free number is left as it is.
 
-THE JOURNAL. `drizzle/meta/_journal.json` is rebuilt as HEAD's entries plus the entries the commit adds (those absent from its parent), each with `idx` at its position and `when` raised above the previous entry, so the journal never needs a textual merge; a journal conflict from the pick is resolved that way. A conflict on any other path stops with the pick left in progress and the paths named.
+THE JOURNAL. `drizzle/meta/_journal.json` is rebuilt as HEAD's entries plus the entries the commit adds (those absent from its parent), each with `idx` at its position and `when` raised above the previous entry, so the journal never needs a textual merge; a journal conflict from the pick is resolved that way. A conflict on any other path stops with the pick applied and uncommitted, the journal and the renumbering staged, the paths named, and the exact commit command printed: `cherry-pick -n` leaves no CHERRY_PICK_HEAD, so `git cherry-pick --continue` cannot finish it.
 
 THE ORACLE. The same rules as private/account/tests/integration/migration-journal.test.ts, plus one it lacks: `when` strictly increases, `idx` equals position, the tags equal the `.sql` files, and no two files share a number prefix. HEAD is checked before anything is touched, the result before the commit.
 
@@ -21,6 +21,7 @@ import json
 import os
 import pathlib
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -242,14 +243,41 @@ def _rebuild_journal(repo, sha: str, renames) -> None:
     _git(repo, "add", "--", JOURNAL)
 
 
-def _apply_renames(repo, changed, renames) -> None:
+def _added_lines(repo, sha: str, path: str) -> set[str]:
+    """The text (line ending stripped) of each line commit `sha` adds to `path`."""
+    diff = _git(repo, "diff", "-U0", "--no-color", "%s^" % sha, sha, "--", path, check=False).stdout
+    return {
+        line[1:].rstrip("\r\n")
+        for line in diff.splitlines()
+        if line.startswith("+") and not line.startswith("+++")
+    }
+
+
+def _rewrite_line(line: str, renames, snapshots) -> str:
+    for old, new in renames:
+        line = line.replace(old, new)
+        # A bare number names the migration only beside the word (`migration 0198`, `migration-0198`, `migrations 0198`, `migration_0198`).
+        line = re.sub(
+            r"(?i)\b(migrations?[ _-]?)%s\b" % re.escape(old[:4]), r"\g<1>%s" % new[:4], line
+        )
+        if old[:4] in snapshots:
+            line = line.replace("%s_snapshot" % old[:4], "%s_snapshot" % new[:4])
+    return line
+
+
+def _apply_renames(repo, sha: str, changed, renames, unmerged=()) -> None:
+    """Move the renumbered files, then rewrite the old numbers in the lines the commit itself added to each of its own paths (the journal is rebuilt, not rewritten).
+
+    Only the commit's added lines change: a line the base or HEAD brought may name HEAD's own migration of the same number. An unmerged path is rewritten but left unstaged for the lead's resolve."""
     repo = pathlib.Path(repo)
     added = [p for s, p in changed if s == "A"]
-    touched = [p for s, p in changed if s in "AM"]
+    touched = [(p, p) for s, p in changed if s in "AM" and p != JOURNAL]
+    snapshots = set()
     for old, new in renames:
         moves = [("drizzle/%s.sql" % old, "drizzle/%s.sql" % new)]
         if SNAPSHOT % old[:4] in added:
             moves.append((SNAPSHOT % old[:4], SNAPSHOT % new[:4]))
+            snapshots.add(old[:4])
         for path in added:
             match = TEST_RE.match(path)
             if match and match.group(2) == old[:4]:
@@ -258,20 +286,47 @@ def _apply_renames(repo, changed, renames) -> None:
                 )
         for src, dst in moves:
             _git(repo, "mv", "--", src, dst)
-            touched = [dst if p == src else p for p in touched]
-    for path in touched:
-        if not path.startswith(REWRITE_ROOTS) or not (repo / path).is_file():
+            touched = [(orig, dst if now == src else now) for orig, now in touched]
+    for orig, path in touched:
+        if not (repo / path).is_file():
             continue
         try:
             text = (repo / path).read_text()
         except UnicodeDecodeError:
             continue
-        new_text = text
-        for old, new in renames:
-            new_text = new_text.replace(old, new)
+        mine = _added_lines(repo, sha, orig)
+        lines = text.splitlines(keepends=True)
+        out = []
+        for line in lines:
+            body = line.rstrip("\r\n")
+            if body in mine:
+                out.append(_rewrite_line(body, renames, snapshots) + line[len(body) :])
+            else:
+                out.append(line)
+        new_text = "".join(out)
         if new_text != text:
             (repo / path).write_text(new_text)
-            _git(repo, "add", "--", path)
+            if path not in unmerged:
+                _git(repo, "add", "--", path)
+
+
+def _commit_command(repo, sha: str, renames, waived, unmerged) -> str:
+    """The message of the landing commit written under the git dir, and the exact commands that finish the pick by hand: `cherry-pick -n` leaves no CHERRY_PICK_HEAD, so `git cherry-pick --continue` cannot."""
+    rel = _git(repo, "rev-parse", "--git-path", "LAND_MIGRATION_MSG").stdout.strip()
+    msg = pathlib.Path(repo) / rel
+    msg.write_text(_message(repo, sha, renames, waived))
+    env = _author_env(repo, sha)
+    author = " ".join(
+        "%s=%s" % (k, shlex.quote(env[k]))
+        for k in ("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_AUTHOR_DATE")
+    )
+    where = shlex.quote(str(repo))
+    add = (
+        "git -C %s add -- %s && " % (where, " ".join(shlex.quote(p) for p in unmerged))
+        if unmerged
+        else ""
+    )
+    return "%s%s git -C %s commit -F %s" % (add, author, where, shlex.quote(str(msg)))
 
 
 def land_pick(
@@ -286,7 +341,9 @@ def land_pick(
     """Pick `sha` onto HEAD of the account checkout `repo` as one commit, renumbering colliding migrations.
 
     Raises MigrationStopError before touching the tree for a dirty index, a broken HEAD journal or a bench refusal;
-    after `cherry-pick -n` only for a conflict outside the journal or a failed oracle, with the pick left in progress.
+    after `cherry-pick -n` only for a conflict outside the journal or a failed oracle, with the pick applied and
+    uncommitted and no CHERRY_PICK_HEAD: the message carries the exact commit command (the lease commit's author
+    and the `(cherry picked from commit <sha>)` line, in a message file under the git dir).
     `renumber=False` is the control: a colliding number then fails the oracle."""
     repo = pathlib.Path(repo)
     sha = _git(repo, "rev-parse", "--verify", "%s^{commit}" % sha).stdout.strip()
@@ -312,22 +369,25 @@ def land_pick(
     done = _git(repo, "cherry-pick", "-n", sha, check=False)
     unmerged = _git(repo, "diff", "--name-only", "--diff-filter=U").stdout.split()
     others = [p for p in unmerged if p != JOURNAL]
-    if others:
-        raise MigrationStopError(
-            "the pick of %s conflicts outside the journal, left in progress: %s"
-            % (sha[:12], ", ".join(others))
-        )
     if done.returncode != 0 and not unmerged:
         raise MigrationStopError(
             "git cherry-pick -n %s exited %d: %s" % (sha[:12], done.returncode, done.stderr.strip())
         )
     _rebuild_journal(repo, sha, renames)
-    _apply_renames(repo, changed, renames)
+    _apply_renames(repo, sha, changed, renames, others)
+    if others:
+        raise MigrationStopError(
+            "the pick of %s conflicts outside the journal: %s. The journal and the renumbering are applied and "
+            "staged; the pick ran as `cherry-pick -n`, so there is no CHERRY_PICK_HEAD and `git cherry-pick "
+            "--continue` refuses. Resolve those paths, then finish it with: %s"
+            % (sha[:12], ", ".join(others), _commit_command(repo, sha, renames, waived, others))
+        )
     found = oracle_problems(repo / "drizzle")
     if found:
         raise MigrationStopError(
-            "the landed migrations fail the journal oracle, pick left in progress: %s"
-            % "; ".join(found)
+            "the landed migrations fail the journal oracle: %s. The pick ran as `cherry-pick -n`, so there is no "
+            "CHERRY_PICK_HEAD; fix the journal, `git add` it, then finish with: %s"
+            % ("; ".join(found), _commit_command(repo, sha, renames, waived, []))
         )
 
     with tempfile.NamedTemporaryFile("w", suffix=".msg", delete=False) as handle:

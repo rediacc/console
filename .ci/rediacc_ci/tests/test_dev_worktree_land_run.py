@@ -5,6 +5,7 @@ Nothing here touches a real checkout: every repository is built under a tmp dire
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import pathlib
@@ -2239,3 +2240,65 @@ def test_batch_check_skips_a_lease_that_landed_no_commit(repo, tmp_path):
     assert red == {}, lines
     assert "note: lease l1 landed no commit, so its check runs nothing" in lines
     assert (count, runs()) == (1, [["f2.txt"]]), lines
+
+
+# ---- #17ede5e7 (3): review-mark names the landed commit's test files with --test ----
+
+
+def test_review_mark_passes_the_commit_test_file_with_test(repo):
+    log = fake_worklist(repo)
+    message = "fix: b\n\nFixes-Review: abc12345.1\nPR-TASK: 1"
+    sha = new_lease_commit(repo, {"code.txt": "b\n", "tests/test_other.py": "x = 1\n"}, message)
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha], {sha: message}), emit=lines.append, me="d778") == 0
+    landed = sh(repo, "rev-parse", "HEAD")
+    assert log.read_text().splitlines() == [
+        "--review-mark d778 abc12345.1 fixed %s --test tests/test_other.py" % landed
+    ]
+
+
+def test_review_mark_offers_each_test_file_until_one_is_accepted(repo):
+    """A worklist that accepts only `--test tests/test_b.py`: the first test file is refused, the second closes the finding."""
+    script = repo / ".claude" / "hooks" / "stop" / "worklist.py"
+    script.parent.mkdir(parents=True)
+    log = repo / "marks.log"
+    script.write_text(
+        "import sys\nopen(%r, 'a').write(' '.join(sys.argv[1:]) + '\\n')\n"
+        "sys.exit(0 if sys.argv[-2:] == ['--test', 'tests/test_b.py'] else 1)\n" % str(log),
+        encoding="utf-8",
+    )
+    message = "fix: b\n\nFixes-Review: abc12345.1"
+    files = {"tests/test_a.py": "a = 1\n", "tests/test_b.py": "b = 1\n"}
+    sha = new_lease_commit(repo, files, message)
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha], {sha: message}), emit=lines.append, me="d778") == 0
+    landed = sh(repo, "rev-parse", "HEAD")
+    assert [line.split(" --test ")[-1] for line in log.read_text().splitlines()] == [
+        "tests/test_a.py",
+        "tests/test_b.py",
+    ]
+    assert "step review-mark abc12345.1 %s rc=0" % landed[:12] in lines
+
+
+def test_control_a_refused_review_mark_with_every_test_tried_is_a_failed_step(repo):
+    script = repo / ".claude" / "hooks" / "stop" / "worklist.py"
+    script.parent.mkdir(parents=True)
+    script.write_text("import sys\nsys.exit(2)\n", encoding="utf-8")
+    message = "fix: b\n\nFixes-Review: abc12345.1"
+    sha = new_lease_commit(repo, {"tests/test_a.py": "a = 1\n"}, message)
+    lines: list[str] = []
+    assert run.execute(plan_for(repo, [sha], {sha: message}), emit=lines.append, me="d778") == 1
+    assert any(line.startswith("step review-mark abc12345.1") and "rc=2" in line for line in lines)
+
+
+def test_the_test_path_pattern_is_wl_reviews():
+    """The land run's test-file pattern is the one `--review-mark --test` judges by, read from wl_review.py's own `_TEST_PATH_RE` assignment."""
+    tree = ast.parse((paths.hooks_stop_dir() / "wl_review.py").read_text(encoding="utf-8"))
+    found = [
+        node.value.args[0].value
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and [getattr(t, "id", "") for t in node.targets] == ["_TEST_PATH_RE"]
+        and isinstance(node.value, ast.Call)
+    ]
+    assert found == [run.TEST_PATH_RE.pattern]

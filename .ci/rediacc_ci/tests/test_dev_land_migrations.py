@@ -271,3 +271,79 @@ def test_the_cli_reports_and_exits(repo, tmp_path, capsys):
     out = capsys.readouterr().out
     assert "renumbered 0189_beta -> 0192_beta" in out
     assert "bench-unapplied 0189_beta" in out
+
+
+# ---- #17ede5e7 (1): the renumber rewrites the old number in every path the commit adds lines to ----
+
+
+def test_the_renumber_rewrites_the_old_number_in_the_commit_own_source_paths(repo, tmp_path):
+    (repo / "src").mkdir()
+    first = lease_commit(repo, "alpha")
+    source = (
+        "// migration 0189 adds the beta table\n"
+        "export const TAG = '0189_beta';\n"
+        "// Migration-0189 runs after 0188\n"
+        "const unrelated = 10189;\n"
+    )
+    second = lease_commit(repo, "beta", extra={"src/beta.ts": source})
+    records = tmp_path / "records"
+    lm.land_pick(repo, first, records_dir=records)
+    landed = lm.land_pick(repo, second, records_dir=records)
+    assert landed.renames == [("0189_beta", "0192_beta")]
+    assert (repo / "src/beta.ts").read_text() == (
+        "// migration 0192 adds the beta table\n"
+        "export const TAG = '0192_beta';\n"
+        "// Migration-0192 runs after 0188\n"
+        "const unrelated = 10189;\n"
+    )
+    assert sh(repo, "status", "--porcelain") == ""
+
+
+def test_control_a_line_the_commit_did_not_add_keeps_heads_number(repo, tmp_path):
+    """Both leases add a line to one shared file; only the renumbered commit's own line moves to the new number."""
+    (repo / "src").mkdir()
+    base = "a\nb\nc\nd\ne\nf\n"
+    (repo / "src/shared.ts").write_text(base)
+    sh(repo, "add", "--", "src/shared.ts")
+    sh(repo, "commit", "-q", "-m", "shared", "--", "src/shared.ts")
+    first = lease_commit(repo, "alpha", extra={"src/shared.ts": base + "// migration 0189 alpha\n"})
+    second = lease_commit(repo, "beta", extra={"src/shared.ts": "// migration 0189 beta\n" + base})
+    records = tmp_path / "records"
+    lm.land_pick(repo, first, records_dir=records)
+    lm.land_pick(repo, second, records_dir=records)
+    assert (repo / "src/shared.ts").read_text() == (
+        "// migration 0192 beta\n" + base + "// migration 0189 alpha\n"
+    )
+
+
+# ---- #17ede5e7 (2): a conflict outside the journal prints the exact commit command ----
+
+
+def test_a_conflict_outside_the_journal_prints_a_commit_command_that_finishes_the_pick(
+    repo, tmp_path
+):
+    records = tmp_path / "records"
+    lm.land_pick(repo, lease_commit(repo, "alpha"), records_dir=records)
+    sh(repo, "config", "user.name", "lease writer")
+    sha = lease_commit(repo, "beta", extra={"scripts/keep.sh": "echo lease\n"})
+    sh(repo, "config", "user.name", "lead")
+    (repo / "scripts/keep.sh").write_text("echo live\n")
+    sh(repo, "commit", "-q", "-m", "live edit", "--", "scripts/keep.sh")
+    with pytest.raises(lm.MigrationStopError) as stop:
+        lm.land_pick(repo, sha, records_dir=records)
+    text = str(stop.value)
+    assert "scripts/keep.sh" in text
+    assert subprocess.run(
+        ["git", "rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD"], cwd=str(repo), check=False
+    ).returncode, "the stop names the commit command because no CHERRY_PICK_HEAD exists"
+    assert (repo / "drizzle/0192_beta.sql").is_file(), "the renumber is applied before the stop"
+    command = text.split("finish it with: ", 1)[1]
+    (repo / "scripts/keep.sh").write_text("echo resolved\n")
+    done = subprocess.run(["bash", "-c", command], capture_output=True, text=True, check=False)
+    assert done.returncode == 0, done.stderr
+    assert sh(repo, "log", "-1", "--format=%an") == "lease writer"
+    message = sh(repo, "log", "-1", "--format=%B")
+    assert message.rstrip().endswith("(cherry picked from commit %s)" % sha)
+    assert "Migration-Renumbered: 0189_beta -> 0192_beta" in message
+    assert sh(repo, "status", "--porcelain", "--untracked-files=no") == ""
+    assert_oracle(repo)
