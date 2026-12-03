@@ -306,6 +306,33 @@ def test_a_failed_driver_leaves_a_plain_marked_conflict(tmp_path):
     assert "conf.json" in git(repo, "diff", "--name-only", "--diff-filter=U").stdout
 
 
+def test_a_regenerating_driver_stops_the_pick_instead_of_keeping_stale_bytes(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    assert git(repo, "init", "-q", "-b", "main").returncode == 0
+    write(repo, ".gitattributes", "/out.txt merge=rediacc-generated\n")
+    write(repo, "out.txt", "base\n")
+    commit(repo, "base")
+    cmd = lr.driver_command(ROOT, "generated")
+    assert git(repo, "config", "merge.rediacc-generated.driver", cmd).returncode == 0
+    git(repo, "switch", "-q", "-c", "lease")
+    write(repo, "out.txt", "pick\n")
+    pick = commit(repo, "lease")
+    git(repo, "switch", "-q", "main")
+    write(repo, "out.txt", "head\n")
+    commit(repo, "main")
+    done = git(repo, "cherry-pick", "-x", pick)
+    assert done.returncode != 0
+    assert "regenerated" in done.stderr + done.stdout
+    assert "out.txt" in git(repo, "diff", "--name-only", "--diff-filter=U").stdout
+
+
+def test_a_non_regenerating_driver_still_resolves_clean_control():
+    # the json-3way pick above exits 0; the regenerate stop is limited to REGENERATES names
+    assert "json-3way" not in lr.REGENERATES
+    assert {"generated", "gen-docs-region"} <= lr.REGENERATES
+
+
 # ---------------------------------------------------------------- check
 
 

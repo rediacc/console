@@ -508,6 +508,14 @@ def driver(name: str, base_p: str, ours_p: str, theirs_p: str, path: str) -> int
         result = resolver(base, ours, theirs, path)
     if isinstance(result, Resolved) and result.content is not None:
         pathlib.Path(ours_p).write_bytes(result.content)
+        if (result.regenerate or name in REGENERATES) and ours != theirs:
+            # HEAD's copy is stale until its generator runs; a silent 0 would commit it as is.
+            sys.stderr.write(
+                "land-resolvers %s: %s keeps HEAD's copy, which is stale until it is regenerated (%s); "
+                "run the generator, `git add` the file and continue\n"
+                % (name, path, result.regenerate or "its generator")
+            )
+            return 1
         return 0
     reason = (
         result.reason
