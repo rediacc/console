@@ -296,12 +296,25 @@ def recorded(name: str) -> tuple[int, str, str, list[str]]:
 
 
 # `acquire_shfmt` (and its bash twin at `.ci/scripts/lib/toolchain.sh:416`) print this line ONLY when `go` resolves on the curated PATH `an-unacquirable-shfmt` builds (`<fake>/bin:/usr/bin:/bin`): CI's quality-security lane has a system `go` on that minimal PATH, this suite's other hosts need not (`rediacc_ci.core.toolchain.acquire_shfmt`'s own docstring names both, and the golden was re-pinned to CI's fuller form in the same change that added this normalisation). Stripped back out here when THIS run's own PATH will not find `go` either, so the comparison tracks the same fact the subject itself branches on -- `shutil.which("go")` -- rather than pinning one host's answer.
+_GO_CONTEXT_PREFIX = "toolchain: go install ran with "
 _GO_INSTALL_FAILED_LINE = "toolchain: go install shfmt@v%s failed\n" % FIXTURE_VERSION
 
 
 def compare(tmp_path: pathlib.Path, name: str) -> tuple[int, str, str, list[str]]:
     want = recorded(name)
     got = run(tmp_path, name)
+    if name == "an-unacquirable-shfmt":
+        # The go-environment line carries host paths, so it is asserted by its own case, never frozen.
+        got = (
+            got[0],
+            got[1],
+            "".join(
+                line
+                for line in got[2].splitlines(keepends=True)
+                if not line.startswith(_GO_CONTEXT_PREFIX)
+            ),
+            got[3],
+        )
     if name == "an-unacquirable-shfmt" and shutil.which("go", path="/usr/bin:/bin") is None:
         want = (want[0], want[1], want[2].replace(_GO_INSTALL_FAILED_LINE, "", 1), want[3])
     assert got[0] == want[0], "%s: the twin exited %d, the port %d" % (name, want[0], got[0])
@@ -708,3 +721,24 @@ def test_a_planted_narrowing_of_the_claude_scope_is_caught(tmp_path: pathlib.Pat
 
     compare(tmp_path / "good", name)
     assert PORT.read_text(encoding="utf-8") == original
+
+
+def test_a_failed_go_install_names_the_go_environment(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Reggate debt 27920e6d290e: the report said only that `go install` failed and left out the environment it ran in."""
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    fake_go = bindir / "go"
+    fake_go.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    fake_go.chmod(0o755)
+    monkeypatch.setenv("PATH", "%s:%s" % (bindir, os.environ.get("PATH", "")))
+    monkeypatch.setattr(toolchain, "download_shfmt", lambda *_a, **_k: (None, ["download stubbed"]))
+    monkeypatch.setattr(toolchain, "cache_dir", lambda _env=None: tmp_path / "cache")
+    found, messages = toolchain.acquire_shfmt("9.99.0")
+    assert found is None
+    assert messages[0] == "toolchain: go install shfmt@v9.99.0 failed", messages
+    assert "GOTOOLCHAIN=local" in messages[1], messages
+    assert "GOBIN=%s" % (tmp_path / "cache" / "shfmt-9.99.0") in messages[1], messages
+    assert str(fake_go) in messages[1], messages
+    assert messages[2] == "download stubbed", messages
