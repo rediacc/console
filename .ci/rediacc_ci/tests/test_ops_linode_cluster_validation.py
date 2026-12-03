@@ -129,6 +129,15 @@ def test_preflight_clean_matches_bash(world: h.World) -> None:
     assert b[0] == p[0] == 0
     bash_lines = h.strip(b[1]).splitlines()[:-1]  # all but "Done: preflight"
     assert h.strip(p[1]).splitlines()[: len(bash_lines)] == bash_lines
+    # Beyond bash's block the port adds exactly its cost estimate and the closing line, and its stderr is bash's plus the missing-region warning.
+    extra = h.strip(p[1]).splitlines()[len(bash_lines) :]
+    assert len(extra) == 2, extra
+    assert "Cost estimate: 2 instance(s)" in extra[0]
+    assert extra[1].endswith("Done: preflight")
+    # The one stderr line bash never printed is the port's missing-region warning (review 7ed5ab13.3: it warns and goes on).
+    assert h.strip(p[2]).replace(h.strip(b[2]), "", 1).strip() == (
+        "[linode-val WARN] provider 'my-linode' names no region; the Vlans capability was not checked"
+    )
     assert "Preflight CLEAN" in p[1]
     assert (
         "Cost estimate: 2 instance(s) and 0 volume(s) (0 GB) at $0.0200/h over 3 h = $0.06 (cap $1.00)"
@@ -809,12 +818,18 @@ def test_crossdc_a_missing_marker_after_a_leg_exits_7_and_names_the_way_back(
 def test_crossdc_a_leg_that_prints_no_downtime_exits_7(crossdc_world: h.World) -> None:
     p, _ = _crossdc(crossdc_world, ["crossdc", "--yes"], FAKE_NO_DOWNTIME="there")
     assert p[0] == 7
-    assert "printed no 'Cutover downtime' line" in h.strip(p[2])
+    err = h.strip(p[2])
+    assert "printed no 'Cutover downtime' line" in err
+    # The leg may have moved the cluster before it printed nothing, so the way back is named.
+    assert "cluster migrate lab-a --to lab-a-ctl-1" in err
 
 
 def test_crossdc_a_failed_migrate_keeps_its_exit_status(crossdc_world: h.World) -> None:
-    p, _ = _crossdc(crossdc_world, ["crossdc", "--yes"], FAKE_MIGRATE_FAIL="there")
+    p, rdc = _crossdc(crossdc_world, ["crossdc", "--yes"], FAKE_MIGRATE_FAIL="there")
     assert p[0] == 9
+    # A migrate that exits non-zero may have moved the cluster first, so the way back is named and not run.
+    assert "bring it back with:" in h.strip(p[2])
+    assert ["cluster", "migrate", "lab-a", "--to", "lab-a-ctl-1"] not in rdc
 
 
 def test_crossdc_needs_its_source_and_marker_settings(crossdc_world: h.World) -> None:

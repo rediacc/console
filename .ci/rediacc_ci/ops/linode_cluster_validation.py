@@ -755,12 +755,12 @@ class Validation:
         site_control, _ = self.control_node()
         log("Cross-site there and back: %s <-> %s (%s)" % (source, self.cluster, site_control))
         self._read_marker("before")
-        there = self._migrate_leg("there", site_control)
         try:
+            there = self._migrate_leg("there", site_control)
             self._read_marker("after there")
             back = self._migrate_leg("back", lab_control)
         except PhaseError:
-            # The cluster may now sit on the Linode side; destroy must not run before it is back.
+            # The cluster may now sit on the Linode side, a failed there leg included (it can fail after the cutover); destroy must not run before it is back.
             warn(
                 "cluster '%s' may be on the Linode site; bring it back with: %s cluster migrate %s --to %s"
                 % (source, self.rdc, source, lab_control)
