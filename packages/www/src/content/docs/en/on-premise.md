@@ -67,6 +67,18 @@ Status shows health, tier, certificate and image. `--machine` and `--repo` name 
 
 `rdc server upgrade` forks the repository as a rollback point, places the new image, reapplies the template when the built-in one is newer, and restarts. It accepts `--image`, `--image-file` and `--local-image` like the install.
 
+## Remote MCP endpoint
+
+The server also hosts the [remote MCP endpoint](/en/docs/ai-agents-mcp-remote) under `/mcp`, so an agent connects to `/mcp/g/<grantId>` on the server's own domain instead of a `mcp.<region>.rediacc.cloud` address. The same handler runs here as in the cloud, over the server's own database, with the same limits of 60 calls per minute and 5 calls in flight per grant.
+
+Tool calls run on a daemon the organization controls, started with `rdc serve --mode daemon` and `REDIACC_TOKEN` set to a token with the `proxy:exec` scope (see [Proxy & Executor](/en/docs/proxy-and-executor)). The server reaches it through its `EXECUTOR_URL` setting, or through an executor URL stored on the organization when an install serves several. The URL must be HTTPS, or HTTP to a loopback address only, and a stored CA certificate pins the daemon's certificate. An organization with no usable daemon gets `EXECUTOR_NOT_MAPPED` or `EXECUTOR_ENDPOINT_REFUSED` instead of another organization's daemon.
+
+Differences from the cloud:
+
+- No Cloudflare sits in the path. The secrets the cloud keeps as Worker secrets are environment variables or config on the server host, so access to that host replaces the Worker-secret boundary.
+- The two request-signing keys are random per process. A sign-in or confirmation in flight during a restart is asked for again.
+- OAuth clients that register through a metadata document need the server to fetch it, so a host without internet access cannot register them. The agent bearer token still works.
+
 ## Related
 
 - [On-premise licensing](/en/docs/on-premise-licensing): delegation certificates and renewal

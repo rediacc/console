@@ -54,6 +54,21 @@ A failed command returns `success: false`, `data: null` and one or more error ob
 
 Only `NETWORK_ERROR`, `RATE_LIMITED` and `API_ERROR` are retryable. Authentication, not-found and invalid-argument errors need a fix first.
 
+### Codes from MCP tool calls
+
+An MCP tool result carries the same error code in `structuredContent.code`. Besides the codes of the CLI contract, the MCP layer raises five of its own, and the hosted server adds `REDIACC_RATE_LIMITED`.
+
+| Code | Meaning |
+|------|---------|
+| `REDIACC_GRANT_EXPIRED` | The grant's expiry passed. The result carries a `reauthUrl` for a new one. |
+| `REDIACC_GRANT_REVOKED` | The grant was revoked in the account. |
+| `REDIACC_KEY_ROTATED` | The config key rotated since the grant was made, so the grant needs re-authorization. |
+| `POLICY_DENIED` | The opt-in or the organization's policy ceiling does not allow the tool. |
+| `NEEDS_CONFIRMATION` | The call needs the user's confirmation before it runs. |
+| `REDIACC_RATE_LIMITED` | More than 60 calls in a minute or 5 in flight for one grant. The message names the seconds to wait. |
+
+An executor running a config-changing command can also answer `CONFIG_WRITE_UNAVAILABLE`, `CONFIG_WRITE_FAILED` or `AUDIT_UNAVAILABLE`, and a session the executor lost answers `EXECUTOR_SESSION_UNKNOWN`. See [Proxy & Executor](/en/docs/proxy-and-executor).
+
 ### Structured next-action hints
 
 For errors such as `PRECONDITION_MISMATCH`, `next` lists the exact commands to offer the user. An agent relays `next.options[].run` verbatim and never invents its own command.
@@ -112,3 +127,4 @@ if not envelope["success"]:
 - [AI Agent Safety](/en/docs/ai-agents-safety)
 - [AGENTS.md template](/en/docs/agents-md-template)
 - [MCP server setup](/en/docs/ai-agents-mcp)
+- [Remote MCP](/en/docs/ai-agents-mcp-remote)
