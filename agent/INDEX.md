@@ -460,7 +460,7 @@ What `--plan-why <path>` answers from. Each row is a path a compacted plan cited
 
 ## Plan census
 
-Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 347 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
+Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans block can be printed from THIS file instead of opening all 348 of them. The hook checks freshness with `stat` alone (path set plus byte size) and falls back to reading the plans, loudly, when the two disagree.
 
 | Plan | Status | lines | open | ticked | bytes |
 |---|---|---|---|---|---|
@@ -618,7 +618,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-product-domain-rename.md` | executing | 230 | 3 | 25 | 48262 |
 | `agent/plans/PLAN-production-key-only.md` | approved | 351 | 2 | 15 | 52554 |
 | `agent/plans/PLAN-promote-mutation-runner.md` | compacted | 39 | 0 | 0 | 2977 |
-| `agent/plans/PLAN-proof-tree.md` | approved | 127 | 12 | 0 | 26495 |
+| `agent/plans/PLAN-proof-tree.md` | approved | 129 | 12 | 0 | 27360 |
 | `agent/plans/PLAN-proxied-licence-tunnel-auth-fix.md` | executing | 111 | 4 | 2 | 24088 |
 | `agent/plans/PLAN-proxy-cd-six-targets.md` | approved | 420 | 1 | 30 | 71332 |
 | `agent/plans/PLAN-push-decoupling.md` | approved | 258 | 3 | 20 | 36489 |
@@ -654,6 +654,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-rmcp-writeback.md` | approved | 101 | 4 | 13 | 22248 |
 | `agent/plans/PLAN-root-api-token.md` | approved | 323 | 2 | 13 | 44321 |
 | `agent/plans/PLAN-root-grants.md` | approved | 327 | 8 | 11 | 35091 |
+| `agent/plans/PLAN-run-animations.md` | approved | 134 | 19 | 0 | 25426 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
 | `agent/plans/PLAN-sandbox-tenant-separation.md` | approved | 123 | 1 | 7 | 25158 |
 | `agent/plans/PLAN-scope-bws-signing-key-to-consuming-step.md` | executing | 134 | 1 | 9 | 12472 |
@@ -812,7 +813,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/_done/PLAN-www-solution-video-gaps.md` | done | 65 | 0 | 0 | 6663 |
 | `agent/plans/_removed/PLAN-deletion-budget.md` | removed | 418 | 28 | 0 | 55796 |
 
-347 plan(s), 285 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
+348 plan(s), 286 carrying boxes. Regenerate with `npm run check:ci-plan-record -- --update`.
 
 ## Expired plans
 

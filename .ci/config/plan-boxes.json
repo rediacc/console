@@ -4826,6 +4826,36 @@
         "fe733d0b"
       ]
     },
+    "agent/plans/PLAN-run-animations.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 19,
+      "done": 0,
+      "open_sigs": [
+        "06c57870",
+        "1429fe7a",
+        "1d76082f",
+        "247938c1",
+        "39bbf497",
+        "72cb8962",
+        "7cf51c41",
+        "88e33110",
+        "9580e9af",
+        "970738d8",
+        "b61e36fb",
+        "c97460f3",
+        "cb2e9175",
+        "d2baacac",
+        "d85aae70",
+        "df85a63e",
+        "ece1add2",
+        "f2c77f44",
+        "fb8ce82b"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-runtime-caller-identity.md": {
       "status": "compacted",
       "owner": "unowned",
