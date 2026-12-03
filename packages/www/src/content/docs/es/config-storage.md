@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "622112a47bb0057c"
+sourceHash: "4c513bd346920baf"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -65,9 +65,24 @@ Un ajuste de la organización decide cuántas configuraciones puede tener un equ
 - La primera configuración de un equipo es su **predeterminada**, y la consola la abre. Al eliminar la predeterminada, se promueve la configuración restante más antigua del equipo.
 - En **One**, `rdc vault enable` en un equipo que ya tiene una configuración ofrece asociarse a ella. Sin terminal, termina con un error que nombra el id de la configuración. Vuelve a ejecutarlo con `--config-id <id>` para asociarte.
 
+## Nombrar configuraciones
+
+Una configuración puede llevar un nombre, como `prod-eu`. El nombre se cifra en el navegador o en la CLI antes de subirlo, así que el servidor solo guarda texto cifrado y nunca lo lee. Los nombres son únicos dentro de un equipo, se comparan sin distinguir mayúsculas ni espacios de más, y tienen de 1 a 64 caracteres. Una configuración sin nombre muestra su id corto.
+
+```bash
+rdc vault enable --name prod-eu
+```
+
+- **Nombre existente.** La CLI se asocia a la configuración con ese nombre en el equipo, sin preguntar.
+- **Nombre nuevo.** La CLI crea una configuración con ese nombre.
+- **Nombre ocupado.** El comando termina y nombra el id de la configuración existente. Elige otro nombre o pasa `--config-id <id>` para asociarte.
+- **Predeterminado.** Sin `--name` se usa el nombre de la configuración local.
+
+En el portal, **Name it** pone nombre a una configuración sin él y renombrar lo cambia. Un cambio de clave vuelve a cifrar cada nombre.
+
 ## Aún no disponible
 
-El aislamiento por equipo (un almacén y una clave separados por equipo), los nombres de configuración cifrados y elegir otra configuración predeterminada desde el portal aún no están disponibles. Hasta entonces, las configuraciones de todos los equipos comparten una clave de la organización, y la delimitación por equipo es un control de acceso en el servidor y no un aislamiento criptográfico.
+El aislamiento por equipo (un almacén y una clave separados por equipo) y elegir otra configuración predeterminada desde el portal aún no están disponibles. Hasta entonces, las configuraciones de todos los equipos comparten una clave de la organización, y la delimitación por equipo es un control de acceso en el servidor y no un aislamiento criptográfico.
 
 ## Relacionado
 

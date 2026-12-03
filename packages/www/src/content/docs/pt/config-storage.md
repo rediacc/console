@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "622112a47bb0057c"
+sourceHash: "4c513bd346920baf"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -65,9 +65,24 @@ Uma definição da organização decide quantas configurações uma equipa pode 
 - A primeira configuração de uma equipa é a sua **predefinida**, e a consola abre-a. Eliminar a predefinida promove a configuração restante mais antiga da equipa.
 - Em **One**, o `rdc vault enable` numa equipa que já tem uma configuração oferece-se para a associar. Sem terminal, termina com um erro que indica o id da configuração. Execute de novo com `--config-id <id>` para associar.
 
+## Nomear configurações
+
+Uma configuração pode ter um nome, como `prod-eu`. O nome é encriptado no navegador ou na CLI antes do envio, por isso o servidor guarda apenas texto cifrado e nunca o lê. Os nomes são únicos dentro de uma equipa, comparados sem distinguir maiúsculas nem espaços a mais, e têm de 1 a 64 caracteres. Uma configuração sem nome mostra o seu id curto.
+
+```bash
+rdc vault enable --name prod-eu
+```
+
+- **Nome existente.** A CLI associa-se à configuração com esse nome na equipa, sem perguntar.
+- **Nome novo.** A CLI cria uma configuração com esse nome.
+- **Nome já usado.** O comando termina e indica o id da configuração existente. Escolha outro nome ou passe `--config-id <id>` para associar.
+- **Predefinição.** Sem `--name`, usa-se o nome da configuração local.
+
+No portal, **Name it** dá nome a uma configuração sem nome e renomear altera-o. Uma mudança de chave volta a encriptar todos os nomes.
+
 ## Ainda não disponível
 
-O isolamento por equipa (um armazenamento e uma chave separados por equipa), os nomes de configuração encriptados e a escolha de outra configuração predefinida a partir do portal ainda não estão disponíveis. Até lá, as configurações de todas as equipas partilham uma só chave da organização, e o âmbito por equipa é um controlo de acesso do lado do servidor e não um isolamento criptográfico.
+O isolamento por equipa (um armazenamento e uma chave separados por equipa) e a escolha de outra configuração predefinida a partir do portal ainda não estão disponíveis. Até lá, as configurações de todas as equipas partilham uma só chave da organização, e o âmbito por equipa é um controlo de acesso do lado do servidor e não um isolamento criptográfico.
 
 ## Relacionado
 

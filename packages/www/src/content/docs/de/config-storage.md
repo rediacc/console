@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "622112a47bb0057c"
+sourceHash: "4c513bd346920baf"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -65,9 +65,24 @@ Eine Organisationseinstellung legt fest, wie viele Configs ein Team halten darf.
 - Die erste Config eines Teams ist sein **Standard**, und die Konsole öffnet sie. Das Löschen des Standards befördert die älteste verbleibende Config des Teams.
 - Bei **One** bietet `rdc vault enable` bei einem Team, das schon eine Config hat, an, sich daran anzuhängen. Ohne Terminal endet es mit einem Fehler, der die Config-ID nennt. Führen Sie es mit `--config-id <id>` erneut aus, um anzuhängen.
 
+## Configs benennen
+
+Eine Config kann einen Namen tragen, etwa `prod-eu`. Der Name wird vor dem Hochladen im Browser oder in der CLI verschlüsselt, sodass der Server nur Chiffretext speichert und den Namen nie liest. Namen sind innerhalb eines Teams eindeutig, werden ohne Rücksicht auf Groß- und Kleinschreibung oder zusätzliche Leerzeichen verglichen und umfassen 1 bis 64 Zeichen. Eine Config ohne Namen zeigt ihre kurze ID.
+
+```bash
+rdc vault enable --name prod-eu
+```
+
+- **Vorhandener Name.** Die CLI hängt sich ohne Rückfrage an die Config dieses Namens im Team an.
+- **Neuer Name.** Die CLI legt eine Config mit diesem Namen an.
+- **Vergebener Name.** Der Befehl endet und nennt die ID der vorhandenen Config. Wählen Sie einen anderen Namen oder hängen Sie sich mit `--config-id <id>` an.
+- **Standard.** Ohne `--name` gilt der Name der lokalen Config.
+
+Im Portal versieht **Name it** eine unbenannte Config mit einem Namen, und eine Umbenennung ändert ihn. Ein Schlüsselwechsel verschlüsselt jeden Namen neu.
+
 ## Noch nicht verfügbar
 
-Teamisolierung (ein eigener Store und Schlüssel pro Team), verschlüsselte Config-Namen und die Wahl einer anderen Standard-Config im Portal sind noch nicht verfügbar. Bis dahin teilen sich die Configs aller Teams einen Organisationsschlüssel, und die Abgrenzung der Teams ist serverseitige Zugriffskontrolle statt kryptografischer Isolation.
+Teamisolierung (ein eigener Store und Schlüssel pro Team) und die Wahl einer anderen Standard-Config im Portal sind noch nicht verfügbar. Bis dahin teilen sich die Configs aller Teams einen Organisationsschlüssel, und die Abgrenzung der Teams ist serverseitige Zugriffskontrolle statt kryptografischer Isolation.
 
 ## Verwandte Themen
 

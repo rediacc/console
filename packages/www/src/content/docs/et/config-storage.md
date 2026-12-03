@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: et
-sourceHash: "622112a47bb0057c"
+sourceHash: "4c513bd346920baf"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -65,9 +65,24 @@ Organisatsiooni säte otsustab, mitu konfiguratsiooni meeskond hoida tohib. Oman
 - Meeskonna esimene konfiguratsioon on selle **vaikimisi** konfiguratsioon ja konsool avab selle. Vaikimisi konfiguratsiooni kustutamine edendab meeskonna vanima järelejäänud konfiguratsiooni.
 - Režiimis **One** pakub `rdc vault enable` meeskonnal, kellel on juba konfiguratsioon, sellega ühendamist. Terminalita väljub see veaga, mis nimetab konfiguratsiooni ID. Käivita uuesti lipuga `--config-id <id>`, et ühendada.
 
+## Konfiguratsioonide nimetamine
+
+Konfiguratsioonil võib olla nimi, näiteks `prod-eu`. Nimi krüptitakse brauseris või CLI-s enne üleslaadimist, nii et server salvestab ainult šifreeritud teksti ega loe nime kunagi. Nimed on meeskonna piires unikaalsed, neid võrreldakse tõstutundlikkuse ja üleliigsete tühikuteta ning need on 1 kuni 64 märki pikad. Nimeta konfiguratsioon näitab oma lühikest ID-d.
+
+```bash
+rdc vault enable --name prod-eu
+```
+
+- **Olemasolev nimi.** CLI ühendub selle nimega meeskonna konfiguratsiooniga ilma küsimata.
+- **Uus nimi.** CLI loob selle nimega konfiguratsiooni.
+- **Hõivatud nimi.** Käsk väljub ja nimetab olemasoleva konfiguratsiooni ID. Vali teine nimi või ühendamiseks anna `--config-id <id>`.
+- **Vaikimisi.** Ilma liputa `--name` kasutatakse kohaliku konfiguratsiooni nime.
+
+Portaalis annab **Name it** nimetule konfiguratsioonile nime ja ümbernimetamine muudab seda. Võtmevahetus krüpteerib iga nime uuesti.
+
 ## Veel pole saadaval
 
-Meeskondade eraldatus (eraldi salv ja võti meeskonna kohta), krüptitud konfiguratsiooninimed ja teise vaikekonfiguratsiooni valimine portaalist pole veel saadaval. Seni jagavad kõigi meeskondade konfiguratsioonid ühte organisatsiooni võtit ja meeskonnapõhine ulatus on serveripoolne ligipääsukontroll, mitte krüptograafiline eraldatus.
+Meeskondade eraldatus (eraldi salv ja võti meeskonna kohta), ja teise vaikekonfiguratsiooni valimine portaalist pole veel saadaval. Seni jagavad kõigi meeskondade konfiguratsioonid ühte organisatsiooni võtit ja meeskonnapõhine ulatus on serveripoolne ligipääsukontroll, mitte krüptograafiline eraldatus.
 
 ## Seotud
 

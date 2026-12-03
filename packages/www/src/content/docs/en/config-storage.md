@@ -63,9 +63,24 @@ An organization setting decides how many configs a team may hold. An owner or ad
 - A team's first config is its **default**, and the console opens it. Deleting the default promotes the team's oldest remaining config.
 - Under **One**, `rdc vault enable` on a team that already has a config offers to attach to it. Without a terminal it exits with an error naming the config id. Re-run with `--config-id <id>` to attach.
 
+## Naming configs
+
+A config can carry a name, such as `prod-eu`. The name is encrypted in the browser or CLI before upload, so the server stores only ciphertext and never reads it. Names are unique within a team, compared without regard to case or extra spaces, and run 1 to 64 characters. A config with no name shows its short id.
+
+```bash
+rdc vault enable --name prod-eu
+```
+
+- **Existing name.** The CLI attaches to the config of that name in the team, with no prompt.
+- **New name.** The CLI creates a config with that name.
+- **Taken name.** The command exits and names the existing config id. Pick another name, or pass `--config-id <id>` to attach.
+- **Default.** Without `--name`, the local config's name is used.
+
+In the portal, **Name it** labels an unnamed config and a rename changes it. A key change re-encrypts every name.
+
 ## Not yet available
 
-Team isolation (a separate store and key per team), encrypted config names and choosing a different default config from the portal are not available yet. Until then, configs of all teams share one organization key, and team scoping is server-side access control rather than cryptographic isolation.
+Team isolation (a separate store and key per team) and choosing a different default config from the portal are not available yet. Until then, configs of all teams share one organization key, and team scoping is server-side access control rather than cryptographic isolation.
 
 ## Related
 

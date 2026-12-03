@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "622112a47bb0057c"
+sourceHash: "4c513bd346920baf"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -65,9 +65,24 @@ Un paramètre de l'organisation détermine combien de configurations une équipe
 - La première configuration d'une équipe est sa configuration **par défaut**, et la console l'ouvre. Supprimer la configuration par défaut promeut la plus ancienne configuration restante de l'équipe.
 - Avec **Une**, `rdc vault enable` sur une équipe qui a déjà une configuration propose de s'y rattacher. Sans terminal, la commande se termine par une erreur qui nomme l'ID de la configuration. Relancez avec `--config-id <id>` pour vous y rattacher.
 
+## Nommer les configurations
+
+Une configuration peut porter un nom, par exemple `prod-eu`. Le nom est chiffré dans le navigateur ou la CLI avant l'envoi, si bien que le serveur ne stocke que du texte chiffré et ne le lit jamais. Les noms sont uniques au sein d'une équipe, comparés sans tenir compte de la casse ni des espaces en trop, et comptent de 1 à 64 caractères. Une configuration sans nom affiche son ID court.
+
+```bash
+rdc vault enable --name prod-eu
+```
+
+- **Nom existant.** La CLI se rattache à la configuration de ce nom dans l'équipe, sans invite.
+- **Nouveau nom.** La CLI crée une configuration portant ce nom.
+- **Nom déjà pris.** La commande se termine et nomme l'ID de la configuration existante. Choisissez un autre nom, ou passez `--config-id <id>` pour vous rattacher.
+- **Par défaut.** Sans `--name`, le nom de la configuration locale est utilisé.
+
+Dans le portail, **Name it** donne un nom à une configuration qui n'en a pas, et un renommage le modifie. Un changement de clé rechiffre chaque nom.
+
 ## Pas encore disponible
 
-L'isolation par équipe (un magasin et une clé distincts par équipe), les noms de configuration chiffrés et le choix d'une autre configuration par défaut depuis le portail ne sont pas encore disponibles. D'ici là, les configurations de toutes les équipes partagent une même clé d'organisation, et le cloisonnement par équipe est un contrôle d'accès côté serveur plutôt qu'une isolation cryptographique.
+L'isolation par équipe (un magasin et une clé distincts par équipe) et le choix d'une autre configuration par défaut depuis le portail ne sont pas encore disponibles. D'ici là, les configurations de toutes les équipes partagent une même clé d'organisation, et le cloisonnement par équipe est un contrôle d'accès côté serveur plutôt qu'une isolation cryptographique.
 
 ## Voir aussi
 

@@ -262,6 +262,24 @@ Team scoping is server-side access control, not cryptographic isolation. One CEK
 
 **What this does not stop.** A member of team X holds the key that opens team Y's ciphertext, and decrypts it if it arrives another way (a storage dump, a leaked backup, an authorization bug). Isolation between teams takes one config store per team, each with its own CEK and members.
 
+
+## Config names
+
+A config's display name is sealed on the client, so the server holds ciphertext and never a name. Two keys derive from the CEK with HKDF-SHA256 and an empty salt, and a CEK change re-keys both:
+
+```
+labelKey = HKDF(CEK, info = 'rediacc-config-label-v1')
+blindKey = HKDF(CEK, info = 'rediacc-config-name-blind-v1')
+```
+
+- **Sealed label.** AES-256-GCM under `labelKey` over the display form (case kept), stored as `config_entries.label_sealed`. The AAD is `'rediacc-config-label-aad-v1' NUL canonical({ storeId, configId, teamId | null })`, so a label moved to another config, team or store fails the GCM tag.
+- **Blind.** `base64url(HMAC-SHA256(blindKey, (teamId or '') NUL normalise(name)))`, stored as `name_blind`. `normalise` is Unicode NFKC, case fold, trim and inner whitespace collapsed to one space, 1 to 64 characters, so `" Prod  EU"` and `"prod eu"` give one blind. The team is part of the input, so equal names in two teams give unequal blinds and the server learns no cross-team equality.
+- **Uniqueness.** A partial unique index on `(config_store_id, coalesce(team_id, ''), name_blind)` where `name_blind IS NOT NULL` makes the server refuse a duplicate name within a team with `409 config_name_taken`, without reading either name.
+- **Routes.** A push may carry `{ labelSealed, nameBlind }`, and `PUT /configs/:id/label` sets or renames. A label sealed under a generation other than the store's `cek_generation` answers 409 like a stale push. The `config.label.set` event records the config id, never the name.
+- **Key change.** The commit carries a re-sealed label and a recomputed blind for every labelled entry and is refused when one is missing. A config with no label stays valid and shows its short id.
+- **Server learns.** Per team, how many configs are labelled and when a label changed. It does not learn a name, its length beyond the GCM length, or any equality between teams.
+- **CLI.** `rdc vault enable --name <name>` (default the local config's name) compares the blind of the name against the team's entries: a match attaches with no prompt, no match creates a labelled config, and a taken name exits naming the existing config id.
+
 ## Envelope v5: leaves, binding and deletion
 
 A config blob is a set of leaves, each sealed under its own leaf key, derived from the config's content key, which the envelope carries wrapped under the CEK:

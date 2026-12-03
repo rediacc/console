@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "622112a47bb0057c"
+sourceHash: "4c513bd346920baf"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -65,9 +65,24 @@ Un'impostazione dell'organizzazione decide quante configurazioni può avere un t
 - La prima configurazione di un team è la sua **predefinita**, e la console apre quella. Eliminando quella predefinita, viene promossa la più vecchia tra le configurazioni rimaste del team.
 - Con **One**, `rdc vault enable` su un team che ha già una configurazione propone di collegarsi a essa. Senza un terminale termina con un errore che indica l'id della configurazione. Riesegui con `--config-id <id>` per collegarti.
 
+## Dare un nome alle configurazioni
+
+Una configurazione può avere un nome, per esempio `prod-eu`. Il nome viene cifrato nel browser o nella CLI prima del caricamento, quindi il server conserva solo testo cifrato e non lo legge mai. I nomi sono unici all'interno di un team, vengono confrontati senza distinguere maiuscole e minuscole né spazi in eccesso, e hanno da 1 a 64 caratteri. Una configurazione senza nome mostra il suo id breve.
+
+```bash
+rdc vault enable --name prod-eu
+```
+
+- **Nome esistente.** La CLI si collega alla configurazione con quel nome nel team, senza chiedere conferma.
+- **Nome nuovo.** La CLI crea una configurazione con quel nome.
+- **Nome già in uso.** Il comando termina e indica l'id della configurazione esistente. Scegli un altro nome, oppure passa `--config-id <id>` per collegarti.
+- **Predefinito.** Senza `--name` si usa il nome della configurazione locale.
+
+Nel portale, **Name it** dà un nome a una configurazione che non ne ha, e una rinomina lo cambia. Un cambio di chiave cifra di nuovo ogni nome.
+
 ## Non ancora disponibile
 
-L'isolamento dei team (uno store e una chiave separati per ogni team), i nomi delle configurazioni cifrati e la scelta di una diversa configurazione predefinita dal portale non sono ancora disponibili. Finché non lo saranno, le configurazioni di tutti i team condividono un'unica chiave dell'organizzazione, e la delimitazione per team è un controllo di accesso lato server e non un isolamento crittografico.
+L'isolamento dei team (uno store e una chiave separati per ogni team) e la scelta di una diversa configurazione predefinita dal portale non sono ancora disponibili. Finché non lo saranno, le configurazioni di tutti i team condividono un'unica chiave dell'organizzazione, e la delimitazione per team è un controllo di accesso lato server e non un isolamento crittografico.
 
 ## Correlati
 

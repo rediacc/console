@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: tr
-sourceHash: "622112a47bb0057c"
+sourceHash: "4c513bd346920baf"
 sourceCommit: "bea91be5f96fdcda74e888a14bf3f6e31bf1aad3"
 ---
 
@@ -65,9 +65,24 @@ Bir organizasyon ayarı, bir ekibin kaç yapılandırma tutabileceğine karar ve
 - Bir ekibin ilk yapılandırması onun **varsayılanıdır** ve konsol onu açar. Varsayılanı silmek, ekibin kalan en eski yapılandırmasını yükseltir.
 - **One** altında, zaten bir yapılandırması olan bir ekipte `rdc vault enable` ona bağlanmayı önerir. Terminal yoksa yapılandırma kimliğini belirten bir hatayla çıkar. Bağlanmak için `--config-id <id>` ile yeniden çalıştırın.
 
+## Yapılandırmaları adlandırma
+
+Bir yapılandırma, örneğin `prod-eu` gibi bir ad taşıyabilir. Ad, yüklenmeden önce tarayıcıda veya CLI'da şifrelenir; sunucu yalnızca şifreli metni saklar ve adı hiçbir zaman okumaz. Adlar bir ekip içinde benzersizdir, büyük küçük harf ve fazla boşluklar gözetilmeden karşılaştırılır ve 1 ile 64 karakter arasındadır. Adı olmayan bir yapılandırma kısa kimliğini gösterir.
+
+```bash
+rdc vault enable --name prod-eu
+```
+
+- **Var olan ad.** CLI, ekipte bu ada sahip yapılandırmaya sormadan bağlanır.
+- **Yeni ad.** CLI, bu adla bir yapılandırma oluşturur.
+- **Alınmış ad.** Komut çıkar ve var olan yapılandırmanın kimliğini belirtir. Başka bir ad seçin ya da bağlanmak için `--config-id <id>` verin.
+- **Varsayılan.** `--name` verilmezse yerel yapılandırmanın adı kullanılır.
+
+Portalda **Name it**, adı olmayan bir yapılandırmaya ad verir ve yeniden adlandırma onu değiştirir. Anahtar değişikliği her adı yeniden şifreler.
+
 ## Henüz mevcut değil
 
-Ekip yalıtımı (ekip başına ayrı bir depo ve anahtar), şifreli yapılandırma adları ve portaldan farklı bir varsayılan yapılandırma seçmek henüz mevcut değildir. O zamana kadar tüm ekiplerin yapılandırmaları tek bir organizasyon anahtarını paylaşır ve ekip kapsamı kriptografik yalıtım değil, sunucu tarafı erişim denetimidir.
+Ekip yalıtımı (ekip başına ayrı bir depo ve anahtar) ve portaldan farklı bir varsayılan yapılandırma seçmek henüz mevcut değildir. O zamana kadar tüm ekiplerin yapılandırmaları tek bir organizasyon anahtarını paylaşır ve ekip kapsamı kriptografik yalıtım değil, sunucu tarafı erişim denetimidir.
 
 ## İlgili sayfalar
 
