@@ -1507,6 +1507,33 @@ function selftest(): number {
   } finally {
     fs.rmSync(untracked, { force: true });
   }
+  // Reggate debt 890ef66d3353: an untracked markdown page under the www tree is named by the could-affect answer as a target, so a writer owning it is told, and the answer comes from the working tree, not the tracked set alone.
+  const wwwProbe = path.join(ROOT, 'packages/www/src/.selftest-untracked-www-probe.md');
+  fs.writeFileSync(
+    wwwProbe,
+    '<!-- >>> gen-docs: selftest-probe -->\n<!-- <<< gen-docs: selftest-probe -->\n'
+  );
+  try {
+    const wp = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          ...RESOLVE_FLAGS,
+          path.join(ROOT, 'scripts/gen/gen-docs.ts'),
+          '--could-affect',
+          'packages/www/src/.selftest-untracked-www-prob?.md',
+        ],
+        { cwd: ROOT }
+      ).toString('utf-8')
+    ) as { paths: number; targets: string[] };
+    ck(
+      'the could-affect answer names an untracked www markdown page as a target',
+      wp.paths === 1 && wp.targets.includes('packages/www/src/.selftest-untracked-www-probe.md'),
+      wp
+    );
+  } finally {
+    fs.rmSync(wwwProbe, { force: true });
+  }
   // An untracked provider input is named in a note and never turns `--check` red (finding 28650e21, revised 2026-11-29).
   // Judged against an unplanted run of the same tree, not against a clean one: a region another commit left stale is the doc-tables leg's finding, and reading it here as the plant's drift failed this control on every drifted tree (2026-12-03, c20c21f0c0 left two regions stale).
   const driftLines = (stderr: string): string =>
