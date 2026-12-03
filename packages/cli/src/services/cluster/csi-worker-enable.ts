@@ -34,13 +34,36 @@ export async function needsWorkerCsi(cluster: string, machine: string): Promise<
   return controlMember(cluster, config).name !== machine;
 }
 
+/**
+ * The pre-attach lookup: a cluster the config cannot resolve must not refuse the attach itself, which
+ * never needed the cluster before. A failed lookup warns with its name and attaches without the client hops.
+ */
+export async function resolveWorkerCsi(
+  datastore: string,
+  cluster: string,
+  machine: string
+): Promise<boolean> {
+  try {
+    return await needsWorkerCsi(cluster, machine);
+  } catch (error) {
+    outputService.warn(
+      t('commands.datastore.attach.csiWorkerStepFailed', {
+        ref: datastore,
+        machine,
+        step: 'cluster lookup',
+        error: error instanceof Error ? error.message : String(error),
+      })
+    );
+    return false;
+  }
+}
+
 export async function enableCsiOnWorker(options: CsiWorkerOptions): Promise<CsiWorkerResult> {
   const { datastore, cluster, machine, debug } = options;
-  const control = controlMember(cluster, await getCluster(cluster)).name;
-  if (control === machine) return { enabled: false, reason: 'control-node' };
-
   let step: CsiWorkerStep = 'kube_csi_csr';
   try {
+    const control = controlMember(cluster, await getCluster(cluster)).name;
+    if (control === machine) return { enabled: false, reason: 'control-node' };
     const csr = await dispatch(
       'kube_csi_csr',
       machine,

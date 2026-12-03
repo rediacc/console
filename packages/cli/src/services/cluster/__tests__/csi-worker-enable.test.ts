@@ -6,7 +6,7 @@ import { configService } from '../../config/config-resources.js';
 import { auditService } from '../../core/audit.js';
 import { outputService } from '../../core/output.js';
 import { localExecutorService } from '../../executor/local-executor.js';
-import { enableCsiOnWorker, needsWorkerCsi } from '../csi-worker-enable.js';
+import { enableCsiOnWorker, needsWorkerCsi, resolveWorkerCsi } from '../csi-worker-enable.js';
 
 const cluster: ClusterConfig = {
   provider: 'kvm',
@@ -85,6 +85,39 @@ describe('enableCsiOnWorker', () => {
     expect(csiCalls(exec).map((c) => c.functionName)).toEqual(['kube_csi_csr', 'kube_csi_sign']);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0][0])).toContain('kube_csi_sign');
+  });
+
+  it('warns naming kube_csi_csr and runs no later hop when the worker cannot make its CSR', async () => {
+    stub();
+    const exec = execMock('kube_csi_csr');
+    const warn = vi.spyOn(outputService, 'warn').mockReturnValue(undefined);
+    const res = await enableCsiOnWorker({ datastore: 'data', cluster: 'prod', machine: 'agent-1' });
+    expect(res).toMatchObject({ enabled: false, reason: 'failed', step: 'kube_csi_csr' });
+    expect(csiCalls(exec).map((c) => c.functionName)).toEqual(['kube_csi_csr']);
+    expect(String(warn.mock.calls[0][0])).toContain('kube_csi_csr');
+  });
+
+  it('warns naming kube_csi_node_install when the last hop fails', async () => {
+    stub();
+    const exec = execMock('kube_csi_node_install');
+    const warn = vi.spyOn(outputService, 'warn').mockReturnValue(undefined);
+    const res = await enableCsiOnWorker({ datastore: 'data', cluster: 'prod', machine: 'agent-1' });
+    expect(res).toMatchObject({ enabled: false, reason: 'failed', step: 'kube_csi_node_install' });
+    expect(csiCalls(exec)).toHaveLength(3);
+    expect(String(warn.mock.calls[0][0])).toContain('kube_csi_node_install');
+  });
+
+  it('a cluster the config cannot resolve warns instead of throwing, in both lookups', async () => {
+    stub();
+    const warn = vi.spyOn(outputService, 'warn').mockReturnValue(undefined);
+    expect(await resolveWorkerCsi('data', 'missing', 'agent-1')).toBe(false);
+    const res = await enableCsiOnWorker({
+      datastore: 'data',
+      cluster: 'missing',
+      machine: 'agent-1',
+    });
+    expect(res).toMatchObject({ enabled: false, reason: 'failed' });
+    expect(warn).toHaveBeenCalledTimes(2);
   });
 
   it('skips every hop on the control node', async () => {

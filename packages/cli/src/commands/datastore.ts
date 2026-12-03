@@ -15,7 +15,7 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
-import { enableCsiOnWorker, needsWorkerCsi } from '../services/cluster/csi-worker-enable.js';
+import { enableCsiOnWorker, resolveWorkerCsi } from '../services/cluster/csi-worker-enable.js';
 import {
   assertCreatableName,
   at,
@@ -530,7 +530,8 @@ function registerAttach(datastore: Command): void {
 
           // A cluster datastore on a non-control node has no admin kubeconfig to deploy CSI from; the CLI runs the CSR hops after the attach (W4).
           const csiByClient =
-            record.cluster !== undefined && (await needsWorkerCsi(record.cluster, options.to));
+            record.cluster !== undefined &&
+            (await resolveWorkerCsi(ref, record.cluster, options.to));
           const outcome = await dispatchAsJob(
             'datastore attach',
             'datastore_attach',
@@ -556,7 +557,15 @@ function registerAttach(datastore: Command): void {
             ],
             options.debug
           );
-          if (settledPending(outcome)) return;
+          if (settledPending(outcome)) {
+            // renet was told the client enables CSI and stays quiet about it, so the skipped hops are said here.
+            if (csiByClient) {
+              outputService.warn(
+                t('commands.datastore.attach.csiWorkerPending', { ref, machine: options.to })
+              );
+            }
+            return;
+          }
           outputService.success(
             t('commands.datastore.attach.attached', { ref, machine: options.to })
           );
