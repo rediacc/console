@@ -1,0 +1,73 @@
+---
+title: "Scheduled Backups"
+description: "Define named backup strategies, bind them to machines, deploy them as systemd timers and run, inspect or cancel backups."
+category: "Guides"
+tags:
+  - backup
+  - storage
+subcategory: data-protection
+order: 7.7
+language: en
+---
+
+# Scheduled Backups
+
+A strategy is a named schedule with a backup mode, an optional bandwidth limit, repository filters and a retention policy. Strategies are bound to machines, and a deploy turns the bound ones into systemd timers on the machine.
+
+A common setup is an hourly hot strategy for every repository plus a weekly cold one for repositories that need [application-consistent snapshots](/en/docs/backup-restore-cold). Shared cells are stored once.
+
+## Define a strategy
+
+```bash
+rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+```
+
+| Option | Effect |
+|--------|--------|
+| `--destination <name>` | A label for the destination. Add `--target <storeId>` to pick a store, see [Backup Destinations](/en/docs/backup-destinations) |
+| `--cron <expression>` | Schedule, such as `"0 2 * * *"` |
+| `--mode <hot\|cold>` | Backup mode |
+| `--bwlimit`, `--read-bwlimit`, `--cpu-limit` | Upload, disk-read and CPU caps. `none` clears the last two |
+| `--include <repos>`, `--exclude <repos>` | Comma-separated filters. Setting one clears the other, and `none` clears a filter |
+| `--retention <spec>` | For example `last=7,daily=7,weekly=4,monthly=6`. `none` removes it |
+| `--rpo`, `--repo-rpo`, `--repo-cell-size` | See [Critical-tier backups](/en/docs/backup-restore-critical) |
+| `--enable`, `--disable` | Turn the strategy on or off |
+
+Without `--include` a strategy covers every repository on the datastore. A bare name covers the repository and its forks, and `name:tag` one fork. Unknown names are refused when the strategy is saved.
+
+List and inspect with `rdc backup strategy list` and `rdc backup strategy show <name>`. Remove with `rdc backup strategy remove <name>`, add `--unbind` to drop it from every machine, or `--destination <name>` to remove one destination only.
+
+## Bind and deploy
+
+A strategy bound to no machine is never deployed. Binding changes only the local config, so the machine is untouched until a deploy.
+
+1. Bind: `rdc backup strategy bind hourly-hot --machine server-1`. Undo with `unbind`.
+2. Preview: `rdc backup schedule -m server-1 --dry-run`. It lists each strategy as `created`, `updated`, `unchanged` or `removed`.
+3. Deploy: `rdc backup schedule -m server-1`. Re-run after every strategy or binding change.
+
+The deploy only touches units whose content changed, so a repeat does nothing. If a backup is running for a strategy about to change, the deploy stops with a hint to cancel it or pass `--force`, which applies the change on the next tick without killing the run. `--reset-failed` clears systemd's failed state after a successful deploy, and is off by default so earlier failures stay visible to alerting.
+
+## Run, inspect and cancel
+
+```bash
+rdc backup run weekly-cold -m server-1
+rdc backup status -m server-1
+rdc backup cancel weekly-cold -m server-1
+```
+
+`run` starts a backup now, even when no timers are deployed. `status` shows timers, recent results and one row per destination. Omit the strategy name to act on all of them.
+
+## Keep large repositories out of frequent strategies
+
+A large, fully regenerable repository, or one whose backup would outlast the interval, belongs in a weekly strategy through `--include`, since an overrun drops every timer fire during it ([Cold snapshots](/en/docs/backup-restore-cold)). Backing up only the raw sources is often enough.
+
+## Pool space and interruptions
+
+Every run works from a momentary datastore snapshot, so the data is consistent while repositories keep writing. Until the run ends, that snapshot pins shared blocks, so deletions and [trims](/en/docs/repositories#reclaim-space-trim) free less space. The [storage health report](/en/docs/monitoring#storage-health) shows how much is pinned. A stop or reboot aborts the transfer, and the next run continues from the cells already stored.
+
+## Related
+
+- [Backup & Restore](/en/docs/backup-restore)
+- [Backup Destinations](/en/docs/backup-destinations)
+- [Retention and storage](/en/docs/backup-restore-retention)
