@@ -649,8 +649,11 @@ def company_findings(
                 why = "the company family row does not declare it"
             else:
                 why = evidence(cap, key)
-            if why and cap in lapsed:
-                why = "%s (%s)" % (why, lapsed[cap])
+            if cap in lapsed:
+                why = "%s (%s)" % (
+                    why or "tree evidence alone is not proof for a cell with an unknown box",
+                    lapsed[cap],
+                )
             if not why:
                 notes.covered += 1
                 continue
@@ -669,7 +672,7 @@ def company_findings(
 
 
 def _live_companies() -> list[dict[str, Any]]:
-    """Every company not removed, of the production and the bench control databases, each tagged `bench`: the listing of cf_leftovers.live_companies, which does not say which database a row came from."""
+    """Every company not removed, of the production and the bench control databases, each tagged `bench`, since a registry listing does not say which database a row came from. An unreadable control database (a RegistryUnreachableError, or a ControlDbError such as a missing token, both RuntimeErrors, or an OSError) is a CompanyUnreadableError."""
     registry = importlib.import_module("rediacc_ci.enterprise.registry")
     control_db = importlib.import_module("rediacc_ci.enterprise.control_db")
     out: list[dict[str, Any]] = []

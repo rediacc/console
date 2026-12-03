@@ -544,3 +544,47 @@ def test_the_live_listing_tags_each_company_with_its_bench_flag(monkeypatch):
         {"id": "p", "state": "active", "bench": False},
         {"id": "b", "state": "active", "bench": True},
     ]
+
+
+def test_a_lapsed_cell_never_passes_on_tree_evidence(tmp_path):
+    root = fixture(tmp_path)
+    static = DI.static_half(root, literals=False)
+    cap = static.required_company_caps[0]
+    companies = [{"id": "c1", "bench": False}]
+
+    def covered(_cap, _key):
+        return ""
+
+    lapsed = DI.company_findings(
+        companies, static, covered, lapsed={cap: "its box DI0 is not in the plan"}
+    )
+    assert [f for f in lapsed if f.capability == cap], "a lapsed cell with empty evidence is red"
+    # Control: the same evidence without a lapse passes the cell.
+    clean = DI.company_findings(companies, static, covered)
+    assert not [f for f in clean if f.capability == cap]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        registry.RegistryUnreachableError(["eu"], {"eu": "down"}),
+        control_db.ControlDbError("CLOUDFLARE_API_TOKEN is not set"),
+        OSError("no wrangler"),
+    ],
+)
+def test_an_unreadable_listing_becomes_company_unreadable(monkeypatch, error):
+    def refuse():
+        raise error
+
+    monkeypatch.setattr(control_db, "transport", refuse)
+    with pytest.raises(DI.CompanyUnreadableError, match="cannot be read"):
+        DI._live_companies()
+
+
+def test_a_control_error_of_another_type_is_not_swallowed(monkeypatch):
+    def refuse():
+        raise KeyError("x")
+
+    monkeypatch.setattr(control_db, "transport", refuse)
+    with pytest.raises(KeyError):
+        DI._live_companies()
