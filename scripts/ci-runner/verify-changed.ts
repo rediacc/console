@@ -8,7 +8,7 @@
  *   2. pytest: any changed `.py` runs the files `rediacc_ci.pytest_impact` selects (the existing selector, not a copy). A FULL verdict is printed and skipped, since the full suite is the CI backstop.
  *   3. typecheck: one `tsc --noEmit` per touched project, through an incremental buildinfo in CACHE_DIR (typecheck-incremental.ts). A package-less file touches no project.
  *
- * THE CHANGE SET. In a lease (the git dir differs from the common dir) it is the merge-base of HEAD with the main checkout's HEAD against the working tree, so the lease's own commits count. In the main checkout it is the working tree against HEAD plus untracked files. `--base <ref>` overrides the base in both.
+ * THE CHANGE SET. In a lease (the git dir differs from the common dir) it is the commit the lease was cut at, read from its record (`<common>/rediacc-worktrees/<id>.json`), against the working tree, so the lease's own commits count; only a lease with no record falls back to the merge-base of HEAD with the main checkout's HEAD, and a record that exists but cannot be read stops the run. In the main checkout it is the working tree against HEAD plus untracked files. `--base <ref>` overrides the base in both.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -143,21 +143,26 @@ function submoduleChanges(root: string, from: string, sub: string): string[] {
 }
 
 /**
- * The commit a lease was cut at, from its record (`<common>/rediacc-worktrees/<id>.json`, `base["."]`), or '' when there is none.
+ * The commit a lease was cut at, from its record (`<common>/rediacc-worktrees/<id>.json`, `base["."]`), or '' when the lease has no record.
  * The main checkout's HEAD is no base: once it is rebased or reset it shares only an old ancestor with the lease, and every file changed since then reads as the lease's own change.
+ * A record that exists but is unreadable, unparseable or holds no object name (40 hex for SHA-1, 64 for SHA-256) throws, since the merge-base fallback would be the wrong base taken silently (reviews e609e670.2, 55313fc8.1).
  */
-function leaseBase(common: string, root: string): string {
+export function leaseBase(common: string, root: string): string {
+  const file = path.join(common, 'rediacc-worktrees', `${path.basename(root)}.json`);
+  if (!fs.existsSync(file)) return '';
+  let base: unknown;
   try {
-    const file = path.join(common, 'rediacc-worktrees', `${path.basename(root)}.json`);
-    const base = (
-      JSON.parse(fs.readFileSync(file, 'utf8')) as {
-        base?: Record<string, string>;
-      }
-    ).base?.['.'];
-    return typeof base === 'string' && /^[0-9a-f]{40}$/.test(base) ? base : '';
-  } catch {
-    return '';
+    const record = JSON.parse(fs.readFileSync(file, 'utf8')) as { base?: Record<string, unknown> };
+    base = record.base?.['.'];
+  } catch (err) {
+    throw new Error(`lease record ${file} cannot be read: ${(err as Error).message}`);
   }
+  if (typeof base !== 'string' || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(base)) {
+    throw new Error(
+      `lease record ${file} holds no base commit at base["."]: ${JSON.stringify(base)}`
+    );
+  }
+  return base;
 }
 
 /** The changed paths of the lease or the working tree, deleted files left out; a submodule gitlink is expanded into the files changed inside it. */

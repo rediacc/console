@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
-import { changedFiles, planSteps, siblingTest, summarize } from '../verify-changed';
+import { changedFiles, leaseBase, planSteps, siblingTest, summarize } from '../verify-changed';
 
 let failed = 0;
 function check(name: string, ok: boolean): void {
@@ -184,6 +184,29 @@ try {
     'lease with a record: only the lease own change counts, the base is the commit it was cut at',
     JSON.stringify(changedFiles(undefined, lease)) === JSON.stringify(['mine.txt'])
   );
+  // Reviews e609e670.2 and 55313fc8.1: a record that exists but is corrupt, or names no commit, stops the run instead of falling back to the merge-base.
+  const throws = (fn: () => unknown): boolean => {
+    try {
+      fn();
+      return false;
+    } catch {
+      return true;
+    }
+  };
+  const record = path.join(records, 'agent-leasetest.json');
+  fs.writeFileSync(record, '{not json');
+  check(
+    'a corrupt lease record throws, never falls back to the merge-base',
+    throws(() => changedFiles(undefined, lease))
+  );
+  fs.writeFileSync(record, JSON.stringify({ id: 'agent-leasetest', base: { '.': 'not-a-sha' } }));
+  check(
+    'a lease record whose base is no object name throws',
+    throws(() => changedFiles(undefined, lease))
+  );
+  const sha256 = 'a'.repeat(64);
+  fs.writeFileSync(record, JSON.stringify({ id: 'agent-leasetest', base: { '.': sha256 } }));
+  check('a SHA-256 object name is a base', leaseBase(path.join(parent, '.git'), lease) === sha256);
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
