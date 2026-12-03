@@ -10,10 +10,11 @@
  * prints 60,000 lines of about 40 bytes (over 2 MiB). The pass condition is that every line arrives:
  * a truncated read or a throw both fail it.
  *
- * GATE_UNDER_TEST names a gate module to probe instead of the real one, so the pre-fix source can be
- * run through the same probe to show the control goes red without the fix.
+ * `--gate <path>` names a gate module to probe instead of the real one, so the pre-fix source can be
+ * run through the same probe to show the control goes red without the fix. The ambient environment
+ * never picks the module: a stray GATE_UNDER_TEST is ignored, and the second case below pins that.
  *
- * Run: npx tsx scripts/__tests__/check-ci-parity.spawn-buffer.control.ts
+ * Run: npx tsx scripts/__tests__/check-ci-parity.spawn-buffer.control.ts [--gate <path>]
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -21,9 +22,11 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 
-const GATE = process.env.GATE_UNDER_TEST
-  ? path.resolve(process.env.GATE_UNDER_TEST)
-  : path.resolve(import.meta.dirname, '../gates/check-ci-parity.ts');
+const gateFlag = process.argv.indexOf('--gate');
+const GATE =
+  gateFlag > -1 && process.argv[gateFlag + 1]
+    ? path.resolve(process.argv[gateFlag + 1])
+    : path.resolve(import.meta.dirname, '../gates/check-ci-parity.ts');
 const TSX = path.resolve(import.meta.dirname, '../../node_modules/.bin/tsx');
 const LINES = 60_000;
 
@@ -52,6 +55,18 @@ console.log(JSON.stringify({ size: u.tracked.size, last: u.tracked.has('padding/
 );
 
 let failed = 0;
+// An ambient GATE_UNDER_TEST naming a missing module must not redirect the probe: the child run
+// still has to probe the real gate and pass.
+if (!process.argv.includes('--nested')) {
+  const amb = spawnSync(TSX, [import.meta.filename, '--nested'], {
+    encoding: 'utf-8',
+    env: { ...process.env, GATE_UNDER_TEST: '/nonexistent/ambient-gate.ts' },
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const ok = amb.status === 0;
+  console.log(`${ok ? 'PASS' : 'FAIL'} an ambient GATE_UNDER_TEST does not redirect the probe`);
+  if (!ok) failed++;
+}
 try {
   const r = spawnSync(TSX, [probePath], {
     encoding: 'utf-8',
