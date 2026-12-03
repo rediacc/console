@@ -15,14 +15,13 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 2084,
- "files": 576,
+ "count": 2055,
+ "files": 551,
  "by_rule": {
   "R1": 1001,
   "R11": 97,
   "R14": 1,
-  "R18": 10,
-  "R19": 20,
+  "R18": 1,
   "R2": 566,
   "R7": 389
  },
@@ -4345,21 +4344,6 @@
     "1fcaaae1a68a2cc2"
    ]
   },
-  "packages/www/src/content/docs/ar/rules-of-rediacc.md": {
-   "R18": [
-    "a87091080925dd15"
-   ]
-  },
-  "packages/www/src/content/docs/de/monitoring.md": {
-   "R19": [
-    "3473251c1cec89ef"
-   ]
-  },
-  "packages/www/src/content/docs/de/rules-of-rediacc.md": {
-   "R18": [
-    "85f74ebb2f250f28"
-   ]
-  },
   "packages/www/src/content/docs/en/ai-agents-cursor.md": {
    "R1": [
     "1220e712f13eb0e7",
@@ -4425,120 +4409,6 @@
   "packages/www/src/content/docs/en/zero-cost-backup.md": {
    "R2": [
     "6b5375cb06290a29"
-   ]
-  },
-  "packages/www/src/content/docs/es/monitoring.md": {
-   "R19": [
-    "d5c680fab923f616"
-   ]
-  },
-  "packages/www/src/content/docs/es/rules-of-rediacc.md": {
-   "R18": [
-    "44ba39588553357b"
-   ]
-  },
-  "packages/www/src/content/docs/et/rules-of-rediacc.md": {
-   "R18": [
-    "2316d8abecdc1c3b"
-   ]
-  },
-  "packages/www/src/content/docs/et/services.md": {
-   "R19": [
-    "04a570880cfb1da2",
-    "2df110f8ba95e6af"
-   ]
-  },
-  "packages/www/src/content/docs/fr/monitoring.md": {
-   "R19": [
-    "e14eb41c645f8432"
-   ]
-  },
-  "packages/www/src/content/docs/fr/rules-of-rediacc.md": {
-   "R18": [
-    "acf702bb23871842"
-   ]
-  },
-  "packages/www/src/content/docs/it/monitoring.md": {
-   "R19": [
-    "c7aba8f9605ba717"
-   ]
-  },
-  "packages/www/src/content/docs/it/rules-of-rediacc.md": {
-   "R18": [
-    "8f14a00443206e04"
-   ]
-  },
-  "packages/www/src/content/docs/it/services.md": {
-   "R19": [
-    "26189ac6ff711a1e",
-    "44f697f05c08ba6b"
-   ]
-  },
-  "packages/www/src/content/docs/ja/services.md": {
-   "R19": [
-    "1a315b7689649f47"
-   ]
-  },
-  "packages/www/src/content/docs/ko/ai-agents-mcp.md": {
-   "R19": [
-    "bbe220ec54307c52"
-   ]
-  },
-  "packages/www/src/content/docs/ko/services.md": {
-   "R19": [
-    "573a142d934c3446"
-   ]
-  },
-  "packages/www/src/content/docs/pt/backup-restore.md": {
-   "R19": [
-    "19d9890a6eea8b56",
-    "909361a75ee1d895"
-   ]
-  },
-  "packages/www/src/content/docs/pt/monitoring.md": {
-   "R19": [
-    "117f28e26fb43c1b"
-   ]
-  },
-  "packages/www/src/content/docs/pt/rules-of-rediacc.md": {
-   "R18": [
-    "2d6749f1a686564a"
-   ]
-  },
-  "packages/www/src/content/docs/pt/services.md": {
-   "R19": [
-    "97a657f1113995f8",
-    "a5db3d8b6e937c83"
-   ]
-  },
-  "packages/www/src/content/docs/ru/monitoring.md": {
-   "R19": [
-    "2ac5b09ff0ac00b2"
-   ]
-  },
-  "packages/www/src/content/docs/ru/rules-of-rediacc.md": {
-   "R18": [
-    "15f9dce07e959047"
-   ]
-  },
-  "packages/www/src/content/docs/ru/services.md": {
-   "R19": [
-    "6b1cf2ed28c3b9ea"
-   ]
-  },
-  "packages/www/src/content/docs/tr/rules-of-rediacc.md": {
-   "R18": [
-    "0371a8a71f3c4fae"
-   ]
-  },
-  "packages/www/src/content/docs/tr/services.md": {
-   "R19": [
-    "2f0abb3d2912ed45"
-   ]
-  },
-  "packages/www/src/content/docs/zh/ai-agents-mcp.md": {
-   "R19": [
-    "f2f8e786c4a6983b"
    ]
   },
   "packages/www/src/plugins/heading-anchors.mjs": {
