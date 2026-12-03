@@ -1,6 +1,6 @@
 ---
 title: 아키텍처
-description: Rediacc가 동작하는 방식: rdc와 renet의 분리, 리포지토리별로 격리된 Docker 데몬, 상태가 있는 위치
+description: "Rediacc가 동작하는 방식: rdc와 renet의 분리, 리포지토리별로 격리된 Docker 데몬, 상태가 있는 위치"
 category: Concepts
 tags:
   - repositories
