@@ -1,69 +1,58 @@
 ---
-title: "Cosa la conformità effettivamente richiede"
-description: "Rediacc gira sulla vostra infrastruttura. Controllate i vostri dati. Ecco come questo si allinea ai principali framework di conformità."
+title: "Cosa richiede davvero la conformità"
+description: "Come l'architettura self-hosted di Rediacc corrisponde ai principali framework di conformità, e dove la responsabilità resta al cliente."
 category: "Legal"
 tags:
   - compliance
 subcategory: foundations
 order: 0
 language: it
-sourceHash: "86e60b54007c6d89"
-sourceCommit: "3a27de8dcbfe7b68f530c8f784f2ad12155197fd"
+sourceHash: "da431d9a5449310c"
+sourceCommit: "b23ade97d4d2052efd21ab0ca4b648e403f25f4c"
 ---
 
-Rediacc gira interamente sulla vostra infrastruttura. Durante la clonazione, i backup e gli deployment, i vostri dati rimangono sulle vostre macchine. Siete sia il titolare sia il responsabile del trattamento. Nessun SaaS di terze parti, nessun accesso esterno.
+Rediacc gira sulle macchine del cliente. Ogni dato dei repository resta su quelle macchine durante fork, backup e distribuzioni, e il cliente ne è sia titolare sia responsabile del trattamento. Le pagine di questa sezione associano le funzionalità tecniche di Rediacc a normative specifiche, con link al testo ufficiale.
 
-Questa sezione mappa le capacità tecniche di Rediacc ai requisiti dei principali framework di conformità. Ogni pagina analizza un regolamento specifico con riferimenti al testo legale ufficiale.
+Queste pagine descrivono come l'architettura supporta un requisito. Nessuna di esse è una consulenza legale né una certificazione. Policy, procedure, formazione e audit di terze parti restano a carico del cliente.
 
-## Matrice di conformità
+## Framework
 
-| Framework | Ambito | Capacità chiave di Rediacc |
-|-----------|-------|--------------------------|
-| [GDPR](/it/docs/legal-gdpr) | Protezione dei dati e privacy nell'UE | Clonazione CoW sulla stessa macchina, cifratura LUKS2, config store zero-knowledge, log di audit, diritto alla cancellazione tramite `rdc repo delete` |
-| [SOC 2](/it/docs/legal-soc2) | Criteri di fiducia per le organizzazioni di servizi | Cifratura a riposo, sincronizzazione config zero-knowledge, isolamento di rete, traccia di audit, backup e ripristino |
-| [HIPAA](/it/docs/legal-hipaa) | Protezione delle informazioni sanitarie negli USA | Cifratura LUKS2, config store zero-knowledge, accesso esclusivo via SSH, daemon Docker isolati, sicurezza della trasmissione |
-| [CCPA](/it/docs/legal-ccpa) | Diritti alla privacy dei consumatori californiani | Self-hosted (nessuna vendita/condivisione di dati), cifratura zero-knowledge, cancellazione cifrata, inventario dei dati per repository |
-| [ISO 27001](/it/docs/legal-iso27001) | Controlli di gestione della sicurezza delle informazioni | Gestione degli asset, controlli crittografici, config store zero-knowledge, controllo degli accessi, sicurezza operativa |
-| [PCI DSS](/it/docs/legal-pci-dss) | Protezione dei dati delle carte di pagamento | Segmentazione di rete per architettura, cifratura obbligatoria, log di audit, riduzione dell'ambito tramite self-hosted |
-| [NIS2 e DORA](/it/docs/legal-nis2-dora) | Cybersicurezza e resilienza finanziaria nell'UE | Eliminazione del rischio della supply chain, test di resilienza tramite clonazione CoW, cifratura, avvisi di anomalia e timer di segnalazione degli incidenti (piani a pagamento) |
-| [Sovranità dei dati](/it/docs/legal-data-sovereignty) | Leggi globali sulla residenza dei dati (PIPL, LGPD, KVKK, PIPA e altre) | Self-hosted = i dati non lasciano mai la propria giurisdizione. Nessun trasferimento transfrontaliero, nessuna valutazione di adeguatezza |
+| Framework | Ambito | Pagina |
+|-----------|-------|------|
+| GDPR | Protezione dei dati nell'UE | [GDPR](/it/docs/legal-gdpr) |
+| SOC 2 | Trust Services Criteria | [SOC 2](/it/docs/legal-soc2) |
+| HIPAA | Informazioni sanitarie negli USA | [HIPAA](/it/docs/legal-hipaa) |
+| CCPA | Diritti alla privacy in California | [CCPA](/it/docs/legal-ccpa) |
+| ISO 27001 | Controlli di sicurezza delle informazioni | [ISO 27001](/it/docs/legal-iso27001) |
+| PCI DSS | Dati delle carte di pagamento | [PCI DSS](/it/docs/legal-pci-dss) |
+| NIS2 e DORA | Cibersicurezza UE e resilienza finanziaria | [NIS2 e DORA](/it/docs/legal-nis2-dora) |
+| Leggi sulla residenza dei dati | PIPL, LGPD, KVKK, PIPA e altre | [Sovranità dei dati](/it/docs/legal-data-sovereignty) |
 
-## Fondamenta architetturali
+## Fondamenta comuni
 
-Ogni framework di conformità in questa sezione si riconduce alle stesse proprietà tecniche:
+Ogni pagina di framework rimanda alle stesse funzionalità.
 
-- **Cifratura a riposo**: ogni repository è cifrato con LUKS2 AES-256. Le credenziali sono archiviate solo nella configurazione locale dell'operatore, mai sul server.
-- **Isolamento di rete**: ogni repository dispone di un proprio daemon Docker, di una subnet IP loopback (/26) e di regole iptables. I container di repository diversi non possono comunicare.
-- **Clonazione copy-on-write**: `rdc repo fork` utilizza reflink del filesystem (`cp --reflink=always`). I dati vengono duplicati sulla stessa macchina senza alcun trasferimento di rete.
-- **Log di audit**: oltre 70 tipologie di eventi che coprono autenticazione (accesso, 2FA, cambio password, revoca sessione), ciclo di vita dei token API, operazioni sul config store, attività di abbonamento/licenza e operazioni CLI sulle macchine (ciclo di vita dei repository, backup, sincronizzazione, sessioni di terminale). Accessibili tramite dashboard di amministrazione e pagina attività del portale (con filtraggio per organizzazione ed esportazione JSON). Le operazioni sulle macchine sono registrate anche nei log di sistema per una difesa in profondità.
-- **Backup cifrato**: `rdc repo push/pull` trasferisce i dati tramite SSH. La destinazione del backup riceve volumi cifrati con LUKS.
-- **Archivio di configurazione a conoscenza zero**: Sincronizzazione facoltativa e cifrata della configurazione tra dispositivi. Le configurazioni vengono cifrate lato client con AES-256-GCM prima del caricamento. Il server conserva solo blob opachi e non può leggere chiavi SSH, credenziali, indirizzi IP né alcun dato di configurazione in chiaro. La chiave dell'organizzazione resta ai membri e si apre con le loro passkey o con il codice di recupero. L'accesso dei membri è gestito con scambio di chiavi X25519 e la revoca è immediata.
+- **Cifratura a riposo.** Ogni repository è un volume cifrato con LUKS2. Le credenziali dei repository sono conservate nella configurazione locale dell'operatore.
+- **Isolamento.** Ogni repository gira nel proprio daemon Docker con la propria rete, quindi i container di repository diversi non comunicano.
+- **Fork locali.** `rdc repo fork` crea una copia copy-on-write sulla stessa macchina, senza trasferimento di rete.
+- **Backup cifrato.** `rdc repo push` e `rdc repo pull` spostano volumi cifrati via SSH. Vedi [Destinazioni di backup](/it/docs/backup-destinations).
+- **Registro di audit.** Vengono registrati autenticazione, token API, operazioni sull'archivio di configurazione, licenze e operazioni sulle macchine dalla CLI. Gli admin dell'organizzazione li leggono ed esportano dalla pagina delle attività del portale.
+- **Archivio di configurazione facoltativo.** Le configurazioni vengono cifrate sul client prima del caricamento, e il server conserva solo testo cifrato. Vedi [Archivio di configurazione](/it/docs/config-storage).
+- **Prove sugli incidenti.** Un piano a pagamento aggiunge record dei flussi di rete per repository, una timeline dell'indagine e i timer degli incidenti. Vedi [Risposta agli incidenti](/it/docs/incident-response).
 
-Per i dettagli su queste capacità, vedere [Architettura](/it/docs/architecture), [Repository](/it/docs/repositories), [Config Storage](/it/docs/config-storage) e [Sicurezza dell'account](/it/docs/account-security).
+## Cosa non è coperto
 
-## Perché questo è rilevante
+Il servizio account (portale, licenze, registro di audit, archivio di configurazione) è gestito da Rediacc e tratta dati dell'account come le email dei membri e gli eventi di audit. La regione scelta decide dove risiedono quei dati: vedi [Regioni dei dati](/it/docs/data-regions).
 
-I fallimenti di conformità sono costosi. Davvero costosi. I casi qui di seguito mostrano i problemi che l'architettura di Rediacc previene strutturalmente:
+## Accettazione dei Termini
 
-| Incidente | Sanzione | Cosa è andato storto |
-|----------|------|----------------|
-| [Meta: trasferimenti dati UE-USA](https://www.dataprotection.ie/en/news-media/press-releases/Data-Protection-Commission-announces-conclusion-of-inquiry-into-Meta-Ireland) | EUR 1,2 miliardi | Dati personali trasferiti oltre confine senza adeguate salvaguardie. Il self-hosted elimina il trasferimento. |
-| [Equifax: dati non cifrati](https://www.ftc.gov/news-events/news/press-releases/2019/07/equifax-pay-575-million-part-settlement-ftc-cfpb-states-related-2017-data-breach) | 700 milioni di dollari | 147 milioni di record archiviati non cifrati con scarsa segmentazione di rete. LUKS2 è obbligatorio, non opzionale. |
-| [Target: movimento laterale](https://oag.ca.gov/news/press-releases/attorney-general-becerra-target-settles-record-185-million-credit-card-data) | 18,5 milioni di dollari | Gli aggressori si sono spostati da un fornitore HVAC ai sistemi di pagamento su una rete piatta. L'isolamento per repository impedisce questo tipo di attacco. |
-| [Anthem: PHI non cifrati](https://www.hhs.gov/hipaa/for-professionals/compliance-enforcement/agreements/anthem/index.html) | 16 milioni di dollari | 79 milioni di cartelle sanitarie archiviate senza cifratura. LUKS2 AES-256 è sempre attivo. |
-| [Blackbaud: violazione a cascata SaaS](https://www.sec.gov/newsroom/press-releases/2023-48) | 49,5 milioni di dollari | Un ransomware presso un vendor SaaS ha esposto i dati di oltre 13.000 organizzazioni clienti. Il self-hosted significa che una violazione del vendor non può raggiungere i propri dati. |
-| [British Airways: scarsa segmentazione](https://www.edpb.europa.eu/news/national-news/2019/ico-statement-intention-fine-british-airways-ps18339m-under-gdpr-data_en) | GBP 20 milioni | Gli aggressori hanno iniettato codice malevolo a causa di controlli di rete inadeguati. I daemon Docker isolati e le regole iptables impediscono gli accessi laterali. |
-| [Google: diritto alla cancellazione](https://www.edpb.europa.eu/news/national-news/2019/cnils-restricted-committee-imposes-financial-penalty-50-million-euros_en) | EUR 50 milioni | Difficoltà nell'eliminare completamente i dati tra sistemi distribuiti. La cancellazione crittografica tramite LUKS destroy è immediata e completa. |
+La pagina dei Termini su **/account/terms** registra che un membro ha accettato i Termini di servizio attuali. Compare quando entra in vigore una nuova versione. Un account che ha già accettato vede la versione accettata con un controllo **Continue**.
 
-## Avviso importante
+- **Accept and continue** salva l'accettazione della versione attuale e riporta alla pagina richiesta.
+- **Review** apre i Termini di servizio e l'Informativa sulla privacy pubblicati, dall'avviso di aggiornamento e dalla scheda Legal nelle impostazioni dell'account. La scheda elenca anche ogni versione pubblicata e la data di accettazione del membro.
 
-Queste pagine spiegano come l'architettura di Rediacc si allinea ai requisiti di conformità. Ma ecco la realtà: la conformità è più di un software. Avrete bisogno di politiche, procedure, formazione e probabilmente audit di terze parti. Rediacc gestisce la parte infrastrutturale. Per il resto lavorate con i vostri team legali e di conformità.
+## Correlati
 
-## Accettazione dei termini
-
-La pagina Terms, su **/account/terms**, registra che un membro ha accettato i Termini di servizio in vigore. Compare quando entra in vigore una nuova versione, e un account che ha già accettato vede la versione accettata con un controllo **Continue**.
-
-Azioni principali:
-
-- **Accept and continue** salva l'accettazione della versione corrente e riporta alla pagina richiesta.
-- **Review** apre i Termini di servizio e l'Informativa sulla privacy pubblicati, dall'avviso che annuncia un aggiornamento e dalla scheda Legal nelle impostazioni dell'account. La scheda elenca anche ogni versione pubblicata e la data di accettazione del membro.
+- [Architettura](/it/docs/architecture)
+- [Repository](/it/docs/repositories)
+- [Sicurezza dell'account](/it/docs/account-security)
